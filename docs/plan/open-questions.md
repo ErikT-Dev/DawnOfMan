@@ -34,4 +34,4 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **From:** creating the project from DevKit 0.5.0 (2026-12-06).
 - **Solution:** `deploy.yml` uses the owner's existing Cloudflare account, so the Free plan's
   daily limits are shared with the owner's other Workers on it (CF-02); the budgets are set
-  with that in mind. To be confirmed by the owner.
+  with that in mind. Confirmed by the owner (2026-12-06).
