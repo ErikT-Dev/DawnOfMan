@@ -1,0 +1,7 @@
+harness/
+docs/
+rules/
+kit/rules/
+kit/process/
+*.md
+package-lock.json

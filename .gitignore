@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+.idea/
+.env
+.env.*
+harness/report.html
+.wrangler/
+.dev.vars
+worker-configuration.d.ts
+design/sketches/

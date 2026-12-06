@@ -1,0 +1,17 @@
+import tseslint from "typescript-eslint";
+import { coreConfig } from "./kit/eslint/coreConfig.js";
+import { desktopWebConfig } from "./kit/eslint/desktopWebConfig.js";
+import { durableObjectsConfig } from "./kit/eslint/durableObjectsConfig.js";
+import { multiplayerConfig } from "./kit/eslint/multiplayerConfig.js";
+
+export default tseslint.config(
+  ...coreConfig({
+    tsconfigProjects: ["./tsconfig.json"],
+    testFiles: ["**/*.test.ts", "**/*.test.tsx", "e2e/**/*.ts"],
+    defaultExportFiles: ["*.config.ts"],
+    ignores: [".wrangler/", "worker-configuration.d.ts", "design/", ".dependency-cruiser.cjs"],
+  }),
+  ...multiplayerConfig(),
+  ...durableObjectsConfig(),
+  ...desktopWebConfig(),
+);

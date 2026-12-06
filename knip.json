@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "kit/tools/hooks/guardProtectedPaths.ts",
+    "kit/tools/hooks/lintEditedFile.ts",
+    "kit/tools/hooks/checkBeforeStop.ts",
+    "kit/eslint/*.js"
+  ],
+  "project": ["src/**/*.{ts,tsx}", "tools/**/*.ts", "kit/**/*.{ts,js}"],
+  "ignoreDependencies": ["@secretlint/secretlint-rule-preset-recommend"]
+}

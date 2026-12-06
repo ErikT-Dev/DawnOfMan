@@ -1,0 +1,10 @@
+{
+  "path": ["."],
+  "gitignore": true,
+  "format": ["typescript", "tsx"],
+  "minLines": 10,
+  "threshold": 0,
+  "reporters": ["console"],
+  "ignore": ["**/node_modules/**", "kit/**", "**/*.test.ts", "**/*.test.tsx"],
+  "exitCode": 1
+}

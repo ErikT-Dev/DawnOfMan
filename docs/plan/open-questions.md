@@ -1,0 +1,37 @@
+# Open questions
+
+Questions Claude solved on its own, and every harness change, dependency and platform setting it
+made, numbered Q1, Q2, … (`kit/process/plan.md`, "Deciding without the owner"). Each entry: the
+question, where it came from, the options, the solution chosen and why, and where it was
+implemented (spec rule, commit, phase). The owner reviews them when version 1 is done.
+
+## Q1. Which module parts are wired in before there is any code?
+
+- **From:** creating the project from DevKit 0.5.0 (2026-12-06).
+- **Question:** the modules bring configs that need code to exist: Vite, Playwright, size-limit,
+  wrangler, dependency-cruiser and the layer `tsconfig` files fail on an empty `src/`.
+- **Options:** placeholder source files now, or wire those parts in phase 01 when the first code
+  exists.
+- **Solution:** phase 01 wires them, as each module's `MODULE.md` "Project setup" describes,
+  with no placeholder code now. Until then `npm run check` runs the types of `tsconfig.json`,
+  lint, knip, jscpd, secretlint, the harness check and Vitest. Kept from the modules now:
+  `.dependency-cruiser.cjs`, `tsconfig.engine.json`, `tsconfig.client.json` and the
+  workflows. Set aside, to copy from the kit in phase 01: `playwright.config.ts`,
+  `.size-limit.js`, `e2e/test.ts`, `src/client/testing/cleanUpAfterEachTest.ts`.
+- **Where:** `docs/plan/README.md`, "Decisions needed before certain phases".
+
+## Q2. Dependencies at creation
+
+- **From:** creating the project from DevKit 0.5.0 (2026-12-06).
+- **What:** the core check tools and the ESLint plugins the kit's config parts load, all dev
+  dependencies, none in the client bundle: `@eslint-community/eslint-plugin-eslint-comments` 4.8.1, `@eslint/js` 9.39.5, `@secretlint/secretlint-rule-preset-recommend` 13.0.7, `@types/node` 24.19.2, `@vitest/coverage-v8` 4.1.11, `@vitest/eslint-plugin` 1.6.27, `ajv` 8.20.0, `eslint` 9.39.5, `eslint-plugin-functional` 10.0.1, `eslint-plugin-import-x` 4.17.1, `eslint-plugin-jsx-a11y` 6.10.2, `eslint-plugin-react` 7.37.5, `eslint-plugin-react-hooks` 7.1.1, `eslint-plugin-sonarjs` 4.2.2, `eslint-plugin-testing-library` 7.16.2, `jscpd` 5.4.1, `knip` 6.41.0, `prettier` 3.9.10, `secretlint` 13.0.7, `typescript` 6.0.3, `typescript-eslint` 8.71.2, `vitest` 4.1.11, `yaml` 2.9.1.
+- **Versions:** pinned exactly; every version was already in use in a working project, so each
+  release is well over 14 days old.
+- **Without them:** there is no `npm run check`.
+
+## Q3. Cloudflare account
+
+- **From:** creating the project from DevKit 0.5.0 (2026-12-06).
+- **Solution:** `deploy.yml` uses the owner's existing Cloudflare account, so the Free plan's
+  daily limits are shared with the owner's other Workers on it (CF-02); the budgets are set
+  with that in mind. To be confirmed by the owner.
