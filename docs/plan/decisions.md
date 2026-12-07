@@ -13,4 +13,25 @@ None yet.
 
 ## Decided
 
-None yet.
+### D1. The game's icons are all new
+
+- **Decided by:** the owner (2026-12-07).
+- **Decision:** no icon from the original board game is used in the game. Every icon (units,
+  resources, working types, food types, extra types and the rest) is redesigned to fit the
+  game's own look. The rulebook page keeps the original icons until the new ones exist.
+- **Why:** the original art does not fit the style of the 3D game.
+
+### D2. The discovery card pictures are placeholders until release
+
+- **Decided by:** the owner (2026-12-07).
+- **Decision:** the pictures on the discovery cards (`docs/rulebook/art/`) may be used while the
+  game is built, but every one of them is recreated before the game is released.
+- **Why:** they are not free to use.
+
+### D3. Land types are terrain; food and extra types are icons
+
+- **Decided by:** the owner (2026-12-07).
+- **Decision:** a hex's 3D tile shows its land type through its terrain. Its food or extra type
+  is shown as an icon on the tile, not as a 3D prop, so players can tell every hex apart at a
+  glance. The look is the "earthy, warm" style chosen from the Blender samples.
+- **Why:** small 3D props for food types cannot be told apart at normal zoom.
