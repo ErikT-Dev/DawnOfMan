@@ -42,3 +42,15 @@ None yet.
 - **Decision:** the original board game's font (APREHISTORY) is not used in the game. A new font
   is chosen with the game's look. The rulebook page keeps it until then, like the icons (D1).
 - **Why:** it is part of the original game's art, which does not fit the new style.
+
+### D5. A hex's icons stand on a signpost
+
+- **Decided by:** the owner (2026-12-08).
+- **Decision:** a hex's food or extra type and its working type are shown together on one label
+  that floats above the middle of the tile on a thin pole (the "signpost" mock-up). The food or
+  extra type sits in a round frame and the working type in a hexagonal one. The game draws the
+  label over the terrain, so nothing hides it. Sea, Mountain Belt and face-down hexes carry no
+  label.
+- **Why:** in the map mock-ups, icons lying on the ground were hidden by trees, and standing
+  badges were hard to match to their hex; the pole shows which hex a label belongs to.
+
