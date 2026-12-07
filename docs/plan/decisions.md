@@ -35,3 +35,10 @@ None yet.
   is shown as an icon on the tile, not as a 3D prop, so players can tell every hex apart at a
   glance. The look is the "earthy, warm" style chosen from the Blender samples.
 - **Why:** small 3D props for food types cannot be told apart at normal zoom.
+
+### D4. The original font is not used
+
+- **Decided by:** the owner (2026-12-07).
+- **Decision:** the original board game's font (APREHISTORY) is not used in the game. A new font
+  is chosen with the game's look. The rulebook page keeps it until then, like the icons (D1).
+- **Why:** it is part of the original game's art, which does not fit the new style.
