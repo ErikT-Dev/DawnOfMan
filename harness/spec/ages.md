@@ -1,0 +1,27 @@
+# Ages and unlocking
+
+## 1. Ages
+
+- **AG1.1** A tribe's age is the highest age among its complete cards. It starts at 0. It can
+  skip ages: completing an age 3 card while in age 1 takes the tribe straight to age 3.
+- **AG1.2** Many parts of the game start locked. Each is unlocked for a tribe in one of three
+  ways:
+  - by age: once the tribe has reached an age, or skipped past it, it can unlock everything of
+    that age with one work per age (A2);
+  - by a tech: discovering a tech that names a locked part unlocks it; the locked parts each
+    card's techs unlock are listed in `data/cards.yaml`;
+  - by meeting: when one of the tribe's units is connected to a unit of another tribe, the tribe
+    unlocks everything that tribe has unlocked.
+- **AG1.3** The parts each age unlocks:
+
+  | Age | Unlocks |
+  |---|---|
+  | 1 | trade, hex exhaustion |
+  | 2 | [Warrior], hex recovery |
+  | 3 | settlement |
+  | 4 | [Leader] |
+  | 5 | village, domestication |
+  | 6 | city, crossing the sea |
+
+- **AG1.4** The upkeep level drops by 1 for every age the tribe moves forward, skipped ages
+  included: going from age 1 to age 3 lowers it by 2 (TB7.1).

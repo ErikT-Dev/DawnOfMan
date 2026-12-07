@@ -1,0 +1,426 @@
+# The 84 hexes of the map (spec M1). Each hex is its own tile.
+# land: the land type at the top. work: the working type and its effect in the middle box.
+# extra: the food type or extra type at the bottom.
+# Effects: "+1 Skill" is gained and "-1 Opportunity" is paid when the hex is worked (spec W1).
+
+hexes:
+  - hex: 1
+    land: Wetlands
+    work: Research
+    effect: +1 Research, -3 Production, -1 Skill, -1 Culture
+    extra: Waterbody
+  - hex: 2
+    land: Forest
+    work: Food
+    effect: +3 Food
+    extra: Mushrooms
+  - hex: 3
+    land: Jungle
+    work: Skill
+    effect: +1 Skill, -1 Opportunity
+    extra: Nuts
+  - hex: 4
+    land: Wetlands
+    work: Food
+    effect: +3 Food
+    extra: Berries
+  - hex: 5
+    land: Highlands
+    work: Culture
+    effect: +1 Culture
+    extra: Tubers
+  - hex: 6
+    land: Taiga
+    work: Production
+    effect: +2 Production, -2 Skill, -2 Morale, -1 Health
+    extra: Mountain
+  - hex: 7
+    land: Wetlands
+    work: Food
+    effect: +3 Food
+    extra: Legumes
+  - hex: 8
+    land: Taiga
+    work: Health
+    effect: +1 Health, +1 Food
+    extra: Mushrooms
+  - hex: 9
+    land: Tundra
+    work: Opportunity
+    effect: +1 Opportunity
+    extra: Nuts
+  - hex: 10
+    land: Wetlands
+    work: Food
+    effect: +3 Food
+    extra: Leafy Greens
+  - hex: 11
+    land: Forest
+    work: Birth
+    effect: +1 Birth, -6 Food, -2 Health
+    extra: Fruits
+  - hex: 12
+    land: Meadows
+    work: Food
+    effect: +3 Food
+    extra: Grains
+  - hex: 13
+    land: Meadows
+    work: Production
+    effect: +2 Production, -2 Skill, -2 Morale, -1 Health
+    extra: Berries
+  - hex: 14
+    land: Shrublands
+    work: Morale
+    effect: +1 Morale, -1 Culture
+    extra: Leafy Greens
+  - hex: 15
+    land: Forest
+    work: Food
+    effect: +3 Food
+    extra: Waterbody
+  - hex: 16
+    land: Highlands
+    work: Food
+    effect: +3 Food
+    extra: Fruits
+  - hex: 17
+    land: Jungle
+    work: Health
+    effect: +2 Health
+    extra: Waterbody
+  - hex: 18
+    land: Forest
+    work: Skill
+    effect: +1 Skill, -1 Opportunity
+    extra: Legumes
+  - hex: 19
+    land: Shrublands
+    work: Culture
+    effect: +1 Culture
+    extra: Nuts
+  - hex: 20
+    land: Jungle
+    work: Food
+    effect: +3 Food
+    extra: Tubers
+  - hex: 21
+    land: Highlands
+    work: Food
+    effect: +3 Food
+    extra: Mountain
+  - hex: 22
+    land: Shrublands
+    work: Culture
+    effect: +1 Culture
+    extra: Legumes
+  - hex: 23
+    land: Tundra
+    work: Food
+    effect: +3 Food
+    extra: Berries
+  - hex: 24
+    land: Taiga
+    work: Research
+    effect: +1 Research, -4 Production, -1 Skill, -1 Culture
+    extra: Nuts
+  - hex: 25
+    land: Meadows
+    work: Birth
+    effect: +1 Birth, -6 Food, -2 Health
+    extra: Leafy Greens
+  - hex: 26
+    land: Meadows
+    work: Food
+    effect: +3 Food
+    extra: Herds
+  - hex: 27
+    land: Taiga
+    work: Morale
+    effect: +1 Morale, -1 Culture
+    extra: Waterbody
+  - hex: 28
+    land: Forest
+    work: Health
+    effect: +1 Health, +1 Food
+    extra: Mountain
+  - hex: 29
+    land: Shrublands
+    work: Food
+    effect: +3 Food
+    extra: Waterbody
+  - hex: 30
+    land: Tundra
+    work: Opportunity
+    effect: +1 Opportunity
+    extra: Berries
+  - hex: 31
+    land: Highlands
+    work: Health
+    effect: +1 Health, +1 Food
+    extra: Nuts
+  - hex: 32
+    land: Tundra
+    work: Food
+    effect: +3 Food
+    extra: Waterbody
+  - hex: 33
+    land: Tundra
+    work: Research
+    effect: +1 Research, -3 Production, -1 Skill, -1 Culture
+    extra: Mountain
+  - hex: 34
+    land: Meadows
+    work: Health
+    effect: +1 Health, +1 Food
+    extra: Berries
+  - hex: 35
+    land: Jungle
+    work: Skill
+    effect: +1 Skill, -1 Opportunity
+    extra: Fruits
+  - hex: 36
+    land: Jungle
+    work: Food
+    effect: +3 Food
+    extra: Mushrooms
+  - hex: 37
+    land: Meadows
+    work: Birth
+    effect: +1 Birth, -6 Food, -2 Health
+    extra: Waterbody
+  - hex: 38
+    land: Highlands
+    work: Production
+    effect: +2 Production, -2 Skill, -2 Morale, -1 Health
+    extra: Legumes
+  - hex: 39
+    land: Wetlands
+    work: Food
+    effect: +3 Food
+    extra: Tubers
+  - hex: 40
+    land: Shrublands
+    work: Food
+    effect: +3 Food
+    extra: Nuts
+  - hex: 41
+    land: Taiga
+    work: Culture
+    effect: +1 Culture
+    extra: Berries
+  - hex: 42
+    land: Wetlands
+    work: Food
+    effect: +3 Food
+    extra: Nuts
+  - hex: 43
+    land: Forest
+    work: Morale
+    effect: +1 Morale, -1 Culture
+    extra: Leafy Greens
+  - hex: 44
+    land: Jungle
+    work: Skill
+    effect: +1 Skill, -1 Opportunity
+    extra: Mushrooms
+  - hex: 45
+    land: Jungle
+    work: Production
+    effect: +2 Production, -2 Skill, -2 Morale, -1 Health
+    extra: Fruits
+  - hex: 46
+    land: Wetlands
+    work: Food
+    effect: +3 Food
+    extra: Berries
+  - hex: 47
+    land: Tundra
+    work: Influence
+    effect: +1 Influence, -6 Culture
+    extra: Waterbody
+  - hex: 48
+    land: Taiga
+    work: Food
+    effect: +3 Food
+    extra: Fruits
+  - hex: 49
+    land: Jungle
+    work: Culture
+    effect: +1 Culture
+    extra: Mountain
+  - hex: 50
+    land: Meadows
+    work: Health
+    effect: +2 Health
+    extra: Tubers
+  - hex: 51
+    land: Highlands
+    work: Skill
+    effect: +1 Skill, -1 Opportunity
+    extra: Tubers
+  - hex: 52
+    land: Jungle
+    work: Food
+    effect: +3 Food
+    extra: Leafy Greens
+  - hex: 53
+    land: Shrublands
+    work: Food
+    effect: +3 Food
+    extra: Tubers
+  - hex: 54
+    land: Shrublands
+    work: Opportunity
+    effect: +1 Opportunity
+    extra: Mountain
+  - hex: 55
+    land: Taiga
+    work: Culture
+    effect: +1 Culture
+    extra: Berries
+  - hex: 56
+    land: Forest
+    work: Research
+    effect: +1 Research, -4 Production, -1 Skill, -1 Culture
+    extra: Mushrooms
+  - hex: 57
+    land: Taiga
+    work: Opportunity
+    effect: +1 Opportunity
+    extra: Leafy Greens
+  - hex: 58
+    land: Shrublands
+    work: Food
+    effect: +3 Food
+    extra: Legumes
+  - hex: 59
+    land: Tundra
+    work: Morale
+    effect: +1 Morale, -1 Culture
+    extra: Legumes
+  - hex: 60
+    land: Tundra
+    work: Birth
+    effect: +1 Birth, -6 Food, -2 Health
+    extra: Mushrooms
+  - hex: 61
+    land: Meadows
+    work: Food
+    effect: +3 Food
+    extra: Nuts
+  - hex: 62
+    land: Highlands
+    work: Production
+    effect: +2 Production, -2 Skill, -2 Morale, -1 Health
+    extra: Leafy Greens
+  - hex: 63
+    land: Tundra
+    work: Food
+    effect: +3 Food
+    extra: Mushrooms
+  - hex: 64
+    land: Taiga
+    work: Strength
+    effect: +1 Strength, -6 Opportunity
+    extra: Mountain
+  - hex: 65
+    land: Highlands
+    work: Morale
+    effect: +1 Morale, -1 Culture
+    extra: Mushrooms
+  - hex: 66
+    land: Meadows
+    work: Food
+    effect: +3 Food
+    extra: Grains
+  - hex: 67
+    land: Forest
+    work: Opportunity
+    effect: +1 Opportunity
+    extra: Legumes
+  - hex: 68
+    land: Wetlands
+    work: Food
+    effect: +3 Food
+    extra: Mountain
+  - hex: 69
+    land: Forest
+    work: Culture
+    effect: +1 Culture
+    extra: Mushrooms
+  - hex: 70
+    land: Highlands
+    work: Action
+    effect: +1 Action, -5 Morale
+    extra: Mountain
+  - hex: 71
+    land: Wetlands
+    work: Skill
+    effect: +1 Skill, -1 Opportunity
+    extra: Fruits
+  - hex: 72
+    land: Taiga
+    work: Food
+    effect: +3 Food
+    extra: Legumes
+  - hex: 73
+    land: Shrublands
+    work: Opportunity
+    effect: +1 Opportunity
+    extra: Fruits
+  - hex: 74
+    land: Wetlands
+    work: Food
+    effect: +3 Food
+    extra: Herds
+  - hex: 75
+    land: Highlands
+    work: Food
+    effect: +3 Food
+    extra: Fruits
+  - hex: 76
+    land: Forest
+    work: Morale
+    effect: +1 Morale, -1 Culture
+    extra: Tubers
+  - hex: 77
+    land: Meadows
+    work: Production
+    effect: +2 Production, -2 Skill, -2 Morale, -1 Health
+    extra: Tubers
+  - hex: 78
+    land: Shrublands
+    work: Food
+    effect: +3 Food
+    extra: Leafy Greens
+  - hex: 79
+    land: Mountain Belt
+    work: Impassable
+    effect: ""
+    extra: Mountain
+  - hex: 80
+    land: Mountain Belt
+    work: Impassable
+    effect: ""
+    extra: Mountain
+  - hex: 81
+    land: Sea
+    work: Impassable
+    effect: ""
+    extra: Waterbody
+  - hex: 82
+    land: Sea
+    work: Impassable
+    effect: ""
+    extra: Waterbody
+  - hex: 83
+    land: Sea
+    work: Impassable
+    effect: ""
+    extra: Waterbody
+  - hex: 84
+    land: Sea
+    work: Impassable
+    effect: ""
+    extra: Waterbody

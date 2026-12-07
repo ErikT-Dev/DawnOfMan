@@ -1,0 +1,30 @@
+# Events
+
+## 1. The event spots
+
+- **E1.1** There are always 3 event cards in play, one in each of the 3 event spots.
+- **E1.2** Each card names a type, or is Empty. The spot it lies in decides what happens on hexes
+  of that type.
+- **E1.3** At the start of every night round all 3 cards are replaced at random from the full
+  deck of 24 (T1.4).
+- **E1.4** Spot 1, Barred: no unit can enter hexes of that type. At the end of their turn a
+  player loses 2 Health for every unit of theirs standing on one (T5.7).
+- **E1.5** Spot 2, Easy going: the first time in a player's turn that one of their [Human] moves
+  onto or off such a hex, that move costs no Action and does not use up its move. At the end of
+  their turn, if at least one of their units stands on such a hex, they gain +1 Food (T5.7).
+  Their [Human] on such a hex have trade range +1.
+- **E1.6** Spot 3, Plenty: working such a hex gives 1 more of its working type. A Birth,
+  Research, Production, Influence, Strength or Action hex instead gives 1 Food, Health,
+  Opportunity or Culture of the player's choice. Hunting on such a hex gives +1 Food.
+
+## 2. The event cards
+
+- **E2.1** The 24 event cards:
+
+  | Kind | Cards | Types |
+  |---|---|---|
+  | Food types | 7 | Berries, Fruits, Leafy Greens, Legumes, Mushrooms, Nuts, Tubers |
+  | Extra types | 4 | Grains, Herds, Mountain, Waterbody |
+  | Land types | 8 | Forest, Highlands, Jungle, Meadows, Shrublands, Taiga, Tundra, Wetlands |
+  | Impassable | 2 | Mountain Belt, Sea |
+  | Empty | 3 | no type: the spot has no effect |

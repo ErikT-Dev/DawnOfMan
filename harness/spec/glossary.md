@@ -1,3 +1,51 @@
 # Glossary
 
 The exact meaning of every term the spec uses, in alphabetical order.
+
+| Term | Meaning |
+|---|---|
+| Action | A count: how much Action a tribe can spend in a turn (TB4.2). Also the icon in costs: "-1 Action". |
+| Age | A tribe's age, 0 to 6: the highest age among its complete cards (AG1.1). Also the age printed on a discovery card. |
+| Card row | The 3 face-up discovery cards players take from (D2). |
+| City | The third level of a settlement (ST2). |
+| Complete card | A discovery card whose 3 techs are discovered and in effect, and worked if it needs to be (D6). |
+| Connected | On the hex itself or on a neighbouring hex; two units are connected when they stand on neighbouring hexes (M2.3). |
+| Count | Action, Influence or Strength: a number refilled or fixed, not a stock (TB4). |
+| Craft | A track from 0 to 4; every 5 craft becomes 1 experience (TB6). |
+| Day round, night round | Rounds alternate day and night, starting with day (T1.2). |
+| Discovery card | A card with 3 techs and an age (D1). |
+| Discover | Turning a tech on a held card into an effect (D5). |
+| Distance | The number of steps from neighbour to neighbour between two hexes (M2.2). |
+| Domestication | Domesticating animals on Herds, or grains on Grains (ST6). |
+| Event card, event spot | The 24 type cards, 3 of which lie in the 3 event spots (E). |
+| Exhausted hex | A hex with an exhaustion counter on it (W4). |
+| Experience | A track from 0 to 10, spent on four boxes (TB5). |
+| Extra type | Waterbody, Mountain, Herds or Grains, at the bottom of a hex (M1.4). |
+| Food hex | A hex with a food type at the bottom (M1.4). |
+| Food type | Berries, Fruits, Leafy Greens, Legumes, Mushrooms, Nuts or Tubers (M1.4). |
+| Holding place | Room for one discovery card that is not yet complete (D3). |
+| Hex | One tile of the map (M1). |
+| Influence | A count: how much Influence a tribe can spend in a turn (TB4.3). |
+| Land type | The type at the top of a hex (M1.3); also a tribe's own land type, chosen by a tradition (M5). |
+| Locked, unlocked | A part of the game a tribe cannot use until it unlocks it (AG1.2). |
+| Neighbour | One of the up to 6 hexes touching a hex (M2.1). |
+| Player | A person in the match, leading one tribe. |
+| Resource | Opportunity, Skill, Culture, Morale, Production, Research or Birth, kept in the resource pool (TB1). |
+| Resource limit | The most resources a tribe can hold in all (TB1.2). |
+| Round | One turn of every player, in turn order (T1.1). |
+| Settlement | A tribe's building on a food hex: a settlement, village or city (ST). |
+| Spirit guidance | One of 11 one-time purchases that lower upkeep (TD2). |
+| Strength | A count: how strong a tribe is in combat (TB4.4, C1). |
+| Tapped | A unit that cannot move, act or work until it is untapped (U3). |
+| Tech | One of the 3 effects on a discovery card (D1.1). |
+| Tradition | A lasting choice a tribe adopts (TD1). |
+| Trade range | How far apart two [Human] may be to trade (TR1.3). |
+| Tribe | Everything a player leads: units, settlements, resources and the rest (TB). |
+| Turn | One player's morning, actions, evening, upkeep and feeding (T3). |
+| Unexplored | A face-down hex (M3.1). |
+| Unit | A [Human], [Warrior] or [Leader] (U1). |
+| Upgrade hex | The Influence, Strength or Action hex (W3). |
+| Upkeep | What it costs each turn to hold a tribe together (TB7). |
+| Village | The second level of a settlement (ST2). |
+| Work | An action that makes a "Work:" tech, a card or an age's unlocks take effect (A2). Also what a unit does on its hex in the evening (W1). |
+| Working type | The type in the middle of a hex, deciding what working it gives (W2). |
