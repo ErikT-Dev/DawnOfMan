@@ -87,3 +87,24 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   phases are planned, before phase 01 starts. Until then the rules are not checked for coverage
   and `npm run check` stays green.
 - **Where:** `kit.json`, `docs/plan/README.md` "Before phase 01".
+
+## Q8. The rulebook page is generated from the spec
+
+- **From:** the owner asked for a script that makes the rulebook page from the spec, and a check
+  that fails when the published page no longer matches (2026-12-07).
+- **Solution:** `npm run rulebook` builds `dist/rulebook/index.html` from `harness/spec/` (the
+  rule files in the order of `tools/rulebook/RULEBOOK_SECTIONS.ts`, the pitch of `overview.md`,
+  `data/hexes.yaml` and `data/cards.yaml`) and from the page's look in `tools/rulebook/page/`
+  (styles, font, icons and scripts taken from the approved page). The card pictures are in
+  `docs/rulebook/art/` and are published beside the page. Every rule shows its number and has
+  its own link, so the owner can name a rule in a comment. The figures follow the spec: the
+  start hexes of the map figure are read from S2.2.
+- **The check:** a script cannot read the claude.ai page, so `docs/rulebook/published.json`
+  records what was published: the artifact, its version and the sha256 of every file. The
+  harness check (`tools/harness-check/PROJECT_HARNESS_CHECKS.ts`, the kit's place for project
+  checks) builds the page and fails when its hash, or a picture's, differs from that record.
+  After each publish the record is updated from the artifact's own file list, whose hashes are
+  the published bytes, so the record can be compared with the live page at any time.
+- **Changed:** the page now reads as the spec does ("the tribe", numbered rules) instead of the
+  approved page's own wording; the content is the same, plus what Q6 adds.
+- **Where:** `tools/rulebook/`, `docs/rulebook/`, `package.json` (`rulebook`).
