@@ -1,6 +1,6 @@
-# The Stone Age harness
+# The Dawn of Man harness
 
-The harness is the owner's definition of how Stone Age must behave, and the proof that it
+The harness is the owner's definition of how Dawn of Man must behave, and the proof that it
 does. It is correct when every check here passes. Nothing in this folder describes how the
 product is built; it only describes what it does.
 
@@ -103,7 +103,7 @@ Names leave the list only with the owner's approval.
 
 ## What passing means
 
-Stone Age passes the harness when all of these are true:
+Dawn of Man passes the harness when all of these are true:
 
 0. `npm run harness:check` reports no problems.
 1. Every scenario in `scenarios/` passes. Scenarios in `scenarios/proposed/` are run and reported
