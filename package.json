@@ -14,7 +14,8 @@
     "secrets": "secretlint \"**/*\"",
     "test": "vitest run --coverage",
     "check": "npm run typecheck && npm run lint && npm run unused && npm run dupes && npm run secrets && npm run harness:check && npm run test",
-    "harness:check": "node kit/tools/harness-check/harnessCheckTool.ts"
+    "harness:check": "node kit/tools/harness-check/harnessCheckTool.ts",
+    "rulebook": "node tools/rulebook/rulebookTool.ts"
   },
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",

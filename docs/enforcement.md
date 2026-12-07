@@ -17,6 +17,7 @@ review checks them at the end of every phase.
 | jscpd | duplicated code | in check |
 | secretlint | no secrets in the repository | in check |
 | Vitest | unit and scenario tests | in check |
+| Rulebook check (`tools/rulebook/`, run by the harness check) | the published rulebook page matches the spec (`docs/rulebook/published.json`) | in check |
 | Claude Code hooks (`kit/tools/hooks/`) | deny protected configs, `kit/` and generated output; lint the edited file; `npm run check` before stopping | active |
 
 ## Rules not enforced by a tool yet
