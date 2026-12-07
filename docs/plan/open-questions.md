@@ -43,3 +43,47 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   rules"): the folder `DawnOfMan`, the package `dawn-of-man`, and "Dawn of Man" in the docs,
   the spec and the harness. The original board game's files in `docs/original-board-game/` keep
   their own names.
+
+## Q5. The spec is written from the approved rulebook
+
+- **From:** the owner approved the "Dawn of Man rules" page (version 1796676135-0bf1) and asked
+  for the spec (2026-12-07).
+- **Solution:** `harness/spec/` holds the rulebook as numbered rules, one file per topic
+  (`overview.md` lists them), plus `data/hexes.yaml` (84 hexes) and `data/cards.yaml` (152
+  discovery cards). The data is made from the transcribed board game files with the same
+  corrections the page used: spelling of tech names, the newer replacement cards, Production
+  hexes giving +2 Production, and "tile" written as "hex". The spec now wins over the page; the
+  page will be generated from the spec.
+- **Where:** `harness/spec/`.
+
+## Q6. What the spec adds to the rulebook page
+
+- **From:** writing the spec (2026-12-07). The page left these open or implied; each is decided
+  here and written into the spec.
+- **Spending experience is an action.** The page's list of actions in 7.1 says it is complete
+  but leaves out spending experience and clearing its marks, which section 5.5 describes. The
+  spec lists it as an action (A1.4).
+- **Losing units can break the unit limits.** The page says a tribe "can never have" more
+  Warriors than Humans, but Health 0 lets the player choose which unit to lose. The spec lets
+  the loss stand: the limits stop creating and training only, and a tribe with no Human cannot
+  create units until it has one again (U2.3, TB3.4). The other option, forcing the loss onto a
+  unit that keeps the limits, takes the choice away that the page gives.
+- **Tech wordings the page does not explain.** "+3 resource counters" raises the resource limit
+  by 3, "-1 upkeep counter" lowers the upkeep level by 1, "Increase Food limit by 3" raises the
+  Food limit, and "increase Action/Influence count by 1" raises the count from the next morning
+  (TB1.4, TB2.3, D7.12 to D7.14).
+- **What each player sees.** The page says every board is open. The spec adds what is hidden:
+  face-down hexes, the order of the decks, and the seed (V1, V2).
+
+## Q7. The rule files are not yet listed in `kit.json`
+
+- **From:** writing the spec (2026-12-07).
+- **Question:** once a rule file is listed in `harness.ruleSpecs`, `npm run harness:check` fails
+  for every rule with no scenario and no owner-approved exception. The spec has 238 rules and no
+  scenarios yet.
+- **Options:** list the files now and leave the check red; list them now with exceptions, which
+  need the owner's approval; or list them when their scenarios are written.
+- **Solution:** the files are listed in `kit.json` together with their scenarios, while the
+  phases are planned, before phase 01 starts. Until then the rules are not checked for coverage
+  and `npm run check` stays green.
+- **Where:** `kit.json`, `docs/plan/README.md` "Before phase 01".
