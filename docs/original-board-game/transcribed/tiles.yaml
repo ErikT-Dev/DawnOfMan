@@ -1,0 +1,197 @@
+# Source: PT - Tile Cards (2026-12-06), pages 1-6.
+#
+# 42 tile cards, each with 2 tiles side by side (Rule Book: "EACH TILE CARD HAS 2 TILES").
+# The pairing follows the print layout: the file prints 4 tiles per row, as 2 cards of 2.
+# The Rule Book's own picture of a tile card (Jungle / Skill / Nuts beside Wetlands / Food /
+# Berries) matches card 2 here, which confirms the pairing.
+#
+# Each tile has 3 parts (Rule Book, "Tile cards"):
+#   land:  the land type, printed at the top
+#   work:  the working type (its name) and its effect, printed in the middle box
+#   extra: the food type or extra type, printed at the bottom
+#
+# Food types (Rule Book): Mushrooms, Nuts, Legumes, Fruits, Tubers, Berries, Leafy Greens.
+# Extra types (Rule Book): Waterbody, Mountain, Herds, Grains.
+# The files spell some land types two ways ("Meadow"/"Meadows", "Shrubland"/"Shrublands");
+# each tile keeps its own spelling.
+#
+# Effects: "+1 Research" means the player gains it when the tile is worked; "-3 Production"
+# means the player pays it. Rule Book: "WHEN TILE COSTS RESOURCES AND YOU LACK THESE
+# RESOURCES, THEN THIS TILE WILL NOT BE WORKED."
+
+cards:
+  - card: 1
+    tiles:
+      - { land: Wetlands, work: Research, effect: "+1 Research, -3 Production, -1 Skill, -1 Culture", extra: Waterbody }
+      - { land: Forest, work: Food, effect: "+3 Food", extra: Mushrooms }
+  - card: 2
+    tiles:
+      - { land: Jungle, work: Skill, effect: "+1 Skill, -1 Opportunity", extra: Nuts }
+      - { land: Wetlands, work: Food, effect: "+3 Food", extra: Berries }
+  - card: 3
+    tiles:
+      - { land: Highlands, work: Culture, effect: "+1 Culture", extra: Tubers }
+      - { land: Taiga, work: Production, effect: "+1 Production, -2 Skill, -2 Morale, -1 Health", extra: Mountain }
+  - card: 4
+    tiles:
+      - { land: Wetlands, work: Food, effect: "+3 Food", extra: Legumes }
+      - { land: Taiga, work: Health, effect: "+1 Health, +1 Food", extra: Mushrooms }
+  - card: 5
+    tiles:
+      - { land: Tundra, work: Opportunity, effect: "+1 Opportunity", extra: Nuts }
+      - { land: Wetlands, work: Food, effect: "+3 Food", extra: Leafy Greens }
+  - card: 6
+    tiles:
+      - { land: Forest, work: Birth, effect: "+1 Birth, -6 Food, -2 Health", extra: Fruits }
+      - { land: Meadow, work: Food, effect: "+3 Food", extra: Grains }
+  - card: 7
+    tiles:
+      - { land: Meadow, work: Production, effect: "+1 Production, -2 Skill, -2 Morale, -1 Health", extra: Berries }
+      - { land: Shrubland, work: Morale, effect: "+1 Morale, -1 Culture", extra: Leafy Greens }
+  - card: 8
+    tiles:
+      - { land: Forest, work: Food, effect: "+3 Food", extra: Waterbody }
+      - { land: Highlands, work: Food, effect: "+3 Food", extra: Fruits }
+  - card: 9
+    tiles:
+      - { land: Jungle, work: Health, effect: "+2 Health", extra: Waterbody }
+      - { land: Forest, work: Skill, effect: "+1 Skill, -1 Opportunity", extra: Legumes }
+  - card: 10
+    tiles:
+      - { land: Shrubland, work: Culture, effect: "+1 Culture", extra: Nuts }
+      - { land: Jungle, work: Food, effect: "+3 Food", extra: Tubers }
+  - card: 11
+    tiles:
+      - { land: Highlands, work: Food, effect: "+3 Food", extra: Mountain }
+      - { land: Shrublands, work: Culture, effect: "+1 Culture", extra: Legumes }
+  - card: 12
+    tiles:
+      - { land: Tundra, work: Food, effect: "+3 Food", extra: Berries }
+      - { land: Taiga, work: Research, effect: "+1 Research, -4 Production, -1 Skill, -1 Culture", extra: Nuts }
+  - card: 13
+    tiles:
+      - { land: Meadow, work: Birth, effect: "+1 Birth, -6 Food, -2 Health", extra: Leafy Greens }
+      - { land: Meadow, work: Food, effect: "+3 Food", extra: Herds }
+  - card: 14
+    tiles:
+      - { land: Taiga, work: Morale, effect: "+1 Morale, -1 Culture", extra: Waterbody }
+      - { land: Forest, work: Health, effect: "+1 Health, +1 Food", extra: Mountain }
+  - card: 15
+    tiles:
+      - { land: Shrubland, work: Food, effect: "+3 Food", extra: Waterbody }
+      - { land: Tundra, work: Opportunity, effect: "+1 Opportunity", extra: Berries }
+  - card: 16
+    tiles:
+      - { land: Highlands, work: Health, effect: "+1 Health, +1 Food", extra: Nuts }
+      - { land: Tundra, work: Food, effect: "+3 Food", extra: Waterbody }
+  - card: 17
+    tiles:
+      - { land: Tundra, work: Research, effect: "+1 Research, -3 Production, -1 Skill, -1 Culture", extra: Mountain }
+      - { land: Meadow, work: Health, effect: "+1 Health, +1 Food", extra: Berries }
+  - card: 18
+    tiles:
+      - { land: Jungle, work: Skill, effect: "+1 Skill, -1 Opportunity", extra: Fruits }
+      - { land: Jungle, work: Food, effect: "+3 Food", extra: Mushrooms }
+  - card: 19
+    tiles:
+      - { land: Meadow, work: Birth, effect: "+1 Birth, -6 Food, -2 Health", extra: Waterbody }
+      - { land: Highlands, work: Production, effect: "+1 Production, -2 Skill, -2 Morale, -1 Health", extra: Legumes }
+  - card: 20
+    tiles:
+      - { land: Wetlands, work: Food, effect: "+3 Food", extra: Tubers }
+      - { land: Shrubland, work: Food, effect: "+3 Food", extra: Nuts }
+  - card: 21
+    tiles:
+      - { land: Taiga, work: Culture, effect: "+1 Culture", extra: Berries }
+      - { land: Wetlands, work: Food, effect: "+3 Food", extra: Nuts }
+  - card: 22
+    tiles:
+      - { land: Forest, work: Morale, effect: "+1 Morale, -1 Culture", extra: Leafy Greens }
+      - { land: Jungle, work: Skill, effect: "+1 Skill, -1 Opportunity", extra: Mushrooms }
+  - card: 23
+    tiles:
+      - { land: Jungle, work: Production, effect: "+1 Production, -2 Skill, -2 Morale, -1 Health", extra: Fruits }
+      - { land: Wetlands, work: Food, effect: "+3 Food", extra: Berries }
+  - card: 24
+    tiles:
+      - { land: Tundra, work: Influence, effect: "+1 Influence, -6 Culture", extra: Waterbody }
+      - { land: Taiga, work: Food, effect: "+3 Food", extra: Fruits }
+  - card: 25
+    tiles:
+      - { land: Jungle, work: Culture, effect: "+1 Culture", extra: Mountain }
+      - { land: Meadow, work: Health, effect: "+2 Health", extra: Tubers }
+  - card: 26
+    tiles:
+      - { land: Highlands, work: Skill, effect: "+1 Skill, -1 Opportunity", extra: Tubers }
+      - { land: Jungle, work: Food, effect: "+3 Food", extra: Leafy Greens }
+  - card: 27
+    tiles:
+      - { land: Shrublands, work: Food, effect: "+3 Food", extra: Tubers }
+      - { land: Shrublands, work: Opportunity, effect: "+1 Opportunity", extra: Mountain }
+  - card: 28
+    tiles:
+      - { land: Taiga, work: Culture, effect: "+1 Culture", extra: Berries }
+      - { land: Forest, work: Research, effect: "+1 Research, -4 Production, -1 Skill, -1 Culture", extra: Mushrooms }
+  - card: 29
+    tiles:
+      - { land: Taiga, work: Opportunity, effect: "+1 Opportunity", extra: Leafy Greens }
+      - { land: Shrubland, work: Food, effect: "+3 Food", extra: Legumes }
+  - card: 30
+    tiles:
+      - { land: Tundra, work: Morale, effect: "+1 Morale, -1 Culture", extra: Legumes }
+      - { land: Tundra, work: Birth, effect: "+1 Birth, -6 Food, -2 Health", extra: Mushrooms }
+  - card: 31
+    tiles:
+      - { land: Meadow, work: Food, effect: "+3 Food", extra: Nuts }
+      - { land: Highlands, work: Production, effect: "+1 Production, -2 Skill, -2 Morale, -1 Health", extra: Leafy Greens }
+  - card: 32
+    tiles:
+      - { land: Tundra, work: Food, effect: "+3 Food", extra: Mushrooms }
+      - { land: Taiga, work: Strength, effect: "+1 Strength, -6 Opportunity", extra: Mountain }
+  - card: 33
+    tiles:
+      - { land: Highlands, work: Morale, effect: "+1 Morale, -1 Culture", extra: Mushrooms }
+      - { land: Meadow, work: Food, effect: "+3 Food", extra: Grains }
+  - card: 34
+    tiles:
+      - { land: Forest, work: Opportunity, effect: "+1 Opportunity", extra: Legumes }
+      - { land: Wetlands, work: Food, effect: "+3 Food", extra: Mountain }
+  - card: 35
+    tiles:
+      - { land: Forest, work: Culture, effect: "+1 Culture", extra: Mushrooms }
+      - { land: Highlands, work: Action, effect: "+1 Action, -5 Morale", extra: Mountain }
+  - card: 36
+    tiles:
+      - { land: Wetlands, work: Skill, effect: "+1 Skill, -1 Opportunity", extra: Fruits }
+      - { land: Taiga, work: Food, effect: "+3 Food", extra: Legumes }
+  - card: 37
+    tiles:
+      - { land: Shrublands, work: Opportunity, effect: "+1 Opportunity", extra: Fruits }
+      - { land: Wetlands, work: Food, effect: "+3 Food", extra: Herds }
+  - card: 38
+    tiles:
+      - { land: Highlands, work: Food, effect: "+3 Food", extra: Fruits }
+      - { land: Forest, work: Morale, effect: "+1 Morale, -1 Culture", extra: Tubers }
+  - card: 39
+    tiles:
+      - { land: Meadow, work: Production, effect: "+1 Production, -2 Skill, -2 Morale, -1 Health", extra: Tubers }
+      - { land: Shrubland, work: Food, effect: "+3 Food", extra: Leafy Greens }
+  - card: 40
+    tiles:
+      - { land: Mountain Belt, work: Impassable, effect: "", extra: Mountain }
+      - { land: Mountain Belt, work: Impassable, effect: "", extra: Mountain }
+  - card: 41
+    tiles:
+      - { land: Sea, work: Impassable, effect: "", extra: Waterbody }
+      - { land: Sea, work: Impassable, effect: "", extra: Waterbody }
+  - card: 42
+    tiles:
+      - { land: Sea, work: Impassable, effect: "", extra: Waterbody }
+      - { land: Sea, work: Impassable, effect: "", extra: Waterbody }
+
+# Counts, for checking against the files:
+#   84 tiles. Working types: Food 30, Culture 7, Skill 6, Morale 6, Opportunity 6,
+#   Production 6, Health 6, Birth 4, Research 4, Influence 1, Strength 1, Action 1,
+#   Impassable 6 (Mountain Belt 2, Sea 4).
+#   Influence, Strength and Action are the 3 "upgrade type tiles" (Rule Book, "Tile cards").
+#   Page 6 of the file has 4 tiles and 12 empty card frames.

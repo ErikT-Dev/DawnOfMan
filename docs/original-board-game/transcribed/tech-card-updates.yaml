@@ -1,0 +1,300 @@
+# Source: PT - Tech Cards UPDATE - replacements for some cards v3 (2026-04-04), pages 1-5.
+# Newer than Tech Cards v7, so each card here replaces the v7 card with the same techs
+# (README.md, "Sources").
+#
+# Format as in tech-cards.yaml. "replaces" names the card number in tech-cards.yaml.
+# "changes" lists what differs from that v7 card; "none" means the printed card is the same.
+# Cards are listed page by page, top row then bottom row, left to right.
+#
+# Two cards appear more than once in this file with different text (Fertilizer twice,
+# Cave Setteling twice). The file does not say which version is meant; conflicts.md
+# lists them.
+#
+# Some frames in the file are unfinished drafts: a few stray letters and no card. They are
+# listed at the end as drafts.
+
+cards:
+  # Page 1
+  - replaces: 14
+    age: 0
+    related: [Scanning Nature]
+    techs:
+      - { name: The Unknown, effect: "Can hold 1 discovery card more" }
+      - { name: Nature Worship, effect: "Work: Morale +1 Morale" }
+      - { name: Awe of Nature, effect: "Culture +1 Culture" }
+    changes: ["The Unknown: 'tech card' renamed 'discovery card'"]
+  - replaces: 69
+    version_note: "Cave Setteling, version A of 3"
+    age: 1
+    related: [Rain Cover, Walking Upright]
+    techs:
+      - { name: Cave Setteling, effect: "Settlement connected to mountain +1 Food" }
+      - { name: Rock Shelters, effect: "Health +1 Health" }
+      - { name: Life on Ground, effect: "Recover costs 0 Culture" }
+    changes: ["Life on Ground: was 'Recover costs 1 Culture less'"]
+  - replaces: 150
+    age: 6
+    related: [Sailboat, Trade Routes]
+    techs:
+      - { name: Lighthouse, effect: "2 trades do not cost Influence" }
+      - { name: Sea Trade, effect: "Choose one: trade range +1 or Trade +1 Skill" }
+      - { name: River Routes, effect: "All waterbody count as trade range" }
+    changes: ["Lighthouse: was '1 trade does not cost Influence'"]
+  - replaces: 106
+    age: 5
+    related: [Roller Logs, Digging]
+    techs:
+      - { name: Street Paving, effect: "Work: increase Influence count by 1" }
+      - { name: Shovel, effect: "Skill +1 Skill" }
+      - { name: Roads, effect: "Moving to and from settlement is free" }
+    changes: ["Shovel: was 'Work: Skill +1 Skill' (no longer needs work)"]
+  - replaces: 4
+    age: 0
+    related: [Scanning Nature]
+    techs:
+      - { name: Animal Matter, effect: "Opportunity +1 Opportunity" }
+      - { name: Carrion Eating, effect: "When you receive a discovery card +1 Food" }
+      - { name: Egg Eating, effect: "When [Human] moved from food +1 Food" }
+    changes: ["Carrion Eating: 'tech card' renamed 'discovery card'"]
+  - replaces: 6
+    age: 0
+    related: [Migration, Learning]
+    techs:
+      - { name: Tracking, effect: "Hunting +1 Food" }
+      - { name: Learning Animals, effect: "Herds +1 Food and Hunting connected to Herds +1 Food" }
+      - { name: Scouting, effect: "Scouting +1 tile and +1 Food" }
+    changes: ["Scouting: was 'Scouting +1 tile'; now also +1 Food"]
+  - replaces: 63
+    age: 1
+    related: [Adornment, Counting]
+    techs:
+      - { name: Trading, effect: "When no trade occurs you can draw a discovery card" }
+      - { name: Silent Barter, effect: "Work: Trade +1 Skill" }
+      - { name: Value System, effect: "Trade +1 Food" }
+    changes: ["Trading: was 'When no trade occurs you can use trade for 1 tech'"]
+  - replaces: 138
+    version_note: "Fertilizer, version A of 2"
+    age: 4
+    related: [Farming]
+    techs:
+      - { name: Fertilizer, effect: "Work: food connected to settlement +1 Food" }
+      - { name: Altering Land, effect: "+1 exhaustion counter" }
+      - { name: Slash-and-Burn, effect: "Ability: -1 Action +1 Food (limit 2)" }
+    changes: [none]
+  # Page 2
+  - replaces: 97
+    age: 3
+    related: [Clothing, War Chanting]
+    techs:
+      - { name: Animal Skins, effect: "+1 Strength" }
+      - { name: Cannibalism, effect: "Attack +1 Food" }
+      - { name: Warrior Culture, effect: "Earn 1 extra experience from attack" }
+    changes:
+      - "Cannibalism: 'Attacking' became 'Attack'"
+      - "Warrior Culture: 'from attack' added"
+  - replaces: 138
+    version_note: "Fertilizer, version B of 2"
+    age: 4
+    related: [Farming]
+    techs:
+      - { name: Fertilizer, effect: "Work: food connected to settlement +1 Food" }
+      - { name: Altering Land, effect: "Choose one: exhaustion costs 0 Opportunity or Opportunity +1" }
+      - { name: Slash-and-Burn, effect: "Ability: -1 Action +1 Food (limit 2)" }
+    changes: ["Altering Land: was '+1 exhaustion counter'. A stray '1' is printed after 'costs 0 Opportunity'."]
+  - replaces: 12
+    age: 2
+    related: [Meele Assault]
+    techs:
+      - { name: Prey Respect, effect: "Culture +1 Culture" }
+      - { name: Persistence Hunt, effect: "Work: when hunted +1 Opportunity" }
+      - { name: Hunting, effect: "Hunting +1 Food" }
+    changes: ["Persistence Hunt: was +1 Skill"]
+  - replaces: 13
+    age: 2
+    related: [Cave Setteling, Tool Using]
+    techs:
+      - { name: Wood Hut, effect: "Work: Settlement +1 Food" }
+      - { name: Building, effect: "Every build +1 Action +1 Skill" }
+      - { name: Permanent Home, effect: "Ability: turn settlement tile into Birth this turn" }
+    changes: ["Permanent Home: 'this turn' added"]
+  - replaces: 54
+    age: 3
+    related: [Hunting, Language, Spear]
+    techs:
+      - { name: Organizing, effect: "+1 Strength" }
+      - { name: Group Hunting, effect: "Hunting connected to your unit +1 Opportunity" }
+      - { name: Big Game Hunting, effect: "Hunting +1 Food and Hunting connected to herd +1 Food" }
+    changes: ["Group Hunting: was +1 Skill"]
+  - replaces: 55
+    age: 3
+    related: [Organizing]
+    techs:
+      - { name: Ivory, effect: "Work: Trade +1 Morale" }
+      - { name: Over Cliff Run, effect: "Hunting connected to herd +1 Food" }
+      - { name: Tactics, effect: "One [Human] can move second time for -2 Action" }
+    changes:
+      - "Ivory: now needs work (was 'Trade: +1 Morale')"
+      - "Over Cliff Run: no longer needs work"
+  - replaces: 49
+    age: 2
+    related: [Animal Matter, Sewing]
+    techs:
+      - { name: Clothing, effect: "Work: Morale +1 Morale" }
+      - { name: Wearing Furs, effect: "Work: increase Action count by 1" }
+      - { name: Skinning, effect: "When hunted +1 Opportunity" }
+    changes: ["Skinning: was +1 Skill"]
+  # Page 3
+  - replaces: 94
+    age: 4
+    related: [Taming]
+    techs:
+      - { name: Horse, effect: "1 free move" }
+      - { name: Pastoralism, effect: "When 2 [Human] moved +2 Food" }
+      - { name: Animal Husbandry, effect: "+3 resource counters" }
+    changes: [none]
+  - replaces: 89
+    age: 5
+    related: [Farming]
+    techs:
+      - { name: Sulfur Pesticide, effect: "Choose one: recover costs 0 Culture or Grain +1 Food" }
+      - { name: Cat, effect: "Increase Food limit by 3" }
+      - { name: Pest Control, effect: "Work: -1 upkeep counter" }
+    changes: ["Sulfur Pesticide: was 'Recover costs 1 Culture less'"]
+  - replaces: 83
+    age: 4
+    related: [Bonfire, Village, Container]
+    techs:
+      - { name: Home Decoration, effect: "Culture +1 Culture" }
+      - { name: Hearth, effect: "Choose one: Opportunity +1 Opportunity or Health +1 Health" }
+      - { name: Water Carrying, effect: "Ability: -1 Action, Settlement +1 Health (limit 1)" }
+    changes: ["Water Carrying: '(limit 1)' added"]
+  - replaces: 84
+    age: 4
+    related: [Building, Clay]
+    techs:
+      - { name: Home Culture, effect: "Exhausting connected to settlement costs 1 Opportunity more" }
+      - { name: Straw Material, effect: "Opportunity +1 Opportunity" }
+      - { name: Mud Hut, effect: "Work: -1 upkeep counter" }
+    changes: [none]
+  - replaces: 85
+    age: 3
+    related: [Shamansim, War Painting]
+    techs:
+      - { name: Shield, effect: "Work: +1 Strength" }
+      - { name: Mask, effect: "Attacked enemy loses 1 Health more" }
+      - { name: War Chanting, effect: "Attack +1 Morale" }
+    changes: ["War Chanting: was 'Attack costs 1 Morale less'"]
+  - replaces: 86
+    age: 4
+    related: [Tribe Identity]
+    techs:
+      - { name: Shared Ceremony, effect: "Trade +1 Culture" }
+      - { name: Diplomacy, effect: "Trade range +1" }
+      - { name: Territory Claim, effect: "Choose one: exhaustion costs 0 Opportunity or Opportunity +1" }
+    changes: ["Territory Claim: was '+1 exhaustion counter'"]
+  - replaces: 88
+    age: 3
+    related: [Hunting, Gathering, Band]
+    techs:
+      - { name: Collective Raising, effect: "Choose one: Birth +1 Food or work: increase Action count by 1" }
+      - { name: Different Skills, effect: "When no trade occurs you can draw a discovery card and +1 craft" }
+      - { name: Gender Division, effect: "Work: -1 upkeep counter" }
+    changes:
+      - "Different Skills: was 'Work: when no trade occurs you can use trade for 1 tech'; no longer needs work"
+      - "Sex Divison Labor renamed Gender Division"
+  # Page 4
+  - replaces: 124
+    age: 6
+    related: [City State, Engineering]
+    techs:
+      - { name: Water System, effect: "Work: Health +2 Health" }
+      - { name: Cellars, effect: "Choose one: Morale +1 Morale or increase Food limit by 3" }
+      - { name: Wine, effect: "Morale +1 Morale" }
+    changes: ["Water System: was +1 Health"]
+  - replaces: 125
+    age: 4
+    related: [Gender Division, Permanent Home]
+    techs:
+      - { name: Balistate, effect: "Tiles connected to settlement +1 Strength" }
+      - { name: Village, effect: "Increase Action count by 1 once you have village" }
+      - { name: Hunting Camp, effect: "Work: Hunting +1 Food" }
+    changes: ["Related tech 'Sex Labor' renamed 'Gender Division'"]
+  - replaces: 110
+    age: 5
+    related: [Village, Hierarchy]
+    techs:
+      - { name: Property, effect: "Trade +1 Food" }
+      - { name: Caste System, effect: "When you receive a discovery card +1 Skill" }
+      - { name: Labor Divison, effect: "Increase Action count by 1" }
+    changes: ["Caste System: 'tech card' renamed 'discovery card'"]
+  - replaces: 127
+    age: 5
+    related: [Metal Casting, Metal Money]
+    techs:
+      - { name: Treasury, effect: "Work: Settlement +1 Culture" }
+      - { name: Economic Power, effect: "Work: increase Influence count by 1" }
+      - { name: Metal Coins, effect: "Trade +1 Opportunity" }
+    changes: ["Treasury: was 'Can hold 1 tech card more'"]
+  - replaces: 128
+    age: 6
+    related: [Grain Receipt, Metal Money]
+    techs:
+      - { name: Trade Routes, effect: "Trade range +2" }
+      - { name: Merchant Bank, effect: "+3 resource counters" }
+      - { name: Merchant, effect: "Trade +1 Morale" }
+    changes: ["Trade Routes: was 'Trade range +1'"]
+  # Page 5
+  - replaces: 117
+    age: 6
+    related: [Meteoric Iron, Copper Mine]
+    techs:
+      - { name: Iron Tools, effect: "Ability: -1 Action +1 Skill (limit 1)" }
+      - { name: Iron, effect: "Opportunity +1 Opportunity" }
+      - { name: Iron Ore Mine, effect: "Skill +1 Skill" }
+    changes: ["Iron Tools: was 'Work: Skill +1 Skill'"]
+  - replaces: 114
+    age: 5
+    related: [Bronze]
+    techs:
+      - { name: Meteoric Iron, effect: "When you receive a discovery card +1 Opportunity" }
+      - { name: Smithy, effect: "Work: ability: -2 Influence +1 Skill () (limit 1)" }
+      - { name: Forge, effect: "Skill +1 Skill" }
+    changes:
+      - "Meteoric Iron: 'tech card' renamed 'discovery card'"
+      - "Smithy: was 'Ability: -1 Influence +1 Skill'; now needs work, costs 2 Influence, limit 1. The file has empty brackets '()' after the Skill icon."
+  - replaces: 131
+    age: 6
+    related: [Writing]
+    techs:
+      - { name: Alphabeth, effect: "Ability: -1 Action +1 Culture (limit 3)" }
+      - { name: Mathematics, effect: "Work: choose one: Skill +1 Skill or increase Action count by 1" }
+      - { name: Libary, effect: "Research +1 Health" }
+    changes: ["Alphabeth: was 'Can hold 1 tech card more'"]
+  - replaces: 132
+    age: 5
+    related: [Dry Walling, Balistate]
+    techs:
+      - { name: Strategic Point, effect: "Work: increase Influence count by 1" }
+      - { name: Stone Wall, effect: "Work: tiles connected to settlement +1 Strength" }
+      - { name: Watch Tower, effect: "While escaping you can move extra tile and +1 Opportunity" }
+    changes: ["Watch Tower: '+1 Opportunity' added"]
+  - replaces: 69
+    version_note: "Cave Setteling, version B of 2 (page 5, bottom row)"
+    age: 1
+    related: [Rain Cover, Walking Upright]
+    techs:
+      - { name: Cave Setteling, effect: "Settlement connected to mountain +1 Food" }
+      - { name: Rock Shelters, effect: "Health +1 Health" }
+      - { name: Life on Ground, effect: "Choose one: recover costs 0 Culture or Opportunity +1 Opportunity" }
+    changes: ["Life on Ground: was 'Recover costs 1 Culture less'"]
+
+drafts:
+  - "Page 2, top row, third frame: only the letters 'N', 'N' and '1'."
+  - "Page 3, bottom row, third frame: only the letters 'M AB' and 'M SK'."
+  - "Page 4, top row, first and second frames: empty."
+  - "Page 4, top row, third frame: only the letters 'Y W', 'D T', 'C T' and an age circle '3' with 'T'."
+  - "Page 5, bottom row, second to fourth frames: empty."
+
+# Counts: 32 cards, of which 30 different cards (Fertilizer and Cave Setteling twice each).
+# 3 of the 32 print the same text as their v7 card: Fertilizer version A, Horse (card 94) and
+# Home Culture (card 84).

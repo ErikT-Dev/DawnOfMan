@@ -1,0 +1,1106 @@
+# Source: PT - Tech Cards v7 (2026-02-08), pages 1-19, 8 cards a page.
+# Newer versions of 30 of these cards are in tech-card-updates.yaml; where a card has a newer
+# version, the newer one wins (README.md, "Sources").
+#
+# The Rule Book counts 154 tech cards; this file has 152.
+#
+# Each card (Rule Book, "Tech cards"):
+#   age:      the number in the circle at the bottom, 0 to 6 (the deck the card is in)
+#   related:  the tech names written at the bottom beside the age. "WHEN YOU TAKE A TECH CARD
+#             AND HAVE A TECH WITH A SAME NAME AS ONE OF THOSE WRITTEN AT THE BOTTOM, YOU GAIN 1
+#             [icon displaced in the file, see conflicts.md]."
+#   techs:    3 techs, listed top to bottom as printed. In one game mode techs are researched
+#             "IN ORDER STARTING FROM BOTTOM", so the last one listed here is researched first.
+#
+# Effects are copied word for word with icons written as names. Brackets come from the file's
+# text, because the font does not draw them (README.md, "How it was made").
+# "[Human]", "[Warrior]", "[Leader]" are unit icons. "[no icon]" marks a number printed without
+# the icon that would say what it is.
+# Card numbers are this transcription's own: page by page, top row then bottom row, left to
+# right.
+
+cards:
+  # Page 1
+  - card: 1
+    age: 0
+    related: []
+    techs:
+      - { name: Learning, effect: "Ability: -1 Influence +1 Food (limit 1)" }
+      - { name: Scanning Nature, effect: "Research +1 Skill" }
+      - { name: Curiosity, effect: "Research +2 Food" }
+  - card: 2
+    age: 0
+    related: []
+    techs:
+      - { name: Throwing, effect: "When attacked the attacker receives -1 Health" }
+      - { name: Picking Up Items, effect: "Skill +1 Skill" }
+      - { name: Hand Using, effect: "Skill +1 Food" }
+  - card: 3
+    age: 0
+    related: [Hand Using]
+    techs:
+      - { name: Greens Eating, effect: "Leafy Greens +1 Food" }
+      - { name: Migration, effect: "Scouting +1 Food" }
+      - { name: Walking Upright, effect: "Skill +1 Skill" }
+  - card: 4
+    age: 0
+    related: [Scanning Nature]
+    techs:
+      - { name: Animal Matter, effect: "Opportunity +1 Opportunity" }
+      - { name: Carrion Eating, effect: "When you receive a tech card +1 Food" }
+      - { name: Egg Eating, effect: "When [Human] moved from food +1 Food" }
+  - card: 5
+    age: 0
+    related: [Hand Using]
+    techs:
+      - { name: Rain Cover, effect: "Health +1 Health" }
+      - { name: Making Nests, effect: "Your land type connected to Skill +1 Skill" }
+      - { name: Berry Eating, effect: "Berries +1 Food" }
+  - card: 6
+    age: 0
+    related: [Migration, Learning]
+    techs:
+      - { name: Tracking, effect: "Hunting +1 Food" }
+      - { name: Learning Animals, effect: "Herds +1 Food and Hunting connected to Herds +1 Food" }
+      - { name: Scouting, effect: "Scouting +1 tile" }
+  - card: 7
+    age: 0
+    related: []
+    techs:
+      - { name: Different Sounds, effect: "Culture +1 Culture" }
+      - { name: Body Language, effect: "Work: increase Action count by 1" }
+      - { name: Mating Call, effect: "Birth +1 Food" }
+  - card: 8
+    age: 0
+    related: []
+    techs:
+      - { name: Group, effect: "When 2 of your [Human] were connected +1 Food" }
+      - { name: Sociality, effect: "Morale +1 Morale" }
+      - { name: Parental Care, effect: "Birth +1 Food" }
+  # Page 2
+  - card: 9
+    age: 0
+    related: [Hand Using]
+    techs:
+      - { name: Digging, effect: "Skill +1 Skill" }
+      - { name: Tubers Eating, effect: "Tubers +1 Food" }
+      - { name: Eating Earth, effect: "Work: Health +1 Health" }
+  - card: 10
+    age: 0
+    related: [Throwing]
+    techs:
+      - { name: Storing Food, effect: "Increase Food limit by 3" }
+      - { name: Using Tools, effect: "Work: Production +1 Skill (+1 Food)" }
+      - { name: Nut Eating, effect: "Nuts +1 Food" }
+  - card: 11
+    age: 0
+    related: [Migration]
+    techs:
+      - { name: Eating Legumes, effect: "Legumes +1 Food" }
+      - { name: Nomadic Life, effect: "When 2 humans moved +1 Food" }
+      - { name: Wide Diet, effect: "Ability: tap [Human] +2 Food" }
+  - card: 12
+    age: 2
+    related: [Meele Assault]
+    techs:
+      - { name: Prey Respect, effect: "Culture +1 Culture" }
+      - { name: Persistence Hunt, effect: "Work: when hunted +1 Skill" }
+      - { name: Hunting, effect: "Hunting +1 Food" }
+  - card: 13
+    age: 2
+    related: [Cave Setteling, Tool Using]
+    techs:
+      - { name: Wood Hut, effect: "Work: Settlement +1 Food" }
+      - { name: Building, effect: "Every build +1 Action +1 Skill" }
+      - { name: Permanent Home, effect: "Ability: turn settlement tile into Birth" }
+  - card: 14
+    age: 0
+    related: [Scanning Nature]
+    techs:
+      - { name: The Unknown, effect: "Can hold 1 tech card more" }
+      - { name: Nature Worship, effect: "Work: Morale +1 Morale" }
+      - { name: Awe of Nature, effect: "Culture +1 Culture" }
+  - card: 15
+    age: 0
+    related: [Group]
+    techs:
+      - { name: Socail Image, effect: "Morale +1 Morale" }
+      - { name: Sharing Food, effect: "When starved +1 Food" }
+      - { name: Fruit Eating, effect: "Fruits +1 Food" }
+  - card: 16
+    age: 1
+    related: [Using Tools]
+    techs:
+      - { name: Gathering, effect: "Choose a food type bonus another player has for you too" }
+      - { name: Container, effect: "When [Human] moved to food +1 Food" }
+      - { name: Plant Matter, effect: "Opportunity +1 Opportunity" }
+  # Page 3 (beside the page, outside any card, the file has the words "WISDOM", "SPREAD", "CRAFTING")
+  - card: 17
+    age: 1
+    related: [Language, Learning]
+    techs:
+      - { name: Planing, effect: "While escaping you can choose direction" }
+      - { name: Reasoning, effect: "Research +1 Skill" }
+      - { name: Counting, effect: "Trade +1 Skill" }
+  - card: 18
+    age: 1
+    related: [Reasoning, The Unknown]
+    techs:
+      - { name: Oral Lore, effect: "Influence +1 Culture" }
+      - { name: Myths, effect: "Culture +1 Culture" }
+      - { name: Mysticism, effect: "Culture +1 Culture" }
+  - card: 19
+    age: 1
+    related: [Social Image, Band]
+    techs:
+      - { name: Elder Consult, effect: "Ability: -1 Influence +1 Food (limit 1)" }
+      - { name: Egalitarianism, effect: "While you have no leader you recive +1 Food each turn" }
+      - { name: Morality, effect: "Morale +1 Morale" }
+  - card: 20
+    age: 0
+    related: [Using Tools]
+    techs:
+      - { name: Spear, effect: "Skill +1 Food" }
+      - { name: Sharpening, effect: "Skill +1 Skill" }
+      - { name: Making Tools, effect: "Every work +1 Morale" }
+  - card: 21
+    age: 0
+    related: [Spear, Water Sense]
+    techs:
+      - { name: Harpoon, effect: "Work: Skill +1 Skill" }
+      - { name: Spearfisihing, effect: "Waterbody +1 Food" }
+      - { name: Seafood Eating, effect: "When [Human] moved into waterbody +1 Food" }
+  - card: 22
+    age: 0
+    related: [Learning]
+    techs:
+      - { name: Herbal Remedy, effect: "Health +1 Health" }
+      - { name: Learning Plants, effect: "Research +2 Food" }
+      - { name: Mushroom Eating, effect: "Mushrooms +1 Food" }
+  - card: 23
+    age: 1
+    related: [Herbal Remedey, Using Tools]
+    techs:
+      - { name: Blowpipe, effect: "Work: +1 Strength" }
+      - { name: Poison Tips, effect: "Work: Hunting +1 Food" }
+      - { name: Herbal Mixture, effect: "Health +1 Health" }
+  - card: 24
+    age: 0
+    related: [Making Tools]
+    techs:
+      - { name: Handaxe, effect: "Work: Production +1 Skill (+1 Food)" }
+      - { name: Knapping, effect: "Skill connected to mountain +1 Skill" }
+      - { name: Hammerstone, effect: "Opportunity +1 Opportunity" }
+  # Page 4
+  - card: 25
+    age: 1
+    related: [Awe of Nature, Learning]
+    techs:
+      - { name: Fire Control, effect: "Work: Skill +1 Skill" }
+      - { name: Fire Cult, effect: "Culture +1 Culture" }
+      - { name: Fire, effect: "Choose one: Health +1 Health or Opportunity +1 Opportunity" }
+  - card: 26
+    age: 1
+    related: [Sociality, The Unknown]
+    techs:
+      - { name: Spirit World, effect: "Morale connected to your land type +1 Morale" }
+      - { name: Afterlife, effect: "Morale +1 Morale" }
+      - { name: Grief, effect: "When attacked +1 Morale" }
+  - card: 27
+    age: 2
+    related: [Mysticism]
+    techs:
+      - { name: Solar Calender, effect: "Work: increase Influence count by 1" }
+      - { name: Lunar Calender, effect: "Culture +1 Culture" }
+      - { name: Astrology, effect: "Research +1 Skill" }
+  - card: 28
+    age: 1
+    related: [Myths]
+    techs:
+      - { name: Mythology, effect: "Work: Culture +1 Culture" }
+      - { name: Symbols, effect: "Ability: -1 Influence +1 Culture (limit 1)" }
+      - { name: Art, effect: "Culture +1 Culture" }
+  - card: 29
+    age: 2
+    related: [Spirit World, Herbal Remedy]
+    techs:
+      - { name: Medicine Man, effect: "When [Leader] was connected to your unit +1 Health" }
+      - { name: Shamanism, effect: "Work: choose one: Culture +1 Culture or Morale +1 Morale" }
+      - { name: Psychedelics, effect: "Work: choose one: Culture +1 Culture or Health +1 Health" }
+  - card: 30
+    age: 2
+    related: [Oral Lore, Art]
+    techs:
+      - { name: Passage Rites, effect: "Earn 1 extra experience when connected to your land type" }
+      - { name: Culture Identity, effect: "Pay: -4 Culture, increase Influence count by 1" }
+      - { name: Rituals, effect: "Culture +1 Culture" }
+  - card: 31
+    age: 2
+    related: [Afterlife]
+    techs:
+      - { name: Stone Circle, effect: "Work: Culture +1 Culture (can do this twice)" }
+      - { name: Tomb, effect: "Work: Morale +1 Morale" }
+      - { name: Burial Rites, effect: "Morale connected to your land type +1 Morale" }
+  - card: 32
+    age: 1
+    related: [Using Tools]
+    techs:
+      - { name: Warriors, effect: "Increase Influence count by 1 once you have [Warrior]" }
+      - { name: Club, effect: "+1 Strength" }
+      - { name: Weapons, effect: "Every train: +1 Influence +1 Action" }
+  # Page 5 (beside the page, outside any card, the file has the word "ATTACHING")
+  - card: 33
+    age: 1
+    related: [Digging, Storing Food]
+    techs:
+      - { name: Drying Food, effect: "Work: increase Action count by 1" }
+      - { name: Preservative, effect: "Choose one: Health +1 Health or increase Food limit by 3" }
+      - { name: Storage Pit, effect: "Increase Food limit by 3" }
+  - card: 34
+    age: 2
+    related: [Learning Plants, Orche]
+    techs:
+      - { name: War Paintings, effect: "Attack +1 Morale" }
+      - { name: Cave Paintings, effect: "Culture next to mountain +1 Culture" }
+      - { name: Paint, effect: "Skill +1 Skill" }
+  - card: 35
+    age: 2
+    related: [Plant Matter, Making Tools]
+    techs:
+      - { name: Stonehead, effect: "Work: +1 Strength" }
+      - { name: Hafting, effect: "Skill +1 Skill" }
+      - { name: Fiber, effect: "Work: Opportunity +1 Opportunity" }
+  - card: 36
+    age: 0
+    related: [Using Tools]
+    techs:
+      - { name: Honey, effect: "Skill +1 Food" }
+      - { name: Wound Closure, effect: "Health +1 Health" }
+      - { name: Insect Eating, effect: "Ability: -1 Action +1 Food (limit 1)" }
+  - card: 37
+    age: 0
+    related: []
+    techs:
+      - { name: Adornment, effect: "Work: Culture +1 Culture" }
+      - { name: Shiny Things, effect: "Morale +1 Morale" }
+      - { name: Water Sense, effect: "Health connected to waterbody +1 [no icon]" }
+  - card: 38
+    age: 1
+    related: [Language, Animal Matter]
+    techs:
+      - { name: Music, effect: "Ability: -1 Action +1 Culture (limit 1)" }
+      - { name: Flute, effect: "Work: Culture 1 Culture" }
+      - { name: Singing, effect: "Reasearch +1 Food" }
+  - card: 39
+    age: 2
+    related: [Adornment]
+    techs:
+      - { name: Body Modifaction, effect: "Ability: (+2 Food)" }
+      - { name: Talisman, effect: "Morale +1 Morale" }
+      - { name: Jewlery, effect: "Ability: -1 Skill +1 Culture (limit 1)" }
+  - card: 40
+    age: 3
+    related: [Digging]
+    techs:
+      - { name: Earthenware, effect: "Work: Skill +1 Skill. Work: Skill +1 Food (printed as two lines)" }
+      - { name: Bone Clay Cast, effect: "Work: Health +1 Health" }
+      - { name: Clay, effect: "Opportunity +1 Opportunity" }
+  # Page 6
+  - card: 41
+    age: 2
+    related: [Fiber, Sharpening]
+    techs:
+      - { name: Weaving, effect: "Ability: -1 Morale +1 Skill (limit 1)" }
+      - { name: Comb, effect: "Work: Skill +1 Skill" }
+      - { name: Spinning Fiber, effect: "Opportunity +1 Opportunity" }
+  - card: 42
+    age: 1
+    related: [Fire Control]
+    techs:
+      - { name: Fire Hardening, effect: "Work: Skill +1 Skill" }
+      - { name: Roasting, effect: "Increase the limit of Food by 3" }
+      - { name: Cooking Food, effect: "Work: choose one: Hunting +1 Food or Health +1 Health" }
+  - card: 43
+    age: 1
+    related: [Animal Matter, Tool Making]
+    techs:
+      - { name: Sewing, effect: "Ability: -1 Action +1 Skill (limit 1)" }
+      - { name: Awl, effect: "Work: Skill +1 Skill" }
+      - { name: Bone Tools, effect: "Choose one: Culture +1 Culture or Opportunity +1 Opportunity" }
+  - card: 44
+    age: 3
+    related: [Earthenware, Art]
+    techs:
+      - { name: Glazing, effect: "Ability: -1 Skill +1 Culture (limit 1)" }
+      - { name: Pot Decorations, effect: "Culture +1 Culture" }
+      - { name: Pottery, effect: "+3 resource counters" }
+  - card: 45
+    age: 3
+    related: [Harpoon, Bone Tools]
+    techs:
+      - { name: Fish Settlement, effect: "Settlement connected to waterbody +1 Food" }
+      - { name: Bait, effect: "Ability: -1 Skill +1 Food (limit 1)" }
+      - { name: Fishing Hook, effect: "Work: waterbody food +1 Food" }
+  - card: 46
+    age: 3
+    related: [Handaxe, Hafting]
+    techs:
+      - { name: Spearthrower, effect: "Work: +1 Strength" }
+      - { name: Adze, effect: "Work: Skill +1 Skill" }
+      - { name: Woodworking, effect: "Work: Skill +1 Skill" }
+  - card: 47
+    age: 3
+    related: [Club, Hafting, Handaxe]
+    techs:
+      - { name: Tomahawk, effect: "Work: +1 Strength" }
+      - { name: Axe, effect: "Work: Skill +1 Skill" }
+      - { name: Warclub, effect: "Work: +1 Strength" }
+  - card: 48
+    age: 1
+    related: [Handaxe]
+    techs:
+      - { name: Flint Mine, effect: "Production connected to mountain +1 Morale (+1 Food)" }
+      - { name: Mining, effect: "+3 resource counters" }
+      - { name: Flakes, effect: "Production +1 Food" }
+  # Page 7
+  - card: 49
+    age: 2
+    related: [Animal Matter, Sewing]
+    techs:
+      - { name: Clothing, effect: "Work: Morale +1 Morale" }
+      - { name: Wearing Furs, effect: "Work: increase Action count by 1" }
+      - { name: Skinning, effect: "When hunted +1 Skill" }
+  - card: 50
+    age: 2
+    related: [Handaxe, Hafting]
+    techs:
+      - { name: Sling, effect: "Work: +1 Strength" }
+      - { name: Stone Knife, effect: "Work: choose one: +1 Strength or Skill +1 Skill" }
+      - { name: Stone Blade, effect: "Skill +1 Skill" }
+  - card: 51
+    age: 0
+    related: [Knapping]
+    techs:
+      - { name: Food Chopping, effect: "Skill +1 Food" }
+      - { name: Chopping Tool, effect: "Work: Skill +1 Skill" }
+      - { name: Volcanic Rock, effect: "Opportunity connected to mountain +1 Opportunity" }
+  - card: 52
+    age: 2
+    related: [Burial Rites, Mining]
+    techs:
+      - { name: Colour in Rites, effect: "Culture +1 Culture" }
+      - { name: Ocrhe, effect: "Trade +1 Culture" }
+      - { name: Hematite Mine, effect: "Skill connected to mountain +1 Skill" }
+  - card: 53
+    age: 1
+    related: [Tracking, Using Tools]
+    techs:
+      - { name: Meele Assault, effect: "Choose one: Hunting +1 Food or +1 Strength" }
+      - { name: Ambush, effect: "Ability: tap [Warrior] +1 Skill" }
+      - { name: Catching Animals, effect: "When [Warrior] moved to your land type +1 Food" }
+  - card: 54
+    age: 3
+    related: [Hunting, Language, Spear]
+    techs:
+      - { name: Organizing, effect: "+1 Strength" }
+      - { name: Group Hunting, effect: "Hunting connected to your unit +1 Skill" }
+      - { name: Big Game Hunting, effect: "Hunting +1 Food and Hunting connected to herd +1 Food" }
+  - card: 55
+    age: 3
+    related: [Organizing]
+    techs:
+      - { name: Ivory, effect: "Trade: +1 Morale" }
+      - { name: Over Cliff Run, effect: "Work: Hunting connected to herd +1 Food" }
+      - { name: Tactics, effect: "One [Human] can move second time for -2 Action" }
+  - card: 56
+    age: 1
+    related: [Using Tools]
+    techs:
+      - { name: Shaman Drum, effect: "Health +1 Health" }
+      - { name: Percussions, effect: "Morale +1 Morale" }
+      - { name: Rhythm, effect: "Production +1 Morale (+1 Food)" }
+  # Page 8
+  - card: 57
+    age: 2
+    related: [Scraping Skins]
+    techs:
+      - { name: Tannery, effect: "Work: Production +1 Skill (+1 Food)" }
+      - { name: Oak Bark Tanning, effect: "Work: Skill +1 Skill" }
+      - { name: Drying Leather, effect: "Opportunity +1 Opportunity" }
+  - card: 58
+    age: 3
+    related: [Organizing]
+    techs:
+      - { name: Chiefdom, effect: "Increase Influence count by 1 once you have [Leader]" }
+      - { name: Chief, effect: "[Leader] second move is free" }
+      - { name: Leadership, effect: "When [Leader] was connected to your unit +1 Food" }
+  - card: 59
+    age: 2
+    related: [Rituals, Rhythm]
+    techs:
+      - { name: Trance, effect: "When [Leader] connected to your unit +1 Health" }
+      - { name: Dance Rituals, effect: "Culture +1 Culture" }
+      - { name: Dance, effect: "Morale +1 Morale" }
+  - card: 60
+    age: 3
+    related: [Chiefdom, Band]
+    techs:
+      - { name: Tribal Identity, effect: "Pay: -4 Culture, increase your Influence count by 1" }
+      - { name: Hierarchy, effect: "[Leader] and all [Human] connected to [Leader] +1 Strength" }
+      - { name: Tribe, effect: "When 2 of your [Human] were connected +2 Food" }
+  - card: 61
+    age: 3
+    related: [Oak Bark Tanning]
+    techs:
+      - { name: Footwear, effect: "One [Human] can move second time for -2 Action" }
+      - { name: Buckskin Clothing, effect: "Work: choose one: Morale +1 Morale or Trade +1 Morale" }
+      - { name: Raw Hide Plaster, effect: "Work: Health +1 Health" }
+  - card: 62
+    age: 2
+    related: [Skinning]
+    techs:
+      - { name: Smoking Leather, effect: "Ability: -1 Action +1 Skill (limit 1)" }
+      - { name: Greasing Leather, effect: "Work: Skill +1 Skill" }
+      - { name: Scraping Skins, effect: "Work: choose one: Skill +1 Skill or Opportunity +1 Opportunity" }
+  - card: 63
+    age: 1
+    related: [Adornment, Counting]
+    techs:
+      - { name: Trading, effect: "When no trade occurs you can use trade for 1 tech" }
+      - { name: Silent Barter, effect: "Work: Trade +1 Skill" }
+      - { name: Value System, effect: "Trade +1 Food" }
+  - card: 64
+    age: 3
+    related: [Adze, Water Crossing]
+    techs:
+      - { name: Water Rituals, effect: "Choose one: Culture +1 Culture or Morale +1 Morale" }
+      - { name: Oar, effect: "Skill +1 Skill" }
+      - { name: Logboat, effect: "Waterbody is no longer impassable (Waterbody +1 Food)" }
+  # Page 9
+  - card: 65
+    age: 4
+    related: [Fish Trap, Hunting]
+    techs:
+      - { name: Fishing Net, effect: "Work: Waterbody +1 Food" }
+      - { name: Net, effect: "Work: Hunting +1 Food" }
+      - { name: Trapping, effect: "Ability: -1 Action +1 Food (limit 1)" }
+  - card: 66
+    age: 2
+    related: [Water Crossing]
+    techs:
+      - { name: Hiding Scent, effect: "Hunting connected to waterbody +1 Food" }
+      - { name: Washing, effect: "Morale +1 Morale" }
+      - { name: Swimming, effect: "Morale connected to waterbody +1 Morale" }
+  - card: 67
+    age: 1
+    related: [Water Sense, Container]
+    techs:
+      - { name: Portable Water, effect: "One [Human] can mvoe second time for -2 Action" }
+      - { name: Gourd Container, effect: "When [Human] moved from or to food +1 Food" }
+      - { name: Rain Collecting, effect: "Work: Opportunity +1 Opportunity" }
+  - card: 68
+    age: 1
+    related: [Using Tools, Migration]
+    techs:
+      - { name: Raft, effect: "Waterbody is no longer impassable (Waterbody +1 Food)" }
+      - { name: Log Bridge, effect: "Opportunity connected to waterbody +1 Opportunity" }
+      - { name: Water Crossing, effect: "When [Human] moved from or to waterbody +1 Food" }
+  - card: 69
+    age: 1
+    related: [Rain Cover, Walking Upright]
+    techs:
+      - { name: Cave Setteling, effect: "Settlement connected to mountain +1 Food" }
+      - { name: Rock Shelters, effect: "Health +1 Health" }
+      - { name: Life on Ground, effect: "Recover costs 1 Culture less" }
+  - card: 70
+    age: 2
+    related: [Carfting, Animism]
+    techs:
+      - { name: Child Toys, effect: "Birth +1 Food" }
+      - { name: Totem, effect: "Work: choose one: Culture +1 Culture or Morale +1 Morale" }
+      - { name: Statuette, effect: "Culture +1 Culture" }
+  - card: 71
+    age: 3
+    related: [Shamanism, Blessing Rituals]
+    techs:
+      - { name: Hunting Rituals, effect: "When hunted +1 Culture" }
+      - { name: Animism, effect: "Culture +1 Culture" }
+      - { name: Spirit Guide, effect: "Morale +1 Morale" }
+  - card: 72
+    age: 4
+    related: [Woodworking, Stone Pickaxe]
+    techs:
+      - { name: Scaffolding, effect: "Choose one: Opportunity +1 Opportunity or Skill +1 Skill" }
+      - { name: Support Collumn, effect: "Health connected to Skill +1 Health" }
+      - { name: Copper Mine, effect: "Work: Opportunity +1 Opportunity" }
+  # Page 10
+  - card: 73
+    age: 0
+    related: [Sociality]
+    techs:
+      - { name: Amusment, effect: "Morale +1 Morale" }
+      - { name: Sense of Humor, effect: "Work: when 2 of your [Human] were connected +1 Culture" }
+      - { name: Joy, effect: "Birth +1 Food" }
+  - card: 74
+    age: 3
+    related: [Weaving, Container]
+    techs:
+      - { name: Fish Trap, effect: "Work: settlement connected to waterbody +1 Food" }
+      - { name: Woven Basket, effect: "Skill connected to settlement +1 Skill" }
+      - { name: Tree Bark Basket, effect: "When [Human] moved from or to food +1 Food" }
+  - card: 75
+    age: 2
+    related: [The Unkown]
+    techs:
+      - { name: Blessing Rituals, effect: "Ability: -1 Culture +1 Food (limit 2)" }
+      - { name: Animal Sacriface, effect: "Work: Culture +1 Culture" }
+      - { name: Idea of Deity, effect: "Morale +1 Morale" }
+  - card: 76
+    age: 2
+    related: [Mining]
+    techs:
+      - { name: Stone Pickaxe, effect: "Work: Skill connected to mountain +1 Skill" }
+      - { name: Antler Pickaxe, effect: "Skill +1 Skill" }
+      - { name: Crushing Tool, effect: "Choose one: Opportunity +1 Opportunity or Skill +1 Skill" }
+  - card: 77
+    age: 3
+    related: [Hunting]
+    techs:
+      - { name: Hunting Dog, effect: "Hunting +1 Food" }
+      - { name: Dog, effect: "[Human] +1 Strength" }
+      - { name: Taming, effect: "Opportunity +1 Opportunity" }
+  - card: 78
+    age: 4
+    related: [Gold Ornaments]
+    techs:
+      - { name: Silver Mine, effect: "Choose one: Skill +1 Skill or Morale +1 Morale" }
+      - { name: Gold Mine, effect: "Work: Trade +1 Morale" }
+      - { name: Luxury Resources, effect: "Opportunity +1 Opportunity" }
+  - card: 79
+    age: 3
+    related: [Water Crossing, Shiny Things]
+    techs:
+      - { name: Gold Ornaments, effect: "Work: Trade +1 Morale" }
+      - { name: Metal Working, effect: "Skill +1 Skill" }
+      - { name: Gold Nuggets, effect: "Opportunity +1 Opportunity" }
+  - card: 80
+    age: 4
+    related: [Copper Mine, Metal Working]
+    techs:
+      - { name: Copper Jewlery, effect: "Work: choose one: Culture +1 Culture or Trade +1 Culture" }
+      - { name: Copper Weapons, effect: "Work: +1 Strength" }
+      - { name: Copper Tools, effect: "Skill +1 Skill" }
+  # Page 11
+  - card: 81
+    age: 4
+    age_note: "The age circle prints empty and the related names are overprinted and hard to read; the file's text gives age 4 and 'Permanent Home - Gathering'."
+    related: [Permanent Home, Gathering]
+    techs:
+      - { name: Domestic Grain, effect: "Domestication range +1 and domestication costs 1 Production less" }
+      - { name: Planting, effect: "Skill +1 Skill" }
+      - { name: Forest Gardening, effect: "Food connected to settlement +1 Food" }
+  - card: 82
+    age: 3
+    related: [Building, Skinning]
+    techs:
+      - { name: Mobile Home, effect: "When 2 [Human] moved +1 Health" }
+      - { name: Hide Tent, effect: "Work: increase Action count by 1" }
+      - { name: Hide Boat, effect: "Waterbody is no longer impassable (Waterbody +1 Food)" }
+  - card: 83
+    age: 4
+    related: [Bonfire, Village, Container]
+    techs:
+      - { name: Home Decoration, effect: "Culture +1 Culture" }
+      - { name: Hearth, effect: "Choose one: Opportunity +1 Opportunity or Health +1 Health" }
+      - { name: Water Carrying, effect: "Ability: -1 Action, Settlement +1 Health" }
+  - card: 84
+    age: 4
+    related: [Building, Clay]
+    techs:
+      - { name: Home Culture, effect: "Exhausting connected to settlement costs 1 Opportunity more" }
+      - { name: Straw Material, effect: "Opportunity +1 Opportunity" }
+      - { name: Mud Hut, effect: "Work: -1 upkeep counter" }
+  - card: 85
+    age: 3
+    related: [Shamansim, War Painting]
+    techs:
+      - { name: Shield, effect: "Work: +1 Strength" }
+      - { name: Mask, effect: "Attacked enemy loses 1 Health more" }
+      - { name: War Chanting, effect: "Attack costs 1 Morale less" }
+  - card: 86
+    age: 4
+    related: [Tribe Identity]
+    techs:
+      - { name: Shared Ceremony, effect: "Trade +1 Culture" }
+      - { name: Diplomacy, effect: "Trade range +1" }
+      - { name: Territory Claim, effect: "+1 exhaustion counter" }
+  - card: 87
+    age: 5
+    related: [Village, Clay]
+    techs:
+      - { name: Masonry, effect: "Ability: -1 Action +1 Skill (limit 1)" }
+      - { name: Mortar, effect: "Skill +1 Skill" }
+      - { name: Bricks, effect: "Choose one: Opportuntiy +1 Opportunity or Skill +1 Skill" }
+  - card: 88
+    age: 3
+    related: [Hunting, Gathering, Band]
+    techs:
+      - { name: Colletive Raising, effect: "Choose one: Birth +1 Food or work: increase Action count by 1" }
+      - { name: Different Skills, effect: "Work: when no trade occurs you can use trade for 1 tech" }
+      - { name: Sex Divison Labor, effect: "Work: -1 upkeep counter" }
+  # Page 12
+  - card: 89
+    age: 5
+    related: [Farming]
+    techs:
+      - { name: Sulfur Pesticide, effect: "Recover costs 1 Culture less" }
+      - { name: Cat, effect: "Increase Food limit by 3" }
+      - { name: Pest Control, effect: "Work: -1 upkeep counter" }
+  - card: 90
+    age: 4
+    related: [Domestic Grain]
+    techs:
+      - { name: Farming, effect: "Ability: -1 Action -1 Health +3 Food (limit 1)" }
+      - { name: Domestic Wheat, effect: "Work: Grain +2 Food" }
+      - { name: Plant Breeding, effect: "Pay: -1 Birth +1 Food per turn" }
+  - card: 91
+    age: 5
+    related: [Weaving]
+    techs:
+      - { name: Linen Cloth, effect: "Ability: -1 Skill +1 Morale (limit 1)" }
+      - { name: Linen Making, effect: "Skill +1 Skill" }
+      - { name: Domestic Flax, effect: "Opportunity +1 Opportunity" }
+  - card: 92
+    age: 4
+    related: [Animal Husbandry, Weaving]
+    techs:
+      - { name: Woolen Clothing, effect: "Work: choose one: Skill +1 Skill or Morale +1 Morale" }
+      - { name: Wool, effect: "Opportunity +1 Opportunity" }
+      - { name: Sheep, effect: "Work: food connected to settlement +1 Food" }
+  - card: 93
+    age: 5
+    related: [Animal Husbandry]
+    techs:
+      - { name: Pouldry, effect: "Ability: -1 Action +1 Food (limit 1)" }
+      - { name: Pig, effect: "Food connected to settlement +1 Food" }
+      - { name: Animal Breeding, effect: "Pay: -1 Birth +1 Food per turn" }
+  - card: 94
+    age: 4
+    related: [Taming]
+    techs:
+      - { name: Horse, effect: "1 free move" }
+      - { name: Pastoralism, effect: "When 2 [Human] moved +2 Food" }
+      - { name: Animal Husbandry, effect: "+3 resource counters" }
+  - card: 95
+    age: 4
+    related: [Animal Husbandry]
+    techs:
+      - { name: Animal Milk, effect: "Ability: -1 Action +1 Food (limit 1)" }
+      - { name: Cattle, effect: "Herds +1 Food" }
+      - { name: Goat, effect: "Work: food connected to settlement +1 Food" }
+  - card: 96
+    age: 5
+    related: [Plant Breeding]
+    techs:
+      - { name: Beer, effect: "Work: Morale +1 Morale" }
+      - { name: Malting Grain, effect: "Opportunity +1 Opportunity" }
+      - { name: Domestic Barley, effect: "Work: choose one: Health +1 Health or Grain +1 Food" }
+  # Page 13
+  - card: 97
+    age: 3
+    related: [Clothing, War Chanting]
+    techs:
+      - { name: Animal Skins, effect: "+1 Strength" }
+      - { name: Cannibalism, effect: "Attacking +1 Food" }
+      - { name: Warrior Culture, effect: "Earn 1 extra experience" }
+  - card: 98
+    age: 4
+    related: [Tannery, Clothing]
+    techs:
+      - { name: Leather Armor, effect: "Work: +1 Strength" }
+      - { name: Leather Clothes, effect: "One [Human] can move second time for -2 Action" }
+      - { name: Skin Bag, effect: "When [Human] moved from or to food +1 Food" }
+  - card: 99
+    age: 4
+    related: [Farming]
+    techs:
+      - { name: Hoe, effect: "Work: Skill +1 Skill" }
+      - { name: Sickle, effect: "Work: food connected to settlement +1 Food" }
+      - { name: Digging Stick, effect: "Skill connected to food +1 Skill" }
+  - card: 100
+    age: 5
+    related: [Hoe]
+    techs:
+      - { name: Fertility Rites, effect: "Culture +1 Culture" }
+      - { name: Animal Labor, effect: "Work: Skill +1 Skill" }
+      - { name: Plough, effect: "Choose one: Skill +1 Skill or abiliy -1 Action +1 Food (limit 1)" }
+  - card: 101
+    age: 3
+    related: [Spearthrower, Hafting]
+    techs:
+      - { name: Archery, effect: "Work: +1 Strength" }
+      - { name: Feather Ends, effect: "Skill +1 Skill" }
+      - { name: Bow and Arrow, effect: "Work: Hunting +1 Food" }
+  - card: 102
+    age: 5
+    related: [Mining, Building]
+    techs:
+      - { name: Dry Walling, effect: "Ability: -1 Skill +1 Opportunity (limit 1)" }
+      - { name: Quarry, effect: "+3 resource counters" }
+      - { name: Carving Tool, effect: "Work: Skill +1 Skill" }
+  - card: 103
+    age: 4
+    related: [Woodworking]
+    techs:
+      - { name: Cart, effect: "Work: choose one: Trade +1 Food or trade range +1" }
+      - { name: Sled, effect: "+3 resource counters" }
+      - { name: Roller Logs, effect: "Choose one: Opportunity +1 Opportunity or Skill +1 Skill" }
+  - card: 104
+    age: 1
+    related: [Group, Different Sounds]
+    techs:
+      - { name: Band, effect: "Increase Influence count by 1 once you have 3 [Human]" }
+      - { name: Language, effect: "Trade +1 Opportunity" }
+      - { name: Words, effect: "Research +1 Skill" }
+  # Page 14
+  - card: 105
+    age: 5
+    related: [Cart]
+    techs:
+      - { name: Chariot, effect: "Work: +1 Strength" }
+      - { name: Spoke, effect: "Trade range +1" }
+      - { name: Potters Wheel, effect: "Skill +1 Skill" }
+  - card: 106
+    age: 5
+    related: [Roller Logs, Digging]
+    techs:
+      - { name: Street Paving, effect: "Work: increase Influence count by 1" }
+      - { name: Shovel, effect: "Work: Skill +1 Skill" }
+      - { name: Roads, effect: "Moving to and from settlement is free" }
+  - card: 107
+    age: 2
+    related: [Bonfire]
+    techs:
+      - { name: Smoke Signals, effect: "When attacked +1 Food +1 Skill" }
+      - { name: Pipe, effect: "Morale +1 Morale" }
+      - { name: Smoking Food, effect: "Increase Food limit by 3" }
+  - card: 108
+    age: 5
+    related: [Domestic Grain]
+    techs:
+      - { name: Pastry, effect: "Work: Morale +1 Morale" }
+      - { name: Bread, effect: "Work: Settlement +1 Food" }
+      - { name: Flour, effect: "Choose one: Opportunity +1 Opportunity or increase Food limit by 3" }
+  - card: 109
+    age: 4
+    related: [Stone Circle, Shamanism]
+    techs:
+      - { name: Monuments, effect: "Work: increase Influence count by 1" }
+      - { name: Altar, effect: "Work: Culture +1 Culture" }
+      - { name: Sacred Place, effect: "Culture +1 Culture" }
+  - card: 110
+    age: 5
+    related: [Village, Hierarchy]
+    techs:
+      - { name: Property, effect: "Trade +1 Food" }
+      - { name: Caste System, effect: "When you receive a tech card +1 Skill" }
+      - { name: Labor Divison, effect: "Increase Action count by 1" }
+  - card: 111
+    age: 3
+    related: [Mobile Home, Nomandic Life]
+    techs:
+      - { name: Cotton Cloth, effect: "Work: Morale +1 Morale" }
+      - { name: Blanket, effect: "Health +1 Health" }
+      - { name: Seasonal Life, effect: "1 free move" }
+  - card: 112
+    age: 5
+    related: [Copper Tools, Kiln]
+    techs:
+      - { name: Arsenic Bronze, effect: "Opportunity +1 Opportunity" }
+      - { name: Metal Fusion, effect: "Ability: -1 Action +1 Opportunity (limit 1)" }
+      - { name: Smelting, effect: "Work: Skill +1 Skill" }
+  # Page 15 (beside the page, outside any card, the file has the words "HERDING STICK", "HERDING BELL")
+  - card: 113
+    age: 6
+    related: [Meteoric Iron]
+    techs:
+      - { name: Heavy Shield, effect: "Work: +1 Strength" }
+      - { name: Iron Weapons, effect: "Work: +1 Strength, can do this twice" }
+      - { name: Sword, effect: "When you attacked +1 Morale" }
+  - card: 114
+    age: 5
+    related: [Bronze]
+    techs:
+      - { name: Meteoric Iron, effect: "When you receive a tech card +1 Opportunity" }
+      - { name: Smithy, effect: "Ability: -1 Influence +1 Skill" }
+      - { name: Forge, effect: "Skill +1 Skill" }
+  - card: 115
+    age: 5
+    related: [Arsenic Bronze]
+    techs:
+      - { name: Bronze Armor, effect: "Work: +1 Strength" }
+      - { name: Bronze Weapons, effect: "Work: +1 Strength" }
+      - { name: Bronze Jewlery, effect: "Culture +1 Culture" }
+  - card: 116
+    age: 5
+    related: [Arsenic Bronze]
+    techs:
+      - { name: Bronze Tools, effect: "Work: Skill +1 Skill" }
+      - { name: Bronze, effect: "Choose one: Opportunity +1 Opportunity or Trade +1 Opportunity" }
+      - { name: Tin, effect: "Opportunity +1 Opportunity" }
+  - card: 117
+    age: 6
+    related: [Meteoric Iron, Copper Mine]
+    techs:
+      - { name: Iron Tools, effect: "Work: Skill +1 Skill" }
+      - { name: Iron, effect: "Opportunity +1 Opportunity" }
+      - { name: Iron Ore Mine, effect: "Skill +1 Skill" }
+  - card: 118
+    age: 5
+    related: [Oar]
+    techs:
+      - { name: Sailboat, effect: "Work: choose one: +1 Strength or increase Influence count by 1" }
+      - { name: Shipyard, effect: "Work: Skill +1 Skill" }
+      - { name: Sail, effect: "Choose one: Waterbody +1 Food or Trade +1 Food" }
+  - card: 119
+    age: 4
+    related: [Farming, Animal Husbandry]
+    techs:
+      - { name: Local Pastures, effect: "Work: food connected to settlement +1 Food" }
+      - { name: Dog Herding, effect: "When 2 [Human] moved +1 Food" }
+      - { name: Herding, effect: "Ability: -1 Action +1 Food (limit +1)" }
+  - card: 120
+    age: 5
+    related: [Farming, Water Carring]
+    techs:
+      - { name: Irrigation, effect: "Work: food connected to settlement +1 Food" }
+      - { name: Watering, effect: "Ability: -1 Action +1 Food (limit 1)" }
+      - { name: Water Well, effect: "Work: Health +1 Health" }
+  # Page 16 (a lone Food icon is printed beside the page, outside any card)
+  - card: 121
+    age: 6
+    related: [Organizing, Clay, Counting]
+    techs:
+      - { name: Writing, effect: "Research +1 Skill" }
+      - { name: Symbol System, effect: "Ability: -1 Influence +1 Action (limit 1)" }
+      - { name: Administration, effect: "-1 upkeep counter" }
+  - card: 122
+    age: 5
+    related: [Labor Divison, Pottery]
+    techs:
+      - { name: Market, effect: "Trade +1 Morale" }
+      - { name: Grain Receipt, effect: "Work: increase Influence count by 1" }
+      - { name: Granary, effect: "Increase Food limit by 3" }
+  - card: 123
+    age: 3
+    related: [Trading]
+    techs:
+      - { name: Metal Money, effect: "Work: Trade +1 Culture" }
+      - { name: Obsidian Money, effect: "Trade +1 Skill" }
+      - { name: Currency, effect: "Trade costs 1 Influence less" }
+  - card: 124
+    age: 6
+    related: [City State, Engineering]
+    techs:
+      - { name: Water System, effect: "Work: Health +1 Health" }
+      - { name: Cellars, effect: "Choose one: Morale +1 Morale or increase Food limit by 3" }
+      - { name: Wine, effect: "Morale +1 Morale" }
+  - card: 125
+    age: 4
+    related: [Sex Labor, Permanent Home]
+    techs:
+      - { name: Balistate, effect: "Tiles connected to settlement +1 Strength" }
+      - { name: Village, effect: "Increase Action count by 1 once you have village" }
+      - { name: Hunting Camp, effect: "Work: Hunting +1 Food" }
+  - card: 126
+    age: 4
+    related: [Village]
+    techs:
+      - { name: Stretcher, effect: "Work: choose one: Health +1 Health or trade range +1" }
+      - { name: Household, effect: "Work: choose one: Culture +1 Culture or Morale +1 Morale" }
+      - { name: Cooking Itmes, effect: "Work: Morale +1 Morale" }
+  - card: 127
+    age: 5
+    related: [Metal Casting, Metal Money]
+    techs:
+      - { name: Treasury, effect: "Can hold 1 tech card more" }
+      - { name: Economic Power, effect: "Work: increase Influence count by 1" }
+      - { name: Metal Coins, effect: "Trade +1 Opportunity" }
+  - card: 128
+    age: 6
+    related: [Grain Receipt, Metal Money]
+    techs:
+      - { name: Trade Routes, effect: "Trade range +1" }
+      - { name: Merchant Bank, effect: "+3 resource counters" }
+      - { name: Merchant, effect: "Trade +1 Morale" }
+  # Page 17 (a lone Food icon is printed beside the page, outside any card)
+  - card: 129
+    age: 6
+    related: [Chief, Strategic Point]
+    techs:
+      - { name: City State, effect: "Increase Influence count by 1 once you have city" }
+      - { name: Palace, effect: "When [Leader] was connected to settlement +1 Morale +1 Culture" }
+      - { name: Monarchy, effect: "[Leader] and all [Human] connected to [Leader] +1 Strength" }
+  - card: 130
+    age: 6
+    related: [Warrior Culture]
+    techs:
+      - { name: Terror Power, effect: "Work: increase Influence count by 1" }
+      - { name: Warfare, effect: "One [Warrior] can move second time for -2 Action" }
+      - { name: Soliders, effect: "Work: +1 Strength" }
+  - card: 131
+    age: 6
+    related: [Writing]
+    techs:
+      - { name: Alphabeth, effect: "Can hold 1 tech card more" }
+      - { name: Mathematics, effect: "Work: choose one: Skill +1 Skill or increase Action count by 1" }
+      - { name: Libary, effect: "Research +1 Health" }
+  - card: 132
+    age: 5
+    related: [Dry Walling, Balistate]
+    techs:
+      - { name: Strategic Point, effect: "Work: increase Influence count by 1" }
+      - { name: Stone Wall, effect: "Work: tiles connected to settlement +1 Strength" }
+      - { name: Watch Tower, effect: "While escaping you can move extra tile" }
+  - card: 133
+    age: 4
+    related: [Medicine Man]
+    techs:
+      - { name: Dentisry, effect: "Work: ability: -1 Action +1 Morale or +1 Health (limit 1)" }
+      - { name: Trauma Healing, effect: "Work: Health +1 Health" }
+      - { name: Trepanning, effect: "Work: Health +1 Health" }
+  - card: 134
+    age: 6
+    related: [Altar]
+    techs:
+      - { name: Priesthood, effect: "Ability: -1 Influence +1 Culture (limit 1)" }
+      - { name: Incense, effect: "Culture +1 Culture" }
+      - { name: Cleansing Space, effect: "Culture +1 Culture" }
+  - card: 135
+    age: 6
+    related: [Soliders, Horse]
+    techs:
+      - { name: Horse Messenger, effect: "Ability: -1 Action +1 Morale or +1 Opportunity (limit 1)" }
+      - { name: Cavalry, effect: "Work: +1 Strength" }
+      - { name: Horseback Riding, effect: "One [Human] can move second time for -1 Action" }
+  - card: 136
+    age: 6
+    related: [Labor Divison]
+    techs:
+      - { name: Craftmanship, effect: "Skill +1 Skill" }
+      - { name: Material Gather, effect: "Opportunity +1 Opportunity" }
+      - { name: Food Producing, effect: "Food +1 Food" }
+  # Page 18
+  - card: 137
+    age: 5
+    related: [Smithy]
+    techs:
+      - { name: Bronze Sculpture, effect: "Work: Culture +1 Culture" }
+      - { name: Metal Casting, effect: "Work: choose one: Skill +1 Skill or Opportunity +1 Opportunity" }
+      - { name: Hammer, effect: "Work: Skill +1 Skill" }
+  - card: 138
+    age: 4
+    related: [Farming]
+    techs:
+      - { name: Fertilizer, effect: "Work: food connected to settlement +1 Food" }
+      - { name: Altering Land, effect: "+1 exhaustion counter" }
+      - { name: Slash-and-Burn, effect: "Ability: -1 Action +1 Food (limit 2)" }
+  - card: 139
+    age: 6
+    related: [Administration]
+    techs:
+      - { name: Court, effect: "Ability: -1 Influence +1 Morale (limit 1)" }
+      - { name: Clay Tablet, effect: "Opportunity +1 Opportunity" }
+      - { name: Code of Laws, effect: "Work: Morale +1 Morale" }
+  - card: 140
+    age: 6
+    related: [Warfare, Symbol System]
+    techs:
+      - { name: Strategies, effect: "Work: +1 Strength" }
+      - { name: Mapping, effect: "One [Warrior] can move second time for -2 Action" }
+      - { name: Parchment, effect: "Reasearch +1 Health" }
+  - card: 141
+    age: 6
+    related: [Priesthood]
+    techs:
+      - { name: Entertainment, effect: "Ability: -1 Action +1 Morale (limit 1)" }
+      - { name: Festivals, effect: "Work: Culture +1 Culture" }
+      - { name: Polytheism, effect: "Culture +1 Culture" }
+  - card: 142
+    age: 5
+    related: [Pottery]
+    techs:
+      - { name: Stoneware, effect: "Ability: -1 Action +1 Skill (limit 1)" }
+      - { name: Kiln, effect: "Work: choose one: Skill +1 Skill or Opportunity +1 Opportunity" }
+      - { name: Pit-Kiln, effect: "+3 resource counters" }
+  - card: 143
+    age: 6
+    related: [Warfare]
+    techs:
+      - { name: Slave Market, effect: "Trade +1 Morale" }
+      - { name: Slavery, effect: "Work: increase Action count by 1" }
+      - { name: War Capture, effect: "Attack +1 Action" }
+  - card: 144
+    age: 6
+    related: [Monarchy, Pastry]
+    techs:
+      - { name: Culinary Art, effect: "Work: Morale +1 Morale" }
+      - { name: Luxury, effect: "Morale +1 Morale" }
+      - { name: Aristocracy, effect: "[Leader] and all [Human] connected to [Leader] +1 Strength" }
+  # Page 19 (beside the page, outside any card, the file has the word "TRADTITONS")
+  - card: 145
+    age: 6
+    related: [Code of Laws]
+    techs:
+      - { name: Heroism, effect: "+1 Strength" }
+      - { name: Literature, effect: "Ability: -1 Action +1 Culture (limit 1)" }
+      - { name: Philosphy, effect: "Culture +1 Culture" }
+  - card: 146
+    age: 6
+    related: [Milk]
+    techs:
+      - { name: Cheese, effect: "Ability: -2 Food +1 Morale (limit 1)" }
+      - { name: Yogurt, effect: "Work: Food +1 Food" }
+      - { name: Dairy Products, effect: "Food +1 Food" }
+  - card: 147
+    age: 6
+    related: [Priesthood, Slavery]
+    techs:
+      - { name: Religious Leader, effect: "When [Leader] was connected to settlement +1 Culture" }
+      - { name: Religious Power, effect: "Work: increase Influence count by 1" }
+      - { name: Human Sacriface, effect: "Ability: -1 Influence +1 Culture (limit 1)" }
+  - card: 148
+    age: 4
+    related: [Mining]
+    techs:
+      - { name: Salting Leather, effect: "Ability: -1 Action +1 Food (limit 1)" }
+      - { name: Salting Food, effect: "Increase Food limit by 3" }
+      - { name: Salt Mine, effect: "Choose one: Skill +1 Skill or Opportunity +1 Opportunity" }
+  - card: 149
+    age: 2
+    related: [Fire Control]
+    techs:
+      - { name: Torch, effect: "Work: increase Action count by 1" }
+      - { name: Bow Drill, effect: "Work: Skill +1 Skill" }
+      - { name: Bonfire, effect: "Reasearch +1 Food" }
+  - card: 150
+    age: 6
+    related: [Sailboat, Trade Routes]
+    techs:
+      - { name: Lighthouse, effect: "1 trade does not cost Influence" }
+      - { name: Sea Trade, effect: "Choose one: trade range +1 or Trade +1 Skill" }
+      - { name: River Routes, effect: "All waterbody count as trade range" }
+  - card: 151
+    age: 6
+    related: [Altar]
+    techs:
+      - { name: Temple, effect: "Work: Culture +2 Culture" }
+      - { name: Engineering, effect: "Skill +1 Skill" }
+      - { name: Architecture, effect: "Culture +1 Culture" }
+  - card: 152
+    age: 1
+    related: [Learning]
+    techs:
+      - { name: Water Birth, effect: "Birth +1 Health" }
+      - { name: Infection Remedy, effect: "Work: Health +1 Health" }
+      - { name: Cleaning Wounds, effect: "Health +1 Health" }
