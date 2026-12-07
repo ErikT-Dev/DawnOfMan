@@ -35,3 +35,11 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Solution:** `deploy.yml` uses the owner's existing Cloudflare account, so the Free plan's
   daily limits are shared with the owner's other Workers on it (CF-02); the budgets are set
   with that in mind. Confirmed by the owner (2026-12-06).
+
+## Q4. Project name
+
+- **From:** the owner (2026-12-07).
+- **Solution:** the project is named Dawn of Man, as in the rulebook artifact ("Dawn of Man
+  rules"): the folder `DawnOfMan`, the package `dawn-of-man`, and "Dawn of Man" in the docs,
+  the spec and the harness. The original board game's files in `docs/original-board-game/` keep
+  their own names.

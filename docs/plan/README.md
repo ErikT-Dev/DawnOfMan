@@ -1,4 +1,4 @@
-# Stone Age version 1: development plan
+# Dawn of Man version 1: development plan
 
 Status: draft. The spec comes first; the phases are planned from it and approved by the owner.
 

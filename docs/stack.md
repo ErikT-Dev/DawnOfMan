@@ -1,6 +1,6 @@
-# Stone Age: technology stack
+# Dawn of Man: technology stack
 
-Decided 2026-12-06. Stone Age is an online, turn-based multiplayer strategy game for 2-4 players
+Decided 2026-12-06. Dawn of Man is an online, turn-based multiplayer strategy game for 2-4 players
 on a hexagonal map: players move around the map and place buildings, one player's turn at a
 time while the others wait. It uses simple 3D graphics.
 

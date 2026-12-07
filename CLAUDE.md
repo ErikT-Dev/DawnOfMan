@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Stone Age: an online, turn-based multiplayer strategy game for 2-4 players on a hexagonal map,
+Dawn of Man: an online, turn-based multiplayer strategy game for 2-4 players on a hexagonal map,
 played in desktop browsers. Players move around the map and place buildings, one player's turn at
 a time; a match lasts many sessions and is saved after every action. TypeScript everywhere: a pure
 rules engine shared by the server, the simulator and the tests; a client of React (HTML) over a
