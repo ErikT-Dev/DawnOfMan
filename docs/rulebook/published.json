@@ -1,9 +1,9 @@
 {
   "slug": "5970cd34-f5dc-457d-811e-a2809d817253",
   "url": "https://claude.ai/artifact/C3ajXJTmhAjnh292wPRuNa",
-  "version": "1796735380-26aa",
+  "version": "1796743593-babd",
   "files": {
-    "index.html": "e600937fd5efa0abf2281325a8b4188eb49a6600db2961b55920b2698d5cb92e",
+    "index.html": "7bb219a8d0bdc284405c39da34250b9a43ea5a7bc2f0d8ca2b7ec522652313ff",
     "art/c1.jpg": "c902df044dbd2f959ae0d905d36770d9e065c63a795abdec1634265566919ed0",
     "art/c10.jpg": "02e70b431976142d20662a8422c892a36e045deb2ce92be72c5a89adc11b72db",
     "art/c100.jpg": "340cbe715ddda3c5e78454f1cb0d603185ec84fe311fbcfc995e26458287a701",
@@ -156,7 +156,7 @@
     "art/c97.jpg": "b85071b89824a1ab6ef271e02bddbc8f6a4ac7911c58014b2495d9b704439417",
     "art/c98.jpg": "7aa84a5c3a5780fbcceb8e9b928b468727c288ec9adc1ffda0783aa6a9e5731d",
     "art/c99.jpg": "0b14ceab5f46a8f082bc43feb108b44a9cce40506ce7f9de1ba0db99cf5fbc8d",
-    "design/island.jpg": "c9852a6d04ea7eea45f2423bea07dc646a105325ef4c768d773690cfaca47a38",
+    "design/island.jpg": "660c5fa74cf959bab82a82c23377e580300a4e5f5d3332b84b4512d542d18629",
     "design/settlements.jpg": "9458a56bcc6ad38a40b3be3f848c728fe3b7aa2bd370bde6fb8565bbd0d3cc5c",
     "design/terrains.jpg": "3d2c68b2c22965edd63141ba495256ada69847f96c84a8ab6a025190358b4cef",
     "design/units.jpg": "104bae4e390d88752831ebd281594dd903e1acb0973292ff809848cb81bea42c"

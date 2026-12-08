@@ -26,8 +26,8 @@ export function buildRulebookPage(): string {
   const figures = {
     "S2.1": designFigure(
       "island.jpg",
-      "A generated island of 60 hexes in a ring of sea, with three tribes, their units and settlements",
-      "How the map looks: an island made of hexes, with land types in pockets, a mountain range inland, bays on the coast and a ring of sea. This picture shows a smaller island of 60 hexes; a match uses all 84.",
+      "A generated island of all 84 hexes in a ring of sea, with three tribes, their units and settlements",
+      "How the map looks: an island made of hexes, with land types in pockets, a mountain range inland, bays on the coast and a ring of sea. This island uses all 84 hexes, as every match does.",
     ),
     "S2.4": startFigure(),
     "M1.3": designFigure(

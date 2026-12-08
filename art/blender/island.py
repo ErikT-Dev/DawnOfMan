@@ -24,102 +24,15 @@ for row in HEX_ROWS:
     effects = [(int(n), res) for n, res in re.findall(r"([+-]\d+) (\w+)", row["effect"])]
     POOLS.setdefault(row["land"], []).append((row["land"], row["work"], row["extra"], effects))
 DIRS = [(1, 0), (0, 1), (-1, 1), (-1, 0), (0, -1), (1, -1)]
-SIZE = 60
-
-
-def hex_dist(a, b):
-    dq, dr = a[0] - b[0], a[1] - b[1]
-    return (abs(dq) + abs(dr) + abs(dq + dr)) // 2
-
-
-def near(c):
-    return [(c[0] + dq, c[1] + dr) for dq, dr in DIRS]
-
-
-def world(c):
-    return W * (c[0] + c[1] / 2), -1.5 * c[1]
-
-
-def grow_shape():
-    cells = {(0, 0)}
-    while len(cells) < SIZE:
-        frontier = {n for c in cells for n in near(c)} - cells
-        def cost(c):
-            x, y = world(c)
-            squarish = max(abs(x) / 1.15, abs(y)) * 0.7 + math.hypot(x, y) * 0.3
-            return squarish + random.uniform(0, 2.6)
-        cells.add(min(frontier, key=cost))
-    for _ in range(3):
-        holes = {n for c in cells for n in near(c)} - cells
-        for h in holes:
-            if sum(n in cells for n in near(h)) >= 5:
-                cells.add(h)
-    return cells
-
-
-LANDS = ["Forest", "Highlands", "Jungle", "Meadows", "Shrublands", "Taiga", "Tundra", "Wetlands"]
-
-
-def paint_terrain(cells):
-    land = {}
-    regions = [("Mountain Belt", 2)]
-    total = len(cells) - 2
-    share = {name: total // len(LANDS) for name in LANDS}
-    for name in random.sample(LANDS, total - sum(share.values())):
-        share[name] += 1
-    for name, n in share.items():
-        while n > 0:
-            size = min(n, random.choice([1, 2, 3, 3, 4, 4, 5]))
-            regions.append((name, size))
-            n -= size
-    random.shuffle(regions)
-    grown = []
-    free = list(cells)
-    random.shuffle(free)
-    for name, size in regions:
-        seed = next((c for c in free if c not in land and all(land.get(n) != name for n in near(c))), None)
-        if seed is None:
-            seed = next((c for c in free if c not in land), None)
-        if seed is None:
-            break
-        land[seed] = name
-        grown.append([name, size - 1, [seed]])
-    progress = True
-    while progress:
-        progress = False
-        for region in grown:
-            name, left, members = region
-            if left <= 0:
-                continue
-            options = [n for m in members for n in near(m) if n in cells and n not in land]
-            if options:
-                pick = random.choice(options)
-                land[pick] = name
-                members.append(pick)
-                region[1] -= 1
-                progress = True
-    while len(land) < len(cells):
-        for c in cells:
-            if c not in land:
-                around = [land[n] for n in near(c) if n in land and land[n] != "Mountain Belt"]
-                if around:
-                    land[c] = random.choice(around)
-    return land
-
-
-random.seed(int(os.environ.get("ISLAND_SEED", "11")))
-CELLS = paint_terrain(grow_shape())
-ISLAND = {}
-ORIGINAL = {k: list(v) for k, v in POOLS.items()}
-for cell in sorted(CELLS, key=lambda c: (c[1], c[0])):
-    name = CELLS[cell]
-    pool = POOLS[name]
-    if not pool:
-        pool.extend(ORIGINAL[name])
-    pick = pool.pop(random.randrange(len(pool)))
-    ISLAND[cell] = pick
-
-DIRS = [(1, 0), (0, 1), (-1, 1), (-1, 0), (0, -1), (1, -1)]
+exec(open(os.path.join(_dir, "island_layout.py"), encoding="utf-8").read())
+COUNTS = {name: len(rows) for name, rows in POOLS.items() if name not in ("Mountain Belt", "Sea")}
+CELL_SET, CELLS, POCKET_OF, STARTS = build(COUNTS, int(os.environ.get("ISLAND_SEED", "4")))
+PROBLEMS = verify(CELL_SET, CELLS, POCKET_OF, STARTS, COUNTS)
+assert not PROBLEMS, PROBLEMS
+for rows in POOLS.values():
+    random.shuffle(rows)
+ISLAND = {cell: POOLS[CELLS[cell]].pop() for cell in sorted(CELLS, key=lambda c: (c[1], c[0]))}
+LAND = {c for c, h in ISLAND.items() if h[0] != "Sea"}
 SEA = sorted({(q + dq, r + dr) for q, r in ISLAND for dq, dr in DIRS} - set(ISLAND))
 
 
@@ -506,7 +419,7 @@ def lone(kind, sitting=False):
 
 
 PURPLE_C = PLAYERS["Purple"]
-PASSABLE = [c for c, h in ISLAND.items() if h[0] != "Mountain Belt"]
+PASSABLE = [c for c, h in ISLAND.items() if h[0] not in ("Mountain Belt", "Sea")]
 FOODS = [c for c in PASSABLE if ISLAND[c][2] in FOOD_TYPES]
 xs0 = [world(c)[0] for c in ISLAND]
 ys0 = [world(c)[1] for c in ISLAND]
@@ -514,15 +427,14 @@ CX, CY = sum(xs0) / len(xs0), sum(ys0) / len(ys0)
 OCCUPIED = {}
 MAINS = []
 TRIBES = [
-    (RED_C, 150, village, ["Leader", "Warrior"]),
-    (BLUE_C, 30, city, ["Leader", "Warrior", "Warrior"]),
-    (PURPLE_C, 270, village, ["Warrior", "Warrior"]),
+    (RED_C, STARTS[0], village, ["Leader", "Warrior"]),
+    (BLUE_C, STARTS[1], city, ["Leader", "Warrior", "Warrior"]),
+    (PURPLE_C, STARTS[2], village, ["Warrior", "Warrior"]),
 ]
 
 
-def projection(c, angle):
-    x, y = world(c)
-    return (x - CX) * math.cos(math.radians(angle)) + (y - CY) * math.sin(math.radians(angle))
+def projection(c, seat):
+    return -min(hex_dist(c, s) for s in seat) * 2.0
 
 
 def legal_site(c):
@@ -551,7 +463,7 @@ if os.environ.get("LAYOUT_ONLY"):
         for q in range(min(qs) - 10, max(qs) + 1):
             c = (q, r)
             if c in ISLAND:
-                letter = {"Mountain Belt": "^", "Tundra": "u", "Taiga": "a", "Forest": "f", "Jungle": "j", "Meadows": "m", "Shrublands": "s", "Highlands": "h", "Wetlands": "w"}[ISLAND[c][0]]
+                letter = {"Sea": "~", "Mountain Belt": "^", "Tundra": "u", "Taiga": "a", "Forest": "f", "Jungle": "j", "Meadows": "m", "Shrublands": "s", "Highlands": "h", "Wetlands": "w"}[ISLAND[c][0]]
                 row += (letter.upper() if c in OCCUPIED else letter) + " "
             elif any((q + dq, r) in ISLAND for dq in range(-12, 1)) and any((q + dq, r) in ISLAND for dq in range(0, 12)):
                 row += ". "
@@ -595,7 +507,10 @@ PROPS["Mountain Belt"] = mountain_belt_props
 exec(open(os.path.join(_dir, "terrain_new.py"), encoding="utf-8").read())
 for (q, r), (land, work, bottom, effects) in ISLAND.items():
     cx, cy = centre(q, r)
-    sea_dirs = [world_dir(dq, dr) for dq, dr in DIRS if (q + dq, r + dr) not in ISLAND]
+    if land == "Sea":
+        sea_tile(q, r)
+        continue
+    sea_dirs = [world_dir(dq, dr) for dq, dr in DIRS if (q + dq, r + dr) not in LAND]
     base_cls = HillTile if land == "Highlands" else Tile
     if base_cls is Tile:
         class Plain(Tile):
@@ -650,7 +565,7 @@ sun.color = P["sun_color"]
 xs = [centre(q, r)[0] for q, r in ISLAND]
 ys = [centre(q, r)[1] for q, r in ISLAND]
 mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
-bpy.ops.object.camera_add(location=(mx, my - 2.2 - 34.5, 32.0), rotation=(math.radians(47), 0, 0))
+bpy.ops.object.camera_add(location=(mx, my - 2.6 - 40.0, 37.2), rotation=(math.radians(47), 0, 0))
 cam = bpy.context.object
 cam.data.lens = 35
 scene.camera = cam
