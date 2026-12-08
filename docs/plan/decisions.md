@@ -9,24 +9,7 @@ Decisions a phase needs before it starts. In build mode `builds-alone`, Claude s
 (`kit/process/plan.md`, "Deciding without the owner") and moves them to Decided with a pointer
 to `open-questions.md`.
 
-### Rules that come with the map design
-
-- **Raised by:** the owner (2026-12-08).
-- **Open:** the map design is approved (D6 to D9). It comes with rules that the spec does not
-  have yet, or that contradict it. Each is put to the owner and written into the spec before
-  anything is built (WF-03):
-  - **Map size and shape.** S2.1 lays the 84 hexes in 12 columns and 7 rows. The approved map
-    is an island of about 60 land hexes in a ring of sea, roughly square, with an uneven coast.
-  - **Which hexes make the map.** Every hex in `data/hexes.yaml` is unique. A map smaller than
-    84 hexes needs a rule for which hexes it uses; the mock-up repeated hexes when a land type
-    ran out.
-  - **The four Sea hexes** of `data/hexes.yaml`: part of the sea ring, inland water, or dropped.
-  - **How land types are placed.** The approved mock-up places each land type in pockets of 1
-    to 5 hexes, in two or three places on the island, with about the same number of hexes per
-    land type and the two Mountain Belt hexes side by side.
-  - **Start hexes.** S2.2 gives start hexes by column and row, which an island does not have.
-  - **Face-down hexes.** S2.1 lays the hexes face down; the design does not yet show an
-    unexplored hex.
+None.
 
 ## Decided
 
@@ -119,3 +102,17 @@ to `open-questions.md`.
   grains are a field of grain. Pennants and decorations are in the tribe's colour. Reference:
   `docs/design/map/settlements.jpg`.
 - **Why:** each level of settlement must look bigger and more permanent than the one before.
+
+### D10. The map is a new island every match
+
+- **Decided by:** the owner (2026-12-08), with the map design (D6 to D9).
+- **Decision:** every match is played on a new island made from all 84 hexes, the same size
+  for every number of players, because the hexes are balanced as a set. Land types lie in
+  pockets spread over the island; the 2 Mountain Belt hexes form one range inland; the 4 Sea
+  hexes are bays on the coast; the ring of sea around the island is scenery. A player's two
+  start hexes are no longer neighbours: they are 7 hexes apart, one 4 and one 5 hexes from the
+  centre, at least 3 hexes from other players, with the same distances for every player.
+  Face-down hexes show the island's outline and nothing else. Written into the spec as S2.1 to
+  S2.5, M1.6 and M3.3 (Q9).
+- **Why:** the owner wanted a map that looks like a place, with some randomness but no corner
+  of one land type, and a start that is equally fair for every player.

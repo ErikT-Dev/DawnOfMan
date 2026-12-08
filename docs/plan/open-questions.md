@@ -108,3 +108,17 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Changed:** the page now reads as the spec does ("the tribe", numbered rules) instead of the
   approved page's own wording; the content is the same, plus what Q6 adds.
 - **Where:** `tools/rulebook/`, `docs/rulebook/`, `package.json` (`rulebook`).
+
+## Q9. The island map in the spec
+
+- **From:** the owner approved the map design and answered its rule questions (2026-12-08, D10).
+- **Harness change:** `harness/spec/setup.md` S2.1 to S2.5 replace the 12 by 7 grid, the
+  neighbouring start hexes by column and row, and the swap of a Mountain Belt or Sea start hex;
+  `harness/spec/map.md` adds M1.6 (the ring of sea) and M3.3 (the island's outline is known).
+- **Checked before writing:** on an island of this size, start hexes that meet every part of
+  S2.4 exist for 2, 3 and 4 players. With both start hexes 4 from the centre, 3 and 4 players
+  do not fit; the owner chose one rule for all player counts (one 4 and one 5 from the centre).
+- **The rulebook page:** its map figure showed the start hexes of the old S2.2 on the 12 by 7
+  grid; it now shows the approved island picture with the start rules (Q8).
+- **Where:** `harness/spec/setup.md`, `harness/spec/map.md`, `tools/rulebook/`.
+
