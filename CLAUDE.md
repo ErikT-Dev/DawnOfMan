@@ -74,3 +74,4 @@ Kit rules (changed only through `rules/overrides.md`):
 Project rules:
 
 @rules/overrides.md
+@rules/rulebook.md
