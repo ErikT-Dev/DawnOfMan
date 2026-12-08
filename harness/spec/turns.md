@@ -6,13 +6,12 @@
   order.
 - **T1.2** Rounds alternate between day and night. The first round is a day round.
 - **T1.3** In a day round, each player receives 1 Research in their morning (D5.1).
-- **T1.4** Before the first turn of a night round, the 3 event cards are replaced: all 24 are
-  shuffled and 3 new ones are put in the spots (E1.3).
+- **T1.4** Before the first turn of a night round, the 3 event cards are discarded and the next 3
+  are drawn from the event deck (E1.3).
 
-## 2. The first turn
+## 2. The beginning of the game
 
-- **T2.1** In their first turn, a player takes 1 discovery card from the card row without paying
-  Influence, and gains 1 Production.
+- **T2.1** At the beginning of the game each player gains 1 Production.
 
 ## 3. The parts of a turn
 

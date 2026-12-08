@@ -31,7 +31,7 @@
 - **M3.2** A hex is turned face up by scouting (U6) and then stays face up for the rest of the
   game, for every player.
 - **M3.3** Every player sees where every face-down hex lies, so the outline of the island is
-  known from the start, but nothing else about a face-down hex.
+  known from the beginning of the game, but nothing else about a face-down hex.
 
 ## 4. Hexes that are hard to cross
 
@@ -47,9 +47,9 @@
 
 ## 5. Land type
 
-- **M5.1** A tribe has no land type at the start. With the tradition Choose land type (TD1.2) it
-  chooses the land type of a hex one of its [Human] stands on; from then on that is its land
-  type.
+- **M5.1** A tribe has no land type at the beginning of the game. With the tradition Choose land
+  type (TD1.2) it chooses the land type of a hex one of its [Human] stands on; from then on that
+  is its land type.
 - **M5.2** The tribe gains +1 Food each time one of its [Human] moves onto a hex of its land
   type.
 - **M5.3** A unit of the tribe has +1 Strength when it is attacked on a hex of its land type.

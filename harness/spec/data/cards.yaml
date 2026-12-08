@@ -1,6 +1,6 @@
 # The 152 discovery cards (spec D1). Each card has an age, 3 techs listed top to bottom as printed,
 # the related techs printed at the bottom (no effect in play, spec D1.3) and the locked parts its
-# techs unlock (spec AG1.4). In the ordered game mode techs are discovered from the bottom up.
+# techs unlock (spec AG1.4).
 
 cards:
   - card: 1

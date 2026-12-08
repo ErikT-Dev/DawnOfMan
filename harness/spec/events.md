@@ -5,8 +5,9 @@
 - **E1.1** There are always 3 event cards in play, one in each of the 3 event spots.
 - **E1.2** Each card names a type, or is Empty. The spot it lies in decides what happens on hexes
   of that type.
-- **E1.3** At the start of every night round all 3 cards are replaced at random from the full
-  deck of 24 (T1.4).
+- **E1.3** At the start of every night round the 3 cards in the spots are discarded and the next
+  3 are drawn from the event deck (T1.4). When the event deck runs out, all 24 event cards are
+  shuffled into a new event deck, so every event comes up once before any event comes up twice.
 - **E1.4** Spot 1, Barred: no unit can enter hexes of that type. At the end of their turn a
   player loses 2 Health for every unit of theirs standing on one (T5.7).
 - **E1.5** Spot 2, Easy going: the first time in a player's turn that one of their [Human] moves

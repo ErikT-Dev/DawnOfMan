@@ -3,8 +3,8 @@
 ## 1. Players and turn order
 
 - **S1.1** A match has 2, 3 or 4 players.
-- **S1.2** The turn order is decided at the start and stays fixed for the whole match. Players
-  are numbered 1 to 4 in turn order.
+- **S1.2** The turn order is decided at the beginning of the game and stays fixed for the whole
+  match. Players are numbered 1 to 4 in turn order.
 
 ## 2. The map
 
@@ -37,7 +37,7 @@
   | Strength | 0 |
   | Food | 3, Food limit 6 |
   | Health | 8, Health limit 8 |
-  | Resource pool | empty, resource limit 6 |
+  | Resource pool | 1 Production (T2.1), resource limit 6 |
   | Upkeep level | 0 |
   | Experience and craft | 0 |
   | Exhaustion counters | 3 in its supply |
@@ -52,10 +52,4 @@
 - **S4.2** The age 0 deck is put in play and its top 3 cards are turned face up: this is the
   card row. The other decks wait in age order.
 - **S4.3** The 24 event cards (E2.1) are shuffled and the top 3 are put face up, one in each of
-  the 3 event spots.
-
-## 5. Game mode
-
-- **S5.1** At the start the players choose the game mode: in the free mode a card's techs may be
-  discovered in any order; in the ordered mode they must be discovered from the bottom of the
-  card up (D5.4).
+  the 3 event spots. The other 21 stay face down as the event deck.

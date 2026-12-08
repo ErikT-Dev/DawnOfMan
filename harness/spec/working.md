@@ -47,7 +47,7 @@
   | Action, paid in Morale | 5 | 8 | 11 |
 
 - **W3.4** The cost is paid from the resource pool, so it must fit in the resource limit (TB1.2):
-  6 at the start, 9 and 12 with the tradition More resources.
+  6 at the beginning of the game, 9 and 12 with the tradition More resources.
 
 ## 4. Exhausting and recovering hexes
 

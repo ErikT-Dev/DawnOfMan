@@ -3,7 +3,7 @@
 ## 1. The cards
 
 - **D1.1** There are 152 discovery cards, listed in `data/cards.yaml`. Each holds 3 techs and an
-  age, 0 to 6.
+  age, 0 to 6. A tech is one of the 3 effects on a discovery card.
 - **D1.2** There is one deck per age. Only one deck is in play at a time, starting with age 0.
 - **D1.3** The related techs printed at the bottom of a card are for reference only and have no
   effect in play.
@@ -47,9 +47,7 @@
   one is lost and scores nothing.
 - **D5.2** Discover: the player pays -1 Research -1 Action and discovers 2 techs on cards they
   hold.
-- **D5.3** In the free game mode a card's 3 techs may be discovered in any order.
-- **D5.4** In the ordered game mode a card's techs must be discovered from the bottom of the card
-  up.
+- **D5.3** A card's 3 techs may be discovered in any order.
 - **D5.5** A discovered tech is in effect at once, unless its effect starts with "Work:". Such a
   tech is in effect only after it has been worked (A2).
 

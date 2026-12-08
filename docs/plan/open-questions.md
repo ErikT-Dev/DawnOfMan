@@ -134,3 +134,26 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Kept:** every other negative statement forbids or limits something a player could try, has
   a cost, or settles a case the other rules leave open.
 - **Where:** `harness/spec/settlements.md`, `harness/spec/tribe.md`, `harness/spec/turns.md`.
+
+## Q11. The owner's comments of 2026-12-08 on the rulebook page
+
+- **From:** three comment threads on the rulebook page, answered by edits made to the page
+  itself, outside the spec. They are now in the spec, so the generated page carries them.
+- **Harness change:**
+  - There is one way to discover techs: S5 ("Game mode", S5.1) and D5.4 are retired, and D5.3
+    says a card's techs may be discovered in any order.
+  - The events are a deck: S4.3 keeps the other 21 face down as the event deck, T1.4 and E1.3
+    discard the 3 cards each night and draw the next 3, and the deck is reshuffled from all 24
+    only when it runs out.
+  - No free discovery card: T2 is "The beginning of the game", and T2.1 keeps only the 1
+    Production each player gains then; S3.1 starts the resource pool with it.
+  - "The beginning of the game" replaces "at the start" for anything before the first turn of
+    the first round (S1.2, M3.3, M5.1, W3.4).
+  - D1.1 says what a tech is; "tech card" is not used.
+- **Not carried over (RB-01):** the page's "no player holds a discovery card", the "Discovery
+  cards: none" starting value, "There is only one game mode" and the new D5.4 ("never requires
+  another tech first") said only that a removed rule no longer applies.
+- **Open:** right after a reshuffle, an event discarded the night before can come up again at
+  once. The owner has not said whether that is allowed; the spec allows it.
+- **Where:** `harness/spec/` (setup, turns, discovery, events, map, working, `data/cards.yaml`),
+  `tools/rulebook/renderGameDataSections.ts`.
