@@ -12,7 +12,7 @@ export function renderGameDataSections(summary: PageSummary): string {
     "",
     '<section class="band" id="cards"><div class="wrap">',
     "<h2>All discovery cards</h2>",
-    `<p class="text">The ${summary.cardCount} discovery cards (D1), with the pictures printed on them. Each shows its 3 techs from top to bottom, its age, the related techs at the bottom, and what it unlocks. In the ordered game mode a card's techs are discovered from the bottom up.</p>`,
+    `<p class="text">The ${summary.cardCount} discovery cards (D1), with the pictures printed on them. Each shows its 3 techs from top to bottom, its age, the related techs at the bottom, and what it unlocks. Its techs may be discovered in any order.</p>`,
     '<div class="tools">',
     '<input type="search" id="techSearch" placeholder="Search techs" aria-label="Search tech names and effects">',
     "</div>",
