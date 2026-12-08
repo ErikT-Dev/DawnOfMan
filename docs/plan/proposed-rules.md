@@ -16,3 +16,11 @@ layout matches what the owner sees.
 **Why:** the text alone loses the icons ("COST: -2 -2 -1 -1"), and the picture alone loses
 the brackets; either one alone transcribes the rules wrongly.
 **Enforced by:** judgment.
+
+### Hide SVG parts with CSS, not the `hidden` attribute (`core`)
+A part of an SVG drawing marked `hidden` still shows: browsers honour `hidden` only on HTML
+elements. Give it a style rule (`svg [hidden] { display: none; }`), and look at every state of
+an interactive figure in a browser before publishing it.
+**Why:** the rulebook's start hex figure showed all player counts at once, and the owner found
+it, not a check.
+**Enforced by:** judgment.

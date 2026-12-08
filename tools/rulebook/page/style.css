@@ -290,6 +290,9 @@ svg .pn {
     700 13px "Alegreya Sans",
     sans-serif;
 }
+svg .sp[hidden] {
+  display: none;
+}
 svg .st {
   stroke: var(--frame);
   stroke-width: 2;
