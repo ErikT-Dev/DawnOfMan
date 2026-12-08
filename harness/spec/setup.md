@@ -8,17 +8,22 @@
 
 ## 2. The map
 
-- **S2.1** The 84 hexes of `data/hexes.yaml` are shuffled and laid face down in 12 columns and
-  7 rows. Rows 2, 4 and 6 sit half a hex to the right of the rows above and below them.
-- **S2.2** Each player gets 2 neighbouring start hexes, by the number of players (column, row):
-  - 2 players: player 1 on (2,4) and (3,4); player 2 on (10,4) and (11,4).
-  - 3 players: player 1 on (2,2) and (3,2); player 2 on (10,2) and (11,2); player 3 on (6,6)
-    and (7,6).
-  - 4 players: player 1 on (2,2) and (3,2); player 2 on (10,2) and (11,2); player 3 on (2,6)
-    and (3,6); player 4 on (10,6) and (11,6).
-- **S2.3** If a start hex is Mountain Belt or Sea, it is swapped with the nearest face-down hex
-  that is neither.
-- **S2.4** The start hexes are turned face up, and 1 [Human] of their player is placed on each.
+- **S2.1** Every match is played on a new island made from all 84 hexes of `data/hexes.yaml`,
+  whatever the number of players. The island is built around one hex, its centre. It is one
+  piece with no gaps, roughly as wide as it is tall, with an uneven coast, and a ring of sea
+  surrounds it (M1.6). All hexes are laid face down (M3.1).
+- **S2.2** Each of the 8 land types (M1.3) is split into 2 to 4 pockets of 1 to 5 neighbouring
+  hexes, and the pockets are spread over the island. Two pockets of the same land type never
+  touch. Within a land type, which hex goes where is random.
+- **S2.3** The 2 Mountain Belt hexes are neighbours, and neither touches the ring of sea. Each
+  of the 4 Sea hexes touches the ring of sea, as a bay.
+- **S2.4** Each player gets 2 start hexes, never Mountain Belt or Sea:
+  - one start hex is 4 hexes from the centre and the other 5 hexes from the centre;
+  - a player's two start hexes are 7 hexes apart;
+  - a start hex is at least 3 hexes from every start hex of the other players;
+  - the start is the same for every player: the distances from a player's two start hexes to
+    all the other players' start hexes are the same list of numbers for every player.
+- **S2.5** The start hexes are turned face up, and 1 [Human] of their player is placed on each.
 
 ## 3. A tribe's starting values
 

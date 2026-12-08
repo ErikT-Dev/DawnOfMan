@@ -13,6 +13,8 @@
 - **M1.5** A rule that names a type, such as "Mushrooms", "Waterbody" or "Taiga", means every
   hex that shows that type at the top or at the bottom. A rule that names a working type, such
   as "Skill +1 Skill", means the hexes with that working type.
+- **M1.6** The map is an island (S2.1). The ring of sea around it is not part of the map: it is
+  not a hex, has no type and can never be entered. It is not the Sea land type of M1.3.
 
 ## 2. Neighbours, connected and distance
 
@@ -28,6 +30,8 @@
   nothing can be done on it.
 - **M3.2** A hex is turned face up by scouting (U6) and then stays face up for the rest of the
   game, for every player.
+- **M3.3** Every player sees where every face-down hex lies, so the outline of the island is
+  known from the start, but nothing else about a face-down hex.
 
 ## 4. Hexes that are hard to cross
 
