@@ -74,7 +74,6 @@
 - **TB6.1** Craft is kept from 0 to 4.
 - **TB6.2** Every work (A2) gives 2 craft. A tribe can also turn Influence into craft, 1 for 1.
 - **TB6.3** When craft reaches 5, it drops by 5 and the tribe gains 1 experience.
-- **TB6.4** Craft has no other use.
 
 ## 7. Upkeep
 

@@ -7,7 +7,6 @@
 - **ST1.2** The tribe needs one [Human] on that hex and another [Human] on a neighbouring hex.
   Both are tapped.
 - **ST1.3** Building costs -2 Action -2 Influence -1 Production -4 Culture -1 Health.
-- **ST1.4** Settlements never move.
 
 ## 2. Levels
 

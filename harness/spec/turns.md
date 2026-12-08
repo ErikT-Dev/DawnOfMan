@@ -65,5 +65,5 @@
 
 - **T6.1** The game ends at the end of the round in which the last card of the age 6 deck is
   turned up into the card row. The round is played to its end, so every player has had the same
-  number of turns. The cards left in the row are not taken.
+  number of turns.
 - **T6.2** The player with the most victory points wins (SC1). Tied players share the win.

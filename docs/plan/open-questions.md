@@ -122,3 +122,15 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   grid; it now shows the approved island picture with the start rules (Q8).
 - **Where:** `harness/spec/setup.md`, `harness/spec/map.md`, `tools/rulebook/`.
 
+
+## Q10. Statements removed under RB-01
+
+- **From:** the owner asked for rule RB-01 (`rules/rulebook.md`) and for the spec to be checked
+  against it (2026-12-08).
+- **Harness change:** three statements that ruled out nothing a player could do are removed:
+  ST1.4 ("Settlements never move"), TB6.4 ("Craft has no other use") and the last sentence of
+  T6.1 ("The cards left in the row are not taken"). ST1.4 and TB6.4 are retired ids. No
+  behaviour changes: no rule moved a settlement, spent craft or took cards after the game ended.
+- **Kept:** every other negative statement forbids or limits something a player could try, has
+  a cost, or settles a case the other rules leave open.
+- **Where:** `harness/spec/settlements.md`, `harness/spec/tribe.md`, `harness/spec/turns.md`.
