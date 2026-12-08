@@ -35,6 +35,12 @@ describe("the rulebook page", () => {
     );
   });
 
+  it("shows the pictures of the approved map design", () => {
+    for (const file of ["island.jpg", "terrains.jpg", "units.jpg", "settlements.jpg"]) {
+      expect(page).toContain(`<img src="design/${file}"`);
+    }
+  });
+
   it("builds the same page every time", () => {
     expect(buildRulebookPage()).toBe(page);
   });

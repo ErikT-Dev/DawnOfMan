@@ -2,7 +2,7 @@ import type { HarnessProblem } from "../../kit/tools/harness-check/HarnessProble
 import type { PublishedRulebook } from "./PublishedRulebook.ts";
 import { RULEBOOK_PATHS } from "./RULEBOOK_PATHS.ts";
 
-const REPUBLISH = `run \`npm run rulebook\`, publish ${RULEBOOK_PATHS.output} with the card pictures of ${RULEBOOK_PATHS.artFolder}, and record the new version and hashes here`;
+const REPUBLISH = `run \`npm run rulebook\`, publish ${RULEBOOK_PATHS.output} with the card pictures of ${RULEBOOK_PATHS.artFolder} (as art/) and the design pictures of ${RULEBOOK_PATHS.designFolder} (as design/), and record the new version and hashes here`;
 
 function problemFor(
   path: string,

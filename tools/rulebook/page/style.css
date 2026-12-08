@@ -250,6 +250,12 @@ figure svg {
   max-height: 420px;
   color: var(--ink);
 }
+figure.picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
 figure.small svg {
   max-width: 360px;
   margin: 0 auto;
