@@ -4,8 +4,8 @@ export function renderGameDataSections(summary: PageSummary): string {
   return [
     '<section class="band" id="hexes"><div class="wrap">',
     "<h2>All hexes</h2>",
-    `<p class="text">The ${summary.hexCount} hexes of the map (M1): land type at the top, working type and effect in the box, food or extra type at the bottom.</p>`,
-    '<div class="tools" id="tileTools" role="group" aria-label="Filter hexes by working type"></div>',
+    `<p class="text">The ${summary.hexCount} hexes of the map (M1): land type at the top, forage type and effect in the box, food or extra type at the bottom.</p>`,
+    '<div class="tools" id="tileTools" role="group" aria-label="Filter hexes by forage type"></div>',
     '<p class="count" id="tileCount" aria-live="polite"></p>',
     '<div class="hexgrid" id="tileGrid"></div>',
     "</div></section>",

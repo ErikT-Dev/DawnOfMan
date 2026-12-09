@@ -33,7 +33,7 @@ export function buildRulebookPage(): string {
     "M1.3": designFigure(
       "terrains.jpg",
       "One tile of each land type: Forest, Jungle, Meadows, Shrublands, Wetlands, Highlands, Taiga, Tundra, Mountain Belt and Sea",
-      "How each land type looks. The board at the front of a hex shows its food or extra type and working type at the top, and what working it gives at the bottom.",
+      "How each land type looks. The board at the front of a hex shows its food or extra type and forage type at the top, and what foraging gives at the bottom.",
     ),
     "U1.3": designFigure(
       "units.jpg",
