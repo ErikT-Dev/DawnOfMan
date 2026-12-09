@@ -8,7 +8,7 @@ The exact meaning of every term the spec uses, in alphabetical order.
 | Age | A tribe's age, 0 to 6: the highest age among its complete cards (AG1.1). Also the age printed on a discovery card. |
 | Card row | The 3 face-up discovery cards players take from (D2). |
 | City | The third level of a settlement (ST2). |
-| Complete card | A discovery card whose 3 techs are discovered and in effect, and worked if it needs to be (D6). |
+| Complete card | A discovery card whose 3 techs are discovered and in effect, and mastered if it needs to be (D6). |
 | Connected | On the hex itself or on a neighbouring hex; two units are connected when they stand on neighbouring hexes (M2.3). |
 | Count | Action, Influence or Strength: a number refilled or fixed, not a stock (TB4). |
 | Craft | A track from 0 to 4; every 5 craft becomes 1 experience (TB6). |
@@ -28,6 +28,7 @@ The exact meaning of every term the spec uses, in alphabetical order.
 | Influence | A count: how much Influence a tribe can spend in a turn (TB4.3). |
 | Land type | The type at the top of a hex (M1.3). |
 | Locked, unlocked | A part of the game a tribe cannot use until it unlocks it (AG1.2). |
+| Master | The action that makes a "Master:" tech, a card or an age's unlocks take effect (A2). |
 | Neighbour | One of the up to 6 hexes touching a hex (M2.1). |
 | Player | A person in the match, leading one tribe. |
 | Resource | Opportunity, Skill, Culture, Morale, Production, Idea or Birth, kept in the resource pool (TB1). |
@@ -42,11 +43,11 @@ The exact meaning of every term the spec uses, in alphabetical order.
 | Tradition | A lasting choice a tribe adopts (TD1). |
 | Trade range | How far apart two [Human] may be to trade (TR1.3). |
 | Tribe | Everything a player leads: units, settlements, resources and the rest (TB). |
-| Turn | One player's morning, actions, evening, upkeep and feeding (T3). |
+| Turn | One player's morning, actions and end of turn (T3). |
 | Unexplored | A face-down hex (M3.1). |
 | Unit | A [Human], [Warrior] or [Leader] (U1). |
 | Upgrade hex | The Influence, Strength or Action hex (W3). |
 | Upkeep | What it costs each turn to hold a tribe together (TB7). |
 | Village | The second level of a settlement (ST2). |
-| Work | An action that makes a "Work:" tech, a card or an age's unlocks take effect (A2). Also what a unit does on its hex in the evening (W1). |
+| Work | The action in which a unit takes what the hex it stands on gives (W1). |
 | Working type | The type in the middle of a hex, deciding what working it gives (W2). |

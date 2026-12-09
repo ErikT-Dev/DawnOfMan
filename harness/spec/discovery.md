@@ -44,13 +44,13 @@
 - **D5.2** Discover: the player pays -1 Idea -1 Action and discovers 2 techs on cards they
   hold.
 - **D5.3** A card's 3 techs may be discovered in any order.
-- **D5.5** A discovered tech is in effect at once, unless its effect starts with "Work:". Such a
-  tech is in effect only after it has been worked (A2).
+- **D5.5** A discovered tech is in effect at once, unless its effect starts with "Master:". Such a
+  tech is in effect only after it has been mastered (A2).
 
 ## 6. Completing a card
 
 - **D6.1** A card is complete when all 3 of its techs are discovered and in effect. A card that
-  has no "Work:" tech must also be worked once before it is complete.
+  has no "Master:" tech must also be mastered once before it is complete.
 - **D6.2** A complete card belongs to its player for the rest of the game, frees its holding
   place and can raise the tribe's age (AG1.1).
 
@@ -61,7 +61,7 @@
   or hex gives more.
 - **D7.2** "Ability: … (limit 1)": an action the player may take in the actions part of their
   turn, paying what it shows, at most as many times per turn as its limit.
-- **D7.3** "Work: …": in effect only after the work is done (A2).
+- **D7.3** "Master: …": in effect only after it is mastered (A2).
 - **D7.4** "Pay: …": a one-time purchase the player may make at any later point in the actions
   part of their turn.
 - **D7.5** "Choose one: …": the player chooses when the tech is discovered; the choice lasts.
@@ -70,8 +70,8 @@
   (+1 Food)", a worked Production hex gives 1 Skill and 2 Food more.
 - **D7.7** "Connected": on the hex or on a neighbouring hex (M2.3).
 - **D7.8** "Settlement": settlements, villages and cities are all settlements.
-- **D7.9** The past tense ("moved", "were connected", "hunted") happens in the evening (T4.1).
-- **D7.10** "When starved": when the player was short of Food at the end of the turn (T5.8).
+- **D7.9** The past tense ("moved", "were connected", "hunted") happens at the end of the turn (T4.1).
+- **D7.10** "When starved": when the player was short of Food at the end of the turn (T5.13).
 - **D7.11** "When attacked": when one of the player's units is attacked.
 - **D7.12** "+3 resource counters": the resource limit rises by 3 (TB1.4).
 - **D7.13** "-1 upkeep counter": the upkeep level drops by 1 (TB7.1).

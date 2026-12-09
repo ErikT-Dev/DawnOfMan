@@ -20,7 +20,7 @@
 
 ## 3. Tapped units
 
-- **U3.1** Building, hunting, some tech abilities and being attacked tap a unit.
+- **U3.1** Working a hex, building, hunting, some tech abilities and being attacked tap a unit.
 - **U3.2** A tapped unit cannot move, act or work a hex.
 - **U3.3** A tribe's tapped units are untapped in the upkeep step of its own turn (T5.5). A unit
   attacked during another player's turn therefore stays tapped through its owner's next turn.

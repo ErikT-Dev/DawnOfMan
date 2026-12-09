@@ -28,7 +28,7 @@ the spec.
   - `map.md` (M): hexes, neighbours, exploring, moving restrictions, home terrain
   - `tribe.md` (TB): resources, Food, Health, counts, experience, craft, upkeep, the boards
   - `units.md` (U): unit kinds and limits, tapping, moving, creating, scouting, training
-  - `actions.md` (A): the complete list of actions, and work
+  - `actions.md` (A): the complete list of actions, and mastering
   - `working.md` (W): working hexes, upgrade hexes, exhausting and recovering
   - `combat.md` (C): Strength, attacking, escaping, attacking settlements, hunting
   - `trade.md` (TR): trade

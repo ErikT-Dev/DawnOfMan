@@ -7,8 +7,8 @@
   (D7.2, D7.4).
 - **A1.2** A player may take the actions in any order, and each as often as they can pay for it,
   within the limits its own rule sets.
-- **A1.3** All actions are taken in the actions part of the turn, except trade and hex recovery,
-  which are taken in the evening (T5.3).
+- **A1.3** All actions are taken in the actions part of the turn, and the result of each applies at
+  once (T3.3).
 - **A1.4** The actions:
 
   | Action | Cost | Needs | Rules |
@@ -17,16 +17,17 @@
   | Scout | -1 Food -1 Action -1 Influence | a unit next to a face-down hex | U6 |
   | Create a [Human] | Birth equal to the units the tribe has | 2 [Human] on neighbouring hexes, and an empty hex next to one of them | U5 |
   | Train | -1 Action -1 Influence -1 Production -1 Birth -3 Morale | [Warrior] (age 2) or [Leader] (age 4) unlocked | U7 |
+  | Work | none; taps the unit | an untapped [Human] or [Leader] on a hex that can be worked | W1 |
   | Hunt | -1 Action; taps the unit | a unit on a food hex | C5 |
   | Attack | -2 Action -1 Opportunity -1 Skill -1 Morale | a [Warrior] or [Leader] with higher Strength | C2 |
   | Take a discovery card | -1 Influence | a free holding place | D2 |
   | Steal a discovery card | -3 Influence, plus 1 per Influence the owner left unspent | a card with no techs discovered | D4 |
   | Discover | -1 Idea -1 Action: 2 techs | a card the player holds | D5 |
-  | Work | -1 Action -1 Production; gives 2 craft | something that needs work | A2 |
+  | Master | -1 Action -1 Production; gives 2 craft | something that needs mastering | A2 |
   | Turn Influence into craft | -1 Influence for 1 craft | | TB6.2 |
   | Exhaust a hex | -1 Action -1 Opportunity, plus 1 Opportunity per exhaustion counter on the map | hex exhaustion unlocked | W4 |
-  | Recover a hex (evening) | -1 Influence -2 Culture | hex recovery unlocked | W4 |
-  | Trade (evening) | -1 Action, plus 1 Influence per different resource taken | trade unlocked | TR1 |
+  | Recover a hex | -1 Influence -2 Culture | hex recovery unlocked | W4 |
+  | Trade | -1 Action, plus 1 Influence per different resource taken | trade unlocked | TR1 |
   | Build or upgrade a settlement | -2 Action -2 Influence -1 Production -4 Culture -1 Health | 2 [Human]; settlement, village or city unlocked | ST1, ST2 |
   | Conquer or destroy a settlement | -2 Action -3 Influence -1 Production -4 Culture, on top of the attack | a successful attack on it | ST4 |
   | Rebuild a settlement | -2 Action -2 Influence -2 Culture -1 Health | a settlement the tribe lost | ST5 |
@@ -38,9 +39,9 @@
 - **A1.5** A cost must be paid in full when the action is taken; an action the player cannot
   pay for cannot be taken.
 
-## 2. Work
+## 2. Master
 
-- **A2.1** Some things need work before they take effect: techs whose effect starts with
-  "Work:", completing some discovery cards (D6.1), and unlocking an age's parts (AG1.2).
-- **A2.2** A work costs -1 Action -1 Production and gives 2 craft (TB6.2).
-- **A2.3** Each work is done once and paid for separately.
+- **A2.1** Some things need mastering before they take effect: techs whose effect starts with
+  "Master:", completing some discovery cards (D6.1), and unlocking an age's parts (AG1.2).
+- **A2.2** Mastering costs -1 Action -1 Production and gives 2 craft (TB6.2).
+- **A2.3** Each thing is mastered once and paid for separately.

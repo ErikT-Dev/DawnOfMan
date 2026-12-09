@@ -196,3 +196,31 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   The owner is thinking about it.
 - **Where:** `harness/spec/`, `tools/rulebook/RESOURCE_NAMES.ts`, the Idea icon,
   `tools/rulebook/buildRulebookPage.ts`.
+
+## Q13. Decisions move into the actions part of the turn
+
+- **From:** the owner (2026-12-09 and 2026-12-10): as many decisions as possible are taken
+  during the actions, so that ending a turn usually needs no further input.
+- **Harness change:**
+  - A turn is morning, actions and end of turn (T3); each action's result applies at once.
+  - Working a hex is an action, Work (W1.1): an untapped [Human] or [Leader] works its hex at
+    no Action cost and is tapped; a choice on the hex is made then. A [Warrior] or [Leader] that
+    attacks works the attacked hex as part of the attack (W1.4, C2.6).
+  - Trade and Recover are ordinary actions (A1.3, TR1, W4.4); trade is once per turn with each
+    other tribe, and an Action gained by trading can be spent at once. A recovered hex is marked
+    and can be worked from the next turn (owner's decision).
+  - The old action Work (A2) is Master, and techs that said "Work:" say "Master:"
+    (`data/cards.yaml`).
+  - Food never goes above the Food limit (TB2.1); the old Food sum of the evening is gone.
+  - The end of the turn runs by itself (T5): the city works its hex, past-tense effects, village
+    craft, upkeep, feeding, events, unspent Influence. Food that cannot be paid costs 1 Health
+    each (T5.13). A resource gained then into a full pool is lost (T5.1, TB1.2). The one choice
+    left is which unit to lose when Health reaches 0 (T5.11).
+- **Retired ids:** T5.2 (working hexes in the evening), T5.3 (trade and recover in the
+  evening), T5.8 (the Food sum).
+- **Chosen by Claude:** a recovered hex can be worked by anyone from the next turn on; an
+  attacker that works the attacked hex is tapped, as any unit that works; the tribe's units do
+  not work their own city's hex, the city does.
+- **Not added:** a "work all my hexes" button; working usually needs a chosen order.
+- **Where:** `harness/spec/` (turns, actions, working, trade, combat, units, settlements,
+  tribe, discovery, ages, glossary, overview, `data/cards.yaml`).

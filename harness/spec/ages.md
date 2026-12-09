@@ -7,7 +7,7 @@
 - **AG1.2** Many parts of the game start locked. Each is unlocked for a tribe in one of three
   ways:
   - by age: once the tribe has reached an age, or skipped past it, it can unlock everything of
-    that age with one work per age (A2);
+    that age by mastering it, once per age (A2);
   - by a tech: discovering a tech that names a locked part unlocks it; the locked parts each
     card's techs unlock are listed in `data/cards.yaml`;
   - by meeting: when one of the tribe's units is connected to a unit of another tribe, the tribe

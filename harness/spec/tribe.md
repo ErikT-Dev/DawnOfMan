@@ -5,16 +5,17 @@
 - **TB1.1** Seven resources are kept in the resource pool: Opportunity, Skill, Culture, Morale,
   Production, Idea and Birth.
 - **TB1.2** All seven together can never be more than the resource limit, which starts at 6. When
-  a resource is gained while the pool is full, the player may give up one resource they hold to
-  make room for it; otherwise the new one is lost.
+  a resource is gained during the actions while the pool is full, the player may give up one
+  resource they hold to make room for it; otherwise the new one is lost. At the end of the turn
+  it is lost (T5.1).
 - **TB1.3** A tribe can hold only 1 Idea at a time. An Idea gained while it holds one is lost.
 - **TB1.4** The resource limit rises by 3 with each adoption of the tradition More resources
   (TD1.2) and with each tech that says "+3 resource counters".
 
 ## 2. Food
 
-- **TB2.1** Food is kept on its own, from 0 up to the Food limit, which starts at 6. Food above
-  the limit is lost (T5.8).
+- **TB2.1** Food is kept on its own, from 0 up to the Food limit, which starts at 6. Food that
+  would go above the limit is lost the moment it is gained.
 - **TB2.2** Every unit eats 2 Food at the end of every turn (T5.6).
 - **TB2.3** The Food limit rises by 3 with each adoption of the tradition Better Storage and with
   each tech that says "Increase Food limit by 3".
@@ -73,8 +74,8 @@
 ## 6. Craft
 
 - **TB6.1** Craft is kept from 0 to 4.
-- **TB6.2** Every work (A2) gives 2 craft. A tribe can also turn Influence into craft, 1 for 1. Each scout
-  gives 1 craft (U6.5), and each village 1 craft in its owner's evening (ST3.2).
+- **TB6.2** Every mastering (A2) gives 2 craft. A tribe can also turn Influence into craft, 1 for 1. Each scout
+  gives 1 craft (U6.5), and each village 1 craft at the end of its owner's turn (ST3.2).
 - **TB6.3** When craft reaches 5, it drops by 5 and the tribe gains 1 experience.
 
 ## 7. Upkeep

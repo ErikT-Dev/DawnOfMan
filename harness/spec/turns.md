@@ -15,41 +15,32 @@
 
 ## 3. The parts of a turn
 
-- **T3.1** A turn has five parts, in this order: morning, actions, evening, upkeep, feeding.
+- **T3.1** A turn has three parts, in this order: morning, actions, end of turn.
 - **T3.2** Morning: the player's Action and Influence are refilled to their current counts. In a
   summer round they also receive 1 Idea (T1.3).
-- **T3.3** Actions: the player takes actions in any order, as many as they can pay for (A1).
-- **T3.4** Evening, upkeep and feeding are the end of the turn (section 5).
+- **T3.3** Actions: the player takes actions in any order, as many as they can pay for (A1). The
+  result of each action applies at once.
+- **T3.4** End of turn: when the player ends their turn, the steps of section 5 follow.
 
 ## 4. Past tense
 
-- **T4.1** An effect written in the past tense ("moved", "were connected", "hunted") happens in
-  the evening, looking back at the whole turn. "When [Human] moved into waterbody +1 Food" gives
-  the Food in the evening, once for each [Human] that moved into a waterbody hex this turn.
+- **T4.1** An effect written in the past tense ("moved", "were connected", "hunted") happens at
+  the end of the turn (T5.4), looking back at the whole turn. "When [Human] moved into waterbody
+  +1 Food" gives the Food at the end of the turn, once for each [Human] that moved into a waterbody hex this turn.
 
 ## 5. The end of a turn
 
-- **T5.1** When the player has finished their actions, the turn ends with these steps, in this
-  order.
-- **T5.2** Work hexes: each untapped [Human] and the untapped [Leader] may work the hex it stands
-  on; a [Warrior] or [Leader] that attacked this turn works the hex it attacked; the player's
-  city works its own hex (W1). The player chooses which hexes are worked and in what order. Each
-  hex's gains and costs are applied before the next one is worked, so a resource gained on one
-  hex can pay for the next. A resource gained while the resource pool is full is lost.
-- **T5.3** Trade and recover: the player may trade (TR1) and recover exhausted hexes (W4.4), in
-  any order.
-- **T5.4** Past-tense effects happen (T4.1), and each village gives 1 craft (ST3.2).
-- **T5.5** Upkeep: the player pays the cost of their upkeep level (TB7.4). Its Food goes into the
-  Food sum of T5.8; for every other resource of it they cannot pay, they lose 1 Health. Then all
+- **T5.1** When the player ends their turn, these steps follow, in this order. They need no
+  choices from the player, except which unit to lose when Health reaches 0 (T5.11). A resource
+  gained in them while the resource pool is full is lost.
+- **T5.4** The player's city works its own hex (ST3.3), past-tense effects happen (T4.1), and
+  each village gives 1 craft (ST3.2).
+- **T5.5** Upkeep: the player pays the cost of their upkeep level (TB7.4). For every Culture or
+  Opportunity of it they cannot pay, they lose 1 Health; its Food is paid as T5.13 says. Then all
   their tapped units are untapped.
-- **T5.6** Feeding: the player pays 2 Food for every unit they have. This goes into the Food sum.
+- **T5.6** Feeding: the player pays 2 Food for every unit they have (T5.13).
 - **T5.7** Events: the player loses 2 Health for every unit of theirs on an Inhospitable hex, and gains
   +1 Food if at least one of their units stands on an Easy going hex (E1.4, E1.5).
-- **T5.8** Food is settled: all the Food gained and paid in T5.2 to T5.7 is added up and applied
-  once, so Food brought in this evening can feed units even if it would have gone over the Food
-  limit on its own. If the sum would take Food below 0, the player loses 1 Health for each Food
-  they are short, and their Food is 0. If it would take Food above the Food limit, the extra is
-  lost.
 - **T5.9** Unspent Influence: the Influence the player has left is noted. Until their next turn
   it raises the cost of stealing their cards (D4.1).
 - **T5.10** Next turn: the next player's turn begins. After the last player's turn the round
@@ -59,6 +50,8 @@
   unit lost this way is not fed in T5.6.
 - **T5.12** Counts that changed during the turn, Strength included, take effect from the
   player's next morning (TB4.5).
+- **T5.13** When Food is to be paid in these steps and the player has too little, they pay what
+  they have and lose 1 Health for each Food they are short.
 
 ## 6. The end of the game
 
