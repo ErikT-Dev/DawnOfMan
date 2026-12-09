@@ -7,7 +7,7 @@ export const RESOURCE_NAMES = [
   "Culture",
   "Morale",
   "Production",
-  "Research",
+  "Idea",
   "Birth",
   "Food",
   "Health",
