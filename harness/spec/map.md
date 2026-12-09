@@ -9,12 +9,12 @@
 - **M1.3** Land types: Forest, Highlands, Jungle, Meadows, Shrublands, Taiga, Tundra, Wetlands;
   and Mountain Belt and Sea.
 - **M1.4** Food types: Berries, Fruits, Leafy Greens, Legumes, Mushrooms, Nuts, Tubers. Extra
-  types: Waterbody, Mountain, Herds, Grains. A hex with a food type at the bottom is a food hex.
+  types: Waterbody, Mountain, Herds, Grains. A hex whose working type is Food is a food hex (W2.1).
 - **M1.5** A rule that names a type, such as "Mushrooms", "Waterbody" or "Taiga", means every
   hex that shows that type at the top or at the bottom. A rule that names a working type, such
   as "Skill +1 Skill", means the hexes with that working type.
-- **M1.6** The map is an island (S2.1). The ring of sea around it is not part of the map: it is
-  not a hex, has no type and can never be entered. It is not the Sea land type of M1.3.
+- **M1.6** The map is an island (S2.1). The open sea around it is not part of the map: it is
+  not a hex, has no type and can never be entered, also once crossing the sea is unlocked. It is not the Sea land type of M1.3.
 
 ## 2. Neighbours, connected and distance
 
@@ -45,11 +45,11 @@
 - **M4.5** A unit standing on a hex it could not enter (because of an event, or after losing the
   ability) may still leave it, but not come back.
 
-## 5. Land type
+## 5. Home terrain
 
-- **M5.1** A tribe has no land type at the beginning of the game. With the tradition Choose land
-  type (TD1.2) it chooses the land type of a hex one of its [Human] stands on; from then on that
-  is its land type.
-- **M5.2** The tribe gains +1 Food each time one of its [Human] moves onto a hex of its land
-  type.
-- **M5.3** A unit of the tribe has +1 Strength when it is attacked on a hex of its land type.
+- **M5.1** A tribe has no home terrain at the beginning of the game. With the tradition Choose
+  home terrain (TD1.2) it chooses the land type of a hex one of its [Human] stands on; from then
+  on that land type is its home terrain.
+- **M5.2** The tribe gains +1 Food each time one of its [Human] moves onto a hex of its home
+  terrain.
+- **M5.3** A unit of the tribe has +1 Strength when it is attacked on a hex of its home terrain.

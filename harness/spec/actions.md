@@ -15,13 +15,13 @@
   |---|---|---|---|
   | Move | -1 Action | a unit that has a move left | U4 |
   | Scout | -1 Food -1 Action -1 Influence | a unit next to a face-down hex | U6 |
-  | Create a [Human] | Birth equal to the units the tribe has | an empty hex next to its [Human] | U5 |
+  | Create a [Human] | Birth equal to the units the tribe has | 2 [Human] on neighbouring hexes, and an empty hex next to one of them | U5 |
   | Train | -1 Action -1 Influence -1 Production -1 Birth -3 Morale | [Warrior] (age 2) or [Leader] (age 4) unlocked | U7 |
   | Hunt | -1 Action; taps the unit | a unit on a food hex | C5 |
   | Attack | -2 Action -1 Opportunity -1 Skill -1 Morale | a [Warrior] or [Leader] with higher Strength | C2 |
   | Take a discovery card | -1 Influence | a free holding place | D2 |
   | Steal a discovery card | -3 Influence, plus 1 per Influence the owner left unspent | a card with no techs discovered | D4 |
-  | Discover | -1 Research -1 Action: 2 techs | a card the player holds | D5 |
+  | Discover | -1 Idea -1 Action: 2 techs | a card the player holds | D5 |
   | Work | -1 Action -1 Production; gives 2 craft | something that needs work | A2 |
   | Turn Influence into craft | -1 Influence for 1 craft | | TB6.2 |
   | Exhaust a hex | -1 Action -1 Opportunity, plus 1 Opportunity per exhaustion counter on the map | hex exhaustion unlocked | W4 |

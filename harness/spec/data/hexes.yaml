@@ -6,8 +6,8 @@
 hexes:
   - hex: 1
     land: Wetlands
-    work: Research
-    effect: +1 Research, -3 Production, -1 Skill, -1 Culture
+    work: Experimenting
+    effect: +1 Idea, -3 Production, -1 Skill, -1 Culture
     extra: Waterbody
   - hex: 2
     land: Forest
@@ -121,8 +121,8 @@ hexes:
     extra: Berries
   - hex: 24
     land: Taiga
-    work: Research
-    effect: +1 Research, -4 Production, -1 Skill, -1 Culture
+    work: Experimenting
+    effect: +1 Idea, -4 Production, -1 Skill, -1 Culture
     extra: Nuts
   - hex: 25
     land: Meadows
@@ -166,8 +166,8 @@ hexes:
     extra: Waterbody
   - hex: 33
     land: Tundra
-    work: Research
-    effect: +1 Research, -3 Production, -1 Skill, -1 Culture
+    work: Experimenting
+    effect: +1 Idea, -3 Production, -1 Skill, -1 Culture
     extra: Mountain
   - hex: 34
     land: Meadows
@@ -281,8 +281,8 @@ hexes:
     extra: Berries
   - hex: 56
     land: Forest
-    work: Research
-    effect: +1 Research, -4 Production, -1 Skill, -1 Culture
+    work: Experimenting
+    effect: +1 Idea, -4 Production, -1 Skill, -1 Culture
     extra: Mushrooms
   - hex: 57
     land: Taiga

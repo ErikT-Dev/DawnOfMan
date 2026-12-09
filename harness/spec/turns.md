@@ -4,9 +4,9 @@
 
 - **T1.1** The game is played in rounds. In each round every player takes one turn, in turn
   order.
-- **T1.2** Rounds alternate between day and night. The first round is a day round.
-- **T1.3** In a day round, each player receives 1 Research in their morning (D5.1).
-- **T1.4** Before the first turn of a night round, the 3 event cards are discarded and the next 3
+- **T1.2** Rounds alternate between summer and winter. The first round is a summer round.
+- **T1.3** In a summer round, each player receives 1 Idea in their morning (D5.1).
+- **T1.4** Before the first turn of a winter round, the 3 event cards are discarded and the next 3
   are drawn from the event deck (E1.3).
 
 ## 2. The beginning of the game
@@ -17,7 +17,7 @@
 
 - **T3.1** A turn has five parts, in this order: morning, actions, evening, upkeep, feeding.
 - **T3.2** Morning: the player's Action and Influence are refilled to their current counts. In a
-  day round they also receive 1 Research (T1.3).
+  summer round they also receive 1 Idea (T1.3).
 - **T3.3** Actions: the player takes actions in any order, as many as they can pay for (A1).
 - **T3.4** Evening, upkeep and feeding are the end of the turn (section 5).
 
@@ -38,12 +38,12 @@
   hex can pay for the next. A resource gained while the resource pool is full is lost.
 - **T5.3** Trade and recover: the player may trade (TR1) and recover exhausted hexes (W4.4), in
   any order.
-- **T5.4** Past-tense effects happen (T4.1).
+- **T5.4** Past-tense effects happen (T4.1), and each village gives 1 craft (ST3.2).
 - **T5.5** Upkeep: the player pays the cost of their upkeep level (TB7.4). Its Food goes into the
   Food sum of T5.8; for every other resource of it they cannot pay, they lose 1 Health. Then all
   their tapped units are untapped.
 - **T5.6** Feeding: the player pays 2 Food for every unit they have. This goes into the Food sum.
-- **T5.7** Events: the player loses 2 Health for every unit of theirs on a Barred hex, and gains
+- **T5.7** Events: the player loses 2 Health for every unit of theirs on an Inhospitable hex, and gains
   +1 Food if at least one of their units stands on an Easy going hex (E1.4, E1.5).
 - **T5.8** Food is settled: all the Food gained and paid in T5.2 to T5.7 is added up and applied
   once, so Food brought in this evening can feed units even if it would have gone over the Food

@@ -10,13 +10,13 @@
 
 - **S2.1** Every match is played on a new island made from all 84 hexes of `data/hexes.yaml`,
   whatever the number of players. The island is built around one hex, its centre. It is one
-  piece with no gaps, roughly as wide as it is tall, with an uneven coast, and a ring of sea
+  piece with no gaps, roughly as wide as it is tall, with an uneven coast, and open sea
   surrounds it (M1.6). All hexes are laid face down (M3.1).
 - **S2.2** Each of the 8 land types (M1.3) is split into 2 to 4 pockets of 1 to 5 neighbouring
   hexes, and the pockets are spread over the island. Two pockets of the same land type never
   touch. Within a land type, which hex goes where is random.
-- **S2.3** The 2 Mountain Belt hexes are neighbours, and neither touches the ring of sea. Each
-  of the 4 Sea hexes touches the ring of sea, as a bay.
+- **S2.3** The 2 Mountain Belt hexes are neighbours, and neither touches the open sea. Each
+  of the 4 Sea hexes touches the open sea, as a bay.
 - **S2.4** Each player gets 2 start hexes, never Mountain Belt or Sea:
   - one start hex is 4 hexes from the centre and the other 5 hexes from the centre;
   - a player's two start hexes are 7 hexes apart;
@@ -43,7 +43,7 @@
   | Exhaustion counters | 3 in its supply |
   | Victory points | 0 |
   | Age | 0 |
-  | Land type | none |
+  | Home terrain | none |
 
 ## 4. Decks and events
 

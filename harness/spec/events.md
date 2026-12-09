@@ -5,17 +5,18 @@
 - **E1.1** There are always 3 event cards in play, one in each of the 3 event spots.
 - **E1.2** Each card names a type, or is Empty. The spot it lies in decides what happens on hexes
   of that type.
-- **E1.3** At the start of every night round the 3 cards in the spots are discarded and the next
+- **E1.3** At the start of every winter round the 3 cards in the spots are discarded and the next
   3 are drawn from the event deck (T1.4). When the event deck runs out, all 24 event cards are
   shuffled into a new event deck, so every event comes up once before any event comes up twice.
-- **E1.4** Spot 1, Barred: no unit can enter hexes of that type. At the end of their turn a
+- **E1.4** Spot 1, Inhospitable: no unit can enter hexes of that type, and no one works or hunts
+  on them, not even a unit already standing there or a city (W1.6). At the end of their turn a
   player loses 2 Health for every unit of theirs standing on one (T5.7).
 - **E1.5** Spot 2, Easy going: the first time in a player's turn that one of their [Human] moves
   onto or off such a hex, that move costs no Action and does not use up its move. At the end of
   their turn, if at least one of their units stands on such a hex, they gain +1 Food (T5.7).
   Their [Human] on such a hex have trade range +1.
 - **E1.6** Spot 3, Plenty: working such a hex gives 1 more of its working type. A Birth,
-  Research, Production, Influence, Strength or Action hex instead gives 1 Food, Health,
+  Experimenting, Production, Influence, Strength or Action hex instead gives 1 Food, Health,
   Opportunity or Culture of the player's choice. Hunting on such a hex gives +1 Food.
 
 ## 2. The event cards
@@ -27,5 +28,4 @@
   | Food types | 7 | Berries, Fruits, Leafy Greens, Legumes, Mushrooms, Nuts, Tubers |
   | Extra types | 4 | Grains, Herds, Mountain, Waterbody |
   | Land types | 8 | Forest, Highlands, Jungle, Meadows, Shrublands, Taiga, Tundra, Wetlands |
-  | Impassable | 2 | Mountain Belt, Sea |
-  | Empty | 3 | no type: the spot has no effect |
+  | Empty | 5 | no type: the spot has no effect |

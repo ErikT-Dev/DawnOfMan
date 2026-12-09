@@ -38,8 +38,9 @@
 
 ## 5. Creating units
 
-- **U5.1** Only [Human] are created. The tribe pays Birth equal to the number of units it has,
-  and places a new [Human] on an empty face-up hex next to one of its [Human].
+- **U5.1** Only [Human] are created. The tribe needs 2 [Human] on neighbouring hexes. It pays Birth
+  equal to the number of units it has and places a new [Human] on an empty face-up hex next to
+  either of them. The two [Human] stay untapped.
 - **U5.2** A new unit cannot move or act in the turn it is created. It adds 1 to the Action count
   from the next morning.
 
@@ -52,6 +53,7 @@
 - **U6.3** The unit may then move onto either of the hexes just turned up, if it is next to the
   unit and the unit can enter it, or stay where it is. This move costs nothing more.
 - **U6.4** Each "Scouting +1 hex" tech turns up 1 more hex next to those already turned up.
+- **U6.5** Each scout gives 1 craft (TB6.2), however many hexes it turns up.
 
 ## 7. Training
 

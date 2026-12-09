@@ -26,7 +26,8 @@
   Influence count. Other tribes' units cannot move onto it. Food hexes connected to it give
   +1 Food when worked.
 - **ST3.2** Village: the tribe's units on hexes connected to it have +1 Strength. No settlement
-  can be built on a hex connected to it.
+  can be built on a hex connected to it. It gives the tribe 1 craft in the evening of each of
+  the tribe's turns (T5.4).
 - **ST3.3** City: its hex is worked every evening without a unit. A unit standing on it does not
   work it a second time.
 - **ST3.4** An upgraded settlement keeps the effects of the levels below it.

@@ -157,3 +157,42 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   once. The owner has not said whether that is allowed; the spec allows it.
 - **Where:** `harness/spec/` (setup, turns, discovery, events, map, working, `data/cards.yaml`),
   `tools/rulebook/renderGameDataSections.ts`.
+
+## Q12. Marc's comments of 2026-12-09 on the rulebook page
+
+- **From:** 19 comment threads by Marc, a guest commenter on the rulebook page. The owner went
+  through them with Claude and approved every proposed answer (2026-12-09).
+- **Renames:**
+  - The resource Research is Idea; the Research working type is Experimenting, and techs that
+    said "Research +1 …" say "Experimenting +1 …" (`data/cards.yaml`, `data/hexes.yaml`).
+  - Day and night rounds are summer and winter rounds; morning and evening stay the parts of a
+    turn.
+  - A tribe's own land type is its home terrain; the tradition is Choose home terrain.
+  - The event spot Barred is Inhospitable; the tradition Larger stores is Better Storage; the
+    ring of sea is the open sea.
+- **Rule changes:**
+  - TB1.2: a resource gained into a full pool may take the place of one the player gives up.
+  - TB3.1 names Healthier life's +2 Health limit; it is still adopted once.
+  - M1.4: a food hex is a hex whose working type is Food (30 hexes, before 57 with a food type
+    at the bottom). Settlements, hunting, the Leader's and the settlement's bonuses follow. A
+    food type named by a tech or event still means the bottom type.
+  - E1.4, W1.6: Inhospitable hexes are not worked or hunted on, also by a unit already on one
+    or by a city.
+  - E2.1: the 2 Impassable event cards are Empty cards; the deck stays at 24, 5 of them Empty.
+  - SC1.1, SC1.5, D5.1: the free Idea of a summer round scores no victory point.
+  - D2.2: one refill rule for every player count; every second card taken from the row in the
+    game discards the first remaining card, and the row is refilled to 3.
+  - U5.1: creating a [Human] needs 2 [Human] on neighbouring hexes; the new one goes next to
+    either, and they stay untapped.
+  - U6.5: each scout gives 1 craft. ST3.2, T5.4: a village gives 1 craft every evening of its
+    owner's turn; a city keeps it (ST3.4).
+  - TR1.5: a trade gives +1 Food or +1 Action, the trader's choice; the Action is added to the
+    next morning's Action.
+  - TB7.2: the upkeep level goes down to −5; below 2 it costs nothing.
+- **Chosen by Claude, approved by the owner:** the −5 floor of the upkeep level, and the
+  counter of D2.2 running over all players and ages.
+- **Open:** what a player still decides after ending their actions (working, trading,
+  recovering, a full pool, a unit lost at 0 Health), and what happens if they decide nothing.
+  The owner is thinking about it.
+- **Where:** `harness/spec/`, `tools/rulebook/RESOURCE_NAMES.ts`, the Idea icon,
+  `tools/rulebook/buildRulebookPage.ts`.

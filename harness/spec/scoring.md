@@ -3,7 +3,7 @@
 ## 1. Scoring
 
 - **SC1.1** Victory points scored as they happen:
-  - +1 every time the tribe receives 1 Research;
+  - +1 every time the tribe receives 1 Idea, except the free Idea of a summer round (D5.1);
   - +1 every time it creates a unit;
   - +1 every time it clears its experience marks;
   - +1 every time it uses the experience box 10.
@@ -18,5 +18,5 @@
   - +1 for every 4 Strength.
 - **SC1.3** A village is worth 1 + 2 = 3 points and a city 1 + 3 = 4.
 - **SC1.4** The points of SC1.2 are also shown during the game, as they stand at that moment.
-- **SC1.5** A Research that is lost because the tribe already holds one, or because its pool is
-  full, scores nothing (D5.1).
+- **SC1.5** An Idea that is lost because the tribe already holds one, or because its pool is full,
+  scores nothing (TB1.2, TB1.3).

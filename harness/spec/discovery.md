@@ -12,14 +12,10 @@
 
 - **D2.1** The card row holds 3 face-up cards from the deck in play. A player takes one of them
   by paying -1 Influence.
-- **D2.2** After a card is taken, the row is refilled:
-  - 2 players: the other 2 cards are discarded and 3 new ones are turned up.
-  - 3 players: the first remaining card is discarded, the other moves to first place, and 2 new
-    ones are turned up.
-  - 4 players: players 1 and 2 are the discarders. When a discarder takes a card, the first
-    remaining card is discarded, the other moves to first place, and 2 new ones are turned up.
-    When player 3 or 4 takes a card, the remaining cards move to first and second place and 1
-    new one is turned up.
+- **D2.2** The cards taken from the row are counted over the whole game, for all players and
+  ages together. After a card is taken, the remaining cards move up to first and second place.
+  If it was the 2nd, 4th, 6th and so on card taken, the first remaining card is discarded and
+  the other moves to first place. Then the row is refilled to 3 cards from the deck.
 - **D2.3** When the deck in play runs out, the remaining cards stay in the row. When one of them
   is taken, the next age's deck comes into play and the row is filled with 3 new cards from it.
 - **D2.4** When the last card of the age 6 deck is turned up, the game ends at the end of that
@@ -41,11 +37,11 @@
 
 ## 5. Discovering techs
 
-- **D5.1** In each day round a player receives 1 Research in their morning (T1.3). It is like any
-  other Research: it scores 1 victory point (SC1.1), it can be kept for a later turn, and it is
-  spent on a discovery. If the player already holds a Research, or their pool is full, the free
-  one is lost and scores nothing.
-- **D5.2** Discover: the player pays -1 Research -1 Action and discovers 2 techs on cards they
+- **D5.1** In each summer round a player receives 1 Idea in their morning (T1.3). It can be kept
+  for a later turn and is spent on a discovery, like any other Idea, but it scores no victory
+  point (SC1.1). If the player already holds an Idea, the free one is lost; if their pool is
+  full, TB1.2 applies.
+- **D5.2** Discover: the player pays -1 Idea -1 Action and discovers 2 techs on cards they
   hold.
 - **D5.3** A card's 3 techs may be discovered in any order.
 - **D5.5** A discovered tech is in effect at once, unless its effect starts with "Work:". Such a

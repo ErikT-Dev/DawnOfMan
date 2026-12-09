@@ -25,7 +25,7 @@ the spec.
 - Every rule in the spec files that hold rules:
   - `setup.md` (S): setting up a match
   - `turns.md` (T): rounds, the parts of a turn, the end of a turn, the end of the game
-  - `map.md` (M): hexes, neighbours, exploring, moving restrictions, land type
+  - `map.md` (M): hexes, neighbours, exploring, moving restrictions, home terrain
   - `tribe.md` (TB): resources, Food, Health, counts, experience, craft, upkeep, the boards
   - `units.md` (U): unit kinds and limits, tapping, moving, creating, scouting, training
   - `actions.md` (A): the complete list of actions, and work

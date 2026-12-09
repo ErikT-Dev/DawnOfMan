@@ -10,7 +10,7 @@
   1 Health more when worked.
 - **W1.4** A [Warrior] or [Leader] that attacked this turn works the hex it attacked (C2.6).
 - **W1.5** A city works its own hex every evening without a unit (ST3.3).
-- **W1.6** Exhausted hexes, Mountain Belt and Sea are never worked.
+- **W1.6** Exhausted hexes, Inhospitable hexes (E1.4), Mountain Belt and Sea are never worked.
 
 ## 2. Working types
 
@@ -26,7 +26,7 @@
   | Production | 6 | +2 Production -2 Skill -2 Morale -1 Health |
   | Health | 6 | +1 Health +1 Food, or +2 Health |
   | Birth | 4 | +1 Birth -6 Food -2 Health |
-  | Research | 4 | +1 Research -3 Production or -4 Production, -1 Skill -1 Culture |
+  | Experimenting | 4 | +1 Idea -3 Production or -4 Production, -1 Skill -1 Culture |
   | Influence | 1 | Influence count +1; -6 Culture (upgrade hex) |
   | Strength | 1 | Strength +1; -6 Opportunity (upgrade hex) |
   | Action | 1 | Action count +1; -5 Morale (upgrade hex) |

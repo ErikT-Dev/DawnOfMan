@@ -6,7 +6,7 @@
   full Strength; a [Human] has half of it, rounded down.
 - **C1.2** Then the bonuses that apply to that unit on that hex are added:
   - +1 Strength when it is connected to its tribe's [Leader], the [Leader] itself included;
-  - +1 Strength when it is attacked on its tribe's land type (M5.3);
+  - +1 Strength when it is attacked on its tribe's home terrain (M5.3);
   - +1 Strength for every 2 in its tribe's Influence count when it stands on its tribe's
     settlement (ST3.1);
   - +1 Strength when it is connected to its tribe's village or city (ST3.2);

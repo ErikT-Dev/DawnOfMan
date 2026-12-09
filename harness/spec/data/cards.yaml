@@ -9,9 +9,9 @@ cards:
       - name: Learning
         effect: "Ability: -1 Influence +1 Food (limit 1)"
       - name: Scanning Nature
-        effect: Research +1 Skill
+        effect: Experimenting +1 Skill
       - name: Curiosity
-        effect: Research +2 Food
+        effect: Experimenting +2 Food
     related: []
     unlocks: []
   - card: 2
@@ -55,7 +55,7 @@ cards:
       - name: Rain Cover
         effect: Health +1 Health
       - name: Making Nests
-        effect: Your land type connected to Skill +1 Skill
+        effect: Your home terrain connected to Skill +1 Skill
       - name: Berry Eating
         effect: Berries +1 Food
     related:
@@ -200,7 +200,7 @@ cards:
       - name: Planning
         effect: While escaping you can choose direction
       - name: Reasoning
-        effect: Research +1 Skill
+        effect: Experimenting +1 Skill
       - name: Counting
         effect: Trade +1 Skill
     related:
@@ -265,7 +265,7 @@ cards:
       - name: Herbal Remedy
         effect: Health +1 Health
       - name: Learning Plants
-        effect: Research +2 Food
+        effect: Experimenting +2 Food
       - name: Mushroom Eating
         effect: Mushrooms +1 Food
     related:
@@ -313,7 +313,7 @@ cards:
     age: 1
     techs:
       - name: Spirit World
-        effect: Morale connected to your land type +1 Morale
+        effect: Morale connected to your home terrain +1 Morale
       - name: Afterlife
         effect: Morale +1 Morale
       - name: Grief
@@ -330,7 +330,7 @@ cards:
       - name: Lunar Calendar
         effect: Culture +1 Culture
       - name: Astrology
-        effect: Research +1 Skill
+        effect: Experimenting +1 Skill
     related:
       - Mysticism
     unlocks: []
@@ -364,7 +364,7 @@ cards:
     age: 2
     techs:
       - name: Passage Rites
-        effect: Earn 1 extra experience when connected to your land type
+        effect: Earn 1 extra experience when connected to your home terrain
       - name: Culture Identity
         effect: "Pay: -4 Culture, increase Influence count by 1"
       - name: Rituals
@@ -381,7 +381,7 @@ cards:
       - name: Tomb
         effect: "Work: Morale +1 Morale"
       - name: Burial Rites
-        effect: Morale connected to your land type +1 Morale
+        effect: Morale connected to your home terrain +1 Morale
     related:
       - Afterlife
     unlocks: []
@@ -468,7 +468,7 @@ cards:
       - name: Flute
         effect: "Work: Culture 1 Culture"
       - name: Singing
-        effect: Research +1 Food
+        effect: Experimenting +1 Food
     related:
       - Language
       - Animal Matter
@@ -661,7 +661,7 @@ cards:
       - name: Ambush
         effect: "Ability: tap [Warrior] +1 Skill"
       - name: Catching Animals
-        effect: When [Warrior] moved to your land type +1 Food
+        effect: When [Warrior] moved to your home terrain +1 Food
     related:
       - Tracking
       - Using Tools
@@ -1330,7 +1330,7 @@ cards:
       - name: Language
         effect: Trade +1 Opportunity
       - name: Words
-        effect: Research +1 Skill
+        effect: Experimenting +1 Skill
     related:
       - Group
       - Different Sounds
@@ -1548,7 +1548,7 @@ cards:
     age: 6
     techs:
       - name: Writing
-        effect: Research +1 Skill
+        effect: Experimenting +1 Skill
       - name: Symbol System
         effect: "Ability: -1 Influence +1 Action (limit 1)"
       - name: Administration
@@ -1692,7 +1692,7 @@ cards:
       - name: Mathematics
         effect: "Work: choose one: Skill +1 Skill or increase Action count by 1"
       - name: Library
-        effect: Research +1 Health
+        effect: Experimenting +1 Health
     related:
       - Writing
     unlocks: []
@@ -1805,7 +1805,7 @@ cards:
       - name: Mapping
         effect: One [Warrior] can move second time for -2 Action
       - name: Parchment
-        effect: Research +1 Health
+        effect: Experimenting +1 Health
     related:
       - Warfare
       - Symbol System
@@ -1921,7 +1921,7 @@ cards:
       - name: Bow Drill
         effect: "Work: Skill +1 Skill"
       - name: Bonfire
-        effect: Research +1 Food
+        effect: Experimenting +1 Food
     related:
       - Fire Control
     unlocks: []
