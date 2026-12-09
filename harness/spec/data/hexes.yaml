@@ -1,6 +1,6 @@
 # The 84 hexes of the map (spec M1). Each hex is its own tile.
-# land: the land type at the top. work: the forage type and its effect in the middle box.
-# extra: the food type or extra type at the bottom.
+# land: the land type shown in the hex's picture. work: the forage type, and effect: what foraging
+# gives, on the hex's board. extra: the food type or extra type on the board.
 # Effects: "+1 Skill" is gained and "-1 Opportunity" is paid when the hex is foraged (spec W1).
 
 hexes:
@@ -396,31 +396,31 @@ hexes:
     extra: Leafy Greens
   - hex: 79
     land: Mountain Belt
-    work: Impassable
+    work: None
     effect: ""
     extra: Mountain
   - hex: 80
     land: Mountain Belt
-    work: Impassable
+    work: None
     effect: ""
     extra: Mountain
   - hex: 81
     land: Sea
-    work: Impassable
+    work: None
     effect: ""
     extra: Waterbody
   - hex: 82
     land: Sea
-    work: Impassable
+    work: None
     effect: ""
     extra: Waterbody
   - hex: 83
     land: Sea
-    work: Impassable
+    work: None
     effect: ""
     extra: Waterbody
   - hex: 84
     land: Sea
-    work: Impassable
+    work: None
     effect: ""
     extra: Waterbody

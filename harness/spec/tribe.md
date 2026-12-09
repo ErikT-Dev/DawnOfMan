@@ -10,14 +10,14 @@
   it is lost (T5.1).
 - **TB1.3** A tribe can hold only 1 Idea at a time. An Idea gained while it holds one is lost.
 - **TB1.4** The resource limit rises by 3 with each adoption of the tradition More resources
-  (TD1.2) and with each tech that says "+3 resource counters".
+  (TD1.2) and with each tech that says "Increase resource limit by 3".
 
 ## 2. Food
 
 - **TB2.1** Food is kept on its own, from 0 up to the Food limit, which starts at 6. Food that
   would go above the limit is lost the moment it is gained.
 - **TB2.2** Every unit eats 2 Food at the end of every turn (T5.6).
-- **TB2.3** The Food limit rises by 3 with each adoption of the tradition Better Storage and with
+- **TB2.3** The Food limit rises by 3 with each adoption of the tradition Better storage and with
   each tech that says "Increase Food limit by 3".
 
 ## 3. Health
@@ -98,7 +98,7 @@
   | every domestication | −3 |
   | every spirit guidance | −1 |
   | the experience box 10, each time used | −1 |
-  | every tech that says "-1 upkeep counter" | −1 |
+  | every tech that says "Lower upkeep level by 1" | −1 |
 
 - **TB7.2** The upkeep level is kept from −5 to 16. A level below 2 costs nothing (TB7.4), so
   a level below 0 only means that more increases are needed before the costs begin.

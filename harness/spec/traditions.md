@@ -9,7 +9,7 @@
   | Tradition | Effect | Times |
   |---|---|---|
   | Choose home terrain | The land type of a hex the tribe's [Human] stands on becomes its home terrain (M5.1) | 1 |
-  | Better Storage | Food limit +3 | 3 |
+  | Better storage | Food limit +3 | 3 |
   | More resources | Resource limit +3 | 2 |
   | Healthier life | Health limit +2 | 1 |
   | Trade range | Trade range +1; raises upkeep by 1 more | 1 |

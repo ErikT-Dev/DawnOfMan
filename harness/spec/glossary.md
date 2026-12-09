@@ -19,16 +19,16 @@ The exact meaning of every term the spec uses, in alphabetical order.
 | Event card, event spot | The 24 type cards, 3 of which lie in the 3 event spots (E). |
 | Exhausted hex | A hex with an exhaustion counter on it (W4). |
 | Experience | A track from 0 to 10, spent on four boxes (TB5). |
-| Extra type | Waterbody, Mountain, Herds or Grains, at the bottom of a hex (M1.4). |
+| Extra type | Waterbody, Mountain, Herds or Grains, shown on a hex's board (M1.2, M1.4). |
 | Food hex | A hex whose forage type is Food (M1.4). |
-| Food type | Berries, Fruits, Leafy Greens, Legumes, Mushrooms, Nuts or Tubers (M1.4). |
+| Food type | Berries, Fruits, Leafy Greens, Legumes, Mushrooms, Nuts or Tubers, shown on a hex's board (M1.2, M1.4). |
 | Forage the land | The action in which a unit takes what the hex it stands on gives (W1). |
-| Forage type | The type in the middle of a hex, deciding what foraging it gives (W2). |
+| Forage type | The type shown on a hex's board, deciding what foraging it gives (M1.2, W2). |
 | Holding place | Room for one discovery card that is not yet complete (D3). |
 | Hex | One tile of the map (M1). |
 | Home terrain | The land type a tribe chooses as its own with a tradition (M5). |
 | Influence | A count: how much Influence a tribe can spend in a turn (TB4.3). |
-| Land type | The type at the top of a hex (M1.3). |
+| Land type | The kind of land a hex shows in its picture (M1.2, M1.3). |
 | Locked, unlocked | A part of the game a tribe cannot use until it unlocks it (AG1.2). |
 | Master | The action that makes a "Master:" tech, a card or an age's unlocks take effect (A2). |
 | Neighbour | One of the up to 6 hexes touching a hex (M2.1). |

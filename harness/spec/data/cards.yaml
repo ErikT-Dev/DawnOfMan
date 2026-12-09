@@ -543,7 +543,7 @@ cards:
       - name: Pot Decorations
         effect: Culture +1 Culture
       - name: Pottery
-        effect: +3 resource counters
+        effect: Increase resource limit by 3
     related:
       - Earthenware
       - Art
@@ -595,7 +595,7 @@ cards:
       - name: Flint Mine
         effect: Production connected to mountain +1 Morale (+1 Food)
       - name: Mining
-        effect: +3 resource counters
+        effect: Increase resource limit by 3
       - name: Flakes
         effect: Production +1 Food
     related:
@@ -1069,7 +1069,7 @@ cards:
       - name: Straw Material
         effect: Opportunity +1 Opportunity
       - name: Mud Hut
-        effect: "Master: -1 upkeep counter"
+        effect: "Master: lower upkeep level by 1"
     related:
       - Building
       - Clay
@@ -1124,7 +1124,7 @@ cards:
       - name: Different Skills
         effect: When no trade occurs you can draw a discovery card and +1 craft
       - name: Gender Division
-        effect: "Master: -1 upkeep counter"
+        effect: "Master: lower upkeep level by 1"
     related:
       - Hunting
       - Gathering
@@ -1139,7 +1139,7 @@ cards:
       - name: Cat
         effect: Increase Food limit by 3
       - name: Pest Control
-        effect: "Master: -1 upkeep counter"
+        effect: "Master: lower upkeep level by 1"
     related:
       - Farming
     unlocks:
@@ -1203,7 +1203,7 @@ cards:
       - name: Pastoralism
         effect: When 2 [Human] moved +2 Food
       - name: Animal Husbandry
-        effect: +3 resource counters
+        effect: Increase resource limit by 3
     related:
       - Taming
     unlocks: []
@@ -1302,7 +1302,7 @@ cards:
       - name: Dry Walling
         effect: "Ability: -1 Skill +1 Opportunity (limit 1)"
       - name: Quarry
-        effect: +3 resource counters
+        effect: Increase resource limit by 3
       - name: Carving Tool
         effect: "Master: Skill +1 Skill"
     related:
@@ -1315,7 +1315,7 @@ cards:
       - name: Cart
         effect: "Master: choose one: Trade +1 Food or trade range +1"
       - name: Sled
-        effect: +3 resource counters
+        effect: Increase resource limit by 3
       - name: Roller Logs
         effect: "Choose one: Opportunity +1 Opportunity or Skill +1 Skill"
     related:
@@ -1552,7 +1552,7 @@ cards:
       - name: Symbol System
         effect: "Ability: -1 Influence +1 Action (limit 1)"
       - name: Administration
-        effect: -1 upkeep counter
+        effect: Lower upkeep level by 1
     related:
       - Organizing
       - Clay
@@ -1647,7 +1647,7 @@ cards:
       - name: Trade Routes
         effect: Trade range +2
       - name: Merchant Bank
-        effect: +3 resource counters
+        effect: Increase resource limit by 3
       - name: Merchant
         effect: Trade +1 Morale
     related:
@@ -1831,7 +1831,7 @@ cards:
       - name: Kiln
         effect: "Master: choose one: Skill +1 Skill or Opportunity +1 Opportunity"
       - name: Pit-Kiln
-        effect: +3 resource counters
+        effect: Increase resource limit by 3
     related:
       - Pottery
     unlocks: []

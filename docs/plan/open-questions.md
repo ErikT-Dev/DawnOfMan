@@ -233,3 +233,21 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   type is the forage type; `working.md` is titled "Foraging the land". The file name and the W
   rule ids stay, so links and page comments keep their place. Master (A2) is unchanged.
 - **Where:** `harness/spec/`, the hex captions in `tools/rulebook/`.
+
+## Q15. Terms made consistent across the rulebook
+
+- **From:** a check of the whole rulebook for its terms; the owner chose the fixes (2026-12-10).
+- **Harness change:**
+  - The hex layout is this game's, not the old printed tiles': a hex shows its land type in its
+    picture only, and the board on it shows the food or extra type and the forage type in its
+    upper half and what foraging gives in its bottom half (M1.2). M1.5, V2.1 and the glossary
+    name the types instead of "top" and "bottom".
+  - The forage type of Mountain Belt and Sea is None, not Impassable, which the boat techs use
+    for movement (`data/hexes.yaml`, W2.1).
+  - The tradition is Better storage, written like the other traditions.
+  - Card texts "+3 resource counters" and "-1 upkeep counter" say "Increase resource limit by
+    3" and "Lower upkeep level by 1", like "Increase Food limit by 3" (`data/cards.yaml`, TB1.4,
+    TB7.1, D7.12, D7.13).
+- **Left as they are:** the tradition Trade range shares its name with trade range; the card
+  name "Idea of Deity".
+- **Where:** `harness/spec/`, the hex captions in `tools/rulebook/`.

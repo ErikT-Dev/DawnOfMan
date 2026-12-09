@@ -73,7 +73,7 @@
 - **D7.9** The past tense ("moved", "were connected", "hunted") happens at the end of the turn (T4.1).
 - **D7.10** "When starved": when the player was short of Food at the end of the turn (T5.13).
 - **D7.11** "When attacked": when one of the player's units is attacked.
-- **D7.12** "+3 resource counters": the resource limit rises by 3 (TB1.4).
-- **D7.13** "-1 upkeep counter": the upkeep level drops by 1 (TB7.1).
+- **D7.12** "Increase resource limit by 3": the resource limit rises by 3 (TB1.4).
+- **D7.13** "Lower upkeep level by 1": the upkeep level drops by 1 (TB7.1).
 - **D7.14** "Increase Action count by 1", "increase Influence count by 1": the count rises by 1
   for good, from the next morning (TB4.5).

@@ -34,7 +34,7 @@
   | Influence | 1 | Influence count +1; -6 Culture (upgrade hex) |
   | Strength | 1 | Strength +1; -6 Opportunity (upgrade hex) |
   | Action | 1 | Action count +1; -5 Morale (upgrade hex) |
-  | Impassable | 6 | Mountain Belt and Sea; never foraged |
+  | None | 6 | Mountain Belt and Sea; never foraged |
 
 ## 3. Upgrade hexes
 
