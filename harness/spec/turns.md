@@ -33,7 +33,7 @@
 - **T5.1** When the player ends their turn, these steps follow, in this order. They need no
   choices from the player, except which unit to lose when Health reaches 0 (T5.11). A resource
   gained in them while the resource pool is full is lost.
-- **T5.4** The player's city works its own hex (ST3.3), past-tense effects happen (T4.1), and
+- **T5.4** The player's city forages its own hex (ST3.3), past-tense effects happen (T4.1), and
   each village gives 1 craft (ST3.2).
 - **T5.5** Upkeep: the player pays the cost of their upkeep level (TB7.4). For every Culture or
   Opportunity of it they cannot pay, they lose 1 Health; its Food is paid as T5.13 says. Then all

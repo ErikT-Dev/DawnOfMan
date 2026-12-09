@@ -124,7 +124,7 @@
   how much of each is left, Strength, the upkeep level and its cost, experience and the marked
   boxes, craft, the units and which are tapped, the settlements and where they are, the
   exhaustion counters in supply and on the map, the discovery cards held with their discovered
-  techs and the complete cards, what each working type gives when worked, the age and the
+  techs and the complete cards, what each forage type gives when foraged, the age and the
   unlocks, the home terrain, the traditions and spirit guidance, the domestications, and the
   victory points.
 - **TB8.2** The shared board shows every player's Influence count, Strength and victory points

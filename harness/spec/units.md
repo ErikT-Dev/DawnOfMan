@@ -2,11 +2,11 @@
 
 ## 1. The three kinds
 
-- **U1.1** [Human]: works the hex it stands on, builds settlements, hunts until the tribe enters
+- **U1.1** [Human]: forages the hex it stands on, builds settlements, hunts until the tribe enters
   age 2 (C5.3), and has half the tribe's Strength (C1.1).
-- **U1.2** [Warrior]: hunts and attacks. It does not work hexes, except the hex it attacked
+- **U1.2** [Warrior]: hunts and attacks. It does not forage hexes, except the hex it attacked
   (W1.4). It has the tribe's full Strength.
-- **U1.3** [Leader]: works hexes, hunts and attacks. It moves twice a turn but attacks at most
+- **U1.3** [Leader]: forages hexes, hunts and attacks. It moves twice a turn but attacks at most
   once (C2.2). It has the tribe's full Strength.
 - **U1.4** The tribe's units connected to its [Leader], the [Leader] itself included, have
   +1 Strength; its hunting and its food hexes connected to the [Leader] give +1 Food.
@@ -20,8 +20,8 @@
 
 ## 3. Tapped units
 
-- **U3.1** Working a hex, building, hunting, some tech abilities and being attacked tap a unit.
-- **U3.2** A tapped unit cannot move, act or work a hex.
+- **U3.1** Foraging a hex, building, hunting, some tech abilities and being attacked tap a unit.
+- **U3.2** A tapped unit cannot move, act or forage a hex.
 - **U3.3** A tribe's tapped units are untapped in the upkeep step of its own turn (T5.5). A unit
   attacked during another player's turn therefore stays tapped through its owner's next turn.
 

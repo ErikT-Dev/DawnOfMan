@@ -11,7 +11,7 @@
 
 ## 2. Hidden information
 
-- **V2.1** A face-down hex is hidden from every player: no player sees its land type, working
+- **V2.1** A face-down hex is hidden from every player: no player sees its land type, forage
   type or bottom type until it is turned face up (M3.2).
 - **V2.2** The order of the cards in every discovery deck and in the event deck is hidden from
   every player; only the number of cards left in each deck is shown.

@@ -29,7 +29,7 @@ the spec.
   - `tribe.md` (TB): resources, Food, Health, counts, experience, craft, upkeep, the boards
   - `units.md` (U): unit kinds and limits, tapping, moving, creating, scouting, training
   - `actions.md` (A): the complete list of actions, and mastering
-  - `working.md` (W): working hexes, upgrade hexes, exhausting and recovering
+  - `working.md` (W): foraging hexes, upgrade hexes, exhausting and recovering
   - `combat.md` (C): Strength, attacking, escaping, attacking settlements, hunting
   - `trade.md` (TR): trade
   - `discovery.md` (D): discovery cards, taking, stealing, discovering, completing, tech effects

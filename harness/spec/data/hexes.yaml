@@ -1,7 +1,7 @@
 # The 84 hexes of the map (spec M1). Each hex is its own tile.
-# land: the land type at the top. work: the working type and its effect in the middle box.
+# land: the land type at the top. work: the forage type and its effect in the middle box.
 # extra: the food type or extra type at the bottom.
-# Effects: "+1 Skill" is gained and "-1 Opportunity" is paid when the hex is worked (spec W1).
+# Effects: "+1 Skill" is gained and "-1 Opportunity" is paid when the hex is foraged (spec W1).
 
 hexes:
   - hex: 1

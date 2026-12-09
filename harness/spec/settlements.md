@@ -24,12 +24,12 @@
 
 - **ST3.1** Settlement: the tribe's unit on it has +1 Strength for every 2 in the tribe's
   Influence count. Other tribes' units cannot move onto it. Food hexes connected to it give
-  +1 Food when worked.
+  +1 Food when foraged.
 - **ST3.2** Village: the tribe's units on hexes connected to it have +1 Strength. No settlement
   can be built on a hex connected to it. It gives the tribe 1 craft at the end of each of the
   tribe's turns (T5.4).
-- **ST3.3** City: its hex is worked at the end of each of its owner's turns without a unit (T5.4).
-  The tribe's units leave it to the city and do not work it themselves.
+- **ST3.3** City: its hex is foraged at the end of each of its owner's turns without a unit (T5.4).
+  The tribe's units leave it to the city and do not forage it themselves.
 - **ST3.4** An upgraded settlement keeps the effects of the levels below it.
 - **ST3.5** A hex connected to 2 settlements gets each bonus only once.
 

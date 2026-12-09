@@ -4,15 +4,15 @@
 
 - **M1.1** The map has the 84 hexes of `data/hexes.yaml`: 78 land hexes, 2 Mountain Belt and
   4 Sea. Every hex is a tile of its own.
-- **M1.2** Each hex shows a land type at the top, a working type and its effect in the middle,
+- **M1.2** Each hex shows a land type at the top, a forage type and its effect in the middle,
   and a food type or extra type at the bottom.
 - **M1.3** Land types: Forest, Highlands, Jungle, Meadows, Shrublands, Taiga, Tundra, Wetlands;
   and Mountain Belt and Sea.
 - **M1.4** Food types: Berries, Fruits, Leafy Greens, Legumes, Mushrooms, Nuts, Tubers. Extra
-  types: Waterbody, Mountain, Herds, Grains. A hex whose working type is Food is a food hex (W2.1).
+  types: Waterbody, Mountain, Herds, Grains. A hex whose forage type is Food is a food hex (W2.1).
 - **M1.5** A rule that names a type, such as "Mushrooms", "Waterbody" or "Taiga", means every
-  hex that shows that type at the top or at the bottom. A rule that names a working type, such
-  as "Skill +1 Skill", means the hexes with that working type.
+  hex that shows that type at the top or at the bottom. A rule that names a forage type, such
+  as "Skill +1 Skill", means the hexes with that forage type.
 - **M1.6** The map is an island (S2.1). The open sea around it is not part of the map: it is
   not a hex, has no type and can never be entered, also once crossing the sea is unlocked. It is not the Sea land type of M1.3.
 

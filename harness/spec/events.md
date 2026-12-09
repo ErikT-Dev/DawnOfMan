@@ -8,14 +8,14 @@
 - **E1.3** At the start of every winter round the 3 cards in the spots are discarded and the next
   3 are drawn from the event deck (T1.4). When the event deck runs out, all 24 event cards are
   shuffled into a new event deck, so every event comes up once before any event comes up twice.
-- **E1.4** Spot 1, Inhospitable: no unit can enter hexes of that type, and no one works or hunts
+- **E1.4** Spot 1, Inhospitable: no unit can enter hexes of that type, and no one forages or hunts
   on them, not even a unit already standing there or a city (W1.6). At the end of their turn a
   player loses 2 Health for every unit of theirs standing on one (T5.7).
 - **E1.5** Spot 2, Easy going: the first time in a player's turn that one of their [Human] moves
   onto or off such a hex, that move costs no Action and does not use up its move. At the end of
   their turn, if at least one of their units stands on such a hex, they gain +1 Food (T5.7).
   Their [Human] on such a hex have trade range +1.
-- **E1.6** Spot 3, Plenty: working such a hex gives 1 more of its working type. A Birth,
+- **E1.6** Spot 3, Plenty: foraging such a hex gives 1 more of its forage type. A Birth,
   Experimenting, Production, Influence, Strength or Action hex instead gives 1 Food, Health,
   Opportunity or Culture of the player's choice. Hunting on such a hex gives +1 Food.
 

@@ -224,3 +224,12 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Not added:** a "work all my hexes" button; working usually needs a chosen order.
 - **Where:** `harness/spec/` (turns, actions, working, trade, combat, units, settlements,
   tribe, discovery, ages, glossary, overview, `data/cards.yaml`).
+
+## Q14. Working a hex is foraging the land
+
+- **From:** the owner (2026-12-10): the action of Q13 is called Forage the land, and the rename
+  goes through every rule.
+- **Harness change:** a unit forages the hex it stands on and the hex is foraged; the working
+  type is the forage type; `working.md` is titled "Foraging the land". The file name and the W
+  rule ids stay, so links and page comments keep their place. Master (A2) is unchanged.
+- **Where:** `harness/spec/`, the hex captions in `tools/rulebook/`.

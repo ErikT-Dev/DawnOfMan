@@ -17,7 +17,7 @@
   | Scout | -1 Food -1 Action -1 Influence | a unit next to a face-down hex | U6 |
   | Create a [Human] | Birth equal to the units the tribe has | 2 [Human] on neighbouring hexes, and an empty hex next to one of them | U5 |
   | Train | -1 Action -1 Influence -1 Production -1 Birth -3 Morale | [Warrior] (age 2) or [Leader] (age 4) unlocked | U7 |
-  | Work | none; taps the unit | an untapped [Human] or [Leader] on a hex that can be worked | W1 |
+  | Forage the land | none; taps the unit | an untapped [Human] or [Leader] on a hex that can be foraged | W1 |
   | Hunt | -1 Action; taps the unit | a unit on a food hex | C5 |
   | Attack | -2 Action -1 Opportunity -1 Skill -1 Morale | a [Warrior] or [Leader] with higher Strength | C2 |
   | Take a discovery card | -1 Influence | a free holding place | D2 |

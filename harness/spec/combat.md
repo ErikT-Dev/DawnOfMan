@@ -22,7 +22,7 @@
 - **C2.5** The attacked tribe loses 1 Health for every point of Strength its unit has less than
   the attacker's.
 - **C2.6** The attacked unit escapes (C3) and the attacker moves onto its hex. The attacker
-  then works that hex at once, even if it is a [Warrior], and is tapped (W1.4).
+  then forages that hex at once, even if it is a [Warrior], and is tapped (W1.4).
 - **C2.7** The attacking tribe earns 1 experience.
 
 ## 3. Escaping

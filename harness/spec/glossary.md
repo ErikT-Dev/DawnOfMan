@@ -20,8 +20,10 @@ The exact meaning of every term the spec uses, in alphabetical order.
 | Exhausted hex | A hex with an exhaustion counter on it (W4). |
 | Experience | A track from 0 to 10, spent on four boxes (TB5). |
 | Extra type | Waterbody, Mountain, Herds or Grains, at the bottom of a hex (M1.4). |
-| Food hex | A hex whose working type is Food (M1.4). |
+| Food hex | A hex whose forage type is Food (M1.4). |
 | Food type | Berries, Fruits, Leafy Greens, Legumes, Mushrooms, Nuts or Tubers (M1.4). |
+| Forage the land | The action in which a unit takes what the hex it stands on gives (W1). |
+| Forage type | The type in the middle of a hex, deciding what foraging it gives (W2). |
 | Holding place | Room for one discovery card that is not yet complete (D3). |
 | Hex | One tile of the map (M1). |
 | Home terrain | The land type a tribe chooses as its own with a tradition (M5). |
@@ -38,7 +40,7 @@ The exact meaning of every term the spec uses, in alphabetical order.
 | Spirit guidance | One of 11 one-time purchases that lower upkeep (TD2). |
 | Strength | A count: how strong a tribe is in combat (TB4.4, C1). |
 | Summer round, winter round | Rounds alternate summer and winter, starting with summer (T1.2). |
-| Tapped | A unit that cannot move, act or work until it is untapped (U3). |
+| Tapped | A unit that cannot move, act or forage until it is untapped (U3). |
 | Tech | One of the 3 effects on a discovery card (D1.1). |
 | Tradition | A lasting choice a tribe adopts (TD1). |
 | Trade range | How far apart two [Human] may be to trade (TR1.3). |
@@ -49,5 +51,3 @@ The exact meaning of every term the spec uses, in alphabetical order.
 | Upgrade hex | The Influence, Strength or Action hex (W3). |
 | Upkeep | What it costs each turn to hold a tribe together (TB7). |
 | Village | The second level of a settlement (ST2). |
-| Work | The action in which a unit takes what the hex it stands on gives (W1). |
-| Working type | The type in the middle of a hex, deciding what working it gives (W2). |

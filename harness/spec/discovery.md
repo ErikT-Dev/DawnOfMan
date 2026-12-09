@@ -56,7 +56,7 @@
 
 ## 7. How tech effects are read
 
-- **D7.1** "Health +1 Health": hexes of that working type give that much more when worked. The
+- **D7.1** "Health +1 Health": hexes of that forage type give that much more when foraged. The
   same goes for "Hunting", "Scouting", "Trade", "Birth", "Settlement" and the like: that action
   or hex gives more.
 - **D7.2** "Ability: … (limit 1)": an action the player may take in the actions part of their
@@ -67,7 +67,7 @@
 - **D7.5** "Choose one: …": the player chooses when the tech is discovered; the choice lasts.
 - **D7.6** An effect in brackets: when the player already has the effect before the brackets from
   another tech, they get the one in the brackets instead. With 3 techs "Production +1 Skill
-  (+1 Food)", a worked Production hex gives 1 Skill and 2 Food more.
+  (+1 Food)", a foraged Production hex gives 1 Skill and 2 Food more.
 - **D7.7** "Connected": on the hex or on a neighbouring hex (M2.3).
 - **D7.8** "Settlement": settlements, villages and cities are all settlements.
 - **D7.9** The past tense ("moved", "were connected", "hunted") happens at the end of the turn (T4.1).
