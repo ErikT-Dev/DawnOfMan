@@ -11,8 +11,7 @@
   as the new size is at least the number of players in it.
 - **RM1.5** Every room has a 6-character **room code** of the capital letters A–Z and the digits,
   without O, 0, I, 1 and L. No two rooms that exist at the same time have the same code.
-- **RM1.6** Any player can join a waiting room that is not full with its code, unless a player in
-  it has the same username, capital letters ignored.
+- **RM1.6** Any player can join a waiting room that is not full with its code.
 - **RM1.7** Public rooms are listed in the lobby, with the players in each and the number of free
   places, and can be joined with one click. Private rooms are joined with the code only.
 - **RM1.8** While a room waits, any player can leave it. A room with no players left is closed.
@@ -86,7 +85,9 @@
 - **RM7.1** Days run from 00:00 to 00:00 UTC.
 - **RM7.2** **Actions per player:** a player can take at most 2,000 accepted actions a day, in all
   matches together; ending the turn counts. A player who has reached the limit cannot join a
-  room or continue a saved game until the next day. Time-outs and closing do not count.
+  room or continue a saved game until the next day. Time-outs and closing do not count. In a
+  running match, their further actions are refused with `daily_limit_reached`; ending the turn
+  and the choices outside the actions (TL2) are still accepted.
 - **RM7.3** **Match starts per player:** a player can start at most 10 matches a day, counting
   every match they take part in from its start, rematches included. Continuing a saved game is
   not a start. It is checked when they create or join a room and again when the match starts.

@@ -15,7 +15,9 @@
 ## 2. Attacking
 
 - **C2.1** A [Warrior] or [Leader] attacks a unit of another tribe on a neighbouring hex.
-  Attacking is moving: it uses the unit's move.
+  Attacking is moving: it uses the unit's move, and the attacked hex must be one the attacker
+  could move onto (U4.3, M4, E1.4), apart from another tribe's settlement, which is entered by
+  attacking it (U4.4).
 - **C2.2** A [Leader] can attack at most once per turn; it may still use its other move to move.
 - **C2.3** A unit can only attack a unit whose Strength is lower than its own.
 - **C2.4** The attack costs -2 Action -1 Opportunity -1 Skill -1 Morale.

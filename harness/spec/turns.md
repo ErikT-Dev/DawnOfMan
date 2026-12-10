@@ -25,8 +25,9 @@
 ## 4. Past tense
 
 - **T4.1** An effect written in the past tense ("moved", "were connected", "hunted") happens at
-  the end of the turn (T5.4), looking back at the whole turn. "When [Human] moved into waterbody
-  +1 Food" gives the Food at the end of the turn, once for each [Human] that moved into a waterbody hex this turn.
+  the end of the turn (T5.4), looking back at the whole turn. "When [Human] moved into Waterbody
+  +1 Food" gives the Food at the end of the turn, once for each [Human] that moved into a
+  Waterbody hex this turn.
 
 ## 5. The end of a turn
 
@@ -44,7 +45,7 @@
 - **T5.9** Unspent Influence: the Influence the player has left is noted. Until their next turn
   it raises the cost of stealing their cards (D4.1).
 - **T5.10** Next turn: the next player's turn begins. After the last player's turn the round
-  ends. If the last card of the age 6 deck was turned up during the round, the game ends (T6.1).
+  ends. If the age 6 deck became empty during the round, the game ends (T6.1).
   Otherwise the next round begins.
 - **T5.11** Whenever a player's Health reaches 0 during these steps, TB3.3 applies at once. A
   unit lost this way is not fed in T5.6.
@@ -55,7 +56,7 @@
 
 ## 6. The end of the game
 
-- **T6.1** The game ends at the end of the round in which the last card of the age 6 deck is
-  turned up into the card row. The round is played to its end, so every player has had the same
+- **T6.1** The game ends at the end of the round in which the age 6 deck becomes empty, whether
+  its last card is turned up into the card row or drawn (D7.27). The round is played to its end, so every player has had the same
   number of turns.
 - **T6.2** The player with the most victory points wins (SC1). Tied players share the win.

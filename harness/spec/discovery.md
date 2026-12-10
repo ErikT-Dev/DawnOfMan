@@ -19,8 +19,8 @@
 - **D2.3** When the deck in play runs out, the remaining cards stay in the row. When one of them
   is taken, the cards left in the row are discarded, the next age's deck comes into play and the
   row is filled with 3 new cards from it.
-- **D2.4** When the last card of the age 6 deck is turned up, the game ends at the end of that
-  round (T6.1).
+- **D2.4** When the age 6 deck becomes empty, by turning up or drawing its last card, the game
+  ends at the end of that round (T6.1).
 - **D2.5** Some techs give a bonus "when you receive a discovery card": taking, stealing or
   drawing one (D7.27).
 
@@ -44,7 +44,7 @@
   point (SC1.1). If the player already holds an Idea, the free one is lost; if their pool is
   full, TB1.2 applies.
 - **D5.2** Discover: the player pays -1 Idea -1 Action and discovers 2 techs on cards they
-  hold.
+  hold, or the only one left to discover if there is just one.
 - **D5.3** A card's 3 techs may be discovered in any order.
 - **D5.5** A discovered tech is in effect at once, unless its effect starts with "Master:". Such a
   tech is in effect only after it has been mastered (A2).

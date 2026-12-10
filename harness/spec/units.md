@@ -40,16 +40,18 @@
 
 - **U5.1** Only [Human] are created. The tribe needs 2 [Human] on neighbouring hexes. It pays Birth
   equal to the number of units it has and places a new [Human] on an empty face-up hex next to
-  either of them. The two [Human] stay untapped.
+  either of them that the new unit could move onto (M4, E1.4) and that is not another tribe's
+  settlement. The two [Human] stay untapped.
 - **U5.2** A new unit cannot move or act in the turn it is created. It adds 1 to the Action count
   from the next morning.
 
 ## 6. Scouting
 
-- **U6.1** Scouting costs -1 Food -1 Action -1 Influence and uses the unit's move for the turn.
+- **U6.1** Scouting costs -1 Food -1 Action -1 Influence and uses one of the unit's moves.
 - **U6.2** The player chooses one of their units and a face-down hex next to it, and turns that
   hex face up. Then they turn up 1 more face-down hex next to the first one, of their choice:
-  scouting turns up 2 hexes in all.
+  scouting turns up 2 hexes in all. Where fewer face-down hexes are next to them, it turns up
+  as many as it can.
 - **U6.3** The unit may then move onto either of the hexes just turned up, if it is next to the
   unit and the unit can enter it, or stay where it is. This move costs nothing more.
 - **U6.4** Each "Scouting +1 hex" tech turns up 1 more hex next to those already turned up.

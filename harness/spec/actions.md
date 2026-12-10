@@ -18,14 +18,14 @@
   | Create a [Human] | Birth equal to the units the tribe has | 2 [Human] on neighbouring hexes, and an empty hex next to one of them | U5 |
   | Train | -1 Action -1 Influence -1 Production -1 Birth -3 Morale | [Warrior] (age 2) or [Leader] (age 4) unlocked | U7 |
   | Forage the land | none; taps the unit | an untapped [Human] or [Leader] on a hex that can be foraged | W1 |
-  | Hunt | -1 Action; taps the unit | a unit on a food hex | C5 |
+  | Hunt | -1 Action; taps the unit | a unit on a food hex; a [Human] only before age 2 | C5 |
   | Attack | -2 Action -1 Opportunity -1 Skill -1 Morale | a [Warrior] or [Leader] with higher Strength | C2 |
   | Take a discovery card | -1 Influence | a free holding place | D2 |
-  | Steal a discovery card | -3 Influence, plus 1 per Influence the owner left unspent | a card with no techs discovered | D4 |
+  | Steal a discovery card | -3 Influence, plus 1 per Influence the owner left unspent | a card with no techs discovered, and a free holding place | D4 |
   | Discover | -1 Idea -1 Action: 2 techs | a card the player holds | D5 |
   | Master | -1 Action -1 Production; gives 2 craft | something that needs mastering | A2 |
   | Turn Influence into craft | -1 Influence for 1 craft | | TB6.2 |
-  | Exhaust a hex | -1 Action -1 Opportunity, plus 1 Opportunity per exhaustion counter on the map | hex exhaustion unlocked | W4 |
+  | Exhaust a hex | -1 Action -1 Opportunity, plus 1 Opportunity per exhaustion counter the tribe has on the map | hex exhaustion unlocked | W4 |
   | Recover a hex | -1 Influence -2 Culture | hex recovery unlocked | W4 |
   | Trade | -1 Action, plus 1 Influence per different resource taken | trade unlocked | TR1 |
   | Build or upgrade a settlement | -2 Action -2 Influence -1 Production -4 Culture -1 Health | 2 [Human]; settlement, village or city unlocked | ST1, ST2 |
@@ -34,7 +34,7 @@
   | Domesticate | -2 Action -1 Production -2 Opportunity | a [Human] on Herds or Grains; domestication unlocked | ST6 |
   | Adopt a tradition | -1 Action -1 Influence | | TD1 |
   | Receive spirit guidance | -1 Action -1 Influence, plus its price | | TD2 |
-  | Spend experience, or clear the marks | the box's experience, or 6 experience | an unmarked box | TB5 |
+  | Spend experience, or clear the marks | the box's experience, or 6 experience | an unmarked box; to clear, a marked one | TB5 |
 
 - **A1.5** A cost must be paid in full when the action is taken; an action the player cannot
   pay for cannot be taken.

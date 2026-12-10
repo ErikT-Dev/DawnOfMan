@@ -12,7 +12,8 @@
     before it is mastered and a "Choose one:" tech whichever effect is chosen; the locked parts
     each tech unlocks are listed with it in `data/cards.yaml`;
   - by meeting: when one of the tribe's units is connected to a unit of another tribe, the tribe
-    unlocks everything that tribe has unlocked.
+    unlocks everything that tribe has unlocked, and the other tribe everything this one has. It
+    happens at once, after any action or escape that connects them, in any player's turn.
 - **AG1.3** The parts each age unlocks:
 
   | Age | Unlocks |

@@ -350,3 +350,27 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   carries a note.
 - **Where:** `harness/spec/` (discovery, ages, actions, combat, settlements, map, tribe, trade,
   `data/cards.yaml`), `docs/plan/decisions.md` D8, `tools/rulebook/readCards.ts`.
+
+## Q19. A second check of the rules
+
+- **From:** the owner asked for the rules to be checked once more after Q18 (2026-12-10). Claude
+  listed 17 points with a proposal each; the owner approved every one as written.
+- **Harness change:**
+  - Made by Q18: M4.3 now speaks of other Mountain and Waterbody hexes, since Mountain Belt and
+    Sea count as Mountain and Waterbody (M1.5); the game ends at the end of the round in which
+    the age 6 deck becomes empty, also when its last card is drawn (T6.1, T5.10, D2.4).
+  - Contradictions settled: the Health and Experimenting rows of W2.1 say which hexes give
+    what, and W1.2's choice points to Plenty; the exhaust cost in A1.4 counts the tribe's own
+    counters, as W4.1 does; A1.4 adds the holding place for stealing, the age limit of a
+    [Human]'s hunt and the marked box for clearing; E1.3 allows more than one Empty card in the
+    spots; TB1.2 lets a player make room in their own morning too; W3.4 names the techs that
+    raise the resource limit; T4.1's example writes Waterbody; RM1.6 loses its username clause,
+    which could never apply (RB-01).
+  - Open cases settled: an attack only onto a hex the attacker could move onto, apart from a
+    settlement (C2.1); a new [Human] only on a hex it could move onto (U5.1); scouting uses one of
+    the unit's moves and turns up as many hexes as it can (U6.1, U6.2); Discover with one tech
+    left (D5.2); unlocking by meeting works both ways, at once, in any turn (AG1.2); hunting on an
+    exhausted hex is allowed (W4.2); after the daily action limit, actions are refused with
+    `daily_limit_reached` but ending the turn and the choices of TL2 are accepted (RM7.2).
+- **Where:** `harness/spec/` (map, turns, discovery, working, actions, events, tribe, rooms,
+  combat, units, ages).

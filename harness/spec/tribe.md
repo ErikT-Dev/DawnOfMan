@@ -5,7 +5,7 @@
 - **TB1.1** Seven resources are kept in the resource pool: Opportunity, Skill, Culture, Morale,
   Production, Idea and Birth.
 - **TB1.2** All seven together can never be more than the resource limit, which starts at 6. When
-  a resource is gained during the actions while the pool is full, the player may give up one
+  a resource is gained in the player's own morning or actions while the pool is full, the player may give up one
   resource they hold to make room for it; otherwise the new one is lost. At the end of the turn,
   and during another player's turn, it is lost (T5.1).
 - **TB1.3** A tribe can hold only 1 Idea at a time. An Idea gained while it holds one is lost.

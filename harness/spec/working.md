@@ -7,7 +7,7 @@
   units forage and in what order, so a resource gained on one hex can pay for the next.
 - **W1.2** Foraging a hex gives what its effect shows with a plus and costs what it shows with a
   minus. If the player cannot pay the cost, the hex cannot be foraged (A1.5). Where the effect
-  offers a choice, the player makes it when the hex is foraged.
+  offers a choice, such as on a Plenty hex (E1.6), the player makes it when the hex is foraged.
 - **W1.3** Techs add to what a forage type gives: "Health +1 Health" means a Health hex gives
   1 Health more when foraged.
 - **W1.4** A [Warrior] or [Leader] that attacks forages the hex it attacked, as part of the attack
@@ -28,9 +28,9 @@
   | Morale | 6 | +1 Morale -1 Culture |
   | Opportunity | 6 | +1 Opportunity |
   | Production | 6 | +2 Production -2 Skill -2 Morale -1 Health |
-  | Health | 6 | +1 Health +1 Food, or +2 Health |
+  | Health | 6 | +1 Health +1 Food on 4 hexes; +2 Health on 2 |
   | Birth | 4 | +1 Birth -6 Food -2 Health |
-  | Experimenting | 4 | +1 Idea -3 Production or -4 Production, -1 Skill -1 Culture |
+  | Experimenting | 4 | +1 Idea -3 Production -1 Skill -1 Culture on 2 hexes; +1 Idea -4 Production -1 Skill -1 Culture on 2 |
   | Influence | 1 | Influence count +1; -6 Culture (upgrade hex) |
   | Strength | 1 | Strength +1; -6 Opportunity (upgrade hex) |
   | Action | 1 | Action count +1; -5 Morale (upgrade hex) |
@@ -51,7 +51,8 @@
   | Action, paid in Morale | 5 | 8 | 11 |
 
 - **W3.4** The cost is paid from the resource pool, so it must fit in the resource limit (TB1.2):
-  6 at the beginning of the game, 9 and 12 with the tradition More resources.
+  6 at the beginning of the game, 3 more with each adoption of the tradition More resources and
+  with each tech that says "Increase resource limit by 3" (TB1.4).
 
 ## 4. Exhausting and recovering hexes
 
@@ -59,7 +60,8 @@
   counters on a face-up hex connected to one of its units. It costs -1 Action -1 Opportunity,
   plus 1 Opportunity for every exhaustion counter it already has on the map. A tribe has 3
   counters.
-- **W4.2** An exhausted hex cannot be foraged and nothing can be built on it.
+- **W4.2** An exhausted hex cannot be foraged and nothing can be built on it. Hunting on it is
+  allowed (C5).
 - **W4.3** A hex with a settlement cannot be exhausted.
 - **W4.4** Recover (once hex recovery is unlocked): the tribe removes an exhaustion counter from a
   hex connected to one of its units. It costs -1 Influence -2 Culture. The counter goes back to

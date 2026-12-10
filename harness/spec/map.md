@@ -40,8 +40,9 @@
 
 - **M4.1** Mountain Belt can never be entered.
 - **M4.2** Sea cannot be entered until the tribe has unlocked crossing the sea (age 6, AG1.3).
-- **M4.3** Mountain and Waterbody hexes can be entered, but a unit standing on one cannot move
-  straight to another; it must first step onto a hex that is neither.
+- **M4.3** Other Mountain and Waterbody hexes can be entered, but a unit standing on one cannot
+  move straight to another; it must first step onto a hex that is neither. This holds on Sea
+  too, once crossing the sea is unlocked.
 - **M4.4** Once a tribe has a boat tech (Raft, Logboat or Hide Boat: "Waterbody is no longer
   impassable"), Waterbody no longer counts for M4.3; Mountain still does. A boat tech does not
   let units enter Sea.
