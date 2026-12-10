@@ -128,6 +128,9 @@ None.
   The selected unit or settlement is highlighted strongly during the player's own turn. A
   tapped unit's badge is dark with a dashed ring and an icon in the player's colour; icons always
   stay upright.
+  A hex whose food type the player has a discovery for is outlined and tinted green, and every
+  number on a hex board that the player's learnings improve is shown in green and highlighted,
+  with the player's own amount.
   The resource and count icons (Food, Health, Action, Influence, Strength and the seven
   resources) are redrawn the same way, as vector icons on the original motifs. The original
   icon images are never used in the game: their low resolution does not look good.
