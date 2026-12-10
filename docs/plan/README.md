@@ -71,8 +71,8 @@ Settled in Q21:
 
 1. The owner approves this plan (done, 2026-12-10).
 2. The scenario files are written, the rule files listed and the coverage exceptions proposed,
-   as "How scenarios become required" says (done, 2026-12-10, Q22; the exceptions wait for the
-   owner's approval).
+   as "How scenarios become required" says (done, 2026-12-10, Q22; the owner approved the
+   coverage exceptions on 2026-12-11).
 3. Phase 01 wires in the module parts that need code (Q1): `wrangler.jsonc`, Vite, Vitest
    projects (engine, server, client) with coverage on `src/rules/`, Playwright, size-limit,
    dependency-cruiser, the layer `tsconfig` files in `typecheck` and ESLint, the browser-test
