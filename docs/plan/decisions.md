@@ -128,7 +128,7 @@ None.
   The selected unit or settlement is highlighted strongly during the player's own turn. A
   tapped unit's badge is dark with a dashed ring and an icon in the player's colour; icons always
   stay upright.
-  A hex whose food type the player has a discovery for is outlined and tinted green, and every
+  A hex whose food type the player has a discovery for gets a green border around its board, and every
   number on a hex board that the player's learnings improve is shown in green and highlighted,
   with the player's own amount.
   Every resource icon has its own colour. Hexes of the 3 event types are outlined with a dashed
