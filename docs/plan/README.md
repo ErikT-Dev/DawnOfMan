@@ -12,20 +12,77 @@ solved on its own, with the solutions it chose, are in `open-questions.md`.
 Build version 1 as defined by `harness/spec/`, until it passes the harness as defined in
 `harness/HARNESS.md` ("What passing means"), and the owner decides to make it public.
 
-## Milestones and phases
+## Milestones
+
+1. **Foundations** (01–02): the toolchain, then one complete path on the live site: a guest
+   creates a room, a second player joins, and a unit moves.
+2. **The rules** (03–08): the whole board game in the engine, group by group, each playable on
+   the live site with plain controls on a placeholder map.
+3. **The site** (09–12): accounts, rooms and chat, saved games and leaving, match history, daily
+   limits and maintenance.
+4. **The look** (13–14): the approved game screen with its icons, then the 3D tiles, units and
+   settlements made in Blender.
+5. **Release** (15): everything the game needs before it is public, the card pictures included.
+
+## Phases
 
 The Status column is the one source of truth for each phase's status (`kit/process/plan.md`,
 "Continue").
 
 | # | Phase | Milestone | Depends on | Status |
 |---|---|---|---|---|
-| 01 | [Toolchain and clean slate](phase-01-toolchain-and-clean-slate.md) | 1 Foundations | – | approved |
+| 01 | [Toolchain](phase-01-toolchain.md) | 1 Foundations | – | draft |
+| 02 | [Thin slice](phase-02-thin-slice.md) | 1 Foundations | 01 | draft |
+| 03 | [Map and setup](phase-03-map-and-setup.md) | 2 The rules | 02 | draft |
+| 04 | [Turns and the tribe](phase-04-turns-and-the-tribe.md) | 2 The rules | 03 | draft |
+| 05 | [Units, foraging and combat](phase-05-units-foraging-and-combat.md) | 2 The rules | 04 | draft |
+| 06 | [Discovery and ages](phase-06-discovery-and-ages.md) | 2 The rules | 05 | draft |
+| 07 | [Settlements, traditions, events and scoring](phase-07-settlements-traditions-events-and-scoring.md) | 2 The rules | 06 | draft |
+| 08 | [Time limits](phase-08-time-limits.md) | 2 The rules | 07 | draft |
+| 09 | [Accounts](phase-09-accounts.md) | 3 The site | 08 | draft |
+| 10 | [Rooms and chat](phase-10-rooms-and-chat.md) | 3 The site | 09 | draft |
+| 11 | [Saved games and leaving](phase-11-saved-games-and-leaving.md) | 3 The site | 10 | draft |
+| 12 | [Match history, daily limits and maintenance](phase-12-match-history-daily-limits-and-maintenance.md) | 3 The site | 11 | draft |
+| 13 | [Game screen and icons](phase-13-game-screen-and-icons.md) | 4 The look | 12 | draft |
+| 14 | [3D art](phase-14-3d-art.md) | 4 The look | 13 | draft |
+| 15 | [Readiness](phase-15-readiness.md) | 5 Release | 14 | draft |
 
-## Decisions needed before certain phases
+When the owner approves the plan, every phase becomes **approved**. Phases run one after another;
+a fix phase for feedback notes takes the next free number and comes before 15, which stays last.
 
-- **Phase 01** wires in the module parts that need code (Q1): `wrangler.jsonc`, Vite, Vitest
-  projects (engine, server, client) with coverage on `src/rules/`, Playwright, size-limit,
-  dependency-cruiser, the layer `tsconfig` files in `typecheck` and ESLint, the browser-test
-  jobs in the workflows, and the harness runner.
-- **Before phase 01:** the spec is written with the owner in `harness/spec/`, the rule files
-  are listed in `kit.json` (`harness.ruleSpecs`), and the phases are planned and approved.
+## How scenarios become required, phase by phase
+
+Settled in Q21:
+
+- **Before phase 01**, every scenario file the phases name is written, every rule file is listed
+  in `kit.json` (`harness.ruleSpecs`), and the rules that are checked another way go to the owner
+  for approval in `coverage-exceptions.yaml`. `npm run harness:check` then passes with no gaps,
+  and every scenario is on `required.yaml`, as the kit's check requires.
+- **Each phase file** names, under Required scenarios, the scenario files that become required
+  in it (each file belongs to exactly one phase), and under Measured from this phase, the
+  invariants and budgets it starts measuring.
+- **The harness runner** (phase 01) reads the phase table and the phase files. What belongs to a
+  **done** phase must pass. What belongs to the phase **in progress** must pass when the runner
+  runs in full mode (the finisher, the releaser and the GitHub branch check); during building it
+  is run and reported, as do later phases' scenarios: "not yet" or "passes, not yet required".
+  From phase 15 on, everything must pass.
+
+## Before phase 01
+
+1. The owner approves this plan.
+2. The scenario files are written, the rule files listed and the coverage exceptions proposed,
+   as "How scenarios become required" says.
+3. Phase 01 wires in the module parts that need code (Q1): `wrangler.jsonc`, Vite, Vitest
+   projects (engine, server, client) with coverage on `src/rules/`, Playwright, size-limit,
+   dependency-cruiser, the layer `tsconfig` files in `typecheck` and ESLint, the browser-test
+   jobs in the workflows, and the harness runner.
+
+## Things only the owner can do, and when
+
+- **Phase 01:** the Cloudflare API token and account id as GitHub secrets for the Deploy
+  workflow, and the live URL for `kit.json` once the first deploy has run.
+- **Phase 02:** the site's secret (RM6.1, RM9, RM10), set with `wrangler secret put`.
+- **Phase 09:** a Cloudflare Turnstile site and its keys (AC1.12), and an account with an email
+  service whose free tier covers 90 emails a day (AC1.4, RM7.5), with its key.
+- **Phase 15:** a look at three sample card pictures before the rest are drawn, and the decision
+  to make version 1 public.

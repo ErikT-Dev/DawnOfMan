@@ -404,3 +404,26 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   come yet.
 - **Where:** `harness/HARNESS.md`, `harness/scenario-format.yaml`, `harness/invariants.yaml`,
   `harness/budgets.yaml`, `harness/required.yaml`.
+
+## Q21. How scenarios, invariants and budgets become required phase by phase
+
+- **From:** drafting the phases (2026-12-10); the open point of Q20.
+- **Question:** the kit's harness check needs every scenario on `required.yaml` as soon as it
+  exists, and every rule of a listed rule file covered, while `kit/process/plan.md` lets each
+  phase make its own scenarios required. All 25 invariants and 17 budgets are on `required.yaml`
+  already, and most cannot be measured before their phase.
+- **Options:** write each phase's scenarios during the phase, listing a rule file only when all
+  its rules are covered (fails: several files are built across phases, and a scenario may not
+  cover a rule of an unlisted file); or write every scenario before phase 01 and let the runner
+  decide, from the plan, what must pass so far.
+- **Solution:** the second. Before phase 01 every scenario file the phases name is written, every
+  rule file is listed in `kit.json` and the coverage exceptions go to the owner (Q7). Each
+  scenario file belongs to exactly one phase, so a phase file names its scenarios as whole files.
+  Each phase file also names the invariants and budgets it starts measuring. The harness runner
+  reads the phase table and the phase files: everything of a done phase must pass; everything of
+  the phase in progress must pass in full mode (finisher, releaser, GitHub branch check) and is
+  reported during building; the rest is reported as "not yet" or "passes, not yet required", and
+  an invariant or budget whose measurement does not exist yet as "not measured yet". From phase
+  15 everything must pass and nothing may be unmeasured.
+- **Where:** `docs/plan/README.md` ("How scenarios become required"), the phase files, phase 01
+  item 3.
