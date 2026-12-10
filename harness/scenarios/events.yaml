@@ -1,0 +1,359 @@
+- name: At the start of a winter round the 3 event cards are discarded and the next 3 are drawn
+  covers: [E1.1, E1.3, T1.4]
+  given:
+    round: 1
+    turn: 2
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 26 }
+      - { at: "3,0", hex: 23 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,1", hex: 5 }
+      - { at: "1,-1", hex: 19 }
+      - { at: "0,-1", hex: 13 }
+      - { at: "-1,1", hex: 3 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    events: [Taiga, Berries, Empty]
+    event_deck: [Forest, Nuts, Herds, Tundra]
+    tribes: &fed
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 6
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        food: 6
+  when:
+    - { do: end_turn, by: 2 }
+  then:
+    round: 2
+    turn: 1
+    events: [Forest, Nuts, Herds]
+    event_deck: [Tundra]
+
+- name: The event cards stay in their spots at the start of a summer round
+  covers: [E1.3]
+  given:
+    round: 2
+    turn: 2
+    hexes: *map
+    events: [Taiga, Berries, Empty]
+    event_deck: [Forest, Nuts, Herds, Tundra]
+    tribes: *fed
+  when:
+    - { do: end_turn, by: 2 }
+  then:
+    round: 3
+    events: [Taiga, Berries, Empty]
+    event_deck: [Forest, Nuts, Herds, Tundra]
+
+- name: No unit can enter a hex of the type in the Inhospitable spot
+  covers: [E1.2, E1.4]
+  given:
+    hexes: *map
+    events: [Meadows, Empty, Empty]
+    tribes: &pair
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        food: 6
+  when:
+    - { do: move, from: "0,0", to: "1,0" }
+  then:
+    rejected: cannot_enter
+
+- name: A unit already on an Inhospitable hex cannot forage it
+  covers: [E1.4, W1.6]
+  given:
+    hexes: *map
+    events: [Meadows, Empty, Empty]
+    tribes: &standing
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "-1,0" }
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        food: 6
+  when:
+    - { do: forage, at: "1,0" }
+  then:
+    rejected: cannot_forage
+
+- name: A unit already on an Inhospitable hex cannot hunt there
+  covers: [E1.4]
+  given:
+    hexes: *map
+    events: [Meadows, Empty, Empty]
+    tribes: *standing
+  when:
+    - { do: hunt, at: "1,0" }
+  then:
+    rejected: cannot_hunt
+
+- name: A unit on an Inhospitable hex may leave it
+  covers: [E1.4, M4.5]
+  given:
+    hexes: *map
+    events: [Meadows, Empty, Empty]
+    tribes: *standing
+  when:
+    - { do: move, from: "1,0", to: "1,-1" }
+  then:
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,-1" }
+
+- name: A city on an Inhospitable hex does not forage its hex
+  covers: [E1.4, W1.6]
+  given:
+    hexes: *map
+    events: [Meadows, Empty, Empty]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,0" }
+        settlements:
+          - { level: city, at: "1,0" }
+        food: 5
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        food: 6
+  when:
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        food: 0
+        health: 8
+
+- name: At the end of the turn a player loses 2 Health for every unit on an Inhospitable hex
+  covers: [E1.4, T5.7]
+  given:
+    hexes: *map
+    events: [Meadows, Empty, Empty]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "2,0" }
+        food: 6
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        food: 6
+  when:
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        food: 2
+        health: 4
+
+- name: The first move of a Human onto an Easy going hex costs no Action and leaves its move
+  covers: [E1.2, E1.5]
+  given:
+    hexes: *map
+    events: [Empty, Meadows, Empty]
+    tribes: *pair
+  when:
+    - { do: move, from: "0,0", to: "1,0" }
+    - { do: move, from: "1,0", to: "2,0" }
+  then:
+    tribes:
+      "1":
+        action: 1
+        units:
+          - { kind: Human, at: "2,0" }
+
+- name: Only the first Easy going move in a turn is free
+  covers: [E1.5]
+  given:
+    hexes: *map
+    events: [Empty, Meadows, Empty]
+    tribes: *pair
+  when:
+    - { do: move, from: "0,0", to: "1,0" }
+    - { do: move, from: "1,0", to: "2,0" }
+    - { do: move, from: "2,0", to: "3,0" }
+  then:
+    rejected: no_move_left
+
+- name: At the end of the turn a player with a unit on an Easy going hex gains 1 Food
+  covers: [E1.5, T5.7]
+  given:
+    hexes: *map
+    events: [Empty, Meadows, Empty]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "2,0" }
+        food: 6
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        food: 6
+  when:
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        food: 3
+        health: 8
+
+- name: A Human on an Easy going hex has trade range 1 more
+  covers: [E1.5, TR1.3, M2.2]
+  given:
+    hexes: *map
+    events: [Empty, Meadows, Empty]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [trade]
+      "2":
+        units:
+          - { kind: Human, at: "3,0" }
+          - { kind: Human, at: "6,0" }
+  when:
+    - { do: trade, with: 2, gain: Food }
+  then:
+    tribes:
+      "1":
+        food: 4
+
+- name: Foraging a food hex of the Plenty type gives 1 more Food
+  covers: [E1.2, E1.6]
+  given:
+    hexes: *map
+    events: [Empty, Empty, Forest]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 0
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+  when:
+    - { do: forage, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        food: 4
+
+- name: Foraging a Production hex of the Plenty type gives a resource of the player's choice instead
+  covers: [E1.6, W1.2]
+  given:
+    hexes: *map
+    events: [Empty, Empty, Berries]
+    tribes: &producers
+      "1":
+        units:
+          - { kind: Human, at: "0,-1" }
+          - { kind: Human, at: "0,0" }
+        resources: { Production: 1, Skill: 2, Morale: 2 }
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+  when:
+    - { do: forage, at: "0,-1", choice: Culture }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 3, Culture: 1 }
+        health: 7
+        food: 3
+
+- name: The Plenty choice must be Food, Health, Opportunity or Culture
+  covers: [E1.6]
+  given:
+    hexes: *map
+    events: [Empty, Empty, Berries]
+    tribes: *producers
+  when:
+    - { do: forage, at: "0,-1", choice: Skill }
+  then:
+    rejected: invalid_choice
+
+- name: Foraging a Skill hex of the Plenty type gives 1 more Skill
+  covers: [E1.6]
+  given:
+    hexes: *map
+    events: [Empty, Empty, Jungle]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,1" }
+          - { kind: Human, at: "0,0" }
+        resources: { Production: 1, Opportunity: 1 }
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+  when:
+    - { do: forage, at: "-1,1" }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 1, Skill: 2 }
+
+- name: Hunting on a hex of the Plenty type gives 1 more Food
+  covers: [E1.6]
+  given:
+    hexes: *map
+    events: [Empty, Empty, Grains]
+    tribes: *standing
+  when:
+    - { do: hunt, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        food: 5
+        action: 1
+
+- name: An Empty event card has no effect
+  covers: [E1.2, E2.1]
+  given:
+    hexes: *map
+    events: [Empty, Empty, Empty]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 0
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+  when:
+    - { do: forage, at: "0,0" }
+    - { do: move, from: "-1,0", to: "-1,1" }
+  then:
+    tribes:
+      "1":
+        food: 3
+        action: 1

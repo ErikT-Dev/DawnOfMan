@@ -1,0 +1,188 @@
+- name: A message with an older protocol version is rejected
+  covers: [RM8.1]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,1", hex: 5 }
+      - { at: "2,0", hex: 7 }
+      - { at: "3,0", hex: 4 }
+      - { at: "4,0", hex: 23 }
+    tribes: &units
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+      "2":
+        units:
+          - { kind: Human, at: "3,0" }
+          - { kind: Human, at: "4,0" }
+  when:
+    - { do: move, from: "0,0", to: "1,0", protocol_version: old }
+  then:
+    rejected: wrong_protocol_version
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+        action: 2
+
+- name: A message with an unknown protocol version is rejected
+  covers: [RM8.1]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: move, from: "0,0", to: "1,0", protocol_version: unknown }
+  then:
+    rejected: wrong_protocol_version
+
+- name: A message with a forged session token is rejected
+  covers: [RM8.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: move, from: "0,0", to: "1,0", token: forged }
+  then:
+    rejected: invalid_token
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+        action: 2
+
+- name: A room code is not proof of identity
+  covers: [RM8.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: send_chat, as: Cid, text: hello }
+  then:
+    rejected: not_in_room
+    delivered:
+      Ann: []
+      Bob: []
+
+- name: An action resent with the same action id gets the original result and changes nothing more
+  covers: [RM8.3]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: move, from: "0,0", to: "1,0", action_id: a1 }
+    - { do: move, from: "0,0", to: "1,0", action_id: a1 }
+  then:
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0", moves_used: 1 }
+        action: 1
+
+- name: A rejected action resent with the same action id gets the same rejection
+  covers: [RM8.3]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: move, from: "0,0", to: "-1,0", action_id: a1 }
+    - { do: move, from: "0,0", to: "-1,0", action_id: a1 }
+  then:
+    rejected: hex_occupied
+
+- name: An action based on an older state version is rejected as stale
+  covers: [RM8.4]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: move, from: "0,0", to: "1,0", state_version: old }
+  then:
+    rejected: stale_state
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+        action: 2
+
+- name: A resync gives the player their current view
+  covers: [RM8.4]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: move, from: "0,0", to: "1,0" }
+    - { do: resync }
+  then:
+    view:
+      "1":
+        tribes:
+          "1":
+            units:
+              - { kind: Human, at: "1,0" }
+            action: 1
+
+- name: Another player's action they can see makes the old state version stale
+  covers: [RM8.4]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: move, from: "0,0", to: "1,0" }
+    - { do: end_turn }
+    - { do: move, by: 2, from: "3,0", to: "2,0", state_version: old }
+  then:
+    rejected: stale_state
+
+- name: A message that cannot be read is rejected as malformed
+  covers: [RM8.5]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: move, raw: "{not json" }
+  then:
+    rejected: malformed_message
+
+- name: A message that lacks a field is rejected as malformed
+  covers: [RM8.5]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: move, raw: '{"type":"move","from":"0,0"}' }
+  then:
+    rejected: malformed_message
+    tribes:
+      "1":
+        action: 2
+
+- name: A message with an unknown action is rejected
+  covers: [RM8.5]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: move, raw: '{"type":"teleport","from":"0,0","to":"4,0"}' }
+  then:
+    rejected: unknown_action
+
+- name: An action out of turn is rejected and changes nothing
+  covers: [RM8.4, T1.1]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: move, by: 2, from: "3,0", to: "2,0" }
+  then:
+    rejected: not_your_turn
+    tribes:
+      "2":
+        units:
+          - { kind: Human, at: "3,0" }

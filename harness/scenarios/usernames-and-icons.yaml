@@ -1,0 +1,364 @@
+- name: A username of letters, digits, a space, a hyphen and an underscore is accepted
+  covers: [AC2.1, AC2.4]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: change_username, as: Ann, username: Ann_B-2 x }
+  then:
+    accounts:
+      - { name: Ann_B-2 x, username_changes: 1 }
+
+- name: A username of 3 characters is accepted
+  covers: [AC2.1]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: change_username, as: Ann, username: Abe }
+  then:
+    accounts:
+      - { name: Abe }
+
+- name: A username of 20 characters is accepted
+  covers: [AC2.1]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: change_username, as: Ann, username: Swift River Hunter12 }
+  then:
+    accounts:
+      - { name: Swift River Hunter12 }
+
+- name: A username of 2 characters is refused
+  covers: [AC2.1]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: change_username, as: Ann, username: Al }
+  then:
+    rejected: username_invalid
+    accounts:
+      - { name: Ann, username_changes: 0 }
+
+- name: A username of 21 characters is refused
+  covers: [AC2.1]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: change_username, as: Ann, username: Swift River Hunter123 }
+  then:
+    rejected: username_invalid
+
+- name: A username with another character is refused
+  covers: [AC2.1]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: change_username, as: Ann, username: Ann! }
+  then:
+    rejected: username_invalid
+
+- name: A username with a letter outside A to Z is refused
+  covers: [AC2.1]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: change_username, as: Ann, raw: '{"type":"change_username","username":"Jürgen"}' }
+  then:
+    rejected: username_invalid
+
+- name: A username that starts with a space is refused
+  covers: [AC2.1]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: change_username, as: Ann, username: " Anna" }
+  then:
+    rejected: username_invalid
+
+- name: A username that ends with a space is refused
+  covers: [AC2.1]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: change_username, as: Ann, username: "Anna " }
+  then:
+    rejected: username_invalid
+
+- name: A username with two spaces in a row is refused
+  covers: [AC2.1]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: change_username, as: Ann, username: "Ann  Brown" }
+  then:
+    rejected: username_invalid
+
+- name: A username in use is taken whatever its capital letters
+  covers: [AC2.2, AC2.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+  when:
+    - { do: change_username, as: Ann, username: BOB }
+  then:
+    rejected: username_taken
+    accounts:
+      - { name: Ann, username_changes: 0 }
+
+- name: The username Deleted player is reserved
+  covers: [AC2.2]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: change_username, as: Ann, username: deleted Player }
+  then:
+    rejected: username_invalid
+
+- name: Outside a match the current username shows
+  covers: [AC2.3]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: open_site, as: Ann }
+    - { do: change_username, as: Ann, username: Anna }
+  then:
+    online:
+      - { name: Anna, status: online }
+
+- name: A fifth username change in 7 days is refused
+  covers: [AC2.4]
+  given:
+    accounts:
+      - { name: Ann, username_changes: 4 }
+  when:
+    - { do: change_username, as: Ann, username: Anna }
+  then:
+    rejected: username_change_too_soon
+    accounts:
+      - { name: Ann, username_changes: 4 }
+
+- name: Changes older than 7 days no longer count
+  covers: [AC2.4]
+  given:
+    accounts:
+      - { name: Ann, username_changes: 4 }
+  when:
+    - { do: wait, seconds: 604800 }
+    - { do: change_username, as: Ann, username: Anna }
+  then:
+    accounts:
+      - { name: Anna, username_changes: 1 }
+
+- name: The name itself is checked before the number of changes
+  covers: [AC2.4]
+  given:
+    accounts:
+      - { name: Ann, username_changes: 4 }
+  when:
+    - { do: change_username, as: Ann, username: Al }
+  then:
+    rejected: username_invalid
+
+- name: The number of changes is checked before whether the name is taken
+  covers: [AC2.4]
+  given:
+    accounts:
+      - { name: Ann, username_changes: 4 }
+      - { name: Bob }
+  when:
+    - { do: change_username, as: Ann, username: Bob }
+  then:
+    rejected: username_change_too_soon
+
+- name: A new name that differs only in capital letters is a change
+  covers: [AC2.2, AC2.4]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: change_username, as: Ann, username: ANN }
+  then:
+    accounts:
+      - { name: ANN, username_changes: 1 }
+
+- name: The same name exactly changes nothing
+  covers: [AC2.4]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: change_username, as: Ann, username: Ann }
+  then:
+    accounts:
+      - { name: Ann, username_changes: 0 }
+
+- name: The name chosen when the account was made is not a change
+  covers: [AC2.4]
+  when:
+    - { do: make_guest, username: Ann }
+  then:
+    accounts:
+      - { name: Ann, username_changes: 0 }
+
+- name: A guest user can change their username
+  covers: [AC2.4]
+  given:
+    accounts:
+      - { name: Ann, registered: false }
+  when:
+    - { do: change_username, as: Ann, username: Anna }
+  then:
+    accounts:
+      - { name: Anna, registered: false, username_changes: 1 }
+
+- name: A player changes their icon to a picture of the folder in two colours with enough contrast
+  covers: [AC2.5, AC2.6]
+  given:
+    accounts:
+      - { name: Ann, icon: { picture: wolf-head, color: "#ffffff", background: "#1a1a1a" } }
+  when:
+    - { do: change_icon, as: Ann, icon: { picture: bear-head, color: "#000000", background: "#f0c020" } }
+  then:
+    accounts:
+      - { name: Ann, icon: { picture: bear-head, color: "#000000", background: "#f0c020" }, icon_changes: 1 }
+
+- name: An icon whose picture is not in the folder is refused
+  covers: [AC2.6]
+  given:
+    accounts:
+      - { name: Ann, icon: { picture: wolf-head, color: "#ffffff", background: "#1a1a1a" } }
+  when:
+    - { do: change_icon, as: Ann, icon: { picture: no-such-picture, color: "#000000", background: "#ffffff" } }
+  then:
+    rejected: unknown_icon
+    accounts:
+      - { name: Ann, icon: { picture: wolf-head, color: "#ffffff", background: "#1a1a1a" }, icon_changes: 0 }
+
+- name: An icon whose colours have under 3 to 1 contrast is refused
+  covers: [AC2.5, AC2.6]
+  given:
+    accounts:
+      - { name: Ann, icon: { picture: wolf-head, color: "#ffffff", background: "#1a1a1a" } }
+  when:
+    - { do: change_icon, as: Ann, icon: { picture: bear-head, color: "#777777", background: "#999999" } }
+  then:
+    rejected: icon_colors_too_alike
+    accounts:
+      - { name: Ann, icon: { picture: wolf-head, color: "#ffffff", background: "#1a1a1a" } }
+
+- name: An icon whose colours have just over 3 to 1 contrast is accepted
+  covers: [AC2.5]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: change_icon, as: Ann, icon: { picture: bear-head, color: "#ffffff", background: "#949494" } }
+  then:
+    accounts:
+      - { name: Ann, icon: { picture: bear-head, color: "#ffffff", background: "#949494" } }
+
+- name: An eleventh icon change in 24 hours is refused
+  covers: [AC2.6]
+  given:
+    accounts:
+      - { name: Ann, icon: { picture: wolf-head, color: "#ffffff", background: "#1a1a1a" }, icon_changes: 10 }
+  when:
+    - { do: change_icon, as: Ann, icon: { picture: bear-head, color: "#000000", background: "#ffffff" } }
+  then:
+    rejected: icon_change_too_soon
+    accounts:
+      - { name: Ann, icon: { picture: wolf-head, color: "#ffffff", background: "#1a1a1a" }, icon_changes: 10 }
+
+- name: Icon changes older than 24 hours no longer count
+  covers: [AC2.6]
+  given:
+    accounts:
+      - { name: Ann, icon_changes: 10 }
+  when:
+    - { do: wait, seconds: 86400 }
+    - { do: change_icon, as: Ann, icon: { picture: bear-head, color: "#000000", background: "#ffffff" } }
+  then:
+    accounts:
+      - { name: Ann, icon: { picture: bear-head, color: "#000000", background: "#ffffff" }, icon_changes: 1 }
+
+- name: The picture is checked before the colours
+  covers: [AC2.6]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: change_icon, as: Ann, icon: { picture: no-such-picture, color: "#777777", background: "#999999" } }
+  then:
+    rejected: unknown_icon
+
+- name: The colours are checked before the number of changes
+  covers: [AC2.6]
+  given:
+    accounts:
+      - { name: Ann, icon_changes: 10 }
+  when:
+    - { do: change_icon, as: Ann, icon: { picture: bear-head, color: "#777777", background: "#999999" } }
+  then:
+    rejected: icon_colors_too_alike
+
+- name: A username change without a login is refused
+  covers: [AC2.4]
+  given:
+    accounts:
+      - { name: Ann, registered: true, password: hunter-gatherer, logged_in: false }
+  when:
+    - { do: change_username, as: Ann, username: Anna }
+  then:
+    rejected: not_logged_in
+    accounts:
+      - { name: Ann, username_changes: 0 }
+
+- name: An icon change with a forged token is refused
+  covers: [AC2.6]
+  given:
+    accounts:
+      - { name: Ann, icon: { picture: wolf-head, color: "#ffffff", background: "#1a1a1a" } }
+  when:
+    - { do: change_icon, as: Ann, icon: { picture: bear-head, color: "#000000", background: "#ffffff" }, token: forged }
+  then:
+    rejected: invalid_token
+    accounts:
+      - { name: Ann, icon: { picture: wolf-head, color: "#ffffff", background: "#1a1a1a" } }
+
+- name: A username change with another player's token changes only that player's name
+  covers: [AC2.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+  when:
+    - { do: change_username, as: Ann, username: Cid, token: other }
+  then:
+    accounts:
+      - { name: Ann, username_changes: 0 }
+      - { name: Cid, username_changes: 1 }
+
+- name: A malformed icon change is refused and changes nothing
+  covers: [AC2.6]
+  given:
+    accounts:
+      - { name: Ann, icon: { picture: wolf-head, color: "#ffffff", background: "#1a1a1a" } }
+  when:
+    - { do: change_icon, as: Ann, raw: '{"type":"change_icon","icon":{"picture":"bear-head"}}' }
+  then:
+    rejected: malformed_message
+    accounts:
+      - { name: Ann, icon: { picture: wolf-head, color: "#ffffff", background: "#1a1a1a" } }

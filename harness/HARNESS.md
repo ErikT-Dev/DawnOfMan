@@ -419,6 +419,7 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 | `hex_face_down` | The hex is face down (M3.1). |
 | `not_face_down` | A hex to turn up is already face up (U6.2). |
 | `cannot_forage` | The hex cannot be foraged (W1.6, W4.2, ST3.3). |
+| `cannot_exhaust` | The hex has a settlement (W4.3). |
 | `not_a_food_hex` | The action needs a food hex (C5.1, ST1.1). |
 | `cannot_hunt` | A [Human] after its tribe entered age 2 (C5.3), or an Inhospitable hex (E1.4). |
 | `not_unlocked` | The part of the game is still locked (AG1.2). |

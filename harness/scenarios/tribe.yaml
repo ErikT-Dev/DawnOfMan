@@ -1,0 +1,300 @@
+- name: A resource gained into a full pool can make room by giving up another resource
+  covers: [TB1.1, TB1.2, TB5.3]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1":
+        units: &two
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        resources: { Production: 1, Skill: 3, Culture: 2 }
+        experience: 1
+      "2": &other
+        units:
+          - { kind: Human, at: "5,0" }
+  when:
+    - { do: spend_experience, box: 1, make_room: Skill }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 1, Skill: 2, Culture: 2, Morale: 1 }
+        experience: 0
+        marked_boxes: [1]
+
+- name: A resource gained into a full pool is lost when no room is made
+  covers: [TB1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 1, Skill: 3, Culture: 2 }
+        experience: 1
+      "2": *other
+  when:
+    - { do: spend_experience, box: 1 }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 1, Skill: 3, Culture: 2 }
+        experience: 0
+        marked_boxes: [1]
+
+- name: Room cannot be made with a resource the tribe does not hold
+  covers: [TB1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 1, Skill: 3, Culture: 2 }
+        experience: 1
+      "2": *other
+  when:
+    - { do: spend_experience, box: 1, make_room: Birth }
+  then:
+    rejected: pool_full
+
+- name: The Action count is 1 for every unit
+  covers: [TB4.2]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 12 }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+          - { kind: Human, at: "1,0" }
+      "2": *other
+  then:
+    tribes:
+      "1":
+        action_count: 3
+        action: 3
+
+- name: The Influence count rises with a Warrior and with a Leader
+  covers: [TB4.3]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 12 }
+      - { at: "0,1", hex: 5 }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+          - { kind: Warrior, at: "1,0" }
+          - { kind: Leader, at: "0,1" }
+        unlocked: [Warrior, Leader]
+      "2": *other
+  then:
+    tribes:
+      "1":
+        influence_count: 3
+        action_count: 4
+
+- name: The Influence count rises when the tribe's Strength is higher than every other tribe's
+  covers: [TB4.3, TB4.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        strength: 2
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+        strength: 1
+  then:
+    tribes:
+      "1":
+        influence_count: 2
+      "2":
+        influence_count: 1
+
+- name: Equal highest Strength gives no extra Influence
+  covers: [TB4.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        strength: 2
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+        strength: 2
+  then:
+    tribes:
+      "1":
+        influence_count: 1
+
+- name: The experience boxes give Morale, Production, Strength and lower upkeep
+  covers: [TB5.3, TB4.4, TB5.5, SC1.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 1 }
+        experience: 10
+      "2": *other
+  when:
+    - { do: spend_experience, box: 10 }
+  then:
+    tribes:
+      "1":
+        experience: 0
+        marked_boxes: [10]
+        upkeep_level: -1
+        victory_points: 1
+
+- name: Spending 1, 3 and 5 experience fills three boxes
+  covers: [TB5.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 1 }
+        experience: 9
+      "2": *other
+  when:
+    - { do: spend_experience, box: 1 }
+    - { do: spend_experience, box: 3 }
+    - { do: spend_experience, box: 5 }
+  then:
+    tribes:
+      "1":
+        experience: 0
+        marked_boxes: [1, 3, 5]
+        resources: { Production: 2, Morale: 1 }
+        strength: 1
+
+- name: A marked box cannot be used again
+  covers: [TB5.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        experience: 4
+        marked_boxes: [3]
+      "2": *other
+  when:
+    - { do: spend_experience, box: 3 }
+  then:
+    rejected: box_marked
+    tribes:
+      "1":
+        experience: 4
+
+- name: A box needs its experience
+  covers: [TB5.3, A1.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        experience: 4
+      "2": *other
+  when:
+    - { do: spend_experience, box: 5 }
+  then:
+    rejected: cannot_pay
+
+- name: Paying 6 experience clears every mark and scores 1 victory point
+  covers: [TB5.4, TB5.5, SC1.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        experience: 7
+        marked_boxes: [1, 3]
+      "2": *other
+  when:
+    - { do: clear_marks }
+  then:
+    tribes:
+      "1":
+        experience: 1
+        marked_boxes: []
+        victory_points: 1
+
+- name: Marks cannot be cleared when no box is marked
+  covers: [TB5.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        experience: 7
+      "2": *other
+  when:
+    - { do: clear_marks }
+  then:
+    rejected: box_marked
+
+- name: Influence turns into craft 1 for 1
+  covers: [TB6.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        craft: 2
+      "2": *other
+  when:
+    - { do: influence_to_craft }
+  then:
+    tribes:
+      "1":
+        craft: 3
+        influence: 0
+
+- name: When craft reaches 5 it drops by 5 and the tribe gains 1 experience
+  covers: [TB6.1, TB6.3, TB5.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        craft: 4
+        experience: 2
+      "2": *other
+  when:
+    - { do: influence_to_craft }
+  then:
+    tribes:
+      "1":
+        craft: 0
+        experience: 3
+
+- name: Experience above 10 is lost
+  covers: [TB5.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        craft: 4
+        experience: 10
+      "2": *other
+  when:
+    - { do: influence_to_craft }
+  then:
+    tribes:
+      "1":
+        craft: 0
+        experience: 10

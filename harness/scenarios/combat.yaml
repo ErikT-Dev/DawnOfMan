@@ -1,0 +1,546 @@
+- name: A Warrior attacks a weaker unit, which escapes 2 hexes, and takes and forages its hex
+  covers: [C1.1, C2.1, C2.4, C2.5, C2.6, C2.7, C3.1, W1.4, A1.4]
+  given:
+    hexes: &map
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 7 }
+      - { at: "3,0", hex: 23 }
+      - { at: "4,0", hex: 40 }
+      - { at: "0,1", hex: 3 }
+      - { at: "1,1", hex: 5 }
+      - { at: "1,-1", hex: 19 }
+      - { at: "2,-1", hex: 9 }
+      - { at: "-1,1", hex: 4 }
+      - { at: "6,0", hex: 20 }
+    tribes:
+      "1": &attackers
+        units:
+          - { kind: Warrior, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        strength: 2
+        food: 0
+        resources: { Opportunity: 1, Skill: 1, Morale: 1 }
+      "2": &defenders
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+        strength: 3
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+  then:
+    tribes:
+      "1":
+        action: 0
+        resources: {}
+        food: 3
+        experience: 1
+        units:
+          - { kind: Warrior, at: "1,0", tapped: true, moves_used: 1 }
+      "2":
+        health: 7
+        units:
+          - { kind: Human, at: "3,0", tapped: true }
+
+- name: An escaped unit stays tapped through its owner's next turn
+  covers: [C3.5, U3.3]
+  given:
+    hexes: *map
+    tribes:
+      "1": *attackers
+      "2": *defenders
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+    - { do: end_turn }
+    - { do: move, by: 2, from: "3,0", to: "4,0" }
+  then:
+    rejected: unit_tapped
+
+- name: An escaped unit is untapped at the end of its owner's next turn
+  covers: [C3.5, U3.3]
+  given:
+    hexes: *map
+    tribes:
+      "1": *attackers
+      "2": *defenders
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+  then:
+    turn: 1
+    tribes:
+      "2":
+        units:
+          - { kind: Human, at: "3,0", tapped: false }
+
+- name: A Leader can move and then attack in the same turn, with 1 more Strength for itself
+  covers: [C2.2, C1.1, C1.2, U1.3, U1.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,0" }
+          - { kind: Warrior, at: "-1,1" }
+          - { kind: Leader, at: "0,1" }
+        strength: 2
+        resources: { Opportunity: 1, Skill: 1, Morale: 1 }
+      "2": *defenders
+  when:
+    - { do: move, from: "0,1", to: "0,0" }
+    - { do: attack, from: "0,0", to: "1,0" }
+  then:
+    tribes:
+      "1":
+        action: 0
+        units:
+          - { kind: Leader, at: "1,0", tapped: true, moves_used: 2 }
+      "2":
+        health: 6
+        units:
+          - { kind: Human, at: "3,0", tapped: true }
+
+- name: A Leader that has attacked cannot attack again in the turn
+  covers: [C2.2, C2.6, U3.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,0" }
+          - { kind: Warrior, at: "-1,1" }
+          - { kind: Leader, at: "0,0" }
+        strength: 2
+        action: 4
+        resources: { Opportunity: 2, Skill: 2, Morale: 2 }
+      "2":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "2,-1" }
+        strength: 0
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+    - { do: attack, from: "1,0", to: "2,-1" }
+  then:
+    rejected: unit_tapped
+
+- name: A unit cannot attack a unit of equal Strength
+  covers: [C2.3, C1.1]
+  given:
+    hexes: *map
+    tribes:
+      "1": *attackers
+      "2":
+        units:
+          - { kind: Warrior, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+        strength: 2
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+  then:
+    rejected: strength_too_low
+
+- name: A unit attacked on its tribe's home terrain has 1 more Strength
+  covers: [C1.2, M5.3]
+  given:
+    hexes: *map
+    tribes:
+      "1": *attackers
+      "2":
+        units:
+          - { kind: Warrior, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+        strength: 1
+        home_terrain: Meadows
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+  then:
+    rejected: strength_too_low
+
+- name: A unit connected to its tribe's Leader has 1 more Strength when attacked
+  covers: [C1.2, U1.4]
+  given:
+    hexes: *map
+    tribes:
+      "1": *attackers
+      "2":
+        units:
+          - { kind: Human, at: "2,-1" }
+          - { kind: Warrior, at: "1,0" }
+          - { kind: Leader, at: "1,1" }
+        strength: 1
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+  then:
+    rejected: strength_too_low
+
+- name: A Human cannot attack
+  covers: [C2.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        strength: 4
+        resources: { Opportunity: 1, Skill: 1, Morale: 1 }
+      "2": *defenders
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+  then:
+    rejected: no_such_unit
+
+- name: An attack must be on a neighbouring hex
+  covers: [C2.1]
+  given:
+    hexes: *map
+    tribes:
+      "1": *attackers
+      "2":
+        units:
+          - { kind: Human, at: "2,0" }
+          - { kind: Human, at: "6,0" }
+  when:
+    - { do: attack, from: "0,0", to: "2,0" }
+  then:
+    rejected: not_neighbouring
+
+- name: An attack needs a unit of another tribe on the hex
+  covers: [C2.1]
+  given:
+    hexes: *map
+    tribes:
+      "1": *attackers
+      "2": *defenders
+  when:
+    - { do: attack, from: "0,0", to: "0,1" }
+  then:
+    rejected: no_enemy_there
+
+- name: An attack uses the unit's move
+  covers: [C2.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "-1,0" }
+          - { kind: Human, at: "-1,1" }
+        strength: 2
+        action: 3
+        resources: { Opportunity: 1, Skill: 1, Morale: 1 }
+      "2": *defenders
+  when:
+    - { do: move, from: "-1,0", to: "0,0" }
+    - { do: attack, from: "0,0", to: "1,0" }
+  then:
+    rejected: no_move_left
+
+- name: An attack must be onto a hex the attacker could move onto
+  covers: [C2.1, M4.3]
+  given:
+    hexes:
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,0", hex: 15 }
+      - { at: "1,0", hex: 29 }
+      - { at: "2,0", hex: 7 }
+      - { at: "3,0", hex: 23 }
+      - { at: "6,0", hex: 20 }
+    tribes:
+      "1": *attackers
+      "2": *defenders
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+  then:
+    rejected: cannot_enter
+
+- name: An attack needs its whole cost
+  covers: [C2.4, A1.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        strength: 2
+        resources: { Opportunity: 1, Skill: 1 }
+      "2": *defenders
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+  then:
+    rejected: cannot_pay
+
+- name: An attacker that cannot pay the cost of the attacked hex does not forage it
+  covers: [W1.4, C2.6]
+  given:
+    hexes:
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 3 }
+      - { at: "2,0", hex: 7 }
+      - { at: "3,0", hex: 23 }
+      - { at: "6,0", hex: 20 }
+    tribes:
+      "1": *attackers
+      "2": *defenders
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+  then:
+    tribes:
+      "1":
+        resources: {}
+        units:
+          - { kind: Warrior, at: "1,0", tapped: true }
+
+- name: When the straight line is blocked the attacked player chooses another straight line
+  covers: [C3.2, TL2.1]
+  given:
+    hexes: &blocked
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 7 }
+      - { at: "2,-1", hex: 9 }
+      - { at: "3,-2", hex: 23 }
+      - { at: "1,-1", hex: 19 }
+      - { at: "0,1", hex: 3 }
+      - { at: "1,1", hex: 5 }
+      - { at: "6,0", hex: 20 }
+    tribes:
+      "1": *attackers
+      "2": *defenders
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+  then:
+    pending: { kind: escape, by: 2 }
+
+- name: The attacked unit escapes along the straight line its owner chooses
+  covers: [C3.2]
+  given:
+    hexes: *blocked
+    tribes:
+      "1": *attackers
+      "2": *defenders
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+    - { do: escape, by: 2, path: ["2,-1", "3,-2"] }
+  then:
+    pending: none
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "1,0", tapped: true }
+      "2":
+        units:
+          - { kind: Human, at: "3,-2", tapped: true }
+
+- name: An escape cannot bend while a straight line is free
+  covers: [C3.2, C3.3]
+  given:
+    hexes: *blocked
+    tribes:
+      "1": *attackers
+      "2": *defenders
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+    - { do: escape, by: 2, path: ["1,-1", "2,-1"] }
+  then:
+    rejected: invalid_choice
+    pending: { kind: escape, by: 2 }
+
+- name: The attacker waits while the attacked player chooses the escape
+  covers: [C3.2, TL2.1]
+  given:
+    hexes: *blocked
+    tribes:
+      "1": *attackers
+      "2": *defenders
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+    - { do: end_turn }
+  then:
+    rejected: not_your_turn
+
+- name: When no straight line is free the unit escapes 2 hexes along any path
+  covers: [C3.3]
+  given:
+    hexes:
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "1,1", hex: 5 }
+      - { at: "2,1", hex: 7 }
+      - { at: "6,0", hex: 20 }
+    tribes:
+      "1": *attackers
+      "2": *defenders
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+    - { do: escape, by: 2, path: ["1,1", "2,1"] }
+  then:
+    pending: none
+    tribes:
+      "2":
+        units:
+          - { kind: Human, at: "2,1", tapped: true }
+
+- name: A unit that cannot move 2 hexes is lost and its tribe gains 6 Health
+  covers: [C3.4]
+  given:
+    hexes:
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "6,0", hex: 20 }
+    tribes:
+      "1": *attackers
+      "2":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+        strength: 3
+        health: 3
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+  then:
+    pending: none
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "1,0", tapped: true }
+      "2":
+        health: 8
+
+- name: A Warrior hunts on a food hex for 4 Food and is tapped
+  covers: [C5.1, C5.2]
+  given:
+    hexes: &land
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 5 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,1", hex: 3 }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+        food: 0
+      "2": &other
+        units:
+          - { kind: Human, at: "5,0" }
+  when:
+    - { do: hunt, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        food: 4
+        action: 1
+        units:
+          - { kind: Warrior, at: "0,0", tapped: true }
+
+- name: A Leader hunting gains 1 more Food
+  covers: [C5.2, U1.4]
+  given:
+    hexes: *land
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Warrior, at: "-1,0" }
+          - { kind: Leader, at: "0,0" }
+        food: 0
+      "2": *other
+  when:
+    - { do: hunt, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        food: 5
+
+- name: A Human hunts for 1 Food before its tribe enters age 2
+  covers: [C5.3, C5.1]
+  given:
+    hexes: *land
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+        food: 0
+      "2": *other
+  when:
+    - { do: hunt, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        food: 1
+        action: 1
+        units:
+          - { kind: Human, at: "0,0", tapped: true }
+
+- name: A Human cannot hunt once its tribe is in age 2
+  covers: [C5.3]
+  given:
+    hexes: *land
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+        complete: [27]
+      "2": *other
+  when:
+    - { do: hunt, at: "0,0" }
+  then:
+    rejected: cannot_hunt
+
+- name: Hunting needs a food hex
+  covers: [C5.1]
+  given:
+    hexes: *land
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Warrior, at: "1,0" }
+      "2": *other
+  when:
+    - { do: hunt, at: "1,0" }
+  then:
+    rejected: not_a_food_hex
+
+- name: Hunting costs 1 Action
+  covers: [C5.1, A1.5]
+  given:
+    hexes: *land
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+        action: 0
+      "2": *other
+  when:
+    - { do: hunt, at: "0,0" }
+  then:
+    rejected: cannot_pay
+
+- name: A tapped unit cannot hunt
+  covers: [C5.1, U3.2]
+  given:
+    hexes: *land
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "0,0", tapped: true }
+          - { kind: Human, at: "1,0" }
+      "2": *other
+  when:
+    - { do: hunt, at: "0,0" }
+  then:
+    rejected: unit_tapped

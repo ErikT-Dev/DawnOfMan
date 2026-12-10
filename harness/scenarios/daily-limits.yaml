@@ -1,0 +1,403 @@
+- name: An accepted action counts toward the player's actions of the day
+  covers: [RM7.2]
+  given:
+    accounts:
+      - { name: Ann, actions_today: 1999 }
+      - { name: Bob }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        match:
+          hexes: &map
+            - { at: "0,0", hex: 2 }
+            - { at: "1,0", hex: 12 }
+            - { at: "-1,0", hex: 16 }
+            - { at: "3,0", hex: 4 }
+            - { at: "4,0", hex: 23 }
+          tribes: &units
+            "1":
+              units:
+                - { kind: Human, at: "0,0" }
+                - { kind: Human, at: "-1,0" }
+            "2":
+              units:
+                - { kind: Human, at: "3,0" }
+                - { kind: Human, at: "4,0" }
+  when:
+    - { do: move, as: Ann, from: "0,0", to: "1,0" }
+  then:
+    accounts:
+      - { name: Ann, actions_today: 2000 }
+    rooms:
+      - code: ABCDEF
+        match:
+          tribes:
+            "1":
+              units:
+                - { kind: Human, at: "1,0" }
+
+- name: A player who has taken 2000 actions today cannot take another
+  covers: [RM7.2]
+  given:
+    accounts:
+      - { name: Ann, actions_today: 2000 }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running, match: { hexes: *map, tribes: *units } }
+  when:
+    - { do: move, as: Ann, from: "0,0", to: "1,0" }
+  then:
+    rejected: daily_limit_reached
+    accounts:
+      - { name: Ann, actions_today: 2000 }
+
+- name: Ending the turn is still accepted at the daily limit and counts
+  covers: [RM7.2]
+  given:
+    accounts:
+      - { name: Ann, actions_today: 2000 }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running, match: { hexes: *map, tribes: *units } }
+  when:
+    - { do: end_turn, as: Ann }
+  then:
+    rooms:
+      - code: ABCDEF
+        match: { turn: 2 }
+    accounts:
+      - { name: Ann, actions_today: 2001 }
+
+- name: A choice outside the actions is still accepted at the daily limit
+  covers: [RM7.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob, actions_today: 2000 }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        match:
+          hexes: *map
+          tribes: *units
+          pending: { kind: lose_unit, by: 2 }
+  when:
+    - { do: lose_unit, as: Bob, at: "4,0" }
+  then:
+    rooms:
+      - code: ABCDEF
+        match:
+          pending: none
+          tribes:
+            "2":
+              units:
+                - { kind: Human, at: "3,0" }
+
+- name: A time-out does not count toward the actions of the day
+  covers: [RM7.2]
+  given:
+    accounts:
+      - { name: Ann, actions_today: 5 }
+      - { name: Bob }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        match: { round: 2 }
+  when:
+    - { do: wait, seconds: 216 }
+  then:
+    rooms:
+      - code: ABCDEF
+        match: { turn: 2 }
+    accounts:
+      - { name: Ann, actions_today: 5 }
+
+- name: A player at the daily action limit cannot join a room
+  covers: [RM7.2]
+  given:
+    accounts:
+      - { name: Ann, actions_today: 2000 }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Bob] }
+  when:
+    - { do: join_room, as: Ann, code: ABCDEF }
+  then:
+    rejected: daily_limit_reached
+    rooms:
+      - { code: ABCDEF, players: [Bob] }
+
+- name: A player at the daily action limit cannot continue a saved game
+  covers: [RM7.2]
+  given:
+    accounts:
+      - { name: Ann, actions_today: 2000, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: saved }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+  then:
+    rejected: daily_limit_reached
+    rooms:
+      - { code: ABCDEF, state: saved }
+
+- name: The daily counts start again at midnight UTC
+  covers: [RM7.1, RM7.2]
+  given:
+    now: "2026-12-10T23:59:00Z"
+    accounts:
+      - { name: Ann, actions_today: 2000 }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Bob] }
+  when:
+    - { do: wait, seconds: 60 }
+    - { do: join_room, as: Ann, code: ABCDEF }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Bob, Ann] }
+    accounts:
+      - { name: Ann, actions_today: 0 }
+
+- name: The daily counts do not start again before midnight UTC
+  covers: [RM7.1]
+  given:
+    now: "2026-12-10T23:59:00Z"
+    accounts:
+      - { name: Ann, actions_today: 2000 }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Bob] }
+  when:
+    - { do: wait, seconds: 59 }
+    - { do: join_room, as: Ann, code: ABCDEF }
+  then:
+    rejected: daily_limit_reached
+
+- name: A player who has started 10 matches today cannot create a room
+  covers: [RM7.3]
+  given:
+    accounts:
+      - { name: Ann, starts_today: 10 }
+  when:
+    - { do: create_room, as: Ann, size: 2 }
+  then:
+    rejected: match_start_limit
+
+- name: A player who has started 10 matches today cannot join a room
+  covers: [RM7.3]
+  given:
+    accounts:
+      - { name: Ann, starts_today: 10 }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Bob] }
+  when:
+    - { do: join_room, as: Ann, code: ABCDEF }
+  then:
+    rejected: match_start_limit
+    rooms:
+      - { code: ABCDEF, players: [Bob] }
+
+- name: A match start counts for every player in it
+  covers: [RM7.3]
+  given:
+    accounts:
+      - { name: Ann, starts_today: 9 }
+      - { name: Bob, starts_today: 2 }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann] }
+  when:
+    - { do: join_room, as: Bob, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: answer_start, as: Bob, answer: "yes" }
+  then:
+    rooms:
+      - { code: ABCDEF, state: running }
+    accounts:
+      - { name: Ann, starts_today: 10 }
+      - { name: Bob, starts_today: 3 }
+
+- name: A rematch counts as a match start
+  covers: [RM7.3]
+  given:
+    accounts:
+      - { name: Ann, starts_today: 4 }
+      - { name: Bob, starts_today: 4 }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: ended }
+  when:
+    - { do: ask_rematch, as: Ann }
+    - { do: answer_rematch, as: Ann, answer: "yes" }
+    - { do: answer_rematch, as: Bob, answer: "yes" }
+  then:
+    rooms:
+      - { code: ABCDEF, state: running }
+    accounts:
+      - { name: Ann, starts_today: 5 }
+      - { name: Bob, starts_today: 5 }
+
+- name: A player who reached a limit when the room fills is removed without a rejoin wait
+  covers: [RM7.3]
+  given:
+    accounts:
+      - { name: Ann, starts_today: 10 }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob] }
+  when:
+    - { do: join_room, as: Cid, code: ABCDEF }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Bob, Cid], state: waiting }
+
+- name: A player at the daily action limit when the room fills is removed and the others keep waiting
+  covers: [RM7.3, RM7.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob, actions_today: 2000 }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob] }
+  when:
+    - { do: join_room, as: Cid, code: ABCDEF }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann, Cid], state: waiting }
+
+- name: After 50 matches on the site today a full room does not start and its players stay
+  covers: [RM7.4]
+  given:
+    today: { matches_started: 50 }
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann] }
+  when:
+    - { do: join_room, as: Bob, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: answer_start, as: Bob, answer: "yes" }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: waiting }
+    accounts:
+      - { name: Ann, starts_today: 0 }
+
+- name: The 50th match of the day on the site still starts
+  covers: [RM7.4]
+  given:
+    today: { matches_started: 49 }
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann] }
+  when:
+    - { do: join_room, as: Bob, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: answer_start, as: Bob, answer: "yes" }
+  then:
+    rooms:
+      - { code: ABCDEF, state: running }
+
+- name: Running matches go on after the site has started 50 matches today
+  covers: [RM7.4]
+  given:
+    today: { matches_started: 50 }
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running, match: { hexes: *map, tribes: *units } }
+  when:
+    - { do: move, as: Ann, from: "0,0", to: "1,0" }
+  then:
+    rooms:
+      - code: ABCDEF
+        match:
+          tribes:
+            "1":
+              units:
+                - { kind: Human, at: "1,0" }
+
+- name: After 2000 chat messages on the site today no more can be sent
+  covers: [RM7.5]
+  given:
+    today: { chat_messages: 2000 }
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: send_chat, as: Ann, text: hello }
+  then:
+    rejected: site_daily_cap
+    delivered:
+      Bob: []
+
+- name: The 2000th chat message of the day is still sent
+  covers: [RM7.5]
+  given:
+    today: { chat_messages: 1999 }
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: send_chat, as: Ann, text: hello }
+  then:
+    delivered:
+      Bob: [hello]
+
+- name: After 90 emails on the site today no more are sent
+  covers: [RM7.5, AC1.9]
+  given:
+    today: { emails: 90 }
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: correct-horse }
+  when:
+    - { do: request_reset, as: Ann, email: ann@example.com }
+  then:
+    rejected: site_daily_cap
+    emails: []
+
+- name: The 90th email of the day is still sent
+  covers: [RM7.5]
+  given:
+    today: { emails: 89 }
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: correct-horse }
+  when:
+    - { do: request_reset, as: Ann, email: ann@example.com }
+  then:
+    emails:
+      - { to: ann@example.com, kind: reset }
+
+- name: The site's chat cap starts again at midnight UTC
+  covers: [RM7.5, RM7.1]
+  given:
+    now: "2026-12-10T23:59:59Z"
+    today: { chat_messages: 2000 }
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: wait, seconds: 1 }
+    - { do: send_chat, as: Ann, text: hello }
+  then:
+    delivered:
+      Bob: [hello]

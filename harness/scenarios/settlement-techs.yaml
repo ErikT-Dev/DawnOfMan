@@ -1,0 +1,386 @@
+- name: Settlement 1 Food gives 1 more Food when the settlement's hex is foraged
+  covers: [D7.17, D7.3, ST3.1]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 26 }
+      - { at: "3,0", hex: 23 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,1", hex: 5 }
+      - { at: "1,-1", hex: 19 }
+      - { at: "0,-1", hex: 3 }
+      - { at: "-1,1", hex: 9 }
+      - { at: "1,1", hex: 10 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    events: &calm [Empty, Empty, Empty]
+    tribes:
+      "1":
+        units: &pair
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+        settlements: &settled
+          - { level: settlement, at: "0,0" }
+        cards: &wood_hut
+          - { card: 13, discovered: [Wood Hut], mastered: [Wood Hut] }
+        food: 0
+      "2": &other
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        food: 6
+  when:
+    - { do: forage, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        food: 5
+
+- name: Settlement 1 Food also applies when the tribe's city forages its own hex
+  covers: [D7.17, ST3.3]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+        settlements:
+          - { level: city, at: "0,0" }
+        cards: *wood_hut
+        food: 0
+      "2": *other
+  when:
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        food: 0
+        health: 8
+
+- name: Settlement connected to Waterbody gives 1 more Food when the settlement is next to Waterbody
+  covers: [D7.17, M2.3]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "0,-1", hex: 17 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        settlements: *settled
+        cards: &fish
+          - { card: 45, discovered: [Fish Settlement] }
+        food: 0
+      "2": *other
+  when:
+    - { do: forage, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        food: 5
+
+- name: Settlement connected to Waterbody gives nothing more when the settlement is away from Waterbody
+  covers: [D7.17]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        settlements: *settled
+        cards: *fish
+        food: 0
+      "2": *other
+  when:
+    - { do: forage, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        food: 4
+
+- name: A tech that names a settlement counts a village as a settlement
+  covers: [D7.8, D7.16]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        settlements:
+          - { level: village, at: "0,0" }
+        cards:
+          - { card: 81, discovered: [Forest Gardening] }
+        food: 0
+      "2": *other
+  when:
+    - { do: forage, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        food: 5
+
+- name: Permanent Home turns the settlement's hex into a Birth hex for the turn
+  covers: [D7.25, D7.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        settlements: *settled
+        cards: &permanent_home
+          - { card: 13, discovered: [Permanent Home] }
+        food: 6
+      "2": *other
+  when:
+    - { do: use_ability, tech: Permanent Home, at: "0,0" }
+    - { do: forage, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 1, Birth: 1 }
+        food: 0
+        health: 6
+        action: 2
+
+- name: Permanent Home can be used once per turn
+  covers: [D7.25]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        settlements: *settled
+        cards: *permanent_home
+      "2": *other
+  when:
+    - { do: use_ability, tech: Permanent Home, at: "0,0" }
+    - { do: use_ability, tech: Permanent Home, at: "0,0" }
+  then:
+    rejected: limit_reached
+
+- name: Water Carrying pays 1 Action for 1 Health
+  covers: [D7.25, D7.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        settlements: *settled
+        cards: &water_carrying
+          - { card: 83, discovered: [Water Carrying] }
+        health: 7
+      "2": *other
+  when:
+    - { do: use_ability, tech: Water Carrying }
+  then:
+    tribes:
+      "1":
+        health: 8
+        action: 1
+
+- name: Water Carrying can be used once per turn
+  covers: [D7.25, D7.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        settlements: *settled
+        cards: *water_carrying
+        health: 6
+      "2": *other
+  when:
+    - { do: use_ability, tech: Water Carrying }
+    - { do: use_ability, tech: Water Carrying }
+  then:
+    rejected: limit_reached
+
+- name: Another tribe pays 1 Opportunity more to exhaust a hex connected to a Home Culture settlement
+  covers: [D7.28, W4.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [hex exhaustion]
+        resources: { Production: 1, Opportunity: 2 }
+      "2":
+        units:
+          - { kind: Human, at: "2,0" }
+          - { kind: Human, at: "6,0" }
+        settlements:
+          - { level: settlement, at: "2,0" }
+        cards: &home_culture
+          - { card: 84, discovered: [Home Culture] }
+  when:
+    - { do: exhaust, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 1 }
+    hexes:
+      - { at: "1,0", exhausted_by: 1 }
+
+- name: Exhausting next to another tribe's Home Culture settlement needs the extra Opportunity
+  covers: [D7.28, A1.5]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [hex exhaustion]
+        resources: { Production: 1, Opportunity: 1 }
+      "2":
+        units:
+          - { kind: Human, at: "2,0" }
+          - { kind: Human, at: "6,0" }
+        settlements:
+          - { level: settlement, at: "2,0" }
+        cards: *home_culture
+  when:
+    - { do: exhaust, at: "1,0" }
+  then:
+    rejected: cannot_pay
+
+- name: The owner of a Home Culture settlement pays no more to exhaust next to it
+  covers: [D7.28]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        settlements:
+          - { level: settlement, at: "2,0" }
+        cards: *home_culture
+        unlocked: [hex exhaustion]
+        resources: { Production: 1, Opportunity: 1 }
+      "2": *other
+  when:
+    - { do: exhaust, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 1 }
+    hexes:
+      - { at: "1,0", exhausted_by: 1 }
+
+- name: Every build gives its Action at once, and it can be spent in the same turn
+  covers: [D7.29]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "0,1" }
+        cards: &building
+          - { card: 13, discovered: [Building] }
+        unlocked: [settlement]
+        action: 2
+        influence: 2
+        resources: { Production: 1, Culture: 4 }
+      "2": *other
+  when:
+    - { do: build, at: "0,0", helper: "1,0" }
+    - { do: move, from: "0,1", to: "1,1" }
+  then:
+    tribes:
+      "1":
+        settlements:
+          - { level: settlement, at: "0,0" }
+        resources: { Skill: 1 }
+        action: 0
+        units:
+          - { kind: Human, at: "1,1" }
+
+- name: Every build also counts an upgrade
+  covers: [D7.29]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        settlements: *settled
+        cards: *building
+        unlocked: [settlement, village]
+        influence: 2
+        resources: { Production: 1, Culture: 4 }
+      "2": *other
+  when:
+    - { do: upgrade, at: "0,0", helper: "1,0" }
+  then:
+    tribes:
+      "1":
+        settlements:
+          - { level: village, at: "0,0" }
+        resources: { Skill: 1 }
+        action: 1
+
+- name: Passage Rites earns 1 extra experience for an attack by a unit connected to the home terrain
+  covers: [D7.30, C2.7]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: &attackers
+          - { kind: Warrior, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [Warrior]
+        strength: 2
+        home_terrain: Forest
+        cards: &passage_rites
+          - { card: 30, discovered: [Passage Rites] }
+        resources: { Opportunity: 1, Skill: 1, Morale: 1 }
+      "2": &defenders
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+  then:
+    tribes:
+      "1":
+        experience: 2
+
+- name: Passage Rites gives nothing extra for an attack by a unit away from the home terrain
+  covers: [D7.30]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *attackers
+        unlocked: [Warrior]
+        strength: 2
+        home_terrain: Taiga
+        cards: *passage_rites
+        resources: { Opportunity: 1, Skill: 1, Morale: 1 }
+      "2": *defenders
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+  then:
+    tribes:
+      "1":
+        experience: 1

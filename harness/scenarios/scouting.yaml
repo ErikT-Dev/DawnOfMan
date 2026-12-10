@@ -1,0 +1,160 @@
+- name: Scouting turns up 2 hexes, costs Food, Action and Influence, and gives 1 craft
+  covers: [U6.1, U6.2, U6.5, M3.2]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 12, face_down: true }
+      - { at: "1,-1", hex: 19, face_down: true }
+      - { at: "2,-1", hex: 13, face_down: true }
+      - { at: "0,1", hex: 5, face_down: true }
+      - { at: "-1,1", hex: 9, face_down: true }
+      - { at: "5,0", hex: 23 }
+    tribes: &units
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+  when:
+    - { do: scout, unit: "0,0", reveal: ["1,0", "2,-1"] }
+  then:
+    hexes:
+      - { at: "1,0", face_down: false }
+      - { at: "2,-1", face_down: false }
+      - { at: "1,-1", face_down: true }
+    tribes:
+      "1":
+        food: 2
+        action: 1
+        influence: 0
+        craft: 1
+        units:
+          - { kind: Human, at: "0,0", moves_used: 1 }
+
+- name: The scouting unit may move onto a hex it turned up at no extra cost
+  covers: [U6.3]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: scout, unit: "0,0", reveal: ["1,0", "1,-1"], move_to: "1,-1" }
+  then:
+    tribes:
+      "1":
+        action: 1
+        units:
+          - { kind: Human, at: "1,-1" }
+
+- name: The scouting unit cannot move onto a turned-up hex that is not next to it
+  covers: [U6.3]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: scout, unit: "0,0", reveal: ["1,0", "2,-1"], move_to: "2,-1" }
+  then:
+    rejected: not_neighbouring
+    hexes:
+      - { at: "1,0", face_down: true }
+
+- name: Scouting uses one of the unit's moves
+  covers: [U6.1, U4.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: scout, unit: "0,0", reveal: ["0,1", "-1,1"] }
+    - { do: move, from: "0,0", to: "0,1" }
+  then:
+    rejected: no_move_left
+
+- name: The second hex must be next to the first one
+  covers: [U6.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: scout, unit: "0,0", reveal: ["1,-1", "0,1"] }
+  then:
+    rejected: invalid_choice
+
+- name: Scouting turns up only as many hexes as lie face down next to the first
+  covers: [U6.2]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 12, face_down: true }
+      - { at: "5,0", hex: 23 }
+    tribes: *units
+  when:
+    - { do: scout, unit: "0,0", reveal: ["1,0"] }
+  then:
+    hexes:
+      - { at: "1,0", face_down: false }
+    tribes:
+      "1":
+        craft: 1
+
+- name: Scouting must turn up a second hex when one is next to the first
+  covers: [U6.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: scout, unit: "0,0", reveal: ["1,0"] }
+  then:
+    rejected: invalid_choice
+
+- name: A hex already face up cannot be scouted
+  covers: [U6.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: scout, unit: "0,0", reveal: ["-1,0", "-1,1"] }
+  then:
+    rejected: not_face_down
+
+- name: A player without Food cannot scout
+  covers: [U6.1, A1.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 0
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+  when:
+    - { do: scout, unit: "0,0", reveal: ["1,0", "1,-1"] }
+  then:
+    rejected: cannot_pay
+    tribes:
+      "1":
+        food: 0
+        action: 2
+        influence: 1
+    hexes:
+      - { at: "1,0", face_down: true }
+
+- name: The morning refills Action and Influence to their counts
+  covers: [T3.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: scout, unit: "0,0", reveal: ["1,0", "1,-1"] }
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+  then:
+    tribes:
+      "1":
+        action: 2
+        influence: 1

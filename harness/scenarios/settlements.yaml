@@ -1,0 +1,1009 @@
+- name: Two Human build a settlement on a food hex and are both tapped
+  covers: [ST1.1, ST1.2, ST1.3, A1.4]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 26 }
+      - { at: "3,0", hex: 23 }
+      - { at: "4,0", hex: 4 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,1", hex: 5 }
+      - { at: "1,-1", hex: 19 }
+      - { at: "0,-1", hex: 3 }
+      - { at: "-1,1", hex: 9 }
+      - { at: "2,-1", hex: 7 }
+      - { at: "1,1", hex: 10 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    events: &calm [Empty, Empty, Empty]
+    tribes:
+      "1":
+        units: &builders
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+        unlocked: [settlement]
+        influence: 2
+        resources: &building { Production: 1, Culture: 4, Opportunity: 1 }
+      "2": &other
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        food: 6
+  when:
+    - { do: build, at: "0,0", helper: "1,0" }
+  then:
+    tribes:
+      "1":
+        settlements:
+          - { level: settlement, at: "0,0" }
+        units:
+          - { kind: Human, at: "0,0", tapped: true }
+          - { kind: Human, at: "1,0", tapped: true }
+        action: 0
+        influence: 0
+        health: 7
+        resources: { Opportunity: 1 }
+
+- name: A settlement cannot be built on a hex that is not a food hex
+  covers: [ST1.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,1" }
+          - { kind: Human, at: "0,0" }
+        unlocked: [settlement]
+        influence: 2
+        resources: *building
+      "2": *other
+  when:
+    - { do: build, at: "0,1", helper: "0,0" }
+  then:
+    rejected: not_a_food_hex
+
+- name: A settlement cannot be built on an exhausted hex
+  covers: [ST1.1, W4.2]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2, exhausted_by: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    events: *calm
+    tribes:
+      "1":
+        units: *builders
+        unlocked: [settlement]
+        influence: 2
+        resources: *building
+      "2": *other
+  when:
+    - { do: build, at: "0,0", helper: "1,0" }
+  then:
+    rejected: cannot_build_here
+
+- name: A settlement cannot be built next to a village
+  covers: [ST1.1, ST3.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *builders
+        settlements:
+          - { level: village, at: "-1,0" }
+        unlocked: [settlement, village]
+        influence: 2
+        resources: *building
+      "2": *other
+  when:
+    - { do: build, at: "0,0", helper: "1,0" }
+  then:
+    rejected: cannot_build_here
+
+- name: A settlement cannot be built next to a city
+  covers: [ST1.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *builders
+        settlements:
+          - { level: city, at: "-1,0" }
+        unlocked: [settlement, village, city]
+        influence: 2
+        resources: *building
+      "2": *other
+  when:
+    - { do: build, at: "0,0", helper: "1,0" }
+  then:
+    rejected: cannot_build_here
+
+- name: Building needs a Human of the tribe on the hex
+  covers: [ST1.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "1,-1" }
+        unlocked: [settlement]
+        influence: 2
+        resources: *building
+      "2": *other
+  when:
+    - { do: build, at: "0,0", helper: "1,0" }
+  then:
+    rejected: no_such_unit
+
+- name: The second Human must stand on a neighbouring hex
+  covers: [ST1.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "3,0" }
+        unlocked: [settlement]
+        influence: 2
+        resources: *building
+      "2": *other
+  when:
+    - { do: build, at: "0,0", helper: "3,0" }
+  then:
+    rejected: not_neighbouring
+
+- name: Building needs settlements unlocked
+  covers: [A1.4, AG1.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *builders
+        influence: 2
+        resources: *building
+      "2": *other
+  when:
+    - { do: build, at: "0,0", helper: "1,0" }
+  then:
+    rejected: not_unlocked
+
+- name: Building needs the whole cost
+  covers: [ST1.3, A1.5]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *builders
+        unlocked: [settlement]
+        influence: 2
+        resources: { Production: 1, Culture: 3 }
+      "2": *other
+  when:
+    - { do: build, at: "0,0", helper: "1,0" }
+  then:
+    rejected: cannot_pay
+
+- name: A tribe that has a settlement cannot build a second one
+  covers: [ST2.3]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *builders
+        settlements:
+          - { level: settlement, at: "3,0" }
+        unlocked: [settlement]
+        influence: 2
+        resources: *building
+      "2": *other
+  when:
+    - { do: build, at: "0,0", helper: "1,0" }
+  then:
+    rejected: piece_in_use
+
+- name: Any two of the tribe's Human upgrade a settlement to a village
+  covers: [ST2.1, ST2.2, A1.4]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        settlements:
+          - { level: settlement, at: "0,0" }
+        unlocked: [settlement, village]
+        influence: 2
+        resources: *building
+      "2": *other
+  when:
+    - { do: upgrade, at: "0,0", helper: "-1,0" }
+  then:
+    tribes:
+      "1":
+        settlements:
+          - { level: village, at: "0,0" }
+        units:
+          - { kind: Human, at: "0,0", tapped: true }
+          - { kind: Human, at: "-1,0", tapped: true }
+        action: 0
+        influence: 0
+        health: 7
+        resources: { Opportunity: 1 }
+
+- name: A village is upgraded to a city
+  covers: [ST2.1, ST2.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *builders
+        settlements:
+          - { level: village, at: "0,0" }
+        unlocked: [settlement, village, city]
+        influence: 2
+        resources: *building
+      "2": *other
+  when:
+    - { do: upgrade, at: "0,0", helper: "1,0" }
+  then:
+    tribes:
+      "1":
+        settlements:
+          - { level: city, at: "0,0" }
+
+- name: Upgrading needs the next level unlocked
+  covers: [ST2.1, AG1.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *builders
+        settlements:
+          - { level: settlement, at: "0,0" }
+        unlocked: [settlement]
+        influence: 2
+        resources: *building
+      "2": *other
+  when:
+    - { do: upgrade, at: "0,0", helper: "1,0" }
+  then:
+    rejected: not_unlocked
+
+- name: Upgrading needs a settlement of the tribe on the hex
+  covers: [ST2.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *builders
+        unlocked: [settlement, village]
+        influence: 2
+        resources: *building
+      "2": *other
+  when:
+    - { do: upgrade, at: "0,0", helper: "1,0" }
+  then:
+    rejected: cannot_build_here
+
+- name: A tribe that has a village cannot upgrade another settlement to a village
+  covers: [ST2.3]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *builders
+        settlements:
+          - { level: settlement, at: "0,0" }
+          - { level: village, at: "3,0" }
+        unlocked: [settlement, village]
+        influence: 2
+        resources: *building
+      "2": *other
+  when:
+    - { do: upgrade, at: "0,0", helper: "1,0" }
+  then:
+    rejected: piece_in_use
+
+- name: After upgrading to a village the tribe can build a new settlement elsewhere
+  covers: [ST2.4]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "3,0" }
+          - { kind: Human, at: "2,0" }
+        settlements:
+          - { level: village, at: "0,0" }
+        unlocked: [settlement, village]
+        influence: 2
+        resources: *building
+      "2": *other
+  when:
+    - { do: build, at: "3,0", helper: "2,0" }
+  then:
+    tribes:
+      "1":
+        settlements:
+          - { level: village, at: "0,0" }
+          - { level: settlement, at: "3,0" }
+
+- name: A village counts as a settlement and as a village
+  covers: [ST2.5, TB4.3, TB7.3]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *builders
+        settlements:
+          - { level: village, at: "0,0" }
+      "2": *other
+  then:
+    tribes:
+      "1":
+        influence_count: 3
+        upkeep_level: 6
+
+- name: A city counts as a settlement and as a city
+  covers: [ST2.5, TB4.3, TB7.3]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *builders
+        settlements:
+          - { level: city, at: "0,0" }
+      "2": *other
+  then:
+    tribes:
+      "1":
+        influence_count: 3
+        upkeep_level: 8
+
+- name: A food hex connected to the tribe's settlement gives 1 more Food
+  covers: [ST3.1, M2.3]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *builders
+        settlements:
+          - { level: settlement, at: "0,0" }
+        food: 0
+      "2": *other
+  when:
+    - { do: forage, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        food: 4
+
+- name: A hex that is not a food hex gets no Food from the settlement
+  covers: [ST3.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,1" }
+          - { kind: Human, at: "1,0" }
+        settlements:
+          - { level: settlement, at: "0,0" }
+        food: 0
+      "2": *other
+  when:
+    - { do: forage, at: "0,1" }
+  then:
+    tribes:
+      "1":
+        food: 0
+        resources: { Production: 1, Culture: 1 }
+
+- name: The unit on a settlement has 1 more Strength for every 2 in the Influence count
+  covers: [ST3.1, C1.2]
+  given:
+    turn: 2
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *builders
+        settlements:
+          - { level: settlement, at: "0,0" }
+      "2":
+        units:
+          - { kind: Warrior, at: "-1,0" }
+          - { kind: Human, at: "6,0" }
+        unlocked: [Warrior, settlement]
+        strength: 1
+        action: 4
+        influence: 3
+        traditions: { More resources: 1 }
+        resources: { Opportunity: 1, Skill: 1, Morale: 1, Production: 1, Culture: 4 }
+  when:
+    - { do: attack, from: "-1,0", to: "0,0", settlement: take }
+  then:
+    rejected: strength_too_low
+
+- name: Another tribe's unit cannot move onto a settlement
+  covers: [ST3.1, U4.4, C4.1]
+  given:
+    turn: 2
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "2,0" }
+        settlements:
+          - { level: settlement, at: "0,0" }
+      "2":
+        units:
+          - { kind: Human, at: "-1,0" }
+          - { kind: Human, at: "6,0" }
+  when:
+    - { do: move, from: "-1,0", to: "0,0" }
+  then:
+    rejected: cannot_enter
+
+- name: A village gives the tribe's units on connected hexes 1 more Strength
+  covers: [ST3.2, C1.2]
+  given:
+    turn: 2
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "2,0" }
+        settlements:
+          - { level: village, at: "0,0" }
+      "2":
+        units:
+          - { kind: Warrior, at: "1,-1" }
+          - { kind: Human, at: "6,0" }
+        unlocked: [Warrior]
+        strength: 1
+        resources: { Opportunity: 1, Skill: 1, Morale: 1 }
+  when:
+    - { do: attack, from: "1,-1", to: "1,0" }
+  then:
+    rejected: strength_too_low
+
+- name: A village gives 1 craft at the end of its owner's turn
+  covers: [ST3.2, T5.4, TB6.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "-1,0" }
+        settlements:
+          - { level: village, at: "0,0" }
+        food: 6
+      "2": *other
+  when:
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        craft: 1
+        food: 0
+        health: 8
+
+- name: A city forages its own hex at the end of its owner's turn and still gives the village's craft
+  covers: [ST3.3, ST3.4, T5.4, W1.5]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+        settlements:
+          - { level: city, at: "0,0" }
+        food: 2
+      "2": *other
+  when:
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        food: 1
+        health: 8
+        craft: 1
+
+- name: A unit on the tribe's city does not forage its hex
+  covers: [ST3.3]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *builders
+        settlements:
+          - { level: city, at: "0,0" }
+      "2": *other
+  when:
+    - { do: forage, at: "0,0" }
+  then:
+    rejected: cannot_forage
+
+- name: A hex connected to 2 settlements gets the Food bonus once
+  covers: [ST3.5]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "1,1" }
+        settlements:
+          - { level: settlement, at: "0,0" }
+          - { level: village, at: "2,0" }
+        food: 0
+      "2": *other
+  when:
+    - { do: forage, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        food: 4
+
+- name: A Warrior that beats the unit on a settlement takes the settlement over
+  covers: [ST4.1, ST4.2, C4.1, C2.6, A1.4]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: &raiders
+          - { kind: Warrior, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [Warrior, settlement]
+        strength: 3
+        action: 4
+        influence: 3
+        traditions: { More resources: 1 }
+        resources: &conquest { Opportunity: 1, Skill: 1, Morale: 1, Production: 1, Culture: 4 }
+      "2": &settled
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+        settlements:
+          - { level: settlement, at: "1,0" }
+  when:
+    - { do: attack, from: "0,0", to: "1,0", settlement: take }
+  then:
+    tribes:
+      "1":
+        settlements:
+          - { level: settlement, at: "1,0" }
+        units:
+          - { kind: Warrior, at: "1,0", tapped: true }
+        action: 0
+        influence: 0
+        resources: {}
+        experience: 1
+        upkeep_level: 5
+      "2":
+        lost_settlements: [settlement]
+        health: 6
+        units:
+          - { kind: Human, at: "3,0", tapped: true }
+
+- name: A Warrior that beats the unit on a settlement can destroy it instead
+  covers: [ST4.1, ST4.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *raiders
+        unlocked: [Warrior, settlement]
+        strength: 3
+        action: 4
+        influence: 3
+        traditions: { More resources: 1 }
+        resources: *conquest
+      "2": *settled
+  when:
+    - { do: attack, from: "0,0", to: "1,0", settlement: destroy }
+  then:
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "1,0", tapped: true }
+        resources: {}
+        upkeep_level: 2
+      "2":
+        lost_settlements: [settlement]
+
+- name: A settlement can only be attacked when the attack and the conquest can both be paid
+  covers: [C4.1, A1.5]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *raiders
+        unlocked: [Warrior, settlement]
+        strength: 3
+        action: 4
+        influence: 3
+        traditions: { More resources: 1 }
+        resources: { Opportunity: 1, Skill: 1, Morale: 1, Production: 1, Culture: 3 }
+      "2": *settled
+  when:
+    - { do: attack, from: "0,0", to: "1,0", settlement: take }
+  then:
+    rejected: cannot_pay
+
+- name: A settlement with no unit on it defends with its own bonuses
+  covers: [C4.2, C2.3]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *raiders
+        unlocked: [Warrior, settlement]
+        strength: 1
+        action: 4
+        influence: 3
+        traditions: { More resources: 1 }
+        resources: *conquest
+      "2": &empty_settlement
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        settlements:
+          - { level: settlement, at: "1,0" }
+  when:
+    - { do: attack, from: "0,0", to: "1,0", settlement: destroy }
+  then:
+    rejected: strength_too_low
+
+- name: A stronger Warrior enters a settlement with no unit on it
+  covers: [C4.2, ST4.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *raiders
+        unlocked: [Warrior, settlement]
+        strength: 2
+        action: 4
+        influence: 3
+        traditions: { More resources: 1 }
+        resources: *conquest
+      "2": *empty_settlement
+  when:
+    - { do: attack, from: "0,0", to: "1,0", settlement: destroy }
+  then:
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "1,0", tapped: true }
+      "2":
+        lost_settlements: [settlement]
+
+- name: A tribe that already has a settlement of that level destroys the one it beats
+  covers: [ST4.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *raiders
+        settlements:
+          - { level: settlement, at: "-1,0" }
+        unlocked: [Warrior, settlement]
+        strength: 3
+        action: 4
+        influence: 3
+        traditions: { More resources: 1 }
+        resources: *conquest
+      "2": *settled
+  when:
+    - { do: attack, from: "0,0", to: "1,0", settlement: take }
+  then:
+    tribes:
+      "1":
+        settlements:
+          - { level: settlement, at: "-1,0" }
+        upkeep_level: 5
+      "2":
+        lost_settlements: [settlement]
+
+- name: A conquered village stays a village
+  covers: [ST4.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *raiders
+        unlocked: [Warrior, settlement, village]
+        strength: 3
+        action: 4
+        influence: 3
+        traditions: { More resources: 1 }
+        resources: *conquest
+      "2":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+        settlements:
+          - { level: village, at: "1,0" }
+  when:
+    - { do: attack, from: "0,0", to: "1,0", settlement: take }
+  then:
+    tribes:
+      "1":
+        settlements:
+          - { level: village, at: "1,0" }
+      "2":
+        lost_settlements: [village]
+        health: 7
+
+- name: A tribe rebuilds a lost village in a new place at a lower cost
+  covers: [ST5.1, A1.4]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *builders
+        lost_settlements: [village]
+        unlocked: [settlement, village]
+        influence: 2
+        resources: { Production: 1, Culture: 2 }
+      "2": *other
+  when:
+    - { do: rebuild, at: "0,0", helper: "1,0", level: village }
+  then:
+    tribes:
+      "1":
+        settlements:
+          - { level: village, at: "0,0" }
+        units:
+          - { kind: Human, at: "0,0", tapped: true }
+          - { kind: Human, at: "1,0", tapped: true }
+        action: 0
+        influence: 0
+        health: 7
+        resources: { Production: 1 }
+
+- name: Rebuilding follows the rules of building
+  covers: [ST5.1, ST1.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,1" }
+          - { kind: Human, at: "0,0" }
+        lost_settlements: [settlement]
+        unlocked: [settlement]
+        influence: 2
+        resources: { Production: 1, Culture: 2 }
+      "2": *other
+  when:
+    - { do: rebuild, at: "0,1", helper: "0,0", level: settlement }
+  then:
+    rejected: not_a_food_hex
+
+- name: Only a level the tribe lost can be rebuilt
+  covers: [ST5.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *builders
+        lost_settlements: [settlement]
+        unlocked: [settlement, village]
+        influence: 2
+        resources: { Production: 1, Culture: 2 }
+      "2": *other
+  when:
+    - { do: rebuild, at: "0,0", helper: "1,0", level: village }
+  then:
+    rejected: invalid_choice
+
+- name: A Human on a Herds hex domesticates animals, which lowers the upkeep level by 3
+  covers: [ST6.1, ST6.2, ST6.3, A1.4]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "2,0" }
+          - { kind: Human, at: "3,0" }
+        unlocked: [domestication]
+        resources: { Production: 1, Opportunity: 2, Culture: 1 }
+      "2": *other
+  when:
+    - { do: domesticate, kind: animals, unit: "2,0", at: "2,0" }
+  then:
+    tribes:
+      "1":
+        domesticated: [animals]
+        action: 0
+        resources: { Culture: 1 }
+        upkeep_level: -3
+
+- name: Each domestication can be done once
+  covers: [ST6.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "2,0" }
+          - { kind: Human, at: "3,0" }
+        domesticated: [animals]
+        unlocked: [domestication]
+        resources: { Production: 1, Opportunity: 2 }
+      "2": *other
+  when:
+    - { do: domesticate, kind: animals, unit: "2,0", at: "2,0" }
+  then:
+    rejected: limit_reached
+
+- name: Domestication needs domestication unlocked
+  covers: [ST6.1, AG1.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "2,0" }
+          - { kind: Human, at: "3,0" }
+        resources: { Production: 1, Opportunity: 2 }
+      "2": *other
+  when:
+    - { do: domesticate, kind: animals, unit: "2,0", at: "2,0" }
+  then:
+    rejected: not_unlocked
+
+- name: Having both domestications raises the Influence count by 1 and scores 1 victory point
+  covers: [ST6.1, ST6.3, SC1.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "0,0" }
+        domesticated: [animals]
+        unlocked: [domestication]
+        resources: { Production: 1, Opportunity: 2 }
+      "2": *other
+  when:
+    - { do: domesticate, kind: grains, unit: "1,0", at: "1,0" }
+  then:
+    tribes:
+      "1":
+        domesticated: [animals, grains]
+        victory_points: 1
+        influence_count: 2
+        upkeep_level: -6
+
+- name: Without domestication range the Human must stand on the hex
+  covers: [ST6.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "0,0" }
+        unlocked: [domestication]
+        resources: { Production: 1, Opportunity: 2 }
+      "2": *other
+  when:
+    - { do: domesticate, kind: animals, unit: "1,0", at: "2,0" }
+  then:
+    rejected: not_neighbouring
+
+- name: Domestication range 1 lets the Human stand on a neighbouring hex
+  covers: [ST6.4]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "0,0" }
+        cards:
+          - { card: 81, discovered: [Domestic Grain] }
+        unlocked: [domestication]
+        resources: { Production: 1, Opportunity: 2 }
+      "2": *other
+  when:
+    - { do: domesticate, kind: animals, unit: "1,0", at: "2,0" }
+  then:
+    tribes:
+      "1":
+        domesticated: [animals]
+        resources: { Production: 1 }
+
+- name: A hex with a settlement cannot be exhausted
+  covers: [W4.3]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "-1,0" }
+        settlements:
+          - { level: settlement, at: "0,0" }
+        unlocked: [settlement, hex exhaustion]
+        resources: { Opportunity: 4 }
+      "2": *other
+  when:
+    - { do: exhaust, at: "0,0" }
+  then:
+    rejected: cannot_exhaust
+
+- name: Another tribe's settlement hex cannot be exhausted either
+  covers: [W4.3]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [hex exhaustion]
+        resources: { Opportunity: 4 }
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+        settlements:
+          - { level: settlement, at: "0,0" }
+  when:
+    - { do: exhaust, at: "0,0" }
+  then:
+    rejected: cannot_exhaust

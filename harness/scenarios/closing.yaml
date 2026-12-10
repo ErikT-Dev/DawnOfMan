@@ -1,0 +1,353 @@
+- name: A match closes when every other player votes yes
+  covers: [SV1.1, SV1.3, SV1.6]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - code: ABCDEF
+        size: 3
+        players: [Ann, Bob, Cid]
+        state: running
+        match:
+          players: 3
+          round: 4
+          turn: 2
+  when:
+    - { do: call_close_vote, as: Ann }
+    - { do: answer_close_vote, as: Bob, answer: "yes" }
+    - { do: answer_close_vote, as: Cid, answer: "yes" }
+  then:
+    rooms:
+      - code: ABCDEF
+        state: saved
+        match:
+          round: 4
+          turn: 2
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+      - { name: Cid, saved_games: [ABCDEF] }
+    screen:
+      Ann: lobby
+      Bob: lobby
+      Cid: lobby
+
+- name: A no ends the vote at once and the match goes on
+  covers: [SV1.3]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running, match: { players: 3 } }
+  when:
+    - { do: call_close_vote, as: Ann }
+    - { do: answer_close_vote, as: Bob, answer: "no" }
+    - { do: answer_close_vote, as: Cid, answer: "yes" }
+  then:
+    rejected: no_question_open
+    rooms:
+      - { code: ABCDEF, state: running }
+    screen:
+      Ann: game
+
+- name: A player who does not answer within 1 minute counts as voting no
+  covers: [SV1.3]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: call_close_vote, as: Ann }
+    - { do: wait, seconds: 60 }
+  then:
+    rooms:
+      - { code: ABCDEF, state: running }
+    accounts:
+      - { name: Ann, saved_games: [] }
+
+- name: An answer given just within the minute still counts
+  covers: [SV1.3]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: call_close_vote, as: Ann }
+    - { do: wait, seconds: 59 }
+    - { do: answer_close_vote, as: Bob, answer: "yes" }
+  then:
+    rooms:
+      - { code: ABCDEF, state: saved }
+
+- name: Away players are not asked and count as voting yes
+  covers: [SV1.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - code: ABCDEF
+        size: 3
+        players: [Ann, Bob, Cid]
+        state: running
+        match: { players: 3, away: [3] }
+  when:
+    - { do: call_close_vote, as: Ann }
+    - { do: answer_close_vote, as: Bob, answer: "yes" }
+  then:
+    rooms:
+      - { code: ABCDEF, state: saved }
+
+- name: An away player cannot answer the vote
+  covers: [SV1.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - code: ABCDEF
+        size: 3
+        players: [Ann, Bob, Cid]
+        state: running
+        match: { players: 3, away: [3] }
+  when:
+    - { do: call_close_vote, as: Ann }
+    - { do: connect, as: Cid }
+    - { do: answer_close_vote, as: Cid, answer: "no" }
+  then:
+    rejected: no_question_open
+    rooms:
+      - { code: ABCDEF, state: running }
+
+- name: The match closes at once when no other player is connected
+  covers: [SV1.2, SV1.6]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - code: ABCDEF
+        size: 3
+        players: [Ann, Bob, Cid]
+        state: running
+        match: { players: 3, away: [2, 3] }
+  when:
+    - { do: call_close_vote, as: Ann }
+  then:
+    rooms:
+      - { code: ABCDEF, state: saved }
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+      - { name: Cid, saved_games: [ABCDEF] }
+
+- name: Only one close vote is open at a time
+  covers: [SV1.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running, match: { players: 3 } }
+  when:
+    - { do: call_close_vote, as: Ann }
+    - { do: call_close_vote, as: Bob }
+  then:
+    rejected: vote_open
+
+- name: A player can call at most one close vote per round
+  covers: [SV1.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: call_close_vote, as: Ann }
+    - { do: answer_close_vote, as: Bob, answer: "no" }
+    - { do: call_close_vote, as: Ann }
+  then:
+    rejected: vote_limit
+
+- name: Another player can call a vote in the same round
+  covers: [SV1.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: call_close_vote, as: Ann }
+    - { do: answer_close_vote, as: Bob, answer: "no" }
+    - { do: call_close_vote, as: Bob }
+    - { do: answer_close_vote, as: Ann, answer: "yes" }
+  then:
+    rooms:
+      - { code: ABCDEF, state: saved }
+
+- name: A player can call a vote again in the next round
+  covers: [SV1.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running, match: { round: 3 } }
+  when:
+    - { do: call_close_vote, as: Ann }
+    - { do: answer_close_vote, as: Bob, answer: "no" }
+    - { do: end_turn, as: Ann }
+    - { do: end_turn, as: Bob }
+    - { do: call_close_vote, as: Ann }
+    - { do: answer_close_vote, as: Bob, answer: "yes" }
+  then:
+    rooms:
+      - code: ABCDEF
+        state: saved
+        match: { round: 4, turn: 1 }
+
+- name: The turn's clock keeps running during a vote
+  covers: [SV1.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        match: { round: 3, clock: 20 }
+  when:
+    - { do: call_close_vote, as: Ann }
+    - { do: wait, seconds: 30 }
+    - { do: answer_close_vote, as: Bob, answer: "no" }
+  then:
+    rooms:
+      - code: ABCDEF
+        state: running
+        match: { clock: 50 }
+
+- name: A player who is not in the match cannot call a vote
+  covers: [SV1.1]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: call_close_vote, as: Cid }
+  then:
+    rejected: not_a_player
+
+- name: Closing in the middle of a choice keeps the match exactly as it is
+  covers: [SV1.6]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        match:
+          round: 6
+          turn: 2
+          clock: 3
+          pending: { kind: lose_unit, by: 2 }
+  when:
+    - { do: call_close_vote, as: Ann }
+    - { do: answer_close_vote, as: Bob, answer: "yes" }
+  then:
+    rooms:
+      - code: ABCDEF
+        state: saved
+        match:
+          round: 6
+          turn: 2
+          clock: 3
+          pending: { kind: lose_unit, by: 2 }
+
+- name: A match closes when every player has been away for 5 minutes
+  covers: [SV1.7, TL4.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: disconnect, as: Ann }
+    - { do: disconnect, as: Bob }
+    - { do: wait, seconds: 300 }
+  then:
+    rooms:
+      - { code: ABCDEF, state: saved }
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+
+- name: A match whose players have all been away for less than 5 minutes stays open
+  covers: [SV1.7, TL4.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: disconnect, as: Ann }
+    - { do: disconnect, as: Bob }
+    - { do: wait, seconds: 299 }
+  then:
+    rooms:
+      - { code: ABCDEF, state: running }
+
+- name: The 5 minutes count from when the last player went away
+  covers: [SV1.7, TL4.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: disconnect, as: Ann }
+    - { do: wait, seconds: 200 }
+    - { do: disconnect, as: Bob }
+    - { do: wait, seconds: 200 }
+  then:
+    rooms:
+      - { code: ABCDEF, state: running }
+
+- name: A match with one player still connected stays open however long the others are away
+  covers: [SV1.7, TL4.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: disconnect, as: Bob }
+    - { do: wait, seconds: 900 }
+  then:
+    rooms:
+      - { code: ABCDEF, state: running }

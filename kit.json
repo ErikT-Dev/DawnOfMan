@@ -12,7 +12,96 @@
   "protectedPaths": [],
   "generatedPaths": [".wrangler/", "worker-configuration.d.ts", "harness/screens/"],
   "harness": {
-    "ruleSpecs": []
+    "ruleSpecs": [
+      {
+        "path": "harness/spec/setup.md",
+        "title": "Setup"
+      },
+      {
+        "path": "harness/spec/map.md",
+        "title": "The map"
+      },
+      {
+        "path": "harness/spec/turns.md",
+        "title": "Rounds and turns"
+      },
+      {
+        "path": "harness/spec/tribe.md",
+        "title": "Your tribe"
+      },
+      {
+        "path": "harness/spec/units.md",
+        "title": "Units"
+      },
+      {
+        "path": "harness/spec/working.md",
+        "title": "Foraging the land"
+      },
+      {
+        "path": "harness/spec/combat.md",
+        "title": "Combat and hunting"
+      },
+      {
+        "path": "harness/spec/trade.md",
+        "title": "Trade"
+      },
+      {
+        "path": "harness/spec/ages.md",
+        "title": "Ages and unlocking"
+      },
+      {
+        "path": "harness/spec/discovery.md",
+        "title": "Discovery cards"
+      },
+      {
+        "path": "harness/spec/actions.md",
+        "title": "Actions"
+      },
+      {
+        "path": "harness/spec/settlements.md",
+        "title": "Settlements and domestication"
+      },
+      {
+        "path": "harness/spec/traditions.md",
+        "title": "Traditions and spirit guidance"
+      },
+      {
+        "path": "harness/spec/events.md",
+        "title": "Events"
+      },
+      {
+        "path": "harness/spec/scoring.md",
+        "title": "Victory points"
+      },
+      {
+        "path": "harness/spec/visibility.md",
+        "title": "What each player can see"
+      },
+      {
+        "path": "harness/spec/time.md",
+        "title": "Time limits"
+      },
+      {
+        "path": "harness/spec/accounts.md",
+        "title": "Accounts"
+      },
+      {
+        "path": "harness/spec/rooms.md",
+        "title": "Rooms, chat and the site"
+      },
+      {
+        "path": "harness/spec/saving.md",
+        "title": "Saved games and leaving"
+      },
+      {
+        "path": "harness/spec/history.md",
+        "title": "Match records and match history"
+      },
+      {
+        "path": "harness/spec/screens.md",
+        "title": "Screens"
+      }
+    ]
   },
   "liveUrl": ""
 }

@@ -1,0 +1,182 @@
+- name: Opening the match in a second tab moves it there
+  covers: [RM3.1]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        match:
+          hexes: &map
+            - { at: "0,0", hex: 2 }
+            - { at: "1,0", hex: 12 }
+            - { at: "-1,0", hex: 16 }
+            - { at: "3,0", hex: 4 }
+            - { at: "4,0", hex: 23 }
+          tribes: &units
+            "1":
+              units:
+                - { kind: Human, at: "0,0" }
+                - { kind: Human, at: "-1,0" }
+            "2":
+              units:
+                - { kind: Human, at: "3,0" }
+                - { kind: Human, at: "4,0" }
+  when:
+    - { do: connect, as: Ann, tab: 2 }
+    - { do: move, as: Ann, from: "0,0", to: "1,0", tab: 2 }
+  then:
+    rooms:
+      - code: ABCDEF
+        state: running
+        match:
+          tribes:
+            "1":
+              units:
+                - { kind: Human, at: "1,0", moves_used: 1 }
+    screen:
+      Ann: game
+
+- name: Closing the old tab after the match moved does not make the player away
+  covers: [RM3.1, RM3.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        match:
+          hexes: *map
+          tribes: *units
+  when:
+    - { do: connect, as: Ann, tab: 2 }
+    - { do: disconnect, as: Ann, tab: 1 }
+    - { do: wait, seconds: 60 }
+    - { do: move, as: Ann, from: "0,0", to: "1,0", tab: 2 }
+  then:
+    rooms:
+      - code: ABCDEF
+        state: running
+        match:
+          tribes:
+            "1":
+              units:
+                - { kind: Human, at: "1,0" }
+
+- name: A player who is not connected keeps their seat in a running match
+  covers: [RM3.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        match:
+          hexes: *map
+          tribes: *units
+  when:
+    - { do: disconnect, as: Bob }
+    - { do: wait, seconds: 60 }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: running }
+    screen:
+      Ann: game
+
+- name: An away player connects again and plays on in their seat
+  covers: [RM3.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        match:
+          hexes: *map
+          tribes: *units
+  when:
+    - { do: disconnect, as: Ann }
+    - { do: wait, seconds: 30 }
+    - { do: connect, as: Ann }
+    - { do: move, as: Ann, from: "0,0", to: "1,0" }
+  then:
+    rooms:
+      - code: ABCDEF
+        state: running
+        match:
+          tribes:
+            "1":
+              units:
+                - { kind: Human, at: "1,0", moves_used: 1 }
+    screen:
+      Ann: game
+
+- name: A connection closed after 30 rejected messages in a minute can connect again and play
+  covers: [RM8.6]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        match:
+          hexes: *map
+          tribes: *units
+  when:
+    - &bad { do: move, as: Ann, raw: "{not json" }
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - *bad
+    - { do: connect, as: Ann }
+    - { do: move, as: Ann, from: "0,0", to: "1,0" }
+  then:
+    rooms:
+      - code: ABCDEF
+        players: [Ann, Bob]
+        state: running
+        match:
+          tribes:
+            "1":
+              units:
+                - { kind: Human, at: "1,0", moves_used: 1 }

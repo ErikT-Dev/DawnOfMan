@@ -9,9 +9,507 @@ it by hand.
   Each one is approved by the owner in `coverage-exceptions.yaml`.
 - **Gap:** neither. The harness does not pass while any gap is left.
 
+## Setup
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| S1.1 | setup (3) | Covered |
+| S1.2 | setup (1) | Covered |
+| S2.1 | – | Checked another way: An engine test builds the island from 1,000 seeds and checks that every one uses all 84 hexes around a centre, in one piece with no gaps, about as wide as tall, surrounded by open sea, with every hex face down. *(approved by the owner, )* |
+| S2.2 | – | Checked another way: The island test checks, for every seed, that each land type is split into 2 to 4 pockets of 1 to 5 neighbouring hexes and that no two pockets of one land type touch. *(approved by the owner, )* |
+| S2.3 | – | Checked another way: The island test checks, for every seed, that the 2 Mountain Belt hexes are neighbours away from the open sea and each Sea hex touches the open sea. *(approved by the owner, )* |
+| S2.4 | – | Checked another way: The island test checks, for every seed and 2, 3 and 4 players, every distance condition on the start hexes. *(approved by the owner, )* |
+| S2.5 | – | Checked another way: The island test checks, for every seed, that the start hexes are face up with 1 Human of their player on each; the invariant units-on-face-up-hexes checks it in every simulated match. *(approved by the owner, )* |
+| S3.1 | setup (1) | Covered |
+| S4.1 | setup (1) | Covered |
+| S4.2 | setup (1) | Covered |
+| S4.3 | – | Checked another way: An engine test of a new match checks 3 event cards face up and 21 in the event deck, in an order that changes with the seed; the invariant event-cards-conserved checks all 24 in every simulated match. *(approved by the owner, )* |
+
+## The map
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| M1.1 | – | Checked another way: A data test reads data/hexes.yaml and checks its 84 hexes, 78 land, 2 Mountain Belt and 4 Sea. *(approved by the owner, )* |
+| M1.2 | – | Checked another way: The browser screenshots of the game screen show each hex's picture and board (phases 13 and 14). *(approved by the owner, )* |
+| M1.3 | – | Checked another way: The data test checks that every hex's land type is one of these. *(approved by the owner, )* |
+| M1.4 | – | Checked another way: The data test checks that every hex's food or extra type is one of these; scenarios in foraging.yaml test food hexes. *(approved by the owner, )* |
+| M1.5 | moving (2) | Covered |
+| M1.6 | map (1) | Covered |
+| M2.1 | map (1) | Covered |
+| M2.2 | events (1) | Covered |
+| M2.3 | foraging (1), meeting (2), settlement-techs (1), settlements (1), units (2) | Covered |
+| M3.1 | foraging (1), map (1) | Covered |
+| M3.2 | map (1), scouting (1) | Covered |
+| M3.3 | map (1) | Covered |
+| M4.1 | moving (1), units (1) | Covered |
+| M4.2 | moving (2) | Covered |
+| M4.3 | combat (1), moving (5) | Covered |
+| M4.4 | techs (2) | Covered |
+| M4.5 | events (1) | Covered |
+| M5.1 | traditions (2) | Covered |
+| M5.2 | traditions (2) | Covered |
+| M5.3 | combat (1), traditions (1) | Covered |
+
+## Rounds and turns
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| T1.1 | first-path (1), messages (1), setup (1), turns (1) | Covered |
+| T1.2 | turns (2) | Covered |
+| T1.3 | turns (2) | Covered |
+| T1.4 | events (1) | Covered |
+| T2.1 | setup (1) | Covered |
+| T3.1 | turns (1) | Covered |
+| T3.2 | scouting (1), turns (2) | Covered |
+| T3.3 | turns (1) | Covered |
+| T3.4 | first-path (1) | Covered |
+| T4.1 | techs (2) | Covered |
+| T5.1 | turns (2) | Covered |
+| T5.4 | settlements (2) | Covered |
+| T5.5 | turns (2), upkeep (2) | Covered |
+| T5.6 | turns (1) | Covered |
+| T5.7 | events (2) | Covered |
+| T5.9 | discovery (1), turns (1) | Covered |
+| T5.10 | first-path (1), turns (1) | Covered |
+| T5.11 | turns (2) | Covered |
+| T5.12 | turns (1) | Covered |
+| T5.13 | turns (1) | Covered |
+| T6.1 | scoring (2) | Covered |
+| T6.2 | scoring (3) | Covered |
+
+## Your tribe
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| TB1.1 | tribe (1) | Covered |
+| TB1.2 | tribe (3) | Covered |
+| TB1.3 | scoring (1), turns (1) | Covered |
+| TB1.4 | techs (1), traditions (1) | Covered |
+| TB2.1 | foraging (1) | Covered |
+| TB2.2 | turns (1) | Covered |
+| TB2.3 | traditions (2) | Covered |
+| TB3.1 | traditions (1) | Covered |
+| TB3.2 | turns (1) | Covered |
+| TB3.3 | traditions (2), turns (4) | Covered |
+| TB3.4 | units (1) | Covered |
+| TB4.1 | turns (1) | Covered |
+| TB4.2 | tribe (1), units (1) | Covered |
+| TB4.3 | settlements (2), techs (1), tribe (3), turns (2) | Covered |
+| TB4.4 | techs (1), tribe (2) | Covered |
+| TB4.5 | foraging (2), techs (3), turns (2) | Covered |
+| TB5.1 | tribe (1) | Covered |
+| TB5.2 | tribe (1) | Covered |
+| TB5.3 | actions (1), tribe (4) | Covered |
+| TB5.4 | tribe (3) | Covered |
+| TB5.5 | scoring (2), tribe (2) | Covered |
+| TB6.1 | tribe (1) | Covered |
+| TB6.2 | actions (1), settlements (1), tribe (1) | Covered |
+| TB6.3 | tribe (1) | Covered |
+| TB7.1 | ages (1), techs (1), traditions (3), upkeep (2) | Covered |
+| TB7.2 | upkeep (1) | Covered |
+| TB7.3 | settlements (2) | Covered |
+| TB7.4 | turns (1), upkeep (4) | Covered |
+| TB8.1 | visibility (1) | Covered |
+| TB8.2 | visibility (1) | Covered |
+
+## Units
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| U1.1 | units (1) | Covered |
+| U1.2 | units (1) | Covered |
+| U1.3 | combat (1), moving (1), units (2) | Covered |
+| U1.4 | combat (3), units (3) | Covered |
+| U2.1 | units (1) | Covered |
+| U2.2 | units (1) | Covered |
+| U2.3 | units (2) | Covered |
+| U3.1 | foraging (1), techs (1), units (1) | Covered |
+| U3.2 | combat (2), foraging (1), techs (1), units (1) | Covered |
+| U3.3 | combat (2), turns (1) | Covered |
+| U4.1 | actions (1), first-path (1), map (1), moving (2) | Covered |
+| U4.2 | moving (3), scouting (1) | Covered |
+| U4.3 | map (1), units (1) | Covered |
+| U4.4 | settlements (1) | Covered |
+| U4.5 | techs (1) | Covered |
+| U5.1 | meeting (1), units (6) | Covered |
+| U5.2 | units (2) | Covered |
+| U6.1 | scouting (3) | Covered |
+| U6.2 | scouting (5) | Covered |
+| U6.3 | scouting (2) | Covered |
+| U6.4 | techs (1) | Covered |
+| U6.5 | scouting (1) | Covered |
+| U7.1 | actions (1), units (1) | Covered |
+| U7.2 | units (3) | Covered |
+| U7.3 | units (2) | Covered |
+
+## Foraging the land
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| W1.1 | actions (1), foraging (3) | Covered |
+| W1.2 | events (1), foraging (3) | Covered |
+| W1.3 | techs (1) | Covered |
+| W1.4 | combat (2) | Covered |
+| W1.5 | settlements (1) | Covered |
+| W1.6 | events (2), foraging (2) | Covered |
+| W2.1 | foraging (12) | Covered |
+| W3.1 | foraging (4) | Covered |
+| W3.2 | foraging (3) | Covered |
+| W3.3 | foraging (4) | Covered |
+| W3.4 | foraging (1) | Covered |
+| W4.1 | actions (1), foraging (7), settlement-techs (1), traditions (1) | Covered |
+| W4.2 | foraging (2), settlements (1) | Covered |
+| W4.3 | settlements (2) | Covered |
+| W4.4 | actions (1), foraging (5), traditions (1) | Covered |
+
+## Combat and hunting
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| C1.1 | combat (3) | Covered |
+| C1.2 | combat (3), settlements (2), techs (1), traditions (1) | Covered |
+| C2.1 | combat (6) | Covered |
+| C2.2 | combat (2) | Covered |
+| C2.3 | combat (1), settlements (1) | Covered |
+| C2.4 | actions (1), combat (2) | Covered |
+| C2.5 | combat (1) | Covered |
+| C2.6 | combat (3), settlements (1) | Covered |
+| C2.7 | combat (1), settlement-techs (1) | Covered |
+| C3.1 | combat (1), meeting (1) | Covered |
+| C3.2 | combat (4) | Covered |
+| C3.3 | combat (2) | Covered |
+| C3.4 | combat (1) | Covered |
+| C3.5 | combat (2) | Covered |
+| C3.6 | techs (4) | Covered |
+| C4.1 | settlements (3) | Covered |
+| C4.2 | settlements (2) | Covered |
+| C5.1 | actions (1), combat (5), foraging (1) | Covered |
+| C5.2 | combat (2) | Covered |
+| C5.3 | combat (2) | Covered |
+| C5.4 | techs (1) | Covered |
+
+## Trade
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| TR1.1 | trade (2) | Covered |
+| TR1.2 | trade (3) | Covered |
+| TR1.3 | events (1), traditions (1) | Covered |
+| TR1.4 | actions (1), trade (5) | Covered |
+| TR1.5 | actions (1), techs (2), trade (2) | Covered |
+| TR1.6 | trade (1) | Covered |
+| TR1.7 | techs (2) | Covered |
+| TR1.8 | techs (2) | Covered |
+
+## Ages and unlocking
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| AG1.1 | ages (3) | Covered |
+| AG1.2 | ages (7), foraging (2), meeting (5), settlements (3), trade (1), units (1) | Covered |
+| AG1.3 | ages (4) | Covered |
+| AG1.4 | ages (2) | Covered |
+
+## Discovery cards
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| D1.1 | – | Checked another way: A data test reads data/cards.yaml and checks 152 cards, each with 3 techs and an age from 0 to 6. *(approved by the owner, )* |
+| D1.2 | discovery (2) | Covered |
+| D1.3 | discovery (1) | Covered |
+| D2.1 | actions (1), discovery (3) | Covered |
+| D2.2 | discovery (3), techs (1) | Covered |
+| D2.3 | discovery (2) | Covered |
+| D2.4 | scoring (2) | Covered |
+| D2.5 | discovery (2) | Covered |
+| D3.1 | discovery (2) | Covered |
+| D3.2 | discovery (2), techs (1) | Covered |
+| D3.3 | discovery (1) | Covered |
+| D4.1 | actions (1), discovery (6) | Covered |
+| D5.1 | scoring (1), turns (2) | Covered |
+| D5.2 | actions (1), discovery (6) | Covered |
+| D5.3 | discovery (1) | Covered |
+| D5.5 | discovery (3) | Covered |
+| D6.1 | ages (1), discovery (6) | Covered |
+| D6.2 | ages (1), discovery (2) | Covered |
+| D6.3 | discovery (5) | Covered |
+| D7.1 | discovery (2), techs (6) | Covered |
+| D7.2 | settlement-techs (3), techs (5) | Covered |
+| D7.3 | discovery (2), settlement-techs (1) | Covered |
+| D7.4 | techs (3) | Covered |
+| D7.5 | ages (1), discovery (3), techs (1) | Covered |
+| D7.6 | techs (2) | Covered |
+| D7.7 | techs (2) | Covered |
+| D7.8 | settlement-techs (1) | Covered |
+| D7.9 | techs (2) | Covered |
+| D7.10 | techs (1) | Covered |
+| D7.11 | techs (1) | Covered |
+| D7.12 | techs (1) | Covered |
+| D7.13 | techs (1) | Covered |
+| D7.14 | techs (2) | Covered |
+| D7.15 | ages (1), techs (3) | Covered |
+| D7.16 | settlement-techs (1), techs (3) | Covered |
+| D7.17 | settlement-techs (4) | Covered |
+| D7.18 | techs (5) | Covered |
+| D7.19 | techs (1) | Covered |
+| D7.20 | techs (3) | Covered |
+| D7.21 | techs (2) | Covered |
+| D7.22 | techs (3) | Covered |
+| D7.23 | techs (2) | Covered |
+| D7.24 | techs (2) | Covered |
+| D7.25 | settlement-techs (4) | Covered |
+| D7.26 | techs (5) | Covered |
+| D7.27 | techs (5) | Covered |
+| D7.28 | settlement-techs (3) | Covered |
+| D7.29 | settlement-techs (2) | Covered |
+| D7.30 | settlement-techs (2) | Covered |
+| D7.31 | techs (1) | Covered |
+
+## Actions
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| A1.1 | turns (1) | Covered |
+| A1.2 | turns (1) | Covered |
+| A1.3 | turns (2) | Covered |
+| A1.4 | actions (14), combat (1), discovery (3), foraging (1), settlements (6), trade (1), traditions (2), units (1) | Covered |
+| A1.5 | ages (1), combat (2), discovery (3), foraging (2), moving (1), scouting (1), settlement-techs (1), settlements (2), trade (1), traditions (3), tribe (1), turns (1), units (1) | Covered |
+| A2.1 | ages (2), discovery (3) | Covered |
+| A2.2 | actions (1), ages (2), discovery (2) | Covered |
+| A2.3 | ages (7) | Covered |
+
+## Settlements and domestication
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| ST1.1 | settlements (6) | Covered |
+| ST1.2 | settlements (3) | Covered |
+| ST1.3 | settlements (2) | Covered |
+| ST2.1 | settlements (4) | Covered |
+| ST2.2 | settlements (2) | Covered |
+| ST2.3 | settlements (2) | Covered |
+| ST2.4 | settlements (1) | Covered |
+| ST2.5 | settlements (2) | Covered |
+| ST3.1 | settlement-techs (1), settlements (4) | Covered |
+| ST3.2 | settlements (3) | Covered |
+| ST3.3 | settlement-techs (1), settlements (2) | Covered |
+| ST3.4 | settlements (1) | Covered |
+| ST3.5 | settlements (1) | Covered |
+| ST4.1 | settlements (4) | Covered |
+| ST4.2 | settlements (3) | Covered |
+| ST5.1 | settlements (3) | Covered |
+| ST6.1 | settlements (4) | Covered |
+| ST6.2 | settlements (2) | Covered |
+| ST6.3 | settlements (2) | Covered |
+| ST6.4 | settlements (1) | Covered |
+
+## Traditions and spirit guidance
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| TD1.1 | traditions (1) | Covered |
+| TD1.2 | traditions (13) | Covered |
+| TD2.1 | traditions (3) | Covered |
+| TD2.2 | traditions (3) | Covered |
+| TD2.3 | traditions (3) | Covered |
+
+## Events
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| E1.1 | events (1) | Covered |
+| E1.2 | events (4) | Covered |
+| E1.3 | events (2) | Covered |
+| E1.4 | events (6) | Covered |
+| E1.5 | events (4) | Covered |
+| E1.6 | events (5) | Covered |
+| E2.1 | events (1) | Covered |
+
+## Victory points
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| SC1.1 | scoring (5), tribe (2) | Covered |
+| SC1.2 | scoring (4), settlements (1) | Covered |
+| SC1.3 | scoring (2) | Covered |
+| SC1.4 | scoring (2) | Covered |
+| SC1.5 | scoring (1) | Covered |
+
+## What each player can see
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| V1.1 | visibility (1) | Covered |
+| V1.2 | first-path (1), visibility (1) | Covered |
+| V2.1 | map (1) | Covered |
+| V2.2 | visibility (1) | Covered |
+| V2.3 | visibility (1) | Covered |
+
+## Time limits
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| TL1.1 | time (5) | Covered |
+| TL1.2 | time (1) | Covered |
+| TL1.3 | time (3) | Covered |
+| TL1.4 | time (4) | Covered |
+| TL1.5 | time (3) | Covered |
+| TL1.6 | time (3) | Covered |
+| TL1.7 | time (1) | Covered |
+| TL2.1 | combat (2), time (3) | Covered |
+| TL2.2 | time (4) | Covered |
+| TL3.1 | time (4) | Covered |
+| TL3.2 | time (2) | Covered |
+| TL3.3 | time (5) | Covered |
+| TL4.1 | time (1) | Covered |
+| TL4.2 | closing (4) | Covered |
+| TL4.3 | saved-games (5) | Covered |
+
+## Accounts
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| AC1.1 | accounts (3), first-path (1) | Covered |
+| AC1.2 | accounts (3), first-path (1) | Covered |
+| AC1.3 | accounts (15) | Covered |
+| AC1.4 | accounts (5) | Covered |
+| AC1.5 | accounts (8) | Covered |
+| AC1.6 | accounts (4) | Covered |
+| AC1.7 | accounts (5) | Covered |
+| AC1.8 | – | Checked another way: The route tests check that no response, view or log line holds an email address other than to its owner (AC-03), and the leak test checks every message in the simulator and the browser tests. *(approved by the owner, )* |
+| AC1.9 | accounts (5), daily-limits (1) | Covered |
+| AC1.10 | accounts (7) | Covered |
+| AC1.11 | accounts (8) | Covered |
+| AC1.12 | accounts (7) | Covered |
+| AC1.13 | accounts (6) | Covered |
+| AC1.14 | accounts (7) | Covered |
+| AC1.15 | accounts (9) | Covered |
+| AC1.16 | accounts (3) | Covered |
+| AC1.17 | accounts (9) | Covered |
+| AC2.1 | usernames-and-icons (10) | Covered |
+| AC2.2 | accounts (1), usernames-and-icons (3) | Covered |
+| AC2.3 | usernames-and-icons (1) | Covered |
+| AC2.4 | accounts (1), usernames-and-icons (12) | Covered |
+| AC2.5 | usernames-and-icons (3) | Covered |
+| AC2.6 | usernames-and-icons (9) | Covered |
+| AC3.1 | players-online (5) | Covered |
+| AC3.2 | players-online (4) | Covered |
+| AC4.1 | – | Checked another way: A browser test opens the privacy notice logged out and from the signup and account settings links, and checks its sections in order. *(approved by the owner, )* |
+
+## Rooms, chat and the site
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| RM1.1 | first-path (1) | Covered |
+| RM1.2 | first-path (1), rooms (2) | Covered |
+| RM1.3 | rooms (2) | Covered |
+| RM1.4 | rooms (6) | Covered |
+| RM1.5 | – | Checked another way: A server test makes 10,000 room codes and checks each is 6 characters from the allowed set, and that a code already in use is never given again. *(approved by the owner, )* |
+| RM1.6 | first-path (2), rooms (3) | Covered |
+| RM1.7 | rooms (1) | Covered |
+| RM1.8 | rooms (3) | Covered |
+| RM1.9 | first-path (1), rooms (3) | Covered |
+| RM1.10 | rooms (9) | Covered |
+| RM1.11 | rooms (3) | Covered |
+| RM1.12 | rooms (3), saved-games (2) | Covered |
+| RM1.13 | – | Checked another way: An engine test starts matches from many seeds and checks that every turn order occurs and the colours follow turn order. *(approved by the owner, )* |
+| RM2.1 | rooms (5), saved-games (1) | Covered |
+| RM2.2 | rooms (1) | Covered |
+| RM3.1 | connections (2) | Covered |
+| RM3.2 | connections (3), first-path (2) | Covered |
+| RM4.1 | after-the-match (1) | Covered |
+| RM4.2 | after-the-match (4) | Covered |
+| RM4.3 | after-the-match (9) | Covered |
+| RM5.1 | chat (3) | Covered |
+| RM5.2 | chat (5) | Covered |
+| RM5.3 | chat (1) | Covered |
+| RM5.4 | chat (6) | Covered |
+| RM5.5 | chat (4) | Covered |
+| RM5.6 | chat (3) | Covered |
+| RM5.7 | – | Checked another way: A server test with storage replaced by a double checks that a chat message is written before it is sent to anyone (MP-03). *(approved by the owner, )* |
+| RM6.1 | replays (1) | Covered |
+| RM6.2 | replays (3) | Covered |
+| RM7.1 | daily-limits (3) | Covered |
+| RM7.2 | daily-limits (9) | Covered |
+| RM7.3 | daily-limits (6), saved-games (1) | Covered |
+| RM7.4 | daily-limits (3), saved-games (1) | Covered |
+| RM7.5 | daily-limits (5) | Covered |
+| RM8.1 | messages (2) | Covered |
+| RM8.2 | messages (2) | Covered |
+| RM8.3 | messages (2) | Covered |
+| RM8.4 | messages (4) | Covered |
+| RM8.5 | messages (3) | Covered |
+| RM8.6 | connections (1) | Covered |
+| RM9.1 | maintenance (2) | Covered |
+| RM9.2 | maintenance (7) | Covered |
+| RM9.3 | maintenance (1) | Covered |
+| RM9.4 | maintenance (2) | Covered |
+| RM10.1 | test-rooms (3) | Covered |
+
+## Saved games and leaving
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| SV1.1 | closing (2) | Covered |
+| SV1.2 | closing (3) | Covered |
+| SV1.3 | closing (4) | Covered |
+| SV1.4 | closing (5) | Covered |
+| SV1.5 | – | Checked another way: A browser test with 3 windows opens a close vote and checks that every player sees who called it and the count of yes answers. *(approved by the owner, )* |
+| SV1.6 | closing (3) | Covered |
+| SV1.7 | closing (4) | Covered |
+| SV1.8 | maintenance (1) | Covered |
+| SV2.1 | saved-games (1) | Covered |
+| SV2.2 | saved-games (5) | Covered |
+| SV2.3 | saved-games (2) | Covered |
+| SV3.1 | saved-games (3) | Covered |
+| SV3.2 | – | Checked another way: A browser test continues a saved game in one window and checks the other players' saved games lists. *(approved by the owner, )* |
+| SV3.3 | saved-games (5) | Covered |
+| SV3.4 | saved-games (2) | Covered |
+| SV3.5 | saved-games (2) | Covered |
+| SV3.6 | saved-games (2) | Covered |
+| SV4.1 | leaving (4) | Covered |
+| SV4.2 | leaving (1) | Covered |
+| SV4.3 | leaving (3) | Covered |
+| SV4.4 | leaving (3) | Covered |
+| SV4.5 | leaving (4) | Covered |
+| SV4.6 | leaving (2) | Covered |
+
+## Match records and match history
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| HI1.1 | history (2) | Covered |
+| HI1.2 | history (2) | Covered |
+| HI1.3 | history (3) | Covered |
+| HI1.4 | history (2) | Covered |
+| HI2.1 | history (1) | Covered |
+| HI2.2 | – | Checked another way: A browser test opens a match history entry and checks its full match record; history.yaml tests the records themselves. *(approved by the owner, )* |
+| HI2.3 | history (1) | Covered |
+| HI2.4 | history (1) | Covered |
+
+## Screens
+
+| Rule | Scenarios | Status |
+|---|---|---|
+| UI1.1 | – | Checked another way: Browser screenshots at 1280x720, 1920x1080 and 2560x1440 check every screen for horizontal scrolling (FE-05). *(approved by the owner, )* |
+| UI1.2 | – | Checked another way: Browser tests open every page in a window under 1280 pixels wide and check that only the larger-screen message shows. *(approved by the owner, )* |
+| UI1.3 | – | Checked another way: Browser screenshots of the game screen at the three sizes check the scaling, the panels and the whole top and bottom bars. *(approved by the owner, )* |
+| UI1.4 | – | Checked another way: A browser test measures every clickable element at 1280x720 and checks it is at least 24x24 pixels. *(approved by the owner, )* |
+| UI2.1 | – | Checked another way: The phase 13 review compares the game screen with the approved design side by side; every difference is listed in screens.md or fixed. *(approved by the owner, )* |
+| UI2.2 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, )* |
+| UI2.3 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, )* |
+| UI2.4 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, )* |
+| UI2.5 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, )* |
+| UI2.6 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, )* |
+| UI2.7 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, )* |
+| UI2.8 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, )* |
+| UI2.9 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, )* |
+| UI2.10 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, )* |
+| UI3.1 | screens (9) | Covered |
+
 ## Summary
 
-- Rules: 0
-- Scenarios: 0
+- Rules: 388
+- Scenarios: 777
 - Gaps: 0
-- Checked another way or also checked another way: 
+- Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10

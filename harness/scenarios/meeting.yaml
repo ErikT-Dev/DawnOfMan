@@ -1,0 +1,143 @@
+- name: Units that become connected share what their tribes have unlocked
+  covers: [AG1.2, M2.3]
+  given:
+    hexes: &map
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 7 }
+      - { at: "3,0", hex: 23 }
+      - { at: "4,0", hex: 40 }
+      - { at: "5,0", hex: 20 }
+      - { at: "0,1", hex: 5 }
+      - { at: "1,1", hex: 19 }
+      - { at: "6,0", hex: 58 }
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [trade]
+      "2":
+        units:
+          - { kind: Human, at: "2,0" }
+          - { kind: Human, at: "6,0" }
+        unlocked: [hex exhaustion]
+  when:
+    - { do: move, from: "0,0", to: "1,0" }
+  then:
+    tribes:
+      "1":
+        unlocked: [trade, hex exhaustion]
+      "2":
+        unlocked: [trade, hex exhaustion]
+
+- name: Units meet in any player's turn
+  covers: [AG1.2]
+  given:
+    turn: 2
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [trade]
+      "2":
+        units:
+          - { kind: Human, at: "3,0" }
+          - { kind: Human, at: "6,0" }
+        unlocked: [hex exhaustion]
+  when:
+    - { do: move, from: "3,0", to: "2,0" }
+  then:
+    tribes:
+      "1":
+        unlocked: [trade, hex exhaustion]
+      "2":
+        unlocked: [trade, hex exhaustion]
+
+- name: Units two hexes apart share nothing
+  covers: [AG1.2, M2.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [trade]
+      "2":
+        units:
+          - { kind: Human, at: "2,0" }
+          - { kind: Human, at: "6,0" }
+        unlocked: [hex exhaustion]
+  when:
+    - { do: move, from: "0,0", to: "0,1" }
+  then:
+    tribes:
+      "1":
+        unlocked: [trade]
+      "2":
+        unlocked: [hex exhaustion]
+
+- name: A new Human placed next to another tribe's unit makes the tribes meet
+  covers: [AG1.2, U5.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [trade]
+        resources: { Birth: 2 }
+      "2":
+        units:
+          - { kind: Human, at: "1,1" }
+          - { kind: Human, at: "6,0" }
+        unlocked: [hex exhaustion]
+  when:
+    - { do: create, parents: ["0,0", "-1,0"], at: "0,1" }
+  then:
+    tribes:
+      "1":
+        unlocked: [trade, hex exhaustion]
+      "2":
+        unlocked: [trade, hex exhaustion]
+
+- name: A unit that escapes next to a third tribe's unit makes those tribes meet
+  covers: [AG1.2, C3.1]
+  given:
+    players: 3
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [Warrior]
+        strength: 2
+        resources: { Opportunity: 1, Skill: 1, Morale: 1 }
+      "2":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+        unlocked: [Warrior]
+      "3":
+        units:
+          - { kind: Human, at: "4,0" }
+          - { kind: Human, at: "5,0" }
+        unlocked: [hex exhaustion]
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+  then:
+    tribes:
+      "1":
+        unlocked: [Warrior]
+      "2":
+        unlocked: [hex exhaustion, Warrior]
+        units:
+          - { kind: Human, at: "3,0", tapped: true }
+      "3":
+        unlocked: [hex exhaustion, Warrior]

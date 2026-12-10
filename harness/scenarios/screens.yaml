@@ -1,0 +1,117 @@
+- name: A logged-in player who opens the site sees the lobby
+  covers: [UI3.1]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: open_site, as: Ann }
+  then:
+    screen:
+      Ann: lobby
+
+- name: A player in a room that waits for players sees the waiting room
+  covers: [UI3.1]
+  given:
+    accounts:
+      - { name: Ann }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann] }
+  when:
+    - { do: open_site, as: Ann }
+  then:
+    screen:
+      Ann: waiting_room
+
+- name: A player continuing a saved game sees the waiting room
+  covers: [UI3.1]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: saved }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+  then:
+    screen:
+      Ann: waiting_room
+
+- name: A player in a running match sees the game screen
+  covers: [UI3.1]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: open_site, as: Ann }
+  then:
+    screen:
+      Ann: game
+
+- name: Players in the room of an ended match see the end-of-match screen
+  covers: [UI3.1]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: leave_match, as: Bob, code: ABCDEF }
+  then:
+    screen:
+      Ann: end_of_match
+
+- name: Opening a player's match history shows the match history screen
+  covers: [UI3.1]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+  when:
+    - { do: open_history, as: Ann, target: Bob }
+  then:
+    screen:
+      Ann: match_history
+
+- name: A player who is not logged in sees the account screens to sign up or log in
+  covers: [UI3.1]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: correct-horse, logged_in: false }
+  when:
+    - { do: open_site, as: Ann }
+  then:
+    screen:
+      Ann: login
+
+- name: An expired emailed link shows its own message
+  covers: [UI3.1]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: correct-horse }
+  when:
+    - { do: request_reset, as: Ann, email: ann@example.com }
+    - { do: wait, seconds: 3600 }
+    - { do: reset_password, as: Ann, link: reset, password: new-password-1 }
+  then:
+    rejected: link_expired
+    screen:
+      Ann: link_expired
+
+- name: While maintenance is on every page shows the maintenance message
+  covers: [UI3.1]
+  given:
+    maintenance: true
+    accounts:
+      - { name: Ann }
+      - { name: Bob, logged_in: false }
+  when:
+    - { do: open_site, as: Ann }
+    - { do: open_site, as: Bob }
+  then:
+    screen:
+      Ann: maintenance
+      Bob: maintenance

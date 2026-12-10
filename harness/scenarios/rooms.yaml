@@ -1,0 +1,555 @@
+- name: Creating a room without the human check is refused
+  covers: [RM1.2]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: create_room, as: Ann, public: true, size: 4, human_check: false }
+  then:
+    rejected: human_check_failed
+    screen:
+      Ann: lobby
+
+- name: A player creates a public room for 4 and waits in it
+  covers: [RM1.2, RM1.3]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: create_room, as: Ann, public: true, size: 4 }
+  then:
+    screen:
+      Ann: waiting_room
+
+- name: When the owner leaves the room, the player who joined next becomes the owner
+  covers: [RM1.3, RM1.8]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 4, players: [Ann, Bob, Cid] }
+  when:
+    - { do: leave_room, as: Ann, code: ABCDEF }
+    - { do: set_room_size, as: Bob, code: ABCDEF, size: 3 }
+  then:
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Bob, Cid], state: waiting }
+    screen:
+      Ann: lobby
+
+- name: The owner changes the size of a waiting room
+  covers: [RM1.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 4, players: [Ann, Bob] }
+  when:
+    - { do: set_room_size, as: Ann, code: ABCDEF, size: 3 }
+  then:
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob], state: waiting }
+
+- name: Only the owner can change the size of a room
+  covers: [RM1.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 4, players: [Ann, Bob] }
+  when:
+    - { do: set_room_size, as: Bob, code: ABCDEF, size: 3 }
+  then:
+    rejected: not_room_owner
+    rooms:
+      - { code: ABCDEF, size: 4 }
+
+- name: The size cannot go below the number of players in the room
+  covers: [RM1.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 4, players: [Ann, Bob, Cid] }
+  when:
+    - { do: set_room_size, as: Ann, code: ABCDEF, size: 2 }
+  then:
+    rejected: room_too_small
+    rooms:
+      - { code: ABCDEF, size: 4 }
+
+- name: Making the room as large as its players starts the asking
+  covers: [RM1.4, RM1.9]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 4, players: [Ann, Bob] }
+  when:
+    - { do: set_room_size, as: Ann, code: ABCDEF, size: 2 }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: answer_start, as: Bob, answer: "yes" }
+  then:
+    rooms:
+      - { code: ABCDEF, size: 2, state: running }
+
+- name: The size of a running room cannot be changed
+  covers: [RM1.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: set_room_size, as: Ann, code: ABCDEF, size: 3 }
+  then:
+    rejected: room_not_waiting
+
+- name: A full room cannot be joined
+  covers: [RM1.6]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+      - { name: Dee }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid] }
+  when:
+    - { do: join_room, as: Dee, code: ABCDEF }
+  then:
+    rejected: room_full
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob, Cid] }
+
+- name: A room whose match is running cannot be joined
+  covers: [RM1.6]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: join_room, as: Cid, code: ABCDEF }
+  then:
+    rejected: room_not_waiting
+
+- name: A public room is joined with its code like a private one
+  covers: [RM1.6, RM1.7]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, public: true, size: 3, players: [Ann] }
+  when:
+    - { do: join_room, as: Bob, code: ABCDEF }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: waiting }
+
+- name: A player leaves a waiting room and the others keep waiting
+  covers: [RM1.8]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 4, players: [Ann, Bob, Cid] }
+  when:
+    - { do: leave_room, as: Cid, code: ABCDEF }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: waiting }
+    screen:
+      Cid: lobby
+
+- name: A room with no players left is closed
+  covers: [RM1.8]
+  given:
+    accounts:
+      - { name: Ann }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann] }
+  when:
+    - { do: leave_room, as: Ann, code: ABCDEF }
+  then:
+    rooms:
+      - { code: ABCDEF, exists: false }
+
+- name: The match does not start until every player has accepted
+  covers: [RM1.9]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob] }
+  when:
+    - { do: join_room, as: Cid, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: answer_start, as: Cid, answer: "yes" }
+  then:
+    rooms:
+      - { code: ABCDEF, state: waiting }
+    screen:
+      Ann: waiting_room
+
+- name: A full room of 3 starts when all 3 accept
+  covers: [RM1.9]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob] }
+  when:
+    - { do: join_room, as: Cid, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: answer_start, as: Bob, answer: "yes" }
+    - { do: answer_start, as: Cid, answer: "yes" }
+  then:
+    rooms:
+      - { code: ABCDEF, state: running }
+    screen:
+      Ann: game
+      Bob: game
+      Cid: game
+
+- name: A player who declines is removed and the others keep waiting
+  covers: [RM1.10]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob] }
+  when:
+    - { do: join_room, as: Cid, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: answer_start, as: Bob, answer: "no" }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann, Cid], state: waiting }
+    screen:
+      Bob: lobby
+
+- name: A decline ends the asking at once
+  covers: [RM1.10]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob] }
+  when:
+    - { do: join_room, as: Cid, code: ABCDEF }
+    - { do: answer_start, as: Bob, answer: "no" }
+    - { do: answer_start, as: Cid, answer: "yes" }
+  then:
+    rejected: no_question_open
+
+- name: A player who declined cannot join again within 2 minutes
+  covers: [RM1.10]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann] }
+  when:
+    - { do: join_room, as: Bob, code: ABCDEF }
+    - { do: answer_start, as: Bob, answer: "no" }
+    - { do: wait, seconds: 119 }
+    - { do: join_room, as: Bob, code: ABCDEF }
+  then:
+    rejected: rejoin_wait
+    rooms:
+      - { code: ABCDEF, players: [Ann] }
+
+- name: A player who declined can join again after 2 minutes
+  covers: [RM1.10]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob] }
+  when:
+    - { do: join_room, as: Cid, code: ABCDEF }
+    - { do: answer_start, as: Cid, answer: "no" }
+    - { do: wait, seconds: 120 }
+    - { do: join_room, as: Cid, code: ABCDEF }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob, Cid], state: waiting }
+
+- name: Players who do not accept within 20 seconds are removed
+  covers: [RM1.10]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob] }
+  when:
+    - { do: join_room, as: Cid, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: wait, seconds: 20 }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann], state: waiting }
+    screen:
+      Bob: lobby
+      Cid: lobby
+
+- name: A player who did not answer cannot join again within 2 minutes
+  covers: [RM1.10]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann] }
+  when:
+    - { do: join_room, as: Bob, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: wait, seconds: 20 }
+    - { do: join_room, as: Bob, code: ABCDEF }
+  then:
+    rejected: rejoin_wait
+
+- name: A player who leaves during the asking ends it and can join again at once
+  covers: [RM1.10]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob] }
+  when:
+    - { do: join_room, as: Cid, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: leave_room, as: Cid, code: ABCDEF }
+    - { do: join_room, as: Cid, code: ABCDEF }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob, Cid], state: waiting }
+
+- name: Making the room larger during the asking ends it
+  covers: [RM1.10, RM1.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann] }
+  when:
+    - { do: join_room, as: Bob, code: ABCDEF }
+    - { do: set_room_size, as: Ann, code: ABCDEF, size: 3 }
+    - { do: answer_start, as: Bob, answer: "yes" }
+  then:
+    rejected: no_question_open
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob], state: waiting }
+
+- name: A player whose connection to a waiting room is closed for 10 seconds is removed
+  covers: [RM1.11]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob] }
+  when:
+    - { do: disconnect, as: Bob }
+    - { do: wait, seconds: 10 }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann], state: waiting }
+
+- name: A page refresh within 10 seconds keeps the player's place
+  covers: [RM1.11]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob] }
+  when:
+    - { do: disconnect, as: Bob }
+    - { do: wait, seconds: 9 }
+    - { do: connect, as: Bob }
+    - { do: wait, seconds: 5 }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: waiting }
+    screen:
+      Bob: waiting_room
+
+- name: A player removed for a closed connection ends the asking without a rejoin wait
+  covers: [RM1.10, RM1.11]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann] }
+  when:
+    - { do: join_room, as: Bob, code: ABCDEF }
+    - { do: disconnect, as: Bob }
+    - { do: wait, seconds: 10 }
+    - { do: connect, as: Bob }
+    - { do: join_room, as: Bob, code: ABCDEF }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: waiting }
+
+- name: A player with 3 unfinished matches cannot create a room
+  covers: [RM1.12]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [SAVEDA, SAVEDB, SAVEDC] }
+      - { name: Bob }
+    rooms:
+      - { code: SAVEDA, players: [Ann, Bob], state: saved }
+      - { code: SAVEDB, players: [Ann, Bob], state: saved }
+      - { code: SAVEDC, players: [Ann, Bob], state: saved }
+  when:
+    - { do: create_room, as: Ann, public: false, size: 2 }
+  then:
+    rejected: too_many_unfinished_matches
+    screen:
+      Ann: lobby
+
+- name: A player with 3 unfinished matches cannot join a room
+  covers: [RM1.12]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [SAVEDA, SAVEDB] }
+      - { name: Bob }
+      - { name: Cid }
+      - { name: Dee }
+    rooms:
+      - { code: SAVEDA, players: [Ann, Bob], state: saved }
+      - { code: SAVEDB, players: [Ann, Bob], state: saved }
+      - { code: RUNNIN, players: [Ann, Cid], state: running }
+      - { code: ABCDEF, size: 2, players: [Dee] }
+  when:
+    - { do: join_room, as: Ann, code: ABCDEF }
+  then:
+    rejected: too_many_unfinished_matches
+    rooms:
+      - { code: ABCDEF, players: [Dee] }
+
+- name: A player with 2 saved games can still create a room
+  covers: [RM1.12, RM2.1]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [SAVEDA, SAVEDB] }
+      - { name: Bob }
+    rooms:
+      - { code: SAVEDA, players: [Ann, Bob], state: saved }
+      - { code: SAVEDB, players: [Ann, Bob], state: saved }
+  when:
+    - { do: create_room, as: Ann, public: false, size: 2 }
+  then:
+    screen:
+      Ann: waiting_room
+
+- name: A player waiting in a room cannot join another
+  covers: [RM2.1]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann] }
+      - { code: GHJKMN, size: 3, players: [Bob] }
+  when:
+    - { do: join_room, as: Ann, code: GHJKMN }
+  then:
+    rejected: already_busy
+    rooms:
+      - { code: ABCDEF, players: [Ann] }
+      - { code: GHJKMN, players: [Bob] }
+
+- name: A player waiting in a room cannot create another
+  covers: [RM2.1]
+  given:
+    accounts:
+      - { name: Ann }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann] }
+  when:
+    - { do: create_room, as: Ann, public: false, size: 2 }
+  then:
+    rejected: already_busy
+
+- name: A player in a running match cannot join a room
+  covers: [RM2.1]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+      - { code: GHJKMN, size: 3, players: [Cid] }
+  when:
+    - { do: join_room, as: Ann, code: GHJKMN }
+  then:
+    rejected: already_busy
+    rooms:
+      - { code: GHJKMN, players: [Cid] }
+
+- name: A player waiting to continue a saved game cannot join another room
+  covers: [RM2.1]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [SAVEDA] }
+      - { name: Bob, saved_games: [SAVEDA] }
+      - { name: Cid }
+    rooms:
+      - { code: SAVEDA, players: [Ann, Bob], state: saved }
+      - { code: GHJKMN, size: 3, players: [Cid] }
+  when:
+    - { do: continue_game, as: Ann, code: SAVEDA }
+    - { do: join_room, as: Ann, code: GHJKMN }
+  then:
+    rejected: already_busy
+
+- name: After a match ends its players can join another room, which takes them out of the old one
+  covers: [RM2.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: ended }
+      - { code: GHJKMN, size: 3, players: [Cid] }
+  when:
+    - { do: join_room, as: Ann, code: GHJKMN }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Bob], state: ended }
+      - { code: GHJKMN, players: [Cid, Ann], state: waiting }

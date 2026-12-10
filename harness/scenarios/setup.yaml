@@ -1,0 +1,74 @@
+- name: A new match of 2 players gives each tribe its starting values
+  covers: [S1.1, S3.1, T2.1]
+  given:
+    players: 2
+    seed: 7
+  then:
+    tribes:
+      "2":
+        food: 3
+        health: 8
+        resources: { Production: 1 }
+        strength: 0
+        experience: 0
+        craft: 0
+        victory_points: 0
+        action_count: 2
+        influence_count: 1
+        food_limit: 6
+        health_limit: 8
+        resource_limit: 6
+        upkeep_level: 0
+        age: 0
+
+- name: A new match can have 3 players
+  covers: [S1.1]
+  given:
+    players: 3
+    seed: 8
+  then:
+    tribes:
+      "3":
+        food: 3
+        action_count: 2
+
+- name: A new match can have 4 players
+  covers: [S1.1]
+  given:
+    players: 4
+    seed: 9
+  then:
+    tribes:
+      "4":
+        food: 3
+        action_count: 2
+
+- name: Turns follow the same order in every round
+  covers: [S1.2, T1.1]
+  given:
+    players: 3
+    seed: 3
+  when:
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+    - { do: end_turn, by: 3 }
+    - { do: end_turn, by: 1 }
+  then:
+    round: 2
+    turn: 2
+
+- name: The age 0 deck is in play with its top 3 cards in the card row
+  covers: [S4.1, S4.2]
+  given:
+    seed: 11
+  then:
+    deck_in_play: 0
+    cards_taken: 0
+    decks:
+      "0": { left: 18 }
+      "1": { left: 22 }
+      "2": { left: 22 }
+      "3": { left: 22 }
+      "4": { left: 22 }
+      "5": { left: 22 }
+      "6": { left: 21 }

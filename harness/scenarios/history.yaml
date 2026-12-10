@@ -1,0 +1,232 @@
+- name: A match that ends at the end of the game gets a match record
+  covers: [HI1.1, HI1.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        match:
+          round: 40
+          turn: 1
+          deck_in_play: 6
+          card_row: [113, 117]
+          decks:
+            "6": [121]
+          tribes:
+            "1": { victory_points: 5 }
+            "2": { victory_points: 3 }
+  when:
+    - { do: take_card, as: Ann, card: 113 }
+    - { do: end_turn, as: Ann }
+    - { do: end_turn, as: Bob }
+  then:
+    rooms:
+      - code: ABCDEF
+        state: ended
+        match: { game_over: true, winners: [1] }
+    records:
+      - { room: ABCDEF, places: [Ann, Bob], results: [won, lost], points: [5, 3] }
+    screen:
+      Ann: end_of_match
+      Bob: end_of_match
+
+- name: Tied players share the win and the place in the match record
+  covers: [HI1.3]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        match:
+          round: 40
+          turn: 1
+          deck_in_play: 6
+          card_row: [113, 117]
+          decks:
+            "6": [121]
+          tribes:
+            "1": { victory_points: 4 }
+            "2": { victory_points: 4 }
+  when:
+    - { do: take_card, as: Ann, card: 113 }
+    - { do: end_turn, as: Ann }
+    - { do: end_turn, as: Bob }
+  then:
+    rooms:
+      - code: ABCDEF
+        match: { winners: [1, 2] }
+    records:
+      - { room: ABCDEF, results: [won, won], points: [4, 4] }
+
+- name: A match that ends because one player is left gets a match record
+  covers: [HI1.1]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: leave_match, as: Ann, code: ABCDEF }
+  then:
+    records:
+      - { room: ABCDEF, places: [Bob, Ann], results: [won, left] }
+
+- name: Players who left come after those who stayed, the first to leave last
+  covers: [HI1.3]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+      - { name: Dee }
+    rooms:
+      - code: ABCDEF
+        size: 4
+        players: [Ann, Bob, Cid, Dee]
+        state: running
+        match:
+          players: 4
+          tribes:
+            "1": { victory_points: 1 }
+            "2": { victory_points: 9 }
+            "3": { victory_points: 6 }
+            "4": { victory_points: 2 }
+  when:
+    - { do: leave_match, as: Cid, code: ABCDEF }
+    - { do: leave_match, as: Bob, code: ABCDEF }
+    - { do: leave_match, as: Dee, code: ABCDEF }
+  then:
+    records:
+      - room: ABCDEF
+        places: [Ann, Dee, Bob, Cid]
+        results: [won, left, left, left]
+        points: [1, 2, 9, 6]
+
+- name: A player who left is recorded with the values they had when they left
+  covers: [HI1.3, HI1.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        match:
+          hexes:
+            - { at: "0,0", hex: 2 }
+            - { at: "0,1", hex: 5 }
+            - { at: "3,0", hex: 4 }
+            - { at: "4,0", hex: 23 }
+          tribes:
+            "1":
+              units:
+                - { kind: Human, at: "0,0" }
+            "2":
+              victory_points: 2
+              units:
+                - { kind: Human, at: "3,0" }
+                - { kind: Human, at: "4,0" }
+              settlements:
+                - { level: settlement, at: "0,1" }
+  when:
+    - { do: leave_match, as: Bob, code: ABCDEF }
+  then:
+    records:
+      - { room: ABCDEF, places: [Ann, Bob], results: [won, left], points: [0, 3] }
+
+- name: A match history lists the player's matches newest first
+  covers: [HI2.1]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [AAAAAA, BBBBBB] }
+      - { name: Bob, saved_games: [AAAAAA, BBBBBB] }
+    rooms:
+      - { code: AAAAAA, players: [Ann, Bob], state: saved }
+      - { code: BBBBBB, players: [Ann, Bob], state: saved }
+  when:
+    - { do: leave_match, as: Bob, code: AAAAAA }
+    - { do: wait, seconds: 60 }
+    - { do: leave_match, as: Bob, code: BBBBBB }
+    - { do: open_history, as: Ann, target: Ann }
+  then:
+    history:
+      Ann: [BBBBBB, AAAAAA]
+      Bob: [BBBBBB, AAAAAA]
+    screen:
+      Ann: match_history
+
+- name: Anyone can see a player's match history without logging in
+  covers: [HI2.3]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Zed, logged_in: false }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: leave_match, as: Bob, code: ABCDEF }
+    - { do: open_history, as: Zed, target: Ann }
+  then:
+    history:
+      Ann: [ABCDEF]
+    screen:
+      Zed: match_history
+
+- name: A guest user's match history stays when they sign up
+  covers: [HI2.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: leave_match, as: Bob, code: ABCDEF }
+    - { do: sign_up, as: Ann, email: ann@example.com, password: correct-horse }
+  then:
+    accounts:
+      - { name: Ann, registered: true }
+    history:
+      Ann: [ABCDEF]
+
+- name: A match record shows a player's current username
+  covers: [HI1.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: leave_match, as: Bob, code: ABCDEF }
+    - { do: change_username, as: Ann, username: Amy }
+  then:
+    records:
+      - { room: ABCDEF, places: [Amy, Bob] }
+
+- name: A match record shows a deleted account as Deleted player
+  covers: [HI1.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob, registered: true, email: bob@example.com, email_confirmed: true, password: correct-horse }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: leave_match, as: Ann, code: ABCDEF }
+    - { do: delete_account, as: Bob, password: correct-horse }
+  then:
+    records:
+      - { room: ABCDEF, places: [Deleted player, Ann], results: [won, left] }

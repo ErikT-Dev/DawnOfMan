@@ -427,3 +427,76 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   15 everything must pass and nothing may be unmeasured.
 - **Where:** `docs/plan/README.md` ("How scenarios become required"), the phase files, phase 01
   item 3.
+
+## Q22. Readings chosen while writing the scenarios of every phase
+
+- **From:** writing the 41 scenario files before phase 01 (2026-12-10).
+- **Question:** writing 777 scenarios met points the spec and `HARNESS.md` leave open. Each is
+  settled below by the reading the scenarios use; a reading the owner disagrees with is changed in
+  the spec first, then in the scenarios.
+- **Solution, the harness format:**
+  - A new reason code `cannot_exhaust` refuses exhausting a hex with a settlement (W4.3); no
+    existing code fitted.
+  - In a room's `match`, the order of `rooms[].players` is the seat order (RM1.13, RM3.1, RM4.3,
+    RM6.1).
+  - `then.screen` names the screens `lobby`, `waiting_room`, `game`, `end_of_match`,
+    `match_history`, `login`, `maintenance` and `link_expired` (UI3.1).
+  - An option of a "Choose one:" tech is named in `choices` by its effect text as printed; a pick
+    of Gathering by the copied tech's name (D6.3, D7.5, D7.26).
+  - `given.time_bank` is the bank as it stands, with the turn's `clock` already taken off (TL1.4,
+    TL2.2); `given.influence` may be above the Influence count (D4.1).
+  - A room's `match` in `then` may hold `away` and a tribe's `left` (AC1.14, AC1.15); `delivered`
+    is what an account received from others during the scenario (RM5.2, RM5.3); `emails` and
+    `online` are compared as whole lists (AC1.4, AC3.1).
+  - A letter outside A to Z is sent as a `raw` message, since step text is ASCII (AC2.1).
+- **Solution, reason codes for cases the table does not name:** a forage that cannot be paid gets
+  `cannot_pay` (W1.2); a hex not connected to the tribe gets `not_neighbouring` (W4.1); a
+  once-only tech used again gets `limit_reached` (D7.2, D7.4, D7.26, D7.27); a "Choose one:" tech
+  discovered without its choice, an escape that bends while a straight line is free, a longer
+  escape than the techs allow and rebuilding a level never lost get `invalid_choice` (D6.3, C3.2,
+  C3.6, ST5.1); the attacker acting during a pending escape gets `not_your_turn` (TL2.1); a step
+  at or after the deadline gets `out_of_time` (TL3.3); a guest changing their email address gets
+  `not_registered` (AC1.10); an expired login gets `not_logged_in` (AC1.14); an expired replay
+  gets `room_not_found` (RM6.2); a reconnected player answering a vote they were not asked gets
+  `no_question_open` (SV1.2). A step without the site's secret (RM9.1, RM10.1) is checked only
+  for changing nothing.
+- **Solution, rules:**
+  - A Leader is tapped after attacking, so a second attack is `unit_tapped`; moving and then
+    attacking is allowed (C2.2, C2.6).
+  - A recovered exhaustion counter may be any tribe's and goes back to its owner (W4.4); the list
+    of tribes traded with clears at the end of the trading tribe's turn (TR1.4); a Warrior does
+    not count for trade range (TR1.2).
+  - An escape that lands next to a third tribe's unit makes those two tribes meet (AG1.2).
+  - A raised count shows from the next morning (TB4.5, W3.1).
+  - With Watch Tower the owner chooses an escape of 2 or 3 hexes, and gains 1 Opportunity either
+    way; with Planning the owner chooses the direction even when the straight line is free (C3.6).
+  - Discovering needs 2 techs while 2 or more are left (D5.2); a card drawn by D7.27 does not
+    count as taken and leaves the row as it is.
+  - Taking a settlement of a level the attacker already has destroys it instead (ST4.1); with
+    Permanent Home the settlement's hex is no longer a food hex (D7.25); on a Production-type
+    Plenty hex "instead" replaces only the extra resource (E1.6); a city alone does not count as
+    having a village for the Influence count but keeps the village's craft (TB4.3, TB7.3, ST3.4).
+  - The Easy going free move is once per player per turn (E1.5).
+  - A continued match's other players come back through `continue_game` (SV3.1); a saved room's
+    60 days start at `now` when given as `saved` (SV2.3); a leaving player's held cards are
+    discarded before their complete cards (SV4.2); a player who left still gets the room chat and
+    sees the end of the match (SV4.6); the 5 minutes of SV1.7 start when the last player went
+    away; shared places are listed in seat order (HI1.3).
+  - An address of 242 characters before the "@" is valid, since only the 254-character limit is
+    in AC1.3; given counts of username and icon changes expire after their windows (AC2.4,
+    AC2.6); `token: other` acts as the token's owner (AC-04, RM8.2).
+- **Left without a scenario, to be settled when its phase is built:** which tech pays for a second
+  move when two apply (D7.15, D7.22: the scenario works either way); which of losing a unit and
+  escaping comes first when an attack takes Health to 0 (C2.5, TB3.3); which of Strength and the
+  conquest cost is checked first (C4.1, C2.3); the reason codes for domesticating the wrong hex
+  type (ST6.1, ST6.2), for Water Carrying without a settlement (D7.25) and for a guest logging in
+  to another account (AC1.5); whether a room asks again on its own after 00:00 UTC (RM7.4); how
+  far "back toward the attacker" reaches (C3.2). The event deck reshuffle (E1.3) is checked by the
+  invariant `event-cards-conserved`.
+- **Also:** the rules no scenario can test are proposed to the owner in `coverage-exceptions.yaml`,
+  each with `approved` empty until the owner approves it (Q7): the island and data rules (S2,
+  S4.3, M1, D1.1), what screens show (UI1, UI2, SV1.5, SV3.2, HI2.2), the privacy notice and email
+  privacy (AC4.1, AC1.8), and room codes, turn order and chat saving (RM1.5, RM1.13, RM5.7).
+- **Where:** `harness/scenarios/` (41 files), `harness/required.yaml`,
+  `harness/coverage-exceptions.yaml`, `harness/HARNESS.md` (`cannot_exhaust`), `kit.json`
+  (`harness.ruleSpecs`).

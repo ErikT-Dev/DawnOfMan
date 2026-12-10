@@ -1,0 +1,96 @@
+- name: A unit cannot move onto a face-down hex
+  covers: [M3.1, U4.3]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12, face_down: true }
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,1", hex: 5, face_down: true }
+      - { at: "1,-1", hex: 19, face_down: true }
+      - { at: "4,0", hex: 23 }
+      - { at: "5,0", hex: 4 }
+    tribes: &units
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+      "2":
+        units:
+          - { kind: Human, at: "4,0" }
+          - { kind: Human, at: "5,0" }
+  when:
+    - { do: move, from: "0,0", to: "1,0" }
+  then:
+    rejected: hex_face_down
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+        action: 2
+
+- name: A unit cannot move to a hex that is not its neighbour
+  covers: [M2.1, U4.1]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: move, from: "-1,0", to: "1,-1" }
+  then:
+    rejected: not_neighbouring
+
+- name: The open sea around the island can never be entered
+  covers: [M1.6]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [crossing the sea]
+      "2":
+        units:
+          - { kind: Human, at: "4,0" }
+  when:
+    - { do: move, from: "-1,0", to: "-2,0" }
+  then:
+    rejected: cannot_enter
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+
+- name: A hex turned face up by scouting stays face up for every player
+  covers: [M3.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: scout, unit: "0,0", reveal: ["1,0", "1,-1"] }
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+  then:
+    hexes:
+      - { at: "1,0", face_down: false }
+      - { at: "1,-1", face_down: false }
+    view:
+      "2":
+        hexes:
+          - { at: "1,0", land: Meadows, forage: Food }
+          - { at: "1,-1", land: Shrublands, forage: Culture }
+
+- name: Every player sees where the face-down hexes lie but nothing else about them
+  covers: [M3.3, V2.1]
+  given:
+    hexes: *map
+    tribes: *units
+  then:
+    view:
+      "1":
+        hexes:
+          - { at: "1,0", face_down: true, land: hidden, forage: hidden }
+          - { at: "0,1", face_down: true, land: hidden, forage: hidden }
+      "2":
+        hexes:
+          - { at: "1,0", face_down: true, land: hidden, forage: hidden }

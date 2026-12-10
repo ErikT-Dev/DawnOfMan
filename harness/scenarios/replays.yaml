@@ -1,0 +1,78 @@
+- name: The people who run the site export the replay record of a running match
+  covers: [RM6.1]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        match:
+          seed: 42
+          hexes:
+            - { at: "0,0", hex: 2 }
+            - { at: "1,0", hex: 12 }
+            - { at: "3,0", hex: 4 }
+          tribes:
+            "1":
+              units:
+                - { kind: Human, at: "0,0" }
+            "2":
+              units:
+                - { kind: Human, at: "3,0" }
+  when:
+    - { do: move, as: Ann, from: "0,0", to: "1,0" }
+    - { do: export_replay, code: ABCDEF, secret: true }
+  then:
+    log: [move]
+
+- name: The replay record of a match is kept for 30 days after it ended, apart from the room
+  covers: [RM6.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: ended }
+  when:
+    - { do: leave_room, as: Ann, code: ABCDEF }
+    - { do: leave_room, as: Bob, code: ABCDEF }
+    - { do: wait, seconds: 2591999 }
+    - { do: export_replay, code: ABCDEF, secret: true }
+  then:
+    rooms:
+      - { code: ABCDEF, exists: false }
+
+- name: The replay record of a match is deleted 30 days after it ended
+  covers: [RM6.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: ended }
+  when:
+    - { do: wait, seconds: 2592000 }
+    - { do: run_daily_cleanup }
+    - { do: export_replay, code: ABCDEF, secret: true }
+  then:
+    rejected: room_not_found
+
+- name: A saved game that expires is deleted with its replay record
+  covers: [RM6.2]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [SAVEDA] }
+      - { name: Bob, saved_games: [SAVEDA] }
+    rooms:
+      - { code: SAVEDA, size: 2, players: [Ann, Bob], state: saved }
+  when:
+    - { do: wait, seconds: 5270400 }
+    - { do: run_daily_cleanup }
+    - { do: export_replay, code: SAVEDA, secret: true }
+  then:
+    rejected: room_not_found
+    rooms:
+      - { code: SAVEDA, exists: false }

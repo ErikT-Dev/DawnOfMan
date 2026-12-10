@@ -1,0 +1,322 @@
+- name: Moving costs 1 Action
+  covers: [A1.4, U4.1]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 26 }
+      - { at: "3,0", hex: 23 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,1", hex: 5 }
+      - { at: "1,-1", hex: 19 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    events: &calm [Empty, Empty, Empty]
+    tribes:
+      "1":
+        units: &pair
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+      "2": &other
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        food: 6
+  when:
+    - { do: move, from: "0,0", to: "0,1" }
+  then:
+    tribes:
+      "1":
+        action: 1
+        units:
+          - { kind: Human, at: "0,1" }
+
+- name: Foraging costs no Action and taps the unit
+  covers: [A1.4, W1.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+      "2": *other
+  when:
+    - { do: forage, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        food: 6
+        action: 2
+        units:
+          - { kind: Human, at: "0,0", tapped: true }
+
+- name: Hunting costs 1 Action and taps the unit
+  covers: [A1.4, C5.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+      "2": *other
+  when:
+    - { do: hunt, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        food: 4
+        action: 1
+        units:
+          - { kind: Human, at: "1,0", tapped: true }
+
+- name: Training costs 1 Action, 1 Influence, 1 Production, 1 Birth and 3 Morale
+  covers: [A1.4, U7.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        unlocked: [Warrior]
+        resources: { Production: 1, Birth: 1, Morale: 3, Culture: 1 }
+      "2": *other
+  when:
+    - { do: train, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        action: 1
+        influence: 0
+        resources: { Culture: 1 }
+        units:
+          - { kind: Warrior, at: "0,0" }
+
+- name: An attack costs 2 Action, 1 Opportunity, 1 Skill and 1 Morale
+  covers: [A1.4, C2.4]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [Warrior]
+        strength: 1
+        resources: { Production: 1, Opportunity: 1, Skill: 1, Morale: 1 }
+      "2":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+  then:
+    tribes:
+      "1":
+        action: 0
+        resources: { Production: 1 }
+
+- name: Taking a discovery card costs 1 Influence
+  covers: [A1.4, D2.1]
+  given:
+    hexes: *map
+    events: *calm
+    card_row: [1, 2, 3]
+    tribes:
+      "1":
+        units: *pair
+      "2": *other
+  when:
+    - { do: take_card, card: 1 }
+  then:
+    tribes:
+      "1":
+        influence: 0
+        cards:
+          - { card: 1 }
+
+- name: Stealing a discovery card costs 3 Influence plus the Influence its owner left unspent
+  covers: [A1.4, D4.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        influence: 4
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        cards:
+          - { card: 5 }
+        unspent_influence: 1
+  when:
+    - { do: steal_card, card: 5 }
+  then:
+    tribes:
+      "1":
+        influence: 0
+        cards:
+          - { card: 5 }
+
+- name: Discovering costs 1 Idea and 1 Action and discovers 2 techs
+  covers: [A1.4, D5.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        cards:
+          - { card: 1 }
+        resources: { Production: 1, Idea: 1 }
+      "2": *other
+  when:
+    - { do: discover, techs: [Scanning Nature, Curiosity] }
+  then:
+    tribes:
+      "1":
+        action: 1
+        resources: { Production: 1 }
+        cards:
+          - { card: 1, discovered: [Scanning Nature, Curiosity] }
+
+- name: Mastering costs 1 Action and 1 Production and gives 2 craft
+  covers: [A1.4, A2.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        cards:
+          - { card: 13, discovered: [Wood Hut] }
+        resources: { Production: 1, Culture: 1 }
+      "2": *other
+  when:
+    - { do: master, tech: Wood Hut }
+  then:
+    tribes:
+      "1":
+        action: 1
+        craft: 2
+        resources: { Culture: 1 }
+        cards:
+          - { card: 13, discovered: [Wood Hut], mastered: [Wood Hut] }
+
+- name: Exhausting costs 1 Action and 1 Opportunity plus 1 for every counter the tribe has on the map
+  covers: [A1.4, W4.1]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "-1,0", hex: 16, exhausted_by: 1 }
+      - { at: "0,1", hex: 5 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        unlocked: [hex exhaustion]
+        resources: { Production: 1, Opportunity: 2 }
+      "2": *other
+  when:
+    - { do: exhaust, at: "0,1" }
+  then:
+    tribes:
+      "1":
+        action: 1
+        resources: { Production: 1 }
+    hexes:
+      - { at: "0,1", exhausted_by: 1 }
+
+- name: Recovering costs 1 Influence and 2 Culture
+  covers: [A1.4, W4.4]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "0,1", hex: 5, exhausted_by: 1 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        unlocked: [hex recovery]
+        resources: { Production: 1, Culture: 2 }
+      "2": *other
+  when:
+    - { do: recover, at: "0,1" }
+  then:
+    tribes:
+      "1":
+        influence: 0
+        action: 2
+        resources: { Production: 1 }
+    hexes:
+      - { at: "0,1", recovered: true }
+
+- name: A trade for Food costs 1 Action and no Influence
+  covers: [A1.4, TR1.4, TR1.5]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        unlocked: [trade]
+      "2":
+        units:
+          - { kind: Human, at: "2,0" }
+          - { kind: Human, at: "6,0" }
+  when:
+    - { do: trade, with: 2, gain: Food }
+  then:
+    tribes:
+      "1":
+        food: 4
+        action: 1
+        influence: 1
+
+- name: Spending experience costs the box's experience
+  covers: [A1.4, TB5.3]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        experience: 4
+      "2": *other
+  when:
+    - { do: spend_experience, box: 3 }
+  then:
+    tribes:
+      "1":
+        experience: 1
+        marked_boxes: [3]
+        resources: { Production: 2 }
+        action: 2
+        influence: 1
+
+- name: Turning Influence into craft costs 1 Influence for 1 craft
+  covers: [A1.4, TB6.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+      "2": *other
+  when:
+    - { do: influence_to_craft }
+  then:
+    tribes:
+      "1":
+        influence: 0
+        craft: 1
+        action: 2
+

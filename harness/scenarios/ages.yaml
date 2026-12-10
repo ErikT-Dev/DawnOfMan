@@ -1,0 +1,342 @@
+- name: A tribe's age is the highest age among its complete cards
+  covers: [AG1.1]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 5 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 3 }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1":
+        units: &two
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        complete: [1, 16, 12]
+      "2": &other
+        units:
+          - { kind: Human, at: "5,0" }
+  then:
+    tribes:
+      "1":
+        age: 2
+
+- name: A tribe with no complete card is in age 0
+  covers: [AG1.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 16, discovered: [Gathering, Container, Plant Matter] }
+      "2": *other
+  then:
+    tribes:
+      "1":
+        age: 0
+
+- name: Completing an age 3 card in age 1 takes the tribe straight to age 3 and lowers upkeep by 2
+  covers: [AG1.1, AG1.4, D6.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        complete: [16]
+        cards:
+          - { card: 44, discovered: [Glazing, Pot Decorations, Pottery] }
+      "2": *other
+  when:
+    - { do: master, card: 44 }
+  then:
+    tribes:
+      "1":
+        age: 3
+        complete: [16, 44]
+        upkeep_level: -3
+
+- name: Every age the tribe moves forward lowers the upkeep level by 1
+  covers: [AG1.4, TB7.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+          - { kind: Human, at: "1,0" }
+        complete: [16]
+      "2": *other
+  then:
+    tribes:
+      "1":
+        age: 1
+        upkeep_level: 1
+
+- name: Mastering a reached age unlocks its parts
+  covers: [AG1.2, AG1.3, A2.1, A2.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        complete: [16]
+      "2": *other
+  when:
+    - { do: master, age: 1 }
+  then:
+    tribes:
+      "1":
+        unlocked: [trade, hex exhaustion]
+        mastered_ages: [1]
+        action: 1
+        resources: {}
+        craft: 2
+
+- name: An age skipped past can still be mastered
+  covers: [AG1.2, AG1.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        complete: [44]
+      "2": *other
+  when:
+    - { do: master, age: 2 }
+  then:
+    tribes:
+      "1":
+        unlocked: [Warrior, hex recovery]
+        mastered_ages: [2]
+
+- name: An age not yet reached cannot be mastered
+  covers: [AG1.2, A2.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        complete: [16]
+      "2": *other
+  when:
+    - { do: master, age: 2 }
+  then:
+    rejected: nothing_to_master
+
+- name: An age is mastered only once
+  covers: [AG1.2, A2.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        complete: [16]
+        mastered_ages: [1]
+        unlocked: [trade, hex exhaustion]
+      "2": *other
+  when:
+    - { do: master, age: 1 }
+  then:
+    rejected: nothing_to_master
+
+- name: Mastering ages 3 and 4 unlocks settlements and the Leader
+  covers: [AG1.3, A2.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 2 }
+        complete: [121]
+      "2": *other
+  when:
+    - { do: master, age: 3 }
+    - { do: master, age: 4 }
+  then:
+    tribes:
+      "1":
+        unlocked: [settlement, Leader]
+        mastered_ages: [3, 4]
+        craft: 4
+
+- name: Mastering ages 5 and 6 unlocks villages, domestication, cities and crossing the sea
+  covers: [AG1.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 2 }
+        complete: [121]
+      "2": *other
+  when:
+    - { do: master, age: 5 }
+    - { do: master, age: 6 }
+  then:
+    tribes:
+      "1":
+        unlocked: [village, domestication, city, crossing the sea]
+        mastered_ages: [5, 6]
+
+- name: Discovering a tech that names a locked part unlocks it
+  covers: [AG1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 17 }
+      "2": *other
+  when:
+    - { do: discover, techs: [Counting, Reasoning] }
+  then:
+    tribes:
+      "1":
+        unlocked: [trade]
+        age: 0
+
+- name: A Master tech unlocks its part before it is mastered
+  covers: [AG1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 55 }
+      "2": *other
+  when:
+    - { do: discover, techs: [Ivory, Over Cliff Run] }
+  then:
+    tribes:
+      "1":
+        unlocked: [trade]
+
+- name: A Choose one tech unlocks its part whichever effect is chosen
+  covers: [AG1.2, D7.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 69 }
+      "2": *other
+  when:
+    - do: discover
+      techs: [Life on Ground, Rock Shelters]
+      choices: { Life on Ground: "Opportunity +1 Opportunity" }
+  then:
+    tribes:
+      "1":
+        unlocked: [hex recovery]
+
+- name: Mastering needs 1 Action and 1 Production
+  covers: [A2.2, A1.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Skill: 1 }
+        complete: [16]
+      "2": *other
+  when:
+    - { do: master, age: 1 }
+  then:
+    rejected: cannot_pay
+
+- name: A tech is mastered only once
+  covers: [A2.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 9, discovered: [Eating Earth], mastered: [Eating Earth] }
+      "2": *other
+  when:
+    - { do: master, tech: Eating Earth }
+  then:
+    rejected: nothing_to_master
+
+- name: A card with a Master tech needs no mastering of its own
+  covers: [A2.3, D6.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 7, discovered: [Different Sounds, Body Language, Mating Call] }
+      "2": *other
+  when:
+    - { do: master, card: 7 }
+  then:
+    rejected: nothing_to_master
+
+- name: A tech that can be mastered twice gives its effect each time
+  covers: [A2.3, D7.15]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 2 }
+        cards:
+          - { card: 31, discovered: [Stone Circle] }
+      "2": *other
+  when:
+    - { do: master, tech: Stone Circle }
+    - { do: master, tech: Stone Circle }
+    - { do: forage, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        resources: { Culture: 3 }
+        action: 0
+        craft: 4
+
+- name: A tech that can be mastered twice cannot be mastered a third time
+  covers: [A2.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 31, discovered: [Stone Circle], mastered: [Stone Circle, Stone Circle] }
+      "2": *other
+  when:
+    - { do: master, tech: Stone Circle }
+  then:
+    rejected: nothing_to_master
+
+- name: A tech with a Master again effect gives its second effect when mastered again
+  covers: [A2.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "0,0" }
+        resources: { Production: 2, Opportunity: 1 }
+        cards:
+          - { card: 40, discovered: [Earthenware] }
+      "2": *other
+  when:
+    - { do: master, tech: Earthenware }
+    - { do: master, tech: Earthenware }
+    - { do: forage, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        resources: { Skill: 2 }
+        food: 4

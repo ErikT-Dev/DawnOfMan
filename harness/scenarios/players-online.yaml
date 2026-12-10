@@ -1,0 +1,112 @@
+- name: A logged-in player with the site open is in the list of players online
+  covers: [AC3.1, AC3.2]
+  given:
+    accounts:
+      - { name: Ann, icon: { picture: wolf-head, color: "#ffffff", background: "#1a1a1a" } }
+  when:
+    - { do: open_site, as: Ann }
+  then:
+    online:
+      - { name: Ann, status: online }
+
+- name: A player who is not logged in sees the list but is not in it
+  covers: [AC3.1]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob, registered: true, password: hunter-gatherer, logged_in: false }
+  when:
+    - { do: open_site, as: Ann }
+    - { do: open_site, as: Bob }
+  then:
+    online:
+      - { name: Ann, status: online }
+
+- name: A player in a running match shows as in a match
+  covers: [AC3.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: open_site, as: Ann }
+    - { do: open_site, as: Bob }
+    - { do: open_site, as: Cid }
+  then:
+    online:
+      - { name: Ann, status: in_a_match }
+      - { name: Bob, status: in_a_match }
+      - { name: Cid, status: online }
+
+- name: A player waiting in a room shows as online
+  covers: [AC3.2]
+  given:
+    accounts:
+      - { name: Ann }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann], state: waiting }
+  when:
+    - { do: open_site, as: Ann }
+  then:
+    online:
+      - { name: Ann, status: online }
+
+- name: A player who left their running match shows as online
+  covers: [AC3.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running }
+  when:
+    - { do: open_site, as: Ann }
+    - { do: leave_match, as: Ann, code: ABCDEF }
+  then:
+    online:
+      - { name: Ann, status: online }
+
+- name: A player who closes the site leaves the list
+  covers: [AC3.1]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+  when:
+    - { do: open_site, as: Ann }
+    - { do: open_site, as: Bob }
+    - { do: disconnect, as: Ann }
+  then:
+    online:
+      - { name: Bob, status: online }
+
+- name: A player with the site open in another tab stays in the list
+  covers: [AC3.1]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: open_site, as: Ann, tab: 1 }
+    - { do: open_site, as: Ann, tab: 2 }
+    - { do: disconnect, as: Ann, tab: 1 }
+  then:
+    online:
+      - { name: Ann, status: online }
+
+- name: A player who logs out leaves the list
+  covers: [AC3.1]
+  given:
+    accounts:
+      - { name: Ann, registered: true, password: hunter-gatherer }
+      - { name: Bob }
+  when:
+    - { do: open_site, as: Ann }
+    - { do: open_site, as: Bob }
+    - { do: log_out, as: Ann }
+  then:
+    online:
+      - { name: Bob, status: online }

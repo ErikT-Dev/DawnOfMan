@@ -1,0 +1,120 @@
+- name: The upkeep level counts units beyond the first 2, Warriors, a Leader and Strength
+  covers: [TB7.1]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 12 }
+      - { at: "0,1", hex: 5 }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1":
+        units: &four
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+          - { kind: Warrior, at: "1,0" }
+          - { kind: Leader, at: "0,1" }
+        strength: 8
+      "2": &other
+        units:
+          - { kind: Human, at: "5,0" }
+  then:
+    tribes:
+      "1":
+        upkeep_level: 10
+
+- name: Two units cost no upkeep
+  covers: [TB7.1, TB7.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 6
+      "2": *other
+  when:
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        upkeep_level: 0
+        food: 2
+
+- name: Upkeep level 10 costs 3 Food and 1 Culture
+  covers: [TB7.4, T5.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *four
+        strength: 8
+        food: 6
+        health: 8
+        resources: { Production: 1, Culture: 1 }
+      "2": *other
+  when:
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        food: 0
+        health: 3
+        resources: { Production: 1 }
+
+- name: Culture of the upkeep that cannot be paid costs 1 Health
+  covers: [TB7.4, T5.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *four
+        strength: 8
+        food: 6
+        health: 8
+        resources: { Production: 1 }
+      "2": *other
+  when:
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        food: 0
+        health: 2
+
+- name: Upkeep level 5 costs 2 Food
+  covers: [TB7.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+          - { kind: Human, at: "1,0" }
+        strength: 12
+        food: 6
+      "2": *other
+  when:
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        upkeep_level: 5
+        food: 0
+        health: 6
+
+- name: The upkeep level is never above 16
+  covers: [TB7.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *four
+        strength: 40
+      "2": *other
+  then:
+    tribes:
+      "1":
+        upkeep_level: 16

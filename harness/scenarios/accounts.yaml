@@ -1,0 +1,1029 @@
+- name: A player who is not logged in becomes a guest user by choosing a username
+  covers: [AC1.1, AC1.2, AC1.12]
+  when:
+    - { do: make_guest, username: Ann }
+  then:
+    accounts:
+      - { name: Ann, registered: false, logged_in: true }
+
+- name: A guest user is not made without the human check
+  covers: [AC1.2, AC1.12]
+  when:
+    - { do: make_guest, username: Ann, human_check: false }
+  then:
+    rejected: human_check_failed
+    accounts:
+      - { name: Ann, exists: false }
+
+- name: A guest user cannot take a username that is in use
+  covers: [AC1.1, AC1.2]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: make_guest, username: ann }
+  then:
+    rejected: username_taken
+
+- name: A guest user signs up and keeps their seat in a running match
+  covers: [AC1.1, AC1.3, AC1.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: sign_up, as: Ann, email: ann@example.com, password: hunter-gatherer }
+  then:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: false, logged_in: true }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: running }
+    emails:
+      - { to: ann@example.com, kind: confirm }
+
+- name: A guest user signs up during a match and keeps their saved games
+  covers: [AC1.3]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [GHIJKL] }
+  when:
+    - { do: sign_up, as: Ann, email: ann@example.com, password: hunter-gatherer }
+  then:
+    accounts:
+      - { name: Ann, registered: true, saved_games: [GHIJKL] }
+
+- name: A username changed at signup does not count as a change
+  covers: [AC1.3, AC2.4]
+  given:
+    accounts:
+      - { name: Ann, username_changes: 4 }
+  when:
+    - { do: sign_up, as: Ann, email: ann@example.com, password: hunter-gatherer, username: Anna }
+  then:
+    accounts:
+      - { name: Anna, registered: true, username_changes: 4 }
+
+- name: A player who is not logged in signs up directly as a registered user
+  covers: [AC1.3]
+  when:
+    - { do: sign_up, email: cid@example.com, password: hunter-gatherer, username: Cid }
+  then:
+    accounts:
+      - { name: Cid, registered: true, email: cid@example.com, email_confirmed: false, logged_in: true }
+    emails:
+      - { to: cid@example.com, kind: confirm }
+
+- name: Signup needs the human check
+  covers: [AC1.3, AC1.12]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: sign_up, as: Ann, email: ann@example.com, password: hunter-gatherer, human_check: false }
+  then:
+    rejected: human_check_failed
+    accounts:
+      - { name: Ann, registered: false }
+    emails: []
+
+- name: An email address without an at sign is refused
+  covers: [AC1.3]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: sign_up, as: Ann, email: ann.example.com, password: hunter-gatherer }
+  then:
+    rejected: email_invalid
+    accounts:
+      - { name: Ann, registered: false }
+
+- name: An email address with two at signs is refused
+  covers: [AC1.3]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: sign_up, as: Ann, email: ann@home@example.com, password: hunter-gatherer }
+  then:
+    rejected: email_invalid
+
+- name: An email address with a space is refused
+  covers: [AC1.3]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: sign_up, as: Ann, email: "ann b@example.com", password: hunter-gatherer }
+  then:
+    rejected: email_invalid
+
+- name: An email address with nothing before the at sign is refused
+  covers: [AC1.3]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: sign_up, as: Ann, email: "@example.com", password: hunter-gatherer }
+  then:
+    rejected: email_invalid
+
+- name: An email address without a dot after the at sign is refused
+  covers: [AC1.3]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: sign_up, as: Ann, email: ann@example, password: hunter-gatherer }
+  then:
+    rejected: email_invalid
+
+- name: An email address whose dot ends the address is refused
+  covers: [AC1.3]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: sign_up, as: Ann, email: ann@example., password: hunter-gatherer }
+  then:
+    rejected: email_invalid
+
+- name: An email address of 255 characters is refused
+  covers: [AC1.3]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - do: sign_up
+      as: Ann
+      password: hunter-gatherer
+      email: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com
+  then:
+    rejected: email_invalid
+
+- name: An email address of 254 characters is accepted
+  covers: [AC1.3]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - do: sign_up
+      as: Ann
+      password: hunter-gatherer
+      email: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com
+  then:
+    accounts:
+      - { name: Ann, registered: true }
+
+- name: Signing up with an address confirmed on another account looks the same and the email says it is in use
+  covers: [AC1.3, AC1.11]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob, registered: true, email: bob@example.com, email_confirmed: true, password: bobs-password }
+  when:
+    - { do: sign_up, as: Ann, email: bob@example.com, password: hunter-gatherer }
+  then:
+    accounts:
+      - { name: Ann, registered: true, email: bob@example.com, email_confirmed: false }
+      - { name: Bob, email: bob@example.com, email_confirmed: true }
+    emails:
+      - { to: bob@example.com, kind: in_use }
+
+- name: A password of 7 characters is refused
+  covers: [AC1.6]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: sign_up, as: Ann, email: ann@example.com, password: "1234567" }
+  then:
+    rejected: password_invalid
+    accounts:
+      - { name: Ann, registered: false }
+
+- name: A password of 8 characters is accepted
+  covers: [AC1.6]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: sign_up, as: Ann, email: ann@example.com, password: "12345678" }
+  then:
+    accounts:
+      - { name: Ann, registered: true }
+
+- name: A password of 64 characters is accepted
+  covers: [AC1.6]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: sign_up, as: Ann, email: ann@example.com, password: "1234567890123456789012345678901234567890123456789012345678901234" }
+  then:
+    accounts:
+      - { name: Ann, registered: true }
+
+- name: A password of 65 characters is refused
+  covers: [AC1.6]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: sign_up, as: Ann, email: ann@example.com, password: "12345678901234567890123456789012345678901234567890123456789012345" }
+  then:
+    rejected: password_invalid
+
+- name: The confirmation link confirms the address
+  covers: [AC1.4]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: sign_up, as: Ann, email: ann@example.com, password: hunter-gatherer }
+    - { do: confirm_email, as: Ann, link: confirm }
+  then:
+    accounts:
+      - { name: Ann, email: ann@example.com, email_confirmed: true }
+
+- name: A player whose address is not confirmed logs in as normal
+  covers: [AC1.4, AC1.5]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: false, password: hunter-gatherer, logged_in: false }
+  when:
+    - { do: log_in, as: Ann, username: Ann, password: hunter-gatherer }
+  then:
+    accounts:
+      - { name: Ann, logged_in: true }
+
+- name: The confirmation link can be sent again without the human check
+  covers: [AC1.4]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: false, password: hunter-gatherer }
+  when:
+    - { do: resend_confirmation, as: Ann, human_check: false }
+  then:
+    emails:
+      - { to: ann@example.com, kind: confirm }
+
+- name: A registered user logs in with their username
+  covers: [AC1.5]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
+  when:
+    - { do: log_in, as: Ann, username: Ann, password: hunter-gatherer }
+  then:
+    accounts:
+      - { name: Ann, logged_in: true }
+
+- name: A registered user logs in with their email address
+  covers: [AC1.5]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
+  when:
+    - { do: log_in, as: Ann, email: ann@example.com, password: hunter-gatherer }
+  then:
+    accounts:
+      - { name: Ann, logged_in: true }
+
+- name: A wrong password only says that the login failed
+  covers: [AC1.5, AC1.13]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
+  when:
+    - { do: log_in, as: Ann, username: Ann, password: wrong-password }
+  then:
+    rejected: login_failed
+    accounts:
+      - { name: Ann, logged_in: false, failed_logins: 1 }
+
+- name: A username no account has gives the same failed login
+  covers: [AC1.5]
+  given:
+    accounts:
+      - { name: Ann, registered: true, password: hunter-gatherer, logged_in: false }
+  when:
+    - { do: log_in, as: Ann, username: Nobody, password: hunter-gatherer }
+  then:
+    rejected: login_failed
+
+- name: An email address logs in to the account that confirmed it
+  covers: [AC1.5, AC1.11]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: false, password: anns-password, logged_in: false }
+      - { name: Bob, registered: true, email: ann@example.com, email_confirmed: true, password: bobs-password, logged_in: false }
+  when:
+    - { do: log_in, as: Bob, email: ann@example.com, password: bobs-password }
+  then:
+    accounts:
+      - { name: Ann, logged_in: false }
+      - { name: Bob, logged_in: true }
+
+- name: While no account has confirmed an address it logs in to the account that entered it first
+  covers: [AC1.5]
+  when:
+    - { do: sign_up, email: same@example.com, password: anns-password, username: Ann }
+    - { do: sign_up, email: same@example.com, password: bobs-password, username: Bob }
+    - { do: log_out, as: Ann }
+    - { do: log_in, as: Ann, email: same@example.com, password: anns-password }
+  then:
+    accounts:
+      - { name: Ann, logged_in: true }
+
+- name: The password of the account that entered an address second does not log in with it
+  covers: [AC1.5]
+  when:
+    - { do: sign_up, email: same@example.com, password: anns-password, username: Ann }
+    - { do: sign_up, email: same@example.com, password: bobs-password, username: Bob }
+    - { do: log_out, as: Bob }
+    - { do: log_in, as: Bob, email: same@example.com, password: bobs-password }
+  then:
+    rejected: login_failed
+    accounts:
+      - { name: Bob, logged_in: false }
+
+- name: A confirmed address is sent a reset link
+  covers: [AC1.7, AC1.12]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
+  when:
+    - { do: request_reset, as: Ann, email: ann@example.com }
+  then:
+    emails:
+      - { to: ann@example.com, kind: reset }
+
+- name: A reset for an address no account has confirmed is refused
+  covers: [AC1.4, AC1.7]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: false, password: hunter-gatherer, logged_in: false }
+  when:
+    - { do: request_reset, as: Ann, email: ann@example.com }
+  then:
+    rejected: email_not_confirmed
+    emails: []
+
+- name: A reset request needs the human check
+  covers: [AC1.7, AC1.12]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
+  when:
+    - { do: request_reset, as: Ann, email: ann@example.com, human_check: false }
+  then:
+    rejected: human_check_failed
+    emails: []
+
+- name: The reset link sets a new password, clears failed logins and logs the player in
+  covers: [AC1.7]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false, failed_logins: 3 }
+  when:
+    - { do: request_reset, as: Ann, email: ann@example.com }
+    - { do: reset_password, as: Ann, link: reset, password: new-password }
+  then:
+    accounts:
+      - { name: Ann, password: new-password, logged_in: true, failed_logins: 0 }
+
+- name: After a reset the old password no longer logs in
+  covers: [AC1.7]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
+  when:
+    - { do: request_reset, as: Ann, email: ann@example.com }
+    - { do: reset_password, as: Ann, link: reset, password: new-password }
+    - { do: log_out, as: Ann }
+    - { do: log_in, as: Ann, username: Ann, password: hunter-gatherer }
+  then:
+    rejected: login_failed
+
+- name: A reset that would be the fourth email of the day for the account is refused
+  covers: [AC1.9]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false, emails_today: 3 }
+  when:
+    - { do: request_reset, as: Ann, email: ann@example.com }
+  then:
+    rejected: email_limit_reached
+    emails: []
+
+- name: Every kind of email counts toward the 3 a day of an account
+  covers: [AC1.9]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: false, password: hunter-gatherer }
+  when:
+    - { do: resend_confirmation, as: Ann }
+    - { do: resend_confirmation, as: Ann }
+    - { do: change_email, as: Ann, email: ann2@example.com }
+    - { do: resend_confirmation, as: Ann }
+  then:
+    rejected: email_limit_reached
+    accounts:
+      - { name: Ann, emails_today: 3 }
+
+- name: Addresses that are the same count together toward the 3 emails a day of an address
+  covers: [AC1.9, AC1.11]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: Same+games@example.com, email_confirmed: false, password: anns-password }
+      - { name: Bob, registered: true, email: same@example.com, email_confirmed: false, password: bobs-password }
+  when:
+    - { do: resend_confirmation, as: Ann }
+    - { do: resend_confirmation, as: Ann }
+    - { do: resend_confirmation, as: Ann }
+    - { do: resend_confirmation, as: Bob }
+  then:
+    rejected: email_limit_reached
+    accounts:
+      - { name: Bob, emails_today: 0 }
+
+- name: An email over the site-wide cap is refused
+  covers: [AC1.9]
+  given:
+    today: { emails: 90 }
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
+  when:
+    - { do: request_reset, as: Ann, email: ann@example.com }
+  then:
+    rejected: site_daily_cap
+    emails: []
+
+- name: The email count of an address stays when its account is deleted
+  covers: [AC1.9, AC1.15]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: anns-password }
+      - { name: Bob, registered: true, email: bob@example.com, email_confirmed: true, password: bobs-password }
+  when:
+    - { do: request_reset, as: Ann, email: ann@example.com }
+    - { do: request_reset, as: Ann, email: ann@example.com }
+    - { do: request_reset, as: Ann, email: ann@example.com }
+    - { do: delete_account, as: Ann, password: anns-password }
+    - { do: change_email, as: Bob, email: ann@example.com }
+  then:
+    rejected: email_limit_reached
+    accounts:
+      - { name: Bob, email: bob@example.com, email_confirmed: true }
+
+- name: A changed address stays pending until it is confirmed
+  covers: [AC1.10]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: old@example.com, email_confirmed: true, password: hunter-gatherer }
+  when:
+    - { do: change_email, as: Ann, email: new@example.com }
+  then:
+    accounts:
+      - { name: Ann, email: old@example.com, email_confirmed: true }
+    emails:
+      - { to: new@example.com, kind: confirm }
+
+- name: Confirming the new address replaces the old one
+  covers: [AC1.10]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: old@example.com, email_confirmed: true, password: hunter-gatherer }
+  when:
+    - { do: change_email, as: Ann, email: new@example.com }
+    - { do: confirm_email, as: Ann, link: confirm }
+  then:
+    accounts:
+      - { name: Ann, email: new@example.com, email_confirmed: true }
+
+- name: A newer address change replaces a pending one
+  covers: [AC1.10, AC1.17]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: old@example.com, email_confirmed: true, password: hunter-gatherer }
+  when:
+    - { do: change_email, as: Ann, email: first@example.com }
+    - { do: change_email, as: Ann, email: second@example.com }
+    - { do: confirm_email, as: Ann, link: confirm }
+  then:
+    accounts:
+      - { name: Ann, email: second@example.com, email_confirmed: true }
+
+- name: Changing to the address the account already confirmed changes nothing and sends nothing
+  covers: [AC1.10]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer }
+  when:
+    - { do: change_email, as: Ann, email: ann@example.com }
+  then:
+    accounts:
+      - { name: Ann, email: ann@example.com, email_confirmed: true, emails_today: 0 }
+    emails: []
+
+- name: Changing to an address confirmed on another account looks the same and the email says it is in use
+  covers: [AC1.10]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: anns-password }
+      - { name: Bob, registered: true, email: bob@example.com, email_confirmed: true, password: bobs-password }
+  when:
+    - { do: change_email, as: Ann, email: bob@example.com }
+  then:
+    accounts:
+      - { name: Ann, email: ann@example.com, email_confirmed: true }
+    emails:
+      - { to: bob@example.com, kind: in_use }
+
+- name: Changing the address needs the human check
+  covers: [AC1.10, AC1.12]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer }
+  when:
+    - { do: change_email, as: Ann, email: new@example.com, human_check: false }
+  then:
+    rejected: human_check_failed
+    emails: []
+
+- name: A guest user cannot change an email address
+  covers: [AC1.10]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: change_email, as: Ann, email: ann@example.com }
+  then:
+    rejected: not_registered
+
+- name: The first account to confirm an address takes it from every other account
+  covers: [AC1.11]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: same@example.com, email_confirmed: false, password: anns-password, logged_in: false }
+      - { name: Bob, registered: true, email: same@example.com, email_confirmed: false, password: bobs-password }
+  when:
+    - { do: resend_confirmation, as: Bob }
+    - { do: confirm_email, as: Bob, link: confirm }
+    - { do: log_in, as: Ann, email: same@example.com, password: anns-password }
+  then:
+    rejected: login_failed
+    accounts:
+      - { name: Bob, email: same@example.com, email_confirmed: true }
+
+- name: Addresses that differ only in capital letters or a plus part are the same
+  covers: [AC1.11]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: anns-password }
+      - { name: Bob, registered: true, email: bob@example.com, email_confirmed: true, password: bobs-password }
+  when:
+    - { do: change_email, as: Bob, email: ANN+games@Example.com }
+  then:
+    emails:
+      - { to: ANN+games@Example.com, kind: in_use }
+
+- name: A googlemail address is the same as the gmail address without its dots
+  covers: [AC1.11]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: annbrown@gmail.com, email_confirmed: true, password: anns-password }
+      - { name: Bob, registered: true, email: bob@example.com, email_confirmed: true, password: bobs-password }
+  when:
+    - { do: change_email, as: Bob, email: ann.brown@googlemail.com }
+  then:
+    emails:
+      - { to: ann.brown@googlemail.com, kind: in_use }
+
+- name: Dots before the at sign matter for addresses that are not gmail
+  covers: [AC1.11]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: annbrown@example.com, email_confirmed: true, password: anns-password }
+      - { name: Bob, registered: true, email: bob@example.com, email_confirmed: true, password: bobs-password }
+  when:
+    - { do: change_email, as: Bob, email: ann.brown@example.com }
+  then:
+    emails:
+      - { to: ann.brown@example.com, kind: confirm }
+
+- name: After 3 failed logins in 15 minutes a login needs the human check
+  covers: [AC1.12, AC1.13]
+  given:
+    accounts:
+      - { name: Ann, registered: true, password: hunter-gatherer, logged_in: false }
+  when:
+    - { do: log_in, as: Ann, username: Ann, password: wrong-1 }
+    - { do: log_in, as: Ann, username: Ann, password: wrong-2 }
+    - { do: log_in, as: Ann, username: Ann, password: wrong-3 }
+    - { do: log_in, as: Ann, username: Ann, password: hunter-gatherer, human_check: false }
+  then:
+    rejected: human_check_failed
+    accounts:
+      - { name: Ann, logged_in: false, failed_logins: 3 }
+
+- name: A login refused for a missing human check is not a failed login
+  covers: [AC1.13]
+  given:
+    accounts:
+      - { name: Ann, registered: true, password: hunter-gatherer, logged_in: false, failed_logins: 3 }
+  when:
+    - { do: log_in, as: Ann, username: Ann, password: wrong-password, human_check: false }
+  then:
+    rejected: human_check_failed
+    accounts:
+      - { name: Ann, failed_logins: 3 }
+
+- name: An account is never locked and a successful login clears the failed logins
+  covers: [AC1.13]
+  given:
+    accounts:
+      - { name: Ann, registered: true, password: hunter-gatherer, logged_in: false, failed_logins: 12 }
+  when:
+    - { do: log_in, as: Ann, username: Ann, password: hunter-gatherer }
+  then:
+    accounts:
+      - { name: Ann, logged_in: true, failed_logins: 0 }
+
+- name: 15 minutes after the latest failed login no human check is needed
+  covers: [AC1.13]
+  given:
+    accounts:
+      - { name: Ann, registered: true, password: hunter-gatherer, logged_in: false }
+  when:
+    - { do: log_in, as: Ann, username: Ann, password: wrong-1 }
+    - { do: log_in, as: Ann, username: Ann, password: wrong-2 }
+    - { do: log_in, as: Ann, username: Ann, password: wrong-3 }
+    - { do: wait, seconds: 900 }
+    - { do: log_in, as: Ann, username: Ann, password: hunter-gatherer, human_check: false }
+  then:
+    accounts:
+      - { name: Ann, logged_in: true, failed_logins: 0 }
+
+- name: Failed logins with a username no account has need the human check in the same way
+  covers: [AC1.13]
+  given:
+    accounts:
+      - { name: Ann, registered: true, password: hunter-gatherer, logged_in: false }
+  when:
+    - { do: log_in, as: Ann, username: Nobody, password: wrong-1 }
+    - { do: log_in, as: Ann, username: Nobody, password: wrong-2 }
+    - { do: log_in, as: Ann, username: Nobody, password: wrong-3 }
+    - { do: log_in, as: Ann, username: Nobody, password: wrong-4, human_check: false }
+  then:
+    rejected: human_check_failed
+
+- name: A login lasts until 90 days without use
+  covers: [AC1.14]
+  given:
+    accounts:
+      - { name: Ann, registered: true, password: hunter-gatherer, days_unused: 89 }
+  when:
+    - { do: wait, seconds: 86400 }
+    - { do: change_username, as: Ann, username: Anna }
+  then:
+    rejected: not_logged_in
+    accounts:
+      - { name: Ann, logged_in: false }
+
+- name: A login used within 90 days goes on
+  covers: [AC1.14]
+  given:
+    accounts:
+      - { name: Ann, registered: true, password: hunter-gatherer, days_unused: 88 }
+  when:
+    - { do: wait, seconds: 86400 }
+    - { do: change_username, as: Ann, username: Anna }
+  then:
+    accounts:
+      - { name: Anna, logged_in: true, days_unused: 0 }
+
+- name: A registered user who logs out keeps their seat
+  covers: [AC1.14]
+  given:
+    accounts:
+      - { name: Ann, registered: true, password: hunter-gatherer }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: log_out, as: Ann }
+  then:
+    accounts:
+      - { name: Ann, logged_in: false, exists: true }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: running, match: { away: [1] } }
+
+- name: A guest user who logs out leaves their match and cannot log back in
+  covers: [AC1.14]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running }
+  when:
+    - { do: log_out, as: Ann }
+    - { do: log_in, as: Ann, username: Ann, password: anything-at-all }
+  then:
+    rejected: login_failed
+    accounts:
+      - { name: Ann, logged_in: false }
+    rooms:
+      - { code: ABCDEF, state: running, match: { tribes: { "1": { left: true } } } }
+
+- name: A guest user who logs out leaves the room they are waiting in
+  covers: [AC1.14]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Bob, Ann], state: waiting }
+  when:
+    - { do: log_out, as: Ann }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Bob], state: waiting }
+
+- name: A registered user deletes their account with its password
+  covers: [AC1.15]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer }
+  when:
+    - { do: delete_account, as: Ann, password: hunter-gatherer }
+  then:
+    accounts:
+      - { name: Ann, exists: false }
+
+- name: The username of a deleted account becomes free
+  covers: [AC1.15, AC2.2]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer }
+  when:
+    - { do: delete_account, as: Ann, password: hunter-gatherer }
+    - { do: make_guest, username: Ann }
+  then:
+    accounts:
+      - { name: Ann, registered: false, exists: true }
+
+- name: Deleting an account with a wrong password is refused and changes nothing
+  covers: [AC1.15]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer }
+  when:
+    - { do: delete_account, as: Ann, password: wrong-password }
+  then:
+    rejected: password_wrong
+    accounts:
+      - { name: Ann, exists: true, email: ann@example.com, logged_in: true }
+
+- name: A guest user cannot delete their account
+  covers: [AC1.15]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: delete_account, as: Ann, password: anything-at-all }
+  then:
+    rejected: not_registered
+    accounts:
+      - { name: Ann, exists: true }
+
+- name: Deleting an account leaves its running match and the room it is waiting in
+  covers: [AC1.15]
+  given:
+    accounts:
+      - { name: Ann, registered: true, password: hunter-gatherer }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running }
+  when:
+    - { do: delete_account, as: Ann, password: hunter-gatherer }
+  then:
+    accounts:
+      - { name: Ann, exists: false }
+    rooms:
+      - { code: ABCDEF, state: running, match: { tribes: { "1": { left: true } } } }
+
+- name: Deleting an account ends its emailed links
+  covers: [AC1.15, AC1.17]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer }
+  when:
+    - { do: request_reset, as: Ann, email: ann@example.com }
+    - { do: delete_account, as: Ann, password: hunter-gatherer }
+    - { do: reset_password, as: Ann, link: reset, password: new-password }
+  then:
+    rejected: link_expired
+    screen:
+      Ann: link_expired
+
+- name: A guest account unused for 90 days is deleted by the daily cleanup
+  covers: [AC1.16]
+  given:
+    accounts:
+      - { name: Ann, days_unused: 90 }
+  when:
+    - { do: run_daily_cleanup }
+  then:
+    accounts:
+      - { name: Ann, exists: false }
+
+- name: A guest account unused for 89 days is kept
+  covers: [AC1.16]
+  given:
+    accounts:
+      - { name: Ann, days_unused: 89 }
+  when:
+    - { do: run_daily_cleanup }
+  then:
+    accounts:
+      - { name: Ann, exists: true }
+
+- name: A registered account is not deleted for being unused
+  covers: [AC1.16]
+  given:
+    accounts:
+      - { name: Ann, registered: true, password: hunter-gatherer, days_unused: 400 }
+  when:
+    - { do: run_daily_cleanup }
+  then:
+    accounts:
+      - { name: Ann, exists: true }
+
+- name: A confirmation link works for 24 hours
+  covers: [AC1.17]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: false, password: hunter-gatherer }
+  when:
+    - { do: resend_confirmation, as: Ann }
+    - { do: wait, seconds: 86399 }
+    - { do: confirm_email, as: Ann, link: confirm }
+  then:
+    accounts:
+      - { name: Ann, email_confirmed: true }
+
+- name: A confirmation link older than 24 hours opens the link expired screen
+  covers: [AC1.17]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: false, password: hunter-gatherer }
+  when:
+    - { do: resend_confirmation, as: Ann }
+    - { do: wait, seconds: 86400 }
+    - { do: confirm_email, as: Ann, link: confirm }
+  then:
+    rejected: link_expired
+    screen:
+      Ann: link_expired
+    accounts:
+      - { name: Ann, email_confirmed: false }
+
+- name: A reset link older than 1 hour has expired
+  covers: [AC1.17]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
+  when:
+    - { do: request_reset, as: Ann, email: ann@example.com }
+    - { do: wait, seconds: 3600 }
+    - { do: reset_password, as: Ann, link: reset, password: new-password }
+  then:
+    rejected: link_expired
+    accounts:
+      - { name: Ann, password: hunter-gatherer, logged_in: false }
+
+- name: A reset link works within its hour
+  covers: [AC1.17]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
+  when:
+    - { do: request_reset, as: Ann, email: ann@example.com }
+    - { do: wait, seconds: 3599 }
+    - { do: reset_password, as: Ann, link: reset, password: new-password }
+  then:
+    accounts:
+      - { name: Ann, password: new-password, logged_in: true }
+
+- name: A link works only once
+  covers: [AC1.17]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
+  when:
+    - { do: request_reset, as: Ann, email: ann@example.com }
+    - { do: reset_password, as: Ann, link: reset, password: new-password }
+    - { do: reset_password, as: Ann, link: reset, stale: true, password: third-password }
+  then:
+    rejected: link_expired
+    accounts:
+      - { name: Ann, password: new-password }
+
+- name: A newer link replaces the older one of the same kind
+  covers: [AC1.17]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: false, password: hunter-gatherer }
+  when:
+    - { do: resend_confirmation, as: Ann }
+    - { do: resend_confirmation, as: Ann }
+    - { do: confirm_email, as: Ann, link: confirm, stale: true }
+  then:
+    rejected: link_expired
+    accounts:
+      - { name: Ann, email_confirmed: false }
+
+- name: A confirmation link expires when another account confirms the address first
+  covers: [AC1.11, AC1.17]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: same@example.com, email_confirmed: false, password: anns-password }
+      - { name: Bob, registered: true, email: same@example.com, email_confirmed: false, password: bobs-password }
+  when:
+    - { do: resend_confirmation, as: Ann }
+    - { do: resend_confirmation, as: Bob }
+    - { do: confirm_email, as: Bob, link: confirm }
+    - { do: confirm_email, as: Ann, link: confirm }
+  then:
+    rejected: link_expired
+    accounts:
+      - { name: Ann, email_confirmed: false }
+      - { name: Bob, email_confirmed: true }
+
+- name: An account step without a login is refused and changes nothing
+  covers: [AC1.14]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
+  when:
+    - { do: delete_account, as: Ann, password: hunter-gatherer }
+  then:
+    rejected: not_logged_in
+    accounts:
+      - { name: Ann, exists: true }
+
+- name: An account step with a forged token is refused and changes nothing
+  covers: [AC1.15]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer }
+  when:
+    - { do: delete_account, as: Ann, password: hunter-gatherer, token: forged }
+  then:
+    rejected: invalid_token
+    accounts:
+      - { name: Ann, exists: true }
+
+- name: An account step with another player's token acts only as that player
+  covers: [AC1.15]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: anns-password }
+      - { name: Bob, registered: true, email: bob@example.com, email_confirmed: true, password: bobs-password }
+  when:
+    - { do: delete_account, as: Ann, password: anns-password, token: other }
+  then:
+    rejected: password_wrong
+    accounts:
+      - { name: Ann, exists: true }
+      - { name: Bob, exists: true }
+
+- name: A token that expired after 90 days without use is refused
+  covers: [AC1.14]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, days_unused: 90 }
+  when:
+    - { do: change_email, as: Ann, email: new@example.com }
+  then:
+    rejected: not_logged_in
+    emails: []
+
+- name: A malformed account message is refused and changes nothing
+  covers: [AC1.3]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: sign_up, as: Ann, raw: '{"type":"sign_up","email":42}' }
+  then:
+    rejected: malformed_message
+    accounts:
+      - { name: Ann, registered: false }

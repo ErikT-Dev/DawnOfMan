@@ -1,0 +1,206 @@
+- name: Moving to a neighbouring hex costs 1 Action and uses the unit's move
+  covers: [U4.1, U4.2]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 7 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,1", hex: 5 }
+      - { at: "1,-1", hex: 79 }
+      - { at: "0,-1", hex: 81 }
+      - { at: "-1,1", hex: 15 }
+      - { at: "-2,1", hex: 17 }
+      - { at: "-2,2", hex: 21 }
+      - { at: "-1,2", hex: 9 }
+      - { at: "-1,-1", hex: 82 }
+      - { at: "5,0", hex: 23 }
+    tribes: &units
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+      "2": &other
+        units:
+          - { kind: Human, at: "5,0" }
+  when:
+    - { do: move, from: "0,0", to: "1,0" }
+  then:
+    tribes:
+      "1":
+        action: 1
+        units:
+          - { kind: Human, at: "1,0", moves_used: 1 }
+
+- name: A Human moves only once a turn
+  covers: [U4.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: move, from: "0,0", to: "1,0" }
+    - { do: move, from: "1,0", to: "2,0" }
+  then:
+    rejected: no_move_left
+    tribes:
+      "1":
+        action: 1
+
+- name: A Leader moves twice a turn, paying for each move
+  covers: [U4.2, U1.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,0" }
+          - { kind: Human, at: "0,1" }
+          - { kind: Warrior, at: "-2,2" }
+          - { kind: Leader, at: "0,0" }
+      "2": *other
+  when:
+    - { do: move, from: "0,0", to: "1,0" }
+    - { do: move, from: "1,0", to: "2,0" }
+  then:
+    tribes:
+      "1":
+        action: 2
+        units:
+          - { kind: Leader, at: "2,0", moves_used: 2 }
+
+- name: A unit cannot move without Action left
+  covers: [U4.1, A1.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        action: 0
+      "2": *other
+  when:
+    - { do: move, from: "0,0", to: "1,0" }
+  then:
+    rejected: cannot_pay
+
+- name: Mountain Belt can never be entered
+  covers: [M4.1]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: move, from: "0,0", to: "1,-1" }
+  then:
+    rejected: cannot_enter
+
+- name: Sea cannot be entered before crossing the sea is unlocked
+  covers: [M4.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: move, from: "0,0", to: "0,-1" }
+  then:
+    rejected: cannot_enter
+
+- name: Sea can be entered once crossing the sea is unlocked
+  covers: [M4.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [crossing the sea]
+      "2": *other
+  when:
+    - { do: move, from: "0,0", to: "0,-1" }
+  then:
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,-1" }
+
+- name: A unit on a Waterbody hex cannot move straight to another Waterbody hex
+  covers: [M4.3, M1.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,1" }
+          - { kind: Human, at: "0,1" }
+      "2": *other
+  when:
+    - { do: move, from: "-1,1", to: "-2,1" }
+  then:
+    rejected: cannot_enter
+
+- name: A unit on a Waterbody hex cannot move straight to a Mountain hex
+  covers: [M4.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-2,1" }
+          - { kind: Human, at: "0,1" }
+      "2": *other
+  when:
+    - { do: move, from: "-2,1", to: "-2,2" }
+  then:
+    rejected: cannot_enter
+
+- name: A unit leaves a Waterbody hex onto a hex that is neither Waterbody nor Mountain
+  covers: [M4.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,1" }
+          - { kind: Human, at: "0,1" }
+      "2": *other
+  when:
+    - { do: move, from: "-1,1", to: "-1,2" }
+  then:
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,2" }
+
+- name: On Sea a unit cannot move straight to another Waterbody hex
+  covers: [M4.3, M1.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,-1" }
+          - { kind: Human, at: "0,1" }
+        unlocked: [crossing the sea]
+      "2": *other
+  when:
+    - { do: move, from: "0,-1", to: "-1,-1" }
+  then:
+    rejected: cannot_enter
+
+- name: A Waterbody hex can be entered from a hex that is neither Waterbody nor Mountain
+  covers: [M4.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,0" }
+          - { kind: Human, at: "0,1" }
+      "2": *other
+  when:
+    - { do: move, from: "-1,0", to: "-1,1" }
+  then:
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,1" }

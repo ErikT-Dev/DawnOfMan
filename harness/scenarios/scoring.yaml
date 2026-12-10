@@ -1,0 +1,329 @@
+- name: Receiving an Idea from foraging scores 1 victory point
+  covers: [SC1.1]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 1 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 26 }
+      - { at: "3,0", hex: 23 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,1", hex: 5 }
+      - { at: "1,-1", hex: 19 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    events: &calm [Empty, Empty, Empty]
+    tribes:
+      "1":
+        units: &pair
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        resources: { Production: 3, Skill: 1, Culture: 1 }
+      "2": &other
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        food: 6
+  when:
+    - { do: forage, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        resources: { Idea: 1 }
+        victory_points: 1
+
+- name: The free Idea of a summer round scores nothing
+  covers: [SC1.1, D5.1]
+  given:
+    round: 2
+    turn: 2
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        food: 6
+      "2": *other
+  when:
+    - { do: end_turn, by: 2 }
+  then:
+    round: 3
+    tribes:
+      "1":
+        resources: { Production: 1, Idea: 1 }
+        victory_points: 0
+
+- name: An Idea lost because the tribe already holds one scores nothing
+  covers: [SC1.5, TB1.3]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        resources: { Production: 3, Skill: 1, Culture: 1, Idea: 1 }
+      "2": *other
+  when:
+    - { do: forage, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        resources: { Idea: 1 }
+        victory_points: 0
+
+- name: Creating a unit scores 1 victory point
+  covers: [SC1.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "2,0" }
+        resources: { Production: 1, Birth: 2 }
+      "2": *other
+  when:
+    - { do: create, parents: ["1,0", "2,0"], at: "3,0" }
+  then:
+    tribes:
+      "1":
+        victory_points: 1
+
+- name: Clearing the experience marks scores 1 victory point
+  covers: [SC1.1, TB5.5]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        experience: 6
+        marked_boxes: [1]
+      "2": *other
+  when:
+    - { do: clear_marks }
+  then:
+    tribes:
+      "1":
+        victory_points: 1
+
+- name: Using the experience box 10 scores 1 victory point
+  covers: [SC1.1, TB5.5]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        experience: 10
+      "2": *other
+  when:
+    - { do: spend_experience, box: 10 }
+  then:
+    tribes:
+      "1":
+        victory_points: 1
+
+- name: The points counted at the end of the game add up the Leader, settlements, domestications, upgrades, Influence and Strength
+  covers: [SC1.2, SC1.4]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 26 }
+      - { at: "3,0", hex: 23 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Warrior, at: "2,0" }
+          - { kind: Leader, at: "-1,0" }
+        settlements:
+          - { level: village, at: "0,0" }
+          - { level: city, at: "3,0" }
+        domesticated: [animals, grains]
+        upgrades: { Influence: 1, Strength: 2, Action: 1 }
+        strength: 4
+      "2": *other
+  then:
+    tribes:
+      "1":
+        influence_count: 9
+        end_points: 14
+
+- name: A village is worth 3 points at the end of the game
+  covers: [SC1.2, SC1.3]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "2,0" }
+          - { kind: Human, at: "3,0" }
+        settlements:
+          - { level: village, at: "1,0" }
+      "2": *other
+  then:
+    tribes:
+      "1":
+        influence_count: 3
+        end_points: 4
+
+- name: A city is worth 4 points at the end of the game
+  covers: [SC1.2, SC1.3]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "2,0" }
+          - { kind: Human, at: "3,0" }
+        settlements:
+          - { level: city, at: "1,0" }
+      "2": *other
+  then:
+    tribes:
+      "1":
+        influence_count: 3
+        end_points: 5
+
+- name: Every player sees the points each tribe would count as they stand
+  covers: [SC1.4]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "2,0" }
+          - { kind: Human, at: "3,0" }
+        settlements:
+          - { level: village, at: "1,0" }
+      "2": *other
+  then:
+    view:
+      "2":
+        tribes:
+          "1":
+            end_points: 4
+
+- name: The game goes on to the end of the round in which the age 6 deck becomes empty
+  covers: [T6.1, D2.4]
+  given:
+    round: 30
+    hexes: *map
+    events: *calm
+    deck_in_play: 6
+    card_row: [117, 121, 124]
+    decks:
+      "6": [113]
+    tribes: &last_round
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "2,0" }
+        food: 6
+        victory_points: 3
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        food: 6
+        victory_points: 2
+  when:
+    - { do: take_card, card: 117 }
+    - { do: end_turn }
+  then:
+    decks:
+      "6": { left: 0 }
+    game_over: false
+    turn: 2
+
+- name: The game ends at the end of the round in which the age 6 deck becomes empty and the most victory points win
+  covers: [T6.1, T6.2, D2.4]
+  given:
+    round: 30
+    hexes: *map
+    events: *calm
+    deck_in_play: 6
+    card_row: [117, 121, 124]
+    decks:
+      "6": [113]
+    tribes: *last_round
+  when:
+    - { do: take_card, card: 117 }
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+  then:
+    game_over: true
+    winners: [1]
+
+- name: Tied players share the win
+  covers: [T6.2]
+  given:
+    round: 30
+    hexes: *map
+    events: *calm
+    deck_in_play: 6
+    card_row: [117, 121, 124]
+    decks:
+      "6": [113]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "2,0" }
+        food: 6
+        victory_points: 2
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        food: 6
+        victory_points: 2
+  when:
+    - { do: take_card, card: 117 }
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+  then:
+    game_over: true
+    winners: [1, 2]
+
+- name: The points counted at the end of the game decide the winners too
+  covers: [T6.2, SC1.2]
+  given:
+    round: 30
+    hexes: *map
+    events: *calm
+    deck_in_play: 6
+    card_row: [117, 121, 124]
+    decks:
+      "6": [113]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "2,0" }
+        food: 6
+        victory_points: 3
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        settlements:
+          - { level: village, at: "6,0" }
+        food: 6
+        victory_points: 1
+  when:
+    - { do: take_card, card: 117 }
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+  then:
+    game_over: true
+    winners: [2]

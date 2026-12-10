@@ -1,0 +1,191 @@
+- name: A Human next to another tribe's Human trades for 1 Food at the cost of 1 Action
+  covers: [TR1.1, TR1.2, TR1.4, TR1.5, TR1.6, A1.4]
+  given:
+    hexes: &map
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 7 }
+      - { at: "3,0", hex: 23 }
+      - { at: "0,1", hex: 5 }
+      - { at: "-1,1", hex: 4 }
+      - { at: "6,0", hex: 20 }
+    tribes:
+      "1": &traders
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [trade]
+      "2": &partner
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+        unlocked: [trade]
+  when:
+    - { do: trade, with: 2, gain: Food }
+  then:
+    tribes:
+      "1":
+        food: 4
+        action: 1
+        influence: 1
+        resources: { Production: 1 }
+        traded_with: [2]
+      "2":
+        food: 3
+        action: 2
+        influence: 1
+        resources: { Production: 1 }
+
+- name: An Action gained by trade can be spent at once
+  covers: [TR1.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [trade]
+        action: 1
+      "2": *partner
+  when:
+    - { do: trade, with: 2, gain: Action }
+    - { do: move, from: "-1,0", to: "-1,1" }
+  then:
+    tribes:
+      "1":
+        action: 0
+        food: 3
+        units:
+          - { kind: Human, at: "-1,1", moves_used: 1 }
+
+- name: Trade needs trade unlocked
+  covers: [TR1.1, AG1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+      "2":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+  when:
+    - { do: trade, with: 2, gain: Food }
+  then:
+    rejected: not_unlocked
+
+- name: Trade needs the two Human to be on neighbouring hexes
+  covers: [TR1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1": *traders
+      "2":
+        units:
+          - { kind: Human, at: "2,0" }
+          - { kind: Human, at: "6,0" }
+        unlocked: [trade]
+  when:
+    - { do: trade, with: 2, gain: Food }
+  then:
+    rejected: out_of_trade_range
+
+- name: Trade needs a Human of each tribe, not a Warrior
+  covers: [TR1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1": *traders
+      "2":
+        units:
+          - { kind: Warrior, at: "1,0" }
+          - { kind: Human, at: "2,0" }
+        unlocked: [trade, Warrior]
+  when:
+    - { do: trade, with: 2, gain: Food }
+  then:
+    rejected: out_of_trade_range
+
+- name: A tribe trades only once per turn with the same tribe
+  covers: [TR1.4]
+  given:
+    hexes: *map
+    tribes:
+      "1": *traders
+      "2": *partner
+  when:
+    - { do: trade, with: 2, gain: Food }
+    - { do: trade, with: 2, gain: Food }
+  then:
+    rejected: limit_reached
+    tribes:
+      "1":
+        food: 4
+        action: 1
+
+- name: A tribe can trade with each other tribe in reach in the same turn
+  covers: [TR1.4]
+  given:
+    players: 3
+    hexes: *map
+    tribes:
+      "1": *traders
+      "2": *partner
+      "3":
+        units:
+          - { kind: Human, at: "0,1" }
+          - { kind: Human, at: "3,0" }
+        unlocked: [trade]
+  when:
+    - { do: trade, with: 2, gain: Food }
+    - { do: trade, with: 3, gain: Food }
+  then:
+    tribes:
+      "1":
+        food: 5
+        action: 0
+        traded_with: [2, 3]
+
+- name: The traded-with tribes are forgotten at the end of the turn
+  covers: [TR1.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [trade]
+        food: 6
+      "2": *partner
+  when:
+    - { do: trade, with: 2, gain: Action }
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+    - { do: trade, with: 2, gain: Food }
+  then:
+    tribes:
+      "1":
+        traded_with: [2]
+        action: 1
+
+- name: Trade costs 1 Action
+  covers: [TR1.4, A1.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [trade]
+        action: 0
+      "2": *partner
+  when:
+    - { do: trade, with: 2, gain: Food }
+  then:
+    rejected: cannot_pay

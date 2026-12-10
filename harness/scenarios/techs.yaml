@@ -1,0 +1,1413 @@
+- name: A forage type bonus adds to what hexes of that type give
+  covers: [D7.1, W1.3]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 4 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 3 }
+      - { at: "0,1", hex: 17 }
+      - { at: "1,-1", hex: 5 }
+      - { at: "0,-1", hex: 9 }
+      - { at: "-1,1", hex: 15 }
+      - { at: "2,-1", hex: 79 }
+      - { at: "2,0", hex: 12 }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,1" }
+          - { kind: Human, at: "-1,0" }
+        health: 5
+        cards:
+          - { card: 5, discovered: [Rain Cover] }
+      "2": &other
+        units:
+          - { kind: Human, at: "5,0" }
+  when:
+    - { do: forage, at: "0,1" }
+  then:
+    tribes:
+      "1":
+        health: 8
+
+- name: A food type bonus adds to food hexes of that type
+  covers: [D7.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: &two
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 0
+        cards:
+          - { card: 5, discovered: [Berry Eating] }
+      "2": *other
+  when:
+    - { do: forage, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        food: 4
+
+- name: An extra type bonus adds to hexes of that extra type
+  covers: [D7.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,1" }
+          - { kind: Human, at: "-1,0" }
+        food: 0
+        cards:
+          - { card: 21, discovered: [Spearfishing] }
+      "2": *other
+  when:
+    - { do: forage, at: "-1,1" }
+  then:
+    tribes:
+      "1":
+        food: 4
+
+- name: A Hunting bonus adds to every hunt
+  covers: [D7.1, C5.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        food: 0
+        cards:
+          - { card: 6, discovered: [Tracking] }
+      "2": *other
+  when:
+    - { do: hunt, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        food: 2
+        action: 1
+        units:
+          - { kind: Human, at: "0,0", tapped: true }
+
+- name: A Scouting bonus is given every time the tribe scouts
+  covers: [D7.1]
+  given:
+    hexes: &faceDown
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 12, face_down: true }
+      - { at: "1,-1", hex: 19, face_down: true }
+      - { at: "2,-1", hex: 13, face_down: true }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 3, discovered: [Migration] }
+      "2": *other
+  when:
+    - { do: scout, unit: "0,0", reveal: ["1,0", "1,-1"] }
+  then:
+    tribes:
+      "1":
+        food: 3
+        craft: 1
+
+- name: Scouting 1 hex more turns up one more hex next to those already turned up
+  covers: [D7.1, U6.4]
+  given:
+    hexes: *faceDown
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 6, discovered: [Scouting] }
+      "2": *other
+  when:
+    - { do: scout, unit: "0,0", reveal: ["1,0", "1,-1", "2,-1"] }
+  then:
+    hexes:
+      - { at: "1,0", face_down: false }
+      - { at: "1,-1", face_down: false }
+      - { at: "2,-1", face_down: false }
+    tribes:
+      "1":
+        food: 3
+
+- name: An ability is taken by paying what it shows
+  covers: [D7.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 1, discovered: [Learning] }
+      "2": *other
+  when:
+    - { do: use_ability, tech: Learning }
+  then:
+    tribes:
+      "1":
+        food: 4
+        influence: 0
+
+- name: An ability can be used as many times a turn as its limit
+  covers: [D7.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 1, Culture: 3 }
+        cards:
+          - { card: 75, discovered: [Blessing Rituals] }
+      "2": *other
+  when:
+    - { do: use_ability, tech: Blessing Rituals }
+    - { do: use_ability, tech: Blessing Rituals }
+  then:
+    tribes:
+      "1":
+        food: 5
+        resources: { Production: 1, Culture: 1 }
+
+- name: An ability cannot be used beyond its limit in a turn
+  covers: [D7.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 1, Culture: 3 }
+        cards:
+          - { card: 75, discovered: [Blessing Rituals] }
+      "2": *other
+  when:
+    - { do: use_ability, tech: Blessing Rituals }
+    - { do: use_ability, tech: Blessing Rituals }
+    - { do: use_ability, tech: Blessing Rituals }
+  then:
+    rejected: limit_reached
+
+- name: An ability can be used again in the player's next turn
+  covers: [D7.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 1, discovered: [Learning] }
+      "2": *other
+  when:
+    - { do: use_ability, tech: Learning }
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+    - { do: use_ability, tech: Learning }
+  then:
+    tribes:
+      "1":
+        food: 1
+        influence: 0
+
+- name: A Pay tech is paid once and gives its Food in every later morning
+  covers: [D7.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        food: 6
+        resources: { Production: 1, Birth: 1 }
+        cards:
+          - { card: 90, discovered: [Plant Breeding] }
+      "2": *other
+  when:
+    - { do: pay, tech: Plant Breeding }
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+  then:
+    tribes:
+      "1":
+        food: 3
+        resources: { Production: 1 }
+
+- name: A Pay tech can be bought only once
+  covers: [D7.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 1, Birth: 2 }
+        cards:
+          - { card: 90, discovered: [Plant Breeding] }
+      "2": *other
+  when:
+    - { do: pay, tech: Plant Breeding }
+    - { do: pay, tech: Plant Breeding }
+  then:
+    rejected: limit_reached
+
+- name: A Pay tech that raises a count raises it from the next morning
+  covers: [D7.4, D7.14, TB4.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        food: 6
+        resources: { Production: 1, Culture: 4 }
+        cards:
+          - { card: 30, discovered: [Culture Identity] }
+      "2": *other
+  when:
+    - { do: pay, tech: Culture Identity }
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+  then:
+    tribes:
+      "1":
+        influence_count: 2
+        influence: 2
+
+- name: A Choose one tech gives only the effect chosen when it was discovered
+  covers: [D7.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,-1" }
+          - { kind: Human, at: "-1,0" }
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 25 }
+      "2": *other
+  when:
+    - { do: discover, techs: [Fire, Fire Cult], choices: { Fire: "Opportunity +1 Opportunity" } }
+    - { do: forage, at: "0,-1" }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 1, Opportunity: 2 }
+        cards:
+          - card: 25
+            discovered: [Fire, Fire Cult]
+            chosen: { Fire: "Opportunity +1 Opportunity" }
+
+- name: A second tech with the same effect before the brackets gives the effect in the brackets
+  covers: [D7.6]
+  given:
+    hexes: &production
+      - { at: "0,0", hex: 4 }
+      - { at: "1,0", hex: 13 }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1":
+        units: &onProduction
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "0,0" }
+        resources: { Production: 1, Skill: 2, Morale: 2 }
+        cards:
+          - { card: 10, discovered: [Using Tools], mastered: [Using Tools] }
+          - { card: 24, discovered: [Handaxe], mastered: [Handaxe] }
+      "2": *other
+  when:
+    - { do: forage, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 3, Skill: 1 }
+        food: 4
+        health: 7
+
+- name: Techs whose effects before the brackets differ each give their own effect
+  covers: [D7.6]
+  given:
+    hexes: *production
+    tribes:
+      "1":
+        units: *onProduction
+        resources: { Production: 1, Skill: 2, Morale: 2 }
+        cards:
+          - { card: 10, discovered: [Using Tools], mastered: [Using Tools] }
+          - { card: 56, discovered: [Rhythm] }
+      "2": *other
+  when:
+    - { do: forage, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 3, Skill: 1, Morale: 1 }
+        food: 3
+
+- name: A hex connected to a type gives the connected bonus
+  covers: [D7.7, D7.16]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: &onSkill
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "-1,0" }
+        resources: { Production: 1, Opportunity: 1 }
+        cards:
+          - { card: 24, discovered: [Knapping] }
+      "2": *other
+  when:
+    - { do: forage, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 1, Skill: 2 }
+
+- name: A hex two steps from the type gets no connected bonus
+  covers: [D7.7, D7.16]
+  given:
+    hexes:
+      - { at: "0,0", hex: 4 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 3 }
+      - { at: "3,-1", hex: 79 }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1":
+        units: *onSkill
+        resources: { Production: 1, Opportunity: 1 }
+        cards:
+          - { card: 24, discovered: [Knapping] }
+      "2": *other
+  when:
+    - { do: forage, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 1, Skill: 1 }
+
+- name: Food in a connected tech means a food hex
+  covers: [D7.16]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *onSkill
+        resources: { Production: 1, Opportunity: 1 }
+        cards:
+          - { card: 99, discovered: [Digging Stick] }
+      "2": *other
+  when:
+    - { do: forage, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 1, Skill: 2 }
+
+- name: A past tense effect gives nothing before the end of the turn
+  covers: [D7.9, T4.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        food: 4
+        cards:
+          - { card: 4, discovered: [Egg Eating] }
+      "2": *other
+  when:
+    - { do: move, from: "0,0", to: "1,-1" }
+  then:
+    tribes:
+      "1":
+        food: 4
+
+- name: A past tense effect about Human moving gives its gain once for every Human that moved
+  covers: [D7.9, D7.18, T4.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        food: 4
+        cards:
+          - { card: 4, discovered: [Egg Eating] }
+      "2": *other
+  when:
+    - { do: move, from: "0,0", to: "1,-1" }
+    - { do: move, from: "-1,0", to: "-1,1" }
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        food: 2
+        health: 8
+
+- name: When 2 Human moved gives its gain once
+  covers: [D7.18]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        food: 4
+        cards:
+          - { card: 11, discovered: [Nomadic Life] }
+      "2": *other
+  when:
+    - { do: move, from: "0,0", to: "1,-1" }
+    - { do: move, from: "-1,0", to: "-1,1" }
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        food: 1
+        health: 8
+
+- name: When 2 of your Human were connected looks at where they stand at the end of the turn
+  covers: [D7.18]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        food: 4
+        cards:
+          - { card: 8, discovered: [Group] }
+      "2": *other
+  when:
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        food: 1
+
+- name: When hunted gives its gain once for every hunt
+  covers: [D7.18]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        food: 2
+        cards:
+          - { card: 49, discovered: [Skinning] }
+      "2": *other
+  when:
+    - { do: hunt, at: "0,0" }
+    - { do: hunt, at: "-1,0" }
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        food: 0
+        health: 8
+        resources: { Production: 1, Opportunity: 2 }
+
+- name: When Leader was connected to your unit gives its gain at the end of the turn
+  covers: [D7.18]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Leader, at: "0,0" }
+          - { kind: Warrior, at: "-1,0" }
+          - { kind: Human, at: "1,0" }
+        food: 5
+        cards:
+          - { card: 58, discovered: [Leadership] }
+      "2": *other
+  when:
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        food: 0
+        health: 6
+
+- name: When starved gives its gain right after the feeding step
+  covers: [D7.10]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        food: 2
+        cards:
+          - { card: 15, discovered: [Sharing Food] }
+      "2": *other
+  when:
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        food: 1
+        health: 6
+
+- name: When attacked gives its gain at once in another player's turn
+  covers: [D7.11]
+  given:
+    turn: 2
+    hexes: &line
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,0", hex: 4 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 23 }
+      - { at: "0,1", hex: 17 }
+      - { at: "-3,0", hex: 32 }
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "0,1" }
+        cards:
+          - { card: 26, discovered: [Grief] }
+      "2": &attacker
+        units:
+          - { kind: Warrior, at: "-1,0" }
+          - { kind: Human, at: "-3,0" }
+        strength: 1
+        unlocked: [Warrior]
+        resources: { Production: 1, Opportunity: 1, Skill: 1, Morale: 1 }
+  when:
+    - { do: attack, from: "-1,0", to: "0,0" }
+  then:
+    tribes:
+      "1":
+        health: 7
+        resources: { Production: 1, Morale: 1 }
+
+- name: A Human plus 1 Strength tech is a bonus in combat
+  covers: [D7.21, C1.2]
+  given:
+    turn: 2
+    hexes: *line
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "0,1" }
+        cards:
+          - { card: 77, discovered: [Dog] }
+      "2": *attacker
+  when:
+    - { do: attack, from: "-1,0", to: "0,0" }
+  then:
+    rejected: strength_too_low
+    tribes:
+      "1":
+        strength: 0
+
+- name: A plain plus 1 Strength tech raises the tribe's Strength from the next morning
+  covers: [D7.21, TB4.4, TB4.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        food: 6
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 32 }
+      "2": *other
+  when:
+    - { do: discover, techs: [Club, Weapons] }
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+  then:
+    tribes:
+      "1":
+        strength: 1
+
+- name: Increase resource limit by 3 raises the resource limit
+  covers: [D7.12, TB1.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 44, discovered: [Pottery] }
+          - { card: 48, discovered: [Mining] }
+      "2": *other
+  then:
+    tribes:
+      "1":
+        resource_limit: 12
+
+- name: Lower upkeep level by 1 lowers the upkeep level
+  covers: [D7.13, TB7.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+          - { kind: Human, at: "1,0" }
+        cards:
+          - { card: 121, discovered: [Administration] }
+          - { card: 84, discovered: [Mud Hut] }
+      "2": *other
+  then:
+    tribes:
+      "1":
+        upkeep_level: 1
+
+- name: Increase Action count by 1 raises the count from the next morning
+  covers: [D7.14, TB4.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        food: 6
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 110 }
+      "2": *other
+  when:
+    - { do: discover, techs: [Labor Division, Property] }
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+  then:
+    tribes:
+      "1":
+        action_count: 3
+        action: 3
+
+- name: Two techs with the same effect each give it
+  covers: [D7.15]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,-1" }
+          - { kind: Human, at: "-1,0" }
+        cards:
+          - { card: 7, discovered: [Different Sounds] }
+          - { card: 14, discovered: [Awe of Nature] }
+      "2": *other
+  when:
+    - { do: forage, at: "1,-1" }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 1, Culture: 3 }
+
+- name: Two abilities with the same effect each have their own limit
+  covers: [D7.15, D7.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+          - { kind: Warrior, at: "1,0" }
+        cards:
+          - { card: 1, discovered: [Learning] }
+          - { card: 19, discovered: [Elder Consult] }
+      "2": *other
+  when:
+    - { do: use_ability, tech: Learning }
+    - { do: use_ability, tech: Elder Consult }
+  then:
+    tribes:
+      "1":
+        food: 5
+        influence: 0
+
+- name: While the tribe has no Leader it receives 1 Food every morning
+  covers: [D7.19]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        food: 6
+        cards:
+          - { card: 19, discovered: [Egalitarianism] }
+      "2": *other
+  when:
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+  then:
+    tribes:
+      "1":
+        food: 3
+
+- name: Increase Influence count once you have 3 Human counts while the tribe has them
+  covers: [D7.20]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+          - { kind: Human, at: "1,0" }
+        cards:
+          - { card: 104, discovered: [Band] }
+      "2": *other
+  then:
+    tribes:
+      "1":
+        influence_count: 2
+
+- name: Increase Influence count once you have 3 Human gives nothing with 2 Human
+  covers: [D7.20]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 104, discovered: [Band] }
+      "2": *other
+  then:
+    tribes:
+      "1":
+        influence_count: 1
+
+- name: Increase Influence count once you have a Warrior adds to the Warrior's own bonus
+  covers: [D7.20, TB4.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+          - { kind: Warrior, at: "1,0" }
+        cards:
+          - { card: 32, discovered: [Warriors] }
+      "2": *other
+  then:
+    tribes:
+      "1":
+        influence_count: 3
+
+- name: One Human can move a second time for 2 Action
+  covers: [D7.22, U4.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: &three
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+          - { kind: Human, at: "0,1" }
+        cards:
+          - { card: 61, discovered: [Footwear] }
+      "2": *other
+  when:
+    - { do: move, from: "0,0", to: "1,0" }
+    - { do: move, from: "1,0", to: "2,0" }
+  then:
+    tribes:
+      "1":
+        action: 0
+        units:
+          - { kind: Human, at: "2,0", moves_used: 2 }
+
+- name: Each second move tech lets one more Human move a second time
+  covers: [D7.22, D7.15]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *three
+        upgrades: { Action: 2 }
+        cards:
+          - { card: 61, discovered: [Footwear] }
+          - { card: 135, discovered: [Horseback Riding] }
+      "2": *other
+  when:
+    - { do: move, from: "0,0", to: "1,0" }
+    - { do: move, from: "1,0", to: "2,0" }
+    - { do: move, from: "-1,0", to: "-1,1" }
+    - { do: move, from: "-1,1", to: "0,0" }
+  then:
+    tribes:
+      "1":
+        action: 0
+
+- name: A Human moves at most twice in a turn
+  covers: [D7.22]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *three
+        upgrades: { Action: 2 }
+        cards:
+          - { card: 61, discovered: [Footwear] }
+          - { card: 135, discovered: [Horseback Riding] }
+      "2": *other
+  when:
+    - { do: move, from: "0,0", to: "1,0" }
+    - { do: move, from: "1,0", to: "2,0" }
+    - { do: move, from: "2,0", to: "1,0" }
+  then:
+    rejected: no_move_left
+
+- name: A free move costs no Action
+  covers: [D7.23]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 94, discovered: [Horse] }
+      "2": *other
+  when:
+    - { do: move, from: "0,0", to: "1,-1" }
+    - { do: move, from: "-1,0", to: "-1,1" }
+  then:
+    tribes:
+      "1":
+        action: 1
+
+- name: A free move still uses up the unit's move
+  covers: [D7.23]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 94, discovered: [Horse] }
+      "2": *other
+  when:
+    - { do: move, from: "0,0", to: "1,-1" }
+    - { do: move, from: "1,-1", to: "0,-1" }
+  then:
+    rejected: no_move_left
+
+- name: An ability that taps a Human gives its gain once for each untapped Human
+  covers: [D7.24, U3.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        food: 0
+        cards:
+          - { card: 11, discovered: [Wide Diet] }
+      "2": *other
+  when:
+    - { do: use_ability, tech: Wide Diet, unit: "0,0" }
+    - { do: use_ability, tech: Wide Diet, unit: "-1,0" }
+  then:
+    tribes:
+      "1":
+        food: 4
+        units:
+          - { kind: Human, at: "0,0", tapped: true }
+          - { kind: Human, at: "-1,0", tapped: true }
+
+- name: A unit tapped by an ability cannot be tapped for it again
+  covers: [D7.24, U3.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        food: 0
+        cards:
+          - { card: 11, discovered: [Wide Diet] }
+      "2": *other
+  when:
+    - { do: use_ability, tech: Wide Diet, unit: "0,0" }
+    - { do: use_ability, tech: Wide Diet, unit: "0,0" }
+  then:
+    rejected: unit_tapped
+
+- name: Gathering copies a food type bonus another player has
+  covers: [D7.26]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        food: 0
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 16 }
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+        cards:
+          - { card: 5, discovered: [Berry Eating] }
+  when:
+    - { do: discover, techs: [Gathering, Container], choices: { Gathering: Berry Eating } }
+    - { do: forage, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        food: 4
+
+- name: Gathering can be discovered while no other player has a food type bonus
+  covers: [D7.26]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 16 }
+      "2": *other
+  when:
+    - { do: discover, techs: [Gathering, Container] }
+  then:
+    tribes:
+      "1":
+        cards:
+          - { card: 16, discovered: [Gathering, Container] }
+
+- name: Gathering's choice can be made later as a free action
+  covers: [D7.26]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        food: 0
+        cards:
+          - { card: 16, discovered: [Gathering] }
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+        cards:
+          - { card: 5, discovered: [Berry Eating] }
+  when:
+    - { do: choose_later, tech: Gathering, choice: Berry Eating }
+    - { do: forage, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        food: 4
+        action: 2
+        influence: 1
+
+
+- name: Gathering can copy only a food type bonus
+  covers: [D7.26]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 16, discovered: [Gathering] }
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+        cards:
+          - { card: 5, discovered: [Rain Cover] }
+  when:
+    - { do: choose_later, tech: Gathering, choice: Rain Cover }
+  then:
+    rejected: invalid_choice
+
+- name: Gathering's later choice is made only once
+  covers: [D7.26]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 16, discovered: [Gathering], chosen: { Gathering: Berry Eating } }
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+        cards:
+          - { card: 5, discovered: [Berry Eating] }
+          - { card: 22, discovered: [Mushroom Eating] }
+  when:
+    - { do: choose_later, tech: Gathering, choice: Mushroom Eating }
+  then:
+    rejected: limit_reached
+
+- name: When no trade occurs the tribe can draw the top card of the deck in play
+  covers: [D7.27, D2.2]
+  given:
+    hexes: &trade
+      - { at: "0,0", hex: 4 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 12 }
+      - { at: "0,1", hex: 17 }
+      - { at: "1,-1", hex: 5 }
+      - { at: "0,-1", hex: 9 }
+      - { at: "-1,1", hex: 15 }
+      - { at: "5,0", hex: 32 }
+    tribes:
+      "1":
+        units: *two
+        unlocked: [trade]
+        cards:
+          - { card: 63, discovered: [Trading] }
+      "2": &neighbour
+        units:
+          - { kind: Human, at: "1,0" }
+    card_row: [1, 2, 3]
+    decks: { "0": [4, 5, 6] }
+    cards_taken: 0
+  when:
+    - { do: use_ability, tech: Trading }
+  then:
+    tribes:
+      "1":
+        cards:
+          - { card: 63 }
+          - { card: 4 }
+    card_row: [1, 2, 3]
+    decks: { "0": [5, 6] }
+    cards_taken: 0
+
+- name: After drawing a card the tribe cannot trade in that turn
+  covers: [D7.27]
+  given:
+    hexes: *trade
+    tribes:
+      "1":
+        units: *two
+        unlocked: [trade]
+        cards:
+          - { card: 63, discovered: [Trading] }
+      "2": *neighbour
+    card_row: [1, 2, 3]
+    decks: { "0": [4, 5, 6] }
+  when:
+    - { do: use_ability, tech: Trading }
+    - { do: trade, with: 2, gain: Food }
+  then:
+    rejected: limit_reached
+
+- name: A tribe that traded this turn cannot draw a card
+  covers: [D7.27]
+  given:
+    hexes: *trade
+    tribes:
+      "1":
+        units: *two
+        unlocked: [trade]
+        traded_with: [2]
+        cards:
+          - { card: 63, discovered: [Trading] }
+      "2": *neighbour
+    card_row: [1, 2, 3]
+    decks: { "0": [4, 5, 6] }
+  when:
+    - { do: use_ability, tech: Trading }
+  then:
+    rejected: limit_reached
+
+- name: Drawing a card needs a free holding place
+  covers: [D7.27, D3.2]
+  given:
+    hexes: *trade
+    tribes:
+      "1":
+        units: *two
+        unlocked: [trade]
+        cards:
+          - { card: 63, discovered: [Trading] }
+          - { card: 1 }
+          - { card: 2 }
+      "2": *neighbour
+    card_row: [3, 5, 6]
+    decks: { "0": [4, 7] }
+  when:
+    - { do: use_ability, tech: Trading }
+  then:
+    rejected: holding_places_full
+
+- name: Drawing with the craft version also gives 1 craft
+  covers: [D7.27]
+  given:
+    hexes: *trade
+    tribes:
+      "1":
+        units: *two
+        unlocked: [trade]
+        cards:
+          - { card: 88, discovered: [Different Skills] }
+      "2": *neighbour
+    card_row: [1, 2, 3]
+    decks: { "0": [4, 5, 6] }
+  when:
+    - { do: use_ability, tech: Different Skills }
+  then:
+    tribes:
+      "1":
+        craft: 1
+        cards:
+          - { card: 88 }
+          - { card: 4 }
+
+- name: Hunting connected to your unit gives 1 Opportunity more when another unit stands next to the hunter
+  covers: [D7.31]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        food: 0
+        cards:
+          - { card: 54, discovered: [Group Hunting] }
+      "2": *other
+  when:
+    - { do: hunt, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        food: 1
+        resources: { Production: 1, Opportunity: 1 }
+
+- name: Trade costs 1 Influence less takes 1 off every trade
+  covers: [TR1.7, TR1.5]
+  given:
+    hexes: *trade
+    tribes:
+      "1":
+        units: *two
+        unlocked: [trade]
+        cards:
+          - { card: 123, discovered: [Currency, Obsidian Money] }
+      "2": *neighbour
+  when:
+    - { do: trade, with: 2, gain: Food, resources: [Skill] }
+  then:
+    tribes:
+      "1":
+        influence: 1
+        food: 4
+        action: 1
+        resources: { Production: 1, Skill: 1 }
+
+- name: 2 trades do not cost Influence makes the first 2 trades of the turn free
+  covers: [TR1.7, TR1.5]
+  given:
+    players: 4
+    hexes: *trade
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,-1" }
+          - { kind: Human, at: "0,-1" }
+        unlocked: [trade]
+        cards:
+          - { card: 150, discovered: [Lighthouse] }
+          - { card: 123, discovered: [Obsidian Money] }
+      "2": *neighbour
+      "3":
+        units:
+          - { kind: Human, at: "-1,0" }
+      "4":
+        units:
+          - { kind: Human, at: "0,1" }
+  when:
+    - { do: trade, with: 2, gain: Food, resources: [Skill] }
+    - { do: trade, with: 3, gain: Food, resources: [Skill] }
+    - { do: trade, with: 4, gain: Food, resources: [Skill] }
+  then:
+    tribes:
+      "1":
+        influence: 0
+        action: 0
+        food: 6
+        resources: { Production: 1, Skill: 3 }
+
+- name: All Waterbody count as trade range lets Human connected to Waterbody trade at any distance
+  covers: [TR1.8]
+  given:
+    hexes: *trade
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,1" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [trade]
+        cards:
+          - { card: 150, discovered: [River Routes] }
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+  when:
+    - { do: trade, with: 2, gain: Food }
+  then:
+    tribes:
+      "1":
+        food: 4
+        action: 1
+
+- name: All Waterbody count as trade range needs both Human connected to Waterbody
+  covers: [TR1.8]
+  given:
+    hexes:
+      - { at: "0,1", hex: 17 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,1" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [trade]
+        cards:
+          - { card: 150, discovered: [River Routes] }
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+  when:
+    - { do: trade, with: 2, gain: Food }
+  then:
+    rejected: out_of_trade_range
+
+- name: Watch Tower lets an escaping unit move 3 hexes and gives 1 Opportunity
+  covers: [C3.6]
+  given:
+    hexes: &escape_line
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 7 }
+      - { at: "3,0", hex: 23 }
+      - { at: "4,0", hex: 40 }
+      - { at: "0,1", hex: 3 }
+      - { at: "1,1", hex: 5 }
+      - { at: "1,-1", hex: 19 }
+      - { at: "2,-1", hex: 9 }
+      - { at: "-1,1", hex: 4 }
+      - { at: "1,2", hex: 10 }
+      - { at: "6,0", hex: 20 }
+    tribes:
+      "1": &escape_attackers
+        units:
+          - { kind: Warrior, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        strength: 2
+        resources: { Opportunity: 1, Skill: 1, Morale: 1 }
+      "2": &watch_tower
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+        strength: 3
+        resources: { Production: 1 }
+        complete: [132]
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+    - { do: escape, by: 2, path: ["2,0", "3,0", "4,0"] }
+  then:
+    pending: none
+    tribes:
+      "2":
+        resources: { Production: 1, Opportunity: 1 }
+        units:
+          - { kind: Human, at: "4,0", tapped: true }
+
+- name: With Watch Tower the owner may still escape only 2 hexes
+  covers: [C3.6]
+  given:
+    hexes: *escape_line
+    tribes:
+      "1": *escape_attackers
+      "2": *watch_tower
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+    - { do: escape, by: 2, path: ["2,0", "3,0"] }
+  then:
+    pending: none
+    tribes:
+      "2":
+        resources: { Production: 1, Opportunity: 1 }
+        units:
+          - { kind: Human, at: "3,0", tapped: true }
+
+- name: Planning lets the owner choose the escape direction even when the straight line is free
+  covers: [C3.6]
+  given:
+    hexes: *escape_line
+    tribes:
+      "1": *escape_attackers
+      "2":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+        strength: 3
+        complete: [17]
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+    - { do: escape, by: 2, path: ["1,1", "1,2"] }
+  then:
+    pending: none
+    tribes:
+      "2":
+        units:
+          - { kind: Human, at: "1,2", tapped: true }
+
+- name: An escape longer than the techs allow is refused
+  covers: [C3.6]
+  given:
+    hexes: *escape_line
+    tribes:
+      "1": *escape_attackers
+      "2": *watch_tower
+  when:
+    - { do: attack, from: "0,0", to: "1,0" }
+    - { do: escape, by: 2, path: ["2,0", "3,0", "4,0", "5,0"] }
+  then:
+    rejected: invalid_choice
+
+- name: With a boat tech a unit moves straight from one Waterbody hex to another
+  covers: [M4.4]
+  given:
+    hexes: &waters
+      - { at: "0,0", hex: 2 }
+      - { at: "0,1", hex: 5 }
+      - { at: "-1,1", hex: 15 }
+      - { at: "-2,1", hex: 17 }
+      - { at: "-2,2", hex: 21 }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,1" }
+          - { kind: Human, at: "0,1" }
+        complete: [64]
+      "2": &far_tribe
+        units:
+          - { kind: Human, at: "5,0" }
+  when:
+    - { do: move, from: "-1,1", to: "-2,1" }
+  then:
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-2,1", moves_used: 1 }
+
+- name: With a boat tech a unit still cannot move straight from Waterbody to Mountain
+  covers: [M4.4]
+  given:
+    hexes: *waters
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-2,1" }
+          - { kind: Human, at: "0,1" }
+        complete: [64]
+      "2": *far_tribe
+  when:
+    - { do: move, from: "-2,1", to: "-2,2" }
+  then:
+    rejected: cannot_enter

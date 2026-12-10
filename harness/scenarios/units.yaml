@@ -1,0 +1,403 @@
+- name: Only one unit can stand on a hex
+  covers: [U2.1, U4.3]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,1", hex: 5 }
+      - { at: "1,-1", hex: 19 }
+      - { at: "0,-1", hex: 3 }
+      - { at: "-1,1", hex: 9 }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1":
+        units: &two
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+      "2": &other
+        units:
+          - { kind: Human, at: "5,0" }
+  when:
+    - { do: move, from: "0,0", to: "1,0" }
+  then:
+    rejected: hex_occupied
+
+- name: Two Human on neighbouring hexes create a new Human for Birth equal to the units the tribe has
+  covers: [U5.1, A1.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 1, Birth: 2 }
+      "2": *other
+  when:
+    - { do: create, parents: ["0,0", "1,0"], at: "1,-1" }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 1 }
+        units:
+          - { kind: Human, at: "0,0", tapped: false }
+          - { kind: Human, at: "1,0", tapped: false }
+          - { kind: Human, at: "1,-1" }
+
+- name: A new unit cannot move in the turn it is created
+  covers: [U5.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 1, Birth: 2 }
+      "2": *other
+  when:
+    - { do: create, parents: ["0,0", "1,0"], at: "1,-1" }
+    - { do: move, from: "1,-1", to: "0,-1" }
+  then:
+    rejected: unit_just_created
+
+- name: A new unit adds 1 to the Action count from the next morning
+  covers: [U5.2, TB4.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        food: 6
+        resources: { Production: 1, Birth: 2 }
+      "2": *other
+  when:
+    - { do: create, parents: ["0,0", "1,0"], at: "1,-1" }
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+  then:
+    tribes:
+      "1":
+        action_count: 3
+        action: 3
+
+- name: Creating a unit needs Birth equal to the units the tribe has
+  covers: [U5.1, A1.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 1, Birth: 1 }
+      "2": *other
+  when:
+    - { do: create, parents: ["0,0", "1,0"], at: "1,-1" }
+  then:
+    rejected: cannot_pay
+
+- name: The two parents must stand on neighbouring hexes
+  covers: [U5.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,1" }
+          - { kind: Human, at: "1,-1" }
+        resources: { Production: 1, Birth: 2 }
+      "2": *other
+  when:
+    - { do: create, parents: ["0,1", "1,-1"], at: "0,0" }
+  then:
+    rejected: not_neighbouring
+
+- name: The new Human must go on an empty hex next to one of its parents
+  covers: [U5.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 1, Birth: 2 }
+      "2": *other
+  when:
+    - { do: create, parents: ["0,0", "1,0"], at: "5,0" }
+  then:
+    rejected: not_neighbouring
+
+- name: The new Human cannot go on a hex it could not move onto
+  covers: [U5.1, M4.1]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "1,-1", hex: 79 }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 1, Birth: 2 }
+      "2": *other
+  when:
+    - { do: create, parents: ["0,0", "1,0"], at: "1,-1" }
+  then:
+    rejected: cannot_enter
+
+- name: A tribe with 3 Human cannot create another
+  covers: [U2.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "-1,0" }
+        resources: { Production: 1, Birth: 3 }
+      "2": *other
+  when:
+    - { do: create, parents: ["0,0", "1,0"], at: "1,-1" }
+  then:
+    rejected: unit_limit
+
+- name: A tribe that lost a Human below the limits cannot create without 2 Human
+  covers: [TB3.4, U5.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Warrior, at: "1,0" }
+          - { kind: Warrior, at: "-1,0" }
+        resources: { Production: 1, Birth: 3 }
+      "2": *other
+  when:
+    - { do: create, parents: ["0,0", "1,0"], at: "1,-1" }
+  then:
+    rejected: no_such_unit
+
+- name: A Human is trained into a Warrior once Warriors are unlocked
+  covers: [U7.1, U7.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [Warrior]
+        resources: { Production: 1, Birth: 1, Morale: 3 }
+      "2": *other
+  when:
+    - { do: train, at: "-1,0" }
+  then:
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "-1,0" }
+        resources: {}
+        action: 2
+        influence: 0
+
+- name: Training needs Warriors unlocked
+  covers: [U7.2, AG1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "-1,0" }
+        resources: { Production: 1, Birth: 1, Morale: 3 }
+      "2": *other
+  when:
+    - { do: train, at: "-1,0" }
+  then:
+    rejected: not_unlocked
+
+- name: A Warrior is trained into a Leader once Leaders are unlocked
+  covers: [U7.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+          - { kind: Warrior, at: "-1,0" }
+          - { kind: Warrior, at: "0,1" }
+        unlocked: [Warrior, Leader]
+        resources: { Production: 1, Birth: 1, Morale: 3 }
+      "2": *other
+  when:
+    - { do: train, at: "0,1" }
+  then:
+    tribes:
+      "1":
+        units:
+          - { kind: Leader, at: "0,1" }
+
+- name: Training cannot make more Warriors than Human
+  covers: [U2.3, U7.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+          - { kind: Warrior, at: "-1,0" }
+        unlocked: [Warrior]
+        resources: { Production: 1, Birth: 1, Morale: 3 }
+      "2": *other
+  when:
+    - { do: train, at: "0,0" }
+  then:
+    rejected: unit_limit
+
+- name: Training cannot make a Leader without a Warrior left
+  covers: [U2.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+          - { kind: Warrior, at: "-1,0" }
+        unlocked: [Warrior, Leader]
+        resources: { Production: 1, Birth: 1, Morale: 3 }
+      "2": *other
+  when:
+    - { do: train, at: "-1,0" }
+  then:
+    rejected: unit_limit
+
+- name: A tapped unit stays tapped when trained
+  covers: [U7.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "-1,0", tapped: true }
+        unlocked: [Warrior]
+        resources: { Production: 1, Birth: 1, Morale: 3 }
+      "2": *other
+  when:
+    - { do: train, at: "-1,0" }
+  then:
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "-1,0", tapped: true }
+
+- name: A tapped unit cannot move
+  covers: [U3.1, U3.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0", tapped: true }
+          - { kind: Human, at: "1,0" }
+      "2": *other
+  when:
+    - { do: move, from: "0,0", to: "-1,0" }
+  then:
+    rejected: unit_tapped
+
+- name: A Warrior does not forage
+  covers: [U1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Warrior, at: "1,0" }
+      "2": *other
+  when:
+    - { do: forage, at: "1,0" }
+  then:
+    rejected: no_such_unit
+
+- name: A Human forages the hex it stands on
+  covers: [U1.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        food: 1
+      "2": *other
+  when:
+    - { do: forage, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        food: 4
+
+- name: A Leader forages and gives its connected food hexes 1 more Food
+  covers: [U1.3, U1.4, M2.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,1" }
+          - { kind: Warrior, at: "0,1" }
+          - { kind: Leader, at: "1,0" }
+        food: 0
+      "2": *other
+  when:
+    - { do: forage, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        food: 4
+
+- name: A Leader forages its own hex with 1 more Food
+  covers: [U1.3, U1.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,1" }
+          - { kind: Warrior, at: "0,1" }
+          - { kind: Leader, at: "1,0" }
+        food: 0
+      "2": *other
+  when:
+    - { do: forage, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        food: 4
+        units:
+          - { kind: Leader, at: "1,0", tapped: true }
+
+- name: A food hex not connected to the Leader gets no bonus
+  covers: [U1.4, M2.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,0" }
+          - { kind: Human, at: "-1,1" }
+          - { kind: Warrior, at: "0,1" }
+          - { kind: Leader, at: "1,-1" }
+        food: 0
+      "2": *other
+  when:
+    - { do: forage, at: "-1,0" }
+  then:
+    tribes:
+      "1":
+        food: 3

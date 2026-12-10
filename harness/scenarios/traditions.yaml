@@ -1,0 +1,454 @@
+- name: Adopting Better storage costs 1 Action and 1 Influence, raises the Food limit by 3 and the upkeep level by 1
+  covers: [TD1.1, TD1.2, TB2.3, TB7.1, A1.4]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 26 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,1", hex: 5 }
+      - { at: "1,-1", hex: 19 }
+      - { at: "1,1", hex: 10 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    events: &calm [Empty, Empty, Empty]
+    tribes:
+      "1":
+        units: &pair
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+      "2": &other
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        food: 6
+  when:
+    - { do: adopt_tradition, tradition: Better storage }
+  then:
+    tribes:
+      "1":
+        traditions: { Better storage: 1 }
+        food_limit: 9
+        upkeep_level: 1
+        action: 1
+        influence: 0
+
+- name: Better storage can be adopted a third time
+  covers: [TD1.2, TB2.3]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        traditions: { Better storage: 2 }
+      "2": *other
+  when:
+    - { do: adopt_tradition, tradition: Better storage }
+  then:
+    tribes:
+      "1":
+        traditions: { Better storage: 3 }
+        food_limit: 15
+        upkeep_level: 3
+
+- name: Better storage cannot be adopted a fourth time
+  covers: [TD1.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        traditions: { Better storage: 3 }
+      "2": *other
+  when:
+    - { do: adopt_tradition, tradition: Better storage }
+  then:
+    rejected: limit_reached
+
+- name: More resources raises the resource limit by 3
+  covers: [TD1.2, TB1.4]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+      "2": *other
+  when:
+    - { do: adopt_tradition, tradition: More resources }
+  then:
+    tribes:
+      "1":
+        traditions: { More resources: 1 }
+        resource_limit: 9
+
+- name: More resources cannot be adopted a third time
+  covers: [TD1.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        traditions: { More resources: 2 }
+      "2": *other
+  when:
+    - { do: adopt_tradition, tradition: More resources }
+  then:
+    rejected: limit_reached
+
+- name: Healthier life raises the Health limit by 2
+  covers: [TD1.2, TB3.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+      "2": *other
+  when:
+    - { do: adopt_tradition, tradition: Healthier life }
+  then:
+    tribes:
+      "1":
+        traditions: { Healthier life: 1 }
+        health_limit: 10
+        health: 8
+
+- name: Healthier life can be adopted only once
+  covers: [TD1.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        traditions: { Healthier life: 1 }
+      "2": *other
+  when:
+    - { do: adopt_tradition, tradition: Healthier life }
+  then:
+    rejected: limit_reached
+
+- name: Trade range lets Human trade at distance 2 and raises the upkeep level by 2
+  covers: [TD1.2, TR1.3, TB7.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        unlocked: [trade]
+      "2":
+        units:
+          - { kind: Human, at: "2,0" }
+          - { kind: Human, at: "6,0" }
+  when:
+    - { do: adopt_tradition, tradition: Trade range }
+    - { do: trade, with: 2, gain: Food }
+  then:
+    tribes:
+      "1":
+        traditions: { Trade range: 1 }
+        upkeep_level: 2
+        food: 4
+        action: 0
+
+- name: Adopting Free exhaustion costs 6 Opportunity more, and then exhausting costs no Opportunity
+  covers: [TD1.2, W4.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        unlocked: [hex exhaustion]
+        traditions: { More resources: 1 }
+        resources: { Production: 1, Opportunity: 6 }
+      "2": *other
+  when:
+    - { do: adopt_tradition, tradition: Free exhaustion }
+    - { do: exhaust, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        traditions: { More resources: 1, Free exhaustion: 1 }
+        resources: { Production: 1 }
+        action: 0
+    hexes:
+      - { at: "1,0", exhausted_by: 1 }
+
+- name: Free exhaustion cannot be adopted without its 6 Opportunity
+  covers: [TD1.2, A1.5]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        resources: { Production: 1, Opportunity: 5 }
+      "2": *other
+  when:
+    - { do: adopt_tradition, tradition: Free exhaustion }
+  then:
+    rejected: cannot_pay
+
+- name: Adopting Free recovery costs 6 Culture more, and then recovering costs no Culture
+  covers: [TD1.2, W4.4]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12, exhausted_by: 1 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        unlocked: [hex recovery]
+        influence: 2
+        traditions: { More resources: 1 }
+        resources: { Production: 1, Culture: 6 }
+      "2": *other
+  when:
+    - { do: adopt_tradition, tradition: Free recovery }
+    - { do: recover, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        traditions: { More resources: 1, Free recovery: 1 }
+        resources: { Production: 1 }
+        influence: 0
+    hexes:
+      - { at: "1,0", recovered: true }
+
+- name: Choose home terrain makes the land type under one of the tribe's Human its home terrain
+  covers: [TD1.2, M5.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+      "2": *other
+  when:
+    - { do: adopt_tradition, tradition: Choose home terrain, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        traditions: { Choose home terrain: 1 }
+        home_terrain: Forest
+
+- name: The home terrain is chosen on a hex where one of the tribe's Human stands
+  covers: [M5.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+      "2": *other
+  when:
+    - { do: adopt_tradition, tradition: Choose home terrain, at: "1,1" }
+  then:
+    rejected: no_such_unit
+
+- name: Choose home terrain can be adopted only once
+  covers: [TD1.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        traditions: { Choose home terrain: 1 }
+        home_terrain: Forest
+      "2": *other
+  when:
+    - { do: adopt_tradition, tradition: Choose home terrain, at: "-1,0" }
+  then:
+    rejected: limit_reached
+
+- name: A Human moving onto the tribe's home terrain gains 1 Food
+  covers: [M5.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "-1,0" }
+        home_terrain: Forest
+      "2": *other
+  when:
+    - { do: move, from: "1,0", to: "0,0" }
+  then:
+    tribes:
+      "1":
+        food: 4
+
+- name: A Human moving onto another land type gains no Food
+  covers: [M5.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "-1,0" }
+        home_terrain: Forest
+      "2": *other
+  when:
+    - { do: move, from: "1,0", to: "1,1" }
+  then:
+    tribes:
+      "1":
+        food: 3
+
+- name: A unit attacked on its tribe's home terrain has 1 more Strength
+  covers: [M5.3, C1.2]
+  given:
+    turn: 2
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        home_terrain: Forest
+      "2":
+        units:
+          - { kind: Warrior, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+        unlocked: [Warrior]
+        strength: 1
+        resources: { Opportunity: 1, Skill: 1, Morale: 1 }
+  when:
+    - { do: attack, from: "1,0", to: "0,0" }
+  then:
+    rejected: strength_too_low
+
+- name: Receiving a spirit guidance costs 1 Action, 1 Influence and its price, and lowers the upkeep level by 1
+  covers: [TD2.1, TD2.2, TB7.1, A1.4]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        resources: { Production: 1, Opportunity: 4 }
+      "2": *other
+  when:
+    - { do: receive_spirit_guidance, number: 5 }
+  then:
+    tribes:
+      "1":
+        spirit_guidance: [5]
+        resources: { Production: 1 }
+        action: 1
+        influence: 0
+        upkeep_level: -1
+
+- name: A spirit guidance can be paid in Food
+  covers: [TD2.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        traditions: { Better storage: 1 }
+        food: 9
+      "2": *other
+  when:
+    - { do: receive_spirit_guidance, number: 4 }
+  then:
+    tribes:
+      "1":
+        spirit_guidance: [4]
+        food: 0
+
+- name: Each spirit guidance can be received once
+  covers: [TD2.1]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        spirit_guidance: [5]
+        resources: { Production: 1, Opportunity: 4 }
+      "2": *other
+  when:
+    - { do: receive_spirit_guidance, number: 5 }
+  then:
+    rejected: limit_reached
+
+- name: A spirit guidance needs its whole price
+  covers: [TD2.1, TD2.2, A1.5]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        resources: { Production: 1, Skill: 2 }
+      "2": *other
+  when:
+    - { do: receive_spirit_guidance, number: 7 }
+  then:
+    rejected: cannot_pay
+
+- name: A price in Health can take Health to 0, and the tribe then loses a unit of its choice
+  covers: [TD2.3, TB3.3]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+      "2": *other
+  when:
+    - { do: receive_spirit_guidance, number: 3 }
+    - { do: lose_unit, at: "-1,0" }
+  then:
+    pending: none
+    tribes:
+      "1":
+        spirit_guidance: [3]
+        health: 6
+        units:
+          - { kind: Human, at: "0,0" }
+
+- name: The choice of a unit to lose waits after a Health price takes Health to 0
+  covers: [TD2.3, TB3.3]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+      "2": *other
+  when:
+    - { do: receive_spirit_guidance, number: 3 }
+  then:
+    pending: { kind: lose_unit, by: 1 }
+
+- name: A price in Health above the tribe's Health cannot be paid
+  covers: [TD2.3, A1.5]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units: *pair
+        health: 7
+      "2": *other
+  when:
+    - { do: receive_spirit_guidance, number: 3 }
+  then:
+    rejected: cannot_pay

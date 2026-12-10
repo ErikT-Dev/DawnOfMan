@@ -1,0 +1,586 @@
+- name: A Human forages the hex it stands on for no Action and is tapped
+  covers: [W1.1, W2.1, U3.1]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 5 }
+      - { at: "-1,0", hex: 3 }
+      - { at: "0,1", hex: 9 }
+      - { at: "1,-1", hex: 13 }
+      - { at: "0,-1", hex: 8 }
+      - { at: "-1,1", hex: 11 }
+      - { at: "2,0", hex: 1 }
+      - { at: "2,-1", hex: 47 }
+      - { at: "3,-1", hex: 64 }
+      - { at: "2,1", hex: 70 }
+      - { at: "1,1", hex: 17 }
+      - { at: "-2,1", hex: 81 }
+      - { at: "6,0", hex: 23 }
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "0,0" }
+      "2": &other
+        units:
+          - { kind: Human, at: "6,0" }
+  when:
+    - { do: forage, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        action: 2
+        resources: { Production: 1, Culture: 1 }
+        units:
+          - { kind: Human, at: "1,0", tapped: true }
+
+- name: Foraging pays the cost the hex shows
+  covers: [W1.2, W2.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,0" }
+          - { kind: Human, at: "0,0" }
+        resources: { Opportunity: 1 }
+      "2": *other
+  when:
+    - { do: forage, at: "-1,0" }
+  then:
+    tribes:
+      "1":
+        resources: { Skill: 1 }
+
+- name: A hex whose cost cannot be paid cannot be foraged
+  covers: [W1.2, A1.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,0" }
+          - { kind: Human, at: "0,0" }
+        resources: {}
+      "2": *other
+  when:
+    - { do: forage, at: "-1,0" }
+  then:
+    rejected: cannot_pay
+
+- name: A resource gained on one hex pays for foraging the next
+  covers: [W1.1, W1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,1" }
+          - { kind: Human, at: "-1,0" }
+        resources: {}
+      "2": *other
+  when:
+    - { do: forage, at: "0,1" }
+    - { do: forage, at: "-1,0" }
+  then:
+    tribes:
+      "1":
+        resources: { Skill: 1 }
+
+- name: A unit forages only once a turn
+  covers: [W1.1, U3.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "0,0" }
+      "2": *other
+  when:
+    - { do: forage, at: "1,0" }
+    - { do: forage, at: "1,0" }
+  then:
+    rejected: unit_tapped
+
+- name: A Food hex gives 3 Food, and Food above the Food limit is lost
+  covers: [W2.1, TB2.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+        food: 5
+      "2": *other
+  when:
+    - { do: forage, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        food: 6
+
+- name: A Production hex gives 2 Production for 2 Skill, 2 Morale and 1 Health
+  covers: [W2.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,-1" }
+          - { kind: Human, at: "0,0" }
+        resources: { Skill: 2, Morale: 2 }
+      "2": *other
+  when:
+    - { do: forage, at: "1,-1" }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 2 }
+        health: 7
+
+- name: A Health hex of one kind gives 1 Health and 1 Food
+  covers: [W2.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,-1" }
+          - { kind: Human, at: "0,0" }
+        health: 6
+      "2": *other
+  when:
+    - { do: forage, at: "0,-1" }
+  then:
+    tribes:
+      "1":
+        health: 7
+        food: 4
+
+- name: A Health hex of the other kind gives 2 Health
+  covers: [W2.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,1" }
+          - { kind: Human, at: "1,0" }
+        health: 5
+      "2": *other
+  when:
+    - { do: forage, at: "1,1" }
+  then:
+    tribes:
+      "1":
+        health: 7
+        food: 3
+
+- name: A Birth hex gives 1 Birth for 6 Food and 2 Health
+  covers: [W2.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,1" }
+          - { kind: Human, at: "0,0" }
+        food: 6
+        resources: {}
+      "2": *other
+  when:
+    - { do: forage, at: "-1,1" }
+  then:
+    tribes:
+      "1":
+        resources: { Birth: 1 }
+        food: 0
+        health: 6
+
+- name: An Experimenting hex gives 1 Idea for 3 Production, 1 Skill and 1 Culture
+  covers: [W2.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "2,0" }
+          - { kind: Human, at: "1,0" }
+        resources: { Production: 3, Skill: 1, Culture: 1 }
+      "2": *other
+  when:
+    - { do: forage, at: "2,0" }
+  then:
+    tribes:
+      "1":
+        resources: { Idea: 1 }
+
+- name: The Influence hex costs 6 Culture and adds an Influence upgrade
+  covers: [W2.1, W3.1, W3.2, W3.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "2,-1" }
+          - { kind: Human, at: "2,0" }
+        resources: { Culture: 6 }
+      "2": *other
+  when:
+    - { do: forage, at: "2,-1" }
+  then:
+    tribes:
+      "1":
+        resources: {}
+        upgrades: { Influence: 1 }
+
+- name: The Influence hex raises the Influence count from the next morning
+  covers: [W3.1, TB4.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "2,-1" }
+          - { kind: Human, at: "2,0" }
+        food: 6
+        resources: { Culture: 6 }
+      "2": *other
+  when:
+    - { do: forage, at: "2,-1" }
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+  then:
+    tribes:
+      "1":
+        influence_count: 2
+        influence: 2
+
+- name: The Strength hex costs 6 Opportunity and adds a Strength upgrade
+  covers: [W2.1, W3.1, W3.2, W3.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "3,-1" }
+          - { kind: Human, at: "2,-1" }
+        resources: { Opportunity: 6 }
+      "2": *other
+  when:
+    - { do: forage, at: "3,-1" }
+  then:
+    tribes:
+      "1":
+        resources: {}
+        upgrades: { Strength: 1 }
+
+- name: The Action hex costs 5 Morale and raises the Action count from the next morning
+  covers: [W2.1, W3.1, W3.2, W3.3, TB4.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "2,1" }
+          - { kind: Human, at: "2,0" }
+        food: 6
+        resources: { Morale: 5 }
+      "2": *other
+  when:
+    - { do: forage, at: "2,1" }
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+  then:
+    tribes:
+      "1":
+        upgrades: { Action: 1 }
+        action_count: 3
+        action: 3
+
+- name: A second upgrade of a kind costs 3 more, which must fit in the resource limit
+  covers: [W3.3, W3.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "2,1" }
+          - { kind: Human, at: "2,0" }
+        resources: { Morale: 6 }
+        upgrades: { Action: 1 }
+      "2": *other
+  when:
+    - { do: forage, at: "2,1" }
+  then:
+    rejected: cannot_pay
+
+- name: Sea is never foraged
+  covers: [W1.6, W2.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-2,1" }
+          - { kind: Human, at: "0,0" }
+        unlocked: [crossing the sea]
+      "2": *other
+  when:
+    - { do: forage, at: "-2,1" }
+  then:
+    rejected: cannot_forage
+
+- name: An exhausted hex cannot be foraged
+  covers: [W1.6, W4.2]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2, exhausted_by: 2 }
+      - { at: "1,0", hex: 5 }
+      - { at: "6,0", hex: 23 }
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+      "2": *other
+  when:
+    - { do: forage, at: "0,0" }
+  then:
+    rejected: cannot_forage
+
+- name: A unit can hunt on an exhausted hex
+  covers: [W4.2, C5.1]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2, exhausted_by: 2 }
+      - { at: "1,0", hex: 5 }
+      - { at: "6,0", hex: 23 }
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+        food: 0
+      "2": *other
+  when:
+    - { do: hunt, at: "0,0" }
+  then:
+    tribes:
+      "1":
+        food: 1
+
+- name: Exhausting a hex connected to a unit costs 1 Action and 1 Opportunity
+  covers: [W4.1, A1.4]
+  given:
+    hexes: &worn
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 5 }
+      - { at: "0,-1", hex: 9, face_down: true }
+      - { at: "2,0", hex: 7 }
+      - { at: "3,0", hex: 19 }
+      - { at: "6,0", hex: 23 }
+    tribes:
+      "1": &exhausters
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [hex exhaustion]
+        resources: { Opportunity: 4 }
+      "2": *other
+  when:
+    - { do: exhaust, at: "1,0" }
+  then:
+    hexes:
+      - { at: "1,0", exhausted_by: 1 }
+    tribes:
+      "1":
+        action: 1
+        resources: { Opportunity: 3 }
+
+- name: Each exhaustion counter already on the map costs 1 more Opportunity
+  covers: [W4.1]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 5 }
+      - { at: "3,0", hex: 19, exhausted_by: 1 }
+      - { at: "6,0", hex: 23 }
+    tribes:
+      "1": *exhausters
+      "2": *other
+  when:
+    - { do: exhaust, at: "1,0" }
+  then:
+    hexes:
+      - { at: "1,0", exhausted_by: 1 }
+    tribes:
+      "1":
+        resources: { Opportunity: 2 }
+
+- name: A tribe has only 3 exhaustion counters
+  covers: [W4.1]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 5 }
+      - { at: "2,0", hex: 7, exhausted_by: 1 }
+      - { at: "3,0", hex: 19, exhausted_by: 1 }
+      - { at: "4,0", hex: 40, exhausted_by: 1 }
+      - { at: "6,0", hex: 23 }
+    tribes:
+      "1": *exhausters
+      "2": *other
+  when:
+    - { do: exhaust, at: "1,0" }
+  then:
+    rejected: limit_reached
+
+- name: Only a hex connected to one of the tribe's units can be exhausted
+  covers: [W4.1, M2.3]
+  given:
+    hexes: *worn
+    tribes:
+      "1": *exhausters
+      "2": *other
+  when:
+    - { do: exhaust, at: "2,0" }
+  then:
+    rejected: not_neighbouring
+
+- name: A face-down hex cannot be exhausted
+  covers: [W4.1, M3.1]
+  given:
+    hexes: *worn
+    tribes:
+      "1": *exhausters
+      "2": *other
+  when:
+    - { do: exhaust, at: "0,-1" }
+  then:
+    rejected: hex_face_down
+
+- name: Exhausting needs hex exhaustion unlocked
+  covers: [W4.1, AG1.2]
+  given:
+    hexes: *worn
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        resources: { Opportunity: 4 }
+      "2": *other
+  when:
+    - { do: exhaust, at: "1,0" }
+  then:
+    rejected: not_unlocked
+
+- name: A recovered hex cannot be foraged in the same turn
+  covers: [W4.4]
+  given:
+    hexes: &recovering
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 5, exhausted_by: 2 }
+      - { at: "6,0", hex: 23 }
+      - { at: "5,0", hex: 40, exhausted_by: 2 }
+      - { at: "6,1", hex: 20, exhausted_by: 2 }
+      - { at: "7,0", hex: 58 }
+    tribes:
+      "1": &recoverers
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "0,0" }
+        unlocked: [hex exhaustion, hex recovery]
+        food: 6
+        resources: { Culture: 2 }
+      "2": &exhausted
+        units:
+          - { kind: Human, at: "6,0" }
+        unlocked: [hex exhaustion]
+        resources: { Opportunity: 3 }
+  when:
+    - { do: recover, at: "1,0" }
+    - { do: forage, at: "1,0" }
+  then:
+    rejected: cannot_forage
+    hexes:
+      - { at: "1,0", recovered: true }
+    tribes:
+      "1":
+        influence: 0
+        resources: {}
+
+- name: A recovered hex can be foraged from the next turn
+  covers: [W4.4]
+  given:
+    hexes: *recovering
+    tribes:
+      "1": *recoverers
+      "2": *exhausted
+  when:
+    - { do: recover, at: "1,0" }
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+    - { do: forage, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        resources: { Culture: 1 }
+
+- name: A recovered counter goes back to its owner
+  covers: [W4.4, W4.1]
+  given:
+    hexes: *recovering
+    tribes:
+      "1": *recoverers
+      "2": *exhausted
+  when:
+    - { do: recover, at: "1,0" }
+    - { do: end_turn }
+    - { do: exhaust, by: 2, at: "7,0" }
+  then:
+    hexes:
+      - { at: "7,0", exhausted_by: 2 }
+    tribes:
+      "2":
+        resources: {}
+
+- name: Recovering needs hex recovery unlocked
+  covers: [W4.4, AG1.2]
+  given:
+    hexes: *recovering
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "0,0" }
+        unlocked: [hex exhaustion]
+        resources: { Culture: 2 }
+      "2": *exhausted
+  when:
+    - { do: recover, at: "1,0" }
+  then:
+    rejected: not_unlocked
+
+- name: Recovering costs 1 Influence and 2 Culture
+  covers: [W4.4, A1.5]
+  given:
+    hexes: *recovering
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "0,0" }
+        unlocked: [hex exhaustion, hex recovery]
+        resources: { Culture: 1 }
+      "2": *exhausted
+  when:
+    - { do: recover, at: "1,0" }
+  then:
+    rejected: cannot_pay

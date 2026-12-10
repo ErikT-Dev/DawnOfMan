@@ -1,0 +1,530 @@
+- name: A closed match is listed among the saved games of each of its players
+  covers: [SV2.1]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: call_close_vote, as: Ann }
+    - { do: answer_close_vote, as: Bob, answer: "yes" }
+    - { do: open_site, as: Ann }
+  then:
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    screen:
+      Ann: lobby
+
+- name: A player with 3 saved games cannot create a room
+  covers: [SV2.2, RM1.12]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [AAAAAA, BBBBBB, CCCCCC] }
+      - { name: Bob, saved_games: [AAAAAA, BBBBBB, CCCCCC] }
+    rooms:
+      - { code: AAAAAA, players: [Ann, Bob], state: saved }
+      - { code: BBBBBB, players: [Ann, Bob], state: saved }
+      - { code: CCCCCC, players: [Ann, Bob], state: saved }
+  when:
+    - { do: create_room, as: Ann, size: 2 }
+  then:
+    rejected: too_many_unfinished_matches
+    screen:
+      Ann: lobby
+
+- name: A player with 3 saved games cannot join a room
+  covers: [SV2.2, RM1.12]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [AAAAAA, BBBBBB, CCCCCC] }
+      - { name: Bob, saved_games: [AAAAAA, BBBBBB, CCCCCC] }
+      - { name: Cid }
+    rooms:
+      - { code: AAAAAA, players: [Ann, Bob], state: saved }
+      - { code: BBBBBB, players: [Ann, Bob], state: saved }
+      - { code: CCCCCC, players: [Ann, Bob], state: saved }
+      - { code: DDDDDD, players: [Cid] }
+  when:
+    - { do: join_room, as: Ann, code: DDDDDD }
+  then:
+    rejected: too_many_unfinished_matches
+    rooms:
+      - { code: DDDDDD, players: [Cid] }
+
+- name: Closing a running match beside 2 saved games makes 3 unfinished matches
+  covers: [SV2.2]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [AAAAAA, BBBBBB] }
+      - { name: Bob, saved_games: [AAAAAA, BBBBBB] }
+    rooms:
+      - { code: AAAAAA, players: [Ann, Bob], state: saved }
+      - { code: BBBBBB, players: [Ann, Bob], state: saved }
+      - { code: CCCCCC, players: [Ann, Bob], state: running }
+  when:
+    - { do: call_close_vote, as: Ann }
+    - { do: answer_close_vote, as: Bob, answer: "yes" }
+    - { do: create_room, as: Ann, size: 2 }
+  then:
+    rejected: too_many_unfinished_matches
+
+- name: A player with 2 saved games can create a room
+  covers: [SV2.2]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [AAAAAA, BBBBBB] }
+      - { name: Bob, saved_games: [AAAAAA, BBBBBB] }
+    rooms:
+      - { code: AAAAAA, players: [Ann, Bob], state: saved }
+      - { code: BBBBBB, players: [Ann, Bob], state: saved }
+  when:
+    - { do: create_room, as: Ann, size: 2 }
+  then:
+    screen:
+      Ann: waiting_room
+
+- name: A player with 3 saved games cannot start a rematch
+  covers: [SV2.2]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [AAAAAA, BBBBBB, CCCCCC] }
+      - { name: Bob }
+    rooms:
+      - { code: AAAAAA, players: [Ann, Bob], state: saved }
+      - { code: BBBBBB, players: [Ann, Bob], state: saved }
+      - { code: CCCCCC, players: [Ann, Bob], state: saved }
+      - { code: DDDDDD, players: [Ann, Bob], state: ended }
+  when:
+    - { do: ask_rematch, as: Ann }
+  then:
+    rejected: too_many_unfinished_matches
+    rooms:
+      - { code: DDDDDD, state: ended }
+
+- name: A saved game not continued within 60 days is deleted without a match record
+  covers: [SV2.3]
+  given:
+    now: "2026-12-10T12:00:00Z"
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: saved }
+  when:
+    - { do: wait, seconds: 5270400 }
+    - { do: run_daily_cleanup }
+  then:
+    rooms:
+      - { code: ABCDEF, exists: false }
+    accounts:
+      - { name: Ann, saved_games: [] }
+      - { name: Bob, saved_games: [] }
+    records: []
+    history:
+      Ann: []
+      Bob: []
+
+- name: A saved game is never deleted before its 60 days
+  covers: [SV2.3]
+  given:
+    now: "2026-12-10T12:00:00Z"
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: saved }
+  when:
+    - { do: wait, seconds: 5183999 }
+    - { do: run_daily_cleanup }
+  then:
+    rooms:
+      - { code: ABCDEF, state: saved }
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+
+- name: A player continues a saved game into a waiting room for its players
+  covers: [SV3.1]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: saved }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann], state: waiting }
+    screen:
+      Ann: waiting_room
+
+- name: A player who is not in the saved game cannot join its room
+  covers: [SV3.1]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: saved }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { do: join_room, as: Cid, code: ABCDEF }
+  then:
+    rejected: room_not_found
+    rooms:
+      - { code: ABCDEF, players: [Ann], state: waiting }
+
+- name: A player waiting in another room cannot continue a saved game
+  covers: [SV3.1, RM2.1]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: saved }
+      - { code: GHJKMN, size: 3, players: [Ann] }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+  then:
+    rejected: already_busy
+    rooms:
+      - { code: ABCDEF, state: saved }
+
+- name: When all players are back and accept, the match goes on where it stopped
+  covers: [SV3.3]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - code: ABCDEF
+        players: [Ann, Bob]
+        state: saved
+        match: { round: 7, turn: 2 }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { do: continue_game, as: Bob, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: answer_start, as: Bob, answer: "yes" }
+  then:
+    rooms:
+      - code: ABCDEF
+        state: running
+        match: { round: 7, turn: 2 }
+    accounts:
+      - { name: Ann, saved_games: [] }
+      - { name: Bob, saved_games: [] }
+    screen:
+      Ann: game
+      Bob: game
+
+- name: A player who left the match is not waited for when it is continued
+  covers: [SV3.3]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+      - { name: Cid }
+    rooms:
+      - code: ABCDEF
+        size: 3
+        players: [Ann, Bob, Cid]
+        state: saved
+        match:
+          players: 3
+          tribes:
+            "3": { left: true }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { do: continue_game, as: Bob, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: answer_start, as: Bob, answer: "yes" }
+  then:
+    rooms:
+      - { code: ABCDEF, state: running }
+
+- name: A player who declines to go on is removed and must wait 2 minutes to rejoin
+  covers: [SV3.3]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: saved }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { do: continue_game, as: Bob, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: answer_start, as: Bob, answer: "no" }
+    - { do: wait, seconds: 119 }
+    - { do: continue_game, as: Bob, code: ABCDEF }
+  then:
+    rejected: rejoin_wait
+    rooms:
+      - { code: ABCDEF, players: [Ann], state: waiting }
+    accounts:
+      - { name: Bob, saved_games: [ABCDEF] }
+
+- name: A player who declined can rejoin after 2 minutes
+  covers: [SV3.3]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: saved }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { do: continue_game, as: Bob, code: ABCDEF }
+    - { do: answer_start, as: Bob, answer: "no" }
+    - { do: wait, seconds: 120 }
+    - { do: continue_game, as: Bob, code: ABCDEF }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: waiting }
+
+- name: A player who does not answer within 20 seconds is removed from the room
+  covers: [SV3.3]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: saved }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { do: continue_game, as: Bob, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: wait, seconds: 20 }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann], state: waiting }
+
+- name: A player whose connection is closed for 10 seconds is removed and an empty room closes
+  covers: [SV3.4]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: saved }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { do: disconnect, as: Ann }
+    - { do: wait, seconds: 10 }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: saved }
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+
+- name: A page refresh within 10 seconds keeps the place in the room
+  covers: [SV3.4]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: saved }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { do: disconnect, as: Ann }
+    - { do: wait, seconds: 9 }
+    - { do: connect, as: Ann }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann], state: waiting }
+
+- name: A continued turn first gives its free time again without using the time bank
+  covers: [SV3.5, TL4.3]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - code: ABCDEF
+        players: [Ann, Bob]
+        state: saved
+        match:
+          round: 3
+          clock: 100
+          tribes:
+            "1": { time_bank: 875 }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { do: continue_game, as: Bob, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: answer_start, as: Bob, answer: "yes" }
+    - { do: wait, seconds: 75 }
+  then:
+    rooms:
+      - code: ABCDEF
+        state: running
+        match:
+          clock: 100
+          tribes:
+            "1": { time_bank: 875 }
+
+- name: After the free time again the clock goes on from the time bank
+  covers: [SV3.5, TL4.3]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - code: ABCDEF
+        players: [Ann, Bob]
+        state: saved
+        match:
+          round: 3
+          clock: 100
+          tribes:
+            "1": { time_bank: 875 }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { do: continue_game, as: Bob, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: answer_start, as: Bob, answer: "yes" }
+    - { do: wait, seconds: 85 }
+  then:
+    rooms:
+      - code: ABCDEF
+        match:
+          clock: 110
+          tribes:
+            "1": { time_bank: 865 }
+
+- name: The free time given again is not added to the time bank when the turn ends
+  covers: [TL4.3]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - code: ABCDEF
+        players: [Ann, Bob]
+        state: saved
+        match:
+          round: 3
+          clock: 100
+          tribes:
+            "1": { time_bank: 875 }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { do: continue_game, as: Bob, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: answer_start, as: Bob, answer: "yes" }
+    - { do: end_turn, as: Ann }
+  then:
+    rooms:
+      - code: ABCDEF
+        match:
+          turn: 2
+          tribes:
+            "1": { time_bank: 875 }
+
+- name: A continued turn in round 1 gives 165 seconds of free time again
+  covers: [TL4.3]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - code: ABCDEF
+        players: [Ann, Bob]
+        state: saved
+        match:
+          round: 1
+          clock: 200
+          tribes:
+            "1": { time_bank: 865 }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { do: continue_game, as: Bob, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: answer_start, as: Bob, answer: "yes" }
+    - { do: wait, seconds: 170 }
+  then:
+    rooms:
+      - code: ABCDEF
+        match:
+          tribes:
+            "1": { time_bank: 860 }
+
+- name: A continued choice gives 5 seconds of free time again
+  covers: [TL4.3]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - code: ABCDEF
+        players: [Ann, Bob]
+        state: saved
+        match:
+          round: 3
+          turn: 1
+          pending: { kind: lose_unit, by: 2 }
+          tribes:
+            "2": { time_bank: 600 }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { do: continue_game, as: Bob, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: answer_start, as: Bob, answer: "yes" }
+    - { do: wait, seconds: 7 }
+  then:
+    rooms:
+      - code: ABCDEF
+        match:
+          pending: { kind: lose_unit, by: 2 }
+          tribes:
+            "2": { time_bank: 598 }
+
+- name: Continuing is not a match start for the player's daily limit
+  covers: [SV3.6, RM7.3]
+  given:
+    accounts:
+      - { name: Ann, starts_today: 10, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: saved }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { do: continue_game, as: Bob, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: answer_start, as: Bob, answer: "yes" }
+  then:
+    rooms:
+      - { code: ABCDEF, state: running }
+    accounts:
+      - { name: Ann, starts_today: 10 }
+
+- name: Continuing counts toward the site's matches of the day
+  covers: [SV3.6, RM7.4]
+  given:
+    today: { matches_started: 49 }
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+      - { name: Cid }
+      - { name: Dee }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: saved }
+      - { code: GHJKMN, size: 2, players: [Cid] }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { do: continue_game, as: Bob, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: answer_start, as: Bob, answer: "yes" }
+    - { do: join_room, as: Dee, code: GHJKMN }
+    - { do: answer_start, as: Cid, answer: "yes" }
+    - { do: answer_start, as: Dee, answer: "yes" }
+  then:
+    rooms:
+      - { code: ABCDEF, state: running }
+      - { code: GHJKMN, players: [Cid, Dee], state: waiting }

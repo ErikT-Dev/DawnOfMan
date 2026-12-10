@@ -1,0 +1,171 @@
+- name: Switching maintenance on closes every running match and every waiting room
+  covers: [RM9.1, RM9.2, SV1.8]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        match: { round: 5, turn: 2, clock: 40 }
+      - { code: GHJKMN, size: 2, players: [Cid] }
+  when:
+    - { do: switch_maintenance, secret: true }
+  then:
+    rooms:
+      - code: ABCDEF
+        state: saved
+        match: { round: 5, turn: 2, clock: 40 }
+      - { code: GHJKMN, exists: false }
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    screen:
+      Ann: maintenance
+      Bob: maintenance
+      Cid: maintenance
+
+- name: Maintenance cannot be switched on without the site's secret
+  covers: [RM9.1]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: switch_maintenance, secret: false }
+  then:
+    rooms:
+      - { code: ABCDEF, state: running }
+    screen:
+      Ann: game
+
+- name: Every page shows the maintenance message while maintenance is on
+  covers: [RM9.2]
+  given:
+    maintenance: true
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: open_site, as: Ann }
+  then:
+    screen:
+      Ann: maintenance
+
+- name: Nothing can start while maintenance is on
+  covers: [RM9.2]
+  given:
+    maintenance: true
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: create_room, as: Ann, size: 2 }
+  then:
+    rejected: maintenance
+
+- name: A saved game cannot be continued while maintenance is on
+  covers: [RM9.2]
+  given:
+    maintenance: true
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: saved }
+  when:
+    - { do: continue_game, as: Ann, code: ABCDEF }
+  then:
+    rejected: maintenance
+    rooms:
+      - { code: ABCDEF, state: saved }
+
+- name: Nobody can sign up while maintenance is on
+  covers: [RM9.2]
+  given:
+    maintenance: true
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: sign_up, as: Ann, email: ann@example.com, password: correct-horse }
+  then:
+    rejected: maintenance
+    accounts:
+      - { name: Ann, registered: false }
+    emails: []
+
+- name: Nobody can log in while maintenance is on
+  covers: [RM9.2]
+  given:
+    maintenance: true
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: correct-horse, logged_in: false }
+  when:
+    - { do: log_in, as: Ann, username: Ann, password: correct-horse }
+  then:
+    rejected: maintenance
+    accounts:
+      - { name: Ann, logged_in: false }
+
+- name: Anything else sent to the site is refused while maintenance is on
+  covers: [RM9.2]
+  given:
+    maintenance: true
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: ended }
+  when:
+    - { do: send_chat, as: Ann, text: hello }
+  then:
+    rejected: maintenance
+    delivered:
+      Bob: []
+
+- name: With the secret the site can be used as when maintenance is off
+  covers: [RM9.3]
+  given:
+    maintenance: true
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: create_room, as: Ann, size: 2, secret: true }
+  then:
+    screen:
+      Ann: waiting_room
+
+- name: When maintenance is switched off saved games can be continued again
+  covers: [RM9.4]
+  given:
+    maintenance: true
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: saved }
+  when:
+    - { do: switch_maintenance, secret: true }
+    - { do: continue_game, as: Ann, code: ABCDEF }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann], state: waiting }
+    screen:
+      Ann: waiting_room
+
+- name: When maintenance is switched off every page works as before
+  covers: [RM9.4]
+  given:
+    maintenance: true
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: switch_maintenance, secret: true }
+    - { do: open_site, as: Ann }
+    - { do: create_room, as: Ann, size: 2 }
+  then:
+    screen:
+      Ann: waiting_room

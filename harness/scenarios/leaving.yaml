@@ -1,0 +1,307 @@
+- name: A player who leaves a running match loses their pieces and cards but the exhaustion counters stay
+  covers: [SV4.1, SV4.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - code: ABCDEF
+        size: 3
+        players: [Ann, Bob, Cid]
+        state: running
+        match:
+          players: 3
+          hexes:
+            - { at: "0,0", hex: 2 }
+            - { at: "1,0", hex: 12 }
+            - { at: "0,1", hex: 5 }
+            - { at: "2,0", hex: 7, exhausted_by: 2 }
+            - { at: "3,0", hex: 4 }
+            - { at: "4,0", hex: 23 }
+            - { at: "-1,0", hex: 16 }
+          card_row: [2, 3, 4]
+          tribes:
+            "1":
+              units:
+                - { kind: Human, at: "0,0" }
+            "2":
+              units:
+                - { kind: Human, at: "3,0" }
+                - { kind: Human, at: "4,0" }
+              settlements:
+                - { level: settlement, at: "0,1" }
+              cards:
+                - { card: 5 }
+              complete: [1]
+            "3":
+              units:
+                - { kind: Human, at: "-1,0" }
+  when:
+    - { do: leave_match, as: Bob, code: ABCDEF }
+  then:
+    rooms:
+      - code: ABCDEF
+        state: running
+        match:
+          hexes:
+            - { at: "2,0", exhausted_by: 2 }
+          discards: [5, 1]
+          tribes:
+            "2":
+              left: true
+              units: []
+              settlements: []
+              cards: []
+              complete: []
+
+- name: A player who left a running match cannot act in it again
+  covers: [SV4.1]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running, match: { players: 3 } }
+  when:
+    - { do: leave_match, as: Bob, code: ABCDEF }
+    - { do: call_close_vote, as: Bob }
+  then:
+    rejected: not_a_player
+
+- name: Leaving a saved game removes it from the player's list for good
+  covers: [SV4.1]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+      - { name: Cid, saved_games: [ABCDEF] }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: saved, match: { players: 3 } }
+  when:
+    - { do: leave_match, as: Bob, code: ABCDEF }
+    - { do: continue_game, as: Bob, code: ABCDEF }
+  then:
+    rejected: room_not_found
+    accounts:
+      - { name: Bob, saved_games: [] }
+      - { name: Ann, saved_games: [ABCDEF] }
+    rooms:
+      - { code: ABCDEF, state: saved }
+
+- name: A player who leaves in their own turn ends it at once
+  covers: [SV4.3]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - code: ABCDEF
+        size: 3
+        players: [Ann, Bob, Cid]
+        state: running
+        match: { players: 3, round: 2, turn: 2 }
+  when:
+    - { do: leave_match, as: Bob, code: ABCDEF }
+  then:
+    rooms:
+      - code: ABCDEF
+        state: running
+        match: { round: 2, turn: 3 }
+
+- name: A player who left gets no more turns
+  covers: [SV4.3]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - code: ABCDEF
+        size: 3
+        players: [Ann, Bob, Cid]
+        state: running
+        match: { players: 3, round: 2, turn: 1 }
+  when:
+    - { do: leave_match, as: Bob, code: ABCDEF }
+    - { do: end_turn, as: Ann }
+  then:
+    rooms:
+      - code: ABCDEF
+        match: { round: 2, turn: 3 }
+
+- name: A choice still waiting for the player who leaves is made for them
+  covers: [SV4.3]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - code: ABCDEF
+        size: 3
+        players: [Ann, Bob, Cid]
+        state: running
+        match:
+          players: 3
+          round: 2
+          turn: 1
+          pending: { kind: lose_unit, by: 2 }
+  when:
+    - { do: leave_match, as: Bob, code: ABCDEF }
+  then:
+    rooms:
+      - code: ABCDEF
+        state: running
+        match:
+          pending: none
+          tribes:
+            "2": { left: true }
+
+- name: When only one player is left the match ends and that player wins
+  covers: [SV4.4, SV4.1]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: leave_match, as: Bob, code: ABCDEF }
+  then:
+    rooms:
+      - code: ABCDEF
+        state: ended
+        match: { game_over: true, winners: [1] }
+    records:
+      - { room: ABCDEF, places: [Ann, Bob], results: [won, left] }
+
+- name: The last player left in a saved game wins it
+  covers: [SV4.4]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [ABCDEF] }
+      - { name: Bob, saved_games: [ABCDEF] }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: saved }
+  when:
+    - { do: leave_match, as: Bob, code: ABCDEF }
+  then:
+    accounts:
+      - { name: Ann, saved_games: [] }
+      - { name: Bob, saved_games: [] }
+    records:
+      - { room: ABCDEF, places: [Ann, Bob], results: [won, left] }
+    history:
+      Ann: [ABCDEF]
+
+- name: A match nobody is left in ends without a winner or a match record
+  covers: [SV4.4, SV4.5]
+  given:
+    now: "2026-12-10T12:00:00Z"
+    accounts:
+      - { name: Ann, days_unused: 92, saved_games: [ABCDEF] }
+      - { name: Bob, days_unused: 92, saved_games: [ABCDEF] }
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: saved }
+  when:
+    - { do: run_daily_cleanup }
+  then:
+    accounts:
+      - { name: Ann, exists: false }
+      - { name: Bob, exists: false }
+    rooms:
+      - { code: ABCDEF, exists: false }
+    records: []
+
+- name: Deleting an account leaves every match of the player
+  covers: [SV4.5]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [GHJKMN] }
+      - { name: Bob, registered: true, email: bob@example.com, email_confirmed: true, password: correct-horse, saved_games: [GHJKMN] }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Cid, Bob], state: running }
+      - { code: GHJKMN, size: 2, players: [Ann, Bob], state: saved }
+  when:
+    - { do: delete_account, as: Bob, password: correct-horse }
+  then:
+    rooms:
+      - { code: ABCDEF, state: ended }
+    records:
+      - { room: ABCDEF, results: [won, left] }
+      - { room: GHJKMN, results: [won, left] }
+    accounts:
+      - { name: Ann, saved_games: [] }
+
+- name: A guest user who logs out leaves every match they are in
+  covers: [SV4.5]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: log_out, as: Bob }
+  then:
+    rooms:
+      - { code: ABCDEF, state: ended }
+    records:
+      - { room: ABCDEF, places: [Ann, Bob], results: [won, left] }
+
+- name: A registered user who logs out keeps their seat
+  covers: [SV4.5]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob, registered: true, email: bob@example.com, email_confirmed: true, password: correct-horse }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: log_out, as: Bob }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: running }
+    records: []
+
+- name: A player who left a running match still gets the room chat and can go back to the lobby
+  covers: [SV4.6]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running, match: { players: 3 } }
+  when:
+    - { do: leave_match, as: Bob, code: ABCDEF }
+    - { do: send_chat, as: Ann, text: bye Bob }
+    - { do: leave_room, as: Bob, code: ABCDEF }
+  then:
+    delivered:
+      Bob: [bye Bob]
+    screen:
+      Bob: lobby
+
+- name: A player who left and stays in the room sees the result when the match ends
+  covers: [SV4.6]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running, match: { players: 3 } }
+  when:
+    - { do: leave_match, as: Bob, code: ABCDEF }
+    - { do: leave_match, as: Cid, code: ABCDEF }
+  then:
+    rooms:
+      - { code: ABCDEF, state: ended }
+    screen:
+      Bob: end_of_match
+      Ann: end_of_match

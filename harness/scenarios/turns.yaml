@@ -1,0 +1,378 @@
+- name: In a summer round each player receives 1 Idea in their morning
+  covers: [T1.2, T1.3, T3.2, D5.1]
+  given:
+    round: 2
+    turn: 2
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,1", hex: 5 }
+      - { at: "1,-1", hex: 19 }
+      - { at: "5,0", hex: 23 }
+      - { at: "6,0", hex: 4 }
+    tribes: &units
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 6
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+          - { kind: Human, at: "6,0" }
+        food: 6
+  when:
+    - { do: end_turn, by: 2 }
+  then:
+    round: 3
+    turn: 1
+    tribes:
+      "1":
+        resources: { Production: 1, Idea: 1 }
+
+- name: In a winter round no Idea is received
+  covers: [T1.2, T1.3]
+  given:
+    round: 1
+    turn: 2
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: end_turn, by: 2 }
+  then:
+    round: 2
+    turn: 1
+    tribes:
+      "1":
+        resources: { Production: 1 }
+
+- name: A free Idea is lost when the player already holds one
+  covers: [D5.1, TB1.3]
+  given:
+    round: 2
+    turn: 2
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 6
+        resources: { Production: 1, Idea: 1 }
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+        food: 6
+  when:
+    - { do: end_turn, by: 2 }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 1, Idea: 1 }
+
+- name: Action and Influence are counts refilled each morning, not stock that adds up
+  covers: [TB4.1, T3.1, T3.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+  then:
+    tribes:
+      "1":
+        action: 2
+        influence: 1
+
+- name: Actions can be taken in any order and each result applies at once
+  covers: [A1.2, A1.3, T3.3]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: influence_to_craft }
+    - { do: move, from: "0,0", to: "1,0" }
+    - { do: move, from: "-1,0", to: "0,0" }
+  then:
+    tribes:
+      "1":
+        action: 0
+        influence: 0
+        craft: 1
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "0,0" }
+
+- name: An action the player cannot pay for in full cannot be taken
+  covers: [A1.5]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: move, from: "0,0", to: "1,0" }
+    - { do: move, from: "-1,0", to: "0,0" }
+    - { do: influence_to_craft }
+    - { do: influence_to_craft }
+  then:
+    rejected: cannot_pay
+    tribes:
+      "1":
+        influence: 0
+        craft: 1
+
+- name: A player cannot act in another player's turn
+  covers: [A1.3]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: influence_to_craft, by: 2 }
+  then:
+    rejected: not_your_turn
+    tribes:
+      "2":
+        influence: 1
+        craft: 0
+
+- name: Only the actions of the list can be taken
+  covers: [A1.1]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: end_turn, raw: '{"type":"gain_food","amount":5}' }
+  then:
+    rejected: unknown_action
+    tribes:
+      "1":
+        food: 6
+
+- name: At the end of the turn upkeep is paid, then every unit eats 2 Food, and Food short costs Health
+  covers: [T5.1, T5.5, T5.6, T5.13, TB2.2, TB3.2, TB7.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+          - { kind: Human, at: "1,0" }
+        food: 6
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+  when:
+    - { do: end_turn }
+  then:
+    turn: 2
+    tribes:
+      "1":
+        upkeep_level: 2
+        food: 0
+        health: 7
+
+- name: Tapped units are untapped in the upkeep step
+  covers: [T5.5, U3.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0", tapped: true }
+          - { kind: Human, at: "-1,0" }
+        food: 6
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+  when:
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0", tapped: false }
+
+- name: The Influence left at the end of the turn is noted
+  covers: [T5.9]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        unspent_influence: 1
+
+- name: After the last player's turn the next round begins with the first player
+  covers: [T5.10, T1.1]
+  given:
+    players: 3
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+        food: 6
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+        food: 6
+      "3":
+        units:
+          - { kind: Human, at: "1,-1" }
+        food: 6
+    turn: 3
+  when:
+    - { do: end_turn, by: 3 }
+  then:
+    round: 2
+    turn: 1
+
+- name: When Health reaches 0 at the end of the turn the player chooses a unit to lose and Health becomes 6
+  covers: [T5.11, TB3.3, T5.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 3
+        health: 1
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+  when:
+    - { do: end_turn }
+  then:
+    pending: { kind: lose_unit, by: 1 }
+    tribes:
+      "1":
+        health: 6
+        food: 0
+
+- name: The unit chosen is removed and the next turn begins
+  covers: [TB3.3, T5.11]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 3
+        health: 1
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+  when:
+    - { do: end_turn }
+    - { do: lose_unit, by: 1, at: "-1,0" }
+  then:
+    pending: none
+    turn: 2
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+        health: 6
+
+- name: A tribe keeps its last unit when Health reaches 0
+  covers: [TB3.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+        food: 1
+        health: 1
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+  when:
+    - { do: end_turn }
+  then:
+    pending: none
+    turn: 2
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+        health: 6
+        food: 0
+
+- name: The unit to lose cannot be chosen by another player
+  covers: [TB3.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 3
+        health: 1
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+  when:
+    - { do: end_turn }
+    - { do: lose_unit, by: 2, at: "5,0" }
+  then:
+    rejected: not_your_turn
+
+- name: Counts that change in a turn take effect from the next morning
+  covers: [TB4.5, T5.12, TB4.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 6
+        experience: 5
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+          - { kind: Human, at: "6,0" }
+        food: 6
+  when:
+    - { do: spend_experience, box: 5 }
+    - { do: influence_to_craft }
+    - { do: influence_to_craft }
+  then:
+    rejected: cannot_pay
+    tribes:
+      "1":
+        strength: 1
+        influence: 0
+
+- name: The new count is refilled from the next morning
+  covers: [TB4.5, TB4.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 6
+        experience: 5
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+          - { kind: Human, at: "6,0" }
+        food: 6
+  when:
+    - { do: spend_experience, box: 5 }
+    - { do: end_turn }
+    - { do: end_turn, by: 2 }
+  then:
+    tribes:
+      "1":
+        influence_count: 2
+        influence: 2

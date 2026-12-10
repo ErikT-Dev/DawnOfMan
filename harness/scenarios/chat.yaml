@@ -1,0 +1,419 @@
+- name: Players chat while the room waits
+  covers: [RM5.1, RM5.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob] }
+  when:
+    - { do: send_chat, as: Ann, text: hello }
+  then:
+    rooms:
+      - code: ABCDEF
+        chat:
+          - { from: Ann, text: hello }
+    delivered:
+      Bob: [hello]
+
+- name: Players chat during the match
+  covers: [RM5.1, RM5.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: send_chat, as: Bob, text: your turn }
+  then:
+    delivered:
+      Ann: [your turn]
+
+- name: The chat of a saved game is kept and goes on when it continues
+  covers: [RM5.1]
+  given:
+    accounts:
+      - { name: Ann, saved_games: [SAVEDA] }
+      - { name: Bob, saved_games: [SAVEDA] }
+    rooms:
+      - code: SAVEDA
+        size: 2
+        players: [Ann, Bob]
+        state: saved
+        chat:
+          - { from: Ann, text: see you tomorrow }
+  when:
+    - { do: continue_game, as: Ann, code: SAVEDA }
+    - { do: send_chat, as: Ann, text: back again }
+  then:
+    rooms:
+      - code: SAVEDA
+        chat:
+          - { from: Ann, text: see you tomorrow }
+          - { from: Ann, text: back again }
+
+- name: A player reads only the messages sent since they joined
+  covers: [RM5.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob] }
+  when:
+    - { do: send_chat, as: Ann, text: before }
+    - { do: join_room, as: Cid, code: ABCDEF }
+    - { do: send_chat, as: Bob, text: after }
+  then:
+    delivered:
+      Cid: [after]
+      Ann: [after]
+
+- name: A player who left the match and its room takes no further part in its chat
+  covers: [RM5.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running }
+  when:
+    - { do: leave_match, as: Cid, code: ABCDEF }
+    - { do: leave_room, as: Cid, code: ABCDEF }
+    - { do: send_chat, as: Ann, text: still here }
+    - { do: send_chat, as: Cid, text: bye }
+  then:
+    rejected: not_in_room
+    delivered:
+      Bob: [still here]
+      Cid: []
+
+- name: A player not in the room cannot send to its chat
+  covers: [RM5.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob] }
+  when:
+    - { do: send_chat, as: Cid, text: hi }
+  then:
+    rejected: not_in_room
+    delivered:
+      Ann: []
+      Bob: []
+
+- name: A message reaches every player in the room except those who muted its sender
+  covers: [RM5.3, RM5.6]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running }
+  when:
+    - { do: mute, as: Bob, target: Ann }
+    - { do: send_chat, as: Ann, text: hello all }
+  then:
+    delivered:
+      Bob: []
+      Cid: [hello all]
+
+- name: A muted player still sees the messages of the player who muted them
+  covers: [RM5.6]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: mute, as: Bob, target: Ann }
+    - { do: send_chat, as: Bob, text: hi Ann }
+  then:
+    delivered:
+      Ann: [hi Ann]
+
+- name: A mute lasts until it is undone
+  covers: [RM5.6]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: mute, as: Bob, target: Ann }
+    - { do: send_chat, as: Ann, text: first }
+    - { do: wait, seconds: 600 }
+    - { do: send_chat, as: Ann, text: second }
+    - { do: unmute, as: Bob, target: Ann }
+    - { do: send_chat, as: Ann, text: third }
+  then:
+    delivered:
+      Bob: [third]
+
+- name: Line breaks and tabs become spaces and spaces at the ends are removed
+  covers: [RM5.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: send_chat, as: Ann, text: "  good\tluck\nall  " }
+  then:
+    delivered:
+      Bob: [good luck all]
+
+- name: A message of only spaces is not sent
+  covers: [RM5.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: send_chat, as: Ann, text: " \n\t " }
+  then:
+    rejected: message_empty
+    delivered:
+      Bob: []
+
+- name: A message of 200 characters is sent
+  covers: [RM5.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: send_chat, as: Ann, text: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+  then:
+    delivered:
+      Bob: ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+
+- name: A message of 201 characters is refused
+  covers: [RM5.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: send_chat, as: Ann, text: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+  then:
+    rejected: message_too_long
+    delivered:
+      Bob: []
+
+- name: An emoji counts as 1 character
+  covers: [RM5.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: send_chat, as: Ann, text: "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" }
+  then:
+    delivered:
+      Bob: ["😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"]
+
+- name: A message over 800 bytes is refused even when it is short enough
+  covers: [RM5.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: send_chat, as: Ann, text: "👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧" }
+  then:
+    rejected: message_too_long
+    delivered:
+      Bob: []
+
+- name: A second message within 2 seconds is refused, not saved and not counted
+  covers: [RM5.5]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: send_chat, as: Ann, text: one }
+    - { do: wait, seconds: 1 }
+    - { do: send_chat, as: Ann, text: two }
+  then:
+    rejected: chat_too_fast
+    rooms:
+      - code: ABCDEF
+        chat:
+          - { from: Ann, text: one }
+    delivered:
+      Bob: [one]
+
+- name: A message 2 seconds after the last one is sent
+  covers: [RM5.5]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: send_chat, as: Ann, text: one }
+    - { do: wait, seconds: 2 }
+    - { do: send_chat, as: Ann, text: two }
+  then:
+    delivered:
+      Bob: [one, two]
+
+- name: A player who has sent 100 messages in the room cannot send more
+  covers: [RM5.5]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        chat: &hundred
+          - { from: Ann, text: message 1 }
+          - { from: Ann, text: message 2 }
+          - { from: Ann, text: message 3 }
+          - { from: Ann, text: message 4 }
+          - { from: Ann, text: message 5 }
+          - { from: Ann, text: message 6 }
+          - { from: Ann, text: message 7 }
+          - { from: Ann, text: message 8 }
+          - { from: Ann, text: message 9 }
+          - { from: Ann, text: message 10 }
+          - { from: Ann, text: message 11 }
+          - { from: Ann, text: message 12 }
+          - { from: Ann, text: message 13 }
+          - { from: Ann, text: message 14 }
+          - { from: Ann, text: message 15 }
+          - { from: Ann, text: message 16 }
+          - { from: Ann, text: message 17 }
+          - { from: Ann, text: message 18 }
+          - { from: Ann, text: message 19 }
+          - { from: Ann, text: message 20 }
+          - { from: Ann, text: message 21 }
+          - { from: Ann, text: message 22 }
+          - { from: Ann, text: message 23 }
+          - { from: Ann, text: message 24 }
+          - { from: Ann, text: message 25 }
+          - { from: Ann, text: message 26 }
+          - { from: Ann, text: message 27 }
+          - { from: Ann, text: message 28 }
+          - { from: Ann, text: message 29 }
+          - { from: Ann, text: message 30 }
+          - { from: Ann, text: message 31 }
+          - { from: Ann, text: message 32 }
+          - { from: Ann, text: message 33 }
+          - { from: Ann, text: message 34 }
+          - { from: Ann, text: message 35 }
+          - { from: Ann, text: message 36 }
+          - { from: Ann, text: message 37 }
+          - { from: Ann, text: message 38 }
+          - { from: Ann, text: message 39 }
+          - { from: Ann, text: message 40 }
+          - { from: Ann, text: message 41 }
+          - { from: Ann, text: message 42 }
+          - { from: Ann, text: message 43 }
+          - { from: Ann, text: message 44 }
+          - { from: Ann, text: message 45 }
+          - { from: Ann, text: message 46 }
+          - { from: Ann, text: message 47 }
+          - { from: Ann, text: message 48 }
+          - { from: Ann, text: message 49 }
+          - { from: Ann, text: message 50 }
+          - { from: Ann, text: message 51 }
+          - { from: Ann, text: message 52 }
+          - { from: Ann, text: message 53 }
+          - { from: Ann, text: message 54 }
+          - { from: Ann, text: message 55 }
+          - { from: Ann, text: message 56 }
+          - { from: Ann, text: message 57 }
+          - { from: Ann, text: message 58 }
+          - { from: Ann, text: message 59 }
+          - { from: Ann, text: message 60 }
+          - { from: Ann, text: message 61 }
+          - { from: Ann, text: message 62 }
+          - { from: Ann, text: message 63 }
+          - { from: Ann, text: message 64 }
+          - { from: Ann, text: message 65 }
+          - { from: Ann, text: message 66 }
+          - { from: Ann, text: message 67 }
+          - { from: Ann, text: message 68 }
+          - { from: Ann, text: message 69 }
+          - { from: Ann, text: message 70 }
+          - { from: Ann, text: message 71 }
+          - { from: Ann, text: message 72 }
+          - { from: Ann, text: message 73 }
+          - { from: Ann, text: message 74 }
+          - { from: Ann, text: message 75 }
+          - { from: Ann, text: message 76 }
+          - { from: Ann, text: message 77 }
+          - { from: Ann, text: message 78 }
+          - { from: Ann, text: message 79 }
+          - { from: Ann, text: message 80 }
+          - { from: Ann, text: message 81 }
+          - { from: Ann, text: message 82 }
+          - { from: Ann, text: message 83 }
+          - { from: Ann, text: message 84 }
+          - { from: Ann, text: message 85 }
+          - { from: Ann, text: message 86 }
+          - { from: Ann, text: message 87 }
+          - { from: Ann, text: message 88 }
+          - { from: Ann, text: message 89 }
+          - { from: Ann, text: message 90 }
+          - { from: Ann, text: message 91 }
+          - { from: Ann, text: message 92 }
+          - { from: Ann, text: message 93 }
+          - { from: Ann, text: message 94 }
+          - { from: Ann, text: message 95 }
+          - { from: Ann, text: message 96 }
+          - { from: Ann, text: message 97 }
+          - { from: Ann, text: message 98 }
+          - { from: Ann, text: message 99 }
+          - { from: Ann, text: message 100 }
+  when:
+    - { do: send_chat, as: Ann, text: one more }
+  then:
+    rejected: chat_limit_reached
+
+- name: The 100 messages are counted per player
+  covers: [RM5.5]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        chat: *hundred
+  when:
+    - { do: send_chat, as: Bob, text: my turn to talk }
+  then:
+    delivered:
+      Ann: [my turn to talk]

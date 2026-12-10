@@ -1,0 +1,164 @@
+- name: A player who is not logged in makes a guest user with the username they choose
+  covers: [AC1.1, AC1.2]
+  when:
+    - { do: open_site, as: Ann }
+    - { do: make_guest, as: Ann, username: Ann }
+  then:
+    accounts:
+      - { name: Ann, registered: false, logged_in: true, exists: true }
+    screen:
+      Ann: lobby
+
+- name: A guest creates a private room for 2 and waits in it
+  covers: [RM1.1, RM1.2]
+  given:
+    accounts:
+      - { name: Ann }
+  when:
+    - { do: create_room, as: Ann, public: false, size: 2 }
+  then:
+    screen:
+      Ann: waiting_room
+
+- name: A second player joins a waiting room with its code
+  covers: [RM1.6]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann] }
+  when:
+    - { do: join_room, as: Bob, code: ABCDEF }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: waiting }
+    screen:
+      Bob: waiting_room
+
+- name: A code that no room has finds no room
+  covers: [RM1.6]
+  given:
+    accounts:
+      - { name: Bob }
+  when:
+    - { do: join_room, as: Bob, code: ZZZZZZ }
+  then:
+    rejected: room_not_found
+
+- name: When the room is full and both players accept, the match starts
+  covers: [RM1.9]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann] }
+  when:
+    - { do: join_room, as: Bob, code: ABCDEF }
+    - { do: answer_start, as: Ann, answer: "yes" }
+    - { do: answer_start, as: Bob, answer: "yes" }
+  then:
+    rooms:
+      - { code: ABCDEF, state: running }
+    screen:
+      Ann: game
+      Bob: game
+
+- name: Each player moves a Human in turn and ends their turn
+  covers: [U4.1, T3.4, T5.10, T1.1]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "2,0", hex: 7 }
+      - { at: "3,0", hex: 4 }
+      - { at: "4,0", hex: 23 }
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+      "2":
+        units:
+          - { kind: Human, at: "3,0" }
+          - { kind: Human, at: "4,0" }
+  when:
+    - { do: move, from: "0,0", to: "1,0" }
+    - { do: end_turn }
+    - { do: move, by: 2, from: "3,0", to: "2,0" }
+    - { do: end_turn, by: 2 }
+  then:
+    round: 2
+    turn: 1
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+      "2":
+        units:
+          - { kind: Human, at: "2,0" }
+
+- name: Every player sees the other tribe's units move
+  covers: [V1.2]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "3,0", hex: 4 }
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+      "2":
+        units:
+          - { kind: Human, at: "3,0" }
+  when:
+    - { do: move, from: "0,0", to: "1,0" }
+  then:
+    view:
+      "2":
+        tribes:
+          "1":
+            units:
+              - { kind: Human, at: "1,0" }
+
+- name: A player who closes their browser is away and keeps their seat
+  covers: [RM3.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { do: disconnect, as: Bob }
+    - { do: wait, seconds: 60 }
+  then:
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: running }
+    online:
+      - { name: Ann, status: in_a_match }
+
+- name: A player who comes back finds the match where it was
+  covers: [RM3.2]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        match:
+          turn: 2
+  when:
+    - { do: disconnect, as: Bob }
+    - { do: connect, as: Bob }
+  then:
+    rooms:
+      - { code: ABCDEF, state: running }
+    screen:
+      Bob: game

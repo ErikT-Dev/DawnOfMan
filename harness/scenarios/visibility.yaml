@@ -1,0 +1,87 @@
+- name: Every player sees the whole board of every other tribe
+  covers: [V1.1, TB8.1]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "4,0", hex: 23 }
+      - { at: "5,0", hex: 4, face_down: true }
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,0", tapped: true }
+        food: 5
+        health: 7
+        resources: { Skill: 2, Culture: 1 }
+        experience: 4
+        marked_boxes: [1]
+        cards:
+          - { card: 1, discovered: [Learning] }
+      "2":
+        units:
+          - { kind: Human, at: "4,0" }
+  then:
+    view:
+      "2":
+        tribes:
+          "1":
+            food: 5
+            health: 7
+            resources: { Skill: 2, Culture: 1 }
+            experience: 4
+            marked_boxes: [1]
+            units:
+              - { kind: Human, at: "0,0", tapped: false }
+              - { kind: Human, at: "1,0", tapped: true }
+            cards:
+              - { card: 1, discovered: [Learning] }
+
+- name: Every player sees the card row, the discarded cards and the event cards
+  covers: [V1.2, TB8.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+      "2":
+        units:
+          - { kind: Human, at: "4,0" }
+    card_row: [4, 7, 9]
+    discards: [2, 3]
+    events: [Taiga, Berries, Empty]
+  then:
+    view:
+      "2":
+        card_row: [4, 7, 9]
+        discards: [2, 3]
+        events: [Taiga, Berries, Empty]
+        round: 1
+        turn: 1
+
+- name: The order of the decks is hidden and only the number of cards left is shown
+  covers: [V2.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+  then:
+    view:
+      "1":
+        decks:
+          "1": { left: 22 }
+        event_deck: hidden
+
+- name: The random seed of the match is never shown
+  covers: [V2.3]
+  given:
+    seed: 42
+  then:
+    view:
+      "1":
+        seed: hidden
+      "2":
+        seed: hidden

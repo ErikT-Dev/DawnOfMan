@@ -1,0 +1,473 @@
+- name: In round 1 the turn ends by itself after 5 minutes and uses 135 seconds of the time bank
+  covers: [TL1.1, TL1.3, TL1.4, TL3.1, TL3.3]
+  given:
+    round: 1
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,1", hex: 5 }
+      - { at: "5,0", hex: 23 }
+      - { at: "6,0", hex: 4 }
+    tribes: &units
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 6
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+          - { kind: Human, at: "6,0" }
+        food: 6
+  when:
+    - { do: wait, seconds: 300 }
+  then:
+    turn: 2
+    log: [time_out]
+    tribes:
+      "1":
+        time_bank: 765
+      "2":
+        time_bank: 900
+
+- name: In round 1 the turn goes on 1 second before its time limit
+  covers: [TL1.1]
+  given:
+    round: 1
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: wait, seconds: 299 }
+  then:
+    turn: 1
+    tribes:
+      "1":
+        time_bank: 766
+
+- name: In round 2 the time limit is 3 minutes 36 seconds
+  covers: [TL1.1, TL1.3]
+  given:
+    round: 2
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: wait, seconds: 216 }
+  then:
+    turn: 2
+    log: [time_out]
+    tribes:
+      "1":
+        time_bank: 759
+
+- name: In round 10 the time limit is 4 minutes 27 seconds
+  covers: [TL1.1]
+  given:
+    round: 10
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: wait, seconds: 266 }
+    - { do: move, from: "0,0", to: "1,0" }
+    - { do: wait, seconds: 1 }
+  then:
+    turn: 2
+    log: [time_out]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0", moves_used: 1 }
+        time_bank: 708
+
+- name: From round 20 on the time limit stays at 5 minutes 30 seconds
+  covers: [TL1.1]
+  given:
+    round: 25
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: wait, seconds: 329 }
+    - { do: move, from: "0,0", to: "1,0" }
+    - { do: wait, seconds: 1 }
+  then:
+    turn: 2
+    log: [time_out]
+    tribes:
+      "1":
+        time_bank: 645
+
+- name: Every player starts with a time bank of 15 minutes
+  covers: [TL1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+  then:
+    tribes:
+      "1":
+        time_bank: 900
+      "2":
+        time_bank: 900
+
+- name: The free time does not use the time bank
+  covers: [TL1.3]
+  given:
+    round: 2
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: wait, seconds: 75 }
+  then:
+    turn: 1
+    tribes:
+      "1":
+        time_bank: 900
+
+- name: After the free time the clock runs from the time bank
+  covers: [TL1.4]
+  given:
+    round: 2
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: wait, seconds: 100 }
+  then:
+    turn: 1
+    tribes:
+      "1":
+        time_bank: 875
+
+- name: The turn ends by itself when the time bank runs out before the time limit
+  covers: [TL1.4, TL1.6, TL3.1]
+  given:
+    round: 2
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 6
+        time_bank: 30
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+        food: 6
+  when:
+    - { do: wait, seconds: 105 }
+  then:
+    turn: 2
+    log: [time_out]
+    tribes:
+      "1":
+        time_bank: 0
+
+- name: A player with an empty time bank has only the free time
+  covers: [TL1.6]
+  given:
+    round: 2
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 6
+        time_bank: 0
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+        food: 6
+  when:
+    - { do: wait, seconds: 75 }
+  then:
+    turn: 2
+    log: [time_out]
+    tribes:
+      "1":
+        time_bank: 0
+
+- name: A player with an empty time bank still acts within the free time
+  covers: [TL1.6]
+  given:
+    round: 2
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 6
+        time_bank: 0
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+        food: 6
+  when:
+    - { do: wait, seconds: 74 }
+    - { do: move, from: "0,0", to: "1,0" }
+  then:
+    turn: 1
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0", moves_used: 1 }
+
+- name: The unused free time is added to the time bank when the turn ends
+  covers: [TL1.5]
+  given:
+    round: 2
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 6
+        time_bank: 800
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+        food: 6
+  when:
+    - { do: wait, seconds: 30 }
+    - { do: end_turn }
+  then:
+    turn: 2
+    tribes:
+      "1":
+        time_bank: 845
+
+- name: The time bank never grows above 15 minutes
+  covers: [TL1.5]
+  given:
+    round: 2
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 6
+        time_bank: 880
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+        food: 6
+  when:
+    - { do: wait, seconds: 30 }
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        time_bank: 900
+
+- name: A turn that used all its free time adds nothing to the time bank
+  covers: [TL1.4, TL1.5]
+  given:
+    round: 2
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: wait, seconds: 100 }
+    - { do: end_turn }
+  then:
+    turn: 2
+    tribes:
+      "1":
+        time_bank: 875
+
+- name: Time banks are kept in milliseconds and shown in whole seconds to every player
+  covers: [TL1.7]
+  given:
+    round: 2
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: wait, seconds: 75.5 }
+    - { do: end_turn }
+  then:
+    tribes:
+      "1":
+        time_bank: 899.5
+    view:
+      "1":
+        tribes:
+          "1":
+            time_bank: 899
+      "2":
+        tribes:
+          "1":
+            time_bank: 899
+
+- name: The choice of a unit to lose has 5 seconds of free time
+  covers: [TL2.1, TL2.2]
+  given:
+    hexes: *map
+    tribes: *units
+    pending: { kind: lose_unit, by: 1 }
+  when:
+    - { do: wait, seconds: 5 }
+  then:
+    pending: { kind: lose_unit, by: 1 }
+    tribes:
+      "1":
+        time_bank: 900
+
+- name: After its free time a choice runs from the choosing player's time bank
+  covers: [TL2.2]
+  given:
+    hexes: *map
+    tribes: *units
+    pending: { kind: lose_unit, by: 1 }
+  when:
+    - { do: wait, seconds: 20 }
+    - { do: lose_unit, by: 1, at: "-1,0" }
+  then:
+    pending: none
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+        time_bank: 885
+
+- name: A unit to lose not chosen in 30 seconds is chosen at random
+  covers: [TL2.2, TL3.2, TL3.3]
+  given:
+    hexes: *map
+    tribes: *units
+    pending: { kind: lose_unit, by: 1 }
+  when:
+    - { do: wait, seconds: 30 }
+  then:
+    pending: none
+    turn: 2
+    log: [time_out]
+    tribes:
+      "1":
+        health: 6
+        time_bank: 875
+
+- name: A choice made at or after its deadline is rejected as out of time
+  covers: [TL3.3]
+  given:
+    hexes: *map
+    tribes: *units
+    pending: { kind: lose_unit, by: 1 }
+  when:
+    - { do: wait, seconds: 30 }
+    - { do: lose_unit, by: 1, at: "-1,0" }
+  then:
+    rejected: out_of_time
+
+- name: While another player makes an escape choice the clock of the player whose turn it is stops
+  covers: [TL2.1, TL2.2]
+  given:
+    round: 2
+    hexes: *map
+    tribes: *units
+    clock: 100
+    pending: { kind: escape, by: 2 }
+  when:
+    - { do: wait, seconds: 10 }
+  then:
+    turn: 1
+    pending: { kind: escape, by: 2 }
+    tribes:
+      "1":
+        time_bank: 900
+      "2":
+        time_bank: 895
+
+- name: An escape not chosen in 30 seconds is made at random and the turn goes on
+  covers: [TL2.1, TL3.2, TL3.3]
+  given:
+    round: 2
+    hexes: *map
+    tribes: *units
+    pending: { kind: escape, by: 2 }
+  when:
+    - { do: wait, seconds: 30 }
+  then:
+    turn: 1
+    pending: none
+    log: [time_out]
+    tribes:
+      "2":
+        time_bank: 875
+
+- name: A message received at the deadline of the turn is rejected as out of time
+  covers: [TL3.3]
+  given:
+    round: 2
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: wait, seconds: 216 }
+    - { do: move, by: 1, from: "0,0", to: "1,0" }
+  then:
+    rejected: out_of_time
+    turn: 2
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+
+- name: The actions taken before the time runs out stand
+  covers: [TL3.1]
+  given:
+    round: 2
+    hexes: *map
+    tribes: *units
+  when:
+    - { do: move, from: "0,0", to: "1,0" }
+    - { do: wait, seconds: 216 }
+  then:
+    turn: 2
+    log: [time_out]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+
+- name: A turn ended by time pays its upkeep and food as if the player had ended it
+  covers: [TL3.1]
+  given:
+    round: 2
+    hexes: *map
+    tribes: *units
+    events: [Empty, Empty, Empty]
+  when:
+    - { do: wait, seconds: 216 }
+  then:
+    turn: 2
+    tribes:
+      "1":
+        food: 2
+
+- name: An away player keeps their seat and their time runs as normal
+  covers: [TL4.1]
+  given:
+    round: 2
+    turn: 2
+    hexes: *map
+    tribes: *units
+    away: [2]
+  when:
+    - { do: wait, seconds: 216 }
+  then:
+    round: 3
+    turn: 1
+    log: [time_out]
+    tribes:
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+          - { kind: Human, at: "6,0" }
+        left: false
+        time_bank: 759
