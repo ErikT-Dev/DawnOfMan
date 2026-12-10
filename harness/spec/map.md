@@ -13,7 +13,9 @@
   types: Waterbody, Mountain, Herds, Grains. A hex whose forage type is Food is a food hex (W2.1).
 - **M1.5** A rule that names a type, such as "Mushrooms", "Waterbody" or "Taiga", means every
   hex of that land type or with that food or extra type. A rule that names a forage type, such
-  as "Skill +1 Skill", means the hexes with that forage type.
+  as "Skill +1 Skill", means the hexes with that forage type. The 4 Sea hexes have the extra
+  type Waterbody and the 2 Mountain Belt hexes the extra type Mountain, so they count wherever
+  Waterbody or Mountain is named, such as "connected to Waterbody".
 - **M1.6** The map is an island (S2.1). The open sea around it is not part of the map: it is
   not a hex, has no type and can never be entered, also once crossing the sea is unlocked. It is not the Sea land type of M1.3.
 

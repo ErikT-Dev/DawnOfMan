@@ -6,8 +6,8 @@
   Production, Idea and Birth.
 - **TB1.2** All seven together can never be more than the resource limit, which starts at 6. When
   a resource is gained during the actions while the pool is full, the player may give up one
-  resource they hold to make room for it; otherwise the new one is lost. At the end of the turn
-  it is lost (T5.1).
+  resource they hold to make room for it; otherwise the new one is lost. At the end of the turn,
+  and during another player's turn, it is lost (T5.1).
 - **TB1.3** A tribe can hold only 1 Idea at a time. An Idea gained while it holds one is lost.
 - **TB1.4** The resource limit rises by 3 with each adoption of the tradition More resources
   (TD1.2) and with each tech that says "Increase resource limit by 3".

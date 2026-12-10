@@ -315,3 +315,38 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `harness/spec/accounts.md`, `rooms.md`, `saving.md`, `history.md`, `screens.md`,
   `time.md`, `glossary.md`, `overview.md`; `tools/rulebook/RULEBOOK_SECTIONS.ts`.
 
+
+## Q18. What every tech means, which tech unlocks, and other loose ends
+
+- **From:** the check whether the phases can be planned (2026-12-10). Claude went through the 219
+  different tech texts, the unlock data and the rules, listed 45 points with a proposal each, and
+  the owner approved every proposal as written.
+- **Harness change:**
+  - How techs are read (`discovery.md` D7): D7.1 splits hexes from actions; D7.4 "Pay: … per
+    turn"; D7.6 brackets compare the exact text; D7.10 and D7.11 say when "when starved" and
+    "when attacked" give their gain; new D7.15 to D7.31: identical effects add up, "connected
+    to", "Settlement +X", how each past-tense effect counts, "once you have X", Strength bonuses
+    in combat, second and free moves, tapping abilities, Permanent Home, Water Carrying,
+    Gathering, drawing a card when no trade occurs, Home Culture protecting the tribe's
+    settlements, "Every build", Passage Rites and Group Hunting.
+  - D2.3: the cards left in the row are discarded when the next age's deck comes in. D2.5:
+    drawing a card counts as receiving one. D6.3: a choice with a "Master:" effect counts as a
+    "Master:" tech only when that effect is chosen.
+  - AG1.2: a tech unlocks what it names when it is discovered, also a "Master:" tech before it is
+    mastered and a "Choose one:" tech whichever effect is chosen. `data/cards.yaml` lists the
+    unlocks with each tech instead of each card; every one of the 63 card unlocks is named by at
+    least one of the card's techs, and each such tech now carries it.
+  - A2.3: techs that can be mastered twice (Stone Circle, Iron Weapons, and Earthenware's second
+    effect). C3.6: the extra escape hex, and Watch Tower's Opportunity. C4.1 and ST4.1: an
+    attack on a settlement needs both costs, and the attacker chooses to take or destroy it
+    unless it already has one of that level. M1.5: Sea and Mountain Belt count as Waterbody and
+    Mountain. TB1.2: a resource gained in another player's turn into a full pool is lost. TR1.5:
+    a trade without tech rewards costs no Influence; new TR1.7 and TR1.8 for the trade techs.
+  - Card texts made consistent, with no change of meaning: Flute, Nomadic Life, Roasting, Tribal
+    Identity, Cave Paintings, Making Nests, Herding's "(limit 1)", Trance in the past tense,
+    Sword as "Attack +1 Morale", Earthenware's "Master again:", "can be mastered twice", and the
+    type names Grains, Herds, Waterbody and Mountain.
+- **Not in the spec:** the tribe colours of D8 (white) give way to those of RM1.13 (yellow); D8
+  carries a note.
+- **Where:** `harness/spec/` (discovery, ages, actions, combat, settlements, map, tribe, trade,
+  `data/cards.yaml`), `docs/plan/decisions.md` D8, `tools/rulebook/readCards.ts`.

@@ -36,8 +36,8 @@
 ## 4. Conquest
 
 - **ST4.1** When a tribe's unit attacks a hex with another tribe's settlement and wins (C4), it
-  pays -2 Action -3 Influence -1 Production -4 Culture and either takes the settlement over, if it
-  does not already have one of the same level, or destroys it.
+  pays -2 Action -3 Influence -1 Production -4 Culture and either takes the settlement over or
+  destroys it, as it chooses. If it already has a settlement of the same level, it destroys it.
 - **ST4.2** A conquered settlement becomes the attacker's at the same level. A destroyed
   settlement is removed from the map.
 

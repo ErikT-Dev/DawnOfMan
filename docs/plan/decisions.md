@@ -92,6 +92,8 @@ None.
   ties in the tribe's colour, a man with a club and an unarmed man. A tapped unit's figures sit
   on stones. Reference: `docs/design/map/units.jpg`.
 - **Why:** the number and kind of figures tells the units apart without reading anything.
+- **Note:** the tribe colours are those of the spec, blue, red, purple and yellow (RM1.13); the
+  white of this decision becomes yellow (Q18).
 
 ### D9. Settlements and domestication
 

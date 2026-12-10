@@ -36,12 +36,15 @@
   the attacker's hex.
 - **C3.4** If it cannot move 2 hexes at all, the unit is lost and its owner gains 6 Health.
 - **C3.5** The attacked unit is tapped until the end of its owner's next turn (U3.3).
-- **C3.6** Techs can let the owner choose the direction from the start, or move 1 extra hex.
+- **C3.6** Techs can let the owner choose the direction from the start, or move 1 extra hex: 3
+  hexes instead of 2, as the owner chooses. "While escaping you can move extra hex and +1
+  Opportunity" also gives 1 Opportunity every time one of the tribe's units escapes.
 
 ## 4. Attacking a settlement
 
 - **C4.1** A hex with another tribe's settlement can only be entered by attacking it, and the
-  attacker must also conquer or destroy the settlement (ST4).
+  attacker must also conquer or destroy the settlement (ST4). The attack can only be made if
+  the tribe can pay both the attack and the conquest (A1.5).
 - **C4.2** If no unit stands on it, the settlement defends with Strength equal to its own
   bonuses: +1 for every 2 in its owner's Influence count, plus the village and tech bonuses.
 

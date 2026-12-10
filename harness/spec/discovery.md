@@ -17,10 +17,12 @@
   If it was the 2nd, 4th, 6th and so on card taken, the first remaining card is discarded and
   the other moves to first place. Then the row is refilled to 3 cards from the deck.
 - **D2.3** When the deck in play runs out, the remaining cards stay in the row. When one of them
-  is taken, the next age's deck comes into play and the row is filled with 3 new cards from it.
+  is taken, the cards left in the row are discarded, the next age's deck comes into play and the
+  row is filled with 3 new cards from it.
 - **D2.4** When the last card of the age 6 deck is turned up, the game ends at the end of that
   round (T6.1).
-- **D2.5** Some techs give a bonus "when you receive a discovery card": taking or stealing one.
+- **D2.5** Some techs give a bonus "when you receive a discovery card": taking, stealing or
+  drawing one (D7.27).
 
 ## 3. Holding cards
 
@@ -53,27 +55,93 @@
   has no "Master:" tech must also be mastered once before it is complete.
 - **D6.2** A complete card belongs to its player for the rest of the game, frees its holding
   place and can raise the tribe's age (AG1.1).
+- **D6.3** A tech that offers a choice between a "Master:" effect and another counts as a
+  "Master:" tech only when the "Master:" effect is chosen. The choice is made when the tech is
+  discovered (D7.5), also when the whole choice starts with "Master:".
 
 ## 7. How tech effects are read
 
 - **D7.1** "Health +1 Health": hexes of that forage type give that much more when foraged. The
-  same goes for "Hunting", "Scouting", "Trade", "Birth", "Settlement" and the like: that action
-  or hex gives more.
+  same goes for a food type, extra type or land type ("Berries +1 Food", "Waterbody +1 Food")
+  and for "Settlement" (D7.17). "Hunting", "Scouting", "Trade" and "Attack": that action gives
+  that much more each time it is taken.
 - **D7.2** "Ability: … (limit 1)": an action the player may take in the actions part of their
   turn, paying what it shows, at most as many times per turn as its limit.
 - **D7.3** "Master: …": in effect only after it is mastered (A2).
 - **D7.4** "Pay: …": a one-time purchase the player may make at any later point in the actions
-  part of their turn.
+  part of their turn. "Pay: -1 Birth +1 Food per turn" is paid once and gives +1 Food in every
+  morning of the player for the rest of the game.
 - **D7.5** "Choose one: …": the player chooses when the tech is discovered; the choice lasts.
 - **D7.6** An effect in brackets: when the player already has the effect before the brackets from
-  another tech, they get the one in the brackets instead. With 3 techs "Production +1 Skill
-  (+1 Food)", a foraged Production hex gives 1 Skill and 2 Food more.
+  another tech, they get the one in the brackets instead. The effects before the brackets must
+  be written exactly the same. With 3 techs "Production +1 Skill (+1 Food)", a foraged
+  Production hex gives 1 Skill and 2 Food more.
 - **D7.7** "Connected": on the hex or on a neighbouring hex (M2.3).
 - **D7.8** "Settlement": settlements, villages and cities are all settlements.
 - **D7.9** The past tense ("moved", "were connected", "hunted") happens at the end of the turn (T4.1).
-- **D7.10** "When starved": when the player was short of Food at the end of the turn (T5.13).
-- **D7.11** "When attacked": when one of the player's units is attacked.
+- **D7.10** "When starved": when the player was short of Food at the end of the turn (T5.13). The
+  gain comes right after the feeding step (T5.6).
+- **D7.11** "When attacked": at once, when one of the player's units is attacked, also during
+  another player's turn.
 - **D7.12** "Increase resource limit by 3": the resource limit rises by 3 (TB1.4).
 - **D7.13** "Lower upkeep level by 1": the upkeep level drops by 1 (TB7.1).
 - **D7.14** "Increase Action count by 1", "increase Influence count by 1": the count rises by 1
   for good, from the next morning (TB4.5).
+- **D7.15** Two techs with the same effect each give it, so the effects add up. Each tech's
+  ability, extra move and free move is its own, with its own limit.
+- **D7.16** "X connected to Y +Z": hexes of forage type X that are connected to a hex of type Y
+  give Z more when foraged. "Food" and "food" in a tech mean a food hex.
+- **D7.17** "Settlement +X": foraging a hex with one of the tribe's settlements gives X more, also
+  when its city forages its own hex (ST3.3). "Settlement connected to Y +X": the same, when the
+  settlement's hex is connected to a hex of type Y.
+- **D7.18** Past-tense effects (D7.9) count as follows:
+
+  | Effect | Gives its gain |
+  |---|---|
+  | When [Human] moved to, from, from or to, or into a type | once for every [Human] of the tribe that made such a move in the turn |
+  | When [Warrior] moved to your home terrain | once for every [Warrior] of the tribe that did |
+  | When 2 [Human] moved | once, if at least 2 of the tribe's [Human] moved in the turn |
+  | When 2 of your [Human] were connected | once, if 2 of the tribe's [Human] stand on neighbouring hexes at the end of the turn |
+  | When [Leader] was connected to your unit | once, if the tribe's [Leader] stands next to another of its units at the end of the turn |
+  | When [Leader] was connected to settlement | once, if the tribe's [Leader] is connected to one of its settlements at the end of the turn |
+  | When hunted | once for every hunt the tribe made in the turn |
+
+- **D7.19** "While you have no [Leader] you receive +1 Food each turn": +1 Food in every morning
+  in which the tribe has no [Leader].
+- **D7.20** "Increase Action count by 1 once you have X", "Increase Influence count by 1 once
+  you have X": the count is 1 higher while the tribe has X, from the next morning (TB4.5), like
+  the bonuses of TB4.3.
+- **D7.21** "[Human] +1 Strength", "[Leader] and all [Human] connected to [Leader] +1 Strength"
+  and "Hexes connected to settlement +1 Strength" are bonuses in combat (C1.2), not a rise of the
+  tribe's Strength. The last one applies to the tribe's units on hexes connected to its
+  settlements, and to a settlement that defends with no unit on it (C4.2). "+1 Strength" alone
+  raises the tribe's Strength (TB4.4).
+- **D7.22** "One [Human] can move second time for -2 Action": one more [Human] each turn can make
+  a second move, paying 2 Action for it; "for -1 Action" pays 1. "One [Warrior] …" works the same
+  for a [Warrior]. A [Human] or [Warrior] moves at most twice in a turn.
+- **D7.23** "1 free move": one move each turn costs no Action. "Moving to and from settlement is
+  free": a move onto or off a hex with one of the tribe's settlements costs no Action. Either
+  way the move still uses up the unit's move.
+- **D7.24** "Ability: tap [Human] +2 Food" and "Ability: tap [Warrior] +1 Skill": the player taps
+  an untapped unit of that kind and gains what it shows; each unit can be tapped for it once,
+  since it is then tapped (U3.2).
+- **D7.25** "Ability: turn settlement hex into Birth this turn": once per turn, at no cost, one
+  hex with one of the tribe's settlements has the forage type Birth for that tribe until the end
+  of the turn. "Ability: -1 Action, Settlement +1 Health (limit 1)": the tribe pays 1 Action and
+  gains 1 Health; it needs a settlement.
+- **D7.26** "Choose a food type bonus another player has for you too": the player chooses one
+  tech that another player has discovered and that says "<food type> +1 Food" (such as "Berries
+  +1 Food"), and that the player does not have. They get its effect for good. If no other player
+  has one when the tech is discovered, the player makes the choice later, once, as a free action.
+- **D7.27** "When no trade occurs you can draw a discovery card": an ability, once per turn, while
+  the tribe has not traded in the turn. The tribe takes the top card of the deck in play, at no
+  cost, into a free holding place; it does not count as taken from the card row (D2.2). After
+  it, the tribe cannot trade in that turn. "… and +1 craft" also gives 1 craft.
+- **D7.28** "Exhausting connected to settlement costs 1 Opportunity more": another tribe pays 1
+  Opportunity more to exhaust a hex connected to one of this tribe's settlements.
+- **D7.29** "Every build": every time the tribe builds, upgrades or rebuilds a settlement. An
+  Action gained by "Every build", "Every train" or "Attack +1 Action" can be spent at once.
+- **D7.30** "Earn 1 extra experience when connected to your home terrain": the tribe earns 1
+  more experience for an attack made by a unit connected to its home terrain.
+- **D7.31** "Hunting connected to your unit +1 Opportunity": a hunt gives +1 Opportunity when
+  another of the tribe's units stands next to the hunting unit.

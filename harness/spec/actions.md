@@ -44,4 +44,6 @@
 - **A2.1** Some things need mastering before they take effect: techs whose effect starts with
   "Master:", completing some discovery cards (D6.1), and unlocking an age's parts (AG1.2).
 - **A2.2** Mastering costs -1 Action -1 Production and gives 2 craft (TB6.2).
-- **A2.3** Each thing is mastered once and paid for separately.
+- **A2.3** Each thing is mastered once and paid for separately. A tech that says it can be
+  mastered twice, or that has a second "Master again:" effect, is mastered a second time the same
+  way; each mastering gives its effect.
