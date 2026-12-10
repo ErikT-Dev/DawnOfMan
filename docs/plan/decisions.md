@@ -125,7 +125,9 @@ None.
   icon badge on the board: a standing figure for a [Human], a snarling beast's head for a
   [Warrior], a feathered war bonnet for a [Leader] and a tent for a settlement. The unit icons
   are new drawings on the motifs of the original board game's icons, not the originals (D1).
-  The selected unit or settlement is highlighted strongly during the player's own turn.
+  The selected unit or settlement is highlighted strongly during the player's own turn. A
+  tapped unit's badge is dark with a dashed ring and an icon in the player's colour; icons always
+  stay upright.
   The resource and count icons (Food, Health, Action, Influence, Strength and the seven
   resources) are redrawn the same way, as vector icons on the original motifs. The original
   icon images are never used in the game: their low resolution does not look good.
