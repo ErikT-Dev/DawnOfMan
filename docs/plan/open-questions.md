@@ -280,3 +280,38 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   row count as leaving: this game has no ranked games, and leaving is still to be written.
 - **Where:** `harness/spec/time.md`, `harness/spec/events.md`, `harness/spec/glossary.md`,
   `harness/spec/overview.md`, `tools/rulebook/RULEBOOK_SECTIONS.ts`.
+
+## Q17. Accounts, rooms, saved games, leaving, match history and screen sizes
+
+- **From:** the out-of-scope list of `overview.md`, before the phases are planned. Claude listed
+  every open point with a proposal; the owner set the frame (D13) and approved every proposal
+  (2026-12-10).
+- **Harness change:**
+  - New spec files: `accounts.md` (AC), `rooms.md` (RM), `saving.md` (SV), `history.md` (HI) and
+    `screens.md` (UI). `overview.md` lists them and drops them from the out-of-scope list, which
+    now names ranked games. The glossary adds Closed match, Guest user, Lobby, Match history,
+    Match record, Registered user, Room, Room code, Saved game and Unfinished match.
+  - TL4.2 and TL4.3 change: a match whose players have all been away for 5 minutes closes and is
+    kept as a saved game, in place of the paused game, which is removed from the glossary. When a
+    closed match goes on, the clock in progress goes on from where it stopped, after free time
+    again.
+  - The rules page shows `saving.md` after the time limits.
+- **Proposals approved, beyond copying the owner's other game:**
+  - A close vote asks only the connected players, away players counting as yes; it needs every
+    yes within 1 minute; one vote at a time, at most one per player per round (SV1).
+  - Continuing reopens the match's room for its players only; all must be there and accept
+    (SV3). Continuing is not a match start for a player's daily limit, but counts toward the
+    site's 50 a day.
+  - A saved game not continued in 60 days is deleted without a record (SV2.3).
+  - A player who leaves loses their units and settlements, their discovery cards are discarded,
+    and they get no more turns; the last player left wins (SV4). There is no abandon vote.
+  - Switching maintenance on closes every running match instead of letting it finish (RM9.2).
+  - Turn order is drawn at random, and colours follow it (RM1.13).
+  - No tutorial in version 1; test rooms with bots for checking the live site (RM10).
+  - Screen sizes: 1280×720 to 2560×1440, laid out for 1920×1080, scaling up on larger screens and
+    narrowing the side panels on smaller ones (UI1).
+- **Left out from the owner's other game:** ranked games, the ranked queue, ratings and the
+  ranking table; the abandon vote; the tutorial.
+- **Where:** `harness/spec/accounts.md`, `rooms.md`, `saving.md`, `history.md`, `screens.md`,
+  `time.md`, `glossary.md`, `overview.md`; `tools/rulebook/RULEBOOK_SECTIONS.ts`.
+

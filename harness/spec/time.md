@@ -45,13 +45,13 @@
   message received at or after the player's deadline is rejected as out of time
   (`out_of_time`). Every time-out is recorded in the game's action log.
 
-## 4. Away and paused
+## 4. Away and closed matches
 
 - **TL4.1** A player who is not connected is away, and every player sees this. An away player
   keeps their seat, and their time runs as normal.
-- **TL4.2** If a player's time would run out while no player in the game is connected, the game
-  is paused instead: every clock stops and nobody runs out of time.
-- **TL4.3** A paused game goes on as soon as any player in the game connects. The player whose
-  time would have run out then gets their free time again (75 seconds in a turn, 165 in round 1,
-  5 seconds on a choice of TL2) before their time runs out, without using their time bank. This
-  free time is not added to their time bank (TL1.5).
+- **TL4.2** When every player in the match has been away for 5 minutes, the match closes and is
+  kept as a saved game (SV1.7). Players can also close a match by vote (SV1).
+- **TL4.3** A closed match goes on where it stopped (SV3). The clock of the turn or choice in
+  progress goes on from where it stopped, and its player first gets their free time again
+  (75 seconds in a turn, 165 in round 1, 5 seconds on a choice of TL2), without using their time
+  bank. This free time is not added to their time bank (TL1.5).
