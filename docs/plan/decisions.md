@@ -116,3 +116,15 @@ None.
   S2.5, M1.6 and M3.3 (Q9).
 - **Why:** the owner wanted a map that looks like a place, with some randomness but no corner
   of one land type, and a start that is equally fair for every player.
+
+### D11. Player pieces are marked on the map, with icons on the original motifs
+
+- **Decided by:** the owner (2026-12-10), while designing the game screen.
+- **Decision:** every hex with a player's piece has its board coloured in that player's colour,
+  and every settlement hex has a border in that colour around the whole tile. Each piece has an
+  icon badge on the board: a standing figure for a [Human], a snarling beast's head for a
+  [Warrior], a feathered war bonnet for a [Leader] and a tent for a settlement. The unit icons
+  are new drawings on the motifs of the original board game's icons, not the originals (D1).
+  The selected unit or settlement is highlighted strongly during the player's own turn.
+- **Why:** the owner wants every piece on the map to be easy to find and to tell apart, in the
+  spirit of the board game.
