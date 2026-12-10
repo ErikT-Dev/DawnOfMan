@@ -148,3 +148,13 @@ None.
   designed by Claude while each is built, and the owner asks for changes afterwards.
 - **Why:** the owner spends their attention on the game screen and corrects the rest when they
   see it.
+
+### D13. Matches are closed by vote and continued later
+
+- **Decided by:** the owner (2026-12-10).
+- **Decision:** the site around the game works like the owner's other game where it applies,
+  with these differences: a match can be closed by a vote and continued later, and every closed
+  match is kept without anyone choosing to save it; each player keeps at most 3 saved games;
+  there are no ranked games and no ratings, but every player has a match history. The owner
+  approved every proposal of Q17 as written.
+- **Why:** a match lasts many sessions, so it must stop and start again without being lost.
