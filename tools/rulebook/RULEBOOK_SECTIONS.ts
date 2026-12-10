@@ -15,5 +15,6 @@ export const RULEBOOK_SECTIONS = [
   "events",
   "scoring",
   "visibility",
+  "time",
   "glossary",
 ] as const;
