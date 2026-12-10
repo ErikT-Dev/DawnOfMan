@@ -8,6 +8,8 @@
 - **E1.3** At the start of every winter round the 3 cards in the spots are discarded and the next
   3 are drawn from the event deck (T1.4). When the event deck runs out, all 24 event cards are
   shuffled into a new event deck, so every event comes up once before any event comes up twice.
+  The 3 cards in the spots are always 3 different events; right after a reshuffle, an event
+  discarded at the start of this winter round can be drawn again.
 - **E1.4** Spot 1, Inhospitable: no unit can enter hexes of that type, and no one forages or hunts
   on them, not even a unit already standing there or a city (W1.6). At the end of their turn a
   player loses 2 Health for every unit of theirs standing on one (T5.7).

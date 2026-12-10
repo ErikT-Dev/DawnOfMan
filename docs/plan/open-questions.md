@@ -153,8 +153,8 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Not carried over (RB-01):** the page's "no player holds a discovery card", the "Discovery
   cards: none" starting value, "There is only one game mode" and the new D5.4 ("never requires
   another tech first") said only that a removed rule no longer applies.
-- **Open:** right after a reshuffle, an event discarded the night before can come up again at
-  once. The owner has not said whether that is allowed; the spec allows it.
+- **Settled (Q16):** right after a reshuffle, an event discarded the winter before can come up
+  again at once; the owner allows it.
 - **Where:** `harness/spec/` (setup, turns, discovery, events, map, working, `data/cards.yaml`),
   `tools/rulebook/renderGameDataSections.ts`.
 
@@ -191,9 +191,8 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   - TB7.2: the upkeep level goes down to −5; below 2 it costs nothing.
 - **Chosen by Claude, approved by the owner:** the −5 floor of the upkeep level, and the
   counter of D2.2 running over all players and ages.
-- **Open:** what a player still decides after ending their actions (working, trading,
-  recovering, a full pool, a unit lost at 0 Health), and what happens if they decide nothing.
-  The owner is thinking about it.
+- **Settled (Q13, Q16):** Q13 moved every decision but the unit lost at 0 Health into the
+  actions; a choice not made in time is made at random (TL3.2).
 - **Where:** `harness/spec/`, `tools/rulebook/RESOURCE_NAMES.ts`, the Idea icon,
   `tools/rulebook/buildRulebookPage.ts`.
 
@@ -251,3 +250,33 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Left as they are:** the tradition Trade range shares its name with trade range; the card
   name "Idea of Deity".
 - **Where:** `harness/spec/`, the hex captions in `tools/rulebook/`.
+
+## Q16. Time limits, and the last open rule questions
+
+- **From:** the owner's answers to the open questions of Q11 and Q12 (2026-12-10): an event can
+  come up in two winter rounds in a row but not twice at once; a choice not made in time is made
+  at random; the game needs a generous time limit, at first the same system as the owner's
+  other game, copied without naming it.
+- **Harness change:**
+  - E1.3 says the 3 cards in the spots are always 3 different events, and an event can be drawn
+    again right after a reshuffle. The deck already gave this; the rule now says it.
+  - New file `time.md` (TL): the time limit of a turn by round, a 15-minute time bank, free time
+    that refills the bank when unused, choices outside the actions (30 seconds, 5 of them
+    free), running out of time, away players and pausing. The glossary adds Away, Free time,
+    Paused and Time bank; `overview.md` lists the file, and the rulebook page shows it after
+    visibility.
+- **Adapted by Claude, because here one player plays at a time:**
+  - Running out of time ends the turn (TL3.1). In the copied system a player out of time keeps
+    playing until the others are done, which only works when everyone plays at once.
+  - The copied system's quick choices (30 seconds, 5 free) become the choices made outside the
+    actions: the unit lost at 0 Health, also when attacked in another player's turn, and how an
+    attacked unit escapes (TL2). The owner's answer named only the unit lost; the escape is the
+    same kind of choice, so it follows the same rule. While a player chooses, the clock of the
+    player whose turn it is stops.
+  - The time limit grows by round, not by turn; round 1 keeps the copied 90 extra seconds.
+- **Left out:** the copied system's 24-hour limit on a paused game, which would end a match that
+  is meant to last many sessions; how long an unfinished match is kept is written with the
+  saving and resuming of matches. Also left out are its ranked games, where 3 time-outs in a
+  row count as leaving: this game has no ranked games, and leaving is still to be written.
+- **Where:** `harness/spec/time.md`, `harness/spec/events.md`, `harness/spec/glossary.md`,
+  `harness/spec/overview.md`, `tools/rulebook/RULEBOOK_SECTIONS.ts`.

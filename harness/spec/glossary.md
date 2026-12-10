@@ -6,6 +6,7 @@ The exact meaning of every term the spec uses, in alphabetical order.
 |---|---|
 | Action | A count: how much Action a tribe can spend in a turn (TB4.2). Also the icon in costs: "-1 Action". |
 | Age | A tribe's age, 0 to 6: the highest age among its complete cards (AG1.1). Also the age printed on a discovery card. |
+| Away | A player who is not connected; their time runs as normal (TL4.1). |
 | Card row | The 3 face-up discovery cards players take from (D2). |
 | City | The third level of a settlement (ST2). |
 | Complete card | A discovery card whose 3 techs are discovered and in effect, and mastered if it needs to be (D6). |
@@ -24,6 +25,7 @@ The exact meaning of every term the spec uses, in alphabetical order.
 | Food type | Berries, Fruits, Leafy Greens, Legumes, Mushrooms, Nuts or Tubers, shown on a hex's board (M1.2, M1.4). |
 | Forage the land | The action in which a unit takes what the hex it stands on gives (W1). |
 | Forage type | The type shown on a hex's board, deciding what foraging it gives (M1.2, W2). |
+| Free time | The first seconds of a turn or a choice, which do not use the time bank (TL1.3, TL2.2). |
 | Holding place | Room for one discovery card that is not yet complete (D3). |
 | Hex | One tile of the map (M1). |
 | Home terrain | The land type a tribe chooses as its own with a tradition (M5). |
@@ -32,6 +34,7 @@ The exact meaning of every term the spec uses, in alphabetical order.
 | Locked, unlocked | A part of the game a tribe cannot use until it unlocks it (AG1.2). |
 | Master | The action that makes a "Master:" tech, a card or an age's unlocks take effect (A2). |
 | Neighbour | One of the up to 6 hexes touching a hex (M2.1). |
+| Paused | A game in which every clock has stopped because no player is connected (TL4.2). |
 | Player | A person in the match, leading one tribe. |
 | Resource | Opportunity, Skill, Culture, Morale, Production, Idea or Birth, kept in the resource pool (TB1). |
 | Resource limit | The most resources a tribe can hold in all (TB1.2). |
@@ -42,6 +45,7 @@ The exact meaning of every term the spec uses, in alphabetical order.
 | Summer round, winter round | Rounds alternate summer and winter, starting with summer (T1.2). |
 | Tapped | A unit that cannot move, act or forage until it is untapped (U3). |
 | Tech | One of the 3 effects on a discovery card (D1.1). |
+| Time bank | A player's 15 minutes for the whole game, used once a turn's free time is over (TL1.2). |
 | Tradition | A lasting choice a tribe adopts (TD1). |
 | Trade range | How far apart two [Human] may be to trade (TR1.3). |
 | Tribe | Everything a player leads: units, settlements, resources and the rest (TB). |

@@ -39,13 +39,14 @@ the spec.
   - `events.md` (E): events
   - `scoring.md` (SC): victory points
   - `visibility.md` (V): what each player can see
+  - `time.md` (TL): time limits, the time bank, running out of time, away players and pausing
 - The game data: `data/hexes.yaml` (the 84 hexes) and `data/cards.yaml` (the 152 discovery
   cards).
 
 ## Out of scope
 
 - Still to be written with the owner before the phases are planned: accounts, creating and
-  joining a match, leaving, absent players and time limits, the screens, and how a match is
-  saved and resumed between sessions.
+  joining a match, leaving, the screens, and how a match is saved and resumed between sessions
+  and how long an unfinished match is kept.
 - Phones and tablets: the game is for desktop browsers only.
 - Playing against the computer: bots exist only for the simulator and tests.
