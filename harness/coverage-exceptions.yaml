@@ -1,132 +1,132 @@
 - rule: S2.1
   kind: instead
   how: An engine test builds the island from 1,000 seeds and checks that every one uses all 84 hexes around a centre, in one piece with no gaps, about as wide as tall, surrounded by open sea, with every hex face down.
-  approved: ""
+  approved: "2026-12-11"
 - rule: S2.2
   kind: instead
   how: The island test checks, for every seed, that each land type is split into 2 to 4 pockets of 1 to 5 neighbouring hexes and that no two pockets of one land type touch.
-  approved: ""
+  approved: "2026-12-11"
 - rule: S2.3
   kind: instead
   how: The island test checks, for every seed, that the 2 Mountain Belt hexes are neighbours away from the open sea and each Sea hex touches the open sea.
-  approved: ""
+  approved: "2026-12-11"
 - rule: S2.4
   kind: instead
   how: The island test checks, for every seed and 2, 3 and 4 players, every distance condition on the start hexes.
-  approved: ""
+  approved: "2026-12-11"
 - rule: S2.5
   kind: instead
   how: The island test checks, for every seed, that the start hexes are face up with 1 Human of their player on each; the invariant units-on-face-up-hexes checks it in every simulated match.
-  approved: ""
+  approved: "2026-12-11"
 - rule: S4.3
   kind: instead
   how: An engine test of a new match checks 3 event cards face up and 21 in the event deck, in an order that changes with the seed; the invariant event-cards-conserved checks all 24 in every simulated match.
-  approved: ""
+  approved: "2026-12-11"
 - rule: M1.1
   kind: instead
   how: A data test reads data/hexes.yaml and checks its 84 hexes, 78 land, 2 Mountain Belt and 4 Sea.
-  approved: ""
+  approved: "2026-12-11"
 - rule: M1.2
   kind: instead
   how: The browser screenshots of the game screen show each hex's picture and board (phases 13 and 14).
-  approved: ""
+  approved: "2026-12-11"
 - rule: M1.3
   kind: instead
   how: The data test checks that every hex's land type is one of these.
-  approved: ""
+  approved: "2026-12-11"
 - rule: M1.4
   kind: instead
   how: The data test checks that every hex's food or extra type is one of these; scenarios in foraging.yaml test food hexes.
-  approved: ""
+  approved: "2026-12-11"
 - rule: D1.1
   kind: instead
   how: A data test reads data/cards.yaml and checks 152 cards, each with 3 techs and an age from 0 to 6.
-  approved: ""
+  approved: "2026-12-11"
 - rule: AC1.8
   kind: instead
   how: The route tests check that no response, view or log line holds an email address other than to its owner (AC-03), and the leak test checks every message in the simulator and the browser tests.
-  approved: ""
+  approved: "2026-12-11"
 - rule: AC4.1
   kind: instead
   how: A browser test opens the privacy notice logged out and from the signup and account settings links, and checks its sections in order.
-  approved: ""
+  approved: "2026-12-11"
 - rule: RM1.5
   kind: instead
   how: A server test makes 10,000 room codes and checks each is 6 characters from the allowed set, and that a code already in use is never given again.
-  approved: ""
+  approved: "2026-12-11"
 - rule: RM1.13
   kind: instead
   how: An engine test starts matches from many seeds and checks that every turn order occurs and the colours follow turn order.
-  approved: ""
+  approved: "2026-12-11"
 - rule: RM5.7
   kind: instead
   how: A server test with storage replaced by a double checks that a chat message is written before it is sent to anyone (MP-03).
-  approved: ""
+  approved: "2026-12-11"
 - rule: SV1.5
   kind: instead
   how: A browser test with 3 windows opens a close vote and checks that every player sees who called it and the count of yes answers.
-  approved: ""
+  approved: "2026-12-11"
 - rule: SV3.2
   kind: instead
   how: A browser test continues a saved game in one window and checks the other players' saved games lists.
-  approved: ""
+  approved: "2026-12-11"
 - rule: HI2.2
   kind: instead
   how: A browser test opens a match history entry and checks its full match record; history.yaml tests the records themselves.
-  approved: ""
+  approved: "2026-12-11"
 - rule: UI1.1
   kind: instead
   how: Browser screenshots at 1280x720, 1920x1080 and 2560x1440 check every screen for horizontal scrolling (FE-05).
-  approved: ""
+  approved: "2026-12-11"
 - rule: UI1.2
   kind: instead
   how: Browser tests open every page in a window under 1280 pixels wide and check that only the larger-screen message shows.
-  approved: ""
+  approved: "2026-12-11"
 - rule: UI1.3
   kind: instead
   how: Browser screenshots of the game screen at the three sizes check the scaling, the panels and the whole top and bottom bars.
-  approved: ""
+  approved: "2026-12-11"
 - rule: UI1.4
   kind: instead
   how: A browser test measures every clickable element at 1280x720 and checks it is at least 24x24 pixels.
-  approved: ""
+  approved: "2026-12-11"
 - rule: UI2.1
   kind: instead
   how: The phase 13 review compares the game screen with the approved design side by side; every difference is listed in screens.md or fixed.
-  approved: ""
+  approved: "2026-12-11"
 - rule: UI2.2
   kind: instead
   how: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design.
-  approved: ""
+  approved: "2026-12-11"
 - rule: UI2.3
   kind: instead
   how: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design.
-  approved: ""
+  approved: "2026-12-11"
 - rule: UI2.4
   kind: instead
   how: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design.
-  approved: ""
+  approved: "2026-12-11"
 - rule: UI2.5
   kind: instead
   how: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design.
-  approved: ""
+  approved: "2026-12-11"
 - rule: UI2.6
   kind: instead
   how: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design.
-  approved: ""
+  approved: "2026-12-11"
 - rule: UI2.7
   kind: instead
   how: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design.
-  approved: ""
+  approved: "2026-12-11"
 - rule: UI2.8
   kind: instead
   how: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design.
-  approved: ""
+  approved: "2026-12-11"
 - rule: UI2.9
   kind: instead
   how: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design.
-  approved: ""
+  approved: "2026-12-11"
 - rule: UI2.10
   kind: instead
   how: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design.
-  approved: ""
+  approved: "2026-12-11"

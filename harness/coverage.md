@@ -15,24 +15,24 @@ it by hand.
 |---|---|---|
 | S1.1 | setup (3) | Covered |
 | S1.2 | setup (1) | Covered |
-| S2.1 | – | Checked another way: An engine test builds the island from 1,000 seeds and checks that every one uses all 84 hexes around a centre, in one piece with no gaps, about as wide as tall, surrounded by open sea, with every hex face down. *(approved by the owner, )* |
-| S2.2 | – | Checked another way: The island test checks, for every seed, that each land type is split into 2 to 4 pockets of 1 to 5 neighbouring hexes and that no two pockets of one land type touch. *(approved by the owner, )* |
-| S2.3 | – | Checked another way: The island test checks, for every seed, that the 2 Mountain Belt hexes are neighbours away from the open sea and each Sea hex touches the open sea. *(approved by the owner, )* |
-| S2.4 | – | Checked another way: The island test checks, for every seed and 2, 3 and 4 players, every distance condition on the start hexes. *(approved by the owner, )* |
-| S2.5 | – | Checked another way: The island test checks, for every seed, that the start hexes are face up with 1 Human of their player on each; the invariant units-on-face-up-hexes checks it in every simulated match. *(approved by the owner, )* |
+| S2.1 | – | Checked another way: An engine test builds the island from 1,000 seeds and checks that every one uses all 84 hexes around a centre, in one piece with no gaps, about as wide as tall, surrounded by open sea, with every hex face down. *(approved by the owner, 2026-12-11)* |
+| S2.2 | – | Checked another way: The island test checks, for every seed, that each land type is split into 2 to 4 pockets of 1 to 5 neighbouring hexes and that no two pockets of one land type touch. *(approved by the owner, 2026-12-11)* |
+| S2.3 | – | Checked another way: The island test checks, for every seed, that the 2 Mountain Belt hexes are neighbours away from the open sea and each Sea hex touches the open sea. *(approved by the owner, 2026-12-11)* |
+| S2.4 | – | Checked another way: The island test checks, for every seed and 2, 3 and 4 players, every distance condition on the start hexes. *(approved by the owner, 2026-12-11)* |
+| S2.5 | – | Checked another way: The island test checks, for every seed, that the start hexes are face up with 1 Human of their player on each; the invariant units-on-face-up-hexes checks it in every simulated match. *(approved by the owner, 2026-12-11)* |
 | S3.1 | setup (1) | Covered |
 | S4.1 | setup (1) | Covered |
 | S4.2 | setup (1) | Covered |
-| S4.3 | – | Checked another way: An engine test of a new match checks 3 event cards face up and 21 in the event deck, in an order that changes with the seed; the invariant event-cards-conserved checks all 24 in every simulated match. *(approved by the owner, )* |
+| S4.3 | – | Checked another way: An engine test of a new match checks 3 event cards face up and 21 in the event deck, in an order that changes with the seed; the invariant event-cards-conserved checks all 24 in every simulated match. *(approved by the owner, 2026-12-11)* |
 
 ## The map
 
 | Rule | Scenarios | Status |
 |---|---|---|
-| M1.1 | – | Checked another way: A data test reads data/hexes.yaml and checks its 84 hexes, 78 land, 2 Mountain Belt and 4 Sea. *(approved by the owner, )* |
-| M1.2 | – | Checked another way: The browser screenshots of the game screen show each hex's picture and board (phases 13 and 14). *(approved by the owner, )* |
-| M1.3 | – | Checked another way: The data test checks that every hex's land type is one of these. *(approved by the owner, )* |
-| M1.4 | – | Checked another way: The data test checks that every hex's food or extra type is one of these; scenarios in foraging.yaml test food hexes. *(approved by the owner, )* |
+| M1.1 | – | Checked another way: A data test reads data/hexes.yaml and checks its 84 hexes, 78 land, 2 Mountain Belt and 4 Sea. *(approved by the owner, 2026-12-11)* |
+| M1.2 | – | Checked another way: The browser screenshots of the game screen show each hex's picture and board (phases 13 and 14). *(approved by the owner, 2026-12-11)* |
+| M1.3 | – | Checked another way: The data test checks that every hex's land type is one of these. *(approved by the owner, 2026-12-11)* |
+| M1.4 | – | Checked another way: The data test checks that every hex's food or extra type is one of these; scenarios in foraging.yaml test food hexes. *(approved by the owner, 2026-12-11)* |
 | M1.5 | moving (2) | Covered |
 | M1.6 | map (1) | Covered |
 | M2.1 | map (1) | Covered |
@@ -214,7 +214,7 @@ it by hand.
 
 | Rule | Scenarios | Status |
 |---|---|---|
-| D1.1 | – | Checked another way: A data test reads data/cards.yaml and checks 152 cards, each with 3 techs and an age from 0 to 6. *(approved by the owner, )* |
+| D1.1 | – | Checked another way: A data test reads data/cards.yaml and checks 152 cards, each with 3 techs and an age from 0 to 6. *(approved by the owner, 2026-12-11)* |
 | D1.2 | discovery (2) | Covered |
 | D1.3 | discovery (1) | Covered |
 | D2.1 | actions (1), discovery (3) | Covered |
@@ -376,7 +376,7 @@ it by hand.
 | AC1.5 | accounts (8) | Covered |
 | AC1.6 | accounts (4) | Covered |
 | AC1.7 | accounts (5) | Covered |
-| AC1.8 | – | Checked another way: The route tests check that no response, view or log line holds an email address other than to its owner (AC-03), and the leak test checks every message in the simulator and the browser tests. *(approved by the owner, )* |
+| AC1.8 | – | Checked another way: The route tests check that no response, view or log line holds an email address other than to its owner (AC-03), and the leak test checks every message in the simulator and the browser tests. *(approved by the owner, 2026-12-11)* |
 | AC1.9 | accounts (5), daily-limits (1) | Covered |
 | AC1.10 | accounts (7) | Covered |
 | AC1.11 | accounts (8) | Covered |
@@ -394,7 +394,7 @@ it by hand.
 | AC2.6 | usernames-and-icons (9) | Covered |
 | AC3.1 | players-online (5) | Covered |
 | AC3.2 | players-online (4) | Covered |
-| AC4.1 | – | Checked another way: A browser test opens the privacy notice logged out and from the signup and account settings links, and checks its sections in order. *(approved by the owner, )* |
+| AC4.1 | – | Checked another way: A browser test opens the privacy notice logged out and from the signup and account settings links, and checks its sections in order. *(approved by the owner, 2026-12-11)* |
 
 ## Rooms, chat and the site
 
@@ -404,7 +404,7 @@ it by hand.
 | RM1.2 | first-path (1), rooms (2) | Covered |
 | RM1.3 | rooms (2) | Covered |
 | RM1.4 | rooms (6) | Covered |
-| RM1.5 | – | Checked another way: A server test makes 10,000 room codes and checks each is 6 characters from the allowed set, and that a code already in use is never given again. *(approved by the owner, )* |
+| RM1.5 | – | Checked another way: A server test makes 10,000 room codes and checks each is 6 characters from the allowed set, and that a code already in use is never given again. *(approved by the owner, 2026-12-11)* |
 | RM1.6 | first-path (2), rooms (3) | Covered |
 | RM1.7 | rooms (1) | Covered |
 | RM1.8 | rooms (3) | Covered |
@@ -412,7 +412,7 @@ it by hand.
 | RM1.10 | rooms (9) | Covered |
 | RM1.11 | rooms (3) | Covered |
 | RM1.12 | rooms (3), saved-games (2) | Covered |
-| RM1.13 | – | Checked another way: An engine test starts matches from many seeds and checks that every turn order occurs and the colours follow turn order. *(approved by the owner, )* |
+| RM1.13 | – | Checked another way: An engine test starts matches from many seeds and checks that every turn order occurs and the colours follow turn order. *(approved by the owner, 2026-12-11)* |
 | RM2.1 | rooms (5), saved-games (1) | Covered |
 | RM2.2 | rooms (1) | Covered |
 | RM3.1 | connections (2) | Covered |
@@ -426,7 +426,7 @@ it by hand.
 | RM5.4 | chat (6) | Covered |
 | RM5.5 | chat (4) | Covered |
 | RM5.6 | chat (3) | Covered |
-| RM5.7 | – | Checked another way: A server test with storage replaced by a double checks that a chat message is written before it is sent to anyone (MP-03). *(approved by the owner, )* |
+| RM5.7 | – | Checked another way: A server test with storage replaced by a double checks that a chat message is written before it is sent to anyone (MP-03). *(approved by the owner, 2026-12-11)* |
 | RM6.1 | replays (1) | Covered |
 | RM6.2 | replays (3) | Covered |
 | RM7.1 | daily-limits (3) | Covered |
@@ -454,7 +454,7 @@ it by hand.
 | SV1.2 | closing (3) | Covered |
 | SV1.3 | closing (4) | Covered |
 | SV1.4 | closing (5) | Covered |
-| SV1.5 | – | Checked another way: A browser test with 3 windows opens a close vote and checks that every player sees who called it and the count of yes answers. *(approved by the owner, )* |
+| SV1.5 | – | Checked another way: A browser test with 3 windows opens a close vote and checks that every player sees who called it and the count of yes answers. *(approved by the owner, 2026-12-11)* |
 | SV1.6 | closing (3) | Covered |
 | SV1.7 | closing (4) | Covered |
 | SV1.8 | maintenance (1) | Covered |
@@ -462,7 +462,7 @@ it by hand.
 | SV2.2 | saved-games (5) | Covered |
 | SV2.3 | saved-games (2) | Covered |
 | SV3.1 | saved-games (3) | Covered |
-| SV3.2 | – | Checked another way: A browser test continues a saved game in one window and checks the other players' saved games lists. *(approved by the owner, )* |
+| SV3.2 | – | Checked another way: A browser test continues a saved game in one window and checks the other players' saved games lists. *(approved by the owner, 2026-12-11)* |
 | SV3.3 | saved-games (5) | Covered |
 | SV3.4 | saved-games (2) | Covered |
 | SV3.5 | saved-games (2) | Covered |
@@ -483,7 +483,7 @@ it by hand.
 | HI1.3 | history (3) | Covered |
 | HI1.4 | history (2) | Covered |
 | HI2.1 | history (1) | Covered |
-| HI2.2 | – | Checked another way: A browser test opens a match history entry and checks its full match record; history.yaml tests the records themselves. *(approved by the owner, )* |
+| HI2.2 | – | Checked another way: A browser test opens a match history entry and checks its full match record; history.yaml tests the records themselves. *(approved by the owner, 2026-12-11)* |
 | HI2.3 | history (1) | Covered |
 | HI2.4 | history (1) | Covered |
 
@@ -491,20 +491,20 @@ it by hand.
 
 | Rule | Scenarios | Status |
 |---|---|---|
-| UI1.1 | – | Checked another way: Browser screenshots at 1280x720, 1920x1080 and 2560x1440 check every screen for horizontal scrolling (FE-05). *(approved by the owner, )* |
-| UI1.2 | – | Checked another way: Browser tests open every page in a window under 1280 pixels wide and check that only the larger-screen message shows. *(approved by the owner, )* |
-| UI1.3 | – | Checked another way: Browser screenshots of the game screen at the three sizes check the scaling, the panels and the whole top and bottom bars. *(approved by the owner, )* |
-| UI1.4 | – | Checked another way: A browser test measures every clickable element at 1280x720 and checks it is at least 24x24 pixels. *(approved by the owner, )* |
-| UI2.1 | – | Checked another way: The phase 13 review compares the game screen with the approved design side by side; every difference is listed in screens.md or fixed. *(approved by the owner, )* |
-| UI2.2 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, )* |
-| UI2.3 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, )* |
-| UI2.4 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, )* |
-| UI2.5 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, )* |
-| UI2.6 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, )* |
-| UI2.7 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, )* |
-| UI2.8 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, )* |
-| UI2.9 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, )* |
-| UI2.10 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, )* |
+| UI1.1 | – | Checked another way: Browser screenshots at 1280x720, 1920x1080 and 2560x1440 check every screen for horizontal scrolling (FE-05). *(approved by the owner, 2026-12-11)* |
+| UI1.2 | – | Checked another way: Browser tests open every page in a window under 1280 pixels wide and check that only the larger-screen message shows. *(approved by the owner, 2026-12-11)* |
+| UI1.3 | – | Checked another way: Browser screenshots of the game screen at the three sizes check the scaling, the panels and the whole top and bottom bars. *(approved by the owner, 2026-12-11)* |
+| UI1.4 | – | Checked another way: A browser test measures every clickable element at 1280x720 and checks it is at least 24x24 pixels. *(approved by the owner, 2026-12-11)* |
+| UI2.1 | – | Checked another way: The phase 13 review compares the game screen with the approved design side by side; every difference is listed in screens.md or fixed. *(approved by the owner, 2026-12-11)* |
+| UI2.2 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
+| UI2.3 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
+| UI2.4 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
+| UI2.5 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
+| UI2.6 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
+| UI2.7 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
+| UI2.8 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
+| UI2.9 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
+| UI2.10 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI3.1 | screens (9) | Covered |
 
 ## Summary
