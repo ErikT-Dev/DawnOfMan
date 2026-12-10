@@ -121,9 +121,8 @@ None.
 
 - **Decided by:** the owner (2026-12-10), while designing the game screen.
 - **Decision:** every hex with a player's piece has its board coloured in that player's colour,
-  and every settlement hex has a border in that colour around the whole tile. Each piece has an
-  icon badge on the board: a standing figure for a [Human], a snarling beast's head for a
-  [Warrior], a feathered war bonnet for a [Leader] and a tent for a settlement. The unit icons
+  and each piece has an icon badge on the board: a standing figure for a [Human], a snarling
+  beast's head for a [Warrior], a feathered war bonnet for a [Leader] and a tent for a settlement. The unit icons
   are new drawings on the motifs of the original board game's icons, not the originals (D1).
   The selected unit or settlement is highlighted strongly during the player's own turn. A
   tapped unit's badge is dark with a dashed ring and an icon in the player's colour; icons always
