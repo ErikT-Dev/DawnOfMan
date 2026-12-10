@@ -126,5 +126,8 @@ None.
   [Warrior], a feathered war bonnet for a [Leader] and a tent for a settlement. The unit icons
   are new drawings on the motifs of the original board game's icons, not the originals (D1).
   The selected unit or settlement is highlighted strongly during the player's own turn.
-- **Why:** the owner wants every piece on the map to be easy to find and to tell apart, in the
-  spirit of the board game.
+  The resource and count icons (Food, Health, Action, Influence, Strength and the seven
+  resources) are redrawn the same way, as vector icons on the original motifs. The original
+  icon images are never used in the game: their low resolution does not look good.
+- **Why:** the owner wants every piece on the map to be easy to find and to tell apart, and the
+  game to keep the board game's look without its low-resolution images.
