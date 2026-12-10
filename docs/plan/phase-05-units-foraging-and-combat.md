@@ -1,6 +1,6 @@
 # Phase 05: Units, foraging and combat
 
-Status: draft
+Status: approved
 
 ## Goal
 

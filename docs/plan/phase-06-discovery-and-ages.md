@@ -1,6 +1,6 @@
 # Phase 06: Discovery and ages
 
-Status: draft
+Status: approved
 
 ## Goal
 

@@ -1,6 +1,6 @@
 # Dawn of Man version 1: development plan
 
-Status: draft. The spec comes first; the phases are planned from it and approved by the owner.
+Status: approved by the owner (2026-12-10).
 
 This is the overview: the goal, the milestones and the phase table. How phases are built is in
 `kit/process/plan.md`. Each phase has its own file in this folder (template:
@@ -31,23 +31,23 @@ The Status column is the one source of truth for each phase's status (`kit/proce
 
 | # | Phase | Milestone | Depends on | Status |
 |---|---|---|---|---|
-| 01 | [Toolchain](phase-01-toolchain.md) | 1 Foundations | – | draft |
-| 02 | [Thin slice](phase-02-thin-slice.md) | 1 Foundations | 01 | draft |
-| 03 | [Map and setup](phase-03-map-and-setup.md) | 2 The rules | 02 | draft |
-| 04 | [Turns and the tribe](phase-04-turns-and-the-tribe.md) | 2 The rules | 03 | draft |
-| 05 | [Units, foraging and combat](phase-05-units-foraging-and-combat.md) | 2 The rules | 04 | draft |
-| 06 | [Discovery and ages](phase-06-discovery-and-ages.md) | 2 The rules | 05 | draft |
-| 07 | [Settlements, traditions, events and scoring](phase-07-settlements-traditions-events-and-scoring.md) | 2 The rules | 06 | draft |
-| 08 | [Time limits](phase-08-time-limits.md) | 2 The rules | 07 | draft |
-| 09 | [Accounts](phase-09-accounts.md) | 3 The site | 08 | draft |
-| 10 | [Rooms and chat](phase-10-rooms-and-chat.md) | 3 The site | 09 | draft |
-| 11 | [Saved games and leaving](phase-11-saved-games-and-leaving.md) | 3 The site | 10 | draft |
-| 12 | [Match history, daily limits and maintenance](phase-12-match-history-daily-limits-and-maintenance.md) | 3 The site | 11 | draft |
-| 13 | [Game screen and icons](phase-13-game-screen-and-icons.md) | 4 The look | 12 | draft |
-| 14 | [3D art](phase-14-3d-art.md) | 4 The look | 13 | draft |
-| 15 | [Readiness](phase-15-readiness.md) | 5 Release | 14 | draft |
+| 01 | [Toolchain](phase-01-toolchain.md) | 1 Foundations | – | approved |
+| 02 | [Thin slice](phase-02-thin-slice.md) | 1 Foundations | 01 | approved |
+| 03 | [Map and setup](phase-03-map-and-setup.md) | 2 The rules | 02 | approved |
+| 04 | [Turns and the tribe](phase-04-turns-and-the-tribe.md) | 2 The rules | 03 | approved |
+| 05 | [Units, foraging and combat](phase-05-units-foraging-and-combat.md) | 2 The rules | 04 | approved |
+| 06 | [Discovery and ages](phase-06-discovery-and-ages.md) | 2 The rules | 05 | approved |
+| 07 | [Settlements, traditions, events and scoring](phase-07-settlements-traditions-events-and-scoring.md) | 2 The rules | 06 | approved |
+| 08 | [Time limits](phase-08-time-limits.md) | 2 The rules | 07 | approved |
+| 09 | [Accounts](phase-09-accounts.md) | 3 The site | 08 | approved |
+| 10 | [Rooms and chat](phase-10-rooms-and-chat.md) | 3 The site | 09 | approved |
+| 11 | [Saved games and leaving](phase-11-saved-games-and-leaving.md) | 3 The site | 10 | approved |
+| 12 | [Match history, daily limits and maintenance](phase-12-match-history-daily-limits-and-maintenance.md) | 3 The site | 11 | approved |
+| 13 | [Game screen and icons](phase-13-game-screen-and-icons.md) | 4 The look | 12 | approved |
+| 14 | [3D art](phase-14-3d-art.md) | 4 The look | 13 | approved |
+| 15 | [Readiness](phase-15-readiness.md) | 5 Release | 14 | approved |
 
-When the owner approves the plan, every phase becomes **approved**. Phases run one after another;
+Phases run one after another;
 a fix phase for feedback notes takes the next free number and comes before 15, which stays last.
 
 ## How scenarios become required, phase by phase
@@ -69,7 +69,7 @@ Settled in Q21:
 
 ## Before phase 01
 
-1. The owner approves this plan.
+1. The owner approves this plan (done, 2026-12-10).
 2. The scenario files are written, the rule files listed and the coverage exceptions proposed,
    as "How scenarios become required" says.
 3. Phase 01 wires in the module parts that need code (Q1): `wrangler.jsonc`, Vite, Vitest

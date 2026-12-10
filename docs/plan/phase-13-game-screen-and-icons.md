@@ -1,6 +1,6 @@
 # Phase 13: Game screen and icons
 
-Status: draft
+Status: approved
 
 ## Goal
 

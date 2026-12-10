@@ -1,6 +1,6 @@
 # Phase 11: Saved games and leaving
 
-Status: draft
+Status: approved
 
 ## Goal
 

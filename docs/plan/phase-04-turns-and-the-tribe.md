@@ -1,6 +1,6 @@
 # Phase 04: Turns and the tribe
 
-Status: draft
+Status: approved
 
 ## Goal
 

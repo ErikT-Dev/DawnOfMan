@@ -1,6 +1,6 @@
 # Phase 14: 3D art
 
-Status: draft
+Status: approved
 
 ## Goal
 

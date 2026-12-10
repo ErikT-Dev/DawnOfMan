@@ -1,6 +1,6 @@
 # Phase 12: Match history, daily limits and maintenance
 
-Status: draft
+Status: approved
 
 ## Goal
 

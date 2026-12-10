@@ -1,6 +1,6 @@
 # Phase 03: Map and setup
 
-Status: draft
+Status: approved
 
 ## Goal
 

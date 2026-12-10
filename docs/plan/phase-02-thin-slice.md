@@ -1,6 +1,6 @@
 # Phase 02: Thin slice
 
-Status: draft
+Status: approved
 
 ## Goal
 

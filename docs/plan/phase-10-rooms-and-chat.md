@@ -1,6 +1,6 @@
 # Phase 10: Rooms and chat
 
-Status: draft
+Status: approved
 
 ## Goal
 

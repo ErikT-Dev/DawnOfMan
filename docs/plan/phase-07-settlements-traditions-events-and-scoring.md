@@ -1,6 +1,6 @@
 # Phase 07: Settlements, traditions, events and scoring
 
-Status: draft
+Status: approved
 
 ## Goal
 
