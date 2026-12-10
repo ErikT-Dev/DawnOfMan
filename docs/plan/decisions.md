@@ -122,14 +122,14 @@ None.
 - **Decided by:** the owner (2026-12-10), while designing the game screen.
 - **Decision:** every hex with a player's piece has its board coloured in that player's colour,
   and each piece has an icon badge on the board: a standing figure for a [Human], a snarling
-  beast's head for a [Warrior], a feathered war bonnet for a [Leader] and a tent for a settlement. The unit icons
-  are new drawings on the motifs of the original board game's icons, not the originals (D1).
-  The selected unit or settlement is highlighted strongly during the player's own turn. A
-  tapped unit's badge is dark with a dashed ring and an icon in the player's colour; icons always
-  stay upright.
-  A hex whose food type the player has a discovery for gets a green border around its board, and every
-  number on a hex board that the player's learnings improve is shown in green and highlighted,
-  with the player's own amount.
+  beast's head for a [Warrior], a feathered war bonnet for a [Leader] and a tent for a
+  settlement. The unit icons are new drawings on the motifs of the original board game's icons,
+  not the originals (D1). The selected unit or settlement is highlighted strongly during the
+  player's own turn. A tapped unit's badge is dark with a dashed ring and an icon in the
+  player's colour; icons always stay upright.
+  A hex whose food type the player has a discovery for gets a green border around its board,
+  and every number on a hex board that the player's learnings improve is shown in green and
+  highlighted, with the player's own amount.
   Every resource icon has its own colour. Hexes of the 3 event types are outlined with a dashed
   line in their spot's colour, and the event spots carry rock-art icons: crossed bones
   (Inhospitable), footprints (Easy going), an aurochs (Plenty).
@@ -138,3 +138,13 @@ None.
   icon images are never used in the game: their low resolution does not look good.
 - **Why:** the owner wants every piece on the map to be easy to find and to tell apart, and the
   game to keep the board game's look without its low-resolution images.
+
+### D12. The game screen is approved; other screens are designed while building
+
+- **Decided by:** the owner (2026-12-10).
+- **Decision:** the game screen design (claude.ai artifact "Dawn of Man game screen",
+  https://claude.ai/artifact/2ctjeQdBk21fncj8fQ4oqm) is approved as the starting point. No other
+  screen is designed in advance: the lobby, menus, the rules page and the other screens are
+  designed by Claude while each is built, and the owner asks for changes afterwards.
+- **Why:** the owner spends their attention on the game screen and corrects the rest when they
+  see it.
