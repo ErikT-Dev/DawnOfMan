@@ -24,3 +24,30 @@ an interactive figure in a browser before publishing it.
 **Why:** the rulebook's start hex figure showed all player counts at once, and the owner found
 it, not a check.
 **Enforced by:** judgment.
+
+### An exception counts only once the owner has approved it (`core`)
+The harness check treats a coverage exception whose `approved` field is empty as a proposal, not
+as coverage: a rule with only an unapproved exception is a gap, and the check fails on it. The
+check report lists the exceptions still waiting for approval.
+**Why:** the check passed on exceptions nobody had approved yet, so a green check could not tell
+an approved exception from a proposal; only the coordinator's own care kept them apart.
+**Enforced by:** the harness check (`readCoverageExceptions`, `buildCoverage`).
+
+### Set the helper marker for every background helper (`core`)
+Before starting any helper that runs in the background, whether or not it builds a plan phase,
+the coordinator writes the helper marker, and deletes it after the last helper's report. While
+helpers run, the coordinator waits for their reports and does not end its turn to report
+progress.
+**Why:** helpers that wrote harness files before the first phase ran without the marker, and the
+Stop hook ran the full check and reported the same expected failures at every pause, a dozen
+times over.
+**Enforced by:** `kit/process/plan.md` "The helper marker" · the Stop hook.
+
+### Helpers return their findings in a fixed form (`core`)
+A helper's report ends with fixed sections the coordinator asks for in its prompt (for example
+"Files", "Uncovered", "Proposed exceptions", "Readings chosen"), each written out in full in the
+final report, or in a file in the scratch folder that the report names. A finding written earlier
+in the helper's work and not repeated in the final report counts as not reported.
+**Why:** several helpers' final reports said their proposals were "above", and the coordinator
+saw only the final summary, so each helper had to be asked again.
+**Enforced by:** `kit/process/phase-helpers.md` · judgment.
