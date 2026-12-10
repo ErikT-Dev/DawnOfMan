@@ -131,6 +131,9 @@ None.
   A hex whose food type the player has a discovery for is outlined and tinted green, and every
   number on a hex board that the player's learnings improve is shown in green and highlighted,
   with the player's own amount.
+  Every resource icon has its own colour. Hexes of the 3 event types are outlined with a dashed
+  line in their spot's colour, and the event spots carry rock-art icons: crossed bones
+  (Inhospitable), footprints (Easy going), an aurochs (Plenty).
   The resource and count icons (Food, Health, Action, Influence, Strength and the seven
   resources) are redrawn the same way, as vector icons on the original motifs. The original
   icon images are never used in the game: their low resolution does not look good.
