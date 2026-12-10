@@ -374,3 +374,33 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
     `daily_limit_reached` but ending the turn and the choices of TL2 are accepted (RM7.2).
 - **Where:** `harness/spec/` (map, turns, discovery, working, actions, events, tribe, rooms,
   combat, units, ages).
+
+## Q20. The scenario format, the invariants and the budgets
+
+- **From:** step 2 of getting ready to plan the phases (2026-12-10); the owner asked Claude to go
+  ahead.
+- **Harness change:**
+  - `HARNESS.md` defines the scenario format. A scenario plays either a match, against the
+    engine, or the site, against the server with test doubles for its clock, storage and emails.
+    Hexes are named by axial position `"q,r"` from the island's centre, players by seat, units
+    and settlements by their hex. `given` holds what a tribe has, and the rules compute its counts,
+    limits, upkeep level and age from it; `then` checks only what is written. It lists 30 game
+    actions, 31 site actions and 5 for the people who run the site, and 77 reason codes; the
+    codes the spec already named are kept as they are.
+  - `scenario-format.yaml` is the formal version, with every field typed, so a misspelt field or
+    action fails the harness check.
+  - `invariants.yaml`: 25 invariants checked after every simulated step, from the unit limits to
+    card conservation, exact replays and the leak test.
+  - `budgets.yaml`: 17 budgets, from Cloudflare's Free plan limits read on 2026-12-10 and half of
+    each kept for the owner's other Workers (CF-02).
+  - `required.yaml` lists every invariant and budget, as the harness check requires.
+- **Found:** a room's awake time is the tightest limit. At an estimated 10 seconds awake per
+  accepted action, half of the daily 13,000 GB-s covers about 17 full 2-hour sessions a day, fewer
+  than the 50 starts or continues of RM7.4. The estimate is checked against a live room (DO-08);
+  if it holds, RM7.4 or the session length needs the owner's decision.
+- **Open for the plan:** the kit's harness check requires every scenario to be on
+  `required.yaml` as soon as it exists, while `kit/process/plan.md` lets each phase make its own
+  scenarios required. The phase plan settles how the runner reports scenarios whose phase has not
+  come yet.
+- **Where:** `harness/HARNESS.md`, `harness/scenario-format.yaml`, `harness/invariants.yaml`,
+  `harness/budgets.yaml`, `harness/required.yaml`.

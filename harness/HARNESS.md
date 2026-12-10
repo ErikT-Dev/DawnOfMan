@@ -47,34 +47,395 @@ Every scenario file is a list of scenarios. Every scenario has these parts:
 | `name` | What the scenario shows, as a plain English sentence. Unique in its file. |
 | `covers` | The rules it tests, by id: `[R6.1]`, `[M2.3, R6.1]`. |
 | `given` | The starting situation. Only what matters is written; everything else is the default. |
-| `when` | The actions, in order. |
+| `when` | The steps, in order. |
 | `then` | What must be true afterwards. |
 
-The fields of `given`, `when` and `then` are the project's own. Each is explained here, in
-backticks, with its meaning and its default.
+A scenario plays either a match (the game rules) or the site around it (accounts, rooms, saved
+games, chat, limits). Game scenarios run against the engine; site scenarios run against the
+server, with its clock, storage and emails replaced by test doubles. A scenario that uses
+`accounts`, `rooms` or another site field of `given`, or a site step, is a site scenario.
+
+### Places and names
+
+- **Hexes** are named by their axial position `"q,r"`, the centre of the island being `"0,0"`.
+  The 6 neighbours of `"q,r"` are `"q+1,r"`, `"q+1,r-1"`, `"q,r-1"`, `"q-1,r"`, `"q-1,r+1"` and
+  `"q,r+1"`. A straight line keeps adding the same one of these 6 steps.
+- **Players** in a match are seats `1` to `4`, in turn order. In site scenarios, people are named
+  by the account names of `accounts`.
+- **Units and settlements** are named by the hex they stand on.
+- **Cards** are named by their number in `data/cards.yaml`, **techs** by their name, **hexes of
+  the data** by their number in `data/hexes.yaml`, and resources, types, traditions and parts of
+  the game by their names in the spec.
 
 ### `given`
 
+The match is in the actions part of the turn of seat `turn`, after its morning (T3.2). Values that
+the rules compute from others, such as counts, limits, the upkeep level and the age, are not
+given: they follow from what the tribe holds.
+
 | Field | Meaning | If left out |
 |---|---|---|
+| `players` | The number of players, 2 to 4. | 2 |
+| `seed` | The random seed of the match. | 1 |
+| `round` | The round number; odd rounds are summer, even ones winter (T1.2). | 1 |
+| `turn` | The seat whose turn it is. | 1 |
+| `hexes` | The whole map: a list of hexes, each with `at`, `hex` and optionally `face_down`, `exhausted_by` and `recovered`. | The island made from `seed` (S2), with the start hexes and start units |
+| `tribes` | Per seat (`"1"` to `"4"`), what that tribe holds: the fields of "A tribe in `given`". | The starting values of S3.1; no units when `hexes` is given |
+| `card_row` | The card numbers in the card row, first place first. | The top 3 of the age 0 deck |
+| `decks` | Per age (`"0"` to `"6"`), the card numbers of that deck, top first. | The cards of that age not used elsewhere, shuffled by `seed` |
+| `deck_in_play` | The age of the deck in play. | 0 |
+| `cards_taken` | How many cards have been taken from the row in the game so far (D2.2). | 0 |
+| `discards` | The discarded discovery card numbers. | none |
+| `events` | The 3 event cards in spots 1 to 3, by type name or `Empty`. | The top 3 of the event deck shuffled by `seed` |
+| `event_deck` | The event deck, top first. | The other event cards, shuffled by `seed` |
+| `clock` | Seconds already used in the current turn (TL1). | 0 |
+| `pending` | A choice outside the actions that is waiting (TL2): `kind` (`lose_unit` or `escape`) and `by`. | none |
+| `away` | The seats whose players are not connected. | none |
+| `accounts` | The site's accounts: a list of "An account in `given`". | none |
+| `rooms` | The site's rooms: a list of "A room in `given`". | none |
+| `today` | Today's site-wide counts: `matches_started`, `chat_messages`, `emails`. | 0 each |
+| `maintenance` | Whether maintenance is on (RM9). | `false` |
+| `now` | The current UTC time, as `"2026-12-10T12:00:00Z"`. | `"2026-12-10T12:00:00Z"` |
+
+**A hex in `given` and `then`:**
+
+| Field | Meaning | If left out |
+|---|---|---|
+| `at` | Its position. | required |
+| `hex` | Its number in `data/hexes.yaml`. | required in `given` |
+| `face_down` | Whether it is face down (M3). | `false` |
+| `exhausted_by` | The seat whose exhaustion counter is on it (W4). | none |
+| `recovered` | Whether it was recovered this turn (W4.4). | `false` |
+| `land`, `forage` | In `then` and `view` only: its land type and forage type, or `hidden`. | |
+
+**A tribe in `given`** (and in `then`, where the computed values below can be checked too):
+
+| Field | Meaning | If left out |
+|---|---|---|
+| `units` | A list of units, each with `kind` (`Human`, `Warrior`, `Leader`), `at`, `tapped` and `moves_used`. | none, or the start units |
+| `settlements` | A list, each with `level` (`settlement`, `village`, `city`) and `at`. | none |
+| `lost_settlements` | The levels of settlements the tribe lost and has not rebuilt (ST5). | none |
+| `food` | Food. | 3 |
+| `health` | Health. | 8 |
+| `resources` | The resource pool, as resource name to amount. | 1 Production |
+| `action` | Action left this turn. | the Action count |
+| `influence` | Influence left this turn. | the Influence count |
+| `strength` | Strength (TB4.4). | 0 |
+| `experience` | Experience. | 0 |
+| `marked_boxes` | The marked experience boxes: `1`, `3`, `5`, `10`. | none |
+| `craft` | Craft. | 0 |
+| `cards` | Cards held, not yet complete: each with `card`, `discovered` (tech names), `mastered` (tech names, and `card` for the card's own mastering) and `chosen` (tech name to the option chosen). | none |
+| `complete` | Complete card numbers, with all their techs in effect. | none |
+| `unlocked` | Parts of the game unlocked (AG1.3 names). | none |
+| `mastered_ages` | The ages whose parts the tribe has mastered. | none |
+| `traditions` | Tradition name to the times adopted. | none |
+| `home_terrain` | Its home terrain. | none |
+| `spirit_guidance` | The numbers of the spirit guidances received. | none |
+| `domesticated` | `animals`, `grains`. | none |
+| `upgrades` | `Influence`, `Strength`, `Action` to the number of upgrades (W3.2). | 0 each |
+| `victory_points` | Victory points scored as they happened (SC1.1). | 0 |
+| `unspent_influence` | Influence left at the end of its last turn (T5.9). | 0 |
+| `traded_with` | The seats it has traded with this turn. | none |
+| `time_bank` | Seconds left in its time bank. | 900 |
+| `left` | Whether the player has left the match (SV4). | `false` |
+
+Computed values, checked in `then` only: `action_count`, `influence_count`, `food_limit`,
+`health_limit`, `resource_limit`, `upkeep_level`, `age`, `holding_places` and `end_points` (the
+points of SC1.2 as they stand, SC1.4).
+
+**An account in `given`:**
+
+| Field | Meaning | If left out |
+|---|---|---|
+| `name` | Its username, also the name steps use for it. | required |
+| `registered` | Whether it is a registered user (AC1.1). | `false` |
+| `email` | Its email address. | none |
+| `email_confirmed` | Whether the address is confirmed. | `false` |
+| `password` | Its password. | none |
+| `logged_in` | Whether it is logged in in its browser. | `true` |
+| `icon` | Its player icon: `picture`, `color`, `background`. | a random icon |
+| `days_unused` | Days since it last used the site. | 0 |
+| `failed_logins` | Failed logins in the last 15 minutes. | 0 |
+| `actions_today`, `starts_today`, `emails_today` | Its counts for the daily limits (RM7, AC1.9). | 0 each |
+| `username_changes`, `icon_changes` | Changes in the last 7 days and 24 hours (AC2.4, AC2.6). | 0 each |
+| `saved_games` | The codes of rooms whose saved games are its own. | none |
+
+**A room in `given`:**
+
+| Field | Meaning | If left out |
+|---|---|---|
+| `code` | Its room code. | required |
+| `public` | Whether it is public. | `false` |
+| `size` | 2, 3 or 4. | 2 |
+| `players` | The account names in it, the owner first. | none |
+| `state` | `waiting`, `running`, `ended` or `saved`. | `waiting` |
+| `match` | For a match in it: any fields of `given` that describe a match. | a new match |
+| `chat` | Messages sent: each with `from` and `text`. | none |
 
 ### `when`
 
+A list of steps, in order. Each step is one message from a player, one wait, or one thing the
+people who run the site do. A step's `do` names the action ("Actions"); its other fields:
+
 | Field | Meaning |
 |---|---|
+| `do` | The action. |
+| `by` | The seat that takes it; if left out, the seat whose turn it is. |
+| `as` | In a site scenario, the account that takes it. |
+| `from`, `to` | Where a unit moves or attacks from, and to. |
+| `at` | The hex the action is about. |
+| `unit` | The unit that acts, by its hex. |
+| `reveal` | The face-down hexes a scout turns up, in order. |
+| `move_to` | Where a scouting unit moves after scouting, if anywhere. |
+| `parents` | The two [Human] that create a unit. |
+| `helper` | The second [Human] of a build, upgrade or rebuild. |
+| `card` | A card number. |
+| `techs` | Tech names to discover. |
+| `choices` | Tech name to the option chosen, for "Choose one:" techs discovered in the step. |
+| `tech` | A tech name: what is mastered, used as an ability or paid for. |
+| `age` | An age whose parts are mastered. |
+| `with` | The seat traded with. |
+| `gain` | The trade's `Food` or `Action` (TR1.5). |
+| `resources` | The resources a trade takes. |
+| `level` | A settlement level. |
+| `kind` | A domestication (`animals`, `grains`) or a unit kind. |
+| `settlement` | After a winning attack on a settlement: `take` or `destroy` (ST4.1). |
+| `tradition` | A tradition's name. |
+| `number` | A spirit guidance's number. |
+| `box` | An experience box: `1`, `3`, `5` or `10`. |
+| `choice` | A choice the step makes: a forage choice (E1.6), an ability's option, or a tech chosen with Gathering (D7.26). |
+| `path` | The hexes an escaping unit moves through, in order (C3). |
+| `make_room` | The resource given up when a gain meets a full pool (TB1.2). |
+| `seconds` | How long a `wait` lasts. |
+| `code` | A room code. |
+| `size`, `public` | A room's size, and whether it is public. |
+| `text` | A chat message. |
+| `target` | Another account the step is about: muted, voted on, looked up. |
+| `answer` | `yes` or `no`, to a start, a rematch or a close vote. |
+| `email`, `password`, `username` | What the player types. |
+| `icon` | A player icon: `picture`, `color`, `background`. |
+| `link` | An emailed link: `confirm` or `reset`, from the latest email of that kind unless `stale`. |
+| `stale` | Whether the link used is an older or used one. |
+| `human_check` | Whether the human check passes (AC1.12). Default `true`. |
+| `secret` | Whether the site's secret is given (RM9, RM10). Default `false`. |
+| `tab` | Which browser tab sends it, `1` or `2` (RM3.1). Default `1`. |
+| `protocol_version` | `current`, `old` or `unknown` (RM8.1). Default `current`. |
+| `token` | `own`, `forged` or `other` (RM8.2). Default `own`. |
+| `action_id` | The action id; a step that repeats an earlier id resends it (RM8.3). Default a new one. |
+| `state_version` | `current` or `old` (RM8.4). Default `current`. |
+| `raw` | A message sent exactly as written, for malformed messages (RM8.5). |
 
 ### `then`
 
+Every field is checked as written; fields left out are not checked. Lists of hexes, units and
+settlements are compared by position, so only the ones written are checked.
+
 | Field | Meaning |
 |---|---|
+| `rejected` | The last step was refused with this reason code, and nothing changed. |
+| `tribes` | Per seat, fields of a tribe, the computed values included. |
+| `hexes` | Hexes, with the fields of "A hex in `given` and `then`". |
+| `card_row`, `decks`, `deck_in_play`, `cards_taken`, `discards` | As in `given`; `decks` may give only the number of cards left per age as `left`. |
+| `events`, `event_deck` | As in `given`. |
+| `round`, `turn` | The round and the seat whose turn it is. |
+| `pending` | The choice waiting, or `none`. |
+| `game_over` | Whether the match has ended. |
+| `winners` | The seats that won. |
+| `view` | Per seat, what that player's view holds, with the fields of `then`; a value hidden from them is `hidden` (V, MP-02). |
+| `log` | Entries the match's action log must hold, such as `time_out` (TL3.3). |
+| `accounts` | Accounts, with the fields of "An account in `given`", and `exists`. |
+| `rooms` | Rooms, with the fields of "A room in `given`", and `exists`. |
+| `emails` | The emails sent: each with `to` and `kind` (`confirm`, `reset`, `in_use`). |
+| `records` | Match records (HI1): each with `room`, `places` (account names in order), `results` and `points`. |
+| `history` | Per account, the rooms of its match history, newest first (HI2). |
+| `online` | The players online, with `status` (AC3). |
+| `delivered` | Per account, the chat messages it received. |
+| `screen` | Per account, the screen it shows, by name (UI3.1), or `please_use_a_larger_screen`, `maintenance`, `link_expired`. |
 
 ## Actions
 
-Every action a scenario can use, with its fields.
+Every `do` a step can name. Game actions follow A1.4 and are taken by a seat.
+
+| Action | Fields | Rules |
+|---|---|---|
+| `move` | `from`, `to` | U4 |
+| `scout` | `unit`, `reveal`, `move_to` | U6 |
+| `create` | `parents`, `at` | U5 |
+| `train` | `at` | U7 |
+| `forage` | `at`, `choice` | W1 |
+| `hunt` | `at` | C5 |
+| `attack` | `from`, `to`, `settlement`, `choice` | C2, C4, ST4 |
+| `take_card` | `card` | D2 |
+| `steal_card` | `card` | D4 |
+| `discover` | `techs`, `choices`, `choice` | D5 |
+| `master` | `tech`, `card` or `age` | A2 |
+| `influence_to_craft` | | TB6.2 |
+| `exhaust` | `at` | W4 |
+| `recover` | `at` | W4 |
+| `trade` | `with`, `gain`, `resources` | TR1 |
+| `build` | `at`, `helper` | ST1 |
+| `upgrade` | `at`, `helper` | ST2 |
+| `rebuild` | `at`, `helper`, `level` | ST5 |
+| `domesticate` | `kind`, `unit`, `at` | ST6 |
+| `adopt_tradition` | `tradition`, `at` | TD1 |
+| `receive_spirit_guidance` | `number` | TD2 |
+| `spend_experience` | `box` | TB5 |
+| `clear_marks` | | TB5.4 |
+| `use_ability` | `tech`, `unit`, `at`, `choice` | D7.2 |
+| `pay` | `tech` | D7.4 |
+| `choose_later` | `tech`, `choice` | D7.26 |
+| `end_turn` | | T3.4 |
+| `lose_unit` | `at` | TB3.3, TL2 |
+| `escape` | `path` | C3, TL2 |
+| `resync` | | MP-05 |
+
+Every game step may also carry `make_room`, `protocol_version`, `token`, `action_id`,
+`state_version` and `raw`.
+
+Site and match-management steps, taken `as` an account:
+
+| Action | Fields | Rules |
+|---|---|---|
+| `open_site` | `tab` | AC3, UI1 |
+| `make_guest` | `username`, `human_check` | AC1.2 |
+| `sign_up` | `email`, `password`, `username`, `human_check` | AC1.3 |
+| `confirm_email` | `link`, `stale` | AC1.4, AC1.17 |
+| `resend_confirmation` | | AC1.4 |
+| `log_in` | `username` or `email`, `password`, `human_check` | AC1.5, AC1.13 |
+| `log_out` | | AC1.14 |
+| `request_reset` | `email`, `human_check` | AC1.7 |
+| `reset_password` | `link`, `stale`, `password` | AC1.7 |
+| `change_email` | `email`, `human_check` | AC1.10 |
+| `change_username` | `username` | AC2.4 |
+| `change_icon` | `icon` | AC2.6 |
+| `delete_account` | `password` | AC1.15 |
+| `create_room` | `public`, `size`, `human_check` | RM1.2 |
+| `join_room` | `code` | RM1.6 |
+| `set_room_size` | `code`, `size` | RM1.4 |
+| `leave_room` | `code` | RM1.8 |
+| `answer_start` | `answer` | RM1.9, SV3.3 |
+| `connect`, `disconnect` | `tab` | RM1.11, RM3, TL4 |
+| `send_chat` | `text` | RM5 |
+| `mute`, `unmute` | `target` | RM5.6 |
+| `call_close_vote` | | SV1 |
+| `answer_close_vote` | `answer` | SV1 |
+| `leave_match` | `code` | SV4 |
+| `continue_game` | `code` | SV3 |
+| `ask_rematch` | | RM4.3 |
+| `answer_rematch` | `answer` | RM4.3 |
+| `open_history` | `target` | HI2 |
+| `wait` | `seconds` | time limits, timeouts, daily resets |
+
+What the people who run the site do, with `secret`:
+
+| Action | Fields | Rules |
+|---|---|---|
+| `switch_maintenance` | `secret` | RM9 |
+| `count_running` | `secret` | RM9.3 |
+| `export_replay` | `code`, `secret` | RM6.1 |
+| `create_test_room` | `size`, `secret` | RM10 |
+| `run_daily_cleanup` | | SV2.3, AC1.16 |
 
 ## Reason codes
 
-Every reason code a rejection can carry, with when it is given.
+Every reason code a rejection can carry, with when it is given. A rejected step changes nothing.
+
+**Messages and the site**
+
+| Code | When |
+|---|---|
+| `wrong_protocol_version` | The message's protocol version is older or unknown (RM8.1). |
+| `invalid_token` | The session token is unknown or forged (RM8.2). |
+| `stale_state` | The action was based on an older state version (RM8.4). |
+| `malformed_message` | The message cannot be read or lacks a field (RM8.5). |
+| `unknown_action` | The action is not one of these (RM8.5). |
+| `maintenance` | Maintenance is on (RM9.2). |
+| `out_of_time` | It arrived at or after the player's deadline (TL3.3). |
+| `daily_limit_reached` | The player has reached their actions for the day (RM7.2). |
+| `match_start_limit` | The player has started 10 matches today (RM7.3). |
+| `site_game_limit` | 50 matches have started or continued on the site today (RM7.4). |
+| `site_daily_cap` | The site's chat messages or emails for the day are used up (RM7.5, AC1.9). |
+| `human_check_failed` | The human check is missing or failed (AC1.12, AC1.13). |
+| `not_logged_in` | The step needs a logged-in account. |
+
+**Accounts**
+
+| Code | When |
+|---|---|
+| `username_invalid` | The username breaks AC2.1 or is reserved (AC2.2). |
+| `username_taken` | Another account has it, capital letters ignored (AC2.2). |
+| `username_change_too_soon` | 4 changes in 7 days (AC2.4). |
+| `email_invalid` | The address breaks AC1.3. |
+| `password_invalid` | The password is not 8 to 64 characters (AC1.6). |
+| `login_failed` | The username, address or password is wrong (AC1.5). |
+| `email_not_confirmed` | A reset for an address no account has confirmed (AC1.7). |
+| `email_limit_reached` | The account or address has had 3 emails today (AC1.9). |
+| `link_expired` | The link expired, was replaced or used, or its address was taken (AC1.17). |
+| `password_wrong` | Deleting an account with the wrong password (AC1.15). |
+| `not_registered` | A guest user tries what needs registration (AC1.15). |
+| `unknown_icon` | The picture is not in the folder (AC2.6). |
+| `icon_colors_too_alike` | The colours' contrast is under 3:1 (AC2.6). |
+| `icon_change_too_soon` | 10 changes in 24 hours (AC2.6). |
+
+**Rooms, chat and saved games**
+
+| Code | When |
+|---|---|
+| `room_not_found` | No room has that code, or the player may not join it (SV3.1). |
+| `room_full` | The room has no free place (RM1.6). |
+| `room_not_waiting` | The room is not waiting for players. |
+| `rejoin_wait` | The player declined or did not answer less than 2 minutes ago (RM1.10, SV3.3). |
+| `already_busy` | The player is already waiting in a room or playing a running match (RM2.1). |
+| `too_many_unfinished_matches` | The player has 3 unfinished matches (SV2.2). |
+| `not_room_owner` | Only the room's owner may do it (RM1.4). |
+| `room_too_small` | The new size is below the number of players in the room (RM1.4). |
+| `not_in_room` | The player is not in that room. |
+| `message_empty` | The chat message is empty after cleaning (RM5.4). |
+| `message_too_long` | Over 200 characters or 800 bytes (RM5.4). |
+| `chat_too_fast` | Less than 2 seconds since the player's last message (RM5.5). |
+| `chat_limit_reached` | The player has sent 100 messages in the room (RM5.5). |
+| `vote_open` | A close vote is already open (SV1.4). |
+| `vote_limit` | The player already called a vote this round (SV1.4). |
+| `no_question_open` | There is no start, rematch or vote to answer. |
+| `rematch_not_possible` | Fewer than 2 players are in the room, or a rematch is already asked (RM4.3). |
+| `not_a_player` | The player is not in the match, or has left it (SV4). |
+
+**The game**
+
+| Code | When |
+|---|---|
+| `game_over` | The match has ended. |
+| `not_your_turn` | It is another player's turn, or another player's choice is waiting. |
+| `choice_waiting` | A choice outside the actions must be made first (TL2). |
+| `nothing_to_choose` | No such choice is waiting. |
+| `cannot_pay` | The cost cannot be paid in full (A1.5). |
+| `no_such_unit` | No unit of the player stands there, or not of the kind the action needs. |
+| `unit_tapped` | The unit is tapped (U3.2). |
+| `unit_just_created` | The unit was created this turn (U5.2). |
+| `no_move_left` | The unit has used its moves (U4.2, C2.2). |
+| `not_neighbouring` | The hexes are not neighbours, or not within the needed distance. |
+| `cannot_enter` | The unit may not enter that hex (M3.1, M4, U4.3, U4.4, E1.4). |
+| `hex_occupied` | A unit stands there (U2.1). |
+| `hex_face_down` | The hex is face down (M3.1). |
+| `not_face_down` | A hex to turn up is already face up (U6.2). |
+| `cannot_forage` | The hex cannot be foraged (W1.6, W4.2, ST3.3). |
+| `not_a_food_hex` | The action needs a food hex (C5.1, ST1.1). |
+| `cannot_hunt` | A [Human] after its tribe entered age 2 (C5.3), or an Inhospitable hex (E1.4). |
+| `not_unlocked` | The part of the game is still locked (AG1.2). |
+| `unit_limit` | It would break the unit limits (U2.2, U2.3). |
+| `strength_too_low` | The attacked unit's Strength is not lower (C2.3). |
+| `no_enemy_there` | No unit or settlement of another tribe is there. |
+| `holding_places_full` | All holding places are full (D3.2). |
+| `card_not_available` | The card is not in the row, or cannot be stolen (D4.1). |
+| `tech_not_held` | The tech is not on a card the player holds, or is already discovered. |
+| `nothing_to_master` | The tech, card or age needs no mastering, or is already mastered (A2.3). |
+| `limit_reached` | An ability, tradition, spirit guidance, domestication or trade is used up for the turn or the game. |
+| `out_of_trade_range` | No [Human] of the two tribes is within trade range (TR1.2, TR1.3). |
+| `cannot_build_here` | The hex breaks ST1.1, W4.2 or ST3.2, or has no settlement to upgrade. |
+| `piece_in_use` | The tribe already has a settlement of that level (ST2.3). |
+| `box_marked` | The experience box is marked (TB5.4), or no box is marked to clear. |
+| `invalid_choice` | The choice, path or option is not one of those allowed. |
+| `pool_full` | `make_room` names a resource the tribe does not hold. |
 
 ## Checking the harness itself
 

@@ -1,8 +1,6 @@
 $schema: http://json-schema.org/draft-07/schema#
 title: Scenario file
-description: >
-  The formal version of the scenario format in HARNESS.md. Every scenario file must match it.
-  Field names here must also be explained in HARNESS.md.
+description: The formal version of the scenario format in HARNESS.md. Every scenario file must match it. Field names here must also be explained in HARNESS.md.
 type: array
 items:
   $ref: "#/definitions/scenario"
@@ -10,26 +8,860 @@ definitions:
   scenario:
     type: object
     additionalProperties: false
-    required: [name, covers, then]
     properties:
       name:
         type: string
-        pattern: "^[A-Za-z0-9 ,.'()-]+$"
+        pattern: ^[A-Za-z0-9 ,.'()-]+$
       covers:
         type: array
         minItems: 1
         items:
           type: string
-          pattern: '^[A-Z]+[0-9]+(\.[0-9]+)*$'
+          pattern: ^[A-Z]+[0-9]+(\.[0-9]+)*$
       given:
-        type: object
-        additionalProperties: false
-        properties: {}
+        $ref: "#/definitions/given"
       when:
         type: array
         items:
-          type: object
+          $ref: "#/definitions/step"
       then:
+        $ref: "#/definitions/then"
+    required:
+      - name
+      - covers
+      - then
+  given:
+    type: object
+    additionalProperties: false
+    properties:
+      players:
+        type: integer
+        minimum: 2
+        maximum: 4
+      seed:
+        type: integer
+      round:
+        type: integer
+        minimum: 1
+      turn:
+        type: integer
+        minimum: 1
+        maximum: 4
+      hexes:
+        type: array
+        items:
+          $ref: "#/definitions/hex"
+      tribes:
         type: object
         additionalProperties: false
-        properties: {}
+        patternProperties:
+          ^[1-4]$:
+            $ref: "#/definitions/tribe"
+      card_row:
+        type: array
+        items:
+          type: integer
+      decks:
+        type: object
+        additionalProperties: false
+        patternProperties:
+          ^[0-6]$:
+            type: array
+            items:
+              type: integer
+      deck_in_play:
+        type: integer
+        minimum: 0
+        maximum: 6
+      cards_taken:
+        type: integer
+      discards:
+        type: array
+        items:
+          type: integer
+      events:
+        type: array
+        items:
+          type: string
+      event_deck:
+        type: array
+        items:
+          type: string
+      clock:
+        type: number
+      pending:
+        type: object
+        additionalProperties: false
+        properties:
+          kind:
+            enum:
+              - lose_unit
+              - escape
+          by:
+            type: integer
+            minimum: 1
+            maximum: 4
+      away:
+        type: array
+        items:
+          type: integer
+          minimum: 1
+          maximum: 4
+      accounts:
+        type: array
+        items:
+          $ref: "#/definitions/account"
+      rooms:
+        type: array
+        items:
+          $ref: "#/definitions/room"
+      today:
+        type: object
+        additionalProperties: false
+        properties:
+          matches_started:
+            type: integer
+          chat_messages:
+            type: integer
+          emails:
+            type: integer
+      maintenance:
+        type: boolean
+      now:
+        type: string
+        pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$
+  hex:
+    type: object
+    additionalProperties: false
+    properties:
+      at:
+        type: string
+        pattern: ^-?[0-9]+,-?[0-9]+$
+      hex:
+        type: integer
+      face_down:
+        type: boolean
+      exhausted_by:
+        type: integer
+        minimum: 1
+        maximum: 4
+      recovered:
+        type: boolean
+      land:
+        type: string
+      forage:
+        type: string
+    required:
+      - at
+  unit:
+    type: object
+    additionalProperties: false
+    properties:
+      kind:
+        enum:
+          - Human
+          - Warrior
+          - Leader
+      at:
+        type: string
+        pattern: ^-?[0-9]+,-?[0-9]+$
+      tapped:
+        type: boolean
+      moves_used:
+        type: integer
+    required:
+      - at
+  settlement:
+    type: object
+    additionalProperties: false
+    properties:
+      level:
+        enum:
+          - settlement
+          - village
+          - city
+      at:
+        type: string
+        pattern: ^-?[0-9]+,-?[0-9]+$
+    required:
+      - at
+  held_card:
+    type: object
+    additionalProperties: false
+    properties:
+      card:
+        type: integer
+      discovered:
+        type: array
+        items:
+          type: string
+      mastered:
+        type: array
+        items:
+          type: string
+      chosen:
+        type: object
+        additionalProperties:
+          type: string
+    required:
+      - card
+  tribe:
+    type: object
+    additionalProperties: false
+    properties:
+      units:
+        type: array
+        items:
+          $ref: "#/definitions/unit"
+      settlements:
+        type: array
+        items:
+          $ref: "#/definitions/settlement"
+      lost_settlements:
+        type: array
+        items:
+          type: string
+      food:
+        type: integer
+      health:
+        type: integer
+      resources:
+        type: object
+        additionalProperties:
+          type: integer
+      action:
+        type: integer
+      influence:
+        type: integer
+      strength:
+        type: integer
+      experience:
+        type: integer
+      marked_boxes:
+        type: array
+        items:
+          type: integer
+      craft:
+        type: integer
+      cards:
+        type: array
+        items:
+          $ref: "#/definitions/held_card"
+      complete:
+        type: array
+        items:
+          type: integer
+      unlocked:
+        type: array
+        items:
+          type: string
+      mastered_ages:
+        type: array
+        items:
+          type: integer
+      traditions:
+        type: object
+        additionalProperties:
+          type: integer
+      home_terrain:
+        type: string
+      spirit_guidance:
+        type: array
+        items:
+          type: integer
+      domesticated:
+        type: array
+        items:
+          type: string
+      upgrades:
+        type: object
+        additionalProperties:
+          type: integer
+      victory_points:
+        type: integer
+      unspent_influence:
+        type: integer
+      traded_with:
+        type: array
+        items:
+          type: integer
+          minimum: 1
+          maximum: 4
+      time_bank:
+        type: number
+      left:
+        type: boolean
+  tribe_then:
+    type: object
+    additionalProperties: false
+    properties:
+      units:
+        type: array
+        items:
+          $ref: "#/definitions/unit"
+      settlements:
+        type: array
+        items:
+          $ref: "#/definitions/settlement"
+      lost_settlements:
+        type: array
+        items:
+          type: string
+      food:
+        type: integer
+      health:
+        type: integer
+      resources:
+        type: object
+        additionalProperties:
+          type: integer
+      action:
+        type: integer
+      influence:
+        type: integer
+      strength:
+        type: integer
+      experience:
+        type: integer
+      marked_boxes:
+        type: array
+        items:
+          type: integer
+      craft:
+        type: integer
+      cards:
+        type: array
+        items:
+          $ref: "#/definitions/held_card"
+      complete:
+        type: array
+        items:
+          type: integer
+      unlocked:
+        type: array
+        items:
+          type: string
+      mastered_ages:
+        type: array
+        items:
+          type: integer
+      traditions:
+        type: object
+        additionalProperties:
+          type: integer
+      home_terrain:
+        type: string
+      spirit_guidance:
+        type: array
+        items:
+          type: integer
+      domesticated:
+        type: array
+        items:
+          type: string
+      upgrades:
+        type: object
+        additionalProperties:
+          type: integer
+      victory_points:
+        type: integer
+      unspent_influence:
+        type: integer
+      traded_with:
+        type: array
+        items:
+          type: integer
+          minimum: 1
+          maximum: 4
+      time_bank:
+        type: number
+      left:
+        type: boolean
+      action_count:
+        type: integer
+      influence_count:
+        type: integer
+      food_limit:
+        type: integer
+      health_limit:
+        type: integer
+      resource_limit:
+        type: integer
+      upkeep_level:
+        type: integer
+      age:
+        type: integer
+      holding_places:
+        type: integer
+      end_points:
+        type: integer
+  icon:
+    type: object
+    additionalProperties: false
+    properties:
+      picture:
+        type: string
+      color:
+        type: string
+      background:
+        type: string
+  account:
+    type: object
+    additionalProperties: false
+    properties:
+      name:
+        type: string
+      registered:
+        type: boolean
+      email:
+        type: string
+      email_confirmed:
+        type: boolean
+      password:
+        type: string
+      logged_in:
+        type: boolean
+      icon:
+        $ref: "#/definitions/icon"
+      days_unused:
+        type: integer
+      failed_logins:
+        type: integer
+      actions_today:
+        type: integer
+      starts_today:
+        type: integer
+      emails_today:
+        type: integer
+      username_changes:
+        type: integer
+      icon_changes:
+        type: integer
+      saved_games:
+        type: array
+        items:
+          type: string
+      exists:
+        type: boolean
+    required:
+      - name
+  room:
+    type: object
+    additionalProperties: false
+    properties:
+      code:
+        type: string
+      public:
+        type: boolean
+      size:
+        type: integer
+        minimum: 2
+        maximum: 4
+      players:
+        type: array
+        items:
+          type: string
+      state:
+        enum:
+          - waiting
+          - running
+          - ended
+          - saved
+      match:
+        type: object
+      chat:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          properties:
+            from:
+              type: string
+            text:
+              type: string
+      exists:
+        type: boolean
+    required:
+      - code
+  step:
+    type: object
+    additionalProperties: false
+    properties:
+      do:
+        enum:
+          - move
+          - scout
+          - create
+          - train
+          - forage
+          - hunt
+          - attack
+          - take_card
+          - steal_card
+          - discover
+          - master
+          - influence_to_craft
+          - exhaust
+          - recover
+          - trade
+          - build
+          - upgrade
+          - rebuild
+          - domesticate
+          - adopt_tradition
+          - receive_spirit_guidance
+          - spend_experience
+          - clear_marks
+          - use_ability
+          - pay
+          - choose_later
+          - end_turn
+          - lose_unit
+          - escape
+          - resync
+          - open_site
+          - make_guest
+          - sign_up
+          - confirm_email
+          - resend_confirmation
+          - log_in
+          - log_out
+          - request_reset
+          - reset_password
+          - change_email
+          - change_username
+          - change_icon
+          - delete_account
+          - create_room
+          - join_room
+          - set_room_size
+          - leave_room
+          - answer_start
+          - connect
+          - disconnect
+          - send_chat
+          - mute
+          - unmute
+          - call_close_vote
+          - answer_close_vote
+          - leave_match
+          - continue_game
+          - ask_rematch
+          - answer_rematch
+          - open_history
+          - wait
+          - switch_maintenance
+          - count_running
+          - export_replay
+          - create_test_room
+          - run_daily_cleanup
+      by:
+        type: integer
+        minimum: 1
+        maximum: 4
+      as:
+        type: string
+      from:
+        type: string
+        pattern: ^-?[0-9]+,-?[0-9]+$
+      to:
+        type: string
+        pattern: ^-?[0-9]+,-?[0-9]+$
+      at:
+        type: string
+        pattern: ^-?[0-9]+,-?[0-9]+$
+      unit:
+        type: string
+        pattern: ^-?[0-9]+,-?[0-9]+$
+      reveal:
+        type: array
+        items:
+          type: string
+          pattern: ^-?[0-9]+,-?[0-9]+$
+      move_to:
+        type: string
+        pattern: ^-?[0-9]+,-?[0-9]+$
+      parents:
+        type: array
+        items:
+          type: string
+          pattern: ^-?[0-9]+,-?[0-9]+$
+      helper:
+        type: string
+        pattern: ^-?[0-9]+,-?[0-9]+$
+      card:
+        type: integer
+      techs:
+        type: array
+        items:
+          type: string
+      choices:
+        type: object
+        additionalProperties:
+          type: string
+      tech:
+        type: string
+      age:
+        type: integer
+        minimum: 1
+        maximum: 6
+      with:
+        type: integer
+        minimum: 1
+        maximum: 4
+      gain:
+        enum:
+          - Food
+          - Action
+      resources:
+        type: array
+        items:
+          type: string
+      level:
+        enum:
+          - settlement
+          - village
+          - city
+      kind:
+        type: string
+      settlement:
+        enum:
+          - take
+          - destroy
+      tradition:
+        type: string
+      number:
+        type: integer
+        minimum: 1
+        maximum: 11
+      box:
+        enum:
+          - 1
+          - 3
+          - 5
+          - 10
+      choice:
+        type: string
+      path:
+        type: array
+        items:
+          type: string
+          pattern: ^-?[0-9]+,-?[0-9]+$
+      make_room:
+        type: string
+      seconds:
+        type: number
+      code:
+        type: string
+      size:
+        type: integer
+        minimum: 2
+        maximum: 4
+      public:
+        type: boolean
+      text:
+        type: string
+      target:
+        type: string
+      answer:
+        enum:
+          - yes
+          - no
+      email:
+        type: string
+      password:
+        type: string
+      username:
+        type: string
+      icon:
+        $ref: "#/definitions/icon"
+      link:
+        enum:
+          - confirm
+          - reset
+      stale:
+        type: boolean
+      human_check:
+        type: boolean
+      secret:
+        type: boolean
+      tab:
+        enum:
+          - 1
+          - 2
+      protocol_version:
+        enum:
+          - current
+          - old
+          - unknown
+      token:
+        enum:
+          - own
+          - forged
+          - other
+      action_id:
+        type: string
+      state_version:
+        enum:
+          - current
+          - old
+      raw: {}
+    required:
+      - do
+  then:
+    type: object
+    additionalProperties: false
+    properties:
+      rejected:
+        type: string
+      tribes:
+        type: object
+        additionalProperties: false
+        patternProperties:
+          ^[1-4]$:
+            $ref: "#/definitions/tribe_then"
+      hexes:
+        type: array
+        items:
+          $ref: "#/definitions/hex"
+      card_row:
+        type: array
+        items:
+          type: integer
+      decks:
+        type: object
+        additionalProperties: false
+        patternProperties:
+          ^[0-6]$:
+            anyOf:
+              - type: array
+                items:
+                  type: integer
+              - type: object
+                additionalProperties: false
+                properties:
+                  left:
+                    type: integer
+      deck_in_play:
+        type: integer
+      cards_taken:
+        type: integer
+      discards:
+        type: array
+        items:
+          type: integer
+      events:
+        type: array
+        items:
+          type: string
+      event_deck:
+        type: array
+        items:
+          type: string
+      round:
+        type: integer
+      turn:
+        type: integer
+        minimum: 1
+        maximum: 4
+      pending:
+        anyOf:
+          - const: none
+          - type: object
+            additionalProperties: false
+            properties:
+              kind:
+                enum:
+                  - lose_unit
+                  - escape
+              by:
+                type: integer
+                minimum: 1
+                maximum: 4
+      game_over:
+        type: boolean
+      winners:
+        type: array
+        items:
+          type: integer
+          minimum: 1
+          maximum: 4
+      view:
+        type: object
+        additionalProperties: false
+        patternProperties:
+          ^[1-4]$:
+            type: object
+      log:
+        type: array
+        items:
+          type: string
+      accounts:
+        type: array
+        items:
+          $ref: "#/definitions/account"
+      rooms:
+        type: array
+        items:
+          $ref: "#/definitions/room"
+      emails:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          properties:
+            to:
+              type: string
+            kind:
+              enum:
+                - confirm
+                - reset
+                - in_use
+      records:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          properties:
+            room:
+              type: string
+            places:
+              type: array
+              items:
+                type: string
+            results:
+              type: array
+              items:
+                type: string
+            points:
+              type: array
+              items:
+                type: integer
+      history:
+        type: object
+        additionalProperties:
+          type: array
+          items:
+            type: string
+      online:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          properties:
+            name:
+              type: string
+            status:
+              enum:
+                - online
+                - in_a_match
+      delivered:
+        type: object
+        additionalProperties:
+          type: array
+          items:
+            type: string
+      screen:
+        type: object
+        additionalProperties:
+          type: string

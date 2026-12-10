@@ -1,3 +1,45 @@
 scenarios: {}
-invariants: []
-budgets: []
+invariants:
+  - one-unit-per-hex
+  - unit-limits
+  - units-on-face-up-hexes
+  - face-up-stays-face-up
+  - pool-within-limit
+  - tracks-within-bounds
+  - counts-not-negative
+  - one-piece-per-level
+  - settlements-on-food-hexes
+  - exhaustion-counters-conserved
+  - discovery-cards-conserved
+  - card-row-valid
+  - holding-places-respected
+  - event-cards-conserved
+  - age-matches-complete-cards
+  - scored-points-never-drop
+  - one-turn-at-a-time
+  - game-ends-with-the-age-6-deck
+  - rejected-steps-change-nothing
+  - replay-is-exact
+  - views-hide-hidden-information
+  - views-show-open-information
+  - state-version-moves-only-when-seen
+  - time-bank-within-bounds
+  - saved-state-loads
+budgets:
+  - rows-written-per-action
+  - alarm-writes-per-turn
+  - room-requests-per-session
+  - awake-seconds-per-action
+  - server-cpu-per-action
+  - saved-match-size
+  - state-row-size
+  - d1-rows-read-per-lobby-load
+  - d1-rows-written-per-match-start
+  - d1-rows-written-per-match-end
+  - worker-requests-per-visit
+  - initial-download
+  - game-screen-code
+  - game-assets
+  - emails-per-day
+  - simulated-match-ends
+  - check-time

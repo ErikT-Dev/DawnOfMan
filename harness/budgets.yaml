@@ -1,1 +1,115 @@
-[]
+# Limits per use, from the Cloudflare Free plan (CF-01) and the owner's targets. The plan's daily
+# limits, read from Cloudflare's pricing pages on 2026-12-10: Workers 100,000 requests; Durable
+# Objects 100,000 requests, 13,000 GB-s of duration, 5 million rows read and 100,000 rows written,
+# 5 GB stored; D1 5 million rows read and 100,000 rows written, 5 GB stored. Incoming WebSocket
+# messages count 1 request per 20; every setAlarm and deleteAlarm counts as a row written; outgoing
+# messages are free. The account is shared with the owner's other Workers (CF-02), so this game
+# plans to use at most half of each.
+#
+# The busy day the budgets are made for: 50 sessions of play (RM7.4), each about 2 hours of 4
+# players: about 30 turns and 300 accepted actions per session, 15,000 actions a day.
+#
+# Each entry: id, name, limit, unit, how it is measured, and why.
+
+- id: rows-written-per-action
+  name: Rows written in a room per accepted action
+  limit: 2
+  unit: rows
+  measured: simulator, counting storage writes
+  why: DO-03. 15,000 actions a day at 2 rows is 30,000 of the 50,000 rows this game may write.
+- id: alarm-writes-per-turn
+  name: Alarm changes per turn
+  limit: 2
+  unit: setAlarm or deleteAlarm calls
+  measured: simulator, counting alarm calls
+  why: DO-04. Each alarm change is a row written; one per turn for its time limit, one more for a choice or a close vote.
+- id: room-requests-per-session
+  name: Durable Object requests per 2-hour session
+  limit: 200
+  unit: billed requests
+  measured: simulator, counting connects, alarm runs and incoming messages at 1 per 20
+  why: 50 sessions at 200 is 10,000 of the 50,000 requests this game may use.
+- id: awake-seconds-per-action
+  name: Seconds a room stays awake per accepted action
+  limit: 10
+  unit: seconds
+  measured: estimate from the events that wake a room (DO-08), checked once against Cloudflare's figures for a live room
+  why: At 128 MB, 10 seconds per action is 375 GB-s per session; 6,500 GB-s a day, half the plan, covers about 17 full sessions. This is the tightest limit; see Q20.
+- id: server-cpu-per-action
+  name: Server time to handle one accepted action
+  limit: 10
+  unit: milliseconds, slowest of the fastest of 5 repeats
+  measured: simulator, wall clock (TE-09)
+  why: Validating, applying, saving and building every player's view must stay far below the Workers CPU limit and keep the room's awake time short.
+- id: saved-match-size
+  name: Size of a saved match with its action log
+  limit: 1
+  unit: MB
+  measured: simulator, at the end of the longest simulated match
+  why: 5 GB of storage, half for this game, holds 2,500 saved matches and replays (SV2, RM6.2).
+- id: state-row-size
+  name: Size of the room's state row
+  limit: 512
+  unit: KB
+  measured: simulator
+  why: A Durable Object stored value or row must stay well under its 2 MB limit.
+- id: d1-rows-read-per-lobby-load
+  name: D1 rows read to show the lobby
+  limit: 100
+  unit: rows
+  measured: server tests
+  why: D1-04. Every query that lists rooms, saved games or players online uses an index.
+- id: d1-rows-written-per-match-start
+  name: D1 rows written when a match starts or continues
+  limit: 10
+  unit: rows
+  measured: server tests
+  why: D1-04. The index of unfinished matches and the daily counts.
+- id: d1-rows-written-per-match-end
+  name: D1 rows written when a match ends
+  limit: 12
+  unit: rows
+  measured: server tests
+  why: D1-04. One match record and one history row per player.
+- id: worker-requests-per-visit
+  name: Worker requests for one visit to the lobby
+  limit: 10
+  unit: requests, static assets not counted
+  measured: browser tests
+  why: Visits must leave room in the 50,000 requests a day for account routes and room connections.
+- id: initial-download
+  name: The first screen's scripts and styles
+  limit: 200
+  unit: KB, gzipped
+  measured: size-limit (FE-09)
+  why: The lobby must open quickly; the 3D game screen is loaded only when a match opens.
+- id: game-screen-code
+  name: The game screen's scripts and styles, loaded when a match opens
+  limit: 600
+  unit: KB, gzipped
+  measured: size-limit
+  why: Three.js and React Three Fiber are about 200 KB of it; the rest is the game screen.
+- id: game-assets
+  name: The 3D models, textures and icons of the game screen
+  limit: 8
+  unit: MB
+  measured: build, summing the files the game screen loads
+  why: A match must open within seconds on an ordinary connection; the files are cached after the first match.
+- id: emails-per-day
+  name: Emails sent per day on the whole site
+  limit: 90
+  unit: emails
+  measured: server tests of the daily cap
+  why: RM7.5, within the email service's free tier.
+- id: simulated-match-ends
+  name: Rounds a simulated match takes to end
+  limit: 400
+  unit: rounds
+  measured: simulator, bots playing to the end
+  why: A match that never empties the age 6 deck would never end.
+- id: check-time
+  name: Time of npm run check
+  limit: 5
+  unit: minutes, locally
+  measured: the check's own timer
+  why: Every phase must meet it (kit/process/plan.md).

@@ -1,1 +1,104 @@
-[]
+# What must be true after every step of every simulated match (MP-08). The simulator plays seeded
+# matches with bots for 2, 3 and 4 players, including hostile steps, and checks each invariant
+# after every step. Each entry: id, name, the rules it guards, and what is checked.
+
+- id: one-unit-per-hex
+  name: No hex holds more than one unit
+  rules: [U2.1]
+  check: Every hex has at most one unit, of any tribe.
+- id: unit-limits
+  name: No tribe has more units of a kind than the limits allow
+  rules: [U2.2]
+  check: Every tribe has at most 3 Human, 2 Warrior and 1 Leader.
+- id: units-on-face-up-hexes
+  name: Units stand only on face-up hexes they may stand on
+  rules: [M3.1, M4.1, M4.2]
+  check: Every unit stands on a face-up hex of the map, never on Mountain Belt, and on Sea only when its tribe has unlocked crossing the sea.
+- id: face-up-stays-face-up
+  name: A face-up hex never turns face down
+  rules: [M3.2]
+  check: Every hex face up before a step is face up after it.
+- id: pool-within-limit
+  name: The resource pool never exceeds its limit
+  rules: [TB1.2, TB1.3]
+  check: The resources of every tribe add up to at most its resource limit, it holds at most 1 Idea, and no resource is negative.
+- id: tracks-within-bounds
+  name: Food, Health, experience, craft and upkeep stay within their bounds
+  rules: [TB2.1, TB3.1, TB3.3, TB5.1, TB6.1, TB7.2]
+  check: Food is 0 to the Food limit; Health is 1 to the Health limit, or 0 only while that tribe's unit-loss choice is waiting; experience is 0 to 10; craft is 0 to 4; the upkeep level is -5 to 16.
+- id: counts-not-negative
+  name: Action and Influence left are never negative
+  rules: [A1.5]
+  check: Every tribe's Action and Influence left are 0 or more.
+- id: one-piece-per-level
+  name: A tribe has at most one settlement of each level
+  rules: [ST2.3]
+  check: Every tribe has at most one settlement, one village and one city.
+- id: settlements-on-food-hexes
+  name: Settlements stand on food hexes that are not exhausted
+  rules: [ST1.1, W4.3]
+  check: Every settlement is on a food hex with no exhaustion counter, and no two settlements share a hex.
+- id: exhaustion-counters-conserved
+  name: Each tribe has exactly 3 exhaustion counters
+  rules: [W4.1]
+  check: For every tribe, the counters on the map plus those in its supply are 3, and no hex holds more than one counter.
+- id: discovery-cards-conserved
+  name: Every discovery card is in exactly one place
+  rules: [D1.1, D1.2]
+  check: Each of the 152 cards is in exactly one of a deck, the card row, a player's held cards, a player's complete cards or the discards.
+- id: card-row-valid
+  name: The card row holds at most 3 cards
+  rules: [D2.1, D2.3]
+  check: The card row holds 3 cards, or fewer only while the deck in play is empty.
+- id: holding-places-respected
+  name: No player holds more incomplete cards than their holding places
+  rules: [D3.1, D3.3]
+  check: Every tribe's incomplete cards are at most its holding places.
+- id: event-cards-conserved
+  name: Every event card is in exactly one place
+  rules: [E1.1, E1.3, E2.1]
+  check: Each of the 24 event cards is in a spot, the event deck or the event discards; the 3 spots hold 3 different cards.
+- id: age-matches-complete-cards
+  name: A tribe's age is the highest age among its complete cards
+  rules: [AG1.1]
+  check: Every tribe's age equals the highest age of its complete cards, or 0 without any.
+- id: scored-points-never-drop
+  name: Victory points scored as they happen never go down
+  rules: [SC1.1]
+  check: No tribe's scored victory points are lower after a step than before it.
+- id: one-turn-at-a-time
+  name: Exactly one player's turn is running until the match ends
+  rules: [T1.1, SV4.3]
+  check: While the match runs, exactly one seat has the turn, and it is a seat that has not left.
+- id: game-ends-with-the-age-6-deck
+  name: The match ends exactly when the round with an empty age 6 deck ends
+  rules: [T6.1, D2.4]
+  check: The match is over after a step only if the age 6 deck became empty in a round that has just ended; and then it is over.
+- id: rejected-steps-change-nothing
+  name: A rejected step changes nothing
+  rules: [A1.5, MP-10]
+  check: After a rejected step, the state and every player's state version are the same as before it.
+- id: replay-is-exact
+  name: Replaying a match gives the same state
+  rules: [RM6.1, MP-07]
+  check: Replaying the seed and the action log through the engine gives exactly the current state.
+- id: views-hide-hidden-information
+  name: No player's view holds anything hidden from them
+  rules: [V2.1, V2.2, V2.3, MP-02]
+  check: Every view and every message to a player holds no face-down hex's types, no deck order and no seed.
+- id: views-show-open-information
+  name: Every player's view holds the open information
+  rules: [V1.1, V1.2]
+  check: Every player's view matches the state for every tribe's board, the shared board, face-up hexes, units, settlements, counters, the card row, the discards and the event cards.
+- id: state-version-moves-only-when-seen
+  name: A player's state version changes only with what they can see
+  rules: [RM8.4]
+  check: A player's state version changes after a step only if their view changed.
+- id: time-bank-within-bounds
+  name: Time banks stay between empty and full
+  rules: [TL1.2, TL1.5]
+  check: Every time bank is between 0 and 15 minutes.
+- id: saved-state-loads
+  name: A saved match loads into the same state
+  rules: [SV1.6, AR-09]
+  check: Saving the match and loading it again gives exactly the same state.
