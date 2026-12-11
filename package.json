@@ -6,7 +6,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json",
+    "typegen": "wrangler types",
+    "typecheck": "npm run typegen && tsc -p tsconfig.json && tsc -p tsconfig.server.json",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "unused": "knip",
@@ -18,9 +19,12 @@
     "rulebook": "node tools/rulebook/rulebookTool.ts",
     "protected": "node kit/tools/protection/verifyProtectedTool.ts",
     "harness": "node kit/tools/harness-runner/harnessTool.ts",
-    "harness:phase-end": "node kit/tools/harness-runner/harnessTool.ts --phase-end"
+    "harness:phase-end": "node kit/tools/harness-runner/harnessTool.ts --phase-end",
+    "db:migrate:local": "wrangler d1 migrations apply dawn-of-man --local",
+    "db:migrate:remote": "wrangler d1 migrations apply dawn-of-man --remote"
   },
   "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.9.2",
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
     "@eslint/js": "9.39.5",
     "@secretlint/secretlint-rule-preset-recommend": "13.0.7",
@@ -43,6 +47,7 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.71.2",
     "vitest": "4.1.11",
+    "wrangler": "4.168.0",
     "yaml": "2.9.1"
   }
 }

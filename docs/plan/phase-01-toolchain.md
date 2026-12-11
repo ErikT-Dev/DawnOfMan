@@ -85,6 +85,22 @@ Written by the helpers.
   prints, or `kit.json` `liveUrl` once set.
 - Q24.6: the Cloudflare API token needs Workers Scripts edit and D1 edit rights; the account id
   stays in `deploy.yml` (Q3).
+- Q25.1: dev dependencies `wrangler` 4.168.0 and `@cloudflare/vitest-plugin` 1.9.2, the
+  newest matching releases at least 14 days old, 0 KB in the client bundle. Shows up in
+  `package.json`.
+- Q25.2: the engine type check (`tsc -p tsconfig.engine.json`, and `tsconfig.engine.json` in
+  ESLint) is wired in by the helper that adds the first file to `src/rules/`, `src/bots/` or
+  `src/shared/`: with those folders empty it fails. Other option: a placeholder file. Shows up in
+  `package.json` `typecheck` and `eslint.config.js`.
+- Q25.3: protected changes for the server toolchain: `tsconfig.json` leaves out `src/server/`
+  (it needs the Workers types); new `tsconfig.server.json` (server code and its tests);
+  `eslint.config.js` reads `src/server/` with it and allows the Worker entry's default export;
+  `vitest.config.ts` has the `engine` and `server` projects and coverage thresholds on
+  `src/rules/`; `package.json` `typecheck` runs `typegen` first and then the server check;
+  `knip.json` ignores the dependency name `cloudflare` (knip reads `cloudflare:workers` as that
+  npm package).
+- Q25.4: until the owner creates the D1 database, `wrangler.jsonc` carries the local-only id
+  `00000000-0000-4000-8000-000000000000`; `compatibility_date` is `2026-11-23`.
 
 ## Waiting for the owner
 
@@ -121,7 +137,7 @@ No placeholder code (Q1): every file added does real work. Each new dependency g
 `open-questions.md` (WF-09: pinned, at least 14 days old, purpose, client bundle size) and under
 For the owner's approval; each changed protected file too (WF-04).
 
-- [ ] **1.1 Engine and server toolchain** (large). `wrangler.jsonc` with the Worker
+- [x] **1.1 Engine and server toolchain** (large). `wrangler.jsonc` with the Worker
   `dawn-of-man`, `compatibility_date`, `./dist/client` as assets, the `Room` SQLite Durable
   Object class bound as `ROOMS` (migration `v1`, `new_sqlite_classes`) and the D1 binding `DB`
   to `dawn-of-man` with `migrations_dir: "migrations"` and an empty `migrations/0001_initial.sql`
@@ -135,6 +151,16 @@ For the owner's approval; each changed protected file too (WF-04).
   95% lines, statements, functions, 90% branches) and `server` (`cloudflareTest` with
   `./wrangler.jsonc`; `src/server/**/*.test.ts`; creates `dist/client` first, CF-07). Dev
   dependencies `wrangler`, `@cloudflare/vitest-plugin`. CF-05: nothing at module top level.
+  Done (2026-12-11). Differs: `tsc -p tsconfig.engine.json` is not in `typecheck` and
+  `tsconfig.engine.json` not in ESLint yet: both fail while the engine folders are empty (Q25.2).
+  `tsconfig.json` now leaves out `src/server/` (Q25.3). The server test
+  `src/server/worker.test.ts` checks the Worker answers an unknown path with 404.
+  For later items: the first file added to `src/rules/`, `src/bots/` or `src/shared/` (item 2's
+  scratch try does not count) comes with `tsc -p tsconfig.engine.json` in `typecheck` and
+  `./tsconfig.engine.json` first in ESLint `tsconfigProjects`. Run `npm run typegen` after any
+  `wrangler.jsonc` change. Server tests use `exports` from `cloudflare:workers` (not the
+  deprecated `cloudflare:test` `SELF`). Specific `tsconfig` files go before `./tsconfig.json`
+  in ESLint `tsconfigProjects` (the first that includes a file is used).
 - [ ] **1.2 Client toolchain** (large). Vite with React (`vite.config.ts`, `build` script),
   `react`, `react-dom` and the `desktop-web` dev dependencies (Vite, plugin-react, testing
   library, jsdom, size-limit with `@size-limit/file`); `tsconfig.json` and

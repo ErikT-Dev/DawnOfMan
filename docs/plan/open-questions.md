@@ -560,3 +560,36 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      `deploy.yml` as Q3 set it: it is not a secret.
 - **Where:** phase 01, Progress items 1.1, 3.2, 4 and 5; `wrangler.jsonc`; `tools/harness/`;
   `.github/workflows/deploy.yml`.
+
+## Q25. The engine and server toolchain (phase 01, item 1.1)
+
+- **From:** building phase 01, Progress item 1.1 (2026-12-11).
+- **Questions and solutions:**
+  1. **Dependencies.** Dev dependencies `wrangler` 4.168.0 (2026-11-24: local server, type
+     generation, D1 migrations, deploy) and `@cloudflare/vitest-plugin` 1.9.2 (2026-11-24: the
+     server tests in the Workers runtime). Both are the newest releases at least 14 days old, and
+     a matching pair (the same `miniflare`). Neither reaches the client bundle (0 KB). Without
+     them: no local Worker, no server tests and no deploy.
+  2. **The engine type check waits for the first engine file.** `tsc -p tsconfig.engine.json`
+     fails with "No inputs were found" while `src/rules/`, `src/bots/` and `src/shared/` are
+     empty, and ESLint fails on every file when that `tsconfig` is in `tsconfigProjects`. Options:
+     a placeholder file (against Q1), or wire it in with the first file in those folders. Chosen:
+     the helper that adds the first file there adds `tsc -p tsconfig.engine.json` to `typecheck`
+     and `./tsconfig.engine.json` first in ESLint's `tsconfigProjects`. Until then the root
+     `tsconfig.json` type-checks those folders.
+  3. **`tsconfig.json` leaves out `src/server/`.** The server code needs the Workers types from
+     `worker-configuration.d.ts`, not Node's, so `tsconfig.server.json` type-checks it, its tests
+     included (they use only `vitest` and `cloudflare:workers`). ESLint reads `src/server/` with
+     `tsconfig.server.json`, and allows the default export of `src/server/worker.ts` (the Worker
+     entry must have one).
+  4. **Local D1 id.** Until the owner creates the database, `wrangler.jsonc` carries the id
+     `00000000-0000-4000-8000-000000000000`, which works for `wrangler dev`, the tests and
+     `npm run db:migrate:local`, but not for a deploy.
+  5. **knip and `cloudflare:` modules.** knip reads `import ... from "cloudflare:workers"` as the
+     npm package `cloudflare`, which the project does not use, and reports it unlisted.
+     `knip.json` ignores the dependency name `cloudflare`. Other option: list the npm package,
+     which would be an unused dependency.
+  6. **`compatibility_date`** is `2026-11-23`, the date of the `workerd` release that wrangler
+     4.168.0 brings.
+- **Where:** `wrangler.jsonc`, `tsconfig.json`, `tsconfig.server.json`, `eslint.config.js`,
+  `vitest.config.ts`, `knip.json`, `package.json`, `src/server/`, `migrations/0001_initial.sql`.

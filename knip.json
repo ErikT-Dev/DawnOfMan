@@ -2,5 +2,5 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["kit/tools/**/*.ts", "kit/eslint/*.js"],
   "project": ["src/**/*.{ts,tsx}", "tools/**/*.ts", "kit/**/*.{ts,js}"],
-  "ignoreDependencies": ["@secretlint/secretlint-rule-preset-recommend"]
+  "ignoreDependencies": ["cloudflare", "@secretlint/secretlint-rule-preset-recommend"]
 }
