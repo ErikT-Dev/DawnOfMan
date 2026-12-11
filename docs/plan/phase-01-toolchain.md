@@ -240,6 +240,7 @@ Written by the finisher, the coordinator and the fixers.
 |---|---|---|---|---|
 | Starter | 3 | 106,792 | 23 | done |
 | Builder 1.1 | 6 | 108,955 | 36 | done |
+| Builder 1.2 | 3 | 89,556 | 20 | done |
 
 ## Report
 
