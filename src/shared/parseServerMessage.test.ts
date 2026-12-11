@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { parseServerMessage } from "./parseServerMessage";
+import { PROTOCOL_VERSION } from "./PROTOCOL_VERSION";
+
+const VIEW = {
+  seat: 1,
+  stateVersion: 2,
+  round: 1,
+  turn: 2,
+  hexes: [
+    { at: "0,0", hex: 2, land: "Forest" },
+    { at: "1,0", hex: 12, land: "Mountain Belt" },
+  ],
+  tribes: [
+    { seat: 1, action: 1, units: [{ kind: "Human", at: "0,0", movesUsed: 1 }] },
+    { seat: 2, action: 2, units: [] },
+  ],
+};
+
+function parse(message: unknown): ReturnType<typeof parseServerMessage> {
+  return parseServerMessage(JSON.stringify(message));
+}
+
+describe("parseServerMessage", () => {
+  it("reads a view, an accepted action and a rejection", () => {
+    const messages = [
+      { type: "view", protocolVersion: PROTOCOL_VERSION, view: VIEW },
+      { type: "accepted", protocolVersion: PROTOCOL_VERSION, actionId: "a1" },
+      { type: "rejected", protocolVersion: PROTOCOL_VERSION, actionId: "a1", reason: "cannot_pay" },
+      {
+        type: "rejected",
+        protocolVersion: PROTOCOL_VERSION,
+        actionId: null,
+        reason: "stale_state",
+      },
+    ];
+    expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
+  });
+
+  it("rejects text that is not JSON as malformed", () => {
+    expect(parseServerMessage("view")).toEqual({ ok: false, error: "malformed_message" });
+  });
+
+  it("rejects a view with a seat outside the game as malformed", () => {
+    const view = { ...VIEW, turn: 5 };
+    expect(parse({ type: "view", protocolVersion: PROTOCOL_VERSION, view })).toEqual({
+      ok: false,
+      error: "malformed_message",
+    });
+  });
+
+  it("rejects a rejection with an unknown reason as malformed", () => {
+    const rejection = { type: "rejected", protocolVersion: PROTOCOL_VERSION, actionId: null };
+    expect(parse({ ...rejection, reason: "because" })).toEqual({
+      ok: false,
+      error: "malformed_message",
+    });
+  });
+});

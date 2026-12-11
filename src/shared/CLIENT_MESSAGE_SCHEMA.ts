@@ -1,0 +1,26 @@
+import * as v from "valibot";
+import type { ClientMessage } from "./ClientMessage";
+import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
+
+const ENVELOPE_ENTRIES = {
+  protocolVersion: v.number(),
+  token: v.pipe(v.string(), v.minLength(1), v.brand("SessionToken")),
+};
+
+const ACTION_ENVELOPE_ENTRIES = {
+  ...ENVELOPE_ENTRIES,
+  actionId: v.pipe(v.string(), v.minLength(1), v.brand("ActionId")),
+  stateVersion: v.pipe(v.number(), v.integer(), v.minValue(0)),
+};
+
+export const CLIENT_MESSAGE_SCHEMA: v.GenericSchema<unknown, ClientMessage> = v.variant("type", [
+  v.object({
+    ...ACTION_ENVELOPE_ENTRIES,
+    type: v.literal("move"),
+    from: HEX_KEY_SCHEMA,
+    to: HEX_KEY_SCHEMA,
+  }),
+  v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("end_turn") }),
+  v.object({ ...ENVELOPE_ENTRIES, type: v.literal("resync") }),
+  v.object({ ...ENVELOPE_ENTRIES, type: v.literal("send_chat"), text: v.string() }),
+]);
