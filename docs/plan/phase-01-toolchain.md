@@ -123,6 +123,12 @@ Written by the helpers.
   --config vitest.harness.config.ts`; `package.json` `check` runs `npm run harness` after
   `harness:check`. Other option: a Vitest project that `npm run test` would also run. Shows up in
   `harness/report.html` and the check's output.
+- Q29: protected changes: `package.json` `check` is now `node tools/check/checkTool.ts`, a new
+  check script that runs the same steps in the same order, prints the time taken and fails a
+  local run over the `check-time` budget (5 minutes); after a green check it saves the check
+  time and the initial download for the harness report. `check-time` and `initial-download` are
+  "checked elsewhere" in the harness. Other option: a timer around the old `&&` chain. Shows up
+  at the end of the check's output and in `harness/report.html`.
 
 ## Waiting for the owner
 
@@ -232,12 +238,17 @@ For the owner's approval; each changed protected file too (WF-04).
   check yet"), which item 3.2 lists in `budgetsCheckedElsewhere` in
   `tools/harness/createHarnessSetup.ts`. Phase 02: every step's kind is `do` for the kit's
   runner (Q28.4); settle it before the game driver handles steps.
-- [ ] **3.2 Check timer and the phase's budgets** (small). Q24.3: `npm run check` runs its
+- [x] **3.2 Check timer and the phase's budgets** (small). Q24.3: `npm run check` runs its
   steps through a Node launcher in `tools/` that prints the time taken and fails a local run
   (not `CI`) over 5 minutes (`check-time`); the `HarnessSetup` lists `check-time` and
   `initial-download` under `budgetsCheckedElsewhere` with where, and reports measured values
   when available. Both are required in phase 01 (`required.yaml`), so a phase-end run must show
   them as checked. The launcher is a check script (protected).
+  Done (2026-12-11). The launcher is `tools/check/checkTool.ts` with its steps in
+  `tools/check/CHECK_STEPS.ts` (Q29). The harness shows the values of the last green check
+  (`node_modules/.cache/check/measurements.json`): now 0.53 minutes and 67.67 KB. A phase-end
+  run passes. For later items: a new check step goes into `CHECK_STEPS`, not into the `check`
+  script.
 - [ ] **4 First page and its browser test** (large). The client shows "Dawn of Man" as its
   heading from 1280 pixels wide and, under 1280, only the larger-screen message (Q24.2, UI1.1,
   UI1.2); the Worker serves it. Copy `playwright.config.ts`, `e2e/test.ts` from the kit's

@@ -672,3 +672,28 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      `harness/report.html`, and `npm run harness:phase-end` failed on them.
 - **Where:** `tools/harness/`, `vitest.harness.config.ts`, `vitest.config.ts`, `kit.json`,
   `package.json` (`check`).
+
+## Q29. The check timer and the phase's budgets (phase 01, item 3.2)
+
+- **From:** building phase 01, Progress item 3.2 (2026-12-11).
+- **Questions and solutions:**
+  1. **The check launcher.** `npm run check` is `node tools/check/checkTool.ts` (protected, a
+     check script), which runs the same steps as before, in the same order, each as `npm run
+     <step>`, and stops at the first that fails. It prints the time taken and, when every step
+     passed, fails a run that is not on CI (`CI` unset) and took longer than the `check-time`
+     limit in `harness/budgets.yaml` (5 minutes). Options: time the check in a wrapper around
+     the old `&&` chain. Why: one Node script works the same in `cmd` on Windows and `sh` on
+     GitHub (TE-08).
+  2. **Measured values in the report.** After a green check the launcher saves the check time
+     and the initial download (`size-limit --json`, about a second, no new build) to
+     `node_modules/.cache/check/measurements.json`; the harness's project checks read that file,
+     so `harness/report.html` shows the values of the last green check, or none before the
+     first. The harness runs inside the check before the client is built, so it cannot show the
+     current run's values. Options: measure in the harness (rejected in Q24.3). Why: each budget
+     is checked by the tool that can measure it, and the report still shows a number. This
+     changes Q28.2's "no measurement until phase 02" for these two budgets.
+  3. **Checked elsewhere.** `check-time` and `initial-download` are listed in the
+     `HarnessSetup`'s `budgetsCheckedElsewhere`, so a phase-end run shows them as "checked
+     elsewhere" rather than "no check yet".
+- **Where:** `tools/check/`, `tools/harness/createHarnessSetup.ts`,
+  `tools/harness/runProjectChecks.ts`, `package.json` (`check`).

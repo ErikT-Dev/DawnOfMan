@@ -8,7 +8,10 @@ export function createHarnessSetup(): HarnessSetup {
   return {
     drivers: [GAME_DRIVER, SITE_DRIVER],
     budgetLimits: readBudgetLimits(),
-    budgetsCheckedElsewhere: {},
+    budgetsCheckedElsewhere: {
+      "check-time": "the check's own timer in npm run check (tools/check/checkTool.ts)",
+      "initial-download": "size-limit in npm run check (.size-limit.js)",
+    },
     runProjectChecks,
   };
 }
