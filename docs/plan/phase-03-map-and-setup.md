@@ -65,6 +65,14 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 - The simulator makes 1,000 islands for each player count, and every one meets S2.1–S2.5.
 
+## For the owner's approval
+
+Written by the helpers.
+
+## Waiting for the owner
+
+Written by the starter.
+
 ## Progress
 
 Written by the starter.

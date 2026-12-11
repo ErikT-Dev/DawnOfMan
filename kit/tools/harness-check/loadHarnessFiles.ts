@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { HARNESS_PATHS } from "./HARNESS_PATHS.ts";
 import type { HarnessFiles } from "./HarnessFiles.ts";
@@ -47,6 +47,9 @@ export function loadHarnessFiles(): LoadResult {
     invariants: parseYamlFile(HARNESS_PATHS.invariants, problems),
     budgets: parseYamlFile(HARNESS_PATHS.budgets, problems),
     required: parseYamlFile(HARNESS_PATHS.required, problems),
+    planOverview: existsSync(HARNESS_PATHS.planOverview)
+      ? readText(HARNESS_PATHS.planOverview)
+      : "",
   };
   return { files, problems };
 }

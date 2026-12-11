@@ -16,9 +16,9 @@ summarise a partial result as success.
 
 ### WF-03 The spec wins; contradictions are questions
 `harness/spec/` and `harness/scenarios/` define behaviour. When the request, the spec and the
-scenarios disagree, or a case is not covered, that is a question. In build mode `builds-alone`
-(`kit.json`), Claude solves it itself and records the question and the solution in
-`docs/plan/open-questions.md` before implementing it; in `owner-approves`, it asks the owner.
+scenarios disagree, or a case is not covered, that is a question. Claude solves it itself and
+records the question and the solution in `docs/plan/open-questions.md`, and in the phase's list
+for the owner's approval, before implementing it (WF-19).
 - Where the spec and the design contradict each other, the spec wins, every time.
 - The spec is never ignored or worked around silently.
 - Any deviation from the spec is first written into the spec, and only then implemented.
@@ -26,22 +26,35 @@ scenarios disagree, or a case is not covered, that is a question. In build mode 
 the code no longer matches stops being the owner's view of the product.
 **Enforced by:** judgment.
 
-### WF-04 Protected files
-Never create, edit or delete the check configs (`tsconfig*.json`, `eslint.config.*`,
-`.dependency-cruiser.*`, `knip.*`, `vitest.config.*`, `playwright.config.*`, `.prettierrc*`,
-`.prettierignore`, `.size-limit.*`, `.secretlint*`, `.jscpd.*`), `.claude/`, or anything in
-`kit/`. Propose changes in chat. A change to `kit/` is a kit change (`kit/README.md`).
-**Why:** the agent must not be able to grade its own work by moving the goalposts.
-**Enforced by:** Claude Code PreToolUse hook (`kit/tools/hooks/guardProtectedPaths.ts`) blocks
-writes to these paths with the file tools.
+### WF-04 Protected files are approved before deploy
+The check configs (`tsconfig*.json`, `eslint.config.*`, `.dependency-cruiser.*`, `knip.*`,
+`vitest.config.*`, `playwright.config.*`, `.prettierrc*`, `.prettierignore`, `.size-limit.*`,
+`.secretlint*`, `.jscpd.*`, `.npmrc`), `.github/`, `.claude/`, `kit.json`,
+`harness/required.yaml`, the scripts `npm run check` runs, the paths in `kit.json`
+`protectedPaths`, and `kit/` are protected.
+- Change a protected file when the task needs it, never to make a failing check pass (WF-06),
+  and write each change with its reason under **For the owner's approval** in the phase file
+  (outside a phase, tell the owner). Never change `kit/` in a project, except through a kit
+  sync (`kit/README.md`).
+- The work goes on without waiting. Before anything deploys, the owner approves all waiting
+  changes together, with the phase's decisions (WF-19):
+  `node kit/tools/protection/approveProtectedTool.ts` makes Claude Code ask the owner once,
+  listing every changed protected file. Nothing deploys until then.
+- `kit-approved.json` holds the approved state and is written only by that command.
+**Why:** the agent must not be able to grade its own work by moving the goalposts unseen, and
+one approval per deploy keeps the owner's part short without stopping the work.
+**Enforced by:** `npm run protected` lists waiting changes in every check ·
+`verifyProtectedTool.ts --required` before every merge and deploy (the releaser, `npm run
+deploy`, the Deploy workflow) · the shell-command hook (`kit/tools/hooks/guardShellCommands.ts`)
+asks the owner before the approval runs and blocks other writes to `kit-approved.json`.
 
 ### WF-05 The harness changes only on the record
-In build mode `builds-alone`, Claude may create, edit or delete anything in `harness/` (specs,
-scenarios, invariants, budgets, format files), each change in its own `HARNESS:` commit and
-recorded in `docs/plan/open-questions.md`. In `owner-approves`, every harness change needs the
-owner's approval first. Either way, a scenario is changed only when it contradicts the spec,
-never because the code disagrees with it, and names leave `harness/required.yaml` only with the
-owner's approval.
+Claude may create, edit or delete anything in `harness/` (specs, scenarios, invariants, budgets,
+format files), each change in its own `HARNESS:` commit, recorded in
+`docs/plan/open-questions.md` and in the phase's list for the owner's approval (WF-19). A
+scenario is changed only when it contradicts the spec, never because the code disagrees with it.
+Names leave `harness/required.yaml`, or move to a later phase, only with the owner's approval
+(TE-04); that approval comes with the phase's, before its deploy.
 **Why:** the harness is the owner's view of the product and the measure of the code; every change to
 it must be visible to the owner.
 **Enforced by:** judgment · the phase review.
@@ -69,10 +82,9 @@ use it. Introduce a new pattern only when no existing one fits, and say so.
 **Enforced by:** judgment · `jscpd` duplication check.
 
 ### WF-09 Dependencies
-In build mode `builds-alone`, Claude may add, remove or upgrade a dependency, recording what it
-is for, its size impact on the client bundle and the alternative without it in
-`docs/plan/open-questions.md`; in `owner-approves`, it asks first. Pin exact versions, each
-release at least 14 days old.
+Claude may add, remove or upgrade a dependency, recording what it is for, its size impact on the
+client bundle and the alternative without it in `docs/plan/open-questions.md` and in the phase's
+list for the owner's approval (WF-19). Pin exact versions, each release at least 14 days old.
 **Why:** every dependency costs bundle size, platform size limits and supply-chain risk.
 **Enforced by:** `save-exact=true` in `.npmrc` · knip (unused dependencies).
 
@@ -84,9 +96,8 @@ source and regenerate.
 
 ### WF-11 Commits
 While building a plan phase, Claude commits to that phase's branch as it goes
-(`kit/process/plan.md`). In build mode `builds-alone`, Claude merges a finished phase into master
-itself, once its checks and the phase review pass; in `owner-approves`, the owner approves each
-merge. Outside plan phases, commits are made by the owner unless asked otherwise. Commit messages
+(`kit/process/plan.md`). Claude merges a finished phase into master and deploys it itself, once
+its checks and the phase review pass and the owner has approved it (WF-19). Outside plan phases, commits are made by the owner unless asked otherwise. Commit messages
 use `<AREA>: <description>` where AREA is 1-3 ALL-CAPS words (`RULES`, `SERVER`, `CLIENT`,
 `HARNESS`, `PLAN`, `INFRA`, `BUG FIX`, `REFACTOR`, `KIT`). One logical change per commit.
 **Why:** a readable history is how the owner audits change without reading code.
@@ -100,13 +111,6 @@ that file at the start of a session. Tag each proposal `core`, `module: <name>` 
 proposals wait for the next kit session. Never edit `kit/rules/` or `rules/` without approval.
 **Why:** lessons that are not written down are relearned every session, and lessons that apply to
 every project belong in the kit.
-**Enforced by:** judgment.
-
-### WF-13 Keep the shell in the project root
-Do not leave the shell inside a subfolder (`cd src/rules`). The PostToolUse lint hook looks for
-ESLint relative to the shell's working directory, and from a subfolder every file write reports
-"Cannot find module .../node_modules/eslint".
-**Why:** the errors look like lint failures but are not.
 **Enforced by:** judgment.
 
 ### WF-14 Every commit type-checks on its own
@@ -145,3 +149,27 @@ were the only one. Comparisons with other projects belong in conversation, never
 **Why:** each project reads on its own, and a mention of a sibling project is noise that goes
 stale.
 **Enforced by:** judgment.
+
+### WF-19 Work alone in a phase; the owner approves before deploy
+Inside a plan phase, Claude decides every question itself and keeps going. The owner approves
+the phase's decisions once, after its checks are green and just before it deploys.
+- Claude decides, on the record: unclear or contradictory spec, missing cases and open decisions
+  (WF-03), harness changes (WF-05), dependencies (WF-09), platform configuration within the
+  project's limits, and protected-file changes (WF-04). Each goes into
+  `docs/plan/open-questions.md` when it is made, and as one line under **For the owner's
+  approval** in the phase file: what was decided, the options, why, and where it shows up.
+- Prefer the option that is easy to undo. A decision that is hard to undo (a migration or another
+  change to stored data or a saved format, a paid platform feature, a large change to what the
+  product does) is marked **hard to undo**, and the owner gets a notification when it is made;
+  the work does not wait for an answer.
+- Only what the owner alone can do stops the work ("Waiting for the owner" in
+  `kit/process/plan.md`), and only when nothing else in the phase can go on without it.
+- When the phase's branch check is green, the coordinator lists every decision and protected
+  change for the owner and asks once. The owner approves them all, or names the items to change;
+  those are reworked and checked again, and the next question covers only what changed. Approved,
+  the phase merges and deploys with no new checks.
+**Why:** questions in the middle of a phase stop the work while the owner is away. One approval
+when everything is green keeps every decision in the owner's hands and costs only the few
+minutes of the deploy after it.
+**Enforced by:** the plan process · `verifyProtectedTool.ts --required` before every merge and
+deploy · the phase review.

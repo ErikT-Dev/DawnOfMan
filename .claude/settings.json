@@ -10,6 +10,16 @@
             "timeout": 30
           }
         ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/kit/tools/hooks/guardShellCommands.ts\"",
+            "timeout": 30
+          }
+        ]
       }
     ],
     "PostToolUse": [

@@ -58,6 +58,14 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   either the spec winning over the design (FE-01) and listed in `screens.md`, or fixed.
 - No original icon image or the original font is loaded by the game.
 
+## For the owner's approval
+
+Written by the helpers.
+
+## Waiting for the owner
+
+Written by the starter.
+
 ## Progress
 
 Written by the starter.

@@ -6,14 +6,18 @@ How a finished phase reaches the live site. `kit.json` names the live site in `l
 
 Every plan phase is built on its own branch, `phase-NN-name`. Each push to a branch other than
 master runs `npm run check` and the browser tests on GitHub (`.github/workflows/check.yml`) and
-never deploys. Only master deploys (`.github/workflows/deploy.yml`): it runs the checks again,
+never deploys; a push that changes only `docs/` or `kit-approved.json` runs nothing. Only master deploys (`.github/workflows/deploy.yml`): it runs the checks again,
 unless the merged code already passed them on its branch, then applies database migrations (if
 the project uses D1) and runs `wrangler deploy`. Pushes that change only `docs/`, `.claude/`,
 `kit/tools/hooks/` or screenshots do not deploy.
 
 ## Merging a phase
 
-1. The checks are green on the phase branch on GitHub.
+1. The checks are green on the phase branch on GitHub, and the owner has approved the phase
+   (WF-19): `node kit/tools/protection/verifyProtectedTool.ts --required` passes. The approval
+   commit changes only `kit-approved.json` and notes in `docs/`, so it starts no branch check,
+   and the Deploy workflow still counts the merge as tested. The Deploy workflow refuses to deploy while a
+   protected change is not approved.
 2. Merge without squashing, so each step of the phase stays in the history: `git checkout
    master`, `git pull`, `git merge --no-ff phase-NN-name`.
 3. Push: `git push`, or `npm run release` when the project has a maintenance switch (below).

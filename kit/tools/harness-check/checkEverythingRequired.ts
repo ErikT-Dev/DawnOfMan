@@ -37,7 +37,15 @@ export function checkEverythingRequired(
   });
   return [
     ...scenarioProblems,
-    ...idsNotRequired(HARNESS_PATHS.invariants, files.invariants, required.invariants),
-    ...idsNotRequired(HARNESS_PATHS.budgets, files.budgets, required.budgets),
+    ...idsNotRequired(
+      HARNESS_PATHS.invariants,
+      files.invariants,
+      required.invariants.map(({ id }) => id),
+    ),
+    ...idsNotRequired(
+      HARNESS_PATHS.budgets,
+      files.budgets,
+      required.budgets.map(({ id }) => id),
+    ),
   ];
 }

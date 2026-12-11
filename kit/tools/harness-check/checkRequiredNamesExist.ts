@@ -31,8 +31,10 @@ export function checkRequiredNamesExist(
       .filter((key) => !scenarioKeys.has(key))
       .map((key) => missing(key, "scenario")),
     ...required.invariants
-      .filter((id) => !invariantIds.has(id))
-      .map((id) => missing(id, "invariant")),
-    ...required.budgets.filter((id) => !budgetIds.has(id)).map((id) => missing(id, "budget")),
+      .filter(({ id }) => !invariantIds.has(id))
+      .map(({ id }) => missing(id, "invariant")),
+    ...required.budgets
+      .filter(({ id }) => !budgetIds.has(id))
+      .map(({ id }) => missing(id, "budget")),
   ];
 }

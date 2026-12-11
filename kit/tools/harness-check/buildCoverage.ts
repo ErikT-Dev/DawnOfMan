@@ -9,6 +9,12 @@ import { readCoverageExceptions } from "./readCoverageExceptions.ts";
 type Coverage = {
   readonly markdown: string;
   readonly gaps: ReadonlyArray<string>;
+  readonly waiting: ReadonlyArray<string>;
+};
+
+type RuleStatus = {
+  readonly text: string;
+  readonly isGap: boolean;
 };
 
 const INTRODUCTION = [
@@ -21,7 +27,8 @@ const INTRODUCTION = [
   "- **Covered:** at least one scenario tests the rule.",
   "- **Checked another way:** no scenario, because the rule is a description, a pointer or data.",
   "  Each one is approved by the owner in `coverage-exceptions.yaml`.",
-  "- **Gap:** neither. The harness does not pass while any gap is left.",
+  "- **Gap:** neither. The harness does not pass while any gap is left. An exception whose",
+  "  `approved` field is empty is a proposal waiting for the owner, and does not count yet.",
   "",
 ];
 
@@ -40,15 +47,30 @@ function scenarioFilesByRule(
   return byRule;
 }
 
-function statusOf(scenarioCount: number, exception: CoverageException | undefined): string {
-  const approval = exception ? ` *(approved by the owner, ${exception.approved})*` : "";
-  if (exception?.kind === "instead") {
-    return `Checked another way: ${exception.how}${approval}`;
+function isApproved(exception: CoverageException): boolean {
+  return exception.approved.trim() !== "";
+}
+
+function statusOf(scenarioCount: number, exception: CoverageException | undefined): RuleStatus {
+  const approved = exception !== undefined && isApproved(exception) ? exception : undefined;
+  const approval = approved ? ` *(approved by the owner, ${approved.approved})*` : "";
+  const isWaiting = exception !== undefined && approved === undefined;
+  if (approved?.kind === "instead") {
+    return { text: `Checked another way: ${approved.how}${approval}`, isGap: false };
   }
   if (scenarioCount === 0) {
-    return "**Gap**";
+    return {
+      text: isWaiting ? "**Gap** (exception waiting for the owner's approval)" : "**Gap**",
+      isGap: true,
+    };
   }
-  return exception ? `Covered. Also: ${exception.how}${approval}` : "Covered";
+  if (approved) {
+    return { text: `Covered. Also: ${approved.how}${approval}`, isGap: false };
+  }
+  return {
+    text: isWaiting ? "Covered (exception waiting for the owner's approval)" : "Covered",
+    isGap: false,
+  };
 }
 
 export function buildCoverage(files: HarnessFiles): Coverage {
@@ -66,11 +88,11 @@ export function buildCoverage(files: HarnessFiles): Coverage {
         ([a], [b]) => a.localeCompare(b),
       );
       const status = statusOf(counts.length, exceptions.get(rule));
-      if (status === "**Gap**") {
+      if (status.isGap) {
         gaps.push(rule);
       }
       const cell = counts.map(([name, count]) => `${name} (${count})`).join(", ") || "–";
-      lines.push(`| ${rule} | ${cell} | ${status} |`);
+      lines.push(`| ${rule} | ${cell} | ${status.text} |`);
     }
     lines.push("");
   }
@@ -78,14 +100,19 @@ export function buildCoverage(files: HarnessFiles): Coverage {
     (total, file) => total + file.scenarios.length,
     0,
   );
+  const approvedRules = [...exceptions.values()].filter(isApproved).map(({ rule }) => rule);
+  const waiting = [...exceptions.values()]
+    .filter((exception) => !isApproved(exception))
+    .map(({ rule }) => rule);
   lines.push(
     "## Summary",
     "",
     `- Rules: ${ruleCount}`,
     `- Scenarios: ${scenarioCount}`,
     `- Gaps: ${gaps.length}${gaps.length > 0 ? ` (${gaps.join(", ")})` : ""}`,
-    `- Checked another way or also checked another way: ${[...exceptions.keys()].join(", ")}`,
+    `- Checked another way or also checked another way: ${approvedRules.join(", ")}`,
+    `- Exceptions waiting for the owner's approval: ${waiting.join(", ") || "none"}`,
     "",
   );
-  return { markdown: lines.join("\n"), gaps };
+  return { markdown: lines.join("\n"), gaps, waiting };
 }

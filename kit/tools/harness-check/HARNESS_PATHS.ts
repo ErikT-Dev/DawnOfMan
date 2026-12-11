@@ -7,5 +7,7 @@ export const HARNESS_PATHS = {
   invariants: "harness/invariants.yaml",
   budgets: "harness/budgets.yaml",
   required: "harness/required.yaml",
+  report: "harness/report.html",
   kitSettings: "kit.json",
+  planOverview: "docs/plan/README.md",
 } as const;

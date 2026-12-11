@@ -66,6 +66,14 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - In simulated matches with every part unlocked, bots attack, escape and trade, and every
   invariant holds.
 
+## For the owner's approval
+
+Written by the helpers.
+
+## Waiting for the owner
+
+Written by the starter.
+
 ## Progress
 
 Written by the starter.

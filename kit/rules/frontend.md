@@ -94,3 +94,11 @@ window the test opened with `browser.newContext` when the test ends. Playwright 
 those itself, so they stay connected for the rest of the worker's run.
 **Why:** windows left open slowed GitHub's 2-core runners until late tests timed out.
 **Enforced by:** judgment.
+
+### FE-15 Hide SVG parts with CSS, not the `hidden` attribute
+A part of an SVG drawing marked `hidden` still shows: browsers honour `hidden` only on HTML
+elements. Give it a style rule (`svg [hidden] { display: none; }`), and look at every state of an
+interactive figure in a browser before publishing it.
+**Why:** an interactive figure showed all of its states at once, and the owner found it, not a
+check.
+**Enforced by:** judgment.

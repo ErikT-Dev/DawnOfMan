@@ -59,6 +59,14 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 - Bots play 200 seeded rounds without breaking an invariant, for 2, 3 and 4 players.
 
+## For the owner's approval
+
+Written by the helpers.
+
+## Waiting for the owner
+
+Written by the starter.
+
 ## Progress
 
 Written by the starter.

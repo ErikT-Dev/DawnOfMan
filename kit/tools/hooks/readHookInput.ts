@@ -1,4 +1,4 @@
-import { isRecord } from "./isRecord.ts";
+import { isRecord } from "../protection/isRecord.ts";
 
 export async function readHookInput(): Promise<Readonly<Record<string, unknown>>> {
   const chunks: Array<Buffer> = [];

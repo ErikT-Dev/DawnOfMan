@@ -12,4 +12,5 @@ export type HarnessFiles = {
   readonly invariants: unknown;
   readonly budgets: unknown;
   readonly required: unknown;
+  readonly planOverview: string;
 };

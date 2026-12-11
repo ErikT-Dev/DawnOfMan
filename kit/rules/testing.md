@@ -4,7 +4,7 @@ Rule ids are stable. A project changes a rule only in `rules/overrides.md`, by i
 
 ### TE-01 Every behaviour change has a scenario
 Any change to behaviour (rules, protocol, what a screen does) comes with scenarios that cover it. If the scenarios do not
-cover the change, add them as the build mode allows (WF-05), or propose them in
+cover the change, add them on the record (WF-05), or propose them in
 `harness/scenarios/proposed/` and say so.
 **Why:** scenarios are the owner's only view of what the product does.
 **Enforced by:** judgment · coverage on the rules code.
@@ -25,8 +25,12 @@ prints the seed and the action log needed to replay it.
 Do not delete, skip, loosen assertions in, or rewrite a failing test to match broken behaviour.
 If a test is genuinely wrong, stop and explain. Every scenario, invariant and budget is on the
 required list (`harness/required.yaml`); names leave that list only with the owner's approval.
-**Why:** a test changed to pass is a test that no longer tests.
-**Enforced by:** ESLint `vitest/no-disabled-tests`, `vitest/no-focused-tests` · protected paths ·
+An entry's phase is part of the requirement: an entry of a phase that is done or in progress
+never moves to a later phase without the owner's approval. `required.yaml` is protected, so
+such a change waits for the owner's approval before deploy (WF-04).
+**Why:** a test changed to pass is a test that no longer tests, and a test moved to a later phase
+does not test now.
+**Enforced by:** ESLint `vitest/no-disabled-tests`, `vitest/no-focused-tests` · protected files (WF-04) ·
 `npm run harness:check`.
 
 ### TE-05 No snapshots for logic

@@ -21,7 +21,7 @@ that and stop.
 2. The phase file `docs/plan/phase-NN-*.md` in full: Goal, Covers, Builds, Known gaps, Exit
    criteria, Required scenarios.
 3. `CLAUDE.md`, every file in `kit/rules/` and `rules/`, with `rules/overrides.md` taking
-   precedence over the kit rules it names. `kit.json` for the build mode and the modules.
+   precedence over the kit rules it names. `kit.json` for the modules.
 4. `harness/HARNESS.md`, and every spec rule the phase file names under Covers, read in
    `harness/spec/`. Read the listed scenarios in `harness/scenarios/`.
 5. The changes of the phase: `git diff master...<branch> --stat`, then the changed files.
@@ -31,15 +31,16 @@ that and stop.
 1. **Spec fidelity.** For every rule the phase covers: does the code do exactly what the rule
    says, no more and no less? Look for behaviour the spec does not have, cases the spec names
    that the code misses, and numbers, timings, limits or texts that differ from the spec.
-2. **Phase completeness.** Is everything under Builds there? Is every scenario under Required
-   scenarios on `harness/required.yaml`, and does it pass? Are the exit criteria met? Does
-   anything ship that the phase lists as a known gap without saying so, or a gap it does not
-   list?
+2. **Phase completeness.** Is everything under Builds there? Does every entry of
+   `harness/required.yaml` with this phase pass in phase-end mode, and did none move to a later
+   phase? Are the exit criteria met? Does anything ship that the phase lists as a known gap
+   without saying so, or a gap it does not list?
 3. **Scope.** Anything built that belongs to a later phase, or changes beyond the phase?
 4. **Project rules.** The non-negotiables in `CLAUDE.md` and every rule in `kit/rules/` and
    `rules/`, including each module's rules: no comments, file structure, naming, immutability,
-   no escape hatches, no new dependency, harness change or protected-file change that is not on
-   the record as the build mode requires.
+   no escape hatches, no decision, dependency or harness change missing from
+   `open-questions.md` and the phase file's **For the owner's approval** (WF-19), and no
+   protected-file change (WF-04) the task did not need or that weakens a check.
 5. **Tests.** Do the tests check behaviour through the public API with exact values? Are there
    weak assertions, tests that would pass with the feature broken, missing rejection cases, or
    anything that skips or loosens a check?

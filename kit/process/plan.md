@@ -10,18 +10,19 @@ one file per phase, `decisions.md`, `open-questions.md` and `proposed-rules.md`.
 1. **The plan describes the order of work, never behaviour.** Where a phase file and
    `harness/spec/` disagree, the spec is right and the phase file is corrected.
 2. **Every phase deploys on its own.** Each phase is built on its own branch and merged to
-   master, which deploys, only when the phase is done and its checks and review pass. Each phase
-   file lists its known gaps.
-3. **Every phase is testable on its own.** Each phase file lists, by file and number, the exact
-   scenarios that become required in it, and says what the owner can see or try. Where a phase
-   adds nothing visible, the owner sees the harness report.
+   master, which deploys, only when its checks and review pass and the owner has approved it.
+   Each phase file lists its known gaps.
+3. **Every phase is testable on its own.** Its scenarios, invariants and budgets are written
+   when the phase is planned and carry its phase in `harness/required.yaml`; the phase file says
+   what the owner can see or try. Where a phase adds nothing visible, the owner sees the harness
+   report.
 4. **A thin slice early.** An early phase runs one complete path end to end on the live site, so the
    architecture is proven before the rules are filled in.
-5. **The build mode decides who decides** (`kit.json`, `kit/README.md`). In `builds-alone`,
-   Claude works through the phases in order, one phase per "continue", decides open points
-   itself on the record ("Deciding without the owner"), and merges and deploys each finished
-   phase. In `owner-approves`, those decisions, harness changes, dependencies and merges go to
-   the owner first.
+5. **Claude works alone; the owner approves before deploy** (WF-19). Claude works through the
+   phases in order, one phase per "continue", decides every open point itself on the record
+   ("Deciding without the owner"), and stops only for what the owner alone can do. When a
+   phase's branch check is green, the owner approves its decisions once; then it merges and
+   deploys.
 6. **Until version 1 is public, stored data may be wiped** between phases. After that, a change
    to stored data needs a migration.
 
@@ -29,9 +30,10 @@ one file per phase, `decisions.md`, `open-questions.md` and `proposed-rules.md`.
 
 Each phase file has these sections: **Status**, **Goal**, **Covers** (spec rules by id),
 **Builds** (numbered items), **Required scenarios** (by file and number), **What the owner can
-try**, **Known gaps**, **Exit criteria**, then **Progress** (written by the starter), **Waiting
-for the owner** (when needed) and **Report** (written by the releaser). `docs/plan/` holds a
-template.
+try**, **Known gaps**, **Exit criteria**, then **For the owner's approval** (each decision and
+protected change, WF-19), **Waiting for the owner** (what only the owner can provide),
+**Progress** (written by the starter) and **Report** (written by the releaser). `docs/plan/`
+holds a template.
 
 ## What every phase must meet
 
@@ -39,8 +41,8 @@ In addition to its own exit criteria:
 
 - `npm run check` and the browser tests (if the project has them) are green on the phase branch
   on GitHub.
-- Every scenario the phase lists is on `harness/required.yaml` and passes; everything required
-  by earlier phases still passes.
+- The harness passes in phase-end mode: every entry of the phase and of every done phase passes
+  ("How scenarios, invariants and budgets are tracked").
 - For each screen rule the phase lists, what the project's frontend module requires (for
   `desktop-web`: found by role and name at every supported size, no horizontal scrolling, click
   targets at least 24×24 px, no accessibility problems, screenshots in the report).
@@ -51,8 +53,9 @@ In addition to its own exit criteria:
   branch against the phase file, the spec and the rules; every finding is fixed or answered, and
   the checks are green again.
 - The phase report is written into the phase file (what was built, what to try, any difference
-  from the phase file, the decisions made, and the review's findings with what happened to each);
-  then the phase is merged, deployed, and the live site checked.
+  from the phase file, the decisions made, and the review's findings with what happened to each).
+- The owner has approved the phase's decisions and protected changes (WF-19); then the phase is
+  merged, deployed, and the live site checked.
 
 ## Continue and stop
 
@@ -82,19 +85,26 @@ The session that receives "continue" is the **coordinator**. It finds the work i
    - **Uncommitted changes on a phase branch:** they belong to that phase, left by a stopped or
      interrupted helper. Run the job the Progress notes name, which picks them up.
    - **A phase in progress:** the first Progress item not ticked off, or the next Finish step.
+   - **A phase ready to deploy:** the owner's approval ("The owner's approval before deploy"),
+     then the deployer.
    - **New feedback notes:** a file in `docs/feedback-notes/` marked `ready` that no phase
      builds yet. Before any other phase is started, a fix phase for it is planned and built.
-   - **A phase waiting for the owner:** whatever the phase can still do without the owner. If
-     nothing is left, start the next phase whose dependencies are done, or stop and tell the
-     owner what is needed.
+   - **A phase waiting for the owner:** first check each open item under **Waiting for the
+     owner** as the item says ("Waiting for the owner"). Tick off what is in place, with the
+     date. When nothing is open, the phase goes back to **in progress** (unparking it if it was
+     parked) and continues. Otherwise tell the owner in one line what is still missing, and do
+     whatever the phase can still do without it. If nothing is left, park it and start the next
+     **approved** phase whose dependencies are all **done**, or stop and tell the owner what is
+     needed.
    - **Otherwise:** a starter for the first **approved** phase whose dependencies are all
      **done**.
 5. Say in one line which phase and which step the work continues from, then run jobs until the
    phase is done. After a phase is done, the coordinator stops and tells the owner, rather than
    starting the next one.
 
-Statuses move in this order: **approved** → **in progress** (branch created) → **done** (review
-done, report written, merged and deployed). A phase blocked on something only the owner can do is
+Statuses move in this order: **approved** → **in progress** (branch created) → **ready to
+deploy** (review done, report written, branch check green; waiting for the owner's approval) →
+**done** (approved, merged, deployed, live site checked). A phase blocked on something only the owner can do is
 **waiting for the owner**, with the reason in its file. The helpers update the table and the phase
 file's Status line at each change, and commit that with the phase's work.
 
@@ -147,19 +157,22 @@ end, so no conversation grows large. What each helper does is in `phase-helpers.
 | 4. Finish: checks | Finisher | after the last item; browser tests on GitHub |
 | 4. Finish: review | Phase reviewer | once |
 | 4. Finish: fixes | Fixer | once per group of related findings |
-| 4. Finish: release | Releaser | checks again, report, branch check, merge, deploy, live check, phase done |
+| 4. Finish: release | Releaser | checks again, report, branch check, phase ready to deploy |
+| 4. Finish: approval | Coordinator | the owner approves the phase's decisions once |
+| 4. Finish: deploy | Deployer | merge, deploy, live check, phase done |
 
 **3. Stop rules.** These hold for every helper (`phase-helpers.md`, "Stop rules"):
 
-- The spec is unclear or contradicts itself: in `builds-alone`, decide and record it
-  ("Deciding without the owner"); in `owner-approves`, wait for the owner. Never pick an
-  interpretation silently.
+- The spec is unclear or contradicts itself: decide and record it ("Deciding without the
+  owner") and keep going. Never pick an interpretation silently.
 - A check still fails after 3 real attempts: stop and tell the owner what was tried; never weaken
   a check.
-- A protected check config needs a change, or something only the owner can do is needed (a
-  secret, an API key, an account, a payment, a dashboard setting): see "Waiting for the owner".
-- A new dependency or a harness change is needed: in `builds-alone`, make it and record it in
-  `open-questions.md`; in `owner-approves`, wait for the owner.
+- A protected file needs a change (WF-04): make it, write it with its reason under **For the
+  owner's approval** in the phase file, and keep going.
+- Something only the owner can do is needed (a secret, an API key, an account, a payment, a
+  dashboard setting): see "Waiting for the owner".
+- A new dependency or a harness change is needed: make it, record it ("Deciding without the
+  owner") and keep going.
 
 ### The coordinator
 
@@ -175,18 +188,24 @@ whole phase.
   |---|---|---|
   | Starter, builder, fixer, phase reviewer | Opus | medium |
   | Finisher | Sonnet | medium |
-  | Releaser | Sonnet | low |
+  | Releaser, deployer | Sonnet | low |
 
-- **The helper marker.** Before starting a builder, finisher, fixer or releaser, the coordinator
-  writes the current time (epoch ms) to `node_modules/.cache/kit/helper-running`; after the
-  helper's report, it deletes it. While the marker exists, the Stop hook leaves the helper's
-  unfinished work alone. The SubagentStop hook checks the helper's work when the helper ends.
+- **The helper marker.** Before starting any helper that runs in the background, whether or not
+  it builds a phase (a planning or harness-writing helper too), the coordinator writes the
+  current time (epoch ms) to `node_modules/.cache/kit/helper-running`; after the last running
+  helper's report, it deletes it. While the marker exists, the Stop hook leaves the helpers'
+  unfinished work alone. The SubagentStop hook checks a helper's work when the helper ends.
+  While helpers run, the coordinator waits for their reports and does not end its turn to
+  report progress to the owner.
 - **The brief** is at most about 10 lines: phase, branch, job, item or finding numbers, "read
   `kit/process/phase-helpers.md`", and anything from earlier reports the helper needs that is
-  not already in Progress.
+  not already in Progress. A helper whose job is not in `phase-helpers.md` gets, in its brief,
+  the fixed sections its report must end with (for example "Files", "Uncovered", "Proposed
+  exceptions"), each written out in full in the final report or in a scratch file it names.
 - **After each report,** it checks the result for itself with short commands: `git status
   --short`, the last commits, and the item's tick in Progress. A report that does not match
-  git is treated as **failed**.
+  git is treated as **failed**. When a report names a decision marked **hard to undo**, it sends
+  the owner a notification naming it and goes on.
 - **By result:**
   - **done:** start the next job.
   - **partial:** start a builder for the rest of the item.
@@ -194,6 +213,9 @@ whole phase.
   - **blocked:** see "Waiting for the owner".
   - **failed:** start one more helper for the same job if the report shows a fixable cause;
     otherwise stop and tell the owner.
+- **What the owner must provide, at the start.** When the starter reports items under **Waiting
+  for the owner**, the coordinator sends the owner one notification listing them, so they can be
+  set up while the phase is built. The phase does not wait for them until a step needs one.
 - **Review findings.** The coordinator writes the phase reviewer's findings into the Finish part
   of Progress, then groups related findings, one group per fixer. When at most 4 findings need
   a fix, one fixer takes them all.
@@ -205,14 +227,31 @@ whole phase.
   table in the Finish part of Progress (job, minutes, tokens, tool calls, result, from the
   helper's completion notice) and commits it on the phase branch without pushing. The
   releaser's push carries it.
-- **At the end of the phase,** after the releaser, it sends the owner a notification and stops.
+- **The owner's approval before deploy.** When the releaser reports the phase **ready to
+  deploy**, the coordinator reads the **For the owner's approval** section of the phase file
+  (the items not yet approved) and the output of `npm run protected`.
+  - If both are empty, there is nothing to approve: it starts the deployer.
+  - Otherwise it sends the owner a notification and one message: one line per item (what was
+    decided, the options, why, where it shows up), **hard to undo** items first, then the
+    changed protected files. Then it runs
+    `node kit/tools/protection/approveProtectedTool.ts --phase NN`, and Claude Code asks the
+    owner once.
+  - **Approved:** it commits `kit-approved.json`, with any helper log rows, and nothing else
+    (`KIT: Owner approved phase NN`), pushes, and starts the deployer. That commit changes
+    nothing the checks test, so no check runs again.
+  - **Not approved:** it asks the owner which items to change and how, writes each answer under
+    its item, sets the phase back to **in progress**, and runs a fixer for them and then the
+    releaser again. The next approval lists only what changed since.
+  - Helpers never run the approval command.
+- **At the end of the phase,** after the deployer, it sends the owner a notification and stops.
 
 ## Deciding without the owner
 
-In build mode `builds-alone`, Claude decides what the rules would otherwise send to the owner.
-Each such question goes into `open-questions.md` the moment it comes up: the question, where it
-came from, the options, the solution chosen and why, and where it was implemented (spec rule,
-commit, phase). Claude then implements the solution and keeps going. Everyday choices, tool
+Claude decides what the rules would otherwise send to the owner (WF-19). Each such question goes
+into `open-questions.md` the moment it comes up: the question, where it came from, the options,
+the solution chosen and why, and where it was implemented (spec rule, commit, phase). It also
+goes, as one line, under **For the owner's approval** in the phase file. Claude then implements
+the solution and keeps going. Everyday choices, tool
 quirks and platform problems do not go there; they go into commit messages, Progress notes or
 `proposed-rules.md`.
 
@@ -227,10 +266,14 @@ quirks and platform problems do not go there; they go into commit messages, Prog
   with what it is for and its client bundle size (WF-09).
 - **Platform configuration** within the project's modules' limits (for `cloudflare`, the Free
   plan).
+- **Protected files** (WF-04), each with its reason.
+- **Hard to undo.** Prefer the option that is easy to undo. A migration or another change to
+  stored data or a saved format, a paid platform feature, or a large change to what the product
+  does is marked **hard to undo** in its line, and the owner gets a notification when it is made.
 - **Rule lessons:** proposed rules go to `docs/plan/proposed-rules.md`, tagged (WF-12).
 
-The owner reviews `open-questions.md` and the phase reports when version 1 is done. In
-`owner-approves`, each of these points is asked instead, and the phase waits for the answer.
+The owner approves these at the end of each phase, before its deploy ("The owner's approval
+before deploy").
 
 ## Waiting for the owner
 
@@ -238,24 +281,54 @@ Claude stops and asks only for:
 
 - Anything only the owner can do: secrets, API keys, accounts with outside services, payments,
   settings in the platform or GitHub dashboards, inviting testers.
-- A change to a protected check config or to `kit/` (WF-04). Claude never changes them.
 - A check that still fails after 3 real attempts.
 - A platform feature outside the project's cost limits.
-- In `owner-approves`, the points in "Deciding without the owner".
+
+Decisions and protected changes never stop a phase: the owner approves them before the deploy
+(WF-19). Claude never changes `kit/` outside a kit sync.
 
 Claude writes what it needs under **Waiting for the owner** in the phase file, marks the phase
 **waiting for the owner** if it cannot finish without it, sends the owner a notification, and
 continues with any work that does not depend on the answer.
 
+- **Ask early.** The starter lists everything only the owner can provide that the phase will
+  need (from its Builds items and the modules' `MODULE.md` "Project setup"), so the owner hears
+  of it when the phase starts, not when the work reaches it.
+- **Each item says** what is needed, where it goes, the exact steps for the owner (commands for
+  the `!` prompt follow WF-17), and how Claude checks it is in place: a read-only command that
+  shows it exists without showing its value (`npx wrangler secret list`, `gh secret list`), or
+  "the owner says so" when nothing can show it. Claude never asks for, prints or stores a
+  secret's value.
+- **Checked, not assumed.** On "continue", the coordinator runs each open item's check before
+  the phase goes back to **in progress**.
+- **Parking a phase.** When nothing in a waiting phase can go on, the coordinator has a helper
+  commit what passes on the phase branch, push it, write "Parked (date): waiting for …" in
+  Progress, and switch to master. A parked phase is not done, so a phase that depends on it never
+  starts; another phase starts from master only when all its dependencies are done. When the
+  phase continues, the helper checks out its branch and merges master into it first if master
+  has moved.
+
 ## How scenarios, invariants and budgets are tracked
 
-- `harness/required.yaml` lists the scenarios, invariants and budgets that must pass. Names leave
-  it only with the owner's approval (TE-04).
-- Each phase file names exactly which scenarios it adds, by file and number, decided when the
-  phase is planned, not during it.
+- `harness/required.yaml` lists every scenario, invariant and budget, from the moment it is
+  written; `npm run harness:check` reports any that is missing. Names leave it only with the
+  owner's approval (TE-04).
+- **What** must pass is the list; **when** comes from the plan. An entry, or a whole scenario
+  file, names the phase that builds it (`phase: "07"`, quoted). The entries of a phase are
+  written when the phase is planned, not during it, so the coverage check sees them at once.
+- The kit's runner (`kit/tools/harness-runner/`) takes what must pass now from the list and the
+  phase table:
+
+  | Entry's phase | Ordinary run | Phase-end run |
+  |---|---|---|
+  | none, **done**, or not in the phase table | must pass | must pass |
+  | **in progress**, **ready to deploy** or **waiting for the owner** | run and reported | must pass |
+  | any other | "not yet" or "passes, not yet required" | same |
+
+  A phase-end run sets `KIT_HARNESS_RUN=phase-end` (`npm run harness:phase-end`): the
+  finisher's and releaser's runs and the checks on GitHub. When every phase is done, everything must pass; after version 1, a fix
+  phase's new entries carry its number in the same way.
+- "Not yet" for an entry of a later phase is the only allowed form of skipping. Moving an entry
+  to a later phase is weakening it (TE-04).
 - The runner fails if a name on the list does not exist, so a renamed scenario cannot drop out
   silently.
-- Until the last phase, scenarios not yet required run and show in `harness/report.html` as "not
-  yet" or "passes, not yet required", and do not fail the check. This is the only allowed form of
-  skipping. By the end of version 1, every scenario, invariant and budget is on the list, and
-  `npm run harness:check` reports any that is not.

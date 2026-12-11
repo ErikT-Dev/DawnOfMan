@@ -6,8 +6,8 @@ product is built; it only describes what it does.
 
 ## Who owns what
 
-- The owner owns everything in `harness/`. In build mode `builds-alone` Claude may change it on
-  the record (WF-05); in `owner-approves` only the owner does.
+- The owner owns everything in `harness/`. Claude may change it on the record (WF-05); the owner
+  approves each change with its phase, before the phase deploys (WF-19).
 - Claude may always propose new scenario files in `scenarios/proposed/`, for the owner to accept
   or reject. Accepted scenarios move out of `proposed/`.
 - Generated output (`coverage.md`, `report.html`, `screens/`) is written by the tools, never by
@@ -449,7 +449,7 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 - two scenarios in one file have the same name
 - a scenario covers a rule that does not exist
 - a scenario, invariant or budget is not on `required.yaml`, or `required.yaml` names one that
-  does not exist
+  does not exist, or names a phase that is not in the phase table
 - a rule has no scenario and no approved exception
 - a project check in `tools/harness-check/PROJECT_HARNESS_CHECKS.ts` finds a problem
 
@@ -461,16 +461,59 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 - `invariants`: ids from `invariants.yaml`
 - `budgets`: ids from `budgets.yaml`
 
-Names leave the list only with the owner's approval.
+Every scenario, invariant and budget is on the list from the moment it is written. An entry may
+name the plan phase that makes it pass, as a quoted phase number from the phase table in
+`docs/plan/README.md`; an entry without one must always pass:
+
+```yaml
+scenarios:
+  combat:
+    phase: "05"
+    names:
+      - "A warrior attacks a unit on a neighbouring hex"
+      - { name: "A hunt fails", phase: "06" }
+invariants:
+  - { id: unit-limits, phase: "05" }
+budgets: []
+```
+
+What must pass now follows from each entry's phase and that phase's status
+(`kit/process/plan.md`, "How scenarios, invariants and budgets are tracked"). Names leave the
+list, and entries move to a later phase, only with the owner's approval.
 
 ## What passing means
 
 Dawn of Man passes the harness when all of these are true:
 
 0. `npm run harness:check` reports no problems.
-1. Every scenario in `scenarios/` passes. Scenarios in `scenarios/proposed/` are run and reported
-   but do not count until the owner accepts them.
-2. Every invariant in `invariants.yaml` holds.
-3. Every budget in `budgets.yaml` is met.
+1. Every scenario in `scenarios/` that is required now passes; when every phase is done, that
+   is every scenario. Scenarios in `scenarios/proposed/` do not count until the owner accepts
+   them.
+2. Every invariant that is required now holds.
+3. Every budget that is required now is met.
 4. Every rule in the spec is covered by at least one scenario, or is marked by the owner as
    checked another way.
+
+## The harness runner
+
+`npm run harness` runs everything and writes `report.html`; `npm run harness:phase-end` does
+the same as a phase-end run (`KIT_HARNESS_RUN=phase-end`), which also requires the phase in
+progress. Both run the command in `kit.json` `harness.command`, usually a test file that calls
+the kit's runner (`kit/tools/harness-runner/runHarness.ts`) and expects no problems.
+
+The kit's runner reads the scenarios, takes what must pass now from `required.yaml` and the
+phase table, runs each scenario through the first driver that handles all of its fields and
+steps, and judges and reports the result. The project gives it, in one `HarnessSetup`:
+
+- **Drivers:** each names the `given` and `then` fields and the steps it handles, and starts a
+  session that runs the steps and reads the results. A scenario no driver can run yet is "not
+  yet", with what is missing.
+- **Budget limits:** the number each measured budget must not exceed, and the budgets checked
+  by another tool (with where).
+- **Steady budgets:** wall-clock budgets measured over repeated rounds, keeping each sample's
+  fastest value (TE-09).
+- **Project checks:** a function that runs the simulator and any other checks, and returns the
+  invariants it checked, its budget measurements, its problems and extra report sections.
+
+A required invariant or budget without a check, a required scenario that cannot run yet, and
+anything that fails is a problem.

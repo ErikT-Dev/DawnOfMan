@@ -52,6 +52,14 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - A browser test with a shortened clock shows a turn ending by itself and the next player's
   turn starting, in two windows.
 
+## For the owner's approval
+
+Written by the helpers.
+
+## Waiting for the owner
+
+Written by the starter.
+
 ## Progress
 
 Written by the starter.

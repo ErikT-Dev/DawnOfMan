@@ -52,6 +52,14 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Every site rule in `accounts.md`, `rooms.md`, `saving.md` and `history.md` is covered by a
   required scenario that passes.
 
+## For the owner's approval
+
+Written by the helpers.
+
+## Waiting for the owner
+
+Written by the starter.
+
 ## Progress
 
 Written by the starter.

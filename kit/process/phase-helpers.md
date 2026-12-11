@@ -71,13 +71,17 @@ continues from there more cheaply and more reliably than you can.
 
 ### Stop rules
 These are the plan's stop rules (`plan.md`, "How a phase is built"), applied to you:
-- **The spec is unclear or contradicts itself:** in build mode `builds-alone`, decide and record
-  it as "Deciding without the owner" in `plan.md` describes, then keep going. In
-  `owner-approves`, write the question under **Waiting for the owner** and end with **blocked**.
+- **The spec is unclear or contradicts itself, or a dependency, harness change or platform
+  setting is needed:** decide and record it as "Deciding without the owner" in `plan.md`
+  describes, including its line under **For the owner's approval**, then keep going (WF-19).
+  Mark a decision that is hard to undo **hard to undo**, there and in your report.
 - **A check still fails after 3 real attempts:** stop with result **failed**, saying what you
   tried. Never weaken a check.
-- **Something only the owner can do is needed** ("Waiting for the owner" in `plan.md`):
-  write it under **Waiting for the owner** in the phase file, then end with result **blocked**.
+- **A protected file needs a change** (WF-04): make it, write it with its reason under **For
+  the owner's approval** in the phase file, and keep going. Never run the approval command.
+- **Something only the owner can do is needed** ("Waiting for the owner" in `plan.md`): if it
+  is not listed yet, write it under **Waiting for the owner** in the phase file, as that section
+  describes. Commit what passes, then end with result **blocked**.
 
 ### Your report
 Your final message is all the coordinator reads. Keep it under 15 lines, in this form:
@@ -89,10 +93,15 @@ Commits: <short hash> <subject>, one per line, or none
 Checks: what you ran last and whether it passed
 Uncommitted changes: none | what and why
 Differs from the phase file: ... or nothing
-Decisions recorded: <open-questions entries>, or none
+Decisions recorded: <open-questions entries, any hard to undo named first>, or none
 For later items: anything the next helpers must know, also written into Progress
 Needs the owner: ... or nothing
 ```
+
+Write every finding out in this final message, or in a file in your scratchpad that the report
+names. A finding written earlier in your work and not repeated here counts as not reported:
+never write "see above". When the brief names other sections for your report, end it with
+those, each in full.
 
 ## Jobs
 
@@ -102,7 +111,10 @@ For a phase whose status is **approved** and whose dependencies are **done**.
    phase table of `docs/plan/README.md` and on the phase file's Status line.
 2. Read the phase file, `decisions.md`, every spec rule under Covers, and the phase's scenarios.
 3. List anything unclear or contradictory in the spec, and any open decision the phase needs.
-   Settle each as the build mode allows before building.
+   Settle each as "Deciding without the owner" in `plan.md` describes before building.
+   List under **Waiting for the owner** everything only the owner can provide that the phase
+   will need (secrets, API keys, accounts, dashboard settings), each with the steps and the check
+   "Waiting for the owner" in `plan.md` describes, and name them in your report.
 4. Turn the Builds items into a **Progress** checklist at the end of the phase file. Split an
    item that is too large for one builder (more than about three commits) into numbered parts.
    Mark each item **small** (about one commit, or documents only) or **large**, so the
@@ -131,8 +143,8 @@ One Progress item, or the rest of a partial one.
 
 ### Finisher
 After the last Progress item, before the review.
-1. Add the phase's scenarios to `harness/required.yaml` in one edit (`HARNESS:` commit).
-2. Run the full `npm run check` and `npm run harness` locally.
+1. Check that every entry the phase builds carries its phase in `harness/required.yaml`.
+2. Run the full `npm run check` and `npm run harness:phase-end` locally.
 3. Push the branch and wait for its GitHub check. Do not run the whole browser suite locally. If
    a job fails, read its log; rerun the failed jobs once (`gh run rerun <id> --failed`) only if
    the failure looks like a time-out rather than a wrong result. A failure that stays is a
@@ -160,24 +172,35 @@ One group of related review findings, named by number.
 
 ### Releaser
 After the fixes (or after the review, when nothing needed fixing).
-1. Run the full `npm run check` and `npm run harness` locally if any code or harness changed
-   since the finisher's run.
+1. Run the full `npm run check` and `npm run harness:phase-end` locally if any code or harness
+   changed since the finisher's run.
 2. Write the phase report under **Report** at the end of the phase file: what was built, what
    to try, differences from the phase file, decisions made, the review's findings and what
-   happened to each. Commit it together with any other notes before the one push whose branch
-   check the merge waits for. Every push starts a full branch check, so do not push notes on
-   their own between that push and the merge.
+   happened to each. Set the phase to **ready to deploy** in the phase table and on the phase
+   file's Status line. Commit both together with any other notes before the one push whose
+   branch check the deploy relies on. Every push starts a full branch check, so do not push
+   anything after it.
 3. Wait for that branch check, as the finisher's step 3 describes. A failure that stays after
-   one rerun goes back to a fixer: write it under Finish and end with result **partial**.
-4. In build mode `owner-approves`, stop here with result **blocked** until the owner approves
-   the merge. Then merge and deploy as `kit/process/release.md` describes (added by the
-   project's deploy module). Without one: on master, `git merge --no-ff phase-NN-name` and
-   `git push`.
-5. Check that it really deployed: the deploy run's conclusion and the live site's own content,
+   one rerun goes back to a fixer: write it under Finish, set the phase back to **in progress**,
+   commit without pushing, and end with result **partial**.
+4. Report **done**. The coordinator now asks the owner for approval (`plan.md`, "The owner's
+   approval before deploy").
+
+### Deployer
+After the owner's approval: the last commit on the phase branch is `KIT: Owner approved phase
+NN`, or nothing needed approval.
+1. Run `node kit/tools/protection/verifyProtectedTool.ts --required`. If it fails, end with
+   result **blocked** ("Needs the owner: approval of protected changes"); nothing merges without
+   the owner's approval (WF-04).
+2. Merge and deploy as `kit/process/release.md` describes (added by the project's deploy
+   module). Without one: on master, `git merge --no-ff phase-NN-name` and `git push`.
+3. Check that it really deployed: the deploy run's conclusion and the live site's own content,
    not only a watch command's exit code. Check that the live site works, including anything the
    phase file says to try.
-6. If the deploy fails, fix it on the phase branch and merge again; roll back if the live site
-   is broken and the fix is not quick.
-7. Mark the phase **done** in the phase table and the phase file, commit on master, push, and
-   report. For a fix phase, in the same commit, rename its note in `docs/feedback-notes/` from
-   `ready` to `deployed` (`git mv`), the only change Claude ever makes there.
+4. If the deploy fails, fix it on the phase branch and merge again; roll back if the live site
+   is broken and the fix is not quick. A fix after the approval is itself a decision: list it
+   under **For the owner's approval** and tell the coordinator under "Needs the owner".
+5. Mark the phase **done** in the phase table and the phase file, mark each item under **For the
+   owner's approval** "approved (date)", commit on master, push, and report. For a fix phase, in
+   the same commit, rename its note in `docs/feedback-notes/` from `ready` to `deployed`
+   (`git mv`), the only change Claude ever makes there.

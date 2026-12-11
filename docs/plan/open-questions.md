@@ -500,3 +500,22 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `harness/scenarios/` (41 files), `harness/required.yaml`,
   `harness/coverage-exceptions.yaml`, `harness/HARNESS.md` (`cannot_exhaust`), `kit.json`
   (`harness.ruleSpecs`).
+
+## Q23. The kit sync to 2.1.0: phases in `required.yaml`, and the runner from the kit
+
+- **From:** the kit sync from 0.5.0 to 2.1.0 (2026-12-11).
+- **Question:** kit 1.0.0 moves "what must pass now" into `required.yaml` (an entry or a whole
+  scenario file names its phase) and kit 2.0.0 ships the harness runner, while Q21 had the
+  project's own runner read the phase files. Kit 2.0.0 also removes the build modes.
+- **Solution:** Q21's split of entries between phases stays as it was; it is now written into
+  `required.yaml`. Each scenario file carries the phase its phase file names, and each invariant
+  and budget the phase whose "Measured from this phase" names it first (`emails-per-day` in 09,
+  where it starts to be measured; `awake-seconds-per-action` in 08). Phase 01 wires in the kit's
+  runner with this project's drivers and checks instead of building one; "full mode" is now the
+  kit's phase-end run (`npm run harness:phase-end`). An entry of phase 01 (`check-time`,
+  `initial-download`) must pass in phase 01's phase-end runs. The build mode is gone: Claude
+  decides on the record and the owner approves each phase's decisions and protected changes once
+  before it deploys (WF-19).
+- **Where:** `harness/required.yaml`, `harness/HARNESS.md`, `docs/plan/README.md` ("How scenarios
+  become required"), phase 01 items 3 and 5, phase 15's exit criteria, every phase file's **For
+  the owner's approval** and **Waiting for the owner**.
