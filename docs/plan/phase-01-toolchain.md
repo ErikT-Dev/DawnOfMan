@@ -314,6 +314,14 @@ For the owner's approval; each changed protected file too (WF-04).
 
 Written by the finisher, the coordinator and the fixers.
 
+#### Finisher results
+
+- `harness/required.yaml`: `initial-download` and `check-time` carry phase "01"; no other entry is of this phase.
+- Local `npm run check` green (0.61 minutes, 68.5 KB of 200 KB) and `npm run harness:phase-end` green.
+- Branch check run 48780067446 (commit ad65e0d, the last code commit; the later commits change only `docs/` and start no run): success, jobs check and browser-tests.
+- Screenshots: that run uploaded no artifact, so they were taken locally (nothing on port 8787, `npx playwright test e2e/firstPage.spec.ts --workers=2`, 6 passed) into `harness/screens/firstPage.spec.ts/` at all three sizes.
+- `docs/enforcement.md` already lists every check that applies; no change.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
