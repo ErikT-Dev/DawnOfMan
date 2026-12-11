@@ -695,8 +695,18 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   3. **Checked elsewhere.** `check-time` and `initial-download` are listed in the
      `HarnessSetup`'s `budgetsCheckedElsewhere`, so a phase-end run shows them as "checked
      elsewhere" rather than "no check yet".
+  4. **The steps stay in the `check` script (review finding F1).** The kit's protection tool
+     tracks the scripts it reaches through `npm run X` in `check`; with the steps in a list
+     inside the launcher it reached none of them. `check` now names every step itself
+     (`node tools/check/checkTool.ts "npm run protected" "npm run typecheck" ...`) and the
+     launcher runs its arguments in order; `tools/check/CHECK_STEPS.ts` is gone. `kit.json`
+     `protectedPaths` gains `tools/check/`, `tools/harness/` and `vitest.harness.config.ts`, the
+     project's own check scripts and the harness's config, which `npm run check` runs. Options:
+     keep the list in the launcher and protect only its folder (the scripts it calls, such as
+     `lint`, would still change unseen). Why: every step and the code that runs it is protected
+     again (WF-04); `npm run protected` lists them.
 - **Where:** `tools/check/`, `tools/harness/createHarnessSetup.ts`,
-  `tools/harness/runProjectChecks.ts`, `package.json` (`check`).
+  `tools/harness/runProjectChecks.ts`, `package.json` (`check`), `kit.json` (`protectedPaths`).
 
 ## Q30. The first page and its browser test (phase 01, item 4)
 
@@ -725,8 +735,14 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      No alternative: the `desktop-web` module's browser tests are built on them.
   5. **Protected file and scripts.** New `playwright.config.ts`, the kit's starter as it stands.
      `package.json` gains `dev` (`vite build && wrangler dev`, the `cloudflare` module's) and
-     `e2e` (`playwright test --pass-with-no-tests`); neither is in `npm run check`, the branch
-     check runs the browser tests (item 5).
+     `e2e` (`playwright test`); neither is in `npm run check`, the branch check runs the browser
+     tests (item 5). `e2e` first carried `--pass-with-no-tests`; review finding F2 removed it,
+     because a missing or misnamed spec file then turned the browser tests green with nothing
+     run (WF-06, TE-04).
+  6. **Screenshots start no branch check (review finding F3).** `check.yml` ignores pushes that
+     change only `harness/screens/**`, as `deploy.yml` already does: the screenshots are taken
+     from a run, and committing them changes nothing a check tests. Options: a full branch check
+     for every screenshot commit. Why: it spends GitHub minutes on a run that tests nothing new.
 - **Where:** `src/client/`, `e2e/`, `playwright.config.ts`, `package.json`.
 
 ## Q31. The project's own Cloudflare account (phase 01)

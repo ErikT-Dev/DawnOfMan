@@ -36,6 +36,7 @@ List each rule (by id) whose check does not exist yet, and the phase that adds i
 
 | Rule | Check still missing | Phase |
 |------|---------------------|-------|
+| TS-01, AR-01 | the engine type check (`tsc -p tsconfig.engine.json` in `typecheck`, `tsconfig.engine.json` in ESLint), wired in with the first file in `src/rules/`, `src/bots/` or `src/shared/` (Q25.2) | 02 |
 | MP-08 | the simulator's invariant checks over seeded bot games | 02 |
 | MP-09 | the leak test on every server-to-client message | 02 |
 | MP-10, AR-08 | hostile client scenarios and the intent schemas | 02 |

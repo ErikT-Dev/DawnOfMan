@@ -82,3 +82,12 @@ wants that, so it is a choice, not a default. `wrangler login` cannot
 create API tokens, so one token stays with the owner; a token with fixed rights limits what a
 leaked copy can do, where a token-making token could make tokens with any rights.
 **Enforced by:** the `new-project` skill's setup question and steps · judgment.
+
+### Name every check step in the `check` script (`core`)
+The `check` script in `package.json` names every step it runs as `npm run <step>`, even when a
+launcher runs them (`node tools/check/checkTool.ts "npm run lint" ...`). A project's own check
+scripts and the configs they read go into `kit.json` `protectedPaths`. The protection tool
+(`checkScriptsOf`) follows only `npm run` in the scripts' text; it cannot see inside a launcher.
+**Why:** a check timer kept its steps in a list inside its own file, and every check script
+dropped out of WF-04 protection unseen; only the phase review noticed.
+**Enforced by:** `kit/tools/protection/checkScriptsOf.ts` · the phase review.

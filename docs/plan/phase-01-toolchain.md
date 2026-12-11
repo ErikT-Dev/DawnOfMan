@@ -150,6 +150,18 @@ Written by the helpers.
   address `wrangler deploy` prints; `package.json` gains `deploy`; `deploy.yml` carries the
   project's own account id (Q31). Other option for the live check: a text named per phase in
   the workflow. Shows up in the GitHub runs.
+- Q29.4 (review finding F1): protected changes: `package.json` `check` names every step itself
+  (`node tools/check/checkTool.ts "npm run protected" ... "npm run size"`), the launcher runs its
+  arguments, and `tools/check/CHECK_STEPS.ts` is deleted, so the protection tool tracks every
+  check script again; `kit.json` `protectedPaths` gains `tools/check/`, `tools/harness/` and
+  `vitest.harness.config.ts`. Other option: protect only the launcher's folder (the scripts it
+  calls would still change unseen). Shows up in `npm run protected`.
+- Q30.5 (review finding F2): `package.json` `e2e` is `playwright test`, without
+  `--pass-with-no-tests`, so a missing spec file fails the browser tests. Shows up in the
+  browser-tests job.
+- Q30.6 (review finding F3): protected change: `check.yml` ignores pushes that change only
+  `harness/screens/**`, as `deploy.yml` does. Other option: a branch check for every
+  screenshot commit. Shows up in the GitHub runs.
 
 ## Waiting for the owner
 
@@ -273,7 +285,8 @@ For the owner's approval; each changed protected file too (WF-04).
   `tools/check/CHECK_STEPS.ts` (Q29). The harness shows the values of the last green check
   (`node_modules/.cache/check/measurements.json`): now 0.53 minutes and 67.67 KB. A phase-end
   run passes. For later items: a new check step goes into `CHECK_STEPS`, not into the `check`
-  script.
+  script. Changed by review finding F1: `CHECK_STEPS` is gone; a new check step goes into the
+  `check` script as one more `"npm run <step>"` argument of the launcher (Q29.4).
 - [x] **4 First page and its browser test** (large). The client shows "Dawn of Man" as its
   heading from 1280 pixels wide and, under 1280, only the larger-screen message (Q24.2, UI1.1,
   UI1.2); the Worker serves it. Copy `playwright.config.ts`, `e2e/test.ts` from the kit's
@@ -319,14 +332,14 @@ Written by the finisher, the coordinator and the fixers.
 - `harness/required.yaml`: `initial-download` and `check-time` carry phase "01"; no other entry is of this phase.
 - Local `npm run check` green (0.61 minutes, 68.5 KB of 200 KB) and `npm run harness:phase-end` green.
 - Branch check run 48780067446 (commit ad65e0d, the last code commit; the later commits change only `docs/` and start no run): success, jobs check and browser-tests.
-- Screenshots: that run uploaded no artifact, so they were taken locally (nothing on port 8787, `npx playwright test e2e/firstPage.spec.ts --workers=2`, 6 passed) into `harness/screens/firstPage.spec.ts/` at all three sizes.
+- Screenshots: that run uploaded no artifact (GitHub's artifact storage quota for the account was used up; the uploads are `continue-on-error`, so the jobs stayed green, CF-09), so they were taken locally (nothing on port 8787, `npx playwright test e2e/firstPage.spec.ts --workers=2`, 6 passed) into `harness/screens/firstPage.spec.ts/` at all three sizes.
 - `docs/enforcement.md` already lists every check that applies; no change.
 
 #### Review findings
 
 From the phase reviewer (2026-12-11), at fd2b739. Verdict: ready after fixes.
 
-- [ ] **F1 (blocker).** The `check` launcher takes the check scripts out of WF-04 protection:
+- [x] **F1 (blocker).** The `check` launcher takes the check scripts out of WF-04 protection:
   `kit/tools/protection/checkScriptsOf.ts` follows `npm run X` in the `check` script, which now
   holds only `node tools/check/checkTool.ts`, so `typecheck`, `lint`, `arch`, `unused`, `dupes`,
   `secrets`, `harness`, `harness:check`, `test` and `size` can change unseen. `tools/check/`,
@@ -334,21 +347,42 @@ From the phase reviewer (2026-12-11), at fd2b739. Verdict: ready after fixes.
   in the `check` script itself (the launcher runs its arguments), add those paths to `kit.json`
   `protectedPaths`, record both under Q29 and For the owner's approval, and propose a `core`
   rule: the kit's tracker cannot follow a launcher script.
-- [ ] **F2.** `e2e` is `playwright test --pass-with-no-tests`: a missing or misnamed spec file
+  Fixed: `check` names every step as an argument of the launcher (`node tools/check/checkTool.ts
+  "npm run protected" ... "npm run size"`), `CHECK_STEPS.ts` is gone, and `kit.json`
+  `protectedPaths` holds `tools/check/`, `tools/harness/` and `vitest.harness.config.ts`.
+  `checkScriptsOf` now reaches `arch check dupes harness harness:check lint protected secrets
+  size test typecheck typegen unused`, and `npm run protected` lists every file in
+  `tools/check/` and `tools/harness/` and `vitest.harness.config.ts` as waiting for approval
+  (Q29.4, a `core` proposal in `proposed-rules.md`).
+- [x] **F2.** `e2e` is `playwright test --pass-with-no-tests`: a missing or misnamed spec file
   turns the browser-tests job green with nothing run (WF-06, TE-04). Fix: drop the flag; update
   Q30.5.
-- [ ] **F3.** Finisher results say the later commits changed only `docs/` and started no run;
+  Fixed: `e2e` is `playwright test` (Q30.5).
+- [x] **F3.** Finisher results say the later commits changed only `docs/` and started no run;
   ed6698b added `harness/screens/` PNGs and started Check run 48780642272 (WF-02). Fix: record
   that run and its result; optionally add `harness/screens/**` to `check.yml` `paths-ignore`
   (protected; record it).
-- [ ] **F4 (note).** Run 48780067446 uploaded no artifacts: GitHub's artifact storage quota was
+  Answered: run 48780642272 (ed6698b) was cancelled by the next push (the workflow cancels
+  older runs of a branch), so it has no result. `check.yml` now ignores screenshot-only pushes
+  (Q30.6). The fixer's push (cba6472) started Check run 48781621105: success, jobs check and browser-tests (the browser tests ran without `--pass-with-no-tests`).
+- [x] **F4 (note).** Run 48780067446 uploaded no artifacts: GitHub's artifact storage quota was
   hit; `continue-on-error` kept the jobs green, as CF-09 intends. Fix: write the cause into the
   Finish note; optionally shorter retention or uploads only on failure.
-- [ ] **F5.** `docs/enforcement.md` does not say the engine type check (Q25.2) is not wired in
+  Answered: the cause is written into the Finisher results above. Retention is unchanged (reports
+  and traces 3 days, screenshots 7): the finisher copies the screenshots soon after the run,
+  but the quota is shared by every repository of the GitHub account (CF-02, CF-09), so shorter
+  retention here would not clearly avoid it; uploads stay `continue-on-error`.
+- [x] **F5.** `docs/enforcement.md` does not say the engine type check (Q25.2) is not wired in
   yet. Fix: add it to the "not yet" table, for phase 02.
-- [ ] **F6 (note).** The harness report shows `check-time` and `initial-download` from the last
+  Fixed: `docs/enforcement.md` lists the engine type check (TS-01, AR-01) as missing until
+  phase 02 (Q25.2).
+- [x] **F6 (note).** The harness report shows `check-time` and `initial-download` from the last
   green local check and none on GitHub (Q29.2). Fix: none required; say it in the phase report,
   or regenerate the report after `size`.
+  Answered: by design (Q29.2): the harness runs inside the check before the client is built,
+  so the report shows the values of the last green local check, and on GitHub, where nothing
+  was saved before, none; the timer and size-limit still check both budgets in every run. The
+  releaser says so in the phase report.
 
 #### Helper log
 
