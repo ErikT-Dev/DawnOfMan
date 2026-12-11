@@ -269,6 +269,7 @@ Written by the finisher, the coordinator and the fixers.
 | Builder 1.1 | 6 | 108,955 | 36 | done |
 | Builder 1.2 | 3 | 89,556 | 20 | done |
 | Builder 2 | 2 | 81,317 | 15 | done |
+| Builder 3.1 | 6 | 123,943 | 42 | done |
 
 ## Report
 
