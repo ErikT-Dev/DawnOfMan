@@ -51,3 +51,12 @@ in the helper's work and not repeated in the final report counts as not reported
 **Why:** several helpers' final reports said their proposals were "above", and the coordinator
 saw only the final summary, so each helper had to be asked again.
 **Enforced by:** `kit/process/phase-helpers.md` · judgment.
+
+### The shell guard blocks the deploy workflow's own changes (`core`)
+`guardShellCommands` denies any shell command whose text names the approval file, so a kit sync
+cannot apply the cloudflare module's workflow changes (`paths-ignore` and the already-tested
+step both name it) from the shell, and the file tools may not touch `.github/` either without
+the owner. The kit sync should say how the workflow changes are applied: by the owner, or by a
+copy of the kit's starter workflows fitted to the project.
+**Why:** the sync to 2.1.0 stopped at the workflows until the owner applied them.
+**Enforced by:** `kit/tools/hooks/guardShellCommands.ts` · `kit-sync` skill.
