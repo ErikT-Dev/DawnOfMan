@@ -618,3 +618,20 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `package.json` (`build`, `size` last in `check`, `tsc -p tsconfig.client.json` in
   `typecheck`), `vite.config.ts`, `index.html`, `src/client/`, `.size-limit.js`,
   `tsconfig.json`, `eslint.config.js`, `vitest.config.ts`.
+
+## Q27. The layer checks (phase 01, item 2)
+
+- **From:** building phase 01, Progress item 2 (2026-12-11).
+- **Questions and solutions:**
+  1. **Dependency.** Dev dependency `dependency-cruiser` 18.9.0 (2026-11-22: the layer check of
+     AR-01, `npm run arch`), the newest release at least 14 days old (18.9.1 is from
+     2026-12-08), pinned. 0 KB in the client bundle. Without it: no check that a layer imports
+     only what AR-01 allows.
+  2. **Where it runs.** `arch` (`depcruise src`, with `.dependency-cruiser.cjs` as kept from the
+     module) runs in `check` right after `lint`. The AR-02 purity rules come unchanged from the
+     kit's `multiplayerConfig` ESLint part, which already applies to `src/rules/**/*.ts`.
+  3. **Tried on a scratch branch, never committed:** a `src/client/` file importing from
+     `src/rules/` made `npm run check` fail at `arch`
+     (`client-imports-only-shared-and-hosts`), and a `Math.random()` in `src/rules/` made it fail
+     at `lint` (`no-restricted-properties`), each on its own.
+- **Where:** `package.json` (`arch`, `check`), `package-lock.json`.

@@ -112,6 +112,9 @@ Written by the helpers.
   `check` ends with `size`; `tsconfig.json` gains the DOM libraries, JSX, the Vite types and
   `e2e`; `eslint.config.js` reads `src/client/` with `tsconfig.client.json`;
   `vitest.config.ts` has the `client` project (jsdom).
+- Q27: dev dependency `dependency-cruiser` 18.9.0, the newest release at least 14 days old,
+  0 KB in the client bundle; protected change: `package.json` gains the `arch` script
+  (`depcruise src`), run in `check` after `lint`. Shows up in `package.json`.
 
 ## Waiting for the owner
 
@@ -188,11 +191,16 @@ For the owner's approval; each changed protected file too (WF-04).
   For later items: `npm run size` (last in `check`) runs `vite build` into `dist/client` with
   a manifest; `.size-limit.js` follows the entry's imports, so a lazily loaded screen stays out
   of `initial-download`. Item 4 changes `App` (and its test) for the narrow-screen message.
-- [ ] **2 Layer checks** (small). `arch` script (`depcruise src`) in `check` after `lint`, with
+- [x] **2 Layer checks** (small). `arch` script (`depcruise src`) in `check` after `lint`, with
   `dependency-cruiser` and `.dependency-cruiser.cjs` as kept (AR-01). The AR-02 purity rules
   are already in `kit/eslint/multiplayerConfig.js`; check they apply to `src/rules/`. Try on a
   scratch branch, never committed (exit criteria): a `client` → `rules` import and a
   `Math.random()` in `src/rules/` each turn `npm run check` red. Record the result in this note.
+  Done (2026-12-11). `dependency-cruiser` 18.9.0 added (Q27). `.dependency-cruiser.cjs` and the
+  kit's `multiplayerConfig` purity rules needed no change. Tried on a scratch branch, never
+  committed: a `src/client/` file importing `src/rules/` failed `npm run check` at `arch`
+  (`client-imports-only-shared-and-hosts`); a `Math.random()` in `src/rules/` failed it at
+  `lint` (`no-restricted-properties`), each on its own.
 - [ ] **3.1 Harness runner wired in** (large). `tools/harness/` (Q24.4): the project's
   `HarnessSetup` for `kit/tools/harness-runner/runHarness.ts` (`harness/HARNESS.md`, "The
   harness runner"), a game driver (against the engine) and a site driver (against the server,
