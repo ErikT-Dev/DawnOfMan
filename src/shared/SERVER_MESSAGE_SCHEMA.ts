@@ -1,4 +1,5 @@
 import * as v from "valibot";
+import { ACTION_ID_SCHEMA } from "./ACTION_ID_SCHEMA";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "./LAND_TYPES";
 import { REASON_CODES } from "./REASON_CODES";
@@ -7,8 +8,6 @@ import type { ServerMessage } from "./ServerMessage";
 import { UNIT_KINDS } from "./UNIT_KINDS";
 
 const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
-
-const ACTION_ID_SCHEMA = v.pipe(v.string(), v.minLength(1), v.brand("ActionId"));
 
 const UNIT_VIEW_SCHEMA = v.object({
   kind: v.picklist(UNIT_KINDS),

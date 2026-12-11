@@ -1088,3 +1088,43 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      driver uses it now), and `tools/harness/runProjectHarness.test.ts` closes the local
      server after the run. The harness run takes about 20 seconds longer.
 - **Where:** phase 02 Progress item 6.2; `tools/harness/SITE_DRIVER.ts` and its files.
+
+## Q40. `RemoteGameHost` and the client store (phase 02, item 7.1)
+
+- **From:** the builder of phase 02 item 7.1 (2026-12-11).
+- **Questions and solutions:**
+  1. **The `GameHost` interface** (`src/shared/GameHost.ts`, AR-04): `sendIntent(intent)`
+     returns the action id it chose, `requestResync()`, `subscribe(listener)` returns an
+     unsubscribe, and `close()` ends the connection when the player leaves the game screen. The
+     events are `view`, `accepted`, `rejected` (action id or `null`, reason) and `connection`,
+     whose status is `connecting`, `connected`, `reconnecting`, `outdated` or `closed`. A new
+     subscriber hears the current status and the latest view at once. The contract tests are
+     `src/hosts/testing/GAME_HOST_CONTRACT.ts`, run against `RemoteGameHost`. Options: the four
+     calls of item 2's note only (no way to stop reconnecting when the screen closes).
+  2. **Resync on connect is the room's view.** The room already sends the player's view on every
+     connection it opens (item 5), so the browser sends no `resync` on connect or reconnect; it
+     sends one when an action is rejected with `stale_state` (RM8.4) and when the UI asks. Every
+     view is whole, so a gap in state versions is closed by the next view. Why: one message less
+     per connection (`room-requests-per-session`, DO-05). Options: a `resync` on every connect
+     (one more request each time, the same view twice).
+  3. **Reconnecting.** A lost connection is retried after 1, 2, 4, 8 and 16 seconds, then every
+     30 seconds, without end (MP-06: a disconnect is normal); the wait starts again at 1 second
+     after a connection opens. Actions the room has not answered are sent again, with the same
+     action id and state version, when the connection opens (RM8.3 makes a repeat harmless).
+     No heartbeats (DO-05). Options: giving up after some tries; dropping unanswered actions.
+  4. **An outdated page.** A `wrong_protocol_version` rejection, or any server message with
+     another protocol version, makes the host `outdated`: it closes the connection and never
+     reconnects. The client shows `ReloadRequest` ("Dawn of Man has been updated." "Reload the
+     page to keep playing." and a Reload button, RM8.1); items 7.2 and 7.3 show it on their
+     screens.
+  5. **One store** (`src/client/GameStore.ts`, FE-03): the view, the connection status, the
+     pending actions and the rejection to show. An intent is pending from sending until the
+     room accepts or rejects it; a rejection removes the pending mark and keeps the reason and
+     the intent until dismissed (FE-04). The client never changes the view itself (FE-02), so
+     rolling back is removing the pending mark. Components read it with `useGameStoreState`.
+  6. **Shared names.** `ROOM_SOCKET_PROTOCOL` moved from `src/server/` to `src/shared/`, and
+     `ACTION_ID_SCHEMA` is one shared schema, so the server and the browser use the same ones.
+  7. **valibot in the client bundle** (Q34.1) arrives when a screen opens the host (items 7.2
+     and 7.3); nothing in `main.tsx` imports it yet.
+- **Where:** phase 02 Progress item 7.1; `src/shared/GameHost.ts`, `src/hosts/`,
+  `src/client/GameStore.ts`, `src/client/ReloadRequest.tsx`.

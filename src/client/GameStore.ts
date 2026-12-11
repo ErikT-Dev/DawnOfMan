@@ -1,0 +1,75 @@
+import type { GameHost } from "../shared/GameHost";
+import type { GameHostEvent } from "../shared/GameHostEvent";
+import type { GameIntent } from "../shared/GameIntent";
+import type { GameStoreState } from "./GameStoreState";
+
+const INITIAL_STATE: GameStoreState = {
+  view: null,
+  connection: "connecting",
+  pending: [],
+  rejection: null,
+};
+
+function withEvent(state: GameStoreState, event: GameHostEvent): GameStoreState {
+  switch (event.type) {
+    case "view":
+      return { ...state, view: event.view };
+    case "connection":
+      return { ...state, connection: event.status };
+    case "accepted":
+      return {
+        ...state,
+        pending: state.pending.filter(({ actionId }) => actionId !== event.actionId),
+      };
+    case "rejected": {
+      const rolledBack = state.pending.find(({ actionId }) => actionId === event.actionId);
+      return {
+        ...state,
+        pending: state.pending.filter((pending) => pending !== rolledBack),
+        rejection: { reason: event.reason, intent: rolledBack?.intent ?? null },
+      };
+    }
+    default: {
+      const unhandled: never = event;
+      throw new Error(`Unhandled game host event ${JSON.stringify(unhandled)}`);
+    }
+  }
+}
+
+export class GameStore {
+  private readonly host: GameHost;
+  private readonly listeners = new Set<() => void>();
+  private state: GameStoreState = INITIAL_STATE;
+
+  constructor(host: GameHost) {
+    this.host = host;
+    host.subscribe((event) => {
+      this.update(withEvent(this.state, event));
+    });
+  }
+
+  readonly getState = (): GameStoreState => this.state;
+
+  readonly subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+
+  sendIntent(intent: GameIntent): void {
+    const actionId = this.host.sendIntent(intent);
+    this.update({ ...this.state, pending: [...this.state.pending, { actionId, intent }] });
+  }
+
+  dismissRejection(): void {
+    this.update({ ...this.state, rejection: null });
+  }
+
+  private update(state: GameStoreState): void {
+    this.state = state;
+    for (const listener of [...this.listeners]) {
+      listener();
+    }
+  }
+}

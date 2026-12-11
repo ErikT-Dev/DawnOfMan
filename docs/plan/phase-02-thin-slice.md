@@ -362,11 +362,21 @@ below add to `tools/harness/` are protected changes, one line each. The kit's ru
   report `close`, so `disconnect` waits for the room's `connectedAccounts()` instead. Forcing a
   Durable Object to hibernate (`evictDurableObject`) took 10 seconds each and hangs while a
   stub to it is held: avoid it in scenarios. The harness run is about 20 seconds longer.
-- [ ] **7.1 `RemoteGameHost` and the client store** (large). `src/hosts/RemoteGameHost.ts` over
+- [x] **7.1 `RemoteGameHost` and the client store** (large). `src/hosts/RemoteGameHost.ts` over
   the room's WebSocket (AR-04), resync on connect, reconnect and any version gap (MP-05), no
   heartbeats (DO-05), and the host contract tests. One store for the view, connection status
   and pending actions (FE-03); pending actions marked and rolled back on rejection with the
   reason shown (FE-04). A `wrong_protocol_version` makes the page ask to be reloaded (RM8.1).
+  Done (2026-12-11), Q40. Differs: `GameHost` has `close()`; the browser sends no `resync` on
+  connect, as the room sends the view on every connection (Q40.2). For later items: open the
+  host with `openRemoteGameHost(roomCode, token)` (`src/hosts/`) and wrap it in
+  `new GameStore(host)`; components read `useGameStoreState(store)` (`view`, `connection`,
+  `pending`, `rejection`) and call `store.sendIntent(intent)` and `store.dismissRejection()`;
+  call `host.close()` when the game screen closes. Show `ReloadRequest` when `connection` is
+  `outdated`, and also when a site intent (`POST /api/site`) is rejected with
+  `wrong_protocol_version` (item 7.2). Rejection reasons reach the store as codes: the screen
+  turns them into words (item 7.3). Test doubles: `src/hosts/testing/` (`FakeRoomConnections`,
+  `sampleView`, `GAME_HOST_CONTRACT`).
 - [ ] **7.2 Lobby and waiting room** (large). A plain lobby: username field, create a private
   room of 2 (Q33.2), join with a code; a waiting room showing the code, the players, and, when
   full, the question to accept with who has accepted (RM1.9, Q33.1). Designed by Claude while

@@ -1,4 +1,5 @@
 import * as v from "valibot";
+import { ACTION_ID_SCHEMA } from "./ACTION_ID_SCHEMA";
 import type { ClientMessage } from "./ClientMessage";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
 import { SESSION_TOKEN_ENTRY } from "./SESSION_TOKEN_ENTRY";
@@ -10,7 +11,7 @@ const ENVELOPE_ENTRIES = {
 
 const ACTION_ENVELOPE_ENTRIES = {
   ...ENVELOPE_ENTRIES,
-  actionId: v.pipe(v.string(), v.minLength(1), v.brand("ActionId")),
+  actionId: ACTION_ID_SCHEMA,
   stateVersion: v.pipe(v.number(), v.integer(), v.minValue(0)),
 };
 

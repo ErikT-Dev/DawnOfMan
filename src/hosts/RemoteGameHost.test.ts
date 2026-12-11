@@ -1,0 +1,157 @@
+import * as v from "valibot";
+import { describe, expect, it } from "vitest";
+import { ACTION_ID_SCHEMA } from "../shared/ACTION_ID_SCHEMA";
+import type { GameHostEvent } from "../shared/GameHostEvent";
+import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
+import { SESSION_TOKEN_ENTRY } from "../shared/SESSION_TOKEN_ENTRY";
+import { RemoteGameHost } from "./RemoteGameHost";
+import { FakeRoomConnections } from "./testing/FakeRoomConnections";
+import { GAME_HOST_CONTRACT } from "./testing/GAME_HOST_CONTRACT";
+import type { GameHostBench } from "./testing/GameHostBench";
+import { sampleView } from "./testing/sampleView";
+
+const ROOM_URL = "wss://dawn.example/api/rooms/ABC234/connect";
+const TOKEN = v.parse(SESSION_TOKEN_ENTRY, "token-of-player-one");
+const MOVE = { type: "move", from: "0,0", to: "1,0" } as const;
+
+function openHost(): { readonly host: RemoteGameHost; readonly room: FakeRoomConnections } {
+  const room = new FakeRoomConnections();
+  let count = 0;
+  const host = new RemoteGameHost({
+    roomUrl: ROOM_URL,
+    token: TOKEN,
+    openSocket: room.openSocket,
+    scheduleRetry: room.scheduleRetry,
+    newActionId: () => {
+      count += 1;
+      return v.parse(ACTION_ID_SCHEMA, `action-${count}`);
+    },
+  });
+  return { host, room };
+}
+
+function statusesHeardBy(host: RemoteGameHost): ReadonlyArray<string> {
+  const statuses: Array<string> = [];
+  host.subscribe((event: GameHostEvent) => {
+    if (event.type === "connection") {
+      statuses.push(event.status);
+    }
+  });
+  return statuses;
+}
+
+function openBench(): GameHostBench {
+  const { host, room } = openHost();
+  return {
+    host,
+    connect: () => {
+      room.open();
+    },
+    deliver: (message) => {
+      room.deliver(message);
+    },
+    sentMessages: () => room.sentMessages(),
+  };
+}
+
+describe("RemoteGameHost keeps the GameHost contract", () => {
+  it.each(GAME_HOST_CONTRACT)("$name", ({ check }) => {
+    expect.hasAssertions();
+    check(openBench());
+  });
+});
+
+describe("RemoteGameHost", () => {
+  it("opens the room connection with the session token as its second protocol", () => {
+    const { room } = openHost();
+    expect(room.latest().url).toBe(ROOM_URL);
+    expect(room.latest().protocols).toEqual(["dawn-of-man", TOKEN]);
+  });
+
+  it("sends nothing while the player does nothing", () => {
+    const { room } = openHost();
+    room.open();
+    room.deliver({ type: "view", protocolVersion: PROTOCOL_VERSION, view: sampleView(1) });
+    expect(room.sentMessages()).toEqual([]);
+    expect(room.retries).toEqual([]);
+  });
+
+  it("reconnects after a lost connection with growing waits up to 30 seconds", () => {
+    const { host, room } = openHost();
+    const statuses = statusesHeardBy(host);
+    room.open();
+    const delays: Array<number> = [];
+    for (let attempt = 0; attempt < 7; attempt += 1) {
+      room.dropConnection();
+      delays.push(room.retries[0]?.delayMs ?? 0);
+      room.runRetries();
+    }
+    expect(delays).toEqual([1_000, 2_000, 4_000, 8_000, 16_000, 30_000, 30_000]);
+    expect(room.opened).toHaveLength(8);
+    room.open();
+    room.dropConnection();
+    expect(room.retries[0]?.delayMs).toBe(1_000);
+    expect(statuses).toEqual([
+      "connecting",
+      "connected",
+      "reconnecting",
+      "connected",
+      "reconnecting",
+    ]);
+  });
+
+  it("resends the actions the room has not answered when it reconnects", () => {
+    const { host, room } = openHost();
+    room.open();
+    const answered = host.sendIntent(MOVE);
+    const unanswered = host.sendIntent({ type: "end_turn" });
+    room.deliver({ type: "accepted", protocolVersion: PROTOCOL_VERSION, actionId: answered });
+    room.dropConnection();
+    room.runRetries();
+    room.open();
+    expect(room.latest().sent.map((text): unknown => JSON.parse(text))).toEqual([
+      expect.objectContaining({ type: "end_turn", actionId: unanswered }),
+    ]);
+  });
+
+  it("stops for good when the page is outdated or closed", () => {
+    const outdated = openHost();
+    outdated.room.open();
+    outdated.room.deliver({
+      type: "view",
+      protocolVersion: PROTOCOL_VERSION + 1,
+      view: sampleView(1),
+    });
+    const closed = openHost();
+    closed.room.open();
+    closed.host.close();
+    for (const { host, room } of [outdated, closed]) {
+      expect(room.latest().isClosedByClient).toBe(true);
+      host.sendIntent(MOVE);
+      host.requestResync();
+      expect(room.sentMessages()).toEqual([]);
+      expect(room.retries).toEqual([]);
+    }
+  });
+
+  it("ignores unreadable messages and messages on a connection it replaced", () => {
+    const { host, room } = openHost();
+    const views: Array<GameHostEvent> = [];
+    host.subscribe((event) => {
+      if (event.type === "view") {
+        views.push(event);
+      }
+    });
+    room.open();
+    const replaced = room.latest();
+    room.dropConnection();
+    room.runRetries();
+    replaced.handlers.onMessage(
+      JSON.stringify({ type: "view", protocolVersion: PROTOCOL_VERSION, view: sampleView(9) }),
+    );
+    replaced.handlers.onClose();
+    room.deliverText("not json");
+    expect(views).toEqual([]);
+    expect(room.retries).toEqual([]);
+  });
+});

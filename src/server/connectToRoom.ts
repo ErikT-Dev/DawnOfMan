@@ -1,7 +1,7 @@
 import { findAccount } from "./findAccount";
 import { findRoom } from "./findRoom";
 import { notFound } from "./notFound";
-import { ROOM_SOCKET_PROTOCOL } from "./ROOM_SOCKET_PROTOCOL";
+import { ROOM_SOCKET_PROTOCOL } from "../shared/ROOM_SOCKET_PROTOCOL";
 import { roomConnectionRequest } from "./roomConnectionRequest";
 import { tokenFromSocketProtocols } from "./tokenFromSocketProtocols";
 
