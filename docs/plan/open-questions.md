@@ -839,3 +839,37 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      with a wrong one, the replay export answers as if the address did not exist (RM9.1).
 - **Where:** phase 02 Progress items 1 (5, 6), 3 (2), 4 (3, 6), 5 (8), 6.1 (1, 2, 7), 6.2 (4)
   and 7.2 (1, 2); `harness/scenarios/`, `harness/scenario-format.yaml`, `harness/HARNESS.md`.
+
+## Q34. Shared types and schemas (phase 02, item 2)
+
+- **From:** the builder of phase 02 item 2 (2026-12-11).
+- **Questions and solutions:**
+  1. **Dependency `valibot` 1.5.0** (2026-09-09; 1.6.0 is 7 days old). Purpose: the schemas that
+     read every message at the boundary (AR-08). Client bundle: 0 KB now; about 2.7 KB gzipped
+     once the client reads the server's messages (item 7.1), as it is tree-shaken. Without it:
+     `zod` (larger) or hand-written checks (more code to test).
+  2. **The message format.** Messages are flat JSON objects named by `type` (as the scenarios'
+     `raw` messages are), with `protocolVersion`, `token`, and for actions `actionId` and
+     `stateVersion` (RM8.1 to RM8.4); `PROTOCOL_VERSION` is 1. A message is read in this order:
+     text that is not JSON, or has no `type`, is `malformed_message`; a `protocolVersion` that is
+     there and is not the current one is `wrong_protocol_version`, before the type is looked at,
+     so an old page is always told to reload; an unknown `type` is `unknown_action`; any other
+     missing or wrong field is `malformed_message`. Why: the scenarios' raw messages
+     `{"type":"teleport",...}` (unknown action) and `{"type":"move","from":"0,0"}` (malformed)
+     carry no protocol version and must get those answers. Options: the protocol version first
+     even when missing (those scenarios could not pass).
+  3. **The server's messages and the view.** The server sends `view` (the `PlayerView`),
+     `accepted` and `rejected` (with the action id, or `null` for a message without one, and the
+     reason code), each with `protocolVersion` (AR-10). The `PlayerView` of this phase holds the
+     seat, the player's state version, the round, whose turn it is, every hex (position, number,
+     land type) and every tribe (seat, Action, units with kind, position and moves used); later
+     phases add to it, raising `PROTOCOL_VERSION`. The reason codes are those this phase uses:
+     the brief's list plus `username_invalid`, `room_full`, `no_such_unit`, `no_move_left`,
+     `cannot_enter` and `hex_face_down` for the account, room and move rules.
+  4. **The `GameHost` interface comes with item 7.1**, with `RemoteGameHost`, its first user.
+     Written now, it would be a file nothing uses, which `knip` fails. Options: an ignore entry
+     in `knip.json` (a protected change made only to get green, against WF-06).
+  5. **The engine type check is wired in** (Q25.2): `tsc -p tsconfig.engine.json` in the
+     `typecheck` script and `./tsconfig.engine.json` first in ESLint's `tsconfigProjects`, both
+     protected (WF-04), now that `src/shared/` has its first files.
+- **Where:** phase 02 Progress item 2; `src/shared/`, `package.json`, `eslint.config.js`.

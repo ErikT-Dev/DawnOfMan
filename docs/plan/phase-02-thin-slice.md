@@ -104,6 +104,25 @@ Written by the helpers.
   Shows up in items 1 and 4.
 - Q33.8: the site's secret is the Worker secret `SITE_SECRET`; without it the replay export
   answers as an unknown address. Shows up in item 5.
+- Q34.1: new dependency `valibot` 1.5.0 (2026-09-09, newest release at least 14 days old) for
+  the message schemas (AR-08); about 2.7 KB gzipped in the client once it reads server messages
+  (item 7.1), 0 KB now. Options: `zod` (larger), hand-written checks. Shows up in item 2.
+- Q34.2: the message format: flat JSON named by `type`, with `protocolVersion`, `token`,
+  `actionId`, `stateVersion`; a wrong protocol version is answered before the type is read, an
+  unknown type before missing fields. Options: protocol version first even when missing (two
+  required scenarios could not pass). Shows up in item 2 (`src/shared/parseClientMessage.ts`).
+- Q34.3: the server sends `view`, `accepted` and `rejected`; the `PlayerView` holds seat, state
+  version, round, turn, hexes (position, number, land) and tribes (seat, Action, units). Shows
+  up in item 2.
+- Q34.4: the `GameHost` interface is written with item 7.1, its first user, since `knip` fails
+  on an unused file. Options: a `knip.json` ignore entry (protected, only to get green). Shows
+  up in items 2 and 7.1.
+- Q34.5, protected change (WF-04): `package.json` `typecheck` runs `tsc -p
+  tsconfig.engine.json` first. Reason: the engine folders now have files, so their own type
+  check (no DOM, no Node types) can run (Q25.2). Shows up in item 2.
+- Q34.5, protected change (WF-04): `eslint.config.js` lists `./tsconfig.engine.json` first in
+  `tsconfigProjects`, so ESLint reads `src/shared/`, `src/rules/` and `src/bots/` with the
+  engine's settings (Q25.2). Shows up in item 2.
 
 ## Waiting for the owner
 
@@ -142,7 +161,7 @@ below add to `tools/harness/` are protected changes, one line each. The kit's ru
   Done (2026-12-11): 1,191 steps in 41 files; `npm run check` green. For later items: the test
   `tools/harness/createHarnessSetup.test.ts` still writes its sample step as `{ do: "move" }`;
   item 4 changes it to `action` when it rewrites the drivers (a protected file).
-- [ ] **2 Shared types and schemas** (small). `src/shared/`: the intents (`move`, `end_turn`,
+- [x] **2 Shared types and schemas** (small). `src/shared/`: the intents (`move`, `end_turn`,
   `resync`, `send_chat` per Q33.3, the site intents of item 6.1 may come there), the
   `PlayerView`, `PROTOCOL_VERSION`, the reason codes as a literal union taken from `HARNESS.md`
   "Reason codes" (only those this phase uses: `wrong_protocol_version`, `invalid_token`,
@@ -153,6 +172,16 @@ below add to `tools/harness/` are protected changes, one line each. The kit's ru
   comes with `tsc -p tsconfig.engine.json` in `typecheck` and `./tsconfig.engine.json` first in
   ESLint `tsconfigProjects` (both protected). Covers RM8.1, RM8.5 in part (the schemas).
   Messages carry protocol version, session token, action id and state version (RM8.1 to RM8.4).
+  Done (2026-12-11), Q34. Differs: `GameHost` moves to item 7.1 (Q34.4); the site intents stay
+  with item 6.1. For later items: `parseClientMessage(raw)` returns `Result` with
+  `malformed_message`, `wrong_protocol_version` or `unknown_action` and does the first checks of
+  item 4 in their order (Q34.2); token, `not_in_room`, action id and state version are item 4's.
+  `parseServerMessage(raw)` is for item 7.1. Hexes are `HexKey` (`"q,r"`); seats are `Seat`
+  (1 to 4); the `PlayerView`'s fields are in `src/shared/PlayerView.ts` (item 3's `viewFor`
+  builds it). Item 7.1 writes `GameHost` (AR-04): `sendIntent(intent: GameIntent): ActionId`,
+  `requestResync()`, `subscribe(listener)` returning an unsubscribe, with events `view`,
+  `accepted`, `rejected` (action id or `null`, reason) and `connection` (status). A new reason
+  code goes into `REASON_CODES.ts`.
 - [ ] **3 The engine's first shape** (large). `src/rules/`: state, a seeded RNG, `apply(state,
   action, rng)` returning `Result` (AR-02), `move` and `end_turn`, `viewFor(state, seat)` (AR-06,
   V1.2: every hex face up, every unit open), and the placeholder island: the 84 hexes of
