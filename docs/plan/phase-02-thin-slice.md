@@ -278,6 +278,7 @@ Written by the finisher, the coordinator and the fixers.
 | Job | Minutes | Tokens | Tool calls | Result |
 |---|---|---|---|---|
 | Starter + item 1 | 5 | 132,806 | 43 | done |
+| Builder item 2 | 6 | 120,845 | 34 | done |
 
 ## Report
 
