@@ -322,6 +322,34 @@ Written by the finisher, the coordinator and the fixers.
 - Screenshots: that run uploaded no artifact, so they were taken locally (nothing on port 8787, `npx playwright test e2e/firstPage.spec.ts --workers=2`, 6 passed) into `harness/screens/firstPage.spec.ts/` at all three sizes.
 - `docs/enforcement.md` already lists every check that applies; no change.
 
+#### Review findings
+
+From the phase reviewer (2026-12-11), at fd2b739. Verdict: ready after fixes.
+
+- [ ] **F1 (blocker).** The `check` launcher takes the check scripts out of WF-04 protection:
+  `kit/tools/protection/checkScriptsOf.ts` follows `npm run X` in the `check` script, which now
+  holds only `node tools/check/checkTool.ts`, so `typecheck`, `lint`, `arch`, `unused`, `dupes`,
+  `secrets`, `harness`, `harness:check`, `test` and `size` can change unseen. `tools/check/`,
+  `tools/harness/` and `vitest.harness.config.ts` are not protected either. Fix: name the steps
+  in the `check` script itself (the launcher runs its arguments), add those paths to `kit.json`
+  `protectedPaths`, record both under Q29 and For the owner's approval, and propose a `core`
+  rule: the kit's tracker cannot follow a launcher script.
+- [ ] **F2.** `e2e` is `playwright test --pass-with-no-tests`: a missing or misnamed spec file
+  turns the browser-tests job green with nothing run (WF-06, TE-04). Fix: drop the flag; update
+  Q30.5.
+- [ ] **F3.** Finisher results say the later commits changed only `docs/` and started no run;
+  ed6698b added `harness/screens/` PNGs and started Check run 48780642272 (WF-02). Fix: record
+  that run and its result; optionally add `harness/screens/**` to `check.yml` `paths-ignore`
+  (protected; record it).
+- [ ] **F4 (note).** Run 48780067446 uploaded no artifacts: GitHub's artifact storage quota was
+  hit; `continue-on-error` kept the jobs green, as CF-09 intends. Fix: write the cause into the
+  Finish note; optionally shorter retention or uploads only on failure.
+- [ ] **F5.** `docs/enforcement.md` does not say the engine type check (Q25.2) is not wired in
+  yet. Fix: add it to the "not yet" table, for phase 02.
+- [ ] **F6 (note).** The harness report shows `check-time` and `initial-download` from the last
+  green local check and none on GitHub (Q29.2). Fix: none required; say it in the phase report,
+  or regenerate the report after `size`.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -335,6 +363,7 @@ Written by the finisher, the coordinator and the fixers.
 | Builder 4 | 6 | 128,347 | 31 | done |
 | Builder 5 | 7 | 102,587 | 41 | done |
 | Finisher | 2 | 77,032 | 12 | done |
+| Phase reviewer | 3 | 103,885 | 28 | done |
 
 ## Report
 
