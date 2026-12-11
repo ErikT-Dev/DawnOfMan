@@ -31,7 +31,7 @@
           - { kind: Human, at: "7,0" }
         food: 6
   when:
-    - { do: build, at: "0,0", helper: "1,0" }
+    - { action: build, at: "0,0", helper: "1,0" }
   then:
     tribes:
       "1":
@@ -60,7 +60,7 @@
         resources: *building
       "2": *other
   when:
-    - { do: build, at: "0,1", helper: "0,0" }
+    - { action: build, at: "0,1", helper: "0,0" }
   then:
     rejected: not_a_food_hex
 
@@ -81,7 +81,7 @@
         resources: *building
       "2": *other
   when:
-    - { do: build, at: "0,0", helper: "1,0" }
+    - { action: build, at: "0,0", helper: "1,0" }
   then:
     rejected: cannot_build_here
 
@@ -100,7 +100,7 @@
         resources: *building
       "2": *other
   when:
-    - { do: build, at: "0,0", helper: "1,0" }
+    - { action: build, at: "0,0", helper: "1,0" }
   then:
     rejected: cannot_build_here
 
@@ -119,7 +119,7 @@
         resources: *building
       "2": *other
   when:
-    - { do: build, at: "0,0", helper: "1,0" }
+    - { action: build, at: "0,0", helper: "1,0" }
   then:
     rejected: cannot_build_here
 
@@ -138,7 +138,7 @@
         resources: *building
       "2": *other
   when:
-    - { do: build, at: "0,0", helper: "1,0" }
+    - { action: build, at: "0,0", helper: "1,0" }
   then:
     rejected: no_such_unit
 
@@ -157,7 +157,7 @@
         resources: *building
       "2": *other
   when:
-    - { do: build, at: "0,0", helper: "3,0" }
+    - { action: build, at: "0,0", helper: "3,0" }
   then:
     rejected: not_neighbouring
 
@@ -173,7 +173,7 @@
         resources: *building
       "2": *other
   when:
-    - { do: build, at: "0,0", helper: "1,0" }
+    - { action: build, at: "0,0", helper: "1,0" }
   then:
     rejected: not_unlocked
 
@@ -190,7 +190,7 @@
         resources: { Production: 1, Culture: 3 }
       "2": *other
   when:
-    - { do: build, at: "0,0", helper: "1,0" }
+    - { action: build, at: "0,0", helper: "1,0" }
   then:
     rejected: cannot_pay
 
@@ -209,7 +209,7 @@
         resources: *building
       "2": *other
   when:
-    - { do: build, at: "0,0", helper: "1,0" }
+    - { action: build, at: "0,0", helper: "1,0" }
   then:
     rejected: piece_in_use
 
@@ -230,7 +230,7 @@
         resources: *building
       "2": *other
   when:
-    - { do: upgrade, at: "0,0", helper: "-1,0" }
+    - { action: upgrade, at: "0,0", helper: "-1,0" }
   then:
     tribes:
       "1":
@@ -259,7 +259,7 @@
         resources: *building
       "2": *other
   when:
-    - { do: upgrade, at: "0,0", helper: "1,0" }
+    - { action: upgrade, at: "0,0", helper: "1,0" }
   then:
     tribes:
       "1":
@@ -281,7 +281,7 @@
         resources: *building
       "2": *other
   when:
-    - { do: upgrade, at: "0,0", helper: "1,0" }
+    - { action: upgrade, at: "0,0", helper: "1,0" }
   then:
     rejected: not_unlocked
 
@@ -298,7 +298,7 @@
         resources: *building
       "2": *other
   when:
-    - { do: upgrade, at: "0,0", helper: "1,0" }
+    - { action: upgrade, at: "0,0", helper: "1,0" }
   then:
     rejected: cannot_build_here
 
@@ -318,7 +318,7 @@
         resources: *building
       "2": *other
   when:
-    - { do: upgrade, at: "0,0", helper: "1,0" }
+    - { action: upgrade, at: "0,0", helper: "1,0" }
   then:
     rejected: piece_in_use
 
@@ -339,7 +339,7 @@
         resources: *building
       "2": *other
   when:
-    - { do: build, at: "3,0", helper: "2,0" }
+    - { action: build, at: "3,0", helper: "2,0" }
   then:
     tribes:
       "1":
@@ -394,7 +394,7 @@
         food: 0
       "2": *other
   when:
-    - { do: forage, at: "1,0" }
+    - { action: forage, at: "1,0" }
   then:
     tribes:
       "1":
@@ -415,7 +415,7 @@
         food: 0
       "2": *other
   when:
-    - { do: forage, at: "0,1" }
+    - { action: forage, at: "0,1" }
   then:
     tribes:
       "1":
@@ -444,7 +444,7 @@
         traditions: { More resources: 1 }
         resources: { Opportunity: 1, Skill: 1, Morale: 1, Production: 1, Culture: 4 }
   when:
-    - { do: attack, from: "-1,0", to: "0,0", settlement: take }
+    - { action: attack, from: "-1,0", to: "0,0", settlement: take }
   then:
     rejected: strength_too_low
 
@@ -466,7 +466,7 @@
           - { kind: Human, at: "-1,0" }
           - { kind: Human, at: "6,0" }
   when:
-    - { do: move, from: "-1,0", to: "0,0" }
+    - { action: move, from: "-1,0", to: "0,0" }
   then:
     rejected: cannot_enter
 
@@ -491,7 +491,7 @@
         strength: 1
         resources: { Opportunity: 1, Skill: 1, Morale: 1 }
   when:
-    - { do: attack, from: "1,-1", to: "1,0" }
+    - { action: attack, from: "1,-1", to: "1,0" }
   then:
     rejected: strength_too_low
 
@@ -510,7 +510,7 @@
         food: 6
       "2": *other
   when:
-    - { do: end_turn }
+    - { action: end_turn }
   then:
     tribes:
       "1":
@@ -532,7 +532,7 @@
         food: 2
       "2": *other
   when:
-    - { do: end_turn }
+    - { action: end_turn }
   then:
     tribes:
       "1":
@@ -552,7 +552,7 @@
           - { level: city, at: "0,0" }
       "2": *other
   when:
-    - { do: forage, at: "0,0" }
+    - { action: forage, at: "0,0" }
   then:
     rejected: cannot_forage
 
@@ -572,7 +572,7 @@
         food: 0
       "2": *other
   when:
-    - { do: forage, at: "1,0" }
+    - { action: forage, at: "1,0" }
   then:
     tribes:
       "1":
@@ -601,7 +601,7 @@
         settlements:
           - { level: settlement, at: "1,0" }
   when:
-    - { do: attack, from: "0,0", to: "1,0", settlement: take }
+    - { action: attack, from: "0,0", to: "1,0", settlement: take }
   then:
     tribes:
       "1":
@@ -636,7 +636,7 @@
         resources: *conquest
       "2": *settled
   when:
-    - { do: attack, from: "0,0", to: "1,0", settlement: destroy }
+    - { action: attack, from: "0,0", to: "1,0", settlement: destroy }
   then:
     tribes:
       "1":
@@ -663,7 +663,7 @@
         resources: { Opportunity: 1, Skill: 1, Morale: 1, Production: 1, Culture: 3 }
       "2": *settled
   when:
-    - { do: attack, from: "0,0", to: "1,0", settlement: take }
+    - { action: attack, from: "0,0", to: "1,0", settlement: take }
   then:
     rejected: cannot_pay
 
@@ -688,7 +688,7 @@
         settlements:
           - { level: settlement, at: "1,0" }
   when:
-    - { do: attack, from: "0,0", to: "1,0", settlement: destroy }
+    - { action: attack, from: "0,0", to: "1,0", settlement: destroy }
   then:
     rejected: strength_too_low
 
@@ -708,7 +708,7 @@
         resources: *conquest
       "2": *empty_settlement
   when:
-    - { do: attack, from: "0,0", to: "1,0", settlement: destroy }
+    - { action: attack, from: "0,0", to: "1,0", settlement: destroy }
   then:
     tribes:
       "1":
@@ -735,7 +735,7 @@
         resources: *conquest
       "2": *settled
   when:
-    - { do: attack, from: "0,0", to: "1,0", settlement: take }
+    - { action: attack, from: "0,0", to: "1,0", settlement: take }
   then:
     tribes:
       "1":
@@ -766,7 +766,7 @@
         settlements:
           - { level: village, at: "1,0" }
   when:
-    - { do: attack, from: "0,0", to: "1,0", settlement: take }
+    - { action: attack, from: "0,0", to: "1,0", settlement: take }
   then:
     tribes:
       "1":
@@ -790,7 +790,7 @@
         resources: { Production: 1, Culture: 2 }
       "2": *other
   when:
-    - { do: rebuild, at: "0,0", helper: "1,0", level: village }
+    - { action: rebuild, at: "0,0", helper: "1,0", level: village }
   then:
     tribes:
       "1":
@@ -820,7 +820,7 @@
         resources: { Production: 1, Culture: 2 }
       "2": *other
   when:
-    - { do: rebuild, at: "0,1", helper: "0,0", level: settlement }
+    - { action: rebuild, at: "0,1", helper: "0,0", level: settlement }
   then:
     rejected: not_a_food_hex
 
@@ -838,7 +838,7 @@
         resources: { Production: 1, Culture: 2 }
       "2": *other
   when:
-    - { do: rebuild, at: "0,0", helper: "1,0", level: village }
+    - { action: rebuild, at: "0,0", helper: "1,0", level: village }
   then:
     rejected: invalid_choice
 
@@ -856,7 +856,7 @@
         resources: { Production: 1, Opportunity: 2, Culture: 1 }
       "2": *other
   when:
-    - { do: domesticate, kind: animals, unit: "2,0", at: "2,0" }
+    - { action: domesticate, kind: animals, unit: "2,0", at: "2,0" }
   then:
     tribes:
       "1":
@@ -880,7 +880,7 @@
         resources: { Production: 1, Opportunity: 2 }
       "2": *other
   when:
-    - { do: domesticate, kind: animals, unit: "2,0", at: "2,0" }
+    - { action: domesticate, kind: animals, unit: "2,0", at: "2,0" }
   then:
     rejected: limit_reached
 
@@ -897,7 +897,7 @@
         resources: { Production: 1, Opportunity: 2 }
       "2": *other
   when:
-    - { do: domesticate, kind: animals, unit: "2,0", at: "2,0" }
+    - { action: domesticate, kind: animals, unit: "2,0", at: "2,0" }
   then:
     rejected: not_unlocked
 
@@ -916,7 +916,7 @@
         resources: { Production: 1, Opportunity: 2 }
       "2": *other
   when:
-    - { do: domesticate, kind: grains, unit: "1,0", at: "1,0" }
+    - { action: domesticate, kind: grains, unit: "1,0", at: "1,0" }
   then:
     tribes:
       "1":
@@ -939,7 +939,7 @@
         resources: { Production: 1, Opportunity: 2 }
       "2": *other
   when:
-    - { do: domesticate, kind: animals, unit: "1,0", at: "2,0" }
+    - { action: domesticate, kind: animals, unit: "1,0", at: "2,0" }
   then:
     rejected: not_neighbouring
 
@@ -959,7 +959,7 @@
         resources: { Production: 1, Opportunity: 2 }
       "2": *other
   when:
-    - { do: domesticate, kind: animals, unit: "1,0", at: "2,0" }
+    - { action: domesticate, kind: animals, unit: "1,0", at: "2,0" }
   then:
     tribes:
       "1":
@@ -982,7 +982,7 @@
         resources: { Opportunity: 4 }
       "2": *other
   when:
-    - { do: exhaust, at: "0,0" }
+    - { action: exhaust, at: "0,0" }
   then:
     rejected: cannot_exhaust
 
@@ -1004,6 +1004,6 @@
         settlements:
           - { level: settlement, at: "0,0" }
   when:
-    - { do: exhaust, at: "0,0" }
+    - { action: exhaust, at: "0,0" }
   then:
     rejected: cannot_exhaust

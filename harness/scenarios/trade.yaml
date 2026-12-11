@@ -22,7 +22,7 @@
           - { kind: Human, at: "6,0" }
         unlocked: [trade]
   when:
-    - { do: trade, with: 2, gain: Food }
+    - { action: trade, with: 2, gain: Food }
   then:
     tribes:
       "1":
@@ -50,8 +50,8 @@
         action: 1
       "2": *partner
   when:
-    - { do: trade, with: 2, gain: Action }
-    - { do: move, from: "-1,0", to: "-1,1" }
+    - { action: trade, with: 2, gain: Action }
+    - { action: move, from: "-1,0", to: "-1,1" }
   then:
     tribes:
       "1":
@@ -74,7 +74,7 @@
           - { kind: Human, at: "1,0" }
           - { kind: Human, at: "6,0" }
   when:
-    - { do: trade, with: 2, gain: Food }
+    - { action: trade, with: 2, gain: Food }
   then:
     rejected: not_unlocked
 
@@ -90,7 +90,7 @@
           - { kind: Human, at: "6,0" }
         unlocked: [trade]
   when:
-    - { do: trade, with: 2, gain: Food }
+    - { action: trade, with: 2, gain: Food }
   then:
     rejected: out_of_trade_range
 
@@ -106,7 +106,7 @@
           - { kind: Human, at: "2,0" }
         unlocked: [trade, Warrior]
   when:
-    - { do: trade, with: 2, gain: Food }
+    - { action: trade, with: 2, gain: Food }
   then:
     rejected: out_of_trade_range
 
@@ -118,8 +118,8 @@
       "1": *traders
       "2": *partner
   when:
-    - { do: trade, with: 2, gain: Food }
-    - { do: trade, with: 2, gain: Food }
+    - { action: trade, with: 2, gain: Food }
+    - { action: trade, with: 2, gain: Food }
   then:
     rejected: limit_reached
     tribes:
@@ -141,8 +141,8 @@
           - { kind: Human, at: "3,0" }
         unlocked: [trade]
   when:
-    - { do: trade, with: 2, gain: Food }
-    - { do: trade, with: 3, gain: Food }
+    - { action: trade, with: 2, gain: Food }
+    - { action: trade, with: 3, gain: Food }
   then:
     tribes:
       "1":
@@ -163,10 +163,10 @@
         food: 6
       "2": *partner
   when:
-    - { do: trade, with: 2, gain: Action }
-    - { do: end_turn }
-    - { do: end_turn, by: 2 }
-    - { do: trade, with: 2, gain: Food }
+    - { action: trade, with: 2, gain: Action }
+    - { action: end_turn }
+    - { action: end_turn, by: 2 }
+    - { action: trade, with: 2, gain: Food }
   then:
     tribes:
       "1":
@@ -186,6 +186,6 @@
         action: 0
       "2": *partner
   when:
-    - { do: trade, with: 2, gain: Food }
+    - { action: trade, with: 2, gain: Food }
   then:
     rejected: cannot_pay

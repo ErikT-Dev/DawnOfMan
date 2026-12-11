@@ -1,8 +1,8 @@
 - name: A player who is not logged in makes a guest user with the username they choose
   covers: [AC1.1, AC1.2]
   when:
-    - { do: open_site, as: Ann }
-    - { do: make_guest, as: Ann, username: Ann }
+    - { action: open_site, as: Ann }
+    - { action: make_guest, as: Ann, username: Ann }
   then:
     accounts:
       - { name: Ann, registered: false, logged_in: true, exists: true }
@@ -15,7 +15,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: create_room, as: Ann, public: false, size: 2 }
+    - { action: create_room, as: Ann, public: false, size: 2 }
   then:
     screen:
       Ann: waiting_room
@@ -29,7 +29,7 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann] }
   when:
-    - { do: join_room, as: Bob, code: ABCDEF }
+    - { action: join_room, as: Bob, code: ABCDEF }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: waiting }
@@ -42,7 +42,7 @@
     accounts:
       - { name: Bob }
   when:
-    - { do: join_room, as: Bob, code: ZZZZZZ }
+    - { action: join_room, as: Bob, code: ZZZZZZ }
   then:
     rejected: room_not_found
 
@@ -55,9 +55,9 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann] }
   when:
-    - { do: join_room, as: Bob, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: answer_start, as: Bob, answer: "yes" }
+    - { action: join_room, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: answer_start, as: Bob, answer: "yes" }
   then:
     rooms:
       - { code: ABCDEF, state: running }
@@ -85,10 +85,10 @@
           - { kind: Human, at: "3,0" }
           - { kind: Human, at: "4,0" }
   when:
-    - { do: move, from: "0,0", to: "1,0" }
-    - { do: end_turn }
-    - { do: move, by: 2, from: "3,0", to: "2,0" }
-    - { do: end_turn, by: 2 }
+    - { action: move, from: "0,0", to: "1,0" }
+    - { action: end_turn }
+    - { action: move, by: 2, from: "3,0", to: "2,0" }
+    - { action: end_turn, by: 2 }
   then:
     round: 2
     turn: 1
@@ -115,7 +115,7 @@
         units:
           - { kind: Human, at: "3,0" }
   when:
-    - { do: move, from: "0,0", to: "1,0" }
+    - { action: move, from: "0,0", to: "1,0" }
   then:
     view:
       "2":
@@ -133,8 +133,8 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: disconnect, as: Bob }
-    - { do: wait, seconds: 60 }
+    - { action: disconnect, as: Bob }
+    - { action: wait, seconds: 60 }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: running }
@@ -155,8 +155,8 @@
         match:
           turn: 2
   when:
-    - { do: disconnect, as: Bob }
-    - { do: connect, as: Bob }
+    - { action: disconnect, as: Bob }
+    - { action: connect, as: Bob }
   then:
     rooms:
       - { code: ABCDEF, state: running }

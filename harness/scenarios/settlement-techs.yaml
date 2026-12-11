@@ -31,7 +31,7 @@
           - { kind: Human, at: "7,0" }
         food: 6
   when:
-    - { do: forage, at: "0,0" }
+    - { action: forage, at: "0,0" }
   then:
     tribes:
       "1":
@@ -52,7 +52,7 @@
         food: 0
       "2": *other
   when:
-    - { do: end_turn }
+    - { action: end_turn }
   then:
     tribes:
       "1":
@@ -78,7 +78,7 @@
         food: 0
       "2": *other
   when:
-    - { do: forage, at: "0,0" }
+    - { action: forage, at: "0,0" }
   then:
     tribes:
       "1":
@@ -97,7 +97,7 @@
         food: 0
       "2": *other
   when:
-    - { do: forage, at: "0,0" }
+    - { action: forage, at: "0,0" }
   then:
     tribes:
       "1":
@@ -118,7 +118,7 @@
         food: 0
       "2": *other
   when:
-    - { do: forage, at: "1,0" }
+    - { action: forage, at: "1,0" }
   then:
     tribes:
       "1":
@@ -138,8 +138,8 @@
         food: 6
       "2": *other
   when:
-    - { do: use_ability, tech: Permanent Home, at: "0,0" }
-    - { do: forage, at: "0,0" }
+    - { action: use_ability, tech: Permanent Home, at: "0,0" }
+    - { action: forage, at: "0,0" }
   then:
     tribes:
       "1":
@@ -160,8 +160,8 @@
         cards: *permanent_home
       "2": *other
   when:
-    - { do: use_ability, tech: Permanent Home, at: "0,0" }
-    - { do: use_ability, tech: Permanent Home, at: "0,0" }
+    - { action: use_ability, tech: Permanent Home, at: "0,0" }
+    - { action: use_ability, tech: Permanent Home, at: "0,0" }
   then:
     rejected: limit_reached
 
@@ -179,7 +179,7 @@
         health: 7
       "2": *other
   when:
-    - { do: use_ability, tech: Water Carrying }
+    - { action: use_ability, tech: Water Carrying }
   then:
     tribes:
       "1":
@@ -199,8 +199,8 @@
         health: 6
       "2": *other
   when:
-    - { do: use_ability, tech: Water Carrying }
-    - { do: use_ability, tech: Water Carrying }
+    - { action: use_ability, tech: Water Carrying }
+    - { action: use_ability, tech: Water Carrying }
   then:
     rejected: limit_reached
 
@@ -225,7 +225,7 @@
         cards: &home_culture
           - { card: 84, discovered: [Home Culture] }
   when:
-    - { do: exhaust, at: "1,0" }
+    - { action: exhaust, at: "1,0" }
   then:
     tribes:
       "1":
@@ -253,7 +253,7 @@
           - { level: settlement, at: "2,0" }
         cards: *home_culture
   when:
-    - { do: exhaust, at: "1,0" }
+    - { action: exhaust, at: "1,0" }
   then:
     rejected: cannot_pay
 
@@ -274,7 +274,7 @@
         resources: { Production: 1, Opportunity: 1 }
       "2": *other
   when:
-    - { do: exhaust, at: "1,0" }
+    - { action: exhaust, at: "1,0" }
   then:
     tribes:
       "1":
@@ -301,8 +301,8 @@
         resources: { Production: 1, Culture: 4 }
       "2": *other
   when:
-    - { do: build, at: "0,0", helper: "1,0" }
-    - { do: move, from: "0,1", to: "1,1" }
+    - { action: build, at: "0,0", helper: "1,0" }
+    - { action: move, from: "0,1", to: "1,1" }
   then:
     tribes:
       "1":
@@ -328,7 +328,7 @@
         resources: { Production: 1, Culture: 4 }
       "2": *other
   when:
-    - { do: upgrade, at: "0,0", helper: "1,0" }
+    - { action: upgrade, at: "0,0", helper: "1,0" }
   then:
     tribes:
       "1":
@@ -358,7 +358,7 @@
           - { kind: Human, at: "1,0" }
           - { kind: Human, at: "6,0" }
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
+    - { action: attack, from: "0,0", to: "1,0" }
   then:
     tribes:
       "1":
@@ -379,7 +379,7 @@
         resources: { Opportunity: 1, Skill: 1, Morale: 1 }
       "2": *defenders
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
+    - { action: attack, from: "0,0", to: "1,0" }
   then:
     tribes:
       "1":

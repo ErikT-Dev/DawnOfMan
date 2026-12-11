@@ -4,7 +4,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: create_room, as: Ann, public: true, size: 4, human_check: false }
+    - { action: create_room, as: Ann, public: true, size: 4, human_check: false }
   then:
     rejected: human_check_failed
     screen:
@@ -16,7 +16,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: create_room, as: Ann, public: true, size: 4 }
+    - { action: create_room, as: Ann, public: true, size: 4 }
   then:
     screen:
       Ann: waiting_room
@@ -31,8 +31,8 @@
     rooms:
       - { code: ABCDEF, size: 4, players: [Ann, Bob, Cid] }
   when:
-    - { do: leave_room, as: Ann, code: ABCDEF }
-    - { do: set_room_size, as: Bob, code: ABCDEF, size: 3 }
+    - { action: leave_room, as: Ann, code: ABCDEF }
+    - { action: set_room_size, as: Bob, code: ABCDEF, size: 3 }
   then:
     rooms:
       - { code: ABCDEF, size: 3, players: [Bob, Cid], state: waiting }
@@ -48,7 +48,7 @@
     rooms:
       - { code: ABCDEF, size: 4, players: [Ann, Bob] }
   when:
-    - { do: set_room_size, as: Ann, code: ABCDEF, size: 3 }
+    - { action: set_room_size, as: Ann, code: ABCDEF, size: 3 }
   then:
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob], state: waiting }
@@ -62,7 +62,7 @@
     rooms:
       - { code: ABCDEF, size: 4, players: [Ann, Bob] }
   when:
-    - { do: set_room_size, as: Bob, code: ABCDEF, size: 3 }
+    - { action: set_room_size, as: Bob, code: ABCDEF, size: 3 }
   then:
     rejected: not_room_owner
     rooms:
@@ -78,7 +78,7 @@
     rooms:
       - { code: ABCDEF, size: 4, players: [Ann, Bob, Cid] }
   when:
-    - { do: set_room_size, as: Ann, code: ABCDEF, size: 2 }
+    - { action: set_room_size, as: Ann, code: ABCDEF, size: 2 }
   then:
     rejected: room_too_small
     rooms:
@@ -93,9 +93,9 @@
     rooms:
       - { code: ABCDEF, size: 4, players: [Ann, Bob] }
   when:
-    - { do: set_room_size, as: Ann, code: ABCDEF, size: 2 }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: answer_start, as: Bob, answer: "yes" }
+    - { action: set_room_size, as: Ann, code: ABCDEF, size: 2 }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: answer_start, as: Bob, answer: "yes" }
   then:
     rooms:
       - { code: ABCDEF, size: 2, state: running }
@@ -109,7 +109,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: set_room_size, as: Ann, code: ABCDEF, size: 3 }
+    - { action: set_room_size, as: Ann, code: ABCDEF, size: 3 }
   then:
     rejected: room_not_waiting
 
@@ -124,7 +124,7 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid] }
   when:
-    - { do: join_room, as: Dee, code: ABCDEF }
+    - { action: join_room, as: Dee, code: ABCDEF }
   then:
     rejected: room_full
     rooms:
@@ -140,7 +140,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: join_room, as: Cid, code: ABCDEF }
+    - { action: join_room, as: Cid, code: ABCDEF }
   then:
     rejected: room_not_waiting
 
@@ -153,7 +153,7 @@
     rooms:
       - { code: ABCDEF, public: true, size: 3, players: [Ann] }
   when:
-    - { do: join_room, as: Bob, code: ABCDEF }
+    - { action: join_room, as: Bob, code: ABCDEF }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: waiting }
@@ -168,7 +168,7 @@
     rooms:
       - { code: ABCDEF, size: 4, players: [Ann, Bob, Cid] }
   when:
-    - { do: leave_room, as: Cid, code: ABCDEF }
+    - { action: leave_room, as: Cid, code: ABCDEF }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: waiting }
@@ -183,7 +183,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann] }
   when:
-    - { do: leave_room, as: Ann, code: ABCDEF }
+    - { action: leave_room, as: Ann, code: ABCDEF }
   then:
     rooms:
       - { code: ABCDEF, exists: false }
@@ -198,9 +198,9 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob] }
   when:
-    - { do: join_room, as: Cid, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: answer_start, as: Cid, answer: "yes" }
+    - { action: join_room, as: Cid, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: answer_start, as: Cid, answer: "yes" }
   then:
     rooms:
       - { code: ABCDEF, state: waiting }
@@ -217,10 +217,10 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob] }
   when:
-    - { do: join_room, as: Cid, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: answer_start, as: Bob, answer: "yes" }
-    - { do: answer_start, as: Cid, answer: "yes" }
+    - { action: join_room, as: Cid, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: answer_start, as: Bob, answer: "yes" }
+    - { action: answer_start, as: Cid, answer: "yes" }
   then:
     rooms:
       - { code: ABCDEF, state: running }
@@ -239,9 +239,9 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob] }
   when:
-    - { do: join_room, as: Cid, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: answer_start, as: Bob, answer: "no" }
+    - { action: join_room, as: Cid, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: answer_start, as: Bob, answer: "no" }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Cid], state: waiting }
@@ -258,9 +258,9 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob] }
   when:
-    - { do: join_room, as: Cid, code: ABCDEF }
-    - { do: answer_start, as: Bob, answer: "no" }
-    - { do: answer_start, as: Cid, answer: "yes" }
+    - { action: join_room, as: Cid, code: ABCDEF }
+    - { action: answer_start, as: Bob, answer: "no" }
+    - { action: answer_start, as: Cid, answer: "yes" }
   then:
     rejected: no_question_open
 
@@ -273,10 +273,10 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann] }
   when:
-    - { do: join_room, as: Bob, code: ABCDEF }
-    - { do: answer_start, as: Bob, answer: "no" }
-    - { do: wait, seconds: 119 }
-    - { do: join_room, as: Bob, code: ABCDEF }
+    - { action: join_room, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Bob, answer: "no" }
+    - { action: wait, seconds: 119 }
+    - { action: join_room, as: Bob, code: ABCDEF }
   then:
     rejected: rejoin_wait
     rooms:
@@ -292,10 +292,10 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob] }
   when:
-    - { do: join_room, as: Cid, code: ABCDEF }
-    - { do: answer_start, as: Cid, answer: "no" }
-    - { do: wait, seconds: 120 }
-    - { do: join_room, as: Cid, code: ABCDEF }
+    - { action: join_room, as: Cid, code: ABCDEF }
+    - { action: answer_start, as: Cid, answer: "no" }
+    - { action: wait, seconds: 120 }
+    - { action: join_room, as: Cid, code: ABCDEF }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob, Cid], state: waiting }
@@ -310,9 +310,9 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob] }
   when:
-    - { do: join_room, as: Cid, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: wait, seconds: 20 }
+    - { action: join_room, as: Cid, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: wait, seconds: 20 }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann], state: waiting }
@@ -329,10 +329,10 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann] }
   when:
-    - { do: join_room, as: Bob, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: wait, seconds: 20 }
-    - { do: join_room, as: Bob, code: ABCDEF }
+    - { action: join_room, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: wait, seconds: 20 }
+    - { action: join_room, as: Bob, code: ABCDEF }
   then:
     rejected: rejoin_wait
 
@@ -346,10 +346,10 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob] }
   when:
-    - { do: join_room, as: Cid, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: leave_room, as: Cid, code: ABCDEF }
-    - { do: join_room, as: Cid, code: ABCDEF }
+    - { action: join_room, as: Cid, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: leave_room, as: Cid, code: ABCDEF }
+    - { action: join_room, as: Cid, code: ABCDEF }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob, Cid], state: waiting }
@@ -363,9 +363,9 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann] }
   when:
-    - { do: join_room, as: Bob, code: ABCDEF }
-    - { do: set_room_size, as: Ann, code: ABCDEF, size: 3 }
-    - { do: answer_start, as: Bob, answer: "yes" }
+    - { action: join_room, as: Bob, code: ABCDEF }
+    - { action: set_room_size, as: Ann, code: ABCDEF, size: 3 }
+    - { action: answer_start, as: Bob, answer: "yes" }
   then:
     rejected: no_question_open
     rooms:
@@ -380,8 +380,8 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob] }
   when:
-    - { do: disconnect, as: Bob }
-    - { do: wait, seconds: 10 }
+    - { action: disconnect, as: Bob }
+    - { action: wait, seconds: 10 }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann], state: waiting }
@@ -395,10 +395,10 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob] }
   when:
-    - { do: disconnect, as: Bob }
-    - { do: wait, seconds: 9 }
-    - { do: connect, as: Bob }
-    - { do: wait, seconds: 5 }
+    - { action: disconnect, as: Bob }
+    - { action: wait, seconds: 9 }
+    - { action: connect, as: Bob }
+    - { action: wait, seconds: 5 }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: waiting }
@@ -414,11 +414,11 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann] }
   when:
-    - { do: join_room, as: Bob, code: ABCDEF }
-    - { do: disconnect, as: Bob }
-    - { do: wait, seconds: 10 }
-    - { do: connect, as: Bob }
-    - { do: join_room, as: Bob, code: ABCDEF }
+    - { action: join_room, as: Bob, code: ABCDEF }
+    - { action: disconnect, as: Bob }
+    - { action: wait, seconds: 10 }
+    - { action: connect, as: Bob }
+    - { action: join_room, as: Bob, code: ABCDEF }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: waiting }
@@ -434,7 +434,7 @@
       - { code: SAVEDB, players: [Ann, Bob], state: saved }
       - { code: SAVEDC, players: [Ann, Bob], state: saved }
   when:
-    - { do: create_room, as: Ann, public: false, size: 2 }
+    - { action: create_room, as: Ann, public: false, size: 2 }
   then:
     rejected: too_many_unfinished_matches
     screen:
@@ -454,7 +454,7 @@
       - { code: RUNNIN, players: [Ann, Cid], state: running }
       - { code: ABCDEF, size: 2, players: [Dee] }
   when:
-    - { do: join_room, as: Ann, code: ABCDEF }
+    - { action: join_room, as: Ann, code: ABCDEF }
   then:
     rejected: too_many_unfinished_matches
     rooms:
@@ -470,7 +470,7 @@
       - { code: SAVEDA, players: [Ann, Bob], state: saved }
       - { code: SAVEDB, players: [Ann, Bob], state: saved }
   when:
-    - { do: create_room, as: Ann, public: false, size: 2 }
+    - { action: create_room, as: Ann, public: false, size: 2 }
   then:
     screen:
       Ann: waiting_room
@@ -485,7 +485,7 @@
       - { code: ABCDEF, size: 3, players: [Ann] }
       - { code: GHJKMN, size: 3, players: [Bob] }
   when:
-    - { do: join_room, as: Ann, code: GHJKMN }
+    - { action: join_room, as: Ann, code: GHJKMN }
   then:
     rejected: already_busy
     rooms:
@@ -500,7 +500,7 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann] }
   when:
-    - { do: create_room, as: Ann, public: false, size: 2 }
+    - { action: create_room, as: Ann, public: false, size: 2 }
   then:
     rejected: already_busy
 
@@ -515,7 +515,7 @@
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
       - { code: GHJKMN, size: 3, players: [Cid] }
   when:
-    - { do: join_room, as: Ann, code: GHJKMN }
+    - { action: join_room, as: Ann, code: GHJKMN }
   then:
     rejected: already_busy
     rooms:
@@ -532,8 +532,8 @@
       - { code: SAVEDA, players: [Ann, Bob], state: saved }
       - { code: GHJKMN, size: 3, players: [Cid] }
   when:
-    - { do: continue_game, as: Ann, code: SAVEDA }
-    - { do: join_room, as: Ann, code: GHJKMN }
+    - { action: continue_game, as: Ann, code: SAVEDA }
+    - { action: join_room, as: Ann, code: GHJKMN }
   then:
     rejected: already_busy
 
@@ -548,7 +548,7 @@
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: ended }
       - { code: GHJKMN, size: 3, players: [Cid] }
   when:
-    - { do: join_room, as: Ann, code: GHJKMN }
+    - { action: join_room, as: Ann, code: GHJKMN }
   then:
     rooms:
       - { code: ABCDEF, players: [Bob], state: ended }

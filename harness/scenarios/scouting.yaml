@@ -19,7 +19,7 @@
         units:
           - { kind: Human, at: "5,0" }
   when:
-    - { do: scout, unit: "0,0", reveal: ["1,0", "2,-1"] }
+    - { action: scout, unit: "0,0", reveal: ["1,0", "2,-1"] }
   then:
     hexes:
       - { at: "1,0", face_down: false }
@@ -40,7 +40,7 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: scout, unit: "0,0", reveal: ["1,0", "1,-1"], move_to: "1,-1" }
+    - { action: scout, unit: "0,0", reveal: ["1,0", "1,-1"], move_to: "1,-1" }
   then:
     tribes:
       "1":
@@ -54,7 +54,7 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: scout, unit: "0,0", reveal: ["1,0", "2,-1"], move_to: "2,-1" }
+    - { action: scout, unit: "0,0", reveal: ["1,0", "2,-1"], move_to: "2,-1" }
   then:
     rejected: not_neighbouring
     hexes:
@@ -66,8 +66,8 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: scout, unit: "0,0", reveal: ["0,1", "-1,1"] }
-    - { do: move, from: "0,0", to: "0,1" }
+    - { action: scout, unit: "0,0", reveal: ["0,1", "-1,1"] }
+    - { action: move, from: "0,0", to: "0,1" }
   then:
     rejected: no_move_left
 
@@ -77,7 +77,7 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: scout, unit: "0,0", reveal: ["1,-1", "0,1"] }
+    - { action: scout, unit: "0,0", reveal: ["1,-1", "0,1"] }
   then:
     rejected: invalid_choice
 
@@ -91,7 +91,7 @@
       - { at: "5,0", hex: 23 }
     tribes: *units
   when:
-    - { do: scout, unit: "0,0", reveal: ["1,0"] }
+    - { action: scout, unit: "0,0", reveal: ["1,0"] }
   then:
     hexes:
       - { at: "1,0", face_down: false }
@@ -105,7 +105,7 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: scout, unit: "0,0", reveal: ["1,0"] }
+    - { action: scout, unit: "0,0", reveal: ["1,0"] }
   then:
     rejected: invalid_choice
 
@@ -115,7 +115,7 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: scout, unit: "0,0", reveal: ["-1,0", "-1,1"] }
+    - { action: scout, unit: "0,0", reveal: ["-1,0", "-1,1"] }
   then:
     rejected: not_face_down
 
@@ -133,7 +133,7 @@
         units:
           - { kind: Human, at: "5,0" }
   when:
-    - { do: scout, unit: "0,0", reveal: ["1,0", "1,-1"] }
+    - { action: scout, unit: "0,0", reveal: ["1,0", "1,-1"] }
   then:
     rejected: cannot_pay
     tribes:
@@ -150,9 +150,9 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: scout, unit: "0,0", reveal: ["1,0", "1,-1"] }
-    - { do: end_turn }
-    - { do: end_turn, by: 2 }
+    - { action: scout, unit: "0,0", reveal: ["1,0", "1,-1"] }
+    - { action: end_turn }
+    - { action: end_turn, by: 2 }
   then:
     tribes:
       "1":

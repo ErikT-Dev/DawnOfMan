@@ -4,7 +4,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: create_test_room, as: Ann, size: 3, secret: true }
+    - { action: create_test_room, as: Ann, size: 3, secret: true }
   then:
     screen:
       Ann: game
@@ -15,7 +15,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: create_test_room, as: Ann, size: 3, secret: false }
+    - { action: create_test_room, as: Ann, size: 3, secret: false }
   then:
     screen:
       Ann: lobby
@@ -28,7 +28,7 @@
     today:
       matches_started: 50
   when:
-    - { do: create_test_room, as: Ann, size: 2, secret: true }
+    - { action: create_test_room, as: Ann, size: 2, secret: true }
   then:
     accounts:
       - { name: Ann, starts_today: 10, actions_today: 2000 }

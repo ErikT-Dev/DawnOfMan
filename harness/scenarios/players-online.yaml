@@ -4,7 +4,7 @@
     accounts:
       - { name: Ann, icon: { picture: wolf-head, color: "#ffffff", background: "#1a1a1a" } }
   when:
-    - { do: open_site, as: Ann }
+    - { action: open_site, as: Ann }
   then:
     online:
       - { name: Ann, status: online }
@@ -16,8 +16,8 @@
       - { name: Ann }
       - { name: Bob, registered: true, password: hunter-gatherer, logged_in: false }
   when:
-    - { do: open_site, as: Ann }
-    - { do: open_site, as: Bob }
+    - { action: open_site, as: Ann }
+    - { action: open_site, as: Bob }
   then:
     online:
       - { name: Ann, status: online }
@@ -32,9 +32,9 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: open_site, as: Ann }
-    - { do: open_site, as: Bob }
-    - { do: open_site, as: Cid }
+    - { action: open_site, as: Ann }
+    - { action: open_site, as: Bob }
+    - { action: open_site, as: Cid }
   then:
     online:
       - { name: Ann, status: in_a_match }
@@ -49,7 +49,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann], state: waiting }
   when:
-    - { do: open_site, as: Ann }
+    - { action: open_site, as: Ann }
   then:
     online:
       - { name: Ann, status: online }
@@ -64,8 +64,8 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running }
   when:
-    - { do: open_site, as: Ann }
-    - { do: leave_match, as: Ann, code: ABCDEF }
+    - { action: open_site, as: Ann }
+    - { action: leave_match, as: Ann, code: ABCDEF }
   then:
     online:
       - { name: Ann, status: online }
@@ -77,9 +77,9 @@
       - { name: Ann }
       - { name: Bob }
   when:
-    - { do: open_site, as: Ann }
-    - { do: open_site, as: Bob }
-    - { do: disconnect, as: Ann }
+    - { action: open_site, as: Ann }
+    - { action: open_site, as: Bob }
+    - { action: disconnect, as: Ann }
   then:
     online:
       - { name: Bob, status: online }
@@ -90,9 +90,9 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: open_site, as: Ann, tab: 1 }
-    - { do: open_site, as: Ann, tab: 2 }
-    - { do: disconnect, as: Ann, tab: 1 }
+    - { action: open_site, as: Ann, tab: 1 }
+    - { action: open_site, as: Ann, tab: 2 }
+    - { action: disconnect, as: Ann, tab: 1 }
   then:
     online:
       - { name: Ann, status: online }
@@ -104,9 +104,9 @@
       - { name: Ann, registered: true, password: hunter-gatherer }
       - { name: Bob }
   when:
-    - { do: open_site, as: Ann }
-    - { do: open_site, as: Bob }
-    - { do: log_out, as: Ann }
+    - { action: open_site, as: Ann }
+    - { action: open_site, as: Bob }
+    - { action: log_out, as: Ann }
   then:
     online:
       - { name: Bob, status: online }

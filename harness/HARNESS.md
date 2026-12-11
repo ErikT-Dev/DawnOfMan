@@ -51,8 +51,9 @@ Every scenario file is a list of scenarios. Every scenario has these parts:
 | `then` | What must be true afterwards. |
 
 A scenario plays either a match (the game rules) or the site around it (accounts, rooms, saved
-games, chat, limits). Game scenarios run against the engine; site scenarios run against the
-server, with its clock, storage and emails replaced by test doubles. A scenario that uses
+games, chat, limits). Game scenarios run against the engine, each step sent as a message
+through the room's message handling, in memory (Q33.6); site scenarios run against the server,
+with its clock, storage and emails replaced by test doubles. A scenario that uses
 `accounts`, `rooms` or another site field of `given`, or a site step, is a site scenario.
 
 ### Places and names
@@ -175,11 +176,11 @@ points of SC1.2 as they stand, SC1.4).
 ### `when`
 
 A list of steps, in order. Each step is one message from a player, one wait, or one thing the
-people who run the site do. A step's `do` names the action ("Actions"); its other fields:
+people who run the site do. A step's `action` names the action ("Actions"); its other fields:
 
 | Field | Meaning |
 |---|---|
-| `do` | The action. |
+| `action` | The action. |
 | `by` | The seat that takes it; if left out, the seat whose turn it is. |
 | `as` | In a site scenario, the account that takes it. |
 | `from`, `to` | Where a unit moves or attacks from, and to. |
@@ -254,7 +255,7 @@ settlements are compared by position, so only the ones written are checked.
 
 ## Actions
 
-Every `do` a step can name. Game actions follow A1.4 and are taken by a seat.
+Every `action` a step can name. Game actions follow A1.4 and are taken by a seat.
 
 | Action | Fields | Rules |
 |---|---|---|

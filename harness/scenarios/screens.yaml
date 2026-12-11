@@ -4,7 +4,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: open_site, as: Ann }
+    - { action: open_site, as: Ann }
   then:
     screen:
       Ann: lobby
@@ -17,7 +17,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann] }
   when:
-    - { do: open_site, as: Ann }
+    - { action: open_site, as: Ann }
   then:
     screen:
       Ann: waiting_room
@@ -31,7 +31,7 @@
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: saved }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { action: continue_game, as: Ann, code: ABCDEF }
   then:
     screen:
       Ann: waiting_room
@@ -45,7 +45,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: open_site, as: Ann }
+    - { action: open_site, as: Ann }
   then:
     screen:
       Ann: game
@@ -59,7 +59,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: leave_match, as: Bob, code: ABCDEF }
+    - { action: leave_match, as: Bob, code: ABCDEF }
   then:
     screen:
       Ann: end_of_match
@@ -71,7 +71,7 @@
       - { name: Ann }
       - { name: Bob }
   when:
-    - { do: open_history, as: Ann, target: Bob }
+    - { action: open_history, as: Ann, target: Bob }
   then:
     screen:
       Ann: match_history
@@ -82,7 +82,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: correct-horse, logged_in: false }
   when:
-    - { do: open_site, as: Ann }
+    - { action: open_site, as: Ann }
   then:
     screen:
       Ann: login
@@ -93,9 +93,9 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: correct-horse }
   when:
-    - { do: request_reset, as: Ann, email: ann@example.com }
-    - { do: wait, seconds: 3600 }
-    - { do: reset_password, as: Ann, link: reset, password: new-password-1 }
+    - { action: request_reset, as: Ann, email: ann@example.com }
+    - { action: wait, seconds: 3600 }
+    - { action: reset_password, as: Ann, link: reset, password: new-password-1 }
   then:
     rejected: link_expired
     screen:
@@ -109,8 +109,8 @@
       - { name: Ann }
       - { name: Bob, logged_in: false }
   when:
-    - { do: open_site, as: Ann }
-    - { do: open_site, as: Bob }
+    - { action: open_site, as: Ann }
+    - { action: open_site, as: Bob }
   then:
     screen:
       Ann: maintenance

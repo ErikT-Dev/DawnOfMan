@@ -7,7 +7,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: ended }
   when:
-    - { do: send_chat, as: Ann, text: good game }
+    - { action: send_chat, as: Ann, text: good game }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: ended }
@@ -31,8 +31,8 @@
         chat:
           - { from: Ann, text: good game }
   when:
-    - { do: leave_room, as: Ann, code: ABCDEF }
-    - { do: leave_room, as: Bob, code: ABCDEF }
+    - { action: leave_room, as: Ann, code: ABCDEF }
+    - { action: leave_room, as: Bob, code: ABCDEF }
   then:
     rooms:
       - { code: ABCDEF, exists: false }
@@ -46,7 +46,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: ended }
   when:
-    - { do: wait, seconds: 86399 }
+    - { action: wait, seconds: 86399 }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: ended, exists: true }
@@ -65,7 +65,7 @@
         chat:
           - { from: Ann, text: good game }
   when:
-    - { do: wait, seconds: 86400 }
+    - { action: wait, seconds: 86400 }
   then:
     rooms:
       - { code: ABCDEF, exists: false }
@@ -83,10 +83,10 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: ended }
   when:
-    - { do: ask_rematch, as: Bob }
-    - { do: answer_rematch, as: Ann, answer: "yes" }
-    - { do: answer_rematch, as: Bob, answer: "yes" }
-    - { do: answer_rematch, as: Cid, answer: "yes" }
+    - { action: ask_rematch, as: Bob }
+    - { action: answer_rematch, as: Ann, answer: "yes" }
+    - { action: answer_rematch, as: Bob, answer: "yes" }
+    - { action: answer_rematch, as: Cid, answer: "yes" }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob, Cid], state: running }
@@ -104,8 +104,8 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: ended }
   when:
-    - { do: ask_rematch, as: Ann }
-    - { do: answer_rematch, as: Bob, answer: "yes" }
+    - { action: ask_rematch, as: Ann }
+    - { action: answer_rematch, as: Bob, answer: "yes" }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: ended }
@@ -120,10 +120,10 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: ended }
   when:
-    - { do: leave_room, as: Cid, code: ABCDEF }
-    - { do: ask_rematch, as: Ann }
-    - { do: answer_rematch, as: Ann, answer: "yes" }
-    - { do: answer_rematch, as: Bob, answer: "yes" }
+    - { action: leave_room, as: Cid, code: ABCDEF }
+    - { action: ask_rematch, as: Ann }
+    - { action: answer_rematch, as: Ann, answer: "yes" }
+    - { action: answer_rematch, as: Bob, answer: "yes" }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: running }
@@ -138,9 +138,9 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: ended }
   when:
-    - { do: ask_rematch, as: Ann }
-    - { do: answer_rematch, as: Ann, answer: "yes" }
-    - { do: answer_rematch, as: Bob, answer: "no" }
+    - { action: ask_rematch, as: Ann }
+    - { action: answer_rematch, as: Ann, answer: "yes" }
+    - { action: answer_rematch, as: Bob, answer: "no" }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob, Cid], state: ended }
@@ -156,9 +156,9 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: ended }
   when:
-    - { do: ask_rematch, as: Ann }
-    - { do: answer_rematch, as: Ann, answer: "yes" }
-    - { do: wait, seconds: 20 }
+    - { action: ask_rematch, as: Ann }
+    - { action: answer_rematch, as: Ann, answer: "yes" }
+    - { action: wait, seconds: 20 }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: ended }
@@ -171,7 +171,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann], state: ended }
   when:
-    - { do: ask_rematch, as: Ann }
+    - { action: ask_rematch, as: Ann }
   then:
     rejected: rematch_not_possible
 
@@ -185,8 +185,8 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: ended }
   when:
-    - { do: ask_rematch, as: Ann }
-    - { do: ask_rematch, as: Bob }
+    - { action: ask_rematch, as: Ann }
+    - { action: ask_rematch, as: Bob }
   then:
     rejected: rematch_not_possible
 
@@ -200,10 +200,10 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: ended }
   when:
-    - { do: ask_rematch, as: Ann }
-    - { do: answer_rematch, as: Ann, answer: "yes" }
-    - { do: leave_room, as: Cid, code: ABCDEF }
-    - { do: answer_rematch, as: Bob, answer: "yes" }
+    - { action: ask_rematch, as: Ann }
+    - { action: answer_rematch, as: Ann, answer: "yes" }
+    - { action: leave_room, as: Cid, code: ABCDEF }
+    - { action: answer_rematch, as: Bob, answer: "yes" }
   then:
     rejected: no_question_open
     rooms:
@@ -218,12 +218,12 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: ended }
   when:
-    - { do: wait, seconds: 86000 }
-    - { do: ask_rematch, as: Ann }
-    - { do: answer_rematch, as: Ann, answer: "yes" }
-    - { do: answer_rematch, as: Bob, answer: "yes" }
-    - { do: leave_match, as: Bob, code: ABCDEF }
-    - { do: wait, seconds: 86399 }
+    - { action: wait, seconds: 86000 }
+    - { action: ask_rematch, as: Ann }
+    - { action: answer_rematch, as: Ann, answer: "yes" }
+    - { action: answer_rematch, as: Bob, answer: "yes" }
+    - { action: leave_match, as: Bob, code: ABCDEF }
+    - { action: wait, seconds: 86399 }
   then:
     rooms:
       - { code: ABCDEF, state: ended, exists: true }

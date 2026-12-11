@@ -19,7 +19,7 @@
         units:
           - { kind: Human, at: "5,0" }
   when:
-    - { do: move, from: "0,0", to: "1,0" }
+    - { action: move, from: "0,0", to: "1,0" }
   then:
     rejected: hex_occupied
 
@@ -33,7 +33,7 @@
         resources: { Production: 1, Birth: 2 }
       "2": *other
   when:
-    - { do: create, parents: ["0,0", "1,0"], at: "1,-1" }
+    - { action: create, parents: ["0,0", "1,0"], at: "1,-1" }
   then:
     tribes:
       "1":
@@ -53,8 +53,8 @@
         resources: { Production: 1, Birth: 2 }
       "2": *other
   when:
-    - { do: create, parents: ["0,0", "1,0"], at: "1,-1" }
-    - { do: move, from: "1,-1", to: "0,-1" }
+    - { action: create, parents: ["0,0", "1,0"], at: "1,-1" }
+    - { action: move, from: "1,-1", to: "0,-1" }
   then:
     rejected: unit_just_created
 
@@ -69,9 +69,9 @@
         resources: { Production: 1, Birth: 2 }
       "2": *other
   when:
-    - { do: create, parents: ["0,0", "1,0"], at: "1,-1" }
-    - { do: end_turn }
-    - { do: end_turn, by: 2 }
+    - { action: create, parents: ["0,0", "1,0"], at: "1,-1" }
+    - { action: end_turn }
+    - { action: end_turn, by: 2 }
   then:
     tribes:
       "1":
@@ -88,7 +88,7 @@
         resources: { Production: 1, Birth: 1 }
       "2": *other
   when:
-    - { do: create, parents: ["0,0", "1,0"], at: "1,-1" }
+    - { action: create, parents: ["0,0", "1,0"], at: "1,-1" }
   then:
     rejected: cannot_pay
 
@@ -104,7 +104,7 @@
         resources: { Production: 1, Birth: 2 }
       "2": *other
   when:
-    - { do: create, parents: ["0,1", "1,-1"], at: "0,0" }
+    - { action: create, parents: ["0,1", "1,-1"], at: "0,0" }
   then:
     rejected: not_neighbouring
 
@@ -118,7 +118,7 @@
         resources: { Production: 1, Birth: 2 }
       "2": *other
   when:
-    - { do: create, parents: ["0,0", "1,0"], at: "5,0" }
+    - { action: create, parents: ["0,0", "1,0"], at: "5,0" }
   then:
     rejected: not_neighbouring
 
@@ -136,7 +136,7 @@
         resources: { Production: 1, Birth: 2 }
       "2": *other
   when:
-    - { do: create, parents: ["0,0", "1,0"], at: "1,-1" }
+    - { action: create, parents: ["0,0", "1,0"], at: "1,-1" }
   then:
     rejected: cannot_enter
 
@@ -153,7 +153,7 @@
         resources: { Production: 1, Birth: 3 }
       "2": *other
   when:
-    - { do: create, parents: ["0,0", "1,0"], at: "1,-1" }
+    - { action: create, parents: ["0,0", "1,0"], at: "1,-1" }
   then:
     rejected: unit_limit
 
@@ -170,7 +170,7 @@
         resources: { Production: 1, Birth: 3 }
       "2": *other
   when:
-    - { do: create, parents: ["0,0", "1,0"], at: "1,-1" }
+    - { action: create, parents: ["0,0", "1,0"], at: "1,-1" }
   then:
     rejected: no_such_unit
 
@@ -188,7 +188,7 @@
         resources: { Production: 1, Birth: 1, Morale: 3 }
       "2": *other
   when:
-    - { do: train, at: "-1,0" }
+    - { action: train, at: "-1,0" }
   then:
     tribes:
       "1":
@@ -211,7 +211,7 @@
         resources: { Production: 1, Birth: 1, Morale: 3 }
       "2": *other
   when:
-    - { do: train, at: "-1,0" }
+    - { action: train, at: "-1,0" }
   then:
     rejected: not_unlocked
 
@@ -230,7 +230,7 @@
         resources: { Production: 1, Birth: 1, Morale: 3 }
       "2": *other
   when:
-    - { do: train, at: "0,1" }
+    - { action: train, at: "0,1" }
   then:
     tribes:
       "1":
@@ -251,7 +251,7 @@
         resources: { Production: 1, Birth: 1, Morale: 3 }
       "2": *other
   when:
-    - { do: train, at: "0,0" }
+    - { action: train, at: "0,0" }
   then:
     rejected: unit_limit
 
@@ -269,7 +269,7 @@
         resources: { Production: 1, Birth: 1, Morale: 3 }
       "2": *other
   when:
-    - { do: train, at: "-1,0" }
+    - { action: train, at: "-1,0" }
   then:
     rejected: unit_limit
 
@@ -287,7 +287,7 @@
         resources: { Production: 1, Birth: 1, Morale: 3 }
       "2": *other
   when:
-    - { do: train, at: "-1,0" }
+    - { action: train, at: "-1,0" }
   then:
     tribes:
       "1":
@@ -305,7 +305,7 @@
           - { kind: Human, at: "1,0" }
       "2": *other
   when:
-    - { do: move, from: "0,0", to: "-1,0" }
+    - { action: move, from: "0,0", to: "-1,0" }
   then:
     rejected: unit_tapped
 
@@ -320,7 +320,7 @@
           - { kind: Warrior, at: "1,0" }
       "2": *other
   when:
-    - { do: forage, at: "1,0" }
+    - { action: forage, at: "1,0" }
   then:
     rejected: no_such_unit
 
@@ -334,7 +334,7 @@
         food: 1
       "2": *other
   when:
-    - { do: forage, at: "0,0" }
+    - { action: forage, at: "0,0" }
   then:
     tribes:
       "1":
@@ -354,7 +354,7 @@
         food: 0
       "2": *other
   when:
-    - { do: forage, at: "0,0" }
+    - { action: forage, at: "0,0" }
   then:
     tribes:
       "1":
@@ -374,7 +374,7 @@
         food: 0
       "2": *other
   when:
-    - { do: forage, at: "1,0" }
+    - { action: forage, at: "1,0" }
   then:
     tribes:
       "1":
@@ -396,7 +396,7 @@
         food: 0
       "2": *other
   when:
-    - { do: forage, at: "-1,0" }
+    - { action: forage, at: "-1,0" }
   then:
     tribes:
       "1":

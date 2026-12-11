@@ -23,8 +23,8 @@
               units:
                 - { kind: Human, at: "3,0" }
   when:
-    - { do: move, as: Ann, from: "0,0", to: "1,0" }
-    - { do: export_replay, code: ABCDEF, secret: true }
+    - { action: move, as: Ann, from: "0,0", to: "1,0" }
+    - { action: export_replay, code: ABCDEF, secret: true }
   then:
     log: [move]
 
@@ -37,10 +37,10 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: ended }
   when:
-    - { do: leave_room, as: Ann, code: ABCDEF }
-    - { do: leave_room, as: Bob, code: ABCDEF }
-    - { do: wait, seconds: 2591999 }
-    - { do: export_replay, code: ABCDEF, secret: true }
+    - { action: leave_room, as: Ann, code: ABCDEF }
+    - { action: leave_room, as: Bob, code: ABCDEF }
+    - { action: wait, seconds: 2591999 }
+    - { action: export_replay, code: ABCDEF, secret: true }
   then:
     rooms:
       - { code: ABCDEF, exists: false }
@@ -54,9 +54,9 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: ended }
   when:
-    - { do: wait, seconds: 2592000 }
-    - { do: run_daily_cleanup }
-    - { do: export_replay, code: ABCDEF, secret: true }
+    - { action: wait, seconds: 2592000 }
+    - { action: run_daily_cleanup }
+    - { action: export_replay, code: ABCDEF, secret: true }
   then:
     rejected: room_not_found
 
@@ -69,9 +69,9 @@
     rooms:
       - { code: SAVEDA, size: 2, players: [Ann, Bob], state: saved }
   when:
-    - { do: wait, seconds: 5270400 }
-    - { do: run_daily_cleanup }
-    - { do: export_replay, code: SAVEDA, secret: true }
+    - { action: wait, seconds: 5270400 }
+    - { action: run_daily_cleanup }
+    - { action: export_replay, code: SAVEDA, secret: true }
   then:
     rejected: room_not_found
     rooms:

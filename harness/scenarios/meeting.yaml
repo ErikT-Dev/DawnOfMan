@@ -24,7 +24,7 @@
           - { kind: Human, at: "6,0" }
         unlocked: [hex exhaustion]
   when:
-    - { do: move, from: "0,0", to: "1,0" }
+    - { action: move, from: "0,0", to: "1,0" }
   then:
     tribes:
       "1":
@@ -49,7 +49,7 @@
           - { kind: Human, at: "6,0" }
         unlocked: [hex exhaustion]
   when:
-    - { do: move, from: "3,0", to: "2,0" }
+    - { action: move, from: "3,0", to: "2,0" }
   then:
     tribes:
       "1":
@@ -73,7 +73,7 @@
           - { kind: Human, at: "6,0" }
         unlocked: [hex exhaustion]
   when:
-    - { do: move, from: "0,0", to: "0,1" }
+    - { action: move, from: "0,0", to: "0,1" }
   then:
     tribes:
       "1":
@@ -98,7 +98,7 @@
           - { kind: Human, at: "6,0" }
         unlocked: [hex exhaustion]
   when:
-    - { do: create, parents: ["0,0", "-1,0"], at: "0,1" }
+    - { action: create, parents: ["0,0", "-1,0"], at: "0,1" }
   then:
     tribes:
       "1":
@@ -130,7 +130,7 @@
           - { kind: Human, at: "5,0" }
         unlocked: [hex exhaustion]
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
+    - { action: attack, from: "0,0", to: "1,0" }
   then:
     tribes:
       "1":

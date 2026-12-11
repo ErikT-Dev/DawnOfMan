@@ -29,7 +29,7 @@
           - { kind: Human, at: "7,0" }
         food: 6
   when:
-    - { do: end_turn, by: 2 }
+    - { action: end_turn, by: 2 }
   then:
     round: 2
     turn: 1
@@ -46,7 +46,7 @@
     event_deck: [Forest, Nuts, Herds, Tundra]
     tribes: *fed
   when:
-    - { do: end_turn, by: 2 }
+    - { action: end_turn, by: 2 }
   then:
     round: 3
     events: [Taiga, Berries, Empty]
@@ -68,7 +68,7 @@
           - { kind: Human, at: "7,0" }
         food: 6
   when:
-    - { do: move, from: "0,0", to: "1,0" }
+    - { action: move, from: "0,0", to: "1,0" }
   then:
     rejected: cannot_enter
 
@@ -88,7 +88,7 @@
           - { kind: Human, at: "7,0" }
         food: 6
   when:
-    - { do: forage, at: "1,0" }
+    - { action: forage, at: "1,0" }
   then:
     rejected: cannot_forage
 
@@ -99,7 +99,7 @@
     events: [Meadows, Empty, Empty]
     tribes: *standing
   when:
-    - { do: hunt, at: "1,0" }
+    - { action: hunt, at: "1,0" }
   then:
     rejected: cannot_hunt
 
@@ -110,7 +110,7 @@
     events: [Meadows, Empty, Empty]
     tribes: *standing
   when:
-    - { do: move, from: "1,0", to: "1,-1" }
+    - { action: move, from: "1,0", to: "1,-1" }
   then:
     tribes:
       "1":
@@ -135,7 +135,7 @@
           - { kind: Human, at: "7,0" }
         food: 6
   when:
-    - { do: end_turn }
+    - { action: end_turn }
   then:
     tribes:
       "1":
@@ -159,7 +159,7 @@
           - { kind: Human, at: "7,0" }
         food: 6
   when:
-    - { do: end_turn }
+    - { action: end_turn }
   then:
     tribes:
       "1":
@@ -173,8 +173,8 @@
     events: [Empty, Meadows, Empty]
     tribes: *pair
   when:
-    - { do: move, from: "0,0", to: "1,0" }
-    - { do: move, from: "1,0", to: "2,0" }
+    - { action: move, from: "0,0", to: "1,0" }
+    - { action: move, from: "1,0", to: "2,0" }
   then:
     tribes:
       "1":
@@ -189,9 +189,9 @@
     events: [Empty, Meadows, Empty]
     tribes: *pair
   when:
-    - { do: move, from: "0,0", to: "1,0" }
-    - { do: move, from: "1,0", to: "2,0" }
-    - { do: move, from: "2,0", to: "3,0" }
+    - { action: move, from: "0,0", to: "1,0" }
+    - { action: move, from: "1,0", to: "2,0" }
+    - { action: move, from: "2,0", to: "3,0" }
   then:
     rejected: no_move_left
 
@@ -212,7 +212,7 @@
           - { kind: Human, at: "7,0" }
         food: 6
   when:
-    - { do: end_turn }
+    - { action: end_turn }
   then:
     tribes:
       "1":
@@ -235,7 +235,7 @@
           - { kind: Human, at: "3,0" }
           - { kind: Human, at: "6,0" }
   when:
-    - { do: trade, with: 2, gain: Food }
+    - { action: trade, with: 2, gain: Food }
   then:
     tribes:
       "1":
@@ -257,7 +257,7 @@
           - { kind: Human, at: "6,0" }
           - { kind: Human, at: "7,0" }
   when:
-    - { do: forage, at: "0,0" }
+    - { action: forage, at: "0,0" }
   then:
     tribes:
       "1":
@@ -279,7 +279,7 @@
           - { kind: Human, at: "6,0" }
           - { kind: Human, at: "7,0" }
   when:
-    - { do: forage, at: "0,-1", choice: Culture }
+    - { action: forage, at: "0,-1", choice: Culture }
   then:
     tribes:
       "1":
@@ -294,7 +294,7 @@
     events: [Empty, Empty, Berries]
     tribes: *producers
   when:
-    - { do: forage, at: "0,-1", choice: Skill }
+    - { action: forage, at: "0,-1", choice: Skill }
   then:
     rejected: invalid_choice
 
@@ -314,7 +314,7 @@
           - { kind: Human, at: "6,0" }
           - { kind: Human, at: "7,0" }
   when:
-    - { do: forage, at: "-1,1" }
+    - { action: forage, at: "-1,1" }
   then:
     tribes:
       "1":
@@ -327,7 +327,7 @@
     events: [Empty, Empty, Grains]
     tribes: *standing
   when:
-    - { do: hunt, at: "1,0" }
+    - { action: hunt, at: "1,0" }
   then:
     tribes:
       "1":
@@ -350,8 +350,8 @@
           - { kind: Human, at: "6,0" }
           - { kind: Human, at: "7,0" }
   when:
-    - { do: forage, at: "0,0" }
-    - { do: move, from: "-1,0", to: "-1,1" }
+    - { action: forage, at: "0,0" }
+    - { action: move, from: "-1,0", to: "-1,1" }
   then:
     tribes:
       "1":

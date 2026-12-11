@@ -35,7 +35,7 @@
         food: 6
       "2": *other
   when:
-    - { do: end_turn }
+    - { action: end_turn }
   then:
     tribes:
       "1":
@@ -55,7 +55,7 @@
         resources: { Production: 1, Culture: 1 }
       "2": *other
   when:
-    - { do: end_turn }
+    - { action: end_turn }
   then:
     tribes:
       "1":
@@ -76,7 +76,7 @@
         resources: { Production: 1 }
       "2": *other
   when:
-    - { do: end_turn }
+    - { action: end_turn }
   then:
     tribes:
       "1":
@@ -97,7 +97,7 @@
         food: 6
       "2": *other
   when:
-    - { do: end_turn }
+    - { action: end_turn }
   then:
     tribes:
       "1":

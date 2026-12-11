@@ -1,7 +1,7 @@
 - name: A player who is not logged in becomes a guest user by choosing a username
   covers: [AC1.1, AC1.2, AC1.12]
   when:
-    - { do: make_guest, username: Ann }
+    - { action: make_guest, username: Ann }
   then:
     accounts:
       - { name: Ann, registered: false, logged_in: true }
@@ -9,7 +9,7 @@
 - name: A guest user is not made without the human check
   covers: [AC1.2, AC1.12]
   when:
-    - { do: make_guest, username: Ann, human_check: false }
+    - { action: make_guest, username: Ann, human_check: false }
   then:
     rejected: human_check_failed
     accounts:
@@ -21,7 +21,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: make_guest, username: ann }
+    - { action: make_guest, username: ann }
   then:
     rejected: username_taken
 
@@ -34,7 +34,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: sign_up, as: Ann, email: ann@example.com, password: hunter-gatherer }
+    - { action: sign_up, as: Ann, email: ann@example.com, password: hunter-gatherer }
   then:
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: false, logged_in: true }
@@ -49,7 +49,7 @@
     accounts:
       - { name: Ann, saved_games: [GHIJKL] }
   when:
-    - { do: sign_up, as: Ann, email: ann@example.com, password: hunter-gatherer }
+    - { action: sign_up, as: Ann, email: ann@example.com, password: hunter-gatherer }
   then:
     accounts:
       - { name: Ann, registered: true, saved_games: [GHIJKL] }
@@ -60,7 +60,7 @@
     accounts:
       - { name: Ann, username_changes: 4 }
   when:
-    - { do: sign_up, as: Ann, email: ann@example.com, password: hunter-gatherer, username: Anna }
+    - { action: sign_up, as: Ann, email: ann@example.com, password: hunter-gatherer, username: Anna }
   then:
     accounts:
       - { name: Anna, registered: true, username_changes: 4 }
@@ -68,7 +68,7 @@
 - name: A player who is not logged in signs up directly as a registered user
   covers: [AC1.3]
   when:
-    - { do: sign_up, email: cid@example.com, password: hunter-gatherer, username: Cid }
+    - { action: sign_up, email: cid@example.com, password: hunter-gatherer, username: Cid }
   then:
     accounts:
       - { name: Cid, registered: true, email: cid@example.com, email_confirmed: false, logged_in: true }
@@ -81,7 +81,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: sign_up, as: Ann, email: ann@example.com, password: hunter-gatherer, human_check: false }
+    - { action: sign_up, as: Ann, email: ann@example.com, password: hunter-gatherer, human_check: false }
   then:
     rejected: human_check_failed
     accounts:
@@ -94,7 +94,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: sign_up, as: Ann, email: ann.example.com, password: hunter-gatherer }
+    - { action: sign_up, as: Ann, email: ann.example.com, password: hunter-gatherer }
   then:
     rejected: email_invalid
     accounts:
@@ -106,7 +106,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: sign_up, as: Ann, email: ann@home@example.com, password: hunter-gatherer }
+    - { action: sign_up, as: Ann, email: ann@home@example.com, password: hunter-gatherer }
   then:
     rejected: email_invalid
 
@@ -116,7 +116,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: sign_up, as: Ann, email: "ann b@example.com", password: hunter-gatherer }
+    - { action: sign_up, as: Ann, email: "ann b@example.com", password: hunter-gatherer }
   then:
     rejected: email_invalid
 
@@ -126,7 +126,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: sign_up, as: Ann, email: "@example.com", password: hunter-gatherer }
+    - { action: sign_up, as: Ann, email: "@example.com", password: hunter-gatherer }
   then:
     rejected: email_invalid
 
@@ -136,7 +136,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: sign_up, as: Ann, email: ann@example, password: hunter-gatherer }
+    - { action: sign_up, as: Ann, email: ann@example, password: hunter-gatherer }
   then:
     rejected: email_invalid
 
@@ -146,7 +146,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: sign_up, as: Ann, email: ann@example., password: hunter-gatherer }
+    - { action: sign_up, as: Ann, email: ann@example., password: hunter-gatherer }
   then:
     rejected: email_invalid
 
@@ -156,7 +156,7 @@
     accounts:
       - { name: Ann }
   when:
-    - do: sign_up
+    - action: sign_up
       as: Ann
       password: hunter-gatherer
       email: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com
@@ -169,7 +169,7 @@
     accounts:
       - { name: Ann }
   when:
-    - do: sign_up
+    - action: sign_up
       as: Ann
       password: hunter-gatherer
       email: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com
@@ -184,7 +184,7 @@
       - { name: Ann }
       - { name: Bob, registered: true, email: bob@example.com, email_confirmed: true, password: bobs-password }
   when:
-    - { do: sign_up, as: Ann, email: bob@example.com, password: hunter-gatherer }
+    - { action: sign_up, as: Ann, email: bob@example.com, password: hunter-gatherer }
   then:
     accounts:
       - { name: Ann, registered: true, email: bob@example.com, email_confirmed: false }
@@ -198,7 +198,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: sign_up, as: Ann, email: ann@example.com, password: "1234567" }
+    - { action: sign_up, as: Ann, email: ann@example.com, password: "1234567" }
   then:
     rejected: password_invalid
     accounts:
@@ -210,7 +210,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: sign_up, as: Ann, email: ann@example.com, password: "12345678" }
+    - { action: sign_up, as: Ann, email: ann@example.com, password: "12345678" }
   then:
     accounts:
       - { name: Ann, registered: true }
@@ -221,7 +221,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: sign_up, as: Ann, email: ann@example.com, password: "1234567890123456789012345678901234567890123456789012345678901234" }
+    - { action: sign_up, as: Ann, email: ann@example.com, password: "1234567890123456789012345678901234567890123456789012345678901234" }
   then:
     accounts:
       - { name: Ann, registered: true }
@@ -232,7 +232,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: sign_up, as: Ann, email: ann@example.com, password: "12345678901234567890123456789012345678901234567890123456789012345" }
+    - { action: sign_up, as: Ann, email: ann@example.com, password: "12345678901234567890123456789012345678901234567890123456789012345" }
   then:
     rejected: password_invalid
 
@@ -242,8 +242,8 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: sign_up, as: Ann, email: ann@example.com, password: hunter-gatherer }
-    - { do: confirm_email, as: Ann, link: confirm }
+    - { action: sign_up, as: Ann, email: ann@example.com, password: hunter-gatherer }
+    - { action: confirm_email, as: Ann, link: confirm }
   then:
     accounts:
       - { name: Ann, email: ann@example.com, email_confirmed: true }
@@ -254,7 +254,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: false, password: hunter-gatherer, logged_in: false }
   when:
-    - { do: log_in, as: Ann, username: Ann, password: hunter-gatherer }
+    - { action: log_in, as: Ann, username: Ann, password: hunter-gatherer }
   then:
     accounts:
       - { name: Ann, logged_in: true }
@@ -265,7 +265,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: false, password: hunter-gatherer }
   when:
-    - { do: resend_confirmation, as: Ann, human_check: false }
+    - { action: resend_confirmation, as: Ann, human_check: false }
   then:
     emails:
       - { to: ann@example.com, kind: confirm }
@@ -276,7 +276,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
   when:
-    - { do: log_in, as: Ann, username: Ann, password: hunter-gatherer }
+    - { action: log_in, as: Ann, username: Ann, password: hunter-gatherer }
   then:
     accounts:
       - { name: Ann, logged_in: true }
@@ -287,7 +287,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
   when:
-    - { do: log_in, as: Ann, email: ann@example.com, password: hunter-gatherer }
+    - { action: log_in, as: Ann, email: ann@example.com, password: hunter-gatherer }
   then:
     accounts:
       - { name: Ann, logged_in: true }
@@ -298,7 +298,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
   when:
-    - { do: log_in, as: Ann, username: Ann, password: wrong-password }
+    - { action: log_in, as: Ann, username: Ann, password: wrong-password }
   then:
     rejected: login_failed
     accounts:
@@ -310,7 +310,7 @@
     accounts:
       - { name: Ann, registered: true, password: hunter-gatherer, logged_in: false }
   when:
-    - { do: log_in, as: Ann, username: Nobody, password: hunter-gatherer }
+    - { action: log_in, as: Ann, username: Nobody, password: hunter-gatherer }
   then:
     rejected: login_failed
 
@@ -321,7 +321,7 @@
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: false, password: anns-password, logged_in: false }
       - { name: Bob, registered: true, email: ann@example.com, email_confirmed: true, password: bobs-password, logged_in: false }
   when:
-    - { do: log_in, as: Bob, email: ann@example.com, password: bobs-password }
+    - { action: log_in, as: Bob, email: ann@example.com, password: bobs-password }
   then:
     accounts:
       - { name: Ann, logged_in: false }
@@ -330,10 +330,10 @@
 - name: While no account has confirmed an address it logs in to the account that entered it first
   covers: [AC1.5]
   when:
-    - { do: sign_up, email: same@example.com, password: anns-password, username: Ann }
-    - { do: sign_up, email: same@example.com, password: bobs-password, username: Bob }
-    - { do: log_out, as: Ann }
-    - { do: log_in, as: Ann, email: same@example.com, password: anns-password }
+    - { action: sign_up, email: same@example.com, password: anns-password, username: Ann }
+    - { action: sign_up, email: same@example.com, password: bobs-password, username: Bob }
+    - { action: log_out, as: Ann }
+    - { action: log_in, as: Ann, email: same@example.com, password: anns-password }
   then:
     accounts:
       - { name: Ann, logged_in: true }
@@ -341,10 +341,10 @@
 - name: The password of the account that entered an address second does not log in with it
   covers: [AC1.5]
   when:
-    - { do: sign_up, email: same@example.com, password: anns-password, username: Ann }
-    - { do: sign_up, email: same@example.com, password: bobs-password, username: Bob }
-    - { do: log_out, as: Bob }
-    - { do: log_in, as: Bob, email: same@example.com, password: bobs-password }
+    - { action: sign_up, email: same@example.com, password: anns-password, username: Ann }
+    - { action: sign_up, email: same@example.com, password: bobs-password, username: Bob }
+    - { action: log_out, as: Bob }
+    - { action: log_in, as: Bob, email: same@example.com, password: bobs-password }
   then:
     rejected: login_failed
     accounts:
@@ -356,7 +356,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
   when:
-    - { do: request_reset, as: Ann, email: ann@example.com }
+    - { action: request_reset, as: Ann, email: ann@example.com }
   then:
     emails:
       - { to: ann@example.com, kind: reset }
@@ -367,7 +367,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: false, password: hunter-gatherer, logged_in: false }
   when:
-    - { do: request_reset, as: Ann, email: ann@example.com }
+    - { action: request_reset, as: Ann, email: ann@example.com }
   then:
     rejected: email_not_confirmed
     emails: []
@@ -378,7 +378,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
   when:
-    - { do: request_reset, as: Ann, email: ann@example.com, human_check: false }
+    - { action: request_reset, as: Ann, email: ann@example.com, human_check: false }
   then:
     rejected: human_check_failed
     emails: []
@@ -389,8 +389,8 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false, failed_logins: 3 }
   when:
-    - { do: request_reset, as: Ann, email: ann@example.com }
-    - { do: reset_password, as: Ann, link: reset, password: new-password }
+    - { action: request_reset, as: Ann, email: ann@example.com }
+    - { action: reset_password, as: Ann, link: reset, password: new-password }
   then:
     accounts:
       - { name: Ann, password: new-password, logged_in: true, failed_logins: 0 }
@@ -401,10 +401,10 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
   when:
-    - { do: request_reset, as: Ann, email: ann@example.com }
-    - { do: reset_password, as: Ann, link: reset, password: new-password }
-    - { do: log_out, as: Ann }
-    - { do: log_in, as: Ann, username: Ann, password: hunter-gatherer }
+    - { action: request_reset, as: Ann, email: ann@example.com }
+    - { action: reset_password, as: Ann, link: reset, password: new-password }
+    - { action: log_out, as: Ann }
+    - { action: log_in, as: Ann, username: Ann, password: hunter-gatherer }
   then:
     rejected: login_failed
 
@@ -414,7 +414,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false, emails_today: 3 }
   when:
-    - { do: request_reset, as: Ann, email: ann@example.com }
+    - { action: request_reset, as: Ann, email: ann@example.com }
   then:
     rejected: email_limit_reached
     emails: []
@@ -425,10 +425,10 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: false, password: hunter-gatherer }
   when:
-    - { do: resend_confirmation, as: Ann }
-    - { do: resend_confirmation, as: Ann }
-    - { do: change_email, as: Ann, email: ann2@example.com }
-    - { do: resend_confirmation, as: Ann }
+    - { action: resend_confirmation, as: Ann }
+    - { action: resend_confirmation, as: Ann }
+    - { action: change_email, as: Ann, email: ann2@example.com }
+    - { action: resend_confirmation, as: Ann }
   then:
     rejected: email_limit_reached
     accounts:
@@ -441,10 +441,10 @@
       - { name: Ann, registered: true, email: Same+games@example.com, email_confirmed: false, password: anns-password }
       - { name: Bob, registered: true, email: same@example.com, email_confirmed: false, password: bobs-password }
   when:
-    - { do: resend_confirmation, as: Ann }
-    - { do: resend_confirmation, as: Ann }
-    - { do: resend_confirmation, as: Ann }
-    - { do: resend_confirmation, as: Bob }
+    - { action: resend_confirmation, as: Ann }
+    - { action: resend_confirmation, as: Ann }
+    - { action: resend_confirmation, as: Ann }
+    - { action: resend_confirmation, as: Bob }
   then:
     rejected: email_limit_reached
     accounts:
@@ -457,7 +457,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
   when:
-    - { do: request_reset, as: Ann, email: ann@example.com }
+    - { action: request_reset, as: Ann, email: ann@example.com }
   then:
     rejected: site_daily_cap
     emails: []
@@ -469,11 +469,11 @@
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: anns-password }
       - { name: Bob, registered: true, email: bob@example.com, email_confirmed: true, password: bobs-password }
   when:
-    - { do: request_reset, as: Ann, email: ann@example.com }
-    - { do: request_reset, as: Ann, email: ann@example.com }
-    - { do: request_reset, as: Ann, email: ann@example.com }
-    - { do: delete_account, as: Ann, password: anns-password }
-    - { do: change_email, as: Bob, email: ann@example.com }
+    - { action: request_reset, as: Ann, email: ann@example.com }
+    - { action: request_reset, as: Ann, email: ann@example.com }
+    - { action: request_reset, as: Ann, email: ann@example.com }
+    - { action: delete_account, as: Ann, password: anns-password }
+    - { action: change_email, as: Bob, email: ann@example.com }
   then:
     rejected: email_limit_reached
     accounts:
@@ -485,7 +485,7 @@
     accounts:
       - { name: Ann, registered: true, email: old@example.com, email_confirmed: true, password: hunter-gatherer }
   when:
-    - { do: change_email, as: Ann, email: new@example.com }
+    - { action: change_email, as: Ann, email: new@example.com }
   then:
     accounts:
       - { name: Ann, email: old@example.com, email_confirmed: true }
@@ -498,8 +498,8 @@
     accounts:
       - { name: Ann, registered: true, email: old@example.com, email_confirmed: true, password: hunter-gatherer }
   when:
-    - { do: change_email, as: Ann, email: new@example.com }
-    - { do: confirm_email, as: Ann, link: confirm }
+    - { action: change_email, as: Ann, email: new@example.com }
+    - { action: confirm_email, as: Ann, link: confirm }
   then:
     accounts:
       - { name: Ann, email: new@example.com, email_confirmed: true }
@@ -510,9 +510,9 @@
     accounts:
       - { name: Ann, registered: true, email: old@example.com, email_confirmed: true, password: hunter-gatherer }
   when:
-    - { do: change_email, as: Ann, email: first@example.com }
-    - { do: change_email, as: Ann, email: second@example.com }
-    - { do: confirm_email, as: Ann, link: confirm }
+    - { action: change_email, as: Ann, email: first@example.com }
+    - { action: change_email, as: Ann, email: second@example.com }
+    - { action: confirm_email, as: Ann, link: confirm }
   then:
     accounts:
       - { name: Ann, email: second@example.com, email_confirmed: true }
@@ -523,7 +523,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer }
   when:
-    - { do: change_email, as: Ann, email: ann@example.com }
+    - { action: change_email, as: Ann, email: ann@example.com }
   then:
     accounts:
       - { name: Ann, email: ann@example.com, email_confirmed: true, emails_today: 0 }
@@ -536,7 +536,7 @@
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: anns-password }
       - { name: Bob, registered: true, email: bob@example.com, email_confirmed: true, password: bobs-password }
   when:
-    - { do: change_email, as: Ann, email: bob@example.com }
+    - { action: change_email, as: Ann, email: bob@example.com }
   then:
     accounts:
       - { name: Ann, email: ann@example.com, email_confirmed: true }
@@ -549,7 +549,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer }
   when:
-    - { do: change_email, as: Ann, email: new@example.com, human_check: false }
+    - { action: change_email, as: Ann, email: new@example.com, human_check: false }
   then:
     rejected: human_check_failed
     emails: []
@@ -560,7 +560,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: change_email, as: Ann, email: ann@example.com }
+    - { action: change_email, as: Ann, email: ann@example.com }
   then:
     rejected: not_registered
 
@@ -571,9 +571,9 @@
       - { name: Ann, registered: true, email: same@example.com, email_confirmed: false, password: anns-password, logged_in: false }
       - { name: Bob, registered: true, email: same@example.com, email_confirmed: false, password: bobs-password }
   when:
-    - { do: resend_confirmation, as: Bob }
-    - { do: confirm_email, as: Bob, link: confirm }
-    - { do: log_in, as: Ann, email: same@example.com, password: anns-password }
+    - { action: resend_confirmation, as: Bob }
+    - { action: confirm_email, as: Bob, link: confirm }
+    - { action: log_in, as: Ann, email: same@example.com, password: anns-password }
   then:
     rejected: login_failed
     accounts:
@@ -586,7 +586,7 @@
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: anns-password }
       - { name: Bob, registered: true, email: bob@example.com, email_confirmed: true, password: bobs-password }
   when:
-    - { do: change_email, as: Bob, email: ANN+games@Example.com }
+    - { action: change_email, as: Bob, email: ANN+games@Example.com }
   then:
     emails:
       - { to: ANN+games@Example.com, kind: in_use }
@@ -598,7 +598,7 @@
       - { name: Ann, registered: true, email: annbrown@gmail.com, email_confirmed: true, password: anns-password }
       - { name: Bob, registered: true, email: bob@example.com, email_confirmed: true, password: bobs-password }
   when:
-    - { do: change_email, as: Bob, email: ann.brown@googlemail.com }
+    - { action: change_email, as: Bob, email: ann.brown@googlemail.com }
   then:
     emails:
       - { to: ann.brown@googlemail.com, kind: in_use }
@@ -610,7 +610,7 @@
       - { name: Ann, registered: true, email: annbrown@example.com, email_confirmed: true, password: anns-password }
       - { name: Bob, registered: true, email: bob@example.com, email_confirmed: true, password: bobs-password }
   when:
-    - { do: change_email, as: Bob, email: ann.brown@example.com }
+    - { action: change_email, as: Bob, email: ann.brown@example.com }
   then:
     emails:
       - { to: ann.brown@example.com, kind: confirm }
@@ -621,10 +621,10 @@
     accounts:
       - { name: Ann, registered: true, password: hunter-gatherer, logged_in: false }
   when:
-    - { do: log_in, as: Ann, username: Ann, password: wrong-1 }
-    - { do: log_in, as: Ann, username: Ann, password: wrong-2 }
-    - { do: log_in, as: Ann, username: Ann, password: wrong-3 }
-    - { do: log_in, as: Ann, username: Ann, password: hunter-gatherer, human_check: false }
+    - { action: log_in, as: Ann, username: Ann, password: wrong-1 }
+    - { action: log_in, as: Ann, username: Ann, password: wrong-2 }
+    - { action: log_in, as: Ann, username: Ann, password: wrong-3 }
+    - { action: log_in, as: Ann, username: Ann, password: hunter-gatherer, human_check: false }
   then:
     rejected: human_check_failed
     accounts:
@@ -636,7 +636,7 @@
     accounts:
       - { name: Ann, registered: true, password: hunter-gatherer, logged_in: false, failed_logins: 3 }
   when:
-    - { do: log_in, as: Ann, username: Ann, password: wrong-password, human_check: false }
+    - { action: log_in, as: Ann, username: Ann, password: wrong-password, human_check: false }
   then:
     rejected: human_check_failed
     accounts:
@@ -648,7 +648,7 @@
     accounts:
       - { name: Ann, registered: true, password: hunter-gatherer, logged_in: false, failed_logins: 12 }
   when:
-    - { do: log_in, as: Ann, username: Ann, password: hunter-gatherer }
+    - { action: log_in, as: Ann, username: Ann, password: hunter-gatherer }
   then:
     accounts:
       - { name: Ann, logged_in: true, failed_logins: 0 }
@@ -659,11 +659,11 @@
     accounts:
       - { name: Ann, registered: true, password: hunter-gatherer, logged_in: false }
   when:
-    - { do: log_in, as: Ann, username: Ann, password: wrong-1 }
-    - { do: log_in, as: Ann, username: Ann, password: wrong-2 }
-    - { do: log_in, as: Ann, username: Ann, password: wrong-3 }
-    - { do: wait, seconds: 900 }
-    - { do: log_in, as: Ann, username: Ann, password: hunter-gatherer, human_check: false }
+    - { action: log_in, as: Ann, username: Ann, password: wrong-1 }
+    - { action: log_in, as: Ann, username: Ann, password: wrong-2 }
+    - { action: log_in, as: Ann, username: Ann, password: wrong-3 }
+    - { action: wait, seconds: 900 }
+    - { action: log_in, as: Ann, username: Ann, password: hunter-gatherer, human_check: false }
   then:
     accounts:
       - { name: Ann, logged_in: true, failed_logins: 0 }
@@ -674,10 +674,10 @@
     accounts:
       - { name: Ann, registered: true, password: hunter-gatherer, logged_in: false }
   when:
-    - { do: log_in, as: Ann, username: Nobody, password: wrong-1 }
-    - { do: log_in, as: Ann, username: Nobody, password: wrong-2 }
-    - { do: log_in, as: Ann, username: Nobody, password: wrong-3 }
-    - { do: log_in, as: Ann, username: Nobody, password: wrong-4, human_check: false }
+    - { action: log_in, as: Ann, username: Nobody, password: wrong-1 }
+    - { action: log_in, as: Ann, username: Nobody, password: wrong-2 }
+    - { action: log_in, as: Ann, username: Nobody, password: wrong-3 }
+    - { action: log_in, as: Ann, username: Nobody, password: wrong-4, human_check: false }
   then:
     rejected: human_check_failed
 
@@ -687,8 +687,8 @@
     accounts:
       - { name: Ann, registered: true, password: hunter-gatherer, days_unused: 89 }
   when:
-    - { do: wait, seconds: 86400 }
-    - { do: change_username, as: Ann, username: Anna }
+    - { action: wait, seconds: 86400 }
+    - { action: change_username, as: Ann, username: Anna }
   then:
     rejected: not_logged_in
     accounts:
@@ -700,8 +700,8 @@
     accounts:
       - { name: Ann, registered: true, password: hunter-gatherer, days_unused: 88 }
   when:
-    - { do: wait, seconds: 86400 }
-    - { do: change_username, as: Ann, username: Anna }
+    - { action: wait, seconds: 86400 }
+    - { action: change_username, as: Ann, username: Anna }
   then:
     accounts:
       - { name: Anna, logged_in: true, days_unused: 0 }
@@ -715,7 +715,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: log_out, as: Ann }
+    - { action: log_out, as: Ann }
   then:
     accounts:
       - { name: Ann, logged_in: false, exists: true }
@@ -732,8 +732,8 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running }
   when:
-    - { do: log_out, as: Ann }
-    - { do: log_in, as: Ann, username: Ann, password: anything-at-all }
+    - { action: log_out, as: Ann }
+    - { action: log_in, as: Ann, username: Ann, password: anything-at-all }
   then:
     rejected: login_failed
     accounts:
@@ -750,7 +750,7 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Bob, Ann], state: waiting }
   when:
-    - { do: log_out, as: Ann }
+    - { action: log_out, as: Ann }
   then:
     rooms:
       - { code: ABCDEF, players: [Bob], state: waiting }
@@ -761,7 +761,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer }
   when:
-    - { do: delete_account, as: Ann, password: hunter-gatherer }
+    - { action: delete_account, as: Ann, password: hunter-gatherer }
   then:
     accounts:
       - { name: Ann, exists: false }
@@ -772,8 +772,8 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer }
   when:
-    - { do: delete_account, as: Ann, password: hunter-gatherer }
-    - { do: make_guest, username: Ann }
+    - { action: delete_account, as: Ann, password: hunter-gatherer }
+    - { action: make_guest, username: Ann }
   then:
     accounts:
       - { name: Ann, registered: false, exists: true }
@@ -784,7 +784,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer }
   when:
-    - { do: delete_account, as: Ann, password: wrong-password }
+    - { action: delete_account, as: Ann, password: wrong-password }
   then:
     rejected: password_wrong
     accounts:
@@ -796,7 +796,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: delete_account, as: Ann, password: anything-at-all }
+    - { action: delete_account, as: Ann, password: anything-at-all }
   then:
     rejected: not_registered
     accounts:
@@ -812,7 +812,7 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running }
   when:
-    - { do: delete_account, as: Ann, password: hunter-gatherer }
+    - { action: delete_account, as: Ann, password: hunter-gatherer }
   then:
     accounts:
       - { name: Ann, exists: false }
@@ -825,9 +825,9 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer }
   when:
-    - { do: request_reset, as: Ann, email: ann@example.com }
-    - { do: delete_account, as: Ann, password: hunter-gatherer }
-    - { do: reset_password, as: Ann, link: reset, password: new-password }
+    - { action: request_reset, as: Ann, email: ann@example.com }
+    - { action: delete_account, as: Ann, password: hunter-gatherer }
+    - { action: reset_password, as: Ann, link: reset, password: new-password }
   then:
     rejected: link_expired
     screen:
@@ -839,7 +839,7 @@
     accounts:
       - { name: Ann, days_unused: 90 }
   when:
-    - { do: run_daily_cleanup }
+    - { action: run_daily_cleanup }
   then:
     accounts:
       - { name: Ann, exists: false }
@@ -850,7 +850,7 @@
     accounts:
       - { name: Ann, days_unused: 89 }
   when:
-    - { do: run_daily_cleanup }
+    - { action: run_daily_cleanup }
   then:
     accounts:
       - { name: Ann, exists: true }
@@ -861,7 +861,7 @@
     accounts:
       - { name: Ann, registered: true, password: hunter-gatherer, days_unused: 400 }
   when:
-    - { do: run_daily_cleanup }
+    - { action: run_daily_cleanup }
   then:
     accounts:
       - { name: Ann, exists: true }
@@ -872,9 +872,9 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: false, password: hunter-gatherer }
   when:
-    - { do: resend_confirmation, as: Ann }
-    - { do: wait, seconds: 86399 }
-    - { do: confirm_email, as: Ann, link: confirm }
+    - { action: resend_confirmation, as: Ann }
+    - { action: wait, seconds: 86399 }
+    - { action: confirm_email, as: Ann, link: confirm }
   then:
     accounts:
       - { name: Ann, email_confirmed: true }
@@ -885,9 +885,9 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: false, password: hunter-gatherer }
   when:
-    - { do: resend_confirmation, as: Ann }
-    - { do: wait, seconds: 86400 }
-    - { do: confirm_email, as: Ann, link: confirm }
+    - { action: resend_confirmation, as: Ann }
+    - { action: wait, seconds: 86400 }
+    - { action: confirm_email, as: Ann, link: confirm }
   then:
     rejected: link_expired
     screen:
@@ -901,9 +901,9 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
   when:
-    - { do: request_reset, as: Ann, email: ann@example.com }
-    - { do: wait, seconds: 3600 }
-    - { do: reset_password, as: Ann, link: reset, password: new-password }
+    - { action: request_reset, as: Ann, email: ann@example.com }
+    - { action: wait, seconds: 3600 }
+    - { action: reset_password, as: Ann, link: reset, password: new-password }
   then:
     rejected: link_expired
     accounts:
@@ -915,9 +915,9 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
   when:
-    - { do: request_reset, as: Ann, email: ann@example.com }
-    - { do: wait, seconds: 3599 }
-    - { do: reset_password, as: Ann, link: reset, password: new-password }
+    - { action: request_reset, as: Ann, email: ann@example.com }
+    - { action: wait, seconds: 3599 }
+    - { action: reset_password, as: Ann, link: reset, password: new-password }
   then:
     accounts:
       - { name: Ann, password: new-password, logged_in: true }
@@ -928,9 +928,9 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
   when:
-    - { do: request_reset, as: Ann, email: ann@example.com }
-    - { do: reset_password, as: Ann, link: reset, password: new-password }
-    - { do: reset_password, as: Ann, link: reset, stale: true, password: third-password }
+    - { action: request_reset, as: Ann, email: ann@example.com }
+    - { action: reset_password, as: Ann, link: reset, password: new-password }
+    - { action: reset_password, as: Ann, link: reset, stale: true, password: third-password }
   then:
     rejected: link_expired
     accounts:
@@ -942,9 +942,9 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: false, password: hunter-gatherer }
   when:
-    - { do: resend_confirmation, as: Ann }
-    - { do: resend_confirmation, as: Ann }
-    - { do: confirm_email, as: Ann, link: confirm, stale: true }
+    - { action: resend_confirmation, as: Ann }
+    - { action: resend_confirmation, as: Ann }
+    - { action: confirm_email, as: Ann, link: confirm, stale: true }
   then:
     rejected: link_expired
     accounts:
@@ -957,10 +957,10 @@
       - { name: Ann, registered: true, email: same@example.com, email_confirmed: false, password: anns-password }
       - { name: Bob, registered: true, email: same@example.com, email_confirmed: false, password: bobs-password }
   when:
-    - { do: resend_confirmation, as: Ann }
-    - { do: resend_confirmation, as: Bob }
-    - { do: confirm_email, as: Bob, link: confirm }
-    - { do: confirm_email, as: Ann, link: confirm }
+    - { action: resend_confirmation, as: Ann }
+    - { action: resend_confirmation, as: Bob }
+    - { action: confirm_email, as: Bob, link: confirm }
+    - { action: confirm_email, as: Ann, link: confirm }
   then:
     rejected: link_expired
     accounts:
@@ -973,7 +973,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
   when:
-    - { do: delete_account, as: Ann, password: hunter-gatherer }
+    - { action: delete_account, as: Ann, password: hunter-gatherer }
   then:
     rejected: not_logged_in
     accounts:
@@ -985,7 +985,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer }
   when:
-    - { do: delete_account, as: Ann, password: hunter-gatherer, token: forged }
+    - { action: delete_account, as: Ann, password: hunter-gatherer, token: forged }
   then:
     rejected: invalid_token
     accounts:
@@ -998,7 +998,7 @@
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: anns-password }
       - { name: Bob, registered: true, email: bob@example.com, email_confirmed: true, password: bobs-password }
   when:
-    - { do: delete_account, as: Ann, password: anns-password, token: other }
+    - { action: delete_account, as: Ann, password: anns-password, token: other }
   then:
     rejected: password_wrong
     accounts:
@@ -1011,7 +1011,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, days_unused: 90 }
   when:
-    - { do: change_email, as: Ann, email: new@example.com }
+    - { action: change_email, as: Ann, email: new@example.com }
   then:
     rejected: not_logged_in
     emails: []
@@ -1022,7 +1022,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: sign_up, as: Ann, raw: '{"type":"sign_up","email":42}' }
+    - { action: sign_up, as: Ann, raw: '{"type":"sign_up","email":42}' }
   then:
     rejected: malformed_message
     accounts:

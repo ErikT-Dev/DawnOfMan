@@ -131,7 +131,7 @@ the `package.json` scripts `check` runs are protected: the drivers and project c
 below add to `tools/harness/` are protected changes, one line each. The kit's runner
 (`kit/tools/harness-runner/`) is never changed. Rule ids below are spec rules in `harness/spec/`.
 
-- [ ] **1 Steps name their action in `action`** (small, harness only). A `HARNESS:` commit
+- [x] **1 Steps name their action in `action`** (small, harness only). A `HARNESS:` commit
   renames the step field `do` to `action` in every file of `harness/scenarios/` (1,191 steps, in
   both the `{ do: x }` and `- do: x` forms; no step has an `action` field yet; `action:` in
   `tribes` is the Action count and stays), in `harness/scenario-format.yaml` (lines near 490 and
@@ -139,6 +139,9 @@ below add to `tools/harness/` are protected changes, one line each. The kit's ru
   format" also says that game scenarios run against the engine through the room's message
   handling (Q33.6). Q33.5, Q33.6. Check: `npm run harness:check`, `npx prettier --check` on the
   changed files, and the full `npm run check` (the harness runner reads the scenarios).
+  Done (2026-12-11): 1,191 steps in 41 files; `npm run check` green. For later items: the test
+  `tools/harness/createHarnessSetup.test.ts` still writes its sample step as `{ do: "move" }`;
+  item 4 changes it to `action` when it rewrites the drivers (a protected file).
 - [ ] **2 Shared types and schemas** (small). `src/shared/`: the intents (`move`, `end_turn`,
   `resync`, `send_chat` per Q33.3, the site intents of item 6.1 may come there), the
   `PlayerView`, `PROTOCOL_VERSION`, the reason codes as a literal union taken from `HARNESS.md`

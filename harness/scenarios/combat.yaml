@@ -28,7 +28,7 @@
           - { kind: Human, at: "6,0" }
         strength: 3
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
+    - { action: attack, from: "0,0", to: "1,0" }
   then:
     tribes:
       "1":
@@ -51,9 +51,9 @@
       "1": *attackers
       "2": *defenders
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
-    - { do: end_turn }
-    - { do: move, by: 2, from: "3,0", to: "4,0" }
+    - { action: attack, from: "0,0", to: "1,0" }
+    - { action: end_turn }
+    - { action: move, by: 2, from: "3,0", to: "4,0" }
   then:
     rejected: unit_tapped
 
@@ -65,9 +65,9 @@
       "1": *attackers
       "2": *defenders
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
-    - { do: end_turn }
-    - { do: end_turn, by: 2 }
+    - { action: attack, from: "0,0", to: "1,0" }
+    - { action: end_turn }
+    - { action: end_turn, by: 2 }
   then:
     turn: 1
     tribes:
@@ -89,8 +89,8 @@
         resources: { Opportunity: 1, Skill: 1, Morale: 1 }
       "2": *defenders
   when:
-    - { do: move, from: "0,1", to: "0,0" }
-    - { do: attack, from: "0,0", to: "1,0" }
+    - { action: move, from: "0,1", to: "0,0" }
+    - { action: attack, from: "0,0", to: "1,0" }
   then:
     tribes:
       "1":
@@ -121,8 +121,8 @@
           - { kind: Human, at: "2,-1" }
         strength: 0
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
-    - { do: attack, from: "1,0", to: "2,-1" }
+    - { action: attack, from: "0,0", to: "1,0" }
+    - { action: attack, from: "1,0", to: "2,-1" }
   then:
     rejected: unit_tapped
 
@@ -138,7 +138,7 @@
           - { kind: Human, at: "6,0" }
         strength: 2
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
+    - { action: attack, from: "0,0", to: "1,0" }
   then:
     rejected: strength_too_low
 
@@ -155,7 +155,7 @@
         strength: 1
         home_terrain: Meadows
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
+    - { action: attack, from: "0,0", to: "1,0" }
   then:
     rejected: strength_too_low
 
@@ -172,7 +172,7 @@
           - { kind: Leader, at: "1,1" }
         strength: 1
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
+    - { action: attack, from: "0,0", to: "1,0" }
   then:
     rejected: strength_too_low
 
@@ -189,7 +189,7 @@
         resources: { Opportunity: 1, Skill: 1, Morale: 1 }
       "2": *defenders
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
+    - { action: attack, from: "0,0", to: "1,0" }
   then:
     rejected: no_such_unit
 
@@ -204,7 +204,7 @@
           - { kind: Human, at: "2,0" }
           - { kind: Human, at: "6,0" }
   when:
-    - { do: attack, from: "0,0", to: "2,0" }
+    - { action: attack, from: "0,0", to: "2,0" }
   then:
     rejected: not_neighbouring
 
@@ -216,7 +216,7 @@
       "1": *attackers
       "2": *defenders
   when:
-    - { do: attack, from: "0,0", to: "0,1" }
+    - { action: attack, from: "0,0", to: "0,1" }
   then:
     rejected: no_enemy_there
 
@@ -234,8 +234,8 @@
         resources: { Opportunity: 1, Skill: 1, Morale: 1 }
       "2": *defenders
   when:
-    - { do: move, from: "-1,0", to: "0,0" }
-    - { do: attack, from: "0,0", to: "1,0" }
+    - { action: move, from: "-1,0", to: "0,0" }
+    - { action: attack, from: "0,0", to: "1,0" }
   then:
     rejected: no_move_left
 
@@ -253,7 +253,7 @@
       "1": *attackers
       "2": *defenders
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
+    - { action: attack, from: "0,0", to: "1,0" }
   then:
     rejected: cannot_enter
 
@@ -270,7 +270,7 @@
         resources: { Opportunity: 1, Skill: 1 }
       "2": *defenders
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
+    - { action: attack, from: "0,0", to: "1,0" }
   then:
     rejected: cannot_pay
 
@@ -288,7 +288,7 @@
       "1": *attackers
       "2": *defenders
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
+    - { action: attack, from: "0,0", to: "1,0" }
   then:
     tribes:
       "1":
@@ -314,7 +314,7 @@
       "1": *attackers
       "2": *defenders
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
+    - { action: attack, from: "0,0", to: "1,0" }
   then:
     pending: { kind: escape, by: 2 }
 
@@ -326,8 +326,8 @@
       "1": *attackers
       "2": *defenders
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
-    - { do: escape, by: 2, path: ["2,-1", "3,-2"] }
+    - { action: attack, from: "0,0", to: "1,0" }
+    - { action: escape, by: 2, path: ["2,-1", "3,-2"] }
   then:
     pending: none
     tribes:
@@ -346,8 +346,8 @@
       "1": *attackers
       "2": *defenders
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
-    - { do: escape, by: 2, path: ["1,-1", "2,-1"] }
+    - { action: attack, from: "0,0", to: "1,0" }
+    - { action: escape, by: 2, path: ["1,-1", "2,-1"] }
   then:
     rejected: invalid_choice
     pending: { kind: escape, by: 2 }
@@ -360,8 +360,8 @@
       "1": *attackers
       "2": *defenders
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
-    - { do: end_turn }
+    - { action: attack, from: "0,0", to: "1,0" }
+    - { action: end_turn }
   then:
     rejected: not_your_turn
 
@@ -379,8 +379,8 @@
       "1": *attackers
       "2": *defenders
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
-    - { do: escape, by: 2, path: ["1,1", "2,1"] }
+    - { action: attack, from: "0,0", to: "1,0" }
+    - { action: escape, by: 2, path: ["1,1", "2,1"] }
   then:
     pending: none
     tribes:
@@ -405,7 +405,7 @@
         strength: 3
         health: 3
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
+    - { action: attack, from: "0,0", to: "1,0" }
   then:
     pending: none
     tribes:
@@ -434,7 +434,7 @@
         units:
           - { kind: Human, at: "5,0" }
   when:
-    - { do: hunt, at: "0,0" }
+    - { action: hunt, at: "0,0" }
   then:
     tribes:
       "1":
@@ -456,7 +456,7 @@
         food: 0
       "2": *other
   when:
-    - { do: hunt, at: "0,0" }
+    - { action: hunt, at: "0,0" }
   then:
     tribes:
       "1":
@@ -474,7 +474,7 @@
         food: 0
       "2": *other
   when:
-    - { do: hunt, at: "0,0" }
+    - { action: hunt, at: "0,0" }
   then:
     tribes:
       "1":
@@ -495,7 +495,7 @@
         complete: [27]
       "2": *other
   when:
-    - { do: hunt, at: "0,0" }
+    - { action: hunt, at: "0,0" }
   then:
     rejected: cannot_hunt
 
@@ -510,7 +510,7 @@
           - { kind: Warrior, at: "1,0" }
       "2": *other
   when:
-    - { do: hunt, at: "1,0" }
+    - { action: hunt, at: "1,0" }
   then:
     rejected: not_a_food_hex
 
@@ -526,7 +526,7 @@
         action: 0
       "2": *other
   when:
-    - { do: hunt, at: "0,0" }
+    - { action: hunt, at: "0,0" }
   then:
     rejected: cannot_pay
 
@@ -541,6 +541,6 @@
           - { kind: Human, at: "1,0" }
       "2": *other
   when:
-    - { do: hunt, at: "0,0" }
+    - { action: hunt, at: "0,0" }
   then:
     rejected: unit_tapped
