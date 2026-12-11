@@ -101,6 +101,17 @@ Written by the helpers.
   npm package).
 - Q25.4: until the owner creates the D1 database, `wrangler.jsonc` carries the local-only id
   `00000000-0000-4000-8000-000000000000`; `compatibility_date` is `2026-11-23`.
+- Q26.1: dependencies `react` and `react-dom` 19.3.1 (about 68 KB gzipped of the 200 KB
+  `initial-download` budget) and dev dependencies `vite` 8.4.0, `@vitejs/plugin-react` 6.3.0,
+  `@types/react` 19.3.3, `@types/react-dom` 19.3.0, `@testing-library/react` 16.3.3,
+  `@testing-library/dom` 10.4.2 (its required peer), `jsdom` 31.0.1, `size-limit` and
+  `@size-limit/file` 14.3.0: the newest releases at least 14 days old. Shows up in
+  `package.json`.
+- Q26.2: protected changes for the client toolchain: new `.size-limit.js` (the kit's, with the
+  budget id `initial-download`); `package.json` `typecheck` runs `tsc -p tsconfig.client.json`,
+  `check` ends with `size`; `tsconfig.json` gains the DOM libraries, JSX, the Vite types and
+  `e2e`; `eslint.config.js` reads `src/client/` with `tsconfig.client.json`;
+  `vitest.config.ts` has the `client` project (jsdom).
 
 ## Waiting for the owner
 
@@ -161,7 +172,7 @@ For the owner's approval; each changed protected file too (WF-04).
   `wrangler.jsonc` change. Server tests use `exports` from `cloudflare:workers` (not the
   deprecated `cloudflare:test` `SELF`). Specific `tsconfig` files go before `./tsconfig.json`
   in ESLint `tsconfigProjects` (the first that includes a file is used).
-- [ ] **1.2 Client toolchain** (large). Vite with React (`vite.config.ts`, `build` script),
+- [x] **1.2 Client toolchain** (large). Vite with React (`vite.config.ts`, `build` script),
   `react`, `react-dom` and the `desktop-web` dev dependencies (Vite, plugin-react, testing
   library, jsdom, size-limit with `@size-limit/file`); `tsconfig.json` and
   `tsconfig.client.json` changes from the `desktop-web` setup, `tsc -p tsconfig.client.json` in
@@ -170,6 +181,13 @@ For the owner's approval; each changed protected file too (WF-04).
   `src/hosts/**/*.test.ts`); `.size-limit.js` with the `initial-download` limit of 200 KB
   gzipped (`harness/budgets.yaml`), `size` last in `check`. The client entry can be the first
   page's shell; its content is item 4. No Three.js yet.
+  Done (2026-12-11). Differs: `@testing-library/dom` added as the required peer of
+  `@testing-library/react` (Q26.1). `index.html` is at the project root; `src/client/main.tsx`
+  mounts `App`, which shows the heading "Dawn of Man" (tested in `src/client/App.test.tsx`).
+  `tsconfig.client.json` already matched the kit's. Size now 67.67 KB of 200 KB.
+  For later items: `npm run size` (last in `check`) runs `vite build` into `dist/client` with
+  a manifest; `.size-limit.js` follows the entry's imports, so a lazily loaded screen stays out
+  of `initial-download`. Item 4 changes `App` (and its test) for the narrow-screen message.
 - [ ] **2 Layer checks** (small). `arch` script (`depcruise src`) in `check` after `lint`, with
   `dependency-cruiser` and `.dependency-cruiser.cjs` as kept (AR-01). The AR-02 purity rules
   are already in `kit/eslint/multiplayerConfig.js`; check they apply to `src/rules/`. Try on a

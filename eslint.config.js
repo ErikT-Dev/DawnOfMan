@@ -6,7 +6,7 @@ import { multiplayerConfig } from "./kit/eslint/multiplayerConfig.js";
 
 export default tseslint.config(
   ...coreConfig({
-    tsconfigProjects: ["./tsconfig.server.json", "./tsconfig.json"],
+    tsconfigProjects: ["./tsconfig.server.json", "./tsconfig.client.json", "./tsconfig.json"],
     testFiles: ["**/*.test.ts", "**/*.test.tsx", "e2e/**/*.ts"],
     defaultExportFiles: ["*.config.ts", "src/server/worker.ts"],
     ignores: [".wrangler/", "worker-configuration.d.ts", "design/", ".dependency-cruiser.cjs"],

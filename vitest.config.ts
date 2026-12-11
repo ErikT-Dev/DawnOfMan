@@ -1,5 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { cloudflareTest } from "@cloudflare/vitest-plugin";
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 mkdirSync("dist/client", { recursive: true });
@@ -29,6 +30,15 @@ export default defineConfig({
       {
         plugins: [cloudflareTest({ wrangler: { configPath: "./wrangler.jsonc" } })],
         test: { name: "server", include: ["src/server/**/*.test.ts"] },
+      },
+      {
+        plugins: [react()],
+        test: {
+          name: "client",
+          environment: "jsdom",
+          setupFiles: ["src/client/testing/cleanUpAfterEachTest.ts"],
+          include: ["src/client/**/*.test.tsx", "src/hosts/**/*.test.ts"],
+        },
       },
     ],
   },

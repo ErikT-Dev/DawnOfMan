@@ -593,3 +593,28 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      4.168.0 brings.
 - **Where:** `wrangler.jsonc`, `tsconfig.json`, `tsconfig.server.json`, `eslint.config.js`,
   `vitest.config.ts`, `knip.json`, `package.json`, `src/server/`, `migrations/0001_initial.sql`.
+
+## Q26. The client toolchain (phase 01, item 1.2)
+
+- **From:** building phase 01, Progress item 1.2 (2026-12-11).
+- **Questions and solutions:**
+  1. **Dependencies**, each the newest release at least 14 days old, pinned. In the client
+     bundle: `react` 19.3.1 and `react-dom` 19.3.1 (2026-10-14: the UI), together about 68 KB
+     gzipped of the 200 KB `initial-download` budget; without them the UI would be written
+     against the DOM by hand. Dev only (0 KB in the bundle): `vite` 8.4.0 (2026-11-26: client
+     build and dev server), `@vitejs/plugin-react` 6.3.0 (2026-11-09), `@types/react` 19.3.3
+     (2026-11-25), `@types/react-dom` 19.3.0 (2026-09-09), `@testing-library/react` 16.3.3
+     (2026-08-27) and its required peer `@testing-library/dom` 10.4.2 (2026-09-13, not named in
+     the module's list), `jsdom` 31.0.1 (2026-11-13: the client tests' DOM), `size-limit` and
+     `@size-limit/file` 14.3.0 (2026-10-22: the `initial-download` budget, FE-09).
+  2. **Where the page lives.** `index.html` at the project root, the entry
+     `src/client/main.tsx`, built by `vite build` into `dist/client` (the Worker's assets) with a
+     manifest, which `.size-limit.js` reads. The page now shows the heading "Dawn of Man";
+     item 4 adds the narrow-screen message and the browser test.
+  3. **`tsconfig.json`** keeps `src` whole (client tests included, since `tsconfig.client.json`
+     leaves tests out) and gains `DOM`, `DOM.Iterable`, `jsx: "react-jsx"`, `vite/client` types
+     and `e2e`; `*.config.ts` already covers the Vite and Playwright configs. ESLint reads
+     `src/client/` with `tsconfig.client.json`, listed before `tsconfig.json`.
+- **Where:** `package.json` (`build`, `size` last in `check`, `tsc -p tsconfig.client.json` in
+  `typecheck`), `vite.config.ts`, `index.html`, `src/client/`, `.size-limit.js`,
+  `tsconfig.json`, `eslint.config.js`, `vitest.config.ts`.
