@@ -83,7 +83,8 @@ Written by the helpers.
   Vitest; `kit.json` `harness.command` names the command.
 - Q24.5: the Deploy workflow checks the live page's own text at the address `wrangler deploy`
   prints, or `kit.json` `liveUrl` once set.
-- Q24.6: the Cloudflare API token needs Workers Scripts edit and D1 edit rights; the account id
+- Q24.6: one Cloudflare API token with Workers Scripts edit, D1 edit, Turnstile edit and
+  Account Analytics read, for the whole plan (decided by the owner, 2026-12-11); the account id
   stays in `deploy.yml` (Q3).
 - Q25.1: dev dependencies `wrangler` 4.168.0 and `@cloudflare/vitest-plugin` 1.9.2, the
   newest matching releases at least 14 days old, 0 KB in the client bundle. Shows up in
@@ -122,9 +123,11 @@ Written by the starter. Needed only by the deploy at the end of the phase (and t
 item 5); every other item goes on without them.
 
 1. **A Cloudflare API token as the GitHub secret `CLOUDFLARE_API_TOKEN`** (the Deploy workflow
-   deploys with it). Steps: in the Cloudflare dashboard, My Profile → API Tokens → Create Token
-   → the "Edit Cloudflare Workers" template; add the permission Account → D1 → Edit; under
-   Account Resources pick your account; Create Token and copy it. Then on GitHub, the
+   deploys with it, and Claude uses it for Turnstile in phase 09 and the analytics in phase 15;
+   Q24.6). Steps: in the Cloudflare dashboard, My Profile → API Tokens → Create Token → the
+   "Edit Cloudflare Workers" template; add the permissions Account → D1 → Edit, Account →
+   Turnstile → Edit and Account → Account Analytics → Read; under Account Resources pick your
+   account; Create Token and copy it. Then on GitHub, the
    repository `DawnOfMan` → Settings → Secrets and variables → Actions → New repository
    secret, name `CLOUDFLARE_API_TOKEN`, paste the token, Add secret. Claude checks: `gh secret
    list` shows `CLOUDFLARE_API_TOKEN`. The account id needs nothing: it is already in
@@ -249,6 +252,7 @@ Written by the finisher, the coordinator and the fixers.
 | Starter | 3 | 106,792 | 23 | done |
 | Builder 1.1 | 6 | 108,955 | 36 | done |
 | Builder 1.2 | 3 | 89,556 | 20 | done |
+| Builder 2 | 2 | 81,317 | 15 | done |
 
 ## Report
 

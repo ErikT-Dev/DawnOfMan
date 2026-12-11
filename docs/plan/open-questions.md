@@ -555,9 +555,12 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      the address `wrangler deploy` prints (or `kit.json` `liveUrl` once it is set), loads the
      page and its script, and fails unless they contain this phase's text. Why: the address is
      known only after the first deploy.
-  6. **The Cloudflare API token** needs Workers Scripts edit and D1 edit rights for the
-     account (the Deploy workflow deploys and applies D1 migrations). The account id stays in
-     `deploy.yml` as Q3 set it: it is not a secret.
+  6. **The Cloudflare API token** is one token, made once by the owner, with every right the
+     plan needs beyond `wrangler login`: Workers Scripts edit and D1 edit (the Deploy workflow
+     deploys and applies D1 migrations), Turnstile edit (phase 09, AC1.12) and Account
+     Analytics read (phase 15, DO-08). The owner decided this on 2026-12-11, over a token that
+     can create other tokens, because a leaked copy can then do only these four things. The
+     account id stays in `deploy.yml` as Q3 set it: it is not a secret.
 - **Where:** phase 01, Progress items 1.1, 3.2, 4 and 5; `wrangler.jsonc`; `tools/harness/`;
   `.github/workflows/deploy.yml`.
 
