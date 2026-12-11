@@ -1,0 +1,68 @@
+import { apply } from "../rules/apply";
+import type { ActionId } from "../shared/ActionId";
+import type { ActionMessage } from "../shared/ActionMessage";
+import type { GameIntent } from "../shared/GameIntent";
+import type { ReasonCode } from "../shared/ReasonCode";
+import type { Seat } from "../shared/Seat";
+import type { ServerMessage } from "../shared/ServerMessage";
+import { acceptAction } from "./acceptAction";
+import { acceptedMessage } from "./acceptedMessage";
+import { rejectedMessage } from "./rejectedMessage";
+import type { RoomMatch } from "./RoomMatch";
+import type { RoomMessageOutcome } from "./RoomMessageOutcome";
+import type { RoomPlayer } from "./RoomPlayer";
+
+function earlierReply(room: RoomMatch, seat: Seat, actionId: ActionId): ServerMessage | undefined {
+  const isAccepted = room.actionLog.some(
+    (logged) => logged.action.by === seat && logged.actionId === actionId,
+  );
+  if (isAccepted) {
+    return acceptedMessage(actionId);
+  }
+  const rejected = room.rejectedActions.find(
+    (candidate) => candidate.seat === seat && candidate.actionId === actionId,
+  );
+  return rejected === undefined ? undefined : rejectedMessage(actionId, rejected.reason);
+}
+
+function intentOf(message: ActionMessage): GameIntent {
+  switch (message.type) {
+    case "move":
+      return { type: "move", from: message.from, to: message.to };
+    case "end_turn":
+      return { type: "end_turn" };
+  }
+}
+
+function rejectAction(
+  room: RoomMatch,
+  seat: Seat,
+  actionId: ActionId,
+  reason: ReasonCode,
+): RoomMessageOutcome {
+  return {
+    room: { ...room, rejectedActions: [...room.rejectedActions, { seat, actionId, reason }] },
+    reply: rejectedMessage(actionId, reason),
+    views: [],
+    accepted: null,
+  };
+}
+
+export function handleActionMessage(
+  room: RoomMatch,
+  player: RoomPlayer,
+  message: ActionMessage,
+): RoomMessageOutcome {
+  const earlier = earlierReply(room, player.seat, message.actionId);
+  if (earlier !== undefined) {
+    return { room, reply: earlier, views: [], accepted: null };
+  }
+  if (message.stateVersion !== player.stateVersion) {
+    return rejectAction(room, player.seat, message.actionId, "stale_state");
+  }
+  const action = { ...intentOf(message), by: player.seat };
+  const result = apply(room.state, action);
+  return result.ok
+    ? acceptAction(room, { actionId: message.actionId, action }, result.value)
+    : rejectAction(room, player.seat, message.actionId, result.error);
+}

@@ -1,0 +1,48 @@
+import type { ActionId } from "../shared/ActionId";
+import { parseClientMessage } from "../shared/parseClientMessage";
+import type { ReasonCode } from "../shared/ReasonCode";
+import type { SessionToken } from "../shared/SessionToken";
+import type { AccountId } from "./AccountId";
+import { handleActionMessage } from "./handleActionMessage";
+import { rejectedMessage } from "./rejectedMessage";
+import type { RoomMatch } from "./RoomMatch";
+import type { RoomMessageOutcome } from "./RoomMessageOutcome";
+import { viewMessageFor } from "./viewMessageFor";
+
+function refuse(
+  room: RoomMatch,
+  actionId: ActionId | null,
+  reason: ReasonCode,
+): RoomMessageOutcome {
+  return { room, reply: rejectedMessage(actionId, reason), views: [], accepted: null };
+}
+
+export function handleRoomMessage(
+  room: RoomMatch,
+  raw: string,
+  accountOf: (token: SessionToken) => AccountId | null,
+): RoomMessageOutcome {
+  const parsed = parseClientMessage(raw);
+  if (!parsed.ok) {
+    return refuse(room, null, parsed.error);
+  }
+  const message = parsed.value;
+  const actionId = "actionId" in message ? message.actionId : null;
+  const account = accountOf(message.token);
+  if (account === null) {
+    return refuse(room, actionId, "invalid_token");
+  }
+  const player = room.players.find((candidate) => candidate.account === account);
+  if (player === undefined) {
+    return refuse(room, actionId, "not_in_room");
+  }
+  switch (message.type) {
+    case "resync":
+      return { room, reply: viewMessageFor(room.state, player), views: [], accepted: null };
+    case "send_chat":
+      return refuse(room, null, "unknown_action");
+    case "move":
+    case "end_turn":
+      return handleActionMessage(room, player, message);
+  }
+}
