@@ -1,6 +1,6 @@
 # Phase 01: Toolchain
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -403,3 +403,29 @@ From the phase reviewer (2026-12-11), at fd2b739. Verdict: ready after fixes.
 ## Report
 
 Written by the releaser.
+
+### What was built
+
+A TypeScript toolchain that runs without any game code. The check launcher names every step, times the run and fails over 5 minutes. The server toolchain (Worker, `Room` Durable Object, D1 migration), the React and Vite client with the first page, design tokens and the larger-screen message, dependency-cruiser layer rules, and the harness runner with every scenario, invariant and budget listed ("not yet"; the two budgets of this phase measured). Playwright browser tests with an axe check, and the Check and Deploy workflows.
+
+### What to try
+
+- The live page opens with "Dawn of Man". Under 1280 pixels wide it asks for a larger screen.
+- `harness/report.html` lists every scenario, invariant and budget as "not yet", with `check-time` and `initial-download` measured.
+- The harness report shows `check-time` and `initial-download` from the last green local check, not from GitHub (Q29.2): the harness runs inside the check before the client is built. On GitHub it shows none. The timer and size-limit still check both budgets in every run.
+
+### Differences from the phase file
+
+The larger-screen message is split into a heading and a text (Q30). The engine type check is not wired in until phase 02 (Q25.2).
+
+### Decisions
+
+All are listed under For the owner's approval (Q24 to Q32, Q29.4, Q30.5, Q30.6), with the protected-file changes.
+
+### Review findings
+
+F1 to F6 are fixed or answered under Finish.
+
+### Releaser check
+
+Local `npm run check` green (0.53 minutes, 68.5 KB of 200 KB) and `npm run harness:phase-end` green after the fixes.

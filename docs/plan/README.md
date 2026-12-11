@@ -31,7 +31,7 @@ The Status column is the one source of truth for each phase's status (`kit/proce
 
 | # | Phase | Milestone | Depends on | Status |
 |---|---|---|---|---|
-| 01 | [Toolchain](phase-01-toolchain.md) | 1 Foundations | – | in progress |
+| 01 | [Toolchain](phase-01-toolchain.md) | 1 Foundations | – | ready to deploy |
 | 02 | [Thin slice](phase-02-thin-slice.md) | 1 Foundations | 01 | approved |
 | 03 | [Map and setup](phase-03-map-and-setup.md) | 2 The rules | 02 | approved |
 | 04 | [Turns and the tribe](phase-04-turns-and-the-tribe.md) | 2 The rules | 03 | approved |
