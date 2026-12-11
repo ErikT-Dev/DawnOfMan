@@ -5,7 +5,7 @@ renumbered; a decision that replaces another says so, and the old one says "repl
 
 ## Open
 
-Decisions a phase needs before it starts. In build mode `builds-alone`, Claude settles them
+Decisions a phase needs before it starts. Claude settles them
 (`kit/process/plan.md`, "Deciding without the owner") and moves them to Decided with a pointer
 to `open-questions.md`.
 

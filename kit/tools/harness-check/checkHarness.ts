@@ -3,6 +3,7 @@ import { buildCoverage } from "./buildCoverage.ts";
 import { checkCoveredRulesExist } from "./checkCoveredRulesExist.ts";
 import { checkEverythingRequired } from "./checkEverythingRequired.ts";
 import { checkFieldsDocumented } from "./checkFieldsDocumented.ts";
+import { checkPhasesExist } from "./checkPhasesExist.ts";
 import { checkRequiredNamesExist } from "./checkRequiredNamesExist.ts";
 import { checkScenarioFormat } from "./checkScenarioFormat.ts";
 import { checkUniqueNames } from "./checkUniqueNames.ts";
@@ -12,6 +13,7 @@ import type { HarnessProblem } from "./HarnessProblem.ts";
 import { loadHarnessFiles } from "./loadHarnessFiles.ts";
 import type { ProjectHarnessCheck } from "./ProjectHarnessCheck.ts";
 import { readRequiredList } from "./readRequiredList.ts";
+import { readRequiredNow } from "./readRequiredNow.ts";
 
 function requiredListProblems(files: HarnessFiles): ReadonlyArray<HarnessProblem> {
   const reading = readRequiredList(files.required);
@@ -25,6 +27,7 @@ function requiredListProblems(files: HarnessFiles): ReadonlyArray<HarnessProblem
   return [
     ...checkEverythingRequired(files, reading.value),
     ...checkRequiredNamesExist(files, reading.value),
+    ...checkPhasesExist(files, reading.value),
   ];
 }
 
@@ -43,11 +46,22 @@ export function checkHarness(projectChecks: ReadonlyArray<ProjectHarnessCheck>):
     ...coverage.gaps.map((rule) => ({
       file: HARNESS_PATHS.coverage,
       where: rule,
-      message: "no scenario covers this rule",
+      message: coverage.waiting.includes(rule)
+        ? "no scenario covers this rule, and its exception is not approved yet"
+        : "no scenario covers this rule",
     })),
   ];
   for (const problem of problems) {
     console.log(`${problem.file} | ${problem.where} | ${problem.message}`);
+  }
+  const now = readRequiredNow();
+  if (now.isOk) {
+    console.log(
+      `\nRequired now: ${String(now.value.scenarios.length)} scenarios, ${String(now.value.invariants.length)} invariants, ${String(now.value.budgets.length)} budgets.`,
+    );
+  }
+  if (coverage.waiting.length > 0) {
+    console.log(`\nExceptions waiting for the owner's approval: ${coverage.waiting.join(", ")}`);
   }
   const scenarioCount = files.scenarioFiles.reduce(
     (total, file) => total + file.scenarios.length,

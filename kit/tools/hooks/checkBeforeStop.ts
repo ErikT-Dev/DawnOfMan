@@ -2,10 +2,11 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { isRecord } from "../protection/isRecord.ts";
+import { readKitSettings } from "../protection/readKitSettings.ts";
+import { enterProjectRoot } from "./enterProjectRoot.ts";
 import { KIT_CACHE_FOLDER } from "./KIT_CACHE_FOLDER.ts";
-import { isRecord } from "./isRecord.ts";
 import { readHookInput } from "./readHookInput.ts";
-import { readKitSettings } from "./readKitSettings.ts";
 
 const UNCHECKED_PATHS = [
   "docs",
@@ -23,6 +24,7 @@ const HELPER_MARKER_LIFETIME_MS = 3 * 60 * 60 * 1000;
 type LastCheck = Readonly<{ fingerprint: string; hasPassed: boolean }>;
 
 export async function checkBeforeStop(): Promise<void> {
+  enterProjectRoot();
   const input = await readHookInput();
   if (input["hook_event_name"] !== "SubagentStop" && isHelperRunning()) {
     return;

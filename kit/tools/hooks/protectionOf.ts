@@ -1,23 +1,7 @@
-import type { KitSettings } from "./KitSettings.ts";
+import { APPROVAL_FILE } from "../protection/APPROVAL_FILE.ts";
+import type { KitSettings } from "../protection/KitSettings.ts";
+import { matchesPathEntry } from "../protection/matchesPathEntry.ts";
 import type { PathProtection } from "./PathProtection.ts";
-import { matchesPathEntry } from "./matchesPathEntry.ts";
-
-const PROTECTED_CONFIG = [
-  /^tsconfig[^/]*\.json$/,
-  /^eslint\.config\./,
-  /^\.dependency-cruiser\./,
-  /^knip\./,
-  /^vitest\.config\./,
-  /^playwright\.config\./,
-  /^\.prettierrc/,
-  /^\.prettierignore$/,
-  /^\.size-limit\./,
-  /^\.secretlint/,
-  /^\.jscpd\./,
-  /^\.claude\//,
-  /^kit\//,
-  /^kit\.json$/,
-];
 
 const GENERATED_OUTPUT = [
   /^dist\//,
@@ -27,16 +11,10 @@ const GENERATED_OUTPUT = [
 ];
 
 export function protectionOf(projectPath: string, settings: KitSettings): PathProtection {
-  if (projectPath.startsWith("../")) {
-    return { kind: "free" };
-  }
-  if (
-    PROTECTED_CONFIG.some((pattern) => pattern.test(projectPath)) ||
-    settings.protectedPaths.some((entry) => matchesPathEntry(projectPath, entry))
-  ) {
+  if (projectPath === APPROVAL_FILE) {
     return {
       kind: "deny",
-      reason: `${projectPath} is a protected check config, Claude Code config or kit file (kit/rules/workflow.md WF-04). Propose the change in chat.`,
+      reason: `${APPROVAL_FILE} records the owner's approvals and is written only by the approval command (kit/rules/workflow.md WF-04).`,
     };
   }
   if (

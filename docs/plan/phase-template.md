@@ -17,7 +17,8 @@ The spec rules this phase implements, by id (for example R3.1–R3.4, S2).
 
 ## Required scenarios
 
-The scenarios that join `harness/required.yaml` in this phase, by file and number.
+The entries of `harness/required.yaml` with `phase: "NN"`: scenario files or scenarios,
+invariants and budgets this phase makes pass.
 
 ## What the owner can try
 
@@ -33,6 +34,19 @@ What a reachable screen does not do yet, and which later phase builds it.
 Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 - <phase-specific criterion>
+
+## For the owner's approval
+
+Each decision Claude made in this phase and each change to a protected file (WF-19), one line
+each: what was decided, the options, why, and where it shows up; **hard to undo** first. Written
+by the helper that made it; the owner approves them together before the phase deploys.
+
+## Waiting for the owner
+
+What only the owner can provide (a secret, an API key, an account, a dashboard setting), written
+by the starter when the phase starts or by the helper that finds it: what is needed, where it
+goes, the exact steps, how Claude checks it is in place, and "done (date)" once it is. None, if
+nothing is needed.
 
 ## Progress
 

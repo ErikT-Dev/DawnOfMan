@@ -13,9 +13,12 @@
     "dupes": "jscpd",
     "secrets": "secretlint \"**/*\"",
     "test": "vitest run --coverage",
-    "check": "npm run typecheck && npm run lint && npm run unused && npm run dupes && npm run secrets && npm run harness:check && npm run test",
+    "check": "npm run protected && npm run typecheck && npm run lint && npm run unused && npm run dupes && npm run secrets && npm run harness:check && npm run test",
     "harness:check": "node kit/tools/harness-check/harnessCheckTool.ts",
-    "rulebook": "node tools/rulebook/rulebookTool.ts"
+    "rulebook": "node tools/rulebook/rulebookTool.ts",
+    "protected": "node kit/tools/protection/verifyProtectedTool.ts",
+    "harness": "node kit/tools/harness-runner/harnessTool.ts",
+    "harness:phase-end": "node kit/tools/harness-runner/harnessTool.ts --phase-end"
   },
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",

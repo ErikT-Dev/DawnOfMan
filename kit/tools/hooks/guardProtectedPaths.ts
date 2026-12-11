@@ -1,25 +1,21 @@
+import { readKitSettings } from "../protection/readKitSettings.ts";
 import { editedFilePath } from "./editedFilePath.ts";
+import { enterProjectRoot } from "./enterProjectRoot.ts";
 import { protectionOf } from "./protectionOf.ts";
 import { readHookInput } from "./readHookInput.ts";
-import { readKitSettings } from "./readKitSettings.ts";
+import { writeDecision } from "./writeDecision.ts";
 
 export async function guardProtectedPaths(): Promise<void> {
-  const path = editedFilePath(await readHookInput());
-  if (path === undefined) {
-    return;
+  try {
+    enterProjectRoot();
+    const path = editedFilePath(await readHookInput());
+    if (path !== undefined) {
+      writeDecision(protectionOf(path, readKitSettings()));
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    writeDecision({ kind: "deny", reason: `The protected-paths guard failed: ${message}` });
   }
-  const protection = protectionOf(path, readKitSettings());
-  if (protection.kind === "free") {
-    return;
-  }
-  const decision = {
-    hookSpecificOutput: {
-      hookEventName: "PreToolUse",
-      permissionDecision: protection.kind,
-      permissionDecisionReason: protection.reason,
-    },
-  };
-  process.stdout.write(JSON.stringify(decision));
 }
 
 await guardProtectedPaths();

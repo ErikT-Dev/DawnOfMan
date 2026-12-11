@@ -1,2 +1,4 @@
 export type PathProtection =
-  { kind: "free" } | { kind: "deny"; reason: string } | { kind: "ask"; reason: string };
+  | { readonly kind: "free" }
+  | { readonly kind: "deny"; readonly reason: string }
+  | { readonly kind: "ask"; readonly reason: string };
