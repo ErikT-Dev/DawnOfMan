@@ -2,7 +2,7 @@ import * as v from "valibot";
 import { ACTION_ID_SCHEMA } from "./ACTION_ID_SCHEMA";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "./LAND_TYPES";
-import { REASON_CODES } from "./REASON_CODES";
+import { REJECTED_MESSAGE_SCHEMA } from "./REJECTED_MESSAGE_SCHEMA";
 import { SEATS } from "./SEATS";
 import type { ServerMessage } from "./ServerMessage";
 import { UNIT_KINDS } from "./UNIT_KINDS";
@@ -33,10 +33,5 @@ export const SERVER_MESSAGE_SCHEMA: v.GenericSchema<unknown, ServerMessage> = v.
     protocolVersion: v.number(),
     actionId: ACTION_ID_SCHEMA,
   }),
-  v.object({
-    type: v.literal("rejected"),
-    protocolVersion: v.number(),
-    actionId: v.nullable(ACTION_ID_SCHEMA),
-    reason: v.picklist(REASON_CODES),
-  }),
+  REJECTED_MESSAGE_SCHEMA,
 ]);

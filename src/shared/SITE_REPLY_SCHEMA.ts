@@ -1,0 +1,32 @@
+import * as v from "valibot";
+import { REJECTED_MESSAGE_SCHEMA } from "./REJECTED_MESSAGE_SCHEMA";
+import { ROOM_SIZES } from "./ROOM_SIZES";
+import { SESSION_TOKEN_ENTRY } from "./SESSION_TOKEN_ENTRY";
+import type { SiteReply } from "./SiteReply";
+
+const ROOM_VIEW_SCHEMA = v.object({
+  code: v.string(),
+  size: v.picklist(ROOM_SIZES),
+  isPublic: v.boolean(),
+  state: v.picklist(["waiting", "running"]),
+  players: v.array(v.string()),
+  isAskingToStart: v.boolean(),
+  accepted: v.array(v.string()),
+});
+
+const SITE_VIEW_SCHEMA = v.object({
+  username: v.string(),
+  isRegistered: v.boolean(),
+  room: v.nullable(ROOM_VIEW_SCHEMA),
+});
+
+export const SITE_REPLY_SCHEMA: v.GenericSchema<unknown, SiteReply> = v.variant("type", [
+  v.object({
+    type: v.literal("guest_made"),
+    protocolVersion: v.number(),
+    token: SESSION_TOKEN_ENTRY,
+    view: SITE_VIEW_SCHEMA,
+  }),
+  v.object({ type: v.literal("site_view"), protocolVersion: v.number(), view: SITE_VIEW_SCHEMA }),
+  REJECTED_MESSAGE_SCHEMA,
+]);

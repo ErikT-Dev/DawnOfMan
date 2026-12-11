@@ -1,0 +1,112 @@
+import { describe, expect, it } from "vitest";
+import { SiteStore } from "./SiteStore";
+import { ANN_TOKEN, FakeSite } from "./testing/FakeSite";
+import { siteViewOf } from "./testing/siteViewOf";
+
+function storeOn(site: FakeSite): SiteStore {
+  return new SiteStore({ post: site.post, tokens: site.tokens });
+}
+
+describe("SiteStore", () => {
+  it("opens without a request when the browser holds no session token", async () => {
+    const site = new FakeSite(null, () => FakeSite.view(siteViewOf("Ann", null)));
+    const store = storeOn(site);
+    await store.refresh();
+    expect(site.intents).toEqual([]);
+    expect(store.getState()).toMatchObject({ view: null, isOpening: false, token: null });
+  });
+
+  it("opens the site with the saved token and keeps the view it gets", async () => {
+    const view = siteViewOf("Ann", {});
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(view));
+    const store = storeOn(site);
+    expect(store.getState().isOpening).toBe(true);
+    await store.refresh();
+    expect(site.intents).toEqual([{ type: "open_site", protocolVersion: 1, token: ANN_TOKEN }]);
+    expect(store.getState()).toMatchObject({ view, isOpening: false });
+  });
+
+  it("forgets a token the server does not know and shows no rejection for it", async () => {
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.rejected("invalid_token"));
+    const store = storeOn(site);
+    await store.refresh();
+    expect(site.savedToken).toBeNull();
+    expect(store.getState()).toMatchObject({ token: null, view: null, rejection: null });
+  });
+
+  it("makes a guest with the chosen username before creating a private room for 2", async () => {
+    const site = new FakeSite(null, (intent) =>
+      intent.type === "make_guest"
+        ? FakeSite.guestMade(siteViewOf("Ann", null))
+        : FakeSite.view(siteViewOf("Ann", {})),
+    );
+    const store = storeOn(site);
+    await store.createRoom("Ann");
+    expect(site.intents).toEqual([
+      { type: "make_guest", protocolVersion: 1, username: "Ann" },
+      { type: "create_room", protocolVersion: 1, token: ANN_TOKEN, isPublic: false, size: 2 },
+    ]);
+    expect(site.savedToken).toBe(ANN_TOKEN);
+    expect(store.getState().view?.room?.state).toBe("waiting");
+  });
+
+  it("stops at a rejected username and keeps the reason to show", async () => {
+    const site = new FakeSite(null, () => FakeSite.rejected("username_taken"));
+    const store = storeOn(site);
+    await store.joinRoom("Ann", "ABCDEF");
+    expect(site.intentTypes()).toEqual(["make_guest"]);
+    expect(store.getState()).toMatchObject({ rejection: "username_taken", isSending: false });
+  });
+
+  it("joins with the code and answers yes to the start for a guest it already has", async () => {
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(siteViewOf("Ann", {})));
+    const store = storeOn(site);
+    await store.joinRoom("ignored", "ABCDEF");
+    await store.acceptStart();
+    expect(site.intents).toEqual([
+      { type: "join_room", protocolVersion: 1, token: ANN_TOKEN, code: "ABCDEF" },
+      { type: "answer_start", protocolVersion: 1, token: ANN_TOKEN, answer: "yes" },
+    ]);
+  });
+
+  it("clears the shown rejection when the next action starts but not on a refresh", async () => {
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.rejected("room_not_found"));
+    const store = storeOn(site);
+    await store.joinRoom("Ann", "ZZZZZZ");
+    site.answerWith(() => FakeSite.view(siteViewOf("Ann", null)));
+    await store.refresh();
+    expect(store.getState().rejection).toBe("room_not_found");
+    await store.joinRoom("Ann", "ABCDEF");
+    expect(store.getState().rejection).toBeNull();
+  });
+
+  it("drops a refresh that an action overtook", async () => {
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(siteViewOf("Ann", null)));
+    const store = storeOn(site);
+    const refreshing = store.refresh();
+    site.answerWith(() => FakeSite.view(siteViewOf("Ann", {})));
+    await store.createRoom("Ann");
+    await refreshing;
+    expect(store.getState().view?.room?.code).toBe("ABCDEF");
+  });
+
+  it("stays outdated and sends nothing more once the server reports another protocol", async () => {
+    const site = new FakeSite(ANN_TOKEN, () => ({ ok: false, error: "outdated" }));
+    const store = storeOn(site);
+    await store.refresh();
+    await store.refresh();
+    await store.createRoom("Ann");
+    expect(site.intents).toHaveLength(1);
+    expect(store.getState().failure).toBe("outdated");
+  });
+
+  it("reports an unreachable site until a reply arrives", async () => {
+    const site = new FakeSite(ANN_TOKEN, () => ({ ok: false, error: "unreachable" }));
+    const store = storeOn(site);
+    await store.refresh();
+    expect(store.getState().failure).toBe("unreachable");
+    site.answerWith(() => FakeSite.view(siteViewOf("Ann", null)));
+    await store.refresh();
+    expect(store.getState().failure).toBeNull();
+  });
+});

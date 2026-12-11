@@ -1,0 +1,127 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { SiteScreens } from "./SiteScreens";
+import { SiteStore } from "./SiteStore";
+import { ANN_TOKEN, FakeSite } from "./testing/FakeSite";
+import { siteViewOf } from "./testing/siteViewOf";
+import { WAITING_ROOM_REFRESH_MS } from "./WAITING_ROOM_REFRESH_MS";
+
+function renderSite(site: FakeSite, onReload = vi.fn()): void {
+  render(<SiteScreens store={new SiteStore(site)} onReload={onReload} />);
+}
+
+describe("SiteScreens", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("asks a player without an account for a username in the lobby", async () => {
+    renderSite(new FakeSite(null, () => FakeSite.rejected("unknown_action")));
+    expect(await screen.findByRole("heading", { name: "Lobby" })).toBeDefined();
+    expect(screen.getByRole("textbox", { name: "Username" })).toBeDefined();
+    expect(screen.getByRole("textbox", { name: "Room code" })).toBeDefined();
+  });
+
+  it("makes a guest and opens the waiting room with the room code on Create room", async () => {
+    const site = new FakeSite(null, (intent) =>
+      intent.type === "make_guest"
+        ? FakeSite.guestMade(siteViewOf("Ann", null))
+        : FakeSite.view(siteViewOf("Ann", {})),
+    );
+    renderSite(site);
+    fireEvent.change(await screen.findByRole("textbox", { name: "Username" }), {
+      target: { value: "Ann" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Create room" }));
+    expect(await screen.findByRole("heading", { name: "Waiting room" })).toBeDefined();
+    expect(screen.getByRole("definition").textContent).toBe("ABCDEF");
+    expect(screen.getByRole("heading", { name: "Players (1 of 2)" })).toBeDefined();
+    expect(site.intentTypes()).toEqual(["make_guest", "create_room"]);
+  });
+
+  it("shows a known player their username and sends the code in capitals on Join room", async () => {
+    const site = new FakeSite(ANN_TOKEN, (intent) =>
+      intent.type === "join_room"
+        ? FakeSite.rejected("room_not_found")
+        : FakeSite.view(siteViewOf("Ann", null)),
+    );
+    renderSite(site);
+    expect(await screen.findByText("Ann")).toBeDefined();
+    expect(screen.queryByRole("textbox", { name: "Username" })).toBeNull();
+    fireEvent.change(screen.getByRole("textbox", { name: "Room code" }), {
+      target: { value: "zzzzzz" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Join room" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("No room has that code.");
+    expect(site.intents.at(-1)).toMatchObject({ type: "join_room", code: "ZZZZZZ" });
+  });
+
+  it("asks a full room to accept, shows who accepted, and sends yes on Accept", async () => {
+    const view = siteViewOf("Ann", {
+      players: ["Ann", "Bob"],
+      isAskingToStart: true,
+      accepted: ["Bob"],
+    });
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(view));
+    renderSite(site);
+    expect(await screen.findByText("The room is full. Accept to start the match.")).toBeDefined();
+    const players = screen.getAllByRole("listitem").map((item) => item.textContent);
+    expect(players).toEqual(["Ann (you)", "BobAccepted"]);
+    fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+    await screen.findByRole("button", { name: "Accept" });
+    expect(site.intents.at(-1)).toMatchObject({ type: "answer_start", answer: "yes" });
+  });
+
+  it("tells a player who accepted that the others are still to accept", async () => {
+    const view = siteViewOf("Ann", {
+      players: ["Ann", "Bob"],
+      isAskingToStart: true,
+      accepted: ["Ann"],
+    });
+    renderSite(new FakeSite(ANN_TOKEN, () => FakeSite.view(view)));
+    expect(
+      await screen.findByText("You have accepted. Waiting for the others to accept."),
+    ).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();
+  });
+
+  it("asks the site again for the room every few seconds while waiting in it", async () => {
+    vi.useFakeTimers();
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(siteViewOf("Ann", {})));
+    renderSite(site);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(site.intents).toHaveLength(1);
+    site.answerWith(() => FakeSite.view(siteViewOf("Ann", { players: ["Ann", "Bob"] })));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(WAITING_ROOM_REFRESH_MS);
+    });
+    expect(site.intentTypes()).toEqual(["open_site", "open_site"]);
+    expect(screen.getByRole("heading", { name: "Players (2 of 2)" })).toBeDefined();
+  });
+
+  it("does not ask again while the player is in the lobby", async () => {
+    vi.useFakeTimers();
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(siteViewOf("Ann", null)));
+    renderSite(site);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(WAITING_ROOM_REFRESH_MS * 3);
+    });
+    expect(site.intents).toHaveLength(1);
+  });
+
+  it("asks for a reload when the site answers with another protocol version", async () => {
+    const reload = vi.fn();
+    renderSite(new FakeSite(ANN_TOKEN, () => ({ ok: false, error: "outdated" })), reload);
+    fireEvent.click(await screen.findByRole("button", { name: "Reload" }));
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("heading", { name: "Lobby" })).toBeNull();
+  });
+
+  it("shows that the match has started for a running room", async () => {
+    const view = siteViewOf("Ann", { state: "running", players: ["Bob", "Ann"] });
+    renderSite(new FakeSite(ANN_TOKEN, () => FakeSite.view(view)));
+    expect(await screen.findByRole("heading", { name: "The match has started." })).toBeDefined();
+  });
+});

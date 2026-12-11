@@ -1128,3 +1128,47 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      and 7.3); nothing in `main.tsx` imports it yet.
 - **Where:** phase 02 Progress item 7.1; `src/shared/GameHost.ts`, `src/hosts/`,
   `src/client/GameStore.ts`, `src/client/ReloadRequest.tsx`.
+
+## Q41. The lobby and the waiting room (phase 02, item 7.2)
+
+- **From:** the builder of phase 02 item 7.2 (2026-12-11).
+- **Questions and solutions:**
+  1. **How often the waiting room asks again.** Nothing pushes joins or answers to the waiting
+     room (Q38), so it sends `open_site` every 3 seconds while its room waits and the page is
+     visible, and once more when the page becomes visible again. The lobby and the game screen
+     never ask again. Cost: 20 Worker requests a minute per waiting player, about 1 per 3
+     seconds on top of a lobby visit's own requests (`open_site`, `make_guest`, `create_room`
+     or `join_room`, `answer_start`: at most 4), so `worker-requests-per-visit` (10) holds when
+     the room fills within about 15 seconds; item 7.4 measures it. Why: RM1.9 gives 20 seconds
+     to accept (phase 10), so a player must see the question within a few seconds. Options: 1
+     second (60 a minute), 10 seconds (a third of the 20 seconds gone before the question
+     shows), a connection to the room before the match starts (new server work, later if the
+     cost shows up in the budgets). Where: `src/client/useWaitingRoomRefresh.ts`,
+     `WAITING_ROOM_REFRESH_MS`.
+  2. **One store for the site** (FE-03): `SiteStore` holds the session token, the site view,
+     whether an action is being sent, the rejection to show and a failure (`outdated` or
+     `unreachable`); `GameStore` holds the match while the game screen is open (item 7.3). A
+     refresh that an action overtook is dropped, and a refresh never shows or clears a
+     rejection.
+  3. **hard to undo.** **The guest's token in the browser** (AC-01): `localStorage` under the
+     key `dawn-of-man.session-token`. Renaming the key later loses every guest's way back into
+     their account. A token the server does not know (`invalid_token`) is forgotten, and the
+     lobby asks for a username again. Options: `sessionStorage` (lost with the tab), a cookie
+     (sent with every asset request).
+  4. **The guest is made on the first create or join** (AC1.2): the lobby shows the username
+     field only to a player without an account; Create room or Join room sends `make_guest`
+     first and then the room intent. No prefilled random name until phase 09 (Q33.7). The room
+     code is written in capitals as typed; the server still decides (FE-02).
+  5. **Words for every reason code:** `src/client/REASON_TEXTS.ts` covers the whole union, so
+     item 7.3 reuses it for game rejections. An unreachable site shows "The site could not be
+     reached. Check your connection and try again."; nothing retries it but the next action or
+     the waiting room's next refresh.
+  6. **An outdated page** (RM8.1): a `wrong_protocol_version` rejection or a reply of another
+     protocol version replaces the screen with `ReloadRequest`, and the store sends nothing
+     more.
+  7. **A running room** shows "The match has started." with its players until item 7.3's game
+     screen takes its place.
+  8. `REJECTED_MESSAGE_SCHEMA` is one schema for the room's and the site's rejections; valibot
+     now reaches the first screen's bundle (Q34.1).
+- **Where:** phase 02 Progress item 7.2; `src/client/` (`SiteStore`, `SiteScreens`, `Lobby`,
+  `WaitingRoom`), `src/hosts/createSitePost.ts`, `src/shared/parseSiteReply.ts`.

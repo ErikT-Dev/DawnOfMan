@@ -1,14 +1,21 @@
 import type { ReactElement } from "react";
 import styles from "./App.module.css";
 import { MIN_SCREEN_WIDTH } from "./MIN_SCREEN_WIDTH";
+import { SiteScreens } from "./SiteScreens";
+import type { SiteStore } from "./SiteStore";
 import { useIsScreenLargeEnough } from "./useIsScreenLargeEnough";
 
-export function App(): ReactElement {
+type Props = {
+  readonly siteStore: SiteStore;
+  readonly onReload: () => void;
+};
+
+export function App({ siteStore, onReload }: Props): ReactElement {
   const isScreenLargeEnough = useIsScreenLargeEnough();
   return (
     <main className={styles["page"]}>
       {isScreenLargeEnough ? (
-        <h1 className={styles["heading"]}>Dawn of Man</h1>
+        <SiteScreens store={siteStore} onReload={onReload} />
       ) : (
         <section className={styles["message"]}>
           <h1 className={styles["messageHeading"]}>Dawn of Man needs a larger screen.</h1>

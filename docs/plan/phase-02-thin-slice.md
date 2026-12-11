@@ -199,6 +199,16 @@ Written by the helpers.
 - Q39.6, protected change (WF-04): the site driver's files in `tools/harness/` (new, and
   `driverHandlingNothingYet.ts` deleted), and `tools/harness/runProjectHarness.test.ts` closes
   the local server after the run. Reason: item 6.2 builds the site driver. Shows up in item 6.2.
+- Q41.3: **hard to undo.** The guest's session token is kept in the browser's `localStorage`
+  under `dawn-of-man.session-token`; renaming the key later loses every guest's way back in.
+  Options: `sessionStorage`, a cookie. Shows up in item 7.2
+  (`src/client/browserSessionTokenStore.ts`).
+- Q41.1, Q41.2, Q41.4 to Q41.8: the waiting room sends `open_site` every 3 seconds while the
+  page is visible (20 requests a minute per waiting player; the lobby and the game never poll);
+  one `SiteStore` for the site's state; the guest made on the first create or join, without a
+  prefilled name until phase 09; words for every reason code; `ReloadRequest` on an outdated
+  reply; "The match has started." until item 7.3. Options: polling every 1 or 10 seconds, a
+  room connection before the match. Shows up in item 7.2 (`src/client/`).
 
 ## Waiting for the owner
 
@@ -377,10 +387,20 @@ below add to `tools/harness/` are protected changes, one line each. The kit's ru
   `wrong_protocol_version` (item 7.2). Rejection reasons reach the store as codes: the screen
   turns them into words (item 7.3). Test doubles: `src/hosts/testing/` (`FakeRoomConnections`,
   `sampleView`, `GAME_HOST_CONTRACT`).
-- [ ] **7.2 Lobby and waiting room** (large). A plain lobby: username field, create a private
+- [x] **7.2 Lobby and waiting room** (large). A plain lobby: username field, create a private
   room of 2 (Q33.2), join with a code; a waiting room showing the code, the players, and, when
   full, the question to accept with who has accepted (RM1.9, Q33.1). Designed by Claude while
   built (D12). FE-05 to FE-08, FE-10; the guest's token kept in the browser (AC-01).
+  Done (2026-12-11), Q41. Tried against `npm run dev` in two browsers: guest, create, a wrong
+  code rejected, join, both accept, the match starts, a reload keeps it. Differs: nothing. For
+  later items: `main.tsx` builds `SiteStore` (`src/client/SiteStore.ts`); `SiteScreen` shows
+  `MatchStarted` for a running room, which item 7.3 replaces with the game screen, opening the
+  host with `openRemoteGameHost(view.room.code, state.token)`. Rejections in words:
+  `REASON_TEXTS`. Test doubles: `src/client/testing/FakeSite.ts`, `siteViewOf.ts`. Accessible
+  names for 7.4: textboxes "Username" and "Room code", buttons "Create room", "Join room",
+  "Accept", headings "Lobby", "Waiting room", "Players (n of 2)", "The match has started.";
+  the room code is the page's only `definition` role; a rejection is the `alert`. Each waiting
+  player costs one request every 3 seconds, so the budget test should fill the room quickly.
 - [ ] **7.3 Placeholder game screen** (large). React Three Fiber map (new dependencies `three`,
   `@react-three/fiber`, lazy-loaded so the first screen stays within `initial-download`, FE-09),
   flat colours per land type, units as simple shapes in the player colours (RM1.13), select a
