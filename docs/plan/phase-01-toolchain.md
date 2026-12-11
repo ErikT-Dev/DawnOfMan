@@ -116,6 +116,13 @@ Written by the helpers.
 - Q27: dev dependency `dependency-cruiser` 18.9.0, the newest release at least 14 days old,
   0 KB in the client bundle; protected change: `package.json` gains the `arch` script
   (`depcruise src`), run in `check` after `lint`. Shows up in `package.json`.
+- Q28: the harness runs from `tools/harness/runProjectHarness.test.ts` under its own Vitest
+  config; the drivers handle no field or step yet (every scenario "not yet"), and budget limits
+  come from `budgets.yaml`. Protected changes: new `vitest.harness.config.ts`; `vitest.config.ts`
+  `engine` project leaves the harness file out; `kit.json` `harness.command` is `vitest run
+  --config vitest.harness.config.ts`; `package.json` `check` runs `npm run harness` after
+  `harness:check`. Other option: a Vitest project that `npm run test` would also run. Shows up in
+  `harness/report.html` and the check's output.
 
 ## Waiting for the owner
 
@@ -204,7 +211,7 @@ For the owner's approval; each changed protected file too (WF-04).
   committed: a `src/client/` file importing `src/rules/` failed `npm run check` at `arch`
   (`client-imports-only-shared-and-hosts`); a `Math.random()` in `src/rules/` failed it at
   `lint` (`no-restricted-properties`), each on its own.
-- [ ] **3.1 Harness runner wired in** (large). `tools/harness/` (Q24.4): the project's
+- [x] **3.1 Harness runner wired in** (large). `tools/harness/` (Q24.4): the project's
   `HarnessSetup` for `kit/tools/harness-runner/runHarness.ts` (`harness/HARNESS.md`, "The
   harness runner"), a game driver (against the engine) and a site driver (against the server,
   with a test clock, storage and email), each naming the fields and steps it handles and
@@ -216,6 +223,15 @@ For the owner's approval; each changed protected file too (WF-04).
   branch: a failing scenario turns `npm run check` red, and a failing required entry of the
   phase in progress fails a phase-end run but is only reported in an ordinary run.
   `harness/report.html` lists every scenario, invariant and budget.
+  Done (2026-12-11). Differs: the harness has its own Vitest config `vitest.harness.config.ts`
+  (Q28.1); both drivers handle nothing yet and fake clock, storage and email wait for the first
+  site step (Q28.2). Tried on a scratch branch, never committed: a failing required scenario
+  without a phase turned `npm run check` red at `harness`; in phase `"01"` it was only reported
+  ("fails, not yet required") in an ordinary run and failed `npm run harness:phase-end` (Q28.5).
+  For later items: a phase-end run now fails only on `initial-download` and `check-time` ("no
+  check yet"), which item 3.2 lists in `budgetsCheckedElsewhere` in
+  `tools/harness/createHarnessSetup.ts`. Phase 02: every step's kind is `do` for the kit's
+  runner (Q28.4); settle it before the game driver handles steps.
 - [ ] **3.2 Check timer and the phase's budgets** (small). Q24.3: `npm run check` runs its
   steps through a Node launcher in `tools/` that prints the time taken and fails a local run
   (not `CI`) over 5 minutes (`check-time`); the `HarnessSetup` lists `check-time` and

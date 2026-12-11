@@ -638,3 +638,37 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      (`client-imports-only-shared-and-hosts`), and a `Math.random()` in `src/rules/` made it fail
      at `lint` (`no-restricted-properties`), each on its own.
 - **Where:** `package.json` (`arch`, `check`), `package-lock.json`.
+
+## Q28. The harness runner wired in (phase 01, item 3.1)
+
+- **From:** building phase 01, Progress item 3.1 (2026-12-11).
+- **Questions and solutions:**
+  1. **How the harness runs.** `tools/harness/runProjectHarness.test.ts` calls the kit's
+     `runHarness` with the project's `HarnessSetup` (`tools/harness/createHarnessSetup.ts`) and
+     expects no problems. It runs under its own Vitest config, `vitest.harness.config.ts` (new,
+     protected), so `npm run test` does not run it a second time; the `engine` project leaves the
+     file out. `kit.json` `harness.command` is `vitest run --config vitest.harness.config.ts`
+     (protected), and `check` runs `npm run harness` right after `harness:check` (protected).
+     Options: a Vitest project in `vitest.config.ts`, which `npm run test` would also run. Why:
+     one harness run per check.
+  2. **What the drivers handle in phase 01.** The `game` and `site` drivers handle no `given`
+     field, step or `then` field yet, so every scenario is "not yet" with what is missing. Each
+     phase adds the fields and steps it builds; the site driver starts the Worker, with its test
+     clock, storage and email, once it gets its first step. The project checks report no
+     invariant and no measurement until the simulator exists (phase 02). Options: fake clock,
+     storage and email now, which nothing would use (against Q1).
+  3. **Budget limits** are read from the `limit` of each entry in `harness/budgets.yaml`, in the
+     unit written there; a measurement is given in the same unit.
+  4. **Step kinds.** The kit's runner names a step by its `action` field or else its first key;
+     this project's steps name their action in `do`, so every step's kind is `do`, and a driver
+     can handle either every action or none. Left for phase 02, whose game driver is the first
+     to handle steps. The easy option is a `HARNESS:` change renaming `do` to `action` in the
+     scenarios, `scenario-format.yaml` and `HARNESS.md`; the other is a kit change at the next
+     kit sync.
+  5. **Tried on a scratch branch, never committed:** with a scratch driver that played the
+     `moving` scenarios and returned nothing, and the `moving` entry without a phase,
+     `npm run check` failed at `harness` on those scenarios. With the entry in phase `"01"`, an
+     ordinary `npm run harness` passed and showed them as "fails, not yet required" in
+     `harness/report.html`, and `npm run harness:phase-end` failed on them.
+- **Where:** `tools/harness/`, `vitest.harness.config.ts`, `vitest.config.ts`, `kit.json`,
+  `package.json` (`check`).

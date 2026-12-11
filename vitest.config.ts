@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { cloudflareTest } from "@cloudflare/vitest-plugin";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 mkdirSync("dist/client", { recursive: true });
 
@@ -25,6 +25,7 @@ export default defineConfig({
             "src/shared/**/*.test.ts",
             "tools/**/*.test.ts",
           ],
+          exclude: [...configDefaults.exclude, "tools/harness/runProjectHarness.test.ts"],
         },
       },
       {

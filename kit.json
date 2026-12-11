@@ -11,7 +11,7 @@
   "protectedPaths": [],
   "generatedPaths": [".wrangler/", "worker-configuration.d.ts", "harness/screens/"],
   "harness": {
-    "command": "",
+    "command": "vitest run --config vitest.harness.config.ts",
     "ruleSpecs": [
       {
         "path": "harness/spec/setup.md",
