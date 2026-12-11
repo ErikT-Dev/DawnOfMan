@@ -6,6 +6,7 @@ on:
     paths-ignore:
       - "kit-approved.json"
       - "docs/**"
+      - "harness/screens/**"
   workflow_dispatch:
 
 concurrency:
