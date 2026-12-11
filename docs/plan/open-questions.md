@@ -519,3 +519,44 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `harness/required.yaml`, `harness/HARNESS.md`, `docs/plan/README.md` ("How scenarios
   become required"), phase 01 items 3 and 5, phase 15's exit criteria, every phase file's **For
   the owner's approval** and **Waiting for the owner**.
+
+## Q24. Settings chosen at the start of phase 01
+
+- **From:** starting phase 01 (2026-12-11).
+- **Questions and solutions:**
+  1. **Names on Cloudflare.** The Worker is `dawn-of-man` (the package name, Q4), so the live
+     address is `https://dawn-of-man.<the account's subdomain>.workers.dev`. The rooms are the
+     SQLite-backed Durable Object class `Room`, bound as `ROOMS`, in a first migration tagged
+     `v1` with `new_sqlite_classes`. The D1 database is `dawn-of-man`, bound as `DB`, with
+     `migrations_dir: "migrations"` and an empty first migration `migrations/0001_initial.sql`.
+     Options: other names. Why: one name everywhere; all of them can be renamed while stored data
+     may still be wiped (plan rule 6), a class rename through a `renamed_classes` migration.
+  2. **The first page under 1280 pixels (UI1.2).** The phase file says the page shows the game's
+     name and the message; UI1.2 says that under 1280 pixels every page shows only the message.
+     The spec wins: from 1280 pixels wide the page shows the heading "Dawn of Man"; under 1280
+     it shows only "Dawn of Man needs a larger screen. Please use a browser window at least 1280
+     pixels wide." UI1.2 gives no wording, so this wording is chosen here. Options: also keep
+     the name above the message. Why: the spec says "only a message".
+  3. **How the two budgets of phase 01 are checked.** `initial-download` is enforced by
+     size-limit in `npm run check` (FE-09); `check-time` by the check's own timer: `npm run
+     check` runs its steps through a small Node launcher that prints the time taken and fails a
+     local run (not `CI`) that takes over 5 minutes. Both are listed in the `HarnessSetup` as
+     budgets checked elsewhere, with where, and the harness also reports the measured values
+     when they are available. Options: measure both inside the harness run, which runs before
+     the check has finished and before the client is built. Why: each budget is checked by the
+     tool that can measure it, and the check time on GitHub's slower runners does not count
+     against a budget set for local runs.
+  4. **Where the harness setup lives.** The project's `HarnessSetup`, drivers and project checks
+     go in `tools/harness/`, run by a Vitest test file that calls the kit's
+     `runHarness`; `kit.json` `harness.command` names the command that runs it. Why: `tools/`
+     is already type-checked and linted, and is outside `src/`, so the layer rules of AR-01
+     apply to the code it drives, not to it.
+  5. **The Deploy workflow's live check (CF-08).** After `wrangler deploy`, the workflow reads
+     the address `wrangler deploy` prints (or `kit.json` `liveUrl` once it is set), loads the
+     page and its script, and fails unless they contain this phase's text. Why: the address is
+     known only after the first deploy.
+  6. **The Cloudflare API token** needs Workers Scripts edit and D1 edit rights for the
+     account (the Deploy workflow deploys and applies D1 migrations). The account id stays in
+     `deploy.yml` as Q3 set it: it is not a secret.
+- **Where:** phase 01, Progress items 1.1, 3.2, 4 and 5; `wrangler.jsonc`; `tools/harness/`;
+  `.github/workflows/deploy.yml`.

@@ -1,6 +1,6 @@
 # Phase 01: Toolchain
 
-Status: approved
+Status: in progress
 
 ## Goal
 
@@ -69,13 +69,126 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 Written by the helpers.
 
+- Q24.1: names on Cloudflare: Worker `dawn-of-man`, Durable Object class `Room` (binding
+  `ROOMS`, migration `v1`), D1 database `dawn-of-man` (binding `DB`) with an empty first
+  migration. Other names were possible; all can be renamed while stored data may be wiped.
+  Shows up in `wrangler.jsonc` and the live address.
+- Q24.2: the first page follows UI1.2 over the phase file: the heading "Dawn of Man" from 1280
+  pixels wide, and under 1280 only "Dawn of Man needs a larger screen. Please use a browser
+  window at least 1280 pixels wide." (wording chosen here). Shows up on the live page.
+- Q24.3: `initial-download` is checked by size-limit and `check-time` by a timer around `npm run
+  check` that fails a local run over 5 minutes; the harness lists both as checked elsewhere and
+  reports their values. Shows up in `harness/report.html` and the check's output.
+- Q24.4: the project's harness setup, drivers and checks live in `tools/harness/`, run through
+  Vitest; `kit.json` `harness.command` names the command.
+- Q24.5: the Deploy workflow checks the live page's own text at the address `wrangler deploy`
+  prints, or `kit.json` `liveUrl` once set.
+- Q24.6: the Cloudflare API token needs Workers Scripts edit and D1 edit rights; the account id
+  stays in `deploy.yml` (Q3).
+
 ## Waiting for the owner
 
-Written by the starter.
+Written by the starter. Needed only by the deploy at the end of the phase (and the D1 id by
+item 5); every other item goes on without them.
+
+1. **A Cloudflare API token as the GitHub secret `CLOUDFLARE_API_TOKEN`** (the Deploy workflow
+   deploys with it). Steps: in the Cloudflare dashboard, My Profile → API Tokens → Create Token
+   → the "Edit Cloudflare Workers" template; add the permission Account → D1 → Edit; under
+   Account Resources pick your account; Create Token and copy it. Then on GitHub, the
+   repository `DawnOfMan` → Settings → Secrets and variables → Actions → New repository
+   secret, name `CLOUDFLARE_API_TOKEN`, paste the token, Add secret. Claude checks: `gh secret
+   list` shows `CLOUDFLARE_API_TOKEN`. The account id needs nothing: it is already in
+   `deploy.yml` (Q3).
+2. **The D1 database `dawn-of-man`** (module `cloudflare-d1`: the owner creates it, Claude puts
+   its id into `wrangler.jsonc`). Steps, after item 1.1 has installed wrangler: at the `!`
+   prompt, `npx wrangler login` (a browser window asks you to allow it), then
+   `npx wrangler d1 create dawn-of-man`, and tell Claude it is done (the id is not a secret).
+   Claude checks: `npx wrangler d1 list --json` lists `dawn-of-man`, and Claude copies its id.
+   Until then `wrangler.jsonc` carries a local-only id, which works for `wrangler dev` and the
+   tests but not for a deploy.
+3. **The live address in `kit.json` `liveUrl`** after the first deploy. Nothing to do unless you
+   want a different address: Claude reads `https://dawn-of-man.<subdomain>.workers.dev` from
+   the Deploy run's log and writes it in. Claude checks: the address opens the page.
 
 ## Progress
 
-Written by the starter.
+Written by the starter. Builders: the kit module setup steps quoted below come from each
+module's `MODULE.md` "Project setup" (DevKit 2.1.0); Q1 lists the files set aside to copy from
+the kit's `desktop-web` starter (`playwright.config.ts`, `e2e/test.ts`,
+`src/client/testing/cleanUpAfterEachTest.ts`, `.size-limit.js`) and the files already kept
+(`.dependency-cruiser.cjs`, `tsconfig.engine.json`, `tsconfig.client.json`, the workflows).
+No placeholder code (Q1): every file added does real work. Each new dependency gets a line in
+`open-questions.md` (WF-09: pinned, at least 14 days old, purpose, client bundle size) and under
+For the owner's approval; each changed protected file too (WF-04).
+
+- [ ] **1.1 Engine and server toolchain** (large). `wrangler.jsonc` with the Worker
+  `dawn-of-man`, `compatibility_date`, `./dist/client` as assets, the `Room` SQLite Durable
+  Object class bound as `ROOMS` (migration `v1`, `new_sqlite_classes`) and the D1 binding `DB`
+  to `dawn-of-man` with `migrations_dir: "migrations"` and an empty `migrations/0001_initial.sql`
+  (Q24.1). The D1 id is a local-only one until the owner creates the database (Waiting 2).
+  `src/server/` holds the Worker entry and the `Room` class, doing only what this phase needs
+  (serving assets; the room answers nothing yet). `tsconfig.server.json` (module
+  `cloudflare-durable-objects`), in `typecheck` and ESLint `tsconfigProjects`;
+  `tsconfig.engine.json` in `typecheck` and ESLint (module `multiplayer`). Scripts: `typegen`
+  (first in `typecheck`), `db:migrate:local`, `db:migrate:remote`. Vitest projects: `engine`
+  (Node; `src/rules`, `src/bots`, `src/shared`, `tools`; coverage thresholds on `src/rules/`
+  95% lines, statements, functions, 90% branches) and `server` (`cloudflareTest` with
+  `./wrangler.jsonc`; `src/server/**/*.test.ts`; creates `dist/client` first, CF-07). Dev
+  dependencies `wrangler`, `@cloudflare/vitest-plugin`. CF-05: nothing at module top level.
+- [ ] **1.2 Client toolchain** (large). Vite with React (`vite.config.ts`, `build` script),
+  `react`, `react-dom` and the `desktop-web` dev dependencies (Vite, plugin-react, testing
+  library, jsdom, size-limit with `@size-limit/file`); `tsconfig.json` and
+  `tsconfig.client.json` changes from the `desktop-web` setup, `tsc -p tsconfig.client.json` in
+  `typecheck`, ESLint `tsconfigProjects` and `testFiles`; the Vitest `client` project (jsdom,
+  the setup file `src/client/testing/cleanUpAfterEachTest.ts`, `src/client/**/*.test.tsx`,
+  `src/hosts/**/*.test.ts`); `.size-limit.js` with the `initial-download` limit of 200 KB
+  gzipped (`harness/budgets.yaml`), `size` last in `check`. The client entry can be the first
+  page's shell; its content is item 4. No Three.js yet.
+- [ ] **2 Layer checks** (small). `arch` script (`depcruise src`) in `check` after `lint`, with
+  `dependency-cruiser` and `.dependency-cruiser.cjs` as kept (AR-01). The AR-02 purity rules
+  are already in `kit/eslint/multiplayerConfig.js`; check they apply to `src/rules/`. Try on a
+  scratch branch, never committed (exit criteria): a `client` → `rules` import and a
+  `Math.random()` in `src/rules/` each turn `npm run check` red. Record the result in this note.
+- [ ] **3.1 Harness runner wired in** (large). `tools/harness/` (Q24.4): the project's
+  `HarnessSetup` for `kit/tools/harness-runner/runHarness.ts` (`harness/HARNESS.md`, "The
+  harness runner"), a game driver (against the engine) and a site driver (against the server,
+  with a test clock, storage and email), each naming the fields and steps it handles and
+  reporting "not yet" for the rest (in this phase almost everything; see
+  `harness/scenario-format.yaml`), budget limits from `harness/budgets.yaml`, and
+  `runProjectChecks` with the simulator's invariant checks (none can run before phase 02) and
+  budget measurements. `kit.json` `harness.command` set (protected). `npm run check` runs it
+  as an ordinary run; `harness:phase-end` exists already. Exit criteria, tried on a scratch
+  branch: a failing scenario turns `npm run check` red, and a failing required entry of the
+  phase in progress fails a phase-end run but is only reported in an ordinary run.
+  `harness/report.html` lists every scenario, invariant and budget.
+- [ ] **3.2 Check timer and the phase's budgets** (small). Q24.3: `npm run check` runs its
+  steps through a Node launcher in `tools/` that prints the time taken and fails a local run
+  (not `CI`) over 5 minutes (`check-time`); the `HarnessSetup` lists `check-time` and
+  `initial-download` under `budgetsCheckedElsewhere` with where, and reports measured values
+  when available. Both are required in phase 01 (`required.yaml`), so a phase-end run must show
+  them as checked. The launcher is a check script (protected).
+- [ ] **4 First page and its browser test** (large). The client shows "Dawn of Man" as its
+  heading from 1280 pixels wide and, under 1280, only the larger-screen message (Q24.2, UI1.1,
+  UI1.2); the Worker serves it. Copy `playwright.config.ts`, `e2e/test.ts` from the kit's
+  `desktop-web` starter; dev dependencies `@playwright/test`, `playwright-core`,
+  `@axe-core/playwright`; `e2e` script. A browser test (importing `test` from `./test`, FE-14)
+  opens the page at 1280×720, 1920×1080 and 2560×1440 (heading found by role and name, no
+  horizontal scrolling, axe check) and at a width under 1280 (only the message). Design tokens
+  in one file (FE-08). Run locally with `--workers=2` (FE-12), after checking port 8787 (CF-06).
+- [ ] **5 Workflows, deploy script and enforcement** (large). `check.yml`: `npm run check` as a
+  phase-end run (`KIT_HARNESS_RUN=phase-end`) and a browser-test job (`npm run
+  db:migrate:local`, then the browser tests; artifact uploads `continue-on-error`, CF-09).
+  `deploy` script: `verifyProtectedTool.ts --required && npm run check && wrangler deploy`
+  (module `cloudflare`). `deploy.yml`: an "Apply database migrations" step (`npm run
+  db:migrate:remote`) after Build and before Deploy, and the live-page check (Q24.5, CF-08).
+  Mind the shell guard (`proposed-rules.md`, last entry): a shell command whose text names the
+  approval file is denied, so edit the workflows with the file tools. Put the real D1 id into
+  `wrangler.jsonc` if the owner has created the database (Waiting 2). `docs/enforcement.md`
+  lists every check now enforced. Push the branch and see the Check workflow pass.
+
+### Finish
+
+Written by the finisher, the coordinator and the fixers.
 
 ## Report
 
