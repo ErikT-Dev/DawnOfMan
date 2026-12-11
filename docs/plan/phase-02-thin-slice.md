@@ -173,6 +173,24 @@ Written by the helpers.
   messages; the room's code still uses `ctx.acceptWebSocket()` and keeps the rule. Options: the
   tests without a real connection (the hibernation path untested). Shows up in item 5
   (`src/server/Room.test.ts`).
+- Q38.1: **hard to undo.** Migration `0002_guests_and_rooms.sql` (Q33.7's tables): `accounts`
+  with the account's current room, `rooms` with players and accepted accounts as JSON, every
+  query by key or unique index. Options: a table of room places, players read through
+  `accounts`. Shows up in item 6.1.
+- Q38.2 to Q38.9: the site intents on `POST /api/site` (`make_guest`, `open_site`,
+  `create_room`, `join_room`, `answer_start`), read like room messages and answered with
+  `guest_made`, `site_view` or `rejected`; a 256-bit token stored as its SHA-256, not expiring
+  until phase 09; usernames checked on the server; one room at a time (`already_busy`, RM2.1)
+  with the new codes `already_busy`, `room_not_waiting`, `no_question_open`; the start asked
+  while a room is full, the match started by the room when all say yes; room codes drawn
+  without bias; the room connection at `/api/rooms/<code>/connect` with the token in
+  `Sec-WebSocket-Protocol`; protocol version 1 kept, as nothing with it is deployed yet.
+  Options: a REST route per intent, no `already_busy`, the token in the address. Shows up in
+  item 6.1 (`src/server/serveSite.ts` and its files).
+- Q38.10, protected change (WF-04): `vitest.config.ts` gives the server tests the D1 migrations
+  (`readD1Migrations`, a `TEST_MIGRATIONS` binding and the setup file
+  `src/server/testing/applyMigrations.ts`). Reason: the site's tests run against the real D1
+  tables. Shows up in item 6.1.
 
 ## Waiting for the owner
 
@@ -294,7 +312,7 @@ below add to `tools/harness/` are protected changes, one line each. The kit's ru
   `connectedAccounts()`. Item 8: `saveAcceptedAction` returns the rows written (a test checks
   at most 2), and `loadSavedMatch(sql)` reads the AR-09 save back for `saved-state-loads`. The
   replay export is `GET /site/rooms/<room>/replay` with `Authorization: Bearer <SITE_SECRET>`.
-- [ ] **6.1 Guests and rooms on the Worker** (large). Migration `0002` (Q33.7, **hard to undo**,
+- [x] **6.1 Guests and rooms on the Worker** (large). Migration `0002` (Q33.7, **hard to undo**,
   D1-01, D1-02): `accounts` and `rooms`. Routes, each validated with a schema (AR-08): make a
   guest (AC1.1, AC1.2 in part: username by AC2.1, `username_taken` by AC2.2, a session token of
   128+ bits from `crypto.getRandomValues`, AC-01; no human check until phase 09), create a
@@ -304,6 +322,22 @@ below add to `tools/harness/` are protected changes, one line each. The kit's ru
   have said yes, the room draws the turn order and colours, RM1.13). Account routes are
   tested with missing, forged, expired and other players' tokens and malformed input (AC-04);
   no tokens or usernames in logs (AC-03). Budgets: D1 queries by index (D1-04).
+  Done (2026-12-11), Q38. Differs: adds `already_busy` (RM2.1) so an account is in one room at
+  a time. For later items: every site intent is `POST /api/site` with JSON `{ type,
+  protocolVersion, token, ... }` (`make_guest` has `username` and no token) and answers
+  `guest_made` (`token`, `view`), `site_view` (`view`: `username`, `isRegistered`, `room`:
+  `code`, `size`, `isPublic`, `state`, `players`, `isAskingToStart`, `accepted`) or `rejected`
+  (status 400); the screen is `lobby` for no room, `waiting_room` for `waiting`, `game` for
+  `running`. The room connection is `GET /api/rooms/<code>/connect` as a WebSocket with the
+  protocols `["dawn-of-man", token]`. The waiting room hears of joins and answers only by
+  sending `open_site` again: nothing pushes them (item 7.2 decides how often, against
+  `worker-requests-per-visit`). Tables: `accounts` (`id`, `username`, `token_hash` = SHA-256
+  hex of the token, `registered`, `room_id`, `created_at`) and `rooms` (`id` = the Durable
+  Object's name, `code`, `size`, `public`, `state`, `players` JSON `[{ account, username }]`,
+  `accepted` JSON `[account]`, `created_at`); a site driver seeding a running room writes
+  `state = 'running'` with players in seat order after `startMatch`, and each account's
+  `room_id`. Server tests get the migrations through `src/server/testing/applyMigrations.ts`;
+  `src/server/testing/` has `sendSiteIntent`, `sendAs`, `makeGuestToken`.
 - [ ] **6.2 The site driver** (large). `tools/harness/SITE_DRIVER.ts` runs site scenarios against
   the Worker with its test clock and storage (Q28.2): `given.accounts`, `given.rooms` (with a
   `match` in a given turn), the steps `open_site`, `make_guest`, `create_room`, `join_room`,

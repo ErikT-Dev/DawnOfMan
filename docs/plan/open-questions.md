@@ -979,3 +979,66 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      keeps their seat and gets the current view when they connect again.
 - **Where:** phase 02 Progress item 5; `src/server/Room.ts` and its files, `src/server/worker.ts`,
   `wrangler.jsonc`.
+
+## Q38. Guests and rooms on the Worker (phase 02, item 6.1)
+
+- **From:** the builder of phase 02 item 6.1 (2026-12-11).
+- **Questions and solutions:**
+  1. **The first D1 tables (Q33.7). Hard to undo:** a migration on the live database.
+     `migrations/0002_guests_and_rooms.sql` adds `accounts` (id, username unique with
+     `COLLATE NOCASE`, the SHA-256 of the session token, unique, `registered`, `room_id` of the
+     room the account waits or plays in, created time) and `rooms` (id, which is also the Durable
+     Object's name, code unique, size, public, state `waiting` or `running`, players as JSON
+     `{ account, username }` in join order and in seat order once the match runs, accepted
+     accounts as JSON, created time). Every query reads by primary key or a unique index (D1-04).
+     A username is kept in the room as it was when the player joined (AC2.3). Options: a table
+     of room places (more rows written per join), the players looked up through `accounts` (a
+     read per player).
+  2. **The site intents.** One route, `POST /api/site`, takes JSON intents named by `type` with
+     `protocolVersion`, read in the same order as room messages (Q34.2, shared code
+     `parseTypedMessage`): `make_guest` (`username`), and, with the session `token`, `open_site`,
+     `create_room` (`isPublic`, `size` 2 to 4), `join_room` (`code`), `answer_start` (`answer`).
+     It answers `guest_made` (with the token, once), `site_view` (username, registered, and the
+     account's room: code, size, public, state, players, whether the start is being asked, who
+     has accepted), or `rejected` with status 400. The screen follows from the view: no room is
+     the lobby, a waiting room the waiting room, a running room the game. Options: one REST route
+     per intent (a second reading order to keep in step).
+  3. **The session token** is 256 random bits from `crypto.getRandomValues` as 64 hex
+     characters, sent back once; only its SHA-256 is stored (AC-01). A guest's token does not
+     expire in this phase (AC1.16's 90 days comes in phase 09), so the "expired token" case of
+     AC-04 is tested as the token of an account that no longer exists: `invalid_token`.
+  4. **Usernames (AC2.1, AC2.2).** Checked on the server: 3 to 20 of A–Z, a–z, 0–9, space,
+     hyphen, underscore, no space at either end or twice in a row; "Deleted player" with any
+     capitals is `username_invalid`; a name taken with any capitals is `username_taken` (the
+     insert finds the unique index taken). The prefilled random name is phase 09 (Q33.7).
+  5. **One room at a time (RM2.1).** A player who waits in a room or plays a running match is
+     refused another with `already_busy`, through `accounts.room_id`; the guarded writes run in
+     one D1 batch, so two requests at once cannot seat a player twice or overfill a room. A join
+     is refused in the order `already_busy`, `room_not_found`, `room_not_waiting`, `room_full`.
+     New reason codes `already_busy`, `room_not_waiting`, `no_question_open` from `HARNESS.md`.
+     Options: no check (a player could wait in several rooms; the screen would be ambiguous).
+  6. **The question to accept (RM1.9, Q33.1).** Asked while a waiting room is full;
+     `answer_start` with `yes` records the player; when all have said yes the Worker calls the
+     room's `startMatch`, which draws the turn order (RM1.13), and marks the room `running` with
+     its players in seat order. Seat 1 to 4 is the turn order, so the colours blue, red, purple,
+     yellow follow from the seat (drawn by item 7.3). An answer when no question is open, or from
+     a player not in the room, is `no_question_open`; a `no` is `unknown_action` until phase 10.
+  7. **Room codes (RM1.5).** 6 characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, drawn without
+     bias; a code an existing room has is drawn again (up to 5 times; the unique index decides).
+  8. **Opening a room connection.** `GET /api/rooms/<code>/connect` as a WebSocket, with the
+     token in `Sec-WebSocket-Protocol: dawn-of-man, <token>` (a browser cannot set headers on a
+     WebSocket, and a token in the address could reach logs, AC-03). The Worker checks the token
+     (401 otherwise) and the code (404), then opens the room's connection (Q37.3) and answers
+     with the protocol `dawn-of-man`. Any account may connect; the room refuses non-members
+     (Q33.3).
+  9. **Protocol version.** The site intents and replies carry `protocolVersion` 1 like the room's
+     messages; nothing with version 1 has been deployed yet, so the new reason codes and
+     messages do not raise it (AR-10 applies from the first deploy).
+  10. **Protected change (WF-04):** `vitest.config.ts` reads `migrations/` with
+      `readD1Migrations` and gives the server tests a `TEST_MIGRATIONS` binding and the setup
+      file `src/server/testing/applyMigrations.ts`, so the server tests run against the real D1
+      tables. Options: tests that create the tables themselves (a second copy of the schema).
+- **Where:** phase 02 Progress item 6.1; `migrations/0002_guests_and_rooms.sql`,
+  `src/server/serveSite.ts`, `handleSiteIntent.ts`, `makeGuest.ts`, `createRoom.ts`,
+  `joinRoom.ts`, `answerStart.ts`, `connectToRoom.ts`, `src/shared/parseSiteIntent.ts`,
+  `vitest.config.ts`.

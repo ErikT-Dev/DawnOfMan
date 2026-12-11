@@ -1,9 +1,11 @@
 import { mkdirSync } from "node:fs";
-import { cloudflareTest } from "@cloudflare/vitest-plugin";
+import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import react from "@vitejs/plugin-react";
 import { configDefaults, defineConfig } from "vitest/config";
 
 mkdirSync("dist/client", { recursive: true });
+
+const migrations = await readD1Migrations("migrations");
 
 export default defineConfig({
   test: {
@@ -32,10 +34,19 @@ export default defineConfig({
         plugins: [
           cloudflareTest({
             wrangler: { configPath: "./wrangler.jsonc" },
-            miniflare: { bindings: { SITE_SECRET: "site-secret-of-the-server-tests" } },
+            miniflare: {
+              bindings: {
+                SITE_SECRET: "site-secret-of-the-server-tests",
+                TEST_MIGRATIONS: migrations,
+              },
+            },
           }),
         ],
-        test: { name: "server", include: ["src/server/**/*.test.ts"] },
+        test: {
+          name: "server",
+          include: ["src/server/**/*.test.ts"],
+          setupFiles: ["src/server/testing/applyMigrations.ts"],
+        },
       },
       {
         plugins: [react()],

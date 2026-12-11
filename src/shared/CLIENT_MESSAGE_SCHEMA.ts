@@ -1,10 +1,11 @@
 import * as v from "valibot";
 import type { ClientMessage } from "./ClientMessage";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
+import { SESSION_TOKEN_ENTRY } from "./SESSION_TOKEN_ENTRY";
 
 const ENVELOPE_ENTRIES = {
   protocolVersion: v.number(),
-  token: v.pipe(v.string(), v.minLength(1), v.brand("SessionToken")),
+  token: SESSION_TOKEN_ENTRY,
 };
 
 const ACTION_ENVELOPE_ENTRIES = {
