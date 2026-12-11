@@ -398,6 +398,7 @@ From the phase reviewer (2026-12-11), at fd2b739. Verdict: ready after fixes.
 | Builder 5 | 7 | 102,587 | 41 | done |
 | Finisher | 2 | 77,032 | 12 | done |
 | Phase reviewer | 3 | 103,885 | 28 | done |
+| Fixer F1-F6 | 5 | 94,779 | 27 | done |
 
 ## Report
 
