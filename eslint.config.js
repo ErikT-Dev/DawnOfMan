@@ -18,5 +18,9 @@ export default tseslint.config(
   }),
   ...multiplayerConfig(),
   ...durableObjectsConfig(),
+  {
+    files: ["src/server/**/*.test.ts"],
+    rules: { "no-restricted-syntax": "off" },
+  },
   ...desktopWebConfig(),
 );

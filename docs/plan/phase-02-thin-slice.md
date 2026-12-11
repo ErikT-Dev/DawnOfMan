@@ -151,6 +151,28 @@ Written by the helpers.
 - Q36.5, protected change (WF-04): `tools/harness/createHarnessSetup.test.ts` names its sample
   step by `action` (Q33.5), and its sample is now a `scout`, which no driver handles yet, since
   the game driver runs moves. Reason: the test's `move` sample now runs. Shows up in item 4.
+- Q37.1: **hard to undo.** The room's saved format: one match row replaced and one action-log
+  row added per accepted action (2 rows written), read back as AR-09's `{ schemaVersion, seed,
+  setup, actionLog, state }`; a room saved in another version closes itself. Options: state and
+  log in one growing value. Shows up in item 5 (`src/server/saveAcceptedAction.ts`).
+- Q37.2 to Q37.6: the room reads only its match row when it wakes and looks up a resent action
+  id by key; a connection is opened by the Worker with the account and token it checked, and a
+  message must carry that token; `startMatch(accounts)` draws the seed and the seat order; the
+  replay export at `/site/rooms/<room>/replay` behind `SITE_SECRET` (404 otherwise);
+  `connectedAccounts()` for players online. Options: a D1 read per message. Shows up in item 5.
+- Q37, protected change (WF-04): `tsconfig.server.json` adds the type
+  `@cloudflare/vitest-plugin/types`. Reason: the server tests use `cloudflare:test`
+  (`evictDurableObject`, `runInDurableObject`) to evict the room between two messages (DO-02).
+  Shows up in item 5.
+- Q37, protected change (WF-04): `vitest.config.ts` gives the server tests a `SITE_SECRET`
+  binding. Reason: the replay export's tests need the secret, and GitHub's check has no
+  `.dev.vars`. Shows up in item 5.
+- Q37, protected change (WF-04): `eslint.config.js` turns off `no-restricted-syntax` for
+  `src/server/**/*.test.ts`. Reason: that rule's only entry forbids `.accept()` on a WebSocket
+  (DO-01), but a test's own end of the room's connection must call `accept()` to receive
+  messages; the room's code still uses `ctx.acceptWebSocket()` and keeps the rule. Options: the
+  tests without a real connection (the hibernation path untested). Shows up in item 5
+  (`src/server/Room.test.ts`).
 
 ## Waiting for the owner
 
@@ -253,7 +275,7 @@ below add to `tools/harness/` are protected changes, one line each. The kit's ru
   with `createRoomMatch(state, seats)` (seat and `AccountId` per player; state versions from 1).
   The room's `rejectedActions` is a memory cache and is not saved (Q36.4). Item 8 can drive
   seeded games through the same function as `tools/harness/startGameSession.ts` does.
-- [ ] **5 The room Durable Object** (large). `src/server/Room.ts`: WebSocket Hibernation only
+- [x] **5 The room Durable Object** (large). `src/server/Room.ts`: WebSocket Hibernation only
   (DO-01), per-socket data in `serializeAttachment` (DO-02), the save format of AR-09
   (`{ schemaVersion, seed, setup, actionLog, state }`) written with at most 2 rows per accepted
   action (DO-03, budget `rows-written-per-action` 2: for example the state row replaced and one
@@ -264,6 +286,14 @@ below add to `tools/harness/` are protected changes, one line each. The kit's ru
   answers 404). Server tests with `@cloudflare/vitest-plugin` (`exports` from
   `cloudflare:workers`, CF-07 creates `dist/client`). No `Response` built at module top level
   (CF-05). Local secret in `.dev.vars` (gitignored, CF-04).
+  Done (2026-12-11), Q37. Differs: nothing. For later items: item 6.1 starts a match with
+  `env.ROOMS.getByName(name).startMatch(accounts)` (returns the seats drawn) and opens a
+  player's connection with `stub.fetch(roomConnectionRequest(account, token))` after checking
+  the token, answering the browser with the returned 101 response; the room trusts those
+  headers, so only the Worker may build that request. Item 6.2 reads players online from
+  `connectedAccounts()`. Item 8: `saveAcceptedAction` returns the rows written (a test checks
+  at most 2), and `loadSavedMatch(sql)` reads the AR-09 save back for `saved-state-loads`. The
+  replay export is `GET /site/rooms/<room>/replay` with `Authorization: Bearer <SITE_SECRET>`.
 - [ ] **6.1 Guests and rooms on the Worker** (large). Migration `0002` (Q33.7, **hard to undo**,
   D1-01, D1-02): `accounts` and `rooms`. Routes, each validated with a schema (AR-08): make a
   guest (AC1.1, AC1.2 in part: username by AC2.1, `username_taken` by AC2.2, a session token of

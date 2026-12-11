@@ -29,7 +29,12 @@ export default defineConfig({
         },
       },
       {
-        plugins: [cloudflareTest({ wrangler: { configPath: "./wrangler.jsonc" } })],
+        plugins: [
+          cloudflareTest({
+            wrangler: { configPath: "./wrangler.jsonc" },
+            miniflare: { bindings: { SITE_SECRET: "site-secret-of-the-server-tests" } },
+          }),
+        ],
         test: { name: "server", include: ["src/server/**/*.test.ts"] },
       },
       {

@@ -938,3 +938,44 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      "not yet"; `then` tribe and view fields it does not handle yet stop it with their names.
 - **Where:** phase 02 Progress item 4; `src/server/handleRoomMessage.ts` and its files,
   `tools/harness/GAME_DRIVER.ts` and its files.
+
+## Q37. The room Durable Object (phase 02, item 5)
+
+- **From:** the builder of phase 02 item 5 (2026-12-11).
+- **Questions and solutions:**
+  1. **How the room stores a match (AR-09, DO-03). Hard to undo:** a saved format. The room's
+     SQLite holds one `saved_match` row (save format version, seed, setup with the seats and
+     their accounts, state with the game state and every player's state version, and the number
+     of accepted actions), replaced at every accepted action, and one `action_log` row per
+     accepted action, keyed by seat and action id in a table without row ids, so no index row is
+     written: 2 rows written per accepted action, in one transaction, before the reply is sent
+     (MP-03). `loadSavedMatch` reads it back as `{ schemaVersion, seed, setup, actionLog, state }`.
+     Options: the state and log in one value (the row grows with the match). AR-09 lets the
+     format change without a migration until version 1; a room saved in another version deletes
+     its storage and closes every connection with code 4000 `room_closed` when it loads.
+  2. **What the room reads when it wakes.** Only the `saved_match` row (1 row read), not the
+     action log: a resent action id is looked up by its key (1 row read) before the message
+     handling runs, so the room's in-memory action log holds only the entries it has met.
+     Options: loading the whole log at every wake (a match of 1,000 actions would read about
+     500,000 rows a day per busy room; the plan allows 5 million for the account).
+  3. **How a connection proves its account (RM8.2, AC-01).** The Worker opens a connection to
+     the room after it has checked the session token (item 6.1), with the account and the token
+     in two headers only the Worker can set (`roomConnectionRequest`). The room keeps both in the
+     connection's attachment and accepts a message only with that token (another account's
+     valid token on the same connection is `invalid_token`). Any account can connect; only the
+     match's players get their view on connect, and others are refused with `not_in_room`
+     (Q33.3). Until a match starts, every message is refused with `not_in_room`. Options: the
+     room reading D1 for every message's token (a D1 read per message).
+  4. **Starting the match.** `startMatch(accounts)` (called by item 6.1) draws a 32-bit seed with
+     `crypto.getRandomValues`, and from it, with the seeded RNG, the order of the seats, which is
+     the turn order (RM1.13); calling it again returns the seats already drawn.
+  5. **The replay export (RM6.1 in part, Q33.8).** `GET /site/rooms/<room>/replay` with the
+     header `Authorization: Bearer <SITE_SECRET>` answers `{ seed, actionLog }` as JSON; the
+     secret is compared through SHA-256 digests in constant time; a missing or wrong secret, or a
+     room without a match, answers 404 like any unknown address. `wrangler.jsonc` names
+     `SITE_SECRET` under `secrets.required`, so its type does not depend on a local `.dev.vars`.
+  6. **Players online (Q33.4).** `connectedAccounts()` lists the accounts with a connection open
+     to the room, for item 6.2. A closed connection decides nothing (RM3.2, MP-06): the player
+     keeps their seat and gets the current view when they connect again.
+- **Where:** phase 02 Progress item 5; `src/server/Room.ts` and its files, `src/server/worker.ts`,
+  `wrangler.jsonc`.
