@@ -325,6 +325,7 @@ Written by the finisher, the coordinator and the fixers.
 | Starter + item 1 | 5 | 132,806 | 43 | done |
 | Builder item 2 | 6 | 120,845 | 34 | done |
 | Builder item 3 | 8 | 139,269 | 50 | done |
+| Builder item 4 | 8 | 155,243 | 37 | done |
 
 ## Report
 
