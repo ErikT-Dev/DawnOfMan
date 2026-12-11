@@ -937,6 +937,7 @@ budgets:
   - { id: d1-rows-written-per-match-start, phase: "10" }
   - { id: d1-rows-written-per-match-end, phase: "12" }
   - { id: worker-requests-per-visit, phase: "02" }
+  - { id: waiting-room-requests-per-minute, phase: "02" }
   - { id: initial-download, phase: "01" }
   - { id: game-screen-code, phase: "13" }
   - { id: game-assets, phase: "14" }
