@@ -60,10 +60,13 @@ copy of the kit's starter workflows fitted to the project.
 **Why:** the sync to 2.1.0 stopped at the workflows until the owner applied them.
 **Enforced by:** `kit/tools/hooks/guardShellCommands.ts` · `kit-sync` skill.
 
-### Each project has its own accounts, and one platform token with fixed rights (`core`)
-A new project gets its own Google account, made by the owner, and that account is used for
-everything the project signs up for: its own Cloudflare account (Free plan, no payment method)
-and any outside service, such as an email service. The owner does only what needs a person:
+### Own accounts per project are an option; one platform token with fixed rights (`core`)
+When a project is set up, the owner chooses whether it gets its own accounts or uses the
+accounts the owner already has; the `new-project` skill asks, and `kit.json` records the
+choice. Shared accounts work as before, with CF-02's shared limits. With its own accounts, the
+project gets a Google account made by the owner, and that account is used for everything the
+project signs up for: its own Cloudflare account (Free plan, no payment method) and any outside
+service, such as an email service. Either way, the owner does only what needs a person:
 creating the accounts, confirming their addresses, `wrangler login` and `gh auth login`, the
 outside services' API keys, and one Cloudflare API token. Claude does everything else in the
 platform itself: the database, the Worker and its Durable Objects, Worker secrets (generated
@@ -73,8 +76,9 @@ The token is made once, at the start, with exactly the rights the whole plan nee
 Workers Scripts edit, D1 edit, Turnstile edit and Account Analytics read. It is never a token
 that can create other tokens. A later phase that needs another right asks the owner for one more
 token.
-**Why:** projects on one account share its daily limits, so one busy project took every other
-offline (CF-02); with an account per project, each has its own limits. `wrangler login` cannot
+**Why:** projects on one account share its daily limits, so one busy project can take every
+other offline (CF-02); with an account per project, each has its own limits. Not every project
+wants that, so it is a choice, not a default. `wrangler login` cannot
 create API tokens, so one token stays with the owner; a token with fixed rights limits what a
 leaked copy can do, where a token-making token could make tokens with any rights.
-**Enforced by:** the `new-project` skill's setup steps · judgment.
+**Enforced by:** the `new-project` skill's setup question and steps · judgment.
