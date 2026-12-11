@@ -873,3 +873,35 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      `typecheck` script and `./tsconfig.engine.json` first in ESLint's `tsconfigProjects`, both
      protected (WF-04), now that `src/shared/` has its first files.
 - **Where:** phase 02 Progress item 2; `src/shared/`, `package.json`, `eslint.config.js`.
+
+## Q35. The engine's first shape (phase 02, item 3)
+
+- **From:** the builder of phase 02 item 3 (2026-12-11).
+- **Questions and solutions:**
+  1. **`apply(state, action)` takes no random numbers yet.** AR-02 writes the transition as
+     `apply(state, action, rng)`, but neither `move` nor `end_turn` draws at random, and an unused
+     parameter fails the lint (`no-unused-vars`), which only a suppression would quiet (WF-06).
+     The `rng` parameter comes with the first action that draws at random. The seeded RNG
+     (`createSeededRng(seed)`, mulberry32, numbers from 0 up to 1) is in `src/rules/` now, for
+     the room's draw of the turn order (RM1.13, item 6.1). Options: an unused parameter with a
+     suppression (against WF-06).
+  2. **`viewFor(state, seat, stateVersion)`.** The player's state version belongs to the state
+     the room keeps (RM8.4, MP-04), not to the rules, so the room passes it in and `viewFor`
+     still builds the whole `PlayerView` (AR-06). Options: a view without the version that the
+     room completes (a second place that builds views).
+  3. **The placeholder island.** Hexes 1 to 84 of `data/hexes.yaml`, in that order, on the rings
+     around `"0,0"` out to 5 steps, with 7 places of the outer ring left out (84 of 91). The start
+     hex pairs (seats 1 to 4: `-4,4`/`3,2`, `4,-2`/`0,-5`, `-2,-2`/`-2,5`, `-4,1`/`3,-5`) are
+     4 and 5 from the centre, 7 apart, at least 3 from other players' start hexes, and on land a
+     unit may enter (S2.4); "the same start for every player", S2.2 and S2.3 are not followed,
+     as the island is a placeholder until phase 03 builds it from the seed.
+  4. **The order of a move's checks**, each the first that fails: `not_your_turn`,
+     `no_such_unit`, `not_neighbouring`, `cannot_enter` for a place off the island (the open sea,
+     M1.6), `hex_face_down`, `cannot_enter` for Mountain Belt and Sea (M4.1, M4.2: crossing the
+     sea cannot be unlocked yet), `hex_occupied`, `no_move_left`, `cannot_pay`. M4.3 (no step
+     from one Mountain or Waterbody hex straight to another) comes with phase 05's moves.
+  5. **Moves used are cleared in the player's morning**, with the Action refill (T3.2, U4.2: a
+     move per turn of the unit's own player). The Action count is 1 per unit (TB4.2).
+  6. **Face-down hexes are left out of the `PlayerView`** (V2.1) until phase 03 gives the view a
+     form for them (M3.3); the placeholder island has none.
+- **Where:** phase 02 Progress item 3; `src/rules/`.

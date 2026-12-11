@@ -123,6 +123,18 @@ Written by the helpers.
 - Q34.5, protected change (WF-04): `eslint.config.js` lists `./tsconfig.engine.json` first in
   `tsconfigProjects`, so ESLint reads `src/shared/`, `src/rules/` and `src/bots/` with the
   engine's settings (Q25.2). Shows up in item 2.
+- Q35.1: `apply(state, action)` takes no random numbers until an action draws at random, as an
+  unused parameter fails the lint (AR-02's `rng` comes then); the seeded RNG is ready for the
+  turn order. Options: a suppression (WF-06). Shows up in item 3 (`src/rules/apply.ts`).
+- Q35.2: `viewFor(state, seat, stateVersion)`: the room passes the player's state version in.
+  Options: the room completing a partial view. Shows up in items 3 and 4.
+- Q35.3: the placeholder island: hexes 1 to 84 in order on rings around the centre, 4 fixed
+  start hex pairs with S2.4's distances but not the same start for every player. Shows up in
+  item 3 (`src/rules/PLACEHOLDER_ISLAND.ts`, `PLACEHOLDER_START_HEXES.ts`).
+- Q35.4: a move's checks in a fixed order, a place off the island is `cannot_enter`, and M4.3
+  waits for phase 05. Shows up in item 3 (`src/rules/moveUnit.ts`).
+- Q35.5, Q35.6: moves used are cleared in the player's morning; face-down hexes are left out of
+  the view until phase 03. Shows up in item 3.
 
 ## Waiting for the owner
 
@@ -182,7 +194,7 @@ below add to `tools/harness/` are protected changes, one line each. The kit's ru
   `requestResync()`, `subscribe(listener)` returning an unsubscribe, with events `view`,
   `accepted`, `rejected` (action id or `null`, reason) and `connection` (status). A new reason
   code goes into `REASON_CODES.ts`.
-- [ ] **3 The engine's first shape** (large). `src/rules/`: state, a seeded RNG, `apply(state,
+- [x] **3 The engine's first shape** (large). `src/rules/`: state, a seeded RNG, `apply(state,
   action, rng)` returning `Result` (AR-02), `move` and `end_turn`, `viewFor(state, seat)` (AR-06,
   V1.2: every hex face up, every unit open), and the placeholder island: the 84 hexes of
   `harness/spec/data/hexes.yaml` in a fixed layout, all face up, with fixed start hex pairs for
@@ -195,6 +207,15 @@ below add to `tools/harness/` are protected changes, one line each. The kit's ru
   partial map of `hexes` and `tribes`), for item 4. Per-player state versions (RM8.4, MP-04)
   belong to the state the room keeps, not to the rules. Unit tests on the public API; coverage
   thresholds on `src/rules/` (95/90) apply.
+  Done (2026-12-11), Q35. Differs: `apply(state, action)` has no `rng` yet (Q35.1);
+  `viewFor(state, seat, stateVersion)` (Q35.2). For later items: build a match with
+  `createMatch(players)` or from a scenario with `createStateFromGiven(given)` (`GivenMatch`:
+  `players`, `round`, `turn`, `hexes` with `at`, `hex`, `faceDown`, `tribes` keyed by seat with
+  `units` (`kind` default Human, `at`, `movesUsed`) and `action`; scenario field names in
+  camelCase); engine actions are `GameAction` (a `GameIntent` with `by: Seat`); `apply` returns
+  `Result<GameState, ReasonCode>` and never changes its input. `createSeededRng(seed)` is for
+  the turn order draw (RM1.13). `GameState` holds no seed or state versions; the room keeps
+  them.
 - [ ] **4 The room's message handling and the game driver** (large). In `src/server/`, a pure
   part of the room the Durable Object will call: read a raw message with the item 2 schemas
   (`malformed_message`, `unknown_action`), check the protocol version (`wrong_protocol_version`),
