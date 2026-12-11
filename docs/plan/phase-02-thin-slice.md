@@ -191,6 +191,14 @@ Written by the helpers.
   (`readD1Migrations`, a `TEST_MIGRATIONS` binding and the setup file
   `src/server/testing/applyMigrations.ts`). Reason: the site's tests run against the real D1
   tables. Shows up in item 6.1.
+- Q39.1 to Q39.5: the site driver runs site scenarios against the real Worker on wrangler's
+  local test server, makes `given` through the site's own routes, compares a running room's
+  players as a group (seat order is drawn at random), and treats `wait` as passing no time
+  until phase 08 gives the server a clock to move. Options: the Workers test pool, a fixed draw
+  seed, forced hibernation during a wait. Shows up in item 6.2 (`tools/harness/SITE_DRIVER.ts`).
+- Q39.6, protected change (WF-04): the site driver's files in `tools/harness/` (new, and
+  `driverHandlingNothingYet.ts` deleted), and `tools/harness/runProjectHarness.test.ts` closes
+  the local server after the run. Reason: item 6.2 builds the site driver. Shows up in item 6.2.
 
 ## Waiting for the owner
 
@@ -338,13 +346,22 @@ below add to `tools/harness/` are protected changes, one line each. The kit's ru
   `state = 'running'` with players in seat order after `startMatch`, and each account's
   `room_id`. Server tests get the migrations through `src/server/testing/applyMigrations.ts`;
   `src/server/testing/` has `sendSiteIntent`, `sendAs`, `makeGuestToken`.
-- [ ] **6.2 The site driver** (large). `tools/harness/SITE_DRIVER.ts` runs site scenarios against
+- [x] **6.2 The site driver** (large). `tools/harness/SITE_DRIVER.ts` runs site scenarios against
   the Worker with its test clock and storage (Q28.2): `given.accounts`, `given.rooms` (with a
   `match` in a given turn), the steps `open_site`, `make_guest`, `create_room`, `join_room`,
   `answer_start`, `send_chat` (Q33.3), `connect`, `disconnect`, `wait`, and `then` `accounts`,
   `screen` (from what the server tells the account: `lobby`, `waiting_room`, `game`), `rooms`,
   `rejected`, `delivered`, `online` (Q33.4: from the rooms' open connections). Makes the site
   scenarios of `first-path.yaml` and "A room code is not proof of identity" pass.
+  Done (2026-12-11), Q39. Every scenario of `first-path.yaml` and "A room code is not proof of
+  identity" passes. Differs: `wait` passes no time on the server yet (Q39.5); a running room's
+  players are compared as a group (Q39.3). For later items: the driver runs the real Worker on
+  wrangler's `createTestHarness` (`tools/harness/SITE_SERVER.ts`), one server per harness run,
+  tables emptied per scenario; a running room in `given` is reached through the site's routes
+  with its players connected. Closing a room connection from Node takes about 10 seconds to
+  report `close`, so `disconnect` waits for the room's `connectedAccounts()` instead. Forcing a
+  Durable Object to hibernate (`evictDurableObject`) took 10 seconds each and hangs while a
+  stub to it is held: avoid it in scenarios. The harness run is about 20 seconds longer.
 - [ ] **7.1 `RemoteGameHost` and the client store** (large). `src/hosts/RemoteGameHost.ts` over
   the room's WebSocket (AR-04), resync on connect, reconnect and any version gap (MP-05), no
   heartbeats (DO-05), and the host contract tests. One store for the view, connection status

@@ -1,0 +1,18 @@
+import * as v from "valibot";
+
+const ROOM_VIEW_SCHEMA = v.object({
+  code: v.string(),
+  state: v.picklist(["waiting", "running"]),
+});
+
+const SITE_VIEW_SCHEMA = v.object({
+  username: v.string(),
+  isRegistered: v.boolean(),
+  room: v.nullable(ROOM_VIEW_SCHEMA),
+});
+
+export const SITE_REPLY_SCHEMA = v.variant("type", [
+  v.object({ type: v.literal("guest_made"), token: v.string(), view: SITE_VIEW_SCHEMA }),
+  v.object({ type: v.literal("site_view"), view: SITE_VIEW_SCHEMA }),
+  v.object({ type: v.literal("rejected"), reason: v.string() }),
+]);

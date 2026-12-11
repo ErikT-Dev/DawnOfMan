@@ -1042,3 +1042,49 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `src/server/serveSite.ts`, `handleSiteIntent.ts`, `makeGuest.ts`, `createRoom.ts`,
   `joinRoom.ts`, `answerStart.ts`, `connectToRoom.ts`, `src/shared/parseSiteIntent.ts`,
   `vitest.config.ts`.
+
+## Q39. The site driver (phase 02, item 6.2)
+
+- **From:** the builder of phase 02 item 6.2 (2026-12-11).
+- **Questions and solutions:**
+  1. **How the site driver reaches the Worker (Q28.2).** It starts the real Worker once per
+     harness run with wrangler's local test server (`createTestHarness` from the `wrangler`
+     package already in the project: the Worker, its Durable Objects and a local D1 with the
+     migrations applied) and empties the `accounts` and `rooms` tables at the start of every
+     site scenario. Every step goes through the Worker's own routes: `POST /api/site` and the
+     room connection at `/api/rooms/<code>/connect`; the driver reads D1 only to check `then`,
+     to give a room the code written in `given`, and to find a room's players online. Options:
+     running the harness inside the Workers test pool (the kit's runner reads and writes files,
+     which the Workers runtime cannot); a fresh server per scenario (about a second each).
+  2. **`given` is made through the site itself.** Each account is made with `make_guest`; a
+     room is created by its first player, given its code, joined by the others, and for
+     `state: running` accepted by all, so the room draws the turn order as in play (RM1.13).
+     The players of a running room are then connected to it, as players at the game screen
+     are. A `match` with `turn` is reached by the players ending their turns. Other `match`
+     fields and the states `ended` and `saved` leave a scenario "not yet".
+  3. **A running room's players are compared as a group.** HARNESS.md lists a room's players
+     owner first, but a running room keeps its players in seat order (Q38.1), which is drawn at
+     random (RM1.13). For a running room, `then.rooms` `players` passes when the same names are
+     there in any order; a waiting room's players are compared in order. Options: a fixed seed
+     for the draw in the harness (a test-only path in the room).
+  4. **`screen`** is what the server tells the account when it opens the site at the moment of
+     checking (`open_site`): no room is `lobby`, a waiting room `waiting_room`, a running one
+     `game`. **`delivered`** is the chat messages that reached the account's connection after
+     `given` (none exist before phase 10). **`online`** is the accounts that a running room
+     lists as connected, all `in_a_match` (Q33.4). **`rejected`** is the reason of the last
+     step's answer, from the site route or the room connection; a rejected step that changes
+     the `accounts` or `rooms` table is reported as a problem.
+  5. **Steps.** `open_site` without an account sends nothing (the browser has no token yet);
+     `connect` opens the site and, in a running room, the room connection, and waits for the
+     match's view; `disconnect` closes it and waits until the room no longer lists the
+     account; `send_chat` goes over the account's room connection, opened to the scenario's one
+     room for an account that has none. **`wait` changes nothing yet**: wrangler's test server
+     has no clock to move, and nothing on the server depends on time in phase 02. The phase
+     that adds the first rule about time (time limits, phase 08) gives the server a clock the
+     driver can move. Options: making the room hibernate during a wait (each forced
+     hibernation took 10 seconds on the local server and tests nothing a rule asks for now).
+  6. **Protected changes (WF-04):** the site driver's files in `tools/harness/`
+     (`SITE_DRIVER.ts` and the files it uses; `driverHandlingNothingYet.ts` deleted, as no
+     driver uses it now), and `tools/harness/runProjectHarness.test.ts` closes the local
+     server after the run. The harness run takes about 20 seconds longer.
+- **Where:** phase 02 Progress item 6.2; `tools/harness/SITE_DRIVER.ts` and its files.

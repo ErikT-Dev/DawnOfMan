@@ -1,0 +1,20 @@
+import * as v from "valibot";
+import { ROOM_SIZES } from "../../src/shared/ROOM_SIZES.ts";
+import { SEATS } from "../../src/shared/SEATS.ts";
+
+export const GIVEN_SITE_SCHEMA = v.object({
+  accounts: v.optional(v.array(v.object({ name: v.string() })), []),
+  rooms: v.optional(
+    v.array(
+      v.object({
+        code: v.string(),
+        size: v.optional(v.picklist(ROOM_SIZES), 2),
+        public: v.optional(v.boolean(), false),
+        players: v.pipe(v.array(v.string()), v.minLength(1)),
+        state: v.optional(v.picklist(["waiting", "running"]), "waiting"),
+        match: v.optional(v.object({ turn: v.optional(v.picklist(SEATS)) }), {}),
+      }),
+    ),
+    [],
+  ),
+});
