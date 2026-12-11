@@ -728,3 +728,17 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      `e2e` (`playwright test --pass-with-no-tests`); neither is in `npm run check`, the branch
      check runs the browser tests (item 5).
 - **Where:** `src/client/`, `e2e/`, `playwright.config.ts`, `package.json`.
+
+## Q31. The project's own Cloudflare account (phase 01)
+
+- **From:** the owner, 2026-12-11, while phase 01 was built.
+- **Question:** which Cloudflare account the project deploys to, and who sets it up.
+- **Solution:** the owner made a Google account for the project and, with it, a Cloudflare
+  account of its own (Free plan, no payment method). The owner runs `wrangler login` on it and
+  makes the one API token of Q24.6 there. Claude does the rest: reads the account id with
+  `npx wrangler whoami` and puts it into `.github/workflows/deploy.yml` in place of the id Q3
+  wrote (a protected change), creates the D1 database `dawn-of-man` with `wrangler d1 create`,
+  and puts its id into `wrangler.jsonc`. Options: the owner's existing account, shared with
+  other projects. Why: the project gets its own free daily limits (CF-02), and the owner's part
+  shrinks to the steps that need a person.
+- **Where:** phase 01, Waiting for the owner 1 and 2, item 5; `deploy.yml`, `wrangler.jsonc`.

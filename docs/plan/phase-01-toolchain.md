@@ -138,6 +138,11 @@ Written by the helpers.
   `playwright-core` 1.65.1, `@axe-core/playwright` 4.14.1, 0 KB in the client bundle.
   Protected change: new `playwright.config.ts` (the kit's starter); `package.json` gains
   `dev` and `e2e`. Shows up on the live page and in `package.json`.
+- Q31: the project deploys to its own Cloudflare account, made by the owner with the
+  project's Google account. Claude puts that account's id into `deploy.yml` in place of
+  Q3's (protected change) and creates the D1 database itself. Options: the owner's shared
+  account. Why: its own free daily limits (CF-02). Shows up in `deploy.yml` and
+  `wrangler.jsonc`.
 
 ## Waiting for the owner
 
@@ -146,21 +151,21 @@ item 5); every other item goes on without them.
 
 1. **A Cloudflare API token as the GitHub secret `CLOUDFLARE_API_TOKEN`** (the Deploy workflow
    deploys with it, and Claude uses it for Turnstile in phase 09 and the analytics in phase 15;
-   Q24.6). Steps: in the Cloudflare dashboard, My Profile → API Tokens → Create Token → the
-   "Edit Cloudflare Workers" template; add the permissions Account → D1 → Edit, Account →
-   Turnstile → Edit and Account → Account Analytics → Read; under Account Resources pick your
-   account; Create Token and copy it. Then on GitHub, the
-   repository `DawnOfMan` → Settings → Secrets and variables → Actions → New repository
+   Q24.6). The project has its own Cloudflare account, made by the owner on 2026-12-11 with the
+   project's own Google account (Q31). Steps: in that account's dashboard, Account settings →
+   Account API tokens → Create a token → the "Edit Cloudflare Workers" template; add the
+   permissions Account → D1 → Edit, Account → Turnstile → Edit and Account → Account Analytics
+   → Read; No expiration; no IP filtering; Review token, Create, and copy it. Then on GitHub,
+   the repository `DawnOfMan` → Settings → Secrets and variables → Actions → New repository
    secret, name `CLOUDFLARE_API_TOKEN`, paste the token, Add secret. Claude checks: `gh secret
-   list` shows `CLOUDFLARE_API_TOKEN`. The account id needs nothing: it is already in
-   `deploy.yml` (Q3).
-2. **The D1 database `dawn-of-man`** (module `cloudflare-d1`: the owner creates it, Claude puts
-   its id into `wrangler.jsonc`). Steps, after item 1.1 has installed wrangler: at the `!`
-   prompt, `npx wrangler login` (a browser window asks you to allow it), then
-   `npx wrangler d1 create dawn-of-man`, and tell Claude it is done (the id is not a secret).
-   Claude checks: `npx wrangler d1 list --json` lists `dawn-of-man`, and Claude copies its id.
-   Until then `wrangler.jsonc` carries a local-only id, which works for `wrangler dev` and the
-   tests but not for a deploy.
+   list` shows `CLOUDFLARE_API_TOKEN`.
+2. **`wrangler login` on the project's account.** Steps: at the `!` prompt, `npx wrangler
+   login`, and allow it in the browser while signed in with the project's Google account.
+   Claude checks: `npx wrangler whoami` names the project's account. Claude then does the rest
+   itself (Q31): reads the account id and puts it into `deploy.yml` in place of the one Q3
+   wrote, runs `npx wrangler d1 create dawn-of-man`, and puts the database id into
+   `wrangler.jsonc`. Until then `wrangler.jsonc` carries a local-only id, which works for
+   `wrangler dev` and the tests but not for a deploy.
 3. **The live address in `kit.json` `liveUrl`** after the first deploy. Nothing to do unless you
    want a different address: Claude reads `https://dawn-of-man.<subdomain>.workers.dev` from
    the Deploy run's log and writes it in. Claude checks: the address opens the page.
@@ -300,6 +305,7 @@ Written by the finisher, the coordinator and the fixers.
 | Builder 2 | 2 | 81,317 | 15 | done |
 | Builder 3.1 | 6 | 123,943 | 42 | done |
 | Builder 3.2 | 3 | 89,692 | 19 | done |
+| Builder 4 | 6 | 128,347 | 31 | done |
 
 ## Report
 
