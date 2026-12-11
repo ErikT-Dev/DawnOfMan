@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 2
+          fetch-depth: 10
 
       - name: Find a passed Check run of the same code
         id: find
@@ -34,10 +34,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           already_tested=false
-          if branch_head=$(git rev-parse --verify --quiet HEAD^2) &&
-            [ "$(git rev-parse HEAD^{tree})" = "$(git rev-parse "$branch_head^{tree}")" ] &&
-            [ "$(gh run list --workflow Check --commit "$branch_head" --json conclusion --jq "map(select(.conclusion == \"success\")) | length")" != "0" ]; then
-            already_tested=true
+          if branch_head=$(git rev-parse --verify --quiet HEAD^2); then
+            for commit in $(git rev-list --max-count=5 "$branch_head"); do
+              git diff --quiet "$commit" HEAD -- . ":(exclude)kit-approved.json" ":(exclude)docs" || break
+              if [ "$(gh run list --workflow Check --commit "$commit" --json conclusion --jq "map(select(.conclusion == \"success\")) | length")" != "0" ]; then
+                already_tested=true
+                break
+              fi
+            done
           fi
           echo "Merged code already passed Check: $already_tested"
           echo "already-tested=$already_tested" >> "$GITHUB_OUTPUT"
@@ -51,6 +55,7 @@ jobs:
       contents: read
     env:
       CI: "true"
+      KIT_HARNESS_RUN: phase-end
     steps:
       - uses: actions/checkout@v5
 
@@ -88,6 +93,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Protected files are approved by the owner
+        run: node kit/tools/protection/verifyProtectedTool.ts --required
 
       - name: Build
         run: npm run build

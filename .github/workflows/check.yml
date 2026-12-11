@@ -3,6 +3,9 @@ name: Check
 on:
   push:
     branches-ignore: [master]
+    paths-ignore:
+      - "kit-approved.json"
+      - "docs/**"
   workflow_dispatch:
 
 concurrency:
@@ -17,6 +20,7 @@ jobs:
       contents: read
     env:
       CI: "true"
+      KIT_HARNESS_RUN: phase-end
     steps:
       - uses: actions/checkout@v5
 
