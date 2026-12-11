@@ -70,6 +70,9 @@ jobs:
       - name: Apply database migrations locally
         run: npm run db:migrate:local
 
+      - name: Give the local server a site secret
+        run: echo "SITE_SECRET=$(openssl rand -hex 32)" > .dev.vars
+
       - name: Browser tests
         run: npm run e2e
 

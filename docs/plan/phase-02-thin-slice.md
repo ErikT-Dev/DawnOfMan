@@ -222,6 +222,24 @@ Written by the helpers.
   yellow by seat as design tokens; pending actions as status lines with no change to the map
   before the room answers, rejections in words until dismissed. Options: list only enterable
   hexes (the client deciding legality). Shows up in item 7.3 (`src/client/`).
+- Q43.1: harness change, the waiting room's asking (20 a minute) does not fit
+  `worker-requests-per-visit` (10) for a realistic wait, so that budget counts a visit (4
+  requests measured) without the refreshes, and a new budget `waiting-room-requests-per-minute`
+  (20; 19 measured) counts them, in `required.yaml` for phase 02. A waiting room left open all
+  day costs 28,800 requests; phase 10's room connection (RM1.11) must replace the asking.
+  Options: asking every 10 seconds, stopping after a few minutes, the room connection now. Shows
+  up in item 7.4 (`harness/budgets.yaml`, `e2e/firstPath.spec.ts`).
+- Q43.2: `POST /site/room-codes/<code>/restart` behind the site's secret resets a room's Durable
+  Object, for the browser test's restart between two actions; 404 without the secret. Options:
+  restarting `wrangler dev`, a local-only route. Shows up in item 7.4
+  (`src/server/restartRoom.ts`).
+- Q43.3, protected change (WF-04): `.github/workflows/check.yml` writes a random `SITE_SECRET`
+  into `.dev.vars` before the browser tests. Reason: the restart route needs the secret, and
+  GitHub's check has no `.dev.vars`. Shows up in item 7.4.
+- Q43.4, protected change (WF-04): `tools/harness/createHarnessSetup.ts` names the browser tests
+  as the check of `worker-requests-per-visit` and `waiting-room-requests-per-minute`, and
+  `tools/harness/readBudgetLimits.test.ts` expects 18 budgets instead of 17. Reason: they are
+  measured in a browser, and the budget is new. Shows up in item 7.4.
 
 ## Waiting for the owner
 
@@ -433,12 +451,21 @@ below add to `tools/harness/` are protected changes, one line each. The kit's ru
   rejection as `alert` with button "Dismiss", the map as `img` "Map of the island" (mouse only;
   a hex is not a DOM element). The match screen leaves the site's 880-pixel column and fills
   the window.
-- [ ] **7.4 Browser tests** (large). Two windows play the path of "What the owner can try",
+- [x] **7.4 Browser tests** (large). Two windows play the path of "What the owner can try",
   with a refresh mid-match and a restart of the room between two actions (DO-02, MP-03, MP-05,
   exit criteria), a rejected action shown (FE-04), the leak check on every server message
   (MP-09), screenshots at the three sizes, and the budget `worker-requests-per-visit`. Import
   `test` from `e2e/test.ts` (FE-14); locally `--workers=2` (FE-12), nothing on port 8787 first
   (CF-06).
+  Done (2026-12-11), Q43. `e2e/firstPath.spec.ts` plays the path at the three sizes; alone it
+  takes about 35 seconds, with two workers locally about 115 (four windows drawing WebGL), so
+  its time limit is 180 seconds. Differs: `worker-requests-per-visit` no longer counts the
+  waiting room's refreshes, which the new budget `waiting-room-requests-per-minute` counts
+  (Q43.1); the restart is a site route (Q43.2). For later items: the browser test restarts a
+  room with `POST /site/room-codes/<code>/restart` and the `SITE_SECRET` of `.dev.vars`;
+  `e2e/WorkerTraffic.ts` records a window's Worker requests and received messages (reuse it for
+  later leak checks and request budgets). The finisher copies the CI screenshots of
+  `harness/screens/firstPath.spec.ts/` (they show random usernames, so they change every run).
 - [ ] **8 Simulator, leak test, invariants and budgets** (large). Random bots in `src/bots/`
   (`PlayerView` in, intent out, AR-01), seeded games through the room's message handling (item
   4) with every invariant this phase measures checked after every action (MP-08):

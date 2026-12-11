@@ -1208,3 +1208,50 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** phase 02 Progress item 7.3; `src/client/GameScreen.tsx`, `GameSession.tsx`,
   `UnitControls.tsx`, `src/client/map/`, `src/client/main.tsx` (the lazy map),
   `eslint.config.js`, `package.json`.
+
+## Q43. Browser tests of the first path (phase 02, item 7.4)
+
+- **From:** the builder of phase 02 item 7.4 (2026-12-11).
+- **Questions and solutions:**
+  1. **The waiting room's asking does not fit `worker-requests-per-visit` for a realistic
+     wait.** Measured by `e2e/firstPath.spec.ts`: a visit (open the site, make the guest, create
+     or join, accept, open the match) is 4 Worker requests for each player, of the 10 allowed;
+     the waiting room asks again 19 times a minute (measured over a 15-second wait; 20 at most).
+     Counted together, a visit stays within 10 only when the room fills within about 18
+     seconds, and a friend who gets the code and joins takes minutes. Decided: the budget
+     `worker-requests-per-visit` counts a visit without the waiting room's refreshes, and a new
+     budget `waiting-room-requests-per-minute` (20) counts them; both are checked by the browser
+     test at every window size. Daily cost: 200 players waiting 2 minutes each make 8,000 of the
+     50,000 requests; one waiting room left open in a visible tab makes 28,800 a day, so the
+     waiting room's room connection of phase 10 (RM1.11) must replace the asking; the budget's
+     `why` says so. Options: asking every 10 seconds (6 a minute, still over 10 after a minute
+     of waiting, and a third of RM1.9's 20 seconds gone before the question shows), stopping
+     the asking after a few minutes with a button to look again (a new screen behaviour), the
+     room connection now (phase 10's server work). Harness change in its own commit.
+  2. **Restarting a room between two actions** (exit criteria, DO-02, MP-03, MP-05):
+     `POST /site/room-codes/<code>/restart` with the site's secret (Q33.8) resets the room's
+     Durable Object (`ctx.abort()`): its connections break, the players' pages reconnect, and
+     the next message wakes a new instance from storage, as an eviction or a deploy does.
+     Without the secret, or for a code no room has, it answers 404. It is a tool of the people
+     who run the site, not part of the game, so no spec rule names it (like the replay export
+     of item 5). Options: restarting `wrangler dev` itself (slow, and it breaks the rooms of the
+     other tests running at the same time), a route only in local runs (a variable the deployed
+     Worker lacks; the generated `Env` type would not know it). Where: `src/server/restartRoom.ts`,
+     `Room.restart()`.
+  3. **Protected change (WF-04):** `.github/workflows/check.yml` writes a random `SITE_SECRET`
+     into `.dev.vars` before the browser tests. Reason: the restart route needs the site's
+     secret, and GitHub's check has no `.dev.vars`. Locally the test reads the secret from
+     `.dev.vars`.
+  4. **Protected change (WF-04):** `tools/harness/createHarnessSetup.ts` names the browser tests
+     as the check of `worker-requests-per-visit` and `waiting-room-requests-per-minute`.
+     Reason: they are measured in a browser, like `initial-download` by size-limit. And
+     `tools/harness/readBudgetLimits.test.ts` expects 18 budgets, the new one included.
+  5. **The leak check (MP-09):** every reply from `/api/` and every room message a window
+     receives is searched for the other player's session token, its SHA-256 and a `seed`
+     field. Nothing else is hidden in this phase (V1.2).
+  6. **The path test** runs at the three window sizes: guests, create, join after 15 seconds,
+     accept, a move, a second move of the same unit rejected and shown (FE-04), the room
+     restarted, End turn, a refresh of the other window, its move and End turn into round 2,
+     with axe and screenshots of the lobby, the waiting room and the game screen.
+- **Where:** phase 02 Progress item 7.4; `e2e/firstPath.spec.ts` and its helpers,
+  `harness/budgets.yaml`, `harness/required.yaml`, `src/server/restartRoom.ts`.
