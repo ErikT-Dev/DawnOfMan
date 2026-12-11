@@ -7,7 +7,8 @@ it by hand.
 - **Covered:** at least one scenario tests the rule.
 - **Checked another way:** no scenario, because the rule is a description, a pointer or data.
   Each one is approved by the owner in `coverage-exceptions.yaml`.
-- **Gap:** neither. The harness does not pass while any gap is left.
+- **Gap:** neither. The harness does not pass while any gap is left. An exception whose
+  `approved` field is empty is a proposal waiting for the owner, and does not count yet.
 
 ## Setup
 
@@ -513,3 +514,4 @@ it by hand.
 - Scenarios: 777
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10
+- Exceptions waiting for the owner's approval: none
