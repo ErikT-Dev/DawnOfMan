@@ -409,6 +409,7 @@ Written by the finisher, the coordinator and the fixers.
 | Builder item 4 | 8 | 155,243 | 37 | done |
 | Builder item 5 | 9 | 154,830 | 41 | done |
 | Builder item 6.1 | 11 | 168,927 | 59 | done |
+| Builder item 6.2 | 25 | 197,972 | 63 | done |
 
 ## Report
 
