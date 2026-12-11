@@ -14,7 +14,7 @@
     {
       "binding": "DB",
       "database_name": "dawn-of-man",
-      "database_id": "00000000-0000-4000-8000-000000000000",
+      "database_id": "215ae754-133b-488d-aa67-5db0f37967ab",
       "migrations_dir": "migrations",
     },
   ],

@@ -147,8 +147,9 @@ Written by the helpers.
   chromium, local D1 migrations, `npm run e2e`; uploads `continue-on-error`); `deploy.yml`
   applies D1 migrations before `wrangler deploy` and then checks that the live page serves the
   bundle just built (its hashed script name and "Dawn of Man"), at `kit.json` `liveUrl` or the
-  address `wrangler deploy` prints; `package.json` gains `deploy`. Other option for the live
-  check: a text named per phase in the workflow. Shows up in the GitHub runs.
+  address `wrangler deploy` prints; `package.json` gains `deploy`; `deploy.yml` carries the
+  project's own account id (Q31). Other option for the live check: a text named per phase in
+  the workflow. Shows up in the GitHub runs.
 
 ## Waiting for the owner
 
@@ -165,6 +166,7 @@ item 5); every other item goes on without them.
    the repository `DawnOfMan` → Settings → Secrets and variables → Actions → New repository
    secret, name `CLOUDFLARE_API_TOKEN`, paste the token, Add secret. Claude checks: `gh secret
    list` shows `CLOUDFLARE_API_TOKEN`.
+   Done (2026-12-11): `gh secret list` shows `CLOUDFLARE_API_TOKEN`.
 2. **`wrangler login` on the project's account.** Steps: at the `!` prompt, `npx wrangler
    login`, and allow it in the browser while signed in with the project's Google account.
    Claude checks: `npx wrangler whoami` names the project's account. Claude then does the rest
@@ -172,6 +174,9 @@ item 5); every other item goes on without them.
    wrote, runs `npx wrangler d1 create dawn-of-man`, and puts the database id into
    `wrangler.jsonc`. Until then `wrangler.jsonc` carries a local-only id, which works for
    `wrangler dev` and the tests but not for a deploy.
+   Done (2026-12-11): `npx wrangler whoami` names the project's account
+   `a49d645f64ce156feaa9d086af03fc46`, now in `deploy.yml`; the D1 database `dawn-of-man`
+   (`215ae754-133b-488d-aa67-5db0f37967ab`, region EEUR) is in `wrangler.jsonc`.
 3. **The live address in `kit.json` `liveUrl`** after the first deploy. Nothing to do unless you
    want a different address: Claude reads `https://dawn-of-man.<subdomain>.workers.dev` from
    the Deploy run's log and writes it in. Claude checks: the address opens the page.
@@ -286,7 +291,7 @@ For the owner's approval; each changed protected file too (WF-04).
   For later items: the browser test saves `first-page-<size>.png` into `harness/screens/` (not
   committed; the finisher copies the branch check's). Item 5's browser-test job must run
   `npx playwright install chromium` (Playwright 1.65.1 uses chromium build 1255).
-- [ ] **5 Workflows, deploy script and enforcement** (large). `check.yml`: `npm run check` as a
+- [x] **5 Workflows, deploy script and enforcement** (large). `check.yml`: `npm run check` as a
   phase-end run (`KIT_HARNESS_RUN=phase-end`) and a browser-test job (`npm run
   db:migrate:local`, then the browser tests; artifact uploads `continue-on-error`, CF-09).
   `deploy` script: `verifyProtectedTool.ts --required && npm run check && wrangler deploy`
@@ -296,6 +301,14 @@ For the owner's approval; each changed protected file too (WF-04).
   approval file is denied, so edit the workflows with the file tools. Put the real D1 id into
   `wrangler.jsonc` if the owner has created the database (Waiting 2). `docs/enforcement.md`
   lists every check now enforced. Push the branch and see the Check workflow pass.
+  Done (2026-12-11). Differs: the live check compares the live page with the bundle just built
+  (its hashed script name, the title and "Dawn of Man" in the script) rather than a text named
+  per phase (Q32.2). The browser tests run in their own job beside `npm run check` (Q32.1).
+  Waiting 1 and 2 are done: `deploy.yml` carries the project's account id and `wrangler.jsonc`
+  the real D1 id (Q32.5). Check run 48779609343 passed (check and browser-tests).
+  For later items: the Deploy workflow has not run yet; the first deploy (the deployer) writes
+  the `workers.dev` address it prints into `kit.json` `liveUrl` (Waiting 3). `docs/enforcement.md`
+  lists the rules whose checks come in later phases.
 
 ### Finish
 

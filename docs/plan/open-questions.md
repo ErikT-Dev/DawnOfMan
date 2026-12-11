@@ -762,9 +762,12 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      before `wrangler deploy` (D1-01), with the job's `CLOUDFLARE_API_TOKEN` and account id.
   4. **`npm run deploy`** is `verifyProtectedTool.ts --required && npm run check && wrangler
      deploy` (the `cloudflare` module's), for a deploy from this computer.
-  5. **The account stays Q3's for now.** `npx wrangler whoami` still names the owner's existing
-     account, so `deploy.yml` keeps Q3's account id and `wrangler.jsonc` the local-only D1 id
-     until the owner runs `wrangler login` on the project's account (Q31, Waiting 2).
+  5. **The project's own account (Q31).** After the owner's `wrangler login`, `npx wrangler
+     whoami` names the account `a49d645f64ce156feaa9d086af03fc46`, which replaces Q3's in
+     `deploy.yml`; the D1 database `dawn-of-man` was created there
+     (`215ae754-133b-488d-aa67-5db0f37967ab`, region EEUR) and its id replaces the local-only one
+     in `wrangler.jsonc` (Q25.4).
 - **Protected changes:** `.github/workflows/check.yml` (the browser-test job),
-  `.github/workflows/deploy.yml` (migrations step, live check), `package.json` (`deploy`).
-- **Where:** `.github/workflows/`, `package.json`, `docs/enforcement.md`.
+  `.github/workflows/deploy.yml` (migrations step, live check, account id), `package.json`
+  (`deploy`).
+- **Where:** `.github/workflows/`, `package.json`, `wrangler.jsonc`, `docs/enforcement.md`.
