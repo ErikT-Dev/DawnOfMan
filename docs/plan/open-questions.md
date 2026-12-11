@@ -742,3 +742,29 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   other projects. Why: the project gets its own free daily limits (CF-02), and the owner's part
   shrinks to the steps that need a person.
 - **Where:** phase 01, Waiting for the owner 1 and 2, item 5; `deploy.yml`, `wrangler.jsonc`.
+
+## Q32. The workflows and the deploy script (phase 01, item 5)
+
+- **From:** building phase 01, Progress item 5 (2026-12-11).
+- **Questions and solutions:**
+  1. **The branch check's browser tests** run in their own job beside `npm run check`:
+     `npx playwright install --with-deps chromium`, `npm run db:migrate:local`, `npm run e2e`
+     (Playwright starts `npm run dev` itself). Screenshots are kept for 7 days and failure traces
+     for 3, both `continue-on-error` (CF-09). Options: one job doing both (slower, one failure
+     hides the other). Why: both run at once and fail on their own.
+  2. **The live check (CF-08)** compares the deployed page with the bundle just built: the live
+     page must carry the title "Dawn of Man" and the hashed script name in `dist/client/index.html`,
+     and that script must contain "Dawn of Man". The address is `kit.json` `liveUrl`, or the
+     `workers.dev` address `wrangler deploy` prints while `liveUrl` is empty. Options: a text
+     each phase names in the workflow (to be changed every phase). Why: the hashed script name
+     proves the new bundle is live in every phase without changing the workflow.
+  3. **The Deploy workflow applies D1 migrations** (`npm run db:migrate:remote`) after Build and
+     before `wrangler deploy` (D1-01), with the job's `CLOUDFLARE_API_TOKEN` and account id.
+  4. **`npm run deploy`** is `verifyProtectedTool.ts --required && npm run check && wrangler
+     deploy` (the `cloudflare` module's), for a deploy from this computer.
+  5. **The account stays Q3's for now.** `npx wrangler whoami` still names the owner's existing
+     account, so `deploy.yml` keeps Q3's account id and `wrangler.jsonc` the local-only D1 id
+     until the owner runs `wrangler login` on the project's account (Q31, Waiting 2).
+- **Protected changes:** `.github/workflows/check.yml` (the browser-test job),
+  `.github/workflows/deploy.yml` (migrations step, live check), `package.json` (`deploy`).
+- **Where:** `.github/workflows/`, `package.json`, `docs/enforcement.md`.

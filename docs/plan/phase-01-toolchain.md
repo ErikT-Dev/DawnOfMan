@@ -143,6 +143,12 @@ Written by the helpers.
   Q3's (protected change) and creates the D1 database itself. Options: the owner's shared
   account. Why: its own free daily limits (CF-02). Shows up in `deploy.yml` and
   `wrangler.jsonc`.
+- Q32: the workflows. Protected changes: `check.yml` gains a browser-test job (install
+  chromium, local D1 migrations, `npm run e2e`; uploads `continue-on-error`); `deploy.yml`
+  applies D1 migrations before `wrangler deploy` and then checks that the live page serves the
+  bundle just built (its hashed script name and "Dawn of Man"), at `kit.json` `liveUrl` or the
+  address `wrangler deploy` prints; `package.json` gains `deploy`. Other option for the live
+  check: a text named per phase in the workflow. Shows up in the GitHub runs.
 
 ## Waiting for the owner
 

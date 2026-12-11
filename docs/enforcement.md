@@ -16,7 +16,16 @@ review checks them at the end of every phase.
 | knip | unused files, exports, dependencies | in check |
 | jscpd | duplicated code | in check |
 | secretlint | no secrets in the repository | in check |
-| Vitest | unit and scenario tests | in check |
+| dependency-cruiser (`.dependency-cruiser.cjs`) | layer direction between `src/` folders, no circular imports (AR-01) | in check |
+| ESLint purity rules (`kit/eslint/multiplayerConfig.js`) | no `Math.random()`, `Date.now()` or globals in `src/rules/` (AR-02) | in check |
+| Vitest (`engine`, `server`, `client` projects) | unit and scenario tests; coverage thresholds on `src/rules/` | in check |
+| Harness runner (`kit/tools/harness-runner/`, `tools/harness/`) | scenarios, invariants and budgets against `harness/required.yaml`; writes `harness/report.html` | in check (phase-end run on GitHub) |
+| Check timer (`tools/check/checkTool.ts`) | a local `npm run check` within the `check-time` budget | in check |
+| size-limit (`.size-limit.js`) | the `initial-download` budget (FE-09) | in check |
+| Playwright with axe (`e2e/`) | the pages at 1280×720, 1920×1080 and 2560×1440, no horizontal scrolling, accessibility (FE-05, FE-06) | GitHub Check workflow; `npm run e2e` locally |
+| GitHub Check workflow (`.github/workflows/check.yml`) | `npm run check` as a phase-end run and the browser tests on every branch push | on push |
+| Deploy workflow (`.github/workflows/deploy.yml`) | protected files approved, checks passed, D1 migrations applied before `wrangler deploy`, the live page serves the new bundle (CF-08, D1-01) | on push to master |
+| `npm run deploy` | protected files approved and `npm run check` green before a deploy from this computer (WF-04) | on deploy |
 | Rulebook check (`tools/rulebook/`, run by the harness check) | the published rulebook page matches the spec (`docs/rulebook/published.json`) | in check |
 | Protected files (`kit/tools/protection/`, `kit-approved.json`) | every change to a protected file is approved by the owner before deploy (WF-04) | listed in check; required before merge and deploy |
 | Claude Code hooks (`kit/tools/hooks/`) | deny generated output and writes to `kit-approved.json`; ask the owner before an approval; lint the edited file; `npm run check` before stopping | active |
@@ -24,3 +33,13 @@ review checks them at the end of every phase.
 ## Rules not enforced by a tool yet
 
 List each rule (by id) whose check does not exist yet, and the phase that adds it.
+
+| Rule | Check still missing | Phase |
+|------|---------------------|-------|
+| MP-08 | the simulator's invariant checks over seeded bot games | 02 |
+| MP-09 | the leak test on every server-to-client message | 02 |
+| MP-10, AR-08 | hostile client scenarios and the intent schemas | 02 |
+| AR-04 | the host contract tests for `RemoteGameHost` | 02 |
+| DO-03 | the budget measurement of rows written per accepted action | 02 |
+| DO-04 | the budget measurement of alarm changes per turn | 08 |
+| AC-04 | route tests on the account routes | 09 |
