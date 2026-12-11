@@ -192,6 +192,12 @@ item 5); every other item goes on without them.
 3. **The live address in `kit.json` `liveUrl`** after the first deploy. Nothing to do unless you
    want a different address: Claude reads `https://dawn-of-man.<subdomain>.workers.dev` from
    the Deploy run's log and writes it in. Claude checks: the address opens the page.
+4. **A workers.dev subdomain for the project's account** (found by the first deploy, run
+   48782449636, 2026-12-11: wrangler stops with "You need to register a workers.dev subdomain").
+   The name becomes part of the live address `dawn-of-man.<name>.workers.dev` and is the owner's
+   to choose. Steps: Cloudflare dashboard, signed in with the project's Google account, Workers &
+   Pages, Account details or "Your subdomain", Change/Set up, enter the name. Claude checks:
+   reruns the Deploy run (`gh run rerun 48782449636 --failed`), and then does item 3.
 
 ## Progress
 
