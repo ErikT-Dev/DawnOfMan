@@ -68,6 +68,10 @@ export class Room extends DurableObject<Env> {
     return saved === null ? null : { seed: saved.seed, actionLog: saved.actionLog };
   }
 
+  restart(): void {
+    this.ctx.abort("restarted by the people who run the site");
+  }
+
   connectedAccounts(): ReadonlyArray<AccountId> {
     const accounts = this.ctx.getWebSockets().map((connection) => attachmentOf(connection).account);
     return [...new Set(accounts)];

@@ -1,8 +1,7 @@
-import { exports } from "cloudflare:workers";
+import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { makeGuestToken } from "./testing/makeGuestToken";
-import { roomOfReply } from "./testing/roomOfReply";
-import { sendAs } from "./testing/sendAs";
+import { startedMatch } from "./testing/startedMatch";
 
 async function openConnection(code: string, protocols: string | null): Promise<Response> {
   const headers: Record<string, string> = { Upgrade: "websocket" };
@@ -22,17 +21,27 @@ async function firstMessage(socket: WebSocket): Promise<unknown> {
   return message;
 }
 
-async function startedMatch(first: string, second: string): Promise<readonly [string, string]> {
-  const [firstToken, secondToken] = await Promise.all([
-    makeGuestToken(first),
-    makeGuestToken(second),
-  ]);
-  const created = await sendAs(firstToken, "create_room", { isPublic: false, size: 2 });
-  const { code } = roomOfReply(created.reply);
-  await sendAs(secondToken, "join_room", { code });
-  await sendAs(firstToken, "answer_start", { answer: "yes" });
-  await sendAs(secondToken, "answer_start", { answer: "yes" });
-  return [code, firstToken];
+async function requestRestart(code: string, authorization?: string): Promise<Response> {
+  return exports.default.fetch(`https://dawn-of-man.test/site/room-codes/${code}/restart`, {
+    method: "POST",
+    headers: authorization === undefined ? {} : { Authorization: authorization },
+  });
+}
+
+async function connectedSocket(code: string, token: string): Promise<WebSocket> {
+  const { webSocket } = await openConnection(code, `dawn-of-man, ${token}`);
+  if (webSocket === null) {
+    throw new Error("the room did not open a connection");
+  }
+  return webSocket;
+}
+
+async function whenClosed(socket: WebSocket): Promise<void> {
+  return new Promise((resolve) => {
+    socket.addEventListener("close", () => {
+      resolve();
+    });
+  });
 }
 
 describe("connecting to a room", () => {
@@ -73,5 +82,38 @@ describe("connecting to a room", () => {
     );
 
     expect(response.status).toBe(426);
+  });
+});
+
+describe("restarting a room", () => {
+  it("closes the room's connections and keeps its match for the people who run the site", async () => {
+    const [code, token] = await startedMatch("Restart1", "Restart2");
+    const before = await connectedSocket(code, token);
+    const viewBefore = await firstMessage(before);
+    const closed = whenClosed(before);
+
+    const response = await requestRestart(code, `Bearer ${env.SITE_SECRET}`);
+
+    expect(response.status).toBe(204);
+    await closed;
+    const after = await connectedSocket(code, token);
+    expect(await firstMessage(after)).toEqual(viewBefore);
+    after.close();
+  });
+
+  it("answers a restart without the site's secret as an unknown address", async () => {
+    const [code] = await startedMatch("Unrestarted1", "Unrestarted2");
+
+    const withoutSecret = await requestRestart(code);
+    const withWrongSecret = await requestRestart(code, "Bearer not-the-secret");
+
+    expect(withoutSecret.status).toBe(404);
+    expect(withWrongSecret.status).toBe(404);
+  });
+
+  it("answers a restart of a code that no room has as an unknown address", async () => {
+    const response = await requestRestart("ZZZZZZ", `Bearer ${env.SITE_SECRET}`);
+
+    expect(response.status).toBe(404);
   });
 });
