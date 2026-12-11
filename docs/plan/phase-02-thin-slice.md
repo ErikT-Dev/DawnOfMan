@@ -136,6 +136,22 @@ Written by the helpers.
 - Q35.5, Q35.6: moves used are cleared in the player's morning; face-down hexes are left out of
   the view until phase 03. Shows up in item 3.
 
+- Q36.1 to Q36.4: the room's message handling `handleRoomMessage(room, raw, accountOf)`: the
+  checks in the order token, `not_in_room`, action id, state version, engine; state versions
+  from 1, moved by the player's own accepted actions and by changes to their view; rejected
+  results kept in memory only. Options: saving rejections. Shows up in item 4
+  (`src/server/handleRoomMessage.ts`).
+- Q36.5, protected change (WF-04): `tools/harness/GAME_DRIVER.ts` now plays game scenarios
+  (`given` `players`, `round`, `turn`, `hexes`, `tribes`; steps `move`, `end_turn`, `resync`;
+  `then` `rejected`, `round`, `turn`, `tribes`, `view`) through the room's message handling, with
+  the new files `GIVEN_MATCH_SCHEMA.ts`, `GAME_STEP_SCHEMA.ts`, `GameStep.ts`, `readGameStep.ts`,
+  `MessageSender.ts`, `clientMessageForStep.ts`, `startGameSession.ts`, `tribesForThen.ts`,
+  `viewsForThen.ts` and `unhandledGameGivenValues.ts` in `tools/harness/`. Reason: item 4's
+  driver (Q33.6). Shows up in item 4.
+- Q36.5, protected change (WF-04): `tools/harness/createHarnessSetup.test.ts` names its sample
+  step by `action` (Q33.5), and its sample is now a `scout`, which no driver handles yet, since
+  the game driver runs moves. Reason: the test's `move` sample now runs. Shows up in item 4.
+
 ## Waiting for the owner
 
 Written by the starter. Needed only by the deploy at the end of the phase (the live replay
@@ -216,7 +232,7 @@ below add to `tools/harness/` are protected changes, one line each. The kit's ru
   `Result<GameState, ReasonCode>` and never changes its input. `createSeededRng(seed)` is for
   the turn order draw (RM1.13). `GameState` holds no seed or state versions; the room keeps
   them.
-- [ ] **4 The room's message handling and the game driver** (large). In `src/server/`, a pure
+- [x] **4 The room's message handling and the game driver** (large). In `src/server/`, a pure
   part of the room the Durable Object will call: read a raw message with the item 2 schemas
   (`malformed_message`, `unknown_action`), check the protocol version (`wrong_protocol_version`),
   the session token (`invalid_token`), that the sender is in the room before anything else
@@ -229,6 +245,14 @@ below add to `tools/harness/` are protected changes, one line each. The kit's ru
   `messages.yaml` scenario that is a game scenario and the game scenarios of `first-path.yaml`
   pass. "A room code is not proof of identity" is a site scenario (item 6.2). Reuse item 3's
   state-from-`given` builder.
+  Done (2026-12-11), Q36. Every game scenario of `messages.yaml` and `first-path.yaml` passes;
+  "A room code is not proof of identity" waits for the site driver (item 6.2). For later items:
+  `handleRoomMessage(room, raw, accountOf)` (`src/server/`) returns `{ room, reply, views,
+  accepted }`: `reply` goes to the sending connection, `views` to every connection of each seat
+  named, `accepted` is the `LoggedAction` (action id and `GameAction`) to save; build the room
+  with `createRoomMatch(state, seats)` (seat and `AccountId` per player; state versions from 1).
+  The room's `rejectedActions` is a memory cache and is not saved (Q36.4). Item 8 can drive
+  seeded games through the same function as `tools/harness/startGameSession.ts` does.
 - [ ] **5 The room Durable Object** (large). `src/server/Room.ts`: WebSocket Hibernation only
   (DO-01), per-socket data in `serializeAttachment` (DO-02), the save format of AR-09
   (`{ schemaVersion, seed, setup, actionLog, state }`) written with at most 2 rows per accepted

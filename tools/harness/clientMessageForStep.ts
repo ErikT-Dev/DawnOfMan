@@ -1,0 +1,35 @@
+import { PROTOCOL_VERSION } from "../../src/shared/PROTOCOL_VERSION.ts";
+import type { GameStep } from "./GameStep.ts";
+import type { MessageSender } from "./MessageSender.ts";
+
+const PROTOCOL_VERSIONS = {
+  current: PROTOCOL_VERSION,
+  old: PROTOCOL_VERSION - 1,
+  unknown: PROTOCOL_VERSION + 1000,
+} as const;
+
+function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<string, unknown>> {
+  const stateVersion =
+    step.state_version === "old" ? sender.stateVersion - 1 : sender.stateVersion;
+  const envelope = { actionId: sender.actionId, stateVersion };
+  switch (step.action) {
+    case "move":
+      return { ...envelope, from: step.from, to: step.to };
+    case "end_turn":
+      return envelope;
+    case "resync":
+      return {};
+  }
+}
+
+export function clientMessageForStep(step: GameStep, sender: MessageSender): string {
+  if (step.raw !== undefined) {
+    return step.raw;
+  }
+  return JSON.stringify({
+    type: step.action,
+    protocolVersion: PROTOCOL_VERSIONS[step.protocol_version],
+    token: sender.token,
+    ...actionFieldsOf(step, sender),
+  });
+}

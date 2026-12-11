@@ -905,3 +905,36 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   6. **Face-down hexes are left out of the `PlayerView`** (V2.1) until phase 03 gives the view a
      form for them (M3.3); the placeholder island has none.
 - **Where:** phase 02 Progress item 3; `src/rules/`.
+
+## Q36. The room's message handling and the game driver (phase 02, item 4)
+
+- **From:** the builder of phase 02 item 4 (2026-12-11).
+- **Questions and solutions:**
+  1. **The room's pure part.** `handleRoomMessage(room, raw, accountOf)` in `src/server/` takes
+     the room's match (state, players with seat, account and state version, action log, rejected
+     actions), the raw text and a function that names the account of a session token, and
+     returns the new room, the reply to the connection that sent the message, the views for
+     the seats whose view changed, and the accepted action for the log. The Durable Object
+     (item 5) gives it the token lookup (from D1, through the token's hash) and saves when an
+     action was accepted. Options: the room reading D1 itself inside the pure part (not pure).
+  2. **The order of the checks**: reading the message (Q34.2), then the token
+     (`invalid_token`), then that the account is in the room (`not_in_room`, Q33.3), then what
+     the message asks (resync, chat, an action); for an action, the action id before the state
+     version, so an action resent after it was accepted gets its original result and not
+     `stale_state` (RM8.3), then the state version, then the engine.
+  3. **State versions** start at 1 for every player and move by one when their own action is
+     accepted or when their view changes (RM8.4: `viewFor` before and after compared). Any other
+     version than the player's current one, older or newer, is `stale_state`.
+  4. **Results of resent actions.** Action ids are per player. An accepted action's result is
+     found in the action log; a rejected action's in a list the room keeps in memory and does
+     not save (DO-03: no writes for rejections), so after the room is evicted a resent rejected
+     action is checked again. Options: saving rejections (a row written per rejection).
+  5. **The game driver's message fields.** Each seat connects with a resync when the session
+     starts. `protocol_version: old` sends the current version minus 1, `unknown` the current
+     plus 1000; `token: forged` an unknown token, `other` another seat's; `state_version: old`
+     one less than the version of the latest view the player received. `then.rejected` is the
+     reason of the last step's reply, and a rejected step that changed the match is reported
+     as a problem. `given` tribe or unit fields the driver does not handle yet leave the scenario
+     "not yet"; `then` tribe and view fields it does not handle yet stop it with their names.
+- **Where:** phase 02 Progress item 4; `src/server/handleRoomMessage.ts` and its files,
+  `tools/harness/GAME_DRIVER.ts` and its files.
