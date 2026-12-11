@@ -1,6 +1,6 @@
 # Phase 01: Toolchain
 
-Status: ready to deploy
+Status: done
 
 ## Goal
 
@@ -69,67 +69,67 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 Written by the helpers.
 
-- Q24.1: names on Cloudflare: Worker `dawn-of-man`, Durable Object class `Room` (binding
+- Approved (2026-12-11). Q24.1: names on Cloudflare: Worker `dawn-of-man`, Durable Object class `Room` (binding
   `ROOMS`, migration `v1`), D1 database `dawn-of-man` (binding `DB`) with an empty first
   migration. Other names were possible; all can be renamed while stored data may be wiped.
   Shows up in `wrangler.jsonc` and the live address.
-- Q24.2: the first page follows UI1.2 over the phase file: the heading "Dawn of Man" from 1280
+- Approved (2026-12-11). Q24.2: the first page follows UI1.2 over the phase file: the heading "Dawn of Man" from 1280
   pixels wide, and under 1280 only "Dawn of Man needs a larger screen. Please use a browser
   window at least 1280 pixels wide." (wording chosen here). Shows up on the live page.
-- Q24.3: `initial-download` is checked by size-limit and `check-time` by a timer around `npm run
+- Approved (2026-12-11). Q24.3: `initial-download` is checked by size-limit and `check-time` by a timer around `npm run
   check` that fails a local run over 5 minutes; the harness lists both as checked elsewhere and
   reports their values. Shows up in `harness/report.html` and the check's output.
-- Q24.4: the project's harness setup, drivers and checks live in `tools/harness/`, run through
+- Approved (2026-12-11). Q24.4: the project's harness setup, drivers and checks live in `tools/harness/`, run through
   Vitest; `kit.json` `harness.command` names the command.
-- Q24.5: the Deploy workflow checks the live page's own text at the address `wrangler deploy`
+- Approved (2026-12-11). Q24.5: the Deploy workflow checks the live page's own text at the address `wrangler deploy`
   prints, or `kit.json` `liveUrl` once set.
-- Q24.6: one Cloudflare API token with Workers Scripts edit, D1 edit, Turnstile edit and
+- Approved (2026-12-11). Q24.6: one Cloudflare API token with Workers Scripts edit, D1 edit, Turnstile edit and
   Account Analytics read, for the whole plan (decided by the owner, 2026-12-11); the account id
   stays in `deploy.yml` (Q3).
-- Q25.1: dev dependencies `wrangler` 4.168.0 and `@cloudflare/vitest-plugin` 1.9.2, the
+- Approved (2026-12-11). Q25.1: dev dependencies `wrangler` 4.168.0 and `@cloudflare/vitest-plugin` 1.9.2, the
   newest matching releases at least 14 days old, 0 KB in the client bundle. Shows up in
   `package.json`.
-- Q25.2: the engine type check (`tsc -p tsconfig.engine.json`, and `tsconfig.engine.json` in
+- Approved (2026-12-11). Q25.2: the engine type check (`tsc -p tsconfig.engine.json`, and `tsconfig.engine.json` in
   ESLint) is wired in by the helper that adds the first file to `src/rules/`, `src/bots/` or
   `src/shared/`: with those folders empty it fails. Other option: a placeholder file. Shows up in
   `package.json` `typecheck` and `eslint.config.js`.
-- Q25.3: protected changes for the server toolchain: `tsconfig.json` leaves out `src/server/`
+- Approved (2026-12-11). Q25.3: protected changes for the server toolchain: `tsconfig.json` leaves out `src/server/`
   (it needs the Workers types); new `tsconfig.server.json` (server code and its tests);
   `eslint.config.js` reads `src/server/` with it and allows the Worker entry's default export;
   `vitest.config.ts` has the `engine` and `server` projects and coverage thresholds on
   `src/rules/`; `package.json` `typecheck` runs `typegen` first and then the server check;
   `knip.json` ignores the dependency name `cloudflare` (knip reads `cloudflare:workers` as that
   npm package).
-- Q25.4: until the owner creates the D1 database, `wrangler.jsonc` carries the local-only id
+- Approved (2026-12-11). Q25.4: until the owner creates the D1 database, `wrangler.jsonc` carries the local-only id
   `00000000-0000-4000-8000-000000000000`; `compatibility_date` is `2026-11-23`.
-- Q26.1: dependencies `react` and `react-dom` 19.3.1 (about 68 KB gzipped of the 200 KB
+- Approved (2026-12-11). Q26.1: dependencies `react` and `react-dom` 19.3.1 (about 68 KB gzipped of the 200 KB
   `initial-download` budget) and dev dependencies `vite` 8.4.0, `@vitejs/plugin-react` 6.3.0,
   `@types/react` 19.3.3, `@types/react-dom` 19.3.0, `@testing-library/react` 16.3.3,
   `@testing-library/dom` 10.4.2 (its required peer), `jsdom` 31.0.1, `size-limit` and
   `@size-limit/file` 14.3.0: the newest releases at least 14 days old. Shows up in
   `package.json`.
-- Q26.2: protected changes for the client toolchain: new `.size-limit.js` (the kit's, with the
+- Approved (2026-12-11). Q26.2: protected changes for the client toolchain: new `.size-limit.js` (the kit's, with the
   budget id `initial-download`); `package.json` `typecheck` runs `tsc -p tsconfig.client.json`,
   `check` ends with `size`; `tsconfig.json` gains the DOM libraries, JSX, the Vite types and
   `e2e`; `eslint.config.js` reads `src/client/` with `tsconfig.client.json`;
   `vitest.config.ts` has the `client` project (jsdom).
-- Q27: dev dependency `dependency-cruiser` 18.9.0, the newest release at least 14 days old,
+- Approved (2026-12-11). Q27: dev dependency `dependency-cruiser` 18.9.0, the newest release at least 14 days old,
   0 KB in the client bundle; protected change: `package.json` gains the `arch` script
   (`depcruise src`), run in `check` after `lint`. Shows up in `package.json`.
-- Q28: the harness runs from `tools/harness/runProjectHarness.test.ts` under its own Vitest
+- Approved (2026-12-11). Q28: the harness runs from `tools/harness/runProjectHarness.test.ts` under its own Vitest
   config; the drivers handle no field or step yet (every scenario "not yet"), and budget limits
   come from `budgets.yaml`. Protected changes: new `vitest.harness.config.ts`; `vitest.config.ts`
   `engine` project leaves the harness file out; `kit.json` `harness.command` is `vitest run
   --config vitest.harness.config.ts`; `package.json` `check` runs `npm run harness` after
   `harness:check`. Other option: a Vitest project that `npm run test` would also run. Shows up in
   `harness/report.html` and the check's output.
-- Q29: protected changes: `package.json` `check` is now `node tools/check/checkTool.ts`, a new
+- Approved (2026-12-11). Q29: protected changes: `package.json` `check` is now `node tools/check/checkTool.ts`, a new
   check script that runs the same steps in the same order, prints the time taken and fails a
   local run over the `check-time` budget (5 minutes); after a green check it saves the check
   time and the initial download for the harness report. `check-time` and `initial-download` are
   "checked elsewhere" in the harness. Other option: a timer around the old `&&` chain. Shows up
   at the end of the check's output and in `harness/report.html`.
-- Q30: the first page and its browser test. The larger-screen message is split into the
+- Approved (2026-12-11). Q30: the first page and its browser test. The larger-screen message is split into the
   heading "Dawn of Man needs a larger screen." and the text "Please use a browser window at least
   1280 pixels wide." (same words as Q24.2), because the axe check needs a level-one heading; the
   client reads the width with a media query and shows either the heading or the message. Design
@@ -138,28 +138,28 @@ Written by the helpers.
   `playwright-core` 1.65.1, `@axe-core/playwright` 4.14.1, 0 KB in the client bundle.
   Protected change: new `playwright.config.ts` (the kit's starter); `package.json` gains
   `dev` and `e2e`. Shows up on the live page and in `package.json`.
-- Q31: the project deploys to its own Cloudflare account, made by the owner with the
+- Approved (2026-12-11). Q31: the project deploys to its own Cloudflare account, made by the owner with the
   project's Google account. Claude puts that account's id into `deploy.yml` in place of
   Q3's (protected change) and creates the D1 database itself. Options: the owner's shared
   account. Why: its own free daily limits (CF-02). Shows up in `deploy.yml` and
   `wrangler.jsonc`.
-- Q32: the workflows. Protected changes: `check.yml` gains a browser-test job (install
+- Approved (2026-12-11). Q32: the workflows. Protected changes: `check.yml` gains a browser-test job (install
   chromium, local D1 migrations, `npm run e2e`; uploads `continue-on-error`); `deploy.yml`
   applies D1 migrations before `wrangler deploy` and then checks that the live page serves the
   bundle just built (its hashed script name and "Dawn of Man"), at `kit.json` `liveUrl` or the
   address `wrangler deploy` prints; `package.json` gains `deploy`; `deploy.yml` carries the
   project's own account id (Q31). Other option for the live check: a text named per phase in
   the workflow. Shows up in the GitHub runs.
-- Q29.4 (review finding F1): protected changes: `package.json` `check` names every step itself
+- Approved (2026-12-11). Q29.4 (review finding F1): protected changes: `package.json` `check` names every step itself
   (`node tools/check/checkTool.ts "npm run protected" ... "npm run size"`), the launcher runs its
   arguments, and `tools/check/CHECK_STEPS.ts` is deleted, so the protection tool tracks every
   check script again; `kit.json` `protectedPaths` gains `tools/check/`, `tools/harness/` and
   `vitest.harness.config.ts`. Other option: protect only the launcher's folder (the scripts it
   calls would still change unseen). Shows up in `npm run protected`.
-- Q30.5 (review finding F2): `package.json` `e2e` is `playwright test`, without
+- Approved (2026-12-11). Q30.5 (review finding F2): `package.json` `e2e` is `playwright test`, without
   `--pass-with-no-tests`, so a missing spec file fails the browser tests. Shows up in the
   browser-tests job.
-- Q30.6 (review finding F3): protected change: `check.yml` ignores pushes that change only
+- Approved (2026-12-11). Q30.6 (review finding F3): protected change: `check.yml` ignores pushes that change only
   `harness/screens/**`, as `deploy.yml` does. Other option: a branch check for every
   screenshot commit. Shows up in the GitHub runs.
 
@@ -192,12 +192,17 @@ item 5); every other item goes on without them.
 3. **The live address in `kit.json` `liveUrl`** after the first deploy. Nothing to do unless you
    want a different address: Claude reads `https://dawn-of-man.<subdomain>.workers.dev` from
    the Deploy run's log and writes it in. Claude checks: the address opens the page.
+   Done (2026-12-11): `https://dawn-of-man.dawnofman.workers.dev`, in `kit.json`; the Deploy
+   run 48782449636 checked the live page.
 4. **A workers.dev subdomain for the project's account** (found by the first deploy, run
    48782449636, 2026-12-11: wrangler stops with "You need to register a workers.dev subdomain").
    The name becomes part of the live address `dawn-of-man.<name>.workers.dev` and is the owner's
    to choose. Steps: Cloudflare dashboard, signed in with the project's Google account, Workers &
    Pages, Account details or "Your subdomain", Change/Set up, enter the name. Claude checks:
    reruns the Deploy run (`gh run rerun 48782449636 --failed`), and then does item 3.
+   Done (2026-12-11): the owner chose `dawnofman`; Claude registered it through the API with
+   the owner's `wrangler login`. The first rerun deployed but its live check failed while the
+   new subdomain's certificate was issued; the second rerun passed.
 
 ## Progress
 
@@ -406,6 +411,7 @@ From the phase reviewer (2026-12-11), at fd2b739. Verdict: ready after fixes.
 | Phase reviewer | 3 | 103,885 | 28 | done |
 | Fixer F1-F6 | 5 | 94,779 | 27 | done |
 | Releaser | 2 | 69,493 | 8 | done |
+| Deployer | 2 | 66,698 | 8 | blocked |
 
 ## Report
 
