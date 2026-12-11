@@ -519,3 +519,271 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `harness/required.yaml`, `harness/HARNESS.md`, `docs/plan/README.md` ("How scenarios
   become required"), phase 01 items 3 and 5, phase 15's exit criteria, every phase file's **For
   the owner's approval** and **Waiting for the owner**.
+
+## Q24. Settings chosen at the start of phase 01
+
+- **From:** starting phase 01 (2026-12-11).
+- **Questions and solutions:**
+  1. **Names on Cloudflare.** The Worker is `dawn-of-man` (the package name, Q4), so the live
+     address is `https://dawn-of-man.<the account's subdomain>.workers.dev`. The rooms are the
+     SQLite-backed Durable Object class `Room`, bound as `ROOMS`, in a first migration tagged
+     `v1` with `new_sqlite_classes`. The D1 database is `dawn-of-man`, bound as `DB`, with
+     `migrations_dir: "migrations"` and an empty first migration `migrations/0001_initial.sql`.
+     Options: other names. Why: one name everywhere; all of them can be renamed while stored data
+     may still be wiped (plan rule 6), a class rename through a `renamed_classes` migration.
+  2. **The first page under 1280 pixels (UI1.2).** The phase file says the page shows the game's
+     name and the message; UI1.2 says that under 1280 pixels every page shows only the message.
+     The spec wins: from 1280 pixels wide the page shows the heading "Dawn of Man"; under 1280
+     it shows only "Dawn of Man needs a larger screen. Please use a browser window at least 1280
+     pixels wide." UI1.2 gives no wording, so this wording is chosen here. Options: also keep
+     the name above the message. Why: the spec says "only a message".
+  3. **How the two budgets of phase 01 are checked.** `initial-download` is enforced by
+     size-limit in `npm run check` (FE-09); `check-time` by the check's own timer: `npm run
+     check` runs its steps through a small Node launcher that prints the time taken and fails a
+     local run (not `CI`) that takes over 5 minutes. Both are listed in the `HarnessSetup` as
+     budgets checked elsewhere, with where, and the harness also reports the measured values
+     when they are available. Options: measure both inside the harness run, which runs before
+     the check has finished and before the client is built. Why: each budget is checked by the
+     tool that can measure it, and the check time on GitHub's slower runners does not count
+     against a budget set for local runs.
+  4. **Where the harness setup lives.** The project's `HarnessSetup`, drivers and project checks
+     go in `tools/harness/`, run by a Vitest test file that calls the kit's
+     `runHarness`; `kit.json` `harness.command` names the command that runs it. Why: `tools/`
+     is already type-checked and linted, and is outside `src/`, so the layer rules of AR-01
+     apply to the code it drives, not to it.
+  5. **The Deploy workflow's live check (CF-08).** After `wrangler deploy`, the workflow reads
+     the address `wrangler deploy` prints (or `kit.json` `liveUrl` once it is set), loads the
+     page and its script, and fails unless they contain this phase's text. Why: the address is
+     known only after the first deploy.
+  6. **The Cloudflare API token** is one token, made once by the owner, with every right the
+     plan needs beyond `wrangler login`: Workers Scripts edit and D1 edit (the Deploy workflow
+     deploys and applies D1 migrations), Turnstile edit (phase 09, AC1.12) and Account
+     Analytics read (phase 15, DO-08). The owner decided this on 2026-12-11, over a token that
+     can create other tokens, because a leaked copy can then do only these four things. The
+     account id stays in `deploy.yml` as Q3 set it: it is not a secret.
+- **Where:** phase 01, Progress items 1.1, 3.2, 4 and 5; `wrangler.jsonc`; `tools/harness/`;
+  `.github/workflows/deploy.yml`.
+
+## Q25. The engine and server toolchain (phase 01, item 1.1)
+
+- **From:** building phase 01, Progress item 1.1 (2026-12-11).
+- **Questions and solutions:**
+  1. **Dependencies.** Dev dependencies `wrangler` 4.168.0 (2026-11-24: local server, type
+     generation, D1 migrations, deploy) and `@cloudflare/vitest-plugin` 1.9.2 (2026-11-24: the
+     server tests in the Workers runtime). Both are the newest releases at least 14 days old, and
+     a matching pair (the same `miniflare`). Neither reaches the client bundle (0 KB). Without
+     them: no local Worker, no server tests and no deploy.
+  2. **The engine type check waits for the first engine file.** `tsc -p tsconfig.engine.json`
+     fails with "No inputs were found" while `src/rules/`, `src/bots/` and `src/shared/` are
+     empty, and ESLint fails on every file when that `tsconfig` is in `tsconfigProjects`. Options:
+     a placeholder file (against Q1), or wire it in with the first file in those folders. Chosen:
+     the helper that adds the first file there adds `tsc -p tsconfig.engine.json` to `typecheck`
+     and `./tsconfig.engine.json` first in ESLint's `tsconfigProjects`. Until then the root
+     `tsconfig.json` type-checks those folders.
+  3. **`tsconfig.json` leaves out `src/server/`.** The server code needs the Workers types from
+     `worker-configuration.d.ts`, not Node's, so `tsconfig.server.json` type-checks it, its tests
+     included (they use only `vitest` and `cloudflare:workers`). ESLint reads `src/server/` with
+     `tsconfig.server.json`, and allows the default export of `src/server/worker.ts` (the Worker
+     entry must have one).
+  4. **Local D1 id.** Until the owner creates the database, `wrangler.jsonc` carries the id
+     `00000000-0000-4000-8000-000000000000`, which works for `wrangler dev`, the tests and
+     `npm run db:migrate:local`, but not for a deploy.
+  5. **knip and `cloudflare:` modules.** knip reads `import ... from "cloudflare:workers"` as the
+     npm package `cloudflare`, which the project does not use, and reports it unlisted.
+     `knip.json` ignores the dependency name `cloudflare`. Other option: list the npm package,
+     which would be an unused dependency.
+  6. **`compatibility_date`** is `2026-11-23`, the date of the `workerd` release that wrangler
+     4.168.0 brings.
+- **Where:** `wrangler.jsonc`, `tsconfig.json`, `tsconfig.server.json`, `eslint.config.js`,
+  `vitest.config.ts`, `knip.json`, `package.json`, `src/server/`, `migrations/0001_initial.sql`.
+
+## Q26. The client toolchain (phase 01, item 1.2)
+
+- **From:** building phase 01, Progress item 1.2 (2026-12-11).
+- **Questions and solutions:**
+  1. **Dependencies**, each the newest release at least 14 days old, pinned. In the client
+     bundle: `react` 19.3.1 and `react-dom` 19.3.1 (2026-10-14: the UI), together about 68 KB
+     gzipped of the 200 KB `initial-download` budget; without them the UI would be written
+     against the DOM by hand. Dev only (0 KB in the bundle): `vite` 8.4.0 (2026-11-26: client
+     build and dev server), `@vitejs/plugin-react` 6.3.0 (2026-11-09), `@types/react` 19.3.3
+     (2026-11-25), `@types/react-dom` 19.3.0 (2026-09-09), `@testing-library/react` 16.3.3
+     (2026-08-27) and its required peer `@testing-library/dom` 10.4.2 (2026-09-13, not named in
+     the module's list), `jsdom` 31.0.1 (2026-11-13: the client tests' DOM), `size-limit` and
+     `@size-limit/file` 14.3.0 (2026-10-22: the `initial-download` budget, FE-09).
+  2. **Where the page lives.** `index.html` at the project root, the entry
+     `src/client/main.tsx`, built by `vite build` into `dist/client` (the Worker's assets) with a
+     manifest, which `.size-limit.js` reads. The page now shows the heading "Dawn of Man";
+     item 4 adds the narrow-screen message and the browser test.
+  3. **`tsconfig.json`** keeps `src` whole (client tests included, since `tsconfig.client.json`
+     leaves tests out) and gains `DOM`, `DOM.Iterable`, `jsx: "react-jsx"`, `vite/client` types
+     and `e2e`; `*.config.ts` already covers the Vite and Playwright configs. ESLint reads
+     `src/client/` with `tsconfig.client.json`, listed before `tsconfig.json`.
+- **Where:** `package.json` (`build`, `size` last in `check`, `tsc -p tsconfig.client.json` in
+  `typecheck`), `vite.config.ts`, `index.html`, `src/client/`, `.size-limit.js`,
+  `tsconfig.json`, `eslint.config.js`, `vitest.config.ts`.
+
+## Q27. The layer checks (phase 01, item 2)
+
+- **From:** building phase 01, Progress item 2 (2026-12-11).
+- **Questions and solutions:**
+  1. **Dependency.** Dev dependency `dependency-cruiser` 18.9.0 (2026-11-22: the layer check of
+     AR-01, `npm run arch`), the newest release at least 14 days old (18.9.1 is from
+     2026-12-08), pinned. 0 KB in the client bundle. Without it: no check that a layer imports
+     only what AR-01 allows.
+  2. **Where it runs.** `arch` (`depcruise src`, with `.dependency-cruiser.cjs` as kept from the
+     module) runs in `check` right after `lint`. The AR-02 purity rules come unchanged from the
+     kit's `multiplayerConfig` ESLint part, which already applies to `src/rules/**/*.ts`.
+  3. **Tried on a scratch branch, never committed:** a `src/client/` file importing from
+     `src/rules/` made `npm run check` fail at `arch`
+     (`client-imports-only-shared-and-hosts`), and a `Math.random()` in `src/rules/` made it fail
+     at `lint` (`no-restricted-properties`), each on its own.
+- **Where:** `package.json` (`arch`, `check`), `package-lock.json`.
+
+## Q28. The harness runner wired in (phase 01, item 3.1)
+
+- **From:** building phase 01, Progress item 3.1 (2026-12-11).
+- **Questions and solutions:**
+  1. **How the harness runs.** `tools/harness/runProjectHarness.test.ts` calls the kit's
+     `runHarness` with the project's `HarnessSetup` (`tools/harness/createHarnessSetup.ts`) and
+     expects no problems. It runs under its own Vitest config, `vitest.harness.config.ts` (new,
+     protected), so `npm run test` does not run it a second time; the `engine` project leaves the
+     file out. `kit.json` `harness.command` is `vitest run --config vitest.harness.config.ts`
+     (protected), and `check` runs `npm run harness` right after `harness:check` (protected).
+     Options: a Vitest project in `vitest.config.ts`, which `npm run test` would also run. Why:
+     one harness run per check.
+  2. **What the drivers handle in phase 01.** The `game` and `site` drivers handle no `given`
+     field, step or `then` field yet, so every scenario is "not yet" with what is missing. Each
+     phase adds the fields and steps it builds; the site driver starts the Worker, with its test
+     clock, storage and email, once it gets its first step. The project checks report no
+     invariant and no measurement until the simulator exists (phase 02). Options: fake clock,
+     storage and email now, which nothing would use (against Q1).
+  3. **Budget limits** are read from the `limit` of each entry in `harness/budgets.yaml`, in the
+     unit written there; a measurement is given in the same unit.
+  4. **Step kinds.** The kit's runner names a step by its `action` field or else its first key;
+     this project's steps name their action in `do`, so every step's kind is `do`, and a driver
+     can handle either every action or none. Left for phase 02, whose game driver is the first
+     to handle steps. The easy option is a `HARNESS:` change renaming `do` to `action` in the
+     scenarios, `scenario-format.yaml` and `HARNESS.md`; the other is a kit change at the next
+     kit sync.
+  5. **Tried on a scratch branch, never committed:** with a scratch driver that played the
+     `moving` scenarios and returned nothing, and the `moving` entry without a phase,
+     `npm run check` failed at `harness` on those scenarios. With the entry in phase `"01"`, an
+     ordinary `npm run harness` passed and showed them as "fails, not yet required" in
+     `harness/report.html`, and `npm run harness:phase-end` failed on them.
+- **Where:** `tools/harness/`, `vitest.harness.config.ts`, `vitest.config.ts`, `kit.json`,
+  `package.json` (`check`).
+
+## Q29. The check timer and the phase's budgets (phase 01, item 3.2)
+
+- **From:** building phase 01, Progress item 3.2 (2026-12-11).
+- **Questions and solutions:**
+  1. **The check launcher.** `npm run check` is `node tools/check/checkTool.ts` (protected, a
+     check script), which runs the same steps as before, in the same order, each as `npm run
+     <step>`, and stops at the first that fails. It prints the time taken and, when every step
+     passed, fails a run that is not on CI (`CI` unset) and took longer than the `check-time`
+     limit in `harness/budgets.yaml` (5 minutes). Options: time the check in a wrapper around
+     the old `&&` chain. Why: one Node script works the same in `cmd` on Windows and `sh` on
+     GitHub (TE-08).
+  2. **Measured values in the report.** After a green check the launcher saves the check time
+     and the initial download (`size-limit --json`, about a second, no new build) to
+     `node_modules/.cache/check/measurements.json`; the harness's project checks read that file,
+     so `harness/report.html` shows the values of the last green check, or none before the
+     first. The harness runs inside the check before the client is built, so it cannot show the
+     current run's values. Options: measure in the harness (rejected in Q24.3). Why: each budget
+     is checked by the tool that can measure it, and the report still shows a number. This
+     changes Q28.2's "no measurement until phase 02" for these two budgets.
+  3. **Checked elsewhere.** `check-time` and `initial-download` are listed in the
+     `HarnessSetup`'s `budgetsCheckedElsewhere`, so a phase-end run shows them as "checked
+     elsewhere" rather than "no check yet".
+  4. **The steps stay in the `check` script (review finding F1).** The kit's protection tool
+     tracks the scripts it reaches through `npm run X` in `check`; with the steps in a list
+     inside the launcher it reached none of them. `check` now names every step itself
+     (`node tools/check/checkTool.ts "npm run protected" "npm run typecheck" ...`) and the
+     launcher runs its arguments in order; `tools/check/CHECK_STEPS.ts` is gone. `kit.json`
+     `protectedPaths` gains `tools/check/`, `tools/harness/` and `vitest.harness.config.ts`, the
+     project's own check scripts and the harness's config, which `npm run check` runs. Options:
+     keep the list in the launcher and protect only its folder (the scripts it calls, such as
+     `lint`, would still change unseen). Why: every step and the code that runs it is protected
+     again (WF-04); `npm run protected` lists them.
+- **Where:** `tools/check/`, `tools/harness/createHarnessSetup.ts`,
+  `tools/harness/runProjectChecks.ts`, `package.json` (`check`), `kit.json` (`protectedPaths`).
+
+## Q30. The first page and its browser test (phase 01, item 4)
+
+- **From:** building phase 01, Progress item 4 (2026-12-11).
+- **Questions and solutions:**
+  1. **The larger-screen message has a heading.** The axe check fails a page without a level-one
+     heading (`page-has-heading-one`), so the message of Q24.2 is split: its first sentence,
+     "Dawn of Man needs a larger screen.", is the page's only heading, and "Please use a browser
+     window at least 1280 pixels wide." follows as text. Same words as Q24.2, still only the
+     message. Options: the whole message as one paragraph and axe's best-practice rule turned
+     off (weakens a check, WF-06). Why: the page stays accessible and the axe check stays whole.
+  2. **The width is read in the client.** `useIsScreenLargeEnough` follows the media query
+     `(min-width: 1280px)` and `App` renders either the heading or the message, so nothing hidden
+     stays in the page. Options: both in the page, one hidden by a CSS media query (the unit test
+     could not see it). Why: the unit test and the browser test check the same thing.
+  3. **Design tokens and fonts.** The tokens are CSS custom properties in
+     `src/client/styles/designTokens.css` (FE-08), with the colours of the approved game screen
+     design (D12); components use CSS Modules. The design's fonts (Alegreya SC, Alegreya Sans)
+     are named but not loaded yet, so the page falls back to Georgia and Segoe UI; loading them
+     (self-hosted, within `initial-download`) waits for the first real screen. Options: load them
+     from Google Fonts now (a request to another site on every visit). Why: the first page needs
+     no web font.
+  4. **Dependencies.** Dev dependencies `@playwright/test` 1.65.1, `playwright-core` 1.65.1 and
+     `@axe-core/playwright` 4.14.1 (with `axe-core` 4.14.1), the newest releases at least 14
+     days old, for the browser tests and their accessibility check; 0 KB in the client bundle.
+     No alternative: the `desktop-web` module's browser tests are built on them.
+  5. **Protected file and scripts.** New `playwright.config.ts`, the kit's starter as it stands.
+     `package.json` gains `dev` (`vite build && wrangler dev`, the `cloudflare` module's) and
+     `e2e` (`playwright test`); neither is in `npm run check`, the branch check runs the browser
+     tests (item 5). `e2e` first carried `--pass-with-no-tests`; review finding F2 removed it,
+     because a missing or misnamed spec file then turned the browser tests green with nothing
+     run (WF-06, TE-04).
+  6. **Screenshots start no branch check (review finding F3).** `check.yml` ignores pushes that
+     change only `harness/screens/**`, as `deploy.yml` already does: the screenshots are taken
+     from a run, and committing them changes nothing a check tests. Options: a full branch check
+     for every screenshot commit. Why: it spends GitHub minutes on a run that tests nothing new.
+- **Where:** `src/client/`, `e2e/`, `playwright.config.ts`, `package.json`.
+
+## Q31. The project's own Cloudflare account (phase 01)
+
+- **From:** the owner, 2026-12-11, while phase 01 was built.
+- **Question:** which Cloudflare account the project deploys to, and who sets it up.
+- **Solution:** the owner made a Google account for the project and, with it, a Cloudflare
+  account of its own (Free plan, no payment method). The owner runs `wrangler login` on it and
+  makes the one API token of Q24.6 there. Claude does the rest: reads the account id with
+  `npx wrangler whoami` and puts it into `.github/workflows/deploy.yml` in place of the id Q3
+  wrote (a protected change), creates the D1 database `dawn-of-man` with `wrangler d1 create`,
+  and puts its id into `wrangler.jsonc`. Options: the owner's existing account, shared with
+  other projects. Why: the project gets its own free daily limits (CF-02), and the owner's part
+  shrinks to the steps that need a person.
+- **Where:** phase 01, Waiting for the owner 1 and 2, item 5; `deploy.yml`, `wrangler.jsonc`.
+
+## Q32. The workflows and the deploy script (phase 01, item 5)
+
+- **From:** building phase 01, Progress item 5 (2026-12-11).
+- **Questions and solutions:**
+  1. **The branch check's browser tests** run in their own job beside `npm run check`:
+     `npx playwright install --with-deps chromium`, `npm run db:migrate:local`, `npm run e2e`
+     (Playwright starts `npm run dev` itself). Screenshots are kept for 7 days and failure traces
+     for 3, both `continue-on-error` (CF-09). Options: one job doing both (slower, one failure
+     hides the other). Why: both run at once and fail on their own.
+  2. **The live check (CF-08)** compares the deployed page with the bundle just built: the live
+     page must carry the title "Dawn of Man" and the hashed script name in `dist/client/index.html`,
+     and that script must contain "Dawn of Man". The address is `kit.json` `liveUrl`, or the
+     `workers.dev` address `wrangler deploy` prints while `liveUrl` is empty. Options: a text
+     each phase names in the workflow (to be changed every phase). Why: the hashed script name
+     proves the new bundle is live in every phase without changing the workflow.
+  3. **The Deploy workflow applies D1 migrations** (`npm run db:migrate:remote`) after Build and
+     before `wrangler deploy` (D1-01), with the job's `CLOUDFLARE_API_TOKEN` and account id.
+  4. **`npm run deploy`** is `verifyProtectedTool.ts --required && npm run check && wrangler
+     deploy` (the `cloudflare` module's), for a deploy from this computer.
+  5. **The project's own account (Q31).** After the owner's `wrangler login`, `npx wrangler
+     whoami` names the account `a49d645f64ce156feaa9d086af03fc46`, which replaces Q3's in
+     `deploy.yml`; the D1 database `dawn-of-man` was created there
+     (`215ae754-133b-488d-aa67-5db0f37967ab`, region EEUR) and its id replaces the local-only one
+     in `wrangler.jsonc` (Q25.4).
+- **Protected changes:** `.github/workflows/check.yml` (the browser-test job),
+  `.github/workflows/deploy.yml` (migrations step, live check, account id), `package.json`
+  (`deploy`).
+- **Where:** `.github/workflows/`, `package.json`, `wrangler.jsonc`, `docs/enforcement.md`.

@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dawn-of-man",
+  "main": "src/server/worker.ts",
+  "compatibility_date": "2026-11-23",
+  "assets": {
+    "directory": "./dist/client",
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dawn-of-man",
+      "database_id": "215ae754-133b-488d-aa67-5db0f37967ab",
+      "migrations_dir": "migrations",
+    },
+  ],
+}

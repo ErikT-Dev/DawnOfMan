@@ -1,0 +1,17 @@
+import type { HarnessSetup } from "../../kit/tools/harness-runner/HarnessSetup.ts";
+import { GAME_DRIVER } from "./GAME_DRIVER.ts";
+import { readBudgetLimits } from "./readBudgetLimits.ts";
+import { runProjectChecks } from "./runProjectChecks.ts";
+import { SITE_DRIVER } from "./SITE_DRIVER.ts";
+
+export function createHarnessSetup(): HarnessSetup {
+  return {
+    drivers: [GAME_DRIVER, SITE_DRIVER],
+    budgetLimits: readBudgetLimits(),
+    budgetsCheckedElsewhere: {
+      "check-time": "the check's own timer in npm run check (tools/check/checkTool.ts)",
+      "initial-download": "size-limit in npm run check (.size-limit.js)",
+    },
+    runProjectChecks,
+  };
+}
