@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { SiteStore } from "./SiteStore";
+import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { FakeSite } from "./testing/FakeSite";
 import { siteViewOf } from "./testing/siteViewOf";
 
@@ -19,7 +20,13 @@ function setWindowWidth(width: number): void {
 
 function renderApp(): void {
   const site = new FakeSite(null, () => FakeSite.view(siteViewOf("Ann", null)));
-  render(<App siteStore={new SiteStore(site)} onReload={vi.fn()} />);
+  render(
+    <App
+      siteStore={new SiteStore(site)}
+      gameParts={new FakeGameRooms().parts}
+      onReload={vi.fn()}
+    />,
+  );
 }
 
 describe("App", () => {

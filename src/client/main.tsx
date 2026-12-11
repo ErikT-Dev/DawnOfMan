@@ -1,10 +1,16 @@
-import { StrictMode } from "react";
+import { lazy, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createSitePost } from "../hosts/createSitePost";
+import { openRemoteGameHost } from "../hosts/openRemoteGameHost";
 import { App } from "./App";
 import { browserSessionTokenStore } from "./browserSessionTokenStore";
 import { SiteStore } from "./SiteStore";
 import "./styles/designTokens.css";
+
+const LazyGameMap = lazy(async () => {
+  const { GameMap } = await import("./map/GameMap");
+  return { default: GameMap };
+});
 
 function mountApp(): void {
   const rootElement = document.getElementById("root");
@@ -19,6 +25,7 @@ function mountApp(): void {
     <StrictMode>
       <App
         siteStore={siteStore}
+        gameParts={{ openGameHost: openRemoteGameHost, GameMap: LazyGameMap }}
         onReload={() => {
           window.location.reload();
         }}

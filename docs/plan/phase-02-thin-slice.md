@@ -209,6 +209,19 @@ Written by the helpers.
   prefilled name until phase 09; words for every reason code; `ReloadRequest` on an outdated
   reply; "The match has started." until item 7.3. Options: polling every 1 or 10 seconds, a
   room connection before the match. Shows up in item 7.2 (`src/client/`).
+- Q42.1: dependencies `three` 0.187.0 and `@react-three/fiber` 9.8.2 (`@types/three`
+  0.187.0 for types), pinned and over 14 days old, for the 3D map; loaded only when a match
+  opens (243 KB gzipped), the first screen stays at 79.6 KB of 200. Options: plain `three`, an
+  SVG map. Shows up in item 7.3 (`package.json`, `src/client/map/`).
+- Q42.2, protected change (WF-04): `eslint.config.js` lets `react/no-unknown-property` accept
+  React Three Fiber's props (`args`, `intensity`, `position`, `rotation`, `scale`) in
+  `src/client/map/` only. Reason: there the JSX elements are three.js objects, not HTML. Shows
+  up in item 7.3.
+- Q42.3 to Q42.6: a move by mouse (click the unit, then a hex) or by keyboard (the unit's
+  button, then one of its neighbouring hexes, none left out); colours blue, red, purple,
+  yellow by seat as design tokens; pending actions as status lines with no change to the map
+  before the room answers, rejections in words until dismissed. Options: list only enterable
+  hexes (the client deciding legality). Shows up in item 7.3 (`src/client/`).
 
 ## Waiting for the owner
 
@@ -401,12 +414,25 @@ below add to `tools/harness/` are protected changes, one line each. The kit's ru
   "Accept", headings "Lobby", "Waiting room", "Players (n of 2)", "The match has started.";
   the room code is the page's only `definition` role; a rejection is the `alert`. Each waiting
   player costs one request every 3 seconds, so the budget test should fill the room quickly.
-- [ ] **7.3 Placeholder game screen** (large). React Three Fiber map (new dependencies `three`,
+- [x] **7.3 Placeholder game screen** (large). React Three Fiber map (new dependencies `three`,
   `@react-three/fiber`, lazy-loaded so the first screen stays within `initial-download`, FE-09),
   flat colours per land type, units as simple shapes in the player colours (RM1.13), select a
   unit then click a neighbouring hex to move, an End turn button, whose turn it is, Action, and
   rejections shown (FE-04). Accessible controls for the same (FE-06): a move must also work by
   keyboard. The client never decides legality (FE-02).
+  Done (2026-12-11), Q42. Tried against `npm run dev` in two browsers: create, join, accept,
+  the map drawn, a move by keyboard, End turn passing the turn. Differs: nothing. For later
+  items: `App` takes `gameParts` (`openGameHost`, `GameMap`; `main.tsx` passes
+  `openRemoteGameHost` and the lazy `src/client/map/GameMap.tsx`); tests use
+  `src/client/testing/FakeGameRooms.ts` (a real `RemoteGameHost` on `FakeRoomConnections`, with
+  `StubGameMap`, whose hexes are buttons "Map hex q,r"). Accessible names for 7.4: heading
+  "Round n", text "Your turn" or "<username>'s turn", list "Tribes" ("Ann (you), blue" and
+  "Action 2"), list "Your units" with buttons "Human on Hex 38, Highlands" (`aria-pressed` when
+  selected), list "Move to" with buttons "Hex 12, Meadows" (", red Human" when a unit stands
+  there), button "End turn", the `status` region (pending actions, a lost connection), the
+  rejection as `alert` with button "Dismiss", the map as `img` "Map of the island" (mouse only;
+  a hex is not a DOM element). The match screen leaves the site's 880-pixel column and fills
+  the window.
 - [ ] **7.4 Browser tests** (large). Two windows play the path of "What the owner can try",
   with a refresh mid-match and a restart of the room between two actions (DO-02, MP-03, MP-05,
   exit criteria), a rejected action shown (FE-04), the leak check on every server message

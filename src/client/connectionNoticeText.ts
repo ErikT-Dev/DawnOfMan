@@ -1,0 +1,19 @@
+import type { ConnectionStatus } from "../shared/ConnectionStatus";
+
+export function connectionNoticeText(connection: ConnectionStatus): string | null {
+  switch (connection) {
+    case "connecting":
+      return "Connecting to the match.";
+    case "reconnecting":
+      return "The connection was lost. Reconnecting.";
+    case "closed":
+      return "The connection to the match is closed.";
+    case "connected":
+    case "outdated":
+      return null;
+    default: {
+      const unhandled: never = connection;
+      throw new Error(`Unhandled connection status ${JSON.stringify(unhandled)}`);
+    }
+  }
+}

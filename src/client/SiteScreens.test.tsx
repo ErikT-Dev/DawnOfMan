@@ -3,11 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { SiteScreens } from "./SiteScreens";
 import { SiteStore } from "./SiteStore";
 import { ANN_TOKEN, FakeSite } from "./testing/FakeSite";
+import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { siteViewOf } from "./testing/siteViewOf";
 import { WAITING_ROOM_REFRESH_MS } from "./WAITING_ROOM_REFRESH_MS";
 
-function renderSite(site: FakeSite, onReload = vi.fn()): void {
-  render(<SiteScreens store={new SiteStore(site)} onReload={onReload} />);
+function renderSite(site: FakeSite, onReload = vi.fn(), rooms = new FakeGameRooms()): void {
+  render(<SiteScreens store={new SiteStore(site)} gameParts={rooms.parts} onReload={onReload} />);
 }
 
 describe("SiteScreens", () => {
@@ -119,9 +120,12 @@ describe("SiteScreens", () => {
     expect(screen.queryByRole("heading", { name: "Lobby" })).toBeNull();
   });
 
-  it("shows that the match has started for a running room", async () => {
+  it("opens the game screen on the room's connection for a running room", async () => {
     const view = siteViewOf("Ann", { state: "running", players: ["Bob", "Ann"] });
-    renderSite(new FakeSite(ANN_TOKEN, () => FakeSite.view(view)));
-    expect(await screen.findByRole("heading", { name: "The match has started." })).toBeDefined();
+    const rooms = new FakeGameRooms();
+    renderSite(new FakeSite(ANN_TOKEN, () => FakeSite.view(view)), vi.fn(), rooms);
+    expect(await screen.findByText("Connecting to the match.")).toBeDefined();
+    expect(rooms.openedRoomCodes).toEqual(["ABCDEF"]);
+    expect(rooms.room.latest().protocols).toEqual(["dawn-of-man", ANN_TOKEN]);
   });
 });

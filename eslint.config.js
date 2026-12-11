@@ -23,4 +23,13 @@ export default tseslint.config(
     rules: { "no-restricted-syntax": "off" },
   },
   ...desktopWebConfig(),
+  {
+    files: ["src/client/map/**/*.tsx"],
+    rules: {
+      "react/no-unknown-property": [
+        "error",
+        { ignore: ["args", "intensity", "position", "rotation", "scale"] },
+      ],
+    },
+  },
 );

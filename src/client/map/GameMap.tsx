@@ -1,0 +1,37 @@
+import { Canvas } from "@react-three/fiber";
+import type { ReactElement } from "react";
+import type { GameMapProps } from "../GameMapProps";
+import styles from "../GameScreen.module.css";
+import { FitScene } from "./FitScene";
+import { HexTile } from "./HexTile";
+import { UnitMarker } from "./UnitMarker";
+
+type Props = GameMapProps;
+
+const CAMERA = { position: [0, 1000, 600], near: 1, far: 5000 } as const;
+
+export function GameMap({ view, selected, onChooseHex }: Props): ReactElement {
+  return (
+    <div className={styles["canvas"]} role="img" aria-label="Map of the island">
+      <Canvas orthographic camera={CAMERA}>
+        <ambientLight intensity={1.6} />
+        <directionalLight position={[300, 1000, 200]} intensity={1.4} />
+        <FitScene hexes={view.hexes} tilt={Math.atan2(CAMERA.position[2], CAMERA.position[1])}>
+          {view.hexes.map((hex) => (
+            <HexTile
+              key={hex.at}
+              hex={hex}
+              isSelected={hex.at === selected}
+              onChoose={onChooseHex}
+            />
+          ))}
+          {view.tribes.flatMap((tribe) =>
+            tribe.units.map((unit) => (
+              <UnitMarker key={unit.at} seat={tribe.seat} at={unit.at} onChoose={onChooseHex} />
+            )),
+          )}
+        </FitScene>
+      </Canvas>
+    </div>
+  );
+}

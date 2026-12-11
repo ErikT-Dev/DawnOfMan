@@ -1172,3 +1172,39 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      now reaches the first screen's bundle (Q34.1).
 - **Where:** phase 02 Progress item 7.2; `src/client/` (`SiteStore`, `SiteScreens`, `Lobby`,
   `WaitingRoom`), `src/hosts/createSitePost.ts`, `src/shared/parseSiteReply.ts`.
+
+## Q42. The placeholder game screen (phase 02, item 7.3)
+
+- **From:** the builder of phase 02 item 7.3 (2026-12-11).
+- **Questions and solutions:**
+  1. **Dependencies `three` 0.187.0** (2026-10-30) **and `@react-three/fiber` 9.8.2**
+     (2026-10-14), with **`@types/three` 0.187.0** (2026-10-30) for the type check only; each
+     the newest release, pinned, more than 14 days old. Purpose: the 3D map (`docs/stack.md`).
+     Client bundle: loaded only when a match opens, as one chunk of 243 KB gzipped
+     (`game-screen-code`, 600 KB, is measured from phase 13); the first screen stays at 79.6 KB
+     gzipped of its 200 (`initial-download`). Without them: plain `three` drawn imperatively
+     (a little smaller, more code), or an SVG map (no 3D, which the design needs later).
+  2. **Protected change (WF-04):** `eslint.config.js` lets `react/no-unknown-property` accept
+     React Three Fiber's props (`args`, `intensity`, `position`, `rotation`, `scale`) in
+     `src/client/map/` only. Reason: there the JSX elements are three.js objects, not HTML, and
+     the rule knows only HTML properties; every other client file keeps the rule as it was.
+  3. **Moving by mouse and by keyboard (FE-06).** On the map, clicking one's own unit selects it,
+     clicking it again clears the selection, and with a unit selected, clicking any other hex
+     sends the move; the room decides whether it is legal (FE-02). The side panel lists the
+     player's units as buttons, and for the selected one, its neighbouring hexes that are on the
+     map (the 6 steps of `HARNESS.md`), with any unit standing there, all of them, without
+     leaving out Sea or occupied hexes. Options: list only enterable hexes (the client would
+     decide legality), list every hex (84 buttons).
+  4. **Player colours (RM1.13).** Seats are in turn order, so seats 1 to 4 are blue, red,
+     purple and yellow. The colours of the players and of the 10 land types are design tokens in
+     `src/client/styles/designTokens.css`; the map reads them from the page (FE-08: one file).
+  5. **Pending and rejected actions (FE-04).** The map never moves a unit before the room
+     answers (FE-02); a pending action is a line in the status area ("Moving the unit.",
+     "Ending the turn."), gone when the room accepts or rejects it; a rejection is shown in
+     words (`REASON_TEXTS`) until the player dismisses it. Lost connections are shown there
+     too; an outdated page shows `ReloadRequest`.
+  6. **Placeholder only.** Whose turn, the round and each tribe's Action show in a top bar and a
+     side panel; zooming, dragging and everything else of UI2 wait for phases 13 and 14.
+- **Where:** phase 02 Progress item 7.3; `src/client/GameScreen.tsx`, `GameSession.tsx`,
+  `UnitControls.tsx`, `src/client/map/`, `src/client/main.tsx` (the lazy map),
+  `eslint.config.js`, `package.json`.
