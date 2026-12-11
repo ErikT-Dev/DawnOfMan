@@ -60,12 +60,15 @@ Settled in Q21:
   and every scenario is on `required.yaml`, as the kit's check requires.
 - **Each phase file** names, under Required scenarios, the scenario files that become required
   in it (each file belongs to exactly one phase), and under Measured from this phase, the
-  invariants and budgets it starts measuring.
-- **The harness runner** (phase 01) reads the phase table and the phase files. What belongs to a
-  **done** phase must pass. What belongs to the phase **in progress** must pass when the runner
-  runs in full mode (the finisher, the releaser and the GitHub branch check); during building it
-  is run and reported, as do later phases' scenarios: "not yet" or "passes, not yet required".
-  From phase 15 on, everything must pass.
+  invariants and budgets it starts measuring. `harness/required.yaml` carries the same phase on
+  each scenario file, invariant and budget (`phase: "07"`); the two must agree.
+- **The kit's harness runner** (wired in by phase 01) takes what must pass now from
+  `required.yaml` and the phase table (`kit/process/plan.md`, "How scenarios, invariants and
+  budgets are tracked"). What belongs to a **done** phase must pass. What belongs to the phase
+  **in progress** must pass in a phase-end run (`npm run harness:phase-end`: the finisher, the
+  releaser and the GitHub checks); in an ordinary run it is run and reported, as are later
+  phases' entries: "not yet" or "passes, not yet required". When every phase is done, everything
+  must pass.
 
 ## Before phase 01
 

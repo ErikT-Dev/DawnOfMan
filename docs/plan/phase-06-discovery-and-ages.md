@@ -59,6 +59,14 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Every one of the 219 different tech texts in `data/cards.yaml` is read by the engine into a
   known effect, or is one of the D7 effects listed for 07; a test fails on any other.
 
+## For the owner's approval
+
+Written by the helpers.
+
+## Waiting for the owner
+
+Written by the starter.
+
 ## Progress
 
 Written by the starter.

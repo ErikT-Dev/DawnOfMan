@@ -60,6 +60,14 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - A browser test fills a room of 4 in four windows, plays to a few turns with chat, and opens the
   match in a second tab of one player (MP-11).
 
+## For the owner's approval
+
+Written by the helpers.
+
+## Waiting for the owner
+
+Written by the starter.
+
 ## Progress
 
 Written by the starter.

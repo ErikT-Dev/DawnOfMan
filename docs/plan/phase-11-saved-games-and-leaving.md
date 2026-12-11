@@ -55,6 +55,14 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - A browser test closes a match by vote, continues it in fresh windows and plays on from the same
   turn and clock.
 
+## For the owner's approval
+
+Written by the helpers.
+
+## Waiting for the owner
+
+Written by the starter.
+
 ## Progress
 
 Written by the starter.

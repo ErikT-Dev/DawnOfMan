@@ -77,6 +77,14 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   restart of the room between two actions (DO-02, MP-03, MP-05).
 - The live site has been tried through the path above after the deploy.
 
+## For the owner's approval
+
+Written by the helpers.
+
+## Waiting for the owner
+
+Written by the starter.
+
 ## Progress
 
 Written by the starter.

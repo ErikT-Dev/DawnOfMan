@@ -51,6 +51,14 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   readable, in the screenshots at all three sizes.
 - A match opens on an ordinary connection within the `game-assets` budget.
 
+## For the owner's approval
+
+Written by the helpers.
+
+## Waiting for the owner
+
+Written by the starter.
+
 ## Progress
 
 Written by the starter.

@@ -65,6 +65,14 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - No log line, response or view holds a token, password or email address other than to its owner
   (AC-03), checked by the route tests.
 
+## For the owner's approval
+
+Written by the helpers.
+
+## Waiting for the owner
+
+Written by the starter.
+
 ## Progress
 
 Written by the starter.

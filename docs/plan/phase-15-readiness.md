@@ -63,10 +63,18 @@ None may be left: any gap found is fixed in this phase or listed for the owner's
 
 Everything in `kit/process/plan.md` "What every phase must meet", and:
 
-- `npm run harness -- --full` passes with every phase done, and `npm run harness:check` reports
+- `npm run harness:phase-end` passes with every phase done, and `npm run harness:check` reports
   nothing missing from `required.yaml`.
 - No file from `docs/original-board-game/` or `docs/rulebook/art/`, and no original icon or
   font, is served by the live site.
+
+## For the owner's approval
+
+Written by the helpers.
+
+## Waiting for the owner
+
+Written by the starter.
 
 ## Progress
 

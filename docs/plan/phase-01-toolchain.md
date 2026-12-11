@@ -21,18 +21,21 @@ No game or site rule. This phase builds the checks every later phase is measured
 2. The layer checks: dependency-cruiser enforcing AR-01 on the empty `src/` layout (`rules/`,
    `shared/`, `bots/`, `hosts/`, `client/`, `server/`), and the purity rules of AR-02 in
    `src/rules/`.
-3. The harness runner, `npm run harness`: reads `harness/scenarios/`, plays game scenarios
-   against the engine and site scenarios against the server with a test clock, storage and email,
-   runs the simulator's invariants, measures the budgets, and writes `harness/report.html`. It
-   decides what must pass from the phase table and the phase files (README, "How scenarios
-   become required"), shows everything else as "not yet" or "passes, not yet required", and
-   reports any invariant or budget not yet measured. `npm run check` runs it in building mode;
-   `npm run harness -- --full` is the full mode.
+3. The harness runner wired in: the kit's runner (`kit/tools/harness-runner/`) with this
+   project's `HarnessSetup` (`harness/HARNESS.md`, "The harness runner"): drivers that play game
+   scenarios against the engine and site scenarios against the server with a test clock, storage
+   and email (each reporting "not yet" for the steps it cannot run yet), the budget limits, and
+   the project checks (the simulator's invariants and the budget measurements). `kit.json`
+   `harness.command` names the command that runs it. It takes what must pass from
+   `harness/required.yaml` and the phase table, shows everything else as "not yet" or "passes,
+   not yet required", and writes `harness/report.html`. `npm run check` runs it as an ordinary
+   run; `npm run harness:phase-end` is the phase-end run.
 4. A first page: the client shows the game's name and the message for a screen under 1280
    pixels wide; the Worker serves it. A browser test opens it at 1280×720, 1920×1080 and
    2560×1440 and runs the axe check.
-5. The workflows: the GitHub branch check runs `npm run check`, the full harness and the browser
-   tests; the Deploy workflow applies D1 migrations, deploys, and checks the live page's own
+5. The workflows: the GitHub branch check runs `npm run check` as a phase-end run and the
+   browser tests; `npm run deploy` verifies the owner's approval of protected files first
+   (`verifyProtectedTool.ts --required`, the `cloudflare` module's "Project setup"); the Deploy workflow applies D1 migrations, deploys, and checks the live page's own
    text (CF-08). `docs/enforcement.md` lists every check that is now enforced.
 
 ## Required scenarios
@@ -58,9 +61,17 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 - A deliberately broken import between layers, a `Math.random()` in `src/rules/` and a failing
   scenario each turn `npm run check` red (tried on a scratch branch, never committed).
-- The runner fails in full mode when a required scenario of the phase in progress fails, and
-  only reports it in building mode.
+- The runner fails in a phase-end run when a required entry of the phase in progress fails, and
+  only reports it in an ordinary run.
 - The Deploy workflow has deployed from master and the live page shows this phase's text.
+
+## For the owner's approval
+
+Written by the helpers.
+
+## Waiting for the owner
+
+Written by the starter.
 
 ## Progress
 
