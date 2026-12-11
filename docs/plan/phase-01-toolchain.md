@@ -190,6 +190,12 @@ For the owner's approval; each changed protected file too (WF-04).
 
 Written by the finisher, the coordinator and the fixers.
 
+#### Helper log
+
+| Job | Minutes | Tokens | Tool calls | Result |
+|---|---|---|---|---|
+| Starter | 3 | 106,792 | 23 | done |
+
 ## Report
 
 Written by the releaser.
