@@ -787,3 +787,55 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `.github/workflows/deploy.yml` (migrations step, live check, account id), `package.json`
   (`deploy`).
 - **Where:** `.github/workflows/`, `package.json`, `wrangler.jsonc`, `docs/enforcement.md`.
+
+## Q33. Settled at the start of phase 02
+
+- **From:** the starter of phase 02, reading the phase file, its scenarios and the rules it covers
+  (2026-12-11).
+- **Questions and solutions:**
+  1. **The question to accept the start (RM1.9).** The phase file starts the match as soon as
+     the room is full, "without the question to accept", but the required scenario "When the
+     room is full and both players accept, the match starts" (`first-path.yaml`) answers the
+     question with `answer_start`. Solution: phase 02 builds the question: when the room is full
+     every player is asked, sees who has accepted, and the match starts when all have said yes.
+     Answering no, the 20 seconds and RM1.10 come in phase 10; until then a no is refused with
+     `unknown_action`. Options: start at once (the scenario could not pass). Why: the spec and
+     the required scenario win over the phase file (WF-03); the yes path is small.
+  2. **Room sizes.** The scenario "A second player joins a waiting room with its code" gives a
+     room of size 3. Solution: rooms and the engine take 2 to 4 players (RM1.2, S1.1), and the
+     placeholder island has fixed start hexes for 4 players; the lobby offers only size 2 and
+     private rooms in this phase. Options: size 2 only (that scenario could not run).
+  3. **A room code is not proof of identity (RM8.2).** The scenario sends `send_chat` from an
+     account not in the room. Solution: the room checks that the sender is in it before it reads
+     what the message asks, for every message, chat included, and refuses `not_in_room`. The chat
+     itself is phase 10; until then a member's `send_chat` is refused with `unknown_action`.
+  4. **Players online in phase 02.** The scenario "A player who closes their browser is away and
+     keeps their seat" compares `online`. Solution: in phase 02 the server reads it from the
+     rooms' open connections (a player connected to a running match is `in_a_match`); the list
+     on the site (AC3) and its own source come in phase 09. Options: leave the scenario not yet
+     (it is required in phase 02).
+  5. **Steps are named by `action`, not `do` (Q28.4).** The kit's runner picks a driver by its
+     steps' kinds, taken from a step's `action` field; with `do` every step's kind is "do", so a
+     driver could only claim every action or none. Solution: a harness change renames `do` to
+     `action` in every scenario file, `scenario-format.yaml` and `HARNESS.md`. Options: a kit
+     change at the next kit sync (waits for the kit). Why: easy to undo, works now.
+  6. **Message fields in game scenarios.** The `messages.yaml` scenarios give only a map and
+     tribes, so they are game scenarios, but their steps carry `protocol_version`, `token`,
+     `action_id`, `state_version` and `raw`, and `resync`, which the engine alone cannot check.
+     Solution: the game driver plays every game step as a message to the room's message handling
+     (the same code the Durable Object calls), in memory, with storage replaced by a test double;
+     `HARNESS.md` says game scenarios run against the engine through the room's message
+     handling. Options: run those scenarios on the site driver against the Worker (slower, and
+     every game scenario later would need a choice of driver).
+  7. **Usernames and the first D1 tables.** Solution: the first migration adds `accounts`
+     (username unique with capital letters ignored, AC2.2, so phase 09 needs no change of the
+     column; the SHA-256 of the session token, never the token itself, AC-01) and `rooms` (code,
+     size, public, state, players in seat order, the Durable Object's name). The username is
+     checked against AC2.1 at the boundary; the prefilled random name, "Deleted player" and the
+     human check come in phase 09. **Hard to undo:** a migration on the live database; later
+     changes only add (D1-02).
+  8. **The site's secret** is the Worker secret `SITE_SECRET` (RM6.1, RM9, RM10), set by the
+     owner, who keeps its value; locally a value in the gitignored `.dev.vars`. Without it, or
+     with a wrong one, the replay export answers as if the address did not exist (RM9.1).
+- **Where:** phase 02 Progress items 1 (5, 6), 3 (2), 4 (3, 6), 5 (8), 6.1 (1, 2, 7), 6.2 (4)
+  and 7.2 (1, 2); `harness/scenarios/`, `harness/scenario-format.yaml`, `harness/HARNESS.md`.
