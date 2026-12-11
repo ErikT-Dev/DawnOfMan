@@ -129,6 +129,15 @@ Written by the helpers.
   time and the initial download for the harness report. `check-time` and `initial-download` are
   "checked elsewhere" in the harness. Other option: a timer around the old `&&` chain. Shows up
   at the end of the check's output and in `harness/report.html`.
+- Q30: the first page and its browser test. The larger-screen message is split into the
+  heading "Dawn of Man needs a larger screen." and the text "Please use a browser window at least
+  1280 pixels wide." (same words as Q24.2), because the axe check needs a level-one heading; the
+  client reads the width with a media query and shows either the heading or the message. Design
+  tokens in `src/client/styles/designTokens.css` with the approved design's colours; its
+  fonts are named but not loaded yet. Dev dependencies `@playwright/test` and
+  `playwright-core` 1.65.1, `@axe-core/playwright` 4.14.1, 0 KB in the client bundle.
+  Protected change: new `playwright.config.ts` (the kit's starter); `package.json` gains
+  `dev` and `e2e`. Shows up on the live page and in `package.json`.
 
 ## Waiting for the owner
 
@@ -249,7 +258,7 @@ For the owner's approval; each changed protected file too (WF-04).
   (`node_modules/.cache/check/measurements.json`): now 0.53 minutes and 67.67 KB. A phase-end
   run passes. For later items: a new check step goes into `CHECK_STEPS`, not into the `check`
   script.
-- [ ] **4 First page and its browser test** (large). The client shows "Dawn of Man" as its
+- [x] **4 First page and its browser test** (large). The client shows "Dawn of Man" as its
   heading from 1280 pixels wide and, under 1280, only the larger-screen message (Q24.2, UI1.1,
   UI1.2); the Worker serves it. Copy `playwright.config.ts`, `e2e/test.ts` from the kit's
   `desktop-web` starter; dev dependencies `@playwright/test`, `playwright-core`,
@@ -257,6 +266,15 @@ For the owner's approval; each changed protected file too (WF-04).
   opens the page at 1280×720, 1920×1080 and 2560×1440 (heading found by role and name, no
   horizontal scrolling, axe check) and at a width under 1280 (only the message). Design tokens
   in one file (FE-08). Run locally with `--workers=2` (FE-12), after checking port 8787 (CF-06).
+  Done (2026-12-11). Differs: the message has a heading, "Dawn of Man needs a larger screen.", and
+  the text "Please use a browser window at least 1280 pixels wide." (Q30.1: axe needs a level-one
+  heading). `App` shows one or the other through `useIsScreenLargeEnough` (Q30.2). Tokens in
+  `src/client/styles/designTokens.css`, CSS Modules for components (Q30.3). Browser test
+  `e2e/firstPage.spec.ts`: 6 passed locally at the three sizes (`--workers=2`). `dev` script
+  added (`vite build && wrangler dev`), which `playwright.config.ts` starts.
+  For later items: the browser test saves `first-page-<size>.png` into `harness/screens/` (not
+  committed; the finisher copies the branch check's). Item 5's browser-test job must run
+  `npx playwright install chromium` (Playwright 1.65.1 uses chromium build 1255).
 - [ ] **5 Workflows, deploy script and enforcement** (large). `check.yml`: `npm run check` as a
   phase-end run (`KIT_HARNESS_RUN=phase-end`) and a browser-test job (`npm run
   db:migrate:local`, then the browser tests; artifact uploads `continue-on-error`, CF-09).

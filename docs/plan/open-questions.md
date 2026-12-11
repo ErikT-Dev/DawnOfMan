@@ -697,3 +697,34 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      elsewhere" rather than "no check yet".
 - **Where:** `tools/check/`, `tools/harness/createHarnessSetup.ts`,
   `tools/harness/runProjectChecks.ts`, `package.json` (`check`).
+
+## Q30. The first page and its browser test (phase 01, item 4)
+
+- **From:** building phase 01, Progress item 4 (2026-12-11).
+- **Questions and solutions:**
+  1. **The larger-screen message has a heading.** The axe check fails a page without a level-one
+     heading (`page-has-heading-one`), so the message of Q24.2 is split: its first sentence,
+     "Dawn of Man needs a larger screen.", is the page's only heading, and "Please use a browser
+     window at least 1280 pixels wide." follows as text. Same words as Q24.2, still only the
+     message. Options: the whole message as one paragraph and axe's best-practice rule turned
+     off (weakens a check, WF-06). Why: the page stays accessible and the axe check stays whole.
+  2. **The width is read in the client.** `useIsScreenLargeEnough` follows the media query
+     `(min-width: 1280px)` and `App` renders either the heading or the message, so nothing hidden
+     stays in the page. Options: both in the page, one hidden by a CSS media query (the unit test
+     could not see it). Why: the unit test and the browser test check the same thing.
+  3. **Design tokens and fonts.** The tokens are CSS custom properties in
+     `src/client/styles/designTokens.css` (FE-08), with the colours of the approved game screen
+     design (D12); components use CSS Modules. The design's fonts (Alegreya SC, Alegreya Sans)
+     are named but not loaded yet, so the page falls back to Georgia and Segoe UI; loading them
+     (self-hosted, within `initial-download`) waits for the first real screen. Options: load them
+     from Google Fonts now (a request to another site on every visit). Why: the first page needs
+     no web font.
+  4. **Dependencies.** Dev dependencies `@playwright/test` 1.65.1, `playwright-core` 1.65.1 and
+     `@axe-core/playwright` 4.14.1 (with `axe-core` 4.14.1), the newest releases at least 14
+     days old, for the browser tests and their accessibility check; 0 KB in the client bundle.
+     No alternative: the `desktop-web` module's browser tests are built on them.
+  5. **Protected file and scripts.** New `playwright.config.ts`, the kit's starter as it stands.
+     `package.json` gains `dev` (`vite build && wrangler dev`, the `cloudflare` module's) and
+     `e2e` (`playwright test --pass-with-no-tests`); neither is in `npm run check`, the branch
+     check runs the browser tests (item 5).
+- **Where:** `src/client/`, `e2e/`, `playwright.config.ts`, `package.json`.

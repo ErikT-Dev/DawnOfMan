@@ -1,0 +1,40 @@
+.page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-large);
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-heading);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--colour-heading);
+}
+
+.message {
+  max-width: 32em;
+  padding: var(--space-large);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-panel);
+  background: var(--colour-panel);
+  text-align: center;
+}
+
+.messageHeading {
+  margin: 0 0 var(--space-medium);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-message);
+  font-weight: 700;
+  color: var(--colour-heading);
+}
+
+.messageText {
+  margin: 0;
+  font-size: var(--font-size-message);
+  line-height: 1.5;
+}

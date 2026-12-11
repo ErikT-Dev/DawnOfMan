@@ -1,0 +1,25 @@
+:root {
+  --colour-ground: #1c1712;
+  --colour-panel: #2a2219;
+  --colour-border: #5b4a35;
+  --colour-heading: #f0c477;
+  --colour-text: #f2e8d5;
+  --colour-text-muted: #c4b393;
+  --font-heading: "Alegreya SC", Georgia, "Times New Roman", serif;
+  --font-body: "Alegreya Sans", "Segoe UI", Arial, sans-serif;
+  --font-size-body: 15px;
+  --font-size-heading: 48px;
+  --font-size-message: 20px;
+  --space-small: 8px;
+  --space-medium: 16px;
+  --space-large: 32px;
+  --radius-panel: 10px;
+}
+
+body {
+  margin: 0;
+  background: var(--colour-ground);
+  color: var(--colour-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+}
