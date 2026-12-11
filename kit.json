@@ -8,7 +8,7 @@
     "accounts",
     "desktop-web"
   ],
-  "protectedPaths": [],
+  "protectedPaths": ["tools/check/", "tools/harness/", "vitest.harness.config.ts"],
   "generatedPaths": [".wrangler/", "worker-configuration.d.ts", "harness/screens/"],
   "harness": {
     "command": "vitest run --config vitest.harness.config.ts",

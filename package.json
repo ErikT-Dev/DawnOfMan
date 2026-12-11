@@ -15,7 +15,7 @@
     "dupes": "jscpd",
     "secrets": "secretlint \"**/*\"",
     "test": "vitest run --coverage",
-    "check": "node tools/check/checkTool.ts",
+    "check": "node tools/check/checkTool.ts \"npm run protected\" \"npm run typecheck\" \"npm run lint\" \"npm run arch\" \"npm run unused\" \"npm run dupes\" \"npm run secrets\" \"npm run harness:check\" \"npm run harness\" \"npm run test\" \"npm run size\"",
     "harness:check": "node kit/tools/harness-check/harnessCheckTool.ts",
     "rulebook": "node tools/rulebook/rulebookTool.ts",
     "protected": "node kit/tools/protection/verifyProtectedTool.ts",
