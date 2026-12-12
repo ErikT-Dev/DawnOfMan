@@ -1,6 +1,6 @@
 # Phase 03: Map and setup
 
-Status: ready to deploy
+Status: done
 
 ## Goal
 
@@ -79,38 +79,38 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 Written by the helpers.
 
-- Q45.2: **hard to undo.** The saved format changes (the island with face-down hexes, the
+- Q45.2 (approved 2026-12-12): **hard to undo.** The saved format changes (the island with face-down hexes, the
   decks, the card row, the event spots and the tribe's board): `SAVE_SCHEMA_VERSION` and
   `PROTOCOL_VERSION` rise, and rooms saved by phase 02 on the live site close themselves on
   load (AR-09). Options: a migration of phase 02 saves (their placeholder island cannot become
   a new island). Shows up in item 3.
-- Q45.1: the tab icon's rule UI3.2 is covered by a coverage exception (a browser test checks the
+- Q45.1 (approved 2026-12-12): the tab icon's rule UI3.2 is covered by a coverage exception (a browser test checks the
   icon links load; the owner confirms the drawing), approved by the owner early so the check
   stays green; see Waiting for the owner. Options: an unapproved exception (check red until the
   approval), a site scenario (the site driver serves no built client). Shows up in item 7.
-- Q45.3: the tribe's whole board (Health, resources, experience, marked boxes, held cards and
+- Q45.3 (approved 2026-12-12): the tribe's whole board (Health, resources, experience, marked boxes, held cards and
   their discovered techs, besides Food, Action, Influence and craft) is in the state and the
   view now, because the required V1.1 scenario checks it; only scouting and the morning change
   it in this phase. Options: none that lets the scenario pass. Shows up in item 2.1.
-- Q45.4: "Scouting +1 hex" (U6.4) comes with techs in phase 06, where its scenario is; phase 03
+- Q45.4 (approved 2026-12-12): "Scouting +1 hex" (U6.4) comes with techs in phase 06, where its scenario is; phase 03
   scouts 2 hexes. Shows up in item 4.
-- Q45.5: the view shows the number of cards left in the event deck and in each discovery deck,
+- Q45.5 (approved 2026-12-12): the view shows the number of cards left in the event deck and in each discovery deck,
   never their cards or order (V2.2); the scenario's `event_deck: hidden` is read that way.
   Shows up in item 2.2.
-- Q45.6: the turn order is drawn by the engine's setup from the match seed, with the island,
+- Q45.6 (approved 2026-12-12): the turn order is drawn by the engine's setup from the match seed, with the island,
   the decks and the events, instead of by the room (S1.2, RM1.13, AR-07). Options: keep the
   draw in the room. Shows up in item 2.1.
-- Q46: how the island test measures S2.1 and S2.2: no gaps = every place off the island
+- Q46 (approved 2026-12-12): how the island test measures S2.1 and S2.2: no gaps = every place off the island
   reaches the open sea; about as wide as tall = width to height 0.8 to 1.25; uneven coast =
   coast hexes at 3 or more distances from the centre; pockets spread = every land type's hexes
   reach at least 5 apart; Mountain Belt on any two neighbouring inland hexes, Sea on any 4
   coast hexes. Options: other numbers, or numbers written into the spec. Shows up in item 1.1
   (`createIsland.test.ts`).
-- Q47: start hexes come from a fixed list of every valid layout (50 for 2 players, 1 for 3, 5
+- Q47 (approved 2026-12-12): start hexes come from a fixed list of every valid layout (50 for 2 players, 1 for 3, 5
   for 4), turned and mirrored at random per match; "the same list of numbers" is read strictly
   (per start hex, which also meets the looser reading). Options: the looser reading (more
   layouts for 3 players), a search on each island. Shows up in item 1.2 (`START_LAYOUTS.ts`).
-- Q48: the tribe's board and the turn order (item 2.1): `createMatch(players, seed)` draws the
+- Q48 (approved 2026-12-12): the tribe's board and the turn order (item 2.1): `createMatch(players, seed)` draws the
   turn order and returns it to the room, which seats the accounts in that order; colours stay
   tied to seats (`PLAYER_COLOURS` moved to `src/shared/`). `PROTOCOL_VERSION` and
   `SAVE_SCHEMA_VERSION` rise to 2 in this item (the change of Q45.2, **hard to undo**). A given
@@ -120,7 +120,7 @@ Written by the helpers.
   `seed`), `GIVEN_MATCH_SCHEMA.ts` (the tribe's board values, `tapped`, `seed`),
   `tribesForThen.ts` (then the tribe's board values) and `unhandledGameGivenValues.ts` (the new
   given fields), so the setup and visibility scenarios can run. No check was loosened.
-- Q49: the decks, the card row and the event spots (item 2.2): the card data in the engine
+- Q49 (approved 2026-12-12): the decks, the card row and the event spots (item 2.2): the card data in the engine
   (card numbers and tech names, checked against `data/cards.yaml`); the event cards kept as their
   types; decks dealt after the turn order (item 3 puts the island before them); the view shows
   the deck in play, cards taken, card row, discards, the 3 event cards and the cards left per
@@ -131,7 +131,7 @@ Written by the helpers.
   fields), `startGameSession.ts` and `viewsForThen.ts` (reading them, and view `card_row`,
   `discards`, `events`, `event_deck`, `seed`), and the new `decksForThen.ts`, so the deck
   scenarios of `setup.yaml` and `visibility.yaml` can run. No check was loosened.
-- Q50: face-down hexes and the new island (item 3): a view hex is `face_up` (place, number,
+- Q50 (approved 2026-12-12): face-down hexes and the new island (item 3): a view hex is `face_up` (place, number,
   land) or `face_down` (place only); the island maker turns the start hexes face up and the
   Humans stand on them; until items 4 and 5.1 the screen draws and offers moves only on face-up
   hexes and the bot moves only onto them, so the browser test that moves a Human fails until 5.2;
@@ -140,17 +140,17 @@ Written by the helpers.
 - Protected (WF-04), item 3: the game driver's `viewsForThen.ts` (then `view` `hexes`) and the
   new `hexesForThen.ts` (a face-down hex's number, land and forage read `hidden`), so the
   face-down scenario of `map.yaml` can run. No check was loosened.
-- Q51: scouting (item 4): the forage type of every hex in the state, the save and a face-up view
+- Q51 (approved 2026-12-12): scouting (item 4): the forage type of every hex in the state, the save and a face-up view
   hex; which reason code answers which wrong choice (a second hex not next to the first is
   `invalid_choice`, as the scenario says); a `scout` message turns up 1 to 6 hexes so U6.4 needs
   no new shape; the morning refills Influence; the bot scouts. No new `PROTOCOL_VERSION` (Q48.2).
   Options: in Q51. Shows up in item 4.
-- Q52: the tab icon (item 7): rule UI3.2 and its exception, approved by the owner on
+- Q52 (approved 2026-12-12): the tab icon (item 7): rule UI3.2 and its exception, approved by the owner on
   2026-12-12; the owner already confirmed the drawing (the plain tent, drawn in Blender) on
   2026-12-12; it is served unchanged as `public/favicon.svg`, with a 32 x 32 px PNG fallback.
   Picture at tab size (16 and 32 px) and larger: `docs/design/tab-icon.png`. Options: a larger
   PNG or a `.ico` file. Shows up in item 7.
-- Q53: the view lists the hexes by place (q, then r) instead of in the state's order, so the
+- Q53 (approved 2026-12-12): the view lists the hexes by place (q, then r) instead of in the state's order, so the
   order of the list tells nothing about face-down hexes (fix of review finding R1, V2.1,
   MP-02); the leak check now reports a view whose hexes are not listed by place. Options:
   sorting the state's hexes by place in `createIsland` (a `given` state could still leak by its
