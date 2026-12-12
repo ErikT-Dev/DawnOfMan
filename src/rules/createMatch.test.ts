@@ -35,13 +35,36 @@ function isConnected(positions: ReadonlyArray<HexKey>): boolean {
 }
 
 describe("createMatch", () => {
-  it("lays all 84 hexes face up on distinct places of one island around the centre", () => {
+  it("lays all 84 hexes on distinct places of one island around the centre", () => {
     const hexes = createMatch(2, SEED).state.hexes;
     const positions = hexes.map((hex) => hex.at);
     expect(hexes.map((hex) => hex.hex)).toEqual(Array.from({ length: 84 }, (entry, index) => index + 1));
     expect(new Set(positions).size).toBe(84);
-    expect(hexes.every((hex) => hex.isFaceUp)).toBe(true);
     expect(isConnected(positions)).toBe(true);
+  });
+
+  it.each(PLAYER_COUNTS)(
+    "puts a Human of its player on every face-up hex and every other hex face down for %i players",
+    (players) => {
+      const failures = Array.from({ length: 200 }, (entry, seed) => seed).filter((seed) => {
+        const { hexes, tribes } = createMatch(players, seed).state;
+        const faceUp = hexes.filter((hex) => hex.isFaceUp).map((hex) => hex.at);
+        const unitPlaces = tribes.flatMap((tribe) => tribe.units.map((unit) => unit.at));
+        return (
+          faceUp.length !== 2 * players ||
+          unitPlaces.length !== faceUp.length ||
+          !unitPlaces.every((at) => faceUp.includes(at))
+        );
+      });
+      expect(failures).toEqual([]);
+    },
+  );
+
+  it("draws a new island for every seed", () => {
+    const islands = new Set(
+      [1, 2, 3].map((seed) => JSON.stringify(createMatch(2, seed).state.hexes)),
+    );
+    expect(islands.size).toBe(3);
   });
 
   it.each(PLAYER_COUNTS)("gives each of %i players 2 Humans on their start hexes and Action 2", (players) => {

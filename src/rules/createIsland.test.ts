@@ -168,7 +168,6 @@ function laidProblems(island: Island): ReadonlyArray<string> {
     JSON.stringify(laid) === JSON.stringify(HEXES) ? "" : "not the 84 hexes",
     new Set(island.map((hex) => hex.at)).size === HEXES.length ? "" : "hexes share a place",
     island.some((hex) => hex.at === CENTRE) ? "" : "no hex on the centre",
-    island.every((hex) => !hex.isFaceUp) ? "" : "a hex face up",
   ].filter((problem) => problem !== "");
 }
 
@@ -225,8 +224,16 @@ function failuresOf(check: (island: Island) => ReadonlyArray<string>): ReadonlyA
 }
 
 describe("createIsland", () => {
-  it("lays all 84 hexes face down on different places around the centre", () => {
+  it("lays all 84 hexes on different places around the centre", () => {
     expect(failuresOf(laidProblems)).toEqual([]);
+  });
+
+  it("turns the start hexes face up and leaves every other hex face down", () => {
+    const failures = MADE.filter(({ made }) => {
+      const starts = made.startHexes.flat();
+      return made.hexes.some((hex) => hex.isFaceUp !== starts.includes(hex.at));
+    }).map(({ seed, players }) => `${String(players)} players, seed ${String(seed)}`);
+    expect(failures).toEqual([]);
   });
 
   it("makes one piece without gaps about as wide as tall with an uneven coast", () => {

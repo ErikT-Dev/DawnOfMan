@@ -129,6 +129,15 @@ Written by the helpers.
   fields), `startGameSession.ts` and `viewsForThen.ts` (reading them, and view `card_row`,
   `discards`, `events`, `event_deck`, `seed`), and the new `decksForThen.ts`, so the deck
   scenarios of `setup.yaml` and `visibility.yaml` can run. No check was loosened.
+- Q50: face-down hexes and the new island (item 3): a view hex is `face_up` (place, number,
+  land) or `face_down` (place only); the island maker turns the start hexes face up and the
+  Humans stand on them; until items 4 and 5.1 the screen draws and offers moves only on face-up
+  hexes and the bot moves only onto them, so the browser test that moves a Human fails until 5.2;
+  the room's tests use an ended turn as their accepted action. No new `PROTOCOL_VERSION`
+  (Q48.2). Options: in Q50. Shows up in item 3.
+- Protected (WF-04), item 3: the game driver's `viewsForThen.ts` (then `view` `hexes`) and the
+  new `hexesForThen.ts` (a face-down hex's number, land and forage read `hidden`), so the
+  face-down scenario of `map.yaml` can run. No check was loosened.
 
 ## Waiting for the owner
 
@@ -268,7 +277,7 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   `createMatch` (Q45.6 order); a new view field needs `findViewProblems`' `openInformation` too;
   the event discards (E1.3) and taking cards (D2) come in 06 and 07, and `then` `decks` already
   reads card lists.
-- [ ] **3 Face-down hexes and the new island in every match** (large). `createMatch` uses the
+- [x] **3 Face-down hexes and the new island in every match** (large). `createMatch` uses the
   island maker (1.1, 1.2) instead of `PLACEHOLDER_ISLAND` and `PLACEHOLDER_START_HEXES` (delete
   them when unused), every hex face down except the start hexes, a [Human] on each start hex
   (S2.5, M3.1). `viewFor` gives a face-down hex only its position: no hex number, land, food or
@@ -281,6 +290,22 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   `replay-is-exact`). Scenarios: every scenario of `map.yaml` except "A hex turned face up by
   scouting stays face up for every player" (needs item 4). Approved exception of S2.5. Check
   `state-row-size` and `saved-match-size` still fit.
+  Done: `createMatch` calls `createIsland(players, rng)` between the turn order and `dealCards`;
+  the island maker turns the start hexes face up, and seat n's Humans stand on
+  `startHexes[n - 1]`; `PLACEHOLDER_ISLAND` and `PLACEHOLDER_START_HEXES` are deleted.
+  `HexView` is `FaceUpHexView | FaceDownHexView` (`kind` `face_up` / `face_down`, schema in
+  `SERVER_MESSAGE_SCHEMA`); `viewFor` shows every hex. The driver reads view `hexes`
+  (`hexesForThen.ts`); `findLeaks` reports any field beyond kind and place on a face-down hex;
+  `findStepProblems` checks `face-up-stays-face-up` (now measured). Map scenarios 1, 2, 3 and 5
+  pass. Q50 records the readings. Differs from the phase file: nothing.
+  For later items: a new match's units have only face-down neighbours, so nothing moves until
+  scouting; the client (`GameMap`, `UnitControls`) and the bot ignore face-down hexes for now
+  (5.1 draws them as the outline; 4 makes the bot scout); `e2e/firstPath.spec.ts` "moveAHuman"
+  fails until 5.1/5.2 (scout first, then move); the face-up view has no forage type yet, which
+  map scenario 4 and the scouting scenarios read (`forage: Food`): item 4 adds the forage type
+  (`data/hexes.yaml` `work`) to the engine's hex data and `FaceUpHexView`, and `hexesForThen`
+  must then read it; the room's tests (`Room.test.ts`) use `end_turn` as their accepted action,
+  `handleRoomMessage.test.ts` turns one neighbour face up to move.
 - [ ] **4 Scouting** (large). The `scout` intent (`unit`, `reveal` hexes in order, optional
   `move_to`) in `src/shared/` with its schema (AR-08), the engine action and the driver step
   (`{ action: scout, unit, reveal, move_to }`). Rules: -1 Food -1 Action -1 Influence

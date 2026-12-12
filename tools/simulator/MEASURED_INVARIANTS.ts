@@ -1,6 +1,7 @@
 export const MEASURED_INVARIANTS = [
   "one-unit-per-hex",
   "units-on-face-up-hexes",
+  "face-up-stays-face-up",
   "one-turn-at-a-time",
   "rejected-steps-change-nothing",
   "replay-is-exact",

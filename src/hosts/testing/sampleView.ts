@@ -9,8 +9,8 @@ export function sampleView(stateVersion: number): PlayerView {
     round: 1,
     turn: 1,
     hexes: [
-      { at: "0,0", hex: 2, land: "Forest" },
-      { at: "1,0", hex: 12, land: "Meadows" },
+      { kind: "face_up", at: "0,0", hex: 2, land: "Forest" },
+      { kind: "face_up", at: "1,0", hex: 12, land: "Meadows" },
     ],
     tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, [])],
     ...sampleCardsView(),

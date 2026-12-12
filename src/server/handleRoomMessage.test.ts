@@ -1,7 +1,10 @@
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { createMatch } from "../rules/createMatch";
-import { PLACEHOLDER_START_HEXES } from "../rules/PLACEHOLDER_START_HEXES";
+import type { GameState } from "../rules/GameState";
+import { hexNeighbours } from "../rules/hexNeighbours";
+import { LANDS_NO_UNIT_ENTERS } from "../rules/LANDS_NO_UNIT_ENTERS";
+import type { HexKey } from "../shared/HexKey";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { AccountId } from "./AccountId";
 import { createRoomMatch } from "./createRoomMatch";
@@ -22,8 +25,21 @@ function accountOf(token: string): AccountId | null {
   return TOKENS[token] ?? null;
 }
 
+const START = createMatch(2, 1).state;
+const MOVE_FROM = START.tribes[0]?.units[0]?.at ?? "0,0";
+const MOVE_TO = hexNeighbours(MOVE_FROM).find((at) =>
+  START.hexes.some((hex) => hex.at === at && !LANDS_NO_UNIT_ENTERS.includes(hex.land)),
+);
+
+function withMoveTargetFaceUp(state: GameState, to: HexKey | undefined): GameState {
+  return {
+    ...state,
+    hexes: state.hexes.map((hex) => (hex.at === to ? { ...hex, isFaceUp: true } : hex)),
+  };
+}
+
 function newRoom(): RoomMatch {
-  return createRoomMatch(createMatch(2, 1).state, [
+  return createRoomMatch(withMoveTargetFaceUp(START, MOVE_TO), [
     { seat: 1, account: ANN },
     { seat: 2, account: BOB },
   ]);
@@ -41,9 +57,7 @@ function send(
 }
 
 function firstMove(): Readonly<Record<string, unknown>> {
-  const [from] = PLACEHOLDER_START_HEXES[1];
-  const [q, r] = from.split(",").map(Number);
-  return { type: "move", from, to: `${String((q ?? 0) + 1)},${String(r ?? 0)}` };
+  return { type: "move", from: MOVE_FROM, to: MOVE_TO };
 }
 
 describe("handleRoomMessage", () => {

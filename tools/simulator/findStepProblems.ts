@@ -45,6 +45,16 @@ function changesByRejectedStep(
       ];
 }
 
+function hexesTurnedFaceDown(before: RoomMatch, after: RoomMatch): ReadonlyArray<InvariantFinding> {
+  return before.state.hexes
+    .filter(({ isFaceUp }) => isFaceUp)
+    .filter(({ at }) => !after.state.hexes.some((hex) => hex.at === at && hex.isFaceUp))
+    .map(({ at }) => ({
+      id: "face-up-stays-face-up",
+      problem: `the face-up hex ${at} turned face down`,
+    }));
+}
+
 export function findStepProblems(
   before: RoomMatch,
   after: RoomMatch,
@@ -52,6 +62,7 @@ export function findStepProblems(
 ): ReadonlyArray<InvariantFinding> {
   return [
     ...versionsWithoutChange(before, after),
+    ...hexesTurnedFaceDown(before, after),
     ...(isAccepted ? [] : changesByRejectedStep(before, after)),
   ];
 }

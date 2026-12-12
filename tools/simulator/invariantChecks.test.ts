@@ -90,7 +90,7 @@ describe("the simulator's invariant checks", () => {
     expect(idsOf(findStateProblems(offMap))).toEqual(["units-on-face-up-hexes"]);
   });
 
-  it("find a face-down hex, the seed and another player's token in a message", () => {
+  it("find a face-down hex's number, land, the seed and another player's token in a message", () => {
     const room = roomOf(GIVEN_STATE);
     const hidden = {
       state: room.state,
@@ -184,6 +184,16 @@ describe("the simulator's invariant checks", () => {
       "state-version-moves-only-when-seen",
       "state-version-moves-only-when-seen",
     ]);
+  });
+
+  it("find a face-up hex turned face down by a step", () => {
+    const room = roomOf(GIVEN_STATE);
+    const turnedDown = {
+      ...room,
+      state: { ...room.state, hexes: room.state.hexes.map((hex) => ({ ...hex, isFaceUp: false })) },
+    };
+    expect(idsOf(findStepProblems(room, turnedDown, true))).toEqual(["face-up-stays-face-up"]);
+    expect(findStepProblems(turnedDown, room, true)).toEqual([]);
   });
 
   it("find a saved match that loads or replays into another state", () => {

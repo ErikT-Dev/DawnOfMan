@@ -41,10 +41,11 @@ describe("viewFor", () => {
     ]);
   });
 
-  it("shows face-up hexes with their number and land type and leaves out face-down hexes", () => {
+  it("shows face-up hexes with their number and land type and face-down hexes only by place", () => {
     expect(viewFor(STATE, 2, 0).hexes).toEqual([
-      { at: "0,0", hex: 2, land: "Forest" },
-      { at: "3,0", hex: 4, land: "Wetlands" },
+      { kind: "face_up", at: "0,0", hex: 2, land: "Forest" },
+      { kind: "face_down", at: "1,0" },
+      { kind: "face_up", at: "3,0", hex: 4, land: "Wetlands" },
     ]);
   });
 

@@ -21,7 +21,7 @@ function pickOne<T>(choices: ReadonlyArray<T>, random: () => number): T | undefi
 function neighboursOnMap(at: HexKey, view: PlayerView): ReadonlyArray<HexKey> {
   const [q = 0, r = 0] = at.split(",").map(Number);
   return AXIAL_DIRECTIONS.map(([stepQ, stepR]): HexKey => `${q + stepQ},${r + stepR}`).filter(
-    (key) => view.hexes.some((hex) => hex.at === key),
+    (key) => view.hexes.some((hex) => hex.at === key && hex.kind === "face_up"),
   );
 }
 

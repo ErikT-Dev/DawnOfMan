@@ -80,7 +80,11 @@ function placeLands(
   return pockets === undefined ? undefined : [...mountainAndSea, ...pockets];
 }
 
-function laidFaceDown(lands: ReadonlyArray<PlacedLand>, rng: Rng): ReadonlyArray<MapHex> {
+function laidFaceDown(
+  lands: ReadonlyArray<PlacedLand>,
+  faceUp: ReadonlyArray<HexKey>,
+  rng: Rng,
+): ReadonlyArray<MapHex> {
   const landTypes = [...new Set(HEXES.map((data) => data.land))];
   const laid = landTypes.flatMap((land) => {
       const places = lands.filter((placed) => placed.land === land).map(({ at }) => at);
@@ -90,7 +94,7 @@ function laidFaceDown(lands: ReadonlyArray<PlacedLand>, rng: Rng): ReadonlyArray
       );
       return hexes.flatMap((data, index) => {
         const at = places[index];
-        return at === undefined ? [] : [{ at, hex: data.hex, land, isFaceUp: false }];
+        return at === undefined ? [] : [{ at, hex: data.hex, land, isFaceUp: faceUp.includes(at) }];
       });
     });
   return [...laid].sort((first, second) => first.hex - second.hex);
@@ -99,9 +103,10 @@ function laidFaceDown(lands: ReadonlyArray<PlacedLand>, rng: Rng): ReadonlyArray
 export function createIsland(players: PlayerCount, rng: Rng): Island {
   for (let attempt = 0; attempt < MOST_ISLAND_ATTEMPTS; attempt += 1) {
     const startHexes = drawStartLayout(players, rng);
-    const lands = placeLands(startHexes.flat(), rng);
+    const starts = startHexes.flat();
+    const lands = placeLands(starts, rng);
     if (lands !== undefined) {
-      return { hexes: laidFaceDown(lands, rng), startHexes };
+      return { hexes: laidFaceDown(lands, starts, rng), startHexes };
     }
   }
   throw new Error(`no island in ${String(MOST_ISLAND_ATTEMPTS)} attempts`);

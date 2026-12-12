@@ -1,5 +1,5 @@
 import type { HexView } from "../shared/HexView";
 
 export function hexName(hex: HexView): string {
-  return `Hex ${hex.hex}, ${hex.land}`;
+  return hex.kind === "face_up" ? `Hex ${String(hex.hex)}, ${hex.land}` : `Face-down hex ${hex.at}`;
 }

@@ -35,7 +35,9 @@ export function UnitControls(props: Props): ReactElement {
   const neighbours =
     selected === null
       ? []
-      : hexNeighbours(selected).filter((at) => view.hexes.some((hex) => hex.at === at));
+      : hexNeighbours(selected).filter((at) =>
+          view.hexes.some((hex) => hex.at === at && hex.kind === "face_up"),
+        );
   return (
     <div className={styles["controls"]}>
       <h3 className={styles["panelHeading"]}>Your units</h3>

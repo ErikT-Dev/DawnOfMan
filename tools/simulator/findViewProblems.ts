@@ -8,13 +8,14 @@ const ID = "views-show-open-information";
 
 function openInformation(room: RoomMatch, seat: Seat, stateVersion: number): unknown {
   const { state } = room;
-  const faceUp = state.hexes.filter(({ isFaceUp }) => isFaceUp);
   return {
     seat,
     stateVersion,
     round: state.round,
     turn: state.turn,
-    hexes: faceUp.map(({ at, hex, land }) => ({ at, hex, land })),
+    hexes: state.hexes.map(({ at, hex, land, isFaceUp }) =>
+      isFaceUp ? { kind: "face_up", at, hex, land } : { kind: "face_down", at },
+    ),
     tribes: state.tribes,
     deckInPlay: state.deckInPlay,
     cardsTaken: state.cardsTaken,

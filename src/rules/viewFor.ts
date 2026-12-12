@@ -1,8 +1,16 @@
+import type { HexView } from "../shared/HexView";
 import type { PlayerView } from "../shared/PlayerView";
 import type { Seat } from "../shared/Seat";
 import type { TribeView } from "../shared/TribeView";
 import type { GameState } from "./GameState";
+import type { MapHex } from "./MapHex";
 import type { Tribe } from "./Tribe";
+
+function hexViewOf(hex: MapHex): HexView {
+  return hex.isFaceUp
+    ? { kind: "face_up", at: hex.at, hex: hex.hex, land: hex.land }
+    : { kind: "face_down", at: hex.at };
+}
 
 function tribeViewOf(tribe: Tribe): TribeView {
   return {
@@ -43,9 +51,7 @@ export function viewFor(state: GameState, seat: Seat, stateVersion: number): Pla
     stateVersion,
     round: state.round,
     turn: state.turn,
-    hexes: state.hexes
-      .filter((hex) => hex.isFaceUp)
-      .map((hex) => ({ at: hex.at, hex: hex.hex, land: hex.land })),
+    hexes: state.hexes.map(hexViewOf),
     tribes: state.tribes.map(tribeViewOf),
     deckInPlay: state.deckInPlay,
     cardsTaken: state.cardsTaken,

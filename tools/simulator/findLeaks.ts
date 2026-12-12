@@ -9,9 +9,13 @@ function faceDownHexesShown(message: ServerMessage, hidden: HiddenFromSeat): Rea
   if (message.type !== "view") {
     return [];
   }
-  return message.view.hexes
-    .filter((shown) => hidden.state.hexes.some((hex) => hex.at === shown.at && !hex.isFaceUp))
-    .map((shown) => `the face-down hex ${shown.at}`);
+  const faceDown = hidden.state.hexes.filter((hex) => !hex.isFaceUp);
+  return message.view.hexes.flatMap((shown) => {
+    const shownFields = Object.keys(shown).filter((field) => field !== "kind" && field !== "at");
+    return faceDown.some((hex) => hex.at === shown.at) && shownFields.length > 0
+      ? [`the ${shownFields.join(" and ")} of the face-down hex ${shown.at}`]
+      : [];
+  });
 }
 
 function orderStartTexts(cards: ReadonlyArray<number | string>): ReadonlyArray<string> {

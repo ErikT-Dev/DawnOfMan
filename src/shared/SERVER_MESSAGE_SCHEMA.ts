@@ -10,12 +10,22 @@ import { TRIBE_VIEW_SCHEMA } from "./TRIBE_VIEW_SCHEMA";
 
 const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
 
+const HEX_VIEW_SCHEMA = v.variant("kind", [
+  v.object({
+    kind: v.literal("face_up"),
+    at: HEX_KEY_SCHEMA,
+    hex: COUNT_SCHEMA,
+    land: v.picklist(LAND_TYPES),
+  }),
+  v.object({ kind: v.literal("face_down"), at: HEX_KEY_SCHEMA }),
+]);
+
 const PLAYER_VIEW_SCHEMA = v.object({
   seat: v.picklist(SEATS),
   stateVersion: COUNT_SCHEMA,
   round: COUNT_SCHEMA,
   turn: v.picklist(SEATS),
-  hexes: v.array(v.object({ at: HEX_KEY_SCHEMA, hex: COUNT_SCHEMA, land: v.picklist(LAND_TYPES) })),
+  hexes: v.array(HEX_VIEW_SCHEMA),
   tribes: v.array(TRIBE_VIEW_SCHEMA),
   deckInPlay: COUNT_SCHEMA,
   cardsTaken: COUNT_SCHEMA,

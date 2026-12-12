@@ -1,8 +1,4 @@
-import type { HexKey } from "./HexKey";
-import type { LandType } from "./LandType";
+import type { FaceDownHexView } from "./FaceDownHexView";
+import type { FaceUpHexView } from "./FaceUpHexView";
 
-export type HexView = {
-  readonly at: HexKey;
-  readonly hex: number;
-  readonly land: LandType;
-};
+export type HexView = FaceUpHexView | FaceDownHexView;

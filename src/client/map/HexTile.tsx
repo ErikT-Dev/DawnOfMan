@@ -1,12 +1,12 @@
 import { useMemo, type ReactElement } from "react";
 import type { HexKey } from "../../shared/HexKey";
-import type { HexView } from "../../shared/HexView";
+import type { FaceUpHexView } from "../../shared/FaceUpHexView";
 import { hexCentre } from "../hexCentre";
 import { landColourToken } from "../landColourToken";
 import { readDesignToken } from "../readDesignToken";
 
 type Props = {
-  readonly hex: HexView;
+  readonly hex: FaceUpHexView;
   readonly isSelected: boolean;
   readonly onChoose: (at: HexKey) => void;
 };

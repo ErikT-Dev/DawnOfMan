@@ -10,8 +10,9 @@ const VIEW = {
   round: 1,
   turn: 2,
   hexes: [
-    { at: "0,0", hex: 2, land: "Forest" },
-    { at: "1,0", hex: 12, land: "Mountain Belt" },
+    { kind: "face_up", at: "0,0", hex: 2, land: "Forest" },
+    { kind: "face_up", at: "1,0", hex: 12, land: "Mountain Belt" },
+    { kind: "face_down", at: "2,0" },
   ],
   tribes: [sampleTribe(1, ["0,0"], { action: 1 }), sampleTribe(2, [])],
   ...sampleCardsView(),
@@ -35,6 +36,14 @@ describe("parseServerMessage", () => {
       },
     ];
     expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
+  });
+
+  it("rejects a hex view of no known kind as malformed", () => {
+    const view = { ...VIEW, hexes: [{ at: "0,0", hex: 2, land: "Forest" }] };
+    expect(parse({ type: "view", protocolVersion: PROTOCOL_VERSION, view })).toEqual({
+      ok: false,
+      error: "malformed_message",
+    });
   });
 
   it("rejects text that is not JSON as malformed", () => {

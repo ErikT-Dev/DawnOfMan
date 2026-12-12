@@ -2,7 +2,6 @@ import { evictDurableObject, runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
-import { PLACEHOLDER_START_HEXES } from "../rules/PLACEHOLDER_START_HEXES";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { Seat } from "../shared/Seat";
 import type { SessionToken } from "../shared/SessionToken";
@@ -102,12 +101,6 @@ async function replayOf(room: string): Promise<unknown> {
   return replay === null ? null : JSON.parse(replay);
 }
 
-function firstMove(): Readonly<Record<string, unknown>> {
-  const [from] = PLACEHOLDER_START_HEXES[1];
-  const [q, r] = from.split(",").map(Number);
-  return { type: "move", from, to: `${String((q ?? 0) + 1)},${String(r ?? 0)}` };
-}
-
 describe("Room", () => {
   it("sends a player in the match their current view when they connect", async () => {
     const seats = await startMatch("connect-view");
@@ -126,13 +119,13 @@ describe("Room", () => {
     await first.next();
     await second.next();
 
-    first.send({ ...firstMove(), actionId: "a1", stateVersion: 1 });
+    first.send({ type: "end_turn", actionId: "a1", stateVersion: 1 });
 
     expect(await first.next()).toMatchObject({ type: "accepted", actionId: "a1" });
     expect(await first.next()).toMatchObject({ type: "view", view: { stateVersion: 2 } });
     expect(await second.next()).toMatchObject({ type: "view", view: { stateVersion: 2 } });
     expect(await replayOf("accepted-action")).toMatchObject({
-      actionLog: [{ actionId: "a1", action: { ...firstMove(), by: 1 } }],
+      actionLog: [{ actionId: "a1", action: { type: "end_turn", by: 1 } }],
     });
   });
 
@@ -140,14 +133,14 @@ describe("Room", () => {
     const seats = await startMatch("evicted");
     const first = await connect("evicted", seats[1]);
     await first.next();
-    first.send({ ...firstMove(), actionId: "a1", stateVersion: 1 });
+    first.send({ type: "end_turn", actionId: "a1", stateVersion: 1 });
     await first.next();
     const viewBefore = await first.next();
 
     await evictDurableObject(env.ROOMS.getByName("evicted"));
     first.send({ type: "resync" });
     const viewAfter = await first.next();
-    first.send({ ...firstMove(), actionId: "a1", stateVersion: 1 });
+    first.send({ type: "end_turn", actionId: "a1", stateVersion: 1 });
     const resent = await first.next();
 
     expect(viewAfter).toEqual(viewBefore);

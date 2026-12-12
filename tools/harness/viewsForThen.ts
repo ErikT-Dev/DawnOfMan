@@ -1,34 +1,40 @@
 import { isRecord } from "../../kit/tools/harness-check/isRecord.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import { decksForThen } from "./decksForThen.ts";
+import { hexesForThen } from "./hexesForThen.ts";
 import { tribesForThen } from "./tribesForThen.ts";
+
+function plainViewValues(view: PlayerView): Readonly<Record<string, unknown>> {
+  return {
+    round: view.round,
+    turn: view.turn,
+    card_row: view.cardRow,
+    discards: view.discards,
+    events: view.events,
+    deck_in_play: view.deckInPlay,
+    cards_taken: view.cardsTaken,
+  };
+}
 
 function viewFieldForThen(view: PlayerView, field: string, expected: unknown): unknown {
   switch (field) {
     case "tribes":
       return tribesForThen(view.tribes, expected);
-    case "round":
-      return view.round;
-    case "turn":
-      return view.turn;
-    case "card_row":
-      return view.cardRow;
-    case "discards":
-      return view.discards;
-    case "events":
-      return view.events;
-    case "deck_in_play":
-      return view.deckInPlay;
-    case "cards_taken":
-      return view.cardsTaken;
+    case "hexes":
+      return hexesForThen(view.hexes, expected);
     case "decks":
       return decksForThen(view.decksLeft, expected);
     case "event_deck":
       return "eventDeck" in view ? view : "hidden";
     case "seed":
       return JSON.stringify(view).includes('"seed"') ? view : "hidden";
-    default:
-      throw new Error(`the game driver does not handle then view.${field} yet`);
+    default: {
+      const values = plainViewValues(view);
+      if (!(field in values)) {
+        throw new Error(`the game driver does not handle then view.${field} yet`);
+      }
+      return values[field];
+    }
   }
 }
 

@@ -1518,3 +1518,39 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `src/rules/DISCOVERY_DECKS.ts`, `src/shared/EVENT_CARDS.ts`, `src/shared/PlayerView.ts`,
   `src/rules/viewFor.ts`, `tools/harness/decksForThen.ts`, `tools/simulator/findCardProblems.ts`,
   `tools/simulator/findLeaks.ts`.
+
+## Q50. Face-down hexes in the view and the new island in every match (phase 03, item 3)
+
+- **From:** the builder of item 3, putting the island maker into `createMatch` and face-down
+  hexes into `viewFor` (2026-12-12).
+- **Questions and solutions:**
+  1. **The shape of a hex in the view.** A view hex is either `{ kind: "face_up", at, hex,
+     land }` or `{ kind: "face_down", at }` (M3.3, V2.1): a face-down hex carries its place and
+     nothing else. Every hex of the island is in the view, so the outline is known from the start.
+     No new `PROTOCOL_VERSION` or `SAVE_SCHEMA_VERSION` (Q48.2); the saved hexes keep their shape.
+     Options: leaving face-down hexes out of the view (against M3.3), or one hex shape with
+     optional fields (TS-07).
+  2. **Who turns the start hexes face up.** The island maker turns the start hexes face up and
+     leaves every other hex face down; `createMatch` puts the 2 Humans of seat n on the start hexes
+     of the layout's n-th player (S2.5). The island test checks the face-up hexes for 1,000 seeds
+     per player count, and an engine test checks for 200 seeds per player count that every
+     face-up hex holds a Human and no Human stands elsewhere (S2.5's approved exception).
+  3. **The screen and the bot until scouting.** Until items 4 and 5.1, the game screen draws only
+     face-up hexes and offers "Move to" only for face-up neighbours, and the bot moves only onto
+     face-up hexes, as before this item. A new match's units therefore cannot move until scouting
+     exists, and the browser test that moves a Human (`e2e/firstPath.spec.ts`) fails until items
+     5.1 and 5.2 add scouting to the screen and the test.
+  4. **How the game driver reads view hexes.** A then `view` `hexes` entry is matched by its
+     place; a face-down hex reads `face_down: true` and `hidden` for its number, land and forage
+     type; a face-up hex reads `face_down: false`, its number and land. The forage type of a
+     face-up hex is not in the view yet (item 4's scenario needs it).
+  5. **The leak test** (`views-hide-hidden-information`) reports any view hex at a face-down
+     place that carries more than its kind and place. The invariant `face-up-stays-face-up` is
+     checked after every simulated step (`findStepProblems`) and is now measured.
+  6. **The room's own tests** use an ended turn as their accepted action, since a new match's
+     start hexes have only face-down neighbours.
+  Easy to undo: nothing is deployed with this shape yet.
+- **Where:** phase 03 Progress item 3; `src/shared/HexView.ts`, `src/shared/FaceUpHexView.ts`,
+  `src/shared/FaceDownHexView.ts`, `src/shared/SERVER_MESSAGE_SCHEMA.ts`, `src/rules/viewFor.ts`,
+  `src/rules/createMatch.ts`, `src/rules/createIsland.ts`, `tools/harness/hexesForThen.ts`,
+  `tools/simulator/findLeaks.ts`, `tools/simulator/findStepProblems.ts`.

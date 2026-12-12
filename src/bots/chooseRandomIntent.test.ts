@@ -10,9 +10,9 @@ const VIEW: PlayerView = {
   round: 1,
   turn: 1,
   hexes: [
-    { at: "0,0", hex: 2, land: "Meadows" },
-    { at: "1,0", hex: 3, land: "Forest" },
-    { at: "5,5", hex: 4, land: "Taiga" },
+    { kind: "face_up", at: "0,0", hex: 2, land: "Meadows" },
+    { kind: "face_up", at: "1,0", hex: 3, land: "Forest" },
+    { kind: "face_up", at: "5,5", hex: 4, land: "Taiga" },
   ],
   tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, ["5,5"])],
   ...sampleCardsView(),
@@ -59,5 +59,13 @@ describe("chooseRandomIntent", () => {
   it("ends the turn when no neighbouring hex is on the map", () => {
     const alone = { ...VIEW, hexes: VIEW.hexes.filter((hex) => hex.at !== "1,0") };
     expect(chooseRandomIntent(alone, randomOf([0, 0.9, 0]))).toEqual({ type: "end_turn" });
+  });
+
+  it("ends the turn when every neighbouring hex is face down", () => {
+    const unexplored: PlayerView = {
+      ...VIEW,
+      hexes: VIEW.hexes.map((hex) => (hex.at === "1,0" ? { kind: "face_down", at: hex.at } : hex)),
+    };
+    expect(chooseRandomIntent(unexplored, randomOf([0, 0.9, 0]))).toEqual({ type: "end_turn" });
   });
 });
