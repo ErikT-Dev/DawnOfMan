@@ -1387,3 +1387,27 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      test it there (differs from the exception's wording, and the draw is a rule, AR-07).
 - **Where:** phase 03 Progress items 1.1 to 7; `harness/spec/screens.md`,
   `harness/coverage-exceptions.yaml` (item 7), `src/rules/`, `src/server/`, `src/shared/`.
+
+## Q46. What the island test measures (phase 03, item 1.1)
+
+- **From:** the builder of item 1.1, making S2.1 to S2.3 checkable for 1,000 seeds (2026-12-12).
+- **Questions and solutions:** S2.1 and S2.2 use words a test cannot measure as written. The
+  island maker and its test (`src/rules/createIsland.ts`, `createIsland.test.ts`) read them as:
+  1. **"One piece with no gaps":** every hex reaches the centre from neighbour to neighbour, and
+     every place off the island reaches the open sea, so the island has no lakes of open sea.
+  2. **"Roughly as wide as it is tall":** the island's width divided by its height, with the
+     hexes drawn as on the game screen (pointed top), lies between 0.8 and 1.25.
+  3. **"An uneven coast":** the coast hexes (those touching the open sea) lie at no fewer than 3
+     different distances from the centre; a regular hexagon has 1.
+  4. **"The pockets are spread over the island":** the hexes of every land type reach at least 5
+     hexes apart, about half the island's width, so no land type sits in one corner.
+  5. **Mountain Belt and Sea:** the 2 Mountain Belt hexes go on any two neighbouring inland
+     hexes, and the 4 Sea hexes on any 4 coast hexes, which may neighbour each other; S2.3 sets
+     no other condition.
+  Options: looser or stricter numbers (each is one constant in the maker and one in the test);
+  writing the numbers into S2.1 and S2.2 (the spec's words stay as the owner wrote them; the
+  numbers are how the check reads them). Why: each number is clearly met by the islands the maker
+  draws, and the maker redraws a shape or a land layout that misses one, so the check is exact
+  for every seed. Easy to undo: no saved data depends on them.
+- **Where:** phase 03 Progress item 1.1; `src/rules/createIslandShape.ts`,
+  `src/rules/placeLandPockets.ts`, `src/rules/createIsland.ts`.

@@ -98,6 +98,12 @@ Written by the helpers.
 - Q45.6: the turn order is drawn by the engine's setup from the match seed, with the island,
   the decks and the events, instead of by the room (S1.2, RM1.13, AR-07). Options: keep the
   draw in the room. Shows up in item 2.1.
+- Q46: how the island test measures S2.1 and S2.2: no gaps = every place off the island
+  reaches the open sea; about as wide as tall = width to height 0.8 to 1.25; uneven coast =
+  coast hexes at 3 or more distances from the centre; pockets spread = every land type's hexes
+  reach at least 5 apart; Mountain Belt on any two neighbouring inland hexes, Sea on any 4
+  coast hexes. Options: other numbers, or numbers written into the spec. Shows up in item 1.1
+  (`createIsland.test.ts`).
 
 ## Waiting for the owner
 
@@ -133,7 +139,7 @@ the room, the drivers, the store and the screen this phase extends (`createMatch
 item you build. Order: 1.1, 1.2, 2.1, 2.2, 3, 4, 5.1, 5.2, 6; 7 when the owner has approved its
 exception (Waiting for the owner 1), at the latest before 5.2's browser tests are final.
 
-- [ ] **1.1 The island maker: shape and land pockets** (large). A pure function in `src/rules/`
+- [x] **1.1 The island maker: shape and land pockets** (large). A pure function in `src/rules/`
   that makes the island from a seeded RNG (`createSeededRng`): all 84 hexes of `HEXES` around a
   centre, one piece with no gaps, about as wide as tall, an uneven coast (S2.1); each of the 8
   land types in 2 to 4 pockets of 1 to 5 neighbouring hexes, spread over the island, no two
@@ -147,6 +153,16 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   3,000 islands). Reuse `hexDistance`, `HEXES`, the hex coordinates of `HARNESS.md` and the
   client's `hexNeighbours` idea (the client's copy cannot be imported, AR-01: write the
   engine's own). Not yet used by `createMatch` (item 3).
+  Done: `createIsland(rng)` returns the 84 hexes as face-down `MapHex`es in hex number order;
+  `createIslandShape` (shape from random coast waves, no trigonometry, so replays are exact),
+  `placeLandPockets` (pockets grown from the most constrained free hex, retried on a dead end),
+  new helpers `hexNeighbours`, `shuffled`, `pickAtRandom`, `ISLAND_CENTRE`, `PlacedLand`. Test
+  `createIsland.test.ts`: 1,000 seeds, about 2 s to build them and 1.5 s to check. Q46 records
+  how the test reads the spec's words. For later items: 1.2 must keep the start hexes on land
+  that is not Mountain Belt or Sea; the shape reaches at most 7 hexes from the centre and has
+  hexes 4 and 5 out in most directions but not all, so pass the start places in (for example
+  as places the shape must hold and the Mountain Belt and Sea must avoid) rather than hoping;
+  `shuffled` and `pickAtRandom` are there for the turn order and the decks (2.1, 2.2).
 - [ ] **1.2 The island maker: start hexes** (large). Start hexes for 2, 3 and 4 players (S2.4):
   never Mountain Belt or Sea, one 4 and one 5 hexes from the centre, a player's two 7 apart, at
   least 3 from every other player's, and the same list of distances to the other players' start
