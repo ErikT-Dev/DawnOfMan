@@ -1,12 +1,15 @@
 import type { HexKey } from "../shared/HexKey";
 import type { LandType } from "../shared/LandType";
 import { createIslandShape } from "./createIslandShape";
+import { drawStartLayout } from "./drawStartLayout";
 import { HEXES } from "./HEXES";
 import { hexNeighbours } from "./hexNeighbours";
+import type { Island } from "./Island";
 import type { MapHex } from "./MapHex";
 import { pickAtRandom } from "./pickAtRandom";
 import { placeLandPockets } from "./placeLandPockets";
 import type { PlacedLand } from "./PlacedLand";
+import type { PlayerCount } from "./PlayerCount";
 import type { Rng } from "./Rng";
 import { shuffled } from "./shuffled";
 
@@ -29,10 +32,11 @@ function coastOf(shape: ReadonlyArray<HexKey>): ReadonlyArray<HexKey> {
 
 function placeMountainAndSea(
   shape: ReadonlyArray<HexKey>,
+  starts: ReadonlyArray<HexKey>,
   rng: Rng,
 ): ReadonlyArray<PlacedLand> | undefined {
   const coast = coastOf(shape);
-  const inland = shape.filter((at) => !coast.includes(at));
+  const inland = shape.filter((at) => !coast.includes(at) && !starts.includes(at));
   const firstMountain = pickAtRandom(
     inland.filter((at) => hexNeighbours(at).some((next) => inland.includes(next))),
     rng,
@@ -47,7 +51,10 @@ function placeMountainAndSea(
   if (firstMountain === undefined || secondMountain === undefined) {
     return undefined;
   }
-  const seas = shuffled(coast, rng).slice(0, hexCountOf(SEA));
+  const seas = shuffled(
+    coast.filter((at) => !starts.includes(at)),
+    rng,
+  ).slice(0, hexCountOf(SEA));
   return [
     { at: firstMountain, land: MOUNTAIN_BELT },
     { at: secondMountain, land: MOUNTAIN_BELT },
@@ -55,9 +62,12 @@ function placeMountainAndSea(
   ];
 }
 
-function placeLands(rng: Rng): ReadonlyArray<PlacedLand> | undefined {
-  const shape = createIslandShape(rng);
-  const mountainAndSea = placeMountainAndSea(shape, rng);
+function placeLands(
+  starts: ReadonlyArray<HexKey>,
+  rng: Rng,
+): ReadonlyArray<PlacedLand> | undefined {
+  const shape = createIslandShape(rng, starts);
+  const mountainAndSea = placeMountainAndSea(shape, starts, rng);
   if (mountainAndSea === undefined) {
     return undefined;
   }
@@ -86,11 +96,12 @@ function laidFaceDown(lands: ReadonlyArray<PlacedLand>, rng: Rng): ReadonlyArray
   return [...laid].sort((first, second) => first.hex - second.hex);
 }
 
-export function createIsland(rng: Rng): ReadonlyArray<MapHex> {
+export function createIsland(players: PlayerCount, rng: Rng): Island {
   for (let attempt = 0; attempt < MOST_ISLAND_ATTEMPTS; attempt += 1) {
-    const lands = placeLands(rng);
+    const startHexes = drawStartLayout(players, rng);
+    const lands = placeLands(startHexes.flat(), rng);
     if (lands !== undefined) {
-      return laidFaceDown(lands, rng);
+      return { hexes: laidFaceDown(lands, rng), startHexes };
     }
   }
   throw new Error(`no island in ${String(MOST_ISLAND_ATTEMPTS)} attempts`);

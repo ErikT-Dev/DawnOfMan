@@ -104,6 +104,10 @@ Written by the helpers.
   reach at least 5 apart; Mountain Belt on any two neighbouring inland hexes, Sea on any 4
   coast hexes. Options: other numbers, or numbers written into the spec. Shows up in item 1.1
   (`createIsland.test.ts`).
+- Q47: start hexes come from a fixed list of every valid layout (50 for 2 players, 1 for 3, 5
+  for 4), turned and mirrored at random per match; "the same list of numbers" is read strictly
+  (per start hex, which also meets the looser reading). Options: the looser reading (more
+  layouts for 3 players), a search on each island. Shows up in item 1.2 (`START_LAYOUTS.ts`).
 
 ## Waiting for the owner
 
@@ -163,7 +167,7 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   hexes 4 and 5 out in most directions but not all, so pass the start places in (for example
   as places the shape must hold and the Mountain Belt and Sea must avoid) rather than hoping;
   `shuffled` and `pickAtRandom` are there for the turn order and the decks (2.1, 2.2).
-- [ ] **1.2 The island maker: start hexes** (large). Start hexes for 2, 3 and 4 players (S2.4):
+- [x] **1.2 The island maker: start hexes** (large). Start hexes for 2, 3 and 4 players (S2.4):
   never Mountain Belt or Sea, one 4 and one 5 hexes from the centre, a player's two 7 apart, at
   least 3 from every other player's, and the same list of distances to the other players' start
   hexes for every player. Q9 checked that such starts exist for every player count. One way:
@@ -172,6 +176,14 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   1.1 must then keep those places on land that is not Mountain Belt or Sea); any other way that
   meets S2.4 for every seed is fine. The 1,000-seed test checks S2.4 for 2, 3 and 4 players
   (approved exception of S2.4). S2.5 (start hexes face up with a [Human] on each) is item 3.
+  Done: `createIsland(players, rng)` now returns `{ hexes, startHexes }` (`Island`), with
+  `startHexes[n]` the pair `[4 from the centre, 5 from the centre]` of the n-th seat in
+  layout order; `drawStartLayout` picks one of `START_LAYOUTS` (Q47) and turns and mirrors it;
+  `createIslandShape(rng, mustHold)` always holds the start places; Mountain Belt and Sea avoid
+  them. The test builds 1,000 islands per player count (3,000) and checks S2.1 to S2.4 on all,
+  about 6 s to build and 1 s to check (the test's own hex helpers are cached). For later items:
+  item 3 places the [Human]s on `startHexes` (seat order is the layout's; the turn order draw of
+  2.1 decides which seat plays first) and calls `createIsland` with the match's player count.
 - [ ] **2.1 Setup: the tribe's starting values and board, and the turn order** (large). The
   tribe in the state gets every value of S3.1 (Food 3 and limit 6, Health 8 and limit 8,
   resource pool with 1 Production and limit 6 (T2.1), Action count 2, Influence count 1 and the

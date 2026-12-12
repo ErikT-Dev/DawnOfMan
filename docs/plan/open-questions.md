@@ -1411,3 +1411,25 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   for every seed. Easy to undo: no saved data depends on them.
 - **Where:** phase 03 Progress item 1.1; `src/rules/createIslandShape.ts`,
   `src/rules/placeLandPockets.ts`, `src/rules/createIsland.ts`.
+
+## Q47. How the start hexes are drawn and checked (phase 03, item 1.2)
+
+- **From:** the builder of item 1.2, making S2.4 hold for every seed (2026-12-12).
+- **Questions and solutions:**
+  1. **"The same list of numbers for every player":** read strictly. For every player, the
+     sorted distances from their start hex 4 from the centre to all other players' start hexes
+     are the same, and so are those from their start hex 5 from the centre. This also meets the
+     looser reading (all distances of both start hexes in one list).
+  2. **How starts are found:** a one-off search of every pair of places 4 and 5 from the centre
+     and 7 apart found all valid layouts: 50 for 2 players, 1 for 3 players and 5 for 4
+     players, counted once per turn and mirror image. They are kept as a constant
+     (`START_LAYOUTS.ts`); each match picks one at random, turns it by one of 6 turns and
+     mirrors it or not, so 3 players get one of 12 versions of the same layout. The island's
+     shape must hold the start places, and Mountain Belt and Sea never go on them.
+  Options: the looser reading (more layouts for 3 players); searching for starts on each new
+  island instead (slower, and the island rarely reaches 5 hexes out in every direction). Why:
+  the strict reading is fair in both readings, and a fixed list makes every start provably
+  valid; the island test checks S2.4 on 1,000 islands for each player count. Easy to undo: no
+  saved data depends on how the starts were found.
+- **Where:** phase 03 Progress item 1.2; `src/rules/START_LAYOUTS.ts`,
+  `src/rules/drawStartLayout.ts`, `src/rules/createIsland.ts`, `createIsland.test.ts`.

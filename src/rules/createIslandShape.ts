@@ -88,10 +88,17 @@ function shareOfCoastReach(index: number, waves: ReadonlyArray<CoastWave>): numb
   return (place?.length ?? 0) / reach;
 }
 
-function drawShape(rng: Rng): ReadonlyArray<number> {
+function drawShape(rng: Rng, mustHold: ReadonlyArray<HexKey>): ReadonlyArray<number> {
   const waves = drawCoastWaves(rng);
   const shares = SHAPE_PLACES.flatMap((place, index) =>
-    place.isReachable ? [{ index, share: shareOfCoastReach(index, waves) }] : [],
+    place.isReachable
+      ? [
+          {
+            index,
+            share: mustHold.includes(place.at) ? 0 : shareOfCoastReach(index, waves),
+          },
+        ]
+      : [],
   );
   return [...shares]
     .sort((first, second) => first.share - second.share)
@@ -132,9 +139,12 @@ function isWholeWithUnevenCoast(shape: ReadonlyArray<number>): boolean {
   );
 }
 
-export function createIslandShape(rng: Rng): ReadonlyArray<HexKey> {
+export function createIslandShape(
+  rng: Rng,
+  mustHold: ReadonlyArray<HexKey>,
+): ReadonlyArray<HexKey> {
   for (let attempt = 0; attempt < MOST_SHAPE_ATTEMPTS; attempt += 1) {
-    const shape = drawShape(rng);
+    const shape = drawShape(rng, mustHold);
     if (isWholeWithUnevenCoast(shape)) {
       return shape.map((index) => SHAPE_PLACES[index]?.at ?? ISLAND_CENTRE);
     }

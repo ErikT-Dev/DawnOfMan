@@ -4,8 +4,10 @@ import type { LandType } from "../shared/LandType";
 import { createIsland } from "./createIsland";
 import { createSeededRng } from "./createSeededRng";
 import { HEXES } from "./HEXES";
-import { hexDistance } from "./hexDistance";
+import type { Island as MadeIsland } from "./Island";
 import type { MapHex } from "./MapHex";
+import { PLAYER_COUNTS } from "./PLAYER_COUNTS";
+import type { PlayerCount } from "./PlayerCount";
 
 type Island = ReadonlyArray<MapHex>;
 
@@ -22,17 +24,46 @@ const POCKET_LANDS: ReadonlyArray<LandType> = [
   "Wetlands",
 ];
 
-function neighboursOf(at: HexKey): ReadonlyArray<HexKey> {
+const AXIALS = new Map<HexKey, readonly [number, number]>();
+const NEIGHBOURS = new Map<HexKey, ReadonlyArray<HexKey>>();
+const PLACES_AROUND = new Map<number, ReadonlyArray<HexKey>>();
+const STEPS = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+  [1, -1],
+  [-1, 1],
+] as const;
+
+function axialOf(at: HexKey): readonly [number, number] {
+  const known = AXIALS.get(at);
+  if (known !== undefined) {
+    return known;
+  }
   const [q = 0, r = 0] = at.split(",").map(Number);
-  const steps = [
-    [1, 0],
-    [-1, 0],
-    [0, 1],
-    [0, -1],
-    [1, -1],
-    [-1, 1],
-  ] as const;
-  return steps.map(([stepQ, stepR]): HexKey => `${q + stepQ},${r + stepR}`);
+  const axial = [q, r] as const;
+  AXIALS.set(at, axial);
+  return axial;
+}
+
+function hexDistance(from: HexKey, to: HexKey): number {
+  const [fromQ, fromR] = axialOf(from);
+  const [toQ, toR] = axialOf(to);
+  const stepsQ = toQ - fromQ;
+  const stepsR = toR - fromR;
+  return Math.max(Math.abs(stepsQ), Math.abs(stepsR), Math.abs(stepsQ + stepsR));
+}
+
+function neighboursOf(at: HexKey): ReadonlyArray<HexKey> {
+  const known = NEIGHBOURS.get(at);
+  if (known !== undefined) {
+    return known;
+  }
+  const [q, r] = axialOf(at);
+  const neighbours = STEPS.map(([stepQ, stepR]): HexKey => `${q + stepQ},${r + stepR}`);
+  NEIGHBOURS.set(at, neighbours);
+  return neighbours;
 }
 
 function groupsOf(places: ReadonlyArray<HexKey>): ReadonlyArray<ReadonlyArray<HexKey>> {
@@ -58,10 +89,16 @@ function coastOf(island: Island): ReadonlyArray<HexKey> {
 }
 
 function placesAround(reach: number): ReadonlyArray<HexKey> {
+  const known = PLACES_AROUND.get(reach);
+  if (known !== undefined) {
+    return known;
+  }
   const steps = Array.from(Array(2 * reach + 1).keys(), (index) => index - reach);
-  return steps
+  const places = steps
     .flatMap((q) => steps.map((r): HexKey => `${q},${r}`))
     .filter((at) => hexDistance(CENTRE, at) <= reach);
+  PLACES_AROUND.set(reach, places);
+  return places;
 }
 
 function hasNoGaps(island: Island): boolean {
@@ -74,7 +111,7 @@ function hasNoGaps(island: Island): boolean {
 
 function widthToHeight(island: Island): number {
   const centres = island.map((hex) => {
-    const [q = 0, r = 0] = hex.at.split(",").map(Number);
+    const [q, r] = axialOf(hex.at);
     return [Math.sqrt(3) * (q + r / 2), 1.5 * r] as const;
   });
   const xs = centres.map(([x]) => x);
@@ -135,11 +172,55 @@ function laidProblems(island: Island): ReadonlyArray<string> {
   ].filter((problem) => problem !== "");
 }
 
-const ISLANDS = SEEDS.map((seed) => ({ seed, island: createIsland(createSeededRng(seed)) }));
+function distancesFrom(from: HexKey, others: ReadonlyArray<HexKey>): string {
+  return others
+    .map((to) => hexDistance(from, to))
+    .sort((first, second) => first - second)
+    .join(",");
+}
+
+function othersOf(made: MadeIsland, seat: number): ReadonlyArray<HexKey> {
+  return made.startHexes.filter((hexes) => hexes !== made.startHexes[seat]).flat();
+}
+
+function startProblems(made: MadeIsland, players: PlayerCount): ReadonlyArray<string> {
+  const lands = new Map(made.hexes.map((hex) => [hex.at, hex.land]));
+  const sameStart = made.startHexes.map(([near, far], seat) => {
+    const others = othersOf(made, seat);
+    return `${distancesFrom(near, others)} / ${distancesFrom(far, others)}`;
+  });
+  const perPlayer = made.startHexes.flatMap(([near, far], seat) => {
+    const others = othersOf(made, seat);
+    const player = `player ${String(seat + 1)}`;
+    return [
+      [near, far].every((at) => lands.has(at)) ? "" : `${player} starts off the island`,
+      [near, far].some((at) => lands.get(at) === "Mountain Belt" || lands.get(at) === "Sea")
+        ? `${player} starts on Mountain Belt or Sea`
+        : "",
+      hexDistance(CENTRE, near) === 4 && hexDistance(CENTRE, far) === 5
+        ? ""
+        : `${player} starts not 4 and 5 from the centre`,
+      hexDistance(near, far) === 7 ? "" : `${player} start hexes not 7 apart`,
+      others.every((at) => hexDistance(near, at) >= 3 && hexDistance(far, at) >= 3)
+        ? ""
+        : `${player} within 2 of another player`,
+    ];
+  });
+  return [
+    made.startHexes.length === players ? "" : `${String(made.startHexes.length)} starts`,
+    new Set(sameStart).size === 1 ? "" : `distances differ: ${sameStart.join(" | ")}`,
+    ...perPlayer,
+  ].filter((problem) => problem !== "");
+}
+
+const MADE = PLAYER_COUNTS.flatMap((players) =>
+  SEEDS.map((seed) => ({ seed, players, made: createIsland(players, createSeededRng(seed)) })),
+);
+const ISLANDS = MADE.map(({ seed, players, made }) => ({ seed, players, island: made.hexes }));
 
 function failuresOf(check: (island: Island) => ReadonlyArray<string>): ReadonlyArray<string> {
-  return ISLANDS.flatMap(({ seed, island }) =>
-    check(island).map((problem) => `seed ${String(seed)}: ${problem}`),
+  return ISLANDS.flatMap(({ seed, players, island }) =>
+    check(island).map((problem) => `${String(players)} players, seed ${String(seed)}: ${problem}`),
   );
 }
 
@@ -160,13 +241,33 @@ describe("createIsland", () => {
     expect(failuresOf(mountainAndSeaProblems)).toEqual([]);
   });
 
+  it("gives every player start hexes that meet every distance rule for 2 3 and 4 players", () => {
+    const failures = MADE.flatMap(({ seed, players, made }) =>
+      startProblems(made, players).map(
+        (problem) => `${String(players)} players, seed ${String(seed)}: ${problem}`,
+      ),
+    );
+    expect(failures).toEqual([]);
+  });
+
+  it("turns and mirrors the start hexes so they differ between seeds", () => {
+    PLAYER_COUNTS.forEach((players) => {
+      const starts = new Set(
+        MADE.filter((island) => island.players === players).map(({ made }) =>
+          JSON.stringify(made.startHexes),
+        ),
+      );
+      expect(starts.size).toBeGreaterThanOrEqual(12);
+    });
+  });
+
   it("makes the same island from the same seed and different islands from different seeds", () => {
-    expect(createIsland(createSeededRng(5))).toEqual(createIsland(createSeededRng(5)));
+    expect(createIsland(3, createSeededRng(5))).toEqual(createIsland(3, createSeededRng(5)));
     const shapes = new Set(ISLANDS.map(({ island }) => island.map((hex) => hex.at).join(" ")));
     const layouts = new Set(
       ISLANDS.map(({ island }) => island.map((hex) => `${hex.at}${hex.land}`).join(" ")),
     );
-    expect(shapes.size).toBeGreaterThan(900);
+    expect(shapes.size).toBeGreaterThan(ISLANDS.length * 0.9);
     expect(layouts.size).toBe(ISLANDS.length);
   });
 });
