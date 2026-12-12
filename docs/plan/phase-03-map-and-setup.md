@@ -394,10 +394,17 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   code, players)`; it works only against the local D1 (`npm run dev`, as on GitHub). On this
   machine two Playwright workers on this spec ran 5 to 10 times slower than one and timed out
   on 5-second waits; with `--workers=1` all three sizes pass in about 30 s each.
-- [ ] **6 Rooms of 3 and 4 players** (small). The lobby's create form offers size 2, 3 or 4
+- [x] **6 Rooms of 3 and 4 players** (small). The lobby's create form offers size 2, 3 or 4
   (RM1.2 in part; private rooms only, public rooms in phase 10; Q33.2): the server and the
   engine already take 2 to 4 (Q33.2). The waiting room shows "Players (n of size)". Unit tests;
   a browser test of a 3-player room only if it stays short (the full room rules are phase 10).
+  Done: `CreateRoomForm` has a "Players" list (2, 3 or 4 players, 2 first) and sends the chosen
+  size (`SiteStore.createRoom(username, size)`); the waiting room already showed "Players (n of
+  size)". Tests: the lobby sends size 3 and shows "Players (1 of 3)" (`SiteScreens.test.tsx`);
+  rooms of 3 and 4 players fill and start their match through the Worker
+  (`handleSiteIntent.test.ts`, its `roomOfReply` helper now reads `size`).
+  Differs from the phase file: no browser test of a 3-player room; the Worker test already
+  starts real 3- and 4-player matches, and the full room rules are phase 10.
 - [ ] **7 The tab icon** (small). Waits for the owner's approval of the exception (Waiting for
   the owner 1, Q45.1). Then, first, one `HARNESS:` commit: rule UI3.2 in
   `harness/spec/screens.md` (text in Waiting for the owner 1) and its exception in

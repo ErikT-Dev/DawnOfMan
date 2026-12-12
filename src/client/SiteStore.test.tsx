@@ -44,7 +44,7 @@ describe("SiteStore", () => {
         : FakeSite.view(siteViewOf("Ann", {})),
     );
     const store = storeOn(site);
-    await store.createRoom("Ann");
+    await store.createRoom("Ann", 2);
     expect(site.intents).toEqual([
       { type: "make_guest", protocolVersion: PROTOCOL_VERSION, username: "Ann" },
       {
@@ -94,7 +94,7 @@ describe("SiteStore", () => {
     const store = storeOn(site);
     const refreshing = store.refresh();
     site.answerWith(() => FakeSite.view(siteViewOf("Ann", {})));
-    await store.createRoom("Ann");
+    await store.createRoom("Ann", 2);
     await refreshing;
     expect(store.getState().view?.room?.code).toBe("ABCDEF");
   });
@@ -104,7 +104,7 @@ describe("SiteStore", () => {
     const store = storeOn(site);
     await store.refresh();
     await store.refresh();
-    await store.createRoom("Ann");
+    await store.createRoom("Ann", 2);
     expect(site.intents).toHaveLength(1);
     expect(store.getState().failure).toBe("outdated");
   });

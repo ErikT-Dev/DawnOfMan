@@ -2,6 +2,7 @@ import type { SiteFailure } from "../hosts/SiteFailure";
 import type { SitePost } from "../hosts/SitePost";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { Result } from "../shared/Result";
+import type { RoomSize } from "../shared/RoomSize";
 import type { SessionToken } from "../shared/SessionToken";
 import type { SiteIntent } from "../shared/SiteIntent";
 import type { SiteReply } from "../shared/SiteReply";
@@ -12,8 +13,6 @@ import type { SiteStoreState } from "./SiteStoreState";
 type SiteAnswer = Result<SiteReply, SiteFailure>;
 
 type IntentForToken = (token: SessionToken) => SiteIntent;
-
-const PRIVATE_ROOM_SIZE = 2;
 
 export class SiteStore {
   private readonly post: SitePost;
@@ -59,13 +58,13 @@ export class SiteStore {
     this.update({ isOpening: false });
   }
 
-  async createRoom(username: string): Promise<void> {
+  async createRoom(username: string, size: RoomSize): Promise<void> {
     await this.runAction(username, (token) => ({
       type: "create_room",
       protocolVersion: PROTOCOL_VERSION,
       token,
       isPublic: false,
-      size: PRIVATE_ROOM_SIZE,
+      size,
     }));
   }
 

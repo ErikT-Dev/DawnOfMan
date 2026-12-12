@@ -1,4 +1,5 @@
 import { useState, type ReactElement } from "react";
+import type { RoomSize } from "../shared/RoomSize";
 import controls from "./controls.module.css";
 import { CreateRoomForm } from "./CreateRoomForm";
 import { JoinRoomForm } from "./JoinRoomForm";
@@ -7,7 +8,7 @@ import styles from "./Lobby.module.css";
 type Props = {
   readonly username: string | null;
   readonly isSending: boolean;
-  readonly onCreateRoom: (username: string) => void;
+  readonly onCreateRoom: (username: string, size: RoomSize) => void;
   readonly onJoinRoom: (username: string, code: string) => void;
 };
 
@@ -42,8 +43,8 @@ export function Lobby({ username, isSending, onCreateRoom, onJoinRoom }: Props):
       <div className={styles["choices"]}>
         <CreateRoomForm
           isSending={isSending}
-          onCreateRoom={() => {
-            onCreateRoom(usernameToSend);
+          onCreateRoom={(size) => {
+            onCreateRoom(usernameToSend, size);
           }}
         />
         <JoinRoomForm

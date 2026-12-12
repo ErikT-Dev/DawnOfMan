@@ -2,6 +2,7 @@ import * as v from "valibot";
 
 const ROOM_SCHEMA = v.object({
   code: v.string(),
+  size: v.number(),
   state: v.string(),
   players: v.array(v.string()),
   isAskingToStart: v.boolean(),

@@ -40,6 +40,25 @@ describe("SiteScreens", () => {
     expect(site.intentTypes()).toEqual(["make_guest", "create_room"]);
   });
 
+  it("creates a room for the number of players chosen and shows its places", async () => {
+    const site = new FakeSite(ANN_TOKEN, (intent) =>
+      intent.type === "create_room"
+        ? FakeSite.view(siteViewOf("Ann", { size: intent.size }))
+        : FakeSite.view(siteViewOf("Ann", null)),
+    );
+    renderSite(site);
+    const sizes = await screen.findByRole("combobox", { name: "Players" });
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
+      "2 players",
+      "3 players",
+      "4 players",
+    ]);
+    fireEvent.change(sizes, { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create room" }));
+    expect(await screen.findByRole("heading", { name: "Players (1 of 3)" })).toBeDefined();
+    expect(site.intents.at(-1)).toMatchObject({ type: "create_room", isPublic: false, size: 3 });
+  });
+
   it("shows a known player their username and sends the code in capitals on Join room", async () => {
     const site = new FakeSite(ANN_TOKEN, (intent) =>
       intent.type === "join_room"
