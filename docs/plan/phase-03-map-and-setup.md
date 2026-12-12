@@ -279,6 +279,7 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
 | Job | Minutes | Tokens | Tool calls | Result |
 |---|---|---|---|---|
 | Starter | 6 | 136,729 | 30 | done |
+| Builder item 1.1 | 15 | 150,685 | 57 | done |
 
 ## Report
 
