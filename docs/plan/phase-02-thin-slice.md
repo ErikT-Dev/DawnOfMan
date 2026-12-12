@@ -522,6 +522,7 @@ Written by the finisher, the coordinator and the fixers.
 | Builder item 7.4 | 19 | 177,927 | 65 | done |
 | Builder item 8 | 15 | 174,934 | 53 | done |
 | Finisher | 11 | 85,362 | 20 | done |
+| Phase reviewer | 4 | 173,582 | 38 | done, F1-F7 |
 
 #### Finisher results (2026-12-12)
 
@@ -538,6 +539,47 @@ Written by the finisher, the coordinator and the fixers.
 - `docs/enforcement.md`: the simulator, engine type check and schemas, and hostile client and
   host contract tests moved from "not enforced yet" into the tool table.
 - No findings.
+
+#### Review findings (2026-12-12)
+
+The phase reviewer's verdict: ready after fixes. Fixer A takes F1, F5 and F7 (the room);
+fixer B takes F2, F3, F4 and F6 (spec, plan files and shared types).
+
+- **F1 (should fix):** an outdated save deletes the room's storage and leaves its players stuck.
+  `src/server/Room.ts` `closeOutdatedRoom()` calls `ctx.storage.deleteAll()` (test
+  `src/server/Room.test.ts` near line 219), which loses the replay of a broken room (MP-07,
+  RM6.1), while AR-09 only asks the room to close itself. D1 is never updated: the `rooms` row
+  stays `running` and its players' `accounts.room_id` still points at it, so they get
+  `already_busy` on create or join, `open_site` keeps showing the game screen, and the room
+  sends no view on connect. It will happen at the first deploy that changes `GameState`.
+  The Q37.1 approval line names none of this (WF-19). Suggested fix: on an outdated load, close
+  the connections and refuse messages but keep the storage so the replay export works; free the
+  room in D1 (row closed, players' `room_id` cleared), tested; rewrite the approval line.
+- **F2 (should fix):** RM8.3 deviation not written into the spec. `RoomMatch.rejectedActions`
+  is memory only (Q36.4), so after a restart a resent rejected action is checked again and can
+  be accepted, while RM8.3 says it "gets the original result again" (WF-03). Suggested fix: amend
+  RM8.3 in a `HARNESS:` commit (or save rejections within DO-03) and point the Q36.4 approval
+  line at it.
+- **F3 (should fix):** Known gaps incomplete. Missing: no prefilled random username (AC1.2,
+  Q41.4); no human check on making a guest or creating a room (AC1.2, RM1.2, AC1.12); the
+  waiting room asks every 3 seconds instead of a connection (Q41.1, Q43.1); a "no" to the start
+  question is refused with `unknown_action` (Q33.1); a resent rejected action is checked again
+  after a restart (F2); `wait` passes no time in site scenarios (Q39.5). One line each, with the
+  phase that closes it.
+- **F4 (suggestion):** `docs/plan/phase-10-rooms-and-chat.md` Builds item 1 does not say that
+  the room connection replaces the waiting room's 3-second asking (Q43.1), nor that
+  `waiting-room-requests-per-minute` is then tightened or retired on the record (WF-05, TE-04).
+- **F5 (suggestion):** `src/server/worker.test.ts` lines 23-31, the replay export test checks
+  only that `actionLog` is `[]` and `seed` is a number. Accept one action, then expect exact
+  `actionLog` and the stored `seed` (TE-02, MP-07).
+- **F6 (suggestion):** the union `"malformed_message" | "unknown_action" |
+  "wrong_protocol_version"` is written out in `src/shared/parseTypedMessage.ts`,
+  `parseClientMessage.ts`, `parseSiteIntent.ts` and `parseSiteReply.ts` (WF-08). Export it once
+  as `MessageRejection` in its own file (TS-11).
+- **F7 (suggestion):** `src/server/Room.ts` `connectedAccounts()` returns every open connection's
+  account, so a non-member connected to a running room shows as `in_a_match` (Q33.4). Return
+  only the match's players.
+- Not verified by the reviewer: the local time of `npm run check` ("under 5 minutes").
 
 ## Report
 
