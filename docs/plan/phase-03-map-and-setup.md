@@ -143,6 +143,11 @@ Written by the helpers.
   `invalid_choice`, as the scenario says); a `scout` message turns up 1 to 6 hexes so U6.4 needs
   no new shape; the morning refills Influence; the bot scouts. No new `PROTOCOL_VERSION` (Q48.2).
   Options: in Q51. Shows up in item 4.
+- Q52: the tab icon (item 7): rule UI3.2 and its exception, approved by the owner on
+  2026-12-12; the owner already confirmed the drawing (the plain tent, drawn in Blender) on
+  2026-12-12; it is served unchanged as `public/favicon.svg`, with a 32 x 32 px PNG fallback.
+  Picture at tab size (16 and 32 px) and larger: `docs/design/tab-icon.png`. Options: a larger
+  PNG or a `.ico` file. Shows up in item 7.
 - Protected (WF-04), item 4: the game driver's `GAME_DRIVER.ts` (step `scout`, then `hexes`),
   `GAME_STEP_SCHEMA.ts` and `clientMessageForStep.ts` (the scout step's `unit`, `reveal`,
   `move_to`), `hexesForThen.ts`, `viewsForThen.ts` and `startGameSession.ts` (hexes read from
@@ -405,7 +410,7 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   (`handleSiteIntent.test.ts`, its `roomOfReply` helper now reads `size`).
   Differs from the phase file: no browser test of a 3-player room; the Worker test already
   starts real 3- and 4-player matches, and the full room rules are phase 10.
-- [ ] **7 The tab icon** (small). Waits for the owner's approval of the exception (Waiting for
+- [x] **7 The tab icon** (small). Waits for the owner's approval of the exception (Waiting for
   the owner 1, Q45.1). Then, first, one `HARNESS:` commit: rule UI3.2 in
   `harness/spec/screens.md` (text in Waiting for the owner 1) and its exception in
   `harness/coverage-exceptions.yaml` with the date of the owner's answer, recorded in
@@ -425,6 +430,13 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   `tent_render.png`. It is the settlement tent of `art/blender/settlements.py`. Move the script
   into `art/blender/` with a row in its README, use its `tent.svg` as the favicon unchanged and make the PNG fallback from it. The
   For the owner's approval line says the owner already confirmed this drawing on 2026-12-12.
+  Done: rule UI3.2 and its exception (approved 2026-12-12) in their own `HARNESS:` commit
+  (Q52.1); `art/blender/tent_icon.py` moved in with a README row; its `tent.svg` is
+  `public/favicon.svg` byte for byte, and `public/favicon.png` is it rasterised at 32 x 32 px
+  (Q52.2); `index.html` links both; the browser test "links the tab icon as an SVG with a PNG
+  fallback that both load" (`e2e/firstPage.spec.ts`) checks the links, status and content
+  types; the picture for the owner is `docs/design/tab-icon.png`.
+  Differs from the phase file: nothing.
 
 #### Helper log
 
