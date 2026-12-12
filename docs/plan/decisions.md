@@ -160,3 +160,13 @@ None.
   there are no ranked games and no ratings, but every player has a match history. The owner
   approved every proposal of Q17 as written.
 - **Why:** a match lasts many sessions, so it must stop and start again without being lost.
+
+### D14. The site's tab icon is a tent, from phase 03
+
+- **Decided by:** the owner (2026-12-12), after phase 02 went live without a tab icon.
+- **Decision:** the site gets a browser tab icon in phase 03: a new vector drawing of the
+  settlement's tent (the settlement badge's motif, D11; the camp's tents, D9), in the game
+  screen's icon style, never an original board game image (D1). The owner may replace it in a
+  later phase if they do not like it.
+- **Why:** the site had only the browser's blank default icon, and the icon should come from
+  the project's own visual material.

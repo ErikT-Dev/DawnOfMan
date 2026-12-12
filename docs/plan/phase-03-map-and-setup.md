@@ -17,6 +17,7 @@ random. Players explore the island by scouting, and each sees only what they may
 - `rooms.md`: RM1.13 (turn order and colours drawn at random).
 - In part: T3.2 (the morning refills Action and Influence; the rest in 04), TB6.2 (scouting
   gives craft; craft is shown, its use comes in 04).
+- The site's browser tab icon (D14): a spec rule for it is written first, on the record.
 
 ## Builds
 
@@ -32,6 +33,10 @@ random. Players explore the island by scouting, and each sees only what they may
    action on a selected unit, the tribe's Food, Action, Influence and craft, the card row's
    card numbers and the 3 event spots shown as text, and the turn order with colours.
 6. Rooms of 3 and 4 players, chosen when the room is created (the full room rules come in 10).
+7. The site's tab icon (D14): a new vector drawing of the settlement's tent, in the style of the
+   game screen design's icons (D11; reference `docs/design/map/settlements.jpg`), as an SVG
+   favicon with a PNG fallback, linked from `index.html`. A spec rule for it goes into
+   `harness/spec/screens.md` in a `HARNESS:` commit first (WF-03, WF-05).
 
 ## Required scenarios
 
@@ -48,7 +53,8 @@ random. Players explore the island by scouting, and each sees only what they may
 Create a room for 2, 3 or 4 players: every match has a new island, seen at first only as its
 outline and each player's start hexes. Scouting turns up hexes next to a unit, which can then
 move onto them. A second player sees the same face-up hexes and nothing of the face-down ones
-(the browser's developer tools show no hidden hex either).
+(the browser's developer tools show no hidden hex either). The browser tab shows the site's
+tent icon.
 
 ## Known gaps
 

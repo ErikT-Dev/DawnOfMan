@@ -91,3 +91,13 @@ scripts and the configs they read go into `kit.json` `protectedPaths`. The prote
 **Why:** a check timer kept its steps in a list inside its own file, and every check script
 dropped out of WF-04 protection unseen; only the phase review noticed.
 **Enforced by:** `kit/tools/protection/checkScriptsOf.ts` · the phase review.
+
+### The phase that first puts the site online gives it its tab icon (`core`)
+The plan phase that first deploys the website also adds its browser tab icon (a favicon, as an
+SVG with a PNG fallback where needed), made from visual material the project already has (a
+logo, an icon from the design, a motif the owner has approved), never a stock or invented
+picture. The owner may ask for a different icon in a later phase; until then the first one
+stays. A project's plan lists the icon in that phase's Builds.
+**Why:** no phase of the plan named a tab icon, so the site went live with the browser's blank
+default, and the owner found the gap after two phases had deployed.
+**Enforced by:** the plan's first site phase · the phase review.
