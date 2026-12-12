@@ -1596,3 +1596,21 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `src/shared/SCOUT_INTENT_ENTRIES.ts`, `src/shared/FORAGE_TYPES.ts`, `src/shared/FaceUpHexView.ts`,
   `src/bots/chooseRandomIntent.ts`, `tools/harness/GAME_STEP_SCHEMA.ts`,
   `tools/harness/startGameSession.ts`, `tools/harness/viewsForThen.ts`.
+
+## Q52. The tab icon's rule, its exception and the icon files (phase 03, item 7)
+
+- **From:** the builder of item 7, writing rule UI3.2 and adding the tab icon (2026-12-12).
+- **Questions and solutions:**
+  1. **The rule and its exception** (Q45.1, WF-05). Rule UI3.2 is added to
+     `harness/spec/screens.md` with the text the owner was shown under Waiting for the owner, and
+     its `instead` exception to `harness/coverage-exceptions.yaml` with `approved: "2026-12-12"`,
+     the day the owner answered "approved".
+  2. **The icon files.** The owner's approved drawing (`tent.svg`, written by the Blender script
+     `art/blender/tent_icon.py`) is served unchanged as `/favicon.svg`; the PNG fallback
+     `/favicon.png` is the same drawing rasterised at 32 x 32 px with a transparent background.
+     Both live in `public/`, which Vite copies into the client build. Options: a larger PNG
+     (browsers scale it down), a `.ico` file (needs a converter). Why: 32 px is the size tabs use
+     on high-density screens, and the SVG serves every other size.
+  Easy to undo: two static files and two links in `index.html`.
+- **Where:** phase 03 Progress item 7; `harness/spec/screens.md`, `harness/coverage-exceptions.yaml`,
+  `index.html`, `public/`, `art/blender/tent_icon.py`, `e2e/firstPage.spec.ts`.

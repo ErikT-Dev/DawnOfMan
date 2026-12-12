@@ -70,3 +70,5 @@ disagree, this file wins.
     privacy notice (AC4);
   - **the rules page**, made from the rule files of this spec;
   - **the maintenance message** (RM9) and the message for a screen that is too small (UI1.2).
+- **UI3.2** The site's browser tab shows the site's icon, a tent drawn in the game screen's icon
+  style (D11, D14), as an SVG with a PNG fallback.

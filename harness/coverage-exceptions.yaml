@@ -130,3 +130,7 @@
   kind: instead
   how: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design.
   approved: "2026-12-11"
+- rule: UI3.2
+  kind: instead
+  how: "A browser test checks that the page links the SVG icon and the PNG fallback and that both load; the owner confirms the drawing, shown at tab size and larger, with the phase's approval."
+  approved: "2026-12-12"
