@@ -1,8 +1,9 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import * as v from "valibot";
 import { describe, expect, it, vi } from "vitest";
 import { sampleView } from "../hosts/testing/sampleView";
 import { ACTION_ID_SCHEMA } from "../shared/ACTION_ID_SCHEMA";
+import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { GameScreen } from "./GameScreen";
@@ -31,6 +32,20 @@ function showView(rooms: FakeGameRooms, view: PlayerView): void {
   });
 }
 
+function scoutingView(faceDown: ReadonlyArray<HexKey>): PlayerView {
+  const view = sampleView(1);
+  return {
+    ...view,
+    hexes: [...view.hexes, ...faceDown.map((at) => ({ kind: "face_down" as const, at }))],
+  };
+}
+
+function buttonNames(listName: string): ReadonlyArray<string> {
+  return within(screen.getByRole("list", { name: listName }))
+    .getAllByRole("button")
+    .map((button) => button.textContent);
+}
+
 describe("GameScreen", () => {
   it("opens the room's connection with the player's token and says it is connecting", () => {
     const rooms = new FakeGameRooms();
@@ -46,11 +61,22 @@ describe("GameScreen", () => {
     showView(rooms, sampleView(1));
     expect(screen.getByRole("heading", { name: "Round 1" })).toBeDefined();
     expect(screen.getByText("Your turn")).toBeDefined();
-    const tribes = screen.getByRole("list", { name: "Tribes" }).textContent;
+    const tribes = screen.getByRole("list", { name: "Turn order" }).textContent;
     expect(tribes).toBe("Ann (you), blueAction 2Bob, redAction 2");
     expect(screen.getByRole("button", { name: "Human on Hex 2, Forest" })).toBeDefined();
     showView(rooms, { ...sampleView(2), turn: 2 });
     expect(screen.getByText("Bob's turn")).toBeDefined();
+  });
+
+  it("shows the player's Food, Action, Influence and craft, the card row and the event spots", () => {
+    const rooms = new FakeGameRooms();
+    openGame(rooms);
+    showView(rooms, sampleView(1));
+    expect(screen.getByLabelText("Your tribe's stats").textContent).toBe(
+      "Food4 of 6Action2 of 2Influence1 of 1Craft2",
+    );
+    expect(screen.getByRole("list", { name: "Card row" }).textContent).toBe("Card 4Card 7Card 9");
+    expect(screen.getByRole("list", { name: "Event spots" }).textContent).toBe("TaigaBerriesEmpty");
   });
 
   it("moves a unit by keyboard: select it, then a neighbouring hex", () => {
@@ -96,6 +122,70 @@ describe("GameScreen", () => {
     expect(screen.getByRole("button", { name: "Map hex 0,0" }).getAttribute("aria-pressed")).toBe(
       "false",
     );
+  });
+
+  it("scouts by keyboard: the unit, a first and a second face-down hex, then a move onto one", () => {
+    const rooms = new FakeGameRooms();
+    openGame(rooms);
+    showView(rooms, scoutingView(["0,-1", "-1,0", "-2,0"]));
+    fireEvent.click(screen.getByRole("button", { name: "Human on Hex 2, Forest" }));
+    fireEvent.click(screen.getByRole("button", { name: "Scout" }));
+    expect(buttonNames("Turn up first")).toEqual(["Face-down hex 0,-1", "Face-down hex -1,0"]);
+    fireEvent.click(screen.getByRole("button", { name: "Face-down hex -1,0" }));
+    expect(buttonNames("Turn up second")).toEqual(["Face-down hex 0,-1", "Face-down hex -2,0"]);
+    fireEvent.click(screen.getByRole("button", { name: "Face-down hex -2,0" }));
+    expect(buttonNames("Move onto")).toEqual(["Face-down hex -1,0", "Stay where it is"]);
+    fireEvent.click(screen.getByRole("button", { name: "Face-down hex -1,0" }));
+    expect(rooms.room.sentMessages()).toEqual([
+      expect.objectContaining({
+        type: "scout",
+        unit: "0,0",
+        reveal: ["-1,0", "-2,0"],
+        moveTo: "-1,0",
+      }),
+    ]);
+    expect(screen.getByRole("status").textContent).toBe("Scouting.");
+    expect(screen.queryByRole("list", { name: "Move onto" })).toBeNull();
+  });
+
+  it("scouts on the map, turns up one hex when no other lies face down next to it, and stays", () => {
+    const rooms = new FakeGameRooms();
+    openGame(rooms);
+    showView(rooms, scoutingView(["-1,0"]));
+    fireEvent.click(screen.getByRole("button", { name: "Map hex 0,0" }));
+    fireEvent.click(screen.getByRole("button", { name: "Scout" }));
+    fireEvent.click(screen.getByRole("button", { name: "Map hex 1,0" }));
+    expect(buttonNames("Turn up first")).toEqual(["Face-down hex -1,0"]);
+    fireEvent.click(screen.getByRole("button", { name: "Map hex -1,0" }));
+    expect(screen.getByText("Turning up Face-down hex -1,0.")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Stay where it is" }));
+    const [sent] = rooms.room.sentMessages();
+    expect(sent).toEqual(expect.objectContaining({ type: "scout", unit: "0,0", reveal: ["-1,0"] }));
+    expect(sent).not.toHaveProperty("moveTo");
+  });
+
+  it("offers Scout only next to a face-down hex, cancels it, and shows a refused scout in words", () => {
+    const rooms = new FakeGameRooms();
+    openGame(rooms);
+    showView(rooms, sampleView(1));
+    fireEvent.click(screen.getByRole("button", { name: "Human on Hex 2, Forest" }));
+    expect(screen.queryByRole("button", { name: "Scout" })).toBeNull();
+    showView(rooms, scoutingView(["-1,0"]));
+    fireEvent.click(screen.getByRole("button", { name: "Scout" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel scouting" }));
+    expect(screen.getByRole("list", { name: "Move to" })).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Scout" }));
+    fireEvent.click(screen.getByRole("button", { name: "Face-down hex -1,0" }));
+    fireEvent.click(screen.getByRole("button", { name: "Face-down hex -1,0" }));
+    act(() => {
+      rooms.room.deliver({
+        type: "rejected",
+        protocolVersion: PROTOCOL_VERSION,
+        actionId: FIRST_ACTION,
+        reason: "cannot_pay",
+      });
+    });
+    expect(screen.getByRole("alert").textContent).toBe("Your tribe cannot pay the cost of that.");
   });
 
   it("sends End turn and shows a rejection in words until it is dismissed", () => {

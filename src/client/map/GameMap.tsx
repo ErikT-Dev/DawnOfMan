@@ -17,18 +17,14 @@ export function GameMap({ view, selected, onChooseHex }: Props): ReactElement {
         <ambientLight intensity={1.6} />
         <directionalLight position={[300, 1000, 200]} intensity={1.4} />
         <FitScene hexes={view.hexes} tilt={Math.atan2(CAMERA.position[2], CAMERA.position[1])}>
-          {view.hexes.flatMap((hex) =>
-            hex.kind === "face_up"
-              ? [
-                  <HexTile
-                    key={hex.at}
-                    hex={hex}
-                    isSelected={hex.at === selected}
-                    onChoose={onChooseHex}
-                  />,
-                ]
-              : [],
-          )}
+          {view.hexes.map((hex) => (
+            <HexTile
+              key={hex.at}
+              hex={hex}
+              isSelected={hex.at === selected}
+              onChoose={onChooseHex}
+            />
+          ))}
           {view.tribes.flatMap((tribe) =>
             tribe.units.map((unit) => (
               <UnitMarker key={unit.at} seat={tribe.seat} at={unit.at} onChoose={onChooseHex} />

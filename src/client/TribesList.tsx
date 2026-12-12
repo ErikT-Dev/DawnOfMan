@@ -12,7 +12,7 @@ type Props = {
 
 export function TribesList({ view, players }: Props): ReactElement {
   return (
-    <ul className={styles["tribes"]} aria-label="Tribes">
+    <ol className={styles["tribes"]} aria-label="Turn order">
       {view.tribes.map(({ seat, action }) => (
         <li key={seat} className={styles["tribe"]}>
           <span
@@ -27,6 +27,6 @@ export function TribesList({ view, players }: Props): ReactElement {
           <span className={styles["action"]}>Action {action}</span>
         </li>
       ))}
-    </ul>
+    </ol>
   );
 }

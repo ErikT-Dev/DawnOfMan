@@ -347,7 +347,7 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   rather than `undefined`, exactOptionalPropertyTypes); a face-up view hex now has `forage`;
   word the new `REASON_TEXTS` and fix `cannot_pay`'s text, which still says "Action"; the
   e2e "moveAHuman" still fails until 5.1/5.2.
-- [ ] **5.1 The placeholder game screen** (large). On the existing screen (`GameScreen`,
+- [x] **5.1 The placeholder game screen** (large). On the existing screen (`GameScreen`,
   `GameMap`, `UnitControls`, `TribesList`, `TurnBar`): face-down hexes drawn as the island's
   outline in one flat colour (M3.3); a Scout action on the selected unit choosing the first hex,
   the second and an optional move, by mouse and by keyboard (FE-06; lists of buttons like "Move
@@ -356,6 +356,21 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   with colours. The client never decides legality (FE-02): which hexes can be chosen comes from
   the view (face-down neighbours). Rejection texts for the new codes in `REASON_TEXTS`. Unit
   tests with `FakeGameRooms` and `StubGameMap`. Covers M3.3, V1.2 and TB8.2 on the screen.
+  Done: `GameMap` draws every hex, face-down ones in `--colour-hex-face-down` (`hexColourToken`),
+  and they can be clicked. `GameSession` now only picks the screen; `GameBoard` lays it out with
+  `useGameChoices` (selection and the scout plan). With a unit selected, "Scout" shows when a
+  face-down hex lies next to it (`faceDownNeighbours`); `ScoutControls` then lists "Turn up
+  first", "Turn up second" (skipped when no face-down hex lies next to the first) and "Move onto"
+  (the turned-up hexes next to the unit, plus "Stay where it is"), with "Cancel scouting"; the
+  same choices work by clicking the map (`nextScoutStep`, `chooseScoutHex`). `TribeStats` shows
+  Food, Action, Influence and craft; `CardRow` the card numbers; the top bar (`TurnBar`) the 3
+  event spots ("Event spots" list, UI2.3); the tribes list is now an ordered list "Turn order".
+  `REASON_TEXTS` worded for `cannot_pay`, `not_face_down`, `invalid_choice`. Differs from the
+  phase file: nothing.
+  For later items: in the browser, scout with "Your units" (a unit), "Scout", then the buttons of
+  the lists "Turn up first", "Turn up second" (may be absent) and "Move onto" (names
+  "Face-down hex q,r", "Stay where it is"); after an accepted scout with a move the unit's button
+  reads "Human on Hex n, Land". The "Move to" list still lists only face-up neighbours.
 - [ ] **5.2 Browser tests** (large). Extend `e2e/firstPath.spec.ts` (or a new spec importing
   `test` from `e2e/test.ts`, FE-14) with "What the owner can try": a match, a scout by one
   player, the hexes face up in the second window, a move onto a turned-up hex; the leak check on
