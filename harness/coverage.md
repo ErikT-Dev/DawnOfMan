@@ -507,11 +507,12 @@ it by hand.
 | UI2.9 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.10 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 13 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI3.1 | screens (9) | Covered |
+| UI3.2 | – | Checked another way: A browser test checks that the page links the SVG icon and the PNG fallback and that both load; the owner confirms the drawing, shown at tab size and larger, with the phase's approval. *(approved by the owner, 2026-12-12)* |
 
 ## Summary
 
-- Rules: 388
+- Rules: 389
 - Scenarios: 777
 - Gaps: 0
-- Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10
+- Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none
