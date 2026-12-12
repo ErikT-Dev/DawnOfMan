@@ -478,6 +478,7 @@ Finisher (2026-12-12):
 | Builder item 5.1 | 7 | 130,230 | 22 | done |
 | Builder item 5.2 | 26 | 152,303 | 74 | done |
 | Builder items 6 and 7 | 10 | 114,235 | 46 | done |
+| Finisher | 10 | 86,053 | 27 | failed (F1, branch coverage on GitHub) |
 
 ## Report
 
