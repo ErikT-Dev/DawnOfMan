@@ -104,3 +104,11 @@ phase's Builds.
 **Why:** no phase of the plan named a tab icon, so the site went live with the browser's blank
 default, and the owner found the gap after two phases had deployed.
 **Enforced by:** the plan's first site phase · the phase review.
+
+### A docs-only push starts no branch check; do not wait for one (`core`)
+When the branch check's workflow ignores `docs/**`, a push that changes only docs starts no run.
+A helper that pushes docs only takes the last run on the same code (`git diff <run sha> HEAD`
+shows only docs) as the branch check, and starts no background wait for a new run.
+**Why:** the releaser's docs-only push started no check, and its background wait for one kept a
+shell running for over an hour after the phase was deployed, until the owner noticed it.
+**Enforced by:** judgment · `kit/process/phase-helpers.md` "Releaser".
