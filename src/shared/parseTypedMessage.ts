@@ -1,9 +1,8 @@
 import * as v from "valibot";
+import type { MessageRejection } from "./MessageRejection";
 import { PROTOCOL_VERSION } from "./PROTOCOL_VERSION";
 import { readJson } from "./readJson";
 import type { Result } from "./Result";
-
-type MessageRejection = "malformed_message" | "unknown_action" | "wrong_protocol_version";
 
 type MessageGrammar<T> = {
   readonly types: ReadonlyArray<string>;

@@ -615,6 +615,8 @@ fixer B takes F2, F3, F4 and F6 (spec, plan files and shared types).
   "wrong_protocol_version"` is written out in `src/shared/parseTypedMessage.ts`,
   `parseClientMessage.ts`, `parseSiteIntent.ts` and `parseSiteReply.ts` (WF-08). Export it once
   as `MessageRejection` in its own file (TS-11).
+  fixed (2026-12-12): `src/shared/MessageRejection.ts` exports the union once; the four parsers
+  return it.
 - **F7 (suggestion):** `src/server/Room.ts` `connectedAccounts()` returns every open connection's
   account, so a non-member connected to a running room shows as `in_a_match` (Q33.4). Return
   only the match's players.
