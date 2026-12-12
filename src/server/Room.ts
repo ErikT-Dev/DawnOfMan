@@ -75,8 +75,10 @@ export class Room extends DurableObject<Env> {
   }
 
   connectedAccounts(): ReadonlyArray<AccountId> {
-    const accounts = this.ctx.getWebSockets().map((connection) => attachmentOf(connection).account);
-    return [...new Set(accounts)];
+    const players = this.memory?.room.players ?? [];
+    return players
+      .map(({ account }) => account)
+      .filter((account) => this.ctx.getWebSockets(account).length > 0);
   }
 
   override fetch(request: Request): Response {

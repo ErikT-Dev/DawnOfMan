@@ -191,9 +191,10 @@ describe("Room", () => {
     });
   });
 
-  it("lists the accounts that have a connection open", async () => {
+  it("lists the match's players that have a connection open", async () => {
     await startMatch("online");
     await connect("online", ANN);
+    await connect("online", CID);
 
     expect(await env.ROOMS.getByName("online").connectedAccounts()).toEqual([ANN]);
   });
