@@ -139,7 +139,9 @@ Written by the helpers.
 - Q36.1 to Q36.4: the room's message handling `handleRoomMessage(room, raw, accountOf)`: the
   checks in the order token, `not_in_room`, action id, state version, engine; state versions
   from 1, moved by the player's own accepted actions and by changes to their view; rejected
-  results kept in memory only. Options: saving rejections. Shows up in item 4
+  results kept in memory only, so a rejected action resent after the room was reloaded is
+  checked again; RM8.3 in `harness/spec/rooms.md` now says so (review finding F2). Options:
+  saving rejections (a row per rejected message, against DO-03). Shows up in item 4
   (`src/server/handleRoomMessage.ts`).
 - Q36.5, protected change (WF-04): `tools/harness/GAME_DRIVER.ts` now plays game scenarios
   (`given` `players`, `round`, `turn`, `hexes`, `tribes`; steps `move`, `end_turn`, `resync`;

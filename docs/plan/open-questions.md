@@ -929,6 +929,12 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      found in the action log; a rejected action's in a list the room keeps in memory and does
      not save (DO-03: no writes for rejections), so after the room is evicted a resent rejected
      action is checked again. Options: saving rejections (a row written per rejection).
+     Review finding F2 (2026-12-12): this differed from RM8.3, which promised the original
+     result for every resent id, so RM8.3 now says it: only accepted actions are saved, and a
+     rejected action resent after the room was reloaded from storage is checked again like a
+     new action (a `HARNESS:` commit). Saving rejections was not chosen: DO-03 allows writes
+     only for accepted actions, and a hostile client could make the room write a row per
+     message. Tested in `src/server/Room.test.ts`.
   5. **The game driver's message fields.** Each seat connects with a resync when the session
      starts. `protocol_version: old` sends the current version minus 1, `unknown` the current
      plus 1000; `token: forged` an unknown token, `other` another seat's; `state_version: old`

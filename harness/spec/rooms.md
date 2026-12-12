@@ -109,7 +109,9 @@
 - **RM8.2** Every message carries the player's session token. A message with an unknown or forged
   token is rejected with `invalid_token`. A room code is never proof of identity.
 - **RM8.3** Every action carries an action id chosen by the browser. An action with an id the
-  player already used gets the original result again and changes nothing more.
+  player already used gets the original result again and changes nothing more. Only accepted
+  actions are saved: a rejected action resent after the room has been reloaded from storage is
+  checked again like a new action.
 - **RM8.4** Every action carries the player's state version it was based on. A player's state
   version changes only with their own accepted actions and with changes they are allowed to see.
   An action based on an older version is rejected with `stale_state`, and the browser fetches
