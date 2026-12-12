@@ -1,6 +1,6 @@
 # Phase 02: Thin slice
 
-Status: ready to deploy
+Status: done
 
 ## Goal
 
@@ -274,12 +274,14 @@ Written by the helpers.
   invariants, budgets and report section. Reason: the kit's runner takes them only from it.
   Shows up in item 8.
 
+
+All items above approved (2026-12-12).
 ## Waiting for the owner
 
 Written by the starter. Needed only by the deploy at the end of the phase (the live replay
 export); every item goes on without it, with a local value in `.dev.vars`.
 
-1. **The site's secret as the Worker secret `SITE_SECRET`** (RM6.1 now, RM9 and RM10 later;
+1. [x] (done 2026-12-12; `npx wrangler secret list` names it) **The site's secret as the Worker secret `SITE_SECRET`** (RM6.1 now, RM9 and RM10 later;
    Q33.8). The people who run the site give it to export a match's replay, so the owner chooses
    it and keeps it; Claude never sees it. Steps, in a terminal of your own (not Claude Code's `!`
    prompt, since the command asks for the value), in the folder `D:\03. Code\DawnOfMan`:
