@@ -1,10 +1,11 @@
+import type { RoomSql } from "./RoomSql";
 import { createRoomTables } from "./createRoomTables";
 import type { MatchSetup } from "./MatchSetup";
 import { SAVE_SCHEMA_VERSION } from "./SAVE_SCHEMA_VERSION";
 import type { SavedRoomState } from "./SavedRoomState";
 
 export function saveNewMatch(
-  sql: SqlStorage,
+  sql: RoomSql,
   seed: number,
   setup: MatchSetup,
   state: SavedRoomState,

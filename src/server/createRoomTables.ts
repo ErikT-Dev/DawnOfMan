@@ -1,4 +1,5 @@
-export function createRoomTables(sql: SqlStorage): void {
+import type { RoomSql } from "./RoomSql";
+export function createRoomTables(sql: RoomSql): void {
   sql.exec(
     `CREATE TABLE IF NOT EXISTS saved_match (
       id INTEGER PRIMARY KEY CHECK (id = 1),

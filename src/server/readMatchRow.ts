@@ -1,3 +1,4 @@
+import type { RoomSql } from "./RoomSql";
 import * as v from "valibot";
 import type { MatchSetup } from "./MatchSetup";
 import { MATCH_SETUP_SCHEMA } from "./MATCH_SETUP_SCHEMA";
@@ -19,7 +20,7 @@ const MATCH_ROW_SCHEMA = v.object({
   actionCount: v.number(),
 });
 
-export function readMatchRow(sql: SqlStorage): MatchRow {
+export function readMatchRow(sql: RoomSql): MatchRow {
   const row = v.parse(
     MATCH_ROW_SCHEMA,
     sql

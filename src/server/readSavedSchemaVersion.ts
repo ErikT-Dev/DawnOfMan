@@ -1,8 +1,9 @@
+import type { RoomSql } from "./RoomSql";
 import * as v from "valibot";
 
 const VERSION_ROW_SCHEMA = v.object({ schemaVersion: v.number() });
 
-function hasSavedMatchTable(sql: SqlStorage): boolean {
+function hasSavedMatchTable(sql: RoomSql): boolean {
   return (
     sql
       .exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'saved_match'")
@@ -10,7 +11,7 @@ function hasSavedMatchTable(sql: SqlStorage): boolean {
   );
 }
 
-export function readSavedSchemaVersion(sql: SqlStorage): number | null {
+export function readSavedSchemaVersion(sql: RoomSql): number | null {
   if (!hasSavedMatchTable(sql)) {
     return null;
   }

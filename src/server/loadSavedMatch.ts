@@ -1,9 +1,10 @@
+import type { RoomSql } from "./RoomSql";
 import { loggedActionFromRow } from "./loggedActionFromRow";
 import { readMatchRow } from "./readMatchRow";
 import { readSavedSchemaVersion } from "./readSavedSchemaVersion";
 import type { SavedMatch } from "./SavedMatch";
 
-export function loadSavedMatch(sql: SqlStorage): SavedMatch | null {
+export function loadSavedMatch(sql: RoomSql): SavedMatch | null {
   const schemaVersion = readSavedSchemaVersion(sql);
   if (schemaVersion === null) {
     return null;
