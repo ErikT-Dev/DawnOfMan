@@ -451,6 +451,7 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
 | Builder item 4 (resumed after a usage limit) | 12 | 163,023 | 45 | done |
 | Builder item 5.1 | 7 | 130,230 | 22 | done |
 | Builder item 5.2 | 26 | 152,303 | 74 | done |
+| Builder items 6 and 7 | 10 | 114,235 | 46 | done |
 
 ## Report
 
