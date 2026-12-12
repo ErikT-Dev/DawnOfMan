@@ -523,6 +523,7 @@ Fixer groups: one fixer for F1, R1, R2 and R3.
 | Finisher | 10 | 86,053 | 27 | failed (F1, branch coverage on GitHub) |
 | Phase reviewer | 4 | 138,082 | 45 | done (R1 blocker, R2, R3) |
 | Fixer F1, R1, R2, R3 | 15 | 127,047 | 44 | done |
+| Releaser | 10 | 69,317 | 14 | done |
 
 ## Report
 
