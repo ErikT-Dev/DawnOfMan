@@ -1,6 +1,8 @@
+import type { Resource } from "../shared/Resource";
 import type { GivenUnit } from "./GivenUnit";
+import type { Tribe } from "./Tribe";
 
-export type GivenTribe = {
+export type GivenTribe = Partial<Omit<Tribe, "seat" | "units" | "resources">> & {
   readonly units?: ReadonlyArray<GivenUnit>;
-  readonly action?: number;
+  readonly resources?: Readonly<Partial<Record<Resource, number>>>;
 };

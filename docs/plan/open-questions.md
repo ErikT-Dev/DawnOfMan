@@ -1433,3 +1433,45 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   saved data depends on how the starts were found.
 - **Where:** phase 03 Progress item 1.2; `src/rules/START_LAYOUTS.ts`,
   `src/rules/drawStartLayout.ts`, `src/rules/createIsland.ts`, `createIsland.test.ts`.
+
+## Q48. The tribe's board, the turn order draw and the game driver (phase 03, item 2.1)
+
+- **From:** the builder of item 2.1, putting S3.1, TB8.1 and RM1.13 into the engine (2026-12-12).
+- **Questions and solutions:**
+  1. **How the turn order reaches the room.** `createMatch(players, seed)` draws the turn order
+     first from the match's seeded RNG (the island and the decks follow in items 2.2 and 3) and
+     returns it as `turnOrder`, the joining positions of the players in turn order; the room
+     seats the account at each position on seat 1, 2, … in that order (`startRoomMatch`). Seats
+     are the turn order (S1.2), and the colours stay tied to seats (RM1.13); `PLAYER_COLOURS`
+     moved from `src/client/` to `src/shared/` so the engine test of RM1.13's exception can
+     check them. Options: the engine taking the accounts themselves (it would then know
+     accounts, AR-03). Easy to undo.
+  2. **The protocol and save versions rise now.** The view and the saved state gain the
+     tribe's board, so `PROTOCOL_VERSION` and `SAVE_SCHEMA_VERSION` go from 1 to 2 in this
+     change (AR-10 asks for it in the same change). This is the change Q45.2 describes (**hard
+     to undo**, rooms saved by phase 02 close on load); item 3 changes the shapes again before
+     the phase deploys, and needs no second rise, since only deployed versions meet.
+  3. **Given resources are the whole pool.** A scenario's `given` `resources` sets the pool:
+     resources not named are 0 (the Production of T2.1 too). The `then` `resources` shows only
+     the resources the tribe holds, so `resources: {}` means an empty pool. Options: adding the
+     given resources to the starting pool (the foraging scenarios, which spend a given pool down
+     to `{}`, would then be wrong).
+  4. **Tapped units are in the state and the view** (TB8.1, the V1.1 scenario), set only by
+     `given` in this phase. Refusing to move a tapped unit (U3.2, `unit_tapped`) and untapping
+     in the upkeep step (U3.3) come with their scenarios in phase 05.
+  5. **The counts.** The Action count is worked out again every morning from the units (TB4.2,
+     TB4.5), as in phase 02, and kept in the state for the view. The Influence count starts at 1
+     and stays as set until TB4.3's conditions are built; the morning refill of Influence is item
+     4 (T3.2).
+  6. **The locked parts** a tribe can have unlocked are the 10 of AG1.3, written as the card data
+     writes them ("trade", "hex exhaustion", "Warrior", "hex recovery", "settlement", "Leader",
+     "village", "domestication", "city", "crossing the sea").
+  7. **Held cards** are a card number and the names of its discovered techs; until item 2.2 brings
+     the card data into the engine, the names are not checked against `data/cards.yaml`.
+  8. **Not in the view yet:** the upkeep cost (worked out from the level, TB7.4), the exhaustion
+     counters on the map (only the 3 in supply), settlements, traditions, spirit guidance,
+     domestications and what each forage type gives; each comes with the phase that builds it.
+- **Where:** phase 03 Progress item 2.1; `src/rules/createMatch.ts`, `src/rules/TRIBE_START.ts`,
+  `src/rules/tribeFromGiven.ts`, `src/shared/TribeView.ts`, `src/shared/TRIBE_VIEW_SCHEMA.ts`,
+  `src/server/startRoomMatch.ts`, `tools/harness/GIVEN_MATCH_SCHEMA.ts`,
+  `tools/harness/tribesForThen.ts`.

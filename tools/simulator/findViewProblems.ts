@@ -15,11 +15,7 @@ function openInformation(room: RoomMatch, seat: Seat, stateVersion: number): unk
     round: state.round,
     turn: state.turn,
     hexes: faceUp.map(({ at, hex, land }) => ({ at, hex, land })),
-    tribes: state.tribes.map(({ seat: owner, action, units }) => ({
-      seat: owner,
-      action,
-      units: units.map(({ kind, at, movesUsed }) => ({ kind, at, movesUsed })),
-    })),
+    tribes: state.tribes,
   };
 }
 

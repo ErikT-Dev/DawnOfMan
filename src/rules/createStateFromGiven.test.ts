@@ -4,7 +4,11 @@ import { createStateFromGiven } from "./createStateFromGiven";
 
 describe("createStateFromGiven", () => {
   it("makes the starting match of 2 players when nothing is given", () => {
-    expect(createStateFromGiven({})).toEqual(createMatch(2));
+    expect(createStateFromGiven({})).toEqual(createMatch(2, 1).state);
+  });
+
+  it("makes the starting match of the given seed", () => {
+    expect(createStateFromGiven({ players: 3, seed: 9 })).toEqual(createMatch(3, 9).state);
   });
 
   it("uses the given map, and no units for tribes without given units", () => {
@@ -18,32 +22,61 @@ describe("createStateFromGiven", () => {
       { at: "0,0", hex: 2, land: "Forest", isFaceUp: true },
       { at: "1,0", hex: 81, land: "Sea", isFaceUp: false },
     ]);
-    expect(state.tribes).toEqual([
-      { seat: 1, action: 0, units: [] },
-      { seat: 2, action: 0, units: [] },
+    expect(state.tribes.map(({ seat, actionCount, action, units }) => [seat, actionCount, action, units])).toEqual([
+      [1, 0, 0, []],
+      [2, 0, 0, []],
     ]);
   });
 
   it("keeps the start units on the placeholder island for tribes without given units", () => {
     const state = createStateFromGiven({ players: 4, round: 3, turn: 2, tribes: { 1: { action: 1 } } });
-    const start = createMatch(4);
+    const start = createMatch(4, 1).state;
     expect([state.round, state.turn]).toEqual([3, 2]);
     expect(state.tribes[0]).toEqual({ ...start.tribes[0], action: 1 });
     expect(state.tribes.slice(1)).toEqual(start.tribes.slice(1));
   });
 
-  it("gives units their kind and moves used, a Human with no moves used by default", () => {
+  it("gives units their kind, moves used and tapping, an untapped Human with no moves used by default", () => {
     const state = createStateFromGiven({
       hexes: [{ at: "0,0", hex: 2 }],
-      tribes: { 2: { units: [{ at: "0,0" }, { kind: "Leader", at: "1,0", movesUsed: 1 }] } },
+      tribes: {
+        2: { units: [{ at: "0,0" }, { kind: "Leader", at: "1,0", movesUsed: 1, isTapped: true }] },
+      },
     });
-    expect(state.tribes[1]).toEqual({
+    expect(state.tribes[1]).toMatchObject({
       seat: 2,
+      actionCount: 2,
       action: 2,
       units: [
-        { kind: "Human", at: "0,0", movesUsed: 0 },
-        { kind: "Leader", at: "1,0", movesUsed: 1 },
+        { kind: "Human", at: "0,0", movesUsed: 0, isTapped: false },
+        { kind: "Leader", at: "1,0", movesUsed: 1, isTapped: true },
       ],
+    });
+  });
+
+  it("takes the given board values and keeps the starting values of the rest", () => {
+    const state = createStateFromGiven({
+      tribes: {
+        1: {
+          food: 5,
+          resources: { Skill: 2, Culture: 1 },
+          markedBoxes: [1],
+          cards: [{ card: 1, discovered: ["Learning"] }],
+          unlocked: ["crossing the sea"],
+          influenceCount: 3,
+        },
+      },
+    });
+    expect(state.tribes[0]).toMatchObject({
+      food: 5,
+      foodLimit: 6,
+      health: 8,
+      resources: { Opportunity: 0, Skill: 2, Culture: 1, Morale: 0, Production: 0, Idea: 0, Birth: 0 },
+      markedBoxes: [1],
+      cards: [{ card: 1, discovered: ["Learning"] }],
+      unlocked: ["crossing the sea"],
+      influenceCount: 3,
+      influence: 3,
     });
   });
 

@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import { HEX_KEY_SCHEMA } from "../shared/HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "../shared/LAND_TYPES";
-import { UNIT_KINDS } from "../shared/UNIT_KINDS";
+import { TRIBE_VIEW_SCHEMA } from "../shared/TRIBE_VIEW_SCHEMA";
 import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
 import type { SavedRoomState } from "./SavedRoomState";
 import { SEAT_SCHEMA } from "./SEAT_SCHEMA";
@@ -19,15 +19,7 @@ const GAME_STATE_SCHEMA = v.object({
       isFaceUp: v.boolean(),
     }),
   ),
-  tribes: v.array(
-    v.object({
-      seat: SEAT_SCHEMA,
-      action: v.number(),
-      units: v.array(
-        v.object({ kind: v.picklist(UNIT_KINDS), at: HEX_KEY_SCHEMA, movesUsed: COUNT_SCHEMA }),
-      ),
-    }),
-  ),
+  tribes: v.array(TRIBE_VIEW_SCHEMA),
 });
 
 export const SAVED_ROOM_STATE_SCHEMA: v.GenericSchema<unknown, SavedRoomState> = v.object({

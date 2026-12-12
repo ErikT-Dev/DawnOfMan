@@ -1,11 +1,15 @@
 import { SEATS } from "../shared/SEATS";
 import type { Seat } from "../shared/Seat";
-import type { GameState } from "./GameState";
+import { actionCountOf } from "./actionCountOf";
+import { createSeededRng } from "./createSeededRng";
 import { HEXES } from "./HEXES";
 import type { MapHex } from "./MapHex";
+import type { MatchStart } from "./MatchStart";
 import { PLACEHOLDER_ISLAND } from "./PLACEHOLDER_ISLAND";
 import { PLACEHOLDER_START_HEXES } from "./PLACEHOLDER_START_HEXES";
 import type { PlayerCount } from "./PlayerCount";
+import { shuffled } from "./shuffled";
+import { TRIBE_START } from "./TRIBE_START";
 import type { Tribe } from "./Tribe";
 
 function placeholderHexes(): ReadonlyArray<MapHex> {
@@ -23,15 +27,22 @@ function startingTribe(seat: Seat): Tribe {
     kind: "Human" as const,
     at,
     movesUsed: 0,
+    isTapped: false,
   }));
-  return { seat, action: units.length, units };
+  const actionCount = actionCountOf({ units });
+  return { ...TRIBE_START, seat, units, actionCount, action: actionCount };
 }
 
-export function createMatch(players: PlayerCount): GameState {
+export function createMatch(players: PlayerCount, seed: number): MatchStart {
+  const rng = createSeededRng(seed);
+  const turnOrder = shuffled([...Array(players).keys()], rng);
   return {
-    round: 1,
-    turn: 1,
-    hexes: placeholderHexes(),
-    tribes: SEATS.slice(0, players).map(startingTribe),
+    state: {
+      round: 1,
+      turn: 1,
+      hexes: placeholderHexes(),
+      tribes: SEATS.slice(0, players).map(startingTribe),
+    },
+    turnOrder,
   };
 }

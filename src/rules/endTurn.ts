@@ -3,9 +3,11 @@ import type { GameState } from "./GameState";
 import type { Tribe } from "./Tribe";
 
 function morning(tribe: Tribe): Tribe {
+  const actionCount = actionCountOf(tribe);
   return {
     ...tribe,
-    action: actionCountOf(tribe),
+    actionCount,
+    action: actionCount,
     units: tribe.units.map((unit) => ({ ...unit, movesUsed: 0 })),
   };
 }

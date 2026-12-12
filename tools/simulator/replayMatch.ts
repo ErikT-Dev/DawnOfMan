@@ -7,6 +7,7 @@ import type { MatchSetup } from "../../src/server/MatchSetup.ts";
 import type { Result } from "../../src/shared/Result.ts";
 
 export function replayMatch(
+  seed: number,
   setup: MatchSetup,
   actionLog: ReadonlyArray<LoggedAction>,
 ): Result<GameState, string> {
@@ -14,7 +15,7 @@ export function replayMatch(
   if (players === undefined) {
     return { ok: false, error: `the setup has ${String(setup.seats.length)} seats` };
   }
-  let state = createMatch(players);
+  let { state } = createMatch(players, seed);
   for (const [position, { action }] of actionLog.entries()) {
     const result = apply(state, action);
     if (!result.ok) {

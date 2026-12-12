@@ -5,6 +5,7 @@ import type { PlayerCount } from "./PlayerCount";
 
 export type GivenMatch = {
   readonly players?: PlayerCount;
+  readonly seed?: number;
   readonly round?: number;
   readonly turn?: Seat;
   readonly hexes?: ReadonlyArray<GivenHex>;

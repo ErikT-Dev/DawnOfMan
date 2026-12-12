@@ -52,7 +52,7 @@ describe("apply a move", () => {
   it("moves a unit to a neighbouring hex for 1 Action and uses its move", () => {
     const tribe = moved(stateWith(), "0,0", "1,0").tribes[0];
     expect(tribe?.action).toBe(1);
-    expect(tribe?.units[0]).toEqual({ kind: "Human", at: "1,0", movesUsed: 1 });
+    expect(tribe?.units[0]).toEqual({ kind: "Human", at: "1,0", movesUsed: 1, isTapped: false });
   });
 
   it("leaves the state it was given unchanged", () => {
@@ -86,7 +86,7 @@ describe("apply a move", () => {
     const state = stateWith({ 1: { units: [{ kind: "Leader", at: "0,0" }, { at: "-1,0" }] } });
     const tribe = moved(moved(state, "0,0", "1,0"), "1,0", "2,0").tribes[0];
     expect(tribe?.action).toBe(0);
-    expect(tribe?.units[0]).toEqual({ kind: "Leader", at: "2,0", movesUsed: 2 });
+    expect(tribe?.units[0]).toEqual({ kind: "Leader", at: "2,0", movesUsed: 2, isTapped: false });
   });
 
   it("rejects a move the tribe cannot pay for", () => {
@@ -108,10 +108,11 @@ describe("apply an end of turn", () => {
     const next = endedTurn(state);
     expect(next.turn).toBe(2);
     expect(next.round).toBe(1);
-    expect(next.tribes[1]).toEqual({
+    expect(next.tribes[1]).toMatchObject({
       seat: 2,
+      actionCount: 1,
       action: 1,
-      units: [{ kind: "Human", at: "3,0", movesUsed: 0 }],
+      units: [{ kind: "Human", at: "3,0", movesUsed: 0, isTapped: false }],
     });
   });
 

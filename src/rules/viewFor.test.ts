@@ -12,7 +12,14 @@ const STATE = createStateFromGiven({
   ],
   tribes: {
     1: { units: [{ at: "0,0", movesUsed: 1 }], action: 0 },
-    2: { units: [{ kind: "Leader", at: "3,0" }] },
+    2: {
+      units: [{ kind: "Leader", at: "3,0", isTapped: true }],
+      food: 5,
+      resources: { Skill: 2 },
+      markedBoxes: [1, 3],
+      cards: [{ card: 1, discovered: ["Learning"] }],
+      unlocked: ["trade"],
+    },
   },
 });
 
@@ -22,13 +29,13 @@ describe("viewFor", () => {
     expect([view.seat, view.stateVersion, view.round, view.turn]).toEqual([1, 7, 2, 2]);
   });
 
-  it("shows every player every tribe and every unit", () => {
-    const expected = [
-      { seat: 1, action: 0, units: [{ kind: "Human", at: "0,0", movesUsed: 1 }] },
-      { seat: 2, action: 1, units: [{ kind: "Leader", at: "3,0", movesUsed: 0 }] },
-    ];
+  it("shows every player the whole board of every tribe", () => {
+    const expected = STATE.tribes;
     expect(viewFor(STATE, 1, 0).tribes).toEqual(expected);
     expect(viewFor(STATE, 2, 0).tribes).toEqual(expected);
+    expect(viewFor(STATE, 2, 0).tribes[0]?.units).toEqual([
+      { kind: "Human", at: "0,0", movesUsed: 1, isTapped: false },
+    ]);
   });
 
   it("shows face-up hexes with their number and land type and leaves out face-down hexes", () => {

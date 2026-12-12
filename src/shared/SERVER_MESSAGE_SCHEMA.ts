@@ -5,15 +5,9 @@ import { LAND_TYPES } from "./LAND_TYPES";
 import { REJECTED_MESSAGE_SCHEMA } from "./REJECTED_MESSAGE_SCHEMA";
 import { SEATS } from "./SEATS";
 import type { ServerMessage } from "./ServerMessage";
-import { UNIT_KINDS } from "./UNIT_KINDS";
+import { TRIBE_VIEW_SCHEMA } from "./TRIBE_VIEW_SCHEMA";
 
 const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
-
-const UNIT_VIEW_SCHEMA = v.object({
-  kind: v.picklist(UNIT_KINDS),
-  at: HEX_KEY_SCHEMA,
-  movesUsed: COUNT_SCHEMA,
-});
 
 const PLAYER_VIEW_SCHEMA = v.object({
   seat: v.picklist(SEATS),
@@ -21,9 +15,7 @@ const PLAYER_VIEW_SCHEMA = v.object({
   round: COUNT_SCHEMA,
   turn: v.picklist(SEATS),
   hexes: v.array(v.object({ at: HEX_KEY_SCHEMA, hex: COUNT_SCHEMA, land: v.picklist(LAND_TYPES) })),
-  tribes: v.array(
-    v.object({ seat: v.picklist(SEATS), action: COUNT_SCHEMA, units: v.array(UNIT_VIEW_SCHEMA) }),
-  ),
+  tribes: v.array(TRIBE_VIEW_SCHEMA),
 });
 
 export const SERVER_MESSAGE_SCHEMA: v.GenericSchema<unknown, ServerMessage> = v.variant("type", [

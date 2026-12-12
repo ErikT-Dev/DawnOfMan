@@ -13,7 +13,7 @@ export function findSaveProblems(sql: RoomSql, room: RoomMatch): ReadonlyArray<I
   const loads = isDeepStrictEqual(saved.state, { game: room.state, players: room.players })
     ? []
     : [{ id: "saved-state-loads", problem: "the saved match loads into a different state" }];
-  const replayed = replayMatch(saved.setup, saved.actionLog);
+  const replayed = replayMatch(saved.seed, saved.setup, saved.actionLog);
   if (!replayed.ok) {
     return [...loads, { id: "replay-is-exact", problem: `the replay fails: ${replayed.error}` }];
   }

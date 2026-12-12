@@ -5,4 +5,5 @@ export type Unit = {
   readonly kind: UnitKind;
   readonly at: HexKey;
   readonly movesUsed: number;
+  readonly isTapped: boolean;
 };

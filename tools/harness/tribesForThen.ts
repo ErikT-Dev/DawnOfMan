@@ -1,4 +1,5 @@
 import { isRecord } from "../../kit/tools/harness-check/isRecord.ts";
+import type { ResourcePool } from "../../src/shared/ResourcePool.ts";
 import type { TribeView } from "../../src/shared/TribeView.ts";
 
 function unitsForThen(tribe: TribeView, expected: unknown): ReadonlyArray<unknown> {
@@ -8,19 +9,47 @@ function unitsForThen(tribe: TribeView, expected: unknown): ReadonlyArray<unknow
     const unit = tribe.units.find((candidate) => candidate.at === at);
     return unit === undefined
       ? undefined
-      : { kind: unit.kind, at: unit.at, moves_used: unit.movesUsed };
+      : { kind: unit.kind, at: unit.at, moves_used: unit.movesUsed, tapped: unit.isTapped };
   });
 }
 
+function resourcesHeld(resources: ResourcePool): Readonly<Record<string, number>> {
+  return Object.fromEntries(Object.entries(resources).filter(([, count]) => count > 0));
+}
+
+function tribeValuesForThen(tribe: TribeView): Readonly<Record<string, unknown>> {
+  return {
+    action: tribe.action,
+    action_count: tribe.actionCount,
+    influence: tribe.influence,
+    influence_count: tribe.influenceCount,
+    food: tribe.food,
+    food_limit: tribe.foodLimit,
+    health: tribe.health,
+    health_limit: tribe.healthLimit,
+    resources: resourcesHeld(tribe.resources),
+    resource_limit: tribe.resourceLimit,
+    strength: tribe.strength,
+    upkeep_level: tribe.upkeepLevel,
+    experience: tribe.experience,
+    marked_boxes: tribe.markedBoxes,
+    craft: tribe.craft,
+    victory_points: tribe.victoryPoints,
+    age: tribe.age,
+    cards: tribe.cards,
+    unlocked: tribe.unlocked,
+  };
+}
+
 function tribeFieldForThen(tribe: TribeView, field: string, expected: unknown): unknown {
-  switch (field) {
-    case "units":
-      return unitsForThen(tribe, expected);
-    case "action":
-      return tribe.action;
-    default:
-      throw new Error(`the game driver does not handle then tribes.${field} yet`);
+  if (field === "units") {
+    return unitsForThen(tribe, expected);
   }
+  const values = tribeValuesForThen(tribe);
+  if (!(field in values)) {
+    throw new Error(`the game driver does not handle then tribes.${field} yet`);
+  }
+  return values[field];
 }
 
 export function tribesForThen(

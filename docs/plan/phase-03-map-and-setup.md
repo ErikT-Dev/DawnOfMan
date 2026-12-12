@@ -108,6 +108,16 @@ Written by the helpers.
   for 4), turned and mirrored at random per match; "the same list of numbers" is read strictly
   (per start hex, which also meets the looser reading). Options: the looser reading (more
   layouts for 3 players), a search on each island. Shows up in item 1.2 (`START_LAYOUTS.ts`).
+- Q48: the tribe's board and the turn order (item 2.1): `createMatch(players, seed)` draws the
+  turn order and returns it to the room, which seats the accounts in that order; colours stay
+  tied to seats (`PLAYER_COLOURS` moved to `src/shared/`). `PROTOCOL_VERSION` and
+  `SAVE_SCHEMA_VERSION` rise to 2 in this item (the change of Q45.2, **hard to undo**). A given
+  `resources` is the whole pool; tapped units are in the state and view, refused moves come in
+  05. Options: in Q48. Shows up in item 2.1.
+- Protected (WF-04), item 2.1: the game driver's files `tools/harness/GAME_DRIVER.ts` (given
+  `seed`), `GIVEN_MATCH_SCHEMA.ts` (the tribe's board values, `tapped`, `seed`),
+  `tribesForThen.ts` (then the tribe's board values) and `unhandledGameGivenValues.ts` (the new
+  given fields), so the setup and visibility scenarios can run. No check was loosened.
 
 ## Waiting for the owner
 
@@ -184,7 +194,7 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   about 6 s to build and 1 s to check (the test's own hex helpers are cached). For later items:
   item 3 places the [Human]s on `startHexes` (seat order is the layout's; the turn order draw of
   2.1 decides which seat plays first) and calls `createIsland` with the match's player count.
-- [ ] **2.1 Setup: the tribe's starting values and board, and the turn order** (large). The
+- [x] **2.1 Setup: the tribe's starting values and board, and the turn order** (large). The
   tribe in the state gets every value of S3.1 (Food 3 and limit 6, Health 8 and limit 8,
   resource pool with 1 Production and limit 6 (T2.1), Action count 2, Influence count 1 and the
   Influence left, Strength 0, upkeep level 0, experience 0, craft 0, 3 exhaustion counters,
@@ -202,6 +212,22 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   scenario of `setup.yaml` except the deck one (2.2), "Every player sees the whole board of
   every other tribe" (`visibility.yaml`). Until item 3, `createMatch` keeps the placeholder
   island.
+  Done: `createMatch(players, seed)` returns `{ state, turnOrder }` (`MatchStart`): the turn
+  order is drawn first from `createSeededRng(seed)` with `shuffled`; `startRoomMatch` seats
+  `accounts[turnOrder[i]]` on seat i + 1. `Tribe` is `TribeView` with engine units; starting
+  values in `TRIBE_START` (S3.1); `tribeFromGiven` applies `given`; `viewFor` shows the whole
+  tribe; `TRIBE_VIEW_SCHEMA` (shared) checks the view and the saved state. Units have
+  `isTapped`. `PROTOCOL_VERSION` and `SAVE_SCHEMA_VERSION` are 2 (Q48.2). Engine tests: every
+  turn order occurs over 400 seeds for 2, 3 and 4 players, colours follow seats (RM1.13's
+  exception). The driver takes `given.seed`; the replay check (`replayMatch`) now takes the
+  seed. Differs from the phase file: nothing.
+  For later items: `createMatch` draws from one `rng` in the order turn order, then island and
+  decks (2.2 and 3 continue the same `rng` after `shuffled`); do not raise `PROTOCOL_VERSION`
+  or `SAVE_SCHEMA_VERSION` again in this phase (Q48.2); 2.2 should check held cards' tech names
+  against its card data (Q48.7); test views use `sampleTribe` (`src/shared/testing/`); the
+  driver's then `tribes` fields are listed in `tribesForThen.ts` and the given ones in
+  `GIVEN_MATCH_SCHEMA.ts` and `unhandledGameGivenValues.ts`. The morning still refills only
+  Action (Influence is item 4).
 - [ ] **2.2 Setup: decks, card row and event spots** (large). From `harness/spec/data/cards.yaml`
   (152 cards): 7 age decks each shuffled on its own, the age 0 deck in play, its top 3 face up as
   the card row (S4.1, S4.2); the 24 event cards of E2.1 (5 Empty) shuffled, the top 3 in the 3

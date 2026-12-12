@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import type { PlayerView } from "../shared/PlayerView";
 import styles from "./GameScreen.module.css";
-import { PLAYER_COLOURS } from "./PLAYER_COLOURS";
+import { PLAYER_COLOURS } from "../shared/PLAYER_COLOURS";
 import { playerColourToken } from "./playerColourToken";
 import { playerName } from "./playerName";
 

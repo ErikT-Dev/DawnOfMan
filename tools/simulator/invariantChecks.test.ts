@@ -48,7 +48,7 @@ function heldViewsOf(room: RoomMatch): Map<Seat, PlayerView> {
 
 describe("the simulator's invariant checks", () => {
   it("find nothing wrong in a match as it starts", () => {
-    const room = roomOf(createMatch(3));
+    const room = roomOf(createMatch(3, 1).state);
     expect([
       ...findStateProblems(room.state),
       ...findViewProblems(room, heldViewsOf(room)),
@@ -69,8 +69,8 @@ describe("the simulator's invariant checks", () => {
         {
           ...second,
           units: [
-            { kind: "Human", at: "0,0", movesUsed: 0 },
-            { kind: "Human", at: "1,0", movesUsed: 0 },
+            { kind: "Human", at: "0,0", movesUsed: 0, isTapped: false },
+            { kind: "Human", at: "1,0", movesUsed: 0, isTapped: false },
           ],
         },
       ],
@@ -116,7 +116,7 @@ describe("the simulator's invariant checks", () => {
   });
 
   it("find a view that no longer matches the match", () => {
-    const room = roomOf(createMatch(2));
+    const room = roomOf(createMatch(2, 1).state);
     const views = heldViewsOf(room);
     const moved = { ...room, state: { ...room.state, round: 2 } };
     expect(idsOf(findViewProblems(moved, views))).toEqual([
@@ -130,7 +130,7 @@ describe("the simulator's invariant checks", () => {
   });
 
   it("find a rejected step that changed the match and a state version moved without a change", () => {
-    const room = roomOf(createMatch(2));
+    const room = roomOf(createMatch(2, 1).state);
     const changed = { ...room, state: { ...room.state, round: 2 } };
     const bumped = {
       ...room,
@@ -147,7 +147,7 @@ describe("the simulator's invariant checks", () => {
 
   it("find a saved match that loads or replays into another state", () => {
     const storage = createMemoryRoomStorage();
-    expect(idsOf(findSaveProblems(storage.sql, roomOf(createMatch(2))))).toEqual([
+    expect(idsOf(findSaveProblems(storage.sql, roomOf(createMatch(2, 1).state)))).toEqual([
       "saved-state-loads",
     ]);
     const accounts = ["a", "b"].map((name) => v.parse(ACCOUNT_ID_SCHEMA, name));

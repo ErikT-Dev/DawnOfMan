@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseServerMessage } from "./parseServerMessage";
 import { PROTOCOL_VERSION } from "./PROTOCOL_VERSION";
+import { sampleTribe } from "./testing/sampleTribe";
 
 const VIEW = {
   seat: 1,
@@ -11,10 +12,7 @@ const VIEW = {
     { at: "0,0", hex: 2, land: "Forest" },
     { at: "1,0", hex: 12, land: "Mountain Belt" },
   ],
-  tribes: [
-    { seat: 1, action: 1, units: [{ kind: "Human", at: "0,0", movesUsed: 1 }] },
-    { seat: 2, action: 2, units: [] },
-  ],
+  tribes: [sampleTribe(1, ["0,0"], { action: 1 }), sampleTribe(2, [])],
 };
 
 function parse(message: unknown): ReturnType<typeof parseServerMessage> {

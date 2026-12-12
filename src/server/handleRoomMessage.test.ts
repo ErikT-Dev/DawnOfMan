@@ -23,7 +23,7 @@ function accountOf(token: string): AccountId | null {
 }
 
 function newRoom(): RoomMatch {
-  return createRoomMatch(createMatch(2), [
+  return createRoomMatch(createMatch(2, 1).state, [
     { seat: 1, account: ANN },
     { seat: 2, account: BOB },
   ]);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PlayerView } from "../shared/PlayerView";
 import { chooseRandomIntent } from "./chooseRandomIntent";
+import { sampleTribe } from "../shared/testing/sampleTribe";
 
 const VIEW: PlayerView = {
   seat: 1,
@@ -12,10 +13,7 @@ const VIEW: PlayerView = {
     { at: "1,0", hex: 3, land: "Forest" },
     { at: "5,5", hex: 4, land: "Taiga" },
   ],
-  tribes: [
-    { seat: 1, action: 2, units: [{ kind: "Human", at: "0,0", movesUsed: 0 }] },
-    { seat: 2, action: 2, units: [{ kind: "Human", at: "5,5", movesUsed: 0 }] },
-  ],
+  tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, ["5,5"])],
 };
 
 function randomOf(values: ReadonlyArray<number>): () => number {

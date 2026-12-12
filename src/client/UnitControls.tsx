@@ -6,7 +6,7 @@ import styles from "./GameScreen.module.css";
 import { hexName } from "./hexName";
 import { hexNeighbours } from "./hexNeighbours";
 import { myUnits } from "./myUnits";
-import { PLAYER_COLOURS } from "./PLAYER_COLOURS";
+import { PLAYER_COLOURS } from "../shared/PLAYER_COLOURS";
 import { unitOnHex } from "./unitOnHex";
 
 type Props = {
