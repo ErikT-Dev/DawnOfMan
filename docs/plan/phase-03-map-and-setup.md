@@ -1,6 +1,6 @@
 # Phase 03: Map and setup
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -526,4 +526,12 @@ Fixer groups: one fixer for F1, R1, R2 and R3.
 
 ## Report
 
-Written by the releaser.
+**Built.** The island maker (84 hexes, land pockets, Mountain Belt, Sea bays, ring of sea, start hexes for 2, 3 and 4 players); setup from the match seed (turn order, colours, tribes' starting values, 7 age decks, card row, event deck and spots); face-down hexes in the state and in `viewFor`; scouting (U6) with its costs; the placeholder game screen showing face-down hexes, Scout, the tribe's values, card row, event spots and turn order; rooms of 3 and 4 players; the tent tab icon (SVG with PNG fallback).
+
+**To try.** As in "What the owner can try": create rooms for 2, 3 and 4 players, scout, view from a second player, check the developer tools for hidden hexes, look at the tab icon (`docs/design/tab-icon.png`).
+
+**Differences from the phase file.** None in scope; scouting is 2 hexes until techs in phase 06 (Q45.4). The saved format and protocol version rose (Q45.2, hard to undo).
+
+**Decisions.** Q45 to Q53 and the protected-file changes listed under For the owner's approval.
+
+**Review.** R1 (blocker, view hex order leaked face-down hexes): fixed by listing hexes by place, with leak check and engine test (Q53). R2 and R3 (Known gaps wording): fixed. F1 (branch coverage 89.45% on GitHub): fixed by engine tests reaching the branches without the server tests. Local `npm run check` and `npm run harness:phase-end` pass.
