@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { parseServerMessage } from "./parseServerMessage";
 import { PROTOCOL_VERSION } from "./PROTOCOL_VERSION";
+import { sampleCardsView } from "./testing/sampleCardsView";
+import { sampleTribe } from "./testing/sampleTribe";
 
 const VIEW = {
   seat: 1,
@@ -8,13 +10,12 @@ const VIEW = {
   round: 1,
   turn: 2,
   hexes: [
-    { at: "0,0", hex: 2, land: "Forest" },
-    { at: "1,0", hex: 12, land: "Mountain Belt" },
+    { kind: "face_up", at: "0,0", hex: 2, land: "Forest", forage: "Food" },
+    { kind: "face_up", at: "1,0", hex: 12, land: "Mountain Belt", forage: "Food" },
+    { kind: "face_down", at: "2,0" },
   ],
-  tribes: [
-    { seat: 1, action: 1, units: [{ kind: "Human", at: "0,0", movesUsed: 1 }] },
-    { seat: 2, action: 2, units: [] },
-  ],
+  tribes: [sampleTribe(1, ["0,0"], { action: 1 }), sampleTribe(2, [])],
+  ...sampleCardsView(),
 };
 
 function parse(message: unknown): ReturnType<typeof parseServerMessage> {
@@ -35,6 +36,14 @@ describe("parseServerMessage", () => {
       },
     ];
     expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
+  });
+
+  it("rejects a hex view of no known kind as malformed", () => {
+    const view = { ...VIEW, hexes: [{ at: "0,0", hex: 2, land: "Forest", forage: "Food" }] };
+    expect(parse({ type: "view", protocolVersion: PROTOCOL_VERSION, view })).toEqual({
+      ok: false,
+      error: "malformed_message",
+    });
   });
 
   it("rejects text that is not JSON as malformed", () => {

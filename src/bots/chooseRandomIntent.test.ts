@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { PlayerView } from "../shared/PlayerView";
 import { chooseRandomIntent } from "./chooseRandomIntent";
+import { sampleCardsView } from "../shared/testing/sampleCardsView";
+import { sampleTribe } from "../shared/testing/sampleTribe";
 
 const VIEW: PlayerView = {
   seat: 1,
@@ -8,14 +10,17 @@ const VIEW: PlayerView = {
   round: 1,
   turn: 1,
   hexes: [
-    { at: "0,0", hex: 2, land: "Meadows" },
-    { at: "1,0", hex: 3, land: "Forest" },
-    { at: "5,5", hex: 4, land: "Taiga" },
+    { kind: "face_up", at: "0,0", hex: 2, land: "Meadows", forage: "Food" },
+    { kind: "face_up", at: "1,0", hex: 3, land: "Forest", forage: "Skill" },
+    { kind: "face_up", at: "5,5", hex: 4, land: "Taiga", forage: "Food" },
   ],
-  tribes: [
-    { seat: 1, action: 2, units: [{ kind: "Human", at: "0,0", movesUsed: 0 }] },
-    { seat: 2, action: 2, units: [{ kind: "Human", at: "5,5", movesUsed: 0 }] },
-  ],
+  tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, ["5,5"])],
+  ...sampleCardsView(),
+};
+
+const UNEXPLORED: PlayerView = {
+  ...VIEW,
+  hexes: VIEW.hexes.map((hex) => (hex.at === "1,0" ? { kind: "face_down", at: hex.at } : hex)),
 };
 
 function randomOf(values: ReadonlyArray<number>): () => number {
@@ -59,5 +64,34 @@ describe("chooseRandomIntent", () => {
   it("ends the turn when no neighbouring hex is on the map", () => {
     const alone = { ...VIEW, hexes: VIEW.hexes.filter((hex) => hex.at !== "1,0") };
     expect(chooseRandomIntent(alone, randomOf([0, 0.9, 0]))).toEqual({ type: "end_turn" });
+  });
+
+  it("scouts from a unit next to a face-down hex and moves onto the first hex", () => {
+    expect(chooseRandomIntent(UNEXPLORED, randomOf([0, 0.9, 0]))).toEqual({
+      type: "scout",
+      unit: "0,0",
+      reveal: ["1,0"],
+      moveTo: "1,0",
+    });
+  });
+
+  it("turns up a second face-down hex next to the first one and may stay", () => {
+    const deeper: PlayerView = {
+      ...UNEXPLORED,
+      hexes: [...UNEXPLORED.hexes, { kind: "face_down", at: "2,0" }],
+    };
+    expect(chooseRandomIntent(deeper, randomOf([0, 0.9, 0, 0, 0.9, 0.9]))).toEqual({
+      type: "scout",
+      unit: "0,0",
+      reveal: ["1,0", "2,0"],
+    });
+  });
+
+  it("ends the turn when every neighbouring hex is face down and its tribe has no Food", () => {
+    const hungry = {
+      ...UNEXPLORED,
+      tribes: UNEXPLORED.tribes.map((tribe) => ({ ...tribe, food: 0 })),
+    };
+    expect(chooseRandomIntent(hungry, randomOf([0, 0.9, 0]))).toEqual({ type: "end_turn" });
   });
 });

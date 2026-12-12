@@ -1,4 +1,6 @@
 import type { PlayerView } from "../../shared/PlayerView";
+import { sampleCardsView } from "../../shared/testing/sampleCardsView";
+import { sampleTribe } from "../../shared/testing/sampleTribe";
 
 export function sampleView(stateVersion: number): PlayerView {
   return {
@@ -7,12 +9,10 @@ export function sampleView(stateVersion: number): PlayerView {
     round: 1,
     turn: 1,
     hexes: [
-      { at: "0,0", hex: 2, land: "Forest" },
-      { at: "1,0", hex: 12, land: "Meadows" },
+      { kind: "face_up", at: "0,0", hex: 2, land: "Forest", forage: "Food" },
+      { kind: "face_up", at: "1,0", hex: 12, land: "Meadows", forage: "Food" },
     ],
-    tribes: [
-      { seat: 1, action: 2, units: [{ kind: "Human", at: "0,0", movesUsed: 0 }] },
-      { seat: 2, action: 2, units: [] },
-    ],
+    tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, [])],
+    ...sampleCardsView(),
   };
 }

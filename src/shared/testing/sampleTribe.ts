@@ -1,0 +1,44 @@
+import type { HexKey } from "../HexKey";
+import type { Seat } from "../Seat";
+import type { TribeView } from "../TribeView";
+
+export function sampleTribe(
+  seat: Seat,
+  unitPlaces: ReadonlyArray<HexKey>,
+  overrides: Partial<TribeView> = {},
+): TribeView {
+  return {
+    seat,
+    units: unitPlaces.map((at) => ({ kind: "Human", at, movesUsed: 0, isTapped: false })),
+    actionCount: 2,
+    action: 2,
+    influenceCount: 1,
+    influence: 1,
+    resources: {
+      Opportunity: 1,
+      Skill: 0,
+      Culture: 2,
+      Morale: 0,
+      Production: 1,
+      Idea: 0,
+      Birth: 0,
+    },
+    resourceLimit: 6,
+    food: 4,
+    foodLimit: 6,
+    health: 7,
+    healthLimit: 8,
+    markedBoxes: [],
+    cards: [],
+    unlocked: [],
+    experience: 1,
+    craft: 2,
+    strength: 0,
+    upkeepLevel: 0,
+    victoryPoints: 0,
+    age: 0,
+    exhaustionCounters: 3,
+    homeTerrain: null,
+    ...overrides,
+  };
+}

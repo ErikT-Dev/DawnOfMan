@@ -15,6 +15,8 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
   switch (step.action) {
     case "move":
       return { ...envelope, from: step.from, to: step.to };
+    case "scout":
+      return { ...envelope, unit: step.unit, reveal: step.reveal, moveTo: step.move_to };
     case "end_turn":
       return envelope;
     case "resync":

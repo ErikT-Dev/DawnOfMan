@@ -1,0 +1,26 @@
+import type { AgeCard } from "./AgeCard";
+
+export const AGE_1_CARDS: ReadonlyArray<AgeCard> = [
+  { card: 16, techs: ["Gathering", "Container", "Plant Matter"] },
+  { card: 17, techs: ["Planning", "Reasoning", "Counting"] },
+  { card: 18, techs: ["Oral Lore", "Myths", "Mysticism"] },
+  { card: 19, techs: ["Elder Consult", "Egalitarianism", "Morality"] },
+  { card: 23, techs: ["Blowpipe", "Poison Tips", "Herbal Mixture"] },
+  { card: 25, techs: ["Fire Control", "Fire Cult", "Fire"] },
+  { card: 26, techs: ["Spirit World", "Afterlife", "Grief"] },
+  { card: 28, techs: ["Mythology", "Symbols", "Art"] },
+  { card: 32, techs: ["Warriors", "Club", "Weapons"] },
+  { card: 33, techs: ["Drying Food", "Preservative", "Storage Pit"] },
+  { card: 38, techs: ["Music", "Flute", "Singing"] },
+  { card: 42, techs: ["Fire Hardening", "Roasting", "Cooking Food"] },
+  { card: 43, techs: ["Sewing", "Awl", "Bone Tools"] },
+  { card: 48, techs: ["Flint Mine", "Mining", "Flakes"] },
+  { card: 53, techs: ["Melee Assault", "Ambush", "Catching Animals"] },
+  { card: 56, techs: ["Shaman Drum", "Percussions", "Rhythm"] },
+  { card: 63, techs: ["Trading", "Silent Barter", "Value System"] },
+  { card: 67, techs: ["Portable Water", "Gourd Container", "Rain Collecting"] },
+  { card: 68, techs: ["Raft", "Log Bridge", "Water Crossing"] },
+  { card: 69, techs: ["Cave Settling", "Rock Shelters", "Life on Ground"] },
+  { card: 104, techs: ["Band", "Language", "Words"] },
+  { card: 152, techs: ["Water Birth", "Infection Remedy", "Cleaning Wounds"] },
+];

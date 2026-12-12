@@ -1,8 +1,33 @@
+import type { ExperienceBox } from "./ExperienceBox";
+import type { HeldCard } from "./HeldCard";
+import type { LandType } from "./LandType";
+import type { LockedPart } from "./LockedPart";
+import type { ResourcePool } from "./ResourcePool";
 import type { Seat } from "./Seat";
 import type { UnitView } from "./UnitView";
 
 export type TribeView = {
   readonly seat: Seat;
-  readonly action: number;
   readonly units: ReadonlyArray<UnitView>;
+  readonly food: number;
+  readonly foodLimit: number;
+  readonly health: number;
+  readonly healthLimit: number;
+  readonly resources: ResourcePool;
+  readonly resourceLimit: number;
+  readonly actionCount: number;
+  readonly action: number;
+  readonly influenceCount: number;
+  readonly influence: number;
+  readonly strength: number;
+  readonly upkeepLevel: number;
+  readonly experience: number;
+  readonly markedBoxes: ReadonlyArray<ExperienceBox>;
+  readonly craft: number;
+  readonly exhaustionCounters: number;
+  readonly victoryPoints: number;
+  readonly age: number;
+  readonly homeTerrain: LandType | null;
+  readonly cards: ReadonlyArray<HeldCard>;
+  readonly unlocked: ReadonlyArray<LockedPart>;
 };

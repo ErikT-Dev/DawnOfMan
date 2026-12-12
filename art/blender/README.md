@@ -17,6 +17,7 @@ B="C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
 | `terrains.py` | One tile of each land type (`terrains.jpg`). |
 | `units.py` | The units in every tribe colour, standing and tapped (`units.jpg`). |
 | `settlements.py` | Settlement, village, city and the two domestications (`settlements.jpg`). |
+| `tent_icon.py` | The site's tab icon (UI3.2): the settlement tent of `settlements.py`, projected from the model's faces into `tent.svg` (served unchanged as `public/favicon.svg`), with `tent_badge.svg` (a dark-badge version, not chosen) and `tent_render.png`. Its arguments after `--` are the output folder and the render size in pixels (512 when left out). `public/favicon.png` is `tent.svg` rasterised at 32 × 32 px. |
 | `shrink.py` | Crops and shrinks renders to the 1920 px reference images. Each argument is `source|target|x0,y0,x1,y1`, or `-` for no crop. |
 
 The other files are shared parts the scripts load: `base.py` (tiles, icons, props),

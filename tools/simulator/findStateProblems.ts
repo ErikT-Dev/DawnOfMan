@@ -1,5 +1,6 @@
 import type { GameState } from "../../src/rules/GameState.ts";
 import type { LandType } from "../../src/shared/LandType.ts";
+import { findCardProblems } from "./findCardProblems.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
 
 const LANDS_WITHOUT_STANDING: ReadonlyArray<LandType> = ["Mountain Belt", "Sea"];
@@ -41,5 +42,10 @@ function turnProblems(state: GameState): ReadonlyArray<InvariantFinding> {
 }
 
 export function findStateProblems(state: GameState): ReadonlyArray<InvariantFinding> {
-  return [...crowdedHexes(state), ...badStandings(state), ...turnProblems(state)];
+  return [
+    ...crowdedHexes(state),
+    ...badStandings(state),
+    ...turnProblems(state),
+    ...findCardProblems(state),
+  ];
 }

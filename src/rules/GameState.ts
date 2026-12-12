@@ -1,3 +1,4 @@
+import type { EventCard } from "../shared/EventCard";
 import type { Seat } from "../shared/Seat";
 import type { MapHex } from "./MapHex";
 import type { Tribe } from "./Tribe";
@@ -7,4 +8,11 @@ export type GameState = {
   readonly turn: Seat;
   readonly hexes: ReadonlyArray<MapHex>;
   readonly tribes: ReadonlyArray<Tribe>;
+  readonly decks: ReadonlyArray<ReadonlyArray<number>>;
+  readonly deckInPlay: number;
+  readonly cardRow: ReadonlyArray<number>;
+  readonly discards: ReadonlyArray<number>;
+  readonly cardsTaken: number;
+  readonly events: ReadonlyArray<EventCard>;
+  readonly eventDeck: ReadonlyArray<EventCard>;
 };

@@ -1,0 +1,26 @@
+import type { AgeCard } from "./AgeCard";
+
+export const AGE_3_CARDS: ReadonlyArray<AgeCard> = [
+  { card: 40, techs: ["Earthenware", "Bone Clay Cast", "Clay"] },
+  { card: 44, techs: ["Glazing", "Pot Decorations", "Pottery"] },
+  { card: 45, techs: ["Fish Settlement", "Bait", "Fishing Hook"] },
+  { card: 46, techs: ["Spearthrower", "Adze", "Woodworking"] },
+  { card: 47, techs: ["Tomahawk", "Axe", "Warclub"] },
+  { card: 54, techs: ["Organizing", "Group Hunting", "Big Game Hunting"] },
+  { card: 55, techs: ["Ivory", "Over Cliff Run", "Tactics"] },
+  { card: 58, techs: ["Chiefdom", "Chief", "Leadership"] },
+  { card: 60, techs: ["Tribal Identity", "Hierarchy", "Tribe"] },
+  { card: 61, techs: ["Footwear", "Buckskin Clothing", "Raw Hide Plaster"] },
+  { card: 64, techs: ["Water Rituals", "Oar", "Logboat"] },
+  { card: 71, techs: ["Hunting Rituals", "Animism", "Spirit Guide"] },
+  { card: 74, techs: ["Fish Trap", "Woven Basket", "Tree Bark Basket"] },
+  { card: 77, techs: ["Hunting Dog", "Dog", "Taming"] },
+  { card: 79, techs: ["Gold Ornaments", "Metal Working", "Gold Nuggets"] },
+  { card: 82, techs: ["Mobile Home", "Hide Tent", "Hide Boat"] },
+  { card: 85, techs: ["Shield", "Mask", "War Chanting"] },
+  { card: 88, techs: ["Collective Raising", "Different Skills", "Gender Division"] },
+  { card: 97, techs: ["Animal Skins", "Cannibalism", "Warrior Culture"] },
+  { card: 101, techs: ["Archery", "Feather Ends", "Bow and Arrow"] },
+  { card: 111, techs: ["Cotton Cloth", "Blanket", "Seasonal Life"] },
+  { card: 123, techs: ["Metal Money", "Obsidian Money", "Currency"] },
+];

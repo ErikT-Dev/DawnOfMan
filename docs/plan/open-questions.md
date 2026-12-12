@@ -1335,3 +1335,298 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      results. Reason: the kit's runner takes invariants and project budgets only from it.
 - **Where:** phase 02 Progress item 8; `tools/simulator/`, `src/bots/`, `src/server/RoomSql.ts`,
   `tools/harness/runProjectChecks.ts`.
+
+## Q45. Settled at the start of phase 03
+
+- **From:** the starter of phase 03, reading the phase file, its scenarios and the rules it covers
+  (2026-12-12).
+- **Questions and solutions:**
+  1. **The tab icon's spec rule needs coverage (D14).** The phase writes a new rule for the tab
+     icon into `screens.md`. No scenario can see a browser tab icon, and `npm run harness:check`
+     fails on a rule whose only coverage is an exception the owner has not approved, so the rule
+     cannot be committed with an unapproved exception without turning the branch check red.
+     Solution: the new rule UI3.2 is covered by an exception of kind `instead` ("A browser test
+     checks that the page links the SVG icon and the PNG fallback and that both load; the owner
+     confirms the drawing with the phase's approval"), and the owner is asked to approve that
+     exception now, under Waiting for the owner. The builder commits the rule and the exception
+     together once the owner has approved it, with the date of the approval; every other item
+     goes on meanwhile. Options: commit the rule with an unapproved exception (every check red
+     until the phase approval); a site scenario that reads the page's icon links (the site
+     driver's Worker serves no built client, CF-07); the icon without a rule (against the phase
+     file and WF-03). Why: keeps the check green and the owner's approval real.
+  2. **The saved format changes.** The state gains the island with face-down hexes, the decks,
+     the card row, the event spots and the tribe's board, so `SAVE_SCHEMA_VERSION` rises and the
+     view's shape changes (`PROTOCOL_VERSION` rises, AR-10). Rooms saved by phase 02 on the live
+     site close themselves on load (AR-09: no migration before version 1). **Hard to undo:** a
+     change to the saved format. Options: a migration of phase 02 saves (their placeholder
+     island has no face-down hexes and cannot become a new island). Why: AR-09 allows it before
+     version 1; the only live rooms are test matches.
+  3. **The tribe's whole board is in the state and the view now.** The required scenario "Every
+     player sees the whole board of every other tribe" (`visibility.yaml`, V1.1) gives and checks
+     Health, resources, experience, marked boxes and held cards with their discovered techs,
+     which the phase file does not list (it names Food, Action, Influence and craft). Solution:
+     every value of S3.1 and TB8.1 that a phase 03 scenario names is in the state, in the
+     scenario's `given` and in the view, set by the setup (S3.1) or by `given`; only scouting
+     and the morning change any of them in this phase. Options: leave the scenario failing (it
+     is required in phase 03). Why: the spec and the required scenario win over the phase file.
+  4. **"Scouting +1 hex" (U6.4) waits for techs.** No tech exists before phase 06, and U6.4's
+     scenario is in `techs.yaml` (phase 06). Solution: phase 03 builds scouting with 2 hexes;
+     phase 06 adds 1 hex per "Scouting +1 hex" tech the tribe has discovered (its Builds already
+     name the tech effects on scouting). Options: none that phase 03 can test.
+  5. **The number of event cards left is shown (V2.2).** The scenario "The order of the decks is
+     hidden" checks `event_deck: hidden`, while V2.2 shows the number of cards left in every
+     deck. Solution: the view carries the number of cards left in each discovery deck and in the
+     event deck, never their cards or order; the scenario's `hidden` means the view holds no
+     event deck cards. Options: no event deck count (against V2.2).
+  6. **The turn order is drawn by the engine's setup (S1.2, RM1.13).** Since phase 02 the room
+     draws the seat order (`startRoomMatch`), while the approved coverage exception of RM1.13
+     names an engine test. Solution: the setup of a match (`createMatch`) takes the match seed
+     and draws, in a fixed order from one seeded RNG, the turn order, the island, the discovery
+     decks and the event deck; the room gives it the accounts and keeps the seed (AR-09), so a
+     replay from seed and action log is exact (MP-07). Options: keep the draw in the room and
+     test it there (differs from the exception's wording, and the draw is a rule, AR-07).
+- **Where:** phase 03 Progress items 1.1 to 7; `harness/spec/screens.md`,
+  `harness/coverage-exceptions.yaml` (item 7), `src/rules/`, `src/server/`, `src/shared/`.
+
+## Q46. What the island test measures (phase 03, item 1.1)
+
+- **From:** the builder of item 1.1, making S2.1 to S2.3 checkable for 1,000 seeds (2026-12-12).
+- **Questions and solutions:** S2.1 and S2.2 use words a test cannot measure as written. The
+  island maker and its test (`src/rules/createIsland.ts`, `createIsland.test.ts`) read them as:
+  1. **"One piece with no gaps":** every hex reaches the centre from neighbour to neighbour, and
+     every place off the island reaches the open sea, so the island has no lakes of open sea.
+  2. **"Roughly as wide as it is tall":** the island's width divided by its height, with the
+     hexes drawn as on the game screen (pointed top), lies between 0.8 and 1.25.
+  3. **"An uneven coast":** the coast hexes (those touching the open sea) lie at no fewer than 3
+     different distances from the centre; a regular hexagon has 1.
+  4. **"The pockets are spread over the island":** the hexes of every land type reach at least 5
+     hexes apart, about half the island's width, so no land type sits in one corner.
+  5. **Mountain Belt and Sea:** the 2 Mountain Belt hexes go on any two neighbouring inland
+     hexes, and the 4 Sea hexes on any 4 coast hexes, which may neighbour each other; S2.3 sets
+     no other condition.
+  Options: looser or stricter numbers (each is one constant in the maker and one in the test);
+  writing the numbers into S2.1 and S2.2 (the spec's words stay as the owner wrote them; the
+  numbers are how the check reads them). Why: each number is clearly met by the islands the maker
+  draws, and the maker redraws a shape or a land layout that misses one, so the check is exact
+  for every seed. Easy to undo: no saved data depends on them.
+- **Where:** phase 03 Progress item 1.1; `src/rules/createIslandShape.ts`,
+  `src/rules/placeLandPockets.ts`, `src/rules/createIsland.ts`.
+
+## Q47. How the start hexes are drawn and checked (phase 03, item 1.2)
+
+- **From:** the builder of item 1.2, making S2.4 hold for every seed (2026-12-12).
+- **Questions and solutions:**
+  1. **"The same list of numbers for every player":** read strictly. For every player, the
+     sorted distances from their start hex 4 from the centre to all other players' start hexes
+     are the same, and so are those from their start hex 5 from the centre. This also meets the
+     looser reading (all distances of both start hexes in one list).
+  2. **How starts are found:** a one-off search of every pair of places 4 and 5 from the centre
+     and 7 apart found all valid layouts: 50 for 2 players, 1 for 3 players and 5 for 4
+     players, counted once per turn and mirror image. They are kept as a constant
+     (`START_LAYOUTS.ts`); each match picks one at random, turns it by one of 6 turns and
+     mirrors it or not, so 3 players get one of 12 versions of the same layout. The island's
+     shape must hold the start places, and Mountain Belt and Sea never go on them.
+  Options: the looser reading (more layouts for 3 players); searching for starts on each new
+  island instead (slower, and the island rarely reaches 5 hexes out in every direction). Why:
+  the strict reading is fair in both readings, and a fixed list makes every start provably
+  valid; the island test checks S2.4 on 1,000 islands for each player count. Easy to undo: no
+  saved data depends on how the starts were found.
+- **Where:** phase 03 Progress item 1.2; `src/rules/START_LAYOUTS.ts`,
+  `src/rules/drawStartLayout.ts`, `src/rules/createIsland.ts`, `createIsland.test.ts`.
+
+## Q48. The tribe's board, the turn order draw and the game driver (phase 03, item 2.1)
+
+- **From:** the builder of item 2.1, putting S3.1, TB8.1 and RM1.13 into the engine (2026-12-12).
+- **Questions and solutions:**
+  1. **How the turn order reaches the room.** `createMatch(players, seed)` draws the turn order
+     first from the match's seeded RNG (the island and the decks follow in items 2.2 and 3) and
+     returns it as `turnOrder`, the joining positions of the players in turn order; the room
+     seats the account at each position on seat 1, 2, … in that order (`startRoomMatch`). Seats
+     are the turn order (S1.2), and the colours stay tied to seats (RM1.13); `PLAYER_COLOURS`
+     moved from `src/client/` to `src/shared/` so the engine test of RM1.13's exception can
+     check them. Options: the engine taking the accounts themselves (it would then know
+     accounts, AR-03). Easy to undo.
+  2. **The protocol and save versions rise now.** The view and the saved state gain the
+     tribe's board, so `PROTOCOL_VERSION` and `SAVE_SCHEMA_VERSION` go from 1 to 2 in this
+     change (AR-10 asks for it in the same change). This is the change Q45.2 describes (**hard
+     to undo**, rooms saved by phase 02 close on load); item 3 changes the shapes again before
+     the phase deploys, and needs no second rise, since only deployed versions meet.
+  3. **Given resources are the whole pool.** A scenario's `given` `resources` sets the pool:
+     resources not named are 0 (the Production of T2.1 too). The `then` `resources` shows only
+     the resources the tribe holds, so `resources: {}` means an empty pool. Options: adding the
+     given resources to the starting pool (the foraging scenarios, which spend a given pool down
+     to `{}`, would then be wrong).
+  4. **Tapped units are in the state and the view** (TB8.1, the V1.1 scenario), set only by
+     `given` in this phase. Refusing to move a tapped unit (U3.2, `unit_tapped`) and untapping
+     in the upkeep step (U3.3) come with their scenarios in phase 05.
+  5. **The counts.** The Action count is worked out again every morning from the units (TB4.2,
+     TB4.5), as in phase 02, and kept in the state for the view. The Influence count starts at 1
+     and stays as set until TB4.3's conditions are built; the morning refill of Influence is item
+     4 (T3.2).
+  6. **The locked parts** a tribe can have unlocked are the 10 of AG1.3, written as the card data
+     writes them ("trade", "hex exhaustion", "Warrior", "hex recovery", "settlement", "Leader",
+     "village", "domestication", "city", "crossing the sea").
+  7. **Held cards** are a card number and the names of its discovered techs; until item 2.2 brings
+     the card data into the engine, the names are not checked against `data/cards.yaml`.
+  8. **Not in the view yet:** the upkeep cost (worked out from the level, TB7.4), the exhaustion
+     counters on the map (only the 3 in supply), settlements, traditions, spirit guidance,
+     domestications and what each forage type gives; each comes with the phase that builds it.
+- **Where:** phase 03 Progress item 2.1; `src/rules/createMatch.ts`, `src/rules/TRIBE_START.ts`,
+  `src/rules/tribeFromGiven.ts`, `src/shared/TribeView.ts`, `src/shared/TRIBE_VIEW_SCHEMA.ts`,
+  `src/server/startRoomMatch.ts`, `tools/harness/GIVEN_MATCH_SCHEMA.ts`,
+  `tools/harness/tribesForThen.ts`.
+
+## Q49. The decks, the card row and the event spots (phase 03, item 2.2)
+
+- **From:** the builder of item 2.2, putting S4.1 to S4.3, V1.2, V2.2 and V2.3 into the engine
+  (2026-12-12).
+- **Questions and solutions:**
+  1. **The card data in the engine.** The engine holds each card's number and the names of its 3
+     techs, one constant per age (`AGE_0_CARDS` to `AGE_6_CARDS`, joined in `DISCOVERY_DECKS`); a
+     data test checks them against `data/cards.yaml`. The tech effects come with the phases that
+     use them. Held cards' tech names given by a scenario are now checked against this data
+     (Q48.7): a tech the card does not have, or a card number not in the data, stops the scenario.
+  2. **The event cards are their types.** The 24 cards of E2.1 are kept as their type names, the
+     5 Empty cards as five equal entries (`EVENT_CARDS` in `src/shared/`); "3 different cards" in
+     the invariant `event-cards-conserved` means 3 cards in the 3 spots, which may be 3 Empty.
+  3. **The draw order.** `createMatch` deals from the same seeded RNG after the turn order: the 7
+     age decks in age order, each shuffled on its own, then the event cards. Item 3 puts the
+     island's draw between the turn order and the decks (Q45.6), which changes every seed's deck
+     order; no scenario depends on one seed's order (the setup scenario counts cards).
+  4. **What the view shows.** The deck in play, the cards taken so far (D2.2; public, every take
+     is seen), the card row, the discards, the 3 event cards, the number of cards left in each
+     age deck (`decksLeft`, by age) and in the event deck (`eventDeckLeft`); never a deck's cards
+     or the seed (Q45.5). The view's shape changes without a new `PROTOCOL_VERSION` or
+     `SAVE_SCHEMA_VERSION`: both rose to 2 in item 2.1 for this phase, and only deployed versions
+     meet (Q48.2).
+  5. **Given cards in a scenario.** A given `card_row`, `discards` and the cards held by given
+     tribes are taken out of the decks; the dealt card row goes back on top of the deck in play
+     first, and when no `card_row` is given the row is dealt again from it, so every card stays in
+     one place (`discovery-cards-conserved`). Given `events` fill the spots and the other 21
+     cards stay in the event deck. A card given twice, or an event card more often than the 24
+     hold it, stops the scenario. Options: given cards on top of the dealt ones (cards in two
+     places).
+  6. **How the game driver reads them.** A then or view `decks` entry is read as `{ left: n }`, or
+     as the deck's cards in order when the scenario writes a list (the later discovery scenarios
+     do, at the top level only); a view's `event_deck: hidden` and `seed: hidden` hold when the
+     view has no event deck cards and no seed field.
+  7. **The leak test** (`views-hide-hidden-information`) also reports a deck card shown in a
+     view's card row, discards or held cards, and any message holding the first 3 cards of a deck
+     or the event deck in their order.
+  Easy to undo: nothing is deployed with this shape yet.
+- **Where:** phase 03 Progress item 2.2; `src/rules/dealCards.ts`, `src/rules/cardsFromGiven.ts`,
+  `src/rules/DISCOVERY_DECKS.ts`, `src/shared/EVENT_CARDS.ts`, `src/shared/PlayerView.ts`,
+  `src/rules/viewFor.ts`, `tools/harness/decksForThen.ts`, `tools/simulator/findCardProblems.ts`,
+  `tools/simulator/findLeaks.ts`.
+
+## Q50. Face-down hexes in the view and the new island in every match (phase 03, item 3)
+
+- **From:** the builder of item 3, putting the island maker into `createMatch` and face-down
+  hexes into `viewFor` (2026-12-12).
+- **Questions and solutions:**
+  1. **The shape of a hex in the view.** A view hex is either `{ kind: "face_up", at, hex,
+     land }` or `{ kind: "face_down", at }` (M3.3, V2.1): a face-down hex carries its place and
+     nothing else. Every hex of the island is in the view, so the outline is known from the start.
+     No new `PROTOCOL_VERSION` or `SAVE_SCHEMA_VERSION` (Q48.2); the saved hexes keep their shape.
+     Options: leaving face-down hexes out of the view (against M3.3), or one hex shape with
+     optional fields (TS-07).
+  2. **Who turns the start hexes face up.** The island maker turns the start hexes face up and
+     leaves every other hex face down; `createMatch` puts the 2 Humans of seat n on the start hexes
+     of the layout's n-th player (S2.5). The island test checks the face-up hexes for 1,000 seeds
+     per player count, and an engine test checks for 200 seeds per player count that every
+     face-up hex holds a Human and no Human stands elsewhere (S2.5's approved exception).
+  3. **The screen and the bot until scouting.** Until items 4 and 5.1, the game screen draws only
+     face-up hexes and offers "Move to" only for face-up neighbours, and the bot moves only onto
+     face-up hexes, as before this item. A new match's units therefore cannot move until scouting
+     exists, and the browser test that moves a Human (`e2e/firstPath.spec.ts`) fails until items
+     5.1 and 5.2 add scouting to the screen and the test.
+  4. **How the game driver reads view hexes.** A then `view` `hexes` entry is matched by its
+     place; a face-down hex reads `face_down: true` and `hidden` for its number, land and forage
+     type; a face-up hex reads `face_down: false`, its number and land. The forage type of a
+     face-up hex is not in the view yet (item 4's scenario needs it).
+  5. **The leak test** (`views-hide-hidden-information`) reports any view hex at a face-down
+     place that carries more than its kind and place. The invariant `face-up-stays-face-up` is
+     checked after every simulated step (`findStepProblems`) and is now measured.
+  6. **The room's own tests** use an ended turn as their accepted action, since a new match's
+     start hexes have only face-down neighbours.
+  Easy to undo: nothing is deployed with this shape yet.
+- **Where:** phase 03 Progress item 3; `src/shared/HexView.ts`, `src/shared/FaceUpHexView.ts`,
+  `src/shared/FaceDownHexView.ts`, `src/shared/SERVER_MESSAGE_SCHEMA.ts`, `src/rules/viewFor.ts`,
+  `src/rules/createMatch.ts`, `src/rules/createIsland.ts`, `tools/harness/hexesForThen.ts`,
+  `tools/simulator/findLeaks.ts`, `tools/simulator/findStepProblems.ts`.
+
+## Q51. Scouting, the forage type and the morning's Influence (phase 03, item 4)
+
+- **From:** the builder of item 4, adding the `scout` intent, the forage type of every hex and
+  the Influence refill in the morning (2026-12-12).
+- **Questions and solutions:**
+  1. **The forage type in the state, the save and the view.** Every hex carries its forage type
+     (`work` in `data/hexes.yaml`, 13 values from Food to None, `FORAGE_TYPES`) in the engine's
+     hex data, the state, the saved state and a face-up view hex (`forage`); a face-down hex still
+     shows only its place (V2.1). No new `PROTOCOL_VERSION` or `SAVE_SCHEMA_VERSION` (Q48.2):
+     nothing with version 2 is deployed yet. Options: looking the forage type up by hex number in
+     `viewFor` only (the saved hexes already copy the land the same way).
+  2. **Which reason code for which wrong choice** (U6.2, U6.3; the scenarios name some):
+     the first hex not next to the unit is `not_neighbouring`; a first or second hex that is face
+     up or off the island is `not_face_down`; a second hex not next to the first, a missing second
+     hex where one can be turned, or more than 2 hexes is `invalid_choice`; a move onto a hex the
+     scout did not turn up is `invalid_choice`, onto a turned-up hex not next to the unit
+     `not_neighbouring`, onto one it cannot enter `cannot_enter` or `hex_occupied`. The checks run
+     in the order unit, hexes, move, the unit's moves (`no_move_left`), cost (`cannot_pay`), like
+     a move's. Options: `not_neighbouring` for a second hex not next to the first (the scenario
+     names `invalid_choice`).
+  3. **The message's limit.** A `scout` message turns up 1 to 6 hexes (`MOST_SCOUTED_HEXES`),
+     so "Scouting +1 hex" (U6.4, phase 06, Q45.4) needs no new message shape; the engine refuses
+     more than it allows with `invalid_choice`. Options: exactly 1 or 2 in the schema.
+  4. **The morning** refills Influence to the Influence count, as it refills Action (T3.2 in
+     part; the summer Idea comes in 04).
+  5. **The bot** scouts about half the time when its tribe has Food and Influence and a unit with
+     a move stands next to a face-down hex; it picks the hexes at random among the face-down ones
+     and moves onto the first one half the time, which the engine may refuse (Sea or Mountain
+     Belt), as any player's choice can be.
+  6. **The game driver** takes the step `{ action: scout, unit, reveal, move_to }` and reads a top
+     level `then` `hexes` from the state (`face_down`, number, land, forage), and a view hex's
+     forage type.
+  7. **Rejection texts** for `not_face_down` and `invalid_choice` are in `REASON_TEXTS` now (the
+     type needs them); item 5.1 words them for the screen, and the `cannot_pay` text still says
+     "Action".
+  Easy to undo: nothing is deployed with this shape yet.
+- **Where:** phase 03 Progress item 4; `src/rules/scoutHexes.ts`, `src/rules/findEntryRejection.ts`,
+  `src/rules/endTurn.ts`, `src/rules/HEXES.ts`, `src/shared/ScoutIntent.ts`,
+  `src/shared/SCOUT_INTENT_ENTRIES.ts`, `src/shared/FORAGE_TYPES.ts`, `src/shared/FaceUpHexView.ts`,
+  `src/bots/chooseRandomIntent.ts`, `tools/harness/GAME_STEP_SCHEMA.ts`,
+  `tools/harness/startGameSession.ts`, `tools/harness/viewsForThen.ts`.
+
+## Q52. The tab icon's rule, its exception and the icon files (phase 03, item 7)
+
+- **From:** the builder of item 7, writing rule UI3.2 and adding the tab icon (2026-12-12).
+- **Questions and solutions:**
+  1. **The rule and its exception** (Q45.1, WF-05). Rule UI3.2 is added to
+     `harness/spec/screens.md` with the text the owner was shown under Waiting for the owner, and
+     its `instead` exception to `harness/coverage-exceptions.yaml` with `approved: "2026-12-12"`,
+     the day the owner answered "approved".
+  2. **The icon files.** The owner's approved drawing (`tent.svg`, written by the Blender script
+     `art/blender/tent_icon.py`) is served unchanged as `/favicon.svg`; the PNG fallback
+     `/favicon.png` is the same drawing rasterised at 32 x 32 px with a transparent background.
+     Both live in `public/`, which Vite copies into the client build. Options: a larger PNG
+     (browsers scale it down), a `.ico` file (needs a converter). Why: 32 px is the size tabs use
+     on high-density screens, and the SVG serves every other size.
+  Easy to undo: two static files and two links in `index.html`.
+- **Where:** phase 03 Progress item 7; `harness/spec/screens.md`, `harness/coverage-exceptions.yaml`,
+  `index.html`, `public/`, `art/blender/tent_icon.py`, `e2e/firstPage.spec.ts`.
+
+## Q53. The order of the view's hexes (phase 03, review finding R1)
+
+- **From:** the fixer of the phase 03 review findings (2026-12-12).
+- **Question:** the island's hexes are kept in hex number order, and `viewFor` kept that order,
+  so the position of a face-down hex in the view's list gave away its number, land and forage
+  (V2.1, MP-02). The spec does not say in which order a view lists the hexes.
+- **Solution:** `viewFor` lists the hexes by place (q, then r; `src/rules/comparePlaces.ts`),
+  which every player already sees, whatever order the state holds them in. The simulator's
+  `views-show-open-information` check expects that order, and `views-hide-hidden-information`
+  (`findLeaks`, also used by the browser tests) reports a view whose hexes are not listed by
+  place. Options: sort the state's hexes by place in `createIsland` (a state built from
+  `given`, or a later change to the state's order, could leak again). The message shape is
+  unchanged, so `PROTOCOL_VERSION` stays. Easy to undo: one sort in `viewFor`.
+- **Where:** phase 03 Finish, R1; `src/rules/viewFor.ts`, `src/rules/comparePlaces.ts`,
+  `tools/simulator/findLeaks.ts`, `tools/simulator/findViewProblems.ts`.

@@ -44,7 +44,7 @@ export function SiteScreen({ store, state, gameParts, onReload }: Props): ReactE
     <Lobby
       username={view?.username ?? null}
       isSending={isSending}
-      onCreateRoom={(username) => void store.createRoom(username)}
+      onCreateRoom={(username, size) => void store.createRoom(username, size)}
       onJoinRoom={(username, code) => void store.joinRoom(username, code)}
     />
   );

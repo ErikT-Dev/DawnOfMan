@@ -14,7 +14,16 @@ type ActionMessageParts = {
 };
 
 function describeIntent(intent: GameIntent): string {
-  return intent.type === "move" ? `move ${intent.from} to ${intent.to}` : "end_turn";
+  switch (intent.type) {
+    case "move":
+      return `move ${intent.from} to ${intent.to}`;
+    case "scout":
+      return `scout from ${intent.unit} turning up ${intent.reveal.join(" and ")}${
+        intent.moveTo === undefined ? "" : ` moving to ${intent.moveTo}`
+      }`;
+    case "end_turn":
+      return "end_turn";
+  }
 }
 
 function actionStep(context: StepContext, parts: ActionMessageParts, label: string): SimulatedStep {

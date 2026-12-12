@@ -1,7 +1,9 @@
 import * as v from "valibot";
+import { EVENT_CARDS } from "../shared/EVENT_CARDS";
+import { FORAGE_TYPES } from "../shared/FORAGE_TYPES";
 import { HEX_KEY_SCHEMA } from "../shared/HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "../shared/LAND_TYPES";
-import { UNIT_KINDS } from "../shared/UNIT_KINDS";
+import { TRIBE_VIEW_SCHEMA } from "../shared/TRIBE_VIEW_SCHEMA";
 import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
 import type { SavedRoomState } from "./SavedRoomState";
 import { SEAT_SCHEMA } from "./SEAT_SCHEMA";
@@ -16,18 +18,18 @@ const GAME_STATE_SCHEMA = v.object({
       at: HEX_KEY_SCHEMA,
       hex: COUNT_SCHEMA,
       land: v.picklist(LAND_TYPES),
+      forage: v.picklist(FORAGE_TYPES),
       isFaceUp: v.boolean(),
     }),
   ),
-  tribes: v.array(
-    v.object({
-      seat: SEAT_SCHEMA,
-      action: v.number(),
-      units: v.array(
-        v.object({ kind: v.picklist(UNIT_KINDS), at: HEX_KEY_SCHEMA, movesUsed: COUNT_SCHEMA }),
-      ),
-    }),
-  ),
+  tribes: v.array(TRIBE_VIEW_SCHEMA),
+  decks: v.array(v.array(COUNT_SCHEMA)),
+  deckInPlay: COUNT_SCHEMA,
+  cardRow: v.array(COUNT_SCHEMA),
+  discards: v.array(COUNT_SCHEMA),
+  cardsTaken: COUNT_SCHEMA,
+  events: v.array(v.picklist(EVENT_CARDS)),
+  eventDeck: v.array(v.picklist(EVENT_CARDS)),
 });
 
 export const SAVED_ROOM_STATE_SCHEMA: v.GenericSchema<unknown, SavedRoomState> = v.object({

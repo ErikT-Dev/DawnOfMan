@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { SiteStore } from "./SiteStore";
 import { ANN_TOKEN, FakeSite } from "./testing/FakeSite";
 import { siteViewOf } from "./testing/siteViewOf";
@@ -22,7 +23,9 @@ describe("SiteStore", () => {
     const store = storeOn(site);
     expect(store.getState().isOpening).toBe(true);
     await store.refresh();
-    expect(site.intents).toEqual([{ type: "open_site", protocolVersion: 1, token: ANN_TOKEN }]);
+    expect(site.intents).toEqual([
+      { type: "open_site", protocolVersion: PROTOCOL_VERSION, token: ANN_TOKEN },
+    ]);
     expect(store.getState()).toMatchObject({ view, isOpening: false });
   });
 
@@ -41,10 +44,16 @@ describe("SiteStore", () => {
         : FakeSite.view(siteViewOf("Ann", {})),
     );
     const store = storeOn(site);
-    await store.createRoom("Ann");
+    await store.createRoom("Ann", 2);
     expect(site.intents).toEqual([
-      { type: "make_guest", protocolVersion: 1, username: "Ann" },
-      { type: "create_room", protocolVersion: 1, token: ANN_TOKEN, isPublic: false, size: 2 },
+      { type: "make_guest", protocolVersion: PROTOCOL_VERSION, username: "Ann" },
+      {
+        type: "create_room",
+        protocolVersion: PROTOCOL_VERSION,
+        token: ANN_TOKEN,
+        isPublic: false,
+        size: 2,
+      },
     ]);
     expect(site.savedToken).toBe(ANN_TOKEN);
     expect(store.getState().view?.room?.state).toBe("waiting");
@@ -64,8 +73,8 @@ describe("SiteStore", () => {
     await store.joinRoom("ignored", "ABCDEF");
     await store.acceptStart();
     expect(site.intents).toEqual([
-      { type: "join_room", protocolVersion: 1, token: ANN_TOKEN, code: "ABCDEF" },
-      { type: "answer_start", protocolVersion: 1, token: ANN_TOKEN, answer: "yes" },
+      { type: "join_room", protocolVersion: PROTOCOL_VERSION, token: ANN_TOKEN, code: "ABCDEF" },
+      { type: "answer_start", protocolVersion: PROTOCOL_VERSION, token: ANN_TOKEN, answer: "yes" },
     ]);
   });
 
@@ -85,7 +94,7 @@ describe("SiteStore", () => {
     const store = storeOn(site);
     const refreshing = store.refresh();
     site.answerWith(() => FakeSite.view(siteViewOf("Ann", {})));
-    await store.createRoom("Ann");
+    await store.createRoom("Ann", 2);
     await refreshing;
     expect(store.getState().view?.room?.code).toBe("ABCDEF");
   });
@@ -95,7 +104,7 @@ describe("SiteStore", () => {
     const store = storeOn(site);
     await store.refresh();
     await store.refresh();
-    await store.createRoom("Ann");
+    await store.createRoom("Ann", 2);
     expect(site.intents).toHaveLength(1);
     expect(store.getState().failure).toBe("outdated");
   });

@@ -143,3 +143,45 @@
   border: 1px solid var(--colour-heading);
   border-radius: var(--radius-panel);
 }
+
+.events,
+.cardRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-small);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.events {
+  margin-left: auto;
+}
+
+.card {
+  padding: 2px var(--space-small);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-panel);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-small);
+  margin: 0;
+}
+
+.stat {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-small);
+}
+
+.stat dt {
+  color: var(--colour-text-muted);
+}
+
+.stat dd {
+  margin: 0;
+  color: var(--colour-heading);
+}

@@ -149,6 +149,25 @@ describe("the question to accept the start", () => {
     expect(roomOfReply(reply).players).toHaveLength(2);
   });
 
+  it.each([3, 4])("starts the match of a room for %i players when all accept", async (size) => {
+    const names = Array.from(Array(size).keys(), (index) => `Size${String(size)}x${String(index)}`);
+    const tokens = await Promise.all(names.map(async (name) => makeGuestToken(name)));
+    const [creator, ...joiners] = tokens;
+    const code = await roomCreatedBy(creator ?? "", size);
+    for (const token of joiners) {
+      await sendAs(token, "join_room", { code });
+    }
+
+    const replies = [];
+    for (const token of tokens) {
+      replies.push((await sendAs(token, "answer_start", { answer: "yes" })).reply);
+    }
+
+    const started = roomOfReply(replies.at(-1));
+    expect(started).toMatchObject({ code, size, state: "running" });
+    expect([...started.players].sort()).toEqual([...names].sort());
+  });
+
   it("refuses an answer when no question is open", async () => {
     const token = await makeGuestToken("Early");
     await roomCreatedBy(token);

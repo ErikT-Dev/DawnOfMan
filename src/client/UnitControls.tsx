@@ -3,10 +3,11 @@ import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import controls from "./controls.module.css";
 import styles from "./GameScreen.module.css";
-import { hexName } from "./hexName";
+import { faceDownNeighbours } from "./faceDownNeighbours";
+import { hexNameAt } from "./hexNameAt";
 import { hexNeighbours } from "./hexNeighbours";
 import { myUnits } from "./myUnits";
-import { PLAYER_COLOURS } from "./PLAYER_COLOURS";
+import { PLAYER_COLOURS } from "../shared/PLAYER_COLOURS";
 import { unitOnHex } from "./unitOnHex";
 
 type Props = {
@@ -14,13 +15,9 @@ type Props = {
   readonly selected: HexKey | null;
   readonly onChooseHex: (at: HexKey) => void;
   readonly onMove: (to: HexKey) => void;
+  readonly onStartScout: () => void;
   readonly onEndTurn: () => void;
 };
-
-function hexNameAt(view: PlayerView, at: HexKey): string {
-  const hex = view.hexes.find((candidate) => candidate.at === at);
-  return hex === undefined ? at : hexName(hex);
-}
 
 function placeName(view: PlayerView, at: HexKey): string {
   const occupant = unitOnHex(view, at);
@@ -31,11 +28,13 @@ function placeName(view: PlayerView, at: HexKey): string {
 }
 
 export function UnitControls(props: Props): ReactElement {
-  const { view, selected, onChooseHex, onMove, onEndTurn } = props;
+  const { view, selected, onChooseHex, onMove, onStartScout, onEndTurn } = props;
   const neighbours =
     selected === null
       ? []
-      : hexNeighbours(selected).filter((at) => view.hexes.some((hex) => hex.at === at));
+      : hexNeighbours(selected).filter((at) =>
+          view.hexes.some((hex) => hex.at === at && hex.kind === "face_up"),
+        );
   return (
     <div className={styles["controls"]}>
       <h3 className={styles["panelHeading"]}>Your units</h3>
@@ -73,6 +72,11 @@ export function UnitControls(props: Props): ReactElement {
               </li>
             ))}
           </ul>
+          {faceDownNeighbours(view, selected).length === 0 ? null : (
+            <button type="button" className={controls["button"]} onClick={onStartScout}>
+              Scout
+            </button>
+          )}
         </>
       )}
       <button type="button" className={controls["button"]} onClick={onEndTurn}>

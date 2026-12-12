@@ -44,6 +44,10 @@ export class WorkerTraffic {
     return [...this.sent];
   }
 
+  roomMessages(): ReadonlyArray<string> {
+    return [...this.frames];
+  }
+
   async receivedMessages(): Promise<ReadonlyArray<string>> {
     return [...(await Promise.all(this.replies)), ...this.frames];
   }

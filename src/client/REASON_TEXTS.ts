@@ -16,11 +16,14 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   no_question_open: "There is no question to answer.",
   not_in_room: "You are not in that room.",
   not_your_turn: "It is not your turn.",
-  cannot_pay: "Your tribe does not have the Action for that.",
+  cannot_pay: "Your tribe cannot pay the cost of that.",
   no_such_unit: "None of your units stands there.",
   no_move_left: "That unit has used its moves this turn.",
   not_neighbouring: "A unit moves only to a neighbouring hex.",
   cannot_enter: "A unit cannot enter that hex.",
   hex_occupied: "Another unit stands on that hex.",
   hex_face_down: "That hex is face down.",
+  not_face_down: "Scouting turns up only face-down hexes on the island.",
+  invalid_choice:
+    "Scouting turns up a hex next to the unit, then one next to that hex where it can, and the unit moves only onto a hex it turned up.",
 };

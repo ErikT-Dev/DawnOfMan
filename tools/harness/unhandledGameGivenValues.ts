@@ -1,7 +1,28 @@
 import { isRecord } from "../../kit/tools/harness-check/isRecord.ts";
 
-const TRIBE_FIELDS = new Set(["units", "action"]);
-const UNIT_FIELDS = new Set(["kind", "at", "moves_used"]);
+const TRIBE_FIELDS = new Set([
+  "units",
+  "action",
+  "action_count",
+  "influence",
+  "influence_count",
+  "food",
+  "food_limit",
+  "health",
+  "health_limit",
+  "resources",
+  "resource_limit",
+  "strength",
+  "upkeep_level",
+  "experience",
+  "marked_boxes",
+  "craft",
+  "victory_points",
+  "age",
+  "cards",
+  "unlocked",
+]);
+const UNIT_FIELDS = new Set(["kind", "at", "moves_used", "tapped"]);
 
 function unhandledKeys(
   value: unknown,

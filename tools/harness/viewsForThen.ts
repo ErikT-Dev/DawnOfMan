@@ -1,17 +1,47 @@
 import { isRecord } from "../../kit/tools/harness-check/isRecord.ts";
+import type { HexView } from "../../src/shared/HexView.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
+import { decksForThen } from "./decksForThen.ts";
+import { hexesForThen } from "./hexesForThen.ts";
 import { tribesForThen } from "./tribesForThen.ts";
+
+function viewHexForThen(hex: HexView): Readonly<Record<string, unknown>> {
+  return hex.kind === "face_up"
+    ? { at: hex.at, face_down: false, hex: hex.hex, land: hex.land, forage: hex.forage }
+    : { at: hex.at, face_down: true, hex: "hidden", land: "hidden", forage: "hidden" };
+}
+
+function plainViewValues(view: PlayerView): Readonly<Record<string, unknown>> {
+  return {
+    round: view.round,
+    turn: view.turn,
+    card_row: view.cardRow,
+    discards: view.discards,
+    events: view.events,
+    deck_in_play: view.deckInPlay,
+    cards_taken: view.cardsTaken,
+  };
+}
 
 function viewFieldForThen(view: PlayerView, field: string, expected: unknown): unknown {
   switch (field) {
     case "tribes":
       return tribesForThen(view.tribes, expected);
-    case "round":
-      return view.round;
-    case "turn":
-      return view.turn;
-    default:
-      throw new Error(`the game driver does not handle then view.${field} yet`);
+    case "hexes":
+      return hexesForThen(view.hexes, expected, viewHexForThen);
+    case "decks":
+      return decksForThen(view.decksLeft, expected);
+    case "event_deck":
+      return "eventDeck" in view ? view : "hidden";
+    case "seed":
+      return JSON.stringify(view).includes('"seed"') ? view : "hidden";
+    default: {
+      const values = plainViewValues(view);
+      if (!(field in values)) {
+        throw new Error(`the game driver does not handle then view.${field} yet`);
+      }
+      return values[field];
+    }
   }
 }
 

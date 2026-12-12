@@ -5,15 +5,15 @@ import { createHarnessSetup } from "./createHarnessSetup.ts";
 it("reports a game scenario as not yet, naming what no driver handles", async () => {
   const outcome = await runScenario(
     {
-      file: "scouting",
+      file: "working",
       number: 1,
-      name: "Scouting a face-down hex",
-      covers: ["U6.1"],
+      name: "Foraging a hex",
+      covers: ["W1.1"],
       given: { players: 2 },
-      when: [{ action: "scout", unit: "0,0", reveal: ["1,0"] }],
+      when: [{ action: "forage", at: "0,0" }],
       then: { round: 1 },
     },
     createHarnessSetup().drivers,
   );
-  expect(outcome.result).toEqual({ status: "not_yet", missing: ["step scout"] });
+  expect(outcome.result).toEqual({ status: "not_yet", missing: ["step forage"] });
 });

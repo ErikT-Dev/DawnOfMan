@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import type { PlayerView } from "../shared/PlayerView";
 import styles from "./GameScreen.module.css";
-import { PLAYER_COLOURS } from "./PLAYER_COLOURS";
+import { PLAYER_COLOURS } from "../shared/PLAYER_COLOURS";
 import { playerColourToken } from "./playerColourToken";
 import { playerName } from "./playerName";
 
@@ -12,7 +12,7 @@ type Props = {
 
 export function TribesList({ view, players }: Props): ReactElement {
   return (
-    <ul className={styles["tribes"]} aria-label="Tribes">
+    <ol className={styles["tribes"]} aria-label="Turn order">
       {view.tribes.map(({ seat, action }) => (
         <li key={seat} className={styles["tribe"]}>
           <span
@@ -27,6 +27,6 @@ export function TribesList({ view, players }: Props): ReactElement {
           <span className={styles["action"]}>Action {action}</span>
         </li>
       ))}
-    </ul>
+    </ol>
   );
 }

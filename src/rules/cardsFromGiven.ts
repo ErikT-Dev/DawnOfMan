@@ -1,0 +1,77 @@
+import type { EventCard } from "../shared/EventCard";
+import { CARD_ROW_SIZE } from "./CARD_ROW_SIZE";
+import type { DealtCards } from "./DealtCards";
+import { DISCOVERY_DECKS } from "./DISCOVERY_DECKS";
+import type { GivenMatch } from "./GivenMatch";
+import type { Tribe } from "./Tribe";
+
+function checkHeldCards(tribes: ReadonlyArray<Tribe>): void {
+  tribes.forEach((tribe) => {
+    tribe.cards.forEach(({ card, discovered }) => {
+      const data = DISCOVERY_DECKS.flat().find((candidate) => candidate.card === card);
+      const unknownTech = discovered.find((tech) => !(data?.techs.includes(tech) ?? false));
+      if (data === undefined || unknownTech !== undefined) {
+        throw new Error(`card ${String(card)} is not in data/cards.yaml with ${String(unknownTech)}`);
+      }
+    });
+  });
+}
+
+function checkPlacedOnce(placed: ReadonlyArray<number>): void {
+  const twice = placed.find((card, index) => placed.indexOf(card) !== index);
+  if (twice !== undefined) {
+    throw new Error(`card ${String(twice)} is given in more than one place`);
+  }
+}
+
+function withoutOnce(
+  cards: ReadonlyArray<EventCard>,
+  removed: ReadonlyArray<EventCard>,
+): ReadonlyArray<EventCard> {
+  return removed.reduce<ReadonlyArray<EventCard>>((left, card) => {
+    const index = left.indexOf(card);
+    if (index === -1) {
+      throw new Error(`the event card ${card} is given more often than the event cards hold it`);
+    }
+    return [...left.slice(0, index), ...left.slice(index + 1)];
+  }, cards);
+}
+
+function eventsFromGiven(start: DealtCards, given: GivenMatch): Pick<DealtCards, "events" | "eventDeck"> {
+  if (given.events === undefined) {
+    return { events: start.events, eventDeck: start.eventDeck };
+  }
+  return {
+    events: given.events,
+    eventDeck: withoutOnce([...start.events, ...start.eventDeck], given.events),
+  };
+}
+
+export function cardsFromGiven(
+  start: DealtCards,
+  given: GivenMatch,
+  tribes: ReadonlyArray<Tribe>,
+): DealtCards {
+  checkHeldCards(tribes);
+  const placed = [
+    ...(given.cardRow ?? []),
+    ...(given.discards ?? []),
+    ...tribes.flatMap((tribe) => tribe.cards.map(({ card }) => card)),
+  ];
+  checkPlacedOnce(placed);
+  const decks = start.decks.map((deck, age) =>
+    [...(age === start.deckInPlay ? start.cardRow : []), ...deck].filter(
+      (card) => !placed.includes(card),
+    ),
+  );
+  const cardRow = given.cardRow ?? (decks[start.deckInPlay] ?? []).slice(0, CARD_ROW_SIZE);
+  const dealtFromDeck = given.cardRow === undefined ? cardRow.length : 0;
+  return {
+    decks: decks.map((deck, age) => (age === start.deckInPlay ? deck.slice(dealtFromDeck) : deck)),
+    cardRow,
+    deckInPlay: start.deckInPlay,
+    discards: given.discards ?? start.discards,
+    cardsTaken: start.cardsTaken,
+    ...eventsFromGiven(start, given),
+  };
+}

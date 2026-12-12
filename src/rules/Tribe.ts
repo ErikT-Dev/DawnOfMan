@@ -1,8 +1,6 @@
-import type { Seat } from "../shared/Seat";
+import type { TribeView } from "../shared/TribeView";
 import type { Unit } from "./Unit";
 
-export type Tribe = {
-  readonly seat: Seat;
-  readonly action: number;
+export type Tribe = Omit<TribeView, "units"> & {
   readonly units: ReadonlyArray<Unit>;
 };

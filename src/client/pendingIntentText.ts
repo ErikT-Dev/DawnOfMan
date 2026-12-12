@@ -4,6 +4,8 @@ export function pendingIntentText(intent: GameIntent): string {
   switch (intent.type) {
     case "move":
       return "Moving the unit.";
+    case "scout":
+      return "Scouting.";
     case "end_turn":
       return "Ending the turn.";
     default: {

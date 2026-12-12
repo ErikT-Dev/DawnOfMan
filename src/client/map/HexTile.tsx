@@ -2,7 +2,7 @@ import { useMemo, type ReactElement } from "react";
 import type { HexKey } from "../../shared/HexKey";
 import type { HexView } from "../../shared/HexView";
 import { hexCentre } from "../hexCentre";
-import { landColourToken } from "../landColourToken";
+import { hexColourToken } from "../hexColourToken";
 import { readDesignToken } from "../readDesignToken";
 
 type Props = {
@@ -16,7 +16,8 @@ const TILE_HEIGHT = 0.2;
 
 export function HexTile({ hex, isSelected, onChoose }: Props): ReactElement {
   const [x, z] = hexCentre(hex.at);
-  const colour = useMemo(() => readDesignToken(landColourToken(hex.land)), [hex.land]);
+  const colourToken = hexColourToken(hex);
+  const colour = useMemo(() => readDesignToken(colourToken), [colourToken]);
   const selectedColour = useMemo(() => readDesignToken("--colour-heading"), []);
   return (
     <group position={[x, 0, z]}>

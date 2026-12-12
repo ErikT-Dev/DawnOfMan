@@ -15,6 +15,13 @@ export function TurnBar({ view, players }: Props): ReactElement {
     <header className={styles["topBar"]}>
       <h2 className={styles["round"]}>Round {view.round}</h2>
       <p className={styles["turn"]}>{turnText}</p>
+      <ol className={styles["events"]} aria-label="Event spots">
+        {view.events.map((event, index) => (
+          <li key={`${String(index)}-${event}`} className={styles["card"]}>
+            {event}
+          </li>
+        ))}
+      </ol>
     </header>
   );
 }

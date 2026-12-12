@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createMatch } from "./createMatch";
 import { createStateFromGiven } from "./createStateFromGiven";
 import { viewFor } from "./viewFor";
 
@@ -12,8 +13,18 @@ const STATE = createStateFromGiven({
   ],
   tribes: {
     1: { units: [{ at: "0,0", movesUsed: 1 }], action: 0 },
-    2: { units: [{ kind: "Leader", at: "3,0" }] },
+    2: {
+      units: [{ kind: "Leader", at: "3,0", isTapped: true }],
+      food: 5,
+      resources: { Skill: 2 },
+      markedBoxes: [1, 3],
+      cards: [{ card: 1, discovered: ["Learning"] }],
+      unlocked: ["trade"],
+    },
   },
+  cardRow: [4, 7, 9],
+  discards: [2, 3],
+  events: ["Taiga", "Berries", "Empty"],
 });
 
 describe("viewFor", () => {
@@ -22,19 +33,62 @@ describe("viewFor", () => {
     expect([view.seat, view.stateVersion, view.round, view.turn]).toEqual([1, 7, 2, 2]);
   });
 
-  it("shows every player every tribe and every unit", () => {
-    const expected = [
-      { seat: 1, action: 0, units: [{ kind: "Human", at: "0,0", movesUsed: 1 }] },
-      { seat: 2, action: 1, units: [{ kind: "Leader", at: "3,0", movesUsed: 0 }] },
-    ];
+  it("shows every player the whole board of every tribe", () => {
+    const expected = STATE.tribes;
     expect(viewFor(STATE, 1, 0).tribes).toEqual(expected);
     expect(viewFor(STATE, 2, 0).tribes).toEqual(expected);
+    expect(viewFor(STATE, 2, 0).tribes[0]?.units).toEqual([
+      { kind: "Human", at: "0,0", movesUsed: 1, isTapped: false },
+    ]);
   });
 
-  it("shows face-up hexes with their number and land type and leaves out face-down hexes", () => {
+  it("shows face-up hexes with their number, land and forage type and face-down hexes only by place", () => {
     expect(viewFor(STATE, 2, 0).hexes).toEqual([
-      { at: "0,0", hex: 2, land: "Forest" },
-      { at: "3,0", hex: 4, land: "Wetlands" },
+      { kind: "face_up", at: "0,0", hex: 2, land: "Forest", forage: "Food" },
+      { kind: "face_down", at: "1,0" },
+      { kind: "face_up", at: "3,0", hex: 4, land: "Wetlands", forage: "Food" },
     ]);
+  });
+
+  it("shows the card row, the discards, the event cards and the number of cards left in each deck", () => {
+    const view = viewFor(STATE, 1, 3);
+    expect(view).toMatchObject({
+      deckInPlay: 0,
+      cardsTaken: 0,
+      cardRow: [4, 7, 9],
+      discards: [2, 3],
+      events: ["Taiga", "Berries", "Empty"],
+      decksLeft: STATE.decks.map((deck) => deck.length),
+      eventDeckLeft: 21,
+    });
+  });
+
+  it("never shows a deck's cards, the event deck's cards or the seed", () => {
+    const text = JSON.stringify(viewFor(STATE, 2, 1));
+    const deckStarts = [...STATE.decks, STATE.eventDeck].map((deck) =>
+      JSON.stringify(deck.slice(0, 3)).slice(1, -1),
+    );
+    expect(deckStarts.filter((start) => text.includes(start))).toEqual([]);
+    expect(text).not.toMatch(/"(?:decks|eventDeck|seed)"/u);
+  });
+
+  it("lists the hexes by place so their order tells nothing about the face-down hexes", () => {
+    [1, 2, 3].forEach((seed) => {
+      const { state } = createMatch(2, seed);
+      const shown = viewFor(state, 1, 0).hexes;
+      const axials = shown.map(({ at }) => at.split(",").map(Number));
+      const isByPlace = axials.every((axial, index) => {
+        const [q = 0, r = 0] = axial;
+        const [previousQ = -Infinity, previousR = -Infinity] = axials[index - 1] ?? [];
+        return q > previousQ || (q === previousQ && r > previousR);
+      });
+      const numberAt = new Map(state.hexes.map((hex) => [hex.at, hex.hex]));
+      const faceDownNumbers = shown
+        .filter((hex) => hex.kind === "face_down")
+        .map(({ at }) => numberAt.get(at) ?? 0);
+      expect(isByPlace).toBe(true);
+      expect(shown.map(({ at }) => at).sort()).toEqual(state.hexes.map(({ at }) => at).sort());
+      expect(faceDownNumbers).not.toEqual([...faceDownNumbers].sort((first, second) => first - second));
+    });
   });
 });

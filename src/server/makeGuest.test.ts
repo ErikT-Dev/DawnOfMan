@@ -90,7 +90,7 @@ describe("making a guest", () => {
     ["text that is not JSON", "{not json", "malformed_message"],
     [
       "a request without a username",
-      { type: "make_guest", protocolVersion: 1 },
+      { type: "make_guest", protocolVersion: PROTOCOL_VERSION },
       "malformed_message",
     ],
     [
@@ -98,7 +98,11 @@ describe("making a guest", () => {
       { type: "make_guest", protocolVersion: 0, username: "Old" },
       "wrong_protocol_version",
     ],
-    ["an unknown request", { type: "become_admin", protocolVersion: 1 }, "unknown_action"],
+    [
+      "an unknown request",
+      { type: "become_admin", protocolVersion: PROTOCOL_VERSION },
+      "unknown_action",
+    ],
   ])("answers %s with its reason and changes nothing", async (situation, intent, reason) => {
     const before = await databaseRows();
 
@@ -112,7 +116,10 @@ describe("making a guest", () => {
 
 describe("requests that need an account", () => {
   it("refuses a request without a token as malformed", async () => {
-    const { reply } = await sendSiteIntent({ type: "open_site", protocolVersion: 1 });
+    const { reply } = await sendSiteIntent({
+      type: "open_site",
+      protocolVersion: PROTOCOL_VERSION,
+    });
 
     expect(reply).toEqual(rejected("malformed_message"));
   });

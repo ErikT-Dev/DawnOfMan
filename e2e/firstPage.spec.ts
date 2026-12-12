@@ -25,6 +25,25 @@ test("shows the game name as its heading at a desktop size", async ({ page }, te
   await page.screenshot({ path: testInfo.snapshotPath("first-page.png") });
 });
 
+test("links the tab icon as an SVG with a PNG fallback that both load", async ({ page }) => {
+  await page.goto("/");
+  const icons = page.locator('head link[rel="icon"]');
+  await expect(icons).toHaveCount(2);
+  const linked = await icons.evaluateAll((links) =>
+    links.map((link) => ({ type: link.getAttribute("type"), href: link.getAttribute("href") })),
+  );
+  expect(linked).toEqual([
+    { type: "image/svg+xml", href: "/favicon.svg" },
+    { type: "image/png", href: "/favicon.png" },
+  ]);
+  for (const { type, href } of linked) {
+    const response = await page.request.get(href ?? "");
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain(type ?? "");
+    expect((await response.body()).length).toBeGreaterThan(0);
+  }
+});
+
 test("shows only the larger screen message under 1280 pixels wide", async ({ page }) => {
   await page.setViewportSize({ width: 1279, height: 720 });
   await page.goto("/");

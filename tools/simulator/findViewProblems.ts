@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
+import { comparePlaces } from "../../src/rules/comparePlaces.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
@@ -8,18 +9,24 @@ const ID = "views-show-open-information";
 
 function openInformation(room: RoomMatch, seat: Seat, stateVersion: number): unknown {
   const { state } = room;
-  const faceUp = state.hexes.filter(({ isFaceUp }) => isFaceUp);
   return {
     seat,
     stateVersion,
     round: state.round,
     turn: state.turn,
-    hexes: faceUp.map(({ at, hex, land }) => ({ at, hex, land })),
-    tribes: state.tribes.map(({ seat: owner, action, units }) => ({
-      seat: owner,
-      action,
-      units: units.map(({ kind, at, movesUsed }) => ({ kind, at, movesUsed })),
-    })),
+    hexes: [...state.hexes]
+      .sort((first, second) => comparePlaces(first.at, second.at))
+      .map(({ at, hex, land, forage, isFaceUp }) =>
+        isFaceUp ? { kind: "face_up", at, hex, land, forage } : { kind: "face_down", at },
+      ),
+    tribes: state.tribes,
+    deckInPlay: state.deckInPlay,
+    cardsTaken: state.cardsTaken,
+    cardRow: state.cardRow,
+    discards: state.discards,
+    decksLeft: state.decks.map((deck) => deck.length),
+    events: state.events,
+    eventDeckLeft: state.eventDeck.length,
   };
 }
 

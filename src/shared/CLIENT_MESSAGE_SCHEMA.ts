@@ -2,6 +2,7 @@ import * as v from "valibot";
 import { ACTION_ID_SCHEMA } from "./ACTION_ID_SCHEMA";
 import type { ClientMessage } from "./ClientMessage";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
+import { SCOUT_INTENT_ENTRIES } from "./SCOUT_INTENT_ENTRIES";
 import { SESSION_TOKEN_ENTRY } from "./SESSION_TOKEN_ENTRY";
 
 const ENVELOPE_ENTRIES = {
@@ -22,6 +23,7 @@ export const CLIENT_MESSAGE_SCHEMA: v.GenericSchema<unknown, ClientMessage> = v.
     from: HEX_KEY_SCHEMA,
     to: HEX_KEY_SCHEMA,
   }),
+  v.object({ ...ACTION_ENVELOPE_ENTRIES, ...SCOUT_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("end_turn") }),
   v.object({ ...ENVELOPE_ENTRIES, type: v.literal("resync") }),
   v.object({ ...ENVELOPE_ENTRIES, type: v.literal("send_chat"), text: v.string() }),
