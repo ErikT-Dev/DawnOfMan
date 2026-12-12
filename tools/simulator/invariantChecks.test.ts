@@ -1,0 +1,164 @@
+import * as v from "valibot";
+import { describe, expect, it } from "vitest";
+import { createMatch } from "../../src/rules/createMatch.ts";
+import { createStateFromGiven } from "../../src/rules/createStateFromGiven.ts";
+import type { GameState } from "../../src/rules/GameState.ts";
+import { ACCOUNT_ID_SCHEMA } from "../../src/server/ACCOUNT_ID_SCHEMA.ts";
+import { createRoomMatch } from "../../src/server/createRoomMatch.ts";
+import type { RoomMatch } from "../../src/server/RoomMatch.ts";
+import { saveNewMatch } from "../../src/server/saveNewMatch.ts";
+import { startRoomMatch } from "../../src/server/startRoomMatch.ts";
+import { viewMessageFor } from "../../src/server/viewMessageFor.ts";
+import type { PlayerView } from "../../src/shared/PlayerView.ts";
+import type { Seat } from "../../src/shared/Seat.ts";
+import { createMemoryRoomStorage } from "./createMemoryRoomStorage.ts";
+import { findLeaks } from "./findLeaks.ts";
+import { findSaveProblems } from "./findSaveProblems.ts";
+import { findStateProblems } from "./findStateProblems.ts";
+import { findStepProblems } from "./findStepProblems.ts";
+import { findViewProblems } from "./findViewProblems.ts";
+
+const GIVEN_STATE = createStateFromGiven({
+  hexes: [
+    { at: "0,0", hex: 2 },
+    { at: "1,0", hex: 12, faceDown: true },
+  ],
+  tribes: { 1: { units: [{ at: "0,0" }] }, 2: { units: [] } },
+});
+
+function roomOf(state: GameState): RoomMatch {
+  return createRoomMatch(
+    state,
+    state.tribes.map(({ seat }) => ({
+      seat,
+      account: v.parse(ACCOUNT_ID_SCHEMA, `a${String(seat)}`),
+    })),
+  );
+}
+
+function idsOf(findings: ReadonlyArray<{ readonly id: string }>): ReadonlyArray<string> {
+  return findings.map(({ id }) => id);
+}
+
+function heldViewsOf(room: RoomMatch): Map<Seat, PlayerView> {
+  return new Map(
+    room.players.map((player) => [player.seat, viewMessageFor(room.state, player).view]),
+  );
+}
+
+describe("the simulator's invariant checks", () => {
+  it("find nothing wrong in a match as it starts", () => {
+    const room = roomOf(createMatch(3));
+    expect([
+      ...findStateProblems(room.state),
+      ...findViewProblems(room, heldViewsOf(room)),
+      ...findStepProblems(room, room, false),
+    ]).toEqual([]);
+  });
+
+  it("find two units on one hex, a unit on a face-down hex and a turn nobody holds", () => {
+    const [first, second] = GIVEN_STATE.tribes;
+    if (first === undefined || second === undefined) {
+      throw new Error("the given state has two tribes");
+    }
+    const broken: GameState = {
+      ...GIVEN_STATE,
+      turn: 3,
+      tribes: [
+        first,
+        {
+          ...second,
+          units: [
+            { kind: "Human", at: "0,0", movesUsed: 0 },
+            { kind: "Human", at: "1,0", movesUsed: 0 },
+          ],
+        },
+      ],
+    };
+    expect(idsOf(findStateProblems(broken))).toEqual([
+      "one-unit-per-hex",
+      "units-on-face-up-hexes",
+      "one-turn-at-a-time",
+    ]);
+  });
+
+  it("find a unit off the map", () => {
+    const offMap = createStateFromGiven({
+      hexes: [{ at: "0,0", hex: 2 }],
+      tribes: { 1: { units: [{ at: "9,9" }] }, 2: { units: [] } },
+    });
+    expect(idsOf(findStateProblems(offMap))).toEqual(["units-on-face-up-hexes"]);
+  });
+
+  it("find a face-down hex, the seed and another player's token in a message", () => {
+    const room = roomOf(GIVEN_STATE);
+    const hidden = {
+      state: room.state,
+      seat: 1 as const,
+      seed: 77,
+      otherTokens: ["token-of-seat-2"],
+    };
+    const playerOne = {
+      seat: 1 as const,
+      account: v.parse(ACCOUNT_ID_SCHEMA, "a1"),
+      stateVersion: 1,
+    };
+    const allFaceUp = createStateFromGiven({
+      hexes: [{ at: "1,0", hex: 12 }],
+      tribes: { 1: { units: [] }, 2: { units: [] } },
+    });
+    const leaky = { ...viewMessageFor(room.state, playerOne), seed: 77, note: "token-of-seat-2" };
+    expect(findLeaks(viewMessageFor(room.state, playerOne), hidden)).toEqual([]);
+    expect(idsOf(findLeaks(viewMessageFor(allFaceUp, playerOne), hidden))).toEqual([
+      "views-hide-hidden-information",
+    ]);
+    expect(findLeaks(leaky, hidden)).toHaveLength(2);
+  });
+
+  it("find a view that no longer matches the match", () => {
+    const room = roomOf(createMatch(2));
+    const views = heldViewsOf(room);
+    const moved = { ...room, state: { ...room.state, round: 2 } };
+    expect(idsOf(findViewProblems(moved, views))).toEqual([
+      "views-show-open-information",
+      "views-show-open-information",
+    ]);
+    expect(idsOf(findViewProblems(room, new Map()))).toEqual([
+      "views-show-open-information",
+      "views-show-open-information",
+    ]);
+  });
+
+  it("find a rejected step that changed the match and a state version moved without a change", () => {
+    const room = roomOf(createMatch(2));
+    const changed = { ...room, state: { ...room.state, round: 2 } };
+    const bumped = {
+      ...room,
+      players: room.players.map((player) => ({ ...player, stateVersion: 5 })),
+    };
+    expect(idsOf(findStepProblems(room, changed, false))).toEqual([
+      "rejected-steps-change-nothing",
+    ]);
+    expect(idsOf(findStepProblems(room, bumped, true))).toEqual([
+      "state-version-moves-only-when-seen",
+      "state-version-moves-only-when-seen",
+    ]);
+  });
+
+  it("find a saved match that loads or replays into another state", () => {
+    const storage = createMemoryRoomStorage();
+    expect(idsOf(findSaveProblems(storage.sql, roomOf(createMatch(2))))).toEqual([
+      "saved-state-loads",
+    ]);
+    const accounts = ["a", "b"].map((name) => v.parse(ACCOUNT_ID_SCHEMA, name));
+    const { setup, room } = startRoomMatch(accounts, 3);
+    saveNewMatch(storage.sql, 3, setup, { game: room.state, players: room.players });
+    expect(findSaveProblems(storage.sql, room)).toEqual([]);
+    const later = { ...room, state: { ...room.state, round: 4 } };
+    expect(idsOf(findSaveProblems(storage.sql, later))).toEqual([
+      "saved-state-loads",
+      "replay-is-exact",
+    ]);
+    storage.close();
+  });
+});

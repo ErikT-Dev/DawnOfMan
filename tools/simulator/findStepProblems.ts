@@ -1,0 +1,57 @@
+import { isDeepStrictEqual } from "node:util";
+import { viewFor } from "../../src/rules/viewFor.ts";
+import type { RoomMatch } from "../../src/server/RoomMatch.ts";
+import type { InvariantFinding } from "./InvariantFinding.ts";
+
+function versionsWithoutChange(
+  before: RoomMatch,
+  after: RoomMatch,
+): ReadonlyArray<InvariantFinding> {
+  return after.players.flatMap(({ seat, stateVersion }) => {
+    const earlier = before.players.find((player) => player.seat === seat)?.stateVersion;
+    const isSeenChange = !isDeepStrictEqual(
+      viewFor(before.state, seat, 0),
+      viewFor(after.state, seat, 0),
+    );
+    return earlier === stateVersion || isSeenChange
+      ? []
+      : [
+          {
+            id: "state-version-moves-only-when-seen",
+            problem: `seat ${String(seat)}'s state version moved from ${String(earlier)} to ${String(stateVersion)} without a change to its view`,
+          },
+        ];
+  });
+}
+
+function versionsOf(room: RoomMatch): ReadonlyArray<number> {
+  return room.players.map(({ stateVersion }) => stateVersion);
+}
+
+function changesByRejectedStep(
+  before: RoomMatch,
+  after: RoomMatch,
+): ReadonlyArray<InvariantFinding> {
+  const isUnchanged =
+    isDeepStrictEqual(before.state, after.state) &&
+    isDeepStrictEqual(versionsOf(before), versionsOf(after));
+  return isUnchanged
+    ? []
+    : [
+        {
+          id: "rejected-steps-change-nothing",
+          problem: "a step that was not accepted changed the match",
+        },
+      ];
+}
+
+export function findStepProblems(
+  before: RoomMatch,
+  after: RoomMatch,
+  isAccepted: boolean,
+): ReadonlyArray<InvariantFinding> {
+  return [
+    ...versionsWithoutChange(before, after),
+    ...(isAccepted ? [] : changesByRejectedStep(before, after)),
+  ];
+}

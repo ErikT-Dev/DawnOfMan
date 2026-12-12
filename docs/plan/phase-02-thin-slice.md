@@ -240,6 +240,20 @@ Written by the helpers.
   as the check of `worker-requests-per-visit` and `waiting-room-requests-per-minute`, and
   `tools/harness/readBudgetLimits.test.ts` expects 18 budgets instead of 17. Reason: they are
   measured in a browser, and the budget is new. Shows up in item 7.4.
+- Q44.2: the room's save functions take `RoomSql` (the part of `SqlStorage` they use), so the
+  simulator saves every accepted action through them into Node's built-in SQLite and counts
+  rows written there (2 per action). Options: the simulator inside workerd (minutes per run), a
+  counting fake that proves nothing about loading. Shows up in item 8 (`src/server/RoomSql.ts`).
+- Q44.3: the simulator plays 10 matches each of 2, 3 and 4 players of 200 steps (40 at phase
+  end), a fifth of them hostile, and a 300-action 4-player session for the session budgets; a
+  violation reports its seed and steps. Options: more matches (a longer check). Shows up in
+  item 8 (`tools/simulator/SIMULATION_COUNTS.ts`).
+- Q44.6: the budgets as measured: 2 rows per action, 20 room requests per session (one connect
+  per player and messages at 1 per 20; reconnects not simulated), 0.2 ms per action in Node,
+  5.53 KB state row, 0.02 MB saved match. Shows up in item 8 (the harness report).
+- Q44.7, protected change (WF-04): `tools/harness/runProjectChecks.ts` reports the simulator's
+  invariants, budgets and report section. Reason: the kit's runner takes them only from it.
+  Shows up in item 8.
 
 ## Waiting for the owner
 
@@ -466,7 +480,7 @@ below add to `tools/harness/` are protected changes, one line each. The kit's ru
   `e2e/WorkerTraffic.ts` records a window's Worker requests and received messages (reuse it for
   later leak checks and request budgets). The finisher copies the CI screenshots of
   `harness/screens/firstPath.spec.ts/` (they show random usernames, so they change every run).
-- [ ] **8 Simulator, leak test, invariants and budgets** (large). Random bots in `src/bots/`
+- [x] **8 Simulator, leak test, invariants and budgets** (large). Random bots in `src/bots/`
   (`PlayerView` in, intent out, AR-01), seeded games through the room's message handling (item
   4) with every invariant this phase measures checked after every action (MP-08):
   `one-unit-per-hex`, `units-on-face-up-hexes`, `one-turn-at-a-time`,
@@ -477,6 +491,15 @@ below add to `tools/harness/` are protected changes, one line each. The kit's ru
   `server-cpu-per-action` (steady, TE-09), `state-row-size`, `saved-match-size` (definitions in
   `harness/budgets.yaml`) reported through `tools/harness/runProjectChecks.ts`. Game counts in
   one constant file.
+  Done (2026-12-12), Q44. Every measured invariant holds and every budget is met, also in
+  `npm run harness:phase-end`; the simulator adds about 4 seconds to the harness (10 at phase
+  end). Differs: the room's save functions take `RoomSql` instead of `SqlStorage` (Q44.2); the
+  simulator lives in `tools/simulator/`, only its entry in `runProjectChecks.ts` is protected
+  (Q44.1). For later items: a new invariant gets a check in `tools/simulator/` (called from
+  `simulateMatch.ts`) and its id in `MEASURED_INVARIANTS.ts`; a new hostile step goes into
+  `SIMULATED_STEP_KINDS.ts` and `buildSimulatedStep.ts`; a new action needs the bot
+  (`src/bots/chooseRandomIntent.ts`) to choose it. Alarms (`alarm-writes-per-turn`), awake
+  time and `simulated-match-ends` are not measured yet.
 
 ### Finish
 

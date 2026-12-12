@@ -1,0 +1,45 @@
+import type { GameState } from "../../src/rules/GameState.ts";
+import type { LandType } from "../../src/shared/LandType.ts";
+import type { InvariantFinding } from "./InvariantFinding.ts";
+
+const LANDS_WITHOUT_STANDING: ReadonlyArray<LandType> = ["Mountain Belt", "Sea"];
+
+function crowdedHexes(state: GameState): ReadonlyArray<InvariantFinding> {
+  const places = state.tribes.flatMap((tribe) => tribe.units.map((unit) => unit.at));
+  return places
+    .filter((at, index) => places.indexOf(at) !== index)
+    .map((at) => ({ id: "one-unit-per-hex", problem: `hex ${at} holds more than one unit` }));
+}
+
+function badStandings(state: GameState): ReadonlyArray<InvariantFinding> {
+  return state.tribes.flatMap((tribe) =>
+    tribe.units.flatMap((unit) => {
+      const hex = state.hexes.find((candidate) => candidate.at === unit.at);
+      const where = `seat ${String(tribe.seat)}'s ${unit.kind} on ${unit.at}`;
+      if (hex === undefined) {
+        return [{ id: "units-on-face-up-hexes", problem: `${where} is off the map` }];
+      }
+      if (!hex.isFaceUp || LANDS_WITHOUT_STANDING.includes(hex.land)) {
+        const how = hex.isFaceUp ? hex.land : "a face-down hex";
+        return [{ id: "units-on-face-up-hexes", problem: `${where} stands on ${how}` }];
+      }
+      return [];
+    }),
+  );
+}
+
+function turnProblems(state: GameState): ReadonlyArray<InvariantFinding> {
+  const holders = state.tribes.filter((tribe) => tribe.seat === state.turn);
+  return holders.length === 1
+    ? []
+    : [
+        {
+          id: "one-turn-at-a-time",
+          problem: `${String(holders.length)} seats hold turn ${String(state.turn)}`,
+        },
+      ];
+}
+
+export function findStateProblems(state: GameState): ReadonlyArray<InvariantFinding> {
+  return [...crowdedHexes(state), ...badStandings(state), ...turnProblems(state)];
+}

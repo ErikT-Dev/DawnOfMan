@@ -1,0 +1,146 @@
+import { createSeededRng } from "../../src/rules/createSeededRng.ts";
+import type { Rng } from "../../src/rules/Rng.ts";
+import { handleRoomMessage } from "../../src/server/handleRoomMessage.ts";
+import type { RoomMatch } from "../../src/server/RoomMatch.ts";
+import type { RoomMessageOutcome } from "../../src/server/RoomMessageOutcome.ts";
+import { saveAcceptedAction } from "../../src/server/saveAcceptedAction.ts";
+import { viewMessageFor } from "../../src/server/viewMessageFor.ts";
+import type { Seat } from "../../src/shared/Seat.ts";
+import type { ServerMessage } from "../../src/shared/ServerMessage.ts";
+import { buildSimulatedStep } from "./buildSimulatedStep.ts";
+import { findLeaks } from "./findLeaks.ts";
+import { findSaveProblems } from "./findSaveProblems.ts";
+import { findStateProblems } from "./findStateProblems.ts";
+import { findStepProblems } from "./findStepProblems.ts";
+import { findViewProblems } from "./findViewProblems.ts";
+import type { InvariantFinding } from "./InvariantFinding.ts";
+import { SIMULATED_STEP_KINDS } from "./SIMULATED_STEP_KINDS.ts";
+import type { SimulatedMatch } from "./SimulatedMatch.ts";
+import type { SimulatedStep } from "./SimulatedStep.ts";
+import type { SimulatedStepKind } from "./SimulatedStepKind.ts";
+import type { SimulationOptions } from "./SimulationOptions.ts";
+import type { SimulationRun } from "./SimulationRun.ts";
+import { startSimulationRun } from "./startSimulationRun.ts";
+
+type Delivery = {
+  readonly seat: Seat;
+  readonly message: ServerMessage;
+};
+
+function tokenOfSeat(run: SimulationRun, seat: Seat): string {
+  const account = run.memory.room.players.find((player) => player.seat === seat)?.account;
+  return [...run.tokens].find(([, owner]) => owner === account)?.[0] ?? "";
+}
+
+function deliver(
+  run: SimulationRun,
+  room: RoomMatch,
+  deliveries: ReadonlyArray<Delivery>,
+): ReadonlyArray<InvariantFinding> {
+  return deliveries.flatMap(({ seat, message }) => {
+    if (message.type === "view") {
+      run.heldViews.set(seat, message.view);
+    }
+    const otherTokens = room.players
+      .filter((player) => player.seat !== seat)
+      .map((player) => tokenOfSeat(run, player.seat));
+    return findLeaks(message, { state: room.state, seat, seed: run.options.seed, otherTokens });
+  });
+}
+
+function chooseKind(run: SimulationRun, rng: Rng): SimulatedStepKind | "normal" {
+  if (rng() >= run.options.hostileShare) {
+    return "normal";
+  }
+  return SIMULATED_STEP_KINDS[Math.floor(rng() * SIMULATED_STEP_KINDS.length)] ?? "normal";
+}
+
+function sendStep(run: SimulationRun, step: SimulatedStep): RoomMessageOutcome {
+  const startedAt = performance.now();
+  const outcome = handleRoomMessage(
+    run.memory.room,
+    step.raw,
+    (token) => run.tokens.get(token) ?? null,
+  );
+  if (outcome.accepted === null) {
+    run.memory = { ...run.memory, room: outcome.room };
+    run.rejected += outcome.reply.type === "rejected" ? 1 : 0;
+    return outcome;
+  }
+  run.memory = { room: outcome.room, actionCount: run.memory.actionCount + 1 };
+  const rows = saveAcceptedAction(run.storage.sql, run.memory, outcome.accepted);
+  run.actionMilliseconds.push(performance.now() - startedAt);
+  run.mostRowsWritten = Math.max(run.mostRowsWritten, rows);
+  run.largestStateRowBytes = Math.max(run.largestStateRowBytes, run.storage.stateRowBytes());
+  run.lastActionMessages.set(step.seat, step.raw);
+  return outcome;
+}
+
+function playStep(run: SimulationRun, rng: Rng): ReadonlyArray<InvariantFinding> {
+  const before = run.memory.room;
+  const step = buildSimulatedStep(
+    {
+      turn: before.state.turn,
+      seats: before.players.map(({ seat }) => seat),
+      heldViews: run.heldViews,
+      lastActionMessages: run.lastActionMessages,
+      tokenOf: (seat) => tokenOfSeat(run, seat),
+      stepNumber: run.stepLog.length + 1,
+      rng,
+    },
+    chooseKind(run, rng),
+  );
+  run.stepLog.push(step.description);
+  const outcome = sendStep(run, step);
+  const leaks = deliver(run, outcome.room, [
+    { seat: step.seat, message: outcome.reply },
+    ...outcome.views,
+  ]);
+  if (!run.options.shouldCheckInvariants) {
+    return [];
+  }
+  return [
+    ...leaks,
+    ...findStateProblems(outcome.room.state),
+    ...findStepProblems(before, outcome.room, outcome.accepted !== null),
+    ...findViewProblems(outcome.room, run.heldViews),
+    ...(outcome.accepted === null ? [] : findSaveProblems(run.storage.sql, outcome.room)),
+  ];
+}
+
+export function simulateMatch(options: SimulationOptions): SimulatedMatch {
+  const rng = createSeededRng(options.seed);
+  const run = startSimulationRun(options);
+  const { room } = run.memory;
+  const connected = room.players.map((player) => ({
+    seat: player.seat,
+    message: viewMessageFor(room.state, player),
+  }));
+  let findings = [...deliver(run, room, connected), ...findStateProblems(room.state)];
+  while (
+    findings.length === 0 &&
+    run.stepLog.length < options.maxSteps &&
+    run.memory.actionCount < options.acceptedActions
+  ) {
+    findings = [...playStep(run, rng)];
+  }
+  const savedMatchBytes = run.storage.savedMatchBytes();
+  run.storage.close();
+  const failures = findings.map((finding) => ({
+    ...finding,
+    step: run.stepLog.length,
+    stepLog: run.stepLog,
+  }));
+  return {
+    failures: options.shouldCheckInvariants ? failures : [],
+    steps: run.stepLog.length,
+    accepted: run.memory.actionCount,
+    rejected: run.rejected,
+    messagesSent: run.stepLog.length,
+    connects: room.players.length,
+    mostRowsWrittenPerAction: run.mostRowsWritten,
+    largestStateRowBytes: run.largestStateRowBytes,
+    savedMatchBytes,
+    actionMilliseconds: run.actionMilliseconds,
+  };
+}

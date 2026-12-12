@@ -1255,3 +1255,56 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      with axe and screenshots of the lobby, the waiting room and the game screen.
 - **Where:** phase 02 Progress item 7.4; `e2e/firstPath.spec.ts` and its helpers,
   `harness/budgets.yaml`, `harness/required.yaml`, `src/server/restartRoom.ts`.
+
+## Q44. Simulator, leak test, invariants and budgets (phase 02, item 8)
+
+- **From:** the builder of phase 02 item 8 (2026-12-12).
+- **Questions and solutions:**
+  1. **Where the simulator lives.** In `tools/simulator/`, outside the protected
+     `tools/harness/`, so only its entry point is a protected change:
+     `tools/harness/runProjectChecks.ts` calls `runSimulation(isPhaseEnd)` and reports its
+     invariants, budgets, problems and a "Simulator" section of the report. The bot is in
+     `src/bots/chooseRandomIntent.ts` (`PlayerView` in, intent out, AR-01). Options: everything
+     in `tools/harness/` (every file a protected change), `src/simulator/` (not in AR-01's
+     layout).
+  2. **Saving without a Durable Object.** The room's save functions (`saveNewMatch`,
+     `saveAcceptedAction`, `loadSavedMatch` and the readers they use) take a `RoomSql`, the
+     part of Cloudflare's `SqlStorage` they use, instead of `SqlStorage` itself; the room passes
+     `ctx.storage.sql` as before. The simulator saves every accepted action through the same
+     functions into an in-memory database of Node's built-in SQLite (`node:sqlite`, no new
+     dependency) and counts rows written from SQLite's changes: 2 per action, as item 5's server
+     test measures in workerd. Options: running the simulator inside workerd (one WebSocket
+     message per step through the site server, minutes per run), a fake storage that only
+     counts (it would not prove that the save loads).
+  3. **What the simulator plays.** Seeded matches through `handleRoomMessage`: 10 matches each
+     of 2, 3 and 4 players of 200 steps (40 each at phase end), a fifth of the steps hostile
+     (out of turn, stale state version, a repeated action id, a forged token, a malformed
+     message, a wrong protocol version, a resync), and one 4-player session of 300 accepted
+     actions without hostile steps for the session budgets. The counts are in
+     `tools/simulator/SIMULATION_COUNTS.ts` (MP-08). Every measured invariant is checked after
+     every step; `saved-state-loads` and `replay-is-exact` after every accepted action, by
+     loading the save and replaying its setup and action log through the engine. The engine
+     uses no randomness yet (Q35.1), so the replay needs the seed only for the seat draw, which
+     the setup already holds.
+  4. **A violation's minimal seed** (TE-03, MP-08): matches run in rising seed order, a match
+     stops at its first violation, and each invariant reports its first violation: the seed,
+     the player count, the step and every step before it. The seed replays the match exactly
+     (a test checks that the same seed plays the same match).
+  5. **The leak test (MP-09)** is the check of `views-hide-hidden-information`: every message to
+     a seat (the view on connecting, replies, views) is searched for a `seed` field, another
+     player's session token, and a face-down hex in a view. Nothing is face down in this phase
+     (V1.2), so a unit test shows the check catches one. `views-show-open-information`
+     compares each seat's latest delivered view with the match itself, not through `viewFor`,
+     including that its state version is the player's current one.
+  6. **The budgets, as measured:** `rows-written-per-action` 2 (limit 2);
+     `room-requests-per-session` 20 (limit 200): one connect per player plus the session's
+     incoming messages at 1 request per 20, no alarms yet, reconnects not simulated;
+     `server-cpu-per-action` 0.2 ms (limit 10): handling and saving one accepted action, wall
+     clock in Node, the session played 5 times, each action's fastest time, the slowest of
+     those (TE-09); `state-row-size` 5.53 KB (limit 512): the bytes of the saved row's setup and
+     state; `saved-match-size` 0.02 MB (limit 1): the row plus every action-log entry, at the end
+     of the longest simulated match (the session). Values are rounded up to hundredths.
+  7. **Protected change (WF-04):** `tools/harness/runProjectChecks.ts` reports the simulator's
+     results. Reason: the kit's runner takes invariants and project budgets only from it.
+- **Where:** phase 02 Progress item 8; `tools/simulator/`, `src/bots/`, `src/server/RoomSql.ts`,
+  `tools/harness/runProjectChecks.ts`.
