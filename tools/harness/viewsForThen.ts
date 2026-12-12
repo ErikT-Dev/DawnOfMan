@@ -1,8 +1,15 @@
 import { isRecord } from "../../kit/tools/harness-check/isRecord.ts";
+import type { HexView } from "../../src/shared/HexView.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import { decksForThen } from "./decksForThen.ts";
 import { hexesForThen } from "./hexesForThen.ts";
 import { tribesForThen } from "./tribesForThen.ts";
+
+function viewHexForThen(hex: HexView): Readonly<Record<string, unknown>> {
+  return hex.kind === "face_up"
+    ? { at: hex.at, face_down: false, hex: hex.hex, land: hex.land, forage: hex.forage }
+    : { at: hex.at, face_down: true, hex: "hidden", land: "hidden", forage: "hidden" };
+}
 
 function plainViewValues(view: PlayerView): Readonly<Record<string, unknown>> {
   return {
@@ -21,7 +28,7 @@ function viewFieldForThen(view: PlayerView, field: string, expected: unknown): u
     case "tribes":
       return tribesForThen(view.tribes, expected);
     case "hexes":
-      return hexesForThen(view.hexes, expected);
+      return hexesForThen(view.hexes, expected, viewHexForThen);
     case "decks":
       return decksForThen(view.decksLeft, expected);
     case "event_deck":

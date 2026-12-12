@@ -1,15 +1,11 @@
 import { isRecord } from "../../kit/tools/harness-check/isRecord.ts";
-import type { HexView } from "../../src/shared/HexView.ts";
 
-function hexForThen(hex: HexView): Readonly<Record<string, unknown>> {
-  return hex.kind === "face_up"
-    ? { at: hex.at, face_down: false, hex: hex.hex, land: hex.land }
-    : { at: hex.at, face_down: true, hex: "hidden", land: "hidden", forage: "hidden" };
-}
+type PlacedHex = { readonly at: string };
 
-export function hexesForThen(
-  hexes: ReadonlyArray<HexView>,
+export function hexesForThen<Hex extends PlacedHex>(
+  hexes: ReadonlyArray<Hex>,
   expected: unknown,
+  hexForThen: (hex: Hex) => Readonly<Record<string, unknown>>,
 ): ReadonlyArray<unknown> {
   const expectedHexes: ReadonlyArray<unknown> = Array.isArray(expected) ? expected : [];
   return expectedHexes.map((expectedHex) => {

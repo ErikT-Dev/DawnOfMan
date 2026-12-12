@@ -1554,3 +1554,45 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `src/shared/FaceDownHexView.ts`, `src/shared/SERVER_MESSAGE_SCHEMA.ts`, `src/rules/viewFor.ts`,
   `src/rules/createMatch.ts`, `src/rules/createIsland.ts`, `tools/harness/hexesForThen.ts`,
   `tools/simulator/findLeaks.ts`, `tools/simulator/findStepProblems.ts`.
+
+## Q51. Scouting, the forage type and the morning's Influence (phase 03, item 4)
+
+- **From:** the builder of item 4, adding the `scout` intent, the forage type of every hex and
+  the Influence refill in the morning (2026-12-12).
+- **Questions and solutions:**
+  1. **The forage type in the state, the save and the view.** Every hex carries its forage type
+     (`work` in `data/hexes.yaml`, 13 values from Food to None, `FORAGE_TYPES`) in the engine's
+     hex data, the state, the saved state and a face-up view hex (`forage`); a face-down hex still
+     shows only its place (V2.1). No new `PROTOCOL_VERSION` or `SAVE_SCHEMA_VERSION` (Q48.2):
+     nothing with version 2 is deployed yet. Options: looking the forage type up by hex number in
+     `viewFor` only (the saved hexes already copy the land the same way).
+  2. **Which reason code for which wrong choice** (U6.2, U6.3; the scenarios name some):
+     the first hex not next to the unit is `not_neighbouring`; a first or second hex that is face
+     up or off the island is `not_face_down`; a second hex not next to the first, a missing second
+     hex where one can be turned, or more than 2 hexes is `invalid_choice`; a move onto a hex the
+     scout did not turn up is `invalid_choice`, onto a turned-up hex not next to the unit
+     `not_neighbouring`, onto one it cannot enter `cannot_enter` or `hex_occupied`. The checks run
+     in the order unit, hexes, move, the unit's moves (`no_move_left`), cost (`cannot_pay`), like
+     a move's. Options: `not_neighbouring` for a second hex not next to the first (the scenario
+     names `invalid_choice`).
+  3. **The message's limit.** A `scout` message turns up 1 to 6 hexes (`MOST_SCOUTED_HEXES`),
+     so "Scouting +1 hex" (U6.4, phase 06, Q45.4) needs no new message shape; the engine refuses
+     more than it allows with `invalid_choice`. Options: exactly 1 or 2 in the schema.
+  4. **The morning** refills Influence to the Influence count, as it refills Action (T3.2 in
+     part; the summer Idea comes in 04).
+  5. **The bot** scouts about half the time when its tribe has Food and Influence and a unit with
+     a move stands next to a face-down hex; it picks the hexes at random among the face-down ones
+     and moves onto the first one half the time, which the engine may refuse (Sea or Mountain
+     Belt), as any player's choice can be.
+  6. **The game driver** takes the step `{ action: scout, unit, reveal, move_to }` and reads a top
+     level `then` `hexes` from the state (`face_down`, number, land, forage), and a view hex's
+     forage type.
+  7. **Rejection texts** for `not_face_down` and `invalid_choice` are in `REASON_TEXTS` now (the
+     type needs them); item 5.1 words them for the screen, and the `cannot_pay` text still says
+     "Action".
+  Easy to undo: nothing is deployed with this shape yet.
+- **Where:** phase 03 Progress item 4; `src/rules/scoutHexes.ts`, `src/rules/findEntryRejection.ts`,
+  `src/rules/endTurn.ts`, `src/rules/HEXES.ts`, `src/shared/ScoutIntent.ts`,
+  `src/shared/SCOUT_INTENT_ENTRIES.ts`, `src/shared/FORAGE_TYPES.ts`, `src/shared/FaceUpHexView.ts`,
+  `src/bots/chooseRandomIntent.ts`, `tools/harness/GAME_STEP_SCHEMA.ts`,
+  `tools/harness/startGameSession.ts`, `tools/harness/viewsForThen.ts`.

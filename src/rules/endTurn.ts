@@ -8,6 +8,7 @@ function morning(tribe: Tribe): Tribe {
     ...tribe,
     actionCount,
     action: actionCount,
+    influence: tribe.influenceCount,
     units: tribe.units.map((unit) => ({ ...unit, movesUsed: 0 })),
   };
 }

@@ -163,7 +163,7 @@ function mountainAndSeaProblems(island: Island): ReadonlyArray<string> {
 }
 
 function laidProblems(island: Island): ReadonlyArray<string> {
-  const laid = island.map((hex) => ({ hex: hex.hex, land: hex.land }));
+  const laid = island.map((hex) => ({ hex: hex.hex, land: hex.land, forage: hex.forage }));
   return [
     JSON.stringify(laid) === JSON.stringify(HEXES) ? "" : "not the 84 hexes",
     new Set(island.map((hex) => hex.at)).size === HEXES.length ? "" : "hexes share a place",

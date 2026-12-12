@@ -1,6 +1,7 @@
 import * as v from "valibot";
 import { ACTION_ID_SCHEMA } from "./ACTION_ID_SCHEMA";
 import { EVENT_CARDS } from "./EVENT_CARDS";
+import { FORAGE_TYPES } from "./FORAGE_TYPES";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "./LAND_TYPES";
 import { REJECTED_MESSAGE_SCHEMA } from "./REJECTED_MESSAGE_SCHEMA";
@@ -16,6 +17,7 @@ const HEX_VIEW_SCHEMA = v.variant("kind", [
     at: HEX_KEY_SCHEMA,
     hex: COUNT_SCHEMA,
     land: v.picklist(LAND_TYPES),
+    forage: v.picklist(FORAGE_TYPES),
   }),
   v.object({ kind: v.literal("face_down"), at: HEX_KEY_SCHEMA }),
 ]);

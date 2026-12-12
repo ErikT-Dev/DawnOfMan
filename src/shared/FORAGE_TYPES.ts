@@ -1,0 +1,15 @@
+export const FORAGE_TYPES = [
+  "Food",
+  "Opportunity",
+  "Skill",
+  "Culture",
+  "Morale",
+  "Production",
+  "Birth",
+  "Health",
+  "Experimenting",
+  "Action",
+  "Influence",
+  "Strength",
+  "None",
+] as const;

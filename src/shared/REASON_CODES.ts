@@ -20,4 +20,6 @@ export const REASON_CODES = [
   "cannot_enter",
   "hex_occupied",
   "hex_face_down",
+  "not_face_down",
+  "invalid_choice",
 ] as const;

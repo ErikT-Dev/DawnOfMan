@@ -8,7 +8,7 @@ import type { Tribe } from "./Tribe";
 
 function hexViewOf(hex: MapHex): HexView {
   return hex.isFaceUp
-    ? { kind: "face_up", at: hex.at, hex: hex.hex, land: hex.land }
+    ? { kind: "face_up", at: hex.at, hex: hex.hex, land: hex.land, forage: hex.forage }
     : { kind: "face_down", at: hex.at };
 }
 

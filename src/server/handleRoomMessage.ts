@@ -42,6 +42,7 @@ export function handleRoomMessage(
     case "send_chat":
       return refuse(room, null, "unknown_action");
     case "move":
+    case "scout":
     case "end_turn":
       return handleActionMessage(room, player, message);
   }

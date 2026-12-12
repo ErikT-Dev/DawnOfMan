@@ -15,6 +15,23 @@ describe("parseClientMessage", () => {
     expect(parse(move)).toEqual({ ok: true, value: move });
   });
 
+  it("reads a scout with and without a move onto a turned-up hex", () => {
+    const scouts = [
+      { ...ACTION_ENVELOPE, type: "scout", unit: "0,0", reveal: ["1,0", "2,-1"] },
+      { ...ACTION_ENVELOPE, type: "scout", unit: "0,0", reveal: ["1,0"], moveTo: "1,0" },
+    ];
+    expect(scouts.map(parse)).toEqual(scouts.map((value) => ({ ok: true, value })));
+  });
+
+  it("rejects a scout that turns up no hex or too many hexes as malformed", () => {
+    const scout = { ...ACTION_ENVELOPE, type: "scout", unit: "0,0" };
+    const tooMany = ["1,0", "2,0", "3,0", "4,0", "5,0", "6,0", "7,0"];
+    expect([parse({ ...scout, reveal: [] }), parse({ ...scout, reveal: tooMany })]).toEqual([
+      { ok: false, error: "malformed_message" },
+      { ok: false, error: "malformed_message" },
+    ]);
+  });
+
   it("reads an end of turn, a resync and a chat message", () => {
     const messages = [
       { ...ACTION_ENVELOPE, type: "end_turn" },

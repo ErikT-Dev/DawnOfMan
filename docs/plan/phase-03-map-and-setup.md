@@ -138,6 +138,17 @@ Written by the helpers.
 - Protected (WF-04), item 3: the game driver's `viewsForThen.ts` (then `view` `hexes`) and the
   new `hexesForThen.ts` (a face-down hex's number, land and forage read `hidden`), so the
   face-down scenario of `map.yaml` can run. No check was loosened.
+- Q51: scouting (item 4): the forage type of every hex in the state, the save and a face-up view
+  hex; which reason code answers which wrong choice (a second hex not next to the first is
+  `invalid_choice`, as the scenario says); a `scout` message turns up 1 to 6 hexes so U6.4 needs
+  no new shape; the morning refills Influence; the bot scouts. No new `PROTOCOL_VERSION` (Q48.2).
+  Options: in Q51. Shows up in item 4.
+- Protected (WF-04), item 4: the game driver's `GAME_DRIVER.ts` (step `scout`, then `hexes`),
+  `GAME_STEP_SCHEMA.ts` and `clientMessageForStep.ts` (the scout step's `unit`, `reveal`,
+  `move_to`), `hexesForThen.ts`, `viewsForThen.ts` and `startGameSession.ts` (hexes read from
+  the state and from views, with their forage type), and `createHarnessSetup.test.ts` (its example
+  of a step no driver handles was `scout`, now `forage`), so the scouting scenarios and map scenario 4
+  can run. No check was loosened.
 
 ## Waiting for the owner
 
@@ -306,7 +317,7 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   (`data/hexes.yaml` `work`) to the engine's hex data and `FaceUpHexView`, and `hexesForThen`
   must then read it; the room's tests (`Room.test.ts`) use `end_turn` as their accepted action,
   `handleRoomMessage.test.ts` turns one neighbour face up to move.
-- [ ] **4 Scouting** (large). The `scout` intent (`unit`, `reveal` hexes in order, optional
+- [x] **4 Scouting** (large). The `scout` intent (`unit`, `reveal` hexes in order, optional
   `move_to`) in `src/shared/` with its schema (AR-08), the engine action and the driver step
   (`{ action: scout, unit, reveal, move_to }`). Rules: -1 Food -1 Action -1 Influence
   (`cannot_pay`, A1.5) and one of the unit's moves (`no_move_left`, U4.2) (U6.1); the first hex
@@ -322,6 +333,20 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   plays them (`SIMULATED_STEP_KINDS.ts`, `buildSimulatedStep.ts`). Scenarios: every scenario of
   `scouting.yaml` and "A hex turned face up by scouting stays face up for every player"
   (`map.yaml`). The state version moves for every player who sees the turned-up hexes (RM8.4).
+  Done: `scout` intent (`unit`, `reveal`, optional `moveTo`; `SCOUT_INTENT_ENTRIES` shared by the
+  client message and the saved action schemas), engine `scoutHexes` (move's target checks moved
+  to `findEntryRejection`), `SCOUT_COST`, `SCOUT_CRAFT`; the morning refills Influence; the
+  forage type (`FORAGE_TYPES`) in `HEXES`, `MapHex`, `FaceUpHexView` and both schemas; reason
+  codes `not_face_down`, `invalid_choice` with placeholder texts. The bot scouts (and the
+  simulator with it, through `chooseRandomIntent`; `SIMULATED_STEP_KINDS` lists hostile steps
+  only, so it did not change). The driver takes the scout step and reads top-level `then` `hexes`.
+  Every scouting scenario and map scenario 4 pass. The state version already moved for every
+  player whose view changes (`acceptAction`). Q51 records the readings. Differs from the phase
+  file: nothing.
+  For later items: 5.1 sends `{ type: "scout", unit, reveal, moveTo? }` (leave `moveTo` out
+  rather than `undefined`, exactOptionalPropertyTypes); a face-up view hex now has `forage`;
+  word the new `REASON_TEXTS` and fix `cannot_pay`'s text, which still says "Action"; the
+  e2e "moveAHuman" still fails until 5.1/5.2.
 - [ ] **5.1 The placeholder game screen** (large). On the existing screen (`GameScreen`,
   `GameMap`, `UnitControls`, `TribesList`, `TurnBar`): face-down hexes drawn as the island's
   outline in one flat colour (M3.3); a Scout action on the selected unit choosing the first hex,

@@ -1,5 +1,6 @@
 import * as v from "valibot";
 import { EVENT_CARDS } from "../shared/EVENT_CARDS";
+import { FORAGE_TYPES } from "../shared/FORAGE_TYPES";
 import { HEX_KEY_SCHEMA } from "../shared/HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "../shared/LAND_TYPES";
 import { TRIBE_VIEW_SCHEMA } from "../shared/TRIBE_VIEW_SCHEMA";
@@ -17,6 +18,7 @@ const GAME_STATE_SCHEMA = v.object({
       at: HEX_KEY_SCHEMA,
       hex: COUNT_SCHEMA,
       land: v.picklist(LAND_TYPES),
+      forage: v.picklist(FORAGE_TYPES),
       isFaceUp: v.boolean(),
     }),
   ),

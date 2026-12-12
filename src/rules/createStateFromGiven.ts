@@ -14,7 +14,7 @@ function mapHexFrom(given: GivenHex): MapHex {
   if (data === undefined) {
     throw new Error(`hex ${String(given.hex)} is not in data/hexes.yaml`);
   }
-  return { at: given.at, hex: data.hex, land: data.land, isFaceUp: given.faceDown !== true };
+  return { ...data, at: given.at, isFaceUp: given.faceDown !== true };
 }
 
 function checkSeatsInMatch(state: GameState, seats: ReadonlyArray<number>): void {

@@ -1,28 +1,13 @@
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
+import { findEntryRejection } from "./findEntryRejection";
 import type { GameState } from "./GameState";
 import { hexDistance } from "./hexDistance";
-import { LANDS_NO_UNIT_ENTERS } from "./LANDS_NO_UNIT_ENTERS";
 import { MOVE_ACTION_COST } from "./MOVE_ACTION_COST";
 import type { MoveAction } from "./MoveAction";
 import { MOVES_PER_TURN } from "./MOVES_PER_TURN";
 import type { Tribe } from "./Tribe";
 import type { Unit } from "./Unit";
-
-function findTargetRejection(state: GameState, move: MoveAction): ReasonCode | undefined {
-  const target = state.hexes.find((hex) => hex.at === move.to);
-  if (target === undefined) {
-    return "cannot_enter";
-  }
-  if (!target.isFaceUp) {
-    return "hex_face_down";
-  }
-  if (LANDS_NO_UNIT_ENTERS.includes(target.land)) {
-    return "cannot_enter";
-  }
-  const isOccupied = state.tribes.some((tribe) => tribe.units.some((unit) => unit.at === move.to));
-  return isOccupied ? "hex_occupied" : undefined;
-}
 
 function findMoveRejection(
   state: GameState,
@@ -33,7 +18,7 @@ function findMoveRejection(
   if (hexDistance(move.from, move.to) !== 1) {
     return "not_neighbouring";
   }
-  const targetRejection = findTargetRejection(state, move);
+  const targetRejection = findEntryRejection(state, move.to);
   if (targetRejection !== undefined) {
     return targetRejection;
   }

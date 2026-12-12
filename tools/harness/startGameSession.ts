@@ -4,6 +4,7 @@ import type { ScenarioStep } from "../../kit/tools/harness-runner/ScenarioStep.t
 import { createStateFromGiven } from "../../src/rules/createStateFromGiven.ts";
 import { createRoomMatch } from "../../src/server/createRoomMatch.ts";
 import { handleRoomMessage } from "../../src/server/handleRoomMessage.ts";
+import type { MapHex } from "../../src/rules/MapHex.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
@@ -12,6 +13,7 @@ import { decksForThen } from "./decksForThen.ts";
 import { clientMessageForStep } from "./clientMessageForStep.ts";
 import type { GameStep } from "./GameStep.ts";
 import { GIVEN_MATCH_SCHEMA } from "./GIVEN_MATCH_SCHEMA.ts";
+import { hexesForThen } from "./hexesForThen.ts";
 import { readGameStep } from "./readGameStep.ts";
 import { tribesForThen } from "./tribesForThen.ts";
 import { viewsForThen } from "./viewsForThen.ts";
@@ -33,6 +35,10 @@ function describeReply(reply: ServerMessage | undefined): unknown {
   return reply?.type === "rejected" ? reply.reason : reply?.type;
 }
 
+function mapHexForThen(hex: MapHex): Readonly<Record<string, unknown>> {
+  return { at: hex.at, face_down: !hex.isFaceUp, hex: hex.hex, land: hex.land, forage: hex.forage };
+}
+
 function readMatchThen(
   room: RoomMatch,
   views: ReadonlyMap<number, PlayerView>,
@@ -46,6 +52,8 @@ function readMatchThen(
       return room.state.turn;
     case "tribes":
       return tribesForThen(room.state.tribes, expected);
+    case "hexes":
+      return hexesForThen(room.state.hexes, expected, mapHexForThen);
     case "view":
       return viewsForThen(views, expected);
     case "deck_in_play":

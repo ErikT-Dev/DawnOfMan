@@ -23,4 +23,6 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   cannot_enter: "A unit cannot enter that hex.",
   hex_occupied: "Another unit stands on that hex.",
   hex_face_down: "That hex is face down.",
+  not_face_down: "That hex is already face up.",
+  invalid_choice: "That choice of hexes is not allowed.",
 };

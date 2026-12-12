@@ -13,8 +13,8 @@ function openInformation(room: RoomMatch, seat: Seat, stateVersion: number): unk
     stateVersion,
     round: state.round,
     turn: state.turn,
-    hexes: state.hexes.map(({ at, hex, land, isFaceUp }) =>
-      isFaceUp ? { kind: "face_up", at, hex, land } : { kind: "face_down", at },
+    hexes: state.hexes.map(({ at, hex, land, forage, isFaceUp }) =>
+      isFaceUp ? { kind: "face_up", at, hex, land, forage } : { kind: "face_down", at },
     ),
     tribes: state.tribes,
     deckInPlay: state.deckInPlay,
