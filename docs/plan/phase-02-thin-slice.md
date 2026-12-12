@@ -522,6 +522,22 @@ Written by the finisher, the coordinator and the fixers.
 | Builder item 7.4 | 19 | 177,927 | 65 | done |
 | Builder item 8 | 15 | 174,934 | 53 | done |
 
+#### Finisher results (2026-12-12)
+
+- Every entry this phase builds carries phase "02" in `harness/required.yaml` (the two scenario
+  files, the nine invariants, the six budgets and `waiting-room-requests-per-minute`).
+- Local `npm run check`: green (exit 0). Local `npm run harness:phase-end`: green.
+- Branch check on GitHub, run 48956306212: `check` and `browser-tests` both success.
+- The run's screenshot upload left no artifact (CF-09), so the screenshots were made locally:
+  `npx playwright test e2e/firstPath.spec.ts --workers=2` passed at 1920x1080 and 2560x1440 and
+  failed at 1280x720 locally ("Round 1" heading not found after 5 s; a local `workerd` under
+  load, FE-12; GitHub passed all three). The 1920x1080 and 2560x1440 game screenshots and all
+  three waiting-room screenshots were refreshed; the 1280x720 game and lobby pictures are those
+  of the earlier run.
+- `docs/enforcement.md`: the simulator, engine type check and schemas, and hostile client and
+  host contract tests moved from "not enforced yet" into the tool table.
+- No findings.
+
 ## Report
 
 Written by the releaser.
