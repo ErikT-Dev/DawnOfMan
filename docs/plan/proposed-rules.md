@@ -96,8 +96,11 @@ dropped out of WF-04 protection unseen; only the phase review noticed.
 The plan phase that first deploys the website also adds its browser tab icon (a favicon, as an
 SVG with a PNG fallback where needed), made from visual material the project already has (a
 logo, an icon from the design, a motif the owner has approved), never a stock or invented
-picture. The owner may ask for a different icon in a later phase; until then the first one
-stays. A project's plan lists the icon in that phase's Builds.
+picture. The icon is one line under **For the owner's approval** in the phase file, with a
+picture of it at tab size and larger, and the owner confirms it with the phase's approval before
+the deploy; an icon the owner rejects is redrawn and shown again before anything deploys. The
+owner may ask for a different icon in a later phase. A project's plan lists the icon in that
+phase's Builds.
 **Why:** no phase of the plan named a tab icon, so the site went live with the browser's blank
 default, and the owner found the gap after two phases had deployed.
 **Enforced by:** the plan's first site phase · the phase review.

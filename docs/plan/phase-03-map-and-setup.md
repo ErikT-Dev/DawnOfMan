@@ -36,7 +36,9 @@ random. Players explore the island by scouting, and each sees only what they may
 7. The site's tab icon (D14): a new vector drawing of the settlement's tent, in the style of the
    game screen design's icons (D11; reference `docs/design/map/settlements.jpg`), as an SVG
    favicon with a PNG fallback, linked from `index.html`. A spec rule for it goes into
-   `harness/spec/screens.md` in a `HARNESS:` commit first (WF-03, WF-05).
+   `harness/spec/screens.md` in a `HARNESS:` commit first (WF-03, WF-05). The icon is a line
+   under For the owner's approval with a picture of it at tab size and larger: the owner
+   confirms it before the deploy, and a rejected icon is redrawn before anything deploys.
 
 ## Required scenarios
 
