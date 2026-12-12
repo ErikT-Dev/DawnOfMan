@@ -155,6 +155,26 @@ describe("Room", () => {
     expect(await replayOf("evicted")).toMatchObject({ actionLog: [{ actionId: "a1" }] });
   });
 
+  it("checks a rejected action again when it is resent after the room is evicted", async () => {
+    const seats = await startMatch("rejected-evicted");
+    const first = await connect("rejected-evicted", seats[1]);
+    const second = await connect("rejected-evicted", seats[2]);
+    await first.next();
+    await second.next();
+    second.send({ type: "end_turn", actionId: "r1", stateVersion: 1 });
+    const rejected = await second.next();
+    first.send({ type: "end_turn", actionId: "a1", stateVersion: 1 });
+    await first.next();
+    const secondView = await second.next();
+
+    await evictDurableObject(env.ROOMS.getByName("rejected-evicted"));
+    second.send({ type: "end_turn", actionId: "r1", stateVersion: 2 });
+
+    expect(rejected).toMatchObject({ type: "rejected", actionId: "r1", reason: "not_your_turn" });
+    expect(secondView).toMatchObject({ type: "view", view: { stateVersion: 2, turn: 2 } });
+    expect(await second.next()).toMatchObject({ type: "accepted", actionId: "r1" });
+  });
+
   it("writes at most two rows for an accepted action", async () => {
     await startMatch("rows-written");
     const { room } = startRoomMatch([ANN, BOB], 1);

@@ -574,6 +574,11 @@ fixer B takes F2, F3, F4 and F6 (spec, plan files and shared types).
   be accepted, while RM8.3 says it "gets the original result again" (WF-03). Suggested fix: amend
   RM8.3 in a `HARNESS:` commit (or save rejections within DO-03) and point the Q36.4 approval
   line at it.
+  fixed (2026-12-12): RM8.3 amended in its own `HARNESS:` commit (only accepted actions are
+  saved; a rejected action resent after the room was reloaded is checked again like a new one),
+  as saving rejections would write a row per rejected message (DO-03); Q36.4 and its approval
+  line point to it; `src/server/Room.test.ts` shows a rejected `end_turn` accepted when resent
+  after an eviction on the player's turn.
 - **F3 (should fix):** Known gaps incomplete. Missing: no prefilled random username (AC1.2,
   Q41.4); no human check on making a guest or creating a room (AC1.2, RM1.2, AC1.12); the
   waiting room asks every 3 seconds instead of a connection (Q41.1, Q43.1); a "no" to the start
