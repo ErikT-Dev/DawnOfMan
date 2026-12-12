@@ -1,0 +1,28 @@
+[
+  {
+    "phase": "02",
+    "name": "Thin slice",
+    "activeMinutes": 191,
+    "helpers": 19,
+    "tokens": 98533095,
+    "cacheReadTokens": 95284012,
+    "outputTokens": 719477,
+    "tokensByModel": { "opus": 95375792, "other": 0, "sonnet": 3157303 },
+    "lastActivity": 1797069647751,
+    "weeklyUsageAtStart": null,
+    "weeklyUsageAtEnd": null
+  },
+  {
+    "phase": "03",
+    "name": "Map and setup",
+    "activeMinutes": 174,
+    "helpers": 15,
+    "tokens": 85894540,
+    "cacheReadTokens": 83296784,
+    "outputTokens": 459321,
+    "tokensByModel": { "opus": 82399456, "other": 0, "sonnet": 3495084 },
+    "lastActivity": 1797089654883,
+    "weeklyUsageAtStart": null,
+    "weeklyUsageAtEnd": null
+  }
+]

@@ -27,7 +27,8 @@
     "size": "vite build && size-limit",
     "dev": "vite build && wrangler dev",
     "e2e": "playwright test",
-    "deploy": "node kit/tools/protection/verifyProtectedTool.ts --required && npm run check && wrangler deploy"
+    "deploy": "node kit/tools/protection/verifyProtectedTool.ts --required && npm run check && wrangler deploy",
+    "phase-statistics": "node tools/phase-statistics/phaseStatisticsTool.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

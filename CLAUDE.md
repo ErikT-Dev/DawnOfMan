@@ -77,3 +77,4 @@ Project rules:
 
 @rules/overrides.md
 @rules/rulebook.md
+@rules/statistics.md

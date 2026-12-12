@@ -112,3 +112,14 @@ shows only docs) as the branch check, and starts no background wait for a new ru
 **Why:** the releaser's docs-only push started no check, and its background wait for one kept a
 shell running for over an hour after the phase was deployed, until the owner noticed it.
 **Enforced by:** judgment · `kit/process/phase-helpers.md` "Releaser".
+
+### Keep a table of each phase's usage and working time (`core`)
+Every project keeps a page with one row per plan phase: when it finished, Claude's active time
+(coordinator and helpers together, without waits for the owner or idle gaps), the number of
+helpers, the tokens by kind (new, output, cache reads) and by model, and the change in the
+owner's weekly usage over the phase. A kit tool measures it from Claude Code's session logs; the
+coordinator asks the owner for their `/usage` figure at the start and end of each phase and runs
+the tool after the deployer.
+**Why:** the owner asked to see how much of a week's usage and how much working time each phase
+takes; the helper log alone left out the coordinator, the token kinds and the waits.
+**Enforced by:** the plan process · judgment.

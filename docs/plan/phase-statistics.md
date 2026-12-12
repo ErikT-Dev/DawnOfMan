@@ -1,0 +1,20 @@
+# Phase statistics
+
+How much Claude work each phase took, measured from Claude Code's session logs on the machine
+that built it (`npm run phase-statistics -- --phase NN`). Written by the coordinator when a
+phase is done.
+
+- **Active time:** time Claude was working, coordinator and helpers together. Waits for the
+  owner's answers and gaps of more than 10 minutes with no activity (a usage limit, a pause)
+  are left out.
+- **New tokens:** tokens sent to the model fresh or written to the prompt cache, plus the
+  model's output; **output tokens** are the output alone. **Cache reads** are tokens read
+  again from the prompt cache, which count much less against usage than new tokens. **Opus**
+  is Opus models' share of all tokens; the rest is Sonnet and others.
+- **Weekly usage:** the change in the plan's weekly usage (`/usage` in Claude Code), noted by
+  the owner at the phase's start and end; other work in the same days counts in it too.
+
+| Phase            | Finished   | Active time | Helpers | New tokens | Output tokens | Cache reads | Opus | Weekly usage |
+| ---------------- | ---------- | ----------- | ------- | ---------- | ------------- | ----------- | ---- | ------------ |
+| 02 Thin slice    | 2026-12-12 | 3 h 11 min  | 19      | 3.2 M      | 0.7 M         | 95.3 M      | 97 % | not noted    |
+| 03 Map and setup | 2026-12-12 | 2 h 54 min  | 15      | 2.6 M      | 0.5 M         | 83.3 M      | 96 % | not noted    |
