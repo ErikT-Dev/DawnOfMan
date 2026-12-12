@@ -19,7 +19,7 @@
           - { kind: Human, at: "3,0" }
           - { kind: Human, at: "4,0" }
   when:
-    - { do: move, from: "0,0", to: "1,0", protocol_version: old }
+    - { action: move, from: "0,0", to: "1,0", protocol_version: old }
   then:
     rejected: wrong_protocol_version
     tribes:
@@ -34,7 +34,7 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: move, from: "0,0", to: "1,0", protocol_version: unknown }
+    - { action: move, from: "0,0", to: "1,0", protocol_version: unknown }
   then:
     rejected: wrong_protocol_version
 
@@ -44,7 +44,7 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: move, from: "0,0", to: "1,0", token: forged }
+    - { action: move, from: "0,0", to: "1,0", token: forged }
   then:
     rejected: invalid_token
     tribes:
@@ -63,7 +63,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: send_chat, as: Cid, text: hello }
+    - { action: send_chat, as: Cid, text: hello }
   then:
     rejected: not_in_room
     delivered:
@@ -76,8 +76,8 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: move, from: "0,0", to: "1,0", action_id: a1 }
-    - { do: move, from: "0,0", to: "1,0", action_id: a1 }
+    - { action: move, from: "0,0", to: "1,0", action_id: a1 }
+    - { action: move, from: "0,0", to: "1,0", action_id: a1 }
   then:
     tribes:
       "1":
@@ -91,8 +91,8 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: move, from: "0,0", to: "-1,0", action_id: a1 }
-    - { do: move, from: "0,0", to: "-1,0", action_id: a1 }
+    - { action: move, from: "0,0", to: "-1,0", action_id: a1 }
+    - { action: move, from: "0,0", to: "-1,0", action_id: a1 }
   then:
     rejected: hex_occupied
 
@@ -102,7 +102,7 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: move, from: "0,0", to: "1,0", state_version: old }
+    - { action: move, from: "0,0", to: "1,0", state_version: old }
   then:
     rejected: stale_state
     tribes:
@@ -117,8 +117,8 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: move, from: "0,0", to: "1,0" }
-    - { do: resync }
+    - { action: move, from: "0,0", to: "1,0" }
+    - { action: resync }
   then:
     view:
       "1":
@@ -134,9 +134,9 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: move, from: "0,0", to: "1,0" }
-    - { do: end_turn }
-    - { do: move, by: 2, from: "3,0", to: "2,0", state_version: old }
+    - { action: move, from: "0,0", to: "1,0" }
+    - { action: end_turn }
+    - { action: move, by: 2, from: "3,0", to: "2,0", state_version: old }
   then:
     rejected: stale_state
 
@@ -146,7 +146,7 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: move, raw: "{not json" }
+    - { action: move, raw: "{not json" }
   then:
     rejected: malformed_message
 
@@ -156,7 +156,7 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: move, raw: '{"type":"move","from":"0,0"}' }
+    - { action: move, raw: '{"type":"move","from":"0,0"}' }
   then:
     rejected: malformed_message
     tribes:
@@ -169,7 +169,7 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: move, raw: '{"type":"teleport","from":"0,0","to":"4,0"}' }
+    - { action: move, raw: '{"type":"teleport","from":"0,0","to":"4,0"}' }
   then:
     rejected: unknown_action
 
@@ -179,7 +179,7 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: move, by: 2, from: "3,0", to: "2,0" }
+    - { action: move, by: 2, from: "3,0", to: "2,0" }
   then:
     rejected: not_your_turn
     tribes:

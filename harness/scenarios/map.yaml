@@ -19,7 +19,7 @@
           - { kind: Human, at: "4,0" }
           - { kind: Human, at: "5,0" }
   when:
-    - { do: move, from: "0,0", to: "1,0" }
+    - { action: move, from: "0,0", to: "1,0" }
   then:
     rejected: hex_face_down
     tribes:
@@ -34,7 +34,7 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: move, from: "-1,0", to: "1,-1" }
+    - { action: move, from: "-1,0", to: "1,-1" }
   then:
     rejected: not_neighbouring
 
@@ -52,7 +52,7 @@
         units:
           - { kind: Human, at: "4,0" }
   when:
-    - { do: move, from: "-1,0", to: "-2,0" }
+    - { action: move, from: "-1,0", to: "-2,0" }
   then:
     rejected: cannot_enter
     tribes:
@@ -67,9 +67,9 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: scout, unit: "0,0", reveal: ["1,0", "1,-1"] }
-    - { do: end_turn }
-    - { do: end_turn, by: 2 }
+    - { action: scout, unit: "0,0", reveal: ["1,0", "1,-1"] }
+    - { action: end_turn }
+    - { action: end_turn, by: 2 }
   then:
     hexes:
       - { at: "1,0", face_down: false }

@@ -1,0 +1,14 @@
+import type { RoomSize } from "../shared/RoomSize";
+import type { RoomState } from "../shared/RoomState";
+import type { AccountId } from "./AccountId";
+import type { RoomPlace } from "./RoomPlace";
+
+export type StoredRoom = {
+  readonly id: string;
+  readonly code: string;
+  readonly size: RoomSize;
+  readonly isPublic: boolean;
+  readonly state: RoomState;
+  readonly players: ReadonlyArray<RoomPlace>;
+  readonly accepted: ReadonlyArray<AccountId>;
+};

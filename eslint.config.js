@@ -6,12 +6,30 @@ import { multiplayerConfig } from "./kit/eslint/multiplayerConfig.js";
 
 export default tseslint.config(
   ...coreConfig({
-    tsconfigProjects: ["./tsconfig.server.json", "./tsconfig.client.json", "./tsconfig.json"],
+    tsconfigProjects: [
+      "./tsconfig.engine.json",
+      "./tsconfig.server.json",
+      "./tsconfig.client.json",
+      "./tsconfig.json",
+    ],
     testFiles: ["**/*.test.ts", "**/*.test.tsx", "e2e/**/*.ts"],
     defaultExportFiles: ["*.config.ts", "src/server/worker.ts"],
     ignores: [".wrangler/", "worker-configuration.d.ts", "design/", ".dependency-cruiser.cjs"],
   }),
   ...multiplayerConfig(),
   ...durableObjectsConfig(),
+  {
+    files: ["src/server/**/*.test.ts"],
+    rules: { "no-restricted-syntax": "off" },
+  },
   ...desktopWebConfig(),
+  {
+    files: ["src/client/map/**/*.tsx"],
+    rules: {
+      "react/no-unknown-property": [
+        "error",
+        { ignore: ["args", "intensity", "position", "rotation", "scale"] },
+      ],
+    },
+  },
 );

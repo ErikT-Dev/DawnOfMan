@@ -1,3 +1,167 @@
 import { DurableObject } from "cloudflare:workers";
+import type { ActionId } from "../shared/ActionId";
+import { parseClientMessage } from "../shared/parseClientMessage";
+import type { SessionToken } from "../shared/SessionToken";
+import type { AccountId } from "./AccountId";
+import { attachmentOf } from "./attachmentOf";
+import type { ConnectionAttachment } from "./ConnectionAttachment";
+import { connectionAttachmentFrom } from "./connectionAttachmentFrom";
+import { findLoggedAction } from "./findLoggedAction";
+import { freeClosedRoom } from "./freeClosedRoom";
+import { handleRoomMessage } from "./handleRoomMessage";
+import { readMatchReplay } from "./readMatchReplay";
+import { readMatchRow } from "./readMatchRow";
+import { readSavedSchemaVersion } from "./readSavedSchemaVersion";
+import { rejectedMessage } from "./rejectedMessage";
+import type { RoomMatch } from "./RoomMatch";
+import type { RoomMemory } from "./RoomMemory";
+import type { RoomMessageOutcome } from "./RoomMessageOutcome";
+import type { RoomSeat } from "./RoomSeat";
+import { SAVE_SCHEMA_VERSION } from "./SAVE_SCHEMA_VERSION";
+import { saveAcceptedAction } from "./saveAcceptedAction";
+import { saveNewMatch } from "./saveNewMatch";
+import { sendMessage } from "./sendMessage";
+import { startRoomMatch } from "./startRoomMatch";
+import { viewMessageFor } from "./viewMessageFor";
 
-export class Room extends DurableObject<Env> {}
+const ROOM_CLOSED_CODE = 4000;
+
+function memoryFromStorage(sql: SqlStorage): RoomMemory {
+  const { state, actionCount } = readMatchRow(sql);
+  return {
+    room: { state: state.game, players: state.players, actionLog: [], rejectedActions: [] },
+    actionCount,
+  };
+}
+
+function newSeed(): number {
+  return crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
+}
+
+export class Room extends DurableObject<Env> {
+  private memory: RoomMemory | null;
+  private readonly isClosed: boolean;
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    const savedVersion = readSavedSchemaVersion(ctx.storage.sql);
+    this.memory = savedVersion === SAVE_SCHEMA_VERSION ? memoryFromStorage(ctx.storage.sql) : null;
+    this.isClosed = savedVersion !== null && savedVersion !== SAVE_SCHEMA_VERSION;
+    if (this.isClosed) {
+      void ctx.blockConcurrencyWhile(async () => this.closeOutdatedRoom());
+    }
+  }
+
+  startMatch(accounts: ReadonlyArray<AccountId>): ReadonlyArray<RoomSeat> {
+    if (this.memory !== null) {
+      return this.memory.room.players.map(({ seat, account }) => ({ seat, account }));
+    }
+    const seed = newSeed();
+    const { setup, room } = startRoomMatch(accounts, seed);
+    this.ctx.storage.transactionSync(() => {
+      saveNewMatch(this.ctx.storage.sql, seed, setup, { game: room.state, players: room.players });
+    });
+    this.memory = { room, actionCount: 0 };
+    return setup.seats;
+  }
+
+  replay(): string | null {
+    const replay = readMatchReplay(this.ctx.storage.sql);
+    return replay === null ? null : JSON.stringify(replay);
+  }
+
+  restart(): void {
+    this.ctx.abort("restarted by the people who run the site");
+  }
+
+  connectedAccounts(): ReadonlyArray<AccountId> {
+    const players = this.memory?.room.players ?? [];
+    return players
+      .map(({ account }) => account)
+      .filter((account) => this.ctx.getWebSockets(account).length > 0);
+  }
+
+  override fetch(request: Request): Response {
+    const attachment = connectionAttachmentFrom(request);
+    if (request.headers.get("Upgrade") !== "websocket" || attachment === null) {
+      return new Response("Expected a room connection", { status: 400 });
+    }
+    const { 0: client, 1: server } = new WebSocketPair();
+    this.ctx.acceptWebSocket(server, [attachment.account]);
+    server.serializeAttachment(attachment);
+    if (this.isClosed) {
+      server.close(ROOM_CLOSED_CODE, "room_closed");
+    }
+    const player = this.memory?.room.players.find(({ account }) => account === attachment.account);
+    if (this.memory !== null && player !== undefined) {
+      sendMessage(server, viewMessageFor(this.memory.room.state, player));
+    }
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  override webSocketMessage(connection: WebSocket, message: string | ArrayBuffer): void {
+    const raw = typeof message === "string" ? message : "";
+    const attachment = attachmentOf(connection);
+    if (this.memory === null) {
+      sendMessage(connection, rejectedMessage(null, "not_in_room"));
+      return;
+    }
+    const room = this.withEarlierResultOf(this.memory.room, raw, attachment);
+    const outcome = handleRoomMessage(room, raw, (token: SessionToken) =>
+      token === attachment.token ? attachment.account : null,
+    );
+    this.keep(outcome);
+    sendMessage(connection, outcome.reply);
+    for (const { seat, message: view } of outcome.views) {
+      const account = outcome.room.players.find((player) => player.seat === seat)?.account;
+      for (const viewer of account === undefined ? [] : this.ctx.getWebSockets(account)) {
+        sendMessage(viewer, view);
+      }
+    }
+  }
+
+  private keep(outcome: RoomMessageOutcome): void {
+    if (this.memory === null) {
+      return;
+    }
+    const { accepted } = outcome;
+    if (accepted === null) {
+      this.memory = { ...this.memory, room: outcome.room };
+      return;
+    }
+    const memory = { room: outcome.room, actionCount: this.memory.actionCount + 1 };
+    this.ctx.storage.transactionSync(() => {
+      saveAcceptedAction(this.ctx.storage.sql, memory, accepted);
+    });
+    this.memory = memory;
+  }
+
+  private withEarlierResultOf(
+    room: RoomMatch,
+    raw: string,
+    attachment: ConnectionAttachment,
+  ): RoomMatch {
+    const parsed = parseClientMessage(raw);
+    const actionId: ActionId | null =
+      parsed.ok && "actionId" in parsed.value ? parsed.value.actionId : null;
+    const player = room.players.find(({ account }) => account === attachment.account);
+    if (actionId === null || player === undefined) {
+      return room;
+    }
+    const isKnown = room.actionLog.some(
+      ({ actionId: known, action }) => known === actionId && action.by === player.seat,
+    );
+    const earlier = isKnown ? null : findLoggedAction(this.ctx.storage.sql, player.seat, actionId);
+    return earlier === null ? room : { ...room, actionLog: [...room.actionLog, earlier] };
+  }
+
+  private async closeOutdatedRoom(): Promise<void> {
+    for (const connection of this.ctx.getWebSockets()) {
+      connection.close(ROOM_CLOSED_CODE, "room_closed");
+    }
+    const roomId = this.ctx.id.name;
+    if (roomId !== undefined) {
+      await freeClosedRoom(this.env.DB, roomId);
+    }
+  }
+}

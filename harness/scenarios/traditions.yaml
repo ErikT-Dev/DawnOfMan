@@ -23,7 +23,7 @@
           - { kind: Human, at: "7,0" }
         food: 6
   when:
-    - { do: adopt_tradition, tradition: Better storage }
+    - { action: adopt_tradition, tradition: Better storage }
   then:
     tribes:
       "1":
@@ -44,7 +44,7 @@
         traditions: { Better storage: 2 }
       "2": *other
   when:
-    - { do: adopt_tradition, tradition: Better storage }
+    - { action: adopt_tradition, tradition: Better storage }
   then:
     tribes:
       "1":
@@ -63,7 +63,7 @@
         traditions: { Better storage: 3 }
       "2": *other
   when:
-    - { do: adopt_tradition, tradition: Better storage }
+    - { action: adopt_tradition, tradition: Better storage }
   then:
     rejected: limit_reached
 
@@ -77,7 +77,7 @@
         units: *pair
       "2": *other
   when:
-    - { do: adopt_tradition, tradition: More resources }
+    - { action: adopt_tradition, tradition: More resources }
   then:
     tribes:
       "1":
@@ -95,7 +95,7 @@
         traditions: { More resources: 2 }
       "2": *other
   when:
-    - { do: adopt_tradition, tradition: More resources }
+    - { action: adopt_tradition, tradition: More resources }
   then:
     rejected: limit_reached
 
@@ -109,7 +109,7 @@
         units: *pair
       "2": *other
   when:
-    - { do: adopt_tradition, tradition: Healthier life }
+    - { action: adopt_tradition, tradition: Healthier life }
   then:
     tribes:
       "1":
@@ -128,7 +128,7 @@
         traditions: { Healthier life: 1 }
       "2": *other
   when:
-    - { do: adopt_tradition, tradition: Healthier life }
+    - { action: adopt_tradition, tradition: Healthier life }
   then:
     rejected: limit_reached
 
@@ -146,8 +146,8 @@
           - { kind: Human, at: "2,0" }
           - { kind: Human, at: "6,0" }
   when:
-    - { do: adopt_tradition, tradition: Trade range }
-    - { do: trade, with: 2, gain: Food }
+    - { action: adopt_tradition, tradition: Trade range }
+    - { action: trade, with: 2, gain: Food }
   then:
     tribes:
       "1":
@@ -169,8 +169,8 @@
         resources: { Production: 1, Opportunity: 6 }
       "2": *other
   when:
-    - { do: adopt_tradition, tradition: Free exhaustion }
-    - { do: exhaust, at: "1,0" }
+    - { action: adopt_tradition, tradition: Free exhaustion }
+    - { action: exhaust, at: "1,0" }
   then:
     tribes:
       "1":
@@ -191,7 +191,7 @@
         resources: { Production: 1, Opportunity: 5 }
       "2": *other
   when:
-    - { do: adopt_tradition, tradition: Free exhaustion }
+    - { action: adopt_tradition, tradition: Free exhaustion }
   then:
     rejected: cannot_pay
 
@@ -214,8 +214,8 @@
         resources: { Production: 1, Culture: 6 }
       "2": *other
   when:
-    - { do: adopt_tradition, tradition: Free recovery }
-    - { do: recover, at: "1,0" }
+    - { action: adopt_tradition, tradition: Free recovery }
+    - { action: recover, at: "1,0" }
   then:
     tribes:
       "1":
@@ -235,7 +235,7 @@
         units: *pair
       "2": *other
   when:
-    - { do: adopt_tradition, tradition: Choose home terrain, at: "0,0" }
+    - { action: adopt_tradition, tradition: Choose home terrain, at: "0,0" }
   then:
     tribes:
       "1":
@@ -252,7 +252,7 @@
         units: *pair
       "2": *other
   when:
-    - { do: adopt_tradition, tradition: Choose home terrain, at: "1,1" }
+    - { action: adopt_tradition, tradition: Choose home terrain, at: "1,1" }
   then:
     rejected: no_such_unit
 
@@ -268,7 +268,7 @@
         home_terrain: Forest
       "2": *other
   when:
-    - { do: adopt_tradition, tradition: Choose home terrain, at: "-1,0" }
+    - { action: adopt_tradition, tradition: Choose home terrain, at: "-1,0" }
   then:
     rejected: limit_reached
 
@@ -285,7 +285,7 @@
         home_terrain: Forest
       "2": *other
   when:
-    - { do: move, from: "1,0", to: "0,0" }
+    - { action: move, from: "1,0", to: "0,0" }
   then:
     tribes:
       "1":
@@ -304,7 +304,7 @@
         home_terrain: Forest
       "2": *other
   when:
-    - { do: move, from: "1,0", to: "1,1" }
+    - { action: move, from: "1,0", to: "1,1" }
   then:
     tribes:
       "1":
@@ -328,7 +328,7 @@
         strength: 1
         resources: { Opportunity: 1, Skill: 1, Morale: 1 }
   when:
-    - { do: attack, from: "1,0", to: "0,0" }
+    - { action: attack, from: "1,0", to: "0,0" }
   then:
     rejected: strength_too_low
 
@@ -343,7 +343,7 @@
         resources: { Production: 1, Opportunity: 4 }
       "2": *other
   when:
-    - { do: receive_spirit_guidance, number: 5 }
+    - { action: receive_spirit_guidance, number: 5 }
   then:
     tribes:
       "1":
@@ -365,7 +365,7 @@
         food: 9
       "2": *other
   when:
-    - { do: receive_spirit_guidance, number: 4 }
+    - { action: receive_spirit_guidance, number: 4 }
   then:
     tribes:
       "1":
@@ -384,7 +384,7 @@
         resources: { Production: 1, Opportunity: 4 }
       "2": *other
   when:
-    - { do: receive_spirit_guidance, number: 5 }
+    - { action: receive_spirit_guidance, number: 5 }
   then:
     rejected: limit_reached
 
@@ -399,7 +399,7 @@
         resources: { Production: 1, Skill: 2 }
       "2": *other
   when:
-    - { do: receive_spirit_guidance, number: 7 }
+    - { action: receive_spirit_guidance, number: 7 }
   then:
     rejected: cannot_pay
 
@@ -413,8 +413,8 @@
         units: *pair
       "2": *other
   when:
-    - { do: receive_spirit_guidance, number: 3 }
-    - { do: lose_unit, at: "-1,0" }
+    - { action: receive_spirit_guidance, number: 3 }
+    - { action: lose_unit, at: "-1,0" }
   then:
     pending: none
     tribes:
@@ -434,7 +434,7 @@
         units: *pair
       "2": *other
   when:
-    - { do: receive_spirit_guidance, number: 3 }
+    - { action: receive_spirit_guidance, number: 3 }
   then:
     pending: { kind: lose_unit, by: 1 }
 
@@ -449,6 +449,6 @@
         health: 7
       "2": *other
   when:
-    - { do: receive_spirit_guidance, number: 3 }
+    - { action: receive_spirit_guidance, number: 3 }
   then:
     rejected: cannot_pay

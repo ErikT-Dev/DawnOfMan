@@ -1,0 +1,26 @@
+import type { ReasonCode } from "../shared/ReasonCode";
+
+export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
+  wrong_protocol_version: "Dawn of Man has been updated. Reload the page.",
+  invalid_token: "Your guest account was not found. Choose a username to play.",
+  stale_state: "The game had moved on. It now shows the latest state.",
+  malformed_message: "The server could not read that request.",
+  unknown_action: "The server does not know that request.",
+  username_invalid:
+    "A username is 3 to 20 letters, digits, spaces, hyphens or underscores, with no space at either end and no two spaces in a row.",
+  username_taken: "That username is taken. Choose another one.",
+  room_not_found: "No room has that code.",
+  room_full: "That room is full.",
+  room_not_waiting: "That room is not waiting for players.",
+  already_busy: "You are already in a room or a match.",
+  no_question_open: "There is no question to answer.",
+  not_in_room: "You are not in that room.",
+  not_your_turn: "It is not your turn.",
+  cannot_pay: "Your tribe does not have the Action for that.",
+  no_such_unit: "None of your units stands there.",
+  no_move_left: "That unit has used its moves this turn.",
+  not_neighbouring: "A unit moves only to a neighbouring hex.",
+  cannot_enter: "A unit cannot enter that hex.",
+  hex_occupied: "Another unit stands on that hex.",
+  hex_face_down: "That hex is face down.",
+};

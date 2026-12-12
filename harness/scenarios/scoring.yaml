@@ -24,7 +24,7 @@
           - { kind: Human, at: "7,0" }
         food: 6
   when:
-    - { do: forage, at: "0,0" }
+    - { action: forage, at: "0,0" }
   then:
     tribes:
       "1":
@@ -44,7 +44,7 @@
         food: 6
       "2": *other
   when:
-    - { do: end_turn, by: 2 }
+    - { action: end_turn, by: 2 }
   then:
     round: 3
     tribes:
@@ -63,7 +63,7 @@
         resources: { Production: 3, Skill: 1, Culture: 1, Idea: 1 }
       "2": *other
   when:
-    - { do: forage, at: "0,0" }
+    - { action: forage, at: "0,0" }
   then:
     tribes:
       "1":
@@ -83,7 +83,7 @@
         resources: { Production: 1, Birth: 2 }
       "2": *other
   when:
-    - { do: create, parents: ["1,0", "2,0"], at: "3,0" }
+    - { action: create, parents: ["1,0", "2,0"], at: "3,0" }
   then:
     tribes:
       "1":
@@ -101,7 +101,7 @@
         marked_boxes: [1]
       "2": *other
   when:
-    - { do: clear_marks }
+    - { action: clear_marks }
   then:
     tribes:
       "1":
@@ -118,7 +118,7 @@
         experience: 10
       "2": *other
   when:
-    - { do: spend_experience, box: 10 }
+    - { action: spend_experience, box: 10 }
   then:
     tribes:
       "1":
@@ -237,8 +237,8 @@
         food: 6
         victory_points: 2
   when:
-    - { do: take_card, card: 117 }
-    - { do: end_turn }
+    - { action: take_card, card: 117 }
+    - { action: end_turn }
   then:
     decks:
       "6": { left: 0 }
@@ -257,9 +257,9 @@
       "6": [113]
     tribes: *last_round
   when:
-    - { do: take_card, card: 117 }
-    - { do: end_turn }
-    - { do: end_turn, by: 2 }
+    - { action: take_card, card: 117 }
+    - { action: end_turn }
+    - { action: end_turn, by: 2 }
   then:
     game_over: true
     winners: [1]
@@ -288,9 +288,9 @@
         food: 6
         victory_points: 2
   when:
-    - { do: take_card, card: 117 }
-    - { do: end_turn }
-    - { do: end_turn, by: 2 }
+    - { action: take_card, card: 117 }
+    - { action: end_turn }
+    - { action: end_turn, by: 2 }
   then:
     game_over: true
     winners: [1, 2]
@@ -321,9 +321,9 @@
         food: 6
         victory_points: 1
   when:
-    - { do: take_card, card: 117 }
-    - { do: end_turn }
-    - { do: end_turn, by: 2 }
+    - { action: take_card, card: 117 }
+    - { action: end_turn }
+    - { action: end_turn, by: 2 }
   then:
     game_over: true
     winners: [2]

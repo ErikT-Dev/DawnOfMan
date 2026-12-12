@@ -25,7 +25,7 @@
         units:
           - { kind: Human, at: "6,0" }
   when:
-    - { do: forage, at: "1,0" }
+    - { action: forage, at: "1,0" }
   then:
     tribes:
       "1":
@@ -46,7 +46,7 @@
         resources: { Opportunity: 1 }
       "2": *other
   when:
-    - { do: forage, at: "-1,0" }
+    - { action: forage, at: "-1,0" }
   then:
     tribes:
       "1":
@@ -64,7 +64,7 @@
         resources: {}
       "2": *other
   when:
-    - { do: forage, at: "-1,0" }
+    - { action: forage, at: "-1,0" }
   then:
     rejected: cannot_pay
 
@@ -80,8 +80,8 @@
         resources: {}
       "2": *other
   when:
-    - { do: forage, at: "0,1" }
-    - { do: forage, at: "-1,0" }
+    - { action: forage, at: "0,1" }
+    - { action: forage, at: "-1,0" }
   then:
     tribes:
       "1":
@@ -98,8 +98,8 @@
           - { kind: Human, at: "0,0" }
       "2": *other
   when:
-    - { do: forage, at: "1,0" }
-    - { do: forage, at: "1,0" }
+    - { action: forage, at: "1,0" }
+    - { action: forage, at: "1,0" }
   then:
     rejected: unit_tapped
 
@@ -115,7 +115,7 @@
         food: 5
       "2": *other
   when:
-    - { do: forage, at: "0,0" }
+    - { action: forage, at: "0,0" }
   then:
     tribes:
       "1":
@@ -133,7 +133,7 @@
         resources: { Skill: 2, Morale: 2 }
       "2": *other
   when:
-    - { do: forage, at: "1,-1" }
+    - { action: forage, at: "1,-1" }
   then:
     tribes:
       "1":
@@ -152,7 +152,7 @@
         health: 6
       "2": *other
   when:
-    - { do: forage, at: "0,-1" }
+    - { action: forage, at: "0,-1" }
   then:
     tribes:
       "1":
@@ -171,7 +171,7 @@
         health: 5
       "2": *other
   when:
-    - { do: forage, at: "1,1" }
+    - { action: forage, at: "1,1" }
   then:
     tribes:
       "1":
@@ -191,7 +191,7 @@
         resources: {}
       "2": *other
   when:
-    - { do: forage, at: "-1,1" }
+    - { action: forage, at: "-1,1" }
   then:
     tribes:
       "1":
@@ -211,7 +211,7 @@
         resources: { Production: 3, Skill: 1, Culture: 1 }
       "2": *other
   when:
-    - { do: forage, at: "2,0" }
+    - { action: forage, at: "2,0" }
   then:
     tribes:
       "1":
@@ -229,7 +229,7 @@
         resources: { Culture: 6 }
       "2": *other
   when:
-    - { do: forage, at: "2,-1" }
+    - { action: forage, at: "2,-1" }
   then:
     tribes:
       "1":
@@ -249,9 +249,9 @@
         resources: { Culture: 6 }
       "2": *other
   when:
-    - { do: forage, at: "2,-1" }
-    - { do: end_turn }
-    - { do: end_turn, by: 2 }
+    - { action: forage, at: "2,-1" }
+    - { action: end_turn }
+    - { action: end_turn, by: 2 }
   then:
     tribes:
       "1":
@@ -270,7 +270,7 @@
         resources: { Opportunity: 6 }
       "2": *other
   when:
-    - { do: forage, at: "3,-1" }
+    - { action: forage, at: "3,-1" }
   then:
     tribes:
       "1":
@@ -290,9 +290,9 @@
         resources: { Morale: 5 }
       "2": *other
   when:
-    - { do: forage, at: "2,1" }
-    - { do: end_turn }
-    - { do: end_turn, by: 2 }
+    - { action: forage, at: "2,1" }
+    - { action: end_turn }
+    - { action: end_turn, by: 2 }
   then:
     tribes:
       "1":
@@ -313,7 +313,7 @@
         upgrades: { Action: 1 }
       "2": *other
   when:
-    - { do: forage, at: "2,1" }
+    - { action: forage, at: "2,1" }
   then:
     rejected: cannot_pay
 
@@ -329,7 +329,7 @@
         unlocked: [crossing the sea]
       "2": *other
   when:
-    - { do: forage, at: "-2,1" }
+    - { action: forage, at: "-2,1" }
   then:
     rejected: cannot_forage
 
@@ -347,7 +347,7 @@
           - { kind: Human, at: "1,0" }
       "2": *other
   when:
-    - { do: forage, at: "0,0" }
+    - { action: forage, at: "0,0" }
   then:
     rejected: cannot_forage
 
@@ -366,7 +366,7 @@
         food: 0
       "2": *other
   when:
-    - { do: hunt, at: "0,0" }
+    - { action: hunt, at: "0,0" }
   then:
     tribes:
       "1":
@@ -392,7 +392,7 @@
         resources: { Opportunity: 4 }
       "2": *other
   when:
-    - { do: exhaust, at: "1,0" }
+    - { action: exhaust, at: "1,0" }
   then:
     hexes:
       - { at: "1,0", exhausted_by: 1 }
@@ -414,7 +414,7 @@
       "1": *exhausters
       "2": *other
   when:
-    - { do: exhaust, at: "1,0" }
+    - { action: exhaust, at: "1,0" }
   then:
     hexes:
       - { at: "1,0", exhausted_by: 1 }
@@ -437,7 +437,7 @@
       "1": *exhausters
       "2": *other
   when:
-    - { do: exhaust, at: "1,0" }
+    - { action: exhaust, at: "1,0" }
   then:
     rejected: limit_reached
 
@@ -449,7 +449,7 @@
       "1": *exhausters
       "2": *other
   when:
-    - { do: exhaust, at: "2,0" }
+    - { action: exhaust, at: "2,0" }
   then:
     rejected: not_neighbouring
 
@@ -461,7 +461,7 @@
       "1": *exhausters
       "2": *other
   when:
-    - { do: exhaust, at: "0,-1" }
+    - { action: exhaust, at: "0,-1" }
   then:
     rejected: hex_face_down
 
@@ -477,7 +477,7 @@
         resources: { Opportunity: 4 }
       "2": *other
   when:
-    - { do: exhaust, at: "1,0" }
+    - { action: exhaust, at: "1,0" }
   then:
     rejected: not_unlocked
 
@@ -505,8 +505,8 @@
         unlocked: [hex exhaustion]
         resources: { Opportunity: 3 }
   when:
-    - { do: recover, at: "1,0" }
-    - { do: forage, at: "1,0" }
+    - { action: recover, at: "1,0" }
+    - { action: forage, at: "1,0" }
   then:
     rejected: cannot_forage
     hexes:
@@ -524,10 +524,10 @@
       "1": *recoverers
       "2": *exhausted
   when:
-    - { do: recover, at: "1,0" }
-    - { do: end_turn }
-    - { do: end_turn, by: 2 }
-    - { do: forage, at: "1,0" }
+    - { action: recover, at: "1,0" }
+    - { action: end_turn }
+    - { action: end_turn, by: 2 }
+    - { action: forage, at: "1,0" }
   then:
     tribes:
       "1":
@@ -541,9 +541,9 @@
       "1": *recoverers
       "2": *exhausted
   when:
-    - { do: recover, at: "1,0" }
-    - { do: end_turn }
-    - { do: exhaust, by: 2, at: "7,0" }
+    - { action: recover, at: "1,0" }
+    - { action: end_turn }
+    - { action: exhaust, by: 2, at: "7,0" }
   then:
     hexes:
       - { at: "7,0", exhausted_by: 2 }
@@ -564,7 +564,7 @@
         resources: { Culture: 2 }
       "2": *exhausted
   when:
-    - { do: recover, at: "1,0" }
+    - { action: recover, at: "1,0" }
   then:
     rejected: not_unlocked
 
@@ -581,6 +581,6 @@
         resources: { Culture: 1 }
       "2": *exhausted
   when:
-    - { do: recover, at: "1,0" }
+    - { action: recover, at: "1,0" }
   then:
     rejected: cannot_pay

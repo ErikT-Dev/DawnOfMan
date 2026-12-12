@@ -23,7 +23,7 @@
           - { kind: Human, at: "7,0" }
         food: 6
   when:
-    - { do: move, from: "0,0", to: "0,1" }
+    - { action: move, from: "0,0", to: "0,1" }
   then:
     tribes:
       "1":
@@ -41,7 +41,7 @@
         units: *pair
       "2": *other
   when:
-    - { do: forage, at: "0,0" }
+    - { action: forage, at: "0,0" }
   then:
     tribes:
       "1":
@@ -60,7 +60,7 @@
         units: *pair
       "2": *other
   when:
-    - { do: hunt, at: "1,0" }
+    - { action: hunt, at: "1,0" }
   then:
     tribes:
       "1":
@@ -81,7 +81,7 @@
         resources: { Production: 1, Birth: 1, Morale: 3, Culture: 1 }
       "2": *other
   when:
-    - { do: train, at: "0,0" }
+    - { action: train, at: "0,0" }
   then:
     tribes:
       "1":
@@ -109,7 +109,7 @@
           - { kind: Human, at: "1,0" }
           - { kind: Human, at: "6,0" }
   when:
-    - { do: attack, from: "0,0", to: "1,0" }
+    - { action: attack, from: "0,0", to: "1,0" }
   then:
     tribes:
       "1":
@@ -127,7 +127,7 @@
         units: *pair
       "2": *other
   when:
-    - { do: take_card, card: 1 }
+    - { action: take_card, card: 1 }
   then:
     tribes:
       "1":
@@ -152,7 +152,7 @@
           - { card: 5 }
         unspent_influence: 1
   when:
-    - { do: steal_card, card: 5 }
+    - { action: steal_card, card: 5 }
   then:
     tribes:
       "1":
@@ -173,7 +173,7 @@
         resources: { Production: 1, Idea: 1 }
       "2": *other
   when:
-    - { do: discover, techs: [Scanning Nature, Curiosity] }
+    - { action: discover, techs: [Scanning Nature, Curiosity] }
   then:
     tribes:
       "1":
@@ -195,7 +195,7 @@
         resources: { Production: 1, Culture: 1 }
       "2": *other
   when:
-    - { do: master, tech: Wood Hut }
+    - { action: master, tech: Wood Hut }
   then:
     tribes:
       "1":
@@ -223,7 +223,7 @@
         resources: { Production: 1, Opportunity: 2 }
       "2": *other
   when:
-    - { do: exhaust, at: "0,1" }
+    - { action: exhaust, at: "0,1" }
   then:
     tribes:
       "1":
@@ -249,7 +249,7 @@
         resources: { Production: 1, Culture: 2 }
       "2": *other
   when:
-    - { do: recover, at: "0,1" }
+    - { action: recover, at: "0,1" }
   then:
     tribes:
       "1":
@@ -273,7 +273,7 @@
           - { kind: Human, at: "2,0" }
           - { kind: Human, at: "6,0" }
   when:
-    - { do: trade, with: 2, gain: Food }
+    - { action: trade, with: 2, gain: Food }
   then:
     tribes:
       "1":
@@ -292,7 +292,7 @@
         experience: 4
       "2": *other
   when:
-    - { do: spend_experience, box: 3 }
+    - { action: spend_experience, box: 3 }
   then:
     tribes:
       "1":
@@ -312,7 +312,7 @@
         units: *pair
       "2": *other
   when:
-    - { do: influence_to_craft }
+    - { action: influence_to_craft }
   then:
     tribes:
       "1":

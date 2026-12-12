@@ -13,7 +13,7 @@
         match: { round: 5, turn: 2, clock: 40 }
       - { code: GHJKMN, size: 2, players: [Cid] }
   when:
-    - { do: switch_maintenance, secret: true }
+    - { action: switch_maintenance, secret: true }
   then:
     rooms:
       - code: ABCDEF
@@ -37,7 +37,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: switch_maintenance, secret: false }
+    - { action: switch_maintenance, secret: false }
   then:
     rooms:
       - { code: ABCDEF, state: running }
@@ -51,7 +51,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: open_site, as: Ann }
+    - { action: open_site, as: Ann }
   then:
     screen:
       Ann: maintenance
@@ -63,7 +63,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: create_room, as: Ann, size: 2 }
+    - { action: create_room, as: Ann, size: 2 }
   then:
     rejected: maintenance
 
@@ -77,7 +77,7 @@
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: saved }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { action: continue_game, as: Ann, code: ABCDEF }
   then:
     rejected: maintenance
     rooms:
@@ -90,7 +90,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: sign_up, as: Ann, email: ann@example.com, password: correct-horse }
+    - { action: sign_up, as: Ann, email: ann@example.com, password: correct-horse }
   then:
     rejected: maintenance
     accounts:
@@ -104,7 +104,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: correct-horse, logged_in: false }
   when:
-    - { do: log_in, as: Ann, username: Ann, password: correct-horse }
+    - { action: log_in, as: Ann, username: Ann, password: correct-horse }
   then:
     rejected: maintenance
     accounts:
@@ -120,7 +120,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: ended }
   when:
-    - { do: send_chat, as: Ann, text: hello }
+    - { action: send_chat, as: Ann, text: hello }
   then:
     rejected: maintenance
     delivered:
@@ -133,7 +133,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: create_room, as: Ann, size: 2, secret: true }
+    - { action: create_room, as: Ann, size: 2, secret: true }
   then:
     screen:
       Ann: waiting_room
@@ -148,8 +148,8 @@
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: saved }
   when:
-    - { do: switch_maintenance, secret: true }
-    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { action: switch_maintenance, secret: true }
+    - { action: continue_game, as: Ann, code: ABCDEF }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann], state: waiting }
@@ -163,9 +163,9 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: switch_maintenance, secret: true }
-    - { do: open_site, as: Ann }
-    - { do: create_room, as: Ann, size: 2 }
+    - { action: switch_maintenance, secret: true }
+    - { action: open_site, as: Ann }
+    - { action: create_room, as: Ann, size: 2 }
   then:
     screen:
       Ann: waiting_room

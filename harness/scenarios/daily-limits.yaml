@@ -26,7 +26,7 @@
                 - { kind: Human, at: "3,0" }
                 - { kind: Human, at: "4,0" }
   when:
-    - { do: move, as: Ann, from: "0,0", to: "1,0" }
+    - { action: move, as: Ann, from: "0,0", to: "1,0" }
   then:
     accounts:
       - { name: Ann, actions_today: 2000 }
@@ -47,7 +47,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running, match: { hexes: *map, tribes: *units } }
   when:
-    - { do: move, as: Ann, from: "0,0", to: "1,0" }
+    - { action: move, as: Ann, from: "0,0", to: "1,0" }
   then:
     rejected: daily_limit_reached
     accounts:
@@ -62,7 +62,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running, match: { hexes: *map, tribes: *units } }
   when:
-    - { do: end_turn, as: Ann }
+    - { action: end_turn, as: Ann }
   then:
     rooms:
       - code: ABCDEF
@@ -86,7 +86,7 @@
           tribes: *units
           pending: { kind: lose_unit, by: 2 }
   when:
-    - { do: lose_unit, as: Bob, at: "4,0" }
+    - { action: lose_unit, as: Bob, at: "4,0" }
   then:
     rooms:
       - code: ABCDEF
@@ -110,7 +110,7 @@
         state: running
         match: { round: 2 }
   when:
-    - { do: wait, seconds: 216 }
+    - { action: wait, seconds: 216 }
   then:
     rooms:
       - code: ABCDEF
@@ -127,7 +127,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Bob] }
   when:
-    - { do: join_room, as: Ann, code: ABCDEF }
+    - { action: join_room, as: Ann, code: ABCDEF }
   then:
     rejected: daily_limit_reached
     rooms:
@@ -142,7 +142,7 @@
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: saved }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { action: continue_game, as: Ann, code: ABCDEF }
   then:
     rejected: daily_limit_reached
     rooms:
@@ -158,8 +158,8 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Bob] }
   when:
-    - { do: wait, seconds: 60 }
-    - { do: join_room, as: Ann, code: ABCDEF }
+    - { action: wait, seconds: 60 }
+    - { action: join_room, as: Ann, code: ABCDEF }
   then:
     rooms:
       - { code: ABCDEF, players: [Bob, Ann] }
@@ -176,8 +176,8 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Bob] }
   when:
-    - { do: wait, seconds: 59 }
-    - { do: join_room, as: Ann, code: ABCDEF }
+    - { action: wait, seconds: 59 }
+    - { action: join_room, as: Ann, code: ABCDEF }
   then:
     rejected: daily_limit_reached
 
@@ -187,7 +187,7 @@
     accounts:
       - { name: Ann, starts_today: 10 }
   when:
-    - { do: create_room, as: Ann, size: 2 }
+    - { action: create_room, as: Ann, size: 2 }
   then:
     rejected: match_start_limit
 
@@ -200,7 +200,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Bob] }
   when:
-    - { do: join_room, as: Ann, code: ABCDEF }
+    - { action: join_room, as: Ann, code: ABCDEF }
   then:
     rejected: match_start_limit
     rooms:
@@ -215,9 +215,9 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann] }
   when:
-    - { do: join_room, as: Bob, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: answer_start, as: Bob, answer: "yes" }
+    - { action: join_room, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: answer_start, as: Bob, answer: "yes" }
   then:
     rooms:
       - { code: ABCDEF, state: running }
@@ -234,9 +234,9 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: ended }
   when:
-    - { do: ask_rematch, as: Ann }
-    - { do: answer_rematch, as: Ann, answer: "yes" }
-    - { do: answer_rematch, as: Bob, answer: "yes" }
+    - { action: ask_rematch, as: Ann }
+    - { action: answer_rematch, as: Ann, answer: "yes" }
+    - { action: answer_rematch, as: Bob, answer: "yes" }
   then:
     rooms:
       - { code: ABCDEF, state: running }
@@ -254,7 +254,7 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob] }
   when:
-    - { do: join_room, as: Cid, code: ABCDEF }
+    - { action: join_room, as: Cid, code: ABCDEF }
   then:
     rooms:
       - { code: ABCDEF, players: [Bob, Cid], state: waiting }
@@ -269,7 +269,7 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob] }
   when:
-    - { do: join_room, as: Cid, code: ABCDEF }
+    - { action: join_room, as: Cid, code: ABCDEF }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Cid], state: waiting }
@@ -284,9 +284,9 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann] }
   when:
-    - { do: join_room, as: Bob, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: answer_start, as: Bob, answer: "yes" }
+    - { action: join_room, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: answer_start, as: Bob, answer: "yes" }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: waiting }
@@ -303,9 +303,9 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann] }
   when:
-    - { do: join_room, as: Bob, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: answer_start, as: Bob, answer: "yes" }
+    - { action: join_room, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: answer_start, as: Bob, answer: "yes" }
   then:
     rooms:
       - { code: ABCDEF, state: running }
@@ -320,7 +320,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running, match: { hexes: *map, tribes: *units } }
   when:
-    - { do: move, as: Ann, from: "0,0", to: "1,0" }
+    - { action: move, as: Ann, from: "0,0", to: "1,0" }
   then:
     rooms:
       - code: ABCDEF
@@ -340,7 +340,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: send_chat, as: Ann, text: hello }
+    - { action: send_chat, as: Ann, text: hello }
   then:
     rejected: site_daily_cap
     delivered:
@@ -356,7 +356,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: send_chat, as: Ann, text: hello }
+    - { action: send_chat, as: Ann, text: hello }
   then:
     delivered:
       Bob: [hello]
@@ -368,7 +368,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: correct-horse }
   when:
-    - { do: request_reset, as: Ann, email: ann@example.com }
+    - { action: request_reset, as: Ann, email: ann@example.com }
   then:
     rejected: site_daily_cap
     emails: []
@@ -380,7 +380,7 @@
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: correct-horse }
   when:
-    - { do: request_reset, as: Ann, email: ann@example.com }
+    - { action: request_reset, as: Ann, email: ann@example.com }
   then:
     emails:
       - { to: ann@example.com, kind: reset }
@@ -396,8 +396,8 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: wait, seconds: 1 }
-    - { do: send_chat, as: Ann, text: hello }
+    - { action: wait, seconds: 1 }
+    - { action: send_chat, as: Ann, text: hello }
   then:
     delivered:
       Bob: [hello]

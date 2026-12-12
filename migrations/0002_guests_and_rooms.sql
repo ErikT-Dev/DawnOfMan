@@ -1,0 +1,19 @@
+CREATE TABLE accounts (
+  id TEXT PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  token_hash TEXT NOT NULL UNIQUE,
+  registered INTEGER NOT NULL DEFAULT 0,
+  room_id TEXT,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE rooms (
+  id TEXT PRIMARY KEY,
+  code TEXT NOT NULL UNIQUE,
+  size INTEGER NOT NULL,
+  public INTEGER NOT NULL,
+  state TEXT NOT NULL,
+  players TEXT NOT NULL,
+  accepted TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);

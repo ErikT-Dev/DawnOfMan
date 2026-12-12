@@ -49,10 +49,10 @@
     players: 3
     seed: 3
   when:
-    - { do: end_turn }
-    - { do: end_turn, by: 2 }
-    - { do: end_turn, by: 3 }
-    - { do: end_turn, by: 1 }
+    - { action: end_turn }
+    - { action: end_turn, by: 2 }
+    - { action: end_turn, by: 3 }
+    - { action: end_turn, by: 1 }
   then:
     round: 2
     turn: 2

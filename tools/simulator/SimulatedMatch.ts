@@ -1,0 +1,14 @@
+import type { MatchFailure } from "./MatchFailure.ts";
+
+export type SimulatedMatch = {
+  readonly failures: ReadonlyArray<MatchFailure>;
+  readonly steps: number;
+  readonly accepted: number;
+  readonly rejected: number;
+  readonly messagesSent: number;
+  readonly connects: number;
+  readonly mostRowsWrittenPerAction: number;
+  readonly largestStateRowBytes: number;
+  readonly savedMatchBytes: number;
+  readonly actionMilliseconds: ReadonlyArray<number>;
+};

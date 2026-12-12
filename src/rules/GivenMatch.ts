@@ -1,0 +1,12 @@
+import type { Seat } from "../shared/Seat";
+import type { GivenHex } from "./GivenHex";
+import type { GivenTribe } from "./GivenTribe";
+import type { PlayerCount } from "./PlayerCount";
+
+export type GivenMatch = {
+  readonly players?: PlayerCount;
+  readonly round?: number;
+  readonly turn?: Seat;
+  readonly hexes?: ReadonlyArray<GivenHex>;
+  readonly tribes?: Readonly<Partial<Record<Seat, GivenTribe>>>;
+};

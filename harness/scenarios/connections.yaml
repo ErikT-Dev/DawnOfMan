@@ -26,8 +26,8 @@
                 - { kind: Human, at: "3,0" }
                 - { kind: Human, at: "4,0" }
   when:
-    - { do: connect, as: Ann, tab: 2 }
-    - { do: move, as: Ann, from: "0,0", to: "1,0", tab: 2 }
+    - { action: connect, as: Ann, tab: 2 }
+    - { action: move, as: Ann, from: "0,0", to: "1,0", tab: 2 }
   then:
     rooms:
       - code: ABCDEF
@@ -55,10 +55,10 @@
           hexes: *map
           tribes: *units
   when:
-    - { do: connect, as: Ann, tab: 2 }
-    - { do: disconnect, as: Ann, tab: 1 }
-    - { do: wait, seconds: 60 }
-    - { do: move, as: Ann, from: "0,0", to: "1,0", tab: 2 }
+    - { action: connect, as: Ann, tab: 2 }
+    - { action: disconnect, as: Ann, tab: 1 }
+    - { action: wait, seconds: 60 }
+    - { action: move, as: Ann, from: "0,0", to: "1,0", tab: 2 }
   then:
     rooms:
       - code: ABCDEF
@@ -84,8 +84,8 @@
           hexes: *map
           tribes: *units
   when:
-    - { do: disconnect, as: Bob }
-    - { do: wait, seconds: 60 }
+    - { action: disconnect, as: Bob }
+    - { action: wait, seconds: 60 }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: running }
@@ -107,10 +107,10 @@
           hexes: *map
           tribes: *units
   when:
-    - { do: disconnect, as: Ann }
-    - { do: wait, seconds: 30 }
-    - { do: connect, as: Ann }
-    - { do: move, as: Ann, from: "0,0", to: "1,0" }
+    - { action: disconnect, as: Ann }
+    - { action: wait, seconds: 30 }
+    - { action: connect, as: Ann }
+    - { action: move, as: Ann, from: "0,0", to: "1,0" }
   then:
     rooms:
       - code: ABCDEF
@@ -138,7 +138,7 @@
           hexes: *map
           tribes: *units
   when:
-    - &bad { do: move, as: Ann, raw: "{not json" }
+    - &bad { action: move, as: Ann, raw: "{not json" }
     - *bad
     - *bad
     - *bad
@@ -168,8 +168,8 @@
     - *bad
     - *bad
     - *bad
-    - { do: connect, as: Ann }
-    - { do: move, as: Ann, from: "0,0", to: "1,0" }
+    - { action: connect, as: Ann }
+    - { action: move, as: Ann, from: "0,0", to: "1,0" }
   then:
     rooms:
       - code: ABCDEF

@@ -787,3 +787,551 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `.github/workflows/deploy.yml` (migrations step, live check, account id), `package.json`
   (`deploy`).
 - **Where:** `.github/workflows/`, `package.json`, `wrangler.jsonc`, `docs/enforcement.md`.
+
+## Q33. Settled at the start of phase 02
+
+- **From:** the starter of phase 02, reading the phase file, its scenarios and the rules it covers
+  (2026-12-11).
+- **Questions and solutions:**
+  1. **The question to accept the start (RM1.9).** The phase file starts the match as soon as
+     the room is full, "without the question to accept", but the required scenario "When the
+     room is full and both players accept, the match starts" (`first-path.yaml`) answers the
+     question with `answer_start`. Solution: phase 02 builds the question: when the room is full
+     every player is asked, sees who has accepted, and the match starts when all have said yes.
+     Answering no, the 20 seconds and RM1.10 come in phase 10; until then a no is refused with
+     `unknown_action`. Options: start at once (the scenario could not pass). Why: the spec and
+     the required scenario win over the phase file (WF-03); the yes path is small.
+  2. **Room sizes.** The scenario "A second player joins a waiting room with its code" gives a
+     room of size 3. Solution: rooms and the engine take 2 to 4 players (RM1.2, S1.1), and the
+     placeholder island has fixed start hexes for 4 players; the lobby offers only size 2 and
+     private rooms in this phase. Options: size 2 only (that scenario could not run).
+  3. **A room code is not proof of identity (RM8.2).** The scenario sends `send_chat` from an
+     account not in the room. Solution: the room checks that the sender is in it before it reads
+     what the message asks, for every message, chat included, and refuses `not_in_room`. The chat
+     itself is phase 10; until then a member's `send_chat` is refused with `unknown_action`.
+  4. **Players online in phase 02.** The scenario "A player who closes their browser is away and
+     keeps their seat" compares `online`. Solution: in phase 02 the server reads it from the
+     rooms' open connections (a player connected to a running match is `in_a_match`); the list
+     on the site (AC3) and its own source come in phase 09. Options: leave the scenario not yet
+     (it is required in phase 02).
+  5. **Steps are named by `action`, not `do` (Q28.4).** The kit's runner picks a driver by its
+     steps' kinds, taken from a step's `action` field; with `do` every step's kind is "do", so a
+     driver could only claim every action or none. Solution: a harness change renames `do` to
+     `action` in every scenario file, `scenario-format.yaml` and `HARNESS.md`. Options: a kit
+     change at the next kit sync (waits for the kit). Why: easy to undo, works now.
+  6. **Message fields in game scenarios.** The `messages.yaml` scenarios give only a map and
+     tribes, so they are game scenarios, but their steps carry `protocol_version`, `token`,
+     `action_id`, `state_version` and `raw`, and `resync`, which the engine alone cannot check.
+     Solution: the game driver plays every game step as a message to the room's message handling
+     (the same code the Durable Object calls), in memory, with storage replaced by a test double;
+     `HARNESS.md` says game scenarios run against the engine through the room's message
+     handling. Options: run those scenarios on the site driver against the Worker (slower, and
+     every game scenario later would need a choice of driver).
+  7. **Usernames and the first D1 tables.** Solution: the first migration adds `accounts`
+     (username unique with capital letters ignored, AC2.2, so phase 09 needs no change of the
+     column; the SHA-256 of the session token, never the token itself, AC-01) and `rooms` (code,
+     size, public, state, players in seat order, the Durable Object's name). The username is
+     checked against AC2.1 at the boundary; the prefilled random name, "Deleted player" and the
+     human check come in phase 09. **Hard to undo:** a migration on the live database; later
+     changes only add (D1-02).
+  8. **The site's secret** is the Worker secret `SITE_SECRET` (RM6.1, RM9, RM10), set by the
+     owner, who keeps its value; locally a value in the gitignored `.dev.vars`. Without it, or
+     with a wrong one, the replay export answers as if the address did not exist (RM9.1).
+- **Where:** phase 02 Progress items 1 (5, 6), 3 (2), 4 (3, 6), 5 (8), 6.1 (1, 2, 7), 6.2 (4)
+  and 7.2 (1, 2); `harness/scenarios/`, `harness/scenario-format.yaml`, `harness/HARNESS.md`.
+
+## Q34. Shared types and schemas (phase 02, item 2)
+
+- **From:** the builder of phase 02 item 2 (2026-12-11).
+- **Questions and solutions:**
+  1. **Dependency `valibot` 1.5.0** (2026-09-09; 1.6.0 is 7 days old). Purpose: the schemas that
+     read every message at the boundary (AR-08). Client bundle: 0 KB now; about 2.7 KB gzipped
+     once the client reads the server's messages (item 7.1), as it is tree-shaken. Without it:
+     `zod` (larger) or hand-written checks (more code to test).
+  2. **The message format.** Messages are flat JSON objects named by `type` (as the scenarios'
+     `raw` messages are), with `protocolVersion`, `token`, and for actions `actionId` and
+     `stateVersion` (RM8.1 to RM8.4); `PROTOCOL_VERSION` is 1. A message is read in this order:
+     text that is not JSON, or has no `type`, is `malformed_message`; a `protocolVersion` that is
+     there and is not the current one is `wrong_protocol_version`, before the type is looked at,
+     so an old page is always told to reload; an unknown `type` is `unknown_action`; any other
+     missing or wrong field is `malformed_message`. Why: the scenarios' raw messages
+     `{"type":"teleport",...}` (unknown action) and `{"type":"move","from":"0,0"}` (malformed)
+     carry no protocol version and must get those answers. Options: the protocol version first
+     even when missing (those scenarios could not pass).
+  3. **The server's messages and the view.** The server sends `view` (the `PlayerView`),
+     `accepted` and `rejected` (with the action id, or `null` for a message without one, and the
+     reason code), each with `protocolVersion` (AR-10). The `PlayerView` of this phase holds the
+     seat, the player's state version, the round, whose turn it is, every hex (position, number,
+     land type) and every tribe (seat, Action, units with kind, position and moves used); later
+     phases add to it, raising `PROTOCOL_VERSION`. The reason codes are those this phase uses:
+     the brief's list plus `username_invalid`, `room_full`, `no_such_unit`, `no_move_left`,
+     `cannot_enter` and `hex_face_down` for the account, room and move rules.
+  4. **The `GameHost` interface comes with item 7.1**, with `RemoteGameHost`, its first user.
+     Written now, it would be a file nothing uses, which `knip` fails. Options: an ignore entry
+     in `knip.json` (a protected change made only to get green, against WF-06).
+  5. **The engine type check is wired in** (Q25.2): `tsc -p tsconfig.engine.json` in the
+     `typecheck` script and `./tsconfig.engine.json` first in ESLint's `tsconfigProjects`, both
+     protected (WF-04), now that `src/shared/` has its first files.
+- **Where:** phase 02 Progress item 2; `src/shared/`, `package.json`, `eslint.config.js`.
+
+## Q35. The engine's first shape (phase 02, item 3)
+
+- **From:** the builder of phase 02 item 3 (2026-12-11).
+- **Questions and solutions:**
+  1. **`apply(state, action)` takes no random numbers yet.** AR-02 writes the transition as
+     `apply(state, action, rng)`, but neither `move` nor `end_turn` draws at random, and an unused
+     parameter fails the lint (`no-unused-vars`), which only a suppression would quiet (WF-06).
+     The `rng` parameter comes with the first action that draws at random. The seeded RNG
+     (`createSeededRng(seed)`, mulberry32, numbers from 0 up to 1) is in `src/rules/` now, for
+     the room's draw of the turn order (RM1.13, item 6.1). Options: an unused parameter with a
+     suppression (against WF-06).
+  2. **`viewFor(state, seat, stateVersion)`.** The player's state version belongs to the state
+     the room keeps (RM8.4, MP-04), not to the rules, so the room passes it in and `viewFor`
+     still builds the whole `PlayerView` (AR-06). Options: a view without the version that the
+     room completes (a second place that builds views).
+  3. **The placeholder island.** Hexes 1 to 84 of `data/hexes.yaml`, in that order, on the rings
+     around `"0,0"` out to 5 steps, with 7 places of the outer ring left out (84 of 91). The start
+     hex pairs (seats 1 to 4: `-4,4`/`3,2`, `4,-2`/`0,-5`, `-2,-2`/`-2,5`, `-4,1`/`3,-5`) are
+     4 and 5 from the centre, 7 apart, at least 3 from other players' start hexes, and on land a
+     unit may enter (S2.4); "the same start for every player", S2.2 and S2.3 are not followed,
+     as the island is a placeholder until phase 03 builds it from the seed.
+  4. **The order of a move's checks**, each the first that fails: `not_your_turn`,
+     `no_such_unit`, `not_neighbouring`, `cannot_enter` for a place off the island (the open sea,
+     M1.6), `hex_face_down`, `cannot_enter` for Mountain Belt and Sea (M4.1, M4.2: crossing the
+     sea cannot be unlocked yet), `hex_occupied`, `no_move_left`, `cannot_pay`. M4.3 (no step
+     from one Mountain or Waterbody hex straight to another) comes with phase 05's moves.
+  5. **Moves used are cleared in the player's morning**, with the Action refill (T3.2, U4.2: a
+     move per turn of the unit's own player). The Action count is 1 per unit (TB4.2).
+  6. **Face-down hexes are left out of the `PlayerView`** (V2.1) until phase 03 gives the view a
+     form for them (M3.3); the placeholder island has none.
+- **Where:** phase 02 Progress item 3; `src/rules/`.
+
+## Q36. The room's message handling and the game driver (phase 02, item 4)
+
+- **From:** the builder of phase 02 item 4 (2026-12-11).
+- **Questions and solutions:**
+  1. **The room's pure part.** `handleRoomMessage(room, raw, accountOf)` in `src/server/` takes
+     the room's match (state, players with seat, account and state version, action log, rejected
+     actions), the raw text and a function that names the account of a session token, and
+     returns the new room, the reply to the connection that sent the message, the views for
+     the seats whose view changed, and the accepted action for the log. The Durable Object
+     (item 5) gives it the token lookup (from D1, through the token's hash) and saves when an
+     action was accepted. Options: the room reading D1 itself inside the pure part (not pure).
+  2. **The order of the checks**: reading the message (Q34.2), then the token
+     (`invalid_token`), then that the account is in the room (`not_in_room`, Q33.3), then what
+     the message asks (resync, chat, an action); for an action, the action id before the state
+     version, so an action resent after it was accepted gets its original result and not
+     `stale_state` (RM8.3), then the state version, then the engine.
+  3. **State versions** start at 1 for every player and move by one when their own action is
+     accepted or when their view changes (RM8.4: `viewFor` before and after compared). Any other
+     version than the player's current one, older or newer, is `stale_state`.
+  4. **Results of resent actions.** Action ids are per player. An accepted action's result is
+     found in the action log; a rejected action's in a list the room keeps in memory and does
+     not save (DO-03: no writes for rejections), so after the room is evicted a resent rejected
+     action is checked again. Options: saving rejections (a row written per rejection).
+     Review finding F2 (2026-12-12): this differed from RM8.3, which promised the original
+     result for every resent id, so RM8.3 now says it: only accepted actions are saved, and a
+     rejected action resent after the room was reloaded from storage is checked again like a
+     new action (a `HARNESS:` commit). Saving rejections was not chosen: DO-03 allows writes
+     only for accepted actions, and a hostile client could make the room write a row per
+     message. Tested in `src/server/Room.test.ts`.
+  5. **The game driver's message fields.** Each seat connects with a resync when the session
+     starts. `protocol_version: old` sends the current version minus 1, `unknown` the current
+     plus 1000; `token: forged` an unknown token, `other` another seat's; `state_version: old`
+     one less than the version of the latest view the player received. `then.rejected` is the
+     reason of the last step's reply, and a rejected step that changed the match is reported
+     as a problem. `given` tribe or unit fields the driver does not handle yet leave the scenario
+     "not yet"; `then` tribe and view fields it does not handle yet stop it with their names.
+- **Where:** phase 02 Progress item 4; `src/server/handleRoomMessage.ts` and its files,
+  `tools/harness/GAME_DRIVER.ts` and its files.
+
+## Q37. The room Durable Object (phase 02, item 5)
+
+- **From:** the builder of phase 02 item 5 (2026-12-11).
+- **Questions and solutions:**
+  1. **How the room stores a match (AR-09, DO-03). Hard to undo:** a saved format. The room's
+     SQLite holds one `saved_match` row (save format version, seed, setup with the seats and
+     their accounts, state with the game state and every player's state version, and the number
+     of accepted actions), replaced at every accepted action, and one `action_log` row per
+     accepted action, keyed by seat and action id in a table without row ids, so no index row is
+     written: 2 rows written per accepted action, in one transaction, before the reply is sent
+     (MP-03). `loadSavedMatch` reads it back as `{ schemaVersion, seed, setup, actionLog, state }`.
+     Options: the state and log in one value (the row grows with the match). AR-09 lets the
+     format change without a migration until version 1. **A room saved in another version**
+     (changed at the phase 02 review, finding F1) closes when it loads: it closes every open
+     connection with code 4000 `room_closed`, closes every later connection the same way at once,
+     refuses every message with `not_in_room`, and keeps its storage, so its replay can still be
+     exported. In D1 it frees itself in one batch: its players whose `room_id` still names it get
+     `room_id` cleared, and its `rooms` row is deleted, so its code is free again and its players
+     are back in the lobby and can create or join a room (RM2.1). The match itself is lost for its
+     players, not kept as a saved game; this only happens before version 1, since from version 1
+     an older save is migrated (AR-09). The room knows its D1 id from its own name
+     (`ctx.id.name`: every room is addressed by `getByName(<room id>)`). The replay export now
+     reads the seed and the action log as they are stored, without checking them against the
+     current game, and carries the save's `schemaVersion`, so an outdated room's replay can be
+     read: `{ schemaVersion, seed, actionLog }`. Its room id is no longer in D1, so the people who
+     run the site export it by the id they already know. Options: deleting the room's storage
+     (the replay lost, as first built); keeping the `rooms` row with a new `closed` state (the
+     code-to-id link kept, but a new stored value that every room reader must handle); leaving
+     D1 as it is (its players stuck as `already_busy` in a room that sends nothing).
+     No spec rule is added: AR-09 asks the room to close itself, and RM2.1 already frees players
+     who are in no waiting room and no running match.
+  2. **What the room reads when it wakes.** Only the `saved_match` row (1 row read), not the
+     action log: a resent action id is looked up by its key (1 row read) before the message
+     handling runs, so the room's in-memory action log holds only the entries it has met.
+     Options: loading the whole log at every wake (a match of 1,000 actions would read about
+     500,000 rows a day per busy room; the plan allows 5 million for the account).
+  3. **How a connection proves its account (RM8.2, AC-01).** The Worker opens a connection to
+     the room after it has checked the session token (item 6.1), with the account and the token
+     in two headers only the Worker can set (`roomConnectionRequest`). The room keeps both in the
+     connection's attachment and accepts a message only with that token (another account's
+     valid token on the same connection is `invalid_token`). Any account can connect; only the
+     match's players get their view on connect, and others are refused with `not_in_room`
+     (Q33.3). Until a match starts, every message is refused with `not_in_room`. Options: the
+     room reading D1 for every message's token (a D1 read per message).
+  4. **Starting the match.** `startMatch(accounts)` (called by item 6.1) draws a 32-bit seed with
+     `crypto.getRandomValues`, and from it, with the seeded RNG, the order of the seats, which is
+     the turn order (RM1.13); calling it again returns the seats already drawn.
+  5. **The replay export (RM6.1 in part, Q33.8).** `GET /site/rooms/<room>/replay` with the
+     header `Authorization: Bearer <SITE_SECRET>` answers `{ seed, actionLog }` as JSON; the
+     secret is compared through SHA-256 digests in constant time; a missing or wrong secret, or a
+     room without a match, answers 404 like any unknown address. `wrangler.jsonc` names
+     `SITE_SECRET` under `secrets.required`, so its type does not depend on a local `.dev.vars`.
+  6. **Players online (Q33.4).** `connectedAccounts()` lists the accounts with a connection open
+     to the room, for item 6.2. A closed connection decides nothing (RM3.2, MP-06): the player
+     keeps their seat and gets the current view when they connect again.
+- **Where:** phase 02 Progress item 5; `src/server/Room.ts` and its files, `src/server/worker.ts`,
+  `wrangler.jsonc`.
+
+## Q38. Guests and rooms on the Worker (phase 02, item 6.1)
+
+- **From:** the builder of phase 02 item 6.1 (2026-12-11).
+- **Questions and solutions:**
+  1. **The first D1 tables (Q33.7). Hard to undo:** a migration on the live database.
+     `migrations/0002_guests_and_rooms.sql` adds `accounts` (id, username unique with
+     `COLLATE NOCASE`, the SHA-256 of the session token, unique, `registered`, `room_id` of the
+     room the account waits or plays in, created time) and `rooms` (id, which is also the Durable
+     Object's name, code unique, size, public, state `waiting` or `running`, players as JSON
+     `{ account, username }` in join order and in seat order once the match runs, accepted
+     accounts as JSON, created time). Every query reads by primary key or a unique index (D1-04).
+     A username is kept in the room as it was when the player joined (AC2.3). Options: a table
+     of room places (more rows written per join), the players looked up through `accounts` (a
+     read per player).
+  2. **The site intents.** One route, `POST /api/site`, takes JSON intents named by `type` with
+     `protocolVersion`, read in the same order as room messages (Q34.2, shared code
+     `parseTypedMessage`): `make_guest` (`username`), and, with the session `token`, `open_site`,
+     `create_room` (`isPublic`, `size` 2 to 4), `join_room` (`code`), `answer_start` (`answer`).
+     It answers `guest_made` (with the token, once), `site_view` (username, registered, and the
+     account's room: code, size, public, state, players, whether the start is being asked, who
+     has accepted), or `rejected` with status 400. The screen follows from the view: no room is
+     the lobby, a waiting room the waiting room, a running room the game. Options: one REST route
+     per intent (a second reading order to keep in step).
+  3. **The session token** is 256 random bits from `crypto.getRandomValues` as 64 hex
+     characters, sent back once; only its SHA-256 is stored (AC-01). A guest's token does not
+     expire in this phase (AC1.16's 90 days comes in phase 09), so the "expired token" case of
+     AC-04 is tested as the token of an account that no longer exists: `invalid_token`.
+  4. **Usernames (AC2.1, AC2.2).** Checked on the server: 3 to 20 of A–Z, a–z, 0–9, space,
+     hyphen, underscore, no space at either end or twice in a row; "Deleted player" with any
+     capitals is `username_invalid`; a name taken with any capitals is `username_taken` (the
+     insert finds the unique index taken). The prefilled random name is phase 09 (Q33.7).
+  5. **One room at a time (RM2.1).** A player who waits in a room or plays a running match is
+     refused another with `already_busy`, through `accounts.room_id`; the guarded writes run in
+     one D1 batch, so two requests at once cannot seat a player twice or overfill a room. A join
+     is refused in the order `already_busy`, `room_not_found`, `room_not_waiting`, `room_full`.
+     New reason codes `already_busy`, `room_not_waiting`, `no_question_open` from `HARNESS.md`.
+     Options: no check (a player could wait in several rooms; the screen would be ambiguous).
+  6. **The question to accept (RM1.9, Q33.1).** Asked while a waiting room is full;
+     `answer_start` with `yes` records the player; when all have said yes the Worker calls the
+     room's `startMatch`, which draws the turn order (RM1.13), and marks the room `running` with
+     its players in seat order. Seat 1 to 4 is the turn order, so the colours blue, red, purple,
+     yellow follow from the seat (drawn by item 7.3). An answer when no question is open, or from
+     a player not in the room, is `no_question_open`; a `no` is `unknown_action` until phase 10.
+  7. **Room codes (RM1.5).** 6 characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, drawn without
+     bias; a code an existing room has is drawn again (up to 5 times; the unique index decides).
+  8. **Opening a room connection.** `GET /api/rooms/<code>/connect` as a WebSocket, with the
+     token in `Sec-WebSocket-Protocol: dawn-of-man, <token>` (a browser cannot set headers on a
+     WebSocket, and a token in the address could reach logs, AC-03). The Worker checks the token
+     (401 otherwise) and the code (404), then opens the room's connection (Q37.3) and answers
+     with the protocol `dawn-of-man`. Any account may connect; the room refuses non-members
+     (Q33.3).
+  9. **Protocol version.** The site intents and replies carry `protocolVersion` 1 like the room's
+     messages; nothing with version 1 has been deployed yet, so the new reason codes and
+     messages do not raise it (AR-10 applies from the first deploy).
+  10. **Protected change (WF-04):** `vitest.config.ts` reads `migrations/` with
+      `readD1Migrations` and gives the server tests a `TEST_MIGRATIONS` binding and the setup
+      file `src/server/testing/applyMigrations.ts`, so the server tests run against the real D1
+      tables. Options: tests that create the tables themselves (a second copy of the schema).
+- **Where:** phase 02 Progress item 6.1; `migrations/0002_guests_and_rooms.sql`,
+  `src/server/serveSite.ts`, `handleSiteIntent.ts`, `makeGuest.ts`, `createRoom.ts`,
+  `joinRoom.ts`, `answerStart.ts`, `connectToRoom.ts`, `src/shared/parseSiteIntent.ts`,
+  `vitest.config.ts`.
+
+## Q39. The site driver (phase 02, item 6.2)
+
+- **From:** the builder of phase 02 item 6.2 (2026-12-11).
+- **Questions and solutions:**
+  1. **How the site driver reaches the Worker (Q28.2).** It starts the real Worker once per
+     harness run with wrangler's local test server (`createTestHarness` from the `wrangler`
+     package already in the project: the Worker, its Durable Objects and a local D1 with the
+     migrations applied) and empties the `accounts` and `rooms` tables at the start of every
+     site scenario. Every step goes through the Worker's own routes: `POST /api/site` and the
+     room connection at `/api/rooms/<code>/connect`; the driver reads D1 only to check `then`,
+     to give a room the code written in `given`, and to find a room's players online. Options:
+     running the harness inside the Workers test pool (the kit's runner reads and writes files,
+     which the Workers runtime cannot); a fresh server per scenario (about a second each).
+  2. **`given` is made through the site itself.** Each account is made with `make_guest`; a
+     room is created by its first player, given its code, joined by the others, and for
+     `state: running` accepted by all, so the room draws the turn order as in play (RM1.13).
+     The players of a running room are then connected to it, as players at the game screen
+     are. A `match` with `turn` is reached by the players ending their turns. Other `match`
+     fields and the states `ended` and `saved` leave a scenario "not yet".
+  3. **A running room's players are compared as a group.** HARNESS.md lists a room's players
+     owner first, but a running room keeps its players in seat order (Q38.1), which is drawn at
+     random (RM1.13). For a running room, `then.rooms` `players` passes when the same names are
+     there in any order; a waiting room's players are compared in order. Options: a fixed seed
+     for the draw in the harness (a test-only path in the room).
+  4. **`screen`** is what the server tells the account when it opens the site at the moment of
+     checking (`open_site`): no room is `lobby`, a waiting room `waiting_room`, a running one
+     `game`. **`delivered`** is the chat messages that reached the account's connection after
+     `given` (none exist before phase 10). **`online`** is the accounts that a running room
+     lists as connected, all `in_a_match` (Q33.4). **`rejected`** is the reason of the last
+     step's answer, from the site route or the room connection; a rejected step that changes
+     the `accounts` or `rooms` table is reported as a problem.
+  5. **Steps.** `open_site` without an account sends nothing (the browser has no token yet);
+     `connect` opens the site and, in a running room, the room connection, and waits for the
+     match's view; `disconnect` closes it and waits until the room no longer lists the
+     account; `send_chat` goes over the account's room connection, opened to the scenario's one
+     room for an account that has none. **`wait` changes nothing yet**: wrangler's test server
+     has no clock to move, and nothing on the server depends on time in phase 02. The phase
+     that adds the first rule about time (time limits, phase 08) gives the server a clock the
+     driver can move. Options: making the room hibernate during a wait (each forced
+     hibernation took 10 seconds on the local server and tests nothing a rule asks for now).
+  6. **Protected changes (WF-04):** the site driver's files in `tools/harness/`
+     (`SITE_DRIVER.ts` and the files it uses; `driverHandlingNothingYet.ts` deleted, as no
+     driver uses it now), and `tools/harness/runProjectHarness.test.ts` closes the local
+     server after the run. The harness run takes about 20 seconds longer.
+- **Where:** phase 02 Progress item 6.2; `tools/harness/SITE_DRIVER.ts` and its files.
+
+## Q40. `RemoteGameHost` and the client store (phase 02, item 7.1)
+
+- **From:** the builder of phase 02 item 7.1 (2026-12-11).
+- **Questions and solutions:**
+  1. **The `GameHost` interface** (`src/shared/GameHost.ts`, AR-04): `sendIntent(intent)`
+     returns the action id it chose, `requestResync()`, `subscribe(listener)` returns an
+     unsubscribe, and `close()` ends the connection when the player leaves the game screen. The
+     events are `view`, `accepted`, `rejected` (action id or `null`, reason) and `connection`,
+     whose status is `connecting`, `connected`, `reconnecting`, `outdated` or `closed`. A new
+     subscriber hears the current status and the latest view at once. The contract tests are
+     `src/hosts/testing/GAME_HOST_CONTRACT.ts`, run against `RemoteGameHost`. Options: the four
+     calls of item 2's note only (no way to stop reconnecting when the screen closes).
+  2. **Resync on connect is the room's view.** The room already sends the player's view on every
+     connection it opens (item 5), so the browser sends no `resync` on connect or reconnect; it
+     sends one when an action is rejected with `stale_state` (RM8.4) and when the UI asks. Every
+     view is whole, so a gap in state versions is closed by the next view. Why: one message less
+     per connection (`room-requests-per-session`, DO-05). Options: a `resync` on every connect
+     (one more request each time, the same view twice).
+  3. **Reconnecting.** A lost connection is retried after 1, 2, 4, 8 and 16 seconds, then every
+     30 seconds, without end (MP-06: a disconnect is normal); the wait starts again at 1 second
+     after a connection opens. Actions the room has not answered are sent again, with the same
+     action id and state version, when the connection opens (RM8.3 makes a repeat harmless).
+     No heartbeats (DO-05). Options: giving up after some tries; dropping unanswered actions.
+  4. **An outdated page.** A `wrong_protocol_version` rejection, or any server message with
+     another protocol version, makes the host `outdated`: it closes the connection and never
+     reconnects. The client shows `ReloadRequest` ("Dawn of Man has been updated." "Reload the
+     page to keep playing." and a Reload button, RM8.1); items 7.2 and 7.3 show it on their
+     screens.
+  5. **One store** (`src/client/GameStore.ts`, FE-03): the view, the connection status, the
+     pending actions and the rejection to show. An intent is pending from sending until the
+     room accepts or rejects it; a rejection removes the pending mark and keeps the reason and
+     the intent until dismissed (FE-04). The client never changes the view itself (FE-02), so
+     rolling back is removing the pending mark. Components read it with `useGameStoreState`.
+  6. **Shared names.** `ROOM_SOCKET_PROTOCOL` moved from `src/server/` to `src/shared/`, and
+     `ACTION_ID_SCHEMA` is one shared schema, so the server and the browser use the same ones.
+  7. **valibot in the client bundle** (Q34.1) arrives when a screen opens the host (items 7.2
+     and 7.3); nothing in `main.tsx` imports it yet.
+- **Where:** phase 02 Progress item 7.1; `src/shared/GameHost.ts`, `src/hosts/`,
+  `src/client/GameStore.ts`, `src/client/ReloadRequest.tsx`.
+
+## Q41. The lobby and the waiting room (phase 02, item 7.2)
+
+- **From:** the builder of phase 02 item 7.2 (2026-12-11).
+- **Questions and solutions:**
+  1. **How often the waiting room asks again.** Nothing pushes joins or answers to the waiting
+     room (Q38), so it sends `open_site` every 3 seconds while its room waits and the page is
+     visible, and once more when the page becomes visible again. The lobby and the game screen
+     never ask again. Cost: 20 Worker requests a minute per waiting player, about 1 per 3
+     seconds on top of a lobby visit's own requests (`open_site`, `make_guest`, `create_room`
+     or `join_room`, `answer_start`: at most 4), so `worker-requests-per-visit` (10) holds when
+     the room fills within about 15 seconds; item 7.4 measures it. Why: RM1.9 gives 20 seconds
+     to accept (phase 10), so a player must see the question within a few seconds. Options: 1
+     second (60 a minute), 10 seconds (a third of the 20 seconds gone before the question
+     shows), a connection to the room before the match starts (new server work, later if the
+     cost shows up in the budgets). Where: `src/client/useWaitingRoomRefresh.ts`,
+     `WAITING_ROOM_REFRESH_MS`.
+  2. **One store for the site** (FE-03): `SiteStore` holds the session token, the site view,
+     whether an action is being sent, the rejection to show and a failure (`outdated` or
+     `unreachable`); `GameStore` holds the match while the game screen is open (item 7.3). A
+     refresh that an action overtook is dropped, and a refresh never shows or clears a
+     rejection.
+  3. **hard to undo.** **The guest's token in the browser** (AC-01): `localStorage` under the
+     key `dawn-of-man.session-token`. Renaming the key later loses every guest's way back into
+     their account. A token the server does not know (`invalid_token`) is forgotten, and the
+     lobby asks for a username again. Options: `sessionStorage` (lost with the tab), a cookie
+     (sent with every asset request).
+  4. **The guest is made on the first create or join** (AC1.2): the lobby shows the username
+     field only to a player without an account; Create room or Join room sends `make_guest`
+     first and then the room intent. No prefilled random name until phase 09 (Q33.7). The room
+     code is written in capitals as typed; the server still decides (FE-02).
+  5. **Words for every reason code:** `src/client/REASON_TEXTS.ts` covers the whole union, so
+     item 7.3 reuses it for game rejections. An unreachable site shows "The site could not be
+     reached. Check your connection and try again."; nothing retries it but the next action or
+     the waiting room's next refresh.
+  6. **An outdated page** (RM8.1): a `wrong_protocol_version` rejection or a reply of another
+     protocol version replaces the screen with `ReloadRequest`, and the store sends nothing
+     more.
+  7. **A running room** shows "The match has started." with its players until item 7.3's game
+     screen takes its place.
+  8. `REJECTED_MESSAGE_SCHEMA` is one schema for the room's and the site's rejections; valibot
+     now reaches the first screen's bundle (Q34.1).
+- **Where:** phase 02 Progress item 7.2; `src/client/` (`SiteStore`, `SiteScreens`, `Lobby`,
+  `WaitingRoom`), `src/hosts/createSitePost.ts`, `src/shared/parseSiteReply.ts`.
+
+## Q42. The placeholder game screen (phase 02, item 7.3)
+
+- **From:** the builder of phase 02 item 7.3 (2026-12-11).
+- **Questions and solutions:**
+  1. **Dependencies `three` 0.187.0** (2026-10-30) **and `@react-three/fiber` 9.8.2**
+     (2026-10-14), with **`@types/three` 0.187.0** (2026-10-30) for the type check only; each
+     the newest release, pinned, more than 14 days old. Purpose: the 3D map (`docs/stack.md`).
+     Client bundle: loaded only when a match opens, as one chunk of 243 KB gzipped
+     (`game-screen-code`, 600 KB, is measured from phase 13); the first screen stays at 79.6 KB
+     gzipped of its 200 (`initial-download`). Without them: plain `three` drawn imperatively
+     (a little smaller, more code), or an SVG map (no 3D, which the design needs later).
+  2. **Protected change (WF-04):** `eslint.config.js` lets `react/no-unknown-property` accept
+     React Three Fiber's props (`args`, `intensity`, `position`, `rotation`, `scale`) in
+     `src/client/map/` only. Reason: there the JSX elements are three.js objects, not HTML, and
+     the rule knows only HTML properties; every other client file keeps the rule as it was.
+  3. **Moving by mouse and by keyboard (FE-06).** On the map, clicking one's own unit selects it,
+     clicking it again clears the selection, and with a unit selected, clicking any other hex
+     sends the move; the room decides whether it is legal (FE-02). The side panel lists the
+     player's units as buttons, and for the selected one, its neighbouring hexes that are on the
+     map (the 6 steps of `HARNESS.md`), with any unit standing there, all of them, without
+     leaving out Sea or occupied hexes. Options: list only enterable hexes (the client would
+     decide legality), list every hex (84 buttons).
+  4. **Player colours (RM1.13).** Seats are in turn order, so seats 1 to 4 are blue, red,
+     purple and yellow. The colours of the players and of the 10 land types are design tokens in
+     `src/client/styles/designTokens.css`; the map reads them from the page (FE-08: one file).
+  5. **Pending and rejected actions (FE-04).** The map never moves a unit before the room
+     answers (FE-02); a pending action is a line in the status area ("Moving the unit.",
+     "Ending the turn."), gone when the room accepts or rejects it; a rejection is shown in
+     words (`REASON_TEXTS`) until the player dismisses it. Lost connections are shown there
+     too; an outdated page shows `ReloadRequest`.
+  6. **Placeholder only.** Whose turn, the round and each tribe's Action show in a top bar and a
+     side panel; zooming, dragging and everything else of UI2 wait for phases 13 and 14.
+- **Where:** phase 02 Progress item 7.3; `src/client/GameScreen.tsx`, `GameSession.tsx`,
+  `UnitControls.tsx`, `src/client/map/`, `src/client/main.tsx` (the lazy map),
+  `eslint.config.js`, `package.json`.
+
+## Q43. Browser tests of the first path (phase 02, item 7.4)
+
+- **From:** the builder of phase 02 item 7.4 (2026-12-11).
+- **Questions and solutions:**
+  1. **The waiting room's asking does not fit `worker-requests-per-visit` for a realistic
+     wait.** Measured by `e2e/firstPath.spec.ts`: a visit (open the site, make the guest, create
+     or join, accept, open the match) is 4 Worker requests for each player, of the 10 allowed;
+     the waiting room asks again 19 times a minute (measured over a 15-second wait; 20 at most).
+     Counted together, a visit stays within 10 only when the room fills within about 18
+     seconds, and a friend who gets the code and joins takes minutes. Decided: the budget
+     `worker-requests-per-visit` counts a visit without the waiting room's refreshes, and a new
+     budget `waiting-room-requests-per-minute` (20) counts them; both are checked by the browser
+     test at every window size. Daily cost: 200 players waiting 2 minutes each make 8,000 of the
+     50,000 requests; one waiting room left open in a visible tab makes 28,800 a day, so the
+     waiting room's room connection of phase 10 (RM1.11) must replace the asking; the budget's
+     `why` says so. Options: asking every 10 seconds (6 a minute, still over 10 after a minute
+     of waiting, and a third of RM1.9's 20 seconds gone before the question shows), stopping
+     the asking after a few minutes with a button to look again (a new screen behaviour), the
+     room connection now (phase 10's server work). Harness change in its own commit.
+     Review finding F4 (2026-12-12): phase 10's Builds item 1 now says that the room connection
+     replaces the asking and that `waiting-room-requests-per-minute` is then tightened, or
+     retired with the owner's approval (TE-04), in a `HARNESS:` commit on the record. Options:
+     leaving it to phase 10's builder (the budget could stay at 20 unnoticed).
+  2. **Restarting a room between two actions** (exit criteria, DO-02, MP-03, MP-05):
+     `POST /site/room-codes/<code>/restart` with the site's secret (Q33.8) resets the room's
+     Durable Object (`ctx.abort()`): its connections break, the players' pages reconnect, and
+     the next message wakes a new instance from storage, as an eviction or a deploy does.
+     Without the secret, or for a code no room has, it answers 404. It is a tool of the people
+     who run the site, not part of the game, so no spec rule names it (like the replay export
+     of item 5). Options: restarting `wrangler dev` itself (slow, and it breaks the rooms of the
+     other tests running at the same time), a route only in local runs (a variable the deployed
+     Worker lacks; the generated `Env` type would not know it). Where: `src/server/restartRoom.ts`,
+     `Room.restart()`.
+  3. **Protected change (WF-04):** `.github/workflows/check.yml` writes a random `SITE_SECRET`
+     into `.dev.vars` before the browser tests. Reason: the restart route needs the site's
+     secret, and GitHub's check has no `.dev.vars`. Locally the test reads the secret from
+     `.dev.vars`.
+  4. **Protected change (WF-04):** `tools/harness/createHarnessSetup.ts` names the browser tests
+     as the check of `worker-requests-per-visit` and `waiting-room-requests-per-minute`.
+     Reason: they are measured in a browser, like `initial-download` by size-limit. And
+     `tools/harness/readBudgetLimits.test.ts` expects 18 budgets, the new one included.
+  5. **The leak check (MP-09):** every reply from `/api/` and every room message a window
+     receives is searched for the other player's session token, its SHA-256 and a `seed`
+     field. Nothing else is hidden in this phase (V1.2).
+  6. **The path test** runs at the three window sizes: guests, create, join after 15 seconds,
+     accept, a move, a second move of the same unit rejected and shown (FE-04), the room
+     restarted, End turn, a refresh of the other window, its move and End turn into round 2,
+     with axe and screenshots of the lobby, the waiting room and the game screen.
+- **Where:** phase 02 Progress item 7.4; `e2e/firstPath.spec.ts` and its helpers,
+  `harness/budgets.yaml`, `harness/required.yaml`, `src/server/restartRoom.ts`.
+
+## Q44. Simulator, leak test, invariants and budgets (phase 02, item 8)
+
+- **From:** the builder of phase 02 item 8 (2026-12-12).
+- **Questions and solutions:**
+  1. **Where the simulator lives.** In `tools/simulator/`, outside the protected
+     `tools/harness/`, so only its entry point is a protected change:
+     `tools/harness/runProjectChecks.ts` calls `runSimulation(isPhaseEnd)` and reports its
+     invariants, budgets, problems and a "Simulator" section of the report. The bot is in
+     `src/bots/chooseRandomIntent.ts` (`PlayerView` in, intent out, AR-01). Options: everything
+     in `tools/harness/` (every file a protected change), `src/simulator/` (not in AR-01's
+     layout).
+  2. **Saving without a Durable Object.** The room's save functions (`saveNewMatch`,
+     `saveAcceptedAction`, `loadSavedMatch` and the readers they use) take a `RoomSql`, the
+     part of Cloudflare's `SqlStorage` they use, instead of `SqlStorage` itself; the room passes
+     `ctx.storage.sql` as before. The simulator saves every accepted action through the same
+     functions into an in-memory database of Node's built-in SQLite (`node:sqlite`, no new
+     dependency) and counts rows written from SQLite's changes: 2 per action, as item 5's server
+     test measures in workerd. Options: running the simulator inside workerd (one WebSocket
+     message per step through the site server, minutes per run), a fake storage that only
+     counts (it would not prove that the save loads).
+  3. **What the simulator plays.** Seeded matches through `handleRoomMessage`: 10 matches each
+     of 2, 3 and 4 players of 200 steps (40 each at phase end), a fifth of the steps hostile
+     (out of turn, stale state version, a repeated action id, a forged token, a malformed
+     message, a wrong protocol version, a resync), and one 4-player session of 300 accepted
+     actions without hostile steps for the session budgets. The counts are in
+     `tools/simulator/SIMULATION_COUNTS.ts` (MP-08). Every measured invariant is checked after
+     every step; `saved-state-loads` and `replay-is-exact` after every accepted action, by
+     loading the save and replaying its setup and action log through the engine. The engine
+     uses no randomness yet (Q35.1), so the replay needs the seed only for the seat draw, which
+     the setup already holds.
+  4. **A violation's minimal seed** (TE-03, MP-08): matches run in rising seed order, a match
+     stops at its first violation, and each invariant reports its first violation: the seed,
+     the player count, the step and every step before it. The seed replays the match exactly
+     (a test checks that the same seed plays the same match).
+  5. **The leak test (MP-09)** is the check of `views-hide-hidden-information`: every message to
+     a seat (the view on connecting, replies, views) is searched for a `seed` field, another
+     player's session token, and a face-down hex in a view. Nothing is face down in this phase
+     (V1.2), so a unit test shows the check catches one. `views-show-open-information`
+     compares each seat's latest delivered view with the match itself, not through `viewFor`,
+     including that its state version is the player's current one.
+  6. **The budgets, as measured:** `rows-written-per-action` 2 (limit 2);
+     `room-requests-per-session` 20 (limit 200): one connect per player plus the session's
+     incoming messages at 1 request per 20, no alarms yet, reconnects not simulated;
+     `server-cpu-per-action` 0.2 ms (limit 10): handling and saving one accepted action, wall
+     clock in Node, the session played 5 times, each action's fastest time, the slowest of
+     those (TE-09); `state-row-size` 5.53 KB (limit 512): the bytes of the saved row's setup and
+     state; `saved-match-size` 0.02 MB (limit 1): the row plus every action-log entry, at the end
+     of the longest simulated match (the session). Values are rounded up to hundredths.
+  7. **Protected change (WF-04):** `tools/harness/runProjectChecks.ts` reports the simulator's
+     results. Reason: the kit's runner takes invariants and project budgets only from it.
+- **Where:** phase 02 Progress item 8; `tools/simulator/`, `src/bots/`, `src/server/RoomSql.ts`,
+  `tools/harness/runProjectChecks.ts`.

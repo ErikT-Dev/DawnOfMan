@@ -7,9 +7,9 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: call_close_vote, as: Ann }
-    - { do: answer_close_vote, as: Bob, answer: "yes" }
-    - { do: open_site, as: Ann }
+    - { action: call_close_vote, as: Ann }
+    - { action: answer_close_vote, as: Bob, answer: "yes" }
+    - { action: open_site, as: Ann }
   then:
     accounts:
       - { name: Ann, saved_games: [ABCDEF] }
@@ -28,7 +28,7 @@
       - { code: BBBBBB, players: [Ann, Bob], state: saved }
       - { code: CCCCCC, players: [Ann, Bob], state: saved }
   when:
-    - { do: create_room, as: Ann, size: 2 }
+    - { action: create_room, as: Ann, size: 2 }
   then:
     rejected: too_many_unfinished_matches
     screen:
@@ -47,7 +47,7 @@
       - { code: CCCCCC, players: [Ann, Bob], state: saved }
       - { code: DDDDDD, players: [Cid] }
   when:
-    - { do: join_room, as: Ann, code: DDDDDD }
+    - { action: join_room, as: Ann, code: DDDDDD }
   then:
     rejected: too_many_unfinished_matches
     rooms:
@@ -64,9 +64,9 @@
       - { code: BBBBBB, players: [Ann, Bob], state: saved }
       - { code: CCCCCC, players: [Ann, Bob], state: running }
   when:
-    - { do: call_close_vote, as: Ann }
-    - { do: answer_close_vote, as: Bob, answer: "yes" }
-    - { do: create_room, as: Ann, size: 2 }
+    - { action: call_close_vote, as: Ann }
+    - { action: answer_close_vote, as: Bob, answer: "yes" }
+    - { action: create_room, as: Ann, size: 2 }
   then:
     rejected: too_many_unfinished_matches
 
@@ -80,7 +80,7 @@
       - { code: AAAAAA, players: [Ann, Bob], state: saved }
       - { code: BBBBBB, players: [Ann, Bob], state: saved }
   when:
-    - { do: create_room, as: Ann, size: 2 }
+    - { action: create_room, as: Ann, size: 2 }
   then:
     screen:
       Ann: waiting_room
@@ -97,7 +97,7 @@
       - { code: CCCCCC, players: [Ann, Bob], state: saved }
       - { code: DDDDDD, players: [Ann, Bob], state: ended }
   when:
-    - { do: ask_rematch, as: Ann }
+    - { action: ask_rematch, as: Ann }
   then:
     rejected: too_many_unfinished_matches
     rooms:
@@ -113,8 +113,8 @@
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: saved }
   when:
-    - { do: wait, seconds: 5270400 }
-    - { do: run_daily_cleanup }
+    - { action: wait, seconds: 5270400 }
+    - { action: run_daily_cleanup }
   then:
     rooms:
       - { code: ABCDEF, exists: false }
@@ -136,8 +136,8 @@
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: saved }
   when:
-    - { do: wait, seconds: 5183999 }
-    - { do: run_daily_cleanup }
+    - { action: wait, seconds: 5183999 }
+    - { action: run_daily_cleanup }
   then:
     rooms:
       - { code: ABCDEF, state: saved }
@@ -153,7 +153,7 @@
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: saved }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { action: continue_game, as: Ann, code: ABCDEF }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann], state: waiting }
@@ -170,8 +170,8 @@
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: saved }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
-    - { do: join_room, as: Cid, code: ABCDEF }
+    - { action: continue_game, as: Ann, code: ABCDEF }
+    - { action: join_room, as: Cid, code: ABCDEF }
   then:
     rejected: room_not_found
     rooms:
@@ -187,7 +187,7 @@
       - { code: ABCDEF, players: [Ann, Bob], state: saved }
       - { code: GHJKMN, size: 3, players: [Ann] }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
+    - { action: continue_game, as: Ann, code: ABCDEF }
   then:
     rejected: already_busy
     rooms:
@@ -205,10 +205,10 @@
         state: saved
         match: { round: 7, turn: 2 }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
-    - { do: continue_game, as: Bob, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: answer_start, as: Bob, answer: "yes" }
+    - { action: continue_game, as: Ann, code: ABCDEF }
+    - { action: continue_game, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: answer_start, as: Bob, answer: "yes" }
   then:
     rooms:
       - code: ABCDEF
@@ -238,10 +238,10 @@
           tribes:
             "3": { left: true }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
-    - { do: continue_game, as: Bob, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: answer_start, as: Bob, answer: "yes" }
+    - { action: continue_game, as: Ann, code: ABCDEF }
+    - { action: continue_game, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: answer_start, as: Bob, answer: "yes" }
   then:
     rooms:
       - { code: ABCDEF, state: running }
@@ -255,12 +255,12 @@
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: saved }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
-    - { do: continue_game, as: Bob, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: answer_start, as: Bob, answer: "no" }
-    - { do: wait, seconds: 119 }
-    - { do: continue_game, as: Bob, code: ABCDEF }
+    - { action: continue_game, as: Ann, code: ABCDEF }
+    - { action: continue_game, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: answer_start, as: Bob, answer: "no" }
+    - { action: wait, seconds: 119 }
+    - { action: continue_game, as: Bob, code: ABCDEF }
   then:
     rejected: rejoin_wait
     rooms:
@@ -277,11 +277,11 @@
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: saved }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
-    - { do: continue_game, as: Bob, code: ABCDEF }
-    - { do: answer_start, as: Bob, answer: "no" }
-    - { do: wait, seconds: 120 }
-    - { do: continue_game, as: Bob, code: ABCDEF }
+    - { action: continue_game, as: Ann, code: ABCDEF }
+    - { action: continue_game, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Bob, answer: "no" }
+    - { action: wait, seconds: 120 }
+    - { action: continue_game, as: Bob, code: ABCDEF }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: waiting }
@@ -295,10 +295,10 @@
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: saved }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
-    - { do: continue_game, as: Bob, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: wait, seconds: 20 }
+    - { action: continue_game, as: Ann, code: ABCDEF }
+    - { action: continue_game, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: wait, seconds: 20 }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann], state: waiting }
@@ -312,9 +312,9 @@
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: saved }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
-    - { do: disconnect, as: Ann }
-    - { do: wait, seconds: 10 }
+    - { action: continue_game, as: Ann, code: ABCDEF }
+    - { action: disconnect, as: Ann }
+    - { action: wait, seconds: 10 }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: saved }
@@ -331,10 +331,10 @@
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: saved }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
-    - { do: disconnect, as: Ann }
-    - { do: wait, seconds: 9 }
-    - { do: connect, as: Ann }
+    - { action: continue_game, as: Ann, code: ABCDEF }
+    - { action: disconnect, as: Ann }
+    - { action: wait, seconds: 9 }
+    - { action: connect, as: Ann }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann], state: waiting }
@@ -355,11 +355,11 @@
           tribes:
             "1": { time_bank: 875 }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
-    - { do: continue_game, as: Bob, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: answer_start, as: Bob, answer: "yes" }
-    - { do: wait, seconds: 75 }
+    - { action: continue_game, as: Ann, code: ABCDEF }
+    - { action: continue_game, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: answer_start, as: Bob, answer: "yes" }
+    - { action: wait, seconds: 75 }
   then:
     rooms:
       - code: ABCDEF
@@ -385,11 +385,11 @@
           tribes:
             "1": { time_bank: 875 }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
-    - { do: continue_game, as: Bob, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: answer_start, as: Bob, answer: "yes" }
-    - { do: wait, seconds: 85 }
+    - { action: continue_game, as: Ann, code: ABCDEF }
+    - { action: continue_game, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: answer_start, as: Bob, answer: "yes" }
+    - { action: wait, seconds: 85 }
   then:
     rooms:
       - code: ABCDEF
@@ -414,11 +414,11 @@
           tribes:
             "1": { time_bank: 875 }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
-    - { do: continue_game, as: Bob, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: answer_start, as: Bob, answer: "yes" }
-    - { do: end_turn, as: Ann }
+    - { action: continue_game, as: Ann, code: ABCDEF }
+    - { action: continue_game, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: answer_start, as: Bob, answer: "yes" }
+    - { action: end_turn, as: Ann }
   then:
     rooms:
       - code: ABCDEF
@@ -443,11 +443,11 @@
           tribes:
             "1": { time_bank: 865 }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
-    - { do: continue_game, as: Bob, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: answer_start, as: Bob, answer: "yes" }
-    - { do: wait, seconds: 170 }
+    - { action: continue_game, as: Ann, code: ABCDEF }
+    - { action: continue_game, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: answer_start, as: Bob, answer: "yes" }
+    - { action: wait, seconds: 170 }
   then:
     rooms:
       - code: ABCDEF
@@ -472,11 +472,11 @@
           tribes:
             "2": { time_bank: 600 }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
-    - { do: continue_game, as: Bob, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: answer_start, as: Bob, answer: "yes" }
-    - { do: wait, seconds: 7 }
+    - { action: continue_game, as: Ann, code: ABCDEF }
+    - { action: continue_game, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: answer_start, as: Bob, answer: "yes" }
+    - { action: wait, seconds: 7 }
   then:
     rooms:
       - code: ABCDEF
@@ -494,10 +494,10 @@
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: saved }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
-    - { do: continue_game, as: Bob, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: answer_start, as: Bob, answer: "yes" }
+    - { action: continue_game, as: Ann, code: ABCDEF }
+    - { action: continue_game, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: answer_start, as: Bob, answer: "yes" }
   then:
     rooms:
       - { code: ABCDEF, state: running }
@@ -517,13 +517,13 @@
       - { code: ABCDEF, players: [Ann, Bob], state: saved }
       - { code: GHJKMN, size: 2, players: [Cid] }
   when:
-    - { do: continue_game, as: Ann, code: ABCDEF }
-    - { do: continue_game, as: Bob, code: ABCDEF }
-    - { do: answer_start, as: Ann, answer: "yes" }
-    - { do: answer_start, as: Bob, answer: "yes" }
-    - { do: join_room, as: Dee, code: GHJKMN }
-    - { do: answer_start, as: Cid, answer: "yes" }
-    - { do: answer_start, as: Dee, answer: "yes" }
+    - { action: continue_game, as: Ann, code: ABCDEF }
+    - { action: continue_game, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Ann, answer: "yes" }
+    - { action: answer_start, as: Bob, answer: "yes" }
+    - { action: join_room, as: Dee, code: GHJKMN }
+    - { action: answer_start, as: Cid, answer: "yes" }
+    - { action: answer_start, as: Dee, answer: "yes" }
   then:
     rooms:
       - { code: ABCDEF, state: running }

@@ -47,7 +47,7 @@
           - { card: 44, discovered: [Glazing, Pot Decorations, Pottery] }
       "2": *other
   when:
-    - { do: master, card: 44 }
+    - { action: master, card: 44 }
   then:
     tribes:
       "1":
@@ -83,7 +83,7 @@
         complete: [16]
       "2": *other
   when:
-    - { do: master, age: 1 }
+    - { action: master, age: 1 }
   then:
     tribes:
       "1":
@@ -103,7 +103,7 @@
         complete: [44]
       "2": *other
   when:
-    - { do: master, age: 2 }
+    - { action: master, age: 2 }
   then:
     tribes:
       "1":
@@ -120,7 +120,7 @@
         complete: [16]
       "2": *other
   when:
-    - { do: master, age: 2 }
+    - { action: master, age: 2 }
   then:
     rejected: nothing_to_master
 
@@ -136,7 +136,7 @@
         unlocked: [trade, hex exhaustion]
       "2": *other
   when:
-    - { do: master, age: 1 }
+    - { action: master, age: 1 }
   then:
     rejected: nothing_to_master
 
@@ -151,8 +151,8 @@
         complete: [121]
       "2": *other
   when:
-    - { do: master, age: 3 }
-    - { do: master, age: 4 }
+    - { action: master, age: 3 }
+    - { action: master, age: 4 }
   then:
     tribes:
       "1":
@@ -171,8 +171,8 @@
         complete: [121]
       "2": *other
   when:
-    - { do: master, age: 5 }
-    - { do: master, age: 6 }
+    - { action: master, age: 5 }
+    - { action: master, age: 6 }
   then:
     tribes:
       "1":
@@ -191,7 +191,7 @@
           - { card: 17 }
       "2": *other
   when:
-    - { do: discover, techs: [Counting, Reasoning] }
+    - { action: discover, techs: [Counting, Reasoning] }
   then:
     tribes:
       "1":
@@ -210,7 +210,7 @@
           - { card: 55 }
       "2": *other
   when:
-    - { do: discover, techs: [Ivory, Over Cliff Run] }
+    - { action: discover, techs: [Ivory, Over Cliff Run] }
   then:
     tribes:
       "1":
@@ -228,7 +228,7 @@
           - { card: 69 }
       "2": *other
   when:
-    - do: discover
+    - action: discover
       techs: [Life on Ground, Rock Shelters]
       choices: { Life on Ground: "Opportunity +1 Opportunity" }
   then:
@@ -247,7 +247,7 @@
         complete: [16]
       "2": *other
   when:
-    - { do: master, age: 1 }
+    - { action: master, age: 1 }
   then:
     rejected: cannot_pay
 
@@ -262,7 +262,7 @@
           - { card: 9, discovered: [Eating Earth], mastered: [Eating Earth] }
       "2": *other
   when:
-    - { do: master, tech: Eating Earth }
+    - { action: master, tech: Eating Earth }
   then:
     rejected: nothing_to_master
 
@@ -277,7 +277,7 @@
           - { card: 7, discovered: [Different Sounds, Body Language, Mating Call] }
       "2": *other
   when:
-    - { do: master, card: 7 }
+    - { action: master, card: 7 }
   then:
     rejected: nothing_to_master
 
@@ -293,9 +293,9 @@
           - { card: 31, discovered: [Stone Circle] }
       "2": *other
   when:
-    - { do: master, tech: Stone Circle }
-    - { do: master, tech: Stone Circle }
-    - { do: forage, at: "0,0" }
+    - { action: master, tech: Stone Circle }
+    - { action: master, tech: Stone Circle }
+    - { action: forage, at: "0,0" }
   then:
     tribes:
       "1":
@@ -314,7 +314,7 @@
           - { card: 31, discovered: [Stone Circle], mastered: [Stone Circle, Stone Circle] }
       "2": *other
   when:
-    - { do: master, tech: Stone Circle }
+    - { action: master, tech: Stone Circle }
   then:
     rejected: nothing_to_master
 
@@ -332,9 +332,9 @@
           - { card: 40, discovered: [Earthenware] }
       "2": *other
   when:
-    - { do: master, tech: Earthenware }
-    - { do: master, tech: Earthenware }
-    - { do: forage, at: "1,0" }
+    - { action: master, tech: Earthenware }
+    - { action: master, tech: Earthenware }
+    - { action: forage, at: "1,0" }
   then:
     tribes:
       "1":

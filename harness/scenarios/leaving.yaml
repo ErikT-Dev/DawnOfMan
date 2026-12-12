@@ -38,7 +38,7 @@
               units:
                 - { kind: Human, at: "-1,0" }
   when:
-    - { do: leave_match, as: Bob, code: ABCDEF }
+    - { action: leave_match, as: Bob, code: ABCDEF }
   then:
     rooms:
       - code: ABCDEF
@@ -65,8 +65,8 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running, match: { players: 3 } }
   when:
-    - { do: leave_match, as: Bob, code: ABCDEF }
-    - { do: call_close_vote, as: Bob }
+    - { action: leave_match, as: Bob, code: ABCDEF }
+    - { action: call_close_vote, as: Bob }
   then:
     rejected: not_a_player
 
@@ -80,8 +80,8 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: saved, match: { players: 3 } }
   when:
-    - { do: leave_match, as: Bob, code: ABCDEF }
-    - { do: continue_game, as: Bob, code: ABCDEF }
+    - { action: leave_match, as: Bob, code: ABCDEF }
+    - { action: continue_game, as: Bob, code: ABCDEF }
   then:
     rejected: room_not_found
     accounts:
@@ -104,7 +104,7 @@
         state: running
         match: { players: 3, round: 2, turn: 2 }
   when:
-    - { do: leave_match, as: Bob, code: ABCDEF }
+    - { action: leave_match, as: Bob, code: ABCDEF }
   then:
     rooms:
       - code: ABCDEF
@@ -125,8 +125,8 @@
         state: running
         match: { players: 3, round: 2, turn: 1 }
   when:
-    - { do: leave_match, as: Bob, code: ABCDEF }
-    - { do: end_turn, as: Ann }
+    - { action: leave_match, as: Bob, code: ABCDEF }
+    - { action: end_turn, as: Ann }
   then:
     rooms:
       - code: ABCDEF
@@ -150,7 +150,7 @@
           turn: 1
           pending: { kind: lose_unit, by: 2 }
   when:
-    - { do: leave_match, as: Bob, code: ABCDEF }
+    - { action: leave_match, as: Bob, code: ABCDEF }
   then:
     rooms:
       - code: ABCDEF
@@ -169,7 +169,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: leave_match, as: Bob, code: ABCDEF }
+    - { action: leave_match, as: Bob, code: ABCDEF }
   then:
     rooms:
       - code: ABCDEF
@@ -187,7 +187,7 @@
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: saved }
   when:
-    - { do: leave_match, as: Bob, code: ABCDEF }
+    - { action: leave_match, as: Bob, code: ABCDEF }
   then:
     accounts:
       - { name: Ann, saved_games: [] }
@@ -207,7 +207,7 @@
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: saved }
   when:
-    - { do: run_daily_cleanup }
+    - { action: run_daily_cleanup }
   then:
     accounts:
       - { name: Ann, exists: false }
@@ -227,7 +227,7 @@
       - { code: ABCDEF, size: 2, players: [Cid, Bob], state: running }
       - { code: GHJKMN, size: 2, players: [Ann, Bob], state: saved }
   when:
-    - { do: delete_account, as: Bob, password: correct-horse }
+    - { action: delete_account, as: Bob, password: correct-horse }
   then:
     rooms:
       - { code: ABCDEF, state: ended }
@@ -246,7 +246,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: log_out, as: Bob }
+    - { action: log_out, as: Bob }
   then:
     rooms:
       - { code: ABCDEF, state: ended }
@@ -262,7 +262,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: log_out, as: Bob }
+    - { action: log_out, as: Bob }
   then:
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: running }
@@ -278,9 +278,9 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running, match: { players: 3 } }
   when:
-    - { do: leave_match, as: Bob, code: ABCDEF }
-    - { do: send_chat, as: Ann, text: bye Bob }
-    - { do: leave_room, as: Bob, code: ABCDEF }
+    - { action: leave_match, as: Bob, code: ABCDEF }
+    - { action: send_chat, as: Ann, text: bye Bob }
+    - { action: leave_room, as: Bob, code: ABCDEF }
   then:
     delivered:
       Bob: [bye Bob]
@@ -297,8 +297,8 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running, match: { players: 3 } }
   when:
-    - { do: leave_match, as: Bob, code: ABCDEF }
-    - { do: leave_match, as: Cid, code: ABCDEF }
+    - { action: leave_match, as: Bob, code: ABCDEF }
+    - { action: leave_match, as: Cid, code: ABCDEF }
   then:
     rooms:
       - { code: ABCDEF, state: ended }

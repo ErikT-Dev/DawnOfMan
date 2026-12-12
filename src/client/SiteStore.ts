@@ -1,0 +1,150 @@
+import type { SiteFailure } from "../hosts/SiteFailure";
+import type { SitePost } from "../hosts/SitePost";
+import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
+import type { Result } from "../shared/Result";
+import type { SessionToken } from "../shared/SessionToken";
+import type { SiteIntent } from "../shared/SiteIntent";
+import type { SiteReply } from "../shared/SiteReply";
+import type { SessionTokenStore } from "./SessionTokenStore";
+import type { SiteStoreOptions } from "./SiteStoreOptions";
+import type { SiteStoreState } from "./SiteStoreState";
+
+type SiteAnswer = Result<SiteReply, SiteFailure>;
+
+type IntentForToken = (token: SessionToken) => SiteIntent;
+
+const PRIVATE_ROOM_SIZE = 2;
+
+export class SiteStore {
+  private readonly post: SitePost;
+  private readonly tokens: SessionTokenStore;
+  private readonly listeners = new Set<() => void>();
+  private state: SiteStoreState;
+  private actionsStarted = 0;
+
+  constructor({ post, tokens }: SiteStoreOptions) {
+    this.post = post;
+    this.tokens = tokens;
+    const token = tokens.read();
+    this.state = {
+      token,
+      view: null,
+      isOpening: token !== null,
+      isSending: false,
+      rejection: null,
+      failure: null,
+    };
+  }
+
+  readonly getState = (): SiteStoreState => this.state;
+
+  readonly subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+
+  async refresh(): Promise<void> {
+    const { token, failure, isSending } = this.state;
+    if (token === null || failure === "outdated" || isSending) {
+      this.update({ isOpening: false });
+      return;
+    }
+    const actionsBefore = this.actionsStarted;
+    const answer = await this.post({ type: "open_site", protocolVersion: PROTOCOL_VERSION, token });
+    if (this.actionsStarted === actionsBefore) {
+      this.applyAnswer(answer, { isQuiet: true });
+    }
+    this.update({ isOpening: false });
+  }
+
+  async createRoom(username: string): Promise<void> {
+    await this.runAction(username, (token) => ({
+      type: "create_room",
+      protocolVersion: PROTOCOL_VERSION,
+      token,
+      isPublic: false,
+      size: PRIVATE_ROOM_SIZE,
+    }));
+  }
+
+  async joinRoom(username: string, code: string): Promise<void> {
+    await this.runAction(username, (token) => ({
+      type: "join_room",
+      protocolVersion: PROTOCOL_VERSION,
+      token,
+      code,
+    }));
+  }
+
+  async acceptStart(): Promise<void> {
+    await this.runAction(null, (token) => ({
+      type: "answer_start",
+      protocolVersion: PROTOCOL_VERSION,
+      token,
+      answer: "yes",
+    }));
+  }
+
+  private async runAction(username: string | null, intentFor: IntentForToken): Promise<void> {
+    if (this.state.isSending || this.state.failure === "outdated") {
+      return;
+    }
+    this.actionsStarted += 1;
+    this.update({ isSending: true, rejection: null });
+    const token = this.state.token ?? (await this.makeGuest(username));
+    if (token !== null) {
+      this.applyAnswer(await this.post(intentFor(token)), { isQuiet: false });
+    }
+    this.update({ isSending: false });
+  }
+
+  private async makeGuest(username: string | null): Promise<SessionToken | null> {
+    if (username === null) {
+      return null;
+    }
+    const answer = await this.post({
+      type: "make_guest",
+      protocolVersion: PROTOCOL_VERSION,
+      username,
+    });
+    this.applyAnswer(answer, { isQuiet: false });
+    return this.state.token;
+  }
+
+  private applyAnswer(answer: SiteAnswer, { isQuiet }: { readonly isQuiet: boolean }): void {
+    if (!answer.ok) {
+      this.update({ failure: answer.error });
+      return;
+    }
+    const reply = answer.value;
+    switch (reply.type) {
+      case "guest_made":
+        this.tokens.save(reply.token);
+        this.update({ token: reply.token, view: reply.view, failure: null });
+        return;
+      case "site_view":
+        this.update({ view: reply.view, failure: null });
+        return;
+      case "rejected":
+        if (reply.reason === "invalid_token") {
+          this.tokens.forget();
+          this.update({ token: null, view: null });
+        }
+        this.update({ failure: null, ...(isQuiet ? {} : { rejection: reply.reason }) });
+        return;
+      default: {
+        const unhandled: never = reply;
+        throw new Error(`Unhandled site reply ${JSON.stringify(unhandled)}`);
+      }
+    }
+  }
+
+  private update(change: Partial<SiteStoreState>): void {
+    this.state = { ...this.state, ...change };
+    for (const listener of [...this.listeners]) {
+      listener();
+    }
+  }
+}

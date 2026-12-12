@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import { parseSiteReply } from "./parseSiteReply";
+import { PROTOCOL_VERSION } from "./PROTOCOL_VERSION";
+
+const WAITING_VIEW = {
+  username: "Ann",
+  isRegistered: false,
+  room: {
+    code: "ABCDEF",
+    size: 2,
+    isPublic: false,
+    state: "waiting",
+    players: ["Ann", "Bob"],
+    isAskingToStart: true,
+    accepted: ["Bob"],
+  },
+};
+
+function parse(message: unknown): ReturnType<typeof parseSiteReply> {
+  return parseSiteReply(JSON.stringify(message));
+}
+
+describe("parseSiteReply", () => {
+  it("reads a new guest, a site view and a rejection", () => {
+    const replies = [
+      {
+        type: "guest_made",
+        protocolVersion: PROTOCOL_VERSION,
+        token: "token-of-ann",
+        view: { ...WAITING_VIEW, room: null },
+      },
+      { type: "site_view", protocolVersion: PROTOCOL_VERSION, view: WAITING_VIEW },
+      { type: "rejected", protocolVersion: PROTOCOL_VERSION, actionId: null, reason: "room_full" },
+    ];
+    expect(replies.map(parse)).toEqual(replies.map((value) => ({ ok: true, value })));
+  });
+
+  it("reports a reply of another protocol version as wrong_protocol_version", () => {
+    expect(
+      parse({ type: "site_view", protocolVersion: PROTOCOL_VERSION + 1, view: WAITING_VIEW }),
+    ).toEqual({ ok: false, error: "wrong_protocol_version" });
+  });
+
+  it("rejects a room in an unknown state as malformed", () => {
+    const view = { ...WAITING_VIEW, room: { ...WAITING_VIEW.room, state: "closed" } };
+    expect(parse({ type: "site_view", protocolVersion: PROTOCOL_VERSION, view })).toEqual({
+      ok: false,
+      error: "malformed_message",
+    });
+  });
+});

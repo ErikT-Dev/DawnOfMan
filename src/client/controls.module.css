@@ -1,0 +1,47 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-small);
+}
+
+.label {
+  color: var(--colour-text-muted);
+}
+
+.input {
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: var(--space-small) var(--space-medium);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-panel);
+  background: var(--colour-ground);
+  color: var(--colour-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-message);
+}
+
+.input:focus-visible,
+.button:focus-visible {
+  outline: 2px solid var(--colour-heading);
+  outline-offset: 2px;
+}
+
+.button {
+  align-self: flex-start;
+  min-width: 24px;
+  min-height: 36px;
+  padding: var(--space-small) var(--space-large);
+  border: 1px solid var(--colour-heading);
+  border-radius: var(--radius-panel);
+  background: var(--colour-ground);
+  color: var(--colour-heading);
+  font-family: var(--font-body);
+  font-size: var(--font-size-message);
+  cursor: pointer;
+}
+
+.button:disabled {
+  border-color: var(--colour-border);
+  color: var(--colour-text-muted);
+  cursor: progress;
+}

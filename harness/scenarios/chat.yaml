@@ -7,7 +7,7 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob] }
   when:
-    - { do: send_chat, as: Ann, text: hello }
+    - { action: send_chat, as: Ann, text: hello }
   then:
     rooms:
       - code: ABCDEF
@@ -25,7 +25,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: send_chat, as: Bob, text: your turn }
+    - { action: send_chat, as: Bob, text: your turn }
   then:
     delivered:
       Ann: [your turn]
@@ -44,8 +44,8 @@
         chat:
           - { from: Ann, text: see you tomorrow }
   when:
-    - { do: continue_game, as: Ann, code: SAVEDA }
-    - { do: send_chat, as: Ann, text: back again }
+    - { action: continue_game, as: Ann, code: SAVEDA }
+    - { action: send_chat, as: Ann, text: back again }
   then:
     rooms:
       - code: SAVEDA
@@ -63,9 +63,9 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob] }
   when:
-    - { do: send_chat, as: Ann, text: before }
-    - { do: join_room, as: Cid, code: ABCDEF }
-    - { do: send_chat, as: Bob, text: after }
+    - { action: send_chat, as: Ann, text: before }
+    - { action: join_room, as: Cid, code: ABCDEF }
+    - { action: send_chat, as: Bob, text: after }
   then:
     delivered:
       Cid: [after]
@@ -81,10 +81,10 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running }
   when:
-    - { do: leave_match, as: Cid, code: ABCDEF }
-    - { do: leave_room, as: Cid, code: ABCDEF }
-    - { do: send_chat, as: Ann, text: still here }
-    - { do: send_chat, as: Cid, text: bye }
+    - { action: leave_match, as: Cid, code: ABCDEF }
+    - { action: leave_room, as: Cid, code: ABCDEF }
+    - { action: send_chat, as: Ann, text: still here }
+    - { action: send_chat, as: Cid, text: bye }
   then:
     rejected: not_in_room
     delivered:
@@ -101,7 +101,7 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob] }
   when:
-    - { do: send_chat, as: Cid, text: hi }
+    - { action: send_chat, as: Cid, text: hi }
   then:
     rejected: not_in_room
     delivered:
@@ -118,8 +118,8 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running }
   when:
-    - { do: mute, as: Bob, target: Ann }
-    - { do: send_chat, as: Ann, text: hello all }
+    - { action: mute, as: Bob, target: Ann }
+    - { action: send_chat, as: Ann, text: hello all }
   then:
     delivered:
       Bob: []
@@ -134,8 +134,8 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: mute, as: Bob, target: Ann }
-    - { do: send_chat, as: Bob, text: hi Ann }
+    - { action: mute, as: Bob, target: Ann }
+    - { action: send_chat, as: Bob, text: hi Ann }
   then:
     delivered:
       Ann: [hi Ann]
@@ -149,12 +149,12 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: mute, as: Bob, target: Ann }
-    - { do: send_chat, as: Ann, text: first }
-    - { do: wait, seconds: 600 }
-    - { do: send_chat, as: Ann, text: second }
-    - { do: unmute, as: Bob, target: Ann }
-    - { do: send_chat, as: Ann, text: third }
+    - { action: mute, as: Bob, target: Ann }
+    - { action: send_chat, as: Ann, text: first }
+    - { action: wait, seconds: 600 }
+    - { action: send_chat, as: Ann, text: second }
+    - { action: unmute, as: Bob, target: Ann }
+    - { action: send_chat, as: Ann, text: third }
   then:
     delivered:
       Bob: [third]
@@ -168,7 +168,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: send_chat, as: Ann, text: "  good\tluck\nall  " }
+    - { action: send_chat, as: Ann, text: "  good\tluck\nall  " }
   then:
     delivered:
       Bob: [good luck all]
@@ -182,7 +182,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: send_chat, as: Ann, text: " \n\t " }
+    - { action: send_chat, as: Ann, text: " \n\t " }
   then:
     rejected: message_empty
     delivered:
@@ -197,7 +197,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: send_chat, as: Ann, text: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+    - { action: send_chat, as: Ann, text: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
   then:
     delivered:
       Bob: ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
@@ -211,7 +211,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: send_chat, as: Ann, text: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+    - { action: send_chat, as: Ann, text: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
   then:
     rejected: message_too_long
     delivered:
@@ -226,7 +226,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: send_chat, as: Ann, text: "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" }
+    - { action: send_chat, as: Ann, text: "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" }
   then:
     delivered:
       Bob: ["😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"]
@@ -240,7 +240,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: send_chat, as: Ann, text: "👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧" }
+    - { action: send_chat, as: Ann, text: "👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧" }
   then:
     rejected: message_too_long
     delivered:
@@ -255,9 +255,9 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: send_chat, as: Ann, text: one }
-    - { do: wait, seconds: 1 }
-    - { do: send_chat, as: Ann, text: two }
+    - { action: send_chat, as: Ann, text: one }
+    - { action: wait, seconds: 1 }
+    - { action: send_chat, as: Ann, text: two }
   then:
     rejected: chat_too_fast
     rooms:
@@ -276,9 +276,9 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: send_chat, as: Ann, text: one }
-    - { do: wait, seconds: 2 }
-    - { do: send_chat, as: Ann, text: two }
+    - { action: send_chat, as: Ann, text: one }
+    - { action: wait, seconds: 2 }
+    - { action: send_chat, as: Ann, text: two }
   then:
     delivered:
       Bob: [one, two]
@@ -396,7 +396,7 @@
           - { from: Ann, text: message 99 }
           - { from: Ann, text: message 100 }
   when:
-    - { do: send_chat, as: Ann, text: one more }
+    - { action: send_chat, as: Ann, text: one more }
   then:
     rejected: chat_limit_reached
 
@@ -413,7 +413,7 @@
         state: running
         chat: *hundred
   when:
-    - { do: send_chat, as: Bob, text: my turn to talk }
+    - { action: send_chat, as: Bob, text: my turn to talk }
   then:
     delivered:
       Ann: [my turn to talk]

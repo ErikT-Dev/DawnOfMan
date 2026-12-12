@@ -20,6 +20,9 @@ review checks them at the end of every phase.
 | ESLint purity rules (`kit/eslint/multiplayerConfig.js`) | no `Math.random()`, `Date.now()` or globals in `src/rules/` (AR-02) | in check |
 | Vitest (`engine`, `server`, `client` projects) | unit and scenario tests; coverage thresholds on `src/rules/` | in check |
 | Harness runner (`kit/tools/harness-runner/`, `tools/harness/`) | scenarios, invariants and budgets against `harness/required.yaml`; writes `harness/report.html` | in check (phase-end run on GitHub) |
+| Simulator (`tools/simulator/`, run by the harness) | seeded bot games through the room's message handling with every measured invariant checked after every action, the leak test on every message, rows written per action (MP-08, MP-09, DO-03) | in check |
+| Engine type check (`tsconfig.engine.json`) and the intent schemas in `src/shared/` | strict types and import limits for `src/rules/`, `src/shared/`, `src/bots/`; every intent parsed at the boundary (TS-01, AR-01, AR-08) | in check |
+| Hostile client and host contract tests | `messages.yaml` scenarios (MP-10) and `GAME_HOST_CONTRACT` for `RemoteGameHost` (AR-04) | in check |
 | Check timer (`tools/check/checkTool.ts`) | a local `npm run check` within the `check-time` budget | in check |
 | size-limit (`.size-limit.js`) | the `initial-download` budget (FE-09) | in check |
 | Playwright with axe (`e2e/`) | the pages at 1280×720, 1920×1080 and 2560×1440, no horizontal scrolling, accessibility (FE-05, FE-06) | GitHub Check workflow; `npm run e2e` locally |
@@ -36,11 +39,5 @@ List each rule (by id) whose check does not exist yet, and the phase that adds i
 
 | Rule | Check still missing | Phase |
 |------|---------------------|-------|
-| TS-01, AR-01 | the engine type check (`tsc -p tsconfig.engine.json` in `typecheck`, `tsconfig.engine.json` in ESLint), wired in with the first file in `src/rules/`, `src/bots/` or `src/shared/` (Q25.2) | 02 |
-| MP-08 | the simulator's invariant checks over seeded bot games | 02 |
-| MP-09 | the leak test on every server-to-client message | 02 |
-| MP-10, AR-08 | hostile client scenarios and the intent schemas | 02 |
-| AR-04 | the host contract tests for `RemoteGameHost` | 02 |
-| DO-03 | the budget measurement of rows written per accepted action | 02 |
 | DO-04 | the budget measurement of alarm changes per turn | 08 |
 | AC-04 | route tests on the account routes | 09 |

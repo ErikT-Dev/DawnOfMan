@@ -21,7 +21,7 @@
           - { kind: Human, at: "6,0" }
         food: 6
   when:
-    - { do: wait, seconds: 300 }
+    - { action: wait, seconds: 300 }
   then:
     turn: 2
     log: [time_out]
@@ -38,7 +38,7 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: wait, seconds: 299 }
+    - { action: wait, seconds: 299 }
   then:
     turn: 1
     tribes:
@@ -52,7 +52,7 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: wait, seconds: 216 }
+    - { action: wait, seconds: 216 }
   then:
     turn: 2
     log: [time_out]
@@ -67,9 +67,9 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: wait, seconds: 266 }
-    - { do: move, from: "0,0", to: "1,0" }
-    - { do: wait, seconds: 1 }
+    - { action: wait, seconds: 266 }
+    - { action: move, from: "0,0", to: "1,0" }
+    - { action: wait, seconds: 1 }
   then:
     turn: 2
     log: [time_out]
@@ -86,9 +86,9 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: wait, seconds: 329 }
-    - { do: move, from: "0,0", to: "1,0" }
-    - { do: wait, seconds: 1 }
+    - { action: wait, seconds: 329 }
+    - { action: move, from: "0,0", to: "1,0" }
+    - { action: wait, seconds: 1 }
   then:
     turn: 2
     log: [time_out]
@@ -121,7 +121,7 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: wait, seconds: 75 }
+    - { action: wait, seconds: 75 }
   then:
     turn: 1
     tribes:
@@ -135,7 +135,7 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: wait, seconds: 100 }
+    - { action: wait, seconds: 100 }
   then:
     turn: 1
     tribes:
@@ -159,7 +159,7 @@
           - { kind: Human, at: "5,0" }
         food: 6
   when:
-    - { do: wait, seconds: 105 }
+    - { action: wait, seconds: 105 }
   then:
     turn: 2
     log: [time_out]
@@ -184,7 +184,7 @@
           - { kind: Human, at: "5,0" }
         food: 6
   when:
-    - { do: wait, seconds: 75 }
+    - { action: wait, seconds: 75 }
   then:
     turn: 2
     log: [time_out]
@@ -209,8 +209,8 @@
           - { kind: Human, at: "5,0" }
         food: 6
   when:
-    - { do: wait, seconds: 74 }
-    - { do: move, from: "0,0", to: "1,0" }
+    - { action: wait, seconds: 74 }
+    - { action: move, from: "0,0", to: "1,0" }
   then:
     turn: 1
     tribes:
@@ -235,8 +235,8 @@
           - { kind: Human, at: "5,0" }
         food: 6
   when:
-    - { do: wait, seconds: 30 }
-    - { do: end_turn }
+    - { action: wait, seconds: 30 }
+    - { action: end_turn }
   then:
     turn: 2
     tribes:
@@ -260,8 +260,8 @@
           - { kind: Human, at: "5,0" }
         food: 6
   when:
-    - { do: wait, seconds: 30 }
-    - { do: end_turn }
+    - { action: wait, seconds: 30 }
+    - { action: end_turn }
   then:
     tribes:
       "1":
@@ -274,8 +274,8 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: wait, seconds: 100 }
-    - { do: end_turn }
+    - { action: wait, seconds: 100 }
+    - { action: end_turn }
   then:
     turn: 2
     tribes:
@@ -289,8 +289,8 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: wait, seconds: 75.5 }
-    - { do: end_turn }
+    - { action: wait, seconds: 75.5 }
+    - { action: end_turn }
   then:
     tribes:
       "1":
@@ -312,7 +312,7 @@
     tribes: *units
     pending: { kind: lose_unit, by: 1 }
   when:
-    - { do: wait, seconds: 5 }
+    - { action: wait, seconds: 5 }
   then:
     pending: { kind: lose_unit, by: 1 }
     tribes:
@@ -326,8 +326,8 @@
     tribes: *units
     pending: { kind: lose_unit, by: 1 }
   when:
-    - { do: wait, seconds: 20 }
-    - { do: lose_unit, by: 1, at: "-1,0" }
+    - { action: wait, seconds: 20 }
+    - { action: lose_unit, by: 1, at: "-1,0" }
   then:
     pending: none
     tribes:
@@ -343,7 +343,7 @@
     tribes: *units
     pending: { kind: lose_unit, by: 1 }
   when:
-    - { do: wait, seconds: 30 }
+    - { action: wait, seconds: 30 }
   then:
     pending: none
     turn: 2
@@ -360,8 +360,8 @@
     tribes: *units
     pending: { kind: lose_unit, by: 1 }
   when:
-    - { do: wait, seconds: 30 }
-    - { do: lose_unit, by: 1, at: "-1,0" }
+    - { action: wait, seconds: 30 }
+    - { action: lose_unit, by: 1, at: "-1,0" }
   then:
     rejected: out_of_time
 
@@ -374,7 +374,7 @@
     clock: 100
     pending: { kind: escape, by: 2 }
   when:
-    - { do: wait, seconds: 10 }
+    - { action: wait, seconds: 10 }
   then:
     turn: 1
     pending: { kind: escape, by: 2 }
@@ -392,7 +392,7 @@
     tribes: *units
     pending: { kind: escape, by: 2 }
   when:
-    - { do: wait, seconds: 30 }
+    - { action: wait, seconds: 30 }
   then:
     turn: 1
     pending: none
@@ -408,8 +408,8 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: wait, seconds: 216 }
-    - { do: move, by: 1, from: "0,0", to: "1,0" }
+    - { action: wait, seconds: 216 }
+    - { action: move, by: 1, from: "0,0", to: "1,0" }
   then:
     rejected: out_of_time
     turn: 2
@@ -425,8 +425,8 @@
     hexes: *map
     tribes: *units
   when:
-    - { do: move, from: "0,0", to: "1,0" }
-    - { do: wait, seconds: 216 }
+    - { action: move, from: "0,0", to: "1,0" }
+    - { action: wait, seconds: 216 }
   then:
     turn: 2
     log: [time_out]
@@ -443,7 +443,7 @@
     tribes: *units
     events: [Empty, Empty, Empty]
   when:
-    - { do: wait, seconds: 216 }
+    - { action: wait, seconds: 216 }
   then:
     turn: 2
     tribes:
@@ -459,7 +459,7 @@
     tribes: *units
     away: [2]
   when:
-    - { do: wait, seconds: 216 }
+    - { action: wait, seconds: 216 }
   then:
     round: 3
     turn: 1

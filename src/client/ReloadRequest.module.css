@@ -1,0 +1,35 @@
+.panel {
+  max-width: 32em;
+  padding: var(--space-large);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-panel);
+  background: var(--colour-panel);
+  text-align: center;
+}
+
+.heading {
+  margin: 0 0 var(--space-medium);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-message);
+  font-weight: 700;
+  color: var(--colour-heading);
+}
+
+.text {
+  margin: 0 0 var(--space-medium);
+  font-size: var(--font-size-message);
+  line-height: 1.5;
+}
+
+.button {
+  min-width: 24px;
+  min-height: 24px;
+  padding: var(--space-small) var(--space-large);
+  border: 1px solid var(--colour-heading);
+  border-radius: var(--radius-panel);
+  background: var(--colour-ground);
+  color: var(--colour-heading);
+  font-family: var(--font-body);
+  font-size: var(--font-size-message);
+  cursor: pointer;
+}

@@ -1,0 +1,137 @@
+import { expect } from "vitest";
+import { PROTOCOL_VERSION } from "../../shared/PROTOCOL_VERSION";
+import type { GameHostBench } from "./GameHostBench";
+import type { GameHostContractCase } from "./GameHostContractCase";
+import { HeardEvents } from "./HeardEvents";
+import { sampleView } from "./sampleView";
+
+const MOVE = { type: "move", from: "0,0", to: "1,0" } as const;
+
+function sendsIntentsWithIdsAndStateVersion({
+  host,
+  connect,
+  deliver,
+  sentMessages,
+}: GameHostBench): void {
+  connect();
+  deliver({ type: "view", protocolVersion: PROTOCOL_VERSION, view: sampleView(3) });
+  const first = host.sendIntent(MOVE);
+  const second = host.sendIntent({ type: "end_turn" });
+  expect(first).not.toBe(second);
+  expect(sentMessages()).toEqual([
+    expect.objectContaining({
+      ...MOVE,
+      protocolVersion: PROTOCOL_VERSION,
+      actionId: first,
+      stateVersion: 3,
+    }),
+    expect.objectContaining({ type: "end_turn", actionId: second, stateVersion: 3 }),
+  ]);
+}
+
+function tellsSubscribersUntilTheyUnsubscribe({ host, connect, deliver }: GameHostBench): void {
+  const heard = new HeardEvents(host);
+  const stopped = new HeardEvents(host);
+  stopped.unsubscribe();
+  connect();
+  const actionId = host.sendIntent(MOVE);
+  deliver({ type: "accepted", protocolVersion: PROTOCOL_VERSION, actionId });
+  deliver({ type: "view", protocolVersion: PROTOCOL_VERSION, view: sampleView(2) });
+  expect(heard.events).toEqual([
+    { type: "connection", status: "connecting" },
+    { type: "connection", status: "connected" },
+    { type: "accepted", actionId },
+    { type: "view", view: sampleView(2) },
+  ]);
+  expect(stopped.events).toEqual([{ type: "connection", status: "connecting" }]);
+}
+
+function tellsANewSubscriberTheCurrentState({ host, connect, deliver }: GameHostBench): void {
+  connect();
+  deliver({ type: "view", protocolVersion: PROTOCOL_VERSION, view: sampleView(4) });
+  expect(new HeardEvents(host).events).toEqual([
+    { type: "connection", status: "connected" },
+    { type: "view", view: sampleView(4) },
+  ]);
+}
+
+function namesTheRejectedAction({ host, connect, deliver }: GameHostBench): void {
+  connect();
+  const heard = new HeardEvents(host);
+  const actionId = host.sendIntent(MOVE);
+  deliver({
+    type: "rejected",
+    protocolVersion: PROTOCOL_VERSION,
+    actionId,
+    reason: "hex_occupied",
+  });
+  expect(heard.events.at(-1)).toEqual({ type: "rejected", actionId, reason: "hex_occupied" });
+}
+
+function fetchesTheViewAfterStaleState({
+  host,
+  connect,
+  deliver,
+  sentMessages,
+}: GameHostBench): void {
+  connect();
+  const actionId = host.sendIntent(MOVE);
+  deliver({ type: "rejected", protocolVersion: PROTOCOL_VERSION, actionId, reason: "stale_state" });
+  expect(sentMessages().at(-1)).toEqual(
+    expect.objectContaining({ type: "resync", protocolVersion: PROTOCOL_VERSION }),
+  );
+}
+
+function asksForTheViewOnRequest({ host, connect, sentMessages }: GameHostBench): void {
+  connect();
+  host.requestResync();
+  expect(sentMessages()).toEqual([expect.objectContaining({ type: "resync" })]);
+}
+
+function reportsAnOutdatedPage({ host, connect, deliver }: GameHostBench): void {
+  connect();
+  const heard = new HeardEvents(host);
+  deliver({
+    type: "rejected",
+    protocolVersion: PROTOCOL_VERSION,
+    actionId: null,
+    reason: "wrong_protocol_version",
+  });
+  expect(heard.events.at(-1)).toEqual({ type: "connection", status: "outdated" });
+}
+
+function sendsEarlyIntentsOnceConnected({ host, connect, sentMessages }: GameHostBench): void {
+  const actionId = host.sendIntent(MOVE);
+  expect(sentMessages()).toEqual([]);
+  connect();
+  expect(sentMessages()).toEqual([expect.objectContaining({ actionId })]);
+}
+
+export const GAME_HOST_CONTRACT: ReadonlyArray<GameHostContractCase> = [
+  {
+    name: "sends each intent with a new action id and the state version of the latest view",
+    check: sendsIntentsWithIdsAndStateVersion,
+  },
+  {
+    name: "tells every subscriber of views, answers and the connection until it unsubscribes",
+    check: tellsSubscribersUntilTheyUnsubscribe,
+  },
+  {
+    name: "tells a new subscriber the connection status and the latest view at once",
+    check: tellsANewSubscriberTheCurrentState,
+  },
+  { name: "names the rejected action and its reason", check: namesTheRejectedAction },
+  {
+    name: "fetches the current view when an action was based on an older one",
+    check: fetchesTheViewAfterStaleState,
+  },
+  { name: "asks for the current view on request", check: asksForTheViewOnRequest },
+  {
+    name: "reports the page as outdated when the room answers wrong_protocol_version",
+    check: reportsAnOutdatedPage,
+  },
+  {
+    name: "sends an intent made before the connection opened once it opens",
+    check: sendsEarlyIntentsOnceConnected,
+  },
+];

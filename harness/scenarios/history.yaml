@@ -20,9 +20,9 @@
             "1": { victory_points: 5 }
             "2": { victory_points: 3 }
   when:
-    - { do: take_card, as: Ann, card: 113 }
-    - { do: end_turn, as: Ann }
-    - { do: end_turn, as: Bob }
+    - { action: take_card, as: Ann, card: 113 }
+    - { action: end_turn, as: Ann }
+    - { action: end_turn, as: Bob }
   then:
     rooms:
       - code: ABCDEF
@@ -56,9 +56,9 @@
             "1": { victory_points: 4 }
             "2": { victory_points: 4 }
   when:
-    - { do: take_card, as: Ann, card: 113 }
-    - { do: end_turn, as: Ann }
-    - { do: end_turn, as: Bob }
+    - { action: take_card, as: Ann, card: 113 }
+    - { action: end_turn, as: Ann }
+    - { action: end_turn, as: Bob }
   then:
     rooms:
       - code: ABCDEF
@@ -75,7 +75,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: leave_match, as: Ann, code: ABCDEF }
+    - { action: leave_match, as: Ann, code: ABCDEF }
   then:
     records:
       - { room: ABCDEF, places: [Bob, Ann], results: [won, left] }
@@ -101,9 +101,9 @@
             "3": { victory_points: 6 }
             "4": { victory_points: 2 }
   when:
-    - { do: leave_match, as: Cid, code: ABCDEF }
-    - { do: leave_match, as: Bob, code: ABCDEF }
-    - { do: leave_match, as: Dee, code: ABCDEF }
+    - { action: leave_match, as: Cid, code: ABCDEF }
+    - { action: leave_match, as: Bob, code: ABCDEF }
+    - { action: leave_match, as: Dee, code: ABCDEF }
   then:
     records:
       - room: ABCDEF
@@ -140,7 +140,7 @@
               settlements:
                 - { level: settlement, at: "0,1" }
   when:
-    - { do: leave_match, as: Bob, code: ABCDEF }
+    - { action: leave_match, as: Bob, code: ABCDEF }
   then:
     records:
       - { room: ABCDEF, places: [Ann, Bob], results: [won, left], points: [0, 3] }
@@ -155,10 +155,10 @@
       - { code: AAAAAA, players: [Ann, Bob], state: saved }
       - { code: BBBBBB, players: [Ann, Bob], state: saved }
   when:
-    - { do: leave_match, as: Bob, code: AAAAAA }
-    - { do: wait, seconds: 60 }
-    - { do: leave_match, as: Bob, code: BBBBBB }
-    - { do: open_history, as: Ann, target: Ann }
+    - { action: leave_match, as: Bob, code: AAAAAA }
+    - { action: wait, seconds: 60 }
+    - { action: leave_match, as: Bob, code: BBBBBB }
+    - { action: open_history, as: Ann, target: Ann }
   then:
     history:
       Ann: [BBBBBB, AAAAAA]
@@ -176,8 +176,8 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: leave_match, as: Bob, code: ABCDEF }
-    - { do: open_history, as: Zed, target: Ann }
+    - { action: leave_match, as: Bob, code: ABCDEF }
+    - { action: open_history, as: Zed, target: Ann }
   then:
     history:
       Ann: [ABCDEF]
@@ -193,8 +193,8 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: leave_match, as: Bob, code: ABCDEF }
-    - { do: sign_up, as: Ann, email: ann@example.com, password: correct-horse }
+    - { action: leave_match, as: Bob, code: ABCDEF }
+    - { action: sign_up, as: Ann, email: ann@example.com, password: correct-horse }
   then:
     accounts:
       - { name: Ann, registered: true }
@@ -210,8 +210,8 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: leave_match, as: Bob, code: ABCDEF }
-    - { do: change_username, as: Ann, username: Amy }
+    - { action: leave_match, as: Bob, code: ABCDEF }
+    - { action: change_username, as: Ann, username: Amy }
   then:
     records:
       - { room: ABCDEF, places: [Amy, Bob] }
@@ -225,8 +225,8 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: leave_match, as: Ann, code: ABCDEF }
-    - { do: delete_account, as: Bob, password: correct-horse }
+    - { action: leave_match, as: Ann, code: ABCDEF }
+    - { action: delete_account, as: Bob, password: correct-horse }
   then:
     records:
       - { room: ABCDEF, places: [Deleted player, Ann], results: [won, left] }

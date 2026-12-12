@@ -4,7 +4,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: change_username, as: Ann, username: Ann_B-2 x }
+    - { action: change_username, as: Ann, username: Ann_B-2 x }
   then:
     accounts:
       - { name: Ann_B-2 x, username_changes: 1 }
@@ -15,7 +15,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: change_username, as: Ann, username: Abe }
+    - { action: change_username, as: Ann, username: Abe }
   then:
     accounts:
       - { name: Abe }
@@ -26,7 +26,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: change_username, as: Ann, username: Swift River Hunter12 }
+    - { action: change_username, as: Ann, username: Swift River Hunter12 }
   then:
     accounts:
       - { name: Swift River Hunter12 }
@@ -37,7 +37,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: change_username, as: Ann, username: Al }
+    - { action: change_username, as: Ann, username: Al }
   then:
     rejected: username_invalid
     accounts:
@@ -49,7 +49,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: change_username, as: Ann, username: Swift River Hunter123 }
+    - { action: change_username, as: Ann, username: Swift River Hunter123 }
   then:
     rejected: username_invalid
 
@@ -59,7 +59,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: change_username, as: Ann, username: Ann! }
+    - { action: change_username, as: Ann, username: Ann! }
   then:
     rejected: username_invalid
 
@@ -69,7 +69,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: change_username, as: Ann, raw: '{"type":"change_username","username":"Jürgen"}' }
+    - { action: change_username, as: Ann, raw: '{"type":"change_username","username":"Jürgen"}' }
   then:
     rejected: username_invalid
 
@@ -79,7 +79,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: change_username, as: Ann, username: " Anna" }
+    - { action: change_username, as: Ann, username: " Anna" }
   then:
     rejected: username_invalid
 
@@ -89,7 +89,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: change_username, as: Ann, username: "Anna " }
+    - { action: change_username, as: Ann, username: "Anna " }
   then:
     rejected: username_invalid
 
@@ -99,7 +99,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: change_username, as: Ann, username: "Ann  Brown" }
+    - { action: change_username, as: Ann, username: "Ann  Brown" }
   then:
     rejected: username_invalid
 
@@ -110,7 +110,7 @@
       - { name: Ann }
       - { name: Bob }
   when:
-    - { do: change_username, as: Ann, username: BOB }
+    - { action: change_username, as: Ann, username: BOB }
   then:
     rejected: username_taken
     accounts:
@@ -122,7 +122,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: change_username, as: Ann, username: deleted Player }
+    - { action: change_username, as: Ann, username: deleted Player }
   then:
     rejected: username_invalid
 
@@ -132,8 +132,8 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: open_site, as: Ann }
-    - { do: change_username, as: Ann, username: Anna }
+    - { action: open_site, as: Ann }
+    - { action: change_username, as: Ann, username: Anna }
   then:
     online:
       - { name: Anna, status: online }
@@ -144,7 +144,7 @@
     accounts:
       - { name: Ann, username_changes: 4 }
   when:
-    - { do: change_username, as: Ann, username: Anna }
+    - { action: change_username, as: Ann, username: Anna }
   then:
     rejected: username_change_too_soon
     accounts:
@@ -156,8 +156,8 @@
     accounts:
       - { name: Ann, username_changes: 4 }
   when:
-    - { do: wait, seconds: 604800 }
-    - { do: change_username, as: Ann, username: Anna }
+    - { action: wait, seconds: 604800 }
+    - { action: change_username, as: Ann, username: Anna }
   then:
     accounts:
       - { name: Anna, username_changes: 1 }
@@ -168,7 +168,7 @@
     accounts:
       - { name: Ann, username_changes: 4 }
   when:
-    - { do: change_username, as: Ann, username: Al }
+    - { action: change_username, as: Ann, username: Al }
   then:
     rejected: username_invalid
 
@@ -179,7 +179,7 @@
       - { name: Ann, username_changes: 4 }
       - { name: Bob }
   when:
-    - { do: change_username, as: Ann, username: Bob }
+    - { action: change_username, as: Ann, username: Bob }
   then:
     rejected: username_change_too_soon
 
@@ -189,7 +189,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: change_username, as: Ann, username: ANN }
+    - { action: change_username, as: Ann, username: ANN }
   then:
     accounts:
       - { name: ANN, username_changes: 1 }
@@ -200,7 +200,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: change_username, as: Ann, username: Ann }
+    - { action: change_username, as: Ann, username: Ann }
   then:
     accounts:
       - { name: Ann, username_changes: 0 }
@@ -208,7 +208,7 @@
 - name: The name chosen when the account was made is not a change
   covers: [AC2.4]
   when:
-    - { do: make_guest, username: Ann }
+    - { action: make_guest, username: Ann }
   then:
     accounts:
       - { name: Ann, username_changes: 0 }
@@ -219,7 +219,7 @@
     accounts:
       - { name: Ann, registered: false }
   when:
-    - { do: change_username, as: Ann, username: Anna }
+    - { action: change_username, as: Ann, username: Anna }
   then:
     accounts:
       - { name: Anna, registered: false, username_changes: 1 }
@@ -230,7 +230,7 @@
     accounts:
       - { name: Ann, icon: { picture: wolf-head, color: "#ffffff", background: "#1a1a1a" } }
   when:
-    - { do: change_icon, as: Ann, icon: { picture: bear-head, color: "#000000", background: "#f0c020" } }
+    - { action: change_icon, as: Ann, icon: { picture: bear-head, color: "#000000", background: "#f0c020" } }
   then:
     accounts:
       - { name: Ann, icon: { picture: bear-head, color: "#000000", background: "#f0c020" }, icon_changes: 1 }
@@ -241,7 +241,7 @@
     accounts:
       - { name: Ann, icon: { picture: wolf-head, color: "#ffffff", background: "#1a1a1a" } }
   when:
-    - { do: change_icon, as: Ann, icon: { picture: no-such-picture, color: "#000000", background: "#ffffff" } }
+    - { action: change_icon, as: Ann, icon: { picture: no-such-picture, color: "#000000", background: "#ffffff" } }
   then:
     rejected: unknown_icon
     accounts:
@@ -253,7 +253,7 @@
     accounts:
       - { name: Ann, icon: { picture: wolf-head, color: "#ffffff", background: "#1a1a1a" } }
   when:
-    - { do: change_icon, as: Ann, icon: { picture: bear-head, color: "#777777", background: "#999999" } }
+    - { action: change_icon, as: Ann, icon: { picture: bear-head, color: "#777777", background: "#999999" } }
   then:
     rejected: icon_colors_too_alike
     accounts:
@@ -265,7 +265,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: change_icon, as: Ann, icon: { picture: bear-head, color: "#ffffff", background: "#949494" } }
+    - { action: change_icon, as: Ann, icon: { picture: bear-head, color: "#ffffff", background: "#949494" } }
   then:
     accounts:
       - { name: Ann, icon: { picture: bear-head, color: "#ffffff", background: "#949494" } }
@@ -276,7 +276,7 @@
     accounts:
       - { name: Ann, icon: { picture: wolf-head, color: "#ffffff", background: "#1a1a1a" }, icon_changes: 10 }
   when:
-    - { do: change_icon, as: Ann, icon: { picture: bear-head, color: "#000000", background: "#ffffff" } }
+    - { action: change_icon, as: Ann, icon: { picture: bear-head, color: "#000000", background: "#ffffff" } }
   then:
     rejected: icon_change_too_soon
     accounts:
@@ -288,8 +288,8 @@
     accounts:
       - { name: Ann, icon_changes: 10 }
   when:
-    - { do: wait, seconds: 86400 }
-    - { do: change_icon, as: Ann, icon: { picture: bear-head, color: "#000000", background: "#ffffff" } }
+    - { action: wait, seconds: 86400 }
+    - { action: change_icon, as: Ann, icon: { picture: bear-head, color: "#000000", background: "#ffffff" } }
   then:
     accounts:
       - { name: Ann, icon: { picture: bear-head, color: "#000000", background: "#ffffff" }, icon_changes: 1 }
@@ -300,7 +300,7 @@
     accounts:
       - { name: Ann }
   when:
-    - { do: change_icon, as: Ann, icon: { picture: no-such-picture, color: "#777777", background: "#999999" } }
+    - { action: change_icon, as: Ann, icon: { picture: no-such-picture, color: "#777777", background: "#999999" } }
   then:
     rejected: unknown_icon
 
@@ -310,7 +310,7 @@
     accounts:
       - { name: Ann, icon_changes: 10 }
   when:
-    - { do: change_icon, as: Ann, icon: { picture: bear-head, color: "#777777", background: "#999999" } }
+    - { action: change_icon, as: Ann, icon: { picture: bear-head, color: "#777777", background: "#999999" } }
   then:
     rejected: icon_colors_too_alike
 
@@ -320,7 +320,7 @@
     accounts:
       - { name: Ann, registered: true, password: hunter-gatherer, logged_in: false }
   when:
-    - { do: change_username, as: Ann, username: Anna }
+    - { action: change_username, as: Ann, username: Anna }
   then:
     rejected: not_logged_in
     accounts:
@@ -332,7 +332,7 @@
     accounts:
       - { name: Ann, icon: { picture: wolf-head, color: "#ffffff", background: "#1a1a1a" } }
   when:
-    - { do: change_icon, as: Ann, icon: { picture: bear-head, color: "#000000", background: "#ffffff" }, token: forged }
+    - { action: change_icon, as: Ann, icon: { picture: bear-head, color: "#000000", background: "#ffffff" }, token: forged }
   then:
     rejected: invalid_token
     accounts:
@@ -345,7 +345,7 @@
       - { name: Ann }
       - { name: Bob }
   when:
-    - { do: change_username, as: Ann, username: Cid, token: other }
+    - { action: change_username, as: Ann, username: Cid, token: other }
   then:
     accounts:
       - { name: Ann, username_changes: 0 }
@@ -357,7 +357,7 @@
     accounts:
       - { name: Ann, icon: { picture: wolf-head, color: "#ffffff", background: "#1a1a1a" } }
   when:
-    - { do: change_icon, as: Ann, raw: '{"type":"change_icon","icon":{"picture":"bear-head"}}' }
+    - { action: change_icon, as: Ann, raw: '{"type":"change_icon","icon":{"picture":"bear-head"}}' }
   then:
     rejected: malformed_message
     accounts:

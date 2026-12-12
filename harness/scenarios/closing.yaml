@@ -15,9 +15,9 @@
           round: 4
           turn: 2
   when:
-    - { do: call_close_vote, as: Ann }
-    - { do: answer_close_vote, as: Bob, answer: "yes" }
-    - { do: answer_close_vote, as: Cid, answer: "yes" }
+    - { action: call_close_vote, as: Ann }
+    - { action: answer_close_vote, as: Bob, answer: "yes" }
+    - { action: answer_close_vote, as: Cid, answer: "yes" }
   then:
     rooms:
       - code: ABCDEF
@@ -44,9 +44,9 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running, match: { players: 3 } }
   when:
-    - { do: call_close_vote, as: Ann }
-    - { do: answer_close_vote, as: Bob, answer: "no" }
-    - { do: answer_close_vote, as: Cid, answer: "yes" }
+    - { action: call_close_vote, as: Ann }
+    - { action: answer_close_vote, as: Bob, answer: "no" }
+    - { action: answer_close_vote, as: Cid, answer: "yes" }
   then:
     rejected: no_question_open
     rooms:
@@ -63,8 +63,8 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: call_close_vote, as: Ann }
-    - { do: wait, seconds: 60 }
+    - { action: call_close_vote, as: Ann }
+    - { action: wait, seconds: 60 }
   then:
     rooms:
       - { code: ABCDEF, state: running }
@@ -80,9 +80,9 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: call_close_vote, as: Ann }
-    - { do: wait, seconds: 59 }
-    - { do: answer_close_vote, as: Bob, answer: "yes" }
+    - { action: call_close_vote, as: Ann }
+    - { action: wait, seconds: 59 }
+    - { action: answer_close_vote, as: Bob, answer: "yes" }
   then:
     rooms:
       - { code: ABCDEF, state: saved }
@@ -101,8 +101,8 @@
         state: running
         match: { players: 3, away: [3] }
   when:
-    - { do: call_close_vote, as: Ann }
-    - { do: answer_close_vote, as: Bob, answer: "yes" }
+    - { action: call_close_vote, as: Ann }
+    - { action: answer_close_vote, as: Bob, answer: "yes" }
   then:
     rooms:
       - { code: ABCDEF, state: saved }
@@ -121,9 +121,9 @@
         state: running
         match: { players: 3, away: [3] }
   when:
-    - { do: call_close_vote, as: Ann }
-    - { do: connect, as: Cid }
-    - { do: answer_close_vote, as: Cid, answer: "no" }
+    - { action: call_close_vote, as: Ann }
+    - { action: connect, as: Cid }
+    - { action: answer_close_vote, as: Cid, answer: "no" }
   then:
     rejected: no_question_open
     rooms:
@@ -143,7 +143,7 @@
         state: running
         match: { players: 3, away: [2, 3] }
   when:
-    - { do: call_close_vote, as: Ann }
+    - { action: call_close_vote, as: Ann }
   then:
     rooms:
       - { code: ABCDEF, state: saved }
@@ -162,8 +162,8 @@
     rooms:
       - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running, match: { players: 3 } }
   when:
-    - { do: call_close_vote, as: Ann }
-    - { do: call_close_vote, as: Bob }
+    - { action: call_close_vote, as: Ann }
+    - { action: call_close_vote, as: Bob }
   then:
     rejected: vote_open
 
@@ -176,9 +176,9 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: call_close_vote, as: Ann }
-    - { do: answer_close_vote, as: Bob, answer: "no" }
-    - { do: call_close_vote, as: Ann }
+    - { action: call_close_vote, as: Ann }
+    - { action: answer_close_vote, as: Bob, answer: "no" }
+    - { action: call_close_vote, as: Ann }
   then:
     rejected: vote_limit
 
@@ -191,10 +191,10 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: call_close_vote, as: Ann }
-    - { do: answer_close_vote, as: Bob, answer: "no" }
-    - { do: call_close_vote, as: Bob }
-    - { do: answer_close_vote, as: Ann, answer: "yes" }
+    - { action: call_close_vote, as: Ann }
+    - { action: answer_close_vote, as: Bob, answer: "no" }
+    - { action: call_close_vote, as: Bob }
+    - { action: answer_close_vote, as: Ann, answer: "yes" }
   then:
     rooms:
       - { code: ABCDEF, state: saved }
@@ -208,12 +208,12 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running, match: { round: 3 } }
   when:
-    - { do: call_close_vote, as: Ann }
-    - { do: answer_close_vote, as: Bob, answer: "no" }
-    - { do: end_turn, as: Ann }
-    - { do: end_turn, as: Bob }
-    - { do: call_close_vote, as: Ann }
-    - { do: answer_close_vote, as: Bob, answer: "yes" }
+    - { action: call_close_vote, as: Ann }
+    - { action: answer_close_vote, as: Bob, answer: "no" }
+    - { action: end_turn, as: Ann }
+    - { action: end_turn, as: Bob }
+    - { action: call_close_vote, as: Ann }
+    - { action: answer_close_vote, as: Bob, answer: "yes" }
   then:
     rooms:
       - code: ABCDEF
@@ -233,9 +233,9 @@
         state: running
         match: { round: 3, clock: 20 }
   when:
-    - { do: call_close_vote, as: Ann }
-    - { do: wait, seconds: 30 }
-    - { do: answer_close_vote, as: Bob, answer: "no" }
+    - { action: call_close_vote, as: Ann }
+    - { action: wait, seconds: 30 }
+    - { action: answer_close_vote, as: Bob, answer: "no" }
   then:
     rooms:
       - code: ABCDEF
@@ -252,7 +252,7 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: call_close_vote, as: Cid }
+    - { action: call_close_vote, as: Cid }
   then:
     rejected: not_a_player
 
@@ -273,8 +273,8 @@
           clock: 3
           pending: { kind: lose_unit, by: 2 }
   when:
-    - { do: call_close_vote, as: Ann }
-    - { do: answer_close_vote, as: Bob, answer: "yes" }
+    - { action: call_close_vote, as: Ann }
+    - { action: answer_close_vote, as: Bob, answer: "yes" }
   then:
     rooms:
       - code: ABCDEF
@@ -294,9 +294,9 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: disconnect, as: Ann }
-    - { do: disconnect, as: Bob }
-    - { do: wait, seconds: 300 }
+    - { action: disconnect, as: Ann }
+    - { action: disconnect, as: Bob }
+    - { action: wait, seconds: 300 }
   then:
     rooms:
       - { code: ABCDEF, state: saved }
@@ -313,9 +313,9 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: disconnect, as: Ann }
-    - { do: disconnect, as: Bob }
-    - { do: wait, seconds: 299 }
+    - { action: disconnect, as: Ann }
+    - { action: disconnect, as: Bob }
+    - { action: wait, seconds: 299 }
   then:
     rooms:
       - { code: ABCDEF, state: running }
@@ -329,10 +329,10 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: disconnect, as: Ann }
-    - { do: wait, seconds: 200 }
-    - { do: disconnect, as: Bob }
-    - { do: wait, seconds: 200 }
+    - { action: disconnect, as: Ann }
+    - { action: wait, seconds: 200 }
+    - { action: disconnect, as: Bob }
+    - { action: wait, seconds: 200 }
   then:
     rooms:
       - { code: ABCDEF, state: running }
@@ -346,8 +346,8 @@
     rooms:
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
-    - { do: disconnect, as: Bob }
-    - { do: wait, seconds: 900 }
+    - { action: disconnect, as: Bob }
+    - { action: wait, seconds: 900 }
   then:
     rooms:
       - { code: ABCDEF, state: running }
