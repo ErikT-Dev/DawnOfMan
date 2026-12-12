@@ -1,6 +1,6 @@
 # Phase 03: Map and setup
 
-Status: approved
+Status: in progress
 
 ## Goal
 
@@ -77,13 +77,177 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 Written by the helpers.
 
+- Q45.2: **hard to undo.** The saved format changes (the island with face-down hexes, the
+  decks, the card row, the event spots and the tribe's board): `SAVE_SCHEMA_VERSION` and
+  `PROTOCOL_VERSION` rise, and rooms saved by phase 02 on the live site close themselves on
+  load (AR-09). Options: a migration of phase 02 saves (their placeholder island cannot become
+  a new island). Shows up in item 3.
+- Q45.1: the tab icon's rule UI3.2 is covered by a coverage exception (a browser test checks the
+  icon links load; the owner confirms the drawing), approved by the owner early so the check
+  stays green; see Waiting for the owner. Options: an unapproved exception (check red until the
+  approval), a site scenario (the site driver serves no built client). Shows up in item 7.
+- Q45.3: the tribe's whole board (Health, resources, experience, marked boxes, held cards and
+  their discovered techs, besides Food, Action, Influence and craft) is in the state and the
+  view now, because the required V1.1 scenario checks it; only scouting and the morning change
+  it in this phase. Options: none that lets the scenario pass. Shows up in item 2.1.
+- Q45.4: "Scouting +1 hex" (U6.4) comes with techs in phase 06, where its scenario is; phase 03
+  scouts 2 hexes. Shows up in item 4.
+- Q45.5: the view shows the number of cards left in the event deck and in each discovery deck,
+  never their cards or order (V2.2); the scenario's `event_deck: hidden` is read that way.
+  Shows up in item 2.2.
+- Q45.6: the turn order is drawn by the engine's setup from the match seed, with the island,
+  the decks and the events, instead of by the room (S1.2, RM1.13, AR-07). Options: keep the
+  draw in the room. Shows up in item 2.1.
+
 ## Waiting for the owner
 
-Written by the starter.
+Written by the starter. Needed only by item 7 (the tab icon); every other item goes on without
+it.
+
+1. [ ] **Approve the coverage exception for the tab icon's rule** (Q45.1, D14). Phase 03 adds the
+   rule **UI3.2** to `harness/spec/screens.md`: "The site's browser tab shows the site's icon, a
+   tent drawn in the game screen's icon style (D11, D14), as an SVG with a PNG fallback." No
+   scenario can see a tab icon, so the rule is checked another way, by this exception in
+   `harness/coverage-exceptions.yaml`:
+   `rule: UI3.2, kind: instead, how: "A browser test checks that the page links the SVG icon and
+   the PNG fallback and that both load; the owner confirms the drawing, shown at tab size and
+   larger, with the phase's approval."`
+   The harness check counts an exception only once you have approved it, so the rule waits for
+   your answer. Steps: tell Claude "approved" (or what to change) for this exception. This is
+   not the approval of the drawing itself, which you see before the deploy.
+   Claude checks: the owner says so; Claude then writes the exception with the date of your
+   answer in its `approved` field.
 
 ## Progress
 
-Written by the starter.
+Written by the starter. For every builder: Q45 (`open-questions.md`) settles this phase's open
+points; read it first. Rule ids are spec rules in `harness/spec/`. Each new dependency gets a
+line in `open-questions.md` (WF-09) and under For the owner's approval; each changed protected
+file too (WF-04): the game driver and its files in `tools/harness/`, `tools/harness/
+runProjectChecks.ts`, the check configs and the `package.json` scripts `check` runs are
+protected (the simulator in `tools/simulator/` is not, Q44.1). The kit's runner
+(`kit/tools/harness-runner/`) is never changed. Phase 02's Progress notes describe the engine,
+the room, the drivers, the store and the screen this phase extends (`createMatch`,
+`createStateFromGiven`, `apply`, `viewFor`, `handleRoomMessage`, `startRoomMatch`,
+`GAME_DRIVER.ts`, `GameStore`, `GameScreen`); read the "For later items" lines there for the
+item you build. Order: 1.1, 1.2, 2.1, 2.2, 3, 4, 5.1, 5.2, 6; 7 when the owner has approved its
+exception (Waiting for the owner 1), at the latest before 5.2's browser tests are final.
+
+- [ ] **1.1 The island maker: shape and land pockets** (large). A pure function in `src/rules/`
+  that makes the island from a seeded RNG (`createSeededRng`): all 84 hexes of `HEXES` around a
+  centre, one piece with no gaps, about as wide as tall, an uneven coast (S2.1); each of the 8
+  land types in 2 to 4 pockets of 1 to 5 neighbouring hexes, spread over the island, no two
+  pockets of one type touching, hexes placed at random within their type (S2.2; the types have 9
+  or 10 hexes each); the 2 Mountain Belt hexes neighbours and neither touching the open sea, each
+  of the 4 Sea hexes touching the open sea (S2.3). Covers S2.1, S2.2, S2.3, M1.1, M1.6, M2.1 to
+  M2.3. The approved coverage exceptions of S2.1 to S2.3 (`harness/coverage-exceptions.yaml`)
+  name the check: an engine test that builds the island from 1,000 seeds and checks every
+  condition (the phase's exit criterion counts 1,000 per player count; item 1.2 adds the start
+  hexes to the same test). Keep it fast enough for `npm run check` (aim under 10 seconds for
+  3,000 islands). Reuse `hexDistance`, `HEXES`, the hex coordinates of `HARNESS.md` and the
+  client's `hexNeighbours` idea (the client's copy cannot be imported, AR-01: write the
+  engine's own). Not yet used by `createMatch` (item 3).
+- [ ] **1.2 The island maker: start hexes** (large). Start hexes for 2, 3 and 4 players (S2.4):
+  never Mountain Belt or Sea, one 4 and one 5 hexes from the centre, a player's two 7 apart, at
+  least 3 from every other player's, and the same list of distances to the other players' start
+  hexes for every player. Q9 checked that such starts exist for every player count. One way:
+  find valid start layouts per player count once (a search in a test or tool), keep them as a
+  constant, and per match turn and mirror one at random and build the island around it (item
+  1.1 must then keep those places on land that is not Mountain Belt or Sea); any other way that
+  meets S2.4 for every seed is fine. The 1,000-seed test checks S2.4 for 2, 3 and 4 players
+  (approved exception of S2.4). S2.5 (start hexes face up with a [Human] on each) is item 3.
+- [ ] **2.1 Setup: the tribe's starting values and board, and the turn order** (large). The
+  tribe in the state gets every value of S3.1 (Food 3 and limit 6, Health 8 and limit 8,
+  resource pool with 1 Production and limit 6 (T2.1), Action count 2, Influence count 1 and the
+  Influence left, Strength 0, upkeep level 0, experience 0, craft 0, 3 exhaustion counters,
+  victory points 0, age 0, no home terrain) and the board fields the V1.1 scenario names (marked
+  boxes, held cards with their discovered techs, unlocked abilities for `given.unlocked` of
+  map.yaml) (Q45.3); the view shows them all (TB8.1, V1.1); `createStateFromGiven` and the game
+  driver's `given`/`then` take them (`food`, `health`, `resources`, `experience`, `craft`,
+  `marked_boxes`, `cards`, `unlocked`, `action_count`, `influence_count`, `influence`, the
+  limits, `upkeep_level`, `age`, `victory_points`, `strength`). The turn order draw moves into
+  `createMatch(players, seed)` (Q45.6, S1.2, RM1.13): the room passes its accounts in joining
+  order and the seed, the setup returns the seats; colours follow turn order (PLAYER_COLOURS).
+  An engine test starts matches from many seeds and checks every turn order occurs (approved
+  exception of RM1.13). The driver's `given.players` and `given.seed` make a match through
+  `createMatch`. Covers S1.1, S1.2, S3.1, T2.1, V1.1, TB8.1 in part, RM1.13. Scenarios: every
+  scenario of `setup.yaml` except the deck one (2.2), "Every player sees the whole board of
+  every other tribe" (`visibility.yaml`). Until item 3, `createMatch` keeps the placeholder
+  island.
+- [ ] **2.2 Setup: decks, card row and event spots** (large). From `harness/spec/data/cards.yaml`
+  (152 cards): 7 age decks each shuffled on its own, the age 0 deck in play, its top 3 face up as
+  the card row (S4.1, S4.2); the 24 event cards of E2.1 (5 Empty) shuffled, the top 3 in the 3
+  spots, 21 in the event deck (S4.3); all drawn from the match seed after the turn order and the
+  island (Q45.6). The view shows the card row, the discards, the 3 event cards, the deck in play
+  and the number of cards left in each deck and in the event deck, never deck cards or their
+  order, nor the seed (V1.2, TB8.2, V2.2, V2.3, Q45.5). The driver takes `given.card_row`,
+  `discards`, `events` and `then`/`view` `deck_in_play`, `cards_taken`, `decks`, `event_deck`,
+  `seed`. Scenarios: "The age 0 deck is in play with its top 3 cards in the card row"
+  (`setup.yaml`) and the other three of `visibility.yaml`. Invariants `discovery-cards-conserved`,
+  `card-row-valid`, `event-cards-conserved` get checks in `tools/simulator/` and their ids in
+  `MEASURED_INVARIANTS.ts` (Q44 "For later items"). The approved exception of S4.3 names an
+  engine test: 3 face up, 21 in the deck, an order that changes with the seed. The leak test
+  (`views-hide-hidden-information`) also looks for deck cards and their order.
+- [ ] **3 Face-down hexes and the new island in every match** (large). `createMatch` uses the
+  island maker (1.1, 1.2) instead of `PLACEHOLDER_ISLAND` and `PLACEHOLDER_START_HEXES` (delete
+  them when unused), every hex face down except the start hexes, a [Human] on each start hex
+  (S2.5, M3.1). `viewFor` gives a face-down hex only its position: no hex number, land, food or
+  extra type or forage type (M3.3, V2.1); `HexView` and its schema change, `PROTOCOL_VERSION`
+  and `SAVE_SCHEMA_VERSION` rise (Q45.2, **hard to undo**: the owner gets a notification when it
+  lands). Moving onto a face-down hex is `hex_face_down`, off the island `cannot_enter`
+  (M1.6). The leak test treats a face-down hex's number, land and forage as hidden (MP-09); the
+  invariant `face-up-stays-face-up` gets a check in `tools/simulator/`; `units-on-face-up-hexes`
+  now has face-down hexes to test. Replay from seed and action log stays exact (MP-07,
+  `replay-is-exact`). Scenarios: every scenario of `map.yaml` except "A hex turned face up by
+  scouting stays face up for every player" (needs item 4). Approved exception of S2.5. Check
+  `state-row-size` and `saved-match-size` still fit.
+- [ ] **4 Scouting** (large). The `scout` intent (`unit`, `reveal` hexes in order, optional
+  `move_to`) in `src/shared/` with its schema (AR-08), the engine action and the driver step
+  (`{ action: scout, unit, reveal, move_to }`). Rules: -1 Food -1 Action -1 Influence
+  (`cannot_pay`, A1.5) and one of the unit's moves (`no_move_left`, U4.2) (U6.1); the first hex
+  a face-down neighbour of the unit, the second a face-down neighbour of the first, 2 hexes when
+  2 can be turned, fewer only when fewer lie face down next to the first (`not_face_down`,
+  `not_neighbouring`, `invalid_choice`) (U6.2); the optional move onto a turned-up hex next to
+  the unit that it can enter, at no extra cost (`not_neighbouring`, `cannot_enter`,
+  `hex_occupied`) (U6.3); +1 craft per scout (U6.5, TB6.2 in part; TB6.3's experience at 5 craft
+  is phase 04, and 3 Food allow at most 3 scouts). A rejected scout changes nothing (MP-10). The
+  morning refills Action and Influence to their counts (T3.2 in part). U6.4 waits for phase 06
+  (Q45.4). Reason codes exist in `REASON_CODES.ts` except `not_face_down` and `invalid_choice`
+  (add them). The bot (`src/bots/chooseRandomIntent.ts`) chooses scouts too, and the simulator
+  plays them (`SIMULATED_STEP_KINDS.ts`, `buildSimulatedStep.ts`). Scenarios: every scenario of
+  `scouting.yaml` and "A hex turned face up by scouting stays face up for every player"
+  (`map.yaml`). The state version moves for every player who sees the turned-up hexes (RM8.4).
+- [ ] **5.1 The placeholder game screen** (large). On the existing screen (`GameScreen`,
+  `GameMap`, `UnitControls`, `TribesList`, `TurnBar`): face-down hexes drawn as the island's
+  outline in one flat colour (M3.3); a Scout action on the selected unit choosing the first hex,
+  the second and an optional move, by mouse and by keyboard (FE-06; lists of buttons like "Move
+  to"), sending the `scout` intent and showing rejections (FE-04); the tribe's Food, Action,
+  Influence and craft; the card row's card numbers and the 3 event spots as text; the turn order
+  with colours. The client never decides legality (FE-02): which hexes can be chosen comes from
+  the view (face-down neighbours). Rejection texts for the new codes in `REASON_TEXTS`. Unit
+  tests with `FakeGameRooms` and `StubGameMap`. Covers M3.3, V1.2 and TB8.2 on the screen.
+- [ ] **5.2 Browser tests** (large). Extend `e2e/firstPath.spec.ts` (or a new spec importing
+  `test` from `e2e/test.ts`, FE-14) with "What the owner can try": a match, a scout by one
+  player, the hexes face up in the second window, a move onto a turned-up hex; the leak check on
+  every server message now includes face-down hexes' numbers, lands and forage types and deck
+  cards (MP-09, `e2e/WorkerTraffic.ts`); screenshots at the three sizes. Locally
+  `--workers=2` (FE-12), nothing on port 8787 first (CF-06); restart `npm run dev` after client
+  changes.
+- [ ] **6 Rooms of 3 and 4 players** (small). The lobby's create form offers size 2, 3 or 4
+  (RM1.2 in part; private rooms only, public rooms in phase 10; Q33.2): the server and the
+  engine already take 2 to 4 (Q33.2). The waiting room shows "Players (n of size)". Unit tests;
+  a browser test of a 3-player room only if it stays short (the full room rules are phase 10).
+- [ ] **7 The tab icon** (small). Waits for the owner's approval of the exception (Waiting for
+  the owner 1, Q45.1). Then, first, one `HARNESS:` commit: rule UI3.2 in
+  `harness/spec/screens.md` (text in Waiting for the owner 1) and its exception in
+  `harness/coverage-exceptions.yaml` with the date of the owner's answer, recorded in
+  `open-questions.md` (WF-05). Then the icon: a new vector drawing of the settlement's tent in
+  the style of the game screen design's icons (D11, D14; reference
+  `docs/design/map/settlements.jpg`, never an original board game image, D1), as an SVG favicon
+  with a PNG fallback, linked from `index.html`; a browser test checks both links load. Add a
+  line under For the owner's approval with a picture of the icon at tab size (16 and 32 px) and
+  larger (a PNG under `docs/design/`, named in the line): the owner confirms it before the
+  deploy.
 
 ## Report
 

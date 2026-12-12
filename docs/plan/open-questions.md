@@ -1335,3 +1335,55 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      results. Reason: the kit's runner takes invariants and project budgets only from it.
 - **Where:** phase 02 Progress item 8; `tools/simulator/`, `src/bots/`, `src/server/RoomSql.ts`,
   `tools/harness/runProjectChecks.ts`.
+
+## Q45. Settled at the start of phase 03
+
+- **From:** the starter of phase 03, reading the phase file, its scenarios and the rules it covers
+  (2026-12-12).
+- **Questions and solutions:**
+  1. **The tab icon's spec rule needs coverage (D14).** The phase writes a new rule for the tab
+     icon into `screens.md`. No scenario can see a browser tab icon, and `npm run harness:check`
+     fails on a rule whose only coverage is an exception the owner has not approved, so the rule
+     cannot be committed with an unapproved exception without turning the branch check red.
+     Solution: the new rule UI3.2 is covered by an exception of kind `instead` ("A browser test
+     checks that the page links the SVG icon and the PNG fallback and that both load; the owner
+     confirms the drawing with the phase's approval"), and the owner is asked to approve that
+     exception now, under Waiting for the owner. The builder commits the rule and the exception
+     together once the owner has approved it, with the date of the approval; every other item
+     goes on meanwhile. Options: commit the rule with an unapproved exception (every check red
+     until the phase approval); a site scenario that reads the page's icon links (the site
+     driver's Worker serves no built client, CF-07); the icon without a rule (against the phase
+     file and WF-03). Why: keeps the check green and the owner's approval real.
+  2. **The saved format changes.** The state gains the island with face-down hexes, the decks,
+     the card row, the event spots and the tribe's board, so `SAVE_SCHEMA_VERSION` rises and the
+     view's shape changes (`PROTOCOL_VERSION` rises, AR-10). Rooms saved by phase 02 on the live
+     site close themselves on load (AR-09: no migration before version 1). **Hard to undo:** a
+     change to the saved format. Options: a migration of phase 02 saves (their placeholder
+     island has no face-down hexes and cannot become a new island). Why: AR-09 allows it before
+     version 1; the only live rooms are test matches.
+  3. **The tribe's whole board is in the state and the view now.** The required scenario "Every
+     player sees the whole board of every other tribe" (`visibility.yaml`, V1.1) gives and checks
+     Health, resources, experience, marked boxes and held cards with their discovered techs,
+     which the phase file does not list (it names Food, Action, Influence and craft). Solution:
+     every value of S3.1 and TB8.1 that a phase 03 scenario names is in the state, in the
+     scenario's `given` and in the view, set by the setup (S3.1) or by `given`; only scouting
+     and the morning change any of them in this phase. Options: leave the scenario failing (it
+     is required in phase 03). Why: the spec and the required scenario win over the phase file.
+  4. **"Scouting +1 hex" (U6.4) waits for techs.** No tech exists before phase 06, and U6.4's
+     scenario is in `techs.yaml` (phase 06). Solution: phase 03 builds scouting with 2 hexes;
+     phase 06 adds 1 hex per "Scouting +1 hex" tech the tribe has discovered (its Builds already
+     name the tech effects on scouting). Options: none that phase 03 can test.
+  5. **The number of event cards left is shown (V2.2).** The scenario "The order of the decks is
+     hidden" checks `event_deck: hidden`, while V2.2 shows the number of cards left in every
+     deck. Solution: the view carries the number of cards left in each discovery deck and in the
+     event deck, never their cards or order; the scenario's `hidden` means the view holds no
+     event deck cards. Options: no event deck count (against V2.2).
+  6. **The turn order is drawn by the engine's setup (S1.2, RM1.13).** Since phase 02 the room
+     draws the seat order (`startRoomMatch`), while the approved coverage exception of RM1.13
+     names an engine test. Solution: the setup of a match (`createMatch`) takes the match seed
+     and draws, in a fixed order from one seeded RNG, the turn order, the island, the discovery
+     decks and the event deck; the room gives it the accounts and keeps the seed (AR-09), so a
+     replay from seed and action log is exact (MP-07). Options: keep the draw in the room and
+     test it there (differs from the exception's wording, and the draw is a rule, AR-07).
+- **Where:** phase 03 Progress items 1.1 to 7; `harness/spec/screens.md`,
+  `harness/coverage-exceptions.yaml` (item 7), `src/rules/`, `src/server/`, `src/shared/`.
