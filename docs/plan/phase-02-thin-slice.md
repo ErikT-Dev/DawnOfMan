@@ -546,6 +546,8 @@ Written by the finisher, the coordinator and the fixers.
 | Phase reviewer | 4 | 173,582 | 38 | done, F1-F7 |
 | Fixer F1, F5, F7 | 9 | 131,126 | 48 | done |
 | Fixer F2, F3, F4, F6 | 6 | 109,926 | 45 | done |
+| Releaser | 7 | 69,267 | 10 | done |
+| Deployer | 3 | 72,321 | 13 | done |
 
 #### Finisher results (2026-12-12)
 
