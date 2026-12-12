@@ -372,6 +372,7 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
 | Builder item 1.2 | 7 | 107,802 | 25 | done |
 | Builder item 2.1 | 15 | 192,055 | 79 | done |
 | Builder item 2.2 | 13 | 162,977 | 68 | done |
+| Builder item 3 | 11 | 159,177 | 55 | done |
 
 ## Report
 
