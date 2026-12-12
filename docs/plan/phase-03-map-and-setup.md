@@ -62,7 +62,9 @@ tent icon.
 
 - Food is only spent: no foraging and no feeding until 04 and 05, so a tribe can scout about 3
   times in the match.
-- Mountain Belt and Sea can be scouted but the rules for entering them (M4) come in 05.
+- Mountain Belt and Sea can never be entered for now; the rest of M4 (crossing the sea,
+  Mountain and Waterbody steps, boats) comes in 05.
+- Tapped units are shown but not yet stopped from moving or scouting (U3.2, phase 05).
 - The card row and event spots are shown as numbers and names; taking cards comes in 06, events
   take effect in 07.
 - The map is in flat colours (14).
@@ -148,6 +150,11 @@ Written by the helpers.
   2026-12-12; it is served unchanged as `public/favicon.svg`, with a 32 x 32 px PNG fallback.
   Picture at tab size (16 and 32 px) and larger: `docs/design/tab-icon.png`. Options: a larger
   PNG or a `.ico` file. Shows up in item 7.
+- Q53: the view lists the hexes by place (q, then r) instead of in the state's order, so the
+  order of the list tells nothing about face-down hexes (fix of review finding R1, V2.1,
+  MP-02); the leak check now reports a view whose hexes are not listed by place. Options:
+  sorting the state's hexes by place in `createIsland` (a `given` state could still leak by its
+  order). No new `PROTOCOL_VERSION`: the message shape is unchanged. Shows up in the fixes.
 - Protected (WF-04), item 4: the game driver's `GAME_DRIVER.ts` (step `scout`, then `hexes`),
   `GAME_STEP_SCHEMA.ts` and `clientMessageForStep.ts` (the scout step's `unit`, `reveal`,
   `move_to`), `hexesForThen.ts`, `viewsForThen.ts` and `startGameSession.ts` (hexes read from
@@ -463,6 +470,13 @@ Finisher (2026-12-12):
   run test`, or the Node and vitest versions of `.github/workflows/check.yml`), then reach
   those branches through the public API with tests, or restructure so no unreachable branch
   exists. Do not lower the threshold.
+  - fixed (2026-12-12): reproduced with `npx vitest run --coverage --project engine` (89.45%,
+    the CI figure exactly). Locally the server project's tests, run in `workerd`, add their
+    coverage of `src/rules/` to the engine's; on GitHub they do not, so the local 96.93% was an
+    artifact of that merge. The engine tests alone now reach 92.5%: unit tests for five
+    scouting cases (no hex, one hex beside another face-down hex, one lone hex, a move not next
+    to the unit, no move left), and `hexDistance` and `dealCards` restructured without their
+    unreachable `??` fallbacks (a shared `axialOf`). Threshold unchanged.
 
 Phase reviewer (2026-12-12), verdict not ready:
 
@@ -476,13 +490,19 @@ Phase reviewer (2026-12-12), verdict not ready:
   on); make `openInformation` expect it; extend `findLeaks` to report a view whose hex order
   follows hidden data; an engine test through `createMatch` and `viewFor`; check that
   `replay-is-exact` and the save size budgets still pass.
+  - fixed (2026-12-12): `viewFor` lists the hexes by place (`comparePlaces`, q then r);
+    `openInformation` expects that order; `findLeaks` reports "the hexes in an order other than
+    by place"; engine test through `createMatch` and `viewFor` (fails without the fix); the
+    reviewer's script now matches 2, 0 and 0 of 80 by chance. Q53.
 - **R2 (suggestion)** Known gaps line 65 says Mountain Belt and Sea entry rules come in 05,
   but the engine already refuses entry with `cannot_enter`. Reword: "Mountain Belt and Sea can
   never be entered for now; the rest of M4 (crossing the sea, Mountain and Waterbody steps,
   boats) comes in 05."
+  - fixed (2026-12-12): Known gaps reworded as suggested.
 - **R3 (suggestion)** Known gaps miss that a tapped unit can still scout and move (U3.2; only
   reachable through `given` in this phase). Add: "tapped units are shown but not yet stopped
   from moving or scouting (U3.2, phase 05)".
+  - fixed (2026-12-12): added to Known gaps.
 
 Fixer groups: one fixer for F1, R1, R2 and R3.
 

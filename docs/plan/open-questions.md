@@ -1614,3 +1614,19 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   Easy to undo: two static files and two links in `index.html`.
 - **Where:** phase 03 Progress item 7; `harness/spec/screens.md`, `harness/coverage-exceptions.yaml`,
   `index.html`, `public/`, `art/blender/tent_icon.py`, `e2e/firstPage.spec.ts`.
+
+## Q53. The order of the view's hexes (phase 03, review finding R1)
+
+- **From:** the fixer of the phase 03 review findings (2026-12-12).
+- **Question:** the island's hexes are kept in hex number order, and `viewFor` kept that order,
+  so the position of a face-down hex in the view's list gave away its number, land and forage
+  (V2.1, MP-02). The spec does not say in which order a view lists the hexes.
+- **Solution:** `viewFor` lists the hexes by place (q, then r; `src/rules/comparePlaces.ts`),
+  which every player already sees, whatever order the state holds them in. The simulator's
+  `views-show-open-information` check expects that order, and `views-hide-hidden-information`
+  (`findLeaks`, also used by the browser tests) reports a view whose hexes are not listed by
+  place. Options: sort the state's hexes by place in `createIsland` (a state built from
+  `given`, or a later change to the state's order, could leak again). The message shape is
+  unchanged, so `PROTOCOL_VERSION` stays. Easy to undo: one sort in `viewFor`.
+- **Where:** phase 03 Finish, R1; `src/rules/viewFor.ts`, `src/rules/comparePlaces.ts`,
+  `tools/simulator/findLeaks.ts`, `tools/simulator/findViewProblems.ts`.
