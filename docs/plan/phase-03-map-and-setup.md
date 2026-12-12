@@ -464,6 +464,28 @@ Finisher (2026-12-12):
   those branches through the public API with tests, or restructure so no unreachable branch
   exists. Do not lower the threshold.
 
+Phase reviewer (2026-12-12), verdict not ready:
+
+- **R1 (blocker)** The order of the view's hex list gives away every face-down hex.
+  `createIsland.ts` (line 100) sorts the 84 hexes by hex number and `viewFor` keeps that order,
+  so the face-down hex at position i is hex i+1, and `HEXES` gives its land and forage (V2.1,
+  M3.3, MP-02, MP-09, CLAUDE.md 9). The reviewer confirmed it on seeds 1-3 (80 of 80 hexes).
+  No check caught it: `findLeaks` (`faceDownHexesShown`) looks only at fields, and
+  `openInformation` in `findViewProblems.ts` expects state order. Fix: an order independent of
+  hidden data (for example by place q, r, in `viewFor` or in the state from `createIsland`
+  on); make `openInformation` expect it; extend `findLeaks` to report a view whose hex order
+  follows hidden data; an engine test through `createMatch` and `viewFor`; check that
+  `replay-is-exact` and the save size budgets still pass.
+- **R2 (suggestion)** Known gaps line 65 says Mountain Belt and Sea entry rules come in 05,
+  but the engine already refuses entry with `cannot_enter`. Reword: "Mountain Belt and Sea can
+  never be entered for now; the rest of M4 (crossing the sea, Mountain and Waterbody steps,
+  boats) comes in 05."
+- **R3 (suggestion)** Known gaps miss that a tapped unit can still scout and move (U3.2; only
+  reachable through `given` in this phase). Add: "tapped units are shown but not yet stopped
+  from moving or scouting (U3.2, phase 05)".
+
+Fixer groups: one fixer for F1, R1, R2 and R3.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -479,6 +501,7 @@ Finisher (2026-12-12):
 | Builder item 5.2 | 26 | 152,303 | 74 | done |
 | Builder items 6 and 7 | 10 | 114,235 | 46 | done |
 | Finisher | 10 | 86,053 | 27 | failed (F1, branch coverage on GitHub) |
+| Phase reviewer | 4 | 138,082 | 45 | done (R1 blocker, R2, R3) |
 
 ## Report
 
