@@ -1,3 +1,4 @@
+import { comparePlaces } from "../../src/rules/comparePlaces.ts";
 import type { ServerMessage } from "../../src/shared/ServerMessage.ts";
 import type { HiddenFromSeat } from "./HiddenFromSeat.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
@@ -10,12 +11,18 @@ function faceDownHexesShown(message: ServerMessage, hidden: HiddenFromSeat): Rea
     return [];
   }
   const faceDown = hidden.state.hexes.filter((hex) => !hex.isFaceUp);
-  return message.view.hexes.flatMap((shown) => {
+  const places = message.view.hexes.map(({ at }) => at);
+  const isListedByPlace =
+    JSON.stringify(places) === JSON.stringify([...places].sort(comparePlaces));
+  const fieldsShown = message.view.hexes.flatMap((shown) => {
     const shownFields = Object.keys(shown).filter((field) => field !== "kind" && field !== "at");
     return faceDown.some((hex) => hex.at === shown.at) && shownFields.length > 0
       ? [`the ${shownFields.join(" and ")} of the face-down hex ${shown.at}`]
       : [];
   });
+  return isListedByPlace
+    ? fieldsShown
+    : [...fieldsShown, "the hexes in an order other than by place"];
 }
 
 function orderStartTexts(cards: ReadonlyArray<number | string>): ReadonlyArray<string> {

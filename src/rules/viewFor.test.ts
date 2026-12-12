@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createMatch } from "./createMatch";
 import { createStateFromGiven } from "./createStateFromGiven";
 import { viewFor } from "./viewFor";
 
@@ -69,5 +70,25 @@ describe("viewFor", () => {
     );
     expect(deckStarts.filter((start) => text.includes(start))).toEqual([]);
     expect(text).not.toMatch(/"(?:decks|eventDeck|seed)"/u);
+  });
+
+  it("lists the hexes by place so their order tells nothing about the face-down hexes", () => {
+    [1, 2, 3].forEach((seed) => {
+      const { state } = createMatch(2, seed);
+      const shown = viewFor(state, 1, 0).hexes;
+      const axials = shown.map(({ at }) => at.split(",").map(Number));
+      const isByPlace = axials.every((axial, index) => {
+        const [q = 0, r = 0] = axial;
+        const [previousQ = -Infinity, previousR = -Infinity] = axials[index - 1] ?? [];
+        return q > previousQ || (q === previousQ && r > previousR);
+      });
+      const numberAt = new Map(state.hexes.map((hex) => [hex.at, hex.hex]));
+      const faceDownNumbers = shown
+        .filter((hex) => hex.kind === "face_down")
+        .map(({ at }) => numberAt.get(at) ?? 0);
+      expect(isByPlace).toBe(true);
+      expect(shown.map(({ at }) => at).sort()).toEqual(state.hexes.map(({ at }) => at).sort());
+      expect(faceDownNumbers).not.toEqual([...faceDownNumbers].sort((first, second) => first - second));
+    });
   });
 });

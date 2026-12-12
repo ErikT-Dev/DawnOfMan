@@ -5,6 +5,7 @@ import type { TribeView } from "../shared/TribeView";
 import type { GameState } from "./GameState";
 import type { MapHex } from "./MapHex";
 import type { Tribe } from "./Tribe";
+import { comparePlaces } from "./comparePlaces";
 
 function hexViewOf(hex: MapHex): HexView {
   return hex.isFaceUp
@@ -51,7 +52,7 @@ export function viewFor(state: GameState, seat: Seat, stateVersion: number): Pla
     stateVersion,
     round: state.round,
     turn: state.turn,
-    hexes: state.hexes.map(hexViewOf),
+    hexes: [...state.hexes].sort((first, second) => comparePlaces(first.at, second.at)).map(hexViewOf),
     tribes: state.tribes.map(tribeViewOf),
     deckInPlay: state.deckInPlay,
     cardsTaken: state.cardsTaken,

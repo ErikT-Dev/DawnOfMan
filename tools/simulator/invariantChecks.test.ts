@@ -115,6 +115,27 @@ describe("the simulator's invariant checks", () => {
     expect(findLeaks(leaky, hidden)).toHaveLength(2);
   });
 
+  it("find a view that lists the hexes in an order other than by place", () => {
+    const room = roomOf(GIVEN_STATE);
+    const hidden = { state: room.state, seat: 1 as const, seed: 77, otherTokens: [] };
+    const message = viewMessageFor(room.state, {
+      seat: 1,
+      account: v.parse(ACCOUNT_ID_SCHEMA, "a1"),
+      stateVersion: 1,
+    });
+    const byNumberDescending = {
+      ...message,
+      view: { ...message.view, hexes: [...message.view.hexes].reverse() },
+    };
+    expect(findLeaks(message, hidden)).toEqual([]);
+    expect(findLeaks(byNumberDescending, hidden)).toEqual([
+      {
+        id: "views-hide-hidden-information",
+        problem: "a view message to seat 1 holds the hexes in an order other than by place",
+      },
+    ]);
+  });
+
   it("find a lost or doubled discovery card, a short card row and a lost event card", () => {
     const state = createMatch(2, 1).state;
     const [firstDeck = [], ...laterDecks] = state.decks;

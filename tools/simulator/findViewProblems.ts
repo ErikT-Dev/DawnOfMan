@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
+import { comparePlaces } from "../../src/rules/comparePlaces.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
@@ -13,9 +14,11 @@ function openInformation(room: RoomMatch, seat: Seat, stateVersion: number): unk
     stateVersion,
     round: state.round,
     turn: state.turn,
-    hexes: state.hexes.map(({ at, hex, land, forage, isFaceUp }) =>
-      isFaceUp ? { kind: "face_up", at, hex, land, forage } : { kind: "face_down", at },
-    ),
+    hexes: [...state.hexes]
+      .sort((first, second) => comparePlaces(first.at, second.at))
+      .map(({ at, hex, land, forage, isFaceUp }) =>
+        isFaceUp ? { kind: "face_up", at, hex, land, forage } : { kind: "face_down", at },
+      ),
     tribes: state.tribes,
     deckInPlay: state.deckInPlay,
     cardsTaken: state.cardsTaken,
