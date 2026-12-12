@@ -3,6 +3,7 @@ import type { HexKey } from "../shared/HexKey";
 import { apply } from "./apply";
 import { createStateFromGiven } from "./createStateFromGiven";
 import type { GameState } from "./GameState";
+import { MOVES_PER_TURN } from "./MOVES_PER_TURN";
 
 const STATE: GameState = createStateFromGiven({
   hexes: [
@@ -44,6 +45,40 @@ describe("scouting", () => {
 
   it("rejects more hexes than scouting turns up", () => {
     expect(scout("0,0", ["1,0", "2,0", "0,1"])).toEqual({ ok: false, error: "invalid_choice" });
+  });
+
+  it("rejects a scout that turns up no hex", () => {
+    expect(scout("0,0", [])).toEqual({ ok: false, error: "invalid_choice" });
+  });
+
+  it("rejects turning up one hex while a face-down hex lies next to it", () => {
+    expect(scout("0,0", ["1,0"])).toEqual({ ok: false, error: "invalid_choice" });
+  });
+
+  it("turns up only one hex when no face-down hex lies next to it", () => {
+    const lonely: GameState = {
+      ...STATE,
+      hexes: STATE.hexes.map((hex) => (hex.at === "1,0" ? { ...hex, isFaceUp: true } : hex)),
+    };
+    const result = apply(lonely, { type: "scout", by: 1, unit: "0,0", reveal: ["0,1"] });
+    const faceDown = result.ok ? result.value.hexes.filter((hex) => !hex.isFaceUp).map((hex) => hex.at) : [];
+    expect(faceDown).toEqual(["2,0"]);
+  });
+
+  it("rejects a move onto a turned-up hex that is not next to the unit", () => {
+    expect(scout("0,0", ["1,0", "2,0"], "2,0")).toEqual({ ok: false, error: "not_neighbouring" });
+  });
+
+  it("rejects a scout by a unit that has used all its moves this turn", () => {
+    const moved: GameState = {
+      ...STATE,
+      tribes: STATE.tribes.map((tribe) => ({
+        ...tribe,
+        units: tribe.units.map((unit) => ({ ...unit, movesUsed: MOVES_PER_TURN[unit.kind] })),
+      })),
+    };
+    const result = apply(moved, { type: "scout", by: 1, unit: "0,0", reveal: ["1,0", "2,0"] });
+    expect(result).toEqual({ ok: false, error: "no_move_left" });
   });
 
   it("rejects a move onto a hex the scout did not turn up", () => {

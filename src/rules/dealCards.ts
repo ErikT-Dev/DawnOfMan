@@ -16,11 +16,12 @@ export function dealCards(rng: Rng): DealtCards {
     ),
   );
   const eventCards = shuffled(EVENT_CARDS, rng);
-  const firstDeck = shuffledDecks[FIRST_AGE] ?? [];
   return {
     decks: shuffledDecks.map((deck, age) => (age === FIRST_AGE ? deck.slice(CARD_ROW_SIZE) : deck)),
     deckInPlay: FIRST_AGE,
-    cardRow: firstDeck.slice(0, CARD_ROW_SIZE),
+    cardRow: shuffledDecks.flatMap((deck, age) =>
+      age === FIRST_AGE ? deck.slice(0, CARD_ROW_SIZE) : [],
+    ),
     discards: [],
     cardsTaken: 0,
     events: eventCards.slice(0, EVENT_SPOTS),
