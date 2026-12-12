@@ -1,6 +1,6 @@
 # Phase 02: Thin slice
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -627,4 +627,14 @@ fixer B takes F2, F3, F4 and F6 (spec, plan files and shared types).
 
 ## Report
 
-Written by the releaser.
+**Built.** The engine's first shape (state, seeded RNG, `move` and `end_turn`, `viewFor`, the 84-hex placeholder island); the shared messages, views, reason codes and valibot schemas with `PROTOCOL_VERSION`; the room Durable Object (hibernating WebSockets, one saved row per accepted action, token, action id and state version checks, resync, replay export behind the site's secret); guest accounts and private rooms in D1 with codes, joining and the start question; the client (lobby, waiting room, placeholder game screen over React Three Fiber, `RemoteGameHost`); the simulator with a random bot, the leak test, nine invariants and six budgets; browser tests of the first path.
+
+**To try.** On the live site, two browsers: make a guest in each, create a room, join with the code, accept the start, move a Human and end the turn; refresh or reopen a browser and the match is where it was.
+
+**Differs from the phase file.** The match asks every player to accept the start (Q33.1); rooms take 2 to 4 players (Q33.2); other differences are listed under For the owner's approval.
+
+**Decisions.** Listed with their Q numbers under For the owner's approval and in `docs/plan/open-questions.md`; Q33.7 (first D1 tables) is hard to undo.
+
+**Review.** The reviewer found F1 to F7. All fixed: F1 outdated save keeps its replay and frees its players; F2 RM8.3 amended; F3 Known gaps completed; F4 phase 10 Builds item 1 amended; F5 exact replay export test; F6 one `MessageRejection` type; F7 online count only for the match's players.
+
+**Checks.** Local `npm run check` and `npm run harness:phase-end` green after the fixes. The GitHub branch check run id is recorded in the releaser's report.
