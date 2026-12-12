@@ -104,7 +104,7 @@ Written by the helpers.
 Written by the starter. Needed only by item 7 (the tab icon); every other item goes on without
 it.
 
-1. [ ] **Approve the coverage exception for the tab icon's rule** (Q45.1, D14). Phase 03 adds the
+1. [x] (2026-12-12, the owner answered "approved") **Approve the coverage exception for the tab icon's rule** (Q45.1, D14). Phase 03 adds the
    rule **UI3.2** to `harness/spec/screens.md`: "The site's browser tab shows the site's icon, a
    tent drawn in the game screen's icon style (D11, D14), as an SVG with a PNG fallback." No
    scenario can see a tab icon, so the rule is checked another way, by this exception in
@@ -248,6 +248,21 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   line under For the owner's approval with a picture of the icon at tab size (16 and 32 px) and
   larger (a PNG under `docs/design/`, named in the line): the owner confirms it before the
   deploy.
+  Owner's answers (2026-12-12): the exception is approved. The owner asked for the icon to be
+  drawn in Blender and chose the **plain tent** (transparent background) over a dark-badge
+  version. The drawing exists:
+  `C:/Temp/claude/s/298960241775/scratchpad/icon/tent_icon.py` (Blender 5.3, run as the
+  `art/blender/README.md` says, arguments: output folder and size) writes `tent.svg` (the
+  approved icon, projected from the model's faces), `tent_badge.svg` (not chosen) and
+  `tent_render.png`. It is the settlement tent of `art/blender/settlements.py`. Move the script
+  into `art/blender/` with a row in its README, use its `tent.svg` as the favicon unchanged and make the PNG fallback from it. The
+  For the owner's approval line says the owner already confirmed this drawing on 2026-12-12.
+
+#### Helper log
+
+| Job | Minutes | Tokens | Tool calls | Result |
+|---|---|---|---|---|
+| Starter | 6 | 136,729 | 30 | done |
 
 ## Report
 
