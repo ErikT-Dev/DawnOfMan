@@ -8,14 +8,19 @@ import {
 } from "@playwright/test";
 import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
 import { readBudgetLimits } from "../tools/harness/readBudgetLimits.ts";
+import { areFaceUp } from "./areFaceUp";
+import { expectNoHiddenGameInformation } from "./expectNoHiddenGameInformation";
 import { expectNothingHidden } from "./expectNothingHidden";
+import { readRoomState } from "./readRoomState";
 import { readSiteSecret } from "./readSiteSecret";
 import { refreshesPerMinute } from "./refreshesPerMinute";
+import { scoutAndMove } from "./scoutAndMove";
 import { test } from "./test";
 import { visitRequests } from "./visitRequests";
 import { WorkerTraffic } from "./WorkerTraffic";
 
 const FRIEND_JOINS_AFTER_MS = 15_000;
+const PLAYERS_IN_ROOM = 2;
 const SESSION_TOKEN_KEY = "dawn-of-man.session-token";
 const LANDS_NO_UNIT_ENTERS = /Sea|Mountain Belt/u;
 const OCCUPIED = /Human$/u;
@@ -72,14 +77,6 @@ async function enterNeighbour(page: Page): Promise<string> {
   expect(target).toBeDefined();
   await page.getByRole("button", { name: target ?? "", exact: true }).click();
   return target ?? "";
-}
-
-async function moveAHuman(page: Page): Promise<string> {
-  await page.getByRole("list", { name: "Your units" }).getByRole("button").first().click();
-  const target = await enterNeighbour(page);
-  const moved = page.getByRole("button", { name: `Human on ${target}`, exact: true });
-  await expect(moved).toBeVisible();
-  return target;
 }
 
 async function moveAgainAndSeeItRejected(page: Page, at: string): Promise<void> {
@@ -159,11 +156,14 @@ function checkBudgets(start: MatchStart, testInfo: TestInfo): void {
   expect(waiting).toBeLessThanOrEqual(limits["waiting-room-requests-per-minute"] ?? 0);
 }
 
-async function expectNoLeaks(players: ReadonlyArray<Player>): Promise<void> {
+async function expectNoLeaks(start: MatchStart, request: APIRequestContext): Promise<void> {
+  const players = [start.first, start.second];
+  const { state, seed } = await readRoomState(request, start.code, PLAYERS_IN_ROOM);
   const tokens = await Promise.all(players.map(async ({ page }) => sessionToken(page)));
   for (const [index, { traffic }] of players.entries()) {
-    const othersTokens = tokens.filter((token, tokenIndex) => tokenIndex !== index);
-    expectNothingHidden(await traffic.receivedMessages(), othersTokens);
+    const otherTokens = tokens.filter((token, tokenIndex) => tokenIndex !== index);
+    expectNothingHidden(await traffic.receivedMessages(), otherTokens);
+    expectNoHiddenGameInformation(traffic.roomMessages(), { state, seed, otherTokens });
   }
 }
 
@@ -181,10 +181,12 @@ test("two players play the first path through refresh and room restart", async (
   const [firstToPlay, secondToPlay] = await inTurnOrder(start);
 
   const movedTo =
-    await test.step("the first player moves and a second move is rejected", async () => {
-      const at = await moveAHuman(firstToPlay.page);
-      await moveAgainAndSeeItRejected(firstToPlay.page, at);
-      return at;
+    await test.step("the first player scouts, moves onto a turned-up hex and a second move is rejected", async () => {
+      const scouted = await scoutAndMove(firstToPlay.page);
+      await moveAgainAndSeeItRejected(firstToPlay.page, scouted.movedTo);
+      await expect.poll(() => areFaceUp(secondToPlay.traffic, scouted.turnedUp)).toBe(true);
+      await screenshot(secondToPlay.page, testInfo, "game-other-player");
+      return scouted.movedTo;
     });
   await test.step("the room restarts and the first player ends the turn", async () => {
     await restartRoom(start, request);
@@ -193,16 +195,17 @@ test("two players play the first path through refresh and room restart", async (
     ).toBeVisible();
     await endTurn(firstToPlay, secondToPlay);
   });
-  await test.step("the second player refreshes, moves and ends the round", async () => {
+  await test.step("the second player refreshes, scouts, moves and ends the round", async () => {
     await secondToPlay.page.reload();
     await expect(secondToPlay.page.getByRole("heading", { name: "Round 1" })).toBeVisible();
     await expect(secondToPlay.page.getByText("Your turn")).toBeVisible();
-    await moveAHuman(secondToPlay.page);
+    const scouted = await scoutAndMove(secondToPlay.page);
+    await expect.poll(() => areFaceUp(firstToPlay.traffic, scouted.turnedUp)).toBe(true);
     await endTurn(secondToPlay, firstToPlay);
     await expect(firstToPlay.page.getByRole("heading", { name: "Round 2" })).toBeVisible();
   });
   await expectAccessible(firstToPlay.page);
   await screenshot(firstToPlay.page, testInfo, "game");
 
-  await expectNoLeaks([ann, bob]);
+  await expectNoLeaks(start, request);
 });

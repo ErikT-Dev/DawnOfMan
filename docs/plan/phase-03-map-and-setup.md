@@ -371,13 +371,29 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   the lists "Turn up first", "Turn up second" (may be absent) and "Move onto" (names
   "Face-down hex q,r", "Stay where it is"); after an accepted scout with a move the unit's button
   reads "Human on Hex n, Land". The "Move to" list still lists only face-up neighbours.
-- [ ] **5.2 Browser tests** (large). Extend `e2e/firstPath.spec.ts` (or a new spec importing
+- [x] **5.2 Browser tests** (large). Extend `e2e/firstPath.spec.ts` (or a new spec importing
   `test` from `e2e/test.ts`, FE-14) with "What the owner can try": a match, a scout by one
   player, the hexes face up in the second window, a move onto a turned-up hex; the leak check on
   every server message now includes face-down hexes' numbers, lands and forage types and deck
   cards (MP-09, `e2e/WorkerTraffic.ts`); screenshots at the three sizes. Locally
   `--workers=2` (FE-12), nothing on port 8787 first (CF-06); restart `npm run dev` after client
   changes.
+  Done: `e2e/firstPath.spec.ts` now scouts instead of moving: each player scouts with a Human
+  and moves onto a turned-up hex (`scoutAndMove`: picks a second hex next to the unit too, and
+  retries another target or first hex when the move is rejected `cannot_enter` on Sea or
+  Mountain Belt, so no seed fails it); the first player's second move is rejected
+  `no_move_left`; the other window's latest view shows the turned-up hexes face up
+  (`areFaceUp`, from the room messages of `WorkerTraffic`); new screenshot
+  `game-other-player`. The leak check rebuilds the room's state from its replay export (the room
+  id read from the local D1's SQLite file with `node:sqlite`, `readRoomState`; `wrangler d1
+  execute` took up to a minute under load) and runs the simulator's `findLeaks` on
+  every room message (face-down hexes, deck cards and orders, seed, tokens), and checks that
+  every message holds no field beyond `SERVER_MESSAGE_SCHEMA` (`expectNoHiddenGameInformation`).
+  Differs from the phase file: nothing.
+  For later items: a browser test that needs the room's state uses `readRoomState(request,
+  code, players)`; it works only against the local D1 (`npm run dev`, as on GitHub). On this
+  machine two Playwright workers on this spec ran 5 to 10 times slower than one and timed out
+  on 5-second waits; with `--workers=1` all three sizes pass in about 30 s each.
 - [ ] **6 Rooms of 3 and 4 players** (small). The lobby's create form offers size 2, 3 or 4
   (RM1.2 in part; private rooms only, public rooms in phase 10; Q33.2): the server and the
   engine already take 2 to 4 (Q33.2). The waiting room shows "Players (n of size)". Unit tests;
