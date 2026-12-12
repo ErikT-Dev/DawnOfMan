@@ -1251,6 +1251,10 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      of waiting, and a third of RM1.9's 20 seconds gone before the question shows), stopping
      the asking after a few minutes with a button to look again (a new screen behaviour), the
      room connection now (phase 10's server work). Harness change in its own commit.
+     Review finding F4 (2026-12-12): phase 10's Builds item 1 now says that the room connection
+     replaces the asking and that `waiting-room-requests-per-minute` is then tightened, or
+     retired with the owner's approval (TE-04), in a `HARNESS:` commit on the record. Options:
+     leaving it to phase 10's builder (the budget could stay at 20 unnoticed).
   2. **Restarting a room between two actions** (exit criteria, DO-02, MP-03, MP-05):
      `POST /site/room-codes/<code>/restart` with the site's secret (Q33.8) resets the room's
      Durable Object (`ctx.abort()`): its connections break, the players' pages reconnect, and

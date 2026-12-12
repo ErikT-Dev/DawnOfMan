@@ -18,7 +18,11 @@ messages, and test rooms with bots.
 1. Rooms in full (RM1): public and private, sizes 2 to 4 and changing them, the owner passing on,
    the public list in the lobby, leaving a waiting room, the question to accept the start and its
    20 seconds, the 2-minute wait after declining, and removing a player whose connection has
-   been closed for 10 seconds.
+   been closed for 10 seconds. The waiting room's connection to the room replaces phase 02's
+   asking the site every 3 seconds (Q43.1), and the budget `waiting-room-requests-per-minute`
+   is then tightened to what the connection costs, or retired, in a `HARNESS:` commit on the
+   record; retiring it takes it off `harness/required.yaml` and waits for the owner's approval
+   (WF-05, TE-04).
 2. One thing at a time (RM2), one tab per match (RM3.1), and closing a connection after 30
    rejected messages in a minute (RM8.6).
 3. After the match (RM4): staying in the room, deleting it, the rematch.

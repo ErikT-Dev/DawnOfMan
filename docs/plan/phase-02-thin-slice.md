@@ -244,6 +244,10 @@ Written by the helpers.
   day costs 28,800 requests; phase 10's room connection (RM1.11) must replace the asking.
   Options: asking every 10 seconds, stopping after a few minutes, the room connection now. Shows
   up in item 7.4 (`harness/budgets.yaml`, `e2e/firstPath.spec.ts`).
+- Q43.1, review finding F4: the approved phase 10's Builds item 1 now says that its room
+  connection replaces the waiting room's asking and that `waiting-room-requests-per-minute` is
+  then tightened, or retired with the owner's approval, on the record. Options: leaving it to
+  phase 10's builder. Shows up in `docs/plan/phase-10-rooms-and-chat.md`.
 - Q43.2: `POST /site/room-codes/<code>/restart` behind the site's secret resets a room's Durable
   Object, for the browser test's restart between two actions; 404 without the secret. Options:
   restarting `wrangler dev`, a local-only route. Shows up in item 7.4
@@ -599,6 +603,8 @@ fixer B takes F2, F3, F4 and F6 (spec, plan files and shared types).
 - **F4 (suggestion):** `docs/plan/phase-10-rooms-and-chat.md` Builds item 1 does not say that
   the room connection replaces the waiting room's 3-second asking (Q43.1), nor that
   `waiting-room-requests-per-minute` is then tightened or retired on the record (WF-05, TE-04).
+  fixed (2026-12-12): phase 10's Builds item 1 says both, recorded under Q43.1 and as a line
+  under For the owner's approval.
 - **F5 (suggestion):** `src/server/worker.test.ts` lines 23-31, the replay export test checks
   only that `actionLog` is `[]` and `seed` is a number. Accept one action, then expect exact
   `actionLog` and the stored `seed` (TE-02, MP-07).
