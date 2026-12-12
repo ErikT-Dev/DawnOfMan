@@ -438,6 +438,32 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   types; the picture for the owner is `docs/design/tab-icon.png`.
   Differs from the phase file: nothing.
 
+#### Finish
+
+Finisher (2026-12-12):
+
+- Every entry the phase builds (scenario files map, setup, visibility, scouting; invariants
+  face-up-stays-face-up, discovery-cards-conserved, card-row-valid, event-cards-conserved)
+  carries phase "03" in `harness/required.yaml`.
+- Local: `npm run check` green (2.07 min); `npm run harness:phase-end` green. The whole
+  browser suite was not run locally.
+- GitHub run 48987852729 (Check): browser-tests success; check job **failure** at `npm run
+  test`: "Coverage for branches (89.45%) does not meet global threshold (90%)". All 259 tests
+  pass. Not a time-out, so not rerun.
+- Screenshots: the run kept no artifacts and `kit/` has no screenshot module file, so none were
+  copied. `docs/enforcement.md`: no new check applies.
+- **F1** Branch coverage of `src/rules/` is 96.93% locally but 89.45% on GitHub. Locally only
+  `cardsFromGiven.ts` (92.85) and `scoutHexes.ts` (85.71) have branches below 100. On GitHub
+  also `createIsland.ts` 77.77 (lines 52, 72, 112: undefined-return retry paths),
+  `createIslandShape.ts` 83.87, `createMatch.ts` 50 (line 31), `dealCards.ts` 75 (line 19),
+  `hexDistance.ts` 50 (line 5, `?? 0`), `endTurn.ts` 87.5, `placeLandPockets.ts` 87.27, a
+  start-layout file 83.33 (line 22). The same 40 files and 259 tests run and the seeds are
+  fixed, so the two environments count defensive branches (`??`, `=== undefined ? [] : ...`,
+  retry returns) differently. Fixer: reproduce the CI count first (for example `CI=true npm
+  run test`, or the Node and vitest versions of `.github/workflows/check.yml`), then reach
+  those branches through the public API with tests, or restructure so no unreachable branch
+  exists. Do not lower the threshold.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
