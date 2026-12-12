@@ -528,6 +528,7 @@ Written by the finisher, the coordinator and the fixers.
 | Builder item 8 | 15 | 174,934 | 53 | done |
 | Finisher | 11 | 85,362 | 20 | done |
 | Phase reviewer | 4 | 173,582 | 38 | done, F1-F7 |
+| Fixer F1, F5, F7 | 9 | 131,126 | 48 | done |
 
 #### Finisher results (2026-12-12)
 
