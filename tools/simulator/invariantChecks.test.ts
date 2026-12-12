@@ -115,6 +115,47 @@ describe("the simulator's invariant checks", () => {
     expect(findLeaks(leaky, hidden)).toHaveLength(2);
   });
 
+  it("find a lost or doubled discovery card, a short card row and a lost event card", () => {
+    const state = createMatch(2, 1).state;
+    const [firstDeck = [], ...laterDecks] = state.decks;
+    const [row1 = 0, row2 = 0] = state.cardRow;
+    const broken: GameState = {
+      ...state,
+      cardRow: [row1, row2],
+      discards: [row1],
+      eventDeck: state.eventDeck.slice(1),
+    };
+    expect(idsOf(findStateProblems(broken))).toEqual([
+      "discovery-cards-conserved",
+      "card-row-valid",
+      "event-cards-conserved",
+    ]);
+    const emptyDeck: GameState = {
+      ...state,
+      decks: [[], ...laterDecks],
+      cardRow: [row1],
+      discards: [row2, ...state.cardRow.slice(2), ...firstDeck],
+    };
+    expect(findStateProblems(emptyDeck)).toEqual([]);
+  });
+
+  it("find deck cards and a deck's order in a message", () => {
+    const room = roomOf(createMatch(2, 1).state);
+    const hidden = { state: room.state, seat: 1 as const, seed: 1, otherTokens: [] };
+    const message = viewMessageFor(
+      room.state,
+      room.players[0] ?? { seat: 1, account: v.parse(ACCOUNT_ID_SCHEMA, "a1"), stateVersion: 0 },
+    );
+    const deckCard = room.state.decks[1]?.[0] ?? 0;
+    const showingDeckCard = { ...message, view: { ...message.view, discards: [deckCard] } };
+    const showingOrder = { ...message, order: room.state.decks[2] };
+    const showingEventOrder = { ...message, order: room.state.eventDeck };
+    expect(findLeaks(message, hidden)).toEqual([]);
+    expect(idsOf(findLeaks(showingDeckCard, hidden))).toEqual(["views-hide-hidden-information"]);
+    expect(idsOf(findLeaks(showingOrder, hidden))).toEqual(["views-hide-hidden-information"]);
+    expect(idsOf(findLeaks(showingEventOrder, hidden))).toEqual(["views-hide-hidden-information"]);
+  });
+
   it("find a view that no longer matches the match", () => {
     const room = roomOf(createMatch(2, 1).state);
     const views = heldViewsOf(room);

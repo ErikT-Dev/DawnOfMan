@@ -47,5 +47,12 @@ export function viewFor(state: GameState, seat: Seat, stateVersion: number): Pla
       .filter((hex) => hex.isFaceUp)
       .map((hex) => ({ at: hex.at, hex: hex.hex, land: hex.land })),
     tribes: state.tribes.map(tribeViewOf),
+    deckInPlay: state.deckInPlay,
+    cardsTaken: state.cardsTaken,
+    cardRow: [...state.cardRow],
+    discards: [...state.discards],
+    decksLeft: state.decks.map((deck) => deck.length),
+    events: [...state.events],
+    eventDeckLeft: state.eventDeck.length,
   };
 }

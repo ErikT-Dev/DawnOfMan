@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseServerMessage } from "./parseServerMessage";
 import { PROTOCOL_VERSION } from "./PROTOCOL_VERSION";
+import { sampleCardsView } from "./testing/sampleCardsView";
 import { sampleTribe } from "./testing/sampleTribe";
 
 const VIEW = {
@@ -13,6 +14,7 @@ const VIEW = {
     { at: "1,0", hex: 12, land: "Mountain Belt" },
   ],
   tribes: [sampleTribe(1, ["0,0"], { action: 1 }), sampleTribe(2, [])],
+  ...sampleCardsView(),
 };
 
 function parse(message: unknown): ReturnType<typeof parseServerMessage> {

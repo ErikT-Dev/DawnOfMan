@@ -80,6 +80,44 @@ describe("createStateFromGiven", () => {
     });
   });
 
+  it("takes the given card row, discards and events and leaves those cards out of the decks", () => {
+    const state = createStateFromGiven({
+      cardRow: [4, 7, 9],
+      discards: [2, 3],
+      events: ["Taiga", "Empty", "Empty"],
+      tribes: { 1: { cards: [{ card: 1, discovered: ["Learning"] }] } },
+    });
+    expect([state.cardRow, state.discards, state.events]).toEqual([
+      [4, 7, 9],
+      [2, 3],
+      ["Taiga", "Empty", "Empty"],
+    ]);
+    expect(state.decks.flat().filter((card) => [1, 2, 3, 4, 7, 9].includes(card))).toEqual([]);
+    expect(state.decks.flat()).toHaveLength(146);
+    expect(state.eventDeck).toHaveLength(21);
+    expect(state.eventDeck.filter((card) => card === "Empty")).toHaveLength(3);
+    expect(state.eventDeck).not.toContain("Taiga");
+  });
+
+  it("refills the dealt card row from the deck in play when a given tribe holds one of its cards", () => {
+    const start = createMatch(2, 1).state;
+    const [held, ...kept] = start.cardRow;
+    const state = createStateFromGiven({ tribes: { 2: { cards: [{ card: held ?? 0, discovered: [] }] } } });
+    expect(state.cardRow).toEqual([...kept, start.decks[0]?.[0]]);
+    expect(state.decks[0]).toEqual(start.decks[0]?.slice(1));
+  });
+
+  it("refuses a held card with a tech it does not have, a card given twice and an event card given too often", () => {
+    expect(() => createStateFromGiven({ tribes: { 1: { cards: [{ card: 1, discovered: ["Spear"] }] } } })).toThrow(
+      /card 1/u,
+    );
+    expect(() => createStateFromGiven({ tribes: { 1: { cards: [{ card: 153, discovered: [] }] } } })).toThrow(
+      /card 153/u,
+    );
+    expect(() => createStateFromGiven({ cardRow: [4, 7, 9], discards: [4] })).toThrow(/card 4/u);
+    expect(() => createStateFromGiven({ events: ["Taiga", "Taiga", "Empty"] })).toThrow(/Taiga/u);
+  });
+
   it("refuses a hex number that is not in the hex data", () => {
     expect(() => createStateFromGiven({ hexes: [{ at: "0,0", hex: 85 }] })).toThrow(/hex 85/u);
   });

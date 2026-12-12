@@ -2,6 +2,7 @@ import { SEATS } from "../shared/SEATS";
 import type { Seat } from "../shared/Seat";
 import { actionCountOf } from "./actionCountOf";
 import { createSeededRng } from "./createSeededRng";
+import { dealCards } from "./dealCards";
 import { HEXES } from "./HEXES";
 import type { MapHex } from "./MapHex";
 import type { MatchStart } from "./MatchStart";
@@ -42,6 +43,7 @@ export function createMatch(players: PlayerCount, seed: number): MatchStart {
       turn: 1,
       hexes: placeholderHexes(),
       tribes: SEATS.slice(0, players).map(startingTribe),
+      ...dealCards(rng),
     },
     turnOrder,
   };

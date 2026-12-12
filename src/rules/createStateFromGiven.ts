@@ -1,3 +1,4 @@
+import { cardsFromGiven } from "./cardsFromGiven";
 import { createMatch } from "./createMatch";
 import type { GameState } from "./GameState";
 import type { GivenHex } from "./GivenHex";
@@ -28,12 +29,14 @@ export function createStateFromGiven(given: GivenMatch): GameState {
   const givenTribes = given.tribes ?? {};
   const isMapGiven = given.hexes !== undefined;
   checkSeatsInMatch(start, [given.turn ?? 1, ...Object.keys(givenTribes).map(Number)]);
+  const tribes = start.tribes.map((tribe) =>
+    tribeFromGiven(tribe, givenTribes[tribe.seat] ?? {}, isMapGiven),
+  );
   return {
     round: given.round ?? 1,
     turn: given.turn ?? 1,
     hexes: given.hexes?.map(mapHexFrom) ?? start.hexes,
-    tribes: start.tribes.map((tribe) =>
-      tribeFromGiven(tribe, givenTribes[tribe.seat] ?? {}, isMapGiven),
-    ),
+    tribes,
+    ...cardsFromGiven(start, given, tribes),
   };
 }

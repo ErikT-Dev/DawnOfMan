@@ -1,3 +1,4 @@
+import type { EventCard } from "../shared/EventCard";
 import type { Seat } from "../shared/Seat";
 import type { GivenHex } from "./GivenHex";
 import type { GivenTribe } from "./GivenTribe";
@@ -10,4 +11,7 @@ export type GivenMatch = {
   readonly turn?: Seat;
   readonly hexes?: ReadonlyArray<GivenHex>;
   readonly tribes?: Readonly<Partial<Record<Seat, GivenTribe>>>;
+  readonly cardRow?: ReadonlyArray<number>;
+  readonly discards?: ReadonlyArray<number>;
+  readonly events?: ReadonlyArray<EventCard>;
 };

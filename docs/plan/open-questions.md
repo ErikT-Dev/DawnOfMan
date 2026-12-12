@@ -1475,3 +1475,46 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `src/rules/tribeFromGiven.ts`, `src/shared/TribeView.ts`, `src/shared/TRIBE_VIEW_SCHEMA.ts`,
   `src/server/startRoomMatch.ts`, `tools/harness/GIVEN_MATCH_SCHEMA.ts`,
   `tools/harness/tribesForThen.ts`.
+
+## Q49. The decks, the card row and the event spots (phase 03, item 2.2)
+
+- **From:** the builder of item 2.2, putting S4.1 to S4.3, V1.2, V2.2 and V2.3 into the engine
+  (2026-12-12).
+- **Questions and solutions:**
+  1. **The card data in the engine.** The engine holds each card's number and the names of its 3
+     techs, one constant per age (`AGE_0_CARDS` to `AGE_6_CARDS`, joined in `DISCOVERY_DECKS`); a
+     data test checks them against `data/cards.yaml`. The tech effects come with the phases that
+     use them. Held cards' tech names given by a scenario are now checked against this data
+     (Q48.7): a tech the card does not have, or a card number not in the data, stops the scenario.
+  2. **The event cards are their types.** The 24 cards of E2.1 are kept as their type names, the
+     5 Empty cards as five equal entries (`EVENT_CARDS` in `src/shared/`); "3 different cards" in
+     the invariant `event-cards-conserved` means 3 cards in the 3 spots, which may be 3 Empty.
+  3. **The draw order.** `createMatch` deals from the same seeded RNG after the turn order: the 7
+     age decks in age order, each shuffled on its own, then the event cards. Item 3 puts the
+     island's draw between the turn order and the decks (Q45.6), which changes every seed's deck
+     order; no scenario depends on one seed's order (the setup scenario counts cards).
+  4. **What the view shows.** The deck in play, the cards taken so far (D2.2; public, every take
+     is seen), the card row, the discards, the 3 event cards, the number of cards left in each
+     age deck (`decksLeft`, by age) and in the event deck (`eventDeckLeft`); never a deck's cards
+     or the seed (Q45.5). The view's shape changes without a new `PROTOCOL_VERSION` or
+     `SAVE_SCHEMA_VERSION`: both rose to 2 in item 2.1 for this phase, and only deployed versions
+     meet (Q48.2).
+  5. **Given cards in a scenario.** A given `card_row`, `discards` and the cards held by given
+     tribes are taken out of the decks; the dealt card row goes back on top of the deck in play
+     first, and when no `card_row` is given the row is dealt again from it, so every card stays in
+     one place (`discovery-cards-conserved`). Given `events` fill the spots and the other 21
+     cards stay in the event deck. A card given twice, or an event card more often than the 24
+     hold it, stops the scenario. Options: given cards on top of the dealt ones (cards in two
+     places).
+  6. **How the game driver reads them.** A then or view `decks` entry is read as `{ left: n }`, or
+     as the deck's cards in order when the scenario writes a list (the later discovery scenarios
+     do, at the top level only); a view's `event_deck: hidden` and `seed: hidden` hold when the
+     view has no event deck cards and no seed field.
+  7. **The leak test** (`views-hide-hidden-information`) also reports a deck card shown in a
+     view's card row, discards or held cards, and any message holding the first 3 cards of a deck
+     or the event deck in their order.
+  Easy to undo: nothing is deployed with this shape yet.
+- **Where:** phase 03 Progress item 2.2; `src/rules/dealCards.ts`, `src/rules/cardsFromGiven.ts`,
+  `src/rules/DISCOVERY_DECKS.ts`, `src/shared/EVENT_CARDS.ts`, `src/shared/PlayerView.ts`,
+  `src/rules/viewFor.ts`, `tools/harness/decksForThen.ts`, `tools/simulator/findCardProblems.ts`,
+  `tools/simulator/findLeaks.ts`.

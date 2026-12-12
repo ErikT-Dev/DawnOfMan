@@ -8,6 +8,7 @@ import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
 import type { ServerMessage } from "../../src/shared/ServerMessage.ts";
+import { decksForThen } from "./decksForThen.ts";
 import { clientMessageForStep } from "./clientMessageForStep.ts";
 import type { GameStep } from "./GameStep.ts";
 import { GIVEN_MATCH_SCHEMA } from "./GIVEN_MATCH_SCHEMA.ts";
@@ -47,6 +48,12 @@ function readMatchThen(
       return tribesForThen(room.state.tribes, expected);
     case "view":
       return viewsForThen(views, expected);
+    case "deck_in_play":
+      return room.state.deckInPlay;
+    case "cards_taken":
+      return room.state.cardsTaken;
+    case "decks":
+      return decksForThen(room.state.decks, expected);
     default:
       throw new Error(`the game driver does not handle then ${field} yet`);
   }

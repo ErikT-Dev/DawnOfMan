@@ -118,6 +118,17 @@ Written by the helpers.
   `seed`), `GIVEN_MATCH_SCHEMA.ts` (the tribe's board values, `tapped`, `seed`),
   `tribesForThen.ts` (then the tribe's board values) and `unhandledGameGivenValues.ts` (the new
   given fields), so the setup and visibility scenarios can run. No check was loosened.
+- Q49: the decks, the card row and the event spots (item 2.2): the card data in the engine
+  (card numbers and tech names, checked against `data/cards.yaml`); the event cards kept as their
+  types; decks dealt after the turn order (item 3 puts the island before them); the view shows
+  the deck in play, cards taken, card row, discards, the 3 event cards and the cards left per
+  deck, never deck cards or the seed; given cards are taken out of the decks. No new
+  `PROTOCOL_VERSION` (Q48.2). Options: in Q49. Shows up in item 2.2.
+- Protected (WF-04), item 2.2: the game driver's `GAME_DRIVER.ts` (given `card_row`, `discards`,
+  `events`; then `deck_in_play`, `cards_taken`, `decks`), `GIVEN_MATCH_SCHEMA.ts` (those given
+  fields), `startGameSession.ts` and `viewsForThen.ts` (reading them, and view `card_row`,
+  `discards`, `events`, `event_deck`, `seed`), and the new `decksForThen.ts`, so the deck
+  scenarios of `setup.yaml` and `visibility.yaml` can run. No check was loosened.
 
 ## Waiting for the owner
 
@@ -228,7 +239,7 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   driver's then `tribes` fields are listed in `tribesForThen.ts` and the given ones in
   `GIVEN_MATCH_SCHEMA.ts` and `unhandledGameGivenValues.ts`. The morning still refills only
   Action (Influence is item 4).
-- [ ] **2.2 Setup: decks, card row and event spots** (large). From `harness/spec/data/cards.yaml`
+- [x] **2.2 Setup: decks, card row and event spots** (large). From `harness/spec/data/cards.yaml`
   (152 cards): 7 age decks each shuffled on its own, the age 0 deck in play, its top 3 face up as
   the card row (S4.1, S4.2); the 24 event cards of E2.1 (5 Empty) shuffled, the top 3 in the 3
   spots, 21 in the event deck (S4.3); all drawn from the match seed after the turn order and the
@@ -242,6 +253,21 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   `MEASURED_INVARIANTS.ts` (Q44 "For later items"). The approved exception of S4.3 names an
   engine test: 3 face up, 21 in the deck, an order that changes with the seed. The leak test
   (`views-hide-hidden-information`) also looks for deck cards and their order.
+  Done: `dealCards(rng)` (called by `createMatch` after the turn order) deals the 7 decks
+  (`DISCOVERY_DECKS`, from `AGE_0_CARDS` to `AGE_6_CARDS`, data test against `cards.yaml`) and
+  the event cards (`EVENT_CARDS`, shared); `GameState` gains `decks` (by age, top first),
+  `deckInPlay`, `cardRow`, `discards`, `cardsTaken`, `events`, `eventDeck`; `PlayerView` gains
+  `deckInPlay`, `cardsTaken`, `cardRow`, `discards`, `decksLeft`, `events`, `eventDeckLeft`
+  (both schemas too; `sampleCardsView` in `src/shared/testing/` for test views).
+  `cardsFromGiven` applies given `cardRow`, `discards`, `events` and held cards, keeping every
+  card in one place, and checks held cards' techs (Q48.7). Engine test `dealCards.test.ts`
+  (S4.3's exception); simulator `findCardProblems.ts` for the three invariants, now in
+  `MEASURED_INVARIANTS`; `findLeaks` also looks for deck cards and deck orders. Q49 records the
+  readings. Differs from the phase file: nothing.
+  For later items: item 3 must call `createIsland` between the turn order and `dealCards` in
+  `createMatch` (Q45.6 order); a new view field needs `findViewProblems`' `openInformation` too;
+  the event discards (E1.3) and taking cards (D2) come in 06 and 07, and `then` `decks` already
+  reads card lists.
 - [ ] **3 Face-down hexes and the new island in every match** (large). `createMatch` uses the
   island maker (1.1, 1.2) instead of `PLACEHOLDER_ISLAND` and `PLACEHOLDER_START_HEXES` (delete
   them when unused), every hex face down except the start hexes, a [Human] on each start hex

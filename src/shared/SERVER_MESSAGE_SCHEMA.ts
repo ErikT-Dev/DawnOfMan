@@ -1,5 +1,6 @@
 import * as v from "valibot";
 import { ACTION_ID_SCHEMA } from "./ACTION_ID_SCHEMA";
+import { EVENT_CARDS } from "./EVENT_CARDS";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "./LAND_TYPES";
 import { REJECTED_MESSAGE_SCHEMA } from "./REJECTED_MESSAGE_SCHEMA";
@@ -16,6 +17,13 @@ const PLAYER_VIEW_SCHEMA = v.object({
   turn: v.picklist(SEATS),
   hexes: v.array(v.object({ at: HEX_KEY_SCHEMA, hex: COUNT_SCHEMA, land: v.picklist(LAND_TYPES) })),
   tribes: v.array(TRIBE_VIEW_SCHEMA),
+  deckInPlay: COUNT_SCHEMA,
+  cardsTaken: COUNT_SCHEMA,
+  cardRow: v.array(COUNT_SCHEMA),
+  discards: v.array(COUNT_SCHEMA),
+  decksLeft: v.array(COUNT_SCHEMA),
+  events: v.array(v.picklist(EVENT_CARDS)),
+  eventDeckLeft: COUNT_SCHEMA,
 });
 
 export const SERVER_MESSAGE_SCHEMA: v.GenericSchema<unknown, ServerMessage> = v.variant("type", [

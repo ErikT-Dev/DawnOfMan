@@ -1,4 +1,5 @@
 import * as v from "valibot";
+import { EVENT_CARDS } from "../shared/EVENT_CARDS";
 import { HEX_KEY_SCHEMA } from "../shared/HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "../shared/LAND_TYPES";
 import { TRIBE_VIEW_SCHEMA } from "../shared/TRIBE_VIEW_SCHEMA";
@@ -20,6 +21,13 @@ const GAME_STATE_SCHEMA = v.object({
     }),
   ),
   tribes: v.array(TRIBE_VIEW_SCHEMA),
+  decks: v.array(v.array(COUNT_SCHEMA)),
+  deckInPlay: COUNT_SCHEMA,
+  cardRow: v.array(COUNT_SCHEMA),
+  discards: v.array(COUNT_SCHEMA),
+  cardsTaken: COUNT_SCHEMA,
+  events: v.array(v.picklist(EVENT_CARDS)),
+  eventDeck: v.array(v.picklist(EVENT_CARDS)),
 });
 
 export const SAVED_ROOM_STATE_SCHEMA: v.GenericSchema<unknown, SavedRoomState> = v.object({

@@ -3,6 +3,7 @@ import type { HiddenFromSeat } from "./HiddenFromSeat.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
 
 const ID = "views-hide-hidden-information";
+const ORDER_START_LENGTH = 3;
 
 function faceDownHexesShown(message: ServerMessage, hidden: HiddenFromSeat): ReadonlyArray<string> {
   if (message.type !== "view") {
@@ -11,6 +12,37 @@ function faceDownHexesShown(message: ServerMessage, hidden: HiddenFromSeat): Rea
   return message.view.hexes
     .filter((shown) => hidden.state.hexes.some((hex) => hex.at === shown.at && !hex.isFaceUp))
     .map((shown) => `the face-down hex ${shown.at}`);
+}
+
+function orderStartTexts(cards: ReadonlyArray<number | string>): ReadonlyArray<string> {
+  if (cards.length < ORDER_START_LENGTH) {
+    return [];
+  }
+  const start = JSON.stringify(cards.slice(0, ORDER_START_LENGTH)).slice(0, -1);
+  return [`${start},`, `${start}]`];
+}
+
+function deckCardsShown(message: ServerMessage, hidden: HiddenFromSeat): ReadonlyArray<string> {
+  const { state } = hidden;
+  const text = JSON.stringify(message);
+  const orders = [...state.decks, state.eventDeck].filter((deck) =>
+    orderStartTexts(deck).some((start) => text.includes(start)),
+  );
+  if (message.type !== "view") {
+    return orders.map(() => "a deck's order");
+  }
+  const { view } = message;
+  const shownCards = [
+    ...view.cardRow,
+    ...view.discards,
+    ...view.tribes.flatMap((tribe) => tribe.cards.map(({ card }) => card)),
+  ];
+  return [
+    ...orders.map(() => "a deck's order"),
+    ...shownCards
+      .filter((card) => state.decks.some((deck) => deck.includes(card)))
+      .map((card) => `the deck card ${String(card)}`),
+  ];
 }
 
 export function findLeaks(
@@ -24,6 +56,7 @@ export function findLeaks(
       .filter((token) => text.includes(token))
       .map(() => "another player's token"),
     ...faceDownHexesShown(message, hidden),
+    ...deckCardsShown(message, hidden),
   ];
   return leaks.map((leak) => ({
     id: ID,

@@ -16,6 +16,13 @@ function openInformation(room: RoomMatch, seat: Seat, stateVersion: number): unk
     turn: state.turn,
     hexes: faceUp.map(({ at, hex, land }) => ({ at, hex, land })),
     tribes: state.tribes,
+    deckInPlay: state.deckInPlay,
+    cardsTaken: state.cardsTaken,
+    cardRow: state.cardRow,
+    discards: state.discards,
+    decksLeft: state.decks.map((deck) => deck.length),
+    events: state.events,
+    eventDeckLeft: state.eventDeck.length,
   };
 }
 

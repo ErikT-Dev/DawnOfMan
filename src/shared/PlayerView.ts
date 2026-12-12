@@ -1,3 +1,4 @@
+import type { EventCard } from "./EventCard";
 import type { HexView } from "./HexView";
 import type { Seat } from "./Seat";
 import type { TribeView } from "./TribeView";
@@ -9,4 +10,11 @@ export type PlayerView = {
   readonly turn: Seat;
   readonly hexes: ReadonlyArray<HexView>;
   readonly tribes: ReadonlyArray<TribeView>;
+  readonly deckInPlay: number;
+  readonly cardsTaken: number;
+  readonly cardRow: ReadonlyArray<number>;
+  readonly discards: ReadonlyArray<number>;
+  readonly decksLeft: ReadonlyArray<number>;
+  readonly events: ReadonlyArray<EventCard>;
+  readonly eventDeckLeft: number;
 };

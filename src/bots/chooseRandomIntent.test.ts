@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PlayerView } from "../shared/PlayerView";
 import { chooseRandomIntent } from "./chooseRandomIntent";
+import { sampleCardsView } from "../shared/testing/sampleCardsView";
 import { sampleTribe } from "../shared/testing/sampleTribe";
 
 const VIEW: PlayerView = {
@@ -14,6 +15,7 @@ const VIEW: PlayerView = {
     { at: "5,5", hex: 4, land: "Taiga" },
   ],
   tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, ["5,5"])],
+  ...sampleCardsView(),
 };
 
 function randomOf(values: ReadonlyArray<number>): () => number {

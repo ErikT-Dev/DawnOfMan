@@ -1,6 +1,7 @@
 import * as v from "valibot";
 import type { GivenMatch } from "../../src/rules/GivenMatch.ts";
 import { PLAYER_COUNTS } from "../../src/rules/PLAYER_COUNTS.ts";
+import { EVENT_CARDS } from "../../src/shared/EVENT_CARDS.ts";
 import { EXPERIENCE_BOXES } from "../../src/shared/EXPERIENCE_BOXES.ts";
 import { HEX_KEY_SCHEMA } from "../../src/shared/HEX_KEY_SCHEMA.ts";
 import { LOCKED_PARTS } from "../../src/shared/LOCKED_PARTS.ts";
@@ -84,11 +85,22 @@ const GIVEN_HEX_SCHEMA = v.pipe(
   })),
 );
 
-export const GIVEN_MATCH_SCHEMA: v.GenericSchema<unknown, GivenMatch> = v.object({
-  players: v.exactOptional(v.picklist(PLAYER_COUNTS)),
-  seed: v.exactOptional(v.pipe(v.number(), v.integer())),
-  round: v.exactOptional(v.number()),
-  turn: v.exactOptional(v.picklist(SEATS)),
-  hexes: v.exactOptional(v.array(GIVEN_HEX_SCHEMA)),
-  tribes: v.exactOptional(v.record(SEAT_KEY_SCHEMA, GIVEN_TRIBE_SCHEMA)),
-});
+const CARD_LIST_SCHEMA = v.exactOptional(v.array(v.pipe(COUNT_SCHEMA, v.minValue(1))));
+
+export const GIVEN_MATCH_SCHEMA: v.GenericSchema<unknown, GivenMatch> = v.pipe(
+  v.object({
+    players: v.exactOptional(v.picklist(PLAYER_COUNTS)),
+    seed: v.exactOptional(v.pipe(v.number(), v.integer())),
+    round: v.exactOptional(v.number()),
+    turn: v.exactOptional(v.picklist(SEATS)),
+    hexes: v.exactOptional(v.array(GIVEN_HEX_SCHEMA)),
+    tribes: v.exactOptional(v.record(SEAT_KEY_SCHEMA, GIVEN_TRIBE_SCHEMA)),
+    card_row: CARD_LIST_SCHEMA,
+    discards: CARD_LIST_SCHEMA,
+    events: v.exactOptional(v.array(v.picklist(EVENT_CARDS))),
+  }),
+  v.transform(({ card_row: cardRow, ...match }) => ({
+    ...match,
+    ...(cardRow === undefined ? {} : { cardRow }),
+  })),
+);

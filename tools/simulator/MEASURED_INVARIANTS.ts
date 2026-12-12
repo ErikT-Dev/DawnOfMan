@@ -8,4 +8,7 @@ export const MEASURED_INVARIANTS = [
   "views-show-open-information",
   "state-version-moves-only-when-seen",
   "saved-state-loads",
+  "discovery-cards-conserved",
+  "card-row-valid",
+  "event-cards-conserved",
 ] as const;

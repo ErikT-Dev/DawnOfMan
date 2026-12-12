@@ -1,5 +1,6 @@
 import { isRecord } from "../../kit/tools/harness-check/isRecord.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
+import { decksForThen } from "./decksForThen.ts";
 import { tribesForThen } from "./tribesForThen.ts";
 
 function viewFieldForThen(view: PlayerView, field: string, expected: unknown): unknown {
@@ -10,6 +11,22 @@ function viewFieldForThen(view: PlayerView, field: string, expected: unknown): u
       return view.round;
     case "turn":
       return view.turn;
+    case "card_row":
+      return view.cardRow;
+    case "discards":
+      return view.discards;
+    case "events":
+      return view.events;
+    case "deck_in_play":
+      return view.deckInPlay;
+    case "cards_taken":
+      return view.cardsTaken;
+    case "decks":
+      return decksForThen(view.decksLeft, expected);
+    case "event_deck":
+      return "eventDeck" in view ? view : "hidden";
+    case "seed":
+      return JSON.stringify(view).includes('"seed"') ? view : "hidden";
     default:
       throw new Error(`the game driver does not handle then view.${field} yet`);
   }

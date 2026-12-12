@@ -1,0 +1,26 @@
+import type { AgeCard } from "./AgeCard";
+
+export const AGE_4_CARDS: ReadonlyArray<AgeCard> = [
+  { card: 65, techs: ["Fishing Net", "Net", "Trapping"] },
+  { card: 72, techs: ["Scaffolding", "Support Column", "Copper Mine"] },
+  { card: 78, techs: ["Silver Mine", "Gold Mine", "Luxury Resources"] },
+  { card: 80, techs: ["Copper Jewelry", "Copper Weapons", "Copper Tools"] },
+  { card: 81, techs: ["Domestic Grain", "Planting", "Forest Gardening"] },
+  { card: 83, techs: ["Home Decoration", "Hearth", "Water Carrying"] },
+  { card: 84, techs: ["Home Culture", "Straw Material", "Mud Hut"] },
+  { card: 86, techs: ["Shared Ceremony", "Diplomacy", "Territory Claim"] },
+  { card: 90, techs: ["Farming", "Domestic Wheat", "Plant Breeding"] },
+  { card: 92, techs: ["Woolen Clothing", "Wool", "Sheep"] },
+  { card: 94, techs: ["Horse", "Pastoralism", "Animal Husbandry"] },
+  { card: 95, techs: ["Animal Milk", "Cattle", "Goat"] },
+  { card: 98, techs: ["Leather Armor", "Leather Clothes", "Skin Bag"] },
+  { card: 99, techs: ["Hoe", "Sickle", "Digging Stick"] },
+  { card: 103, techs: ["Cart", "Sled", "Roller Logs"] },
+  { card: 109, techs: ["Monuments", "Altar", "Sacred Place"] },
+  { card: 119, techs: ["Local Pastures", "Dog Herding", "Herding"] },
+  { card: 125, techs: ["Palisade", "Village", "Hunting Camp"] },
+  { card: 126, techs: ["Stretcher", "Household", "Cooking Items"] },
+  { card: 133, techs: ["Dentistry", "Trauma Healing", "Trepanning"] },
+  { card: 138, techs: ["Fertilizer", "Altering Land", "Slash-and-Burn"] },
+  { card: 148, techs: ["Salting Leather", "Salting Food", "Salt Mine"] },
+];

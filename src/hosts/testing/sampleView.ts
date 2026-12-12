@@ -1,4 +1,5 @@
 import type { PlayerView } from "../../shared/PlayerView";
+import { sampleCardsView } from "../../shared/testing/sampleCardsView";
 import { sampleTribe } from "../../shared/testing/sampleTribe";
 
 export function sampleView(stateVersion: number): PlayerView {
@@ -12,5 +13,6 @@ export function sampleView(stateVersion: number): PlayerView {
       { at: "1,0", hex: 12, land: "Meadows" },
     ],
     tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, [])],
+    ...sampleCardsView(),
   };
 }

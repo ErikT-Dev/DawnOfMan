@@ -21,6 +21,9 @@ const STATE = createStateFromGiven({
       unlocked: ["trade"],
     },
   },
+  cardRow: [4, 7, 9],
+  discards: [2, 3],
+  events: ["Taiga", "Berries", "Empty"],
 });
 
 describe("viewFor", () => {
@@ -43,5 +46,27 @@ describe("viewFor", () => {
       { at: "0,0", hex: 2, land: "Forest" },
       { at: "3,0", hex: 4, land: "Wetlands" },
     ]);
+  });
+
+  it("shows the card row, the discards, the event cards and the number of cards left in each deck", () => {
+    const view = viewFor(STATE, 1, 3);
+    expect(view).toMatchObject({
+      deckInPlay: 0,
+      cardsTaken: 0,
+      cardRow: [4, 7, 9],
+      discards: [2, 3],
+      events: ["Taiga", "Berries", "Empty"],
+      decksLeft: STATE.decks.map((deck) => deck.length),
+      eventDeckLeft: 21,
+    });
+  });
+
+  it("never shows a deck's cards, the event deck's cards or the seed", () => {
+    const text = JSON.stringify(viewFor(STATE, 2, 1));
+    const deckStarts = [...STATE.decks, STATE.eventDeck].map((deck) =>
+      JSON.stringify(deck.slice(0, 3)).slice(1, -1),
+    );
+    expect(deckStarts.filter((start) => text.includes(start))).toEqual([]);
+    expect(text).not.toMatch(/"(?:decks|eventDeck|seed)"/u);
   });
 });
