@@ -7,9 +7,9 @@ import { attachmentOf } from "./attachmentOf";
 import type { ConnectionAttachment } from "./ConnectionAttachment";
 import { connectionAttachmentFrom } from "./connectionAttachmentFrom";
 import { findLoggedAction } from "./findLoggedAction";
+import { freeClosedRoom } from "./freeClosedRoom";
 import { handleRoomMessage } from "./handleRoomMessage";
-import { loadSavedMatch } from "./loadSavedMatch";
-import type { MatchReplay } from "./MatchReplay";
+import { readMatchReplay } from "./readMatchReplay";
 import { readMatchRow } from "./readMatchRow";
 import { readSavedSchemaVersion } from "./readSavedSchemaVersion";
 import { rejectedMessage } from "./rejectedMessage";
@@ -40,12 +40,14 @@ function newSeed(): number {
 
 export class Room extends DurableObject<Env> {
   private memory: RoomMemory | null;
+  private readonly isClosed: boolean;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     const savedVersion = readSavedSchemaVersion(ctx.storage.sql);
     this.memory = savedVersion === SAVE_SCHEMA_VERSION ? memoryFromStorage(ctx.storage.sql) : null;
-    if (savedVersion !== null && savedVersion !== SAVE_SCHEMA_VERSION) {
+    this.isClosed = savedVersion !== null && savedVersion !== SAVE_SCHEMA_VERSION;
+    if (this.isClosed) {
       void ctx.blockConcurrencyWhile(async () => this.closeOutdatedRoom());
     }
   }
@@ -63,9 +65,9 @@ export class Room extends DurableObject<Env> {
     return setup.seats;
   }
 
-  replay(): MatchReplay | null {
-    const saved = this.memory === null ? null : loadSavedMatch(this.ctx.storage.sql);
-    return saved === null ? null : { seed: saved.seed, actionLog: saved.actionLog };
+  replay(): string | null {
+    const replay = readMatchReplay(this.ctx.storage.sql);
+    return replay === null ? null : JSON.stringify(replay);
   }
 
   restart(): void {
@@ -85,6 +87,9 @@ export class Room extends DurableObject<Env> {
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server, [attachment.account]);
     server.serializeAttachment(attachment);
+    if (this.isClosed) {
+      server.close(ROOM_CLOSED_CODE, "room_closed");
+    }
     const player = this.memory?.room.players.find(({ account }) => account === attachment.account);
     if (this.memory !== null && player !== undefined) {
       sendMessage(server, viewMessageFor(this.memory.room.state, player));
@@ -152,6 +157,9 @@ export class Room extends DurableObject<Env> {
     for (const connection of this.ctx.getWebSockets()) {
       connection.close(ROOM_CLOSED_CODE, "room_closed");
     }
-    await this.ctx.storage.deleteAll();
+    const roomId = this.ctx.id.name;
+    if (roomId !== undefined) {
+      await freeClosedRoom(this.env.DB, roomId);
+    }
   }
 }

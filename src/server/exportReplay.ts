@@ -12,5 +12,7 @@ export async function exportReplay(request: Request, env: Env): Promise<Response
     return notFound();
   }
   const replay = await env.ROOMS.getByName(room).replay();
-  return replay === null ? notFound() : Response.json(replay);
+  return replay === null
+    ? notFound()
+    : new Response(replay, { headers: { "Content-Type": "application/json" } });
 }

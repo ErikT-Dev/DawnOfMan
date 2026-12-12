@@ -951,8 +951,25 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      written: 2 rows written per accepted action, in one transaction, before the reply is sent
      (MP-03). `loadSavedMatch` reads it back as `{ schemaVersion, seed, setup, actionLog, state }`.
      Options: the state and log in one value (the row grows with the match). AR-09 lets the
-     format change without a migration until version 1; a room saved in another version deletes
-     its storage and closes every connection with code 4000 `room_closed` when it loads.
+     format change without a migration until version 1. **A room saved in another version**
+     (changed at the phase 02 review, finding F1) closes when it loads: it closes every open
+     connection with code 4000 `room_closed`, closes every later connection the same way at once,
+     refuses every message with `not_in_room`, and keeps its storage, so its replay can still be
+     exported. In D1 it frees itself in one batch: its players whose `room_id` still names it get
+     `room_id` cleared, and its `rooms` row is deleted, so its code is free again and its players
+     are back in the lobby and can create or join a room (RM2.1). The match itself is lost for its
+     players, not kept as a saved game; this only happens before version 1, since from version 1
+     an older save is migrated (AR-09). The room knows its D1 id from its own name
+     (`ctx.id.name`: every room is addressed by `getByName(<room id>)`). The replay export now
+     reads the seed and the action log as they are stored, without checking them against the
+     current game, and carries the save's `schemaVersion`, so an outdated room's replay can be
+     read: `{ schemaVersion, seed, actionLog }`. Its room id is no longer in D1, so the people who
+     run the site export it by the id they already know. Options: deleting the room's storage
+     (the replay lost, as first built); keeping the `rooms` row with a new `closed` state (the
+     code-to-id link kept, but a new stored value that every room reader must handle); leaving
+     D1 as it is (its players stuck as `already_busy` in a room that sends nothing).
+     No spec rule is added: AR-09 asks the room to close itself, and RM2.1 already frees players
+     who are in no waiting room and no running match.
   2. **What the room reads when it wakes.** Only the `saved_match` row (1 row read), not the
      action log: a resent action id is looked up by its key (1 row read) before the message
      handling runs, so the room's in-memory action log holds only the entries it has met.

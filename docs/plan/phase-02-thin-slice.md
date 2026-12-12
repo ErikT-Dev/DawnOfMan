@@ -153,8 +153,13 @@ Written by the helpers.
   the game driver runs moves. Reason: the test's `move` sample now runs. Shows up in item 4.
 - Q37.1: **hard to undo.** The room's saved format: one match row replaced and one action-log
   row added per accepted action (2 rows written), read back as AR-09's `{ schemaVersion, seed,
-  setup, actionLog, state }`; a room saved in another version closes itself. Options: state and
-  log in one growing value. Shows up in item 5 (`src/server/saveAcceptedAction.ts`).
+  setup, actionLog, state }`. A room saved in another version (pre-version 1 only) closes all
+  its connections with 4000 `room_closed` and refuses later ones and every message, keeps its
+  storage so its replay still exports (now `{ schemaVersion, seed, actionLog }` as stored), and
+  frees itself in D1: its `rooms` row is deleted and its players' `room_id` cleared, so they are
+  back in the lobby; the match is lost, not saved. Options: state and log in one growing value;
+  deleting the storage; a `closed` state kept in D1. Shows up in item 5 and review finding F1
+  (`src/server/saveAcceptedAction.ts`, `Room.ts`, `freeClosedRoom.ts`, `readMatchReplay.ts`).
 - Q37.2 to Q37.6: the room reads only its match row when it wakes and looks up a resent action
   id by key; a connection is opened by the Worker with the account and token it checked, and a
   message must carry that token; `startMatch(accounts)` draws the seed and the seat order; the
@@ -555,6 +560,12 @@ fixer B takes F2, F3, F4 and F6 (spec, plan files and shared types).
   The Q37.1 approval line names none of this (WF-19). Suggested fix: on an outdated load, close
   the connections and refuse messages but keep the storage so the replay export works; free the
   room in D1 (row closed, players' `room_id` cleared), tested; rewrite the approval line.
+  fixed (2026-12-12): the outdated room keeps its storage, closes its connections and every later
+  one with 4000 `room_closed`, refuses messages with `not_in_room`, and frees itself in D1 (row
+  deleted, players' `room_id` cleared; `freeClosedRoom.ts`); the replay export reads the stored
+  seed and log with the save's `schemaVersion` (`readMatchReplay.ts`). Tested in
+  `src/server/Room.test.ts`; Q37.1 and its approval line rewritten. No new spec rule: AR-09 asks
+  the room to close, and RM2.1 already frees players who are in no waiting room or running match.
 - **F2 (should fix):** RM8.3 deviation not written into the spec. `RoomMatch.rejectedActions`
   is memory only (Q36.4), so after a restart a resent rejected action is checked again and can
   be accepted, while RM8.3 says it "gets the original result again" (WF-03). Suggested fix: amend
@@ -572,6 +583,9 @@ fixer B takes F2, F3, F4 and F6 (spec, plan files and shared types).
 - **F5 (suggestion):** `src/server/worker.test.ts` lines 23-31, the replay export test checks
   only that `actionLog` is `[]` and `seed` is a number. Accept one action, then expect exact
   `actionLog` and the stored `seed` (TE-02, MP-07).
+  fixed (2026-12-12): the test moved to `src/server/Room.test.ts` (it needs the room connection
+  helper there); it accepts an `end_turn` and expects the exact export: the save format version,
+  the stored seed and the one logged action.
 - **F6 (suggestion):** the union `"malformed_message" | "unknown_action" |
   "wrong_protocol_version"` is written out in `src/shared/parseTypedMessage.ts`,
   `parseClientMessage.ts`, `parseSiteIntent.ts` and `parseSiteReply.ts` (WF-08). Export it once
@@ -579,6 +593,8 @@ fixer B takes F2, F3, F4 and F6 (spec, plan files and shared types).
 - **F7 (suggestion):** `src/server/Room.ts` `connectedAccounts()` returns every open connection's
   account, so a non-member connected to a running room shows as `in_a_match` (Q33.4). Return
   only the match's players.
+  fixed (2026-12-12): `connectedAccounts()` returns only the match's players with a connection
+  open (none while the room has no match or is closed); tested with a non-member connected.
 - Not verified by the reviewer: the local time of `npm run check` ("under 5 minutes").
 
 ## Report

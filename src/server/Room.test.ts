@@ -1,5 +1,5 @@
 import { evictDurableObject, runInDurableObject } from "cloudflare:test";
-import { env } from "cloudflare:workers";
+import { env, exports } from "cloudflare:workers";
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { PLACEHOLDER_START_HEXES } from "../rules/PLACEHOLDER_START_HEXES";
@@ -8,10 +8,15 @@ import type { Seat } from "../shared/Seat";
 import type { SessionToken } from "../shared/SessionToken";
 import type { AccountId } from "./AccountId";
 import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
+import { findRoom } from "./findRoom";
 import { roomConnectionRequest } from "./roomConnectionRequest";
+import { SAVE_SCHEMA_VERSION } from "./SAVE_SCHEMA_VERSION";
 import { saveAcceptedAction } from "./saveAcceptedAction";
 import { SESSION_TOKEN_SCHEMA } from "./SESSION_TOKEN_SCHEMA";
 import { startRoomMatch } from "./startRoomMatch";
+import { roomOfReply } from "./testing/roomOfReply";
+import { sendAs } from "./testing/sendAs";
+import { startedMatch } from "./testing/startedMatch";
 
 const ANN = v.parse(ACCOUNT_ID_SCHEMA, "ann");
 const BOB = v.parse(ACCOUNT_ID_SCHEMA, "bob");
@@ -92,6 +97,11 @@ async function startMatch(room: string): Promise<Readonly<Record<Seat, AccountId
   return { 1: first, 2: second, 3: first, 4: first };
 }
 
+async function replayOf(room: string): Promise<unknown> {
+  const replay = await env.ROOMS.getByName(room).replay();
+  return replay === null ? null : JSON.parse(replay);
+}
+
 function firstMove(): Readonly<Record<string, unknown>> {
   const [from] = PLACEHOLDER_START_HEXES[1];
   const [q, r] = from.split(",").map(Number);
@@ -121,8 +131,9 @@ describe("Room", () => {
     expect(await first.next()).toMatchObject({ type: "accepted", actionId: "a1" });
     expect(await first.next()).toMatchObject({ type: "view", view: { stateVersion: 2 } });
     expect(await second.next()).toMatchObject({ type: "view", view: { stateVersion: 2 } });
-    const replay = await env.ROOMS.getByName("accepted-action").replay();
-    expect(replay?.actionLog).toEqual([{ actionId: "a1", action: { ...firstMove(), by: 1 } }]);
+    expect(await replayOf("accepted-action")).toMatchObject({
+      actionLog: [{ actionId: "a1", action: { ...firstMove(), by: 1 } }],
+    });
   });
 
   it("continues from storage after the room is evicted between two messages", async () => {
@@ -141,8 +152,7 @@ describe("Room", () => {
 
     expect(viewAfter).toEqual(viewBefore);
     expect(resent).toMatchObject({ type: "accepted", actionId: "a1" });
-    const replay = await env.ROOMS.getByName("evicted").replay();
-    expect(replay?.actionLog).toHaveLength(1);
+    expect(await replayOf("evicted")).toMatchObject({ actionLog: [{ actionId: "a1" }] });
   });
 
   it("writes at most two rows for an accepted action", async () => {
@@ -216,22 +226,54 @@ describe("Room", () => {
     expect(await outsider.next()).toMatchObject({ type: "rejected", reason: "not_in_room" });
   });
 
-  it("closes itself when it loads a match saved in an older save format", async () => {
-    const seats = await startMatch("outdated");
-    const first = await connect("outdated", seats[1]);
+  it("closes itself, keeps its replay and frees its players when its save is outdated", async () => {
+    const [code, token] = await startedMatch("Outdated1", "Outdated2");
+    const room = await findRoom(env.DB, { code });
+    const [player] = room?.players ?? [];
+    if (room === null || player === undefined) {
+      throw new Error("the match did not start");
+    }
+    const first = await connect(room.id, player.account, tokenOf(ANN));
     await first.next();
-    const stub = env.ROOMS.getByName("outdated");
+    const stub = env.ROOMS.getByName(room.id);
     await runInDurableObject(stub, (instance, state) => {
       state.storage.sql.exec("UPDATE saved_match SET schema_version = 0");
     });
 
     await evictDurableObject(stub);
 
-    expect(await stub.replay()).toBeNull();
+    expect(await replayOf(room.id)).toMatchObject({ schemaVersion: 0, actionLog: [] });
     expect(await first.closed).toBe(4000);
-    const tables = await runInDurableObject(stub, (instance, state) =>
-      state.storage.sql.exec("SELECT name FROM sqlite_master WHERE type = 'table'").toArray(),
+    expect(await findRoom(env.DB, { code })).toBeNull();
+    const seated = await env.DB.prepare("SELECT id FROM accounts WHERE room_id = ?")
+      .bind(room.id)
+      .all();
+    expect(seated.results).toEqual([]);
+    const late = await connect(room.id, player.account, tokenOf(ANN));
+    expect(await late.closed).toBe(4000);
+    const created = await sendAs(token, "create_room", { isPublic: false, size: 2 });
+    expect(roomOfReply(created.reply).state).toBe("waiting");
+  });
+
+  it("exports its seed and action log to the people who run the site", async () => {
+    const seats = await startMatch("replayed");
+    const first = await connect("replayed", seats[1]);
+    await first.next();
+    first.send({ type: "end_turn", actionId: "a1", stateVersion: 1 });
+    await first.next();
+    const stored = await runInDurableObject(env.ROOMS.getByName("replayed"), (instance, state) =>
+      state.storage.sql.exec("SELECT seed FROM saved_match").one(),
     );
-    expect(tables).toEqual([]);
+
+    const response = await exports.default.fetch(
+      "https://dawn-of-man.test/site/rooms/replayed/replay",
+      { headers: { Authorization: `Bearer ${env.SITE_SECRET}` } },
+    );
+
+    expect(await response.json()).toEqual({
+      schemaVersion: SAVE_SCHEMA_VERSION,
+      seed: stored["seed"],
+      actionLog: [{ actionId: "a1", action: { type: "end_turn", by: 1 } }],
+    });
   });
 });
