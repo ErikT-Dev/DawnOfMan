@@ -69,6 +69,14 @@ closing one browser and opening it again, brings the match back where it was.
   lobby, no chat, and no declining or time limit on the question to accept the start (10; Q33.1,
   Q33.2), no closing or saving a match (11).
 - The game screen is a placeholder (13, 14).
+- A guest is asked for a username with an empty field, not a prefilled random one (AC1.2; 09,
+  Q41.4).
+- Making a guest and creating a room ask for no human check (AC1.2, RM1.2, AC1.12; 09).
+- The waiting room asks the site for its state every 3 seconds instead of holding a connection
+  to the room (RM1.11; 10, Q41.1, Q43.1).
+- A "no" to the question to accept the start is refused with `unknown_action` (RM1.9; 10,
+  Q33.1).
+- A `wait` step in a site scenario passes no time on the server (08, Q39.5).
 
 ## Exit criteria
 
@@ -585,6 +593,9 @@ fixer B takes F2, F3, F4 and F6 (spec, plan files and shared types).
   question is refused with `unknown_action` (Q33.1); a resent rejected action is checked again
   after a restart (F2); `wait` passes no time in site scenarios (Q39.5). One line each, with the
   phase that closes it.
+  fixed (2026-12-12): five Known gaps lines, one per gap with the phase that closes it (09, 09,
+  10, 10, 08). The resent rejected action is not a gap: RM8.3 now says it is checked again after
+  a reload (F2).
 - **F4 (suggestion):** `docs/plan/phase-10-rooms-and-chat.md` Builds item 1 does not say that
   the room connection replaces the waiting room's 3-second asking (Q43.1), nor that
   `waiting-room-requests-per-minute` is then tightened or retired on the record (WF-05, TE-04).
