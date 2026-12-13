@@ -39,6 +39,7 @@ export const TRIBE_VIEW_SCHEMA: v.GenericSchema<unknown, TribeView> = v.object({
   influenceCount: COUNT_SCHEMA,
   influence: COUNT_SCHEMA,
   strength: COUNT_SCHEMA,
+  strengthInEffect: COUNT_SCHEMA,
   upkeepLevel: LEVEL_SCHEMA,
   experience: COUNT_SCHEMA,
   markedBoxes: v.array(v.picklist(EXPERIENCE_BOXES)),

@@ -23,8 +23,8 @@ function resourcesFrom(given: GivenTribe, fallback: ResourcePool): ResourcePool 
 
 export function tribeFromGiven(start: Tribe, given: GivenTribe, isMapGiven: boolean): Tribe {
   const units = unitsFrom(given, isMapGiven ? [] : start.units);
-  const actionCount = given.actionCount ?? actionCountOf({ units });
-  const influenceCount = given.influenceCount ?? start.influenceCount;
+  const actionCount = actionCountOf({ units });
+  const strength = given.strength ?? start.strength;
   return {
     ...start,
     ...given,
@@ -32,7 +32,7 @@ export function tribeFromGiven(start: Tribe, given: GivenTribe, isMapGiven: bool
     resources: resourcesFrom(given, start.resources),
     actionCount,
     action: given.action ?? actionCount,
-    influenceCount,
-    influence: given.influence ?? influenceCount,
+    strength,
+    strengthInEffect: strength,
   };
 }

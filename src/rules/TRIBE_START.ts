@@ -11,6 +11,7 @@ export const TRIBE_START: Omit<Tribe, "seat" | "units" | "actionCount" | "action
   influenceCount: 1,
   influence: 1,
   strength: 0,
+  strengthInEffect: 0,
   upkeepLevel: 0,
   experience: 0,
   markedBoxes: [],

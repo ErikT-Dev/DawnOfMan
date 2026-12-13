@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { createMatch } from "./createMatch";
+import { createMatchSetup } from "./createMatchSetup";
 import { createStateFromGiven } from "./createStateFromGiven";
 
 describe("createStateFromGiven", () => {
-  it("makes the starting match of 2 players when nothing is given", () => {
-    expect(createStateFromGiven({})).toEqual(createMatch(2, 1).state);
+  it("makes the starting setup of 2 players when nothing is given", () => {
+    expect(createStateFromGiven({})).toEqual(createMatchSetup(2, 1).state);
   });
 
-  it("makes the starting match of the given seed", () => {
-    expect(createStateFromGiven({ players: 3, seed: 9 })).toEqual(createMatch(3, 9).state);
+  it("makes the starting setup of the given seed", () => {
+    expect(createStateFromGiven({ players: 3, seed: 9 })).toEqual(createMatchSetup(3, 9).state);
   });
 
   it("uses the given map, and no units for tribes without given units", () => {
@@ -30,7 +30,7 @@ describe("createStateFromGiven", () => {
 
   it("keeps the start units on the placeholder island for tribes without given units", () => {
     const state = createStateFromGiven({ players: 4, round: 3, turn: 2, tribes: { 1: { action: 1 } } });
-    const start = createMatch(4, 1).state;
+    const start = createMatchSetup(4, 1).state;
     expect([state.round, state.turn]).toEqual([3, 2]);
     expect(state.tribes[0]).toEqual({ ...start.tribes[0], action: 1 });
     expect(state.tribes.slice(1)).toEqual(start.tribes.slice(1));
@@ -54,7 +54,7 @@ describe("createStateFromGiven", () => {
     });
   });
 
-  it("takes the given board values and keeps the starting values of the rest", () => {
+  it("takes the given board values, counts from them and keeps the starting values of the rest", () => {
     const state = createStateFromGiven({
       tribes: {
         1: {
@@ -63,7 +63,7 @@ describe("createStateFromGiven", () => {
           markedBoxes: [1],
           cards: [{ card: 1, discovered: ["Learning"] }],
           unlocked: ["crossing the sea"],
-          influenceCount: 3,
+          strength: 2,
         },
       },
     });
@@ -75,8 +75,10 @@ describe("createStateFromGiven", () => {
       markedBoxes: [1],
       cards: [{ card: 1, discovered: ["Learning"] }],
       unlocked: ["crossing the sea"],
-      influenceCount: 3,
-      influence: 3,
+      strength: 2,
+      strengthInEffect: 2,
+      influenceCount: 2,
+      influence: 2,
     });
   });
 
@@ -100,7 +102,7 @@ describe("createStateFromGiven", () => {
   });
 
   it("refills the dealt card row from the deck in play when a given tribe holds one of its cards", () => {
-    const start = createMatch(2, 1).state;
+    const start = createMatchSetup(2, 1).state;
     const [held, ...kept] = start.cardRow;
     const state = createStateFromGiven({ tribes: { 2: { cards: [{ card: held ?? 0, discovered: [] }] } } });
     expect(state.cardRow).toEqual([...kept, start.decks[0]?.[0]]);

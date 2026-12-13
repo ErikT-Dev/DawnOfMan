@@ -20,6 +20,7 @@ export type TribeView = {
   readonly influenceCount: number;
   readonly influence: number;
   readonly strength: number;
+  readonly strengthInEffect: number;
   readonly upkeepLevel: number;
   readonly experience: number;
   readonly markedBoxes: ReadonlyArray<ExperienceBox>;

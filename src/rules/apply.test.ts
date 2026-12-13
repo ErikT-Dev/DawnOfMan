@@ -122,6 +122,37 @@ describe("apply an end of turn", () => {
     expect([next.round, next.turn]).toEqual([2, 1]);
   });
 
+  it("lets the summer Idea go when the pool is full", () => {
+    const full = { Production: 3, Skill: 3 };
+    const state = createStateFromGiven({
+      round: 2,
+      turn: 2,
+      hexes: MAP,
+      tribes: { 1: { ...TWO_HUMANS_EACH[1], resources: full }, 2: TWO_HUMANS_EACH[2] },
+    });
+    expect(endedTurn(state).tribes[0]?.resources).toMatchObject({ ...full, Idea: 0 });
+  });
+
+  it("counts 1 Influence more for a Warrior, a Leader and 6 units", () => {
+    const sixUnits = ["0,0", "1,0", "2,0", "-1,0", "0,1", "-1,1"] as const;
+    const kinds = ["Warrior", "Leader", "Human", "Human", "Human", "Human"] as const;
+    const units = sixUnits.map((at, index) => ({ at, kind: kinds[index] ?? "Human" }));
+    const state = stateWith({ 1: { units }, 2: TWO_HUMANS_EACH[2] });
+    expect(state.tribes[0]?.influenceCount).toBe(4);
+    expect(endedTurn(endedTurn(state)).tribes[0]).toMatchObject({ influenceCount: 4, influence: 4 });
+  });
+
+  it("takes the Strength in effect from the board in the tribe's own morning", () => {
+    const given = stateWith({ 1: TWO_HUMANS_EACH[1], 2: { ...TWO_HUMANS_EACH[2], strength: 1 } });
+    const state = { ...given, tribes: given.tribes.map((tribe) => (tribe.seat === 1 ? { ...tribe, strength: 2 } : tribe)) };
+    const secondMorning = endedTurn(state);
+    expect(secondMorning.tribes.map((tribe) => [tribe.strengthInEffect, tribe.influenceCount])).toEqual([
+      [0, 1],
+      [1, 2],
+    ]);
+    expect(endedTurn(secondMorning).tribes[0]).toMatchObject({ strengthInEffect: 2, influenceCount: 2 });
+  });
+
   it("rejects ending the turn of another player", () => {
     expect(apply(stateWith(), { type: "end_turn", by: 2 })).toEqual({
       ok: false,

@@ -33,6 +33,7 @@ function tribeViewOf(tribe: Tribe): TribeView {
     influenceCount: tribe.influenceCount,
     influence: tribe.influence,
     strength: tribe.strength,
+    strengthInEffect: tribe.strengthInEffect,
     upkeepLevel: tribe.upkeepLevel,
     experience: tribe.experience,
     markedBoxes: [...tribe.markedBoxes],

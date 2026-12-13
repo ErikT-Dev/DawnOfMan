@@ -67,7 +67,12 @@ Written by the helpers.
   Influence left unspent, the Strength in effect, box 10's uses, a gain waiting for room):
   `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` rise once, and rooms saved by phase 03 on the live
   site close themselves on load. Options: a migration (AR-09 needs none before version 1). Shows
-  up in item 1.
+  up in item 1, which raised both to 3.
+- Item 1, protected (WF-04): the game driver no longer reads `given` `action_count` and
+  `influence_count` (`tools/harness/GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`). They
+  are computed values (HARNESS.md "`given`"), now computed from what the tribe holds; a scenario
+  that gives one is reported as not handled instead of being silently ignored. No scenario gives
+  them.
 - Q54.2: the summer Idea meeting a full pool waits as a choice `make_room` at the start of the
   player's actions (give up a resource, or let the Idea go); harness: a new pending kind, step
   and scenarios. Options: a spec change that a morning gain into a full pool is lost; a gain
@@ -117,7 +122,7 @@ describe the engine, room, drivers, store and screen this phase extends (`create
 that changes the state's or a message's shape; later items keep the raised number. Order: 1, 2,
 3, 4, 5, 6, 7.1, 7.2. Every item is **large**; none is small.
 
-- [ ] **1 The morning, the rounds and the counts** (large). Covers T1.1, T1.2, T1.3, T2.1,
+- [x] **1 The morning, the rounds and the counts** (large). Covers T1.1, T1.2, T1.3, T2.1,
   T3.1, T3.2, T3.3, TB4.1 to TB4.5, D5.1 (the free Idea). Scenarios: `turns.yaml` "In a summer
   round each player receives 1 Idea in their morning", "In a winter round no Idea is received",
   "A free Idea is lost when the player already holds one", "Action and Influence are counts
@@ -139,6 +144,18 @@ that changes the state's or a message's shape; later items keep the raised numbe
   First item to change the state: raise `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` here if the
   state or view shape changes (Strength in effect). Game driver: `then` `action_count`,
   `influence_count` may already be read; check `GIVEN_MATCH_SCHEMA.ts` and `tribesForThen.ts`.
+  Done (2026-12-13): all 9 scenarios pass. `PROTOCOL_VERSION` and `SAVE_SCHEMA_VERSION` were
+  raised to 3 here (Q54.1): `TribeView` and the state's tribe gained `strengthInEffect`. The
+  morning is `beginMorning(state)` (`src/rules/beginMorning.ts`), run by `endTurn` after the turn
+  passes and by `createMatch`; the Influence count is `influenceCountOf(tribe, tribes)`, the
+  Action count still `actionCountOf`. `createMatch` is now `createMatchSetup` (S3.1, T2.1's
+  Production, no morning) plus the first player's morning; `createStateFromGiven` builds on
+  `createMatchSetup`, since `given` defaults to 1 Production with no Idea. A given tribe's
+  Strength in effect is its given `strength`. Differs from the phase file: nothing.
+  For later items: the summer Idea into a full pool is lost in `withSummerIdea`
+  (`beginMorning.ts`); item 3 replaces that with the `make_room` choice. `resourcesHeldCount`
+  counts the pool for the gain helper of item 2. Board Strength gained in a turn (box 5) only
+  needs `strength` raised: the morning copies it to `strengthInEffect`.
 - [ ] **2 The tribe's tracks and the actions on them** (large). Covers TB1.1 to TB1.3, TB2.1,
   TB3.1, TB5.1 to TB5.5, TB6.1 to TB6.3, A1.1, A1.2, A1.3, A1.5, SC1.1 (the victory points of
   TB5.5). Scenarios: all of `tribe.yaml` not in item 1; `turns.yaml` "Actions can be taken in any

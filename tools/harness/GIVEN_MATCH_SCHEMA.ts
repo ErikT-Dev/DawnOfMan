@@ -29,8 +29,6 @@ const GIVEN_UNIT_SCHEMA = v.pipe(
 );
 
 const TRIBE_FIELD_NAMES: Readonly<Record<string, string>> = {
-  action_count: "actionCount",
-  influence_count: "influenceCount",
   food_limit: "foodLimit",
   health_limit: "healthLimit",
   resource_limit: "resourceLimit",
@@ -42,9 +40,7 @@ const TRIBE_FIELD_NAMES: Readonly<Record<string, string>> = {
 const GIVEN_TRIBE_FIELDS_SCHEMA = v.object({
   units: v.exactOptional(v.array(GIVEN_UNIT_SCHEMA)),
   action: OPTIONAL_COUNT,
-  actionCount: OPTIONAL_COUNT,
   influence: OPTIONAL_COUNT,
-  influenceCount: OPTIONAL_COUNT,
   food: OPTIONAL_COUNT,
   foodLimit: OPTIONAL_COUNT,
   health: OPTIONAL_COUNT,

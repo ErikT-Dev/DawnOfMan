@@ -34,6 +34,7 @@ export function sampleTribe(
     experience: 1,
     craft: 2,
     strength: 0,
+    strengthInEffect: 0,
     upkeepLevel: 0,
     victoryPoints: 0,
     age: 0,

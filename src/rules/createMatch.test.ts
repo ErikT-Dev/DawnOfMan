@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { HexKey } from "../shared/HexKey";
 import { createMatch } from "./createMatch";
+import { createMatchSetup } from "./createMatchSetup";
 import { hexDistance } from "./hexDistance";
 import { LANDS_NO_UNIT_ENTERS } from "./LANDS_NO_UNIT_ENTERS";
 import { PLAYER_COUNTS } from "./PLAYER_COUNTS";
@@ -113,7 +114,7 @@ describe("createMatch", () => {
   });
 
   it("gives every tribe the starting values of the setup", () => {
-    for (const tribe of createMatch(3, SEED).state.tribes) {
+    for (const tribe of createMatchSetup(3, SEED).state.tribes) {
       expect(tribe).toMatchObject({
         food: 3,
         foodLimit: 6,
@@ -136,6 +137,14 @@ describe("createMatch", () => {
         unlocked: [],
       });
     }
+  });
+
+  it("runs the first player's summer morning, which gives that tribe alone 1 Idea", () => {
+    const { state } = createMatch(3, SEED);
+    const setup = createMatchSetup(3, SEED).state;
+    expect(state.tribes.map((tribe) => tribe.resources.Idea)).toEqual([1, 0, 0]);
+    expect(state.tribes.slice(1)).toEqual(setup.tribes.slice(1));
+    expect({ ...state, tribes: setup.tribes }).toEqual(setup);
   });
 
   it.each(PLAYER_COUNTS)("draws every turn order of %i players from some seed", (players) => {
