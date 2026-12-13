@@ -1630,3 +1630,83 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   unchanged, so `PROTOCOL_VERSION` stays. Easy to undo: one sort in `viewFor`.
 - **Where:** phase 03 Finish, R1; `src/rules/viewFor.ts`, `src/rules/comparePlaces.ts`,
   `tools/simulator/findLeaks.ts`, `tools/simulator/findViewProblems.ts`.
+
+## Q54. Settled at the start of phase 04
+
+- **From:** the starter of phase 04, reading the phase file, its scenarios (`turns.yaml`,
+  `tribe.yaml`, `upkeep.yaml`) and the rules it covers (2026-12-13).
+- **Questions and solutions:**
+  1. **The saved format and the view change.** The state gains what the end of the turn and the
+     tribe need (the waiting choice, the Influence left unspent, the Strength in effect, the
+     times box 10 was used, a gain waiting for room), and the view shows them, so
+     `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` rise once in this phase (AR-09, AR-10).
+     Rooms saved by phase 03 on the live site close themselves on load. **Hard to undo:** a
+     change to the saved format. Options: a migration of phase 03 saves (AR-09 allows none
+     before version 1; the only live rooms are test matches). Why: as Q45.2.
+  2. **A resource gained in the morning while the pool is full** (TB1.2, D5.1, T1.3). TB1.2 lets
+     the player make room for a gain in their own morning, but the morning needs no step from
+     the player, so nothing can carry their answer. Solution: when the summer Idea meets a full
+     pool (and the tribe holds no Idea, TB1.3), the player's actions begin with a waiting choice
+     `make_room`: give up one resource they hold for the Idea, or let the Idea go. Until they
+     answer, any other action of theirs is rejected with `invalid_choice`, and other players'
+     with `not_your_turn`. The choice is made in the player's own turn, so their turn clock runs
+     on it (phase 08: no TL2 time of its own; at a time-out the Idea is lost with the turn).
+     Harness: the pending kind `make_room` and its step are added to `HARNESS.md` and
+     `scenario-format.yaml`, with a new scenario in `turns.yaml` on the required list (phase
+     04). Options: a spec change that a morning gain into a full pool is lost (takes away a
+     choice the spec gives); a gain that waits through the actions until the pool has room (an
+     extra free action the spec does not list). Why: closest to the spec, easy to undo.
+  3. **`make_room` when the pool has room.** A `make_room` given with an action whose gain fits
+     in the pool is ignored: nothing is given up. Options: rejecting it with `invalid_choice`.
+     Why: giving up a resource that need not be given up is never what the player wants, and the
+     bot can send it freely.
+  4. **Health losses beyond 0** (TB3.3, T5.11, T5.13). When a payment takes Health to 0 with
+     more still to lose (Health 1, 3 Food short), Health stops at 0, the rest of that loss is not
+     carried over, and Health becomes 6 at once while the unit choice waits (the scenario shows
+     Health 6 while `lose_unit` waits). A later step of the same end of turn can take it to 0
+     again, and the player then chooses again. Options: carry the rest over to the new 6. Why:
+     "reaches 0" reads as a track that stops there; easy to undo.
+  5. **A unit lost in the feeding step** (T5.6, T5.11). Feeding counts the units at the start of
+     T5.6; when Health reaches 0 during feeding, the unit lost was already counted (the scenario
+     pays 3 Food for 2 units, then the choice waits). A unit lost in the upkeep step (T5.5) is
+     not fed. After the choice the remaining steps follow (T5.9, T5.10).
+  6. **Which Strength counts** (TB4.3, TB4.5, TB7.1). The tribe keeps its Strength as shown on
+     its board (TB8.1) and the Strength in effect, taken from it at the tribe's morning; combat
+     (05) uses the one in effect. The Influence count's "Strength higher than every other
+     tribe's" compares Strengths in effect at the tribe's morning, its own just updated. The
+     upkeep level counts the board's Strength, since it is computed from what the tribe holds
+     (TB7.1), not a count. Options: compare board Strengths (a gain in another tribe's turn
+     would then count for this tribe before it counts for that tribe). Why: TB4.5 says Strength
+     takes effect from the next morning.
+  7. **Box 10's lower upkeep.** The tribe counts how many times it has used box 10 (TB7.1 "each
+     time used"); clearing the marks keeps that count. A `given` `marked_boxes` with 10 counts as
+     one use. Options: a `given` field for the count (no scenario needs it yet).
+  8. **The first player's morning at the start of the match.** `createMatch` gives every tribe
+     its Production (T2.1) and then runs the first player's morning of round 1, a summer round,
+     so that player also receives the Idea (T1.3). The scenarios' `given` keeps `1 Production`
+     as its default resources, since `given` is the state after the morning (HARNESS.md).
+  9. **T1.4 is built in phase 07.** Drawing the next event cards at the start of a winter round
+     needs E1.3's reshuffle when the event deck runs out (a seeded draw during the end of the
+     turn), and its only scenario is in `events.yaml` (phase 07). Phase 07 builds it with the
+     events; phase 04 leaves the event spots as they are. Options: build the draw now without
+     the reshuffle (the bots' 200 rounds run the deck out by round 14).
+  10. **The past tense (T4.1) is built with its first effect in phase 06.** Phase 04 builds the
+      end of the turn with the T5.4 step in its place, doing nothing yet; the record of the turn
+      that past-tense effects read (what moved where, what was hunted) and the effects come in 06
+      with the first past-tense tech (D7.9), whose scenarios are in `techs.yaml`. Options: keep a
+      record of moves now with nothing reading it (dead code, and 05 and 06 decide what it must
+      hold). Why: the phase file names the mechanism, but nothing in this phase can test it.
+  11. **The placeholder boards.** The board shows every value of TB8.1 the state holds in this
+      phase; settlements, traditions, spirit guidance, domestications, complete cards and what
+      each forage type gives appear with their phases. Every tribe's board can be opened, not
+      only the player's own (V1.1); the shared board of TB8.2 lists every tribe's Influence
+      count, Strength and victory points with the round, the season, whose turn it is, the card
+      row and the 3 event cards.
+  12. **The exit criterion's 200 rounds.** "Bots play 200 seeded rounds for 2, 3 and 4 players"
+      is measured by the simulator in phase-end mode as the rounds played over all its matches of
+      each player count; the simulator reports the rounds per player count, and its counts are
+      raised if they fall short (never lowered).
+- **Where:** phase 04 Progress items 1 to 7; `harness/HARNESS.md`,
+  `harness/scenario-format.yaml`, `harness/scenarios/turns.yaml`, `harness/required.yaml`
+  (item 3), `src/rules/`, `src/shared/`, `src/bots/`, `src/client/`, `tools/harness/`,
+  `tools/simulator/`.

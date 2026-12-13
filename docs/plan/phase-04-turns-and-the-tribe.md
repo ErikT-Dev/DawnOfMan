@@ -1,6 +1,6 @@
 # Phase 04: Turns and the tribe
 
-Status: approved
+Status: in progress
 
 ## Goal
 
@@ -63,13 +63,189 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 Written by the helpers.
 
+- Q54.1: **hard to undo.** The saved format and the view change (the waiting choice, the
+  Influence left unspent, the Strength in effect, box 10's uses, a gain waiting for room):
+  `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` rise once, and rooms saved by phase 03 on the live
+  site close themselves on load. Options: a migration (AR-09 needs none before version 1). Shows
+  up in item 1.
+- Q54.2: the summer Idea meeting a full pool waits as a choice `make_room` at the start of the
+  player's actions (give up a resource, or let the Idea go); harness: a new pending kind, step
+  and scenarios. Options: a spec change that a morning gain into a full pool is lost; a gain
+  waiting through the actions. Shows up in item 3.
+- Q54.3: `make_room` sent when the gain fits in the pool is ignored. Options: `invalid_choice`.
+  Shows up in item 2.
+- Q54.4: Health stops at 0; the rest of that loss is not carried over, and Health becomes 6 while
+  the unit choice waits. Options: carry it over. Shows up in item 5.
+- Q54.5: feeding counts the units at the start of T5.6; a unit lost in feeding was already
+  counted, one lost in upkeep is not fed. Shows up in items 4 and 5.
+- Q54.6: combat and the Influence count use the Strength in effect since the tribe's morning;
+  the upkeep level counts the board's Strength. Options: board Strength everywhere. Shows up in
+  items 1 and 4.
+- Q54.7: the tribe counts its uses of box 10 for the upkeep level; clearing the marks keeps the
+  count. Shows up in item 2.
+- Q54.8: the match starts with every tribe's Production and the first player's round 1 morning
+  (with the summer Idea). Shows up in item 1.
+- Q54.9: T1.4 (new event cards each winter round) moves to phase 07 with E1.3's reshuffle and
+  its scenario. Options: the draw now without a reshuffle. Shows up in phase 07.
+- Q54.10: the past tense (T4.1) is built in phase 06 with its first effect; phase 04 builds the
+  T5.4 step empty. Options: a record of moves now with nothing reading it. Shows up in item 4.
+- Q54.11: the placeholder board shows every TB8.1 value the state holds now; every tribe's board
+  can be opened (V1.1). Shows up in item 7.1.
+- Q54.12: the 200 rounds of the exit criterion are counted over the simulator's phase-end
+  matches per player count. Shows up in item 6.
+
 ## Waiting for the owner
 
-Written by the starter.
+Nothing: the phase needs no secret, account or setting from the owner.
 
 ## Progress
 
-Written by the starter.
+Written by the starter (2026-12-13). The owner's weekly usage at the start of the phase was
+**93%** (ST-01, `rules/statistics.md`): the coordinator passes it to `npm run phase-statistics`
+as `--usage-start 93` when the phase is done.
+
+For every builder: Q54 (`open-questions.md`) settles this phase's open points; read it first.
+Rule ids are spec rules in `harness/spec/`; field and step names are those of
+`harness/HARNESS.md` ("A tribe in `given`", the steps, the reason codes). The game driver and
+its files in `tools/harness/`, the check configs and the `package.json` scripts `check` runs
+are protected: each change goes under For the owner's approval with its reason (WF-04); the
+simulator in `tools/simulator/` is not protected (Q44.1). Phase 02 and 03 Progress notes
+describe the engine, room, drivers, store and screen this phase extends (`createMatch`,
+`createStateFromGiven`, `tribeFromGiven`, `apply`, `endTurn`, `viewFor`, `handleRoomMessage`,
+`GAME_DRIVER.ts`, `startGameSession.ts`, `tribesForThen.ts`, `GameStore`, `GameScreen`).
+`SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` rise once in this phase (Q54.1), in the first item
+that changes the state's or a message's shape; later items keep the raised number. Order: 1, 2,
+3, 4, 5, 6, 7.1, 7.2. Every item is **large**; none is small.
+
+- [ ] **1 The morning, the rounds and the counts** (large). Covers T1.1, T1.2, T1.3, T2.1,
+  T3.1, T3.2, T3.3, TB4.1 to TB4.5, D5.1 (the free Idea). Scenarios: `turns.yaml` "In a summer
+  round each player receives 1 Idea in their morning", "In a winter round no Idea is received",
+  "A free Idea is lost when the player already holds one", "Action and Influence are counts
+  refilled each morning, not stock that adds up", "After the last player's turn the next round
+  begins with the first player"; `tribe.yaml` "The Action count is 1 for every unit", "The
+  Influence count rises with a Warrior and with a Leader", "The Influence count rises when the
+  tribe's Strength is higher than every other tribe's", "Equal highest Strength gives no extra
+  Influence". The morning (today in `endTurn.ts`) recomputes the counts (T5.12, TB4.5): the
+  Action count with `actionCountOf`, the Influence count (TB4.3: 1, +1 for a [Warrior], +1 for a
+  [Leader], +1 for 6 units, +1 for Strength in effect higher than every other tribe's; the
+  settlement, village, city and domestication lines come with 07, techs and hex upgrades with
+  05/06), takes the Strength in effect from the board's Strength (Q54.6), refills Action and
+  Influence, resets the moves, and in a summer round (odd round, T1.2) gives 1 Idea unless the
+  tribe holds one (TB1.3); an Idea into a full pool waits for item 3 (until then it is lost).
+  `createStateFromGiven`/`tribeFromGiven` compute the counts from what the given tribe holds
+  (HARNESS.md: computed values are not given; today `influenceCount` comes from the start),
+  with the given Strength in effect. `createMatch` runs the first player's morning (Q54.8). Put
+  the counts in one pure helper (for example `influenceCountOf`) that later phases extend.
+  First item to change the state: raise `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` here if the
+  state or view shape changes (Strength in effect). Game driver: `then` `action_count`,
+  `influence_count` may already be read; check `GIVEN_MATCH_SCHEMA.ts` and `tribesForThen.ts`.
+- [ ] **2 The tribe's tracks and the actions on them** (large). Covers TB1.1 to TB1.3, TB2.1,
+  TB3.1, TB5.1 to TB5.5, TB6.1 to TB6.3, A1.1, A1.2, A1.3, A1.5, SC1.1 (the victory points of
+  TB5.5). Scenarios: all of `tribe.yaml` not in item 1; `turns.yaml` "Actions can be taken in any
+  order and each result applies at once", "An action the player cannot pay for in full cannot
+  be taken", "A player cannot act in another player's turn", "Only the actions of the list can
+  be taken", "Counts that change in a turn take effect from the next morning", "The new count is
+  refilled from the next morning" (these two need item 1). New intents in `src/shared/` (schema,
+  `GameIntent`, `CLIENT_MESSAGE_SCHEMA`): `influence_to_craft` (-1 Influence, +1 craft, TB6.2),
+  `spend_experience` with `box` (1, 3, 5, 10; `EXPERIENCE_BOXES` exists) and an optional
+  `makeRoom` resource, `clear_marks` (-6 experience, needs a marked box, `box_marked` otherwise,
+  +1 victory point). One gain helper for every later gain: adds a resource to the pool within
+  the resource limit; with `make_room` naming a held resource it gives that one up first;
+  naming one not held is `pool_full`; given when the gain fits, it is ignored (Q54.3); an Idea
+  while holding one is lost (TB1.3). One helper each for Food (lost above the Food limit,
+  TB2.1), Health (never above the Health limit; the loss side is item 4/5), experience (0 to 10,
+  TB5.1), craft (at 5 it drops by 5 and gives 1 experience, TB6.3; kept 0 to 4). Boxes: 1 gives
+  Morale, 3 Production, 5 Strength +1 (board Strength; in effect from the next morning, Q54.6),
+  10 lowers upkeep (count of box-10 uses in the tribe, Q54.7) and +1 victory point; a marked box
+  is `box_marked`, too little experience `cannot_pay` (A1.5); a box is marked even when its gain
+  is lost to a full pool (scenario 2). The game driver needs the steps `influence_to_craft`,
+  `spend_experience` (`box`, `make_room`), `clear_marks`, and `then` `marked_boxes`,
+  `victory_points`, `upkeep_level` if missing (protected: list each change). `unknown_action`
+  for `raw` may already work (phase 02).
+- [ ] **3 The summer Idea meeting a full pool** (large). Covers TB1.2 (morning gains), D5.1,
+  T1.3. Q54.2: harness first, in its own `HARNESS:` commit: the pending kind `make_room` in
+  `HARNESS.md` (`given` `pending`, the steps) and `scenario-format.yaml`; a step `make_room`
+  with an optional `make_room` resource (left out: let the Idea go); a new scenario in
+  `turns.yaml`, for example "A summer Idea meeting a full pool waits for the player to make
+  room" (pool full, round 2 turn 2 ends, round 3 begins with `pending: { kind: make_room, by:
+  1 }`, the answer gives up a resource and the Idea is in the pool), plus one that a move while
+  it waits is `invalid_choice`; add both names to `required.yaml` under `turns` (phase "04",
+  protected: list it). Then the engine: a `pending` in the state (shared with item 5's
+  `lose_unit`: one union on `kind`), set by the morning, answered by the `make_room` intent;
+  while it waits, the player's other actions are `invalid_choice`, other players'
+  `not_your_turn`. The view shows the waiting choice to every player (V1.2: every action and its
+  result). Game driver: `given`/`then` `pending` and the step. Item 7.2 adds the screen for it.
+- [ ] **4 Upkeep and the end of the turn** (large). Covers T3.4, T5.1, T5.4 (as an empty step,
+  Q54.10), T5.5, T5.6, T5.9, T5.10, T5.12, T5.13, TB2.2, TB3.2, TB7.1 to TB7.4. Scenarios: all
+  of `upkeep.yaml`; `turns.yaml` "At the end of the turn upkeep is paid, then every unit eats 2
+  Food, and Food short costs Health", "Tapped units are untapped in the upkeep step", "The
+  Influence left at the end of the turn is noted". The upkeep level is computed from what the
+  tribe holds (TB7.1: units beyond 2 +2 each, [Warrior] +1, [Leader] +3, every 4 board Strength
+  +1, box 10 uses -1 each; settlements, traditions, ages, domestications, spirit guidance and
+  techs come with 06/07), kept from -5 to 16 (TB7.2), as one helper (`upkeepLevelOf`) used by
+  the state built from `given`, the end of the turn and the view (`upkeepLevel` in `TribeView`
+  exists; keep it computed, never stored stale). The cost (TB7.4) as a table constant. The end
+  of the turn runs the steps in order: T5.4 (nothing yet), T5.5 (pay Food as T5.13, Culture and
+  Opportunity: 1 Health per one not paid; untap all units), T5.6 (2 Food per unit counted at the
+  start of the step, Q54.5), T5.9 (note the Influence left: `unspentInfluence`), T5.10 (next
+  turn, round after the last seat; T6.1's game end comes with the age 6 deck). Resources gained
+  in these steps while the pool is full are lost (T5.1; none in this phase). Health losses go
+  through one helper that stops at 0 (Q54.4); item 5 makes 0 wait for the unit choice; until
+  then build the steps so that they can stop at any step and go on later (the state records the
+  next step to run). Reuse: `endTurn.ts` (the morning of item 1).
+- [ ] **5 Losing a unit when Health reaches 0** (large). Covers TB3.3, T5.11 (TB3.4 needs units'
+  creation, 05). Scenarios: `turns.yaml` "When Health reaches 0 at the end of the turn the
+  player chooses a unit to lose and Health becomes 6", "The unit chosen is removed and the next
+  turn begins", "A tribe keeps its last unit when Health reaches 0", "The unit to lose cannot be
+  chosen by another player". When Health reaches 0: with more than one unit, Health becomes 6
+  and `pending: { kind: lose_unit, by }` waits (the item 3 union); with one unit, Health becomes
+  6 and the steps go on. The `lose_unit` intent (`at`: one of the player's units, else
+  `no_such_unit`) removes the unit and runs the rest of the end of the turn from the recorded
+  step (Q54.4, Q54.5). Other players' actions while it waits: `not_your_turn`; the choosing
+  player's other actions: `invalid_choice`. No time limit (08). Phase 07's spirit guidance
+  (`traditions.yaml`) and phase 05's attacks will reuse the same choice mid-actions, so keep the
+  "Health reaches 0" helper independent of the end of the turn. Game driver: step `lose_unit`
+  with `at`, `then` `pending: none`.
+- [ ] **6 Bots, the simulator and the invariants** (large). Exit criterion: bots play 200
+  seeded rounds for 2, 3 and 4 players without breaking an invariant (Q54.12). The bot
+  (`src/bots/chooseRandomIntent.ts`, PlayerView in, intent out) also turns Influence into craft,
+  spends experience on an unmarked box it can pay for, clears marks, and answers its waiting
+  choices (`make_room` at random among held resources or none, `lose_unit` at random among its
+  units). The simulator (`tools/simulator/`) learns the new steps and their hostile versions
+  (a box already marked, a `make_room` not held, `lose_unit` by another seat or on a hex
+  without the player's unit, any action while another player's choice waits), and checks the
+  invariants `pool-within-limit`, `tracks-within-bounds`, `counts-not-negative`
+  (`harness/invariants.yaml`) after every action; add them to `MEASURED_INVARIANTS`. Report the
+  rounds played per player count; raise `SIMULATION_COUNTS` if phase-end mode plays fewer than
+  200 rounds per player count. Mind the budgets (`harness/budgets.yaml`): the end of the turn is
+  one accepted action and one write (DO-03); a waiting choice adds one action each.
+- [ ] **7.1 The placeholder boards** (large). Covers TB8.1, TB8.2 (Q54.11), UI2.3, UI2.4 and
+  UI2.6 in their placeholder form. The stats panel (`TribeStats.tsx`) becomes the tribe's board
+  with every TB8.1 value the view holds: Food and limit, Health and limit, the pool and its
+  limit, Action and Influence counts and what is left, Strength, the upkeep level and its cost,
+  experience and the marked boxes, craft, the units and which are tapped, the exhaustion
+  counters, the held cards with their discovered techs, the age and the unlocks, the home
+  terrain, the victory points. Every tribe's board can be opened (V1.1), for example by choosing
+  a tribe in the tribes list. The shared board (`TribesList.tsx`, `TurnBar.tsx`): every tribe's
+  Influence count, Strength and victory points side by side, the round with summer or winter,
+  whose turn it is, the card row (`CardRow.tsx`) and the 3 event cards. The upkeep cost shown
+  comes from the view (add it to `TribeView` if needed, FE-02: the client computes no rules).
+  Split components over ~150 lines (FE-07); real roles and names (FE-06, FE-10). Unit tests in
+  `GameScreen.test.tsx` against a fake host.
+- [ ] **7.2 The actions, the choices and the browser tests** (large). Controls on the game
+  screen for turning Influence into craft, spending experience on each box (with the resource to
+  give up when the pool is full), clearing the marks, the `make_room` choice of item 3 and the
+  `lose_unit` choice (choose one of your units, on the map or from a list), each shown only to
+  the player whose choice it is, while others see that a choice waits; rejection texts in
+  `REASON_TEXTS` for `box_marked` and `pool_full` (and `cannot_pay` worded for any cost).
+  Browser tests (`e2e/`, import `test` from `./test`, FE-14) for the boards and a unit lost at
+  Health 0 at 1280x720, 1920x1080 and 2560x1440 with screenshots, axe and no horizontal scroll;
+  run only these locally with `--workers=2` (FE-12), after stopping any old `wrangler dev`
+  (CF-06). The whole suite runs on GitHub.
+
+#### Finish
+
+Written by the finisher.
 
 ## Report
 

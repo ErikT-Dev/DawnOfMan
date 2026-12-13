@@ -34,7 +34,7 @@ The Status column is the one source of truth for each phase's status (`kit/proce
 | 01 | [Toolchain](phase-01-toolchain.md) | 1 Foundations | – | done |
 | 02 | [Thin slice](phase-02-thin-slice.md) | 1 Foundations | 01 | done |
 | 03 | [Map and setup](phase-03-map-and-setup.md) | 2 The rules | 02 | done |
-| 04 | [Turns and the tribe](phase-04-turns-and-the-tribe.md) | 2 The rules | 03 | approved |
+| 04 | [Turns and the tribe](phase-04-turns-and-the-tribe.md) | 2 The rules | 03 | in progress |
 | 05 | [Units, foraging and combat](phase-05-units-foraging-and-combat.md) | 2 The rules | 04 | approved |
 | 06 | [Discovery and ages](phase-06-discovery-and-ages.md) | 2 The rules | 05 | approved |
 | 07 | [Settlements, traditions, events and scoring](phase-07-settlements-traditions-events-and-scoring.md) | 2 The rules | 06 | approved |
