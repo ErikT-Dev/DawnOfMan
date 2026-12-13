@@ -247,6 +247,12 @@ that changes the state's or a message's shape; later items keep the raised numbe
 
 Written by the finisher.
 
+#### Helper log
+
+| Job | Minutes | Tokens | Tool calls | Result |
+|---|---|---|---|---|
+| Starter | 6 | 160,593 | 41 | done |
+
 ## Report
 
 Written by the releaser.
