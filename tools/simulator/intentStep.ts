@@ -1,0 +1,50 @@
+import type { GameIntent } from "../../src/shared/GameIntent.ts";
+import type { ActionMessageParts } from "./ActionMessageParts.ts";
+import { heldViewOf } from "./heldViewOf.ts";
+import type { SimulatedStep } from "./SimulatedStep.ts";
+import type { StepContext } from "./StepContext.ts";
+
+function describeIntent(intent: GameIntent): string {
+  switch (intent.type) {
+    case "move":
+      return `move ${intent.from} to ${intent.to}`;
+    case "scout":
+      return `scout from ${intent.unit} turning up ${intent.reveal.join(" and ")}${
+        intent.moveTo === undefined ? "" : ` moving to ${intent.moveTo}`
+      }`;
+    case "influence_to_craft":
+      return "influence_to_craft";
+    case "spend_experience":
+      return `spend_experience on box ${String(intent.box)}${
+        intent.makeRoom === undefined ? "" : ` giving up ${intent.makeRoom}`
+      }`;
+    case "clear_marks":
+      return "clear_marks";
+    case "make_room":
+      return `make_room${intent.makeRoom === undefined ? "" : ` giving up ${intent.makeRoom}`}`;
+    case "lose_unit":
+      return `lose_unit at ${intent.at}`;
+    case "end_turn":
+      return "end_turn";
+  }
+}
+
+export function intentStep(
+  context: StepContext,
+  parts: ActionMessageParts,
+  intent: GameIntent,
+  label: string,
+): SimulatedStep {
+  const raw = JSON.stringify({
+    ...intent,
+    protocolVersion: parts.protocolVersion,
+    token: parts.token,
+    actionId: `step-${String(context.stepNumber)}`,
+    stateVersion: heldViewOf(context, parts).stateVersion + parts.stateVersionShift,
+  });
+  return {
+    seat: parts.seat,
+    raw,
+    description: `seat ${String(parts.seat)} ${describeIntent(intent)}${label}`,
+  };
+}

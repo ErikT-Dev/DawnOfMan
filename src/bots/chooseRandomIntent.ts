@@ -1,10 +1,12 @@
 import type { GameIntent } from "../shared/GameIntent";
 import type { HexKey } from "../shared/HexKey";
-import type { LoseUnitIntent } from "../shared/LoseUnitIntent";
 import type { PlayerView } from "../shared/PlayerView";
 import type { ScoutIntent } from "../shared/ScoutIntent";
 import type { TribeView } from "../shared/TribeView";
 import type { UnitView } from "../shared/UnitView";
+import { answerWaitingChoice } from "./answerWaitingChoice";
+import { chooseTrackIntent } from "./chooseTrackIntent";
+import { pickOne } from "./pickOne";
 
 const AXIAL_DIRECTIONS = [
   [1, 0],
@@ -18,10 +20,7 @@ const AXIAL_DIRECTIONS = [
 const END_TURN_SHARE = 0.25;
 const SCOUT_SHARE = 0.5;
 const MOVE_AFTER_SCOUT_SHARE = 0.5;
-
-function pickOne<T>(choices: ReadonlyArray<T>, random: () => number): T | undefined {
-  return choices[Math.floor(random() * choices.length)];
-}
+const TRACK_BEFORE_END_SHARE = 0.5;
 
 function neighboursOfKind(
   at: HexKey,
@@ -65,26 +64,20 @@ function canPayForScout(tribe: TribeView | undefined): boolean {
   return tribe !== undefined && tribe.food >= 1 && tribe.influence >= 1;
 }
 
-function unitToLose(
-  view: PlayerView,
-  tribe: TribeView | undefined,
-  random: () => number,
-): LoseUnitIntent | undefined {
-  const isMyChoice =
-    view.waitingChoice?.kind === "lose_unit" && view.waitingChoice.by === view.seat;
-  const unit = isMyChoice ? pickOne(tribe?.units ?? [], random) : undefined;
-  return unit === undefined ? undefined : { type: "lose_unit", at: unit.at };
+function trackIntentOrEndTurn(tribe: TribeView | undefined, random: () => number): GameIntent {
+  const track = random() < TRACK_BEFORE_END_SHARE ? chooseTrackIntent(tribe, random) : undefined;
+  return track ?? { type: "end_turn" };
 }
 
 export function chooseRandomIntent(view: PlayerView, random: () => number): GameIntent {
   const tribe = ownTribe(view);
-  const loss = unitToLose(view, tribe, random);
-  if (loss !== undefined) {
-    return loss;
+  const answer = answerWaitingChoice(view, tribe, random);
+  if (answer !== undefined) {
+    return answer;
   }
   const unit = pickOne(unmovedUnits(tribe), random);
   if (unit === undefined || random() < END_TURN_SHARE) {
-    return { type: "end_turn" };
+    return trackIntentOrEndTurn(tribe, random);
   }
   const scout =
     random() < SCOUT_SHARE && canPayForScout(tribe) ? scoutFrom(unit, view, random) : undefined;

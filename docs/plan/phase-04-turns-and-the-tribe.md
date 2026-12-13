@@ -117,6 +117,11 @@ Written by the helpers.
   can be opened (V1.1). Shows up in item 7.1.
 - Q54.12: the 200 rounds of the exit criterion are counted over the simulator's phase-end
   matches per player count. Shows up in item 6.
+- Q55: the bots spend Influence and experience and clear marks when they would end their turn,
+  and answer both waiting choices; the simulator counts completed rounds and fails the phase-end
+  run below 200 per player count; four new hostile steps for the board and the choices (an
+  action while another player's choice waits is the existing out-of-turn step). Options: a
+  share of every step for the board actions; the rounds only in the report. Shows up in item 6.
 
 ## Waiting for the owner
 
@@ -328,7 +333,7 @@ that changes the state's or a message's shape; later items keep the raised numbe
   an attack or a price in Health: with `endOfTurnStepsLeft` null, `answerLoseUnit` only removes
   the unit. Item 7.2 shows the choice from `view.waitingChoice` (`kind: "lose_unit"`) and sends
   `{ type: "lose_unit", at }`; `pendingIntentText` already reads "Choosing the unit to lose.".
-- [ ] **6 Bots, the simulator and the invariants** (large). Exit criterion: bots play 200
+- [x] **6 Bots, the simulator and the invariants** (large). Exit criterion: bots play 200
   seeded rounds for 2, 3 and 4 players without breaking an invariant (Q54.12). The bot
   (`src/bots/chooseRandomIntent.ts`, PlayerView in, intent out) also turns Influence into craft,
   spends experience on an unmarked box it can pay for, clears marks, and answers its waiting
@@ -341,6 +346,23 @@ that changes the state's or a message's shape; later items keep the raised numbe
   rounds played per player count; raise `SIMULATION_COUNTS` if phase-end mode plays fewer than
   200 rounds per player count. Mind the budgets (`harness/budgets.yaml`): the end of the turn is
   one accepted action and one write (DO-03); a waiting choice adds one action each.
+  Done (2026-12-13): no invariant broken. Rounds completed at phase end (40 matches of 200 steps
+  each): 2505 (2 players), 1408 (3), 1141 (4); in `npm run check` (10 matches): 592, 355, 276;
+  `SIMULATION_COUNTS` stays. The bot (Q55.1) answers `make_room` (a random held resource or
+  none, `answerWaitingChoice.ts`) and `lose_unit`, and when it would end its turn takes, half of
+  the time, one board action it can pay for (`chooseTrackIntent.ts`: `influence_to_craft`,
+  `spend_experience` on an unmarked box, with a held resource given up when the pool is full,
+  `clear_marks` at 6 experience). The simulator checks `pool-within-limit`,
+  `tracks-within-bounds`, `counts-not-negative` (`findTribeProblems.ts`, in
+  `MEASURED_INVARIANTS`), counts completed rounds per match and, at phase end, reports a problem
+  below `phaseEndRoundsPerPlayerCount` (200) per player count (Q55.2); the report's table gains
+  a "Rounds completed" column. Hostile kinds `box_already_marked`, `make_room_not_held`,
+  `lose_unit_by_other_seat`, `lose_unit_without_unit` (`CHOICE_STEP_KINDS`,
+  `choiceHostileStep.ts`, Q55.3); an action while another player's choice waits is the existing
+  `out_of_turn`. Budgets unchanged (2 rows per action). Differs from the phase file: nothing;
+  no protected file changed. For later items: the bots now build experience, marked boxes and
+  craft, so item 7's screens can be checked against simulated boards; the phase-end simulator
+  takes about 200 s.
 - [ ] **7.1 The placeholder boards** (large). Covers TB8.1, TB8.2 (Q54.11), UI2.3, UI2.4 and
   UI2.6 in their placeholder form. The stats panel (`TribeStats.tsx`) becomes the tribe's board
   with every TB8.1 value the view holds: Food and limit, Health and limit, the pool and its

@@ -1713,3 +1713,32 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `harness/scenario-format.yaml`, `harness/scenarios/turns.yaml`, `harness/required.yaml`
   (item 3), `src/rules/`, `src/shared/`, `src/bots/`, `src/client/`, `tools/harness/`,
   `tools/simulator/`.
+
+## Q55. The bots' new choices, the simulator's hostile steps and the rounds (phase 04, item 6)
+
+- **From:** the builder of phase 04 item 6 (2026-12-13).
+- **Questions and solutions:**
+  1. **When the bot uses its board.** When it would end its turn (no unit left to move, or a
+     quarter of the time), the bot first, half of the time, takes one board action it can pay
+     for: Influence into craft, experience on an unmarked box it holds enough experience for
+     (giving up a random held resource when its pool is full), or clearing the marks with 6
+     experience. Bots import only `shared/` (AR-01), so the clearing cost of 6 is written in the
+     bot, as scouting's costs already are. Options: a fixed share of every step (bots would
+     spend their Influence before scouting).
+  2. **Rounds counted.** A match counts the rounds it completed (the round it ended in, less
+     one). At phase end the simulator reports a problem for a player count whose matches
+     completed fewer than 200 rounds (`phaseEndRoundsPerPlayerCount`), so the exit criterion is
+     checked, not only reported. Options: only the report's table.
+  3. **The hostile steps of the choices.** Four new hostile kinds: a box already marked
+     (`box_marked`), `make_room` giving up a resource not held (`pool_full` while a gain waits,
+     `invalid_choice` otherwise), `lose_unit` sent by another seat (`not_your_turn`) and
+     `lose_unit` on a hex without the player's unit (`no_such_unit` while the choice waits,
+     `invalid_choice` otherwise). A kind with nothing to aim at (no marked box, every resource
+     held) plays a normal step, as a repeated action id with no earlier message does. "Any
+     action while another player's choice waits" is the existing out-of-turn step: a choice
+     waits only for the player whose turn it is. Options: a separate kind sent only while a
+     choice waits.
+  4. **Health 0 in `tracks-within-bounds`.** The check accepts Health 0 only while that tribe's
+     `lose_unit` choice waits, as the invariant says; the engine sets Health to 6 as soon as it
+     reaches 0 (Q54.4), so the simulator does not meet 0 today.
+- **Where:** phase 04 Progress item 6; `src/bots/`, `tools/simulator/`.

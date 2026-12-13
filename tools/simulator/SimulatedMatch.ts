@@ -3,6 +3,7 @@ import type { MatchFailure } from "./MatchFailure.ts";
 export type SimulatedMatch = {
   readonly failures: ReadonlyArray<MatchFailure>;
   readonly steps: number;
+  readonly roundsCompleted: number;
   readonly accepted: number;
   readonly rejected: number;
   readonly messagesSent: number;

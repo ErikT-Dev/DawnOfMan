@@ -1,0 +1,6 @@
+export const CHOICE_STEP_KINDS = [
+  "box_already_marked",
+  "make_room_not_held",
+  "lose_unit_by_other_seat",
+  "lose_unit_without_unit",
+] as const;

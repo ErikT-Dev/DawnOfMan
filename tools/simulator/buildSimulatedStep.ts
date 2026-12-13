@@ -1,61 +1,23 @@
 import { chooseRandomIntent } from "../../src/bots/chooseRandomIntent.ts";
-import type { GameIntent } from "../../src/shared/GameIntent.ts";
 import { PROTOCOL_VERSION } from "../../src/shared/PROTOCOL_VERSION.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
+import type { ActionMessageParts } from "./ActionMessageParts.ts";
+import { CHOICE_STEP_KINDS } from "./CHOICE_STEP_KINDS.ts";
+import { choiceHostileStep } from "./choiceHostileStep.ts";
+import type { ChoiceStepKind } from "./ChoiceStepKind.ts";
+import { heldViewOf } from "./heldViewOf.ts";
+import { intentStep } from "./intentStep.ts";
 import type { SimulatedStep } from "./SimulatedStep.ts";
 import type { SimulatedStepKind } from "./SimulatedStepKind.ts";
 import type { StepContext } from "./StepContext.ts";
 
-type ActionMessageParts = {
-  readonly seat: Seat;
-  readonly token: string;
-  readonly protocolVersion: number;
-  readonly stateVersionShift: number;
-};
-
-function describeIntent(intent: GameIntent): string {
-  switch (intent.type) {
-    case "move":
-      return `move ${intent.from} to ${intent.to}`;
-    case "scout":
-      return `scout from ${intent.unit} turning up ${intent.reveal.join(" and ")}${
-        intent.moveTo === undefined ? "" : ` moving to ${intent.moveTo}`
-      }`;
-    case "influence_to_craft":
-      return "influence_to_craft";
-    case "spend_experience":
-      return `spend_experience on box ${String(intent.box)}${
-        intent.makeRoom === undefined ? "" : ` giving up ${intent.makeRoom}`
-      }`;
-    case "clear_marks":
-      return "clear_marks";
-    case "make_room":
-      return `make_room${intent.makeRoom === undefined ? "" : ` giving up ${intent.makeRoom}`}`;
-    case "lose_unit":
-      return `lose_unit at ${intent.at}`;
-    case "end_turn":
-      return "end_turn";
-  }
-}
-
 function actionStep(context: StepContext, parts: ActionMessageParts, label: string): SimulatedStep {
-  const view = context.heldViews.get(parts.seat);
-  if (view === undefined) {
-    throw new Error(`seat ${String(parts.seat)} holds no view`);
-  }
-  const intent = chooseRandomIntent(view, context.rng);
-  const raw = JSON.stringify({
-    ...intent,
-    protocolVersion: parts.protocolVersion,
-    token: parts.token,
-    actionId: `step-${String(context.stepNumber)}`,
-    stateVersion: view.stateVersion + parts.stateVersionShift,
-  });
-  return {
-    seat: parts.seat,
-    raw,
-    description: `seat ${String(parts.seat)} ${describeIntent(intent)}${label}`,
-  };
+  return intentStep(
+    context,
+    parts,
+    chooseRandomIntent(heldViewOf(context, parts), context.rng),
+    label,
+  );
 }
 
 function otherSeat(context: StepContext): Seat {
@@ -72,7 +34,22 @@ function partsFor(context: StepContext, seat: Seat): ActionMessageParts {
   };
 }
 
-function hostileStep(context: StepContext, kind: SimulatedStepKind): SimulatedStep {
+function isChoiceStepKind(kind: SimulatedStepKind): kind is ChoiceStepKind {
+  return CHOICE_STEP_KINDS.some((choiceKind) => choiceKind === kind);
+}
+
+function choiceStep(context: StepContext, kind: ChoiceStepKind): SimulatedStep {
+  const turn = partsFor(context, context.turn);
+  return (
+    choiceHostileStep(context, kind, turn, partsFor(context, otherSeat(context))) ??
+    actionStep(context, turn, "")
+  );
+}
+
+function hostileStep(
+  context: StepContext,
+  kind: Exclude<SimulatedStepKind, ChoiceStepKind>,
+): SimulatedStep {
   const turn = partsFor(context, context.turn);
   switch (kind) {
     case "out_of_turn":
@@ -115,7 +92,8 @@ export function buildSimulatedStep(
   context: StepContext,
   kind: SimulatedStepKind | "normal",
 ): SimulatedStep {
-  return kind === "normal"
-    ? actionStep(context, partsFor(context, context.turn), "")
-    : hostileStep(context, kind);
+  if (kind === "normal") {
+    return actionStep(context, partsFor(context, context.turn), "");
+  }
+  return isChoiceStepKind(kind) ? choiceStep(context, kind) : hostileStep(context, kind);
 }

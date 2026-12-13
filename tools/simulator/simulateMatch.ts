@@ -134,6 +134,7 @@ export function simulateMatch(options: SimulationOptions): SimulatedMatch {
   return {
     failures: options.shouldCheckInvariants ? failures : [],
     steps: run.stepLog.length,
+    roundsCompleted: run.memory.room.state.round - 1,
     accepted: run.memory.actionCount,
     rejected: run.rejected,
     messagesSent: run.stepLog.length,
