@@ -8,6 +8,7 @@ import { REJECTED_MESSAGE_SCHEMA } from "./REJECTED_MESSAGE_SCHEMA";
 import { SEATS } from "./SEATS";
 import type { ServerMessage } from "./ServerMessage";
 import { TRIBE_VIEW_SCHEMA } from "./TRIBE_VIEW_SCHEMA";
+import { WAITING_CHOICE_SCHEMA } from "./WAITING_CHOICE_SCHEMA";
 
 const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
 
@@ -36,6 +37,7 @@ const PLAYER_VIEW_SCHEMA = v.object({
   decksLeft: v.array(COUNT_SCHEMA),
   events: v.array(v.picklist(EVENT_CARDS)),
   eventDeckLeft: COUNT_SCHEMA,
+  waitingChoice: WAITING_CHOICE_SCHEMA,
 });
 
 export const SERVER_MESSAGE_SCHEMA: v.GenericSchema<unknown, ServerMessage> = v.variant("type", [

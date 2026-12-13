@@ -28,6 +28,7 @@ function openInformation(room: RoomMatch, seat: Seat, stateVersion: number): unk
     decksLeft: state.decks.map((deck) => deck.length),
     events: state.events,
     eventDeckLeft: state.eventDeck.length,
+    waitingChoice: state.waitingChoice,
   };
 }
 

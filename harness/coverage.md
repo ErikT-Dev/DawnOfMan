@@ -57,7 +57,7 @@ it by hand.
 |---|---|---|
 | T1.1 | first-path (1), messages (1), setup (1), turns (1) | Covered |
 | T1.2 | turns (2) | Covered |
-| T1.3 | turns (2) | Covered |
+| T1.3 | turns (3) | Covered |
 | T1.4 | events (1) | Covered |
 | T2.1 | setup (1) | Covered |
 | T3.1 | turns (1) | Covered |
@@ -83,7 +83,7 @@ it by hand.
 | Rule | Scenarios | Status |
 |---|---|---|
 | TB1.1 | tribe (1) | Covered |
-| TB1.2 | tribe (3) | Covered |
+| TB1.2 | tribe (3), turns (5) | Covered |
 | TB1.3 | scoring (1), turns (1) | Covered |
 | TB1.4 | techs (1), traditions (1) | Covered |
 | TB2.1 | foraging (1) | Covered |
@@ -227,7 +227,7 @@ it by hand.
 | D3.2 | discovery (2), techs (1) | Covered |
 | D3.3 | discovery (1) | Covered |
 | D4.1 | actions (1), discovery (6) | Covered |
-| D5.1 | scoring (1), turns (2) | Covered |
+| D5.1 | scoring (1), turns (5) | Covered |
 | D5.2 | actions (1), discovery (6) | Covered |
 | D5.3 | discovery (1) | Covered |
 | D5.5 | discovery (3) | Covered |
@@ -512,7 +512,7 @@ it by hand.
 ## Summary
 
 - Rules: 389
-- Scenarios: 777
+- Scenarios: 782
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none

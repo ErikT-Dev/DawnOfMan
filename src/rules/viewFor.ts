@@ -27,5 +27,6 @@ export function viewFor(state: GameState, seat: Seat, stateVersion: number): Pla
     decksLeft: state.decks.map((deck) => deck.length),
     events: [...state.events],
     eventDeckLeft: state.eventDeck.length,
+    waitingChoice: state.waitingChoice,
   };
 }

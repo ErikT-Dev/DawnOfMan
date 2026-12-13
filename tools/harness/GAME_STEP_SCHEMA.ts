@@ -10,6 +10,7 @@ export const GAME_STEP_SCHEMA = v.object({
     "influence_to_craft",
     "spend_experience",
     "clear_marks",
+    "make_room",
     "end_turn",
     "resync",
   ]),

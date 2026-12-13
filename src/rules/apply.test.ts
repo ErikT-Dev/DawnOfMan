@@ -122,7 +122,7 @@ describe("apply an end of turn", () => {
     expect([next.round, next.turn]).toEqual([2, 1]);
   });
 
-  it("lets the summer Idea go when the pool is full", () => {
+  it("waits for the player to make room when the summer Idea meets a full pool", () => {
     const full = { Production: 3, Skill: 3 };
     const state = createStateFromGiven({
       round: 2,
@@ -130,7 +130,16 @@ describe("apply an end of turn", () => {
       hexes: MAP,
       tribes: { 1: { ...TWO_HUMANS_EACH[1], resources: full }, 2: TWO_HUMANS_EACH[2] },
     });
-    expect(endedTurn(state).tribes[0]?.resources).toMatchObject({ ...full, Idea: 0 });
+    const morning = endedTurn(state);
+    expect(morning.waitingChoice).toEqual({ kind: "make_room", by: 1, resource: "Idea" });
+    expect(morning.tribes[0]?.resources).toMatchObject({ ...full, Idea: 0 });
+  });
+
+  it("rejects making room when no choice waits", () => {
+    expect(apply(stateWith(), { type: "make_room", by: 1, makeRoom: "Production" })).toEqual({
+      ok: false,
+      error: "invalid_choice",
+    });
   });
 
   it("counts 1 Influence more for a Warrior, a Leader and 6 units", () => {

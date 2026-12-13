@@ -1,16 +1,13 @@
+import type { WaitingChoice } from "../shared/WaitingChoice";
 import { actionCountOf } from "./actionCountOf";
 import { gainResource } from "./gainResource";
 import type { GameState } from "./GameState";
 import { influenceCountOf } from "./influenceCountOf";
+import { resourcesHeldCount } from "./resourcesHeldCount";
 import type { Tribe } from "./Tribe";
 
 function isSummerRound(round: number): boolean {
   return round % 2 === 1;
-}
-
-function withSummerIdea(tribe: Tribe): Tribe {
-  const gained = gainResource(tribe, "Idea", undefined);
-  return gained.ok ? gained.value : tribe;
 }
 
 function refilled(tribe: Tribe, tribes: ReadonlyArray<Tribe>): Tribe {
@@ -26,18 +23,32 @@ function refilled(tribe: Tribe, tribes: ReadonlyArray<Tribe>): Tribe {
   };
 }
 
+function isIdeaMeetingFullPool(tribe: Tribe): boolean {
+  return tribe.resources.Idea === 0 && resourcesHeldCount(tribe.resources) >= tribe.resourceLimit;
+}
+
+function withSummerIdea(state: GameState, tribe: Tribe): GameState {
+  if (isIdeaMeetingFullPool(tribe)) {
+    const choice: WaitingChoice = { kind: "make_room", by: tribe.seat, resource: "Idea" };
+    return { ...state, waitingChoice: choice };
+  }
+  const gained = gainResource(tribe, "Idea", undefined);
+  const tribes = state.tribes.map((candidate) =>
+    candidate.seat === tribe.seat && gained.ok ? gained.value : candidate,
+  );
+  return { ...state, tribes };
+}
+
 export function beginMorning(state: GameState): GameState {
-  const tribes = state.tribes.map((tribe) =>
+  const strengthUpdated = state.tribes.map((tribe) =>
     tribe.seat === state.turn ? { ...tribe, strengthInEffect: tribe.strength } : tribe,
   );
-  return {
-    ...state,
-    tribes: tribes.map((tribe) => {
-      if (tribe.seat !== state.turn) {
-        return tribe;
-      }
-      const morningTribe = refilled(tribe, tribes);
-      return isSummerRound(state.round) ? withSummerIdea(morningTribe) : morningTribe;
-    }),
-  };
+  const tribes = strengthUpdated.map((tribe) =>
+    tribe.seat === state.turn ? refilled(tribe, strengthUpdated) : tribe,
+  );
+  const morningTribe = tribes.find((tribe) => tribe.seat === state.turn);
+  const refilledState = { ...state, tribes };
+  return isSummerRound(state.round) && morningTribe !== undefined
+    ? withSummerIdea(refilledState, morningTribe)
+    : refilledState;
 }

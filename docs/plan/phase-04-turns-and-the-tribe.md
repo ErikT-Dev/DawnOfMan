@@ -85,6 +85,10 @@ Written by the helpers.
   waiting through the actions. Shows up in item 3.
 - Item 3, protected (WF-04): `harness/required.yaml` gains the five new `turns.yaml` scenarios of
   Q54.2 under `turns` (phase 04).
+- Item 3, protected (WF-04): the game driver learns the step `make_room` (with an optional
+  `make_room`) and `then` `pending` (`GAME_DRIVER.ts`, `GAME_STEP_SCHEMA.ts`,
+  `clientMessageForStep.ts`, `startGameSession.ts`). It does not read `given` `pending` yet: no
+  scenario gives one, so a scenario that does is reported as not handled.
 - Q54.3: `make_room` sent when the gain fits in the pool is ignored. Options: `invalid_choice`.
   Shows up in item 2.
 - Q54.4: Health stops at 0; the rest of that loss is not carried over, and Health becomes 6 while
@@ -206,7 +210,7 @@ that changes the state's or a message's shape; later items keep the raised numbe
   For later items: item 3 replaces `withSummerIdea` in `beginMorning.ts` (it calls `gainResource`
   with no `makeRoom`); item 4 reuses `upkeepLevelOf` and adds the cost table; every gain of a
   resource, craft or experience goes through the three gain helpers.
-- [ ] **3 The summer Idea meeting a full pool** (large). Covers TB1.2 (morning gains), D5.1,
+- [x] **3 The summer Idea meeting a full pool** (large). Covers TB1.2 (morning gains), D5.1,
   T1.3. Q54.2: harness first, in its own `HARNESS:` commit: the pending kind `make_room` in
   `HARNESS.md` (`given` `pending`, the steps) and `scenario-format.yaml`; a step `make_room`
   with an optional `make_room` resource (left out: let the Idea go); a new scenario in
@@ -219,6 +223,25 @@ that changes the state's or a message's shape; later items keep the raised numbe
   while it waits, the player's other actions are `invalid_choice`, other players'
   `not_your_turn`. The view shows the waiting choice to every player (V1.2: every action and its
   result). Game driver: `given`/`then` `pending` and the step. Item 7.2 adds the screen for it.
+  Done (2026-12-13): the five new `turns.yaml` scenarios pass (the choice waits, giving up a
+  resource, letting the Idea go, another action while it waits is `invalid_choice`, giving up a
+  resource not held is `pool_full`). The state and the view hold `waitingChoice: WaitingChoice |
+  null` (`src/shared/WaitingChoice.ts`, a union on `kind`, now only `make_room` with `by` and
+  the `resource` waiting; `WAITING_CHOICE_SCHEMA` reads it in the saved state and the view). The
+  morning (`withSummerIdea` in `beginMorning.ts`) sets it when the tribe holds no Idea and its
+  pool is full. `apply` answers a waiting choice before anything else: the `make_room` intent
+  (`MakeRoomIntent`, optional `makeRoom`) goes to `answerMakeRoom`, which gains the resource
+  through `gainResource` and clears the choice; any other intent of that player is
+  `invalid_choice`; `make_room` with no choice waiting is `invalid_choice`. Other players get
+  `not_your_turn` from the turn check, which comes first. Differs from the phase file: the
+  state's field is `waitingChoice`, not `pending` (the client already has pending actions);
+  the driver reads `then` `pending` but not `given` `pending` (no scenario gives one); the bot
+  does not answer the choice yet (item 6; its pools never fill today).
+  For later items: item 5 adds `{ kind: "lose_unit"; by }` to `WaitingChoice` and its schema,
+  and turns `applyWhileChoiceWaits` in `apply.ts` into a switch on the choice's kind (a choice
+  by a player whose turn it is not, such as `escape`, will need the turn check moved after it).
+  Item 6's bot answers `make_room` from `view.waitingChoice`. Item 7.2 shows the choice from
+  the view's `waitingChoice`.
 - [ ] **4 Upkeep and the end of the turn** (large). Covers T3.4, T5.1, T5.4 (as an empty step,
   Q54.10), T5.5, T5.6, T5.9, T5.10, T5.12, T5.13, TB2.2, TB3.2, TB7.1 to TB7.4. Scenarios: all
   of `upkeep.yaml`; `turns.yaml` "At the end of the turn upkeep is paid, then every unit eats 2

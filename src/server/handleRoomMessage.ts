@@ -46,6 +46,7 @@ export function handleRoomMessage(
     case "influence_to_craft":
     case "spend_experience":
     case "clear_marks":
+    case "make_room":
     case "end_turn":
       return handleActionMessage(room, player, message);
   }

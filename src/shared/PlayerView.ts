@@ -2,6 +2,7 @@ import type { EventCard } from "./EventCard";
 import type { HexView } from "./HexView";
 import type { Seat } from "./Seat";
 import type { TribeView } from "./TribeView";
+import type { WaitingChoice } from "./WaitingChoice";
 
 export type PlayerView = {
   readonly seat: Seat;
@@ -17,4 +18,5 @@ export type PlayerView = {
   readonly decksLeft: ReadonlyArray<number>;
   readonly events: ReadonlyArray<EventCard>;
   readonly eventDeckLeft: number;
+  readonly waitingChoice: WaitingChoice | null;
 };

@@ -9,6 +9,7 @@ import type { MapHex } from "../../src/rules/MapHex.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
+import type { WaitingChoice } from "../../src/shared/WaitingChoice.ts";
 import type { ServerMessage } from "../../src/shared/ServerMessage.ts";
 import { decksForThen } from "./decksForThen.ts";
 import { clientMessageForStep } from "./clientMessageForStep.ts";
@@ -40,6 +41,10 @@ function mapHexForThen(hex: MapHex): Readonly<Record<string, unknown>> {
   return { at: hex.at, face_down: !hex.isFaceUp, hex: hex.hex, land: hex.land, forage: hex.forage };
 }
 
+function pendingForThen(choice: WaitingChoice | null): unknown {
+  return choice === null ? "none" : { kind: choice.kind, by: choice.by };
+}
+
 function readMatchThen(
   room: RoomMatch,
   views: ReadonlyMap<number, PlayerView>,
@@ -51,6 +56,8 @@ function readMatchThen(
       return room.state.round;
     case "turn":
       return room.state.turn;
+    case "pending":
+      return pendingForThen(room.state.waitingChoice);
     case "tribes":
       return tribesForThen(room.state.tribes.map(tribeViewOf), expected);
     case "hexes":

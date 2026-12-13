@@ -2,6 +2,7 @@ import * as v from "valibot";
 import { ACTION_ID_SCHEMA } from "./ACTION_ID_SCHEMA";
 import type { ClientMessage } from "./ClientMessage";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
+import { MAKE_ROOM_INTENT_ENTRIES } from "./MAKE_ROOM_INTENT_ENTRIES";
 import { SCOUT_INTENT_ENTRIES } from "./SCOUT_INTENT_ENTRIES";
 import { SESSION_TOKEN_ENTRY } from "./SESSION_TOKEN_ENTRY";
 import { SPEND_EXPERIENCE_INTENT_ENTRIES } from "./SPEND_EXPERIENCE_INTENT_ENTRIES";
@@ -28,6 +29,7 @@ export const CLIENT_MESSAGE_SCHEMA: v.GenericSchema<unknown, ClientMessage> = v.
   v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("influence_to_craft") }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...SPEND_EXPERIENCE_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("clear_marks") }),
+  v.object({ ...ACTION_ENVELOPE_ENTRIES, ...MAKE_ROOM_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("end_turn") }),
   v.object({ ...ENVELOPE_ENTRIES, type: v.literal("resync") }),
   v.object({ ...ENVELOPE_ENTRIES, type: v.literal("send_chat"), text: v.string() }),

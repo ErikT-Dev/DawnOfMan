@@ -53,5 +53,6 @@ export function createStateFromGiven(given: GivenMatch): GameState {
     hexes: given.hexes?.map(mapHexFrom) ?? start.hexes,
     tribes,
     ...cardsFromGiven(start, given, tribes),
+    waitingChoice: null,
   };
 }

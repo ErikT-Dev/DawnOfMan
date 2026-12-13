@@ -16,6 +16,7 @@ const VIEW = {
   ],
   tribes: [sampleTribe(1, ["0,0"], { action: 1 }), sampleTribe(2, [])],
   ...sampleCardsView(),
+  waitingChoice: { kind: "make_room", by: 2, resource: "Idea" },
 };
 
 function parse(message: unknown): ReturnType<typeof parseServerMessage> {

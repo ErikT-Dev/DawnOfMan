@@ -12,6 +12,8 @@ export function pendingIntentText(intent: GameIntent): string {
       return "Spending experience.";
     case "clear_marks":
       return "Clearing the marks.";
+    case "make_room":
+      return "Making room.";
     case "end_turn":
       return "Ending the turn.";
     default: {

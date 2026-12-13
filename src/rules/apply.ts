@@ -1,5 +1,7 @@
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
+import type { WaitingChoice } from "../shared/WaitingChoice";
+import { answerMakeRoom } from "./answerMakeRoom";
 import { clearMarks } from "./clearMarks";
 import { endTurn } from "./endTurn";
 import type { GameAction } from "./GameAction";
@@ -9,9 +11,22 @@ import { scoutHexes } from "./scoutHexes";
 import { spendExperience } from "./spendExperience";
 import { turnInfluenceIntoCraft } from "./turnInfluenceIntoCraft";
 
+function applyWhileChoiceWaits(
+  state: GameState,
+  choice: WaitingChoice,
+  action: GameAction,
+): Result<GameState, ReasonCode> {
+  return action.type === "make_room"
+    ? answerMakeRoom(state, choice, action)
+    : { ok: false, error: "invalid_choice" };
+}
+
 export function apply(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
   if (action.by !== state.turn) {
     return { ok: false, error: "not_your_turn" };
+  }
+  if (state.waitingChoice !== null) {
+    return applyWhileChoiceWaits(state, state.waitingChoice, action);
   }
   switch (action.type) {
     case "move":
@@ -24,6 +39,8 @@ export function apply(state: GameState, action: GameAction): Result<GameState, R
       return spendExperience(state, action);
     case "clear_marks":
       return clearMarks(state, action);
+    case "make_room":
+      return { ok: false, error: "invalid_choice" };
     case "end_turn":
       return { ok: true, value: endTurn(state) };
   }

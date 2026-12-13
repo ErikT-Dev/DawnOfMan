@@ -46,6 +46,11 @@ function intentOf(message: ActionMessage): GameIntent {
       };
     case "clear_marks":
       return { type: "clear_marks" };
+    case "make_room":
+      return {
+        type: "make_room",
+        ...(message.makeRoom === undefined ? {} : { makeRoom: message.makeRoom }),
+      };
     case "end_turn":
       return { type: "end_turn" };
   }

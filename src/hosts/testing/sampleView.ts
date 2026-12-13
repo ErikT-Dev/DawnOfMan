@@ -14,5 +14,6 @@ export function sampleView(stateVersion: number): PlayerView {
     ],
     tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, [])],
     ...sampleCardsView(),
+    waitingChoice: null,
   };
 }

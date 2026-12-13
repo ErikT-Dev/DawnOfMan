@@ -1,5 +1,6 @@
 import type { EventCard } from "../shared/EventCard";
 import type { Seat } from "../shared/Seat";
+import type { WaitingChoice } from "../shared/WaitingChoice";
 import type { MapHex } from "./MapHex";
 import type { Tribe } from "./Tribe";
 
@@ -15,4 +16,5 @@ export type GameState = {
   readonly cardsTaken: number;
   readonly events: ReadonlyArray<EventCard>;
   readonly eventDeck: ReadonlyArray<EventCard>;
+  readonly waitingChoice: WaitingChoice | null;
 };
