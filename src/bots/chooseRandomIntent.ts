@@ -1,5 +1,6 @@
 import type { GameIntent } from "../shared/GameIntent";
 import type { HexKey } from "../shared/HexKey";
+import type { LoseUnitIntent } from "../shared/LoseUnitIntent";
 import type { PlayerView } from "../shared/PlayerView";
 import type { ScoutIntent } from "../shared/ScoutIntent";
 import type { TribeView } from "../shared/TribeView";
@@ -64,8 +65,23 @@ function canPayForScout(tribe: TribeView | undefined): boolean {
   return tribe !== undefined && tribe.food >= 1 && tribe.influence >= 1;
 }
 
+function unitToLose(
+  view: PlayerView,
+  tribe: TribeView | undefined,
+  random: () => number,
+): LoseUnitIntent | undefined {
+  const isMyChoice =
+    view.waitingChoice?.kind === "lose_unit" && view.waitingChoice.by === view.seat;
+  const unit = isMyChoice ? pickOne(tribe?.units ?? [], random) : undefined;
+  return unit === undefined ? undefined : { type: "lose_unit", at: unit.at };
+}
+
 export function chooseRandomIntent(view: PlayerView, random: () => number): GameIntent {
   const tribe = ownTribe(view);
+  const loss = unitToLose(view, tribe, random);
+  if (loss !== undefined) {
+    return loss;
+  }
   const unit = pickOne(unmovedUnits(tribe), random);
   if (unit === undefined || random() < END_TURN_SHARE) {
     return { type: "end_turn" };

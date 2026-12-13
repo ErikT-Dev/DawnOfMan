@@ -10,5 +10,6 @@ export const WAITING_CHOICE_SCHEMA: v.GenericSchema<unknown, WaitingChoice | nul
       by: v.picklist(SEATS),
       resource: v.picklist(RESOURCES),
     }),
+    v.object({ kind: v.literal("lose_unit"), by: v.picklist(SEATS) }),
   ]),
 );

@@ -31,6 +31,8 @@ function describeIntent(intent: GameIntent): string {
       return "clear_marks";
     case "make_room":
       return `make_room${intent.makeRoom === undefined ? "" : ` giving up ${intent.makeRoom}`}`;
+    case "lose_unit":
+      return `lose_unit at ${intent.at}`;
     case "end_turn":
       return "end_turn";
   }

@@ -38,6 +38,7 @@ describe("parseClientMessage", () => {
       { ...ACTION_ENVELOPE, type: "spend_experience", box: 3 },
       { ...ACTION_ENVELOPE, type: "spend_experience", box: 1, makeRoom: "Skill" },
       { ...ACTION_ENVELOPE, type: "clear_marks" },
+      { ...ACTION_ENVELOPE, type: "lose_unit", at: "-1,0" },
     ];
     expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
   });

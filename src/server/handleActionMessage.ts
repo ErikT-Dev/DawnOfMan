@@ -51,6 +51,8 @@ function intentOf(message: ActionMessage): GameIntent {
         type: "make_room",
         ...(message.makeRoom === undefined ? {} : { makeRoom: message.makeRoom }),
       };
+    case "lose_unit":
+      return { type: "lose_unit", at: message.at };
     case "end_turn":
       return { type: "end_turn" };
   }

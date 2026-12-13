@@ -1,3 +1,4 @@
+import { applyHealthAtZero } from "./applyHealthAtZero";
 import { beginMorning } from "./beginMorning";
 import { END_OF_TURN_STEPS } from "./END_OF_TURN_STEPS";
 import type { EndOfTurnStep } from "./EndOfTurnStep";
@@ -34,9 +35,23 @@ function passTurn(state: GameState): GameState {
   });
 }
 
-export function endTurn(state: GameState): GameState {
+export function continueEndOfTurn(
+  state: GameState,
+  steps: ReadonlyArray<EndOfTurnStep>,
+): GameState {
+  const [step, ...stepsLeft] = steps;
+  if (step === undefined) {
+    return passTurn({ ...state, endOfTurnStepsLeft: null });
+  }
   const tribes = state.tribes.map((tribe) =>
-    tribe.seat === state.turn ? END_OF_TURN_STEPS.reduce(runEndOfTurnStep, tribe) : tribe,
+    tribe.seat === state.turn ? runEndOfTurnStep(tribe, step) : tribe,
   );
-  return passTurn({ ...state, tribes });
+  const checked = applyHealthAtZero({ ...state, tribes }, state.turn);
+  return checked.waitingChoice === null
+    ? continueEndOfTurn(checked, stepsLeft)
+    : { ...checked, endOfTurnStepsLeft: stepsLeft };
+}
+
+export function endTurn(state: GameState): GameState {
+  return continueEndOfTurn(state, END_OF_TURN_STEPS);
 }

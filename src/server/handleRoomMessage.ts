@@ -36,18 +36,11 @@ export function handleRoomMessage(
   if (player === undefined) {
     return refuse(room, actionId, "not_in_room");
   }
-  switch (message.type) {
-    case "resync":
-      return { room, reply: viewMessageFor(room.state, player), views: [], accepted: null };
-    case "send_chat":
-      return refuse(room, null, "unknown_action");
-    case "move":
-    case "scout":
-    case "influence_to_craft":
-    case "spend_experience":
-    case "clear_marks":
-    case "make_room":
-    case "end_turn":
-      return handleActionMessage(room, player, message);
+  if (message.type === "resync") {
+    return { room, reply: viewMessageFor(room.state, player), views: [], accepted: null };
   }
+  if (message.type === "send_chat") {
+    return refuse(room, null, "unknown_action");
+  }
+  return handleActionMessage(room, player, message);
 }

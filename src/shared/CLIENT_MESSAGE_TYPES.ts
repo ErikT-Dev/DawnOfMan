@@ -5,6 +5,7 @@ export const CLIENT_MESSAGE_TYPES = [
   "spend_experience",
   "clear_marks",
   "make_room",
+  "lose_unit",
   "end_turn",
   "resync",
   "send_chat",

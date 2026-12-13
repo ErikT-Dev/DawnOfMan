@@ -42,6 +42,15 @@ describe("chooseRandomIntent", () => {
     });
   });
 
+  it("chooses one of its own units to lose when that choice waits for it", () => {
+    const losing: PlayerView = {
+      ...VIEW,
+      tribes: [sampleTribe(1, ["0,0", "1,0"]), sampleTribe(2, ["5,5"])],
+      waitingChoice: { kind: "lose_unit", by: 1 },
+    };
+    expect(chooseRandomIntent(losing, randomOf([0.9]))).toEqual({ type: "lose_unit", at: "1,0" });
+  });
+
   it("sometimes ends the turn while a unit could still move", () => {
     expect(chooseRandomIntent(VIEW, randomOf([0, 0.1]))).toEqual({ type: "end_turn" });
   });

@@ -1,6 +1,7 @@
 import * as v from "valibot";
 import type { GameAction } from "../rules/GameAction";
 import { HEX_KEY_SCHEMA } from "../shared/HEX_KEY_SCHEMA";
+import { LOSE_UNIT_INTENT_ENTRIES } from "../shared/LOSE_UNIT_INTENT_ENTRIES";
 import { MAKE_ROOM_INTENT_ENTRIES } from "../shared/MAKE_ROOM_INTENT_ENTRIES";
 import { SCOUT_INTENT_ENTRIES } from "../shared/SCOUT_INTENT_ENTRIES";
 import { SPEND_EXPERIENCE_INTENT_ENTRIES } from "../shared/SPEND_EXPERIENCE_INTENT_ENTRIES";
@@ -13,5 +14,6 @@ export const GAME_ACTION_SCHEMA: v.GenericSchema<unknown, GameAction> = v.varian
   v.object({ ...SPEND_EXPERIENCE_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ type: v.literal("clear_marks"), by: SEAT_SCHEMA }),
   v.object({ ...MAKE_ROOM_INTENT_ENTRIES, by: SEAT_SCHEMA }),
+  v.object({ ...LOSE_UNIT_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ type: v.literal("end_turn"), by: SEAT_SCHEMA }),
 ]);

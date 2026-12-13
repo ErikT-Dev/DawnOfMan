@@ -1,6 +1,7 @@
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import type { WaitingChoice } from "../shared/WaitingChoice";
+import { answerLoseUnit } from "./answerLoseUnit";
 import { answerMakeRoom } from "./answerMakeRoom";
 import { clearMarks } from "./clearMarks";
 import { endTurn } from "./endTurn";
@@ -16,9 +17,16 @@ function applyWhileChoiceWaits(
   choice: WaitingChoice,
   action: GameAction,
 ): Result<GameState, ReasonCode> {
-  return action.type === "make_room"
-    ? answerMakeRoom(state, choice, action)
-    : { ok: false, error: "invalid_choice" };
+  switch (choice.kind) {
+    case "make_room":
+      return action.type === "make_room"
+        ? answerMakeRoom(state, choice, action)
+        : { ok: false, error: "invalid_choice" };
+    case "lose_unit":
+      return action.type === "lose_unit"
+        ? answerLoseUnit(state, action)
+        : { ok: false, error: "invalid_choice" };
+  }
 }
 
 export function apply(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
@@ -40,6 +48,7 @@ export function apply(state: GameState, action: GameAction): Result<GameState, R
     case "clear_marks":
       return clearMarks(state, action);
     case "make_room":
+    case "lose_unit":
       return { ok: false, error: "invalid_choice" };
     case "end_turn":
       return { ok: true, value: endTurn(state) };

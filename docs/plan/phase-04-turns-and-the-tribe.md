@@ -93,6 +93,9 @@ Written by the helpers.
   new `unspentInfluence` (`tools/harness/tribesForThen.ts`), for the `turns.yaml` scenario "The
   Influence left at the end of the turn is noted". It does not read `given`
   `unspent_influence`: no scenario gives one, so a scenario that does is reported as not handled.
+- Item 5, protected (WF-04): the game driver learns the step `lose_unit` with `at`
+  (`GAME_DRIVER.ts`, `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`), for the four
+  `turns.yaml` scenarios of TB3.3; `then` `pending` already reads the new choice's kind.
 - Q54.3: `make_room` sent when the gain fits in the pool is ignored. Options: `invalid_choice`.
   Shows up in item 2.
 - Q54.4: Health stops at 0; the rest of that loss is not carried over, and Health becomes 6 while
@@ -284,7 +287,7 @@ that changes the state's or a message's shape; later items keep the raised numbe
   `payUpkeep`/`payFood` run in one go. Every scenario that ends a turn now pays Food: a tribe
   with the default 3 Food and 2 units ends at 0 Food and 7 Health (item 6's bots starve, and
   item 5 makes them lose units).
-- [ ] **5 Losing a unit when Health reaches 0** (large). Covers TB3.3, T5.11 (TB3.4 needs units'
+- [x] **5 Losing a unit when Health reaches 0** (large). Covers TB3.3, T5.11 (TB3.4 needs units'
   creation, 05). Scenarios: `turns.yaml` "When Health reaches 0 at the end of the turn the
   player chooses a unit to lose and Health becomes 6", "The unit chosen is removed and the next
   turn begins", "A tribe keeps its last unit when Health reaches 0", "The unit to lose cannot be
@@ -297,6 +300,34 @@ that changes the state's or a message's shape; later items keep the raised numbe
   (`traditions.yaml`) and phase 05's attacks will reuse the same choice mid-actions, so keep the
   "Health reaches 0" helper independent of the end of the turn. Game driver: step `lose_unit`
   with `at`, `then` `pending: none`.
+  Done (2026-12-13): the four named `turns.yaml` scenarios pass. `WaitingChoice` is now
+  `MakeRoomChoice | LoseUnitChoice` (`{ kind: "lose_unit"; by }`, in its schema too). New
+  intent `lose_unit` with `at` (`LoseUnitIntent`, `LOSE_UNIT_INTENT_ENTRIES`, the client
+  message and `GAME_ACTION_SCHEMA`). `applyHealthAtZero(state, seat)` (TB3.3, independent of
+  the end of the turn): at Health 0 it sets Health to `HEALTH_AFTER_UNIT_LOSS` (6) and, with more
+  than one unit, sets the `lose_unit` choice. `endTurn` is `continueEndOfTurn(state,
+  END_OF_TURN_STEPS)`: after each step it calls `applyHealthAtZero`; when a choice waits it
+  stops and keeps the steps not yet run in the state's new `endOfTurnStepsLeft` (null when no
+  end of turn waits; in the saved state, versions stay 3). `answerLoseUnit` removes the
+  player's unit at `at` (`no_such_unit` otherwise), clears the choice and, when
+  `endOfTurnStepsLeft` is set, continues the end of the turn from there (feeding counts the units
+  left, so a unit lost in upkeep is not fed; a second 0 in feeding asks again). `apply`'s
+  `applyWhileChoiceWaits` switches on the choice's kind; any other intent of the choosing
+  player is `invalid_choice`, `lose_unit` with no choice waiting is `invalid_choice`, other
+  players get `not_your_turn` (the turn is still the choosing player's). Unit tests in
+  `endTurn.test.ts`. Differs from the phase file: the bot already answers `lose_unit` (a random
+  unit of its own), since starving bots would otherwise stall the simulator in `npm run check`;
+  `handleRoomMessage` now sends every action message to `handleActionMessage` after the
+  `resync` and `send_chat` checks instead of listing each action type (the new case took it over
+  the complexity limit); the `apply.test.ts` six-unit test gives its tribe 16 Food so that it
+  does not starve; the item 4 unit test "stops Health at 0" now checks Health 6 and the choice.
+  For later items: item 6's bot still has to answer `make_room`; its `lose_unit` answer exists
+  in `chooseRandomIntent` (`unitToLose`). The simulator's hostile steps for `lose_unit` are
+  item 6's. `lose_unit` removes the first of the player's units at `at`; when units can share
+  a hex (05), the intent may need the unit's kind. Phase 05/07 reuse `applyHealthAtZero` after
+  an attack or a price in Health: with `endOfTurnStepsLeft` null, `answerLoseUnit` only removes
+  the unit. Item 7.2 shows the choice from `view.waitingChoice` (`kind: "lose_unit"`) and sends
+  `{ type: "lose_unit", at }`; `pendingIntentText` already reads "Choosing the unit to lose.".
 - [ ] **6 Bots, the simulator and the invariants** (large). Exit criterion: bots play 200
   seeded rounds for 2, 3 and 4 players without breaking an invariant (Q54.12). The bot
   (`src/bots/chooseRandomIntent.ts`, PlayerView in, intent out) also turns Influence into craft,

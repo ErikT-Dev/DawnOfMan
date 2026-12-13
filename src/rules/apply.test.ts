@@ -146,7 +146,7 @@ describe("apply an end of turn", () => {
     const sixUnits = ["0,0", "1,0", "2,0", "-1,0", "0,1", "-1,1"] as const;
     const kinds = ["Warrior", "Leader", "Human", "Human", "Human", "Human"] as const;
     const units = sixUnits.map((at, index) => ({ at, kind: kinds[index] ?? "Human" }));
-    const state = stateWith({ 1: { units }, 2: TWO_HUMANS_EACH[2] });
+    const state = stateWith({ 1: { units, food: 16, foodLimit: 16 }, 2: TWO_HUMANS_EACH[2] });
     expect(state.tribes[0]?.influenceCount).toBe(4);
     expect(endedTurn(endedTurn(state)).tribes[0]).toMatchObject({ influenceCount: 4, influence: 4 });
   });

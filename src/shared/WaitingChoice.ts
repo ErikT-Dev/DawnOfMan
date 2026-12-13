@@ -1,8 +1,4 @@
-import type { Resource } from "./Resource";
-import type { Seat } from "./Seat";
+import type { LoseUnitChoice } from "./LoseUnitChoice";
+import type { MakeRoomChoice } from "./MakeRoomChoice";
 
-export type WaitingChoice = {
-  readonly kind: "make_room";
-  readonly by: Seat;
-  readonly resource: Resource;
-};
+export type WaitingChoice = MakeRoomChoice | LoseUnitChoice;
