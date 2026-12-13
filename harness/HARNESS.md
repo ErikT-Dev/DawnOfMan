@@ -90,7 +90,7 @@ given: they follow from what the tribe holds.
 | `events` | The 3 event cards in spots 1 to 3, by type name or `Empty`. | The top 3 of the event deck shuffled by `seed` |
 | `event_deck` | The event deck, top first. | The other event cards, shuffled by `seed` |
 | `clock` | Seconds already used in the current turn (TL1). | 0 |
-| `pending` | A choice outside the actions that is waiting (TL2): `kind` (`lose_unit` or `escape`) and `by`. | none |
+| `pending` | A choice outside the actions that is waiting (TL2): `kind` (`lose_unit`, `escape` or `make_room`) and `by`. | none |
 | `away` | The seats whose players are not connected. | none |
 | `accounts` | The site's accounts: a list of "An account in `given`". | none |
 | `rooms` | The site's rooms: a list of "A room in `given`". | none |
@@ -288,6 +288,7 @@ Every `action` a step can name. Game actions follow A1.4 and are taken by a seat
 | `end_turn` | | T3.4 |
 | `lose_unit` | `at` | TB3.3, TL2 |
 | `escape` | `path` | C3, TL2 |
+| `make_room` | `make_room`, left out to let the gain go | TB1.2 |
 | `resync` | | MP-05 |
 
 Every game step may also carry `make_room`, `protocol_version`, `token`, `action_id`,

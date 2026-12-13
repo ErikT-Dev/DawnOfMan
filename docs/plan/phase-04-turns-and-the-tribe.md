@@ -83,6 +83,8 @@ Written by the helpers.
   player's actions (give up a resource, or let the Idea go); harness: a new pending kind, step
   and scenarios. Options: a spec change that a morning gain into a full pool is lost; a gain
   waiting through the actions. Shows up in item 3.
+- Item 3, protected (WF-04): `harness/required.yaml` gains the five new `turns.yaml` scenarios of
+  Q54.2 under `turns` (phase 04).
 - Q54.3: `make_room` sent when the gain fits in the pool is ignored. Options: `invalid_choice`.
   Shows up in item 2.
 - Q54.4: Health stops at 0; the rest of that loss is not carried over, and Health becomes 6 while

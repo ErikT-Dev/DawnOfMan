@@ -1656,6 +1656,9 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      04). Options: a spec change that a morning gain into a full pool is lost (takes away a
      choice the spec gives); a gain that waits through the actions until the pool has room (an
      extra free action the spec does not list). Why: closest to the spec, easy to undo.
+     Built in item 3 with five `turns.yaml` scenarios: the choice waits, the player gives up a
+     resource, the player lets the Idea go, another action while it waits is `invalid_choice`,
+     and giving up a resource not held is `pool_full`.
   3. **`make_room` when the pool has room.** A `make_room` given with an action whose gain fits
      in the pool is ignored: nothing is given up. Options: rejecting it with `invalid_choice`.
      Why: giving up a resource that need not be given up is never what the player wants, and the
