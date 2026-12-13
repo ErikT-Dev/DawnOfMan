@@ -11,7 +11,6 @@ const TRIBE_FIELDS = new Set([
   "resources",
   "resource_limit",
   "strength",
-  "upkeep_level",
   "experience",
   "marked_boxes",
   "craft",

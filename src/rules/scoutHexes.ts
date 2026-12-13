@@ -2,6 +2,7 @@ import type { HexKey } from "../shared/HexKey";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import { findEntryRejection } from "./findEntryRejection";
+import { gainCraft } from "./gainCraft";
 import type { GameState } from "./GameState";
 import { hexDistance } from "./hexDistance";
 import { hexNeighbours } from "./hexNeighbours";
@@ -77,18 +78,20 @@ function findScoutRejection(
 }
 
 function scoutingTribe(tribe: Tribe, scout: ScoutAction): Tribe {
-  return {
-    ...tribe,
-    food: tribe.food - SCOUT_COST.food,
-    action: tribe.action - SCOUT_COST.action,
-    influence: tribe.influence - SCOUT_COST.influence,
-    craft: tribe.craft + SCOUT_CRAFT,
-    units: tribe.units.map((unit) =>
-      unit.at === scout.unit
-        ? { ...unit, at: scout.moveTo ?? unit.at, movesUsed: unit.movesUsed + 1 }
-        : unit,
-    ),
-  };
+  return gainCraft(
+    {
+      ...tribe,
+      food: tribe.food - SCOUT_COST.food,
+      action: tribe.action - SCOUT_COST.action,
+      influence: tribe.influence - SCOUT_COST.influence,
+      units: tribe.units.map((unit) =>
+        unit.at === scout.unit
+          ? { ...unit, at: scout.moveTo ?? unit.at, movesUsed: unit.movesUsed + 1 }
+          : unit,
+      ),
+    },
+    SCOUT_CRAFT,
+  );
 }
 
 export function scoutHexes(state: GameState, scout: ScoutAction): Result<GameState, ReasonCode> {

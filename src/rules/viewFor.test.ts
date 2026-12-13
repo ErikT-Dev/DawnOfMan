@@ -34,7 +34,11 @@ describe("viewFor", () => {
   });
 
   it("shows every player the whole board of every tribe", () => {
-    const expected = STATE.tribes;
+    const upkeepLevels = [0, 3];
+    const expected = STATE.tribes.map((tribe, index) => ({
+      ...Object.fromEntries(Object.entries(tribe).filter(([field]) => field !== "boxTenUses")),
+      upkeepLevel: upkeepLevels[index],
+    }));
     expect(viewFor(STATE, 1, 0).tribes).toEqual(expected);
     expect(viewFor(STATE, 2, 0).tribes).toEqual(expected);
     expect(viewFor(STATE, 2, 0).tribes[0]?.units).toEqual([

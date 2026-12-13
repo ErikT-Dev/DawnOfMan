@@ -43,6 +43,9 @@ export function handleRoomMessage(
       return refuse(room, null, "unknown_action");
     case "move":
     case "scout":
+    case "influence_to_craft":
+    case "spend_experience":
+    case "clear_marks":
     case "end_turn":
       return handleActionMessage(room, player, message);
   }

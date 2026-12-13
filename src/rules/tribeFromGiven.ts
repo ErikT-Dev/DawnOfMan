@@ -5,6 +5,8 @@ import type { GivenTribe } from "./GivenTribe";
 import type { Tribe } from "./Tribe";
 import type { Unit } from "./Unit";
 
+const BOX_TEN = 10;
+
 function unitsFrom(given: GivenTribe, fallback: ReadonlyArray<Unit>): ReadonlyArray<Unit> {
   if (given.units === undefined) {
     return fallback;
@@ -34,5 +36,6 @@ export function tribeFromGiven(start: Tribe, given: GivenTribe, isMapGiven: bool
     action: given.action ?? actionCount,
     strength,
     strengthInEffect: strength,
+    boxTenUses: given.markedBoxes?.includes(BOX_TEN) === true ? 1 : start.boxTenUses,
   };
 }

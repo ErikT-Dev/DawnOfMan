@@ -125,7 +125,7 @@ describe("createMatch", () => {
         influenceCount: 1,
         influence: 1,
         strength: 0,
-        upkeepLevel: 0,
+        boxTenUses: 0,
         experience: 0,
         markedBoxes: [],
         craft: 0,

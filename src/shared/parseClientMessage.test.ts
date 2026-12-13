@@ -32,6 +32,24 @@ describe("parseClientMessage", () => {
     ]);
   });
 
+  it("reads the actions on the tribe's tracks", () => {
+    const messages = [
+      { ...ACTION_ENVELOPE, type: "influence_to_craft" },
+      { ...ACTION_ENVELOPE, type: "spend_experience", box: 3 },
+      { ...ACTION_ENVELOPE, type: "spend_experience", box: 1, makeRoom: "Skill" },
+      { ...ACTION_ENVELOPE, type: "clear_marks" },
+    ];
+    expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
+  });
+
+  it("rejects an experience box or a resource that does not exist as malformed", () => {
+    const spend = { ...ACTION_ENVELOPE, type: "spend_experience" };
+    expect([parse({ ...spend, box: 2 }), parse({ ...spend, box: 1, makeRoom: "Food" })]).toEqual([
+      { ok: false, error: "malformed_message" },
+      { ok: false, error: "malformed_message" },
+    ]);
+  });
+
   it("reads an end of turn, a resync and a chat message", () => {
     const messages = [
       { ...ACTION_ENVELOPE, type: "end_turn" },

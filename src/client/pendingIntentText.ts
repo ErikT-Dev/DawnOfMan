@@ -6,6 +6,12 @@ export function pendingIntentText(intent: GameIntent): string {
       return "Moving the unit.";
     case "scout":
       return "Scouting.";
+    case "influence_to_craft":
+      return "Turning Influence into craft.";
+    case "spend_experience":
+      return "Spending experience.";
+    case "clear_marks":
+      return "Clearing the marks.";
     case "end_turn":
       return "Ending the turn.";
     default: {

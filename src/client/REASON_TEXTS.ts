@@ -26,4 +26,7 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   not_face_down: "Scouting turns up only face-down hexes on the island.",
   invalid_choice:
     "Scouting turns up a hex next to the unit, then one next to that hex where it can, and the unit moves only onto a hex it turned up.",
+  box_marked:
+    "That experience box is already marked, or no box is marked to clear. Paying 6 experience clears the marks.",
+  pool_full: "Room in a full pool is made only by giving up a resource your tribe holds.",
 };

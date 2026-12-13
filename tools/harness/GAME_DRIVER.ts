@@ -15,7 +15,15 @@ export const GAME_DRIVER: ScenarioDriver = {
     "discards",
     "events",
   ]),
-  steps: new Set(["move", "scout", "end_turn", "resync"]),
+  steps: new Set([
+    "move",
+    "scout",
+    "influence_to_craft",
+    "spend_experience",
+    "clear_marks",
+    "end_turn",
+    "resync",
+  ]),
   thenFields: new Set([
     "rejected",
     "round",

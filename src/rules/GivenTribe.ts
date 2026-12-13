@@ -5,7 +5,13 @@ import type { Tribe } from "./Tribe";
 export type GivenTribe = Partial<
   Omit<
     Tribe,
-    "seat" | "units" | "resources" | "actionCount" | "influenceCount" | "strengthInEffect"
+    | "seat"
+    | "units"
+    | "resources"
+    | "actionCount"
+    | "influenceCount"
+    | "strengthInEffect"
+    | "boxTenUses"
   >
 > & {
   readonly units?: ReadonlyArray<GivenUnit>;

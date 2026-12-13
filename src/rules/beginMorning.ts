@@ -1,7 +1,7 @@
 import { actionCountOf } from "./actionCountOf";
+import { gainResource } from "./gainResource";
 import type { GameState } from "./GameState";
 import { influenceCountOf } from "./influenceCountOf";
-import { resourcesHeldCount } from "./resourcesHeldCount";
 import type { Tribe } from "./Tribe";
 
 function isSummerRound(round: number): boolean {
@@ -9,9 +9,8 @@ function isSummerRound(round: number): boolean {
 }
 
 function withSummerIdea(tribe: Tribe): Tribe {
-  const isIdeaKept =
-    tribe.resources.Idea === 0 && resourcesHeldCount(tribe.resources) < tribe.resourceLimit;
-  return isIdeaKept ? { ...tribe, resources: { ...tribe.resources, Idea: 1 } } : tribe;
+  const gained = gainResource(tribe, "Idea", undefined);
+  return gained.ok ? gained.value : tribe;
 }
 
 function refilled(tribe: Tribe, tribes: ReadonlyArray<Tribe>): Tribe {

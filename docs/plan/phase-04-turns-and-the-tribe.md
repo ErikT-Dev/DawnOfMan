@@ -63,6 +63,12 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 Written by the helpers.
 
+- Item 2, protected (WF-04): the game driver learns the steps `influence_to_craft`,
+  `spend_experience` (with `box` and `make_room`) and `clear_marks` (`GAME_DRIVER.ts`,
+  `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`), and reads `then` tribes through the engine's
+  `tribeViewOf`, so `upkeep_level` is computed (`startGameSession.ts`). It no longer reads `given`
+  `upkeep_level` (`GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`): a computed value
+  (HARNESS.md "`given`"); no scenario gives it.
 - Q54.1: **hard to undo.** The saved format and the view change (the waiting choice, the
   Influence left unspent, the Strength in effect, box 10's uses, a gain waiting for room):
   `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` rise once, and rooms saved by phase 03 on the live
@@ -156,7 +162,7 @@ that changes the state's or a message's shape; later items keep the raised numbe
   (`beginMorning.ts`); item 3 replaces that with the `make_room` choice. `resourcesHeldCount`
   counts the pool for the gain helper of item 2. Board Strength gained in a turn (box 5) only
   needs `strength` raised: the morning copies it to `strengthInEffect`.
-- [ ] **2 The tribe's tracks and the actions on them** (large). Covers TB1.1 to TB1.3, TB2.1,
+- [x] **2 The tribe's tracks and the actions on them** (large). Covers TB1.1 to TB1.3, TB2.1,
   TB3.1, TB5.1 to TB5.5, TB6.1 to TB6.3, A1.1, A1.2, A1.3, A1.5, SC1.1 (the victory points of
   TB5.5). Scenarios: all of `tribe.yaml` not in item 1; `turns.yaml` "Actions can be taken in any
   order and each result applies at once", "An action the player cannot pay for in full cannot
@@ -179,6 +185,25 @@ that changes the state's or a message's shape; later items keep the raised numbe
   `spend_experience` (`box`, `make_room`), `clear_marks`, and `then` `marked_boxes`,
   `victory_points`, `upkeep_level` if missing (protected: list each change). `unknown_action`
   for `raw` may already work (phase 02).
+  Done (2026-12-13): all 16 `tribe.yaml` scenarios and the 6 named `turns.yaml` scenarios pass
+  (and `upkeep.yaml` 1 and 6). New intents `influence_to_craft`, `spend_experience` (`box`,
+  optional `makeRoom`), `clear_marks`; reason codes `box_marked`, `pool_full` (with plain texts in
+  `REASON_TEXTS`, which item 7.2 may reword). Helpers in `src/rules/`: `gainResource(tribe,
+  resource, makeRoom)` (Result; the Idea rule, Q54.3, `pool_full`), `gainCraft`, `gainExperience`,
+  `changeTribe(state, seat, change)` for actions on one tribe, `upkeepLevelOf`, `tribeViewOf`
+  (moved out of `viewFor`). The state's tribe no longer stores `upkeepLevel` (computed by
+  `upkeepLevelOf` in the view, the driver and the simulator) and gained `boxTenUses` (Q54.7; a
+  given marked box 10 counts as one use); the saved state is read with `server/TRIBE_SCHEMA.ts`.
+  A box is checked `box_marked` before `cannot_pay`; clearing with no mark is `box_marked` before
+  `cannot_pay`. Differs from the phase file: no Food or Health gain helper yet, since nothing in
+  this item gains them and knip rejects unused files (their first users build them: item 4 for
+  Health losses, 05 for foraging); `upkeepLevelOf` is built here, as the box 10 scenario checks
+  `upkeep_level` (units beyond 2, Warrior, Leader, every 4 Strength, box 10 uses, kept -5 to 16);
+  scouting's craft now goes through `gainCraft`, so craft from scouting at 4 turns into
+  experience (TB6.3); the summer Idea goes through `gainResource`.
+  For later items: item 3 replaces `withSummerIdea` in `beginMorning.ts` (it calls `gainResource`
+  with no `makeRoom`); item 4 reuses `upkeepLevelOf` and adds the cost table; every gain of a
+  resource, craft or experience goes through the three gain helpers.
 - [ ] **3 The summer Idea meeting a full pool** (large). Covers TB1.2 (morning gains), D5.1,
   T1.3. Q54.2: harness first, in its own `HARNESS:` commit: the pending kind `make_room` in
   `HARNESS.md` (`given` `pending`, the steps) and `scenario-format.yaml`; a step `make_room`

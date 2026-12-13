@@ -2,6 +2,7 @@ import * as v from "valibot";
 import type { DriverSession } from "../../kit/tools/harness-runner/DriverSession.ts";
 import type { ScenarioStep } from "../../kit/tools/harness-runner/ScenarioStep.ts";
 import { createStateFromGiven } from "../../src/rules/createStateFromGiven.ts";
+import { tribeViewOf } from "../../src/rules/tribeViewOf.ts";
 import { createRoomMatch } from "../../src/server/createRoomMatch.ts";
 import { handleRoomMessage } from "../../src/server/handleRoomMessage.ts";
 import type { MapHex } from "../../src/rules/MapHex.ts";
@@ -51,7 +52,7 @@ function readMatchThen(
     case "turn":
       return room.state.turn;
     case "tribes":
-      return tribesForThen(room.state.tribes, expected);
+      return tribesForThen(room.state.tribes.map(tribeViewOf), expected);
     case "hexes":
       return hexesForThen(room.state.hexes, expected, mapHexForThen);
     case "view":

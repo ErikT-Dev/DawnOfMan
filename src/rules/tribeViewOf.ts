@@ -1,0 +1,37 @@
+import type { TribeView } from "../shared/TribeView";
+import type { Tribe } from "./Tribe";
+import { upkeepLevelOf } from "./upkeepLevelOf";
+
+export function tribeViewOf(tribe: Tribe): TribeView {
+  return {
+    seat: tribe.seat,
+    units: tribe.units.map(({ kind, at, movesUsed, isTapped }) => ({
+      kind,
+      at,
+      movesUsed,
+      isTapped,
+    })),
+    food: tribe.food,
+    foodLimit: tribe.foodLimit,
+    health: tribe.health,
+    healthLimit: tribe.healthLimit,
+    resources: { ...tribe.resources },
+    resourceLimit: tribe.resourceLimit,
+    actionCount: tribe.actionCount,
+    action: tribe.action,
+    influenceCount: tribe.influenceCount,
+    influence: tribe.influence,
+    strength: tribe.strength,
+    strengthInEffect: tribe.strengthInEffect,
+    upkeepLevel: upkeepLevelOf(tribe),
+    experience: tribe.experience,
+    markedBoxes: [...tribe.markedBoxes],
+    craft: tribe.craft,
+    exhaustionCounters: tribe.exhaustionCounters,
+    victoryPoints: tribe.victoryPoints,
+    age: tribe.age,
+    homeTerrain: tribe.homeTerrain,
+    cards: tribe.cards.map(({ card, discovered }) => ({ card, discovered: [...discovered] })),
+    unlocked: [...tribe.unlocked],
+  };
+}
