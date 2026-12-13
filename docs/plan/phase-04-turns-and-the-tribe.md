@@ -269,6 +269,7 @@ Written by the finisher.
 | Job | Minutes | Tokens | Tool calls | Result |
 |---|---|---|---|---|
 | Starter | 6 | 160,593 | 41 | done |
+| Builder 1 | 11 | 141,441 | 46 | done |
 
 ## Report
 
