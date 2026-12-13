@@ -37,6 +37,7 @@ export const TRIBE_VIEW_ENTRIES = {
   action: COUNT_SCHEMA,
   influenceCount: COUNT_SCHEMA,
   influence: COUNT_SCHEMA,
+  unspentInfluence: COUNT_SCHEMA,
   strength: COUNT_SCHEMA,
   strengthInEffect: COUNT_SCHEMA,
   upkeepLevel: LEVEL_SCHEMA,

@@ -14,6 +14,7 @@ export function sampleTribe(
     action: 2,
     influenceCount: 1,
     influence: 1,
+    unspentInfluence: 0,
     resources: {
       Opportunity: 1,
       Skill: 0,

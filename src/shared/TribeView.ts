@@ -19,6 +19,7 @@ export type TribeView = {
   readonly action: number;
   readonly influenceCount: number;
   readonly influence: number;
+  readonly unspentInfluence: number;
   readonly strength: number;
   readonly strengthInEffect: number;
   readonly upkeepLevel: number;

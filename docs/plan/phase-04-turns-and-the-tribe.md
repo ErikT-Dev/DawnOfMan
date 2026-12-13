@@ -89,6 +89,10 @@ Written by the helpers.
   `make_room`) and `then` `pending` (`GAME_DRIVER.ts`, `GAME_STEP_SCHEMA.ts`,
   `clientMessageForStep.ts`, `startGameSession.ts`). It does not read `given` `pending` yet: no
   scenario gives one, so a scenario that does is reported as not handled.
+- Item 4, protected (WF-04): the game driver reads `then` `unspent_influence` from the view's
+  new `unspentInfluence` (`tools/harness/tribesForThen.ts`), for the `turns.yaml` scenario "The
+  Influence left at the end of the turn is noted". It does not read `given`
+  `unspent_influence`: no scenario gives one, so a scenario that does is reported as not handled.
 - Q54.3: `make_room` sent when the gain fits in the pool is ignored. Options: `invalid_choice`.
   Shows up in item 2.
 - Q54.4: Health stops at 0; the rest of that loss is not carried over, and Health becomes 6 while
@@ -242,7 +246,7 @@ that changes the state's or a message's shape; later items keep the raised numbe
   by a player whose turn it is not, such as `escape`, will need the turn check moved after it).
   Item 6's bot answers `make_room` from `view.waitingChoice`. Item 7.2 shows the choice from
   the view's `waitingChoice`.
-- [ ] **4 Upkeep and the end of the turn** (large). Covers T3.4, T5.1, T5.4 (as an empty step,
+- [x] **4 Upkeep and the end of the turn** (large). Covers T3.4, T5.1, T5.4 (as an empty step,
   Q54.10), T5.5, T5.6, T5.9, T5.10, T5.12, T5.13, TB2.2, TB3.2, TB7.1 to TB7.4. Scenarios: all
   of `upkeep.yaml`; `turns.yaml` "At the end of the turn upkeep is paid, then every unit eats 2
   Food, and Food short costs Health", "Tapped units are untapped in the upkeep step", "The
@@ -260,6 +264,26 @@ that changes the state's or a message's shape; later items keep the raised numbe
   through one helper that stops at 0 (Q54.4); item 5 makes 0 wait for the unit choice; until
   then build the steps so that they can stop at any step and go on later (the state records the
   next step to run). Reuse: `endTurn.ts` (the morning of item 1).
+  Done (2026-12-13): all 6 `upkeep.yaml` scenarios and the 3 named `turns.yaml` scenarios pass.
+  `endTurn` runs `END_OF_TURN_STEPS` (`EndOfTurnStep`: `city_and_past_tense`, doing nothing yet
+  (Q54.10); `upkeep`; `feeding`; `unspent_influence`) on the player's tribe in order, then passes
+  the turn and runs the next morning. Helpers: `loseHealth` (stops at 0, Q54.4), `payFood`
+  (T5.13), `payUpkeep` (the thresholds of `UPKEEP_COSTS` reached by `upkeepLevelOf`, in the
+  table's order: Food through `payFood`, Culture and Opportunity 1 Health each when not held;
+  then untaps every unit), `FOOD_PER_UNIT`. The tribe and `TribeView` gained `unspentInfluence`
+  (set at T5.9, kept until the tribe's next end of turn; shown to every player, since others pay
+  it when stealing, D4.1); the protocol and save versions stay 3. Unit tests in
+  `endTurn.test.ts` (level 16, an Opportunity not held, Health stopping at 0). Differs from the
+  phase file: the state does not record a next step yet, since nothing stops the steps before
+  item 5; the steps are a named list, so item 5 records the step to resume from (in the
+  `lose_unit` waiting choice, or in the state) and runs the rest of the list from it.
+  For later items: item 5 checks Health 0 after each step that can lose Health (`upkeep`,
+  `feeding`; Q54.5: feeding counts the units at the start of its step, so a unit lost in
+  feeding was already paid for) and resumes `END_OF_TURN_STEPS` from the next step, then
+  `passTurn` (private in `endTurn.ts`); a loss mid-step still runs that whole step first, since
+  `payUpkeep`/`payFood` run in one go. Every scenario that ends a turn now pays Food: a tribe
+  with the default 3 Food and 2 units ends at 0 Food and 7 Health (item 6's bots starve, and
+  item 5 makes them lose units).
 - [ ] **5 Losing a unit when Health reaches 0** (large). Covers TB3.3, T5.11 (TB3.4 needs units'
   creation, 05). Scenarios: `turns.yaml` "When Health reaches 0 at the end of the turn the
   player chooses a unit to lose and Health becomes 6", "The unit chosen is removed and the next

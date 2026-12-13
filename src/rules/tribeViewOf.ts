@@ -21,6 +21,7 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     action: tribe.action,
     influenceCount: tribe.influenceCount,
     influence: tribe.influence,
+    unspentInfluence: tribe.unspentInfluence,
     strength: tribe.strength,
     strengthInEffect: tribe.strengthInEffect,
     upkeepLevel: upkeepLevelOf(tribe),
