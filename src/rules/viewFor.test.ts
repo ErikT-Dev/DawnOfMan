@@ -58,11 +58,11 @@ describe("viewFor", () => {
     ]);
   });
 
-  it("shows face-up hexes with their number, land and forage type and face-down hexes only by place", () => {
+  it("shows face-up hexes with their number, land, forage and extra type and printed effect and face-down hexes only by place", () => {
     expect(viewFor(STATE, 2, 0).hexes).toEqual([
-      { kind: "face_up", at: "0,0", hex: 2, land: "Forest", forage: "Food" },
+      { kind: "face_up", at: "0,0", hex: 2, land: "Forest", forage: "Food", extra: "Mushrooms", effect: { Food: 3 } },
       { kind: "face_down", at: "1,0" },
-      { kind: "face_up", at: "3,0", hex: 4, land: "Wetlands", forage: "Food" },
+      { kind: "face_up", at: "3,0", hex: 4, land: "Wetlands", forage: "Food", extra: "Berries", effect: { Food: 3 } },
     ]);
   });
 

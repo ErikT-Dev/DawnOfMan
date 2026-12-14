@@ -1,17 +1,10 @@
-import type { HexView } from "../shared/HexView";
 import type { PlayerView } from "../shared/PlayerView";
 import type { Seat } from "../shared/Seat";
 import type { GameState } from "./GameState";
-import type { MapHex } from "./MapHex";
 import { comparePlaces } from "./comparePlaces";
+import { hexViewOf } from "./hexViewOf";
 import { seasonOf } from "./seasonOf";
 import { tribeViewOf } from "./tribeViewOf";
-
-function hexViewOf(hex: MapHex): HexView {
-  return hex.isFaceUp
-    ? { kind: "face_up", at: hex.at, hex: hex.hex, land: hex.land, forage: hex.forage }
-    : { kind: "face_down", at: hex.at };
-}
 
 export function viewFor(state: GameState, seat: Seat, stateVersion: number): PlayerView {
   return {
