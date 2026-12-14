@@ -1,6 +1,6 @@
 # Phase 05: Units, foraging and combat
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -610,3 +610,22 @@ Fixer groups: A = F1, R1 (tests and coverage); B = R2, R3 (texts and trade decis
 ## Report
 
 Written by the releaser.
+
+**Built:** units (humans, scouts, hunters, tribe members), foraging and hunting, trading with tribes, escape answers, exhaustion counters and combat (attacks, `resolveAttack`) in the pure engine, with their scenarios, view fields and client reason texts. See Builds and the scenario list above for the detail.
+
+**To try:** the items under "What the owner can try" above.
+
+**Differences from the phase file:** none beyond the decisions under "For the owner's approval" (Q-numbered, some superseded as marked there).
+
+**Decisions:** all listed under "For the owner's approval"; trading counts tapped [Human]s (Q68), the `limit_reached` harness row also covers exhaustion counters (HARNESS commit).
+
+**Review findings and what happened:**
+- F1 (engine-only branch coverage 88.6% on GitHub): fixed by apply-level unit tests; `npx vitest run --coverage --project engine` now gives 91.45% branches locally.
+- R1 (simulateMatch timeout under coverage): fixed.
+- R2 (client reason texts): fixed (Q72).
+- R3 (trading counts tapped Humans): recorded in Q68 and pinned by a test.
+- R4 (known gaps for phase 07): added.
+- R5 (superseded approval lines): marked superseded (Q73).
+- R6 (`limit_reached` harness row): widened in a HARNESS commit.
+
+**Checks run by the releaser:** `npm run check` green, `npm run harness:phase-end` green, engine-only coverage green.
