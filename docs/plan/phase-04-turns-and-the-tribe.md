@@ -527,6 +527,8 @@ Phase review (2026-12-14), verdict "ready after fixes". Findings for the fixer:
 | Builder 7.2 | 15 | 149,911 | 54 | done |
 | Finisher | 23 | 91,106 | 36 | done |
 | Phase reviewer | 5 | 177,483 | 46 | ready after fixes |
+| Fixer R1-R9 | 9 | 119,456 | 38 | done |
+| Releaser | 20 | 90,414 | 33 | done |
 
 ## Report
 
