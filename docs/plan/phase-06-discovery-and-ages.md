@@ -15,6 +15,7 @@ ages advance and unlock the parts of the game, and mastering works.
 - `ages.md`: AG1.1–AG1.4 (finishing AG1.2).
 - `actions.md`: A2.1–A2.3.
 - `trade.md`: TR1.7–TR1.8.
+- `turns.md`: T4.1, the past tense, with its first effect (moved from 04, Q54.10).
 
 ## Builds
 

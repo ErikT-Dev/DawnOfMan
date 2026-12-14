@@ -10,8 +10,8 @@ upkeep and their limits.
 
 ## Covers
 
-- `turns.md`: T1.1–T1.4, T2.1, T3.1–T3.4, T4.1, T5.1–T5.13, except the steps of T5.4 and T5.7
-  that need cities and events (07).
+- `turns.md`: T1.1–T1.3, T2.1, T3.1–T3.4, T5.1–T5.13, except the steps of T5.4 and T5.7 that
+  need cities and events (07). T1.4 is built in 07 (Q54.9) and T4.1 in 06 (Q54.10).
 - `tribe.md`: TB1.1–TB1.4, TB2.1–TB2.3, TB3.1–TB3.4, TB4.1–TB4.5, TB5.1–TB5.5, TB6.1–TB6.3,
   TB7.1–TB7.4, TB8.1–TB8.2.
 - `actions.md`: A1.1–A1.3, A1.5.
@@ -20,9 +20,9 @@ upkeep and their limits.
 
 1. Rounds, seasons and the parts of a turn (T1–T3), the Idea of summer rounds (T1.3), and the
    production of the beginning of the game (T2.1).
-2. The end of the turn in order (T5): past-tense effects as a mechanism (T4.1), upkeep, feeding,
-   unspent Influence, the next turn, Health reaching 0 during the steps, counts taking effect
-   from the next turn, and being short of Food.
+2. The end of the turn in order (T5): the place of past-tense effects (T4.1 itself in 06),
+   upkeep, feeding, unspent Influence, the next turn, Health reaching 0 during the steps, counts
+   taking effect from the next turn, and being short of Food.
 3. The tribe (TB): the resource pool and making room in it (`make_room`), Food, Health and their
    limits, the counts, Strength, experience boxes and clearing marks, craft and its exchange,
    the upkeep level and its cost.
@@ -52,6 +52,10 @@ at the end of each turn, experience spent on its boxes, and a unit lost when Hea
 - Food can only be spent: foraging comes in 05, so tribes starve within a few rounds.
 - Upkeep counts only what exists: settlements, traditions and ages add to it in 06 and 07.
 - Choosing which unit to lose has no time limit (08).
+- The next event cards are not drawn at the start of a winter round (T1.4): they come with the
+  events in 07 (Q54.9).
+- Past-tense effects (T4.1) come with the first past-tense tech in 06 (Q54.10); the end of the
+  turn has their step, which does nothing yet.
 
 ## Exit criteria
 
@@ -137,6 +141,16 @@ Written by the helpers.
   the screenshots or the harness report to GitHub (the account's artifact storage was full); the
   failure traces of the browser tests are kept 1 day instead of 3. Screenshots are made locally
   and committed in `harness/screens/`.
+- Q59.1 (extends Q54.4, review R1): each payment of the upkeep is its own payment; when one takes
+  Health to 0, Health becomes 6 and the unit choice waits before the next payment, and the rest
+  are paid against the new Health afterwards (Health 2, level 10, no Food or Culture ends the
+  upkeep at 4). Options: every payment first, then the choice. Shows up in the end of the turn.
+- Q59.2 (review R9): the Influence left unspent is set back to 0 in the tribe's next morning
+  (T5.9 "until their next turn"). Options: keep it until the tribe's next end of turn.
+- Q59.3 to Q59.5 (review R5, R4, R2): the upkeep-level check of `tracks-within-bounds` holds by
+  construction and stays as a guard; `HARNESS.md`'s `pending` row reworded (a `HARNESS:`
+  commit); T1.4 and T4.1 moved out of this phase's Covers into the Known gaps and the Covers of
+  07 and 06.
 
 ## Waiting for the owner
 
@@ -461,25 +475,40 @@ Phase review (2026-12-14), verdict "ready after fixes". Findings for the fixer:
   unpaid Culture/Opportunity cost nothing (Health 2, level 10, no Food or Culture: the code ends
   at 6, TB3.3 at once gives 4). Not on the record (Q54.4 covers one payment). Apply TB3.3 after
   each payment, or extend Q54.4 and its approval line.
+  fixed: each upkeep payment is its own end-of-turn step (`upkeepStepsOf`), so TB3.3 applies
+  after each one and the choice waits before the next; the reviewer's example ends the upkeep at
+  4; two unit tests in `endTurn.test.ts`; Q59.1 extends Q54.4, with its approval line.
 - **R2**: T1.4 (moved to 07, Q54.9) and T4.1 (moved to 06, Q54.10) are still in this phase's
   Covers and Builds item 2 and missing from Known gaps; phase 07's Covers lacks T1.4 and phase
   06's lacks T4.1.
+  fixed: Covers and Builds item 2 reworded, both in Known gaps, T1.4 in 07's Covers and T4.1 in
+  06's (Q59.5).
 - **R3**: commit 082902a (Q58, the workflow) has not run on GitHub; the releaser's push runs
   it and confirms `check` and `browser-tests` pass. Add a line about it to Finish.
 - **R4**: `harness/HARNESS.md` line 93 describes `pending` as a TL2 choice, but `make_room`
   has no TL2 time (Q54.2); reword in a `HARNESS:` commit, on the record.
+  fixed: the row now calls `lose_unit` and `escape` TL2 choices and `make_room` a choice in the
+  player's own turn (`HARNESS:` commit, Q59.4).
 - **R5**: the upkeep-level part of `tracks-within-bounds` (`findTribeProblems.ts` 57-62) checks
   the already clamped `upkeepLevelOf`, so it cannot fail; record that it holds by construction,
   or drop that part.
+  answered: it holds by construction (the level is computed and limited by `upkeepLevelOf`);
+  the check stays as a guard that fails if the limit is ever removed (Q59.3).
 - **R6** (TS-11): `endTurn.ts` exports `continueEndOfTurn` and `endTurn`; move the first to its
   own file.
+  fixed: `continueEndOfTurn.ts`.
 - **R7** (WF-08): `payUpkeep.ts` declares a private `UpkeepPayment` duplicating
   `src/shared/UpkeepPayment.ts`; the bot's `CLEAR_MARKS_EXPERIENCE` duplicates
   `CLEAR_MARKS_COST` (move it to `shared/`).
+  fixed: `payUpkeep.ts` is replaced by `payUpkeepPayment.ts`, which uses the shared type;
+  `CLEAR_MARKS_COST` moved to `src/shared/` and the bot imports it.
 - **R8**: `tribeTracks.test.ts` "rejects clearing the marks without 6 experience and leaves the
   state unchanged" does not assert the unchanged state.
+  fixed: the test compares the state with a copy taken before the action.
 - **R9** (T5.9): unspent Influence is kept until the tribe's next end of turn, not "until their
   next turn"; clear it in the tribe's morning, or record the choice.
+  fixed: the tribe's morning sets it back to 0; a unit test in `endTurn.test.ts` (Q59.2). The
+  scenarios that give `unspent_influence` give it to a tribe whose turn it is not.
 
 #### Helper log
 

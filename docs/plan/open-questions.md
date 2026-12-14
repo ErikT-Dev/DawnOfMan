@@ -1668,7 +1668,8 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      carried over, and Health becomes 6 at once while the unit choice waits (the scenario shows
      Health 6 while `lose_unit` waits). A later step of the same end of turn can take it to 0
      again, and the player then chooses again. Options: carry the rest over to the new 6. Why:
-     "reaches 0" reads as a track that stops there; easy to undo.
+     "reaches 0" reads as a track that stops there; easy to undo. Extended for the upkeep step by
+     Q59.1: each payment of the upkeep is one payment here.
   5. **A unit lost in the feeding step** (T5.6, T5.11). Feeding counts the units at the start of
      T5.6; when Health reaches 0 during feeding, the unit lost was already counted (the scenario
      pays 3 Food for 2 units, then the choice waits). A unit lost in the upkeep step (T5.5) is
@@ -1812,3 +1813,39 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   failed on GitHub).
 - **Where:** `.github/workflows/check.yml` (protected, WF-04); a `core` proposal in
   `docs/plan/proposed-rules.md` changes the finisher's step 4 in the kit.
+
+## Q59. The phase review's findings (phase 04, the fixer)
+
+- **From:** the fixer of phase 04, findings R1, R2, R4, R5, R9 of the phase review (2026-12-14).
+- **Questions and solutions:**
+  1. **Health reaching 0 in the middle of the upkeep** (T5.5, T5.11, TB3.3; extends Q54.4). Each
+     Food, Culture or Opportunity of the upkeep cost is its own payment, made in the order of the
+     upkeep track; the cost is set by the upkeep level when the upkeep step begins. When a
+     payment takes Health to 0, TB3.3 applies at once: Health becomes 6, and with more than one
+     unit the `lose_unit` choice waits before the next payment. Once the unit is chosen, the
+     rest of the payments are made against the new Health (a second 0 asks again), then the
+     tapped units are untapped and feeding follows. Health 2, upkeep level 10, no Food and no
+     Culture: 1, 0, then 6, 5, 4. The saved end-of-turn steps gain one step per payment and the
+     untapping (no new save version: phase 04's version is not deployed yet, Q54.1). Options:
+     make every payment of the step first and let the choice wait after them (a second 0 in the
+     same step would need two units chosen at once); keep the losses after 0 uncounted (the
+     review: not what "at once" says). Why: closest to "TB3.3 applies at once"; easy to undo.
+  2. **Unspent Influence is kept until the tribe's next morning** (T5.9). "Until their next
+     turn" ends when that turn begins, so the tribe's morning sets its Influence left unspent
+     back to 0, with its Action and Influence. Options: keep it until the tribe's next end of
+     turn (it would raise the cost of stealing during the tribe's own turn). Why: what T5.9 says.
+  3. **The upkeep level in `tracks-within-bounds`.** The upkeep level is never stored: it is
+     computed from what the tribe holds and limited to -5 to 16 by the engine itself (TB7.2),
+     so that part of the invariant holds by construction. The simulator keeps the check, which
+     fails if the computation ever stops limiting the level. Options: drop that part of the
+     check.
+  4. **`pending` in `HARNESS.md`.** The row no longer calls every waiting choice a TL2 choice:
+     `lose_unit` and `escape` are, `make_room` is made in the player's own turn on its clock
+     (Q54.2). A wording change only.
+  5. **T1.4 and T4.1 in the phase files.** Phase 04's Covers and Builds no longer claim T1.4
+     (built in 07, Q54.9) and T4.1 (built in 06, Q54.10); both are in its Known gaps and in the
+     Covers of phases 07 and 06.
+- **Where:** phase 04 Finish (R1, R2, R4, R5, R9); `src/rules/continueEndOfTurn.ts`,
+  `src/rules/upkeepStepsOf.ts`, `src/rules/beginMorning.ts`, `src/rules/endTurn.test.ts`,
+  `harness/HARNESS.md`, `tools/simulator/findTribeProblems.ts`, `docs/plan/phase-04`, `-06` and
+  `-07`.
