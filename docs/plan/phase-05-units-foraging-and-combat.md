@@ -534,6 +534,7 @@ Written by the finisher.
 | Builder 3.3 | 15 | 174,710 | 65 | done |
 | Builder 4 and 5 | 15 | 163,849 | 57 | done |
 | Builder 6.1 | 8 | 138,518 | 35 | done |
+| Builder 6.2 | 12 | 141,156 | 54 | done |
 
 ## Report
 
