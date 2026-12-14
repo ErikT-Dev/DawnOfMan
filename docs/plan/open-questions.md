@@ -2190,6 +2190,14 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      `tribesForThen.ts`). The step's `resources` waits for the trade techs in 06.
      `clientMessageForStep.ts` sends the steps that carry no field (`influence_to_craft`,
      `clear_marks`, `end_turn`) through one branch, to stay within the complexity limit.
+  6. **Tapped [Human] still trade** (TR1.2 against U3.2; phase 05 review R3, 2026-12-14). Every
+     [Human] counts for trade range, tapped or created this turn, on both sides. Options: only
+     the trading tribe's untapped [Human] count (U3.2's "cannot act"). Why: a trade is the
+     tribe's action, not a unit's: it names no unit, taps none, costs the tribe's Action, and
+     TR1.2 asks only where the [Human] stand, as exhausting and recovering (Q64.3) and a
+     parent of `create` (Q62.3) look at where units stand, not whether they are tapped; the
+     other tribe's [Human] do nothing (TR1.6). No spec change: TR1.2 and A1.4 already ask for
+     no untapped unit. Pinned by a unit test in `src/rules/tradeWithTribe.test.ts`.
 - **Where:** `src/rules/tradeWithTribe.ts`, `continueEndOfTurn.ts`; `src/shared/TradeIntent.ts`,
   `TRADE_INTENT_ENTRIES.ts`, `TribeView.ts`, `TRIBE_VIEW_ENTRIES.ts`; `tools/harness/`; phase 05
   Progress item 4.
@@ -2294,3 +2302,19 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `src/bots/`, `src/shared/HARD_TO_CROSS_EXTRAS.ts`, `src/shared/heldAmountOf.ts`,
   `src/rules/exhaustHex.ts`, `recoverHex.ts`, `createStateFromGiven.ts`, `tools/simulator/`;
   phase 05 Progress item 7.
+
+## Q72. Rejection texts for the reasons phase 05 widened (phase 05, review R2)
+
+- **From:** fixer B of phase 05, reading the review's R2 (2026-12-14).
+- **Questions and solutions:**
+  1. **Texts that name every case.** Phase 05 gave three reason codes new cases, and their texts
+     in `REASON_TEXTS` now name them, as `cannot_enter` and `limit_reached` were widened:
+     `no_such_unit` says "None of your units of the kind that action needs stands there."
+     (a unit of the wrong kind, Q62.3, Q62.4, Q63.1, Q66.1); `not_neighbouring` names moving,
+     scouting, attacking, the parents and hex of a new [Human], and the hex connected for
+     exhausting or recovering (Q62.4, Q64.1, Q64.2); `invalid_choice` names a waiting choice to
+     answer first, scouting, an escape off the offered paths, recovering a hex without a
+     counter and a trade with no other tribe (Q64.2, Q67.4, Q68.1). This replaces Q57.4's "keeps
+     its scouting text". Options: a separate reason code per case (a protocol change).
+- **Where:** `src/client/REASON_TEXTS.ts`, `src/client/GameScreenUnitActions.test.tsx`; phase 05
+  Progress, Finish, R2.

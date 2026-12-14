@@ -211,6 +211,13 @@ Written by the helpers.
   `given`/`then` tribes `traded_with`, so the trade scenarios can run; `clientMessageForStep.ts`
   sends the steps with no field through one branch, to stay within the complexity limit. Shows
   up in item 4.
+- Q68.6: every [Human] counts for trade range, tapped or new, on both sides: a trade is the
+  tribe's action and taps no unit (TR1.2, as Q64.3 for exhausting). Options: only the trading
+  tribe's untapped [Human] (U3.2's "cannot act"). No spec change; pinned by a unit test. Shows
+  up in review R3.
+- Q72.1: the rejection texts for `no_such_unit`, `not_neighbouring` and `invalid_choice` name
+  every case phase 05 gave them, replacing Q57.4's scouting-only `invalid_choice` text.
+  Options: a reason code per case (a protocol change). Shows up in review R2.
 - Q69.1 to Q69.4: the placeholder screen's unit actions offer forage, hunt and train for any
   selected unit, attack on neighbouring enemy units, create with a neighbouring unit of the
   player, and trade with every other tribe; the server refuses the rest. The selected hex is
@@ -559,7 +566,9 @@ Phase review (2026-12-14), verdict ready after fixes:
 - R1: `tools/simulator/simulateMatch.test.ts` "plays the same match again from the same seed" times out at 5000 ms under coverage (3 of 4 runs); give it its own timeout or fewer `maxSteps`, keeping the assertion.
   - fixed (fixer A, 2026-12-14): the test now has its own timeout of 30 s (`TWO_MATCHES_TIMEOUT_MS`), `maxSteps` and the assertion unchanged; it passed in the coverage runs (about 7 s under coverage).
 - R2: `src/client/REASON_TEXTS.ts` texts for `no_such_unit`, `not_neighbouring` and `invalid_choice` describe only their old cases; widen them and add a client test for one new case (FE-04).
+  - fixed (fixer B, 2026-12-14): the three texts now name every case (wrong unit kind; moving, scouting, attacking, a new Human's parents and hex, the hex connected for exhausting or recovering; a waiting choice, scouting, an escape off the offered paths, recovering without a counter, a trade with no other tribe), Q72.1; `GameScreenUnitActions.test.tsx` checks a refused trade's `invalid_choice` text.
 - R3: trading counts tapped [Human]s (`tradeWithTribe.ts:15-26`), an interpretation not recorded; record it in Q68 and the approval list and pin it with a test.
+  - fixed (fixer B, 2026-12-14): decided to keep it: every [Human] counts, tapped or new, on both sides, since a trade is the tribe's action and taps no unit (Q68.6, approval list); no spec change; `tradeWithTribe.test.ts` pins a trade between two tapped [Human].
 - R4: Known gaps miss W1.5, W4.3, U4.4/U5.1 settlement parts, C1.2 settlement bonuses, W1.2 Plenty, W1.6/C5 Inhospitable hexes (E1.4); add one line, they come in 07.
 - R5: the approval list holds superseded lines (Q66.5, Q66.4's gap, Q60.9/Q60.1 vs Q65.3, Q60.11/Q64.4 vs Q71.3); mark each "superseded by Qnn".
 - R6: `harness/HARNESS.md` `limit_reached` row does not name exhaustion counters; widen it in a `HARNESS:` commit on the record.
