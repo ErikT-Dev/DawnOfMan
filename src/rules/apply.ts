@@ -3,6 +3,7 @@ import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import type { WaitingChoice } from "../shared/WaitingChoice";
+import { answerEscape } from "./answerEscape";
 import { answerLoseUnit } from "./answerLoseUnit";
 import { answerMakeRoom } from "./answerMakeRoom";
 import { attackUnit } from "./attackUnit";
@@ -35,7 +36,24 @@ function applyWhileChoiceWaits(
       return action.type === "lose_unit"
         ? answerLoseUnit(state, action)
         : { ok: false, error: "invalid_choice" };
+    case "escape":
+      return action.type === "escape"
+        ? answerEscape(state, choice, action)
+        : { ok: false, error: "invalid_choice" };
   }
+}
+
+function isChoiceAnswer(
+  action: GameAction,
+): action is Extract<GameAction, { readonly type: "make_room" | "escape" }> {
+  return action.type === "make_room" || action.type === "escape";
+}
+
+function withNextQueuedChoice(state: GameState): GameState {
+  const [nextChoice, ...laterChoices] = state.queuedChoices;
+  return state.waitingChoice === null && nextChoice !== undefined
+    ? { ...state, waitingChoice: nextChoice, queuedChoices: laterChoices }
+    : state;
 }
 
 function applyAtOnlyAction(
@@ -60,6 +78,9 @@ function applyAction(state: GameState, action: GameAction): Result<GameState, Re
   if (isAtOnlyIntent(action)) {
     return applyAtOnlyAction(state, action);
   }
+  if (isChoiceAnswer(action)) {
+    return { ok: false, error: "invalid_choice" };
+  }
   switch (action.type) {
     case "move":
       return moveUnit(state, action);
@@ -77,8 +98,6 @@ function applyAction(state: GameState, action: GameAction): Result<GameState, Re
       return spendExperience(state, action);
     case "clear_marks":
       return clearMarks(state, action);
-    case "make_room":
-      return { ok: false, error: "invalid_choice" };
     case "end_turn":
       return { ok: true, value: endTurn(state) };
   }
@@ -89,5 +108,9 @@ export function apply(state: GameState, action: GameAction): Result<GameState, R
   if (action.by !== (choice === null ? state.turn : choice.by)) {
     return { ok: false, error: "not_your_turn" };
   }
-  return choice === null ? applyAction(state, action) : applyWhileChoiceWaits(state, choice, action);
+  if (choice === null) {
+    return applyAction(state, action);
+  }
+  const answered = applyWhileChoiceWaits(state, choice, action);
+  return answered.ok ? { ok: true, value: withNextQueuedChoice(answered.value) } : answered;
 }

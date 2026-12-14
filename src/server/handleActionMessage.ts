@@ -75,6 +75,8 @@ function intentOf(message: ActionMessage): GameIntent {
         type: "make_room",
         ...madeRoomWith(message.makeRoom),
       };
+    case "escape":
+      return { type: "escape", path: message.path };
     case "end_turn":
       return { type: "end_turn" };
   }

@@ -60,6 +60,8 @@ export function createStateFromGiven(given: GivenMatch): GameState {
     tribes,
     ...cardsFromGiven(start, given, tribes),
     waitingChoice: null,
+    queuedChoices: [],
+    attackAwaitingEscape: null,
     endOfTurnStepsLeft: null,
   };
 }

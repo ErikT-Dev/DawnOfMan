@@ -1,5 +1,6 @@
 import * as v from "valibot";
 import { END_OF_TURN_STEP_NAMES } from "../rules/END_OF_TURN_STEP_NAMES";
+import { ATTACK_INTENT_ENTRIES } from "../shared/ATTACK_INTENT_ENTRIES";
 import { EVENT_CARDS } from "../shared/EVENT_CARDS";
 import { EXTRA_TYPES } from "../shared/EXTRA_TYPES";
 import { FORAGE_TYPES } from "../shared/FORAGE_TYPES";
@@ -12,6 +13,12 @@ import type { SavedRoomState } from "./SavedRoomState";
 import { SEAT_SCHEMA } from "./SEAT_SCHEMA";
 
 const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
+
+const ATTACK_AWAITING_ESCAPE_SCHEMA = v.object({
+  attack: v.object({ ...ATTACK_INTENT_ENTRIES, by: SEAT_SCHEMA }),
+  attackedSeat: SEAT_SCHEMA,
+  isUnitLossDue: v.boolean(),
+});
 
 const GAME_STATE_SCHEMA = v.object({
   round: COUNT_SCHEMA,
@@ -37,6 +44,8 @@ const GAME_STATE_SCHEMA = v.object({
   events: v.array(v.picklist(EVENT_CARDS)),
   eventDeck: v.array(v.picklist(EVENT_CARDS)),
   waitingChoice: WAITING_CHOICE_SCHEMA,
+  queuedChoices: v.array(v.nonNullable(WAITING_CHOICE_SCHEMA)),
+  attackAwaitingEscape: v.nullable(ATTACK_AWAITING_ESCAPE_SCHEMA),
   endOfTurnStepsLeft: v.nullable(v.array(v.picklist(END_OF_TURN_STEP_NAMES))),
 });
 

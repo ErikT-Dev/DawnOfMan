@@ -1,6 +1,7 @@
 import type { EventCard } from "../shared/EventCard";
 import type { Seat } from "../shared/Seat";
 import type { WaitingChoice } from "../shared/WaitingChoice";
+import type { AttackAwaitingEscape } from "./AttackAwaitingEscape";
 import type { EndOfTurnStep } from "./EndOfTurnStep";
 import type { MapHex } from "./MapHex";
 import type { Tribe } from "./Tribe";
@@ -18,5 +19,7 @@ export type GameState = {
   readonly events: ReadonlyArray<EventCard>;
   readonly eventDeck: ReadonlyArray<EventCard>;
   readonly waitingChoice: WaitingChoice | null;
+  readonly queuedChoices: ReadonlyArray<WaitingChoice>;
+  readonly attackAwaitingEscape: AttackAwaitingEscape | null;
   readonly endOfTurnStepsLeft: ReadonlyArray<EndOfTurnStep> | null;
 };

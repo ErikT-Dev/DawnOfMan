@@ -3,6 +3,7 @@ import { ACTION_ID_SCHEMA } from "./ACTION_ID_SCHEMA";
 import { ATTACK_INTENT_ENTRIES } from "./ATTACK_INTENT_ENTRIES";
 import type { ClientMessage } from "./ClientMessage";
 import { CREATE_INTENT_ENTRIES } from "./CREATE_INTENT_ENTRIES";
+import { ESCAPE_INTENT_ENTRIES } from "./ESCAPE_INTENT_ENTRIES";
 import { EXHAUST_INTENT_ENTRIES } from "./EXHAUST_INTENT_ENTRIES";
 import { FORAGE_INTENT_ENTRIES } from "./FORAGE_INTENT_ENTRIES";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
@@ -46,6 +47,7 @@ export const CLIENT_MESSAGE_SCHEMA: v.GenericSchema<unknown, ClientMessage> = v.
   v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("clear_marks") }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...MAKE_ROOM_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...LOSE_UNIT_INTENT_ENTRIES }),
+  v.object({ ...ACTION_ENVELOPE_ENTRIES, ...ESCAPE_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("end_turn") }),
   v.object({ ...ENVELOPE_ENTRIES, type: v.literal("resync") }),
   v.object({ ...ENVELOPE_ENTRIES, type: v.literal("send_chat"), text: v.string() }),

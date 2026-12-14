@@ -35,6 +35,8 @@ function describeIntent(intent: GameIntent): string {
       return "clear_marks";
     case "make_room":
       return `make_room${givingUp(intent.makeRoom)}`;
+    case "escape":
+      return `escape through ${intent.path.join(" and ")}`;
     case "end_turn":
       return "end_turn";
   }

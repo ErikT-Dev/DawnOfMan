@@ -82,6 +82,25 @@ describe("chooseRandomIntent", () => {
     expect(chooseRandomIntent(losing, randomOf([0.9]))).toEqual({ type: "lose_unit", at: "1,0" });
   });
 
+  it("escapes along one of the offered paths when its escape choice waits", () => {
+    const escaping: PlayerView = {
+      ...VIEW,
+      waitingChoice: {
+        kind: "escape",
+        by: 1,
+        at: "0,0",
+        paths: [
+          ["1,0", "2,0"],
+          ["0,1", "0,2"],
+        ],
+      },
+    };
+    expect(chooseRandomIntent(escaping, randomOf([0.9]))).toEqual({
+      type: "escape",
+      path: ["0,1", "0,2"],
+    });
+  });
+
   it("sometimes ends the turn while a unit could still move", () => {
     expect(chooseRandomIntent(VIEW, randomOf([0, 0.1, 0.9]))).toEqual({ type: "end_turn" });
   });

@@ -2,6 +2,7 @@ import type { AttackIntent } from "./AttackIntent";
 import type { ClearMarksIntent } from "./ClearMarksIntent";
 import type { CreateIntent } from "./CreateIntent";
 import type { EndTurnIntent } from "./EndTurnIntent";
+import type { EscapeIntent } from "./EscapeIntent";
 import type { ExhaustIntent } from "./ExhaustIntent";
 import type { ForageIntent } from "./ForageIntent";
 import type { HuntIntent } from "./HuntIntent";
@@ -29,4 +30,5 @@ export type GameIntent =
   | ClearMarksIntent
   | MakeRoomIntent
   | LoseUnitIntent
+  | EscapeIntent
   | EndTurnIntent;
