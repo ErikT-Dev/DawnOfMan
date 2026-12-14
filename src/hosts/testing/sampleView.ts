@@ -18,6 +18,8 @@ export function sampleView(stateVersion: number): PlayerView {
         forage: "Food",
         extra: "Mushrooms",
         effect: { Food: 3 },
+        exhaustedBy: null,
+        isRecovered: false,
       },
       {
         kind: "face_up",
@@ -27,6 +29,8 @@ export function sampleView(stateVersion: number): PlayerView {
         forage: "Food",
         extra: "Grains",
         effect: { Food: 3 },
+        exhaustedBy: null,
+        isRecovered: false,
       },
     ],
     tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, [])],

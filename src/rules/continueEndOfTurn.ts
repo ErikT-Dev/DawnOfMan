@@ -44,6 +44,7 @@ function passTurn(state: GameState): GameState {
   }
   return beginMorning({
     ...state,
+    hexes: state.hexes.map((hex) => (hex.isRecovered ? { ...hex, isRecovered: false } : hex)),
     round: next === undefined ? state.round + 1 : state.round,
     turn: nextTribe.seat,
   });

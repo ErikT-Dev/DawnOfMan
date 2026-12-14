@@ -1,10 +1,12 @@
 import * as v from "valibot";
 import type { GameAction } from "../rules/GameAction";
 import { CREATE_INTENT_ENTRIES } from "../shared/CREATE_INTENT_ENTRIES";
+import { EXHAUST_INTENT_ENTRIES } from "../shared/EXHAUST_INTENT_ENTRIES";
 import { FORAGE_INTENT_ENTRIES } from "../shared/FORAGE_INTENT_ENTRIES";
 import { HEX_KEY_SCHEMA } from "../shared/HEX_KEY_SCHEMA";
 import { LOSE_UNIT_INTENT_ENTRIES } from "../shared/LOSE_UNIT_INTENT_ENTRIES";
 import { MAKE_ROOM_INTENT_ENTRIES } from "../shared/MAKE_ROOM_INTENT_ENTRIES";
+import { RECOVER_INTENT_ENTRIES } from "../shared/RECOVER_INTENT_ENTRIES";
 import { SCOUT_INTENT_ENTRIES } from "../shared/SCOUT_INTENT_ENTRIES";
 import { SPEND_EXPERIENCE_INTENT_ENTRIES } from "../shared/SPEND_EXPERIENCE_INTENT_ENTRIES";
 import { TRAIN_INTENT_ENTRIES } from "../shared/TRAIN_INTENT_ENTRIES";
@@ -16,6 +18,8 @@ export const GAME_ACTION_SCHEMA: v.GenericSchema<unknown, GameAction> = v.varian
   v.object({ ...CREATE_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ ...TRAIN_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ ...FORAGE_INTENT_ENTRIES, by: SEAT_SCHEMA }),
+  v.object({ ...EXHAUST_INTENT_ENTRIES, by: SEAT_SCHEMA }),
+  v.object({ ...RECOVER_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ type: v.literal("influence_to_craft"), by: SEAT_SCHEMA }),
   v.object({ ...SPEND_EXPERIENCE_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ type: v.literal("clear_marks"), by: SEAT_SCHEMA }),

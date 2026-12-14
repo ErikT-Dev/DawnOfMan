@@ -24,6 +24,8 @@ const HEX_VIEW_SCHEMA = v.variant("kind", [
     forage: v.picklist(FORAGE_TYPES),
     extra: v.picklist(EXTRA_TYPES),
     effect: v.record(v.picklist(HEX_EFFECT_NAMES), v.pipe(v.number(), v.integer())),
+    exhaustedBy: v.nullable(v.picklist(SEATS)),
+    isRecovered: v.boolean(),
   }),
   v.object({ kind: v.literal("face_down"), at: HEX_KEY_SCHEMA }),
 ]);

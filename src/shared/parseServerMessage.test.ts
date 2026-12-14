@@ -19,6 +19,8 @@ const VIEW = {
       forage: "Food",
       extra: "Mushrooms",
       effect: { Food: 3 },
+      exhaustedBy: null,
+      isRecovered: false,
     },
     {
       kind: "face_up",
@@ -28,6 +30,8 @@ const VIEW = {
       forage: "Food",
       extra: "Mountain",
       effect: { Food: 3, Health: -1 },
+      exhaustedBy: null,
+      isRecovered: false,
     },
     { kind: "face_down", at: "2,0" },
   ],

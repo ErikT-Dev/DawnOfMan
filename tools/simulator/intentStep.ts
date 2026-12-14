@@ -1,4 +1,5 @@
 import type { GameIntent } from "../../src/shared/GameIntent.ts";
+import { isAtOnlyIntent } from "../../src/shared/isAtOnlyIntent.ts";
 import type { Resource } from "../../src/shared/Resource.ts";
 import type { ActionMessageParts } from "./ActionMessageParts.ts";
 import { heldViewOf } from "./heldViewOf.ts";
@@ -10,6 +11,9 @@ function givingUp(makeRoom: Resource | undefined): string {
 }
 
 function describeIntent(intent: GameIntent): string {
+  if (isAtOnlyIntent(intent)) {
+    return `${intent.type} at ${intent.at}`;
+  }
   switch (intent.type) {
     case "move":
       return `move ${intent.from} to ${intent.to}`;
@@ -19,8 +23,6 @@ function describeIntent(intent: GameIntent): string {
       }`;
     case "create":
       return `create at ${intent.at} from ${intent.parents.join(" and ")}`;
-    case "train":
-      return `train at ${intent.at}`;
     case "forage":
       return `forage at ${intent.at}${givingUp(intent.makeRoom)}`;
     case "influence_to_craft":
@@ -31,8 +33,6 @@ function describeIntent(intent: GameIntent): string {
       return "clear_marks";
     case "make_room":
       return `make_room${givingUp(intent.makeRoom)}`;
-    case "lose_unit":
-      return `lose_unit at ${intent.at}`;
     case "end_turn":
       return "end_turn";
   }

@@ -139,7 +139,7 @@ export function forageHexForTribe(
   makeRoom: Resource | undefined,
 ): Result<GameState, ReasonCode> {
   const hex = state.hexes.find((candidate) => candidate.at === at);
-  if (hex === undefined || hex.forage === "None") {
+  if (hex === undefined || hex.forage === "None" || hex.exhaustedBy !== null || hex.isRecovered) {
     return { ok: false, error: "cannot_forage" };
   }
   const foraged = changeTribe(state, seat, (tribe) =>

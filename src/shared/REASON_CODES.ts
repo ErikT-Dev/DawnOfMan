@@ -26,6 +26,8 @@ export const REASON_CODES = [
   "hex_face_down",
   "not_face_down",
   "cannot_forage",
+  "cannot_exhaust",
+  "limit_reached",
   "invalid_choice",
   "box_marked",
   "pool_full",

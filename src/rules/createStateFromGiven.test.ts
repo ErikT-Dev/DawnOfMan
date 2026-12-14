@@ -19,8 +19,8 @@ describe("createStateFromGiven", () => {
       ],
     });
     expect(state.hexes).toEqual([
-      { at: "0,0", hex: 2, land: "Forest", forage: "Food", extra: "Mushrooms", isFaceUp: true },
-      { at: "1,0", hex: 81, land: "Sea", forage: "None", extra: "Waterbody", isFaceUp: false },
+      { at: "0,0", hex: 2, land: "Forest", forage: "Food", extra: "Mushrooms", isFaceUp: true, exhaustedBy: null, isRecovered: false },
+      { at: "1,0", hex: 81, land: "Sea", forage: "None", extra: "Waterbody", isFaceUp: false, exhaustedBy: null, isRecovered: false },
     ]);
     expect(state.tribes.map(({ seat, actionCount, action, units }) => [seat, actionCount, action, units])).toEqual([
       [1, 0, 0, []],

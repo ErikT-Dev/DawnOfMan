@@ -20,9 +20,19 @@ function openInformation(room: RoomMatch, seat: Seat, stateVersion: number): unk
     turn: state.turn,
     hexes: [...state.hexes]
       .sort((first, second) => comparePlaces(first.at, second.at))
-      .map(({ at, hex, land, forage, extra, isFaceUp }) =>
+      .map(({ at, hex, land, forage, extra, isFaceUp, exhaustedBy, isRecovered }) =>
         isFaceUp
-          ? { kind: "face_up", at, hex, land, forage, extra, effect: hexEffectOf(hex) }
+          ? {
+              kind: "face_up",
+              at,
+              hex,
+              land,
+              forage,
+              extra,
+              effect: hexEffectOf(hex),
+              exhaustedBy,
+              isRecovered,
+            }
           : { kind: "face_down", at },
       ),
     tribes: state.tribes.map(tribeViewOf),

@@ -2,10 +2,12 @@ import * as v from "valibot";
 import { ACTION_ID_SCHEMA } from "./ACTION_ID_SCHEMA";
 import type { ClientMessage } from "./ClientMessage";
 import { CREATE_INTENT_ENTRIES } from "./CREATE_INTENT_ENTRIES";
+import { EXHAUST_INTENT_ENTRIES } from "./EXHAUST_INTENT_ENTRIES";
 import { FORAGE_INTENT_ENTRIES } from "./FORAGE_INTENT_ENTRIES";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
 import { LOSE_UNIT_INTENT_ENTRIES } from "./LOSE_UNIT_INTENT_ENTRIES";
 import { MAKE_ROOM_INTENT_ENTRIES } from "./MAKE_ROOM_INTENT_ENTRIES";
+import { RECOVER_INTENT_ENTRIES } from "./RECOVER_INTENT_ENTRIES";
 import { SCOUT_INTENT_ENTRIES } from "./SCOUT_INTENT_ENTRIES";
 import { SESSION_TOKEN_ENTRY } from "./SESSION_TOKEN_ENTRY";
 import { SPEND_EXPERIENCE_INTENT_ENTRIES } from "./SPEND_EXPERIENCE_INTENT_ENTRIES";
@@ -33,6 +35,8 @@ export const CLIENT_MESSAGE_SCHEMA: v.GenericSchema<unknown, ClientMessage> = v.
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...CREATE_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...TRAIN_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...FORAGE_INTENT_ENTRIES }),
+  v.object({ ...ACTION_ENVELOPE_ENTRIES, ...EXHAUST_INTENT_ENTRIES }),
+  v.object({ ...ACTION_ENVELOPE_ENTRIES, ...RECOVER_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("influence_to_craft") }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...SPEND_EXPERIENCE_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("clear_marks") }),

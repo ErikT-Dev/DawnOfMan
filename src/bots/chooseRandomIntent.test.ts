@@ -19,6 +19,8 @@ const VIEW: PlayerView = {
       forage: "Food",
       extra: "Mushrooms",
       effect: { Food: 3 },
+      exhaustedBy: null,
+      isRecovered: false,
     },
     {
       kind: "face_up",
@@ -28,6 +30,8 @@ const VIEW: PlayerView = {
       forage: "Skill",
       extra: "Nuts",
       effect: { Skill: 1 },
+      exhaustedBy: null,
+      isRecovered: false,
     },
     {
       kind: "face_up",
@@ -37,6 +41,8 @@ const VIEW: PlayerView = {
       forage: "Food",
       extra: "Berries",
       effect: { Food: 3 },
+      exhaustedBy: null,
+      isRecovered: false,
     },
   ],
   tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, ["5,5"])],

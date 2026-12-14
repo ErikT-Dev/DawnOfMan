@@ -2,6 +2,7 @@ import { apply } from "../rules/apply";
 import type { ActionId } from "../shared/ActionId";
 import type { ActionMessage } from "../shared/ActionMessage";
 import type { GameIntent } from "../shared/GameIntent";
+import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Resource } from "../shared/Resource";
 import type { Seat } from "../shared/Seat";
@@ -31,6 +32,9 @@ function madeRoomWith(makeRoom: Resource | undefined): { readonly makeRoom?: Res
 }
 
 function intentOf(message: ActionMessage): GameIntent {
+  if (isAtOnlyIntent(message)) {
+    return { type: message.type, at: message.at };
+  }
   switch (message.type) {
     case "move":
       return { type: "move", from: message.from, to: message.to };
@@ -43,8 +47,6 @@ function intentOf(message: ActionMessage): GameIntent {
       };
     case "create":
       return { type: "create", parents: message.parents, at: message.at };
-    case "train":
-      return { type: "train", at: message.at };
     case "forage":
       return {
         type: "forage",
@@ -66,8 +68,6 @@ function intentOf(message: ActionMessage): GameIntent {
         type: "make_room",
         ...madeRoomWith(message.makeRoom),
       };
-    case "lose_unit":
-      return { type: "lose_unit", at: message.at };
     case "end_turn":
       return { type: "end_turn" };
   }

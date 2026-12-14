@@ -6,10 +6,12 @@ import { answerMakeRoom } from "./answerMakeRoom";
 import { clearMarks } from "./clearMarks";
 import { createHuman } from "./createHuman";
 import { endTurn } from "./endTurn";
+import { exhaustHex } from "./exhaustHex";
 import type { GameAction } from "./GameAction";
 import { forageHex } from "./forageHex";
 import type { GameState } from "./GameState";
 import { moveUnit } from "./moveUnit";
+import { recoverHex } from "./recoverHex";
 import { scoutHexes } from "./scoutHexes";
 import { spendExperience } from "./spendExperience";
 import { trainUnit } from "./trainUnit";
@@ -32,13 +34,7 @@ function applyWhileChoiceWaits(
   }
 }
 
-export function apply(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
-  if (action.by !== state.turn) {
-    return { ok: false, error: "not_your_turn" };
-  }
-  if (state.waitingChoice !== null) {
-    return applyWhileChoiceWaits(state, state.waitingChoice, action);
-  }
+function applyAction(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
   switch (action.type) {
     case "move":
       return moveUnit(state, action);
@@ -50,6 +46,10 @@ export function apply(state: GameState, action: GameAction): Result<GameState, R
       return trainUnit(state, action);
     case "forage":
       return forageHex(state, action);
+    case "exhaust":
+      return exhaustHex(state, action);
+    case "recover":
+      return recoverHex(state, action);
     case "influence_to_craft":
       return turnInfluenceIntoCraft(state, action);
     case "spend_experience":
@@ -62,4 +62,14 @@ export function apply(state: GameState, action: GameAction): Result<GameState, R
     case "end_turn":
       return { ok: true, value: endTurn(state) };
   }
+}
+
+export function apply(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
+  if (action.by !== state.turn) {
+    return { ok: false, error: "not_your_turn" };
+  }
+  if (state.waitingChoice !== null) {
+    return applyWhileChoiceWaits(state, state.waitingChoice, action);
+  }
+  return applyAction(state, action);
 }

@@ -24,6 +24,8 @@ const GAME_STATE_SCHEMA = v.object({
       forage: v.picklist(FORAGE_TYPES),
       extra: v.picklist(EXTRA_TYPES),
       isFaceUp: v.boolean(),
+      exhaustedBy: v.nullable(SEAT_SCHEMA),
+      isRecovered: v.boolean(),
     }),
   ),
   tribes: v.array(TRIBE_SCHEMA),

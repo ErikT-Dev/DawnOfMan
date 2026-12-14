@@ -14,5 +14,7 @@ export function hexViewOf(hex: MapHex): HexView {
     forage: hex.forage,
     extra: hex.extra,
     effect: hexEffectOf(hex.hex),
+    exhaustedBy: hex.exhaustedBy,
+    isRecovered: hex.isRecovered,
   };
 }

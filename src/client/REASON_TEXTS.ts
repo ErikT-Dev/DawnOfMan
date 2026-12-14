@@ -31,6 +31,8 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   hex_face_down: "That hex is face down.",
   not_face_down: "Scouting turns up only face-down hexes on the island.",
   cannot_forage: "That hex cannot be foraged.",
+  cannot_exhaust: "That hex cannot be exhausted.",
+  limit_reached: "All of the tribe's exhaustion counters are on the map.",
   invalid_choice:
     "Scouting turns up a hex next to the unit, then one next to that hex where it can, and the unit moves only onto a hex it turned up.",
   box_marked:
