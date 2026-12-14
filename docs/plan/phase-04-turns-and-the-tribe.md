@@ -454,6 +454,33 @@ Written by the finisher.
   simulator).
 - Findings: none.
 
+Phase review (2026-12-14), verdict "ready after fixes". Findings for the fixer:
+
+- **R1** (T5.11, WF-03): `payUpkeep` makes every payment of the upkeep step before
+  `applyHealthAtZero` runs, so after Health reaches 0 mid-step the rest of the Food shortfall and
+  unpaid Culture/Opportunity cost nothing (Health 2, level 10, no Food or Culture: the code ends
+  at 6, TB3.3 at once gives 4). Not on the record (Q54.4 covers one payment). Apply TB3.3 after
+  each payment, or extend Q54.4 and its approval line.
+- **R2**: T1.4 (moved to 07, Q54.9) and T4.1 (moved to 06, Q54.10) are still in this phase's
+  Covers and Builds item 2 and missing from Known gaps; phase 07's Covers lacks T1.4 and phase
+  06's lacks T4.1.
+- **R3**: commit 082902a (Q58, the workflow) has not run on GitHub; the releaser's push runs
+  it and confirms `check` and `browser-tests` pass. Add a line about it to Finish.
+- **R4**: `harness/HARNESS.md` line 93 describes `pending` as a TL2 choice, but `make_room`
+  has no TL2 time (Q54.2); reword in a `HARNESS:` commit, on the record.
+- **R5**: the upkeep-level part of `tracks-within-bounds` (`findTribeProblems.ts` 57-62) checks
+  the already clamped `upkeepLevelOf`, so it cannot fail; record that it holds by construction,
+  or drop that part.
+- **R6** (TS-11): `endTurn.ts` exports `continueEndOfTurn` and `endTurn`; move the first to its
+  own file.
+- **R7** (WF-08): `payUpkeep.ts` declares a private `UpkeepPayment` duplicating
+  `src/shared/UpkeepPayment.ts`; the bot's `CLEAR_MARKS_EXPERIENCE` duplicates
+  `CLEAR_MARKS_COST` (move it to `shared/`).
+- **R8**: `tribeTracks.test.ts` "rejects clearing the marks without 6 experience and leaves the
+  state unchanged" does not assert the unchanged state.
+- **R9** (T5.9): unspent Influence is kept until the tribe's next end of turn, not "until their
+  next turn"; clear it in the tribe's morning, or record the choice.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -468,6 +495,7 @@ Written by the finisher.
 | Builder 7.1 | 7 | 124,741 | 33 | done |
 | Builder 7.2 | 15 | 149,911 | 54 | done |
 | Finisher | 23 | 91,106 | 36 | done |
+| Phase reviewer | 5 | 177,483 | 46 | ready after fixes |
 
 ## Report
 
