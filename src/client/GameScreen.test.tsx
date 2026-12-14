@@ -6,6 +6,7 @@ import { ACTION_ID_SCHEMA } from "../shared/ACTION_ID_SCHEMA";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
+import { sampleTribe } from "../shared/testing/sampleTribe";
 import { GameScreen } from "./GameScreen";
 import { ANN_TOKEN } from "./testing/FakeSite";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
@@ -55,28 +56,74 @@ describe("GameScreen", () => {
     expect(screen.getByText("Connecting to the match.")).toBeDefined();
   });
 
-  it("shows the round, whose turn it is, every tribe with its colour and Action, and the units", () => {
+  it("shows the round, the season, whose turn it is, every tribe's shared counts and the units", () => {
     const rooms = new FakeGameRooms();
     openGame(rooms);
-    showView(rooms, sampleView(1));
+    const bob = sampleTribe(2, [], { influenceCount: 3, strength: 4, victoryPoints: 2, age: 1 });
+    showView(rooms, { ...sampleView(1), tribes: [sampleTribe(1, ["0,0"]), bob] });
     expect(screen.getByRole("heading", { name: "Round 1" })).toBeDefined();
+    expect(screen.getByText("Summer")).toBeDefined();
     expect(screen.getByText("Your turn")).toBeDefined();
-    const tribes = screen.getByRole("list", { name: "Turn order" }).textContent;
-    expect(tribes).toBe("Ann (you), blueAction 2Bob, redAction 2");
+    expect(screen.getByRole("list", { name: "Tribes" }).textContent).toBe(
+      "Ann (you), blueInfluence 1, Strength 0, 0 victory points, age 0" +
+        "Bob, redInfluence 3, Strength 4, 2 victory points, age 1",
+    );
     expect(screen.getByRole("button", { name: "Human on Hex 2, Forest" })).toBeDefined();
-    showView(rooms, { ...sampleView(2), turn: 2 });
+    showView(rooms, { ...sampleView(2), round: 2, season: "winter", turn: 2 });
+    expect(screen.getByText("Winter")).toBeDefined();
     expect(screen.getByText("Bob's turn")).toBeDefined();
   });
 
-  it("shows the player's Food, Action, Influence and craft, the card row and the event spots", () => {
+  it("shows the player's whole board, the card row and the event spots", () => {
     const rooms = new FakeGameRooms();
     openGame(rooms);
     showView(rooms, sampleView(1));
-    expect(screen.getByLabelText("Your tribe's stats").textContent).toBe(
-      "Food4 of 6Action2 of 2Influence1 of 1Craft2",
+    const board = screen.getByRole("region", { name: "Your board" });
+    expect(within(board).getByLabelText("Tracks").textContent).toBe(
+      "Victory points0Food4 of 6Health7 of 8Action2 of 2Influence1 of 1Influence unspent0" +
+        "Strength0Strength in effect0Upkeep level0Upkeep costNothingExperience1" +
+        "Marked boxesNoneCraft2Exhaustion counters3 in supplyAge0Home terrainNot chosen" +
+        "UnlockedNothing yet",
     );
+    expect(within(board).getByRole("heading", { name: "Resources 4 of 6" })).toBeDefined();
+    expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe(
+      "Human on Hex 2, Forest",
+    );
+    expect(within(board).getByRole("list", { name: "Cards held" }).textContent).toBe("None");
     expect(screen.getByRole("list", { name: "Card row" }).textContent).toBe("Card 4Card 7Card 9");
     expect(screen.getByRole("list", { name: "Event spots" }).textContent).toBe("TaigaBerriesEmpty");
+  });
+
+  it("opens another tribe's board from the tribes list, with its upkeep, boxes, units and cards", () => {
+    const rooms = new FakeGameRooms();
+    openGame(rooms);
+    const bob = sampleTribe(2, ["1,0"], {
+      upkeepLevel: 7,
+      upkeepCost: { Food: 3, Culture: 0, Opportunity: 0 },
+      markedBoxes: [1, 5],
+      cards: [{ card: 7, discovered: ["Fire"] }],
+      unlocked: ["village"],
+      homeTerrain: "Meadows",
+    });
+    const tappedBob = { ...bob, units: bob.units.map((unit) => ({ ...unit, isTapped: true })) };
+    showView(rooms, { ...sampleView(1), tribes: [sampleTribe(1, ["0,0"]), tappedBob] });
+    fireEvent.click(screen.getByRole("button", { name: "Bob, red" }));
+    expect(screen.getByRole("button", { name: "Bob, red" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+    const board = screen.getByRole("region", { name: "Bob's board" });
+    const tracks = within(board).getByLabelText("Tracks").textContent;
+    expect(tracks).toContain("Upkeep level7Upkeep cost3 Food");
+    expect(tracks).toContain("Marked boxes1, 5");
+    expect(tracks).toContain("Home terrainMeadowsUnlockedvillage");
+    expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe(
+      "Human on Hex 12, Meadows, tapped",
+    );
+    expect(within(board).getByRole("list", { name: "Cards held" }).textContent).toBe(
+      "Card 7: Fire",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Ann (you), blue" }));
+    expect(screen.getByRole("region", { name: "Your board" })).toBeDefined();
   });
 
   it("moves a unit by keyboard: select it, then a neighbouring hex", () => {

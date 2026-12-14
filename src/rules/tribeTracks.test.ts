@@ -61,6 +61,12 @@ describe("the actions on the tribe's tracks", () => {
   });
 });
 
+function upkeepCostAtStrength(strength: number): unknown {
+  const state = stateWith({});
+  const tribes = state.tribes.map((tribe) => ({ ...tribe, strength }));
+  return viewFor({ ...state, tribes }, 1, 0).tribes[0]?.upkeepCost;
+}
+
 describe("the upkeep level in the view", () => {
   it("counts a given marked box 10 as one use", () => {
     const state = stateWith({ markedBoxes: [10] });
@@ -71,5 +77,11 @@ describe("the upkeep level in the view", () => {
     const state = stateWith({});
     const tribes = state.tribes.map((tribe) => ({ ...tribe, boxTenUses: 7 }));
     expect(viewFor({ ...state, tribes }, 1, 0).tribes[0]?.upkeepLevel).toBe(-5);
+  });
+
+  it("shows the cost of every threshold the level reaches", () => {
+    expect(upkeepCostAtStrength(4)).toEqual({ Food: 0, Culture: 0, Opportunity: 0 });
+    expect(upkeepCostAtStrength(40)).toEqual({ Food: 3, Culture: 1, Opportunity: 0 });
+    expect(upkeepCostAtStrength(64)).toEqual({ Food: 5, Culture: 1, Opportunity: 1 });
   });
 });

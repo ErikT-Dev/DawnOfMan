@@ -5,6 +5,7 @@ import { FORAGE_TYPES } from "./FORAGE_TYPES";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "./LAND_TYPES";
 import { REJECTED_MESSAGE_SCHEMA } from "./REJECTED_MESSAGE_SCHEMA";
+import { SEASONS } from "./SEASONS";
 import { SEATS } from "./SEATS";
 import type { ServerMessage } from "./ServerMessage";
 import { TRIBE_VIEW_SCHEMA } from "./TRIBE_VIEW_SCHEMA";
@@ -27,6 +28,7 @@ const PLAYER_VIEW_SCHEMA = v.object({
   seat: v.picklist(SEATS),
   stateVersion: COUNT_SCHEMA,
   round: COUNT_SCHEMA,
+  season: v.picklist(SEASONS),
   turn: v.picklist(SEATS),
   hexes: v.array(HEX_VIEW_SCHEMA),
   tribes: v.array(TRIBE_VIEW_SCHEMA),

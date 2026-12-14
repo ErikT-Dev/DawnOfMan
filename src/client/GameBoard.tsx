@@ -8,8 +8,7 @@ import type { GameStore } from "./GameStore";
 import type { GameStoreState } from "./GameStoreState";
 import { RejectionNotice } from "./RejectionNotice";
 import { ScoutControls } from "./ScoutControls";
-import { TribesList } from "./TribesList";
-import { TribeStats } from "./TribeStats";
+import { TribesPanel } from "./TribesPanel";
 import { TurnBar } from "./TurnBar";
 import { UnitControls } from "./UnitControls";
 import { useGameChoices } from "./useGameChoices";
@@ -33,9 +32,8 @@ export function GameBoard({ store, view, state, players, parts }: Props): ReactE
           <parts.GameMap view={view} selected={selected} onChooseHex={choices.chooseHex} />
         </Suspense>
       </div>
-      <aside className={styles["panel"]} aria-label="Your tribe">
-        <TribesList view={view} players={players} />
-        <TribeStats view={view} />
+      <aside className={styles["panel"]} aria-label="Tribes and actions">
+        <TribesPanel view={view} players={players} />
         {scoutPlan === null ? (
           <UnitControls
             view={view}

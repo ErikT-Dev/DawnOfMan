@@ -122,6 +122,11 @@ Written by the helpers.
   run below 200 per player count; four new hostile steps for the board and the choices (an
   action while another player's choice waits is the existing out-of-turn step). Options: a
   share of every step for the board actions; the rounds only in the report. Shows up in item 6.
+- Q56: the view gains the season and each tribe's upkeep cost, computed by the engine (FE-02;
+  versions stay 3); another tribe's board opens by choosing the tribe in the tribes list, one
+  board at a time; the tribes list shows Influence count, Strength, victory points and age.
+  Options: the client computing season and cost; every board open at once. Shows up in item
+  7.1.
 
 ## Waiting for the owner
 
@@ -131,7 +136,8 @@ Nothing: the phase needs no secret, account or setting from the owner.
 
 Written by the starter (2026-12-13). The owner's weekly usage at the start of the phase was
 **93%** (ST-01, `rules/statistics.md`): the coordinator passes it to `npm run phase-statistics`
-as `--usage-start 93` when the phase is done.
+as `--usage-start 93` when the phase is done. The weekly usage was reset to **0%** during the
+phase (the owner, 2026-12-14, before item 7.1 was finished).
 
 For every builder: Q54 (`open-questions.md`) settles this phase's open points; read it first.
 Rule ids are spec rules in `harness/spec/`; field and step names are those of
@@ -363,7 +369,7 @@ that changes the state's or a message's shape; later items keep the raised numbe
   no protected file changed. For later items: the bots now build experience, marked boxes and
   craft, so item 7's screens can be checked against simulated boards; the phase-end simulator
   takes about 200 s.
-- [ ] **7.1 The placeholder boards** (large). Covers TB8.1, TB8.2 (Q54.11), UI2.3, UI2.4 and
+- [x] **7.1 The placeholder boards** (large). Covers TB8.1, TB8.2 (Q54.11), UI2.3, UI2.4 and
   UI2.6 in their placeholder form. The stats panel (`TribeStats.tsx`) becomes the tribe's board
   with every TB8.1 value the view holds: Food and limit, Health and limit, the pool and its
   limit, Action and Influence counts and what is left, Strength, the upkeep level and its cost,
@@ -376,6 +382,18 @@ that changes the state's or a message's shape; later items keep the raised numbe
   comes from the view (add it to `TribeView` if needed, FE-02: the client computes no rules).
   Split components over ~150 lines (FE-07); real roles and names (FE-06, FE-10). Unit tests in
   `GameScreen.test.tsx` against a fake host.
+  Done (2026-12-14): `TribeStats.tsx` is replaced by `TribesPanel` (which board is shown, the
+  player's own first), `TribesList` (the shared board: each tribe's Influence count, Strength,
+  victory points and age, and a button per tribe that opens its board), `TribeBoard` (every
+  track of TB8.1 the view holds, from `tribeBoardRows.ts`) and `TribeHoldings` (the pool against
+  its limit, the units with tapped ones marked, the cards held with their discovered techs). The
+  top bar shows the season. The view gained `season` (`seasonOf`, also used by the morning) and
+  each tribe's `upkeepCost` (`upkeepCostOf`, the thresholds of `UPKEEP_COSTS` reached), Q56;
+  versions stay 3. The side panel's label is now "Tribes and actions" and the tribes list's
+  "Tribes". Differs from the phase file: nothing.
+  For later items: item 7.2 puts its board controls in or beside `TribeBoard` (shown only on the
+  player's own board) and the choices in the side panel; the browser tests can open a board with
+  the tribe's button (its name is the player's name and colour, "(you)" for the player).
 - [ ] **7.2 The actions, the choices and the browser tests** (large). Controls on the game
   screen for turning Influence into craft, spending experience on each box (with the resource to
   give up when the pool is full), clearing the marks, the `make_room` choice of item 3 and the

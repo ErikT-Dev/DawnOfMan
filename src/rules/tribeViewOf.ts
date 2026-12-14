@@ -1,5 +1,6 @@
 import type { TribeView } from "../shared/TribeView";
 import type { Tribe } from "./Tribe";
+import { upkeepCostOf } from "./upkeepCostOf";
 import { upkeepLevelOf } from "./upkeepLevelOf";
 
 export function tribeViewOf(tribe: Tribe): TribeView {
@@ -25,6 +26,7 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     strength: tribe.strength,
     strengthInEffect: tribe.strengthInEffect,
     upkeepLevel: upkeepLevelOf(tribe),
+    upkeepCost: upkeepCostOf(tribe),
     experience: tribe.experience,
     markedBoxes: [...tribe.markedBoxes],
     craft: tribe.craft,

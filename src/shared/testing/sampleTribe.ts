@@ -37,6 +37,7 @@ export function sampleTribe(
     strength: 0,
     strengthInEffect: 0,
     upkeepLevel: 0,
+    upkeepCost: { Food: 0, Culture: 0, Opportunity: 0 },
     victoryPoints: 0,
     age: 0,
     exhaustionCounters: 3,

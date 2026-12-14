@@ -8,6 +8,7 @@ const VIEW = {
   seat: 1,
   stateVersion: 2,
   round: 1,
+  season: "summer",
   turn: 2,
   hexes: [
     { kind: "face_up", at: "0,0", hex: 2, land: "Forest", forage: "Food" },

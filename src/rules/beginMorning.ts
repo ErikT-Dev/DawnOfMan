@@ -4,11 +4,8 @@ import { gainResource } from "./gainResource";
 import type { GameState } from "./GameState";
 import { influenceCountOf } from "./influenceCountOf";
 import { resourcesHeldCount } from "./resourcesHeldCount";
+import { seasonOf } from "./seasonOf";
 import type { Tribe } from "./Tribe";
-
-function isSummerRound(round: number): boolean {
-  return round % 2 === 1;
-}
 
 function refilled(tribe: Tribe, tribes: ReadonlyArray<Tribe>): Tribe {
   const actionCount = actionCountOf(tribe);
@@ -48,7 +45,7 @@ export function beginMorning(state: GameState): GameState {
   );
   const morningTribe = tribes.find((tribe) => tribe.seat === state.turn);
   const refilledState = { ...state, tribes };
-  return isSummerRound(state.round) && morningTribe !== undefined
+  return seasonOf(state.round) === "summer" && morningTribe !== undefined
     ? withSummerIdea(refilledState, morningTribe)
     : refilledState;
 }

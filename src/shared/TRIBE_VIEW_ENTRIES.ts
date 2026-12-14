@@ -41,6 +41,7 @@ export const TRIBE_VIEW_ENTRIES = {
   strength: COUNT_SCHEMA,
   strengthInEffect: COUNT_SCHEMA,
   upkeepLevel: LEVEL_SCHEMA,
+  upkeepCost: v.object({ Food: COUNT_SCHEMA, Culture: COUNT_SCHEMA, Opportunity: COUNT_SCHEMA }),
   experience: COUNT_SCHEMA,
   markedBoxes: v.array(v.picklist(EXPERIENCE_BOXES)),
   craft: COUNT_SCHEMA,

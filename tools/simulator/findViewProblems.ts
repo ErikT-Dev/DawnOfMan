@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { comparePlaces } from "../../src/rules/comparePlaces.ts";
+import { seasonOf } from "../../src/rules/seasonOf.ts";
 import { tribeViewOf } from "../../src/rules/tribeViewOf.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
@@ -14,6 +15,7 @@ function openInformation(room: RoomMatch, seat: Seat, stateVersion: number): unk
     seat,
     stateVersion,
     round: state.round,
+    season: seasonOf(state.round),
     turn: state.turn,
     hexes: [...state.hexes]
       .sort((first, second) => comparePlaces(first.at, second.at))

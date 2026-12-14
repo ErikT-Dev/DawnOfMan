@@ -8,6 +8,7 @@ const VIEW: PlayerView = {
   seat: 1,
   stateVersion: 1,
   round: 1,
+  season: "summer",
   turn: 1,
   hexes: [
     { kind: "face_up", at: "0,0", hex: 2, land: "Meadows", forage: "Food" },

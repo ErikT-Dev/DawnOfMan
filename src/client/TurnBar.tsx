@@ -14,6 +14,7 @@ export function TurnBar({ view, players }: Props): ReactElement {
   return (
     <header className={styles["topBar"]}>
       <h2 className={styles["round"]}>Round {view.round}</h2>
+      <p className={styles["turn"]}>{view.season === "summer" ? "Summer" : "Winter"}</p>
       <p className={styles["turn"]}>{turnText}</p>
       <ol className={styles["events"]} aria-label="Event spots">
         {view.events.map((event, index) => (

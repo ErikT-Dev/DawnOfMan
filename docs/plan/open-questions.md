@@ -1742,3 +1742,24 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      `lose_unit` choice waits, as the invariant says; the engine sets Health to 6 as soon as it
      reaches 0 (Q54.4), so the simulator does not meet 0 today.
 - **Where:** phase 04 Progress item 6; `src/bots/`, `tools/simulator/`.
+
+## Q56. The placeholder boards (phase 04, item 7.1)
+
+- **From:** the builder of phase 04 item 7.1 (2026-12-14).
+- **Questions and solutions:**
+  1. **Season and upkeep cost come from the view.** The view gains `season` (summer or winter,
+     from the round) and every tribe's `upkeepCost` (Food, Culture and Opportunity paid at the
+     tribe's upkeep level, TB7.4), both computed by the engine, so the client computes no rule
+     (FE-02). The protocol version stays 3 (Q54.1). Options: the client works out the season
+     from the round's parity and the cost from the level.
+  2. **Opening another tribe's board.** Each tribe in the tribes list is a button; choosing it
+     shows that tribe's whole board below the list, one board at a time, the player's own first
+     (V1.1). Options: every board open at once (too long for the side panel).
+  3. **The shared board.** The tribes list shows each tribe's Influence count, board Strength,
+     victory points and age (TB8.2, UI2.4); the Action left moves from the list to the board.
+     The round, the season, whose turn it is and the event spots are in the top bar, the card
+     row below the controls. The exhaustion counters show the number in supply only, since none
+     is placed on the map before phase 05.
+- **Where:** phase 04 Progress item 7.1; `src/client/TribesPanel.tsx`, `TribesList.tsx`,
+  `TribeBoard.tsx`, `TribeHoldings.tsx`, `TurnBar.tsx`; `src/rules/seasonOf.ts`,
+  `upkeepCostOf.ts`.

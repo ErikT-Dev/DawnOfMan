@@ -4,6 +4,7 @@ import type { Seat } from "../shared/Seat";
 import type { GameState } from "./GameState";
 import type { MapHex } from "./MapHex";
 import { comparePlaces } from "./comparePlaces";
+import { seasonOf } from "./seasonOf";
 import { tribeViewOf } from "./tribeViewOf";
 
 function hexViewOf(hex: MapHex): HexView {
@@ -17,6 +18,7 @@ export function viewFor(state: GameState, seat: Seat, stateVersion: number): Pla
     seat,
     stateVersion,
     round: state.round,
+    season: seasonOf(state.round),
     turn: state.turn,
     hexes: [...state.hexes].sort((first, second) => comparePlaces(first.at, second.at)).map(hexViewOf),
     tribes: state.tribes.map(tribeViewOf),

@@ -70,9 +70,15 @@
 }
 
 .tribe {
-  display: flex;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
   align-items: center;
   gap: var(--space-small);
+}
+
+.tribeCounts {
+  grid-column: 2;
+  color: var(--colour-text-muted);
 }
 
 .swatch {
@@ -81,9 +87,20 @@
   border-radius: 50%;
 }
 
-.action {
-  margin-left: auto;
-  color: var(--colour-heading);
+.boardStats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+.boardList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .controls {
