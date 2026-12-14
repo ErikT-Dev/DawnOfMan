@@ -149,3 +149,11 @@ reset and 6% at the end give `--usage-start 93 --usage-end 106`, 13% in all).
 **Why:** in phase 04 the coordinator recorded only the new week's 6% and left the old week's 7%
 out; the owner asked why the two were not added.
 **Enforced by:** judgment · the coordinator's end-of-phase steps.
+
+### The approval commit takes its message from a file (`core`)
+The coordinator commits `kit-approved.json` with `git commit -F <file>`, the message written to a
+scratch file first. The shell-command hook lets a command name that file only when every part is
+a plain `git` command with no `>`; the attribution line's `<noreply@...>` holds a `>`, and a
+second `-m` line or a heredoc splits into parts that are not `git` commands.
+**Why:** in phase 05 the hook refused three tries at the approval commit before `-F` passed.
+**Enforced by:** judgment · `kit/tools/hooks/isGitOnly.ts`.
