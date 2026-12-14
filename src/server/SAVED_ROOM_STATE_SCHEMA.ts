@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { END_OF_TURN_STEPS } from "../rules/END_OF_TURN_STEPS";
+import { END_OF_TURN_STEP_NAMES } from "../rules/END_OF_TURN_STEP_NAMES";
 import { EVENT_CARDS } from "../shared/EVENT_CARDS";
 import { FORAGE_TYPES } from "../shared/FORAGE_TYPES";
 import { HEX_KEY_SCHEMA } from "../shared/HEX_KEY_SCHEMA";
@@ -33,7 +33,7 @@ const GAME_STATE_SCHEMA = v.object({
   events: v.array(v.picklist(EVENT_CARDS)),
   eventDeck: v.array(v.picklist(EVENT_CARDS)),
   waitingChoice: WAITING_CHOICE_SCHEMA,
-  endOfTurnStepsLeft: v.nullable(v.array(v.picklist(END_OF_TURN_STEPS))),
+  endOfTurnStepsLeft: v.nullable(v.array(v.picklist(END_OF_TURN_STEP_NAMES))),
 });
 
 export const SAVED_ROOM_STATE_SCHEMA: v.GenericSchema<unknown, SavedRoomState> = v.object({

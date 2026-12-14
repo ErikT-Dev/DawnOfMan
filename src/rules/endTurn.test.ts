@@ -73,6 +73,22 @@ describe("the end of the turn", () => {
     ]);
   });
 
+  it("makes the rest of the upkeep payments against Health 6 once Health reaches 0", () => {
+    const ended = endedTurnOf({ units: [{ at: "0,0" }], strength: 40, food: 0, health: 2 });
+    expect([ended.turn, ended.waitingChoice, ended.tribes[0]?.health]).toEqual([2, null, 2]);
+  });
+
+  it("waits for the unit to lose and then makes the rest of the upkeep payments", () => {
+    const ended = endedTurnOf({ units: FOUR_UNITS, strength: 24, food: 20, health: 1 });
+    expect([ended.waitingChoice, ended.tribes[0]?.health, ended.tribes[0]?.food]).toEqual([
+      { kind: "lose_unit", by: 1 },
+      6,
+      17,
+    ]);
+    const next = accepted(ended, { type: "lose_unit", by: 1, at: "0,1" });
+    expect([next.turn, next.tribes[0]?.health, next.tribes[0]?.food]).toEqual([2, 5, 10]);
+  });
+
   it("does not feed a unit lost in upkeep and asks again when feeding takes Health to 0", () => {
     const ended = endedTurnOf({ units: FOUR_UNITS, food: 0, health: 3 });
     const fedAfterLoss = accepted(ended, { type: "lose_unit", by: 1, at: "0,1" });
@@ -123,5 +139,11 @@ describe("the end of the turn", () => {
   it("shows the Influence left at the end of the turn to every player", () => {
     const ended = endedTurnOf({ units: FOUR_UNITS, food: 20, influence: 2 });
     expect(viewFor(ended, 2, 1).tribes[0]?.unspentInfluence).toBe(2);
+  });
+
+  it("keeps the Influence left until the player's next morning", () => {
+    const ended = endedTurnOf({ units: FOUR_UNITS, food: 20, influence: 2 });
+    const nextMorning = accepted(ended, { type: "end_turn", by: 2 });
+    expect([nextMorning.turn, nextMorning.tribes[0]?.unspentInfluence]).toEqual([1, 0]);
   });
 });

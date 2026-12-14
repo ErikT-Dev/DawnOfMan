@@ -1,0 +1,70 @@
+import { applyHealthAtZero } from "./applyHealthAtZero";
+import { beginMorning } from "./beginMorning";
+import type { EndOfTurnStep } from "./EndOfTurnStep";
+import { FOOD_PER_UNIT } from "./FOOD_PER_UNIT";
+import type { GameState } from "./GameState";
+import { payFood } from "./payFood";
+import { payUpkeepPayment } from "./payUpkeepPayment";
+import type { Tribe } from "./Tribe";
+import { upkeepStepsOf } from "./upkeepStepsOf";
+
+function runEndOfTurnStep(tribe: Tribe, step: Exclude<EndOfTurnStep, "upkeep">): Tribe {
+  switch (step) {
+    case "city_and_past_tense":
+      return tribe;
+    case "upkeep_Food":
+      return payUpkeepPayment(tribe, "Food");
+    case "upkeep_Culture":
+      return payUpkeepPayment(tribe, "Culture");
+    case "upkeep_Opportunity":
+      return payUpkeepPayment(tribe, "Opportunity");
+    case "untap_units":
+      return { ...tribe, units: tribe.units.map((unit) => ({ ...unit, isTapped: false })) };
+    case "feeding":
+      return payFood(tribe, tribe.units.length * FOOD_PER_UNIT);
+    case "unspent_influence":
+      return { ...tribe, unspentInfluence: tribe.influence };
+  }
+}
+
+function tribeOnTurn(state: GameState): Tribe {
+  const tribe = state.tribes.find((candidate) => candidate.seat === state.turn);
+  if (tribe === undefined) {
+    throw new Error(`seat ${String(state.turn)} has no tribe`);
+  }
+  return tribe;
+}
+
+function passTurn(state: GameState): GameState {
+  const index = state.tribes.findIndex((tribe) => tribe.seat === state.turn);
+  const next = state.tribes[index + 1];
+  const nextTribe = next ?? state.tribes[0];
+  if (nextTribe === undefined) {
+    throw new Error("a match has no tribes");
+  }
+  return beginMorning({
+    ...state,
+    round: next === undefined ? state.round + 1 : state.round,
+    turn: nextTribe.seat,
+  });
+}
+
+export function continueEndOfTurn(
+  state: GameState,
+  steps: ReadonlyArray<EndOfTurnStep>,
+): GameState {
+  const [step, ...stepsLeft] = steps;
+  if (step === undefined) {
+    return passTurn({ ...state, endOfTurnStepsLeft: null });
+  }
+  if (step === "upkeep") {
+    return continueEndOfTurn(state, [...upkeepStepsOf(tribeOnTurn(state)), ...stepsLeft]);
+  }
+  const tribes = state.tribes.map((tribe) =>
+    tribe.seat === state.turn ? runEndOfTurnStep(tribe, step) : tribe,
+  );
+  const checked = applyHealthAtZero({ ...state, tribes }, state.turn);
+  return checked.waitingChoice === null
+    ? continueEndOfTurn(checked, stepsLeft)
+    : { ...checked, endOfTurnStepsLeft: stepsLeft };
+}

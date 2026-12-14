@@ -16,6 +16,7 @@ function refilled(tribe: Tribe, tribes: ReadonlyArray<Tribe>): Tribe {
     action: actionCount,
     influenceCount,
     influence: influenceCount,
+    unspentInfluence: 0,
     units: tribe.units.map((unit) => ({ ...unit, movesUsed: 0 })),
   };
 }

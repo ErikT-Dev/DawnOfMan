@@ -1,7 +1,7 @@
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import { changeTribe } from "./changeTribe";
-import { continueEndOfTurn } from "./endTurn";
+import { continueEndOfTurn } from "./continueEndOfTurn";
 import type { GameState } from "./GameState";
 import type { LoseUnitAction } from "./LoseUnitAction";
 import type { Tribe } from "./Tribe";
