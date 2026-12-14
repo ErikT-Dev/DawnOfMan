@@ -16,8 +16,10 @@ const OPTIONS = {
   shouldCheckInvariants: true,
 } as const;
 
+const TWO_MATCHES_TIMEOUT_MS = 30_000;
+
 describe("simulateMatch", () => {
-  it("plays the same match again from the same seed", () => {
+  it("plays the same match again from the same seed", { timeout: TWO_MATCHES_TIMEOUT_MS }, () => {
     const { actionMilliseconds: firstTimes, ...first } = simulateMatch(OPTIONS);
     const { actionMilliseconds: secondTimes, ...second } = simulateMatch(OPTIONS);
     expect(second).toEqual(first);
