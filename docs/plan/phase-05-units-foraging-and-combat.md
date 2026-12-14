@@ -217,6 +217,12 @@ Written by the helpers.
   the selected unit's hex; a give-up choice goes with forage and attack; units read tapped and
   new; boards show hex upgrades. Options: kind filters in the client, selecting any hex now.
   Shows up in item 6.1.
+- Q70.1 to Q70.3: exhaust and recover offer the selected unit's hex and its face-up neighbours,
+  without a counter and with one; the selected hex shows "Exhaustion" (a player's counter,
+  recovered this turn, or none) and the map a disc in the owner's colour; the browser tests
+  reach foraging only, and creating a [Human] and the escape choice are tested with the fake
+  host, since a live match cannot reach them reliably. Options: offer every connected hex; a
+  test-only route to start a match from a given state. Shows up in item 6.2.
 
 ## Waiting for the owner
 
@@ -478,7 +484,7 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   exhaust and recover beside them, choosing the hex with `faceUpNeighbours`); `GiveUpChoice`
   now takes its `label`; `unitText(view, unit)` names a unit with tapped and new;
   `SelectedHexPanel` is where 6.2's exhaustion counter and recovered mark belong.
-- [ ] **6.2 Exhaustion, the escape choice and the browser tests** (large). Controls for exhaust
+- [x] **6.2 Exhaustion, the escape choice and the browser tests** (large). Controls for exhaust
   and recover (choose the hex), the exhaustion counters on hexes and in each tribe's supply on
   its board, the recovered mark, and the escape choice in `WaitingChoiceControls` (choose a
   line or a path of 2 hexes, shown only to the attacked player; others see that a choice waits,
@@ -488,6 +494,16 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   if no live match can reach it, and say so), at 1280x720, 1920x1080 and 2560x1440 with
   screenshots, axe and no horizontal scroll; run only these locally with `--workers=2` (FE-12),
   after stopping any old `wrangler dev` (CF-06). The whole suite runs on GitHub.
+  Done (2026-12-14): `GameScreenUnitActions.test.tsx` covers exhaust, recover, the counter and
+  the recovered mark; `GameScreenChoices.test.tsx` the escape choice and its notice; the new
+  `e2e/unitActions.spec.ts` forages in a live match at the three sizes with screenshots, axe and
+  no horizontal scroll (run locally with `--workers=2`; it and `tribeBoards.spec.ts` pass).
+  Differs: creating a [Human] and the escape choice are tested with the fake host only, since a
+  live match cannot reach them reliably (Q70.3); the map draws an exhaustion counter as a disc
+  in its owner's colour (Q70.2). For later items: `startMatch`, `playerOn`, `inTurnOrder`,
+  `endTurn`, `checkScreen` and the `Player` type are shared browser-test helpers in `e2e/`
+  (moved out of `tribeBoards.spec.ts`); the finisher copies the new `foraged` screenshots (or
+  `forage-refused`, on the rare match where no start hex is payable).
 - [ ] **7 Bots, the simulator and the invariants** (large). Exit criterion: in simulated
   matches with every part unlocked, bots attack, escape and trade, and every invariant holds.
   `src/bots/chooseRandomIntent.ts` and `answerWaitingChoice.ts` learn the new intents from the

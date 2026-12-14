@@ -2220,3 +2220,30 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `src/client/UnitActions.tsx`, `AttackChoices.tsx`, `CreateChoices.tsx`,
   `TradeChoices.tsx`, `SelectedHexPanel.tsx`, `tribeBoardRows.ts`, `unitText.ts`; phase 05
   Progress item 6.1.
+
+## Q70. Exhaustion, the escape choice and the browser tests (phase 05, item 6.2)
+
+- **From:** the builder of phase 05 item 6.2, reading W4.1, W4.4, UI2.5, C3.2, C3.3 and the
+  item (2026-12-14).
+- **Questions and solutions:**
+  1. **Which hexes exhaust and recover offer.** The selected unit's own hex and its face-up
+     neighbours (M2.3's "connected"): Exhaust lists those without a counter, Recover those with
+     one, whoever owns it (W4.4). The server refuses the rest (locked part, no counter left,
+     settlement, cost). Options: offer every connected hex in both lists (refusals the view
+     already predicts). Why: the view shows the counters, so the lists stay short; rules stay
+     on the server (FE-02, as Q69.1).
+  2. **How a counter and the recovered mark show.** The selected hex panel gains the row
+     "Exhaustion": "<player>'s counter", "Recovered this turn" or "None"; the map draws a small
+     disc in the counter owner's colour on the hex. A tribe's supply was already on its board.
+     Options: a mark on the map only (not readable by tests or screen readers).
+  3. **What the browser tests reach.** A live match reaches foraging, so `e2e/unitActions.spec.ts`
+     forages with a unit whose start hex costs only Health (a new tribe holds nothing else the
+     printed costs ask for); when none of the four start hexes qualifies, it checks the
+     `cannot_pay` refusal instead. Creating a [Human] needs two [Human]s next to each other and
+     2 Birth, which a live match reaches only after many random turns (the start hexes are 7
+     apart), and the escape needs a [Warrior], locked in live matches: both are tested with the
+     fake host (`GameScreenUnitActions.test.tsx`, `GameScreenChoices.test.tsx`), not in the
+     browser. Options: a test-only way to start a match from a given state (a new server route,
+     larger than this item).
+- **Where:** `src/client/ExhaustionChoices.tsx`, `SelectedHexPanel.tsx`,
+  `map/ExhaustionCounterMarker.tsx`, `e2e/unitActions.spec.ts`; phase 05 Progress item 6.2.
