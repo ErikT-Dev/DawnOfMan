@@ -57,6 +57,10 @@ tribe fed through the rounds. Two tribes whose units meet share what they have u
 - Tech effects on units, foraging and combat ("Scouting +1 hex", second moves, Strength bonuses)
   come in 06.
 - Attacking a settlement comes with settlements in 07.
+- The parts of units, foraging and combat that need settlements or events come in 07: a city's
+  own forage (W1.5), no exhausting a settled hex (W4.3), the settlement parts of moving and
+  creating (U4.4, U5.1), the settlement bonuses to Strength (C1.2), the Plenty choice (W1.2)
+  and Inhospitable hexes for foraging and hunting (W1.6, C5, E1.4).
 - The escape choice and the choice of a unit to lose have no time limit (08).
 
 ## Exit criteria
@@ -70,7 +74,7 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 Written by the helpers.
 
-- Q60.1: **hard to undo.** The saved format and the view change (hex types and effects,
+- Q60.1 (its complete cards superseded by Q65.3): **hard to undo.** The saved format and the view change (hex types and effects,
   exhaustion counters, new units, upgrades, complete cards, tribes traded with, the escape
   choice): `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` rise once, to 4, and rooms saved by phase
   04 on the live site close themselves on load. Options: a migration (AR-09 needs none before
@@ -94,11 +98,11 @@ Written by the helpers.
   choice after it. Shows up in items 3.2 and 3.3.
 - Q60.8: while another player's choice waits, other players' actions are `not_your_turn` and the
   chooser's other actions `invalid_choice`. Shows up in item 3.3.
-- Q60.9: the game driver reads `given` `complete`; the age is the highest among complete cards,
+- Q60.9 (keeping the complete cards superseded by Q65.3): the game driver reads `given` `complete`; the age is the highest among complete cards,
   their techs come in 06. Shows up in item 3.1.
 - Q60.10: meeting is checked after every accepted action and answered choice, repeated until
   nothing changes. Options: only units newly connected. Shows up in item 5.
-- Q60.11: exhaustion counters lie on hexes; exhausting an exhausted hex is `cannot_exhaust`
+- Q60.11 (its supply counted from the map superseded by Q71.3): exhaustion counters lie on hexes; exhausting an exhausted hex is `cannot_exhaust`
   (harness: its row in `HARNESS.md` widened), recovering a hex with no counter
   `invalid_choice`. Options: `invalid_choice` for both. Shows up in item 2.2.
 - Q60.12: trade range is 1 plus the trading tribe's (0 until 06); only the trading tribe needs
@@ -141,7 +145,7 @@ Written by the helpers.
   (`invalid_choice`), the cost. Shows up in item 2.2.
 - Q64.3: any unit of the tribe connects a hex for exhausting and recovering, tapped or new; the
   unit is not tapped. Options: only untapped units. Shows up in item 2.2.
-- Q64.4: each hex keeps `exhaustedBy` and `isRecovered` (state and view, version 4 already); the
+- Q64.4 (its supply counted from the map superseded by Q71.3): each hex keeps `exhaustedBy` and `isRecovered` (state and view, version 4 already); the
   supply is 3 less the counters on the map; a recovered hex is `cannot_forage` until the turn
   ends. Shows up in item 2.2.
 - Q64.5: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
@@ -169,11 +173,11 @@ Written by the helpers.
 - Q66.3: `attack` carries an optional `makeRoom` for its forage; a forage that cannot be made or
   paid is left out, a `makeRoom` the pool does not hold refuses the attack (`pool_full`).
   Options: no `makeRoom`. Shows up in item 3.2.
-- Q66.4: Health 0 from an attack becomes 6 at once and the attacked player's `lose_unit` waits
+- Q66.4 (its known gap superseded by Q67.3, which closes it): Health 0 from an attack becomes 6 at once and the attacked player's `lose_unit` waits
   after the attack (only with more than one unit left); `apply` takes actions only from the seat
   a waiting choice belongs to. Known gap for 3.3: if the attacker's forage also brings it to 0,
   only its choice waits. Shows up in item 3.2.
-- Q66.5: until item 3.3, a blocked line away with another free option escapes along the first
+- Q66.5 (superseded by Q67): until item 3.3, a blocked line away with another free option escapes along the first
   free one instead of asking. Shows up in item 3.2.
 - Q66.6: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
   `clientMessageForStep.ts`, `GAME_DRIVER.ts`, `GIVEN_MATCH_SCHEMA.ts`,
@@ -238,6 +242,9 @@ Written by the helpers.
 - Q71.3: bug fix: the exhaustion supply now follows the counters (exhausting takes one,
   recovering gives it back to its owner, `given` maps set it); before, the board always showed
   3. Options: compute the supply for the view only (a saved-format change). Shows up in item 7.
+- Q73.1: harness: the `limit_reached` row in `harness/HARNESS.md` also names a tribe with no
+  exhaustion counter left (W4.1), as Q64.1 refuses it. Options: a new reason code (a protocol
+  change). Shows up in review R6.
 - Q71.4 to Q71.7: the simulator's acting seat is a waiting choice's owner; hostile `escape`
   steps from another seat and off the offered paths; `unit-limits` checks the counts only and
   Sea is allowed once crossing the sea is unlocked; the bots' weighted play;
@@ -570,8 +577,11 @@ Phase review (2026-12-14), verdict ready after fixes:
 - R3: trading counts tapped [Human]s (`tradeWithTribe.ts:15-26`), an interpretation not recorded; record it in Q68 and the approval list and pin it with a test.
   - fixed (fixer B, 2026-12-14): decided to keep it: every [Human] counts, tapped or new, on both sides, since a trade is the tribe's action and taps no unit (Q68.6, approval list); no spec change; `tradeWithTribe.test.ts` pins a trade between two tapped [Human].
 - R4: Known gaps miss W1.5, W4.3, U4.4/U5.1 settlement parts, C1.2 settlement bonuses, W1.2 Plenty, W1.6/C5 Inhospitable hexes (E1.4); add one line, they come in 07.
+  - fixed (fixer C, 2026-12-14): one Known gaps line names them all, coming in 07 (settlements and events).
 - R5: the approval list holds superseded lines (Q66.5, Q66.4's gap, Q60.9/Q60.1 vs Q65.3, Q60.11/Q64.4 vs Q71.3); mark each "superseded by Qnn".
+  - fixed (fixer C, 2026-12-14): checked against open-questions.md and marked: Q66.5 (by Q67), Q66.4's known gap (by Q67.3, which closes it), Q60.1's and Q60.9's complete cards (by Q65.3), Q60.11's and Q64.4's supply counted from the map (by Q71.3). Q57.4 is a phase 04 decision, not in this list; Q72.1 already says it replaces Q57.4's text.
 - R6: `harness/HARNESS.md` `limit_reached` row does not name exhaustion counters; widen it in a `HARNESS:` commit on the record.
+  - fixed (fixer C, 2026-12-14): the row now also names a tribe with no exhaustion counter left (W4.1), in its own `HARNESS:` commit; Q73.1 in open-questions.md and under For the owner's approval.
 
 Fixer groups: A = F1, R1 (tests and coverage); B = R2, R3 (texts and trade decision); C = R4, R5, R6 (phase file and harness text).
 

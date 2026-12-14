@@ -2318,3 +2318,15 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      its scouting text". Options: a separate reason code per case (a protocol change).
 - **Where:** `src/client/REASON_TEXTS.ts`, `src/client/GameScreenUnitActions.test.tsx`; phase 05
   Progress, Finish, R2.
+
+## Q73. The `limit_reached` row covers exhaustion counters (phase 05, review R6)
+
+- **From:** fixer C of phase 05, reading the review's R6 (2026-12-14).
+- **Questions and solutions:**
+  1. **The reason for no counter left.** Exhausting a hex when the tribe has no exhaustion
+     counter left in its supply is refused with `limit_reached` (Q64.1), but the code's row in
+     `harness/HARNESS.md` named only abilities, traditions, spirit guidance, domestication and
+     trade. The row now also names a tribe with no exhaustion counter left (W4.1), in its own
+     `HARNESS:` commit (WF-05). No change to the code, the scenarios or the protocol. Options: a
+     new reason code (a protocol change for one case).
+- **Where:** `harness/HARNESS.md` (Reason codes); phase 05 Progress, Finish, R6.
