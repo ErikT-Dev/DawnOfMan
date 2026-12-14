@@ -1,6 +1,6 @@
 # Phase 04: Turns and the tribe
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -529,3 +529,15 @@ Phase review (2026-12-14), verdict "ready after fixes". Findings for the fixer:
 ## Report
 
 Written by the releaser.
+
+**Built.** Rounds and seasons (summer and winter), the morning (Action and Influence counts refilled, the Strength in effect, the summer Idea) and the production at the start of the game; the end of the turn in order: the past-tense step (empty until 06), upkeep paid one payment at a time, feeding, being short of Food, unspent Influence noted, the next player's morning; the tribe's whole board: the resource pool and `make_room` when a gain meets a full pool, Food and Health with their limits, the counts, Strength, experience boxes and clearing their marks, craft and the Influence exchange, the upkeep level and its cost; losing a unit when Health reaches 0 as a waiting choice (`lose_unit`); bots that use the board and answer the choices, and a simulator that plays 200 rounds or more for 2, 3 and 4 players under the three new invariants; the placeholder game screen with the player's board (every TB8.1 value), the shared board of every tribe, the round and season, the board actions as buttons, and the choices of which unit to lose and what to give up.
+
+**To try.** As in "What the owner can try": play rounds on the live site, open each tribe's board from the tribes list, watch the summer Idea and the refilled counts, the Food paid and the Health lost when Food runs short, the upkeep at the end of the turn, spend experience on its boxes, and lose a unit when Health reaches 0.
+
+**Differences from the phase file.** T1.4 moved to 07 (Q54.9) and T4.1 to 06 (Q54.10); the Covers and Known gaps say so (Q59.5). The unit to lose is chosen from a list, not on the map (Q57). The `make_room` choice is checked by unit tests and scenarios, not in a browser test (a full pool takes too many turns). The saved format and protocol version rose to 3 (Q54.1, hard to undo: rooms saved by phase 03 close themselves on load).
+
+**Decisions.** Q54.1 to Q54.12 (the save and protocol versions, **hard to undo**; the summer Idea into a full pool waits as `make_room`; `make_room` sent when the gain fits is ignored; Health stops at 0 and becomes 6 while the choice waits; feeding counts units at the start of T5.6; Strength in effect since the morning for combat and Influence; box 10's uses counted for the upkeep level; the match starts with Production and the first morning; T1.4 to 07; T4.1 to 06; the placeholder board's values; the 200 rounds counted over the phase-end matches), Q55 (bots, the simulator's round count, four hostile steps), Q56 (season and upkeep cost in the view; one tribe's board open at a time), Q57 (board actions as buttons, refusals in words, the waiting choice replaces the unit controls), Q58 (protected: `.github/workflows/check.yml` uploads no screenshots or harness report; failure traces kept 1 day; the owner's request), Q59.1 to Q59.5 (each upkeep payment is its own step, unspent Influence cleared in the morning, the upkeep-level guard kept, the `pending` row reworded, T1.4 and T4.1 moved). Protected changes waiting for approval: `.github/workflows/check.yml`, `harness/required.yaml` and seven files in `tools/harness/` (`clientMessageForStep.ts`, `GAME_DRIVER.ts`, `GAME_STEP_SCHEMA.ts`, `GIVEN_MATCH_SCHEMA.ts`, `startGameSession.ts`, `tribesForThen.ts`, `unhandledGameGivenValues.ts`), each listed under For the owner's approval.
+
+**Review.** Verdict "ready after fixes". R1 (upkeep payments after Health reached 0 cost nothing): fixed, each payment is its own step and TB3.3 applies after each (Q59.1). R2 (T1.4 and T4.1 still in Covers): fixed, moved to the Known gaps and to phases 07 and 06 (Q59.5). R3 (the changed workflow not yet run on GitHub): see Finish, the releaser's run. R4 (`HARNESS.md`'s `pending` row): fixed in a `HARNESS:` commit (Q59.4). R5 (an upkeep-level check that cannot fail): answered, it holds by construction and stays as a guard (Q59.3). R6 (two exports in `endTurn.ts`): fixed, `continueEndOfTurn.ts`. R7 (duplicated `UpkeepPayment` and clearing cost): fixed, both come from `src/shared/`. R8 (a refusal test not checking the unchanged state): fixed. R9 (unspent Influence kept too long): fixed, cleared in the tribe's morning (Q59.2). Finisher findings: none.
+
+**Checks.** Local (2026-12-14, after the fixes): `npm run check` green (3.1 min; the first run timed out once in `createMatch.test.ts` "draws every turn order of 2 players from some seed" at 5 s under load, the file alone runs it in 0.9 s, and the rerun passed); `npm run harness:phase-end` green (226 s).
