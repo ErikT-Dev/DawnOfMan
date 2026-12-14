@@ -2084,3 +2084,43 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `src/rules/huntOnHex.ts`, `ageOfCompleteCards.ts`, `tribeFromGiven.ts`,
   `apply.ts`; `src/shared/AT_ONLY_INTENT_TYPES.ts`; `src/client/pendingIntentText.ts`;
   `tools/harness/`; phase 05 Progress item 3.1.
+
+## Q66. Strength and attacking (phase 05, item 3.2)
+
+- **From:** the builder of phase 05 item 3.2 (2026-12-14).
+- **Questions and solutions:**
+  1. **The order of the attack checks.** The unit (`no_such_unit`, `unit_just_created`,
+     `unit_tapped`), a [Human] (`no_such_unit`), a neighbouring hex (`not_neighbouring`), a unit
+     of another tribe on it (`no_enemy_there`), a hex the attacker could move onto apart from
+     that unit (`cannot_enter`), a move left (`no_move_left`), a higher Strength
+     (`strength_too_low`), then the cost (`cannot_pay`). Why: the unit first and the cost last,
+     with the move checks in the order moving uses (Q33.4, Q62.4).
+  2. **Strength in combat** (C1.1, C1.2). Each unit's Strength is its tribe's Strength in effect
+     (Q54.6), halved and rounded down for a [Human], then +1 when it is connected to its tribe's
+     [Leader] where it stands (the attacker on the hex it attacks from), and +1 for the attacked
+     unit only on a hex of its tribe's home terrain (M5.3: "when it is attacked"). Settlement and
+     tech bonuses come in 07 and 06.
+  3. **Making room in the attack's forage** (W1.4, TB1.2). The `attack` intent carries an
+     optional `makeRoom`, as `forage` does (Q63.2). A forage that is `cannot_forage` or
+     `cannot_pay` is left out and the attack goes on (W1.4); a `makeRoom` naming a resource the
+     full pool does not hold refuses the whole attack with `pool_full`. Options: no `makeRoom`
+     (a resource gained into a full pool would always be lost).
+  4. **Health 0 from an attack** (C2.5, Q60.7). Health becomes 6 at once; the `lose_unit` choice
+     waits after the attack for the attacked player when the tribe still has more than one unit
+     after its escape (a unit lost by C3.4 is already gone). `apply` takes actions only from the
+     seat a waiting choice belongs to while it waits, so the attacked player answers during the
+     attacker's turn and the attacker's actions are `not_your_turn` (Q60.8); built here because
+     the `lose_unit` after an attack needs it. Known gap for item 3.3: when the attacker's own
+     forage of the attacked hex also brings its Health to 0 with a choice due, only the
+     attacker's choice waits, since the state holds one waiting choice.
+  5. **The escape until item 3.3.** The unit escapes along the straight line away when it is
+     free, and is lost with +6 Health (within the limit) when no line or path is free (C3.4).
+     When the line away is blocked and another option is free, the unit escapes along the first
+     free one (another line, else a path) until item 3.3 replaces this with the `escape` choice.
+     `freeEscapePaths` already gives the options 3.3 checks a choice against.
+  6. **The game driver** (protected, WF-04): the step `attack` (`from`, `to`, `make_room`) and
+     `given` tribes `home_terrain` (`GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`,
+     `GAME_DRIVER.ts`, `GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`).
+- **Where:** `src/rules/attackUnit.ts`, `resolveAttack.ts`, `combatStrengthOf.ts`,
+  `escapeAttackedUnit.ts`, `freeEscapePaths.ts`, `apply.ts`; `src/shared/AttackIntent.ts`;
+  `tools/harness/`; phase 05 Progress item 3.2.

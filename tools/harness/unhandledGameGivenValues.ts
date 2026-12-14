@@ -20,6 +20,7 @@ const TRIBE_FIELDS = new Set([
   "unlocked",
   "upgrades",
   "complete",
+  "home_terrain",
 ]);
 const UNIT_FIELDS = new Set(["kind", "at", "moves_used", "tapped"]);
 

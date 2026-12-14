@@ -160,6 +160,25 @@ Written by the helpers.
 - Q65.4: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
   `GAME_DRIVER.ts`, `GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`) gains the step `hunt`
   (`at`) and `given` tribes `complete`, so the hunting scenarios can run. Shows up in item 3.1.
+- Q66.1: the attack checks run in the order unit, [Human] (`no_such_unit`), neighbouring,
+  `no_enemy_there`, `cannot_enter`, `no_move_left`, `strength_too_low`, the cost. Shows up in
+  item 3.2.
+- Q66.2: Strength in combat is the Strength in effect (half for a [Human], rounded down), +1
+  connected to the [Leader] where the unit stands, +1 home terrain for the attacked unit only.
+  Shows up in item 3.2.
+- Q66.3: `attack` carries an optional `makeRoom` for its forage; a forage that cannot be made or
+  paid is left out, a `makeRoom` the pool does not hold refuses the attack (`pool_full`).
+  Options: no `makeRoom`. Shows up in item 3.2.
+- Q66.4: Health 0 from an attack becomes 6 at once and the attacked player's `lose_unit` waits
+  after the attack (only with more than one unit left); `apply` takes actions only from the seat
+  a waiting choice belongs to. Known gap for 3.3: if the attacker's forage also brings it to 0,
+  only its choice waits. Shows up in item 3.2.
+- Q66.5: until item 3.3, a blocked line away with another free option escapes along the first
+  free one instead of asking. Shows up in item 3.2.
+- Q66.6: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
+  `clientMessageForStep.ts`, `GAME_DRIVER.ts`, `GIVEN_MATCH_SCHEMA.ts`,
+  `unhandledGameGivenValues.ts`) gains the step `attack` (`from`, `to`, `make_room`) and `given`
+  tribes `home_terrain`, so the attack scenarios can run. Shows up in item 3.2.
 
 ## Waiting for the owner
 
@@ -318,7 +337,7 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   to stay within the complexity limit. For later items: `huntOnHex` holds the hunt; C5.4's
   techs (06) add to `HUNTING_FOOD` there; new intents that carry only `at` go into
   `AT_ONLY_INTENT_TYPES` and `applyAtOnlyAction`.
-- [ ] **3.2 Strength and attacking** (large). Covers C1.1, C1.2 (the [Leader] and home terrain
+- [x] **3.2 Strength and attacking** (large). Covers C1.1, C1.2 (the [Leader] and home terrain
   bonuses; settlement and tech bonuses come in 07 and 06), C2.1 to C2.7, C3.1, C3.4, C3.5, U1.2,
   U1.3, U1.4 (Strength), U3.1, U3.3, M5.3, W1.4. Scenarios: `combat.yaml` from "A Warrior
   attacks a weaker unit" to "An attacker that cannot pay the cost of the attacked hex does not
@@ -337,6 +356,18 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   path; a `lose_unit` due then waits for the attacked player (Q60.7, Q60.8: needs `apply` to
   accept a choice from a seat whose turn it is not; if no scenario needs it before 3.3, build it
   there). The game driver reads `given` `home_terrain`. Game driver: step `attack`.
+  Done (2026-12-14): the 15 attack scenarios of `combat.yaml`, "A unit that cannot move 2 hexes
+  is lost and its tribe gains 6 Health" and `actions.yaml` "An attack costs ..." pass; the game
+  driver gained the step `attack` and `given` tribes `home_terrain` (Q66.6, protected). Differs:
+  `attack` carries an optional `makeRoom` (Q66.3); `apply` already takes a waiting choice only
+  from its `by` seat, in any turn (Q66.4, Q60.8), since a `lose_unit` after an attack needs it.
+  For later items: `combatStrengthOf(state, fighter)` is C1 (06 and 07 add tech and settlement
+  bonuses there); `escapeAttackedUnit` does the escape: the line away (`escapeLineAway`) when
+  free, else the first of `freeEscapePaths` (free lines other than back, else 2-step paths),
+  else the loss of C3.4. Item 3.3 replaces "the first of `freeEscapePaths`" with the `escape`
+  choice, holding the rest of `resolveAttack` (attacker's move, forage, tap, experience,
+  `lose_unit` due) until the answer, and settles Q66.4's known gap. The 5 escape-choice
+  scenarios fail or miss the `escape` step until then ("The attacker waits ..." is accepted now).
 - [ ] **3.3 The escape choice** (large). Covers C3.2, C3.3, TL2.1 (the choice outside the
   actions; its time limit comes in 08). Scenarios: `combat.yaml` "When the straight line is
   blocked the attacked player chooses another straight line", "The attacked unit escapes along
