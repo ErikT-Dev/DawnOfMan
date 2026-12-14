@@ -1,3 +1,5 @@
+import type { AtOnlyIntentType } from "../shared/AtOnlyIntentType";
+import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import type { WaitingChoice } from "../shared/WaitingChoice";
@@ -10,6 +12,7 @@ import { exhaustHex } from "./exhaustHex";
 import type { GameAction } from "./GameAction";
 import { forageHex } from "./forageHex";
 import type { GameState } from "./GameState";
+import { huntOnHex } from "./huntOnHex";
 import { moveUnit } from "./moveUnit";
 import { recoverHex } from "./recoverHex";
 import { scoutHexes } from "./scoutHexes";
@@ -34,7 +37,28 @@ function applyWhileChoiceWaits(
   }
 }
 
+function applyAtOnlyAction(
+  state: GameState,
+  action: Extract<GameAction, { readonly type: AtOnlyIntentType }>,
+): Result<GameState, ReasonCode> {
+  switch (action.type) {
+    case "train":
+      return trainUnit(state, action);
+    case "exhaust":
+      return exhaustHex(state, action);
+    case "recover":
+      return recoverHex(state, action);
+    case "hunt":
+      return huntOnHex(state, action);
+    case "lose_unit":
+      return { ok: false, error: "invalid_choice" };
+  }
+}
+
 function applyAction(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
+  if (isAtOnlyIntent(action)) {
+    return applyAtOnlyAction(state, action);
+  }
   switch (action.type) {
     case "move":
       return moveUnit(state, action);
@@ -42,14 +66,8 @@ function applyAction(state: GameState, action: GameAction): Result<GameState, Re
       return scoutHexes(state, action);
     case "create":
       return createHuman(state, action);
-    case "train":
-      return trainUnit(state, action);
     case "forage":
       return forageHex(state, action);
-    case "exhaust":
-      return exhaustHex(state, action);
-    case "recover":
-      return recoverHex(state, action);
     case "influence_to_craft":
       return turnInfluenceIntoCraft(state, action);
     case "spend_experience":
@@ -57,7 +75,6 @@ function applyAction(state: GameState, action: GameAction): Result<GameState, Re
     case "clear_marks":
       return clearMarks(state, action);
     case "make_room":
-    case "lose_unit":
       return { ok: false, error: "invalid_choice" };
     case "end_turn":
       return { ok: true, value: endTurn(state) };

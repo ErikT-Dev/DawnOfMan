@@ -47,6 +47,11 @@ describe("parseClientMessage", () => {
     expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
   });
 
+  it("reads a hunt on a hex", () => {
+    const message = { ...ACTION_ENVELOPE, type: "hunt", at: "1,0" };
+    expect(parse(message)).toEqual({ ok: true, value: message });
+  });
+
   it("rejects a create without exactly two parents as malformed", () => {
     const create = { ...ACTION_ENVELOPE, type: "create", at: "1,-1" };
     expect([

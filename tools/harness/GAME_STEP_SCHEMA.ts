@@ -12,6 +12,7 @@ export const GAME_STEP_SCHEMA = v.object({
     "forage",
     "exhaust",
     "recover",
+    "hunt",
     "influence_to_craft",
     "spend_experience",
     "clear_marks",

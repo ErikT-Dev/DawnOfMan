@@ -33,6 +33,8 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   cannot_forage: "That hex cannot be foraged.",
   cannot_exhaust: "That hex cannot be exhausted.",
   limit_reached: "All of the tribe's exhaustion counters are on the map.",
+  not_a_food_hex: "That needs a food hex.",
+  cannot_hunt: "A Human cannot hunt once its tribe is in age 2.",
   invalid_choice:
     "Scouting turns up a hex next to the unit, then one next to that hex where it can, and the unit moves only onto a hex it turned up.",
   box_marked:

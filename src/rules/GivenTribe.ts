@@ -19,4 +19,5 @@ export type GivenTribe = Partial<
   readonly units?: ReadonlyArray<GivenUnit>;
   readonly resources?: Readonly<Partial<Record<Resource, number>>>;
   readonly upgrades?: Readonly<Partial<Record<UpgradeKind, number>>>;
+  readonly complete?: ReadonlyArray<number>;
 };
