@@ -429,6 +429,27 @@ that changes the state's or a message's shape; later items keep the raised numbe
 
 Written by the finisher.
 
+- `harness/required.yaml`: the groups `turns`, `tribe` and `upkeep` carry phase 04 and list
+  exactly the scenarios of their files (23, 16 and 6); the invariants `pool-within-limit`,
+  `tracks-within-bounds` and `counts-not-negative` carry phase 04.
+- Local (2026-12-14): `npm run check` green (2.9 min; protected changes waiting for approval:
+  `harness/required.yaml` and seven files in `tools/harness/`: `clientMessageForStep.ts`,
+  `GAME_DRIVER.ts`, `GAME_STEP_SCHEMA.ts`, `GIVEN_MATCH_SCHEMA.ts`, `startGameSession.ts`,
+  `tribesForThen.ts`, `unhandledGameGivenValues.ts`); `npm run harness:phase-end` green (277 s).
+- GitHub run 49262124008 (Check, commit 1499548): `check` success, `browser-tests` success, no
+  rerun. The moved helpers (`secondWindow`, `screenshot`, `hasHorizontalScrolling`) work in
+  `firstPath.spec.ts` and `firstPage.spec.ts` there.
+- Screenshots: the run's upload failed ("Artifact storage quota has been hit", CF-09), so they
+  were made locally with `npx playwright test e2e/firstPage.spec.ts e2e/firstPath.spec.ts
+  --workers=2` and committed in `harness/screens/` (the first page, lobby, waiting room, game and
+  the new game-other-player at the three sizes; the tribe boards' were committed by item 7.2).
+  Locally, with two workers, the restart test of `firstPath.spec.ts` timed out at 1280x720 and
+  1920x1080 (180 s); rerun with one worker, both passed (40 s each), so it was load (FE-12), and
+  GitHub passed it.
+- `docs/enforcement.md`: no new check applies (the three invariants run in the existing
+  simulator).
+- Findings: none.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
