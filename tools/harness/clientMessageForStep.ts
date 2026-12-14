@@ -17,6 +17,10 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
       return { ...envelope, from: step.from, to: step.to };
     case "scout":
       return { ...envelope, unit: step.unit, reveal: step.reveal, moveTo: step.move_to };
+    case "create":
+      return { ...envelope, parents: step.parents, at: step.at };
+    case "train":
+      return { ...envelope, at: step.at };
     case "spend_experience":
       return { ...envelope, box: step.box, makeRoom: step.make_room };
     case "make_room":

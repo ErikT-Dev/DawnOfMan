@@ -7,6 +7,8 @@ export const GAME_STEP_SCHEMA = v.object({
   action: v.picklist([
     "move",
     "scout",
+    "create",
+    "train",
     "influence_to_craft",
     "spend_experience",
     "clear_marks",
@@ -21,6 +23,7 @@ export const GAME_STEP_SCHEMA = v.object({
   unit: v.optional(v.string()),
   reveal: v.optional(v.array(v.string())),
   move_to: v.optional(v.string()),
+  parents: v.optional(v.array(v.string())),
   box: v.optional(v.picklist(EXPERIENCE_BOXES)),
   make_room: v.optional(v.picklist(RESOURCES)),
   at: v.optional(v.string()),

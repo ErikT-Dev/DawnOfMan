@@ -1964,3 +1964,38 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      stands on and the one it enters, so M4.5 holds: a unit may leave a hex it could not enter.
 - **Where:** `src/rules/findActingUnit.ts`, `findEntryRejection.ts`, `hexEffectOf.ts`,
   `HEX_EFFECTS.ts`; phase 05 Progress item 1.1.
+
+## Q62. Creating and training units (phase 05, item 1.2)
+
+- **From:** the builder of phase 05 item 1.2 (2026-12-14).
+- **Questions and solutions:**
+  1. **Where the new [Human] may go** (U5.1: "next to either of them that the new unit could
+     move onto"). The hex must be next to at least one parent, and the entry check (M4) must
+     pass from at least one parent next to it; M4.3 reads the parent's hex as the hex moved
+     from. Options: check from both parents, or from neither (only the entered hex). Why: the
+     new unit "could move onto" the hex from that parent's place, the way U5.1 reads.
+  2. **The unit limits when a tribe is already outside them** (U2.2, U2.3, TB3.4). Creating or
+     training is `unit_limit` only when it makes a limit worse: more of a kind than its maximum,
+     more [Warrior] than [Human], or more [Leader] than [Warrior], counted after the change
+     against before it. A tribe left with more [Warrior] than [Human] by a loss can still train
+     a [Warrior] into a [Leader] when that breaks nothing further. Options: refuse any create or
+     train that leaves the tribe outside the limits. Why: U2.3 forbids creating or training
+     "its way" past the limits; TB3.4 allows being outside them after a loss.
+  3. **Training a [Leader], and a tapped unit.** A [Leader] has no stronger kind: training it is
+     `no_such_unit` ("not of the kind the action needs"). Training does not look at tapping
+     (U7.3 keeps a tapped unit tapped); a unit created this turn is `unit_just_created` (Q60.3),
+     for training and as a parent of `create`.
+  4. **The order of the checks.** Create: each parent (`no_such_unit` for none or not a
+     [Human], `unit_just_created`), the parents neighbouring (`not_neighbouring`),
+     `unit_limit`, the hex next to a parent (`not_neighbouring`), the entry check
+     (`hex_face_down`, `cannot_enter`, `hex_occupied`), then Birth (`cannot_pay`). Train: the
+     unit (`no_such_unit`, `unit_just_created`), a [Leader] (`no_such_unit`), `not_unlocked`,
+     `unit_limit`, `cannot_pay`. Why: the unit first, then what is allowed, the cost last, as
+     moving and scouting do (Q33.4).
+  5. **The new mark in the state and the view.** Each unit carries `isNew`, set when created and
+     cleared at its tribe's next morning; the view shows it to every player. Saved format and
+     view are version 4, already raised in this phase (Q60.1); no further raise.
+  6. **The game driver** (protected, WF-04): steps `create` (`parents`, `at`) and `train`
+     (`at`) in `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts` and `GAME_DRIVER.ts`.
+- **Where:** `src/rules/createHuman.ts`, `trainUnit.ts`, `findOwnUnit.ts`, `breaksUnitLimits.ts`,
+  `unitLimitExcesses.ts`, `isUnlocked.ts`; `tools/harness/`; phase 05 Progress item 1.2.

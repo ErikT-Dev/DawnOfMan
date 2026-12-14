@@ -110,6 +110,18 @@ Written by the helpers.
   the view carries it. Options: copy it into every saved hex. Shows up in item 1.1.
 - Q61.2: a tapped unit cannot scout either (`unit_tapped`, U3.2 "act"). Options: only moving
   refused. Shows up in item 1.1.
+- Q62.1: the new [Human] may go on a hex next to a parent from which the entry check (M4) passes.
+  Options: check from both parents, or only the entered hex. Shows up in item 1.2.
+- Q62.2: creating or training is `unit_limit` only when it makes a limit worse, so a tribe outside
+  the limits after a loss (TB3.4) may still train what breaks nothing further. Options: refuse
+  anything that leaves the tribe outside the limits. Shows up in item 1.2.
+- Q62.3: training a [Leader] is `no_such_unit`; training ignores tapping (U7.3). Shows up in item
+  1.2.
+- Q62.4: the order of the create and train checks, the unit first and the cost last. Shows up in
+  item 1.2.
+- Q62.5: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
+  `clientMessageForStep.ts`, `GAME_DRIVER.ts`) gains the steps `create` (`parents`, `at`) and
+  `train` (`at`), so the `units.yaml` scenarios can run. Shows up in item 1.2.
 
 ## Waiting for the owner
 
@@ -167,7 +179,7 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   `unit_just_created` (1.2); `hexEffectOf(hex)` gives a hex's printed effect as gains (positive)
   and costs (negative) by `HexEffectName`; `MapHex.extra` holds the food or extra type.
   `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` are 4.
-- [ ] **1.2 Creating and training units** (large). Covers U1.1 to U1.3 (the kinds), U2.2, U2.3,
+- [x] **1.2 Creating and training units** (large). Covers U1.1 to U1.3 (the kinds), U2.2, U2.3,
   U3.3, U5.1, U5.2, U7.1 to U7.3, TB3.4, AG1.2 (`not_unlocked` for training). Scenarios: the
   rest of `units.yaml` except the five foraging ones (2.1): creating (9) and training (6). New
   intents `create` (`parents`, `at`) and `train` (`at`); reason codes `unit_just_created`,
@@ -182,6 +194,16 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   U2.3 holding (`unit_limit`). The Action count rises with the new unit from the next morning
   (already, through `actionCountOf` in `beginMorning`). Game driver: steps `create`, `train`.
   For later items: the unit-limit check is reused by the `unit-limits` invariant (7).
+  Done (2026-12-14): all 15 creating and training scenarios of `units.yaml` pass; the game
+  driver gained the steps `create` and `train` (Q62.5, protected). Differs: the entry check
+  passes from either parent next to the hex (Q62.1); `unit_limit` only when a limit gets worse
+  (Q62.2); a [Leader] is `no_such_unit` for training (Q62.3). For later items: each unit has
+  `isNew` (state and view), cleared in `beginMorning`; `findOwnUnit(state, seat, at)` gives
+  `no_such_unit`/`unit_just_created` without the tapped check, and `findActingUnit` adds
+  `unit_tapped`, so every action through it refuses a new unit. `isUnlocked(tribe, part)` is the
+  unlocked check (2.2, 4 and 7 reuse it). `UNIT_LIMITS` and `unitLimitExcesses(kinds)` give the
+  limits for the `unit-limits` invariant (7). `REASON_TEXTS` has texts for `unit_just_created`,
+  `unit_limit` and `not_unlocked`; `pendingIntentText` for `create` and `train`.
 - [ ] **2.1 Foraging and the upgrade hexes** (large). Covers U1.1 to U1.4 (foraging and the
   [Leader]'s Food), W1.1 to W1.3, W1.6 (exhausted hexes come in 2.2, Inhospitable in 07),
   W2.1, W3.1 to W3.4, TB2.1, TB3.1 (gains within limits). Scenarios: `foraging.yaml` from "A

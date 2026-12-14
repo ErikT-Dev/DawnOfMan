@@ -18,6 +18,8 @@ export const GAME_DRIVER: ScenarioDriver = {
   steps: new Set([
     "move",
     "scout",
+    "create",
+    "train",
     "influence_to_craft",
     "spend_experience",
     "clear_marks",
