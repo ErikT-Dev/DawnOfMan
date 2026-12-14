@@ -7,4 +7,9 @@ describe("the logged action schema", () => {
     const action = { type: "trade", with: 2, gain: "Action", by: 1 };
     expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
   });
+
+  it("reads a logged escape", () => {
+    const action = { type: "escape", path: ["2,0", "3,0"], by: 2 };
+    expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
+  });
 });
