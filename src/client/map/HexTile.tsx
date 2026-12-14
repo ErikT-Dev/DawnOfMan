@@ -4,6 +4,7 @@ import type { HexView } from "../../shared/HexView";
 import { hexCentre } from "../hexCentre";
 import { hexColourToken } from "../hexColourToken";
 import { readDesignToken } from "../readDesignToken";
+import { ExhaustionCounterMarker } from "./ExhaustionCounterMarker";
 
 type Props = {
   readonly hex: HexView;
@@ -35,6 +36,9 @@ export function HexTile({ hex, isSelected, onChoose }: Props): ReactElement {
           <ringGeometry args={[TILE_RADIUS - 0.2, TILE_RADIUS, 6, 1, Math.PI / 2]} />
           <meshBasicMaterial color={selectedColour} />
         </mesh>
+      ) : null}
+      {hex.kind === "face_up" && hex.exhaustedBy !== null ? (
+        <ExhaustionCounterMarker seat={hex.exhaustedBy} height={TILE_HEIGHT / 2 + 0.04} />
       ) : null}
     </group>
   );

@@ -68,12 +68,12 @@ describe("GameScreen unit actions", () => {
     selectUnitOnForest();
     const hex = screen.getByRole("region", { name: "Hex 2, Forest" });
     expect(within(hex).getByLabelText("Hex board").textContent).toBe(
-      "Food or extra typeMushroomsForage typeFoodForaging gives+3 Food",
+      "Food or extra typeMushroomsForage typeFoodForaging gives+3 FoodExhaustionNone",
     );
     clickInList("Your units", "Human on Hex 5, Forest");
     const other = screen.getByRole("region", { name: "Hex 5, Forest" });
     expect(within(other).getByLabelText("Hex board").textContent).toBe(
-      "Food or extra typeHerdsForage typeSkillForaging gives-1 Health, +2 Skill",
+      "Food or extra typeHerdsForage typeSkillForaging gives-1 Health, +2 SkillExhaustionNone",
     );
   });
 
@@ -103,6 +103,49 @@ describe("GameScreen unit actions", () => {
     );
     expect(hunt).toEqual(expect.objectContaining({ type: "hunt", at: "0,0" }));
     expect(train).toEqual(expect.objectContaining({ type: "train", at: "0,0" }));
+  });
+
+  it("exhausts a hex without a counter and recovers one with a counter, showing both marks", () => {
+    const view = widerView();
+    const rooms = openWithView({
+      ...view,
+      hexes: view.hexes.map((hex) => {
+        if (hex.kind !== "face_up") {
+          return hex;
+        }
+        if (hex.at === "1,-1") {
+          return { ...hex, exhaustedBy: 2 };
+        }
+        return hex.at === "1,0" ? { ...hex, isRecovered: true } : hex;
+      }),
+      tribes: [sampleTribe(1, ["0,0", "1,-1", "1,0"]), sampleTribe(2, [])],
+    });
+    selectUnitOnForest();
+    expect(buttonNames("Exhaust a hex")).toEqual([
+      "Exhaust Hex 2, Forest",
+      "Exhaust Hex 12, Meadows",
+      "Exhaust Hex 7, Meadows",
+    ]);
+    expect(buttonNames("Recover a hex")).toEqual(["Recover Hex 5, Forest"]);
+    clickInList("Exhaust a hex", "Exhaust Hex 7, Meadows");
+    expect(screen.getByRole("status").textContent).toBe("Exhausting the hex.");
+    selectUnitOnForest();
+    clickInList("Recover a hex", "Recover Hex 5, Forest");
+    expect(screen.getByRole("status").textContent).toContain("Recovering the hex.");
+    expect(rooms.room.sentMessages()).toEqual([
+      expect.objectContaining({ type: "exhaust", at: "0,1" }),
+      expect.objectContaining({ type: "recover", at: "1,-1" }),
+    ]);
+    clickInList("Your units", "Human on Hex 5, Forest");
+    expect(
+      within(screen.getByRole("region", { name: "Hex 5, Forest" })).getByLabelText("Hex board")
+        .textContent,
+    ).toContain("ExhaustionBob's counter");
+    clickInList("Your units", "Human on Hex 12, Meadows");
+    expect(
+      within(screen.getByRole("region", { name: "Hex 12, Meadows" })).getByLabelText("Hex board")
+        .textContent,
+    ).toContain("ExhaustionRecovered this turn");
   });
 
   it("attacks another tribe's unit on a neighbouring hex", () => {

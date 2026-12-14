@@ -5,6 +5,7 @@ import type { PlayerView } from "../shared/PlayerView";
 import type { Resource } from "../shared/Resource";
 import { AttackChoices } from "./AttackChoices";
 import { CreateChoices } from "./CreateChoices";
+import { ExhaustionChoices } from "./ExhaustionChoices";
 import styles from "./GameScreen.module.css";
 import { GiveUpChoice } from "./GiveUpChoice";
 import { heldResources } from "./heldResources";
@@ -55,6 +56,7 @@ export function UnitActions({ view, at, players, onSend }: Props): ReactElement 
         ))}
       </ul>
       <AttackChoices view={view} from={at} makeRoom={giveUp} onSend={onSend} />
+      <ExhaustionChoices view={view} at={at} onSend={onSend} />
       <CreateChoices key={at} view={view} parent={at} onSend={onSend} />
       <TradeChoices view={view} players={players} onSend={onSend} />
     </>

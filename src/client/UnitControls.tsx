@@ -44,7 +44,7 @@ export function UnitControls(props: Props): ReactElement {
       </ul>
       {selected === null ? null : (
         <>
-          <SelectedHexPanel view={view} at={selected} />
+          <SelectedHexPanel view={view} at={selected} players={players} />
           <h3 className={styles["panelHeading"]}>Move to</h3>
           <ul className={styles["choices"]} aria-label="Move to">
             {faceUpNeighbours(view, selected).map((at) => (
