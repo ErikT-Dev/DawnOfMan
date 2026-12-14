@@ -2,7 +2,7 @@ import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import { changeTribe } from "./changeTribe";
 import type { ClearMarksAction } from "./ClearMarksAction";
-import { CLEAR_MARKS_COST } from "./CLEAR_MARKS_COST";
+import { CLEAR_MARKS_COST } from "../shared/CLEAR_MARKS_COST";
 import type { GameState } from "./GameState";
 import type { Tribe } from "./Tribe";
 
