@@ -140,3 +140,12 @@ the bundle just built (for example up to a minute), not only until the page answ
 **Why:** phase 04's Deploy run failed on that step 2 seconds after a successful upload, and the
 live site served the new bundle moments later; a rerun of the deploy job passed.
 **Enforced by:** the Deploy workflow.
+
+### A weekly usage reset inside a phase adds both weeks (`project`, ST-01)
+When the owner's weekly usage resets during a phase, the coordinator asks the owner where the old
+week ended (normally 100%) and gives the phase statistics the sum: the old week's part plus the
+new week's figure at the end, as `--usage-end` above the start (93% at the start, 100% at the
+reset and 6% at the end give `--usage-start 93 --usage-end 106`, 13% in all).
+**Why:** in phase 04 the coordinator recorded only the new week's 6% and left the old week's 7%
+out; the owner asked why the two were not added.
+**Enforced by:** judgment · the coordinator's end-of-phase steps.
