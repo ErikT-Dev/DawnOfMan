@@ -30,6 +30,7 @@ export const GAME_DRIVER: ScenarioDriver = {
     "clear_marks",
     "make_room",
     "lose_unit",
+    "escape",
     "end_turn",
     "resync",
   ]),

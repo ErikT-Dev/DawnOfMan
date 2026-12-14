@@ -179,6 +179,24 @@ Written by the helpers.
   `clientMessageForStep.ts`, `GAME_DRIVER.ts`, `GIVEN_MATCH_SCHEMA.ts`,
   `unhandledGameGivenValues.ts`) gains the step `attack` (`from`, `to`, `make_room`) and `given`
   tribes `home_terrain`, so the attack scenarios can run. Shows up in item 3.2.
+- Q67.1: the `escape` choice in the state and the view carries the attacked unit's hex and the
+  escapes it may choose; the rest of the attack waits in the state, outside the view. Options:
+  the whole attack in the choice and the view. Shows up in item 3.3.
+- Q67.2: the cost and the Health loss come before the escape choice, the attacker's move,
+  forage, tapping and experience after it; the forage's `pool_full` is checked when the attack is
+  made. Shows up in item 3.3.
+- Q67.3: further due choices wait in the state's `queuedChoices`: after an attack the attacked
+  player's `lose_unit` first, then the attacker's own from its forage (closes Q66.4's gap).
+  Options: every due choice in the view at once. Shows up in item 3.3.
+- Q67.4: `escape` carries a `path` of 1 to 6 hexes; anything but an offered escape is
+  `invalid_choice`. Shows up in item 3.3.
+- Q67.5: the placeholder screen and the bots already answer the escape choice with the offered
+  escapes (the switches over the choices are exhaustive); 6.2 and 7 test and use them. Shows up
+  in item 3.3.
+- Q67.6: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
+  `GAME_DRIVER.ts`, `clientMessageForStep.ts`) gains the step `escape` (`path`), so the escape
+  scenarios can run; `clientMessageForStep.ts` sends `make_room` and `escape` through one branch,
+  to stay within the complexity limit. Shows up in item 3.3.
 
 ## Waiting for the owner
 
@@ -368,7 +386,7 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   choice, holding the rest of `resolveAttack` (attacker's move, forage, tap, experience,
   `lose_unit` due) until the answer, and settles Q66.4's known gap. The 5 escape-choice
   scenarios fail or miss the `escape` step until then ("The attacker waits ..." is accepted now).
-- [ ] **3.3 The escape choice** (large). Covers C3.2, C3.3, TL2.1 (the choice outside the
+- [x] **3.3 The escape choice** (large). Covers C3.2, C3.3, TL2.1 (the choice outside the
   actions; its time limit comes in 08). Scenarios: `combat.yaml` "When the straight line is
   blocked the attacked player chooses another straight line", "The attacked unit escapes along
   the straight line its owner chooses", "An escape cannot bend while a straight line is free",
@@ -381,6 +399,19 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   free, any path of 2 steps only when none is (Q60.6), `invalid_choice` otherwise. After the
   answer the attack completes (Q60.7) and the turn goes on with its player. Game driver: step
   `escape` with `path`; `then` `pending` `escape`.
+  Done (2026-12-14): the 5 escape-choice scenarios of `combat.yaml` pass, with the rest of
+  `combat.yaml`; the game driver gained the step `escape` (Q67.6, protected; `then` `pending`
+  already read any kind). Differs: the choice carries the offered `paths` and the attacked hex,
+  and the rest of the attack waits in the state's `attackAwaitingEscape`, outside the view
+  (Q67.1); the forage's `pool_full` is checked when the attack is made (Q67.2); Q66.4's gap is
+  closed by `queuedChoices` (Q67.3); the screen and the bots already answer the choice (Q67.5).
+  For later items: `resolveAttack` pays and wounds, `escapeAttackedUnit` escapes at once or
+  sets the choice, `finishAttack` does the rest (attacker's move, forage, tap, experience, due
+  `lose_unit` choices), and `answerEscape` runs it after the answer; meeting (5) runs after
+  `apply`, so it also covers an answered escape. `apply` brings the next of `queuedChoices`
+  after any accepted answer. `WaitingChoiceControls` and `waitingChoiceNotice` have an `escape`
+  case without tests (6.2); `answerWaitingChoice` picks an offered path (7);
+  `choiceHostileStep` does not send `escape` yet (7). `REASON_TEXTS` needed nothing new.
 - [ ] **4 Trade** (small). Covers TR1.1 to TR1.6, AG1.2 (`not_unlocked`). Scenarios: all of
   `trade.yaml`. New intent `trade` (`with`, `gain`: `Food` or `Action`); reason codes
   `out_of_trade_range`, `limit_reached`. Needs trade unlocked; a [Human] of the tribe within

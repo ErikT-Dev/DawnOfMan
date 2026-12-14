@@ -2124,3 +2124,42 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `src/rules/attackUnit.ts`, `resolveAttack.ts`, `combatStrengthOf.ts`,
   `escapeAttackedUnit.ts`, `freeEscapePaths.ts`, `apply.ts`; `src/shared/AttackIntent.ts`;
   `tools/harness/`; phase 05 Progress item 3.2.
+
+## Q67. The escape choice (phase 05, item 3.3)
+
+- **From:** the builder of phase 05 item 3.3 (2026-12-14).
+- **Questions and solutions:**
+  1. **What the escape choice holds.** The `escape` waiting choice (state and view) names the
+     attacked player (`by`), the attacked unit's hex (`at`) and the escapes it may choose
+     (`paths`: the free straight lines other than back, else the free paths of 2 steps, Q60.6),
+     so the screen and the bots offer exactly those without working out any rule (FE-02,
+     AR-05). The rest of the attack (the attack itself, the attacked seat, whether a
+     `lose_unit` is due) waits in the state (`attackAwaitingEscape`), outside the view, so the
+     attacker's `makeRoom` stays its own. Options: the whole attack in the choice and the view.
+     The saved state and the view change shape; both stay at version 4, raised once in this
+     phase and not yet live (Q60.1).
+  2. **What happens before the choice** (Q60.7). The attack's cost is paid and the attacked tribe
+     loses Health before the choice waits; the attacker's move, forage, tapping and experience
+     wait for the answer. The attacker's forage is checked when the attack is made, so a
+     `makeRoom` the full pool does not hold still refuses the attack (`pool_full`, Q66.3) rather
+     than failing after the escape. While the choice waits the attacker's unit stays on its own
+     hex and the attacked unit on its hex.
+  3. **Two `lose_unit` choices due from one attack** (Q66.4's gap). The state keeps the choices
+     due after the waiting one in `queuedChoices` (saved, not in the view). After an attack, the
+     attacked player's `lose_unit` (C2.5) waits first, then the attacker's own when its forage of
+     the attacked hex took its Health to 0; each accepted answer brings the next. Options: the
+     view shows every due choice at once.
+  4. **The `escape` intent.** `path` is a list of 1 to 6 hexes in order (the schema); any path
+     that is not one of the offered escapes, a longer one included, is `invalid_choice`. Techs
+     (C3.6, phase 06) add longer offers.
+  5. **The client and the bots ahead of items 6.2 and 7.** Because every switch over the waiting
+     choices is exhaustive, the placeholder screen already offers each offered escape as a
+     button and the notice names the choosing player, and a bot answers with one of the offered
+     escapes at random. Item 6.2 tests the screen; item 7 has the bots reach it.
+  6. **The game driver** (protected, WF-04): the step `escape` (`path`) in
+     `GAME_STEP_SCHEMA.ts`, `GAME_DRIVER.ts` and `clientMessageForStep.ts`, which sends the
+     choice steps (`make_room`, `escape`) through one branch to stay within the complexity limit.
+- **Where:** `src/rules/resolveAttack.ts`, `escapeAttackedUnit.ts`, `finishAttack.ts`,
+  `answerEscape.ts`, `apply.ts`, `GameState.ts`; `src/shared/EscapeChoice.ts`,
+  `EscapeIntent.ts`, `WAITING_CHOICE_SCHEMA.ts`; `src/server/SAVED_ROOM_STATE_SCHEMA.ts`;
+  `tools/harness/`; phase 05 Progress item 3.3.

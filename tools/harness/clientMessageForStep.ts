@@ -14,6 +14,14 @@ function isAtOnlyStep(action: GameStep["action"]): action is AtOnlyIntentType {
   return AT_ONLY_INTENT_TYPES.some((type) => type === action);
 }
 
+function isChoiceStep(action: GameStep["action"]): action is "make_room" | "escape" {
+  return action === "make_room" || action === "escape";
+}
+
+function choiceFieldsOf(step: GameStep): Readonly<Record<string, unknown>> {
+  return step.action === "escape" ? { path: step.path } : { makeRoom: step.make_room };
+}
+
 function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<string, unknown>> {
   const stateVersion =
     step.state_version === "old" ? sender.stateVersion - 1 : sender.stateVersion;
@@ -21,6 +29,9 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
   const { action } = step;
   if (isAtOnlyStep(action)) {
     return { ...envelope, at: step.at };
+  }
+  if (isChoiceStep(action)) {
+    return { ...envelope, ...choiceFieldsOf(step) };
   }
   switch (action) {
     case "move":
@@ -35,8 +46,6 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
       return { ...envelope, at: step.at, makeRoom: step.make_room };
     case "spend_experience":
       return { ...envelope, box: step.box, makeRoom: step.make_room };
-    case "make_room":
-      return { ...envelope, makeRoom: step.make_room };
     case "influence_to_craft":
     case "clear_marks":
     case "end_turn":
