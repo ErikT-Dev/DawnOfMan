@@ -40,10 +40,12 @@ describe("the actions on the tribe's tracks", () => {
 
   it("rejects clearing the marks without 6 experience and leaves the state unchanged", () => {
     const state = stateWith({ experience: 5, markedBoxes: [1] });
+    const before = structuredClone(state);
     expect(apply(state, { type: "clear_marks", by: 1 })).toEqual({
       ok: false,
       error: "cannot_pay",
     });
+    expect(state).toEqual(before);
   });
 
   it("turns 5 craft from scouting into 1 experience", () => {
