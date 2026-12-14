@@ -1849,3 +1849,98 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `src/rules/upkeepStepsOf.ts`, `src/rules/beginMorning.ts`, `src/rules/endTurn.test.ts`,
   `harness/HARNESS.md`, `tools/simulator/findTribeProblems.ts`, `docs/plan/phase-04`, `-06` and
   `-07`.
+
+## Q60. Settled at the start of phase 05
+
+- **From:** the starter of phase 05, reading the phase file, its scenarios (`units.yaml`,
+  `moving.yaml`, `foraging.yaml`, `combat.yaml`, `trade.yaml`, `meeting.yaml`) and the rules it
+  covers (2026-12-14).
+- **Questions and solutions:**
+  1. **The saved format and the view change.** The state gains what units, foraging, combat and
+     trade need (each hex's food or extra type and effect, its exhaustion counter and recovered
+     mark, a unit created this turn, the tribe's upgrades, complete cards and tribes traded
+     with, the escape choice), and the view shows them, so `SAVE_SCHEMA_VERSION` and
+     `PROTOCOL_VERSION` rise once in this phase, to 4, in the first item that changes a shape
+     (AR-09, AR-10). Rooms saved by phase 04 on the live site close themselves on load. **Hard to
+     undo:** a change to the saved format. Options: a migration of phase 04 saves (AR-09 needs
+     none before version 1; the only live rooms are test matches). Why: as Q54.1.
+  2. **The hexes' data.** `HEXES` gains each hex's food or extra type (`extra` in
+     `data/hexes.yaml`) and its effect, read as gains and costs; the 4 Sea hexes count as
+     Waterbody and the 2 Mountain Belt hexes as Mountain (M1.5). Each face-up hex in the view
+     carries its food or extra type and its printed effect (M1.2), so the screen and the bots can
+     show and use them without the engine. Amounts improved for one player (the [Leader]'s
+     +1 Food, W3.3's rising upgrade cost, techs) are shown from phase 13 (UI2.5); the placeholder
+     screen shows the printed effect. Options: the view carries each player's own amounts now
+     (more view code before the design needs it).
+  3. **A unit created this turn** (U5.2). The unit is marked as new until its tribe's next
+     morning. Every action that names it is refused with `unit_just_created`: move, scout,
+     forage, hunt, train, attack, and being a parent of `create`. It still counts wherever only
+     its place matters: connections for trade range, meeting, exhausting and recovering, the
+     [Leader]'s bonus, and being attacked. Options: only moving refused (U5.2 says "move or
+     act"). Why: "act" covers every action of the unit; its place is not an act.
+  4. **Costs in Health and Food** (W1.2, W2.1, A1.5). A cost in Food or Health needs that much
+     Food or Health. Paying Health down to 0 is allowed, and TB3.3 applies at once (Q54.4): Health
+     becomes 6 and, with more than one unit, the `lose_unit` choice waits in the player's own
+     turn. Gains of Food above the Food limit and of Health above the Health limit are lost
+     (TB2.1, TB3.1). Options: refuse a cost that takes Health to 0 (A1.5 asks only for payment in
+     full).
+  5. **The [Leader]'s +1 Food** (U1.4, C5.2). "Its hunting and its food hexes connected to the
+     [Leader]" is read as the tribe's: a hunt on a hex connected to the tribe's [Leader], and the
+     foraging of a food hex connected to it (by a unit or by an attack, W1.4), give 1 Food more;
+     the [Leader]'s own hex counts (the scenarios). Options: only the [Leader]'s own hunting.
+     Why: the sentence's subject is the tribe, as in its first half.
+  6. **Escaping** (C3.1 to C3.4). The straight line away continues the direction from the
+     attacker's hex to the attacked hex. "Not back toward the attacker" leaves out only the line
+     whose first hex is the attacker's hex, so 4 other lines can be chosen. Every hex of an
+     escape must be one the unit could move onto (face up, no unit, M4 with M4.3 between its two
+     steps, crossing the sea for Sea); the edge of the map blocks. When the line away is free,
+     the unit escapes along it at once, with no choice. When it is blocked and another line or
+     a path is free, the owner chooses with the `escape` step, even when only one option is free
+     (the scenario of C3.2). A path of C3.3 is 2 steps to neighbouring hexes that does not enter
+     the attacker's hex or go back to the unit's own. When nothing is free, the unit is lost and
+     its tribe gains 6 Health within the Health limit (C3.4), also when it is the tribe's last
+     unit: TB3.3 keeps the last unit only when Health reaches 0. A tribe with no unit left plays
+     on with the actions that need none. Options: an attack on a last unit that cannot escape
+     is refused (the spec names no such limit).
+  7. **The order of an attack** (C2.4 to C2.7, W1.4). The cost is paid; the attacked tribe loses
+     Health (C2.5; at 0, Health becomes 6 at once and the `lose_unit` choice is due, Q54.4); the
+     attacked unit escapes, at once or through the `escape` choice; the attacker moves onto the
+     hex using a move, forages it if the hex can be foraged and its cost paid, and is tapped; the
+     attacking tribe earns 1 experience; then the tribes that now meet share their parts
+     (item 10). While the escape choice waits, the rest of the attack waits with it. A
+     `lose_unit` choice due from C2.5 waits after the attack, for the attacked player (TL2.1).
+     The Strength of each unit is its tribe's Strength in effect (Q54.6). Since the attacker is
+     tapped, a [Leader]'s other move can be used only before its attack (C2.2).
+  8. **Choices made by another player** (TL2.1). A waiting choice can belong to a player whose
+     turn it is not (`escape`, and `lose_unit` after an attack). While it waits, every other
+     player's action is `not_your_turn` (the scenario "The attacker waits"), and the choosing
+     player's other actions are `invalid_choice`, as in phase 04 (Q54.2). An `escape` with no
+     escape waiting is `invalid_choice`, as `make_room` and `lose_unit` are.
+  9. **Age from complete cards** (C5.3). The game driver reads `given` `complete`; the tribe
+     keeps its complete card numbers and its age is the highest age among them (AG1.1). Their
+     techs take effect with phase 06. The game driver is protected (WF-04).
+  10. **Meeting** (AG1.2). After every accepted action and every answered choice, every two
+      tribes with a unit connected to each other's share their unlocked parts, repeated until
+      nothing changes (a tribe that meets two others passes on what it received). Tribes that
+      were connected already share again, which changes something only when a part was newly
+      unlocked. Options: only units newly connected by the action (the same result in every
+      scenario; more state to track).
+  11. **Exhaustion counters** (W4). The counter lies on the hex, with the seat it belongs to,
+      and a recovered hex carries a mark that is cleared when the turn ends; the tribe's supply is
+      3 less its counters on the map. Any tribe's counter can be recovered (the scenarios).
+      Exhausting a hex that already has a counter is refused with `cannot_exhaust`, whose row in
+      `HARNESS.md` gains that case (a `HARNESS:` commit in item 2.2); recovering a hex with no
+      counter is `invalid_choice`. Options: `invalid_choice` for both (a less exact reason).
+  12. **Trade** (TR1.2, TR1.3, TR1.5). The two [Human] must be within distance 1 plus the trading
+      tribe's trade range, which is 0 until techs raise it (06). Only the trading tribe needs
+      trade unlocked. A trade gives the chosen Food or Action only; tech rewards and the
+      Influence they cost (the step's `resources`) come with their techs in 06. The tribes traded
+      with are forgotten at the end of the trading tribe's turn.
+  13. **Bots with every part unlocked** (exit criterion). The simulator plays part of its matches
+      from a start where every tribe has every part unlocked, through `createStateFromGiven`'s
+      `unlocked`, and reports how many attacks, escapes and trades they made; a phase-end run
+      fails when any of the three is 0. Options: a match setting in the engine (rules code for
+      the simulator only).
+- **Where:** phase 05 Progress items 1.1 to 7; `harness/HARNESS.md` (item 2.2), `src/rules/`,
+  `src/shared/`, `src/server/`, `src/bots/`, `src/client/`, `tools/harness/`,
+  `tools/simulator/`.

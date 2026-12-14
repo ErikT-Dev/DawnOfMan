@@ -1,6 +1,6 @@
 # Phase 05: Units, foraging and combat
 
-Status: approved
+Status: in progress
 
 ## Goal
 
@@ -70,13 +70,229 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 Written by the helpers.
 
+- Q60.1: **hard to undo.** The saved format and the view change (hex types and effects,
+  exhaustion counters, new units, upgrades, complete cards, tribes traded with, the escape
+  choice): `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` rise once, to 4, and rooms saved by phase
+  04 on the live site close themselves on load. Options: a migration (AR-09 needs none before
+  version 1). Shows up in item 1.1.
+- Q60.2: `HEXES` gains each hex's food or extra type and its effect; the view's face-up hexes
+  carry them; the placeholder screen shows the printed effect, a player's improved amounts come
+  in 13. Options: each player's amounts in the view now. Shows up in items 1.1, 2.1 and 6.1.
+- Q60.3: a unit created this turn is refused every action that names it (`unit_just_created`)
+  but counts for connections and can be attacked. Options: only moving refused. Shows up in
+  item 1.2.
+- Q60.4: Food and Health costs need that much; paying Health down to 0 is allowed and TB3.3
+  applies at once. Options: refuse a cost that takes Health to 0. Shows up in item 2.1.
+- Q60.5: the [Leader]'s +1 Food counts for hunting and food hexes connected to the tribe's
+  [Leader]. Options: only the [Leader]'s own hunting. Shows up in items 2.1 and 3.1.
+- Q60.6: escaping: only the line straight back is left out; every escape hex follows the moving
+  rules; a free line away needs no choice; a blocked one asks even with one option; C3.4 also
+  takes a tribe's last unit. Options: refuse an attack on a last unit that cannot escape. Shows
+  up in items 3.2 and 3.3.
+- Q60.7: the order of an attack (cost, Health, escape, the attacker moves and forages, tapped,
+  experience, meeting), with the rest waiting while the escape choice waits and a `lose_unit`
+  choice after it. Shows up in items 3.2 and 3.3.
+- Q60.8: while another player's choice waits, other players' actions are `not_your_turn` and the
+  chooser's other actions `invalid_choice`. Shows up in item 3.3.
+- Q60.9: the game driver reads `given` `complete`; the age is the highest among complete cards,
+  their techs come in 06. Shows up in item 3.1.
+- Q60.10: meeting is checked after every accepted action and answered choice, repeated until
+  nothing changes. Options: only units newly connected. Shows up in item 5.
+- Q60.11: exhaustion counters lie on hexes; exhausting an exhausted hex is `cannot_exhaust`
+  (harness: its row in `HARNESS.md` widened), recovering a hex with no counter
+  `invalid_choice`. Options: `invalid_choice` for both. Shows up in item 2.2.
+- Q60.12: trade range is 1 plus the trading tribe's (0 until 06); only the trading tribe needs
+  trade unlocked; tech rewards come in 06. Shows up in item 4.
+- Q60.13: the simulator plays part of its matches with every part unlocked and fails a
+  phase-end run without attacks, escapes and trades. Options: a match setting in the engine.
+  Shows up in item 7.
+
 ## Waiting for the owner
 
-Written by the starter.
+Nothing: the phase needs no secret, account or setting from the owner.
 
 ## Progress
 
-Written by the starter.
+Written by the starter (2026-12-14). The owner's weekly usage at the start of the phase was
+**6%** (ST-01, `rules/statistics.md`): the coordinator passes it to `npm run phase-statistics`
+as `--usage-start 6` when the phase is done.
+
+For every builder: Q60 (`open-questions.md`) settles this phase's open points; read it first,
+and Q54 and Q59 for the waiting choices and Health at 0 that this phase reuses. Rule ids are spec
+rules in `harness/spec/`; field, step and reason names are those of `harness/HARNESS.md` ("A
+tribe in `given`", "A hex in `given` and `then`", `when`, Actions, the game's reason codes). The
+game driver and its files in `tools/harness/`, the check configs and the `package.json` scripts
+`check` runs are protected: each change goes under For the owner's approval with its reason
+(WF-04); the simulator in `tools/simulator/` is not protected (Q44.1). Phase 02 to 04 Progress
+notes describe the engine, room, drivers, store and screen this phase extends (`apply`,
+`moveUnit`, `findEntryRejection`, `createStateFromGiven`, `tribeFromGiven`, `beginMorning`,
+`continueEndOfTurn`, `applyHealthAtZero`, `changeTribe`, `gainResource`, `gainExperience`,
+`actionCountOf`, `influenceCountOf`, `tribeViewOf`, `viewFor`, `GAME_DRIVER.ts`,
+`GIVEN_MATCH_SCHEMA.ts`, `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`,
+`unhandledGameGivenValues.ts`, `tribesForThen.ts`, `hexesForThen.ts`, `GameStore`, `GameScreen`,
+`UnitControls`, `WaitingChoiceControls`, `REASON_TEXTS`). `SAVE_SCHEMA_VERSION` and
+`PROTOCOL_VERSION` rise once in this phase, to 4 (Q60.1), in item 1.1; later items keep the
+raised number. Every new intent gets its schema in `src/shared/` (AR-08), its place in
+`GameIntent` and `CLIENT_MESSAGE_SCHEMA`, and its step in the game driver; every new reason code
+goes into `REASON_CODES` with a plain text in `REASON_TEXTS`. A tribe's unlocked parts already
+exist (`unlocked`, read from `given`); item 1.2 adds `not_unlocked` and one helper for "is this
+part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5,
+6.1, 6.2, 7. Items 3.1, 4 and 5 are **small**; the rest are **large**.
+
+- [ ] **1.1 Moving with every restriction** (large). Covers U2.1, U3.2 (moving), U4.1 to U4.3,
+  U4.5, M4.1 to M4.5. Scenarios: all of `moving.yaml`; `units.yaml` "Only one unit can stand on a
+  hex", "A tapped unit cannot move". `HEXES` (and its test against `data/hexes.yaml`) gains each
+  hex's food or extra type and its effect as gains and costs (Q60.2; the effect is used from
+  item 2.1, so read it here only if knip accepts it, otherwise in 2.1); Sea counts as Waterbody,
+  Mountain Belt as Mountain (M1.5). Extend `findEntryRejection`/`moveUnit` rather than adding a
+  second path: Sea needs `crossing the sea` unlocked (M4.2, `cannot_enter`), M4.3 looks at the
+  hex the unit stands on and the one it enters (M4.4's boat techs come in 06: leave a place for
+  it, no code), a tapped unit is `unit_tapped`. Keep phase 02's check order (Q33.4) and add
+  `unit_tapped` after `no_such_unit`. M4.5 holds as long as only the entered hex and M4.3 are
+  checked. The face-up hex view gains the food or extra type (and the effect if read here):
+  this is the first shape change, so raise `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` to 4
+  here (Q60.1) and update the server's saved-state schemas and the view schema. The escape (3.2,
+  3.3), creating (1.2) and attacking (3.2) reuse the same entry check, so make it callable for
+  a unit of a given tribe from a given hex.
+- [ ] **1.2 Creating and training units** (large). Covers U1.1 to U1.3 (the kinds), U2.2, U2.3,
+  U3.3, U5.1, U5.2, U7.1 to U7.3, TB3.4, AG1.2 (`not_unlocked` for training). Scenarios: the
+  rest of `units.yaml` except the five foraging ones (2.1): creating (9) and training (6). New
+  intents `create` (`parents`, `at`) and `train` (`at`); reason codes `unit_just_created`,
+  `unit_limit`, `not_unlocked`. Creating costs Birth equal to the units the tribe has and no
+  Action (A1.4); the new [Human] goes on a hex next to either parent that it could move onto
+  (the entry check of 1.1, `not_neighbouring` when it is not next to one), and is marked new
+  until its tribe's next morning (Q60.3): every action that names it is `unit_just_created`.
+  The parents stay untapped (U5.1); a tapped parent is not refused, since U5.1 does not ask
+  for untapped parents. A parent that is not a [Human] is `no_such_unit` (the TB3.4
+  scenario). Training costs -1 Action -1 Influence -1 Production -1 Birth -3 Morale, needs
+  `Warrior` or `Leader` unlocked, keeps the unit's tapping and moves, and must leave U2.2 and
+  U2.3 holding (`unit_limit`). The Action count rises with the new unit from the next morning
+  (already, through `actionCountOf` in `beginMorning`). Game driver: steps `create`, `train`.
+  For later items: the unit-limit check is reused by the `unit-limits` invariant (7).
+- [ ] **2.1 Foraging and the upgrade hexes** (large). Covers U1.1 to U1.4 (foraging and the
+  [Leader]'s Food), W1.1 to W1.3, W1.6 (exhausted hexes come in 2.2, Inhospitable in 07),
+  W2.1, W3.1 to W3.4, TB2.1, TB3.1 (gains within limits). Scenarios: `foraging.yaml` from "A
+  Human forages the hex it stands on for no Action and is tapped" to "Sea is never foraged" (17);
+  `units.yaml` "A Warrior does not forage", "A Human forages the hex it stands on", "A Leader
+  forages and gives its connected food hexes 1 more Food", "A Leader forages its own hex with 1
+  more Food", "A food hex not connected to the Leader gets no bonus". New intent `forage`
+  (`at`; `choice` comes with Plenty in 07). An untapped [Human] or [Leader] on the hex
+  (`no_such_unit` for a [Warrior], `unit_tapped`, `unit_just_created`), no Action, taps it.
+  Costs are checked in full first (`cannot_pay`, Q60.4), then gains: build the Food and Health
+  gain helpers here (phase 04 left them to their first user), every resource through
+  `gainResource` (with `make_room`), Health costs through the Health-at-0 path
+  (`applyHealthAtZero`). The [Leader]'s +1 Food for a food hex connected to it (Q60.5). The
+  upgrade hexes: the tribe gains `upgrades` (`Influence`, `Strength`, `Action`; `given` and
+  `then` `upgrades`), the cost rises by 3 per upgrade of that kind (W3.3), the Influence and
+  Action counts add their upgrades from the next morning (`influenceCountOf`, `actionCountOf`;
+  TB4.3's "hex upgrades"), a Strength upgrade raises the board Strength (in effect from the next
+  morning, Q54.6). `cannot_forage` for Mountain Belt, Sea and (from 2.2) exhausted hexes. Put
+  "forage this hex for this tribe" in one function: the attack (3.2) forages through it too.
+  Game driver: step `forage`, `given`/`then` `upgrades`.
+- [ ] **2.2 Exhausting and recovering hexes** (large). Covers W1.6 (exhausted), W4.1 to W4.4,
+  AG1.2 (`not_unlocked`). Scenarios: `foraging.yaml` from "An exhausted hex cannot be foraged"
+  to "Recovering costs 1 Influence and 2 Culture" (13), except "A unit can hunt on an exhausted
+  hex" (3.1). Harness first, in its own `HARNESS:`
+  commit: the `cannot_exhaust` row of `HARNESS.md` also covers a hex that already has a counter
+  (Q60.11). The hex keeps `exhaustedBy` (a seat or none) and a recovered mark cleared when the
+  turn ends; the tribe's supply is 3 less its counters on the map (Q60.11), set from `given`
+  hexes too. New intents `exhaust` and `recover` (`at`); reason codes `limit_reached` (no counter
+  left) and `cannot_exhaust`. Exhaust: unlocked, a face-up hex (`hex_face_down`) connected to
+  one of the tribe's units (`not_neighbouring`), -1 Action -1 Opportunity plus 1 per counter on
+  the map. Recover: unlocked, a hex with a counter connected to one of its units, -1 Influence
+  -2 Culture; the counter goes back to its owner. Hunting stays allowed on an exhausted hex
+  (3.1). The view shows the counters and the recovered mark (V1.2). Game driver: steps
+  `exhaust`, `recover`; `given` and `then` hexes `exhausted_by`, `recovered` (`hexesForThen.ts`).
+  For later items: the `exhaustion-counters-conserved` invariant (7) checks the supply against
+  the map.
+- [ ] **3.1 Hunting** (small). Covers C5.1 to C5.4 (C5.4's techs in 06), U1.4 (hunting), W4.2
+  (hunting on an exhausted hex). Scenarios: `combat.yaml` from "A Warrior hunts on a food hex for
+  4 Food and is tapped" to "A tapped unit cannot hunt" (7); `foraging.yaml` "A unit can hunt on
+  an exhausted hex" (needs 2.2). New intent `hunt` (`at`): a unit of the tribe on a food hex
+  (`not_a_food_hex`), untapped, not new, -1 Action, tapped; +4 Food for a [Warrior] or [Leader],
+  +1 for a [Human] before age 2 (`cannot_hunt` from age 2), +1 when the hex is connected to the
+  tribe's [Leader] (Q60.5), through the Food gain helper of 2.1. The game driver reads `given`
+  `complete` (Q60.9): the tribe keeps its complete card numbers and its age is the highest age
+  among them (`DISCOVERY_DECKS`/`AGE_n_CARDS`). Game driver: step `hunt`, `given` `complete`.
+- [ ] **3.2 Strength and attacking** (large). Covers C1.1, C1.2 (the [Leader] and home terrain
+  bonuses; settlement and tech bonuses come in 07 and 06), C2.1 to C2.7, C3.1, C3.4, C3.5, U1.2,
+  U1.3, U1.4 (Strength), U3.1, U3.3, M5.3, W1.4. Scenarios: `combat.yaml` from "A Warrior
+  attacks a weaker unit" to "An attacker that cannot pay the cost of the attacked hex does not
+  forage it" (15), and "A unit that cannot move 2 hexes is lost and its tribe gains 6 Health".
+  One pure helper for a unit's Strength on a hex (C1), from its tribe's Strength in effect
+  (Q54.6). New intent `attack` (`from`, `to`): a [Warrior] or [Leader] (`no_such_unit` for a
+  [Human]), untapped, not new, with a move left (`no_move_left`), on a neighbouring hex
+  (`not_neighbouring`) holding another tribe's unit (`no_enemy_there`), which it could move onto
+  apart from that unit (the entry check of 1.1, `cannot_enter`), with lower Strength
+  (`strength_too_low`), paying -2 Action -1 Opportunity -1 Skill -1 Morale (`cannot_pay`). Then
+  the order of Q60.7. In this item the escape is the line straight away when free, else the
+  loss of C3.4 when nothing is free; the choice when the line is blocked and another option is
+  free is built in 3.3, whose scenarios fail until then. The attacker
+  forages through 2.1's function (W1.4: not foraged when it cannot pay or the hex cannot be
+  foraged) and earns experience through `gainExperience`. Health loss through the Health-at-0
+  path; a `lose_unit` due then waits for the attacked player (Q60.7, Q60.8: needs `apply` to
+  accept a choice from a seat whose turn it is not; if no scenario needs it before 3.3, build it
+  there). The game driver reads `given` `home_terrain`. Game driver: step `attack`.
+- [ ] **3.3 The escape choice** (large). Covers C3.2, C3.3, TL2.1 (the choice outside the
+  actions; its time limit comes in 08). Scenarios: `combat.yaml` "When the straight line is
+  blocked the attacked player chooses another straight line", "The attacked unit escapes along
+  the straight line its owner chooses", "An escape cannot bend while a straight line is free",
+  "The attacker waits while the attacked player chooses the escape", "When no straight line is
+  free the unit escapes 2 hexes along any path". A new `WaitingChoice` kind `escape` (`by` the
+  attacked seat), holding what the rest of the attack needs (the attacked unit, the attacker's
+  hexes), in the state and the view (`WAITING_CHOICE_SCHEMA`); `apply` takes a choice from its
+  `by` seat even in another player's turn and refuses everything else as Q60.8 says. New intent
+  `escape` (`path`, two hexes in order): a straight line other than the one back while one is
+  free, any path of 2 steps only when none is (Q60.6), `invalid_choice` otherwise. After the
+  answer the attack completes (Q60.7) and the turn goes on with its player. Game driver: step
+  `escape` with `path`; `then` `pending` `escape`.
+- [ ] **4 Trade** (small). Covers TR1.1 to TR1.6, AG1.2 (`not_unlocked`). Scenarios: all of
+  `trade.yaml`. New intent `trade` (`with`, `gain`: `Food` or `Action`); reason codes
+  `out_of_trade_range`, `limit_reached`. Needs trade unlocked; a [Human] of the tribe within
+  distance 1 plus the trading tribe's trade range of a [Human] of the other tribe (Q60.12);
+  once per turn per tribe (`traded_with` on the tribe, cleared at the end of the trading
+  tribe's turn); -1 Action; +1 Food through the Food gain helper or +1 Action left this turn
+  (spendable at once). The other tribe is unchanged. Game driver: step `trade`, `given`/`then`
+  `traded_with`.
+- [ ] **5 Unlocking by meeting** (small). Covers AG1.2 (meeting), M2.3. Scenarios: all of
+  `meeting.yaml` (the escape one needs 3.2, the new [Human] one 1.2). One pure helper run by
+  `apply` after every accepted action and answered choice (Q60.10): every two tribes with a unit
+  each on neighbouring hexes share their unlocked parts, repeated until nothing changes, kept in
+  the order of `LOCKED_PARTS`. Nothing new in the game driver.
+- [ ] **6.1 The unit actions on the placeholder screen** (large). Covers UI2.5 and UI2.7 as far
+  as the placeholder goes (the design comes in 13). Controls on the selected unit for every
+  action the view allows: move (exists), scout (exists), create (choose the second parent and
+  the hex), train, forage, hunt, attack (choose the hex), trade (choose the tribe and Food or
+  Action); the selected hex shows its food or extra type, its forage type and its printed effect
+  (Q60.2); units show tapped and new. The client decides nothing (FE-02): it offers what the
+  view shows and the server refuses the rest, with the reason shown (FE-04); every new reason
+  code gets its text in `REASON_TEXTS`. Pending intents through `GameStore` as the existing
+  controls do. Unit tests with the fake host (FE-10: by role and name).
+- [ ] **6.2 Exhaustion, the escape choice and the browser tests** (large). Controls for exhaust
+  and recover (choose the hex), the exhaustion counters on hexes and in each tribe's supply on
+  its board, the recovered mark, and the escape choice in `WaitingChoiceControls` (choose a
+  line or a path of 2 hexes, shown only to the attacked player; others see that a choice waits,
+  as `lose_unit`). Browser tests (`e2e/`, import `test` from `./test`, FE-14) for foraging,
+  creating a [Human] and the escape choice where the live match can reach them (attacks need
+  [Warrior], locked in live matches: test the escape choice with the fake host in unit tests
+  if no live match can reach it, and say so), at 1280x720, 1920x1080 and 2560x1440 with
+  screenshots, axe and no horizontal scroll; run only these locally with `--workers=2` (FE-12),
+  after stopping any old `wrangler dev` (CF-06). The whole suite runs on GitHub.
+- [ ] **7 Bots, the simulator and the invariants** (large). Exit criterion: in simulated
+  matches with every part unlocked, bots attack, escape and trade, and every invariant holds.
+  `src/bots/chooseRandomIntent.ts` and `answerWaitingChoice.ts` learn the new intents from the
+  `PlayerView` only (create, train, forage, hunt, attack, exhaust, recover, trade, escape),
+  favouring foraging and hunting so tribes stay fed and reach the costs of training and
+  attacking. The simulator (Q60.13) plays part of its matches with every part unlocked and
+  reports the attacks, escapes and trades made; a phase-end run fails when any is 0. The
+  invariants `unit-limits` and `exhaustion-counters-conserved` are measured from this phase
+  (`MEASURED_INVARIANTS.ts`); the hostile steps (`choiceHostileStep.ts`) cover an `escape` sent
+  by the wrong seat or with a wrong path. Check that the simulator's run time keeps `npm run
+  check` under 5 minutes.
+
+#### Finish
+
+Written by the finisher.
 
 ## Report
 
