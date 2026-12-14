@@ -63,9 +63,9 @@ describe("GameScreen", () => {
     const board = screen.getByRole("region", { name: "Your board" });
     expect(within(board).getByLabelText("Tracks").textContent).toBe(
       "Victory points0Food4 of 6Health7 of 8Action2 of 2Influence1 of 1Influence unspent0" +
-        "Strength0Strength in effect0Upkeep level0Upkeep costNothingExperience1" +
-        "Marked boxesNoneCraft2Exhaustion counters3 in supplyAge0Home terrainNot chosen" +
-        "UnlockedNothing yet",
+        "Strength0Strength in effect0Hex upgradesNoneUpkeep level0Upkeep costNothing" +
+        "Experience1Marked boxesNoneCraft2Exhaustion counters3 in supplyAge0" +
+        "Home terrainNot chosenUnlockedNothing yet",
     );
     expect(within(board).getByRole("heading", { name: "Resources 4 of 6" })).toBeDefined();
     expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe(

@@ -3,6 +3,7 @@ import type { Resource } from "../shared/Resource";
 import controls from "./controls.module.css";
 
 type Props = {
+  readonly label: string;
   readonly held: ReadonlyArray<Resource>;
   readonly giveUp: Resource | null;
   readonly onChoose: (giveUp: Resource | null) => void;
@@ -10,12 +11,12 @@ type Props = {
 
 const NOTHING_TO_GIVE_UP = "";
 
-export function GiveUpChoice({ held, giveUp, onChoose }: Props): ReactElement {
+export function GiveUpChoice({ label, held, giveUp, onChoose }: Props): ReactElement {
   const selectId = useId();
   return (
     <div className={controls["field"]}>
       <label htmlFor={selectId} className={controls["label"]}>
-        Give up when the pool is full
+        {label}
       </label>
       <select
         id={selectId}

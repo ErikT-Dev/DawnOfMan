@@ -211,6 +211,12 @@ Written by the helpers.
   `given`/`then` tribes `traded_with`, so the trade scenarios can run; `clientMessageForStep.ts`
   sends the steps with no field through one branch, to stay within the complexity limit. Shows
   up in item 4.
+- Q69.1 to Q69.4: the placeholder screen's unit actions offer forage, hunt and train for any
+  selected unit, attack on neighbouring enemy units, create with a neighbouring unit of the
+  player, and trade with every other tribe; the server refuses the rest. The selected hex is
+  the selected unit's hex; a give-up choice goes with forage and attack; units read tapped and
+  new; boards show hex upgrades. Options: kind filters in the client, selecting any hex now.
+  Shows up in item 6.1.
 
 ## Waiting for the owner
 
@@ -456,7 +462,7 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   unit stand next to each other and so meet, as they already did before the attack. For later
   items: `shareUnlockedPartsOfMeetingTribes(state)` is the meeting; unlocking by age and by tech
   (06) adds to `unlocked`, and the next accepted action shares it with the tribes met.
-- [ ] **6.1 The unit actions on the placeholder screen** (large). Covers UI2.5 and UI2.7 as far
+- [x] **6.1 The unit actions on the placeholder screen** (large). Covers UI2.5 and UI2.7 as far
   as the placeholder goes (the design comes in 13). Controls on the selected unit for every
   action the view allows: move (exists), scout (exists), create (choose the second parent and
   the hex), train, forage, hunt, attack (choose the hex), trade (choose the tribe and Food or
@@ -465,6 +471,13 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   view shows and the server refuses the rest, with the reason shown (FE-04); every new reason
   code gets its text in `REASON_TEXTS`. Pending intents through `GameStore` as the existing
   controls do. Unit tests with the fake host (FE-10: by role and name).
+  Done (2026-12-14): `GameScreenUnitActions.test.tsx` covers every new control with the fake
+  host. Differs: the selected hex is the selected unit's hex, trade shows with any selected unit,
+  and a give-up choice goes with forage and attack (Q69); the board's Tracks gained "Hex
+  upgrades". For later items: `UnitActions` holds the selected unit's actions (6.2 can add
+  exhaust and recover beside them, choosing the hex with `faceUpNeighbours`); `GiveUpChoice`
+  now takes its `label`; `unitText(view, unit)` names a unit with tapped and new;
+  `SelectedHexPanel` is where 6.2's exhaustion counter and recovered mark belong.
 - [ ] **6.2 Exhaustion, the escape choice and the browser tests** (large). Controls for exhaust
   and recover (choose the hex), the exhaustion counters on hexes and in each tribe's supply on
   its board, the recovered mark, and the escape choice in `WaitingChoiceControls` (choose a

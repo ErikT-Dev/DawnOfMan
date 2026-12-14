@@ -2193,3 +2193,30 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `src/rules/tradeWithTribe.ts`, `continueEndOfTurn.ts`; `src/shared/TradeIntent.ts`,
   `TRADE_INTENT_ENTRIES.ts`, `TribeView.ts`, `TRIBE_VIEW_ENTRIES.ts`; `tools/harness/`; phase 05
   Progress item 4.
+
+## Q69. The unit actions on the placeholder screen (phase 05, item 6.1)
+
+- **From:** the builder of phase 05 item 6.1, reading UI2.5, UI2.7 and the item (2026-12-14).
+- **Questions and solutions:**
+  1. **What the controls offer.** The client decides nothing (FE-02), so a selected unit offers
+     Forage the land, Hunt on this hex and Train the unit whatever its kind, and the server
+     refuses the rest with its reason. Attack lists the neighbouring hexes with another tribe's
+     unit; Create a Human lists the player's units next to the selected one as the second
+     parent, then the face-up hexes next to either parent; Trade lists every other tribe, for
+     Food or for Action, while any unit is selected (a trade names no unit). Options: filter by
+     unit kind (a rule in the client), or offer trade on the board. Why: what the view shows
+     (places, neighbours, tribes) narrows the lists; rules stay on the server.
+  2. **The selected hex** is the selected unit's hex, as before: the placeholder selects only the
+     player's own units, and its panel shows the food or extra type, the forage type and the
+     printed effect, gains with + and costs with -, in the order of `HEX_EFFECT_NAMES`.
+     Selecting any hex waits for the design (13). Options: select every hex now (a change to how
+     the map's clicks move units).
+  3. **Making room.** A "Give up when foraging fills the pool" choice beside the unit actions
+     goes with Forage the land and Attack as their `makeRoom` (Q63.2, Q66.3), like the board's
+     choice for experience. Options: no `makeRoom` from the screen (a full pool then refuses the
+     forage).
+  4. **Shown on the board and the lists.** Units read "tapped" and "new"; each tribe's board
+     gains the row "Hex upgrades" (the upgrades above 0, or None).
+- **Where:** `src/client/UnitActions.tsx`, `AttackChoices.tsx`, `CreateChoices.tsx`,
+  `TradeChoices.tsx`, `SelectedHexPanel.tsx`, `tribeBoardRows.ts`, `unitText.ts`; phase 05
+  Progress item 6.1.

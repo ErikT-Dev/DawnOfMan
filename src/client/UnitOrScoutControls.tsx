@@ -6,10 +6,11 @@ import { UnitControls } from "./UnitControls";
 
 type Props = {
   readonly view: PlayerView;
+  readonly players: ReadonlyArray<string>;
   readonly choices: GameChoices;
 };
 
-export function UnitOrScoutControls({ view, choices }: Props): ReactElement {
+export function UnitOrScoutControls({ view, players, choices }: Props): ReactElement {
   const { selected, scoutPlan, send } = choices;
   if (scoutPlan !== null) {
     return (
@@ -25,17 +26,11 @@ export function UnitOrScoutControls({ view, choices }: Props): ReactElement {
   return (
     <UnitControls
       view={view}
+      players={players}
       selected={selected}
       onChooseHex={choices.chooseHex}
-      onMove={(to) => {
-        if (selected !== null) {
-          send({ type: "move", from: selected, to });
-        }
-      }}
+      onSend={send}
       onStartScout={choices.startScout}
-      onEndTurn={() => {
-        send({ type: "end_turn" });
-      }}
     />
   );
 }
