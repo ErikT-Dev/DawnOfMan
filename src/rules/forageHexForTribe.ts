@@ -1,4 +1,5 @@
 import { HEX_EFFECT_NAMES } from "../shared/HEX_EFFECT_NAMES";
+import { heldAmountOf } from "../shared/heldAmountOf";
 import type { HexEffect } from "../shared/HexEffect";
 import type { HexEffectName } from "../shared/HexEffectName";
 import type { HexKey } from "../shared/HexKey";
@@ -15,29 +16,6 @@ import { gainResource } from "./gainResource";
 import type { GameState } from "./GameState";
 import { loseHealth } from "./loseHealth";
 import type { Tribe } from "./Tribe";
-
-function heldAmount(tribe: Tribe, name: HexEffectName): number {
-  switch (name) {
-    case "Food":
-      return tribe.food;
-    case "Health":
-      return tribe.health;
-    case "Action":
-      return tribe.action;
-    case "Influence":
-      return tribe.influence;
-    case "Strength":
-      return tribe.strength;
-    case "Opportunity":
-    case "Skill":
-    case "Culture":
-    case "Morale":
-    case "Production":
-    case "Idea":
-    case "Birth":
-      return tribe.resources[name];
-  }
-}
 
 function paid(tribe: Tribe, name: HexEffectName, amount: number): Tribe {
   switch (name) {
@@ -117,7 +95,7 @@ function foragedTribe(
   makeRoom: Resource | undefined,
 ): Result<Tribe, ReasonCode> {
   const costs = HEX_EFFECT_NAMES.filter((name) => (effect[name] ?? 0) < 0);
-  if (costs.some((name) => heldAmount(tribe, name) < -(effect[name] ?? 0))) {
+  if (costs.some((name) => heldAmountOf(tribe, name) < -(effect[name] ?? 0))) {
     return { ok: false, error: "cannot_pay" };
   }
   const paidTribe = costs.reduce(

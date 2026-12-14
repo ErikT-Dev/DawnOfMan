@@ -1,6 +1,6 @@
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { GameState } from "./GameState";
-import { HARD_TO_CROSS_EXTRAS } from "./HARD_TO_CROSS_EXTRAS";
+import { HARD_TO_CROSS_EXTRAS } from "../shared/HARD_TO_CROSS_EXTRAS";
 import { isUnlocked } from "./isUnlocked";
 import type { MapHex } from "./MapHex";
 import type { Tribe } from "./Tribe";
