@@ -47,6 +47,11 @@ describe("parseClientMessage", () => {
     expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
   });
 
+  it("reads a trade with another seat", () => {
+    const message = { ...ACTION_ENVELOPE, type: "trade", with: 2, gain: "Food" };
+    expect(parse(message)).toEqual({ ok: true, value: message });
+  });
+
   it("reads a hunt on a hex", () => {
     const message = { ...ACTION_ENVELOPE, type: "hunt", at: "1,0" };
     expect(parse(message)).toEqual({ ok: true, value: message });

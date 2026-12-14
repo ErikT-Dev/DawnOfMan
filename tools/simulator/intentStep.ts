@@ -1,5 +1,6 @@
 import type { GameIntent } from "../../src/shared/GameIntent.ts";
 import { isAtOnlyIntent } from "../../src/shared/isAtOnlyIntent.ts";
+import { isTypeOnlyIntent } from "../../src/shared/isTypeOnlyIntent.ts";
 import type { Resource } from "../../src/shared/Resource.ts";
 import type { ActionMessageParts } from "./ActionMessageParts.ts";
 import { heldViewOf } from "./heldViewOf.ts";
@@ -14,6 +15,9 @@ function describeIntent(intent: GameIntent): string {
   if (isAtOnlyIntent(intent)) {
     return `${intent.type} at ${intent.at}`;
   }
+  if (isTypeOnlyIntent(intent)) {
+    return intent.type;
+  }
   switch (intent.type) {
     case "move":
       return `move ${intent.from} to ${intent.to}`;
@@ -23,22 +27,18 @@ function describeIntent(intent: GameIntent): string {
       }`;
     case "attack":
       return `attack ${intent.from} to ${intent.to}${givingUp(intent.makeRoom)}`;
+    case "trade":
+      return `trade with seat ${String(intent.with)} for ${intent.gain}`;
     case "create":
       return `create at ${intent.at} from ${intent.parents.join(" and ")}`;
     case "forage":
       return `forage at ${intent.at}${givingUp(intent.makeRoom)}`;
-    case "influence_to_craft":
-      return "influence_to_craft";
     case "spend_experience":
       return `spend_experience on box ${String(intent.box)}${givingUp(intent.makeRoom)}`;
-    case "clear_marks":
-      return "clear_marks";
     case "make_room":
       return `make_room${givingUp(intent.makeRoom)}`;
     case "escape":
       return `escape through ${intent.path.join(" and ")}`;
-    case "end_turn":
-      return "end_turn";
   }
 }
 

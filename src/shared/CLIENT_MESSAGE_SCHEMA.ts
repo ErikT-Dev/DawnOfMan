@@ -14,6 +14,7 @@ import { RECOVER_INTENT_ENTRIES } from "./RECOVER_INTENT_ENTRIES";
 import { SCOUT_INTENT_ENTRIES } from "./SCOUT_INTENT_ENTRIES";
 import { SESSION_TOKEN_ENTRY } from "./SESSION_TOKEN_ENTRY";
 import { SPEND_EXPERIENCE_INTENT_ENTRIES } from "./SPEND_EXPERIENCE_INTENT_ENTRIES";
+import { TRADE_INTENT_ENTRIES } from "./TRADE_INTENT_ENTRIES";
 import { TRAIN_INTENT_ENTRIES } from "./TRAIN_INTENT_ENTRIES";
 
 const ENVELOPE_ENTRIES = {
@@ -42,6 +43,7 @@ export const CLIENT_MESSAGE_SCHEMA: v.GenericSchema<unknown, ClientMessage> = v.
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...RECOVER_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...HUNT_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...ATTACK_INTENT_ENTRIES }),
+  v.object({ ...ACTION_ENVELOPE_ENTRIES, ...TRADE_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("influence_to_craft") }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...SPEND_EXPERIENCE_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("clear_marks") }),

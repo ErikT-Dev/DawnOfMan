@@ -3,6 +3,7 @@ import type { ActionId } from "../shared/ActionId";
 import type { ActionMessage } from "../shared/ActionMessage";
 import type { GameIntent } from "../shared/GameIntent";
 import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
+import { isTypeOnlyIntent } from "../shared/isTypeOnlyIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Resource } from "../shared/Resource";
 import type { Seat } from "../shared/Seat";
@@ -35,6 +36,9 @@ function intentOf(message: ActionMessage): GameIntent {
   if (isAtOnlyIntent(message)) {
     return { type: message.type, at: message.at };
   }
+  if (isTypeOnlyIntent(message)) {
+    return { type: message.type };
+  }
   switch (message.type) {
     case "move":
       return { type: "move", from: message.from, to: message.to };
@@ -54,22 +58,20 @@ function intentOf(message: ActionMessage): GameIntent {
         to: message.to,
         ...madeRoomWith(message.makeRoom),
       };
+    case "trade":
+      return { type: "trade", with: message.with, gain: message.gain };
     case "forage":
       return {
         type: "forage",
         at: message.at,
         ...madeRoomWith(message.makeRoom),
       };
-    case "influence_to_craft":
-      return { type: "influence_to_craft" };
     case "spend_experience":
       return {
         type: "spend_experience",
         box: message.box,
         ...madeRoomWith(message.makeRoom),
       };
-    case "clear_marks":
-      return { type: "clear_marks" };
     case "make_room":
       return {
         type: "make_room",
@@ -77,8 +79,6 @@ function intentOf(message: ActionMessage): GameIntent {
       };
     case "escape":
       return { type: "escape", path: message.path };
-    case "end_turn":
-      return { type: "end_turn" };
   }
 }
 

@@ -19,6 +19,7 @@ import { moveUnit } from "./moveUnit";
 import { recoverHex } from "./recoverHex";
 import { scoutHexes } from "./scoutHexes";
 import { spendExperience } from "./spendExperience";
+import { tradeWithTribe } from "./tradeWithTribe";
 import { trainUnit } from "./trainUnit";
 import { turnInfluenceIntoCraft } from "./turnInfluenceIntoCraft";
 
@@ -92,6 +93,8 @@ function applyAction(state: GameState, action: GameAction): Result<GameState, Re
       return forageHex(state, action);
     case "attack":
       return attackUnit(state, action);
+    case "trade":
+      return tradeWithTribe(state, action);
     case "influence_to_craft":
       return turnInfluenceIntoCraft(state, action);
     case "spend_experience":

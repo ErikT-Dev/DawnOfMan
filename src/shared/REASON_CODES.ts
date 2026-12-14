@@ -28,6 +28,7 @@ export const REASON_CODES = [
   "cannot_forage",
   "cannot_exhaust",
   "limit_reached",
+  "out_of_trade_range",
   "not_a_food_hex",
   "cannot_hunt",
   "no_enemy_there",

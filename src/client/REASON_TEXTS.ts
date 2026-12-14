@@ -32,7 +32,9 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   not_face_down: "Scouting turns up only face-down hexes on the island.",
   cannot_forage: "That hex cannot be foraged.",
   cannot_exhaust: "That hex cannot be exhausted.",
-  limit_reached: "All of the tribe's exhaustion counters are on the map.",
+  limit_reached:
+    "That is used up: all of the tribe's exhaustion counters are on the map, or the tribe has traded with that tribe this turn.",
+  out_of_trade_range: "No Human of your tribe is within trade range of a Human of that tribe.",
   not_a_food_hex: "That needs a food hex.",
   cannot_hunt: "A Human cannot hunt once its tribe is in age 2.",
   no_enemy_there: "No unit of another tribe stands on that hex.",

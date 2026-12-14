@@ -1,0 +1,10 @@
+import * as v from "valibot";
+import { describe, expect, it } from "vitest";
+import { GAME_ACTION_SCHEMA } from "./GAME_ACTION_SCHEMA";
+
+describe("the logged action schema", () => {
+  it("reads a logged trade", () => {
+    const action = { type: "trade", with: 2, gain: "Action", by: 1 };
+    expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
+  });
+});

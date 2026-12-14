@@ -38,5 +38,6 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     homeTerrain: tribe.homeTerrain,
     cards: tribe.cards.map(({ card, discovered }) => ({ card, discovered: [...discovered] })),
     unlocked: [...tribe.unlocked],
+    tradedWith: [...tribe.tradedWith],
   };
 }

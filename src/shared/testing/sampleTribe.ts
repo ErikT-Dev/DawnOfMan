@@ -49,6 +49,7 @@ export function sampleTribe(
     age: 0,
     exhaustionCounters: 3,
     homeTerrain: null,
+    tradedWith: [],
     ...overrides,
   };
 }

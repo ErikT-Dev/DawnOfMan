@@ -13,6 +13,7 @@ import type { RecoverIntent } from "./RecoverIntent";
 import type { MoveIntent } from "./MoveIntent";
 import type { ScoutIntent } from "./ScoutIntent";
 import type { SpendExperienceIntent } from "./SpendExperienceIntent";
+import type { TradeIntent } from "./TradeIntent";
 import type { TrainIntent } from "./TrainIntent";
 
 export type GameIntent =
@@ -25,6 +26,7 @@ export type GameIntent =
   | RecoverIntent
   | HuntIntent
   | AttackIntent
+  | TradeIntent
   | InfluenceToCraftIntent
   | SpendExperienceIntent
   | ClearMarksIntent
