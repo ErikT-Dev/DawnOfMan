@@ -1763,3 +1763,34 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** phase 04 Progress item 7.1; `src/client/TribesPanel.tsx`, `TribesList.tsx`,
   `TribeBoard.tsx`, `TribeHoldings.tsx`, `TurnBar.tsx`; `src/rules/seasonOf.ts`,
   `upkeepCostOf.ts`.
+
+## Q57. The board actions, the waiting choices and their texts (phase 04, item 7.2)
+
+- **From:** the builder of phase 04 item 7.2 (2026-12-14).
+- **Questions and solutions:**
+  1. **Where the board actions are.** Turning 1 Influence into craft, spending experience on
+     each box and clearing the marks are buttons under "Board actions" on the player's own board
+     only, shown whether or not it is their turn (like End turn; the server answers
+     `not_your_turn`). A marked box or a cost the tribe cannot pay is not hidden or disabled:
+     the server refuses it and the screen shows the reason (FE-02: the client decides nothing).
+     Options: disable the buttons from the view's marks and counts.
+  2. **The resource to give up when the pool is full.** One choice above the box buttons, "Give
+     up when the pool is full", lists Nothing and every resource the tribe holds; a box spent
+     with a resource chosen sends it, and the engine ignores it when the gain fits (Q54.3). The
+     client never works out whether the pool is full. Options: ask only after a `pool_full`
+     refusal (two requests); show the choice only when the pool looks full (a rule in the
+     client).
+  3. **The waiting choices.** While a choice waits for the player, the side panel shows it in
+     place of the unit controls and End turn, and the board actions are hidden: for `make_room`
+     a button per held resource ("Give up Culture") and "Let the Idea go"; for `lose_unit` a
+     button per unit ("Human on Hex 12, Meadows"). Every other player sees one line saying whose
+     choice waits and what it is ("Ann's Health reached 0: Ann is choosing a unit to lose.").
+     The unit to lose is chosen from the list, not on the map. Options: choosing on the map as
+     well (the map's clicks select units for moving today).
+  4. **Texts.** `cannot_pay` now reads "Your tribe does not hold enough to pay that cost." (any
+     cost), `box_marked` names both of its cases, `pool_full` says to choose a held resource to
+     give up. `invalid_choice` keeps its scouting text, since the screen offers no other action
+     while the player's own choice waits.
+- **Where:** phase 04 Progress item 7.2; `src/client/BoardActions.tsx`, `GiveUpChoice.tsx`,
+  `TurnControls.tsx`, `WaitingChoiceControls.tsx`, `waitingChoiceNotice.ts`, `REASON_TEXTS.ts`;
+  `e2e/tribeBoards.spec.ts`.

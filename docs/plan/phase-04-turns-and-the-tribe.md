@@ -127,6 +127,12 @@ Written by the helpers.
   board at a time; the tribes list shows Influence count, Strength, victory points and age.
   Options: the client computing season and cost; every board open at once. Shows up in item
   7.1.
+- Q57: the board actions are buttons on the player's own board (refusals shown in words, nothing
+  disabled by the client); one "Give up when the pool is full" choice goes with every box
+  spent; a waiting choice replaces the unit controls for its player, and the others see a line
+  saying whose choice waits; `cannot_pay`, `box_marked` and `pool_full` reworded. Options:
+  buttons disabled from the view; asking for the resource only after a `pool_full` refusal;
+  choosing the unit to lose on the map. Shows up in item 7.2.
 
 ## Waiting for the owner
 
@@ -394,7 +400,7 @@ that changes the state's or a message's shape; later items keep the raised numbe
   For later items: item 7.2 puts its board controls in or beside `TribeBoard` (shown only on the
   player's own board) and the choices in the side panel; the browser tests can open a board with
   the tribe's button (its name is the player's name and colour, "(you)" for the player).
-- [ ] **7.2 The actions, the choices and the browser tests** (large). Controls on the game
+- [x] **7.2 The actions, the choices and the browser tests** (large). Controls on the game
   screen for turning Influence into craft, spending experience on each box (with the resource to
   give up when the pool is full), clearing the marks, the `make_room` choice of item 3 and the
   `lose_unit` choice (choose one of your units, on the map or from a list), each shown only to
@@ -404,6 +410,20 @@ that changes the state's or a message's shape; later items keep the raised numbe
   Health 0 at 1280x720, 1920x1080 and 2560x1440 with screenshots, axe and no horizontal scroll;
   run only these locally with `--workers=2` (FE-12), after stopping any old `wrangler dev`
   (CF-06). The whole suite runs on GitHub.
+  Done (2026-12-14): `BoardActions` (on the player's own board only: "Turn 1 Influence into
+  craft", the "Give up when the pool is full" choice, the list "Experience boxes" with "Spend N
+  experience", "Clear the marks"); `TurnControls` shows the player's waiting choice
+  (`WaitingChoiceControls`: lists "Resources to give up" and "Units to lose") in place of the
+  unit controls, or a line for the other players (`waitingChoiceNotice`); `REASON_TEXTS`
+  reworded (Q57). Unit tests in `GameScreenChoices.test.tsx` (the screen tests' `openGameScreen`
+  and `deliverView` moved to `src/client/testing/`). Browser test `e2e/tribeBoards.spec.ts`: a
+  board action, a refused box, the other player's view of that board, three turns of starving
+  to Health 0, the unit chosen and lost; screenshots, axe and no horizontal scroll at the three
+  sizes (passed locally, 3 of 3). `secondWindow`, `screenshot` and `hasHorizontalScrolling` moved
+  out of the first specs into `e2e/` for reuse; the axe helper stays in each spec, since knip
+  reports `@axe-core/playwright` unused when only a non-spec e2e file imports it. Differs from
+  the phase file: the unit to lose is chosen from a list only, not on the map; the `make_room`
+  choice is checked by unit tests only (a full pool takes too many turns in a browser test).
 
 #### Finish
 
