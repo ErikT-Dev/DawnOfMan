@@ -10,6 +10,8 @@ export function pendingIntentText(intent: GameIntent): string {
       return "Creating a Human.";
     case "train":
       return "Training the unit.";
+    case "forage":
+      return "Foraging the hex.";
     case "influence_to_craft":
       return "Turning Influence into craft.";
     case "spend_experience":

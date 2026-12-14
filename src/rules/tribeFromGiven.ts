@@ -1,4 +1,5 @@
 import type { ResourcePool } from "../shared/ResourcePool";
+import type { Upgrades } from "../shared/Upgrades";
 import { actionCountOf } from "./actionCountOf";
 import { fullResourcePool } from "./fullResourcePool";
 import type { GivenTribe } from "./GivenTribe";
@@ -20,19 +21,25 @@ function unitsFrom(given: GivenTribe, fallback: ReadonlyArray<Unit>): ReadonlyAr
   }));
 }
 
+function upgradesFrom(given: GivenTribe, fallback: Upgrades): Upgrades {
+  return given.upgrades === undefined ? fallback : { ...fallback, ...given.upgrades };
+}
+
 function resourcesFrom(given: GivenTribe, fallback: ResourcePool): ResourcePool {
   return given.resources === undefined ? fallback : fullResourcePool(given.resources);
 }
 
 export function tribeFromGiven(start: Tribe, given: GivenTribe, isMapGiven: boolean): Tribe {
   const units = unitsFrom(given, isMapGiven ? [] : start.units);
-  const actionCount = actionCountOf({ units });
+  const upgrades = upgradesFrom(given, start.upgrades);
+  const actionCount = actionCountOf({ units, upgrades });
   const strength = given.strength ?? start.strength;
   return {
     ...start,
     ...given,
     units,
     resources: resourcesFrom(given, start.resources),
+    upgrades,
     actionCount,
     action: given.action ?? actionCount,
     strength,

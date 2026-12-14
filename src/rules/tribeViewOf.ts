@@ -26,6 +26,7 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     unspentInfluence: tribe.unspentInfluence,
     strength: tribe.strength,
     strengthInEffect: tribe.strengthInEffect,
+    upgrades: { ...tribe.upgrades },
     upkeepLevel: upkeepLevelOf(tribe),
     upkeepCost: upkeepCostOf(tribe),
     experience: tribe.experience,

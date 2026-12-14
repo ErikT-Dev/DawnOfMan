@@ -3,6 +3,7 @@ import type { ActionId } from "../shared/ActionId";
 import type { ActionMessage } from "../shared/ActionMessage";
 import type { GameIntent } from "../shared/GameIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
+import type { Resource } from "../shared/Resource";
 import type { Seat } from "../shared/Seat";
 import type { ServerMessage } from "../shared/ServerMessage";
 import { acceptAction } from "./acceptAction";
@@ -25,6 +26,10 @@ function earlierReply(room: RoomMatch, seat: Seat, actionId: ActionId): ServerMe
   return rejected === undefined ? undefined : rejectedMessage(actionId, rejected.reason);
 }
 
+function madeRoomWith(makeRoom: Resource | undefined): { readonly makeRoom?: Resource } {
+  return makeRoom === undefined ? {} : { makeRoom };
+}
+
 function intentOf(message: ActionMessage): GameIntent {
   switch (message.type) {
     case "move":
@@ -40,20 +45,26 @@ function intentOf(message: ActionMessage): GameIntent {
       return { type: "create", parents: message.parents, at: message.at };
     case "train":
       return { type: "train", at: message.at };
+    case "forage":
+      return {
+        type: "forage",
+        at: message.at,
+        ...madeRoomWith(message.makeRoom),
+      };
     case "influence_to_craft":
       return { type: "influence_to_craft" };
     case "spend_experience":
       return {
         type: "spend_experience",
         box: message.box,
-        ...(message.makeRoom === undefined ? {} : { makeRoom: message.makeRoom }),
+        ...madeRoomWith(message.makeRoom),
       };
     case "clear_marks":
       return { type: "clear_marks" };
     case "make_room":
       return {
         type: "make_room",
-        ...(message.makeRoom === undefined ? {} : { makeRoom: message.makeRoom }),
+        ...madeRoomWith(message.makeRoom),
       };
     case "lose_unit":
       return { type: "lose_unit", at: message.at };

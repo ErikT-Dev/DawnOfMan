@@ -31,6 +31,14 @@ describe("parseClientMessage", () => {
     expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
   });
 
+  it("reads a forage with and without a resource to give up", () => {
+    const messages = [
+      { ...ACTION_ENVELOPE, type: "forage", at: "0,0" },
+      { ...ACTION_ENVELOPE, type: "forage", at: "0,0", makeRoom: "Skill" },
+    ];
+    expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
+  });
+
   it("rejects a create without exactly two parents as malformed", () => {
     const create = { ...ACTION_ENVELOPE, type: "create", at: "1,-1" };
     expect([

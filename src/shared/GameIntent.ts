@@ -1,6 +1,7 @@
 import type { ClearMarksIntent } from "./ClearMarksIntent";
 import type { CreateIntent } from "./CreateIntent";
 import type { EndTurnIntent } from "./EndTurnIntent";
+import type { ForageIntent } from "./ForageIntent";
 import type { InfluenceToCraftIntent } from "./InfluenceToCraftIntent";
 import type { LoseUnitIntent } from "./LoseUnitIntent";
 import type { MakeRoomIntent } from "./MakeRoomIntent";
@@ -14,6 +15,7 @@ export type GameIntent =
   | ScoutIntent
   | CreateIntent
   | TrainIntent
+  | ForageIntent
   | InfluenceToCraftIntent
   | SpendExperienceIntent
   | ClearMarksIntent

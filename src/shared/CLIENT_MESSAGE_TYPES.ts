@@ -3,6 +3,7 @@ export const CLIENT_MESSAGE_TYPES = [
   "scout",
   "create",
   "train",
+  "forage",
   "influence_to_craft",
   "spend_experience",
   "clear_marks",

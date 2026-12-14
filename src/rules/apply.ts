@@ -7,6 +7,7 @@ import { clearMarks } from "./clearMarks";
 import { createHuman } from "./createHuman";
 import { endTurn } from "./endTurn";
 import type { GameAction } from "./GameAction";
+import { forageHex } from "./forageHex";
 import type { GameState } from "./GameState";
 import { moveUnit } from "./moveUnit";
 import { scoutHexes } from "./scoutHexes";
@@ -47,6 +48,8 @@ export function apply(state: GameState, action: GameAction): Result<GameState, R
       return createHuman(state, action);
     case "train":
       return trainUnit(state, action);
+    case "forage":
+      return forageHex(state, action);
     case "influence_to_craft":
       return turnInfluenceIntoCraft(state, action);
     case "spend_experience":

@@ -42,6 +42,7 @@ export function sampleTribe(
     craft: 2,
     strength: 0,
     strengthInEffect: 0,
+    upgrades: { Influence: 0, Strength: 0, Action: 0 },
     upkeepLevel: 0,
     upkeepCost: { Food: 0, Culture: 0, Opportunity: 0 },
     victoryPoints: 0,

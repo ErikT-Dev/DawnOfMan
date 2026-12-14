@@ -1,8 +1,13 @@
 import type { GameIntent } from "../../src/shared/GameIntent.ts";
+import type { Resource } from "../../src/shared/Resource.ts";
 import type { ActionMessageParts } from "./ActionMessageParts.ts";
 import { heldViewOf } from "./heldViewOf.ts";
 import type { SimulatedStep } from "./SimulatedStep.ts";
 import type { StepContext } from "./StepContext.ts";
+
+function givingUp(makeRoom: Resource | undefined): string {
+  return makeRoom === undefined ? "" : ` giving up ${makeRoom}`;
+}
 
 function describeIntent(intent: GameIntent): string {
   switch (intent.type) {
@@ -16,16 +21,16 @@ function describeIntent(intent: GameIntent): string {
       return `create at ${intent.at} from ${intent.parents.join(" and ")}`;
     case "train":
       return `train at ${intent.at}`;
+    case "forage":
+      return `forage at ${intent.at}${givingUp(intent.makeRoom)}`;
     case "influence_to_craft":
       return "influence_to_craft";
     case "spend_experience":
-      return `spend_experience on box ${String(intent.box)}${
-        intent.makeRoom === undefined ? "" : ` giving up ${intent.makeRoom}`
-      }`;
+      return `spend_experience on box ${String(intent.box)}${givingUp(intent.makeRoom)}`;
     case "clear_marks":
       return "clear_marks";
     case "make_room":
-      return `make_room${intent.makeRoom === undefined ? "" : ` giving up ${intent.makeRoom}`}`;
+      return `make_room${givingUp(intent.makeRoom)}`;
     case "lose_unit":
       return `lose_unit at ${intent.at}`;
     case "end_turn":
