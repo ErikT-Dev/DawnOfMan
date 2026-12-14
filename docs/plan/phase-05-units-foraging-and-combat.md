@@ -1,6 +1,6 @@
 # Phase 05: Units, foraging and combat
 
-Status: ready to deploy
+Status: done
 
 ## Goal
 
@@ -74,178 +74,178 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 Written by the helpers.
 
-- Q60.1 (its complete cards superseded by Q65.3): **hard to undo.** The saved format and the view change (hex types and effects,
+- approved (2026-12-14): Q60.1 (its complete cards superseded by Q65.3): **hard to undo.** The saved format and the view change (hex types and effects,
   exhaustion counters, new units, upgrades, complete cards, tribes traded with, the escape
   choice): `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` rise once, to 4, and rooms saved by phase
   04 on the live site close themselves on load. Options: a migration (AR-09 needs none before
   version 1). Shows up in item 1.1.
-- Q60.2: `HEXES` gains each hex's food or extra type and its effect; the view's face-up hexes
+- approved (2026-12-14): Q60.2: `HEXES` gains each hex's food or extra type and its effect; the view's face-up hexes
   carry them; the placeholder screen shows the printed effect, a player's improved amounts come
   in 13. Options: each player's amounts in the view now. Shows up in items 1.1, 2.1 and 6.1.
-- Q60.3: a unit created this turn is refused every action that names it (`unit_just_created`)
+- approved (2026-12-14): Q60.3: a unit created this turn is refused every action that names it (`unit_just_created`)
   but counts for connections and can be attacked. Options: only moving refused. Shows up in
   item 1.2.
-- Q60.4: Food and Health costs need that much; paying Health down to 0 is allowed and TB3.3
+- approved (2026-12-14): Q60.4: Food and Health costs need that much; paying Health down to 0 is allowed and TB3.3
   applies at once. Options: refuse a cost that takes Health to 0. Shows up in item 2.1.
-- Q60.5: the [Leader]'s +1 Food counts for hunting and food hexes connected to the tribe's
+- approved (2026-12-14): Q60.5: the [Leader]'s +1 Food counts for hunting and food hexes connected to the tribe's
   [Leader]. Options: only the [Leader]'s own hunting. Shows up in items 2.1 and 3.1.
-- Q60.6: escaping: only the line straight back is left out; every escape hex follows the moving
+- approved (2026-12-14): Q60.6: escaping: only the line straight back is left out; every escape hex follows the moving
   rules; a free line away needs no choice; a blocked one asks even with one option; C3.4 also
   takes a tribe's last unit. Options: refuse an attack on a last unit that cannot escape. Shows
   up in items 3.2 and 3.3.
-- Q60.7: the order of an attack (cost, Health, escape, the attacker moves and forages, tapped,
+- approved (2026-12-14): Q60.7: the order of an attack (cost, Health, escape, the attacker moves and forages, tapped,
   experience, meeting), with the rest waiting while the escape choice waits and a `lose_unit`
   choice after it. Shows up in items 3.2 and 3.3.
-- Q60.8: while another player's choice waits, other players' actions are `not_your_turn` and the
+- approved (2026-12-14): Q60.8: while another player's choice waits, other players' actions are `not_your_turn` and the
   chooser's other actions `invalid_choice`. Shows up in item 3.3.
-- Q60.9 (keeping the complete cards superseded by Q65.3): the game driver reads `given` `complete`; the age is the highest among complete cards,
+- approved (2026-12-14): Q60.9 (keeping the complete cards superseded by Q65.3): the game driver reads `given` `complete`; the age is the highest among complete cards,
   their techs come in 06. Shows up in item 3.1.
-- Q60.10: meeting is checked after every accepted action and answered choice, repeated until
+- approved (2026-12-14): Q60.10: meeting is checked after every accepted action and answered choice, repeated until
   nothing changes. Options: only units newly connected. Shows up in item 5.
-- Q60.11 (its supply counted from the map superseded by Q71.3): exhaustion counters lie on hexes; exhausting an exhausted hex is `cannot_exhaust`
+- approved (2026-12-14): Q60.11 (its supply counted from the map superseded by Q71.3): exhaustion counters lie on hexes; exhausting an exhausted hex is `cannot_exhaust`
   (harness: its row in `HARNESS.md` widened), recovering a hex with no counter
   `invalid_choice`. Options: `invalid_choice` for both. Shows up in item 2.2.
-- Q60.12: trade range is 1 plus the trading tribe's (0 until 06); only the trading tribe needs
+- approved (2026-12-14): Q60.12: trade range is 1 plus the trading tribe's (0 until 06); only the trading tribe needs
   trade unlocked; tech rewards come in 06. Shows up in item 4.
-- Q60.13: the simulator plays part of its matches with every part unlocked and fails a
+- approved (2026-12-14): Q60.13: the simulator plays part of its matches with every part unlocked and fails a
   phase-end run without attacks, escapes and trades. Options: a match setting in the engine.
   Shows up in item 7.
-- Q61.1: each hex's printed effect is looked up by its number, not copied into the saved state;
+- approved (2026-12-14): Q61.1: each hex's printed effect is looked up by its number, not copied into the saved state;
   the view carries it. Options: copy it into every saved hex. Shows up in item 1.1.
-- Q61.2: a tapped unit cannot scout either (`unit_tapped`, U3.2 "act"). Options: only moving
+- approved (2026-12-14): Q61.2: a tapped unit cannot scout either (`unit_tapped`, U3.2 "act"). Options: only moving
   refused. Shows up in item 1.1.
-- Q62.1: the new [Human] may go on a hex next to a parent from which the entry check (M4) passes.
+- approved (2026-12-14): Q62.1: the new [Human] may go on a hex next to a parent from which the entry check (M4) passes.
   Options: check from both parents, or only the entered hex. Shows up in item 1.2.
-- Q62.2: creating or training is `unit_limit` only when it makes a limit worse, so a tribe outside
+- approved (2026-12-14): Q62.2: creating or training is `unit_limit` only when it makes a limit worse, so a tribe outside
   the limits after a loss (TB3.4) may still train what breaks nothing further. Options: refuse
   anything that leaves the tribe outside the limits. Shows up in item 1.2.
-- Q62.3: training a [Leader] is `no_such_unit`; training ignores tapping (U7.3). Shows up in item
+- approved (2026-12-14): Q62.3: training a [Leader] is `no_such_unit`; training ignores tapping (U7.3). Shows up in item
   1.2.
-- Q62.4: the order of the create and train checks, the unit first and the cost last. Shows up in
+- approved (2026-12-14): Q62.4: the order of the create and train checks, the unit first and the cost last. Shows up in
   item 1.2.
-- Q62.5: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
+- approved (2026-12-14): Q62.5: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
   `clientMessageForStep.ts`, `GAME_DRIVER.ts`) gains the steps `create` (`parents`, `at`) and
   `train` (`at`), so the `units.yaml` scenarios can run. Shows up in item 1.2.
-- Q63.1: the forage checks run in the order unit, [Warrior], `cannot_forage`, `cannot_pay`, then
+- approved (2026-12-14): Q63.1: the forage checks run in the order unit, [Warrior], `cannot_forage`, `cannot_pay`, then
   `pool_full`. Shows up in item 2.1.
-- Q63.2: `forage` carries an optional `makeRoom`, as `spend_experience` does. Options: a
+- approved (2026-12-14): Q63.2: `forage` carries an optional `makeRoom`, as `spend_experience` does. Options: a
   `make_room` waiting choice after the forage. Shows up in item 2.1.
-- Q63.3: each tribe keeps `upgrades` (state and view, version 4 already); a Strength upgrade
+- approved (2026-12-14): Q63.3: each tribe keeps `upgrades` (state and view, version 4 already); a Strength upgrade
   raises the board Strength at once, in effect from the next morning. Shows up in item 2.1.
-- Q63.4: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
+- approved (2026-12-14): Q63.4: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
   `clientMessageForStep.ts`, `GAME_DRIVER.ts`, `GIVEN_MATCH_SCHEMA.ts`,
   `unhandledGameGivenValues.ts`, `tribesForThen.ts`) gains the step `forage` (`at`, `make_room`)
   and `given`/`then` tribes `upgrades`, so the foraging scenarios can run; its test
   `createHarnessSetup.test.ts`, which used `forage` as an example of a step no driver handles,
   now uses `receive_spirit_guidance` (the same assertion). Shows up in item 2.1.
-- Q64.1: the exhaust checks run in the order unlocked, on the map (`cannot_exhaust`), face up,
+- approved (2026-12-14): Q64.1: the exhaust checks run in the order unlocked, on the map (`cannot_exhaust`), face up,
   connected, no counter yet (`cannot_exhaust`), a counter left (`limit_reached`), the cost.
   Shows up in item 2.2.
-- Q64.2: the recover checks run in the order unlocked, connected, a counter on the hex
+- approved (2026-12-14): Q64.2: the recover checks run in the order unlocked, connected, a counter on the hex
   (`invalid_choice`), the cost. Shows up in item 2.2.
-- Q64.3: any unit of the tribe connects a hex for exhausting and recovering, tapped or new; the
+- approved (2026-12-14): Q64.3: any unit of the tribe connects a hex for exhausting and recovering, tapped or new; the
   unit is not tapped. Options: only untapped units. Shows up in item 2.2.
-- Q64.4 (its supply counted from the map superseded by Q71.3): each hex keeps `exhaustedBy` and `isRecovered` (state and view, version 4 already); the
+- approved (2026-12-14): Q64.4 (its supply counted from the map superseded by Q71.3): each hex keeps `exhaustedBy` and `isRecovered` (state and view, version 4 already); the
   supply is 3 less the counters on the map; a recovered hex is `cannot_forage` until the turn
   ends. Shows up in item 2.2.
-- Q64.5: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
+- approved (2026-12-14): Q64.5: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
   `clientMessageForStep.ts`, `GAME_DRIVER.ts`, `GIVEN_MATCH_SCHEMA.ts`, `startGameSession.ts`,
   `viewsForThen.ts`) gains the steps `exhaust` and `recover` (`at`) and `given`/`then` hexes
   `exhausted_by` and `recovered`, so the exhausting and recovering scenarios can run;
   `clientMessageForStep.ts` sends the steps that carry only `at` through one branch, to stay
   within the complexity limit. Shows up in item 2.2.
-- Q65.1: the hunt checks run in the order unit, food hex (`not_a_food_hex`), [Human] from age 2
+- approved (2026-12-14): Q65.1: the hunt checks run in the order unit, food hex (`not_a_food_hex`), [Human] from age 2
   (`cannot_hunt`), the cost. Shows up in item 3.1.
-- Q65.2: a food hex is one whose forage type is Food; exhausted or recovered, it can still be
+- approved (2026-12-14): Q65.2: a food hex is one whose forage type is Food; exhausted or recovered, it can still be
   hunted on; Food above the limit is lost. Shows up in item 3.1.
-- Q65.3: `given` `complete` sets the tribe's age (the highest age among the cards); the complete
+- approved (2026-12-14): Q65.3: `given` `complete` sets the tribe's age (the highest age among the cards); the complete
   card numbers are kept in the state from 06, when cards complete. Options: keep them in the
   state and the view now. Shows up in item 3.1.
-- Q65.4: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
+- approved (2026-12-14): Q65.4: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
   `GAME_DRIVER.ts`, `GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`) gains the step `hunt`
   (`at`) and `given` tribes `complete`, so the hunting scenarios can run. Shows up in item 3.1.
-- Q66.1: the attack checks run in the order unit, [Human] (`no_such_unit`), neighbouring,
+- approved (2026-12-14): Q66.1: the attack checks run in the order unit, [Human] (`no_such_unit`), neighbouring,
   `no_enemy_there`, `cannot_enter`, `no_move_left`, `strength_too_low`, the cost. Shows up in
   item 3.2.
-- Q66.2: Strength in combat is the Strength in effect (half for a [Human], rounded down), +1
+- approved (2026-12-14): Q66.2: Strength in combat is the Strength in effect (half for a [Human], rounded down), +1
   connected to the [Leader] where the unit stands, +1 home terrain for the attacked unit only.
   Shows up in item 3.2.
-- Q66.3: `attack` carries an optional `makeRoom` for its forage; a forage that cannot be made or
+- approved (2026-12-14): Q66.3: `attack` carries an optional `makeRoom` for its forage; a forage that cannot be made or
   paid is left out, a `makeRoom` the pool does not hold refuses the attack (`pool_full`).
   Options: no `makeRoom`. Shows up in item 3.2.
-- Q66.4 (its known gap superseded by Q67.3, which closes it): Health 0 from an attack becomes 6 at once and the attacked player's `lose_unit` waits
+- approved (2026-12-14): Q66.4 (its known gap superseded by Q67.3, which closes it): Health 0 from an attack becomes 6 at once and the attacked player's `lose_unit` waits
   after the attack (only with more than one unit left); `apply` takes actions only from the seat
   a waiting choice belongs to. Known gap for 3.3: if the attacker's forage also brings it to 0,
   only its choice waits. Shows up in item 3.2.
-- Q66.5 (superseded by Q67): until item 3.3, a blocked line away with another free option escapes along the first
+- approved (2026-12-14): Q66.5 (superseded by Q67): until item 3.3, a blocked line away with another free option escapes along the first
   free one instead of asking. Shows up in item 3.2.
-- Q66.6: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
+- approved (2026-12-14): Q66.6: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
   `clientMessageForStep.ts`, `GAME_DRIVER.ts`, `GIVEN_MATCH_SCHEMA.ts`,
   `unhandledGameGivenValues.ts`) gains the step `attack` (`from`, `to`, `make_room`) and `given`
   tribes `home_terrain`, so the attack scenarios can run. Shows up in item 3.2.
-- Q67.1: the `escape` choice in the state and the view carries the attacked unit's hex and the
+- approved (2026-12-14): Q67.1: the `escape` choice in the state and the view carries the attacked unit's hex and the
   escapes it may choose; the rest of the attack waits in the state, outside the view. Options:
   the whole attack in the choice and the view. Shows up in item 3.3.
-- Q67.2: the cost and the Health loss come before the escape choice, the attacker's move,
+- approved (2026-12-14): Q67.2: the cost and the Health loss come before the escape choice, the attacker's move,
   forage, tapping and experience after it; the forage's `pool_full` is checked when the attack is
   made. Shows up in item 3.3.
-- Q67.3: further due choices wait in the state's `queuedChoices`: after an attack the attacked
+- approved (2026-12-14): Q67.3: further due choices wait in the state's `queuedChoices`: after an attack the attacked
   player's `lose_unit` first, then the attacker's own from its forage (closes Q66.4's gap).
   Options: every due choice in the view at once. Shows up in item 3.3.
-- Q67.4: `escape` carries a `path` of 1 to 6 hexes; anything but an offered escape is
+- approved (2026-12-14): Q67.4: `escape` carries a `path` of 1 to 6 hexes; anything but an offered escape is
   `invalid_choice`. Shows up in item 3.3.
-- Q67.5: the placeholder screen and the bots already answer the escape choice with the offered
+- approved (2026-12-14): Q67.5: the placeholder screen and the bots already answer the escape choice with the offered
   escapes (the switches over the choices are exhaustive); 6.2 and 7 test and use them. Shows up
   in item 3.3.
-- Q67.6: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
+- approved (2026-12-14): Q67.6: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
   `GAME_DRIVER.ts`, `clientMessageForStep.ts`) gains the step `escape` (`path`), so the escape
   scenarios can run; `clientMessageForStep.ts` sends `make_room` and `escape` through one branch,
   to stay within the complexity limit. Shows up in item 3.3.
-- Q68.1: a trade whose `with` names the trading tribe or a seat with no tribe is
+- approved (2026-12-14): Q68.1: a trade whose `with` names the trading tribe or a seat with no tribe is
   `invalid_choice`. Options: `out_of_trade_range`. Shows up in item 4.
-- Q68.2: a trade checks `not_unlocked`, `invalid_choice`, `limit_reached`,
+- approved (2026-12-14): Q68.2: a trade checks `not_unlocked`, `invalid_choice`, `limit_reached`,
   `out_of_trade_range`, then `cannot_pay`. Shows up in item 4.
-- Q68.3: trade range is hex distance (1 plus the trade range, 0 until 06), over any hexes; Food
+- approved (2026-12-14): Q68.3: trade range is hex distance (1 plus the trade range, 0 until 06), over any hexes; Food
   above the limit is lost. Shows up in item 4.
-- Q68.4: each tribe carries `tradedWith` in the state and the view, seen by every player; the
+- approved (2026-12-14): Q68.4: each tribe carries `tradedWith` in the state and the view, seen by every player; the
   version stays 4. Shows up in item 4.
-- Q68.5: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
+- approved (2026-12-14): Q68.5: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
   `GAME_DRIVER.ts`, `clientMessageForStep.ts`, `GIVEN_MATCH_SCHEMA.ts`,
   `unhandledGameGivenValues.ts`, `tribesForThen.ts`) gains the step `trade` (`with`, `gain`) and
   `given`/`then` tribes `traded_with`, so the trade scenarios can run; `clientMessageForStep.ts`
   sends the steps with no field through one branch, to stay within the complexity limit. Shows
   up in item 4.
-- Q68.6: every [Human] counts for trade range, tapped or new, on both sides: a trade is the
+- approved (2026-12-14): Q68.6: every [Human] counts for trade range, tapped or new, on both sides: a trade is the
   tribe's action and taps no unit (TR1.2, as Q64.3 for exhausting). Options: only the trading
   tribe's untapped [Human] (U3.2's "cannot act"). No spec change; pinned by a unit test. Shows
   up in review R3.
-- Q72.1: the rejection texts for `no_such_unit`, `not_neighbouring` and `invalid_choice` name
+- approved (2026-12-14): Q72.1: the rejection texts for `no_such_unit`, `not_neighbouring` and `invalid_choice` name
   every case phase 05 gave them, replacing Q57.4's scouting-only `invalid_choice` text.
   Options: a reason code per case (a protocol change). Shows up in review R2.
-- Q69.1 to Q69.4: the placeholder screen's unit actions offer forage, hunt and train for any
+- approved (2026-12-14): Q69.1 to Q69.4: the placeholder screen's unit actions offer forage, hunt and train for any
   selected unit, attack on neighbouring enemy units, create with a neighbouring unit of the
   player, and trade with every other tribe; the server refuses the rest. The selected hex is
   the selected unit's hex; a give-up choice goes with forage and attack; units read tapped and
   new; boards show hex upgrades. Options: kind filters in the client, selecting any hex now.
   Shows up in item 6.1.
-- Q70.1 to Q70.3: exhaust and recover offer the selected unit's hex and its face-up neighbours,
+- approved (2026-12-14): Q70.1 to Q70.3: exhaust and recover offer the selected unit's hex and its face-up neighbours,
   without a counter and with one; the selected hex shows "Exhaustion" (a player's counter,
   recovered this turn, or none) and the map a disc in the owner's colour; the browser tests
   reach foraging only, and creating a [Human] and the escape choice are tested with the fake
   host, since a live match cannot reach them reliably. Options: offer every connected hex; a
   test-only route to start a match from a given state. Shows up in item 6.2.
-- Q71.1, Q71.2: every other simulated match starts with every part unlocked and each tribe
+- approved (2026-12-14): Q71.1, Q71.2: every other simulated match starts with every part unlocked and each tribe
   stocked with a [Warrior], Strength 1, an Action upgrade and attack resources; the simulator
   counts attacks, trades and escapes (an attacked unit kept) and a phase-end run fails on a 0.
   Options: only the parts unlocked (no attacks in practice); count only escape choices. Shows
   up in item 7.
-- Q71.3: bug fix: the exhaustion supply now follows the counters (exhausting takes one,
+- approved (2026-12-14): Q71.3: bug fix: the exhaustion supply now follows the counters (exhausting takes one,
   recovering gives it back to its owner, `given` maps set it); before, the board always showed
   3. Options: compute the supply for the view only (a saved-format change). Shows up in item 7.
-- Q73.1: harness: the `limit_reached` row in `harness/HARNESS.md` also names a tribe with no
+- approved (2026-12-14): Q73.1: harness: the `limit_reached` row in `harness/HARNESS.md` also names a tribe with no
   exhaustion counter left (W4.1), as Q64.1 refuses it. Options: a new reason code (a protocol
   change). Shows up in review R6.
-- Q71.4 to Q71.7: the simulator's acting seat is a waiting choice's owner; hostile `escape`
+- approved (2026-12-14): Q71.4 to Q71.7: the simulator's acting seat is a waiting choice's owner; hostile `escape`
   steps from another seat and off the offered paths; `unit-limits` checks the counts only and
   Sea is allowed once crossing the sea is unlocked; the bots' weighted play;
   `HARD_TO_CROSS_EXTRAS` and `heldAmountOf` moved to `src/shared/` for reuse. Shows up in item
