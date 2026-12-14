@@ -197,6 +197,23 @@ describe("GameScreen unit actions", () => {
     expect(screen.getByRole("status").textContent).toBe("Trading.");
   });
 
+  it("explains a refused trade with a tribe not in the match in words", () => {
+    const rooms = openWithView(sampleView(1));
+    selectUnitOnForest();
+    fireEvent.click(screen.getByRole("button", { name: "Trade with Bob for Food" }));
+    act(() => {
+      rooms.room.deliver({
+        type: "rejected",
+        protocolVersion: PROTOCOL_VERSION,
+        actionId: FIRST_ACTION,
+        reason: "invalid_choice",
+      });
+    });
+    expect(screen.getByRole("alert").textContent).toContain(
+      "a trade is with another tribe in the match",
+    );
+  });
+
   it("shows tapped and new units, the board's hex upgrades, and a refused action in words", () => {
     const tribe = sampleTribe(1, ["0,0", "1,0"], {
       upgrades: { Influence: 1, Strength: 0, Action: 2 },
