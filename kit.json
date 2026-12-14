@@ -1,5 +1,5 @@
 {
-  "kitVersion": "2.1.0",
+  "kitVersion": "3.0.1",
   "modules": [
     "multiplayer",
     "cloudflare",
@@ -8,7 +8,14 @@
     "accounts",
     "desktop-web"
   ],
-  "protectedPaths": ["tools/check/", "tools/harness/", "vitest.harness.config.ts"],
+  "protectedPaths": [
+    "tools/check/",
+    "tools/harness/",
+    "tools/harness-check/",
+    "tools/simulator/",
+    "tools/rulebook/",
+    "vitest.harness.config.ts"
+  ],
   "generatedPaths": [".wrangler/", "worker-configuration.d.ts", "harness/screens/"],
   "harness": {
     "command": "vitest run --config vitest.harness.config.ts",
@@ -103,5 +110,6 @@
       }
     ]
   },
-  "liveUrl": "https://dawn-of-man.dawnofman.workers.dev"
+  "liveUrl": "https://dawn-of-man.dawnofman.workers.dev",
+  "accounts": "own"
 }

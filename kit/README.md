@@ -16,5 +16,7 @@ replaces this folder.
 - `tools/harness-check/`: `npm run harness:check`, and what must pass now (`readRequiredNow`).
 - `tools/harness-runner/`: the general harness runner; the project gives it its drivers and
   checks (`harness/HARNESS.md`, "The harness runner").
+- `tools/phase-statistics/`: `npm run phase-statistics`, each phase's working time and usage
+  (`process/plan.md`, "Phase statistics").
 - `eslint/`: the config parts `eslint.config.js` puts together, and the `no-comments` rule.
 - `tsconfig.base.json`: the strict compiler options every `tsconfig*.json` extends.

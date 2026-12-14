@@ -14,7 +14,8 @@ size). If a feature cannot fit, stop and explain the cost before building it.
 ### CF-02 The free limits are shared
 The Free plan's daily limits and storage are per Cloudflare account, and GitHub Actions minutes
 and storage are per GitHub account. Every project on the same accounts draws from the same pool;
-budget each one knowing the others exist.
+budget each one knowing the others exist. A project with its own accounts (`kit.json`
+`"accounts": "own"`) has its own Cloudflare limits.
 **Why:** one busy project can take every other project on the account offline.
 **Enforced by:** judgment.
 

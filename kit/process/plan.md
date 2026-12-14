@@ -25,6 +25,12 @@ one file per phase, `decisions.md`, `open-questions.md` and `proposed-rules.md`.
    deploys.
 6. **Until version 1 is public, stored data may be wiped** between phases. After that, a change
    to stored data needs a migration.
+7. **The phase that first puts the site online gives it its tab icon.** Its Builds list a
+   favicon (SVG, with a PNG fallback where needed) made from visual material the project
+   already has (a logo, an icon from the design, a motif the owner approved), never a stock or
+   invented picture. The icon is one line under **For the owner's approval**, with a picture of
+   it at tab size and larger; an icon the owner rejects is redrawn and shown again before
+   anything deploys. The owner may ask for another icon in a later phase.
 
 ## A phase file
 
@@ -56,6 +62,32 @@ In addition to its own exit criteria:
   from the phase file, the decisions made, and the review's findings with what happened to each).
 - The owner has approved the phase's decisions and protected changes (WF-19); then the phase is
   merged, deployed, and the live site checked.
+
+## Before phase 01: from the rules to the plan
+
+How the owner's rules come about is the project's own: a finished rulebook, old files reworked
+together, or a conversation. Once the rules exist, the harness and the plan are written in this
+order, each step in its own `HARNESS:` or `PLAN:` commits, each question decided on the record in
+`open-questions.md`, and every background job run as a helper ("The coordinator"):
+
+1. **The sources.** Any material the rules come from goes into `docs/` as it is, with a
+   word-for-word transcription and a list of the conflicts and gaps found in it.
+2. **The spec.** The rules go into `harness/spec/` as numbered rules, one file per topic, with the
+   glossary and the overview (`harness/HARNESS.md`, "Rules in the spec"); tables of data go into
+   data files beside them. The owner reads the spec in the form they read best and comments;
+   every comment goes back into the spec, until the owner says the rules are complete. The
+   owner's design decisions go into `decisions.md`; the spec wins over the design (WF-03).
+3. **The harness vocabulary.** The fields of `given`, `when` and `then`, the actions and the
+   reason codes (`harness/HARNESS.md` and `scenario-format.yaml`), the invariants and the budgets.
+4. **The plan.** The phase table and one file per phase, following the ground rules above, phase
+   01 being the toolchain and the harness runner. Phase 01's **Waiting for the owner** lists
+   the platform token, if the modules need one, with exactly the rights read from every phase
+   (the module's `MODULE.md`, "Project setup"). The owner approves the plan.
+5. **The scenarios.** Every phase's scenarios, each entry on `required.yaml` with its phase, and
+   coverage exceptions proposed for the rules checked another way. The owner approves the
+   exceptions, and `npm run harness:check` passes.
+
+Then "continue" starts phase 01.
 
 ## Continue and stop
 
@@ -238,11 +270,25 @@ whole phase.
     owner once.
   - **Approved:** it commits `kit-approved.json`, with any helper log rows, and nothing else
     (`KIT: Owner approved phase NN`), pushes, and starts the deployer. That commit changes
-    nothing the checks test, so no check runs again.
+    nothing the checks test, so no check runs again. The message goes into a scratch file
+    first and the commit takes it with `git commit -F <file>`: the shell-command hook lets a
+    command that names `kit-approved.json` through only when every part is a plain `git`
+    command with no `>`, and the attribution line's `<noreply@...>` holds one.
   - **Not approved:** it asks the owner which items to change and how, writes each answer under
     its item, sets the phase back to **in progress**, and runs a fixer for them and then the
     releaser again. The next approval lists only what changed since.
   - Helpers never run the approval command.
+- **Phase statistics.** `docs/plan/phase-statistics.md` keeps one row per phase: when it
+  finished, Claude's active time (coordinator and helpers together, without waits for the
+  owner's answers or gaps of more than 10 minutes), the helpers, the tokens by kind and by
+  model, and the change in the owner's weekly usage. Before the starter, the coordinator asks
+  the owner for the weekly usage `/usage` shows and notes it in Progress. After the deployer, it
+  asks again, runs `npm run phase-statistics -- --phase NN --usage-start S --usage-end E`
+  (leaving out a figure the owner did not give), and commits the page and
+  `docs/plan/phase-statistics.json` with the phase's last helper log row. If the weekly usage
+  reset during the phase, it asks where the old week ended and gives the end as the sum above
+  the start (93 at the start, 100 at the reset and 6 at the end give `--usage-end 106`). The
+  tool reads Claude Code's session logs, so it runs on the machine that built the phase.
 - **At the end of the phase,** after the deployer, it sends the owner a notification and stops.
 
 ## Deciding without the owner

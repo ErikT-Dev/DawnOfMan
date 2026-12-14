@@ -173,3 +173,13 @@ when everything is green keeps every decision in the owner's hands and costs onl
 minutes of the deploy after it.
 **Enforced by:** the plan process · `verifyProtectedTool.ts --required` before every merge and
 deploy · the phase review.
+
+### WF-20 Every check step is named in the `check` script
+The `check` script in `package.json` names every step it runs as `npm run <step>`, also when a
+launcher runs them (`node tools/check/checkTool.ts "npm run lint" "npm run test"`), never as a
+list kept inside the launcher's own file. A project's own check tools and the configs they read
+go into `kit.json` `protectedPaths`.
+**Why:** the protection tool follows only `npm run` in the scripts' text and cannot see inside a
+launcher; a launcher that kept its steps in its own file took every check script out of WF-04
+protection unseen.
+**Enforced by:** `kit/tools/protection/checkScriptsOf.ts` · the phase review.

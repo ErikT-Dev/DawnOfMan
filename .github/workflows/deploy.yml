@@ -123,9 +123,16 @@ jobs:
           test -n "$LIVE_URL"
           built_script=$(grep -oE '/assets/[^"]+\.js' dist/client/index.html | head -n 1)
           test -n "$built_script"
-          live_page=$(curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors "$LIVE_URL/")
-          grep -q "<title>Dawn of Man</title>" <<< "$live_page"
-          grep -qF "$built_script" <<< "$live_page"
-          live_script=$(curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors "$LIVE_URL$built_script")
-          grep -qF "Dawn of Man" <<< "$live_script"
-          echo "The live page at $LIVE_URL serves $built_script"
+          for attempt in $(seq 1 12); do
+            if live_page=$(curl --fail --silent --show-error "$LIVE_URL/") &&
+              grep -q "<title>Dawn of Man</title>" <<< "$live_page" &&
+              grep -qF "$built_script" <<< "$live_page" &&
+              live_script=$(curl --fail --silent --show-error "$LIVE_URL$built_script") &&
+              grep -qF "Dawn of Man" <<< "$live_script"; then
+              echo "The live page at $LIVE_URL serves $built_script (try $attempt)"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "The live page at $LIVE_URL still does not serve $built_script after a minute"
+          exit 1

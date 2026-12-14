@@ -37,6 +37,9 @@ Your cost grows with everything you read, so read only what the job needs:
   file>` (timeout up to 600000 ms; call it again if the run is still going), then read its
   result once with `gh run view <id> --json conclusion,jobs`. Never wait by calling
   `gh run view` over and over: each call re-sends your whole conversation.
+- A push that changes only paths the branch check ignores (`docs/**`, `kit-approved.json`, and
+  any others in its `paths-ignore`) starts no run. Do not wait for one: the last run on the same
+  code is the branch check, when `git diff <its sha> HEAD --stat` shows only those paths.
 - Keep every command under 10 minutes, so it runs in the foreground (timeout 600000 ms) and
   never moves to the background. Ending your turn to wait for a background command is where
   helpers stall.
@@ -149,8 +152,9 @@ After the last Progress item, before the review.
    a job fails, read its log; rerun the failed jobs once (`gh run rerun <id> --failed`) only if
    the failure looks like a time-out rather than a wrong result. A failure that stays is a
    finding (F1, F2, …) for a fixer; write it under Finish.
-4. If the project's frontend module takes screenshots, copy the run's screenshots into the
-   project's screenshot folder as the module's `MODULE.md` describes.
+4. If the project's frontend module takes screenshots, make them locally and commit them to the
+   project's screenshot folder as the module's `MODULE.md` describes. The branch check uploads
+   no screenshots.
 5. Update `docs/enforcement.md` if a check now applies that did not before.
 6. Record the results (with the run id) in the Finish part of Progress, commit, push, and
    report.
