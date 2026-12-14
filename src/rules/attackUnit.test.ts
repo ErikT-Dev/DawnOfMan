@@ -5,6 +5,7 @@ import { createStateFromGiven } from "./createStateFromGiven";
 import type { GameState } from "./GameState";
 import type { GivenHex } from "./GivenHex";
 import type { GivenTribe } from "./GivenTribe";
+import { MOVES_PER_TURN } from "./MOVES_PER_TURN";
 import type { Tribe } from "./Tribe";
 
 const ATTACK_RESOURCES = { Opportunity: 1, Skill: 1, Morale: 1 };
@@ -35,6 +36,8 @@ const WARRIOR_TRIBE: GivenTribe = {
   strength: 2,
   resources: ATTACK_RESOURCES,
 };
+
+const DEFENDERS: GivenTribe = { units: [{ at: "1,0" }, { at: "6,0" }], strength: 0 };
 
 describe("attacking", () => {
   it("gives the attacking unit no home terrain bonus", () => {
@@ -85,5 +88,59 @@ describe("attacking", () => {
     const state = stateWith(WARRIOR_TRIBE, { units: [{ at: "1,0" }], strength: 0, health: 1 });
     const attacked = apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0" });
     expect(attacked.ok && attacked.value.waitingChoice).toBeNull();
+  });
+  it("refuses an attack by a Human", () => {
+    const state = stateWith(WARRIOR_TRIBE, DEFENDERS);
+    expect(apply(state, { type: "attack", by: 1, from: "-1,0", to: "0,0" })).toEqual({
+      ok: false,
+      error: "no_such_unit",
+    });
+  });
+
+  it("refuses an attack on a hex that does not neighbour the attacker", () => {
+    const state = stateWith(WARRIOR_TRIBE, DEFENDERS);
+    expect(apply(state, { type: "attack", by: 1, from: "0,0", to: "2,0" })).toEqual({
+      ok: false,
+      error: "not_neighbouring",
+    });
+  });
+
+  it("refuses an attack on a hex that holds no enemy unit", () => {
+    const state = stateWith(WARRIOR_TRIBE, DEFENDERS);
+    expect(apply(state, { type: "attack", by: 1, from: "0,0", to: "-1,0" })).toEqual({
+      ok: false,
+      error: "no_enemy_there",
+    });
+  });
+
+  it("refuses an attack by a Warrior that has used its moves", () => {
+    const state = stateWith(
+      { ...WARRIOR_TRIBE, units: [{ kind: "Warrior", at: "0,0", movesUsed: MOVES_PER_TURN.Warrior }] },
+      DEFENDERS,
+    );
+    expect(apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0" })).toEqual({
+      ok: false,
+      error: "no_move_left",
+    });
+  });
+
+  it("refuses an attack on an enemy on a face-down hex", () => {
+    const state = stateWith(
+      WARRIOR_TRIBE,
+      DEFENDERS,
+      MAP.map((hex) => (hex.at === "1,0" ? { ...hex, faceDown: true } : hex)),
+    );
+    expect(apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0" })).toEqual({
+      ok: false,
+      error: "hex_face_down",
+    });
+  });
+
+  it("refuses an attack the tribe cannot pay for", () => {
+    const state = stateWith({ ...WARRIOR_TRIBE, resources: { Opportunity: 1, Skill: 1 } }, DEFENDERS);
+    expect(apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0" })).toEqual({
+      ok: false,
+      error: "cannot_pay",
+    });
   });
 });

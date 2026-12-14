@@ -90,4 +90,13 @@ describe("foraging a hex", () => {
     });
     expect(foragedTribe(affordable, "1,-1")?.resources.Opportunity).toBe(0);
   });
+  it("refuses to forage where the tribe has no unit", () => {
+    const state = stateWith({ units: [{ at: "0,0" }, { at: "1,0" }] });
+    expect(forage(state, "0,1")).toEqual({ ok: false, error: "no_such_unit" });
+  });
+
+  it("refuses to forage with a Warrior", () => {
+    const state = stateWith({ units: [{ at: "0,0" }, { kind: "Warrior", at: "1,0" }] });
+    expect(forage(state, "1,0")).toEqual({ ok: false, error: "no_such_unit" });
+  });
 });

@@ -38,4 +38,28 @@ describe("trading", () => {
     const trader = traded.ok ? traded.value.tribes.find((tribe) => tribe.seat === 1) : undefined;
     expect({ food: trader?.food, action: trader?.action }).toEqual({ food: 6, action: 1 });
   });
+  it("refuses a trade before the tribe has unlocked trade", () => {
+    expect(tradeWith(stateWith({ unlocked: [] }), 2)).toEqual({ ok: false, error: "not_unlocked" });
+  });
+
+  it("refuses a second trade with the same tribe", () => {
+    expect(tradeWith(stateWith({ tradedWith: [2] }), 2)).toEqual({ ok: false, error: "limit_reached" });
+  });
+
+  it("refuses a trade with a tribe whose Humans are out of trade range", () => {
+    expect(tradeWith(stateWith({ units: [{ at: "-1,0" }] }), 2)).toEqual({
+      ok: false,
+      error: "out_of_trade_range",
+    });
+  });
+
+  it("refuses a trade without an Action to pay", () => {
+    expect(tradeWith(stateWith({ action: 0 }), 2)).toEqual({ ok: false, error: "cannot_pay" });
+  });
+
+  it("gives an Action back when the trade gains an Action", () => {
+    const traded = apply(stateWith({ action: 1 }), { type: "trade", by: 1, with: 2, gain: "Action" });
+    const trader = traded.ok ? traded.value.tribes.find((tribe) => tribe.seat === 1) : undefined;
+    expect({ action: trader?.action, tradedWith: trader?.tradedWith }).toEqual({ action: 1, tradedWith: [2] });
+  });
 });

@@ -59,4 +59,19 @@ describe("hunting", () => {
       "card 999 is not in data/cards.yaml",
     );
   });
+  it("refuses a hunt on a hex that does not forage Food", () => {
+    const state = stateWith({ units: [{ at: "0,0" }, { at: "-1,0" }] });
+    expect(apply(state, { type: "hunt", by: 1, at: "-1,0" })).toEqual({
+      ok: false,
+      error: "not_a_food_hex",
+    });
+  });
+
+  it("refuses a hunt without an Action to pay", () => {
+    const state = stateWith({ units: [{ at: "0,0" }, { at: "-1,0" }], action: 0 });
+    expect(apply(state, { type: "hunt", by: 1, at: "0,0" })).toEqual({
+      ok: false,
+      error: "cannot_pay",
+    });
+  });
 });

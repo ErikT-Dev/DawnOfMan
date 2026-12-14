@@ -31,6 +31,11 @@ function applied(state: GameState, action: GameAction): GameState {
   return result.value;
 }
 
+function tribeAfterSpendingBox(box: 3 | 5 | 10): GameState["tribes"][number] | undefined {
+  const state = stateWith({ experience: 10, resources: {}, strength: 1, victoryPoints: 0 });
+  return applied(state, { type: "spend_experience", box, by: 1 }).tribes[0];
+}
+
 describe("the actions on the tribe's tracks", () => {
   it("gives up nothing when the gain fits in the pool and a resource is named", () => {
     const state = stateWith({ resources: { Skill: 2 }, experience: 1 });
@@ -52,6 +57,23 @@ describe("the actions on the tribe's tracks", () => {
     const state = stateWith({ craft: 4, experience: 2 });
     const scouted = applied(state, { type: "scout", unit: "0,0", reveal: ["-1,1"], by: 1 });
     expect(scouted.tribes[0]).toMatchObject({ craft: 0, experience: 3 });
+  });
+
+  it("rejects spending more experience than the tribe holds", () => {
+    const state = stateWith({ experience: 2 });
+    expect(apply(state, { type: "spend_experience", box: 3, by: 1 })).toEqual({
+      ok: false,
+      error: "cannot_pay",
+    });
+  });
+
+  it("gains Production, Strength and a victory point from boxes 3, 5 and 10", () => {
+    expect([
+      tribeAfterSpendingBox(3)?.resources.Production,
+      tribeAfterSpendingBox(5)?.strength,
+      tribeAfterSpendingBox(10)?.victoryPoints,
+      tribeAfterSpendingBox(10)?.experience,
+    ]).toEqual([1, 2, 1, 0]);
   });
 
   it("rejects a seat acting out of its turn on its tracks", () => {
