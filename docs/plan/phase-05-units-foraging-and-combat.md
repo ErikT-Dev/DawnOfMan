@@ -584,6 +584,7 @@ Fixer groups: A = F1, R1 (tests and coverage); B = R2, R3 (texts and trade decis
 | Builder 7 | 29 | 284,474 | 140 | done |
 | Finisher | 20 | 90,699 | 46 | partial |
 | Phase reviewer | 11 | 213,443 | 70 | done |
+| Fixer A (F1, R1) | 9 | 97,646 | 34 | done |
 
 ## Report
 
