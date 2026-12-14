@@ -132,3 +132,11 @@ screenshot folder, in place of copying them from the run.
 **Why:** an upload of every screenshot on every push filled the GitHub account's shared artifact
 storage, and the finisher had to make the screenshots locally anyway.
 **Enforced by:** the workflow template · `kit/process/phase-helpers.md` "Finisher".
+
+### The live-page check waits for the new bundle (`module: cloudflare`)
+The Deploy workflow's "The live page is the new bundle" step retries until the live page names
+the bundle just built (for example up to a minute), not only until the page answers: right after
+`wrangler deploy`, the live page can still serve the previous bundle for a few seconds.
+**Why:** phase 04's Deploy run failed on that step 2 seconds after a successful upload, and the
+live site served the new bundle moments later; a rerun of the deploy job passed.
+**Enforced by:** the Deploy workflow.

@@ -1,6 +1,6 @@
 # Phase 04: Turns and the tribe
 
-Status: ready to deploy
+Status: done
 
 ## Goal
 
@@ -72,85 +72,85 @@ Written by the helpers.
   `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`), and reads `then` tribes through the engine's
   `tribeViewOf`, so `upkeep_level` is computed (`startGameSession.ts`). It no longer reads `given`
   `upkeep_level` (`GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`): a computed value
-  (HARNESS.md "`given`"); no scenario gives it.
+  (HARNESS.md "`given`"); no scenario gives it. Approved (2026-12-14).
 - Q54.1: **hard to undo.** The saved format and the view change (the waiting choice, the
   Influence left unspent, the Strength in effect, box 10's uses, a gain waiting for room):
   `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` rise once, and rooms saved by phase 03 on the live
   site close themselves on load. Options: a migration (AR-09 needs none before version 1). Shows
-  up in item 1, which raised both to 3.
+  up in item 1, which raised both to 3. Approved (2026-12-14).
 - Item 1, protected (WF-04): the game driver no longer reads `given` `action_count` and
   `influence_count` (`tools/harness/GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`). They
   are computed values (HARNESS.md "`given`"), now computed from what the tribe holds; a scenario
   that gives one is reported as not handled instead of being silently ignored. No scenario gives
-  them.
+  them. Approved (2026-12-14).
 - Q54.2: the summer Idea meeting a full pool waits as a choice `make_room` at the start of the
   player's actions (give up a resource, or let the Idea go); harness: a new pending kind, step
   and scenarios. Options: a spec change that a morning gain into a full pool is lost; a gain
-  waiting through the actions. Shows up in item 3.
+  waiting through the actions. Shows up in item 3. Approved (2026-12-14).
 - Item 3, protected (WF-04): `harness/required.yaml` gains the five new `turns.yaml` scenarios of
-  Q54.2 under `turns` (phase 04).
+  Q54.2 under `turns` (phase 04). Approved (2026-12-14).
 - Item 3, protected (WF-04): the game driver learns the step `make_room` (with an optional
   `make_room`) and `then` `pending` (`GAME_DRIVER.ts`, `GAME_STEP_SCHEMA.ts`,
   `clientMessageForStep.ts`, `startGameSession.ts`). It does not read `given` `pending` yet: no
-  scenario gives one, so a scenario that does is reported as not handled.
+  scenario gives one, so a scenario that does is reported as not handled. Approved (2026-12-14).
 - Item 4, protected (WF-04): the game driver reads `then` `unspent_influence` from the view's
   new `unspentInfluence` (`tools/harness/tribesForThen.ts`), for the `turns.yaml` scenario "The
   Influence left at the end of the turn is noted". It does not read `given`
-  `unspent_influence`: no scenario gives one, so a scenario that does is reported as not handled.
+  `unspent_influence`: no scenario gives one, so a scenario that does is reported as not handled. Approved (2026-12-14).
 - Item 5, protected (WF-04): the game driver learns the step `lose_unit` with `at`
   (`GAME_DRIVER.ts`, `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`), for the four
-  `turns.yaml` scenarios of TB3.3; `then` `pending` already reads the new choice's kind.
+  `turns.yaml` scenarios of TB3.3; `then` `pending` already reads the new choice's kind. Approved (2026-12-14).
 - Q54.3: `make_room` sent when the gain fits in the pool is ignored. Options: `invalid_choice`.
-  Shows up in item 2.
+  Shows up in item 2. Approved (2026-12-14).
 - Q54.4: Health stops at 0; the rest of that loss is not carried over, and Health becomes 6 while
-  the unit choice waits. Options: carry it over. Shows up in item 5.
+  the unit choice waits. Options: carry it over. Shows up in item 5. Approved (2026-12-14).
 - Q54.5: feeding counts the units at the start of T5.6; a unit lost in feeding was already
-  counted, one lost in upkeep is not fed. Shows up in items 4 and 5.
+  counted, one lost in upkeep is not fed. Shows up in items 4 and 5. Approved (2026-12-14).
 - Q54.6: combat and the Influence count use the Strength in effect since the tribe's morning;
   the upkeep level counts the board's Strength. Options: board Strength everywhere. Shows up in
-  items 1 and 4.
+  items 1 and 4. Approved (2026-12-14).
 - Q54.7: the tribe counts its uses of box 10 for the upkeep level; clearing the marks keeps the
-  count. Shows up in item 2.
+  count. Shows up in item 2. Approved (2026-12-14).
 - Q54.8: the match starts with every tribe's Production and the first player's round 1 morning
-  (with the summer Idea). Shows up in item 1.
+  (with the summer Idea). Shows up in item 1. Approved (2026-12-14).
 - Q54.9: T1.4 (new event cards each winter round) moves to phase 07 with E1.3's reshuffle and
-  its scenario. Options: the draw now without a reshuffle. Shows up in phase 07.
+  its scenario. Options: the draw now without a reshuffle. Shows up in phase 07. Approved (2026-12-14).
 - Q54.10: the past tense (T4.1) is built in phase 06 with its first effect; phase 04 builds the
-  T5.4 step empty. Options: a record of moves now with nothing reading it. Shows up in item 4.
+  T5.4 step empty. Options: a record of moves now with nothing reading it. Shows up in item 4. Approved (2026-12-14).
 - Q54.11: the placeholder board shows every TB8.1 value the state holds now; every tribe's board
-  can be opened (V1.1). Shows up in item 7.1.
+  can be opened (V1.1). Shows up in item 7.1. Approved (2026-12-14).
 - Q54.12: the 200 rounds of the exit criterion are counted over the simulator's phase-end
-  matches per player count. Shows up in item 6.
+  matches per player count. Shows up in item 6. Approved (2026-12-14).
 - Q55: the bots spend Influence and experience and clear marks when they would end their turn,
   and answer both waiting choices; the simulator counts completed rounds and fails the phase-end
   run below 200 per player count; four new hostile steps for the board and the choices (an
   action while another player's choice waits is the existing out-of-turn step). Options: a
-  share of every step for the board actions; the rounds only in the report. Shows up in item 6.
+  share of every step for the board actions; the rounds only in the report. Shows up in item 6. Approved (2026-12-14).
 - Q56: the view gains the season and each tribe's upkeep cost, computed by the engine (FE-02;
   versions stay 3); another tribe's board opens by choosing the tribe in the tribes list, one
   board at a time; the tribes list shows Influence count, Strength, victory points and age.
   Options: the client computing season and cost; every board open at once. Shows up in item
-  7.1.
+  7.1. Approved (2026-12-14).
 - Q57: the board actions are buttons on the player's own board (refusals shown in words, nothing
   disabled by the client); one "Give up when the pool is full" choice goes with every box
   spent; a waiting choice replaces the unit controls for its player, and the others see a line
   saying whose choice waits; `cannot_pay`, `box_marked` and `pool_full` reworded. Options:
   buttons disabled from the view; asking for the resource only after a `pool_full` refusal;
-  choosing the unit to lose on the map. Shows up in item 7.2.
+  choosing the unit to lose on the map. Shows up in item 7.2. Approved (2026-12-14).
 - Q58, protected (WF-04), the owner's request: `.github/workflows/check.yml` no longer uploads
   the screenshots or the harness report to GitHub (the account's artifact storage was full); the
   failure traces of the browser tests are kept 1 day instead of 3. Screenshots are made locally
-  and committed in `harness/screens/`.
+  and committed in `harness/screens/`. Approved (2026-12-14).
 - Q59.1 (extends Q54.4, review R1): each payment of the upkeep is its own payment; when one takes
   Health to 0, Health becomes 6 and the unit choice waits before the next payment, and the rest
   are paid against the new Health afterwards (Health 2, level 10, no Food or Culture ends the
-  upkeep at 4). Options: every payment first, then the choice. Shows up in the end of the turn.
+  upkeep at 4). Options: every payment first, then the choice. Shows up in the end of the turn. Approved (2026-12-14).
 - Q59.2 (review R9): the Influence left unspent is set back to 0 in the tribe's next morning
-  (T5.9 "until their next turn"). Options: keep it until the tribe's next end of turn.
+  (T5.9 "until their next turn"). Options: keep it until the tribe's next end of turn. Approved (2026-12-14).
 - Q59.3 to Q59.5 (review R5, R4, R2): the upkeep-level check of `tracks-within-bounds` holds by
   construction and stays as a guard; `HARNESS.md`'s `pending` row reworded (a `HARNESS:`
   commit); T1.4 and T4.1 moved out of this phase's Covers into the Known gaps and the Covers of
-  07 and 06.
+  07 and 06. Approved (2026-12-14).
 
 ## Waiting for the owner
 
