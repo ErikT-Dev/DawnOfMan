@@ -553,6 +553,17 @@ Finisher (2026-12-14):
 - Screenshots: the branch check uploads none (proposed rule); made locally with `npx playwright test e2e/unitActions.spec.ts e2e/tribeBoards.spec.ts --workers=2` into `harness/screens/`: new `unitActions.spec.ts/` set and regenerated `tribeBoards.spec.ts/` set. The first 1280x720 runs of both specs failed once on the cold start (heading "Round 1" not found); both passed alone at 1280x720 on the second run, and passed on GitHub.
 - `docs/enforcement.md`: no check applies that did not before.
 
+Phase review (2026-12-14), verdict ready after fixes:
+- On F1: `npx vitest run --coverage --project engine` reproduces GitHub's 88.6% locally; on Windows another project adds coverage of `src/rules/`. Check F1 with that command. Missing branches are mostly rejection branches of the new phase 05 files (`tradeWithTribe`, `attackUnit`, `createHuman`, `huntOnHex`, `forageHex`, `forageHexForTribe`, `answerEscape`, `exhaustHex`), tested only by scenarios; add `apply`-level unit tests with exact reason codes.
+- R1: `tools/simulator/simulateMatch.test.ts` "plays the same match again from the same seed" times out at 5000 ms under coverage (3 of 4 runs); give it its own timeout or fewer `maxSteps`, keeping the assertion.
+- R2: `src/client/REASON_TEXTS.ts` texts for `no_such_unit`, `not_neighbouring` and `invalid_choice` describe only their old cases; widen them and add a client test for one new case (FE-04).
+- R3: trading counts tapped [Human]s (`tradeWithTribe.ts:15-26`), an interpretation not recorded; record it in Q68 and the approval list and pin it with a test.
+- R4: Known gaps miss W1.5, W4.3, U4.4/U5.1 settlement parts, C1.2 settlement bonuses, W1.2 Plenty, W1.6/C5 Inhospitable hexes (E1.4); add one line, they come in 07.
+- R5: the approval list holds superseded lines (Q66.5, Q66.4's gap, Q60.9/Q60.1 vs Q65.3, Q60.11/Q64.4 vs Q71.3); mark each "superseded by Qnn".
+- R6: `harness/HARNESS.md` `limit_reached` row does not name exhaustion counters; widen it in a `HARNESS:` commit on the record.
+
+Fixer groups: A = F1, R1 (tests and coverage); B = R2, R3 (texts and trade decision); C = R4, R5, R6 (phase file and harness text).
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -570,6 +581,7 @@ Finisher (2026-12-14):
 | Builder 6.2 | 12 | 141,156 | 54 | done |
 | Builder 7 | 29 | 284,474 | 140 | done |
 | Finisher | 20 | 90,699 | 46 | partial |
+| Phase reviewer | 11 | 213,443 | 70 | done |
 
 ## Report
 
