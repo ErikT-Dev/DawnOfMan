@@ -2,6 +2,7 @@ import * as v from "valibot";
 import { EXPERIENCE_BOXES } from "../../src/shared/EXPERIENCE_BOXES.ts";
 import { RESOURCES } from "../../src/shared/RESOURCES.ts";
 import { SEATS } from "../../src/shared/SEATS.ts";
+import { TRADE_GAINS } from "../../src/shared/TRADE_GAINS.ts";
 
 export const GAME_STEP_SCHEMA = v.object({
   action: v.picklist([
@@ -14,6 +15,7 @@ export const GAME_STEP_SCHEMA = v.object({
     "recover",
     "hunt",
     "attack",
+    "trade",
     "influence_to_craft",
     "spend_experience",
     "clear_marks",
@@ -34,6 +36,8 @@ export const GAME_STEP_SCHEMA = v.object({
   make_room: v.optional(v.picklist(RESOURCES)),
   at: v.optional(v.string()),
   path: v.optional(v.array(v.string())),
+  with: v.optional(v.picklist(SEATS)),
+  gain: v.optional(v.picklist(TRADE_GAINS)),
   protocol_version: v.optional(v.picklist(["current", "old", "unknown"]), "current"),
   token: v.optional(v.picklist(["own", "forged", "other"]), "own"),
   action_id: v.optional(v.string()),

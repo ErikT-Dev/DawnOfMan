@@ -197,6 +197,20 @@ Written by the helpers.
   `GAME_DRIVER.ts`, `clientMessageForStep.ts`) gains the step `escape` (`path`), so the escape
   scenarios can run; `clientMessageForStep.ts` sends `make_room` and `escape` through one branch,
   to stay within the complexity limit. Shows up in item 3.3.
+- Q68.1: a trade whose `with` names the trading tribe or a seat with no tribe is
+  `invalid_choice`. Options: `out_of_trade_range`. Shows up in item 4.
+- Q68.2: a trade checks `not_unlocked`, `invalid_choice`, `limit_reached`,
+  `out_of_trade_range`, then `cannot_pay`. Shows up in item 4.
+- Q68.3: trade range is hex distance (1 plus the trade range, 0 until 06), over any hexes; Food
+  above the limit is lost. Shows up in item 4.
+- Q68.4: each tribe carries `tradedWith` in the state and the view, seen by every player; the
+  version stays 4. Shows up in item 4.
+- Q68.5: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
+  `GAME_DRIVER.ts`, `clientMessageForStep.ts`, `GIVEN_MATCH_SCHEMA.ts`,
+  `unhandledGameGivenValues.ts`, `tribesForThen.ts`) gains the step `trade` (`with`, `gain`) and
+  `given`/`then` tribes `traded_with`, so the trade scenarios can run; `clientMessageForStep.ts`
+  sends the steps with no field through one branch, to stay within the complexity limit. Shows
+  up in item 4.
 
 ## Waiting for the owner
 
@@ -412,7 +426,7 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   after any accepted answer. `WaitingChoiceControls` and `waitingChoiceNotice` have an `escape`
   case without tests (6.2); `answerWaitingChoice` picks an offered path (7);
   `choiceHostileStep` does not send `escape` yet (7). `REASON_TEXTS` needed nothing new.
-- [ ] **4 Trade** (small). Covers TR1.1 to TR1.6, AG1.2 (`not_unlocked`). Scenarios: all of
+- [x] **4 Trade** (small). Covers TR1.1 to TR1.6, AG1.2 (`not_unlocked`). Scenarios: all of
   `trade.yaml`. New intent `trade` (`with`, `gain`: `Food` or `Action`); reason codes
   `out_of_trade_range`, `limit_reached`. Needs trade unlocked; a [Human] of the tribe within
   distance 1 plus the trading tribe's trade range of a [Human] of the other tribe (Q60.12);
@@ -420,6 +434,17 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   tribe's turn); -1 Action; +1 Food through the Food gain helper or +1 Action left this turn
   (spendable at once). The other tribe is unchanged. Game driver: step `trade`, `given`/`then`
   `traded_with`.
+  Done (2026-12-14): all 9 `trade.yaml` scenarios and `actions.yaml` "A trade for Food costs 1
+  Action and no Influence" pass; the game driver gained the step `trade` and `given`/`then`
+  tribes `traded_with` (Q68.5, protected). Differs: `with` naming the own seat or a seat with no
+  tribe is `invalid_choice` (Q68.1); the intents that carry no field go through
+  `isTypeOnlyIntent` (`TYPE_ONLY_INTENT_TYPES`) in `intentOf` and the simulator's
+  `describeIntent`, to stay within the complexity limit; and a bug fix from 3.3: the logged
+  action schema (`GAME_ACTION_SCHEMA`) did not read `escape`, so a room reloaded after an escape
+  could not read its log. For later items: `tradeWithTribe` holds the trade (06 adds the trade
+  range, the tech rewards and their Influence there); `TribeView.tradedWith` lists the seats
+  traded with this turn; `REASON_TEXTS` has `out_of_trade_range` and a widened `limit_reached`;
+  `pendingIntentText` has `trade`.
 - [ ] **5 Unlocking by meeting** (small). Covers AG1.2 (meeting), M2.3. Scenarios: all of
   `meeting.yaml` (the escape one needs 3.2, the new [Human] one 1.2). One pure helper run by
   `apply` after every accepted action and answered choice (Q60.10): every two tribes with a unit

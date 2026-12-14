@@ -37,6 +37,7 @@ const TRIBE_FIELD_NAMES: Readonly<Record<string, string>> = {
   victory_points: "victoryPoints",
   marked_boxes: "markedBoxes",
   home_terrain: "homeTerrain",
+  traded_with: "tradedWith",
 };
 
 const GIVEN_TRIBE_FIELDS_SCHEMA = v.object({
@@ -64,6 +65,7 @@ const GIVEN_TRIBE_FIELDS_SCHEMA = v.object({
   complete: v.exactOptional(v.array(v.pipe(COUNT_SCHEMA, v.minValue(1)))),
   unlocked: v.exactOptional(v.array(v.picklist(LOCKED_PARTS))),
   upgrades: v.exactOptional(v.record(v.picklist(UPGRADE_KINDS), COUNT_SCHEMA)),
+  tradedWith: v.exactOptional(v.array(v.picklist(SEATS))),
 });
 
 const GIVEN_TRIBE_SCHEMA = v.pipe(

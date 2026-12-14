@@ -43,6 +43,7 @@ function tribeValuesForThen(tribe: TribeView): Readonly<Record<string, unknown>>
     cards: tribe.cards,
     unlocked: tribe.unlocked,
     upgrades: countsAboveZero(tribe.upgrades),
+    traded_with: tribe.tradedWith,
   };
 }
 

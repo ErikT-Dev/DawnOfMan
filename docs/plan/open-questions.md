@@ -2163,3 +2163,33 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `answerEscape.ts`, `apply.ts`, `GameState.ts`; `src/shared/EscapeChoice.ts`,
   `EscapeIntent.ts`, `WAITING_CHOICE_SCHEMA.ts`; `src/server/SAVED_ROOM_STATE_SCHEMA.ts`;
   `tools/harness/`; phase 05 Progress item 3.3.
+
+## Q68. Trade (phase 05, item 4)
+
+- **From:** the builder of phase 05 item 4 (2026-12-14).
+- **Questions and solutions:**
+  1. **A trade with no other tribe.** A `with` that names the trading tribe's own seat or a seat
+     with no tribe in the match is `invalid_choice` (TR1.2 needs "another tribe"). Options:
+     `out_of_trade_range`. Why: the seat is not one of the allowed options, which is what
+     `invalid_choice` says.
+  2. **The order of the checks.** `not_unlocked`, then `invalid_choice`, then `limit_reached`
+     (already traded with that tribe this turn), then `out_of_trade_range`, then `cannot_pay`.
+     Options: the cost first. Why: the rejection names the rule the player broke before the
+     cost, as for the other actions.
+  3. **Distance for trade range** (TR1.2, TR1.3). Two [Human] are in range when their hex
+     distance is at most 1 plus the trade range (0 until 06, Q60.12), counted over any hexes,
+     as "connected" is (M2.3). Food gained above the Food limit is lost (TB2.1), and the Action
+     is still paid.
+  4. **The tribes traded with in the state and the view.** Each tribe carries `tradedWith` (the
+     seats, in order), saved and shown to every player, since a trade is public. The saved state
+     and the view change shape; both stay at version 4, raised once in this phase and not yet
+     live (Q60.1).
+  5. **The game driver** (protected, WF-04): the step `trade` (`with`, `gain`) in
+     `GAME_STEP_SCHEMA.ts`, `GAME_DRIVER.ts` and `clientMessageForStep.ts`, and `given`/`then`
+     tribes `traded_with` (`GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`,
+     `tribesForThen.ts`). The step's `resources` waits for the trade techs in 06.
+     `clientMessageForStep.ts` sends the steps that carry no field (`influence_to_craft`,
+     `clear_marks`, `end_turn`) through one branch, to stay within the complexity limit.
+- **Where:** `src/rules/tradeWithTribe.ts`, `continueEndOfTurn.ts`; `src/shared/TradeIntent.ts`,
+  `TRADE_INTENT_ENTRIES.ts`, `TribeView.ts`, `TRIBE_VIEW_ENTRIES.ts`; `tools/harness/`; phase 05
+  Progress item 4.

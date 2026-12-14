@@ -1,6 +1,8 @@
 import { AT_ONLY_INTENT_TYPES } from "../../src/shared/AT_ONLY_INTENT_TYPES.ts";
 import type { AtOnlyIntentType } from "../../src/shared/AtOnlyIntentType.ts";
 import { PROTOCOL_VERSION } from "../../src/shared/PROTOCOL_VERSION.ts";
+import { TYPE_ONLY_INTENT_TYPES } from "../../src/shared/TYPE_ONLY_INTENT_TYPES.ts";
+import type { TypeOnlyIntentType } from "../../src/shared/TypeOnlyIntentType.ts";
 import type { GameStep } from "./GameStep.ts";
 import type { MessageSender } from "./MessageSender.ts";
 
@@ -12,6 +14,10 @@ const PROTOCOL_VERSIONS = {
 
 function isAtOnlyStep(action: GameStep["action"]): action is AtOnlyIntentType {
   return AT_ONLY_INTENT_TYPES.some((type) => type === action);
+}
+
+function isTypeOnlyStep(action: GameStep["action"]): action is TypeOnlyIntentType {
+  return TYPE_ONLY_INTENT_TYPES.some((type) => type === action);
 }
 
 function isChoiceStep(action: GameStep["action"]): action is "make_room" | "escape" {
@@ -30,6 +36,9 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
   if (isAtOnlyStep(action)) {
     return { ...envelope, at: step.at };
   }
+  if (isTypeOnlyStep(action)) {
+    return envelope;
+  }
   if (isChoiceStep(action)) {
     return { ...envelope, ...choiceFieldsOf(step) };
   }
@@ -42,14 +51,12 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
       return { ...envelope, parents: step.parents, at: step.at };
     case "attack":
       return { ...envelope, from: step.from, to: step.to, makeRoom: step.make_room };
+    case "trade":
+      return { ...envelope, with: step.with, gain: step.gain };
     case "forage":
       return { ...envelope, at: step.at, makeRoom: step.make_room };
     case "spend_experience":
       return { ...envelope, box: step.box, makeRoom: step.make_room };
-    case "influence_to_craft":
-    case "clear_marks":
-    case "end_turn":
-      return envelope;
     case "resync":
       return {};
   }
