@@ -30,6 +30,8 @@ export const REASON_CODES = [
   "limit_reached",
   "not_a_food_hex",
   "cannot_hunt",
+  "no_enemy_there",
+  "strength_too_low",
   "invalid_choice",
   "box_marked",
   "pool_full",

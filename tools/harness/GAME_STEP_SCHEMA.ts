@@ -13,6 +13,7 @@ export const GAME_STEP_SCHEMA = v.object({
     "exhaust",
     "recover",
     "hunt",
+    "attack",
     "influence_to_craft",
     "spend_experience",
     "clear_marks",

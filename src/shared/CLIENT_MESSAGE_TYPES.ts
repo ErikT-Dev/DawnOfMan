@@ -7,6 +7,7 @@ export const CLIENT_MESSAGE_TYPES = [
   "exhaust",
   "recover",
   "hunt",
+  "attack",
   "influence_to_craft",
   "spend_experience",
   "clear_marks",

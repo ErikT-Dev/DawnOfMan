@@ -5,6 +5,7 @@ import type { Result } from "../shared/Result";
 import type { WaitingChoice } from "../shared/WaitingChoice";
 import { answerLoseUnit } from "./answerLoseUnit";
 import { answerMakeRoom } from "./answerMakeRoom";
+import { attackUnit } from "./attackUnit";
 import { clearMarks } from "./clearMarks";
 import { createHuman } from "./createHuman";
 import { endTurn } from "./endTurn";
@@ -68,6 +69,8 @@ function applyAction(state: GameState, action: GameAction): Result<GameState, Re
       return createHuman(state, action);
     case "forage":
       return forageHex(state, action);
+    case "attack":
+      return attackUnit(state, action);
     case "influence_to_craft":
       return turnInfluenceIntoCraft(state, action);
     case "spend_experience":
@@ -82,11 +85,9 @@ function applyAction(state: GameState, action: GameAction): Result<GameState, Re
 }
 
 export function apply(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
-  if (action.by !== state.turn) {
+  const choice = state.waitingChoice;
+  if (action.by !== (choice === null ? state.turn : choice.by)) {
     return { ok: false, error: "not_your_turn" };
   }
-  if (state.waitingChoice !== null) {
-    return applyWhileChoiceWaits(state, state.waitingChoice, action);
-  }
-  return applyAction(state, action);
+  return choice === null ? applyAction(state, action) : applyWhileChoiceWaits(state, choice, action);
 }

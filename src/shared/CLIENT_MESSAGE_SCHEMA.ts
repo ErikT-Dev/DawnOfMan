@@ -1,5 +1,6 @@
 import * as v from "valibot";
 import { ACTION_ID_SCHEMA } from "./ACTION_ID_SCHEMA";
+import { ATTACK_INTENT_ENTRIES } from "./ATTACK_INTENT_ENTRIES";
 import type { ClientMessage } from "./ClientMessage";
 import { CREATE_INTENT_ENTRIES } from "./CREATE_INTENT_ENTRIES";
 import { EXHAUST_INTENT_ENTRIES } from "./EXHAUST_INTENT_ENTRIES";
@@ -39,6 +40,7 @@ export const CLIENT_MESSAGE_SCHEMA: v.GenericSchema<unknown, ClientMessage> = v.
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...EXHAUST_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...RECOVER_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...HUNT_INTENT_ENTRIES }),
+  v.object({ ...ACTION_ENVELOPE_ENTRIES, ...ATTACK_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("influence_to_craft") }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...SPEND_EXPERIENCE_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("clear_marks") }),

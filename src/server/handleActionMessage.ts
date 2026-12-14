@@ -47,6 +47,13 @@ function intentOf(message: ActionMessage): GameIntent {
       };
     case "create":
       return { type: "create", parents: message.parents, at: message.at };
+    case "attack":
+      return {
+        type: "attack",
+        from: message.from,
+        to: message.to,
+        ...madeRoomWith(message.makeRoom),
+      };
     case "forage":
       return {
         type: "forage",

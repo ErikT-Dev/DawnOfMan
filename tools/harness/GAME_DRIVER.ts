@@ -24,6 +24,7 @@ export const GAME_DRIVER: ScenarioDriver = {
     "exhaust",
     "recover",
     "hunt",
+    "attack",
     "influence_to_craft",
     "spend_experience",
     "clear_marks",

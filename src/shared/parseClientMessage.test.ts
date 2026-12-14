@@ -52,6 +52,14 @@ describe("parseClientMessage", () => {
     expect(parse(message)).toEqual({ ok: true, value: message });
   });
 
+  it("reads an attack with and without a resource to give up", () => {
+    const messages = [
+      { ...ACTION_ENVELOPE, type: "attack", from: "0,0", to: "1,0" },
+      { ...ACTION_ENVELOPE, type: "attack", from: "0,0", to: "1,0", makeRoom: "Skill" },
+    ];
+    expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
+  });
+
   it("rejects a create without exactly two parents as malformed", () => {
     const create = { ...ACTION_ENVELOPE, type: "create", at: "1,-1" };
     expect([

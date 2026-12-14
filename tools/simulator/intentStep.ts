@@ -21,6 +21,8 @@ function describeIntent(intent: GameIntent): string {
       return `scout from ${intent.unit} turning up ${intent.reveal.join(" and ")}${
         intent.moveTo === undefined ? "" : ` moving to ${intent.moveTo}`
       }`;
+    case "attack":
+      return `attack ${intent.from} to ${intent.to}${givingUp(intent.makeRoom)}`;
     case "create":
       return `create at ${intent.at} from ${intent.parents.join(" and ")}`;
     case "forage":

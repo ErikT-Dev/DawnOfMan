@@ -1,3 +1,4 @@
+import type { AttackIntent } from "./AttackIntent";
 import type { ClearMarksIntent } from "./ClearMarksIntent";
 import type { CreateIntent } from "./CreateIntent";
 import type { EndTurnIntent } from "./EndTurnIntent";
@@ -22,6 +23,7 @@ export type GameIntent =
   | ExhaustIntent
   | RecoverIntent
   | HuntIntent
+  | AttackIntent
   | InfluenceToCraftIntent
   | SpendExperienceIntent
   | ClearMarksIntent

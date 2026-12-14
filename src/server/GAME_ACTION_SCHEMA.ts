@@ -1,5 +1,6 @@
 import * as v from "valibot";
 import type { GameAction } from "../rules/GameAction";
+import { ATTACK_INTENT_ENTRIES } from "../shared/ATTACK_INTENT_ENTRIES";
 import { CREATE_INTENT_ENTRIES } from "../shared/CREATE_INTENT_ENTRIES";
 import { EXHAUST_INTENT_ENTRIES } from "../shared/EXHAUST_INTENT_ENTRIES";
 import { FORAGE_INTENT_ENTRIES } from "../shared/FORAGE_INTENT_ENTRIES";
@@ -22,6 +23,7 @@ export const GAME_ACTION_SCHEMA: v.GenericSchema<unknown, GameAction> = v.varian
   v.object({ ...EXHAUST_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ ...RECOVER_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ ...HUNT_INTENT_ENTRIES, by: SEAT_SCHEMA }),
+  v.object({ ...ATTACK_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ type: v.literal("influence_to_craft"), by: SEAT_SCHEMA }),
   v.object({ ...SPEND_EXPERIENCE_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ type: v.literal("clear_marks"), by: SEAT_SCHEMA }),
