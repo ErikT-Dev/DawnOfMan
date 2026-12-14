@@ -294,6 +294,12 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
 
 Written by the finisher.
 
+#### Helper log
+
+| Job | Minutes | Tokens | Tool calls | Result |
+|---|---|---|---|---|
+| Starter | 7 | 192,061 | 40 | done |
+
 ## Report
 
 Written by the releaser.
