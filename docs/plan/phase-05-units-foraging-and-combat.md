@@ -569,6 +569,7 @@ Finisher (2026-12-14):
 | Builder 6.1 | 8 | 138,518 | 35 | done |
 | Builder 6.2 | 12 | 141,156 | 54 | done |
 | Builder 7 | 29 | 284,474 | 140 | done |
+| Finisher | 20 | 90,699 | 46 | partial |
 
 ## Report
 
