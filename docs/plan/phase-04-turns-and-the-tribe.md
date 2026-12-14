@@ -161,7 +161,10 @@ Nothing: the phase needs no secret, account or setting from the owner.
 Written by the starter (2026-12-13). The owner's weekly usage at the start of the phase was
 **93%** (ST-01, `rules/statistics.md`): the coordinator passes it to `npm run phase-statistics`
 as `--usage-start 93` when the phase is done. The weekly usage was reset to **0%** during the
-phase (the owner, 2026-12-14, before item 7.1 was finished).
+phase (the owner, 2026-12-14, before item 7.1 was finished). At the end of the phase it was **6%**.
+The phase statistics give the usage as 0% to 6%, so they cover only the work after the reset (items
+7.1 and 7.2, the finish, review, fixes, release and deploy); the usage from 93% up to the reset
+was not noted.
 
 For every builder: Q54 (`open-questions.md`) settles this phase's open points; read it first.
 Rule ids are spec rules in `harness/spec/`; field and step names are those of
@@ -529,6 +532,7 @@ Phase review (2026-12-14), verdict "ready after fixes". Findings for the fixer:
 | Phase reviewer | 5 | 177,483 | 46 | ready after fixes |
 | Fixer R1-R9 | 9 | 119,456 | 38 | done |
 | Releaser | 20 | 90,414 | 33 | done |
+| Deployer | 5 | 91,784 | 19 | done |
 
 ## Report
 

@@ -24,5 +24,18 @@
     "lastActivity": 1797089654883,
     "weeklyUsageAtStart": null,
     "weeklyUsageAtEnd": null
+  },
+  {
+    "phase": "04",
+    "name": "Turns and the tribe",
+    "activeMinutes": 171,
+    "helpers": 15,
+    "tokens": 75378243,
+    "cacheReadTokens": 73054228,
+    "outputTokens": 403008,
+    "tokensByModel": { "opus": 75378243, "other": 0 },
+    "lastActivity": 1797246447504,
+    "weeklyUsageAtStart": 0,
+    "weeklyUsageAtEnd": 6
   }
 ]

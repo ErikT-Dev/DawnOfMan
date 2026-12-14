@@ -14,7 +14,8 @@ phase is done.
 - **Weekly usage:** the change in the plan's weekly usage (`/usage` in Claude Code), noted by
   the owner at the phase's start and end; other work in the same days counts in it too.
 
-| Phase            | Finished   | Active time | Helpers | New tokens | Output tokens | Cache reads | Opus | Weekly usage |
-| ---------------- | ---------- | ----------- | ------- | ---------- | ------------- | ----------- | ---- | ------------ |
-| 02 Thin slice    | 2026-12-12 | 3 h 11 min  | 19      | 3.2 M      | 0.7 M         | 95.3 M      | 97 % | not noted    |
-| 03 Map and setup | 2026-12-12 | 2 h 54 min  | 15      | 2.6 M      | 0.5 M         | 83.3 M      | 96 % | not noted    |
+| Phase                  | Finished   | Active time | Helpers | New tokens | Output tokens | Cache reads | Opus  | Weekly usage |
+| ---------------------- | ---------- | ----------- | ------- | ---------- | ------------- | ----------- | ----- | ------------ |
+| 02 Thin slice          | 2026-12-12 | 3 h 11 min  | 19      | 3.2 M      | 0.7 M         | 95.3 M      | 97 %  | not noted    |
+| 03 Map and setup       | 2026-12-12 | 2 h 54 min  | 15      | 2.6 M      | 0.5 M         | 83.3 M      | 96 %  | not noted    |
+| 04 Turns and the tribe | 2026-12-14 | 2 h 51 min  | 15      | 2.3 M      | 0.4 M         | 73.1 M      | 100 % | 6 % (0 → 6)  |
