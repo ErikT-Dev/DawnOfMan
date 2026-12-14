@@ -59,6 +59,7 @@ function exhaustingTribe(state: GameState, tribe: Tribe, at: HexKey): Result<Tri
     value: {
       ...tribe,
       action: tribe.action - EXHAUST_COST.action,
+      exhaustionCounters: tribe.exhaustionCounters - 1,
       resources: { ...tribe.resources, Opportunity: tribe.resources.Opportunity - opportunityCost },
     },
   };

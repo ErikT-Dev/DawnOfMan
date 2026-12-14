@@ -46,8 +46,12 @@ export function recoverHex(state: GameState, action: RecoverAction): Result<Game
   if (!changed.ok) {
     return changed;
   }
+  const owner = state.hexes.find((hex) => hex.at === action.at)?.exhaustedBy;
   const hexes = changed.value.hexes.map((hex) =>
     hex.at === action.at ? { ...hex, exhaustedBy: null, isRecovered: true } : hex,
   );
-  return { ok: true, value: { ...changed.value, hexes } };
+  const tribes = changed.value.tribes.map((tribe) =>
+    tribe.seat === owner ? { ...tribe, exhaustionCounters: tribe.exhaustionCounters + 1 } : tribe,
+  );
+  return { ok: true, value: { ...changed.value, hexes, tribes } };
 }

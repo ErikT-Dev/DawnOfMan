@@ -1,5 +1,6 @@
 import { cardsFromGiven } from "./cardsFromGiven";
 import { createMatchSetup } from "./createMatchSetup";
+import { EXHAUSTION_COUNTERS } from "./EXHAUSTION_COUNTERS";
 import type { GameState } from "./GameState";
 import type { GivenHex } from "./GivenHex";
 import type { GivenMatch } from "./GivenMatch";
@@ -33,13 +34,20 @@ function checkSeatsInMatch(state: GameState, seats: ReadonlyArray<number>): void
   }
 }
 
-function withInfluenceCount(
+function withCounts(
   tribe: Tribe,
   given: GivenTribe,
   tribes: ReadonlyArray<Tribe>,
+  hexes: ReadonlyArray<MapHex>,
 ): Tribe {
   const influenceCount = influenceCountOf(tribe, tribes);
-  return { ...tribe, influenceCount, influence: given.influence ?? influenceCount };
+  const countersOnMap = hexes.filter((hex) => hex.exhaustedBy === tribe.seat).length;
+  return {
+    ...tribe,
+    influenceCount,
+    influence: given.influence ?? influenceCount,
+    exhaustionCounters: given.exhaustionCounters ?? EXHAUSTION_COUNTERS - countersOnMap,
+  };
 }
 
 export function createStateFromGiven(given: GivenMatch): GameState {
@@ -50,13 +58,14 @@ export function createStateFromGiven(given: GivenMatch): GameState {
   const heldTribes = start.tribes.map((tribe) =>
     tribeFromGiven(tribe, givenTribes[tribe.seat] ?? {}, isMapGiven),
   );
+  const hexes = given.hexes?.map(mapHexFrom) ?? start.hexes;
   const tribes = heldTribes.map((tribe) =>
-    withInfluenceCount(tribe, givenTribes[tribe.seat] ?? {}, heldTribes),
+    withCounts(tribe, givenTribes[tribe.seat] ?? {}, heldTribes, hexes),
   );
   return {
     round: given.round ?? 1,
     turn: given.turn ?? 1,
-    hexes: given.hexes?.map(mapHexFrom) ?? start.hexes,
+    hexes,
     tribes,
     ...cardsFromGiven(start, given, tribes),
     waitingChoice: null,
