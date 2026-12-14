@@ -133,27 +133,3 @@ screenshot folder, in place of copying them from the run.
 storage, and the finisher had to make the screenshots locally anyway.
 **Enforced by:** the workflow template · `kit/process/phase-helpers.md` "Finisher".
 
-### The live-page check waits for the new bundle (`module: cloudflare`)
-The Deploy workflow's "The live page is the new bundle" step retries until the live page names
-the bundle just built (for example up to a minute), not only until the page answers: right after
-`wrangler deploy`, the live page can still serve the previous bundle for a few seconds.
-**Why:** phase 04's Deploy run failed on that step 2 seconds after a successful upload, and the
-live site served the new bundle moments later; a rerun of the deploy job passed.
-**Enforced by:** the Deploy workflow.
-
-### A weekly usage reset inside a phase adds both weeks (`project`, ST-01)
-When the owner's weekly usage resets during a phase, the coordinator asks the owner where the old
-week ended (normally 100%) and gives the phase statistics the sum: the old week's part plus the
-new week's figure at the end, as `--usage-end` above the start (93% at the start, 100% at the
-reset and 6% at the end give `--usage-start 93 --usage-end 106`, 13% in all).
-**Why:** in phase 04 the coordinator recorded only the new week's 6% and left the old week's 7%
-out; the owner asked why the two were not added.
-**Enforced by:** judgment · the coordinator's end-of-phase steps.
-
-### The approval commit takes its message from a file (`core`)
-The coordinator commits `kit-approved.json` with `git commit -F <file>`, the message written to a
-scratch file first. The shell-command hook lets a command name that file only when every part is
-a plain `git` command with no `>`; the attribution line's `<noreply@...>` holds a `>`, and a
-second `-m` line or a heredoc splits into parts that are not `git` commands.
-**Why:** in phase 05 the hook refused three tries at the approval commit before `-F` passed.
-**Enforced by:** judgment · `kit/tools/hooks/isGitOnly.ts`.
