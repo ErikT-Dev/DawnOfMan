@@ -1944,3 +1944,23 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** phase 05 Progress items 1.1 to 7; `harness/HARNESS.md` (item 2.2), `src/rules/`,
   `src/shared/`, `src/server/`, `src/bots/`, `src/client/`, `tools/harness/`,
   `tools/simulator/`.
+
+## Q61. Moving with every restriction (phase 05, item 1.1)
+
+- **From:** the builder of phase 05 item 1.1 (2026-12-14).
+- **Questions and solutions:**
+  1. **Where the printed effect is kept.** Each hex's food or extra type is kept on the map's hex
+     in the state (M4.3 needs it); its printed effect is fixed data, so the engine looks it up
+     by the hex's number (`HEX_EFFECTS`) and the saved state does not repeat it. The view's
+     face-up hexes carry both (Q60.2). Options: copy the effect into every saved hex (Q60.1's
+     wording; 84 copies of fixed data in every save). Why: smaller saves, one source for the
+     data; the view is the same either way.
+  2. **A tapped unit cannot scout** (U3.2: "cannot move, act"). The same check as moving refuses
+     a scout by a tapped unit with `unit_tapped`, right after `no_such_unit`. Options: only
+     moving refused in this item. Why: scouting is an act and can move the unit; one check for
+     every unit action, which later items extend (`unit_just_created`, Q60.3).
+  3. **M4.3 reads the food or extra type** (M1.5). A hex is Mountain or Waterbody when its extra
+     type is; Sea has Waterbody and Mountain Belt Mountain. M4.3 checks only the hex the unit
+     stands on and the one it enters, so M4.5 holds: a unit may leave a hex it could not enter.
+- **Where:** `src/rules/findActingUnit.ts`, `findEntryRejection.ts`, `hexEffectOf.ts`,
+  `HEX_EFFECTS.ts`; phase 05 Progress item 1.1.

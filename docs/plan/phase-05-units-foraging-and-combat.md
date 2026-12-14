@@ -106,6 +106,10 @@ Written by the helpers.
 - Q60.13: the simulator plays part of its matches with every part unlocked and fails a
   phase-end run without attacks, escapes and trades. Options: a match setting in the engine.
   Shows up in item 7.
+- Q61.1: each hex's printed effect is looked up by its number, not copied into the saved state;
+  the view carries it. Options: copy it into every saved hex. Shows up in item 1.1.
+- Q61.2: a tapped unit cannot scout either (`unit_tapped`, U3.2 "act"). Options: only moving
+  refused. Shows up in item 1.1.
 
 ## Waiting for the owner
 
@@ -139,7 +143,7 @@ exist (`unlocked`, read from `given`); item 1.2 adds `not_unlocked` and one help
 part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5,
 6.1, 6.2, 7. Items 3.1, 4 and 5 are **small**; the rest are **large**.
 
-- [ ] **1.1 Moving with every restriction** (large). Covers U2.1, U3.2 (moving), U4.1 to U4.3,
+- [x] **1.1 Moving with every restriction** (large). Covers U2.1, U3.2 (moving), U4.1 to U4.3,
   U4.5, M4.1 to M4.5. Scenarios: all of `moving.yaml`; `units.yaml` "Only one unit can stand on a
   hex", "A tapped unit cannot move". `HEXES` (and its test against `data/hexes.yaml`) gains each
   hex's food or extra type and its effect as gains and costs (Q60.2; the effect is used from
@@ -154,6 +158,15 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   here (Q60.1) and update the server's saved-state schemas and the view schema. The escape (3.2,
   3.3), creating (1.2) and attacking (3.2) reuse the same entry check, so make it callable for
   a unit of a given tribe from a given hex.
+  Done (2026-12-14): all 12 of `moving.yaml` and the two `units.yaml` scenarios pass, with no
+  change to the game driver. Differs: the printed effect is a separate table looked up by hex
+  number (`HEX_EFFECTS`, `hexEffectOf`), not copied into the saved hex (Q61.1); a tapped unit
+  also cannot scout (Q61.2). For later items: `findEntryRejection(state, { tribe, from, to })`
+  is the entry check (M4 with the tribe's `crossing the sea`); `findActingUnit(state, seat, at)`
+  gives the tribe and unit or `no_such_unit`/`unit_tapped`, the place to add
+  `unit_just_created` (1.2); `hexEffectOf(hex)` gives a hex's printed effect as gains (positive)
+  and costs (negative) by `HexEffectName`; `MapHex.extra` holds the food or extra type.
+  `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` are 4.
 - [ ] **1.2 Creating and training units** (large). Covers U1.1 to U1.3 (the kinds), U2.2, U2.3,
   U3.3, U5.1, U5.2, U7.1 to U7.3, TB3.4, AG1.2 (`not_unlocked` for training). Scenarios: the
   rest of `units.yaml` except the five foraging ones (2.1): creating (9) and training (6). New

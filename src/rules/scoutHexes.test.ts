@@ -35,6 +35,20 @@ describe("scouting", () => {
     expect(scout("3,0", ["2,0"])).toEqual({ ok: false, error: "no_such_unit" });
   });
 
+  it("rejects a scout by a tapped unit", () => {
+    const tapped = createStateFromGiven({
+      hexes: [
+        { at: "0,0", hex: 2 },
+        { at: "1,0", hex: 12, faceDown: true },
+      ],
+      tribes: { 1: { units: [{ at: "0,0", isTapped: true }] } },
+    });
+    expect(apply(tapped, { type: "scout", by: 1, unit: "0,0", reveal: ["1,0"] })).toEqual({
+      ok: false,
+      error: "unit_tapped",
+    });
+  });
+
   it("rejects a first hex that is not next to the unit", () => {
     expect(scout("0,0", ["2,0"])).toEqual({ ok: false, error: "not_neighbouring" });
   });

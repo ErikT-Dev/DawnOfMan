@@ -15,6 +15,7 @@ export const REASON_CODES = [
   "not_your_turn",
   "cannot_pay",
   "no_such_unit",
+  "unit_tapped",
   "no_move_left",
   "not_neighbouring",
   "cannot_enter",

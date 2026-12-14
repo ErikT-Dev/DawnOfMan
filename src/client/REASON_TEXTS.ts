@@ -18,9 +18,11 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   not_your_turn: "It is not your turn.",
   cannot_pay: "Your tribe does not hold enough to pay that cost.",
   no_such_unit: "None of your units stands there.",
+  unit_tapped: "That unit is tapped until your next turn.",
   no_move_left: "That unit has used its moves this turn.",
   not_neighbouring: "A unit moves only to a neighbouring hex.",
-  cannot_enter: "A unit cannot enter that hex.",
+  cannot_enter:
+    "A unit cannot enter that hex: Mountain Belt never, Sea only once crossing the sea is unlocked, and not from one Waterbody or Mountain hex straight to another.",
   hex_occupied: "Another unit stands on that hex.",
   hex_face_down: "That hex is face down.",
   not_face_down: "Scouting turns up only face-down hexes on the island.",

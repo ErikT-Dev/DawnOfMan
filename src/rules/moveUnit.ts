@@ -1,5 +1,6 @@
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
+import { findActingUnit } from "./findActingUnit";
 import { findEntryRejection } from "./findEntryRejection";
 import type { GameState } from "./GameState";
 import { hexDistance } from "./hexDistance";
@@ -18,7 +19,7 @@ function findMoveRejection(
   if (hexDistance(move.from, move.to) !== 1) {
     return "not_neighbouring";
   }
-  const targetRejection = findEntryRejection(state, move.to);
+  const targetRejection = findEntryRejection(state, { tribe, from: move.from, to: move.to });
   if (targetRejection !== undefined) {
     return targetRejection;
   }
@@ -39,11 +40,11 @@ function movedTribe(tribe: Tribe, move: MoveAction): Tribe {
 }
 
 export function moveUnit(state: GameState, move: MoveAction): Result<GameState, ReasonCode> {
-  const tribe = state.tribes.find((candidate) => candidate.seat === move.by);
-  const unit = tribe?.units.find((candidate) => candidate.at === move.from);
-  if (tribe === undefined || unit === undefined) {
-    return { ok: false, error: "no_such_unit" };
+  const acting = findActingUnit(state, move.by, move.from);
+  if (!acting.ok) {
+    return acting;
   }
+  const { tribe, unit } = acting.value;
   const rejection = findMoveRejection(state, move, tribe, unit);
   if (rejection !== undefined) {
     return { ok: false, error: rejection };
