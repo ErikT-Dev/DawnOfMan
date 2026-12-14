@@ -37,5 +37,18 @@
     "lastActivity": 1797246447504,
     "weeklyUsageAtStart": 93,
     "weeklyUsageAtEnd": 106
+  },
+  {
+    "phase": "05",
+    "name": "Units, foraging and combat",
+    "activeMinutes": 245,
+    "helpers": 19,
+    "tokens": 131913968,
+    "cacheReadTokens": 128548787,
+    "outputTokens": 631940,
+    "tokensByModel": { "opus": 126632611, "other": 0, "sonnet": 5281357 },
+    "lastActivity": 1797266828745,
+    "weeklyUsageAtStart": 6,
+    "weeklyUsageAtEnd": 26
   }
 ]
