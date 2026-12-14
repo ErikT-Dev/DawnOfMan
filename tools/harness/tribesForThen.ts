@@ -1,6 +1,7 @@
 import { isRecord } from "../../kit/tools/harness-check/isRecord.ts";
 import type { ResourcePool } from "../../src/shared/ResourcePool.ts";
 import type { TribeView } from "../../src/shared/TribeView.ts";
+import type { Upgrades } from "../../src/shared/Upgrades.ts";
 
 function unitsForThen(tribe: TribeView, expected: unknown): ReadonlyArray<unknown> {
   const expectedUnits: ReadonlyArray<unknown> = Array.isArray(expected) ? expected : [];
@@ -13,8 +14,10 @@ function unitsForThen(tribe: TribeView, expected: unknown): ReadonlyArray<unknow
   });
 }
 
-function resourcesHeld(resources: ResourcePool): Readonly<Record<string, number>> {
-  return Object.fromEntries(Object.entries(resources).filter(([, count]) => count > 0));
+function countsAboveZero(
+  counts: ResourcePool | Upgrades,
+): Readonly<Record<string, number>> {
+  return Object.fromEntries(Object.entries(counts).filter(([, count]) => count > 0));
 }
 
 function tribeValuesForThen(tribe: TribeView): Readonly<Record<string, unknown>> {
@@ -28,7 +31,7 @@ function tribeValuesForThen(tribe: TribeView): Readonly<Record<string, unknown>>
     food_limit: tribe.foodLimit,
     health: tribe.health,
     health_limit: tribe.healthLimit,
-    resources: resourcesHeld(tribe.resources),
+    resources: countsAboveZero(tribe.resources),
     resource_limit: tribe.resourceLimit,
     strength: tribe.strength,
     upkeep_level: tribe.upkeepLevel,
@@ -39,6 +42,7 @@ function tribeValuesForThen(tribe: TribeView): Readonly<Record<string, unknown>>
     age: tribe.age,
     cards: tribe.cards,
     unlocked: tribe.unlocked,
+    upgrades: countsAboveZero(tribe.upgrades),
   };
 }
 

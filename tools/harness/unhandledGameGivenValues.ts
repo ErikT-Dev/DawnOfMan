@@ -18,6 +18,7 @@ const TRIBE_FIELDS = new Set([
   "age",
   "cards",
   "unlocked",
+  "upgrades",
 ]);
 const UNIT_FIELDS = new Set(["kind", "at", "moves_used", "tapped"]);
 

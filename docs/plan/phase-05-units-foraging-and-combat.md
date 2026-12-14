@@ -122,6 +122,18 @@ Written by the helpers.
 - Q62.5: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
   `clientMessageForStep.ts`, `GAME_DRIVER.ts`) gains the steps `create` (`parents`, `at`) and
   `train` (`at`), so the `units.yaml` scenarios can run. Shows up in item 1.2.
+- Q63.1: the forage checks run in the order unit, [Warrior], `cannot_forage`, `cannot_pay`, then
+  `pool_full`. Shows up in item 2.1.
+- Q63.2: `forage` carries an optional `makeRoom`, as `spend_experience` does. Options: a
+  `make_room` waiting choice after the forage. Shows up in item 2.1.
+- Q63.3: each tribe keeps `upgrades` (state and view, version 4 already); a Strength upgrade
+  raises the board Strength at once, in effect from the next morning. Shows up in item 2.1.
+- Q63.4: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
+  `clientMessageForStep.ts`, `GAME_DRIVER.ts`, `GIVEN_MATCH_SCHEMA.ts`,
+  `unhandledGameGivenValues.ts`, `tribesForThen.ts`) gains the step `forage` (`at`, `make_room`)
+  and `given`/`then` tribes `upgrades`, so the foraging scenarios can run; its test
+  `createHarnessSetup.test.ts`, which used `forage` as an example of a step no driver handles,
+  now uses `receive_spirit_guidance` (the same assertion). Shows up in item 2.1.
 
 ## Waiting for the owner
 
@@ -204,7 +216,7 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   unlocked check (2.2, 4 and 7 reuse it). `UNIT_LIMITS` and `unitLimitExcesses(kinds)` give the
   limits for the `unit-limits` invariant (7). `REASON_TEXTS` has texts for `unit_just_created`,
   `unit_limit` and `not_unlocked`; `pendingIntentText` for `create` and `train`.
-- [ ] **2.1 Foraging and the upgrade hexes** (large). Covers U1.1 to U1.4 (foraging and the
+- [x] **2.1 Foraging and the upgrade hexes** (large). Covers U1.1 to U1.4 (foraging and the
   [Leader]'s Food), W1.1 to W1.3, W1.6 (exhausted hexes come in 2.2, Inhospitable in 07),
   W2.1, W3.1 to W3.4, TB2.1, TB3.1 (gains within limits). Scenarios: `foraging.yaml` from "A
   Human forages the hex it stands on for no Action and is tapped" to "Sea is never foraged" (17);
@@ -224,6 +236,14 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   morning, Q54.6). `cannot_forage` for Mountain Belt, Sea and (from 2.2) exhausted hexes. Put
   "forage this hex for this tribe" in one function: the attack (3.2) forages through it too.
   Game driver: step `forage`, `given`/`then` `upgrades`.
+  Done (2026-12-14): all 17 `foraging.yaml` scenarios of the item and the 5 `units.yaml` ones
+  pass; the game driver gained the step `forage` and `given`/`then` `upgrades` (Q63.4,
+  protected). Differs: `forage` carries an optional `makeRoom` (Q63.2). For later items:
+  `forageHexForTribe(state, seat, at, makeRoom)` forages a hex for a tribe (`cannot_forage`,
+  `cannot_pay`, gains, Health at 0), the attack (3.2) reuses it and 2.2 adds exhausted hexes to
+  its `cannot_forage` check; `gainFood`, `gainHealth` gain within the limits; `tapUnit(tribe,
+  at)` taps; `isConnectedToLeader(tribe, at)` and `LEADER_FOOD_BONUS` give hunting's +1 Food
+  (3.1); each tribe has `upgrades` (state and view, not yet shown on the board: 6.1).
 - [ ] **2.2 Exhausting and recovering hexes** (large). Covers W1.6 (exhausted), W4.1 to W4.4,
   AG1.2 (`not_unlocked`). Scenarios: `foraging.yaml` from "An exhausted hex cannot be foraged"
   to "Recovering costs 1 Influence and 2 Culture" (13), except "A unit can hunt on an exhausted

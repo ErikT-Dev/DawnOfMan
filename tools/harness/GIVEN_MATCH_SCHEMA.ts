@@ -8,6 +8,7 @@ import { LOCKED_PARTS } from "../../src/shared/LOCKED_PARTS.ts";
 import { RESOURCES } from "../../src/shared/RESOURCES.ts";
 import { SEATS } from "../../src/shared/SEATS.ts";
 import { UNIT_KINDS } from "../../src/shared/UNIT_KINDS.ts";
+import { UPGRADE_KINDS } from "../../src/shared/UPGRADE_KINDS.ts";
 
 const SEAT_KEY_SCHEMA = v.picklist(["1", "2", "3", "4"]);
 const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
@@ -58,6 +59,7 @@ const GIVEN_TRIBE_FIELDS_SCHEMA = v.object({
     ),
   ),
   unlocked: v.exactOptional(v.array(v.picklist(LOCKED_PARTS))),
+  upgrades: v.exactOptional(v.record(v.picklist(UPGRADE_KINDS), COUNT_SCHEMA)),
 });
 
 const GIVEN_TRIBE_SCHEMA = v.pipe(

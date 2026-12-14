@@ -9,6 +9,7 @@ export const GAME_STEP_SCHEMA = v.object({
     "scout",
     "create",
     "train",
+    "forage",
     "influence_to_craft",
     "spend_experience",
     "clear_marks",

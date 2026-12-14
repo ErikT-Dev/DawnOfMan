@@ -1999,3 +1999,36 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      (`at`) in `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts` and `GAME_DRIVER.ts`.
 - **Where:** `src/rules/createHuman.ts`, `trainUnit.ts`, `findOwnUnit.ts`, `breaksUnitLimits.ts`,
   `unitLimitExcesses.ts`, `isUnlocked.ts`; `tools/harness/`; phase 05 Progress item 1.2.
+
+## Q63. Foraging and the upgrade hexes (phase 05, item 2.1)
+
+- **From:** the builder of phase 05 item 2.1 (2026-12-14).
+- **Questions and solutions:**
+  1. **The order of the forage checks.** The unit (`no_such_unit`, `unit_just_created`,
+     `unit_tapped`), a [Warrior] (`no_such_unit`, U1.2), a hex that is never foraged
+     (`cannot_forage`: forage type None, that is Mountain Belt and Sea; exhausted hexes join in
+     item 2.2), the cost in full (`cannot_pay`), then the gains (`pool_full` when `make_room`
+     names a resource the tribe does not hold). Why: the unit first, the cost last, as moving
+     and training do (Q33.4, Q62.4).
+  2. **Making room when foraging** (TB1.2). The `forage` intent carries an optional `makeRoom`,
+     as `spend_experience` does; a resource gained while the pool is full gives up one of that
+     resource, or is lost when none is named. A hex that gives 2 of a resource gives up one for
+     each. Options: a `make_room` waiting choice after the forage (one more message for the
+     player). Why: the player knows before foraging whether the pool is full.
+  3. **The upgrade counts in the state and the view** (W3.2). Each tribe keeps `upgrades`
+     (`Influence`, `Strength`, `Action`), shown to every player. The Action and Influence counts
+     add their upgrades from the next morning (TB4.2, TB4.3); a Strength upgrade raises the
+     board Strength at once and the Strength in effect from the next morning (Q54.6). A `given`
+     tribe's `upgrades` do not change its given `strength`. The saved format and the view are
+     version 4, already raised in this phase (Q60.1); no further raise.
+  4. **The rising cost** (W3.3). An upgrade hex's cost rises by 3 for every upgrade of its kind
+     the tribe holds; each upgrade hex has one cost, so the rise applies to it. A cost above the
+     resource limit can never be held and is `cannot_pay` (W3.4).
+  5. **The game driver** (protected, WF-04): step `forage` (`at`, `make_room`), and `given` and
+     `then` tribes `upgrades` (`GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`,
+     `GAME_DRIVER.ts`, `GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`,
+     `tribesForThen.ts`). Its test `createHarnessSetup.test.ts` used `forage` as its example of
+     a step no driver handles; it now uses `receive_spirit_guidance`, with the same assertion.
+- **Where:** `src/rules/forageHex.ts`, `forageHexForTribe.ts`, `forageEffectOf.ts`,
+  `gainFood.ts`, `gainHealth.ts`, `isConnectedToLeader.ts`, `tapUnit.ts`; `tools/harness/`;
+  phase 05 Progress item 2.1.

@@ -20,6 +20,7 @@ export const GAME_DRIVER: ScenarioDriver = {
     "scout",
     "create",
     "train",
+    "forage",
     "influence_to_craft",
     "spend_experience",
     "clear_marks",
