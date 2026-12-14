@@ -6,4 +6,5 @@ export type UnitView = {
   readonly at: HexKey;
   readonly movesUsed: number;
   readonly isTapped: boolean;
+  readonly isNew: boolean;
 };

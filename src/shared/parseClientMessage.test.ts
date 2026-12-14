@@ -23,6 +23,59 @@ describe("parseClientMessage", () => {
     expect(scouts.map(parse)).toEqual(scouts.map((value) => ({ ok: true, value })));
   });
 
+  it("reads a create and a train", () => {
+    const messages = [
+      { ...ACTION_ENVELOPE, type: "create", parents: ["0,0", "1,0"], at: "1,-1" },
+      { ...ACTION_ENVELOPE, type: "train", at: "0,0" },
+    ];
+    expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
+  });
+
+  it("reads a forage with and without a resource to give up", () => {
+    const messages = [
+      { ...ACTION_ENVELOPE, type: "forage", at: "0,0" },
+      { ...ACTION_ENVELOPE, type: "forage", at: "0,0", makeRoom: "Skill" },
+    ];
+    expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
+  });
+
+  it("reads an exhaust and a recover of a hex", () => {
+    const messages = [
+      { ...ACTION_ENVELOPE, type: "exhaust", at: "1,0" },
+      { ...ACTION_ENVELOPE, type: "recover", at: "1,0" },
+    ];
+    expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
+  });
+
+  it("reads a trade with another seat", () => {
+    const message = { ...ACTION_ENVELOPE, type: "trade", with: 2, gain: "Food" };
+    expect(parse(message)).toEqual({ ok: true, value: message });
+  });
+
+  it("reads a hunt on a hex", () => {
+    const message = { ...ACTION_ENVELOPE, type: "hunt", at: "1,0" };
+    expect(parse(message)).toEqual({ ok: true, value: message });
+  });
+
+  it("reads an attack with and without a resource to give up", () => {
+    const messages = [
+      { ...ACTION_ENVELOPE, type: "attack", from: "0,0", to: "1,0" },
+      { ...ACTION_ENVELOPE, type: "attack", from: "0,0", to: "1,0", makeRoom: "Skill" },
+    ];
+    expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
+  });
+
+  it("rejects a create without exactly two parents as malformed", () => {
+    const create = { ...ACTION_ENVELOPE, type: "create", at: "1,-1" };
+    expect([
+      parse({ ...create, parents: ["0,0"] }),
+      parse({ ...create, parents: ["0,0", "1,0", "2,0"] }),
+    ]).toEqual([
+      { ok: false, error: "malformed_message" },
+      { ok: false, error: "malformed_message" },
+    ]);
+  });
+
   it("rejects a scout that turns up no hex or too many hexes as malformed", () => {
     const scout = { ...ACTION_ENVELOPE, type: "scout", unit: "0,0" };
     const tooMany = ["1,0", "2,0", "3,0", "4,0", "5,0", "6,0", "7,0"];

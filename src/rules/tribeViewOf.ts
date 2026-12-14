@@ -6,11 +6,12 @@ import { upkeepLevelOf } from "./upkeepLevelOf";
 export function tribeViewOf(tribe: Tribe): TribeView {
   return {
     seat: tribe.seat,
-    units: tribe.units.map(({ kind, at, movesUsed, isTapped }) => ({
+    units: tribe.units.map(({ kind, at, movesUsed, isTapped, isNew }) => ({
       kind,
       at,
       movesUsed,
       isTapped,
+      isNew,
     })),
     food: tribe.food,
     foodLimit: tribe.foodLimit,
@@ -25,6 +26,7 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     unspentInfluence: tribe.unspentInfluence,
     strength: tribe.strength,
     strengthInEffect: tribe.strengthInEffect,
+    upgrades: { ...tribe.upgrades },
     upkeepLevel: upkeepLevelOf(tribe),
     upkeepCost: upkeepCostOf(tribe),
     experience: tribe.experience,
@@ -36,5 +38,6 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     homeTerrain: tribe.homeTerrain,
     cards: tribe.cards.map(({ card, discovered }) => ({ card, discovered: [...discovered] })),
     unlocked: [...tribe.unlocked],
+    tradedWith: [...tribe.tradedWith],
   };
 }

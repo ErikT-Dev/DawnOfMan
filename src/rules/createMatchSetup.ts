@@ -17,8 +17,9 @@ function startingTribe(seat: Seat, startHexes: StartHexes): Tribe {
     at,
     movesUsed: 0,
     isTapped: false,
+    isNew: false,
   }));
-  const actionCount = actionCountOf({ units });
+  const actionCount = actionCountOf({ units, upgrades: TRIBE_START.upgrades });
   return { ...TRIBE_START, seat, units, actionCount, action: actionCount };
 }
 
@@ -31,7 +32,7 @@ export function createMatchSetup(players: PlayerCount, seed: number): MatchStart
     return startHexes === undefined ? [] : [startingTribe(seat, startHexes)];
   });
   return {
-    state: { round: 1, turn: 1, hexes: island.hexes, tribes, ...dealCards(rng), waitingChoice: null, endOfTurnStepsLeft: null },
+    state: { round: 1, turn: 1, hexes: island.hexes, tribes, ...dealCards(rng), waitingChoice: null, queuedChoices: [], attackAwaitingEscape: null, endOfTurnStepsLeft: null },
     turnOrder,
   };
 }

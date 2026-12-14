@@ -1,4 +1,8 @@
+import { AT_ONLY_INTENT_TYPES } from "../../src/shared/AT_ONLY_INTENT_TYPES.ts";
+import type { AtOnlyIntentType } from "../../src/shared/AtOnlyIntentType.ts";
 import { PROTOCOL_VERSION } from "../../src/shared/PROTOCOL_VERSION.ts";
+import { TYPE_ONLY_INTENT_TYPES } from "../../src/shared/TYPE_ONLY_INTENT_TYPES.ts";
+import type { TypeOnlyIntentType } from "../../src/shared/TypeOnlyIntentType.ts";
 import type { GameStep } from "./GameStep.ts";
 import type { MessageSender } from "./MessageSender.ts";
 
@@ -8,25 +12,51 @@ const PROTOCOL_VERSIONS = {
   unknown: PROTOCOL_VERSION + 1000,
 } as const;
 
+function isAtOnlyStep(action: GameStep["action"]): action is AtOnlyIntentType {
+  return AT_ONLY_INTENT_TYPES.some((type) => type === action);
+}
+
+function isTypeOnlyStep(action: GameStep["action"]): action is TypeOnlyIntentType {
+  return TYPE_ONLY_INTENT_TYPES.some((type) => type === action);
+}
+
+function isChoiceStep(action: GameStep["action"]): action is "make_room" | "escape" {
+  return action === "make_room" || action === "escape";
+}
+
+function choiceFieldsOf(step: GameStep): Readonly<Record<string, unknown>> {
+  return step.action === "escape" ? { path: step.path } : { makeRoom: step.make_room };
+}
+
 function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<string, unknown>> {
   const stateVersion =
     step.state_version === "old" ? sender.stateVersion - 1 : sender.stateVersion;
   const envelope = { actionId: sender.actionId, stateVersion };
-  switch (step.action) {
+  const { action } = step;
+  if (isAtOnlyStep(action)) {
+    return { ...envelope, at: step.at };
+  }
+  if (isTypeOnlyStep(action)) {
+    return envelope;
+  }
+  if (isChoiceStep(action)) {
+    return { ...envelope, ...choiceFieldsOf(step) };
+  }
+  switch (action) {
     case "move":
       return { ...envelope, from: step.from, to: step.to };
     case "scout":
       return { ...envelope, unit: step.unit, reveal: step.reveal, moveTo: step.move_to };
+    case "create":
+      return { ...envelope, parents: step.parents, at: step.at };
+    case "attack":
+      return { ...envelope, from: step.from, to: step.to, makeRoom: step.make_room };
+    case "trade":
+      return { ...envelope, with: step.with, gain: step.gain };
+    case "forage":
+      return { ...envelope, at: step.at, makeRoom: step.make_room };
     case "spend_experience":
       return { ...envelope, box: step.box, makeRoom: step.make_room };
-    case "make_room":
-      return { ...envelope, makeRoom: step.make_room };
-    case "lose_unit":
-      return { ...envelope, at: step.at };
-    case "influence_to_craft":
-    case "clear_marks":
-    case "end_turn":
-      return envelope;
     case "resync":
       return {};
   }

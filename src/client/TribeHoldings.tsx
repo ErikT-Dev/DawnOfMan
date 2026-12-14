@@ -3,7 +3,7 @@ import { RESOURCES } from "../shared/RESOURCES";
 import type { PlayerView } from "../shared/PlayerView";
 import type { TribeView } from "../shared/TribeView";
 import styles from "./GameScreen.module.css";
-import { hexNameAt } from "./hexNameAt";
+import { unitText } from "./unitText";
 
 type Props = {
   readonly view: PlayerView;
@@ -33,10 +33,7 @@ export function TribeHoldings({ view, tribe }: Props): ReactElement {
       <h4 className={styles["panelHeading"]}>Units</h4>
       <ul className={styles["boardList"]} aria-label="Units">
         {tribe.units.map((unit, index) => (
-          <li key={`${String(index)}-${unit.at}`}>
-            {unit.kind} on {hexNameAt(view, unit.at)}
-            {unit.isTapped ? ", tapped" : ""}
-          </li>
+          <li key={`${String(index)}-${unit.at}`}>{unitText(view, unit)}</li>
         ))}
       </ul>
       <h4 className={styles["panelHeading"]}>Cards held</h4>

@@ -29,7 +29,12 @@ export function BoardActions({ tribe, onSend }: Props): ReactElement {
       >
         Turn 1 Influence into craft
       </button>
-      <GiveUpChoice held={held} giveUp={giveUp} onChoose={setChosenGiveUp} />
+      <GiveUpChoice
+        label="Give up when the pool is full"
+        held={held}
+        giveUp={giveUp}
+        onChoose={setChosenGiveUp}
+      />
       <ul className={styles["choices"]} aria-label="Experience boxes">
         {EXPERIENCE_BOXES.map((box) => (
           <li key={box}>

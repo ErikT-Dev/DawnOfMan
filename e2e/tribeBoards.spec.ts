@@ -1,60 +1,14 @@
-import { AxeBuilder } from "@axe-core/playwright";
-import { expect, type Page, type TestInfo } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
-import { hasHorizontalScrolling } from "./hasHorizontalScrolling";
-import { screenshot } from "./screenshot";
+import { checkScreen } from "./checkScreen";
+import { endTurn } from "./endTurn";
+import { inTurnOrder } from "./inTurnOrder";
+import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
+import { startMatch } from "./startMatch";
 import { test } from "./test";
 
 const END_TURNS_UNTIL_HEALTH_IS_0 = 3;
-
-type Player = {
-  readonly page: Page;
-  readonly username: string;
-};
-
-async function expectAccessible(page: Page): Promise<void> {
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
-}
-
-function playerOn(page: Page, name: string): Player {
-  return { page, username: `${name}-${Math.random().toString(36).slice(2, 8)}` };
-}
-
-async function startMatch(first: Player, second: Player): Promise<void> {
-  await first.page.goto("/");
-  await first.page.getByRole("textbox", { name: "Username" }).fill(first.username);
-  await first.page.getByRole("button", { name: "Create room" }).click();
-  const code = (await first.page.getByRole("definition").innerText()).trim();
-  await second.page.goto("/");
-  await second.page.getByRole("textbox", { name: "Username" }).fill(second.username);
-  await second.page.getByRole("textbox", { name: "Room code" }).fill(code);
-  await second.page.getByRole("button", { name: "Join room" }).click();
-  for (const { page } of [first, second]) {
-    await page.getByRole("button", { name: "Accept" }).click();
-  }
-  for (const { page } of [first, second]) {
-    await expect(page.getByRole("heading", { name: "Round 1" })).toBeVisible();
-  }
-}
-
-async function inTurnOrder(ann: Player, bob: Player): Promise<readonly [Player, Player]> {
-  await expect(ann.page.getByText(/^(Your turn|.+'s turn)$/u)).toBeVisible();
-  const isAnnFirst = await ann.page.getByText("Your turn").isVisible();
-  return isAnnFirst ? [ann, bob] : [bob, ann];
-}
-
-async function endTurn(player: Player, next: Player): Promise<void> {
-  await player.page.getByRole("button", { name: "End turn" }).click();
-  await expect(next.page.getByText("Your turn")).toBeVisible();
-}
-
-async function checkScreen(page: Page, testInfo: TestInfo, name: string): Promise<void> {
-  expect(await hasHorizontalScrolling(page)).toBe(false);
-  await expectAccessible(page);
-  await screenshot(page, testInfo, name);
-}
 
 function tracksOf(page: Page, boardName: string): ReturnType<Page["getByLabel"]> {
   return page.getByRole("region", { name: boardName }).getByLabel("Tracks");

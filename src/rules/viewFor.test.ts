@@ -54,15 +54,15 @@ describe("viewFor", () => {
     expect(viewFor(STATE, 1, 0).tribes).toEqual(expected);
     expect(viewFor(STATE, 2, 0).tribes).toEqual(expected);
     expect(viewFor(STATE, 2, 0).tribes[0]?.units).toEqual([
-      { kind: "Human", at: "0,0", movesUsed: 1, isTapped: false },
+      { kind: "Human", at: "0,0", movesUsed: 1, isTapped: false, isNew: false },
     ]);
   });
 
-  it("shows face-up hexes with their number, land and forage type and face-down hexes only by place", () => {
+  it("shows face-up hexes with their number, land, forage and extra type and printed effect and face-down hexes only by place", () => {
     expect(viewFor(STATE, 2, 0).hexes).toEqual([
-      { kind: "face_up", at: "0,0", hex: 2, land: "Forest", forage: "Food" },
+      { kind: "face_up", at: "0,0", hex: 2, land: "Forest", forage: "Food", extra: "Mushrooms", effect: { Food: 3 }, exhaustedBy: null, isRecovered: false },
       { kind: "face_down", at: "1,0" },
-      { kind: "face_up", at: "3,0", hex: 4, land: "Wetlands", forage: "Food" },
+      { kind: "face_up", at: "3,0", hex: 4, land: "Wetlands", forage: "Food", extra: "Berries", effect: { Food: 3 }, exhaustedBy: null, isRecovered: false },
     ]);
   });
 

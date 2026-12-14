@@ -20,6 +20,7 @@ import type { SimulatedStep } from "./SimulatedStep.ts";
 import type { SimulatedStepKind } from "./SimulatedStepKind.ts";
 import type { SimulationOptions } from "./SimulationOptions.ts";
 import type { SimulationRun } from "./SimulationRun.ts";
+import { tallyAcceptedAction } from "./tallyAcceptedAction.ts";
 import { startSimulationRun } from "./startSimulationRun.ts";
 
 type Delivery = {
@@ -67,6 +68,10 @@ function sendStep(run: SimulationRun, step: SimulatedStep): RoomMessageOutcome {
     run.rejected += outcome.reply.type === "rejected" ? 1 : 0;
     return outcome;
   }
+  run.tally = tallyAcceptedAction(run.tally, outcome.accepted.action, {
+    before: run.memory.room.state,
+    after: outcome.room.state,
+  });
   run.memory = { room: outcome.room, actionCount: run.memory.actionCount + 1 };
   const rows = saveAcceptedAction(run.storage.sql, run.memory, outcome.accepted);
   run.actionMilliseconds.push(performance.now() - startedAt);
@@ -80,7 +85,7 @@ function playStep(run: SimulationRun, rng: Rng): ReadonlyArray<InvariantFinding>
   const before = run.memory.room;
   const step = buildSimulatedStep(
     {
-      turn: before.state.turn,
+      actingSeat: before.state.waitingChoice?.by ?? before.state.turn,
       seats: before.players.map(({ seat }) => seat),
       heldViews: run.heldViews,
       lastActionMessages: run.lastActionMessages,
@@ -104,7 +109,9 @@ function playStep(run: SimulationRun, rng: Rng): ReadonlyArray<InvariantFinding>
     ...findStateProblems(outcome.room.state),
     ...findStepProblems(before, outcome.room, outcome.accepted !== null),
     ...findViewProblems(outcome.room, run.heldViews),
-    ...(outcome.accepted === null ? [] : findSaveProblems(run.storage.sql, outcome.room)),
+    ...(outcome.accepted === null
+      ? []
+      : findSaveProblems(run.storage.sql, outcome.room, run.options.start)),
   ];
 }
 
@@ -143,5 +150,6 @@ export function simulateMatch(options: SimulationOptions): SimulatedMatch {
     largestStateRowBytes: run.largestStateRowBytes,
     savedMatchBytes,
     actionMilliseconds: run.actionMilliseconds,
+    tally: run.tally,
   };
 }

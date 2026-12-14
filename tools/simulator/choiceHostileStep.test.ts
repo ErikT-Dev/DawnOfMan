@@ -54,7 +54,7 @@ function reasonOf(state: GameState, kind: ChoiceStepKind): string {
   );
   const step = buildSimulatedStep(
     {
-      turn: state.turn,
+      actingSeat: state.waitingChoice?.by ?? state.turn,
       seats: room.players.map(({ seat }) => seat),
       heldViews: new Map(
         room.players.map((player) => [player.seat, viewMessageFor(state, player).view]),
@@ -78,7 +78,16 @@ describe("the simulator's hostile steps on the tribe's board and its choices", (
       reasonOf(state, "make_room_not_held"),
       reasonOf(state, "lose_unit_by_other_seat"),
       reasonOf(state, "lose_unit_without_unit"),
-    ]).toEqual(["box_marked", "invalid_choice", "not_your_turn", "invalid_choice"]);
+      reasonOf(state, "escape_by_other_seat"),
+      reasonOf(state, "escape_off_path"),
+    ]).toEqual([
+      "box_marked",
+      "invalid_choice",
+      "not_your_turn",
+      "invalid_choice",
+      "not_your_turn",
+      "invalid_choice",
+    ]);
   });
 
   it("are rejected while the player chooses a unit to lose", () => {
@@ -88,6 +97,21 @@ describe("the simulator's hostile steps on the tribe's board and its choices", (
       reasonOf(state, "lose_unit_by_other_seat"),
       reasonOf(state, "lose_unit_without_unit"),
     ]).toEqual(["invalid_choice", "not_your_turn", "no_such_unit"]);
+  });
+
+  it("are rejected while the attacked player chooses an escape", () => {
+    const state = {
+      ...stateWith({ kind: "escape", by: 1, at: "1,0", paths: [["0,1"], ["1,-1"]] }),
+      attackAwaitingEscape: {
+        attack: { type: "attack", by: 2, from: "2,0", to: "1,0" },
+        attackedSeat: 1,
+        isUnitLossDue: false,
+      },
+    } as const;
+    expect([reasonOf(state, "escape_by_other_seat"), reasonOf(state, "escape_off_path")]).toEqual([
+      "not_your_turn",
+      "invalid_choice",
+    ]);
   });
 
   it("give up a resource not held while a gain waits for room", () => {

@@ -1,4 +1,5 @@
 import type { TribeView } from "../shared/TribeView";
+import { UPGRADE_KINDS } from "../shared/UPGRADE_KINDS";
 import { UPKEEP_PAYMENTS } from "../shared/UPKEEP_PAYMENTS";
 
 type BoardRow = readonly [name: string, value: string];
@@ -18,6 +19,13 @@ function upkeepCostText(tribe: TribeView): string {
   return listOrNone(parts, "Nothing");
 }
 
+function upgradesText(tribe: TribeView): string {
+  const parts = UPGRADE_KINDS.filter((kind) => tribe.upgrades[kind] > 0).map(
+    (kind) => `${String(tribe.upgrades[kind])} ${kind}`,
+  );
+  return listOrNone(parts, "None");
+}
+
 export function tribeBoardRows(tribe: TribeView): ReadonlyArray<BoardRow> {
   return [
     ["Victory points", String(tribe.victoryPoints)],
@@ -28,6 +36,7 @@ export function tribeBoardRows(tribe: TribeView): ReadonlyArray<BoardRow> {
     ["Influence unspent", String(tribe.unspentInfluence)],
     ["Strength", String(tribe.strength)],
     ["Strength in effect", String(tribe.strengthInEffect)],
+    ["Hex upgrades", upgradesText(tribe)],
     ["Upkeep level", String(tribe.upkeepLevel)],
     ["Upkeep cost", upkeepCostText(tribe)],
     ["Experience", String(tribe.experience)],

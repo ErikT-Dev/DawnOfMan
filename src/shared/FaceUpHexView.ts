@@ -1,6 +1,9 @@
+import type { ExtraType } from "./ExtraType";
 import type { ForageType } from "./ForageType";
+import type { HexEffect } from "./HexEffect";
 import type { HexKey } from "./HexKey";
 import type { LandType } from "./LandType";
+import type { Seat } from "./Seat";
 
 export type FaceUpHexView = {
   readonly kind: "face_up";
@@ -8,4 +11,8 @@ export type FaceUpHexView = {
   readonly hex: number;
   readonly land: LandType;
   readonly forage: ForageType;
+  readonly extra: ExtraType;
+  readonly effect: HexEffect;
+  readonly exhaustedBy: Seat | null;
+  readonly isRecovered: boolean;
 };

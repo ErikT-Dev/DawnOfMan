@@ -57,6 +57,18 @@ function choiceText(view: PlayerView, choice: WaitingChoice): ChoiceText {
           intent: { type: "lose_unit", at: unit.at },
         })),
       };
+    case "escape":
+      return {
+        heading: "Choose where your unit escapes",
+        explanation:
+          "Your unit was attacked and its straight line away is blocked. Choose its escape.",
+        listName: "Escapes",
+        buttons: choice.paths.map((path) => ({
+          key: path.join(" "),
+          label: `Escape through ${path.map((at) => hexNameAt(view, at)).join(" to ")}`,
+          intent: { type: "escape", path },
+        })),
+      };
     default: {
       const unhandled: never = choice;
       throw new Error(`Unhandled waiting choice ${JSON.stringify(unhandled)}`);

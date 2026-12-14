@@ -94,7 +94,7 @@ function laidFaceDown(
       );
       return hexes.flatMap((data, index) => {
         const at = places[index];
-        return at === undefined ? [] : [{ ...data, at, isFaceUp: faceUp.includes(at) }];
+        return at === undefined ? [] : [{ ...data, at, isFaceUp: faceUp.includes(at), exhaustedBy: null, isRecovered: false }];
       });
     });
   return [...laid].sort((first, second) => first.hex - second.hex);

@@ -4,10 +4,12 @@ import { PLAYER_COUNTS } from "../../src/rules/PLAYER_COUNTS.ts";
 import { EVENT_CARDS } from "../../src/shared/EVENT_CARDS.ts";
 import { EXPERIENCE_BOXES } from "../../src/shared/EXPERIENCE_BOXES.ts";
 import { HEX_KEY_SCHEMA } from "../../src/shared/HEX_KEY_SCHEMA.ts";
+import { LAND_TYPES } from "../../src/shared/LAND_TYPES.ts";
 import { LOCKED_PARTS } from "../../src/shared/LOCKED_PARTS.ts";
 import { RESOURCES } from "../../src/shared/RESOURCES.ts";
 import { SEATS } from "../../src/shared/SEATS.ts";
 import { UNIT_KINDS } from "../../src/shared/UNIT_KINDS.ts";
+import { UPGRADE_KINDS } from "../../src/shared/UPGRADE_KINDS.ts";
 
 const SEAT_KEY_SCHEMA = v.picklist(["1", "2", "3", "4"]);
 const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
@@ -34,6 +36,8 @@ const TRIBE_FIELD_NAMES: Readonly<Record<string, string>> = {
   resource_limit: "resourceLimit",
   victory_points: "victoryPoints",
   marked_boxes: "markedBoxes",
+  home_terrain: "homeTerrain",
+  traded_with: "tradedWith",
 };
 
 const GIVEN_TRIBE_FIELDS_SCHEMA = v.object({
@@ -52,12 +56,16 @@ const GIVEN_TRIBE_FIELDS_SCHEMA = v.object({
   craft: OPTIONAL_COUNT,
   victoryPoints: OPTIONAL_COUNT,
   age: OPTIONAL_COUNT,
+  homeTerrain: v.exactOptional(v.picklist(LAND_TYPES)),
   cards: v.exactOptional(
     v.array(
       v.object({ card: v.pipe(COUNT_SCHEMA, v.minValue(1)), discovered: v.array(v.string()) }),
     ),
   ),
+  complete: v.exactOptional(v.array(v.pipe(COUNT_SCHEMA, v.minValue(1)))),
   unlocked: v.exactOptional(v.array(v.picklist(LOCKED_PARTS))),
+  upgrades: v.exactOptional(v.record(v.picklist(UPGRADE_KINDS), COUNT_SCHEMA)),
+  tradedWith: v.exactOptional(v.array(v.picklist(SEATS))),
 });
 
 const GIVEN_TRIBE_SCHEMA = v.pipe(
@@ -71,11 +79,19 @@ const GIVEN_TRIBE_SCHEMA = v.pipe(
 );
 
 const GIVEN_HEX_SCHEMA = v.pipe(
-  v.object({ at: HEX_KEY_SCHEMA, hex: v.number(), face_down: v.optional(v.boolean()) }),
-  v.transform(({ at, hex, face_down: isFaceDown }) => ({
+  v.object({
+    at: HEX_KEY_SCHEMA,
+    hex: v.number(),
+    face_down: v.optional(v.boolean()),
+    exhausted_by: v.optional(v.picklist(SEATS)),
+    recovered: v.optional(v.boolean()),
+  }),
+  v.transform(({ at, hex, face_down: isFaceDown, exhausted_by: exhaustedBy, recovered: isRecovered }) => ({
     at,
     hex,
     ...(isFaceDown === undefined ? {} : { faceDown: isFaceDown }),
+    ...(exhaustedBy === undefined ? {} : { exhaustedBy }),
+    ...(isRecovered === undefined ? {} : { isRecovered }),
   })),
 );
 

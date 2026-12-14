@@ -9,7 +9,13 @@ export function sampleTribe(
 ): TribeView {
   return {
     seat,
-    units: unitPlaces.map((at) => ({ kind: "Human", at, movesUsed: 0, isTapped: false })),
+    units: unitPlaces.map((at) => ({
+      kind: "Human",
+      at,
+      movesUsed: 0,
+      isTapped: false,
+      isNew: false,
+    })),
     actionCount: 2,
     action: 2,
     influenceCount: 1,
@@ -36,12 +42,14 @@ export function sampleTribe(
     craft: 2,
     strength: 0,
     strengthInEffect: 0,
+    upgrades: { Influence: 0, Strength: 0, Action: 0 },
     upkeepLevel: 0,
     upkeepCost: { Food: 0, Culture: 0, Opportunity: 0 },
     victoryPoints: 0,
     age: 0,
     exhaustionCounters: 3,
     homeTerrain: null,
+    tradedWith: [],
     ...overrides,
   };
 }

@@ -5,6 +5,7 @@ import type { LockedPart } from "./LockedPart";
 import type { ResourcePool } from "./ResourcePool";
 import type { Seat } from "./Seat";
 import type { UnitView } from "./UnitView";
+import type { Upgrades } from "./Upgrades";
 import type { UpkeepCost } from "./UpkeepCost";
 
 export type TribeView = {
@@ -23,6 +24,7 @@ export type TribeView = {
   readonly unspentInfluence: number;
   readonly strength: number;
   readonly strengthInEffect: number;
+  readonly upgrades: Upgrades;
   readonly upkeepLevel: number;
   readonly upkeepCost: UpkeepCost;
   readonly experience: number;
@@ -34,4 +36,5 @@ export type TribeView = {
   readonly homeTerrain: LandType | null;
   readonly cards: ReadonlyArray<HeldCard>;
   readonly unlocked: ReadonlyArray<LockedPart>;
+  readonly tradedWith: ReadonlyArray<Seat>;
 };

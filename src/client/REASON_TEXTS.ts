@@ -17,15 +17,31 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   not_in_room: "You are not in that room.",
   not_your_turn: "It is not your turn.",
   cannot_pay: "Your tribe does not hold enough to pay that cost.",
-  no_such_unit: "None of your units stands there.",
+  no_such_unit: "None of your units of the kind that action needs stands there.",
+  unit_tapped: "That unit is tapped until your next turn.",
+  unit_just_created: "That unit was created this turn: it can move and act from your next turn.",
+  unit_limit:
+    "A tribe has at most 3 Human, 2 Warrior and 1 Leader, never more Warrior than Human, nor more Leader than Warrior.",
+  not_unlocked: "Your tribe has not unlocked that yet.",
   no_move_left: "That unit has used its moves this turn.",
-  not_neighbouring: "A unit moves only to a neighbouring hex.",
-  cannot_enter: "A unit cannot enter that hex.",
+  not_neighbouring:
+    "That hex is too far: a unit moves, scouts and attacks only next to itself, a new Human needs two neighbouring parents and a hex next to one of them, and exhausting or recovering needs a hex connected to one of your units.",
+  cannot_enter:
+    "A unit cannot enter that hex: Mountain Belt never, Sea only once crossing the sea is unlocked, and not from one Waterbody or Mountain hex straight to another.",
   hex_occupied: "Another unit stands on that hex.",
   hex_face_down: "That hex is face down.",
   not_face_down: "Scouting turns up only face-down hexes on the island.",
+  cannot_forage: "That hex cannot be foraged.",
+  cannot_exhaust: "That hex cannot be exhausted.",
+  limit_reached:
+    "That is used up: all of the tribe's exhaustion counters are on the map, or the tribe has traded with that tribe this turn.",
+  out_of_trade_range: "No Human of your tribe is within trade range of a Human of that tribe.",
+  not_a_food_hex: "That needs a food hex.",
+  cannot_hunt: "A Human cannot hunt once its tribe is in age 2.",
+  no_enemy_there: "No unit of another tribe stands on that hex.",
+  strength_too_low: "A unit can attack only a unit whose Strength is lower than its own.",
   invalid_choice:
-    "Scouting turns up a hex next to the unit, then one next to that hex where it can, and the unit moves only onto a hex it turned up.",
+    "That is not one of the choices open: answer a choice of yours that waits first; scouting turns up a hex next to the unit, then one next to that hex, and the unit moves only onto a hex it turned up; an escape takes one of the offered paths; recovering needs a hex with an exhaustion counter; and a trade is with another tribe in the match.",
   box_marked:
     "That experience box is marked until the marks are cleared, and clearing them needs a marked box.",
   pool_full: "Your pool is full. Choose a resource your tribe holds to give up and make room.",

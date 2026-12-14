@@ -1,6 +1,7 @@
 import type { HexKey } from "../shared/HexKey";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
+import { findActingUnit } from "./findActingUnit";
 import { findEntryRejection } from "./findEntryRejection";
 import { gainCraft } from "./gainCraft";
 import type { GameState } from "./GameState";
@@ -41,6 +42,7 @@ function findRevealRejection(state: GameState, scout: ScoutAction): ReasonCode |
 function findMoveToRejection(
   revealed: GameState,
   scout: ScoutAction,
+  tribe: Tribe,
   moveTo: HexKey,
 ): ReasonCode | undefined {
   if (!scout.reveal.includes(moveTo)) {
@@ -49,7 +51,7 @@ function findMoveToRejection(
   if (hexDistance(scout.unit, moveTo) !== 1) {
     return "not_neighbouring";
   }
-  return findEntryRejection(revealed, moveTo);
+  return findEntryRejection(revealed, { tribe, from: scout.unit, to: moveTo });
 }
 
 function canPay(tribe: Tribe): boolean {
@@ -67,7 +69,9 @@ function findScoutRejection(
   unit: Unit,
 ): ReasonCode | undefined {
   const moveToRejection =
-    scout.moveTo === undefined ? undefined : findMoveToRejection(revealed, scout, scout.moveTo);
+    scout.moveTo === undefined
+      ? undefined
+      : findMoveToRejection(revealed, scout, tribe, scout.moveTo);
   if (moveToRejection !== undefined) {
     return moveToRejection;
   }
@@ -95,11 +99,11 @@ function scoutingTribe(tribe: Tribe, scout: ScoutAction): Tribe {
 }
 
 export function scoutHexes(state: GameState, scout: ScoutAction): Result<GameState, ReasonCode> {
-  const tribe = state.tribes.find((candidate) => candidate.seat === scout.by);
-  const unit = tribe?.units.find((candidate) => candidate.at === scout.unit);
-  if (tribe === undefined || unit === undefined) {
-    return { ok: false, error: "no_such_unit" };
+  const acting = findActingUnit(state, scout.by, scout.unit);
+  if (!acting.ok) {
+    return acting;
   }
+  const { tribe, unit } = acting.value;
   const revealRejection = findRevealRejection(state, scout);
   if (revealRejection !== undefined) {
     return { ok: false, error: revealRejection };

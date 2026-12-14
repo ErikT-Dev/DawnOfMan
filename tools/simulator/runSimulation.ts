@@ -8,6 +8,7 @@ import type { SimulationOptions } from "./SimulationOptions.ts";
 import type { SimulationResults } from "./SimulationResults.ts";
 import { simulateMatch } from "./simulateMatch.ts";
 import { simulationReport } from "./simulationReport.ts";
+import { tallyShortfalls } from "./tallyShortfalls.ts";
 
 const BYTES_PER_KB = 1024;
 const BYTES_PER_MB = 1024 * 1024;
@@ -31,6 +32,7 @@ function randomMatches(isPhaseEnd: boolean): ReadonlyArray<PlayedMatch> {
       play({
         seed: countIndex * perCount + index + 1,
         players,
+        start: index % 2 === 0 ? "dealt" : "everything_unlocked",
         maxSteps: SIMULATION_COUNTS.stepsPerMatch,
         acceptedActions: Number.POSITIVE_INFINITY,
         hostileShare: SIMULATION_COUNTS.hostileShare,
@@ -44,6 +46,7 @@ function sessionOptions(shouldCheckInvariants: boolean): SimulationOptions {
   return {
     seed: SIMULATION_COUNTS.sessionSeed,
     players: SIMULATION_COUNTS.sessionPlayers,
+    start: "dealt",
     maxSteps: SIMULATION_COUNTS.sessionAcceptedActions * 2,
     acceptedActions: SIMULATION_COUNTS.sessionAcceptedActions,
     hostileShare: 0,
@@ -122,7 +125,10 @@ export function runSimulation(isPhaseEnd: boolean): SimulationResults {
         value: roundedUp(highestOf(played, ({ match }) => match.savedMatchBytes) / BYTES_PER_MB),
       },
     ],
-    problems: [...sessionShortfall(session), ...(isPhaseEnd ? roundShortfalls(matches) : [])],
+    problems: [
+      ...sessionShortfall(session),
+      ...(isPhaseEnd ? [...roundShortfalls(matches), ...tallyShortfalls(matches)] : []),
+    ],
     reportSection: simulationReport(matches, session),
   };
 }

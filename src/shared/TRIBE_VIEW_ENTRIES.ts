@@ -17,6 +17,7 @@ export const TRIBE_VIEW_ENTRIES = {
       at: HEX_KEY_SCHEMA,
       movesUsed: COUNT_SCHEMA,
       isTapped: v.boolean(),
+      isNew: v.boolean(),
     }),
   ),
   food: COUNT_SCHEMA,
@@ -40,6 +41,7 @@ export const TRIBE_VIEW_ENTRIES = {
   unspentInfluence: COUNT_SCHEMA,
   strength: COUNT_SCHEMA,
   strengthInEffect: COUNT_SCHEMA,
+  upgrades: v.object({ Influence: COUNT_SCHEMA, Strength: COUNT_SCHEMA, Action: COUNT_SCHEMA }),
   upkeepLevel: LEVEL_SCHEMA,
   upkeepCost: v.object({ Food: COUNT_SCHEMA, Culture: COUNT_SCHEMA, Opportunity: COUNT_SCHEMA }),
   experience: COUNT_SCHEMA,
@@ -51,4 +53,5 @@ export const TRIBE_VIEW_ENTRIES = {
   homeTerrain: v.nullable(v.picklist(LAND_TYPES)),
   cards: v.array(v.object({ card: COUNT_SCHEMA, discovered: v.array(v.string()) })),
   unlocked: v.array(v.picklist(LOCKED_PARTS)),
+  tradedWith: v.array(v.picklist(SEATS)),
 };

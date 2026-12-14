@@ -38,7 +38,15 @@ function describeReply(reply: ServerMessage | undefined): unknown {
 }
 
 function mapHexForThen(hex: MapHex): Readonly<Record<string, unknown>> {
-  return { at: hex.at, face_down: !hex.isFaceUp, hex: hex.hex, land: hex.land, forage: hex.forage };
+  return {
+    at: hex.at,
+    face_down: !hex.isFaceUp,
+    hex: hex.hex,
+    land: hex.land,
+    forage: hex.forage,
+    exhausted_by: hex.exhaustedBy ?? "none",
+    recovered: hex.isRecovered,
+  };
 }
 
 function pendingForThen(choice: WaitingChoice | null): unknown {

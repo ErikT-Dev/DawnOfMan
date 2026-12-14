@@ -1,18 +1,36 @@
+import type { AttackIntent } from "./AttackIntent";
 import type { ClearMarksIntent } from "./ClearMarksIntent";
+import type { CreateIntent } from "./CreateIntent";
 import type { EndTurnIntent } from "./EndTurnIntent";
+import type { EscapeIntent } from "./EscapeIntent";
+import type { ExhaustIntent } from "./ExhaustIntent";
+import type { ForageIntent } from "./ForageIntent";
+import type { HuntIntent } from "./HuntIntent";
 import type { InfluenceToCraftIntent } from "./InfluenceToCraftIntent";
 import type { LoseUnitIntent } from "./LoseUnitIntent";
 import type { MakeRoomIntent } from "./MakeRoomIntent";
+import type { RecoverIntent } from "./RecoverIntent";
 import type { MoveIntent } from "./MoveIntent";
 import type { ScoutIntent } from "./ScoutIntent";
 import type { SpendExperienceIntent } from "./SpendExperienceIntent";
+import type { TradeIntent } from "./TradeIntent";
+import type { TrainIntent } from "./TrainIntent";
 
 export type GameIntent =
   | MoveIntent
   | ScoutIntent
+  | CreateIntent
+  | TrainIntent
+  | ForageIntent
+  | ExhaustIntent
+  | RecoverIntent
+  | HuntIntent
+  | AttackIntent
+  | TradeIntent
   | InfluenceToCraftIntent
   | SpendExperienceIntent
   | ClearMarksIntent
   | MakeRoomIntent
   | LoseUnitIntent
+  | EscapeIntent
   | EndTurnIntent;

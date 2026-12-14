@@ -1,15 +1,27 @@
+import type { AtOnlyIntentType } from "../shared/AtOnlyIntentType";
+import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import type { WaitingChoice } from "../shared/WaitingChoice";
+import { answerEscape } from "./answerEscape";
 import { answerLoseUnit } from "./answerLoseUnit";
 import { answerMakeRoom } from "./answerMakeRoom";
+import { attackUnit } from "./attackUnit";
 import { clearMarks } from "./clearMarks";
+import { createHuman } from "./createHuman";
 import { endTurn } from "./endTurn";
+import { exhaustHex } from "./exhaustHex";
 import type { GameAction } from "./GameAction";
+import { forageHex } from "./forageHex";
 import type { GameState } from "./GameState";
+import { huntOnHex } from "./huntOnHex";
 import { moveUnit } from "./moveUnit";
+import { recoverHex } from "./recoverHex";
 import { scoutHexes } from "./scoutHexes";
+import { shareUnlockedPartsOfMeetingTribes } from "./shareUnlockedPartsOfMeetingTribes";
 import { spendExperience } from "./spendExperience";
+import { tradeWithTribe } from "./tradeWithTribe";
+import { trainUnit } from "./trainUnit";
 import { turnInfluenceIntoCraft } from "./turnInfluenceIntoCraft";
 
 function applyWhileChoiceWaits(
@@ -26,31 +38,90 @@ function applyWhileChoiceWaits(
       return action.type === "lose_unit"
         ? answerLoseUnit(state, action)
         : { ok: false, error: "invalid_choice" };
+    case "escape":
+      return action.type === "escape"
+        ? answerEscape(state, choice, action)
+        : { ok: false, error: "invalid_choice" };
   }
 }
 
-export function apply(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
-  if (action.by !== state.turn) {
-    return { ok: false, error: "not_your_turn" };
+function isChoiceAnswer(
+  action: GameAction,
+): action is Extract<GameAction, { readonly type: "make_room" | "escape" }> {
+  return action.type === "make_room" || action.type === "escape";
+}
+
+function withNextQueuedChoice(state: GameState): GameState {
+  const [nextChoice, ...laterChoices] = state.queuedChoices;
+  return state.waitingChoice === null && nextChoice !== undefined
+    ? { ...state, waitingChoice: nextChoice, queuedChoices: laterChoices }
+    : state;
+}
+
+function applyAtOnlyAction(
+  state: GameState,
+  action: Extract<GameAction, { readonly type: AtOnlyIntentType }>,
+): Result<GameState, ReasonCode> {
+  switch (action.type) {
+    case "train":
+      return trainUnit(state, action);
+    case "exhaust":
+      return exhaustHex(state, action);
+    case "recover":
+      return recoverHex(state, action);
+    case "hunt":
+      return huntOnHex(state, action);
+    case "lose_unit":
+      return { ok: false, error: "invalid_choice" };
   }
-  if (state.waitingChoice !== null) {
-    return applyWhileChoiceWaits(state, state.waitingChoice, action);
+}
+
+function applyAction(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
+  if (isAtOnlyIntent(action)) {
+    return applyAtOnlyAction(state, action);
+  }
+  if (isChoiceAnswer(action)) {
+    return { ok: false, error: "invalid_choice" };
   }
   switch (action.type) {
     case "move":
       return moveUnit(state, action);
     case "scout":
       return scoutHexes(state, action);
+    case "create":
+      return createHuman(state, action);
+    case "forage":
+      return forageHex(state, action);
+    case "attack":
+      return attackUnit(state, action);
+    case "trade":
+      return tradeWithTribe(state, action);
     case "influence_to_craft":
       return turnInfluenceIntoCraft(state, action);
     case "spend_experience":
       return spendExperience(state, action);
     case "clear_marks":
       return clearMarks(state, action);
-    case "make_room":
-    case "lose_unit":
-      return { ok: false, error: "invalid_choice" };
     case "end_turn":
       return { ok: true, value: endTurn(state) };
   }
+}
+
+function applyActionOrAnswer(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
+  const choice = state.waitingChoice;
+  if (action.by !== (choice === null ? state.turn : choice.by)) {
+    return { ok: false, error: "not_your_turn" };
+  }
+  if (choice === null) {
+    return applyAction(state, action);
+  }
+  const answered = applyWhileChoiceWaits(state, choice, action);
+  return answered.ok ? { ok: true, value: withNextQueuedChoice(answered.value) } : answered;
+}
+
+export function apply(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
+  const applied = applyActionOrAnswer(state, action);
+  return applied.ok
+    ? { ok: true, value: shareUnlockedPartsOfMeetingTribes(applied.value) }
+    : applied;
 }

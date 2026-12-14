@@ -11,9 +11,39 @@ const VIEW: PlayerView = {
   season: "summer",
   turn: 1,
   hexes: [
-    { kind: "face_up", at: "0,0", hex: 2, land: "Meadows", forage: "Food" },
-    { kind: "face_up", at: "1,0", hex: 3, land: "Forest", forage: "Skill" },
-    { kind: "face_up", at: "5,5", hex: 4, land: "Taiga", forage: "Food" },
+    {
+      kind: "face_up",
+      at: "0,0",
+      hex: 2,
+      land: "Meadows",
+      forage: "Food",
+      extra: "Mushrooms",
+      effect: { Food: 3 },
+      exhaustedBy: null,
+      isRecovered: false,
+    },
+    {
+      kind: "face_up",
+      at: "1,0",
+      hex: 3,
+      land: "Forest",
+      forage: "Skill",
+      extra: "Nuts",
+      effect: { Skill: 1 },
+      exhaustedBy: null,
+      isRecovered: false,
+    },
+    {
+      kind: "face_up",
+      at: "5,5",
+      hex: 4,
+      land: "Taiga",
+      forage: "Food",
+      extra: "Berries",
+      effect: { Food: 3 },
+      exhaustedBy: null,
+      isRecovered: false,
+    },
   ],
   tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, ["5,5"])],
   ...sampleCardsView(),
@@ -35,8 +65,8 @@ function randomOf(values: ReadonlyArray<number>): () => number {
 }
 
 describe("chooseRandomIntent", () => {
-  it("moves one of its own units to a neighbouring hex of the map", () => {
-    expect(chooseRandomIntent(VIEW, randomOf([0, 0.9, 0]))).toEqual({
+  it("moves a unit toward the nearest unit of another tribe", () => {
+    expect(chooseRandomIntent(VIEW, randomOf([0.5, 0.5, 0]))).toEqual({
       type: "move",
       from: "0,0",
       to: "1,0",
@@ -52,33 +82,44 @@ describe("chooseRandomIntent", () => {
     expect(chooseRandomIntent(losing, randomOf([0.9]))).toEqual({ type: "lose_unit", at: "1,0" });
   });
 
-  it("sometimes ends the turn while a unit could still move", () => {
-    expect(chooseRandomIntent(VIEW, randomOf([0, 0.1, 0.9]))).toEqual({ type: "end_turn" });
-  });
-
-  it("ends the turn when its tribe has no Action left", () => {
-    const tired = { ...VIEW, tribes: VIEW.tribes.map((tribe) => ({ ...tribe, action: 0 })) };
-    expect(chooseRandomIntent(tired, randomOf([0.5]))).toEqual({ type: "end_turn" });
-  });
-
-  it("ends the turn when every unit has moved", () => {
-    const moved = {
+  it("escapes along one of the offered paths when its escape choice waits", () => {
+    const escaping: PlayerView = {
       ...VIEW,
-      tribes: VIEW.tribes.map((tribe) => ({
-        ...tribe,
-        units: tribe.units.map((unit) => ({ ...unit, movesUsed: 1 })),
-      })),
+      waitingChoice: {
+        kind: "escape",
+        by: 1,
+        at: "0,0",
+        paths: [
+          ["1,0", "2,0"],
+          ["0,1", "0,2"],
+        ],
+      },
     };
-    expect(chooseRandomIntent(moved, randomOf([0.5]))).toEqual({ type: "end_turn" });
+    expect(chooseRandomIntent(escaping, randomOf([0.9]))).toEqual({
+      type: "escape",
+      path: ["0,1", "0,2"],
+    });
   });
 
-  it("ends the turn when no neighbouring hex is on the map", () => {
-    const alone = { ...VIEW, hexes: VIEW.hexes.filter((hex) => hex.at !== "1,0") };
-    expect(chooseRandomIntent(alone, randomOf([0, 0.9, 0]))).toEqual({ type: "end_turn" });
+  it("sometimes ends the turn while a unit could still act", () => {
+    expect(chooseRandomIntent(VIEW, randomOf([0.05, 0.9]))).toEqual({ type: "end_turn" });
   });
 
-  it("scouts from a unit next to a face-down hex and moves onto the first hex", () => {
-    expect(chooseRandomIntent(UNEXPLORED, randomOf([0, 0.9, 0]))).toEqual({
+  it("ends the turn when its units have nothing left to do", () => {
+    const done: PlayerView = {
+      ...VIEW,
+      tribes: [
+        sampleTribe(1, ["0,0"], {
+          units: [{ kind: "Human", at: "0,0", movesUsed: 1, isTapped: true, isNew: false }],
+        }),
+        sampleTribe(2, ["5,5"]),
+      ],
+    };
+    expect(chooseRandomIntent(done, randomOf([0.5, 0.5]))).toEqual({ type: "end_turn" });
+  });
+
+  it("scouts from a unit next to a face-down hex and moves onto it", () => {
+    expect(chooseRandomIntent(UNEXPLORED, randomOf([0.5, 0.75, 0]))).toEqual({
       type: "scout",
       unit: "0,0",
       reveal: ["1,0"],
@@ -91,19 +132,11 @@ describe("chooseRandomIntent", () => {
       ...UNEXPLORED,
       hexes: [...UNEXPLORED.hexes, { kind: "face_down", at: "2,0" }],
     };
-    expect(chooseRandomIntent(deeper, randomOf([0, 0.9, 0, 0, 0.9, 0.9]))).toEqual({
+    expect(chooseRandomIntent(deeper, randomOf([0.5, 0.75, 0.9]))).toEqual({
       type: "scout",
       unit: "0,0",
       reveal: ["1,0", "2,0"],
     });
-  });
-
-  it("ends the turn when every neighbouring hex is face down and its tribe has no Food", () => {
-    const hungry = {
-      ...UNEXPLORED,
-      tribes: UNEXPLORED.tribes.map((tribe) => ({ ...tribe, food: 0 })),
-    };
-    expect(chooseRandomIntent(hungry, randomOf([0, 0.9, 0]))).toEqual({ type: "end_turn" });
   });
 
   it("gives up one of its held resources when a gain waits for room in its pool", () => {
@@ -127,7 +160,7 @@ describe("chooseRandomIntent", () => {
 
   it("plays on when the waiting choice belongs to another player", () => {
     const waiting: PlayerView = { ...VIEW, waitingChoice: { kind: "lose_unit", by: 2 } };
-    expect(chooseRandomIntent(waiting, randomOf([0, 0.1, 0.9]))).toEqual({ type: "end_turn" });
+    expect(chooseRandomIntent(waiting, randomOf([0.05, 0.9]))).toEqual({ type: "end_turn" });
   });
 
   it("turns Influence into craft before it ends the turn", () => {

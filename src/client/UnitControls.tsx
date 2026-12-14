@@ -1,40 +1,28 @@
 import type { ReactElement } from "react";
+import type { GameIntent } from "../shared/GameIntent";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import controls from "./controls.module.css";
 import styles from "./GameScreen.module.css";
 import { faceDownNeighbours } from "./faceDownNeighbours";
-import { hexNameAt } from "./hexNameAt";
-import { hexNeighbours } from "./hexNeighbours";
+import { faceUpNeighbours } from "./faceUpNeighbours";
 import { myUnits } from "./myUnits";
-import { PLAYER_COLOURS } from "../shared/PLAYER_COLOURS";
-import { unitOnHex } from "./unitOnHex";
+import { placeName } from "./placeName";
+import { SelectedHexPanel } from "./SelectedHexPanel";
+import { UnitActions } from "./UnitActions";
+import { unitText } from "./unitText";
 
 type Props = {
   readonly view: PlayerView;
+  readonly players: ReadonlyArray<string>;
   readonly selected: HexKey | null;
   readonly onChooseHex: (at: HexKey) => void;
-  readonly onMove: (to: HexKey) => void;
+  readonly onSend: (intent: GameIntent) => void;
   readonly onStartScout: () => void;
-  readonly onEndTurn: () => void;
 };
 
-function placeName(view: PlayerView, at: HexKey): string {
-  const occupant = unitOnHex(view, at);
-  const name = hexNameAt(view, at);
-  return occupant === null
-    ? name
-    : `${name}, ${PLAYER_COLOURS[occupant.seat]} ${occupant.unit.kind}`;
-}
-
 export function UnitControls(props: Props): ReactElement {
-  const { view, selected, onChooseHex, onMove, onStartScout, onEndTurn } = props;
-  const neighbours =
-    selected === null
-      ? []
-      : hexNeighbours(selected).filter((at) =>
-          view.hexes.some((hex) => hex.at === at && hex.kind === "face_up"),
-        );
+  const { view, players, selected, onChooseHex, onSend, onStartScout } = props;
   return (
     <div className={styles["controls"]}>
       <h3 className={styles["panelHeading"]}>Your units</h3>
@@ -49,22 +37,23 @@ export function UnitControls(props: Props): ReactElement {
                 onChooseHex(unit.at);
               }}
             >
-              {unit.kind} on {hexNameAt(view, unit.at)}
+              {unitText(view, unit)}
             </button>
           </li>
         ))}
       </ul>
       {selected === null ? null : (
         <>
+          <SelectedHexPanel view={view} at={selected} players={players} />
           <h3 className={styles["panelHeading"]}>Move to</h3>
           <ul className={styles["choices"]} aria-label="Move to">
-            {neighbours.map((at) => (
+            {faceUpNeighbours(view, selected).map((at) => (
               <li key={at}>
                 <button
                   type="button"
                   className={styles["choice"]}
                   onClick={() => {
-                    onMove(at);
+                    onSend({ type: "move", from: selected, to: at });
                   }}
                 >
                   {placeName(view, at)}
@@ -77,9 +66,16 @@ export function UnitControls(props: Props): ReactElement {
               Scout
             </button>
           )}
+          <UnitActions view={view} at={selected} players={players} onSend={onSend} />
         </>
       )}
-      <button type="button" className={controls["button"]} onClick={onEndTurn}>
+      <button
+        type="button"
+        className={controls["button"]}
+        onClick={() => {
+          onSend({ type: "end_turn" });
+        }}
+      >
         End turn
       </button>
     </div>

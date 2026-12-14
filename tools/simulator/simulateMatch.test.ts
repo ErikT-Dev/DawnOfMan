@@ -1,19 +1,25 @@
 import { describe, expect, it } from "vitest";
+import { createStateFromGiven } from "../../src/rules/createStateFromGiven.ts";
 import { describeFailure } from "./describeFailure.ts";
 import { fastestSlowestAction } from "./fastestSlowestAction.ts";
 import { simulateMatch } from "./simulateMatch.ts";
+import { tallyAcceptedAction } from "./tallyAcceptedAction.ts";
+import { tallyShortfalls } from "./tallyShortfalls.ts";
 
 const OPTIONS = {
   seed: 42,
   players: 3,
+  start: "everything_unlocked",
   maxSteps: 60,
   acceptedActions: Number.POSITIVE_INFINITY,
   hostileShare: 0.3,
   shouldCheckInvariants: true,
 } as const;
 
+const TWO_MATCHES_TIMEOUT_MS = 30_000;
+
 describe("simulateMatch", () => {
-  it("plays the same match again from the same seed", () => {
+  it("plays the same match again from the same seed", { timeout: TWO_MATCHES_TIMEOUT_MS }, () => {
     const { actionMilliseconds: firstTimes, ...first } = simulateMatch(OPTIONS);
     const { actionMilliseconds: secondTimes, ...second } = simulateMatch(OPTIONS);
     expect(second).toEqual(first);
@@ -59,5 +65,58 @@ describe("fastestSlowestAction", () => {
       ]),
     ).toBe(2);
     expect(fastestSlowestAction([])).toBe(0);
+  });
+});
+
+describe("the simulator's count of attacks, escapes and trades", () => {
+  const before = createStateFromGiven({
+    hexes: [
+      { at: "0,0", hex: 2 },
+      { at: "1,0", hex: 4 },
+      { at: "2,0", hex: 7 },
+    ],
+    tribes: {
+      1: { units: [{ at: "0,0", kind: "Warrior" }, { at: "-1,0" }] },
+      2: { units: [{ at: "1,0" }, { at: "5,0" }] },
+    },
+  });
+  const attack = { type: "attack", by: 1, from: "0,0", to: "1,0" } as const;
+  const none = { attacks: 0, escapes: 0, trades: 0 };
+
+  it("counts an attack whose attacked unit escapes, and a trade", () => {
+    const escaped = tallyAcceptedAction(none, attack, { before, after: before });
+    const traded = tallyAcceptedAction(
+      escaped,
+      { type: "trade", by: 1, with: 2, gain: "Food" },
+      {
+        before,
+        after: before,
+      },
+    );
+    expect(traded).toEqual({ attacks: 1, escapes: 1, trades: 1 });
+  });
+
+  it("counts an attack whose attacked unit is lost without an escape", () => {
+    const after = {
+      ...before,
+      tribes: before.tribes.map((tribe) =>
+        tribe.seat === 2 ? { ...tribe, units: tribe.units.slice(1) } : tribe,
+      ),
+    };
+    expect(tallyAcceptedAction(none, attack, { before, after })).toEqual({
+      attacks: 1,
+      escapes: 0,
+      trades: 0,
+    });
+  });
+
+  it("names each of attacks, escapes and trades that the matches with every part unlocked lack", () => {
+    const played = { options: OPTIONS, match: simulateMatch({ ...OPTIONS, maxSteps: 0 }) };
+    const dealt = { ...played, options: { ...OPTIONS, start: "dealt" } as const };
+    const traded = { ...played, match: { ...played.match, tally: { ...none, trades: 2 } } };
+    expect(tallyShortfalls([dealt, traded])).toEqual([
+      "the simulated matches with every part unlocked made no attacks",
+      "the simulated matches with every part unlocked made no escapes",
+    ]);
   });
 });

@@ -26,5 +26,9 @@ export function answerWaitingChoice(
       const unit = pickOne(tribe.units, random);
       return unit === undefined ? undefined : { type: "lose_unit", at: unit.at };
     }
+    case "escape": {
+      const path = pickOne(choice.paths, random);
+      return path === undefined ? undefined : { type: "escape", path };
+    }
   }
 }

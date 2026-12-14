@@ -2,7 +2,10 @@ import { apply } from "../rules/apply";
 import type { ActionId } from "../shared/ActionId";
 import type { ActionMessage } from "../shared/ActionMessage";
 import type { GameIntent } from "../shared/GameIntent";
+import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
+import { isTypeOnlyIntent } from "../shared/isTypeOnlyIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
+import type { Resource } from "../shared/Resource";
 import type { Seat } from "../shared/Seat";
 import type { ServerMessage } from "../shared/ServerMessage";
 import { acceptAction } from "./acceptAction";
@@ -25,7 +28,17 @@ function earlierReply(room: RoomMatch, seat: Seat, actionId: ActionId): ServerMe
   return rejected === undefined ? undefined : rejectedMessage(actionId, rejected.reason);
 }
 
+function madeRoomWith(makeRoom: Resource | undefined): { readonly makeRoom?: Resource } {
+  return makeRoom === undefined ? {} : { makeRoom };
+}
+
 function intentOf(message: ActionMessage): GameIntent {
+  if (isAtOnlyIntent(message)) {
+    return { type: message.type, at: message.at };
+  }
+  if (isTypeOnlyIntent(message)) {
+    return { type: message.type };
+  }
   switch (message.type) {
     case "move":
       return { type: "move", from: message.from, to: message.to };
@@ -36,25 +49,36 @@ function intentOf(message: ActionMessage): GameIntent {
         reveal: [...message.reveal],
         ...(message.moveTo === undefined ? {} : { moveTo: message.moveTo }),
       };
-    case "influence_to_craft":
-      return { type: "influence_to_craft" };
+    case "create":
+      return { type: "create", parents: message.parents, at: message.at };
+    case "attack":
+      return {
+        type: "attack",
+        from: message.from,
+        to: message.to,
+        ...madeRoomWith(message.makeRoom),
+      };
+    case "trade":
+      return { type: "trade", with: message.with, gain: message.gain };
+    case "forage":
+      return {
+        type: "forage",
+        at: message.at,
+        ...madeRoomWith(message.makeRoom),
+      };
     case "spend_experience":
       return {
         type: "spend_experience",
         box: message.box,
-        ...(message.makeRoom === undefined ? {} : { makeRoom: message.makeRoom }),
+        ...madeRoomWith(message.makeRoom),
       };
-    case "clear_marks":
-      return { type: "clear_marks" };
     case "make_room":
       return {
         type: "make_room",
-        ...(message.makeRoom === undefined ? {} : { makeRoom: message.makeRoom }),
+        ...madeRoomWith(message.makeRoom),
       };
-    case "lose_unit":
-      return { type: "lose_unit", at: message.at };
-    case "end_turn":
-      return { type: "end_turn" };
+    case "escape":
+      return { type: "escape", path: message.path };
   }
 }
 

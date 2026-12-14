@@ -1,0 +1,1 @@
+export const TRADE_DISTANCE_WITHOUT_RANGE = 1;

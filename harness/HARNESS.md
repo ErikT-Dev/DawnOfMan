@@ -421,7 +421,7 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 | `hex_face_down` | The hex is face down (M3.1). |
 | `not_face_down` | A hex to turn up is already face up (U6.2). |
 | `cannot_forage` | The hex cannot be foraged (W1.6, W4.2, ST3.3). |
-| `cannot_exhaust` | The hex has a settlement (W4.3). |
+| `cannot_exhaust` | The hex has a settlement (W4.3), or already has an exhaustion counter (W4.1). |
 | `not_a_food_hex` | The action needs a food hex (C5.1, ST1.1). |
 | `cannot_hunt` | A [Human] after its tribe entered age 2 (C5.3), or an Inhospitable hex (E1.4). |
 | `not_unlocked` | The part of the game is still locked (AG1.2). |
@@ -432,7 +432,7 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 | `card_not_available` | The card is not in the row, or cannot be stolen (D4.1). |
 | `tech_not_held` | The tech is not on a card the player holds, or is already discovered. |
 | `nothing_to_master` | The tech, card or age needs no mastering, or is already mastered (A2.3). |
-| `limit_reached` | An ability, tradition, spirit guidance, domestication or trade is used up for the turn or the game. |
+| `limit_reached` | An ability, tradition, spirit guidance, domestication or trade is used up for the turn or the game, or the tribe has no exhaustion counter left (W4.1). |
 | `out_of_trade_range` | No [Human] of the two tribes is within trade range (TR1.2, TR1.3). |
 | `cannot_build_here` | The hex breaks ST1.1, W4.2 or ST3.2, or has no settlement to upgrade. |
 | `piece_in_use` | The tribe already has a settlement of that level (ST2.3). |

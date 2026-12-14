@@ -1,4 +1,5 @@
 import type { Resource } from "../shared/Resource";
+import type { UpgradeKind } from "../shared/UpgradeKind";
 import type { GivenUnit } from "./GivenUnit";
 import type { Tribe } from "./Tribe";
 
@@ -8,6 +9,7 @@ export type GivenTribe = Partial<
     | "seat"
     | "units"
     | "resources"
+    | "upgrades"
     | "actionCount"
     | "influenceCount"
     | "strengthInEffect"
@@ -16,4 +18,6 @@ export type GivenTribe = Partial<
 > & {
   readonly units?: ReadonlyArray<GivenUnit>;
   readonly resources?: Readonly<Partial<Record<Resource, number>>>;
+  readonly upgrades?: Readonly<Partial<Record<UpgradeKind, number>>>;
+  readonly complete?: ReadonlyArray<number>;
 };
