@@ -133,6 +133,10 @@ Written by the helpers.
   saying whose choice waits; `cannot_pay`, `box_marked` and `pool_full` reworded. Options:
   buttons disabled from the view; asking for the resource only after a `pool_full` refusal;
   choosing the unit to lose on the map. Shows up in item 7.2.
+- Q58, protected (WF-04), the owner's request: `.github/workflows/check.yml` no longer uploads
+  the screenshots or the harness report to GitHub (the account's artifact storage was full); the
+  failure traces of the browser tests are kept 1 day instead of 3. Screenshots are made locally
+  and committed in `harness/screens/`.
 
 ## Waiting for the owner
 

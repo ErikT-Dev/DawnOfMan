@@ -1794,3 +1794,21 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** phase 04 Progress item 7.2; `src/client/BoardActions.tsx`, `GiveUpChoice.tsx`,
   `TurnControls.tsx`, `WaitingChoiceControls.tsx`, `waitingChoiceNotice.ts`, `REASON_TEXTS.ts`;
   `e2e/tribeBoards.spec.ts`.
+
+## Q58. GitHub artifact uploads in the branch check (phase 04, the coordinator)
+
+- **From:** the owner and the coordinator (2026-12-14), after the finisher's screenshot upload
+  failed with "Artifact storage quota has been hit".
+- **Question:** GitHub's artifact storage is shared by every project on the owner's account
+  (CF-02) and fills quickly. Which uploads does the branch check keep?
+- **Solution (the owner chose to do it in this phase):** the screenshots upload (every push, 7
+  days) and the harness report upload (every push, 3 days) are removed from
+  `.github/workflows/check.yml`. The failure traces upload stays, only on a failed browser test,
+  kept 1 day instead of 3. Screenshots are made locally by the finisher
+  (`npx playwright test e2e/firstPage.spec.ts e2e/firstPath.spec.ts e2e/tribeBoards.spec.ts
+  --workers=2`) and committed in `harness/screens/`; the harness report is made locally by
+  `npm run harness`. Options: keep every upload with shorter retention (still one copy of every
+  screenshot per push); remove the failure traces too (no way left to see why a browser test
+  failed on GitHub).
+- **Where:** `.github/workflows/check.yml` (protected, WF-04); a `core` proposal in
+  `docs/plan/proposed-rules.md` changes the finisher's step 4 in the kit.
