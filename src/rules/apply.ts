@@ -18,6 +18,7 @@ import { huntOnHex } from "./huntOnHex";
 import { moveUnit } from "./moveUnit";
 import { recoverHex } from "./recoverHex";
 import { scoutHexes } from "./scoutHexes";
+import { shareUnlockedPartsOfMeetingTribes } from "./shareUnlockedPartsOfMeetingTribes";
 import { spendExperience } from "./spendExperience";
 import { tradeWithTribe } from "./tradeWithTribe";
 import { trainUnit } from "./trainUnit";
@@ -106,7 +107,7 @@ function applyAction(state: GameState, action: GameAction): Result<GameState, Re
   }
 }
 
-export function apply(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
+function applyActionOrAnswer(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
   const choice = state.waitingChoice;
   if (action.by !== (choice === null ? state.turn : choice.by)) {
     return { ok: false, error: "not_your_turn" };
@@ -116,4 +117,11 @@ export function apply(state: GameState, action: GameAction): Result<GameState, R
   }
   const answered = applyWhileChoiceWaits(state, choice, action);
   return answered.ok ? { ok: true, value: withNextQueuedChoice(answered.value) } : answered;
+}
+
+export function apply(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
+  const applied = applyActionOrAnswer(state, action);
+  return applied.ok
+    ? { ok: true, value: shareUnlockedPartsOfMeetingTribes(applied.value) }
+    : applied;
 }

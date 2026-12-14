@@ -445,11 +445,17 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   range, the tech rewards and their Influence there); `TribeView.tradedWith` lists the seats
   traded with this turn; `REASON_TEXTS` has `out_of_trade_range` and a widened `limit_reached`;
   `pendingIntentText` has `trade`.
-- [ ] **5 Unlocking by meeting** (small). Covers AG1.2 (meeting), M2.3. Scenarios: all of
+- [x] **5 Unlocking by meeting** (small). Covers AG1.2 (meeting), M2.3. Scenarios: all of
   `meeting.yaml` (the escape one needs 3.2, the new [Human] one 1.2). One pure helper run by
   `apply` after every accepted action and answered choice (Q60.10): every two tribes with a unit
   each on neighbouring hexes share their unlocked parts, repeated until nothing changes, kept in
   the order of `LOCKED_PARTS`. Nothing new in the game driver.
+  Done (2026-12-14): all 5 `meeting.yaml` scenarios pass, with no change to the game driver.
+  Differs: nothing. `apply` runs `shareUnlockedPartsOfMeetingTribes` on every accepted action
+  and answered choice (Q60.10); while an escape choice waits, the attacker and the attacked
+  unit stand next to each other and so meet, as they already did before the attack. For later
+  items: `shareUnlockedPartsOfMeetingTribes(state)` is the meeting; unlocking by age and by tech
+  (06) adds to `unlocked`, and the next accepted action shares it with the tribes met.
 - [ ] **6.1 The unit actions on the placeholder screen** (large). Covers UI2.5 and UI2.7 as far
   as the placeholder goes (the design comes in 13). Controls on the selected unit for every
   action the view allows: move (exists), scout (exists), create (choose the second parent and
