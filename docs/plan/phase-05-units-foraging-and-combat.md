@@ -545,7 +545,13 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
 
 #### Finish
 
-Written by the finisher.
+Finisher (2026-12-14):
+- Every required.yaml entry the phase builds carries phase "05" (scenarios, `unit-limits`, `exhaustion-counters-conserved`).
+- Local `npm run check`: green (3.1 minutes; rules coverage branches 92.94%). Local `npm run harness:phase-end`: green (the unlocked matches made attacks, escapes and trades).
+- GitHub run 49320004645 (branch check): browser-tests job passed (the whole suite). The check job FAILED at `npm run test`: `ERROR: Coverage for branches (88.6%) does not meet global threshold (90%)` on GitHub, where all 60 files and 406 tests passed. Locally the same command reports 92.94%. The harness test (`runProjectHarness.test.ts`) passed on GitHub in `npm run check` before the test step. Not a time-out, so not rerun.
+  - F1: branch coverage of `src/rules/` is 88.6% on GitHub against 90% needed (local 92.94%). Lowest files in the GitHub table: `...dExperience.ts` (71.42% branches, lines 21-25,41), `tradeWithTribe.ts` (82.14 stmts, 62.5% branches, lines 30,33,43,53,60), `resolveAttack`-adjacent files are 100%. Find why GitHub and local differ (a seeded or environment-dependent test path; locally unchanged between runs) and add tests for the uncovered branches in the new phase 05 rules files; do not lower the threshold.
+- Screenshots: the branch check uploads none (proposed rule); made locally with `npx playwright test e2e/unitActions.spec.ts e2e/tribeBoards.spec.ts --workers=2` into `harness/screens/`: new `unitActions.spec.ts/` set and regenerated `tribeBoards.spec.ts/` set. The first 1280x720 runs of both specs failed once on the cold start (heading "Round 1" not found); both passed alone at 1280x720 on the second run, and passed on GitHub.
+- `docs/enforcement.md`: no check applies that did not before.
 
 #### Helper log
 
