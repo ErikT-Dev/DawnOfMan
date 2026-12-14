@@ -5,7 +5,7 @@ import { createStateFromGiven } from "./createStateFromGiven";
 import type { GameState } from "./GameState";
 import type { GivenTribe } from "./GivenTribe";
 
-function stateWith(first: GivenTribe): GameState {
+function stateWith(first: GivenTribe, second: GivenTribe = {}): GameState {
   return createStateFromGiven({
     hexes: [
       { at: "0,0", hex: 2 },
@@ -15,7 +15,7 @@ function stateWith(first: GivenTribe): GameState {
     ],
     tribes: {
       1: { units: [{ at: "0,0" }, { at: "-1,0" }], unlocked: ["trade"], ...first },
-      2: { units: [{ at: "1,0" }, { at: "6,0" }] },
+      2: { units: [{ at: "1,0" }, { at: "6,0" }], ...second },
     },
   });
 }
@@ -55,6 +55,15 @@ describe("trading", () => {
 
   it("refuses a trade without an Action to pay", () => {
     expect(tradeWith(stateWith({ action: 0 }), 2)).toEqual({ ok: false, error: "cannot_pay" });
+  });
+
+  it("trades through tapped Humans on both sides, since trading taps no unit", () => {
+    const traded = tradeWith(
+      stateWith({ units: [{ at: "0,0", isTapped: true }] }, { units: [{ at: "1,0", isTapped: true }] }),
+      2,
+    );
+    const trader = traded.ok ? traded.value.tribes.find((tribe) => tribe.seat === 1) : undefined;
+    expect({ ok: traded.ok, tradedWith: trader?.tradedWith }).toEqual({ ok: true, tradedWith: [2] });
   });
 
   it("gives an Action back when the trade gains an Action", () => {
