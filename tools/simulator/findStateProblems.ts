@@ -1,16 +1,21 @@
 import type { GameState } from "../../src/rules/GameState.ts";
 import type { LandType } from "../../src/shared/LandType.ts";
+import type { Tribe } from "../../src/rules/Tribe.ts";
+import { isUnlocked } from "../../src/rules/isUnlocked.ts";
 import { findCardProblems } from "./findCardProblems.ts";
+import { findLimitProblems } from "./findLimitProblems.ts";
 import { findTribeProblems } from "./findTribeProblems.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
-
-const LANDS_WITHOUT_STANDING: ReadonlyArray<LandType> = ["Mountain Belt", "Sea"];
 
 function crowdedHexes(state: GameState): ReadonlyArray<InvariantFinding> {
   const places = state.tribes.flatMap((tribe) => tribe.units.map((unit) => unit.at));
   return places
     .filter((at, index) => places.indexOf(at) !== index)
     .map((at) => ({ id: "one-unit-per-hex", problem: `hex ${at} holds more than one unit` }));
+}
+
+function canStandOn(tribe: Tribe, land: LandType): boolean {
+  return land === "Sea" ? isUnlocked(tribe, "crossing the sea") : land !== "Mountain Belt";
 }
 
 function badStandings(state: GameState): ReadonlyArray<InvariantFinding> {
@@ -21,7 +26,7 @@ function badStandings(state: GameState): ReadonlyArray<InvariantFinding> {
       if (hex === undefined) {
         return [{ id: "units-on-face-up-hexes", problem: `${where} is off the map` }];
       }
-      if (!hex.isFaceUp || LANDS_WITHOUT_STANDING.includes(hex.land)) {
+      if (!hex.isFaceUp || !canStandOn(tribe, hex.land)) {
         const how = hex.isFaceUp ? hex.land : "a face-down hex";
         return [{ id: "units-on-face-up-hexes", problem: `${where} stands on ${how}` }];
       }
@@ -49,5 +54,6 @@ export function findStateProblems(state: GameState): ReadonlyArray<InvariantFind
     ...turnProblems(state),
     ...findCardProblems(state),
     ...findTribeProblems(state),
+    ...findLimitProblems(state),
   ];
 }

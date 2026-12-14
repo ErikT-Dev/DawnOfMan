@@ -9,6 +9,7 @@ import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import { saveNewMatch } from "../../src/server/saveNewMatch.ts";
 import { startRoomMatch } from "../../src/server/startRoomMatch.ts";
 import { viewMessageFor } from "../../src/server/viewMessageFor.ts";
+import { HEX_KEY_SCHEMA } from "../../src/shared/HEX_KEY_SCHEMA.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
 import { createMemoryRoomStorage } from "./createMemoryRoomStorage.ts";
@@ -80,6 +81,44 @@ describe("the simulator's invariant checks", () => {
       "units-on-face-up-hexes",
       "one-turn-at-a-time",
     ]);
+  });
+
+  it("find a tribe over a unit limit, a lost exhaustion counter and a unit on the sea", () => {
+    const overLimit = createStateFromGiven({
+      hexes: [
+        { at: "0,0", hex: 2 },
+        { at: "1,0", hex: 4 },
+        { at: "2,0", hex: 7 },
+        { at: "3,0", hex: 10, exhaustedBy: 1 },
+        { at: "4,0", hex: 81 },
+      ],
+      tribes: {
+        1: {
+          units: ["0,0", "1,0", "2,0", "3,0"].map((at) => ({ at: v.parse(HEX_KEY_SCHEMA, at) })),
+          exhaustionCounters: 3,
+        },
+        2: { units: [{ at: "4,0" }] },
+      },
+    });
+    expect(idsOf(findStateProblems(overLimit))).toEqual([
+      "units-on-face-up-hexes",
+      "unit-limits",
+      "exhaustion-counters-conserved",
+    ]);
+  });
+
+  it("find nothing wrong with a unit on the sea once its tribe may cross it", () => {
+    const sailing = createStateFromGiven({
+      hexes: [
+        { at: "0,0", hex: 2 },
+        { at: "4,0", hex: 81 },
+      ],
+      tribes: {
+        1: { units: [{ at: "0,0" }] },
+        2: { units: [{ at: "4,0" }], unlocked: ["crossing the sea"] },
+      },
+    });
+    expect(findStateProblems(sailing)).toEqual([]);
   });
 
   it("find a unit off the map", () => {
@@ -219,15 +258,15 @@ describe("the simulator's invariant checks", () => {
 
   it("find a saved match that loads or replays into another state", () => {
     const storage = createMemoryRoomStorage();
-    expect(idsOf(findSaveProblems(storage.sql, roomOf(createMatch(2, 1).state)))).toEqual([
+    expect(idsOf(findSaveProblems(storage.sql, roomOf(createMatch(2, 1).state), "dealt"))).toEqual([
       "saved-state-loads",
     ]);
     const accounts = ["a", "b"].map((name) => v.parse(ACCOUNT_ID_SCHEMA, name));
     const { setup, room } = startRoomMatch(accounts, 3);
     saveNewMatch(storage.sql, 3, setup, { game: room.state, players: room.players });
-    expect(findSaveProblems(storage.sql, room)).toEqual([]);
+    expect(findSaveProblems(storage.sql, room, "dealt")).toEqual([]);
     const later = { ...room, state: { ...room.state, round: 4 } };
-    expect(idsOf(findSaveProblems(storage.sql, later))).toEqual([
+    expect(idsOf(findSaveProblems(storage.sql, later, "dealt"))).toEqual([
       "saved-state-loads",
       "replay-is-exact",
     ]);

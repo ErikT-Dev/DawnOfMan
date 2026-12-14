@@ -2,6 +2,7 @@ import type { AccountId } from "../../src/server/AccountId.ts";
 import type { RoomMemory } from "../../src/server/RoomMemory.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
+import type { CombatTally } from "./CombatTally.ts";
 import type { MemoryRoomStorage } from "./MemoryRoomStorage.ts";
 import type { SimulationOptions } from "./SimulationOptions.ts";
 
@@ -15,6 +16,7 @@ export type SimulationRun = {
   readonly actionMilliseconds: Array<number>;
   memory: RoomMemory;
   rejected: number;
+  tally: CombatTally;
   mostRowsWritten: number;
   largestStateRowBytes: number;
 };

@@ -1,11 +1,13 @@
 import * as v from "valibot";
 import { ACCOUNT_ID_SCHEMA } from "../../src/server/ACCOUNT_ID_SCHEMA.ts";
 import type { AccountId } from "../../src/server/AccountId.ts";
+import { createRoomMatch } from "../../src/server/createRoomMatch.ts";
 import { saveNewMatch } from "../../src/server/saveNewMatch.ts";
 import { startRoomMatch } from "../../src/server/startRoomMatch.ts";
 import { createMemoryRoomStorage } from "./createMemoryRoomStorage.ts";
 import type { SimulationOptions } from "./SimulationOptions.ts";
 import type { SimulationRun } from "./SimulationRun.ts";
+import { startStateFor } from "./startStateFor.ts";
 
 function tokenOfPlayer(seed: number, index: number): string {
   return `simulated-token-${String(seed)}-${String(index)}`;
@@ -18,7 +20,11 @@ export function startSimulationRun(options: SimulationOptions): SimulationRun {
   const tokens = new Map<string, AccountId>(
     accounts.map((account, index) => [tokenOfPlayer(options.seed, index), account]),
   );
-  const { setup, room } = startRoomMatch(accounts, options.seed);
+  const { setup } = startRoomMatch(accounts, options.seed);
+  const room = createRoomMatch(
+    startStateFor(options.players, options.seed, options.start),
+    setup.seats,
+  );
   const storage = createMemoryRoomStorage();
   saveNewMatch(storage.sql, options.seed, setup, { game: room.state, players: room.players });
   return {
@@ -31,6 +37,7 @@ export function startSimulationRun(options: SimulationOptions): SimulationRun {
     actionMilliseconds: [],
     memory: { room, actionCount: 0 },
     rejected: 0,
+    tally: { attacks: 0, escapes: 0, trades: 0 },
     mostRowsWritten: 0,
     largestStateRowBytes: storage.stateRowBytes(),
   };

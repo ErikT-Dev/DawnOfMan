@@ -1,5 +1,6 @@
 export const MEASURED_INVARIANTS = [
   "one-unit-per-hex",
+  "unit-limits",
   "units-on-face-up-hexes",
   "face-up-stays-face-up",
   "one-turn-at-a-time",
@@ -15,4 +16,5 @@ export const MEASURED_INVARIANTS = [
   "pool-within-limit",
   "tracks-within-bounds",
   "counts-not-negative",
+  "exhaustion-counters-conserved",
 ] as const;

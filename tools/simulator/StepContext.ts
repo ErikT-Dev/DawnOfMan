@@ -3,7 +3,7 @@ import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
 
 export type StepContext = {
-  readonly turn: Seat;
+  readonly actingSeat: Seat;
   readonly seats: ReadonlyArray<Seat>;
   readonly heldViews: ReadonlyMap<Seat, PlayerView>;
   readonly lastActionMessages: ReadonlyMap<Seat, string>;

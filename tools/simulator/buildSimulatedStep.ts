@@ -21,8 +21,8 @@ function actionStep(context: StepContext, parts: ActionMessageParts, label: stri
 }
 
 function otherSeat(context: StepContext): Seat {
-  const others = context.seats.filter((seat) => seat !== context.turn);
-  return others[Math.floor(context.rng() * others.length)] ?? context.turn;
+  const others = context.seats.filter((seat) => seat !== context.actingSeat);
+  return others[Math.floor(context.rng() * others.length)] ?? context.actingSeat;
 }
 
 function partsFor(context: StepContext, seat: Seat): ActionMessageParts {
@@ -39,7 +39,7 @@ function isChoiceStepKind(kind: SimulatedStepKind): kind is ChoiceStepKind {
 }
 
 function choiceStep(context: StepContext, kind: ChoiceStepKind): SimulatedStep {
-  const turn = partsFor(context, context.turn);
+  const turn = partsFor(context, context.actingSeat);
   return (
     choiceHostileStep(context, kind, turn, partsFor(context, otherSeat(context))) ??
     actionStep(context, turn, "")
@@ -50,7 +50,7 @@ function hostileStep(
   context: StepContext,
   kind: Exclude<SimulatedStepKind, ChoiceStepKind>,
 ): SimulatedStep {
-  const turn = partsFor(context, context.turn);
+  const turn = partsFor(context, context.actingSeat);
   switch (kind) {
     case "out_of_turn":
       return actionStep(context, partsFor(context, otherSeat(context)), " (out of turn)");
@@ -65,19 +65,20 @@ function hostileStep(
         " (wrong protocol)",
       );
     case "repeated_action_id": {
-      const raw = context.lastActionMessages.get(context.turn);
+      const raw = context.lastActionMessages.get(context.actingSeat);
       return raw === undefined
         ? actionStep(context, turn, "")
         : {
-            seat: context.turn,
+            seat: context.actingSeat,
             raw,
-            description: `seat ${String(context.turn)} repeats its last message`,
+            description: `seat ${String(context.actingSeat)} repeats its last message`,
           };
     }
     case "malformed":
-      return { seat: context.turn, raw: "{not json", description: "a malformed message" };
+      return { seat: context.actingSeat, raw: "{not json", description: "a malformed message" };
     case "resync": {
-      const seat = context.seats[Math.floor(context.rng() * context.seats.length)] ?? context.turn;
+      const seat =
+        context.seats[Math.floor(context.rng() * context.seats.length)] ?? context.actingSeat;
       const raw = JSON.stringify({
         type: "resync",
         protocolVersion: PROTOCOL_VERSION,
@@ -93,7 +94,7 @@ export function buildSimulatedStep(
   kind: SimulatedStepKind | "normal",
 ): SimulatedStep {
   if (kind === "normal") {
-    return actionStep(context, partsFor(context, context.turn), "");
+    return actionStep(context, partsFor(context, context.actingSeat), "");
   }
   return isChoiceStepKind(kind) ? choiceStep(context, kind) : hostileStep(context, kind);
 }

@@ -3,4 +3,6 @@ export const CHOICE_STEP_KINDS = [
   "make_room_not_held",
   "lose_unit_by_other_seat",
   "lose_unit_without_unit",
+  "escape_by_other_seat",
+  "escape_off_path",
 ] as const;
