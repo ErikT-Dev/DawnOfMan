@@ -90,7 +90,7 @@ given: they follow from what the tribe holds.
 | `events` | The 3 event cards in spots 1 to 3, by type name or `Empty`. | The top 3 of the event deck shuffled by `seed` |
 | `event_deck` | The event deck, top first. | The other event cards, shuffled by `seed` |
 | `clock` | Seconds already used in the current turn (TL1). | 0 |
-| `pending` | A choice outside the actions that is waiting (TL2): `kind` (`lose_unit`, `escape` or `make_room`) and `by`. | none |
+| `pending` | A choice that is waiting: `kind` and `by`. `lose_unit` and `escape` are choices outside the actions (TL2); `make_room` is made in the player's own turn, on its clock (Q54.2). | none |
 | `away` | The seats whose players are not connected. | none |
 | `accounts` | The site's accounts: a list of "An account in `given`". | none |
 | `rooms` | The site's rooms: a list of "A room in `given`". | none |
