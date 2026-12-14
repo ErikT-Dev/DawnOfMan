@@ -463,6 +463,7 @@ Written by the finisher.
 | Builder 6 | 17 | 154,683 | 61 | done |
 | Builder 7.1 | 7 | 124,741 | 33 | done |
 | Builder 7.2 | 15 | 149,911 | 54 | done |
+| Finisher | 23 | 91,106 | 36 | done |
 
 ## Report
 
