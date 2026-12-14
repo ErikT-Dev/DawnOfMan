@@ -1,15 +1,10 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
+import { hasHorizontalScrolling } from "./hasHorizontalScrolling";
 import { test } from "./test";
 
 const LARGER_SCREEN_HEADING = "Dawn of Man needs a larger screen.";
 const LARGER_SCREEN_TEXT = "Please use a browser window at least 1280 pixels wide.";
-
-async function hasHorizontalScrolling(page: Page): Promise<boolean> {
-  return page.evaluate(
-    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-  );
-}
 
 async function expectNoAccessibilityViolations(page: Page): Promise<void> {
   const results = await new AxeBuilder({ page }).analyze();

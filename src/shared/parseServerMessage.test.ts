@@ -8,6 +8,7 @@ const VIEW = {
   seat: 1,
   stateVersion: 2,
   round: 1,
+  season: "summer",
   turn: 2,
   hexes: [
     { kind: "face_up", at: "0,0", hex: 2, land: "Forest", forage: "Food" },
@@ -16,6 +17,7 @@ const VIEW = {
   ],
   tribes: [sampleTribe(1, ["0,0"], { action: 1 }), sampleTribe(2, [])],
   ...sampleCardsView(),
+  waitingChoice: { kind: "make_room", by: 2, resource: "Idea" },
 };
 
 function parse(message: unknown): ReturnType<typeof parseServerMessage> {

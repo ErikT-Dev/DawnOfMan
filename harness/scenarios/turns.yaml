@@ -71,6 +71,92 @@
       "1":
         resources: { Production: 1, Idea: 1 }
 
+- name: A summer Idea meeting a full pool waits for the player to make room
+  covers: [TB1.2, D5.1, T1.3]
+  given:
+    round: 2
+    turn: 2
+    hexes: *map
+    tribes: &fullPool
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 6
+        resources: { Production: 1, Skill: 3, Culture: 2 }
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+        food: 6
+  when:
+    - { action: end_turn, by: 2 }
+  then:
+    round: 3
+    turn: 1
+    pending: { kind: make_room, by: 1 }
+    tribes:
+      "1":
+        resources: { Production: 1, Skill: 3, Culture: 2 }
+
+- name: The player gives up a resource to make room for the summer Idea
+  covers: [TB1.2, D5.1]
+  given:
+    round: 2
+    turn: 2
+    hexes: *map
+    tribes: *fullPool
+  when:
+    - { action: end_turn, by: 2 }
+    - { action: make_room, by: 1, make_room: Skill }
+  then:
+    pending: none
+    turn: 1
+    tribes:
+      "1":
+        resources: { Production: 1, Skill: 2, Culture: 2, Idea: 1 }
+
+- name: The player can let the summer Idea go instead of making room
+  covers: [TB1.2, D5.1]
+  given:
+    round: 2
+    turn: 2
+    hexes: *map
+    tribes: *fullPool
+  when:
+    - { action: end_turn, by: 2 }
+    - { action: make_room, by: 1 }
+  then:
+    pending: none
+    tribes:
+      "1":
+        resources: { Production: 1, Skill: 3, Culture: 2 }
+
+- name: No other action can be taken while the choice to make room waits
+  covers: [TB1.2]
+  given:
+    round: 2
+    turn: 2
+    hexes: *map
+    tribes: *fullPool
+  when:
+    - { action: end_turn, by: 2 }
+    - { action: influence_to_craft, by: 1 }
+  then:
+    rejected: invalid_choice
+
+- name: Room cannot be made by giving up a resource the player does not hold
+  covers: [TB1.2]
+  given:
+    round: 2
+    turn: 2
+    hexes: *map
+    tribes: *fullPool
+  when:
+    - { action: end_turn, by: 2 }
+    - { action: make_room, by: 1, make_room: Birth }
+  then:
+    rejected: pool_full
+
 - name: Action and Influence are counts refilled each morning, not stock that adds up
   covers: [TB4.1, T3.1, T3.2]
   given:

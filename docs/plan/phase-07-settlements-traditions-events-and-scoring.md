@@ -16,7 +16,8 @@ change the land each winter, victory points are scored, and the match ends with 
 - `map.md`: M5.1–M5.3.
 - `events.md`: E1.1–E1.6, E2.1.
 - `scoring.md`: SC1.1–SC1.5.
-- `turns.md`: T6.1–T6.2, and the city and event steps of T5.4 and T5.7.
+- `turns.md`: T1.4 (moved from 04, Q54.9), T6.1–T6.2, and the city and event steps of T5.4 and
+  T5.7.
 - `discovery.md`: D7.8, D7.17, D7.25, D7.28–D7.30.
 - `actions.md`: A1.4 (every action of the list now exists).
 

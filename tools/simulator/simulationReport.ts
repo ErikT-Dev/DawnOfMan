@@ -6,7 +6,7 @@ function totalOf(played: ReadonlyArray<PlayedMatch>, pick: (entry: PlayedMatch) 
 }
 
 function rowOf(label: string, played: ReadonlyArray<PlayedMatch>): string {
-  return `<tr><td>${label}</td><td>${String(played.length)}</td><td>${totalOf(played, ({ match }) => match.steps)}</td><td>${totalOf(played, ({ match }) => match.accepted)}</td><td>${totalOf(played, ({ match }) => match.rejected)}</td></tr>`;
+  return `<tr><td>${label}</td><td>${String(played.length)}</td><td>${totalOf(played, ({ match }) => match.steps)}</td><td>${totalOf(played, ({ match }) => match.roundsCompleted)}</td><td>${totalOf(played, ({ match }) => match.accepted)}</td><td>${totalOf(played, ({ match }) => match.rejected)}</td></tr>`;
 }
 
 export function simulationReport(
@@ -21,6 +21,6 @@ export function simulationReport(
   );
   return {
     title: "Simulator",
-    html: `<p>Seeded matches played through the room's message handling and its save, every measured invariant checked after every step.</p><table><thead><tr><th>Matches</th><th>Played</th><th>Steps</th><th>Accepted</th><th>Rejected</th></tr></thead><tbody>${[...byPlayers, rowOf("A 4-player session for the budgets", [session])].join("")}</tbody></table>`,
+    html: `<p>Seeded matches played through the room's message handling and its save, every measured invariant checked after every step.</p><table><thead><tr><th>Matches</th><th>Played</th><th>Steps</th><th>Rounds completed</th><th>Accepted</th><th>Rejected</th></tr></thead><tbody>${[...byPlayers, rowOf("A 4-player session for the budgets", [session])].join("")}</tbody></table>`,
   };
 }

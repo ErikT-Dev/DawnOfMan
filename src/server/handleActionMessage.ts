@@ -36,6 +36,23 @@ function intentOf(message: ActionMessage): GameIntent {
         reveal: [...message.reveal],
         ...(message.moveTo === undefined ? {} : { moveTo: message.moveTo }),
       };
+    case "influence_to_craft":
+      return { type: "influence_to_craft" };
+    case "spend_experience":
+      return {
+        type: "spend_experience",
+        box: message.box,
+        ...(message.makeRoom === undefined ? {} : { makeRoom: message.makeRoom }),
+      };
+    case "clear_marks":
+      return { type: "clear_marks" };
+    case "make_room":
+      return {
+        type: "make_room",
+        ...(message.makeRoom === undefined ? {} : { makeRoom: message.makeRoom }),
+      };
+    case "lose_unit":
+      return { type: "lose_unit", at: message.at };
     case "end_turn":
       return { type: "end_turn" };
   }

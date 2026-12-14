@@ -5,6 +5,7 @@ import type { LockedPart } from "./LockedPart";
 import type { ResourcePool } from "./ResourcePool";
 import type { Seat } from "./Seat";
 import type { UnitView } from "./UnitView";
+import type { UpkeepCost } from "./UpkeepCost";
 
 export type TribeView = {
   readonly seat: Seat;
@@ -19,8 +20,11 @@ export type TribeView = {
   readonly action: number;
   readonly influenceCount: number;
   readonly influence: number;
+  readonly unspentInfluence: number;
   readonly strength: number;
+  readonly strengthInEffect: number;
   readonly upkeepLevel: number;
+  readonly upkeepCost: UpkeepCost;
   readonly experience: number;
   readonly markedBoxes: ReadonlyArray<ExperienceBox>;
   readonly craft: number;

@@ -1630,3 +1630,222 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   unchanged, so `PROTOCOL_VERSION` stays. Easy to undo: one sort in `viewFor`.
 - **Where:** phase 03 Finish, R1; `src/rules/viewFor.ts`, `src/rules/comparePlaces.ts`,
   `tools/simulator/findLeaks.ts`, `tools/simulator/findViewProblems.ts`.
+
+## Q54. Settled at the start of phase 04
+
+- **From:** the starter of phase 04, reading the phase file, its scenarios (`turns.yaml`,
+  `tribe.yaml`, `upkeep.yaml`) and the rules it covers (2026-12-13).
+- **Questions and solutions:**
+  1. **The saved format and the view change.** The state gains what the end of the turn and the
+     tribe need (the waiting choice, the Influence left unspent, the Strength in effect, the
+     times box 10 was used, a gain waiting for room), and the view shows them, so
+     `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` rise once in this phase (AR-09, AR-10).
+     Rooms saved by phase 03 on the live site close themselves on load. **Hard to undo:** a
+     change to the saved format. Options: a migration of phase 03 saves (AR-09 allows none
+     before version 1; the only live rooms are test matches). Why: as Q45.2.
+  2. **A resource gained in the morning while the pool is full** (TB1.2, D5.1, T1.3). TB1.2 lets
+     the player make room for a gain in their own morning, but the morning needs no step from
+     the player, so nothing can carry their answer. Solution: when the summer Idea meets a full
+     pool (and the tribe holds no Idea, TB1.3), the player's actions begin with a waiting choice
+     `make_room`: give up one resource they hold for the Idea, or let the Idea go. Until they
+     answer, any other action of theirs is rejected with `invalid_choice`, and other players'
+     with `not_your_turn`. The choice is made in the player's own turn, so their turn clock runs
+     on it (phase 08: no TL2 time of its own; at a time-out the Idea is lost with the turn).
+     Harness: the pending kind `make_room` and its step are added to `HARNESS.md` and
+     `scenario-format.yaml`, with a new scenario in `turns.yaml` on the required list (phase
+     04). Options: a spec change that a morning gain into a full pool is lost (takes away a
+     choice the spec gives); a gain that waits through the actions until the pool has room (an
+     extra free action the spec does not list). Why: closest to the spec, easy to undo.
+     Built in item 3 with five `turns.yaml` scenarios: the choice waits, the player gives up a
+     resource, the player lets the Idea go, another action while it waits is `invalid_choice`,
+     and giving up a resource not held is `pool_full`.
+  3. **`make_room` when the pool has room.** A `make_room` given with an action whose gain fits
+     in the pool is ignored: nothing is given up. Options: rejecting it with `invalid_choice`.
+     Why: giving up a resource that need not be given up is never what the player wants, and the
+     bot can send it freely.
+  4. **Health losses beyond 0** (TB3.3, T5.11, T5.13). When a payment takes Health to 0 with
+     more still to lose (Health 1, 3 Food short), Health stops at 0, the rest of that loss is not
+     carried over, and Health becomes 6 at once while the unit choice waits (the scenario shows
+     Health 6 while `lose_unit` waits). A later step of the same end of turn can take it to 0
+     again, and the player then chooses again. Options: carry the rest over to the new 6. Why:
+     "reaches 0" reads as a track that stops there; easy to undo. Extended for the upkeep step by
+     Q59.1: each payment of the upkeep is one payment here.
+  5. **A unit lost in the feeding step** (T5.6, T5.11). Feeding counts the units at the start of
+     T5.6; when Health reaches 0 during feeding, the unit lost was already counted (the scenario
+     pays 3 Food for 2 units, then the choice waits). A unit lost in the upkeep step (T5.5) is
+     not fed. After the choice the remaining steps follow (T5.9, T5.10).
+  6. **Which Strength counts** (TB4.3, TB4.5, TB7.1). The tribe keeps its Strength as shown on
+     its board (TB8.1) and the Strength in effect, taken from it at the tribe's morning; combat
+     (05) uses the one in effect. The Influence count's "Strength higher than every other
+     tribe's" compares Strengths in effect at the tribe's morning, its own just updated. The
+     upkeep level counts the board's Strength, since it is computed from what the tribe holds
+     (TB7.1), not a count. Options: compare board Strengths (a gain in another tribe's turn
+     would then count for this tribe before it counts for that tribe). Why: TB4.5 says Strength
+     takes effect from the next morning.
+  7. **Box 10's lower upkeep.** The tribe counts how many times it has used box 10 (TB7.1 "each
+     time used"); clearing the marks keeps that count. A `given` `marked_boxes` with 10 counts as
+     one use. Options: a `given` field for the count (no scenario needs it yet).
+  8. **The first player's morning at the start of the match.** `createMatch` gives every tribe
+     its Production (T2.1) and then runs the first player's morning of round 1, a summer round,
+     so that player also receives the Idea (T1.3). The scenarios' `given` keeps `1 Production`
+     as its default resources, since `given` is the state after the morning (HARNESS.md).
+  9. **T1.4 is built in phase 07.** Drawing the next event cards at the start of a winter round
+     needs E1.3's reshuffle when the event deck runs out (a seeded draw during the end of the
+     turn), and its only scenario is in `events.yaml` (phase 07). Phase 07 builds it with the
+     events; phase 04 leaves the event spots as they are. Options: build the draw now without
+     the reshuffle (the bots' 200 rounds run the deck out by round 14).
+  10. **The past tense (T4.1) is built with its first effect in phase 06.** Phase 04 builds the
+      end of the turn with the T5.4 step in its place, doing nothing yet; the record of the turn
+      that past-tense effects read (what moved where, what was hunted) and the effects come in 06
+      with the first past-tense tech (D7.9), whose scenarios are in `techs.yaml`. Options: keep a
+      record of moves now with nothing reading it (dead code, and 05 and 06 decide what it must
+      hold). Why: the phase file names the mechanism, but nothing in this phase can test it.
+  11. **The placeholder boards.** The board shows every value of TB8.1 the state holds in this
+      phase; settlements, traditions, spirit guidance, domestications, complete cards and what
+      each forage type gives appear with their phases. Every tribe's board can be opened, not
+      only the player's own (V1.1); the shared board of TB8.2 lists every tribe's Influence
+      count, Strength and victory points with the round, the season, whose turn it is, the card
+      row and the 3 event cards.
+  12. **The exit criterion's 200 rounds.** "Bots play 200 seeded rounds for 2, 3 and 4 players"
+      is measured by the simulator in phase-end mode as the rounds played over all its matches of
+      each player count; the simulator reports the rounds per player count, and its counts are
+      raised if they fall short (never lowered).
+- **Where:** phase 04 Progress items 1 to 7; `harness/HARNESS.md`,
+  `harness/scenario-format.yaml`, `harness/scenarios/turns.yaml`, `harness/required.yaml`
+  (item 3), `src/rules/`, `src/shared/`, `src/bots/`, `src/client/`, `tools/harness/`,
+  `tools/simulator/`.
+
+## Q55. The bots' new choices, the simulator's hostile steps and the rounds (phase 04, item 6)
+
+- **From:** the builder of phase 04 item 6 (2026-12-13).
+- **Questions and solutions:**
+  1. **When the bot uses its board.** When it would end its turn (no unit left to move, or a
+     quarter of the time), the bot first, half of the time, takes one board action it can pay
+     for: Influence into craft, experience on an unmarked box it holds enough experience for
+     (giving up a random held resource when its pool is full), or clearing the marks with 6
+     experience. Bots import only `shared/` (AR-01), so the clearing cost of 6 is written in the
+     bot, as scouting's costs already are. Options: a fixed share of every step (bots would
+     spend their Influence before scouting).
+  2. **Rounds counted.** A match counts the rounds it completed (the round it ended in, less
+     one). At phase end the simulator reports a problem for a player count whose matches
+     completed fewer than 200 rounds (`phaseEndRoundsPerPlayerCount`), so the exit criterion is
+     checked, not only reported. Options: only the report's table.
+  3. **The hostile steps of the choices.** Four new hostile kinds: a box already marked
+     (`box_marked`), `make_room` giving up a resource not held (`pool_full` while a gain waits,
+     `invalid_choice` otherwise), `lose_unit` sent by another seat (`not_your_turn`) and
+     `lose_unit` on a hex without the player's unit (`no_such_unit` while the choice waits,
+     `invalid_choice` otherwise). A kind with nothing to aim at (no marked box, every resource
+     held) plays a normal step, as a repeated action id with no earlier message does. "Any
+     action while another player's choice waits" is the existing out-of-turn step: a choice
+     waits only for the player whose turn it is. Options: a separate kind sent only while a
+     choice waits.
+  4. **Health 0 in `tracks-within-bounds`.** The check accepts Health 0 only while that tribe's
+     `lose_unit` choice waits, as the invariant says; the engine sets Health to 6 as soon as it
+     reaches 0 (Q54.4), so the simulator does not meet 0 today.
+- **Where:** phase 04 Progress item 6; `src/bots/`, `tools/simulator/`.
+
+## Q56. The placeholder boards (phase 04, item 7.1)
+
+- **From:** the builder of phase 04 item 7.1 (2026-12-14).
+- **Questions and solutions:**
+  1. **Season and upkeep cost come from the view.** The view gains `season` (summer or winter,
+     from the round) and every tribe's `upkeepCost` (Food, Culture and Opportunity paid at the
+     tribe's upkeep level, TB7.4), both computed by the engine, so the client computes no rule
+     (FE-02). The protocol version stays 3 (Q54.1). Options: the client works out the season
+     from the round's parity and the cost from the level.
+  2. **Opening another tribe's board.** Each tribe in the tribes list is a button; choosing it
+     shows that tribe's whole board below the list, one board at a time, the player's own first
+     (V1.1). Options: every board open at once (too long for the side panel).
+  3. **The shared board.** The tribes list shows each tribe's Influence count, board Strength,
+     victory points and age (TB8.2, UI2.4); the Action left moves from the list to the board.
+     The round, the season, whose turn it is and the event spots are in the top bar, the card
+     row below the controls. The exhaustion counters show the number in supply only, since none
+     is placed on the map before phase 05.
+- **Where:** phase 04 Progress item 7.1; `src/client/TribesPanel.tsx`, `TribesList.tsx`,
+  `TribeBoard.tsx`, `TribeHoldings.tsx`, `TurnBar.tsx`; `src/rules/seasonOf.ts`,
+  `upkeepCostOf.ts`.
+
+## Q57. The board actions, the waiting choices and their texts (phase 04, item 7.2)
+
+- **From:** the builder of phase 04 item 7.2 (2026-12-14).
+- **Questions and solutions:**
+  1. **Where the board actions are.** Turning 1 Influence into craft, spending experience on
+     each box and clearing the marks are buttons under "Board actions" on the player's own board
+     only, shown whether or not it is their turn (like End turn; the server answers
+     `not_your_turn`). A marked box or a cost the tribe cannot pay is not hidden or disabled:
+     the server refuses it and the screen shows the reason (FE-02: the client decides nothing).
+     Options: disable the buttons from the view's marks and counts.
+  2. **The resource to give up when the pool is full.** One choice above the box buttons, "Give
+     up when the pool is full", lists Nothing and every resource the tribe holds; a box spent
+     with a resource chosen sends it, and the engine ignores it when the gain fits (Q54.3). The
+     client never works out whether the pool is full. Options: ask only after a `pool_full`
+     refusal (two requests); show the choice only when the pool looks full (a rule in the
+     client).
+  3. **The waiting choices.** While a choice waits for the player, the side panel shows it in
+     place of the unit controls and End turn, and the board actions are hidden: for `make_room`
+     a button per held resource ("Give up Culture") and "Let the Idea go"; for `lose_unit` a
+     button per unit ("Human on Hex 12, Meadows"). Every other player sees one line saying whose
+     choice waits and what it is ("Ann's Health reached 0: Ann is choosing a unit to lose.").
+     The unit to lose is chosen from the list, not on the map. Options: choosing on the map as
+     well (the map's clicks select units for moving today).
+  4. **Texts.** `cannot_pay` now reads "Your tribe does not hold enough to pay that cost." (any
+     cost), `box_marked` names both of its cases, `pool_full` says to choose a held resource to
+     give up. `invalid_choice` keeps its scouting text, since the screen offers no other action
+     while the player's own choice waits.
+- **Where:** phase 04 Progress item 7.2; `src/client/BoardActions.tsx`, `GiveUpChoice.tsx`,
+  `TurnControls.tsx`, `WaitingChoiceControls.tsx`, `waitingChoiceNotice.ts`, `REASON_TEXTS.ts`;
+  `e2e/tribeBoards.spec.ts`.
+
+## Q58. GitHub artifact uploads in the branch check (phase 04, the coordinator)
+
+- **From:** the owner and the coordinator (2026-12-14), after the finisher's screenshot upload
+  failed with "Artifact storage quota has been hit".
+- **Question:** GitHub's artifact storage is shared by every project on the owner's account
+  (CF-02) and fills quickly. Which uploads does the branch check keep?
+- **Solution (the owner chose to do it in this phase):** the screenshots upload (every push, 7
+  days) and the harness report upload (every push, 3 days) are removed from
+  `.github/workflows/check.yml`. The failure traces upload stays, only on a failed browser test,
+  kept 1 day instead of 3. Screenshots are made locally by the finisher
+  (`npx playwright test e2e/firstPage.spec.ts e2e/firstPath.spec.ts e2e/tribeBoards.spec.ts
+  --workers=2`) and committed in `harness/screens/`; the harness report is made locally by
+  `npm run harness`. Options: keep every upload with shorter retention (still one copy of every
+  screenshot per push); remove the failure traces too (no way left to see why a browser test
+  failed on GitHub).
+- **Where:** `.github/workflows/check.yml` (protected, WF-04); a `core` proposal in
+  `docs/plan/proposed-rules.md` changes the finisher's step 4 in the kit.
+
+## Q59. The phase review's findings (phase 04, the fixer)
+
+- **From:** the fixer of phase 04, findings R1, R2, R4, R5, R9 of the phase review (2026-12-14).
+- **Questions and solutions:**
+  1. **Health reaching 0 in the middle of the upkeep** (T5.5, T5.11, TB3.3; extends Q54.4). Each
+     Food, Culture or Opportunity of the upkeep cost is its own payment, made in the order of the
+     upkeep track; the cost is set by the upkeep level when the upkeep step begins. When a
+     payment takes Health to 0, TB3.3 applies at once: Health becomes 6, and with more than one
+     unit the `lose_unit` choice waits before the next payment. Once the unit is chosen, the
+     rest of the payments are made against the new Health (a second 0 asks again), then the
+     tapped units are untapped and feeding follows. Health 2, upkeep level 10, no Food and no
+     Culture: 1, 0, then 6, 5, 4. The saved end-of-turn steps gain one step per payment and the
+     untapping (no new save version: phase 04's version is not deployed yet, Q54.1). Options:
+     make every payment of the step first and let the choice wait after them (a second 0 in the
+     same step would need two units chosen at once); keep the losses after 0 uncounted (the
+     review: not what "at once" says). Why: closest to "TB3.3 applies at once"; easy to undo.
+  2. **Unspent Influence is kept until the tribe's next morning** (T5.9). "Until their next
+     turn" ends when that turn begins, so the tribe's morning sets its Influence left unspent
+     back to 0, with its Action and Influence. Options: keep it until the tribe's next end of
+     turn (it would raise the cost of stealing during the tribe's own turn). Why: what T5.9 says.
+  3. **The upkeep level in `tracks-within-bounds`.** The upkeep level is never stored: it is
+     computed from what the tribe holds and limited to -5 to 16 by the engine itself (TB7.2),
+     so that part of the invariant holds by construction. The simulator keeps the check, which
+     fails if the computation ever stops limiting the level. Options: drop that part of the
+     check.
+  4. **`pending` in `HARNESS.md`.** The row no longer calls every waiting choice a TL2 choice:
+     `lose_unit` and `escape` are, `make_room` is made in the player's own turn on its clock
+     (Q54.2). A wording change only.
+  5. **T1.4 and T4.1 in the phase files.** Phase 04's Covers and Builds no longer claim T1.4
+     (built in 07, Q54.9) and T4.1 (built in 06, Q54.10); both are in its Known gaps and in the
+     Covers of phases 07 and 06.
+- **Where:** phase 04 Finish (R1, R2, R4, R5, R9); `src/rules/continueEndOfTurn.ts`,
+  `src/rules/upkeepStepsOf.ts`, `src/rules/beginMorning.ts`, `src/rules/endTurn.test.ts`,
+  `harness/HARNESS.md`, `tools/simulator/findTribeProblems.ts`, `docs/plan/phase-04`, `-06` and
+  `-07`.

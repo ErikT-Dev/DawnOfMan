@@ -28,13 +28,29 @@ const STATE = createStateFromGiven({
 });
 
 describe("viewFor", () => {
-  it("shows the player their seat, state version, round and whose turn it is", () => {
+  it("shows the player their seat, state version, round, season and whose turn it is", () => {
     const view = viewFor(STATE, 1, 7);
-    expect([view.seat, view.stateVersion, view.round, view.turn]).toEqual([1, 7, 2, 2]);
+    expect([view.seat, view.stateVersion, view.round, view.season, view.turn]).toEqual([
+      1,
+      7,
+      2,
+      "winter",
+      2,
+    ]);
+    expect(viewFor({ ...STATE, round: 3 }, 1, 7).season).toBe("summer");
   });
 
   it("shows every player the whole board of every tribe", () => {
-    const expected = STATE.tribes;
+    const upkeepLevels = [0, 3];
+    const upkeepCosts = [
+      { Food: 0, Culture: 0, Opportunity: 0 },
+      { Food: 1, Culture: 0, Opportunity: 0 },
+    ];
+    const expected = STATE.tribes.map((tribe, index) => ({
+      ...Object.fromEntries(Object.entries(tribe).filter(([field]) => field !== "boxTenUses")),
+      upkeepLevel: upkeepLevels[index],
+      upkeepCost: upkeepCosts[index],
+    }));
     expect(viewFor(STATE, 1, 0).tribes).toEqual(expected);
     expect(viewFor(STATE, 2, 0).tribes).toEqual(expected);
     expect(viewFor(STATE, 2, 0).tribes[0]?.units).toEqual([

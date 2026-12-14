@@ -29,22 +29,17 @@ const GIVEN_UNIT_SCHEMA = v.pipe(
 );
 
 const TRIBE_FIELD_NAMES: Readonly<Record<string, string>> = {
-  action_count: "actionCount",
-  influence_count: "influenceCount",
   food_limit: "foodLimit",
   health_limit: "healthLimit",
   resource_limit: "resourceLimit",
   victory_points: "victoryPoints",
-  upkeep_level: "upkeepLevel",
   marked_boxes: "markedBoxes",
 };
 
 const GIVEN_TRIBE_FIELDS_SCHEMA = v.object({
   units: v.exactOptional(v.array(GIVEN_UNIT_SCHEMA)),
   action: OPTIONAL_COUNT,
-  actionCount: OPTIONAL_COUNT,
   influence: OPTIONAL_COUNT,
-  influenceCount: OPTIONAL_COUNT,
   food: OPTIONAL_COUNT,
   foodLimit: OPTIONAL_COUNT,
   health: OPTIONAL_COUNT,
@@ -52,7 +47,6 @@ const GIVEN_TRIBE_FIELDS_SCHEMA = v.object({
   resources: v.exactOptional(v.record(v.picklist(RESOURCES), COUNT_SCHEMA)),
   resourceLimit: OPTIONAL_COUNT,
   strength: OPTIONAL_COUNT,
-  upkeepLevel: v.exactOptional(v.pipe(v.number(), v.integer())),
   experience: OPTIONAL_COUNT,
   markedBoxes: v.exactOptional(v.array(v.picklist(EXPERIENCE_BOXES))),
   craft: OPTIONAL_COUNT,

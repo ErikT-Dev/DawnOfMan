@@ -3,9 +3,7 @@ import { isRecord } from "../../kit/tools/harness-check/isRecord.ts";
 const TRIBE_FIELDS = new Set([
   "units",
   "action",
-  "action_count",
   "influence",
-  "influence_count",
   "food",
   "food_limit",
   "health",
@@ -13,7 +11,6 @@ const TRIBE_FIELDS = new Set([
   "resources",
   "resource_limit",
   "strength",
-  "upkeep_level",
   "experience",
   "marked_boxes",
   "craft",

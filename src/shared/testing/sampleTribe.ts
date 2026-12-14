@@ -14,6 +14,7 @@ export function sampleTribe(
     action: 2,
     influenceCount: 1,
     influence: 1,
+    unspentInfluence: 0,
     resources: {
       Opportunity: 1,
       Skill: 0,
@@ -34,7 +35,9 @@ export function sampleTribe(
     experience: 1,
     craft: 2,
     strength: 0,
+    strengthInEffect: 0,
     upkeepLevel: 0,
+    upkeepCost: { Food: 0, Culture: 0, Opportunity: 0 },
     victoryPoints: 0,
     age: 0,
     exhaustionCounters: 3,

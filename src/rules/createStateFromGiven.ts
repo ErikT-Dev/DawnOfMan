@@ -1,10 +1,13 @@
 import { cardsFromGiven } from "./cardsFromGiven";
-import { createMatch } from "./createMatch";
+import { createMatchSetup } from "./createMatchSetup";
 import type { GameState } from "./GameState";
 import type { GivenHex } from "./GivenHex";
 import type { GivenMatch } from "./GivenMatch";
+import type { GivenTribe } from "./GivenTribe";
 import { HEXES } from "./HEXES";
+import { influenceCountOf } from "./influenceCountOf";
 import type { MapHex } from "./MapHex";
+import type { Tribe } from "./Tribe";
 import { tribeFromGiven } from "./tribeFromGiven";
 
 const DEFAULT_SEED = 1;
@@ -24,13 +27,25 @@ function checkSeatsInMatch(state: GameState, seats: ReadonlyArray<number>): void
   }
 }
 
+function withInfluenceCount(
+  tribe: Tribe,
+  given: GivenTribe,
+  tribes: ReadonlyArray<Tribe>,
+): Tribe {
+  const influenceCount = influenceCountOf(tribe, tribes);
+  return { ...tribe, influenceCount, influence: given.influence ?? influenceCount };
+}
+
 export function createStateFromGiven(given: GivenMatch): GameState {
-  const start = createMatch(given.players ?? 2, given.seed ?? DEFAULT_SEED).state;
+  const start = createMatchSetup(given.players ?? 2, given.seed ?? DEFAULT_SEED).state;
   const givenTribes = given.tribes ?? {};
   const isMapGiven = given.hexes !== undefined;
   checkSeatsInMatch(start, [given.turn ?? 1, ...Object.keys(givenTribes).map(Number)]);
-  const tribes = start.tribes.map((tribe) =>
+  const heldTribes = start.tribes.map((tribe) =>
     tribeFromGiven(tribe, givenTribes[tribe.seat] ?? {}, isMapGiven),
+  );
+  const tribes = heldTribes.map((tribe) =>
+    withInfluenceCount(tribe, givenTribes[tribe.seat] ?? {}, heldTribes),
   );
   return {
     round: given.round ?? 1,
@@ -38,5 +53,7 @@ export function createStateFromGiven(given: GivenMatch): GameState {
     hexes: given.hexes?.map(mapHexFrom) ?? start.hexes,
     tribes,
     ...cardsFromGiven(start, given, tribes),
+    waitingChoice: null,
+    endOfTurnStepsLeft: null,
   };
 }

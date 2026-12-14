@@ -1,11 +1,5 @@
 import { AxeBuilder } from "@axe-core/playwright";
-import {
-  expect,
-  type APIRequestContext,
-  type Browser,
-  type Page,
-  type TestInfo,
-} from "@playwright/test";
+import { expect, type APIRequestContext, type Page, type TestInfo } from "@playwright/test";
 import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
 import { readBudgetLimits } from "../tools/harness/readBudgetLimits.ts";
 import { areFaceUp } from "./areFaceUp";
@@ -15,6 +9,8 @@ import { readRoomState } from "./readRoomState";
 import { readSiteSecret } from "./readSiteSecret";
 import { refreshesPerMinute } from "./refreshesPerMinute";
 import { scoutAndMove } from "./scoutAndMove";
+import { screenshot } from "./screenshot";
+import { secondWindow } from "./secondWindow";
 import { test } from "./test";
 import { visitRequests } from "./visitRequests";
 import { WorkerTraffic } from "./WorkerTraffic";
@@ -40,26 +36,17 @@ type MatchStart = {
   readonly openedAt: number;
 };
 
+async function expectAccessible(page: Page): Promise<void> {
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+}
+
 function newUsername(name: string): string {
   return `${name}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 function playerOn(page: Page, name: string): Player {
   return { page, traffic: new WorkerTraffic(page), username: newUsername(name) };
-}
-
-async function secondWindow(browser: Browser, first: Page, baseURL: string): Promise<Page> {
-  const context = await browser.newContext({ viewport: first.viewportSize(), baseURL });
-  return context.newPage();
-}
-
-async function expectAccessible(page: Page): Promise<void> {
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
-}
-
-async function screenshot(page: Page, testInfo: TestInfo, name: string): Promise<void> {
-  await page.screenshot({ path: testInfo.snapshotPath(`${name}.png`) });
 }
 
 async function sessionToken(page: Page): Promise<string> {

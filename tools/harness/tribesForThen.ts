@@ -23,6 +23,7 @@ function tribeValuesForThen(tribe: TribeView): Readonly<Record<string, unknown>>
     action_count: tribe.actionCount,
     influence: tribe.influence,
     influence_count: tribe.influenceCount,
+    unspent_influence: tribe.unspentInfluence,
     food: tribe.food,
     food_limit: tribe.foodLimit,
     health: tribe.health,

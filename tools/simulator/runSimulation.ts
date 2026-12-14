@@ -68,14 +68,35 @@ function firstFailures(played: ReadonlyArray<PlayedMatch>, id: string): Readonly
   return [];
 }
 
+function roundShortfalls(played: ReadonlyArray<PlayedMatch>): ReadonlyArray<string> {
+  return PLAYER_COUNTS.flatMap((players) => {
+    const rounds = played
+      .filter(({ options }) => options.players === players)
+      .reduce((total, { match }) => total + match.roundsCompleted, 0);
+    return rounds < SIMULATION_COUNTS.phaseEndRoundsPerPlayerCount
+      ? [
+          `the ${String(players)}-player matches completed ${String(rounds)} rounds, short of ${String(SIMULATION_COUNTS.phaseEndRoundsPerPlayerCount)}`,
+        ]
+      : [];
+  });
+}
+
+function sessionShortfall(session: PlayedMatch): ReadonlyArray<string> {
+  return session.match.accepted < SIMULATION_COUNTS.sessionAcceptedActions
+    ? [
+        `the simulated session ended after ${String(session.match.accepted)} accepted actions, short of ${String(SIMULATION_COUNTS.sessionAcceptedActions)}`,
+      ]
+    : [];
+}
+
 export function runSimulation(isPhaseEnd: boolean): SimulationResults {
   const session = play(sessionOptions(true));
-  const played = [...randomMatches(isPhaseEnd), session];
+  const matches = randomMatches(isPhaseEnd);
+  const played = [...matches, session];
   const timings = Array.from(
     { length: SIMULATION_COUNTS.timingRepeats },
     () => simulateMatch(sessionOptions(false)).actionMilliseconds,
   );
-  const isSessionShort = session.match.accepted < SIMULATION_COUNTS.sessionAcceptedActions;
   return {
     invariants: MEASURED_INVARIANTS.map((id) => ({ id, problems: firstFailures(played, id) })),
     measurements: [
@@ -101,11 +122,7 @@ export function runSimulation(isPhaseEnd: boolean): SimulationResults {
         value: roundedUp(highestOf(played, ({ match }) => match.savedMatchBytes) / BYTES_PER_MB),
       },
     ],
-    problems: isSessionShort
-      ? [
-          `the simulated session ended after ${String(session.match.accepted)} accepted actions, short of ${String(SIMULATION_COUNTS.sessionAcceptedActions)}`,
-        ]
-      : [],
-    reportSection: simulationReport(played.slice(0, -1), session),
+    problems: [...sessionShortfall(session), ...(isPhaseEnd ? roundShortfalls(matches) : [])],
+    reportSection: simulationReport(matches, session),
   };
 }

@@ -1,5 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { comparePlaces } from "../../src/rules/comparePlaces.ts";
+import { seasonOf } from "../../src/rules/seasonOf.ts";
+import { tribeViewOf } from "../../src/rules/tribeViewOf.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
@@ -13,13 +15,14 @@ function openInformation(room: RoomMatch, seat: Seat, stateVersion: number): unk
     seat,
     stateVersion,
     round: state.round,
+    season: seasonOf(state.round),
     turn: state.turn,
     hexes: [...state.hexes]
       .sort((first, second) => comparePlaces(first.at, second.at))
       .map(({ at, hex, land, forage, isFaceUp }) =>
         isFaceUp ? { kind: "face_up", at, hex, land, forage } : { kind: "face_down", at },
       ),
-    tribes: state.tribes,
+    tribes: state.tribes.map(tribeViewOf),
     deckInPlay: state.deckInPlay,
     cardsTaken: state.cardsTaken,
     cardRow: state.cardRow,
@@ -27,6 +30,7 @@ function openInformation(room: RoomMatch, seat: Seat, stateVersion: number): unk
     decksLeft: state.decks.map((deck) => deck.length),
     events: state.events,
     eventDeckLeft: state.eventDeck.length,
+    waitingChoice: state.waitingChoice,
   };
 }
 

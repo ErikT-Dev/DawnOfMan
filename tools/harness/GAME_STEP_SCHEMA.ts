@@ -1,14 +1,29 @@
 import * as v from "valibot";
+import { EXPERIENCE_BOXES } from "../../src/shared/EXPERIENCE_BOXES.ts";
+import { RESOURCES } from "../../src/shared/RESOURCES.ts";
 import { SEATS } from "../../src/shared/SEATS.ts";
 
 export const GAME_STEP_SCHEMA = v.object({
-  action: v.picklist(["move", "scout", "end_turn", "resync"]),
+  action: v.picklist([
+    "move",
+    "scout",
+    "influence_to_craft",
+    "spend_experience",
+    "clear_marks",
+    "make_room",
+    "lose_unit",
+    "end_turn",
+    "resync",
+  ]),
   by: v.optional(v.picklist(SEATS)),
   from: v.optional(v.string()),
   to: v.optional(v.string()),
   unit: v.optional(v.string()),
   reveal: v.optional(v.array(v.string())),
   move_to: v.optional(v.string()),
+  box: v.optional(v.picklist(EXPERIENCE_BOXES)),
+  make_room: v.optional(v.picklist(RESOURCES)),
+  at: v.optional(v.string()),
   protocol_version: v.optional(v.picklist(["current", "old", "unknown"]), "current"),
   token: v.optional(v.picklist(["own", "forged", "other"]), "own"),
   action_id: v.optional(v.string()),

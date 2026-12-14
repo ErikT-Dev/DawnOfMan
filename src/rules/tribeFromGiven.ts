@@ -5,6 +5,8 @@ import type { GivenTribe } from "./GivenTribe";
 import type { Tribe } from "./Tribe";
 import type { Unit } from "./Unit";
 
+const BOX_TEN = 10;
+
 function unitsFrom(given: GivenTribe, fallback: ReadonlyArray<Unit>): ReadonlyArray<Unit> {
   if (given.units === undefined) {
     return fallback;
@@ -23,8 +25,8 @@ function resourcesFrom(given: GivenTribe, fallback: ResourcePool): ResourcePool 
 
 export function tribeFromGiven(start: Tribe, given: GivenTribe, isMapGiven: boolean): Tribe {
   const units = unitsFrom(given, isMapGiven ? [] : start.units);
-  const actionCount = given.actionCount ?? actionCountOf({ units });
-  const influenceCount = given.influenceCount ?? start.influenceCount;
+  const actionCount = actionCountOf({ units });
+  const strength = given.strength ?? start.strength;
   return {
     ...start,
     ...given,
@@ -32,7 +34,8 @@ export function tribeFromGiven(start: Tribe, given: GivenTribe, isMapGiven: bool
     resources: resourcesFrom(given, start.resources),
     actionCount,
     action: given.action ?? actionCount,
-    influenceCount,
-    influence: given.influence ?? influenceCount,
+    strength,
+    strengthInEffect: strength,
+    boxTenUses: given.markedBoxes?.includes(BOX_TEN) === true ? 1 : start.boxTenUses,
   };
 }

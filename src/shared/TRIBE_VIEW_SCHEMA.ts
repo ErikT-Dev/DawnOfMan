@@ -1,52 +1,5 @@
 import * as v from "valibot";
-import { EXPERIENCE_BOXES } from "./EXPERIENCE_BOXES";
-import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
-import { LAND_TYPES } from "./LAND_TYPES";
-import { LOCKED_PARTS } from "./LOCKED_PARTS";
-import { SEATS } from "./SEATS";
+import { TRIBE_VIEW_ENTRIES } from "./TRIBE_VIEW_ENTRIES";
 import type { TribeView } from "./TribeView";
-import { UNIT_KINDS } from "./UNIT_KINDS";
 
-const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
-const LEVEL_SCHEMA = v.pipe(v.number(), v.integer());
-
-export const TRIBE_VIEW_SCHEMA: v.GenericSchema<unknown, TribeView> = v.object({
-  seat: v.picklist(SEATS),
-  units: v.array(
-    v.object({
-      kind: v.picklist(UNIT_KINDS),
-      at: HEX_KEY_SCHEMA,
-      movesUsed: COUNT_SCHEMA,
-      isTapped: v.boolean(),
-    }),
-  ),
-  food: COUNT_SCHEMA,
-  foodLimit: COUNT_SCHEMA,
-  health: COUNT_SCHEMA,
-  healthLimit: COUNT_SCHEMA,
-  resources: v.object({
-    Opportunity: COUNT_SCHEMA,
-    Skill: COUNT_SCHEMA,
-    Culture: COUNT_SCHEMA,
-    Morale: COUNT_SCHEMA,
-    Production: COUNT_SCHEMA,
-    Idea: COUNT_SCHEMA,
-    Birth: COUNT_SCHEMA,
-  }),
-  resourceLimit: COUNT_SCHEMA,
-  actionCount: COUNT_SCHEMA,
-  action: COUNT_SCHEMA,
-  influenceCount: COUNT_SCHEMA,
-  influence: COUNT_SCHEMA,
-  strength: COUNT_SCHEMA,
-  upkeepLevel: LEVEL_SCHEMA,
-  experience: COUNT_SCHEMA,
-  markedBoxes: v.array(v.picklist(EXPERIENCE_BOXES)),
-  craft: COUNT_SCHEMA,
-  exhaustionCounters: COUNT_SCHEMA,
-  victoryPoints: COUNT_SCHEMA,
-  age: COUNT_SCHEMA,
-  homeTerrain: v.nullable(v.picklist(LAND_TYPES)),
-  cards: v.array(v.object({ card: COUNT_SCHEMA, discovered: v.array(v.string()) })),
-  unlocked: v.array(v.picklist(LOCKED_PARTS)),
-});
+export const TRIBE_VIEW_SCHEMA: v.GenericSchema<unknown, TribeView> = v.object(TRIBE_VIEW_ENTRIES);

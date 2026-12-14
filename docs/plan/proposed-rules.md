@@ -123,3 +123,12 @@ the tool after the deployer.
 **Why:** the owner asked to see how much of a week's usage and how much working time each phase
 takes; the helper log alone left out the coordinator, the token kinds and the waits.
 **Enforced by:** the plan process · judgment.
+
+### The branch check uploads no screenshots; the finisher makes them locally (`core`)
+The branch check's workflow uploads only the failure traces of the browser tests, kept 1 day.
+It uploads no screenshots and no harness report. The finisher's step 4 makes the screenshots
+locally (the spec files that take them, `--workers=2`) and commits them to the project's
+screenshot folder, in place of copying them from the run.
+**Why:** an upload of every screenshot on every push filled the GitHub account's shared artifact
+storage, and the finisher had to make the screenshots locally anyway.
+**Enforced by:** the workflow template · `kit/process/phase-helpers.md` "Finisher".

@@ -1,9 +1,11 @@
 import * as v from "valibot";
+import { END_OF_TURN_STEP_NAMES } from "../rules/END_OF_TURN_STEP_NAMES";
 import { EVENT_CARDS } from "../shared/EVENT_CARDS";
 import { FORAGE_TYPES } from "../shared/FORAGE_TYPES";
 import { HEX_KEY_SCHEMA } from "../shared/HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "../shared/LAND_TYPES";
-import { TRIBE_VIEW_SCHEMA } from "../shared/TRIBE_VIEW_SCHEMA";
+import { WAITING_CHOICE_SCHEMA } from "../shared/WAITING_CHOICE_SCHEMA";
+import { TRIBE_SCHEMA } from "./TRIBE_SCHEMA";
 import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
 import type { SavedRoomState } from "./SavedRoomState";
 import { SEAT_SCHEMA } from "./SEAT_SCHEMA";
@@ -22,7 +24,7 @@ const GAME_STATE_SCHEMA = v.object({
       isFaceUp: v.boolean(),
     }),
   ),
-  tribes: v.array(TRIBE_VIEW_SCHEMA),
+  tribes: v.array(TRIBE_SCHEMA),
   decks: v.array(v.array(COUNT_SCHEMA)),
   deckInPlay: COUNT_SCHEMA,
   cardRow: v.array(COUNT_SCHEMA),
@@ -30,6 +32,8 @@ const GAME_STATE_SCHEMA = v.object({
   cardsTaken: COUNT_SCHEMA,
   events: v.array(v.picklist(EVENT_CARDS)),
   eventDeck: v.array(v.picklist(EVENT_CARDS)),
+  waitingChoice: WAITING_CHOICE_SCHEMA,
+  endOfTurnStepsLeft: v.nullable(v.array(v.picklist(END_OF_TURN_STEP_NAMES))),
 });
 
 export const SAVED_ROOM_STATE_SCHEMA: v.GenericSchema<unknown, SavedRoomState> = v.object({

@@ -8,6 +8,7 @@ const VIEW: PlayerView = {
   seat: 1,
   stateVersion: 1,
   round: 1,
+  season: "summer",
   turn: 1,
   hexes: [
     { kind: "face_up", at: "0,0", hex: 2, land: "Meadows", forage: "Food" },
@@ -16,6 +17,7 @@ const VIEW: PlayerView = {
   ],
   tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, ["5,5"])],
   ...sampleCardsView(),
+  waitingChoice: null,
 };
 
 const UNEXPLORED: PlayerView = {
@@ -41,8 +43,17 @@ describe("chooseRandomIntent", () => {
     });
   });
 
+  it("chooses one of its own units to lose when that choice waits for it", () => {
+    const losing: PlayerView = {
+      ...VIEW,
+      tribes: [sampleTribe(1, ["0,0", "1,0"]), sampleTribe(2, ["5,5"])],
+      waitingChoice: { kind: "lose_unit", by: 1 },
+    };
+    expect(chooseRandomIntent(losing, randomOf([0.9]))).toEqual({ type: "lose_unit", at: "1,0" });
+  });
+
   it("sometimes ends the turn while a unit could still move", () => {
-    expect(chooseRandomIntent(VIEW, randomOf([0, 0.1]))).toEqual({ type: "end_turn" });
+    expect(chooseRandomIntent(VIEW, randomOf([0, 0.1, 0.9]))).toEqual({ type: "end_turn" });
   });
 
   it("ends the turn when its tribe has no Action left", () => {
@@ -93,5 +104,76 @@ describe("chooseRandomIntent", () => {
       tribes: UNEXPLORED.tribes.map((tribe) => ({ ...tribe, food: 0 })),
     };
     expect(chooseRandomIntent(hungry, randomOf([0, 0.9, 0]))).toEqual({ type: "end_turn" });
+  });
+
+  it("gives up one of its held resources when a gain waits for room in its pool", () => {
+    const waiting: PlayerView = {
+      ...VIEW,
+      waitingChoice: { kind: "make_room", by: 1, resource: "Idea" },
+    };
+    expect(chooseRandomIntent(waiting, randomOf([0.4]))).toEqual({
+      type: "make_room",
+      makeRoom: "Culture",
+    });
+  });
+
+  it("sometimes lets a gain go when it waits for room in its pool", () => {
+    const waiting: PlayerView = {
+      ...VIEW,
+      waitingChoice: { kind: "make_room", by: 1, resource: "Idea" },
+    };
+    expect(chooseRandomIntent(waiting, randomOf([0.9]))).toEqual({ type: "make_room" });
+  });
+
+  it("plays on when the waiting choice belongs to another player", () => {
+    const waiting: PlayerView = { ...VIEW, waitingChoice: { kind: "lose_unit", by: 2 } };
+    expect(chooseRandomIntent(waiting, randomOf([0, 0.1, 0.9]))).toEqual({ type: "end_turn" });
+  });
+
+  it("turns Influence into craft before it ends the turn", () => {
+    expect(chooseRandomIntent(VIEW, randomOf([0, 0.1, 0, 0]))).toEqual({
+      type: "influence_to_craft",
+    });
+  });
+
+  it("spends experience on an unmarked box it can pay for", () => {
+    const experienced = {
+      ...VIEW,
+      tribes: [sampleTribe(1, ["0,0"], { influence: 0, experience: 4, markedBoxes: [1] })],
+    };
+    expect(chooseRandomIntent(experienced, randomOf([0, 0.1, 0, 0]))).toEqual({
+      type: "spend_experience",
+      box: 3,
+    });
+  });
+
+  it("gives up a held resource for a box's gain when its pool is full", () => {
+    const full = {
+      ...VIEW,
+      tribes: [sampleTribe(1, ["0,0"], { influence: 0, experience: 1, resourceLimit: 4 })],
+    };
+    expect(chooseRandomIntent(full, randomOf([0, 0.1, 0, 0, 0]))).toEqual({
+      type: "spend_experience",
+      box: 1,
+      makeRoom: "Opportunity",
+    });
+  });
+
+  it("clears its marked boxes when it holds enough experience", () => {
+    const marked = {
+      ...VIEW,
+      tribes: [sampleTribe(1, ["0,0"], { influence: 0, experience: 6, markedBoxes: [1, 3, 5] })],
+    };
+    expect(chooseRandomIntent(marked, randomOf([0, 0.1, 0, 0.9]))).toEqual({
+      type: "clear_marks",
+    });
+  });
+
+  it("ends the turn when nothing on its board can be spent", () => {
+    const spent = {
+      ...VIEW,
+      tribes: [sampleTribe(1, ["0,0"], { influence: 0, experience: 0 })],
+    };
+    expect(chooseRandomIntent(spent, randomOf([0, 0.1, 0, 0]))).toEqual({ type: "end_turn" });
   });
 });

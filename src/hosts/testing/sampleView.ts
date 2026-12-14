@@ -7,6 +7,7 @@ export function sampleView(stateVersion: number): PlayerView {
     seat: 1,
     stateVersion,
     round: 1,
+    season: "summer",
     turn: 1,
     hexes: [
       { kind: "face_up", at: "0,0", hex: 2, land: "Forest", forage: "Food" },
@@ -14,5 +15,6 @@ export function sampleView(stateVersion: number): PlayerView {
     ],
     tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, [])],
     ...sampleCardsView(),
+    waitingChoice: null,
   };
 }

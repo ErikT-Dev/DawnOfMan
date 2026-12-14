@@ -16,7 +16,7 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   no_question_open: "There is no question to answer.",
   not_in_room: "You are not in that room.",
   not_your_turn: "It is not your turn.",
-  cannot_pay: "Your tribe cannot pay the cost of that.",
+  cannot_pay: "Your tribe does not hold enough to pay that cost.",
   no_such_unit: "None of your units stands there.",
   no_move_left: "That unit has used its moves this turn.",
   not_neighbouring: "A unit moves only to a neighbouring hex.",
@@ -26,4 +26,7 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   not_face_down: "Scouting turns up only face-down hexes on the island.",
   invalid_choice:
     "Scouting turns up a hex next to the unit, then one next to that hex where it can, and the unit moves only onto a hex it turned up.",
+  box_marked:
+    "That experience box is marked until the marks are cleared, and clearing them needs a marked box.",
+  pool_full: "Your pool is full. Choose a resource your tribe holds to give up and make room.",
 };
