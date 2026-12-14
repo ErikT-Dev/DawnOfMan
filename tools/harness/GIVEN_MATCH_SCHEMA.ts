@@ -73,11 +73,19 @@ const GIVEN_TRIBE_SCHEMA = v.pipe(
 );
 
 const GIVEN_HEX_SCHEMA = v.pipe(
-  v.object({ at: HEX_KEY_SCHEMA, hex: v.number(), face_down: v.optional(v.boolean()) }),
-  v.transform(({ at, hex, face_down: isFaceDown }) => ({
+  v.object({
+    at: HEX_KEY_SCHEMA,
+    hex: v.number(),
+    face_down: v.optional(v.boolean()),
+    exhausted_by: v.optional(v.picklist(SEATS)),
+    recovered: v.optional(v.boolean()),
+  }),
+  v.transform(({ at, hex, face_down: isFaceDown, exhausted_by: exhaustedBy, recovered: isRecovered }) => ({
     at,
     hex,
     ...(isFaceDown === undefined ? {} : { faceDown: isFaceDown }),
+    ...(exhaustedBy === undefined ? {} : { exhaustedBy }),
+    ...(isRecovered === undefined ? {} : { isRecovered }),
   })),
 );
 

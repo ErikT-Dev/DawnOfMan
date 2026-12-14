@@ -21,6 +21,8 @@ export const GAME_DRIVER: ScenarioDriver = {
     "create",
     "train",
     "forage",
+    "exhaust",
+    "recover",
     "influence_to_craft",
     "spend_experience",
     "clear_marks",
@@ -41,7 +43,7 @@ export const GAME_DRIVER: ScenarioDriver = {
     "cards_taken",
     "decks",
   ]),
-  nestedFields: new Map([["given.hexes", new Set(["at", "hex", "face_down"])]]),
+  nestedFields: new Map([["given.hexes", new Set(["at", "hex", "face_down", "exhausted_by", "recovered"])]]),
   unhandledGivenValues: unhandledGameGivenValues,
   startSession: startGameSession,
 };

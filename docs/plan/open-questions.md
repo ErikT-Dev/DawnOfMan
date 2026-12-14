@@ -2032,3 +2032,32 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `src/rules/forageHex.ts`, `forageHexForTribe.ts`, `forageEffectOf.ts`,
   `gainFood.ts`, `gainHealth.ts`, `isConnectedToLeader.ts`, `tapUnit.ts`; `tools/harness/`;
   phase 05 Progress item 2.1.
+
+## Q64. Exhausting and recovering hexes (phase 05, item 2.2)
+
+- **From:** the builder of phase 05 item 2.2 (2026-12-14).
+- **Questions and solutions:**
+  1. **The order of the exhaust checks.** Hex exhaustion unlocked (`not_unlocked`), the hex on
+     the map (`cannot_exhaust` for a place that is not), face up (`hex_face_down`), connected to
+     one of the tribe's units (`not_neighbouring`), no counter on it yet (`cannot_exhaust`,
+     Q60.11), a counter left in the supply (`limit_reached`), then the cost (`cannot_pay`). Why:
+     what the tribe may do first, the cost last, as the other actions do (Q33.4, Q62.4).
+  2. **The order of the recover checks.** Hex recovery unlocked (`not_unlocked`), connected to
+     one of the tribe's units (`not_neighbouring`), a counter on the hex (`invalid_choice`,
+     Q60.11), then the cost (`cannot_pay`).
+  3. **Any unit connects** (W4.1, W4.4). A tapped unit, or one created this turn, still connects
+     a hex to its tribe: exhausting and recovering are the tribe's actions, not the unit's, so
+     they do not tap a unit. Options: only untapped units (no rule asks for it).
+  4. **Where the counters show** (V1.2). Each face-up hex in the state and the view carries
+     `exhaustedBy` (a seat or none) and `isRecovered`; the supply is not stored, it is 3 less the
+     tribe's counters on the map. The saved format and the view are version 4, already raised
+     in this phase (Q60.1); no further raise. A recovered hex is also refused for foraging
+     (`cannot_forage`) until the turn ends, when every recovered mark is cleared.
+  5. **The game driver** (protected, WF-04): steps `exhaust` and `recover` (`at`), and `given`
+     and `then` hexes `exhausted_by` and `recovered` (`GAME_STEP_SCHEMA.ts`,
+     `clientMessageForStep.ts`, `GAME_DRIVER.ts`, `GIVEN_MATCH_SCHEMA.ts`,
+     `startGameSession.ts`, `viewsForThen.ts`). `clientMessageForStep.ts` sends the steps that
+     carry only `at` through one branch, so its function stays within the complexity limit.
+- **Where:** `src/rules/exhaustHex.ts`, `recoverHex.ts`, `exhaustionCountersOnMap.ts`,
+  `isConnectedToUnit.ts`, `forageHexForTribe.ts`, `continueEndOfTurn.ts`;
+  `src/shared/isAtOnlyIntent.ts`; `tools/harness/`; phase 05 Progress item 2.2.

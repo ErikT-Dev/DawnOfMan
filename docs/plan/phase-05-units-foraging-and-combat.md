@@ -134,6 +134,22 @@ Written by the helpers.
   and `given`/`then` tribes `upgrades`, so the foraging scenarios can run; its test
   `createHarnessSetup.test.ts`, which used `forage` as an example of a step no driver handles,
   now uses `receive_spirit_guidance` (the same assertion). Shows up in item 2.1.
+- Q64.1: the exhaust checks run in the order unlocked, on the map (`cannot_exhaust`), face up,
+  connected, no counter yet (`cannot_exhaust`), a counter left (`limit_reached`), the cost.
+  Shows up in item 2.2.
+- Q64.2: the recover checks run in the order unlocked, connected, a counter on the hex
+  (`invalid_choice`), the cost. Shows up in item 2.2.
+- Q64.3: any unit of the tribe connects a hex for exhausting and recovering, tapped or new; the
+  unit is not tapped. Options: only untapped units. Shows up in item 2.2.
+- Q64.4: each hex keeps `exhaustedBy` and `isRecovered` (state and view, version 4 already); the
+  supply is 3 less the counters on the map; a recovered hex is `cannot_forage` until the turn
+  ends. Shows up in item 2.2.
+- Q64.5: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
+  `clientMessageForStep.ts`, `GAME_DRIVER.ts`, `GIVEN_MATCH_SCHEMA.ts`, `startGameSession.ts`,
+  `viewsForThen.ts`) gains the steps `exhaust` and `recover` (`at`) and `given`/`then` hexes
+  `exhausted_by` and `recovered`, so the exhausting and recovering scenarios can run;
+  `clientMessageForStep.ts` sends the steps that carry only `at` through one branch, to stay
+  within the complexity limit. Shows up in item 2.2.
 
 ## Waiting for the owner
 
@@ -244,7 +260,7 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   its `cannot_forage` check; `gainFood`, `gainHealth` gain within the limits; `tapUnit(tribe,
   at)` taps; `isConnectedToLeader(tribe, at)` and `LEADER_FOOD_BONUS` give hunting's +1 Food
   (3.1); each tribe has `upgrades` (state and view, not yet shown on the board: 6.1).
-- [ ] **2.2 Exhausting and recovering hexes** (large). Covers W1.6 (exhausted), W4.1 to W4.4,
+- [x] **2.2 Exhausting and recovering hexes** (large). Covers W1.6 (exhausted), W4.1 to W4.4,
   AG1.2 (`not_unlocked`). Scenarios: `foraging.yaml` from "An exhausted hex cannot be foraged"
   to "Recovering costs 1 Influence and 2 Culture" (13), except "A unit can hunt on an exhausted
   hex" (3.1). Harness first, in its own `HARNESS:`
@@ -260,6 +276,20 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   `exhaust`, `recover`; `given` and `then` hexes `exhausted_by`, `recovered` (`hexesForThen.ts`).
   For later items: the `exhaustion-counters-conserved` invariant (7) checks the supply against
   the map.
+  Done (2026-12-14): the 12 `foraging.yaml` scenarios of the item and `actions.yaml`
+  "Exhausting costs ..." and "Recovering costs ..." pass; `HARNESS.md`'s `cannot_exhaust` row
+  widened (its own `HARNESS:` commit); the game driver gained the steps `exhaust`, `recover` and
+  `given`/`then` hexes `exhausted_by`, `recovered` (Q64.5, protected). Differs: the supply is not
+  stored but counted (`exhaustionCountersOnMap`), and a place off the map is `cannot_exhaust`
+  (Q64.1); any unit connects, tapped or new (Q64.3). For later items: `MapHex` and the face-up
+  hex view carry `exhaustedBy` and `isRecovered`; `EXHAUSTION_COUNTERS` less
+  `exhaustionCountersOnMap(state, seat)` is a tribe's supply (6.2, and the invariant in 7);
+  `isConnectedToUnit(tribe, at)` is M2.3 for any unit; `isAtOnlyIntent` (and
+  `AT_ONLY_INTENT_TYPES`) handles the intents that carry only `at` in one branch, so add `hunt`
+  there (3.1) to keep `intentOf`, `describeIntent` and the driver within the complexity limit;
+  `apply`'s switch moved into `applyAction`, which is at the complexity limit (14): the next
+  intent needs it split. `REASON_TEXTS.limit_reached` speaks of exhaustion counters only: widen
+  it with trade (4).
 - [ ] **3.1 Hunting** (small). Covers C5.1 to C5.4 (C5.4's techs in 06), U1.4 (hunting), W4.2
   (hunting on an exhausted hex). Scenarios: `combat.yaml` from "A Warrior hunts on a food hex for
   4 Food and is tapped" to "A tapped unit cannot hunt" (7); `foraging.yaml` "A unit can hunt on

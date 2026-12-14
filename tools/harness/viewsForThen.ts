@@ -7,7 +7,15 @@ import { tribesForThen } from "./tribesForThen.ts";
 
 function viewHexForThen(hex: HexView): Readonly<Record<string, unknown>> {
   return hex.kind === "face_up"
-    ? { at: hex.at, face_down: false, hex: hex.hex, land: hex.land, forage: hex.forage }
+    ? {
+        at: hex.at,
+        face_down: false,
+        hex: hex.hex,
+        land: hex.land,
+        forage: hex.forage,
+        exhausted_by: hex.exhaustedBy ?? "none",
+        recovered: hex.isRecovered,
+      }
     : { at: hex.at, face_down: true, hex: "hidden", land: "hidden", forage: "hidden" };
 }
 
