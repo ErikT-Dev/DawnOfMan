@@ -17,6 +17,7 @@ export const TRIBE_VIEW_ENTRIES = {
       at: HEX_KEY_SCHEMA,
       movesUsed: COUNT_SCHEMA,
       isTapped: v.boolean(),
+      isNew: v.boolean(),
     }),
   ),
   food: COUNT_SCHEMA,

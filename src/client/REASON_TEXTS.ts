@@ -19,6 +19,10 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   cannot_pay: "Your tribe does not hold enough to pay that cost.",
   no_such_unit: "None of your units stands there.",
   unit_tapped: "That unit is tapped until your next turn.",
+  unit_just_created: "That unit was created this turn: it can move and act from your next turn.",
+  unit_limit:
+    "A tribe has at most 3 Human, 2 Warrior and 1 Leader, never more Warrior than Human, nor more Leader than Warrior.",
+  not_unlocked: "Your tribe has not unlocked that yet.",
   no_move_left: "That unit has used its moves this turn.",
   not_neighbouring: "A unit moves only to a neighbouring hex.",
   cannot_enter:

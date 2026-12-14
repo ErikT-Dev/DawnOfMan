@@ -16,6 +16,7 @@ function unitsFrom(given: GivenTribe, fallback: ReadonlyArray<Unit>): ReadonlyAr
     at: unit.at,
     movesUsed: unit.movesUsed ?? 0,
     isTapped: unit.isTapped ?? false,
+    isNew: false,
   }));
 }
 

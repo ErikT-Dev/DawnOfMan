@@ -9,7 +9,13 @@ export function sampleTribe(
 ): TribeView {
   return {
     seat,
-    units: unitPlaces.map((at) => ({ kind: "Human", at, movesUsed: 0, isTapped: false })),
+    units: unitPlaces.map((at) => ({
+      kind: "Human",
+      at,
+      movesUsed: 0,
+      isTapped: false,
+      isNew: false,
+    })),
     actionCount: 2,
     action: 2,
     influenceCount: 1,

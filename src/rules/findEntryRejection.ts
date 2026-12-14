@@ -1,6 +1,7 @@
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { GameState } from "./GameState";
 import { HARD_TO_CROSS_EXTRAS } from "./HARD_TO_CROSS_EXTRAS";
+import { isUnlocked } from "./isUnlocked";
 import type { MapHex } from "./MapHex";
 import type { Tribe } from "./Tribe";
 import type { UnitEntry } from "./UnitEntry";
@@ -14,7 +15,7 @@ function mayEnterLand(target: MapHex, tribe: Tribe): boolean {
     case "Mountain Belt":
       return false;
     case "Sea":
-      return tribe.unlocked.includes("crossing the sea");
+      return isUnlocked(tribe, "crossing the sea");
     case "Forest":
     case "Highlands":
     case "Jungle":

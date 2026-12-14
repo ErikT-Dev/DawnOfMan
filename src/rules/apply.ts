@@ -4,12 +4,14 @@ import type { WaitingChoice } from "../shared/WaitingChoice";
 import { answerLoseUnit } from "./answerLoseUnit";
 import { answerMakeRoom } from "./answerMakeRoom";
 import { clearMarks } from "./clearMarks";
+import { createHuman } from "./createHuman";
 import { endTurn } from "./endTurn";
 import type { GameAction } from "./GameAction";
 import type { GameState } from "./GameState";
 import { moveUnit } from "./moveUnit";
 import { scoutHexes } from "./scoutHexes";
 import { spendExperience } from "./spendExperience";
+import { trainUnit } from "./trainUnit";
 import { turnInfluenceIntoCraft } from "./turnInfluenceIntoCraft";
 
 function applyWhileChoiceWaits(
@@ -41,6 +43,10 @@ export function apply(state: GameState, action: GameAction): Result<GameState, R
       return moveUnit(state, action);
     case "scout":
       return scoutHexes(state, action);
+    case "create":
+      return createHuman(state, action);
+    case "train":
+      return trainUnit(state, action);
     case "influence_to_craft":
       return turnInfluenceIntoCraft(state, action);
     case "spend_experience":

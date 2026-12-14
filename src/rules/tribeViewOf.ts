@@ -6,11 +6,12 @@ import { upkeepLevelOf } from "./upkeepLevelOf";
 export function tribeViewOf(tribe: Tribe): TribeView {
   return {
     seat: tribe.seat,
-    units: tribe.units.map(({ kind, at, movesUsed, isTapped }) => ({
+    units: tribe.units.map(({ kind, at, movesUsed, isTapped, isNew }) => ({
       kind,
       at,
       movesUsed,
       isTapped,
+      isNew,
     })),
     food: tribe.food,
     foodLimit: tribe.foodLimit,

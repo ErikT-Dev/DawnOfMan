@@ -36,6 +36,10 @@ function intentOf(message: ActionMessage): GameIntent {
         reveal: [...message.reveal],
         ...(message.moveTo === undefined ? {} : { moveTo: message.moveTo }),
       };
+    case "create":
+      return { type: "create", parents: message.parents, at: message.at };
+    case "train":
+      return { type: "train", at: message.at };
     case "influence_to_craft":
       return { type: "influence_to_craft" };
     case "spend_experience":

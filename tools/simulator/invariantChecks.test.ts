@@ -69,8 +69,8 @@ describe("the simulator's invariant checks", () => {
         {
           ...second,
           units: [
-            { kind: "Human", at: "0,0", movesUsed: 0, isTapped: false },
-            { kind: "Human", at: "1,0", movesUsed: 0, isTapped: false },
+            { kind: "Human", at: "0,0", movesUsed: 0, isTapped: false, isNew: false },
+            { kind: "Human", at: "1,0", movesUsed: 0, isTapped: false, isNew: false },
           ],
         },
       ],

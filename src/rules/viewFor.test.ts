@@ -54,7 +54,7 @@ describe("viewFor", () => {
     expect(viewFor(STATE, 1, 0).tribes).toEqual(expected);
     expect(viewFor(STATE, 2, 0).tribes).toEqual(expected);
     expect(viewFor(STATE, 2, 0).tribes[0]?.units).toEqual([
-      { kind: "Human", at: "0,0", movesUsed: 1, isTapped: false },
+      { kind: "Human", at: "0,0", movesUsed: 1, isTapped: false, isNew: false },
     ]);
   });
 

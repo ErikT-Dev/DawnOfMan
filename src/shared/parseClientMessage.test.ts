@@ -23,6 +23,25 @@ describe("parseClientMessage", () => {
     expect(scouts.map(parse)).toEqual(scouts.map((value) => ({ ok: true, value })));
   });
 
+  it("reads a create and a train", () => {
+    const messages = [
+      { ...ACTION_ENVELOPE, type: "create", parents: ["0,0", "1,0"], at: "1,-1" },
+      { ...ACTION_ENVELOPE, type: "train", at: "0,0" },
+    ];
+    expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
+  });
+
+  it("rejects a create without exactly two parents as malformed", () => {
+    const create = { ...ACTION_ENVELOPE, type: "create", at: "1,-1" };
+    expect([
+      parse({ ...create, parents: ["0,0"] }),
+      parse({ ...create, parents: ["0,0", "1,0", "2,0"] }),
+    ]).toEqual([
+      { ok: false, error: "malformed_message" },
+      { ok: false, error: "malformed_message" },
+    ]);
+  });
+
   it("rejects a scout that turns up no hex or too many hexes as malformed", () => {
     const scout = { ...ACTION_ENVELOPE, type: "scout", unit: "0,0" };
     const tooMany = ["1,0", "2,0", "3,0", "4,0", "5,0", "6,0", "7,0"];

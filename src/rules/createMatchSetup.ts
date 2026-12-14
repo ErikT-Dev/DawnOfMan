@@ -17,6 +17,7 @@ function startingTribe(seat: Seat, startHexes: StartHexes): Tribe {
     at,
     movesUsed: 0,
     isTapped: false,
+    isNew: false,
   }));
   const actionCount = actionCountOf({ units });
   return { ...TRIBE_START, seat, units, actionCount, action: actionCount };

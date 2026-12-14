@@ -12,6 +12,10 @@ function describeIntent(intent: GameIntent): string {
       return `scout from ${intent.unit} turning up ${intent.reveal.join(" and ")}${
         intent.moveTo === undefined ? "" : ` moving to ${intent.moveTo}`
       }`;
+    case "create":
+      return `create at ${intent.at} from ${intent.parents.join(" and ")}`;
+    case "train":
+      return `train at ${intent.at}`;
     case "influence_to_craft":
       return "influence_to_craft";
     case "spend_experience":

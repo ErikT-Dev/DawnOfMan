@@ -6,6 +6,10 @@ export function pendingIntentText(intent: GameIntent): string {
       return "Moving the unit.";
     case "scout":
       return "Scouting.";
+    case "create":
+      return "Creating a Human.";
+    case "train":
+      return "Training the unit.";
     case "influence_to_craft":
       return "Turning Influence into craft.";
     case "spend_experience":

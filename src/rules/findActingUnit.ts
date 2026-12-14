@@ -3,6 +3,7 @@ import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import type { Seat } from "../shared/Seat";
 import type { ActingUnit } from "./ActingUnit";
+import { findOwnUnit } from "./findOwnUnit";
 import type { GameState } from "./GameState";
 
 export function findActingUnit(
@@ -10,13 +11,9 @@ export function findActingUnit(
   seat: Seat,
   at: HexKey,
 ): Result<ActingUnit, ReasonCode> {
-  const tribe = state.tribes.find((candidate) => candidate.seat === seat);
-  const unit = tribe?.units.find((candidate) => candidate.at === at);
-  if (tribe === undefined || unit === undefined) {
-    return { ok: false, error: "no_such_unit" };
-  }
-  if (unit.isTapped) {
+  const own = findOwnUnit(state, seat, at);
+  if (own.ok && own.value.unit.isTapped) {
     return { ok: false, error: "unit_tapped" };
   }
-  return { ok: true, value: { tribe, unit } };
+  return own;
 }
