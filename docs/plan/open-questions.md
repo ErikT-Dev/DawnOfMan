@@ -2247,3 +2247,50 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      larger than this item).
 - **Where:** `src/client/ExhaustionChoices.tsx`, `SelectedHexPanel.tsx`,
   `map/ExhaustionCounterMarker.tsx`, `e2e/unitActions.spec.ts`; phase 05 Progress item 6.2.
+
+## Q71. Bots, the simulator and the invariants (phase 05, item 7)
+
+- **From:** the builder of phase 05 item 7, reading Q60.13, W4.1, U2.2, C1, C3, TR1 and the
+  item (2026-12-14).
+- **Questions and solutions:**
+  1. **What the matches with every part unlocked start with.** Every other simulated match
+     starts, through `createStateFromGiven` and the first morning, with every part unlocked and
+     each tribe stocked: its first start unit a [Warrior], a Strength upgrade (Strength 1), an
+     Action upgrade, and 2 Opportunity, 2 Skill and 2 Morale in its pool. The replay check
+     replays from the same start. Options: only every part unlocked (Q60.13 as written). Why:
+     with only the parts unlocked, training a [Warrior] and raising Strength take most of a
+     match, and the bots made no attacks; stocked, the normal run's 15 such matches make about
+     20 attacks. Simulator only (`tools/simulator/STOCKED_TRIBE.ts`); nothing in the engine.
+  2. **What counts as an escape.** The simulator counts accepted `attack` and `trade` actions,
+     and an escape for every accepted attack after which the attacked tribe still has as many
+     units (it escaped along the free line or waits to choose its path, C3.2, C3.3). The counts
+     are in the harness report; a phase-end run reports a problem when any of the three is 0.
+     Options: count only answered escape choices (rarer; a free line away needs no choice).
+  3. **The exhaustion supply is kept in step** (W4.1, a bug found by
+     `exhaustion-counters-conserved`). Q64.4 said the supply is not stored, but the tribe kept
+     `exhaustionCounters` from its start, and the board always showed 3. Exhausting now takes a
+     counter from the tribe's supply, recovering gives it back to the counter's owner, and a
+     `given` map sets each supply to 3 less the tribe's counters on it. The saved format and the
+     view keep their shape (version 4). Covered by a unit test and the invariant; no scenario,
+     since the game driver has no `then` field for the supply. Options: drop the stored field
+     and compute it for the view (a change to the saved format).
+  4. **Who acts in the simulator.** The seat a waiting choice belongs to, else the seat whose
+     turn it is, so an attacked player answers its escape or `lose_unit` in another's turn.
+  5. **Hostile escape steps** (MP-10). `escape_by_other_seat` sends the first offered path from
+     another seat (`not_your_turn`); `escape_off_path` sends the attacked hex itself as the path
+     (`invalid_choice`). With no escape choice waiting both are refused as well.
+  6. **What the invariant checks read.** `unit-limits` checks the counts of
+     `harness/invariants.yaml` (3 [Human], 2 [Warrior], 1 [Leader]), not the order of U2.2,
+     which a loss may break (TB3.4, Q62.2). `units-on-face-up-hexes` allows Sea once the tribe
+     has unlocked crossing the sea, as the invariant says.
+  7. **How the bots play** (from the `PlayerView` only). They answer their choices, then pick
+     among weighted groups: Food first when short (hunting, Food hexes), attacks on a weaker
+     neighbouring unit (Strength as C1 counts it, without home terrain), trades with a tribe
+     whose [Human] stands next to theirs, foraging what they can pay (keeping 4 Health, giving
+     up their most held resource), [Warrior]s and [Leader]s moving toward other tribes' units,
+     scouting, wandering, training, creating, exhausting and recovering. They end the turn
+     early one time in ten. `HARD_TO_CROSS_EXTRAS` and `heldAmountOf` moved to `src/shared/` so
+     the bots reuse them.
+- **Where:** `src/bots/`, `src/shared/HARD_TO_CROSS_EXTRAS.ts`, `src/shared/heldAmountOf.ts`,
+  `src/rules/exhaustHex.ts`, `recoverHex.ts`, `createStateFromGiven.ts`, `tools/simulator/`;
+  phase 05 Progress item 7.

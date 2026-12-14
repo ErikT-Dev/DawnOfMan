@@ -223,6 +223,19 @@ Written by the helpers.
   reach foraging only, and creating a [Human] and the escape choice are tested with the fake
   host, since a live match cannot reach them reliably. Options: offer every connected hex; a
   test-only route to start a match from a given state. Shows up in item 6.2.
+- Q71.1, Q71.2: every other simulated match starts with every part unlocked and each tribe
+  stocked with a [Warrior], Strength 1, an Action upgrade and attack resources; the simulator
+  counts attacks, trades and escapes (an attacked unit kept) and a phase-end run fails on a 0.
+  Options: only the parts unlocked (no attacks in practice); count only escape choices. Shows
+  up in item 7.
+- Q71.3: bug fix: the exhaustion supply now follows the counters (exhausting takes one,
+  recovering gives it back to its owner, `given` maps set it); before, the board always showed
+  3. Options: compute the supply for the view only (a saved-format change). Shows up in item 7.
+- Q71.4 to Q71.7: the simulator's acting seat is a waiting choice's owner; hostile `escape`
+  steps from another seat and off the offered paths; `unit-limits` checks the counts only and
+  Sea is allowed once crossing the sea is unlocked; the bots' weighted play;
+  `HARD_TO_CROSS_EXTRAS` and `heldAmountOf` moved to `src/shared/` for reuse. Shows up in item
+  7.
 
 ## Waiting for the owner
 
@@ -504,7 +517,7 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   `endTurn`, `checkScreen` and the `Player` type are shared browser-test helpers in `e2e/`
   (moved out of `tribeBoards.spec.ts`); the finisher copies the new `foraged` screenshots (or
   `forage-refused`, on the rare match where no start hex is payable).
-- [ ] **7 Bots, the simulator and the invariants** (large). Exit criterion: in simulated
+- [x] **7 Bots, the simulator and the invariants** (large). Exit criterion: in simulated
   matches with every part unlocked, bots attack, escape and trade, and every invariant holds.
   `src/bots/chooseRandomIntent.ts` and `answerWaitingChoice.ts` learn the new intents from the
   `PlayerView` only (create, train, forage, hunt, attack, exhaust, recover, trade, escape),
@@ -515,6 +528,20 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   (`MEASURED_INVARIANTS.ts`); the hostile steps (`choiceHostileStep.ts`) cover an `escape` sent
   by the wrong seat or with a wrong path. Check that the simulator's run time keeps `npm run
   check` under 5 minutes.
+  Done (2026-12-14): the bots (`chooseUnitIntent` and one file per kind of intent) play every
+  new intent from the view; every other simulated match starts with every part unlocked; in the
+  normal run's 15 such matches the bots made 23 attacks, 16 escapes and 7 trades, with every
+  invariant holding; `unit-limits` and `exhaustion-counters-conserved` are measured
+  (`findLimitProblems`); the hostile steps gained `escape_by_other_seat` and `escape_off_path`.
+  `npm run check` took 3.04 minutes. Differs: the unlocked matches also start stocked (a
+  [Warrior], Strength 1, an Action upgrade, attack resources), since with only the parts
+  unlocked the bots made no attacks (Q71.1); an escape counts as an attacked unit kept (Q71.2);
+  a bug fix found by the new invariant: the exhaustion supply never changed (Q71.3); the
+  simulator's acting seat is a waiting choice's owner (Q71.4). For later items: the finisher's
+  `npm run harness:phase-end` now also fails when the unlocked matches make no attacks,
+  escapes or trades (not run by this builder); `STOCKED_TRIBE` and the bots' `WEIGHTS` are
+  where to tune if a later change makes those counts fall; 06 unlocking by age and tech needs
+  no simulator change.
 
 #### Finish
 
