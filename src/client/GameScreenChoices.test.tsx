@@ -153,4 +153,37 @@ describe("GameScreen board actions and waiting choices", () => {
     ).toBeDefined();
     expect(screen.queryByRole("list", { name: "Resources to give up" })).toBeNull();
   });
+  it("asks the attacked player in another player's turn to choose an escape and sends the path", () => {
+    const rooms = openWithView({
+      ...viewWithChoice({
+        kind: "escape",
+        by: 1,
+        at: "0,0",
+        paths: [
+          ["1,0", "2,0"],
+          ["-1,0", "-2,0"],
+        ],
+      }),
+      turn: 2,
+    });
+    expect(screen.getByRole("heading", { name: "Choose where your unit escapes" })).toBeDefined();
+    expect(buttonNames("Escapes")).toEqual([
+      "Escape through Hex 12, Meadows to 2,0",
+      "Escape through -1,0 to -2,0",
+    ]);
+    expect(screen.queryByRole("button", { name: "End turn" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Escape through Hex 12, Meadows to 2,0" }));
+    expect(rooms.room.sentMessages()).toEqual([
+      expect.objectContaining({ type: "escape", path: ["1,0", "2,0"] }),
+    ]);
+    expect(screen.getByRole("status").textContent).toBe("Escaping.");
+  });
+
+  it("tells the attacker that the attacked player chooses the escape without offering it", () => {
+    openWithView(viewWithChoice({ kind: "escape", by: 2, at: "1,0", paths: [["2,0", "3,0"]] }));
+    expect(
+      screen.getByText("Bob's unit was attacked: Bob is choosing where it escapes to."),
+    ).toBeDefined();
+    expect(screen.queryByRole("list", { name: "Escapes" })).toBeNull();
+  });
 });
