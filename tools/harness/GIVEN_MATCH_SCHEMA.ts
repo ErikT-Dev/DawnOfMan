@@ -58,6 +58,7 @@ const GIVEN_TRIBE_FIELDS_SCHEMA = v.object({
       v.object({ card: v.pipe(COUNT_SCHEMA, v.minValue(1)), discovered: v.array(v.string()) }),
     ),
   ),
+  complete: v.exactOptional(v.array(v.pipe(COUNT_SCHEMA, v.minValue(1)))),
   unlocked: v.exactOptional(v.array(v.picklist(LOCKED_PARTS))),
   upgrades: v.exactOptional(v.record(v.picklist(UPGRADE_KINDS), COUNT_SCHEMA)),
 });

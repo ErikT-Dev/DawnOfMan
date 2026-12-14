@@ -150,6 +150,16 @@ Written by the helpers.
   `exhausted_by` and `recovered`, so the exhausting and recovering scenarios can run;
   `clientMessageForStep.ts` sends the steps that carry only `at` through one branch, to stay
   within the complexity limit. Shows up in item 2.2.
+- Q65.1: the hunt checks run in the order unit, food hex (`not_a_food_hex`), [Human] from age 2
+  (`cannot_hunt`), the cost. Shows up in item 3.1.
+- Q65.2: a food hex is one whose forage type is Food; exhausted or recovered, it can still be
+  hunted on; Food above the limit is lost. Shows up in item 3.1.
+- Q65.3: `given` `complete` sets the tribe's age (the highest age among the cards); the complete
+  card numbers are kept in the state from 06, when cards complete. Options: keep them in the
+  state and the view now. Shows up in item 3.1.
+- Q65.4: protected file change: the game driver (`tools/harness/GAME_STEP_SCHEMA.ts`,
+  `GAME_DRIVER.ts`, `GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`) gains the step `hunt`
+  (`at`) and `given` tribes `complete`, so the hunting scenarios can run. Shows up in item 3.1.
 
 ## Waiting for the owner
 
@@ -290,7 +300,7 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   `apply`'s switch moved into `applyAction`, which is at the complexity limit (14): the next
   intent needs it split. `REASON_TEXTS.limit_reached` speaks of exhaustion counters only: widen
   it with trade (4).
-- [ ] **3.1 Hunting** (small). Covers C5.1 to C5.4 (C5.4's techs in 06), U1.4 (hunting), W4.2
+- [x] **3.1 Hunting** (small). Covers C5.1 to C5.4 (C5.4's techs in 06), U1.4 (hunting), W4.2
   (hunting on an exhausted hex). Scenarios: `combat.yaml` from "A Warrior hunts on a food hex for
   4 Food and is tapped" to "A tapped unit cannot hunt" (7); `foraging.yaml` "A unit can hunt on
   an exhausted hex" (needs 2.2). New intent `hunt` (`at`): a unit of the tribe on a food hex
@@ -299,6 +309,15 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   tribe's [Leader] (Q60.5), through the Food gain helper of 2.1. The game driver reads `given`
   `complete` (Q60.9): the tribe keeps its complete card numbers and its age is the highest age
   among them (`DISCOVERY_DECKS`/`AGE_n_CARDS`). Game driver: step `hunt`, `given` `complete`.
+  Done (2026-12-14): the 7 hunting scenarios of `combat.yaml`, `foraging.yaml` "A unit can hunt
+  on an exhausted hex" and `actions.yaml` "Hunting costs 1 Action and taps the unit" pass; the
+  game driver gained the step `hunt` and `given` tribes `complete` (Q65.4, protected). Differs:
+  `complete` only sets the tribe's age (`ageOfCompleteCards`); the card numbers are not kept in
+  the state yet (Q65.3). `applyAction` now sends the intents that carry only `at` to
+  `applyAtOnlyAction` (through `isAtOnlyIntent`), and `pendingIntentText` is a lookup table, both
+  to stay within the complexity limit. For later items: `huntOnHex` holds the hunt; C5.4's
+  techs (06) add to `HUNTING_FOOD` there; new intents that carry only `at` go into
+  `AT_ONLY_INTENT_TYPES` and `applyAtOnlyAction`.
 - [ ] **3.2 Strength and attacking** (large). Covers C1.1, C1.2 (the [Leader] and home terrain
   bonuses; settlement and tech bonuses come in 07 and 06), C2.1 to C2.7, C3.1, C3.4, C3.5, U1.2,
   U1.3, U1.4 (Strength), U3.1, U3.3, M5.3, W1.4. Scenarios: `combat.yaml` from "A Warrior

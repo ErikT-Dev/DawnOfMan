@@ -2061,3 +2061,26 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `src/rules/exhaustHex.ts`, `recoverHex.ts`, `exhaustionCountersOnMap.ts`,
   `isConnectedToUnit.ts`, `forageHexForTribe.ts`, `continueEndOfTurn.ts`;
   `src/shared/isAtOnlyIntent.ts`; `tools/harness/`; phase 05 Progress item 2.2.
+
+## Q65. Hunting (phase 05, item 3.1)
+
+- **From:** the builder of phase 05 item 3.1 (2026-12-14).
+- **Questions and solutions:**
+  1. **The order of the hunt checks.** The unit (`no_such_unit`, `unit_just_created`,
+     `unit_tapped`), a food hex (`not_a_food_hex`), a [Human] from age 2 (`cannot_hunt`), then
+     the cost (`cannot_pay`). Why: the unit first and the cost last, as the other unit actions do
+     (Q62.4, Q63.1).
+  2. **A food hex** (C5.1) is a hex whose forage type is Food; an exhausted or recovered food hex
+     can be hunted on (W4.2). Food above the Food limit is lost (TB2.1), as in foraging.
+  3. **The age from `given` `complete`** (Q60.9). The game driver reads `complete` into the
+     given tribe, and the tribe's age is set to the highest age among those cards (0 with none);
+     an unknown card number stops the scenario. The complete card numbers themselves are not
+     kept in the state yet: nothing in this phase reads them, and keeping them (with their techs
+     in effect) belongs to completing cards in phase 06. No change to the saved format or the
+     view (the age is already in both). Options: keep `complete` in the state and the view now.
+  4. **The game driver** (protected, WF-04): the step `hunt` (`at`, sent through the steps that
+     carry only `at`) and `given` tribes `complete` (`GAME_STEP_SCHEMA.ts`, `GAME_DRIVER.ts`,
+     `GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`).
+- **Where:** `src/rules/huntOnHex.ts`, `ageOfCompleteCards.ts`, `tribeFromGiven.ts`,
+  `apply.ts`; `src/shared/AT_ONLY_INTENT_TYPES.ts`; `src/client/pendingIntentText.ts`;
+  `tools/harness/`; phase 05 Progress item 3.1.
