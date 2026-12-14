@@ -503,6 +503,7 @@ Written by the finisher.
 | Builder 3.1 | 9 | 137,478 | 41 | done |
 | Builder 3.2 | 13 | 178,283 | 60 | done |
 | Builder 3.3 | 15 | 174,710 | 65 | done |
+| Builder 4 and 5 | 15 | 163,849 | 57 | done |
 
 ## Report
 
