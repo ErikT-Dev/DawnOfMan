@@ -1586,3 +1586,113 @@
         health: 7
       "2":
         health: 7
+
+- name: Trade range plus 1 lets Human 2 hexes apart trade
+  covers: [D7.32, TR1.3]
+  given:
+    hexes:
+      - { at: "0,0", hex: 4 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 7 }
+      - { at: "5,0", hex: 32 }
+    tribes:
+      "1":
+        units: *two
+        unlocked: [trade]
+        cards:
+          - { card: 86, discovered: [Diplomacy] }
+      "2":
+        units:
+          - { kind: Human, at: "2,0" }
+  when:
+    - { action: trade, with: 2, gain: Food }
+  then:
+    tribes:
+      "1":
+        food: 4
+        action: 1
+
+- name: Leader second move is free makes the Leader's second move cost no Action
+  covers: [D7.32, D7.23]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Leader, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+          - { kind: Human, at: "0,1" }
+        cards:
+          - { card: 58, discovered: [Chief] }
+      "2": *other
+  when:
+    - { action: move, from: "0,0", to: "1,0" }
+    - { action: move, from: "1,0", to: "2,0" }
+  then:
+    tribes:
+      "1":
+        action: 2
+        units:
+          - { kind: Leader, at: "2,0", moves_used: 2 }
+
+- name: Hex exhaustion costs 0 Opportunity makes exhausting cost no Opportunity at all
+  covers: [D7.32, W4.1]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 5 }
+      - { at: "3,0", hex: 19, exhausted_by: 1 }
+      - { at: "6,0", hex: 23 }
+    tribes:
+      "1":
+        units: *two
+        unlocked: [hex exhaustion]
+        resources: { Opportunity: 1 }
+        cards:
+          - card: 86
+            discovered: [Territory Claim]
+            chosen: { Territory Claim: "hex exhaustion costs 0 Opportunity" }
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+  when:
+    - { action: exhaust, at: "1,0" }
+  then:
+    hexes:
+      - { at: "1,0", exhausted_by: 1 }
+    tribes:
+      "1":
+        action: 1
+        resources: { Opportunity: 1 }
+
+- name: Hex recovery costs 0 Culture makes recovering cost no Culture
+  covers: [D7.32, W4.4]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 5, exhausted_by: 2 }
+      - { at: "6,0", hex: 23 }
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "0,0" }
+        unlocked: [hex exhaustion, hex recovery]
+        cards:
+          - card: 69
+            discovered: [Life on Ground]
+            chosen: { Life on Ground: "hex recovery costs 0 Culture" }
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+        unlocked: [hex exhaustion]
+  when:
+    - { action: recover, at: "1,0" }
+  then:
+    hexes:
+      - { at: "1,0", recovered: true }
+    tribes:
+      "1":
+        influence: 0

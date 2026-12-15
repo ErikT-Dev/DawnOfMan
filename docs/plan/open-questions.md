@@ -2678,3 +2678,16 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `src/rules/` (moves, hunts, `continueEndOfTurn.ts`, the attack and escape files,
   `combatStrengthOf.ts`); `src/server/TRIBE_SCHEMA.ts`; `harness/scenarios/techs.yaml`,
   `harness/required.yaml`.
+
+## Q81. Moving, scouting, hunting and trading techs (phase 06, item 3.4)
+
+- **From:** the builder of phase 06 item 3.4, reading D7.1, D7.22, D7.23, D7.31, D7.32, U6.2 to
+  U6.4, M4.3, M4.4, TR1.3 to TR1.8, W4.1, W4.4, Q60.12, Q74.9 and the item's scenarios
+  (2026-12-15).
+- **Questions and solutions:**
+  1. **The scenarios of D7.32's remaining readings** (Q74.9, Q79.10, WF-05). Four scenarios in
+     `techs.yaml` cover "Trade range +N", "[Leader] second move is free", "Hex exhaustion costs 0
+     Opportunity" (with a counter already on the map and 1 Opportunity, so the counters' part is
+     free too) and "Hex recovery costs 0 Culture" (with no Culture at all), each in
+     `required.yaml` for phase 06 (protected, WF-04). Options: no scenarios (the readings would
+     be untested).

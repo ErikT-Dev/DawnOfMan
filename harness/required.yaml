@@ -717,6 +717,10 @@ scenarios:
       - "Attacked enemy loses 1 Health more takes 1 more Health from the attacked tribe"
       - "Earn 1 extra experience from attack gives 1 more experience for every attack"
       - "When attacked the attacker receives 1 Health less at once"
+      - "Trade range plus 1 lets Human 2 hexes apart trade"
+      - "Leader second move is free makes the Leader's second move cost no Action"
+      - "Hex exhaustion costs 0 Opportunity makes exhausting cost no Opportunity at all"
+      - "Hex recovery costs 0 Culture makes recovering cost no Culture"
   test-rooms:
     phase: "10"
     names:

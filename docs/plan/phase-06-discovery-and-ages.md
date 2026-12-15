@@ -196,6 +196,10 @@ Written by the helpers.
 - Q80.7: with Planning every free line but the one back is offered, without it only the line
   away while free; Watch Tower adds a 3-hex version of each offer; with either the escape always
   waits. Shows up in item 3.3.
+- Q81.1: four scenarios for D7.32's remaining readings ("Trade range +N", "[Leader] second move
+  is free", "Hex exhaustion costs 0 Opportunity", "Hex recovery costs 0 Culture") in
+  `techs.yaml`; protected file change: `harness/required.yaml` gains them for phase 06. Shows
+  up in item 3.4.
 
 ## Waiting for the owner
 
