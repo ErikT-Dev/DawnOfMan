@@ -300,6 +300,7 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
 | Job | Minutes | Tokens | Tool calls | Result |
 |---|---|---|---|---|
 | Starter | 6 | 184,212 | 50 | done |
+| Builder 1.1 | 41 | 225,450 | 110 | done |
 
 ## Report
 
