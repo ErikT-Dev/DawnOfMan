@@ -170,4 +170,31 @@ describe("attacking", () => {
     expect(result.ok && result.value.waitingChoice).toEqual({ kind: "lose_unit", by: 2 });
     expect(result.ok && result.value.queuedChoices).toEqual([{ kind: "lose_unit", by: 1 }]);
   });
+  it("gives the attack bonuses and the extra experience of the attacker's techs", () => {
+    const state = stateWith(
+      {
+        ...WARRIOR_TRIBE,
+        action: 2,
+        experience: 0,
+        cards: [
+          { card: 143, discovered: ["War Capture"], mastered: [], chosen: {} },
+          { card: 97, discovered: ["Warrior Culture"], mastered: [], chosen: {} },
+        ],
+      },
+      { ...DEFENDERS, health: 8 },
+    );
+    const result = apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0" });
+    const attackers = result.ok ? tribeOf(result.value, 1) : undefined;
+    expect(attackers?.action).toBe(1);
+    expect(attackers?.experience).toBe(2);
+  });
+
+  it("takes 1 more Health from the attacked tribe with Mask", () => {
+    const state = stateWith(
+      { ...WARRIOR_TRIBE, cards: [{ card: 85, discovered: ["Mask"], mastered: [], chosen: {} }] },
+      { ...DEFENDERS, health: 8 },
+    );
+    const result = apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0" });
+    expect(result.ok ? tribeOf(result.value, 2)?.health : undefined).toBe(5);
+  });
 });
