@@ -7,4 +7,5 @@ export type Tribe = Omit<TribeView, "units" | "upkeepLevel" | "upkeepCost" | "ho
   readonly boxTenUses: number;
   readonly turnMoves: ReadonlyArray<TurnMove>;
   readonly turnHunts: number;
+  readonly freeMovesUsed: number;
 };

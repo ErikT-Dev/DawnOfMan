@@ -13,4 +13,5 @@ export const TRIBE_SCHEMA: v.GenericSchema<unknown, Tribe> = v.object({
     v.object({ kind: v.picklist(UNIT_KINDS), from: HEX_KEY_SCHEMA, to: HEX_KEY_SCHEMA }),
   ),
   turnHunts: COUNT_SCHEMA,
+  freeMovesUsed: COUNT_SCHEMA,
 });

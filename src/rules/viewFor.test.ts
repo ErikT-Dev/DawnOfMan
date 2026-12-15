@@ -27,7 +27,12 @@ const STATE = createStateFromGiven({
   events: ["Taiga", "Berries", "Empty"],
 });
 
-const STATE_ONLY_TRIBE_FIELDS: ReadonlyArray<string> = ["boxTenUses", "turnMoves", "turnHunts"];
+const STATE_ONLY_TRIBE_FIELDS: ReadonlyArray<string> = [
+  "boxTenUses",
+  "turnMoves",
+  "turnHunts",
+  "freeMovesUsed",
+];
 
 describe("viewFor", () => {
   it("shows the player their seat, state version, round, season and whose turn it is", () => {

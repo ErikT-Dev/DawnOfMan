@@ -16,6 +16,7 @@ export type GivenTribe = Partial<
     | "boxTenUses"
     | "turnMoves"
     | "turnHunts"
+    | "freeMovesUsed"
     | "complete"
   >
 > & {

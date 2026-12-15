@@ -4,9 +4,9 @@ import { findActingUnit } from "./findActingUnit";
 import { findEntryRejection } from "./findEntryRejection";
 import type { GameState } from "./GameState";
 import { hexDistance } from "./hexDistance";
-import { MOVE_ACTION_COST } from "./MOVE_ACTION_COST";
 import type { MoveAction } from "./MoveAction";
-import { MOVES_PER_TURN } from "./MOVES_PER_TURN";
+import type { MoveAllowance } from "./MoveAllowance";
+import { moveAllowanceOf } from "./moveAllowanceOf";
 import type { Tribe } from "./Tribe";
 import type { Unit } from "./Unit";
 import { withTurnMove } from "./withTurnMove";
@@ -15,7 +15,7 @@ function findMoveRejection(
   state: GameState,
   move: MoveAction,
   tribe: Tribe,
-  unit: Unit,
+  allowance: MoveAllowance | undefined,
 ): ReasonCode | undefined {
   if (hexDistance(move.from, move.to) !== 1) {
     return "not_neighbouring";
@@ -24,16 +24,17 @@ function findMoveRejection(
   if (targetRejection !== undefined) {
     return targetRejection;
   }
-  if (unit.movesUsed >= MOVES_PER_TURN[unit.kind]) {
+  if (allowance === undefined) {
     return "no_move_left";
   }
-  return tribe.action < MOVE_ACTION_COST ? "cannot_pay" : undefined;
+  return tribe.action < allowance.action ? "cannot_pay" : undefined;
 }
 
-function movedTribe(tribe: Tribe, move: MoveAction, unit: Unit): Tribe {
+function movedTribe(tribe: Tribe, move: MoveAction, unit: Unit, allowance: MoveAllowance): Tribe {
   return withTurnMove({
     ...tribe,
-    action: tribe.action - MOVE_ACTION_COST,
+    action: tribe.action - allowance.action,
+    freeMovesUsed: allowance.isFreeMove ? tribe.freeMovesUsed + 1 : tribe.freeMovesUsed,
     units: tribe.units.map((candidate) =>
       candidate.at === move.from
         ? { ...candidate, at: move.to, movesUsed: candidate.movesUsed + 1 }
@@ -48,12 +49,13 @@ export function moveUnit(state: GameState, move: MoveAction): Result<GameState, 
     return acting;
   }
   const { tribe, unit } = acting.value;
-  const rejection = findMoveRejection(state, move, tribe, unit);
-  if (rejection !== undefined) {
-    return { ok: false, error: rejection };
+  const allowance = moveAllowanceOf(tribe, unit);
+  const rejection = findMoveRejection(state, move, tribe, allowance);
+  if (rejection !== undefined || allowance === undefined) {
+    return { ok: false, error: rejection ?? "no_move_left" };
   }
   const tribes = state.tribes.map((candidate) =>
-    candidate === tribe ? movedTribe(candidate, move, unit) : candidate,
+    candidate === tribe ? movedTribe(candidate, move, unit, allowance) : candidate,
   );
   return { ok: true, value: { ...state, tribes } };
 }

@@ -3,11 +3,28 @@ import type { GameState } from "./GameState";
 import { HARD_TO_CROSS_EXTRAS } from "../shared/HARD_TO_CROSS_EXTRAS";
 import { isUnlocked } from "./isUnlocked";
 import type { MapHex } from "./MapHex";
+import { techEffectsOf } from "./techEffectsOf";
 import type { Tribe } from "./Tribe";
 import type { UnitEntry } from "./UnitEntry";
 
 function isHardToCross(hex: MapHex | undefined): boolean {
   return hex !== undefined && HARD_TO_CROSS_EXTRAS.includes(hex.extra);
+}
+
+function isStraightCrossingRefused(
+  tribe: Tribe,
+  target: MapHex,
+  standingOn: MapHex | undefined,
+): boolean {
+  if (!isHardToCross(target) || !isHardToCross(standingOn)) {
+    return false;
+  }
+  const isWaterbodyToWaterbody = target.extra === "Waterbody" && standingOn?.extra === "Waterbody";
+  return !isWaterbodyToWaterbody || !hasBoat(tribe);
+}
+
+function hasBoat(tribe: Tribe): boolean {
+  return techEffectsOf(tribe).some((effect) => effect.kind === "waterbody_passable");
 }
 
 function mayEnterLand(target: MapHex, tribe: Tribe): boolean {
@@ -37,7 +54,7 @@ export function findEntryRejection(state: GameState, entry: UnitEntry): ReasonCo
     return "hex_face_down";
   }
   const standingOn = state.hexes.find((hex) => hex.at === entry.from);
-  if (!mayEnterLand(target, entry.tribe) || (isHardToCross(target) && isHardToCross(standingOn))) {
+  if (!mayEnterLand(target, entry.tribe) || isStraightCrossingRefused(entry.tribe, target, standingOn)) {
     return "cannot_enter";
   }
   const isOccupied = state.tribes.some((tribe) => tribe.units.some((unit) => unit.at === entry.to));
