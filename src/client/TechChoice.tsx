@@ -6,9 +6,16 @@ type Props = {
   readonly options: ReadonlyArray<string>;
   readonly chosen: string;
   readonly onChoose: (option: string) => void;
+  readonly optionText?: (option: string) => string;
 };
 
-export function TechChoice({ tech, options, chosen, onChoose }: Props): ReactElement {
+export function TechChoice({
+  tech,
+  options,
+  chosen,
+  onChoose,
+  optionText = (option) => option,
+}: Props): ReactElement {
   const selectId = useId();
   return (
     <div className={controls["field"]}>
@@ -25,7 +32,7 @@ export function TechChoice({ tech, options, chosen, onChoose }: Props): ReactEle
       >
         {options.map((option) => (
           <option key={option} value={option}>
-            {option}
+            {optionText(option)}
           </option>
         ))}
       </select>

@@ -1,9 +1,13 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { discoverTechs } from "./discoverTechs";
 import { endTurn } from "./endTurn";
+import { ownBoard } from "./ownBoard";
 import type { Player } from "./Player";
+import { rowCards } from "./rowCards";
+import { rowCardTechs } from "./rowCardTechs";
+import { takeCard } from "./takeCard";
 
 const TURNS_TO_FIND_A_MASTER_TECH = 4;
-const CARD_NUMBER = /^Card (?<card>\d+)$/u;
 const MASTER_TECH = /^(?<tech>.+?): Master: /u;
 
 type MasterCard = {
@@ -12,26 +16,10 @@ type MasterCard = {
   readonly otherTech: string;
 };
 
-function ownBoard(page: Page): Locator {
-  return page.getByRole("region", { name: "Your board" });
-}
-
-async function rowCards(page: Page): Promise<ReadonlyArray<string>> {
-  const headings = await page
-    .getByRole("list", { name: "Card row" })
-    .getByRole("heading")
-    .allInnerTexts();
-  return headings.map((heading) => CARD_NUMBER.exec(heading.trim())?.groups?.["card"] ?? "");
-}
-
 async function masterCardIn(page: Page, card: string): Promise<MasterCard | null> {
-  const techs = await page
-    .getByRole("list", { name: "Card row" })
-    .getByRole("list", { name: `Card ${card} techs` })
-    .getByRole("listitem")
-    .allInnerTexts();
+  const techs = await rowCardTechs(page, card);
   const masterTech = techs
-    .map((tech) => MASTER_TECH.exec(tech.trim())?.groups?.["tech"])
+    .map((tech) => MASTER_TECH.exec(tech)?.groups?.["tech"])
     .find((tech) => tech !== undefined);
   const otherTech = techs
     .map((tech) => tech.split(": ")[0] ?? "")
@@ -51,19 +39,9 @@ async function masterCardInRow(page: Page): Promise<MasterCard | null> {
   return null;
 }
 
-async function takeCard(page: Page, card: string): Promise<void> {
-  await page.getByRole("button", { name: `Take card ${card}`, exact: true }).click();
-  await expect(
-    ownBoard(page).getByRole("list", { name: `Card ${card} techs`, exact: true }),
-  ).toBeVisible();
-}
-
 async function discoverAndMaster(page: Page, found: MasterCard): Promise<void> {
   const techs = ownBoard(page).getByRole("list", { name: `Card ${found.card} techs`, exact: true });
-  const discover = ownBoard(page).getByRole("group", { name: "Discover techs" });
-  await discover.getByRole("checkbox", { name: found.masterTech, exact: true }).check();
-  await discover.getByRole("checkbox", { name: found.otherTech, exact: true }).check();
-  await discover.getByRole("button", { name: "Discover" }).click();
+  await discoverTechs(page, [found.masterTech, found.otherTech]);
   await expect(techs).toContainText(`${found.masterTech}, discovered: Master:`);
   await expect(techs).toContainText(`${found.otherTech}, discovered`);
   await ownBoard(page)

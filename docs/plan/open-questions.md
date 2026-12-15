@@ -2766,3 +2766,53 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `src/shared/` (the card data), `src/client/` (`CardRow`, `HeldCards`,
   `CardTechList`, `DiscoverControl`, `MasterControls`, `masterTargetsOf`, `tribeBoardRows`),
   `e2e/discoveryCards.spec.ts`, `tools/simulator/findCardProblems.ts`.
+
+## Q83. Abilities, payments and later choices on the placeholder screen (phase 06, item 4.2)
+
+- **From:** the builder of phase 06 item 4.2, reading D7.2, D7.4, D7.24 to D7.27, TR1.5, Q79,
+  Q81, Q82, FE-02 and AR-01 (2026-12-15).
+- **Questions and solutions:**
+  1. **Where the client learns which abilities a tribe has** (FE-02, AR-01). Reading effect texts
+     is the engine's (`readTechEffect`, brackets, the chosen option), and the client cannot
+     import `src/rules/`. The view gains, for each tribe, `abilities` (`AbilityView`: `ability`
+     with its `choices` when it has "or" and its `usesLeft` this turn; `tap` with its unit kind;
+     `draw` with `usesLeft`, 0 after a draw or a trade; `purchase` with `usesLeft`, 0 once
+     bought; `later_choice` for a discovered Gathering not yet chosen; each with its tech and the
+     text in effect) and `tradeResources` (the resources the tribe's trade techs offer); the
+     `PlayerView` gains `gatheringOptions` (the techs the viewer's Gathering may copy). All are
+     computed by the engine (`abilityViewsOf`, `tradeResourcesOf`, `gatheringOptionsOf`), never
+     saved, and come within save and protocol version 5 (Q74.1, not yet deployed). Abilities that
+     need a settlement (D7.25) are left out until 07. Options: move the effect reader to
+     `src/shared/` (a large move of the engine's types); let the client read the texts (rules in
+     the client).
+  2. **The ability controls** show on the player's own board in their own turn with nothing
+     waiting (`isFreeToAct`), under "Abilities": an ability with uses left ("Use <tech>", with a
+     choice of its gains when it has "or"), a tap ability while a unit of its kind is untapped
+     (with the unit to tap), a draw with a use left, a purchase not yet bought ("Pay for
+     <tech>") and Gathering's later choice while it has options ("Choose for <tech>"). One
+     "give up" choice serves the abilities' gains (`makeRoom`). They are hints from the view; the
+     server decides.
+  3. **Making room and Gathering at discovery** (Q82.3): taking a card (the card row's own
+     give-up choice), stealing (one on the other tribe's board) and trading (the unit actions'
+     existing give-up choice, shared with foraging and attacking) send `makeRoom` when a resource
+     is chosen. Discovering Gathering offers `gatheringOptions` as its choice, and none when the
+     list is empty (D7.26: the choice is then made later).
+  4. **Trade rewards** (TR1.5, Q81.5): a checkbox for each resource in `tradeResources`, none
+     ticked at first, since each costs Influence and the player may take fewer. Options: all
+     ticked at first.
+  5. **The browser test** cannot choose the seed, and only 3 of the 21 age 0 cards have an
+     ability, 2 of them usable in the turn the card is taken (Wide Diet, Insect Eating; Learning
+     costs the Influence the take just spent). The test starts up to 15 matches until the first
+     player's row holds one of the two; the player takes it, discovers the ability and another
+     tech, uses it and sees their Food rise. Chance of no such row in 15 matches: under 1%
+     (0.73^15). Options: a seed route for tests (server code for a test); playing several turns
+     per match (slower for the same chance).
+  6. **Protected file change:** `tools/simulator/findViewProblems.ts` builds the expected view
+     with `gatheringOptions` (`tools/simulator/` is in `kit.json` `protectedPaths`).
+- **Where:** `src/shared/` (`AbilityView`, `ABILITY_VIEW_SCHEMA`, `TribeView`, `PlayerView`,
+  their schemas, `GATHERING_EFFECT` moved from `src/rules/`), `src/rules/` (`abilityViewsOf`,
+  `tradeResourcesOf`, `tradeTechRewardsOf`, `namedTechEffectsOf` keeps each effect's text,
+  `tribeViewOf`, `viewFor`), `src/server/TRIBE_SCHEMA.ts`, `src/client/` (`AbilityControls`,
+  `AbilityControl`, `abilityOptionsOf`, `abilityIntent`, `OwnGiveUpChoice`, `CardRow`,
+  `TribeBoard`, `DiscoverControl`, `discoverOptionsOf`, `TradeChoices`, `TradeRewardPicks`),
+  `e2e/discoveryCards.spec.ts`, `e2e/useAnAbility.ts`, `tools/simulator/findViewProblems.ts`.

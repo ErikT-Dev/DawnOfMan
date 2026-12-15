@@ -227,6 +227,17 @@ Written by the helpers.
 - Q82.4: the browser test plays up to 4 turns until a row holds a card with a Master tech (no
   seed can be chosen; under 1% chance of none). Options: a seed route for tests. Shows up in
   item 4.1.
+- Q83.1: the view carries each tribe's `abilities` (ability, tap, draw, purchase and Gathering's
+  later choice, with uses left) and `tradeResources`, and the viewer's `gatheringOptions`,
+  computed by the engine within protocol version 5. Options: the effect reader in `src/shared/`,
+  or the client reading texts. Shows up in item 4.2.
+- Q83.4: the trade rewards start unticked (each costs Influence). Options: all ticked. Shows up
+  in item 4.2.
+- Q83.5: the ability browser test starts up to 15 matches until the first row holds Wide Diet or
+  Insect Eating (under 1% chance of none). Options: a seed route for tests. Shows up in item
+  4.2.
+- Q83.6: protected file change: `tools/simulator/findViewProblems.ts` builds the expected view
+  with `gatheringOptions`. Shows up in item 4.2.
 
 ## Waiting for the owner
 
@@ -481,10 +492,21 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   A held tech's text is "<name>, <state>: <effect>" (`heldTechText`), and each card's techs are
   the list "Card N techs"; the bots (item 5) can read the same shared data (`cardTechsOf`,
   `masteringsOf`, `choiceOptionsOf`) from `src/shared/`.
-- [ ] **4.2 Abilities, payments and later choices on the placeholder screen** (large). Controls
+- [x] **4.2 Abilities, payments and later choices on the placeholder screen** (large). Controls
   for each ability in effect (with its unit or option), each purchase not yet bought, and
   Gathering's later choice; the free moves and second moves need no control. Component tests;
   extend 4.1's browser test with an ability.
+  Done (2026-12-15), Q83: component tests (`GameScreenAbilities.test.tsx`), engine tests
+  (`viewForAbilities.test.ts`) and the new browser test in `e2e/discoveryCards.spec.ts` pass (3
+  viewports, locally `--workers=2`). Differs: the view gains each tribe's `abilities` and
+  `tradeResources` and the viewer's `gatheringOptions` (Q83.1); take, steal and trade send
+  `makeRoom`, discovering Gathering offers its choice, and trade offers its tech rewards (Q82.3,
+  item 3.4's note); the ability browser test starts new matches instead of playing turns
+  (Q83.5); `tools/simulator/` is protected after all (`kit.json`), so `findViewProblems.ts`'s
+  change is listed (Q83.6). For later items: the bots (item 5) can read `tribe.abilities`
+  (`usesLeft`, `choices`, the tap unit kind), `tribe.tradeResources` and
+  `view.gatheringOptions` instead of the card texts; `GATHERING_EFFECT` is now in
+  `src/shared/`; `NamedTechEffect` carries its `text`.
 - [ ] **5 Bots, the simulator and the invariants** (large). The bots learn `take_card`,
   `steal_card`, `discover` (with choices), `master` (techs, cards, ages), `use_ability`, `pay`
   and `choose_later` from the `PlayerView` only, weighted so that tribes take cards, discover,

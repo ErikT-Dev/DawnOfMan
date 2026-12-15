@@ -1,15 +1,16 @@
 import { useState, type ReactElement } from "react";
-import { choiceOptionsOf } from "../shared/choiceOptionsOf";
 import type { GameIntent } from "../shared/GameIntent";
 import type { TribeView } from "../shared/TribeView";
 import controls from "./controls.module.css";
 import { discoverIntent } from "./discoverIntent";
+import { discoverOptionsOf } from "./discoverOptionsOf";
 import styles from "./GameScreen.module.css";
 import { TechChoice } from "./TechChoice";
 import { techsToDiscover } from "./techsToDiscover";
 
 type Props = {
   readonly tribe: TribeView;
+  readonly gatheringOptions: ReadonlyArray<string>;
   readonly onSend: (intent: GameIntent) => void;
 };
 
@@ -17,7 +18,7 @@ function toggled(names: ReadonlyArray<string>, name: string): ReadonlyArray<stri
   return names.includes(name) ? names.filter((other) => other !== name) : [...names, name];
 }
 
-export function DiscoverControl({ tribe, onSend }: Props): ReactElement | null {
+export function DiscoverControl({ tribe, gatheringOptions, onSend }: Props): ReactElement | null {
   const [picked, setPicked] = useState<ReadonlyArray<string>>([]);
   const [picks, setPicks] = useState<Readonly<Record<string, string>>>({});
   const techs = techsToDiscover(tribe);
@@ -27,7 +28,7 @@ export function DiscoverControl({ tribe, onSend }: Props): ReactElement | null {
   const selected = picked.filter((name) => techs.some((tech) => tech.name === name));
   const choices = Object.fromEntries(
     techs.flatMap((tech) => {
-      const [first] = choiceOptionsOf(tech.effect);
+      const [first] = discoverOptionsOf(tech, gatheringOptions);
       return selected.includes(tech.name) && first !== undefined
         ? [[tech.name, picks[tech.name] ?? first]]
         : [];
@@ -53,7 +54,7 @@ export function DiscoverControl({ tribe, onSend }: Props): ReactElement | null {
             {chosen === undefined ? null : (
               <TechChoice
                 tech={tech.name}
-                options={choiceOptionsOf(tech.effect)}
+                options={discoverOptionsOf(tech, gatheringOptions)}
                 chosen={chosen}
                 onChoose={(option) => {
                   setPicks({ ...picks, [tech.name]: option });
