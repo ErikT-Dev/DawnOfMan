@@ -181,6 +181,21 @@ Written by the helpers.
   `chosen`. Shows up in item 3.2.
 - Q79.9: a draw checks the turn's draw or trade first (`limit_reached`), then a free holding
   place, then the deck; two draw techs each draw once a turn. Shows up in item 3.2.
+- Q80.1: four scenarios for D7.32's attack readings ("Attack +X", "Attacked enemy loses 1
+  Health more", "Earn 1 extra experience from attack", "When attacked the attacker receives -1
+  Health") in `techs.yaml`; protected file change: `harness/required.yaml` gains them for phase
+  06. Shows up in item 3.3.
+- Q80.2: the tribe keeps its turn's moves and hunts in the save (not the view), within version
+  5; past-tense gains count units, and an attack counts as the attacker's move. Options: count
+  moves. Shows up in item 3.3.
+- Q80.4: "When attacked" gains and the attacker's Health loss come at once in the attack,
+  before the escape choice; an attacker brought to 0 Health chooses its unit loss after the
+  attacked player. Options: after the escape. Shows up in item 3.3.
+- Q80.5: an Action from "Attack +X" is spendable at once; "Attack +X" is gained after the
+  attacker's forage. Shows up in item 3.3.
+- Q80.7: with Planning every free line but the one back is offered, without it only the line
+  away while free; Watch Tower adds a 3-hex version of each offer; with either the escape always
+  waits. Shows up in item 3.3.
 
 ## Waiting for the owner
 

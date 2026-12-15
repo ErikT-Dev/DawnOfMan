@@ -1485,3 +1485,104 @@
     tribes:
       "1":
         food: 4
+
+- name: Attack plus 1 Action gives an Action that can be spent at once
+  covers: [D7.32, D7.29]
+  given:
+    turn: 2
+    hexes: *line
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "0,1" }
+      "2":
+        units:
+          - { kind: Warrior, at: "-1,0" }
+          - { kind: Human, at: "-3,0" }
+        strength: 1
+        action: 2
+        unlocked: [Warrior]
+        resources: { Production: 1, Opportunity: 1, Skill: 1, Morale: 1 }
+        cards:
+          - { card: 143, discovered: [War Capture] }
+  when:
+    - { action: attack, from: "-1,0", to: "0,0" }
+  then:
+    tribes:
+      "2":
+        action: 1
+
+- name: Attacked enemy loses 1 Health more takes 1 more Health from the attacked tribe
+  covers: [D7.32, C2.5]
+  given:
+    turn: 2
+    hexes: *line
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "0,1" }
+      "2":
+        units:
+          - { kind: Warrior, at: "-1,0" }
+          - { kind: Human, at: "-3,0" }
+        strength: 1
+        unlocked: [Warrior]
+        resources: { Production: 1, Opportunity: 1, Skill: 1, Morale: 1 }
+        cards:
+          - { card: 85, discovered: [Mask] }
+  when:
+    - { action: attack, from: "-1,0", to: "0,0" }
+  then:
+    tribes:
+      "1":
+        health: 6
+
+- name: Earn 1 extra experience from attack gives 1 more experience for every attack
+  covers: [D7.32, C2.7]
+  given:
+    turn: 2
+    hexes: *line
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "0,1" }
+      "2":
+        units:
+          - { kind: Warrior, at: "-1,0" }
+          - { kind: Human, at: "-3,0" }
+        strength: 1
+        unlocked: [Warrior]
+        resources: { Production: 1, Opportunity: 1, Skill: 1, Morale: 1 }
+        cards:
+          - { card: 97, discovered: [Warrior Culture] }
+  when:
+    - { action: attack, from: "-1,0", to: "0,0" }
+  then:
+    tribes:
+      "2":
+        experience: 2
+
+- name: When attacked the attacker receives 1 Health less at once
+  covers: [D7.32, D7.11]
+  given:
+    turn: 2
+    hexes: *line
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "0,1" }
+        cards:
+          - { card: 2, discovered: [Throwing] }
+      "2": *attacker
+  when:
+    - { action: attack, from: "-1,0", to: "0,0" }
+  then:
+    tribes:
+      "1":
+        health: 7
+      "2":
+        health: 7

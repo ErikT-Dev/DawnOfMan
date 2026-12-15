@@ -2632,3 +2632,49 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `effectTextsOfTech.ts`, `namedTechEffectsOf.ts`, `purchasedRewardsOf.ts`, `beginMorning.ts`,
   `countBonusOf.ts`, `tradeWithTribe.ts`, `discoverTechs.ts`; `src/shared/` (the intents, their
   schemas, `TribeView`); `src/server/`; `tools/harness/`; `tools/simulator/intentStep.ts`.
+
+## Q80. Past tense, starved, attacked, combat and escaping (phase 06, item 3.3)
+
+- **From:** the builder of phase 06 item 3.3, reading T4.1, T5.4, T5.6, T5.13, D7.9 to D7.11,
+  D7.18, D7.21, D7.32, C1.2, C2, C3.6, Q74.9, Q74.10 and the item's scenarios (2026-12-15).
+- **Questions and solutions:**
+  1. **The attack readings' scenarios** (Q74.9, WF-05). D7.32 already lists the readings; four
+     scenarios in `techs.yaml` now cover "Attack +X" (with War Capture's Action spent at once),
+     "Attacked enemy loses 1 Health more", "Earn 1 extra experience from attack" and "When
+     attacked the attacker receives -1 Health", each in `required.yaml` for phase 06 (protected,
+     WF-04). Options: no scenarios (the readings would be untested).
+  2. **The turn's moves and hunts** (T4.1, D7.18). Each tribe keeps the moves of its turn (the
+     unit's kind, from, to) and the number of its hunts, in the save within version 5 (Q74.1),
+     not in the view, cleared when its turn passes. A unit's moves are followed from hex to hex,
+     so "once for every [Human] that made such a move" counts units, not moves. An attack moves
+     the attacker (C2.1), so it counts as a move of a [Warrior] for "[Warrior] moved to your home
+     terrain". "Into" reads as "to". "Were connected" and "was connected" look at the units'
+     places at the end of the turn; "[Leader] was connected to settlement" matches nothing until
+     07. Options: count moves rather than units (D7.18 says every unit).
+  3. **When starved** (D7.10). The tribe is starved when it was short of Food in the upkeep's
+     Food or in feeding (T5.13); the gain comes right after feeding. Like every gain in the end
+     of the turn, a resource gained into a full pool is lost (T5.1).
+  4. **When attacked** (D7.11). The attacked tribe's gains and the attacker's Health loss
+     (Throwing) come at once in the attack, before the escape choice waits; a resource gained
+     into a full pool is lost (the attacked player cannot make room in another player's turn).
+     When the attacker's Health reaches 0 so, TB3.3 applies: its Health is set as after a unit
+     loss and its `lose_unit` choice is due after the attacked player's. Options: the loss after
+     the escape.
+  5. **Attack bonuses** (D7.1, D7.29, D7.32). "Attack +X" is gained when the attack finishes,
+     after the attacker's forage, with the experience: an Action is added to this turn's Action
+     (spendable at once), a resource into a full pool is lost. "Attacked enemy loses 1 Health
+     more" adds to C2.5's loss, also for whether a unit is lost; "Earn 1 extra experience from
+     attack" adds to C2.7. The home terrain experience (D7.30) comes in 07.
+  6. **Combat bonuses** (D7.21, C1.2). "[Human] +1 Strength" adds 1 to each [Human] in combat,
+     attacking or attacked; "[Leader] and all [Human] connected to [Leader] +1 Strength" adds 1
+     to the [Leader] and to every [Human] connected to it. "Hexes connected to settlement +1
+     Strength" adds nothing until 07.
+  7. **Escape techs** (C3.6, Q74.10). With Planning or Watch Tower the escape always waits for
+     the owner's choice. With Planning, every free straight line other than back toward the
+     attacker is offered; without it, the line away from the attacker is the only one offered
+     while it is free (C3.1). With Watch Tower, every line or path offered of 2 hexes is also
+     offered with a third hex when that hex is free for it. Watch Tower's +1 Opportunity comes
+     every time one of the tribe's units escapes (not when it is lost), lost with a full pool.
+- **Where:** `src/rules/` (moves, hunts, `continueEndOfTurn.ts`, the attack and escape files,
+  `combatStrengthOf.ts`); `src/server/TRIBE_SCHEMA.ts`; `harness/scenarios/techs.yaml`,
+  `harness/required.yaml`.
