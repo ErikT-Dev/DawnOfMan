@@ -20,3 +20,4 @@ phase is done.
 | 03 Map and setup              | 2026-12-12 | 2 h 54 min  | 15      | 2.6 M      | 0.5 M         | 83.3 M      | 96 %  | not noted       |
 | 04 Turns and the tribe        | 2026-12-14 | 2 h 51 min  | 15      | 2.3 M      | 0.4 M         | 73.1 M      | 100 % | 13 % (93 → 106) |
 | 05 Units, foraging and combat | 2026-12-14 | 4 h 05 min  | 19      | 3.4 M      | 0.6 M         | 128.5 M     | 96 %  | 20 % (6 → 26)   |
+| 06 Discovery and ages         | 2026-12-15 | 7 h 21 min  | 21      | 4.8 M      | 0.9 M         | 215.1 M     | 98 %  | 29 % (27 → 56)  |

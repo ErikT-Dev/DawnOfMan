@@ -635,6 +635,7 @@ Fixer groups, in this order: B = F3, R3 (speed of views and tech reading); A = F
 | Fixer C (R1) | 19 | 143,969 | 52 | done |
 | Fixer D (F2, R6, R4, R5) | 16 | 146,031 | 69 | done |
 | Releaser | 27 | 78,685 | 21 | done |
+| Deployer | 2 | 65,178 | 9 | done |
 
 ## Report
 

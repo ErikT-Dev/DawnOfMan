@@ -50,5 +50,18 @@
     "lastActivity": 1797266828745,
     "weeklyUsageAtStart": 6,
     "weeklyUsageAtEnd": 26
+  },
+  {
+    "phase": "06",
+    "name": "Discovery and ages",
+    "activeMinutes": 441,
+    "helpers": 21,
+    "tokens": 219946389,
+    "cacheReadTokens": 215144434,
+    "outputTokens": 906648,
+    "tokensByModel": { "opus": 215000295, "other": 0, "sonnet": 4946094 },
+    "lastActivity": 1797374270052,
+    "weeklyUsageAtStart": 27,
+    "weeklyUsageAtEnd": 56
   }
 ]
