@@ -18,6 +18,7 @@ import type { GameAction } from "./GameAction";
 import { forageHex } from "./forageHex";
 import type { GameState } from "./GameState";
 import { huntOnHex } from "./huntOnHex";
+import { masterTarget } from "./masterTarget";
 import { moveUnit } from "./moveUnit";
 import { recoverHex } from "./recoverHex";
 import { scoutHexes } from "./scoutHexes";
@@ -92,6 +93,8 @@ function applyCardAction(
       return stealCard(state, action);
     case "discover":
       return discoverTechs(state, action);
+    case "master":
+      return masterTarget(state, action);
   }
 }
 

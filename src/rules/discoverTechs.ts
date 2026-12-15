@@ -6,6 +6,7 @@ import type { CardTech } from "./CardTech";
 import { cardTechsOf } from "./cardTechsOf";
 import { changeTribe } from "./changeTribe";
 import { choiceOptionsOf } from "./choiceOptionsOf";
+import { completeFinishedCards } from "./completeFinishedCards";
 import type { DiscoverAction } from "./DiscoverAction";
 import { DISCOVER_COST } from "./DISCOVER_COST";
 import type { GameState } from "./GameState";
@@ -79,13 +80,13 @@ function discoveringTribe(tribe: Tribe, action: DiscoverAction): Result<Tribe, R
   }
   return {
     ok: true,
-    value: {
+    value: completeFinishedCards({
       ...tribe,
       resources: { ...tribe.resources, Idea: tribe.resources.Idea - DISCOVER_COST.idea },
       action: tribe.action - DISCOVER_COST.action,
       cards: tribe.cards.map((held) => discoveredOn(held, action.techs, choices)),
       unlocked: unlockedBy(tribe, action.techs),
-    },
+    }),
   };
 }
 

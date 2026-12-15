@@ -10,6 +10,7 @@ import type { HuntIntent } from "./HuntIntent";
 import type { InfluenceToCraftIntent } from "./InfluenceToCraftIntent";
 import type { LoseUnitIntent } from "./LoseUnitIntent";
 import type { MakeRoomIntent } from "./MakeRoomIntent";
+import type { MasterIntent } from "./MasterIntent";
 import type { RecoverIntent } from "./RecoverIntent";
 import type { MoveIntent } from "./MoveIntent";
 import type { ScoutIntent } from "./ScoutIntent";
@@ -33,6 +34,7 @@ export type GameIntent =
   | TakeCardIntent
   | StealCardIntent
   | DiscoverIntent
+  | MasterIntent
   | InfluenceToCraftIntent
   | SpendExperienceIntent
   | ClearMarksIntent

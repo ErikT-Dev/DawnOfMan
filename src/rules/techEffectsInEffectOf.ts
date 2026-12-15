@@ -1,3 +1,4 @@
+import type { HeldCard } from "../shared/HeldCard";
 import { DISCOVERY_DECKS } from "./DISCOVERY_DECKS";
 import type { Tribe } from "./Tribe";
 
@@ -13,8 +14,15 @@ function effectOf(tech: string): string {
   return found.effect;
 }
 
-export function techEffectsInEffectOf(tribe: Pick<Tribe, "cards">): ReadonlyArray<string> {
-  return tribe.cards
-    .flatMap(({ discovered }) => discovered.map(effectOf))
-    .filter((effect) => !effect.startsWith(MASTER_PREFIX));
+function effectsOnCard({ discovered, mastered }: HeldCard): ReadonlyArray<string> {
+  const passive = discovered.map(effectOf).filter((effect) => !effect.startsWith(MASTER_PREFIX));
+  const masteredEffects = mastered
+    .map(effectOf)
+    .filter((effect) => effect.startsWith(MASTER_PREFIX))
+    .map((effect) => effect.slice(MASTER_PREFIX.length).trimStart());
+  return [...passive, ...masteredEffects];
+}
+
+export function techEffectsInEffectOf(tribe: Pick<Tribe, "cards" | "complete">): ReadonlyArray<string> {
+  return [...tribe.cards, ...tribe.complete].flatMap(effectsOnCard);
 }

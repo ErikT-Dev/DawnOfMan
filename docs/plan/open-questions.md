@@ -2487,3 +2487,45 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      `GIVEN_MATCH_SCHEMA.ts`, `tribesForThen.ts`.
 - **Where:** `src/rules/discoverTechs.ts`, `choiceOptionsOf.ts`, `cardTechsOf.ts`;
   `src/shared/` (`DiscoverIntent`, `HeldCard`, `TribeView`, `REASON_CODES`); `tools/harness/`.
+
+## Q77. Mastering, completing cards and ages (phase 06, item 2)
+
+- **From:** the builder of phase 06 item 2, reading A2.1 to A2.3, D3.3, D6.1 to D6.3, AG1.1 to
+  AG1.4, Q74.3 to Q74.5 and the item's scenarios (2026-12-15).
+- **Questions and solutions:**
+  1. **The `master` intent.** It carries one `target`: `{ kind: "tech", tech }`,
+     `{ kind: "card", card }` or `{ kind: "age", age }`, so a mastering names exactly one thing
+     (TS-07). The game driver turns the step's `tech`, `card` or `age` into it. Options: three
+     optional fields side by side (a message with none or two would need its own refusal).
+  2. **The order and reach of the refusals.** `master` checks first that the target can be
+     mastered (`nothing_to_master`), then the cost of 1 Action and 1 Production (`cannot_pay`).
+     A tech not discovered, or on no card of the tribe's, a card the tribe does not hold and age
+     0 are `nothing_to_master` (HARNESS.md: "needs no mastering"). Options: `tech_not_held` or
+     `card_not_available` for those (they are about holding, not mastering).
+  3. **Complete cards keep their techs.** A tribe's `complete`, in the save and the view, is
+     the list of its complete cards with their `discovered`, `mastered` and `chosen`, not only
+     their numbers, so their techs stay in effect (D6.2) and a tech that can be mastered twice
+     can be mastered again from its complete card (Q74.4). A `given` `complete` card number
+     becomes a card with all 3 techs discovered and each "Master:" tech mastered once, with no
+     choice made; `then` `complete` compares the numbers. The tribe also keeps `masteredAges`.
+     Both are new shapes within version 5 (Q74.1, not yet deployed). Options: keep the numbers
+     and lose the masterings and choices of complete cards.
+  4. **The age and the upkeep level.** Completing a card sets the tribe's age to the higher of
+     its age and the highest age among its complete cards (AG1.1); the upkeep level is lowered
+     by the tribe's age, counted from age 0 (AG1.4), within TB7.1's bounds. A card completes at
+     once when its last "Master:" tech is mastered or, with D6.3's choice, when the non-Master
+     option is chosen at discovery.
+  5. **Effects in effect.** Until item 3.1 reads the effects, the techs in effect are the
+     discovered non-"Master:" techs of held and complete cards plus, for each mastering of a
+     "Master:" tech, its effect after "Master:".
+  6. **HARNESS.md's `card` in `mastered`.** A card's own mastering completes it at once, so a
+     held card never keeps `card` in `mastered`; the game driver does not read it. Options:
+     keep a card-mastered mark (it would never be seen on a held card).
+  7. **The game driver** (protected, WF-04): the step `master` (`tech`, `card`, `age`), tribe
+     `mastered_ages` in `given` and `then`, and `then` `complete` as card numbers. Files:
+     `GAME_DRIVER.ts`, `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`,
+     `GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`, `tribesForThen.ts`.
+- **Where:** `src/rules/masterTarget.ts`, `completeCard.ts`, `completeFinishedCards.ts`,
+  `isCardComplete.ts`, `masteringsOf.ts`, `AGE_UNLOCKS.ts`, `upkeepLevelOf.ts`,
+  `techEffectsInEffectOf.ts`, `tribeFromGiven.ts`; `src/shared/` (`MasterIntent`,
+  `MasterTarget`, `TribeView`, `REASON_CODES`); `tools/harness/`; `tools/simulator/intentStep.ts`.

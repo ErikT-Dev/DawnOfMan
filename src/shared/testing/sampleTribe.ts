@@ -38,6 +38,7 @@ export function sampleTribe(
     markedBoxes: [],
     cards: [],
     complete: [],
+    masteredAges: [],
     holdingPlaces: 3,
     unlocked: [],
     experience: 1,

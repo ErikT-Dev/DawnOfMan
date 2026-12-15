@@ -47,6 +47,8 @@ function cardIntentOf(
         techs: [...message.techs],
         ...(message.choices === undefined ? {} : { choices: { ...message.choices } }),
       };
+    case "master":
+      return { type: "master", target: { ...message.target } };
   }
 }
 

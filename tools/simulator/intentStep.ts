@@ -3,6 +3,7 @@ import type { GameIntent } from "../../src/shared/GameIntent.ts";
 import { isAtOnlyIntent } from "../../src/shared/isAtOnlyIntent.ts";
 import { isCardIntent } from "../../src/shared/isCardIntent.ts";
 import { isTypeOnlyIntent } from "../../src/shared/isTypeOnlyIntent.ts";
+import type { MasterTarget } from "../../src/shared/MasterTarget.ts";
 import type { Resource } from "../../src/shared/Resource.ts";
 import type { ActionMessageParts } from "./ActionMessageParts.ts";
 import { heldViewOf } from "./heldViewOf.ts";
@@ -11,6 +12,17 @@ import type { StepContext } from "./StepContext.ts";
 
 function givingUp(makeRoom: Resource | undefined): string {
   return makeRoom === undefined ? "" : ` giving up ${makeRoom}`;
+}
+
+function masterTargetText(target: MasterTarget): string {
+  switch (target.kind) {
+    case "tech":
+      return target.tech;
+    case "card":
+      return `card ${String(target.card)}`;
+    case "age":
+      return `age ${String(target.age)}`;
+  }
 }
 
 function describeCardIntent(
@@ -22,6 +34,8 @@ function describeCardIntent(
       return `${intent.type} ${String(intent.card)}${givingUp(intent.makeRoom)}`;
     case "discover":
       return `discover ${intent.techs.join(" and ")}`;
+    case "master":
+      return `master ${masterTargetText(intent.target)}`;
   }
 }
 

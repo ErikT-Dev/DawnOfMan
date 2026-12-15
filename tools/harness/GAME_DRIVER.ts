@@ -31,6 +31,7 @@ export const GAME_DRIVER: ScenarioDriver = {
     "take_card",
     "steal_card",
     "discover",
+    "master",
     "influence_to_craft",
     "spend_experience",
     "clear_marks",

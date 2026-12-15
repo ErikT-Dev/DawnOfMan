@@ -10,6 +10,7 @@ import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
 import { HUNT_INTENT_ENTRIES } from "./HUNT_INTENT_ENTRIES";
 import { LOSE_UNIT_INTENT_ENTRIES } from "./LOSE_UNIT_INTENT_ENTRIES";
 import { MAKE_ROOM_INTENT_ENTRIES } from "./MAKE_ROOM_INTENT_ENTRIES";
+import { MASTER_INTENT_ENTRIES } from "./MASTER_INTENT_ENTRIES";
 import { RECOVER_INTENT_ENTRIES } from "./RECOVER_INTENT_ENTRIES";
 import { SCOUT_INTENT_ENTRIES } from "./SCOUT_INTENT_ENTRIES";
 import { SESSION_TOKEN_ENTRY } from "./SESSION_TOKEN_ENTRY";
@@ -50,6 +51,7 @@ export const CLIENT_MESSAGE_SCHEMA: v.GenericSchema<unknown, ClientMessage> = v.
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...TAKE_CARD_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...STEAL_CARD_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...DISCOVER_INTENT_ENTRIES }),
+  v.object({ ...ACTION_ENVELOPE_ENTRIES, ...MASTER_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("influence_to_craft") }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...SPEND_EXPERIENCE_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("clear_marks") }),

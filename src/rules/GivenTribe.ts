@@ -14,8 +14,10 @@ export type GivenTribe = Partial<
     | "influenceCount"
     | "strengthInEffect"
     | "boxTenUses"
+    | "complete"
   >
 > & {
+  readonly complete?: ReadonlyArray<number>;
   readonly units?: ReadonlyArray<GivenUnit>;
   readonly resources?: Readonly<Partial<Record<Resource, number>>>;
   readonly upgrades?: Readonly<Partial<Record<UpgradeKind, number>>>;

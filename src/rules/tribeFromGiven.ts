@@ -1,7 +1,10 @@
+import type { HeldCard } from "../shared/HeldCard";
 import type { ResourcePool } from "../shared/ResourcePool";
 import type { Upgrades } from "../shared/Upgrades";
 import { actionCountOf } from "./actionCountOf";
 import { ageOfCompleteCards } from "./ageOfCompleteCards";
+import { cardTechsOf } from "./cardTechsOf";
+import { masteringsOf } from "./masteringsOf";
 import { fullResourcePool } from "./fullResourcePool";
 import type { GivenTribe } from "./GivenTribe";
 import type { Tribe } from "./Tribe";
@@ -30,6 +33,16 @@ function resourcesFrom(given: GivenTribe, fallback: ResourcePool): ResourcePool 
   return given.resources === undefined ? fallback : fullResourcePool(given.resources);
 }
 
+function completeCardFromGiven(card: number): HeldCard {
+  const techs = cardTechsOf(card);
+  return {
+    card,
+    discovered: techs.map(({ name }) => name),
+    mastered: techs.filter((tech) => masteringsOf(tech, undefined) > 0).map(({ name }) => name),
+    chosen: {},
+  };
+}
+
 export function tribeFromGiven(start: Tribe, givenTribe: GivenTribe, isMapGiven: boolean): Tribe {
   const { complete, ...given } = givenTribe;
   const units = unitsFrom(given, isMapGiven ? [] : start.units);
@@ -46,7 +59,7 @@ export function tribeFromGiven(start: Tribe, givenTribe: GivenTribe, isMapGiven:
     action: given.action ?? actionCount,
     strength,
     strengthInEffect: strength,
-    complete: complete ?? start.complete,
+    complete: complete === undefined ? start.complete : complete.map(completeCardFromGiven),
     age: complete === undefined ? (given.age ?? start.age) : ageOfCompleteCards(complete),
     boxTenUses: given.markedBoxes?.includes(BOX_TEN) === true ? 1 : start.boxTenUses,
   };

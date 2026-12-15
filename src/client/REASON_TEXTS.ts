@@ -49,4 +49,6 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
     "That card cannot be taken: a card is taken from the card row, and stolen only from another tribe while none of its techs is discovered.",
   holding_places_full: "All of your tribe's holding places hold cards that are not complete.",
   tech_not_held: "That tech is not one still to discover on a card your tribe holds.",
+  nothing_to_master:
+    "That needs no mastering now: a Master tech is mastered once it is discovered, twice only when it says so; a card with no Master tech once all 3 of its techs are discovered; and an age once your tribe has reached it, once each.",
 };

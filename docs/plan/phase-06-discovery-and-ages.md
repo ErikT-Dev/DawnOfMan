@@ -123,6 +123,23 @@ Written by the helpers.
   `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`, `GIVEN_MATCH_SCHEMA.ts`, `tribesForThen.ts`)
   gains the step `discover` (`techs`, `choices`), a held card's `mastered` and `chosen` in
   `given`, and `then` tribe `complete`, so the item's scenarios run. Shows up in item 1.2.
+- Q77.1: `master` carries one `target` (`tech`, `card` or `age`). Options: three optional
+  fields side by side. Shows up in item 2.
+- Q77.2: `master` refuses `nothing_to_master` (also for a tech not discovered, a card not held
+  and age 0) before `cannot_pay`. Options: `tech_not_held` or `card_not_available` for those.
+  Shows up in item 2.
+- Q77.3: a tribe's `complete` in the view and the save holds its complete cards with their
+  techs, masterings and choices, and the tribe keeps `masteredAges`, within version 5. Options:
+  card numbers only. Shows up in item 2.
+- Q77.4: the upkeep level is lowered by the tribe's age; the age is the highest of its complete
+  cards' ages and never drops. Shows up in item 2.
+- Q77.6: a held card never keeps `card` in `mastered` (HARNESS.md mentions it): a card's own
+  mastering completes it at once. Shows up in item 2.
+- Q77.7: protected file change: the game driver (`tools/harness/GAME_DRIVER.ts`,
+  `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`, `GIVEN_MATCH_SCHEMA.ts`,
+  `unhandledGameGivenValues.ts`, `tribesForThen.ts`) gains the step `master` (`tech`, `card`,
+  `age`), tribe `mastered_ages` in `given` and `then`, and `then` `complete` as card numbers,
+  so the item's scenarios run. Shows up in item 2.
 
 ## Waiting for the owner
 
@@ -218,7 +235,7 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   `cardTechsOf` a card's techs. `techEffectsInEffectOf` still reads the raw "Choose one:" text,
   not the chosen option (item 3.1). Item 2 completes a card into `complete` (a card completed at
   discovery, such as card 88 with the non-Master option, fails until then).
-- [ ] **2 Mastering, completing cards and ages** (large). Covers A2.1 to A2.3, D6.1, D6.2, D6.3
+- [x] **2 Mastering, completing cards and ages** (large). Covers A2.1 to A2.3, D6.1, D6.2, D6.3
   (completing), D3.3, AG1.1 to AG1.4, A1.4 (master). Scenarios: `discovery.yaml` "A complete card
   frees its holding place", "A card with no Master tech is complete once it is also mastered", "A
   choice between a Master effect and another is not a Master tech when the other is chosen", "A
@@ -235,6 +252,16 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   `unlocked` and the age to `mastered_ages`. AG1.4: `upkeepLevelOf` drops by the tribe's age
   (check how phase 04 computes it; the scenario "Completing an age 3 card in age 1" expects -3
   with 2 units and age 3).
+  Done (2026-12-15), Q77: the 19 scenarios of the item pass (the two left to 3.1 run and fail
+  only on their forage effects). Differs: `master` carries a `target` (`kind` tech, card or
+  age); a tribe's `complete` is now its complete cards (`HeldCard`, with masterings and
+  choices), not their numbers, and the tribe keeps `masteredAges`. For later items:
+  `masteringsOf(tech, chosen)` says how often a tech is mastered (0, 1 or 2, D6.3's choice
+  included); `completeFinishedCards` runs after discovering and mastering; complete cards stay
+  in `tribe.complete` and `techEffectsInEffectOf` reads them too, adding each mastering of a
+  "Master:" tech as its text after "Master:" (once per mastering, so Stone Circle twice); item
+  3.1 replaces it with its reader. `master` joined `CARD_INTENT_TYPES`. The upkeep level
+  subtracts `tribe.age` (`upkeepLevelOf` and `upkeepCostOf` take `age`).
 - [ ] **3.1 Reading the tech effects, and the passive ones** (large). Covers D7.1 (forage, food,
   extra and land type bonuses), D7.3, D7.5 (the effect chosen), D7.6, D7.7, D7.12 to D7.16,
   D7.19, D7.20, D7.21 ("+1 Strength" alone), D5.5 and A2.3 (effects of mastered techs), D1.3,

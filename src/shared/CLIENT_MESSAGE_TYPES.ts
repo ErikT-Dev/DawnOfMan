@@ -12,6 +12,7 @@ export const CLIENT_MESSAGE_TYPES = [
   "take_card",
   "steal_card",
   "discover",
+  "master",
   "influence_to_craft",
   "spend_experience",
   "clear_marks",

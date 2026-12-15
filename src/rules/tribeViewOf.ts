@@ -1,8 +1,13 @@
+import type { HeldCard } from "../shared/HeldCard";
 import type { TribeView } from "../shared/TribeView";
 import { holdingPlacesOf } from "./holdingPlacesOf";
 import type { Tribe } from "./Tribe";
 import { upkeepCostOf } from "./upkeepCostOf";
 import { upkeepLevelOf } from "./upkeepLevelOf";
+
+function heldCardViewOf({ card, discovered, mastered, chosen }: HeldCard): HeldCard {
+  return { card, discovered: [...discovered], mastered: [...mastered], chosen: { ...chosen } };
+}
 
 export function tribeViewOf(tribe: Tribe): TribeView {
   return {
@@ -37,13 +42,9 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     victoryPoints: tribe.victoryPoints,
     age: tribe.age,
     homeTerrain: tribe.homeTerrain,
-    cards: tribe.cards.map(({ card, discovered, mastered, chosen }) => ({
-      card,
-      discovered: [...discovered],
-      mastered: [...mastered],
-      chosen: { ...chosen },
-    })),
-    complete: [...tribe.complete],
+    cards: tribe.cards.map(heldCardViewOf),
+    complete: tribe.complete.map(heldCardViewOf),
+    masteredAges: [...tribe.masteredAges],
     holdingPlaces: holdingPlacesOf(tribe),
     unlocked: [...tribe.unlocked],
     tradedWith: [...tribe.tradedWith],

@@ -23,6 +23,11 @@ describe("the logged action schema", () => {
     expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
   });
 
+  it("reads a logged mastering of an age", () => {
+    const action = { type: "master", target: { kind: "age", age: 1 }, by: 1 };
+    expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
+  });
+
   it("reads a logged escape", () => {
     const action = { type: "escape", path: ["2,0", "3,0"], by: 2 };
     expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);

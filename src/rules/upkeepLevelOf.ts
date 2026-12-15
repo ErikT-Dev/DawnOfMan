@@ -7,7 +7,7 @@ const UPKEEP_PER_WARRIOR = 1;
 const UPKEEP_FOR_LEADER = 3;
 const STRENGTH_PER_UPKEEP = 4;
 
-export function upkeepLevelOf(tribe: Pick<Tribe, "units" | "strength" | "boxTenUses">): number {
+export function upkeepLevelOf(tribe: Pick<Tribe, "units" | "strength" | "boxTenUses" | "age">): number {
   const warriors = tribe.units.filter((unit) => unit.kind === "Warrior").length;
   const hasLeader = tribe.units.some((unit) => unit.kind === "Leader");
   const level =
@@ -15,6 +15,7 @@ export function upkeepLevelOf(tribe: Pick<Tribe, "units" | "strength" | "boxTenU
     warriors * UPKEEP_PER_WARRIOR +
     (hasLeader ? UPKEEP_FOR_LEADER : 0) +
     Math.floor(tribe.strength / STRENGTH_PER_UPKEEP) -
-    tribe.boxTenUses;
+    tribe.boxTenUses -
+    tribe.age;
   return Math.min(UPKEEP_LEVEL_BOUNDS.highest, Math.max(UPKEEP_LEVEL_BOUNDS.lowest, level));
 }

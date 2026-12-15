@@ -72,6 +72,20 @@ describe("parseClientMessage", () => {
     expect(parse(message)).toEqual({ ok: false, error: "malformed_message" });
   });
 
+  it("reads a mastering of a tech, a card and an age", () => {
+    const messages = [
+      { ...ACTION_ENVELOPE, type: "master", target: { kind: "tech", tech: "Eating Earth" } },
+      { ...ACTION_ENVELOPE, type: "master", target: { kind: "card", card: 1 } },
+      { ...ACTION_ENVELOPE, type: "master", target: { kind: "age", age: 2 } },
+    ];
+    expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
+  });
+
+  it("refuses a mastering without a target", () => {
+    const message = { ...ACTION_ENVELOPE, type: "master", target: { kind: "age" } };
+    expect(parse(message)).toEqual({ ok: false, error: "malformed_message" });
+  });
+
   it("reads a hunt on a hex", () => {
     const message = { ...ACTION_ENVELOPE, type: "hunt", at: "1,0" };
     expect(parse(message)).toEqual({ ok: true, value: message });

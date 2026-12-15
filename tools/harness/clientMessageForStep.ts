@@ -34,7 +34,17 @@ function choiceFieldsOf(step: GameStep): Readonly<Record<string, unknown>> {
   return step.action === "escape" ? { path: step.path } : { makeRoom: step.make_room };
 }
 
+function masterTargetOf(step: GameStep): Readonly<Record<string, unknown>> {
+  if (step.tech !== undefined) {
+    return { kind: "tech", tech: step.tech };
+  }
+  return step.age === undefined ? { kind: "card", card: step.card } : { kind: "age", age: step.age };
+}
+
 function cardFieldsOf(step: GameStep): Readonly<Record<string, unknown>> {
+  if (step.action === "master") {
+    return { target: masterTargetOf(step) };
+  }
   return step.action === "discover"
     ? { techs: step.techs, choices: step.choices }
     : { card: step.card, makeRoom: step.make_room };

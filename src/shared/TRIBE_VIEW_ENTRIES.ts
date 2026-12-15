@@ -8,6 +8,12 @@ import { UNIT_KINDS } from "./UNIT_KINDS";
 
 const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
 const LEVEL_SCHEMA = v.pipe(v.number(), v.integer());
+const HELD_CARD_SCHEMA = v.object({
+  card: COUNT_SCHEMA,
+  discovered: v.array(v.string()),
+  mastered: v.array(v.string()),
+  chosen: v.record(v.string(), v.string()),
+});
 
 export const TRIBE_VIEW_ENTRIES = {
   seat: v.picklist(SEATS),
@@ -51,15 +57,9 @@ export const TRIBE_VIEW_ENTRIES = {
   victoryPoints: COUNT_SCHEMA,
   age: COUNT_SCHEMA,
   homeTerrain: v.nullable(v.picklist(LAND_TYPES)),
-  cards: v.array(
-    v.object({
-      card: COUNT_SCHEMA,
-      discovered: v.array(v.string()),
-      mastered: v.array(v.string()),
-      chosen: v.record(v.string(), v.string()),
-    }),
-  ),
-  complete: v.array(COUNT_SCHEMA),
+  cards: v.array(HELD_CARD_SCHEMA),
+  complete: v.array(HELD_CARD_SCHEMA),
+  masteredAges: v.array(COUNT_SCHEMA),
   holdingPlaces: COUNT_SCHEMA,
   unlocked: v.array(v.picklist(LOCKED_PARTS)),
   tradedWith: v.array(v.picklist(SEATS)),

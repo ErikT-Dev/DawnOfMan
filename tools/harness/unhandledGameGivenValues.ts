@@ -23,6 +23,7 @@ const TRIBE_FIELDS = new Set([
   "home_terrain",
   "traded_with",
   "unspent_influence",
+  "mastered_ages",
 ]);
 const UNIT_FIELDS = new Set(["kind", "at", "moves_used", "tapped"]);
 
