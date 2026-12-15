@@ -145,6 +145,22 @@ Written by the helpers.
   "Opportunity +1" as a choice, Waterbody food hexes); protected file change:
   `harness/required.yaml` lists them under phase 06. Options: readings in the code only. Shows
   up in item 3.1.
+- Q78.2: one reader turns every one of the 212 tech texts into a typed effect, the 07 texts
+  included (they act from 07), so no text stays unread; a text joined by "and" gives both
+  effects. Options: list the 07 texts as unread. Shows up in item 3.1.
+- Q78.3: what is in effect: discovered texts, "Master:" texts once per mastering ("Master
+  again:" gives its second text at the second), only the chosen option of a "Choose one:" tech;
+  a card given as complete has no choice made. Shows up in item 3.1.
+- Q78.4: brackets go by held cards first, then complete cards, techs top to bottom; a bracket
+  starting with a number keeps the subject ("Production +1 Food"). Shows up in item 3.1.
+- Q78.5: the Food and resource limits, the Action and Influence counts and the upkeep level are
+  worked out from the techs in effect each time (the view shows the total); "+1 Strength" is
+  added to the tribe's Strength when the tech comes into effect. Options: store them all. Shows
+  up in item 3.1.
+- Q78.6: a forage bonus is gained after the hex's printed cost is paid, never toward it;
+  "Settlement" bonuses match no hex until 07. Shows up in item 3.1.
+- Q78.7: "Every mastering +1 Morale" is lost with a full pool (`master` has no `make_room`); the
+  leaderless Food comes in the morning. Shows up in item 3.1.
 
 ## Waiting for the owner
 
@@ -267,7 +283,7 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   "Master:" tech as its text after "Master:" (once per mastering, so Stone Circle twice); item
   3.1 replaces it with its reader. `master` joined `CARD_INTENT_TYPES`. The upkeep level
   subtracts `tribe.age` (`upkeepLevelOf` and `upkeepCostOf` take `age`).
-- [ ] **3.1 Reading the tech effects, and the passive ones** (large). Covers D7.1 (forage, food,
+- [x] **3.1 Reading the tech effects, and the passive ones** (large). Covers D7.1 (forage, food,
   extra and land type bonuses), D7.3, D7.5 (the effect chosen), D7.6, D7.7, D7.12 to D7.16,
   D7.19, D7.20, D7.21 ("+1 Strength" alone), D5.5 and A2.3 (effects of mastered techs), D1.3,
   and the exit criterion. First, in its own `HARNESS:` commit, write Q74.9's readings into
@@ -289,6 +305,19 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   with a Master again effect". Forage bonuses go through `forageHex`/`forageEffectOf`; counts
   through `actionCountOf`/`influenceCountOf` (from the next morning, TB4.5); limits where phase
   04 computes them. "Every mastering +1 Morale" goes into item 2's mastering here.
+  Done (2026-12-15), Q78: D7.32 and 4 new scenarios first (`HARNESS:` commit); the item's
+  scenarios and the 4 new ones pass. Differs: no list of 07 texts is needed, since every text is
+  read (Q78.2); limits, counts and the upkeep level are computed from the techs, not stored
+  (Q78.5). For later items: `techEffectsOf(tribe)` gives the typed effects in effect
+  (`TechEffect`, read by `readTechEffect`); filter by `kind`. `eventGainsOf(tribe, event)` gives
+  the gains of "When starved", "When attacked", "Every build" and the like; `gainHexEffects`
+  gains a list of `HexEffect`s (positive amounts only). An ability's and a purchase's `cost` keeps
+  the printed negative amounts. Gathering's copy (3.2) goes into `techEffectsOf` (it reads
+  texts through `effectTextsOfTech`, then `resolveBrackets`). `foodLimitOf`, `resourceLimitOf`,
+  `countBonusOf` and `techBonusOf` are where limits and counts come from; never read
+  `tribe.foodLimit` or `tribe.resourceLimit` directly in the rules. The D7.32 readings of hex
+  exhaustion and recovery costing 0 (`free_exhaustion`, `free_recovery`) are read but built by
+  no item yet: item 3.4 (or 3.2) should build them with a scenario.
 - [ ] **3.2 Abilities, purchases, Gathering and drawing a card** (large). Covers D7.2, D7.4,
   D7.15 (own limits), D7.24, D7.26, D7.27, D2.5 (drawing). Scenarios: `techs.yaml` the four
   ability scenarios, the three Pay scenarios, "Two abilities with the same effect each have

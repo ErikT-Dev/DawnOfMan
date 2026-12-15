@@ -1,3 +1,4 @@
+import { resourceLimitOf } from "./resourceLimitOf";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Resource } from "../shared/Resource";
 import type { Result } from "../shared/Result";
@@ -16,7 +17,7 @@ export function gainResource(
   if (resource === "Idea" && tribe.resources.Idea > 0) {
     return { ok: true, value: tribe };
   }
-  if (resourcesHeldCount(tribe.resources) < tribe.resourceLimit) {
+  if (resourcesHeldCount(tribe.resources) < resourceLimitOf(tribe)) {
     return { ok: true, value: withResource(tribe, resource) };
   }
   if (makeRoom === undefined) {

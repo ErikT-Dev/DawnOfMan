@@ -2544,5 +2544,41 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      WF-04). Items 3.3 and 3.4 add the scenarios of the attack, trade range and [Leader]
      readings. The rulebook page is republished with D7.32. Options: leave the readings in the
      code (WF-03 asks for the spec first).
+  2. **One reader for all texts** (Q74.11). `readTechEffect` reads a text into a list of typed
+     effects (`TechEffect`, a union on `kind`); every one of the 212 texts is read, the 07 texts
+     (settlements, home terrain, domestication, "Every build", "Every train") included, so no
+     text is left on a list for 07, and a test fails on any text not read. A text joined by "and"
+     ("Herds +1 Food and Hunting connected to Herds +1 Food") gives both effects. Options: a list
+     of unread 07 texts.
+  3. **What is in effect.** A discovered tech gives its text; a "Master:" text gives nothing
+     until mastered, then its text once per mastering ("can be mastered twice": twice; "Master
+     again:": the first text, then the second); a "Choose one:" tech gives only its chosen option
+     (an option starting with "master:" once mastered). A card in `given` `complete` has no
+     choice made, so its "Choose one:" techs give nothing. Held cards come first, then complete
+     cards, each tech top to bottom.
+  4. **Brackets** (D7.6, Q74.8). In that order, the first text with a part before the brackets
+     gives that part; each further one with exactly the same part gives the bracket. A bracket
+     that starts with a number keeps the subject: "Production +1 Skill (+1 Food)" a second time
+     is "Production +1 Food". "(limit N)" is not a bracket effect.
+  5. **Limits, counts and the upkeep level are worked out from the techs.** The Food limit, the
+     resource limit, the Action and Influence counts (D7.14, D7.20) and the upkeep level (D7.13)
+     add the techs in effect to what the tribe has without them each time they are read, so a
+     tribe given with cards has them at once; the stored limits stay the tribe's own, which 07's
+     traditions raise. "+1 Strength" (D7.21) is added to the tribe's Strength when the tech
+     comes into effect (discovering or mastering), like Strength from experience, so a given
+     tribe's Strength is as written. Options: store every limit and count (a given tribe would
+     need them written out).
+  6. **Forage bonuses** (D7.1, D7.16). A hex's printed costs are checked and paid first; the
+     tech bonuses are gained with its gains, so a bonus never pays the hex's own cost.
+     "Connected" looks at the hex and its neighbours on the map. "Settlement" matches no hex
+     until 07; "your home terrain" matches hexes of the tribe's home terrain land type, once it
+     has one.
+  7. **"Every mastering +1 Morale" and a full pool.** `master` takes no `make_room`, so with a
+     full pool the Morale is lost (TB1.2). "While you have no [Leader]" gives its Food in the
+     morning, before the counts are refilled.
 - **Where:** `harness/spec/discovery.md` (D7.32), `harness/scenarios/techs.yaml`,
-  `harness/required.yaml`, `docs/rulebook/published.json`.
+  `harness/required.yaml`, `docs/rulebook/published.json`; `src/rules/readTechEffect.ts`,
+  `TechEffect.ts`, the `*_EFFECT_RULES.ts` files, `effectTextsOfTech.ts`, `resolveBrackets.ts`,
+  `techEffectsOf.ts`, `techForageGainsOf.ts`, `techBonusOf.ts`, `countBonusOf.ts`,
+  `foodLimitOf.ts`, `resourceLimitOf.ts`, `withStrengthOfNewTechs.ts`, `beginMorning.ts`,
+  `masterTarget.ts`; `tools/simulator/findTribeProblems.ts`.

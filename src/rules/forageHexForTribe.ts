@@ -10,9 +10,10 @@ import type { Seat } from "../shared/Seat";
 import { applyHealthAtZero } from "./applyHealthAtZero";
 import { changeTribe } from "./changeTribe";
 import { forageEffectOf } from "./forageEffectOf";
-import { gainHexEffect } from "./gainHexEffect";
+import { gainHexEffects } from "./gainHexEffects";
 import type { GameState } from "./GameState";
 import { loseHealth } from "./loseHealth";
+import { techForageGainsOf } from "./techForageGainsOf";
 import type { Tribe } from "./Tribe";
 
 function paid(tribe: Tribe, name: HexEffectName, amount: number): Tribe {
@@ -41,6 +42,7 @@ function paid(tribe: Tribe, name: HexEffectName, amount: number): Tribe {
 function foragedTribe(
   tribe: Tribe,
   effect: HexEffect,
+  techGains: ReadonlyArray<HexEffect>,
   makeRoom: Resource | undefined,
 ): Result<Tribe, ReasonCode> {
   const costs = HEX_EFFECT_NAMES.filter((name) => (effect[name] ?? 0) < 0);
@@ -51,12 +53,7 @@ function foragedTribe(
     (paying, name) => paid(paying, name, -(effect[name] ?? 0)),
     tribe,
   );
-  return HEX_EFFECT_NAMES.filter((name) => (effect[name] ?? 0) > 0).reduce<
-    Result<Tribe, ReasonCode>
-  >(
-    (result, name) => (result.ok ? gainHexEffect(result.value, name, effect[name] ?? 0, makeRoom) : result),
-    { ok: true, value: paidTribe },
-  );
+  return gainHexEffects(paidTribe, [effect, ...techGains], makeRoom);
 }
 
 export function forageHexForTribe(
@@ -70,7 +67,7 @@ export function forageHexForTribe(
     return { ok: false, error: "cannot_forage" };
   }
   const foraged = changeTribe(state, seat, (tribe) =>
-    foragedTribe(tribe, forageEffectOf(tribe, hex), makeRoom),
+    foragedTribe(tribe, forageEffectOf(tribe, hex), techForageGainsOf(tribe, hex, state.hexes), makeRoom),
   );
   return foraged.ok ? { ok: true, value: applyHealthAtZero(foraged.value, seat) } : foraged;
 }

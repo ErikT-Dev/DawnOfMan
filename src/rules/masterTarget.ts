@@ -9,7 +9,9 @@ import { changeTribe } from "./changeTribe";
 import { completeCard } from "./completeCard";
 import { completeFinishedCards } from "./completeFinishedCards";
 import { CRAFT_PER_MASTERING } from "./CRAFT_PER_MASTERING";
+import { eventGainsOf } from "./eventGainsOf";
 import { gainCraft } from "./gainCraft";
+import { gainHexEffects } from "./gainHexEffects";
 import type { GameAction } from "./GameAction";
 import type { GameState } from "./GameState";
 import { MASTER_COST } from "./MASTER_COST";
@@ -109,7 +111,7 @@ function masteringTribe(tribe: Tribe, target: MasterTarget): Result<Tribe, Reaso
       Production: mastered.resources.Production - MASTER_COST.production,
     },
   };
-  return { ok: true, value: gainCraft(paid, CRAFT_PER_MASTERING) };
+  return gainHexEffects(gainCraft(paid, CRAFT_PER_MASTERING), eventGainsOf(tribe, "mastering"), undefined);
 }
 
 export function masterTarget(state: GameState, action: MasterAction): Result<GameState, ReasonCode> {

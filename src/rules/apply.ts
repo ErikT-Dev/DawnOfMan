@@ -29,6 +29,7 @@ import { takeCard } from "./takeCard";
 import { tradeWithTribe } from "./tradeWithTribe";
 import { trainUnit } from "./trainUnit";
 import { turnInfluenceIntoCraft } from "./turnInfluenceIntoCraft";
+import { withStrengthOfNewTechs } from "./withStrengthOfNewTechs";
 
 function applyWhileChoiceWaits(
   state: GameState,
@@ -82,7 +83,7 @@ function applyAtOnlyAction(
   }
 }
 
-function applyCardAction(
+function cardActionResult(
   state: GameState,
   action: Extract<GameAction, { readonly type: CardIntentType }>,
 ): Result<GameState, ReasonCode> {
@@ -96,6 +97,14 @@ function applyCardAction(
     case "master":
       return masterTarget(state, action);
   }
+}
+
+function applyCardAction(
+  state: GameState,
+  action: Extract<GameAction, { readonly type: CardIntentType }>,
+): Result<GameState, ReasonCode> {
+  const applied = cardActionResult(state, action);
+  return applied.ok ? { ok: true, value: withStrengthOfNewTechs(state, applied.value) } : applied;
 }
 
 function applyAction(state: GameState, action: GameAction): Result<GameState, ReasonCode> {

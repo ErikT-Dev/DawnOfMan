@@ -1,3 +1,5 @@
+import { foodLimitOf } from "./foodLimitOf";
+import { resourceLimitOf } from "./resourceLimitOf";
 import type { HeldCard } from "../shared/HeldCard";
 import type { TribeView } from "../shared/TribeView";
 import { holdingPlacesOf } from "./holdingPlacesOf";
@@ -20,11 +22,11 @@ export function tribeViewOf(tribe: Tribe): TribeView {
       isNew,
     })),
     food: tribe.food,
-    foodLimit: tribe.foodLimit,
+    foodLimit: foodLimitOf(tribe),
     health: tribe.health,
     healthLimit: tribe.healthLimit,
     resources: { ...tribe.resources },
-    resourceLimit: tribe.resourceLimit,
+    resourceLimit: resourceLimitOf(tribe),
     actionCount: tribe.actionCount,
     action: tribe.action,
     influenceCount: tribe.influenceCount,

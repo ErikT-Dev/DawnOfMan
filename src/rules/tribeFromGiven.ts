@@ -47,7 +47,9 @@ export function tribeFromGiven(start: Tribe, givenTribe: GivenTribe, isMapGiven:
   const { complete, ...given } = givenTribe;
   const units = unitsFrom(given, isMapGiven ? [] : start.units);
   const upgrades = upgradesFrom(given, start.upgrades);
-  const actionCount = actionCountOf({ units, upgrades });
+  const cards = given.cards ?? start.cards;
+  const completeCards = complete === undefined ? start.complete : complete.map(completeCardFromGiven);
+  const actionCount = actionCountOf({ units, upgrades, cards, complete: completeCards });
   const strength = given.strength ?? start.strength;
   return {
     ...start,
@@ -59,7 +61,8 @@ export function tribeFromGiven(start: Tribe, givenTribe: GivenTribe, isMapGiven:
     action: given.action ?? actionCount,
     strength,
     strengthInEffect: strength,
-    complete: complete === undefined ? start.complete : complete.map(completeCardFromGiven),
+    cards,
+    complete: completeCards,
     age: complete === undefined ? (given.age ?? start.age) : ageOfCompleteCards(complete),
     boxTenUses: given.markedBoxes?.includes(BOX_TEN) === true ? 1 : start.boxTenUses,
   };
