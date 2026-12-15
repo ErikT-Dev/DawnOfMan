@@ -33,7 +33,7 @@ export function GameBoard({ store, view, state, players, parts }: Props): ReactE
       <aside className={styles["panel"]} aria-label="Tribes and actions">
         <TribesPanel view={view} players={players} onSend={choices.send} />
         <TurnControls view={view} players={players} choices={choices} />
-        <CardRow view={view} />
+        <CardRow view={view} onSend={choices.send} />
         <GameNotices connection={state.connection} pending={state.pending} />
         <RejectionNotice
           rejection={state.rejection}

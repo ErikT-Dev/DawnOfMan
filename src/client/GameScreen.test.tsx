@@ -65,14 +65,18 @@ describe("GameScreen", () => {
       "Victory points0Food4 of 6Health7 of 8Action2 of 2Influence1 of 1Influence unspent0" +
         "Strength0Strength in effect0Hex upgradesNoneUpkeep level0Upkeep costNothing" +
         "Experience1Marked boxesNoneCraft2Exhaustion counters3 in supplyAge0" +
-        "Home terrainNot chosenUnlockedNothing yet",
+        "Mastered agesNoneHolding places0 of 3 usedHome terrainNot chosenUnlockedNothing yet",
     );
     expect(within(board).getByRole("heading", { name: "Resources 4 of 6" })).toBeDefined();
     expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe(
       "Human on Hex 2, Forest",
     );
     expect(within(board).getByRole("list", { name: "Cards held" }).textContent).toBe("None");
-    expect(screen.getByRole("list", { name: "Card row" }).textContent).toBe("Card 4Card 7Card 9");
+    expect(
+      within(screen.getByRole("list", { name: "Card row" }))
+        .getAllByRole("heading")
+        .map((heading) => heading.textContent),
+    ).toEqual(["Card 4", "Card 7", "Card 9"]);
     expect(screen.getByRole("list", { name: "Event spots" }).textContent).toBe("TaigaBerriesEmpty");
   });
 
@@ -83,7 +87,7 @@ describe("GameScreen", () => {
       upkeepLevel: 7,
       upkeepCost: { Food: 3, Culture: 0, Opportunity: 0 },
       markedBoxes: [1, 5],
-      cards: [{ card: 7, discovered: ["Fire"], mastered: [], chosen: {} }],
+      cards: [{ card: 7, discovered: ["Different Sounds"], mastered: [], chosen: {} }],
       unlocked: ["village"],
       homeTerrain: "Meadows",
     });
@@ -101,8 +105,8 @@ describe("GameScreen", () => {
     expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe(
       "Human on Hex 12, Meadows, tapped",
     );
-    expect(within(board).getByRole("list", { name: "Cards held" }).textContent).toBe(
-      "Card 7: Fire",
+    expect(within(board).getByRole("list", { name: "Card 7 techs" }).textContent).toContain(
+      "Different Sounds, discovered: Culture +1 Culture",
     );
     fireEvent.click(screen.getByRole("button", { name: "Ann (you), blue" }));
     expect(screen.getByRole("region", { name: "Your board" })).toBeDefined();

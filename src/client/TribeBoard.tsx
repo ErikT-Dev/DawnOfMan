@@ -3,7 +3,10 @@ import type { GameIntent } from "../shared/GameIntent";
 import type { PlayerView } from "../shared/PlayerView";
 import type { Seat } from "../shared/Seat";
 import { BoardActions } from "./BoardActions";
+import { DiscoverControl } from "./DiscoverControl";
 import styles from "./GameScreen.module.css";
+import { isFreeToAct } from "./isFreeToAct";
+import { MasterControls } from "./MasterControls";
 import { playerName } from "./playerName";
 import { TribeHoldings } from "./TribeHoldings";
 import { tribeBoardRows } from "./tribeBoardRows";
@@ -23,6 +26,10 @@ export function TribeBoard({ view, seat, players, onSend }: Props): ReactElement
   }
   const isOwnBoard = seat === view.seat;
   const canActOnBoard = isOwnBoard && view.waitingChoice?.by !== view.seat;
+  const canPlayCards = isFreeToAct(view);
+  function steal(card: number): void {
+    onSend({ type: "steal_card", card });
+  }
   const title = isOwnBoard ? "Your board" : `${playerName(players, seat)}'s board`;
   return (
     <section className={styles["controls"]} aria-labelledby={headingId}>
@@ -37,7 +44,17 @@ export function TribeBoard({ view, seat, players, onSend }: Props): ReactElement
           </div>
         ))}
       </dl>
-      <TribeHoldings view={view} tribe={tribe} />
+      <TribeHoldings
+        view={view}
+        tribe={tribe}
+        onSteal={canPlayCards && !isOwnBoard ? steal : null}
+      />
+      {canPlayCards && isOwnBoard ? (
+        <>
+          <DiscoverControl tribe={tribe} onSend={onSend} />
+          <MasterControls tribe={tribe} onSend={onSend} />
+        </>
+      ) : null}
       {canActOnBoard ? <BoardActions tribe={tribe} onSend={onSend} /> : null}
     </section>
   );

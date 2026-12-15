@@ -3,19 +3,16 @@ import { RESOURCES } from "../shared/RESOURCES";
 import type { PlayerView } from "../shared/PlayerView";
 import type { TribeView } from "../shared/TribeView";
 import styles from "./GameScreen.module.css";
+import { HeldCards } from "./HeldCards";
 import { unitText } from "./unitText";
 
 type Props = {
   readonly view: PlayerView;
   readonly tribe: TribeView;
+  readonly onSteal: ((card: number) => void) | null;
 };
 
-function cardText(card: number, discovered: ReadonlyArray<string>): string {
-  const techs = discovered.length === 0 ? "no techs discovered" : discovered.join(", ");
-  return `Card ${String(card)}: ${techs}`;
-}
-
-export function TribeHoldings({ view, tribe }: Props): ReactElement {
+export function TribeHoldings({ view, tribe, onSteal }: Props): ReactElement {
   const held = RESOURCES.reduce((total, resource) => total + tribe.resources[resource], 0);
   return (
     <>
@@ -36,13 +33,8 @@ export function TribeHoldings({ view, tribe }: Props): ReactElement {
           <li key={`${String(index)}-${unit.at}`}>{unitText(view, unit)}</li>
         ))}
       </ul>
-      <h4 className={styles["panelHeading"]}>Cards held</h4>
-      <ul className={styles["boardList"]} aria-label="Cards held">
-        {tribe.cards.length === 0 ? <li>None</li> : null}
-        {tribe.cards.map(({ card, discovered }) => (
-          <li key={card}>{cardText(card, discovered)}</li>
-        ))}
-      </ul>
+      <HeldCards label="Cards held" cards={tribe.cards} onSteal={onSteal} />
+      <HeldCards label="Complete cards" cards={tribe.complete} onSteal={null} />
     </>
   );
 }
