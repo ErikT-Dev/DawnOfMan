@@ -52,6 +52,8 @@ Ideas, complete cards, reach age 1 and master it to unlock trade and exhausting,
   exist until 07; techs about them have no effect yet.
 - The game does not end when the age 6 deck empties, and victory points are not counted (07).
 - Cards are shown as numbers and text; the card pictures and the Discoveries window come in 13.
+- The card and ability browser tests play unseeded matches and fail about 1 run in 100 by design
+  (Q82.4, Q83.5, Q86.4); a seeded start for browser tests needs a test-only server route.
 
 ## Exit criteria
 
@@ -259,6 +261,15 @@ Written by the helpers.
   Options: count only. Shows up in review finding R1.
 - Q85.3: protected file changes in `tools/simulator/`: the later age start, the start kinds,
   the new counts, their report lines and phase-end failures. Shows up in review finding R1.
+- Q86.1: each tribe's view carries `masterTargets`, computed by the engine from the rule that
+  accepts a mastering; the client's and the bots' copies of the rule are gone, and
+  `PROTOCOL_VERSION` rises from 5 to 6 (the save format stays 5). Options: keep version 5 while
+  it is not deployed. Shows up in review finding R5.
+- Q86.2: the `limit_reached` and `invalid_choice` texts name this phase's causes (abilities,
+  purchases, Gathering's later choice, draws, trades, taps). Options: a reason code per case.
+  Shows up in review finding R4.
+- Q86.4: the card and ability browser tests stay unseeded (about 1 failure in 100 runs by
+  design), a known gap. Options: a test-only seed route on the server. Shows up in R6.
 
 ## Waiting for the owner
 
@@ -561,6 +572,8 @@ Fixed (fixer A, 2026-12-15): see R2. The `engine` project alone now gives 90.65%
 
 **F2. Browser test fails on GitHub.** `e2e/firstPath.spec.ts:157` "two players play the first path through refresh and room restart", 1280x720, at `moveAgainAndSeeItRejected` (line 72): expected "That unit has used its moves this turn." but the alert said "A unit cannot enter that hex: Mountain Belt never, Sea only once crossing the sea is unlocked, ..." (`enterNeighbour` picked a hex the unit cannot enter). Trace is in the run's artifacts. The test must pick a neighbour the unit can enter; the engine's answer is correct.
 
+Fixed (fixer D, 2026-12-15): the second move goes back to the hex the unit came from (`scoutAndMove` returns it), which it can always enter, so the alert is always `no_move_left` (Q86.3). `firstPath.spec.ts` passed locally at all three sizes.
+
 **F3. Phase-end run: `server-cpu-per-action` over its budget.** `harness:phase-end` measured 10.6 ms (limit 10); a plain `npm run harness` run right after measured 8.97 ms; phase 02 measured 0.2 ms. The unit is the slowest of each action's fastest of 5 repeats (TE-09), so this is a real slowdown of one accepted action in the session since phase 02, not a load spike. Find the slow action (likely view building or tech reading) and speed it up; do not raise the budget.
 
 Fixed (fixer B, 2026-12-15): see R3. The timing session measured 8.68 ms before the fix and 2.22 ms after on the same machine (slowest of the fastest of 5 repeats); the local `npm run harness:phase-end` after the fix (commit ce25291) passed, with `server-cpu-per-action` at 2.19 ms (limit 10); `npm run check` green.
@@ -585,9 +598,15 @@ Fixed (fixer B, 2026-12-15): a profile showed 97% of an action's time in `accept
 
 **R4. Reason texts miss this phase's causes.** `src/client/REASON_TEXTS.ts`: `limit_reached` does not mention ability limits (D7.2), a second purchase (D7.4), a second later Gathering choice (D7.26), draw and trade limits (D7.27, Q79.9); `invalid_choice` does not mention an ability, purchase or Gathering not in effect, a missing or wrong option (Q79.3), a wrong tap unit kind (Q79.5), a trade resource no tech gives (Q81.5). Fix: extend both texts, with a component test.
 
+Fixed (fixer D, 2026-12-15): both texts name every cause listed (Q86.2); `GameScreenAbilities.test.tsx` checks each cause in the alert after a refused ability.
+
 **R5. The mastering rule exists in three copies.** `src/rules/masterTarget.ts`, `src/client/masterTargetsOf.ts`, `src/bots/masterIntents.ts`. Fix: the engine computes the mastering targets and sends them in the view (as Q83.1 does for abilities); record it with Q82.2.
 
+Fixed (fixer D, 2026-12-15): each tribe's view carries `masterTargets`, from the engine's `masterTargetsOf`, which keeps the targets the mastering rule (`masteredBy`, moved out of `masterTarget.ts`) accepts; `MasterControls` and the bots' `masterIntents` read them, and `src/client/masterTargetsOf.ts` is gone. `PROTOCOL_VERSION` 5 to 6; save format unchanged (Q86.1). Engine test `masterTargetsOf.test.ts` (each target listed is accepted by `apply`).
+
 **R6 (bears on F2). Browser tests depend on unseeded random matches.** `e2e/takeAMasterCard.ts` and `e2e/useAnAbility.ts` fail about 1% of runs by design (Q82.4, Q83.5). F2: `LANDS_NO_UNIT_ENTERS` in `e2e/firstPath.spec.ts` misses the hard-to-cross extra-to-extra step; fix by moving the unit back to the hex it came from (always enterable). Longer term: a seeded start for browser tests.
+
+Fixed for F2, answered for the rest (fixer D, 2026-12-15): see F2. The seeded start is not built in this phase: it needs a test-only server route; it is a known gap (Q86.4).
 
 **R7. Prettier does not check `src/rules/`** (`.prettierignore` lists `rules/`). Answered: not fixed in this phase. Anchoring the entry changes a protected config and reformats the whole engine, outside this phase's scope; it goes to the owner with the phase's approval (see the note above).
 

@@ -2889,3 +2889,42 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `tools/simulator/` (`SimulatedStart`, `SIMULATED_STARTS`, `LATER_AGE_START`,
   `laterAgeStartFor`, `startStateFor`, `CardTally`, `NO_CARD_TALLY`, `tallyCardAction`,
   `totalCardTally`, `cardTallyShortfalls`, `simulationReport`, `runSimulation`).
+
+## Q86. Mastering targets in the view, reason texts and browser tests (phase 06, review F2, R4 to R6)
+
+- **From:** fixer D of phase 06, reading F2, R4, R5, R6, Q74.1, Q79, Q81.5, Q82.2, Q82.4,
+  Q83.1, Q83.5 and AR-10 (2026-12-15).
+- **Questions and solutions:**
+  1. **The engine sends the mastering targets** (R5, replaces the client half of Q82.2). The
+     rule of what can be mastered lived in the engine, the client's `masterTargetsOf` and the
+     bots' `masterIntents`. Each tribe's view now carries `masterTargets` (`MasterTarget`: the
+     discovered techs with masterings left, the held cards ready to master, the reached ages not
+     yet mastered), computed by the engine's `masterTargetsOf` from the same rule that accepts a
+     `master` (`masteredBy`); the cost is not part of it (the bots still check an Action and a
+     Production, the server refuses with `cannot_pay`). The client's and the bots' copies are
+     gone. Not saved. `PROTOCOL_VERSION` rises from 5 to 6 (AR-10: the view changes shape);
+     `SAVE_SCHEMA_VERSION` stays 5. Options: keep version 5, as Q83.1 did, since 5 is not yet
+     deployed (AR-10 asks for a raise with every shape change); targets only in the viewer's own
+     tribe (every tribe's cards are already public, and abilities are sent for every tribe).
+  2. **The reason texts name this phase's causes** (R4, as Q72.1 widened them in phase 05).
+     `limit_reached` also names an ability used as often as its tech allows, a purchase paid
+     once, Gathering's later choice made once, a draw once a turn per draw tech and not after a
+     trade, and a trade once a turn per tribe and not after a draw (D7.2, D7.4, D7.26, D7.27,
+     Q79.7, Q79.9). `invalid_choice` also names a trade's resources (Q81.5), an ability, purchase
+     or later choice for a tech not in effect or without one of its printed gains (Q79.3), a tap
+     of the wrong unit kind (Q79.5) and a Gathering copy not offered (Q79.8). Options: a reason
+     code per case (a protocol change).
+  3. **The first path test moves the unit back** (F2, R6). The second move, which must be
+     refused with `no_move_left`, now goes back to the hex the unit came from, which it can
+     always enter, instead of a neighbour picked by its land's name (which missed the step from
+     one Waterbody or Mountain hex straight to another). Options: a fuller list of lands no unit
+     enters.
+  4. **Unseeded browser matches stay** (R6). The card and ability browser tests still fail about
+     1 run in 100 by design (Q82.4, Q83.5); a seeded start for browser tests needs a server route
+     that sets the seed, server code used only by tests. Left as a known gap of the phase. Options:
+     build the route now.
+- **Where:** `src/rules/` (`masteredBy`, `masterTargetsOf`, `masterTarget`, `tribeViewOf`,
+  `Tribe`), `src/shared/` (`TribeView`, `TRIBE_VIEW_ENTRIES`, `MASTER_TARGET_SCHEMA`,
+  `MASTER_INTENT_ENTRIES`, `PROTOCOL_VERSION`), `src/server/TRIBE_SCHEMA.ts`, `src/client/`
+  (`MasterControls`, `REASON_TEXTS`), `src/bots/masterIntents.ts`, `e2e/firstPath.spec.ts`,
+  `e2e/scoutAndMove.ts`.
