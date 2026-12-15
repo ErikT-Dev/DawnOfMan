@@ -381,7 +381,7 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   `gatheringOptionsOf` (the techs Gathering may copy, for the bots and 4.2's control) and
   `payHexCost` (a printed cost, also used by foraging) are there to reuse. The new intents
   joined `CARD_INTENT_TYPES`. Hex exhaustion and recovery costing 0 (D7.32) are left to 3.4.
-- [ ] **3.3 Past tense, starved, attacked, combat and escaping** (large). Covers T4.1, D7.9,
+- [x] **3.3 Past tense, starved, attacked, combat and escaping** (large). Covers T4.1, D7.9,
   D7.10, D7.11, D7.18, D7.21 (combat bonuses, C1.2), C3.6, and Q74.9's attack readings.
   Scenarios: `techs.yaml` from "A past tense effect gives nothing before the end of the turn" to
   "A Human plus 1 Strength tech is a bonus in combat" (9), and the four C3.6 scenarios ("Watch
@@ -394,6 +394,16 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   Watch Tower make the `escape` choice always wait; Watch Tower allows 3-hex lines and paths
   (`freeEscapePaths`, `answerEscape`) and +1 Opportunity per escape. Add the attack readings'
   scenarios to D7.32 (a `HARNESS:` commit).
+  Done (2026-12-15), Q80: four scenarios for D7.32's attack readings first (`HARNESS:` commit,
+  in `required.yaml`); the item's 13 scenarios and the 4 new ones pass. Differs: an attack
+  counts as the attacker's move for past-tense effects; `AttackAwaitingEscape` gains
+  `isAttackerUnitLossDue` (Throwing can take the attacker to 0 Health). For later items: each
+  tribe keeps `turnMoves` (kind, from, to; `withTurnMove`, also from `moveAttacker`) and
+  `turnHunts` (in `huntOnHex`), cleared when its turn passes; `unitTracksOf` follows each unit's
+  moves, so a second move (3.4) counts the same unit once. `gainWhatFits` gains a list into a
+  full pool without making room; `gainAttackBonuses` gives "Attack +X" and the extra
+  experience; `escapeTechsOf` says whether an escape may choose its direction or go 3 hexes.
+  Item 3.4's Hunting bonuses go into `huntOnHex` next to `turnHunts`.
 - [ ] **3.4 Moving, scouting, hunting and trading techs** (large). Covers D7.1 (Hunting,
   Scouting, Trade), U6.4, D7.22, D7.23, M4.4, D7.31, TR1.5 (tech rewards), TR1.7, TR1.8, and
   Q74.9's trade range and [Leader] readings. Scenarios: `techs.yaml` "A Hunting bonus", the two

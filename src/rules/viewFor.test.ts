@@ -27,6 +27,8 @@ const STATE = createStateFromGiven({
   events: ["Taiga", "Berries", "Empty"],
 });
 
+const STATE_ONLY_TRIBE_FIELDS: ReadonlyArray<string> = ["boxTenUses", "turnMoves", "turnHunts"];
+
 describe("viewFor", () => {
   it("shows the player their seat, state version, round, season and whose turn it is", () => {
     const view = viewFor(STATE, 1, 7);
@@ -47,7 +49,9 @@ describe("viewFor", () => {
       { Food: 1, Culture: 0, Opportunity: 0 },
     ];
     const expected = STATE.tribes.map((tribe, index) => ({
-      ...Object.fromEntries(Object.entries(tribe).filter(([field]) => field !== "boxTenUses")),
+      ...Object.fromEntries(
+        Object.entries(tribe).filter(([field]) => !STATE_ONLY_TRIBE_FIELDS.includes(field)),
+      ),
       upkeepLevel: upkeepLevels[index],
       upkeepCost: upkeepCosts[index],
       holdingPlaces: 3,
