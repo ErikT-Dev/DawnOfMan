@@ -2861,3 +2861,31 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `tallyCardAction`, `totalCardTally`, `cardTallyShortfalls`, `findCardProblems`,
   `MEASURED_INVARIANTS`, `CHOICE_STEP_KINDS`, `choiceHostileStep`, `STOCKED_TRIBE`,
   `startStateFor`, `simulationReport`, `runSimulation`).
+
+## Q85. Simulated matches through the ages (phase 06, review finding R1)
+
+- **From:** fixer C of phase 06, reading R1, Q74.12, Q84.2, D2.3, AG1.1 to AG1.4 and the
+  simulator (2026-12-15).
+- **Questions and solutions:**
+  1. **A third start kind, `later_age`.** The simulated matches now cycle through three starts
+     (dealt, everything unlocked, later age), a third each, in place of every other match. A
+     later age match takes a seeded deck in play from age 0 to 5; that deck keeps the 3 cards of
+     the row and 2 more, and the rest of it and every earlier deck go to the discards. Each tribe
+     has one complete card of the age before (none at deck 0, so its age is one lower than the
+     deck's), ages 1 up to that age mastered, the parts those ages unlock plus those its
+     discovered techs unlock (AG1.2), the stocked start's resources, and one held card with
+     two of its three techs discovered: of the deck's age for even seats, of the next age for
+     odd seats, so completing it skips an age (AG1.1). The held cards have no "Master:" and no
+     "Choose one:" tech, so discovering the last tech completes them. Options: longer matches
+     (slower checks); a near-empty age 0 deck in dealt matches only (no ages past 1).
+  2. **New counts and phase-end failures.** The card count adds the parts unlocked by mastering
+     an age, the times the next deck came into play, and the ages skipped; the highest age is
+     now the highest a tribe moved into during a match, not one it started in. A phase-end run
+     also fails when any of these three counts is 0 or the highest age is below 2. Over 39
+     later age matches: 39 decks came into play, 79 ages mastered unlocked 114 parts, 44 ages
+     skipped, highest age 6, no invariant broken. Options: count only, without failing.
+  3. **Protected file changes** (`tools/simulator/`, `kit.json` `protectedPaths`): the start
+     kinds, the later age start, the counts, their report lines and the phase-end failures.
+- **Where:** `tools/simulator/` (`SimulatedStart`, `SIMULATED_STARTS`, `LATER_AGE_START`,
+  `laterAgeStartFor`, `startStateFor`, `CardTally`, `NO_CARD_TALLY`, `tallyCardAction`,
+  `totalCardTally`, `cardTallyShortfalls`, `simulationReport`, `runSimulation`).

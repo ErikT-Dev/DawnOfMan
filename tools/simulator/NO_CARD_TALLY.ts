@@ -5,5 +5,8 @@ export const NO_CARD_TALLY: CardTally = {
   techsDiscovered: 0,
   cardsCompleted: 0,
   agesMastered: 0,
+  partsUnlockedByAges: 0,
+  decksIntoPlay: 0,
+  agesSkipped: 0,
   highestAge: 0,
 };

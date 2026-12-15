@@ -249,6 +249,16 @@ Written by the helpers.
 - Q84.7: protected file changes in `tools/simulator/`: the card counts and their report line,
   `holding-places-respected` and `age-matches-complete-cards` measured, complete cards counted
   by `discovery-cards-conserved`, two hostile steps, the stocked start. Shows up in item 5.
+- Q85.1: a third simulated start, `later_age`: a seeded deck in play from age 0 to 5 with 2
+  cards left after the row, earlier decks discarded, each tribe a complete card of the age
+  before (its parts unlocked, its ages mastered) and a card of the deck's age or the next with
+  two techs discovered. Dealt, everything unlocked and later age matches are a third each.
+  Options: longer matches. Shows up in review finding R1.
+- Q85.2: the simulator also counts parts unlocked by mastering an age, decks coming into play
+  and ages skipped; a phase-end run fails when any is 0 or no tribe moved into age 2 or later.
+  Options: count only. Shows up in review finding R1.
+- Q85.3: protected file changes in `tools/simulator/`: the later age start, the start kinds,
+  the new counts, their report lines and phase-end failures. Shows up in review finding R1.
 
 ## Waiting for the owner
 
@@ -560,6 +570,8 @@ Fixed (fixer B, 2026-12-15): see R3. The timing session measured 8.68 ms before 
 Verdict: ready after fixes. The rules checked match the spec; the refusal orders match Q75.1, Q76.1 and Q77.2; every protected change is on the approval list.
 
 **R1 (blocker). Simulated matches never move through the ages.** Highest age 1; every age-1 mastering comes from the stocked start (Q84.2), whose tribes start with `unlocked: LOCKED_PARTS`, so mastering unlocks nothing. Never exercised: the next deck coming into play (D2.3), decks 2-6, age skipping (AG1.1), the upkeep drop past 1 (AG1.4), unlocking by age (AG1.3). Fix: a third start kind (`later_age`) with `deckInPlay` a seeded age 1-5, earlier decks (nearly) emptied, complete cards one age lower and only the parts those ages unlock; some phase-end matches with a near-empty age-0 deck; `cardTallyShortfalls` fails when the highest age is below 2, no deck came into play, or no age mastering unlocked a part. Files: `tools/simulator/startStateFor.ts`, `STOCKED_TRIBE.ts`, `cardTallyShortfalls.ts`.
+
+Fixed (fixer C, 2026-12-15): a third simulated start, `later_age` (Q85.1), a third of the matches: a seeded deck in play from age 0 to 5 that holds the row and 2 more cards, earlier decks discarded, each tribe a complete card of the age before with that age's parts and masterings, and a card to complete of the deck's age (even seats) or the next (odd seats, so completing it skips an age). The counts add parts unlocked by mastering an age, decks coming into play and ages skipped, and the highest age is now one a tribe moved into during the match; a phase-end run fails when any of them is 0 or the highest age is below 2 (Q85.2). Local `npm run harness:phase-end` passed (289 s): over 120 matches 165 ages mastered unlocked 114 parts, the next deck came into play 63 times, 44 ages skipped, highest age 6, no invariant broken. `npm run check` green (3.3 minutes). Differs from R1: `STOCKED_TRIBE.ts` is unchanged (the later age start reuses its resources); the near-empty deck is the later age start's own deck in play, from age 0 to 5, not a separate kind of dealt match.
 
 **R2 (F1's cause).** The GitHub figure is the `engine` project alone (`npx vitest run --project engine --coverage` = 87.16%); locally the `server` project's coverage of `src/rules` is added (93.26%). Files covered only through server tests: the `*_EFFECT_RULES.ts` tables, `readGains.ts`, `placeLandPockets.ts`, `createIslandShape.ts`, `createIsland.ts` and about one branch each in others (likely the reader tables are hit only at module load through Q84.6's cache). Never run by any test: a successful steal (`stealCard.ts`) and a successful tap (`tapUnitForAbility.ts`). Fix: engine tests in `src/rules/` that call every reader rule with a text each, a successful `steal_card` and a successful tap.
 

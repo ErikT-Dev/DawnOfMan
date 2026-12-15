@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { AGE_UNLOCKS } from "../../src/rules/AGE_UNLOCKS.ts";
 import { createStateFromGiven } from "../../src/rules/createStateFromGiven.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
 import { cardTallyShortfalls } from "./cardTallyShortfalls.ts";
@@ -15,6 +16,16 @@ function completedFirstTribe(state: GameState, card: number, age: number): GameS
       tribe.seat === 1
         ? { ...tribe, complete: [{ card, discovered: [], mastered: [], chosen: {} }], age }
         : tribe,
+    ),
+  };
+}
+
+function withDeckInPlayAndAge(state: GameState, deckInPlay: number, age: number): GameState {
+  return {
+    ...state,
+    deckInPlay,
+    tribes: state.tribes.map((tribe) =>
+      tribe.seat === 1 ? { ...tribe, age, unlocked: AGE_UNLOCKS.slice(1, age + 1).flat() } : tribe,
     ),
   };
 }
@@ -43,7 +54,46 @@ describe("the simulator's count of cards, techs and ages", () => {
       techsDiscovered: 2,
       cardsCompleted: 1,
       agesMastered: 1,
+      partsUnlockedByAges: 0,
+      decksIntoPlay: 0,
+      agesSkipped: 0,
       highestAge: 1,
+    });
+  });
+
+  it("counts the parts an age mastering unlocked, decks coming into play, skipped ages and the highest age moved into", () => {
+    const atAgeOne = withDeckInPlayAndAge(before, 1, 1);
+    const atAgeThree = withDeckInPlayAndAge(before, 2, 3);
+    const unlockedAgeThree = {
+      ...atAgeThree,
+      tribes: atAgeThree.tribes.map((tribe) =>
+        tribe.seat === 1
+          ? { ...tribe, unlocked: [...tribe.unlocked, "settlement" as const] }
+          : tribe,
+      ),
+    };
+    const steps = [
+      {
+        action: { type: "take_card", by: 1, card: 4 },
+        states: { before: atAgeOne, after: atAgeThree },
+      },
+      {
+        action: { type: "master", by: 1, target: { kind: "age", age: 3 } },
+        states: { before: atAgeThree, after: unlockedAgeThree },
+      },
+    ] as const;
+    const tally = steps.reduce(
+      (total, { action, states }) => tallyCardAction(total, action, states),
+      NO_CARD_TALLY,
+    );
+    expect(tally).toEqual({
+      ...NO_CARD_TALLY,
+      cardsTaken: 1,
+      agesMastered: 1,
+      partsUnlockedByAges: 1,
+      decksIntoPlay: 1,
+      agesSkipped: 1,
+      highestAge: 3,
     });
   });
 
@@ -68,6 +118,10 @@ describe("the simulator's count of cards, techs and ages", () => {
     expect(cardTallyShortfalls([played, discovering])).toEqual([
       "the simulated matches completed no cards",
       "the simulated matches mastered no ages",
+      "the simulated matches unlocked no part by mastering an age",
+      "the simulated matches brought no next deck into play",
+      "the simulated matches skipped no age",
+      "no tribe in the simulated matches moved into age 2 or later; the highest was 0",
     ]);
   });
 });

@@ -4,6 +4,7 @@ import { describeFailure } from "./describeFailure.ts";
 import { fastestSlowestAction } from "./fastestSlowestAction.ts";
 import { MEASURED_INVARIANTS } from "./MEASURED_INVARIANTS.ts";
 import type { PlayedMatch } from "./PlayedMatch.ts";
+import { SIMULATED_STARTS } from "./SIMULATED_STARTS.ts";
 import { SIMULATION_COUNTS } from "./SIMULATION_COUNTS.ts";
 import type { SimulationOptions } from "./SimulationOptions.ts";
 import type { SimulationResults } from "./SimulationResults.ts";
@@ -33,7 +34,7 @@ function randomMatches(isPhaseEnd: boolean): ReadonlyArray<PlayedMatch> {
       play({
         seed: countIndex * perCount + index + 1,
         players,
-        start: index % 2 === 0 ? "dealt" : "everything_unlocked",
+        start: SIMULATED_STARTS[index % SIMULATED_STARTS.length] ?? "dealt",
         maxSteps: SIMULATION_COUNTS.stepsPerMatch,
         acceptedActions: Number.POSITIVE_INFINITY,
         hostileShare: SIMULATION_COUNTS.hostileShare,
