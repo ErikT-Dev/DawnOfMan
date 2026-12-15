@@ -158,10 +158,10 @@ it by hand.
 | W3.2 | foraging (3) | Covered |
 | W3.3 | foraging (4) | Covered |
 | W3.4 | foraging (1) | Covered |
-| W4.1 | actions (1), foraging (7), settlement-techs (1), traditions (1) | Covered |
+| W4.1 | actions (1), foraging (7), settlement-techs (1), techs (1), traditions (1) | Covered |
 | W4.2 | foraging (2), settlements (1) | Covered |
 | W4.3 | settlements (2) | Covered |
-| W4.4 | actions (1), foraging (5), traditions (1) | Covered |
+| W4.4 | actions (1), foraging (5), techs (1), traditions (1) | Covered |
 
 ## Combat and hunting
 
@@ -195,7 +195,7 @@ it by hand.
 |---|---|---|
 | TR1.1 | trade (2) | Covered |
 | TR1.2 | trade (3) | Covered |
-| TR1.3 | events (1), traditions (1) | Covered |
+| TR1.3 | events (1), techs (1), traditions (1) | Covered |
 | TR1.4 | actions (1), trade (5) | Covered |
 | TR1.5 | actions (1), techs (2), trade (2) | Covered |
 | TR1.6 | trade (1) | Covered |
@@ -256,7 +256,7 @@ it by hand.
 | D7.20 | techs (3) | Covered |
 | D7.21 | techs (2) | Covered |
 | D7.22 | techs (3) | Covered |
-| D7.23 | techs (2) | Covered |
+| D7.23 | techs (3) | Covered |
 | D7.24 | techs (2) | Covered |
 | D7.25 | settlement-techs (4) | Covered |
 | D7.26 | techs (5) | Covered |
@@ -265,7 +265,7 @@ it by hand.
 | D7.29 | settlement-techs (2), techs (1) | Covered |
 | D7.30 | settlement-techs (2) | Covered |
 | D7.31 | techs (1) | Covered |
-| D7.32 | techs (8) | Covered |
+| D7.32 | techs (12) | Covered |
 
 ## Actions
 
@@ -513,7 +513,7 @@ it by hand.
 ## Summary
 
 - Rules: 390
-- Scenarios: 790
+- Scenarios: 794
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none
