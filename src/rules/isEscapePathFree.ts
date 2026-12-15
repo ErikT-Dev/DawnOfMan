@@ -1,5 +1,4 @@
 import type { HexKey } from "../shared/HexKey";
-import type { EscapePath } from "./EscapePath";
 import { findEntryRejection } from "./findEntryRejection";
 import type { GameState } from "./GameState";
 import type { Tribe } from "./Tribe";
@@ -8,11 +7,12 @@ export function isEscapePathFree(
   state: GameState,
   tribe: Tribe,
   from: HexKey,
-  path: EscapePath,
+  path: ReadonlyArray<HexKey>,
 ): boolean {
-  const [first, second] = path;
-  return (
-    findEntryRejection(state, { tribe, from, to: first }) === undefined &&
-    findEntryRejection(state, { tribe, from: first, to: second }) === undefined
+  return path.every(
+    (to, index) =>
+      !path.slice(0, index).includes(to) &&
+      to !== from &&
+      findEntryRejection(state, { tribe, from: path[index - 1] ?? from, to }) === undefined,
   );
 }

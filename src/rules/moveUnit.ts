@@ -9,6 +9,7 @@ import type { MoveAction } from "./MoveAction";
 import { MOVES_PER_TURN } from "./MOVES_PER_TURN";
 import type { Tribe } from "./Tribe";
 import type { Unit } from "./Unit";
+import { withTurnMove } from "./withTurnMove";
 
 function findMoveRejection(
   state: GameState,
@@ -29,14 +30,16 @@ function findMoveRejection(
   return tribe.action < MOVE_ACTION_COST ? "cannot_pay" : undefined;
 }
 
-function movedTribe(tribe: Tribe, move: MoveAction): Tribe {
-  return {
+function movedTribe(tribe: Tribe, move: MoveAction, unit: Unit): Tribe {
+  return withTurnMove({
     ...tribe,
     action: tribe.action - MOVE_ACTION_COST,
-    units: tribe.units.map((unit) =>
-      unit.at === move.from ? { ...unit, at: move.to, movesUsed: unit.movesUsed + 1 } : unit,
+    units: tribe.units.map((candidate) =>
+      candidate.at === move.from
+        ? { ...candidate, at: move.to, movesUsed: candidate.movesUsed + 1 }
+        : candidate,
     ),
-  };
+  }, { kind: unit.kind, from: move.from, to: move.to });
 }
 
 export function moveUnit(state: GameState, move: MoveAction): Result<GameState, ReasonCode> {
@@ -50,7 +53,7 @@ export function moveUnit(state: GameState, move: MoveAction): Result<GameState, 
     return { ok: false, error: rejection };
   }
   const tribes = state.tribes.map((candidate) =>
-    candidate === tribe ? movedTribe(candidate, move) : candidate,
+    candidate === tribe ? movedTribe(candidate, move, unit) : candidate,
   );
   return { ok: true, value: { ...state, tribes } };
 }

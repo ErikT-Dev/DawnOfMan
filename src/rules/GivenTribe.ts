@@ -14,6 +14,8 @@ export type GivenTribe = Partial<
     | "influenceCount"
     | "strengthInEffect"
     | "boxTenUses"
+    | "turnMoves"
+    | "turnHunts"
     | "complete"
   >
 > & {

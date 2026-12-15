@@ -24,7 +24,7 @@ function huntingTribe(tribe: Tribe, kind: UnitKind, at: HexKey): Result<Tribe, R
     return { ok: false, error: "cannot_pay" };
   }
   const leaderBonus = isConnectedToLeader(tribe, at) ? LEADER_FOOD_BONUS : 0;
-  const paid = { ...tribe, action: tribe.action - HUNT_COST.action };
+  const paid = { ...tribe, action: tribe.action - HUNT_COST.action, turnHunts: tribe.turnHunts + 1 };
   return { ok: true, value: tapUnit(gainFood(paid, HUNTING_FOOD[kind] + leaderBonus), at) };
 }
 

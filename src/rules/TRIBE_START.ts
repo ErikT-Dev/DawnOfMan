@@ -15,6 +15,8 @@ export const TRIBE_START: Omit<Tribe, "seat" | "units" | "actionCount" | "action
   strengthInEffect: 0,
   upgrades: { Influence: 0, Strength: 0, Action: 0 },
   boxTenUses: 0,
+  turnMoves: [],
+  turnHunts: 0,
   experience: 0,
   markedBoxes: [],
   craft: 0,

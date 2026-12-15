@@ -1,4 +1,5 @@
 import type { HexEffect } from "../shared/HexEffect";
+import type { CombatBonusUnits } from "./CombatBonusUnits";
 import type { CountCondition } from "./CountCondition";
 import type { HexMatch } from "./HexMatch";
 import type { PastTrigger } from "./PastTrigger";
@@ -30,7 +31,7 @@ export type TechEffect =
   | { readonly kind: "strength"; readonly amount: number }
   | {
       readonly kind: "combat_bonus";
-      readonly units: "Human" | "Leader and connected Human" | "connected to settlement";
+      readonly units: CombatBonusUnits;
       readonly amount: number;
     }
   | {

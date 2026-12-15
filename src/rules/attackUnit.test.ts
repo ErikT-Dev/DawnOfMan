@@ -143,4 +143,31 @@ describe("attacking", () => {
       error: "cannot_pay",
     });
   });
+  it("adds a Leader tech bonus to a Human connected to the Leader", () => {
+    const defenders: GivenTribe = {
+      units: [{ at: "1,0" }, { kind: "Leader", at: "2,0" }, { at: "6,0" }],
+      strength: 2,
+    };
+    const attack = { type: "attack", by: 1, from: "0,0", to: "1,0" } as const;
+    const withTech = stateWith({ ...WARRIOR_TRIBE, strength: 3 }, {
+      ...defenders,
+      cards: [{ card: 60, discovered: ["Hierarchy"], mastered: [], chosen: {} }],
+    });
+    expect(apply(withTech, attack)).toEqual({ ok: false, error: "strength_too_low" });
+    expect(apply(stateWith({ ...WARRIOR_TRIBE, strength: 3 }, defenders), attack).ok).toBe(true);
+  });
+
+  it("lets the attacker brought to 0 Health by Throwing choose a unit to lose after the attacked player", () => {
+    const state = stateWith(
+      { ...WARRIOR_TRIBE, health: 1 },
+      {
+        ...DEFENDERS,
+        health: 1,
+        cards: [{ card: 2, discovered: ["Throwing"], mastered: [], chosen: {} }],
+      },
+    );
+    const result = apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0" });
+    expect(result.ok && result.value.waitingChoice).toEqual({ kind: "lose_unit", by: 2 });
+    expect(result.ok && result.value.queuedChoices).toEqual([{ kind: "lose_unit", by: 1 }]);
+  });
 });

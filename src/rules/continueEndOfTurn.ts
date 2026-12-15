@@ -1,4 +1,8 @@
 import { applyHealthAtZero } from "./applyHealthAtZero";
+import { eventGainsOf } from "./eventGainsOf";
+import { gainWhatFits } from "./gainWhatFits";
+import type { MapHex } from "./MapHex";
+import { pastTenseGainsOf } from "./pastTenseGainsOf";
 import { beginMorning } from "./beginMorning";
 import type { EndOfTurnStep } from "./EndOfTurnStep";
 import { FOOD_PER_UNIT } from "./FOOD_PER_UNIT";
@@ -8,10 +12,20 @@ import { payUpkeepPayment } from "./payUpkeepPayment";
 import type { Tribe } from "./Tribe";
 import { upkeepStepsOf } from "./upkeepStepsOf";
 
-function runEndOfTurnStep(tribe: Tribe, step: Exclude<EndOfTurnStep, "upkeep">): Tribe {
+function fedTribe(tribe: Tribe): Tribe {
+  const cost = tribe.units.length * FOOD_PER_UNIT;
+  const fed = payFood(tribe, cost);
+  return tribe.food < cost ? gainWhatFits(fed, eventGainsOf(tribe, "starved")) : fed;
+}
+
+function runEndOfTurnStep(
+  tribe: Tribe,
+  step: Exclude<EndOfTurnStep, "upkeep">,
+  hexes: ReadonlyArray<MapHex>,
+): Tribe {
   switch (step) {
     case "city_and_past_tense":
-      return tribe;
+      return gainWhatFits(tribe, pastTenseGainsOf(tribe, hexes));
     case "upkeep_Food":
       return payUpkeepPayment(tribe, "Food");
     case "upkeep_Culture":
@@ -21,7 +35,7 @@ function runEndOfTurnStep(tribe: Tribe, step: Exclude<EndOfTurnStep, "upkeep">):
     case "untap_units":
       return { ...tribe, units: tribe.units.map((unit) => ({ ...unit, isTapped: false })) };
     case "feeding":
-      return payFood(tribe, tribe.units.length * FOOD_PER_UNIT);
+      return fedTribe(tribe);
     case "unspent_influence":
       return { ...tribe, unspentInfluence: tribe.influence };
   }
@@ -45,7 +59,7 @@ function passTurn(state: GameState): GameState {
   return beginMorning({
     ...state,
     tribes: state.tribes.map((tribe) =>
-      tribe.seat === state.turn ? { ...tribe, tradedWith: [], abilitiesUsed: [] } : tribe,
+      tribe.seat === state.turn ? { ...tribe, tradedWith: [], abilitiesUsed: [], turnMoves: [], turnHunts: 0 } : tribe,
     ),
     hexes: state.hexes.map((hex) => (hex.isRecovered ? { ...hex, isRecovered: false } : hex)),
     round: next === undefined ? state.round + 1 : state.round,
@@ -65,7 +79,7 @@ export function continueEndOfTurn(
     return continueEndOfTurn(state, [...upkeepStepsOf(tribeOnTurn(state)), ...stepsLeft]);
   }
   const tribes = state.tribes.map((tribe) =>
-    tribe.seat === state.turn ? runEndOfTurnStep(tribe, step) : tribe,
+    tribe.seat === state.turn ? runEndOfTurnStep(tribe, step, state.hexes) : tribe,
   );
   const checked = applyHealthAtZero({ ...state, tribes }, state.turn);
   return checked.waitingChoice === null
