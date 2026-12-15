@@ -534,6 +534,7 @@ Found by builder 4.1, for the owner (outside this phase, not changed): `.prettie
 | Builder 3.3 (resumed after the usage limit; counts after resuming) | 14 | 220,793 | 29 | done |
 | Builder 3.4 | 20 | 216,546 | 107 | done |
 | Builder 4.1 | 19 | 187,629 | 97 | done |
+| Builder 4.2 | 21 | 220,034 | 105 | done |
 
 ## Report
 
