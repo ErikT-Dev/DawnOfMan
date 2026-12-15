@@ -496,6 +496,8 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
 
 ### Finish
 
+Found by builder 4.1, for the owner (outside this phase, not changed): `.prettierignore` lists `rules/`, which also leaves every file under `src/rules/` unchecked by Prettier.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -509,6 +511,7 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
 | Builder 3.2 (check) | 13 | 124,793 | 45 | done |
 | Builder 3.3 (resumed after the usage limit; counts after resuming) | 14 | 220,793 | 29 | done |
 | Builder 3.4 | 20 | 216,546 | 107 | done |
+| Builder 4.1 | 19 | 187,629 | 97 | done |
 
 ## Report
 
