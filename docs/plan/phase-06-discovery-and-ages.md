@@ -551,6 +551,26 @@ Found by builder 4.1, for the owner (outside this phase, not changed): `.prettie
 
 **F3. Phase-end run: `server-cpu-per-action` over its budget.** `harness:phase-end` measured 10.6 ms (limit 10); a plain `npm run harness` run right after measured 8.97 ms; phase 02 measured 0.2 ms. The unit is the slowest of each action's fastest of 5 repeats (TE-09), so this is a real slowdown of one accepted action in the session since phase 02, not a load spike. Find the slow action (likely view building or tech reading) and speed it up; do not raise the budget.
 
+#### Phase review (2026-12-15)
+
+Verdict: ready after fixes. The rules checked match the spec; the refusal orders match Q75.1, Q76.1 and Q77.2; every protected change is on the approval list.
+
+**R1 (blocker). Simulated matches never move through the ages.** Highest age 1; every age-1 mastering comes from the stocked start (Q84.2), whose tribes start with `unlocked: LOCKED_PARTS`, so mastering unlocks nothing. Never exercised: the next deck coming into play (D2.3), decks 2-6, age skipping (AG1.1), the upkeep drop past 1 (AG1.4), unlocking by age (AG1.3). Fix: a third start kind (`later_age`) with `deckInPlay` a seeded age 1-5, earlier decks (nearly) emptied, complete cards one age lower and only the parts those ages unlock; some phase-end matches with a near-empty age-0 deck; `cardTallyShortfalls` fails when the highest age is below 2, no deck came into play, or no age mastering unlocked a part. Files: `tools/simulator/startStateFor.ts`, `STOCKED_TRIBE.ts`, `cardTallyShortfalls.ts`.
+
+**R2 (F1's cause).** The GitHub figure is the `engine` project alone (`npx vitest run --project engine --coverage` = 87.16%); locally the `server` project's coverage of `src/rules` is added (93.26%). Files covered only through server tests: the `*_EFFECT_RULES.ts` tables, `readGains.ts`, `placeLandPockets.ts`, `createIslandShape.ts`, `createIsland.ts` and about one branch each in others (likely the reader tables are hit only at module load through Q84.6's cache). Never run by any test: a successful steal (`stealCard.ts`) and a successful tap (`tapUnitForAbility.ts`). Fix: engine tests in `src/rules/` that call every reader rule with a text each, a successful `steal_card` and a successful tap.
+
+**R3 (F3's cause).** `src/server/acceptAction.ts` builds `viewFor` before and after for every seat, then `viewMessageFor` once more; `tribeViewOf` re-reads the techs about 7 times (`foodLimitOf`, `resourceLimitOf`, `holdingPlacesOf`, `abilityViewsOf`, `tradeResourcesOf`, `upkeepLevelOf`, `upkeepCostOf`); `viewFor` adds `gatheringOptionsOf`; `withStrengthOfNewTechs` (`apply.ts`) reads every tribe's techs twice per card action; Q84.6's cache misses bracket-resolved texts and "Master:" bodies. Fix: build tribe views once per state for all seats; read `namedTechEffectsOf` once in `tribeViewOf` and pass the effects down; precompute the resolved and Master-body texts too.
+
+**R4. Reason texts miss this phase's causes.** `src/client/REASON_TEXTS.ts`: `limit_reached` does not mention ability limits (D7.2), a second purchase (D7.4), a second later Gathering choice (D7.26), draw and trade limits (D7.27, Q79.9); `invalid_choice` does not mention an ability, purchase or Gathering not in effect, a missing or wrong option (Q79.3), a wrong tap unit kind (Q79.5), a trade resource no tech gives (Q81.5). Fix: extend both texts, with a component test.
+
+**R5. The mastering rule exists in three copies.** `src/rules/masterTarget.ts`, `src/client/masterTargetsOf.ts`, `src/bots/masterIntents.ts`. Fix: the engine computes the mastering targets and sends them in the view (as Q83.1 does for abilities); record it with Q82.2.
+
+**R6 (bears on F2). Browser tests depend on unseeded random matches.** `e2e/takeAMasterCard.ts` and `e2e/useAnAbility.ts` fail about 1% of runs by design (Q82.4, Q83.5). F2: `LANDS_NO_UNIT_ENTERS` in `e2e/firstPath.spec.ts` misses the hard-to-cross extra-to-extra step; fix by moving the unit back to the hex it came from (always enterable). Longer term: a seeded start for browser tests.
+
+**R7. Prettier does not check `src/rules/`** (`.prettierignore` lists `rules/`). Answered: not fixed in this phase. Anchoring the entry changes a protected config and reformats the whole engine, outside this phase's scope; it goes to the owner with the phase's approval (see the note above).
+
+Fixer groups, in this order: B = F3, R3 (speed of views and tech reading); A = F1, R2 (engine coverage); C = R1 (simulator through the ages); D = F2, R6, R4, R5 (browser tests, reason texts, mastering targets).
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -568,6 +588,7 @@ Found by builder 4.1, for the owner (outside this phase, not changed): `.prettie
 | Builder 4.2 | 21 | 220,034 | 105 | done |
 | Builder 5 | 42 | 212,127 | 102 | done |
 | Finisher | 27 | 94,466 | 38 | partial (F1-F3) |
+| Phase reviewer | 9 | 158,279 | 88 | done (R1-R7) |
 
 ## Report
 
