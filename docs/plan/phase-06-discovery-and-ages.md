@@ -386,6 +386,7 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
 | Builder 1.1 | 41 | 225,450 | 110 | done |
 | Builder 1.2 | 11 | 161,421 | 65 | done |
 | Builder 2 | 16 | 172,511 | 70 | done |
+| Builder 3.1 | 22 | 253,053 | 106 | done |
 
 ## Report
 
