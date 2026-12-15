@@ -1,6 +1,6 @@
 # Phase 06: Discovery and ages
 
-Status: ready to deploy
+Status: done
 
 ## Goal
 
@@ -71,205 +71,205 @@ Written by the helpers.
   choices, mastered ages, abilities used, purchases, Gathering's choice, the turn's moves and
   hunts, a drawn card): `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` rise once, to 5, and rooms
   saved by phase 05 on the live site close themselves on load. Options: a migration (AR-09
-  needs none before version 1). Shows up in item 1.1.
+  needs none before version 1). Shows up in item 1.1. Approved (2026-12-16).
 - Q74.2: a discovery names exactly 2 techs, or 1 when only 1 is left on the held cards;
-  anything else is `invalid_choice`. Options: allow 1 when 2 are left. Shows up in item 1.2.
+  anything else is `invalid_choice`. Options: allow 1 when 2 are left. Shows up in item 1.2. Approved (2026-12-16).
 - Q74.3: a card with no "Master:" tech is mastered only once all 3 techs are discovered
-  (`nothing_to_master` before). Options: at any time. Shows up in item 2.
+  (`nothing_to_master` before). Options: at any time. Shows up in item 2. Approved (2026-12-16).
 - Q74.4: a tech mastered twice (or with "Master again:") completes its card at the first
   mastering and can still be mastered the second time from the complete card. Options: the card
-  waits for both. Shows up in item 2.
+  waits for both. Shows up in item 2. Approved (2026-12-16).
 - Q74.5: ages 1 up to the tribe's age can be mastered, each once; age 0 and ages not reached
-  are `nothing_to_master`. Shows up in item 2.
+  are `nothing_to_master`. Shows up in item 2. Approved (2026-12-16).
 - Q74.6: Gathering copies another player's "<food type> +1 Food" (the 7 food types) that the
   player lacks; the choice is made at discovery when one exists, otherwise later once with
-  `choose_later`. Options: the later choice always. Shows up in item 3.2.
+  `choose_later`. Options: the later choice always. Shows up in item 3.2. Approved (2026-12-16).
 - Q74.7: drawing a card (Trading, Different Skills) from an empty deck is `card_not_available`
-  and never brings the next deck into play. Shows up in item 3.2.
+  and never brings the next deck into play. Shows up in item 3.2. Approved (2026-12-16).
 - Q74.8: brackets: the first tech with a text gives its effect, every further one the bracket
   effect; the first boat tech gives M4.4, further ones +1 Food on Waterbody. Shows up in items
-  3.1 and 3.4.
+  3.1 and 3.4. Approved (2026-12-16).
 - Q74.9: readings of effects the D7 rules do not spell out ("Opportunity +1", exhaustion and
   recovery costing 0, Food limit +3, trade range, the [Leader]'s free second move, the attack
   effects, "When attacked the attacker receives -1 Health", "Every mastering"), written into the
-  spec as D7.32 with scenarios. Options: readings in the code only. Shows up in items 3.1 to 3.4.
+  spec as D7.32 with scenarios. Options: readings in the code only. Shows up in items 3.1 to 3.4. Approved (2026-12-16).
 - Q74.10: with Planning or Watch Tower the escape always waits for the owner's choice; Watch
-  Tower allows 2 or 3 hexes and gives +1 Opportunity per escape. Shows up in item 3.3.
+  Tower allows 2 or 3 hexes and gives +1 Opportunity per escape. Shows up in item 3.3. Approved (2026-12-16).
 - Q74.11: tech texts about settlements, villages, cities, home terrain, domestication, "Every
   build" and "Every train" are read now and act from 07; the exit criterion's count is 212, not
-  219. Options: leave them unread until 07. Shows up in item 3.1.
+  219. Options: leave them unread until 07. Shows up in item 3.1. Approved (2026-12-16).
 - Q74.12: the simulator reports cards taken, techs discovered, cards completed, ages mastered
-  and the highest age; a phase-end run fails when any count is 0. Shows up in item 5.
+  and the highest age; a phase-end run fails when any count is 0. Shows up in item 5. Approved (2026-12-16).
 - Q75.1: `take_card` refuses in the order `card_not_available`, `holding_places_full`,
   `cannot_pay`; `steal_card` the same, `card_not_available` also for a card of the player's own
-  or one no tribe holds. Options: the cost first. Shows up in item 1.1.
+  or one no tribe holds. Options: the cost first. Shows up in item 1.1. Approved (2026-12-16).
 - Q75.2: taking from the row of an empty age 6 deck leaves the other cards in the row (no next
-  deck; the game's end is 07). Options: discard them. Shows up in item 1.1.
+  deck; the game's end is 07). Options: discard them. Shows up in item 1.1. Approved (2026-12-16).
 - Q75.3: until item 3.1, a tech is in effect when discovered on a held card and not "Master:";
   the receiving bonus (D2.5) is a gain like a hex's, so `take_card` and `steal_card` take
-  `make_room` for a full pool. Shows up in item 1.1.
+  `make_room` for a full pool. Shows up in item 1.1. Approved (2026-12-16).
 - Q75.5: protected file change: the game driver (`tools/harness/GAME_DRIVER.ts`,
   `GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`, `GAME_STEP_SCHEMA.ts`,
   `clientMessageForStep.ts`, `startGameSession.ts`, `tribesForThen.ts`) gains `given` `decks`,
   `cards_taken`, tribe `unspent_influence` and an optional `discovered`, the steps `take_card`
   and `steal_card`, and `then` `card_row`, `discards` and tribe `holding_places`, so the item's
-  scenarios run. Shows up in item 1.1.
+  scenarios run. Shows up in item 1.1. Approved (2026-12-16).
 - Q76.1: `discover` refuses in the order `tech_not_held`, `invalid_choice` (count, choices),
-  `cannot_pay`. Options: the cost first. Shows up in item 1.2.
+  `cannot_pay`. Options: the cost first. Shows up in item 1.2. Approved (2026-12-16).
 - Q76.2: a "Choose one:" tech needs one of its two printed options; a choice for a tech that
   offers none or is not discovered in the step is `invalid_choice` (Gathering's too, until item
-  3.2). Options: ignore extra choices. Shows up in item 1.2.
+  3.2). Options: ignore extra choices. Shows up in item 1.2. Approved (2026-12-16).
 - Q76.4: each held card in the view and the save keeps `mastered` and `chosen`, and each tribe
-  `complete` (its complete cards), within version 5. Shows up in item 1.2.
+  `complete` (its complete cards), within version 5. Shows up in item 1.2. Approved (2026-12-16).
 - Q76.5: protected file change: the game driver (`tools/harness/GAME_DRIVER.ts`,
   `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`, `GIVEN_MATCH_SCHEMA.ts`, `tribesForThen.ts`)
   gains the step `discover` (`techs`, `choices`), a held card's `mastered` and `chosen` in
-  `given`, and `then` tribe `complete`, so the item's scenarios run. Shows up in item 1.2.
+  `given`, and `then` tribe `complete`, so the item's scenarios run. Shows up in item 1.2. Approved (2026-12-16).
 - Q77.1: `master` carries one `target` (`tech`, `card` or `age`). Options: three optional
-  fields side by side. Shows up in item 2.
+  fields side by side. Shows up in item 2. Approved (2026-12-16).
 - Q77.2: `master` refuses `nothing_to_master` (also for a tech not discovered, a card not held
   and age 0) before `cannot_pay`. Options: `tech_not_held` or `card_not_available` for those.
-  Shows up in item 2.
+  Shows up in item 2. Approved (2026-12-16).
 - Q77.3: a tribe's `complete` in the view and the save holds its complete cards with their
   techs, masterings and choices, and the tribe keeps `masteredAges`, within version 5. Options:
-  card numbers only. Shows up in item 2.
+  card numbers only. Shows up in item 2. Approved (2026-12-16).
 - Q77.4: the upkeep level is lowered by the tribe's age; the age is the highest of its complete
-  cards' ages and never drops. Shows up in item 2.
+  cards' ages and never drops. Shows up in item 2. Approved (2026-12-16).
 - Q77.6: a held card never keeps `card` in `mastered` (HARNESS.md mentions it): a card's own
-  mastering completes it at once. Shows up in item 2.
+  mastering completes it at once. Shows up in item 2. Approved (2026-12-16).
 - Q77.7: protected file change: the game driver (`tools/harness/GAME_DRIVER.ts`,
   `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`, `GIVEN_MATCH_SCHEMA.ts`,
   `unhandledGameGivenValues.ts`, `tribesForThen.ts`) gains the step `master` (`tech`, `card`,
   `age`), tribe `mastered_ages` in `given` and `then`, and `then` `complete` as card numbers,
-  so the item's scenarios run. Shows up in item 2.
+  so the item's scenarios run. Shows up in item 2. Approved (2026-12-16).
 - Q78.1: Q74.9's readings written into the spec as D7.32 (a table of text and effect), with
   4 new `techs.yaml` scenarios for the readings item 3.1 builds (Food limit, Every mastering,
   "Opportunity +1" as a choice, Waterbody food hexes); protected file change:
   `harness/required.yaml` lists them under phase 06. Options: readings in the code only. Shows
-  up in item 3.1.
+  up in item 3.1. Approved (2026-12-16).
 - Q78.2: one reader turns every one of the 212 tech texts into a typed effect, the 07 texts
   included (they act from 07), so no text stays unread; a text joined by "and" gives both
-  effects. Options: list the 07 texts as unread. Shows up in item 3.1.
+  effects. Options: list the 07 texts as unread. Shows up in item 3.1. Approved (2026-12-16).
 - Q78.3: what is in effect: discovered texts, "Master:" texts once per mastering ("Master
   again:" gives its second text at the second), only the chosen option of a "Choose one:" tech;
-  a card given as complete has no choice made. Shows up in item 3.1.
+  a card given as complete has no choice made. Shows up in item 3.1. Approved (2026-12-16).
 - Q78.4: brackets go by held cards first, then complete cards, techs top to bottom; a bracket
-  starting with a number keeps the subject ("Production +1 Food"). Shows up in item 3.1.
+  starting with a number keeps the subject ("Production +1 Food"). Shows up in item 3.1. Approved (2026-12-16).
 - Q78.5: the Food and resource limits, the Action and Influence counts and the upkeep level are
   worked out from the techs in effect each time (the view shows the total); "+1 Strength" is
   added to the tribe's Strength when the tech comes into effect. Options: store them all. Shows
-  up in item 3.1.
+  up in item 3.1. Approved (2026-12-16).
 - Q78.6: a forage bonus is gained after the hex's printed cost is paid, never toward it;
-  "Settlement" bonuses match no hex until 07. Shows up in item 3.1.
+  "Settlement" bonuses match no hex until 07. Shows up in item 3.1. Approved (2026-12-16).
 - Q78.7: "Every mastering +1 Morale" is lost with a full pool (`master` has no `make_room`); the
-  leaderless Food comes in the morning. Shows up in item 3.1.
+  leaderless Food comes in the morning. Shows up in item 3.1. Approved (2026-12-16).
 - Q79.1: new intents `use_ability` (with `makeRoom`, so a gain may make room), `pay` and
   `choose_later`; protected file change: the game driver (`GAME_DRIVER.ts`,
   `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`) plays the three steps and reads the step
   field `choice`; the driver's step list and the step schema now share one list built from
   `CLIENT_MESSAGE_TYPES` (new file `GAME_STEP_ACTIONS.ts`), since a third copy of the list
-  failed the duplication check. Options: no `makeRoom` on abilities. Shows up in item 3.2.
+  failed the duplication check. Options: no `makeRoom` on abilities. Shows up in item 3.2. Approved (2026-12-16).
 - Q79.2: the tribe keeps `abilitiesUsed` (cleared each turn) and `purchases` (for good) in the
-  save and the view, within version 5; a draw this turn is read from them. Shows up in item 3.2.
+  save and the view, within version 5; a draw this turn is read from them. Shows up in item 3.2. Approved (2026-12-16).
 - Q79.3: a tech without the ability, purchase or Gathering in effect, a missing or wrong option,
   and an ability needing a settlement (until 07) are `invalid_choice`. Options: `tech_not_held`
-  for a tech not held. Shows up in item 3.2.
+  for a tech not held. Shows up in item 3.2. Approved (2026-12-16).
 - Q79.4: an Action or Influence an ability gives is spendable this turn, not a count rise.
-  Options: a count rise like a hex's printed Action. Shows up in item 3.2.
+  Options: a count rise like a hex's printed Action. Shows up in item 3.2. Approved (2026-12-16).
 - Q79.5: tapping (D7.24) names the unit's hex; no unit there `no_such_unit`, another kind
-  `invalid_choice`, tapped `unit_tapped`. Shows up in item 3.2.
+  `invalid_choice`, tapped `unit_tapped`. Shows up in item 3.2. Approved (2026-12-16).
 - Q79.8: Gathering copies only a tech another tribe discovered whose printed text is exactly
   "<food type> +1 Food" and whose text the player does not have; the copy is kept in the card's
-  `chosen`. Shows up in item 3.2.
+  `chosen`. Shows up in item 3.2. Approved (2026-12-16).
 - Q79.9: a draw checks the turn's draw or trade first (`limit_reached`), then a free holding
-  place, then the deck; two draw techs each draw once a turn. Shows up in item 3.2.
+  place, then the deck; two draw techs each draw once a turn. Shows up in item 3.2. Approved (2026-12-16).
 - Q80.1: four scenarios for D7.32's attack readings ("Attack +X", "Attacked enemy loses 1
   Health more", "Earn 1 extra experience from attack", "When attacked the attacker receives -1
   Health") in `techs.yaml`; protected file change: `harness/required.yaml` gains them for phase
-  06. Shows up in item 3.3.
+  06. Shows up in item 3.3. Approved (2026-12-16).
 - Q80.2: the tribe keeps its turn's moves and hunts in the save (not the view), within version
   5; past-tense gains count units, and an attack counts as the attacker's move. Options: count
-  moves. Shows up in item 3.3.
+  moves. Shows up in item 3.3. Approved (2026-12-16).
 - Q80.4: "When attacked" gains and the attacker's Health loss come at once in the attack,
   before the escape choice; an attacker brought to 0 Health chooses its unit loss after the
-  attacked player. Options: after the escape. Shows up in item 3.3.
+  attacked player. Options: after the escape. Shows up in item 3.3. Approved (2026-12-16).
 - Q80.5: an Action from "Attack +X" is spendable at once; "Attack +X" is gained after the
-  attacker's forage. Shows up in item 3.3.
+  attacker's forage. Shows up in item 3.3. Approved (2026-12-16).
 - Q80.7: with Planning every free line but the one back is offered, without it only the line
   away while free; Watch Tower adds a 3-hex version of each offer; with either the escape always
-  waits. Shows up in item 3.3.
+  waits. Shows up in item 3.3. Approved (2026-12-16).
 - Q81.1: four scenarios for D7.32's remaining readings ("Trade range +N", "[Leader] second move
   is free", "Hex exhaustion costs 0 Opportunity", "Hex recovery costs 0 Culture") in
   `techs.yaml`; protected file change: `harness/required.yaml` gains them for phase 06. Shows
-  up in item 3.4.
+  up in item 3.4. Approved (2026-12-16).
 - Q81.2: each second move takes the cheapest unused second-move tech of the unit's kind, and
-  applies to `move` only. Options: the player names the tech. Shows up in item 3.4.
+  applies to `move` only. Options: the player names the tech. Shows up in item 3.4. Approved (2026-12-16).
 - Q81.3: the first moves of the turn are the free ones (as many as the free move techs); the
   tribe keeps `freeMovesUsed` in the save, within version 5. Options: the player chooses. Shows
-  up in item 3.4.
+  up in item 3.4. Approved (2026-12-16).
 - Q81.4: with a boat tech only Waterbody to Waterbody is freed; Waterbody and Mountain stay
-  apart. Shows up in item 3.4.
+  apart. Shows up in item 3.4. Approved (2026-12-16).
 - Q81.5: `trade` takes `resources` and `makeRoom`; a resource no tech gives is
   `invalid_choice`; Influence 1 per different resource taken, less TR1.7, none within the free
   trades; short of it `cannot_pay`. Options: take every reward and pay what it can. Shows up in
-  item 3.4.
+  item 3.4. Approved (2026-12-16).
 - Q81.7: hunting and scouting bonuses into a full pool are lost; extra scouted hexes must each
-  be next to one turned up. Shows up in item 3.4.
+  be next to one turned up. Shows up in item 3.4. Approved (2026-12-16).
 - Q81.8: protected file change: the game driver (`GAME_STEP_SCHEMA.ts`,
   `clientMessageForStep.ts`) sends the trade step's `resources` and `make_room`. Shows up in
-  item 3.4.
+  item 3.4. Approved (2026-12-16).
 - Q82.1: the card data (`AGE_N_CARDS`, `DISCOVERY_DECKS`, `cardTechsOf`, `choiceOptionsOf`,
   `masteringsOf`) moves to `src/shared/` so the screen shows each tech's text; the first
   screen's download grows from 85.6 to 93.7 KB (budget 200). Options: techs in the view, a
   lazy chunk. Protected file change: `tools/simulator/findCardProblems.ts` imports
-  `DISCOVERY_DECKS` from `src/shared/`. Shows up in item 4.1.
+  `DISCOVERY_DECKS` from `src/shared/`. Shows up in item 4.1. Approved (2026-12-16).
 - Q82.2: card controls show only in the player's own turn with no choice waiting, as hints from
   the view (steal for cards with no tech discovered; master from `masteringsOf`; ages 1 to the
-  tribe's age not mastered). Options: show all and let the server refuse. Shows up in item 4.1.
+  tribe's age not mastered). Options: show all and let the server refuse. Shows up in item 4.1. Approved (2026-12-16).
 - Q82.4: the browser test plays up to 4 turns until a row holds a card with a Master tech (no
   seed can be chosen; under 1% chance of none). Options: a seed route for tests. Shows up in
-  item 4.1.
+  item 4.1. Approved (2026-12-16).
 - Q83.1: the view carries each tribe's `abilities` (ability, tap, draw, purchase and Gathering's
   later choice, with uses left) and `tradeResources`, and the viewer's `gatheringOptions`,
   computed by the engine within protocol version 5. Options: the effect reader in `src/shared/`,
-  or the client reading texts. Shows up in item 4.2.
+  or the client reading texts. Shows up in item 4.2. Approved (2026-12-16).
 - Q83.4: the trade rewards start unticked (each costs Influence). Options: all ticked. Shows up
-  in item 4.2.
+  in item 4.2. Approved (2026-12-16).
 - Q83.5: the ability browser test starts up to 15 matches until the first row holds Wide Diet or
   Insect Eating (under 1% chance of none). Options: a seed route for tests. Shows up in item
-  4.2.
+  4.2. Approved (2026-12-16).
 - Q83.6: protected file change: `tools/simulator/findViewProblems.ts` builds the expected view
-  with `gatheringOptions`. Shows up in item 4.2.
+  with `gatheringOptions`. Shows up in item 4.2. Approved (2026-12-16).
 - Q84.1: the bots choose a card action in 4 of their steps when one is open (master and discover
   before take, abilities and steal rarely), read from the view only. Options: bots that plan a
-  card. Shows up in item 5.
+  card. Shows up in item 5. Approved (2026-12-16).
 - Q84.2: the simulator's stocked start also gives each tribe an age 1 card with two techs
   discovered and the resources to finish and master it, since no dealt match leaves age 0 in
-  200 steps. Options: longer matches. Shows up in item 5.
+  200 steps. Options: longer matches. Shows up in item 5. Approved (2026-12-16).
 - Q84.6: the engine reads each card's tech texts once when it loads (same effects, a simulated
-  match 7 times faster). Shows up in item 5.
+  match 7 times faster). Shows up in item 5. Approved (2026-12-16).
 - Q84.7: protected file changes in `tools/simulator/`: the card counts and their report line,
   `holding-places-respected` and `age-matches-complete-cards` measured, complete cards counted
-  by `discovery-cards-conserved`, two hostile steps, the stocked start. Shows up in item 5.
+  by `discovery-cards-conserved`, two hostile steps, the stocked start. Shows up in item 5. Approved (2026-12-16).
 - Q85.1: a third simulated start, `later_age`: a seeded deck in play from age 0 to 5 with 2
   cards left after the row, earlier decks discarded, each tribe a complete card of the age
   before (its parts unlocked, its ages mastered) and a card of the deck's age or the next with
   two techs discovered. Dealt, everything unlocked and later age matches are a third each.
-  Options: longer matches. Shows up in review finding R1.
+  Options: longer matches. Shows up in review finding R1. Approved (2026-12-16).
 - Q85.2: the simulator also counts parts unlocked by mastering an age, decks coming into play
   and ages skipped; a phase-end run fails when any is 0 or no tribe moved into age 2 or later.
-  Options: count only. Shows up in review finding R1.
+  Options: count only. Shows up in review finding R1. Approved (2026-12-16).
 - Q85.3: protected file changes in `tools/simulator/`: the later age start, the start kinds,
-  the new counts, their report lines and phase-end failures. Shows up in review finding R1.
+  the new counts, their report lines and phase-end failures. Shows up in review finding R1. Approved (2026-12-16).
 - Q86.1: each tribe's view carries `masterTargets`, computed by the engine from the rule that
   accepts a mastering; the client's and the bots' copies of the rule are gone, and
   `PROTOCOL_VERSION` rises from 5 to 6 (the save format stays 5). Options: keep version 5 while
-  it is not deployed. Shows up in review finding R5.
+  it is not deployed. Shows up in review finding R5. Approved (2026-12-16).
 - Q86.2: the `limit_reached` and `invalid_choice` texts name this phase's causes (abilities,
   purchases, Gathering's later choice, draws, trades, taps). Options: a reason code per case.
-  Shows up in review finding R4.
+  Shows up in review finding R4. Approved (2026-12-16).
 - Q86.4: the card and ability browser tests stay unseeded (about 1 failure in 100 runs by
-  design), a known gap. Options: a test-only seed route on the server. Shows up in R6.
+  design), a known gap. Options: a test-only seed route on the server. Shows up in R6. Approved (2026-12-16).
 
 ## Waiting for the owner
 
