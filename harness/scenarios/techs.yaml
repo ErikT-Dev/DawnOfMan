@@ -1411,3 +1411,77 @@
     - { action: move, from: "-2,1", to: "-2,2" }
   then:
     rejected: cannot_enter
+
+- name: Increase Food limit by 3 raises the Food limit
+  covers: [D7.32, TB2.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 10, discovered: [Storing Food] }
+      "2": *other
+  then:
+    tribes:
+      "1":
+        food_limit: 9
+
+- name: Every mastering gives 1 Morale
+  covers: [D7.32, A2.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        resources: { Production: 1 }
+        cards:
+          - { card: 20, discovered: [Making Tools] }
+          - { card: 9, discovered: [Eating Earth] }
+      "2": *other
+  when:
+    - { action: master, tech: Eating Earth }
+  then:
+    tribes:
+      "1":
+        resources: { Morale: 1 }
+        craft: 2
+
+- name: Opportunity plus 1 as a choice is a bonus to Opportunity hexes
+  covers: [D7.32, D7.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,-1" }
+          - { kind: Human, at: "-1,0" }
+        cards:
+          - { card: 138, discovered: [Altering Land], chosen: { Altering Land: "Opportunity +1" } }
+      "2": *other
+  when:
+    - { action: forage, at: "0,-1" }
+  then:
+    tribes:
+      "1":
+        resources: { Opportunity: 2 }
+
+- name: A Waterbody food hexes bonus adds to food hexes of the extra type Waterbody
+  covers: [D7.32]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,1" }
+          - { kind: Human, at: "-1,0" }
+        food: 0
+        cards:
+          - { card: 45, discovered: [Fishing Hook], mastered: [Fishing Hook] }
+      "2": *other
+  when:
+    - { action: forage, at: "-1,1" }
+  then:
+    tribes:
+      "1":
+        food: 4

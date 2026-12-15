@@ -709,6 +709,10 @@ scenarios:
       - "An escape longer than the techs allow is refused"
       - "With a boat tech a unit moves straight from one Waterbody hex to another"
       - "With a boat tech a unit still cannot move straight from Waterbody to Mountain"
+      - "Increase Food limit by 3 raises the Food limit"
+      - "Every mastering gives 1 Morale"
+      - "Opportunity plus 1 as a choice is a bonus to Opportunity hexes"
+      - "A Waterbody food hexes bonus adds to food hexes of the extra type Waterbody"
   test-rooms:
     phase: "10"
     names:

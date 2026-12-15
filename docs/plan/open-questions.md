@@ -2529,3 +2529,20 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `isCardComplete.ts`, `masteringsOf.ts`, `AGE_UNLOCKS.ts`, `upkeepLevelOf.ts`,
   `techEffectsInEffectOf.ts`, `tribeFromGiven.ts`; `src/shared/` (`MasterIntent`,
   `MasterTarget`, `TribeView`, `REASON_CODES`); `tools/harness/`; `tools/simulator/intentStep.ts`.
+
+## Q78. Reading the tech effects (phase 06, item 3.1)
+
+- **From:** the builder of phase 06 item 3.1, reading D5.5, D7.1 to D7.21, A2.3, Q74.8, Q74.9,
+  Q74.11 and the item's scenarios (2026-12-15).
+- **Questions and solutions:**
+  1. **D7.32 in the spec** (Q74.9, WF-03, WF-05). Q74.9's readings are written into
+     `discovery.md` as one rule, D7.32, a table of each text and its effect, before any is
+     built. Four scenarios in `techs.yaml` cover the readings this item builds: "Increase Food
+     limit by 3 raises the Food limit", "Every mastering gives 1 Morale", "Opportunity plus 1 as
+     a choice is a bonus to Opportunity hexes" and "A Waterbody food hexes bonus adds to food
+     hexes of the extra type Waterbody", each in `required.yaml` under phase 06 (protected,
+     WF-04). Items 3.3 and 3.4 add the scenarios of the attack, trade range and [Leader]
+     readings. The rulebook page is republished with D7.32. Options: leave the readings in the
+     code (WF-03 asks for the spec first).
+- **Where:** `harness/spec/discovery.md` (D7.32), `harness/scenarios/techs.yaml`,
+  `harness/required.yaml`, `docs/rulebook/published.json`.

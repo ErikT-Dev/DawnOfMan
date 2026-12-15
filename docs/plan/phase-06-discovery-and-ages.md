@@ -140,6 +140,11 @@ Written by the helpers.
   `unhandledGameGivenValues.ts`, `tribesForThen.ts`) gains the step `master` (`tech`, `card`,
   `age`), tribe `mastered_ages` in `given` and `then`, and `then` `complete` as card numbers,
   so the item's scenarios run. Shows up in item 2.
+- Q78.1: Q74.9's readings written into the spec as D7.32 (a table of text and effect), with
+  4 new `techs.yaml` scenarios for the readings item 3.1 builds (Food limit, Every mastering,
+  "Opportunity +1" as a choice, Waterbody food hexes); protected file change:
+  `harness/required.yaml` lists them under phase 06. Options: readings in the code only. Shows
+  up in item 3.1.
 
 ## Waiting for the owner
 
