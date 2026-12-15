@@ -1,7 +1,7 @@
 import type { HeldCard } from "../shared/HeldCard";
 import type { CardTech } from "../shared/CardTech";
 import { choiceOptionsOf } from "../shared/choiceOptionsOf";
-import { GATHERING_EFFECT } from "./GATHERING_EFFECT";
+import { GATHERING_EFFECT } from "../shared/GATHERING_EFFECT";
 import { techNamed } from "./techNamed";
 
 const CHOOSE_ONE = /^choose one: /iu;

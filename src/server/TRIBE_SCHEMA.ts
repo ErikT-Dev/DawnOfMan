@@ -7,7 +7,13 @@ import { UNIT_KINDS } from "../shared/UNIT_KINDS";
 const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
 
 export const TRIBE_SCHEMA: v.GenericSchema<unknown, Tribe> = v.object({
-  ...v.omit(v.object(TRIBE_VIEW_ENTRIES), ["upkeepLevel", "upkeepCost", "holdingPlaces"]).entries,
+  ...v.omit(v.object(TRIBE_VIEW_ENTRIES), [
+    "upkeepLevel",
+    "upkeepCost",
+    "holdingPlaces",
+    "abilities",
+    "tradeResources",
+  ]).entries,
   boxTenUses: COUNT_SCHEMA,
   turnMoves: v.array(
     v.object({ kind: v.picklist(UNIT_KINDS), from: HEX_KEY_SCHEMA, to: HEX_KEY_SCHEMA }),

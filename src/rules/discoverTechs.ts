@@ -10,7 +10,7 @@ import { completeFinishedCards } from "./completeFinishedCards";
 import type { DiscoverAction } from "./DiscoverAction";
 import { DISCOVER_COST } from "./DISCOVER_COST";
 import { gatheringOptionsOf } from "./gatheringOptionsOf";
-import { GATHERING_EFFECT } from "./GATHERING_EFFECT";
+import { GATHERING_EFFECT } from "../shared/GATHERING_EFFECT";
 import type { GameState } from "./GameState";
 import type { Tribe } from "./Tribe";
 

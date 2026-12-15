@@ -18,7 +18,8 @@ export function namedTechEffectsOf(
 ): ReadonlyArray<NamedTechEffect> {
   const texts = techTextsOf(tribe);
   const resolved = resolveBrackets(texts.map(({ text }) => text));
-  return texts.flatMap(({ tech }, index) =>
-    readKnownEffect(resolved[index] ?? "").map((effect) => ({ tech, effect })),
-  );
+  return texts.flatMap(({ tech }, index) => {
+    const text = resolved[index] ?? "";
+    return readKnownEffect(text).map((effect) => ({ tech, text, effect }));
+  });
 }

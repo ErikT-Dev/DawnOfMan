@@ -53,6 +53,18 @@ describe("viewFor", () => {
       { Food: 0, Culture: 0, Opportunity: 0 },
       { Food: 1, Culture: 0, Opportunity: 0 },
     ];
+    const abilities = [
+      [],
+      [
+        {
+          kind: "ability",
+          tech: "Learning",
+          text: "Ability: -1 Influence +1 Food (limit 1)",
+          choices: [],
+          usesLeft: 1,
+        },
+      ],
+    ];
     const expected = STATE.tribes.map((tribe, index) => ({
       ...Object.fromEntries(
         Object.entries(tribe).filter(([field]) => !STATE_ONLY_TRIBE_FIELDS.includes(field)),
@@ -60,6 +72,8 @@ describe("viewFor", () => {
       upkeepLevel: upkeepLevels[index],
       upkeepCost: upkeepCosts[index],
       holdingPlaces: 3,
+      abilities: abilities[index],
+      tradeResources: [],
     }));
     expect(viewFor(STATE, 1, 0).tribes).toEqual(expected);
     expect(viewFor(STATE, 2, 0).tribes).toEqual(expected);

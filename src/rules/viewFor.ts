@@ -2,11 +2,13 @@ import type { PlayerView } from "../shared/PlayerView";
 import type { Seat } from "../shared/Seat";
 import type { GameState } from "./GameState";
 import { comparePlaces } from "./comparePlaces";
+import { gatheringOptionsOf } from "./gatheringOptionsOf";
 import { hexViewOf } from "./hexViewOf";
 import { seasonOf } from "./seasonOf";
 import { tribeViewOf } from "./tribeViewOf";
 
 export function viewFor(state: GameState, seat: Seat, stateVersion: number): PlayerView {
+  const viewer = state.tribes.find((tribe) => tribe.seat === seat);
   return {
     seat,
     stateVersion,
@@ -22,6 +24,7 @@ export function viewFor(state: GameState, seat: Seat, stateVersion: number): Pla
     decksLeft: state.decks.map((deck) => deck.length),
     events: [...state.events],
     eventDeckLeft: state.eventDeck.length,
+    gatheringOptions: viewer === undefined ? [] : gatheringOptionsOf(viewer, state.tribes),
     waitingChoice: state.waitingChoice,
   };
 }

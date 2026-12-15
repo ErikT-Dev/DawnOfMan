@@ -1,3 +1,4 @@
+import { abilityViewsOf } from "./abilityViewsOf";
 import { foodLimitOf } from "./foodLimitOf";
 import { resourceLimitOf } from "./resourceLimitOf";
 import type { HeldCard } from "../shared/HeldCard";
@@ -5,6 +6,7 @@ import type { TribeView } from "../shared/TribeView";
 import { holdingPlacesOf } from "./holdingPlacesOf";
 import type { Tribe } from "./Tribe";
 import { upkeepCostOf } from "./upkeepCostOf";
+import { tradeResourcesOf } from "./tradeResourcesOf";
 import { upkeepLevelOf } from "./upkeepLevelOf";
 
 function heldCardViewOf({ card, discovered, mastered, chosen }: HeldCard): HeldCard {
@@ -52,5 +54,7 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     tradedWith: [...tribe.tradedWith],
     abilitiesUsed: [...tribe.abilitiesUsed],
     purchases: [...tribe.purchases],
+    abilities: abilityViewsOf(tribe),
+    tradeResources: tradeResourcesOf(tribe),
   };
 }

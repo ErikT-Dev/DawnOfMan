@@ -1,7 +1,7 @@
 import type { EffectRule } from "./EffectRule";
 import { GAINS_PATTERN } from "./GAINS_PATTERN";
 import { gainEffect } from "./gainEffect";
-import { GATHERING_EFFECT } from "./GATHERING_EFFECT";
+import { GATHERING_EFFECT } from "../shared/GATHERING_EFFECT";
 
 export const FIXED_EFFECT_RULES: ReadonlyArray<EffectRule> = [
   {

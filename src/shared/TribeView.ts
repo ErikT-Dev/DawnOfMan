@@ -1,7 +1,9 @@
+import type { AbilityView } from "./AbilityView";
 import type { ExperienceBox } from "./ExperienceBox";
 import type { HeldCard } from "./HeldCard";
 import type { LandType } from "./LandType";
 import type { LockedPart } from "./LockedPart";
+import type { Resource } from "./Resource";
 import type { ResourcePool } from "./ResourcePool";
 import type { Seat } from "./Seat";
 import type { UnitView } from "./UnitView";
@@ -42,4 +44,6 @@ export type TribeView = {
   readonly tradedWith: ReadonlyArray<Seat>;
   readonly abilitiesUsed: ReadonlyArray<string>;
   readonly purchases: ReadonlyArray<string>;
+  readonly abilities: ReadonlyArray<AbilityView>;
+  readonly tradeResources: ReadonlyArray<Resource>;
 };

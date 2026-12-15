@@ -5,7 +5,8 @@ import type { ReasonCode } from "../shared/ReasonCode";
 import type { Resource } from "../shared/Resource";
 import { RESOURCES } from "../shared/RESOURCES";
 import type { Result } from "../shared/Result";
-import { techEffectsOf } from "./techEffectsOf";
+import { tradeResourcesOf } from "./tradeResourcesOf";
+import { tradeTechRewardsOf } from "./tradeTechRewardsOf";
 import type { Tribe } from "./Tribe";
 
 function isTaken(name: HexEffectName, taken: ReadonlyArray<Resource>): boolean {
@@ -25,12 +26,8 @@ export function tradeRewardsOf(
   tribe: Tribe,
   taken: ReadonlyArray<Resource>,
 ): Result<ReadonlyArray<HexEffect>, ReasonCode> {
-  const rewards = techEffectsOf(tribe).flatMap((effect) =>
-    effect.kind === "action_bonus" && effect.action === "Trade" ? [effect.gain] : [],
-  );
-  const offered = HEX_EFFECT_NAMES.filter((name) =>
-    rewards.some((reward) => (reward[name] ?? 0) > 0),
-  );
+  const rewards = tradeTechRewardsOf(tribe);
+  const offered = tradeResourcesOf(tribe);
   const isEveryTakenOffered = taken.every((resource) => offered.includes(resource));
   if (!isEveryTakenOffered || new Set(taken).size < taken.length) {
     return { ok: false, error: "invalid_choice" };

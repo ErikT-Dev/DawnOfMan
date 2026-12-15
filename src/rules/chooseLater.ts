@@ -5,7 +5,7 @@ import { changeTribe } from "./changeTribe";
 import type { ChooseLaterAction } from "./ChooseLaterAction";
 import type { GameState } from "./GameState";
 import { gatheringOptionsOf } from "./gatheringOptionsOf";
-import { GATHERING_EFFECT } from "./GATHERING_EFFECT";
+import { GATHERING_EFFECT } from "../shared/GATHERING_EFFECT";
 import { techNamed } from "./techNamed";
 import type { Tribe } from "./Tribe";
 

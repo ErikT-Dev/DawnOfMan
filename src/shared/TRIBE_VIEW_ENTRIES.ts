@@ -1,8 +1,10 @@
 import * as v from "valibot";
+import { ABILITY_VIEW_SCHEMA } from "./ABILITY_VIEW_SCHEMA";
 import { EXPERIENCE_BOXES } from "./EXPERIENCE_BOXES";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "./LAND_TYPES";
 import { LOCKED_PARTS } from "./LOCKED_PARTS";
+import { RESOURCES } from "./RESOURCES";
 import { SEATS } from "./SEATS";
 import { UNIT_KINDS } from "./UNIT_KINDS";
 
@@ -65,4 +67,6 @@ export const TRIBE_VIEW_ENTRIES = {
   tradedWith: v.array(v.picklist(SEATS)),
   abilitiesUsed: v.array(v.string()),
   purchases: v.array(v.string()),
+  abilities: v.array(ABILITY_VIEW_SCHEMA),
+  tradeResources: v.array(v.picklist(RESOURCES)),
 };
