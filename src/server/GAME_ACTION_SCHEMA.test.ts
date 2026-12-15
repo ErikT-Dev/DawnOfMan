@@ -13,6 +13,16 @@ describe("the logged action schema", () => {
     expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
   });
 
+  it("reads a logged discovery with its choice", () => {
+    const action = {
+      type: "discover",
+      techs: ["Shamanism", "Psychedelics"],
+      choices: { Shamanism: "Culture +1 Culture" },
+      by: 1,
+    };
+    expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
+  });
+
   it("reads a logged escape", () => {
     const action = { type: "escape", path: ["2,0", "3,0"], by: 2 };
     expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);

@@ -62,6 +62,16 @@ describe("parseClientMessage", () => {
     expect(parse(message)).toEqual({ ok: false, error: "malformed_message" });
   });
 
+  it("reads a discovery of two techs", () => {
+    const message = { ...ACTION_ENVELOPE, type: "discover", techs: ["Learning", "Curiosity"] };
+    expect(parse(message)).toEqual({ ok: true, value: message });
+  });
+
+  it("refuses a discovery whose techs are not names", () => {
+    const message = { ...ACTION_ENVELOPE, type: "discover", techs: [1, 2] };
+    expect(parse(message)).toEqual({ ok: false, error: "malformed_message" });
+  });
+
   it("reads a hunt on a hex", () => {
     const message = { ...ACTION_ENVELOPE, type: "hunt", at: "1,0" };
     expect(parse(message)).toEqual({ ok: true, value: message });

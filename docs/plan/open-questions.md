@@ -2455,3 +2455,35 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `src/rules/takeCard.ts`, `stealCard.ts`, `cardRowAfterTaking.ts`,
   `holdingPlacesOf.ts`, `receiveDiscoveryCard.ts`, `techEffectsInEffectOf.ts`,
   `cardsFromGiven.ts`; `src/shared/` (the intents, `REASON_CODES`, `TribeView`); `tools/harness/`.
+
+## Q76. Discovering techs (phase 06, item 1.2)
+
+- **From:** the builder of phase 06 item 1.2, reading D5.2, D5.3, D5.5, D6.1, D6.3, D7.5, AG1.2,
+  Q74.2 and the item's 11 scenarios (2026-12-15).
+- **Questions and solutions:**
+  1. **The order of the refusals.** `discover` checks that each tech named is still to discover
+     on a held card (`tech_not_held`), then the count (2 different techs, or the only one left)
+     and the choices (`invalid_choice`), then the cost of 1 Idea and 1 Action (`cannot_pay`).
+     Options: the cost first (the scenarios give the player the Idea in every refusal but the
+     cost's own). Pinned by the scenarios and unit tests.
+  2. **The choices.** A "Choose one:" tech (also "Master: choose one:") needs exactly one of the
+     two options printed after "choose one:", split at " or ", written as printed ("Culture +1
+     Culture"; "master: increase Action count by 1" for the "Birth +1 Food or master: …" tech).
+     A choice for a tech that offers none, or for a tech not discovered in the step, is
+     `invalid_choice`. Gathering is not a "Choose one:" tech, so until item 3.2 a choice for it is
+     `invalid_choice`. Options: ignore extra choices (a client error would go unnoticed).
+  3. **Unlocking by tech** (AG1.2). Each discovered tech's `unlocks` is added to the tribe's
+     `unlocked` at once, after the parts it already has and only once; the next accepted action
+     shares it with the tribes met (phase 05's meeting step, already run after every action).
+  4. **The held card and the view.** A held card keeps `discovered` (in the order discovered),
+     `mastered` (empty until item 2) and `chosen` (tech name to the option, as HARNESS.md's
+     `cards`); each tribe in the view and the save also keeps `complete`, the card numbers of its
+     complete cards (given `complete` now kept, not only its age), so item 2 can complete cards
+     and `then` `complete` can be checked. Both are new shapes within version 5 (Q74.1, raised
+     in item 1.1 and not yet deployed).
+  5. **The game driver** (protected, WF-04): the step `discover` (`techs`, `choices`), a held
+     card's `mastered` and `chosen` in `given` (both may be left out), and `then` tribe
+     `complete`. Files: `GAME_DRIVER.ts`, `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`,
+     `GIVEN_MATCH_SCHEMA.ts`, `tribesForThen.ts`.
+- **Where:** `src/rules/discoverTechs.ts`, `choiceOptionsOf.ts`, `cardTechsOf.ts`;
+  `src/shared/` (`DiscoverIntent`, `HeldCard`, `TribeView`, `REASON_CODES`); `tools/harness/`.

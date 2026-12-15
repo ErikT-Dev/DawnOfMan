@@ -11,6 +11,7 @@ import { answerMakeRoom } from "./answerMakeRoom";
 import { attackUnit } from "./attackUnit";
 import { clearMarks } from "./clearMarks";
 import { createHuman } from "./createHuman";
+import { discoverTechs } from "./discoverTechs";
 import { endTurn } from "./endTurn";
 import { exhaustHex } from "./exhaustHex";
 import type { GameAction } from "./GameAction";
@@ -89,6 +90,8 @@ function applyCardAction(
       return takeCard(state, action);
     case "steal_card":
       return stealCard(state, action);
+    case "discover":
+      return discoverTechs(state, action);
   }
 }
 

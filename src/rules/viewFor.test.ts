@@ -18,7 +18,7 @@ const STATE = createStateFromGiven({
       food: 5,
       resources: { Skill: 2 },
       markedBoxes: [1, 3],
-      cards: [{ card: 1, discovered: ["Learning"] }],
+      cards: [{ card: 1, discovered: ["Learning"], mastered: [], chosen: {} }],
       unlocked: ["trade"],
     },
   },

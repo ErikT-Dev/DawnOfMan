@@ -61,7 +61,7 @@ describe("createStateFromGiven", () => {
           food: 5,
           resources: { Skill: 2, Culture: 1 },
           markedBoxes: [1],
-          cards: [{ card: 1, discovered: ["Learning"] }],
+          cards: [{ card: 1, discovered: ["Learning"], mastered: [], chosen: {} }],
           unlocked: ["crossing the sea"],
           strength: 2,
         },
@@ -73,7 +73,7 @@ describe("createStateFromGiven", () => {
       health: 8,
       resources: { Opportunity: 0, Skill: 2, Culture: 1, Morale: 0, Production: 0, Idea: 0, Birth: 0 },
       markedBoxes: [1],
-      cards: [{ card: 1, discovered: ["Learning"] }],
+      cards: [{ card: 1, discovered: ["Learning"], mastered: [], chosen: {} }],
       unlocked: ["crossing the sea"],
       strength: 2,
       strengthInEffect: 2,
@@ -87,7 +87,7 @@ describe("createStateFromGiven", () => {
       cardRow: [4, 7, 9],
       discards: [2, 3],
       events: ["Taiga", "Empty", "Empty"],
-      tribes: { 1: { cards: [{ card: 1, discovered: ["Learning"] }] } },
+      tribes: { 1: { cards: [{ card: 1, discovered: ["Learning"], mastered: [], chosen: {} }] } },
     });
     expect([state.cardRow, state.discards, state.events]).toEqual([
       [4, 7, 9],
@@ -104,16 +104,16 @@ describe("createStateFromGiven", () => {
   it("refills the dealt card row from the deck in play when a given tribe holds one of its cards", () => {
     const start = createMatchSetup(2, 1).state;
     const [held, ...kept] = start.cardRow;
-    const state = createStateFromGiven({ tribes: { 2: { cards: [{ card: held ?? 0, discovered: [] }] } } });
+    const state = createStateFromGiven({ tribes: { 2: { cards: [{ card: held ?? 0, discovered: [], mastered: [], chosen: {} }] } } });
     expect(state.cardRow).toEqual([...kept, start.decks[0]?.[0]]);
     expect(state.decks[0]).toEqual(start.decks[0]?.slice(1));
   });
 
   it("refuses a held card with a tech it does not have, a card given twice and an event card given too often", () => {
-    expect(() => createStateFromGiven({ tribes: { 1: { cards: [{ card: 1, discovered: ["Spear"] }] } } })).toThrow(
+    expect(() => createStateFromGiven({ tribes: { 1: { cards: [{ card: 1, discovered: ["Spear"], mastered: [], chosen: {} }] } } })).toThrow(
       /card 1/u,
     );
-    expect(() => createStateFromGiven({ tribes: { 1: { cards: [{ card: 153, discovered: [] }] } } })).toThrow(
+    expect(() => createStateFromGiven({ tribes: { 1: { cards: [{ card: 153, discovered: [], mastered: [], chosen: {} }] } } })).toThrow(
       /card 153/u,
     );
     expect(() => createStateFromGiven({ cardRow: [4, 7, 9], discards: [4] })).toThrow(/card 4/u);

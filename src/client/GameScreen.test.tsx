@@ -83,7 +83,7 @@ describe("GameScreen", () => {
       upkeepLevel: 7,
       upkeepCost: { Food: 3, Culture: 0, Opportunity: 0 },
       markedBoxes: [1, 5],
-      cards: [{ card: 7, discovered: ["Fire"] }],
+      cards: [{ card: 7, discovered: ["Fire"], mastered: [], chosen: {} }],
       unlocked: ["village"],
       homeTerrain: "Meadows",
     });

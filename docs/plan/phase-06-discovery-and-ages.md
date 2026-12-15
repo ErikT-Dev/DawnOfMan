@@ -112,6 +112,17 @@ Written by the helpers.
   `cards_taken`, tribe `unspent_influence` and an optional `discovered`, the steps `take_card`
   and `steal_card`, and `then` `card_row`, `discards` and tribe `holding_places`, so the item's
   scenarios run. Shows up in item 1.1.
+- Q76.1: `discover` refuses in the order `tech_not_held`, `invalid_choice` (count, choices),
+  `cannot_pay`. Options: the cost first. Shows up in item 1.2.
+- Q76.2: a "Choose one:" tech needs one of its two printed options; a choice for a tech that
+  offers none or is not discovered in the step is `invalid_choice` (Gathering's too, until item
+  3.2). Options: ignore extra choices. Shows up in item 1.2.
+- Q76.4: each held card in the view and the save keeps `mastered` and `chosen`, and each tribe
+  `complete` (its complete cards), within version 5. Shows up in item 1.2.
+- Q76.5: protected file change: the game driver (`tools/harness/GAME_DRIVER.ts`,
+  `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`, `GIVEN_MATCH_SCHEMA.ts`, `tribesForThen.ts`)
+  gains the step `discover` (`techs`, `choices`), a held card's `mastered` and `chosen` in
+  `given`, and `then` tribe `complete`, so the item's scenarios run. Shows up in item 1.2.
 
 ## Waiting for the owner
 
@@ -181,7 +192,7 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   `actionFieldsOf` and the simulator's `describeIntent` under the complexity limit; those four
   switches are at 14, so the next intents need a similar group. The game driver reads `given`
   `decks` and `cards_taken`, not `deck_in_play` yet.
-- [ ] **1.2 Discovering techs** (large). Covers D5.2, D5.3, D5.5 (in effect at once), D6.3 (the
+- [x] **1.2 Discovering techs** (large). Covers D5.2, D5.3, D5.5 (in effect at once), D6.3 (the
   choice at discovery), D7.5, AG1.2 (by tech), A1.4 (discover). Scenarios: `discovery.yaml`
   "Discovering costs 1 Idea and 1 Action", "The two techs discovered can be on different cards",
   "The only tech left to discover can be discovered alone", "Discovering needs an Idea", "A tech
@@ -196,6 +207,17 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   at discovery (whatever is chosen); the next accepted action shares them with the tribes met
   (phase 05's meeting). Gathering's choice at discovery is 3.2; until then a `choices` entry for
   Gathering may be refused. The free summer Idea (D5.1) exists since phase 04.
+  Done (2026-12-15), Q76: the 11 scenarios pass. Differs: each tribe also keeps `complete` (the
+  numbers of its complete cards; given `complete` is now kept) for `then` `complete`; the driver
+  reads a held card's `mastered` and `chosen` in `given` already. For later items: `discover`
+  joined `CARD_INTENT_TYPES`; each switch over card intents lives in its own helper
+  (`applyCardAction`, `cardIntentOf` in `handleActionMessage.ts`, `cardFieldsOf` in
+  `clientMessageForStep.ts`, `describeCardIntent` in the simulator), so `master` and later
+  intents can join there without raising the main switches' complexity. `HeldCard.chosen` is a
+  record of tech name to option; `choiceOptionsOf` reads a "Choose one:" text's two options and
+  `cardTechsOf` a card's techs. `techEffectsInEffectOf` still reads the raw "Choose one:" text,
+  not the chosen option (item 3.1). Item 2 completes a card into `complete` (a card completed at
+  discovery, such as card 88 with the non-Master option, fails until then).
 - [ ] **2 Mastering, completing cards and ages** (large). Covers A2.1 to A2.3, D6.1, D6.2, D6.3
   (completing), D3.3, AG1.1 to AG1.4, A1.4 (master). Scenarios: `discovery.yaml` "A complete card
   frees its holding place", "A card with no Master tech is complete once it is also mastered", "A

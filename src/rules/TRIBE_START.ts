@@ -23,6 +23,7 @@ export const TRIBE_START: Omit<Tribe, "seat" | "units" | "actionCount" | "action
   age: 0,
   homeTerrain: null,
   cards: [],
+  complete: [],
   unlocked: [],
   tradedWith: [],
 };

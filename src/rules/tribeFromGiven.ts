@@ -46,6 +46,7 @@ export function tribeFromGiven(start: Tribe, givenTribe: GivenTribe, isMapGiven:
     action: given.action ?? actionCount,
     strength,
     strengthInEffect: strength,
+    complete: complete ?? start.complete,
     age: complete === undefined ? (given.age ?? start.age) : ageOfCompleteCards(complete),
     boxTenUses: given.markedBoxes?.includes(BOX_TEN) === true ? 1 : start.boxTenUses,
   };

@@ -23,7 +23,7 @@ export function receiveDiscoveryCard(
   makeRoom: Resource | undefined,
 ): Result<Tribe, ReasonCode> {
   const bonuses = techEffectsInEffectOf(tribe).flatMap(receivingBonusOf);
-  const holding = { ...tribe, cards: [...tribe.cards, { card, discovered: [] }] };
+  const holding = { ...tribe, cards: [...tribe.cards, { card, discovered: [], mastered: [], chosen: {} }] };
   return bonuses.reduce<Result<Tribe, ReasonCode>>(
     (result, { name, amount }) =>
       result.ok ? gainHexEffect(result.value, name, amount, makeRoom) : result,

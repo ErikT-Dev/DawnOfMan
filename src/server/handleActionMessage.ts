@@ -1,6 +1,7 @@
 import { apply } from "../rules/apply";
 import type { ActionId } from "../shared/ActionId";
 import type { ActionMessage } from "../shared/ActionMessage";
+import type { CardIntentType } from "../shared/CardIntentType";
 import type { GameIntent } from "../shared/GameIntent";
 import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
 import { isCardIntent } from "../shared/isCardIntent";
@@ -33,6 +34,22 @@ function madeRoomWith(makeRoom: Resource | undefined): { readonly makeRoom?: Res
   return makeRoom === undefined ? {} : { makeRoom };
 }
 
+function cardIntentOf(
+  message: Extract<ActionMessage, { readonly type: CardIntentType }>,
+): GameIntent {
+  switch (message.type) {
+    case "take_card":
+    case "steal_card":
+      return { type: message.type, card: message.card, ...madeRoomWith(message.makeRoom) };
+    case "discover":
+      return {
+        type: "discover",
+        techs: [...message.techs],
+        ...(message.choices === undefined ? {} : { choices: { ...message.choices } }),
+      };
+  }
+}
+
 function intentOf(message: ActionMessage): GameIntent {
   if (isAtOnlyIntent(message)) {
     return { type: message.type, at: message.at };
@@ -41,7 +58,7 @@ function intentOf(message: ActionMessage): GameIntent {
     return { type: message.type };
   }
   if (isCardIntent(message)) {
-    return { type: message.type, card: message.card, ...madeRoomWith(message.makeRoom) };
+    return cardIntentOf(message);
   }
   switch (message.type) {
     case "move":

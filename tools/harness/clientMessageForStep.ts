@@ -34,6 +34,12 @@ function choiceFieldsOf(step: GameStep): Readonly<Record<string, unknown>> {
   return step.action === "escape" ? { path: step.path } : { makeRoom: step.make_room };
 }
 
+function cardFieldsOf(step: GameStep): Readonly<Record<string, unknown>> {
+  return step.action === "discover"
+    ? { techs: step.techs, choices: step.choices }
+    : { card: step.card, makeRoom: step.make_room };
+}
+
 function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<string, unknown>> {
   const stateVersion =
     step.state_version === "old" ? sender.stateVersion - 1 : sender.stateVersion;
@@ -46,7 +52,7 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
     return envelope;
   }
   if (isCardStep(action)) {
-    return { ...envelope, card: step.card, makeRoom: step.make_room };
+    return { ...envelope, ...cardFieldsOf(step) };
   }
   if (isChoiceStep(action)) {
     return { ...envelope, ...choiceFieldsOf(step) };

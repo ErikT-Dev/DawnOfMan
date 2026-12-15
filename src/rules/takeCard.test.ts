@@ -15,7 +15,7 @@ function stateWith(first: GivenTribe, match: GivenMatch = {}): GameState {
     ],
     tribes: {
       1: { units: [{ at: "0,0" }], ...first },
-      2: { units: [{ at: "5,0" }], cards: [{ card: 5, discovered: [] }] },
+      2: { units: [{ at: "5,0" }], cards: [{ card: 5, discovered: [], mastered: [], chosen: {} }] },
     },
     cardRow: [1, 2, 3],
     ...match,
@@ -27,12 +27,12 @@ function tribeAfter(state: GameState, action: GameAction): Tribe | undefined {
   return applied.ok ? applied.value.tribes.find((tribe) => tribe.seat === action.by) : undefined;
 }
 
-const RECEIVING_OPPORTUNITY = { card: 114, discovered: ["Meteoric Iron"] };
+const RECEIVING_OPPORTUNITY = { card: 114, discovered: ["Meteoric Iron"], mastered: [], chosen: {} };
 const FULL_POOL = { Production: 6 };
 
 describe("taking and stealing discovery cards", () => {
   it("refuses to steal a card of the player's own", () => {
-    const state = stateWith({ influence: 3, cards: [{ card: 4, discovered: [] }] });
+    const state = stateWith({ influence: 3, cards: [{ card: 4, discovered: [], mastered: [], chosen: {} }] });
     expect(apply(state, { type: "steal_card", by: 1, card: 4 })).toEqual({
       ok: false,
       error: "card_not_available",

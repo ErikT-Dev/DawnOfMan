@@ -41,11 +41,12 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   no_enemy_there: "No unit of another tribe stands on that hex.",
   strength_too_low: "A unit can attack only a unit whose Strength is lower than its own.",
   invalid_choice:
-    "That is not one of the choices open: answer a choice of yours that waits first; scouting turns up a hex next to the unit, then one next to that hex, and the unit moves only onto a hex it turned up; an escape takes one of the offered paths; recovering needs a hex with an exhaustion counter; and a trade is with another tribe in the match.",
+    "That is not one of the choices open: answer a choice of yours that waits first; scouting turns up a hex next to the unit, then one next to that hex, and the unit moves only onto a hex it turned up; an escape takes one of the offered paths; recovering needs a hex with an exhaustion counter; a trade is with another tribe in the match; and a discovery names 2 different techs, or the only one left, with one printed option for each Choose one tech.",
   box_marked:
     "That experience box is marked until the marks are cleared, and clearing them needs a marked box.",
   pool_full: "Your pool is full. Choose a resource your tribe holds to give up and make room.",
   card_not_available:
     "That card cannot be taken: a card is taken from the card row, and stolen only from another tribe while none of its techs is discovered.",
   holding_places_full: "All of your tribe's holding places hold cards that are not complete.",
+  tech_not_held: "That tech is not one still to discover on a card your tribe holds.",
 };

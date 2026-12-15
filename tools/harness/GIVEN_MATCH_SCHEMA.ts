@@ -64,6 +64,8 @@ const GIVEN_TRIBE_FIELDS_SCHEMA = v.object({
       v.object({
         card: v.pipe(COUNT_SCHEMA, v.minValue(1)),
         discovered: v.optional(v.array(v.string()), []),
+        mastered: v.optional(v.array(v.string()), []),
+        chosen: v.optional(v.record(v.string(), v.string()), {}),
       }),
     ),
   ),

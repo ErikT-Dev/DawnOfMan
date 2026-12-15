@@ -1,6 +1,7 @@
 import type { AttackIntent } from "./AttackIntent";
 import type { ClearMarksIntent } from "./ClearMarksIntent";
 import type { CreateIntent } from "./CreateIntent";
+import type { DiscoverIntent } from "./DiscoverIntent";
 import type { EndTurnIntent } from "./EndTurnIntent";
 import type { EscapeIntent } from "./EscapeIntent";
 import type { ExhaustIntent } from "./ExhaustIntent";
@@ -31,6 +32,7 @@ export type GameIntent =
   | TradeIntent
   | TakeCardIntent
   | StealCardIntent
+  | DiscoverIntent
   | InfluenceToCraftIntent
   | SpendExperienceIntent
   | ClearMarksIntent

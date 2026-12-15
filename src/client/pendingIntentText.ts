@@ -13,6 +13,7 @@ const PENDING_INTENT_TEXTS: Readonly<Record<GameIntent["type"], string>> = {
   trade: "Trading.",
   take_card: "Taking the card.",
   steal_card: "Stealing the card.",
+  discover: "Discovering the techs.",
   influence_to_craft: "Turning Influence into craft.",
   spend_experience: "Spending experience.",
   clear_marks: "Clearing the marks.",

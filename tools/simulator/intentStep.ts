@@ -1,3 +1,4 @@
+import type { CardIntentType } from "../../src/shared/CardIntentType.ts";
 import type { GameIntent } from "../../src/shared/GameIntent.ts";
 import { isAtOnlyIntent } from "../../src/shared/isAtOnlyIntent.ts";
 import { isCardIntent } from "../../src/shared/isCardIntent.ts";
@@ -12,6 +13,18 @@ function givingUp(makeRoom: Resource | undefined): string {
   return makeRoom === undefined ? "" : ` giving up ${makeRoom}`;
 }
 
+function describeCardIntent(
+  intent: Extract<GameIntent, { readonly type: CardIntentType }>,
+): string {
+  switch (intent.type) {
+    case "take_card":
+    case "steal_card":
+      return `${intent.type} ${String(intent.card)}${givingUp(intent.makeRoom)}`;
+    case "discover":
+      return `discover ${intent.techs.join(" and ")}`;
+  }
+}
+
 function describeIntent(intent: GameIntent): string {
   if (isAtOnlyIntent(intent)) {
     return `${intent.type} at ${intent.at}`;
@@ -20,7 +33,7 @@ function describeIntent(intent: GameIntent): string {
     return intent.type;
   }
   if (isCardIntent(intent)) {
-    return `${intent.type} ${String(intent.card)}${givingUp(intent.makeRoom)}`;
+    return describeCardIntent(intent);
   }
   switch (intent.type) {
     case "move":
