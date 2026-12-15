@@ -41,13 +41,22 @@ function masterTargetOf(step: GameStep): Readonly<Record<string, unknown>> {
   return step.age === undefined ? { kind: "card", card: step.card } : { kind: "age", age: step.age };
 }
 
-function cardFieldsOf(step: GameStep): Readonly<Record<string, unknown>> {
-  if (step.action === "master") {
-    return { target: masterTargetOf(step) };
+function cardFieldsOf(step: GameStep, action: CardIntentType): Readonly<Record<string, unknown>> {
+  switch (action) {
+    case "master":
+      return { target: masterTargetOf(step) };
+    case "discover":
+      return { techs: step.techs, choices: step.choices };
+    case "use_ability":
+      return { tech: step.tech, unit: step.unit, choice: step.choice, makeRoom: step.make_room };
+    case "pay":
+      return { tech: step.tech };
+    case "choose_later":
+      return { tech: step.tech, choice: step.choice };
+    case "take_card":
+    case "steal_card":
+      return { card: step.card, makeRoom: step.make_room };
   }
-  return step.action === "discover"
-    ? { techs: step.techs, choices: step.choices }
-    : { card: step.card, makeRoom: step.make_room };
 }
 
 function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<string, unknown>> {
@@ -62,7 +71,7 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
     return envelope;
   }
   if (isCardStep(action)) {
-    return { ...envelope, ...cardFieldsOf(step) };
+    return { ...envelope, ...cardFieldsOf(step, action) };
   }
   if (isChoiceStep(action)) {
     return { ...envelope, ...choiceFieldsOf(step) };

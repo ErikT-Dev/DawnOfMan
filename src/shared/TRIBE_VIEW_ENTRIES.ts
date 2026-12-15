@@ -63,4 +63,6 @@ export const TRIBE_VIEW_ENTRIES = {
   holdingPlaces: COUNT_SCHEMA,
   unlocked: v.array(v.picklist(LOCKED_PARTS)),
   tradedWith: v.array(v.picklist(SEATS)),
+  abilitiesUsed: v.array(v.string()),
+  purchases: v.array(v.string()),
 };

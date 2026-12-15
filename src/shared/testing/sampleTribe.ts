@@ -53,6 +53,8 @@ export function sampleTribe(
     exhaustionCounters: 3,
     homeTerrain: null,
     tradedWith: [],
+    abilitiesUsed: [],
+    purchases: [],
     ...overrides,
   };
 }

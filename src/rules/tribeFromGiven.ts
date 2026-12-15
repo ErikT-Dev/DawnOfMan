@@ -49,7 +49,13 @@ export function tribeFromGiven(start: Tribe, givenTribe: GivenTribe, isMapGiven:
   const upgrades = upgradesFrom(given, start.upgrades);
   const cards = given.cards ?? start.cards;
   const completeCards = complete === undefined ? start.complete : complete.map(completeCardFromGiven);
-  const actionCount = actionCountOf({ units, upgrades, cards, complete: completeCards });
+  const actionCount = actionCountOf({
+    units,
+    upgrades,
+    cards,
+    complete: completeCards,
+    purchases: start.purchases,
+  });
   const strength = given.strength ?? start.strength;
   return {
     ...start,

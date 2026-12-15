@@ -40,4 +40,6 @@ export type TribeView = {
   readonly holdingPlaces: number;
   readonly unlocked: ReadonlyArray<LockedPart>;
   readonly tradedWith: ReadonlyArray<Seat>;
+  readonly abilitiesUsed: ReadonlyArray<string>;
+  readonly purchases: ReadonlyArray<string>;
 };

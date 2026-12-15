@@ -3,7 +3,7 @@ import type { Tribe } from "./Tribe";
 
 const UNITS_FOR_EXTRA_INFLUENCE = 6;
 
-type CountedTribe = Pick<Tribe, "seat" | "units" | "strengthInEffect" | "upgrades" | "cards" | "complete">;
+type CountedTribe = Pick<Tribe, "seat" | "units" | "strengthInEffect" | "upgrades" | "cards" | "complete" | "purchases">;
 
 function isStrongest(tribe: CountedTribe, tribes: ReadonlyArray<CountedTribe>): boolean {
   return tribes

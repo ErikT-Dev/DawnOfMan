@@ -161,6 +161,26 @@ Written by the helpers.
   "Settlement" bonuses match no hex until 07. Shows up in item 3.1.
 - Q78.7: "Every mastering +1 Morale" is lost with a full pool (`master` has no `make_room`); the
   leaderless Food comes in the morning. Shows up in item 3.1.
+- Q79.1: new intents `use_ability` (with `makeRoom`, so a gain may make room), `pay` and
+  `choose_later`; protected file change: the game driver (`GAME_DRIVER.ts`,
+  `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`) plays the three steps and reads the step
+  field `choice`; the driver's step list and the step schema now share one list built from
+  `CLIENT_MESSAGE_TYPES` (new file `GAME_STEP_ACTIONS.ts`), since a third copy of the list
+  failed the duplication check. Options: no `makeRoom` on abilities. Shows up in item 3.2.
+- Q79.2: the tribe keeps `abilitiesUsed` (cleared each turn) and `purchases` (for good) in the
+  save and the view, within version 5; a draw this turn is read from them. Shows up in item 3.2.
+- Q79.3: a tech without the ability, purchase or Gathering in effect, a missing or wrong option,
+  and an ability needing a settlement (until 07) are `invalid_choice`. Options: `tech_not_held`
+  for a tech not held. Shows up in item 3.2.
+- Q79.4: an Action or Influence an ability gives is spendable this turn, not a count rise.
+  Options: a count rise like a hex's printed Action. Shows up in item 3.2.
+- Q79.5: tapping (D7.24) names the unit's hex; no unit there `no_such_unit`, another kind
+  `invalid_choice`, tapped `unit_tapped`. Shows up in item 3.2.
+- Q79.8: Gathering copies only a tech another tribe discovered whose printed text is exactly
+  "<food type> +1 Food" and whose text the player does not have; the copy is kept in the card's
+  `chosen`. Shows up in item 3.2.
+- Q79.9: a draw checks the turn's draw or trade first (`limit_reached`), then a free holding
+  place, then the deck; two draw techs each draw once a turn. Shows up in item 3.2.
 
 ## Waiting for the owner
 
@@ -330,6 +350,22 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   morning gain goes into `beginMorning`; its count rise from the next morning (TB4.5). Drawing
   (Q74.7) reuses item 1.1's holding check and receiving bonus, marks the turn so `trade` is
   `limit_reached`, and is refused once the tribe has traded (`traded_with` not empty).
+  Built, check not green (2026-12-15): inside the full `npm run check` the test step runs 3 times
+  slower (transform 28-33 s, not 10 s) and `createMatch.test.ts`'s three "draws every turn order"
+  tests time out at 5 s, in 5 of 5 runs, also with this item's two new test files removed; every
+  step passes when run alone or in smaller groups (`checkTool.ts` with all steps but `harness`,
+  or `harness` and `test`), and the code without this item passes the full check (2 of 2).
+  Per-match cost of `createMatch` is unchanged (0.8 s for 400). Next: find why the full sequence
+  slows the test step with this code (a process left by the harness, the machine's throttling),
+  or let GitHub's branch check judge.
+  Q79: the 20 scenarios pass. Differs: `use_ability` also takes `makeRoom`;
+  a tech without the ability (or purchase, or Gathering) in effect is `invalid_choice`; the
+  tribe keeps `abilitiesUsed` and `purchases` (in the view), and a draw this turn is read from
+  them. For later items: `namedTechEffectsOf(tribe)` gives each effect with its tech's name
+  (`techEffectsOf` is built on it); `abilityOfTech`, `purchasedRewardsOf`, `hasDrawnThisTurn`,
+  `gatheringOptionsOf` (the techs Gathering may copy, for the bots and 4.2's control) and
+  `payHexCost` (a printed cost, also used by foraging) are there to reuse. The new intents
+  joined `CARD_INTENT_TYPES`. Hex exhaustion and recovery costing 0 (D7.32) are left to 3.4.
 - [ ] **3.3 Past tense, starved, attacked, combat and escaping** (large). Covers T4.1, D7.9,
   D7.10, D7.11, D7.18, D7.21 (combat bonuses, C1.2), C3.6, and Q74.9's attack readings.
   Scenarios: `techs.yaml` from "A past tense effect gives nothing before the end of the turn" to
@@ -354,6 +390,9 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   Influence per different resource (less with TR1.7, never below 0); trade range adds to
   `TRADE_DISTANCE_WITHOUT_RANGE`; TR1.8 lets two [Human] each connected to a Waterbody hex
   trade at any distance. Add the trade range and [Leader] readings' scenarios to D7.32.
+  Also build D7.32's "Hex exhaustion costs 0 Opportunity" (`free_exhaustion`, in `exhaustHex`)
+  and "Hex recovery costs 0 Culture" (`free_recovery`, in `recoverHex`), each with a scenario in
+  `techs.yaml` added in a `HARNESS:` commit (in `required.yaml`, phase 06; protected) (Q79.10).
 - [ ] **4.1 The card row, held cards, discovering and mastering on the placeholder screen**
   (large). Covers UI2 as far as the placeholder screen goes (the design comes in 13). The card
   row with a take control for each card, each tribe's held cards with their techs as text

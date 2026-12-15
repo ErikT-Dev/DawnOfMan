@@ -49,6 +49,18 @@ function cardIntentOf(
       };
     case "master":
       return { type: "master", target: { ...message.target } };
+    case "use_ability":
+      return {
+        type: "use_ability",
+        tech: message.tech,
+        ...(message.unit === undefined ? {} : { unit: message.unit }),
+        ...(message.choice === undefined ? {} : { choice: message.choice }),
+        ...madeRoomWith(message.makeRoom),
+      };
+    case "pay":
+      return { type: "pay", tech: message.tech };
+    case "choose_later":
+      return { type: "choose_later", tech: message.tech, choice: message.choice };
   }
 }
 

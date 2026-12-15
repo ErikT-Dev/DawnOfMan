@@ -36,6 +36,14 @@ function describeCardIntent(
       return `discover ${intent.techs.join(" and ")}`;
     case "master":
       return `master ${masterTargetText(intent.target)}`;
+    case "use_ability":
+      return `use_ability ${intent.tech}${intent.unit === undefined ? "" : ` with ${intent.unit}`}${
+        intent.choice === undefined ? "" : ` for ${intent.choice}`
+      }${givingUp(intent.makeRoom)}`;
+    case "pay":
+      return `pay ${intent.tech}`;
+    case "choose_later":
+      return `choose_later ${intent.tech} copying ${intent.choice}`;
   }
 }
 

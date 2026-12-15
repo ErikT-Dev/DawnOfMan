@@ -45,7 +45,7 @@ function passTurn(state: GameState): GameState {
   return beginMorning({
     ...state,
     tribes: state.tribes.map((tribe) =>
-      tribe.seat === state.turn ? { ...tribe, tradedWith: [] } : tribe,
+      tribe.seat === state.turn ? { ...tribe, tradedWith: [], abilitiesUsed: [] } : tribe,
     ),
     hexes: state.hexes.map((hex) => (hex.isRecovered ? { ...hex, isRecovered: false } : hex)),
     round: next === undefined ? state.round + 1 : state.round,

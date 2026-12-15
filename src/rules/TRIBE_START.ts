@@ -27,4 +27,6 @@ export const TRIBE_START: Omit<Tribe, "seat" | "units" | "actionCount" | "action
   masteredAges: [],
   unlocked: [],
   tradedWith: [],
+  abilitiesUsed: [],
+  purchases: [],
 };

@@ -1,6 +1,8 @@
 import type { HeldCard } from "../shared/HeldCard";
 import type { CardTech } from "./CardTech";
 import { choiceOptionsOf } from "./choiceOptionsOf";
+import { GATHERING_EFFECT } from "./GATHERING_EFFECT";
+import { techNamed } from "./techNamed";
 
 const CHOOSE_ONE = /^choose one: /iu;
 const MASTER_CHOOSE_ONE = /^master: choose one: /iu;
@@ -23,9 +25,18 @@ function textsOf(effect: string, masterings: number): ReadonlyArray<string> {
   return body === undefined ? [effect] : masteredTexts(body, masterings);
 }
 
+function gatheringCopyOf(tech: CardTech, held: HeldCard): ReadonlyArray<string> {
+  const copied = held.chosen[tech.name];
+  const copiedTech = copied === undefined ? undefined : techNamed(copied);
+  return copiedTech === undefined ? [] : [copiedTech.effect];
+}
+
 export function effectTextsOfTech(tech: CardTech, held: HeldCard): ReadonlyArray<string> {
   if (!held.discovered.includes(tech.name)) {
     return [];
+  }
+  if (tech.effect === GATHERING_EFFECT) {
+    return [tech.effect, ...gatheringCopyOf(tech, held)];
   }
   const masterings = held.mastered.filter((name) => name === tech.name).length;
   const isChoice = CHOOSE_ONE.test(tech.effect) || MASTER_CHOOSE_ONE.test(tech.effect);

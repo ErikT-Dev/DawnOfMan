@@ -1,4 +1,5 @@
 import type { ScenarioDriver } from "../../kit/tools/harness-runner/ScenarioDriver.ts";
+import { GAME_STEP_ACTIONS } from "./GAME_STEP_ACTIONS.ts";
 import { startGameSession } from "./startGameSession.ts";
 import { unhandledGameGivenValues } from "./unhandledGameGivenValues.ts";
 
@@ -17,30 +18,7 @@ export const GAME_DRIVER: ScenarioDriver = {
     "discards",
     "events",
   ]),
-  steps: new Set([
-    "move",
-    "scout",
-    "create",
-    "train",
-    "forage",
-    "exhaust",
-    "recover",
-    "hunt",
-    "attack",
-    "trade",
-    "take_card",
-    "steal_card",
-    "discover",
-    "master",
-    "influence_to_craft",
-    "spend_experience",
-    "clear_marks",
-    "make_room",
-    "lose_unit",
-    "escape",
-    "end_turn",
-    "resync",
-  ]),
+  steps: new Set(GAME_STEP_ACTIONS),
   thenFields: new Set([
     "rejected",
     "round",

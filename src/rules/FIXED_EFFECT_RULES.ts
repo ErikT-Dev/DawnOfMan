@@ -1,6 +1,7 @@
 import type { EffectRule } from "./EffectRule";
 import { GAINS_PATTERN } from "./GAINS_PATTERN";
 import { gainEffect } from "./gainEffect";
+import { GATHERING_EFFECT } from "./GATHERING_EFFECT";
 
 export const FIXED_EFFECT_RULES: ReadonlyArray<EffectRule> = [
   {
@@ -42,7 +43,7 @@ export const FIXED_EFFECT_RULES: ReadonlyArray<EffectRule> = [
     pattern: String.raw`While you have no leader you receive ${GAINS_PATTERN} each turn`,
     read: ([gains]) => gainEffect(gains ?? "", (gain) => ({ kind: "no_leader_gain", gain })),
   },
-  { pattern: "Choose a food type bonus another player has for you too", read: () => [{ kind: "gathering" }] },
+  { pattern: GATHERING_EFFECT, read: () => [{ kind: "gathering" }] },
   {
     pattern: String.raw`Attacked enemy loses (\d+) Health more`,
     read: ([amount]) => [{ kind: "attacked_health_loss", amount: Number(amount) }],

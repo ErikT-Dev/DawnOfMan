@@ -2582,3 +2582,53 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `techEffectsOf.ts`, `techForageGainsOf.ts`, `techBonusOf.ts`, `countBonusOf.ts`,
   `foodLimitOf.ts`, `resourceLimitOf.ts`, `withStrengthOfNewTechs.ts`, `beginMorning.ts`,
   `masterTarget.ts`; `tools/simulator/findTribeProblems.ts`.
+
+## Q79. Abilities, purchases, Gathering and drawing a card (phase 06, item 3.2)
+
+- **From:** the builder of phase 06 item 3.2, reading D7.2, D7.4, D7.15, D7.24 to D7.27, D2.5,
+  Q74.6, Q74.7 and the item's scenarios (2026-12-15).
+- **Questions and solutions:**
+  1. **The new intents** (AR-08). `use_ability` (`tech`, `unit`, `choice`, `makeRoom`), `pay`
+     (`tech`) and `choose_later` (`tech`, `choice`) join the card intents. `use_ability` also
+     takes `makeRoom`, as every gain in the actions part may make room (TB1.2, HARNESS.md lets
+     every step carry `make_room`). `use_ability` has no `at` yet: the abilities that name a
+     settlement hex (D7.25) come in 07. Options: no `makeRoom` (a gain into a full pool would be
+     lost). Protected file change: the game driver (`GAME_DRIVER.ts`, `GAME_STEP_SCHEMA.ts`,
+     `clientMessageForStep.ts`) gains the three steps and the step field `choice`; its step list
+     and step schema share one list made from `CLIENT_MESSAGE_TYPES` (`GAME_STEP_ACTIONS.ts`).
+  2. **What is used and bought is kept in the tribe**, within save and protocol version 5 (Q74.1,
+     not yet deployed): `abilitiesUsed` (one tech name per use this turn, cleared when the turn
+     passes, like `tradedWith`) and `purchases` (the techs bought, for good). Both are in the view:
+     every player may see them. Whether the tribe drew a card this turn is read from
+     `abilitiesUsed` (a draw tech in it), not stored. Options: a separate drawn flag.
+  3. **Which tech and which ability.** A tech whose ability (or purchase, or Gathering) is not in
+     effect for the tribe, a tech the tribe does not have included, is `invalid_choice`; so is an
+     ability with "or" without `choice`, or a `choice` naming neither gain. `choice` names the
+     gain (`Morale` or `Opportunity`). Each tech counts its own uses against its own limit (D7.15).
+     Options: `tech_not_held` for a tech not held (its text speaks of discovering).
+  4. **Gains and costs.** An ability's cost is paid like a hex's printed cost (`cannot_pay` when
+     the tribe lacks it; Health paid can bring TB3.3); an Action or Influence an ability gives is
+     added to the points of this turn, not to the count. Options: treat it as an upgrade like a
+     hex's printed Action.
+  5. **Tap abilities** (D7.24). `unit` names the hex of the unit to tap: none is
+     `invalid_choice`, no unit of the tribe there is `no_such_unit`, a unit of another kind is
+     `invalid_choice`, a tapped unit `unit_tapped`. They have no limit per turn beyond the units.
+  6. **Abilities that need a settlement** (D7.25): `invalid_choice` until 07 builds settlements.
+  7. **Purchases** (D7.4). `pay` pays the cost once (`limit_reached` the second time); a morning
+     gain comes in every later morning of the tribe with the "While you have no [Leader]" gain,
+     before the counts are refilled; an Influence count rise counts from the next morning (TB4.5).
+  8. **Gathering** (D7.26, Q74.6). A qualifying tech is one another tribe has discovered, in
+     effect, whose printed effect is exactly "<food type> +1 Food" for a food type of M1.4, and
+     whose text the player does not already have in effect; another player's Gathering copy does
+     not qualify. The copy is kept as the tech name in the Gathering card's `chosen`, and its
+     text is in effect from then on.
+  9. **Drawing** (D7.27, Q74.7). Checked in this order: the tech's draw used this turn or a trade
+     made (`limit_reached`), no free holding place (`holding_places_full`), an empty deck in play
+     (`card_not_available`). Two draw techs each draw once a turn (D7.15).
+  10. **Hex exhaustion and recovery costing 0** (D7.32) are not abilities or purchases, so item
+      3.4 builds them, with a scenario each.
+- **Where:** `src/rules/useAbility.ts`, `payForAbility.ts`, `tapUnitForAbility.ts`,
+  `drawDiscoveryCard.ts`, `payForTech.ts`, `chooseLater.ts`, `gatheringOptionsOf.ts`,
+  `effectTextsOfTech.ts`, `namedTechEffectsOf.ts`, `purchasedRewardsOf.ts`, `beginMorning.ts`,
+  `countBonusOf.ts`, `tradeWithTribe.ts`, `discoverTechs.ts`; `src/shared/` (the intents, their
+  schemas, `TribeView`); `src/server/`; `tools/harness/`; `tools/simulator/intentStep.ts`.

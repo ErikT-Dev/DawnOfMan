@@ -50,5 +50,7 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     holdingPlaces: holdingPlacesOf(tribe),
     unlocked: [...tribe.unlocked],
     tradedWith: [...tribe.tradedWith],
+    abilitiesUsed: [...tribe.abilitiesUsed],
+    purchases: [...tribe.purchases],
   };
 }

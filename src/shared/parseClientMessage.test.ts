@@ -81,6 +81,27 @@ describe("parseClientMessage", () => {
     expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
   });
 
+  it("reads an ability, a purchase and a later choice", () => {
+    const messages = [
+      { ...ACTION_ENVELOPE, type: "use_ability", tech: "Wide Diet", unit: "0,0" },
+      {
+        ...ACTION_ENVELOPE,
+        type: "use_ability",
+        tech: "Horse Messenger",
+        choice: "Morale",
+        makeRoom: "Skill",
+      },
+      { ...ACTION_ENVELOPE, type: "pay", tech: "Plant Breeding" },
+      { ...ACTION_ENVELOPE, type: "choose_later", tech: "Gathering", choice: "Berry Eating" },
+    ];
+    expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
+  });
+
+  it("refuses a later choice without its choice", () => {
+    const message = { ...ACTION_ENVELOPE, type: "choose_later", tech: "Gathering" };
+    expect(parse(message)).toEqual({ ok: false, error: "malformed_message" });
+  });
+
   it("refuses a mastering without a target", () => {
     const message = { ...ACTION_ENVELOPE, type: "master", target: { kind: "age" } };
     expect(parse(message)).toEqual({ ok: false, error: "malformed_message" });

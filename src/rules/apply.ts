@@ -9,6 +9,7 @@ import { answerEscape } from "./answerEscape";
 import { answerLoseUnit } from "./answerLoseUnit";
 import { answerMakeRoom } from "./answerMakeRoom";
 import { attackUnit } from "./attackUnit";
+import { chooseLater } from "./chooseLater";
 import { clearMarks } from "./clearMarks";
 import { createHuman } from "./createHuman";
 import { discoverTechs } from "./discoverTechs";
@@ -20,6 +21,7 @@ import type { GameState } from "./GameState";
 import { huntOnHex } from "./huntOnHex";
 import { masterTarget } from "./masterTarget";
 import { moveUnit } from "./moveUnit";
+import { payForTech } from "./payForTech";
 import { recoverHex } from "./recoverHex";
 import { scoutHexes } from "./scoutHexes";
 import { shareUnlockedPartsOfMeetingTribes } from "./shareUnlockedPartsOfMeetingTribes";
@@ -29,6 +31,7 @@ import { takeCard } from "./takeCard";
 import { tradeWithTribe } from "./tradeWithTribe";
 import { trainUnit } from "./trainUnit";
 import { turnInfluenceIntoCraft } from "./turnInfluenceIntoCraft";
+import { useAbility } from "./useAbility";
 import { withStrengthOfNewTechs } from "./withStrengthOfNewTechs";
 
 function applyWhileChoiceWaits(
@@ -96,6 +99,12 @@ function cardActionResult(
       return discoverTechs(state, action);
     case "master":
       return masterTarget(state, action);
+    case "use_ability":
+      return useAbility(state, action);
+    case "pay":
+      return payForTech(state, action);
+    case "choose_later":
+      return chooseLater(state, action);
   }
 }
 

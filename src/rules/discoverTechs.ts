@@ -9,6 +9,8 @@ import { choiceOptionsOf } from "./choiceOptionsOf";
 import { completeFinishedCards } from "./completeFinishedCards";
 import type { DiscoverAction } from "./DiscoverAction";
 import { DISCOVER_COST } from "./DISCOVER_COST";
+import { gatheringOptionsOf } from "./gatheringOptionsOf";
+import { GATHERING_EFFECT } from "./GATHERING_EFFECT";
 import type { GameState } from "./GameState";
 import type { Tribe } from "./Tribe";
 
@@ -18,8 +20,12 @@ function techsLeftOn(held: HeldCard): ReadonlyArray<CardTech> {
   return cardTechsOf(held.card).filter(({ name }) => !held.discovered.includes(name));
 }
 
-function isChoiceValid(tech: CardTech, choices: Readonly<Record<string, string>>): boolean {
-  const options = choiceOptionsOf(tech.effect);
+function isChoiceValid(
+  tech: CardTech,
+  choices: Readonly<Record<string, string>>,
+  gatheringOptions: ReadonlyArray<string>,
+): boolean {
+  const options = tech.effect === GATHERING_EFFECT ? gatheringOptions : choiceOptionsOf(tech.effect);
   const chosen = choices[tech.name];
   return options.length === 0 ? chosen === undefined : options.some((option) => option === chosen);
 }
@@ -28,6 +34,7 @@ function findDiscoverRejection(
   tribe: Tribe,
   action: DiscoverAction,
   choices: Readonly<Record<string, string>>,
+  gatheringOptions: ReadonlyArray<string>,
 ): ReasonCode | undefined {
   const techsLeft = tribe.cards.flatMap(techsLeftOn);
   const named = techsLeft.filter(({ name }) => action.techs.includes(name));
@@ -38,7 +45,7 @@ function findDiscoverRejection(
     named.length === action.techs.length &&
     named.length === Math.min(TECHS_PER_DISCOVERY, techsLeft.length);
   const hasOnlyNamedChoices = Object.keys(choices).every((tech) => action.techs.includes(tech));
-  if (!isCountRight || !hasOnlyNamedChoices || !named.every((tech) => isChoiceValid(tech, choices))) {
+  if (!isCountRight || !hasOnlyNamedChoices || !named.every((tech) => isChoiceValid(tech, choices, gatheringOptions))) {
     return "invalid_choice";
   }
   const canPay = tribe.resources.Idea >= DISCOVER_COST.idea && tribe.action >= DISCOVER_COST.action;
@@ -72,9 +79,13 @@ function unlockedBy(tribe: Tribe, techs: ReadonlyArray<string>): ReadonlyArray<L
   );
 }
 
-function discoveringTribe(tribe: Tribe, action: DiscoverAction): Result<Tribe, ReasonCode> {
+function discoveringTribe(
+  tribe: Tribe,
+  action: DiscoverAction,
+  tribes: ReadonlyArray<Tribe>,
+): Result<Tribe, ReasonCode> {
   const choices = action.choices ?? {};
-  const rejection = findDiscoverRejection(tribe, action, choices);
+  const rejection = findDiscoverRejection(tribe, action, choices, gatheringOptionsOf(tribe, tribes));
   if (rejection !== undefined) {
     return { ok: false, error: rejection };
   }
@@ -94,5 +105,5 @@ export function discoverTechs(
   state: GameState,
   action: DiscoverAction,
 ): Result<GameState, ReasonCode> {
-  return changeTribe(state, action.by, (tribe) => discoveringTribe(tribe, action));
+  return changeTribe(state, action.by, (tribe) => discoveringTribe(tribe, action, state.tribes));
 }

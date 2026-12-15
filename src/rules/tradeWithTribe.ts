@@ -5,6 +5,7 @@ import type { TradeGain } from "../shared/TradeGain";
 import { changeTribe } from "./changeTribe";
 import { gainFood } from "./gainFood";
 import type { GameState } from "./GameState";
+import { hasDrawnThisTurn } from "./hasDrawnThisTurn";
 import { hexDistance } from "./hexDistance";
 import { isUnlocked } from "./isUnlocked";
 import type { TradeAction } from "./TradeAction";
@@ -26,7 +27,7 @@ function isInTradeRange(trader: Tribe, partner: Tribe): boolean {
 }
 
 function findPartnerRejection(trader: Tribe, partner: Tribe): ReasonCode | undefined {
-  if (trader.tradedWith.includes(partner.seat)) {
+  if (trader.tradedWith.includes(partner.seat) || hasDrawnThisTurn(trader)) {
     return "limit_reached";
   }
   if (!isInTradeRange(trader, partner)) {

@@ -15,6 +15,9 @@ import { SPEND_EXPERIENCE_INTENT_ENTRIES } from "../shared/SPEND_EXPERIENCE_INTE
 import { STEAL_CARD_INTENT_ENTRIES } from "../shared/STEAL_CARD_INTENT_ENTRIES";
 import { DISCOVER_INTENT_ENTRIES } from "../shared/DISCOVER_INTENT_ENTRIES";
 import { MASTER_INTENT_ENTRIES } from "../shared/MASTER_INTENT_ENTRIES";
+import { PAY_INTENT_ENTRIES } from "../shared/PAY_INTENT_ENTRIES";
+import { USE_ABILITY_INTENT_ENTRIES } from "../shared/USE_ABILITY_INTENT_ENTRIES";
+import { CHOOSE_LATER_INTENT_ENTRIES } from "../shared/CHOOSE_LATER_INTENT_ENTRIES";
 import { TAKE_CARD_INTENT_ENTRIES } from "../shared/TAKE_CARD_INTENT_ENTRIES";
 import { TRADE_INTENT_ENTRIES } from "../shared/TRADE_INTENT_ENTRIES";
 import { TRAIN_INTENT_ENTRIES } from "../shared/TRAIN_INTENT_ENTRIES";
@@ -35,6 +38,9 @@ export const GAME_ACTION_SCHEMA: v.GenericSchema<unknown, GameAction> = v.varian
   v.object({ ...STEAL_CARD_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ ...DISCOVER_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ ...MASTER_INTENT_ENTRIES, by: SEAT_SCHEMA }),
+  v.object({ ...USE_ABILITY_INTENT_ENTRIES, by: SEAT_SCHEMA }),
+  v.object({ ...PAY_INTENT_ENTRIES, by: SEAT_SCHEMA }),
+  v.object({ ...CHOOSE_LATER_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ type: v.literal("influence_to_craft"), by: SEAT_SCHEMA }),
   v.object({ ...SPEND_EXPERIENCE_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ type: v.literal("clear_marks"), by: SEAT_SCHEMA }),
