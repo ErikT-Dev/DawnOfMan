@@ -1,6 +1,6 @@
 # Phase 06: Discovery and ages
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -637,4 +637,14 @@ Fixer groups, in this order: B = F3, R3 (speed of views and tech reading); A = F
 
 ## Report
 
-Written by the releaser.
+Written by the releaser (2026-12-16).
+
+**Built.** Cards, discovery and ages in the engine, bots, simulator, invariants and client: taking and stealing cards from the row, discovering techs with Ideas, completing and mastering cards and ages, abilities, purchases, trades, Gathering options, holding places, and the mastering targets sent in each tribe's view. Simulated matches now move through the ages (a `later_age` start).
+
+**To try.** Play through the ages on the site: take cards, discover, complete, master age 1 to unlock trade and exhausting, then age 2.
+
+**Differences from the phase file.** See the decisions Q74 to Q86 in `docs/plan/open-questions.md` and the list under For the owner's approval. The stocked start holds an age 1 card (Q84.2); the later age start replaces R1's separate near-empty deck kind (Q85). `PROTOCOL_VERSION` is 6; the save format is unchanged (Q86.1).
+
+**Review.** F1 and R2 fixed (engine coverage 90.65% branches on the `engine` project, as GitHub measures it); F2 and R6 fixed in the test, the seeded browser start left as a known gap (Q86.4); F3 and R3 fixed (`server-cpu-per-action` 2.19 ms); R1 fixed (Q85); R4 and R5 fixed (Q86.2, Q86.1); R7 answered, goes to the owner (Prettier ignores `src/rules/`).
+
+**Final local checks.** `npm run check` green (3.18 minutes); `npm run harness:phase-end` passed (298 s).
