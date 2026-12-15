@@ -1,3 +1,4 @@
+import { DISCOVERY_DECKS } from "../../src/shared/DISCOVERY_DECKS.ts";
 import type { GameIntent } from "../../src/shared/GameIntent.ts";
 import type { HexKey } from "../../src/shared/HexKey.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
@@ -40,6 +41,17 @@ function loseUnitWithoutUnit(
   return hex === undefined ? undefined : { type: "lose_unit", at: hex.at };
 }
 
+function cardNotInRow(view: PlayerView): GameIntent | undefined {
+  const card = DISCOVERY_DECKS.flat().find(({ card }) => !view.cardRow.includes(card));
+  return card === undefined ? undefined : { type: "take_card", card: card.card };
+}
+
+function techNotHeld(tribe: TribeView | undefined): GameIntent | undefined {
+  const heldCards = tribe?.cards.map(({ card }) => card) ?? [];
+  const tech = DISCOVERY_DECKS.flat().find(({ card }) => !heldCards.includes(card))?.techs[0];
+  return tech === undefined ? undefined : { type: "discover", techs: [tech.name] };
+}
+
 function hostileIntent(
   kind: ChoiceStepKind,
   turnView: PlayerView,
@@ -64,6 +76,10 @@ function hostileIntent(
       return escapeIntent(offeredPath(turnView, turnTribe));
     case "escape_off_path":
       return escapeIntent(pathNotOffered(turnView, turnTribe));
+    case "card_not_in_row":
+      return cardNotInRow(turnView);
+    case "tech_not_held":
+      return techNotHeld(turnTribe);
   }
 }
 

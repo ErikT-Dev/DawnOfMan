@@ -21,6 +21,7 @@ import type { SimulatedStepKind } from "./SimulatedStepKind.ts";
 import type { SimulationOptions } from "./SimulationOptions.ts";
 import type { SimulationRun } from "./SimulationRun.ts";
 import { tallyAcceptedAction } from "./tallyAcceptedAction.ts";
+import { tallyCardAction } from "./tallyCardAction.ts";
 import { startSimulationRun } from "./startSimulationRun.ts";
 
 type Delivery = {
@@ -68,10 +69,9 @@ function sendStep(run: SimulationRun, step: SimulatedStep): RoomMessageOutcome {
     run.rejected += outcome.reply.type === "rejected" ? 1 : 0;
     return outcome;
   }
-  run.tally = tallyAcceptedAction(run.tally, outcome.accepted.action, {
-    before: run.memory.room.state,
-    after: outcome.room.state,
-  });
+  const states = { before: run.memory.room.state, after: outcome.room.state };
+  run.tally = tallyAcceptedAction(run.tally, outcome.accepted.action, states);
+  run.cardTally = tallyCardAction(run.cardTally, outcome.accepted.action, states);
   run.memory = { room: outcome.room, actionCount: run.memory.actionCount + 1 };
   const rows = saveAcceptedAction(run.storage.sql, run.memory, outcome.accepted);
   run.actionMilliseconds.push(performance.now() - startedAt);
@@ -151,5 +151,6 @@ export function simulateMatch(options: SimulationOptions): SimulatedMatch {
     savedMatchBytes,
     actionMilliseconds: run.actionMilliseconds,
     tally: run.tally,
+    cardTally: run.cardTally,
   };
 }

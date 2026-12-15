@@ -115,6 +115,14 @@ describe("the simulator's hostile steps on the tribe's board and its choices", (
     ]);
   });
 
+  it("take a card that is not in the row and discover a tech on a card not held", () => {
+    const state = stateWith(null);
+    expect([reasonOf(state, "card_not_in_row"), reasonOf(state, "tech_not_held")]).toEqual([
+      "card_not_available",
+      "tech_not_held",
+    ]);
+  });
+
   it("give up a resource not held while a gain waits for room", () => {
     expect(
       reasonOf(stateWith({ kind: "make_room", by: 1, resource: "Idea" }), "make_room_not_held"),

@@ -1,4 +1,5 @@
 import { PLAYER_COUNTS } from "../../src/rules/PLAYER_COUNTS.ts";
+import { cardTallyShortfalls } from "./cardTallyShortfalls.ts";
 import { describeFailure } from "./describeFailure.ts";
 import { fastestSlowestAction } from "./fastestSlowestAction.ts";
 import { MEASURED_INVARIANTS } from "./MEASURED_INVARIANTS.ts";
@@ -127,7 +128,13 @@ export function runSimulation(isPhaseEnd: boolean): SimulationResults {
     ],
     problems: [
       ...sessionShortfall(session),
-      ...(isPhaseEnd ? [...roundShortfalls(matches), ...tallyShortfalls(matches)] : []),
+      ...(isPhaseEnd
+        ? [
+            ...roundShortfalls(matches),
+            ...tallyShortfalls(matches),
+            ...cardTallyShortfalls(matches),
+          ]
+        : []),
     ],
     reportSection: simulationReport(matches, session),
   };

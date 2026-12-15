@@ -5,8 +5,18 @@ import type { GameState } from "../../src/rules/GameState.ts";
 import type { GivenTribe } from "../../src/rules/GivenTribe.ts";
 import type { PlayerCount } from "../../src/rules/PlayerCount.ts";
 import type { Tribe } from "../../src/rules/Tribe.ts";
+import { cardTechsOf } from "../../src/shared/cardTechsOf.ts";
+import type { HeldCard } from "../../src/shared/HeldCard.ts";
 import type { SimulatedStart } from "./SimulatedStart.ts";
 import { STOCKED_TRIBE } from "./STOCKED_TRIBE.ts";
+
+function stockedCard(tribe: Tribe): HeldCard {
+  const card = STOCKED_TRIBE.ageOneCards[tribe.seat - 1] ?? STOCKED_TRIBE.ageOneCards[0];
+  const discovered = cardTechsOf(card)
+    .slice(0, STOCKED_TRIBE.techsDiscovered)
+    .map(({ name }) => name);
+  return { card, discovered, mastered: [], chosen: {} };
+}
 
 function stockedTribe(tribe: Tribe): GivenTribe {
   return {
@@ -18,6 +28,8 @@ function stockedTribe(tribe: Tribe): GivenTribe {
     strength: STOCKED_TRIBE.strength,
     upgrades: STOCKED_TRIBE.upgrades,
     resources: STOCKED_TRIBE.resources,
+    resourceLimit: STOCKED_TRIBE.resourceLimit,
+    cards: [stockedCard(tribe)],
   };
 }
 

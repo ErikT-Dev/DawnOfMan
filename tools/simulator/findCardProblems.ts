@@ -1,7 +1,9 @@
+import { ageOfCompleteCards } from "../../src/rules/ageOfCompleteCards.ts";
 import { CARD_ROW_SIZE } from "../../src/rules/CARD_ROW_SIZE.ts";
 import { DISCOVERY_DECKS } from "../../src/shared/DISCOVERY_DECKS.ts";
 import { EVENT_SPOTS } from "../../src/rules/EVENT_SPOTS.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
+import { holdingPlacesOf } from "../../src/rules/holdingPlacesOf.ts";
 import { EVENT_CARDS } from "../../src/shared/EVENT_CARDS.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
 
@@ -14,7 +16,7 @@ function discoveryProblems(state: GameState): ReadonlyArray<InvariantFinding> {
     ...state.decks.flat(),
     ...state.cardRow,
     ...state.discards,
-    ...state.tribes.flatMap((tribe) => tribe.cards.map(({ card }) => card)),
+    ...state.tribes.flatMap((tribe) => [...tribe.cards, ...tribe.complete].map(({ card }) => card)),
   ];
   const allCards = DISCOVERY_DECKS.flat().map(({ card }) => card);
   return sortedText(everywhere) === sortedText(allCards)
@@ -53,6 +55,40 @@ function eventProblems(state: GameState): ReadonlyArray<InvariantFinding> {
       ];
 }
 
+function holdingProblems(state: GameState): ReadonlyArray<InvariantFinding> {
+  return state.tribes.flatMap((tribe) => {
+    const places = holdingPlacesOf(tribe);
+    return tribe.cards.length > places
+      ? [
+          {
+            id: "holding-places-respected",
+            problem: `seat ${String(tribe.seat)} holds ${String(tribe.cards.length)} incomplete cards in ${String(places)} holding places`,
+          },
+        ]
+      : [];
+  });
+}
+
+function ageProblems(state: GameState): ReadonlyArray<InvariantFinding> {
+  return state.tribes.flatMap((tribe) => {
+    const age = ageOfCompleteCards(tribe.complete.map(({ card }) => card));
+    return tribe.age === age
+      ? []
+      : [
+          {
+            id: "age-matches-complete-cards",
+            problem: `seat ${String(tribe.seat)} is in age ${String(tribe.age)} with complete cards of age ${String(age)}`,
+          },
+        ];
+  });
+}
+
 export function findCardProblems(state: GameState): ReadonlyArray<InvariantFinding> {
-  return [...discoveryProblems(state), ...cardRowProblems(state), ...eventProblems(state)];
+  return [
+    ...discoveryProblems(state),
+    ...cardRowProblems(state),
+    ...holdingProblems(state),
+    ...eventProblems(state),
+    ...ageProblems(state),
+  ];
 }

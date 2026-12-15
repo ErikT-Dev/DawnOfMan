@@ -12,9 +12,11 @@ export const MEASURED_INVARIANTS = [
   "saved-state-loads",
   "discovery-cards-conserved",
   "card-row-valid",
+  "holding-places-respected",
   "event-cards-conserved",
   "pool-within-limit",
   "tracks-within-bounds",
   "counts-not-negative",
   "exhaustion-counters-conserved",
+  "age-matches-complete-cards",
 ] as const;
