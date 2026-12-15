@@ -1,13 +1,19 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { sampleView } from "../hosts/testing/sampleView";
+import { ACTION_ID_SCHEMA } from "../shared/ACTION_ID_SCHEMA";
 import type { AbilityView } from "../shared/AbilityView";
 import type { PlayerView } from "../shared/PlayerView";
+import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
+import type { ReasonCode } from "../shared/ReasonCode";
 import type { TribeView } from "../shared/TribeView";
 import { sampleTribe } from "../shared/testing/sampleTribe";
 import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
+
+const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
 
 const ABILITIES: ReadonlyArray<AbilityView> = [
   {
@@ -64,6 +70,20 @@ function buttonNames(listName: string): ReadonlyArray<string> {
     .map((button) => button.textContent);
 }
 
+function rejectedText(rooms: FakeGameRooms, reason: ReasonCode): string {
+  act(() => {
+    rooms.room.deliver({
+      type: "rejected",
+      protocolVersion: PROTOCOL_VERSION,
+      actionId: FIRST_ACTION,
+      reason,
+    });
+  });
+  const text = screen.getByRole("alert").textContent;
+  fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+  return text;
+}
+
 function choose(name: string, value: string): void {
   fireEvent.change(screen.getByRole("combobox", { name }), { target: { value } });
 }
@@ -109,6 +129,31 @@ describe("GameScreen abilities, payments and later choices", () => {
     expect(screen.getByRole("status").textContent).toBe(
       "Using the ability.".repeat(3) + "Paying for the tech." + "Making the choice.",
     );
+  });
+
+  it("explains in words a refused ability, purchase, later choice, draw, tap and trade reward", () => {
+    const rooms = openWithView(viewWithTribes({ abilities: ABILITIES }));
+    fireEvent.click(screen.getByRole("button", { name: "Use Trading" }));
+    const usedUp = rejectedText(rooms, "limit_reached");
+    for (const cause of [
+      "an ability is used only as often each turn as its tech says",
+      "a purchase is paid for once",
+      "Gathering's later choice is made once",
+      "each draw tech draws one card a turn, and not once the tribe has traded this turn",
+      "not once it has drawn a card this turn",
+    ]) {
+      expect(usedUp).toContain(cause);
+    }
+    const notOpen = rejectedText(rooms, "invalid_choice");
+    for (const cause of [
+      "whose ability, purchase or Gathering is in effect",
+      "with one of its printed gains when it offers a choice",
+      "a tap ability taps a unit of the kind its tech names",
+      "Gathering copies one of the techs it offers",
+      "for resources your tribe's techs give in trade, each once",
+    ]) {
+      expect(notOpen).toContain(cause);
+    }
   });
 
   it("offers no tap without an untapped unit of its kind, no later choice without options", () => {
