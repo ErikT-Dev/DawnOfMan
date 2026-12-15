@@ -2816,3 +2816,48 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `AbilityControl`, `abilityOptionsOf`, `abilityIntent`, `OwnGiveUpChoice`, `CardRow`,
   `TribeBoard`, `DiscoverControl`, `discoverOptionsOf`, `TradeChoices`, `TradeRewardPicks`),
   `e2e/discoveryCards.spec.ts`, `e2e/useAnAbility.ts`, `tools/simulator/findViewProblems.ts`.
+
+## Q84. Bots, the simulator and the invariants (phase 06, item 5)
+
+- **From:** the builder of phase 06 item 5, reading Q74.12, D2 to D6, A2, AG1 and the
+  simulator (2026-12-15).
+- **Questions and solutions:**
+  1. **What the bots do with cards.** When any card action is open, a bot picks one in 4 of its
+     steps (the rest go to the unit actions as before), weighted master 30, discover 30, take 20,
+     abilities 6, steal 2. Everything is read from the `PlayerView`: costs as the spec gives them
+     (take 1 Influence, steal 3 plus the other player's unspent Influence, discover 1 Idea 1
+     Action, master 1 Action 1 Production), the holding places, the shared card data
+     (`cardTechsOf`, `masteringsOf`, `choiceOptionsOf`), `tribe.abilities` and
+     `view.gatheringOptions`. A discovery's choices (D6.3, Gathering) are picked at random. A
+     trade takes each of the tribe's `tradeResources` with an even chance, no more than its
+     Influence. Options: separate weights per age; bots that plan which card to complete.
+  2. **Reaching age 1 in the simulator.** In about 10 rounds the bots never empty the 21-card
+     age 0 deck, so no dealt match leaves age 0. The stocked start (every other match, already
+     with every part unlocked) now also gives each tribe an age 1 card with no "Master:" tech
+     (17, 18, 19 or 26 by seat) with two of its techs discovered, 2 Production, 1 Idea and a
+     resource limit of 9; the bots then discover the last tech, master the card, reach age 1
+     and master the age by themselves. Over 30 matches (10 per player count): 311 cards taken,
+     817 techs discovered, 91 cards completed, 38 ages mastered, highest age 1. Options: longer
+     matches (slower checks); weighting the bots to empty the deck (still short of age 1 in 200
+     steps).
+  3. **The counts** (Q74.12): cards taken counts `take_card` and `steal_card`; techs discovered
+     the techs named by accepted discoveries; cards completed the rise in complete cards; ages
+     mastered the accepted `master` of an age. A phase-end run names each that is 0.
+  4. **`discovery-cards-conserved`** counted only held cards, not complete ones; a complete card
+     now counts as placed (the invariant's own text names complete cards).
+  5. **Hostile steps:** `card_not_in_row` (a `take_card` of the first card not in the row,
+     `card_not_available`) and `tech_not_held` (a `discover` of a tech of a card not held,
+     `tech_not_held`).
+  6. **Engine speed.** With cards held, reading the tech texts made a 200-step match take 20 s:
+     every effect pattern was compiled again at every read. The patterns are now compiled once,
+     and every card text (and each "Choose one:" option) is read once when the engine loads;
+     other texts (brackets resolved) are read as before. Same effects, 2.8 s a match.
+  7. **Protected file changes:** `tools/simulator/` (`kit.json` `protectedPaths`): the card
+     tally and its report line, the two invariants, the hostile steps, the stocked start.
+- **Where:** `src/bots/` (`chooseCardIntent`, `takeCardIntents`, `stealCardIntents`,
+  `discoverIntents`, `withDiscoverChoices`, `masterIntents`, `abilityIntents`,
+  `hasFreeHoldingPlace`, `tradeIntents`), `src/rules/` (`readByRules`, `readTechEffect`),
+  `src/shared/` (`DISCOVERY_CARDS`, `cardTechsOf`), `tools/simulator/` (`CardTally`,
+  `tallyCardAction`, `totalCardTally`, `cardTallyShortfalls`, `findCardProblems`,
+  `MEASURED_INVARIANTS`, `CHOICE_STEP_KINDS`, `choiceHostileStep`, `STOCKED_TRIBE`,
+  `startStateFor`, `simulationReport`, `runSimulation`).

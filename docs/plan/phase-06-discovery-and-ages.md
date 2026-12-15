@@ -238,6 +238,17 @@ Written by the helpers.
   4.2.
 - Q83.6: protected file change: `tools/simulator/findViewProblems.ts` builds the expected view
   with `gatheringOptions`. Shows up in item 4.2.
+- Q84.1: the bots choose a card action in 4 of their steps when one is open (master and discover
+  before take, abilities and steal rarely), read from the view only. Options: bots that plan a
+  card. Shows up in item 5.
+- Q84.2: the simulator's stocked start also gives each tribe an age 1 card with two techs
+  discovered and the resources to finish and master it, since no dealt match leaves age 0 in
+  200 steps. Options: longer matches. Shows up in item 5.
+- Q84.6: the engine reads each card's tech texts once when it loads (same effects, a simulated
+  match 7 times faster). Shows up in item 5.
+- Q84.7: protected file changes in `tools/simulator/`: the card counts and their report line,
+  `holding-places-respected` and `age-matches-complete-cards` measured, complete cards counted
+  by `discovery-cards-conserved`, two hostile steps, the stocked start. Shows up in item 5.
 
 ## Waiting for the owner
 
@@ -507,7 +518,7 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   (`usesLeft`, `choices`, the tap unit kind), `tribe.tradeResources` and
   `view.gatheringOptions` instead of the card texts; `GATHERING_EFFECT` is now in
   `src/shared/`; `NamedTechEffect` carries its `text`.
-- [ ] **5 Bots, the simulator and the invariants** (large). The bots learn `take_card`,
+- [x] **5 Bots, the simulator and the invariants** (large). The bots learn `take_card`,
   `steal_card`, `discover` (with choices), `master` (techs, cards, ages), `use_ability`, `pay`
   and `choose_later` from the `PlayerView` only, weighted so that tribes take cards, discover,
   complete and master ages. The simulator reports the counts of Q74.12, and a phase-end run fails
@@ -515,6 +526,13 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   measured from this phase (`MEASURED_INVARIANTS.ts`; `findCardProblems` is the place); the
   hostile steps cover a `take_card` of a card not in the row and a `discover` of a tech not held.
   Check that `npm run check` stays under 5 minutes (phase 05 took 3.04).
+  Done (2026-12-15), Q84: bot tests (`chooseRandomIntentCards.test.ts`, a trade with rewards),
+  simulator tests (`cardTally.test.ts`, `cardInvariantChecks.test.ts`, the two hostile steps).
+  Differs: the stocked start now holds an age 1 card (Q84.2), since dealt matches never leave
+  age 0; `discovery-cards-conserved` had missed complete cards (Q84.4); the engine's tech
+  reading was made faster (Q84.6), as matches with cards took 20 s each. The existing bot tests'
+  random sequences gained one draw (the bot passing over the card actions); their expectations
+  are unchanged. For later items: a phase-end run plays 120 matches at about 3 s each.
 
 ### Finish
 
