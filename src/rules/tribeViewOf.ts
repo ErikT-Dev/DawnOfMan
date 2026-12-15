@@ -1,7 +1,18 @@
+import { abilityViewsOf } from "./abilityViewsOf";
+import { foodLimitOf } from "./foodLimitOf";
+import { resourceLimitOf } from "./resourceLimitOf";
+import type { HeldCard } from "../shared/HeldCard";
 import type { TribeView } from "../shared/TribeView";
+import { holdingPlacesOf } from "./holdingPlacesOf";
+import { masterTargetsOf } from "./masterTargetsOf";
 import type { Tribe } from "./Tribe";
 import { upkeepCostOf } from "./upkeepCostOf";
+import { tradeResourcesOf } from "./tradeResourcesOf";
 import { upkeepLevelOf } from "./upkeepLevelOf";
+
+function heldCardViewOf({ card, discovered, mastered, chosen }: HeldCard): HeldCard {
+  return { card, discovered: [...discovered], mastered: [...mastered], chosen: { ...chosen } };
+}
 
 export function tribeViewOf(tribe: Tribe): TribeView {
   return {
@@ -14,11 +25,11 @@ export function tribeViewOf(tribe: Tribe): TribeView {
       isNew,
     })),
     food: tribe.food,
-    foodLimit: tribe.foodLimit,
+    foodLimit: foodLimitOf(tribe),
     health: tribe.health,
     healthLimit: tribe.healthLimit,
     resources: { ...tribe.resources },
-    resourceLimit: tribe.resourceLimit,
+    resourceLimit: resourceLimitOf(tribe),
     actionCount: tribe.actionCount,
     action: tribe.action,
     influenceCount: tribe.influenceCount,
@@ -36,8 +47,16 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     victoryPoints: tribe.victoryPoints,
     age: tribe.age,
     homeTerrain: tribe.homeTerrain,
-    cards: tribe.cards.map(({ card, discovered }) => ({ card, discovered: [...discovered] })),
+    cards: tribe.cards.map(heldCardViewOf),
+    complete: tribe.complete.map(heldCardViewOf),
+    masteredAges: [...tribe.masteredAges],
+    holdingPlaces: holdingPlacesOf(tribe),
     unlocked: [...tribe.unlocked],
     tradedWith: [...tribe.tradedWith],
+    abilitiesUsed: [...tribe.abilitiesUsed],
+    purchases: [...tribe.purchases],
+    abilities: abilityViewsOf(tribe),
+    tradeResources: tradeResourcesOf(tribe),
+    masterTargets: masterTargetsOf(tribe),
   };
 }

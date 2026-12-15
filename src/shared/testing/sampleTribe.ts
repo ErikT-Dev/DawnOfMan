@@ -37,6 +37,9 @@ export function sampleTribe(
     healthLimit: 8,
     markedBoxes: [],
     cards: [],
+    complete: [],
+    masteredAges: [],
+    holdingPlaces: 3,
     unlocked: [],
     experience: 1,
     craft: 2,
@@ -50,6 +53,11 @@ export function sampleTribe(
     exhaustionCounters: 3,
     homeTerrain: null,
     tradedWith: [],
+    abilitiesUsed: [],
+    purchases: [],
+    abilities: [],
+    tradeResources: [],
+    masterTargets: [],
     ...overrides,
   };
 }

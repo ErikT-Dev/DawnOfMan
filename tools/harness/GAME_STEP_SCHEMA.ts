@@ -3,28 +3,10 @@ import { EXPERIENCE_BOXES } from "../../src/shared/EXPERIENCE_BOXES.ts";
 import { RESOURCES } from "../../src/shared/RESOURCES.ts";
 import { SEATS } from "../../src/shared/SEATS.ts";
 import { TRADE_GAINS } from "../../src/shared/TRADE_GAINS.ts";
+import { GAME_STEP_ACTIONS } from "./GAME_STEP_ACTIONS.ts";
 
 export const GAME_STEP_SCHEMA = v.object({
-  action: v.picklist([
-    "move",
-    "scout",
-    "create",
-    "train",
-    "forage",
-    "exhaust",
-    "recover",
-    "hunt",
-    "attack",
-    "trade",
-    "influence_to_craft",
-    "spend_experience",
-    "clear_marks",
-    "make_room",
-    "lose_unit",
-    "escape",
-    "end_turn",
-    "resync",
-  ]),
+  action: v.picklist(GAME_STEP_ACTIONS),
   by: v.optional(v.picklist(SEATS)),
   from: v.optional(v.string()),
   to: v.optional(v.string()),
@@ -38,6 +20,13 @@ export const GAME_STEP_SCHEMA = v.object({
   path: v.optional(v.array(v.string())),
   with: v.optional(v.picklist(SEATS)),
   gain: v.optional(v.picklist(TRADE_GAINS)),
+  resources: v.optional(v.array(v.picklist(RESOURCES))),
+  card: v.optional(v.number()),
+  techs: v.optional(v.array(v.string())),
+  tech: v.optional(v.string()),
+  age: v.optional(v.number()),
+  choice: v.optional(v.string()),
+  choices: v.optional(v.record(v.string(), v.string())),
   protocol_version: v.optional(v.picklist(["current", "old", "unknown"]), "current"),
   token: v.optional(v.picklist(["own", "forged", "other"]), "own"),
   action_id: v.optional(v.string()),

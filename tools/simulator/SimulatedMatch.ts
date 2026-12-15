@@ -1,3 +1,4 @@
+import type { CardTally } from "./CardTally.ts";
 import type { CombatTally } from "./CombatTally.ts";
 import type { MatchFailure } from "./MatchFailure.ts";
 
@@ -14,4 +15,5 @@ export type SimulatedMatch = {
   readonly savedMatchBytes: number;
   readonly actionMilliseconds: ReadonlyArray<number>;
   readonly tally: CombatTally;
+  readonly cardTally: CardTally;
 };

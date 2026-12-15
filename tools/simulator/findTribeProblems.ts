@@ -1,5 +1,7 @@
 import { CRAFT_PER_EXPERIENCE } from "../../src/rules/CRAFT_PER_EXPERIENCE.ts";
 import { EXPERIENCE_LIMIT } from "../../src/rules/EXPERIENCE_LIMIT.ts";
+import { foodLimitOf } from "../../src/rules/foodLimitOf.ts";
+import { resourceLimitOf } from "../../src/rules/resourceLimitOf.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
 import { resourcesHeldCount } from "../../src/rules/resourcesHeldCount.ts";
 import type { Tribe } from "../../src/rules/Tribe.ts";
@@ -22,8 +24,8 @@ function poolProblems(tribe: Tribe): ReadonlyArray<InvariantFinding> {
   const held = resourcesHeldCount(tribe.resources);
   const negative = Object.entries(tribe.resources).filter(([, count]) => count < 0);
   const problems = [
-    ...(held > tribe.resourceLimit
-      ? [`holds ${String(held)} resources over its limit of ${String(tribe.resourceLimit)}`]
+    ...(held > resourceLimitOf(tribe)
+      ? [`holds ${String(held)} resources over its limit of ${String(resourceLimitOf(tribe))}`]
       : []),
     ...(tribe.resources.Idea > 1 ? [`holds ${String(tribe.resources.Idea)} Ideas`] : []),
     ...negative.map(([resource, count]) => `holds ${String(count)} ${resource}`),
@@ -42,7 +44,7 @@ function lowestHealth(state: GameState, tribe: Tribe): number {
 
 function trackProblems(state: GameState, tribe: Tribe): ReadonlyArray<InvariantFinding> {
   const tracks: ReadonlyArray<Track> = [
-    { name: "Food", value: tribe.food, lowest: 0, highest: tribe.foodLimit },
+    { name: "Food", value: tribe.food, lowest: 0, highest: foodLimitOf(tribe) },
     {
       name: "Health",
       value: tribe.health,

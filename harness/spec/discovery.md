@@ -145,3 +145,19 @@
   more experience for an attack made by a unit connected to its home terrain.
 - **D7.31** "Hunting connected to your unit +1 Opportunity": a hunt gives +1 Opportunity when
   another of the tribe's units stands next to the hunting unit.
+- **D7.32** Tech texts the rules above do not spell out are read as follows:
+
+  | Text | Effect |
+  |---|---|
+  | "Opportunity +1" (in "Choose one: hex exhaustion costs 0 Opportunity or Opportunity +1") | "Opportunity +1 Opportunity" (D7.1) |
+  | "Hex exhaustion costs 0 Opportunity" | exhausting a hex costs the tribe no Opportunity at all, the part for its counters included (W4) |
+  | "Hex recovery costs 0 Culture" | recovering a hex costs the tribe no Culture |
+  | "Increase Food limit by 3" | the Food limit rises by 3 (TB2.1), like D7.12 |
+  | "Trade range +N" | the trade range is N hexes longer (TR1.3) |
+  | "[Leader] second move is free" | the [Leader]'s second move of the turn costs no Action (D7.23) |
+  | "Attack +X" | every attack gives X more (D7.1); an Action gained so can be spent at once (D7.29) |
+  | "Attacked enemy loses 1 Health more" | the attacked tribe loses 1 Health more than C2.5 says |
+  | "Earn 1 extra experience from attack" | every attack earns the tribe 1 experience more |
+  | "When attacked the attacker receives -1 Health" | the attacking tribe loses 1 Health at once (D7.11), and TB3.3 applies if it reaches 0 |
+  | "Every mastering +1 Morale" | every mastering of a tech, a card or an age gives 1 Morale (A2) |
+  | "Waterbody food hexes" | hexes of the extra type Waterbody whose forage type is Food |

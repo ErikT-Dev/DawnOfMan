@@ -52,6 +52,61 @@ describe("parseClientMessage", () => {
     expect(parse(message)).toEqual({ ok: true, value: message });
   });
 
+  it("reads taking a card from the row", () => {
+    const message = { ...ACTION_ENVELOPE, type: "take_card", card: 12 };
+    expect(parse(message)).toEqual({ ok: true, value: message });
+  });
+
+  it("refuses a card number that is not a whole number above 0", () => {
+    const message = { ...ACTION_ENVELOPE, type: "steal_card", card: 0 };
+    expect(parse(message)).toEqual({ ok: false, error: "malformed_message" });
+  });
+
+  it("reads a discovery of two techs", () => {
+    const message = { ...ACTION_ENVELOPE, type: "discover", techs: ["Learning", "Curiosity"] };
+    expect(parse(message)).toEqual({ ok: true, value: message });
+  });
+
+  it("refuses a discovery whose techs are not names", () => {
+    const message = { ...ACTION_ENVELOPE, type: "discover", techs: [1, 2] };
+    expect(parse(message)).toEqual({ ok: false, error: "malformed_message" });
+  });
+
+  it("reads a mastering of a tech, a card and an age", () => {
+    const messages = [
+      { ...ACTION_ENVELOPE, type: "master", target: { kind: "tech", tech: "Eating Earth" } },
+      { ...ACTION_ENVELOPE, type: "master", target: { kind: "card", card: 1 } },
+      { ...ACTION_ENVELOPE, type: "master", target: { kind: "age", age: 2 } },
+    ];
+    expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
+  });
+
+  it("reads an ability, a purchase and a later choice", () => {
+    const messages = [
+      { ...ACTION_ENVELOPE, type: "use_ability", tech: "Wide Diet", unit: "0,0" },
+      {
+        ...ACTION_ENVELOPE,
+        type: "use_ability",
+        tech: "Horse Messenger",
+        choice: "Morale",
+        makeRoom: "Skill",
+      },
+      { ...ACTION_ENVELOPE, type: "pay", tech: "Plant Breeding" },
+      { ...ACTION_ENVELOPE, type: "choose_later", tech: "Gathering", choice: "Berry Eating" },
+    ];
+    expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
+  });
+
+  it("refuses a later choice without its choice", () => {
+    const message = { ...ACTION_ENVELOPE, type: "choose_later", tech: "Gathering" };
+    expect(parse(message)).toEqual({ ok: false, error: "malformed_message" });
+  });
+
+  it("refuses a mastering without a target", () => {
+    const message = { ...ACTION_ENVELOPE, type: "master", target: { kind: "age" } };
+    expect(parse(message)).toEqual({ ok: false, error: "malformed_message" });
+  });
+
   it("reads a hunt on a hex", () => {
     const message = { ...ACTION_ENVELOPE, type: "hunt", at: "1,0" };
     expect(parse(message)).toEqual({ ok: true, value: message });

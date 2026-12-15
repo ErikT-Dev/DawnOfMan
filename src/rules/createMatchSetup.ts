@@ -19,7 +19,7 @@ function startingTribe(seat: Seat, startHexes: StartHexes): Tribe {
     isTapped: false,
     isNew: false,
   }));
-  const actionCount = actionCountOf({ units, upgrades: TRIBE_START.upgrades });
+  const actionCount = actionCountOf({ ...TRIBE_START, units });
   return { ...TRIBE_START, seat, units, actionCount, action: actionCount };
 }
 

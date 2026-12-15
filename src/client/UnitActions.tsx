@@ -58,7 +58,7 @@ export function UnitActions({ view, at, players, onSend }: Props): ReactElement 
       <AttackChoices view={view} from={at} makeRoom={giveUp} onSend={onSend} />
       <ExhaustionChoices view={view} at={at} onSend={onSend} />
       <CreateChoices key={at} view={view} parent={at} onSend={onSend} />
-      <TradeChoices view={view} players={players} onSend={onSend} />
+      <TradeChoices view={view} players={players} makeRoom={giveUp} onSend={onSend} />
     </>
   );
 }

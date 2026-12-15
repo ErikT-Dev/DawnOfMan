@@ -34,15 +34,21 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   cannot_forage: "That hex cannot be foraged.",
   cannot_exhaust: "That hex cannot be exhausted.",
   limit_reached:
-    "That is used up: all of the tribe's exhaustion counters are on the map, or the tribe has traded with that tribe this turn.",
+    "That is used up: an ability is used only as often each turn as its tech says; a purchase is paid for once; Gathering's later choice is made once; each draw tech draws one card a turn, and not once the tribe has traded this turn; the tribe trades with each tribe once a turn, and not once it has drawn a card this turn; or all of the tribe's exhaustion counters are on the map.",
   out_of_trade_range: "No Human of your tribe is within trade range of a Human of that tribe.",
   not_a_food_hex: "That needs a food hex.",
   cannot_hunt: "A Human cannot hunt once its tribe is in age 2.",
   no_enemy_there: "No unit of another tribe stands on that hex.",
   strength_too_low: "A unit can attack only a unit whose Strength is lower than its own.",
   invalid_choice:
-    "That is not one of the choices open: answer a choice of yours that waits first; scouting turns up a hex next to the unit, then one next to that hex, and the unit moves only onto a hex it turned up; an escape takes one of the offered paths; recovering needs a hex with an exhaustion counter; and a trade is with another tribe in the match.",
+    "That is not one of the choices open: answer a choice of yours that waits first; scouting turns up a hex next to the unit, then one next to that hex, and the unit moves only onto a hex it turned up; an escape takes one of the offered paths; recovering needs a hex with an exhaustion counter; a trade is with another tribe in the match, for resources your tribe's techs give in trade, each once; a discovery names 2 different techs, or the only one left, with one printed option for each Choose one tech; an ability, purchase or later choice is for a tech of your tribe whose ability, purchase or Gathering is in effect, with one of its printed gains when it offers a choice; a tap ability taps a unit of the kind its tech names; and Gathering copies one of the techs it offers.",
   box_marked:
     "That experience box is marked until the marks are cleared, and clearing them needs a marked box.",
   pool_full: "Your pool is full. Choose a resource your tribe holds to give up and make room.",
+  card_not_available:
+    "That card cannot be taken: a card is taken from the card row, and stolen only from another tribe while none of its techs is discovered.",
+  holding_places_full: "All of your tribe's holding places hold cards that are not complete.",
+  tech_not_held: "That tech is not one still to discover on a card your tribe holds.",
+  nothing_to_master:
+    "That needs no mastering now: a Master tech is mastered once it is discovered, twice only when it says so; a card with no Master tech once all 3 of its techs are discovered; and an age once your tribe has reached it, once each.",
 };

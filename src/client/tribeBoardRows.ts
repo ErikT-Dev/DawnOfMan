@@ -44,6 +44,8 @@ export function tribeBoardRows(tribe: TribeView): ReadonlyArray<BoardRow> {
     ["Craft", String(tribe.craft)],
     ["Exhaustion counters", `${String(tribe.exhaustionCounters)} in supply`],
     ["Age", String(tribe.age)],
+    ["Mastered ages", listOrNone(tribe.masteredAges, "None")],
+    ["Holding places", `${String(tribe.cards.length)} of ${String(tribe.holdingPlaces)} used`],
     ["Home terrain", tribe.homeTerrain ?? "Not chosen"],
     ["Unlocked", listOrNone(tribe.unlocked, "Nothing yet")],
   ];

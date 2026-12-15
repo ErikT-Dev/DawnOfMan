@@ -1,7 +1,10 @@
+import type { HeldCard } from "../shared/HeldCard";
 import type { ResourcePool } from "../shared/ResourcePool";
 import type { Upgrades } from "../shared/Upgrades";
 import { actionCountOf } from "./actionCountOf";
 import { ageOfCompleteCards } from "./ageOfCompleteCards";
+import { cardTechsOf } from "../shared/cardTechsOf";
+import { masteringsOf } from "../shared/masteringsOf";
 import { fullResourcePool } from "./fullResourcePool";
 import type { GivenTribe } from "./GivenTribe";
 import type { Tribe } from "./Tribe";
@@ -30,11 +33,29 @@ function resourcesFrom(given: GivenTribe, fallback: ResourcePool): ResourcePool 
   return given.resources === undefined ? fallback : fullResourcePool(given.resources);
 }
 
+function completeCardFromGiven(card: number): HeldCard {
+  const techs = cardTechsOf(card);
+  return {
+    card,
+    discovered: techs.map(({ name }) => name),
+    mastered: techs.filter((tech) => masteringsOf(tech, undefined) > 0).map(({ name }) => name),
+    chosen: {},
+  };
+}
+
 export function tribeFromGiven(start: Tribe, givenTribe: GivenTribe, isMapGiven: boolean): Tribe {
   const { complete, ...given } = givenTribe;
   const units = unitsFrom(given, isMapGiven ? [] : start.units);
   const upgrades = upgradesFrom(given, start.upgrades);
-  const actionCount = actionCountOf({ units, upgrades });
+  const cards = given.cards ?? start.cards;
+  const completeCards = complete === undefined ? start.complete : complete.map(completeCardFromGiven);
+  const actionCount = actionCountOf({
+    units,
+    upgrades,
+    cards,
+    complete: completeCards,
+    purchases: start.purchases,
+  });
   const strength = given.strength ?? start.strength;
   return {
     ...start,
@@ -46,6 +67,8 @@ export function tribeFromGiven(start: Tribe, givenTribe: GivenTribe, isMapGiven:
     action: given.action ?? actionCount,
     strength,
     strengthInEffect: strength,
+    cards,
+    complete: completeCards,
     age: complete === undefined ? (given.age ?? start.age) : ageOfCompleteCards(complete),
     boxTenUses: given.markedBoxes?.includes(BOX_TEN) === true ? 1 : start.boxTenUses,
   };

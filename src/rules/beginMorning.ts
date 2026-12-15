@@ -1,17 +1,37 @@
+import { resourceLimitOf } from "./resourceLimitOf";
+import type { HexEffect } from "../shared/HexEffect";
 import type { WaitingChoice } from "../shared/WaitingChoice";
 import { actionCountOf } from "./actionCountOf";
+import { gainHexEffects } from "./gainHexEffects";
 import { gainResource } from "./gainResource";
 import type { GameState } from "./GameState";
 import { influenceCountOf } from "./influenceCountOf";
 import { resourcesHeldCount } from "./resourcesHeldCount";
 import { seasonOf } from "./seasonOf";
+import { purchasedRewardsOf } from "./purchasedRewardsOf";
+import { techEffectsOf } from "./techEffectsOf";
 import type { Tribe } from "./Tribe";
+
+function leaderlessGainsOf(tribe: Tribe): ReadonlyArray<HexEffect> {
+  if (tribe.units.some((unit) => unit.kind === "Leader")) {
+    return [];
+  }
+  return techEffectsOf(tribe).flatMap((effect) => (effect.kind === "no_leader_gain" ? [effect.gain] : []));
+}
+
+function withMorningTechGains(tribe: Tribe): Tribe {
+  const purchasedGains = purchasedRewardsOf(tribe).flatMap((reward) =>
+    reward.kind === "morning_gain" ? [reward.gain] : [],
+  );
+  const gained = gainHexEffects(tribe, [...leaderlessGainsOf(tribe), ...purchasedGains], undefined);
+  return gained.ok ? gained.value : tribe;
+}
 
 function refilled(tribe: Tribe, tribes: ReadonlyArray<Tribe>): Tribe {
   const actionCount = actionCountOf(tribe);
   const influenceCount = influenceCountOf(tribe, tribes);
   return {
-    ...tribe,
+    ...withMorningTechGains(tribe),
     actionCount,
     action: actionCount,
     influenceCount,
@@ -22,7 +42,7 @@ function refilled(tribe: Tribe, tribes: ReadonlyArray<Tribe>): Tribe {
 }
 
 function isIdeaMeetingFullPool(tribe: Tribe): boolean {
-  return tribe.resources.Idea === 0 && resourcesHeldCount(tribe.resources) >= tribe.resourceLimit;
+  return tribe.resources.Idea === 0 && resourcesHeldCount(tribe.resources) >= resourceLimitOf(tribe);
 }
 
 function withSummerIdea(state: GameState, tribe: Tribe): GameState {

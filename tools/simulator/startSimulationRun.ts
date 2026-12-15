@@ -8,6 +8,7 @@ import { createMemoryRoomStorage } from "./createMemoryRoomStorage.ts";
 import type { SimulationOptions } from "./SimulationOptions.ts";
 import type { SimulationRun } from "./SimulationRun.ts";
 import { startStateFor } from "./startStateFor.ts";
+import { NO_CARD_TALLY } from "./NO_CARD_TALLY.ts";
 
 function tokenOfPlayer(seed: number, index: number): string {
   return `simulated-token-${String(seed)}-${String(index)}`;
@@ -38,6 +39,7 @@ export function startSimulationRun(options: SimulationOptions): SimulationRun {
     memory: { room, actionCount: 0 },
     rejected: 0,
     tally: { attacks: 0, escapes: 0, trades: 0 },
+    cardTally: NO_CARD_TALLY,
     mostRowsWritten: 0,
     largestStateRowBytes: storage.stateRowBytes(),
   };

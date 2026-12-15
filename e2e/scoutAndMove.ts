@@ -10,6 +10,7 @@ const FACE_DOWN_AT = /^Face-down hex (?<q>-?\d+),(?<r>-?\d+)$/u;
 
 type ScoutedMove = {
   readonly turnedUp: ReadonlyArray<HexKey>;
+  readonly movedFrom: string;
   readonly movedTo: string;
 };
 
@@ -103,7 +104,9 @@ async function tryScout(page: Page, choice: ScoutChoice): Promise<ScoutOutcome> 
     return { kind: "rejected" };
   }
   const turnedUp = [first, ...(second === null ? [] : [second])].map(hexKeyOf);
-  return { kind: "moved", scouted: { turnedUp, movedTo: await movedUnitHex(page, before) } };
+  const movedFrom = UNIT_ON.exec(choice.unit)?.groups?.["hex"] ?? "";
+  const movedTo = await movedUnitHex(page, before);
+  return { kind: "moved", scouted: { turnedUp, movedFrom, movedTo } };
 }
 
 export async function scoutAndMove(page: Page): Promise<ScoutedMove> {

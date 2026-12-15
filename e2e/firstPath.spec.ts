@@ -18,8 +18,6 @@ import { WorkerTraffic } from "./WorkerTraffic";
 const FRIEND_JOINS_AFTER_MS = 15_000;
 const PLAYERS_IN_ROOM = 2;
 const SESSION_TOKEN_KEY = "dawn-of-man.session-token";
-const LANDS_NO_UNIT_ENTERS = /Sea|Mountain Belt/u;
-const OCCUPIED = /Human$/u;
 
 type Player = {
   readonly page: Page;
@@ -55,20 +53,12 @@ async function sessionToken(page: Page): Promise<string> {
   return token ?? "";
 }
 
-async function enterNeighbour(page: Page): Promise<string> {
-  const names = await page
-    .getByRole("list", { name: "Move to" })
-    .getByRole("button")
-    .allInnerTexts();
-  const target = names.find((name) => !LANDS_NO_UNIT_ENTERS.test(name) && !OCCUPIED.test(name));
-  expect(target).toBeDefined();
-  await page.getByRole("button", { name: target ?? "", exact: true }).click();
-  return target ?? "";
-}
-
-async function moveAgainAndSeeItRejected(page: Page, at: string): Promise<void> {
+async function moveBackAndSeeItRejected(page: Page, from: string, at: string): Promise<void> {
   await page.getByRole("button", { name: `Human on ${at}`, exact: true }).click();
-  await enterNeighbour(page);
+  await page
+    .getByRole("list", { name: "Move to" })
+    .getByRole("button", { name: from, exact: true })
+    .click();
   await expect(page.getByRole("alert")).toHaveText(REASON_TEXTS.no_move_left);
   await page.getByRole("button", { name: "Dismiss" }).click();
   await expect(page.getByRole("alert")).toHaveCount(0);
@@ -170,7 +160,7 @@ test("two players play the first path through refresh and room restart", async (
   const movedTo =
     await test.step("the first player scouts, moves onto a turned-up hex and a second move is rejected", async () => {
       const scouted = await scoutAndMove(firstToPlay.page);
-      await moveAgainAndSeeItRejected(firstToPlay.page, scouted.movedTo);
+      await moveBackAndSeeItRejected(firstToPlay.page, scouted.movedFrom, scouted.movedTo);
       await expect.poll(() => areFaceUp(secondToPlay.traffic, scouted.turnedUp)).toBe(true);
       await screenshot(secondToPlay.page, testInfo, "game-other-player");
       return scouted.movedTo;

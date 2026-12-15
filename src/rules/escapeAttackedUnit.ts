@@ -1,5 +1,6 @@
 import type { AttackAwaitingEscape } from "./AttackAwaitingEscape";
 import { escapeLineAway } from "./escapeLineAway";
+import { escapeTechsOf } from "./escapeTechsOf";
 import { escapeUnitTo } from "./escapeUnitTo";
 import { finishAttack } from "./finishAttack";
 import { freeEscapePaths } from "./freeEscapePaths";
@@ -15,7 +16,8 @@ export function escapeAttackedUnit(state: GameState, awaiting: AttackAwaitingEsc
     throw new Error(`seat ${String(seat)} has no tribe`);
   }
   const lineAway = escapeLineAway(attackerAt, at);
-  if (isEscapePathFree(state, tribe, at, lineAway)) {
+  const { canChooseDirection, hasExtraHex } = escapeTechsOf(tribe);
+  if (!canChooseDirection && !hasExtraHex && isEscapePathFree(state, tribe, at, lineAway)) {
     return finishAttack(escapeUnitTo(state, seat, at, lineAway[1]), awaiting);
   }
   const paths = freeEscapePaths(state, tribe, at, attackerAt);

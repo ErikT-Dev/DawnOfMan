@@ -1,13 +1,22 @@
 import * as v from "valibot";
+import { ABILITY_VIEW_SCHEMA } from "./ABILITY_VIEW_SCHEMA";
 import { EXPERIENCE_BOXES } from "./EXPERIENCE_BOXES";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "./LAND_TYPES";
 import { LOCKED_PARTS } from "./LOCKED_PARTS";
+import { MASTER_TARGET_SCHEMA } from "./MASTER_TARGET_SCHEMA";
+import { RESOURCES } from "./RESOURCES";
 import { SEATS } from "./SEATS";
 import { UNIT_KINDS } from "./UNIT_KINDS";
 
 const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
 const LEVEL_SCHEMA = v.pipe(v.number(), v.integer());
+const HELD_CARD_SCHEMA = v.object({
+  card: COUNT_SCHEMA,
+  discovered: v.array(v.string()),
+  mastered: v.array(v.string()),
+  chosen: v.record(v.string(), v.string()),
+});
 
 export const TRIBE_VIEW_ENTRIES = {
   seat: v.picklist(SEATS),
@@ -51,7 +60,15 @@ export const TRIBE_VIEW_ENTRIES = {
   victoryPoints: COUNT_SCHEMA,
   age: COUNT_SCHEMA,
   homeTerrain: v.nullable(v.picklist(LAND_TYPES)),
-  cards: v.array(v.object({ card: COUNT_SCHEMA, discovered: v.array(v.string()) })),
+  cards: v.array(HELD_CARD_SCHEMA),
+  complete: v.array(HELD_CARD_SCHEMA),
+  masteredAges: v.array(COUNT_SCHEMA),
+  holdingPlaces: COUNT_SCHEMA,
   unlocked: v.array(v.picklist(LOCKED_PARTS)),
   tradedWith: v.array(v.picklist(SEATS)),
+  abilitiesUsed: v.array(v.string()),
+  purchases: v.array(v.string()),
+  abilities: v.array(ABILITY_VIEW_SCHEMA),
+  tradeResources: v.array(v.picklist(RESOURCES)),
+  masterTargets: v.array(MASTER_TARGET_SCHEMA),
 };

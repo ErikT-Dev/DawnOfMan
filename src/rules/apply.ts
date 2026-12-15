@@ -1,5 +1,7 @@
 import type { AtOnlyIntentType } from "../shared/AtOnlyIntentType";
+import type { CardIntentType } from "../shared/CardIntentType";
 import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
+import { isCardIntent } from "../shared/isCardIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import type { WaitingChoice } from "../shared/WaitingChoice";
@@ -7,22 +9,30 @@ import { answerEscape } from "./answerEscape";
 import { answerLoseUnit } from "./answerLoseUnit";
 import { answerMakeRoom } from "./answerMakeRoom";
 import { attackUnit } from "./attackUnit";
+import { chooseLater } from "./chooseLater";
 import { clearMarks } from "./clearMarks";
 import { createHuman } from "./createHuman";
+import { discoverTechs } from "./discoverTechs";
 import { endTurn } from "./endTurn";
 import { exhaustHex } from "./exhaustHex";
 import type { GameAction } from "./GameAction";
 import { forageHex } from "./forageHex";
 import type { GameState } from "./GameState";
 import { huntOnHex } from "./huntOnHex";
+import { masterTarget } from "./masterTarget";
 import { moveUnit } from "./moveUnit";
+import { payForTech } from "./payForTech";
 import { recoverHex } from "./recoverHex";
 import { scoutHexes } from "./scoutHexes";
 import { shareUnlockedPartsOfMeetingTribes } from "./shareUnlockedPartsOfMeetingTribes";
 import { spendExperience } from "./spendExperience";
+import { stealCard } from "./stealCard";
+import { takeCard } from "./takeCard";
 import { tradeWithTribe } from "./tradeWithTribe";
 import { trainUnit } from "./trainUnit";
 import { turnInfluenceIntoCraft } from "./turnInfluenceIntoCraft";
+import { useAbility } from "./useAbility";
+import { withStrengthOfNewTechs } from "./withStrengthOfNewTechs";
 
 function applyWhileChoiceWaits(
   state: GameState,
@@ -76,9 +86,42 @@ function applyAtOnlyAction(
   }
 }
 
+function cardActionResult(
+  state: GameState,
+  action: Extract<GameAction, { readonly type: CardIntentType }>,
+): Result<GameState, ReasonCode> {
+  switch (action.type) {
+    case "take_card":
+      return takeCard(state, action);
+    case "steal_card":
+      return stealCard(state, action);
+    case "discover":
+      return discoverTechs(state, action);
+    case "master":
+      return masterTarget(state, action);
+    case "use_ability":
+      return useAbility(state, action);
+    case "pay":
+      return payForTech(state, action);
+    case "choose_later":
+      return chooseLater(state, action);
+  }
+}
+
+function applyCardAction(
+  state: GameState,
+  action: Extract<GameAction, { readonly type: CardIntentType }>,
+): Result<GameState, ReasonCode> {
+  const applied = cardActionResult(state, action);
+  return applied.ok ? { ok: true, value: withStrengthOfNewTechs(state, applied.value) } : applied;
+}
+
 function applyAction(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
   if (isAtOnlyIntent(action)) {
     return applyAtOnlyAction(state, action);
+  }
+  if (isCardIntent(action)) {
+    return applyCardAction(state, action);
   }
   if (isChoiceAnswer(action)) {
     return { ok: false, error: "invalid_choice" };

@@ -1,19 +1,17 @@
+import type { Seat } from "../shared/Seat";
 import type { WaitingChoice } from "../shared/WaitingChoice";
-import { ATTACK_EXPERIENCE } from "./ATTACK_EXPERIENCE";
 import type { AttackAwaitingEscape } from "./AttackAwaitingEscape";
 import { forageHexForTribe } from "./forageHexForTribe";
-import { gainExperience } from "./gainExperience";
+import { gainAttackBonuses } from "./gainAttackBonuses";
 import type { GameState } from "./GameState";
 import { moveAttacker } from "./moveAttacker";
 import { tapUnit } from "./tapUnit";
 import { updateTribe } from "./updateTribe";
 
-function unitLossOfAttacked(state: GameState, awaiting: AttackAwaitingEscape): WaitingChoice | null {
-  const attacked = state.tribes.find((tribe) => tribe.seat === awaiting.attackedSeat);
-  const hasUnitToLose = attacked !== undefined && attacked.units.length > 1;
-  return awaiting.isUnitLossDue && hasUnitToLose
-    ? { kind: "lose_unit", by: awaiting.attackedSeat }
-    : null;
+function unitLossOf(state: GameState, seat: Seat, isDue: boolean): WaitingChoice | null {
+  const tribe = state.tribes.find((candidate) => candidate.seat === seat);
+  const hasUnitToLose = tribe !== undefined && tribe.units.length > 1;
+  return isDue && hasUnitToLose ? { kind: "lose_unit", by: seat } : null;
 }
 
 export function finishAttack(state: GameState, awaiting: AttackAwaitingEscape): GameState {
@@ -24,11 +22,13 @@ export function finishAttack(state: GameState, awaiting: AttackAwaitingEscape): 
   );
   const foraged = forageHexForTribe(moved, attack.by, attack.to, attack.makeRoom);
   const attacked = updateTribe(foraged.ok ? foraged.value : moved, attack.by, (tribe) =>
-    gainExperience(tapUnit(tribe, attack.to), ATTACK_EXPERIENCE),
+    gainAttackBonuses(tapUnit(tribe, attack.to)),
   );
-  const choicesDue = [unitLossOfAttacked(attacked, awaiting), attacked.waitingChoice].filter(
-    (choice) => choice !== null,
-  );
+  const choicesDue = [
+    unitLossOf(attacked, awaiting.attackedSeat, awaiting.isUnitLossDue),
+    unitLossOf(attacked, attack.by, awaiting.isAttackerUnitLossDue),
+    attacked.waitingChoice,
+  ].filter((choice) => choice !== null);
   const [firstChoice = null, ...laterChoices] = choicesDue;
   return {
     ...attacked,

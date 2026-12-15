@@ -1,7 +1,7 @@
 import type { EventCard } from "../shared/EventCard";
 import { CARD_ROW_SIZE } from "./CARD_ROW_SIZE";
 import type { DealtCards } from "./DealtCards";
-import { DISCOVERY_DECKS } from "./DISCOVERY_DECKS";
+import { DISCOVERY_DECKS } from "../shared/DISCOVERY_DECKS";
 import type { GivenMatch } from "./GivenMatch";
 import type { Tribe } from "./Tribe";
 
@@ -9,11 +9,21 @@ function checkHeldCards(tribes: ReadonlyArray<Tribe>): void {
   tribes.forEach((tribe) => {
     tribe.cards.forEach(({ card, discovered }) => {
       const data = DISCOVERY_DECKS.flat().find((candidate) => candidate.card === card);
-      const unknownTech = discovered.find((tech) => !(data?.techs.includes(tech) ?? false));
+      const unknownTech = discovered.find((tech) => !(data?.techs.some(({ name }) => name === tech) ?? false));
       if (data === undefined || unknownTech !== undefined) {
         throw new Error(`card ${String(card)} is not in data/cards.yaml with ${String(unknownTech)}`);
       }
     });
+  });
+}
+
+function checkGivenDecks(decks: GivenMatch["decks"]): void {
+  Object.entries(decks ?? {}).forEach(([age, cards]) => {
+    const ageCards = DISCOVERY_DECKS[Number(age)] ?? [];
+    const misplaced = cards?.find((card) => !ageCards.some((candidate) => candidate.card === card));
+    if (misplaced !== undefined) {
+      throw new Error(`card ${String(misplaced)} is not an age ${age} card`);
+    }
   });
 }
 
@@ -53,16 +63,21 @@ export function cardsFromGiven(
   tribes: ReadonlyArray<Tribe>,
 ): DealtCards {
   checkHeldCards(tribes);
+  checkGivenDecks(given.decks);
+  const givenDecks = given.decks ?? {};
   const placed = [
     ...(given.cardRow ?? []),
     ...(given.discards ?? []),
     ...tribes.flatMap((tribe) => tribe.cards.map(({ card }) => card)),
+    ...Object.values(givenDecks).flatMap((cards) => cards ?? []),
   ];
   checkPlacedOnce(placed);
-  const decks = start.decks.map((deck, age) =>
-    [...(age === start.deckInPlay ? start.cardRow : []), ...deck].filter(
-      (card) => !placed.includes(card),
-    ),
+  const decks = start.decks.map(
+    (deck, age) =>
+      givenDecks[String(age)] ??
+      [...(age === start.deckInPlay ? start.cardRow : []), ...deck].filter(
+        (card) => !placed.includes(card),
+      ),
   );
   const cardRow = given.cardRow ?? (decks[start.deckInPlay] ?? []).slice(0, CARD_ROW_SIZE);
   const dealtFromDeck = given.cardRow === undefined ? cardRow.length : 0;
@@ -71,7 +86,7 @@ export function cardsFromGiven(
     cardRow,
     deckInPlay: start.deckInPlay,
     discards: given.discards ?? start.discards,
-    cardsTaken: start.cardsTaken,
+    cardsTaken: given.cardsTaken ?? start.cardsTaken,
     ...eventsFromGiven(start, given),
   };
 }

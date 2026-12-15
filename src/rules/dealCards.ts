@@ -1,7 +1,7 @@
 import { EVENT_CARDS } from "../shared/EVENT_CARDS";
 import { CARD_ROW_SIZE } from "./CARD_ROW_SIZE";
 import type { DealtCards } from "./DealtCards";
-import { DISCOVERY_DECKS } from "./DISCOVERY_DECKS";
+import { DISCOVERY_DECKS } from "../shared/DISCOVERY_DECKS";
 import { EVENT_SPOTS } from "./EVENT_SPOTS";
 import type { Rng } from "./Rng";
 import { shuffled } from "./shuffled";

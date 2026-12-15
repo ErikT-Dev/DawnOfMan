@@ -8,6 +8,31 @@ describe("the logged action schema", () => {
     expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
   });
 
+  it("reads a logged steal that made room for its gain", () => {
+    const action = { type: "steal_card", card: 5, makeRoom: "Production", by: 2 };
+    expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
+  });
+
+  it("reads a logged discovery with its choice", () => {
+    const action = {
+      type: "discover",
+      techs: ["Shamanism", "Psychedelics"],
+      choices: { Shamanism: "Culture +1 Culture" },
+      by: 1,
+    };
+    expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
+  });
+
+  it("reads a logged mastering of an age", () => {
+    const action = { type: "master", target: { kind: "age", age: 1 }, by: 1 };
+    expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
+  });
+
+  it("reads a logged use of an ability that taps a unit", () => {
+    const action = { type: "use_ability", tech: "Wide Diet", unit: "0,0", by: 1 };
+    expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
+  });
+
   it("reads a logged escape", () => {
     const action = { type: "escape", path: ["2,0", "3,0"], by: 2 };
     expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);

@@ -38,12 +38,15 @@ const TRIBE_FIELD_NAMES: Readonly<Record<string, string>> = {
   marked_boxes: "markedBoxes",
   home_terrain: "homeTerrain",
   traded_with: "tradedWith",
+  unspent_influence: "unspentInfluence",
+  mastered_ages: "masteredAges",
 };
 
 const GIVEN_TRIBE_FIELDS_SCHEMA = v.object({
   units: v.exactOptional(v.array(GIVEN_UNIT_SCHEMA)),
   action: OPTIONAL_COUNT,
   influence: OPTIONAL_COUNT,
+  unspentInfluence: OPTIONAL_COUNT,
   food: OPTIONAL_COUNT,
   foodLimit: OPTIONAL_COUNT,
   health: OPTIONAL_COUNT,
@@ -59,13 +62,19 @@ const GIVEN_TRIBE_FIELDS_SCHEMA = v.object({
   homeTerrain: v.exactOptional(v.picklist(LAND_TYPES)),
   cards: v.exactOptional(
     v.array(
-      v.object({ card: v.pipe(COUNT_SCHEMA, v.minValue(1)), discovered: v.array(v.string()) }),
+      v.object({
+        card: v.pipe(COUNT_SCHEMA, v.minValue(1)),
+        discovered: v.optional(v.array(v.string()), []),
+        mastered: v.optional(v.array(v.string()), []),
+        chosen: v.optional(v.record(v.string(), v.string()), {}),
+      }),
     ),
   ),
   complete: v.exactOptional(v.array(v.pipe(COUNT_SCHEMA, v.minValue(1)))),
   unlocked: v.exactOptional(v.array(v.picklist(LOCKED_PARTS))),
   upgrades: v.exactOptional(v.record(v.picklist(UPGRADE_KINDS), COUNT_SCHEMA)),
   tradedWith: v.exactOptional(v.array(v.picklist(SEATS))),
+  masteredAges: v.exactOptional(v.array(COUNT_SCHEMA)),
 });
 
 const GIVEN_TRIBE_SCHEMA = v.pipe(
@@ -106,11 +115,16 @@ export const GIVEN_MATCH_SCHEMA: v.GenericSchema<unknown, GivenMatch> = v.pipe(
     hexes: v.exactOptional(v.array(GIVEN_HEX_SCHEMA)),
     tribes: v.exactOptional(v.record(SEAT_KEY_SCHEMA, GIVEN_TRIBE_SCHEMA)),
     card_row: CARD_LIST_SCHEMA,
+    decks: v.exactOptional(
+      v.record(v.picklist(["0", "1", "2", "3", "4", "5", "6"]), v.array(v.pipe(COUNT_SCHEMA, v.minValue(1)))),
+    ),
+    cards_taken: OPTIONAL_COUNT,
     discards: CARD_LIST_SCHEMA,
     events: v.exactOptional(v.array(v.picklist(EVENT_CARDS))),
   }),
-  v.transform(({ card_row: cardRow, ...match }) => ({
+  v.transform(({ card_row: cardRow, cards_taken: cardsTaken, ...match }) => ({
     ...match,
     ...(cardRow === undefined ? {} : { cardRow }),
+    ...(cardsTaken === undefined ? {} : { cardsTaken }),
   })),
 );

@@ -86,7 +86,7 @@ it by hand.
 | TB1.2 | tribe (3), turns (5) | Covered |
 | TB1.3 | scoring (1), turns (1) | Covered |
 | TB1.4 | techs (1), traditions (1) | Covered |
-| TB2.1 | foraging (1) | Covered |
+| TB2.1 | foraging (1), techs (1) | Covered |
 | TB2.2 | turns (1) | Covered |
 | TB2.3 | traditions (2) | Covered |
 | TB3.1 | traditions (1) | Covered |
@@ -158,10 +158,10 @@ it by hand.
 | W3.2 | foraging (3) | Covered |
 | W3.3 | foraging (4) | Covered |
 | W3.4 | foraging (1) | Covered |
-| W4.1 | actions (1), foraging (7), settlement-techs (1), traditions (1) | Covered |
+| W4.1 | actions (1), foraging (7), settlement-techs (1), techs (1), traditions (1) | Covered |
 | W4.2 | foraging (2), settlements (1) | Covered |
 | W4.3 | settlements (2) | Covered |
-| W4.4 | actions (1), foraging (5), traditions (1) | Covered |
+| W4.4 | actions (1), foraging (5), techs (1), traditions (1) | Covered |
 
 ## Combat and hunting
 
@@ -173,9 +173,9 @@ it by hand.
 | C2.2 | combat (2) | Covered |
 | C2.3 | combat (1), settlements (1) | Covered |
 | C2.4 | actions (1), combat (2) | Covered |
-| C2.5 | combat (1) | Covered |
+| C2.5 | combat (1), techs (1) | Covered |
 | C2.6 | combat (3), settlements (1) | Covered |
-| C2.7 | combat (1), settlement-techs (1) | Covered |
+| C2.7 | combat (1), settlement-techs (1), techs (1) | Covered |
 | C3.1 | combat (1), meeting (1) | Covered |
 | C3.2 | combat (4) | Covered |
 | C3.3 | combat (2) | Covered |
@@ -195,7 +195,7 @@ it by hand.
 |---|---|---|
 | TR1.1 | trade (2) | Covered |
 | TR1.2 | trade (3) | Covered |
-| TR1.3 | events (1), traditions (1) | Covered |
+| TR1.3 | events (1), techs (1), traditions (1) | Covered |
 | TR1.4 | actions (1), trade (5) | Covered |
 | TR1.5 | actions (1), techs (2), trade (2) | Covered |
 | TR1.6 | trade (1) | Covered |
@@ -238,13 +238,13 @@ it by hand.
 | D7.2 | settlement-techs (3), techs (5) | Covered |
 | D7.3 | discovery (2), settlement-techs (1) | Covered |
 | D7.4 | techs (3) | Covered |
-| D7.5 | ages (1), discovery (3), techs (1) | Covered |
+| D7.5 | ages (1), discovery (3), techs (2) | Covered |
 | D7.6 | techs (2) | Covered |
 | D7.7 | techs (2) | Covered |
 | D7.8 | settlement-techs (1) | Covered |
 | D7.9 | techs (2) | Covered |
 | D7.10 | techs (1) | Covered |
-| D7.11 | techs (1) | Covered |
+| D7.11 | techs (2) | Covered |
 | D7.12 | techs (1) | Covered |
 | D7.13 | techs (1) | Covered |
 | D7.14 | techs (2) | Covered |
@@ -256,15 +256,16 @@ it by hand.
 | D7.20 | techs (3) | Covered |
 | D7.21 | techs (2) | Covered |
 | D7.22 | techs (3) | Covered |
-| D7.23 | techs (2) | Covered |
+| D7.23 | techs (3) | Covered |
 | D7.24 | techs (2) | Covered |
 | D7.25 | settlement-techs (4) | Covered |
 | D7.26 | techs (5) | Covered |
 | D7.27 | techs (5) | Covered |
 | D7.28 | settlement-techs (3) | Covered |
-| D7.29 | settlement-techs (2) | Covered |
+| D7.29 | settlement-techs (2), techs (1) | Covered |
 | D7.30 | settlement-techs (2) | Covered |
 | D7.31 | techs (1) | Covered |
+| D7.32 | techs (12) | Covered |
 
 ## Actions
 
@@ -276,7 +277,7 @@ it by hand.
 | A1.4 | actions (14), combat (1), discovery (3), foraging (1), settlements (6), trade (1), traditions (2), units (1) | Covered |
 | A1.5 | ages (1), combat (2), discovery (3), foraging (2), moving (1), scouting (1), settlement-techs (1), settlements (2), trade (1), traditions (3), tribe (1), turns (1), units (1) | Covered |
 | A2.1 | ages (2), discovery (3) | Covered |
-| A2.2 | actions (1), ages (2), discovery (2) | Covered |
+| A2.2 | actions (1), ages (2), discovery (2), techs (1) | Covered |
 | A2.3 | ages (7) | Covered |
 
 ## Settlements and domestication
@@ -511,8 +512,8 @@ it by hand.
 
 ## Summary
 
-- Rules: 389
-- Scenarios: 782
+- Rules: 390
+- Scenarios: 794
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none

@@ -1,5 +1,7 @@
 import { AT_ONLY_INTENT_TYPES } from "../../src/shared/AT_ONLY_INTENT_TYPES.ts";
 import type { AtOnlyIntentType } from "../../src/shared/AtOnlyIntentType.ts";
+import { CARD_INTENT_TYPES } from "../../src/shared/CARD_INTENT_TYPES.ts";
+import type { CardIntentType } from "../../src/shared/CardIntentType.ts";
 import { PROTOCOL_VERSION } from "../../src/shared/PROTOCOL_VERSION.ts";
 import { TYPE_ONLY_INTENT_TYPES } from "../../src/shared/TYPE_ONLY_INTENT_TYPES.ts";
 import type { TypeOnlyIntentType } from "../../src/shared/TypeOnlyIntentType.ts";
@@ -20,12 +22,41 @@ function isTypeOnlyStep(action: GameStep["action"]): action is TypeOnlyIntentTyp
   return TYPE_ONLY_INTENT_TYPES.some((type) => type === action);
 }
 
+function isCardStep(action: GameStep["action"]): action is CardIntentType {
+  return CARD_INTENT_TYPES.some((type) => type === action);
+}
+
 function isChoiceStep(action: GameStep["action"]): action is "make_room" | "escape" {
   return action === "make_room" || action === "escape";
 }
 
 function choiceFieldsOf(step: GameStep): Readonly<Record<string, unknown>> {
   return step.action === "escape" ? { path: step.path } : { makeRoom: step.make_room };
+}
+
+function masterTargetOf(step: GameStep): Readonly<Record<string, unknown>> {
+  if (step.tech !== undefined) {
+    return { kind: "tech", tech: step.tech };
+  }
+  return step.age === undefined ? { kind: "card", card: step.card } : { kind: "age", age: step.age };
+}
+
+function cardFieldsOf(step: GameStep, action: CardIntentType): Readonly<Record<string, unknown>> {
+  switch (action) {
+    case "master":
+      return { target: masterTargetOf(step) };
+    case "discover":
+      return { techs: step.techs, choices: step.choices };
+    case "use_ability":
+      return { tech: step.tech, unit: step.unit, choice: step.choice, makeRoom: step.make_room };
+    case "pay":
+      return { tech: step.tech };
+    case "choose_later":
+      return { tech: step.tech, choice: step.choice };
+    case "take_card":
+    case "steal_card":
+      return { card: step.card, makeRoom: step.make_room };
+  }
 }
 
 function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<string, unknown>> {
@@ -38,6 +69,9 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
   }
   if (isTypeOnlyStep(action)) {
     return envelope;
+  }
+  if (isCardStep(action)) {
+    return { ...envelope, ...cardFieldsOf(step, action) };
   }
   if (isChoiceStep(action)) {
     return { ...envelope, ...choiceFieldsOf(step) };
@@ -52,7 +86,13 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
     case "attack":
       return { ...envelope, from: step.from, to: step.to, makeRoom: step.make_room };
     case "trade":
-      return { ...envelope, with: step.with, gain: step.gain };
+      return {
+        ...envelope,
+        with: step.with,
+        gain: step.gain,
+        resources: step.resources,
+        makeRoom: step.make_room,
+      };
     case "forage":
       return { ...envelope, at: step.at, makeRoom: step.make_room };
     case "spend_experience":

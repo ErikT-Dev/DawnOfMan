@@ -2330,3 +2330,601 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      `HARNESS:` commit (WF-05). No change to the code, the scenarios or the protocol. Options: a
      new reason code (a protocol change for one case).
 - **Where:** `harness/HARNESS.md` (Reason codes); phase 05 Progress, Finish, R6.
+
+## Q74. Settled at the start of phase 06
+
+- **From:** the starter of phase 06, reading the phase file, its scenarios (`discovery.yaml`,
+  `techs.yaml`, `ages.yaml`), the rules it covers and the 152 cards of
+  `harness/spec/data/cards.yaml` (2026-12-15).
+- **Questions and solutions:**
+  1. **The saved format and the view change.** The state gains what cards, techs and ages need
+     (each held card's mastered techs and chosen options, the tribe's mastered ages, the
+     abilities used this turn, the purchases made, Gathering's choice, the past-tense moves and
+     hunts of the turn, whether the tribe drew a card this turn), and the view shows what the
+     player may see of them, so `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` rise once in this
+     phase, to 5, in the first item that changes a shape (AR-09, AR-10). Rooms saved by phase 05
+     on the live site close themselves on load. **Hard to undo:** a change to the saved format.
+     Options: a migration of phase 05 saves (AR-09 needs none before version 1; the only live
+     rooms are test matches). Why: as Q54.1 and Q60.1.
+  2. **How many techs a discovery names** (D5.2). A `discover` names exactly 2 techs when the
+     player's held cards have 2 or more techs left to discover, and exactly 1 when they have 1.
+     Any other number, or the same tech twice, is `invalid_choice`; a tech not on a held card, or
+     already discovered, is `tech_not_held`. A "Choose one:" tech needs its option in `choices`,
+     one of the options printed (`invalid_choice` otherwise, the scenario). Options: allow 1
+     tech when 2 are left (D5.2 says 2). Why: D5.2's "or the only one left" is the only
+     exception it names.
+  3. **Mastering a card** (D6.1, A2). A card with no "Master:" tech can be mastered only once
+     all 3 of its techs are discovered; before that, and for a card with a "Master:" tech, it is
+     `nothing_to_master`. Options: master the card at any time. Why: whether a card has a
+     "Master:" tech is known only once its "Choose one:" techs are chosen (D6.3), at discovery.
+  4. **Mastering a tech on a complete card** (A2.3, D6.2). A card completes once each of its
+     techs is in effect, so a tech "can be mastered twice" or with "Master again:" completes its
+     card at its first mastering; its second mastering is still allowed after that, from the
+     complete card, which stays the player's. A tech whose chosen option is not a "Master:" one,
+     a tech not discovered, and a third mastering are `nothing_to_master`. Options: the card
+     waits for both masterings (A2.3 does not say the second is needed to be in effect).
+  5. **Mastering an age** (AG1.2, AG1.3). `master` with `age` takes an age from 1 to the tribe's
+     age that it has not mastered; age 0 unlocks nothing, so it and an age not reached are
+     `nothing_to_master` (the scenario).
+  6. **Gathering** (D7.26). A tech another player has is one of theirs that is in effect and
+     whose effect (or chosen option) reads exactly "<food type> +1 Food" for one of the 7 food
+     types of M1.4; the player must not already have that effect. When another player has one
+     at the discovery, the choice is made then, in `choices`, and leaving it out is
+     `invalid_choice`; when none has, the discovery needs no choice and the choice is made later
+     once with `choose_later`, at no cost: before any other player has one, or with a tech that
+     does not qualify, it is `invalid_choice`, and a second time `limit_reached`. Options: the
+     later choice also when one was offered at discovery (D7.26 gives the later choice only when
+     none was there).
+  7. **Drawing a card** (D7.27). Drawing from an empty deck in play is `card_not_available`; it
+     never brings the next age's deck into play (D2.3 does that only for a card taken from the
+     row). The draw counts as receiving a card (D2.5). After a draw, `trade` is `limit_reached`
+     for the rest of the turn, and a tribe that has traded this turn gets `limit_reached` for
+     the draw (the scenarios).
+  8. **Brackets** (D7.6). The first tech in effect with a text before the brackets gives that
+     effect; every further one with exactly the same text gives the bracket effect instead. So
+     the first boat tech (Raft, Logboat, Hide Boat) gives M4.4 and each further one +1 Food on
+     Waterbody hexes.
+  9. **Readings of effects the D7 rules do not spell out.** "Opportunity +1" in "Choose one: hex
+     exhaustion costs 0 Opportunity or Opportunity +1" is "Opportunity +1 Opportunity" (D7.1);
+     "hex exhaustion costs 0 Opportunity" makes the whole Opportunity cost of exhausting 0, the
+     counters' part included (W4); "hex recovery costs 0 Culture" removes recovery's Culture
+     cost; "Increase Food limit by 3" raises the Food limit by 3 (as D7.12, TB2.1); "Trade range
+     +N" adds N to the trade range (TR1.3); "[Leader] second move is free" makes the [Leader]'s
+     second move of the turn cost no Action (as D7.23); "Attack +X" gives X more on every attack
+     (D7.1), an Action spendable at once (D7.29); "Attacked enemy loses 1 Health more" adds 1 to
+     C2.5's Health loss; "Earn 1 extra experience from attack" adds 1 experience for every
+     attack; "When attacked the attacker receives -1 Health" takes 1 Health from the attacking
+     tribe at once (D7.11; TB3.3 at 0); "Every mastering +1 Morale" gives 1 Morale on every
+     mastering of a tech, card or age (A2); "Waterbody food hexes" are Waterbody hexes whose
+     forage type is Food. The builder of item 3.1 writes these readings into the spec as one new
+     rule, D7.32, before building them, in a `HARNESS:` commit, with a scenario in `techs.yaml`
+     for each reading as the item that builds it reaches it (WF-03, WF-05). Options: leave them
+     as readings in the code (WF-03 asks for the spec first).
+  10. **Escape techs** (C3.6). With a tech that lets the owner choose the direction (Planning)
+      or move an extra hex (Watch Tower), the escape always waits for the owner's `escape`
+      step, even when the straight line is free (the scenarios). With an extra-hex tech, a line
+      or a path may be 2 or 3 hexes, each a hex the unit could move onto; longer is
+      `invalid_choice`. Watch Tower's +1 Opportunity comes with every escape of the tribe's
+      units.
+  11. **Effects whose parts come in 07.** The texts that name settlements, villages, cities,
+      home terrain, domestication, "Every build" and "Every train" (D7.8, D7.17, D7.25,
+      D7.28 to D7.30, and the "connected to your home terrain", "once you have village/city"
+      and "Domestication range" texts) are read into known effects now and do nothing until 07
+      builds their parts. The exit criterion's test names them. The cards hold 212 different
+      tech texts, not 219: the exit criterion's count is corrected in the phase file. Options:
+      leave those texts unread until 07 (the test would then have to list them as unknown).
+  12. **Bots through the ages** (exit criterion of item 5). The simulator reports the cards
+      taken, techs discovered, cards completed and ages mastered over its matches, and the
+      highest age reached; a phase-end run fails when any of the four counts is 0. Options: no
+      new counts (the phase's goal could then fail unseen).
+- **Where:** phase 06 Progress items 1.1 to 5; `harness/spec/discovery.md` (D7.32, item 3.1),
+  `harness/HARNESS.md`, `src/rules/`, `src/shared/`, `src/server/`, `src/bots/`, `src/client/`,
+  `tools/harness/`, `tools/simulator/`.
+
+## Q75. Taking, holding and stealing cards (phase 06, item 1.1)
+
+- **From:** the builder of phase 06 item 1.1, reading D1 to D4, D2.5, A1.4, T5.9, Q74 and the
+  item's 15 scenarios (2026-12-15).
+- **Questions and solutions:**
+  1. **The order of the refusals.** `take_card` checks the card row (`card_not_available`), the
+     holding places (`holding_places_full`), then the Influence (`cannot_pay`); `steal_card`
+     checks that another tribe holds the card with no tech discovered (`card_not_available`,
+     also for a card of the player's own or one no tribe holds), then the holding places, then
+     the cost of 3 plus the owner's `unspentInfluence`. Options: the cost first (no scenario
+     tells them apart).
+  2. **The age 6 deck running out** (D2.3, D2.4). With no next age's deck, taking a card from
+     the row of an empty age 6 deck leaves the other cards in the row and refills nothing; the
+     game's end is 07's (D2.4). Options: discard the row (D2.3 names a next deck that does not
+     exist). Pinned by a unit test.
+  3. **Techs in effect, for now.** Until item 3.1's reader, a tech is in effect when it is
+     discovered on a held card and its effect does not start with "Master:"
+     (`techEffectsInEffectOf`); item 2 adds mastered techs and complete cards, item 3.1 the
+     chosen options. Holding places (D3.1) and the bonus "When you receive a discovery card"
+     (D2.5) read it. The bonus is a gain like a hex's (`gainHexEffect`, taken out of
+     `forageHexForTribe`), so a full pool works as elsewhere: `take_card` and `steal_card` take
+     `makeRoom` (HARNESS.md: every game step may carry `make_room`), and without it the gain
+     is lost (TB1.2).
+  4. **The view and the save** (Q74.1). Each tribe in the view carries `holdingPlaces`,
+     computed, not saved; `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` rise to 5 here.
+  5. **The game driver** (protected, WF-04): `given` `decks` (per age, top first, each card of
+     that age), `cards_taken` and tribe `unspent_influence`; a held card's `discovered` may be
+     left out (none); the steps `take_card` and `steal_card` (`card`, `make_room`); `then`
+     `card_row`, `discards` and tribe `holding_places`. Files: `GAME_DRIVER.ts`,
+     `GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`, `GAME_STEP_SCHEMA.ts`,
+     `clientMessageForStep.ts`, `startGameSession.ts`, `tribesForThen.ts`.
+- **Where:** `src/rules/takeCard.ts`, `stealCard.ts`, `cardRowAfterTaking.ts`,
+  `holdingPlacesOf.ts`, `receiveDiscoveryCard.ts`, `techEffectsInEffectOf.ts`,
+  `cardsFromGiven.ts`; `src/shared/` (the intents, `REASON_CODES`, `TribeView`); `tools/harness/`.
+
+## Q76. Discovering techs (phase 06, item 1.2)
+
+- **From:** the builder of phase 06 item 1.2, reading D5.2, D5.3, D5.5, D6.1, D6.3, D7.5, AG1.2,
+  Q74.2 and the item's 11 scenarios (2026-12-15).
+- **Questions and solutions:**
+  1. **The order of the refusals.** `discover` checks that each tech named is still to discover
+     on a held card (`tech_not_held`), then the count (2 different techs, or the only one left)
+     and the choices (`invalid_choice`), then the cost of 1 Idea and 1 Action (`cannot_pay`).
+     Options: the cost first (the scenarios give the player the Idea in every refusal but the
+     cost's own). Pinned by the scenarios and unit tests.
+  2. **The choices.** A "Choose one:" tech (also "Master: choose one:") needs exactly one of the
+     two options printed after "choose one:", split at " or ", written as printed ("Culture +1
+     Culture"; "master: increase Action count by 1" for the "Birth +1 Food or master: …" tech).
+     A choice for a tech that offers none, or for a tech not discovered in the step, is
+     `invalid_choice`. Gathering is not a "Choose one:" tech, so until item 3.2 a choice for it is
+     `invalid_choice`. Options: ignore extra choices (a client error would go unnoticed).
+  3. **Unlocking by tech** (AG1.2). Each discovered tech's `unlocks` is added to the tribe's
+     `unlocked` at once, after the parts it already has and only once; the next accepted action
+     shares it with the tribes met (phase 05's meeting step, already run after every action).
+  4. **The held card and the view.** A held card keeps `discovered` (in the order discovered),
+     `mastered` (empty until item 2) and `chosen` (tech name to the option, as HARNESS.md's
+     `cards`); each tribe in the view and the save also keeps `complete`, the card numbers of its
+     complete cards (given `complete` now kept, not only its age), so item 2 can complete cards
+     and `then` `complete` can be checked. Both are new shapes within version 5 (Q74.1, raised
+     in item 1.1 and not yet deployed).
+  5. **The game driver** (protected, WF-04): the step `discover` (`techs`, `choices`), a held
+     card's `mastered` and `chosen` in `given` (both may be left out), and `then` tribe
+     `complete`. Files: `GAME_DRIVER.ts`, `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`,
+     `GIVEN_MATCH_SCHEMA.ts`, `tribesForThen.ts`.
+- **Where:** `src/rules/discoverTechs.ts`, `choiceOptionsOf.ts`, `cardTechsOf.ts`;
+  `src/shared/` (`DiscoverIntent`, `HeldCard`, `TribeView`, `REASON_CODES`); `tools/harness/`.
+
+## Q77. Mastering, completing cards and ages (phase 06, item 2)
+
+- **From:** the builder of phase 06 item 2, reading A2.1 to A2.3, D3.3, D6.1 to D6.3, AG1.1 to
+  AG1.4, Q74.3 to Q74.5 and the item's scenarios (2026-12-15).
+- **Questions and solutions:**
+  1. **The `master` intent.** It carries one `target`: `{ kind: "tech", tech }`,
+     `{ kind: "card", card }` or `{ kind: "age", age }`, so a mastering names exactly one thing
+     (TS-07). The game driver turns the step's `tech`, `card` or `age` into it. Options: three
+     optional fields side by side (a message with none or two would need its own refusal).
+  2. **The order and reach of the refusals.** `master` checks first that the target can be
+     mastered (`nothing_to_master`), then the cost of 1 Action and 1 Production (`cannot_pay`).
+     A tech not discovered, or on no card of the tribe's, a card the tribe does not hold and age
+     0 are `nothing_to_master` (HARNESS.md: "needs no mastering"). Options: `tech_not_held` or
+     `card_not_available` for those (they are about holding, not mastering).
+  3. **Complete cards keep their techs.** A tribe's `complete`, in the save and the view, is
+     the list of its complete cards with their `discovered`, `mastered` and `chosen`, not only
+     their numbers, so their techs stay in effect (D6.2) and a tech that can be mastered twice
+     can be mastered again from its complete card (Q74.4). A `given` `complete` card number
+     becomes a card with all 3 techs discovered and each "Master:" tech mastered once, with no
+     choice made; `then` `complete` compares the numbers. The tribe also keeps `masteredAges`.
+     Both are new shapes within version 5 (Q74.1, not yet deployed). Options: keep the numbers
+     and lose the masterings and choices of complete cards.
+  4. **The age and the upkeep level.** Completing a card sets the tribe's age to the higher of
+     its age and the highest age among its complete cards (AG1.1); the upkeep level is lowered
+     by the tribe's age, counted from age 0 (AG1.4), within TB7.1's bounds. A card completes at
+     once when its last "Master:" tech is mastered or, with D6.3's choice, when the non-Master
+     option is chosen at discovery.
+  5. **Effects in effect.** Until item 3.1 reads the effects, the techs in effect are the
+     discovered non-"Master:" techs of held and complete cards plus, for each mastering of a
+     "Master:" tech, its effect after "Master:".
+  6. **HARNESS.md's `card` in `mastered`.** A card's own mastering completes it at once, so a
+     held card never keeps `card` in `mastered`; the game driver does not read it. Options:
+     keep a card-mastered mark (it would never be seen on a held card).
+  7. **The game driver** (protected, WF-04): the step `master` (`tech`, `card`, `age`), tribe
+     `mastered_ages` in `given` and `then`, and `then` `complete` as card numbers. Files:
+     `GAME_DRIVER.ts`, `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`,
+     `GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`, `tribesForThen.ts`.
+- **Where:** `src/rules/masterTarget.ts`, `completeCard.ts`, `completeFinishedCards.ts`,
+  `isCardComplete.ts`, `masteringsOf.ts`, `AGE_UNLOCKS.ts`, `upkeepLevelOf.ts`,
+  `techEffectsInEffectOf.ts`, `tribeFromGiven.ts`; `src/shared/` (`MasterIntent`,
+  `MasterTarget`, `TribeView`, `REASON_CODES`); `tools/harness/`; `tools/simulator/intentStep.ts`.
+
+## Q78. Reading the tech effects (phase 06, item 3.1)
+
+- **From:** the builder of phase 06 item 3.1, reading D5.5, D7.1 to D7.21, A2.3, Q74.8, Q74.9,
+  Q74.11 and the item's scenarios (2026-12-15).
+- **Questions and solutions:**
+  1. **D7.32 in the spec** (Q74.9, WF-03, WF-05). Q74.9's readings are written into
+     `discovery.md` as one rule, D7.32, a table of each text and its effect, before any is
+     built. Four scenarios in `techs.yaml` cover the readings this item builds: "Increase Food
+     limit by 3 raises the Food limit", "Every mastering gives 1 Morale", "Opportunity plus 1 as
+     a choice is a bonus to Opportunity hexes" and "A Waterbody food hexes bonus adds to food
+     hexes of the extra type Waterbody", each in `required.yaml` under phase 06 (protected,
+     WF-04). Items 3.3 and 3.4 add the scenarios of the attack, trade range and [Leader]
+     readings. The rulebook page is republished with D7.32. Options: leave the readings in the
+     code (WF-03 asks for the spec first).
+  2. **One reader for all texts** (Q74.11). `readTechEffect` reads a text into a list of typed
+     effects (`TechEffect`, a union on `kind`); every one of the 212 texts is read, the 07 texts
+     (settlements, home terrain, domestication, "Every build", "Every train") included, so no
+     text is left on a list for 07, and a test fails on any text not read. A text joined by "and"
+     ("Herds +1 Food and Hunting connected to Herds +1 Food") gives both effects. Options: a list
+     of unread 07 texts.
+  3. **What is in effect.** A discovered tech gives its text; a "Master:" text gives nothing
+     until mastered, then its text once per mastering ("can be mastered twice": twice; "Master
+     again:": the first text, then the second); a "Choose one:" tech gives only its chosen option
+     (an option starting with "master:" once mastered). A card in `given` `complete` has no
+     choice made, so its "Choose one:" techs give nothing. Held cards come first, then complete
+     cards, each tech top to bottom.
+  4. **Brackets** (D7.6, Q74.8). In that order, the first text with a part before the brackets
+     gives that part; each further one with exactly the same part gives the bracket. A bracket
+     that starts with a number keeps the subject: "Production +1 Skill (+1 Food)" a second time
+     is "Production +1 Food". "(limit N)" is not a bracket effect.
+  5. **Limits, counts and the upkeep level are worked out from the techs.** The Food limit, the
+     resource limit, the Action and Influence counts (D7.14, D7.20) and the upkeep level (D7.13)
+     add the techs in effect to what the tribe has without them each time they are read, so a
+     tribe given with cards has them at once; the stored limits stay the tribe's own, which 07's
+     traditions raise. "+1 Strength" (D7.21) is added to the tribe's Strength when the tech
+     comes into effect (discovering or mastering), like Strength from experience, so a given
+     tribe's Strength is as written. Options: store every limit and count (a given tribe would
+     need them written out).
+  6. **Forage bonuses** (D7.1, D7.16). A hex's printed costs are checked and paid first; the
+     tech bonuses are gained with its gains, so a bonus never pays the hex's own cost.
+     "Connected" looks at the hex and its neighbours on the map. "Settlement" matches no hex
+     until 07; "your home terrain" matches hexes of the tribe's home terrain land type, once it
+     has one.
+  7. **"Every mastering +1 Morale" and a full pool.** `master` takes no `make_room`, so with a
+     full pool the Morale is lost (TB1.2). "While you have no [Leader]" gives its Food in the
+     morning, before the counts are refilled.
+- **Where:** `harness/spec/discovery.md` (D7.32), `harness/scenarios/techs.yaml`,
+  `harness/required.yaml`, `docs/rulebook/published.json`; `src/rules/readTechEffect.ts`,
+  `TechEffect.ts`, the `*_EFFECT_RULES.ts` files, `effectTextsOfTech.ts`, `resolveBrackets.ts`,
+  `techEffectsOf.ts`, `techForageGainsOf.ts`, `techBonusOf.ts`, `countBonusOf.ts`,
+  `foodLimitOf.ts`, `resourceLimitOf.ts`, `withStrengthOfNewTechs.ts`, `beginMorning.ts`,
+  `masterTarget.ts`; `tools/simulator/findTribeProblems.ts`.
+
+## Q79. Abilities, purchases, Gathering and drawing a card (phase 06, item 3.2)
+
+- **From:** the builder of phase 06 item 3.2, reading D7.2, D7.4, D7.15, D7.24 to D7.27, D2.5,
+  Q74.6, Q74.7 and the item's scenarios (2026-12-15).
+- **Questions and solutions:**
+  1. **The new intents** (AR-08). `use_ability` (`tech`, `unit`, `choice`, `makeRoom`), `pay`
+     (`tech`) and `choose_later` (`tech`, `choice`) join the card intents. `use_ability` also
+     takes `makeRoom`, as every gain in the actions part may make room (TB1.2, HARNESS.md lets
+     every step carry `make_room`). `use_ability` has no `at` yet: the abilities that name a
+     settlement hex (D7.25) come in 07. Options: no `makeRoom` (a gain into a full pool would be
+     lost). Protected file change: the game driver (`GAME_DRIVER.ts`, `GAME_STEP_SCHEMA.ts`,
+     `clientMessageForStep.ts`) gains the three steps and the step field `choice`; its step list
+     and step schema share one list made from `CLIENT_MESSAGE_TYPES` (`GAME_STEP_ACTIONS.ts`).
+  2. **What is used and bought is kept in the tribe**, within save and protocol version 5 (Q74.1,
+     not yet deployed): `abilitiesUsed` (one tech name per use this turn, cleared when the turn
+     passes, like `tradedWith`) and `purchases` (the techs bought, for good). Both are in the view:
+     every player may see them. Whether the tribe drew a card this turn is read from
+     `abilitiesUsed` (a draw tech in it), not stored. Options: a separate drawn flag.
+  3. **Which tech and which ability.** A tech whose ability (or purchase, or Gathering) is not in
+     effect for the tribe, a tech the tribe does not have included, is `invalid_choice`; so is an
+     ability with "or" without `choice`, or a `choice` naming neither gain. `choice` names the
+     gain (`Morale` or `Opportunity`). Each tech counts its own uses against its own limit (D7.15).
+     Options: `tech_not_held` for a tech not held (its text speaks of discovering).
+  4. **Gains and costs.** An ability's cost is paid like a hex's printed cost (`cannot_pay` when
+     the tribe lacks it; Health paid can bring TB3.3); an Action or Influence an ability gives is
+     added to the points of this turn, not to the count. Options: treat it as an upgrade like a
+     hex's printed Action.
+  5. **Tap abilities** (D7.24). `unit` names the hex of the unit to tap: none is
+     `invalid_choice`, no unit of the tribe there is `no_such_unit`, a unit of another kind is
+     `invalid_choice`, a tapped unit `unit_tapped`. They have no limit per turn beyond the units.
+  6. **Abilities that need a settlement** (D7.25): `invalid_choice` until 07 builds settlements.
+  7. **Purchases** (D7.4). `pay` pays the cost once (`limit_reached` the second time); a morning
+     gain comes in every later morning of the tribe with the "While you have no [Leader]" gain,
+     before the counts are refilled; an Influence count rise counts from the next morning (TB4.5).
+  8. **Gathering** (D7.26, Q74.6). A qualifying tech is one another tribe has discovered, in
+     effect, whose printed effect is exactly "<food type> +1 Food" for a food type of M1.4, and
+     whose text the player does not already have in effect; another player's Gathering copy does
+     not qualify. The copy is kept as the tech name in the Gathering card's `chosen`, and its
+     text is in effect from then on.
+  9. **Drawing** (D7.27, Q74.7). Checked in this order: the tech's draw used this turn or a trade
+     made (`limit_reached`), no free holding place (`holding_places_full`), an empty deck in play
+     (`card_not_available`). Two draw techs each draw once a turn (D7.15).
+  10. **Hex exhaustion and recovery costing 0** (D7.32) are not abilities or purchases, so item
+      3.4 builds them, with a scenario each.
+- **Where:** `src/rules/useAbility.ts`, `payForAbility.ts`, `tapUnitForAbility.ts`,
+  `drawDiscoveryCard.ts`, `payForTech.ts`, `chooseLater.ts`, `gatheringOptionsOf.ts`,
+  `effectTextsOfTech.ts`, `namedTechEffectsOf.ts`, `purchasedRewardsOf.ts`, `beginMorning.ts`,
+  `countBonusOf.ts`, `tradeWithTribe.ts`, `discoverTechs.ts`; `src/shared/` (the intents, their
+  schemas, `TribeView`); `src/server/`; `tools/harness/`; `tools/simulator/intentStep.ts`.
+
+## Q80. Past tense, starved, attacked, combat and escaping (phase 06, item 3.3)
+
+- **From:** the builder of phase 06 item 3.3, reading T4.1, T5.4, T5.6, T5.13, D7.9 to D7.11,
+  D7.18, D7.21, D7.32, C1.2, C2, C3.6, Q74.9, Q74.10 and the item's scenarios (2026-12-15).
+- **Questions and solutions:**
+  1. **The attack readings' scenarios** (Q74.9, WF-05). D7.32 already lists the readings; four
+     scenarios in `techs.yaml` now cover "Attack +X" (with War Capture's Action spent at once),
+     "Attacked enemy loses 1 Health more", "Earn 1 extra experience from attack" and "When
+     attacked the attacker receives -1 Health", each in `required.yaml` for phase 06 (protected,
+     WF-04). Options: no scenarios (the readings would be untested).
+  2. **The turn's moves and hunts** (T4.1, D7.18). Each tribe keeps the moves of its turn (the
+     unit's kind, from, to) and the number of its hunts, in the save within version 5 (Q74.1),
+     not in the view, cleared when its turn passes. A unit's moves are followed from hex to hex,
+     so "once for every [Human] that made such a move" counts units, not moves. An attack moves
+     the attacker (C2.1), so it counts as a move of a [Warrior] for "[Warrior] moved to your home
+     terrain". "Into" reads as "to". "Were connected" and "was connected" look at the units'
+     places at the end of the turn; "[Leader] was connected to settlement" matches nothing until
+     07. Options: count moves rather than units (D7.18 says every unit).
+  3. **When starved** (D7.10). The tribe is starved when it was short of Food in the upkeep's
+     Food or in feeding (T5.13); the gain comes right after feeding. Like every gain in the end
+     of the turn, a resource gained into a full pool is lost (T5.1).
+  4. **When attacked** (D7.11). The attacked tribe's gains and the attacker's Health loss
+     (Throwing) come at once in the attack, before the escape choice waits; a resource gained
+     into a full pool is lost (the attacked player cannot make room in another player's turn).
+     When the attacker's Health reaches 0 so, TB3.3 applies: its Health is set as after a unit
+     loss and its `lose_unit` choice is due after the attacked player's. Options: the loss after
+     the escape.
+  5. **Attack bonuses** (D7.1, D7.29, D7.32). "Attack +X" is gained when the attack finishes,
+     after the attacker's forage, with the experience: an Action is added to this turn's Action
+     (spendable at once), a resource into a full pool is lost. "Attacked enemy loses 1 Health
+     more" adds to C2.5's loss, also for whether a unit is lost; "Earn 1 extra experience from
+     attack" adds to C2.7. The home terrain experience (D7.30) comes in 07.
+  6. **Combat bonuses** (D7.21, C1.2). "[Human] +1 Strength" adds 1 to each [Human] in combat,
+     attacking or attacked; "[Leader] and all [Human] connected to [Leader] +1 Strength" adds 1
+     to the [Leader] and to every [Human] connected to it. "Hexes connected to settlement +1
+     Strength" adds nothing until 07.
+  7. **Escape techs** (C3.6, Q74.10). With Planning or Watch Tower the escape always waits for
+     the owner's choice. With Planning, every free straight line other than back toward the
+     attacker is offered; without it, the line away from the attacker is the only one offered
+     while it is free (C3.1). With Watch Tower, every line or path offered of 2 hexes is also
+     offered with a third hex when that hex is free for it. Watch Tower's +1 Opportunity comes
+     every time one of the tribe's units escapes (not when it is lost), lost with a full pool.
+- **Where:** `src/rules/` (moves, hunts, `continueEndOfTurn.ts`, the attack and escape files,
+  `combatStrengthOf.ts`); `src/server/TRIBE_SCHEMA.ts`; `harness/scenarios/techs.yaml`,
+  `harness/required.yaml`.
+
+## Q81. Moving, scouting, hunting and trading techs (phase 06, item 3.4)
+
+- **From:** the builder of phase 06 item 3.4, reading D7.1, D7.22, D7.23, D7.31, D7.32, U6.2 to
+  U6.4, M4.3, M4.4, TR1.3 to TR1.8, W4.1, W4.4, Q60.12, Q74.9 and the item's scenarios
+  (2026-12-15).
+- **Questions and solutions:**
+  1. **The scenarios of D7.32's remaining readings** (Q74.9, Q79.10, WF-05). Four scenarios in
+     `techs.yaml` cover "Trade range +N", "[Leader] second move is free", "Hex exhaustion costs 0
+     Opportunity" (with a counter already on the map and 1 Opportunity, so the counters' part is
+     free too) and "Hex recovery costs 0 Culture" (with no Culture at all), each in
+     `required.yaml` for phase 06 (protected, WF-04). Options: no scenarios (the readings would
+     be untested).
+  2. **Second moves** (D7.22, D7.15). A second-move tech lets a [Human] or [Warrior] that has
+     made its one move move again with `move`; scouting and attacking still need a move left
+     (U6.1, C2). Each second move of the turn takes the cheapest second-move tech of that kind not
+     yet used, so with Footwear (-2) and Horseback Riding (-1) the first costs 1 and the second 2;
+     the techs used are counted from the units of that kind that have moved twice this turn, with
+     no new field. Options: the player names the tech (a new intent field for no gain).
+  3. **Free moves** (D7.23, D7.32). The first moves of the turn cost no Action, as many as the
+     tribe's "1 free move" techs, whatever their price (a second move included). The tribe keeps
+     `freeMovesUsed` in the save (not in the view), within version 5 (Q74.1), cleared when its turn
+     passes. The [Leader]'s second move with "[Leader] second move is free" costs nothing and
+     leaves a free move unused. "Moving to and from settlement is free" waits for 07's
+     settlements. Options: the player chooses which move is free (a new intent field).
+  4. **Boats** (M4.4). With a boat tech only a move straight from Waterbody to Waterbody is
+     allowed; a move between Waterbody and Mountain, or Mountain and Mountain, is still
+     `cannot_enter` (the scenario). It holds for escapes too, which use the same entry check.
+  5. **Trade rewards** (TR1.5, TR1.7, Q60.12). `trade` takes `resources` (the resources taken
+     from the techs' rewards, none when left out) and `makeRoom`. A listed resource that no tech
+     of the tribe gives in trade, or one listed twice, is `invalid_choice`. Food (and any
+     non-resource) rewards are always taken. The cost is 1 Influence per different resource
+     taken, less "Trade costs 1 Influence less" (never below 0), and none while the turn's trades
+     so far (`traded_with`) are fewer than the "trades do not cost Influence" count; a tribe short
+     of it is `cannot_pay` and lists fewer. Options: take every reward and pay what it can (the
+     player could not leave a resource).
+  6. **Trade range** (TR1.3, TR1.8, D7.32). The trading tribe's range is 1 plus its "Trade range
+     +N" techs; "All Waterbody count as trade range" is the trading tribe's tech and needs each of
+     the two [Human] connected to a hex of the extra type Waterbody.
+  7. **Hunting and scouting bonuses** (D7.1, D7.31, U6.4). A hunt's tech bonuses come after its
+     Food; "Hunting connected to X" looks at the hunted hex; "connected to your unit" needs
+     another unit of the tribe on a neighbouring hex. A scout's bonuses come after its craft. A
+     resource gained so into a full pool is lost, as neither step carries `make_room`. With
+     "Scouting +1 hex" each extra hex must be next to a hex this scout turned up, and the scout
+     must turn up as many as the techs allow while a face-down hex lies next to those turned up
+     (as U6.2 for the second hex).
+  8. **Game driver** (protected, WF-04). `GAME_STEP_SCHEMA.ts` and `clientMessageForStep.ts`
+     send the trade step's `resources` and `make_room`.
+- **Where:** `src/rules/` (`moveAllowanceOf.ts`, `moveUnit.ts`, `findEntryRejection.ts`,
+  `huntOnHex.ts`, `huntingBonusGainsOf.ts`, `scoutHexes.ts`, `tradeWithTribe.ts`,
+  `tradeRewardsOf.ts`, `isInTradeRange.ts`, `exhaustHex.ts`, `recoverHex.ts`, the tribe's
+  `freeMovesUsed`); `src/shared/` (`TradeIntent`, its schema); `src/server/`; `tools/harness/`.
+
+## Q82. The cards on the placeholder screen (phase 06, item 4.1)
+
+- **From:** the builder of phase 06 item 4.1, reading UI2.6 to UI2.8, D2 to D6, A2, FE-02 and
+  AR-01 (2026-12-15).
+- **Questions and solutions:**
+  1. **Where the client finds a card's techs.** The view names cards by number and held techs by
+     name; the screen must show each tech's text. The card data (`AgeCard`, `CardTech`,
+     `AGE_0_CARDS` to `AGE_6_CARDS`, `DISCOVERY_DECKS`, `cardTechsOf`) moves from `src/rules/` to
+     `src/shared/`, as `EVENT_CARDS` already is, with the text readers `choiceOptionsOf` and
+     `masteringsOf`; the engine imports them from there. The cards are public: nothing hidden
+     moves (deck order stays in the state). The first screen's download grows from 85.6 to 93.7
+     KB gzipped (budget 200). Options: send each card's techs in the view (larger views on every
+     action, and a protocol change); a lazy-loaded card chunk (more code for 8 KB). Protected
+     file change: `tools/simulator/findCardProblems.ts` imports `DISCOVERY_DECKS` from its new
+     place.
+  2. **When the card controls show** (FE-02). Take, steal, discover and master controls show
+     only in the player's own turn with no choice waiting; steal only on another tribe's card with
+     no tech discovered (D2.5); discover lists the held techs not yet discovered, with a choice
+     for each "Choose one:" tech ticked (its first option until another is chosen); master shows
+     a discovered tech while its masterings (`masteringsOf`, D6.3's choice included) are not all
+     made, a held card whose 3 techs are discovered and none is a Master tech, and each age from
+     1 to the tribe's age not yet mastered. They are hints from the view; the server decides.
+     Options: always show every control and let the server refuse (noisier).
+  3. **What item 4.1 leaves out.** The take and steal controls send no `makeRoom` (a full pool
+     gets `pool_full`'s text), and Gathering's choice at discovery is not offered: both come with
+     item 4.2's choices. Options: build them here (4.2 builds the same choices for abilities).
+  4. **The browser test** cannot choose the seed, and about 1 row in 6 of age 0 holds no card with
+     a Master tech. The test plays up to 4 turns (2 per player, before the tribes starve): a
+     player whose row holds such a card takes it, discovers its Master tech and another, and
+     masters it; otherwise they take the first card and end the turn. Chance of no Master card in
+     the 7 cards seen: under 1%. Options: a test route that sets the seed (server code for a
+     test).
+- **Where:** `src/shared/` (the card data), `src/client/` (`CardRow`, `HeldCards`,
+  `CardTechList`, `DiscoverControl`, `MasterControls`, `masterTargetsOf`, `tribeBoardRows`),
+  `e2e/discoveryCards.spec.ts`, `tools/simulator/findCardProblems.ts`.
+
+## Q83. Abilities, payments and later choices on the placeholder screen (phase 06, item 4.2)
+
+- **From:** the builder of phase 06 item 4.2, reading D7.2, D7.4, D7.24 to D7.27, TR1.5, Q79,
+  Q81, Q82, FE-02 and AR-01 (2026-12-15).
+- **Questions and solutions:**
+  1. **Where the client learns which abilities a tribe has** (FE-02, AR-01). Reading effect texts
+     is the engine's (`readTechEffect`, brackets, the chosen option), and the client cannot
+     import `src/rules/`. The view gains, for each tribe, `abilities` (`AbilityView`: `ability`
+     with its `choices` when it has "or" and its `usesLeft` this turn; `tap` with its unit kind;
+     `draw` with `usesLeft`, 0 after a draw or a trade; `purchase` with `usesLeft`, 0 once
+     bought; `later_choice` for a discovered Gathering not yet chosen; each with its tech and the
+     text in effect) and `tradeResources` (the resources the tribe's trade techs offer); the
+     `PlayerView` gains `gatheringOptions` (the techs the viewer's Gathering may copy). All are
+     computed by the engine (`abilityViewsOf`, `tradeResourcesOf`, `gatheringOptionsOf`), never
+     saved, and come within save and protocol version 5 (Q74.1, not yet deployed). Abilities that
+     need a settlement (D7.25) are left out until 07. Options: move the effect reader to
+     `src/shared/` (a large move of the engine's types); let the client read the texts (rules in
+     the client).
+  2. **The ability controls** show on the player's own board in their own turn with nothing
+     waiting (`isFreeToAct`), under "Abilities": an ability with uses left ("Use <tech>", with a
+     choice of its gains when it has "or"), a tap ability while a unit of its kind is untapped
+     (with the unit to tap), a draw with a use left, a purchase not yet bought ("Pay for
+     <tech>") and Gathering's later choice while it has options ("Choose for <tech>"). One
+     "give up" choice serves the abilities' gains (`makeRoom`). They are hints from the view; the
+     server decides.
+  3. **Making room and Gathering at discovery** (Q82.3): taking a card (the card row's own
+     give-up choice), stealing (one on the other tribe's board) and trading (the unit actions'
+     existing give-up choice, shared with foraging and attacking) send `makeRoom` when a resource
+     is chosen. Discovering Gathering offers `gatheringOptions` as its choice, and none when the
+     list is empty (D7.26: the choice is then made later).
+  4. **Trade rewards** (TR1.5, Q81.5): a checkbox for each resource in `tradeResources`, none
+     ticked at first, since each costs Influence and the player may take fewer. Options: all
+     ticked at first.
+  5. **The browser test** cannot choose the seed, and only 3 of the 21 age 0 cards have an
+     ability, 2 of them usable in the turn the card is taken (Wide Diet, Insect Eating; Learning
+     costs the Influence the take just spent). The test starts up to 15 matches until the first
+     player's row holds one of the two; the player takes it, discovers the ability and another
+     tech, uses it and sees their Food rise. Chance of no such row in 15 matches: under 1%
+     (0.73^15). Options: a seed route for tests (server code for a test); playing several turns
+     per match (slower for the same chance).
+  6. **Protected file change:** `tools/simulator/findViewProblems.ts` builds the expected view
+     with `gatheringOptions` (`tools/simulator/` is in `kit.json` `protectedPaths`).
+- **Where:** `src/shared/` (`AbilityView`, `ABILITY_VIEW_SCHEMA`, `TribeView`, `PlayerView`,
+  their schemas, `GATHERING_EFFECT` moved from `src/rules/`), `src/rules/` (`abilityViewsOf`,
+  `tradeResourcesOf`, `tradeTechRewardsOf`, `namedTechEffectsOf` keeps each effect's text,
+  `tribeViewOf`, `viewFor`), `src/server/TRIBE_SCHEMA.ts`, `src/client/` (`AbilityControls`,
+  `AbilityControl`, `abilityOptionsOf`, `abilityIntent`, `OwnGiveUpChoice`, `CardRow`,
+  `TribeBoard`, `DiscoverControl`, `discoverOptionsOf`, `TradeChoices`, `TradeRewardPicks`),
+  `e2e/discoveryCards.spec.ts`, `e2e/useAnAbility.ts`, `tools/simulator/findViewProblems.ts`.
+
+## Q84. Bots, the simulator and the invariants (phase 06, item 5)
+
+- **From:** the builder of phase 06 item 5, reading Q74.12, D2 to D6, A2, AG1 and the
+  simulator (2026-12-15).
+- **Questions and solutions:**
+  1. **What the bots do with cards.** When any card action is open, a bot picks one in 4 of its
+     steps (the rest go to the unit actions as before), weighted master 30, discover 30, take 20,
+     abilities 6, steal 2. Everything is read from the `PlayerView`: costs as the spec gives them
+     (take 1 Influence, steal 3 plus the other player's unspent Influence, discover 1 Idea 1
+     Action, master 1 Action 1 Production), the holding places, the shared card data
+     (`cardTechsOf`, `masteringsOf`, `choiceOptionsOf`), `tribe.abilities` and
+     `view.gatheringOptions`. A discovery's choices (D6.3, Gathering) are picked at random. A
+     trade takes each of the tribe's `tradeResources` with an even chance, no more than its
+     Influence. Options: separate weights per age; bots that plan which card to complete.
+  2. **Reaching age 1 in the simulator.** In about 10 rounds the bots never empty the 21-card
+     age 0 deck, so no dealt match leaves age 0. The stocked start (every other match, already
+     with every part unlocked) now also gives each tribe an age 1 card with no "Master:" tech
+     (17, 18, 19 or 26 by seat) with two of its techs discovered, 2 Production, 1 Idea and a
+     resource limit of 9; the bots then discover the last tech, master the card, reach age 1
+     and master the age by themselves. Over 30 matches (10 per player count): 311 cards taken,
+     817 techs discovered, 91 cards completed, 38 ages mastered, highest age 1. Options: longer
+     matches (slower checks); weighting the bots to empty the deck (still short of age 1 in 200
+     steps).
+  3. **The counts** (Q74.12): cards taken counts `take_card` and `steal_card`; techs discovered
+     the techs named by accepted discoveries; cards completed the rise in complete cards; ages
+     mastered the accepted `master` of an age. A phase-end run names each that is 0.
+  4. **`discovery-cards-conserved`** counted only held cards, not complete ones; a complete card
+     now counts as placed (the invariant's own text names complete cards).
+  5. **Hostile steps:** `card_not_in_row` (a `take_card` of the first card not in the row,
+     `card_not_available`) and `tech_not_held` (a `discover` of a tech of a card not held,
+     `tech_not_held`).
+  6. **Engine speed.** With cards held, reading the tech texts made a 200-step match take 20 s:
+     every effect pattern was compiled again at every read. The patterns are now compiled once,
+     and every card text (and each "Choose one:" option) is read once when the engine loads;
+     other texts (brackets resolved) are read as before. Same effects, 2.8 s a match.
+  7. **Protected file changes:** `tools/simulator/` (`kit.json` `protectedPaths`): the card
+     tally and its report line, the two invariants, the hostile steps, the stocked start.
+- **Where:** `src/bots/` (`chooseCardIntent`, `takeCardIntents`, `stealCardIntents`,
+  `discoverIntents`, `withDiscoverChoices`, `masterIntents`, `abilityIntents`,
+  `hasFreeHoldingPlace`, `tradeIntents`), `src/rules/` (`readByRules`, `readTechEffect`),
+  `src/shared/` (`DISCOVERY_CARDS`, `cardTechsOf`), `tools/simulator/` (`CardTally`,
+  `tallyCardAction`, `totalCardTally`, `cardTallyShortfalls`, `findCardProblems`,
+  `MEASURED_INVARIANTS`, `CHOICE_STEP_KINDS`, `choiceHostileStep`, `STOCKED_TRIBE`,
+  `startStateFor`, `simulationReport`, `runSimulation`).
+
+## Q85. Simulated matches through the ages (phase 06, review finding R1)
+
+- **From:** fixer C of phase 06, reading R1, Q74.12, Q84.2, D2.3, AG1.1 to AG1.4 and the
+  simulator (2026-12-15).
+- **Questions and solutions:**
+  1. **A third start kind, `later_age`.** The simulated matches now cycle through three starts
+     (dealt, everything unlocked, later age), a third each, in place of every other match. A
+     later age match takes a seeded deck in play from age 0 to 5; that deck keeps the 3 cards of
+     the row and 2 more, and the rest of it and every earlier deck go to the discards. Each tribe
+     has one complete card of the age before (none at deck 0, so its age is one lower than the
+     deck's), ages 1 up to that age mastered, the parts those ages unlock plus those its
+     discovered techs unlock (AG1.2), the stocked start's resources, and one held card with
+     two of its three techs discovered: of the deck's age for even seats, of the next age for
+     odd seats, so completing it skips an age (AG1.1). The held cards have no "Master:" and no
+     "Choose one:" tech, so discovering the last tech completes them. Options: longer matches
+     (slower checks); a near-empty age 0 deck in dealt matches only (no ages past 1).
+  2. **New counts and phase-end failures.** The card count adds the parts unlocked by mastering
+     an age, the times the next deck came into play, and the ages skipped; the highest age is
+     now the highest a tribe moved into during a match, not one it started in. A phase-end run
+     also fails when any of these three counts is 0 or the highest age is below 2. Over 39
+     later age matches: 39 decks came into play, 79 ages mastered unlocked 114 parts, 44 ages
+     skipped, highest age 6, no invariant broken. Options: count only, without failing.
+  3. **Protected file changes** (`tools/simulator/`, `kit.json` `protectedPaths`): the start
+     kinds, the later age start, the counts, their report lines and the phase-end failures.
+- **Where:** `tools/simulator/` (`SimulatedStart`, `SIMULATED_STARTS`, `LATER_AGE_START`,
+  `laterAgeStartFor`, `startStateFor`, `CardTally`, `NO_CARD_TALLY`, `tallyCardAction`,
+  `totalCardTally`, `cardTallyShortfalls`, `simulationReport`, `runSimulation`).
+
+## Q86. Mastering targets in the view, reason texts and browser tests (phase 06, review F2, R4 to R6)
+
+- **From:** fixer D of phase 06, reading F2, R4, R5, R6, Q74.1, Q79, Q81.5, Q82.2, Q82.4,
+  Q83.1, Q83.5 and AR-10 (2026-12-15).
+- **Questions and solutions:**
+  1. **The engine sends the mastering targets** (R5, replaces the client half of Q82.2). The
+     rule of what can be mastered lived in the engine, the client's `masterTargetsOf` and the
+     bots' `masterIntents`. Each tribe's view now carries `masterTargets` (`MasterTarget`: the
+     discovered techs with masterings left, the held cards ready to master, the reached ages not
+     yet mastered), computed by the engine's `masterTargetsOf` from the same rule that accepts a
+     `master` (`masteredBy`); the cost is not part of it (the bots still check an Action and a
+     Production, the server refuses with `cannot_pay`). The client's and the bots' copies are
+     gone. Not saved. `PROTOCOL_VERSION` rises from 5 to 6 (AR-10: the view changes shape);
+     `SAVE_SCHEMA_VERSION` stays 5. Options: keep version 5, as Q83.1 did, since 5 is not yet
+     deployed (AR-10 asks for a raise with every shape change); targets only in the viewer's own
+     tribe (every tribe's cards are already public, and abilities are sent for every tribe).
+  2. **The reason texts name this phase's causes** (R4, as Q72.1 widened them in phase 05).
+     `limit_reached` also names an ability used as often as its tech allows, a purchase paid
+     once, Gathering's later choice made once, a draw once a turn per draw tech and not after a
+     trade, and a trade once a turn per tribe and not after a draw (D7.2, D7.4, D7.26, D7.27,
+     Q79.7, Q79.9). `invalid_choice` also names a trade's resources (Q81.5), an ability, purchase
+     or later choice for a tech not in effect or without one of its printed gains (Q79.3), a tap
+     of the wrong unit kind (Q79.5) and a Gathering copy not offered (Q79.8). Options: a reason
+     code per case (a protocol change).
+  3. **The first path test moves the unit back** (F2, R6). The second move, which must be
+     refused with `no_move_left`, now goes back to the hex the unit came from, which it can
+     always enter, instead of a neighbour picked by its land's name (which missed the step from
+     one Waterbody or Mountain hex straight to another). Options: a fuller list of lands no unit
+     enters.
+  4. **Unseeded browser matches stay** (R6). The card and ability browser tests still fail about
+     1 run in 100 by design (Q82.4, Q83.5); a seeded start for browser tests needs a server route
+     that sets the seed, server code used only by tests. Left as a known gap of the phase. Options:
+     build the route now.
+- **Where:** `src/rules/` (`masteredBy`, `masterTargetsOf`, `masterTarget`, `tribeViewOf`,
+  `Tribe`), `src/shared/` (`TribeView`, `TRIBE_VIEW_ENTRIES`, `MASTER_TARGET_SCHEMA`,
+  `MASTER_INTENT_ENTRIES`, `PROTOCOL_VERSION`), `src/server/TRIBE_SCHEMA.ts`, `src/client/`
+  (`MasterControls`, `REASON_TEXTS`), `src/bots/masterIntents.ts`, `e2e/firstPath.spec.ts`,
+  `e2e/scoutAndMove.ts`.

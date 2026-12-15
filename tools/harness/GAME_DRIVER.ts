@@ -1,4 +1,5 @@
 import type { ScenarioDriver } from "../../kit/tools/harness-runner/ScenarioDriver.ts";
+import { GAME_STEP_ACTIONS } from "./GAME_STEP_ACTIONS.ts";
 import { startGameSession } from "./startGameSession.ts";
 import { unhandledGameGivenValues } from "./unhandledGameGivenValues.ts";
 
@@ -12,29 +13,12 @@ export const GAME_DRIVER: ScenarioDriver = {
     "hexes",
     "tribes",
     "card_row",
+    "decks",
+    "cards_taken",
     "discards",
     "events",
   ]),
-  steps: new Set([
-    "move",
-    "scout",
-    "create",
-    "train",
-    "forage",
-    "exhaust",
-    "recover",
-    "hunt",
-    "attack",
-    "trade",
-    "influence_to_craft",
-    "spend_experience",
-    "clear_marks",
-    "make_room",
-    "lose_unit",
-    "escape",
-    "end_turn",
-    "resync",
-  ]),
+  steps: new Set(GAME_STEP_ACTIONS),
   thenFields: new Set([
     "rejected",
     "round",
@@ -46,6 +30,8 @@ export const GAME_DRIVER: ScenarioDriver = {
     "deck_in_play",
     "cards_taken",
     "decks",
+    "card_row",
+    "discards",
   ]),
   nestedFields: new Map([["given.hexes", new Set(["at", "hex", "face_down", "exhausted_by", "recovered"])]]),
   unhandledGivenValues: unhandledGameGivenValues,

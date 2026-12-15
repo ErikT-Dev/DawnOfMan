@@ -2,7 +2,14 @@ import type { PlayerView } from "../PlayerView";
 
 export function sampleCardsView(): Pick<
   PlayerView,
-  "deckInPlay" | "cardsTaken" | "cardRow" | "discards" | "decksLeft" | "events" | "eventDeckLeft"
+  | "deckInPlay"
+  | "cardsTaken"
+  | "cardRow"
+  | "discards"
+  | "decksLeft"
+  | "events"
+  | "eventDeckLeft"
+  | "gatheringOptions"
 > {
   return {
     deckInPlay: 0,
@@ -12,5 +19,6 @@ export function sampleCardsView(): Pick<
     decksLeft: [18, 22, 22, 22, 22, 22, 21],
     events: ["Taiga", "Berries", "Empty"],
     eventDeckLeft: 21,
+    gatheringOptions: [],
   };
 }

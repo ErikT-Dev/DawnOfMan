@@ -1,6 +1,9 @@
+import type { CardIntentType } from "../../src/shared/CardIntentType.ts";
 import type { GameIntent } from "../../src/shared/GameIntent.ts";
 import { isAtOnlyIntent } from "../../src/shared/isAtOnlyIntent.ts";
+import { isCardIntent } from "../../src/shared/isCardIntent.ts";
 import { isTypeOnlyIntent } from "../../src/shared/isTypeOnlyIntent.ts";
+import type { MasterTarget } from "../../src/shared/MasterTarget.ts";
 import type { Resource } from "../../src/shared/Resource.ts";
 import type { ActionMessageParts } from "./ActionMessageParts.ts";
 import { heldViewOf } from "./heldViewOf.ts";
@@ -11,12 +14,48 @@ function givingUp(makeRoom: Resource | undefined): string {
   return makeRoom === undefined ? "" : ` giving up ${makeRoom}`;
 }
 
+function masterTargetText(target: MasterTarget): string {
+  switch (target.kind) {
+    case "tech":
+      return target.tech;
+    case "card":
+      return `card ${String(target.card)}`;
+    case "age":
+      return `age ${String(target.age)}`;
+  }
+}
+
+function describeCardIntent(
+  intent: Extract<GameIntent, { readonly type: CardIntentType }>,
+): string {
+  switch (intent.type) {
+    case "take_card":
+    case "steal_card":
+      return `${intent.type} ${String(intent.card)}${givingUp(intent.makeRoom)}`;
+    case "discover":
+      return `discover ${intent.techs.join(" and ")}`;
+    case "master":
+      return `master ${masterTargetText(intent.target)}`;
+    case "use_ability":
+      return `use_ability ${intent.tech}${intent.unit === undefined ? "" : ` with ${intent.unit}`}${
+        intent.choice === undefined ? "" : ` for ${intent.choice}`
+      }${givingUp(intent.makeRoom)}`;
+    case "pay":
+      return `pay ${intent.tech}`;
+    case "choose_later":
+      return `choose_later ${intent.tech} copying ${intent.choice}`;
+  }
+}
+
 function describeIntent(intent: GameIntent): string {
   if (isAtOnlyIntent(intent)) {
     return `${intent.type} at ${intent.at}`;
   }
   if (isTypeOnlyIntent(intent)) {
     return intent.type;
+  }
+  if (isCardIntent(intent)) {
+    return describeCardIntent(intent);
   }
   switch (intent.type) {
     case "move":

@@ -44,6 +44,33 @@ describe("exhausting and recovering hexes", () => {
     expect(exhaust(stateWith(EXHAUSTER), "0,1")).toEqual({ ok: false, error: "cannot_exhaust" });
   });
 
+  it("refuses to exhaust before hex exhaustion is unlocked", () => {
+    expect(exhaust(stateWith({ ...EXHAUSTER, unlocked: [] }), "1,0")).toEqual({
+      ok: false,
+      error: "not_unlocked",
+    });
+  });
+
+  it("refuses to exhaust a face-down hex", () => {
+    const state = stateWith(EXHAUSTER);
+    const faceDown = { ...state, hexes: state.hexes.map((hex) => (hex.at === "1,0" ? { ...hex, isFaceUp: false } : hex)) };
+    expect(exhaust(faceDown, "1,0")).toEqual({ ok: false, error: "hex_face_down" });
+  });
+
+  it("refuses to exhaust a hex not connected to one of the tribe's units", () => {
+    const state = stateWith({ ...EXHAUSTER, units: [{ at: "-1,0" }, { at: "-2,0" }] });
+    expect(exhaust(state, "1,0")).toEqual({ ok: false, error: "not_neighbouring" });
+  });
+
+  it("refuses to exhaust when all of the tribe's counters are on the map", () => {
+    const state = stateWith({ ...EXHAUSTER, resources: { Opportunity: 6 } });
+    const allOnMap = {
+      ...state,
+      hexes: state.hexes.map((hex) => (hex.at === "1,0" ? hex : { ...hex, exhaustedBy: 1 as const })),
+    };
+    expect(exhaust(allOnMap, "1,0")).toEqual({ ok: false, error: "limit_reached" });
+  });
+
   it("refuses to exhaust without an Action left", () => {
     const state = stateWith({ ...EXHAUSTER, action: 0 });
     expect(exhaust(state, "1,0")).toEqual({ ok: false, error: "cannot_pay" });
@@ -72,5 +99,29 @@ describe("exhausting and recovering hexes", () => {
     const ended = recovered.ok ? apply(recovered.value, { type: "end_turn", by: 1 }) : recovered;
     const hex = ended.ok ? ended.value.hexes.find((candidate) => candidate.at === "1,0") : undefined;
     expect(hex).toMatchObject({ exhaustedBy: null, isRecovered: false });
+  });
+});
+
+describe("exhausting and recovering with techs", () => {
+  it("exhausts with no Opportunity when hex exhaustion costs 0 Opportunity", () => {
+    const territoryClaim = {
+      card: 86,
+      discovered: ["Territory Claim"],
+      mastered: [],
+      chosen: { "Territory Claim": "hex exhaustion costs 0 Opportunity" },
+    };
+    const exhausted = exhaust(stateWith({ ...EXHAUSTER, resources: {}, cards: [territoryClaim] }), "1,0");
+    expect(exhausted.ok).toBe(true);
+  });
+
+  it("recovers with no Culture when hex recovery costs 0 Culture", () => {
+    const lifeOnGround = {
+      card: 69,
+      discovered: ["Life on Ground"],
+      mastered: [],
+      chosen: { "Life on Ground": "hex recovery costs 0 Culture" },
+    };
+    const recovered = recover(stateWith({ ...EXHAUSTER, resources: {}, cards: [lifeOnGround] }, 2), "1,0");
+    expect(recovered.ok).toBe(true);
   });
 });

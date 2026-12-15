@@ -1,8 +1,10 @@
 import { apply } from "../rules/apply";
 import type { ActionId } from "../shared/ActionId";
 import type { ActionMessage } from "../shared/ActionMessage";
+import type { CardIntentType } from "../shared/CardIntentType";
 import type { GameIntent } from "../shared/GameIntent";
 import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
+import { isCardIntent } from "../shared/isCardIntent";
 import { isTypeOnlyIntent } from "../shared/isTypeOnlyIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Resource } from "../shared/Resource";
@@ -32,12 +34,51 @@ function madeRoomWith(makeRoom: Resource | undefined): { readonly makeRoom?: Res
   return makeRoom === undefined ? {} : { makeRoom };
 }
 
+function takenResourcesWith(resources: ReadonlyArray<Resource> | undefined): {
+  readonly resources?: ReadonlyArray<Resource>;
+} {
+  return resources === undefined ? {} : { resources };
+}
+
+function cardIntentOf(
+  message: Extract<ActionMessage, { readonly type: CardIntentType }>,
+): GameIntent {
+  switch (message.type) {
+    case "take_card":
+    case "steal_card":
+      return { type: message.type, card: message.card, ...madeRoomWith(message.makeRoom) };
+    case "discover":
+      return {
+        type: "discover",
+        techs: [...message.techs],
+        ...(message.choices === undefined ? {} : { choices: { ...message.choices } }),
+      };
+    case "master":
+      return { type: "master", target: { ...message.target } };
+    case "use_ability":
+      return {
+        type: "use_ability",
+        tech: message.tech,
+        ...(message.unit === undefined ? {} : { unit: message.unit }),
+        ...(message.choice === undefined ? {} : { choice: message.choice }),
+        ...madeRoomWith(message.makeRoom),
+      };
+    case "pay":
+      return { type: "pay", tech: message.tech };
+    case "choose_later":
+      return { type: "choose_later", tech: message.tech, choice: message.choice };
+  }
+}
+
 function intentOf(message: ActionMessage): GameIntent {
   if (isAtOnlyIntent(message)) {
     return { type: message.type, at: message.at };
   }
   if (isTypeOnlyIntent(message)) {
     return { type: message.type };
+  }
+  if (isCardIntent(message)) {
+    return cardIntentOf(message);
   }
   switch (message.type) {
     case "move":
@@ -59,7 +100,13 @@ function intentOf(message: ActionMessage): GameIntent {
         ...madeRoomWith(message.makeRoom),
       };
     case "trade":
-      return { type: "trade", with: message.with, gain: message.gain };
+      return {
+        type: "trade",
+        with: message.with,
+        gain: message.gain,
+        ...takenResourcesWith(message.resources),
+        ...madeRoomWith(message.makeRoom),
+      };
     case "forage":
       return {
         type: "forage",

@@ -202,3 +202,36 @@
   margin: 0;
   color: var(--colour-heading);
 }
+
+.cardHeading {
+  margin: 0;
+  font-size: var(--font-size-body);
+  color: var(--colour-heading);
+}
+
+.tech {
+  font-size: var(--font-size-body);
+}
+
+.techPick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-small);
+  min-height: 24px;
+}
+
+.techPick input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+
+.techPicks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-small);
+  margin: 0;
+  padding: var(--space-small);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-panel);
+}

@@ -142,4 +142,34 @@ describe("the escape choice", () => {
     expect(attackerChose.queuedChoices).toEqual([]);
     expect(tribeOf(attackerChose, 1)?.units.map((unit) => unit.at)).toEqual(["1,0"]);
   });
+  it("offers paths with a third hex to a tribe with Watch Tower when no straight line is free", () => {
+    const state = createStateFromGiven({
+      hexes: [
+        { at: "-1,0", hex: 16 },
+        { at: "0,0", hex: 2 },
+        { at: "1,0", hex: 12 },
+        { at: "2,0", hex: 7 },
+        { at: "2,-1", hex: 9 },
+        { at: "3,-1", hex: 23 },
+        { at: "6,0", hex: 20 },
+      ],
+      tribes: { 1: ATTACKERS, 2: { ...DEFENDERS, complete: [132] } },
+    });
+    const waiting = applied(state, { type: "attack", by: 1, from: "0,0", to: "1,0" });
+    const offered = waiting.waitingChoice?.kind === "escape" ? waiting.waitingChoice.paths : [];
+    expect(offered).toContainEqual(["2,0", "2,-1", "3,-1"]);
+    expect(offered).toContainEqual(["2,0", "3,-1"]);
+    expect(offered.every((path) => path.length === 2 || path.length === 3)).toBe(true);
+    const escaped = applied(waiting, { type: "escape", by: 2, path: ["2,0", "2,-1", "3,-1"] });
+    expect(tribeOf(escaped, 2)?.resources.Opportunity).toBe(1);
+  });
+
+  it("offers every free straight line to a tribe with Planning", () => {
+    const state = createStateFromGiven({
+      hexes: BLOCKED_LINE_MAP,
+      tribes: { 1: ATTACKERS, 2: { ...DEFENDERS, complete: [17] } },
+    });
+    const waiting = applied(state, { type: "attack", by: 1, from: "0,0", to: "1,0" });
+    expect(waiting.waitingChoice).toEqual({ kind: "escape", by: 2, at: "1,0", paths: [["2,-1", "3,-2"]] });
+  });
 });

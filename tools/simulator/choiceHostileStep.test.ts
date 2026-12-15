@@ -106,11 +106,20 @@ describe("the simulator's hostile steps on the tribe's board and its choices", (
         attack: { type: "attack", by: 2, from: "2,0", to: "1,0" },
         attackedSeat: 1,
         isUnitLossDue: false,
+        isAttackerUnitLossDue: false,
       },
     } as const;
     expect([reasonOf(state, "escape_by_other_seat"), reasonOf(state, "escape_off_path")]).toEqual([
       "not_your_turn",
       "invalid_choice",
+    ]);
+  });
+
+  it("take a card that is not in the row and discover a tech on a card not held", () => {
+    const state = stateWith(null);
+    expect([reasonOf(state, "card_not_in_row"), reasonOf(state, "tech_not_held")]).toEqual([
+      "card_not_available",
+      "tech_not_held",
     ]);
   });
 

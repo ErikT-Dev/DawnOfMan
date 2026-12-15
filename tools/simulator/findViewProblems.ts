@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { comparePlaces } from "../../src/rules/comparePlaces.ts";
+import { gatheringOptionsOf } from "../../src/rules/gatheringOptionsOf.ts";
 import { hexEffectOf } from "../../src/rules/hexEffectOf.ts";
 import { seasonOf } from "../../src/rules/seasonOf.ts";
 import { tribeViewOf } from "../../src/rules/tribeViewOf.ts";
@@ -12,6 +13,7 @@ const ID = "views-show-open-information";
 
 function openInformation(room: RoomMatch, seat: Seat, stateVersion: number): unknown {
   const { state } = room;
+  const viewer = state.tribes.find((tribe) => tribe.seat === seat);
   return {
     seat,
     stateVersion,
@@ -43,6 +45,7 @@ function openInformation(room: RoomMatch, seat: Seat, stateVersion: number): unk
     decksLeft: state.decks.map((deck) => deck.length),
     events: state.events,
     eventDeckLeft: state.eventDeck.length,
+    gatheringOptions: viewer === undefined ? [] : gatheringOptionsOf(viewer, state.tribes),
     waitingChoice: state.waitingChoice,
   };
 }

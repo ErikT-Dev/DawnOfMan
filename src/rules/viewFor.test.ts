@@ -18,7 +18,7 @@ const STATE = createStateFromGiven({
       food: 5,
       resources: { Skill: 2 },
       markedBoxes: [1, 3],
-      cards: [{ card: 1, discovered: ["Learning"] }],
+      cards: [{ card: 1, discovered: ["Learning"], mastered: [], chosen: {} }],
       unlocked: ["trade"],
     },
   },
@@ -26,6 +26,13 @@ const STATE = createStateFromGiven({
   discards: [2, 3],
   events: ["Taiga", "Berries", "Empty"],
 });
+
+const STATE_ONLY_TRIBE_FIELDS: ReadonlyArray<string> = [
+  "boxTenUses",
+  "turnMoves",
+  "turnHunts",
+  "freeMovesUsed",
+];
 
 describe("viewFor", () => {
   it("shows the player their seat, state version, round, season and whose turn it is", () => {
@@ -46,10 +53,28 @@ describe("viewFor", () => {
       { Food: 0, Culture: 0, Opportunity: 0 },
       { Food: 1, Culture: 0, Opportunity: 0 },
     ];
+    const abilities = [
+      [],
+      [
+        {
+          kind: "ability",
+          tech: "Learning",
+          text: "Ability: -1 Influence +1 Food (limit 1)",
+          choices: [],
+          usesLeft: 1,
+        },
+      ],
+    ];
     const expected = STATE.tribes.map((tribe, index) => ({
-      ...Object.fromEntries(Object.entries(tribe).filter(([field]) => field !== "boxTenUses")),
+      ...Object.fromEntries(
+        Object.entries(tribe).filter(([field]) => !STATE_ONLY_TRIBE_FIELDS.includes(field)),
+      ),
       upkeepLevel: upkeepLevels[index],
       upkeepCost: upkeepCosts[index],
+      holdingPlaces: 3,
+      abilities: abilities[index],
+      tradeResources: [],
+      masterTargets: [],
     }));
     expect(viewFor(STATE, 1, 0).tribes).toEqual(expected);
     expect(viewFor(STATE, 2, 0).tribes).toEqual(expected);

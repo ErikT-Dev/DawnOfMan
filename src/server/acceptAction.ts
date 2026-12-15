@@ -1,4 +1,6 @@
 import type { GameState } from "../rules/GameState";
+import type { SharedView } from "../rules/SharedView";
+import { sharedViewOf } from "../rules/sharedViewOf";
 import { viewFor } from "../rules/viewFor";
 import type { Seat } from "../shared/Seat";
 import { acceptedMessage } from "./acceptedMessage";
@@ -7,8 +9,17 @@ import type { RoomMatch } from "./RoomMatch";
 import type { RoomMessageOutcome } from "./RoomMessageOutcome";
 import { viewMessageFor } from "./viewMessageFor";
 
-function isViewChanged(before: GameState, after: GameState, seat: Seat): boolean {
-  return JSON.stringify(viewFor(before, seat, 0)) !== JSON.stringify(viewFor(after, seat, 0));
+type StateWithView = { readonly state: GameState; readonly shared: SharedView };
+
+function withSharedView(state: GameState): StateWithView {
+  return { state, shared: sharedViewOf(state) };
+}
+
+function isViewChanged(before: StateWithView, after: StateWithView, seat: Seat): boolean {
+  return (
+    JSON.stringify(viewFor(before.state, seat, 0, before.shared)) !==
+    JSON.stringify(viewFor(after.state, seat, 0, after.shared))
+  );
 }
 
 export function acceptAction(
@@ -16,9 +27,15 @@ export function acceptAction(
   logged: LoggedAction,
   state: GameState,
 ): RoomMessageOutcome {
+  const before = withSharedView(room.state);
+  const after = withSharedView(state);
+  const isSharedViewChanged = JSON.stringify(before.shared) !== JSON.stringify(after.shared);
   const seatsSeeingChange = room.players
     .map((player) => player.seat)
-    .filter((seat) => seat === logged.action.by || isViewChanged(room.state, state, seat));
+    .filter(
+      (seat) =>
+        seat === logged.action.by || isSharedViewChanged || isViewChanged(before, after, seat),
+    );
   const players = room.players.map((player) =>
     seatsSeeingChange.includes(player.seat)
       ? { ...player, stateVersion: player.stateVersion + 1 }
@@ -29,7 +46,10 @@ export function acceptAction(
     reply: acceptedMessage(logged.actionId),
     views: players
       .filter((player) => seatsSeeingChange.includes(player.seat))
-      .map((player) => ({ seat: player.seat, message: viewMessageFor(state, player) })),
+      .map((player) => ({
+        seat: player.seat,
+        message: viewMessageFor(state, player, after.shared),
+      })),
     accepted: logged,
   };
 }

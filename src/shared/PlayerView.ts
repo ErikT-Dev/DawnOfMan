@@ -20,5 +20,6 @@ export type PlayerView = {
   readonly decksLeft: ReadonlyArray<number>;
   readonly events: ReadonlyArray<EventCard>;
   readonly eventDeckLeft: number;
+  readonly gatheringOptions: ReadonlyArray<string>;
   readonly waitingChoice: WaitingChoice | null;
 };

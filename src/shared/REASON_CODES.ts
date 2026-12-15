@@ -36,4 +36,8 @@ export const REASON_CODES = [
   "invalid_choice",
   "box_marked",
   "pool_full",
+  "card_not_available",
+  "holding_places_full",
+  "tech_not_held",
+  "nothing_to_master",
 ] as const;

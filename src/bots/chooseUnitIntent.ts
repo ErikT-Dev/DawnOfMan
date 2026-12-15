@@ -69,7 +69,7 @@ export function chooseUnitIntent(
     [
       { weight: isHungry ? WEIGHTS.feedingWhenHungry : WEIGHTS.feeding, choices: feeding },
       { weight: WEIGHTS.attack, choices: attackIntents(view, tribe) },
-      { weight: WEIGHTS.trade, choices: tradeIntents(view, tribe) },
+      { weight: WEIGHTS.trade, choices: tradeIntents(view, tribe, random) },
       { weight: WEIGHTS.forage, choices: forages.filter((intent) => !isFoodForage(view, intent)) },
       {
         weight: WEIGHTS.warriorApproach,

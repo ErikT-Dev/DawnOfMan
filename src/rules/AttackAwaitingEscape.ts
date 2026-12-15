@@ -5,4 +5,5 @@ export type AttackAwaitingEscape = {
   readonly attack: AttackAction;
   readonly attackedSeat: Seat;
   readonly isUnitLossDue: boolean;
+  readonly isAttackerUnitLossDue: boolean;
 };

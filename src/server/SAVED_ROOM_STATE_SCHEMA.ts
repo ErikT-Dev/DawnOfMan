@@ -18,6 +18,7 @@ const ATTACK_AWAITING_ESCAPE_SCHEMA = v.object({
   attack: v.object({ ...ATTACK_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   attackedSeat: SEAT_SCHEMA,
   isUnitLossDue: v.boolean(),
+  isAttackerUnitLossDue: v.boolean(),
 });
 
 const GAME_STATE_SCHEMA = v.object({
