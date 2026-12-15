@@ -9,7 +9,7 @@ function checkHeldCards(tribes: ReadonlyArray<Tribe>): void {
   tribes.forEach((tribe) => {
     tribe.cards.forEach(({ card, discovered }) => {
       const data = DISCOVERY_DECKS.flat().find((candidate) => candidate.card === card);
-      const unknownTech = discovered.find((tech) => !(data?.techs.includes(tech) ?? false));
+      const unknownTech = discovered.find((tech) => !(data?.techs.some(({ name }) => name === tech) ?? false));
       if (data === undefined || unknownTech !== undefined) {
         throw new Error(`card ${String(card)} is not in data/cards.yaml with ${String(unknownTech)}`);
       }

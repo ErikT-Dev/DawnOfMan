@@ -1,4 +1,6 @@
+import type { CardTech } from "./CardTech";
+
 export type AgeCard = {
   readonly card: number;
-  readonly techs: ReadonlyArray<string>;
+  readonly techs: ReadonlyArray<CardTech>;
 };
