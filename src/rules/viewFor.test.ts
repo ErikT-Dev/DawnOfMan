@@ -74,6 +74,7 @@ describe("viewFor", () => {
       holdingPlaces: 3,
       abilities: abilities[index],
       tradeResources: [],
+      masterTargets: [],
     }));
     expect(viewFor(STATE, 1, 0).tribes).toEqual(expected);
     expect(viewFor(STATE, 2, 0).tribes).toEqual(expected);

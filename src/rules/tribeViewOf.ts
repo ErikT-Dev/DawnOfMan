@@ -4,6 +4,7 @@ import { resourceLimitOf } from "./resourceLimitOf";
 import type { HeldCard } from "../shared/HeldCard";
 import type { TribeView } from "../shared/TribeView";
 import { holdingPlacesOf } from "./holdingPlacesOf";
+import { masterTargetsOf } from "./masterTargetsOf";
 import type { Tribe } from "./Tribe";
 import { upkeepCostOf } from "./upkeepCostOf";
 import { tradeResourcesOf } from "./tradeResourcesOf";
@@ -56,5 +57,6 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     purchases: [...tribe.purchases],
     abilities: abilityViewsOf(tribe),
     tradeResources: tradeResourcesOf(tribe),
+    masterTargets: masterTargetsOf(tribe),
   };
 }

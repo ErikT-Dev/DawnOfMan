@@ -13,6 +13,7 @@ export const TRIBE_SCHEMA: v.GenericSchema<unknown, Tribe> = v.object({
     "holdingPlaces",
     "abilities",
     "tradeResources",
+    "masterTargets",
   ]).entries,
   boxTenUses: COUNT_SCHEMA,
   turnMoves: v.array(

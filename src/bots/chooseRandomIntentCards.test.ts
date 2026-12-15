@@ -91,10 +91,16 @@ describe("chooseRandomIntent with discovery cards", () => {
     });
   });
 
-  it("masters a discovered Master tech, a finished card and a reached age", () => {
+  it("masters each target the view offers", () => {
     const view = viewWith({
       resources: { ...RESOURCES, Production: 1 },
       age: 1,
+      masterTargets: [
+        { kind: "tech", tech: "Fire Control" },
+        { kind: "tech", tech: "Eating Earth" },
+        { kind: "card", card: 8 },
+        { kind: "age", age: 1 },
+      ],
       cards: [
         { ...HELD_CARD, discovered: ["Fire Control"] },
         {

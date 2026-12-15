@@ -4,6 +4,7 @@ import { EXPERIENCE_BOXES } from "./EXPERIENCE_BOXES";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "./LAND_TYPES";
 import { LOCKED_PARTS } from "./LOCKED_PARTS";
+import { MASTER_TARGET_SCHEMA } from "./MASTER_TARGET_SCHEMA";
 import { RESOURCES } from "./RESOURCES";
 import { SEATS } from "./SEATS";
 import { UNIT_KINDS } from "./UNIT_KINDS";
@@ -69,4 +70,5 @@ export const TRIBE_VIEW_ENTRIES = {
   purchases: v.array(v.string()),
   abilities: v.array(ABILITY_VIEW_SCHEMA),
   tradeResources: v.array(v.picklist(RESOURCES)),
+  masterTargets: v.array(MASTER_TARGET_SCHEMA),
 };

@@ -57,6 +57,7 @@ export function sampleTribe(
     purchases: [],
     abilities: [],
     tradeResources: [],
+    masterTargets: [],
     ...overrides,
   };
 }

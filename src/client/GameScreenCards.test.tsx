@@ -151,25 +151,14 @@ describe("GameScreen discovery cards", () => {
     expect(sent).not.toHaveProperty("choices");
   });
 
-  it("masters a discovered Master tech, a card with all techs discovered and a reached age", () => {
+  it("offers the mastering targets the view gives and sends the one chosen", () => {
     const rooms = openWithView(
       viewWithTribes({
-        age: 2,
-        masteredAges: [1],
-        cards: [
-          { card: 7, discovered: ["Body Language"], mastered: [], chosen: {} },
-          {
-            card: 4,
-            discovered: ["Animal Matter", "Carrion Eating", "Egg Eating"],
-            mastered: [],
-            chosen: {},
-          },
-          {
-            card: 42,
-            discovered: ["Cooking Food"],
-            mastered: [],
-            chosen: { "Cooking Food": "Health +1 Health" },
-          },
+        masterTargets: [
+          { kind: "tech", tech: "Body Language" },
+          { kind: "tech", tech: "Cooking Food" },
+          { kind: "card", card: 4 },
+          { kind: "age", age: 2 },
         ],
       }),
     );

@@ -4,7 +4,7 @@ import type { Unit } from "./Unit";
 
 export type Tribe = Omit<
   TribeView,
-  "units" | "upkeepLevel" | "upkeepCost" | "holdingPlaces" | "abilities" | "tradeResources"
+  "units" | "upkeepLevel" | "upkeepCost" | "holdingPlaces" | "abilities" | "tradeResources" | "masterTargets"
 > & {
   readonly units: ReadonlyArray<Unit>;
   readonly boxTenUses: number;

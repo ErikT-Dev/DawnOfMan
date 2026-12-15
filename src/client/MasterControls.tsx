@@ -2,7 +2,6 @@ import type { ReactElement } from "react";
 import type { GameIntent } from "../shared/GameIntent";
 import type { TribeView } from "../shared/TribeView";
 import styles from "./GameScreen.module.css";
-import { masterTargetsOf } from "./masterTargetsOf";
 import { masterTargetText } from "./masterTargetText";
 
 type Props = {
@@ -11,7 +10,7 @@ type Props = {
 };
 
 export function MasterControls({ tribe, onSend }: Props): ReactElement | null {
-  const targets = masterTargetsOf(tribe);
+  const targets = tribe.masterTargets;
   if (targets.length === 0) {
     return null;
   }

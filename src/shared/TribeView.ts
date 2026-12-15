@@ -3,6 +3,7 @@ import type { ExperienceBox } from "./ExperienceBox";
 import type { HeldCard } from "./HeldCard";
 import type { LandType } from "./LandType";
 import type { LockedPart } from "./LockedPart";
+import type { MasterTarget } from "./MasterTarget";
 import type { Resource } from "./Resource";
 import type { ResourcePool } from "./ResourcePool";
 import type { Seat } from "./Seat";
@@ -46,4 +47,5 @@ export type TribeView = {
   readonly purchases: ReadonlyArray<string>;
   readonly abilities: ReadonlyArray<AbilityView>;
   readonly tradeResources: ReadonlyArray<Resource>;
+  readonly masterTargets: ReadonlyArray<MasterTarget>;
 };
