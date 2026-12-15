@@ -34,6 +34,12 @@ function madeRoomWith(makeRoom: Resource | undefined): { readonly makeRoom?: Res
   return makeRoom === undefined ? {} : { makeRoom };
 }
 
+function takenResourcesWith(resources: ReadonlyArray<Resource> | undefined): {
+  readonly resources?: ReadonlyArray<Resource>;
+} {
+  return resources === undefined ? {} : { resources };
+}
+
 function cardIntentOf(
   message: Extract<ActionMessage, { readonly type: CardIntentType }>,
 ): GameIntent {
@@ -94,7 +100,13 @@ function intentOf(message: ActionMessage): GameIntent {
         ...madeRoomWith(message.makeRoom),
       };
     case "trade":
-      return { type: "trade", with: message.with, gain: message.gain };
+      return {
+        type: "trade",
+        with: message.with,
+        gain: message.gain,
+        ...takenResourcesWith(message.resources),
+        ...madeRoomWith(message.makeRoom),
+      };
     case "forage":
       return {
         type: "forage",

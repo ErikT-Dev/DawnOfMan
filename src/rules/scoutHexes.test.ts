@@ -118,3 +118,65 @@ describe("scouting", () => {
     expect(faceUp).toEqual(["0,0", "-1,0", "1,0", "2,0", "3,0"]);
   });
 });
+
+describe("scouting with techs", () => {
+  function techState(card: number, tech: string): GameState {
+    return createStateFromGiven({
+      hexes: [
+        { at: "0,0", hex: 2 },
+        { at: "-1,0", hex: 16 },
+        { at: "1,0", hex: 81, faceDown: true },
+        { at: "2,0", hex: 12, faceDown: true },
+        { at: "0,1", hex: 5, faceDown: true },
+        { at: "3,0", hex: 23 },
+      ],
+      tribes: {
+        1: {
+          units: [{ at: "0,0" }, { at: "-1,0" }],
+          cards: [{ card, discovered: [tech], mastered: [], chosen: {} }],
+        },
+        2: { units: [{ at: "3,0" }] },
+      },
+    });
+  }
+
+  function scoutWith(state: GameState, reveal: ReadonlyArray<HexKey>): ReturnType<typeof apply> {
+    return apply(state, { type: "scout", by: 1, unit: "0,0", reveal });
+  }
+
+  it("rejects the same hex turned up twice", () => {
+    expect(scout("0,0", ["1,0", "1,0"])).toEqual({ ok: false, error: "invalid_choice" });
+  });
+
+  it("turns up one more hex next to those already turned up with Scouting 1 hex more", () => {
+    const result = scoutWith(techState(6, "Scouting"), ["1,0", "2,0", "0,1"]);
+    expect(result.ok).toBe(true);
+  });
+
+  it("rejects an extra hex that is not next to the hexes turned up", () => {
+    expect(scoutWith(techState(6, "Scouting"), ["1,0", "2,0", "-1,0"])).toEqual({
+      ok: false,
+      error: "invalid_choice",
+    });
+  });
+
+  it("rejects an extra hex that is already face up", () => {
+    expect(scoutWith(techState(6, "Scouting"), ["1,0", "2,0", "3,0"])).toEqual({
+      ok: false,
+      error: "not_face_down",
+    });
+  });
+
+  it("rejects turning up fewer hexes than the techs allow while one more lies next to them", () => {
+    expect(scoutWith(techState(6, "Scouting"), ["1,0", "2,0"])).toEqual({
+      ok: false,
+      error: "invalid_choice",
+    });
+  });
+
+  it("gives the Scouting bonus with every scout", () => {
+    const result = scoutWith(techState(3, "Migration"), ["1,0", "2,0"]);
+    const food = result.ok ? result.value.tribes.find((tribe) => tribe.seat === 1)?.food : undefined;
+    expect(food).toBe(3);
+  });
+});

@@ -20,6 +20,7 @@ export const GAME_STEP_SCHEMA = v.object({
   path: v.optional(v.array(v.string())),
   with: v.optional(v.picklist(SEATS)),
   gain: v.optional(v.picklist(TRADE_GAINS)),
+  resources: v.optional(v.array(v.picklist(RESOURCES))),
   card: v.optional(v.number()),
   techs: v.optional(v.array(v.string())),
   tech: v.optional(v.string()),

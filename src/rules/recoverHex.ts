@@ -7,7 +7,13 @@ import { isConnectedToUnit } from "./isConnectedToUnit";
 import { isUnlocked } from "./isUnlocked";
 import { RECOVER_COST } from "./RECOVER_COST";
 import type { RecoverAction } from "./RecoverAction";
+import { techEffectsOf } from "./techEffectsOf";
 import type { Tribe } from "./Tribe";
+
+function cultureCostOf(tribe: Tribe): number {
+  const isFree = techEffectsOf(tribe).some((effect) => effect.kind === "free_recovery");
+  return isFree ? 0 : RECOVER_COST.culture;
+}
 
 function findRecoverRejection(state: GameState, tribe: Tribe, at: HexKey): ReasonCode | undefined {
   if (!isUnlocked(tribe, "hex recovery")) {
@@ -20,7 +26,7 @@ function findRecoverRejection(state: GameState, tribe: Tribe, at: HexKey): Reaso
     return "invalid_choice";
   }
   const canPay =
-    tribe.influence >= RECOVER_COST.influence && tribe.resources.Culture >= RECOVER_COST.culture;
+    tribe.influence >= RECOVER_COST.influence && tribe.resources.Culture >= cultureCostOf(tribe);
   return canPay ? undefined : "cannot_pay";
 }
 
@@ -34,7 +40,7 @@ function recoveringTribe(state: GameState, tribe: Tribe, at: HexKey): Result<Tri
     value: {
       ...tribe,
       influence: tribe.influence - RECOVER_COST.influence,
-      resources: { ...tribe.resources, Culture: tribe.resources.Culture - RECOVER_COST.culture },
+      resources: { ...tribe.resources, Culture: tribe.resources.Culture - cultureCostOf(tribe) },
     },
   };
 }

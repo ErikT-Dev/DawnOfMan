@@ -75,3 +75,49 @@ describe("hunting", () => {
     });
   });
 });
+
+describe("hunting with techs", () => {
+  const HERDS_STATE_HEXES = [
+    { at: "0,0", hex: 2 },
+    { at: "1,0", hex: 26 },
+    { at: "-1,0", hex: 16 },
+    { at: "-2,0", hex: 4 },
+    { at: "6,0", hex: 23 },
+  ] as const;
+
+  function herdsStateWith(first: GivenTribe): GameState {
+    return createStateFromGiven({
+      hexes: HERDS_STATE_HEXES,
+      tribes: { 1: first, 2: { units: [{ at: "6,0" }] } },
+    });
+  }
+
+  function tribeAfterHunt(state: GameState, at: HexKey): unknown {
+    const hunted = apply(state, { type: "hunt", by: 1, at });
+    return hunted.ok ? hunted.value.tribes.find((tribe) => tribe.seat === 1) : hunted.error;
+  }
+
+  const overCliffRun = { card: 55, discovered: ["Over Cliff Run"], mastered: [], chosen: {} };
+
+  it("gives a connected Hunting bonus on a hex next to its type", () => {
+    const state = herdsStateWith({ units: [{ at: "0,0" }], food: 0, cards: [overCliffRun] });
+    expect(tribeAfterHunt(state, "0,0")).toMatchObject({ food: 2 });
+  });
+
+  it("gives no connected Hunting bonus on a hex away from its type", () => {
+    const state = herdsStateWith({ units: [{ at: "-2,0" }], food: 0, cards: [overCliffRun] });
+    expect(tribeAfterHunt(state, "-2,0")).toMatchObject({ food: 1 });
+  });
+
+  it("gives no Trade bonus to a hunt", () => {
+    const valueSystem = { card: 63, discovered: ["Value System"], mastered: [], chosen: {} };
+    const state = herdsStateWith({ units: [{ at: "0,0" }], food: 0, cards: [valueSystem] });
+    expect(tribeAfterHunt(state, "0,0")).toMatchObject({ food: 1 });
+  });
+
+  it("gives no Hunting connected to your unit bonus to a hunter with no unit next to it", () => {
+    const groupHunting = { card: 54, discovered: ["Group Hunting"], mastered: [], chosen: {} };
+    const state = herdsStateWith({ units: [{ at: "-2,0" }], food: 0, cards: [groupHunting] });
+    expect(tribeAfterHunt(state, "-2,0")).toMatchObject({ resources: { Opportunity: 0 } });
+  });
+});

@@ -200,6 +200,22 @@ Written by the helpers.
   is free", "Hex exhaustion costs 0 Opportunity", "Hex recovery costs 0 Culture") in
   `techs.yaml`; protected file change: `harness/required.yaml` gains them for phase 06. Shows
   up in item 3.4.
+- Q81.2: each second move takes the cheapest unused second-move tech of the unit's kind, and
+  applies to `move` only. Options: the player names the tech. Shows up in item 3.4.
+- Q81.3: the first moves of the turn are the free ones (as many as the free move techs); the
+  tribe keeps `freeMovesUsed` in the save, within version 5. Options: the player chooses. Shows
+  up in item 3.4.
+- Q81.4: with a boat tech only Waterbody to Waterbody is freed; Waterbody and Mountain stay
+  apart. Shows up in item 3.4.
+- Q81.5: `trade` takes `resources` and `makeRoom`; a resource no tech gives is
+  `invalid_choice`; Influence 1 per different resource taken, less TR1.7, none within the free
+  trades; short of it `cannot_pay`. Options: take every reward and pay what it can. Shows up in
+  item 3.4.
+- Q81.7: hunting and scouting bonuses into a full pool are lost; extra scouted hexes must each
+  be next to one turned up. Shows up in item 3.4.
+- Q81.8: protected file change: the game driver (`GAME_STEP_SCHEMA.ts`,
+  `clientMessageForStep.ts`) sends the trade step's `resources` and `make_room`. Shows up in
+  item 3.4.
 
 ## Waiting for the owner
 
@@ -408,7 +424,7 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   full pool without making room; `gainAttackBonuses` gives "Attack +X" and the extra
   experience; `escapeTechsOf` says whether an escape may choose its direction or go 3 hexes.
   Item 3.4's Hunting bonuses go into `huntOnHex` next to `turnHunts`.
-- [ ] **3.4 Moving, scouting, hunting and trading techs** (large). Covers D7.1 (Hunting,
+- [x] **3.4 Moving, scouting, hunting and trading techs** (large). Covers D7.1 (Hunting,
   Scouting, Trade), U6.4, D7.22, D7.23, M4.4, D7.31, TR1.5 (tech rewards), TR1.7, TR1.8, and
   Q74.9's trade range and [Leader] readings. Scenarios: `techs.yaml` "A Hunting bonus", the two
   Scouting scenarios, the three second-move scenarios, both free-move scenarios, "Hunting
@@ -422,6 +438,18 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   Also build D7.32's "Hex exhaustion costs 0 Opportunity" (`free_exhaustion`, in `exhaustHex`)
   and "Hex recovery costs 0 Culture" (`free_recovery`, in `recoverHex`), each with a scenario in
   `techs.yaml` added in a `HARNESS:` commit (in `required.yaml`, phase 06; protected) (Q79.10).
+  Done (2026-12-15), Q81: four scenarios for D7.32's trade range, [Leader] second move, free
+  exhaustion and free recovery first (`HARNESS:` commit, in `required.yaml`); the item's 12
+  failing scenarios and the 4 new ones pass. Differs: second moves and free moves apply to
+  `move` only; the cheapest unused second-move tech is taken first; the tribe keeps
+  `freeMovesUsed` (save only); `trade` also takes `makeRoom`; "Moving to and from settlement is
+  free" waits for 07. For later items: `moveAllowanceOf(tribe, unit)` says whether a unit may
+  move and at what price (bots and the placeholder screen can read the same rules only through
+  the view: a unit's `movesUsed` and the tribe's techs); the trade intent's `resources` is
+  optional (none taken when left out), so the client's `TradeChoices` and the bots' `tradeIntents`
+  still send none: item 4.2 adds the choice of resources, item 5 the bots'. `isInTradeRange` and
+  `tradeRewardsOf` hold trade's range and rewards; `isHexConnectedTo` is the shared "connected
+  to a type" check.
 - [ ] **4.1 The card row, held cards, discovering and mastering on the placeholder screen**
   (large). Covers UI2 as far as the placeholder screen goes (the design comes in 13). The card
   row with a take control for each card, each tribe's held cards with their techs as text

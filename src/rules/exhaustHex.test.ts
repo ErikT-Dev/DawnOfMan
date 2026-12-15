@@ -74,3 +74,27 @@ describe("exhausting and recovering hexes", () => {
     expect(hex).toMatchObject({ exhaustedBy: null, isRecovered: false });
   });
 });
+
+describe("exhausting and recovering with techs", () => {
+  it("exhausts with no Opportunity when hex exhaustion costs 0 Opportunity", () => {
+    const territoryClaim = {
+      card: 86,
+      discovered: ["Territory Claim"],
+      mastered: [],
+      chosen: { "Territory Claim": "hex exhaustion costs 0 Opportunity" },
+    };
+    const exhausted = exhaust(stateWith({ ...EXHAUSTER, resources: {}, cards: [territoryClaim] }), "1,0");
+    expect(exhausted.ok).toBe(true);
+  });
+
+  it("recovers with no Culture when hex recovery costs 0 Culture", () => {
+    const lifeOnGround = {
+      card: 69,
+      discovered: ["Life on Ground"],
+      mastered: [],
+      chosen: { "Life on Ground": "hex recovery costs 0 Culture" },
+    };
+    const recovered = recover(stateWith({ ...EXHAUSTER, resources: {}, cards: [lifeOnGround] }, 2), "1,0");
+    expect(recovered.ok).toBe(true);
+  });
+});

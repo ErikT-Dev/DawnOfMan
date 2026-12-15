@@ -86,7 +86,13 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
     case "attack":
       return { ...envelope, from: step.from, to: step.to, makeRoom: step.make_room };
     case "trade":
-      return { ...envelope, with: step.with, gain: step.gain };
+      return {
+        ...envelope,
+        with: step.with,
+        gain: step.gain,
+        resources: step.resources,
+        makeRoom: step.make_room,
+      };
     case "forage":
       return { ...envelope, at: step.at, makeRoom: step.make_room };
     case "spend_experience":

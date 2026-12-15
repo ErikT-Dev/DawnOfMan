@@ -9,6 +9,7 @@ import { exhaustionCountersOnMap } from "./exhaustionCountersOnMap";
 import type { GameState } from "./GameState";
 import { isConnectedToUnit } from "./isConnectedToUnit";
 import { isUnlocked } from "./isUnlocked";
+import { techEffectsOf } from "./techEffectsOf";
 import type { Tribe } from "./Tribe";
 
 function findHexRejection(state: GameState, tribe: Tribe, at: HexKey): ReasonCode | undefined {
@@ -47,9 +48,11 @@ function findExhaustRejection(
 }
 
 function exhaustingTribe(state: GameState, tribe: Tribe, at: HexKey): Result<Tribe, ReasonCode> {
-  const opportunityCost =
-    EXHAUST_COST.opportunity +
-    EXHAUST_COST.opportunityPerCounterOnMap * exhaustionCountersOnMap(state, tribe.seat);
+  const isFree = techEffectsOf(tribe).some((effect) => effect.kind === "free_exhaustion");
+  const opportunityCost = isFree
+    ? 0
+    : EXHAUST_COST.opportunity +
+      EXHAUST_COST.opportunityPerCounterOnMap * exhaustionCountersOnMap(state, tribe.seat);
   const rejection = findExhaustRejection(state, tribe, at, opportunityCost);
   if (rejection !== undefined) {
     return { ok: false, error: rejection };

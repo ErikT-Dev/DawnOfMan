@@ -2691,3 +2691,42 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      free too) and "Hex recovery costs 0 Culture" (with no Culture at all), each in
      `required.yaml` for phase 06 (protected, WF-04). Options: no scenarios (the readings would
      be untested).
+  2. **Second moves** (D7.22, D7.15). A second-move tech lets a [Human] or [Warrior] that has
+     made its one move move again with `move`; scouting and attacking still need a move left
+     (U6.1, C2). Each second move of the turn takes the cheapest second-move tech of that kind not
+     yet used, so with Footwear (-2) and Horseback Riding (-1) the first costs 1 and the second 2;
+     the techs used are counted from the units of that kind that have moved twice this turn, with
+     no new field. Options: the player names the tech (a new intent field for no gain).
+  3. **Free moves** (D7.23, D7.32). The first moves of the turn cost no Action, as many as the
+     tribe's "1 free move" techs, whatever their price (a second move included). The tribe keeps
+     `freeMovesUsed` in the save (not in the view), within version 5 (Q74.1), cleared when its turn
+     passes. The [Leader]'s second move with "[Leader] second move is free" costs nothing and
+     leaves a free move unused. "Moving to and from settlement is free" waits for 07's
+     settlements. Options: the player chooses which move is free (a new intent field).
+  4. **Boats** (M4.4). With a boat tech only a move straight from Waterbody to Waterbody is
+     allowed; a move between Waterbody and Mountain, or Mountain and Mountain, is still
+     `cannot_enter` (the scenario). It holds for escapes too, which use the same entry check.
+  5. **Trade rewards** (TR1.5, TR1.7, Q60.12). `trade` takes `resources` (the resources taken
+     from the techs' rewards, none when left out) and `makeRoom`. A listed resource that no tech
+     of the tribe gives in trade, or one listed twice, is `invalid_choice`. Food (and any
+     non-resource) rewards are always taken. The cost is 1 Influence per different resource
+     taken, less "Trade costs 1 Influence less" (never below 0), and none while the turn's trades
+     so far (`traded_with`) are fewer than the "trades do not cost Influence" count; a tribe short
+     of it is `cannot_pay` and lists fewer. Options: take every reward and pay what it can (the
+     player could not leave a resource).
+  6. **Trade range** (TR1.3, TR1.8, D7.32). The trading tribe's range is 1 plus its "Trade range
+     +N" techs; "All Waterbody count as trade range" is the trading tribe's tech and needs each of
+     the two [Human] connected to a hex of the extra type Waterbody.
+  7. **Hunting and scouting bonuses** (D7.1, D7.31, U6.4). A hunt's tech bonuses come after its
+     Food; "Hunting connected to X" looks at the hunted hex; "connected to your unit" needs
+     another unit of the tribe on a neighbouring hex. A scout's bonuses come after its craft. A
+     resource gained so into a full pool is lost, as neither step carries `make_room`. With
+     "Scouting +1 hex" each extra hex must be next to a hex this scout turned up, and the scout
+     must turn up as many as the techs allow while a face-down hex lies next to those turned up
+     (as U6.2 for the second hex).
+  8. **Game driver** (protected, WF-04). `GAME_STEP_SCHEMA.ts` and `clientMessageForStep.ts`
+     send the trade step's `resources` and `make_room`.
+- **Where:** `src/rules/` (`moveAllowanceOf.ts`, `moveUnit.ts`, `findEntryRejection.ts`,
+  `huntOnHex.ts`, `huntingBonusGainsOf.ts`, `scoutHexes.ts`, `tradeWithTribe.ts`,
+  `tradeRewardsOf.ts`, `isInTradeRange.ts`, `exhaustHex.ts`, `recoverHex.ts`, the tribe's
+  `freeMovesUsed`); `src/shared/` (`TradeIntent`, its schema); `src/server/`; `tools/harness/`.
