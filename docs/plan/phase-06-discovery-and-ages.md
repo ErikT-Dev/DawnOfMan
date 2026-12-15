@@ -567,6 +567,7 @@ Found by builder 4.1, for the owner (outside this phase, not changed): `.prettie
 | Builder 4.1 | 19 | 187,629 | 97 | done |
 | Builder 4.2 | 21 | 220,034 | 105 | done |
 | Builder 5 | 42 | 212,127 | 102 | done |
+| Finisher | 27 | 94,466 | 38 | partial (F1-F3) |
 
 ## Report
 
