@@ -600,6 +600,7 @@ Fixer groups, in this order: B = F3, R3 (speed of views and tech reading); A = F
 | Finisher | 27 | 94,466 | 38 | partial (F1-F3) |
 | Phase reviewer | 9 | 158,279 | 88 | done (R1-R7) |
 | Fixer B (F3, R3) | 13 | 104,824 | 36 | done |
+| Fixer A (F1, R2) | 16 | 152,728 | 79 | done |
 
 ## Report
 
