@@ -34,7 +34,7 @@ export function DiscoverControl({ tribe, onSend }: Props): ReactElement | null {
     }),
   );
   return (
-    <fieldset className={styles["controls"]}>
+    <fieldset className={styles["techPicks"]}>
       <legend className={styles["panelHeading"]}>Discover techs</legend>
       {techs.map((tech) => {
         const chosen = choices[tech.name];

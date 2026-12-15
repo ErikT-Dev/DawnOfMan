@@ -2730,3 +2730,39 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `huntOnHex.ts`, `huntingBonusGainsOf.ts`, `scoutHexes.ts`, `tradeWithTribe.ts`,
   `tradeRewardsOf.ts`, `isInTradeRange.ts`, `exhaustHex.ts`, `recoverHex.ts`, the tribe's
   `freeMovesUsed`); `src/shared/` (`TradeIntent`, its schema); `src/server/`; `tools/harness/`.
+
+## Q82. The cards on the placeholder screen (phase 06, item 4.1)
+
+- **From:** the builder of phase 06 item 4.1, reading UI2.6 to UI2.8, D2 to D6, A2, FE-02 and
+  AR-01 (2026-12-15).
+- **Questions and solutions:**
+  1. **Where the client finds a card's techs.** The view names cards by number and held techs by
+     name; the screen must show each tech's text. The card data (`AgeCard`, `CardTech`,
+     `AGE_0_CARDS` to `AGE_6_CARDS`, `DISCOVERY_DECKS`, `cardTechsOf`) moves from `src/rules/` to
+     `src/shared/`, as `EVENT_CARDS` already is, with the text readers `choiceOptionsOf` and
+     `masteringsOf`; the engine imports them from there. The cards are public: nothing hidden
+     moves (deck order stays in the state). The first screen's download grows from 85.6 to 93.7
+     KB gzipped (budget 200). Options: send each card's techs in the view (larger views on every
+     action, and a protocol change); a lazy-loaded card chunk (more code for 8 KB). Protected
+     file change: `tools/simulator/findCardProblems.ts` imports `DISCOVERY_DECKS` from its new
+     place.
+  2. **When the card controls show** (FE-02). Take, steal, discover and master controls show
+     only in the player's own turn with no choice waiting; steal only on another tribe's card with
+     no tech discovered (D2.5); discover lists the held techs not yet discovered, with a choice
+     for each "Choose one:" tech ticked (its first option until another is chosen); master shows
+     a discovered tech while its masterings (`masteringsOf`, D6.3's choice included) are not all
+     made, a held card whose 3 techs are discovered and none is a Master tech, and each age from
+     1 to the tribe's age not yet mastered. They are hints from the view; the server decides.
+     Options: always show every control and let the server refuse (noisier).
+  3. **What item 4.1 leaves out.** The take and steal controls send no `makeRoom` (a full pool
+     gets `pool_full`'s text), and Gathering's choice at discovery is not offered: both come with
+     item 4.2's choices. Options: build them here (4.2 builds the same choices for abilities).
+  4. **The browser test** cannot choose the seed, and about 1 row in 6 of age 0 holds no card with
+     a Master tech. The test plays up to 4 turns (2 per player, before the tribes starve): a
+     player whose row holds such a card takes it, discovers its Master tech and another, and
+     masters it; otherwise they take the first card and end the turn. Chance of no Master card in
+     the 7 cards seen: under 1%. Options: a test route that sets the seed (server code for a
+     test).
+- **Where:** `src/shared/` (the card data), `src/client/` (`CardRow`, `HeldCards`,
+  `CardTechList`, `DiscoverControl`, `MasterControls`, `masterTargetsOf`, `tribeBoardRows`),
+  `e2e/discoveryCards.spec.ts`, `tools/simulator/findCardProblems.ts`.

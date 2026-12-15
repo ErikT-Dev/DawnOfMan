@@ -225,3 +225,13 @@
   height: 24px;
   margin: 0;
 }
+
+.techPicks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-small);
+  margin: 0;
+  padding: var(--space-small);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-panel);
+}

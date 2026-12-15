@@ -216,6 +216,17 @@ Written by the helpers.
 - Q81.8: protected file change: the game driver (`GAME_STEP_SCHEMA.ts`,
   `clientMessageForStep.ts`) sends the trade step's `resources` and `make_room`. Shows up in
   item 3.4.
+- Q82.1: the card data (`AGE_N_CARDS`, `DISCOVERY_DECKS`, `cardTechsOf`, `choiceOptionsOf`,
+  `masteringsOf`) moves to `src/shared/` so the screen shows each tech's text; the first
+  screen's download grows from 85.6 to 93.7 KB (budget 200). Options: techs in the view, a
+  lazy chunk. Protected file change: `tools/simulator/findCardProblems.ts` imports
+  `DISCOVERY_DECKS` from `src/shared/`. Shows up in item 4.1.
+- Q82.2: card controls show only in the player's own turn with no choice waiting, as hints from
+  the view (steal for cards with no tech discovered; master from `masteringsOf`; ages 1 to the
+  tribe's age not mastered). Options: show all and let the server refuse. Shows up in item 4.1.
+- Q82.4: the browser test plays up to 4 turns until a row holds a card with a Master tech (no
+  seed can be chosen; under 1% chance of none). Options: a seed route for tests. Shows up in
+  item 4.1.
 
 ## Waiting for the owner
 
@@ -450,7 +461,7 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   still send none: item 4.2 adds the choice of resources, item 5 the bots'. `isInTradeRange` and
   `tradeRewardsOf` hold trade's range and rewards; `isHexConnectedTo` is the shared "connected
   to a type" check.
-- [ ] **4.1 The card row, held cards, discovering and mastering on the placeholder screen**
+- [x] **4.1 The card row, held cards, discovering and mastering on the placeholder screen**
   (large). Covers UI2 as far as the placeholder screen goes (the design comes in 13). The card
   row with a take control for each card, each tribe's held cards with their techs as text
   (discovered, mastered, chosen) and steal controls where allowed by the view's data, a
@@ -459,6 +470,17 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   cards and unlocked parts. Texts for the new reasons and pending intents. Component tests with
   the fake host; a browser test that takes a card, discovers and masters (run only that spec
   locally, `--workers=2`, after stopping any old `wrangler dev`, CF-06).
+  Done (2026-12-15), Q82: component tests (`GameScreenCards.test.tsx`) and the browser test
+  `e2e/discoveryCards.spec.ts` pass (3 viewports, locally `--workers=2`). Differs: the card data
+  moved to `src/shared/` for the tech texts (Q82.1); the browser test plays up to 4 turns to
+  find a card with a Master tech (Q82.4); the board's Tracks gain "Mastered ages" and "Holding
+  places" (used of places). For later items: card controls show when `isFreeToAct(view)` (own
+  turn, nothing waiting); the take and steal controls send no `makeRoom` and the discover
+  control offers no Gathering choice: item 4.2 adds both (Q82.3), next to its ability choices
+  (`DiscoverControl`, `CardRow`, `HeldCards`; `GiveUpChoice` is the existing make-room control).
+  A held tech's text is "<name>, <state>: <effect>" (`heldTechText`), and each card's techs are
+  the list "Card N techs"; the bots (item 5) can read the same shared data (`cardTechsOf`,
+  `masteringsOf`, `choiceOptionsOf`) from `src/shared/`.
 - [ ] **4.2 Abilities, payments and later choices on the placeholder screen** (large). Controls
   for each ability in effect (with its unit or option), each purchase not yet bought, and
   Gathering's later choice; the free moves and second moves need no control. Component tests;
