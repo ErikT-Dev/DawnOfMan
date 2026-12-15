@@ -1,5 +1,7 @@
 import { AT_ONLY_INTENT_TYPES } from "../../src/shared/AT_ONLY_INTENT_TYPES.ts";
 import type { AtOnlyIntentType } from "../../src/shared/AtOnlyIntentType.ts";
+import { CARD_INTENT_TYPES } from "../../src/shared/CARD_INTENT_TYPES.ts";
+import type { CardIntentType } from "../../src/shared/CardIntentType.ts";
 import { PROTOCOL_VERSION } from "../../src/shared/PROTOCOL_VERSION.ts";
 import { TYPE_ONLY_INTENT_TYPES } from "../../src/shared/TYPE_ONLY_INTENT_TYPES.ts";
 import type { TypeOnlyIntentType } from "../../src/shared/TypeOnlyIntentType.ts";
@@ -20,6 +22,10 @@ function isTypeOnlyStep(action: GameStep["action"]): action is TypeOnlyIntentTyp
   return TYPE_ONLY_INTENT_TYPES.some((type) => type === action);
 }
 
+function isCardStep(action: GameStep["action"]): action is CardIntentType {
+  return CARD_INTENT_TYPES.some((type) => type === action);
+}
+
 function isChoiceStep(action: GameStep["action"]): action is "make_room" | "escape" {
   return action === "make_room" || action === "escape";
 }
@@ -38,6 +44,9 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
   }
   if (isTypeOnlyStep(action)) {
     return envelope;
+  }
+  if (isCardStep(action)) {
+    return { ...envelope, card: step.card, makeRoom: step.make_room };
   }
   if (isChoiceStep(action)) {
     return { ...envelope, ...choiceFieldsOf(step) };

@@ -98,6 +98,20 @@ Written by the helpers.
   219. Options: leave them unread until 07. Shows up in item 3.1.
 - Q74.12: the simulator reports cards taken, techs discovered, cards completed, ages mastered
   and the highest age; a phase-end run fails when any count is 0. Shows up in item 5.
+- Q75.1: `take_card` refuses in the order `card_not_available`, `holding_places_full`,
+  `cannot_pay`; `steal_card` the same, `card_not_available` also for a card of the player's own
+  or one no tribe holds. Options: the cost first. Shows up in item 1.1.
+- Q75.2: taking from the row of an empty age 6 deck leaves the other cards in the row (no next
+  deck; the game's end is 07). Options: discard them. Shows up in item 1.1.
+- Q75.3: until item 3.1, a tech is in effect when discovered on a held card and not "Master:";
+  the receiving bonus (D2.5) is a gain like a hex's, so `take_card` and `steal_card` take
+  `make_room` for a full pool. Shows up in item 1.1.
+- Q75.5: protected file change: the game driver (`tools/harness/GAME_DRIVER.ts`,
+  `GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`, `GAME_STEP_SCHEMA.ts`,
+  `clientMessageForStep.ts`, `startGameSession.ts`, `tribesForThen.ts`) gains `given` `decks`,
+  `cards_taken`, tribe `unspent_influence` and an optional `discovered`, the steps `take_card`
+  and `steal_card`, and `then` `card_row`, `discards` and tribe `holding_places`, so the item's
+  scenarios run. Shows up in item 1.1.
 
 ## Waiting for the owner
 
@@ -140,7 +154,7 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
 `REASON_CODES` with a plain text in `REASON_TEXTS`. Order: 1.1, 1.2, 2, 3.1, 3.2, 3.3, 3.4,
 4.1, 4.2, 5. Every item is **large** (about two or three commits); none is small enough to pair.
 
-- [ ] **1.1 The cards, the card row, taking, holding and stealing** (large). Covers D1.1 to
+- [x] **1.1 The cards, the card row, taking, holding and stealing** (large). Covers D1.1 to
   D1.3, D2.1 to D2.3, D2.5 (taking and stealing), D3.1, D3.2, D4.1, A1.4 (take, steal). Scenarios:
   `discovery.yaml` from "Taking a card from the row costs 1 Influence" to "A card cannot be
   stolen while all holding places are full" except "A complete card frees its holding place"
@@ -156,6 +170,17 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   card text (taking, stealing; drawing reuses it in 3.2). This is the first shape change: raise
   the save and protocol versions to 5 (Q74.1) and update the server's saved-state schemas and
   the view schema. D2.4 (the age 6 deck ends the game) is 07.
+  Done (2026-12-15), Q75: the 15 scenarios pass. Differs: `take_card` and `steal_card` also take
+  `makeRoom` for the receiving bonus; the view's `holdingPlaces` is computed, not saved.
+  For later items: `AgeCard.techs` are now `CardTech` (`name`, `effect`, `unlocks`);
+  `techEffectsInEffectOf` (discovered, non-"Master:" techs of held cards) is the one place that
+  decides what is in effect: item 2 adds mastered techs and complete cards there, item 3.1
+  replaces it with its reader. `receiveDiscoveryCard` adds a held card and gives the D2.5 bonus
+  (reuse it for drawing, 3.2). `gainHexEffect` gives one gain like a hex's. Card intents are
+  grouped by `isCardIntent` (`CARD_INTENT_TYPES`) to keep `apply`, `intentOf`, the driver's
+  `actionFieldsOf` and the simulator's `describeIntent` under the complexity limit; those four
+  switches are at 14, so the next intents need a similar group. The game driver reads `given`
+  `decks` and `cards_taken`, not `deck_in_play` yet.
 - [ ] **1.2 Discovering techs** (large). Covers D5.2, D5.3, D5.5 (in effect at once), D6.3 (the
   choice at discovery), D7.5, AG1.2 (by tech), A1.4 (discover). Scenarios: `discovery.yaml`
   "Discovering costs 1 Idea and 1 Action", "The two techs discovered can be on different cards",

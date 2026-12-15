@@ -41,6 +41,7 @@ function tribeValuesForThen(tribe: TribeView): Readonly<Record<string, unknown>>
     victory_points: tribe.victoryPoints,
     age: tribe.age,
     cards: tribe.cards,
+    holding_places: tribe.holdingPlaces,
     unlocked: tribe.unlocked,
     upgrades: countsAboveZero(tribe.upgrades),
     traded_with: tribe.tradedWith,

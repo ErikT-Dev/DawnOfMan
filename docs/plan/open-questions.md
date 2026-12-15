@@ -2420,3 +2420,38 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** phase 06 Progress items 1.1 to 5; `harness/spec/discovery.md` (D7.32, item 3.1),
   `harness/HARNESS.md`, `src/rules/`, `src/shared/`, `src/server/`, `src/bots/`, `src/client/`,
   `tools/harness/`, `tools/simulator/`.
+
+## Q75. Taking, holding and stealing cards (phase 06, item 1.1)
+
+- **From:** the builder of phase 06 item 1.1, reading D1 to D4, D2.5, A1.4, T5.9, Q74 and the
+  item's 15 scenarios (2026-12-15).
+- **Questions and solutions:**
+  1. **The order of the refusals.** `take_card` checks the card row (`card_not_available`), the
+     holding places (`holding_places_full`), then the Influence (`cannot_pay`); `steal_card`
+     checks that another tribe holds the card with no tech discovered (`card_not_available`,
+     also for a card of the player's own or one no tribe holds), then the holding places, then
+     the cost of 3 plus the owner's `unspentInfluence`. Options: the cost first (no scenario
+     tells them apart).
+  2. **The age 6 deck running out** (D2.3, D2.4). With no next age's deck, taking a card from
+     the row of an empty age 6 deck leaves the other cards in the row and refills nothing; the
+     game's end is 07's (D2.4). Options: discard the row (D2.3 names a next deck that does not
+     exist). Pinned by a unit test.
+  3. **Techs in effect, for now.** Until item 3.1's reader, a tech is in effect when it is
+     discovered on a held card and its effect does not start with "Master:"
+     (`techEffectsInEffectOf`); item 2 adds mastered techs and complete cards, item 3.1 the
+     chosen options. Holding places (D3.1) and the bonus "When you receive a discovery card"
+     (D2.5) read it. The bonus is a gain like a hex's (`gainHexEffect`, taken out of
+     `forageHexForTribe`), so a full pool works as elsewhere: `take_card` and `steal_card` take
+     `makeRoom` (HARNESS.md: every game step may carry `make_room`), and without it the gain
+     is lost (TB1.2).
+  4. **The view and the save** (Q74.1). Each tribe in the view carries `holdingPlaces`,
+     computed, not saved; `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` rise to 5 here.
+  5. **The game driver** (protected, WF-04): `given` `decks` (per age, top first, each card of
+     that age), `cards_taken` and tribe `unspent_influence`; a held card's `discovered` may be
+     left out (none); the steps `take_card` and `steal_card` (`card`, `make_room`); `then`
+     `card_row`, `discards` and tribe `holding_places`. Files: `GAME_DRIVER.ts`,
+     `GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`, `GAME_STEP_SCHEMA.ts`,
+     `clientMessageForStep.ts`, `startGameSession.ts`, `tribesForThen.ts`.
+- **Where:** `src/rules/takeCard.ts`, `stealCard.ts`, `cardRowAfterTaking.ts`,
+  `holdingPlacesOf.ts`, `receiveDiscoveryCard.ts`, `techEffectsInEffectOf.ts`,
+  `cardsFromGiven.ts`; `src/shared/` (the intents, `REASON_CODES`, `TribeView`); `tools/harness/`.
