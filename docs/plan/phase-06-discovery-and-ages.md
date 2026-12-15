@@ -268,6 +268,14 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   hostile steps cover a `take_card` of a card not in the row and a `discover` of a tech not held.
   Check that `npm run check` stays under 5 minutes (phase 05 took 3.04).
 
+### Finish
+
+#### Helper log
+
+| Job | Minutes | Tokens | Tool calls | Result |
+|---|---|---|---|---|
+| Starter | 6 | 184,212 | 50 | done |
+
 ## Report
 
 Written by the releaser.
