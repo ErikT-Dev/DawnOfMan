@@ -36,7 +36,7 @@ The Status column is the one source of truth for each phase's status (`kit/proce
 | 03 | [Map and setup](phase-03-map-and-setup.md) | 2 The rules | 02 | done |
 | 04 | [Turns and the tribe](phase-04-turns-and-the-tribe.md) | 2 The rules | 03 | done |
 | 05 | [Units, foraging and combat](phase-05-units-foraging-and-combat.md) | 2 The rules | 04 | done |
-| 06 | [Discovery and ages](phase-06-discovery-and-ages.md) | 2 The rules | 05 | approved |
+| 06 | [Discovery and ages](phase-06-discovery-and-ages.md) | 2 The rules | 05 | in progress |
 | 07 | [Settlements, traditions, events and scoring](phase-07-settlements-traditions-events-and-scoring.md) | 2 The rules | 06 | approved |
 | 08 | [Time limits](phase-08-time-limits.md) | 2 The rules | 07 | approved |
 | 09 | [Accounts](phase-09-accounts.md) | 3 The site | 08 | approved |

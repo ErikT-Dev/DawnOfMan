@@ -1,6 +1,6 @@
 # Phase 06: Discovery and ages
 
-Status: approved
+Status: in progress
 
 ## Goal
 
@@ -57,20 +57,216 @@ Ideas, complete cards, reach age 1 and master it to unlock trade and exhausting,
 
 Everything in `kit/process/plan.md` "What every phase must meet", and:
 
-- Every one of the 219 different tech texts in `data/cards.yaml` is read by the engine into a
-  known effect, or is one of the D7 effects listed for 07; a test fails on any other.
+- Every one of the 212 different tech texts in `data/cards.yaml` is read by the engine into a
+  known effect, or is one of the D7 effects listed for 07; a test fails on any other. (The
+  approved text said 219; the cards hold 212 different texts, Q74.11.)
 
 ## For the owner's approval
 
 Written by the helpers.
 
+- Q74.1: **hard to undo.** The saved format and the view change (held cards' masterings and
+  choices, mastered ages, abilities used, purchases, Gathering's choice, the turn's moves and
+  hunts, a drawn card): `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` rise once, to 5, and rooms
+  saved by phase 05 on the live site close themselves on load. Options: a migration (AR-09
+  needs none before version 1). Shows up in item 1.1.
+- Q74.2: a discovery names exactly 2 techs, or 1 when only 1 is left on the held cards;
+  anything else is `invalid_choice`. Options: allow 1 when 2 are left. Shows up in item 1.2.
+- Q74.3: a card with no "Master:" tech is mastered only once all 3 techs are discovered
+  (`nothing_to_master` before). Options: at any time. Shows up in item 2.
+- Q74.4: a tech mastered twice (or with "Master again:") completes its card at the first
+  mastering and can still be mastered the second time from the complete card. Options: the card
+  waits for both. Shows up in item 2.
+- Q74.5: ages 1 up to the tribe's age can be mastered, each once; age 0 and ages not reached
+  are `nothing_to_master`. Shows up in item 2.
+- Q74.6: Gathering copies another player's "<food type> +1 Food" (the 7 food types) that the
+  player lacks; the choice is made at discovery when one exists, otherwise later once with
+  `choose_later`. Options: the later choice always. Shows up in item 3.2.
+- Q74.7: drawing a card (Trading, Different Skills) from an empty deck is `card_not_available`
+  and never brings the next deck into play. Shows up in item 3.2.
+- Q74.8: brackets: the first tech with a text gives its effect, every further one the bracket
+  effect; the first boat tech gives M4.4, further ones +1 Food on Waterbody. Shows up in items
+  3.1 and 3.4.
+- Q74.9: readings of effects the D7 rules do not spell out ("Opportunity +1", exhaustion and
+  recovery costing 0, Food limit +3, trade range, the [Leader]'s free second move, the attack
+  effects, "When attacked the attacker receives -1 Health", "Every mastering"), written into the
+  spec as D7.32 with scenarios. Options: readings in the code only. Shows up in items 3.1 to 3.4.
+- Q74.10: with Planning or Watch Tower the escape always waits for the owner's choice; Watch
+  Tower allows 2 or 3 hexes and gives +1 Opportunity per escape. Shows up in item 3.3.
+- Q74.11: tech texts about settlements, villages, cities, home terrain, domestication, "Every
+  build" and "Every train" are read now and act from 07; the exit criterion's count is 212, not
+  219. Options: leave them unread until 07. Shows up in item 3.1.
+- Q74.12: the simulator reports cards taken, techs discovered, cards completed, ages mastered
+  and the highest age; a phase-end run fails when any count is 0. Shows up in item 5.
+
 ## Waiting for the owner
 
-Written by the starter.
+Nothing: the phase needs no secret, account or setting from the owner.
 
 ## Progress
 
-Written by the starter.
+Written by the starter (2026-12-15). Weekly usage at start: 27% (the coordinator passes it to
+`npm run phase-statistics` as `--usage-start 27` when the phase is done).
+
+For every builder: Q74 (`open-questions.md`) settles this phase's open points; read it first,
+and Q60 for the conventions phase 05 set (costs, waiting choices, meeting, unlocked parts).
+Rule ids are spec rules in `harness/spec/`; the cards are `harness/spec/data/cards.yaml` (152
+cards, each tech with `name`, `effect` and sometimes `unlocks`; tech names are unique). Field,
+step and reason names are those of `harness/HARNESS.md` ("A tribe in `given`", `when`, Actions,
+Reason codes). The game driver and its files in `tools/harness/`, the check configs and the
+`package.json` scripts `check` runs are protected: each change goes under For the owner's
+approval with its reason (WF-04); the simulator in `tools/simulator/` is not. The driver does
+not yet read `given` `decks`, `deck_in_play`, `cards_taken`, tribe `mastered_ages`,
+`unspent_influence` and a held card's `mastered` and `chosen` (`GAME_DRIVER.ts`,
+`GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`), nor the steps `take_card`,
+`steal_card`, `discover`, `master`, `use_ability`, `pay`, `choose_later`
+(`GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`), nor `then` `card_row`, `discards`, tribe
+`holding_places`, `complete`, `mastered_ages` (`startGameSession.ts`, `tribesForThen.ts`); each
+item adds what its scenarios use. Existing code to extend, not duplicate: `AGE_0_CARDS` to
+`AGE_6_CARDS`, `AgeCard`, `DISCOVERY_DECKS` (and its test against the cards file),
+`cardsFromGiven`, `dealCards`, `CARD_ROW_SIZE`, `HeldCard` (shared), `ageOfCompleteCards`,
+`isUnlocked`, `shareUnlockedPartsOfMeetingTribes`, `forageHex`, `forageEffectOf`,
+`forageHexForTribe`, `huntOnHex`, `combatStrengthOf`, `attackUnit`, `resolveAttack`,
+`escapeAttackedUnit`, `freeEscapePaths`, `answerEscape`, `moveUnit`, `findEntryRejection` (M4.4
+has its place there), `scoutHexes`, `tradeWithTribe`, `TRADE_DISTANCE_WITHOUT_RANGE`,
+`EXHAUST_COST`, `beginMorning`, `continueEndOfTurn` and `END_OF_TURN_STEPS` (T4.1 has its
+place in T5.4), `actionCountOf`, `influenceCountOf`, `upkeepLevelOf`, `changeTribe`,
+`gainResource`, `tribeViewOf`, `viewFor`, `REASON_CODES`, `REASON_TEXTS`, the client's
+`CardRow`, `TribeHoldings`, `TribeBoard`, `BoardActions`, `GameStore`. `SAVE_SCHEMA_VERSION`
+and `PROTOCOL_VERSION` rise once in this phase, to 5 (Q74.1), in item 1.1; later items keep the
+raised number. Every new intent gets its schema in `src/shared/` (AR-08), its place in
+`GameIntent` and `CLIENT_MESSAGE_SCHEMA`, and its step in the game driver; every new reason code
+(`card_not_available`, `holding_places_full`, `tech_not_held`, `nothing_to_master`) goes into
+`REASON_CODES` with a plain text in `REASON_TEXTS`. Order: 1.1, 1.2, 2, 3.1, 3.2, 3.3, 3.4,
+4.1, 4.2, 5. Every item is **large** (about two or three commits); none is small enough to pair.
+
+- [ ] **1.1 The cards, the card row, taking, holding and stealing** (large). Covers D1.1 to
+  D1.3, D2.1 to D2.3, D2.5 (taking and stealing), D3.1, D3.2, D4.1, A1.4 (take, steal). Scenarios:
+  `discovery.yaml` from "Taking a card from the row costs 1 Influence" to "A card cannot be
+  stolen while all holding places are full" except "A complete card frees its holding place"
+  (item 2): 15. The card data (`AGE_N_CARDS`) gains each tech's effect text and `unlocks`,
+  checked against the cards file by its test. New intents `take_card` (`card`) and
+  `steal_card` (`card`); reasons `card_not_available` (not in the row; a card of the player's
+  own, or with a discovered tech, for stealing), `holding_places_full`, `cannot_pay`. D2.2's
+  discard on every second card counts `cardsTaken` over the game; D2.3 brings the next deck in
+  only when a row card is taken from a row whose deck is empty. Stealing costs 3 plus the
+  owner's `unspentInfluence` (T5.9, already kept by phase 04). Holding places are 3 plus one per
+  "Can hold 1 discovery card more" in effect (D3.1); the view shows `holding_places`. D2.5's
+  "When you receive a discovery card" bonus is built here as the first effect read from the
+  card text (taking, stealing; drawing reuses it in 3.2). This is the first shape change: raise
+  the save and protocol versions to 5 (Q74.1) and update the server's saved-state schemas and
+  the view schema. D2.4 (the age 6 deck ends the game) is 07.
+- [ ] **1.2 Discovering techs** (large). Covers D5.2, D5.3, D5.5 (in effect at once), D6.3 (the
+  choice at discovery), D7.5, AG1.2 (by tech), A1.4 (discover). Scenarios: `discovery.yaml`
+  "Discovering costs 1 Idea and 1 Action", "The two techs discovered can be on different cards",
+  "The only tech left to discover can be discovered alone", "Discovering needs an Idea", "A tech
+  already discovered cannot be discovered again", "A tech on a card the player does not hold",
+  "The choice of a tech whose whole choice is a Master effect is made when it is discovered", "A
+  Choose one tech cannot be discovered without its choice"; `ages.yaml` "Discovering a tech that
+  names a locked part unlocks it", "A Master tech unlocks its part before it is mastered", "A
+  Choose one tech unlocks its part whichever effect is chosen". New intent `discover` (`techs`,
+  `choices`); Q74.2 for the count; reasons `tech_not_held`, `invalid_choice`, `cannot_pay`. A
+  held card keeps `discovered`, `mastered` and `chosen` (the `cards` field of HARNESS.md); the
+  shared `HeldCard` grows with them. Unlocking by tech adds the tech's `unlocks` to `unlocked`
+  at discovery (whatever is chosen); the next accepted action shares them with the tribes met
+  (phase 05's meeting). Gathering's choice at discovery is 3.2; until then a `choices` entry for
+  Gathering may be refused. The free summer Idea (D5.1) exists since phase 04.
+- [ ] **2 Mastering, completing cards and ages** (large). Covers A2.1 to A2.3, D6.1, D6.2, D6.3
+  (completing), D3.3, AG1.1 to AG1.4, A1.4 (master). Scenarios: `discovery.yaml` "A complete card
+  frees its holding place", "A card with no Master tech is complete once it is also mastered", "A
+  choice between a Master effect and another is not a Master tech when the other is chosen", "A
+  choice between a Master effect and another waits for mastering when the Master effect is
+  chosen", "The card is complete once the chosen Master effect is mastered"; `ages.yaml` every
+  scenario except the three of item 1.2 and "A tech that can be mastered twice gives its effect
+  each time" and "A tech with a Master again effect gives its second effect when mastered again"
+  (item 3.1, which needs the forage effects; the mastering itself is built here). New intent
+  `master` (`tech`, `card` or `age`): -1 Action -1 Production, +2 craft (TB6.2's craft gain),
+  `nothing_to_master` (Q74.3 to Q74.5), `cannot_pay`. A card is complete when its 3 techs are
+  discovered and each "Master:" one (by D6.3's choice) is mastered, plus the card's own mastering
+  when it has none; it then leaves the held cards for `complete` (phase 05 already keeps
+  `complete` and its age through `ageOfCompleteCards`). Mastering an age adds AG1.3's parts to
+  `unlocked` and the age to `mastered_ages`. AG1.4: `upkeepLevelOf` drops by the tribe's age
+  (check how phase 04 computes it; the scenario "Completing an age 3 card in age 1" expects -3
+  with 2 units and age 3).
+- [ ] **3.1 Reading the tech effects, and the passive ones** (large). Covers D7.1 (forage, food,
+  extra and land type bonuses), D7.3, D7.5 (the effect chosen), D7.6, D7.7, D7.12 to D7.16,
+  D7.19, D7.20, D7.21 ("+1 Strength" alone), D5.5 and A2.3 (effects of mastered techs), D1.3,
+  and the exit criterion. First, in its own `HARNESS:` commit, write Q74.9's readings into
+  `discovery.md` as D7.32, with a scenario in `techs.yaml` for "Increase Food limit by 3" and
+  any other reading this item builds (in `required.yaml`, phase 06; protected, under For the
+  owner's approval). Then one reader from effect text to a typed effect (a discriminated union),
+  used by every later item, and a test that reads every one of the 212 different texts and
+  fails on any text that is neither read nor on the list of 07 texts (Q74.11). Effects in effect
+  for a tribe: discovered non-Master techs, mastered Master techs (once per mastering), the
+  chosen option, complete cards' techs, Gathering's copy (3.2), with brackets (Q74.8).
+  Scenarios: `techs.yaml` "A forage type bonus", "A food type bonus", "An extra type bonus", "A
+  Choose one tech gives only the effect chosen", both bracket scenarios, the three connected
+  scenarios, "A plain plus 1 Strength tech", "Increase resource limit by 3", "Lower upkeep level
+  by 1", "Increase Action count by 1", "Two techs with the same effect each give it", "While
+  the tribe has no Leader", the three "Increase Influence count" scenarios; `discovery.yaml` "A
+  discovered tech is in effect at once", "A Master tech is not in effect until it is mastered",
+  "A Master tech is in effect once it is mastered", "The related techs printed on a card have no
+  effect"; `ages.yaml` "A tech that can be mastered twice gives its effect each time", "A tech
+  with a Master again effect". Forage bonuses go through `forageHex`/`forageEffectOf`; counts
+  through `actionCountOf`/`influenceCountOf` (from the next morning, TB4.5); limits where phase
+  04 computes them. "Every mastering +1 Morale" goes into item 2's mastering here.
+- [ ] **3.2 Abilities, purchases, Gathering and drawing a card** (large). Covers D7.2, D7.4,
+  D7.15 (own limits), D7.24, D7.26, D7.27, D2.5 (drawing). Scenarios: `techs.yaml` the four
+  ability scenarios, the three Pay scenarios, "Two abilities with the same effect each have
+  their own limit", both tap scenarios, the five Gathering scenarios, the five drawing scenarios
+  ("When no trade occurs" to "Drawing with the craft version"). New intents `use_ability`
+  (`tech`, `unit`, `choice`), `pay` (`tech`), `choose_later` (`tech`, `choice`); Gathering's
+  choice in `discover`'s `choices` (Q74.6). An ability's uses are counted per tech per turn and
+  cleared at the tribe's next turn; `limit_reached` beyond the limit, for a second purchase and
+  a second later choice; an ability with "or" needs `choice` (`invalid_choice`). A purchase's
+  morning gain goes into `beginMorning`; its count rise from the next morning (TB4.5). Drawing
+  (Q74.7) reuses item 1.1's holding check and receiving bonus, marks the turn so `trade` is
+  `limit_reached`, and is refused once the tribe has traded (`traded_with` not empty).
+- [ ] **3.3 Past tense, starved, attacked, combat and escaping** (large). Covers T4.1, D7.9,
+  D7.10, D7.11, D7.18, D7.21 (combat bonuses, C1.2), C3.6, and Q74.9's attack readings.
+  Scenarios: `techs.yaml` from "A past tense effect gives nothing before the end of the turn" to
+  "A Human plus 1 Strength tech is a bonus in combat" (9), and the four C3.6 scenarios ("Watch
+  Tower lets an escaping unit move 3 hexes" to "An escape longer than the techs allow"). The turn
+  remembers each [Human]'s and [Warrior]'s moves (from, to) and the hunts; the past-tense gains
+  come in T5.4's place in `continueEndOfTurn` (phase 04 left it empty, Q54.10); "were connected"
+  looks at the end of the turn. "When starved" comes right after the feeding step. "When
+  attacked" and "the attacker receives -1 Health" happen at once in the attack, also in another
+  player's turn. Combat bonuses go into `combatStrengthOf`. Escaping (Q74.10): Planning and
+  Watch Tower make the `escape` choice always wait; Watch Tower allows 3-hex lines and paths
+  (`freeEscapePaths`, `answerEscape`) and +1 Opportunity per escape. Add the attack readings'
+  scenarios to D7.32 (a `HARNESS:` commit).
+- [ ] **3.4 Moving, scouting, hunting and trading techs** (large). Covers D7.1 (Hunting,
+  Scouting, Trade), U6.4, D7.22, D7.23, M4.4, D7.31, TR1.5 (tech rewards), TR1.7, TR1.8, and
+  Q74.9's trade range and [Leader] readings. Scenarios: `techs.yaml` "A Hunting bonus", the two
+  Scouting scenarios, the three second-move scenarios, both free-move scenarios, "Hunting
+  connected to your unit", the four trade scenarios, both boat scenarios. Second moves: each
+  second-move tech lets one more unit of its kind move a second time per turn at its price;
+  `moves_used` reaches 2 and a third is `no_move_left`. M4.4 goes into `findEntryRejection`.
+  Trade (Q60.12 left these to 06): the step's `resources` takes the tech rewards, paying 1
+  Influence per different resource (less with TR1.7, never below 0); trade range adds to
+  `TRADE_DISTANCE_WITHOUT_RANGE`; TR1.8 lets two [Human] each connected to a Waterbody hex
+  trade at any distance. Add the trade range and [Leader] readings' scenarios to D7.32.
+- [ ] **4.1 The card row, held cards, discovering and mastering on the placeholder screen**
+  (large). Covers UI2 as far as the placeholder screen goes (the design comes in 13). The card
+  row with a take control for each card, each tribe's held cards with their techs as text
+  (discovered, mastered, chosen) and steal controls where allowed by the view's data, a
+  discover control choosing 2 techs (1 when one is left) and the option of each "Choose one:"
+  tech, master controls for techs, cards and ages, the tribe's age, holding places, complete
+  cards and unlocked parts. Texts for the new reasons and pending intents. Component tests with
+  the fake host; a browser test that takes a card, discovers and masters (run only that spec
+  locally, `--workers=2`, after stopping any old `wrangler dev`, CF-06).
+- [ ] **4.2 Abilities, payments and later choices on the placeholder screen** (large). Controls
+  for each ability in effect (with its unit or option), each purchase not yet bought, and
+  Gathering's later choice; the free moves and second moves need no control. Component tests;
+  extend 4.1's browser test with an ability.
+- [ ] **5 Bots, the simulator and the invariants** (large). The bots learn `take_card`,
+  `steal_card`, `discover` (with choices), `master` (techs, cards, ages), `use_ability`, `pay`
+  and `choose_later` from the `PlayerView` only, weighted so that tribes take cards, discover,
+  complete and master ages. The simulator reports the counts of Q74.12, and a phase-end run fails
+  when any is 0. The invariants `holding-places-respected` and `age-matches-complete-cards` are
+  measured from this phase (`MEASURED_INVARIANTS.ts`; `findCardProblems` is the place); the
+  hostile steps cover a `take_card` of a card not in the row and a `discover` of a tech not held.
+  Check that `npm run check` stays under 5 minutes (phase 05 took 3.04).
 
 ## Report
 

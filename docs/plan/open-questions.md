@@ -2330,3 +2330,93 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      `HARNESS:` commit (WF-05). No change to the code, the scenarios or the protocol. Options: a
      new reason code (a protocol change for one case).
 - **Where:** `harness/HARNESS.md` (Reason codes); phase 05 Progress, Finish, R6.
+
+## Q74. Settled at the start of phase 06
+
+- **From:** the starter of phase 06, reading the phase file, its scenarios (`discovery.yaml`,
+  `techs.yaml`, `ages.yaml`), the rules it covers and the 152 cards of
+  `harness/spec/data/cards.yaml` (2026-12-15).
+- **Questions and solutions:**
+  1. **The saved format and the view change.** The state gains what cards, techs and ages need
+     (each held card's mastered techs and chosen options, the tribe's mastered ages, the
+     abilities used this turn, the purchases made, Gathering's choice, the past-tense moves and
+     hunts of the turn, whether the tribe drew a card this turn), and the view shows what the
+     player may see of them, so `SAVE_SCHEMA_VERSION` and `PROTOCOL_VERSION` rise once in this
+     phase, to 5, in the first item that changes a shape (AR-09, AR-10). Rooms saved by phase 05
+     on the live site close themselves on load. **Hard to undo:** a change to the saved format.
+     Options: a migration of phase 05 saves (AR-09 needs none before version 1; the only live
+     rooms are test matches). Why: as Q54.1 and Q60.1.
+  2. **How many techs a discovery names** (D5.2). A `discover` names exactly 2 techs when the
+     player's held cards have 2 or more techs left to discover, and exactly 1 when they have 1.
+     Any other number, or the same tech twice, is `invalid_choice`; a tech not on a held card, or
+     already discovered, is `tech_not_held`. A "Choose one:" tech needs its option in `choices`,
+     one of the options printed (`invalid_choice` otherwise, the scenario). Options: allow 1
+     tech when 2 are left (D5.2 says 2). Why: D5.2's "or the only one left" is the only
+     exception it names.
+  3. **Mastering a card** (D6.1, A2). A card with no "Master:" tech can be mastered only once
+     all 3 of its techs are discovered; before that, and for a card with a "Master:" tech, it is
+     `nothing_to_master`. Options: master the card at any time. Why: whether a card has a
+     "Master:" tech is known only once its "Choose one:" techs are chosen (D6.3), at discovery.
+  4. **Mastering a tech on a complete card** (A2.3, D6.2). A card completes once each of its
+     techs is in effect, so a tech "can be mastered twice" or with "Master again:" completes its
+     card at its first mastering; its second mastering is still allowed after that, from the
+     complete card, which stays the player's. A tech whose chosen option is not a "Master:" one,
+     a tech not discovered, and a third mastering are `nothing_to_master`. Options: the card
+     waits for both masterings (A2.3 does not say the second is needed to be in effect).
+  5. **Mastering an age** (AG1.2, AG1.3). `master` with `age` takes an age from 1 to the tribe's
+     age that it has not mastered; age 0 unlocks nothing, so it and an age not reached are
+     `nothing_to_master` (the scenario).
+  6. **Gathering** (D7.26). A tech another player has is one of theirs that is in effect and
+     whose effect (or chosen option) reads exactly "<food type> +1 Food" for one of the 7 food
+     types of M1.4; the player must not already have that effect. When another player has one
+     at the discovery, the choice is made then, in `choices`, and leaving it out is
+     `invalid_choice`; when none has, the discovery needs no choice and the choice is made later
+     once with `choose_later`, at no cost: before any other player has one, or with a tech that
+     does not qualify, it is `invalid_choice`, and a second time `limit_reached`. Options: the
+     later choice also when one was offered at discovery (D7.26 gives the later choice only when
+     none was there).
+  7. **Drawing a card** (D7.27). Drawing from an empty deck in play is `card_not_available`; it
+     never brings the next age's deck into play (D2.3 does that only for a card taken from the
+     row). The draw counts as receiving a card (D2.5). After a draw, `trade` is `limit_reached`
+     for the rest of the turn, and a tribe that has traded this turn gets `limit_reached` for
+     the draw (the scenarios).
+  8. **Brackets** (D7.6). The first tech in effect with a text before the brackets gives that
+     effect; every further one with exactly the same text gives the bracket effect instead. So
+     the first boat tech (Raft, Logboat, Hide Boat) gives M4.4 and each further one +1 Food on
+     Waterbody hexes.
+  9. **Readings of effects the D7 rules do not spell out.** "Opportunity +1" in "Choose one: hex
+     exhaustion costs 0 Opportunity or Opportunity +1" is "Opportunity +1 Opportunity" (D7.1);
+     "hex exhaustion costs 0 Opportunity" makes the whole Opportunity cost of exhausting 0, the
+     counters' part included (W4); "hex recovery costs 0 Culture" removes recovery's Culture
+     cost; "Increase Food limit by 3" raises the Food limit by 3 (as D7.12, TB2.1); "Trade range
+     +N" adds N to the trade range (TR1.3); "[Leader] second move is free" makes the [Leader]'s
+     second move of the turn cost no Action (as D7.23); "Attack +X" gives X more on every attack
+     (D7.1), an Action spendable at once (D7.29); "Attacked enemy loses 1 Health more" adds 1 to
+     C2.5's Health loss; "Earn 1 extra experience from attack" adds 1 experience for every
+     attack; "When attacked the attacker receives -1 Health" takes 1 Health from the attacking
+     tribe at once (D7.11; TB3.3 at 0); "Every mastering +1 Morale" gives 1 Morale on every
+     mastering of a tech, card or age (A2); "Waterbody food hexes" are Waterbody hexes whose
+     forage type is Food. The builder of item 3.1 writes these readings into the spec as one new
+     rule, D7.32, before building them, in a `HARNESS:` commit, with a scenario in `techs.yaml`
+     for each reading as the item that builds it reaches it (WF-03, WF-05). Options: leave them
+     as readings in the code (WF-03 asks for the spec first).
+  10. **Escape techs** (C3.6). With a tech that lets the owner choose the direction (Planning)
+      or move an extra hex (Watch Tower), the escape always waits for the owner's `escape`
+      step, even when the straight line is free (the scenarios). With an extra-hex tech, a line
+      or a path may be 2 or 3 hexes, each a hex the unit could move onto; longer is
+      `invalid_choice`. Watch Tower's +1 Opportunity comes with every escape of the tribe's
+      units.
+  11. **Effects whose parts come in 07.** The texts that name settlements, villages, cities,
+      home terrain, domestication, "Every build" and "Every train" (D7.8, D7.17, D7.25,
+      D7.28 to D7.30, and the "connected to your home terrain", "once you have village/city"
+      and "Domestication range" texts) are read into known effects now and do nothing until 07
+      builds their parts. The exit criterion's test names them. The cards hold 212 different
+      tech texts, not 219: the exit criterion's count is corrected in the phase file. Options:
+      leave those texts unread until 07 (the test would then have to list them as unknown).
+  12. **Bots through the ages** (exit criterion of item 5). The simulator reports the cards
+      taken, techs discovered, cards completed and ages mastered over its matches, and the
+      highest age reached; a phase-end run fails when any of the four counts is 0. Options: no
+      new counts (the phase's goal could then fail unseen).
+- **Where:** phase 06 Progress items 1.1 to 5; `harness/spec/discovery.md` (D7.32, item 3.1),
+  `harness/HARNESS.md`, `src/rules/`, `src/shared/`, `src/server/`, `src/bots/`, `src/client/`,
+  `tools/harness/`, `tools/simulator/`.
