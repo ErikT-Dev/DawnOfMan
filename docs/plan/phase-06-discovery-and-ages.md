@@ -486,6 +486,7 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
 | Builder 3.2 | 68 | 266,145 | 151 | failed (check slow) |
 | Builder 3.2 (check) | 13 | 124,793 | 45 | done |
 | Builder 3.3 (resumed after the usage limit; counts after resuming) | 14 | 220,793 | 29 | done |
+| Builder 3.4 | 20 | 216,546 | 107 | done |
 
 ## Report
 
