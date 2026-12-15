@@ -82,6 +82,20 @@ describe("createStateFromGiven", () => {
     });
   });
 
+  it("adds a count bonus only while the tribe has what the tech names", () => {
+    const band = { card: 104, discovered: ["Band"], mastered: [], chosen: {} };
+    const village = { card: 125, discovered: ["Village"], mastered: [], chosen: {} };
+    const counts = [2, 3].map((humans) => {
+      const units = (["0,0", "1,0", "2,0"] as const).slice(0, humans).map((at) => ({ at }));
+      const state = createStateFromGiven({ hexes: [{ at: "0,0", hex: 2 }], tribes: { 1: { units, cards: [band, village] } } });
+      return state.tribes.map(({ influenceCount, actionCount }) => [influenceCount, actionCount])[0];
+    });
+    expect(counts).toEqual([
+      [1, 2],
+      [2, 3],
+    ]);
+  });
+
   it("takes the given card row, discards and events and leaves those cards out of the decks", () => {
     const state = createStateFromGiven({
       cardRow: [4, 7, 9],

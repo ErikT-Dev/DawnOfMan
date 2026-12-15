@@ -29,6 +29,9 @@ function tribeAfter(state: GameState, action: GameAction): Tribe | undefined {
 
 const RECEIVING_OPPORTUNITY = { card: 114, discovered: ["Meteoric Iron"], mastered: [], chosen: {} };
 const FULL_POOL = { Production: 6 };
+const HELD_6 = { card: 6, discovered: [], mastered: [], chosen: {} };
+const HELD_7 = { card: 7, discovered: [], mastered: [], chosen: {} };
+const HELD_8 = { card: 8, discovered: [], mastered: [], chosen: {} };
 
 describe("taking and stealing discovery cards", () => {
   it("refuses to steal a card of the player's own", () => {
@@ -73,6 +76,53 @@ describe("taking and stealing discovery cards", () => {
     expect(apply(state, { type: "take_card", by: 1, card: 1, makeRoom: "Skill" })).toEqual({
       ok: false,
       error: "pool_full",
+    });
+  });
+
+  it("steals a card nobody has discovered a tech of for 3 Influence", () => {
+    const stolen = apply(stateWith({ influence: 4 }), { type: "steal_card", by: 1, card: 5 });
+    const holdings = stolen.ok
+      ? stolen.value.tribes.map(({ seat, influence, cards }) => ({
+          seat,
+          influence,
+          cards: cards.map(({ card }) => card),
+        }))
+      : stolen.error;
+    expect(holdings).toEqual([
+      { seat: 1, influence: 1, cards: [5] },
+      { seat: 2, influence: 1, cards: [] },
+    ]);
+  });
+
+  it("adds the owner's unspent Influence to the cost of stealing", () => {
+    const state = stateWith({ influence: 3 });
+    const withUnspent = {
+      ...state,
+      tribes: state.tribes.map((tribe) => (tribe.seat === 2 ? { ...tribe, unspentInfluence: 1 } : tribe)),
+    };
+    expect(apply(withUnspent, { type: "steal_card", by: 1, card: 5 })).toEqual({ ok: false, error: "cannot_pay" });
+  });
+
+  it("refuses to steal a card into full holding places", () => {
+    const state = stateWith({ influence: 3, cards: [HELD_6, HELD_7, HELD_8] });
+    expect(apply(state, { type: "steal_card", by: 1, card: 5 })).toEqual({
+      ok: false,
+      error: "holding_places_full",
+    });
+  });
+
+  it("refuses to take a card into full holding places", () => {
+    const state = stateWith({ cards: [HELD_6, HELD_7, HELD_8] });
+    expect(apply(state, { type: "take_card", by: 1, card: 1 })).toEqual({
+      ok: false,
+      error: "holding_places_full",
+    });
+  });
+
+  it("refuses to take a card without the Influence to pay for it", () => {
+    expect(apply(stateWith({ influence: 0 }), { type: "take_card", by: 1, card: 1 })).toEqual({
+      ok: false,
+      error: "cannot_pay",
     });
   });
 });

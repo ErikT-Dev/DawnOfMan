@@ -104,6 +104,17 @@ describe("tapping a unit for an ability", () => {
     expect(using(state, { tech: "Wide Diet", unit: "1,0" })).toBe("no_such_unit");
   });
 
+  it("taps the unit and gives the gain", () => {
+    const state = stateWith({ food: 0, cards: [held(11, ["Wide Diet"])] });
+    const tribe = firstTribe(using(state, { tech: "Wide Diet", unit: "0,0" }));
+    expect(typeof tribe === "string" ? tribe : [tribe.food, tribe.units[0]?.isTapped]).toEqual([2, true]);
+  });
+
+  it("refuses a unit that is already tapped", () => {
+    const state = stateWith({ units: [{ at: "0,0", isTapped: true }], cards: [held(11, ["Wide Diet"])] });
+    expect(using(state, { tech: "Wide Diet", unit: "0,0" })).toBe("unit_tapped");
+  });
+
   it("refuses a unit of another kind", () => {
     const state = stateWith({ cards: [held(53, ["Ambush"])] });
     expect(using(state, { tech: "Ambush", unit: "0,0" })).toBe("invalid_choice");

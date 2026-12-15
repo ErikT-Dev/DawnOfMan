@@ -139,4 +139,52 @@ describe("past tense effects", () => {
     expect(tribe.turnHunts).toBe(0);
     expect(tribe.turnMoves).toEqual([]);
   });
+
+  it("counts every Human that moved from a food hex", () => {
+    expect(foodGainedBy(heldTech(4, "Egg Eating"), TWO_HUMANS, TWO_MOVES)).toBe(2);
+  });
+
+  it("gives its gain once when 2 Humans moved", () => {
+    expect(foodGainedBy(heldTech(11, "Nomadic Life"), TWO_HUMANS, TWO_MOVES)).toBe(1);
+  });
+
+  it("gives nothing when fewer Humans moved than it names", () => {
+    expect(foodGainedBy(heldTech(11, "Nomadic Life"), TWO_HUMANS, TWO_MOVES.slice(0, 1))).toBe(0);
+  });
+
+  it("gives its gain once when 2 of the tribe's Humans are connected", () => {
+    expect(foodGainedBy(heldTech(8, "Group"), TWO_HUMANS, [])).toBe(1);
+  });
+
+  it("gives nothing when the tribe's Humans are apart", () => {
+    const apart: GivenTribe = { ...TWO_HUMANS, units: [{ kind: "Human", at: "0,0" }, { kind: "Human", at: "2,0" }] };
+    expect(foodGainedBy(heldTech(8, "Group"), apart, [])).toBe(0);
+  });
+
+  it("gives its gain when the Leader is connected to another unit of the tribe", () => {
+    const tribe: GivenTribe = {
+      ...TWO_HUMANS,
+      food: 5,
+      health: 4,
+      units: [
+        { kind: "Leader", at: "0,0" },
+        { kind: "Human", at: "-1,0" },
+      ],
+    };
+    expect(foodGainedBy(heldTech(29, "Medicine Man"), tribe, [])).toBe(1);
+  });
+
+  it("gives nothing when the Leader stands apart from the tribe's units", () => {
+    const tribe: GivenTribe = {
+      ...TWO_HUMANS,
+      food: 5,
+      health: 4,
+      units: [
+        { kind: "Leader", at: "0,0" },
+        { kind: "Human", at: "2,0" },
+      ],
+    };
+    expect(foodGainedBy(heldTech(29, "Medicine Man"), tribe, [])).toBe(0);
+  });
 });
+

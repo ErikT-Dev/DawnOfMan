@@ -92,6 +92,19 @@ describe("readTechEffect", () => {
     ]);
   });
 
+  it.each([
+    "Pay: +1 Food per turn",
+    "Ability: tap [Human] +2 Gold",
+    "Ability: -1 Action +1 Food or +1 Gold (limit 1)",
+    "Increase Action count by 1 once you have a dragon",
+    "When [Human] moved from or to nowhere +1 Food",
+    "Hunting connected to nowhere +1 Food",
+    "Scouting +1 hex and +1 Gold",
+    "When starved +1 Gold",
+  ])("reads a known kind of text with an unknown resource, place or unit as nothing: %s", (text) => {
+    expect(readTechEffect(text)).toBeUndefined();
+  });
+
   it("reads a text it does not know as nothing", () => {
     expect(readTechEffect("Fly to the moon")).toBeUndefined();
   });
