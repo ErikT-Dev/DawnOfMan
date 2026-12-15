@@ -1,4 +1,5 @@
 import type { TribeView } from "../shared/TribeView";
+import { holdingPlacesOf } from "./holdingPlacesOf";
 import type { Tribe } from "./Tribe";
 import { upkeepCostOf } from "./upkeepCostOf";
 import { upkeepLevelOf } from "./upkeepLevelOf";
@@ -37,6 +38,7 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     age: tribe.age,
     homeTerrain: tribe.homeTerrain,
     cards: tribe.cards.map(({ card, discovered }) => ({ card, discovered: [...discovered] })),
+    holdingPlaces: holdingPlacesOf(tribe),
     unlocked: [...tribe.unlocked],
     tradedWith: [...tribe.tradedWith],
   };

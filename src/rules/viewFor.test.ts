@@ -50,6 +50,7 @@ describe("viewFor", () => {
       ...Object.fromEntries(Object.entries(tribe).filter(([field]) => field !== "boxTenUses")),
       upkeepLevel: upkeepLevels[index],
       upkeepCost: upkeepCosts[index],
+      holdingPlaces: 3,
     }));
     expect(viewFor(STATE, 1, 0).tribes).toEqual(expected);
     expect(viewFor(STATE, 2, 0).tribes).toEqual(expected);

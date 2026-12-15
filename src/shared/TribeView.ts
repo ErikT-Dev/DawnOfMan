@@ -35,6 +35,7 @@ export type TribeView = {
   readonly age: number;
   readonly homeTerrain: LandType | null;
   readonly cards: ReadonlyArray<HeldCard>;
+  readonly holdingPlaces: number;
   readonly unlocked: ReadonlyArray<LockedPart>;
   readonly tradedWith: ReadonlyArray<Seat>;
 };

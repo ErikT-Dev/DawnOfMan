@@ -37,6 +37,7 @@ export function sampleTribe(
     healthLimit: 8,
     markedBoxes: [],
     cards: [],
+    holdingPlaces: 3,
     unlocked: [],
     experience: 1,
     craft: 2,

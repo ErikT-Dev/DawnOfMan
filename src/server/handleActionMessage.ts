@@ -3,6 +3,7 @@ import type { ActionId } from "../shared/ActionId";
 import type { ActionMessage } from "../shared/ActionMessage";
 import type { GameIntent } from "../shared/GameIntent";
 import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
+import { isCardIntent } from "../shared/isCardIntent";
 import { isTypeOnlyIntent } from "../shared/isTypeOnlyIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Resource } from "../shared/Resource";
@@ -38,6 +39,9 @@ function intentOf(message: ActionMessage): GameIntent {
   }
   if (isTypeOnlyIntent(message)) {
     return { type: message.type };
+  }
+  if (isCardIntent(message)) {
+    return { type: message.type, card: message.card, ...madeRoomWith(message.makeRoom) };
   }
   switch (message.type) {
     case "move":

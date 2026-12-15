@@ -1,5 +1,6 @@
 import type { GameIntent } from "../../src/shared/GameIntent.ts";
 import { isAtOnlyIntent } from "../../src/shared/isAtOnlyIntent.ts";
+import { isCardIntent } from "../../src/shared/isCardIntent.ts";
 import { isTypeOnlyIntent } from "../../src/shared/isTypeOnlyIntent.ts";
 import type { Resource } from "../../src/shared/Resource.ts";
 import type { ActionMessageParts } from "./ActionMessageParts.ts";
@@ -17,6 +18,9 @@ function describeIntent(intent: GameIntent): string {
   }
   if (isTypeOnlyIntent(intent)) {
     return intent.type;
+  }
+  if (isCardIntent(intent)) {
+    return `${intent.type} ${String(intent.card)}${givingUp(intent.makeRoom)}`;
   }
   switch (intent.type) {
     case "move":

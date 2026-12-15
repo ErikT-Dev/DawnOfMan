@@ -8,6 +8,11 @@ describe("the logged action schema", () => {
     expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
   });
 
+  it("reads a logged steal that made room for its gain", () => {
+    const action = { type: "steal_card", card: 5, makeRoom: "Production", by: 2 };
+    expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
+  });
+
   it("reads a logged escape", () => {
     const action = { type: "escape", path: ["2,0", "3,0"], by: 2 };
     expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);

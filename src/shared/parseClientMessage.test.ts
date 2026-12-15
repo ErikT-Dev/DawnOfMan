@@ -52,6 +52,16 @@ describe("parseClientMessage", () => {
     expect(parse(message)).toEqual({ ok: true, value: message });
   });
 
+  it("reads taking a card from the row", () => {
+    const message = { ...ACTION_ENVELOPE, type: "take_card", card: 12 };
+    expect(parse(message)).toEqual({ ok: true, value: message });
+  });
+
+  it("refuses a card number that is not a whole number above 0", () => {
+    const message = { ...ACTION_ENVELOPE, type: "steal_card", card: 0 };
+    expect(parse(message)).toEqual({ ok: false, error: "malformed_message" });
+  });
+
   it("reads a hunt on a hex", () => {
     const message = { ...ACTION_ENVELOPE, type: "hunt", at: "1,0" };
     expect(parse(message)).toEqual({ ok: true, value: message });

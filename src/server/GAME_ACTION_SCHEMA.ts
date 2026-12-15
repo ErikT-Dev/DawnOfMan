@@ -12,6 +12,8 @@ import { MAKE_ROOM_INTENT_ENTRIES } from "../shared/MAKE_ROOM_INTENT_ENTRIES";
 import { RECOVER_INTENT_ENTRIES } from "../shared/RECOVER_INTENT_ENTRIES";
 import { SCOUT_INTENT_ENTRIES } from "../shared/SCOUT_INTENT_ENTRIES";
 import { SPEND_EXPERIENCE_INTENT_ENTRIES } from "../shared/SPEND_EXPERIENCE_INTENT_ENTRIES";
+import { STEAL_CARD_INTENT_ENTRIES } from "../shared/STEAL_CARD_INTENT_ENTRIES";
+import { TAKE_CARD_INTENT_ENTRIES } from "../shared/TAKE_CARD_INTENT_ENTRIES";
 import { TRADE_INTENT_ENTRIES } from "../shared/TRADE_INTENT_ENTRIES";
 import { TRAIN_INTENT_ENTRIES } from "../shared/TRAIN_INTENT_ENTRIES";
 import { SEAT_SCHEMA } from "./SEAT_SCHEMA";
@@ -27,6 +29,8 @@ export const GAME_ACTION_SCHEMA: v.GenericSchema<unknown, GameAction> = v.varian
   v.object({ ...HUNT_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ ...ATTACK_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ ...TRADE_INTENT_ENTRIES, by: SEAT_SCHEMA }),
+  v.object({ ...TAKE_CARD_INTENT_ENTRIES, by: SEAT_SCHEMA }),
+  v.object({ ...STEAL_CARD_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ type: v.literal("influence_to_craft"), by: SEAT_SCHEMA }),
   v.object({ ...SPEND_EXPERIENCE_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ type: v.literal("clear_marks"), by: SEAT_SCHEMA }),

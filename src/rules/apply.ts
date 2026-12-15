@@ -1,5 +1,7 @@
 import type { AtOnlyIntentType } from "../shared/AtOnlyIntentType";
+import type { CardIntentType } from "../shared/CardIntentType";
 import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
+import { isCardIntent } from "../shared/isCardIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import type { WaitingChoice } from "../shared/WaitingChoice";
@@ -20,6 +22,8 @@ import { recoverHex } from "./recoverHex";
 import { scoutHexes } from "./scoutHexes";
 import { shareUnlockedPartsOfMeetingTribes } from "./shareUnlockedPartsOfMeetingTribes";
 import { spendExperience } from "./spendExperience";
+import { stealCard } from "./stealCard";
+import { takeCard } from "./takeCard";
 import { tradeWithTribe } from "./tradeWithTribe";
 import { trainUnit } from "./trainUnit";
 import { turnInfluenceIntoCraft } from "./turnInfluenceIntoCraft";
@@ -76,9 +80,24 @@ function applyAtOnlyAction(
   }
 }
 
+function applyCardAction(
+  state: GameState,
+  action: Extract<GameAction, { readonly type: CardIntentType }>,
+): Result<GameState, ReasonCode> {
+  switch (action.type) {
+    case "take_card":
+      return takeCard(state, action);
+    case "steal_card":
+      return stealCard(state, action);
+  }
+}
+
 function applyAction(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
   if (isAtOnlyIntent(action)) {
     return applyAtOnlyAction(state, action);
+  }
+  if (isCardIntent(action)) {
+    return applyCardAction(state, action);
   }
   if (isChoiceAnswer(action)) {
     return { ok: false, error: "invalid_choice" };

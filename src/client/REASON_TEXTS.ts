@@ -45,4 +45,7 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   box_marked:
     "That experience box is marked until the marks are cleared, and clearing them needs a marked box.",
   pool_full: "Your pool is full. Choose a resource your tribe holds to give up and make room.",
+  card_not_available:
+    "That card cannot be taken: a card is taken from the card row, and stolen only from another tribe while none of its techs is discovered.",
+  holding_places_full: "All of your tribe's holding places hold cards that are not complete.",
 };

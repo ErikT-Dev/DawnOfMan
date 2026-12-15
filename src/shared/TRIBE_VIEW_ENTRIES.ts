@@ -52,6 +52,7 @@ export const TRIBE_VIEW_ENTRIES = {
   age: COUNT_SCHEMA,
   homeTerrain: v.nullable(v.picklist(LAND_TYPES)),
   cards: v.array(v.object({ card: COUNT_SCHEMA, discovered: v.array(v.string()) })),
+  holdingPlaces: COUNT_SCHEMA,
   unlocked: v.array(v.picklist(LOCKED_PARTS)),
   tradedWith: v.array(v.picklist(SEATS)),
 };

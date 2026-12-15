@@ -12,6 +12,8 @@ export type GivenMatch = {
   readonly hexes?: ReadonlyArray<GivenHex>;
   readonly tribes?: Readonly<Partial<Record<Seat, GivenTribe>>>;
   readonly cardRow?: ReadonlyArray<number>;
+  readonly decks?: Readonly<Partial<Record<string, ReadonlyArray<number>>>>;
+  readonly cardsTaken?: number;
   readonly discards?: ReadonlyArray<number>;
   readonly events?: ReadonlyArray<EventCard>;
 };

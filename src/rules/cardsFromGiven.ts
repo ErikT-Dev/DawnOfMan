@@ -17,6 +17,16 @@ function checkHeldCards(tribes: ReadonlyArray<Tribe>): void {
   });
 }
 
+function checkGivenDecks(decks: GivenMatch["decks"]): void {
+  Object.entries(decks ?? {}).forEach(([age, cards]) => {
+    const ageCards = DISCOVERY_DECKS[Number(age)] ?? [];
+    const misplaced = cards?.find((card) => !ageCards.some((candidate) => candidate.card === card));
+    if (misplaced !== undefined) {
+      throw new Error(`card ${String(misplaced)} is not an age ${age} card`);
+    }
+  });
+}
+
 function checkPlacedOnce(placed: ReadonlyArray<number>): void {
   const twice = placed.find((card, index) => placed.indexOf(card) !== index);
   if (twice !== undefined) {
@@ -53,16 +63,21 @@ export function cardsFromGiven(
   tribes: ReadonlyArray<Tribe>,
 ): DealtCards {
   checkHeldCards(tribes);
+  checkGivenDecks(given.decks);
+  const givenDecks = given.decks ?? {};
   const placed = [
     ...(given.cardRow ?? []),
     ...(given.discards ?? []),
     ...tribes.flatMap((tribe) => tribe.cards.map(({ card }) => card)),
+    ...Object.values(givenDecks).flatMap((cards) => cards ?? []),
   ];
   checkPlacedOnce(placed);
-  const decks = start.decks.map((deck, age) =>
-    [...(age === start.deckInPlay ? start.cardRow : []), ...deck].filter(
-      (card) => !placed.includes(card),
-    ),
+  const decks = start.decks.map(
+    (deck, age) =>
+      givenDecks[String(age)] ??
+      [...(age === start.deckInPlay ? start.cardRow : []), ...deck].filter(
+        (card) => !placed.includes(card),
+      ),
   );
   const cardRow = given.cardRow ?? (decks[start.deckInPlay] ?? []).slice(0, CARD_ROW_SIZE);
   const dealtFromDeck = given.cardRow === undefined ? cardRow.length : 0;
@@ -71,7 +86,7 @@ export function cardsFromGiven(
     cardRow,
     deckInPlay: start.deckInPlay,
     discards: given.discards ?? start.discards,
-    cardsTaken: start.cardsTaken,
+    cardsTaken: given.cardsTaken ?? start.cardsTaken,
     ...eventsFromGiven(start, given),
   };
 }
