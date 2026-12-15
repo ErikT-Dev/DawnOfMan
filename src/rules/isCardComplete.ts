@@ -1,6 +1,6 @@
 import type { HeldCard } from "../shared/HeldCard";
-import { cardTechsOf } from "./cardTechsOf";
-import { masteringsOf } from "./masteringsOf";
+import { cardTechsOf } from "../shared/cardTechsOf";
+import { masteringsOf } from "../shared/masteringsOf";
 
 export function isCardComplete(held: HeldCard): boolean {
   const techs = cardTechsOf(held.card);

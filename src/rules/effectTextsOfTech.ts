@@ -1,6 +1,6 @@
 import type { HeldCard } from "../shared/HeldCard";
-import type { CardTech } from "./CardTech";
-import { choiceOptionsOf } from "./choiceOptionsOf";
+import type { CardTech } from "../shared/CardTech";
+import { choiceOptionsOf } from "../shared/choiceOptionsOf";
 import { GATHERING_EFFECT } from "./GATHERING_EFFECT";
 import { techNamed } from "./techNamed";
 

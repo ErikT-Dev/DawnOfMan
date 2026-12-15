@@ -1,4 +1,4 @@
-import type { LockedPart } from "../shared/LockedPart";
+import type { LockedPart } from "./LockedPart";
 
 export type CardTech = {
   readonly name: string;

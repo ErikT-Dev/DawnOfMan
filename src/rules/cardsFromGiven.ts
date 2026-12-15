@@ -1,7 +1,7 @@
 import type { EventCard } from "../shared/EventCard";
 import { CARD_ROW_SIZE } from "./CARD_ROW_SIZE";
 import type { DealtCards } from "./DealtCards";
-import { DISCOVERY_DECKS } from "./DISCOVERY_DECKS";
+import { DISCOVERY_DECKS } from "../shared/DISCOVERY_DECKS";
 import type { GivenMatch } from "./GivenMatch";
 import type { Tribe } from "./Tribe";
 

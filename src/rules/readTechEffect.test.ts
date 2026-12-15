@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { CardTech } from "./CardTech";
-import { choiceOptionsOf } from "./choiceOptionsOf";
-import { DISCOVERY_DECKS } from "./DISCOVERY_DECKS";
+import type { CardTech } from "../shared/CardTech";
+import { choiceOptionsOf } from "../shared/choiceOptionsOf";
+import { DISCOVERY_DECKS } from "../shared/DISCOVERY_DECKS";
 import { effectTextsOfTech } from "./effectTextsOfTech";
 import { readTechEffect } from "./readTechEffect";
 import { resolveBrackets } from "./resolveBrackets";

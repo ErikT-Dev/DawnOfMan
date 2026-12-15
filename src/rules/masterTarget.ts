@@ -4,7 +4,7 @@ import type { MasterTarget } from "../shared/MasterTarget";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import { AGE_UNLOCKS } from "./AGE_UNLOCKS";
-import { cardTechsOf } from "./cardTechsOf";
+import { cardTechsOf } from "../shared/cardTechsOf";
 import { changeTribe } from "./changeTribe";
 import { completeCard } from "./completeCard";
 import { completeFinishedCards } from "./completeFinishedCards";
@@ -15,7 +15,7 @@ import { gainHexEffects } from "./gainHexEffects";
 import type { GameAction } from "./GameAction";
 import type { GameState } from "./GameState";
 import { MASTER_COST } from "./MASTER_COST";
-import { masteringsOf } from "./masteringsOf";
+import { masteringsOf } from "../shared/masteringsOf";
 import type { Tribe } from "./Tribe";
 
 type MasterAction = Extract<GameAction, { readonly type: "master" }>;

@@ -1,5 +1,5 @@
 import { CARD_ROW_SIZE } from "../../src/rules/CARD_ROW_SIZE.ts";
-import { DISCOVERY_DECKS } from "../../src/rules/DISCOVERY_DECKS.ts";
+import { DISCOVERY_DECKS } from "../../src/shared/DISCOVERY_DECKS.ts";
 import { EVENT_SPOTS } from "../../src/rules/EVENT_SPOTS.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
 import { EVENT_CARDS } from "../../src/shared/EVENT_CARDS.ts";

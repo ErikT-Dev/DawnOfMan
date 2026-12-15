@@ -1,4 +1,4 @@
-import { DISCOVERY_DECKS } from "./DISCOVERY_DECKS";
+import { DISCOVERY_DECKS } from "../shared/DISCOVERY_DECKS";
 
 function ageOfCard(card: number): number {
   const age = DISCOVERY_DECKS.findIndex((deck) => deck.some((candidate) => candidate.card === card));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readYamlList } from "../../tools/rulebook/readYamlList.ts";
-import { DISCOVERY_DECKS } from "./DISCOVERY_DECKS";
+import { DISCOVERY_DECKS } from "../shared/DISCOVERY_DECKS";
 
 function techsOf(techs: unknown): ReadonlyArray<unknown> {
   return Array.isArray(techs)

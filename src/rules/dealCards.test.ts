@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EVENT_CARDS } from "../shared/EVENT_CARDS";
 import { createMatch } from "./createMatch";
-import { DISCOVERY_DECKS } from "./DISCOVERY_DECKS";
+import { DISCOVERY_DECKS } from "../shared/DISCOVERY_DECKS";
 
 const SEEDS = Array.from({ length: 20 }, (entry, index) => index + 1);
 

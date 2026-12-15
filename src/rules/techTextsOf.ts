@@ -1,4 +1,4 @@
-import { cardTechsOf } from "./cardTechsOf";
+import { cardTechsOf } from "../shared/cardTechsOf";
 import { effectTextsOfTech } from "./effectTextsOfTech";
 import type { TechText } from "./TechText";
 import type { Tribe } from "./Tribe";
