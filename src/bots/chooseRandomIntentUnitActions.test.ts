@@ -108,18 +108,18 @@ const PAIR = { ...VIEW, tribes: [sampleTribe(1, ["0,0", "1,0"]), sampleTribe(2, 
 describe("chooseRandomIntent with units that can act", () => {
   it("hunts or forages for Food first when its Food is short", () => {
     const hungry = withFirstTribe(VIEW, { food: 1 });
-    expect(chooseRandomIntent(hungry, randomOf([0.5, 0.5, 0]))).toEqual({
+    expect(chooseRandomIntent(hungry, randomOf([0.5, 0.9, 0.5, 0]))).toEqual({
       type: "hunt",
       at: "0,0",
     });
-    expect(chooseRandomIntent(hungry, randomOf([0.5, 0.5, 0.9]))).toEqual({
+    expect(chooseRandomIntent(hungry, randomOf([0.5, 0.9, 0.5, 0.9]))).toEqual({
       type: "forage",
       at: "0,0",
     });
   });
 
   it("attacks a weaker unit next to its Warrior", () => {
-    expect(chooseRandomIntent(WARRIOR_NEXT_TO_HUMAN, randomOf([0.5, 0.5, 0]))).toEqual({
+    expect(chooseRandomIntent(WARRIOR_NEXT_TO_HUMAN, randomOf([0.5, 0.9, 0.5, 0]))).toEqual({
       type: "attack",
       from: "0,0",
       to: "1,0",
@@ -128,15 +128,31 @@ describe("chooseRandomIntent with units that can act", () => {
 
   it("does not attack a unit as strong as its own", () => {
     const even = withFirstTribe(WARRIOR_NEXT_TO_HUMAN, { strengthInEffect: 0 });
-    expect(chooseRandomIntent(even, randomOf([0.5, 0.5, 0]))).toEqual({ type: "hunt", at: "0,0" });
+    expect(chooseRandomIntent(even, randomOf([0.5, 0.9, 0.5, 0]))).toEqual({
+      type: "hunt",
+      at: "0,0",
+    });
   });
 
   it("trades with a tribe whose Human stands next to one of its own", () => {
     const traders = withFirstTribe(NEIGHBOURS, { unlocked: ["trade"] });
-    expect(chooseRandomIntent(traders, randomOf([0.5, 0.5, 0]))).toEqual({
+    expect(chooseRandomIntent(traders, randomOf([0.5, 0.9, 0.5, 0]))).toEqual({
       type: "trade",
       with: 2,
       gain: "Food",
+    });
+  });
+
+  it("takes some of its trade techs' rewards, no more than its Influence pays for", () => {
+    const traders = withFirstTribe(NEIGHBOURS, {
+      unlocked: ["trade"],
+      tradeResources: ["Skill", "Culture", "Morale"],
+    });
+    expect(chooseRandomIntent(traders, randomOf([0.5, 0.9, 0, 0, 0.9, 0.5, 0]))).toEqual({
+      type: "trade",
+      with: 2,
+      gain: "Food",
+      resources: ["Skill"],
     });
   });
 
@@ -145,7 +161,7 @@ describe("chooseRandomIntent with units that can act", () => {
       ...VIEW,
       tribes: [sampleTribe(1, ["1,0"], { resourceLimit: 4 }), sampleTribe(2, ["5,5"])],
     };
-    expect(chooseRandomIntent(full, randomOf([0.5, 0.5, 0]))).toEqual({
+    expect(chooseRandomIntent(full, randomOf([0.5, 0.9, 0.5, 0]))).toEqual({
       type: "forage",
       at: "1,0",
       makeRoom: "Culture",
@@ -158,7 +174,7 @@ describe("chooseRandomIntent with units that can act", () => {
       "1,0",
       { effect: { Birth: 1, Health: -2 } },
     );
-    expect(chooseRandomIntent(costly, randomOf([0.5, 0.5, 0]))).toEqual({
+    expect(chooseRandomIntent(costly, randomOf([0.5, 0.9, 0.5, 0]))).toEqual({
       type: "move",
       from: "1,0",
       to: "0,0",
@@ -178,7 +194,7 @@ describe("chooseRandomIntent with units that can act", () => {
         Birth: 1,
       },
     });
-    expect(chooseRandomIntent(trainers, randomOf([0.5, 0.9, 0]))).toEqual({
+    expect(chooseRandomIntent(trainers, randomOf([0.5, 0.9, 0.9, 0]))).toEqual({
       type: "train",
       at: "0,0",
     });
@@ -189,7 +205,7 @@ describe("chooseRandomIntent with units that can act", () => {
       ...withFirstTribe(PAIR, { resources: { ...SAMPLE_RESOURCES, Birth: 1 } }),
       hexes: [...VIEW.hexes, { ...FIRST_HEX, at: "-1,0" }],
     };
-    expect(chooseRandomIntent(roomy, randomOf([0.5, 0.99, 0]))).toEqual({
+    expect(chooseRandomIntent(roomy, randomOf([0.5, 0.9, 0.99, 0]))).toEqual({
       type: "create",
       parents: ["0,0", "1,0"],
       at: "-1,0",
@@ -201,7 +217,7 @@ describe("chooseRandomIntent with units that can act", () => {
       unlocked: ["hex exhaustion"],
       resources: { ...SAMPLE_RESOURCES, Opportunity: 2 },
     });
-    expect(chooseRandomIntent(exhausting, randomOf([0.5, 0.99, 0.6]))).toEqual({
+    expect(chooseRandomIntent(exhausting, randomOf([0.5, 0.9, 0.99, 0.6]))).toEqual({
       type: "exhaust",
       at: "1,0",
     });
@@ -211,7 +227,7 @@ describe("chooseRandomIntent with units that can act", () => {
     const recovering = withHexAt(withFirstTribe(VIEW, { unlocked: ["hex recovery"] }), "1,0", {
       exhaustedBy: 2,
     });
-    expect(chooseRandomIntent(recovering, randomOf([0.5, 0.99, 0]))).toEqual({
+    expect(chooseRandomIntent(recovering, randomOf([0.5, 0.9, 0.99, 0]))).toEqual({
       type: "recover",
       at: "1,0",
     });

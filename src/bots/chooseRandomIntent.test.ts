@@ -66,7 +66,7 @@ function randomOf(values: ReadonlyArray<number>): () => number {
 
 describe("chooseRandomIntent", () => {
   it("moves a unit toward the nearest unit of another tribe", () => {
-    expect(chooseRandomIntent(VIEW, randomOf([0.5, 0.5, 0]))).toEqual({
+    expect(chooseRandomIntent(VIEW, randomOf([0.5, 0.9, 0.5, 0]))).toEqual({
       type: "move",
       from: "0,0",
       to: "1,0",
@@ -119,7 +119,7 @@ describe("chooseRandomIntent", () => {
   });
 
   it("scouts from a unit next to a face-down hex and moves onto it", () => {
-    expect(chooseRandomIntent(UNEXPLORED, randomOf([0.5, 0.75, 0]))).toEqual({
+    expect(chooseRandomIntent(UNEXPLORED, randomOf([0.5, 0.9, 0.75, 0]))).toEqual({
       type: "scout",
       unit: "0,0",
       reveal: ["1,0"],
@@ -132,7 +132,7 @@ describe("chooseRandomIntent", () => {
       ...UNEXPLORED,
       hexes: [...UNEXPLORED.hexes, { kind: "face_down", at: "2,0" }],
     };
-    expect(chooseRandomIntent(deeper, randomOf([0.5, 0.75, 0.9]))).toEqual({
+    expect(chooseRandomIntent(deeper, randomOf([0.5, 0.9, 0.75, 0.9]))).toEqual({
       type: "scout",
       unit: "0,0",
       reveal: ["1,0", "2,0"],
