@@ -538,6 +538,19 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
 
 Found by builder 4.1, for the owner (outside this phase, not changed): `.prettierignore` lists `rules/`, which also leaves every file under `src/rules/` unchecked by Prettier.
 
+#### Finisher results (2026-12-15)
+
+- Required entries: every scenario, invariant and budget of this phase carries phase "06" in `harness/required.yaml`; `npm run harness:check` 794 scenarios, 0 problems.
+- Local `npm run check`: green (566 tests, coverage 97.04 lines, 93.26 branches). Screenshots of `discoveryCards.spec.ts` committed under `harness/screens/`. No new check applies, so `docs/enforcement.md` is unchanged.
+- Local `npm run harness:phase-end`: FAILED, see F3.
+- GitHub branch check, run 49610348628 (sha 72dfb45): `check` job failed (F1), `browser-tests` job failed (F2), 23 browser tests passed. Neither failure is a time-out, so no rerun.
+
+**F1. Coverage on GitHub is below the threshold.** `check` job fails at `npm run test`: "Coverage for branches (87.16%) does not meet global threshold (90%)"; GitHub reports All files 95.85 lines, 87.16 branches. Locally the same 71 test files and 566 tests give 97.04 and 93.26. Low files in the CI table include `stealCard.ts` 35.29, `takeCard.ts` 81.81, `...tForAbility.ts` 50, `useAbility.ts`, `viewFor.ts`. Find what covers them locally and not on GitHub (a test whose run depends on the machine or an environment variable, or the harness project's matches) and make the engine tests cover them on their own.
+
+**F2. Browser test fails on GitHub.** `e2e/firstPath.spec.ts:157` "two players play the first path through refresh and room restart", 1280x720, at `moveAgainAndSeeItRejected` (line 72): expected "That unit has used its moves this turn." but the alert said "A unit cannot enter that hex: Mountain Belt never, Sea only once crossing the sea is unlocked, ..." (`enterNeighbour` picked a hex the unit cannot enter). Trace is in the run's artifacts. The test must pick a neighbour the unit can enter; the engine's answer is correct.
+
+**F3. Phase-end run: `server-cpu-per-action` over its budget.** `harness:phase-end` measured 10.6 ms (limit 10); a plain `npm run harness` run right after measured 8.97 ms; phase 02 measured 0.2 ms. The unit is the slowest of each action's fastest of 5 repeats (TE-09), so this is a real slowdown of one accepted action in the session since phase 02, not a load spike. Find the slow action (likely view building or tech reading) and speed it up; do not raise the budget.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
