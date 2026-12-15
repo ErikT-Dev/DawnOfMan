@@ -133,3 +133,12 @@ screenshot folder, in place of copying them from the run.
 storage, and the finisher had to make the screenshots locally anyway.
 **Enforced by:** the workflow template · `kit/process/phase-helpers.md` "Finisher".
 
+
+### Compare a slow check with the code before blaming the change (`core`)
+When the full check fails on time-outs that its steps do not show alone, run the full check on
+the commit before the change (and on the change again) in the same hour before looking for a
+cause in the code. Load on the machine (another session's checks, background work) slows every
+step at once, and the transform time rising with the test time is its sign.
+**Why:** a full check failed five times in a row on tests near their time limit, and passed on the
+same code an hour later; the hunt for a cause in the change found none.
+**Enforced by:** judgment.

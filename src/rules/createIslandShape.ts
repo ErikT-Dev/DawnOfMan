@@ -107,15 +107,15 @@ function drawShape(rng: Rng, mustHold: ReadonlyArray<HexKey>): ReadonlyArray<num
 }
 
 function reachedCount(start: number, canEnter: ReadonlyArray<boolean>): number {
-  let reached = Array.from(SHAPE_PLACES.keys(), (index) => index === start);
+  let previous: ReadonlyArray<number> = [];
   let frontier: ReadonlyArray<number> = [start];
   let count = 1;
   while (frontier.length > 0) {
-    const seen = reached;
+    const known = new Set([...previous, ...frontier]);
     const next = [
       ...new Set(frontier.flatMap((index) => SHAPE_PLACES[index]?.neighbours ?? [])),
-    ].filter((index) => canEnter[index] === true && seen[index] !== true);
-    reached = reached.map((isReached, index) => isReached || next.includes(index));
+    ].filter((index) => canEnter[index] === true && !known.has(index));
+    previous = frontier;
     frontier = next;
     count += next.length;
   }

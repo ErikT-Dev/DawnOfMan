@@ -54,9 +54,10 @@ function pickMostEnclosed(
   candidates: ReadonlyArray<number>,
   rng: Rng,
 ): number | undefined {
-  const fewest = Math.min(...candidates.map((index) => freeNeighbourCount(placement, index)));
+  const counts = candidates.map((index) => freeNeighbourCount(placement, index));
+  const fewest = Math.min(...counts);
   return pickAtRandom(
-    candidates.filter((index) => freeNeighbourCount(placement, index) === fewest),
+    candidates.filter((index, position) => counts[position] === fewest),
     rng,
   );
 }
@@ -91,17 +92,29 @@ function inWeightedOrder(weighted: ReadonlyArray<WeightedPlan>, rng: Rng): Reado
     : [first.plan, ...inWeightedOrder(weighted.filter((other) => other !== first), rng)];
 }
 
+function plansWithRoomForAPocket(placement: Placement): ReadonlyArray<LandPlan> {
+  return placement.plans.filter((plan) => POCKET_SIZES.some((size) => canEndPocketWith(plan, size)));
+}
+
 function fittingLands(placement: Placement, seed: number): ReadonlyArray<LandPlan> {
-  return placement.plans.filter(
-    (plan) =>
-      POCKET_SIZES.some((size) => canEndPocketWith(plan, size)) &&
-      !touchesLand(placement, seed, plan.land),
-  );
+  return plansWithRoomForAPocket(placement).filter((plan) => !touchesLand(placement, seed, plan.land));
+}
+
+function fittingLandCount(
+  placement: Placement,
+  landsWithRoom: ReadonlyArray<LandType>,
+  seed: number,
+): number {
+  const touchedWithRoom = (placement.neighbours[seed] ?? [])
+    .map((neighbour) => placement.lands[neighbour])
+    .filter((land, position, touched) => land !== undefined && landsWithRoom.includes(land) && touched.indexOf(land) === position);
+  return landsWithRoom.length - touchedWithRoom.length;
 }
 
 function pickMostConstrained(placement: Placement, rng: Rng): number | undefined {
   const free = [...placement.lands.keys()].filter((index) => placement.lands[index] === undefined);
-  const choices = free.map((index) => fittingLands(placement, index).length);
+  const landsWithRoom = plansWithRoomForAPocket(placement).map(({ land }) => land);
+  const choices = free.map((index) => fittingLandCount(placement, landsWithRoom, index));
   const fewest = Math.min(...choices);
   return pickMostEnclosed(
     placement,

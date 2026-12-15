@@ -338,7 +338,7 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   `tribe.foodLimit` or `tribe.resourceLimit` directly in the rules. The D7.32 readings of hex
   exhaustion and recovery costing 0 (`free_exhaustion`, `free_recovery`) are read but built by
   no item yet: item 3.4 (or 3.2) should build them with a scenario.
-- [ ] **3.2 Abilities, purchases, Gathering and drawing a card** (large). Covers D7.2, D7.4,
+- [x] **3.2 Abilities, purchases, Gathering and drawing a card** (large). Covers D7.2, D7.4,
   D7.15 (own limits), D7.24, D7.26, D7.27, D2.5 (drawing). Scenarios: `techs.yaml` the four
   ability scenarios, the three Pay scenarios, "Two abilities with the same effect each have
   their own limit", both tap scenarios, the five Gathering scenarios, the five drawing scenarios
@@ -350,14 +350,14 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   morning gain goes into `beginMorning`; its count rise from the next morning (TB4.5). Drawing
   (Q74.7) reuses item 1.1's holding check and receiving bonus, marks the turn so `trade` is
   `limit_reached`, and is refused once the tribe has traded (`traded_with` not empty).
-  Built, check not green (2026-12-15): inside the full `npm run check` the test step runs 3 times
-  slower (transform 28-33 s, not 10 s) and `createMatch.test.ts`'s three "draws every turn order"
-  tests time out at 5 s, in 5 of 5 runs, also with this item's two new test files removed; every
-  step passes when run alone or in smaller groups (`checkTool.ts` with all steps but `harness`,
-  or `harness` and `test`), and the code without this item passes the full check (2 of 2).
-  Per-match cost of `createMatch` is unchanged (0.8 s for 400). Next: find why the full sequence
-  slows the test step with this code (a process left by the harness, the machine's throttling),
-  or let GitHub's branch check judge.
+  Done (2026-12-15). The full check failed 5 of 5 times first, then passed on the same
+  committed code (194 s, test step 32 s, transform 10 s): the slow runs came from load on the
+  machine at that time, not from this item. The three "draws every turn order" tests were
+  close to vitest's 5 s limit anyway (3.9, 3.4 and 2.6 s in the test step; 1,200 islands at 1.9
+  ms each), so the island maker was made faster with the same islands for every seed (a hash of
+  1,200 matches is unchanged): `placeLandPockets` counts the fitting lands of a free hex from its
+  neighbours' lands, and `createIslandShape`'s reach search keeps only the last two layers. The
+  three tests now take 2.2, 2.1 and 2.1 s, the test step 23 s; the full check passes (179 s).
   Q79: the 20 scenarios pass. Differs: `use_ability` also takes `makeRoom`;
   a tech without the ability (or purchase, or Gathering) in effect is `invalid_choice`; the
   tribe keeps `abilitiesUsed` and `purchases` (in the view), and a draw this turn is read from
