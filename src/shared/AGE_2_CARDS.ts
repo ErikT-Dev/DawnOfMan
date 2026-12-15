@@ -14,7 +14,11 @@ export const AGE_2_CARDS: ReadonlyArray<AgeCard> = [
     techs: [
       { name: "Wood Hut", effect: "Master: Settlement +1 Food", unlocks: ["settlement"] },
       { name: "Building", effect: "Every build +1 Action +1 Skill", unlocks: [] },
-      { name: "Permanent Home", effect: "Ability: turn settlement hex into Birth this turn", unlocks: ["settlement"] },
+      {
+        name: "Permanent Home",
+        effect: "Ability: turn settlement hex into Birth this turn",
+        unlocks: ["settlement"],
+      },
     ],
   },
   {
@@ -28,25 +32,53 @@ export const AGE_2_CARDS: ReadonlyArray<AgeCard> = [
   {
     card: 29,
     techs: [
-      { name: "Medicine Man", effect: "When [Leader] was connected to your unit +1 Health", unlocks: ["Leader"] },
-      { name: "Shamanism", effect: "Master: choose one: Culture +1 Culture or Morale +1 Morale", unlocks: [] },
-      { name: "Psychedelics", effect: "Master: choose one: Culture +1 Culture or Health +1 Health", unlocks: [] },
+      {
+        name: "Medicine Man",
+        effect: "When [Leader] was connected to your unit +1 Health",
+        unlocks: ["Leader"],
+      },
+      {
+        name: "Shamanism",
+        effect: "Master: choose one: Culture +1 Culture or Morale +1 Morale",
+        unlocks: [],
+      },
+      {
+        name: "Psychedelics",
+        effect: "Master: choose one: Culture +1 Culture or Health +1 Health",
+        unlocks: [],
+      },
     ],
   },
   {
     card: 30,
     techs: [
-      { name: "Passage Rites", effect: "Earn 1 extra experience when connected to your home terrain", unlocks: [] },
-      { name: "Culture Identity", effect: "Pay: -4 Culture, increase Influence count by 1", unlocks: [] },
+      {
+        name: "Passage Rites",
+        effect: "Earn 1 extra experience when connected to your home terrain",
+        unlocks: [],
+      },
+      {
+        name: "Culture Identity",
+        effect: "Pay: -4 Culture, increase Influence count by 1",
+        unlocks: [],
+      },
       { name: "Rituals", effect: "Culture +1 Culture", unlocks: [] },
     ],
   },
   {
     card: 31,
     techs: [
-      { name: "Stone Circle", effect: "Master: Culture +1 Culture (can be mastered twice)", unlocks: [] },
+      {
+        name: "Stone Circle",
+        effect: "Master: Culture +1 Culture (can be mastered twice)",
+        unlocks: [],
+      },
       { name: "Tomb", effect: "Master: Morale +1 Morale", unlocks: [] },
-      { name: "Burial Rites", effect: "Morale connected to your home terrain +1 Morale", unlocks: [] },
+      {
+        name: "Burial Rites",
+        effect: "Morale connected to your home terrain +1 Morale",
+        unlocks: [],
+      },
     ],
   },
   {
@@ -93,7 +125,11 @@ export const AGE_2_CARDS: ReadonlyArray<AgeCard> = [
     card: 50,
     techs: [
       { name: "Sling", effect: "Master: +1 Strength", unlocks: [] },
-      { name: "Stone Knife", effect: "Master: choose one: +1 Strength or Skill +1 Skill", unlocks: [] },
+      {
+        name: "Stone Knife",
+        effect: "Master: choose one: +1 Strength or Skill +1 Skill",
+        unlocks: [],
+      },
       { name: "Stone Blade", effect: "Skill +1 Skill", unlocks: [] },
     ],
   },
@@ -116,7 +152,11 @@ export const AGE_2_CARDS: ReadonlyArray<AgeCard> = [
   {
     card: 59,
     techs: [
-      { name: "Trance", effect: "When [Leader] was connected to your unit +1 Health", unlocks: ["Leader"] },
+      {
+        name: "Trance",
+        effect: "When [Leader] was connected to your unit +1 Health",
+        unlocks: ["Leader"],
+      },
       { name: "Dance Rituals", effect: "Culture +1 Culture", unlocks: [] },
       { name: "Dance", effect: "Morale +1 Morale", unlocks: [] },
     ],
@@ -126,7 +166,11 @@ export const AGE_2_CARDS: ReadonlyArray<AgeCard> = [
     techs: [
       { name: "Smoking Leather", effect: "Ability: -1 Action +1 Skill (limit 1)", unlocks: [] },
       { name: "Greasing Leather", effect: "Master: Skill +1 Skill", unlocks: [] },
-      { name: "Scraping Skins", effect: "Master: choose one: Skill +1 Skill or Opportunity +1 Opportunity", unlocks: [] },
+      {
+        name: "Scraping Skins",
+        effect: "Master: choose one: Skill +1 Skill or Opportunity +1 Opportunity",
+        unlocks: [],
+      },
     ],
   },
   {
@@ -141,7 +185,11 @@ export const AGE_2_CARDS: ReadonlyArray<AgeCard> = [
     card: 70,
     techs: [
       { name: "Child Toys", effect: "Birth +1 Food", unlocks: [] },
-      { name: "Totem", effect: "Master: choose one: Culture +1 Culture or Morale +1 Morale", unlocks: [] },
+      {
+        name: "Totem",
+        effect: "Master: choose one: Culture +1 Culture or Morale +1 Morale",
+        unlocks: [],
+      },
       { name: "Statuette", effect: "Culture +1 Culture", unlocks: [] },
     ],
   },
@@ -156,9 +204,17 @@ export const AGE_2_CARDS: ReadonlyArray<AgeCard> = [
   {
     card: 76,
     techs: [
-      { name: "Stone Pickaxe", effect: "Master: Skill connected to Mountain +1 Skill", unlocks: [] },
+      {
+        name: "Stone Pickaxe",
+        effect: "Master: Skill connected to Mountain +1 Skill",
+        unlocks: [],
+      },
       { name: "Antler Pickaxe", effect: "Skill +1 Skill", unlocks: [] },
-      { name: "Crushing Tool", effect: "Choose one: Opportunity +1 Opportunity or Skill +1 Skill", unlocks: [] },
+      {
+        name: "Crushing Tool",
+        effect: "Choose one: Opportunity +1 Opportunity or Skill +1 Skill",
+        unlocks: [],
+      },
     ],
   },
   {

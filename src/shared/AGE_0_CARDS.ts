@@ -37,7 +37,11 @@ export const AGE_0_CARDS: ReadonlyArray<AgeCard> = [
     card: 5,
     techs: [
       { name: "Rain Cover", effect: "Health +1 Health", unlocks: [] },
-      { name: "Making Nests", effect: "Skill connected to your home terrain +1 Skill", unlocks: [] },
+      {
+        name: "Making Nests",
+        effect: "Skill connected to your home terrain +1 Skill",
+        unlocks: [],
+      },
       { name: "Berry Eating", effect: "Berries +1 Food", unlocks: [] },
     ],
   },
@@ -45,7 +49,11 @@ export const AGE_0_CARDS: ReadonlyArray<AgeCard> = [
     card: 6,
     techs: [
       { name: "Tracking", effect: "Hunting +1 Food", unlocks: [] },
-      { name: "Learning Animals", effect: "Herds +1 Food and Hunting connected to Herds +1 Food", unlocks: [] },
+      {
+        name: "Learning Animals",
+        effect: "Herds +1 Food and Hunting connected to Herds +1 Food",
+        unlocks: [],
+      },
       { name: "Scouting", effect: "Scouting +1 hex and +1 Food", unlocks: [] },
     ],
   },
@@ -158,14 +166,22 @@ export const AGE_0_CARDS: ReadonlyArray<AgeCard> = [
     techs: [
       { name: "Food Chopping", effect: "Skill +1 Food", unlocks: [] },
       { name: "Chopping Tool", effect: "Master: Skill +1 Skill", unlocks: [] },
-      { name: "Volcanic Rock", effect: "Opportunity connected to Mountain +1 Opportunity", unlocks: [] },
+      {
+        name: "Volcanic Rock",
+        effect: "Opportunity connected to Mountain +1 Opportunity",
+        unlocks: [],
+      },
     ],
   },
   {
     card: 73,
     techs: [
       { name: "Amusement", effect: "Morale +1 Morale", unlocks: [] },
-      { name: "Sense of Humor", effect: "Master: when 2 of your [Human] were connected +1 Culture", unlocks: [] },
+      {
+        name: "Sense of Humor",
+        effect: "Master: when 2 of your [Human] were connected +1 Culture",
+        unlocks: [],
+      },
       { name: "Joy", effect: "Birth +1 Food", unlocks: [] },
     ],
   },

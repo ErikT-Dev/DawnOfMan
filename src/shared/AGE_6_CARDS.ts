@@ -29,7 +29,11 @@ export const AGE_6_CARDS: ReadonlyArray<AgeCard> = [
     card: 124,
     techs: [
       { name: "Water System", effect: "Master: Health +2 Health", unlocks: [] },
-      { name: "Cellars", effect: "Choose one: Morale +1 Morale or increase Food limit by 3", unlocks: [] },
+      {
+        name: "Cellars",
+        effect: "Choose one: Morale +1 Morale or increase Food limit by 3",
+        unlocks: [],
+      },
       { name: "Wine", effect: "Morale +1 Morale", unlocks: [] },
     ],
   },
@@ -44,16 +48,32 @@ export const AGE_6_CARDS: ReadonlyArray<AgeCard> = [
   {
     card: 129,
     techs: [
-      { name: "City State", effect: "Increase Influence count by 1 once you have city", unlocks: ["city"] },
-      { name: "Palace", effect: "When [Leader] was connected to settlement +1 Morale +1 Culture", unlocks: ["settlement","Leader"] },
-      { name: "Monarchy", effect: "[Leader] and all [Human] connected to [Leader] +1 Strength", unlocks: ["Leader"] },
+      {
+        name: "City State",
+        effect: "Increase Influence count by 1 once you have city",
+        unlocks: ["city"],
+      },
+      {
+        name: "Palace",
+        effect: "When [Leader] was connected to settlement +1 Morale +1 Culture",
+        unlocks: ["settlement", "Leader"],
+      },
+      {
+        name: "Monarchy",
+        effect: "[Leader] and all [Human] connected to [Leader] +1 Strength",
+        unlocks: ["Leader"],
+      },
     ],
   },
   {
     card: 130,
     techs: [
       { name: "Terror Power", effect: "Master: increase Influence count by 1", unlocks: [] },
-      { name: "Warfare", effect: "One [Warrior] can move second time for -2 Action", unlocks: ["Warrior"] },
+      {
+        name: "Warfare",
+        effect: "One [Warrior] can move second time for -2 Action",
+        unlocks: ["Warrior"],
+      },
       { name: "Soldiers", effect: "Master: +1 Strength", unlocks: [] },
     ],
   },
@@ -61,7 +81,11 @@ export const AGE_6_CARDS: ReadonlyArray<AgeCard> = [
     card: 131,
     techs: [
       { name: "Alphabet", effect: "Ability: -1 Action +1 Culture (limit 3)", unlocks: [] },
-      { name: "Mathematics", effect: "Master: choose one: Skill +1 Skill or increase Action count by 1", unlocks: [] },
+      {
+        name: "Mathematics",
+        effect: "Master: choose one: Skill +1 Skill or increase Action count by 1",
+        unlocks: [],
+      },
       { name: "Library", effect: "Experimenting +1 Health", unlocks: [] },
     ],
   },
@@ -76,9 +100,17 @@ export const AGE_6_CARDS: ReadonlyArray<AgeCard> = [
   {
     card: 135,
     techs: [
-      { name: "Horse Messenger", effect: "Ability: -1 Action +1 Morale or +1 Opportunity (limit 1)", unlocks: [] },
+      {
+        name: "Horse Messenger",
+        effect: "Ability: -1 Action +1 Morale or +1 Opportunity (limit 1)",
+        unlocks: [],
+      },
       { name: "Cavalry", effect: "Master: +1 Strength", unlocks: [] },
-      { name: "Horseback Riding", effect: "One [Human] can move second time for -1 Action", unlocks: [] },
+      {
+        name: "Horseback Riding",
+        effect: "One [Human] can move second time for -1 Action",
+        unlocks: [],
+      },
     ],
   },
   {
@@ -101,7 +133,11 @@ export const AGE_6_CARDS: ReadonlyArray<AgeCard> = [
     card: 140,
     techs: [
       { name: "Strategies", effect: "Master: +1 Strength", unlocks: [] },
-      { name: "Mapping", effect: "One [Warrior] can move second time for -2 Action", unlocks: ["Warrior"] },
+      {
+        name: "Mapping",
+        effect: "One [Warrior] can move second time for -2 Action",
+        unlocks: ["Warrior"],
+      },
       { name: "Parchment", effect: "Experimenting +1 Health", unlocks: [] },
     ],
   },
@@ -126,7 +162,11 @@ export const AGE_6_CARDS: ReadonlyArray<AgeCard> = [
     techs: [
       { name: "Culinary Art", effect: "Master: Morale +1 Morale", unlocks: [] },
       { name: "Luxury", effect: "Morale +1 Morale", unlocks: [] },
-      { name: "Aristocracy", effect: "[Leader] and all [Human] connected to [Leader] +1 Strength", unlocks: ["Leader"] },
+      {
+        name: "Aristocracy",
+        effect: "[Leader] and all [Human] connected to [Leader] +1 Strength",
+        unlocks: ["Leader"],
+      },
     ],
   },
   {
@@ -148,16 +188,28 @@ export const AGE_6_CARDS: ReadonlyArray<AgeCard> = [
   {
     card: 147,
     techs: [
-      { name: "Religious Leader", effect: "When [Leader] was connected to settlement +1 Culture", unlocks: ["settlement","Leader"] },
+      {
+        name: "Religious Leader",
+        effect: "When [Leader] was connected to settlement +1 Culture",
+        unlocks: ["settlement", "Leader"],
+      },
       { name: "Religious Power", effect: "Master: increase Influence count by 1", unlocks: [] },
-      { name: "Human Sacrifice", effect: "Ability: -1 Influence +1 Culture (limit 1)", unlocks: [] },
+      {
+        name: "Human Sacrifice",
+        effect: "Ability: -1 Influence +1 Culture (limit 1)",
+        unlocks: [],
+      },
     ],
   },
   {
     card: 150,
     techs: [
       { name: "Lighthouse", effect: "2 trades do not cost Influence", unlocks: ["trade"] },
-      { name: "Sea Trade", effect: "Choose one: trade range +1 or Trade +1 Skill", unlocks: ["trade"] },
+      {
+        name: "Sea Trade",
+        effect: "Choose one: trade range +1 or Trade +1 Skill",
+        unlocks: ["trade"],
+      },
       { name: "River Routes", effect: "All Waterbody count as trade range", unlocks: ["trade"] },
     ],
   },
