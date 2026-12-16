@@ -3,20 +3,14 @@ import { cardTechsOf } from "../shared/cardTechsOf";
 import { completeCard } from "./completeCard";
 import { completeFinishedCards } from "./completeFinishedCards";
 import type { HeldCard } from "../shared/HeldCard";
+import { isTechMasterable } from "./isTechMasterable";
 import type { LockedPart } from "../shared/LockedPart";
 import type { MasterTarget } from "../shared/MasterTarget";
 import { masteringsOf } from "../shared/masteringsOf";
 import type { Tribe } from "./Tribe";
 
 function withMasteredTech(held: HeldCard, tech: string): HeldCard | undefined {
-  const cardTech = cardTechsOf(held.card).find(({ name }) => name === tech);
-  if (cardTech === undefined || !held.discovered.includes(tech)) {
-    return undefined;
-  }
-  const masteredSoFar = held.mastered.filter((name) => name === tech).length;
-  return masteredSoFar < masteringsOf(cardTech, held.chosen[tech])
-    ? { ...held, mastered: [...held.mastered, tech] }
-    : undefined;
+  return isTechMasterable(held, tech) ? { ...held, mastered: [...held.mastered, tech] } : undefined;
 }
 
 function replaced(

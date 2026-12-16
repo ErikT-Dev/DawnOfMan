@@ -1,6 +1,8 @@
 import type { Tribe } from "./Tribe";
 import { UPKEEP_PER_DOMESTICATION } from "./UPKEEP_PER_DOMESTICATION";
 import { techBonusOf } from "./techBonusOf";
+import type { TechEffect } from "./TechEffect";
+import { techEffectsOf } from "./techEffectsOf";
 import { TRADITION_EFFECTS } from "./TRADITION_EFFECTS";
 import { UPKEEP_LEVEL_BOUNDS } from "./UPKEEP_LEVEL_BOUNDS";
 
@@ -35,6 +37,7 @@ export function upkeepLevelOf(
     Tribe,
     "units" | "strength" | "boxTenUses" | "age" | "cards" | "complete" | "settlements" | "domesticated" | "traditions" | "spiritGuidance"
   >,
+  effects: ReadonlyArray<TechEffect> = techEffectsOf(tribe),
 ): number {
   const warriors = tribe.units.filter((unit) => unit.kind === "Warrior").length;
   const hasLeader = tribe.units.some((unit) => unit.kind === "Leader");
@@ -49,6 +52,6 @@ export function upkeepLevelOf(
     tribe.age -
     tribe.domesticated.length * UPKEEP_PER_DOMESTICATION -
     tribe.spiritGuidance.length * TRADITION_EFFECTS.upkeepPerSpiritGuidance -
-    techBonusOf(tribe, "lower_upkeep_level");
+    techBonusOf(tribe, "lower_upkeep_level", effects);
   return Math.min(UPKEEP_LEVEL_BOUNDS.highest, Math.max(UPKEEP_LEVEL_BOUNDS.lowest, level));
 }

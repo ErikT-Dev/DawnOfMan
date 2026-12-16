@@ -60,9 +60,12 @@ function laterChoicesOf(tribe: AbilityTribe): ReadonlyArray<AbilityView> {
   );
 }
 
-export function abilityViewsOf(tribe: AbilityTribe): ReadonlyArray<AbilityView> {
+export function abilityViewsOf(
+  tribe: AbilityTribe,
+  named: ReadonlyArray<NamedTechEffect> = namedTechEffectsOf(tribe),
+): ReadonlyArray<AbilityView> {
   return [
-    ...namedTechEffectsOf(tribe).flatMap((named) => abilityViewOf(tribe, named)),
+    ...named.flatMap((named) => abilityViewOf(tribe, named)),
     ...laterChoicesOf(tribe),
   ];
 }
