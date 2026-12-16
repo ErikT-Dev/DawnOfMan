@@ -2,9 +2,9 @@ import { FOOD_PER_UNIT } from "../shared/FOOD_PER_UNIT";
 import type { ForageType } from "../shared/ForageType";
 import type { TribeView } from "../shared/TribeView";
 import { isHungry } from "./isHungry";
+import { PRODUCTION_FORAGE_NEEDS } from "./PRODUCTION_FORAGE_NEEDS";
 
 const PRODUCTION_KEPT = 2;
-const PRODUCTION_FORAGE_NEEDS = 2;
 const BIRTH_FORAGE_FOOD = 6;
 const HUMANS_WANTED = 3;
 const HEALTH_LOW = 4;

@@ -159,6 +159,31 @@ describe("chooseBotIntent", () => {
     expect(chooseBotIntent(view, alwaysFirst)).toEqual({ type: "spend_experience", box: 3 });
   });
 
+  it("adopts More resources when its resource pool is full", () => {
+    const resources = { ...NO_RESOURCES, Opportunity: 3, Skill: 2, Idea: 1 };
+    const view = viewWith([], ownTribe([], { influence: 1, resources }));
+    expect(chooseBotIntent(view, alwaysFirst)).toEqual({
+      type: "adopt_tradition",
+      tradition: "More resources",
+    });
+  });
+
+  it("gives up a resource its Production does not need to forage one it does", () => {
+    const view = viewWith(
+      [{ ...hexAt("0,0", "Culture"), effect: { Culture: 1 } }],
+      ownTribe(["0,0"], {
+        food: 6,
+        resources: { ...NO_RESOURCES, Opportunity: 2, Skill: 3, Birth: 1 },
+        cards: [{ card: 4, discovered: [], mastered: [], chosen: {} }],
+      }),
+    );
+    expect(chooseBotIntent(view, alwaysFirst)).toEqual({
+      type: "forage",
+      at: "0,0",
+      makeRoom: "Opportunity",
+    });
+  });
+
   it("plays as the random bot when a choice waits for it", () => {
     const view = {
       ...viewWith([], ownTribe(["0,0"], {})),

@@ -11,6 +11,7 @@ import { faceUpHexAt } from "./faceUpHexAt";
 import { forageBonusesOf } from "./forageBonusesOf";
 import { isReadyToAct } from "./isReadyToAct";
 import { isShortOfFood } from "./isShortOfFood";
+import { spareResources } from "./spareResources";
 import { withPlentyChoice } from "./withPlentyChoice";
 
 type RoomForGains =
@@ -29,6 +30,14 @@ function heldAfterPaying(tribe: TribeView, hex: FaceUpHexView, resource: Resourc
   return tribe.resources[resource] + Math.min(0, hex.effect[resource] ?? 0);
 }
 
+function isBetterToGiveUp(tribe: TribeView, resource: Resource, than: Resource): boolean {
+  const spare = spareResources(tribe);
+  if (spare[resource] !== spare[than]) {
+    return spare[resource] > spare[than];
+  }
+  return tribe.resources[resource] > tribe.resources[than];
+}
+
 function roomForGains(tribe: TribeView, hex: FaceUpHexView): RoomForGains {
   const gained = RESOURCES.filter((resource) => (hex.effect[resource] ?? 0) > 0);
   const gains = gained.reduce((total, resource) => total + (hex.effect[resource] ?? 0), 0);
@@ -43,8 +52,8 @@ function roomForGains(tribe: TribeView, hex: FaceUpHexView): RoomForGains {
   const makeRoom = RESOURCES.filter(
     (resource) => !gained.includes(resource) && heldAfterPaying(tribe, hex, resource) >= excess,
   ).reduce<Resource | undefined>(
-    (most, resource) =>
-      most === undefined || tribe.resources[resource] > tribe.resources[most] ? resource : most,
+    (best, resource) =>
+      best === undefined || isBetterToGiveUp(tribe, resource, best) ? resource : best,
     undefined,
   );
   if (makeRoom !== undefined) {

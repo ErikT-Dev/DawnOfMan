@@ -15,6 +15,7 @@ import { isHungry } from "./isHungry";
 import { masteringsNeededFor } from "./masteringsNeededFor";
 import { masterIntents } from "./masterIntents";
 import { movableUnits } from "./movableUnits";
+import { moreResourcesIntent } from "./moreResourcesIntent";
 import { neededForage } from "./neededForage";
 import { pickOne } from "./pickOne";
 import { scoutIntents } from "./scoutIntents";
@@ -115,6 +116,7 @@ export function choosePlannedIntent(
     pickOne(scoutsOffInhospitableHexes(view, tribe), random) ??
     feeding ??
     pickOne(exploreForFood(view, tribe), random) ??
+    moreResourcesIntent(tribe) ??
     cardIntent(view, tribe, random) ??
     pickOne(settlementIntents(view, tribe), random) ??
     pickOne(
