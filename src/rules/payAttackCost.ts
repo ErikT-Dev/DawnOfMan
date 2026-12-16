@@ -1,8 +1,8 @@
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
-import { ATTACK_COST } from "./ATTACK_COST";
+import { ATTACK_COST } from "../shared/ATTACK_COST";
 import type { AttackAction } from "./AttackAction";
-import { CONQUEST_COST } from "./CONQUEST_COST";
+import { CONQUEST_COST } from "../shared/CONQUEST_COST";
 import { payHexCost } from "./payHexCost";
 import type { Tribe } from "./Tribe";
 

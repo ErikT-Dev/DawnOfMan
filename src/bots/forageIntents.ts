@@ -1,29 +1,19 @@
 import type { FaceUpHexView } from "../shared/FaceUpHexView";
 import type { GameIntent } from "../shared/GameIntent";
-import { HEX_EFFECT_NAMES } from "../shared/HEX_EFFECT_NAMES";
 import type { PlayerView } from "../shared/PlayerView";
 import type { Resource } from "../shared/Resource";
 import { RESOURCES } from "../shared/RESOURCES";
 import type { TribeView } from "../shared/TribeView";
+import { canPayKeepingHealth } from "./canPayKeepingHealth";
 import { faceUpHexAt } from "./faceUpHexAt";
-import { heldAmountOf } from "../shared/heldAmountOf";
 import { isReadyToAct } from "./isReadyToAct";
+import { withPlentyChoice } from "./withPlentyChoice";
 
 type RoomForGains =
   { readonly isPossible: false } | { readonly isPossible: true; readonly makeRoom?: Resource };
 
-const HEALTH_KEPT = 4;
-
 function canForage(hex: FaceUpHexView): boolean {
   return hex.forage !== "None" && hex.exhaustedBy === null && !hex.isRecovered;
-}
-
-function canAfford(tribe: TribeView, hex: FaceUpHexView): boolean {
-  return HEX_EFFECT_NAMES.every((name) => {
-    const amount = hex.effect[name] ?? 0;
-    const lowest = name === "Health" ? HEALTH_KEPT : 0;
-    return amount >= 0 || heldAmountOf(tribe, name) + amount >= lowest;
-  });
 }
 
 function roomForGains(tribe: TribeView, hex: FaceUpHexView): RoomForGains {
@@ -43,7 +33,7 @@ function roomForGains(tribe: TribeView, hex: FaceUpHexView): RoomForGains {
 }
 
 function forageAt(tribe: TribeView, hex: FaceUpHexView): ReadonlyArray<GameIntent> {
-  if (!canForage(hex) || !canAfford(tribe, hex)) {
+  if (!canForage(hex) || !canPayKeepingHealth(tribe, [hex.effect])) {
     return [];
   }
   const room = roomForGains(tribe, hex);
@@ -51,9 +41,12 @@ function forageAt(tribe: TribeView, hex: FaceUpHexView): ReadonlyArray<GameInten
     return [];
   }
   return [
-    room.makeRoom === undefined
-      ? { type: "forage", at: hex.at }
-      : { type: "forage", at: hex.at, makeRoom: room.makeRoom },
+    withPlentyChoice(
+      hex,
+      room.makeRoom === undefined
+        ? { type: "forage", at: hex.at }
+        : { type: "forage", at: hex.at, makeRoom: room.makeRoom },
+    ),
   ];
 }
 
