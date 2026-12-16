@@ -244,6 +244,23 @@ Written by the helpers.
   `findTribeProblems.ts` and its test: the Health bound of `tracks-within-bounds` now counts
   Healthier life (`healthLimitOf`), which the bots now adopt (the bound was the tribe's base
   limit, and a seeded match failed on Health 9 of 9). Options: none.
+- Item 12.2, the planning bot (Q87.28): the simulator plays `chooseBotIntent`, which follows a
+  plan (feed the units, keep Health, work the Opportunity/Skill/Culture/Morale chain to
+  Production, master card targets before ages, take the row card needing the fewest masterings,
+  choose the options that need no mastering, spend experience on Production) most of the time
+  and plays as the random bot otherwise. Options: weights only in the random bot (tried: no match
+  ended). Shows up in the simulator and the harness report only.
+- Item 12.2, protected files (WF-04): `tools/simulator/buildSimulatedStep.ts` (plays
+  `chooseBotIntent`); `simulateMatch.ts`, `SimulationRun.ts`, `startSimulationRun.ts` and
+  the new `findStepSaveProblems.ts`, `replayNewActions.ts`, `SavedReplay.ts` (after every
+  accepted action the saved state is compared and only the new log entries are replayed onto
+  the replay kept so far; the full load and replay from the seed runs once at the match's end);
+  `CombatTally.ts` renamed `ActionTally.ts` with settlements built and traditions adopted, in
+  `tallyAcceptedAction.ts`, `totalTally.ts`, `tallyShortfalls.ts` (a phase-end run fails when
+  no simulated match built a settlement or adopted a tradition), `SimulatedMatch.ts` and
+  `simulateMatch.test.ts`. Reason: the full replay after every action made a match to the end
+  quadratic in its length; the tally must show the new parts are played. Options: replay in
+  full only every N actions (weaker between them).
 
 ## Waiting for the owner
 
@@ -610,6 +627,29 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   run must play at least one match to the end within its 5 minutes. (4) The tally:
   `CombatTally`/`tallyAcceptedAction` count only attacks, escapes and trades; settlements built,
   traditions adopted and matches ended are not counted yet.
+  Partly done (2026-12-16), item 12.2 first part: (1) the bots: `chooseBotIntent` (Q87.28) and
+  the fixes in `forageIntents`, `huntIntents`, `freeNeighbours` and `scoutIntents`. Seeded
+  2-player matches from the dealt start (no hostile steps, no checks) now end: seeds 1 to 5 in
+  283, 372, 420, 311 and 208 rounds; with 20 % hostile steps seed 1 took 437. The tribes are
+  still bound by Production most of the time (counted per round: about 75 % of tribe-rounds wait
+  for Production with a mastering target open). `later_age` starts end in 58 to 341 rounds
+  (it picks a deck from 0 to 5, so some are full matches). (2) The save check is incremental
+  (Q87.28): `npm run check` now takes 2.84 minutes (was 3.57). (3) `ActionTally` counts
+  settlements built and traditions adopted; `tallyShortfalls` names them when 0.
+  Left for the next part: (a) matches played to the end in `runSimulation`, the measurement of
+  `simulated-match-ends` (most rounds of a match played to its end; a match that does not end
+  is a problem), a problem when no match ended, the new counts in `simulationReport`, and
+  `SIMULATION_COUNTS`. (b) Run time is the blocker for Q87.14: a checked match costs about
+  6 ms a step at the start and 19 ms later (a checked 2-player dealt match to the end: 4,615
+  steps, 87 s; `later_age` matches: 9 to 54 s). A CPU profile puts most of it in the engine
+  reading tech texts on every call (`techTextsOf`, `effectTextsOfTech`, `namedTechEffectsOf`,
+  `readTechEffect`) and `axialOf`; 300 checked matches to the end would take hours, so either
+  the engine reads each card's techs once (a constant table, src/rules) or Q87.14 takes far
+  fewer matches (decide on the record). (c) Seeded matches built no settlement (tally 0): the
+  planning bot spends the Production a settlement needs; give building a place in the plan once
+  the cards are served, or the phase-end tally fails. (d) The 400-round budget is met by most
+  but not all 2-player dealt matches (420 and 437 seen); the bots must get faster (Production)
+  before 100 such matches can all end within it.
 
 ### Finish
 

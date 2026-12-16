@@ -1,13 +1,23 @@
-import type { CombatTally } from "./CombatTally.ts";
+import type { ActionTally } from "./ActionTally.ts";
 import type { PlayedMatch } from "./PlayedMatch.ts";
 import { totalTally } from "./totalTally.ts";
 
-const TALLY_NAMES: ReadonlyArray<keyof CombatTally> = ["attacks", "escapes", "trades"];
+const UNLOCKED_TALLY_NAMES: ReadonlyArray<keyof ActionTally> = ["attacks", "escapes", "trades"];
+
+const PLAYED_TALLY_TEXTS: ReadonlyArray<readonly [keyof ActionTally, string]> = [
+  ["settlementsBuilt", "the simulated matches built no settlement"],
+  ["traditionsAdopted", "the simulated matches adopted no tradition"],
+];
 
 export function tallyShortfalls(played: ReadonlyArray<PlayedMatch>): ReadonlyArray<string> {
-  const unlocked = played.filter(({ options }) => options.start === "everything_unlocked");
-  const total = totalTally(unlocked);
-  return TALLY_NAMES.filter((name) => total[name] === 0).map(
-    (name) => `the simulated matches with every part unlocked made no ${name}`,
+  const unlocked = totalTally(
+    played.filter(({ options }) => options.start === "everything_unlocked"),
   );
+  const all = totalTally(played);
+  return [
+    ...UNLOCKED_TALLY_NAMES.filter((name) => unlocked[name] === 0).map(
+      (name) => `the simulated matches with every part unlocked made no ${name}`,
+    ),
+    ...PLAYED_TALLY_TEXTS.filter(([name]) => all[name] === 0).map(([, text]) => text),
+  ];
 }

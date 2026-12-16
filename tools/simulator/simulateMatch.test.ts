@@ -81,7 +81,7 @@ describe("the simulator's count of attacks, escapes and trades", () => {
     },
   });
   const attack = { type: "attack", by: 1, from: "0,0", to: "1,0" } as const;
-  const none = { attacks: 0, escapes: 0, trades: 0 };
+  const none = { attacks: 0, escapes: 0, trades: 0, settlementsBuilt: 0, traditionsAdopted: 0 };
 
   it("counts an attack whose attacked unit escapes, and a trade", () => {
     const escaped = tallyAcceptedAction(none, attack, { before, after: before });
@@ -93,7 +93,7 @@ describe("the simulator's count of attacks, escapes and trades", () => {
         after: before,
       },
     );
-    expect(traded).toEqual({ attacks: 1, escapes: 1, trades: 1 });
+    expect(traded).toEqual({ ...none, attacks: 1, escapes: 1, trades: 1 });
   });
 
   it("counts an attack whose attacked unit is lost without an escape", () => {
@@ -103,20 +103,48 @@ describe("the simulator's count of attacks, escapes and trades", () => {
         tribe.seat === 2 ? { ...tribe, units: tribe.units.slice(1) } : tribe,
       ),
     };
-    expect(tallyAcceptedAction(none, attack, { before, after })).toEqual({
-      attacks: 1,
-      escapes: 0,
-      trades: 0,
-    });
+    expect(tallyAcceptedAction(none, attack, { before, after })).toEqual({ ...none, attacks: 1 });
+  });
+
+  it("counts a settlement built and a tradition adopted", () => {
+    const built = tallyAcceptedAction(
+      none,
+      { type: "build", by: 1, at: "0,0", helper: "1,0" },
+      { before, after: before },
+    );
+    const adopted = tallyAcceptedAction(
+      built,
+      { type: "adopt_tradition", by: 1, tradition: "Better storage" },
+      { before, after: before },
+    );
+    expect(adopted).toEqual({ ...none, settlementsBuilt: 1, traditionsAdopted: 1 });
   });
 
   it("names each of attacks, escapes and trades that the matches with every part unlocked lack", () => {
     const played = { options: OPTIONS, match: simulateMatch({ ...OPTIONS, maxSteps: 0 }) };
     const dealt = { ...played, options: { ...OPTIONS, start: "dealt" } as const };
-    const traded = { ...played, match: { ...played.match, tally: { ...none, trades: 2 } } };
+    const traded = {
+      ...played,
+      match: {
+        ...played.match,
+        tally: { ...none, trades: 2, settlementsBuilt: 1, traditionsAdopted: 1 },
+      },
+    };
     expect(tallyShortfalls([dealt, traded])).toEqual([
       "the simulated matches with every part unlocked made no attacks",
       "the simulated matches with every part unlocked made no escapes",
+    ]);
+  });
+
+  it("names a settlement built and a tradition adopted that no simulated match made", () => {
+    const played = { options: OPTIONS, match: simulateMatch({ ...OPTIONS, maxSteps: 0 }) };
+    const fought = {
+      ...played,
+      match: { ...played.match, tally: { ...none, attacks: 1, escapes: 1, trades: 1 } },
+    };
+    expect(tallyShortfalls([fought])).toEqual([
+      "the simulated matches built no settlement",
+      "the simulated matches adopted no tradition",
     ]);
   });
 });

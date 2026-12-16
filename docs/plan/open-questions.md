@@ -3240,4 +3240,20 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       the tribes starved. The simulator stops a match when `winners` is set and checks the four
       new invariants after every step. Options: a cost field in the view; the bots sending
       intents they cannot pay for and taking the rejections.
+  28. **Bots that play matches to their end, and a save check that stays linear** (MP-08,
+      Q74.12). Settled by the builder of item 12, second part (2026-12-16). The simulator plays
+      `chooseBotIntent`: it answers waiting choices as the random bot and otherwise, 80 % of
+      the time, follows a plan read from its view only: leave Inhospitable hexes, feed its units,
+      master card targets before ages (ages only with 2 Production to spare), discover two techs
+      of one card and choose the options that need no mastering, take the row card needing the
+      fewest masterings, spend experience on Production, create a Human when its Birth pays, and
+      forage what it needs next (Food, Health at 4 or less, the chain Opportunity, Skill,
+      Culture, Morale to Production while it holds cards, Birth), moving along the shortest way
+      or scouting; otherwise it plays as the random bot, so every action still occurs. The
+      replay invariant (`replay-is-exact`, `saved-state-loads`) is checked after every
+      accepted action against the saved state row and by replaying only the action log entries
+      added since the last check onto the replay kept so far, which is the same replay of the
+      seed and the log; the full load and replay from the seed runs once at each match's end.
+      Options: the random bot with other weights (tried: no match ended in 20,000 steps); a
+      full replay only every N actions (misses a step between checks).
 - **Where:** phase 07 Progress items; `harness/scenarios/settlements.yaml` (3).

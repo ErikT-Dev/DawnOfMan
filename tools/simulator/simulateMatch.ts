@@ -12,6 +12,7 @@ import { findLeaks } from "./findLeaks.ts";
 import { findSaveProblems } from "./findSaveProblems.ts";
 import { findStateProblems } from "./findStateProblems.ts";
 import { findStepProblems } from "./findStepProblems.ts";
+import { findStepSaveProblems } from "./findStepSaveProblems.ts";
 import { findViewProblems } from "./findViewProblems.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
 import { SIMULATED_STEP_KINDS } from "./SIMULATED_STEP_KINDS.ts";
@@ -81,6 +82,22 @@ function sendStep(run: SimulationRun, step: SimulatedStep): RoomMessageOutcome {
   return outcome;
 }
 
+function checkStepSave(run: SimulationRun, room: RoomMatch): ReadonlyArray<InvariantFinding> {
+  const { findings, replay } = findStepSaveProblems(run.storage.sql, room, run.replay);
+  run.replay = replay;
+  return findings;
+}
+
+function finalSaveProblems(
+  run: SimulationRun,
+  findings: ReadonlyArray<InvariantFinding>,
+): ReadonlyArray<InvariantFinding> {
+  if (!run.options.shouldCheckInvariants || findings.length > 0) {
+    return findings;
+  }
+  return findSaveProblems(run.storage.sql, run.memory.room, run.options.start);
+}
+
 function playStep(run: SimulationRun, rng: Rng): ReadonlyArray<InvariantFinding> {
   const before = run.memory.room;
   const step = buildSimulatedStep(
@@ -109,9 +126,7 @@ function playStep(run: SimulationRun, rng: Rng): ReadonlyArray<InvariantFinding>
     ...findStateProblems(outcome.room.state),
     ...findStepProblems(before, outcome.room, outcome.accepted !== null),
     ...findViewProblems(outcome.room, run.heldViews),
-    ...(outcome.accepted === null
-      ? []
-      : findSaveProblems(run.storage.sql, outcome.room, run.options.start)),
+    ...(outcome.accepted === null ? [] : checkStepSave(run, outcome.room)),
   ];
 }
 
@@ -132,6 +147,7 @@ export function simulateMatch(options: SimulationOptions): SimulatedMatch {
   ) {
     findings = [...playStep(run, rng)];
   }
+  findings = [...finalSaveProblems(run, findings)];
   const savedMatchBytes = run.storage.savedMatchBytes();
   run.storage.close();
   const failures = findings.map((finding) => ({
