@@ -93,6 +93,9 @@ function settlementIntentOf(
 function traditionIntentOf(
   message: Extract<ActionMessage, { readonly type: TraditionIntentType }>,
 ): GameIntent {
+  if (message.type === "receive_spirit_guidance") {
+    return { type: "receive_spirit_guidance", number: message.number };
+  }
   return {
     type: "adopt_tradition",
     tradition: message.tradition,

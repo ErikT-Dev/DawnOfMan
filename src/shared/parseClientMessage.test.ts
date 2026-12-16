@@ -77,6 +77,12 @@ describe("parseClientMessage", () => {
     });
   });
 
+  it("reads a spirit guidance and rejects a number that is not one as malformed", () => {
+    const guidance = { ...ACTION_ENVELOPE, type: "receive_spirit_guidance", number: 11 };
+    expect(parse(guidance)).toEqual({ ok: true, value: guidance });
+    expect(parse({ ...guidance, number: 12 })).toEqual({ ok: false, error: "malformed_message" });
+  });
+
   it("reads a forage with and without a resource to give up", () => {
     const messages = [
       { ...ACTION_ENVELOPE, type: "forage", at: "0,0" },

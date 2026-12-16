@@ -10,6 +10,7 @@ import { RESOURCES } from "./RESOURCES";
 import { SEATS } from "./SEATS";
 import { SETTLEMENT_LEVELS } from "./SETTLEMENT_LEVELS";
 import { TRADITIONS_SCHEMA } from "./TRADITIONS_SCHEMA";
+import { SPIRIT_GUIDANCES } from "./SPIRIT_GUIDANCES";
 import { UNIT_KINDS } from "./UNIT_KINDS";
 
 const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
@@ -67,6 +68,7 @@ export const TRIBE_VIEW_ENTRIES = {
   lostSettlements: v.array(v.picklist(SETTLEMENT_LEVELS)),
   domesticated: v.array(v.picklist(DOMESTICATIONS)),
   traditions: TRADITIONS_SCHEMA,
+  spiritGuidance: v.array(v.picklist(SPIRIT_GUIDANCES)),
   cards: v.array(HELD_CARD_SCHEMA),
   complete: v.array(HELD_CARD_SCHEMA),
   masteredAges: v.array(COUNT_SCHEMA),

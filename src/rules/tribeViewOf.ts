@@ -52,6 +52,7 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     lostSettlements: [...tribe.lostSettlements],
     domesticated: [...tribe.domesticated],
     traditions: { ...tribe.traditions },
+    spiritGuidance: [...tribe.spiritGuidance],
     cards: tribe.cards.map(heldCardViewOf),
     complete: tribe.complete.map(heldCardViewOf),
     masteredAges: [...tribe.masteredAges],

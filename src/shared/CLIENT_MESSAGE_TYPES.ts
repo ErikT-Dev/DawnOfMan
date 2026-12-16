@@ -14,6 +14,7 @@ export const CLIENT_MESSAGE_TYPES = [
   "rebuild",
   "domesticate",
   "adopt_tradition",
+  "receive_spirit_guidance",
   "take_card",
   "steal_card",
   "discover",

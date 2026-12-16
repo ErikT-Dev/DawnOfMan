@@ -21,6 +21,7 @@ export const GAME_STEP_SCHEMA = v.object({
   level: v.optional(v.string()),
   kind: v.optional(v.string()),
   tradition: v.optional(v.string()),
+  number: v.optional(v.number()),
   path: v.optional(v.array(v.string())),
   with: v.optional(v.picklist(SEATS)),
   gain: v.optional(v.picklist(TRADE_GAINS)),

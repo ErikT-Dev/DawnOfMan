@@ -53,6 +53,7 @@ function tribeValuesForThen(tribe: TribeView): Readonly<Record<string, unknown>>
     domesticated: tribe.domesticated,
     traditions: countsAboveZero(tribe.traditions),
     home_terrain: tribe.homeTerrain,
+    spirit_guidance: tribe.spiritGuidance,
   };
 }
 

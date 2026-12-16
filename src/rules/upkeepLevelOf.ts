@@ -33,7 +33,7 @@ function traditionUpkeepOf(tribe: Pick<Tribe, "traditions">): number {
 export function upkeepLevelOf(
   tribe: Pick<
     Tribe,
-    "units" | "strength" | "boxTenUses" | "age" | "cards" | "complete" | "settlements" | "domesticated" | "traditions"
+    "units" | "strength" | "boxTenUses" | "age" | "cards" | "complete" | "settlements" | "domesticated" | "traditions" | "spiritGuidance"
   >,
 ): number {
   const warriors = tribe.units.filter((unit) => unit.kind === "Warrior").length;
@@ -48,6 +48,7 @@ export function upkeepLevelOf(
     tribe.boxTenUses -
     tribe.age -
     tribe.domesticated.length * UPKEEP_PER_DOMESTICATION -
+    tribe.spiritGuidance.length * TRADITION_EFFECTS.upkeepPerSpiritGuidance -
     techBonusOf(tribe, "lower_upkeep_level");
   return Math.min(UPKEEP_LEVEL_BOUNDS.highest, Math.max(UPKEEP_LEVEL_BOUNDS.lowest, level));
 }

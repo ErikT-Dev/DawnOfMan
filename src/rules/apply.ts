@@ -29,6 +29,7 @@ import { huntOnHex } from "./huntOnHex";
 import { masterTarget } from "./masterTarget";
 import { moveUnit } from "./moveUnit";
 import { payForTech } from "./payForTech";
+import { receiveSpiritGuidance } from "./receiveSpiritGuidance";
 import { recoverHex } from "./recoverHex";
 import { scoutHexes } from "./scoutHexes";
 import { shareUnlockedPartsOfMeetingTribes } from "./shareUnlockedPartsOfMeetingTribes";
@@ -147,7 +148,9 @@ function applyGroupedAction(state: GameState, action: GroupedAction): Result<Gam
     return applyCardAction(state, action);
   }
   if (isTraditionIntent(action)) {
-    return adoptTradition(state, action);
+    return action.type === "adopt_tradition"
+      ? adoptTradition(state, action)
+      : receiveSpiritGuidance(state, action);
   }
   return action.type === "domesticate" ? domesticate(state, action) : buildSettlement(state, action);
 }

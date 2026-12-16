@@ -70,6 +70,7 @@ export function sampleTribe(
     lostSettlements: [],
     domesticated: [],
     traditions: NO_TRADITIONS,
+    spiritGuidance: [],
     tradedWith: [],
     abilitiesUsed: [],
     purchases: [],

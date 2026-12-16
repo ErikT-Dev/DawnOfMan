@@ -91,6 +91,7 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
       kind: step.kind,
       unit: step.unit,
       tradition: step.tradition,
+      number: step.number,
     };
   }
   if (isTypeOnlyStep(action)) {

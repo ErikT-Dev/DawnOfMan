@@ -4,6 +4,7 @@ import type { ChooseLaterIntent } from "./ChooseLaterIntent";
 import type { ClearMarksIntent } from "./ClearMarksIntent";
 import type { CreateIntent } from "./CreateIntent";
 import type { AdoptTraditionIntent } from "./AdoptTraditionIntent";
+import type { ReceiveSpiritGuidanceIntent } from "./ReceiveSpiritGuidanceIntent";
 import type { DomesticateIntent } from "./DomesticateIntent";
 import type { DiscoverIntent } from "./DiscoverIntent";
 import type { EndTurnIntent } from "./EndTurnIntent";
@@ -44,6 +45,7 @@ export type GameIntent =
   | RebuildIntent
   | DomesticateIntent
   | AdoptTraditionIntent
+  | ReceiveSpiritGuidanceIntent
   | TakeCardIntent
   | StealCardIntent
   | DiscoverIntent

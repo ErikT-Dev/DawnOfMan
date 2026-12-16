@@ -144,6 +144,16 @@ Written by the helpers.
   `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`), and the simulator describes
   `adopt_tradition` in its step log (`tools/simulator/intentStep.ts`). Reason: the scenarios of
   item 4 use them. Options: none.
+- Q87.18: spirit guidance's order of checks (`limit_reached`, then `cannot_pay`). Options: none.
+  Shows up in item 5.
+- Item 5, protected files (WF-04): the game driver reads `given`/`then` tribe `spirit_guidance`
+  and the step field `number` (`GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`,
+  `tribesForThen.ts`, `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`), and the simulator
+  describes `receive_spirit_guidance` (`tools/simulator/intentStep.ts`). Reason: the scenarios
+  of item 5 use them. The driver's own test of a "not yet" game scenario
+  (`createHarnessSetup.test.ts`) used the step `receive_spirit_guidance`, which the driver now
+  handles; it now uses `then` `winners`, which no driver handles yet (item 9 must pick another
+  unhandled field, or test the "not yet" report another way). Options: none.
 
 ## Waiting for the owner
 
@@ -283,7 +293,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   For later items: add `receive_spirit_guidance` to `TRADITION_INTENT_TYPES` (item 5). A
   `given` tribe's `traditions` is a partial record (`fullTraditionCounts` fills it); the then
   check compares the counts above 0. The driver reads `then` `home_terrain`.
-- [ ] **5 Spirit guidance** (small). Covers TD2.1 to TD2.3, TB3.3, TB7.1 (spirit guidance), A1.4
+- [x] **5 Spirit guidance** (small). Covers TD2.1 to TD2.3, TB3.3, TB7.1 (spirit guidance), A1.4
   (receive). Scenarios: `traditions.yaml` from "Receiving a spirit guidance costs 1 Action, 1
   Influence and its price, and lowers the upkeep level by 1" to "A price in Health above the
   tribe's Health cannot be paid": 6. The tribe keeps `spiritGuidance` (numbers); new intent
@@ -292,6 +302,16 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   Not started (2026-12-16): "A spirit guidance can be paid in Food" gives `traditions: { Better
   storage: 1 }` (a Food limit of 9), so item 5 needs item 4 first; build it after item 4, or
   with it.
+  Done (2026-12-16): all 7 scenarios pass (the list above counts 6), with unit tests in
+  `receiveSpiritGuidance.test.ts`.
+  `receive_spirit_guidance` joined the tradition group (`TRADITION_INTENT_TYPES`), handled by
+  `receiveSpiritGuidance`; prices are `SPIRIT_GUIDANCE_PRICES` (as `HexEffect`, paid with
+  `payHexCost`, then `applyHealthAtZero`). Differs from the phase file: nothing; Q87.18.
+  For later items: `createHarnessSetup.test.ts` expects `then` `winners` to be unhandled;
+  item 9 must change it when the driver reads `winners`. `Tribe` and `TribeView` have
+  `spiritGuidance` (`SpiritGuidance` numbers, in
+  the order received); each lowers `upkeepLevelOf` by 1. The driver reads `given`/`then`
+  `spirit_guidance` and the step field `number`.
 - [ ] **6 Attacking, conquering and destroying a settlement** (large). Covers ST3.1 (the unit
   on it), ST4.1, ST4.2, C4.1, C4.2, C2.3, C2.6, A1.4 (conquer or destroy). Scenarios:
   `settlements.yaml` "The unit on a settlement has 1 more Strength for every 2 in the Influence

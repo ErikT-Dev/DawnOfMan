@@ -30,6 +30,7 @@ export const TRIBE_START: Omit<Tribe, "seat" | "units" | "actionCount" | "action
   lostSettlements: [],
   domesticated: [],
   traditions: fullTraditionCounts({}),
+  spiritGuidance: [],
   cards: [],
   complete: [],
   masteredAges: [],

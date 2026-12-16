@@ -64,6 +64,9 @@ function isHexIntent(intent: GameIntent): intent is HexIntent {
 function describeTraditionIntent(
   intent: Extract<GameIntent, { readonly type: TraditionIntentType }>,
 ): string {
+  if (intent.type === "receive_spirit_guidance") {
+    return `receive_spirit_guidance ${String(intent.number)}`;
+  }
   return `adopt_tradition ${intent.tradition}${intent.at === undefined ? "" : ` at ${intent.at}`}`;
 }
 

@@ -3063,4 +3063,10 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       (`TRADITION_INTENT_TYPES`), as the settlement intents are. Options: stored limits raised
       on adoption (a `given` tradition would then not raise them); `at` ignored for other
       traditions; Food for every way of entering the hex.
+  18. **Spirit guidance's details** (TD2). Settled by the builder of item 5 (2026-12-16). The
+      tribe keeps the numbers received, in the order received. `receive_spirit_guidance`
+      checks `limit_reached` (received before), then `cannot_pay` (the -1 Action -1 Influence
+      and the whole price together); a number outside 1 to 11 is a malformed message. A Health
+      price equal to the tribe's Health is paid and then TB3.3 applies (TD2.3); one above it is
+      `cannot_pay` (the scenario). Options: none that the rules leave open.
 - **Where:** phase 07 Progress items; `harness/scenarios/settlements.yaml` (3).
