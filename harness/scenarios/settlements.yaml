@@ -923,7 +923,7 @@
         domesticated: [animals, grains]
         end_points: 1
         influence_count: 2
-        upkeep_level: -6
+        upkeep_level: -5
 
 - name: Without domestication range the Human must stand on the hex
   covers: [ST6.2]
