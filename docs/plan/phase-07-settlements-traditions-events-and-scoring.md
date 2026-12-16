@@ -120,6 +120,10 @@ Written by the helpers.
   scored and end points, ties shared. Shows up in item 9.
 - Q87.14: the exit criterion's 300 matches run in `npm run harness:phase-end`, split if one run
   would take over about 8 minutes. Options: fewer matches. Shows up in item 12.
+- Q87.15: the city forages its hex as its owner's unit would, paying the hex's cost, and forages
+  nothing when the cost cannot be paid; in T5.4 the city forages, then past-tense effects, then
+  the craft of each village and city; another tribe's settlement refuses moves, escapes and
+  creating with `cannot_enter`. Options: the city forages without paying. Shows up in item 2.
 
 ## Waiting for the owner
 
@@ -199,7 +203,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   (Q87.4). A new intent of a later item joins an existing group or the grouped helpers above,
   not the main switches. The driver reads `given`/`then` `settlements` and `lost_settlements`
   and the step fields `helper` and `level` (a plain string; the server's schema checks it).
-- [ ] **2 What settlements do** (large). Covers ST3.1 (Food bonus, no entry for other tribes),
+- [x] **2 What settlements do** (large). Covers ST3.1 (Food bonus, no entry for other tribes),
   ST3.2, ST3.3, ST3.4, ST3.5, T5.4 (the city's forage and the villages' craft), C1.2 (the
   village's Strength), U4.4. Scenarios: `settlements.yaml` "A food hex connected to the tribe's
   settlement gives 1 more Food", "A hex that is not a food hex gets no Food from the settlement",
@@ -210,6 +214,16 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   Food bonus once": 8. Q87.6: the bonuses are the owner's. A city keeps the settlement's and the
   village's effects (ST3.4), so it gives the craft too; a tribe with a village and a city gets 2
   craft. The settlement's Strength for the unit on it (+1 per 2 Influence count) is item 6.
+  Done (2026-12-16): all 8 scenarios pass, with unit tests in `settlementEffects.test.ts`. The
+  Food bonus is in `forageEffectOf`, the village's Strength in `combatStrengthOf`, the city's
+  forage (`forageCityHex`) and the craft (`gainVillageCraft`) in the `city_and_past_tense` step;
+  a unit on its own city is refused in `forageHex`. Differs from the phase file: nothing; the
+  city's forage details are Q87.15.
+  For later items: `isConnectedToSettlement(tribe, at, levels)` and
+  `LEVELS_WITH_VILLAGE_EFFECTS` (village and city) are in `src/rules/`. Another tribe's
+  settlement is refused in `findEntryRejection` with `cannot_enter`, checked after
+  `hex_occupied`, so an attack on an occupied settlement still passes the entry check; item 6
+  must let an attack enter an empty one (C2.1, U4.4), which the entry check now refuses.
 - [ ] **3 Domestication** (small). Covers ST6.1 to ST6.4, TB4.3 and TB7.1 (domestication parts),
   SC1.2 (both domestications, as an end point), A1.4 (domesticate). Scenarios: `settlements.yaml`
   from "A Human on a Herds hex domesticates animals, which lowers the upkeep level by 3" to

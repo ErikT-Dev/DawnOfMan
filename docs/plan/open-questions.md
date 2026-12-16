@@ -3027,4 +3027,14 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       shorter run. If the run takes longer than about 8 minutes, it is split so that every
       command stays under 10 minutes (`kit/process/phase-helpers.md`), for example by player
       count through an environment variable (TE-08). Options: fewer matches.
+  15. **The city's own forage** (ST3.3, T5.4). Settled by the builder of item 2 (2026-12-16).
+      The city forages its hex as a unit of its owner would: the hex's effect with the
+      settlement's and the [Leader]'s Food bonus and the tech forage gains, and it pays the
+      hex's cost. When the cost cannot be paid, or the hex has no forage, nothing is foraged
+      (T5.1 takes no choices). In T5.4 the city forages first, then the past-tense effects,
+      then each village and city gives its craft. "Connected" to a settlement is on it or next
+      to it, as for the [Leader]; the settlement's and the [Leader]'s Food bonuses add up.
+      Another tribe's settlement refuses every entry that is not an attack (moves, escapes,
+      creating a [Human] on it) with `cannot_enter`. Options: the city forages without paying
+      the cost.
 - **Where:** phase 07 Progress items; `harness/scenarios/settlements.yaml` (3).

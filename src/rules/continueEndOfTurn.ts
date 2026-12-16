@@ -1,5 +1,7 @@
 import { applyHealthAtZero } from "./applyHealthAtZero";
 import { eventGainsOf } from "./eventGainsOf";
+import { forageCityHex } from "./forageCityHex";
+import { gainVillageCraft } from "./gainVillageCraft";
 import { gainWhatFits } from "./gainWhatFits";
 import type { MapHex } from "./MapHex";
 import { pastTenseGainsOf } from "./pastTenseGainsOf";
@@ -25,7 +27,7 @@ function runEndOfTurnStep(
 ): Tribe {
   switch (step) {
     case "city_and_past_tense":
-      return gainWhatFits(tribe, pastTenseGainsOf(tribe, hexes));
+      return gainVillageCraft(gainWhatFits(forageCityHex(tribe, hexes), pastTenseGainsOf(tribe, hexes)));
     case "upkeep_Food":
       return payUpkeepPayment(tribe, "Food");
     case "upkeep_Culture":

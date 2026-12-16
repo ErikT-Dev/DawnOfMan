@@ -45,6 +45,14 @@ function mayEnterLand(target: MapHex, tribe: Tribe): boolean {
   }
 }
 
+function isOtherTribesSettlement(state: GameState, entry: UnitEntry): boolean {
+  return state.tribes.some(
+    (tribe) =>
+      tribe.seat !== entry.tribe.seat &&
+      tribe.settlements.some((settlement) => settlement.at === entry.to),
+  );
+}
+
 export function findEntryRejection(state: GameState, entry: UnitEntry): ReasonCode | undefined {
   const target = state.hexes.find((hex) => hex.at === entry.to);
   if (target === undefined) {
@@ -58,5 +66,8 @@ export function findEntryRejection(state: GameState, entry: UnitEntry): ReasonCo
     return "cannot_enter";
   }
   const isOccupied = state.tribes.some((tribe) => tribe.units.some((unit) => unit.at === entry.to));
-  return isOccupied ? "hex_occupied" : undefined;
+  if (isOccupied) {
+    return "hex_occupied";
+  }
+  return isOtherTribesSettlement(state, entry) ? "cannot_enter" : undefined;
 }
