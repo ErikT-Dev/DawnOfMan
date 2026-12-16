@@ -3087,4 +3087,26 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       settlement +1 Strength" of an empty settlement (C4.2, D7.21) comes with item 10.1.
       Options: no Health loss for an empty settlement (C2.5 names "its unit"); the takeover
       before the forage (a taken city would then refuse the attacker's forage, ST3.3).
+  20. **The winter draw and Inhospitable** (E1.3, E1.4, T1.4, T5.7). Settled by the builder of
+      item 7 (2026-12-16). The state keeps the event discards (`eventDiscards`), so the
+      invariant `event-cards-conserved` finds every card in a spot, the deck or the discards;
+      the reshuffle of Q87.9 shuffles the discards, which then hold every card not in the deck
+      or drawn in this draw. Its random numbers come from a hidden seed in the state
+      (`eventShuffleSeed`), drawn from the match's seed when the cards are dealt (after
+      everything else, so no map or deck changes) and replaced at every reshuffle; it is never
+      in a view (V2.3), and the action log replays it. The draw happens when the last player's
+      turn passes to an even round, before the first player's morning. A hex is of an event's
+      type when its land type or extra type is the card's type. Inhospitable refuses moves,
+      escapes, attacks, scouting and creating a unit onto such a hex (`cannot_enter`, the land
+      check), foraging (`cannot_forage`, the city's forage too) and hunting (`cannot_hunt`,
+      checked before `not_a_food_hex`). T5.7 is the end-of-turn step `events`, after feeding;
+      a Health loss to 0 there waits for `lose_unit` (T5.11). HARNESS changes: a scenario that
+      gives no `events` now has 3 `Empty` cards in the spots, not the top 3 of a deck shuffled by
+      `seed` (HARNESS.md), because 15 scenarios of earlier phases that give no events would
+      otherwise meet a random Inhospitable type; `event_deck` given leaves the other cards in
+      the discards; "A recovered hex can be foraged from the next turn" (`foraging.yaml`)
+      crosses into a winter round and now gives `event_deck: [Empty, Empty, Wetlands]`, so the
+      winter draw cannot make its hex Inhospitable. Options: the shuffle's numbers from the
+      round and the public cards (players could then work out the new deck's order, V2.2);
+      `events: [Empty, Empty, Empty]` added to each of the 15 scenarios instead of the default.
 - **Where:** phase 07 Progress items; `harness/scenarios/settlements.yaml` (3).

@@ -82,6 +82,10 @@ function readMatchThen(
       return room.state.cardRow;
     case "discards":
       return room.state.discards;
+    case "events":
+      return room.state.events;
+    case "event_deck":
+      return room.state.eventDeck;
     default:
       throw new Error(`the game driver does not handle then ${field} yet`);
   }

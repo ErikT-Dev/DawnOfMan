@@ -1,6 +1,7 @@
 import { HARD_TO_CROSS_EXTRAS } from "../shared/HARD_TO_CROSS_EXTRAS";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { GameState } from "./GameState";
+import { isEventSpotHex } from "./isEventSpotHex";
 import { isUnlocked } from "./isUnlocked";
 import type { MapHex } from "./MapHex";
 import { techEffectsOf } from "./techEffectsOf";
@@ -54,7 +55,9 @@ export function findLandEntryRejection(state: GameState, entry: UnitEntry): Reas
     return "hex_face_down";
   }
   const standingOn = state.hexes.find((hex) => hex.at === entry.from);
-  return !mayEnterLand(target, entry.tribe) || isStraightCrossingRefused(entry.tribe, target, standingOn)
+  return !mayEnterLand(target, entry.tribe) ||
+    isEventSpotHex(state.events, "Inhospitable", target) ||
+    isStraightCrossingRefused(entry.tribe, target, standingOn)
     ? "cannot_enter"
     : undefined;
 }

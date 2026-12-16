@@ -162,6 +162,21 @@ Written by the helpers.
   `attack` (`GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`), and the simulator describes an
   attack's take or destroy in its step log (`tools/simulator/intentStep.ts`). Reason: the
   scenarios of item 6 use it. Options: none.
+- Q87.20: the state keeps the event discards and a hidden seed for the event deck's reshuffle
+  (drawn after everything else when the cards are dealt, never in a view); the winter draw comes
+  before the first player's winter morning; Inhospitable refuses every entry (move, escape,
+  attack, scouting, creating), forage (the city's too) and hunting. HARNESS changes: a scenario
+  without `events` has 3 `Empty` cards in the spots (HARNESS.md; 15 earlier scenarios met a
+  random Inhospitable type otherwise), and "A recovered hex can be foraged from the next turn"
+  gives an `event_deck`, as it crosses into winter. The saved state gains `eventDiscards` and
+  `eventShuffleSeed` within Q87.1's raised version (no new raise). Options: the shuffle's
+  numbers from public information (V2.2); `events` added to each of the 15 scenarios. Shows up
+  in item 7.
+- Item 7, protected files (WF-04): the game driver reads `given` `event_deck` and `then`
+  `events` and `event_deck` (`GAME_DRIVER.ts`, `GIVEN_MATCH_SCHEMA.ts`, `startGameSession.ts`),
+  and the simulator's invariant `event-cards-conserved` counts the event discards
+  (`tools/simulator/findCardProblems.ts`). Reason: the scenarios of item 7 use them, and the
+  discarded events would otherwise break the invariant. Options: none.
 
 ## Waiting for the owner
 
@@ -344,7 +359,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   `combatStrengthOf` and the empty settlement's defence (`attackUnit`'s `defenceStrengthOf`).
   `findOtherSettlementOwner` finds another tribe's settlement on a hex. Bots (item 12) must send
   `settlement` with an attack on another tribe's settlement, or it is `invalid_choice`.
-- [ ] **7 Events: the winter draw and Inhospitable** (large). Covers E1.1 to E1.4, E2.1, T1.4,
+- [x] **7 Events: the winter draw and Inhospitable** (large). Covers E1.1 to E1.4, E2.1, T1.4,
   T5.7 (Health), W1.6, M4.5. Scenarios: `events.yaml` from "At the start of a winter round the 3
   event cards are discarded and the next 3 are drawn" to "At the end of the turn a player loses 2
   Health for every unit on an Inhospitable hex": 8 ("A unit on an Inhospitable hex may leave it"
@@ -353,6 +368,20 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   joins `findEntryRejection` (moves, attacks and escapes, Q87.11), forage, hunt and the city's
   forage. T5.7 is a new end-of-turn step after feeding; a Health loss to 0 there follows T5.11.
   The view shows only the event deck's count (V2.2). Needs item 2 (a city).
+  Done (2026-12-16): all 8 scenarios pass, with unit tests in `drawEventCards.test.ts`. The
+  draw is `drawEventCards` (in `passTurn` when an even round begins); the reshuffle's random
+  numbers come from the hidden state field `eventShuffleSeed`, and the discarded cards are kept
+  in `eventDiscards` (Q87.20). Inhospitable is `isEventSpotHex(events, "Inhospitable", hex)`, in
+  `findLandEntryRejection`, `isHexForageable` (used by `forageHexForTribe` and
+  `forageCityHex`) and `huntOnHex`; T5.7 is the end-of-turn step `events`
+  (`loseHealthOnInhospitableHexes`). Differs from the phase file: a scenario without `events`
+  now has 3 `Empty` cards (HARNESS.md), and one foraging scenario gives an `event_deck`
+  (Q87.20); the simulator's `findCardProblems.ts` is listed for approval.
+  For later items: item 8 uses `isEventSpotHex` with `"Easy going"` and `"Plenty"`
+  (`EVENT_SPOT_NAMES`), adds the Food of T5.7 to the `events` step in `continueEndOfTurn`, and
+  passes `events` where `isHexForageable` already gets them. A scenario that crosses into a
+  winter round draws 3 seeded event cards; give it an `event_deck` if they could matter. The
+  driver reads `given` `event_deck` and `then` `events` and `event_deck`.
 - [ ] **8 Events: Easy going and Plenty** (large). Covers E1.5, E1.6, E1.2, E2.1, T5.7 (Food),
   TR1.3, W1.2. Scenarios: `events.yaml` from "The first move of a Human onto an Easy going hex
   costs no Action and leaves its move" to "An Empty event card has no effect": 10 (the last

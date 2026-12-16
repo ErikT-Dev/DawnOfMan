@@ -16,4 +16,5 @@ export type GivenMatch = {
   readonly cardsTaken?: number;
   readonly discards?: ReadonlyArray<number>;
   readonly events?: ReadonlyArray<EventCard>;
+  readonly eventDeck?: ReadonlyArray<EventCard>;
 };

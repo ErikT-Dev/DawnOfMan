@@ -44,6 +44,8 @@ const GAME_STATE_SCHEMA = v.object({
   cardsTaken: COUNT_SCHEMA,
   events: v.array(v.picklist(EVENT_CARDS)),
   eventDeck: v.array(v.picklist(EVENT_CARDS)),
+  eventDiscards: v.array(v.picklist(EVENT_CARDS)),
+  eventShuffleSeed: COUNT_SCHEMA,
   waitingChoice: WAITING_CHOICE_SCHEMA,
   queuedChoices: v.array(v.nonNullable(WAITING_CHOICE_SCHEMA)),
   attackAwaitingEscape: v.nullable(ATTACK_AWAITING_ESCAPE_SCHEMA),

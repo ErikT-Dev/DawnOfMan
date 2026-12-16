@@ -1,0 +1,1 @@
+export const INHOSPITABLE_HEALTH_LOSS = 2;

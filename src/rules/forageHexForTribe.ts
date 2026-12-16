@@ -9,6 +9,7 @@ import { changeTribe } from "./changeTribe";
 import { forageEffectOf } from "./forageEffectOf";
 import { gainHexEffects } from "./gainHexEffects";
 import type { GameState } from "./GameState";
+import { isHexForageable } from "./isHexForageable";
 import { payHexCost } from "./payHexCost";
 import { techForageGainsOf } from "./techForageGainsOf";
 import type { Tribe } from "./Tribe";
@@ -33,7 +34,7 @@ export function forageHexForTribe(
   makeRoom: Resource | undefined,
 ): Result<GameState, ReasonCode> {
   const hex = state.hexes.find((candidate) => candidate.at === at);
-  if (hex === undefined || hex.forage === "None" || hex.exhaustedBy !== null || hex.isRecovered) {
+  if (hex === undefined || !isHexForageable(hex, state.events)) {
     return { ok: false, error: "cannot_forage" };
   }
   const foraged = changeTribe(state, seat, (tribe) =>

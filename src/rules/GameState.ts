@@ -18,6 +18,8 @@ export type GameState = {
   readonly cardsTaken: number;
   readonly events: ReadonlyArray<EventCard>;
   readonly eventDeck: ReadonlyArray<EventCard>;
+  readonly eventDiscards: ReadonlyArray<EventCard>;
+  readonly eventShuffleSeed: number;
   readonly waitingChoice: WaitingChoice | null;
   readonly queuedChoices: ReadonlyArray<WaitingChoice>;
   readonly attackAwaitingEscape: AttackAwaitingEscape | null;

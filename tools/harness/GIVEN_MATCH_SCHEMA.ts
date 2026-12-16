@@ -134,10 +134,12 @@ export const GIVEN_MATCH_SCHEMA: v.GenericSchema<unknown, GivenMatch> = v.pipe(
     cards_taken: OPTIONAL_COUNT,
     discards: CARD_LIST_SCHEMA,
     events: v.exactOptional(v.array(v.picklist(EVENT_CARDS))),
+    event_deck: v.exactOptional(v.array(v.picklist(EVENT_CARDS))),
   }),
-  v.transform(({ card_row: cardRow, cards_taken: cardsTaken, ...match }) => ({
+  v.transform(({ card_row: cardRow, cards_taken: cardsTaken, event_deck: eventDeck, ...match }) => ({
     ...match,
     ...(cardRow === undefined ? {} : { cardRow }),
     ...(cardsTaken === undefined ? {} : { cardsTaken }),
+    ...(eventDeck === undefined ? {} : { eventDeck }),
   })),
 );

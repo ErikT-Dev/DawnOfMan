@@ -5,6 +5,8 @@ import { DISCOVERY_DECKS } from "../shared/DISCOVERY_DECKS";
 import type { GivenMatch } from "./GivenMatch";
 import type { Tribe } from "./Tribe";
 
+const CALM_EVENTS: ReadonlyArray<EventCard> = ["Empty", "Empty", "Empty"];
+
 function checkHeldCards(tribes: ReadonlyArray<Tribe>): void {
   tribes.forEach((tribe) => {
     tribe.cards.forEach(({ card, discovered }) => {
@@ -47,14 +49,14 @@ function withoutOnce(
   }, cards);
 }
 
-function eventsFromGiven(start: DealtCards, given: GivenMatch): Pick<DealtCards, "events" | "eventDeck"> {
-  if (given.events === undefined) {
-    return { events: start.events, eventDeck: start.eventDeck };
-  }
-  return {
-    events: given.events,
-    eventDeck: withoutOnce([...start.events, ...start.eventDeck], given.events),
-  };
+function eventsFromGiven(
+  start: DealtCards,
+  given: GivenMatch,
+): Pick<DealtCards, "events" | "eventDeck" | "eventDiscards"> {
+  const events = given.events ?? CALM_EVENTS;
+  const notInSpots = withoutOnce([...start.events, ...start.eventDeck], events);
+  const eventDeck = given.eventDeck ?? notInSpots;
+  return { events, eventDeck, eventDiscards: withoutOnce(notInSpots, eventDeck) };
 }
 
 export function cardsFromGiven(
@@ -88,5 +90,6 @@ export function cardsFromGiven(
     discards: given.discards ?? start.discards,
     cardsTaken: given.cardsTaken ?? start.cardsTaken,
     ...eventsFromGiven(start, given),
+    eventShuffleSeed: start.eventShuffleSeed,
   };
 }

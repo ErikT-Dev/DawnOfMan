@@ -4,11 +4,20 @@ import { createStateFromGiven } from "./createStateFromGiven";
 
 describe("createStateFromGiven", () => {
   it("makes the starting setup of 2 players when nothing is given", () => {
-    expect(createStateFromGiven({})).toEqual(createMatchSetup(2, 1).state);
+    const setup = createMatchSetup(2, 1).state;
+    const state = createStateFromGiven({});
+    expect({ ...state, events: setup.events, eventDeck: setup.eventDeck }).toEqual(setup);
   });
 
   it("makes the starting setup of the given seed", () => {
-    expect(createStateFromGiven({ players: 3, seed: 9 })).toEqual(createMatchSetup(3, 9).state);
+    const setup = createMatchSetup(3, 9).state;
+    const state = createStateFromGiven({ players: 3, seed: 9 });
+    expect({ ...state, events: setup.events, eventDeck: setup.eventDeck }).toEqual(setup);
+  });
+
+  it("puts 3 Empty event cards in the spots when no events are given", () => {
+    const state = createStateFromGiven({});
+    expect([state.events, state.eventDeck.length, state.eventDiscards]).toEqual([["Empty", "Empty", "Empty"], 21, []]);
   });
 
   it("uses the given map, and no units for tribes without given units", () => {

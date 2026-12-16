@@ -43,7 +43,7 @@ function cardRowProblems(state: GameState): ReadonlyArray<InvariantFinding> {
 }
 
 function eventProblems(state: GameState): ReadonlyArray<InvariantFinding> {
-  const everywhere = [...state.events, ...state.eventDeck];
+  const everywhere = [...state.events, ...state.eventDeck, ...state.eventDiscards];
   const isEverySpotFilled = state.events.length === EVENT_SPOTS;
   return sortedText(everywhere) === sortedText(EVENT_CARDS) && isEverySpotFilled
     ? []
