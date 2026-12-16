@@ -142,3 +142,33 @@ step at once, and the transform time rising with the test time is its sign.
 **Why:** a full check failed five times in a row on tests near their time limit, and passed on the
 same code an hour later; the hunt for a cause in the change found none.
 **Enforced by:** judgment.
+
+### Each phase's actual usage goes beside its expectation (`project`)
+When `npm run phase-statistics` has written a finished phase's row, the coordinator copies the
+phase's weekly usage and new tokens into the **Actual** columns of
+`docs/plan/phase-expected-usage.md`, in the same commit. The expectation is never a budget: no helper reads it, and nothing in a phase is
+cut or hurried to stay under it.
+**Why:** the owner asked to see how accurate the expectations are; an expectation treated as a
+goal would change how phases are built.
+**Enforced by:** judgment.
+
+### Phase statistics show a plan-independent cost (`core`)
+The phase statistics tool stores each phase's tokens per model split into fresh input, tokens
+written to the prompt cache, cache reads and output, and its page shows an **API-equivalent
+cost**: each kind of token per model times the public API price, with the price table and its
+date written on the page. The weekly usage column stays beside it.
+**Why:** the weekly usage percentage is a share of the owner's subscription, so it changes with
+the plan, and the token totals mix kinds that are priced very differently; neither can be
+compared across plans or projects, and a cost in dollars can.
+**Enforced by:** the phase statistics tool.
+
+### Phase statistics keep each phase's expectation beside its result (`core`)
+The phase statistics tool keeps, for every phase in the plan, an expected range of weekly usage,
+new tokens and active time, written before the phase starts, and its page shows them beside the
+measured figures, also for phases not yet built. An expectation is never a budget: no helper
+reads it, and nothing in a phase is cut or hurried to stay under it. Until the kit has this, a
+project keeps its expectations in a page of its own next to the statistics page.
+**Why:** the owner wanted to see how accurate the expectations are, in one place with the
+results; the statistics page is rewritten in full by the tool, and its data file drops any field
+the tool does not know, so expectations added by hand to either are lost at the next phase.
+**Enforced by:** the phase statistics tool.

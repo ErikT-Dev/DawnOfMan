@@ -1,0 +1,61 @@
+# Expected usage of the phases
+
+How much work each phase not yet built is expected to take, written before it starts, so the
+actual figures in `phase-statistics.md` can show how accurate the expectations are. Two measures:
+
+- **Weekly usage:** the share of the plan's weekly allowance (`/usage` in Claude Code). It
+  depends on the plan: the same phase is a smaller share of a larger plan.
+- **New tokens:** tokens sent to the model fresh or written to the prompt cache, plus its output,
+  as `phase-statistics.md` counts them. They do not depend on the plan.
+
+An expectation is not a budget or a goal. A phase is built exactly as the plan process says,
+whatever its expectation; nothing is cut, hurried or left out to stay under it.
+
+Written 2026-12-16 from the measured phases: 04 took 13 % and 2.3 M new tokens (8 large items),
+05 took 20 % and 3.4 M (9 large items), 06 took 29 % and 4.8 M (10 large items, three failures at
+the first check and seven review findings, about 7 percentage points of fixes). One percentage
+point was about 0.17 M new tokens. Each expectation is a range: the low end is a phase that
+passes its first check, the high end one that needs a round of fixes like 06.
+
+When a phase is done, the coordinator copies its weekly usage and new tokens from
+`phase-statistics.md` into the **Actual** columns. Phases 01 to 06 were built before any
+expectation was written, so they show only their actual figures: phase 01 was not measured, and
+the weekly usage of 02 and 03 was not noted.
+
+| Phase                                          | Expected weekly usage | Expected new tokens | Expected active time | Actual weekly usage | Actual new tokens |
+| ---------------------------------------------- | --------------------- | ------------------- | -------------------- | ------------------- | ----------------- |
+| 01 Toolchain                                   | –                     | –                   | –                    | not measured        | not measured      |
+| 02 Thin slice                                  | –                     | –                   | –                    | not noted           | 3.2 M             |
+| 03 Map and setup                               | –                     | –                   | –                    | not noted           | 2.6 M             |
+| 04 Turns and the tribe                         | –                     | –                   | –                    | 13 %                | 2.3 M             |
+| 05 Units, foraging and combat                  | –                     | –                   | –                    | 20 %                | 3.4 M             |
+| 06 Discovery and ages                          | –                     | –                   | –                    | 29 %                | 4.8 M             |
+| 07 Settlements, traditions, events and scoring | 30-40 %               | 5.0-7.0 M           | 7-9 h                |                     |                   |
+| 08 Time limits                                 | 12-18 %               | 2.0-3.0 M           | 3-4 h                |                     |                   |
+| 09 Accounts                                    | 15-22 %               | 2.5-3.8 M           | 3-5 h                |                     |                   |
+| 10 Rooms and chat                              | 20-28 %               | 3.4-4.8 M           | 4-6 h                |                     |                   |
+| 11 Saved games and leaving                     | 12-18 %               | 2.0-3.0 M           | 3-4 h                |                     |                   |
+| 12 Match history, daily limits and maintenance | 12-18 %               | 2.0-3.0 M           | 3-4 h                |                     |                   |
+| 13 Game screen and icons                       | 25-35 %               | 4.2-6.0 M           | 6-8 h                |                     |                   |
+| 14 3D art                                      | 20-30 %               | 3.4-5.0 M           | 5-7 h                |                     |                   |
+| 15 Readiness                                   | 15-25 %               | 2.5-4.2 M           | 4-6 h                |                     |                   |
+
+## Why each phase is expected to take what it does
+
+- **07:** the largest rules phase: building and conquering settlements, domestication,
+  traditions, spirit guidance, winter events, scoring and the match's end.
+- **08:** server time keeping (free time, time bank, random choices, away players) through the
+  room's alarm; few new rules.
+- **09:** a new area (D1, account routes, email confirmation, passwords), each route tested
+  against hostile clients.
+- **10:** many room features at once (creating, joining, chat, rematch, replays, test rooms with
+  bots) and browser tests with several windows.
+- **11:** closing, saving, continuing and leaving matches, built on the rooms and accounts
+  already there.
+- **12:** match records in D1, the daily limits and the maintenance switch; mostly server work.
+- **13:** the whole game screen to the approved design, every icon redrawn as a vector, the font
+  and the rules page; screenshot checks at three sizes.
+- **14:** Blender scripts for every land type, unit, settlement and domestication, loaded as
+  glTF; the least known kind of work so far, so the least certain.
+- **15:** the game's own card pictures, every check required, the awake-time check on the live
+  site and a clean start at save version 1.
