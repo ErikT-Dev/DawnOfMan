@@ -1,4 +1,5 @@
 import { fullResourcePool } from "./fullResourcePool";
+import { fullTraditionCounts } from "./fullTraditionCounts";
 import type { Tribe } from "./Tribe";
 
 export const TRIBE_START: Omit<Tribe, "seat" | "units" | "actionCount" | "action"> = {
@@ -28,6 +29,7 @@ export const TRIBE_START: Omit<Tribe, "seat" | "units" | "actionCount" | "action
   settlements: [],
   lostSettlements: [],
   domesticated: [],
+  traditions: fullTraditionCounts({}),
   cards: [],
   complete: [],
   masteredAges: [],

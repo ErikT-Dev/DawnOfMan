@@ -1,5 +1,6 @@
 import { abilityViewsOf } from "./abilityViewsOf";
 import { foodLimitOf } from "./foodLimitOf";
+import { healthLimitOf } from "./healthLimitOf";
 import { resourceLimitOf } from "./resourceLimitOf";
 import type { HeldCard } from "../shared/HeldCard";
 import type { TribeView } from "../shared/TribeView";
@@ -27,7 +28,7 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     food: tribe.food,
     foodLimit: foodLimitOf(tribe),
     health: tribe.health,
-    healthLimit: tribe.healthLimit,
+    healthLimit: healthLimitOf(tribe),
     resources: { ...tribe.resources },
     resourceLimit: resourceLimitOf(tribe),
     actionCount: tribe.actionCount,
@@ -50,6 +51,7 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     settlements: tribe.settlements.map(({ level, at }) => ({ level, at })),
     lostSettlements: [...tribe.lostSettlements],
     domesticated: [...tribe.domesticated],
+    traditions: { ...tribe.traditions },
     cards: tribe.cards.map(heldCardViewOf),
     complete: tribe.complete.map(heldCardViewOf),
     masteredAges: [...tribe.masteredAges],

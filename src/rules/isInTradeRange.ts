@@ -3,6 +3,7 @@ import type { GameState } from "./GameState";
 import { hexDistance } from "./hexDistance";
 import { techEffectsOf } from "./techEffectsOf";
 import { TRADE_DISTANCE_WITHOUT_RANGE } from "./TRADE_DISTANCE_WITHOUT_RANGE";
+import { TRADITION_EFFECTS } from "./TRADITION_EFFECTS";
 import type { Tribe } from "./Tribe";
 
 function humanPlacesOf(tribe: Tribe): ReadonlyArray<HexKey> {
@@ -17,7 +18,7 @@ export function isInTradeRange(state: GameState, trader: Tribe, partner: Tribe):
   const effects = techEffectsOf(trader);
   const tradeDistance = effects.reduce(
     (distance, effect) => (effect.kind === "trade_range" ? distance + effect.amount : distance),
-    TRADE_DISTANCE_WITHOUT_RANGE,
+    TRADE_DISTANCE_WITHOUT_RANGE + trader.traditions["Trade range"] * TRADITION_EFFECTS.tradeRange,
   );
   const isWaterbodyRange = effects.some((effect) => effect.kind === "waterbody_trade_range");
   const partnerPlaces = humanPlacesOf(partner);

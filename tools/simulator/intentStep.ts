@@ -4,10 +4,12 @@ import type { GameIntent } from "../../src/shared/GameIntent.ts";
 import { isAtOnlyIntent } from "../../src/shared/isAtOnlyIntent.ts";
 import { isCardIntent } from "../../src/shared/isCardIntent.ts";
 import { isSettlementIntent } from "../../src/shared/isSettlementIntent.ts";
+import { isTraditionIntent } from "../../src/shared/isTraditionIntent.ts";
 import { isTypeOnlyIntent } from "../../src/shared/isTypeOnlyIntent.ts";
 import type { MasterTarget } from "../../src/shared/MasterTarget.ts";
 import type { Resource } from "../../src/shared/Resource.ts";
 import type { SettlementIntentType } from "../../src/shared/SettlementIntentType.ts";
+import type { TraditionIntentType } from "../../src/shared/TraditionIntentType.ts";
 import type { ActionMessageParts } from "./ActionMessageParts.ts";
 import { heldViewOf } from "./heldViewOf.ts";
 import type { SimulatedStep } from "./SimulatedStep.ts";
@@ -50,13 +52,25 @@ function describeCardIntent(
   }
 }
 
-type HexIntent = Extract<GameIntent, { readonly type: AtOnlyIntentType | SettlementIntentType }>;
+type HexIntent = Extract<
+  GameIntent,
+  { readonly type: AtOnlyIntentType | SettlementIntentType | TraditionIntentType }
+>;
 
 function isHexIntent(intent: GameIntent): intent is HexIntent {
-  return isAtOnlyIntent(intent) || isSettlementIntent(intent);
+  return isAtOnlyIntent(intent) || isSettlementIntent(intent) || isTraditionIntent(intent);
+}
+
+function describeTraditionIntent(
+  intent: Extract<GameIntent, { readonly type: TraditionIntentType }>,
+): string {
+  return `adopt_tradition ${intent.tradition}${intent.at === undefined ? "" : ` at ${intent.at}`}`;
 }
 
 function describeHexIntent(intent: HexIntent): string {
+  if (isTraditionIntent(intent)) {
+    return describeTraditionIntent(intent);
+  }
   if (!isSettlementIntent(intent)) {
     return `${intent.type} at ${intent.at}`;
   }

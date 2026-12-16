@@ -3050,4 +3050,17 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       waits for item 9, which builds the end points (SC1.2) as a whole. Options: keep the hex of
       each domestication (a `given` without one would need a made-up hex); raise the count only
       the next morning (the scenario reads it at once); score a partial `end_points` now.
+  17. **Traditions' details** (TD1, M5). Settled by the builder of item 4 (2026-12-16). The
+      tribe keeps a count for every tradition (0 when not adopted), and the Food, resource and
+      Health limits, the upkeep level and the trade range are computed from the counts, so a
+      `given` tradition has its effect. Healthier life raises the Health limit, not the Health
+      (the scenario). `adopt_tradition` checks, in this order: `limit_reached`, `invalid_choice`
+      (Choose home terrain without `at`, or `at` with any other tradition), `no_such_unit` (no
+      [Human] of the tribe on `at`; a [Human] created this turn counts, as it stands there),
+      `cannot_pay`. M5.2's Food comes with the `move` action of a [Human] onto a hex of the home
+      terrain, up to the Food limit; escapes and the scouting move do not count (M5.2 says
+      "moves", and neither is a move action). The tradition intents are a group of their own
+      (`TRADITION_INTENT_TYPES`), as the settlement intents are. Options: stored limits raised
+      on adoption (a `given` tradition would then not raise them); `at` ignored for other
+      traditions; Food for every way of entering the hex.
 - **Where:** phase 07 Progress items; `harness/scenarios/settlements.yaml` (3).

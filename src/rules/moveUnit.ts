@@ -2,11 +2,13 @@ import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import { findActingUnit } from "./findActingUnit";
 import { findEntryRejection } from "./findEntryRejection";
+import { gainFood } from "./gainFood";
 import type { GameState } from "./GameState";
 import { hexDistance } from "./hexDistance";
 import type { MoveAction } from "./MoveAction";
 import type { MoveAllowance } from "./MoveAllowance";
 import { moveAllowanceOf } from "./moveAllowanceOf";
+import { TRADITION_EFFECTS } from "./TRADITION_EFFECTS";
 import type { Tribe } from "./Tribe";
 import type { Unit } from "./Unit";
 import { withTurnMove } from "./withTurnMove";
@@ -43,6 +45,12 @@ function movedTribe(tribe: Tribe, move: MoveAction, unit: Unit, allowance: MoveA
   }, { kind: unit.kind, from: move.from, to: move.to });
 }
 
+function withHomeTerrainFood(state: GameState, tribe: Tribe, move: MoveAction, unit: Unit): Tribe {
+  const land = state.hexes.find((hex) => hex.at === move.to)?.land;
+  const isOntoHomeTerrain = unit.kind === "Human" && land !== undefined && land === tribe.homeTerrain;
+  return isOntoHomeTerrain ? gainFood(tribe, TRADITION_EFFECTS.homeTerrainFood) : tribe;
+}
+
 export function moveUnit(state: GameState, move: MoveAction): Result<GameState, ReasonCode> {
   const acting = findActingUnit(state, move.by, move.from);
   if (!acting.ok) {
@@ -55,7 +63,9 @@ export function moveUnit(state: GameState, move: MoveAction): Result<GameState, 
     return { ok: false, error: rejection ?? "no_move_left" };
   }
   const tribes = state.tribes.map((candidate) =>
-    candidate === tribe ? movedTribe(candidate, move, unit, allowance) : candidate,
+    candidate === tribe
+      ? withHomeTerrainFood(state, movedTribe(candidate, move, unit, allowance), move, unit)
+      : candidate,
   );
   return { ok: true, value: { ...state, tribes } };
 }

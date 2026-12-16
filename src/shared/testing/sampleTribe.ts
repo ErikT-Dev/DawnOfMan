@@ -1,7 +1,18 @@
 import type { HexKey } from "../HexKey";
 import type { Seat } from "../Seat";
 import type { ResourcePool } from "../ResourcePool";
+import type { TraditionCounts } from "../TraditionCounts";
 import type { TribeView } from "../TribeView";
+
+const NO_TRADITIONS: TraditionCounts = {
+  "Choose home terrain": 0,
+  "Better storage": 0,
+  "More resources": 0,
+  "Healthier life": 0,
+  "Trade range": 0,
+  "Free exhaustion": 0,
+  "Free recovery": 0,
+};
 
 const SAMPLE_RESOURCES: ResourcePool = {
   Opportunity: 1,
@@ -58,6 +69,7 @@ export function sampleTribe(
     settlements: [],
     lostSettlements: [],
     domesticated: [],
+    traditions: NO_TRADITIONS,
     tradedWith: [],
     abilitiesUsed: [],
     purchases: [],

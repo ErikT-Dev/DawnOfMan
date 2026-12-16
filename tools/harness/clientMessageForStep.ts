@@ -5,6 +5,8 @@ import type { CardIntentType } from "../../src/shared/CardIntentType.ts";
 import { PROTOCOL_VERSION } from "../../src/shared/PROTOCOL_VERSION.ts";
 import { SETTLEMENT_INTENT_TYPES } from "../../src/shared/SETTLEMENT_INTENT_TYPES.ts";
 import type { SettlementIntentType } from "../../src/shared/SettlementIntentType.ts";
+import { TRADITION_INTENT_TYPES } from "../../src/shared/TRADITION_INTENT_TYPES.ts";
+import type { TraditionIntentType } from "../../src/shared/TraditionIntentType.ts";
 import { TYPE_ONLY_INTENT_TYPES } from "../../src/shared/TYPE_ONLY_INTENT_TYPES.ts";
 import type { TypeOnlyIntentType } from "../../src/shared/TypeOnlyIntentType.ts";
 import type { GameStep } from "./GameStep.ts";
@@ -32,10 +34,14 @@ function isSettlementStep(action: GameStep["action"]): action is SettlementInten
   return SETTLEMENT_INTENT_TYPES.some((type) => type === action);
 }
 
+function isTraditionStep(action: GameStep["action"]): action is TraditionIntentType {
+  return TRADITION_INTENT_TYPES.some((type) => type === action);
+}
+
 function isHexStep(
   action: GameStep["action"],
-): action is AtOnlyIntentType | SettlementIntentType {
-  return isAtOnlyStep(action) || isSettlementStep(action);
+): action is AtOnlyIntentType | SettlementIntentType | TraditionIntentType {
+  return isAtOnlyStep(action) || isSettlementStep(action) || isTraditionStep(action);
 }
 
 function isChoiceStep(action: GameStep["action"]): action is "make_room" | "escape" {
@@ -84,6 +90,7 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
       level: step.level,
       kind: step.kind,
       unit: step.unit,
+      tradition: step.tradition,
     };
   }
   if (isTypeOnlyStep(action)) {

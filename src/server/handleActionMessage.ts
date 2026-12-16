@@ -7,11 +7,13 @@ import type { GameIntent } from "../shared/GameIntent";
 import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
 import { isCardIntent } from "../shared/isCardIntent";
 import { isSettlementIntent } from "../shared/isSettlementIntent";
+import { isTraditionIntent } from "../shared/isTraditionIntent";
 import { isTypeOnlyIntent } from "../shared/isTypeOnlyIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Resource } from "../shared/Resource";
 import type { Seat } from "../shared/Seat";
 import type { SettlementIntentType } from "../shared/SettlementIntentType";
+import type { TraditionIntentType } from "../shared/TraditionIntentType";
 import type { ServerMessage } from "../shared/ServerMessage";
 import type { TypeOnlyIntentType } from "../shared/TypeOnlyIntentType";
 import { acceptAction } from "./acceptAction";
@@ -88,9 +90,26 @@ function settlementIntentOf(
   }
 }
 
+function traditionIntentOf(
+  message: Extract<ActionMessage, { readonly type: TraditionIntentType }>,
+): GameIntent {
+  return {
+    type: "adopt_tradition",
+    tradition: message.tradition,
+    ...(message.at === undefined ? {} : { at: message.at }),
+  };
+}
+
 type GroupedMessage = Extract<
   ActionMessage,
-  { readonly type: AtOnlyIntentType | TypeOnlyIntentType | CardIntentType | SettlementIntentType }
+  {
+    readonly type:
+      | AtOnlyIntentType
+      | TypeOnlyIntentType
+      | CardIntentType
+      | SettlementIntentType
+      | TraditionIntentType;
+  }
 >;
 
 function isGroupedMessage(message: ActionMessage): message is GroupedMessage {
@@ -98,7 +117,8 @@ function isGroupedMessage(message: ActionMessage): message is GroupedMessage {
     isAtOnlyIntent(message) ||
     isTypeOnlyIntent(message) ||
     isCardIntent(message) ||
-    isSettlementIntent(message)
+    isSettlementIntent(message) ||
+    isTraditionIntent(message)
   );
 }
 
@@ -111,6 +131,9 @@ function groupedIntentOf(message: GroupedMessage): GameIntent {
   }
   if (isCardIntent(message)) {
     return cardIntentOf(message);
+  }
+  if (isTraditionIntent(message)) {
+    return traditionIntentOf(message);
   }
   return settlementIntentOf(message);
 }

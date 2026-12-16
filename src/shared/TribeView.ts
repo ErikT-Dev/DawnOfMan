@@ -1,5 +1,6 @@
 import type { AbilityView } from "./AbilityView";
 import type { Domestication } from "./Domestication";
+import type { TraditionCounts } from "./TraditionCounts";
 import type { ExperienceBox } from "./ExperienceBox";
 import type { HeldCard } from "./HeldCard";
 import type { LandType } from "./LandType";
@@ -43,6 +44,7 @@ export type TribeView = {
   readonly settlements: ReadonlyArray<Settlement>;
   readonly lostSettlements: ReadonlyArray<SettlementLevel>;
   readonly domesticated: ReadonlyArray<Domestication>;
+  readonly traditions: TraditionCounts;
   readonly cards: ReadonlyArray<HeldCard>;
   readonly complete: ReadonlyArray<HeldCard>;
   readonly masteredAges: ReadonlyArray<number>;

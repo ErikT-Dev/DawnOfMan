@@ -15,6 +15,7 @@ const PENDING_INTENT_TEXTS: Readonly<Record<GameIntent["type"], string>> = {
   upgrade: "Upgrading the settlement.",
   rebuild: "Rebuilding the settlement.",
   domesticate: "Domesticating.",
+  adopt_tradition: "Adopting the tradition.",
   take_card: "Taking the card.",
   steal_card: "Stealing the card.",
   discover: "Discovering the techs.",

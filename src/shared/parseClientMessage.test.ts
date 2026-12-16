@@ -66,6 +66,17 @@ describe("parseClientMessage", () => {
     });
   });
 
+  it("reads a tradition with and without a hex and rejects an unknown one as malformed", () => {
+    const tradition = { ...ACTION_ENVELOPE, type: "adopt_tradition", tradition: "Better storage" };
+    const homeTerrain = { ...tradition, tradition: "Choose home terrain", at: "0,0" };
+    expect(parse(tradition)).toEqual({ ok: true, value: tradition });
+    expect(parse(homeTerrain)).toEqual({ ok: true, value: homeTerrain });
+    expect(parse({ ...tradition, tradition: "Better hunting" })).toEqual({
+      ok: false,
+      error: "malformed_message",
+    });
+  });
+
   it("reads a forage with and without a resource to give up", () => {
     const messages = [
       { ...ACTION_ENVELOPE, type: "forage", at: "0,0" },

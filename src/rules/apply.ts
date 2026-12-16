@@ -3,10 +3,13 @@ import type { CardIntentType } from "../shared/CardIntentType";
 import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
 import { isCardIntent } from "../shared/isCardIntent";
 import { isSettlementIntent } from "../shared/isSettlementIntent";
+import { isTraditionIntent } from "../shared/isTraditionIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import type { SettlementIntentType } from "../shared/SettlementIntentType";
+import type { TraditionIntentType } from "../shared/TraditionIntentType";
 import type { WaitingChoice } from "../shared/WaitingChoice";
+import { adoptTradition } from "./adoptTradition";
 import { answerEscape } from "./answerEscape";
 import { answerLoseUnit } from "./answerLoseUnit";
 import { answerMakeRoom } from "./answerMakeRoom";
@@ -122,11 +125,18 @@ function applyCardAction(
 
 type GroupedAction = Extract<
   GameAction,
-  { readonly type: AtOnlyIntentType | CardIntentType | SettlementIntentType }
+  {
+    readonly type: AtOnlyIntentType | CardIntentType | SettlementIntentType | TraditionIntentType;
+  }
 >;
 
 function isGroupedAction(action: GameAction): action is GroupedAction {
-  return isAtOnlyIntent(action) || isCardIntent(action) || isSettlementIntent(action);
+  return (
+    isAtOnlyIntent(action) ||
+    isCardIntent(action) ||
+    isSettlementIntent(action) ||
+    isTraditionIntent(action)
+  );
 }
 
 function applyGroupedAction(state: GameState, action: GroupedAction): Result<GameState, ReasonCode> {
@@ -135,6 +145,9 @@ function applyGroupedAction(state: GameState, action: GroupedAction): Result<Gam
   }
   if (isCardIntent(action)) {
     return applyCardAction(state, action);
+  }
+  if (isTraditionIntent(action)) {
+    return adoptTradition(state, action);
   }
   return action.type === "domesticate" ? domesticate(state, action) : buildSettlement(state, action);
 }

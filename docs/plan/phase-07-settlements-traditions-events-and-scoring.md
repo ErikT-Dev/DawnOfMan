@@ -134,6 +134,16 @@ Written by the helpers.
   `tribesForThen.ts`, `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`), and the simulator
   describes `domesticate` in its step log (`tools/simulator/intentStep.ts`). Reason: the
   scenarios of item 3 use them. Options: none.
+- Q87.17: traditions are kept as a count for each, and the limits, upkeep level and trade range
+  are computed from them; `adopt_tradition`'s order of checks (`at` with another tradition is
+  `invalid_choice`); M5.2's Food comes only with a `move` of a [Human]. Options: limits raised on
+  adoption; `at` ignored; Food for escapes and scouting too. Shows up in item 4.
+- Item 4, protected files (WF-04): the game driver reads `given` tribe `traditions`, `then` tribe
+  `traditions` and `home_terrain`, and the step `adopt_tradition` with its field `tradition`
+  (`GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`, `tribesForThen.ts`,
+  `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`), and the simulator describes
+  `adopt_tradition` in its step log (`tools/simulator/intentStep.ts`). Reason: the scenarios of
+  item 4 use them. Options: none.
 
 ## Waiting for the owner
 
@@ -252,7 +262,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   For later items: `Tribe` and `TribeView` have `domesticated` (`Domestication` list, in the
   order done); `hasBothDomestications` is in `src/rules/` for SC1.2's end point (item 9). The
   driver reads `given`/`then` `domesticated` and the step field `kind`.
-- [ ] **4 Traditions and home terrain** (large). Covers TD1.1, TD1.2, TB1.4, TB2.3, TB3.1, TB7.1
+- [x] **4 Traditions and home terrain** (large). Covers TD1.1, TD1.2, TB1.4, TB2.3, TB3.1, TB7.1
   (traditions), TR1.3 (Trade range), W4.1 and W4.4 (Free exhaustion, Free recovery), M5.1 to
   M5.3, A1.4 (adopt). Scenarios: `traditions.yaml` from "Adopting Better storage costs 1 Action
   and 1 Influence, raises the Food limit by 3 and the upkeep level by 1" to "A unit attacked on
@@ -261,6 +271,18 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   M5.3 is built since phase 05, Q66.2). The tribe keeps `traditions` (name to times); new intent
   `adopt_tradition` (`tradition`, `at`); Q87.8. The home terrain field exists since phase 05
   (`homeTerrain`); M5.2's +1 Food comes with each [Human] move onto it.
+  Done (2026-12-16): all 17 scenarios pass, with unit tests in `adoptTradition.test.ts`.
+  `adopt_tradition` is a group of its own (`TRADITION_INTENT_TYPES`, `isTraditionIntent`),
+  handled by `adoptTradition`; the driver and the simulator treat it with the hex steps.
+  `Tribe` and `TribeView` have `traditions` (`TraditionCounts`, a count for every tradition);
+  `foodLimitOf`, `resourceLimitOf`, the new `healthLimitOf` (used by `gainHealth` and the
+  view), `upkeepLevelOf` and `isInTradeRange` read it; Free exhaustion and Free recovery join
+  the techs' free effects in `exhaustHex` and `recoverHex`; M5.2's Food is in `moveUnit`.
+  Differs from the phase file: nothing; the details are Q87.17. The type is `TraditionCounts`,
+  not `Traditions`, because `Traditions.ts` and `TRADITIONS.ts` differ only in case (WF-16).
+  For later items: add `receive_spirit_guidance` to `TRADITION_INTENT_TYPES` (item 5). A
+  `given` tribe's `traditions` is a partial record (`fullTraditionCounts` fills it); the then
+  check compares the counts above 0. The driver reads `then` `home_terrain`.
 - [ ] **5 Spirit guidance** (small). Covers TD2.1 to TD2.3, TB3.3, TB7.1 (spirit guidance), A1.4
   (receive). Scenarios: `traditions.yaml` from "Receiving a spirit guidance costs 1 Action, 1
   Influence and its price, and lowers the upkeep level by 1" to "A price in Health above the

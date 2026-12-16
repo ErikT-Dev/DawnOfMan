@@ -13,6 +13,7 @@ export const CLIENT_MESSAGE_TYPES = [
   "upgrade",
   "rebuild",
   "domesticate",
+  "adopt_tradition",
   "take_card",
   "steal_card",
   "discover",

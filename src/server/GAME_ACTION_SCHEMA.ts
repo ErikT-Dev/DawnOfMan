@@ -4,6 +4,7 @@ import { ATTACK_INTENT_ENTRIES } from "../shared/ATTACK_INTENT_ENTRIES";
 import { BUILD_INTENT_ENTRIES } from "../shared/BUILD_INTENT_ENTRIES";
 import { CREATE_INTENT_ENTRIES } from "../shared/CREATE_INTENT_ENTRIES";
 import { DOMESTICATE_INTENT_ENTRIES } from "../shared/DOMESTICATE_INTENT_ENTRIES";
+import { ADOPT_TRADITION_INTENT_ENTRIES } from "../shared/ADOPT_TRADITION_INTENT_ENTRIES";
 import { ESCAPE_INTENT_ENTRIES } from "../shared/ESCAPE_INTENT_ENTRIES";
 import { EXHAUST_INTENT_ENTRIES } from "../shared/EXHAUST_INTENT_ENTRIES";
 import { FORAGE_INTENT_ENTRIES } from "../shared/FORAGE_INTENT_ENTRIES";
@@ -40,6 +41,7 @@ export const GAME_ACTION_SCHEMA: v.GenericSchema<unknown, GameAction> = v.varian
   v.object({ ...BUILD_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ ...REBUILD_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ ...DOMESTICATE_INTENT_ENTRIES, by: SEAT_SCHEMA }),
+  v.object({ ...ADOPT_TRADITION_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ ...TAKE_CARD_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ ...STEAL_CARD_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ ...DISCOVER_INTENT_ENTRIES, by: SEAT_SCHEMA }),

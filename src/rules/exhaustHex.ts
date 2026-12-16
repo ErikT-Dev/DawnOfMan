@@ -51,7 +51,9 @@ function findExhaustRejection(
 }
 
 function exhaustingTribe(state: GameState, tribe: Tribe, at: HexKey): Result<Tribe, ReasonCode> {
-  const isFree = techEffectsOf(tribe).some((effect) => effect.kind === "free_exhaustion");
+  const isFree =
+    tribe.traditions["Free exhaustion"] > 0 ||
+    techEffectsOf(tribe).some((effect) => effect.kind === "free_exhaustion");
   const opportunityCost = isFree
     ? 0
     : EXHAUST_COST.opportunity +

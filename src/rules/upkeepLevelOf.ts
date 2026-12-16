@@ -1,6 +1,7 @@
 import type { Tribe } from "./Tribe";
 import { UPKEEP_PER_DOMESTICATION } from "./UPKEEP_PER_DOMESTICATION";
 import { techBonusOf } from "./techBonusOf";
+import { TRADITION_EFFECTS } from "./TRADITION_EFFECTS";
 import { UPKEEP_LEVEL_BOUNDS } from "./UPKEEP_LEVEL_BOUNDS";
 
 const UNITS_WITHOUT_UPKEEP = 2;
@@ -21,10 +22,18 @@ function settlementUpkeepOf(tribe: Pick<Tribe, "settlements">): number {
   );
 }
 
+function traditionUpkeepOf(tribe: Pick<Tribe, "traditions">): number {
+  const adoptions = Object.values(tribe.traditions).reduce((sum, times) => sum + times, 0);
+  return (
+    adoptions * TRADITION_EFFECTS.upkeepPerAdoption +
+    tribe.traditions["Trade range"] * TRADITION_EFFECTS.tradeRangeUpkeep
+  );
+}
+
 export function upkeepLevelOf(
   tribe: Pick<
     Tribe,
-    "units" | "strength" | "boxTenUses" | "age" | "cards" | "complete" | "settlements" | "domesticated"
+    "units" | "strength" | "boxTenUses" | "age" | "cards" | "complete" | "settlements" | "domesticated" | "traditions"
   >,
 ): number {
   const warriors = tribe.units.filter((unit) => unit.kind === "Warrior").length;
@@ -34,6 +43,7 @@ export function upkeepLevelOf(
     warriors * UPKEEP_PER_WARRIOR +
     (hasLeader ? UPKEEP_FOR_LEADER : 0) +
     settlementUpkeepOf(tribe) +
+    traditionUpkeepOf(tribe) +
     Math.floor(tribe.strength / STRENGTH_PER_UPKEEP) -
     tribe.boxTenUses -
     tribe.age -

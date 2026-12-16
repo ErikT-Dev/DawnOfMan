@@ -10,6 +10,7 @@ import { LOCKED_PARTS } from "../../src/shared/LOCKED_PARTS.ts";
 import { RESOURCES } from "../../src/shared/RESOURCES.ts";
 import { SEATS } from "../../src/shared/SEATS.ts";
 import { SETTLEMENT_LEVELS } from "../../src/shared/SETTLEMENT_LEVELS.ts";
+import { TRADITIONS } from "../../src/shared/TRADITIONS.ts";
 import { UNIT_KINDS } from "../../src/shared/UNIT_KINDS.ts";
 import { UPGRADE_KINDS } from "../../src/shared/UPGRADE_KINDS.ts";
 
@@ -83,6 +84,7 @@ const GIVEN_TRIBE_FIELDS_SCHEMA = v.object({
   ),
   lostSettlements: v.exactOptional(v.array(v.picklist(SETTLEMENT_LEVELS))),
   domesticated: v.exactOptional(v.array(v.picklist(DOMESTICATIONS))),
+  traditions: v.exactOptional(v.record(v.picklist(TRADITIONS), COUNT_SCHEMA)),
 });
 
 const GIVEN_TRIBE_SCHEMA = v.pipe(

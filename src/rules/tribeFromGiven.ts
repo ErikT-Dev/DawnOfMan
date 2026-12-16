@@ -6,6 +6,7 @@ import { ageOfCompleteCards } from "./ageOfCompleteCards";
 import { cardTechsOf } from "../shared/cardTechsOf";
 import { masteringsOf } from "../shared/masteringsOf";
 import { fullResourcePool } from "./fullResourcePool";
+import { fullTraditionCounts } from "./fullTraditionCounts";
 import type { GivenTribe } from "./GivenTribe";
 import type { Tribe } from "./Tribe";
 import type { Unit } from "./Unit";
@@ -62,6 +63,8 @@ export function tribeFromGiven(start: Tribe, givenTribe: GivenTribe, isMapGiven:
     ...given,
     units,
     resources: resourcesFrom(given, start.resources),
+    traditions:
+      given.traditions === undefined ? start.traditions : fullTraditionCounts(given.traditions),
     upgrades,
     actionCount,
     action: given.action ?? actionCount,
