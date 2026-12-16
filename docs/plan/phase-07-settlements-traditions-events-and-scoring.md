@@ -80,6 +80,13 @@ Written by the helpers.
 - Q87.2: a village or city of any tribe stops a build on or next to it; both [Human] of a build
   must be untapped; upgrading has no placement rule; a fixed order of rejection checks. Options:
   only the tribe's own village and city. Shows up in item 1.
+- Item 1, protected files (WF-04): the game driver in `tools/harness/` reads `given` tribe
+  `settlements` and `lost_settlements`, the steps `build`, `upgrade` and `rebuild` (`helper`,
+  `level`) and `then` tribe `settlements` and `lost_settlements` (`GIVEN_MATCH_SCHEMA.ts`,
+  `unhandledGameGivenValues.ts`, `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`,
+  `tribesForThen.ts`), and the simulator describes the new intents in its step log
+  (`tools/simulator/intentStep.ts`; `tools/simulator/` is in `kit.json` `protectedPaths`).
+  Reason: the scenarios of item 1 use them. Options: none; the scenarios cannot run without.
 - Q87.3: HARNESS change: having both domestications is an end-of-game point (SC1.2), so the
   scenario "Having both domestications raises the Influence count by 1 and scores 1 victory
   point" now checks `end_points: 1`, not `victory_points: 1` (it was counted twice). Options:
@@ -164,7 +171,7 @@ required from this phase and must stay green. Order: 1 to 12 as listed; 6 needs 
 scenarios give `traditions`), 7 needs 2 (a city), 10 needs 1 to 4. Small items (about one
 commit): 3 and 5, which one helper can take together; every other item is **large**.
 
-- [ ] **1 Building, upgrading and rebuilding settlements** (large). Covers ST1.1 to ST1.3, ST2.1
+- [x] **1 Building, upgrading and rebuilding settlements** (large). Covers ST1.1 to ST1.3, ST2.1
   to ST2.5, ST5.1, TB4.3, TB7.1 and TB7.3 (the settlement, village and city parts), W4.3, A1.4
   (build, upgrade, rebuild). Scenarios: `settlements.yaml` from "Two Human build a settlement on a
   food hex and are both tapped" to "A city counts as a settlement and as a city" (18), the three
@@ -177,6 +184,21 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   a settlement and a city, not as a village, TB7.3). This is the first shape change: raise the
   save and protocol versions to 6 and 7 (Q87.1) and update the server's saved-state schemas and
   the view schema; later items keep the raised numbers.
+  Done (2026-12-16): all 23 scenarios pass. `SAVE_SCHEMA_VERSION` is 6 and `PROTOCOL_VERSION`
+  7. The intents `build`, `upgrade` and `rebuild` are a group of their own
+  (`SETTLEMENT_INTENT_TYPES`, `isSettlementIntent`), handled by `buildSettlement`; `apply`,
+  `intentOf`, the driver and the simulator now dispatch every intent group through one grouped
+  helper each (`applyGroupedAction`, `groupedIntentOf`, `isHexStep`, `describeHexIntent`),
+  because their main functions had reached the complexity limit. Differs from the phase file:
+  `tools/simulator/` is protected after all (`kit.json`), so `intentStep.ts` is listed for
+  approval; the details Q87.2 left open are recorded under it.
+  For later items: `TribeView` and `Tribe` have `settlements` (`Settlement`: `level`, `at`, in
+  build order; an upgrade keeps its place) and `lostSettlements` (`SettlementLevel` list);
+  `NEXT_SETTLEMENT_LEVEL`, `BUILD_COST` and `REBUILD_COST` (as `HexEffect`, paid with
+  `payHexCost`) are in `src/rules/`. Conquest (item 6) adds a lost level with no duplicates
+  (Q87.4). A new intent of a later item joins an existing group or the grouped helpers above,
+  not the main switches. The driver reads `given`/`then` `settlements` and `lost_settlements`
+  and the step fields `helper` and `level` (a plain string; the server's schema checks it).
 - [ ] **2 What settlements do** (large). Covers ST3.1 (Food bonus, no entry for other tribes),
   ST3.2, ST3.3, ST3.4, ST3.5, T5.4 (the city's forage and the villages' craft), C1.2 (the
   village's Strength), U4.4. Scenarios: `settlements.yaml` "A food hex connected to the tribe's

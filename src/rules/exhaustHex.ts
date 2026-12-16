@@ -23,7 +23,10 @@ function findHexRejection(state: GameState, tribe: Tribe, at: HexKey): ReasonCod
   if (!isConnectedToUnit(tribe, at)) {
     return "not_neighbouring";
   }
-  return hex.exhaustedBy === null ? undefined : "cannot_exhaust";
+  const hasSettlement = state.tribes.some((other) =>
+    other.settlements.some((settlement) => settlement.at === at),
+  );
+  return hex.exhaustedBy === null && !hasSettlement ? undefined : "cannot_exhaust";
 }
 
 function findExhaustRejection(

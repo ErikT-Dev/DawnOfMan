@@ -25,6 +25,8 @@ export const TRIBE_START: Omit<Tribe, "seat" | "units" | "actionCount" | "action
   victoryPoints: 0,
   age: 0,
   homeTerrain: null,
+  settlements: [],
+  lostSettlements: [],
   cards: [],
   complete: [],
   masteredAges: [],

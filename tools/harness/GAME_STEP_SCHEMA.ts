@@ -17,6 +17,8 @@ export const GAME_STEP_SCHEMA = v.object({
   box: v.optional(v.picklist(EXPERIENCE_BOXES)),
   make_room: v.optional(v.picklist(RESOURCES)),
   at: v.optional(v.string()),
+  helper: v.optional(v.string()),
+  level: v.optional(v.string()),
   path: v.optional(v.array(v.string())),
   with: v.optional(v.picklist(SEATS)),
   gain: v.optional(v.picklist(TRADE_GAINS)),

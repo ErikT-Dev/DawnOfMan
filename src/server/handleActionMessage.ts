@@ -1,15 +1,19 @@
 import { apply } from "../rules/apply";
 import type { ActionId } from "../shared/ActionId";
 import type { ActionMessage } from "../shared/ActionMessage";
+import type { AtOnlyIntentType } from "../shared/AtOnlyIntentType";
 import type { CardIntentType } from "../shared/CardIntentType";
 import type { GameIntent } from "../shared/GameIntent";
 import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
 import { isCardIntent } from "../shared/isCardIntent";
+import { isSettlementIntent } from "../shared/isSettlementIntent";
 import { isTypeOnlyIntent } from "../shared/isTypeOnlyIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Resource } from "../shared/Resource";
 import type { Seat } from "../shared/Seat";
+import type { SettlementIntentType } from "../shared/SettlementIntentType";
 import type { ServerMessage } from "../shared/ServerMessage";
+import type { TypeOnlyIntentType } from "../shared/TypeOnlyIntentType";
 import { acceptAction } from "./acceptAction";
 import { acceptedMessage } from "./acceptedMessage";
 import { rejectedMessage } from "./rejectedMessage";
@@ -70,7 +74,33 @@ function cardIntentOf(
   }
 }
 
-function intentOf(message: ActionMessage): GameIntent {
+function settlementIntentOf(
+  message: Extract<ActionMessage, { readonly type: SettlementIntentType }>,
+): GameIntent {
+  switch (message.type) {
+    case "build":
+    case "upgrade":
+      return { type: message.type, at: message.at, helper: message.helper };
+    case "rebuild":
+      return { type: "rebuild", at: message.at, helper: message.helper, level: message.level };
+  }
+}
+
+type GroupedMessage = Extract<
+  ActionMessage,
+  { readonly type: AtOnlyIntentType | TypeOnlyIntentType | CardIntentType | SettlementIntentType }
+>;
+
+function isGroupedMessage(message: ActionMessage): message is GroupedMessage {
+  return (
+    isAtOnlyIntent(message) ||
+    isTypeOnlyIntent(message) ||
+    isCardIntent(message) ||
+    isSettlementIntent(message)
+  );
+}
+
+function groupedIntentOf(message: GroupedMessage): GameIntent {
   if (isAtOnlyIntent(message)) {
     return { type: message.type, at: message.at };
   }
@@ -79,6 +109,13 @@ function intentOf(message: ActionMessage): GameIntent {
   }
   if (isCardIntent(message)) {
     return cardIntentOf(message);
+  }
+  return settlementIntentOf(message);
+}
+
+function intentOf(message: ActionMessage): GameIntent {
+  if (isGroupedMessage(message)) {
+    return groupedIntentOf(message);
   }
   switch (message.type) {
     case "move":

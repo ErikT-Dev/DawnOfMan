@@ -8,6 +8,7 @@ import { LAND_TYPES } from "../../src/shared/LAND_TYPES.ts";
 import { LOCKED_PARTS } from "../../src/shared/LOCKED_PARTS.ts";
 import { RESOURCES } from "../../src/shared/RESOURCES.ts";
 import { SEATS } from "../../src/shared/SEATS.ts";
+import { SETTLEMENT_LEVELS } from "../../src/shared/SETTLEMENT_LEVELS.ts";
 import { UNIT_KINDS } from "../../src/shared/UNIT_KINDS.ts";
 import { UPGRADE_KINDS } from "../../src/shared/UPGRADE_KINDS.ts";
 
@@ -40,6 +41,7 @@ const TRIBE_FIELD_NAMES: Readonly<Record<string, string>> = {
   traded_with: "tradedWith",
   unspent_influence: "unspentInfluence",
   mastered_ages: "masteredAges",
+  lost_settlements: "lostSettlements",
 };
 
 const GIVEN_TRIBE_FIELDS_SCHEMA = v.object({
@@ -75,6 +77,10 @@ const GIVEN_TRIBE_FIELDS_SCHEMA = v.object({
   upgrades: v.exactOptional(v.record(v.picklist(UPGRADE_KINDS), COUNT_SCHEMA)),
   tradedWith: v.exactOptional(v.array(v.picklist(SEATS))),
   masteredAges: v.exactOptional(v.array(COUNT_SCHEMA)),
+  settlements: v.exactOptional(
+    v.array(v.object({ level: v.picklist(SETTLEMENT_LEVELS), at: HEX_KEY_SCHEMA })),
+  ),
+  lostSettlements: v.exactOptional(v.array(v.picklist(SETTLEMENT_LEVELS))),
 });
 
 const GIVEN_TRIBE_SCHEMA = v.pipe(

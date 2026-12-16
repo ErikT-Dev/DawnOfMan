@@ -47,6 +47,8 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     victoryPoints: tribe.victoryPoints,
     age: tribe.age,
     homeTerrain: tribe.homeTerrain,
+    settlements: tribe.settlements.map(({ level, at }) => ({ level, at })),
+    lostSettlements: [...tribe.lostSettlements],
     cards: tribe.cards.map(heldCardViewOf),
     complete: tribe.complete.map(heldCardViewOf),
     masteredAges: [...tribe.masteredAges],

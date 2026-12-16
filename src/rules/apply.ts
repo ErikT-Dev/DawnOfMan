@@ -2,13 +2,16 @@ import type { AtOnlyIntentType } from "../shared/AtOnlyIntentType";
 import type { CardIntentType } from "../shared/CardIntentType";
 import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
 import { isCardIntent } from "../shared/isCardIntent";
+import { isSettlementIntent } from "../shared/isSettlementIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
+import type { SettlementIntentType } from "../shared/SettlementIntentType";
 import type { WaitingChoice } from "../shared/WaitingChoice";
 import { answerEscape } from "./answerEscape";
 import { answerLoseUnit } from "./answerLoseUnit";
 import { answerMakeRoom } from "./answerMakeRoom";
 import { attackUnit } from "./attackUnit";
+import { buildSettlement } from "./buildSettlement";
 import { chooseLater } from "./chooseLater";
 import { clearMarks } from "./clearMarks";
 import { createHuman } from "./createHuman";
@@ -116,12 +119,28 @@ function applyCardAction(
   return applied.ok ? { ok: true, value: withStrengthOfNewTechs(state, applied.value) } : applied;
 }
 
-function applyAction(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
+type GroupedAction = Extract<
+  GameAction,
+  { readonly type: AtOnlyIntentType | CardIntentType | SettlementIntentType }
+>;
+
+function isGroupedAction(action: GameAction): action is GroupedAction {
+  return isAtOnlyIntent(action) || isCardIntent(action) || isSettlementIntent(action);
+}
+
+function applyGroupedAction(state: GameState, action: GroupedAction): Result<GameState, ReasonCode> {
   if (isAtOnlyIntent(action)) {
     return applyAtOnlyAction(state, action);
   }
   if (isCardIntent(action)) {
     return applyCardAction(state, action);
+  }
+  return buildSettlement(state, action);
+}
+
+function applyAction(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
+  if (isGroupedAction(action)) {
+    return applyGroupedAction(state, action);
   }
   if (isChoiceAnswer(action)) {
     return { ok: false, error: "invalid_choice" };

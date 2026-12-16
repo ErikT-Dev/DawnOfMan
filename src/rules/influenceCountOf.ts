@@ -3,7 +3,10 @@ import type { Tribe } from "./Tribe";
 
 const UNITS_FOR_EXTRA_INFLUENCE = 6;
 
-type CountedTribe = Pick<Tribe, "seat" | "units" | "strengthInEffect" | "upgrades" | "cards" | "complete" | "purchases">;
+type CountedTribe = Pick<
+  Tribe,
+  "seat" | "units" | "strengthInEffect" | "upgrades" | "cards" | "complete" | "purchases" | "settlements"
+>;
 
 function isStrongest(tribe: CountedTribe, tribes: ReadonlyArray<CountedTribe>): boolean {
   return tribes
@@ -15,6 +18,9 @@ export function influenceCountOf(tribe: CountedTribe, tribes: ReadonlyArray<Coun
   const extras = [
     tribe.units.some((unit) => unit.kind === "Warrior"),
     tribe.units.some((unit) => unit.kind === "Leader"),
+    tribe.settlements.length > 0,
+    tribe.settlements.some((settlement) => settlement.level === "village"),
+    tribe.settlements.some((settlement) => settlement.level === "city"),
     tribe.units.length >= UNITS_FOR_EXTRA_INFLUENCE,
     isStrongest(tribe, tribes),
   ];

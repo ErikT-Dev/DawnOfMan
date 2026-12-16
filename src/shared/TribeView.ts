@@ -7,6 +7,8 @@ import type { MasterTarget } from "./MasterTarget";
 import type { Resource } from "./Resource";
 import type { ResourcePool } from "./ResourcePool";
 import type { Seat } from "./Seat";
+import type { Settlement } from "./Settlement";
+import type { SettlementLevel } from "./SettlementLevel";
 import type { UnitView } from "./UnitView";
 import type { Upgrades } from "./Upgrades";
 import type { UpkeepCost } from "./UpkeepCost";
@@ -37,6 +39,8 @@ export type TribeView = {
   readonly victoryPoints: number;
   readonly age: number;
   readonly homeTerrain: LandType | null;
+  readonly settlements: ReadonlyArray<Settlement>;
+  readonly lostSettlements: ReadonlyArray<SettlementLevel>;
   readonly cards: ReadonlyArray<HeldCard>;
   readonly complete: ReadonlyArray<HeldCard>;
   readonly masteredAges: ReadonlyArray<number>;

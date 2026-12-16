@@ -7,14 +7,29 @@ const UPKEEP_PER_UNIT = 2;
 const UPKEEP_PER_WARRIOR = 1;
 const UPKEEP_FOR_LEADER = 3;
 const STRENGTH_PER_UPKEEP = 4;
+const UPKEEP_FOR_FIRST_SETTLEMENT = 3;
+const UPKEEP_PER_FURTHER_SETTLEMENT = 1;
+const UPKEEP_FOR_LEVEL = { settlement: 0, village: 3, city: 5 } as const;
 
-export function upkeepLevelOf(tribe: Pick<Tribe, "units" | "strength" | "boxTenUses" | "age" | "cards" | "complete">): number {
+function settlementUpkeepOf(tribe: Pick<Tribe, "settlements">): number {
+  const further = Math.max(0, tribe.settlements.length - 1);
+  return (
+    (tribe.settlements.length > 0 ? UPKEEP_FOR_FIRST_SETTLEMENT : 0) +
+    further * UPKEEP_PER_FURTHER_SETTLEMENT +
+    tribe.settlements.reduce((sum, settlement) => sum + UPKEEP_FOR_LEVEL[settlement.level], 0)
+  );
+}
+
+export function upkeepLevelOf(
+  tribe: Pick<Tribe, "units" | "strength" | "boxTenUses" | "age" | "cards" | "complete" | "settlements">,
+): number {
   const warriors = tribe.units.filter((unit) => unit.kind === "Warrior").length;
   const hasLeader = tribe.units.some((unit) => unit.kind === "Leader");
   const level =
     Math.max(0, tribe.units.length - UNITS_WITHOUT_UPKEEP) * UPKEEP_PER_UNIT +
     warriors * UPKEEP_PER_WARRIOR +
     (hasLeader ? UPKEEP_FOR_LEADER : 0) +
+    settlementUpkeepOf(tribe) +
     Math.floor(tribe.strength / STRENGTH_PER_UPKEEP) -
     tribe.boxTenUses -
     tribe.age -

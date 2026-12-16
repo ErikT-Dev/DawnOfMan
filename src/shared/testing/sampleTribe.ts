@@ -1,6 +1,17 @@
 import type { HexKey } from "../HexKey";
 import type { Seat } from "../Seat";
+import type { ResourcePool } from "../ResourcePool";
 import type { TribeView } from "../TribeView";
+
+const SAMPLE_RESOURCES: ResourcePool = {
+  Opportunity: 1,
+  Skill: 0,
+  Culture: 2,
+  Morale: 0,
+  Production: 1,
+  Idea: 0,
+  Birth: 0,
+};
 
 export function sampleTribe(
   seat: Seat,
@@ -21,15 +32,7 @@ export function sampleTribe(
     influenceCount: 1,
     influence: 1,
     unspentInfluence: 0,
-    resources: {
-      Opportunity: 1,
-      Skill: 0,
-      Culture: 2,
-      Morale: 0,
-      Production: 1,
-      Idea: 0,
-      Birth: 0,
-    },
+    resources: SAMPLE_RESOURCES,
     resourceLimit: 6,
     food: 4,
     foodLimit: 6,
@@ -52,6 +55,8 @@ export function sampleTribe(
     age: 0,
     exhaustionCounters: 3,
     homeTerrain: null,
+    settlements: [],
+    lostSettlements: [],
     tradedWith: [],
     abilitiesUsed: [],
     purchases: [],

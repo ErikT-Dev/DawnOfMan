@@ -1,10 +1,13 @@
+import type { AtOnlyIntentType } from "../../src/shared/AtOnlyIntentType.ts";
 import type { CardIntentType } from "../../src/shared/CardIntentType.ts";
 import type { GameIntent } from "../../src/shared/GameIntent.ts";
 import { isAtOnlyIntent } from "../../src/shared/isAtOnlyIntent.ts";
 import { isCardIntent } from "../../src/shared/isCardIntent.ts";
+import { isSettlementIntent } from "../../src/shared/isSettlementIntent.ts";
 import { isTypeOnlyIntent } from "../../src/shared/isTypeOnlyIntent.ts";
 import type { MasterTarget } from "../../src/shared/MasterTarget.ts";
 import type { Resource } from "../../src/shared/Resource.ts";
+import type { SettlementIntentType } from "../../src/shared/SettlementIntentType.ts";
 import type { ActionMessageParts } from "./ActionMessageParts.ts";
 import { heldViewOf } from "./heldViewOf.ts";
 import type { SimulatedStep } from "./SimulatedStep.ts";
@@ -47,9 +50,23 @@ function describeCardIntent(
   }
 }
 
-function describeIntent(intent: GameIntent): string {
-  if (isAtOnlyIntent(intent)) {
+type HexIntent = Extract<GameIntent, { readonly type: AtOnlyIntentType | SettlementIntentType }>;
+
+function isHexIntent(intent: GameIntent): intent is HexIntent {
+  return isAtOnlyIntent(intent) || isSettlementIntent(intent);
+}
+
+function describeHexIntent(intent: HexIntent): string {
+  if (!isSettlementIntent(intent)) {
     return `${intent.type} at ${intent.at}`;
+  }
+  const level = intent.type === "rebuild" ? ` ${intent.level}` : "";
+  return `${intent.type}${level} at ${intent.at} helped from ${intent.helper}`;
+}
+
+function describeIntent(intent: GameIntent): string {
+  if (isHexIntent(intent)) {
+    return describeHexIntent(intent);
   }
   if (isTypeOnlyIntent(intent)) {
     return intent.type;

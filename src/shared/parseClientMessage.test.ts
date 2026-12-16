@@ -31,6 +31,26 @@ describe("parseClientMessage", () => {
     expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
   });
 
+  it("reads a build, an upgrade and a rebuild of a settlement", () => {
+    const messages = [
+      { ...ACTION_ENVELOPE, type: "build", at: "0,0", helper: "1,0" },
+      { ...ACTION_ENVELOPE, type: "upgrade", at: "0,0", helper: "1,0" },
+      { ...ACTION_ENVELOPE, type: "rebuild", at: "0,0", helper: "1,0", level: "village" },
+    ];
+    expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
+  });
+
+  it("rejects a rebuild of a level that does not exist as malformed", () => {
+    const rebuild = {
+      ...ACTION_ENVELOPE,
+      type: "rebuild",
+      at: "0,0",
+      helper: "1,0",
+      level: "town",
+    };
+    expect(parse(rebuild)).toEqual({ ok: false, error: "malformed_message" });
+  });
+
   it("reads a forage with and without a resource to give up", () => {
     const messages = [
       { ...ACTION_ENVELOPE, type: "forage", at: "0,0" },

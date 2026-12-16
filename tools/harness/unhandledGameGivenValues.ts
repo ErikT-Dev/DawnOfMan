@@ -24,6 +24,8 @@ const TRIBE_FIELDS = new Set([
   "traded_with",
   "unspent_influence",
   "mastered_ages",
+  "settlements",
+  "lost_settlements",
 ]);
 const UNIT_FIELDS = new Set(["kind", "at", "moves_used", "tapped"]);
 

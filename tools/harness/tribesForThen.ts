@@ -47,6 +47,8 @@ function tribeValuesForThen(tribe: TribeView): Readonly<Record<string, unknown>>
     unlocked: tribe.unlocked,
     upgrades: countsAboveZero(tribe.upgrades),
     traded_with: tribe.tradedWith,
+    settlements: tribe.settlements,
+    lost_settlements: tribe.lostSettlements,
   };
 }
 

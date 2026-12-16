@@ -7,6 +7,7 @@ import { LOCKED_PARTS } from "./LOCKED_PARTS";
 import { MASTER_TARGET_SCHEMA } from "./MASTER_TARGET_SCHEMA";
 import { RESOURCES } from "./RESOURCES";
 import { SEATS } from "./SEATS";
+import { SETTLEMENT_LEVELS } from "./SETTLEMENT_LEVELS";
 import { UNIT_KINDS } from "./UNIT_KINDS";
 
 const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
@@ -60,6 +61,8 @@ export const TRIBE_VIEW_ENTRIES = {
   victoryPoints: COUNT_SCHEMA,
   age: COUNT_SCHEMA,
   homeTerrain: v.nullable(v.picklist(LAND_TYPES)),
+  settlements: v.array(v.object({ level: v.picklist(SETTLEMENT_LEVELS), at: HEX_KEY_SCHEMA })),
+  lostSettlements: v.array(v.picklist(SETTLEMENT_LEVELS)),
   cards: v.array(HELD_CARD_SCHEMA),
   complete: v.array(HELD_CARD_SCHEMA),
   masteredAges: v.array(COUNT_SCHEMA),

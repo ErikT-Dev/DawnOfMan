@@ -2951,6 +2951,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      order, so the scenarios get their reasons: `not_unlocked`, `no_such_unit`, `unit_tapped`,
      `not_neighbouring`, `not_a_food_hex`, `cannot_build_here`, `piece_in_use`, `cannot_pay`.
      Options: only the tribe's own village and city stop a build.
+     Built in item 1 (2026-12-16), with these details the rules leave open: a hex that already
+     holds a settlement of any tribe and level is `cannot_build_here`; an upgrade of a hex
+     without the tribe's settlement or village, or of a city, is `cannot_build_here`, checked
+     where the placement is (an upgrade's `not_unlocked` needs the level it would become); a
+     builder that is a [Warrior] or [Leader] is `no_such_unit`; the Health of the cost may
+     bring the tribe to 0 Health, which then waits for `lose_unit` (TB3.3), as an ability's
+     Health cost does.
   3. **Both domestications are an end-of-game point** (ST6.3, SC1.1, SC1.2). ST6.3 says having
      both "gives 1 victory point" without saying when; SC1.2 counts it at the end of the game,
      and SC1.1, the points scored as they happen, does not list it. The scenario "Having both
