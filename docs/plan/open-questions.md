@@ -2928,3 +2928,96 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `MASTER_INTENT_ENTRIES`, `PROTOCOL_VERSION`), `src/server/TRIBE_SCHEMA.ts`, `src/client/`
   (`MasterControls`, `REASON_TEXTS`), `src/bots/masterIntents.ts`, `e2e/firstPath.spec.ts`,
   `e2e/scoutAndMove.ts`.
+
+## Q87. Settled at the start of phase 07
+
+- **From:** the starter of phase 07, reading the phase file, its scenarios (`settlements.yaml`,
+  `traditions.yaml`, `events.yaml`, `scoring.yaml`, `settlement-techs.yaml`, `actions.yaml`)
+  and the rules it covers (2026-12-16).
+- **Questions and solutions:**
+  1. **The saved format and the view change.** The state gains settlements, lost settlement
+     levels, domestications, traditions, home terrain in use, spirit guidances, the Easy going
+     move of the turn, the Birth hex of the turn (D7.25), the end of the match and its winners;
+     the view shows them and the end points of every tribe (SC1.4). `SAVE_SCHEMA_VERSION` rises
+     from 5 to 6 and `PROTOCOL_VERSION` from 6 to 7, once in this phase, in the first item that
+     changes a shape (AR-09, AR-10). Rooms saved by phase 06 on the live site close themselves
+     on load. **Hard to undo:** a change to the saved format. Options: a migration of phase 06
+     saves (AR-09 needs none before version 1; the only live rooms are test matches). Why: as
+     Q74.1.
+  2. **Building and upgrading** (ST1, ST2). A village or city of any tribe stops a settlement
+     from being built on or next to it (ST1.1 and ST3.2 name no owner). Both [Human] of a build,
+     upgrade or rebuild must be untapped (`unit_tapped`), as for every action that taps a unit.
+     Upgrading has no placement rule beyond its own hex (ST2 names none). The checks run in this
+     order, so the scenarios get their reasons: `not_unlocked`, `no_such_unit`, `unit_tapped`,
+     `not_neighbouring`, `not_a_food_hex`, `cannot_build_here`, `piece_in_use`, `cannot_pay`.
+     Options: only the tribe's own village and city stop a build.
+  3. **Both domestications are an end-of-game point** (ST6.3, SC1.1, SC1.2). ST6.3 says having
+     both "gives 1 victory point" without saying when; SC1.2 counts it at the end of the game,
+     and SC1.1, the points scored as they happen, does not list it. The scenario "Having both
+     domestications raises the Influence count by 1 and scores 1 victory point" checked
+     `victory_points: 1` (the points scored as they happen) while "The points counted at the end
+     of the game add up ..." counts it in `end_points`; the point would have been counted twice.
+     The first scenario now checks `end_points: 1` (HARNESS commit 1b07741; its name is kept, as
+     it is on the required list). Options: score it at once and leave it out of SC1.2 (a change
+     to SC1.2).
+  4. **Lost settlements and rebuilding** (ST5.1). A lost level is kept once in
+     `lostSettlements` (a level lost twice is still one entry) until the tribe has a piece of
+     that level again, by rebuilding, building, upgrading or conquest. A rebuild names a level
+     on that list (`invalid_choice` otherwise) whose piece is free (`piece_in_use`), and needs no
+     part unlocked (A1.4 names only "a settlement the tribe lost"); otherwise ST1's rules apply.
+     Options: a lost level stays rebuildable after a new piece of it is built.
+  5. **Conquest** (ST4, C4). An `attack` on a hex with another tribe's settlement needs
+     `settlement` (`take` or `destroy`); without it, or with it on a hex without one, the attack
+     is `invalid_choice`. The attack and the conquest are paid together when the attack is made
+     (C4.1); the settlement is taken or destroyed when the attacker enters the hex, after any
+     escape. `take` when the attacker already has a piece of that level destroys the settlement
+     (ST4.1, the scenario). Taking over needs no part unlocked: it is part of the attack.
+     Options: the attack without `settlement` destroys.
+  6. **Whose units get a settlement's bonuses** (ST3.1, ST3.2, ST3.5). Only the owner's: the
+     Food bonus when the owner forages (and its city), the Strength bonuses for the owner's units.
+     Another tribe's units on a hex connected to the settlement get nothing. Options: anyone
+     foraging next to it.
+  7. **Domestication** (ST6). `domesticate` names `kind`, the [Human] (`unit`) and the hex
+     (`at`); a hex of the wrong extra type is `invalid_choice`, a hex farther than the
+     domestication range is `not_neighbouring`. The [Human] is not tapped and may already be
+     tapped (ST6.2 does not tap it, unlike ST1.2). "Domestication costs 1 Production less" makes
+     the cost -2 Action -2 Opportunity. Options: tap the [Human].
+  8. **Traditions** (TD1, M5.1). Traditions and spirit guidance need no part unlocked (AG1.3
+     names none). `adopt_tradition` needs `at` only for Choose home terrain (`invalid_choice`
+     without it); a hex with none of the tribe's [Human] is `no_such_unit`. The home terrain is
+     that hex's land type, whatever it is. Free exhaustion makes every Opportunity of an
+     exhaustion free: the counters' extra (W4.1) and another tribe's D7.28 extra too. Options:
+     Free exhaustion removes only the first Opportunity.
+  9. **The event deck runs out** (E1.3). The deck is reshuffled when a card must be drawn and
+     the deck is empty: all 24 event cards except those already drawn into the spots in this
+     draw, shuffled with the match's random numbers. With 24 cards, 3 at the start and 3 every
+     winter, the deck in a match always runs out right after a draw, so the next winter shuffles
+     all 24, the 3 just discarded included (E1.3's last sentence); the exclusion matters only
+     for a `given` deck whose length is not a multiple of 3. Options: shuffle all 24 at once
+     (two spots could then hold the same card, against E1.3).
+  10. **Plenty's choice** (E1.6). A forage (or an attack's forage) on a Plenty hex of a Birth,
+      Experimenting, Production, Influence, Strength or Action forage type needs `choice`:
+      Food, Health, Opportunity or Culture, otherwise `invalid_choice`. A city's own forage at
+      the end of the turn, which takes no choices (T5.1), gets Food. "Turn settlement hex into
+      Birth this turn" (D7.25) lasts through the end-of-turn steps, so a city on that hex
+      forages it as Birth (T3.1: the end of the turn is part of the turn). Options: the city
+      gets no Plenty extra.
+  11. **Easy going and Inhospitable moves** (E1.4, E1.5). The Easy going move is the first
+      `move` of the player's [Human] onto or off an Easy going hex in the turn, by any of them,
+      whether or not another effect would make it free; it then uses up no "free move" of a
+      tech. Escapes and scouting do not count. An attack enters the hex (C2.6), so a unit on an
+      Inhospitable hex cannot be attacked (`cannot_enter`), and no escape path crosses or ends
+      on one (the entry check, Q81.4). Options: a free move of a tech first.
+  12. **Creating a unit scores** (SC1.1). Only the create action (U5) scores; training (U7)
+      turns a unit into another and does not create one. Options: training scores too.
+  13. **After the match** (T6). Once the match is over every game action is refused with
+      `game_over` (HARNESS.md), which joins `REASON_CODES` with a plain text; the view says the
+      match is over and names the winners (all tied players, T6.2). The total compared is the
+      points scored as they happened plus the end points (the scenario "The points counted at
+      the end of the game decide the winners too").
+  14. **The exit criterion's matches** (100 seeded matches for each player count, played to the
+      end). They run in `npm run harness:phase-end`, not in `npm run check`, which keeps its
+      shorter run. If the run takes longer than about 8 minutes, it is split so that every
+      command stays under 10 minutes (`kit/process/phase-helpers.md`), for example by player
+      count through an environment variable (TE-08). Options: fewer matches.
+- **Where:** phase 07 Progress items; `harness/scenarios/settlements.yaml` (3).

@@ -1,6 +1,6 @@
 # Phase 07: Settlements, traditions, events and scoring
 
-Status: approved
+Status: in progress
 
 ## Goal
 
@@ -71,13 +71,219 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 Written by the helpers.
 
+- Q87.1: **hard to undo.** The saved format and the view change (settlements, lost levels,
+  domestications, traditions, spirit guidances, the turn's Easy going move and Birth hex, the
+  end of the match and its winners, every tribe's end points): `SAVE_SCHEMA_VERSION` rises to 6
+  and `PROTOCOL_VERSION` to 7, once, and rooms saved by phase 06 on the live site close
+  themselves on load. Options: a migration (AR-09 needs none before version 1). Shows up in
+  item 1.
+- Q87.2: a village or city of any tribe stops a build on or next to it; both [Human] of a build
+  must be untapped; upgrading has no placement rule; a fixed order of rejection checks. Options:
+  only the tribe's own village and city. Shows up in item 1.
+- Q87.3: HARNESS change: having both domestications is an end-of-game point (SC1.2), so the
+  scenario "Having both domestications raises the Influence count by 1 and scores 1 victory
+  point" now checks `end_points: 1`, not `victory_points: 1` (it was counted twice). Options:
+  score it at once and drop it from SC1.2. Shows up in `settlements.yaml`, item 3.
+- Q87.4: a lost level stays rebuildable until the tribe has a piece of that level again; a
+  rebuild needs the piece free and no part unlocked. Options: rebuildable after a new piece is
+  built. Shows up in item 1.
+- Q87.5: an attack on a settlement must say `take` or `destroy` (`invalid_choice` otherwise);
+  attack and conquest are paid together; `take` with the piece in use destroys; taking over
+  needs no part unlocked. Options: destroy by default. Shows up in item 6.
+- Q87.6: only the owner's units (and city) get a settlement's Food and Strength bonuses.
+  Options: anyone next to it. Shows up in item 2.
+- Q87.7: domestication does not tap the [Human]; a wrong extra type is `invalid_choice`; "costs 1
+  Production less" leaves -2 Action -2 Opportunity. Options: tap it. Shows up in item 3.
+- Q87.8: traditions and spirit guidance need no unlocking; Choose home terrain needs `at`; Free
+  exhaustion frees every Opportunity of an exhaustion, D7.28's extra included. Options: only the
+  first Opportunity. Shows up in items 4 and 10.2.
+- Q87.9: the event deck is reshuffled when a draw finds it empty, from all 24 cards except those
+  already drawn in that draw. Options: shuffle all 24 (a card could then lie in two spots).
+  Shows up in item 7.
+- Q87.10: Plenty on a Birth, Experimenting, Production, Influence, Strength or Action hex needs
+  the player's `choice`; a city's end-of-turn forage gets Food; Permanent Home's Birth lasts
+  through the end-of-turn steps. Options: no Plenty extra for the city. Shows up in items 8 and
+  10.1.
+- Q87.11: Easy going's free move is the first move of a [Human] onto or off such a hex, before
+  any tech's free move; no attack or escape enters an Inhospitable hex. Options: a tech's free
+  move first. Shows up in items 7 and 8.
+- Q87.12: only creating a [Human] (U5) scores, not training. Options: training scores too.
+  Shows up in item 9.
+- Q87.13: after the match every game action is `game_over`; winners are the highest total of
+  scored and end points, ties shared. Shows up in item 9.
+- Q87.14: the exit criterion's 300 matches run in `npm run harness:phase-end`, split if one run
+  would take over about 8 minutes. Options: fewer matches. Shows up in item 12.
+
 ## Waiting for the owner
 
-Written by the starter.
+Nothing: the phase needs no secret, account or setting from the owner.
 
 ## Progress
 
-Written by the starter.
+Written by the starter (2026-12-16). Weekly usage at start: 57 % (2026-12-16) (the coordinator
+passes it to `npm run phase-statistics` as `--usage-start 57` when the phase is done).
+
+For every builder: Q87 (`open-questions.md`) settles this phase's open points; read it first,
+and Q74 and Q60 for the conventions phases 05 and 06 set (costs, waiting choices, card intents,
+what is in effect). Rule ids are spec rules in `harness/spec/`; field, step and reason names are
+those of `harness/HARNESS.md` ("A tribe in `given`", `when`, Actions, Reason codes). The game
+driver and its files in `tools/harness/`, the check configs and the `package.json` scripts
+`check` runs are protected: each change goes under For the owner's approval with its reason
+(WF-04); the simulator in `tools/simulator/` is not. The driver does not yet read `given`
+`deck_in_play`, `event_deck` and tribe `settlements`, `lost_settlements`, `traditions`,
+`spirit_guidance`, `domesticated` (`GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`), nor
+the steps `build`, `upgrade`, `rebuild`, `domesticate`, `adopt_tradition`,
+`receive_spirit_guidance` (`GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`), nor `then`
+`game_over`, `winners`, `end_points` (`startGameSession.ts`, `tribesForThen.ts`); each item adds
+what its scenarios use. Every new intent gets its schema in `src/shared/` (AR-08), its place in
+`GameIntent` and `CLIENT_MESSAGE_SCHEMA`, and its step in the game driver; the main switches of
+`apply`, `intentOf` (`handleActionMessage.ts`), the driver's `actionFieldsOf` and the simulator's
+`describeIntent` are near the complexity limit, so the new intents get a group of their own, as
+`CARD_INTENT_TYPES` did (Q76). Every new reason code (`cannot_build_here`, `piece_in_use`,
+`game_over`) goes into `REASON_CODES` with a plain text in `REASON_TEXTS`. Existing code to
+extend, not duplicate: `Tribe`, `TribeView`, `TRIBE_VIEW_ENTRIES`, `TRIBE_SCHEMA` (server),
+`TRIBE_START`, `tribeFromGiven`, `tribeViewOf`, `sharedViewOf`, `viewFor`, `changeTribe`,
+`updateTribe`, `tapUnit`, `findOwnUnit`, `hexNeighbours`, `isHexConnectedTo`, `hexDistance`,
+`isUnlocked`, `influenceCountOf`, `upkeepLevelOf`, `foodLimitOf`, `resourceLimitOf`,
+`healthLimit` (a tribe field) and `gainHealth`, `forageHex`, `forageHexForTribe`, `forageEffectOf`,
+`gainHexEffect`, `huntOnHex`, `combatStrengthOf`, `CombatBonusUnits`, `attackUnit`,
+`resolveAttack`, `finishAttack`, `moveAttacker`, `escapeAttackedUnit`, `findEntryRejection`,
+`moveUnit`, `moveAllowanceOf`, `exhaustHex`, `EXHAUST_COST`, `recoverHex`, `RECOVER_COST`,
+`isInTradeRange`, `applyHealthAtZero`, `loseHealth`, `continueEndOfTurn`, `END_OF_TURN_STEPS`
+and `END_OF_TURN_STEP_NAMES` (T5.4 has its step `city_and_past_tense`; T5.7 needs a new step
+after feeding), `dealCards` (deals the events), `cardsFromGiven` (`eventsFromGiven`),
+`shuffled`, `techEffectsOf`, `techBonusOf`, `countBonusOf`, and the tech effects phase 06
+already reads for this phase (`TechEffect`: `settlement_birth_ability`, `free_settlement_moves`,
+`settlement_exhaust_cost`, `combat_bonus` "connected to settlement", `attack_experience`
+`isNearHomeTerrain`, the past effects `warrior_moved_to_home_terrain` and
+`leader_connected_to_settlement`, Q74.11). The client: `GameBoard`, `SelectedHexPanel`,
+`UnitActions`, `AttackChoices`, `TribeBoard`, `TribeHoldings`, `TribesPanel`, `TurnBar`,
+`BoardActions`, `GameStore`, `REASON_TEXTS`. The bots: `chooseRandomIntent`, `chooseUnitIntent`
+and the `*Intents.ts` files. The 14 scenarios of `actions.yaml` (A1.4) already pass; they are
+required from this phase and must stay green. Order: 1 to 12 as listed; 6 needs 4 (its
+scenarios give `traditions`), 7 needs 2 (a city), 10 needs 1 to 4. Small items (about one
+commit): 3 and 5, which one helper can take together; every other item is **large**.
+
+- [ ] **1 Building, upgrading and rebuilding settlements** (large). Covers ST1.1 to ST1.3, ST2.1
+  to ST2.5, ST5.1, TB4.3, TB7.1 and TB7.3 (the settlement, village and city parts), W4.3, A1.4
+  (build, upgrade, rebuild). Scenarios: `settlements.yaml` from "Two Human build a settlement on a
+  food hex and are both tapped" to "A city counts as a settlement and as a city" (18), the three
+  rebuilding scenarios from "A tribe rebuilds a lost village in a new place at a lower cost" to
+  "Only a level the tribe lost can be rebuilt", and "A hex with a settlement cannot be exhausted"
+  and "Another tribe's settlement hex cannot be exhausted either": 23. The tribe keeps
+  `settlements` (level and hex) and `lostSettlements` (Q87.4); new intents `build` (`at`,
+  `helper`), `upgrade` (`at`, `helper`), `rebuild` (`at`, `helper`, `level`); Q87.2 for the
+  checks. The Influence count and the upkeep level gain their settlement parts (a city counts as
+  a settlement and a city, not as a village, TB7.3). This is the first shape change: raise the
+  save and protocol versions to 6 and 7 (Q87.1) and update the server's saved-state schemas and
+  the view schema; later items keep the raised numbers.
+- [ ] **2 What settlements do** (large). Covers ST3.1 (Food bonus, no entry for other tribes),
+  ST3.2, ST3.3, ST3.4, ST3.5, T5.4 (the city's forage and the villages' craft), C1.2 (the
+  village's Strength), U4.4. Scenarios: `settlements.yaml` "A food hex connected to the tribe's
+  settlement gives 1 more Food", "A hex that is not a food hex gets no Food from the settlement",
+  "Another tribe's unit cannot move onto a settlement", "A village gives the tribe's units on
+  connected hexes 1 more Strength", "A village gives 1 craft at the end of its owner's turn", "A
+  city forages its own hex at the end of its owner's turn and still gives the village's craft",
+  "A unit on the tribe's city does not forage its hex", "A hex connected to 2 settlements gets the
+  Food bonus once": 8. Q87.6: the bonuses are the owner's. A city keeps the settlement's and the
+  village's effects (ST3.4), so it gives the craft too; a tribe with a village and a city gets 2
+  craft. The settlement's Strength for the unit on it (+1 per 2 Influence count) is item 6.
+- [ ] **3 Domestication** (small). Covers ST6.1 to ST6.4, TB4.3 and TB7.1 (domestication parts),
+  SC1.2 (both domestications, as an end point), A1.4 (domesticate). Scenarios: `settlements.yaml`
+  from "A Human on a Herds hex domesticates animals, which lowers the upkeep level by 3" to
+  "Domestication range 1 lets the Human stand on a neighbouring hex": 6. "Having both
+  domestications ..." checks `end_points: 1` (Q87.3), which needs the end points of item 9: give
+  `end_points` the domestication part now, or leave that scenario to item 9 and say so here. New
+  intent `domesticate` (`kind`, `unit`, `at`); Q87.7. "Domestication range +1 and domestication
+  costs 1 Production less" (card 81) is read since phase 06; give it its effect here.
+- [ ] **4 Traditions and home terrain** (large). Covers TD1.1, TD1.2, TB1.4, TB2.3, TB3.1, TB7.1
+  (traditions), TR1.3 (Trade range), W4.1 and W4.4 (Free exhaustion, Free recovery), M5.1 to
+  M5.3, A1.4 (adopt). Scenarios: `traditions.yaml` from "Adopting Better storage costs 1 Action
+  and 1 Influence, raises the Food limit by 3 and the upkeep level by 1" to "A unit attacked on
+  its tribe's home terrain has 1 more Strength": 17 ("A Human moving onto another land type gains
+  no Food" and "A unit attacked on its tribe's home terrain has 1 more Strength" already pass:
+  M5.3 is built since phase 05, Q66.2). The tribe keeps `traditions` (name to times); new intent
+  `adopt_tradition` (`tradition`, `at`); Q87.8. The home terrain field exists since phase 05
+  (`homeTerrain`); M5.2's +1 Food comes with each [Human] move onto it.
+- [ ] **5 Spirit guidance** (small). Covers TD2.1 to TD2.3, TB3.3, TB7.1 (spirit guidance), A1.4
+  (receive). Scenarios: `traditions.yaml` from "Receiving a spirit guidance costs 1 Action, 1
+  Influence and its price, and lowers the upkeep level by 1" to "A price in Health above the
+  tribe's Health cannot be paid": 6. The tribe keeps `spiritGuidance` (numbers); new intent
+  `receive_spirit_guidance` (`number`). A Health price that reaches 0 waits for `lose_unit`, as
+  TB3.3 does in the actions part (reuse `applyHealthAtZero`).
+- [ ] **6 Attacking, conquering and destroying a settlement** (large). Covers ST3.1 (the unit
+  on it), ST4.1, ST4.2, C4.1, C4.2, C2.3, C2.6, A1.4 (conquer or destroy). Scenarios:
+  `settlements.yaml` "The unit on a settlement has 1 more Strength for every 2 in the Influence
+  count" and from "A Warrior that beats the unit on a settlement takes the settlement over" to "A
+  conquered village stays a village": 8. The `attack` intent gains `settlement` (Q87.5); the
+  attack's cost check adds the conquest's (C4.1); an empty settlement defends with its own
+  bonuses (C4.2) and an attack on it needs no defending unit (the attacker enters, forages and is
+  tapped as in C2.6); the loser's level goes to `lostSettlements`. Needs item 4 (the scenarios
+  give `traditions: { More resources: 1 }`).
+- [ ] **7 Events: the winter draw and Inhospitable** (large). Covers E1.1 to E1.4, E2.1, T1.4,
+  T5.7 (Health), W1.6, M4.5. Scenarios: `events.yaml` from "At the start of a winter round the 3
+  event cards are discarded and the next 3 are drawn" to "At the end of the turn a player loses 2
+  Health for every unit on an Inhospitable hex": 8 ("A unit on an Inhospitable hex may leave it"
+  already passes). The draw happens when the last player's turn passes to a winter round (T5.10,
+  Q54.9); Q87.9 for the reshuffle (it needs the RNG in the end of the turn). The Inhospitable type
+  joins `findEntryRejection` (moves, attacks and escapes, Q87.11), forage, hunt and the city's
+  forage. T5.7 is a new end-of-turn step after feeding; a Health loss to 0 there follows T5.11.
+  The view shows only the event deck's count (V2.2). Needs item 2 (a city).
+- [ ] **8 Events: Easy going and Plenty** (large). Covers E1.5, E1.6, E1.2, E2.1, T5.7 (Food),
+  TR1.3, W1.2. Scenarios: `events.yaml` from "The first move of a Human onto an Easy going hex
+  costs no Action and leaves its move" to "An Empty event card has no effect": 10 (the last
+  already passes). Q87.10 for Plenty's choice (`forage` and `attack` carry `choice`), Q87.11 for
+  the free move (the tribe keeps whether its Easy going move is used this turn, cleared when its
+  turn passes, like `freeMovesUsed`).
+- [ ] **9 Victory points and the end of the match** (large). Covers SC1.1 to SC1.5, T6.1, T6.2,
+  D2.4, T5.10. Scenarios: `scoring.yaml` every scenario (14; 4 already pass: clearing marks and
+  box 10 score since phase 04). SC1.1's Idea point comes with every Idea received except the free
+  summer Idea and a lost one (find where Ideas are gained: `gainResource`, the D5.1 morning);
+  creating scores (Q87.12). `end_points` is computed (SC1.2), in every player's view for every
+  tribe (SC1.4). The match ends at the end of the round in which the age 6 deck became empty
+  (keep that it emptied, as a flag in the state); then `game_over` and `winners` (Q87.13). The
+  driver reads `given` `deck_in_play` and `then` `game_over`, `winners`.
+- [ ] **10.1 Settlement techs: foraging and abilities** (large). Covers D7.8, D7.17, D7.25, D7.2.
+  Scenarios: `settlement-techs.yaml` from "Settlement 1 Food gives 1 more Food when the
+  settlement's hex is foraged" to "Water Carrying can be used once per turn": 9. The ability
+  `use_ability` gains `at` for "turn settlement hex into Birth this turn" (Q79.1 left it for 07);
+  Q87.10 for how long the Birth lasts. Also give their effect to the other settlement texts read
+  since phase 06 that no scenario names: "Hexes connected to settlement +1 Strength", "Skill
+  connected to settlement +1 Skill", "Settlement connected to Mountain +1 Food", "Food connected
+  to settlement +1 Food" and its Master form, "Moving to and from settlement is free" (a free move
+  that uses nothing up), "Increase Action count by 1 once you have village" and its city form,
+  "When [Leader] was connected to settlement"; add unit tests where no scenario reaches them.
+- [ ] **10.2 Settlement techs: exhausting, every build and home terrain** (large). Covers D7.28,
+  D7.29, D7.30. Scenarios: `settlement-techs.yaml` from "Another tribe pays 1 Opportunity more to
+  exhaust a hex connected to a Home Culture settlement" to "Passage Rites gives nothing extra for
+  an attack by a unit away from the home terrain": 7 (the last already passes). "Every build"
+  counts builds, upgrades and rebuilds; its Action can be spent at once (D7.29). Also the home
+  terrain texts read since phase 06: "Skill connected to your home terrain +1 Skill", "Morale
+  connected to your home terrain +1 Morale", "When [Warrior] moved to your home terrain"; unit
+  tests where no scenario reaches them. Q87.8 for Free exhaustion and D7.28.
+- [ ] **11.1 The placeholder screen: settlements, domestication and events on the map**
+  (large). Settlements, villages and cities and domesticated hexes on the map (text or simple
+  marks; the art is phase 14), the build, upgrade, rebuild and domesticate controls on the
+  selected unit or hex, the attack's take or destroy choice, Plenty's choice on a forage, the
+  ability's settlement hex, and each event spot's effect shown on the hexes of its type (UI2.2's
+  outline as a placeholder). Browser tests by role and name (FE-10) for building and one event
+  effect; the screens at the three sizes stay usable (FE-05).
+- [ ] **11.2 The placeholder screen: traditions, spirit guidance, points and the end** (large).
+  A Traditions button and window with the traditions (times adopted and left, cost) and the 11
+  spirit guidances (price, received), the home terrain, every tribe's victory points and end
+  points as they stand (SC1.4), and an end-of-match message with the winners; after it the game
+  controls are gone. Browser test for adopting a tradition; the end of the match is covered by
+  component tests (a whole match is too long for a browser test).
+- [ ] **12 Bots, the simulator, the invariants and the budget** (large). The bots build,
+  upgrade, rebuild, domesticate, adopt traditions and receive spirit guidance, choose take or
+  destroy and Plenty's choice; the simulator plays matches to their end. Measure invariants
+  `one-piece-per-level`, `settlements-on-food-hexes`, `scored-points-never-drop`,
+  `game-ends-with-the-age-6-deck` (add them to `MEASURED_INVARIANTS`) and budget
+  `simulated-match-ends` (400 rounds). The exit criterion: 100 seeded matches each for 2, 3 and
+  4 players to their end in `npm run harness:phase-end` (Q87.14; `SIMULATION_COUNTS` has 40 per
+  player count and 200 rounds now); `npm run check` stays within its 5 minutes (budget
+  `check-time`). The simulator's tally (Q74.12) gains counts that show the new parts are played
+  (settlements built, traditions adopted, matches ended); a phase-end run fails when one is 0.
 
 ## Report
 
