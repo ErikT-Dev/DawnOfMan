@@ -711,6 +711,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
 | Builder 11.2 | 16 | 160,655 | 59 | done |
 | Builder 12 | 34 | 232,549 | 108 | partial (12.1 done) |
 | Builder 12.2 | 41 | 275,514 | 153 | partial |
+| Builder 12.2, rest (stopped at the usage limit, resumed) | not reported | 309,770 | not reported | partial |
 
 ## Report
 
