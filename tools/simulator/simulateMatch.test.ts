@@ -11,6 +11,7 @@ const OPTIONS = {
   players: 3,
   start: "everything_unlocked",
   maxSteps: 60,
+  maxRounds: Number.POSITIVE_INFINITY,
   acceptedActions: Number.POSITIVE_INFINITY,
   hostileShare: 0.3,
   shouldCheckInvariants: true,

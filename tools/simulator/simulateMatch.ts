@@ -146,6 +146,7 @@ export function simulateMatch(options: SimulationOptions): SimulatedMatch {
     findings.length === 0 &&
     run.memory.room.state.winners === null &&
     run.stepLog.length < options.maxSteps &&
+    run.memory.room.state.round - 1 <= options.maxRounds &&
     run.memory.actionCount < options.acceptedActions
   ) {
     findings = [...playStep(run, rng)];
@@ -162,6 +163,7 @@ export function simulateMatch(options: SimulationOptions): SimulatedMatch {
     failures: options.shouldCheckInvariants ? failures : [],
     steps: run.stepLog.length,
     roundsCompleted: run.memory.room.state.round - 1,
+    roundsPlayed: run.memory.room.state.round - (run.memory.room.state.winners === null ? 1 : 0),
     hasEnded: run.memory.room.state.winners !== null,
     accepted: run.memory.actionCount,
     rejected: run.rejected,

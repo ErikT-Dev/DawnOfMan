@@ -3256,4 +3256,25 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       seed and the log; the full load and replay from the seed runs once at each match's end.
       Options: the random bot with other weights (tried: no match ended in 20,000 steps); a
       full replay only every N actions (misses a step between checks).
+  29. **Matches to the end, their count and the bots that play them** (MP-08, Q87.14, budget
+      `simulated-match-ends`). Settled by the builder of item 12, third part (2026-12-16).
+      Matches played to the end: `npm run check` plays 1 match from the dealt start for each
+      player count (seed 1), `npm run harness:phase-end` 5 per player count (seeds 1 to 5),
+      with every invariant checked after every step and 20 % hostile steps. The budget is
+      measured as the most rounds any of them played; a match stops once it has completed the
+      budget's rounds without ending, and is named as a problem. This replaces the 300 matches
+      of Q87.14: even after the engine read each card text once (tech effects read once per
+      tribe view, cards and techs looked up, not searched), a checked match to the end costs
+      about 10 to 30 seconds (2 to 4 players), so 300 would take over an hour and a half.
+      The bots now plan 95 % of their steps (at 80 % the random steps ended about a fifth of
+      the turns early), never forage a hex whose Food cost would leave their units unfed (a
+      Birth forage at the Food limit starved a [Human], and a tribe with one [Human] can never
+      create another), forage any hex that gives Food or move toward land still face down when
+      they know no Food hex, and build, upgrade or rebuild once nothing is left to do with their
+      cards. Measured without checks over seeds 1 to 30: 2 players end in 210 to 900 rounds
+      (median about 350, about a quarter over 400), 3 players in 178 to 430, 4 players in 220
+      to 280. The long 2-player matches are those where both tribes lose a [Human] to hunger in
+      their first rounds, on maps with no Food near their start hexes. Options: 300 matches
+      split into about 15 commands; matches without per-step checks (the exit criterion asks for
+      them); a higher planned share or a different plan.
 - **Where:** phase 07 Progress items; `harness/scenarios/settlements.yaml` (3).

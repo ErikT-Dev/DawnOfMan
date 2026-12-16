@@ -6,6 +6,7 @@ export type SimulatedMatch = {
   readonly failures: ReadonlyArray<MatchFailure>;
   readonly steps: number;
   readonly roundsCompleted: number;
+  readonly roundsPlayed: number;
   readonly hasEnded: boolean;
   readonly accepted: number;
   readonly rejected: number;

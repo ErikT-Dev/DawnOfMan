@@ -261,6 +261,26 @@ Written by the helpers.
   `simulateMatch.test.ts`. Reason: the full replay after every action made a match to the end
   quadratic in its length; the tally must show the new parts are played. Options: replay in
   full only every N actions (weaker between them).
+- Item 12.2, matches to the end (Q87.29): `npm run check` plays 1 seeded match from the dealt
+  start to its end for each player count, `npm run harness:phase-end` 5 (15 in all, not the
+  exit criterion's 300), every invariant checked after every step; a match stops after the
+  budget's 400 rounds and is then a problem. Options: 300 matches split into about 15 commands
+  of 8 minutes; matches without the per-step checks (the exit criterion asks for them).
+  Shows up in the harness report and the phase's exit criterion.
+- Item 12.2, the bots (Q87.29): they plan 95 % of their steps (was 80 %), never forage a hex
+  whose Food cost leaves their units unfed, forage any hex that gives Food or head for land still
+  face down when no Food hex is known, and build, upgrade or rebuild when nothing is left to do
+  with their cards. Options: other shares (80 % cut a turn short with a random end of turn).
+  Shows up in the simulator only.
+- Item 12.2, protected files (WF-04): `tools/simulator/SIMULATION_COUNTS.ts`,
+  `SimulationOptions.ts` (`maxRounds`), `SimulatedMatch.ts` (`roundsPlayed`),
+  `simulateMatch.ts` (the round stop; no leak check in a run without checks), `runSimulation.ts`
+  and the new `playMatchesToEnd.ts` (the budget `simulated-match-ends`, a problem for a match
+  that does not end), `simulationReport.ts` (matches to the end, settlements, traditions),
+  `findLeaks.ts`, `findViewProblems.ts`, `findStepProblems.ts` (each view built once per step,
+  only seats whose version moved compared), `simulateMatch.test.ts`, `cardTally.test.ts`
+  (`maxRounds`). Reason: the item measures the budget, and the checks made a match to the end
+  too slow. Options: none.
 
 ## Waiting for the owner
 
@@ -650,6 +670,25 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   the cards are served, or the phase-end tally fails. (d) The 400-round budget is met by most
   but not all 2-player dealt matches (420 and 437 seen); the bots must get faster (Production)
   before 100 such matches can all end within it.
+  Partly done (2026-12-16), item 12.2 second part: (a) `runSimulation` plays matches from the
+  dealt start to their end (`playMatchesToEnd`: 1 per player count in `npm run check`, 5 in
+  `npm run harness:phase-end`, Q87.29), measures `simulated-match-ends` (seed 1: 242, 160 and
+  266 rounds), names a match that does not end within the budget's rounds as a problem, and
+  `simulationReport` shows the matches to the end, settlements built and traditions adopted.
+  (b) Speed: the engine reads every card text once and a tribe view its tech effects once; the
+  simulator's checks build views once per step. A checked 4-player match to the end fell from
+  39 to 31 seconds and an unchecked one from 13 to 6; `npm run check` takes 3.72 minutes. (c)
+  The bots build once their cards are served (5 settlements over 30 2-player matches to the
+  end), plan 95 % of their steps, keep their Food for feeding and explore for Food (Q87.29).
+  Left: (d) the 2-player budget. Seeds 3, 6 and 9 of the 2-player matches take 444, 554 and
+  496 rounds, so `npm run harness:phase-end` fails `simulated-match-ends` (and names them);
+  3 and 4 players meet it except rarely (one 3-player seed of 20 took 429). The long matches
+  are those where both tribes lose a [Human] to hunger in their first 3 to 7 rounds (start
+  hexes with no Food near them: scouting costs Food and Influence, and a tribe with one
+  [Human] can never create another). The next helper improves the bots' first rounds (for
+  example both [Human] heading for Food at once, keeping Influence and Food for scouting while
+  no Food is known, foraging Health when Health runs low) and measures with the matches
+  without checks first (about 3 to 6 seconds each), then runs `npm run harness:phase-end`.
 
 ### Finish
 

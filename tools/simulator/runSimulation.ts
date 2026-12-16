@@ -1,9 +1,11 @@
 import { PLAYER_COUNTS } from "../../src/rules/PLAYER_COUNTS.ts";
+import { readBudgetLimits } from "../harness/readBudgetLimits.ts";
 import { cardTallyShortfalls } from "./cardTallyShortfalls.ts";
 import { describeFailure } from "./describeFailure.ts";
 import { fastestSlowestAction } from "./fastestSlowestAction.ts";
 import { MEASURED_INVARIANTS } from "./MEASURED_INVARIANTS.ts";
 import type { PlayedMatch } from "./PlayedMatch.ts";
+import { playMatchesToEnd } from "./playMatchesToEnd.ts";
 import { SIMULATED_STARTS } from "./SIMULATED_STARTS.ts";
 import { SIMULATION_COUNTS } from "./SIMULATION_COUNTS.ts";
 import type { SimulationOptions } from "./SimulationOptions.ts";
@@ -16,6 +18,7 @@ const BYTES_PER_KB = 1024;
 const BYTES_PER_MB = 1024 * 1024;
 const INCOMING_MESSAGES_PER_REQUEST = 20;
 const HUNDREDTHS = 100;
+const MATCH_END_BUDGET = "simulated-match-ends";
 
 function roundedUp(value: number): number {
   return Math.ceil(value * HUNDREDTHS) / HUNDREDTHS;
@@ -36,6 +39,7 @@ function randomMatches(isPhaseEnd: boolean): ReadonlyArray<PlayedMatch> {
         players,
         start: SIMULATED_STARTS[index % SIMULATED_STARTS.length] ?? "dealt",
         maxSteps: SIMULATION_COUNTS.stepsPerMatch,
+        maxRounds: Number.POSITIVE_INFINITY,
         acceptedActions: Number.POSITIVE_INFINITY,
         hostileShare: SIMULATION_COUNTS.hostileShare,
         shouldCheckInvariants: true,
@@ -50,6 +54,7 @@ function sessionOptions(shouldCheckInvariants: boolean): SimulationOptions {
     players: SIMULATION_COUNTS.sessionPlayers,
     start: "dealt",
     maxSteps: SIMULATION_COUNTS.sessionAcceptedActions * 2,
+    maxRounds: Number.POSITIVE_INFINITY,
     acceptedActions: SIMULATION_COUNTS.sessionAcceptedActions,
     hostileShare: 0,
     shouldCheckInvariants,
@@ -86,6 +91,26 @@ function roundShortfalls(played: ReadonlyArray<PlayedMatch>): ReadonlyArray<stri
   });
 }
 
+function roundLimitOfMatchEnds(): number {
+  const limit = readBudgetLimits()[MATCH_END_BUDGET];
+  if (limit === undefined) {
+    throw new Error(`harness/budgets.yaml has no limit for ${MATCH_END_BUDGET}`);
+  }
+  return limit;
+}
+
+function unendedMatches(
+  toEnd: ReadonlyArray<PlayedMatch>,
+  roundLimit: number,
+): ReadonlyArray<string> {
+  return toEnd
+    .filter(({ match }) => !match.hasEnded)
+    .map(
+      ({ options }) =>
+        `the ${String(options.players)}-player match of seed ${String(options.seed)} did not end within ${String(roundLimit)} rounds`,
+    );
+}
+
 function sessionShortfall(session: PlayedMatch): ReadonlyArray<string> {
   return session.match.accepted < SIMULATION_COUNTS.sessionAcceptedActions
     ? [
@@ -97,7 +122,9 @@ function sessionShortfall(session: PlayedMatch): ReadonlyArray<string> {
 export function runSimulation(isPhaseEnd: boolean): SimulationResults {
   const session = play(sessionOptions(true));
   const matches = randomMatches(isPhaseEnd);
-  const played = [...matches, session];
+  const roundLimit = roundLimitOfMatchEnds();
+  const toEnd = playMatchesToEnd(isPhaseEnd, roundLimit);
+  const played = [...matches, ...toEnd, session];
   const timings = Array.from(
     { length: SIMULATION_COUNTS.timingRepeats },
     () => simulateMatch(sessionOptions(false)).actionMilliseconds,
@@ -122,6 +149,7 @@ export function runSimulation(isPhaseEnd: boolean): SimulationResults {
           highestOf(played, ({ match }) => match.largestStateRowBytes) / BYTES_PER_KB,
         ),
       },
+      { budget: MATCH_END_BUDGET, value: highestOf(toEnd, ({ match }) => match.roundsPlayed) },
       {
         budget: "saved-match-size",
         value: roundedUp(highestOf(played, ({ match }) => match.savedMatchBytes) / BYTES_PER_MB),
@@ -129,14 +157,15 @@ export function runSimulation(isPhaseEnd: boolean): SimulationResults {
     ],
     problems: [
       ...sessionShortfall(session),
+      ...unendedMatches(toEnd, roundLimit),
       ...(isPhaseEnd
         ? [
             ...roundShortfalls(matches),
-            ...tallyShortfalls(matches),
+            ...tallyShortfalls([...matches, ...toEnd]),
             ...cardTallyShortfalls(matches),
           ]
         : []),
     ],
-    reportSection: simulationReport(matches, session),
+    reportSection: simulationReport(matches, toEnd, session),
   };
 }

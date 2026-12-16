@@ -36,8 +36,16 @@ function cardTallyOf(matches: ReadonlyArray<PlayedMatch>): string {
   return `<p>Over all ${String(matches.length)} matches the bots took ${String(cardsTaken)} discovery cards, discovered ${String(techsDiscovered)} techs, completed ${String(cardsCompleted)} cards and mastered ${String(agesMastered)} ages, which unlocked ${String(partsUnlockedByAges)} parts; the next deck came into play ${String(decksIntoPlay)} times, tribes skipped an age ${String(agesSkipped)} times, and the highest age a tribe moved into was ${String(highestAge)}.</p>`;
 }
 
+function endTallyOf(toEnd: ReadonlyArray<PlayedMatch>, all: ReadonlyArray<PlayedMatch>): string {
+  const ended = toEnd.filter(({ match }) => match.hasEnded);
+  const mostRounds = Math.max(0, ...toEnd.map(({ match }) => match.roundsPlayed));
+  const { settlementsBuilt, traditionsAdopted } = totalTally(all);
+  return `<p>${String(ended.length)} of the ${String(toEnd.length)} matches played from the dealt start to their end ended, the longest after ${String(mostRounds)} rounds. Over all matches the bots built ${String(settlementsBuilt)} settlements and adopted ${String(traditionsAdopted)} traditions.</p>`;
+}
+
 export function simulationReport(
   matches: ReadonlyArray<PlayedMatch>,
+  toEnd: ReadonlyArray<PlayedMatch>,
   session: PlayedMatch,
 ): ReportSection {
   const byPlayers = [2, 3, 4].map((players) =>
@@ -46,8 +54,14 @@ export function simulationReport(
       matches.filter(({ options }) => options.players === players),
     ),
   );
+  const toEndRows = [2, 3, 4].map((players) =>
+    rowOf(
+      `${String(players)} players, played to the end`,
+      toEnd.filter(({ options }) => options.players === players),
+    ),
+  );
   return {
     title: "Simulator",
-    html: `<p>Seeded matches played through the room's message handling and its save, every measured invariant checked after every step.</p><table><thead><tr><th>Matches</th><th>Played</th><th>Steps</th><th>Rounds completed</th><th>Accepted</th><th>Rejected</th></tr></thead><tbody>${[...byPlayers, rowOf("A 4-player session for the budgets", [session])].join("")}</tbody></table>${unlockedTallyOf(matches)}${laterAgeTallyOf(matches)}${cardTallyOf(matches)}`,
+    html: `<p>Seeded matches played through the room's message handling and its save, every measured invariant checked after every step.</p><table><thead><tr><th>Matches</th><th>Played</th><th>Steps</th><th>Rounds completed</th><th>Accepted</th><th>Rejected</th></tr></thead><tbody>${[...byPlayers, ...toEndRows, rowOf("A 4-player session for the budgets", [session])].join("")}</tbody></table>${endTallyOf(toEnd, [...matches, ...toEnd])}${unlockedTallyOf(matches)}${laterAgeTallyOf(matches)}${cardTallyOf(matches)}`,
   };
 }
