@@ -570,6 +570,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
 | Builder 9 | 16 | 180,380 | 78 | done |
 | Builder 10.1 (stopped at the usage limit, resumed) | not reported | 188,545 | not reported | done |
 | Builder 10.2 | 11 | 148,026 | 75 | done |
+| Builder 11.1 | 25 | 244,606 | 112 | done |
 
 ## Report
 
