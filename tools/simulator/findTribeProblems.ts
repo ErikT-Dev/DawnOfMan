@@ -1,6 +1,7 @@
 import { CRAFT_PER_EXPERIENCE } from "../../src/rules/CRAFT_PER_EXPERIENCE.ts";
 import { EXPERIENCE_LIMIT } from "../../src/rules/EXPERIENCE_LIMIT.ts";
 import { foodLimitOf } from "../../src/rules/foodLimitOf.ts";
+import { healthLimitOf } from "../../src/rules/healthLimitOf.ts";
 import { resourceLimitOf } from "../../src/rules/resourceLimitOf.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
 import { resourcesHeldCount } from "../../src/rules/resourcesHeldCount.ts";
@@ -49,7 +50,7 @@ function trackProblems(state: GameState, tribe: Tribe): ReadonlyArray<InvariantF
       name: "Health",
       value: tribe.health,
       lowest: lowestHealth(state, tribe),
-      highest: tribe.healthLimit,
+      highest: healthLimitOf(tribe),
     },
     { name: "experience", value: tribe.experience, lowest: 0, highest: EXPERIENCE_LIMIT },
     { name: "craft", value: tribe.craft, lowest: 0, highest: CRAFT_PER_EXPERIENCE - 1 },

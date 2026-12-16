@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createMatch } from "../../src/rules/createMatch.ts";
 import { createStateFromGiven } from "../../src/rules/createStateFromGiven.ts";
+import { fullTraditionCounts } from "../../src/rules/fullTraditionCounts.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
 import type { Tribe } from "../../src/rules/Tribe.ts";
 import { findTribeProblems } from "./findTribeProblems.ts";
@@ -58,6 +59,15 @@ describe("the simulator's checks of the tribe's board", () => {
       "tracks-within-bounds: seat 1's experience is 11, outside 0 to 10",
       "tracks-within-bounds: seat 1's craft is 5, outside 0 to 4",
     ]);
+  });
+
+  it("count Healthier life in the Health limit", () => {
+    const healthier = withFirstTribe({
+      health: 9,
+      healthLimit: 8,
+      traditions: fullTraditionCounts({ "Healthier life": 1 }),
+    });
+    expect(problemsOf(healthier)).toEqual([]);
   });
 
   it("accept Health 0 only while that tribe chooses a unit to lose", () => {
