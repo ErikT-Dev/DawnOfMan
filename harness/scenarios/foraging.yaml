@@ -520,6 +520,7 @@
   covers: [W4.4]
   given:
     hexes: *recovering
+    event_deck: [Empty, Empty, Wetlands]
     tribes:
       "1": *recoverers
       "2": *exhausted
