@@ -314,6 +314,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
 | Job | Minutes | Tokens | Tool calls | Result |
 |---|---|---|---|---|
 | Starter | 8 | 207,906 | 58 | done |
+| Builder 1 | 15 | 199,096 | 78 | done |
 
 ## Report
 
