@@ -9,7 +9,7 @@ import { loseHealthOnInhospitableHexes } from "./loseHealthOnInhospitableHexes";
 import { pastTenseGainsOf } from "./pastTenseGainsOf";
 import { beginMorning } from "./beginMorning";
 import type { EndOfTurnStep } from "./EndOfTurnStep";
-import { FOOD_PER_UNIT } from "./FOOD_PER_UNIT";
+import { FOOD_PER_UNIT } from "../shared/FOOD_PER_UNIT";
 import type { GameState } from "./GameState";
 import { payFood } from "./payFood";
 import { payUpkeepPayment } from "./payUpkeepPayment";

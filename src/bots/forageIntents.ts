@@ -9,27 +9,48 @@ import { faceUpHexAt } from "./faceUpHexAt";
 import { isReadyToAct } from "./isReadyToAct";
 import { withPlentyChoice } from "./withPlentyChoice";
 
+const EXTRA_GAINS_ALLOWED = 1;
+
 type RoomForGains =
   { readonly isPossible: false } | { readonly isPossible: true; readonly makeRoom?: Resource };
 
 function canForage(hex: FaceUpHexView): boolean {
-  return hex.forage !== "None" && hex.exhaustedBy === null && !hex.isRecovered;
+  return (
+    hex.forage !== "None" &&
+    hex.exhaustedBy === null &&
+    !hex.isRecovered &&
+    !hex.eventSpots.includes("Inhospitable")
+  );
+}
+
+function heldAfterPaying(tribe: TribeView, hex: FaceUpHexView, resource: Resource): number {
+  return tribe.resources[resource] + Math.min(0, hex.effect[resource] ?? 0);
 }
 
 function roomForGains(tribe: TribeView, hex: FaceUpHexView): RoomForGains {
   const gained = RESOURCES.filter((resource) => (hex.effect[resource] ?? 0) > 0);
-  const held = RESOURCES.reduce((total, resource) => total + tribe.resources[resource], 0);
-  if (gained.length === 0 || held < tribe.resourceLimit) {
+  const gains = gained.reduce((total, resource) => total + (hex.effect[resource] ?? 0), 0);
+  const held = RESOURCES.reduce(
+    (total, resource) => total + heldAfterPaying(tribe, hex, resource),
+    0,
+  );
+  const excess = held + gains - tribe.resourceLimit;
+  if (gained.length === 0 || excess <= 0) {
     return { isPossible: true };
   }
   const makeRoom = RESOURCES.filter(
-    (resource) => tribe.resources[resource] > 0 && !gained.includes(resource),
+    (resource) =>
+      !gained.includes(resource) &&
+      heldAfterPaying(tribe, hex, resource) >= excess + EXTRA_GAINS_ALLOWED,
   ).reduce<Resource | undefined>(
     (most, resource) =>
       most === undefined || tribe.resources[resource] > tribe.resources[most] ? resource : most,
     undefined,
   );
-  return makeRoom === undefined ? { isPossible: false } : { isPossible: true, makeRoom };
+  if (makeRoom !== undefined) {
+    return { isPossible: true, makeRoom };
+  }
+  return { isPossible: excess < gains };
 }
 
 function forageAt(tribe: TribeView, hex: FaceUpHexView): ReadonlyArray<GameIntent> {
