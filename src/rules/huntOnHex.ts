@@ -8,6 +8,7 @@ import { gainFood } from "./gainFood";
 import { gainWhatFits } from "./gainWhatFits";
 import type { GameState } from "./GameState";
 import type { HuntAction } from "./HuntAction";
+import { hexForagedBy } from "./hexForagedBy";
 import { HUNT_COST } from "./HUNT_COST";
 import { huntingBonusGainsOf } from "./huntingBonusGainsOf";
 import { isConnectedToLeader } from "./isConnectedToLeader";
@@ -53,7 +54,8 @@ export function huntOnHex(state: GameState, action: HuntAction): Result<GameStat
   if (!found.ok) {
     return found;
   }
-  const hex = state.hexes.find((candidate) => candidate.at === action.at);
+  const mapHex = state.hexes.find((candidate) => candidate.at === action.at);
+  const hex = mapHex === undefined ? undefined : hexForagedBy(found.value.tribe, mapHex);
   if (hex !== undefined && isEventSpotHex(state.events, "Inhospitable", hex)) {
     return { ok: false, error: "cannot_hunt" };
   }

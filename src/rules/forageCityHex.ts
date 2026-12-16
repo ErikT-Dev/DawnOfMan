@@ -1,6 +1,7 @@
 import type { PlentyChoice } from "../shared/PlentyChoice";
 import { forageEffectOf } from "./forageEffectOf";
 import { gainWhatFits } from "./gainWhatFits";
+import { hexForagedBy } from "./hexForagedBy";
 import type { GameState } from "./GameState";
 import { isHexForageable } from "./isHexForageable";
 import { isPlentyChoiceHex } from "./isPlentyChoiceHex";
@@ -13,7 +14,8 @@ const CITY_PLENTY_CHOICE: PlentyChoice = "Food";
 
 export function forageCityHex(tribe: Tribe, state: Pick<GameState, "hexes" | "events">): Tribe {
   const city = tribe.settlements.find((settlement) => settlement.level === "city");
-  const hex = state.hexes.find((candidate) => candidate.at === city?.at);
+  const mapHex = state.hexes.find((candidate) => candidate.at === city?.at);
+  const hex = mapHex === undefined ? undefined : hexForagedBy(tribe, mapHex);
   if (hex === undefined || !isHexForageable(hex, state.events)) {
     return tribe;
   }

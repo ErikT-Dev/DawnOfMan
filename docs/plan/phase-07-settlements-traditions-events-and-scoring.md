@@ -198,6 +198,17 @@ Written by the helpers.
   (`createHarnessSetup.test.ts`) now uses `then` `records`, which no driver handles yet; the
   simulator's view check compares `winners` (`tools/simulator/findViewProblems.ts`). Reason: the
   scoring scenarios use them, and the view gained `winners`. Options: none.
+- Q87.23: "Settlement" in a tech is any of the tribe's own settlements; Permanent Home's
+  `use_ability` names the hex (`at`), which is Birth for that tribe until its turn passes, for
+  foraging (the city's too) and hunting (no food hex then), kept as `settlementBirthHex` in the
+  state and the view (within Q87.1's raised versions); Water Carrying needs a settlement;
+  Palisade's +1 Strength counts once, also for an empty settlement; Roads' free move uses the
+  unit's move but no tech free move, and the Easy going move goes first; "once you have
+  village" needs a village (a city is not one). Options: hunting left alone; a city counting
+  as a village. Shows up in item 10.1.
+- Item 10.1, protected files (WF-04): the game driver sends the step field `at` with
+  `use_ability` (`tools/harness/clientMessageForStep.ts`). Reason: the Permanent Home scenarios
+  use it. Options: none.
 
 ## Waiting for the owner
 
@@ -443,7 +454,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   null while playing); `TribeView` has `endPoints`. Every action after the end is `game_over`:
   the simulator (item 12) must stop a match when `winners` is set, and the screen (item 11.2)
   shows them. The driver reads `given` `deck_in_play` and `then` `game_over` and `winners`.
-- [ ] **10.1 Settlement techs: foraging and abilities** (large). Covers D7.8, D7.17, D7.25, D7.2.
+- [x] **10.1 Settlement techs: foraging and abilities** (large). Covers D7.8, D7.17, D7.25, D7.2.
   Scenarios: `settlement-techs.yaml` from "Settlement 1 Food gives 1 more Food when the
   settlement's hex is foraged" to "Water Carrying can be used once per turn": 9. The ability
   `use_ability` gains `at` for "turn settlement hex into Birth this turn" (Q79.1 left it for 07);
@@ -453,6 +464,22 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   to settlement +1 Food" and its Master form, "Moving to and from settlement is free" (a free move
   that uses nothing up), "Increase Action count by 1 once you have village" and its city form,
   "When [Leader] was connected to settlement"; add unit tests where no scenario reaches them.
+  Done (2026-12-16): all 9 scenarios pass, with unit tests in `settlementTechs.test.ts` for
+  the texts no scenario names. `hexMatches` matches "settlement" (the tribe's own, any level),
+  so every "Settlement ..." and "... connected to settlement" forage bonus works through
+  `techForageGainsOf`; Palisade's Strength is in `settlementBonusesOf` (so both
+  `combatStrengthOf` and the empty settlement's defence); Roads is in `moveUnit`
+  (`allowanceOf`); the village and city count conditions in `countBonusOf`; the [Leader] past
+  effect in `pastTenseGainsOf`. Permanent Home is `turnSettlementHexIntoBirth`, and
+  `hexForagedBy` turns the hex into Birth for the forage, the city's forage and the hunt.
+  Water Carrying needs a settlement in `payForAbility` and `abilityViewsOf`. Differs from the
+  phase file: nothing; the details are Q87.23.
+  For later items: `use_ability` takes `at`; `Tribe` and `TribeView` have `settlementBirthHex`
+  (`HexKey | null`). Permanent Home has no `AbilityView` yet (`abilityViewsOf` shows none for
+  `settlement_birth_ability`): item 11.1 adds a view kind and the screen's choice of the
+  settlement hex, and item 12 lets the bots use it. Water Carrying now shows as an `ability`
+  with `usesLeft` 0 while the tribe has no settlement. The driver sends `at` with
+  `use_ability`.
 - [ ] **10.2 Settlement techs: exhausting, every build and home terrain** (large). Covers D7.28,
   D7.29, D7.30. Scenarios: `settlement-techs.yaml` from "Another tribe pays 1 Opportunity more to
   exhaust a hex connected to a Home Culture settlement" to "Passage Rites gives nothing extra for

@@ -75,6 +75,7 @@ export function sampleTribe(
     tradedWith: [],
     abilitiesUsed: [],
     isEasyGoingMoveUsed: false,
+    settlementBirthHex: null,
     purchases: [],
     abilities: [],
     tradeResources: [],

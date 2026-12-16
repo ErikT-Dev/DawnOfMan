@@ -4,6 +4,7 @@ import type { TraditionCounts } from "./TraditionCounts";
 import type { SpiritGuidance } from "./SpiritGuidance";
 import type { ExperienceBox } from "./ExperienceBox";
 import type { HeldCard } from "./HeldCard";
+import type { HexKey } from "./HexKey";
 import type { LandType } from "./LandType";
 import type { LockedPart } from "./LockedPart";
 import type { MasterTarget } from "./MasterTarget";
@@ -56,6 +57,7 @@ export type TribeView = {
   readonly tradedWith: ReadonlyArray<Seat>;
   readonly abilitiesUsed: ReadonlyArray<string>;
   readonly isEasyGoingMoveUsed: boolean;
+  readonly settlementBirthHex: HexKey | null;
   readonly purchases: ReadonlyArray<string>;
   readonly abilities: ReadonlyArray<AbilityView>;
   readonly tradeResources: ReadonlyArray<Resource>;

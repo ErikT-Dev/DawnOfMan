@@ -1,10 +1,12 @@
 import type { HexEffect } from "../shared/HexEffect";
 import type { HexKey } from "../shared/HexKey";
+import { SETTLEMENT_LEVELS } from "../shared/SETTLEMENT_LEVELS";
 import { UNIT_KINDS } from "../shared/UNIT_KINDS";
 import type { UnitKind } from "../shared/UnitKind";
 import { hexDistance } from "./hexDistance";
 import type { HexMatch } from "./HexMatch";
 import { hexMatches } from "./hexMatches";
+import { isConnectedToSettlement } from "./isConnectedToSettlement";
 import type { MapHex } from "./MapHex";
 import type { PastTrigger } from "./PastTrigger";
 import { techEffectsOf } from "./techEffectsOf";
@@ -72,7 +74,11 @@ function timesTriggered(tribe: Tribe, hexes: ReadonlyArray<MapHex>, trigger: Pas
     case "leader_connected_to_unit":
       return hasConnectedUnits(tribe, "Leader", UNIT_KINDS, 1) ? 1 : 0;
     case "leader_connected_to_settlement":
-      return 0;
+      return tribe.units.some(
+        (unit) => unit.kind === "Leader" && isConnectedToSettlement(tribe, unit.at, SETTLEMENT_LEVELS),
+      )
+        ? 1
+        : 0;
     case "hunted":
       return tribe.turnHunts;
   }

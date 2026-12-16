@@ -9,6 +9,7 @@ import type { ForageChoices } from "./ForageChoices";
 import { forageEffectOf } from "./forageEffectOf";
 import { gainHexEffects } from "./gainHexEffects";
 import type { GameState } from "./GameState";
+import { hexForagedBy } from "./hexForagedBy";
 import { isHexForageable } from "./isHexForageable";
 import { payHexCost } from "./payHexCost";
 import { plentyGainOf } from "./plentyGainOf";
@@ -34,7 +35,10 @@ export function forageHexForTribe(
   at: HexKey,
   choices: ForageChoices,
 ): Result<GameState, ReasonCode> {
-  const hex = state.hexes.find((candidate) => candidate.at === at);
+  const mapHex = state.hexes.find((candidate) => candidate.at === at);
+  const foraging = state.tribes.find((tribe) => tribe.seat === seat);
+  const hex =
+    mapHex === undefined || foraging === undefined ? undefined : hexForagedBy(foraging, mapHex);
   if (hex === undefined || !isHexForageable(hex, state.events)) {
     return { ok: false, error: "cannot_forage" };
   }

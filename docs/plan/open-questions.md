@@ -3139,4 +3139,25 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       `winners` (null while the match goes on); the view's tribes hold `endPoints`, within
       Q87.1's raised versions. Options: a flag set when the deck empties (the phase file's
       note); the Strength in effect; a point for every 4 upgrades.
+  23. **Settlement techs: foraging and abilities** (D7.8, D7.17, D7.20, D7.21, D7.23, D7.25).
+      Settled by the builder of item 10.1 (2026-12-16). "Settlement" in a tech matches a hex
+      with one of the tribe's own settlements of any level (D7.8, Q87.6). Permanent Home:
+      `use_ability` gains `at`, checked in this order: the tech in effect, `at` given to any other
+      ability (`invalid_choice`), `limit_reached`, then no `at` or no settlement of the tribe on
+      it (`invalid_choice`). The tribe keeps the hex (`settlementBirthHex`, shown in the view,
+      cleared when its turn passes, within Q87.1's raised versions). For that tribe the hex is a
+      Birth hex with Birth's printed effect (+1 Birth -6 Food -2 Health) in every forage, its
+      units' and its city's at the end of the turn, and in hunting (it is then no food hex);
+      "Settlement +X" still applies there, the settlement's Food bonus (food hexes only) does
+      not. Water Carrying needs one settlement of any level (`invalid_choice` without one; the
+      view shows it with no use left). "Hexes connected to settlement +1 Strength" counts once
+      for the tribe's unit on or next to any of its settlements and for its empty settlement
+      that defends (C4.2). "Moving to and from settlement is free" is any unit's move onto or
+      off a hex with the tribe's settlement: no Action, the unit's move is used, no tech free
+      move is used, also for a second move; when the move is also the Easy going move, the Easy
+      going move is the one used (Q87.11). "Once you have village" needs a village piece (a city
+      is not a village, TB7.3); "once you have city" a city. "When [Leader] was connected to
+      settlement" counts the [Leader] on or next to any of the tribe's settlements at the end of
+      the turn. Options: hunting on the Birth hex left as Food; a city counting as a village;
+      the settlement move using a tech's free move.
 - **Where:** phase 07 Progress items; `harness/scenarios/settlements.yaml` (3).

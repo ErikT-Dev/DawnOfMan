@@ -9,6 +9,7 @@ import { isEventSpotHex } from "./isEventSpotHex";
 import type { MoveAction } from "./MoveAction";
 import type { MoveAllowance } from "./MoveAllowance";
 import { moveAllowanceOf } from "./moveAllowanceOf";
+import { techEffectsOf } from "./techEffectsOf";
 import { TRADITION_EFFECTS } from "./TRADITION_EFFECTS";
 import type { Tribe } from "./Tribe";
 import type { Unit } from "./Unit";
@@ -33,7 +34,7 @@ function findMoveRejection(
   return tribe.action < allowance.action ? "cannot_pay" : undefined;
 }
 
-const EASY_GOING_ALLOWANCE: MoveAllowance = { action: 0, isFreeMove: false };
+const UNCOUNTED_FREE_ALLOWANCE: MoveAllowance = { action: 0, isFreeMove: false };
 
 function isEasyGoingMove(state: GameState, tribe: Tribe, unit: Unit, move: MoveAction): boolean {
   return (
@@ -45,6 +46,27 @@ function isEasyGoingMove(state: GameState, tribe: Tribe, unit: Unit, move: MoveA
         isEventSpotHex(state.events, "Easy going", hex),
     )
   );
+}
+
+function isSettlementMove(tribe: Tribe, move: MoveAction): boolean {
+  return (
+    techEffectsOf(tribe).some((effect) => effect.kind === "free_settlement_moves") &&
+    tribe.settlements.some((settlement) => settlement.at === move.from || settlement.at === move.to)
+  );
+}
+
+function allowanceOf(
+  state: GameState,
+  tribe: Tribe,
+  unit: Unit,
+  move: MoveAction,
+): MoveAllowance | undefined {
+  const ownAllowance = moveAllowanceOf(tribe, unit);
+  if (ownAllowance === undefined) {
+    return undefined;
+  }
+  const isFree = isEasyGoingMove(state, tribe, unit, move) || isSettlementMove(tribe, move);
+  return isFree ? UNCOUNTED_FREE_ALLOWANCE : ownAllowance;
 }
 
 function movedTribe(
@@ -84,9 +106,8 @@ export function moveUnit(state: GameState, move: MoveAction): Result<GameState, 
     return acting;
   }
   const { tribe, unit } = acting.value;
-  const ownAllowance = moveAllowanceOf(tribe, unit);
-  const isEasyGoing = ownAllowance !== undefined && isEasyGoingMove(state, tribe, unit, move);
-  const allowance = isEasyGoing ? EASY_GOING_ALLOWANCE : ownAllowance;
+  const allowance = allowanceOf(state, tribe, unit, move);
+  const isEasyGoing = allowance !== undefined && isEasyGoingMove(state, tribe, unit, move);
   const rejection = findMoveRejection(state, move, tribe, allowance);
   if (rejection !== undefined || allowance === undefined) {
     return { ok: false, error: rejection ?? "no_move_left" };

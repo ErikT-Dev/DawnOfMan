@@ -56,6 +56,7 @@ export function tribeFromGiven(start: Tribe, givenTribe: GivenTribe, isMapGiven:
     cards,
     complete: completeCards,
     purchases: start.purchases,
+    settlements: given.settlements ?? start.settlements,
   });
   const strength = given.strength ?? start.strength;
   return {

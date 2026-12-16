@@ -77,6 +77,7 @@ function cardIntentOf(
         type: "use_ability",
         tech: message.tech,
         ...(message.unit === undefined ? {} : { unit: message.unit }),
+        ...(message.at === undefined ? {} : { at: message.at }),
         ...chosenWith(message.choice),
         ...madeRoomWith(message.makeRoom),
       };

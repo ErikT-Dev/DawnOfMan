@@ -78,6 +78,7 @@ export const TRIBE_VIEW_ENTRIES = {
   tradedWith: v.array(v.picklist(SEATS)),
   abilitiesUsed: v.array(v.string()),
   isEasyGoingMoveUsed: v.boolean(),
+  settlementBirthHex: v.nullable(HEX_KEY_SCHEMA),
   purchases: v.array(v.string()),
   abilities: v.array(ABILITY_VIEW_SCHEMA),
   tradeResources: v.array(v.picklist(RESOURCES)),

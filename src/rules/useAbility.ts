@@ -7,12 +7,14 @@ import { drawDiscoveryCard } from "./drawDiscoveryCard";
 import type { GameState } from "./GameState";
 import { payForAbility } from "./payForAbility";
 import { tapUnitForAbility } from "./tapUnitForAbility";
+import { turnSettlementHexIntoBirth } from "./turnSettlementHexIntoBirth";
 import type { UseAbilityAction } from "./UseAbilityAction";
 
 function abilityUsed(state: GameState, action: UseAbilityAction): Result<GameState, ReasonCode> {
   const tribe = state.tribes.find((candidate) => candidate.seat === action.by);
   const ability = tribe === undefined ? undefined : abilityOfTech(tribe, action.tech);
-  if (ability === undefined) {
+  const isAtMisplaced = action.at !== undefined && ability?.kind !== "settlement_birth_ability";
+  if (ability === undefined || isAtMisplaced) {
     return { ok: false, error: "invalid_choice" };
   }
   switch (ability.kind) {
@@ -23,11 +25,14 @@ function abilityUsed(state: GameState, action: UseAbilityAction): Result<GameSta
     case "draw_card":
       return drawDiscoveryCard(state, ability, action);
     case "settlement_birth_ability":
-      return { ok: false, error: "invalid_choice" };
+      return changeTribe(state, action.by, (using) => turnSettlementHexIntoBirth(using, action));
   }
 }
 
-export function useAbility(state: GameState, action: UseAbilityAction): Result<GameState, ReasonCode> {
+export function useAbility(
+  state: GameState,
+  action: UseAbilityAction,
+): Result<GameState, ReasonCode> {
   const used = abilityUsed(state, action);
   return used.ok ? { ok: true, value: applyHealthAtZero(used.value, action.by) } : used;
 }

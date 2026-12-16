@@ -66,7 +66,13 @@ function cardFieldsOf(step: GameStep, action: CardIntentType): Readonly<Record<s
     case "discover":
       return { techs: step.techs, choices: step.choices };
     case "use_ability":
-      return { tech: step.tech, unit: step.unit, choice: step.choice, makeRoom: step.make_room };
+      return {
+        tech: step.tech,
+        unit: step.unit,
+        at: step.at,
+        choice: step.choice,
+        makeRoom: step.make_room,
+      };
     case "pay":
       return { tech: step.tech };
     case "choose_later":

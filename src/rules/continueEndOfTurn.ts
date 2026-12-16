@@ -85,6 +85,7 @@ function passTurn(state: GameState): GameState {
             turnHunts: 0,
             freeMovesUsed: 0,
             isEasyGoingMoveUsed: false,
+            settlementBirthHex: null,
           }
         : tribe,
     ),
