@@ -7,7 +7,7 @@ import { forageIntents } from "./forageIntents";
 import { movesTowardForage } from "./movesTowardForage";
 import { movesTowardUnexplored } from "./movesTowardUnexplored";
 import { pickOne } from "./pickOne";
-import { scoutIntents } from "./scoutIntents";
+import { scoutsForFood } from "./scoutsForFood";
 
 function foragesOfType(
   view: PlayerView,
@@ -37,7 +37,7 @@ export function forageForNeed(
   return (
     pickOne(foragesOfType(view, tribe, need), random) ??
     pickOne(movesTowardForage(view, tribe, need), random) ??
-    pickOne(scoutIntents(view, tribe), random) ??
+    pickOne(scoutsForFood(view, tribe), random) ??
     pickOne(tribe.food < tribe.foodLimit ? foragesGivingFood(view, tribe) : [], random) ??
     pickOne(need === "Food" ? movesTowardUnexplored(view, tribe) : [], random)
   );

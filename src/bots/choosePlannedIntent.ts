@@ -2,19 +2,22 @@ import { cardTechsOf } from "../shared/cardTechsOf";
 import type { GameIntent } from "../shared/GameIntent";
 import type { PlayerView } from "../shared/PlayerView";
 import type { TribeView } from "../shared/TribeView";
+import { abilityForNeed } from "./abilityForNeed";
 import { createIntents } from "./createIntents";
 import { discoverIntents } from "./discoverIntents";
 import { experienceIntent } from "./experienceIntent";
+import { exploreForFood } from "./exploreForFood";
 import { fewestMasteringsChoices } from "./fewestMasteringsChoices";
 import { forageForNeed } from "./forageForNeed";
 import { freeNeighbours } from "./freeNeighbours";
 import { isInhospitableHex } from "./isInhospitableHex";
-import { isShortOfFood } from "./isShortOfFood";
+import { isHungry } from "./isHungry";
 import { masteringsNeededFor } from "./masteringsNeededFor";
 import { masterIntents } from "./masterIntents";
 import { movableUnits } from "./movableUnits";
 import { neededForage } from "./neededForage";
 import { pickOne } from "./pickOne";
+import { scoutIntents } from "./scoutIntents";
 import { settlementIntents } from "./settlementIntents";
 import { takeCardIntents } from "./takeCardIntents";
 import { withDiscoverChoices } from "./withDiscoverChoices";
@@ -31,6 +34,15 @@ function movesOffInhospitableHexes(view: PlayerView, tribe: TribeView): Readonly
         to,
       })),
     );
+}
+
+function scoutsOffInhospitableHexes(view: PlayerView, tribe: TribeView): ReadonlyArray<GameIntent> {
+  return scoutIntents(view, tribe).filter(
+    (intent) =>
+      intent.type === "scout" &&
+      intent.moveTo !== undefined &&
+      isInhospitableHex(view, intent.unit),
+  );
 }
 
 function isOnOneCard(tribe: TribeView, techs: ReadonlyArray<string>): boolean {
@@ -97,16 +109,19 @@ export function choosePlannedIntent(
   tribe: TribeView,
   random: () => number,
 ): GameIntent | undefined {
-  const feeding = isShortOfFood(tribe) ? forageForNeed(view, tribe, "Food", random) : undefined;
+  const feeding = isHungry(tribe) ? forageForNeed(view, tribe, "Food", random) : undefined;
   return (
     pickOne(movesOffInhospitableHexes(view, tribe), random) ??
+    pickOne(scoutsOffInhospitableHexes(view, tribe), random) ??
     feeding ??
+    pickOne(exploreForFood(view, tribe), random) ??
     cardIntent(view, tribe, random) ??
     pickOne(settlementIntents(view, tribe), random) ??
     pickOne(
       tribe.resources.Birth >= tribe.units.length ? createIntents(view, tribe) : [],
       random,
     ) ??
-    forageForNeed(view, tribe, neededForage(tribe), random)
+    forageForNeed(view, tribe, neededForage(tribe), random) ??
+    pickOne(abilityForNeed(view, tribe, neededForage(tribe)), random)
   );
 }

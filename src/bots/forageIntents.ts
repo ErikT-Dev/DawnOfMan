@@ -1,16 +1,17 @@
 import type { FaceUpHexView } from "../shared/FaceUpHexView";
 import type { GameIntent } from "../shared/GameIntent";
+import { HEX_EFFECT_NAMES } from "../shared/HEX_EFFECT_NAMES";
+import type { HexEffect } from "../shared/HexEffect";
 import type { PlayerView } from "../shared/PlayerView";
 import type { Resource } from "../shared/Resource";
 import { RESOURCES } from "../shared/RESOURCES";
 import type { TribeView } from "../shared/TribeView";
 import { canPayKeepingHealth } from "./canPayKeepingHealth";
 import { faceUpHexAt } from "./faceUpHexAt";
+import { forageBonusesOf } from "./forageBonusesOf";
 import { isReadyToAct } from "./isReadyToAct";
 import { isShortOfFood } from "./isShortOfFood";
 import { withPlentyChoice } from "./withPlentyChoice";
-
-const EXTRA_GAINS_ALLOWED = 1;
 
 type RoomForGains =
   { readonly isPossible: false } | { readonly isPossible: true; readonly makeRoom?: Resource };
@@ -40,9 +41,7 @@ function roomForGains(tribe: TribeView, hex: FaceUpHexView): RoomForGains {
     return { isPossible: true };
   }
   const makeRoom = RESOURCES.filter(
-    (resource) =>
-      !gained.includes(resource) &&
-      heldAfterPaying(tribe, hex, resource) >= excess + EXTRA_GAINS_ALLOWED,
+    (resource) => !gained.includes(resource) && heldAfterPaying(tribe, hex, resource) >= excess,
   ).reduce<Resource | undefined>(
     (most, resource) =>
       most === undefined || tribe.resources[resource] > tribe.resources[most] ? resource : most,
@@ -59,6 +58,17 @@ function keepsFoodForFeeding(tribe: TribeView, hex: FaceUpHexView): boolean {
   return foodCost === 0 || !isShortOfFood({ ...tribe, food: tribe.food + foodCost });
 }
 
+function withBonuses(tribe: TribeView, hex: FaceUpHexView): FaceUpHexView {
+  const effect = forageBonusesOf(tribe, hex).reduce<HexEffect>(
+    (total, bonus) =>
+      Object.fromEntries(
+        HEX_EFFECT_NAMES.map((name) => [name, (total[name] ?? 0) + (bonus[name] ?? 0)]),
+      ),
+    hex.effect,
+  );
+  return { ...hex, effect };
+}
+
 function forageAt(tribe: TribeView, hex: FaceUpHexView): ReadonlyArray<GameIntent> {
   if (
     !canForage(hex) ||
@@ -67,7 +77,7 @@ function forageAt(tribe: TribeView, hex: FaceUpHexView): ReadonlyArray<GameInten
   ) {
     return [];
   }
-  const room = roomForGains(tribe, hex);
+  const room = roomForGains(tribe, withBonuses(tribe, hex));
   if (!room.isPossible) {
     return [];
   }

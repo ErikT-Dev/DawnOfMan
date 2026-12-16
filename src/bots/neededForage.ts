@@ -1,7 +1,7 @@
 import { FOOD_PER_UNIT } from "../shared/FOOD_PER_UNIT";
 import type { ForageType } from "../shared/ForageType";
 import type { TribeView } from "../shared/TribeView";
-import { isShortOfFood } from "./isShortOfFood";
+import { isHungry } from "./isHungry";
 
 const PRODUCTION_KEPT = 2;
 const PRODUCTION_FORAGE_NEEDS = 2;
@@ -30,7 +30,7 @@ function wantsBirth(tribe: TribeView): boolean {
 }
 
 export function neededForage(tribe: TribeView): ForageType {
-  if (isShortOfFood(tribe)) {
+  if (isHungry(tribe)) {
     return "Food";
   }
   if (tribe.health <= HEALTH_LOW) {
