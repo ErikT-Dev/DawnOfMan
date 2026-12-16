@@ -6,7 +6,9 @@ import type { SettlementLevel } from "../shared/SettlementLevel";
 import { applyHealthAtZero } from "./applyHealthAtZero";
 import { BUILD_COST } from "./BUILD_COST";
 import { changeTribe } from "./changeTribe";
+import { eventGainsOf } from "./eventGainsOf";
 import { findOwnUnit } from "./findOwnUnit";
+import { gainAbilityGain } from "./gainAbilityGain";
 import type { GameState } from "./GameState";
 import { hexDistance } from "./hexDistance";
 import { isUnlocked } from "./isUnlocked";
@@ -119,6 +121,13 @@ function withSettlement(tribe: Tribe, action: SettlementAction, level: Settlemen
   return tapUnit(tapUnit(built, action.at), action.helper);
 }
 
+function gainBuildBonuses(tribe: Tribe): Tribe {
+  return eventGainsOf(tribe, "build").reduce((gained, gain) => {
+    const withGain = gainAbilityGain(gained, gain, undefined);
+    return withGain.ok ? withGain.value : gained;
+  }, tribe);
+}
+
 function builtTribe(
   state: GameState,
   tribe: Tribe,
@@ -130,7 +139,7 @@ function builtTribe(
     return { ok: false, error: rejection ?? "cannot_build_here" };
   }
   const paid = payHexCost(tribe, action.type === "rebuild" ? REBUILD_COST : BUILD_COST);
-  return paid.ok ? { ok: true, value: withSettlement(paid.value, action, level) } : paid;
+  return paid.ok ? { ok: true, value: gainBuildBonuses(withSettlement(paid.value, action, level)) } : paid;
 }
 
 export function buildSettlement(

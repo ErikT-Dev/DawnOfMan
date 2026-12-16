@@ -3160,4 +3160,18 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       settlement" counts the [Leader] on or next to any of the tribe's settlements at the end of
       the turn. Options: hunting on the Birth hex left as Food; a city counting as a village;
       the settlement move using a tech's free move.
+  24. **Settlement techs: exhausting, every build and home terrain** (D7.28, D7.29, D7.30).
+      Settled by the builder of item 10.2 (2026-12-16). D7.28's extra is added once for every
+      other tribe that has the tech and one of its settlements of any level on or next to the
+      hex; the tribe's own settlements add nothing, and Free exhaustion or "Hex exhaustion costs
+      0 Opportunity" makes the extra free too (Q87.8). "Every build" gives its gains after the
+      build, upgrade or rebuild is paid; its Action is added to the Actions left in the turn (as
+      "Attack +X" does), so it can be spent at once, and a resource that does not fit is lost
+      with the rest of the gain. D7.30's unit is the attacking unit on the hex it attacked from:
+      that hex, or a hex next to it, is of the tribe's home terrain; where the unit ends the
+      attack does not count. "Skill connected to your home terrain +1 Skill" and "Morale
+      connected to your home terrain +1 Morale" add to a forage of a hex of that forage type on
+      or next to a hex of the home terrain, as every "connected to" forage bonus does. Options:
+      D7.30 counting the hex attacked (the unit ends there); "Every build" raising the Action
+      count instead.
 - **Where:** phase 07 Progress items; `harness/scenarios/settlements.yaml` (3).

@@ -209,6 +209,11 @@ Written by the helpers.
 - Item 10.1, protected files (WF-04): the game driver sends the step field `at` with
   `use_ability` (`tools/harness/clientMessageForStep.ts`). Reason: the Permanent Home scenarios
   use it. Options: none.
+- Q87.24: Home Culture's extra Opportunity comes once from every other tribe with the tech
+  whose settlement is on or next to the hex, and Free exhaustion makes it free too; "Every
+  build" gives its Action to spend at once, also for an upgrade or a rebuild; Passage Rites
+  counts the hex the unit attacked from (on or next to the home terrain). Options: the hex
+  attacked; "Every build" raising the Action count. Shows up in item 10.2.
 
 ## Waiting for the owner
 
@@ -480,7 +485,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   settlement hex, and item 12 lets the bots use it. Water Carrying now shows as an `ability`
   with `usesLeft` 0 while the tribe has no settlement. The driver sends `at` with
   `use_ability`.
-- [ ] **10.2 Settlement techs: exhausting, every build and home terrain** (large). Covers D7.28,
+- [x] **10.2 Settlement techs: exhausting, every build and home terrain** (large). Covers D7.28,
   D7.29, D7.30. Scenarios: `settlement-techs.yaml` from "Another tribe pays 1 Opportunity more to
   exhaust a hex connected to a Home Culture settlement" to "Passage Rites gives nothing extra for
   an attack by a unit away from the home terrain": 7 (the last already passes). "Every build"
@@ -488,6 +493,15 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   terrain texts read since phase 06: "Skill connected to your home terrain +1 Skill", "Morale
   connected to your home terrain +1 Morale", "When [Warrior] moved to your home terrain"; unit
   tests where no scenario reaches them. Q87.8 for Free exhaustion and D7.28.
+  Done (2026-12-16): all 7 scenarios pass, with unit tests in
+  `exhaustBuildAndHomeTerrainTechs.test.ts`. D7.28's extra is in `exhaustHex` (skipped by Free
+  exhaustion like the rest of the cost); "Every build" is `gainBuildBonuses` in
+  `buildSettlement` (through `gainAbilityGain`, so its Action can be spent at once);
+  D7.30 is in `gainAttackBonuses`, which now takes the hexes and the hex attacked from. The
+  home terrain forage texts and "When [Warrior] moved to your home terrain" already worked
+  (`techForageGainsOf`, `pastTenseGainsOf`); the forage texts got unit tests. Differs from
+  the phase file: nothing; the details are Q87.24.
+  For later items: nothing new in the view or the intents; no protected file changed.
 - [ ] **11.1 The placeholder screen: settlements, domestication and events on the map**
   (large). Settlements, villages and cities and domesticated hexes on the map (text or simple
   marks; the art is phase 14), the build, upgrade, rebuild and domesticate controls on the
