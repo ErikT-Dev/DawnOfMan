@@ -3069,4 +3069,22 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       and the whole price together); a number outside 1 to 11 is a malformed message. A Health
       price equal to the tribe's Health is paid and then TB3.3 applies (TD2.3); one above it is
       `cannot_pay` (the scenario). Options: none that the rules leave open.
+  19. **Conquest's details** (ST3.1, ST4, C2, C4). Settled by the builder of item 6
+      (2026-12-16). An attack checks, in this order: the unit (`no_such_unit`, `unit_tapped`, a
+      [Human] is `no_such_unit`), `not_neighbouring`, `no_enemy_there` (no unit of another tribe
+      and no settlement of another tribe on the hex), `invalid_choice` (Q87.5), the land
+      (`cannot_enter`, `hex_face_down`: an attack enters a hex as a move would, apart from the
+      unit and the settlement on it, so item 7's Inhospitable joins this land check),
+      `no_move_left`, `strength_too_low`, `cannot_pay`. A settlement with no unit on it stands in
+      for the attacked unit: its owner loses 1 Health for every point of Strength it has less
+      than the attacker (C2.5), and being attacked gives its owner the event's gain and its
+      techs' Health loss for the attacker, as for a unit; nothing escapes, and the attacker
+      enters, forages and is tapped (C2.6). The attacker forages the hex before the settlement
+      changes hands, so a taken city is foraged by the attack, and the defender's Food bonus is
+      not the attacker's (Q87.6). ST3.1's bonus counts the tribe's Influence count as it stands
+      (from the morning), for an attacker on its own settlement too; a conquest changes the count
+      from the next morning (TB4.5), as a build does. The tech bonus "Hexes connected to
+      settlement +1 Strength" of an empty settlement (C4.2, D7.21) comes with item 10.1.
+      Options: no Health loss for an empty settlement (C2.5 names "its unit"); the takeover
+      before the forage (a taken city would then refuse the attacker's forage, ST3.3).
 - **Where:** phase 07 Progress items; `harness/scenarios/settlements.yaml` (3).

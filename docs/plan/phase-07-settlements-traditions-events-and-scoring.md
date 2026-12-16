@@ -154,6 +154,14 @@ Written by the helpers.
   (`createHarnessSetup.test.ts`) used the step `receive_spirit_guidance`, which the driver now
   handles; it now uses `then` `winners`, which no driver handles yet (item 9 must pick another
   unhandled field, or test the "not yet" report another way). Options: none.
+- Q87.19: an attack's order of checks; a settlement with no unit on it costs its owner Health
+  for the Strength it lacks (C2.5), as a unit would; the attacker forages before the settlement
+  changes hands. Options: no Health loss for an empty settlement; the takeover first. Shows up
+  in item 6.
+- Item 6, protected files (WF-04): the game driver reads the step field `settlement` of
+  `attack` (`GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`), and the simulator describes an
+  attack's take or destroy in its step log (`tools/simulator/intentStep.ts`). Reason: the
+  scenarios of item 6 use it. Options: none.
 
 ## Waiting for the owner
 
@@ -312,7 +320,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   `spiritGuidance` (`SpiritGuidance` numbers, in
   the order received); each lowers `upkeepLevelOf` by 1. The driver reads `given`/`then`
   `spirit_guidance` and the step field `number`.
-- [ ] **6 Attacking, conquering and destroying a settlement** (large). Covers ST3.1 (the unit
+- [x] **6 Attacking, conquering and destroying a settlement** (large). Covers ST3.1 (the unit
   on it), ST4.1, ST4.2, C4.1, C4.2, C2.3, C2.6, A1.4 (conquer or destroy). Scenarios:
   `settlements.yaml` "The unit on a settlement has 1 more Strength for every 2 in the Influence
   count" and from "A Warrior that beats the unit on a settlement takes the settlement over" to "A
@@ -321,6 +329,21 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   bonuses (C4.2) and an attack on it needs no defending unit (the attacker enters, forages and is
   tapped as in C2.6); the loser's level goes to `lostSettlements`. Needs item 4 (the scenarios
   give `traditions: { More resources: 1 }`).
+  Done (2026-12-16): all 8 scenarios pass, with unit tests in `conquerSettlement.test.ts`.
+  `AttackIntent` has `settlement` (`ConquestChoice`, `take` or `destroy`); the attack and the
+  conquest are paid together (`payAttackCost`; `ATTACK_COST` and `CONQUEST_COST` are
+  `HexEffect`s now); an attack's target is a unit or another tribe's empty settlement
+  (`AttackTarget`), which defends with `settlementBonusesOf` and has nothing to escape;
+  `conquerSettlement` runs in `finishAttack`, after the forage. Differs from the phase file:
+  nothing; the details are Q87.19.
+  For later items: an attack checks the land with `findLandEntryRejection` (split out of
+  `findEntryRejection`, which adds the unit and the other tribe's settlement), so item 7's
+  Inhospitable goes into `findLandEntryRejection` to refuse moves, attacks and escapes alike.
+  `combatStrengthOf` adds `settlementBonusesOf` (ST3.1's +1 per 2 Influence count and the
+  village's +1); item 10.1's "Hexes connected to settlement +1 Strength" must reach both
+  `combatStrengthOf` and the empty settlement's defence (`attackUnit`'s `defenceStrengthOf`).
+  `findOtherSettlementOwner` finds another tribe's settlement on a hex. Bots (item 12) must send
+  `settlement` with an attack on another tribe's settlement, or it is `invalid_choice`.
 - [ ] **7 Events: the winter draw and Inhospitable** (large). Covers E1.1 to E1.4, E2.1, T1.4,
   T5.7 (Health), W1.6, M4.5. Scenarios: `events.yaml` from "At the start of a winter round the 3
   event cards are discarded and the next 3 are drawn" to "At the end of the turn a player loses 2

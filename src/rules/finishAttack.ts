@@ -1,6 +1,7 @@
 import type { Seat } from "../shared/Seat";
 import type { WaitingChoice } from "../shared/WaitingChoice";
 import type { AttackAwaitingEscape } from "./AttackAwaitingEscape";
+import { conquerSettlement } from "./conquerSettlement";
 import { forageHexForTribe } from "./forageHexForTribe";
 import { gainAttackBonuses } from "./gainAttackBonuses";
 import type { GameState } from "./GameState";
@@ -21,8 +22,11 @@ export function finishAttack(state: GameState, awaiting: AttackAwaitingEscape): 
     attack,
   );
   const foraged = forageHexForTribe(moved, attack.by, attack.to, attack.makeRoom);
-  const attacked = updateTribe(foraged.ok ? foraged.value : moved, attack.by, (tribe) =>
-    gainAttackBonuses(tapUnit(tribe, attack.to)),
+  const attacked = conquerSettlement(
+    updateTribe(foraged.ok ? foraged.value : moved, attack.by, (tribe) =>
+      gainAttackBonuses(tapUnit(tribe, attack.to)),
+    ),
+    attack,
   );
   const choicesDue = [
     unitLossOf(attacked, awaiting.attackedSeat, awaiting.isUnitLossDue),

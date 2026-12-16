@@ -2,10 +2,8 @@ import type { CombatBonusUnits } from "./CombatBonusUnits";
 import type { Fighter } from "./Fighter";
 import type { GameState } from "./GameState";
 import { isConnectedToLeader } from "./isConnectedToLeader";
-import { isConnectedToSettlement } from "./isConnectedToSettlement";
-import { LEVELS_WITH_VILLAGE_EFFECTS } from "./LEVELS_WITH_VILLAGE_EFFECTS";
+import { settlementBonusesOf } from "./settlementBonusesOf";
 import { techEffectsOf } from "./techEffectsOf";
-import { VILLAGE_STRENGTH_BONUS } from "./VILLAGE_STRENGTH_BONUS";
 
 const HUMAN_STRENGTH_DIVISOR = 2;
 const LEADER_STRENGTH_BONUS = 1;
@@ -47,8 +45,5 @@ export function combatStrengthOf(state: GameState, fighter: Fighter): number {
   const leaderBonus = isConnectedToLeader(fighter.tribe, fighter.at) ? LEADER_STRENGTH_BONUS : 0;
   const homeBonus =
     fighter.isAttacked && isOnHomeTerrain(state, fighter) ? HOME_TERRAIN_STRENGTH_BONUS : 0;
-  const villageBonus = isConnectedToSettlement(fighter.tribe, fighter.at, LEVELS_WITH_VILLAGE_EFFECTS)
-    ? VILLAGE_STRENGTH_BONUS
-    : 0;
-  return base + leaderBonus + homeBonus + villageBonus + techBonusOf(fighter);
+  return base + leaderBonus + homeBonus + settlementBonusesOf(fighter.tribe, fighter.at) + techBonusOf(fighter);
 }

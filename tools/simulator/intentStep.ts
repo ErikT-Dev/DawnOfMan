@@ -1,5 +1,6 @@
 import type { AtOnlyIntentType } from "../../src/shared/AtOnlyIntentType.ts";
 import type { CardIntentType } from "../../src/shared/CardIntentType.ts";
+import type { ConquestChoice } from "../../src/shared/ConquestChoice.ts";
 import type { GameIntent } from "../../src/shared/GameIntent.ts";
 import { isAtOnlyIntent } from "../../src/shared/isAtOnlyIntent.ts";
 import { isCardIntent } from "../../src/shared/isCardIntent.ts";
@@ -17,6 +18,10 @@ import type { StepContext } from "./StepContext.ts";
 
 function givingUp(makeRoom: Resource | undefined): string {
   return makeRoom === undefined ? "" : ` giving up ${makeRoom}`;
+}
+
+function conquering(settlement: ConquestChoice | undefined): string {
+  return settlement === undefined ? "" : ` to ${settlement} the settlement`;
 }
 
 function masterTargetText(target: MasterTarget): string {
@@ -102,7 +107,7 @@ function describeIntent(intent: GameIntent): string {
         intent.moveTo === undefined ? "" : ` moving to ${intent.moveTo}`
       }`;
     case "attack":
-      return `attack ${intent.from} to ${intent.to}${givingUp(intent.makeRoom)}`;
+      return `attack ${intent.from} to ${intent.to}${conquering(intent.settlement)}${givingUp(intent.makeRoom)}`;
     case "trade":
       return `trade with seat ${String(intent.with)} for ${intent.gain}`;
     case "create":

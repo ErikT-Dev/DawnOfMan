@@ -3,6 +3,7 @@ import type { ActionId } from "../shared/ActionId";
 import type { ActionMessage } from "../shared/ActionMessage";
 import type { AtOnlyIntentType } from "../shared/AtOnlyIntentType";
 import type { CardIntentType } from "../shared/CardIntentType";
+import type { ConquestChoice } from "../shared/ConquestChoice";
 import type { GameIntent } from "../shared/GameIntent";
 import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
 import { isCardIntent } from "../shared/isCardIntent";
@@ -38,6 +39,12 @@ function earlierReply(room: RoomMatch, seat: Seat, actionId: ActionId): ServerMe
 
 function madeRoomWith(makeRoom: Resource | undefined): { readonly makeRoom?: Resource } {
   return makeRoom === undefined ? {} : { makeRoom };
+}
+
+function conqueredWith(settlement: ConquestChoice | undefined): {
+  readonly settlement?: ConquestChoice;
+} {
+  return settlement === undefined ? {} : { settlement };
 }
 
 function takenResourcesWith(resources: ReadonlyArray<Resource> | undefined): {
@@ -163,6 +170,7 @@ function intentOf(message: ActionMessage): GameIntent {
         from: message.from,
         to: message.to,
         ...madeRoomWith(message.makeRoom),
+        ...conqueredWith(message.settlement),
       };
     case "trade":
       return {

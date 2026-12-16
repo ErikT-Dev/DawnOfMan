@@ -83,6 +83,21 @@ describe("parseClientMessage", () => {
     expect(parse({ ...guidance, number: 12 })).toEqual({ ok: false, error: "malformed_message" });
   });
 
+  it("reads an attack that takes a settlement and rejects another conquest choice as malformed", () => {
+    const attack = {
+      ...ACTION_ENVELOPE,
+      type: "attack",
+      from: "0,0",
+      to: "1,0",
+      settlement: "take",
+    };
+    expect(parse(attack)).toEqual({ ok: true, value: attack });
+    expect(parse({ ...attack, settlement: "burn" })).toEqual({
+      ok: false,
+      error: "malformed_message",
+    });
+  });
+
   it("reads a forage with and without a resource to give up", () => {
     const messages = [
       { ...ACTION_ENVELOPE, type: "forage", at: "0,0" },
