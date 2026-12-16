@@ -127,6 +127,7 @@ export const GIVEN_MATCH_SCHEMA: v.GenericSchema<unknown, GivenMatch> = v.pipe(
     turn: v.exactOptional(v.picklist(SEATS)),
     hexes: v.exactOptional(v.array(GIVEN_HEX_SCHEMA)),
     tribes: v.exactOptional(v.record(SEAT_KEY_SCHEMA, GIVEN_TRIBE_SCHEMA)),
+    deck_in_play: v.exactOptional(v.pipe(COUNT_SCHEMA, v.maxValue(6))),
     card_row: CARD_LIST_SCHEMA,
     decks: v.exactOptional(
       v.record(v.picklist(["0", "1", "2", "3", "4", "5", "6"]), v.array(v.pipe(COUNT_SCHEMA, v.minValue(1)))),
@@ -136,8 +137,9 @@ export const GIVEN_MATCH_SCHEMA: v.GenericSchema<unknown, GivenMatch> = v.pipe(
     events: v.exactOptional(v.array(v.picklist(EVENT_CARDS))),
     event_deck: v.exactOptional(v.array(v.picklist(EVENT_CARDS))),
   }),
-  v.transform(({ card_row: cardRow, cards_taken: cardsTaken, event_deck: eventDeck, ...match }) => ({
+  v.transform(({ deck_in_play: deckInPlay, card_row: cardRow, cards_taken: cardsTaken, event_deck: eventDeck, ...match }) => ({
     ...match,
+    ...(deckInPlay === undefined ? {} : { deckInPlay }),
     ...(cardRow === undefined ? {} : { cardRow }),
     ...(cardsTaken === undefined ? {} : { cardsTaken }),
     ...(eventDeck === undefined ? {} : { eventDeck }),

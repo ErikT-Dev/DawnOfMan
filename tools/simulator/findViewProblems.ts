@@ -45,6 +45,7 @@ function openInformation(room: RoomMatch, seat: Seat, stateVersion: number): unk
     decksLeft: state.decks.map((deck) => deck.length),
     events: state.events,
     eventDeckLeft: state.eventDeck.length,
+    winners: state.winners,
     gatheringOptions: viewer === undefined ? [] : gatheringOptionsOf(viewer, state.tribes),
     waitingChoice: state.waitingChoice,
   };

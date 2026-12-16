@@ -65,6 +65,7 @@ function withNewHuman(tribe: Tribe, at: HexKey): Tribe {
     ...tribe,
     resources: { ...tribe.resources, Birth: tribe.resources.Birth - tribe.units.length },
     units: [...tribe.units, { kind: "Human", at, movesUsed: 0, isTapped: false, isNew: true }],
+    victoryPoints: tribe.victoryPoints + 1,
   };
 }
 

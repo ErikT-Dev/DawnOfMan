@@ -40,6 +40,7 @@ function tribeValuesForThen(tribe: TribeView): Readonly<Record<string, unknown>>
     marked_boxes: tribe.markedBoxes,
     craft: tribe.craft,
     victory_points: tribe.victoryPoints,
+    end_points: tribe.endPoints,
     age: tribe.age,
     cards: tribe.cards,
     complete: tribe.complete.map(({ card }) => card),

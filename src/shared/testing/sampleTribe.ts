@@ -63,6 +63,7 @@ export function sampleTribe(
     upkeepLevel: 0,
     upkeepCost: { Food: 0, Culture: 0, Opportunity: 0 },
     victoryPoints: 0,
+    endPoints: 0,
     age: 0,
     exhaustionCounters: 3,
     homeTerrain: null,

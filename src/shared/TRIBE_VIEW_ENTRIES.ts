@@ -62,6 +62,7 @@ export const TRIBE_VIEW_ENTRIES = {
   craft: COUNT_SCHEMA,
   exhaustionCounters: COUNT_SCHEMA,
   victoryPoints: COUNT_SCHEMA,
+  endPoints: COUNT_SCHEMA,
   age: COUNT_SCHEMA,
   homeTerrain: v.nullable(v.picklist(LAND_TYPES)),
   settlements: v.array(v.object({ level: v.picklist(SETTLEMENT_LEVELS), at: HEX_KEY_SCHEMA })),

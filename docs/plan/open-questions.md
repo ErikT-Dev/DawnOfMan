@@ -3126,4 +3126,17 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       scenario). Plenty's hunting Food comes with any unit's hunt. Options: the Easy going move
       as an extra move; Food per unit; the partner's hex counting too; a choice where none is
       offered ignored.
+  22. **Victory points and the end's details** (SC1, T6, D2.4). Settled by the builder of item 9
+      (2026-12-16). Every Idea a tribe receives through a gain scores 1 (a forage, a tech's or
+      an ability's gain, a trade, a card's or mastering's event gain), except the free summer
+      Idea, also when it comes through `make_room`; an Idea refused because one is held or the
+      pool is full scores nothing. The end points read the Influence count shown and the
+      Strength count (not the Strength in effect); "4 upgrades in all" is at least 4 upgrades of
+      the three kinds together, 1 point however many. The match ends when a round ends with
+      the age 6 deck in play and empty: the state keeps no flag for it, since the deck can only
+      have emptied in that round (the match would otherwise have ended a round earlier). The
+      ended match keeps the round and turn of its last turn, and the state and every view hold
+      `winners` (null while the match goes on); the view's tribes hold `endPoints`, within
+      Q87.1's raised versions. Options: a flag set when the deck empties (the phase file's
+      note); the Strength in effect; a point for every 4 upgrades.
 - **Where:** phase 07 Progress items; `harness/scenarios/settlements.yaml` (3).

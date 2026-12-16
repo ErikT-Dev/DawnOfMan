@@ -9,6 +9,7 @@ export function sampleCardsView(): Pick<
   | "decksLeft"
   | "events"
   | "eventDeckLeft"
+  | "winners"
   | "gatheringOptions"
 > {
   return {
@@ -19,6 +20,7 @@ export function sampleCardsView(): Pick<
     decksLeft: [18, 22, 22, 22, 22, 22, 21],
     events: ["Taiga", "Berries", "Empty"],
     eventDeckLeft: 21,
+    winners: null,
     gatheringOptions: [],
   };
 }

@@ -72,5 +72,6 @@ export function createStateFromGiven(given: GivenMatch): GameState {
     queuedChoices: [],
     attackAwaitingEscape: null,
     endOfTurnStepsLeft: null,
+    winners: null,
   };
 }

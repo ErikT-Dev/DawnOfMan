@@ -65,10 +65,12 @@ describe("viewFor", () => {
         },
       ],
     ];
+    const endPoints = [0, 1];
     const expected = STATE.tribes.map((tribe, index) => ({
       ...Object.fromEntries(
         Object.entries(tribe).filter(([field]) => !STATE_ONLY_TRIBE_FIELDS.includes(field)),
       ),
+      endPoints: endPoints[index],
       upkeepLevel: upkeepLevels[index],
       upkeepCost: upkeepCosts[index],
       holdingPlaces: 3,

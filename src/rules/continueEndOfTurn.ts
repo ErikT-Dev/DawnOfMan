@@ -16,6 +16,7 @@ import { payUpkeepPayment } from "./payUpkeepPayment";
 import { seasonOf } from "./seasonOf";
 import type { Tribe } from "./Tribe";
 import { upkeepStepsOf } from "./upkeepStepsOf";
+import { winnersOf } from "./winnersOf";
 
 function fedTribe(tribe: Tribe): Tribe {
   const cost = tribe.units.length * FOOD_PER_UNIT;
@@ -58,6 +59,11 @@ function tribeOnTurn(state: GameState): Tribe {
   return tribe;
 }
 
+function isLastDeckEmpty(state: GameState): boolean {
+  const lastAge = state.decks.length - 1;
+  return state.deckInPlay === lastAge && (state.decks[lastAge] ?? []).length === 0;
+}
+
 function passTurn(state: GameState): GameState {
   const index = state.tribes.findIndex((tribe) => tribe.seat === state.turn);
   const next = state.tribes[index + 1];
@@ -86,6 +92,9 @@ function passTurn(state: GameState): GameState {
     round,
     turn: nextTribe.seat,
   };
+  if (round !== state.round && isLastDeckEmpty(state)) {
+    return { ...turnPassed, round: state.round, turn: state.turn, winners: winnersOf(state.tribes) };
+  }
   return beginMorning(isWinterStarting ? drawEventCards(turnPassed) : turnPassed);
 }
 

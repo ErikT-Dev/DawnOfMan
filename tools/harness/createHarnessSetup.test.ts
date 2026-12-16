@@ -7,13 +7,13 @@ it("reports a game scenario as not yet, naming what no driver handles", async ()
     {
       file: "scoring",
       number: 1,
-      name: "The winners of the match",
-      covers: ["T6.2"],
+      name: "The record of the match",
+      covers: ["HI1.1"],
       given: { players: 2 },
       when: [{ action: "end_turn" }],
-      then: { winners: [1] },
+      then: { records: [] },
     },
     createHarnessSetup().drivers,
   );
-  expect(outcome.result).toEqual({ status: "not_yet", missing: ["then winners"] });
+  expect(outcome.result).toEqual({ status: "not_yet", missing: ["then records"] });
 });

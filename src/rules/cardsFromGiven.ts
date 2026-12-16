@@ -74,6 +74,7 @@ export function cardsFromGiven(
     ...Object.values(givenDecks).flatMap((cards) => cards ?? []),
   ];
   checkPlacedOnce(placed);
+  const deckInPlay = given.deckInPlay ?? start.deckInPlay;
   const decks = start.decks.map(
     (deck, age) =>
       givenDecks[String(age)] ??
@@ -81,12 +82,12 @@ export function cardsFromGiven(
         (card) => !placed.includes(card),
       ),
   );
-  const cardRow = given.cardRow ?? (decks[start.deckInPlay] ?? []).slice(0, CARD_ROW_SIZE);
+  const cardRow = given.cardRow ?? (decks[deckInPlay] ?? []).slice(0, CARD_ROW_SIZE);
   const dealtFromDeck = given.cardRow === undefined ? cardRow.length : 0;
   return {
-    decks: decks.map((deck, age) => (age === start.deckInPlay ? deck.slice(dealtFromDeck) : deck)),
+    decks: decks.map((deck, age) => (age === deckInPlay ? deck.slice(dealtFromDeck) : deck)),
     cardRow,
-    deckInPlay: start.deckInPlay,
+    deckInPlay,
     discards: given.discards ?? start.discards,
     cardsTaken: given.cardsTaken ?? start.cardsTaken,
     ...eventsFromGiven(start, given),

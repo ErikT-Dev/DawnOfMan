@@ -1,4 +1,5 @@
 import { abilityViewsOf } from "./abilityViewsOf";
+import { endPointsOf } from "./endPointsOf";
 import { foodLimitOf } from "./foodLimitOf";
 import { healthLimitOf } from "./healthLimitOf";
 import { resourceLimitOf } from "./resourceLimitOf";
@@ -46,6 +47,7 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     craft: tribe.craft,
     exhaustionCounters: tribe.exhaustionCounters,
     victoryPoints: tribe.victoryPoints,
+    endPoints: endPointsOf(tribe),
     age: tribe.age,
     homeTerrain: tribe.homeTerrain,
     settlements: tribe.settlements.map(({ level, at }) => ({ level, at })),

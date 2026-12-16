@@ -185,6 +185,19 @@ Written by the helpers.
   the partner's hex counting; a needless choice ignored. Shows up in item 8.
 - Item 8, protected files (WF-04): the game driver sends the step field `choice` with `forage`
   and `attack` (`clientMessageForStep.ts`). Reason: the Plenty scenarios use it. Options: none.
+- Q87.22: every Idea received through a gain scores, except the free summer Idea (also through
+  `make_room`); end points read the Influence count and the Strength count, and 4 or more
+  upgrades in all give 1 point; the match ends when a round ends with the age 6 deck in play and
+  empty (no flag in the state); the state and the view hold `winners` (null while playing) and
+  the view's tribes `endPoints`, within Q87.1's raised versions. Options: a flag when the deck
+  empties; the Strength in effect. Shows up in item 9.
+- Item 9, protected files (WF-04): the game driver reads `given` `deck_in_play` and `then`
+  `game_over`, `winners` and tribe `end_points` (`GIVEN_MATCH_SCHEMA.ts`, `GAME_DRIVER.ts`,
+  `startGameSession.ts`, whose `readMatchThen` now reads the plain state fields from one list to
+  stay under the complexity limit, `tribesForThen.ts`); the driver's own "not yet" test
+  (`createHarnessSetup.test.ts`) now uses `then` `records`, which no driver handles yet; the
+  simulator's view check compares `winners` (`tools/simulator/findViewProblems.ts`). Reason: the
+  scoring scenarios use them, and the view gained `winners`. Options: none.
 
 ## Waiting for the owner
 
@@ -409,7 +422,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   (`invalid_choice`): the bots (item 12) send it only there (`isPlentyChoiceHex`'s rule; a
   bot cannot import `src/rules/`), and the screen (item 11.1) asks for it there. The driver
   sends the step field `choice` with `forage` and `attack`.
-- [ ] **9 Victory points and the end of the match** (large). Covers SC1.1 to SC1.5, T6.1, T6.2,
+- [x] **9 Victory points and the end of the match** (large). Covers SC1.1 to SC1.5, T6.1, T6.2,
   D2.4, T5.10. Scenarios: `scoring.yaml` every scenario (14; 4 already pass: clearing marks and
   box 10 score since phase 04). SC1.1's Idea point comes with every Idea received except the free
   summer Idea and a lost one (find where Ideas are gained: `gainResource`, the D5.1 morning);
@@ -417,6 +430,19 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   tribe (SC1.4). The match ends at the end of the round in which the age 6 deck became empty
   (keep that it emptied, as a flag in the state); then `game_over` and `winners` (Q87.13). The
   driver reads `given` `deck_in_play` and `then` `game_over`, `winners`.
+  Done (2026-12-16): all 14 scenarios pass, and "Having both domestications ..." in
+  `settlements.yaml` now passes too; unit tests in `endOfMatch.test.ts`. Ideas score in
+  `gainHexEffect` (every gain path but the summer Idea, which uses `gainResource` directly),
+  creating in `createHuman`; `endPointsOf` computes SC1.2 (shown as `endPoints` on `TribeView`);
+  `passTurn` ends the match at the end of a round with the age 6 deck in play and empty and sets
+  `winners` (`winnersOf`: scored plus end points, ties shared); `apply` refuses everything after
+  with `game_over`. Differs from the phase file: no flag in the state for the emptied deck (it
+  can only have emptied in the round that ends, Q87.22); `tools/simulator/findViewProblems.ts`
+  is listed for approval.
+  For later items: `PlayerView` and `GameState` have `winners` (`ReadonlyArray<Seat> | null`,
+  null while playing); `TribeView` has `endPoints`. Every action after the end is `game_over`:
+  the simulator (item 12) must stop a match when `winners` is set, and the screen (item 11.2)
+  shows them. The driver reads `given` `deck_in_play` and `then` `game_over` and `winners`.
 - [ ] **10.1 Settlement techs: foraging and abilities** (large). Covers D7.8, D7.17, D7.25, D7.2.
   Scenarios: `settlement-techs.yaml` from "Settlement 1 Food gives 1 more Food when the
   settlement's hex is foraged" to "Water Carrying can be used once per turn": 9. The ability

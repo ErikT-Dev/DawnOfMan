@@ -30,5 +30,6 @@ export function sharedViewOf(state: GameState): SharedView {
     decksLeft: state.decks.map((deck) => deck.length),
     events: [...state.events],
     eventDeckLeft: state.eventDeck.length,
+    winners: state.winners === null ? null : [...state.winners],
   };
 }

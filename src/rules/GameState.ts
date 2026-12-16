@@ -24,4 +24,5 @@ export type GameState = {
   readonly queuedChoices: ReadonlyArray<WaitingChoice>;
   readonly attackAwaitingEscape: AttackAwaitingEscape | null;
   readonly endOfTurnStepsLeft: ReadonlyArray<EndOfTurnStep> | null;
+  readonly winners: ReadonlyArray<Seat> | null;
 };

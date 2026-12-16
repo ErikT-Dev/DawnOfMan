@@ -40,6 +40,7 @@ export type TribeView = {
   readonly craft: number;
   readonly exhaustionCounters: number;
   readonly victoryPoints: number;
+  readonly endPoints: number;
   readonly age: number;
   readonly homeTerrain: LandType | null;
   readonly settlements: ReadonlyArray<Settlement>;

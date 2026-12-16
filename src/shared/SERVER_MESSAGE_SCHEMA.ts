@@ -45,6 +45,7 @@ const PLAYER_VIEW_SCHEMA = v.object({
   decksLeft: v.array(COUNT_SCHEMA),
   events: v.array(v.picklist(EVENT_CARDS)),
   eventDeckLeft: COUNT_SCHEMA,
+  winners: v.nullable(v.array(v.picklist(SEATS))),
   gatheringOptions: v.array(v.string()),
   waitingChoice: WAITING_CHOICE_SCHEMA,
 });

@@ -199,6 +199,9 @@ function applyActionOrAnswer(state: GameState, action: GameAction): Result<GameS
 }
 
 export function apply(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
+  if (state.winners !== null) {
+    return { ok: false, error: "game_over" };
+  }
   const applied = applyActionOrAnswer(state, action);
   return applied.ok
     ? { ok: true, value: shareUnlockedPartsOfMeetingTribes(applied.value) }
