@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FaceUpHexView } from "../shared/FaceUpHexView";
 import type { HexKey } from "../shared/HexKey";
+import type { HexView } from "../shared/HexView";
 import type { PlayerView } from "../shared/PlayerView";
 import type { TribeView } from "../shared/TribeView";
 import { sampleCardsView } from "../shared/testing/sampleCardsView";
@@ -39,7 +40,7 @@ function hexAt(at: HexKey, forage: FaceUpHexView["forage"]): FaceUpHexView {
 }
 
 function viewWith(
-  hexes: ReadonlyArray<FaceUpHexView>,
+  hexes: ReadonlyArray<HexView>,
   own: TribeView,
   other: TribeView = sampleTribe(2, ["9,9"]),
 ): PlayerView {
@@ -90,6 +91,22 @@ describe("chooseBotIntent", () => {
       }),
     );
     expect(chooseBotIntent(view, alwaysFirst)).toEqual({ type: "forage", at: "1,0" });
+  });
+
+  it("does not forage Birth when paying its Food would leave its units unfed", () => {
+    const view = viewWith(
+      [{ ...hexAt("0,0", "Birth"), effect: { Birth: 1, Food: -6, Health: -2 } }],
+      ownTribe(["0,0"], { food: 6 }),
+    );
+    expect(chooseBotIntent(view, () => 0.5)).not.toEqual({ type: "forage", at: "0,0" });
+  });
+
+  it("moves toward land still face down when it knows no Food", () => {
+    const view = viewWith(
+      [hexAt("0,0", "Skill"), hexAt("1,0", "Opportunity"), { kind: "face_down", at: "2,0" }],
+      ownTribe(["0,0"], { food: 0 }),
+    );
+    expect(chooseBotIntent(view, alwaysFirst)).toEqual({ type: "move", from: "0,0", to: "1,0" });
   });
 
   it("leaves a hex the events make Inhospitable", () => {

@@ -7,6 +7,7 @@ import type { TribeView } from "../shared/TribeView";
 import { canPayKeepingHealth } from "./canPayKeepingHealth";
 import { faceUpHexAt } from "./faceUpHexAt";
 import { isReadyToAct } from "./isReadyToAct";
+import { isShortOfFood } from "./isShortOfFood";
 import { withPlentyChoice } from "./withPlentyChoice";
 
 const EXTRA_GAINS_ALLOWED = 1;
@@ -53,8 +54,17 @@ function roomForGains(tribe: TribeView, hex: FaceUpHexView): RoomForGains {
   return { isPossible: excess < gains };
 }
 
+function keepsFoodForFeeding(tribe: TribeView, hex: FaceUpHexView): boolean {
+  const foodCost = Math.min(0, hex.effect.Food ?? 0);
+  return foodCost === 0 || !isShortOfFood({ ...tribe, food: tribe.food + foodCost });
+}
+
 function forageAt(tribe: TribeView, hex: FaceUpHexView): ReadonlyArray<GameIntent> {
-  if (!canForage(hex) || !canPayKeepingHealth(tribe, [hex.effect])) {
+  if (
+    !canForage(hex) ||
+    !canPayKeepingHealth(tribe, [hex.effect]) ||
+    !keepsFoodForFeeding(tribe, hex)
+  ) {
     return [];
   }
   const room = roomForGains(tribe, hex);

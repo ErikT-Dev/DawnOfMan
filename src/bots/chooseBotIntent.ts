@@ -3,7 +3,7 @@ import type { PlayerView } from "../shared/PlayerView";
 import { choosePlannedIntent } from "./choosePlannedIntent";
 import { chooseRandomIntent } from "./chooseRandomIntent";
 
-const PLANNED_SHARE = 0.8;
+const PLANNED_SHARE = 0.95;
 
 export function chooseBotIntent(view: PlayerView, random: () => number): GameIntent {
   const tribe = view.tribes.find((candidate) => candidate.seat === view.seat);

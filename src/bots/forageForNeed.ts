@@ -5,6 +5,7 @@ import type { TribeView } from "../shared/TribeView";
 import { faceUpHexAt } from "./faceUpHexAt";
 import { forageIntents } from "./forageIntents";
 import { movesTowardForage } from "./movesTowardForage";
+import { movesTowardUnexplored } from "./movesTowardUnexplored";
 import { pickOne } from "./pickOne";
 import { scoutIntents } from "./scoutIntents";
 
@@ -21,6 +22,12 @@ function foragesOfType(
   );
 }
 
+function foragesGivingFood(view: PlayerView, tribe: TribeView): ReadonlyArray<GameIntent> {
+  return forageIntents(view, tribe).filter(
+    (intent) => intent.type === "forage" && (faceUpHexAt(view, intent.at)?.effect.Food ?? 0) > 0,
+  );
+}
+
 export function forageForNeed(
   view: PlayerView,
   tribe: TribeView,
@@ -31,6 +38,7 @@ export function forageForNeed(
     pickOne(foragesOfType(view, tribe, need), random) ??
     pickOne(movesTowardForage(view, tribe, need), random) ??
     pickOne(scoutIntents(view, tribe), random) ??
-    pickOne(tribe.food < tribe.foodLimit ? foragesOfType(view, tribe, "Food") : [], random)
+    pickOne(tribe.food < tribe.foodLimit ? foragesGivingFood(view, tribe) : [], random) ??
+    pickOne(need === "Food" ? movesTowardUnexplored(view, tribe) : [], random)
   );
 }

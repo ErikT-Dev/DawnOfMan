@@ -15,6 +15,7 @@ import { masterIntents } from "./masterIntents";
 import { movableUnits } from "./movableUnits";
 import { neededForage } from "./neededForage";
 import { pickOne } from "./pickOne";
+import { settlementIntents } from "./settlementIntents";
 import { takeCardIntents } from "./takeCardIntents";
 import { withDiscoverChoices } from "./withDiscoverChoices";
 
@@ -101,6 +102,7 @@ export function choosePlannedIntent(
     pickOne(movesOffInhospitableHexes(view, tribe), random) ??
     feeding ??
     cardIntent(view, tribe, random) ??
+    pickOne(settlementIntents(view, tribe), random) ??
     pickOne(
       tribe.resources.Birth >= tribe.units.length ? createIntents(view, tribe) : [],
       random,
