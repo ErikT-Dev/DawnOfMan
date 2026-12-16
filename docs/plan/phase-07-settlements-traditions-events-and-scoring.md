@@ -285,6 +285,14 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   `check-time`). The simulator's tally (Q74.12) gains counts that show the new parts are played
   (settlements built, traditions adopted, matches ended); a phase-end run fails when one is 0.
 
+### Finish
+
+#### Helper log
+
+| Job | Minutes | Tokens | Tool calls | Result |
+|---|---|---|---|---|
+| Starter | 8 | 207,906 | 58 | done |
+
 ## Report
 
 Written by the releaser.
