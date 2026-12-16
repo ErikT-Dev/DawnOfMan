@@ -2,6 +2,7 @@ import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import type { UnitKind } from "../shared/UnitKind";
 import { changeTribe } from "./changeTribe";
+import { EVENT_EFFECTS } from "./EVENT_EFFECTS";
 import { findActingUnit } from "./findActingUnit";
 import { gainFood } from "./gainFood";
 import { gainWhatFits } from "./gainWhatFits";
@@ -32,9 +33,16 @@ function huntingTribe(
     return { ok: false, error: "cannot_pay" };
   }
   const leaderBonus = isConnectedToLeader(tribe, hex.at) ? LEADER_FOOD_BONUS : 0;
-  const paid = { ...tribe, action: tribe.action - HUNT_COST.action, turnHunts: tribe.turnHunts + 1 };
+  const plentyBonus = isEventSpotHex(state.events, "Plenty", hex)
+    ? EVENT_EFFECTS.plentyHuntingFood
+    : 0;
+  const paid = {
+    ...tribe,
+    action: tribe.action - HUNT_COST.action,
+    turnHunts: tribe.turnHunts + 1,
+  };
   const hunted = gainWhatFits(
-    gainFood(paid, HUNTING_FOOD[kind] + leaderBonus),
+    gainFood(paid, HUNTING_FOOD[kind] + leaderBonus + plentyBonus),
     huntingBonusGainsOf(tribe, hex, state.hexes),
   );
   return { ok: true, value: tapUnit(hunted, hex.at) };

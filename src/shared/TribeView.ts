@@ -54,6 +54,7 @@ export type TribeView = {
   readonly unlocked: ReadonlyArray<LockedPart>;
   readonly tradedWith: ReadonlyArray<Seat>;
   readonly abilitiesUsed: ReadonlyArray<string>;
+  readonly isEasyGoingMoveUsed: boolean;
   readonly purchases: ReadonlyArray<string>;
   readonly abilities: ReadonlyArray<AbilityView>;
   readonly tradeResources: ReadonlyArray<Resource>;

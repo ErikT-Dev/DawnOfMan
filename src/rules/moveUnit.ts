@@ -5,6 +5,7 @@ import { findEntryRejection } from "./findEntryRejection";
 import { gainFood } from "./gainFood";
 import type { GameState } from "./GameState";
 import { hexDistance } from "./hexDistance";
+import { isEventSpotHex } from "./isEventSpotHex";
 import type { MoveAction } from "./MoveAction";
 import type { MoveAllowance } from "./MoveAllowance";
 import { moveAllowanceOf } from "./moveAllowanceOf";
@@ -32,22 +33,48 @@ function findMoveRejection(
   return tribe.action < allowance.action ? "cannot_pay" : undefined;
 }
 
-function movedTribe(tribe: Tribe, move: MoveAction, unit: Unit, allowance: MoveAllowance): Tribe {
-  return withTurnMove({
-    ...tribe,
-    action: tribe.action - allowance.action,
-    freeMovesUsed: allowance.isFreeMove ? tribe.freeMovesUsed + 1 : tribe.freeMovesUsed,
-    units: tribe.units.map((candidate) =>
-      candidate.at === move.from
-        ? { ...candidate, at: move.to, movesUsed: candidate.movesUsed + 1 }
-        : candidate,
-    ),
-  }, { kind: unit.kind, from: move.from, to: move.to });
+const EASY_GOING_ALLOWANCE: MoveAllowance = { action: 0, isFreeMove: false };
+
+function isEasyGoingMove(state: GameState, tribe: Tribe, unit: Unit, move: MoveAction): boolean {
+  return (
+    unit.kind === "Human" &&
+    !tribe.isEasyGoingMoveUsed &&
+    state.hexes.some(
+      (hex) =>
+        (hex.at === move.from || hex.at === move.to) &&
+        isEventSpotHex(state.events, "Easy going", hex),
+    )
+  );
+}
+
+function movedTribe(
+  tribe: Tribe,
+  move: MoveAction,
+  unit: Unit,
+  allowance: MoveAllowance,
+  isEasyGoing: boolean,
+): Tribe {
+  const movesTaken = isEasyGoing ? 0 : 1;
+  return withTurnMove(
+    {
+      ...tribe,
+      action: tribe.action - allowance.action,
+      freeMovesUsed: allowance.isFreeMove ? tribe.freeMovesUsed + 1 : tribe.freeMovesUsed,
+      isEasyGoingMoveUsed: tribe.isEasyGoingMoveUsed || isEasyGoing,
+      units: tribe.units.map((candidate) =>
+        candidate.at === move.from
+          ? { ...candidate, at: move.to, movesUsed: candidate.movesUsed + movesTaken }
+          : candidate,
+      ),
+    },
+    { kind: unit.kind, from: move.from, to: move.to },
+  );
 }
 
 function withHomeTerrainFood(state: GameState, tribe: Tribe, move: MoveAction, unit: Unit): Tribe {
   const land = state.hexes.find((hex) => hex.at === move.to)?.land;
-  const isOntoHomeTerrain = unit.kind === "Human" && land !== undefined && land === tribe.homeTerrain;
+  const isOntoHomeTerrain =
+    unit.kind === "Human" && land !== undefined && land === tribe.homeTerrain;
   return isOntoHomeTerrain ? gainFood(tribe, TRADITION_EFFECTS.homeTerrainFood) : tribe;
 }
 
@@ -57,14 +84,21 @@ export function moveUnit(state: GameState, move: MoveAction): Result<GameState, 
     return acting;
   }
   const { tribe, unit } = acting.value;
-  const allowance = moveAllowanceOf(tribe, unit);
+  const ownAllowance = moveAllowanceOf(tribe, unit);
+  const isEasyGoing = ownAllowance !== undefined && isEasyGoingMove(state, tribe, unit, move);
+  const allowance = isEasyGoing ? EASY_GOING_ALLOWANCE : ownAllowance;
   const rejection = findMoveRejection(state, move, tribe, allowance);
   if (rejection !== undefined || allowance === undefined) {
     return { ok: false, error: rejection ?? "no_move_left" };
   }
   const tribes = state.tribes.map((candidate) =>
     candidate === tribe
-      ? withHomeTerrainFood(state, movedTribe(candidate, move, unit, allowance), move, unit)
+      ? withHomeTerrainFood(
+          state,
+          movedTribe(candidate, move, unit, allowance, isEasyGoing),
+          move,
+          unit,
+        )
       : candidate,
   );
   return { ok: true, value: { ...state, tribes } };

@@ -60,6 +60,7 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     unlocked: [...tribe.unlocked],
     tradedWith: [...tribe.tradedWith],
     abilitiesUsed: [...tribe.abilitiesUsed],
+    isEasyGoingMoveUsed: tribe.isEasyGoingMoveUsed,
     purchases: [...tribe.purchases],
     abilities: abilityViewsOf(tribe),
     tradeResources: tradeResourcesOf(tribe),

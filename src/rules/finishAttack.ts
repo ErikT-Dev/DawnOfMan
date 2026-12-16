@@ -21,7 +21,7 @@ export function finishAttack(state: GameState, awaiting: AttackAwaitingEscape): 
     { ...state, waitingChoice: null, attackAwaitingEscape: null },
     attack,
   );
-  const foraged = forageHexForTribe(moved, attack.by, attack.to, attack.makeRoom);
+  const foraged = forageHexForTribe(moved, attack.by, attack.to, attack);
   const attacked = conquerSettlement(
     updateTribe(foraged.ok ? foraged.value : moved, attack.by, (tribe) =>
       gainAttackBonuses(tapUnit(tribe, attack.to)),

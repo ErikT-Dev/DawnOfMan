@@ -73,6 +73,7 @@ export function sampleTribe(
     spiritGuidance: [],
     tradedWith: [],
     abilitiesUsed: [],
+    isEasyGoingMoveUsed: false,
     purchases: [],
     abilities: [],
     tradeResources: [],

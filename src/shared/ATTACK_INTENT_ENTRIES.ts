@@ -9,4 +9,5 @@ export const ATTACK_INTENT_ENTRIES = {
   to: HEX_KEY_SCHEMA,
   makeRoom: v.exactOptional(v.picklist(RESOURCES)),
   settlement: v.exactOptional(v.picklist(CONQUEST_CHOICES)),
+  choice: v.exactOptional(v.string()),
 };

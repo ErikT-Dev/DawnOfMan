@@ -2,6 +2,7 @@ import { applyHealthAtZero } from "./applyHealthAtZero";
 import { drawEventCards } from "./drawEventCards";
 import { eventGainsOf } from "./eventGainsOf";
 import { forageCityHex } from "./forageCityHex";
+import { gainFoodOnEasyGoingHexes } from "./gainFoodOnEasyGoingHexes";
 import { gainVillageCraft } from "./gainVillageCraft";
 import { gainWhatFits } from "./gainWhatFits";
 import { loseHealthOnInhospitableHexes } from "./loseHealthOnInhospitableHexes";
@@ -43,7 +44,7 @@ function runEndOfTurnStep(
     case "feeding":
       return fedTribe(tribe);
     case "events":
-      return loseHealthOnInhospitableHexes(tribe, state);
+      return gainFoodOnEasyGoingHexes(loseHealthOnInhospitableHexes(tribe, state), state);
     case "unspent_influence":
       return { ...tribe, unspentInfluence: tribe.influence };
   }
@@ -69,7 +70,17 @@ function passTurn(state: GameState): GameState {
   const turnPassed = {
     ...state,
     tribes: state.tribes.map((tribe) =>
-      tribe.seat === state.turn ? { ...tribe, tradedWith: [], abilitiesUsed: [], turnMoves: [], turnHunts: 0, freeMovesUsed: 0 } : tribe,
+      tribe.seat === state.turn
+        ? {
+            ...tribe,
+            tradedWith: [],
+            abilitiesUsed: [],
+            turnMoves: [],
+            turnHunts: 0,
+            freeMovesUsed: 0,
+            isEasyGoingMoveUsed: false,
+          }
+        : tribe,
     ),
     hexes: state.hexes.map((hex) => (hex.isRecovered ? { ...hex, isRecovered: false } : hex)),
     round,

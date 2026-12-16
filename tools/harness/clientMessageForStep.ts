@@ -117,6 +117,7 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
         to: step.to,
         makeRoom: step.make_room,
         settlement: step.settlement,
+        choice: step.choice,
       };
     case "trade":
       return {
@@ -127,7 +128,7 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
         makeRoom: step.make_room,
       };
     case "forage":
-      return { ...envelope, at: step.at, makeRoom: step.make_room };
+      return { ...envelope, at: step.at, makeRoom: step.make_room, choice: step.choice };
     case "spend_experience":
       return { ...envelope, box: step.box, makeRoom: step.make_room };
     case "resync":

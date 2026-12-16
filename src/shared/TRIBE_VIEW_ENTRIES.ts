@@ -76,6 +76,7 @@ export const TRIBE_VIEW_ENTRIES = {
   unlocked: v.array(v.picklist(LOCKED_PARTS)),
   tradedWith: v.array(v.picklist(SEATS)),
   abilitiesUsed: v.array(v.string()),
+  isEasyGoingMoveUsed: v.boolean(),
   purchases: v.array(v.string()),
   abilities: v.array(ABILITY_VIEW_SCHEMA),
   tradeResources: v.array(v.picklist(RESOURCES)),

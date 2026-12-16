@@ -8,4 +8,5 @@ export type AttackIntent = {
   readonly to: HexKey;
   readonly makeRoom?: Resource;
   readonly settlement?: ConquestChoice;
+  readonly choice?: string;
 };

@@ -37,5 +37,6 @@ export const TRIBE_START: Omit<Tribe, "seat" | "units" | "actionCount" | "action
   unlocked: [],
   tradedWith: [],
   abilitiesUsed: [],
+  isEasyGoingMoveUsed: false,
   purchases: [],
 };

@@ -3109,4 +3109,21 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       winter draw cannot make its hex Inhospitable. Options: the shuffle's numbers from the
       round and the public cards (players could then work out the new deck's order, V2.2);
       `events: [Empty, Empty, Empty]` added to each of the 15 scenarios instead of the default.
+  21. **Easy going and Plenty's details** (E1.5, E1.6, TR1.3). Settled by the builder of item 8
+      (2026-12-16). The Easy going move needs the [Human] to have a move it could make
+      otherwise (it costs no Action and does not count, but gives no extra move), so a [Human]
+      that has moved already pays its next move as usual. The tribe keeps whether its Easy going
+      move is used (`isEasyGoingMoveUsed`, shown in the view, cleared when its turn passes).
+      The end-of-turn Food is 1 however many units stand on such hexes, up to the Food limit,
+      in the `events` step after the Health loss. The trade range +1 counts for the trading
+      tribe's [Human] on such a hex, not for the partner's (TR1.3: the trading tribe's range).
+      Plenty's extra joins the forage's gains (the Food limit and the resource limit apply, and
+      `make_room` with it); a `choice` on a forage or attack where the hex offers none (not a
+      Plenty hex, or a Plenty hex of a type that gives 1 more of its own kind) is
+      `invalid_choice`, as `settlement` is (Q87.5); a forage checks `cannot_forage`, then the
+      choice, then `cannot_pay`. The intents `forage` and `attack` carry `choice` as a string,
+      checked by the rules, so a wrong one is `invalid_choice` and not a malformed message (the
+      scenario). Plenty's hunting Food comes with any unit's hunt. Options: the Easy going move
+      as an extra move; Food per unit; the partner's hex counting too; a choice where none is
+      offered ignored.
 - **Where:** phase 07 Progress items; `harness/scenarios/settlements.yaml` (3).

@@ -5,4 +5,5 @@ export type ForageIntent = {
   readonly type: "forage";
   readonly at: HexKey;
   readonly makeRoom?: Resource;
+  readonly choice?: string;
 };

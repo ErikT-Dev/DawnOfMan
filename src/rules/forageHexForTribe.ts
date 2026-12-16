@@ -1,44 +1,54 @@
 import type { HexEffect } from "../shared/HexEffect";
 import type { HexKey } from "../shared/HexKey";
 import type { ReasonCode } from "../shared/ReasonCode";
-import type { Resource } from "../shared/Resource";
 import type { Result } from "../shared/Result";
 import type { Seat } from "../shared/Seat";
 import { applyHealthAtZero } from "./applyHealthAtZero";
 import { changeTribe } from "./changeTribe";
+import type { ForageChoices } from "./ForageChoices";
 import { forageEffectOf } from "./forageEffectOf";
 import { gainHexEffects } from "./gainHexEffects";
 import type { GameState } from "./GameState";
 import { isHexForageable } from "./isHexForageable";
 import { payHexCost } from "./payHexCost";
+import { plentyGainOf } from "./plentyGainOf";
 import { techForageGainsOf } from "./techForageGainsOf";
 import type { Tribe } from "./Tribe";
 
 function foragedTribe(
   tribe: Tribe,
   effect: HexEffect,
-  techGains: ReadonlyArray<HexEffect>,
-  makeRoom: Resource | undefined,
+  otherGains: ReadonlyArray<HexEffect>,
+  choices: ForageChoices,
 ): Result<Tribe, ReasonCode> {
   const paidTribe = payHexCost(tribe, effect);
   if (!paidTribe.ok) {
     return paidTribe;
   }
-  return gainHexEffects(paidTribe.value, [effect, ...techGains], makeRoom);
+  return gainHexEffects(paidTribe.value, [effect, ...otherGains], choices.makeRoom);
 }
 
 export function forageHexForTribe(
   state: GameState,
   seat: Seat,
   at: HexKey,
-  makeRoom: Resource | undefined,
+  choices: ForageChoices,
 ): Result<GameState, ReasonCode> {
   const hex = state.hexes.find((candidate) => candidate.at === at);
   if (hex === undefined || !isHexForageable(hex, state.events)) {
     return { ok: false, error: "cannot_forage" };
   }
+  const plentyGain = plentyGainOf(state.events, hex, choices.choice);
+  if (!plentyGain.ok) {
+    return plentyGain;
+  }
   const foraged = changeTribe(state, seat, (tribe) =>
-    foragedTribe(tribe, forageEffectOf(tribe, hex), techForageGainsOf(tribe, hex, state.hexes), makeRoom),
+    foragedTribe(
+      tribe,
+      forageEffectOf(tribe, hex),
+      [...techForageGainsOf(tribe, hex, state.hexes), plentyGain.value],
+      choices,
+    ),
   );
   return foraged.ok ? { ok: true, value: applyHealthAtZero(foraged.value, seat) } : foraged;
 }

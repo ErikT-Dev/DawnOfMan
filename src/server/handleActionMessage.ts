@@ -47,6 +47,10 @@ function conqueredWith(settlement: ConquestChoice | undefined): {
   return settlement === undefined ? {} : { settlement };
 }
 
+function chosenWith(choice: string | undefined): { readonly choice?: string } {
+  return choice === undefined ? {} : { choice };
+}
+
 function takenResourcesWith(resources: ReadonlyArray<Resource> | undefined): {
   readonly resources?: ReadonlyArray<Resource>;
 } {
@@ -73,7 +77,7 @@ function cardIntentOf(
         type: "use_ability",
         tech: message.tech,
         ...(message.unit === undefined ? {} : { unit: message.unit }),
-        ...(message.choice === undefined ? {} : { choice: message.choice }),
+        ...chosenWith(message.choice),
         ...madeRoomWith(message.makeRoom),
       };
     case "pay":
@@ -171,6 +175,7 @@ function intentOf(message: ActionMessage): GameIntent {
         to: message.to,
         ...madeRoomWith(message.makeRoom),
         ...conqueredWith(message.settlement),
+        ...chosenWith(message.choice),
       };
     case "trade":
       return {
@@ -185,6 +190,7 @@ function intentOf(message: ActionMessage): GameIntent {
         type: "forage",
         at: message.at,
         ...madeRoomWith(message.makeRoom),
+        ...chosenWith(message.choice),
       };
     case "spend_experience":
       return {

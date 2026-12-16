@@ -177,6 +177,14 @@ Written by the helpers.
   and the simulator's invariant `event-cards-conserved` counts the event discards
   (`tools/simulator/findCardProblems.ts`). Reason: the scenarios of item 7 use them, and the
   discarded events would otherwise break the invariant. Options: none.
+- Q87.21: the Easy going move needs a move the [Human] could make anyway (it is free and not
+  counted, not an extra move); the end-of-turn Food is 1 per tribe; the trade range +1 counts
+  for the trading tribe's [Human]; a `choice` where the hex offers none is `invalid_choice`;
+  `forage` and `attack` carry `choice` as a string checked by the rules; the view shows
+  `isEasyGoingMoveUsed` (within Q87.1's raised versions). Options: an extra move; Food per unit;
+  the partner's hex counting; a needless choice ignored. Shows up in item 8.
+- Item 8, protected files (WF-04): the game driver sends the step field `choice` with `forage`
+  and `attack` (`clientMessageForStep.ts`). Reason: the Plenty scenarios use it. Options: none.
 
 ## Waiting for the owner
 
@@ -382,12 +390,25 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   passes `events` where `isHexForageable` already gets them. A scenario that crosses into a
   winter round draws 3 seeded event cards; give it an `event_deck` if they could matter. The
   driver reads `given` `event_deck` and `then` `events` and `event_deck`.
-- [ ] **8 Events: Easy going and Plenty** (large). Covers E1.5, E1.6, E1.2, E2.1, T5.7 (Food),
+- [x] **8 Events: Easy going and Plenty** (large). Covers E1.5, E1.6, E1.2, E2.1, T5.7 (Food),
   TR1.3, W1.2. Scenarios: `events.yaml` from "The first move of a Human onto an Easy going hex
   costs no Action and leaves its move" to "An Empty event card has no effect": 10 (the last
   already passes). Q87.10 for Plenty's choice (`forage` and `attack` carry `choice`), Q87.11 for
   the free move (the tribe keeps whether its Easy going move is used this turn, cleared when its
   turn passes, like `freeMovesUsed`).
+  Done (2026-12-16): all 10 scenarios pass, with unit tests in `eventSpotEffects.test.ts`. The
+  Easy going move is in `moveUnit` (`isEasyGoingMoveUsed` on `Tribe` and `TribeView`, cleared in
+  `passTurn`); its Food is `gainFoodOnEasyGoingHexes` in the `events` step; its trade range is in
+  `isInTradeRange`. Plenty's extra is `plentyGainOf` (with `isPlentyChoiceHex`), used by
+  `forageHexForTribe` (so an attack's forage too) and `forageCityHex` (Food for a choice hex),
+  and its hunting Food is in `huntOnHex`. The event numbers are `EVENT_EFFECTS`, which replaced
+  `INHOSPITABLE_HEALTH_LOSS`. Differs from the phase file: nothing; the details are Q87.21.
+  For later items: `forage` and `attack` take an optional `choice` (a string; `PLENTY_CHOICES`
+  in `src/shared/` lists the valid ones), needed on a Plenty hex whose forage type is Birth,
+  Experimenting, Production, Influence, Strength or Action and refused anywhere else
+  (`invalid_choice`): the bots (item 12) send it only there (`isPlentyChoiceHex`'s rule; a
+  bot cannot import `src/rules/`), and the screen (item 11.1) asks for it there. The driver
+  sends the step field `choice` with `forage` and `attack`.
 - [ ] **9 Victory points and the end of the match** (large). Covers SC1.1 to SC1.5, T6.1, T6.2,
   D2.4, T5.10. Scenarios: `scoring.yaml` every scenario (14; 4 already pass: clearing marks and
   box 10 score since phase 04). SC1.1's Idea point comes with every Idea received except the free
