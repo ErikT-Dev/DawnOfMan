@@ -611,7 +611,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   tables moved to `src/shared/` (Q87.26); no protected file changed.
   For later items: the bots (item 12) can read `TRADITION_TIMES` and `SPIRIT_GUIDANCE_PRICES`
   from `src/shared/` now, since `src/bots/` may import it.
-- [ ] **12 Bots, the simulator, the invariants and the budget** (large). The bots build,
+- [x] **12 Bots, the simulator, the invariants and the budget** (large). The bots build,
   upgrade, rebuild, domesticate, adopt traditions and receive spirit guidance, choose take or
   destroy and Plenty's choice; the simulator plays matches to their end. Measure invariants
   `one-piece-per-level`, `settlements-on-food-hexes`, `scored-points-never-drop`,
@@ -709,6 +709,26 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   best); look at the Production chain of a tribe with 1 [Human], then measure 3 and 4 players
   too and run `npm run harness:phase-end`. Measuring tools (outside the repository) are in the
   helper's scratchpad. Uncommitted changes: no.
+  Done (2026-12-17), item 12.2 (d): the bottleneck was a full resource pool, not the walking.
+  Tech bonuses make a forage give 3 or 4 of a resource, the pool (6) filled with what the
+  Production chain no longer needed (Opportunity once Skill is 2, an Idea with nothing to
+  discover), and the forage that chain needed had no room; the bots never chose a forage that
+  gives something up, so tribes waited 100 to 300 rounds. Now `spareResources` names what the
+  chain does not need, a forage gives up the most spare resource (`forageIntents`) and the
+  planned forage may give up a spare one (`forageForNeed`), and a tribe with a full pool adopts
+  More resources while it adds no upkeep cost (`moreResourcesIntent`; tests in
+  `chooseBotIntent.test.ts`). Measured without checks: 2 players over seeds 1 to 30 mean 356
+  rounds before, 238 after (seeds 1 to 5: 196, 186, 238, 174, 162); 3 players over seeds 1 to
+  15 mean 227 to 150; 4 players over seeds 1 to 10 mean 153 to 113. `npm run harness:phase-end`
+  passes: `simulated-match-ends` measured 239 of 400 (15 checked matches to the end, 6 minutes).
+  Tried and dropped: foraging Birth for a third [Human] once it adds no upkeep (no gain, Health
+  losses), foraging Food in place whenever Food is short (mean 397: Health is the cheaper
+  buffer). For later items: the 2-player tail remains where both tribes lose a [Human] in their
+  first rounds (start hexes with no Food near): over seeds 1 to 30, seed 16 took 409 rounds and
+  seed 7 did not end within 600 (two 1-[Human] tribes spending their single Action on Insect
+  Eating instead of walking to the hexes they need). Seeds 1 to 5 of every player count are
+  within the budget, so the phase-end run passes; a later bot change can move any seed, so
+  measure seeds 1 to 5 before committing one.
 
 ### Finish
 
