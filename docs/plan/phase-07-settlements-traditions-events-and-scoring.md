@@ -689,6 +689,26 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   example both [Human] heading for Food at once, keeping Influence and Food for scouting while
   no Food is known, foraging Health when Health runs low) and measures with the matches
   without checks first (about 3 to 6 seconds each), then runs `npm run harness:phase-end`.
+  Stopped (2026-12-16), item 12.2 (d): done so far, in `src/bots/`: a [Human] is lost last
+  when a tribe must lose a unit (`unitToLose`, a [Warrior] first; the random answer once lost a
+  tribe's last [Human] and left it a [Warrior] that cannot forage); in rounds 1 to 8 a unit with
+  no Food within 2 hexes scouts before the cards (`exploreForFood`), and scouting for Food moves
+  onto the turned-up hex (`scoutsForFood`); the bots feed only when the shortfall would take
+  Health below 5 (`isHungry`, ending the walk back and forth between a Food hex and a far
+  target); forages count the techs' forage bonuses before making room (`forageBonusesOf`: the
+  view's hex effect is the printed one, and a forage giving up a resource the bonuses used up
+  was rejected `pool_full` turn after turn); an ability that gives the needed resource is used
+  when nothing else is planned (`abilityForNeed`); 99 % of steps are planned, and a random
+  fallback that would exhaust, recover or attack ends the turn instead. Measured without checks
+  over 2-player seeds 1 to 60: mean 354 rounds, 12 over 400 before; mean 327, 12 over 400
+  after; units lost in the first 15 rounds over seeds 1 to 30: 27 before, 15 after. Seeds 1 to 5
+  are not yet all within 400. Tried and dropped: ending the turn whenever the plan has nothing
+  (no match ended), filtering abilities out of the fallback (mean 396), spending spare Action
+  on abilities (mean 395). Next: the bottleneck is Production (about 9 forages per Production
+  forage) and the free Idea (1 per 2 rounds, so a 2-player match needs about 150 rounds at
+  best); look at the Production chain of a tribe with 1 [Human], then measure 3 and 4 players
+  too and run `npm run harness:phase-end`. Measuring tools (outside the repository) are in the
+  helper's scratchpad. Uncommitted changes: no.
 
 ### Finish
 
