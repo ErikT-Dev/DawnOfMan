@@ -44,6 +44,9 @@ function deliver(
     if (message.type === "view") {
       run.heldViews.set(seat, message.view);
     }
+    if (!run.options.shouldCheckInvariants) {
+      return [];
+    }
     const otherTokens = room.players
       .filter((player) => player.seat !== seat)
       .map((player) => tokenOfSeat(run, player.seat));
