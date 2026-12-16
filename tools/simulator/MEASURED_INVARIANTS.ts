@@ -19,4 +19,8 @@ export const MEASURED_INVARIANTS = [
   "counts-not-negative",
   "exhaustion-counters-conserved",
   "age-matches-complete-cards",
+  "one-piece-per-level",
+  "settlements-on-food-hexes",
+  "scored-points-never-drop",
+  "game-ends-with-the-age-6-deck",
 ] as const;

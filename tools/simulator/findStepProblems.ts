@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { viewFor } from "../../src/rules/viewFor.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
+import { findScoringProblems } from "./findScoringProblems.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
 
 function versionsWithoutChange(
@@ -63,6 +64,7 @@ export function findStepProblems(
   return [
     ...versionsWithoutChange(before, after),
     ...hexesTurnedFaceDown(before, after),
+    ...findScoringProblems(before.state, after.state),
     ...(isAccepted ? [] : changesByRejectedStep(before, after)),
   ];
 }

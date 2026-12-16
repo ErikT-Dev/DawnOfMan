@@ -231,6 +231,19 @@ Written by the helpers.
   the boards show end points; at the end, "The match is over" names the winner or the tied
   winners and every game control is gone. Options: the tables in the view; a separate end
   screen (phases 10, 12). Shows up in item 11.2.
+- Q87.27: the costs of building, rebuilding, domesticating, attacking and conquering and the
+  domestication extras moved from `src/rules/` to `src/shared/` so the bots offer only what they
+  can pay for; the bots adopt traditions only below upkeep level 1 and keep 1 Influence for a
+  card. Options: costs in the view; bots taking `cannot_pay` rejections. Shows up in item 12.
+- Item 12, protected files (WF-04): `tools/simulator/simulateMatch.ts` and `SimulatedMatch.ts`
+  (a match stops when `winners` is set; `hasEnded`), `findStateProblems.ts`,
+  `findStepProblems.ts`, `MEASURED_INVARIANTS.ts` and the new `findSettlementProblems.ts`,
+  `findScoringProblems.ts` and `settlementInvariantChecks.test.ts` (the invariants
+  `one-piece-per-level`, `settlements-on-food-hexes`, `scored-points-never-drop`,
+  `game-ends-with-the-age-6-deck`). Reason: the item measures them. Also
+  `findTribeProblems.ts` and its test: the Health bound of `tracks-within-bounds` now counts
+  Healthier life (`healthLimitOf`), which the bots now adopt (the bound was the tribe's base
+  limit, and a seeded match failed on Health 9 of 9). Options: none.
 
 ## Waiting for the owner
 
@@ -571,6 +584,32 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   player count and 200 rounds now); `npm run check` stays within its 5 minutes (budget
   `check-time`). The simulator's tally (Q74.12) gains counts that show the new parts are played
   (settlements built, traditions adopted, matches ended); a phase-end run fails when one is 0.
+  Partly done (2026-12-16), item 12.1: the bots build, upgrade, rebuild, domesticate, adopt
+  traditions, receive spirit guidance, attack settlements with `take` or `destroy`, send
+  Plenty's `choice` where `needsPlentyChoice` is true and use Permanent Home (unit tests in
+  `src/bots/chooseRandomIntentSettlements.test.ts`); the costs moved to `src/shared/` (Q87.27).
+  The simulator stops a match when `winners` is set (`SimulatedMatch.hasEnded`) and measures
+  the four invariants (in `MEASURED_INVARIANTS`, tests in `settlementInvariantChecks.test.ts`).
+  Left for item 12.2: the budget `simulated-match-ends`, the tally counts, the matches to the
+  end and their run, `SIMULATION_COUNTS`.
+  For item 12.2 (findings, 2026-12-16): (1) no simulated match ends yet. Seeded runs of 20,000
+  steps (about 700 to 2,300 rounds) never emptied the age 6 deck from any start: the tribes
+  starve down to 1 unit early, then cannot forage Production, so their fully discovered cards
+  wait for mastering (D6.1, -1 Production) and fill the holding places, and no more cards are
+  taken. The bots need a plan that keeps 2 or more units fed and finds Production when
+  `masterTargets` is not empty (a quick try that forages and moves toward Production hexes and
+  scouts for them did not help alone while the tribes had 1 unit). (2) Run time: with every
+  invariant checked a step costs about 25 ms, of which about 85 % is `findSaveProblems`, which
+  replays the whole action log after every accepted action (quadratic in the match's length);
+  without checks a step costs about 1.5 to 2.5 ms. A 2-player round takes about 7 to 10 steps,
+  a 4-player round about 17. Long matches need the replay check only now and then and at the
+  end (or an incremental replay), and the 300 matches to the end of Q87.14 cannot fit in one
+  10-minute command even without checks unless they end in about 150 rounds: split them by
+  player count (an environment variable, TE-08) or fewer matches, recorded under Q87.14. (3)
+  The budget is required in every `npm run check` once the phase is done, so the check's own
+  run must play at least one match to the end within its 5 minutes. (4) The tally:
+  `CombatTally`/`tallyAcceptedAction` count only attacks, escapes and trades; settlements built,
+  traditions adopted and matches ended are not counted yet.
 
 ### Finish
 

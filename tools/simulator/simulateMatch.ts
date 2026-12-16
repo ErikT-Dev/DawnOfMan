@@ -126,6 +126,7 @@ export function simulateMatch(options: SimulationOptions): SimulatedMatch {
   let findings = [...deliver(run, room, connected), ...findStateProblems(room.state)];
   while (
     findings.length === 0 &&
+    run.memory.room.state.winners === null &&
     run.stepLog.length < options.maxSteps &&
     run.memory.actionCount < options.acceptedActions
   ) {
@@ -142,6 +143,7 @@ export function simulateMatch(options: SimulationOptions): SimulatedMatch {
     failures: options.shouldCheckInvariants ? failures : [],
     steps: run.stepLog.length,
     roundsCompleted: run.memory.room.state.round - 1,
+    hasEnded: run.memory.room.state.winners !== null,
     accepted: run.memory.actionCount,
     rejected: run.rejected,
     messagesSent: run.stepLog.length,

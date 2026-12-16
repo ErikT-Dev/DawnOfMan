@@ -3223,4 +3223,21 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       traditions), and the map, the boards and the Traditions window stay readable. Options: the
       times and prices in the view (a protocol change for fixed data); the end as a separate
       screen (phases 10 and 12 build the end-of-match screen, UI3.1).
+  27. **The bots and the simulator for settlements, traditions, events and the end** (MP-08,
+      AR-01). Settled by the builder of item 12 (2026-12-16), first part. The costs of building,
+      rebuilding, domesticating, attacking and conquering (`BUILD_COST`, `REBUILD_COST`,
+      `DOMESTICATION_COST`, `ATTACK_COST`, `CONQUEST_COST`) and the domestication hex extras
+      (`DOMESTICATION_EXTRAS`) moved from `src/rules/` to `src/shared/`, as the tradition tables
+      did (item 26), so the bots, which cannot import `src/rules/`, offer only what they can pay
+      for, keeping 4 Health as their forage does. The bots build, upgrade and rebuild (two of
+      their untapped [Human] side by side, on a food hex with no exhaustion counter and no
+      settlement, not next to a village or city), domesticate on their [Human]'s own hex, attack
+      another tribe's empty or occupied settlement with `take` or `destroy` (by round), send
+      Plenty's `choice` where the hex view's `needsPlentyChoice` is true, and use Permanent Home
+      on one of their settlement hexes. They adopt traditions only while their upkeep level is
+      below 1 and receive spirit guidance, each only with more than 1 Influence, so 1 stays for
+      a card: unrestricted, traditions took every Influence and raised the upkeep level until
+      the tribes starved. The simulator stops a match when `winners` is set and checks the four
+      new invariants after every step. Options: a cost field in the view; the bots sending
+      intents they cannot pay for and taking the rejections.
 - **Where:** phase 07 Progress items; `harness/scenarios/settlements.yaml` (3).
