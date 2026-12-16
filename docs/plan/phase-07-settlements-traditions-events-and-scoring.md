@@ -472,6 +472,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
 | Builder 4 and 5 | 22 | 199,224 | 66 | done |
 | Builder 6 | 14 | 168,147 | 59 | done |
 | Builder 7 | 19 | 174,100 | 68 | done |
+| Builder 8 | 15 | 175,574 | 80 | done |
 
 ## Report
 
