@@ -1,5 +1,5 @@
-import type { HexEffect } from "../shared/HexEffect";
-import type { Tradition } from "../shared/Tradition";
+import type { HexEffect } from "./HexEffect";
+import type { Tradition } from "./Tradition";
 
 export const TRADITION_EXTRA_COSTS: Readonly<Partial<Record<Tradition, HexEffect>>> = {
   "Free exhaustion": { Opportunity: -6 },

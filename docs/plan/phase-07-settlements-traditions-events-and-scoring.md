@@ -224,6 +224,13 @@ Written by the helpers.
 - Item 11.1, protected files (WF-04): the simulator's view check builds the hexes' new fields
   `eventSpots` and `needsPlentyChoice` (`tools/simulator/findViewProblems.ts`). Reason: the
   view gained them. Options: none.
+- Q87.26: the tradition and spirit guidance tables (times, costs, prices) moved from
+  `src/rules/` to `src/shared/` so the screen shows what the engine charges; a Traditions button
+  opens a window with the home terrain, the traditions and the spirit guidances, offering Adopt
+  and Receive during the player's own turn (payment is the server's check); the tribes list and
+  the boards show end points; at the end, "The match is over" names the winner or the tied
+  winners and every game control is gone. Options: the tables in the view; a separate end
+  screen (phases 10, 12). Shows up in item 11.2.
 
 ## Waiting for the owner
 
@@ -536,12 +543,24 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   `abilityIntents` in `src/bots/` returns nothing yet: item 12 lets the bots use it (an `at`
   from the tribe's `settlements`). `EVENT_SPOT_NAMES` and `EventSpot` are in `src/shared/`.
   `IntentButtonList` (a list of named intent buttons) is the client's reusable button list.
-- [ ] **11.2 The placeholder screen: traditions, spirit guidance, points and the end** (large).
+- [x] **11.2 The placeholder screen: traditions, spirit guidance, points and the end** (large).
   A Traditions button and window with the traditions (times adopted and left, cost) and the 11
   spirit guidances (price, received), the home terrain, every tribe's victory points and end
   points as they stand (SC1.4), and an end-of-match message with the winners; after it the game
   controls are gone. Browser test for adopting a tradition; the end of the match is covered by
   component tests (a whole match is too long for a browser test).
+  Done (2026-12-16): the Traditions button (below the unit controls) opens "Traditions and
+  spirit guidance": the home terrain, each tradition (effect, "Adopted n of m times", cost)
+  and each spirit guidance (price, received), with "Adopt ..." and "Receive spirit guidance
+  n" buttons during the player's own turn. The tribes list shows victory points and end points;
+  the board adds End points, Traditions and Spirit guidance rows. When `winners` is set, "The
+  match is over" names the winner (or the tied winners) in place of the unit controls, and
+  `isFreeToAct` and the board actions turn every other control off. Component tests in
+  `GameScreenTraditions.test.tsx`; the browser test `e2e/traditions.spec.ts` adopts Better
+  storage at the three sizes. Differs from the phase file: the tradition and spirit guidance
+  tables moved to `src/shared/` (Q87.26); no protected file changed.
+  For later items: the bots (item 12) can read `TRADITION_TIMES` and `SPIRIT_GUIDANCE_PRICES`
+  from `src/shared/` now, since `src/bots/` may import it.
 - [ ] **12 Bots, the simulator, the invariants and the budget** (large). The bots build,
   upgrade, rebuild, domesticate, adopt traditions and receive spirit guidance, choose take or
   destroy and Plenty's choice; the simulator plays matches to their end. Measure invariants

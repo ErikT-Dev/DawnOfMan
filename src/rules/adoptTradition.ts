@@ -6,9 +6,9 @@ import type { AdoptTraditionAction } from "./AdoptTraditionAction";
 import { changeTribe } from "./changeTribe";
 import type { GameState } from "./GameState";
 import { payHexCost } from "./payHexCost";
-import { TRADITION_COST } from "./TRADITION_COST";
-import { TRADITION_EXTRA_COSTS } from "./TRADITION_EXTRA_COSTS";
-import { TRADITION_TIMES } from "./TRADITION_TIMES";
+import { TRADITION_COST } from "../shared/TRADITION_COST";
+import { TRADITION_EXTRA_COSTS } from "../shared/TRADITION_EXTRA_COSTS";
+import { TRADITION_TIMES } from "../shared/TRADITION_TIMES";
 import type { Tribe } from "./Tribe";
 
 type HomeTerrainChoice = { readonly homeTerrain: LandType | null };

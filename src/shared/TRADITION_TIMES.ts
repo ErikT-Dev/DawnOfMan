@@ -1,4 +1,4 @@
-import type { TraditionCounts } from "../shared/TraditionCounts";
+import type { TraditionCounts } from "./TraditionCounts";
 
 export const TRADITION_TIMES: TraditionCounts = {
   "Choose home terrain": 1,

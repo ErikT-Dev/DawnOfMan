@@ -3204,4 +3204,23 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       in the client, FE-02); a test-only route to set a room's state (server code an attacker
       could reach); a browser test walking two [Human] together over many turns (minutes, and
       random terrain).
+  26. **Traditions, spirit guidance, points and the end on the placeholder screen** (UI2.4,
+      UI2.7, UI2.8, SC1.4, T6.2, FE-02, AR-01). Settled by the builder of item 11.2
+      (2026-12-16). The tables of TD1.2 and TD2.2 (`TRADITION_TIMES`, `TRADITION_COST`,
+      `TRADITION_EXTRA_COSTS`, `SPIRIT_GUIDANCE_COST`, `SPIRIT_GUIDANCE_PRICES`) moved from
+      `src/rules/` to `src/shared/`, so the screen shows the same times and prices the engine
+      charges; they are public game data, and the view does not change. The bottom of the panel
+      has a Traditions button that opens the window (UI2.8): the home terrain, every tradition
+      with its effect, times adopted of its times and its cost, and the 11 spirit guidances with
+      their prices and whether received. During the player's own turn it offers "Adopt <tradition>"
+      for each tradition with times left ("Adopt Choose home terrain on <hex>" for each hex with
+      one of the player's [Human]) and "Receive spirit guidance <n>" for each not received; whether
+      it can be paid is the server's check (`cannot_pay`), as for every other action. The tribes
+      list shows each tribe's victory points and end points as they stand, and each board adds
+      the end points, traditions and spirit guidances. When the view has `winners`, the unit and
+      turn controls give way to "The match is over" with the winner, or the tied winners who share
+      the win; every other game control is gone too (taking cards, the board actions, abilities,
+      traditions), and the map, the boards and the Traditions window stay readable. Options: the
+      times and prices in the view (a protocol change for fixed data); the end as a separate
+      screen (phases 10 and 12 build the end-of-match screen, UI3.1).
 - **Where:** phase 07 Progress items; `harness/scenarios/settlements.yaml` (3).

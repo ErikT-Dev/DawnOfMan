@@ -30,7 +30,7 @@ export function TribeBoard({ view, seat, players, onSend }: Props): ReactElement
     return null;
   }
   const isOwnBoard = seat === view.seat;
-  const canActOnBoard = isOwnBoard && view.waitingChoice?.by !== view.seat;
+  const canActOnBoard = isOwnBoard && view.winners === null && view.waitingChoice?.by !== view.seat;
   const canPlayCards = isFreeToAct(view);
   const stealGiveUp = ownGiveUp(view, chosenGiveUp);
   function steal(card: number): void {

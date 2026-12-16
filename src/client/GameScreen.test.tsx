@@ -47,8 +47,8 @@ describe("GameScreen", () => {
     expect(screen.getByText("Summer")).toBeDefined();
     expect(screen.getByText("Your turn")).toBeDefined();
     expect(screen.getByRole("list", { name: "Tribes" }).textContent).toBe(
-      "Ann (you), blueInfluence 1, Strength 0, 0 victory points, age 0" +
-        "Bob, redInfluence 3, Strength 4, 2 victory points, age 1",
+      "Ann (you), blueInfluence 1, Strength 0, 0 victory points and 0 end points, age 0" +
+        "Bob, redInfluence 3, Strength 4, 2 victory points and 0 end points, age 1",
     );
     expect(screen.getByRole("button", { name: "Human on Hex 2, Forest" })).toBeDefined();
     deliverView(rooms, { ...sampleView(2), round: 2, season: "winter", turn: 2 });
@@ -62,10 +62,11 @@ describe("GameScreen", () => {
     deliverView(rooms, sampleView(1));
     const board = screen.getByRole("region", { name: "Your board" });
     expect(within(board).getByLabelText("Tracks").textContent).toBe(
-      "Victory points0Food4 of 6Health7 of 8Action2 of 2Influence1 of 1Influence unspent0" +
+      "Victory points0End points0Food4 of 6Health7 of 8Action2 of 2Influence1 of 1Influence unspent0" +
         "Strength0Strength in effect0Hex upgradesNoneUpkeep level0Upkeep costNothing" +
         "Experience1Marked boxesNoneCraft2Exhaustion counters3 in supplyAge0" +
-        "Mastered agesNoneHolding places0 of 3 usedHome terrainNot chosenUnlockedNothing yet",
+        "Mastered agesNoneHolding places0 of 3 usedHome terrainNot chosenUnlockedNothing yet" +
+        "TraditionsNoneSpirit guidanceNone",
     );
     expect(within(board).getByRole("heading", { name: "Resources 4 of 6" })).toBeDefined();
     expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe(

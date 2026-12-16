@@ -1,5 +1,5 @@
-import type { HexEffect } from "../shared/HexEffect";
-import type { SpiritGuidance } from "../shared/SpiritGuidance";
+import type { HexEffect } from "./HexEffect";
+import type { SpiritGuidance } from "./SpiritGuidance";
 
 export const SPIRIT_GUIDANCE_PRICES: Readonly<Record<SpiritGuidance, HexEffect>> = {
   1: { Health: -4 },
