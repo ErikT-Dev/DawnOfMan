@@ -23,6 +23,12 @@ export const ABILITY_VIEW_SCHEMA = v.variant("kind", [
     usesLeft: USES_LEFT_SCHEMA,
   }),
   v.object({
+    kind: v.literal("settlement_hex"),
+    tech: v.string(),
+    text: v.string(),
+    usesLeft: USES_LEFT_SCHEMA,
+  }),
+  v.object({
     kind: v.literal("purchase"),
     tech: v.string(),
     text: v.string(),

@@ -1,6 +1,7 @@
 import * as v from "valibot";
 import { ACTION_ID_SCHEMA } from "./ACTION_ID_SCHEMA";
 import { EVENT_CARDS } from "./EVENT_CARDS";
+import { EVENT_SPOT_NAMES } from "./EVENT_SPOT_NAMES";
 import { EXTRA_TYPES } from "./EXTRA_TYPES";
 import { FORAGE_TYPES } from "./FORAGE_TYPES";
 import { HEX_EFFECT_NAMES } from "./HEX_EFFECT_NAMES";
@@ -26,6 +27,8 @@ const HEX_VIEW_SCHEMA = v.variant("kind", [
     effect: v.record(v.picklist(HEX_EFFECT_NAMES), v.pipe(v.number(), v.integer())),
     exhaustedBy: v.nullable(v.picklist(SEATS)),
     isRecovered: v.boolean(),
+    eventSpots: v.array(v.picklist(EVENT_SPOT_NAMES)),
+    needsPlentyChoice: v.boolean(),
   }),
   v.object({ kind: v.literal("face_down"), at: HEX_KEY_SCHEMA }),
 ]);

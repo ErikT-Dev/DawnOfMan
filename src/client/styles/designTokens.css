@@ -20,6 +20,9 @@
   --colour-land-tundra: #b9c3c6;
   --colour-land-wetlands: #5c8c7c;
   --colour-hex-face-down: #6b5a44;
+  --colour-event-inhospitable: #e8833a;
+  --colour-event-easy-going: #7fd4e8;
+  --colour-event-plenty: #f2a7d8;
   --font-heading: "Alegreya SC", Georgia, "Times New Roman", serif;
   --font-body: "Alegreya Sans", "Segoe UI", Arial, sans-serif;
   --font-size-body: 15px;

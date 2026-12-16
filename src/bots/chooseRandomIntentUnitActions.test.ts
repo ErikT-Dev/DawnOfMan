@@ -17,6 +17,8 @@ const FIRST_HEX: FaceUpHexView = {
   effect: { Food: 3 },
   exhaustedBy: null,
   isRecovered: false,
+  eventSpots: [],
+  needsPlentyChoice: false,
 };
 
 const VIEW: PlayerView = {
@@ -36,6 +38,8 @@ const VIEW: PlayerView = {
       effect: { Food: 3 },
       exhaustedBy: null,
       isRecovered: false,
+      eventSpots: [],
+      needsPlentyChoice: false,
     },
     {
       kind: "face_up",
@@ -47,6 +51,8 @@ const VIEW: PlayerView = {
       effect: { Skill: 1 },
       exhaustedBy: null,
       isRecovered: false,
+      eventSpots: [],
+      needsPlentyChoice: false,
     },
     {
       kind: "face_up",
@@ -58,6 +64,8 @@ const VIEW: PlayerView = {
       effect: { Food: 3 },
       exhaustedBy: null,
       isRecovered: false,
+      eventSpots: [],
+      needsPlentyChoice: false,
     },
   ],
   tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, ["5,5"])],

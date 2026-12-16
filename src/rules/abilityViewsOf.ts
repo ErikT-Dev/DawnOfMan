@@ -4,6 +4,7 @@ import { GATHERING_EFFECT } from "../shared/GATHERING_EFFECT";
 import type { HexEffect } from "../shared/HexEffect";
 import type { NamedTechEffect } from "./NamedTechEffect";
 import { namedTechEffectsOf } from "./namedTechEffectsOf";
+import { SETTLEMENT_HEX_USES } from "./SETTLEMENT_HEX_USES";
 import type { Tribe } from "./Tribe";
 
 type AbilityTribe = Pick<
@@ -27,6 +28,11 @@ function abilityViewOf(
     const isMissingSettlement = effect.needsSettlement && tribe.settlements.length === 0;
     const usesLeft = isMissingSettlement ? 0 : Math.max(0, effect.limit - usesOf(tribe, tech));
     return [{ kind: "ability", tech, text, choices: choicesOf(effect.gains), usesLeft }];
+  }
+  if (effect.kind === "settlement_birth_ability") {
+    const usesLeft =
+      tribe.settlements.length === 0 ? 0 : Math.max(0, SETTLEMENT_HEX_USES - usesOf(tribe, tech));
+    return [{ kind: "settlement_hex", tech, text, usesLeft }];
   }
   if (effect.kind === "tap_ability") {
     return [{ kind: "tap", tech, text, unit: effect.unit }];

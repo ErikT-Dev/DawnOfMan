@@ -24,6 +24,8 @@ function intentsOfAbility(
       return ability.usesLeft < 1 ? [] : [{ type: "use_ability", tech: ability.tech }];
     case "purchase":
       return ability.usesLeft < 1 ? [] : [{ type: "pay", tech: ability.tech }];
+    case "settlement_hex":
+      return [];
     case "later_choice":
       return view.gatheringOptions.map((choice) => ({
         type: "choose_later",

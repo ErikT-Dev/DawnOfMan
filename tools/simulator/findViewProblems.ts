@@ -1,7 +1,10 @@
 import { isDeepStrictEqual } from "node:util";
 import { comparePlaces } from "../../src/rules/comparePlaces.ts";
+import { eventSpotsOf } from "../../src/rules/eventSpotsOf.ts";
 import { gatheringOptionsOf } from "../../src/rules/gatheringOptionsOf.ts";
 import { hexEffectOf } from "../../src/rules/hexEffectOf.ts";
+import { hexForagedBy } from "../../src/rules/hexForagedBy.ts";
+import { isPlentyChoiceHex } from "../../src/rules/isPlentyChoiceHex.ts";
 import { seasonOf } from "../../src/rules/seasonOf.ts";
 import { tribeViewOf } from "../../src/rules/tribeViewOf.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
@@ -22,8 +25,10 @@ function openInformation(room: RoomMatch, seat: Seat, stateVersion: number): unk
     turn: state.turn,
     hexes: [...state.hexes]
       .sort((first, second) => comparePlaces(first.at, second.at))
-      .map(({ at, hex, land, forage, extra, isFaceUp, exhaustedBy, isRecovered }) =>
-        isFaceUp
+      .map((mapHex) => {
+        const { at, hex, land, forage, extra, isFaceUp, exhaustedBy, isRecovered } = mapHex;
+        const foraged = viewer === undefined ? mapHex : hexForagedBy(viewer, mapHex);
+        return isFaceUp
           ? {
               kind: "face_up",
               at,
@@ -34,9 +39,11 @@ function openInformation(room: RoomMatch, seat: Seat, stateVersion: number): unk
               effect: hexEffectOf(hex),
               exhaustedBy,
               isRecovered,
+              eventSpots: eventSpotsOf(state.events, mapHex),
+              needsPlentyChoice: isPlentyChoiceHex(state.events, foraged),
             }
-          : { kind: "face_down", at },
-      ),
+          : { kind: "face_down", at };
+      }),
     tribes: state.tribes.map(tribeViewOf),
     deckInPlay: state.deckInPlay,
     cardsTaken: state.cardsTaken,

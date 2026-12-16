@@ -20,6 +20,8 @@ export function sampleView(stateVersion: number): PlayerView {
         effect: { Food: 3 },
         exhaustedBy: null,
         isRecovered: false,
+        eventSpots: [],
+        needsPlentyChoice: false,
       },
       {
         kind: "face_up",
@@ -31,6 +33,8 @@ export function sampleView(stateVersion: number): PlayerView {
         effect: { Food: 3 },
         exhaustedBy: null,
         isRecovered: false,
+        eventSpots: [],
+        needsPlentyChoice: false,
       },
     ],
     tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, [])],

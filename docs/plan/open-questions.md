@@ -3174,4 +3174,34 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       or next to a hex of the home terrain, as every "connected to" forage bonus does. Options:
       D7.30 counting the hex attacked (the unit ends there); "Every build" raising the Action
       count instead.
+  25. **Settlements, domestication and events on the placeholder screen** (UI2.2, UI2.5, UI2.7,
+      FE-02, AR-01, AR-10). Settled by the builder of item 11.1 (2026-12-16). Which hexes are of
+      an event's type and which forages need Plenty's choice are rules (Q87.20, Q87.21,
+      D7.25's Birth hex) that the client cannot import, so each face-up hex in the view gains
+      `eventSpots` (the spots whose card is its land or extra type) and `needsPlentyChoice`
+      (a forage on it needs `choice`; for the viewer's own Permanent Home hex it is worked out
+      as Birth), and Permanent Home gets its own `AbilityView` kind `settlement_hex` (its uses
+      left, 0 without a settlement). These come within Q87.1's raised versions (not yet
+      deployed); `EVENT_SPOT_NAMES` and `EventSpot` moved from `src/rules/` to `src/shared/`.
+      The screen: each settlement is a tent mark in its owner's colour, 1 to 3 tents by level;
+      each event spot draws a dashed ring in its own colour on the hexes of its type (UI2.2's
+      outline, placeholder colours); the selected hex panel adds a Settlement row (owner and
+      level) and one Event row per spot with its effect. The selected [Human] gets: Build a
+      settlement and Rebuild a <lost level> on a hex without a settlement, Upgrade to the next
+      level on the tribe's own settlement or village, each with a "Second Human" choice among
+      the tribe's [Human] on neighbouring hexes (no controls without one); Domesticate <kind>
+      on its hex or a face-up neighbour of the kind's type (Herds, Grains), for kinds not yet
+      done (range is the server's check); an attack on a hex with another tribe's settlement
+      offers "take" and "destroy"; one "Plenty's choice" field (Food first) shows when the
+      unit's hex or an attack target needs it, and the choice is sent only where needed. The
+      tribe board lists settlements, lost settlements and domestications. The browser test
+      covers the event effect on the hexes (up to 8 matches until a start hex is of an event's
+      type, as Q83.5); building cannot be reached in a fresh match (a locked part, 4 Culture,
+      and the two start [Human] 7 hexes apart) and there is no way to set a room's state, so
+      building, upgrading, rebuilding, domesticating, conquest, Plenty's choice and Permanent
+      Home are covered by component tests against the fake host, and on the server by the
+      scenarios. Options: the client working out event types and Plenty's choice itself (rules
+      in the client, FE-02); a test-only route to set a room's state (server code an attacker
+      could reach); a browser test walking two [Human] together over many turns (minutes, and
+      random terrain).
 - **Where:** phase 07 Progress items; `harness/scenarios/settlements.yaml` (3).

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { AbilityView } from "../shared/AbilityView";
 import type { HeldCard } from "../shared/HeldCard";
 import type { Seat } from "../shared/Seat";
 import { apply } from "./apply";
@@ -38,6 +39,11 @@ function afterActions(state: GameState, actions: ReadonlyArray<Action>): ReturnT
     (result, action) => (result.ok ? apply(result.value, action) : result),
     { ok: true, value: state },
   );
+}
+
+function abilitiesAfter(given: GivenTribe, actions: ReadonlyArray<Action>): ReadonlyArray<AbilityView> {
+  const tribe = tribeAfter(stateWith(given), actions);
+  return tribe === undefined ? [] : tribeViewOf(tribe).abilities;
 }
 
 function tribeAfter(state: GameState, actions: ReadonlyArray<Action>, seat: Seat = 1): Tribe | undefined {
@@ -217,6 +223,19 @@ describe("settlement abilities", () => {
       ok: false,
       error: "invalid_choice",
     });
+  });
+
+  it("shows Permanent Home as a settlement hex ability with one use a turn, none without a settlement", () => {
+    const usesLeft = [
+      abilitiesAfter(settled, []),
+      abilitiesAfter(settled, [birth]),
+      abilitiesAfter({ ...settled, settlements: [] }, []),
+    ].map((abilities) =>
+      abilities.map((ability) =>
+        ability.kind === "settlement_hex" ? [ability.tech, ability.usesLeft] : [ability.kind],
+      ),
+    );
+    expect(usesLeft).toEqual([[["Permanent Home", 1]], [["Permanent Home", 0]], [["Permanent Home", 0]]]);
   });
 
   it("refuses Water Carrying to a tribe without a settlement and shows it with no use left", () => {

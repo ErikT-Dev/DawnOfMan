@@ -214,6 +214,16 @@ Written by the helpers.
   build" gives its Action to spend at once, also for an upgrade or a rebuild; Passage Rites
   counts the hex the unit attacked from (on or next to the home terrain). Options: the hex
   attacked; "Every build" raising the Action count. Shows up in item 10.2.
+- Q87.25: the view tells the screen which event spots apply to each hex (`eventSpots`) and
+  where a forage needs Plenty's choice (`needsPlentyChoice`), and Permanent Home shows as its
+  own ability kind (`settlement_hex`), within Q87.1's raised versions; building, upgrading,
+  rebuilding, domesticating, conquest, Plenty's choice and Permanent Home are tested on the
+  screen by component tests, not a browser test, since a fresh match cannot reach a build; the
+  browser test covers an event's effect on the hexes. Options: the client working out the
+  event rules itself; a test-only route to set a room's state. Shows up in item 11.1.
+- Item 11.1, protected files (WF-04): the simulator's view check builds the hexes' new fields
+  `eventSpots` and `needsPlentyChoice` (`tools/simulator/findViewProblems.ts`). Reason: the
+  view gained them. Options: none.
 
 ## Waiting for the owner
 
@@ -502,13 +512,30 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   (`techForageGainsOf`, `pastTenseGainsOf`); the forage texts got unit tests. Differs from
   the phase file: nothing; the details are Q87.24.
   For later items: nothing new in the view or the intents; no protected file changed.
-- [ ] **11.1 The placeholder screen: settlements, domestication and events on the map**
+- [x] **11.1 The placeholder screen: settlements, domestication and events on the map**
   (large). Settlements, villages and cities and domesticated hexes on the map (text or simple
   marks; the art is phase 14), the build, upgrade, rebuild and domesticate controls on the
   selected unit or hex, the attack's take or destroy choice, Plenty's choice on a forage, the
   ability's settlement hex, and each event spot's effect shown on the hexes of its type (UI2.2's
   outline as a placeholder). Browser tests by role and name (FE-10) for building and one event
   effect; the screens at the three sizes stay usable (FE-05).
+  Done (2026-12-16): settlements are tent marks on the map (1 to 3 by level, the owner's
+  colour), each event spot a dashed ring in its colour on the hexes of its type; the selected
+  hex panel shows the settlement and each event's effect; the selected [Human] has Build,
+  Rebuild, Upgrade (with a "Second Human" choice), Domesticate, the attack's take or destroy
+  and a "Plenty's choice" field; Permanent Home chooses one of the tribe's settlement hexes; the
+  tribe board lists settlements, lost settlements and domestications. Component tests in
+  `GameScreenSettlements.test.tsx`; the browser test `e2e/eventSpots.spec.ts` checks every
+  start hex's event rows against the top bar's cards at the three sizes. Differs from the phase
+  file: domestications are shown with the tribe, not on the map (Q87.16); building has
+  component tests, not a browser test, because a fresh match cannot reach a build (Q87.25);
+  `tools/simulator/findViewProblems.ts` is listed for approval.
+  For later items: each face-up `HexView` has `eventSpots` and `needsPlentyChoice` (the bots of
+  item 12 can send `choice` where it is true instead of copying `isPlentyChoiceHex`'s rule);
+  `AbilityView` has the kind `settlement_hex` (Permanent Home, `usesLeft`), for which
+  `abilityIntents` in `src/bots/` returns nothing yet: item 12 lets the bots use it (an `at`
+  from the tribe's `settlements`). `EVENT_SPOT_NAMES` and `EventSpot` are in `src/shared/`.
+  `IntentButtonList` (a list of named intent buttons) is the client's reusable button list.
 - [ ] **11.2 The placeholder screen: traditions, spirit guidance, points and the end** (large).
   A Traditions button and window with the traditions (times adopted and left, cost) and the 11
   spirit guidances (price, received), the home terrain, every tribe's victory points and end

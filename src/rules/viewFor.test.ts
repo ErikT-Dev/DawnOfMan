@@ -87,9 +87,56 @@ describe("viewFor", () => {
 
   it("shows face-up hexes with their number, land, forage and extra type and printed effect and face-down hexes only by place", () => {
     expect(viewFor(STATE, 2, 0).hexes).toEqual([
-      { kind: "face_up", at: "0,0", hex: 2, land: "Forest", forage: "Food", extra: "Mushrooms", effect: { Food: 3 }, exhaustedBy: null, isRecovered: false },
+      { kind: "face_up", at: "0,0", hex: 2, land: "Forest", forage: "Food", extra: "Mushrooms", effect: { Food: 3 }, exhaustedBy: null, isRecovered: false, eventSpots: [], needsPlentyChoice: false },
       { kind: "face_down", at: "1,0" },
-      { kind: "face_up", at: "3,0", hex: 4, land: "Wetlands", forage: "Food", extra: "Berries", effect: { Food: 3 }, exhaustedBy: null, isRecovered: false },
+      { kind: "face_up", at: "3,0", hex: 4, land: "Wetlands", forage: "Food", extra: "Berries", effect: { Food: 3 }, exhaustedBy: null, isRecovered: false, eventSpots: ["Easy going"], needsPlentyChoice: false },
+    ]);
+  });
+
+  it("names on each face-up hex the event spots of its type and whether foraging it needs Plenty's choice", () => {
+    const state = createStateFromGiven({
+      hexes: [
+        { at: "0,0", hex: 2 },
+        { at: "1,0", hex: 1 },
+        { at: "2,0", hex: 4 },
+      ],
+      tribes: { 1: { units: [{ at: "0,0" }] }, 2: { units: [{ at: "2,0" }] } },
+      events: ["Forest", "Berries", "Wetlands"],
+    });
+    expect(
+      viewFor(state, 1, 0).hexes.map((hex) =>
+        hex.kind === "face_up" ? [hex.at, hex.eventSpots, hex.needsPlentyChoice] : [],
+      ),
+    ).toEqual([
+      ["0,0", ["Inhospitable"], false],
+      ["1,0", ["Plenty"], true],
+      ["2,0", ["Easy going", "Plenty"], false],
+    ]);
+  });
+
+  it("asks Plenty's choice on the viewer's own settlement hex turned into Birth this turn, for that viewer only", () => {
+    const given = createStateFromGiven({
+      hexes: [{ at: "0,0", hex: 2 }],
+      tribes: { 1: { units: [{ at: "0,0" }] }, 2: { units: [] } },
+      events: ["Empty", "Empty", "Forest"],
+    });
+    const state = {
+      ...given,
+      tribes: given.tribes.map((tribe) =>
+        tribe.seat === 1
+          ? {
+              ...tribe,
+              settlements: [{ level: "settlement", at: "0,0" }] as const,
+              settlementBirthHex: "0,0" as const,
+            }
+          : tribe,
+      ),
+    };
+    expect(viewFor(state, 1, 0).hexes).toEqual([
+      expect.objectContaining({ at: "0,0", needsPlentyChoice: true }),
+    ]);
+    expect(viewFor(state, 2, 0).hexes).toEqual([
+      expect.objectContaining({ at: "0,0", needsPlentyChoice: false }),
     ]);
   });
 
