@@ -3037,4 +3037,17 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       Another tribe's settlement refuses every entry that is not an attack (moves, escapes,
       creating a [Human] on it) with `cannot_enter`. Options: the city forages without paying
       the cost.
+  16. **Domestication's details** (ST6, TB4.3, TB4.5, TB7.2). Settled by the builder of item 3
+      (2026-12-16). The tribe keeps its domestications as kinds (`animals`, `grains`), not their
+      hexes: no rule reads the hex afterwards (ST6 names none), so the screen of item 11.1 shows
+      them with the tribe, not on the map. The checks run in this order: `not_unlocked`,
+      `limit_reached`, the [Human] (`no_such_unit`, `unit_just_created`), `not_neighbouring`,
+      `invalid_choice` (the hex's extra type), `cannot_pay`. The second domestication raises the
+      Influence count shown at once, and the Influence to spend rises from the next morning
+      (TB4.5), when the morning's count includes it. The scenario "Having both domestications
+      raises the Influence count by 1 and scores 1 victory point" checked `upkeep_level: -6`,
+      below TB7.2's lowest level of -5; it now checks -5 (HARNESS commit). Its `end_points: 1`
+      waits for item 9, which builds the end points (SC1.2) as a whole. Options: keep the hex of
+      each domestication (a `given` without one would need a made-up hex); raise the count only
+      the next morning (the scenario reads it at once); score a partial `end_points` now.
 - **Where:** phase 07 Progress items; `harness/scenarios/settlements.yaml` (3).

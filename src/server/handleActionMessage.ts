@@ -83,6 +83,8 @@ function settlementIntentOf(
       return { type: message.type, at: message.at, helper: message.helper };
     case "rebuild":
       return { type: "rebuild", at: message.at, helper: message.helper, level: message.level };
+    case "domesticate":
+      return { type: "domesticate", kind: message.kind, unit: message.unit, at: message.at };
   }
 }
 

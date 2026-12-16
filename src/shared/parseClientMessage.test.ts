@@ -51,6 +51,21 @@ describe("parseClientMessage", () => {
     expect(parse(rebuild)).toEqual({ ok: false, error: "malformed_message" });
   });
 
+  it("reads a domestication and rejects one of an unknown kind as malformed", () => {
+    const domestication = {
+      ...ACTION_ENVELOPE,
+      type: "domesticate",
+      kind: "grains",
+      unit: "1,0",
+      at: "0,0",
+    };
+    expect(parse(domestication)).toEqual({ ok: true, value: domestication });
+    expect(parse({ ...domestication, kind: "fish" })).toEqual({
+      ok: false,
+      error: "malformed_message",
+    });
+  });
+
   it("reads a forage with and without a resource to give up", () => {
     const messages = [
       { ...ACTION_ENVELOPE, type: "forage", at: "0,0" },

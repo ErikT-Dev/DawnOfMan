@@ -3,6 +3,7 @@ import type { BuildIntent } from "./BuildIntent";
 import type { ChooseLaterIntent } from "./ChooseLaterIntent";
 import type { ClearMarksIntent } from "./ClearMarksIntent";
 import type { CreateIntent } from "./CreateIntent";
+import type { DomesticateIntent } from "./DomesticateIntent";
 import type { DiscoverIntent } from "./DiscoverIntent";
 import type { EndTurnIntent } from "./EndTurnIntent";
 import type { EscapeIntent } from "./EscapeIntent";
@@ -40,6 +41,7 @@ export type GameIntent =
   | BuildIntent
   | UpgradeIntent
   | RebuildIntent
+  | DomesticateIntent
   | TakeCardIntent
   | StealCardIntent
   | DiscoverIntent

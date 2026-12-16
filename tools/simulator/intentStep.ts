@@ -60,6 +60,9 @@ function describeHexIntent(intent: HexIntent): string {
   if (!isSettlementIntent(intent)) {
     return `${intent.type} at ${intent.at}`;
   }
+  if (intent.type === "domesticate") {
+    return `domesticate ${intent.kind} at ${intent.at} from ${intent.unit}`;
+  }
   const level = intent.type === "rebuild" ? ` ${intent.level}` : "";
   return `${intent.type}${level} at ${intent.at} helped from ${intent.helper}`;
 }

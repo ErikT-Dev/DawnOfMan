@@ -124,6 +124,16 @@ Written by the helpers.
   nothing when the cost cannot be paid; in T5.4 the city forages, then past-tense effects, then
   the craft of each village and city; another tribe's settlement refuses moves, escapes and
   creating with `cannot_enter`. Options: the city forages without paying. Shows up in item 2.
+- Q87.16: domestications are kept as kinds, without their hexes; the second raises the Influence
+  count shown at once (Influence to spend from the next morning, TB4.5); a fixed order of
+  rejection checks. HARNESS change: the scenario "Having both domestications ..." checked
+  `upkeep_level: -6`, below TB7.2's lowest level; it now checks -5. Options: keep each
+  domestication's hex; raise the count the next morning. Shows up in item 3.
+- Item 3, protected files (WF-04): the game driver reads `given`/`then` tribe `domesticated` and
+  the step field `kind` (`GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`,
+  `tribesForThen.ts`, `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`), and the simulator
+  describes `domesticate` in its step log (`tools/simulator/intentStep.ts`). Reason: the
+  scenarios of item 3 use them. Options: none.
 
 ## Waiting for the owner
 
@@ -224,7 +234,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   settlement is refused in `findEntryRejection` with `cannot_enter`, checked after
   `hex_occupied`, so an attack on an occupied settlement still passes the entry check; item 6
   must let an attack enter an empty one (C2.1, U4.4), which the entry check now refuses.
-- [ ] **3 Domestication** (small). Covers ST6.1 to ST6.4, TB4.3 and TB7.1 (domestication parts),
+- [x] **3 Domestication** (small). Covers ST6.1 to ST6.4, TB4.3 and TB7.1 (domestication parts),
   SC1.2 (both domestications, as an end point), A1.4 (domesticate). Scenarios: `settlements.yaml`
   from "A Human on a Herds hex domesticates animals, which lowers the upkeep level by 3" to
   "Domestication range 1 lets the Human stand on a neighbouring hex": 6. "Having both
@@ -232,6 +242,16 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   `end_points` the domestication part now, or leave that scenario to item 9 and say so here. New
   intent `domesticate` (`kind`, `unit`, `at`); Q87.7. "Domestication range +1 and domestication
   costs 1 Production less" (card 81) is read since phase 06; give it its effect here.
+  Done (2026-12-16): 5 of the 6 scenarios pass, with unit tests in `domesticate.test.ts`.
+  `domesticate` joined the settlement group (`SETTLEMENT_INTENT_TYPES`); `apply` sends it to
+  `domesticate`, and `SettlementAction` (build, upgrade, rebuild) leaves it out. Card 81's range
+  and Production are read from the `domestication` tech effect. Differs from the phase file:
+  "Having both domestications ..." waits for item 9 (`end_points`; its Influence count and
+  upkeep level are unit-tested); its `upkeep_level` was -6, below TB7.2, and is now -5
+  (Q87.16).
+  For later items: `Tribe` and `TribeView` have `domesticated` (`Domestication` list, in the
+  order done); `hasBothDomestications` is in `src/rules/` for SC1.2's end point (item 9). The
+  driver reads `given`/`then` `domesticated` and the step field `kind`.
 - [ ] **4 Traditions and home terrain** (large). Covers TD1.1, TD1.2, TB1.4, TB2.3, TB3.1, TB7.1
   (traditions), TR1.3 (Trade range), W4.1 and W4.4 (Free exhaustion, Free recovery), M5.1 to
   M5.3, A1.4 (adopt). Scenarios: `traditions.yaml` from "Adopting Better storage costs 1 Action
@@ -247,6 +267,9 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   tribe's Health cannot be paid": 6. The tribe keeps `spiritGuidance` (numbers); new intent
   `receive_spirit_guidance` (`number`). A Health price that reaches 0 waits for `lose_unit`, as
   TB3.3 does in the actions part (reuse `applyHealthAtZero`).
+  Not started (2026-12-16): "A spirit guidance can be paid in Food" gives `traditions: { Better
+  storage: 1 }` (a Food limit of 9), so item 5 needs item 4 first; build it after item 4, or
+  with it.
 - [ ] **6 Attacking, conquering and destroying a settlement** (large). Covers ST3.1 (the unit
   on it), ST4.1, ST4.2, C4.1, C4.2, C2.3, C2.6, A1.4 (conquer or destroy). Scenarios:
   `settlements.yaml` "The unit on a settlement has 1 more Strength for every 2 in the Influence

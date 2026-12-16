@@ -16,6 +16,7 @@ import { chooseLater } from "./chooseLater";
 import { clearMarks } from "./clearMarks";
 import { createHuman } from "./createHuman";
 import { discoverTechs } from "./discoverTechs";
+import { domesticate } from "./domesticate";
 import { endTurn } from "./endTurn";
 import { exhaustHex } from "./exhaustHex";
 import type { GameAction } from "./GameAction";
@@ -135,7 +136,7 @@ function applyGroupedAction(state: GameState, action: GroupedAction): Result<Gam
   if (isCardIntent(action)) {
     return applyCardAction(state, action);
   }
-  return buildSettlement(state, action);
+  return action.type === "domesticate" ? domesticate(state, action) : buildSettlement(state, action);
 }
 
 function applyAction(state: GameState, action: GameAction): Result<GameState, ReasonCode> {

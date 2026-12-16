@@ -1,5 +1,6 @@
 import * as v from "valibot";
 import { ABILITY_VIEW_SCHEMA } from "./ABILITY_VIEW_SCHEMA";
+import { DOMESTICATIONS } from "./DOMESTICATIONS";
 import { EXPERIENCE_BOXES } from "./EXPERIENCE_BOXES";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "./LAND_TYPES";
@@ -63,6 +64,7 @@ export const TRIBE_VIEW_ENTRIES = {
   homeTerrain: v.nullable(v.picklist(LAND_TYPES)),
   settlements: v.array(v.object({ level: v.picklist(SETTLEMENT_LEVELS), at: HEX_KEY_SCHEMA })),
   lostSettlements: v.array(v.picklist(SETTLEMENT_LEVELS)),
+  domesticated: v.array(v.picklist(DOMESTICATIONS)),
   cards: v.array(HELD_CARD_SCHEMA),
   complete: v.array(HELD_CARD_SCHEMA),
   masteredAges: v.array(COUNT_SCHEMA),

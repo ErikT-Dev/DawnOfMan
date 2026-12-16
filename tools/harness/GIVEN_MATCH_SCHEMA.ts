@@ -1,6 +1,7 @@
 import * as v from "valibot";
 import type { GivenMatch } from "../../src/rules/GivenMatch.ts";
 import { PLAYER_COUNTS } from "../../src/rules/PLAYER_COUNTS.ts";
+import { DOMESTICATIONS } from "../../src/shared/DOMESTICATIONS.ts";
 import { EVENT_CARDS } from "../../src/shared/EVENT_CARDS.ts";
 import { EXPERIENCE_BOXES } from "../../src/shared/EXPERIENCE_BOXES.ts";
 import { HEX_KEY_SCHEMA } from "../../src/shared/HEX_KEY_SCHEMA.ts";
@@ -81,6 +82,7 @@ const GIVEN_TRIBE_FIELDS_SCHEMA = v.object({
     v.array(v.object({ level: v.picklist(SETTLEMENT_LEVELS), at: HEX_KEY_SCHEMA })),
   ),
   lostSettlements: v.exactOptional(v.array(v.picklist(SETTLEMENT_LEVELS))),
+  domesticated: v.exactOptional(v.array(v.picklist(DOMESTICATIONS))),
 });
 
 const GIVEN_TRIBE_SCHEMA = v.pipe(

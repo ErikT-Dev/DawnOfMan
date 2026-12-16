@@ -57,6 +57,7 @@ export function sampleTribe(
     homeTerrain: null,
     settlements: [],
     lostSettlements: [],
+    domesticated: [],
     tradedWith: [],
     abilitiesUsed: [],
     purchases: [],

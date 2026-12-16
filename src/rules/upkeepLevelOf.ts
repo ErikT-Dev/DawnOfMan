@@ -1,4 +1,5 @@
 import type { Tribe } from "./Tribe";
+import { UPKEEP_PER_DOMESTICATION } from "./UPKEEP_PER_DOMESTICATION";
 import { techBonusOf } from "./techBonusOf";
 import { UPKEEP_LEVEL_BOUNDS } from "./UPKEEP_LEVEL_BOUNDS";
 
@@ -21,7 +22,10 @@ function settlementUpkeepOf(tribe: Pick<Tribe, "settlements">): number {
 }
 
 export function upkeepLevelOf(
-  tribe: Pick<Tribe, "units" | "strength" | "boxTenUses" | "age" | "cards" | "complete" | "settlements">,
+  tribe: Pick<
+    Tribe,
+    "units" | "strength" | "boxTenUses" | "age" | "cards" | "complete" | "settlements" | "domesticated"
+  >,
 ): number {
   const warriors = tribe.units.filter((unit) => unit.kind === "Warrior").length;
   const hasLeader = tribe.units.some((unit) => unit.kind === "Leader");
@@ -33,6 +37,7 @@ export function upkeepLevelOf(
     Math.floor(tribe.strength / STRENGTH_PER_UPKEEP) -
     tribe.boxTenUses -
     tribe.age -
+    tribe.domesticated.length * UPKEEP_PER_DOMESTICATION -
     techBonusOf(tribe, "lower_upkeep_level");
   return Math.min(UPKEEP_LEVEL_BOUNDS.highest, Math.max(UPKEEP_LEVEL_BOUNDS.lowest, level));
 }

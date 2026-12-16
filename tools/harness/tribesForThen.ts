@@ -49,6 +49,7 @@ function tribeValuesForThen(tribe: TribeView): Readonly<Record<string, unknown>>
     traded_with: tribe.tradedWith,
     settlements: tribe.settlements,
     lost_settlements: tribe.lostSettlements,
+    domesticated: tribe.domesticated,
   };
 }
 

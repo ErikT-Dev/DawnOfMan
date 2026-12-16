@@ -77,7 +77,14 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
   const envelope = { actionId: sender.actionId, stateVersion };
   const { action } = step;
   if (isHexStep(action)) {
-    return { ...envelope, at: step.at, helper: step.helper, level: step.level };
+    return {
+      ...envelope,
+      at: step.at,
+      helper: step.helper,
+      level: step.level,
+      kind: step.kind,
+      unit: step.unit,
+    };
   }
   if (isTypeOnlyStep(action)) {
     return envelope;
