@@ -40,6 +40,29 @@ describe("adopting a tradition", () => {
     });
   });
 
+  it("sets the home terrain to the land of the hex a Human stands on", () => {
+    const state = stateWith(ADOPTER);
+    const land = state.hexes.find((hex) => hex.at === "0,0")?.land;
+    const result = apply(state, { type: "adopt_tradition", by: 1, tradition: "Choose home terrain", at: "0,0" });
+    expect(tribeOf(result)?.homeTerrain).toBe(land);
+  });
+
+  it("refuses a home terrain on a hex without a Human of the tribe", () => {
+    const state = stateWith(ADOPTER);
+    expect(apply(state, { type: "adopt_tradition", by: 1, tradition: "Choose home terrain", at: "6,0" })).toEqual({
+      ok: false,
+      error: "no_such_unit",
+    });
+  });
+
+  it("refuses a tradition adopted as many times as it allows", () => {
+    const state = stateWith({ ...ADOPTER, traditions: { "Choose home terrain": 1 } });
+    expect(apply(state, { type: "adopt_tradition", by: 1, tradition: "Choose home terrain", at: "0,0" })).toEqual({
+      ok: false,
+      error: "limit_reached",
+    });
+  });
+
   it("refuses a tradition the tribe cannot pay for", () => {
     const state = stateWith({ ...ADOPTER, influence: 0 });
     expect(apply(state, { type: "adopt_tradition", by: 1, tradition: "Better storage" })).toEqual({
