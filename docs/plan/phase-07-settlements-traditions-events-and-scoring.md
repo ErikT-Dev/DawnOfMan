@@ -281,6 +281,13 @@ Written by the helpers.
   only seats whose version moved compared), `simulateMatch.test.ts`, `cardTally.test.ts`
   (`maxRounds`). Reason: the item measures the budget, and the checks made a match to the end
   too slow. Options: none.
+- Finding F1 (Q88): a unit that has used its moves is refused with `no_move_left` before the hex
+  it would move onto, scout onto or attack is checked (was: the hex first, so a move back across
+  two Waterbody or Mountain hexes said `cannot_enter`). Written into U4.2, with 3 new scenarios.
+  Options: keep the order and steer the browser test away from such hexes; accept either reason
+  in the test. Shows up in the reason a player sees for a second move.
+- Finding F1, protected file (WF-04): `harness/required.yaml` gains the 3 new scenarios
+  (phase 07). Reason: every scenario is on the required list. Options: none.
 
 ## Waiting for the owner
 
@@ -734,7 +741,8 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
 
 - Finisher: local `npm run check` green (4.17 min), `npm run harness:phase-end` green. GitHub check on 6caa059 (run 49925767092): browser-tests green, check failed at `npm run test`: branch coverage of `src/rules/` 89.96% against 90% (GitHub counts the engine project only; locally the server project adds coverage, 94.27%). Fixed with three engine tests for adopting Choose home terrain (engine alone now 90.4%); lesson in proposed-rules.md.
 - Finisher, second GitHub check, run 50113048967 on c382bb4: check job green (engine tests alone meet the coverage threshold). The first attempt's browser-tests job was cancelled at its 20-minute limit; the rerun (11.6 min) passed 29 and failed 1.
-  - **F1** (open): `e2e/firstPath.spec.ts:147` "the first player scouts, moves onto a turned-up hex and a second move is rejected" at 1280x720. `moveBackAndSeeItRejected` (line 54-65) clicks the unit's hex it came from as the move target and expects `REASON_TEXTS.no_move_left`; the alert instead read the terrain text ("A unit cannot enter that hex: Mountain Belt never, Sea only once ..."), so the move back was refused for the terrain of the hex it came from (a Mountain or Waterbody hex), not for the used move. The map is random per run, which is why the earlier run (6caa059) passed. A fixer decides whether the engine should check the used move before the terrain (spec) or the test should choose a start hex that is not Mountain or Waterbody (TE-07 style). Seen once, not a time-out, so not rerun again.
+  - **F1** (fixed, see below): `e2e/firstPath.spec.ts:147` "the first player scouts, moves onto a turned-up hex and a second move is rejected" at 1280x720. `moveBackAndSeeItRejected` (line 54-65) clicks the unit's hex it came from as the move target and expects `REASON_TEXTS.no_move_left`; the alert instead read the terrain text ("A unit cannot enter that hex: Mountain Belt never, Sea only once ..."), so the move back was refused for the terrain of the hex it came from (a Mountain or Waterbody hex), not for the used move. The map is random per run, which is why the earlier run (6caa059) passed. A fixer decides whether the engine should check the used move before the terrain (spec) or the test should choose a start hex that is not Mountain or Waterbody (TE-07 style). Seen once, not a time-out, so not rerun again.
+    - fixed: the spec did not say which refusal comes first; decided on the record (Q88): a unit that has used its moves is refused with `no_move_left` before the hex it would enter is checked (move, scout with a move, attack). U4.2 says so, 3 new scenarios cover it, the rulebook page is version 1797530584-7229. The browser test is unchanged and now passes on every map.
 
 - Finisher: local `npm run check` green (4.17 min), `npm run harness:phase-end` green. GitHub check on 6caa059 (run 49925767092): browser-tests green, check failed at `npm run test`: branch coverage of `src/rules/` 89.96% against 90% (GitHub counts the engine project only; locally the server project adds coverage, 94.27%). Fixed with three engine tests for adopting Choose home terrain (engine alone now 90.4%); lesson in proposed-rules.md.
 

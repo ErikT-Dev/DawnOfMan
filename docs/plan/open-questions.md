@@ -3278,3 +3278,26 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       split into about 15 commands; matches without per-step checks (the exit criterion asks for
       them); a higher planned share or a different plan.
 - **Where:** phase 07 Progress items; `harness/scenarios/settlements.yaml` (3).
+
+## Q88. Which refusal a unit with no move left gets (phase 07, finding F1)
+
+- **From:** the fixer of finding F1, after the browser test "the first player scouts, moves onto
+  a turned-up hex and a second move is rejected" failed on GitHub (run 50113048967, 2026-12-17).
+- **Question:** a unit that has used its move and tries to move onto a hex it could not enter
+  anyway (here: back from one Waterbody or Mountain hex to another, M4.3) was refused with
+  `cannot_enter`, because the engine checked the target hex before the used move. The spec
+  (U4.2, M4) does not say which refusal comes first, and the map is random, so the browser test
+  saw either reason.
+- **Solution:** a unit that has used its moves is refused with `no_move_left` before the hex it
+  would enter is checked, for moving, scouting with a move and attacking. The player learns the
+  reason that holds for every hex, not one that only holds for the hex they picked. Written into
+  U4.2 ("A unit that has used its moves is told so, whichever hex it then tries to move onto,
+  scout onto or attack."), with three scenarios (`moving.yaml`, `scouting.yaml`, `combat.yaml`,
+  required from phase 07). The browser test keeps its intent (a second move is refused for the
+  used move) and now passes on every map. Options: keep the engine's order and have the browser
+  test pick a move whose way back is never across two Waterbody or Mountain hexes (the test
+  cannot tell terrain apart without reading rules, FE-02); accept either reason in the test
+  (weakens it). Easy to undo: three reordered checks in `src/rules/`.
+- **Where:** `harness/spec/units.md` U4.2; `src/rules/moveUnit.ts`, `scoutHexes.ts`,
+  `attackUnit.ts`; the rulebook page (version 1797530584-7229).
+
