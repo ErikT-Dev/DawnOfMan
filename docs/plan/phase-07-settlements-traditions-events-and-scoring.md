@@ -125,7 +125,8 @@ Written by the helpers.
   the craft of each village and city; another tribe's settlement refuses moves, escapes and
   creating with `cannot_enter`. Options: the city forages without paying. Shows up in item 2.
 - Q87.16: domestications are kept as kinds, without their hexes; the second raises the Influence
-  count shown at once (Influence to spend from the next morning, TB4.5); a fixed order of
+  count shown at once (Influence to spend from the next morning, TB4.5) (replaced by Q89: the
+  count rises from the next morning); a fixed order of
   rejection checks. HARNESS change: the scenario "Having both domestications ..." checked
   `upkeep_level: -6`, below TB7.2's lowest level; it now checks -5. Options: keep each
   domestication's hex; raise the count the next morning. Shows up in item 3.
@@ -287,6 +288,18 @@ Written by the helpers.
   Options: keep the order and steer the browser test away from such hexes; accept either reason
   in the test. Shows up in the reason a player sees for a second move.
 - Finding F1, protected file (WF-04): `harness/required.yaml` gains the 3 new scenarios
+  (phase 07). Reason: every scenario is on the required list. Options: none.
+- Review R2 (Q89): an attack by a unit that has used its moves is refused with `no_move_left`
+  before the target is checked, also on a hex with no enemy (was `no_enemy_there` or
+  `invalid_choice`). U4.2 already says "whichever hex"; 1 new scenario. Options: narrow U4.2 to
+  hexes with an enemy. Shows up in the reason a player sees for a second attack.
+- Review R3 (Q89): the second domestication raises the Influence count from the next morning
+  (TB4.5), not at once; replaces that part of Q87.16. HARNESS change: the scenario "Having both
+  domestications raises the Influence count by 1 ..." now checks the count in the next morning;
+  1 new scenario checks it is unchanged in the same turn. Options: write a domestication
+  exception into TB4.5 and ST6.3. Shows up in the tribe's Influence count, settlement Strength
+  and end points during that turn.
+- Review R2 and R3, protected file (WF-04): `harness/required.yaml` gains the 2 new scenarios
   (phase 07). Reason: every scenario is on the required list. Options: none.
 
 ## Waiting for the owner
@@ -749,7 +762,9 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
 - Phase review (2026-12-17): ready after fixes. Findings:
   - **R1** Exit criteria (lines 67-68) still ask for 100 matches per player count; Q87.29 built 5 (15 in all). The Q87.14 approval line contradicts Q87.29. Known gaps does not list the 2-player seeds that do not end within 400 rounds (seed 16: 409, seed 7: over 600, of seeds 1 to 30). Fix: mark Q87.14 replaced by Q87.29, state the reduced criterion as waiting for approval, add the known gap.
   - **R2** `src/rules/attackUnit.ts:80-84`: `no_enemy_there` and the conquest choice (`invalid_choice`) are checked before `no_move_left`, against U4.2 and Q88. Fix: check the used moves right after `findAttackerRejection`, add a scenario (no-move Warrior attacking an empty hex), or narrow U4.2 if an empty hex is not "a hex it tries to attack".
+    - fixed: U4.2 already covers an empty hex ("whichever hex"), so no spec change (Q89). `attackUnit` now checks the used moves right after the unit and the neighbouring hex, before the target, the settlement choice and the terrain. New scenario in `combat.yaml`, required from phase 07.
   - **R3** `src/rules/domesticate.ts:72-76`: the second domestication raises the stored `influenceCount` at once, which feeds settlement Strength (ST3.1) and `endPointsOf` before the next morning, against TB4.5; building a settlement does not. Q87.16 did not write the deviation into the spec. Fix: write the exception into TB4.5/ST6.3 on the record, or stop raising the stored count (then `tribesForThen.ts`, protected, reads `influenceCountOf`).
+    - fixed: followed TB4.5, no spec change (Q89, replaces that part of Q87.16). `domesticate` no longer raises the stored count; the next morning's `influenceCountOf` includes both domestications. The scenario "Having both domestications ..." now checks the count in the next morning (HARNESS change on the record); a new scenario checks it is unchanged in the same turn. `tribesForThen.ts` unchanged: the view's `influenceCount` is the stored count, which now follows TB4.5.
   - **R4** `src/client/DOMESTICATION_EXTRA_TYPES.ts` duplicates `src/shared/DOMESTICATION_EXTRAS.ts` (WF-08). Fix: use the shared one in `DomesticationChoices.tsx`, delete the client file.
   - **R5** (suggestion) The first Finisher bullet appears twice under Finish. Fix: delete the copy.
   - **R6** (suggestion) `src/client/DomesticationChoices.tsx:20-37` offers Domesticate buttons the server always refuses (`not_unlocked`, `not_neighbouring`). Fix if the view carries the data; otherwise a known gap for phase 13.

@@ -3043,7 +3043,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       them with the tribe, not on the map. The checks run in this order: `not_unlocked`,
       `limit_reached`, the [Human] (`no_such_unit`, `unit_just_created`), `not_neighbouring`,
       `invalid_choice` (the hex's extra type), `cannot_pay`. The second domestication raises the
-      Influence count shown at once, and the Influence to spend rises from the next morning
+      Influence count shown at once (replaced by Q89: from the next morning), and the Influence to spend rises from the next morning
       (TB4.5), when the morning's count includes it. The scenario "Having both domestications
       raises the Influence count by 1 and scores 1 victory point" checked `upkeep_level: -6`,
       below TB7.2's lowest level of -5; it now checks -5 (HARNESS commit). Its `end_points: 1`
@@ -3301,3 +3301,35 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `harness/spec/units.md` U4.2; `src/rules/moveUnit.ts`, `scoutHexes.ts`,
   `attackUnit.ts`; the rulebook page (version 1797530584-7229).
 
+
+## Q89. The used move before an attack's target, and the Influence count from both domestications (phase 07, review R2 and R3)
+
+- **From:** the fixer of review findings R2 and R3 (2026-12-17).
+- **Question (R2):** Q88 put `no_move_left` before the hex checks, but an attack still checked
+  for an enemy on the hex (`no_enemy_there`) and the settlement choice (`invalid_choice`) before
+  the used move. Is an empty hex "a hex it tries to attack" in U4.2?
+- **Solution (R2):** yes. U4.2 says "whichever hex", so the spec needs no change: a Warrior or
+  Leader that has used its moves is refused with `no_move_left` right after the checks of the
+  unit itself and of the neighbouring hex, before the target, the settlement choice and the
+  terrain. New scenario "A Warrior that has moved is told it has no move left when it attacks
+  a hex with no enemy" (`combat.yaml`, required from phase 07). Options: narrow U4.2 to hexes
+  that hold an enemy (the player would then learn a reason that holds only for the hex picked,
+  which Q88 chose against). Easy to undo: one reordered check in `src/rules/attackUnit.ts`.
+- **Question (R3):** the second domestication raised the stored Influence count at once (Q87.16),
+  so settlement Strength (ST3.1) and the end points used the new count before the next morning,
+  against TB4.5; building a settlement does not. Q87.16 did not write that exception into the
+  spec.
+- **Solution (R3):** follow TB4.5, which needs no spec change: the second domestication no longer
+  raises the count at once; the next morning's count includes it (`influenceCountOf`), like a
+  settlement. This replaces Q87.16's "raises the Influence count shown at once". HARNESS change:
+  the scenario "Having both domestications raises the Influence count by 1 and scores 1 victory
+  point" checked the count at once, against TB4.5; it now ends both turns and checks the count
+  in the next morning (covers TB4.5 too). New scenario "The second domestication raises the
+  Influence count only from the next morning" (`settlements.yaml`, required from phase 07). The
+  unit test that checked the raise at once now checks the count is kept until the morning.
+  Options: write the exception into TB4.5 and ST6.3 (the count, settlement Strength and end
+  points would then change mid-turn for domestications only). Easy to undo: one line in
+  `src/rules/domesticate.ts` and the two scenarios.
+- **Where:** `src/rules/attackUnit.ts`, `src/rules/domesticate.ts`,
+  `src/rules/domesticate.test.ts`, `harness/scenarios/combat.yaml`,
+  `harness/scenarios/settlements.yaml`, `harness/required.yaml`.
