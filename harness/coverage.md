@@ -97,7 +97,7 @@ it by hand.
 | TB4.2 | tribe (1), units (1) | Covered |
 | TB4.3 | settlements (2), techs (1), tribe (3), turns (2) | Covered |
 | TB4.4 | techs (1), tribe (2) | Covered |
-| TB4.5 | foraging (2), techs (3), turns (2) | Covered |
+| TB4.5 | foraging (2), settlements (2), techs (3), turns (2) | Covered |
 | TB5.1 | tribe (1) | Covered |
 | TB5.2 | tribe (1) | Covered |
 | TB5.3 | actions (1), tribe (4) | Covered |
@@ -128,7 +128,7 @@ it by hand.
 | U3.2 | combat (2), foraging (1), techs (1), units (1) | Covered |
 | U3.3 | combat (2), turns (1) | Covered |
 | U4.1 | actions (1), first-path (1), map (1), moving (2) | Covered |
-| U4.2 | combat (1), moving (4), scouting (2) | Covered |
+| U4.2 | combat (2), moving (4), scouting (2) | Covered |
 | U4.3 | map (1), units (1) | Covered |
 | U4.4 | settlements (1) | Covered |
 | U4.5 | techs (1) | Covered |
@@ -169,7 +169,7 @@ it by hand.
 |---|---|---|
 | C1.1 | combat (3) | Covered |
 | C1.2 | combat (3), settlements (2), techs (1), traditions (1) | Covered |
-| C2.1 | combat (7) | Covered |
+| C2.1 | combat (8) | Covered |
 | C2.2 | combat (2) | Covered |
 | C2.3 | combat (1), settlements (1) | Covered |
 | C2.4 | actions (1), combat (2) | Covered |
@@ -302,7 +302,7 @@ it by hand.
 | ST5.1 | settlements (3) | Covered |
 | ST6.1 | settlements (4) | Covered |
 | ST6.2 | settlements (2) | Covered |
-| ST6.3 | settlements (2) | Covered |
+| ST6.3 | settlements (3) | Covered |
 | ST6.4 | settlements (1) | Covered |
 
 ## Traditions and spirit guidance
@@ -513,7 +513,7 @@ it by hand.
 ## Summary
 
 - Rules: 390
-- Scenarios: 797
+- Scenarios: 799
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none

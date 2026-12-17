@@ -215,6 +215,7 @@ scenarios:
       - "Hunting costs 1 Action"
       - "A tapped unit cannot hunt"
       - { name: "A Warrior that has moved is told it has no move left when it attacks across two Waterbody hexes", phase: "07" }
+      - { name: "A Warrior that has moved is told it has no move left when it attacks a hex with no enemy", phase: "07" }
   connections:
     phase: "10"
     names:
@@ -631,6 +632,7 @@ scenarios:
       - "Each domestication can be done once"
       - "Domestication needs domestication unlocked"
       - "Having both domestications raises the Influence count by 1 and scores 1 victory point"
+      - { name: "The second domestication raises the Influence count only from the next morning", phase: "07" }
       - "Without domestication range the Human must stand on the hex"
       - "Domestication range 1 lets the Human stand on a neighbouring hex"
       - "A hex with a settlement cannot be exhausted"

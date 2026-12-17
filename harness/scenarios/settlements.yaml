@@ -902,7 +902,33 @@
     rejected: not_unlocked
 
 - name: Having both domestications raises the Influence count by 1 and scores 1 victory point
-  covers: [ST6.1, ST6.3, SC1.2]
+  covers: [ST6.1, ST6.3, SC1.2, TB4.5]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "0,0" }
+        domesticated: [animals]
+        unlocked: [domestication]
+        resources: { Production: 1, Opportunity: 2 }
+      "2": *other
+  when:
+    - { action: domesticate, kind: grains, unit: "1,0", at: "1,0" }
+    - { action: end_turn }
+    - { action: end_turn, by: 2 }
+  then:
+    tribes:
+      "1":
+        domesticated: [animals, grains]
+        end_points: 1
+        influence_count: 2
+        upkeep_level: -5
+
+- name: The second domestication raises the Influence count only from the next morning
+  covers: [ST6.3, TB4.5]
   given:
     hexes: *map
     events: *calm
@@ -921,9 +947,7 @@
     tribes:
       "1":
         domesticated: [animals, grains]
-        end_points: 1
-        influence_count: 2
-        upkeep_level: -5
+        influence_count: 1
 
 - name: Without domestication range the Human must stand on the hex
   covers: [ST6.2]
