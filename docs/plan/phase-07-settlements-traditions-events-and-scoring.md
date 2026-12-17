@@ -1,6 +1,6 @@
 # Phase 07: Settlements, traditions, events and scoring
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -819,4 +819,14 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
 
 ## Report
 
-Written by the releaser.
+Written by the releaser (2026-12-17).
+
+**Built.** Settlements (village, city, lost levels), traditions and spirit guidances, domestication, the yearly events, scoring and the end of the match with its winners, in the engine, bots, simulator, invariants and client. `SAVE_SCHEMA_VERSION` is 6 and `PROTOCOL_VERSION` 7 (Q87.1, hard to undo).
+
+**To try.** Play a whole match on the live site: build a settlement and raise it to a city, adopt traditions, watch the events change each winter, and see the winners at the end.
+
+**Differences from the phase file.** See the decisions Q87.x to Q90 in `docs/plan/open-questions.md` and the list under For the owner's approval. The exit criterion asks for 5 matches per player count, not 100 (Q87.29, waiting for approval).
+
+**Review.** F1 fixed (Q88: a used move is refused before the terrain). R1 fixed (exit criteria and known gaps). R2 and R3 fixed (Q89). R4 and R5 fixed. R6 fixed in part (Q90): Domesticate is offered only once unlocked; the missing domestication range in the view is a known gap for phase 13.
+
+**Final local checks.** `npm run check` green (3.16 minutes); `npm run harness:phase-end` passed (about 5.6 minutes).
