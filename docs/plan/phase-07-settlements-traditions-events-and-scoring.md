@@ -827,6 +827,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
 | Fixer R2, R3 | 10 | 107,380 | 41 | done |
 | Fixer R1, R4, R5, R6 | 6 | 95,871 | 25 | done |
 | Releaser | 44 | 77,777 | 35 | partial (finding F2) |
+| Fixer F2 | 31 | 121,408 | 64 | done |
 
 ## Report
 
