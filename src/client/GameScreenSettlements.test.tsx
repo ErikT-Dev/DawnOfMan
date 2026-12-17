@@ -102,15 +102,24 @@ describe("GameScreen settlements, domestication and events", () => {
     expect(screen.queryByRole("list", { name: "Settlement" })).toBeNull();
   });
 
+  it("offers no domestication before the tribe has unlocked it", () => {
+    openWithView(viewWith({}, {}, ["0,0"]));
+    selectUnit(FOREST_UNIT);
+    expect(screen.queryByRole("list", { name: "Domesticate" })).toBeNull();
+  });
+
   it("domesticates on the Human's hex or a neighbouring hex of the kind's type, once for each kind", () => {
-    const rooms = openWithView(viewWith({}, {}, ["0,0"]));
+    const rooms = openWithView(viewWith({ unlocked: ["domestication"] }, {}, ["0,0"]));
     selectUnit(FOREST_UNIT);
     expect(buttonNames("Domesticate")).toEqual(["Domesticate grains on Hex 12, Meadows"]);
     clickInList("Domesticate", "Domesticate grains on Hex 12, Meadows");
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "domesticate", kind: "grains", unit: "0,0", at: "1,0" }),
     ]);
-    deliverView(rooms, viewWith({ domesticated: ["grains"] }, {}, ["0,0"]));
+    deliverView(
+      rooms,
+      viewWith({ unlocked: ["domestication"], domesticated: ["grains"] }, {}, ["0,0"]),
+    );
     selectUnit(FOREST_UNIT);
     expect(screen.queryByRole("list", { name: "Domesticate" })).toBeNull();
   });

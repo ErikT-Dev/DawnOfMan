@@ -20,7 +20,7 @@ type Props = {
 function domesticateIntents(view: PlayerView, unit: HexKey): ReadonlyArray<DomesticateIntent> {
   const tribe = view.tribes.find((candidate) => candidate.seat === view.seat);
   const isHuman = myUnits(view).some((own) => own.at === unit && own.kind === "Human");
-  if (tribe === undefined || !isHuman) {
+  if (tribe === undefined || !isHuman || !tribe.unlocked.includes("domestication")) {
     return [];
   }
   const places = [unit, ...faceUpNeighbours(view, unit)];
