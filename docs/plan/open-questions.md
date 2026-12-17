@@ -3022,7 +3022,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       match is over and names the winners (all tied players, T6.2). The total compared is the
       points scored as they happened plus the end points (the scenario "The points counted at
       the end of the game decide the winners too").
-  14. **The exit criterion's matches** (100 seeded matches for each player count, played to the
+  14. **The exit criterion's matches** (replaced by 29) (100 seeded matches for each player count, played to the
       end). They run in `npm run harness:phase-end`, not in `npm run check`, which keeps its
       shorter run. If the run takes longer than about 8 minutes, it is split so that every
       command stays under 10 minutes (`kit/process/phase-helpers.md`), for example by player
@@ -3333,3 +3333,26 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `src/rules/attackUnit.ts`, `src/rules/domesticate.ts`,
   `src/rules/domesticate.test.ts`, `harness/scenarios/combat.yaml`,
   `harness/scenarios/settlements.yaml`, `harness/required.yaml`.
+
+## Q90. The exit criterion's match count and the domestication buttons (phase 07, review R1 and R6)
+
+- **From:** the fixer of review findings R1, R4, R5 and R6 (2026-12-17).
+- **Question (R1):** the exit criteria still asked for 100 matches to the end per player count,
+  while Q87.29 built 5, and not every 2-player match ends within the budget's 400 rounds (of
+  seeds 1 to 30, seed 16 took 409 and seed 7 over 600).
+- **Solution (R1):** the exit criterion asks for 5 matches per player count (15 in all), as
+  Q87.29 decided, waiting for the owner's approval; Q87.14 is marked replaced by Q87.29. The
+  long 2-player seeds are a known gap of the phase; faster bots are left to a later phase.
+  Options: 300 matches split into about 15 commands; faster bots before the deploy. Easy to
+  undo: the phase file and `SIMULATION_COUNTS`.
+- **Question (R6):** the game screen offered Domesticate buttons the server always refuses
+  (`not_unlocked`, `not_neighbouring`). Does the view carry what the screen needs to hide them?
+- **Solution (R6):** in part. The tribe's view carries `unlocked`, so the screen offers
+  domestication only once it is unlocked (FE-02: a hint from data in the view). The view does
+  not carry the tribe's domestication range (ST6.4, from its techs), so a neighbouring hex is
+  still offered without a range tech and refused with `not_neighbouring`: a known gap for
+  phase 13, since adding the range to the view raises `PROTOCOL_VERSION` (AR-10). Options:
+  offer only the Human's own hex (hides a legal choice from a tribe with the range tech); add
+  the range to the view now. Easy to undo: one condition in the client.
+- **Where:** the phase 07 file (Exit criteria, Known gaps); `src/client/DomesticationChoices.tsx`,
+  `src/client/GameScreenSettlements.test.tsx`.

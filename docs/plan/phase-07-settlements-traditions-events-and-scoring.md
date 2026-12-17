@@ -59,13 +59,21 @@ the winners when the match ends.
 - A whole match has no time limit; a player who stops playing holds up the match (08).
 - After the match there is no record, rematch or end-of-match screen beyond a message (10, 12).
 - The game screen and the map are still placeholders (13, 14).
+- Not every 2-player match ends within the budget's 400 rounds: of seeds 1 to 30, seed 16 took
+  409 rounds and seed 7 over 600, when both tribes lose a [Human] to hunger early on a map with
+  no Food near their start (Q87.29). The 5 seeds `npm run harness:phase-end` plays end within
+  it; faster bots are left to a later phase (Q90).
+- The game screen offers domestication on a neighbouring hex also to a tribe whose techs give
+  no domestication range, and the server refuses it with `not_neighbouring`: the view does not
+  carry the tribe's domestication range (13, Q90).
 
 ## Exit criteria
 
 Everything in `kit/process/plan.md` "What every phase must meet", and:
 
-- Bots play 100 seeded matches each for 2, 3 and 4 players to their end, with every invariant
-  holding and every match ending within the budget's rounds.
+- Bots play 5 seeded matches each for 2, 3 and 4 players to their end (15 in all, Q87.29,
+  waiting for the owner's approval; was 100 each, Q87.14), with every invariant holding and
+  every match ending within the budget's rounds.
 
 ## For the owner's approval
 
@@ -118,8 +126,9 @@ Written by the helpers.
   Shows up in item 9.
 - Q87.13: after the match every game action is `game_over`; winners are the highest total of
   scored and end points, ties shared. Shows up in item 9.
-- Q87.14: the exit criterion's 300 matches run in `npm run harness:phase-end`, split if one run
-  would take over about 8 minutes. Options: fewer matches. Shows up in item 12.
+- Q87.14 (replaced by Q87.29: 5 matches per player count, not 100): the exit criterion's 300
+  matches run in `npm run harness:phase-end`, split if one run would take over about 8 minutes.
+  Options: fewer matches. Shows up in item 12.
 - Q87.15: the city forages its hex as its owner's unit would, paying the hex's cost, and forages
   nothing when the cost cannot be paid; in T5.4 the city forages, then past-tense effects, then
   the craft of each village and city; another tribe's settlement refuses moves, escapes and
@@ -301,6 +310,15 @@ Written by the helpers.
   and end points during that turn.
 - Review R2 and R3, protected file (WF-04): `harness/required.yaml` gains the 2 new scenarios
   (phase 07). Reason: every scenario is on the required list. Options: none.
+- Review R1 (Q90): the exit criterion now asks for 5 matches to the end per player count, as
+  Q87.29 built, not 100; the 2-player seeds that run past 400 rounds (16 and 7 of seeds 1 to 30)
+  are a known gap. Options: 300 matches split into about 15 commands; faster bots before the
+  deploy. Shows up in the exit criteria and Known gaps.
+- Review R6 (Q90): the game screen offers domestication only once the tribe has unlocked it (the
+  view's `unlocked`); offering it on a neighbouring hex without a range tech stays a known gap
+  for phase 13, since the view does not carry the range and a view change raises
+  `PROTOCOL_VERSION` (AR-10). Options: offer only the Human's own hex (hides a legal choice from
+  a tribe with the range tech); add the range to the view now. Shows up on the game screen.
 
 ## Waiting for the owner
 
@@ -757,17 +775,19 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   - **F1** (fixed, see below): `e2e/firstPath.spec.ts:147` "the first player scouts, moves onto a turned-up hex and a second move is rejected" at 1280x720. `moveBackAndSeeItRejected` (line 54-65) clicks the unit's hex it came from as the move target and expects `REASON_TEXTS.no_move_left`; the alert instead read the terrain text ("A unit cannot enter that hex: Mountain Belt never, Sea only once ..."), so the move back was refused for the terrain of the hex it came from (a Mountain or Waterbody hex), not for the used move. The map is random per run, which is why the earlier run (6caa059) passed. A fixer decides whether the engine should check the used move before the terrain (spec) or the test should choose a start hex that is not Mountain or Waterbody (TE-07 style). Seen once, not a time-out, so not rerun again.
     - fixed: the spec did not say which refusal comes first; decided on the record (Q88): a unit that has used its moves is refused with `no_move_left` before the hex it would enter is checked (move, scout with a move, attack). U4.2 says so, 3 new scenarios cover it, the rulebook page is version 1797530584-7229. The browser test is unchanged and now passes on every map.
 
-- Finisher: local `npm run check` green (4.17 min), `npm run harness:phase-end` green. GitHub check on 6caa059 (run 49925767092): browser-tests green, check failed at `npm run test`: branch coverage of `src/rules/` 89.96% against 90% (GitHub counts the engine project only; locally the server project adds coverage, 94.27%). Fixed with three engine tests for adopting Choose home terrain (engine alone now 90.4%); lesson in proposed-rules.md.
-
 - Phase review (2026-12-17): ready after fixes. Findings:
   - **R1** Exit criteria (lines 67-68) still ask for 100 matches per player count; Q87.29 built 5 (15 in all). The Q87.14 approval line contradicts Q87.29. Known gaps does not list the 2-player seeds that do not end within 400 rounds (seed 16: 409, seed 7: over 600, of seeds 1 to 30). Fix: mark Q87.14 replaced by Q87.29, state the reduced criterion as waiting for approval, add the known gap.
+    - fixed: Exit criteria ask for 5 matches per player count (Q87.29, waiting for approval), the Q87.14 approval line says it is replaced by Q87.29, and Known gaps lists the 2-player seeds past 400 rounds (Q90).
   - **R2** `src/rules/attackUnit.ts:80-84`: `no_enemy_there` and the conquest choice (`invalid_choice`) are checked before `no_move_left`, against U4.2 and Q88. Fix: check the used moves right after `findAttackerRejection`, add a scenario (no-move Warrior attacking an empty hex), or narrow U4.2 if an empty hex is not "a hex it tries to attack".
     - fixed: U4.2 already covers an empty hex ("whichever hex"), so no spec change (Q89). `attackUnit` now checks the used moves right after the unit and the neighbouring hex, before the target, the settlement choice and the terrain. New scenario in `combat.yaml`, required from phase 07.
   - **R3** `src/rules/domesticate.ts:72-76`: the second domestication raises the stored `influenceCount` at once, which feeds settlement Strength (ST3.1) and `endPointsOf` before the next morning, against TB4.5; building a settlement does not. Q87.16 did not write the deviation into the spec. Fix: write the exception into TB4.5/ST6.3 on the record, or stop raising the stored count (then `tribesForThen.ts`, protected, reads `influenceCountOf`).
     - fixed: followed TB4.5, no spec change (Q89, replaces that part of Q87.16). `domesticate` no longer raises the stored count; the next morning's `influenceCountOf` includes both domestications. The scenario "Having both domestications ..." now checks the count in the next morning (HARNESS change on the record); a new scenario checks it is unchanged in the same turn. `tribesForThen.ts` unchanged: the view's `influenceCount` is the stored count, which now follows TB4.5.
   - **R4** `src/client/DOMESTICATION_EXTRA_TYPES.ts` duplicates `src/shared/DOMESTICATION_EXTRAS.ts` (WF-08). Fix: use the shared one in `DomesticationChoices.tsx`, delete the client file.
+    - fixed: `DomesticationChoices.tsx` uses `DOMESTICATION_EXTRAS`; the client copy is deleted.
   - **R5** (suggestion) The first Finisher bullet appears twice under Finish. Fix: delete the copy.
+    - fixed: the copy is deleted.
   - **R6** (suggestion) `src/client/DomesticationChoices.tsx:20-37` offers Domesticate buttons the server always refuses (`not_unlocked`, `not_neighbouring`). Fix if the view carries the data; otherwise a known gap for phase 13.
+    - fixed in part (Q90): the view carries `unlocked`, so Domesticate is offered only once domestication is unlocked (new client test). The view does not carry the domestication range, so a neighbouring hex is still offered without a range tech: known gap for phase 13 (a view change raises `PROTOCOL_VERSION`, AR-10).
 
 #### Helper log
 
