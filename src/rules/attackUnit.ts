@@ -28,20 +28,6 @@ function findConquestRejection(state: GameState, attack: AttackAction): ReasonCo
   return isSettlementHex === (attack.settlement !== undefined) ? undefined : "invalid_choice";
 }
 
-function findMoveRejection(
-  state: GameState,
-  attack: AttackAction,
-  attacker: ActingUnit,
-): ReasonCode | undefined {
-  if (attacker.unit.movesUsed >= MOVES_PER_TURN[attacker.unit.kind]) {
-    return "no_move_left";
-  }
-  return findLandEntryRejection(state, {
-    tribe: attacker.tribe,
-    from: attack.from,
-    to: attack.to,
-  });
-}
 
 function defenceStrengthOf(state: GameState, attack: AttackAction, target: AttackTarget): number {
   return target.defendingUnit === null
@@ -68,7 +54,10 @@ function findAttackerRejection(attacker: ActingUnit, attack: AttackAction): Reas
   if (attacker.unit.kind === "Human") {
     return "no_such_unit";
   }
-  return hexDistance(attack.from, attack.to) === 1 ? undefined : "not_neighbouring";
+  if (hexDistance(attack.from, attack.to) !== 1) {
+    return "not_neighbouring";
+  }
+  return attacker.unit.movesUsed >= MOVES_PER_TURN[attacker.unit.kind] ? "no_move_left" : undefined;
 }
 
 export function attackUnit(state: GameState, attack: AttackAction): Result<GameState, ReasonCode> {
@@ -82,7 +71,7 @@ export function attackUnit(state: GameState, attack: AttackAction): Result<GameS
     findAttackerRejection(attacker, attack) ??
     (target === undefined ? "no_enemy_there" : undefined) ??
     findConquestRejection(state, attack) ??
-    findMoveRejection(state, attack, attacker);
+    findLandEntryRejection(state, { tribe: attacker.tribe, from: attack.from, to: attack.to });
   if (rejection !== undefined || target === undefined) {
     return { ok: false, error: rejection ?? "no_enemy_there" };
   }
