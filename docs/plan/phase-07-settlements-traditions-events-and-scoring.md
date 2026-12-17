@@ -746,6 +746,14 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
 
 - Finisher: local `npm run check` green (4.17 min), `npm run harness:phase-end` green. GitHub check on 6caa059 (run 49925767092): browser-tests green, check failed at `npm run test`: branch coverage of `src/rules/` 89.96% against 90% (GitHub counts the engine project only; locally the server project adds coverage, 94.27%). Fixed with three engine tests for adopting Choose home terrain (engine alone now 90.4%); lesson in proposed-rules.md.
 
+- Phase review (2026-12-17): ready after fixes. Findings:
+  - **R1** Exit criteria (lines 67-68) still ask for 100 matches per player count; Q87.29 built 5 (15 in all). The Q87.14 approval line contradicts Q87.29. Known gaps does not list the 2-player seeds that do not end within 400 rounds (seed 16: 409, seed 7: over 600, of seeds 1 to 30). Fix: mark Q87.14 replaced by Q87.29, state the reduced criterion as waiting for approval, add the known gap.
+  - **R2** `src/rules/attackUnit.ts:80-84`: `no_enemy_there` and the conquest choice (`invalid_choice`) are checked before `no_move_left`, against U4.2 and Q88. Fix: check the used moves right after `findAttackerRejection`, add a scenario (no-move Warrior attacking an empty hex), or narrow U4.2 if an empty hex is not "a hex it tries to attack".
+  - **R3** `src/rules/domesticate.ts:72-76`: the second domestication raises the stored `influenceCount` at once, which feeds settlement Strength (ST3.1) and `endPointsOf` before the next morning, against TB4.5; building a settlement does not. Q87.16 did not write the deviation into the spec. Fix: write the exception into TB4.5/ST6.3 on the record, or stop raising the stored count (then `tribesForThen.ts`, protected, reads `influenceCountOf`).
+  - **R4** `src/client/DOMESTICATION_EXTRA_TYPES.ts` duplicates `src/shared/DOMESTICATION_EXTRAS.ts` (WF-08). Fix: use the shared one in `DomesticationChoices.tsx`, delete the client file.
+  - **R5** (suggestion) The first Finisher bullet appears twice under Finish. Fix: delete the copy.
+  - **R6** (suggestion) `src/client/DomesticationChoices.tsx:20-37` offers Domesticate buttons the server always refuses (`not_unlocked`, `not_neighbouring`). Fix if the view carries the data; otherwise a known gap for phase 13.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -770,6 +778,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
 | Builder 12.2, finding (d), rest | 48 | 223,254 | 116 | done |
 | Finisher | 61 | 115,326 | 72 | partial (finding F1) |
 | Fixer F1 | not reported | not reported | not reported | done |
+| Phase reviewer | not reported | not reported | not reported | done (R1 to R6) |
 
 ## Report
 
