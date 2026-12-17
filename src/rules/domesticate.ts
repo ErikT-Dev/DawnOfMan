@@ -6,7 +6,6 @@ import { DOMESTICATION_COST } from "../shared/DOMESTICATION_COST";
 import { DOMESTICATION_EXTRAS } from "../shared/DOMESTICATION_EXTRAS";
 import { findOwnUnit } from "./findOwnUnit";
 import type { GameState } from "./GameState";
-import { hasBothDomestications } from "./hasBothDomestications";
 import { hexDistance } from "./hexDistance";
 import { isUnlocked } from "./isUnlocked";
 import { payHexCost } from "./payHexCost";
@@ -69,12 +68,7 @@ function domesticatedTribe(
   if (!paid.ok) {
     return paid;
   }
-  const domesticated = { ...paid.value, domesticated: [...tribe.domesticated, action.kind] };
-  const influenceRise = hasBothDomestications(domesticated) ? 1 : 0;
-  return {
-    ok: true,
-    value: { ...domesticated, influenceCount: domesticated.influenceCount + influenceRise },
-  };
+  return { ok: true, value: { ...paid.value, domesticated: [...tribe.domesticated, action.kind] } };
 }
 
 export function domesticate(

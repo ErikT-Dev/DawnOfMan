@@ -60,10 +60,10 @@ describe("domestication", () => {
     });
   });
 
-  it("raises the Influence count at once when the second domestication is done", () => {
+  it("keeps the Influence count until the next morning when the second domestication is done", () => {
     const state = stateWith({ ...DOMESTICATOR, domesticated: ["animals"] });
     const tribe = tribeOf(apply(state, { type: "domesticate", by: 1, kind: "grains", unit: "1,0", at: "1,0" }));
-    expect(tribe?.influenceCount).toBe(2);
+    expect(tribe?.influenceCount).toBe(1);
     expect(tribe?.influence).toBe(1);
     expect(tribe === undefined ? undefined : upkeepLevelOf(tribe)).toBe(-5);
   });
