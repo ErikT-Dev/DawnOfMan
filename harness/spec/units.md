@@ -29,7 +29,8 @@
 
 - **U4.1** Moving a unit to a neighbouring hex costs -1 Action.
 - **U4.2** Each [Human] and [Warrior] can move once per turn. A [Leader] can move twice per turn,
-  paying for each move.
+  paying for each move. A unit that has used its moves is told so, whichever hex it then tries to
+  move onto, scout onto or attack.
 - **U4.3** A unit can only move onto a face-up hex that it is allowed to enter (M4) and that has
   no unit on it.
 - **U4.4** No unit can move onto another tribe's settlement, except by attacking it (C4.1).

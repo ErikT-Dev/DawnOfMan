@@ -214,6 +214,7 @@ scenarios:
       - "Hunting needs a food hex"
       - "Hunting costs 1 Action"
       - "A tapped unit cannot hunt"
+      - { name: "A Warrior that has moved is told it has no move left when it attacks across two Waterbody hexes", phase: "07" }
   connections:
     phase: "10"
     names:
@@ -430,6 +431,7 @@ scenarios:
     names:
       - "Moving to a neighbouring hex costs 1 Action and uses the unit's move"
       - "A Human moves only once a turn"
+      - { name: "A Human that has moved is told it has no move left, even towards a hex it cannot enter", phase: "07" }
       - "A Leader moves twice a turn, paying for each move"
       - "A unit cannot move without Action left"
       - "Mountain Belt can never be entered"
@@ -553,6 +555,7 @@ scenarios:
       - "A hex already face up cannot be scouted"
       - "A player without Food cannot scout"
       - "The morning refills Action and Influence to their counts"
+      - { name: "A Human that has moved is told it has no move left when it scouts towards a hex it cannot enter", phase: "07" }
   screens:
     phase: "13"
     names:

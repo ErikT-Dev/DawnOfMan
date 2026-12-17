@@ -158,3 +158,22 @@
       "1":
         action: 2
         influence: 1
+
+- name: A Human that has moved is told it has no move left when it scouts towards a hex it cannot enter
+  covers: [U4.2, U6.1]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 12 }
+      - { at: "1,-1", hex: 79, face_down: true }
+      - { at: "2,-1", hex: 13, face_down: true }
+      - { at: "5,0", hex: 23 }
+    tribes: *units
+  when:
+    - { action: move, from: "0,0", to: "1,0" }
+    - { action: scout, unit: "1,0", reveal: ["1,-1", "2,-1"], move_to: "1,-1" }
+  then:
+    rejected: no_move_left
+    hexes:
+      - { at: "1,-1", face_down: true }
