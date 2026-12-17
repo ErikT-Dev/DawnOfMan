@@ -3356,3 +3356,23 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   the range to the view now. Easy to undo: one condition in the client.
 - **Where:** the phase 07 file (Exit criteria, Known gaps); `src/client/DomesticationChoices.tsx`,
   `src/client/GameScreenSettlements.test.tsx`.
+
+## Q91. The starvation browser test on a random map (phase 07, finding F2)
+
+- **From:** the fixer of finding F2 (2026-12-18).
+- **Question:** `e2e/tribeBoards.spec.ts` ended 3 turns and expected the first player's Health
+  at 0, then Health 6 after the unit was lost. Since the event spots (phase 07) a random map
+  changes both: an Easy going hex under a unit gives +1 Food at the end of every turn (E1.5,
+  T5.7), so Health reaches 0 a turn later (GitHub rerun: the choice never appeared); an
+  Inhospitable hex takes 2 Health per unit on it (E1.4, T5.7), so Health can reach 0 a turn
+  earlier, and when it reaches 0 in feeding (T5.6) the events step still follows (T5.11) and the
+  unit kept loses 2 more (GitHub first attempt: Health 4 of 8). Is the engine or the test wrong?
+- **Solution:** the engine follows the spec; the test assumed a map without event effects. The
+  test now ends turns until the first player is asked to choose a unit to lose (at most 8
+  rounds; a second player whose Health reaches 0 on the way loses a unit and play goes on), and
+  checks Health 6 of 8 while the choice is shown, the moment TB3.3 sets it, instead of after the
+  remaining end-of-turn steps. The checks after the choice (1 unit left, the next turn begins)
+  are unchanged. Options: start new matches until no start hex lies on an event spot (as
+  `eventSpotsOnHexes.ts` does), slower and still tied to today's events; a test-only seed hook
+  on the server. Easy to undo: one test file and one helper.
+- **Where:** `e2e/tribeBoards.spec.ts`, `e2e/endTurnsUntilHealthIs0.ts`.

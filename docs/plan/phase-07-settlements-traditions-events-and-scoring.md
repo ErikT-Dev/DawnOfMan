@@ -319,6 +319,12 @@ Written by the helpers.
   for phase 13, since the view does not carry the range and a view change raises
   `PROTOCOL_VERSION` (AR-10). Options: offer only the Human's own hex (hides a legal choice from
   a tribe with the range tech); add the range to the view now. Shows up on the game screen.
+- Finding F2 (Q91): the engine is right, the browser test assumed a map without event effects.
+  `e2e/tribeBoards.spec.ts` now ends turns until the first player must choose a unit to lose
+  (Easy going and Inhospitable hexes change how many turns that takes) and checks Health 6 of 8
+  while the choice is shown, when TB3.3 sets it, since the events step after feeding can take 2
+  more from a unit on an Inhospitable hex. Options: start new matches until no start hex lies
+  on an event spot; a test-only seed hook. Shows up in the browser tests only.
 
 ## Waiting for the owner
 
@@ -791,6 +797,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
 
 - Releaser: local `npm run check` green (3.16 min), `npm run harness:phase-end` green. GitHub check on 9df0365 (run 50162265042): check job green; browser-tests failed twice (the rerun of the failed job included), 29 passed and 1 failed each time, the same test at 2560x1440.
   - **F2** `e2e/tribeBoards.spec.ts:17` "players act on their boards, see each other's, and lose a unit at Health 0", step "the tribes starve until the first player's Health reaches 0". First attempt: `toContainText` on the first player's Tracks (5000 ms, line before 59); rerun: line 59, the heading "Choose a unit to lose" never appears after the last End turn (`END_TURNS_UNTIL_HEALTH_IS_0` turns). Likely cause: since phase 07 the winter events, traditions or settlements change Health or hunger on a random map, so the fixed turn count no longer reaches Health 0 (or the loop ends a turn early or late). A fixer reproduces it (the page's error-context in the run's artifact, or a local run of this spec with `--workers=2`), and decides whether the test must read the turn count from the view or the engine behaviour is wrong (spec). Not a time-out, so not rerun again.
+    - fixed (Q91): the engine follows the spec; the test assumed a map without event effects. Attempt 1 failed on "Health6 of 8" with Health 4 (Health reached 0 in feeding, then T5.7 took 2 from the unit kept on an Inhospitable hex, T5.11); the rerun had an Easy going hex (+1 Food a turn), so 3 turns were not enough. The test now ends turns until the choice appears (`e2e/endTurnsUntilHealthIs0.ts`) and checks Health 6 of 8 while the choice is shown. Local: the spec passed on 12 random maps (`--workers=2` once, `--workers=1 --repeat-each=3`); a `--workers=2 --repeat-each=3` run timed out under local load (FE-12), not in the new steps.
 
 #### Helper log
 
