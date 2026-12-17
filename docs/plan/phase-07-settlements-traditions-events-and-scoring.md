@@ -1,6 +1,6 @@
 # Phase 07: Settlements, traditions, events and scoring
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -839,6 +839,8 @@ Written by the releaser (2026-12-17).
 
 **Differences from the phase file.** See the decisions Q87.x to Q90 in `docs/plan/open-questions.md` and the list under For the owner's approval. The exit criterion asks for 5 matches per player count, not 100 (Q87.29, waiting for approval).
 
-**Review.** F1 fixed (Q88: a used move is refused before the terrain). R1 fixed (exit criteria and known gaps). R2 and R3 fixed (Q89). R4 and R5 fixed. R6 fixed in part (Q90): Domesticate is offered only once unlocked; the missing domestication range in the view is a known gap for phase 13.
+**Review.** F1 fixed (Q88: a used move is refused before the terrain). F2 (the starvation browser test in `e2e/tribeBoards.spec.ts` failed on random maps with event effects) fixed in the test (Q91): the engine follows the spec, the test now ends turns until the choice appears. R1 fixed (exit criteria and known gaps). R2 and R3 fixed (Q89). R4 and R5 fixed. R6 fixed in part (Q90): Domesticate is offered only once unlocked; the missing domestication range in the view is a known gap for phase 13.
 
 **Final local checks.** `npm run check` green (3.16 minutes); `npm run harness:phase-end` passed (about 5.6 minutes).
+
+After F2 only the browser test and plan notes changed; `npm run check` is green again locally. The first branch check (run 50162265042) failed on F2 only.
