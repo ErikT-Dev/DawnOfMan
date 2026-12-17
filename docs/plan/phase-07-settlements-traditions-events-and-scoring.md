@@ -769,6 +769,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
 | Builder 12.2, finding (d) | 51 | 251,274 | 112 | stopped |
 | Builder 12.2, finding (d), rest | 48 | 223,254 | 116 | done |
 | Finisher | 61 | 115,326 | 72 | partial (finding F1) |
+| Fixer F1 | not reported | not reported | not reported | done |
 
 ## Report
 
