@@ -24,12 +24,12 @@ function findMoveRejection(
   if (hexDistance(move.from, move.to) !== 1) {
     return "not_neighbouring";
   }
+  if (allowance === undefined) {
+    return "no_move_left";
+  }
   const targetRejection = findEntryRejection(state, { tribe, from: move.from, to: move.to });
   if (targetRejection !== undefined) {
     return targetRejection;
-  }
-  if (allowance === undefined) {
-    return "no_move_left";
   }
   return tribe.action < allowance.action ? "cannot_pay" : undefined;
 }

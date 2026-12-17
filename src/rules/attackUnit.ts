@@ -33,15 +33,14 @@ function findMoveRejection(
   attack: AttackAction,
   attacker: ActingUnit,
 ): ReasonCode | undefined {
-  const landRejection = findLandEntryRejection(state, {
+  if (attacker.unit.movesUsed >= MOVES_PER_TURN[attacker.unit.kind]) {
+    return "no_move_left";
+  }
+  return findLandEntryRejection(state, {
     tribe: attacker.tribe,
     from: attack.from,
     to: attack.to,
   });
-  if (landRejection !== undefined) {
-    return landRejection;
-  }
-  return attacker.unit.movesUsed >= MOVES_PER_TURN[attacker.unit.kind] ? "no_move_left" : undefined;
 }
 
 function defenceStrengthOf(state: GameState, attack: AttackAction, target: AttackTarget): number {
