@@ -1,6 +1,6 @@
 # Phase 07: Settlements, traditions, events and scoring
 
-Status: ready to deploy
+Status: in progress
 
 ## Goal
 
@@ -789,6 +789,9 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   - **R6** (suggestion) `src/client/DomesticationChoices.tsx:20-37` offers Domesticate buttons the server always refuses (`not_unlocked`, `not_neighbouring`). Fix if the view carries the data; otherwise a known gap for phase 13.
     - fixed in part (Q90): the view carries `unlocked`, so Domesticate is offered only once domestication is unlocked (new client test). The view does not carry the domestication range, so a neighbouring hex is still offered without a range tech: known gap for phase 13 (a view change raises `PROTOCOL_VERSION`, AR-10).
 
+- Releaser: local `npm run check` green (3.16 min), `npm run harness:phase-end` green. GitHub check on 9df0365 (run 50162265042): check job green; browser-tests failed twice (the rerun of the failed job included), 29 passed and 1 failed each time, the same test at 2560x1440.
+  - **F2** `e2e/tribeBoards.spec.ts:17` "players act on their boards, see each other's, and lose a unit at Health 0", step "the tribes starve until the first player's Health reaches 0". First attempt: `toContainText` on the first player's Tracks (5000 ms, line before 59); rerun: line 59, the heading "Choose a unit to lose" never appears after the last End turn (`END_TURNS_UNTIL_HEALTH_IS_0` turns). Likely cause: since phase 07 the winter events, traditions or settlements change Health or hunger on a random map, so the fixed turn count no longer reaches Health 0 (or the loop ends a turn early or late). A fixer reproduces it (the page's error-context in the run's artifact, or a local run of this spec with `--workers=2`), and decides whether the test must read the turn count from the view or the engine behaviour is wrong (spec). Not a time-out, so not rerun again.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -816,6 +819,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
 | Phase reviewer | 5 | 182,179 | 52 | done (R1 to R6) |
 | Fixer R2, R3 | 10 | 107,380 | 41 | done |
 | Fixer R1, R4, R5, R6 | 6 | 95,871 | 25 | done |
+| Releaser | not reported | not reported | not reported | partial (finding F2) |
 
 ## Report
 
