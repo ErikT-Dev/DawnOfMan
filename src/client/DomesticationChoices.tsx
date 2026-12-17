@@ -1,10 +1,10 @@
 import type { ReactElement } from "react";
+import { DOMESTICATION_EXTRAS } from "../shared/DOMESTICATION_EXTRAS";
 import { DOMESTICATIONS } from "../shared/DOMESTICATIONS";
 import type { DomesticateIntent } from "../shared/DomesticateIntent";
 import type { GameIntent } from "../shared/GameIntent";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
-import { DOMESTICATION_EXTRA_TYPES } from "./DOMESTICATION_EXTRA_TYPES";
 import { faceUpNeighbours } from "./faceUpNeighbours";
 import styles from "./GameScreen.module.css";
 import { hexNameAt } from "./hexNameAt";
@@ -29,9 +29,7 @@ function domesticateIntents(view: PlayerView, unit: HexKey): ReadonlyArray<Domes
       .filter((place) =>
         view.hexes.some(
           (hex) =>
-            hex.at === place &&
-            hex.kind === "face_up" &&
-            hex.extra === DOMESTICATION_EXTRA_TYPES[kind],
+            hex.at === place && hex.kind === "face_up" && hex.extra === DOMESTICATION_EXTRAS[kind],
         ),
       )
       .map((place): DomesticateIntent => ({ type: "domesticate", kind, unit, at: place })),
