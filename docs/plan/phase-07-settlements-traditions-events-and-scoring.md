@@ -732,6 +732,10 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
 
 ### Finish
 
+- Finisher: local `npm run check` green (4.17 min), `npm run harness:phase-end` green. GitHub check on 6caa059 (run 49925767092): browser-tests green, check failed at `npm run test`: branch coverage of `src/rules/` 89.96% against 90% (GitHub counts the engine project only; locally the server project adds coverage, 94.27%). Fixed with three engine tests for adopting Choose home terrain (engine alone now 90.4%); lesson in proposed-rules.md.
+
+- Finisher: local `npm run check` green (4.17 min), `npm run harness:phase-end` green. GitHub check on 6caa059 (run 49925767092): browser-tests green, check failed at `npm run test`: branch coverage of `src/rules/` 89.96% against 90% (GitHub counts the engine project only; locally the server project adds coverage, 94.27%). Fixed with three engine tests for adopting Choose home terrain (engine alone now 90.4%); lesson in proposed-rules.md.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |

@@ -172,3 +172,11 @@ project keeps its expectations in a page of its own next to the statistics page.
 results; the statistics page is rewritten in full by the tool, and its data file drops any field
 the tool does not know, so expectations added by hand to either are lost at the next phase.
 **Enforced by:** the phase statistics tool.
+
+### The rules engine's coverage threshold is met by the engine tests alone (`project`)
+GitHub's check counts only the engine project's tests towards the coverage of `src/rules/`;
+the server project's tests add coverage on a Windows machine and none on GitHub. Check the
+threshold with `npx vitest run --project engine --coverage` before relying on the local figure.
+**Why:** a local `npm run check` passed with 94.27% branches while GitHub's check failed at
+89.96%, with the same code.
+**Enforced by:** judgment.
