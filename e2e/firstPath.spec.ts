@@ -3,6 +3,7 @@ import { expect, type APIRequestContext, type Page, type TestInfo } from "@playw
 import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
 import { readBudgetLimits } from "../tools/harness/readBudgetLimits.ts";
 import { areFaceUp } from "./areFaceUp";
+import { expectMatchStarted } from "./expectMatchStarted";
 import { expectNoHiddenGameInformation } from "./expectNoHiddenGameInformation";
 import { expectNothingHidden } from "./expectNothingHidden";
 import { readRoomState } from "./readRoomState";
@@ -85,9 +86,7 @@ async function startMatch(first: Player, second: Player, testInfo: TestInfo): Pr
   for (const { page } of [first, second]) {
     await page.getByRole("button", { name: "Accept" }).click();
   }
-  for (const { page } of [first, second]) {
-    await expect(page.getByRole("heading", { name: "Round 1" })).toBeVisible();
-  }
+  await expectMatchStarted([first.page, second.page]);
   return { first, second, code, createdAt, joinedAt, openedAt: Date.now() };
 }
 

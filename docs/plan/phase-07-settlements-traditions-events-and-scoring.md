@@ -325,6 +325,12 @@ Written by the helpers.
   while the choice is shown, when TB3.3 sets it, since the events step after feeding can take 2
   more from a unit on an Inhospitable hex. Options: start new matches until no start hex lies
   on an event spot; a test-only seed hook. Shows up in the browser tests only.
+- Finding F3 (Q92): the start of a match is not broken; the player who accepts first sees it
+  only at the waiting room's next refresh (3 seconds, Q41), which left 2 of the default 5
+  seconds for the rest on a loaded runner. Browser tests now wait for Round 1 for the refresh
+  interval plus 5 seconds (`e2e/expectMatchStarted.ts`). Options: a faster refresh after
+  accepting (more requests); a push from the room before the start (new server work). Shows up
+  in the browser tests only.
 
 ## Waiting for the owner
 
@@ -799,6 +805,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   - **F2** `e2e/tribeBoards.spec.ts:17` "players act on their boards, see each other's, and lose a unit at Health 0", step "the tribes starve until the first player's Health reaches 0". First attempt: `toContainText` on the first player's Tracks (5000 ms, line before 59); rerun: line 59, the heading "Choose a unit to lose" never appears after the last End turn (`END_TURNS_UNTIL_HEALTH_IS_0` turns). Likely cause: since phase 07 the winter events, traditions or settlements change Health or hunger on a random map, so the fixed turn count no longer reaches Health 0 (or the loop ends a turn early or late). A fixer reproduces it (the page's error-context in the run's artifact, or a local run of this spec with `--workers=2`), and decides whether the test must read the turn count from the view or the engine behaviour is wrong (spec). Not a time-out, so not rerun again.
     - fixed (Q91): the engine follows the spec; the test assumed a map without event effects. Attempt 1 failed on "Health6 of 8" with Health 4 (Health reached 0 in feeding, then T5.7 took 2 from the unit kept on an Inhospitable hex, T5.11); the rerun had an Easy going hex (+1 Food a turn), so 3 turns were not enough. The test now ends turns until the choice appears (`e2e/endTurnsUntilHealthIs0.ts`) and checks Health 6 of 8 while the choice is shown. Local: the spec passed on 12 random maps (`--workers=2` once, `--workers=1 --repeat-each=3`); a `--workers=2 --repeat-each=3` run timed out under local load (FE-12), not in the new steps.
   - **F3** run 50174460088 (rerun once): `e2e/discoveryCards.spec.ts:28` "a player takes a card with an ability, discovers the ability and uses it" at 2560x1440 fails in `startMatch` (e2e/startMatch.ts:17): the heading "Round 1" is not visible within 5000 ms after the match starts. First attempt also failed `e2e/unitActions.spec.ts` "a player foraging ... sees the unit tapped" at 2560x1440 at the same step; it passed on the rerun. The log shows "Uncaught Error: restarted by the people who run the site" in the server during the run. 29 passed. A fixer decides whether the start of a match is slow at 2560x1440 on the runner (load) or the start needs a longer wait or a different signal. Not fixed yet.
+    - fixed (Q92): load on the designed waiting-room refresh, not a bug. The player who accepts first sees the start only at the next refresh (every 3 seconds, Q41); locally that player saw Round 1 1.8 to 4.1 seconds after the second Accept (the other player about 0.2 seconds), so the default 5-second wait left about 1 second of margin, which the 2-core runner drawing a 2560x1440 map used up. The ability test starts up to 15 matches per size, so it hit it most. `e2e/expectMatchStarted.ts` now waits for Round 1 for `WAITING_ROOM_REFRESH_MS` plus 5 seconds, used by `startMatch` and `firstPath.spec.ts` (same wait). The server's "restarted by the people who run the site" is `firstPath.spec.ts` restarting its own room on purpose, once per size (3 times in the log), unrelated. Attempt 1's `unitActions.spec.ts` failure was a different step (the tapped unit "Human on Hex 10, Wetlands, tapped" not found after foraging, not `startMatch`) and passed on the rerun; not investigated here. Local: `discoveryCards.spec.ts` and `firstPath.spec.ts` at 2560x1440 pass with `--workers=2`.
 
 #### Helper log
 
@@ -841,7 +848,7 @@ Written by the releaser (2026-12-17).
 
 **Differences from the phase file.** See the decisions Q87.x to Q90 in `docs/plan/open-questions.md` and the list under For the owner's approval. The exit criterion asks for 5 matches per player count, not 100 (Q87.29, waiting for approval).
 
-**Review.** F1 fixed (Q88: a used move is refused before the terrain). F2 (the starvation browser test in `e2e/tribeBoards.spec.ts` failed on random maps with event effects) fixed in the test (Q91): the engine follows the spec, the test now ends turns until the choice appears. R1 fixed (exit criteria and known gaps). R2 and R3 fixed (Q89). R4 and R5 fixed. R6 fixed in part (Q90): Domesticate is offered only once unlocked; the missing domestication range in the view is a known gap for phase 13.
+**Review.** F1 fixed (Q88: a used move is refused before the terrain). F2 (the starvation browser test in `e2e/tribeBoards.spec.ts` failed on random maps with event effects) fixed in the test (Q91): the engine follows the spec, the test now ends turns until the choice appears. F3 (a browser test did not see Round 1 within 5 seconds of the start on GitHub) fixed in the tests (Q92): the first player to accept sees the start at the waiting room's next refresh (3 seconds), so the tests now wait that long plus 5 seconds. R1 fixed (exit criteria and known gaps). R2 and R3 fixed (Q89). R4 and R5 fixed. R6 fixed in part (Q90): Domesticate is offered only once unlocked; the missing domestication range in the view is a known gap for phase 13.
 
 **Final local checks.** `npm run check` green (3.16 minutes); `npm run harness:phase-end` passed (about 5.6 minutes).
 

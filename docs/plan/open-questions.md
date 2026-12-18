@@ -3376,3 +3376,26 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `eventSpotsOnHexes.ts` does), slower and still tied to today's events; a test-only seed hook
   on the server. Easy to undo: one test file and one helper.
 - **Where:** `e2e/tribeBoards.spec.ts`, `e2e/endTurnsUntilHealthIs0.ts`.
+
+## Q92. How long a browser test waits for the match to start (phase 07, finding F3)
+
+- **From:** the fixer of finding F3 (2026-12-18).
+- **Question:** on GitHub, `e2e/discoveryCards.spec.ts` "a player takes a card with an ability
+  ..." at 2560x1440 failed twice in `startMatch`: the heading "Round 1" did not show within the
+  default 5 seconds. The server log's "restarted by the people who run the site" is the room
+  restart that `e2e/firstPath.spec.ts` asks for on purpose, once per screen size, not a restart
+  of this test's room. Is the start slow, or is something broken?
+- **Solution:** nothing is broken; the wait was shorter than the start can take. The player who
+  accepts first learns of the start only from the waiting room's next refresh (every
+  `WAITING_ROOM_REFRESH_MS`, 3 seconds, Q41), so the default 5 seconds leaves 2 seconds for the
+  refresh request, the game connection and the first draw. Measured locally: the second player
+  sees Round 1 about 0.2 seconds after accepting, the first player 1.8 to 4.1 seconds after;
+  on GitHub's 2-core runner, with the other window drawing the 2560x1440 map, that went past 5
+  seconds. The ability test starts up to 15 matches per screen size, so it meets the slowest
+  start most often. Browser tests now wait for Round 1 for the refresh interval plus the usual
+  5 seconds (`e2e/expectMatchStarted.ts`, used by `startMatch` and by `firstPath.spec.ts`,
+  which had the same wait); the check that both players see Round 1 is unchanged. Options: a
+  faster refresh once the player has accepted (more Worker requests per visit, against Q41 and
+  the budget); a push from the room before the match starts (new server work, Q41 left it for
+  later). Easy to undo: one test helper.
+- **Where:** `e2e/expectMatchStarted.ts`, `e2e/startMatch.ts`, `e2e/firstPath.spec.ts`.

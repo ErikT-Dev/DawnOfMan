@@ -1,4 +1,4 @@
-import { expect } from "@playwright/test";
+import { expectMatchStarted } from "./expectMatchStarted";
 import type { Player } from "./Player";
 
 export async function startMatch(first: Player, second: Player): Promise<void> {
@@ -13,7 +13,5 @@ export async function startMatch(first: Player, second: Player): Promise<void> {
   for (const { page } of [first, second]) {
     await page.getByRole("button", { name: "Accept" }).click();
   }
-  for (const { page } of [first, second]) {
-    await expect(page.getByRole("heading", { name: "Round 1" })).toBeVisible();
-  }
+  await expectMatchStarted([first.page, second.page]);
 }
