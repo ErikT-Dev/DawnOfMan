@@ -63,5 +63,18 @@
     "lastActivity": 1797374270052,
     "weeklyUsageAtStart": 27,
     "weeklyUsageAtEnd": 56
+  },
+  {
+    "phase": "07",
+    "name": "Settlements, traditions, events and scoring",
+    "activeMinutes": 722,
+    "helpers": 30,
+    "tokens": 300720797,
+    "cacheReadTokens": 293918102,
+    "outputTokens": 1187643,
+    "tokensByModel": { "opus": 287253835, "other": 0, "sonnet": 13466962 },
+    "lastActivity": 1797586296114,
+    "weeklyUsageAtStart": 57,
+    "weeklyUsageAtEnd": 97
   }
 ]

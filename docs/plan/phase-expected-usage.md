@@ -30,7 +30,7 @@ the weekly usage of 02 and 03 was not noted.
 | 04 Turns and the tribe                         | –                     | –                   | –                    | 13 %                | 2.3 M             |
 | 05 Units, foraging and combat                  | –                     | –                   | –                    | 20 %                | 3.4 M             |
 | 06 Discovery and ages                          | –                     | –                   | –                    | 29 %                | 4.8 M             |
-| 07 Settlements, traditions, events and scoring | 30-40 %               | 5.0-7.0 M           | 7-9 h                |                     |                   |
+| 07 Settlements, traditions, events and scoring | 30-40 %               | 5.0-7.0 M           | 7-9 h                | 40 %                | 6.8 M             |
 | 08 Time limits                                 | 12-18 %               | 2.0-3.0 M           | 3-4 h                |                     |                   |
 | 09 Accounts                                    | 15-22 %               | 2.5-3.8 M           | 3-5 h                |                     |                   |
 | 10 Rooms and chat                              | 20-28 %               | 3.4-4.8 M           | 4-6 h                |                     |                   |

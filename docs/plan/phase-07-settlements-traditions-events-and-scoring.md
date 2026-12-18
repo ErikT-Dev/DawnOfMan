@@ -839,6 +839,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
 | Releaser (second run) | 37 | 70,808 | 28 | partial (finding F3) |
 | Fixer F3 | 16 | 110,996 | 49 | done |
 | Releaser (third run) | 16 | 65,051 | 13 | done |
+| Deployer | 3 | 69,139 | 9 | done |
 
 ## Report
 

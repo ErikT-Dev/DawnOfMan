@@ -14,10 +14,11 @@ phase is done.
 - **Weekly usage:** the change in the plan's weekly usage (`/usage` in Claude Code), noted by
   the owner at the phase's start and end; other work in the same days counts in it too.
 
-| Phase                         | Finished   | Active time | Helpers | New tokens | Output tokens | Cache reads | Opus  | Weekly usage    |
-| ----------------------------- | ---------- | ----------- | ------- | ---------- | ------------- | ----------- | ----- | --------------- |
-| 02 Thin slice                 | 2026-12-12 | 3 h 11 min  | 19      | 3.2 M      | 0.7 M         | 95.3 M      | 97 %  | not noted       |
-| 03 Map and setup              | 2026-12-12 | 2 h 54 min  | 15      | 2.6 M      | 0.5 M         | 83.3 M      | 96 %  | not noted       |
-| 04 Turns and the tribe        | 2026-12-14 | 2 h 51 min  | 15      | 2.3 M      | 0.4 M         | 73.1 M      | 100 % | 13 % (93 → 106) |
-| 05 Units, foraging and combat | 2026-12-14 | 4 h 05 min  | 19      | 3.4 M      | 0.6 M         | 128.5 M     | 96 %  | 20 % (6 → 26)   |
-| 06 Discovery and ages         | 2026-12-15 | 7 h 21 min  | 21      | 4.8 M      | 0.9 M         | 215.1 M     | 98 %  | 29 % (27 → 56)  |
+| Phase                                          | Finished   | Active time | Helpers | New tokens | Output tokens | Cache reads | Opus  | Weekly usage    |
+| ---------------------------------------------- | ---------- | ----------- | ------- | ---------- | ------------- | ----------- | ----- | --------------- |
+| 02 Thin slice                                  | 2026-12-12 | 3 h 11 min  | 19      | 3.2 M      | 0.7 M         | 95.3 M      | 97 %  | not noted       |
+| 03 Map and setup                               | 2026-12-12 | 2 h 54 min  | 15      | 2.6 M      | 0.5 M         | 83.3 M      | 96 %  | not noted       |
+| 04 Turns and the tribe                         | 2026-12-14 | 2 h 51 min  | 15      | 2.3 M      | 0.4 M         | 73.1 M      | 100 % | 13 % (93 → 106) |
+| 05 Units, foraging and combat                  | 2026-12-14 | 4 h 05 min  | 19      | 3.4 M      | 0.6 M         | 128.5 M     | 96 %  | 20 % (6 → 26)   |
+| 06 Discovery and ages                          | 2026-12-15 | 7 h 21 min  | 21      | 4.8 M      | 0.9 M         | 215.1 M     | 98 %  | 29 % (27 → 56)  |
+| 07 Settlements, traditions, events and scoring | 2026-12-18 | 12 h 02 min | 30      | 6.8 M      | 1.2 M         | 293.9 M     | 96 %  | 40 % (57 → 97)  |
