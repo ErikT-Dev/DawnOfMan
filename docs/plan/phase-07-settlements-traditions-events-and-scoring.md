@@ -1,6 +1,6 @@
 # Phase 07: Settlements, traditions, events and scoring
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
