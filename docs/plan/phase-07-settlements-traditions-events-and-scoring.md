@@ -1,6 +1,6 @@
 # Phase 07: Settlements, traditions, events and scoring
 
-Status: ready to deploy
+Status: done
 
 ## Goal
 
@@ -79,84 +79,84 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 Written by the helpers.
 
-- Q87.1: **hard to undo.** The saved format and the view change (settlements, lost levels,
+- approved (2026-12-18): Q87.1: **hard to undo.** The saved format and the view change (settlements, lost levels,
   domestications, traditions, spirit guidances, the turn's Easy going move and Birth hex, the
   end of the match and its winners, every tribe's end points): `SAVE_SCHEMA_VERSION` rises to 6
   and `PROTOCOL_VERSION` to 7, once, and rooms saved by phase 06 on the live site close
   themselves on load. Options: a migration (AR-09 needs none before version 1). Shows up in
   item 1.
-- Q87.2: a village or city of any tribe stops a build on or next to it; both [Human] of a build
+- approved (2026-12-18): Q87.2: a village or city of any tribe stops a build on or next to it; both [Human] of a build
   must be untapped; upgrading has no placement rule; a fixed order of rejection checks. Options:
   only the tribe's own village and city. Shows up in item 1.
-- Item 1, protected files (WF-04): the game driver in `tools/harness/` reads `given` tribe
+- approved (2026-12-18): Item 1, protected files (WF-04): the game driver in `tools/harness/` reads `given` tribe
   `settlements` and `lost_settlements`, the steps `build`, `upgrade` and `rebuild` (`helper`,
   `level`) and `then` tribe `settlements` and `lost_settlements` (`GIVEN_MATCH_SCHEMA.ts`,
   `unhandledGameGivenValues.ts`, `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`,
   `tribesForThen.ts`), and the simulator describes the new intents in its step log
   (`tools/simulator/intentStep.ts`; `tools/simulator/` is in `kit.json` `protectedPaths`).
   Reason: the scenarios of item 1 use them. Options: none; the scenarios cannot run without.
-- Q87.3: HARNESS change: having both domestications is an end-of-game point (SC1.2), so the
+- approved (2026-12-18): Q87.3: HARNESS change: having both domestications is an end-of-game point (SC1.2), so the
   scenario "Having both domestications raises the Influence count by 1 and scores 1 victory
   point" now checks `end_points: 1`, not `victory_points: 1` (it was counted twice). Options:
   score it at once and drop it from SC1.2. Shows up in `settlements.yaml`, item 3.
-- Q87.4: a lost level stays rebuildable until the tribe has a piece of that level again; a
+- approved (2026-12-18): Q87.4: a lost level stays rebuildable until the tribe has a piece of that level again; a
   rebuild needs the piece free and no part unlocked. Options: rebuildable after a new piece is
   built. Shows up in item 1.
-- Q87.5: an attack on a settlement must say `take` or `destroy` (`invalid_choice` otherwise);
+- approved (2026-12-18): Q87.5: an attack on a settlement must say `take` or `destroy` (`invalid_choice` otherwise);
   attack and conquest are paid together; `take` with the piece in use destroys; taking over
   needs no part unlocked. Options: destroy by default. Shows up in item 6.
-- Q87.6: only the owner's units (and city) get a settlement's Food and Strength bonuses.
+- approved (2026-12-18): Q87.6: only the owner's units (and city) get a settlement's Food and Strength bonuses.
   Options: anyone next to it. Shows up in item 2.
-- Q87.7: domestication does not tap the [Human]; a wrong extra type is `invalid_choice`; "costs 1
+- approved (2026-12-18): Q87.7: domestication does not tap the [Human]; a wrong extra type is `invalid_choice`; "costs 1
   Production less" leaves -2 Action -2 Opportunity. Options: tap it. Shows up in item 3.
-- Q87.8: traditions and spirit guidance need no unlocking; Choose home terrain needs `at`; Free
+- approved (2026-12-18): Q87.8: traditions and spirit guidance need no unlocking; Choose home terrain needs `at`; Free
   exhaustion frees every Opportunity of an exhaustion, D7.28's extra included. Options: only the
   first Opportunity. Shows up in items 4 and 10.2.
-- Q87.9: the event deck is reshuffled when a draw finds it empty, from all 24 cards except those
+- approved (2026-12-18): Q87.9: the event deck is reshuffled when a draw finds it empty, from all 24 cards except those
   already drawn in that draw. Options: shuffle all 24 (a card could then lie in two spots).
   Shows up in item 7.
-- Q87.10: Plenty on a Birth, Experimenting, Production, Influence, Strength or Action hex needs
+- approved (2026-12-18): Q87.10: Plenty on a Birth, Experimenting, Production, Influence, Strength or Action hex needs
   the player's `choice`; a city's end-of-turn forage gets Food; Permanent Home's Birth lasts
   through the end-of-turn steps. Options: no Plenty extra for the city. Shows up in items 8 and
   10.1.
-- Q87.11: Easy going's free move is the first move of a [Human] onto or off such a hex, before
+- approved (2026-12-18): Q87.11: Easy going's free move is the first move of a [Human] onto or off such a hex, before
   any tech's free move; no attack or escape enters an Inhospitable hex. Options: a tech's free
   move first. Shows up in items 7 and 8.
-- Q87.12: only creating a [Human] (U5) scores, not training. Options: training scores too.
+- approved (2026-12-18): Q87.12: only creating a [Human] (U5) scores, not training. Options: training scores too.
   Shows up in item 9.
-- Q87.13: after the match every game action is `game_over`; winners are the highest total of
+- approved (2026-12-18): Q87.13: after the match every game action is `game_over`; winners are the highest total of
   scored and end points, ties shared. Shows up in item 9.
-- Q87.14 (replaced by Q87.29: 5 matches per player count, not 100): the exit criterion's 300
+- approved (2026-12-18): Q87.14 (replaced by Q87.29: 5 matches per player count, not 100): the exit criterion's 300
   matches run in `npm run harness:phase-end`, split if one run would take over about 8 minutes.
   Options: fewer matches. Shows up in item 12.
-- Q87.15: the city forages its hex as its owner's unit would, paying the hex's cost, and forages
+- approved (2026-12-18): Q87.15: the city forages its hex as its owner's unit would, paying the hex's cost, and forages
   nothing when the cost cannot be paid; in T5.4 the city forages, then past-tense effects, then
   the craft of each village and city; another tribe's settlement refuses moves, escapes and
   creating with `cannot_enter`. Options: the city forages without paying. Shows up in item 2.
-- Q87.16: domestications are kept as kinds, without their hexes; the second raises the Influence
+- approved (2026-12-18): Q87.16: domestications are kept as kinds, without their hexes; the second raises the Influence
   count shown at once (Influence to spend from the next morning, TB4.5) (replaced by Q89: the
   count rises from the next morning); a fixed order of
   rejection checks. HARNESS change: the scenario "Having both domestications ..." checked
   `upkeep_level: -6`, below TB7.2's lowest level; it now checks -5. Options: keep each
   domestication's hex; raise the count the next morning. Shows up in item 3.
-- Item 3, protected files (WF-04): the game driver reads `given`/`then` tribe `domesticated` and
+- approved (2026-12-18): Item 3, protected files (WF-04): the game driver reads `given`/`then` tribe `domesticated` and
   the step field `kind` (`GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`,
   `tribesForThen.ts`, `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`), and the simulator
   describes `domesticate` in its step log (`tools/simulator/intentStep.ts`). Reason: the
   scenarios of item 3 use them. Options: none.
-- Q87.17: traditions are kept as a count for each, and the limits, upkeep level and trade range
+- approved (2026-12-18): Q87.17: traditions are kept as a count for each, and the limits, upkeep level and trade range
   are computed from them; `adopt_tradition`'s order of checks (`at` with another tradition is
   `invalid_choice`); M5.2's Food comes only with a `move` of a [Human]. Options: limits raised on
   adoption; `at` ignored; Food for escapes and scouting too. Shows up in item 4.
-- Item 4, protected files (WF-04): the game driver reads `given` tribe `traditions`, `then` tribe
+- approved (2026-12-18): Item 4, protected files (WF-04): the game driver reads `given` tribe `traditions`, `then` tribe
   `traditions` and `home_terrain`, and the step `adopt_tradition` with its field `tradition`
   (`GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`, `tribesForThen.ts`,
   `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`), and the simulator describes
   `adopt_tradition` in its step log (`tools/simulator/intentStep.ts`). Reason: the scenarios of
   item 4 use them. Options: none.
-- Q87.18: spirit guidance's order of checks (`limit_reached`, then `cannot_pay`). Options: none.
+- approved (2026-12-18): Q87.18: spirit guidance's order of checks (`limit_reached`, then `cannot_pay`). Options: none.
   Shows up in item 5.
-- Item 5, protected files (WF-04): the game driver reads `given`/`then` tribe `spirit_guidance`
+- approved (2026-12-18): Item 5, protected files (WF-04): the game driver reads `given`/`then` tribe `spirit_guidance`
   and the step field `number` (`GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`,
   `tribesForThen.ts`, `GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`), and the simulator
   describes `receive_spirit_guidance` (`tools/simulator/intentStep.ts`). Reason: the scenarios
@@ -164,15 +164,15 @@ Written by the helpers.
   (`createHarnessSetup.test.ts`) used the step `receive_spirit_guidance`, which the driver now
   handles; it now uses `then` `winners`, which no driver handles yet (item 9 must pick another
   unhandled field, or test the "not yet" report another way). Options: none.
-- Q87.19: an attack's order of checks; a settlement with no unit on it costs its owner Health
+- approved (2026-12-18): Q87.19: an attack's order of checks; a settlement with no unit on it costs its owner Health
   for the Strength it lacks (C2.5), as a unit would; the attacker forages before the settlement
   changes hands. Options: no Health loss for an empty settlement; the takeover first. Shows up
   in item 6.
-- Item 6, protected files (WF-04): the game driver reads the step field `settlement` of
+- approved (2026-12-18): Item 6, protected files (WF-04): the game driver reads the step field `settlement` of
   `attack` (`GAME_STEP_SCHEMA.ts`, `clientMessageForStep.ts`), and the simulator describes an
   attack's take or destroy in its step log (`tools/simulator/intentStep.ts`). Reason: the
   scenarios of item 6 use it. Options: none.
-- Q87.20: the state keeps the event discards and a hidden seed for the event deck's reshuffle
+- approved (2026-12-18): Q87.20: the state keeps the event discards and a hidden seed for the event deck's reshuffle
   (drawn after everything else when the cards are dealt, never in a view); the winter draw comes
   before the first player's winter morning; Inhospitable refuses every entry (move, escape,
   attack, scouting, creating), forage (the city's too) and hunting. HARNESS changes: a scenario
@@ -182,33 +182,33 @@ Written by the helpers.
   `eventShuffleSeed` within Q87.1's raised version (no new raise). Options: the shuffle's
   numbers from public information (V2.2); `events` added to each of the 15 scenarios. Shows up
   in item 7.
-- Item 7, protected files (WF-04): the game driver reads `given` `event_deck` and `then`
+- approved (2026-12-18): Item 7, protected files (WF-04): the game driver reads `given` `event_deck` and `then`
   `events` and `event_deck` (`GAME_DRIVER.ts`, `GIVEN_MATCH_SCHEMA.ts`, `startGameSession.ts`),
   and the simulator's invariant `event-cards-conserved` counts the event discards
   (`tools/simulator/findCardProblems.ts`). Reason: the scenarios of item 7 use them, and the
   discarded events would otherwise break the invariant. Options: none.
-- Q87.21: the Easy going move needs a move the [Human] could make anyway (it is free and not
+- approved (2026-12-18): Q87.21: the Easy going move needs a move the [Human] could make anyway (it is free and not
   counted, not an extra move); the end-of-turn Food is 1 per tribe; the trade range +1 counts
   for the trading tribe's [Human]; a `choice` where the hex offers none is `invalid_choice`;
   `forage` and `attack` carry `choice` as a string checked by the rules; the view shows
   `isEasyGoingMoveUsed` (within Q87.1's raised versions). Options: an extra move; Food per unit;
   the partner's hex counting; a needless choice ignored. Shows up in item 8.
-- Item 8, protected files (WF-04): the game driver sends the step field `choice` with `forage`
+- approved (2026-12-18): Item 8, protected files (WF-04): the game driver sends the step field `choice` with `forage`
   and `attack` (`clientMessageForStep.ts`). Reason: the Plenty scenarios use it. Options: none.
-- Q87.22: every Idea received through a gain scores, except the free summer Idea (also through
+- approved (2026-12-18): Q87.22: every Idea received through a gain scores, except the free summer Idea (also through
   `make_room`); end points read the Influence count and the Strength count, and 4 or more
   upgrades in all give 1 point; the match ends when a round ends with the age 6 deck in play and
   empty (no flag in the state); the state and the view hold `winners` (null while playing) and
   the view's tribes `endPoints`, within Q87.1's raised versions. Options: a flag when the deck
   empties; the Strength in effect. Shows up in item 9.
-- Item 9, protected files (WF-04): the game driver reads `given` `deck_in_play` and `then`
+- approved (2026-12-18): Item 9, protected files (WF-04): the game driver reads `given` `deck_in_play` and `then`
   `game_over`, `winners` and tribe `end_points` (`GIVEN_MATCH_SCHEMA.ts`, `GAME_DRIVER.ts`,
   `startGameSession.ts`, whose `readMatchThen` now reads the plain state fields from one list to
   stay under the complexity limit, `tribesForThen.ts`); the driver's own "not yet" test
   (`createHarnessSetup.test.ts`) now uses `then` `records`, which no driver handles yet; the
   simulator's view check compares `winners` (`tools/simulator/findViewProblems.ts`). Reason: the
   scoring scenarios use them, and the view gained `winners`. Options: none.
-- Q87.23: "Settlement" in a tech is any of the tribe's own settlements; Permanent Home's
+- approved (2026-12-18): Q87.23: "Settlement" in a tech is any of the tribe's own settlements; Permanent Home's
   `use_ability` names the hex (`at`), which is Birth for that tribe until its turn passes, for
   foraging (the city's too) and hunting (no food hex then), kept as `settlementBirthHex` in the
   state and the view (within Q87.1's raised versions); Water Carrying needs a settlement;
@@ -216,36 +216,36 @@ Written by the helpers.
   unit's move but no tech free move, and the Easy going move goes first; "once you have
   village" needs a village (a city is not one). Options: hunting left alone; a city counting
   as a village. Shows up in item 10.1.
-- Item 10.1, protected files (WF-04): the game driver sends the step field `at` with
+- approved (2026-12-18): Item 10.1, protected files (WF-04): the game driver sends the step field `at` with
   `use_ability` (`tools/harness/clientMessageForStep.ts`). Reason: the Permanent Home scenarios
   use it. Options: none.
-- Q87.24: Home Culture's extra Opportunity comes once from every other tribe with the tech
+- approved (2026-12-18): Q87.24: Home Culture's extra Opportunity comes once from every other tribe with the tech
   whose settlement is on or next to the hex, and Free exhaustion makes it free too; "Every
   build" gives its Action to spend at once, also for an upgrade or a rebuild; Passage Rites
   counts the hex the unit attacked from (on or next to the home terrain). Options: the hex
   attacked; "Every build" raising the Action count. Shows up in item 10.2.
-- Q87.25: the view tells the screen which event spots apply to each hex (`eventSpots`) and
+- approved (2026-12-18): Q87.25: the view tells the screen which event spots apply to each hex (`eventSpots`) and
   where a forage needs Plenty's choice (`needsPlentyChoice`), and Permanent Home shows as its
   own ability kind (`settlement_hex`), within Q87.1's raised versions; building, upgrading,
   rebuilding, domesticating, conquest, Plenty's choice and Permanent Home are tested on the
   screen by component tests, not a browser test, since a fresh match cannot reach a build; the
   browser test covers an event's effect on the hexes. Options: the client working out the
   event rules itself; a test-only route to set a room's state. Shows up in item 11.1.
-- Item 11.1, protected files (WF-04): the simulator's view check builds the hexes' new fields
+- approved (2026-12-18): Item 11.1, protected files (WF-04): the simulator's view check builds the hexes' new fields
   `eventSpots` and `needsPlentyChoice` (`tools/simulator/findViewProblems.ts`). Reason: the
   view gained them. Options: none.
-- Q87.26: the tradition and spirit guidance tables (times, costs, prices) moved from
+- approved (2026-12-18): Q87.26: the tradition and spirit guidance tables (times, costs, prices) moved from
   `src/rules/` to `src/shared/` so the screen shows what the engine charges; a Traditions button
   opens a window with the home terrain, the traditions and the spirit guidances, offering Adopt
   and Receive during the player's own turn (payment is the server's check); the tribes list and
   the boards show end points; at the end, "The match is over" names the winner or the tied
   winners and every game control is gone. Options: the tables in the view; a separate end
   screen (phases 10, 12). Shows up in item 11.2.
-- Q87.27: the costs of building, rebuilding, domesticating, attacking and conquering and the
+- approved (2026-12-18): Q87.27: the costs of building, rebuilding, domesticating, attacking and conquering and the
   domestication extras moved from `src/rules/` to `src/shared/` so the bots offer only what they
   can pay for; the bots adopt traditions only below upkeep level 1 and keep 1 Influence for a
   card. Options: costs in the view; bots taking `cannot_pay` rejections. Shows up in item 12.
-- Item 12, protected files (WF-04): `tools/simulator/simulateMatch.ts` and `SimulatedMatch.ts`
+- approved (2026-12-18): Item 12, protected files (WF-04): `tools/simulator/simulateMatch.ts` and `SimulatedMatch.ts`
   (a match stops when `winners` is set; `hasEnded`), `findStateProblems.ts`,
   `findStepProblems.ts`, `MEASURED_INVARIANTS.ts` and the new `findSettlementProblems.ts`,
   `findScoringProblems.ts` and `settlementInvariantChecks.test.ts` (the invariants
@@ -254,13 +254,13 @@ Written by the helpers.
   `findTribeProblems.ts` and its test: the Health bound of `tracks-within-bounds` now counts
   Healthier life (`healthLimitOf`), which the bots now adopt (the bound was the tribe's base
   limit, and a seeded match failed on Health 9 of 9). Options: none.
-- Item 12.2, the planning bot (Q87.28): the simulator plays `chooseBotIntent`, which follows a
+- approved (2026-12-18): Item 12.2, the planning bot (Q87.28): the simulator plays `chooseBotIntent`, which follows a
   plan (feed the units, keep Health, work the Opportunity/Skill/Culture/Morale chain to
   Production, master card targets before ages, take the row card needing the fewest masterings,
   choose the options that need no mastering, spend experience on Production) most of the time
   and plays as the random bot otherwise. Options: weights only in the random bot (tried: no match
   ended). Shows up in the simulator and the harness report only.
-- Item 12.2, protected files (WF-04): `tools/simulator/buildSimulatedStep.ts` (plays
+- approved (2026-12-18): Item 12.2, protected files (WF-04): `tools/simulator/buildSimulatedStep.ts` (plays
   `chooseBotIntent`); `simulateMatch.ts`, `SimulationRun.ts`, `startSimulationRun.ts` and
   the new `findStepSaveProblems.ts`, `replayNewActions.ts`, `SavedReplay.ts` (after every
   accepted action the saved state is compared and only the new log entries are replayed onto
@@ -271,18 +271,18 @@ Written by the helpers.
   `simulateMatch.test.ts`. Reason: the full replay after every action made a match to the end
   quadratic in its length; the tally must show the new parts are played. Options: replay in
   full only every N actions (weaker between them).
-- Item 12.2, matches to the end (Q87.29): `npm run check` plays 1 seeded match from the dealt
+- approved (2026-12-18): Item 12.2, matches to the end (Q87.29): `npm run check` plays 1 seeded match from the dealt
   start to its end for each player count, `npm run harness:phase-end` 5 (15 in all, not the
   exit criterion's 300), every invariant checked after every step; a match stops after the
   budget's 400 rounds and is then a problem. Options: 300 matches split into about 15 commands
   of 8 minutes; matches without the per-step checks (the exit criterion asks for them).
   Shows up in the harness report and the phase's exit criterion.
-- Item 12.2, the bots (Q87.29): they plan 95 % of their steps (was 80 %), never forage a hex
+- approved (2026-12-18): Item 12.2, the bots (Q87.29): they plan 95 % of their steps (was 80 %), never forage a hex
   whose Food cost leaves their units unfed, forage any hex that gives Food or head for land still
   face down when no Food hex is known, and build, upgrade or rebuild when nothing is left to do
   with their cards. Options: other shares (80 % cut a turn short with a random end of turn).
   Shows up in the simulator only.
-- Item 12.2, protected files (WF-04): `tools/simulator/SIMULATION_COUNTS.ts`,
+- approved (2026-12-18): Item 12.2, protected files (WF-04): `tools/simulator/SIMULATION_COUNTS.ts`,
   `SimulationOptions.ts` (`maxRounds`), `SimulatedMatch.ts` (`roundsPlayed`),
   `simulateMatch.ts` (the round stop; no leak check in a run without checks), `runSimulation.ts`
   and the new `playMatchesToEnd.ts` (the budget `simulated-match-ends`, a problem for a match
@@ -291,41 +291,41 @@ Written by the helpers.
   only seats whose version moved compared), `simulateMatch.test.ts`, `cardTally.test.ts`
   (`maxRounds`). Reason: the item measures the budget, and the checks made a match to the end
   too slow. Options: none.
-- Finding F1 (Q88): a unit that has used its moves is refused with `no_move_left` before the hex
+- approved (2026-12-18): Finding F1 (Q88): a unit that has used its moves is refused with `no_move_left` before the hex
   it would move onto, scout onto or attack is checked (was: the hex first, so a move back across
   two Waterbody or Mountain hexes said `cannot_enter`). Written into U4.2, with 3 new scenarios.
   Options: keep the order and steer the browser test away from such hexes; accept either reason
   in the test. Shows up in the reason a player sees for a second move.
-- Finding F1, protected file (WF-04): `harness/required.yaml` gains the 3 new scenarios
+- approved (2026-12-18): Finding F1, protected file (WF-04): `harness/required.yaml` gains the 3 new scenarios
   (phase 07). Reason: every scenario is on the required list. Options: none.
-- Review R2 (Q89): an attack by a unit that has used its moves is refused with `no_move_left`
+- approved (2026-12-18): Review R2 (Q89): an attack by a unit that has used its moves is refused with `no_move_left`
   before the target is checked, also on a hex with no enemy (was `no_enemy_there` or
   `invalid_choice`). U4.2 already says "whichever hex"; 1 new scenario. Options: narrow U4.2 to
   hexes with an enemy. Shows up in the reason a player sees for a second attack.
-- Review R3 (Q89): the second domestication raises the Influence count from the next morning
+- approved (2026-12-18): Review R3 (Q89): the second domestication raises the Influence count from the next morning
   (TB4.5), not at once; replaces that part of Q87.16. HARNESS change: the scenario "Having both
   domestications raises the Influence count by 1 ..." now checks the count in the next morning;
   1 new scenario checks it is unchanged in the same turn. Options: write a domestication
   exception into TB4.5 and ST6.3. Shows up in the tribe's Influence count, settlement Strength
   and end points during that turn.
-- Review R2 and R3, protected file (WF-04): `harness/required.yaml` gains the 2 new scenarios
+- approved (2026-12-18): Review R2 and R3, protected file (WF-04): `harness/required.yaml` gains the 2 new scenarios
   (phase 07). Reason: every scenario is on the required list. Options: none.
-- Review R1 (Q90): the exit criterion now asks for 5 matches to the end per player count, as
+- approved (2026-12-18): Review R1 (Q90): the exit criterion now asks for 5 matches to the end per player count, as
   Q87.29 built, not 100; the 2-player seeds that run past 400 rounds (16 and 7 of seeds 1 to 30)
   are a known gap. Options: 300 matches split into about 15 commands; faster bots before the
   deploy. Shows up in the exit criteria and Known gaps.
-- Review R6 (Q90): the game screen offers domestication only once the tribe has unlocked it (the
+- approved (2026-12-18): Review R6 (Q90): the game screen offers domestication only once the tribe has unlocked it (the
   view's `unlocked`); offering it on a neighbouring hex without a range tech stays a known gap
   for phase 13, since the view does not carry the range and a view change raises
   `PROTOCOL_VERSION` (AR-10). Options: offer only the Human's own hex (hides a legal choice from
   a tribe with the range tech); add the range to the view now. Shows up on the game screen.
-- Finding F2 (Q91): the engine is right, the browser test assumed a map without event effects.
+- approved (2026-12-18): Finding F2 (Q91): the engine is right, the browser test assumed a map without event effects.
   `e2e/tribeBoards.spec.ts` now ends turns until the first player must choose a unit to lose
   (Easy going and Inhospitable hexes change how many turns that takes) and checks Health 6 of 8
   while the choice is shown, when TB3.3 sets it, since the events step after feeding can take 2
   more from a unit on an Inhospitable hex. Options: start new matches until no start hex lies
   on an event spot; a test-only seed hook. Shows up in the browser tests only.
-- Finding F3 (Q92): the start of a match is not broken; the player who accepts first sees it
+- approved (2026-12-18): Finding F3 (Q92): the start of a match is not broken; the player who accepts first sees it
   only at the waiting room's next refresh (3 seconds, Q41), which left 2 of the default 5
   seconds for the rest on a loaded runner. Browser tests now wait for Round 1 for the refresh
   interval plus 5 seconds (`e2e/expectMatchStarted.ts`). Options: a faster refresh after
