@@ -5,6 +5,7 @@ import { createStateFromGiven } from "../../src/rules/createStateFromGiven.ts";
 import { tribeViewOf } from "../../src/rules/tribeViewOf.ts";
 import { createRoomMatch } from "../../src/server/createRoomMatch.ts";
 import { handleRoomMessage } from "../../src/server/handleRoomMessage.ts";
+import type { GameState } from "../../src/rules/GameState.ts";
 import type { MapHex } from "../../src/rules/MapHex.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
@@ -53,6 +54,22 @@ function pendingForThen(choice: WaitingChoice | null): unknown {
   return choice === null ? "none" : { kind: choice.kind, by: choice.by };
 }
 
+function stateValuesForThen(state: GameState): Readonly<Record<string, unknown>> {
+  return {
+    round: state.round,
+    turn: state.turn,
+    pending: pendingForThen(state.waitingChoice),
+    deck_in_play: state.deckInPlay,
+    cards_taken: state.cardsTaken,
+    card_row: state.cardRow,
+    discards: state.discards,
+    events: state.events,
+    event_deck: state.eventDeck,
+    game_over: state.winners !== null,
+    winners: state.winners ?? [],
+  };
+}
+
 function readMatchThen(
   room: RoomMatch,
   views: ReadonlyMap<number, PlayerView>,
@@ -60,30 +77,21 @@ function readMatchThen(
   expected: unknown,
 ): unknown {
   switch (field) {
-    case "round":
-      return room.state.round;
-    case "turn":
-      return room.state.turn;
-    case "pending":
-      return pendingForThen(room.state.waitingChoice);
     case "tribes":
       return tribesForThen(room.state.tribes.map(tribeViewOf), expected);
     case "hexes":
       return hexesForThen(room.state.hexes, expected, mapHexForThen);
     case "view":
       return viewsForThen(views, expected);
-    case "deck_in_play":
-      return room.state.deckInPlay;
-    case "cards_taken":
-      return room.state.cardsTaken;
     case "decks":
       return decksForThen(room.state.decks, expected);
-    case "card_row":
-      return room.state.cardRow;
-    case "discards":
-      return room.state.discards;
-    default:
-      throw new Error(`the game driver does not handle then ${field} yet`);
+    default: {
+      const values = stateValuesForThen(room.state);
+      if (!(field in values)) {
+        throw new Error(`the game driver does not handle then ${field} yet`);
+      }
+      return values[field];
+    }
   }
 }
 

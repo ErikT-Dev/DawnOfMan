@@ -544,3 +544,55 @@
     - { action: hunt, at: "0,0" }
   then:
     rejected: unit_tapped
+
+- name: A Warrior that has moved is told it has no move left when it attacks across two Waterbody hexes
+  covers: [U4.2, C2.1, M4.3]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "-1,1", hex: 15 }
+      - { at: "-2,1", hex: 17 }
+      - { at: "6,0", hex: 20 }
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        strength: 2
+        action: 3
+        resources: { Opportunity: 1, Skill: 1, Morale: 1 }
+      "2":
+        units:
+          - { kind: Human, at: "-2,1" }
+          - { kind: Human, at: "6,0" }
+        strength: 0
+  when:
+    - { action: move, from: "0,0", to: "-1,1" }
+    - { action: attack, from: "-1,1", to: "-2,1" }
+  then:
+    rejected: no_move_left
+
+- name: A Warrior that has moved is told it has no move left when it attacks a hex with no enemy
+  covers: [U4.2, C2.1]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,1", hex: 15 }
+      - { at: "6,0", hex: 20 }
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "0,0" }
+        strength: 2
+        action: 3
+        resources: { Opportunity: 1, Skill: 1, Morale: 1 }
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+        strength: 0
+  when:
+    - { action: move, from: "0,0", to: "-1,1" }
+    - { action: attack, from: "-1,1", to: "0,0" }
+  then:
+    rejected: no_move_left

@@ -10,13 +10,14 @@ function faceDownHexesShown(message: ServerMessage, hidden: HiddenFromSeat): Rea
   if (message.type !== "view") {
     return [];
   }
-  const faceDown = hidden.state.hexes.filter((hex) => !hex.isFaceUp);
+  const faceDown = new Set(hidden.state.hexes.filter((hex) => !hex.isFaceUp).map(({ at }) => at));
   const places = message.view.hexes.map(({ at }) => at);
-  const isListedByPlace =
-    JSON.stringify(places) === JSON.stringify([...places].sort(comparePlaces));
+  const isListedByPlace = places.every(
+    (at, index) => index === 0 || comparePlaces(places[index - 1] ?? at, at) <= 0,
+  );
   const fieldsShown = message.view.hexes.flatMap((shown) => {
     const shownFields = Object.keys(shown).filter((field) => field !== "kind" && field !== "at");
-    return faceDown.some((hex) => hex.at === shown.at) && shownFields.length > 0
+    return faceDown.has(shown.at) && shownFields.length > 0
       ? [`the ${shownFields.join(" and ")} of the face-down hex ${shown.at}`]
       : [];
   });
@@ -33,9 +34,12 @@ function orderStartTexts(cards: ReadonlyArray<number | string>): ReadonlyArray<s
   return [`${start},`, `${start}]`];
 }
 
-function deckCardsShown(message: ServerMessage, hidden: HiddenFromSeat): ReadonlyArray<string> {
+function deckCardsShown(
+  message: ServerMessage,
+  text: string,
+  hidden: HiddenFromSeat,
+): ReadonlyArray<string> {
   const { state } = hidden;
-  const text = JSON.stringify(message);
   const orders = [...state.decks, state.eventDeck].filter((deck) =>
     orderStartTexts(deck).some((start) => text.includes(start)),
   );
@@ -43,6 +47,7 @@ function deckCardsShown(message: ServerMessage, hidden: HiddenFromSeat): Readonl
     return orders.map(() => "a deck's order");
   }
   const { view } = message;
+  const deckCards = new Set(state.decks.flat());
   const shownCards = [
     ...view.cardRow,
     ...view.discards,
@@ -51,7 +56,7 @@ function deckCardsShown(message: ServerMessage, hidden: HiddenFromSeat): Readonl
   return [
     ...orders.map(() => "a deck's order"),
     ...shownCards
-      .filter((card) => state.decks.some((deck) => deck.includes(card)))
+      .filter((card) => deckCards.has(card))
       .map((card) => `the deck card ${String(card)}`),
   ];
 }
@@ -67,7 +72,7 @@ export function findLeaks(
       .filter((token) => text.includes(token))
       .map(() => "another player's token"),
     ...faceDownHexesShown(message, hidden),
-    ...deckCardsShown(message, hidden),
+    ...deckCardsShown(message, text, hidden),
   ];
   return leaks.map((leak) => ({
     id: ID,

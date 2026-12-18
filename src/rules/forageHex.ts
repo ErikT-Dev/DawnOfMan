@@ -14,7 +14,10 @@ export function forageHex(state: GameState, action: ForageAction): Result<GameSt
   if (found.value.unit.kind === "Warrior") {
     return { ok: false, error: "no_such_unit" };
   }
-  const foraged = forageHexForTribe(state, action.by, action.at, action.makeRoom);
+  if (found.value.tribe.settlements.some(({ level, at }) => level === "city" && at === action.at)) {
+    return { ok: false, error: "cannot_forage" };
+  }
+  const foraged = forageHexForTribe(state, action.by, action.at, action);
   if (!foraged.ok) {
     return foraged;
   }

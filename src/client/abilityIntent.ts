@@ -31,6 +31,14 @@ export function abilityIntent(
       return { type: "use_ability", tech: ability.tech, ...room };
     case "purchase":
       return { type: "pay", tech: ability.tech };
+    case "settlement_hex": {
+      const settlement = tribe.settlements.find((candidate) => candidate.at === picked);
+      return {
+        type: "use_ability",
+        tech: ability.tech,
+        ...(settlement === undefined ? {} : { at: settlement.at }),
+      };
+    }
     case "later_choice":
       return { type: "choose_later", tech: ability.tech, choice: picked ?? "" };
   }

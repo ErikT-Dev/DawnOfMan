@@ -25,6 +25,8 @@ function isOpen(ability: AbilityView, options: ReadonlyArray<string>): boolean {
     case "tap":
     case "later_choice":
       return options.length > 0;
+    case "settlement_hex":
+      return ability.usesLeft > 0 && options.length > 0;
   }
 }
 

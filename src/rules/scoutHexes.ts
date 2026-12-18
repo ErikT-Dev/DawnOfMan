@@ -113,15 +113,15 @@ function findScoutRejection(
   tribe: Tribe,
   unit: Unit,
 ): ReasonCode | undefined {
+  if (unit.movesUsed >= MOVES_PER_TURN[unit.kind]) {
+    return "no_move_left";
+  }
   const moveToRejection =
     scout.moveTo === undefined
       ? undefined
       : findMoveToRejection(revealed, scout, tribe, scout.moveTo);
   if (moveToRejection !== undefined) {
     return moveToRejection;
-  }
-  if (unit.movesUsed >= MOVES_PER_TURN[unit.kind]) {
-    return "no_move_left";
   }
   return canPay(tribe) ? undefined : "cannot_pay";
 }

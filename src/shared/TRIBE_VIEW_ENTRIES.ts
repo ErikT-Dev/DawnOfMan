@@ -1,5 +1,6 @@
 import * as v from "valibot";
 import { ABILITY_VIEW_SCHEMA } from "./ABILITY_VIEW_SCHEMA";
+import { DOMESTICATIONS } from "./DOMESTICATIONS";
 import { EXPERIENCE_BOXES } from "./EXPERIENCE_BOXES";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "./LAND_TYPES";
@@ -7,6 +8,9 @@ import { LOCKED_PARTS } from "./LOCKED_PARTS";
 import { MASTER_TARGET_SCHEMA } from "./MASTER_TARGET_SCHEMA";
 import { RESOURCES } from "./RESOURCES";
 import { SEATS } from "./SEATS";
+import { SETTLEMENT_LEVELS } from "./SETTLEMENT_LEVELS";
+import { TRADITIONS_SCHEMA } from "./TRADITIONS_SCHEMA";
+import { SPIRIT_GUIDANCES } from "./SPIRIT_GUIDANCES";
 import { UNIT_KINDS } from "./UNIT_KINDS";
 
 const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
@@ -58,8 +62,14 @@ export const TRIBE_VIEW_ENTRIES = {
   craft: COUNT_SCHEMA,
   exhaustionCounters: COUNT_SCHEMA,
   victoryPoints: COUNT_SCHEMA,
+  endPoints: COUNT_SCHEMA,
   age: COUNT_SCHEMA,
   homeTerrain: v.nullable(v.picklist(LAND_TYPES)),
+  settlements: v.array(v.object({ level: v.picklist(SETTLEMENT_LEVELS), at: HEX_KEY_SCHEMA })),
+  lostSettlements: v.array(v.picklist(SETTLEMENT_LEVELS)),
+  domesticated: v.array(v.picklist(DOMESTICATIONS)),
+  traditions: TRADITIONS_SCHEMA,
+  spiritGuidance: v.array(v.picklist(SPIRIT_GUIDANCES)),
   cards: v.array(HELD_CARD_SCHEMA),
   complete: v.array(HELD_CARD_SCHEMA),
   masteredAges: v.array(COUNT_SCHEMA),
@@ -67,6 +77,8 @@ export const TRIBE_VIEW_ENTRIES = {
   unlocked: v.array(v.picklist(LOCKED_PARTS)),
   tradedWith: v.array(v.picklist(SEATS)),
   abilitiesUsed: v.array(v.string()),
+  isEasyGoingMoveUsed: v.boolean(),
+  settlementBirthHex: v.nullable(HEX_KEY_SCHEMA),
   purchases: v.array(v.string()),
   abilities: v.array(ABILITY_VIEW_SCHEMA),
   tradeResources: v.array(v.picklist(RESOURCES)),

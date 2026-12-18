@@ -1,16 +1,22 @@
 import { applyHealthAtZero } from "./applyHealthAtZero";
+import { drawEventCards } from "./drawEventCards";
 import { eventGainsOf } from "./eventGainsOf";
+import { forageCityHex } from "./forageCityHex";
+import { gainFoodOnEasyGoingHexes } from "./gainFoodOnEasyGoingHexes";
+import { gainVillageCraft } from "./gainVillageCraft";
 import { gainWhatFits } from "./gainWhatFits";
-import type { MapHex } from "./MapHex";
+import { loseHealthOnInhospitableHexes } from "./loseHealthOnInhospitableHexes";
 import { pastTenseGainsOf } from "./pastTenseGainsOf";
 import { beginMorning } from "./beginMorning";
 import type { EndOfTurnStep } from "./EndOfTurnStep";
-import { FOOD_PER_UNIT } from "./FOOD_PER_UNIT";
+import { FOOD_PER_UNIT } from "../shared/FOOD_PER_UNIT";
 import type { GameState } from "./GameState";
 import { payFood } from "./payFood";
 import { payUpkeepPayment } from "./payUpkeepPayment";
+import { seasonOf } from "./seasonOf";
 import type { Tribe } from "./Tribe";
 import { upkeepStepsOf } from "./upkeepStepsOf";
+import { winnersOf } from "./winnersOf";
 
 function fedTribe(tribe: Tribe): Tribe {
   const cost = tribe.units.length * FOOD_PER_UNIT;
@@ -21,11 +27,13 @@ function fedTribe(tribe: Tribe): Tribe {
 function runEndOfTurnStep(
   tribe: Tribe,
   step: Exclude<EndOfTurnStep, "upkeep">,
-  hexes: ReadonlyArray<MapHex>,
+  state: GameState,
 ): Tribe {
   switch (step) {
     case "city_and_past_tense":
-      return gainWhatFits(tribe, pastTenseGainsOf(tribe, hexes));
+      return gainVillageCraft(
+        gainWhatFits(forageCityHex(tribe, state), pastTenseGainsOf(tribe, state.hexes)),
+      );
     case "upkeep_Food":
       return payUpkeepPayment(tribe, "Food");
     case "upkeep_Culture":
@@ -36,6 +44,8 @@ function runEndOfTurnStep(
       return { ...tribe, units: tribe.units.map((unit) => ({ ...unit, isTapped: false })) };
     case "feeding":
       return fedTribe(tribe);
+    case "events":
+      return gainFoodOnEasyGoingHexes(loseHealthOnInhospitableHexes(tribe, state), state);
     case "unspent_influence":
       return { ...tribe, unspentInfluence: tribe.influence };
   }
@@ -49,6 +59,11 @@ function tribeOnTurn(state: GameState): Tribe {
   return tribe;
 }
 
+function isLastDeckEmpty(state: GameState): boolean {
+  const lastAge = state.decks.length - 1;
+  return state.deckInPlay === lastAge && (state.decks[lastAge] ?? []).length === 0;
+}
+
 function passTurn(state: GameState): GameState {
   const index = state.tribes.findIndex((tribe) => tribe.seat === state.turn);
   const next = state.tribes[index + 1];
@@ -56,15 +71,32 @@ function passTurn(state: GameState): GameState {
   if (nextTribe === undefined) {
     throw new Error("a match has no tribes");
   }
-  return beginMorning({
+  const round = next === undefined ? state.round + 1 : state.round;
+  const isWinterStarting = round !== state.round && seasonOf(round) === "winter";
+  const turnPassed = {
     ...state,
     tribes: state.tribes.map((tribe) =>
-      tribe.seat === state.turn ? { ...tribe, tradedWith: [], abilitiesUsed: [], turnMoves: [], turnHunts: 0, freeMovesUsed: 0 } : tribe,
+      tribe.seat === state.turn
+        ? {
+            ...tribe,
+            tradedWith: [],
+            abilitiesUsed: [],
+            turnMoves: [],
+            turnHunts: 0,
+            freeMovesUsed: 0,
+            isEasyGoingMoveUsed: false,
+            settlementBirthHex: null,
+          }
+        : tribe,
     ),
     hexes: state.hexes.map((hex) => (hex.isRecovered ? { ...hex, isRecovered: false } : hex)),
-    round: next === undefined ? state.round + 1 : state.round,
+    round,
     turn: nextTribe.seat,
-  });
+  };
+  if (round !== state.round && isLastDeckEmpty(state)) {
+    return { ...turnPassed, round: state.round, turn: state.turn, winners: winnersOf(state.tribes) };
+  }
+  return beginMorning(isWinterStarting ? drawEventCards(turnPassed) : turnPassed);
 }
 
 export function continueEndOfTurn(
@@ -79,7 +111,7 @@ export function continueEndOfTurn(
     return continueEndOfTurn(state, [...upkeepStepsOf(tribeOnTurn(state)), ...stepsLeft]);
   }
   const tribes = state.tribes.map((tribe) =>
-    tribe.seat === state.turn ? runEndOfTurnStep(tribe, step, state.hexes) : tribe,
+    tribe.seat === state.turn ? runEndOfTurnStep(tribe, step, state) : tribe,
   );
   const checked = applyHealthAtZero({ ...state, tribes }, state.turn);
   return checked.waitingChoice === null

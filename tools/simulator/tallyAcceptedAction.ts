@@ -1,7 +1,7 @@
 import type { GameAction } from "../../src/rules/GameAction.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
 import type { HexKey } from "../../src/shared/HexKey.ts";
-import type { CombatTally } from "./CombatTally.ts";
+import type { ActionTally } from "./ActionTally.ts";
 
 type StepStates = {
   readonly before: GameState;
@@ -15,12 +15,18 @@ function hasAttackedUnitEscaped({ before, after }: StepStates, at: HexKey): bool
 }
 
 export function tallyAcceptedAction(
-  tally: CombatTally,
+  tally: ActionTally,
   action: GameAction,
   states: StepStates,
-): CombatTally {
+): ActionTally {
   if (action.type === "trade") {
     return { ...tally, trades: tally.trades + 1 };
+  }
+  if (action.type === "build") {
+    return { ...tally, settlementsBuilt: tally.settlementsBuilt + 1 };
+  }
+  if (action.type === "adopt_tradition") {
+    return { ...tally, traditionsAdopted: tally.traditionsAdopted + 1 };
   }
   if (action.type !== "attack") {
     return tally;

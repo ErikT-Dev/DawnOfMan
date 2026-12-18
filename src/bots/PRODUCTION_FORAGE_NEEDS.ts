@@ -1,0 +1,1 @@
+export const PRODUCTION_FORAGE_NEEDS = 2;

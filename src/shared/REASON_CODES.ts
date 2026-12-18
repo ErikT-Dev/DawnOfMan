@@ -40,4 +40,7 @@ export const REASON_CODES = [
   "holding_places_full",
   "tech_not_held",
   "nothing_to_master",
+  "cannot_build_here",
+  "piece_in_use",
+  "game_over",
 ] as const;

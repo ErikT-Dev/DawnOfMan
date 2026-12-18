@@ -1,3 +1,4 @@
+import { TRADITIONS } from "../shared/TRADITIONS";
 import type { TribeView } from "../shared/TribeView";
 import { UPGRADE_KINDS } from "../shared/UPGRADE_KINDS";
 import { UPKEEP_PAYMENTS } from "../shared/UPKEEP_PAYMENTS";
@@ -26,9 +27,20 @@ function upgradesText(tribe: TribeView): string {
   return listOrNone(parts, "None");
 }
 
+function traditionsText(tribe: TribeView): string {
+  const parts = TRADITIONS.filter((tradition) => tribe.traditions[tradition] > 0).map(
+    (tradition) =>
+      tribe.traditions[tradition] === 1
+        ? tradition
+        : `${tradition} ${String(tribe.traditions[tradition])} times`,
+  );
+  return listOrNone(parts, "None");
+}
+
 export function tribeBoardRows(tribe: TribeView): ReadonlyArray<BoardRow> {
   return [
     ["Victory points", String(tribe.victoryPoints)],
+    ["End points", String(tribe.endPoints)],
     ["Food", ofLimit(tribe.food, tribe.foodLimit)],
     ["Health", ofLimit(tribe.health, tribe.healthLimit)],
     ["Action", ofLimit(tribe.action, tribe.actionCount)],
@@ -48,5 +60,7 @@ export function tribeBoardRows(tribe: TribeView): ReadonlyArray<BoardRow> {
     ["Holding places", `${String(tribe.cards.length)} of ${String(tribe.holdingPlaces)} used`],
     ["Home terrain", tribe.homeTerrain ?? "Not chosen"],
     ["Unlocked", listOrNone(tribe.unlocked, "Nothing yet")],
+    ["Traditions", traditionsText(tribe)],
+    ["Spirit guidance", listOrNone(tribe.spiritGuidance, "None")],
   ];
 }

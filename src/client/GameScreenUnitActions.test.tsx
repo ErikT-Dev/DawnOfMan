@@ -26,6 +26,8 @@ function faceUpHex(at: HexKey, hex: number, land: FaceUpHexView["land"]): FaceUp
     effect: { Skill: 2, Health: -1 },
     exhaustedBy: null,
     isRecovered: false,
+    eventSpots: [],
+    needsPlentyChoice: false,
   };
 }
 

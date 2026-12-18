@@ -1,4 +1,5 @@
 import { fullResourcePool } from "./fullResourcePool";
+import { fullTraditionCounts } from "./fullTraditionCounts";
 import type { Tribe } from "./Tribe";
 
 export const TRIBE_START: Omit<Tribe, "seat" | "units" | "actionCount" | "action"> = {
@@ -25,11 +26,18 @@ export const TRIBE_START: Omit<Tribe, "seat" | "units" | "actionCount" | "action
   victoryPoints: 0,
   age: 0,
   homeTerrain: null,
+  settlements: [],
+  lostSettlements: [],
+  domesticated: [],
+  traditions: fullTraditionCounts({}),
+  spiritGuidance: [],
   cards: [],
   complete: [],
   masteredAges: [],
   unlocked: [],
   tradedWith: [],
   abilitiesUsed: [],
+  isEasyGoingMoveUsed: false,
+  settlementBirthHex: null,
   purchases: [],
 };

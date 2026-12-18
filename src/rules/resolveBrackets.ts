@@ -6,16 +6,13 @@ function bracketText(before: string, inBrackets: string): string {
 }
 
 export function resolveBrackets(texts: ReadonlyArray<string>): ReadonlyArray<string> {
-  return texts.reduce<{ readonly seen: ReadonlyArray<string>; readonly resolved: ReadonlyArray<string> }>(
-    ({ seen, resolved }, text) => {
-      const [, before, inBrackets] = BRACKETED.exec(text) ?? [];
-      if (before === undefined || inBrackets === undefined) {
-        return { seen, resolved: [...resolved, text] };
-      }
-      return seen.includes(before)
-        ? { seen, resolved: [...resolved, bracketText(before, inBrackets)] }
-        : { seen: [...seen, before], resolved: [...resolved, before] };
-    },
-    { seen: [], resolved: [] },
-  ).resolved;
+  const splits = texts.map((text) => BRACKETED.exec(text) ?? []);
+  return texts.map((text, index) => {
+    const [, before, inBrackets] = splits[index] ?? [];
+    if (before === undefined || inBrackets === undefined) {
+      return text;
+    }
+    const isSeen = splits.slice(0, index).some(([, earlier]) => earlier === before);
+    return isSeen ? bracketText(before, inBrackets) : before;
+  });
 }

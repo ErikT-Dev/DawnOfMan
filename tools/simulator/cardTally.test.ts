@@ -103,6 +103,7 @@ describe("the simulator's count of cards, techs and ages", () => {
       players: 2,
       start: "dealt",
       maxSteps: 0,
+      maxRounds: Number.POSITIVE_INFINITY,
       acceptedActions: Number.POSITIVE_INFINITY,
       hostileShare: 0,
       shouldCheckInvariants: true,

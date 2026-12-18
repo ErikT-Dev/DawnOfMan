@@ -1,5 +1,6 @@
 import { isRecord } from "../../kit/tools/harness-check/isRecord.ts";
 import type { ResourcePool } from "../../src/shared/ResourcePool.ts";
+import type { TraditionCounts } from "../../src/shared/TraditionCounts.ts";
 import type { TribeView } from "../../src/shared/TribeView.ts";
 import type { Upgrades } from "../../src/shared/Upgrades.ts";
 
@@ -15,7 +16,7 @@ function unitsForThen(tribe: TribeView, expected: unknown): ReadonlyArray<unknow
 }
 
 function countsAboveZero(
-  counts: ResourcePool | Upgrades,
+  counts: ResourcePool | Upgrades | TraditionCounts,
 ): Readonly<Record<string, number>> {
   return Object.fromEntries(Object.entries(counts).filter(([, count]) => count > 0));
 }
@@ -39,6 +40,7 @@ function tribeValuesForThen(tribe: TribeView): Readonly<Record<string, unknown>>
     marked_boxes: tribe.markedBoxes,
     craft: tribe.craft,
     victory_points: tribe.victoryPoints,
+    end_points: tribe.endPoints,
     age: tribe.age,
     cards: tribe.cards,
     complete: tribe.complete.map(({ card }) => card),
@@ -47,6 +49,12 @@ function tribeValuesForThen(tribe: TribeView): Readonly<Record<string, unknown>>
     unlocked: tribe.unlocked,
     upgrades: countsAboveZero(tribe.upgrades),
     traded_with: tribe.tradedWith,
+    settlements: tribe.settlements,
+    lost_settlements: tribe.lostSettlements,
+    domesticated: tribe.domesticated,
+    traditions: countsAboveZero(tribe.traditions),
+    home_terrain: tribe.homeTerrain,
+    spirit_guidance: tribe.spiritGuidance,
   };
 }
 

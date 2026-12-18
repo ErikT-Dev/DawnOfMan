@@ -3,6 +3,7 @@ import { CARD_ROW_SIZE } from "./CARD_ROW_SIZE";
 import type { DealtCards } from "./DealtCards";
 import { DISCOVERY_DECKS } from "../shared/DISCOVERY_DECKS";
 import { EVENT_SPOTS } from "./EVENT_SPOTS";
+import { nextSeedOf } from "./nextSeedOf";
 import type { Rng } from "./Rng";
 import { shuffled } from "./shuffled";
 
@@ -26,5 +27,7 @@ export function dealCards(rng: Rng): DealtCards {
     cardsTaken: 0,
     events: eventCards.slice(0, EVENT_SPOTS),
     eventDeck: eventCards.slice(EVENT_SPOTS),
+    eventDiscards: [],
+    eventShuffleSeed: nextSeedOf(rng),
   };
 }

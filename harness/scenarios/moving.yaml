@@ -46,6 +46,20 @@
       "1":
         action: 1
 
+- name: A Human that has moved is told it has no move left, even towards a hex it cannot enter
+  covers: [U4.2, M4.1]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: move, from: "0,0", to: "1,0" }
+    - { action: move, from: "1,0", to: "1,-1" }
+  then:
+    rejected: no_move_left
+    tribes:
+      "1":
+        action: 1
+
 - name: A Leader moves twice a turn, paying for each move
   covers: [U4.2, U1.3]
   given:

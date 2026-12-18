@@ -16,6 +16,8 @@ export function abilityOptionsOf(
         .map((unit) => unit.at);
     case "later_choice":
       return view.gatheringOptions;
+    case "settlement_hex":
+      return tribe.settlements.map((settlement) => settlement.at);
     case "draw":
     case "purchase":
       return [];

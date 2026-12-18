@@ -1,15 +1,22 @@
 import { apply } from "../rules/apply";
 import type { ActionId } from "../shared/ActionId";
 import type { ActionMessage } from "../shared/ActionMessage";
+import type { AtOnlyIntentType } from "../shared/AtOnlyIntentType";
 import type { CardIntentType } from "../shared/CardIntentType";
+import type { ConquestChoice } from "../shared/ConquestChoice";
 import type { GameIntent } from "../shared/GameIntent";
 import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
 import { isCardIntent } from "../shared/isCardIntent";
+import { isSettlementIntent } from "../shared/isSettlementIntent";
+import { isTraditionIntent } from "../shared/isTraditionIntent";
 import { isTypeOnlyIntent } from "../shared/isTypeOnlyIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Resource } from "../shared/Resource";
 import type { Seat } from "../shared/Seat";
+import type { SettlementIntentType } from "../shared/SettlementIntentType";
+import type { TraditionIntentType } from "../shared/TraditionIntentType";
 import type { ServerMessage } from "../shared/ServerMessage";
+import type { TypeOnlyIntentType } from "../shared/TypeOnlyIntentType";
 import { acceptAction } from "./acceptAction";
 import { acceptedMessage } from "./acceptedMessage";
 import { rejectedMessage } from "./rejectedMessage";
@@ -32,6 +39,16 @@ function earlierReply(room: RoomMatch, seat: Seat, actionId: ActionId): ServerMe
 
 function madeRoomWith(makeRoom: Resource | undefined): { readonly makeRoom?: Resource } {
   return makeRoom === undefined ? {} : { makeRoom };
+}
+
+function conqueredWith(settlement: ConquestChoice | undefined): {
+  readonly settlement?: ConquestChoice;
+} {
+  return settlement === undefined ? {} : { settlement };
+}
+
+function chosenWith(choice: string | undefined): { readonly choice?: string } {
+  return choice === undefined ? {} : { choice };
 }
 
 function takenResourcesWith(resources: ReadonlyArray<Resource> | undefined): {
@@ -60,7 +77,8 @@ function cardIntentOf(
         type: "use_ability",
         tech: message.tech,
         ...(message.unit === undefined ? {} : { unit: message.unit }),
-        ...(message.choice === undefined ? {} : { choice: message.choice }),
+        ...(message.at === undefined ? {} : { at: message.at }),
+        ...chosenWith(message.choice),
         ...madeRoomWith(message.makeRoom),
       };
     case "pay":
@@ -70,7 +88,56 @@ function cardIntentOf(
   }
 }
 
-function intentOf(message: ActionMessage): GameIntent {
+function settlementIntentOf(
+  message: Extract<ActionMessage, { readonly type: SettlementIntentType }>,
+): GameIntent {
+  switch (message.type) {
+    case "build":
+    case "upgrade":
+      return { type: message.type, at: message.at, helper: message.helper };
+    case "rebuild":
+      return { type: "rebuild", at: message.at, helper: message.helper, level: message.level };
+    case "domesticate":
+      return { type: "domesticate", kind: message.kind, unit: message.unit, at: message.at };
+  }
+}
+
+function traditionIntentOf(
+  message: Extract<ActionMessage, { readonly type: TraditionIntentType }>,
+): GameIntent {
+  if (message.type === "receive_spirit_guidance") {
+    return { type: "receive_spirit_guidance", number: message.number };
+  }
+  return {
+    type: "adopt_tradition",
+    tradition: message.tradition,
+    ...(message.at === undefined ? {} : { at: message.at }),
+  };
+}
+
+type GroupedMessage = Extract<
+  ActionMessage,
+  {
+    readonly type:
+      | AtOnlyIntentType
+      | TypeOnlyIntentType
+      | CardIntentType
+      | SettlementIntentType
+      | TraditionIntentType;
+  }
+>;
+
+function isGroupedMessage(message: ActionMessage): message is GroupedMessage {
+  return (
+    isAtOnlyIntent(message) ||
+    isTypeOnlyIntent(message) ||
+    isCardIntent(message) ||
+    isSettlementIntent(message) ||
+    isTraditionIntent(message)
+  );
+}
+
+function groupedIntentOf(message: GroupedMessage): GameIntent {
   if (isAtOnlyIntent(message)) {
     return { type: message.type, at: message.at };
   }
@@ -79,6 +146,16 @@ function intentOf(message: ActionMessage): GameIntent {
   }
   if (isCardIntent(message)) {
     return cardIntentOf(message);
+  }
+  if (isTraditionIntent(message)) {
+    return traditionIntentOf(message);
+  }
+  return settlementIntentOf(message);
+}
+
+function intentOf(message: ActionMessage): GameIntent {
+  if (isGroupedMessage(message)) {
+    return groupedIntentOf(message);
   }
   switch (message.type) {
     case "move":
@@ -98,6 +175,8 @@ function intentOf(message: ActionMessage): GameIntent {
         from: message.from,
         to: message.to,
         ...madeRoomWith(message.makeRoom),
+        ...conqueredWith(message.settlement),
+        ...chosenWith(message.choice),
       };
     case "trade":
       return {
@@ -112,6 +191,7 @@ function intentOf(message: ActionMessage): GameIntent {
         type: "forage",
         at: message.at,
         ...madeRoomWith(message.makeRoom),
+        ...chosenWith(message.choice),
       };
     case "spend_experience":
       return {

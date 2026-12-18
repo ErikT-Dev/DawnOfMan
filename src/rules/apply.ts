@@ -2,17 +2,24 @@ import type { AtOnlyIntentType } from "../shared/AtOnlyIntentType";
 import type { CardIntentType } from "../shared/CardIntentType";
 import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
 import { isCardIntent } from "../shared/isCardIntent";
+import { isSettlementIntent } from "../shared/isSettlementIntent";
+import { isTraditionIntent } from "../shared/isTraditionIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
+import type { SettlementIntentType } from "../shared/SettlementIntentType";
+import type { TraditionIntentType } from "../shared/TraditionIntentType";
 import type { WaitingChoice } from "../shared/WaitingChoice";
+import { adoptTradition } from "./adoptTradition";
 import { answerEscape } from "./answerEscape";
 import { answerLoseUnit } from "./answerLoseUnit";
 import { answerMakeRoom } from "./answerMakeRoom";
 import { attackUnit } from "./attackUnit";
+import { buildSettlement } from "./buildSettlement";
 import { chooseLater } from "./chooseLater";
 import { clearMarks } from "./clearMarks";
 import { createHuman } from "./createHuman";
 import { discoverTechs } from "./discoverTechs";
+import { domesticate } from "./domesticate";
 import { endTurn } from "./endTurn";
 import { exhaustHex } from "./exhaustHex";
 import type { GameAction } from "./GameAction";
@@ -22,6 +29,7 @@ import { huntOnHex } from "./huntOnHex";
 import { masterTarget } from "./masterTarget";
 import { moveUnit } from "./moveUnit";
 import { payForTech } from "./payForTech";
+import { receiveSpiritGuidance } from "./receiveSpiritGuidance";
 import { recoverHex } from "./recoverHex";
 import { scoutHexes } from "./scoutHexes";
 import { shareUnlockedPartsOfMeetingTribes } from "./shareUnlockedPartsOfMeetingTribes";
@@ -116,12 +124,40 @@ function applyCardAction(
   return applied.ok ? { ok: true, value: withStrengthOfNewTechs(state, applied.value) } : applied;
 }
 
-function applyAction(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
+type GroupedAction = Extract<
+  GameAction,
+  {
+    readonly type: AtOnlyIntentType | CardIntentType | SettlementIntentType | TraditionIntentType;
+  }
+>;
+
+function isGroupedAction(action: GameAction): action is GroupedAction {
+  return (
+    isAtOnlyIntent(action) ||
+    isCardIntent(action) ||
+    isSettlementIntent(action) ||
+    isTraditionIntent(action)
+  );
+}
+
+function applyGroupedAction(state: GameState, action: GroupedAction): Result<GameState, ReasonCode> {
   if (isAtOnlyIntent(action)) {
     return applyAtOnlyAction(state, action);
   }
   if (isCardIntent(action)) {
     return applyCardAction(state, action);
+  }
+  if (isTraditionIntent(action)) {
+    return action.type === "adopt_tradition"
+      ? adoptTradition(state, action)
+      : receiveSpiritGuidance(state, action);
+  }
+  return action.type === "domesticate" ? domesticate(state, action) : buildSettlement(state, action);
+}
+
+function applyAction(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
+  if (isGroupedAction(action)) {
+    return applyGroupedAction(state, action);
   }
   if (isChoiceAnswer(action)) {
     return { ok: false, error: "invalid_choice" };
@@ -163,6 +199,9 @@ function applyActionOrAnswer(state: GameState, action: GameAction): Result<GameS
 }
 
 export function apply(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
+  if (state.winners !== null) {
+    return { ok: false, error: "game_over" };
+  }
   const applied = applyActionOrAnswer(state, action);
   return applied.ok
     ? { ok: true, value: shareUnlockedPartsOfMeetingTribes(applied.value) }

@@ -1,3 +1,4 @@
+import type { EventCard } from "../shared/EventCard";
 import type { HexView } from "../shared/HexView";
 import { axialOf } from "./axialOf";
 import type { GameState } from "./GameState";
@@ -7,13 +8,16 @@ import { seasonOf } from "./seasonOf";
 import type { SharedView } from "./SharedView";
 import { tribeViewOf } from "./tribeViewOf";
 
-function hexViewsInPlaceOrder(hexes: ReadonlyArray<MapHex>): ReadonlyArray<HexView> {
+function hexViewsInPlaceOrder(
+  hexes: ReadonlyArray<MapHex>,
+  events: ReadonlyArray<EventCard>,
+): ReadonlyArray<HexView> {
   return hexes
     .map((hex) => ({ hex, axial: axialOf(hex.at) }))
     .sort(({ axial: [firstQ, firstR] }, { axial: [secondQ, secondR] }) =>
       firstQ === secondQ ? firstR - secondR : firstQ - secondQ,
     )
-    .map(({ hex }) => hexViewOf(hex));
+    .map(({ hex }) => hexViewOf(hex, events));
 }
 
 export function sharedViewOf(state: GameState): SharedView {
@@ -21,7 +25,7 @@ export function sharedViewOf(state: GameState): SharedView {
     round: state.round,
     season: seasonOf(state.round),
     turn: state.turn,
-    hexes: hexViewsInPlaceOrder(state.hexes),
+    hexes: hexViewsInPlaceOrder(state.hexes, state.events),
     tribes: state.tribes.map(tribeViewOf),
     deckInPlay: state.deckInPlay,
     cardsTaken: state.cardsTaken,
@@ -30,5 +34,6 @@ export function sharedViewOf(state: GameState): SharedView {
     decksLeft: state.decks.map((deck) => deck.length),
     events: [...state.events],
     eventDeckLeft: state.eventDeck.length,
+    winners: state.winners === null ? null : [...state.winners],
   };
 }

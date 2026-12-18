@@ -28,6 +28,7 @@ function buttonText(ability: AbilityView): string {
     case "ability":
     case "tap":
     case "draw":
+    case "settlement_hex":
       return `Use ${ability.tech}`;
   }
 }
@@ -42,8 +43,8 @@ export function AbilityControl({
 }: Props): ReactElement {
   const [picked, setPicked] = useState<string | null>(null);
   const chosen = options.find((option) => option === picked) ?? options[0] ?? null;
-  const unitNames: Readonly<Record<string, string>> = Object.fromEntries(
-    tribe.units.map((unit) => [unit.at, placeName(view, unit.at)]),
+  const placeNames: Readonly<Record<string, string>> = Object.fromEntries(
+    [...tribe.units, ...tribe.settlements].map(({ at }) => [at, placeName(view, at)]),
   );
   return (
     <li className={styles["controls"]}>
@@ -56,7 +57,7 @@ export function AbilityControl({
           options={options}
           chosen={chosen}
           onChoose={setPicked}
-          optionText={(option) => unitNames[option] ?? option}
+          optionText={(option) => placeNames[option] ?? option}
         />
       )}
       <button

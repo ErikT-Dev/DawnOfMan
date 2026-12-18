@@ -4,6 +4,7 @@ import type { HexView } from "../../shared/HexView";
 import { hexCentre } from "../hexCentre";
 import { hexColourToken } from "../hexColourToken";
 import { readDesignToken } from "../readDesignToken";
+import { EventSpotOutline } from "./EventSpotOutline";
 import { ExhaustionCounterMarker } from "./ExhaustionCounterMarker";
 
 type Props = {
@@ -14,6 +15,7 @@ type Props = {
 
 const TILE_RADIUS = 0.94;
 const TILE_HEIGHT = 0.2;
+const OUTLINE_GAP = 0.12;
 
 export function HexTile({ hex, isSelected, onChoose }: Props): ReactElement {
   const [x, z] = hexCentre(hex.at);
@@ -37,6 +39,16 @@ export function HexTile({ hex, isSelected, onChoose }: Props): ReactElement {
           <meshBasicMaterial color={selectedColour} />
         </mesh>
       ) : null}
+      {hex.kind === "face_up"
+        ? hex.eventSpots.map((spot, index) => (
+            <EventSpotOutline
+              key={spot}
+              spot={spot}
+              radius={TILE_RADIUS - OUTLINE_GAP * (index + 1)}
+              height={TILE_HEIGHT / 2 + 0.02}
+            />
+          ))
+        : null}
       {hex.kind === "face_up" && hex.exhaustedBy !== null ? (
         <ExhaustionCounterMarker seat={hex.exhaustedBy} height={TILE_HEIGHT / 2 + 0.04} />
       ) : null}

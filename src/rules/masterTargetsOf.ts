@@ -1,26 +1,38 @@
 import { cardTechsOf } from "../shared/cardTechsOf";
 import type { HeldCard } from "../shared/HeldCard";
 import type { MasterTarget } from "../shared/MasterTarget";
+import { isTechMasterable } from "./isTechMasterable";
 import { masteredBy } from "./masteredBy";
 import type { Tribe } from "./Tribe";
 
-function discoveredTechTargets(held: HeldCard): ReadonlyArray<MasterTarget> {
+function discoveredTechs(held: HeldCard): ReadonlyArray<string> {
   return cardTechsOf(held.card)
     .filter(({ name }) => held.discovered.includes(name))
-    .map(({ name }) => ({ kind: "tech", tech: name }));
+    .map(({ name }) => name);
 }
 
-function candidateTargets(tribe: Tribe): ReadonlyArray<MasterTarget> {
-  return [
-    ...[...tribe.cards, ...tribe.complete].flatMap(discoveredTechTargets),
+function techTargets(tribe: Tribe): ReadonlyArray<MasterTarget> {
+  const held = [...tribe.cards, ...tribe.complete];
+  const masterable = held.flatMap((card) =>
+    discoveredTechs(card).filter((tech) => isTechMasterable(card, tech)),
+  );
+  return held
+    .flatMap(discoveredTechs)
+    .filter((tech) => masterable.includes(tech))
+    .map((tech) => ({ kind: "tech", tech }));
+}
+
+function cardAndAgeTargets(tribe: Tribe): ReadonlyArray<MasterTarget> {
+  const targets = [
     ...tribe.cards.map((held): MasterTarget => ({ kind: "card", card: held.card })),
     ...Array.from({ length: tribe.age }, (unused, index): MasterTarget => ({
       kind: "age",
       age: index + 1,
     })),
   ];
+  return targets.filter((target) => masteredBy(tribe, target) !== undefined);
 }
 
 export function masterTargetsOf(tribe: Tribe): ReadonlyArray<MasterTarget> {
-  return candidateTargets(tribe).filter((target) => masteredBy(tribe, target) !== undefined);
+  return [...techTargets(tribe), ...cardAndAgeTargets(tribe)];
 }

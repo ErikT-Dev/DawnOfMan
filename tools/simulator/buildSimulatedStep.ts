@@ -1,4 +1,4 @@
-import { chooseRandomIntent } from "../../src/bots/chooseRandomIntent.ts";
+import { chooseBotIntent } from "../../src/bots/chooseBotIntent.ts";
 import { PROTOCOL_VERSION } from "../../src/shared/PROTOCOL_VERSION.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
 import type { ActionMessageParts } from "./ActionMessageParts.ts";
@@ -15,7 +15,7 @@ function actionStep(context: StepContext, parts: ActionMessageParts, label: stri
   return intentStep(
     context,
     parts,
-    chooseRandomIntent(heldViewOf(context, parts), context.rng),
+    chooseBotIntent(heldViewOf(context, parts), context.rng),
     label,
   );
 }

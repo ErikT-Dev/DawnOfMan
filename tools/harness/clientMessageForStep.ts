@@ -3,6 +3,10 @@ import type { AtOnlyIntentType } from "../../src/shared/AtOnlyIntentType.ts";
 import { CARD_INTENT_TYPES } from "../../src/shared/CARD_INTENT_TYPES.ts";
 import type { CardIntentType } from "../../src/shared/CardIntentType.ts";
 import { PROTOCOL_VERSION } from "../../src/shared/PROTOCOL_VERSION.ts";
+import { SETTLEMENT_INTENT_TYPES } from "../../src/shared/SETTLEMENT_INTENT_TYPES.ts";
+import type { SettlementIntentType } from "../../src/shared/SettlementIntentType.ts";
+import { TRADITION_INTENT_TYPES } from "../../src/shared/TRADITION_INTENT_TYPES.ts";
+import type { TraditionIntentType } from "../../src/shared/TraditionIntentType.ts";
 import { TYPE_ONLY_INTENT_TYPES } from "../../src/shared/TYPE_ONLY_INTENT_TYPES.ts";
 import type { TypeOnlyIntentType } from "../../src/shared/TypeOnlyIntentType.ts";
 import type { GameStep } from "./GameStep.ts";
@@ -24,6 +28,20 @@ function isTypeOnlyStep(action: GameStep["action"]): action is TypeOnlyIntentTyp
 
 function isCardStep(action: GameStep["action"]): action is CardIntentType {
   return CARD_INTENT_TYPES.some((type) => type === action);
+}
+
+function isSettlementStep(action: GameStep["action"]): action is SettlementIntentType {
+  return SETTLEMENT_INTENT_TYPES.some((type) => type === action);
+}
+
+function isTraditionStep(action: GameStep["action"]): action is TraditionIntentType {
+  return TRADITION_INTENT_TYPES.some((type) => type === action);
+}
+
+function isHexStep(
+  action: GameStep["action"],
+): action is AtOnlyIntentType | SettlementIntentType | TraditionIntentType {
+  return isAtOnlyStep(action) || isSettlementStep(action) || isTraditionStep(action);
 }
 
 function isChoiceStep(action: GameStep["action"]): action is "make_room" | "escape" {
@@ -48,7 +66,13 @@ function cardFieldsOf(step: GameStep, action: CardIntentType): Readonly<Record<s
     case "discover":
       return { techs: step.techs, choices: step.choices };
     case "use_ability":
-      return { tech: step.tech, unit: step.unit, choice: step.choice, makeRoom: step.make_room };
+      return {
+        tech: step.tech,
+        unit: step.unit,
+        at: step.at,
+        choice: step.choice,
+        makeRoom: step.make_room,
+      };
     case "pay":
       return { tech: step.tech };
     case "choose_later":
@@ -64,8 +88,17 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
     step.state_version === "old" ? sender.stateVersion - 1 : sender.stateVersion;
   const envelope = { actionId: sender.actionId, stateVersion };
   const { action } = step;
-  if (isAtOnlyStep(action)) {
-    return { ...envelope, at: step.at };
+  if (isHexStep(action)) {
+    return {
+      ...envelope,
+      at: step.at,
+      helper: step.helper,
+      level: step.level,
+      kind: step.kind,
+      unit: step.unit,
+      tradition: step.tradition,
+      number: step.number,
+    };
   }
   if (isTypeOnlyStep(action)) {
     return envelope;
@@ -84,7 +117,14 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
     case "create":
       return { ...envelope, parents: step.parents, at: step.at };
     case "attack":
-      return { ...envelope, from: step.from, to: step.to, makeRoom: step.make_room };
+      return {
+        ...envelope,
+        from: step.from,
+        to: step.to,
+        makeRoom: step.make_room,
+        settlement: step.settlement,
+        choice: step.choice,
+      };
     case "trade":
       return {
         ...envelope,
@@ -94,7 +134,7 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
         makeRoom: step.make_room,
       };
     case "forage":
-      return { ...envelope, at: step.at, makeRoom: step.make_room };
+      return { ...envelope, at: step.at, makeRoom: step.make_room, choice: step.choice };
     case "spend_experience":
       return { ...envelope, box: step.box, makeRoom: step.make_room };
     case "resync":

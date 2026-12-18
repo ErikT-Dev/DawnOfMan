@@ -1,59 +1,102 @@
 import type { FaceUpHexView } from "../shared/FaceUpHexView";
 import type { GameIntent } from "../shared/GameIntent";
 import { HEX_EFFECT_NAMES } from "../shared/HEX_EFFECT_NAMES";
+import type { HexEffect } from "../shared/HexEffect";
 import type { PlayerView } from "../shared/PlayerView";
 import type { Resource } from "../shared/Resource";
 import { RESOURCES } from "../shared/RESOURCES";
 import type { TribeView } from "../shared/TribeView";
+import { canPayKeepingHealth } from "./canPayKeepingHealth";
 import { faceUpHexAt } from "./faceUpHexAt";
-import { heldAmountOf } from "../shared/heldAmountOf";
+import { forageBonusesOf } from "./forageBonusesOf";
 import { isReadyToAct } from "./isReadyToAct";
+import { isShortOfFood } from "./isShortOfFood";
+import { spareResources } from "./spareResources";
+import { withPlentyChoice } from "./withPlentyChoice";
 
 type RoomForGains =
   { readonly isPossible: false } | { readonly isPossible: true; readonly makeRoom?: Resource };
 
-const HEALTH_KEPT = 4;
-
 function canForage(hex: FaceUpHexView): boolean {
-  return hex.forage !== "None" && hex.exhaustedBy === null && !hex.isRecovered;
+  return (
+    hex.forage !== "None" &&
+    hex.exhaustedBy === null &&
+    !hex.isRecovered &&
+    !hex.eventSpots.includes("Inhospitable")
+  );
 }
 
-function canAfford(tribe: TribeView, hex: FaceUpHexView): boolean {
-  return HEX_EFFECT_NAMES.every((name) => {
-    const amount = hex.effect[name] ?? 0;
-    const lowest = name === "Health" ? HEALTH_KEPT : 0;
-    return amount >= 0 || heldAmountOf(tribe, name) + amount >= lowest;
-  });
+function heldAfterPaying(tribe: TribeView, hex: FaceUpHexView, resource: Resource): number {
+  return tribe.resources[resource] + Math.min(0, hex.effect[resource] ?? 0);
+}
+
+function isBetterToGiveUp(tribe: TribeView, resource: Resource, than: Resource): boolean {
+  const spare = spareResources(tribe);
+  if (spare[resource] !== spare[than]) {
+    return spare[resource] > spare[than];
+  }
+  return tribe.resources[resource] > tribe.resources[than];
 }
 
 function roomForGains(tribe: TribeView, hex: FaceUpHexView): RoomForGains {
   const gained = RESOURCES.filter((resource) => (hex.effect[resource] ?? 0) > 0);
-  const held = RESOURCES.reduce((total, resource) => total + tribe.resources[resource], 0);
-  if (gained.length === 0 || held < tribe.resourceLimit) {
+  const gains = gained.reduce((total, resource) => total + (hex.effect[resource] ?? 0), 0);
+  const held = RESOURCES.reduce(
+    (total, resource) => total + heldAfterPaying(tribe, hex, resource),
+    0,
+  );
+  const excess = held + gains - tribe.resourceLimit;
+  if (gained.length === 0 || excess <= 0) {
     return { isPossible: true };
   }
   const makeRoom = RESOURCES.filter(
-    (resource) => tribe.resources[resource] > 0 && !gained.includes(resource),
+    (resource) => !gained.includes(resource) && heldAfterPaying(tribe, hex, resource) >= excess,
   ).reduce<Resource | undefined>(
-    (most, resource) =>
-      most === undefined || tribe.resources[resource] > tribe.resources[most] ? resource : most,
+    (best, resource) =>
+      best === undefined || isBetterToGiveUp(tribe, resource, best) ? resource : best,
     undefined,
   );
-  return makeRoom === undefined ? { isPossible: false } : { isPossible: true, makeRoom };
+  if (makeRoom !== undefined) {
+    return { isPossible: true, makeRoom };
+  }
+  return { isPossible: excess < gains };
+}
+
+function keepsFoodForFeeding(tribe: TribeView, hex: FaceUpHexView): boolean {
+  const foodCost = Math.min(0, hex.effect.Food ?? 0);
+  return foodCost === 0 || !isShortOfFood({ ...tribe, food: tribe.food + foodCost });
+}
+
+function withBonuses(tribe: TribeView, hex: FaceUpHexView): FaceUpHexView {
+  const effect = forageBonusesOf(tribe, hex).reduce<HexEffect>(
+    (total, bonus) =>
+      Object.fromEntries(
+        HEX_EFFECT_NAMES.map((name) => [name, (total[name] ?? 0) + (bonus[name] ?? 0)]),
+      ),
+    hex.effect,
+  );
+  return { ...hex, effect };
 }
 
 function forageAt(tribe: TribeView, hex: FaceUpHexView): ReadonlyArray<GameIntent> {
-  if (!canForage(hex) || !canAfford(tribe, hex)) {
+  if (
+    !canForage(hex) ||
+    !canPayKeepingHealth(tribe, [hex.effect]) ||
+    !keepsFoodForFeeding(tribe, hex)
+  ) {
     return [];
   }
-  const room = roomForGains(tribe, hex);
+  const room = roomForGains(tribe, withBonuses(tribe, hex));
   if (!room.isPossible) {
     return [];
   }
   return [
-    room.makeRoom === undefined
-      ? { type: "forage", at: hex.at }
-      : { type: "forage", at: hex.at, makeRoom: room.makeRoom },
+    withPlentyChoice(
+      hex,
+      room.makeRoom === undefined
+        ? { type: "forage", at: hex.at }
+        : { type: "forage", at: hex.at, makeRoom: room.makeRoom },
+    ),
   ];
 }
 

@@ -1,10 +1,16 @@
+import type { AtOnlyIntentType } from "../../src/shared/AtOnlyIntentType.ts";
 import type { CardIntentType } from "../../src/shared/CardIntentType.ts";
+import type { ConquestChoice } from "../../src/shared/ConquestChoice.ts";
 import type { GameIntent } from "../../src/shared/GameIntent.ts";
 import { isAtOnlyIntent } from "../../src/shared/isAtOnlyIntent.ts";
 import { isCardIntent } from "../../src/shared/isCardIntent.ts";
+import { isSettlementIntent } from "../../src/shared/isSettlementIntent.ts";
+import { isTraditionIntent } from "../../src/shared/isTraditionIntent.ts";
 import { isTypeOnlyIntent } from "../../src/shared/isTypeOnlyIntent.ts";
 import type { MasterTarget } from "../../src/shared/MasterTarget.ts";
 import type { Resource } from "../../src/shared/Resource.ts";
+import type { SettlementIntentType } from "../../src/shared/SettlementIntentType.ts";
+import type { TraditionIntentType } from "../../src/shared/TraditionIntentType.ts";
 import type { ActionMessageParts } from "./ActionMessageParts.ts";
 import { heldViewOf } from "./heldViewOf.ts";
 import type { SimulatedStep } from "./SimulatedStep.ts";
@@ -12,6 +18,10 @@ import type { StepContext } from "./StepContext.ts";
 
 function givingUp(makeRoom: Resource | undefined): string {
   return makeRoom === undefined ? "" : ` giving up ${makeRoom}`;
+}
+
+function conquering(settlement: ConquestChoice | undefined): string {
+  return settlement === undefined ? "" : ` to ${settlement} the settlement`;
 }
 
 function masterTargetText(target: MasterTarget): string {
@@ -47,9 +57,41 @@ function describeCardIntent(
   }
 }
 
-function describeIntent(intent: GameIntent): string {
-  if (isAtOnlyIntent(intent)) {
+type HexIntent = Extract<
+  GameIntent,
+  { readonly type: AtOnlyIntentType | SettlementIntentType | TraditionIntentType }
+>;
+
+function isHexIntent(intent: GameIntent): intent is HexIntent {
+  return isAtOnlyIntent(intent) || isSettlementIntent(intent) || isTraditionIntent(intent);
+}
+
+function describeTraditionIntent(
+  intent: Extract<GameIntent, { readonly type: TraditionIntentType }>,
+): string {
+  if (intent.type === "receive_spirit_guidance") {
+    return `receive_spirit_guidance ${String(intent.number)}`;
+  }
+  return `adopt_tradition ${intent.tradition}${intent.at === undefined ? "" : ` at ${intent.at}`}`;
+}
+
+function describeHexIntent(intent: HexIntent): string {
+  if (isTraditionIntent(intent)) {
+    return describeTraditionIntent(intent);
+  }
+  if (!isSettlementIntent(intent)) {
     return `${intent.type} at ${intent.at}`;
+  }
+  if (intent.type === "domesticate") {
+    return `domesticate ${intent.kind} at ${intent.at} from ${intent.unit}`;
+  }
+  const level = intent.type === "rebuild" ? ` ${intent.level}` : "";
+  return `${intent.type}${level} at ${intent.at} helped from ${intent.helper}`;
+}
+
+function describeIntent(intent: GameIntent): string {
+  if (isHexIntent(intent)) {
+    return describeHexIntent(intent);
   }
   if (isTypeOnlyIntent(intent)) {
     return intent.type;
@@ -65,7 +107,7 @@ function describeIntent(intent: GameIntent): string {
         intent.moveTo === undefined ? "" : ` moving to ${intent.moveTo}`
       }`;
     case "attack":
-      return `attack ${intent.from} to ${intent.to}${givingUp(intent.makeRoom)}`;
+      return `attack ${intent.from} to ${intent.to}${conquering(intent.settlement)}${givingUp(intent.makeRoom)}`;
     case "trade":
       return `trade with seat ${String(intent.with)} for ${intent.gain}`;
     case "create":

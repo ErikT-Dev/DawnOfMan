@@ -1,10 +1,13 @@
 import { abilityViewsOf } from "./abilityViewsOf";
+import { endPointsOf } from "./endPointsOf";
 import { foodLimitOf } from "./foodLimitOf";
+import { healthLimitOf } from "./healthLimitOf";
 import { resourceLimitOf } from "./resourceLimitOf";
 import type { HeldCard } from "../shared/HeldCard";
 import type { TribeView } from "../shared/TribeView";
 import { holdingPlacesOf } from "./holdingPlacesOf";
 import { masterTargetsOf } from "./masterTargetsOf";
+import { namedTechEffectsOf } from "./namedTechEffectsOf";
 import type { Tribe } from "./Tribe";
 import { upkeepCostOf } from "./upkeepCostOf";
 import { tradeResourcesOf } from "./tradeResourcesOf";
@@ -15,6 +18,8 @@ function heldCardViewOf({ card, discovered, mastered, chosen }: HeldCard): HeldC
 }
 
 export function tribeViewOf(tribe: Tribe): TribeView {
+  const named = namedTechEffectsOf(tribe);
+  const effects = named.map(({ effect }) => effect);
   return {
     seat: tribe.seat,
     units: tribe.units.map(({ kind, at, movesUsed, isTapped, isNew }) => ({
@@ -25,11 +30,11 @@ export function tribeViewOf(tribe: Tribe): TribeView {
       isNew,
     })),
     food: tribe.food,
-    foodLimit: foodLimitOf(tribe),
+    foodLimit: foodLimitOf(tribe, effects),
     health: tribe.health,
-    healthLimit: tribe.healthLimit,
+    healthLimit: healthLimitOf(tribe),
     resources: { ...tribe.resources },
-    resourceLimit: resourceLimitOf(tribe),
+    resourceLimit: resourceLimitOf(tribe, effects),
     actionCount: tribe.actionCount,
     action: tribe.action,
     influenceCount: tribe.influenceCount,
@@ -38,25 +43,33 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     strength: tribe.strength,
     strengthInEffect: tribe.strengthInEffect,
     upgrades: { ...tribe.upgrades },
-    upkeepLevel: upkeepLevelOf(tribe),
-    upkeepCost: upkeepCostOf(tribe),
+    upkeepLevel: upkeepLevelOf(tribe, effects),
+    upkeepCost: upkeepCostOf(tribe, effects),
     experience: tribe.experience,
     markedBoxes: [...tribe.markedBoxes],
     craft: tribe.craft,
     exhaustionCounters: tribe.exhaustionCounters,
     victoryPoints: tribe.victoryPoints,
+    endPoints: endPointsOf(tribe),
     age: tribe.age,
     homeTerrain: tribe.homeTerrain,
+    settlements: tribe.settlements.map(({ level, at }) => ({ level, at })),
+    lostSettlements: [...tribe.lostSettlements],
+    domesticated: [...tribe.domesticated],
+    traditions: { ...tribe.traditions },
+    spiritGuidance: [...tribe.spiritGuidance],
     cards: tribe.cards.map(heldCardViewOf),
     complete: tribe.complete.map(heldCardViewOf),
     masteredAges: [...tribe.masteredAges],
-    holdingPlaces: holdingPlacesOf(tribe),
+    holdingPlaces: holdingPlacesOf(tribe, effects),
     unlocked: [...tribe.unlocked],
     tradedWith: [...tribe.tradedWith],
     abilitiesUsed: [...tribe.abilitiesUsed],
+    isEasyGoingMoveUsed: tribe.isEasyGoingMoveUsed,
+    settlementBirthHex: tribe.settlementBirthHex,
     purchases: [...tribe.purchases],
-    abilities: abilityViewsOf(tribe),
-    tradeResources: tradeResourcesOf(tribe),
+    abilities: abilityViewsOf(tribe, named),
+    tradeResources: tradeResourcesOf(tribe, effects),
     masterTargets: masterTargetsOf(tribe),
   };
 }

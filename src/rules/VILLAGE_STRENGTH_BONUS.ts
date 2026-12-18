@@ -1,0 +1,1 @@
+export const VILLAGE_STRENGTH_BONUS = 1;

@@ -6,5 +6,6 @@ export const END_OF_TURN_STEP_NAMES = [
   "upkeep_Opportunity",
   "untap_units",
   "feeding",
+  "events",
   "unspent_influence",
 ] as const;

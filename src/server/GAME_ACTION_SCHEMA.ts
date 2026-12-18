@@ -1,7 +1,11 @@
 import * as v from "valibot";
 import type { GameAction } from "../rules/GameAction";
 import { ATTACK_INTENT_ENTRIES } from "../shared/ATTACK_INTENT_ENTRIES";
+import { BUILD_INTENT_ENTRIES } from "../shared/BUILD_INTENT_ENTRIES";
 import { CREATE_INTENT_ENTRIES } from "../shared/CREATE_INTENT_ENTRIES";
+import { DOMESTICATE_INTENT_ENTRIES } from "../shared/DOMESTICATE_INTENT_ENTRIES";
+import { ADOPT_TRADITION_INTENT_ENTRIES } from "../shared/ADOPT_TRADITION_INTENT_ENTRIES";
+import { RECEIVE_SPIRIT_GUIDANCE_INTENT_ENTRIES } from "../shared/RECEIVE_SPIRIT_GUIDANCE_INTENT_ENTRIES";
 import { ESCAPE_INTENT_ENTRIES } from "../shared/ESCAPE_INTENT_ENTRIES";
 import { EXHAUST_INTENT_ENTRIES } from "../shared/EXHAUST_INTENT_ENTRIES";
 import { FORAGE_INTENT_ENTRIES } from "../shared/FORAGE_INTENT_ENTRIES";
@@ -9,6 +13,7 @@ import { HEX_KEY_SCHEMA } from "../shared/HEX_KEY_SCHEMA";
 import { HUNT_INTENT_ENTRIES } from "../shared/HUNT_INTENT_ENTRIES";
 import { LOSE_UNIT_INTENT_ENTRIES } from "../shared/LOSE_UNIT_INTENT_ENTRIES";
 import { MAKE_ROOM_INTENT_ENTRIES } from "../shared/MAKE_ROOM_INTENT_ENTRIES";
+import { REBUILD_INTENT_ENTRIES } from "../shared/REBUILD_INTENT_ENTRIES";
 import { RECOVER_INTENT_ENTRIES } from "../shared/RECOVER_INTENT_ENTRIES";
 import { SCOUT_INTENT_ENTRIES } from "../shared/SCOUT_INTENT_ENTRIES";
 import { SPEND_EXPERIENCE_INTENT_ENTRIES } from "../shared/SPEND_EXPERIENCE_INTENT_ENTRIES";
@@ -34,6 +39,11 @@ export const GAME_ACTION_SCHEMA: v.GenericSchema<unknown, GameAction> = v.varian
   v.object({ ...HUNT_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ ...ATTACK_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ ...TRADE_INTENT_ENTRIES, by: SEAT_SCHEMA }),
+  v.object({ ...BUILD_INTENT_ENTRIES, by: SEAT_SCHEMA }),
+  v.object({ ...REBUILD_INTENT_ENTRIES, by: SEAT_SCHEMA }),
+  v.object({ ...DOMESTICATE_INTENT_ENTRIES, by: SEAT_SCHEMA }),
+  v.object({ ...ADOPT_TRADITION_INTENT_ENTRIES, by: SEAT_SCHEMA }),
+  v.object({ ...RECEIVE_SPIRIT_GUIDANCE_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ ...TAKE_CARD_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ ...STEAL_CARD_INTENT_ENTRIES, by: SEAT_SCHEMA }),
   v.object({ ...DISCOVER_INTENT_ENTRIES, by: SEAT_SCHEMA }),

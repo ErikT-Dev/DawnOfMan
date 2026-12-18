@@ -6,6 +6,7 @@ export type SimulationOptions = {
   readonly players: PlayerCount;
   readonly start: SimulatedStart;
   readonly maxSteps: number;
+  readonly maxRounds: number;
   readonly acceptedActions: number;
   readonly hostileShare: number;
   readonly shouldCheckInvariants: boolean;

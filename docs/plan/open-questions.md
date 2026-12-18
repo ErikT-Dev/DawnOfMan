@@ -2928,3 +2928,474 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `MASTER_INTENT_ENTRIES`, `PROTOCOL_VERSION`), `src/server/TRIBE_SCHEMA.ts`, `src/client/`
   (`MasterControls`, `REASON_TEXTS`), `src/bots/masterIntents.ts`, `e2e/firstPath.spec.ts`,
   `e2e/scoutAndMove.ts`.
+
+## Q87. Settled at the start of phase 07
+
+- **From:** the starter of phase 07, reading the phase file, its scenarios (`settlements.yaml`,
+  `traditions.yaml`, `events.yaml`, `scoring.yaml`, `settlement-techs.yaml`, `actions.yaml`)
+  and the rules it covers (2026-12-16).
+- **Questions and solutions:**
+  1. **The saved format and the view change.** The state gains settlements, lost settlement
+     levels, domestications, traditions, home terrain in use, spirit guidances, the Easy going
+     move of the turn, the Birth hex of the turn (D7.25), the end of the match and its winners;
+     the view shows them and the end points of every tribe (SC1.4). `SAVE_SCHEMA_VERSION` rises
+     from 5 to 6 and `PROTOCOL_VERSION` from 6 to 7, once in this phase, in the first item that
+     changes a shape (AR-09, AR-10). Rooms saved by phase 06 on the live site close themselves
+     on load. **Hard to undo:** a change to the saved format. Options: a migration of phase 06
+     saves (AR-09 needs none before version 1; the only live rooms are test matches). Why: as
+     Q74.1.
+  2. **Building and upgrading** (ST1, ST2). A village or city of any tribe stops a settlement
+     from being built on or next to it (ST1.1 and ST3.2 name no owner). Both [Human] of a build,
+     upgrade or rebuild must be untapped (`unit_tapped`), as for every action that taps a unit.
+     Upgrading has no placement rule beyond its own hex (ST2 names none). The checks run in this
+     order, so the scenarios get their reasons: `not_unlocked`, `no_such_unit`, `unit_tapped`,
+     `not_neighbouring`, `not_a_food_hex`, `cannot_build_here`, `piece_in_use`, `cannot_pay`.
+     Options: only the tribe's own village and city stop a build.
+     Built in item 1 (2026-12-16), with these details the rules leave open: a hex that already
+     holds a settlement of any tribe and level is `cannot_build_here`; an upgrade of a hex
+     without the tribe's settlement or village, or of a city, is `cannot_build_here`, checked
+     where the placement is (an upgrade's `not_unlocked` needs the level it would become); a
+     builder that is a [Warrior] or [Leader] is `no_such_unit`; the Health of the cost may
+     bring the tribe to 0 Health, which then waits for `lose_unit` (TB3.3), as an ability's
+     Health cost does.
+  3. **Both domestications are an end-of-game point** (ST6.3, SC1.1, SC1.2). ST6.3 says having
+     both "gives 1 victory point" without saying when; SC1.2 counts it at the end of the game,
+     and SC1.1, the points scored as they happen, does not list it. The scenario "Having both
+     domestications raises the Influence count by 1 and scores 1 victory point" checked
+     `victory_points: 1` (the points scored as they happen) while "The points counted at the end
+     of the game add up ..." counts it in `end_points`; the point would have been counted twice.
+     The first scenario now checks `end_points: 1` (HARNESS commit 1b07741; its name is kept, as
+     it is on the required list). Options: score it at once and leave it out of SC1.2 (a change
+     to SC1.2).
+  4. **Lost settlements and rebuilding** (ST5.1). A lost level is kept once in
+     `lostSettlements` (a level lost twice is still one entry) until the tribe has a piece of
+     that level again, by rebuilding, building, upgrading or conquest. A rebuild names a level
+     on that list (`invalid_choice` otherwise) whose piece is free (`piece_in_use`), and needs no
+     part unlocked (A1.4 names only "a settlement the tribe lost"); otherwise ST1's rules apply.
+     Options: a lost level stays rebuildable after a new piece of it is built.
+  5. **Conquest** (ST4, C4). An `attack` on a hex with another tribe's settlement needs
+     `settlement` (`take` or `destroy`); without it, or with it on a hex without one, the attack
+     is `invalid_choice`. The attack and the conquest are paid together when the attack is made
+     (C4.1); the settlement is taken or destroyed when the attacker enters the hex, after any
+     escape. `take` when the attacker already has a piece of that level destroys the settlement
+     (ST4.1, the scenario). Taking over needs no part unlocked: it is part of the attack.
+     Options: the attack without `settlement` destroys.
+  6. **Whose units get a settlement's bonuses** (ST3.1, ST3.2, ST3.5). Only the owner's: the
+     Food bonus when the owner forages (and its city), the Strength bonuses for the owner's units.
+     Another tribe's units on a hex connected to the settlement get nothing. Options: anyone
+     foraging next to it.
+  7. **Domestication** (ST6). `domesticate` names `kind`, the [Human] (`unit`) and the hex
+     (`at`); a hex of the wrong extra type is `invalid_choice`, a hex farther than the
+     domestication range is `not_neighbouring`. The [Human] is not tapped and may already be
+     tapped (ST6.2 does not tap it, unlike ST1.2). "Domestication costs 1 Production less" makes
+     the cost -2 Action -2 Opportunity. Options: tap the [Human].
+  8. **Traditions** (TD1, M5.1). Traditions and spirit guidance need no part unlocked (AG1.3
+     names none). `adopt_tradition` needs `at` only for Choose home terrain (`invalid_choice`
+     without it); a hex with none of the tribe's [Human] is `no_such_unit`. The home terrain is
+     that hex's land type, whatever it is. Free exhaustion makes every Opportunity of an
+     exhaustion free: the counters' extra (W4.1) and another tribe's D7.28 extra too. Options:
+     Free exhaustion removes only the first Opportunity.
+  9. **The event deck runs out** (E1.3). The deck is reshuffled when a card must be drawn and
+     the deck is empty: all 24 event cards except those already drawn into the spots in this
+     draw, shuffled with the match's random numbers. With 24 cards, 3 at the start and 3 every
+     winter, the deck in a match always runs out right after a draw, so the next winter shuffles
+     all 24, the 3 just discarded included (E1.3's last sentence); the exclusion matters only
+     for a `given` deck whose length is not a multiple of 3. Options: shuffle all 24 at once
+     (two spots could then hold the same card, against E1.3).
+  10. **Plenty's choice** (E1.6). A forage (or an attack's forage) on a Plenty hex of a Birth,
+      Experimenting, Production, Influence, Strength or Action forage type needs `choice`:
+      Food, Health, Opportunity or Culture, otherwise `invalid_choice`. A city's own forage at
+      the end of the turn, which takes no choices (T5.1), gets Food. "Turn settlement hex into
+      Birth this turn" (D7.25) lasts through the end-of-turn steps, so a city on that hex
+      forages it as Birth (T3.1: the end of the turn is part of the turn). Options: the city
+      gets no Plenty extra.
+  11. **Easy going and Inhospitable moves** (E1.4, E1.5). The Easy going move is the first
+      `move` of the player's [Human] onto or off an Easy going hex in the turn, by any of them,
+      whether or not another effect would make it free; it then uses up no "free move" of a
+      tech. Escapes and scouting do not count. An attack enters the hex (C2.6), so a unit on an
+      Inhospitable hex cannot be attacked (`cannot_enter`), and no escape path crosses or ends
+      on one (the entry check, Q81.4). Options: a free move of a tech first.
+  12. **Creating a unit scores** (SC1.1). Only the create action (U5) scores; training (U7)
+      turns a unit into another and does not create one. Options: training scores too.
+  13. **After the match** (T6). Once the match is over every game action is refused with
+      `game_over` (HARNESS.md), which joins `REASON_CODES` with a plain text; the view says the
+      match is over and names the winners (all tied players, T6.2). The total compared is the
+      points scored as they happened plus the end points (the scenario "The points counted at
+      the end of the game decide the winners too").
+  14. **The exit criterion's matches** (replaced by 29) (100 seeded matches for each player count, played to the
+      end). They run in `npm run harness:phase-end`, not in `npm run check`, which keeps its
+      shorter run. If the run takes longer than about 8 minutes, it is split so that every
+      command stays under 10 minutes (`kit/process/phase-helpers.md`), for example by player
+      count through an environment variable (TE-08). Options: fewer matches.
+  15. **The city's own forage** (ST3.3, T5.4). Settled by the builder of item 2 (2026-12-16).
+      The city forages its hex as a unit of its owner would: the hex's effect with the
+      settlement's and the [Leader]'s Food bonus and the tech forage gains, and it pays the
+      hex's cost. When the cost cannot be paid, or the hex has no forage, nothing is foraged
+      (T5.1 takes no choices). In T5.4 the city forages first, then the past-tense effects,
+      then each village and city gives its craft. "Connected" to a settlement is on it or next
+      to it, as for the [Leader]; the settlement's and the [Leader]'s Food bonuses add up.
+      Another tribe's settlement refuses every entry that is not an attack (moves, escapes,
+      creating a [Human] on it) with `cannot_enter`. Options: the city forages without paying
+      the cost.
+  16. **Domestication's details** (ST6, TB4.3, TB4.5, TB7.2). Settled by the builder of item 3
+      (2026-12-16). The tribe keeps its domestications as kinds (`animals`, `grains`), not their
+      hexes: no rule reads the hex afterwards (ST6 names none), so the screen of item 11.1 shows
+      them with the tribe, not on the map. The checks run in this order: `not_unlocked`,
+      `limit_reached`, the [Human] (`no_such_unit`, `unit_just_created`), `not_neighbouring`,
+      `invalid_choice` (the hex's extra type), `cannot_pay`. The second domestication raises the
+      Influence count shown at once (replaced by Q89: from the next morning), and the Influence to spend rises from the next morning
+      (TB4.5), when the morning's count includes it. The scenario "Having both domestications
+      raises the Influence count by 1 and scores 1 victory point" checked `upkeep_level: -6`,
+      below TB7.2's lowest level of -5; it now checks -5 (HARNESS commit). Its `end_points: 1`
+      waits for item 9, which builds the end points (SC1.2) as a whole. Options: keep the hex of
+      each domestication (a `given` without one would need a made-up hex); raise the count only
+      the next morning (the scenario reads it at once); score a partial `end_points` now.
+  17. **Traditions' details** (TD1, M5). Settled by the builder of item 4 (2026-12-16). The
+      tribe keeps a count for every tradition (0 when not adopted), and the Food, resource and
+      Health limits, the upkeep level and the trade range are computed from the counts, so a
+      `given` tradition has its effect. Healthier life raises the Health limit, not the Health
+      (the scenario). `adopt_tradition` checks, in this order: `limit_reached`, `invalid_choice`
+      (Choose home terrain without `at`, or `at` with any other tradition), `no_such_unit` (no
+      [Human] of the tribe on `at`; a [Human] created this turn counts, as it stands there),
+      `cannot_pay`. M5.2's Food comes with the `move` action of a [Human] onto a hex of the home
+      terrain, up to the Food limit; escapes and the scouting move do not count (M5.2 says
+      "moves", and neither is a move action). The tradition intents are a group of their own
+      (`TRADITION_INTENT_TYPES`), as the settlement intents are. Options: stored limits raised
+      on adoption (a `given` tradition would then not raise them); `at` ignored for other
+      traditions; Food for every way of entering the hex.
+  18. **Spirit guidance's details** (TD2). Settled by the builder of item 5 (2026-12-16). The
+      tribe keeps the numbers received, in the order received. `receive_spirit_guidance`
+      checks `limit_reached` (received before), then `cannot_pay` (the -1 Action -1 Influence
+      and the whole price together); a number outside 1 to 11 is a malformed message. A Health
+      price equal to the tribe's Health is paid and then TB3.3 applies (TD2.3); one above it is
+      `cannot_pay` (the scenario). Options: none that the rules leave open.
+  19. **Conquest's details** (ST3.1, ST4, C2, C4). Settled by the builder of item 6
+      (2026-12-16). An attack checks, in this order: the unit (`no_such_unit`, `unit_tapped`, a
+      [Human] is `no_such_unit`), `not_neighbouring`, `no_enemy_there` (no unit of another tribe
+      and no settlement of another tribe on the hex), `invalid_choice` (Q87.5), the land
+      (`cannot_enter`, `hex_face_down`: an attack enters a hex as a move would, apart from the
+      unit and the settlement on it, so item 7's Inhospitable joins this land check),
+      `no_move_left`, `strength_too_low`, `cannot_pay`. A settlement with no unit on it stands in
+      for the attacked unit: its owner loses 1 Health for every point of Strength it has less
+      than the attacker (C2.5), and being attacked gives its owner the event's gain and its
+      techs' Health loss for the attacker, as for a unit; nothing escapes, and the attacker
+      enters, forages and is tapped (C2.6). The attacker forages the hex before the settlement
+      changes hands, so a taken city is foraged by the attack, and the defender's Food bonus is
+      not the attacker's (Q87.6). ST3.1's bonus counts the tribe's Influence count as it stands
+      (from the morning), for an attacker on its own settlement too; a conquest changes the count
+      from the next morning (TB4.5), as a build does. The tech bonus "Hexes connected to
+      settlement +1 Strength" of an empty settlement (C4.2, D7.21) comes with item 10.1.
+      Options: no Health loss for an empty settlement (C2.5 names "its unit"); the takeover
+      before the forage (a taken city would then refuse the attacker's forage, ST3.3).
+  20. **The winter draw and Inhospitable** (E1.3, E1.4, T1.4, T5.7). Settled by the builder of
+      item 7 (2026-12-16). The state keeps the event discards (`eventDiscards`), so the
+      invariant `event-cards-conserved` finds every card in a spot, the deck or the discards;
+      the reshuffle of Q87.9 shuffles the discards, which then hold every card not in the deck
+      or drawn in this draw. Its random numbers come from a hidden seed in the state
+      (`eventShuffleSeed`), drawn from the match's seed when the cards are dealt (after
+      everything else, so no map or deck changes) and replaced at every reshuffle; it is never
+      in a view (V2.3), and the action log replays it. The draw happens when the last player's
+      turn passes to an even round, before the first player's morning. A hex is of an event's
+      type when its land type or extra type is the card's type. Inhospitable refuses moves,
+      escapes, attacks, scouting and creating a unit onto such a hex (`cannot_enter`, the land
+      check), foraging (`cannot_forage`, the city's forage too) and hunting (`cannot_hunt`,
+      checked before `not_a_food_hex`). T5.7 is the end-of-turn step `events`, after feeding;
+      a Health loss to 0 there waits for `lose_unit` (T5.11). HARNESS changes: a scenario that
+      gives no `events` now has 3 `Empty` cards in the spots, not the top 3 of a deck shuffled by
+      `seed` (HARNESS.md), because 15 scenarios of earlier phases that give no events would
+      otherwise meet a random Inhospitable type; `event_deck` given leaves the other cards in
+      the discards; "A recovered hex can be foraged from the next turn" (`foraging.yaml`)
+      crosses into a winter round and now gives `event_deck: [Empty, Empty, Wetlands]`, so the
+      winter draw cannot make its hex Inhospitable. Options: the shuffle's numbers from the
+      round and the public cards (players could then work out the new deck's order, V2.2);
+      `events: [Empty, Empty, Empty]` added to each of the 15 scenarios instead of the default.
+  21. **Easy going and Plenty's details** (E1.5, E1.6, TR1.3). Settled by the builder of item 8
+      (2026-12-16). The Easy going move needs the [Human] to have a move it could make
+      otherwise (it costs no Action and does not count, but gives no extra move), so a [Human]
+      that has moved already pays its next move as usual. The tribe keeps whether its Easy going
+      move is used (`isEasyGoingMoveUsed`, shown in the view, cleared when its turn passes).
+      The end-of-turn Food is 1 however many units stand on such hexes, up to the Food limit,
+      in the `events` step after the Health loss. The trade range +1 counts for the trading
+      tribe's [Human] on such a hex, not for the partner's (TR1.3: the trading tribe's range).
+      Plenty's extra joins the forage's gains (the Food limit and the resource limit apply, and
+      `make_room` with it); a `choice` on a forage or attack where the hex offers none (not a
+      Plenty hex, or a Plenty hex of a type that gives 1 more of its own kind) is
+      `invalid_choice`, as `settlement` is (Q87.5); a forage checks `cannot_forage`, then the
+      choice, then `cannot_pay`. The intents `forage` and `attack` carry `choice` as a string,
+      checked by the rules, so a wrong one is `invalid_choice` and not a malformed message (the
+      scenario). Plenty's hunting Food comes with any unit's hunt. Options: the Easy going move
+      as an extra move; Food per unit; the partner's hex counting too; a choice where none is
+      offered ignored.
+  22. **Victory points and the end's details** (SC1, T6, D2.4). Settled by the builder of item 9
+      (2026-12-16). Every Idea a tribe receives through a gain scores 1 (a forage, a tech's or
+      an ability's gain, a trade, a card's or mastering's event gain), except the free summer
+      Idea, also when it comes through `make_room`; an Idea refused because one is held or the
+      pool is full scores nothing. The end points read the Influence count shown and the
+      Strength count (not the Strength in effect); "4 upgrades in all" is at least 4 upgrades of
+      the three kinds together, 1 point however many. The match ends when a round ends with
+      the age 6 deck in play and empty: the state keeps no flag for it, since the deck can only
+      have emptied in that round (the match would otherwise have ended a round earlier). The
+      ended match keeps the round and turn of its last turn, and the state and every view hold
+      `winners` (null while the match goes on); the view's tribes hold `endPoints`, within
+      Q87.1's raised versions. Options: a flag set when the deck empties (the phase file's
+      note); the Strength in effect; a point for every 4 upgrades.
+  23. **Settlement techs: foraging and abilities** (D7.8, D7.17, D7.20, D7.21, D7.23, D7.25).
+      Settled by the builder of item 10.1 (2026-12-16). "Settlement" in a tech matches a hex
+      with one of the tribe's own settlements of any level (D7.8, Q87.6). Permanent Home:
+      `use_ability` gains `at`, checked in this order: the tech in effect, `at` given to any other
+      ability (`invalid_choice`), `limit_reached`, then no `at` or no settlement of the tribe on
+      it (`invalid_choice`). The tribe keeps the hex (`settlementBirthHex`, shown in the view,
+      cleared when its turn passes, within Q87.1's raised versions). For that tribe the hex is a
+      Birth hex with Birth's printed effect (+1 Birth -6 Food -2 Health) in every forage, its
+      units' and its city's at the end of the turn, and in hunting (it is then no food hex);
+      "Settlement +X" still applies there, the settlement's Food bonus (food hexes only) does
+      not. Water Carrying needs one settlement of any level (`invalid_choice` without one; the
+      view shows it with no use left). "Hexes connected to settlement +1 Strength" counts once
+      for the tribe's unit on or next to any of its settlements and for its empty settlement
+      that defends (C4.2). "Moving to and from settlement is free" is any unit's move onto or
+      off a hex with the tribe's settlement: no Action, the unit's move is used, no tech free
+      move is used, also for a second move; when the move is also the Easy going move, the Easy
+      going move is the one used (Q87.11). "Once you have village" needs a village piece (a city
+      is not a village, TB7.3); "once you have city" a city. "When [Leader] was connected to
+      settlement" counts the [Leader] on or next to any of the tribe's settlements at the end of
+      the turn. Options: hunting on the Birth hex left as Food; a city counting as a village;
+      the settlement move using a tech's free move.
+  24. **Settlement techs: exhausting, every build and home terrain** (D7.28, D7.29, D7.30).
+      Settled by the builder of item 10.2 (2026-12-16). D7.28's extra is added once for every
+      other tribe that has the tech and one of its settlements of any level on or next to the
+      hex; the tribe's own settlements add nothing, and Free exhaustion or "Hex exhaustion costs
+      0 Opportunity" makes the extra free too (Q87.8). "Every build" gives its gains after the
+      build, upgrade or rebuild is paid; its Action is added to the Actions left in the turn (as
+      "Attack +X" does), so it can be spent at once, and a resource that does not fit is lost
+      with the rest of the gain. D7.30's unit is the attacking unit on the hex it attacked from:
+      that hex, or a hex next to it, is of the tribe's home terrain; where the unit ends the
+      attack does not count. "Skill connected to your home terrain +1 Skill" and "Morale
+      connected to your home terrain +1 Morale" add to a forage of a hex of that forage type on
+      or next to a hex of the home terrain, as every "connected to" forage bonus does. Options:
+      D7.30 counting the hex attacked (the unit ends there); "Every build" raising the Action
+      count instead.
+  25. **Settlements, domestication and events on the placeholder screen** (UI2.2, UI2.5, UI2.7,
+      FE-02, AR-01, AR-10). Settled by the builder of item 11.1 (2026-12-16). Which hexes are of
+      an event's type and which forages need Plenty's choice are rules (Q87.20, Q87.21,
+      D7.25's Birth hex) that the client cannot import, so each face-up hex in the view gains
+      `eventSpots` (the spots whose card is its land or extra type) and `needsPlentyChoice`
+      (a forage on it needs `choice`; for the viewer's own Permanent Home hex it is worked out
+      as Birth), and Permanent Home gets its own `AbilityView` kind `settlement_hex` (its uses
+      left, 0 without a settlement). These come within Q87.1's raised versions (not yet
+      deployed); `EVENT_SPOT_NAMES` and `EventSpot` moved from `src/rules/` to `src/shared/`.
+      The screen: each settlement is a tent mark in its owner's colour, 1 to 3 tents by level;
+      each event spot draws a dashed ring in its own colour on the hexes of its type (UI2.2's
+      outline, placeholder colours); the selected hex panel adds a Settlement row (owner and
+      level) and one Event row per spot with its effect. The selected [Human] gets: Build a
+      settlement and Rebuild a <lost level> on a hex without a settlement, Upgrade to the next
+      level on the tribe's own settlement or village, each with a "Second Human" choice among
+      the tribe's [Human] on neighbouring hexes (no controls without one); Domesticate <kind>
+      on its hex or a face-up neighbour of the kind's type (Herds, Grains), for kinds not yet
+      done (range is the server's check); an attack on a hex with another tribe's settlement
+      offers "take" and "destroy"; one "Plenty's choice" field (Food first) shows when the
+      unit's hex or an attack target needs it, and the choice is sent only where needed. The
+      tribe board lists settlements, lost settlements and domestications. The browser test
+      covers the event effect on the hexes (up to 8 matches until a start hex is of an event's
+      type, as Q83.5); building cannot be reached in a fresh match (a locked part, 4 Culture,
+      and the two start [Human] 7 hexes apart) and there is no way to set a room's state, so
+      building, upgrading, rebuilding, domesticating, conquest, Plenty's choice and Permanent
+      Home are covered by component tests against the fake host, and on the server by the
+      scenarios. Options: the client working out event types and Plenty's choice itself (rules
+      in the client, FE-02); a test-only route to set a room's state (server code an attacker
+      could reach); a browser test walking two [Human] together over many turns (minutes, and
+      random terrain).
+  26. **Traditions, spirit guidance, points and the end on the placeholder screen** (UI2.4,
+      UI2.7, UI2.8, SC1.4, T6.2, FE-02, AR-01). Settled by the builder of item 11.2
+      (2026-12-16). The tables of TD1.2 and TD2.2 (`TRADITION_TIMES`, `TRADITION_COST`,
+      `TRADITION_EXTRA_COSTS`, `SPIRIT_GUIDANCE_COST`, `SPIRIT_GUIDANCE_PRICES`) moved from
+      `src/rules/` to `src/shared/`, so the screen shows the same times and prices the engine
+      charges; they are public game data, and the view does not change. The bottom of the panel
+      has a Traditions button that opens the window (UI2.8): the home terrain, every tradition
+      with its effect, times adopted of its times and its cost, and the 11 spirit guidances with
+      their prices and whether received. During the player's own turn it offers "Adopt <tradition>"
+      for each tradition with times left ("Adopt Choose home terrain on <hex>" for each hex with
+      one of the player's [Human]) and "Receive spirit guidance <n>" for each not received; whether
+      it can be paid is the server's check (`cannot_pay`), as for every other action. The tribes
+      list shows each tribe's victory points and end points as they stand, and each board adds
+      the end points, traditions and spirit guidances. When the view has `winners`, the unit and
+      turn controls give way to "The match is over" with the winner, or the tied winners who share
+      the win; every other game control is gone too (taking cards, the board actions, abilities,
+      traditions), and the map, the boards and the Traditions window stay readable. Options: the
+      times and prices in the view (a protocol change for fixed data); the end as a separate
+      screen (phases 10 and 12 build the end-of-match screen, UI3.1).
+  27. **The bots and the simulator for settlements, traditions, events and the end** (MP-08,
+      AR-01). Settled by the builder of item 12 (2026-12-16), first part. The costs of building,
+      rebuilding, domesticating, attacking and conquering (`BUILD_COST`, `REBUILD_COST`,
+      `DOMESTICATION_COST`, `ATTACK_COST`, `CONQUEST_COST`) and the domestication hex extras
+      (`DOMESTICATION_EXTRAS`) moved from `src/rules/` to `src/shared/`, as the tradition tables
+      did (item 26), so the bots, which cannot import `src/rules/`, offer only what they can pay
+      for, keeping 4 Health as their forage does. The bots build, upgrade and rebuild (two of
+      their untapped [Human] side by side, on a food hex with no exhaustion counter and no
+      settlement, not next to a village or city), domesticate on their [Human]'s own hex, attack
+      another tribe's empty or occupied settlement with `take` or `destroy` (by round), send
+      Plenty's `choice` where the hex view's `needsPlentyChoice` is true, and use Permanent Home
+      on one of their settlement hexes. They adopt traditions only while their upkeep level is
+      below 1 and receive spirit guidance, each only with more than 1 Influence, so 1 stays for
+      a card: unrestricted, traditions took every Influence and raised the upkeep level until
+      the tribes starved. The simulator stops a match when `winners` is set and checks the four
+      new invariants after every step. Options: a cost field in the view; the bots sending
+      intents they cannot pay for and taking the rejections.
+  28. **Bots that play matches to their end, and a save check that stays linear** (MP-08,
+      Q74.12). Settled by the builder of item 12, second part (2026-12-16). The simulator plays
+      `chooseBotIntent`: it answers waiting choices as the random bot and otherwise, 80 % of
+      the time, follows a plan read from its view only: leave Inhospitable hexes, feed its units,
+      master card targets before ages (ages only with 2 Production to spare), discover two techs
+      of one card and choose the options that need no mastering, take the row card needing the
+      fewest masterings, spend experience on Production, create a Human when its Birth pays, and
+      forage what it needs next (Food, Health at 4 or less, the chain Opportunity, Skill,
+      Culture, Morale to Production while it holds cards, Birth), moving along the shortest way
+      or scouting; otherwise it plays as the random bot, so every action still occurs. The
+      replay invariant (`replay-is-exact`, `saved-state-loads`) is checked after every
+      accepted action against the saved state row and by replaying only the action log entries
+      added since the last check onto the replay kept so far, which is the same replay of the
+      seed and the log; the full load and replay from the seed runs once at each match's end.
+      Options: the random bot with other weights (tried: no match ended in 20,000 steps); a
+      full replay only every N actions (misses a step between checks).
+  29. **Matches to the end, their count and the bots that play them** (MP-08, Q87.14, budget
+      `simulated-match-ends`). Settled by the builder of item 12, third part (2026-12-16).
+      Matches played to the end: `npm run check` plays 1 match from the dealt start for each
+      player count (seed 1), `npm run harness:phase-end` 5 per player count (seeds 1 to 5),
+      with every invariant checked after every step and 20 % hostile steps. The budget is
+      measured as the most rounds any of them played; a match stops once it has completed the
+      budget's rounds without ending, and is named as a problem. This replaces the 300 matches
+      of Q87.14: even after the engine read each card text once (tech effects read once per
+      tribe view, cards and techs looked up, not searched), a checked match to the end costs
+      about 10 to 30 seconds (2 to 4 players), so 300 would take over an hour and a half.
+      The bots now plan 95 % of their steps (at 80 % the random steps ended about a fifth of
+      the turns early), never forage a hex whose Food cost would leave their units unfed (a
+      Birth forage at the Food limit starved a [Human], and a tribe with one [Human] can never
+      create another), forage any hex that gives Food or move toward land still face down when
+      they know no Food hex, and build, upgrade or rebuild once nothing is left to do with their
+      cards. Measured without checks over seeds 1 to 30: 2 players end in 210 to 900 rounds
+      (median about 350, about a quarter over 400), 3 players in 178 to 430, 4 players in 220
+      to 280. The long 2-player matches are those where both tribes lose a [Human] to hunger in
+      their first rounds, on maps with no Food near their start hexes. Options: 300 matches
+      split into about 15 commands; matches without per-step checks (the exit criterion asks for
+      them); a higher planned share or a different plan.
+- **Where:** phase 07 Progress items; `harness/scenarios/settlements.yaml` (3).
+
+## Q88. Which refusal a unit with no move left gets (phase 07, finding F1)
+
+- **From:** the fixer of finding F1, after the browser test "the first player scouts, moves onto
+  a turned-up hex and a second move is rejected" failed on GitHub (run 50113048967, 2026-12-17).
+- **Question:** a unit that has used its move and tries to move onto a hex it could not enter
+  anyway (here: back from one Waterbody or Mountain hex to another, M4.3) was refused with
+  `cannot_enter`, because the engine checked the target hex before the used move. The spec
+  (U4.2, M4) does not say which refusal comes first, and the map is random, so the browser test
+  saw either reason.
+- **Solution:** a unit that has used its moves is refused with `no_move_left` before the hex it
+  would enter is checked, for moving, scouting with a move and attacking. The player learns the
+  reason that holds for every hex, not one that only holds for the hex they picked. Written into
+  U4.2 ("A unit that has used its moves is told so, whichever hex it then tries to move onto,
+  scout onto or attack."), with three scenarios (`moving.yaml`, `scouting.yaml`, `combat.yaml`,
+  required from phase 07). The browser test keeps its intent (a second move is refused for the
+  used move) and now passes on every map. Options: keep the engine's order and have the browser
+  test pick a move whose way back is never across two Waterbody or Mountain hexes (the test
+  cannot tell terrain apart without reading rules, FE-02); accept either reason in the test
+  (weakens it). Easy to undo: three reordered checks in `src/rules/`.
+- **Where:** `harness/spec/units.md` U4.2; `src/rules/moveUnit.ts`, `scoutHexes.ts`,
+  `attackUnit.ts`; the rulebook page (version 1797530584-7229).
+
+
+## Q89. The used move before an attack's target, and the Influence count from both domestications (phase 07, review R2 and R3)
+
+- **From:** the fixer of review findings R2 and R3 (2026-12-17).
+- **Question (R2):** Q88 put `no_move_left` before the hex checks, but an attack still checked
+  for an enemy on the hex (`no_enemy_there`) and the settlement choice (`invalid_choice`) before
+  the used move. Is an empty hex "a hex it tries to attack" in U4.2?
+- **Solution (R2):** yes. U4.2 says "whichever hex", so the spec needs no change: a Warrior or
+  Leader that has used its moves is refused with `no_move_left` right after the checks of the
+  unit itself and of the neighbouring hex, before the target, the settlement choice and the
+  terrain. New scenario "A Warrior that has moved is told it has no move left when it attacks
+  a hex with no enemy" (`combat.yaml`, required from phase 07). Options: narrow U4.2 to hexes
+  that hold an enemy (the player would then learn a reason that holds only for the hex picked,
+  which Q88 chose against). Easy to undo: one reordered check in `src/rules/attackUnit.ts`.
+- **Question (R3):** the second domestication raised the stored Influence count at once (Q87.16),
+  so settlement Strength (ST3.1) and the end points used the new count before the next morning,
+  against TB4.5; building a settlement does not. Q87.16 did not write that exception into the
+  spec.
+- **Solution (R3):** follow TB4.5, which needs no spec change: the second domestication no longer
+  raises the count at once; the next morning's count includes it (`influenceCountOf`), like a
+  settlement. This replaces Q87.16's "raises the Influence count shown at once". HARNESS change:
+  the scenario "Having both domestications raises the Influence count by 1 and scores 1 victory
+  point" checked the count at once, against TB4.5; it now ends both turns and checks the count
+  in the next morning (covers TB4.5 too). New scenario "The second domestication raises the
+  Influence count only from the next morning" (`settlements.yaml`, required from phase 07). The
+  unit test that checked the raise at once now checks the count is kept until the morning.
+  Options: write the exception into TB4.5 and ST6.3 (the count, settlement Strength and end
+  points would then change mid-turn for domestications only). Easy to undo: one line in
+  `src/rules/domesticate.ts` and the two scenarios.
+- **Where:** `src/rules/attackUnit.ts`, `src/rules/domesticate.ts`,
+  `src/rules/domesticate.test.ts`, `harness/scenarios/combat.yaml`,
+  `harness/scenarios/settlements.yaml`, `harness/required.yaml`.
+
+## Q90. The exit criterion's match count and the domestication buttons (phase 07, review R1 and R6)
+
+- **From:** the fixer of review findings R1, R4, R5 and R6 (2026-12-17).
+- **Question (R1):** the exit criteria still asked for 100 matches to the end per player count,
+  while Q87.29 built 5, and not every 2-player match ends within the budget's 400 rounds (of
+  seeds 1 to 30, seed 16 took 409 and seed 7 over 600).
+- **Solution (R1):** the exit criterion asks for 5 matches per player count (15 in all), as
+  Q87.29 decided, waiting for the owner's approval; Q87.14 is marked replaced by Q87.29. The
+  long 2-player seeds are a known gap of the phase; faster bots are left to a later phase.
+  Options: 300 matches split into about 15 commands; faster bots before the deploy. Easy to
+  undo: the phase file and `SIMULATION_COUNTS`.
+- **Question (R6):** the game screen offered Domesticate buttons the server always refuses
+  (`not_unlocked`, `not_neighbouring`). Does the view carry what the screen needs to hide them?
+- **Solution (R6):** in part. The tribe's view carries `unlocked`, so the screen offers
+  domestication only once it is unlocked (FE-02: a hint from data in the view). The view does
+  not carry the tribe's domestication range (ST6.4, from its techs), so a neighbouring hex is
+  still offered without a range tech and refused with `not_neighbouring`: a known gap for
+  phase 13, since adding the range to the view raises `PROTOCOL_VERSION` (AR-10). Options:
+  offer only the Human's own hex (hides a legal choice from a tribe with the range tech); add
+  the range to the view now. Easy to undo: one condition in the client.
+- **Where:** the phase 07 file (Exit criteria, Known gaps); `src/client/DomesticationChoices.tsx`,
+  `src/client/GameScreenSettlements.test.tsx`.
+
+## Q91. The starvation browser test on a random map (phase 07, finding F2)
+
+- **From:** the fixer of finding F2 (2026-12-18).
+- **Question:** `e2e/tribeBoards.spec.ts` ended 3 turns and expected the first player's Health
+  at 0, then Health 6 after the unit was lost. Since the event spots (phase 07) a random map
+  changes both: an Easy going hex under a unit gives +1 Food at the end of every turn (E1.5,
+  T5.7), so Health reaches 0 a turn later (GitHub rerun: the choice never appeared); an
+  Inhospitable hex takes 2 Health per unit on it (E1.4, T5.7), so Health can reach 0 a turn
+  earlier, and when it reaches 0 in feeding (T5.6) the events step still follows (T5.11) and the
+  unit kept loses 2 more (GitHub first attempt: Health 4 of 8). Is the engine or the test wrong?
+- **Solution:** the engine follows the spec; the test assumed a map without event effects. The
+  test now ends turns until the first player is asked to choose a unit to lose (at most 8
+  rounds; a second player whose Health reaches 0 on the way loses a unit and play goes on), and
+  checks Health 6 of 8 while the choice is shown, the moment TB3.3 sets it, instead of after the
+  remaining end-of-turn steps. The checks after the choice (1 unit left, the next turn begins)
+  are unchanged. Options: start new matches until no start hex lies on an event spot (as
+  `eventSpotsOnHexes.ts` does), slower and still tied to today's events; a test-only seed hook
+  on the server. Easy to undo: one test file and one helper.
+- **Where:** `e2e/tribeBoards.spec.ts`, `e2e/endTurnsUntilHealthIs0.ts`.
+
+## Q92. How long a browser test waits for the match to start (phase 07, finding F3)
+
+- **From:** the fixer of finding F3 (2026-12-18).
+- **Question:** on GitHub, `e2e/discoveryCards.spec.ts` "a player takes a card with an ability
+  ..." at 2560x1440 failed twice in `startMatch`: the heading "Round 1" did not show within the
+  default 5 seconds. The server log's "restarted by the people who run the site" is the room
+  restart that `e2e/firstPath.spec.ts` asks for on purpose, once per screen size, not a restart
+  of this test's room. Is the start slow, or is something broken?
+- **Solution:** nothing is broken; the wait was shorter than the start can take. The player who
+  accepts first learns of the start only from the waiting room's next refresh (every
+  `WAITING_ROOM_REFRESH_MS`, 3 seconds, Q41), so the default 5 seconds leaves 2 seconds for the
+  refresh request, the game connection and the first draw. Measured locally: the second player
+  sees Round 1 about 0.2 seconds after accepting, the first player 1.8 to 4.1 seconds after;
+  on GitHub's 2-core runner, with the other window drawing the 2560x1440 map, that went past 5
+  seconds. The ability test starts up to 15 matches per screen size, so it meets the slowest
+  start most often. Browser tests now wait for Round 1 for the refresh interval plus the usual
+  5 seconds (`e2e/expectMatchStarted.ts`, used by `startMatch` and by `firstPath.spec.ts`,
+  which had the same wait); the check that both players see Round 1 is unchanged. Options: a
+  faster refresh once the player has accepted (more Worker requests per visit, against Q41 and
+  the budget); a push from the room before the match starts (new server work, Q41 left it for
+  later). Easy to undo: one test helper.
+- **Where:** `e2e/expectMatchStarted.ts`, `e2e/startMatch.ts`, `e2e/firstPath.spec.ts`.

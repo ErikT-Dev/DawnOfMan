@@ -16,7 +16,7 @@ type Props = {
 export function TribesList({ view, players, shownSeat, onShowBoard }: Props): ReactElement {
   return (
     <ol className={styles["tribes"]} aria-label="Tribes">
-      {view.tribes.map(({ seat, influenceCount, strength, victoryPoints, age }) => (
+      {view.tribes.map(({ seat, influenceCount, strength, victoryPoints, endPoints, age }) => (
         <li key={seat} className={styles["tribe"]}>
           <span
             className={styles["swatch"]}
@@ -35,8 +35,8 @@ export function TribesList({ view, players, shownSeat, onShowBoard }: Props): Re
             {seat === view.seat ? " (you)" : ""}, {PLAYER_COLOURS[seat]}
           </button>
           <span className={styles["tribeCounts"]}>
-            Influence {influenceCount}, Strength {strength}, {victoryPoints} victory points, age{" "}
-            {age}
+            Influence {influenceCount}, Strength {strength}, {victoryPoints} victory points and{" "}
+            {endPoints} end points, age {age}
           </span>
         </li>
       ))}

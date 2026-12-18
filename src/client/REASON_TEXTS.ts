@@ -49,6 +49,11 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
     "That card cannot be taken: a card is taken from the card row, and stolen only from another tribe while none of its techs is discovered.",
   holding_places_full: "All of your tribe's holding places hold cards that are not complete.",
   tech_not_held: "That tech is not one still to discover on a card your tribe holds.",
+  cannot_build_here:
+    "A settlement is built on a food hex that is not exhausted, with no settlement on it and no village or city on it or next to it; an upgrade needs your tribe's settlement or village on the hex.",
+  game_over: "The match is over.",
+  piece_in_use:
+    "Your tribe already has a settlement of that level: it has one piece of each level.",
   nothing_to_master:
     "That needs no mastering now: a Master tech is mastered once it is discovered, twice only when it says so; a card with no Master tech once all 3 of its techs are discovered; and an age once your tribe has reached it, once each.",
 };

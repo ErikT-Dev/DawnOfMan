@@ -3,8 +3,9 @@ import type { RoomMemory } from "../../src/server/RoomMemory.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
 import type { CardTally } from "./CardTally.ts";
-import type { CombatTally } from "./CombatTally.ts";
+import type { ActionTally } from "./ActionTally.ts";
 import type { MemoryRoomStorage } from "./MemoryRoomStorage.ts";
+import type { SavedReplay } from "./SavedReplay.ts";
 import type { SimulationOptions } from "./SimulationOptions.ts";
 
 export type SimulationRun = {
@@ -16,8 +17,9 @@ export type SimulationRun = {
   readonly stepLog: Array<string>;
   readonly actionMilliseconds: Array<number>;
   memory: RoomMemory;
+  replay: SavedReplay;
   rejected: number;
-  tally: CombatTally;
+  tally: ActionTally;
   cardTally: CardTally;
   mostRowsWritten: number;
   largestStateRowBytes: number;

@@ -1,4 +1,3 @@
-import type { ActingUnit } from "./ActingUnit";
 import type { AttackAction } from "./AttackAction";
 import { eventGainsOf } from "./eventGainsOf";
 import { gainWhatFits } from "./gainWhatFits";
@@ -45,18 +44,18 @@ function tribeOf(state: GameState, attack: AttackAction): Tribe {
 export function woundTribesOfAttack(
   state: GameState,
   attack: AttackAction,
-  defender: ActingUnit,
+  defendingTribe: Tribe,
   strengthGap: number,
 ): AttackWounds {
   const attacker = tribeOf(state, attack);
   const healthLoss = strengthGap + extraHealthLossOf(attacker);
-  const attackerLoss = attackerHealthLossOf(defender.tribe);
-  const wounded = updateTribe(state, defender.tribe.seat, (tribe) =>
+  const attackerLoss = attackerHealthLossOf(defendingTribe);
+  const wounded = updateTribe(state, defendingTribe.seat, (tribe) =>
     gainWhatFits(woundedTribe(tribe, healthLoss), eventGainsOf(tribe, "attacked")),
   );
   return {
     state: attackerLoss > 0 ? updateTribe(wounded, attack.by, (tribe) => woundedTribe(tribe, attackerLoss)) : wounded,
-    isUnitLossDue: defender.tribe.health <= healthLoss,
+    isUnitLossDue: defendingTribe.health <= healthLoss,
     isAttackerUnitLossDue: attackerLoss > 0 && attacker.health <= attackerLoss,
   };
 }

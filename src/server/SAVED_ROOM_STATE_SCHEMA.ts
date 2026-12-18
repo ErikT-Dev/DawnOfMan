@@ -44,10 +44,13 @@ const GAME_STATE_SCHEMA = v.object({
   cardsTaken: COUNT_SCHEMA,
   events: v.array(v.picklist(EVENT_CARDS)),
   eventDeck: v.array(v.picklist(EVENT_CARDS)),
+  eventDiscards: v.array(v.picklist(EVENT_CARDS)),
+  eventShuffleSeed: COUNT_SCHEMA,
   waitingChoice: WAITING_CHOICE_SCHEMA,
   queuedChoices: v.array(v.nonNullable(WAITING_CHOICE_SCHEMA)),
   attackAwaitingEscape: v.nullable(ATTACK_AWAITING_ESCAPE_SCHEMA),
   endOfTurnStepsLeft: v.nullable(v.array(v.picklist(END_OF_TURN_STEP_NAMES))),
+  winners: v.nullable(v.array(SEAT_SCHEMA)),
 });
 
 export const SAVED_ROOM_STATE_SCHEMA: v.GenericSchema<unknown, SavedRoomState> = v.object({

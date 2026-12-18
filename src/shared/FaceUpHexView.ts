@@ -1,3 +1,4 @@
+import type { EventSpot } from "./EventSpot";
 import type { ExtraType } from "./ExtraType";
 import type { ForageType } from "./ForageType";
 import type { HexEffect } from "./HexEffect";
@@ -15,4 +16,6 @@ export type FaceUpHexView = {
   readonly effect: HexEffect;
   readonly exhaustedBy: Seat | null;
   readonly isRecovered: boolean;
+  readonly eventSpots: ReadonlyArray<EventSpot>;
+  readonly needsPlentyChoice: boolean;
 };

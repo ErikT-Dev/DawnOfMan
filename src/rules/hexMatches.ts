@@ -2,7 +2,11 @@ import type { HexMatch } from "./HexMatch";
 import type { MapHex } from "./MapHex";
 import type { Tribe } from "./Tribe";
 
-export function hexMatches(tribe: Pick<Tribe, "homeTerrain">, hex: MapHex, match: HexMatch): boolean {
+export function hexMatches(
+  tribe: Pick<Tribe, "homeTerrain" | "settlements">,
+  hex: MapHex,
+  match: HexMatch,
+): boolean {
   switch (match.kind) {
     case "forage":
       return hex.forage === match.forage;
@@ -11,7 +15,7 @@ export function hexMatches(tribe: Pick<Tribe, "homeTerrain">, hex: MapHex, match
     case "waterbody_food":
       return hex.extra === "Waterbody" && hex.forage === "Food";
     case "settlement":
-      return false;
+      return tribe.settlements.some((settlement) => settlement.at === hex.at);
     case "home_terrain":
       return hex.land === tribe.homeTerrain;
   }

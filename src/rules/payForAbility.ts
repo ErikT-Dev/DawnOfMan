@@ -8,7 +8,10 @@ import type { Tribe } from "./Tribe";
 import type { UseAbilityAction } from "./UseAbilityAction";
 import { withAbilityUsed } from "./withAbilityUsed";
 
-function chosenGain(gains: ReadonlyArray<HexEffect>, choice: string | undefined): HexEffect | undefined {
+function chosenGain(
+  gains: ReadonlyArray<HexEffect>,
+  choice: string | undefined,
+): HexEffect | undefined {
   const [onlyGain, ...otherGains] = gains;
   if (otherGains.length === 0) {
     return onlyGain;
@@ -26,7 +29,8 @@ export function payForAbility(
     return { ok: false, error: "limit_reached" };
   }
   const gain = chosenGain(ability.gains, action.choice);
-  if (ability.needsSettlement || gain === undefined) {
+  const isMissingSettlement = ability.needsSettlement && tribe.settlements.length === 0;
+  if (isMissingSettlement || gain === undefined) {
     return { ok: false, error: "invalid_choice" };
   }
   const paid = payHexCost(tribe, ability.cost);

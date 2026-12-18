@@ -1,19 +1,30 @@
 import { isDeepStrictEqual } from "node:util";
+import { sharedViewOf } from "../../src/rules/sharedViewOf.ts";
 import { viewFor } from "../../src/rules/viewFor.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
+import { findScoringProblems } from "./findScoringProblems.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
 
 function versionsWithoutChange(
   before: RoomMatch,
   after: RoomMatch,
 ): ReadonlyArray<InvariantFinding> {
-  return after.players.flatMap(({ seat, stateVersion }) => {
+  const moved = after.players.filter(
+    ({ seat, stateVersion }) =>
+      before.players.find((player) => player.seat === seat)?.stateVersion !== stateVersion,
+  );
+  if (moved.length === 0) {
+    return [];
+  }
+  const sharedBefore = sharedViewOf(before.state);
+  const sharedAfter = sharedViewOf(after.state);
+  return moved.flatMap(({ seat, stateVersion }) => {
     const earlier = before.players.find((player) => player.seat === seat)?.stateVersion;
     const isSeenChange = !isDeepStrictEqual(
-      viewFor(before.state, seat, 0),
-      viewFor(after.state, seat, 0),
+      viewFor(before.state, seat, 0, sharedBefore),
+      viewFor(after.state, seat, 0, sharedAfter),
     );
-    return earlier === stateVersion || isSeenChange
+    return isSeenChange
       ? []
       : [
           {
@@ -63,6 +74,7 @@ export function findStepProblems(
   return [
     ...versionsWithoutChange(before, after),
     ...hexesTurnedFaceDown(before, after),
+    ...findScoringProblems(before.state, after.state),
     ...(isAccepted ? [] : changesByRejectedStep(before, after)),
   ];
 }

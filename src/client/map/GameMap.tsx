@@ -4,6 +4,7 @@ import type { GameMapProps } from "../GameMapProps";
 import styles from "../GameScreen.module.css";
 import { FitScene } from "./FitScene";
 import { HexTile } from "./HexTile";
+import { SettlementMarker } from "./SettlementMarker";
 import { UnitMarker } from "./UnitMarker";
 
 type Props = GameMapProps;
@@ -25,6 +26,17 @@ export function GameMap({ view, selected, onChooseHex }: Props): ReactElement {
               onChoose={onChooseHex}
             />
           ))}
+          {view.tribes.flatMap((tribe) =>
+            tribe.settlements.map((settlement) => (
+              <SettlementMarker
+                key={settlement.at}
+                seat={tribe.seat}
+                level={settlement.level}
+                at={settlement.at}
+                onChoose={onChooseHex}
+              />
+            )),
+          )}
           {view.tribes.flatMap((tribe) =>
             tribe.units.map((unit) => (
               <UnitMarker key={unit.at} seat={tribe.seat} at={unit.at} onChoose={onChooseHex} />

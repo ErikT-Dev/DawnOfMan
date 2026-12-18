@@ -1,14 +1,12 @@
 import { expect, type Page } from "@playwright/test";
 import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
 import { checkScreen } from "./checkScreen";
-import { endTurn } from "./endTurn";
+import { endTurnsUntilHealthIs0 } from "./endTurnsUntilHealthIs0";
 import { inTurnOrder } from "./inTurnOrder";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
 import { startMatch } from "./startMatch";
 import { test } from "./test";
-
-const END_TURNS_UNTIL_HEALTH_IS_0 = 3;
 
 function tracksOf(page: Page, boardName: string): ReturnType<Page["getByLabel"]> {
   return page.getByRole("region", { name: boardName }).getByLabel("Tracks");
@@ -51,12 +49,8 @@ test("players act on their boards, see each other's, and lose a unit at Health 0
   });
 
   await test.step("the tribes starve until the first player's Health reaches 0", async () => {
-    for (let turn = 1; turn < END_TURNS_UNTIL_HEALTH_IS_0; turn += 1) {
-      await endTurn(first, second);
-      await endTurn(second, first);
-    }
-    await first.page.getByRole("button", { name: "End turn" }).click();
-    await expect(first.page.getByRole("heading", { name: "Choose a unit to lose" })).toBeVisible();
+    await endTurnsUntilHealthIs0(first, second);
+    await expect(tracksOf(first.page, "Your board")).toContainText("Health6 of 8");
     await expect(
       second.page.getByText(`${first.username}'s Health reached 0`, { exact: false }),
     ).toBeVisible();
@@ -73,6 +67,5 @@ test("players act on their boards, see each other's, and lose a unit at Health 0
     await expect(second.page.getByText("Your turn")).toBeVisible();
     const board = first.page.getByRole("region", { name: "Your board" });
     await expect(board.getByRole("list", { name: "Units" }).getByRole("listitem")).toHaveCount(1);
-    await expect(board.getByLabel("Tracks")).toContainText("Health6 of 8");
   });
 });

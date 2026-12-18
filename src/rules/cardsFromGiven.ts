@@ -5,6 +5,8 @@ import { DISCOVERY_DECKS } from "../shared/DISCOVERY_DECKS";
 import type { GivenMatch } from "./GivenMatch";
 import type { Tribe } from "./Tribe";
 
+const CALM_EVENTS: ReadonlyArray<EventCard> = ["Empty", "Empty", "Empty"];
+
 function checkHeldCards(tribes: ReadonlyArray<Tribe>): void {
   tribes.forEach((tribe) => {
     tribe.cards.forEach(({ card, discovered }) => {
@@ -47,14 +49,14 @@ function withoutOnce(
   }, cards);
 }
 
-function eventsFromGiven(start: DealtCards, given: GivenMatch): Pick<DealtCards, "events" | "eventDeck"> {
-  if (given.events === undefined) {
-    return { events: start.events, eventDeck: start.eventDeck };
-  }
-  return {
-    events: given.events,
-    eventDeck: withoutOnce([...start.events, ...start.eventDeck], given.events),
-  };
+function eventsFromGiven(
+  start: DealtCards,
+  given: GivenMatch,
+): Pick<DealtCards, "events" | "eventDeck" | "eventDiscards"> {
+  const events = given.events ?? CALM_EVENTS;
+  const notInSpots = withoutOnce([...start.events, ...start.eventDeck], events);
+  const eventDeck = given.eventDeck ?? notInSpots;
+  return { events, eventDeck, eventDiscards: withoutOnce(notInSpots, eventDeck) };
 }
 
 export function cardsFromGiven(
@@ -72,6 +74,7 @@ export function cardsFromGiven(
     ...Object.values(givenDecks).flatMap((cards) => cards ?? []),
   ];
   checkPlacedOnce(placed);
+  const deckInPlay = given.deckInPlay ?? start.deckInPlay;
   const decks = start.decks.map(
     (deck, age) =>
       givenDecks[String(age)] ??
@@ -79,14 +82,15 @@ export function cardsFromGiven(
         (card) => !placed.includes(card),
       ),
   );
-  const cardRow = given.cardRow ?? (decks[start.deckInPlay] ?? []).slice(0, CARD_ROW_SIZE);
+  const cardRow = given.cardRow ?? (decks[deckInPlay] ?? []).slice(0, CARD_ROW_SIZE);
   const dealtFromDeck = given.cardRow === undefined ? cardRow.length : 0;
   return {
-    decks: decks.map((deck, age) => (age === start.deckInPlay ? deck.slice(dealtFromDeck) : deck)),
+    decks: decks.map((deck, age) => (age === deckInPlay ? deck.slice(dealtFromDeck) : deck)),
     cardRow,
-    deckInPlay: start.deckInPlay,
+    deckInPlay,
     discards: given.discards ?? start.discards,
     cardsTaken: given.cardsTaken ?? start.cardsTaken,
     ...eventsFromGiven(start, given),
+    eventShuffleSeed: start.eventShuffleSeed,
   };
 }

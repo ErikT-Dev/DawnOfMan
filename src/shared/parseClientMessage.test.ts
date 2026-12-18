@@ -31,6 +31,73 @@ describe("parseClientMessage", () => {
     expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
   });
 
+  it("reads a build, an upgrade and a rebuild of a settlement", () => {
+    const messages = [
+      { ...ACTION_ENVELOPE, type: "build", at: "0,0", helper: "1,0" },
+      { ...ACTION_ENVELOPE, type: "upgrade", at: "0,0", helper: "1,0" },
+      { ...ACTION_ENVELOPE, type: "rebuild", at: "0,0", helper: "1,0", level: "village" },
+    ];
+    expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
+  });
+
+  it("rejects a rebuild of a level that does not exist as malformed", () => {
+    const rebuild = {
+      ...ACTION_ENVELOPE,
+      type: "rebuild",
+      at: "0,0",
+      helper: "1,0",
+      level: "town",
+    };
+    expect(parse(rebuild)).toEqual({ ok: false, error: "malformed_message" });
+  });
+
+  it("reads a domestication and rejects one of an unknown kind as malformed", () => {
+    const domestication = {
+      ...ACTION_ENVELOPE,
+      type: "domesticate",
+      kind: "grains",
+      unit: "1,0",
+      at: "0,0",
+    };
+    expect(parse(domestication)).toEqual({ ok: true, value: domestication });
+    expect(parse({ ...domestication, kind: "fish" })).toEqual({
+      ok: false,
+      error: "malformed_message",
+    });
+  });
+
+  it("reads a tradition with and without a hex and rejects an unknown one as malformed", () => {
+    const tradition = { ...ACTION_ENVELOPE, type: "adopt_tradition", tradition: "Better storage" };
+    const homeTerrain = { ...tradition, tradition: "Choose home terrain", at: "0,0" };
+    expect(parse(tradition)).toEqual({ ok: true, value: tradition });
+    expect(parse(homeTerrain)).toEqual({ ok: true, value: homeTerrain });
+    expect(parse({ ...tradition, tradition: "Better hunting" })).toEqual({
+      ok: false,
+      error: "malformed_message",
+    });
+  });
+
+  it("reads a spirit guidance and rejects a number that is not one as malformed", () => {
+    const guidance = { ...ACTION_ENVELOPE, type: "receive_spirit_guidance", number: 11 };
+    expect(parse(guidance)).toEqual({ ok: true, value: guidance });
+    expect(parse({ ...guidance, number: 12 })).toEqual({ ok: false, error: "malformed_message" });
+  });
+
+  it("reads an attack that takes a settlement and rejects another conquest choice as malformed", () => {
+    const attack = {
+      ...ACTION_ENVELOPE,
+      type: "attack",
+      from: "0,0",
+      to: "1,0",
+      settlement: "take",
+    };
+    expect(parse(attack)).toEqual({ ok: true, value: attack });
+    expect(parse({ ...attack, settlement: "burn" })).toEqual({
+      ok: false,
+      error: "malformed_message",
+    });
+  });
+
   it("reads a forage with and without a resource to give up", () => {
     const messages = [
       { ...ACTION_ENVELOPE, type: "forage", at: "0,0" },

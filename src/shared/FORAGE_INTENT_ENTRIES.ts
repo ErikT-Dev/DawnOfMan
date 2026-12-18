@@ -6,4 +6,5 @@ export const FORAGE_INTENT_ENTRIES = {
   type: v.literal("forage"),
   at: HEX_KEY_SCHEMA,
   makeRoom: v.exactOptional(v.picklist(RESOURCES)),
+  choice: v.exactOptional(v.string()),
 };

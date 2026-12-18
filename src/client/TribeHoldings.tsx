@@ -4,6 +4,7 @@ import type { PlayerView } from "../shared/PlayerView";
 import type { TribeView } from "../shared/TribeView";
 import styles from "./GameScreen.module.css";
 import { HeldCards } from "./HeldCards";
+import { SettlementHoldings } from "./SettlementHoldings";
 import { unitText } from "./unitText";
 
 type Props = {
@@ -33,6 +34,7 @@ export function TribeHoldings({ view, tribe, onSteal }: Props): ReactElement {
           <li key={`${String(index)}-${unit.at}`}>{unitText(view, unit)}</li>
         ))}
       </ul>
+      <SettlementHoldings view={view} tribe={tribe} />
       <HeldCards label="Cards held" cards={tribe.cards} onSteal={onSteal} />
       <HeldCards label="Complete cards" cards={tribe.complete} onSteal={null} />
     </>

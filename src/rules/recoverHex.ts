@@ -11,7 +11,9 @@ import { techEffectsOf } from "./techEffectsOf";
 import type { Tribe } from "./Tribe";
 
 function cultureCostOf(tribe: Tribe): number {
-  const isFree = techEffectsOf(tribe).some((effect) => effect.kind === "free_recovery");
+  const isFree =
+    tribe.traditions["Free recovery"] > 0 ||
+    techEffectsOf(tribe).some((effect) => effect.kind === "free_recovery");
   return isFree ? 0 : RECOVER_COST.culture;
 }
 
