@@ -300,6 +300,7 @@ Written by the finisher, the coordinator and the releaser.
 | Job | Minutes | Tokens | Tool calls | Result |
 |---|---|---|---|---|
 | Starter | 4 | 141,953 | 41 | done |
+| Builder 1 | 11 | 107,357 | 41 | done |
 
 ## Report
 
