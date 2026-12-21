@@ -317,6 +317,7 @@ Written by the finisher, the coordinator and the releaser.
 |---|---|---|---|---|
 | Starter | 4 | 141,953 | 41 | done |
 | Builder 1 | 11 | 107,357 | 41 | done |
+| Builder 2 | 11 | 149,933 | 40 | done |
 
 ## Report
 
