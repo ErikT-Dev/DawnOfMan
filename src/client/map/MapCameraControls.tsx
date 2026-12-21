@@ -1,14 +1,16 @@
 import type { ReactElement } from "react";
 import type { MapCameraControl } from "./MapCameraControl";
 import styles from "./MapCameraControls.module.css";
+import { useScreenScale } from "../useScreenScale";
 
 type Props = {
   readonly control: MapCameraControl;
 };
 
 export function MapCameraControls({ control }: Props): ReactElement {
+  const scale = useScreenScale();
   return (
-    <div className={styles["controls"]} role="group" aria-label="Map view">
+    <div className={styles["controls"]} role="group" aria-label="Map view" style={{ zoom: scale }}>
       <button
         type="button"
         className={styles["button"]}

@@ -1,5 +1,7 @@
 import type { ReactElement } from "react";
+import { EVENT_SPOT_NAMES } from "../shared/EVENT_SPOT_NAMES";
 import type { PlayerView } from "../shared/PlayerView";
+import { EventSpotCard } from "./EventSpotCard";
 import styles from "./GameScreen.module.css";
 import { playerName } from "./playerName";
 
@@ -13,16 +15,20 @@ export function TurnBar({ view, players }: Props): ReactElement {
     view.turn === view.seat ? "Your turn" : `${playerName(players, view.turn)}'s turn`;
   return (
     <header className={styles["topBar"]}>
-      <h2 className={styles["round"]}>Round {view.round}</h2>
-      <p className={styles["turn"]}>{view.season === "summer" ? "Summer" : "Winter"}</p>
-      <p className={styles["turn"]}>{turnText}</p>
+      <div className={styles["turnStatus"]}>
+        <div className={styles["roundLine"]}>
+          <h2 className={styles["round"]}>Round {view.round}</h2>
+          <p className={styles["season"]}>{view.season === "summer" ? "Summer" : "Winter"}</p>
+        </div>
+        <p className={styles["turn"]}>{turnText}</p>
+      </div>
       <ol className={styles["events"]} aria-label="Event spots">
-        {view.events.map((event, index) => (
-          <li key={`${String(index)}-${event}`} className={styles["card"]}>
-            {event}
-          </li>
-        ))}
+        {EVENT_SPOT_NAMES.map((spot, index) => {
+          const card = view.events[index];
+          return card === undefined ? null : <EventSpotCard key={spot} spot={spot} card={card} />;
+        })}
       </ol>
+      <div className={styles["clock"]} />
     </header>
   );
 }

@@ -12,6 +12,7 @@ import { ANN_TOKEN } from "./testing/FakeSite";
 import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
+import { tribeCardText } from "./testing/tribeCardText";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
 
@@ -46,10 +47,14 @@ describe("GameScreen", () => {
     expect(screen.getByRole("heading", { name: "Round 1" })).toBeDefined();
     expect(screen.getByText("Summer")).toBeDefined();
     expect(screen.getByText("Your turn")).toBeDefined();
-    expect(screen.getByRole("list", { name: "Tribes" }).textContent).toBe(
-      "Ann (you), blueInfluence 1, Strength 0, 0 victory points and 0 end points, age 0" +
-        "Bob, redInfluence 3, Strength 4, 2 victory points and 0 end points, age 1",
-    );
+    expect(
+      within(screen.getByRole("list", { name: "Tribes" }))
+        .getAllByRole("listitem")
+        .map(tribeCardText),
+    ).toEqual([
+      "Ann (you), blue · Playing · Influence 1, Strength 0, VP 0, Age 0 · 1 unit · 0 settlements · 0 end points",
+      "Bob, red · Waiting · Influence 3, Strength 4, VP 2, Age 1 · 0 units · 0 settlements · 0 end points",
+    ]);
     expect(screen.getByRole("button", { name: "Human on Hex 2, Forest" })).toBeDefined();
     deliverView(rooms, { ...sampleView(2), round: 2, season: "winter", turn: 2 });
     expect(screen.getByText("Winter")).toBeDefined();
@@ -78,7 +83,11 @@ describe("GameScreen", () => {
         .getAllByRole("heading")
         .map((heading) => heading.textContent),
     ).toEqual(["Card 4", "Card 7", "Card 9"]);
-    expect(screen.getByRole("list", { name: "Event spots" }).textContent).toBe("TaigaBerriesEmpty");
+    expect(
+      within(screen.getByRole("list", { name: "Event spots" }))
+        .getAllByRole("listitem")
+        .map((spot) => spot.textContent.trim()),
+    ).toEqual(["InhospitableTaiga", "Easy goingBerries", "PlentyEmpty"]);
   });
 
   it("opens another tribe's board from the tribes list, with its upkeep, boxes, units and cards", () => {

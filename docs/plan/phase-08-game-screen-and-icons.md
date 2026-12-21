@@ -309,7 +309,7 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   through `camera.unlessDragged`, so a new clickable piece on the map must too. Checked in a
   local browser (zoom, wheel, drag, a drag ending on a hex chooses nothing, a click does); item
   8 may add a browser test of the buttons by name.
-- [ ] **4.1 The layout, the top bar and the tribes panel** (large). Covers UI1.3, UI2.3 (without
+- [x] **4.1 The layout, the top bar and the tribes panel** (large). Covers UI1.3, UI2.3 (without
   the time), UI2.4 (without away marks and time banks). The screen laid out for 1920×1080:
   scaled up evenly above it with the map taking the extra room; below it the side panels
   narrower, their contents scrolling inside, the top and bottom bars always whole. Top bar:
@@ -318,6 +318,25 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   view already says if it does; otherwise later phases), Influence, Strength, victory points,
   age. Leave room in both for 10's time, away marks and time banks, so 10 adds them without
   moving the rest. Reuse `TurnBar`, `TribesPanel`, `TribesList`.
+  Done (2026-12-21); nothing differed from the phase file. The map fills the window behind the
+  panels; the panels sit in a layer (`.hud` in `GameBoard`) whose CSS `zoom` is
+  `useScreenScale()` (`screenScaleOf`: 1 up to 1920×1080, then the smaller of the two ratios),
+  so above 1920×1080 everything scales evenly; below it the side panels narrow
+  (`--layout-side-panel-width`, `--layout-stats-panel-width`) and scroll inside. The tribes
+  panel shows Playing or Waiting beside each name (the design's status slot, where 10 puts
+  Away) and a line of units, settlements and end points (10 appends the time bank); the end
+  points stay because the list showed them before. The site's "Dawn of Man" heading is
+  visually hidden during a match. For later items: the layout's sizes are `--layout-*` tokens
+  in `designTokens.css`; the left column (`.leftColumn`, top 96 to bottom 120 at 1920×1080)
+  holds the tribes panel and takes 4.2's selected hex panel below it; the bottom bar (4.2) goes
+  at the bottom between the left edge and the stats panel, `--layout-bottom-bar-height` high;
+  the right panel (`.panel`, "Tribes and actions") is the stats panel's place and still holds
+  every control and window until 4.2, 4.3 and 6 move them. The top bar keeps an empty
+  `.clock` slot (`--layout-clock-width`) at its right for 10's time and 6's menu. A new panel
+  goes inside `.hud`; anything the map draws over the panels (like the camera buttons) uses
+  `useScreenScale` for its own `zoom`. Client tests read a tribe card with
+  `testing/tribeCardText`. The map still fits the whole island to the window, so at 1280×720
+  part of it lies under the stats panel until the player zooms or drags.
 - [ ] **4.2 The selected hex panel and the bottom bar** (large). Covers UI2.5, UI2.7. Q94.5: the
   hex's picture as the map draws it, cut to its outline, with a large copy of its board (item
   3.1's board, the green improved amounts); below it the units on the hex and the actions there

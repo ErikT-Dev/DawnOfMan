@@ -1,23 +1,24 @@
-import { useState, type ReactElement } from "react";
-import type { GameIntent } from "../shared/GameIntent";
+import { useId, type ReactElement } from "react";
 import type { PlayerView } from "../shared/PlayerView";
 import type { Seat } from "../shared/Seat";
-import { TribeBoard } from "./TribeBoard";
+import styles from "./GameScreen.module.css";
 import { TribesList } from "./TribesList";
 
 type Props = {
   readonly view: PlayerView;
   readonly players: ReadonlyArray<string>;
-  readonly onSend: (intent: GameIntent) => void;
+  readonly shownSeat: Seat;
+  readonly onShowBoard: (seat: Seat) => void;
 };
 
-export function TribesPanel({ view, players, onSend }: Props): ReactElement {
-  const [chosenSeat, setChosenSeat] = useState<Seat>(view.seat);
-  const shownSeat = view.tribes.some((tribe) => tribe.seat === chosenSeat) ? chosenSeat : view.seat;
+export function TribesPanel({ view, players, shownSeat, onShowBoard }: Props): ReactElement {
+  const headingId = useId();
   return (
-    <>
-      <TribesList view={view} players={players} shownSeat={shownSeat} onShowBoard={setChosenSeat} />
-      <TribeBoard view={view} seat={shownSeat} players={players} onSend={onSend} />
-    </>
+    <section className={styles["tribesPanel"]} aria-labelledby={headingId}>
+      <h2 id={headingId} className={styles["panelTitle"]}>
+        Tribes
+      </h2>
+      <TribesList view={view} players={players} shownSeat={shownSeat} onShowBoard={onShowBoard} />
+    </section>
   );
 }

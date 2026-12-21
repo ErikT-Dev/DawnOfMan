@@ -123,6 +123,13 @@
   --radius-window: 14px;
   --shadow-panel: 0 6px 24px rgba(0, 0, 0, 0.35);
   --shadow-board: 0 4px 12px rgba(0, 0, 0, 0.55);
+  --layout-edge: 16px;
+  --layout-top-bar-height: 64px;
+  --layout-bottom-bar-height: 88px;
+  --layout-side-panel-width: min(300px, 15.625vw);
+  --layout-stats-panel-width: min(410px, 21.36vw);
+  --layout-clock-width: 360px;
+  --layout-turn-width: 220px;
 }
 
 body {

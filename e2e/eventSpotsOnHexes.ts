@@ -27,10 +27,11 @@ async function boardRows(page: Page): Promise<ReadonlyArray<readonly [string, st
 }
 
 async function expectedSpots(page: Page, unit: string): Promise<ReadonlyArray<string>> {
-  const cards = await page
+  const spots = await page
     .getByRole("list", { name: "Event spots" })
     .getByRole("listitem")
     .allInnerTexts();
+  const cards = spots.map((spot) => spot.trim().split("\n").at(-1)?.trim() ?? "");
   const rows = await boardRows(page);
   const extra = rows.find(([name]) => name === "Food or extra type")?.[1];
   const land = UNIT_LAND.exec(unit)?.groups?.["land"];
