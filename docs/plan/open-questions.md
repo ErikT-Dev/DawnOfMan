@@ -3481,3 +3481,28 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      count toward `game-assets` (phase 09) and are replaced in phase 15.
 - **Where:** phase 08 (Progress items 1, 2, 3, 5, 6, 9), `harness/spec/screens.md` (UI2.2),
   `src/shared/PROTOCOL_VERSION.ts`.
+
+## Q95. The font packages and the design tokens (phase 08, item 1)
+
+- **From:** the builder of phase 08 item 1 (2026-12-21), carrying out Q94.1.
+- **Questions and solutions:**
+  1. **Dependencies `@fontsource/alegreya-sc` 5.3.1 and `@fontsource/alegreya-sans` 5.3.1**
+     (both 2026-12-06, 15 days old, the newest releases; SIL Open Font License), pinned.
+     Purpose: the game's font (D4, Q94.1), served by the site itself. Only the Latin files of
+     the named weights are imported (Alegreya SC 500 and 700, Alegreya Sans 400, 500 and 700),
+     once, from `src/client/main.tsx`. Client bundle: the scripts and styles of the first screen
+     grow by under 1 KB to 98.7 KB gzipped of their 200 (`initial-download`); the font files are
+     separate assets (woff2, 23.7 to 30.9 KB each, 133 KB for all five) that a browser fetches
+     only for a face a page uses, after the text is already shown (`font-display: swap`), so
+     `size-limit` does not count them as scripts. Without them: the design's Google Fonts link
+     (a third party sees every visitor) or font files copied into the repository (no pinned
+     version).
+  2. **The design tokens follow the approved design (D12).** `designTokens.css` takes the
+     design's colours, the two-tone resource colours, the panel, paper and button colours, type
+     sizes, radii and shadows. Three existing values change to the design's: the player colours
+     (blue `#4f86c6`, red `#d0533f`, purple `#9a6bc9`, yellow `#e2c34a`), the event spots'
+     outline colours (Inhospitable `#ff7a55`, Easy going `#d6ec74`, Plenty `#ffc24a`) and the
+     panel background (the design's `rgba(28, 23, 18, 0.94)`). Option: keep the earlier values
+     beside the new ones. No spec rule names a colour. Easy to undo: one file.
+- **Where:** `package.json`, `src/client/main.tsx`, `src/client/styles/designTokens.css`; every
+  screen.

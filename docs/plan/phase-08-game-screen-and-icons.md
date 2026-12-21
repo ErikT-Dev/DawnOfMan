@@ -105,6 +105,14 @@ Written by the helpers.
   the lobby and the rulebook page.
 - Q94.7: the Discoveries window shows the placeholder card pictures (D2), loaded only when it
   opens. Shows up in the Discoveries window.
+- Q95.1: dependencies `@fontsource/alegreya-sc` 5.3.1 and `@fontsource/alegreya-sans` 5.3.1
+  (2026-12-06, OFL), pinned, the Latin files of the five named weights only; the first screen
+  stays at 98.7 KB gzipped of its 200, and the fonts are separate files (133 KB woff2 in all)
+  fetched only when used. Options: the Google Fonts link; files copied into the repository.
+  Shows up on every screen.
+- Q95.2: the design tokens take the design's values, which changes the player colours, the
+  event spots' outline colours and the panel background to the design's. Option: keep the
+  earlier values. Shows up on the map and every panel.
 
 ## Waiting for the owner
 
@@ -153,7 +161,7 @@ to 8 once (Q94.4) and later items keep 8. Order: 1, 2, 5.1, 5.2, 3.1, 3.2, 4.1, 
 every screen changed). Small items (about one commit): 1, 3.2 and 10; every other item is
 **large**.
 
-- [ ] **1 Design tokens and the font** (small). Covers D4, UI3.1 (the game's look). Q94.1: add
+- [x] **1 Design tokens and the font** (small). Covers D4, UI3.1 (the game's look). Q94.1: add
   `@fontsource/alegreya-sc` (500, 700) and `@fontsource/alegreya-sans` (400, 500, 700), pinned,
   each release at least 14 days old, Latin subset only, imported once from the client entry;
   record each in `open-questions.md` with its purpose and size (WF-09) and as a line under For
@@ -161,6 +169,10 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   resource colours, the panel and bar backgrounds, radii and type sizes, so later items take
   every value from the tokens (FE-08). Check that the initial download stays within
   `initial-download` (200 KB; `npm run size`), and that the fonts are not counted as scripts.
+  Done (2026-12-21), Q95; nothing differed from the phase file. For later items: every value
+  of the design is a token in `designTokens.css` (paper, improved, button, resource `-dark`,
+  event `-fill` and `-spot`, type sizes, radii, shadows); take values from there, never a
+  literal. The panel background is now translucent, as in the design.
 - [ ] **2 The icons** (large). Covers D1, D11, UI2.9, the icon parts of UI2.2. Q94.2. One SVG per
   icon in one folder of the client (for example `src/client/icons/`), each with a 24×24 view
   box, drawn new on the original motif (the design's paths are the starting point; the
