@@ -54,6 +54,7 @@ const VIEW: PlayerView = {
   tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, ["5,5"])],
   ...sampleCardsView(),
   waitingChoice: null,
+  own: { domesticationRange: 0, hexes: [] },
 };
 
 const UNEXPLORED: PlayerView = {

@@ -4,28 +4,13 @@ import { changeTribe } from "./changeTribe";
 import type { DomesticateAction } from "./DomesticateAction";
 import { DOMESTICATION_COST } from "../shared/DOMESTICATION_COST";
 import { DOMESTICATION_EXTRAS } from "../shared/DOMESTICATION_EXTRAS";
+import { domesticationBonusOf } from "./domesticationBonusOf";
 import { findOwnUnit } from "./findOwnUnit";
 import type { GameState } from "./GameState";
 import { hexDistance } from "./hexDistance";
 import { isUnlocked } from "./isUnlocked";
 import { payHexCost } from "./payHexCost";
-import { techEffectsOf } from "./techEffectsOf";
 import type { Tribe } from "./Tribe";
-
-type DomesticationBonus = { readonly range: number; readonly productionLess: number };
-
-function domesticationBonusOf(tribe: Tribe): DomesticationBonus {
-  return techEffectsOf(tribe).reduce(
-    (bonus, effect) =>
-      effect.kind === "domestication"
-        ? {
-            range: bonus.range + effect.range,
-            productionLess: bonus.productionLess + effect.productionLess,
-          }
-        : bonus,
-    { range: 0, productionLess: 0 },
-  );
-}
 
 function findDomesticationRejection(
   state: GameState,

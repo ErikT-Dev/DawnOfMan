@@ -56,6 +56,7 @@ function viewOf(hexes: ReadonlyArray<FaceUpHexView>, tribes: ReadonlyArray<Tribe
     tribes,
     ...sampleCardsView(),
     waitingChoice: null,
+    own: { domesticationRange: 0, hexes: [] },
   };
 }
 

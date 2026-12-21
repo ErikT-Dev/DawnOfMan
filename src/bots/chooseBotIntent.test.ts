@@ -54,6 +54,7 @@ function viewWith(
     tribes: [own, other],
     ...sampleCardsView(),
     waitingChoice: null,
+    own: { domesticationRange: 0, hexes: [] },
   };
 }
 

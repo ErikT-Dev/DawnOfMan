@@ -29,6 +29,7 @@ function viewWith(own: Partial<TribeView>, other: Partial<TribeView> = {}): Play
     ],
     ...sampleCardsView(),
     waitingChoice: null,
+    own: { domesticationRange: 0, hexes: [] },
   };
 }
 

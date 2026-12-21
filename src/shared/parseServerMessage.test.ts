@@ -42,6 +42,13 @@ const VIEW = {
   tribes: [sampleTribe(1, ["0,0"], { action: 1 }), sampleTribe(2, [])],
   ...sampleCardsView(),
   waitingChoice: { kind: "make_room", by: 2, resource: "Idea" },
+  own: {
+    domesticationRange: 1,
+    hexes: [
+      { at: "0,0", effect: { Food: 4 }, hasFoodTypeTech: true },
+      { at: "1,0", effect: { Food: 3, Health: -1 }, hasFoodTypeTech: false },
+    ],
+  },
 };
 
 function parse(message: unknown): ReturnType<typeof parseServerMessage> {
@@ -82,6 +89,19 @@ describe("parseServerMessage", () => {
       ok: false,
       error: "malformed_message",
     });
+  });
+
+  it("rejects a view without the viewer's own part or with a negative domestication range as malformed", () => {
+    const { own, ...withoutOwn } = VIEW;
+    const negativeRange = { ...VIEW, own: { ...own, domesticationRange: -1 } };
+    expect(
+      [withoutOwn, negativeRange].map((view) =>
+        parse({ type: "view", protocolVersion: PROTOCOL_VERSION, view }),
+      ),
+    ).toEqual([
+      { ok: false, error: "malformed_message" },
+      { ok: false, error: "malformed_message" },
+    ]);
   });
 
   it("rejects a rejection with an unknown reason as malformed", () => {

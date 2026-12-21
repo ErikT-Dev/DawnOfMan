@@ -16,6 +16,8 @@ import { WAITING_CHOICE_SCHEMA } from "./WAITING_CHOICE_SCHEMA";
 
 const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
 
+const HEX_EFFECT_SCHEMA = v.record(v.picklist(HEX_EFFECT_NAMES), v.pipe(v.number(), v.integer()));
+
 const HEX_VIEW_SCHEMA = v.variant("kind", [
   v.object({
     kind: v.literal("face_up"),
@@ -24,7 +26,7 @@ const HEX_VIEW_SCHEMA = v.variant("kind", [
     land: v.picklist(LAND_TYPES),
     forage: v.picklist(FORAGE_TYPES),
     extra: v.picklist(EXTRA_TYPES),
-    effect: v.record(v.picklist(HEX_EFFECT_NAMES), v.pipe(v.number(), v.integer())),
+    effect: HEX_EFFECT_SCHEMA,
     exhaustedBy: v.nullable(v.picklist(SEATS)),
     isRecovered: v.boolean(),
     eventSpots: v.array(v.picklist(EVENT_SPOT_NAMES)),
@@ -32,6 +34,17 @@ const HEX_VIEW_SCHEMA = v.variant("kind", [
   }),
   v.object({ kind: v.literal("face_down"), at: HEX_KEY_SCHEMA }),
 ]);
+
+const OWN_VIEW_SCHEMA = v.object({
+  domesticationRange: COUNT_SCHEMA,
+  hexes: v.array(
+    v.object({
+      at: HEX_KEY_SCHEMA,
+      effect: HEX_EFFECT_SCHEMA,
+      hasFoodTypeTech: v.boolean(),
+    }),
+  ),
+});
 
 const PLAYER_VIEW_SCHEMA = v.object({
   seat: v.picklist(SEATS),
@@ -51,6 +64,7 @@ const PLAYER_VIEW_SCHEMA = v.object({
   winners: v.nullable(v.array(v.picklist(SEATS))),
   gatheringOptions: v.array(v.string()),
   waitingChoice: WAITING_CHOICE_SCHEMA,
+  own: OWN_VIEW_SCHEMA,
 });
 
 export const SERVER_MESSAGE_SCHEMA: v.GenericSchema<unknown, ServerMessage> = v.variant("type", [

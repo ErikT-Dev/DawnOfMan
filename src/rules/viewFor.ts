@@ -4,6 +4,7 @@ import type { Seat } from "../shared/Seat";
 import type { GameState } from "./GameState";
 import { gatheringOptionsOf } from "./gatheringOptionsOf";
 import { hexViewOf } from "./hexViewOf";
+import { ownViewOf } from "./ownViewOf";
 import type { SharedView } from "./SharedView";
 import { sharedViewOf } from "./sharedViewOf";
 import type { Tribe } from "./Tribe";
@@ -35,5 +36,6 @@ export function viewFor(
     hexes: hexViewsForViewer(state, viewer, shared.hexes),
     gatheringOptions: viewer === undefined ? [] : gatheringOptionsOf(viewer, state.tribes),
     waitingChoice: state.waitingChoice,
+    own: ownViewOf(state, viewer, shared.hexes),
   };
 }
