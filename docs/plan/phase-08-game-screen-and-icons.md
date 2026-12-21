@@ -113,6 +113,12 @@ Written by the helpers.
 - Q95.2: the design tokens take the design's values, which changes the player colours, the
   event spots' outline colours and the panel background to the design's. Option: keep the
   earlier values. Shows up on the map and every panel.
+- Q96: 31 icons in `src/client/icons/`: the design's pieces, counts, resources and event spots,
+  and new drawings in the same style for the eleven food and extra types and Experimenting
+  (not in the design); the settlement tent gets the tab icon's crossed poles; every drawing is
+  one colour and `GameIcon` colours a count or resource from its token. Options: only the
+  design's icons, the types as text; colours written into the files. Shows up on the map, the
+  panels and the rules page; the icon sheet is the picture of Q94.2.
 
 ## Waiting for the owner
 
@@ -173,7 +179,7 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   of the design is a token in `designTokens.css` (paper, improved, button, resource `-dark`,
   event `-fill` and `-spot`, type sizes, radii, shadows); take values from there, never a
   literal. The panel background is now translucent, as in the design.
-- [ ] **2 The icons** (large). Covers D1, D11, UI2.9, the icon parts of UI2.2. Q94.2. One SVG per
+- [x] **2 The icons** (large). Covers D1, D11, UI2.9, the icon parts of UI2.2. Q94.2. One SVG per
   icon in one folder of the client (for example `src/client/icons/`), each with a 24×24 view
   box, drawn new on the original motif (the design's paths are the starting point; the
   original PNGs in `tools/rulebook/page/icons/` only as a reference for the motif, never
@@ -185,6 +191,16 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   example `GameIcon`) draws any of them inline with an accessible name; the map and the rules
   page read the same files. Make a picture of the whole sheet (in the scratchpad, or a browser
   screenshot) for the owner's approval line (Q94.2), and name it in the report.
+  Done (2026-12-21), Q96; nothing differed from the phase file. For later items: draw an icon
+  with `<GameIcon name label tone />` (`src/client/icons/GameIcon.tsx`): `name` is a
+  `GameIconName` (unit kinds, "Settlement", the counts, resources, extra types,
+  "Experimenting", event spots; a working type is its count or resource), `label` its
+  accessible name or `null` beside a text that already names it, `tone` "own-light" (on dark
+  panels), "own-dark" (on the paper boards) or "current" (the colour around it; pieces and
+  types always use it). It is 1.5em square; set a stroke width or size by CSS around it. The
+  raw files are `src/client/icons/<iconFileName(name)>` (paths only, `currentColor`), for the
+  map's canvas textures (3.1) and the rules page (9). The icon sheet for the owner was rendered
+  from these files (rebuild it with a page that inlines them if they change).
 - [ ] **5.1 The view: domestication range and the player's own amounts** (large). Covers ST6.4
   (the known gap of Q90), the data of UI2.2 and UI2.5. Q94.4. Add, for the viewing seat only:
   its domestication range (from `domesticate.ts`'s bonus: reuse the code that sums `range`

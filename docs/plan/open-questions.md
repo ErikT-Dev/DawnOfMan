@@ -3506,3 +3506,26 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      beside the new ones. No spec rule names a colour. Easy to undo: one file.
 - **Where:** `package.json`, `src/client/main.tsx`, `src/client/styles/designTokens.css`; every
   screen.
+
+## Q96. The icon set (phase 08, item 2)
+
+- **From:** the builder of phase 08 item 2 (2026-12-21), carrying out Q94.2.
+- **Questions and solutions:**
+  1. **Which icons, and from where.** 31 SVG files in `src/client/icons/`, each a 24×24 view
+     box of paths only: the pieces (Human, Warrior, Leader, Settlement), the counts (Food,
+     Health, Action, Influence, Strength), the seven resources, the eleven food and extra types,
+     the Experimenting working type (the other working types share the count and resource
+     icons; None has none) and the three event spots. The pieces, counts, resources and event
+     spots are the approved design's drawings; the food and extra types and Experimenting are
+     not in the design and are drawn new in its line style (berries, an apple, a leaf, a pea
+     pod, a mushroom, an acorn, a tuber, waves, a mountain, a goat's head, a wheat ear, a
+     mortar and pestle). The settlement tent gets the tab icon's crossed poles (D14) and its
+     door is cut out; the warrior's eye is cut out. Option: draw only the design's icons and
+     leave the types as text. Easy to undo: the drawings.
+  2. **Colour.** Every drawing is in one colour (`currentColor`), as in the design; the
+     `GameIcon` component colours a count or resource from its design token, light on the dark
+     panels (`own-light`) or dark on paper (`own-dark`), and every other icon takes the colour
+     around it (`current`). The files hold no colour, so the tokens stay the one place for them
+     (FE-08), and item 3.1 and the rules page colour them the same way. Option: colours written
+     into each file.
+- **Where:** `src/client/icons/`; the icon sheet shown with the phase's approval (Q94.2).
