@@ -1,13 +1,19 @@
 import type { HexView } from "../shared/HexView";
+import { NO_LEARNINGS } from "../shared/NO_LEARNINGS";
 import type { OwnView } from "../shared/OwnView";
 import { domesticationBonusOf } from "./domesticationBonusOf";
 import type { GameState } from "./GameState";
 import { hasFoodTypeTech } from "./hasFoodTypeTech";
+import { learningsOf } from "./learningsOf";
+import { namedTechEffectsOf } from "./namedTechEffectsOf";
 import { ownForageEffectOf } from "./ownForageEffectOf";
-import { techEffectsOf } from "./techEffectsOf";
 import type { Tribe } from "./Tribe";
 
-const NO_TRIBE_VIEW: OwnView = { domesticationRange: 0, hexes: [] };
+const NO_TRIBE_VIEW: OwnView = {
+  domesticationRange: 0,
+  hexes: [],
+  learnings: NO_LEARNINGS,
+};
 
 export function ownViewOf(
   state: GameState,
@@ -17,7 +23,8 @@ export function ownViewOf(
   if (viewer === undefined) {
     return NO_TRIBE_VIEW;
   }
-  const effects = techEffectsOf(viewer);
+  const named = namedTechEffectsOf(viewer);
+  const effects = named.map(({ effect }) => effect);
   const mapHexAt = new Map(state.hexes.map((hex) => [hex.at, hex]));
   return {
     domesticationRange: domesticationBonusOf(viewer).range,
@@ -33,5 +40,6 @@ export function ownViewOf(
           ]
         : [];
     }),
+    learnings: learningsOf(viewer, named),
   };
 }

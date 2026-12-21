@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { NO_LEARNINGS } from "../shared/NO_LEARNINGS";
 import type { PlayerView } from "../shared/PlayerView";
 import type { TribeView } from "../shared/TribeView";
 import { sampleCardsView } from "../shared/testing/sampleCardsView";
@@ -29,7 +30,7 @@ function viewWith(own: Partial<TribeView>, other: Partial<TribeView> = {}): Play
     ],
     ...sampleCardsView(),
     waitingChoice: null,
-    own: { domesticationRange: 0, hexes: [] },
+    own: { domesticationRange: 0, hexes: [], learnings: NO_LEARNINGS },
   };
 }
 

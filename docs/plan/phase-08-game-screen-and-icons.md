@@ -129,6 +129,15 @@ Written by the helpers.
   the state, so the `views-show-open-information` invariant checks it for every seat after
   every simulated action; without it the check fails on every view. Shows up in
   `npm run harness`.
+- Q98: the viewing tribe's Learnings are data in `own.learnings`, in the design's three groups:
+  what the techs add to foraging each kind of hex (summed, with the techs), the other tech
+  effects by their card text (with the techs), and the lasting gains each with its source
+  (unlocked parts, home terrain, limits and upkeep raised or lowered, free exhaustion or
+  recovery, domestications); `PROTOCOL_VERSION` stays 8. Options: finished sentences from the
+  engine; only sums without sources. Shows up in the stats panel from item 4.3.
+- Q98.5, protected file: `tools/simulator/findViewProblems.ts` builds the Learnings too, so the
+  `views-show-open-information` invariant checks them for every seat. Shows up in
+  `npm run harness`.
 
 ## Waiting for the owner
 
@@ -233,7 +242,7 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   (extend `OwnView`, `OWN_VIEW_SCHEMA` in `SERVER_MESSAGE_SCHEMA.ts`, `ownViewOf` and
   `findViewProblems`' `own`); the version stays 8. Client fixtures: `sampleView` has `own`; the
   bot tests' views have an empty one.
-- [ ] **5.2 The view: the Learnings** (large). Covers the data of UI2.6's Learnings. Q94.4. For
+- [x] **5.2 The view: the Learnings** (large). Covers the data of UI2.6's Learnings. Q94.4. For
   the viewing seat only, a list of what the tribe gained for good: what its techs add to
   foraging each kind of hex, its abilities and bonuses, its lasting gains (unlocked parts, home
   terrain, limits and upkeep raised or lowered, domestications), each line with where it came
@@ -241,6 +250,16 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   wanted grouping (Foraging; Abilities and bonuses; ...). Reuse `techEffectsOf`, `techBonusOf`,
   `countBonusOf`, `abilityViewsOf`, `TechEffect`, the card data in `src/shared/` (`DISCOVERY_CARDS`,
   `cardTechsOf`). Engine unit tests drive it through `viewFor`; same version 8 as 5.1.
+  Done (2026-12-21), Q98; nothing differed from the phase file. For later items (4.3):
+  `view.own.learnings` has `foraging` (`{ hexes, connectedTo, gain, from }`: `hexes` is the
+  card's wording such as "Skill", "Leafy Greens" or "Your home terrain", `gain` a `HexEffect`
+  summed over the techs in `from`; lines with the same gain are not merged, the panel may join
+  them), `bonuses` (`{ text, from }`, the card's effect text) and `lasting`
+  (`LastingLearning`: `unlocked`, `home_terrain`, `change` with `change` one of
+  `LASTING_CHANGES` and a signed `amount`, one line per source, `free`, `domestication`), each
+  source a `LearningSource`. The panel words them; `sampleView` has `NO_LEARNINGS`, so a
+  client test adds its own rows. `npm run check` took 4.84 of its 5 minutes; any per-view work
+  in the engine shows in it.
 - [ ] **3.1 The hex boards and pieces on the map** (large). Covers UI2.2, D6, D11, Q94.3. The
   tilted board (25°, D6) at the front of each face-up hex except Sea and Mountain Belt: top half
   the food or extra type (round frame) and working type (hexagonal frame), bottom half in muted

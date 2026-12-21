@@ -48,6 +48,20 @@ const VIEW = {
       { at: "0,0", effect: { Food: 4 }, hasFoodTypeTech: true },
       { at: "1,0", effect: { Food: 3, Health: -1 }, hasFoodTypeTech: false },
     ],
+    learnings: {
+      foraging: [{ hexes: "Skill", connectedTo: null, gain: { Skill: 2 }, from: ["Digging"] }],
+      bonuses: [{ text: "Scouting +1 Food", from: ["Migration"] }],
+      lasting: [
+        { kind: "unlocked", part: "trade", from: { kind: "met_tribe" } },
+        {
+          kind: "change",
+          change: "upkeep_level",
+          amount: -1,
+          from: { kind: "spirit_guidance", guidance: 3 },
+        },
+        { kind: "domestication", domestication: "animals" },
+      ],
+    },
   },
 };
 
@@ -102,6 +116,28 @@ describe("parseServerMessage", () => {
       { ok: false, error: "malformed_message" },
       { ok: false, error: "malformed_message" },
     ]);
+  });
+
+  it("rejects a view whose Learnings miss a list or name an unknown lasting gain as malformed", () => {
+    const { own } = VIEW;
+    const { bonuses, ...withoutBonuses } = own.learnings;
+    const unknownGain = {
+      ...own.learnings,
+      lasting: [{ kind: "wings", from: { kind: "met_tribe" } }],
+    };
+    expect(
+      [{ ...withoutBonuses }, unknownGain].map((learnings) =>
+        parse({
+          type: "view",
+          protocolVersion: PROTOCOL_VERSION,
+          view: { ...VIEW, own: { ...own, learnings } },
+        }),
+      ),
+    ).toEqual([
+      { ok: false, error: "malformed_message" },
+      { ok: false, error: "malformed_message" },
+    ]);
+    expect(bonuses).toHaveLength(1);
   });
 
   it("rejects a rejection with an unknown reason as malformed", () => {

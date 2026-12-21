@@ -3569,3 +3569,43 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `domesticationBonusOf.ts`; `src/shared/OwnView.ts`, `OwnHexView.ts`, `PlayerView.ts`,
   `SERVER_MESSAGE_SCHEMA.ts`, `PROTOCOL_VERSION.ts`; `src/client/DomesticationChoices.tsx`;
   `tools/simulator/findViewProblems.ts`.
+
+## Q98. The viewing tribe's Learnings in the view (phase 08, item 5.2)
+
+- **From:** the builder of phase 08 item 5.2 (2026-12-21), carrying out Q94.4 for UI2.6's
+  Learnings.
+- **Questions and solutions:**
+  1. **Shape.** `own.learnings` holds three lists, the design's three groups: `foraging`,
+     `bonuses` (abilities and bonuses) and `lasting`. The engine gives data, not sentences; the
+     stats panel (item 4.3) words and groups the lines. Options: finished text lines from the
+     engine (wording would move into the rules); every tribe's Learnings (Q94.4 says no).
+     Easy to undo: view fields only; `PROTOCOL_VERSION` stays 8 (5.1 raised it in this phase).
+  2. **Foraging.** One line per kind of hex the techs name (its card wording: a forage type such
+     as "Skill" or "Experimenting", an extra or land type such as "Leafy Greens", "Settlement",
+     "Your home terrain", "Waterbody food hexes") and per "connected to" condition, with the
+     techs' gains summed and every tech listed once for each time it counts (a tech mastered
+     twice is listed twice). Lines with the same gain are not merged; the panel may join them.
+  3. **Abilities and bonuses.** Every other tech effect, one line per effect text as the card
+     says it (brackets resolved), with its techs; a text that holds two effects ("Scouting +1 hex
+     and +1 Food") names its tech once. Food limit, resource limit, holding places and "lower
+     upkeep level" go to the lasting gains instead.
+  4. **Lasting gains**, each with its source: every unlocked part (from the first discovered tech
+     that unlocks it, else the mastered age that unlocked it, else a tribe met); the home terrain
+     (the tradition Choose home terrain); the limits and the upkeep raised or lowered, one line
+     per source (techs, traditions with their adoption count, spirit guidances one by one, the
+     age reached, each domestication, the experience box 10's uses), in the order Food limit,
+     resource limit, Health limit, holding places, trade range, upkeep level; the traditions Free
+     exhaustion and Free recovery; and the domestications. The upkeep lines are the TB7.1 rows
+     that do not depend on units, settlements or Strength. Option: only the sums (the spec asks
+     where each line came from).
+  5. **Cost.** The tech effects are read once per view (`namedTechEffectsOf`), shared by the hex
+     amounts and the Learnings; the simulator's open-information check (protected) builds the
+     Learnings with the same function. A first version made the harness run about 10 seconds
+     longer and `npm run check` went over its 5 minutes; the Learnings are now built without
+     sorting or grouping passes, and the hex effects are summed more cheaply (also for the own
+     hex amounts), so the harness run is back to its earlier time (check 4.84 minutes).
+- **Where:** `src/rules/learningsOf.ts`, `foragingLearningsOf.ts`, `bonusLearningsOf.ts`,
+  `lastingLearningsOf.ts`, `changeLearningsOf.ts`, `unlockedLearningsOf.ts`, `hexMatchText.ts`,
+  `sumOfHexEffects.ts`, `ownViewOf.ts`; `src/shared/Learnings.ts`, `ForagingLearning.ts`,
+  `BonusLearning.ts`, `LastingLearning.ts`, `LearningSource.ts`, `LASTING_CHANGES.ts`,
+  `LEARNINGS_SCHEMA.ts`, `HEX_EFFECT_SCHEMA.ts`, `OwnView.ts`; `tools/simulator/findViewProblems.ts`.

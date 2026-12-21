@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { NO_LEARNINGS } from "../shared/NO_LEARNINGS";
 import type { PlayerView } from "../shared/PlayerView";
 import { chooseRandomIntent } from "./chooseRandomIntent";
 import { sampleCardsView } from "../shared/testing/sampleCardsView";
@@ -54,7 +55,7 @@ const VIEW: PlayerView = {
   tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, ["5,5"])],
   ...sampleCardsView(),
   waitingChoice: null,
-  own: { domesticationRange: 0, hexes: [] },
+  own: { domesticationRange: 0, hexes: [], learnings: NO_LEARNINGS },
 };
 
 const UNEXPLORED: PlayerView = {
