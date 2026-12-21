@@ -3609,3 +3609,42 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `sumOfHexEffects.ts`, `ownViewOf.ts`; `src/shared/Learnings.ts`, `ForagingLearning.ts`,
   `BonusLearning.ts`, `LastingLearning.ts`, `LearningSource.ts`, `LASTING_CHANGES.ts`,
   `LEARNINGS_SCHEMA.ts`, `HEX_EFFECT_SCHEMA.ts`, `OwnView.ts`; `tools/simulator/findViewProblems.ts`.
+
+## Q99. The hex boards and pieces on the map (phase 08, item 3.1)
+
+- **From:** the builder of phase 08 item 3.1 (2026-12-21), carrying out UI2.2, D6, D11 and
+  Q94.3.
+- **Questions and solutions:**
+  1. **How the boards are drawn.** Each board is an SVG picture built from the view (item 2's
+     icon files, the design tokens' colours), turned into a texture on a plane that lies at the
+     front of its hex tilted 25 degrees (D6), so it moves with the map; the badges are sprites,
+     which always face the camera, so the icons stay upright. The board's numbers are drawn in
+     the system's sans-serif font, not Alegreya Sans: a picture made from SVG cannot load the
+     page's fonts. Options: drawing on a 2D canvas (could use the font, but every drawing call
+     changes the canvas's settings, which the immutable-data lint rule forbids in client code);
+     HTML boards laid over the canvas (would have to be moved by hand with the camera). Easy to
+     undo: the board's drawing only.
+  2. **The board's colours.** The top half is the occupying player's colour, paper when the hex
+     is empty; the bottom half a muted yellow (new token `--colour-board-yield`). The numbers are
+     dark, and the player's improved ones green on a green highlight, as in the approved design
+     (D12), not D6's green "+" and red "-": the design came later and UI2.2 reserves green for
+     improvements. The food-type border is the design's green (new token
+     `--colour-food-type-tech`). An amount the player's learnings bring to 0 shows "0" in green.
+  3. **The strong highlight.** The selected hex keeps its outline (now in the design's selection
+     colour); during the player's own turn, when the selected hex holds their own piece, its
+     board is also framed in that colour.
+  4. **A text alternative for the map.** The map is a picture (`role="img"`), so a visually
+     hidden list "Boards on the map" says, for every board, the hex, its food or extra type and
+     forage type, what foraging gives the player (improved amounts marked), the food-type tech,
+     the pieces with their colour and whether tapped, and whether it is selected. Screen readers
+     and browser tests read the boards there. Option: none (the boards could not be checked by
+     role and name, as UI2.2's coverage exception asks).
+  5. **Protected file: `eslint.config.js`.** The map folder's list of three.js properties that
+     `react/no-unknown-property` accepts gains `map`, `toneMapped` and `transparent`, the
+     material properties the boards, badges and the softer event outlines set. Without them a
+     material could only be given a picture by changing it after it is made, which the
+     immutable-data rule forbids. No rule is turned off.
+- **Where:** `src/client/map/` (`hexBoardsOf.ts`, `hexBoardSvg.ts`, `pieceBadgeSvg.ts`,
+  `HexBoardWithBadges.tsx`, `HexBoardPlane.tsx`, `PieceBadgeSprite.tsx`, `HexRing.tsx`,
+  `MapBoardList.tsx`, `useSvgTexture.ts`, `HexTile.tsx`, `EventSpotOutline.tsx`),
+  `src/client/styles/designTokens.css`, `eslint.config.js`, `harness/spec/screens.md` (UI2.2).

@@ -28,7 +28,18 @@ export default tseslint.config(
     rules: {
       "react/no-unknown-property": [
         "error",
-        { ignore: ["args", "intensity", "position", "rotation", "scale"] },
+        {
+          ignore: [
+            "args",
+            "intensity",
+            "map",
+            "position",
+            "rotation",
+            "scale",
+            "toneMapped",
+            "transparent",
+          ],
+        },
       ],
     },
   },

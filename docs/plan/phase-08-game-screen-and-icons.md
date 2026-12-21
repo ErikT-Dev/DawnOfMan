@@ -138,6 +138,17 @@ Written by the helpers.
 - Q98.5, protected file: `tools/simulator/findViewProblems.ts` builds the Learnings too, so the
   `views-show-open-information` invariant checks them for every seat. Shows up in
   `npm run harness`.
+- Q99: the hex boards are SVG pictures on planes tilted 25 degrees at the front of each hex, the
+  badges sprites that stay upright; the boards' numbers use the system's sans-serif font (an SVG
+  picture cannot load the page's fonts); top half in the occupying player's colour, bottom half
+  muted yellow, improved numbers green on a green highlight as in the design (not D6's green and
+  red signs); the selected own piece's board framed in the selection colour during the player's
+  turn; a hidden list "Boards on the map" describes every board for screen readers and browser
+  tests. Options: a 2D canvas (blocked by the immutable-data rule), HTML boards over the map.
+  Shows up on the map.
+- Q99.5, protected file: `eslint.config.js` lets the map's JSX set the three.js material
+  properties `map`, `toneMapped` and `transparent` (`react/no-unknown-property`'s list for
+  `src/client/map/`); no rule is turned off. Shows up in `npm run lint`.
 
 ## Waiting for the owner
 
@@ -260,7 +271,7 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   source a `LearningSource`. The panel words them; `sampleView` has `NO_LEARNINGS`, so a
   client test adds its own rows. `npm run check` took 4.84 of its 5 minutes; any per-view work
   in the engine shows in it.
-- [ ] **3.1 The hex boards and pieces on the map** (large). Covers UI2.2, D6, D11, Q94.3. The
+- [x] **3.1 The hex boards and pieces on the map** (large). Covers UI2.2, D6, D11, Q94.3. The
   tilted board (25°, D6) at the front of each face-up hex except Sea and Mountain Belt: top half
   the food or extra type (round frame) and working type (hexagonal frame), bottom half in muted
   yellow the amounts beside resource icons in dark discs; large near the middle on an empty hex,
@@ -274,6 +285,15 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   `HARNESS:` commit (Q94.3). A suggested way: draw each board as a plane in the scene with a
   canvas texture made from the SVG icons, so it tilts with the map; any way that keeps the
   boards tied to their hex while the camera moves is fine.
+  Done (2026-12-21), Q99; nothing differed from the phase file. For later items: the map's
+  boards come from `hexBoardsOf(view, selected)` (`src/client/map/`), one `HexBoard` per
+  face-up hex but Sea and Mountain Belt (`extra`, `working`, `amounts` with `isImproved`,
+  `occupant`, `badges`, `hasFoodTypeTech`, `isHighlighted`); 4.2's large board copy can draw
+  `hexBoardSvg(board)` as an `<img>` (`svgDataUrl`). A hidden list "Boards on the map" beside the
+  canvas describes every board (`hexBoardText`); browser tests read the map there (item 8). The
+  boards are small until the camera zooms (3.2). Picture textures use `useSvgTexture`; a
+  three.js material is mounted only once its texture exists (a material made without a map
+  stays white).
 - [ ] **3.2 The camera** (small). Covers UI2.2 (zoom by buttons and wheel, back to the whole
   island, dragging). Buttons "Zoom in", "Zoom out" and "Show the whole island" (the design's
   names), each at least 24×24 px (UI1.4), reachable by keyboard (FE-06); `FitScene` gives the
