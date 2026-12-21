@@ -30,6 +30,7 @@ disagree, this file wins.
     number on a hex board that the player's techs, traditions or spirit guidance improve shows
     the player's own amount, in green.
   - Every hex of the 3 event types has a soft dashed outline in its event spot's colour.
+  - Every hex with a settlement is outlined in its tribe's colour.
 - **UI2.3** **The top bar** shows the round and season, whose turn it is, the 3 event spots with
   their event cards, the time left in the current turn, and the player's free time and time
   bank (TL1).
