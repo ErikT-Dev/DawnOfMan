@@ -5,9 +5,9 @@ import type { DomesticateIntent } from "../shared/DomesticateIntent";
 import type { GameIntent } from "../shared/GameIntent";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
-import { faceUpNeighbours } from "./faceUpNeighbours";
 import styles from "./GameScreen.module.css";
 import { hexNameAt } from "./hexNameAt";
+import { hexNeighbours } from "./hexNeighbours";
 import { IntentButtonList } from "./IntentButtonList";
 import { myUnits } from "./myUnits";
 
@@ -17,13 +17,20 @@ type Props = {
   readonly onSend: (intent: GameIntent) => void;
 };
 
+function placesWithin(at: HexKey, range: number): ReadonlyArray<HexKey> {
+  return Array.from({ length: range }).reduce<ReadonlyArray<HexKey>>(
+    (places) => [...new Set([...places, ...places.flatMap(hexNeighbours)])],
+    [at],
+  );
+}
+
 function domesticateIntents(view: PlayerView, unit: HexKey): ReadonlyArray<DomesticateIntent> {
   const tribe = view.tribes.find((candidate) => candidate.seat === view.seat);
   const isHuman = myUnits(view).some((own) => own.at === unit && own.kind === "Human");
   if (tribe === undefined || !isHuman || !tribe.unlocked.includes("domestication")) {
     return [];
   }
-  const places = [unit, ...faceUpNeighbours(view, unit)];
+  const places = placesWithin(unit, view.own.domesticationRange);
   return DOMESTICATIONS.filter((kind) => !tribe.domesticated.includes(kind)).flatMap((kind) =>
     places
       .filter((place) =>

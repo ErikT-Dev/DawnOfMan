@@ -3356,6 +3356,8 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   the range to the view now. Easy to undo: one condition in the client.
 - **Where:** the phase 07 file (Exit criteria, Known gaps); `src/client/DomesticationChoices.tsx`,
   `src/client/GameScreenSettlements.test.tsx`.
+  The known gap is closed in phase 08 item 5.1 (Q97): the view carries the tribe's
+  domestication range, and the screen offers a neighbouring hex only within it.
 
 ## Q91. The starvation browser test on a random map (phase 07, finding F2)
 
@@ -3529,3 +3531,41 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      (FE-08), and item 3.1 and the rules page colour them the same way. Option: colours written
      into each file.
 - **Where:** `src/client/icons/`; the icon sheet shown with the phase's approval (Q94.2).
+
+## Q97. The viewing tribe's own part of the view (phase 08, item 5.1)
+
+- **From:** the builder of phase 08 item 5.1 (2026-12-21), carrying out Q94.4 and Q90's known
+  gap.
+- **Questions and solutions:**
+  1. **Where the viewer's own data goes.** The view gets one new field, `own`, built by
+     `viewFor` for the viewing seat only: `domesticationRange` (the sum of the tribe's
+     "domestication range" techs, the same code `domesticate` uses) and `hexes`, one entry for
+     every face-up hex, listed by place like the map's hexes: its own `effect` and
+     `hasFoodTypeTech`. The shared part built once for every seat stays as it was, so no hex
+     carries a stand-in value for "no viewer". Item 5.2 adds the Learnings to `own`. Option:
+     the two hex fields on every face-up hex (the shared part would need stand-in values).
+     Easy to undo: view fields only. `PROTOCOL_VERSION` is 8; the save format is unchanged.
+  2. **What the own amounts are.** What foraging the hex gives this tribe now, as the engine
+     works it out when it forages: the printed amounts with the Leader's and settlement's Food
+     bonus and the upgrades' higher costs (`forageEffectOf`), plus every tech forage bonus that
+     applies (`techForageGainsOf`), on the tribe's own Birth hex the Birth hex's amounts. Plenty's
+     choice is left out (it is chosen when foraging). Traditions and spirit guidance change no
+     forage amount in the rules so far, so they add nothing here. Item 3.1 shows in green the
+     amounts that differ from the printed ones in the player's favour. Option: only the tech
+     bonuses (the board would show a Food amount foraging does not give).
+  3. **The food-type tech mark** is set on a hex whose extra type is a food type (Berries,
+     Fruits, Leafy Greens, Legumes, Mushrooms, Nuts, Tubers) when the tribe holds a tech whose
+     forage bonus names that type ("Berries +1 Food"), whether or not its condition holds.
+  4. **The simulator's open-information check** (`tools/simulator/findViewProblems.ts`,
+     protected) builds the same `own` part from the state, so the invariant
+     `views-show-open-information` checks it after every simulated action, for every seat.
+     The leak check (`findLeaks`) is unchanged: the own amounts come from open information
+     (every tribe's cards are in the view), so they hide nothing.
+  5. **Cost.** The tribe's tech effects are read once per view, not once per hex
+     (`techForageGainsOf` takes them as an optional argument), and the hexes keep the shared
+     part's place order instead of being sorted again: read per hex, the harness run went past
+     its 9-minute limit; now the own part takes about as long to build as the shared part.
+- **Where:** `src/rules/ownViewOf.ts`, `ownForageEffectOf.ts`, `hasFoodTypeTech.ts`,
+  `domesticationBonusOf.ts`; `src/shared/OwnView.ts`, `OwnHexView.ts`, `PlayerView.ts`,
+  `SERVER_MESSAGE_SCHEMA.ts`, `PROTOCOL_VERSION.ts`; `src/client/DomesticationChoices.tsx`;
+  `tools/simulator/findViewProblems.ts`.

@@ -35,6 +35,10 @@ function withHexes(view: PlayerView, change: (hex: HexView) => HexView): PlayerV
   return { ...view, hexes: view.hexes.map(change) };
 }
 
+function withDomesticationRange(view: PlayerView, domesticationRange: number): PlayerView {
+  return { ...view, own: { ...view.own, domesticationRange } };
+}
+
 function buttonNames(listName: string): ReadonlyArray<string> {
   return within(screen.getByRole("list", { name: listName }))
     .getAllByRole("button")
@@ -108,8 +112,10 @@ describe("GameScreen settlements, domestication and events", () => {
     expect(screen.queryByRole("list", { name: "Domesticate" })).toBeNull();
   });
 
-  it("domesticates on the Human's hex or a neighbouring hex of the kind's type, once for each kind", () => {
-    const rooms = openWithView(viewWith({ unlocked: ["domestication"] }, {}, ["0,0"]));
+  it("domesticates on a neighbouring hex of the kind's type within the tribe's domestication range, once for each kind", () => {
+    const rooms = openWithView(
+      withDomesticationRange(viewWith({ unlocked: ["domestication"] }, {}, ["0,0"]), 1),
+    );
     selectUnit(FOREST_UNIT);
     expect(buttonNames("Domesticate")).toEqual(["Domesticate grains on Hex 12, Meadows"]);
     clickInList("Domesticate", "Domesticate grains on Hex 12, Meadows");
@@ -118,10 +124,25 @@ describe("GameScreen settlements, domestication and events", () => {
     ]);
     deliverView(
       rooms,
-      viewWith({ unlocked: ["domestication"], domesticated: ["grains"] }, {}, ["0,0"]),
+      withDomesticationRange(
+        viewWith({ unlocked: ["domestication"], domesticated: ["grains"] }, {}, ["0,0"]),
+        1,
+      ),
     );
     selectUnit(FOREST_UNIT);
     expect(screen.queryByRole("list", { name: "Domesticate" })).toBeNull();
+  });
+
+  it("offers no domestication on a neighbouring hex to a tribe without a domestication range", () => {
+    openWithView(viewWith({ unlocked: ["domestication"] }, {}, ["0,0"]));
+    selectUnit(FOREST_UNIT);
+    expect(screen.queryByRole("list", { name: "Domesticate" })).toBeNull();
+  });
+
+  it("offers domestication on the Human's own hex of the kind's type without a domestication range", () => {
+    openWithView(viewWith({ unlocked: ["domestication"] }, {}, ["1,0"]));
+    selectUnit(MEADOWS_UNIT);
+    expect(buttonNames("Domesticate")).toEqual(["Domesticate grains on Hex 12, Meadows"]);
   });
 
   it("attacks another tribe's settlement to take it or destroy it", () => {

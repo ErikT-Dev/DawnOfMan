@@ -119,6 +119,16 @@ Written by the helpers.
   one colour and `GameIcon` colours a count or resource from its token. Options: only the
   design's icons, the types as text; colours written into the files. Shows up on the map, the
   panels and the rules page; the icon sheet is the picture of Q94.2.
+- Q97: the viewing tribe's own data is one new view field, `own`: its domestication range and,
+  for every face-up hex, what foraging it gives the tribe now (techs, the Leader's and
+  settlement's Food bonus, upgraded costs, its own Birth hex; not Plenty's choice) and whether
+  it holds a tech for the hex's food type; `PROTOCOL_VERSION` 8. Options: the two hex fields on
+  every face-up hex; only the tech bonuses in the amounts. Shows up in the Domesticate buttons
+  now, the hex boards and the selected hex panel from 3.1 and 4.2.
+- Q97.4, protected file: `tools/simulator/findViewProblems.ts` builds the new `own` part from
+  the state, so the `views-show-open-information` invariant checks it for every seat after
+  every simulated action; without it the check fails on every view. Shows up in
+  `npm run harness`.
 
 ## Waiting for the owner
 
@@ -201,7 +211,7 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   raw files are `src/client/icons/<iconFileName(name)>` (paths only, `currentColor`), for the
   map's canvas textures (3.1) and the rules page (9). The icon sheet for the owner was rendered
   from these files (rebuild it with a page that inlines them if they change).
-- [ ] **5.1 The view: domestication range and the player's own amounts** (large). Covers ST6.4
+- [x] **5.1 The view: domestication range and the player's own amounts** (large). Covers ST6.4
   (the known gap of Q90), the data of UI2.2 and UI2.5. Q94.4. Add, for the viewing seat only:
   its domestication range (from `domesticate.ts`'s bonus: reuse the code that sums `range`
   there, do not repeat it), each face-up hex's own amounts where the tribe's techs, traditions
@@ -213,6 +223,16 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   always set over optional ones (TS-07). Then `DomesticationChoices.tsx` offers a neighbouring
   hex only within the range, and `GameScreenSettlements.test.tsx` checks it; the phase 07 Known
   gap of Q90 is closed (note it in Q90's Where line).
+  Done (2026-12-21), Q97; differs from the phase file only in shape: the viewer's data is one
+  new `PlayerView` field `own` (`src/shared/OwnView.ts`), not fields on the face-up hexes, so
+  `sharedViewOf` stays seat-free; the leak check is unchanged (nothing hidden), the simulator's
+  open-information check (protected) covers it instead. For later items: `view.own` holds
+  `domesticationRange` and `hexes`, one `{ at, effect, hasFoodTypeTech }` per face-up hex, by
+  place; `effect` is what foraging gives the player (draw green where it differs from the
+  hex's printed `effect` in the player's favour, 3.1 and 4.2). 5.2 adds the Learnings to `own`
+  (extend `OwnView`, `OWN_VIEW_SCHEMA` in `SERVER_MESSAGE_SCHEMA.ts`, `ownViewOf` and
+  `findViewProblems`' `own`); the version stays 8. Client fixtures: `sampleView` has `own`; the
+  bot tests' views have an empty one.
 - [ ] **5.2 The view: the Learnings** (large). Covers the data of UI2.6's Learnings. Q94.4. For
   the viewing seat only, a list of what the tribe gained for good: what its techs add to
   foraging each kind of hex, its abilities and bonuses, its lasting gains (unlocked parts, home
