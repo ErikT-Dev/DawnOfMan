@@ -1,6 +1,6 @@
 scenarios:
   accounts:
-    phase: "09"
+    phase: "11"
     names:
       - "A player who is not logged in becomes a guest user by choosing a username"
       - "A guest user is not made without the human check"
@@ -103,7 +103,7 @@ scenarios:
       - "Spending experience costs the box's experience"
       - "Turning Influence into craft costs 1 Influence for 1 craft"
   after-the-match:
-    phase: "10"
+    phase: "12"
     names:
       - "After the match its players stay in the room and keep chatting"
       - "The room is deleted when its last player leaves it"
@@ -141,7 +141,7 @@ scenarios:
       - "A tech that can be mastered twice cannot be mastered a third time"
       - "A tech with a Master again effect gives its second effect when mastered again"
   chat:
-    phase: "10"
+    phase: "12"
     names:
       - "Players chat while the room waits"
       - "Players chat during the match"
@@ -163,7 +163,7 @@ scenarios:
       - "A player who has sent 100 messages in the room cannot send more"
       - "The 100 messages are counted per player"
   closing:
-    phase: "11"
+    phase: "13"
     names:
       - "A match closes when every other player votes yes"
       - "A no ends the vote at once and the match goes on"
@@ -217,7 +217,7 @@ scenarios:
       - { name: "A Warrior that has moved is told it has no move left when it attacks across two Waterbody hexes", phase: "07" }
       - { name: "A Warrior that has moved is told it has no move left when it attacks a hex with no enemy", phase: "07" }
   connections:
-    phase: "10"
+    phase: "12"
     names:
       - "Opening the match in a second tab moves it there"
       - "Closing the old tab after the match moved does not make the player away"
@@ -225,7 +225,7 @@ scenarios:
       - "An away player connects again and plays on in their seat"
       - "A connection closed after 30 rejected messages in a minute can connect again and play"
   daily-limits:
-    phase: "12"
+    phase: "14"
     names:
       - "An accepted action counts toward the player's actions of the day"
       - "A player who has taken 2000 actions today cannot take another"
@@ -352,7 +352,7 @@ scenarios:
       - "Recovering needs hex recovery unlocked"
       - "Recovering costs 1 Influence and 2 Culture"
   history:
-    phase: "12"
+    phase: "14"
     names:
       - "A match that ends at the end of the game gets a match record"
       - "Tied players share the win and the place in the match record"
@@ -365,7 +365,7 @@ scenarios:
       - "A match record shows a player's current username"
       - "A match record shows a deleted account as Deleted player"
   leaving:
-    phase: "11"
+    phase: "13"
     names:
       - "A player who leaves a running match loses their pieces and cards but the exhaustion counters stay"
       - "A player who left a running match cannot act in it again"
@@ -382,7 +382,7 @@ scenarios:
       - "A player who left a running match still gets the room chat and can go back to the lobby"
       - "A player who left and stays in the room sees the result when the match ends"
   maintenance:
-    phase: "12"
+    phase: "14"
     names:
       - "Switching maintenance on closes every running match and every waiting room"
       - "Maintenance cannot be switched on without the site's secret"
@@ -444,7 +444,7 @@ scenarios:
       - "On Sea a unit cannot move straight to another Waterbody hex"
       - "A Waterbody hex can be entered from a hex that is neither Waterbody nor Mountain"
   players-online:
-    phase: "09"
+    phase: "11"
     names:
       - "A logged-in player with the site open is in the list of players online"
       - "A player who is not logged in sees the list but is not in it"
@@ -455,14 +455,14 @@ scenarios:
       - "A player with the site open in another tab stays in the list"
       - "A player who logs out leaves the list"
   replays:
-    phase: "10"
+    phase: "12"
     names:
       - "The people who run the site export the replay record of a running match"
       - "The replay record of a match is kept for 30 days after it ended, apart from the room"
       - "The replay record of a match is deleted 30 days after it ended"
       - "A saved game that expires is deleted with its replay record"
   rooms:
-    phase: "10"
+    phase: "12"
     names:
       - "Creating a room without the human check is refused"
       - "A player creates a public room for 4 and waits in it"
@@ -499,7 +499,7 @@ scenarios:
       - "A player waiting to continue a saved game cannot join another room"
       - "After a match ends its players can join another room, which takes them out of the old one"
   saved-games:
-    phase: "11"
+    phase: "13"
     names:
       - "A closed match is listed among the saved games of each of its players"
       - "A player with 3 saved games cannot create a room"
@@ -558,17 +558,17 @@ scenarios:
       - "The morning refills Action and Influence to their counts"
       - { name: "A Human that has moved is told it has no move left when it scouts towards a hex it cannot enter", phase: "07" }
   screens:
-    phase: "13"
+    phase: "08"
     names:
       - "A logged-in player who opens the site sees the lobby"
       - "A player in a room that waits for players sees the waiting room"
-      - "A player continuing a saved game sees the waiting room"
+      - { name: "A player continuing a saved game sees the waiting room", phase: "13" }
       - "A player in a running match sees the game screen"
-      - "Players in the room of an ended match see the end-of-match screen"
-      - "Opening a player's match history shows the match history screen"
-      - "A player who is not logged in sees the account screens to sign up or log in"
-      - "An expired emailed link shows its own message"
-      - "While maintenance is on every page shows the maintenance message"
+      - { name: "Players in the room of an ended match see the end-of-match screen", phase: "13" }
+      - { name: "Opening a player's match history shows the match history screen", phase: "14" }
+      - { name: "A player who is not logged in sees the account screens to sign up or log in", phase: "11" }
+      - { name: "An expired emailed link shows its own message", phase: "11" }
+      - { name: "While maintenance is on every page shows the maintenance message", phase: "14" }
   settlement-techs:
     phase: "07"
     names:
@@ -727,13 +727,13 @@ scenarios:
       - "Hex exhaustion costs 0 Opportunity makes exhausting cost no Opportunity at all"
       - "Hex recovery costs 0 Culture makes recovering cost no Culture"
   test-rooms:
-    phase: "10"
+    phase: "12"
     names:
       - "With the site's secret a test room is created whose other seats are played by bots"
       - "A test room cannot be created without the site's secret"
       - "A match in a test room counts toward no limit"
   time:
-    phase: "08"
+    phase: "10"
     names:
       - "In round 1 the turn ends by itself after 5 minutes and uses 135 seconds of the time bank"
       - "In round 1 the turn goes on 1 second before its time limit"
@@ -879,7 +879,7 @@ scenarios:
       - "Upkeep level 5 costs 2 Food"
       - "The upkeep level is never above 16"
   usernames-and-icons:
-    phase: "09"
+    phase: "11"
     names:
       - "A username of letters, digits, a space, a hyphen and an underscore is accepted"
       - "A username of 3 characters is accepted"
@@ -945,24 +945,24 @@ invariants:
   - { id: views-hide-hidden-information, phase: "02" }
   - { id: views-show-open-information, phase: "02" }
   - { id: state-version-moves-only-when-seen, phase: "02" }
-  - { id: time-bank-within-bounds, phase: "08" }
+  - { id: time-bank-within-bounds, phase: "10" }
   - { id: saved-state-loads, phase: "02" }
 budgets:
   - { id: rows-written-per-action, phase: "02" }
-  - { id: alarm-writes-per-turn, phase: "08" }
+  - { id: alarm-writes-per-turn, phase: "10" }
   - { id: room-requests-per-session, phase: "02" }
-  - { id: awake-seconds-per-action, phase: "08" }
+  - { id: awake-seconds-per-action, phase: "10" }
   - { id: server-cpu-per-action, phase: "02" }
   - { id: saved-match-size, phase: "02" }
   - { id: state-row-size, phase: "02" }
-  - { id: d1-rows-read-per-lobby-load, phase: "10" }
-  - { id: d1-rows-written-per-match-start, phase: "10" }
-  - { id: d1-rows-written-per-match-end, phase: "12" }
+  - { id: d1-rows-read-per-lobby-load, phase: "12" }
+  - { id: d1-rows-written-per-match-start, phase: "12" }
+  - { id: d1-rows-written-per-match-end, phase: "14" }
   - { id: worker-requests-per-visit, phase: "02" }
   - { id: waiting-room-requests-per-minute, phase: "02" }
   - { id: initial-download, phase: "01" }
-  - { id: game-screen-code, phase: "13" }
-  - { id: game-assets, phase: "14" }
-  - { id: emails-per-day, phase: "09" }
+  - { id: game-screen-code, phase: "08" }
+  - { id: game-assets, phase: "09" }
+  - { id: emails-per-day, phase: "11" }
   - { id: simulated-match-ends, phase: "07" }
   - { id: check-time, phase: "01" }

@@ -82,7 +82,7 @@
   limit: 20
   unit: requests per minute
   measured: browser tests
-  why: Until a waiting room has its own room connection (RM1.11, phase 10), it asks the site again every 3 seconds. A busy day's 200 players waiting 2 minutes each make 8,000 of the 50,000 requests; one waiting room left open in a visible tab all day makes 28,800, so the room connection of phase 10 must replace the asking (Q43).
+  why: Until a waiting room has its own room connection (RM1.11, phase 12), it asks the site again every 3 seconds. A busy day's 200 players waiting 2 minutes each make 8,000 of the 50,000 requests; one waiting room left open in a visible tab all day makes 28,800, so the room connection of phase 10 must replace the asking (Q43).
 - id: initial-download
   name: The first screen's scripts and styles
   limit: 200
