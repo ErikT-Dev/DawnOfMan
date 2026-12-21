@@ -3433,3 +3433,51 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   nothing). Easy to undo: plan text and phase numbers.
 - **Where:** `docs/plan/README.md`, every `docs/plan/phase-*.md`, `docs/plan/phase-expected-usage.md`,
   `harness/required.yaml` (protected), `harness/budgets.yaml`, `harness/coverage-exceptions.yaml`.
+
+## Q94. What the game screen phase settles before building (phase 08, starter)
+
+- **From:** the starter of phase 08 (2026-12-21), reading the phase file, D1 to D12, `screens.md`
+  and the approved design (claude.ai artifact "Dawn of Man game screen", file
+  `project/Main.dc.html`).
+- **Questions and solutions:**
+  1. **The font (D4).** The approved design uses Alegreya SC (weights 500 and 700) for headings
+     and Alegreya Sans (400, 500, 700) for text, loaded from Google Fonts; the design tokens
+     already name them but no font file is loaded. Solution: those two families, served by the
+     site itself from the pinned `@fontsource/alegreya-sc` and `@fontsource/alegreya-sans`
+     packages (SIL Open Font License), Latin subset and the named weights only. Options: the
+     Google Fonts link of the design (a request to a third party on every page, which sees every
+     visitor); font files copied into the repository (no pinned version). Easy to undo: two
+     imports and the tokens. The builder records the versions, their age and size (WF-09).
+  2. **The icons (D1, D11, UI2.9).** One set of SVG files, drawn new on the original motifs,
+     starting from the approved design's drawings and its two-tone resource colours, used by the
+     panels, the map and the rules page. The original images (`tools/rulebook/page/icons/`) and
+     font are never loaded by the game. The owner sees the icon sheet as a picture with the
+     phase's approval, as with the tab icon (D14). Easy to undo: the drawings.
+  3. **The settlement outlines.** The design outlines each settlement's hex in its tribe's
+     colour ("Settlement borders"); UI2.2 does not list it. Solution: build it, and add it to
+     UI2.2 first (a `HARNESS:` commit). Option: leave it out and list the difference in
+     `screens.md` (FE-01). Easy to undo: one line of the spec and one drawing.
+  4. **The improved amounts, the green border and the Learnings (UI2.2, UI2.6) come from the
+     view.** The view did not carry the player's own forage amounts on a hex, whether they hold a
+     tech for its food type, or what the tribe has gained for good with its sources; the client
+     must not work them out (FE-02, AR-05). Solution: `viewFor` adds them for the viewing seat
+     only: each face-up hex its own amounts and the food-type tech mark, and the player's own
+     Learnings (what, gain, where from); with the domestication range (ST6.4, Q90) this raises
+     `PROTOCOL_VERSION` from 7 to 8 once, and later items of the phase keep 8. The saved format
+     does not change. Options: other tribes' Learnings too (reveals more than the screen
+     shows). Easy to undo: view fields only.
+  5. **The selected hex's picture (UI2.5) before the 3D art.** Until the tiles of phase 09, the
+     picture is the hex as the map draws it now, cut to its outline, with its large board;
+     phase 09 replaces it with its tile. A known gap of phase 08.
+  6. **The rules page (UI3.1).** The rulebook tool also writes the page into the client build,
+     served by the Worker's assets at `/rules/` (no Worker code); the game menu and the lobby
+     open it. The published rulebook page, made by the same tool, switches to the new icons and
+     font too, since D1 and D4 kept the originals only until the new ones existed, and is
+     published again. `tools/rulebook/` is protected, so its changes go under the phase's
+     approval. Options: a page rendered by the client (a second renderer of the rule files);
+     only a link to the published page (outside the site). Easy to undo.
+  7. **The card pictures in the Discoveries window (UI2.8, D2)** are the placeholders of
+     `docs/rulebook/art/`, served as static files and loaded only when the window opens; they
+     count toward `game-assets` (phase 09) and are replaced in phase 15.
+- **Where:** phase 08 (Progress items 1, 2, 3, 5, 6, 9), `harness/spec/screens.md` (UI2.2),
+  `src/shared/PROTOCOL_VERSION.ts`.

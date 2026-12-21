@@ -39,7 +39,7 @@ The Status column is the one source of truth for each phase's status (`kit/proce
 | 05 | [Units, foraging and combat](phase-05-units-foraging-and-combat.md) | 2 The rules | 04 | done |
 | 06 | [Discovery and ages](phase-06-discovery-and-ages.md) | 2 The rules | 05 | done |
 | 07 | [Settlements, traditions, events and scoring](phase-07-settlements-traditions-events-and-scoring.md) | 2 The rules | 06 | done |
-| 08 | [Game screen and icons](phase-08-game-screen-and-icons.md) | 3 The look | 07 | approved |
+| 08 | [Game screen and icons](phase-08-game-screen-and-icons.md) | 3 The look | 07 | in progress |
 | 09 | [3D art](phase-09-3d-art.md) | 3 The look | 08 | approved |
 | 10 | [Time limits](phase-10-time-limits.md) | 4 Time limits and the site | 09 | approved |
 | 11 | [Accounts](phase-11-accounts.md) | 4 Time limits and the site | 10 | approved |
