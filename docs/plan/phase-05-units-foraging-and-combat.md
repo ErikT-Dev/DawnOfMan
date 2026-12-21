@@ -61,7 +61,7 @@ tribe fed through the rounds. Two tribes whose units meet share what they have u
   own forage (W1.5), no exhausting a settled hex (W4.3), the settlement parts of moving and
   creating (U4.4, U5.1), the settlement bonuses to Strength (C1.2), the Plenty choice (W1.2)
   and Inhospitable hexes for foraging and hunting (W1.6, C5, E1.4).
-- The escape choice and the choice of a unit to lose have no time limit (08).
+- The escape choice and the choice of a unit to lose have no time limit (10).
 
 ## Exit criteria
 
@@ -81,7 +81,7 @@ Written by the helpers.
   version 1). Shows up in item 1.1.
 - approved (2026-12-14): Q60.2: `HEXES` gains each hex's food or extra type and its effect; the view's face-up hexes
   carry them; the placeholder screen shows the printed effect, a player's improved amounts come
-  in 13. Options: each player's amounts in the view now. Shows up in items 1.1, 2.1 and 6.1.
+  in 08. Options: each player's amounts in the view now. Shows up in items 1.1, 2.1 and 6.1.
 - approved (2026-12-14): Q60.3: a unit created this turn is refused every action that names it (`unit_just_created`)
   but counts for connections and can be attacked. Options: only moving refused. Shows up in
   item 1.2.
@@ -440,7 +440,7 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   `lose_unit` due) until the answer, and settles Q66.4's known gap. The 5 escape-choice
   scenarios fail or miss the `escape` step until then ("The attacker waits ..." is accepted now).
 - [x] **3.3 The escape choice** (large). Covers C3.2, C3.3, TL2.1 (the choice outside the
-  actions; its time limit comes in 08). Scenarios: `combat.yaml` "When the straight line is
+  actions; its time limit comes in 10). Scenarios: `combat.yaml` "When the straight line is
   blocked the attacked player chooses another straight line", "The attacked unit escapes along
   the straight line its owner chooses", "An escape cannot bend while a straight line is free",
   "The attacker waits while the attacked player chooses the escape", "When no straight line is
@@ -496,7 +496,7 @@ part unlocked", which items 2.2, 4 and 7 reuse. Order: 1.1, 1.2, 2.1, 2.2, 3.1, 
   items: `shareUnlockedPartsOfMeetingTribes(state)` is the meeting; unlocking by age and by tech
   (06) adds to `unlocked`, and the next accepted action shares it with the tribes met.
 - [x] **6.1 The unit actions on the placeholder screen** (large). Covers UI2.5 and UI2.7 as far
-  as the placeholder goes (the design comes in 13). Controls on the selected unit for every
+  as the placeholder goes (the design comes in 08). Controls on the selected unit for every
   action the view allows: move (exists), scout (exists), create (choose the second parent and
   the hex), train, forage, hunt, attack (choose the hex), trade (choose the tribe and Food or
   Action); the selected hex shows its food or extra type, its forage type and its printed effect

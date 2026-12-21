@@ -27,7 +27,7 @@ upkeep and their limits.
    limits, the counts, Strength, experience boxes and clearing marks, craft and its exchange,
    the upkeep level and its cost.
 4. Losing a unit when Health reaches 0 (TB3.3) as a choice outside the actions (the `lose_unit`
-   step), without a time limit until 08.
+   step), without a time limit until 10.
 5. The placeholder game screen: the player's board with every value of TB8.1, the shared board of
    TB8.2 for every tribe, the round and season, the experience boxes, and the choice of which unit
    to lose.
@@ -51,7 +51,7 @@ at the end of each turn, experience spent on its boxes, and a unit lost when Hea
 
 - Food can only be spent: foraging comes in 05, so tribes starve within a few rounds.
 - Upkeep counts only what exists: settlements, traditions and ages add to it in 06 and 07.
-- Choosing which unit to lose has no time limit (08).
+- Choosing which unit to lose has no time limit (10).
 - The next event cards are not drawn at the start of a winter round (T1.4): they come with the
   events in 07 (Q54.9).
 - Past-tense effects (T4.1) come with the first past-tense tech in 06 (Q54.10); the end of the
@@ -333,7 +333,7 @@ that changes the state's or a message's shape; later items keep the raised numbe
   6 and the steps go on. The `lose_unit` intent (`at`: one of the player's units, else
   `no_such_unit`) removes the unit and runs the rest of the end of the turn from the recorded
   step (Q54.4, Q54.5). Other players' actions while it waits: `not_your_turn`; the choosing
-  player's other actions: `invalid_choice`. No time limit (08). Phase 07's spirit guidance
+  player's other actions: `invalid_choice`. No time limit (10). Phase 07's spirit guidance
   (`traditions.yaml`) and phase 05's attacks will reuse the same choice mid-actions, so keep the
   "Health reaches 0" helper independent of the end of the turn. Game driver: step `lose_unit`
   with `at`, `then` `pending: none`.

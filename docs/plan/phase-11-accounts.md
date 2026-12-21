@@ -1,4 +1,4 @@
-# Phase 09: Accounts
+# Phase 11: Accounts
 
 Status: approved
 
@@ -26,18 +26,19 @@ players online, and the privacy notice.
 4. Usernames and player icons (AC2): the pictures of `player-icons/`, drawn for this phase as
    simple vector pictures, the colours and their contrast check, and the change limits.
 5. Players online (AC3) and the privacy notice page (AC4).
-6. The screens, designed by Claude as they are built (D12): signup, login, forgotten password,
-   account settings, the privacy notice, and the players online and the player's own name and
-   icon in the lobby.
+6. The screens, designed by Claude as they are built (D12) in the game's look of 08: signup,
+   login, forgotten password, account settings, the privacy notice, and the players online and
+   the player's own name and icon in the lobby.
 
 ## Required scenarios
 
 - `harness/scenarios/accounts.yaml`: every scenario (AC1).
 - `harness/scenarios/usernames-and-icons.yaml`: every scenario (AC2).
 - `harness/scenarios/players-online.yaml`: every scenario (AC3, AC4).
+- `harness/scenarios/screens.yaml`: the account screens and the expired link (UI3.1).
 
 **Measured from this phase:** budget `emails-per-day` (the per-account and per-address limits;
-the site-wide cap comes in 12).
+the site-wide cap comes in 14).
 
 ## What the owner can try
 
@@ -47,8 +48,8 @@ and delete the account.
 
 ## Known gaps
 
-- Deleting an account does not yet count as leaving its matches (SV4.5): leaving comes in 11.
-- The site-wide email cap (RM7.5) comes in 12.
+- Deleting an account does not yet count as leaving its matches (SV4.5): leaving comes in 13.
+- The site-wide email cap (RM7.5) comes in 14.
 
 ## Waiting for the owner
 

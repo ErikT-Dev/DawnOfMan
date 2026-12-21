@@ -32,7 +32,7 @@ random. Players explore the island by scouting, and each sees only what they may
 5. The placeholder game screen: face-down hexes drawn as the island's outline (M3.3), a Scout
    action on a selected unit, the tribe's Food, Action, Influence and craft, the card row's
    card numbers and the 3 event spots shown as text, and the turn order with colours.
-6. Rooms of 3 and 4 players, chosen when the room is created (the full room rules come in 10).
+6. Rooms of 3 and 4 players, chosen when the room is created (the full room rules come in 12).
 7. The site's tab icon (D14): a new vector drawing of the settlement's tent, in the style of the
    game screen design's icons (D11; reference `docs/design/map/settlements.jpg`), as an SVG
    favicon with a PNG fallback, linked from `index.html`. A spec rule for it goes into
@@ -67,7 +67,7 @@ tent icon.
 - Tapped units are shown but not yet stopped from moving or scouting (U3.2, phase 05).
 - The card row and event spots are shown as numbers and names; taking cards comes in 06, events
   take effect in 07.
-- The map is in flat colours (14).
+- The map is in flat colours (09).
 
 ## Exit criteria
 
@@ -407,16 +407,16 @@ exception (Waiting for the owner 1), at the latest before 5.2's browser tests ar
   machine two Playwright workers on this spec ran 5 to 10 times slower than one and timed out
   on 5-second waits; with `--workers=1` all three sizes pass in about 30 s each.
 - [x] **6 Rooms of 3 and 4 players** (small). The lobby's create form offers size 2, 3 or 4
-  (RM1.2 in part; private rooms only, public rooms in phase 10; Q33.2): the server and the
+  (RM1.2 in part; private rooms only, public rooms in phase 12; Q33.2): the server and the
   engine already take 2 to 4 (Q33.2). The waiting room shows "Players (n of size)". Unit tests;
-  a browser test of a 3-player room only if it stays short (the full room rules are phase 10).
+  a browser test of a 3-player room only if it stays short (the full room rules are phase 12).
   Done: `CreateRoomForm` has a "Players" list (2, 3 or 4 players, 2 first) and sends the chosen
   size (`SiteStore.createRoom(username, size)`); the waiting room already showed "Players (n of
   size)". Tests: the lobby sends size 3 and shows "Players (1 of 3)" (`SiteScreens.test.tsx`);
   rooms of 3 and 4 players fill and start their match through the Worker
   (`handleSiteIntent.test.ts`, its `roomOfReply` helper now reads `size`).
   Differs from the phase file: no browser test of a 3-player room; the Worker test already
-  starts real 3- and 4-player matches, and the full room rules are phase 10.
+  starts real 3- and 4-player matches, and the full room rules are phase 12.
 - [x] **7 The tab icon** (small). Waits for the owner's approval of the exception (Waiting for
   the owner 1, Q45.1). Then, first, one `HARNESS:` commit: rule UI3.2 in
   `harness/spec/screens.md` (text in Waiting for the owner 1) and its exception in

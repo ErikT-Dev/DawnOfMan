@@ -51,7 +51,7 @@ Ideas, complete cards, reach age 1 and master it to unlock trade and exhausting,
 - Settlements, villages and cities, domestication, traditions and events are unlocked but do not
   exist until 07; techs about them have no effect yet.
 - The game does not end when the age 6 deck empties, and victory points are not counted (07).
-- Cards are shown as numbers and text; the card pictures and the Discoveries window come in 13.
+- Cards are shown as numbers and text; the card pictures and the Discoveries window come in 08.
 - The card and ability browser tests play unseeded matches and fail about 1 run in 100 by design
   (Q82.4, Q83.5, Q86.4); a seeded start for browser tests needs a test-only server route.
 
@@ -505,7 +505,7 @@ raised number. Every new intent gets its schema in `src/shared/` (AR-08), its pl
   `tradeRewardsOf` hold trade's range and rewards; `isHexConnectedTo` is the shared "connected
   to a type" check.
 - [x] **4.1 The card row, held cards, discovering and mastering on the placeholder screen**
-  (large). Covers UI2 as far as the placeholder screen goes (the design comes in 13). The card
+  (large). Covers UI2 as far as the placeholder screen goes (the design comes in 08). The card
   row with a take control for each card, each tribe's held cards with their techs as text
   (discovered, mastered, chosen) and steal controls where allowed by the view's data, a
   discover control choosing 2 techs (1 when one is left) and the option of each "Choose one:"

@@ -56,7 +56,7 @@ the winners when the match ends.
 
 ## Known gaps
 
-- A whole match has no time limit; a player who stops playing holds up the match (08).
+- A whole match has no time limit; a player who stops playing holds up the match (10).
 - After the match there is no record, rematch or end-of-match screen beyond a message (10, 12).
 - The game screen and the map are still placeholders (13, 14).
 - Not every 2-player match ends within the budget's 400 rounds: of seeds 1 to 30, seed 16 took
@@ -240,7 +240,7 @@ Written by the helpers.
   and Receive during the player's own turn (payment is the server's check); the tribes list and
   the boards show end points; at the end, "The match is over" names the winner or the tied
   winners and every game control is gone. Options: the tables in the view; a separate end
-  screen (phases 10, 12). Shows up in item 11.2.
+  screen (phases 12, 14). Shows up in item 11.2.
 - approved (2026-12-18): Q87.27: the costs of building, rebuilding, domesticating, attacking and conquering and the
   domestication extras moved from `src/rules/` to `src/shared/` so the bots offer only what they
   can pay for; the bots adopt traditions only below upkeep level 1 and keep 1 Influence for a
@@ -316,7 +316,7 @@ Written by the helpers.
   deploy. Shows up in the exit criteria and Known gaps.
 - approved (2026-12-18): Review R6 (Q90): the game screen offers domestication only once the tribe has unlocked it (the
   view's `unlocked`); offering it on a neighbouring hex without a range tech stays a known gap
-  for phase 13, since the view does not carry the range and a view change raises
+  for phase 08, since the view does not carry the range and a view change raises
   `PROTOCOL_VERSION` (AR-10). Options: offer only the Human's own hex (hides a legal choice from
   a tribe with the range tech); add the range to the view now. Shows up on the game screen.
 - approved (2026-12-18): Finding F2 (Q91): the engine is right, the browser test assumed a map without event effects.
@@ -621,7 +621,7 @@ commit): 3 and 5, which one helper can take together; every other item is **larg
   For later items: nothing new in the view or the intents; no protected file changed.
 - [x] **11.1 The placeholder screen: settlements, domestication and events on the map**
   (large). Settlements, villages and cities and domesticated hexes on the map (text or simple
-  marks; the art is phase 14), the build, upgrade, rebuild and domesticate controls on the
+  marks; the art is phase 09), the build, upgrade, rebuild and domesticate controls on the
   selected unit or hex, the attack's take or destroy choice, Plenty's choice on a forage, the
   ability's settlement hex, and each event spot's effect shown on the hexes of its type (UI2.2's
   outline as a placeholder). Browser tests by role and name (FE-10) for building and one event

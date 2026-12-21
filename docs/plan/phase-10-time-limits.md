@@ -1,4 +1,4 @@
-# Phase 08: Time limits
+# Phase 10: Time limits
 
 Status: approved
 
@@ -11,7 +11,7 @@ shown as away.
 ## Covers
 
 - `time.md`: TL1.1–TL1.7, TL2.1–TL2.2, TL3.1–TL3.3, TL4.1. Closing a match when everyone is
-  away (TL4.2–TL4.3) comes with saved games in 11.
+  away (TL4.2–TL4.3) comes with saved games in 13.
 
 ## Builds
 
@@ -23,8 +23,9 @@ shown as away.
    the choice when it fires (TL3.1); actions at or after the deadline refused with
    `out_of_time` (TL3.3); `time_out` entries in the action log.
 4. Away players (TL4.1): every player sees who is not connected.
-5. The placeholder game screen: the time left in the turn, the free time and the time bank of
-   every tribe, and who is away.
+5. The game screen (UI2.3, UI2.4), in the approved design and the room phase 08 left for it:
+   the time left in the turn and the player's free time and time bank in the top bar, and each
+   tribe's time bank and away mark in the tribes panel.
 
 ## Required scenarios
 
@@ -42,8 +43,7 @@ turns still end on time.
 
 ## Known gaps
 
-- A match whose players are all away stays open; closing it comes in 11.
-- The time is shown as text on the placeholder screen (13).
+- A match whose players are all away stays open; closing it comes in 13.
 
 ## Exit criteria
 

@@ -1,4 +1,4 @@
-# Phase 10: Rooms and chat
+# Phase 12: Rooms and chat
 
 Status: approved
 
@@ -30,9 +30,10 @@ messages, and test rooms with bots.
    muting.
 5. Replays kept 30 days after the match (RM6.2) and the replay export (RM6.1).
 6. Test rooms with bots, behind the site's secret (RM10).
-7. The screens, designed by Claude as they are built (D12): the lobby with public rooms and
-   joining by code, the waiting room with its start question, the chat on the waiting room and
-   the game screen, and the end-of-match screen with the rematch.
+7. The screens, designed by Claude as they are built (D12) in the game's look of 08: the lobby
+   with public rooms and joining by code, the waiting room with its start question, the chat on
+   the waiting room and on the game screen, opened from the game menu (UI2.10), and the
+   end-of-match screen with the rematch.
 
 ## Required scenarios
 
@@ -54,8 +55,8 @@ match. With the site's secret, create a test room and play against bots.
 
 ## Known gaps
 
-- A match cannot be closed and continued, and nobody can leave a running match (11).
-- The end-of-match screen has no match record yet (12).
+- A match cannot be closed and continued, and nobody can leave a running match (13).
+- The end-of-match screen has no match record yet (14).
 
 ## Exit criteria
 

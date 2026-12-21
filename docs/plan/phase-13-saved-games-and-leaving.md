@@ -1,4 +1,4 @@
-# Phase 11: Saved games and leaving
+# Phase 13: Saved games and leaving
 
 Status: approved
 
@@ -11,7 +11,7 @@ longer wants to play.
 ## Covers
 
 - `saving.md`: SV1.1–SV1.7, SV2.1–SV2.3, SV3.1–SV3.6, SV4.1–SV4.6. SV1.8 (closing by
-  maintenance) comes with maintenance in 12.
+  maintenance) comes with maintenance in 14.
 - `time.md`: TL4.2–TL4.3.
 
 ## Builds
@@ -24,15 +24,17 @@ longer wants to play.
    where it stopped (SV3, TL4.3).
 4. Leaving a match, running or saved, and what counts as leaving, deleting an account included
    (SV4).
-5. The screens, designed by Claude as they are built (D12): the saved games in the lobby, the
-   close vote and leaving in the game menu, the waiting room for continuing, and the screen of a
-   player who left.
+5. The screens, designed by Claude as they are built (D12) in the game's look of 08: the saved
+   games in the lobby, the close vote and leaving in the game menu (UI2.10), the waiting room for
+   continuing, and the screen of a player who left.
 
 ## Required scenarios
 
 - `harness/scenarios/closing.yaml`: every scenario (SV1, TL4.2).
 - `harness/scenarios/saved-games.yaml`: every scenario (SV2, SV3, TL4.3).
 - `harness/scenarios/leaving.yaml`: every scenario (SV4).
+- `harness/scenarios/screens.yaml`: continuing a saved game, and the end-of-match screen after
+  a player leaves (UI3.1).
 
 **Measured from this phase:** no new invariant or budget; `alarm-writes-per-turn` and
 `saved-state-loads` now include votes, closing and continuing.
@@ -45,8 +47,8 @@ see the last player left win it.
 
 ## Known gaps
 
-- A match that ends by leaving or at the end of the game still has no match record (12).
-- Maintenance cannot be switched on yet (12).
+- A match that ends by leaving or at the end of the game still has no match record (14).
+- Maintenance cannot be switched on yet (14).
 
 ## Exit criteria
 

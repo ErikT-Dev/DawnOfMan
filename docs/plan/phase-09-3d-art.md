@@ -1,4 +1,4 @@
-# Phase 14: 3D art
+# Phase 09: 3D art
 
 Status: approved
 
@@ -23,14 +23,14 @@ No new rule. It gives UI2.1 and UI2.2 their final look, as decisions D3 and D6 t
    when tapped.
 4. Settlements and domestication (D9): the camp, the village, the city, the pen and the field,
    with pennants in the tribe colour.
-5. The client lays the models out with the hex boards of 13 kept readable over them, adds the
+5. The client lays the models out with the hex boards of 08 kept readable over them, adds the
    water animation, and respects `prefers-reduced-motion`.
 6. Previews of every model, and screenshots of the island at whole-map and close zoom, in the
    harness report.
 
 ## Required scenarios
 
-None new: the screens scenarios of 13 and the browser tests must still pass with the models.
+None new: the screens scenarios of 08 and the browser tests must still pass with the models.
 
 **Measured from this phase:** budget `game-assets`.
 

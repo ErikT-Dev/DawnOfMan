@@ -31,31 +31,33 @@ the weekly usage of 02 and 03 was not noted.
 | 05 Units, foraging and combat                  | –                     | –                   | –                    | 20 %                | 3.4 M             |
 | 06 Discovery and ages                          | –                     | –                   | –                    | 29 %                | 4.8 M             |
 | 07 Settlements, traditions, events and scoring | 30-40 %               | 5.0-7.0 M           | 7-9 h                | 40 %                | 6.8 M             |
-| 08 Time limits                                 | 12-18 %               | 2.0-3.0 M           | 3-4 h                |                     |                   |
-| 09 Accounts                                    | 15-22 %               | 2.5-3.8 M           | 3-5 h                |                     |                   |
-| 10 Rooms and chat                              | 20-28 %               | 3.4-4.8 M           | 4-6 h                |                     |                   |
-| 11 Saved games and leaving                     | 12-18 %               | 2.0-3.0 M           | 3-4 h                |                     |                   |
-| 12 Match history, daily limits and maintenance | 12-18 %               | 2.0-3.0 M           | 3-4 h                |                     |                   |
-| 13 Game screen and icons                       | 25-35 %               | 4.2-6.0 M           | 6-8 h                |                     |                   |
-| 14 3D art                                      | 20-30 %               | 3.4-5.0 M           | 5-7 h                |                     |                   |
+| 08 Game screen and icons                       | 25-35 %               | 4.2-6.0 M           | 6-8 h                |                     |                   |
+| 09 3D art                                      | 20-30 %               | 3.4-5.0 M           | 5-7 h                |                     |                   |
+| 10 Time limits                                 | 12-18 %               | 2.0-3.0 M           | 3-4 h                |                     |                   |
+| 11 Accounts                                    | 15-22 %               | 2.5-3.8 M           | 3-5 h                |                     |                   |
+| 12 Rooms and chat                              | 20-28 %               | 3.4-4.8 M           | 4-6 h                |                     |                   |
+| 13 Saved games and leaving                     | 12-18 %               | 2.0-3.0 M           | 3-4 h                |                     |                   |
+| 14 Match history, daily limits and maintenance | 12-18 %               | 2.0-3.0 M           | 3-4 h                |                     |                   |
 | 15 Readiness                                   | 15-25 %               | 2.5-4.2 M           | 4-6 h                |                     |                   |
 
 ## Why each phase is expected to take what it does
 
 - **07:** the largest rules phase: building and conquering settlements, domestication,
   traditions, spirit guidance, winter events, scoring and the match's end.
-- **08:** server time keeping (free time, time bank, random choices, away players) through the
-  room's alarm; few new rules.
-- **09:** a new area (D1, account routes, email confirmation, passwords), each route tested
-  against hostile clients.
-- **10:** many room features at once (creating, joining, chat, rematch, replays, test rooms with
-  bots) and browser tests with several windows.
-- **11:** closing, saving, continuing and leaving matches, built on the rooms and accounts
-  already there.
-- **12:** match records in D1, the daily limits and the maintenance switch; mostly server work.
-- **13:** the whole game screen to the approved design, every icon redrawn as a vector, the font
-  and the rules page; screenshot checks at three sizes.
-- **14:** Blender scripts for every land type, unit, settlement and domestication, loaded as
+- **08:** the whole game screen to the approved design, every icon redrawn as a vector, the font
+  and the rules page; screenshot checks at three sizes. The time, chat, close vote and leaving
+  are left to 10, 12 and 13, which are about as much as the browser tests written for the
+  placeholder screen that now move to the new one, so the range stays.
+- **09:** Blender scripts for every land type, unit, settlement and domestication, loaded as
   glTF; the least known kind of work so far, so the least certain.
+- **10:** server time keeping (free time, time bank, random choices, away players) through the
+  room's alarm; few new rules.
+- **11:** a new area (D1, account routes, email confirmation, passwords), each route tested
+  against hostile clients.
+- **12:** many room features at once (creating, joining, chat, rematch, replays, test rooms with
+  bots) and browser tests with several windows.
+- **13:** closing, saving, continuing and leaving matches, built on the rooms and accounts
+  already there.
+- **14:** match records in D1, the daily limits and the maintenance switch; mostly server work.
 - **15:** the game's own card pictures, every check required, the awake-time check on the live
   site and a clean start at save version 1.

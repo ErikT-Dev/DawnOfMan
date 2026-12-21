@@ -509,8 +509,8 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   project's own runner read the phase files. Kit 2.0.0 also removes the build modes.
 - **Solution:** Q21's split of entries between phases stays as it was; it is now written into
   `required.yaml`. Each scenario file carries the phase its phase file names, and each invariant
-  and budget the phase whose "Measured from this phase" names it first (`emails-per-day` in 09,
-  where it starts to be measured; `awake-seconds-per-action` in 08). Phase 01 wires in the kit's
+  and budget the phase whose "Measured from this phase" names it first (`emails-per-day` in 11,
+  where it starts to be measured; `awake-seconds-per-action` in 10). Phase 01 wires in the kit's
   runner with this project's drivers and checks instead of building one; "full mode" is now the
   kit's phase-end run (`npm run harness:phase-end`). An entry of phase 01 (`check-time`,
   `initial-download`) must pass in phase 01's phase-end runs. The build mode is gone: Claude
@@ -557,7 +557,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      known only after the first deploy.
   6. **The Cloudflare API token** is one token, made once by the owner, with every right the
      plan needs beyond `wrangler login`: Workers Scripts edit and D1 edit (the Deploy workflow
-     deploys and applies D1 migrations), Turnstile edit (phase 09, AC1.12) and Account
+     deploys and applies D1 migrations), Turnstile edit (phase 11, AC1.12) and Account
      Analytics read (phase 15, DO-08). The owner decided this on 2026-12-11, over a token that
      can create other tokens, because a leaked copy can then do only these four things. The
      account id stays in `deploy.yml` as Q3 set it: it is not a secret.
@@ -798,7 +798,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      room is full and both players accept, the match starts" (`first-path.yaml`) answers the
      question with `answer_start`. Solution: phase 02 builds the question: when the room is full
      every player is asked, sees who has accepted, and the match starts when all have said yes.
-     Answering no, the 20 seconds and RM1.10 come in phase 10; until then a no is refused with
+     Answering no, the 20 seconds and RM1.10 come in phase 12; until then a no is refused with
      `unknown_action`. Options: start at once (the scenario could not pass). Why: the spec and
      the required scenario win over the phase file (WF-03); the yes path is small.
   2. **Room sizes.** The scenario "A second player joins a waiting room with its code" gives a
@@ -808,11 +808,11 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   3. **A room code is not proof of identity (RM8.2).** The scenario sends `send_chat` from an
      account not in the room. Solution: the room checks that the sender is in it before it reads
      what the message asks, for every message, chat included, and refuses `not_in_room`. The chat
-     itself is phase 10; until then a member's `send_chat` is refused with `unknown_action`.
+     itself is phase 12; until then a member's `send_chat` is refused with `unknown_action`.
   4. **Players online in phase 02.** The scenario "A player who closes their browser is away and
      keeps their seat" compares `online`. Solution: in phase 02 the server reads it from the
      rooms' open connections (a player connected to a running match is `in_a_match`); the list
-     on the site (AC3) and its own source come in phase 09. Options: leave the scenario not yet
+     on the site (AC3) and its own source come in phase 11. Options: leave the scenario not yet
      (it is required in phase 02).
   5. **Steps are named by `action`, not `do` (Q28.4).** The kit's runner picks a driver by its
      steps' kinds, taken from a step's `action` field; with `do` every step's kind is "do", so a
@@ -828,11 +828,11 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      handling. Options: run those scenarios on the site driver against the Worker (slower, and
      every game scenario later would need a choice of driver).
   7. **Usernames and the first D1 tables.** Solution: the first migration adds `accounts`
-     (username unique with capital letters ignored, AC2.2, so phase 09 needs no change of the
+     (username unique with capital letters ignored, AC2.2, so phase 11 needs no change of the
      column; the SHA-256 of the session token, never the token itself, AC-01) and `rooms` (code,
      size, public, state, players in seat order, the Durable Object's name). The username is
      checked against AC2.1 at the boundary; the prefilled random name, "Deleted player" and the
-     human check come in phase 09. **Hard to undo:** a migration on the live database; later
+     human check come in phase 11. **Hard to undo:** a migration on the live database; later
      changes only add (D1-02).
   8. **The site's secret** is the Worker secret `SITE_SECRET` (RM6.1, RM9, RM10), set by the
      owner, who keeps its value; locally a value in the gitignored `.dev.vars`. Without it, or
@@ -1028,12 +1028,12 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      per intent (a second reading order to keep in step).
   3. **The session token** is 256 random bits from `crypto.getRandomValues` as 64 hex
      characters, sent back once; only its SHA-256 is stored (AC-01). A guest's token does not
-     expire in this phase (AC1.16's 90 days comes in phase 09), so the "expired token" case of
+     expire in this phase (AC1.16's 90 days comes in phase 11), so the "expired token" case of
      AC-04 is tested as the token of an account that no longer exists: `invalid_token`.
   4. **Usernames (AC2.1, AC2.2).** Checked on the server: 3 to 20 of A–Z, a–z, 0–9, space,
      hyphen, underscore, no space at either end or twice in a row; "Deleted player" with any
      capitals is `username_invalid`; a name taken with any capitals is `username_taken` (the
-     insert finds the unique index taken). The prefilled random name is phase 09 (Q33.7).
+     insert finds the unique index taken). The prefilled random name is phase 11 (Q33.7).
   5. **One room at a time (RM2.1).** A player who waits in a room or plays a running match is
      refused another with `already_busy`, through `accounts.room_id`; the guarded writes run in
      one D1 batch, so two requests at once cannot seat a player twice or overfill a room. A join
@@ -1045,7 +1045,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      room's `startMatch`, which draws the turn order (RM1.13), and marks the room `running` with
      its players in seat order. Seat 1 to 4 is the turn order, so the colours blue, red, purple,
      yellow follow from the seat (drawn by item 7.3). An answer when no question is open, or from
-     a player not in the room, is `no_question_open`; a `no` is `unknown_action` until phase 10.
+     a player not in the room, is `no_question_open`; a `no` is `unknown_action` until phase 12.
   7. **Room codes (RM1.5).** 6 characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, drawn without
      bias; a code an existing room has is drawn again (up to 5 times; the unique index decides).
   8. **Opening a room connection.** `GET /api/rooms/<code>/connect` as a WebSocket, with the
@@ -1093,7 +1093,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   4. **`screen`** is what the server tells the account when it opens the site at the moment of
      checking (`open_site`): no room is `lobby`, a waiting room `waiting_room`, a running one
      `game`. **`delivered`** is the chat messages that reached the account's connection after
-     `given` (none exist before phase 10). **`online`** is the accounts that a running room
+     `given` (none exist before phase 12). **`online`** is the accounts that a running room
      lists as connected, all `in_a_match` (Q33.4). **`rejected`** is the reason of the last
      step's answer, from the site route or the room connection; a rejected step that changes
      the `accounts` or `rooms` table is reported as a problem.
@@ -1103,7 +1103,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      account; `send_chat` goes over the account's room connection, opened to the scenario's one
      room for an account that has none. **`wait` changes nothing yet**: wrangler's test server
      has no clock to move, and nothing on the server depends on time in phase 02. The phase
-     that adds the first rule about time (time limits, phase 08) gives the server a clock the
+     that adds the first rule about time (time limits, phase 10) gives the server a clock the
      driver can move. Options: making the room hibernate during a wait (each forced
      hibernation took 10 seconds on the local server and tests nothing a rule asks for now).
   6. **Protected changes (WF-04):** the site driver's files in `tools/harness/`
@@ -1163,7 +1163,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      seconds on top of a lobby visit's own requests (`open_site`, `make_guest`, `create_room`
      or `join_room`, `answer_start`: at most 4), so `worker-requests-per-visit` (10) holds when
      the room fills within about 15 seconds; item 7.4 measures it. Why: RM1.9 gives 20 seconds
-     to accept (phase 10), so a player must see the question within a few seconds. Options: 1
+     to accept (phase 12), so a player must see the question within a few seconds. Options: 1
      second (60 a minute), 10 seconds (a third of the 20 seconds gone before the question
      shows), a connection to the room before the match starts (new server work, later if the
      cost shows up in the budgets). Where: `src/client/useWaitingRoomRefresh.ts`,
@@ -1180,7 +1180,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      (sent with every asset request).
   4. **The guest is made on the first create or join** (AC1.2): the lobby shows the username
      field only to a player without an account; Create room or Join room sends `make_guest`
-     first and then the room intent. No prefilled random name until phase 09 (Q33.7). The room
+     first and then the room intent. No prefilled random name until phase 11 (Q33.7). The room
      code is written in capitals as typed; the server still decides (FE-02).
   5. **Words for every reason code:** `src/client/REASON_TEXTS.ts` covers the whole union, so
      item 7.3 reuses it for game rejections. An unreachable site shows "The site could not be
@@ -1204,7 +1204,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      (2026-10-14), with **`@types/three` 0.187.0** (2026-10-30) for the type check only; each
      the newest release, pinned, more than 14 days old. Purpose: the 3D map (`docs/stack.md`).
      Client bundle: loaded only when a match opens, as one chunk of 243 KB gzipped
-     (`game-screen-code`, 600 KB, is measured from phase 13); the first screen stays at 79.6 KB
+     (`game-screen-code`, 600 KB, is measured from phase 08); the first screen stays at 79.6 KB
      gzipped of its 200 (`initial-download`). Without them: plain `three` drawn imperatively
      (a little smaller, more code), or an SVG map (no 3D, which the design needs later).
   2. **Protected change (WF-04):** `eslint.config.js` lets `react/no-unknown-property` accept
@@ -1227,7 +1227,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      words (`REASON_TEXTS`) until the player dismisses it. Lost connections are shown there
      too; an outdated page shows `ReloadRequest`.
   6. **Placeholder only.** Whose turn, the round and each tribe's Action show in a top bar and a
-     side panel; zooming, dragging and everything else of UI2 wait for phases 13 and 14.
+     side panel; zooming, dragging and everything else of UI2 wait for phases 08 and 09.
 - **Where:** phase 02 Progress item 7.3; `src/client/GameScreen.tsx`, `GameSession.tsx`,
   `UnitControls.tsx`, `src/client/map/`, `src/client/main.tsx` (the lazy map),
   `eslint.config.js`, `package.json`.
@@ -1246,15 +1246,15 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      budget `waiting-room-requests-per-minute` (20) counts them; both are checked by the browser
      test at every window size. Daily cost: 200 players waiting 2 minutes each make 8,000 of the
      50,000 requests; one waiting room left open in a visible tab makes 28,800 a day, so the
-     waiting room's room connection of phase 10 (RM1.11) must replace the asking; the budget's
+     waiting room's room connection of phase 12 (RM1.11) must replace the asking; the budget's
      `why` says so. Options: asking every 10 seconds (6 a minute, still over 10 after a minute
      of waiting, and a third of RM1.9's 20 seconds gone before the question shows), stopping
      the asking after a few minutes with a button to look again (a new screen behaviour), the
-     room connection now (phase 10's server work). Harness change in its own commit.
-     Review finding F4 (2026-12-12): phase 10's Builds item 1 now says that the room connection
+     room connection now (phase 12's server work). Harness change in its own commit.
+     Review finding F4 (2026-12-12): phase 12's Builds item 1 now says that the room connection
      replaces the asking and that `waiting-room-requests-per-minute` is then tightened, or
      retired with the owner's approval (TE-04), in a `HARNESS:` commit on the record. Options:
-     leaving it to phase 10's builder (the budget could stay at 20 unnoticed).
+     leaving it to phase 12's builder (the budget could stay at 20 unnoticed).
   2. **Restarting a room between two actions** (exit criteria, DO-02, MP-03, MP-05):
      `POST /site/room-codes/<code>/restart` with the site's secret (Q33.8) resets the room's
      Durable Object (`ctx.abort()`): its connections break, the players' pages reconnect, and
@@ -1650,7 +1650,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      `make_room`: give up one resource they hold for the Idea, or let the Idea go. Until they
      answer, any other action of theirs is rejected with `invalid_choice`, and other players'
      with `not_your_turn`. The choice is made in the player's own turn, so their turn clock runs
-     on it (phase 08: no TL2 time of its own; at a time-out the Idea is lost with the turn).
+     on it (phase 10: no TL2 time of its own; at a time-out the Idea is lost with the turn).
      Harness: the pending kind `make_room` and its step are added to `HARNESS.md` and
      `scenario-format.yaml`, with a new scenario in `turns.yaml` on the required list (phase
      04). Options: a spec change that a morning gain into a full pool is lost (takes away a
@@ -1869,7 +1869,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      Waterbody and the 2 Mountain Belt hexes as Mountain (M1.5). Each face-up hex in the view
      carries its food or extra type and its printed effect (M1.2), so the screen and the bots can
      show and use them without the engine. Amounts improved for one player (the [Leader]'s
-     +1 Food, W3.3's rising upgrade cost, techs) are shown from phase 13 (UI2.5); the placeholder
+     +1 Food, W3.3's rising upgrade cost, techs) are shown from phase 08 (UI2.5); the placeholder
      screen shows the printed effect. Options: the view carries each player's own amounts now
      (more view code before the design needs it).
   3. **A unit created this turn** (U5.2). The unit is marked as new until its tribe's next
@@ -2217,7 +2217,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   2. **The selected hex** is the selected unit's hex, as before: the placeholder selects only the
      player's own units, and its panel shows the food or extra type, the forage type and the
      printed effect, gains with + and costs with -, in the order of `HEX_EFFECT_NAMES`.
-     Selecting any hex waits for the design (13). Options: select every hex now (a change to how
+     Selecting any hex waits for the design (08). Options: select every hex now (a change to how
      the map's clicks move units).
   3. **Making room.** A "Give up when foraging fills the pool" choice beside the unit actions
      goes with Forage the land and Attack as their `makeRoom` (Q63.2, Q66.3), like the board's
@@ -3222,7 +3222,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       the win; every other game control is gone too (taking cards, the board actions, abilities,
       traditions), and the map, the boards and the Traditions window stay readable. Options: the
       times and prices in the view (a protocol change for fixed data); the end as a separate
-      screen (phases 10 and 12 build the end-of-match screen, UI3.1).
+      screen (phases 12 and 14 build the end-of-match screen, UI3.1).
   27. **The bots and the simulator for settlements, traditions, events and the end** (MP-08,
       AR-01). Settled by the builder of item 12 (2026-12-16), first part. The costs of building,
       rebuilding, domesticating, attacking and conquering (`BUILD_COST`, `REBUILD_COST`,
@@ -3351,7 +3351,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   domestication only once it is unlocked (FE-02: a hint from data in the view). The view does
   not carry the tribe's domestication range (ST6.4, from its techs), so a neighbouring hex is
   still offered without a range tech and refused with `not_neighbouring`: a known gap for
-  phase 13, since adding the range to the view raises `PROTOCOL_VERSION` (AR-10). Options:
+  phase 08, since adding the range to the view raises `PROTOCOL_VERSION` (AR-10). Options:
   offer only the Human's own hex (hides a legal choice from a tribe with the range tech); add
   the range to the view now. Easy to undo: one condition in the client.
 - **Where:** the phase 07 file (Exit criteria, Known gaps); `src/client/DomesticationChoices.tsx`,
@@ -3399,3 +3399,37 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   the budget); a push from the room before the match starts (new server work, Q41 left it for
   later). Easy to undo: one test helper.
 - **Where:** `e2e/expectMatchStarted.ts`, `e2e/startMatch.ts`, `e2e/firstPath.spec.ts`.
+
+## Q93. The look before time limits and the site: phases numbered again (2026-12-21)
+
+- **From:** the owner (2026-12-21), after phase 07: build the game screen and the 3D art next,
+  before time limits, and number the phases in their new order.
+- **Question:** the game screen of the old phase 13 shows parts that only later phases build:
+  the time and the away marks (UI2.3, UI2.4, time limits), the chat (UI2.10, rooms), the close
+  vote and leaving (UI2.10, saved games), and UI3.1's account, saved-game, history and
+  maintenance screens. What does the game screen phase build now, and where do those parts go?
+- **Solution:**
+  1. **New numbers.** Old 13 and 14 become 08 and 09; old 08 to 12 become 10 to 14; 15 stays.
+     Every phase file, the phase table, the milestones, `required.yaml`, `budgets.yaml`,
+     `coverage-exceptions.yaml`, `phase-expected-usage.md` and every phase number in this file
+     and in the done phases' files now use the new numbers. Milestones: 2 The rules (03–07),
+     3 The look (08–09), 4 Time limits and the site (10–14).
+  2. **Phase 08 builds what exists now** in the approved design, with room left in the top bar
+     and the tribes panel for the time and away marks. Each later phase builds its own part
+     straight into the new screen and look: 10 the time and away marks, 11 the account screens,
+     12 the chat, 13 the close vote, leaving and the saved-game screens, 14 the history and
+     maintenance screens. Phase 14's exit criteria check that every part of UI2 and every screen
+     of UI3.1 is built in the game's look.
+  3. **The `screens` scenarios** are required by the phase that builds each screen
+     (`required.yaml`, per-name phases): the lobby, the waiting room and the game screen in 08;
+     the account screens and the expired link in 11; continuing a saved game and the
+     end-of-match screen after leaving in 13; the match history and maintenance in 14.
+  4. **Q90's known gap** (the domestication range, ST6.4) is now item 5 of phase 08, which was
+     the phase it waited for.
+  5. **The coverage exceptions** of UI2.3, UI2.4 and UI2.10 name the review of the phase that
+     adds each later part, as well as phase 08's.
+  Options: keep the old numbers and only change the order (the owner asked for new numbers);
+  build the whole UI2 in 08 with empty controls for later features (shows controls that do
+  nothing). Easy to undo: plan text and phase numbers.
+- **Where:** `docs/plan/README.md`, every `docs/plan/phase-*.md`, `docs/plan/phase-expected-usage.md`,
+  `harness/required.yaml` (protected), `harness/budgets.yaml`, `harness/coverage-exceptions.yaml`.

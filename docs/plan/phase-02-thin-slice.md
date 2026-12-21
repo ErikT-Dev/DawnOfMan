@@ -15,9 +15,9 @@ In full: RM8.1–RM8.5 (messages), RM3.2 (an away player keeps their seat).
 
 In part, finished by the phases named:
 
-- AC1.1, AC1.2: a guest account with a username, kept by its session token (09).
+- AC1.1, AC1.2: a guest account with a username, kept by its session token (11).
 - RM1.1, RM1.2, RM1.5, RM1.6, RM1.9: a private 2-player room, its code, joining with it, and the
-  match starting when it is full, without the question to accept (10).
+  match starting when it is full, without the question to accept (12).
 - S1.1, S2.5, S3.1: 2 players, a [Human] on each start hex, the starting Action (03, 04).
 - T1.1, T3.1–T3.4, T5.10: turns in order; the morning refills Action; ending the turn (04).
 - U4.1–U4.3: moving a [Human] to a neighbouring hex for -1 Action, once a turn (05).
@@ -65,9 +65,9 @@ closing one browser and opening it again, brings the match back where it was.
 - The island is a fixed placeholder, all face up, with no fog (03).
 - A tribe has only Action; nothing else of the tribe exists or is shown (04).
 - A unit can only move; no other action exists (05 to 07).
-- No time limits (08), no signup or login (09), no public rooms, no size other than 2 in the
+- No time limits (10), no signup or login (11), no public rooms, no size other than 2 in the
   lobby, no chat, and no declining or time limit on the question to accept the start (10; Q33.1,
-  Q33.2), no closing or saving a match (11).
+  Q33.2), no closing or saving a match (13).
 - The game screen is a placeholder (13, 14).
 - A guest is asked for a username with an empty field, not a prefilled random one (AC1.2; 09,
   Q41.4).
@@ -93,16 +93,16 @@ Written by the helpers.
 - Q33.7: **hard to undo.** The first D1 tables, `accounts` (username unique with capital letters
   ignored; the SHA-256 of the session token, never the token) and `rooms`, made by a migration
   on the live database; later changes only add (D1-02). Options: the token itself, a
-  case-sensitive username (phase 09 would change the column). Shows up in item 6.1.
+  case-sensitive username (phase 11 would change the column). Shows up in item 6.1.
 - Q33.1: the match asks every player to accept the start (RM1.9) and starts when all say yes, as
   the required scenario does; the phase file said it would start at once. Declining and the
-  20 seconds come in phase 10. Shows up in items 6.1 and 7.2.
+  20 seconds come in phase 12. Shows up in items 6.1 and 7.2.
 - Q33.2: rooms and the engine take 2 to 4 players, with 4 fixed start hex pairs on the
   placeholder island, because a required scenario gives a room of 3; the lobby offers only 2.
   Options: size 2 only. Shows up in items 3, 6.1 and 7.2.
 - Q33.3: every room message from an account not in the room is refused with `not_in_room`, chat
-  included; a member's chat is refused with `unknown_action` until phase 10. Shows up in item 4.
-- Q33.4: until phase 09, players online are read from the rooms' open connections. Shows up in
+  included; a member's chat is refused with `unknown_action` until phase 12. Shows up in item 4.
+- Q33.4: until phase 11, players online are read from the rooms' open connections. Shows up in
   item 6.2.
 - Q33.5: harness change, scenario steps name their action in `action` instead of `do`, so the
   kit's runner can tell which driver handles which action. Options: a kit change later. Shows
@@ -195,7 +195,7 @@ Written by the helpers.
 - Q38.2 to Q38.9: the site intents on `POST /api/site` (`make_guest`, `open_site`,
   `create_room`, `join_room`, `answer_start`), read like room messages and answered with
   `guest_made`, `site_view` or `rejected`; a 256-bit token stored as its SHA-256, not expiring
-  until phase 09; usernames checked on the server; one room at a time (`already_busy`, RM2.1)
+  until phase 11; usernames checked on the server; one room at a time (`already_busy`, RM2.1)
   with the new codes `already_busy`, `room_not_waiting`, `no_question_open`; the start asked
   while a room is full, the match started by the room when all say yes; room codes drawn
   without bias; the room connection at `/api/rooms/<code>/connect` with the token in
@@ -209,7 +209,7 @@ Written by the helpers.
 - Q39.1 to Q39.5: the site driver runs site scenarios against the real Worker on wrangler's
   local test server, makes `given` through the site's own routes, compares a running room's
   players as a group (seat order is drawn at random), and treats `wait` as passing no time
-  until phase 08 gives the server a clock to move. Options: the Workers test pool, a fixed draw
+  until phase 10 gives the server a clock to move. Options: the Workers test pool, a fixed draw
   seed, forced hibernation during a wait. Shows up in item 6.2 (`tools/harness/SITE_DRIVER.ts`).
 - Q39.6, protected change (WF-04): the site driver's files in `tools/harness/` (new, and
   `driverHandlingNothingYet.ts` deleted), and `tools/harness/runProjectHarness.test.ts` closes
@@ -221,7 +221,7 @@ Written by the helpers.
 - Q41.1, Q41.2, Q41.4 to Q41.8: the waiting room sends `open_site` every 3 seconds while the
   page is visible (20 requests a minute per waiting player; the lobby and the game never poll);
   one `SiteStore` for the site's state; the guest made on the first create or join, without a
-  prefilled name until phase 09; words for every reason code; `ReloadRequest` on an outdated
+  prefilled name until phase 11; words for every reason code; `ReloadRequest` on an outdated
   reply; "The match has started." until item 7.3. Options: polling every 1 or 10 seconds, a
   room connection before the match. Shows up in item 7.2 (`src/client/`).
 - Q42.1: dependencies `three` 0.187.0 and `@react-three/fiber` 9.8.2 (`@types/three`
@@ -241,13 +241,13 @@ Written by the helpers.
   `worker-requests-per-visit` (10) for a realistic wait, so that budget counts a visit (4
   requests measured) without the refreshes, and a new budget `waiting-room-requests-per-minute`
   (20; 19 measured) counts them, in `required.yaml` for phase 02. A waiting room left open all
-  day costs 28,800 requests; phase 10's room connection (RM1.11) must replace the asking.
+  day costs 28,800 requests; phase 12's room connection (RM1.11) must replace the asking.
   Options: asking every 10 seconds, stopping after a few minutes, the room connection now. Shows
   up in item 7.4 (`harness/budgets.yaml`, `e2e/firstPath.spec.ts`).
-- Q43.1, review finding F4: the approved phase 10's Builds item 1 now says that its room
+- Q43.1, review finding F4: the approved phase 12's Builds item 1 now says that its room
   connection replaces the waiting room's asking and that `waiting-room-requests-per-minute` is
   then tightened, or retired with the owner's approval, on the record. Options: leaving it to
-  phase 10's builder. Shows up in `docs/plan/phase-10-rooms-and-chat.md`.
+  phase 12's builder. Shows up in `docs/plan/phase-12-rooms-and-chat.md`.
 - Q43.2: `POST /site/room-codes/<code>/restart` behind the site's secret resets a room's Durable
   Object, for the browser test's restart between two actions; 404 without the secret. Options:
   restarting `wrangler dev`, a local-only route. Shows up in item 7.4
@@ -399,7 +399,7 @@ below add to `tools/harness/` are protected changes, one line each. The kit's ru
 - [x] **6.1 Guests and rooms on the Worker** (large). Migration `0002` (Q33.7, **hard to undo**,
   D1-01, D1-02): `accounts` and `rooms`. Routes, each validated with a schema (AR-08): make a
   guest (AC1.1, AC1.2 in part: username by AC2.1, `username_taken` by AC2.2, a session token of
-  128+ bits from `crypto.getRandomValues`, AC-01; no human check until phase 09), create a
+  128+ bits from `crypto.getRandomValues`, AC-01; no human check until phase 11), create a
   private room of size 2 to 4 (RM1.2 in part, Q33.2) with a 6-character code (RM1.5, unique
   among existing rooms), join with the code (RM1.6, `room_not_found`), and the question to
   accept the start when the room is full (RM1.9, Q33.1: yes only; the match starts when all
@@ -602,13 +602,13 @@ fixer B takes F2, F3, F4 and F6 (spec, plan files and shared types).
   question is refused with `unknown_action` (Q33.1); a resent rejected action is checked again
   after a restart (F2); `wait` passes no time in site scenarios (Q39.5). One line each, with the
   phase that closes it.
-  fixed (2026-12-12): five Known gaps lines, one per gap with the phase that closes it (09, 09,
-  10, 10, 08). The resent rejected action is not a gap: RM8.3 now says it is checked again after
+  fixed (2026-12-12): five Known gaps lines, one per gap with the phase that closes it (11, 11,
+  12, 12, 10). The resent rejected action is not a gap: RM8.3 now says it is checked again after
   a reload (F2).
-- **F4 (suggestion):** `docs/plan/phase-10-rooms-and-chat.md` Builds item 1 does not say that
+- **F4 (suggestion):** `docs/plan/phase-12-rooms-and-chat.md` Builds item 1 does not say that
   the room connection replaces the waiting room's 3-second asking (Q43.1), nor that
   `waiting-room-requests-per-minute` is then tightened or retired on the record (WF-05, TE-04).
-  fixed (2026-12-12): phase 10's Builds item 1 says both, recorded under Q43.1 and as a line
+  fixed (2026-12-12): phase 12's Builds item 1 says both, recorded under Q43.1 and as a line
   under For the owner's approval.
 - **F5 (suggestion):** `src/server/worker.test.ts` lines 23-31, the replay export test checks
   only that `actionLog` is `[]` and `seed` is a number. Accept one action, then expect exact
@@ -639,6 +639,6 @@ fixer B takes F2, F3, F4 and F6 (spec, plan files and shared types).
 
 **Decisions.** Listed with their Q numbers under For the owner's approval and in `docs/plan/open-questions.md`; Q33.7 (first D1 tables) is hard to undo.
 
-**Review.** The reviewer found F1 to F7. All fixed: F1 outdated save keeps its replay and frees its players; F2 RM8.3 amended; F3 Known gaps completed; F4 phase 10 Builds item 1 amended; F5 exact replay export test; F6 one `MessageRejection` type; F7 online count only for the match's players.
+**Review.** The reviewer found F1 to F7. All fixed: F1 outdated save keeps its replay and frees its players; F2 RM8.3 amended; F3 Known gaps completed; F4 phase 12 Builds item 1 amended; F5 exact replay export test; F6 one `MessageRejection` type; F7 online count only for the match's players.
 
 **Checks.** Local `npm run check` and `npm run harness:phase-end` green after the fixes. The GitHub branch check run id is recorded in the releaser's report.

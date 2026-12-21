@@ -1,4 +1,4 @@
-# Phase 12: Match history, daily limits and maintenance
+# Phase 14: Match history, daily limits and maintenance
 
 Status: approved
 
@@ -21,15 +21,16 @@ and the people who run it can switch it into maintenance.
    codes.
 3. Maintenance (RM9): the switch and the count of running matches behind the site's secret,
    closing every running match and waiting room, and the maintenance message.
-4. The screens, designed by Claude as they are built (D12): the match record on the
-   end-of-match screen, match histories and records, the daily-limit messages, and the
-   maintenance message.
+4. The screens, designed by Claude as they are built (D12) in the game's look of 08: the match
+   record on the end-of-match screen, match histories and records, the daily-limit messages, and
+   the maintenance message.
 
 ## Required scenarios
 
 - `harness/scenarios/history.yaml`: every scenario.
 - `harness/scenarios/daily-limits.yaml`: every scenario.
 - `harness/scenarios/maintenance.yaml`: every scenario (RM9, SV1.8).
+- `harness/scenarios/screens.yaml`: the match history and the maintenance message (UI3.1).
 
 **Measured from this phase:** budgets `d1-rows-written-per-match-end`, and `emails-per-day` with
 the site-wide cap.
@@ -42,13 +43,15 @@ and see running matches close and come back as saved games.
 
 ## Known gaps
 
-- Every screen is built but not yet in its final look; the game screen's approved design comes
-  in 13, the 3D art in 14.
+- The discovery cards still show the placeholder pictures (D2), until 15.
 
 ## Exit criteria
 
 Everything in `kit/process/plan.md` "What every phase must meet", and:
 
+- Every screen of UI3.1 and every part of UI2 is built and in the game's look; side by side
+  with the approved design, the parts added since 08 (the time, the away marks, the chat, the
+  close vote and leaving) differ only where `screens.md` lists the spec winning (FE-01).
 - Every site rule in `accounts.md`, `rooms.md`, `saving.md` and `history.md` is covered by a
   required scenario that passes.
 

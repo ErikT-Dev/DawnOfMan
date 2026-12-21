@@ -169,7 +169,7 @@ Written by the starter. Needed only by the deploy at the end of the phase (and t
 item 5); every other item goes on without them.
 
 1. **A Cloudflare API token as the GitHub secret `CLOUDFLARE_API_TOKEN`** (the Deploy workflow
-   deploys with it, and Claude uses it for Turnstile in phase 09 and the analytics in phase 15;
+   deploys with it, and Claude uses it for Turnstile in phase 11 and the analytics in phase 15;
    Q24.6). The project has its own Cloudflare account, made by the owner on 2026-12-11 with the
    project's own Google account (Q31). Steps: in that account's dashboard, Account settings →
    Account API tokens → Create a token → the "Edit Cloudflare Workers" template; add the
