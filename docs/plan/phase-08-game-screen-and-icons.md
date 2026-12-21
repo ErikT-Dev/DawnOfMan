@@ -283,6 +283,12 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
 
 Written by the finisher, the coordinator and the releaser.
 
+#### Helper log
+
+| Job | Minutes | Tokens | Tool calls | Result |
+|---|---|---|---|---|
+| Starter | 4 | 141,953 | 41 | done |
+
 ## Report
 
 Written by the releaser.
