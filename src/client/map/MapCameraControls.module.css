@@ -1,0 +1,41 @@
+.controls {
+  position: absolute;
+  bottom: var(--space-medium);
+  left: var(--space-medium);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-small);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--colour-button-border);
+  border-radius: var(--radius-control);
+  background: var(--colour-button);
+  color: var(--colour-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-amount);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--colour-button-hover);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--colour-heading);
+  outline-offset: 2px;
+}
+
+.whole {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}

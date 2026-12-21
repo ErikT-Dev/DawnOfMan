@@ -149,6 +149,10 @@ Written by the helpers.
 - Q99.5, protected file: `eslint.config.js` lets the map's JSX set the three.js material
   properties `map`, `toneMapped` and `transparent` (`react/no-unknown-property`'s list for
   `src/client/map/`); no rule is turned off. Shows up in `npm run lint`.
+- Q100: the map zooms by ×1.25 per button press or wheel notch, from 0.7 to 4 times the
+  whole-island view (the design stops at 2.2; 4 makes the small hex boards readable), the wheel
+  around the pointer; a press that moves 4 px or more is a drag and chooses no hex. Options: the
+  design's 2.2; any movement counting as a drag. Shows up on the map and its three buttons.
 
 ## Waiting for the owner
 
@@ -294,10 +298,17 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   boards are small until the camera zooms (3.2). Picture textures use `useSvgTexture`; a
   three.js material is mounted only once its texture exists (a material made without a map
   stays white).
-- [ ] **3.2 The camera** (small). Covers UI2.2 (zoom by buttons and wheel, back to the whole
+- [x] **3.2 The camera** (small). Covers UI2.2 (zoom by buttons and wheel, back to the whole
   island, dragging). Buttons "Zoom in", "Zoom out" and "Show the whole island" (the design's
   names), each at least 24×24 px (UI1.4), reachable by keyboard (FE-06); `FitScene` gives the
   whole-island view. A drag must not count as a click on a hex.
+  Done (2026-12-21), Q100; nothing differed from the phase file. For later items: the three
+  buttons (44×44 px) sit bottom left of the map in a group "Map view" (`MapCameraControls`),
+  drawn by `GameMap`, so the client tests' `StubGameMap` has none; 4.1's layout keeps them
+  clear of the panels. `useMapCamera` holds the zoom and pan; every map piece's `onChoose` goes
+  through `camera.unlessDragged`, so a new clickable piece on the map must too. Checked in a
+  local browser (zoom, wheel, drag, a drag ending on a hex chooses nothing, a click does); item
+  8 may add a browser test of the buttons by name.
 - [ ] **4.1 The layout, the top bar and the tribes panel** (large). Covers UI1.3, UI2.3 (without
   the time), UI2.4 (without away marks and time banks). The screen laid out for 1920×1080:
   scaled up evenly above it with the map taking the extra room; below it the side panels

@@ -3648,3 +3648,22 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `HexBoardWithBadges.tsx`, `HexBoardPlane.tsx`, `PieceBadgeSprite.tsx`, `HexRing.tsx`,
   `MapBoardList.tsx`, `useSvgTexture.ts`, `HexTile.tsx`, `EventSpotOutline.tsx`),
   `src/client/styles/designTokens.css`, `eslint.config.js`, `harness/spec/screens.md` (UI2.2).
+
+## Q100. The map's camera (phase 08, item 3.2)
+
+- **From:** the builder of phase 08 item 3.2 (2026-12-21), carrying out UI2.2's zoom, whole
+  island and dragging.
+- **Questions and solutions:**
+  1. **How far the map zooms.** Each button press or wheel notch zooms by a quarter (×1.25 in,
+     ÷1.25 out), from 0.7 to 4 times the whole-island view; the wheel zooms around the point
+     under the pointer, the buttons around the map's middle. The design zooms from 0.7 to 2.2 in
+     steps of 0.3; 4 lets the hex boards (small on a hex with a piece) be read. Option: the
+     design's 2.2. Easy to undo: two numbers in `zoomCamera.ts` and `useMapCamera.ts`.
+  2. **When a drag is a drag.** A press that moves 4 px or more before it is let go moves the
+     map and chooses no hex; a shorter movement is a click. Option: any movement (a shaky click
+     would then choose nothing).
+  3. **Where the buttons are.** Bottom left of the map, one above the other, 44×44 px, as in the
+     design, in a group named "Map view". The map stays where the player left it across views;
+     "Show the whole island" brings it back.
+- **Where:** `src/client/map/` (`useMapCamera.ts`, `zoomCamera.ts`, `MapCameraControls.tsx`,
+  `FitScene.tsx`, `GameMap.tsx`).
