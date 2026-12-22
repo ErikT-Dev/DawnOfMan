@@ -153,6 +153,13 @@ Written by the helpers.
   "Time bank" and "Away" replaces Playing or Waiting; the client counts down from the view and
   the server's time. Option: carry the stopped turn's time in the view. Shows up on the game
   screen.
+- Q130 (item 5.2): the setup and the state carry `clockScale` (1 unless the Worker's
+  `CLOCK_SCALE` is a positive number), and the engine scales every TL1 and TL2 duration by it;
+  the save format gains it and stays version 8, never deployed. Option: raise the save version
+  to 9. Shows up in the time browser test only.
+- Item 5.2 (protected, WF-04): `playwright.config.ts` starts a second local server for the time
+  browser test (`e2e/SCALED_CLOCK_SERVER.ts`: port 8789, `CLOCK_SCALE` 0.05, its own state
+  folder) beside the main one, so the other browser tests keep real clocks. No check weakened.
 
 ## Waiting for the owner
 
@@ -358,7 +365,7 @@ Order: 1.1, 1.2, 2, 3.1, 3.2, 4, 5.1, 5.2 (4 can go at any point after 1.2).
   For later items: only `firstPath.spec.ts`'s screenshots were retaken; the other specs' game
   screenshots still show the old top bar and tribe lines (the finisher retakes them). 5.2's
   browser test can read the top bar's "Turn ends in" and each tribe line's "Time bank m:ss".
-- [ ] **5.2 The shortened clock and its browser test** (large). The exit criterion, Q124.15:
+- [x] **5.2 The shortened clock and its browser test** (large). The exit criterion, Q124.15:
   the Worker reads `CLOCK_SCALE` (default 1), the room saves it with the match's setup at the
   start, and the engine scales every TL1 and TL2 duration by it. A browser test in `e2e/`
   (import `test` from `./test`, FE-14) starts its own `wrangler dev` on another port with
@@ -366,6 +373,18 @@ Order: 1.1, 1.2, 2, 3.1, 3.2, 4, 5.1, 5.2 (4 can go at any point after 1.2).
   the first player's turn alone and sees it end by itself and the second player's turn start,
   and the first player's time bank shrink. Run it locally with `--workers=2` (FE-12) after
   CF-06's port check; the rest of the suite runs on GitHub.
+  Done (2026-12-22): `GameState.clockScale` and `MatchSetup.clockScale` (saved; replay in
+  `e2e/readRoomState.ts` reads it); `scaledMs` scales the time limit, free time, start bank and
+  its cap, and the choice's times; `createMatch`/`createMatchSetup`/`startRoomMatch` take the
+  scale (default `REAL_CLOCK_SCALE`, 1); `clockScaleOf(env)` in `Room.startMatch`. Tests in
+  `clockScale.test.ts` and `clockScaleOf.test.ts`. Browser test `e2e/turnTimeOut.spec.ts` (19 s
+  locally at 1280x720, `--workers=2`): the first turn ends by itself after 15 s, the second
+  player sees "Your turn", the first player's bank reads 0:38 on both screens. Q130.
+  Differs: the scaled server is a second `webServer` entry in `playwright.config.ts`
+  (protected), not started by the test itself; the save stays version 8 (Q130.2).
+  For later items: a local `.wrangler/state` with rooms saved earlier in this phase logs
+  `Expected "clockScale"` errors on load; clear it once. The finisher's GitHub run is the first
+  to start both servers there.
 
 ### Finish
 

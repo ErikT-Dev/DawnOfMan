@@ -4757,3 +4757,34 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `useServerNow.ts`, `clockText.ts`, `TribeCard.tsx`, `GameStore.ts`,
   `src/hosts/RemoteGameHost.ts`, `src/shared/GameHostEvent.ts`; tests in
   `src/client/GameScreenTime.test.tsx`.
+
+## Q130. The shortened clock and its browser test (phase 10, item 5.2)
+
+- **From:** the builder of phase 10, item 5.2 (2026-12-22).
+- **Questions and solutions:**
+  1. **Where the scale lives:** the match's setup saves `clockScale` (beside `startedAt`), and
+     the state carries it too (`GameState.clockScale`), so the engine scales every TL1 and TL2
+     duration (time limit, free time, the 15-minute bank and its cap, the choice's 30 and 5
+     seconds) without a new argument to `apply`; scaled times are rounded to whole ms. The view
+     needs nothing new: its deadlines and banks are already scaled. Matches made without a scale
+     (the simulator, the scenarios, every test) keep scale 1. Options: pass the scale to every
+     transition. Easy to undo.
+  2. **The save format stays version 8:** the saved state and setup gain `clockScale` without a
+     version raise, since version 8 has never been deployed (rooms saved by the live site are
+     version 7 and close on load). A local room saved earlier in this phase fails to load; clear
+     `.wrangler/state` once. Options: raise to 9. Easy to undo.
+  3. **`CLOCK_SCALE`** is read from the Worker's environment only when it is a positive number;
+     anything else keeps the real clock. It is set nowhere but in the browser test's own server.
+     Easy to undo.
+  4. **The browser test's server** is a second entry of Playwright's `webServer`
+     (`e2e/SCALED_CLOCK_SERVER.ts`): `wrangler dev` on port 8789 (inspector 9239) with
+     `--var CLOCK_SCALE:0.05` and its own local state folder (`.wrangler/scaled-clock`, its
+     database migrated first), started and stopped by Playwright like the main server. At 0.05
+     the first turn lasts 15 seconds, 8.25 of them free, and the bank is 45 seconds, so a turn
+     left alone ends after 15 seconds with the bank at 0:38. Options: start it from the test
+     itself (Playwright then cannot stop `workerd` on Windows, CF-06). Easy to undo.
+- **Where:** `src/rules/scaledMs.ts`, `REAL_CLOCK_SCALE.ts`, `createMatchSetup.ts`,
+  `turnDeadlineOf.ts`, `stopTurnClock.ts`, `endTurnClock.ts`, `choiceDeadlineOf.ts`,
+  `clockViewOf.ts`, `withClocksSettled.ts`; `src/server/clockScaleOf.ts`, `startRoomMatch.ts`,
+  `MatchSetup.ts`, `Room.ts`; `playwright.config.ts`, `e2e/turnTimeOut.spec.ts`; tests in
+  `src/rules/clockScale.test.ts`, `src/server/clockScaleOf.test.ts`.
