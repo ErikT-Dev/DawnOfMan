@@ -18,6 +18,19 @@ function findForageRefusal(state: GameState, attack: AttackAction): ReasonCode |
   return foraged.ok || FORAGE_SKIPPED_BY.includes(foraged.error) ? undefined : foraged.error;
 }
 
+function attackPartOf(action: AttackAction): AttackAction {
+  const { type, by, from, to, makeRoom, settlement, choice } = action;
+  return {
+    type,
+    by,
+    from,
+    to,
+    ...(makeRoom === undefined ? {} : { makeRoom }),
+    ...(settlement === undefined ? {} : { settlement }),
+    ...(choice === undefined ? {} : { choice }),
+  };
+}
+
 export function resolveAttack(
   state: GameState,
   attack: AttackAction,
@@ -34,7 +47,7 @@ export function resolveAttack(
     return { ok: false, error: forageRefusal };
   }
   const awaiting = {
-    attack,
+    attack: attackPartOf(attack),
     attackedSeat: target.tribe.seat,
     isUnitLossDue: wounds.isUnitLossDue,
     isAttackerUnitLossDue: wounds.isAttackerUnitLossDue,

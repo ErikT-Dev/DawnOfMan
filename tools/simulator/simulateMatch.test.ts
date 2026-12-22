@@ -62,6 +62,11 @@ describe("simulateMatch", () => {
     ]);
   });
 
+  it("saves and loads a match while an attack waits for its escape", () => {
+    const match = simulateMatch({ ...OPTIONS, seed: 57, maxSteps: 200, hostileShare: 0.2 });
+    expect([match.failures, match.tally.escapes > 0]).toEqual([[], true]);
+  });
+
   it("names a turn and a choice that no simulated match let run out of time", () => {
     const played = { options: OPTIONS, match: simulateMatch({ ...OPTIONS, maxSteps: 0 }) };
     const timedOut = {
