@@ -3,6 +3,7 @@ import type { ActionId } from "../shared/ActionId";
 import { parseClientMessage } from "../shared/parseClientMessage";
 import type { SessionToken } from "../shared/SessionToken";
 import type { AccountId } from "./AccountId";
+import { clockViewOf } from "../rules/clockViewOf";
 import { attachmentOf } from "./attachmentOf";
 import type { ConnectionAttachment } from "./ConnectionAttachment";
 import { connectionAttachmentFrom } from "./connectionAttachmentFrom";
@@ -51,10 +52,12 @@ export class Room extends DurableObject<Env> {
     this.isClosed = savedVersion !== null && savedVersion !== SAVE_SCHEMA_VERSION;
     if (this.isClosed) {
       void ctx.blockConcurrencyWhile(async () => this.closeOutdatedRoom());
+    } else if (this.memory !== null) {
+      void ctx.blockConcurrencyWhile(async () => this.moveAlarmToNextDeadline());
     }
   }
 
-  startMatch(accounts: ReadonlyArray<AccountId>): ReadonlyArray<RoomSeat> {
+  async startMatch(accounts: ReadonlyArray<AccountId>): Promise<ReadonlyArray<RoomSeat>> {
     if (this.memory !== null) {
       return this.memory.room.players.map(({ seat, account }) => ({ seat, account }));
     }
@@ -64,6 +67,7 @@ export class Room extends DurableObject<Env> {
       saveNewMatch(this.ctx.storage.sql, seed, setup, { game: room.state, players: room.players });
     });
     this.memory = { room, actionCount: 0 };
+    await this.moveAlarmToNextDeadline();
     return setup.seats;
   }
 
@@ -101,7 +105,18 @@ export class Room extends DurableObject<Env> {
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  override webSocketMessage(connection: WebSocket, message: string | ArrayBuffer): void {
+  override async alarm(): Promise<void> {
+    if (this.memory === null) {
+      return;
+    }
+    this.makeDueTimeOuts(Date.now());
+    await this.moveAlarmToNextDeadline();
+  }
+
+  override async webSocketMessage(
+    connection: WebSocket,
+    message: string | ArrayBuffer,
+  ): Promise<void> {
     const raw = typeof message === "string" ? message : "";
     const attachment = attachmentOf(connection);
     if (this.memory === null) {
@@ -109,10 +124,7 @@ export class Room extends DurableObject<Env> {
       return;
     }
     const receivedAt = Date.now();
-    for (const timeOut of makeDueTimeOuts(this.memory.room, receivedAt)) {
-      this.keep(timeOut);
-      this.sendViews(timeOut.room, timeOut.views);
-    }
+    this.makeDueTimeOuts(receivedAt);
     const room = this.withEarlierResultOf(this.memory.room, raw, attachment);
     const outcome = handleRoomMessage(
       room,
@@ -123,6 +135,28 @@ export class Room extends DurableObject<Env> {
     this.keep(outcome);
     sendMessage(connection, outcome.reply);
     this.sendViews(outcome.room, outcome.views);
+    await this.moveAlarmToNextDeadline();
+  }
+
+  private makeDueTimeOuts(now: number): void {
+    for (const timeOut of this.memory === null ? [] : makeDueTimeOuts(this.memory.room, now)) {
+      this.keep(timeOut);
+      this.sendViews(timeOut.room, timeOut.views);
+    }
+  }
+
+  private async moveAlarmToNextDeadline(): Promise<void> {
+    const deadline =
+      this.memory === null ? null : (clockViewOf(this.memory.room.state)?.deadline ?? null);
+    const alarm = await this.ctx.storage.getAlarm();
+    if (alarm === deadline) {
+      return;
+    }
+    if (deadline === null) {
+      await this.ctx.storage.deleteAlarm();
+      return;
+    }
+    await this.ctx.storage.setAlarm(deadline);
   }
 
   private sendViews(room: RoomMatch, views: ReadonlyArray<ViewDelivery>): void {

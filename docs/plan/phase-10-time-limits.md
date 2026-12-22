@@ -247,13 +247,25 @@ Order: 1.1, 1.2, 2, 3.1, 3.2, 4, 5.1, 5.2 (4 can go at any point after 1.2).
   deadline moves with every choice that starts or ends. 5.1 shows the choice's seconds from a
   `kind: "choice"` clock; its `freeTimeEndsAt` is the choice's start plus 5 s, and a turn
   clock's `freeTimeEndsAt` is never before its `runningSince` now.
-- [ ] **3.1 The room's alarm** (large). TL3.1 to TL3.3 on the live room, DO-04, DO-02, DO-03.
+- [x] **3.1 The room's alarm** (large). TL3.1 to TL3.3 on the live room, DO-04, DO-02, DO-03.
   `Room.alarm()` calls the server function of 1.2 with the alarm's time, saves each time-out as
   one write, broadcasts the views, and sets the next alarm only when the earliest deadline
   changed (Q124.12; `getAlarm` to compare); the message path sets or moves it as well; on load
   the room sets it if missing; the match's end deletes it. Worker tests (`Room.test.ts`,
   `worker.test.ts` patterns) for an alarm ending a turn, a late alarm (time-out at the deadline,
   not the run time) and a restart between the deadline and the alarm.
+  Done (2026-12-22): `Room.moveAlarmToNextDeadline` compares `getAlarm()` with
+  `clockViewOf(state)?.deadline` and sets or deletes the alarm only when they differ; it runs
+  after `startMatch` (now async), after every message, after every `alarm()` run and on load
+  (`blockConcurrencyWhile` in the constructor), so a finished match (no clock) deletes it.
+  `alarm()` makes the due time-outs at `Date.now()` through `makeDueTimeOuts` (each kept and
+  broadcast as before, one write each) and moves the alarm. Tests in
+  `src/server/RoomAlarm.test.ts` (alarm set and moved, a time-out broadcast, a late alarm, a
+  restart without an alarm, a finished match).
+  Differs: a connect still makes no due time-out; a late alarm (milliseconds) is the only gap.
+  For later items: every `setAlarm`/`deleteAlarm` happens in `moveAlarmToNextDeadline`, the
+  place to count alarm writes for 3.2 if the simulator ever drives `Room`; the simulator's
+  `MemoryRoomStorage` does not use `Room`, so 3.2 counts deadline changes on its own.
 - [ ] **3.2 Time in the simulator, the invariant and the budgets** (large). Invariant
   `time-bank-within-bounds`; budgets `alarm-writes-per-turn` (with the harness change of Q124.13
   in its own `HARNESS:` commit) and `awake-seconds-per-action` (the DO-08 estimate from the
