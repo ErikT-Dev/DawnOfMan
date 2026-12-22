@@ -607,6 +607,7 @@ Written by the finisher, the coordinator and the releaser.
 | Builder 9 | 13 | 167,106 | 56 | done |
 | Builder 8 | 88 | 200,536 | 126 | done (local check over time) |
 | Builder 10 | 26 | 133,687 | 59 | done |
+| Finisher | 22 | 81,714 | 22 | done |
 
 ## Report
 
