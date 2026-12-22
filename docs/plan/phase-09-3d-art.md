@@ -130,6 +130,13 @@ Written by the helpers.
   Shows up on every face-down hex.
 - Q116.4: about 200 meshes on the map, no instancing yet. Option: instancing in item 5. Shows up
   in the frame time.
+- Q117.1: the units are drawn 1.6 times the design's size beside the tile, so a Human reads at
+  whole-map zoom among the props. Options: the design's size; a clearing in every tile. Shows up
+  on every unit.
+- Q117.2: the Leader's cape is in the tribe colour, not the design's darker shade, on the one
+  `tribe` material. Option: a second, darker tribe material. Shows up on every Leader.
+- Q117.3: a unit stands just behind its hex's centre, or at the back left beside a settlement;
+  a small cone stands in until the models load. Shows up on every unit.
 
 ## Waiting for the owner
 
@@ -265,13 +272,24 @@ harness, and can go at any point before 4.2).
   above the sea's ripples; item 5's water animation must keep the sea surface below that. The
   ring of sea is drawn as Sea tiles, so animating `sea-1`/`sea-2` animates it too. Browser
   screenshots were not retaken (item 6).
-- [ ] **3 Units** (large). D8: [Human] (one figure with a basket of food), [Warrior] (two men,
+- [x] **3 Units** (large). D8: [Human] (one figure with a basket of food), [Warrior] (two men,
   stone club and stone axe), [Leader] (three figures: the Leader with a feather headdress and a
   flint-tipped spear with ties in the tribe's colour, a man with a club, an unarmed man), no
   bases, tribe-coloured parts on the `tribe` material; each also seated on stones for a tapped
   unit. The view already has what the client needs (`UnitView.kind`, `isTapped`). Replace
   `UnitMarker.tsx`'s cone with the models; a unit and a settlement or domestication on the same
   hex stand apart, behind the small board.
+  Done (2026-12-22): `unit_models.py` builds `human`, `warrior`, `leader` and their `-tapped`
+  with the design's `piece` (Q117); `units.glb` is 0.18 MB (`game-assets` 2.58 MB); previews in
+  `harness/screens/models/`. `UnitMarker` draws `unitModelNameOf(unit)` in the tribe colour at
+  `unitStandingPlaceOf`, a small cone until the models load. Seen on the map (first path,
+  2560x1440): the Humans stand above their small boards in the tribe colour. Differs from the
+  phase file: the units are 1.6 times the design's size (Q117.1); `pipeline.py` now keeps the
+  `tribe` faces (Q117.4); `build.py`'s `GROUPS` is now `MODEL_GROUPS` (the design's
+  `units_lib.py` has its own `GROUPS`), each entry with its preview's frame and aim height. For
+  later items: 4.2 passes `isBesideASettlement` (`unitStandingPlaceOf`) also for a pen or field
+  on the unit's hex, and puts the settlement's models on the right half of the hex; the shared
+  `TILE_TOP` (0.1) is in `map/TILE_TOP.ts`. Browser screenshots were not retaken (item 6).
 - [ ] **4.1 The domestication's hex** (large; **hard to undo**, Q112.1). First a `HARNESS:`
   commit: ST6.1 (`harness/spec/settlements.md`) says the domestication stays on the hex it was
   made on, UI2.2 (`harness/spec/screens.md`) says the map shows the tribe's pen or field there,

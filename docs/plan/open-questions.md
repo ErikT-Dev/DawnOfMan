@@ -4301,3 +4301,31 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `harness/screens/models/` (`coast-1` to `coast-3`, `face-down`); `src/client/map/`
   (`coastPiecesOf.ts`, `scenerySeaOf.ts`, `MapScenery.tsx`, `MapPieces.tsx`, `tileModelNameOf.ts`,
   `seaModelNameOf.ts`, `stableHashOf.ts`, `variantNameOf.ts`, `GameMap.tsx`).
+
+## Q117. The unit models (phase 09, item 3)
+
+- **From:** the builder of item 3 (2026-12-22).
+- **Questions and solutions:**
+  1. **Size on the map.** Six models, `human`, `warrior`, `leader` and each with `-tapped` (the
+     figures seated on stones), built by the design's own `piece` (`units_lib.py`), scaled by
+     1.6/1.9: 1.6 times the design's size beside the tile. At the design's size (1/1.9, as the
+     tiles) a Human stood about 12 px tall at whole-map zoom at 1920×1080 and hid among the
+     Jungle's and Forest's props. Options: the design's size; a clearing in every tile. Easy to
+     undo (one number in `unit_models.py`).
+  2. **The tribe colour.** The tunics, the Leader's feathers, his spear's ties and his cape are
+     on the `tribe` material. The design drew the cape in a darker shade of the tribe colour; on
+     the map it is the tribe colour itself. Option: a second, darker tribe material the client
+     colours too. Easy to undo.
+  3. **Where a unit stands.** Alone on its hex, a unit stands just behind the hex's centre
+     (0.05 back), above the small board on screen; on a hex with a settlement it stands at the
+     back left (0.42 left, 0.1 back), leaving the right for the settlement's model (item 4.2,
+     which also adds the pen and field). Until the models load, a small cone in the tribe colour
+     stands in. Easy to undo.
+  4. **The pipeline kept no tribe part.** Blender 5.3 resets the faces' material numbers when a
+     mesh's materials are cleared, so `pipeline.py` now sets them after; the tiles have no tribe
+     part and are unchanged.
+  5. **Size.** `units.glb` is 0.18 MB: `game-assets` is 2.58 MB of 8 MB.
+- **Where:** `art/blender/unit_models.py`, `build.py`, `pipeline.py`, `README.md`;
+  `public/models/units.glb`; `harness/screens/models/` (`human`, `warrior`, `leader` and their
+  `-tapped`); `src/client/map/` (`UnitMarker.tsx`, `MapPieces.tsx`, `unitModelNameOf.ts`,
+  `unitStandingPlaceOf.ts`, `TILE_TOP.ts`, `MODEL_FILES.ts`, `GameMap.tsx`, `HexTile.tsx`).

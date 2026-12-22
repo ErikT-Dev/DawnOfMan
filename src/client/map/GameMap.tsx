@@ -61,7 +61,7 @@ export function GameMap({ view, selected, onChooseHex }: Props): ReactElement {
                 onChoose={chooseHexUnlessDragged}
               />
             ))}
-            <MapPieces view={view} onChoose={chooseHexUnlessDragged} />
+            <MapPieces view={view} models={models} onChoose={chooseHexUnlessDragged} />
           </FitScene>
         </Canvas>
       </div>

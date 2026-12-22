@@ -12,6 +12,7 @@ import { HexBoardWithBadges } from "./HexBoardWithBadges";
 import { HexRing } from "./HexRing";
 import type { MapModel } from "./MapModel";
 import { TileShape } from "./TileShape";
+import { TILE_TOP } from "./TILE_TOP";
 
 type Props = {
   readonly hex: HexView;
@@ -23,7 +24,6 @@ type Props = {
 };
 
 const TILE_RADIUS = 0.94;
-const TILE_TOP = 0.1;
 const OUTLINE_GAP = 0.12;
 const SETTLEMENT_OUTLINE_WIDTH = 0.08;
 const SELECTION_WIDTH = 0.2;
