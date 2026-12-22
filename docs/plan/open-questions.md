@@ -3977,3 +3977,42 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `useMapRoom.ts`, `MapRoom.ts`, `useMapCamera.ts`, `MapCameraControl.ts`,
   `MapCameraControls.tsx` and its styles, `hexBoardSvg.ts`), `src/client/StatsPanel.module.css`,
   `src/client/TribeBoard.tsx`, `src/client/BoardActions.tsx`, `src/client/SettlementHoldings.tsx`.
+
+## Q109. Selection and the player's amounts after the phase review (phase 08, findings R4, R5, R9)
+
+- **From:** the fixer of phase 08's review findings, group B (2026-12-22).
+- **Questions and solutions:**
+  1. **The player selects their own settlement** (R4, UI2.2, UI2.7). A hex with one of the
+     player's own units or settlements is selected by a click on the map or by a button in the
+     bottom bar's new list "Your settlements" (shown once the tribe has a settlement), so a
+     keyboard player reaches it too. A selected settlement shows in the bar's "Selected"
+     summary ("village on Hex 12, Meadows", the stats panel's wording), is highlighted on the
+     map during the player's own turn, and opens the selected hex panel with its picture, board
+     and "On this hex". A settlement has no action of its own in the rules (building,
+     upgrading, rebuilding, Create and the city's foraging all go through a unit or happen at
+     the turn's end), so the panel shows no unit actions and the bar no Move to or Scout while a
+     settlement without a unit is selected; a hex with both a unit and a settlement selects the
+     unit. The summary with nothing selected now reads "Nothing" (was "No unit"). Options:
+     change UI2.2 and UI2.7 to units only (the spec and the design both name the settlement);
+     settlement buttons in the stats panel's Settlements line (another tribe's board shows
+     there too). Easy to undo.
+  2. **The hex boards' green numbers** (R9, UI2.2). The view's own amounts (Q97.2) are what
+     foraging gives the player now, the Leader's and settlements' Food bonus included, and the
+     view cannot tell a tech's gain from those bonuses without a new view field and a client
+     that knows which bonus is which. UI2.2 is changed to say what the board shows (a
+     `HARNESS:` commit): every number is what foraging gives the player now, with their techs,
+     their Leader's and settlements' Food bonus and their upgrades' higher costs, and a number
+     better than the printed one is green. Traditions and spirit guidance change no forage
+     amount in the rules so far (Q97.2). Options: a view field with the techs' gains alone
+     (green only for those; the board would then show a Food amount foraging does not give, or
+     the Leader's bonus in plain colour beside a tech's in green). Easy to undo.
+  3. **"Foraging gives" in the selected hex panel** (R5, UI2.5) shows the player's own amounts
+     from the view, the same numbers as the large board above it, not the printed effect. The
+     browser test `unitActions.spec.ts` reads this row to find a hex a new tribe can pay for;
+     with the player's own costs that reading is more exact, and the test means the same.
+- **Where:** `harness/spec/screens.md` (UI2.2), `src/client/chooseHex.ts`,
+  `useGameChoices.ts`, `isSelectableHex.ts`, `mySettlements.ts`, `settlementText.ts`,
+  `SettlementChoiceList.tsx`, `UnitControls.tsx`, `SelectedUnitSummary.tsx`,
+  `SelectedHexPanel.tsx`. Differences from the design kept: the bar's "Your settlements" list
+  (the design selects settlements on the map only); a selected settlement's panel and bar show
+  no actions (the design draws action buttons for the selected piece).

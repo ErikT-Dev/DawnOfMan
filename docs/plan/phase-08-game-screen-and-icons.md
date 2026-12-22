@@ -242,6 +242,15 @@ Written by the helpers.
   Options: the experience boxes' grid alone (still scrolled). Shows up in the stats panel.
 - Q108.5: a selected board with a food-type tech shows the selection frame outside and the green
   border inside. Shows up on the map.
+- Q109.1: the player selects their own settlement, on the map or from a new "Your settlements"
+  list in the bottom bar; it shows in "Selected", is highlighted, and opens the selected hex panel
+  without unit actions (a settlement has no action of its own). Options: UI2.2 and UI2.7 changed
+  to units only. Shows up in the bottom bar, the map and the selected hex panel.
+- Q109.2: UI2.2 changed (`HARNESS:` commit) to say the hex boards show what foraging gives the
+  player now, the Leader's and settlements' Food bonus included, green where better than printed.
+  Options: a new view field so only the techs' gains are green. Shows up on the hex boards.
+- Q109.3: the selected hex panel's "Foraging gives" shows the player's own amounts, not the
+  printed effect. Shows up in the selected hex panel.
 
 ## Waiting for the owner
 
@@ -637,18 +646,20 @@ so it lists what A to C leave).
   map left of the stats panel. Fix: fit to the window minus the side panels and bars (the
   `--layout-*` sizes times `useScreenScale`) and offset the centre to match.
   fixed: `GameMap` measures a hidden `.mapRoom` element placed by the layout tokens (`useMapRoom`), `FitScene` fits and centres the island in it, and the zoom buttons and the wheel zoom around it (Q108.2).
-- [ ] **R4** `useGameChoices.ts` line 16, `chooseHex.ts` line 10, `SelectedUnitSummary.tsx` line
+- [x] **R4** `useGameChoices.ts` line 16, `chooseHex.ts` line 10, `SelectedUnitSummary.tsx` line
   14: only the player's own units can be selected, so a settlement is never selected,
   highlighted or shown in the bottom bar, and a settlement hex with no unit cannot be chosen.
   No decision records it. Breaks UI2.2 and UI2.7 ("the selected unit or settlement") and WF-03.
   Fix: let the player select their own settlement (summary in the bar, highlight on the map,
   the selected hex panel with its actions), or record the decision and change UI2.2 and UI2.7
   in a `HARNESS:` commit.
-- [ ] **R5** `SelectedHexPanel.tsx` line 54: "Foraging gives" shows the printed `hex.effect`,
+  fixed: a hex with the player's own settlement is selected from the map or the bar's new list "Your settlements"; the "Selected" summary names it, the map highlights it, and the selected hex panel shows it without unit actions (a settlement has none of its own); Move to and Scout show only for a unit (Q109.1, client tests in `GameScreenSelectedHex.test.tsx` and `hexBoardsOf.test.tsx`).
+- [x] **R5** `SelectedHexPanel.tsx` line 54: "Foraging gives" shows the printed `hex.effect`,
   while the large board above shows the player's own amounts (`view.own`), so with a Food tech
   the text says "+3 Food" beside a green "+4 Food". Breaks UI2.5. Fix: take the row from
   `view.own.hexes`, or name it as the printed amount. `e2e/unitActions.spec.ts` parses this
   row (`FORAGING_GIVES`): check the test still means the same.
+  fixed: the row shows `view.own.hexes`' amounts, the same as the large board (Q109.3); `unitActions.spec.ts` still finds a hex a new tribe can pay for, now with the player's own costs, and passed locally at all three sizes.
 - [ ] **R6** `e2e/`: no browser test checks parts the approved coverage exceptions name: the
   map's hidden "Boards on the map" list (UI2.2, Q99.4 built it for this), the camera buttons
   "Zoom in", "Zoom out", "Show the whole island" (UI2.2; item 3.2 left them to item 8), the
@@ -667,12 +678,13 @@ so it lists what A to C leave).
   though moving entries between phases needs the owner's approval (TE-04, WF-05). Fix: a line
   naming it (Q93 renumbering, no entry moved later relative to its work, no name removed), or
   a note that the owner already approved it.
-- [ ] **R9** `map/hexBoardsOf.ts` line 21 with `src/rules/ownForageEffectOf.ts`: a number is
+- [x] **R9** `map/hexBoardsOf.ts` line 21 with `src/rules/ownForageEffectOf.ts`: a number is
   green whenever the player's amount beats the printed one, which includes the Leader's and the
   settlement's Food bonus; UI2.2 limits green to what the player's techs, traditions or spirit
   guidance improve. Q97.2 widened it on the record without changing the spec (WF-03). Fix:
   write the wider rule into UI2.2 (a `HARNESS:` commit, in R1's list), or mark only tech,
   tradition and spirit-guidance gains.
+  answered: the view cannot tell a tech's gain from the Leader's and settlements' Food bonus without a new view field, so UI2.2 now says what the boards show: what foraging gives the player now, green where better than printed (`HARNESS:` commit 5fe44ef, Q109.2); the code is unchanged.
 - [x] **R10 (suggestion)** `map/hexBoardSvg.ts` lines 83-90 (`borderOf`): on the selected board
   the selection colour replaces the green food-type-tech border (UI2.2); the design draws both.
   Fix: both, for example the green border inside the selection frame.
