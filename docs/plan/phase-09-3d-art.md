@@ -109,6 +109,17 @@ Written by the helpers.
 - Protected change (WF-04): `eslint.config.js` lets the map set the Three.js properties
   `depthTest`, `dispose`, `geometry`, `material` and `renderOrder` in JSX (Q114.6).
 
+- Q115.1: the tiles are built by the design's own land functions at the design's size and scaled
+  by 1/1.9 to the client's hexes, so their sides are thinner (down to y = -0.016). Option: draw
+  the props anew at the client's size. Shows up on every tile.
+- Q115.2: props stay out of the large board's place on lands with a board. Shows up around the
+  boards.
+- Q115.3: variants differ by their random numbers, the second is mirrored, Mountain Belt's are
+  turned by 120 degrees, the second Sea by 180; the client's hash of `q,r` picks one. Shows up on
+  the map.
+- Q115.4: the 29 tile models are 2.3 MB of the 8 MB `game-assets`, uncompressed. Option: fewer
+  props. Shows up in the download.
+
 ## Waiting for the owner
 
 Nothing: the phase needs no secret, account or setting from the owner. Blender 5.3 is installed
@@ -206,12 +217,26 @@ harness, and can go at any point before 4.2).
   inside a clickable group, and take `models` from `GameMap` (loaded once there). The
   sun-and-sky light changes the placeholders' look too (darker cylinders and cones). Browser
   screenshots were not retaken (item 6).
-- [ ] **2.1 The land tiles** (large; split into 2.1a and 2.1b if it passes three commits). D3,
+- [x] **2.1 The land tiles** (large; split into 2.1a and 2.1b if it passes three commits). D3,
   D7: Forest, Jungle, Meadows, Shrublands, Wetlands, Highlands, Taiga, Tundra, Mountain Belt and
   Sea, three variants per land type and two for the Sea (Q112.7: the client picks a variant by a
   stable hash of the hex key), in the "earthy, warm" style of `terrains.jpg`; props keep the
   board's place at the front of the tile low (D6, Q112.11), and Mountain Belt and Sea carry no
   board. Exit criterion: at whole-map zoom every land type can be told from the others.
+  Done (2026-12-22): `tile_models.py` builds 29 tiles (`<land>-1` to `-3`, `sea-1`, `sea-2`) with
+  the design's own land functions at the design's size, scaled by 1/1.9 (Q115); `tiles.glb` is
+  2.3 MB; previews in `harness/screens/models/`; `tileModelNameOf` picks the variant by a hash of
+  the hex key, with a test that every land type's variants are in `tiles.glb`. On the map (first
+  path, 1920x1080) the land types read apart at whole-map zoom. Differs from the phase file: the
+  tile sides are thinner (down to y = -0.016, Q115.1); `meadows-1` was rebuilt. For later items:
+  `build.py` now loads `island_base.py` (K = 1.9, `R = K`, its `scatter` with `KEEP_OUT`,
+  `PLAQUE_Y`, `CLEARING`), `units_lib.py`, `terrain_lib.py` and `terrain_new.py` before
+  `pipeline.py`, so every design function is at hand; a group's entry in `GROUPS` is now a
+  placement matrix (`TILE_PLACEMENT`: scale 1/K, ground to 0.1), not a drop, and a mirrored part
+  gets its normals flipped. Units and settlements drawn with the design's functions want the
+  same 1/K scale. `turned(build, degrees, mirrored)` in `tile_models.py` turns a model. Sea
+  shore and shallow water (2.2) can use `P["sand"]`, `P["shallow"]` from `island.py`. Browser
+  screenshots were not retaken (item 6).
 - [ ] **2.2 The coast, the ring of sea and the face-down hexes** (large). The sandy shore and
   shallow water as edge pieces the client lays on each land tile's edges facing a face-up Sea hex
   or the outside of the island, never a face-down hex (Q112.8); two rings of Sea tiles around the

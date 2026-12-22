@@ -4236,3 +4236,31 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `mapModelsOf.ts`, `ModelMeshes.tsx`, `TileShape.tsx`, `tileModelNameOf.ts`,
   `tribeColouredModel.ts`, `HexBoardPlane.tsx`, `PieceBadgeSprite.tsx`),
   `src/client/styles/designTokens.css`, `eslint.config.js`.
+
+## Q115. The land tiles and their variants (phase 09, item 2.1)
+
+- **From:** the builder of item 2.1 (2026-12-22), building the land tiles from the design scripts.
+- **Questions and solutions:**
+  1. **The design's size, scaled down.** The approved design (`terrains.jpg`, `island.jpg`) draws
+     each tile 1.9 times the client's hex with props of their own size. The tiles are built by
+     the design's own functions at that size (`build.py` now loads `island_base.py`,
+     `units_lib.py`, `terrain_lib.py` and `terrain_new.py`; `island_base.py` finds `base.py`
+     through `ART_DIR` when the pipeline loads it) and the whole model is scaled by 1/1.9, so a
+     tile looks as in the design. The tile's sides are therefore thinner than in 1.1: the ground
+     stays at y = 0.1, the sides reach down to y = -0.016 (was -0.12). `meadows-1` changes with
+     them. Option: draw the props anew at the client's size (thicker sides, more props per tile
+     than the design). Easy to undo.
+  2. **The board's place.** On a land with a board, the props stay out of the rectangle of the
+     large board (about |x| < 0.5 and from the front edge to y = 0.05 in the client's units),
+     where the board covers them anyway; Mountain Belt and Sea have no board and no clear
+     place. Easy to undo.
+  3. **Variants** (Q112.7). A variant is the same land drawn from other random numbers (each
+     model's are seeded by its name); the second variant of each land is also mirrored left to
+     right, the Mountain Belt's are turned by 0, 120 and 240 degrees, and the second Sea is turned
+     by 180 degrees. The client picks the variant by a stable integer hash of the hex's `q,r`
+     key (`tileModelNameOf`), so every player sees the same island. Easy to undo.
+  4. **Size.** The 29 tile models are 2.3 MB (`tiles.glb`), about 900 (Sea) to 5,700 (Jungle) triangles each,
+     within the 8 MB of `game-assets` with room for the units and settlements; no compression.
+     Option: fewer props per tile. Easy to undo.
+- **Where:** `art/blender/tile_models.py`, `build.py`, `pipeline.py`, `island_base.py`,
+  `public/models/tiles.glb`, `harness/screens/models/`, `src/client/map/tileModelNameOf.ts`.
