@@ -309,9 +309,20 @@
   covers: [TL2.1, TL2.2]
   given:
     hexes: *map
-    tribes: *units
-    pending: { kind: lose_unit, by: 1 }
+    tribes: &short_of_food
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 3
+        health: 1
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+          - { kind: Human, at: "6,0" }
+        food: 6
   when:
+    - { action: end_turn }
     - { action: wait, seconds: 5 }
   then:
     pending: { kind: lose_unit, by: 1 }
@@ -323,9 +334,9 @@
   covers: [TL2.2]
   given:
     hexes: *map
-    tribes: *units
-    pending: { kind: lose_unit, by: 1 }
+    tribes: *short_of_food
   when:
+    - { action: end_turn }
     - { action: wait, seconds: 20 }
     - { action: lose_unit, by: 1, at: "-1,0" }
   then:
@@ -340,9 +351,9 @@
   covers: [TL2.2, TL3.2, TL3.3]
   given:
     hexes: *map
-    tribes: *units
-    pending: { kind: lose_unit, by: 1 }
+    tribes: *short_of_food
   when:
+    - { action: end_turn }
     - { action: wait, seconds: 30 }
   then:
     pending: none
@@ -357,9 +368,9 @@
   covers: [TL3.3]
   given:
     hexes: *map
-    tribes: *units
-    pending: { kind: lose_unit, by: 1 }
+    tribes: *short_of_food
   when:
+    - { action: end_turn }
     - { action: wait, seconds: 30 }
     - { action: lose_unit, by: 1, at: "-1,0" }
   then:
@@ -369,11 +380,33 @@
   covers: [TL2.1, TL2.2]
   given:
     round: 2
-    hexes: *map
-    tribes: *units
+    hexes: &escape_lines
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 7 }
+      - { at: "2,-1", hex: 9 }
+      - { at: "3,-2", hex: 23 }
+      - { at: "1,-1", hex: 19 }
+      - { at: "0,1", hex: 3 }
+      - { at: "1,1", hex: 5 }
+      - { at: "6,0", hex: 20 }
+    tribes: &attack_with_escape
+      "1":
+        units:
+          - { kind: Warrior, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        strength: 2
+        food: 0
+        resources: { Opportunity: 1, Skill: 1, Morale: 1 }
+      "2":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+        strength: 3
     clock: 100
-    pending: { kind: escape, by: 2 }
   when:
+    - { action: attack, from: "0,0", to: "1,0" }
     - { action: wait, seconds: 10 }
   then:
     turn: 1
@@ -388,10 +421,10 @@
   covers: [TL2.1, TL3.2, TL3.3]
   given:
     round: 2
-    hexes: *map
-    tribes: *units
-    pending: { kind: escape, by: 2 }
+    hexes: *escape_lines
+    tribes: *attack_with_escape
   when:
+    - { action: attack, from: "0,0", to: "1,0" }
     - { action: wait, seconds: 30 }
   then:
     turn: 1
