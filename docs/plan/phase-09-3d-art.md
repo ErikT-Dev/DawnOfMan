@@ -137,6 +137,13 @@ Written by the helpers.
   `tribe` material. Option: a second, darker tribe material. Shows up on every Leader.
 - Q117.3: a unit stands just behind its hex's centre, or at the back left beside a settlement;
   a small cone stands in until the models load. Shows up on every unit.
+- Q118.1: ST6.1 says a domestication stays on its hex as the tribe's pen or field, UI2.2 that the
+  map shows it there and its board counts as holding the tribe's piece, V1.2 that every player
+  sees it. Shows up in the rulebook.
+- Q118.2 (harness, WF-05): a tribe's `domesticated` in scenarios is a list of `{ kind, at }`; the
+  eight scenarios naming it give the hex; new scenario "Every player sees the hex a domestication
+  was made on". Option: a separate `domesticated_at` field. Shows up in the harness report.
+- Protected change (WF-04, TE-04): `harness/required.yaml` requires the new scenario from 09.
 
 ## Waiting for the owner
 

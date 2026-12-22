@@ -132,7 +132,7 @@ given: they follow from what the tribe holds.
 | `traditions` | Tradition name to the times adopted. | none |
 | `home_terrain` | Its home terrain. | none |
 | `spirit_guidance` | The numbers of the spirit guidances received. | none |
-| `domesticated` | `animals`, `grains`. | none |
+| `domesticated` | A list, each with `kind` (`animals`, `grains`) and `at`, the hex it was made on (ST6.1). | none |
 | `upgrades` | `Influence`, `Strength`, `Action` to the number of upgrades (W3.2). | 0 each |
 | `victory_points` | Victory points scored as they happened (SC1.1). | 0 |
 | `unspent_influence` | Influence left at the end of its last turn (T5.9). | 0 |

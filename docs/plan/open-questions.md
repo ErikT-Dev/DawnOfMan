@@ -4329,3 +4329,25 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `public/models/units.glb`; `harness/screens/models/` (`human`, `warrior`, `leader` and their
   `-tapped`); `src/client/map/` (`UnitMarker.tsx`, `MapPieces.tsx`, `unitModelNameOf.ts`,
   `unitStandingPlaceOf.ts`, `TILE_TOP.ts`, `MODEL_FILES.ts`, `GameMap.tsx`, `HexTile.tsx`).
+
+## Q118. The domestication's hex in the spec, the harness and the engine (phase 09, item 4.1)
+
+- **From:** the builder of item 4.1 (2026-12-22), carrying out Q112.1 (**hard to undo**).
+- **Questions and solutions:**
+  1. **The spec.** ST6.1 says a domestication stays on the hex it was made on, as the tribe's pen
+     of animals or field of grain; UI2.2 says the map shows it there in the tribe's colour and
+     its board counts as holding the tribe's piece; V1.2 lists domestications among what every
+     player sees. No rule about what a domestication does to its hex beyond that: it blocks
+     nothing and moves nothing. Easy to undo (text only).
+  2. **The scenario format.** A tribe's `domesticated` in `given`, `then` and `view` becomes a
+     list of `{ kind, at }`, like `settlements`, instead of a list of kinds; the eight scenarios
+     that name it now give the hex (animals on the Herds hex `2,0`, grains on the Grains hex
+     `1,0` of their map). A new scenario, "Every player sees the hex a domestication was made
+     on", checks both players' views (ST6.1, V1.2), required from phase 09 (protected
+     `harness/required.yaml`). Option: a separate `domesticated_at` field beside the kinds (two
+     fields that must agree). Easy to undo.
+  3. **The harness tools** (protected, `tools/harness/`): the given tribe's schema reads the new
+     list (`GIVEN_MATCH_SCHEMA.ts`). Easy to undo.
+- **Where:** `harness/spec/settlements.md`, `screens.md`, `visibility.md`; `harness/HARNESS.md`,
+  `harness/scenario-format.yaml`, `harness/scenarios/settlements.yaml`, `scoring.yaml`,
+  `harness/required.yaml`; `tools/harness/GIVEN_MATCH_SCHEMA.ts`.

@@ -60,6 +60,8 @@ disagree, this file wins.
     for the player than the printed one shows in green.
   - Every hex of the 3 event types has a soft dashed outline in its event spot's colour.
   - Every hex with a settlement is outlined in its tribe's colour.
+  - Every hex with a domestication shows the tribe's pen of animals or field of grain in its
+    colour (ST6.1). Its board counts as holding the tribe's piece.
 - **UI2.3** **The top bar** shows the round and season, whose turn it is, the 3 event spots with
   their event cards, the time left in the current turn, and the player's free time and time
   bank (TL1).

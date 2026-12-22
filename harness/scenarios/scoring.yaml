@@ -145,7 +145,7 @@
         settlements:
           - { level: village, at: "0,0" }
           - { level: city, at: "3,0" }
-        domesticated: [animals, grains]
+        domesticated: [{ kind: animals, at: "2,0" }, { kind: grains, at: "1,0" }]
         upgrades: { Influence: 1, Strength: 2, Action: 1 }
         strength: 4
       "2": *other

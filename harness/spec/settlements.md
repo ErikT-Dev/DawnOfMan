@@ -50,7 +50,8 @@
 ## 6. Domestication
 
 - **ST6.1** There are two domestications: animals, on a Herds hex, and grains, on a Grains hex.
-  A tribe can do each once, once domestication is unlocked.
+  A tribe can do each once, once domestication is unlocked. A domestication stays on the hex
+  it was made on: the tribe's pen of animals or field of grain.
 - **ST6.2** The tribe needs a [Human] on the hex. It costs -2 Action -1 Production
   -2 Opportunity.
 - **ST6.3** Each domestication lowers the upkeep level by 3. Having both raises the Influence
