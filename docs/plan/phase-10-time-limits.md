@@ -1,6 +1,6 @@
 # Phase 10: Time limits
 
-Status: approved
+Status: in progress
 
 ## Goal
 
@@ -56,13 +56,150 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 Written by the helpers.
 
+- Q124.1 (**hard to undo**): the state keeps the running clock and every bank in milliseconds,
+  every action carries the time the server received it, and the log holds `time_out` entries;
+  unfinished matches saved before the deploy close on load (save version 7 to 8) and the
+  protocol goes from 9 to 10. Option: a migration of version 7 saves. Shows up after the deploy.
+- Q124.2: every action carries `receivedAt`; the engine computes deadlines, and a time-out is an
+  engine action `time_out` that takes effect at the deadline, however late the alarm runs.
+  Option: `now` passed beside the action. Shows up in replays.
+- Q124.3: a choice lasts until the smaller of 30 seconds and its 5 free seconds plus the bank;
+  its unused free time is not added to the bank (TL2.2 says so). Option: always 30 seconds.
+  Shows up when a player with an empty bank chooses.
+- Q124.4: while any choice waits, the turn's clock stops, also for the turn player's own choice;
+  each queued choice gets its own 30 seconds (TL2.2 says so). Option: both clocks run. Shows up
+  when a Health price takes Health to 0.
+- Q124.5: `make_room` stays on the turn's clock and its gain is lost at a time-out (Q54.2).
+- Q124.6: the random choice is drawn from a seed in the state, so replays repeat it.
+- Q124.7: a message from a player whose turn or choice timed out is `out_of_time` until their
+  next turn or choice starts; due time-outs are made before any message is handled. Option:
+  `not_your_turn` after the time-out. Shows up in the rejection a late player sees.
+- Q124.8 (harness): the six choice scenarios of `time.yaml` reach their choice through actions
+  (an attack, an end of turn at Health 1) instead of `given.pending`, which their map could not
+  make; expected values unchanged; `given.pending` leaves the format. Option: build a given choice
+  in the driver. Shows up in `time.yaml`, `HARNESS.md`, `scenario-format.yaml`.
+- Q124.9: `then.log` lists the entries the room added (time-outs), not the players' actions.
+- Q124.10: the game driver reports `left` as false for every tribe until leaving comes in 13.
+- Q124.11: away comes from the room's open connections, not the saved state; a connect or
+  disconnect sends new views without a write or a new state version. Option: away saved. Shows
+  up in the tribes panel.
+- Q124.12: one alarm per room at the earliest deadline, set only when it changes, deleted at the
+  match's end, set again on load if missing; no new binding (CF-03).
+- Q124.13 (harness): `alarm-writes-per-turn` is measured as alarm calls divided by turns in the
+  simulator; the limit stays 2. Option: a maximum per turn. Shows up in the harness report.
+- Q124.14: the top bar shows the time until the turn ends by itself and the player's free time
+  and bank; a waiting choice shows its seconds beside its controls; the tribes panel shows each
+  bank and "Away" in the status slot; the client counts down from the view with the server's
+  time. Option: show only the time limit left. Shows up on the game screen.
+- Q124.15: a Worker variable `CLOCK_SCALE`, never set on the live site, shortens the clock of
+  matches started while it is set; the time browser test runs its own local server with it.
+  Option: a local-only create-room option. Shows up in the browser tests only.
+
 ## Waiting for the owner
 
-Written by the starter.
+Written by the starter (2026-12-22). Nothing: the phase needs no secret, account or dashboard
+setting. Alarms are part of the Durable Object API the room already uses (Q124.12).
 
 ## Progress
 
-Written by the starter.
+Written by the starter (2026-12-22). Weekly usage at start: 29%
+
+For every builder: read Q124 (`open-questions.md`) first; it settles the save and protocol
+versions, time in the engine, choices and their clocks, the random choice, `out_of_time`, the
+choice scenarios, `then.log`, `left`, away players, the alarm and its budget, the screen and the
+shortened clock. The rules are `harness/spec/time.md` (TL1 to TL4.1; TL4.2 and TL4.3 come in 13)
+and UI2.3, UI2.4 in `screens.md`; the scenarios are every one of `time.yaml` (phase 10 in
+`harness/required.yaml`), plus invariant `time-bank-within-bounds` and budgets
+`alarm-writes-per-turn` and `awake-seconds-per-action`. HARNESS.md already defines `given.clock`
+(seconds used in the turn, with `given.time_bank` the bank as it stands, the clock already taken
+off), `given.away`, the tribe's `time_bank` (seconds, decimals allowed), the step `wait`
+(`seconds`) and `then.log`. Code to reuse and extend: `src/rules/apply.ts` (the engine's entry;
+no RNG argument: randomness comes from seeds in the state, `createSeededRng`, `nextSeedOf`,
+`pickAtRandom`), `endTurn.ts`, `continueEndOfTurn.ts`, `beginMorning.ts`, the waiting choices
+(`GameState.waitingChoice`, `queuedChoices`, `answerLoseUnit.ts`, `answerEscape.ts`,
+`answerMakeRoom.ts`, `AttackAwaitingEscape`), `createMatch.ts`, `createStateFromGiven.ts`,
+`viewFor.ts`, `tribeViewOf.ts`; on the server `handleRoomMessage.ts`, `handleActionMessage.ts`
+(the `stateVersion` check, where `out_of_time` must come first), `acceptAction.ts`,
+`saveAcceptedAction.ts`, `Room.ts` (`connectedAccounts`, the hibernation handlers, no alarm yet),
+`startRoomMatch.ts`, `SAVE_SCHEMA_VERSION.ts`, `PROTOCOL_VERSION.ts`, `REASON_CODES.ts` (`out_of_time`
+is not there yet; 1.1 adds it). The game driver is `tools/harness/GAME_DRIVER.ts` and
+`startGameSession.ts` (protected, WF-04: each change gets its line under For the owner's
+approval); its rejected-message check needs every due time-out made by the `wait` before the
+next message, deadlines included ("at or after"). No hostile check may leave state changed by a
+rejected message: make due time-outs part of the `wait` or the alarm, never of a rejection.
+Order: 1.1, 1.2, 2, 3.1, 3.2, 4, 5.1, 5.2 (4 can go at any point after 1.2).
+
+- [ ] **1.1 The turn clock in the engine** (large). TL1.1 to TL1.6, TL3.1, the engine half of
+  TL3.3. The state gains the turn's clock (time used, running since, as Q124.2) and each tribe's
+  bank in ms (TL1.2, 900 000 at the start); every `GameAction` carries `receivedAt`; the match's
+  first turn starts at the match's start time (`createMatch`, `startRoomMatch`), each next turn
+  when the previous one's end of turn finishes. Pure helpers for the time limit by round
+  (TL1.1 table), the free time (75 s, 165 s in round 1) and the deadline; `end_turn` takes the
+  bank used and returns the unused free time up to 900 s (TL1.5); an action at or after the
+  deadline is `out_of_time`; the engine action `time_out` ends the turn at the deadline as
+  `end_turn` would (T3.4, with the bank emptied as far as used), its time being the deadline.
+  Unit tests for each rule through `apply`. Raise `SAVE_SCHEMA_VERSION` to 8 (Q124.1) and update
+  the saved-state schema. No server or driver change yet beyond what compiles.
+- [ ] **1.2 Time in the room, the view and the game driver** (large). TL1.7, TL3.3 and the turn
+  scenarios of `time.yaml` (all but the choice and away ones). The room stamps `receivedAt` from
+  an injected clock (TE-03; `Date.now()` only in `Room.ts`), makes due time-outs before handling
+  a message (Q124.7) with a server action id (such as `time-out-<n>`) in the action log, and
+  answers `out_of_time` by Q124.7, before the `stale_state` check. The view carries the running
+  clock (whose, turn or choice, deadline, end of free time) and every tribe's bank in ms; the
+  view message carries the server's time (Q124.14); `PROTOCOL_VERSION` 10 (Q124.1). The game
+  driver: `given.clock` and the tribe's `time_bank`, the step `wait` (advances the driver's
+  clock and makes the due time-outs through the same server function the alarm will use, 3.1),
+  `then.log` (Q124.9), the tribe's `time_bank` in `then` and in `then.view` (whole seconds,
+  rounded down, TL1.7), `left` (Q124.10). Bots and the simulator keep working (give their
+  actions a time: a fixed few seconds per step is enough until 3.2).
+- [ ] **2 Choices outside the actions** (large). TL2.1, TL2.2, TL3.2, TL3.3 for choices, and the
+  choice scenarios of `time.yaml`. First the spec: TL2.2 gets Q124.3 and Q124.4 (`HARNESS:`
+  commit, rulebook page regenerated if the check asks). Then the harness change of Q124.8 in its
+  own `HARNESS:` commit: reach each choice through actions (copy the escape maps and tribes from
+  `combat.yaml`, "The attacked unit escapes along the straight line its owner chooses" and its
+  neighbours; the `lose_unit` setup from `turns.yaml` around line 325, Food short at Health 1),
+  keep every expected value and `clock: 100`, and remove `given.pending` from `HARNESS.md` and
+  `scenario-format.yaml`. Then the engine: a choice's clock (Q124.3), the turn's clock stopping
+  (Q124.4), queued choices each with their own 30 s, the time-out making the choice at random
+  (Q124.6) and going on as an answer would (an escape lets the attack finish; a `lose_unit` at
+  the end of the turn lets the end of turn go on), `make_room` per Q124.5.
+- [ ] **3.1 The room's alarm** (large). TL3.1 to TL3.3 on the live room, DO-04, DO-02, DO-03.
+  `Room.alarm()` calls the server function of 1.2 with the alarm's time, saves each time-out as
+  one write, broadcasts the views, and sets the next alarm only when the earliest deadline
+  changed (Q124.12; `getAlarm` to compare); the message path sets or moves it as well; on load
+  the room sets it if missing; the match's end deletes it. Worker tests (`Room.test.ts`,
+  `worker.test.ts` patterns) for an alarm ending a turn, a late alarm (time-out at the deadline,
+  not the run time) and a restart between the deadline and the alarm.
+- [ ] **3.2 Time in the simulator, the invariant and the budgets** (large). Invariant
+  `time-bank-within-bounds`; budgets `alarm-writes-per-turn` (with the harness change of Q124.13
+  in its own `HARNESS:` commit) and `awake-seconds-per-action` (the DO-08 estimate from the
+  events that wake a room: player messages and alarm runs; see Q20 and the budget's text). The
+  simulator (protected, `tools/simulator/`) gets a simulated clock: bots take a few seconds per
+  step and now and then let a turn or a choice run out, so time-outs and random choices happen
+  in simulated games; `MemoryRoomStorage` counts alarm calls; `MEASURED_INVARIANTS.ts` and the
+  measurements list the new entries. Replays of games with time-outs must stay exact (MP-07).
+- [ ] **4 Away players** (small). TL4.1 and its scenario. Q124.11: the room passes the seats
+  with no open connection to `viewFor`; each tribe in the view says whether its player is away;
+  `webSocketClose` and a new connection send every other player a new view (no write, no new
+  state version); the game driver's `given.away`. If the view change lands after 1.2, the
+  protocol needs no second raise (Q124.1).
+- [ ] **5.1 The time and away marks on the game screen** (large). UI2.3, UI2.4, TL1.7, Q124.14,
+  in the approved design (D12) and the room 08 left: the top bar's `.clock` slot
+  (`--layout-clock-width`, `TurnBar`) beside "Menu", the tribes panel's status slot (Playing or
+  Waiting, where Away goes) and the end of each tribe's line (`TribesList`, `TribeCard`,
+  `tribeCardLine.ts`); the choice's seconds in `WaitingChoiceControls`. A small hook counts down
+  once a second from the view and the server's time (no new store: FE-03, the view stays in
+  `GameStore`); m:ss rounded down. Client tests with the fake host (`GameScreen*.test.tsx`
+  patterns, `testing/tribeCardText`); the browser screenshots of the game screen change, so
+  retake them as `MODULE.md` says; check 1280x720 for overflow (Q122).
+- [ ] **5.2 The shortened clock and its browser test** (large). The exit criterion, Q124.15:
+  the Worker reads `CLOCK_SCALE` (default 1), the room saves it with the match's setup at the
+  start, and the engine scales every TL1 and TL2 duration by it. A browser test in `e2e/`
+  (import `test` from `./test`, FE-14) starts its own `wrangler dev` on another port with
+  `--var CLOCK_SCALE:<small>` (and its own inspector port), opens two windows in one room, leaves
+  the first player's turn alone and sees it end by itself and the second player's turn start,
+  and the first player's time bank shrink. Run it locally with `--workers=2` (FE-12) after
+  CF-06's port check; the rest of the suite runs on GitHub.
 
 ## Report
 

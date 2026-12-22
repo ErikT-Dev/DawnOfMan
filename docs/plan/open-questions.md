@@ -4521,3 +4521,100 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      (text only).
 - **Where:** `harness/budgets.yaml`, `harness/spec/screens.md` (UI2.2),
   `tools/harness/picturesSection.ts`, `docs/enforcement.md`.
+
+## Q124. Phase 10's open points: the clock, the choices, time-outs, away players and the screen
+
+- **From:** the starter of phase 10 (2026-12-22), reading the phase file, `time.md` (TL1 to
+  TL4.1), UI2.3, UI2.4, `time.yaml`, HARNESS.md, the budgets and invariant of the phase, and the
+  engine, room and game driver.
+- **Questions and solutions:**
+  1. **The saved format and the view change (AR-09, AR-10). Hard to undo:** a change to the
+     saved format. The state gains the running clock (turn or choice, time used, when it last
+     started) and each tribe's time bank in milliseconds; every action carries the time the
+     server received it, so the action log holds times and `time_out` entries. The view gains
+     the clock and every tribe's bank. `SAVE_SCHEMA_VERSION` 7 to 8 and `PROTOCOL_VERSION` 9 to
+     10, each raised once in the phase by the first change that needs it (nothing deploys in
+     between). Unfinished matches saved before the deploy close on load (allowed before
+     version 1). Options: a migration of version 7 saves. Why: as Q54.1.
+  2. **Time in the engine (AR-02).** Every `GameAction` carries `receivedAt` (UTC epoch ms, TS-14;
+     not `at`, which names hexes), set by the room from its clock at the moment the message
+     arrives. The engine computes each deadline from the state: a turn ends at its start plus
+     the smaller of its time limit (TL1.1) and its free time plus the bank (TL1.3, TL1.4, TL1.6).
+     A time-out is an engine action `time_out`, made by the room, that takes effect at the
+     deadline, whatever moment the alarm actually runs, so banks and replays are exact. The
+     match's first turn starts when the match starts. Options: pass `now` beside the action.
+     Easy to undo.
+  3. **A choice with an empty time bank** (TL2.2, TL1.6). TL2.2 gives a choice 30 seconds and
+     TL1.6 says a player with an empty bank has only the free time. Solution: a choice lasts
+     until the smaller of 30 seconds and its 5 free seconds plus the bank, like a turn; its
+     unused free time is not added to the bank (TL1.5 speaks of turns). Written into TL2.2 first.
+     Option: always 30 seconds, the bank going no lower than 0. Easy to undo.
+  4. **The turn player's own choice** (TL2.2). TL2.2 stops the turn's clock while another player
+     chooses; a choice of the turn player in their own actions (a Health price, TD2.3) would
+     otherwise run two clocks on one bank. Solution: while any choice of TL2 waits, the turn's
+     clock stops and only the choice's clock runs. Written into TL2.2 first. A `lose_unit` after
+     the player ended their turn runs on the choice's clock alone (the turn's clock ended with
+     `end_turn`, which returned the unused free time, TL1.5). Each queued choice gets its own 30
+     seconds from the moment it starts waiting. Option: both clocks run. Easy to undo.
+  5. **`make_room`** stays on the turn's clock (Q54.2); at a time-out the gain waiting for room is
+     lost with the turn (T5.1).
+  6. **The random choice** (TL3.2) is drawn from a seed kept in the state, as the event deck's
+     reshuffle is (`createSeededRng`, `nextSeedOf`, `pickAtRandom`), so replays repeat it: a unit
+     of the tribe for `lose_unit`, one of the choice's `paths` for `escape`.
+  7. **Out of time after the time-out** (TL3.3, MP-04). A message at or after the deadline is
+     `out_of_time`. When the room receives a message, it first makes every time-out already due
+     (deadline at or before the message's time), in order, then handles the message. A message
+     from a player whose turn or choice ended by a time-out, received before their next turn or
+     choice starts, is `out_of_time` (not `not_your_turn`, `invalid_choice` or `stale_state`):
+     the scenarios send it after the wait has already made the time-out. Options: answer
+     `not_your_turn` once the time-out is made (then the time-out scenarios could never be met).
+     Easy to undo.
+  8. **The choice scenarios in `time.yaml` (harness, WF-05).** Six scenarios give a waiting
+     choice in `given.pending`. On their map the escaping unit at 5,0 has no free hex at all, so
+     C3.2 to C3.4 allow no escape choice there (the unit would be lost), and a given `lose_unit`
+     has no place in the turn (the scenarios expect the end of the turn to go on after it).
+     Solution: each reaches its choice through actions, as `combat.yaml` and `turns.yaml` do: the
+     escape by an attack on a map with free escape lines, the `lose_unit` by `end_turn` with Food
+     short at Health 1. Every expected value stays as written; `clock: 100` stays as a given.
+     `given.pending`, then used by no scenario, leaves `HARNESS.md` and `scenario-format.yaml`.
+     Options: build a given choice in the driver (an escape the rules cannot make). Easy to undo.
+  9. **`then.log`** lists the entries the room itself added to the action log during the
+     scenario (the time-outs), in order, not the players' accepted actions (the round 10
+     scenario lists only `time_out` after a move).
+  10. **A tribe's `left` in `then`** (the away scenario): leaving comes in 13, so no player can
+      have left; the game driver reports `left` as false for every tribe until 13 builds it.
+  11. **Away players (TL4.1, AR-03, DO-03).** Away is not game state: the room derives it from
+      its open connections (`connectedAccounts`), passes the away seats to `viewFor`, and sends
+      every player a new view when a player connects or disconnects, with no storage write and
+      no change of state version (MP-04 versions follow game state). The game driver's
+      `given.away` marks seats as not connected. Option: away in the saved state (a write per
+      connect). Easy to undo.
+  12. **The alarm (DO-04).** The room keeps one alarm at the earliest deadline (turn or choice),
+      set only when that deadline changes, and deleted when the match ends. Each alarm run makes
+      the time-outs due, saves each as one write (DO-03) and broadcasts. On load the room sets the
+      alarm again if it is missing. Alarms are part of the Durable Object API already in use (no
+      new binding, CF-03); every `setAlarm` and `deleteAlarm` is a row written (`budgets.yaml`).
+  13. **`alarm-writes-per-turn`** (harness, WF-05). A turn sets its alarm once; each TL2 choice
+      moves it twice (to the choice's deadline and back to the turn's later one), so a turn with
+      several attacks sets more than 2. Solution: the budget is measured as the simulator's alarm
+      calls divided by its turns; its `measured` text says so, the limit stays 2. Option: a
+      maximum per turn (every turn with two escapes would fail). Easy to undo.
+  14. **What the screen shows** (UI2.3, UI2.4, TL1.7). The top bar shows the time until the
+      current turn ends by itself (the smaller of the limit and free time plus bank), and the
+      player's own free time left and time bank, as m:ss rounded down; while a choice waits the
+      turn's time stands still and the choosing player sees the choice's seconds beside its
+      controls. The tribes panel shows each tribe's bank (m:ss) at the end of its line and
+      "Away" in the status slot in place of Playing or Waiting. The client counts down every
+      second from the view, correcting for its own clock with the server's time sent in each
+      view message (no client heartbeat, DO-05). Options: show only the time limit left.
+      Easy to undo.
+  15. **The shortened clock for the browser test** (exit criterion). A Worker variable
+      `CLOCK_SCALE` (never set in `wrangler.jsonc`, so 1 on the live site) scales every duration
+      of TL1 and TL2 for matches started while it is set; the scale is saved with the match's
+      setup, so a room keeps it. The time browser test starts its own `wrangler dev` on another
+      port with the variable set, so the other browser tests keep real clocks. Options: a
+      create-room option open only locally (a protocol change); one scaled server for every
+      test (turns would end inside other tests). Easy to undo.
+- **Where:** `docs/plan/phase-10-time-limits.md` (For the owner's approval, Progress items);
+  the spec text of points 3 and 4 in `harness/spec/time.md` (TL2.2) and the harness changes of
+  points 8 and 13, each written by the item that builds it.
