@@ -111,7 +111,9 @@
 - **RM8.3** Every action carries an action id chosen by the browser. An action with an id the
   player already used gets the original result again and changes nothing more. Only accepted
   actions are saved: a rejected action resent after the room has been reloaded from storage is
-  checked again like a new action.
+  checked again like a new action. An action id that starts with `server:` is kept for the
+  room's own entries in the log (its time-outs), and an action carrying one is rejected with
+  `malformed_message`.
 - **RM8.4** Every action carries the player's state version it was based on. A player's state
   version changes only with their own accepted actions and with changes they are allowed to see.
   An action based on an older version is rejected with `stale_state`, and the browser fetches
