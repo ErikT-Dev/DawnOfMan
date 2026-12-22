@@ -2,7 +2,7 @@ import os, sys
 
 ART_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(ART_DIR))
-for part in ("island_base.py", "units_lib.py", "terrain_lib.py", "terrain_new.py", "pipeline.py", "tile_models.py", "unit_models.py"):
+for part in ("island_base.py", "units_lib.py", "terrain_lib.py", "terrain_new.py", "settlements_lib.py", "pipeline.py", "tile_models.py", "unit_models.py", "settlement_models.py"):
     exec(open(os.path.join(ART_DIR, part), encoding="utf-8").read())
 
 MODELS_DIR = os.path.join(ROOT, "public", "models")
@@ -10,6 +10,7 @@ PREVIEWS_DIR = os.path.join(ROOT, "harness", "screens", "models")
 MODEL_GROUPS = {
     "tiles": (TILE_MODELS, TILE_PLACEMENT, PREVIEW_FRAME, 0.0),
     "units": (UNIT_MODELS, UNIT_PLACEMENT, UNIT_PREVIEW_FRAME, UNIT_PREVIEW_AIM),
+    "settlements": (SETTLEMENT_MODELS, SETTLEMENT_PLACEMENT, SETTLEMENT_PREVIEW_FRAME, SETTLEMENT_PREVIEW_AIM),
 }
 
 
