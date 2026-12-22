@@ -237,6 +237,7 @@ harness, and can go at any point before 4.2).
 | Job | Minutes | Tokens | Tool calls | Result |
 |---|---|---|---|---|
 | Starter | 4 | 122,268 | 35 | done |
+| Builder 1.1 | 13 | 153,954 | 52 | done |
 
 ## Report
 
