@@ -186,6 +186,17 @@ Written by the helpers.
   notice moves to the top of the right panel, framed in the primary colour. Options: the Rules
   link in the site header; the end-of-match notice as a window. Shows up on the site's screens
   and at the end of a match.
+- Q105: the rules page is the rulebook page itself, written into the client build at
+  `/rules/` by a Vite plugin at the end of every build, with the game's SVG icons (each resource
+  in its colour) and the Alegreya fonts embedded, nothing loaded from other sites; the original
+  icons and font are deleted and the published rulebook was updated to the same page. Options: a
+  build step in each script; a page rendered by the client; only a link to the published page.
+  Shows up at `/rules/` and in the published rulebook.
+- Protected (WF-04), Q105: `tools/rulebook/` changed (`readPageAssets.ts`, `RULEBOOK_PATHS.ts`,
+  `renderPageHead.ts`, `page/style.css`, `buildRulebookPage.test.ts`; new
+  `readDesignTokens.ts`, `writeRulesPageToSite.ts`, `rulesPagePlugin.ts`; deleted
+  `page/icons/*.png` and `page/font.ttf`), because the item moves the page to the game's icons
+  and font and writes it into the site. No script of `check` changed.
 
 ## Waiting for the owner
 
@@ -462,7 +473,7 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   (link "Rules" in the region "Lobby"); 8's click-target test can use the lobby's and waiting
   room's controls, all at least 44 px high (`--control-min-height`). `ReloadRequest` still has
   its own older style (not in this item). `npm run check` took 4.79 of its 5 minutes.
-- [ ] **9 The rules page on the site** (large). Covers UI3.1 (the rules page), D1, D4, Q94.6. The
+- [x] **9 The rules page on the site** (large). Covers UI3.1 (the rules page), D1, D4, Q94.6. The
   rulebook tool (`tools/rulebook/`, protected: each change under For the owner's approval)
   reads item 2's icons and item 1's fonts instead of `page/icons/*.png` and `page/font.ttf`
   (`readPageAssets.ts`, `iconTag.ts`), and also writes the page into the client build so the
@@ -472,6 +483,20 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   rulebook tool's `checkRulebookIsPublished` and the memory note: it is generated from the spec)
   with `mcp__claude-artifacts__publish_files`. A browser test opens `/rules/` from the game menu
   and the lobby.
+  Done (2026-12-22), Q105; nothing differed from the phase file. A Vite plugin
+  (`tools/rulebook/rulesPagePlugin.ts`, in `vite.config.ts`) writes the rulebook page with its
+  `art/` and `design/` pictures into `dist/client/rules/` after every client build, so build,
+  dev and size all serve `/rules/`; no `check` script changed. The page draws item 2's SVG icons
+  as CSS masks (resources in their token colours) and embeds the Alegreya fonts from
+  `@fontsource`; nothing loads from other sites. The original PNG icons and `font.ttf` are
+  deleted. The published rulebook was updated (version 1797937402-c919, `published.json`).
+  `e2e/rulesPage.spec.ts` opens Rules from the lobby and from the game menu as a new tab and
+  checks the heading, a rule and a design picture; passed locally at all three sizes. For later
+  items: any change to `src/client/icons/` (unit and resource icons), the fonts or the resource
+  colours in `designTokens.css` changes the rulebook page, so the harness check then fails
+  until the rulebook is republished (`npm run rulebook`, publish `dist/rulebook/index.html`,
+  record the version and hash in `docs/rulebook/published.json`). `npm run check` took 4.76 of
+  its 5 minutes.
 - [ ] **8 The browser tests on the new screen** (large). Covers TE-04, UI1.1, UI1.2, UI1.4. Every
   spec in `e2e/` (`firstPage`, `firstPath`, `tribeBoards`, `unitActions`, `discoveryCards`,
   `traditions`, `eventSpots`) runs against the new screen by role and name with nothing it

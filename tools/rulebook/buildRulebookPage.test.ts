@@ -41,6 +41,14 @@ describe("the rulebook page", () => {
     }
   });
 
+  it("draws the icons and text with the game's own icons and font, loading nothing from elsewhere", () => {
+    expect(page).toContain('@font-face{font-family:"Alegreya SC";src:url(data:font/woff2;base64,');
+    expect(page).toMatch(
+      /\.ic-food\{-webkit-mask-image:url\(data:image\/svg\+xml;base64,[^)]+\);mask-image:/,
+    );
+    expect(page).not.toMatch(/https:\/\/fonts\.|\.png/);
+  });
+
   it("builds the same page every time", () => {
     expect(buildRulebookPage()).toBe(page);
   });

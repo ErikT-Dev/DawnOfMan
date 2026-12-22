@@ -3813,3 +3813,38 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `StartQuestion.tsx`, `SiteScreens.tsx`, `SiteScreens.module.css`, `App.tsx`,
   `App.module.css`, `EndOfMatchNotice.tsx`, `EndOfMatchNotice.module.css`, `GameBoard.tsx`,
   `RULES_PAGE_PATH.ts`, `GameMenu.tsx`), `SiteScreens.test.tsx`.
+
+## Q105. The rules page on the site (phase 08, item 9)
+
+- **From:** the builder of phase 08 item 9 (2026-12-22), carrying out Q94.6 and UI3.1 (the rules
+  page).
+- **Questions and solutions:**
+  1. **How the page reaches the site.** A Vite plugin (`tools/rulebook/rulesPagePlugin.ts`, used
+     by `vite.config.ts`) writes the rulebook page into `dist/client/rules/` at the end of every
+     client build, with the card pictures (`art/`) and the map design pictures (`design/`)
+     beside it, so `npm run build`, `npm run dev` and `npm run size` all serve it at `/rules/`
+     through the Worker's assets; no script of `check` changes and no Worker code is added. It is
+     the same page as the published rulebook, byte for byte. Options: a separate step in each
+     build script (three scripts, one of them a check step); a page rendered by the client.
+     Easy to undo.
+  2. **The icons.** The rulebook draws the unit and resource icons from item 2's SVG files as
+     CSS masks, each resource in its own colour from the design tokens (the dark tone on the
+     light page, the light tone in the dark theme; units in the text colour), instead of the
+     original PNGs. Easy to undo.
+  3. **The font.** Alegreya SC (500, 700) for the headings and Alegreya Sans (400, 400 italic,
+     500, 700) for the text, embedded from the pinned `@fontsource` packages, replace the
+     original display font and the Google Fonts link; the page loads nothing from other sites.
+     The headings are set at weight 500 (the original font had one weight). Font stacks come
+     from `designTokens.css`. The original icons (`tools/rulebook/page/icons/`) and font
+     (`tools/rulebook/page/font.ttf`) are deleted; nothing else used them. Easy to undo (git).
+  4. **The pictures twice in the deploy.** The card pictures are now served twice: hashed for
+     the Discoveries window (item 6) and under `/rules/art/` for the rules page (about 3.1 MB
+     more in the deploy, no budget measures it; the game screen still loads only its own copy).
+     Option: the rules page pointing at the hashed names (the page would then differ from the
+     published one). Easy to undo.
+  5. **The published rulebook** was republished with the new page (version 1797937402-c919);
+     `docs/rulebook/published.json` records it.
+- **Where:** `tools/rulebook/` (`readPageAssets.ts`, `readDesignTokens.ts`, `RULEBOOK_PATHS.ts`,
+  `renderPageHead.ts`, `page/style.css`, `writeRulesPageToSite.ts`, `rulesPagePlugin.ts`,
+  `buildRulebookPage.test.ts`), `vite.config.ts`, `e2e/rulesPage.spec.ts`,
+  `docs/rulebook/published.json`.
