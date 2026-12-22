@@ -4502,3 +4502,22 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `src/client/tribeBoardRows.ts`, `harness/spec/screens.md` (UI2.1); `e2e/island.spec.ts` now
   checks that no stats panel label or value is cut and that every "Your units" and "Your
   settlements" button and "Pan down" can be scrolled to and clicked, at all three sizes.
+
+## Q123. The texts the phase 09 review found out of date (phase 09, review findings R2 to R4)
+
+- **From:** the fixer of R2 to R6 and R8 (2026-12-22).
+- **Questions and solutions:**
+  1. **The `game-assets` budget's text** (R2, harness, WF-05). Its name and `measured` text in
+     `harness/budgets.yaml` still spoke of the build and the icons; they now say what Q113.3
+     settled: every file under `public/models/`, summed by the harness's project checks. The
+     limit is unchanged. Easy to undo (text only).
+  2. **Where the model previews and the measure come from** (R3). The harness report's "Models
+     and the island" section said `npm run models` renders the previews; the Blender scripts
+     (`art/blender/build.py`) render them. The `docs/enforcement.md` row for `npm run models`
+     said it measures `game-assets`; the harness's project checks do. Both texts corrected
+     (protected `tools/harness/picturesSection.ts`). Easy to undo.
+  3. **A domestication's board has no badge** (R4, harness, WF-05). UI2.2 now says so, as Q118.4
+     built it; no domestication icon exists. Option: draw a pen or field badge. Easy to undo
+     (text only).
+- **Where:** `harness/budgets.yaml`, `harness/spec/screens.md` (UI2.2),
+  `tools/harness/picturesSection.ts`, `docs/enforcement.md`.

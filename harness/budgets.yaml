@@ -96,10 +96,10 @@
   measured: size-limit
   why: Three.js and React Three Fiber are about 200 KB of it; the rest is the game screen.
 - id: game-assets
-  name: The 3D models, textures and icons of the game screen
+  name: The 3D models and their textures in public/models/ (Q113.3)
   limit: 8
   unit: MB
-  measured: build, summing the files the game screen loads
+  measured: harness project check, summing every file under public/models/ (Q113.3)
   why: A match must open within seconds on an ordinary connection; the files are cached after the first match.
 - id: emails-per-day
   name: Emails sent per day on the whole site
