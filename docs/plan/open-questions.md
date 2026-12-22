@@ -4048,3 +4048,50 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `tools/rulebook/withRuleReferenceTargets.ts` (protected), `writeRulesPageToSite.ts`
   (protected). No difference from the design for fixer D's list: the rules page has no
   approved design.
+
+## Q111. The game screen's differences from the design, and the records (phase 08, findings R1, R8, R11)
+
+- **From:** the fixer of phase 08's review findings, group D (2026-12-22).
+- **Questions and solutions:**
+  1. **The differences from the approved design** (R1, UI2.1, FE-01, WF-03). `screens.md` now
+     lists them under UI2.1, in two groups: where the spec wins (the rules only in the game
+     menu, Q103.4; each Learning's source written out, Q102.3; the boards' numbers with the
+     Leader's and settlements' bonus, Q109.2; no action buttons for a selected settlement,
+     Q109.1; the stats panel showing a chosen tribe, Q102.1; the bar's two rows, Q108.1), and
+     the deviations kept on purpose, each written into the spec there: the hex's actions in the
+     selected hex panel (Q101.1) and the bar's "Your units" and "Your settlements" (Q109.1); the
+     zoom to 4 (Q100.1) and the pan buttons (Q108.3); the boards' system font (Q99.1); the
+     stats panel's row order, tiles 4 to a row and holdings as lines (Q102.2, Q108.4; Q108.4's
+     experience boxes and board actions in a grid now follow the design). UI2.6 now says the
+     panel may show another tribe the player chooses, without its Learnings (it said the own
+     tribe only). Five differences no earlier entry recorded are decided here and kept:
+     - The action buttons carry no cost line: the costs depend on the tribe's techs, upgrades
+       and the state, the client does not work out rules (FE-02), and the view carries no cost.
+       Option: a cost per action in the view (a protocol change). Easy to undo.
+     - The "Selected" summary is one line (piece, hex, tapped or new), without the design's
+       second line (the hex's food type and forage), which the selected hex panel shows beside
+       it. Easy to undo.
+     - The Traditions button carries no count: the design does not say what its "2" counts, and
+       UI2.7 names a count only for Discoveries. Option: the number of traditions adopted. Easy to
+       undo.
+     - The menu button reads "Menu" instead of the design's three-line icon, so it is named the
+       same for every player. Easy to undo.
+     - Each tribe's line in the tribes panel also counts its end points, as before the design,
+       since they decide the match at its end. Easy to undo.
+     No difference was fixed to the design instead.
+  2. **Q93's renumbering of `harness/required.yaml`** (R8, TE-04, WF-05). Commit d8eb73b
+     (2026-12-21) changed the protected file on master before this phase's branch: every entry
+     after phase 07 took its phase's new number, and the `screens` scenarios of the old phase 13
+     (new 08) were split by the phase that builds each screen (11, 13, 14). The owner asked for
+     the new order and numbers (Q93), but approved no list naming the file: phase 07's
+     approvals are of 2026-12-18, and `npm run protected` still lists it. It goes under this
+     phase's approval. No name left the list, and no entry of a done or running phase moved:
+     every entry moved was of a phase not started, and each scenario moved out of the game
+     screen's group now waits for the phase that builds its screen.
+  3. **The "has left" mark** (R11, UI2.4). The tribes panel shows no mark for a tribe that has
+     left: the view has no such field yet, and leaving (SV4) is phase 13. It is a known gap of
+     phase 08 and an exception in its Covers, and phase 13 builds it with the screen of a player
+     who left.
+- **Where:** `harness/spec/screens.md` (UI2.1, UI2.6), `docs/plan/phase-08-game-screen-and-icons.md`
+  (Covers, Known gaps, For the owner's approval), `docs/plan/phase-13-saved-games-and-leaving.md`
+  (Builds 5).
