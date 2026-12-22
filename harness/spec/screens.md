@@ -46,7 +46,9 @@ disagree, this file wins.
   - The numbers on the map's hex boards are in the system's sans-serif font (Q99.1).
   - The stats panel keeps the board's rows in their order, Age among them (Q102.2); its tiles
     are 4 to a row, and the settlements, lost settlements and domestications one line each
-    (Q108.4).
+    (Q108.4). Where the panel is too narrow for 4 tiles of readable width (below 1920 pixels),
+    fewer tiles stand in a row, and the upkeep cost takes two tiles' room, so no word is cut
+    (Q122.2).
 - **UI2.2** **The map** fills the screen behind the panels. The player zooms in and out, and back
   to the whole island, with buttons and the mouse wheel, and moves it by dragging.
   - Every hex with a player's piece has its board coloured in that player's colour, with an icon
