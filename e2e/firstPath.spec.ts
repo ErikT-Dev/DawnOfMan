@@ -1,8 +1,8 @@
-import { AxeBuilder } from "@axe-core/playwright";
 import { expect, type APIRequestContext, type Page, type TestInfo } from "@playwright/test";
 import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
 import { readBudgetLimits } from "../tools/harness/readBudgetLimits.ts";
 import { areFaceUp } from "./areFaceUp";
+import { checkScreen } from "./checkScreen";
 import { expectMatchStarted } from "./expectMatchStarted";
 import { expectNoHiddenGameInformation } from "./expectNoHiddenGameInformation";
 import { expectNothingHidden } from "./expectNothingHidden";
@@ -35,11 +35,6 @@ type MatchStart = {
   readonly openedAt: number;
 };
 
-async function expectAccessible(page: Page): Promise<void> {
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
-}
-
 function newUsername(name: string): string {
   return `${name}-${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -69,14 +64,12 @@ async function moveBackAndSeeItRejected(page: Page, from: string, at: string): P
 async function startMatch(first: Player, second: Player, testInfo: TestInfo): Promise<MatchStart> {
   await first.page.goto("/");
   await expect(first.page.getByRole("heading", { name: "Lobby" })).toBeVisible();
-  await expectAccessible(first.page);
-  await screenshot(first.page, testInfo, "lobby");
+  await checkScreen(first.page, testInfo, "lobby");
   await first.page.getByRole("textbox", { name: "Username" }).fill(first.username);
   const createdAt = Date.now();
   await first.page.getByRole("button", { name: "Create room" }).click();
   const code = (await first.page.getByRole("definition").innerText()).trim();
-  await expectAccessible(first.page);
-  await screenshot(first.page, testInfo, "waiting-room");
+  await checkScreen(first.page, testInfo, "waiting-room");
   await first.page.waitForTimeout(FRIEND_JOINS_AFTER_MS);
   await second.page.goto("/");
   await second.page.getByRole("textbox", { name: "Username" }).fill(second.username);
@@ -180,8 +173,7 @@ test("two players play the first path through refresh and room restart", async (
     await endTurn(secondToPlay, firstToPlay);
     await expect(firstToPlay.page.getByRole("heading", { name: "Round 2" })).toBeVisible();
   });
-  await expectAccessible(firstToPlay.page);
-  await screenshot(firstToPlay.page, testInfo, "game");
+  await checkScreen(firstToPlay.page, testInfo, "game");
 
   await expectNoLeaks(start, request);
 });
