@@ -287,6 +287,7 @@ harness, and can go at any point before 4.2).
 | Starter | 4 | 122,268 | 35 | done |
 | Builder 1.1 | 13 | 153,954 | 52 | done |
 | Builder 1.2 | 15 | 140,729 | 45 | done |
+| Builder 2.1 | 13 | 167,188 | 61 | done |
 
 ## Report
 
