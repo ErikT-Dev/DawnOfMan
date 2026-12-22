@@ -2,12 +2,12 @@ import os, sys
 
 ART_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(ART_DIR))
-for part in ("base.py", "pipeline.py", "tile_models.py"):
+for part in ("island_base.py", "units_lib.py", "terrain_lib.py", "terrain_new.py", "pipeline.py", "tile_models.py"):
     exec(open(os.path.join(ART_DIR, part), encoding="utf-8").read())
 
 MODELS_DIR = os.path.join(ROOT, "public", "models")
 PREVIEWS_DIR = os.path.join(ROOT, "harness", "screens", "models")
-GROUPS = {"tiles": (TILE_MODELS, TOP - CLIENT_TILE_TOP)}
+GROUPS = {"tiles": (TILE_MODELS, TILE_PLACEMENT)}
 
 
 def groups_asked_for(asked):
@@ -19,8 +19,8 @@ def groups_asked_for(asked):
 
 
 def build_group(group):
-    builders, drop = GROUPS[group]
-    models = [build_model(name, build, drop) for name, build in builders.items()]
+    builders, placement = GROUPS[group]
+    models = [build_model(name, build, placement) for name, build in builders.items()]
     for model in models:
         render_preview(model, models, PREVIEWS_DIR)
     export_group(models, os.path.join(MODELS_DIR, f"{group}.glb"))

@@ -58,15 +58,18 @@ def paint_with_palette(part, palette):
         mesh.materials.append(material)
 
 
-def bake_transform(part, drop):
-    part.data.transform(Matrix.Translation((0, 0, -drop)) @ part.matrix_basis)
+def bake_transform(part, placement):
+    transform = placement @ part.matrix_basis
+    part.data.transform(transform)
+    if transform.determinant() < 0:
+        part.data.flip_normals()
     part.matrix_basis = Matrix.Identity(4)
 
 
-def join_model(name, parts, drop):
+def join_model(name, parts, placement):
     palette = palette_material()
     for part in parts:
-        bake_transform(part, drop)
+        bake_transform(part, placement)
         paint_with_palette(part, palette)
     with bpy.context.temp_override(active_object=parts[0], selected_editable_objects=parts):
         bpy.ops.object.join()
@@ -76,12 +79,12 @@ def join_model(name, parts, drop):
     return model
 
 
-def build_model(name, build, drop):
+def build_model(name, build, placement):
     before = set(scene.objects)
     random.seed(name)
     build()
     parts = [o for o in scene.objects if o not in before and o.type == "MESH"]
-    return join_model(name, parts, drop)
+    return join_model(name, parts, placement)
 
 
 def set_up_preview_stage():

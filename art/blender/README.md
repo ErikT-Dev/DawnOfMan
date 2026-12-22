@@ -17,13 +17,17 @@ B="C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
 
 | Group | Script | Models |
 |---|---|---|
-| `tiles` | `tile_models.py` | `meadows-1` |
+| `tiles` | `tile_models.py` | Three variants of each land type (`forest-1` to `forest-3`, `jungle-`, `meadows-`, `shrublands-`, `wetlands-`, `highlands-`, `taiga-`, `tundra-`, `mountain-belt-`) and two of the Sea (`sea-1`, `sea-2`) |
 
 `pipeline.py` does the rest for every group: it seeds each model's random numbers with its name
 (a rebuild gives the same file), joins the model's parts into one mesh, turns every colour into a
 vertex colour on one `palette` material and keeps the tribe-coloured parts on the `tribe`
 material (`tribe_material()`; the client gives it the tribe's colour), and exports without normals
-(the models are flat-shaded). Tiles are exported with the ground at the client's tile top (0.1).
+(the models are flat-shaded). The tiles are built by the design's own land functions at the
+design's size (`island_base.py`, `terrain_new.py`, `terrain_lib.py`) and scaled by 1/1.9 to the
+client's hexes, with the ground at the client's tile top (0.1); the board's place at the front
+is kept clear of props. A variant is the same land drawn from other random numbers, mirrored
+(the second variant) or turned (Mountain Belt, the second Sea).
 The `.glb` files are committed; `npm run models` checks them with the glTF Validator.
 
 ## The design scripts
