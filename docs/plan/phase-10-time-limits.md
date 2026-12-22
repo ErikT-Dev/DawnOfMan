@@ -235,6 +235,7 @@ Order: 1.1, 1.2, 2, 3.1, 3.2, 4, 5.1, 5.2 (4 can go at any point after 1.2).
 | Job | Minutes | Tokens | Tool calls | Result |
 |---|---|---|---|---|
 | Starter | 8 | 180,020 | 51 | done |
+| Builder 1.1 | 14 | 164,327 | 53 | done |
 
 ## Report
 
