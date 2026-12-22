@@ -17,7 +17,7 @@ B="C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
 
 | Group | Script | Models |
 |---|---|---|
-| `tiles` | `tile_models.py` | Three variants of each land type (`forest-1` to `forest-3`, `jungle-`, `meadows-`, `shrublands-`, `wetlands-`, `highlands-`, `taiga-`, `tundra-`, `mountain-belt-`) and two of the Sea (`sea-1`, `sea-2`) |
+| `tiles` | `tile_models.py` | Three variants of each land type (`forest-1` to `forest-3`, `jungle-`, `meadows-`, `shrublands-`, `wetlands-`, `highlands-`, `taiga-`, `tundra-`, `mountain-belt-`) and two of the Sea (`sea-1`, `sea-2`); the coast piece in three variants (`coast-1` to `coast-3`: sandy shore, beach and shallow water along the edge facing +x, which the client turns to each coastal edge); the face-down tile (`face-down`) |
 
 `pipeline.py` does the rest for every group: it seeds each model's random numbers with its name
 (a rebuild gives the same file), joins the model's parts into one mesh, turns every colour into a
