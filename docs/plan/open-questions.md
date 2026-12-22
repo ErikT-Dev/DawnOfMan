@@ -4160,3 +4160,45 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `docs/plan/phase-09-3d-art.md` (For the owner's approval, Progress items 1 to 6);
   the spec text of point 1 in `harness/spec/settlements.md` (ST6.1) and `harness/spec/screens.md`
   (UI2.2), written by item 4.1.
+
+## Q113. The Blender pipeline, the model check and the `game-assets` measure (phase 09, item 1.1)
+
+- **From:** building phase 09, Progress item 1.1 (2026-12-22).
+- **Questions and solutions:**
+  1. **Dependency.** Dev dependency `gltf-validator` 2.0.0-dev.3.10 (2024-10-22, the newest
+     release and the only 2.x line; the Khronos glTF Validator, no dependencies of its own,
+     383 KB unpacked), pinned. 0 KB in the client bundle. Purpose: `npm run models`
+     (`tools/check/validateModelsTool.ts`) checks every `.glb` in `public/models/` and fails on
+     any error or warning (Q112.4). The package ships no types: `tools/check/gltf-validator.d.ts`
+     declares the one function used, its report typed `unknown` and narrowed. Without it: models
+     are checked only by Blender's exporter and by loading them in the browser tests.
+  2. **Where the check runs.** `models` runs in `check` right after `secrets`, named as
+     `npm run models` (WF-20). Protected: the `check` script and the new files in
+     `tools/check/`.
+  3. **How `game-assets` is measured** (Q112.6, refined). `tools/harness/measureGameAssets.ts`
+     sums every file under `public/models/` in megabytes (1 MB = 1,000,000 bytes) in the
+     harness's project checks. Vite copies `public/` into the build unchanged, so the bytes are
+     the build's, and the measure does not depend on the check building the client before the
+     harness runs (it builds only at `size`, after it). Counted: the models and any texture
+     beside them. Not counted: the game's icons, which are drawn in the code (the
+     `game-screen-code` budget), and the discovery card pictures, placeholders (D2) loaded only
+     when a card is shown. Options: measure `dist/client/models/` after a build; add the card
+     pictures (3.1 MB today). Easy to undo.
+  4. **One painted material per model.** The pipeline joins each model into one mesh named after
+     it (`meadows-1`) and turns every material's colour into a vertex colour (`COLOR_0`) on one
+     material named `palette`; only the `tribe` material stays separate (Q112.3). A tile is then
+     one draw call (two with tribe parts), which keeps 84 tiles cheap to draw. Option: one
+     material per colour (about ten draw calls a tile). Easy to undo.
+  5. **No normals in the files.** The models are flat-shaded low-poly, so they are exported
+     without normals or texture coordinates; glTF then asks for flat normals, which Three.js's
+     `GLTFLoader` gives (`flatShading`). The Meadows tile is 50 KB with this. Option: export
+     normals (about twice the size). Easy to undo.
+  6. **Tile height.** The tiles are exported with the ground at the client's `TILE_TOP` (0.1),
+     the sides going down to -0.12, so the boards and badges keep their heights; the Blender
+     design's tile top (`TOP` = 0.22) is moved down on export. Easy to undo.
+  7. **Same file from the same scripts.** Each model's random numbers are seeded by its name, so
+     rebuilding gives byte-identical `.glb` files and a rebuild of one group changes no other.
+- **Where:** `art/blender/build.py`, `pipeline.py`, `tile_models.py`, `README.md`;
+  `public/models/tiles.glb`; `harness/screens/models/`; `package.json` (`models`, `check`),
+  `package-lock.json`; `tools/check/`; `tools/harness/measureGameAssets.ts`,
+  `runProjectChecks.ts`.

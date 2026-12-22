@@ -83,6 +83,22 @@ Written by the helpers.
 - Q112.12: model previews go to `harness/screens/models/` beside the island screenshots. Shows
   up in the harness report.
 
+- Q113.1: dev dependency `gltf-validator` 2.0.0-dev.3.10 (2024-10-22, pinned, 0 KB in the client),
+  run by `npm run models`. Option: no validator. Shows up in `package.json`.
+- Q113.3: `game-assets` sums the files in `public/models/` (copied unchanged into the build);
+  the icons are in the code budget and the placeholder card pictures are not counted. Options:
+  measure the built folder; count the card pictures. Shows up in the harness report's budgets.
+- Q113.4 to Q113.6: each model is one mesh with its colours as vertex colours on one `palette`
+  material (plus `tribe`), exported without normals (flat-shaded), tiles with the ground at the
+  client's tile top. Options: one material per colour; normals in the files. Shows up in the
+  model files' size and the map's draw calls.
+- Protected change (WF-04, WF-20): the `check` script in `package.json` runs the new step
+  `npm run models` after `secrets`, to check every model (Q112.4, Q113.2).
+- Protected change (WF-04): new files in `tools/check/` (`validateModelsTool.ts`,
+  `modelProblems.ts` with its test, `MODELS_FOLDER.ts`, `gltf-validator.d.ts`), the model check.
+- Protected change (WF-04): `tools/harness/measureGameAssets.ts` (with its test) and
+  `tools/harness/runProjectChecks.ts` reporting it, the `game-assets` measure (Q112.6, Q113.3).
+
 ## Waiting for the owner
 
 Nothing: the phase needs no secret, account or setting from the owner. Blender 5.3 is installed
@@ -128,7 +144,7 @@ phase) and the client code budgets in `.size-limit.js` (the loader is code; the 
 Order: 1.1, 1.2, 2.1, 2.2, 3, 4.1, 4.2, 5, 6 (4.1 touches only the engine, the view and the
 harness, and can go at any point before 4.2).
 
-- [ ] **1.1 The Blender pipeline** (large). One command-line entry, `art/blender/build.py`, that
+- [x] **1.1 The Blender pipeline** (large). One command-line entry, `art/blender/build.py`, that
   builds a named group of models (or all), renders each model's preview PNG to
   `harness/screens/models/` (Q112.12) and exports `.glb` files to `public/models/` (Q112.2),
   grouped by kind (`tiles.glb`, `units.glb`, `settlements.glb`, each model a named node), with
@@ -141,6 +157,24 @@ harness, and can go at any point before 4.2).
   check reports a measurement; `createHarnessSetup.ts` lists budgets checked elsewhere). Each
   protected change gets its line under **For the owner's approval**. Update `art/blender/README.md`
   (the scripts now export) and `docs/stack.md` only if a fact there changes.
+  Done (2026-12-22): `art/blender/build.py -- <group|all>` with `pipeline.py` and
+  `tile_models.py` (only `meadows-1` so far), `public/models/tiles.glb` (50 KB),
+  `harness/screens/models/meadows-1.png`, `npm run models`, `game-assets` measured (0.05 MB).
+  Differs from the phase file: `game-assets` is measured from `public/models/`, not the built
+  client (Q113.3); `base.py` now accepts fewer arguments after `--`. For later items: Q113.4
+  to Q113.7. Each model is one node named after it (`meadows-1`), one mesh with a `palette`
+  material carrying vertex colours (`COLOR_0`, linear) and, for pieces, a `tribe` material
+  (`tribe_material()` in `pipeline.py`); no normals, so `GLTFLoader` sets `flatShading`
+  and the client must keep that on any material it swaps in. glTF Y-up: Blender's +Y (the back
+  of the tile) is the client's -Z, the board's place (`FRONT`, Blender y = -0.55) is +Z. Tile
+  ground at y = 0.1 (`TILE_TOP`), sides down to y = -0.12, radius 0.985. The previews use
+  Eevee, the "Standard" view transform, the warm sun of `base.py` (`P["sun"]`, `sun_color`,
+  `sun_rot`) and world colour `P["world"]` at strength 0.85: match those in 1.2. A new model
+  is a function in a group's script, listed in its dict (`TILE_MODELS`); a new group is one
+  line in `GROUPS` in `build.py` (its `drop` is how far its Blender origin is lowered;
+  pieces standing on a tile likely want `TOP - CLIENT_TILE_TOP` too, or 0 if built at z = 0).
+  Size: the Meadows tile is about 2,000 triangles, 50 KB; 32 tile models at that size are about
+  1.6 MB, well inside 8 MB, so no compression is needed yet.
 - [ ] **1.2 The client loads the models** (large). A loader for `public/models/*.glb` with
   Three.js's `GLTFLoader` (Q112.5), loaded once and shared by every hex (clone or instance; keep
   draw calls low for 84 tiles), with the cylinder of `HexTile.tsx` kept for any land type whose
