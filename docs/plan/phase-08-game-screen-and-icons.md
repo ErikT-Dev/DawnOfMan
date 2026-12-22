@@ -197,6 +197,17 @@ Written by the helpers.
   `readDesignTokens.ts`, `writeRulesPageToSite.ts`, `rulesPagePlugin.ts`; deleted
   `page/icons/*.png` and `page/font.ttf`), because the item moves the page to the game's icons
   and font and writes it into the site. No script of `check` changed.
+- Q106: the rules page on the site shows only the larger-screen message under 1280 pixels wide,
+  like every other page (UI1.2); the published rulebook keeps the page without it. UI1.4's test
+  measures links, buttons, form fields and controls by role (a field by its label), not the
+  hexes inside the map's canvas. Options: the rules page left out of UI1.2 (a spec change); the
+  message in the published page too. Shows up at `/rules/` in a narrow window.
+- Protected (WF-04), Q106: `tools/rulebook/` changed (new `withLargerScreenMessage.ts` and its
+  test; `writeRulesPageToSite.ts` uses it), because UI1.2 covers the rules page too. No script
+  of `check` changed.
+- Protected (WF-04), Q106: `.github/workflows/check.yml` runs the browser tests as three jobs,
+  one per screen size, each printing a line per test, because the whole suite in one job was
+  cancelled at its 20-minute limit. No limit changed.
 
 ## Waiting for the owner
 
@@ -497,13 +508,36 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   until the rulebook is republished (`npm run rulebook`, publish `dist/rulebook/index.html`,
   record the version and hash in `docs/rulebook/published.json`). `npm run check` took 4.76 of
   its 5 minutes.
-- [ ] **8 The browser tests on the new screen** (large). Covers TE-04, UI1.1, UI1.2, UI1.4. Every
+- [x] **8 The browser tests on the new screen** (large). Covers TE-04, UI1.1, UI1.2, UI1.4. Every
   spec in `e2e/` (`firstPage`, `firstPath`, `tribeBoards`, `unitActions`, `discoveryCards`,
   `traditions`, `eventSpots`) runs against the new screen by role and name with nothing it
   checks taken out; add the click-target test of UI1.4's exception (every clickable element at
   1280×720 at least 24×24 px, on the lobby, the waiting room and the game screen with its
   windows open), and the too-small message test for every page (UI1.2). Run the whole suite on
   GitHub (push and wait), not locally.
+  Done (2026-12-22), Q106; differs from the phase file in three fixes the suite needed. Every
+  browser test passed on GitHub in run 51054781023 (one job per screen size: 1280x720 4.7 min,
+  1920x1080 6.8 min, 2560x1440 4.0 min); that run's `check` job fails only on "required budget
+  game-screen-code has no check yet" (GitHub runs the harness as `phase-end`), which item 10
+  adds. New: `clickTargets.spec.ts` (`clickTargetsUnder24Pixels`: lobby, waiting room with
+  Accept, game screen with a unit selected and each window open, at 1280x720) and
+  `largerScreenMessage.spec.ts` (waiting room, game screen, rules page; the lobby stays in
+  `firstPage.spec.ts`, `expectOnlyLargerScreenMessage`). The rules page on the site now shows
+  the larger-screen message under 1280 px (`tools/rulebook/withLargerScreenMessage.ts`; the
+  published rulebook is unchanged). The whole suite in one job was cancelled at its 20-minute
+  limit, so `check.yml` runs one job per screen size with `--reporter=list`. The map's `Canvas`
+  draws on demand (`frameloop="demand"`): `firstPath` at 2560x1440 once hung for three minutes
+  on GitHub while two windows redrew the map every frame. `unitActions`' forage test skipped
+  neither Inhospitable hexes nor the make-room choice when the pool was full (both random
+  setups); it does now. For later items: a test that needs the waiting room uses `createRoom`,
+  `joinRoom` and `acceptMatch` (`startMatch` is the three together). A new thing on the map
+  that changes without a React render (an animation, `useFrame`) must call `invalidate()`, as
+  the map now draws only on change. GitHub's artifact storage was full during this item, so a
+  failed job's traces did not upload (CF-09); its `--reporter=list` log names the failing step.
+  `npm run check` passed every step; it took 4.84 minutes after the rules page and test commits,
+  then 6.35 and 6.1 minutes after the map commit, every step about 30 % slower alike (the unit
+  tests too, which no commit here slowed), so the machine was busier: the check-time budget has
+  no room left (see 4.2), and item 10 or the finisher should look at the harness run's time.
 - [ ] **10 Screenshots and the game screen's size** (small). Covers UI1.1, UI1.3, budget
   `game-screen-code` (600 KB gzipped). Screenshots of the game screen at 1280×720, 1920×1080
   and 2560×1440 through `checkScreen` (they land in `harness/screens/`, the report's folder);

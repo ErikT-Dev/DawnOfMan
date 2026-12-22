@@ -3848,3 +3848,51 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `renderPageHead.ts`, `page/style.css`, `writeRulesPageToSite.ts`, `rulesPagePlugin.ts`,
   `buildRulebookPage.test.ts`), `vite.config.ts`, `e2e/rulesPage.spec.ts`,
   `docs/rulebook/published.json`.
+
+## Q106. The browser tests on the new screen (phase 08, item 8)
+
+- **From:** the builder of phase 08 item 8 (2026-12-22), carrying out UI1.2's and UI1.4's
+  approved exceptions.
+- **Questions and solutions:**
+  1. **The rules page is a page too.** UI1.2 says every page shows only the larger-screen
+     message under 1280 pixels wide; the rules page at `/rules/` (item 9) is a static page and
+     showed the rulebook at any width. The site's copy now carries the same message as the app
+     (same heading and text, the threshold from `MIN_SCREEN_WIDTH`) and hides everything else
+     below 1280 pixels with a CSS media query (`tools/rulebook/withLargerScreenMessage.ts`,
+     used by `writeRulesPageToSite.ts`). The published rulebook is left as it is, so it stays
+     readable at any width in claude.ai; the site's copy is no longer byte for byte the
+     published page (Q105.1), it differs only by that message. Options: leave the rules page
+     out of UI1.2 (a spec change); the message in the published page too. Easy to undo.
+  2. **What counts as clickable** for UI1.4: links, buttons, form fields, `summary` and the
+     elements with a button, link, tab, checkbox, radio, menu item or option role that are shown;
+     a field inside a `label` is measured by its label, which is what the player clicks. The
+     hexes on the map are drawn in the canvas and are not measured (the canvas has no element
+     per hex); the panels name every hex action as a button, and those are measured. Measured at
+     1280×720 on the lobby, the waiting room with two players (its Accept button), and the game
+     screen with a unit selected and each window (Discoveries, Traditions, Game menu) open.
+     Easy to undo.
+  3. **Which pages UI1.2's test opens:** the lobby (`firstPage.spec.ts`, as before), the waiting
+     room, the game screen (the window narrowed to 1279 pixels and widened again, the screen
+     returning) and the rules page (`largerScreenMessage.spec.ts`). Easy to undo.
+  4. **The whole browser suite no longer fits one GitHub job.** The first push of the phase ran
+     the 36 browser tests (12 per screen size) on one worker and was cancelled at the job's
+     20-minute limit (run 51042739513; phase 07's whole suite took 15 minutes). The browser
+     tests now run as three jobs, one per screen size (`--project`), each with the same 20-minute
+     limit, and print one line per test (`--reporter=list`) so a cancelled job still shows how far
+     it got. Options: raise the job's limit (rejected: a limit raised to get green, WF-06); two
+     workers per job (FE-12: a 2-core runner overloads `workerd`). Costs about 3 more minutes
+     of GitHub Actions per push for the extra setups. Easy to undo.
+  5. **The map draws only when something changes.** At 2560×1440 on GitHub the first-path test
+     once waited three minutes to click a button (the second run with the split jobs); the map's
+     canvas redrew 60 times a second in each player's window, which on a runner without a
+     graphics card takes most of the CPU. The map's `Canvas` now uses `frameloop="demand"`: it
+     draws when the view, the selection, the camera, a picture or the window size changes,
+     which is every case in which it changes (nothing on it moves by itself). Locally the
+     first-path and forage tests at 2560×1440 went from 1.3 minutes to 44 seconds together.
+     Option: keep drawing every frame and give the tests more time (rejected, WF-06). Easy to
+     undo.
+- **Where:** `src/client/map/GameMap.tsx`, `.github/workflows/check.yml`, `tools/rulebook/withLargerScreenMessage.ts` (with its test),
+  `tools/rulebook/writeRulesPageToSite.ts`, `e2e/largerScreenMessage.spec.ts`,
+  `e2e/clickTargets.spec.ts`, `e2e/clickTargetsUnder24Pixels.ts`,
+  `e2e/expectOnlyLargerScreenMessage.ts`; `e2e/startMatch.ts` now uses `createRoom`, `joinRoom`
+  and `acceptMatch`, so a test can stop in the waiting room.
