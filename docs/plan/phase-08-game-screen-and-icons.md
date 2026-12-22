@@ -588,6 +588,89 @@ Written by the finisher, the coordinator and the releaser.
 - `docs/enforcement.md`: unchanged (the `game-screen-code` size-limit entry was already recorded by item 10).
 - Findings: none.
 
+#### Review findings (2026-12-22)
+
+The phase reviewer's verdict: ready after fixes. Groups for the fixers: A = R2, R3, R10, R12,
+R13 (layout and map); B = R4, R5, R9 (selection and the player's amounts); C = R6, R7 (browser
+tests, after A and B); D = R1, R8, R11 (the spec's list of differences and the records, last,
+so it lists what A to C leave).
+
+- [ ] **R1 (blocker)** `harness/spec/screens.md` lists no difference from the approved design,
+  though the decisions keep many: Attack, Create and Trade in the selected hex panel, not the
+  bottom bar (Q101.1); no cost subtitles on the bar's actions; no count on the Traditions
+  button; zoom to 4, not 2.2 (Q100.1); the board numbers in a system sans-serif (Q99.1); the
+  top bar's own Rules link dropped (Q103.4); each Learning's source written out, not a tooltip
+  (Q102.3); the tribes line's end points; the stats panel's order and form (board actions and
+  experience boxes as full-width buttons, not the design's 4-column grid). Breaks the exit
+  criterion, UI2.1's coverage exception, FE-01 and WF-03. Fix: one `HARNESS:` commit adding
+  "Differences from the design" under UI2.1, one line per difference with its Q number,
+  recorded in `open-questions.md` and For the owner's approval; a difference that is not the
+  spec winning is written into the spec as a deviation, or fixed.
+- [ ] **R2** `GameScreen.module.css` `.barActions` (overflow auto, nowrap rows): at 1280×720 the
+  bottom bar does not show whole (`firstPath` `game-1280x720.png`: "Selected / No unit" out of
+  view, "Your units" cut; `unitActions` `foraged-1280x720.png`: the selected unit's button cut
+  off; Move to and Scout only reachable by scrolling). Breaks UI1.3 ("the top and bottom bars
+  always show whole") and UI2.7; Q101.2 chose scrolling without changing UI1.3. Fix: make the
+  bar fit at 1280 (two rows, shorter unit labels, or Your units elsewhere), or record a spec
+  change to UI1.3 first.
+- [ ] **R3** `map/FitScene.tsx` line 28 fits the island to the whole window (`three.size`), not
+  to the room between the panels, so at every size part of the island lies under the panels
+  and bars (`game-1920x1080.png`, `own-board-1920x1080.png`: hexes at x≈1440-1500 under the
+  right panel). "Show the whole island" does not show it whole (UI2.2). The design shifts the
+  map left of the stats panel. Fix: fit to the window minus the side panels and bars (the
+  `--layout-*` sizes times `useScreenScale`) and offset the centre to match.
+- [ ] **R4** `useGameChoices.ts` line 16, `chooseHex.ts` line 10, `SelectedUnitSummary.tsx` line
+  14: only the player's own units can be selected, so a settlement is never selected,
+  highlighted or shown in the bottom bar, and a settlement hex with no unit cannot be chosen.
+  No decision records it. Breaks UI2.2 and UI2.7 ("the selected unit or settlement") and WF-03.
+  Fix: let the player select their own settlement (summary in the bar, highlight on the map,
+  the selected hex panel with its actions), or record the decision and change UI2.2 and UI2.7
+  in a `HARNESS:` commit.
+- [ ] **R5** `SelectedHexPanel.tsx` line 54: "Foraging gives" shows the printed `hex.effect`,
+  while the large board above shows the player's own amounts (`view.own`), so with a Food tech
+  the text says "+3 Food" beside a green "+4 Food". Breaks UI2.5. Fix: take the row from
+  `view.own.hexes`, or name it as the printed amount. `e2e/unitActions.spec.ts` parses this
+  row (`FORAGING_GIVES`): check the test still means the same.
+- [ ] **R6** `e2e/`: no browser test checks parts the approved coverage exceptions name: the
+  map's hidden "Boards on the map" list (UI2.2, Q99.4 built it for this), the camera buttons
+  "Zoom in", "Zoom out", "Show the whole island" (UI2.2; item 3.2 left them to item 8), the
+  Learnings region (UI2.6), the selected hex picture (UI2.5). Only jsdom tests reach them.
+  Fix: browser-test steps that read "Boards on the map" against the panels' values, press the
+  three buttons in group "Map view", and read the Learnings region and the selected hex
+  picture's name.
+- [ ] **R7** `e2e/rulesPage.spec.ts`, `clickTargets.spec.ts`: the rules page (UI3.1, at
+  `/rules/`) never goes through `checkScreen` (no axe, no horizontal-scroll check, no
+  screenshots) and the 24×24 measure skips it, though it has links, a search field and a theme
+  toggle. Breaks plan.md's per-screen rules and UI1.1, UI1.4. Fix: `checkScreen(rules,
+  testInfo, "rules-page")` in `rulesPage.spec.ts` and the page in `clickTargets.spec.ts`; fix
+  small targets or record the decision.
+- [ ] **R8** For the owner's approval: `npm run protected` lists `harness/required.yaml`
+  (commit d8eb73b, Q93's renumbering, on master before this branch) and no line names it,
+  though moving entries between phases needs the owner's approval (TE-04, WF-05). Fix: a line
+  naming it (Q93 renumbering, no entry moved later relative to its work, no name removed), or
+  a note that the owner already approved it.
+- [ ] **R9** `map/hexBoardsOf.ts` line 21 with `src/rules/ownForageEffectOf.ts`: a number is
+  green whenever the player's amount beats the printed one, which includes the Leader's and the
+  settlement's Food bonus; UI2.2 limits green to what the player's techs, traditions or spirit
+  guidance improve. Q97.2 widened it on the record without changing the spec (WF-03). Fix:
+  write the wider rule into UI2.2 (a `HARNESS:` commit, in R1's list), or mark only tech,
+  tradition and spirit-guidance gains.
+- [ ] **R10 (suggestion)** `map/hexBoardSvg.ts` lines 83-90 (`borderOf`): on the selected board
+  the selection colour replaces the green food-type-tech border (UI2.2); the design draws both.
+  Fix: both, for example the green border inside the selection frame.
+- [ ] **R11 (suggestion)** Known gaps: the tribes panel shows no "has left" mark (no view field
+  yet; leaving is phase 13), and Covers excludes only the away marks and time banks. Fix: add
+  the gap to Known gaps and to Covers' exceptions.
+- [ ] **R12 (suggestion)** At 1920×1080 the stats panel overflows and scrolls, though the design
+  fits it; the committed `own-board-1920x1080.png` and `game-1920x1080.png` show it scrolled to
+  the bottom, without victory points, Food, Health or the counts. UI1.3 (scrolling is for
+  smaller screens). Fix: tighten the panel to fit at 1920×1080 (for example the design's grid
+  for the experience boxes and board actions), and take the screenshot with the panel at its
+  top.
+- [ ] **R13 (suggestion)** `map/useMapCamera.ts`: the map pans only by dragging, so a keyboard
+  user cannot bring a zoomed-in part off the middle into view (FE-06). Fix: arrow keys while
+  the map has focus, or pan buttons in "Map view".
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -608,6 +691,7 @@ Written by the finisher, the coordinator and the releaser.
 | Builder 8 | 88 | 200,536 | 126 | done (local check over time) |
 | Builder 10 | 26 | 133,687 | 59 | done |
 | Finisher | 22 | 81,714 | 22 | done |
+| Phase reviewer | 6 | 241,396 | 61 | done (13 findings) |
 
 ## Report
 
