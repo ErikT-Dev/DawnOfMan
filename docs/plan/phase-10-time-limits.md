@@ -460,6 +460,7 @@ Fixer groups: A = F1, R1, R5 (saved state, action ids, replay); B = F2, R2, R3 (
 | Finisher | 32 | 118,957 | 62 | partial (F1, F2) |
 | Phase reviewer | 6 | 177,412 | 43 | done (R1 to R6) |
 | Fixer A (F1, R1, R5) | 16 | 133,549 | 68 | done |
+| Fixer B (F2, R2, R3) | 16 | 144,240 | 71 | done |
 
 ## Report
 
