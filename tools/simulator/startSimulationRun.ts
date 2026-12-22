@@ -9,6 +9,7 @@ import type { SimulationOptions } from "./SimulationOptions.ts";
 import type { SimulationRun } from "./SimulationRun.ts";
 import { startStateFor } from "./startStateFor.ts";
 import { NO_CARD_TALLY } from "./NO_CARD_TALLY.ts";
+import { NO_TIME_TALLY } from "./NO_TIME_TALLY.ts";
 
 function tokenOfPlayer(seed: number, index: number): string {
   return `simulated-token-${String(seed)}-${String(index)}`;
@@ -21,7 +22,7 @@ export function startSimulationRun(options: SimulationOptions): SimulationRun {
   const tokens = new Map<string, AccountId>(
     accounts.map((account, index) => [tokenOfPlayer(options.seed, index), account]),
   );
-  const { setup } = startRoomMatch(accounts, options.seed);
+  const { setup } = startRoomMatch(accounts, options.seed, 0);
   const room = createRoomMatch(
     startStateFor(options.players, options.seed, options.start),
     setup.seats,
@@ -43,5 +44,9 @@ export function startSimulationRun(options: SimulationOptions): SimulationRun {
     cardTally: NO_CARD_TALLY,
     mostRowsWritten: 0,
     largestStateRowBytes: storage.stateRowBytes(),
+    now: 0,
+    alarmAt: null,
+    lastWakeAt: null,
+    timeTally: NO_TIME_TALLY,
   };
 }

@@ -8,17 +8,18 @@ type Props = {
   readonly view: PlayerView;
   readonly players: ReadonlyArray<string>;
   readonly shownSeat: Seat;
+  readonly clockOffsetMs: number;
   readonly onShowBoard: (seat: Seat) => void;
 };
 
-export function TribesPanel({ view, players, shownSeat, onShowBoard }: Props): ReactElement {
+export function TribesPanel(props: Props): ReactElement {
   const headingId = useId();
   return (
     <section className={styles["tribesPanel"]} aria-labelledby={headingId}>
       <h2 id={headingId} className={styles["panelTitle"]}>
         Tribes
       </h2>
-      <TribesList view={view} players={players} shownSeat={shownSeat} onShowBoard={onShowBoard} />
+      <TribesList {...props} />
     </section>
   );
 }

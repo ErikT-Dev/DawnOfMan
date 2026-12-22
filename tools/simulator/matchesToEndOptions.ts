@@ -18,6 +18,7 @@ export function matchesToEndOptions(
       maxRounds: roundLimit,
       acceptedActions: Number.POSITIVE_INFINITY,
       hostileShare: SIMULATION_COUNTS.hostileShare,
+      longestThinkMs: SIMULATION_COUNTS.longestThinkMs,
       shouldCheckInvariants: true,
     })),
   );

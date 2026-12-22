@@ -16,6 +16,7 @@ import { startRoomMatch } from "./startRoomMatch";
 import { roomOfReply } from "./testing/roomOfReply";
 import { sendAs } from "./testing/sendAs";
 import { startedMatch } from "./testing/startedMatch";
+import { withoutServerTime } from "./testing/withoutServerTime";
 
 const ANN = v.parse(ACCOUNT_ID_SCHEMA, "ann");
 const BOB = v.parse(ACCOUNT_ID_SCHEMA, "bob");
@@ -118,6 +119,7 @@ describe("Room", () => {
     const second = await connect("accepted-action", seats[2]);
     await first.next();
     await second.next();
+    await first.next();
 
     first.send({ type: "end_turn", actionId: "a1", stateVersion: 1 });
 
@@ -143,7 +145,7 @@ describe("Room", () => {
     first.send({ type: "end_turn", actionId: "a1", stateVersion: 1 });
     const resent = await first.next();
 
-    expect(viewAfter).toEqual(viewBefore);
+    expect(withoutServerTime(viewAfter)).toEqual(withoutServerTime(viewBefore));
     expect(resent).toMatchObject({ type: "accepted", actionId: "a1" });
     expect(await replayOf("evicted")).toMatchObject({ actionLog: [{ actionId: "a1" }] });
   });
@@ -170,7 +172,7 @@ describe("Room", () => {
 
   it("writes at most two rows for an accepted action", async () => {
     await startMatch("rows-written");
-    const { room } = startRoomMatch([ANN, BOB], 1);
+    const { room } = startRoomMatch([ANN, BOB], 1, 0);
     const logged = { actionId: v.parse(v.pipe(v.string(), v.brand("ActionId")), "a1") };
 
     const rowsWritten = await runInDurableObject(
@@ -179,7 +181,7 @@ describe("Room", () => {
         saveAcceptedAction(
           state.storage.sql,
           { room, actionCount: 1 },
-          { ...logged, action: { type: "end_turn", by: 1 } },
+          { ...logged, action: { type: "end_turn", by: 1, receivedAt: 0 } },
         ),
     );
 
@@ -193,6 +195,8 @@ describe("Room", () => {
     await first.next();
     await second.next();
     second.close();
+    await first.next();
+    await first.next();
 
     first.send({ type: "end_turn", actionId: "a1", stateVersion: 1 });
     await first.next();
@@ -284,7 +288,7 @@ describe("Room", () => {
       { headers: { Authorization: `Bearer ${env.SITE_SECRET}` } },
     );
 
-    expect(await response.json()).toEqual({
+    expect(await response.json()).toMatchObject({
       schemaVersion: SAVE_SCHEMA_VERSION,
       seed: stored["seed"],
       actionLog: [{ actionId: "a1", action: { type: "end_turn", by: 1 } }],

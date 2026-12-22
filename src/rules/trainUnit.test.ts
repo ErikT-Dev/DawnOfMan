@@ -21,7 +21,7 @@ function stateWith(first: GivenTribe): GameState {
 }
 
 function train(state: GameState, at: HexKey): ReturnType<typeof apply> {
-  return apply(state, { type: "train", by: 1, at });
+  return apply(state, { type: "train", by: 1, receivedAt: 0, at });
 }
 
 describe("training a unit", () => {

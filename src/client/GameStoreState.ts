@@ -8,4 +8,5 @@ export type GameStoreState = {
   readonly connection: ConnectionStatus;
   readonly pending: ReadonlyArray<PendingAction>;
   readonly rejection: ShownRejection | null;
+  readonly clockOffsetMs: number;
 };

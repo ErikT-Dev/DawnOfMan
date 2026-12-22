@@ -34,14 +34,20 @@ describe("the simulator's count of cards, techs and ages", () => {
   it("counts cards taken and stolen, techs discovered, cards completed, ages mastered and the highest age", () => {
     const after = completedFirstTribe(before, 16, 1);
     const steps = [
-      { action: { type: "take_card", by: 1, card: 4 }, states: { before, after: before } },
-      { action: { type: "steal_card", by: 2, card: 4 }, states: { before, after: before } },
       {
-        action: { type: "discover", by: 1, techs: ["Gathering", "Container"] },
+        action: { type: "take_card", by: 1, receivedAt: 0, card: 4 },
+        states: { before, after: before },
+      },
+      {
+        action: { type: "steal_card", by: 2, receivedAt: 0, card: 4 },
+        states: { before, after: before },
+      },
+      {
+        action: { type: "discover", by: 1, receivedAt: 0, techs: ["Gathering", "Container"] },
         states: { before, after },
       },
       {
-        action: { type: "master", by: 1, target: { kind: "age", age: 1 } },
+        action: { type: "master", by: 1, receivedAt: 0, target: { kind: "age", age: 1 } },
         states: { before: after, after },
       },
     ] as const;
@@ -74,11 +80,11 @@ describe("the simulator's count of cards, techs and ages", () => {
     };
     const steps = [
       {
-        action: { type: "take_card", by: 1, card: 4 },
+        action: { type: "take_card", by: 1, receivedAt: 0, card: 4 },
         states: { before: atAgeOne, after: atAgeThree },
       },
       {
-        action: { type: "master", by: 1, target: { kind: "age", age: 3 } },
+        action: { type: "master", by: 1, receivedAt: 0, target: { kind: "age", age: 3 } },
         states: { before: atAgeThree, after: unlockedAgeThree },
       },
     ] as const;
@@ -106,6 +112,7 @@ describe("the simulator's count of cards, techs and ages", () => {
       maxRounds: Number.POSITIVE_INFINITY,
       acceptedActions: Number.POSITIVE_INFINITY,
       hostileShare: 0,
+      longestThinkMs: 5000,
       shouldCheckInvariants: true,
     } as const;
     const played = { options, match: simulateMatch(options) };

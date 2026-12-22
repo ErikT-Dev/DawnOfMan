@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { SCALED_CLOCK_SERVER } from "./e2e/SCALED_CLOCK_SERVER";
 
 const BASE_URL = "http://localhost:8787";
 
@@ -14,7 +15,15 @@ export default defineConfig({
   snapshotPathTemplate: "harness/screens/{testFileName}/{arg}-{projectName}{ext}",
   fullyParallel: false,
   forbidOnly: true,
-  webServer: { command: "npm run dev", url: BASE_URL, reuseExistingServer: true, timeout: 120_000 },
+  webServer: [
+    { command: "npm run dev", url: BASE_URL, reuseExistingServer: true, timeout: 120_000 },
+    {
+      command: SCALED_CLOCK_SERVER.command,
+      url: SCALED_CLOCK_SERVER.url,
+      reuseExistingServer: true,
+      timeout: 120_000,
+    },
+  ],
   use: { baseURL: BASE_URL, trace: "retain-on-failure", reducedMotion: "reduce" },
   projects: DESKTOP_SIZES.map((viewport) => ({
     name: `${viewport.width}x${viewport.height}`,

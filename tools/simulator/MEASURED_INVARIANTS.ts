@@ -23,4 +23,5 @@ export const MEASURED_INVARIANTS = [
   "settlements-on-food-hexes",
   "scored-points-never-drop",
   "game-ends-with-the-age-6-deck",
+  "time-bank-within-bounds",
 ] as const;

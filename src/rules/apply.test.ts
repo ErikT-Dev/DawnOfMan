@@ -29,7 +29,7 @@ function stateWith(tribes: Readonly<Partial<Record<Seat, GivenTribe>>> = TWO_HUM
 }
 
 function move(state: GameState, from: HexKey, to: HexKey, by: Seat = state.turn): ReturnType<typeof apply> {
-  return apply(state, { type: "move", by, from, to });
+  return apply(state, { type: "move", by, receivedAt: 0, from, to });
 }
 
 function moved(state: GameState, from: HexKey, to: HexKey): GameState {
@@ -41,7 +41,7 @@ function moved(state: GameState, from: HexKey, to: HexKey): GameState {
 }
 
 function endedTurn(state: GameState): GameState {
-  const result = apply(state, { type: "end_turn", by: state.turn });
+  const result = apply(state, { type: "end_turn", by: state.turn, receivedAt: 0 });
   if (!result.ok) {
     throw new Error(`ending the turn was rejected with ${result.error}`);
   }
@@ -136,7 +136,7 @@ describe("apply an end of turn", () => {
   });
 
   it("rejects making room when no choice waits", () => {
-    expect(apply(stateWith(), { type: "make_room", by: 1, makeRoom: "Production" })).toEqual({
+    expect(apply(stateWith(), { type: "make_room", by: 1, receivedAt: 0, makeRoom: "Production" })).toEqual({
       ok: false,
       error: "invalid_choice",
     });
@@ -163,7 +163,7 @@ describe("apply an end of turn", () => {
   });
 
   it("rejects ending the turn of another player", () => {
-    expect(apply(stateWith(), { type: "end_turn", by: 2 })).toEqual({
+    expect(apply(stateWith(), { type: "end_turn", by: 2, receivedAt: 0 })).toEqual({
       ok: false,
       error: "not_your_turn",
     });

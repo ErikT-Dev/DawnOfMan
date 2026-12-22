@@ -51,6 +51,15 @@ describe("parseClientMessage", () => {
     expect(parse(rebuild)).toEqual({ ok: false, error: "malformed_message" });
   });
 
+  it("rejects an action id kept for the room's time-outs as malformed and reads one that only contains it", () => {
+    const reserved = { ...ACTION_ENVELOPE, actionId: "server:time-out-1-1", type: "end_turn" };
+    const contained = { ...ACTION_ENVELOPE, actionId: "a-server:1", type: "end_turn" };
+    expect([parse(reserved), parse(contained)]).toEqual([
+      { ok: false, error: "malformed_message" },
+      { ok: true, value: contained },
+    ]);
+  });
+
   it("reads a domestication and rejects one of an unknown kind as malformed", () => {
     const domestication = {
       ...ACTION_ENVELOPE,

@@ -18,14 +18,14 @@ function stateWith(first: GivenTribe): GameState {
 }
 
 function foodAfterHunt(state: GameState, at: HexKey): number | undefined {
-  const hunted = apply(state, { type: "hunt", by: 1, at });
+  const hunted = apply(state, { type: "hunt", by: 1, receivedAt: 0, at });
   return hunted.ok ? hunted.value.tribes.find((tribe) => tribe.seat === 1)?.food : undefined;
 }
 
 describe("hunting", () => {
   it("refuses a hunt where the tribe has no unit", () => {
     const state = stateWith({ units: [{ at: "0,0" }, { at: "-1,0" }] });
-    expect(apply(state, { type: "hunt", by: 1, at: "1,0" })).toEqual({
+    expect(apply(state, { type: "hunt", by: 1, receivedAt: 0, at: "1,0" })).toEqual({
       ok: false,
       error: "no_such_unit",
     });
@@ -61,7 +61,7 @@ describe("hunting", () => {
   });
   it("refuses a hunt on a hex that does not forage Food", () => {
     const state = stateWith({ units: [{ at: "0,0" }, { at: "-1,0" }] });
-    expect(apply(state, { type: "hunt", by: 1, at: "-1,0" })).toEqual({
+    expect(apply(state, { type: "hunt", by: 1, receivedAt: 0, at: "-1,0" })).toEqual({
       ok: false,
       error: "not_a_food_hex",
     });
@@ -69,7 +69,7 @@ describe("hunting", () => {
 
   it("refuses a hunt without an Action to pay", () => {
     const state = stateWith({ units: [{ at: "0,0" }, { at: "-1,0" }], action: 0 });
-    expect(apply(state, { type: "hunt", by: 1, at: "0,0" })).toEqual({
+    expect(apply(state, { type: "hunt", by: 1, receivedAt: 0, at: "0,0" })).toEqual({
       ok: false,
       error: "cannot_pay",
     });
@@ -93,7 +93,7 @@ describe("hunting with techs", () => {
   }
 
   function tribeAfterHunt(state: GameState, at: HexKey): unknown {
-    const hunted = apply(state, { type: "hunt", by: 1, at });
+    const hunted = apply(state, { type: "hunt", by: 1, receivedAt: 0, at });
     return hunted.ok ? hunted.value.tribes.find((tribe) => tribe.seat === 1) : hunted.error;
   }
 

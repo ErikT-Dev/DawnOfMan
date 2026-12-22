@@ -56,7 +56,12 @@ describe("openRemoteGameHost", () => {
     expect(socket.url).toBe(`ws://${window.location.host}/api/rooms/ABC234/connect`);
     expect(socket.protocols).toEqual(["dawn-of-man", "token-one"]);
     socket.dispatchEvent(new Event("open"));
-    const view = { type: "view", protocolVersion: PROTOCOL_VERSION, view: sampleView(1) };
+    const view = {
+      type: "view",
+      protocolVersion: PROTOCOL_VERSION,
+      serverTime: 0,
+      view: sampleView(1),
+    };
     socket.dispatchEvent(new MessageEvent("message", { data: JSON.stringify(view) }));
     socket.dispatchEvent(new MessageEvent("message", { data: new ArrayBuffer(1) }));
     host.sendIntent({ type: "end_turn" });

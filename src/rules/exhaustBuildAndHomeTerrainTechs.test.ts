@@ -53,7 +53,7 @@ const EXHAUSTER: GivenTribe = {
 describe("exhausting next to a Home Culture settlement", () => {
   it("adds nothing for a Home Culture settlement that is not connected to the hex", () => {
     const state = stateWith(EXHAUSTER, homeCultureTribe("7,0"));
-    expect(tribeAfter(state, { type: "exhaust", by: 1, at: "1,0" })?.resources.Opportunity).toBe(0);
+    expect(tribeAfter(state, { type: "exhaust", by: 1, receivedAt: 0, at: "1,0" })?.resources.Opportunity).toBe(0);
   });
 
   it("makes the extra free too with the tradition Free exhaustion", () => {
@@ -61,7 +61,7 @@ describe("exhausting next to a Home Culture settlement", () => {
       { ...EXHAUSTER, traditions: { "Free exhaustion": 1 }, resources: { Opportunity: 0 } },
       homeCultureTribe("2,0"),
     );
-    expect(tribeAfter(state, { type: "exhaust", by: 1, at: "1,0" })?.resources.Opportunity).toBe(0);
+    expect(tribeAfter(state, { type: "exhaust", by: 1, receivedAt: 0, at: "1,0" })?.resources.Opportunity).toBe(0);
   });
 });
 
@@ -77,7 +77,7 @@ describe("every build with Building", () => {
     });
     const rebuilt = tribeAfter(state, {
       type: "rebuild",
-      by: 1,
+      by: 1, receivedAt: 0,
       at: "0,0",
       helper: "1,0",
       level: "settlement",
@@ -88,7 +88,7 @@ describe("every build with Building", () => {
 });
 
 function foragedBy(first: GivenTribe, at: HexKey): Tribe | undefined {
-  return tribeAfter(stateWith(first), { type: "forage", by: 1, at });
+  return tribeAfter(stateWith(first), { type: "forage", by: 1, receivedAt: 0, at });
 }
 
 describe("home terrain techs", () => {
@@ -125,8 +125,8 @@ describe("home terrain techs", () => {
       resources: { Opportunity: 1, Skill: 1, Morale: 1 },
     };
     const defenders: GivenTribe = { units: [{ at: "1,0" }, { at: "6,0" }] };
-    const attacked = apply(stateWith(attackers, defenders), { type: "attack", by: 1, from: "0,0", to: "1,0" });
-    const escape: Action = { type: "escape", by: 2, path: ["1,-1", "0,-1"] };
+    const attacked = apply(stateWith(attackers, defenders), { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" });
+    const escape: Action = { type: "escape", by: 2, receivedAt: 0, path: ["1,-1", "0,-1"] };
     expect(attacked.ok && tribeAfter(attacked.value, escape)?.experience).toBe(1);
   });
 });

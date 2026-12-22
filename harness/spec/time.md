@@ -32,8 +32,11 @@
   when Health reaches 0 (TB3.3), also during another player's turn (C2.5), and how an attacked
   unit escapes (C3.2, C3.3, C3.6).
 - **TL2.2** Each such choice has 30 seconds. The first 5 are free time; after them the clock runs
-  from the choosing player's time bank. While another player is choosing, the clock of the
-  player whose turn it is stops.
+  from the choosing player's time bank. When the time bank runs out first, the choice ends there
+  (TL1.6). The unused free time of a choice is not added to the time bank. While a choice waits,
+  the clock of the player whose turn it is stops, also when that player is the one choosing, and
+  only the choice's clock runs. When several choices wait one after another, each has its own 30
+  seconds from the moment it is asked.
 
 ## 3. Running out of time
 

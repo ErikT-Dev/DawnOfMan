@@ -1,6 +1,8 @@
 import type { EventCard } from "../shared/EventCard";
 import type { HexView } from "../shared/HexView";
+import type { Seat } from "../shared/Seat";
 import { axialOf } from "./axialOf";
+import { clockViewOf } from "./clockViewOf";
 import type { GameState } from "./GameState";
 import { hexViewOf } from "./hexViewOf";
 import type { MapHex } from "./MapHex";
@@ -20,13 +22,19 @@ function hexViewsInPlaceOrder(
     .map(({ hex }) => hexViewOf(hex, events));
 }
 
-export function sharedViewOf(state: GameState): SharedView {
+export function sharedViewOf(
+  state: GameState,
+  awaySeats: ReadonlyArray<Seat> = [],
+): SharedView {
   return {
     round: state.round,
     season: seasonOf(state.round),
     turn: state.turn,
     hexes: hexViewsInPlaceOrder(state.hexes, state.events),
-    tribes: state.tribes.map(tribeViewOf),
+    tribes: state.tribes.map((tribe) => ({
+      ...tribeViewOf(tribe),
+      isAway: awaySeats.includes(tribe.seat),
+    })),
     deckInPlay: state.deckInPlay,
     cardsTaken: state.cardsTaken,
     cardRow: [...state.cardRow],
@@ -35,5 +43,6 @@ export function sharedViewOf(state: GameState): SharedView {
     events: [...state.events],
     eventDeckLeft: state.eventDeck.length,
     winners: state.winners === null ? null : [...state.winners],
+    clock: clockViewOf(state),
   };
 }

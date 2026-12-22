@@ -26,7 +26,7 @@ function stateWith(first: GivenTribe, second: GivenTribe = { units: [{ at: "6,0"
 }
 
 function build(state: GameState): ReturnType<typeof apply> {
-  return apply(state, { type: "build", by: 1, at: "0,0", helper: "1,0" });
+  return apply(state, { type: "build", by: 1, receivedAt: 0, at: "0,0", helper: "1,0" });
 }
 
 function tribeOf(result: ReturnType<typeof apply>): GameState["tribes"][number] | undefined {
@@ -62,7 +62,7 @@ describe("building, upgrading and rebuilding settlements", () => {
 
   it("refuses to upgrade a city", () => {
     const state = stateWith({ ...BUILDER, settlements: [{ level: "city", at: "0,0" }] });
-    expect(apply(state, { type: "upgrade", by: 1, at: "0,0", helper: "1,0" })).toEqual({
+    expect(apply(state, { type: "upgrade", by: 1, receivedAt: 0, at: "0,0", helper: "1,0" })).toEqual({
       ok: false,
       error: "cannot_build_here",
     });
@@ -77,7 +77,7 @@ describe("building, upgrading and rebuilding settlements", () => {
     });
     const rebuilt = apply(state, {
       type: "rebuild",
-      by: 1,
+      by: 1, receivedAt: 0,
       at: "0,0",
       helper: "1,0",
       level: "settlement",
@@ -92,7 +92,7 @@ describe("building, upgrading and rebuilding settlements", () => {
       lostSettlements: ["village"],
     });
     expect(
-      apply(state, { type: "rebuild", by: 1, at: "0,0", helper: "1,0", level: "village" }),
+      apply(state, { type: "rebuild", by: 1, receivedAt: 0, at: "0,0", helper: "1,0", level: "village" }),
     ).toEqual({ ok: false, error: "piece_in_use" });
   });
 

@@ -20,7 +20,7 @@ review checks them at the end of every phase.
 | ESLint purity rules (`kit/eslint/multiplayerConfig.js`) | no `Math.random()`, `Date.now()` or globals in `src/rules/` (AR-02) | in check |
 | Vitest (`engine`, `server`, `client` projects) | unit and scenario tests; coverage thresholds on `src/rules/` | in check |
 | Harness runner (`kit/tools/harness-runner/`, `tools/harness/`) | scenarios, invariants and budgets against `harness/required.yaml`; writes `harness/report.html` | in check (phase-end run on GitHub) |
-| Simulator (`tools/simulator/`, run by the harness) | seeded bot games through the room's message handling with every measured invariant checked after every action, the leak test on every message, rows written per action (MP-08, MP-09, DO-03) | in check |
+| Simulator (`tools/simulator/`, run by the harness) | seeded bot games through the room's message handling with every measured invariant checked after every action, the leak test on every message, rows written per action (MP-08, MP-09, DO-03), alarm writes per turn (DO-04), estimated awake time (DO-08) | in check |
 | Engine type check (`tsconfig.engine.json`) and the intent schemas in `src/shared/` | strict types and import limits for `src/rules/`, `src/shared/`, `src/bots/`; every intent parsed at the boundary (TS-01, AR-01, AR-08) | in check |
 | Hostile client and host contract tests | `messages.yaml` scenarios (MP-10) and `GAME_HOST_CONTRACT` for `RemoteGameHost` (AR-04) | in check |
 | Check timer (`tools/check/checkTool.ts`) | a local `npm run check` within the `check-time` budget | in check |
@@ -40,5 +40,4 @@ List each rule (by id) whose check does not exist yet, and the phase that adds i
 
 | Rule | Check still missing | Phase |
 |------|---------------------|-------|
-| DO-04 | the budget measurement of alarm changes per turn | 08 |
 | AC-04 | route tests on the account routes | 09 |

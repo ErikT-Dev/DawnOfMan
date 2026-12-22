@@ -1,6 +1,4 @@
-import type { GameIntent } from "../shared/GameIntent";
-import type { Seat } from "../shared/Seat";
+import type { PlayerAction } from "./PlayerAction";
+import type { TimeOutAction } from "./TimeOutAction";
 
-export type GameAction = GameIntent & {
-  readonly by: Seat;
-};
+export type GameAction = PlayerAction | TimeOutAction;

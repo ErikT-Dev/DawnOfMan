@@ -34,7 +34,7 @@ function endedTurnOf(tribe: GivenTribe): GameState {
     hexes: MAP,
     tribes: { 1: tribe, 2: { units: [{ at: "5,0" }] } },
   });
-  return accepted(state, { type: "end_turn", by: 1 });
+  return accepted(state, { type: "end_turn", by: 1, receivedAt: 0 });
 }
 
 describe("the end of the turn", () => {
@@ -85,24 +85,24 @@ describe("the end of the turn", () => {
       6,
       17,
     ]);
-    const next = accepted(ended, { type: "lose_unit", by: 1, at: "0,1" });
+    const next = accepted(ended, { type: "lose_unit", by: 1, receivedAt: 0, at: "0,1" });
     expect([next.turn, next.tribes[0]?.health, next.tribes[0]?.food]).toEqual([2, 5, 10]);
   });
 
   it("does not feed a unit lost in upkeep and asks again when feeding takes Health to 0", () => {
     const ended = endedTurnOf({ units: FOUR_UNITS, food: 0, health: 3 });
-    const fedAfterLoss = accepted(ended, { type: "lose_unit", by: 1, at: "0,1" });
+    const fedAfterLoss = accepted(ended, { type: "lose_unit", by: 1, receivedAt: 0, at: "0,1" });
     expect([fedAfterLoss.waitingChoice, fedAfterLoss.tribes[0]?.health]).toEqual([
       { kind: "lose_unit", by: 1 },
       6,
     ]);
-    const next = accepted(fedAfterLoss, { type: "lose_unit", by: 1, at: "1,0" });
+    const next = accepted(fedAfterLoss, { type: "lose_unit", by: 1, receivedAt: 0, at: "1,0" });
     expect([next.turn, next.waitingChoice, next.tribes[0]?.units.length]).toEqual([2, null, 2]);
   });
 
   it("notes the Influence left once the unit to lose is chosen", () => {
     const ended = endedTurnOf({ units: FOUR_UNITS, food: 4, health: 3, influence: 2 });
-    const next = accepted(ended, { type: "lose_unit", by: 1, at: "0,0" });
+    const next = accepted(ended, { type: "lose_unit", by: 1, receivedAt: 0, at: "0,0" });
     expect([next.turn, next.tribes[0]?.unspentInfluence, next.tribes[0]?.health]).toEqual([
       2, 2, 6,
     ]);
@@ -110,7 +110,7 @@ describe("the end of the turn", () => {
 
   it("rejects a unit to lose where none of the player's units stands", () => {
     const ended = endedTurnOf({ units: FOUR_UNITS, food: 0, health: 3 });
-    expect(apply(ended, { type: "lose_unit", by: 1, at: "5,0" })).toEqual({
+    expect(apply(ended, { type: "lose_unit", by: 1, receivedAt: 0, at: "5,0" })).toEqual({
       ok: false,
       error: "no_such_unit",
     });
@@ -119,8 +119,8 @@ describe("the end of the turn", () => {
   it("rejects any other action while the unit to lose waits", () => {
     const ended = endedTurnOf({ units: FOUR_UNITS, food: 0, health: 3 });
     const actions: ReadonlyArray<GameAction> = [
-      { type: "end_turn", by: 1 },
-      { type: "make_room", by: 1 },
+      { type: "end_turn", by: 1, receivedAt: 0 },
+      { type: "make_room", by: 1, receivedAt: 0 },
     ];
     expect(actions.map((action) => apply(ended, action))).toEqual([
       { ok: false, error: "invalid_choice" },
@@ -130,7 +130,7 @@ describe("the end of the turn", () => {
 
   it("rejects choosing a unit to lose when no choice waits", () => {
     const state = createStateFromGiven({ hexes: MAP, tribes: { 1: { units: FOUR_UNITS } } });
-    expect(apply(state, { type: "lose_unit", by: 1, at: "0,0" })).toEqual({
+    expect(apply(state, { type: "lose_unit", by: 1, receivedAt: 0, at: "0,0" })).toEqual({
       ok: false,
       error: "invalid_choice",
     });
@@ -143,7 +143,7 @@ describe("the end of the turn", () => {
 
   it("keeps the Influence left until the player's next morning", () => {
     const ended = endedTurnOf({ units: FOUR_UNITS, food: 20, influence: 2 });
-    const nextMorning = accepted(ended, { type: "end_turn", by: 2 });
+    const nextMorning = accepted(ended, { type: "end_turn", by: 2, receivedAt: 0 });
     expect([nextMorning.turn, nextMorning.tribes[0]?.unspentInfluence]).toEqual([1, 0]);
   });
 });

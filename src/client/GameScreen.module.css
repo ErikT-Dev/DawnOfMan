@@ -96,6 +96,29 @@
   width: var(--layout-clock-width);
 }
 
+.clockTimes {
+  display: flex;
+  gap: var(--space-medium);
+  margin: 0;
+}
+
+.clockTime {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.clockTime dt {
+  font-size: var(--font-size-label);
+  color: var(--colour-text-muted);
+}
+
+.clockTime dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--colour-text);
+}
+
 .clock .barButton {
   min-height: 44px;
   padding: 0 var(--space-medium);
@@ -277,7 +300,8 @@
 }
 
 .playing,
-.waiting {
+.waiting,
+.away {
   font-size: var(--font-size-label);
 }
 
@@ -287,6 +311,10 @@
 
 .waiting {
   color: var(--colour-text-muted);
+}
+
+.away {
+  color: var(--colour-away);
 }
 
 .tribeCounts {
@@ -323,6 +351,10 @@
   margin: 0;
   font-size: var(--font-size-label);
   color: var(--colour-text-muted);
+}
+
+.tribeTimeBank {
+  white-space: nowrap;
 }
 
 .swatch {

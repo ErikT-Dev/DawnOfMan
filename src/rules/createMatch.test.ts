@@ -20,7 +20,7 @@ const CENTRE: HexKey = "0,0";
 const SEED = 1;
 
 function startHexesOf(players: 2 | 3 | 4): ReadonlyArray<ReadonlyArray<HexKey>> {
-  return createMatch(players, SEED).state.tribes.map((tribe) => tribe.units.map((unit) => unit.at));
+  return createMatch(players, SEED, 0).state.tribes.map((tribe) => tribe.units.map((unit) => unit.at));
 }
 
 function isConnected(positions: ReadonlyArray<HexKey>): boolean {
@@ -37,7 +37,7 @@ function isConnected(positions: ReadonlyArray<HexKey>): boolean {
 
 describe("createMatch", () => {
   it("lays all 84 hexes on distinct places of one island around the centre", () => {
-    const hexes = createMatch(2, SEED).state.hexes;
+    const hexes = createMatch(2, SEED, 0).state.hexes;
     const positions = hexes.map((hex) => hex.at);
     expect(hexes.map((hex) => hex.hex)).toEqual(Array.from({ length: 84 }, (entry, index) => index + 1));
     expect(new Set(positions).size).toBe(84);
@@ -48,7 +48,7 @@ describe("createMatch", () => {
     "puts a Human of its player on every face-up hex and every other hex face down for %i players",
     (players) => {
       const failures = Array.from({ length: 200 }, (entry, seed) => seed).filter((seed) => {
-        const { hexes, tribes } = createMatch(players, seed).state;
+        const { hexes, tribes } = createMatch(players, seed, 0).state;
         const faceUp = hexes.filter((hex) => hex.isFaceUp).map((hex) => hex.at);
         const unitPlaces = tribes.flatMap((tribe) => tribe.units.map((unit) => unit.at));
         return (
@@ -63,13 +63,13 @@ describe("createMatch", () => {
 
   it("draws a new island for every seed", () => {
     const islands = new Set(
-      [1, 2, 3].map((seed) => JSON.stringify(createMatch(2, seed).state.hexes)),
+      [1, 2, 3].map((seed) => JSON.stringify(createMatch(2, seed, 0).state.hexes)),
     );
     expect(islands.size).toBe(3);
   });
 
   it.each(PLAYER_COUNTS)("gives each of %i players 2 Humans on their start hexes and Action 2", (players) => {
-    const state = createMatch(players, SEED).state;
+    const state = createMatch(players, SEED, 0).state;
     expect(state.round).toBe(1);
     expect(state.turn).toBe(1);
     expect(state.tribes.map((tribe) => tribe.seat)).toEqual(
@@ -85,7 +85,7 @@ describe("createMatch", () => {
   });
 
   it("puts start hexes on land a unit may enter", () => {
-    const state = createMatch(4, SEED).state;
+    const state = createMatch(4, SEED, 0).state;
     const startHexes = startHexesOf(4).flat();
     const lands = startHexes.map((at) => state.hexes.find((hex) => hex.at === at)?.land);
     expect(lands.every((land) => land !== undefined && !LANDS_NO_UNIT_ENTERS.includes(land))).toBe(
@@ -114,7 +114,7 @@ describe("createMatch", () => {
   });
 
   it("gives every tribe the starting values of the setup", () => {
-    for (const tribe of createMatchSetup(3, SEED).state.tribes) {
+    for (const tribe of createMatchSetup(3, SEED, 0).state.tribes) {
       expect(tribe).toMatchObject({
         food: 3,
         foodLimit: 6,
@@ -140,8 +140,8 @@ describe("createMatch", () => {
   });
 
   it("runs the first player's summer morning, which gives that tribe alone 1 Idea", () => {
-    const { state } = createMatch(3, SEED);
-    const setup = createMatchSetup(3, SEED).state;
+    const { state } = createMatch(3, SEED, 0);
+    const setup = createMatchSetup(3, SEED, 0).state;
     expect(state.tribes.map((tribe) => tribe.resources.Idea)).toEqual([1, 0, 0]);
     expect(state.tribes.slice(1)).toEqual(setup.tribes.slice(1));
     expect({ ...state, tribes: setup.tribes }).toEqual(setup);
@@ -149,18 +149,18 @@ describe("createMatch", () => {
 
   it.each(PLAYER_COUNTS)("draws every turn order of %i players from some seed", (players) => {
     const orders = new Set(
-      Array.from({ length: 400 }, (entry, seed) => createMatch(players, seed).turnOrder.join(",")),
+      Array.from({ length: 400 }, (entry, seed) => createMatch(players, seed, 0).turnOrder.join(",")),
     );
     const everyOrder = permutationsOf([...Array(players).keys()]).map((order) => order.join(","));
     expect([...orders].sort()).toEqual(everyOrder.sort());
   });
 
   it("draws the same turn order from the same seed", () => {
-    expect(createMatch(4, 77).turnOrder).toEqual(createMatch(4, 77).turnOrder);
+    expect(createMatch(4, 77, 0).turnOrder).toEqual(createMatch(4, 77, 0).turnOrder);
   });
 
   it("gives the seats colours blue, red, purple and yellow in turn order", () => {
-    const state = createMatch(4, SEED).state;
+    const state = createMatch(4, SEED, 0).state;
     expect(state.turn).toBe(1);
     expect(state.tribes.map((tribe) => PLAYER_COLOURS[tribe.seat])).toEqual([
       "blue",

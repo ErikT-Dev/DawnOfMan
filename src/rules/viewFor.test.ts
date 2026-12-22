@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createMatch } from "./createMatch";
 import { createStateFromGiven } from "./createStateFromGiven";
+import { sharedViewOf } from "./sharedViewOf";
 import { viewFor } from "./viewFor";
 
 const STATE = createStateFromGiven({
@@ -77,12 +78,22 @@ describe("viewFor", () => {
       abilities: abilities[index],
       tradeResources: [],
       masterTargets: [],
+      isAway: false,
     }));
     expect(viewFor(STATE, 1, 0).tribes).toEqual(expected);
     expect(viewFor(STATE, 2, 0).tribes).toEqual(expected);
     expect(viewFor(STATE, 2, 0).tribes[0]?.units).toEqual([
       { kind: "Human", at: "0,0", movesUsed: 1, isTapped: false, isNew: false },
     ]);
+  });
+
+  it("shows every player which tribes' players are away", () => {
+    const shared = sharedViewOf(STATE, [2]);
+    expect(viewFor(STATE, 1, 0, shared).tribes.map(({ seat, isAway }) => [seat, isAway])).toEqual([
+      [1, false],
+      [2, true],
+    ]);
+    expect(viewFor(STATE, 2, 0, shared).tribes.map(({ isAway }) => isAway)).toEqual([false, true]);
   });
 
   it("shows face-up hexes with their number, land, forage and extra type and printed effect and face-down hexes only by place", () => {
@@ -238,7 +249,7 @@ describe("viewFor", () => {
 
   it("lists the hexes by place so their order tells nothing about the face-down hexes", () => {
     [1, 2, 3].forEach((seed) => {
-      const { state } = createMatch(2, seed);
+      const { state } = createMatch(2, seed, 0);
       const shown = viewFor(state, 1, 0).hexes;
       const axials = shown.map(({ at }) => at.split(",").map(Number));
       const isByPlace = axials.every((axial, index) => {

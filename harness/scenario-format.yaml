@@ -89,19 +89,6 @@ definitions:
           type: string
       clock:
         type: number
-      pending:
-        type: object
-        additionalProperties: false
-        properties:
-          kind:
-            enum:
-              - lose_unit
-              - escape
-              - make_room
-          by:
-            type: integer
-            minimum: 1
-            maximum: 4
       away:
         type: array
         items:

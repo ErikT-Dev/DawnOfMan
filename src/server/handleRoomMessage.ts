@@ -1,4 +1,5 @@
 import type { ActionId } from "../shared/ActionId";
+import { sharedViewOf } from "../rules/sharedViewOf";
 import { parseClientMessage } from "../shared/parseClientMessage";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { SessionToken } from "../shared/SessionToken";
@@ -21,6 +22,7 @@ export function handleRoomMessage(
   room: RoomMatch,
   raw: string,
   accountOf: (token: SessionToken) => AccountId | null,
+  receivedAt: number,
 ): RoomMessageOutcome {
   const parsed = parseClientMessage(raw);
   if (!parsed.ok) {
@@ -37,10 +39,20 @@ export function handleRoomMessage(
     return refuse(room, actionId, "not_in_room");
   }
   if (message.type === "resync") {
-    return { room, reply: viewMessageFor(room.state, player), views: [], accepted: null };
+    return {
+      room,
+      reply: viewMessageFor(
+        room.state,
+        player,
+        receivedAt,
+        sharedViewOf(room.state, room.awaySeats),
+      ),
+      views: [],
+      accepted: null,
+    };
   }
   if (message.type === "send_chat") {
     return refuse(room, null, "unknown_action");
   }
-  return handleActionMessage(room, player, message);
+  return handleActionMessage(room, player, message, receivedAt);
 }

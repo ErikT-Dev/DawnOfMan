@@ -1,3 +1,4 @@
+import type { ClockView } from "./ClockView";
 import type { EventCard } from "./EventCard";
 import type { HexView } from "./HexView";
 import type { OwnView } from "./OwnView";
@@ -22,6 +23,7 @@ export type PlayerView = {
   readonly events: ReadonlyArray<EventCard>;
   readonly eventDeckLeft: number;
   readonly winners: ReadonlyArray<Seat> | null;
+  readonly clock: ClockView | null;
   readonly gatheringOptions: ReadonlyArray<string>;
   readonly waitingChoice: WaitingChoice | null;
   readonly own: OwnView;

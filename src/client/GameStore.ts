@@ -8,12 +8,17 @@ const INITIAL_STATE: GameStoreState = {
   connection: "connecting",
   pending: [],
   rejection: null,
+  clockOffsetMs: 0,
 };
 
-function withEvent(state: GameStoreState, event: GameHostEvent): GameStoreState {
+function withEvent(
+  state: GameStoreState,
+  event: GameHostEvent,
+  browserTime: number,
+): GameStoreState {
   switch (event.type) {
     case "view":
-      return { ...state, view: event.view };
+      return { ...state, view: event.view, clockOffsetMs: event.serverTime - browserTime };
     case "connection":
       return { ...state, connection: event.status };
     case "accepted":
@@ -41,10 +46,10 @@ export class GameStore {
   private readonly listeners = new Set<() => void>();
   private state: GameStoreState = INITIAL_STATE;
 
-  constructor(host: GameHost) {
+  constructor(host: GameHost, readBrowserClock: () => number = () => Date.now()) {
     this.host = host;
     host.subscribe((event) => {
-      this.update(withEvent(this.state, event));
+      this.update(withEvent(this.state, event, readBrowserClock()));
     });
   }
 

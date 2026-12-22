@@ -62,4 +62,6 @@ export type TribeView = {
   readonly abilities: ReadonlyArray<AbilityView>;
   readonly tradeResources: ReadonlyArray<Resource>;
   readonly masterTargets: ReadonlyArray<MasterTarget>;
+  readonly timeBankMs: number;
+  readonly isAway: boolean;
 };

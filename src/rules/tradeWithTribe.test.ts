@@ -23,7 +23,7 @@ function stateWith(first: GivenTribe, second: GivenTribe = {}): GameState {
 }
 
 function tradeWith(state: GameState, partner: Seat): ReturnType<typeof apply> {
-  return apply(state, { type: "trade", by: 1, with: partner, gain: "Food" });
+  return apply(state, { type: "trade", by: 1, receivedAt: 0, with: partner, gain: "Food" });
 }
 
 describe("trading", () => {
@@ -69,7 +69,7 @@ describe("trading", () => {
   });
 
   it("gives an Action back when the trade gains an Action", () => {
-    const traded = apply(stateWith({ action: 1 }), { type: "trade", by: 1, with: 2, gain: "Action" });
+    const traded = apply(stateWith({ action: 1 }), { type: "trade", by: 1, receivedAt: 0, with: 2, gain: "Action" });
     const trader = traded.ok ? traded.value.tribes.find((tribe) => tribe.seat === 1) : undefined;
     expect({ action: trader?.action, tradedWith: trader?.tradedWith }).toEqual({ action: 1, tradedWith: [2] });
   });
@@ -81,7 +81,7 @@ describe("trading with techs", () => {
   }
 
   function tradeTaking(state: GameState, resources: ReadonlyArray<Resource>): ReturnType<typeof apply> {
-    return apply(state, { type: "trade", by: 1, with: 2, gain: "Food", resources });
+    return apply(state, { type: "trade", by: 1, receivedAt: 0, with: 2, gain: "Food", resources });
   }
 
   function traderAfter(traded: ReturnType<typeof apply>): unknown {

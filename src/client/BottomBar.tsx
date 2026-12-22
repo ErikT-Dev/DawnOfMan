@@ -9,6 +9,7 @@ type Props = {
   readonly view: PlayerView;
   readonly players: ReadonlyArray<string>;
   readonly choices: GameChoices;
+  readonly clockOffsetMs: number;
   readonly openWindow: GameWindow | null;
   readonly onToggleWindow: (window: GameWindow) => void;
 };
@@ -19,14 +20,21 @@ function holdingPlacesText(view: PlayerView): string {
 }
 
 export function BottomBar(props: Props): ReactElement {
-  const { view, players, choices, openWindow, onToggleWindow } = props;
+  const { view, players, choices, clockOffsetMs, openWindow, onToggleWindow } = props;
   const isPlaying = view.winners === null;
   const canEndTurn =
     isPlaying && view.waitingChoice?.by !== view.seat && choices.scoutPlan === null;
   return (
     <section className={styles["bottomBar"]} aria-label="Selected unit and turn">
       <div className={styles["barActions"]}>
-        {isPlaying ? <TurnControls view={view} players={players} choices={choices} /> : null}
+        {isPlaying ? (
+          <TurnControls
+            view={view}
+            players={players}
+            choices={choices}
+            clockOffsetMs={clockOffsetMs}
+          />
+        ) : null}
       </div>
       <button
         type="button"

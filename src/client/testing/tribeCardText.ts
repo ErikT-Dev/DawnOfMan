@@ -7,7 +7,7 @@ function termText(term: HTMLElement): string {
 
 export function tribeCardText(card: HTMLElement): string {
   const name = within(card).getByRole("button").textContent;
-  const status = within(card).getByText(/^(Playing|Waiting)$/u).textContent;
+  const status = within(card).getByText(/^(Playing|Waiting|Away)$/u).textContent;
   const definitions = within(card).getAllByRole("definition");
   const counts = within(card)
     .getAllByRole("term")

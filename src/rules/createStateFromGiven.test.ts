@@ -4,13 +4,13 @@ import { createStateFromGiven } from "./createStateFromGiven";
 
 describe("createStateFromGiven", () => {
   it("makes the starting setup of 2 players when nothing is given", () => {
-    const setup = createMatchSetup(2, 1).state;
+    const setup = createMatchSetup(2, 1, 0).state;
     const state = createStateFromGiven({});
     expect({ ...state, events: setup.events, eventDeck: setup.eventDeck }).toEqual(setup);
   });
 
   it("makes the starting setup of the given seed", () => {
-    const setup = createMatchSetup(3, 9).state;
+    const setup = createMatchSetup(3, 9, 0).state;
     const state = createStateFromGiven({ players: 3, seed: 9 });
     expect({ ...state, events: setup.events, eventDeck: setup.eventDeck }).toEqual(setup);
   });
@@ -39,7 +39,7 @@ describe("createStateFromGiven", () => {
 
   it("keeps the start units on the placeholder island for tribes without given units", () => {
     const state = createStateFromGiven({ players: 4, round: 3, turn: 2, tribes: { 1: { action: 1 } } });
-    const start = createMatchSetup(4, 1).state;
+    const start = createMatchSetup(4, 1, 0).state;
     expect([state.round, state.turn]).toEqual([3, 2]);
     expect(state.tribes[0]).toEqual({ ...start.tribes[0], action: 1 });
     expect(state.tribes.slice(1)).toEqual(start.tribes.slice(1));
@@ -125,7 +125,7 @@ describe("createStateFromGiven", () => {
   });
 
   it("refills the dealt card row from the deck in play when a given tribe holds one of its cards", () => {
-    const start = createMatchSetup(2, 1).state;
+    const start = createMatchSetup(2, 1, 0).state;
     const [held, ...kept] = start.cardRow;
     const state = createStateFromGiven({ tribes: { 2: { cards: [{ card: held ?? 0, discovered: [], mastered: [], chosen: {} }] } } });
     expect(state.cardRow).toEqual([...kept, start.decks[0]?.[0]]);
@@ -150,5 +150,10 @@ describe("createStateFromGiven", () => {
   it("refuses a tribe or turn for a seat that is not in the match", () => {
     expect(() => createStateFromGiven({ tribes: { 3: {} } })).toThrow(/seat 3/u);
     expect(() => createStateFromGiven({ turn: 4 })).toThrow(/seat 4/u);
+  });
+  it("starts the turn's clock with the given time used, the given bank being what is left of it", () => {
+    const state = createStateFromGiven({ round: 2, clockMs: 100_000, tribes: { 1: { timeBankMs: 800_000 } } });
+    expect(state.turnClock).toEqual({ usedMs: 100_000, runningSince: 0 });
+    expect(state.tribes.map((tribe) => tribe.timeBankMs)).toEqual([800_000, 900_000]);
   });
 });

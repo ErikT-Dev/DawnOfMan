@@ -1,15 +1,19 @@
 import * as v from "valibot";
 import type { DriverSession } from "../../kit/tools/harness-runner/DriverSession.ts";
 import type { ScenarioStep } from "../../kit/tools/harness-runner/ScenarioStep.ts";
+import { stepKindOf } from "../../kit/tools/harness-runner/stepKindOf.ts";
 import { createStateFromGiven } from "../../src/rules/createStateFromGiven.ts";
-import { tribeViewOf } from "../../src/rules/tribeViewOf.ts";
 import { createRoomMatch } from "../../src/server/createRoomMatch.ts";
 import { handleRoomMessage } from "../../src/server/handleRoomMessage.ts";
+import { makeDueTimeOuts } from "../../src/server/makeDueTimeOuts.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
 import type { MapHex } from "../../src/rules/MapHex.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
+import type { RoomSeat } from "../../src/server/RoomSeat.ts";
+import type { ViewDelivery } from "../../src/server/ViewDelivery.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
+import { SEATS } from "../../src/shared/SEATS.ts";
 import type { WaitingChoice } from "../../src/shared/WaitingChoice.ts";
 import type { ServerMessage } from "../../src/shared/ServerMessage.ts";
 import { decksForThen } from "./decksForThen.ts";
@@ -17,12 +21,17 @@ import { clientMessageForStep } from "./clientMessageForStep.ts";
 import type { GameStep } from "./GameStep.ts";
 import { GIVEN_MATCH_SCHEMA } from "./GIVEN_MATCH_SCHEMA.ts";
 import { hexesForThen } from "./hexesForThen.ts";
+import { liveTribeViewsOf } from "./liveTribeViewsOf.ts";
 import { readGameStep } from "./readGameStep.ts";
 import { tribesForThen } from "./tribesForThen.ts";
 import { viewsForThen } from "./viewsForThen.ts";
+import { WAIT_STEP_SCHEMA } from "./WAIT_STEP_SCHEMA.ts";
 
 const ACCOUNT_ID_SCHEMA = v.pipe(v.string(), v.brand("AccountId"));
 const FORGED_TOKEN = "forged-token";
+const AWAY_SCHEMA = v.optional(v.array(v.picklist(SEATS)), []);
+const MS_PER_SECOND = 1000;
+const SESSION_STARTED_AT = 0;
 
 function tokenOf(seat: Seat): string {
   return `token-${String(seat)}`;
@@ -71,18 +80,33 @@ function stateValuesForThen(state: GameState): Readonly<Record<string, unknown>>
 }
 
 function readMatchThen(
-  room: RoomMatch,
-  views: ReadonlyMap<number, PlayerView>,
+  {
+    room,
+    views,
+    now,
+    addedLog,
+    lastReply,
+  }: {
+    readonly room: RoomMatch;
+    readonly views: ReadonlyMap<number, PlayerView>;
+    readonly now: number;
+    readonly addedLog: ReadonlyArray<string>;
+    readonly lastReply: ServerMessage | undefined;
+  },
   field: string,
   expected: unknown,
 ): unknown {
   switch (field) {
+    case "rejected":
+      return describeReply(lastReply);
+    case "log":
+      return addedLog;
     case "tribes":
-      return tribesForThen(room.state.tribes.map(tribeViewOf), expected);
+      return tribesForThen(liveTribeViewsOf(room.state, now), expected);
     case "hexes":
       return hexesForThen(room.state.hexes, expected, mapHexForThen);
     case "view":
-      return viewsForThen(views, expected);
+      return viewsForThen(views, now, expected);
     case "decks":
       return decksForThen(room.state.decks, expected);
     default: {
@@ -95,6 +119,28 @@ function readMatchThen(
   }
 }
 
+function accountOfToken(
+  members: ReadonlyArray<RoomSeat>,
+  token: string,
+): RoomSeat["account"] | null {
+  return members.find((member) => tokenOf(member.seat) === token)?.account ?? null;
+}
+
+function keepViews(views: Map<number, PlayerView>, deliveries: ReadonlyArray<ViewDelivery>): void {
+  deliveries.forEach(({ seat, message }) => views.set(seat, message.view));
+}
+
+function tokenFor(step: GameStep, seat: Seat, seats: ReadonlyArray<Seat>): string {
+  switch (step.token) {
+    case "own":
+      return tokenOf(seat);
+    case "forged":
+      return FORGED_TOKEN;
+    case "other":
+      return tokenOf(seats.find((other) => other !== seat) ?? seat);
+  }
+}
+
 export function startGameSession(given: Readonly<Record<string, unknown>>): DriverSession {
   const state = createStateFromGiven(v.parse(GIVEN_MATCH_SCHEMA, given));
   const seats = state.tribes.map((tribe) => tribe.seat);
@@ -102,40 +148,36 @@ export function startGameSession(given: Readonly<Record<string, unknown>>): Driv
     seat,
     account: v.parse(ACCOUNT_ID_SCHEMA, `account-${String(seat)}`),
   }));
-  let room = createRoomMatch(state, members);
+  let room: RoomMatch = { ...createRoomMatch(state, members), awaySeats: v.parse(AWAY_SCHEMA, given["away"]) };
   const views = new Map<number, PlayerView>();
   const problems: Array<string> = [];
+  const addedLog: Array<string> = [];
   let lastReply: ServerMessage | undefined;
   let messagesSent = 0;
+  let now = SESSION_STARTED_AT;
 
-  function accountOf(token: string): (typeof members)[number]["account"] | null {
-    return members.find((member) => tokenOf(member.seat) === token)?.account ?? null;
-  }
-
-  function tokenFor(step: GameStep, seat: Seat): string {
-    switch (step.token) {
-      case "own":
-        return tokenOf(seat);
-      case "forged":
-        return FORGED_TOKEN;
-      case "other":
-        return tokenOf(seats.find((other) => other !== seat) ?? seat);
-    }
+  function wait(step: ScenarioStep): void {
+    now += v.parse(WAIT_STEP_SCHEMA, step).seconds * MS_PER_SECOND;
+    makeDueTimeOuts(room, now).forEach((timeOut) => {
+      room = timeOut.room;
+      keepViews(views, timeOut.views);
+      addedLog.push(timeOut.accepted?.action.type ?? "none");
+    });
   }
 
   function send(step: GameStep): void {
     const seat = step.by ?? room.state.turn;
     messagesSent += 1;
     const raw = clientMessageForStep(step, {
-      token: tokenFor(step, seat),
+      token: tokenFor(step, seat, seats),
       actionId: step.action_id ?? `message-${String(messagesSent)}`,
       stateVersion: views.get(seat)?.stateVersion ?? 0,
     });
     const before = room;
-    const outcome = handleRoomMessage(room, raw, accountOf);
+    const outcome = handleRoomMessage(room, raw, (token) => accountOfToken(members, token), now);
     room = outcome.room;
     lastReply = outcome.reply;
-    outcome.views.forEach(({ seat: receiver, message }) => views.set(receiver, message.view));
+    keepViews(views, outcome.views);
     if (outcome.reply.type === "view") {
       views.set(outcome.reply.view.seat, outcome.reply.view);
     }
@@ -151,10 +193,14 @@ export function startGameSession(given: Readonly<Record<string, unknown>>): Driv
 
   return {
     runStep: (step: ScenarioStep) => {
-      send(readGameStep(step));
+      if (stepKindOf(step) === "wait") {
+        wait(step);
+      } else {
+        send(readGameStep(step));
+      }
     },
     readThen: (field, expected) =>
-      field === "rejected" ? describeReply(lastReply) : readMatchThen(room, views, field, expected),
+      readMatchThen({ room, views, now, addedLog, lastReply }, field, expected),
     problems: () => problems,
   };
 }

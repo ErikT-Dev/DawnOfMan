@@ -24,11 +24,11 @@ function stateWith(first: GivenTribe, exhaustedBy?: 1 | 2): GameState {
 }
 
 function exhaust(state: GameState, at: HexKey): ReturnType<typeof apply> {
-  return apply(state, { type: "exhaust", by: 1, at });
+  return apply(state, { type: "exhaust", by: 1, receivedAt: 0, at });
 }
 
 function recover(state: GameState, at: HexKey): ReturnType<typeof apply> {
-  return apply(state, { type: "recover", by: 1, at });
+  return apply(state, { type: "recover", by: 1, receivedAt: 0, at });
 }
 
 function supplies(state: GameState): ReadonlyArray<number> {
@@ -96,7 +96,7 @@ describe("exhausting and recovering hexes", () => {
 
   it("clears the recovered mark when the turn ends", () => {
     const recovered = recover(stateWith(EXHAUSTER, 2), "1,0");
-    const ended = recovered.ok ? apply(recovered.value, { type: "end_turn", by: 1 }) : recovered;
+    const ended = recovered.ok ? apply(recovered.value, { type: "end_turn", by: 1, receivedAt: 0 }) : recovered;
     const hex = ended.ok ? ended.value.hexes.find((candidate) => candidate.at === "1,0") : undefined;
     expect(hex).toMatchObject({ exhaustedBy: null, isRecovered: false });
   });

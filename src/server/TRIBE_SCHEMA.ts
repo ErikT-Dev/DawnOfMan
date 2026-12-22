@@ -15,6 +15,7 @@ export const TRIBE_SCHEMA: v.GenericSchema<unknown, Tribe> = v.object({
     "abilities",
     "tradeResources",
     "masterTargets",
+    "isAway",
   ]).entries,
   boxTenUses: COUNT_SCHEMA,
   turnMoves: v.array(
@@ -22,4 +23,5 @@ export const TRIBE_SCHEMA: v.GenericSchema<unknown, Tribe> = v.object({
   ),
   turnHunts: COUNT_SCHEMA,
   freeMovesUsed: COUNT_SCHEMA,
+  timeBankMs: COUNT_SCHEMA,
 });

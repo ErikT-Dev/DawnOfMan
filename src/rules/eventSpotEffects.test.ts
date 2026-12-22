@@ -17,7 +17,7 @@ const HEXES = [
 ] as const;
 
 function rejectionOf(state: GameState, intent: GameIntent): string {
-  const result = apply(state, { ...intent, by: 1 });
+  const result = apply(state, { ...intent, by: 1, receivedAt: 0 });
   return result.ok ? "accepted" : result.error;
 }
 
@@ -30,7 +30,7 @@ function stateWith(events: ReadonlyArray<EventCard>, firstTribe: GivenTribe): Ga
 }
 
 function afterIntent(state: GameState, intent: GameIntent, by: Seat = 1): GameState {
-  const result = apply(state, { ...intent, by });
+  const result = apply(state, { ...intent, by, receivedAt: 0 });
   if (!result.ok) {
     throw new Error(result.error);
   }

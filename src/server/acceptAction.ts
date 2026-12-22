@@ -11,8 +11,8 @@ import { viewMessageFor } from "./viewMessageFor";
 
 type StateWithView = { readonly state: GameState; readonly shared: SharedView };
 
-function withSharedView(state: GameState): StateWithView {
-  return { state, shared: sharedViewOf(state) };
+function withSharedView(state: GameState, awaySeats: ReadonlyArray<Seat>): StateWithView {
+  return { state, shared: sharedViewOf(state, awaySeats) };
 }
 
 function isViewChanged(before: StateWithView, after: StateWithView, seat: Seat): boolean {
@@ -27,8 +27,8 @@ export function acceptAction(
   logged: LoggedAction,
   state: GameState,
 ): RoomMessageOutcome {
-  const before = withSharedView(room.state);
-  const after = withSharedView(state);
+  const before = withSharedView(room.state, room.awaySeats);
+  const after = withSharedView(state, room.awaySeats);
   const isSharedViewChanged = JSON.stringify(before.shared) !== JSON.stringify(after.shared);
   const seatsSeeingChange = room.players
     .map((player) => player.seat)
@@ -48,7 +48,7 @@ export function acceptAction(
       .filter((player) => seatsSeeingChange.includes(player.seat))
       .map((player) => ({
         seat: player.seat,
-        message: viewMessageFor(state, player, after.shared),
+        message: viewMessageFor(state, player, logged.action.receivedAt, after.shared),
       })),
     accepted: logged,
   };

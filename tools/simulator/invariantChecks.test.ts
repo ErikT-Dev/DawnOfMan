@@ -43,13 +43,13 @@ function idsOf(findings: ReadonlyArray<{ readonly id: string }>): ReadonlyArray<
 
 function heldViewsOf(room: RoomMatch): Map<Seat, PlayerView> {
   return new Map(
-    room.players.map((player) => [player.seat, viewMessageFor(room.state, player).view]),
+    room.players.map((player) => [player.seat, viewMessageFor(room.state, player, 0).view]),
   );
 }
 
 describe("the simulator's invariant checks", () => {
   it("find nothing wrong in a match as it starts", () => {
-    const room = roomOf(createMatch(3, 1).state);
+    const room = roomOf(createMatch(3, 1, 0).state);
     expect([
       ...findStateProblems(room.state),
       ...findViewProblems(room, heldViewsOf(room)),
@@ -81,6 +81,33 @@ describe("the simulator's invariant checks", () => {
       "units-on-face-up-hexes",
       "one-turn-at-a-time",
     ]);
+  });
+
+  it("find a time bank below empty and a time bank over 15 minutes", () => {
+    const [first, second] = GIVEN_STATE.tribes;
+    if (first === undefined || second === undefined) {
+      throw new Error("the given state has two tribes");
+    }
+    const broken: GameState = {
+      ...GIVEN_STATE,
+      tribes: [
+        { ...first, timeBankMs: -1 },
+        { ...second, timeBankMs: 900_001 },
+      ],
+    };
+    expect(findStateProblems(broken)).toEqual([
+      { id: "time-bank-within-bounds", problem: "seat 1's time bank holds -1 ms" },
+      { id: "time-bank-within-bounds", problem: "seat 2's time bank holds 900001 ms" },
+    ]);
+    expect(
+      findStateProblems({
+        ...GIVEN_STATE,
+        tribes: [
+          { ...first, timeBankMs: 0 },
+          { ...second, timeBankMs: 900_000 },
+        ],
+      }),
+    ).toEqual([]);
   });
 
   it("find a tribe over a unit limit, a lost exhaustion counter and a unit on the sea", () => {
@@ -146,9 +173,13 @@ describe("the simulator's invariant checks", () => {
       hexes: [{ at: "1,0", hex: 12 }],
       tribes: { 1: { units: [] }, 2: { units: [] } },
     });
-    const leaky = { ...viewMessageFor(room.state, playerOne), seed: 77, note: "token-of-seat-2" };
-    expect(findLeaks(viewMessageFor(room.state, playerOne), hidden)).toEqual([]);
-    expect(idsOf(findLeaks(viewMessageFor(allFaceUp, playerOne), hidden))).toEqual([
+    const leaky = {
+      ...viewMessageFor(room.state, playerOne, 0),
+      seed: 77,
+      note: "token-of-seat-2",
+    };
+    expect(findLeaks(viewMessageFor(room.state, playerOne, 0), hidden)).toEqual([]);
+    expect(idsOf(findLeaks(viewMessageFor(allFaceUp, playerOne, 0), hidden))).toEqual([
       "views-hide-hidden-information",
     ]);
     expect(findLeaks(leaky, hidden)).toHaveLength(2);
@@ -157,11 +188,15 @@ describe("the simulator's invariant checks", () => {
   it("find a view that lists the hexes in an order other than by place", () => {
     const room = roomOf(GIVEN_STATE);
     const hidden = { state: room.state, seat: 1 as const, seed: 77, otherTokens: [] };
-    const message = viewMessageFor(room.state, {
-      seat: 1,
-      account: v.parse(ACCOUNT_ID_SCHEMA, "a1"),
-      stateVersion: 1,
-    });
+    const message = viewMessageFor(
+      room.state,
+      {
+        seat: 1,
+        account: v.parse(ACCOUNT_ID_SCHEMA, "a1"),
+        stateVersion: 1,
+      },
+      0,
+    );
     const byNumberDescending = {
       ...message,
       view: { ...message.view, hexes: [...message.view.hexes].reverse() },
@@ -176,7 +211,7 @@ describe("the simulator's invariant checks", () => {
   });
 
   it("find a lost or doubled discovery card, a short card row and a lost event card", () => {
-    const state = createMatch(2, 1).state;
+    const state = createMatch(2, 1, 0).state;
     const [firstDeck = [], ...laterDecks] = state.decks;
     const [row1 = 0, row2 = 0] = state.cardRow;
     const broken: GameState = {
@@ -200,11 +235,12 @@ describe("the simulator's invariant checks", () => {
   });
 
   it("find deck cards and a deck's order in a message", () => {
-    const room = roomOf(createMatch(2, 1).state);
+    const room = roomOf(createMatch(2, 1, 0).state);
     const hidden = { state: room.state, seat: 1 as const, seed: 1, otherTokens: [] };
     const message = viewMessageFor(
       room.state,
       room.players[0] ?? { seat: 1, account: v.parse(ACCOUNT_ID_SCHEMA, "a1"), stateVersion: 0 },
+      0,
     );
     const deckCard = room.state.decks[1]?.[0] ?? 0;
     const showingDeckCard = { ...message, view: { ...message.view, discards: [deckCard] } };
@@ -217,7 +253,7 @@ describe("the simulator's invariant checks", () => {
   });
 
   it("find a view that no longer matches the match", () => {
-    const room = roomOf(createMatch(2, 1).state);
+    const room = roomOf(createMatch(2, 1, 0).state);
     const views = heldViewsOf(room);
     const moved = { ...room, state: { ...room.state, round: 2 } };
     expect(idsOf(findViewProblems(moved, views))).toEqual([
@@ -231,7 +267,7 @@ describe("the simulator's invariant checks", () => {
   });
 
   it("find a rejected step that changed the match and a state version moved without a change", () => {
-    const room = roomOf(createMatch(2, 1).state);
+    const room = roomOf(createMatch(2, 1, 0).state);
     const changed = { ...room, state: { ...room.state, round: 2 } };
     const bumped = {
       ...room,
@@ -258,11 +294,11 @@ describe("the simulator's invariant checks", () => {
 
   it("find a saved match that loads or replays into another state", () => {
     const storage = createMemoryRoomStorage();
-    expect(idsOf(findSaveProblems(storage.sql, roomOf(createMatch(2, 1).state), "dealt"))).toEqual([
-      "saved-state-loads",
-    ]);
+    expect(
+      idsOf(findSaveProblems(storage.sql, roomOf(createMatch(2, 1, 0).state), "dealt")),
+    ).toEqual(["saved-state-loads"]);
     const accounts = ["a", "b"].map((name) => v.parse(ACCOUNT_ID_SCHEMA, name));
-    const { setup, room } = startRoomMatch(accounts, 3);
+    const { setup, room } = startRoomMatch(accounts, 3, 0);
     saveNewMatch(storage.sql, 3, setup, { game: room.state, players: room.players });
     expect(findSaveProblems(storage.sql, room, "dealt")).toEqual([]);
     const later = { ...room, state: { ...room.state, round: 4 } };

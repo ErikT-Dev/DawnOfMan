@@ -21,7 +21,7 @@
   name: Alarm changes per turn
   limit: 2
   unit: setAlarm or deleteAlarm calls
-  measured: simulator, counting alarm calls
+  measured: simulator, the alarm calls of all simulated matches divided by the turns they played (an average, Q124.13)
   why: DO-04. Each alarm change is a row written; one per turn for its time limit, one more for a choice or a close vote.
 - id: room-requests-per-session
   name: Durable Object requests per 2-hour session
@@ -33,7 +33,7 @@
   name: Seconds a room stays awake per accepted action
   limit: 10
   unit: seconds
-  measured: estimate from the events that wake a room (DO-08), checked once against Cloudflare's figures for a live room
+  measured: estimate from the events that wake a room (DO-08), in the simulated session with its 300 actions about 2 hours apart in all, the room awake for 10 seconds after every message and alarm run, divided by the players' accepted actions; checked once against Cloudflare's figures for a live room
   why: At 128 MB, 10 seconds per action is 375 GB-s per session; 6,500 GB-s a day, half the plan, covers about 17 full sessions. This is the tightest limit; see Q20.
 - id: server-cpu-per-action
   name: Server time to handle one accepted action

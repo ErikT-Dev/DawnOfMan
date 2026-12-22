@@ -1,5 +1,6 @@
 import * as v from "valibot";
 import { ACTION_ID_SCHEMA } from "./ACTION_ID_SCHEMA";
+import { CLOCK_VIEW_SCHEMA } from "./CLOCK_VIEW_SCHEMA";
 import { EVENT_CARDS } from "./EVENT_CARDS";
 import { EVENT_SPOT_NAMES } from "./EVENT_SPOT_NAMES";
 import { EXTRA_TYPES } from "./EXTRA_TYPES";
@@ -62,13 +63,19 @@ const PLAYER_VIEW_SCHEMA = v.object({
   events: v.array(v.picklist(EVENT_CARDS)),
   eventDeckLeft: COUNT_SCHEMA,
   winners: v.nullable(v.array(v.picklist(SEATS))),
+  clock: v.nullable(CLOCK_VIEW_SCHEMA),
   gatheringOptions: v.array(v.string()),
   waitingChoice: WAITING_CHOICE_SCHEMA,
   own: OWN_VIEW_SCHEMA,
 });
 
 export const SERVER_MESSAGE_SCHEMA: v.GenericSchema<unknown, ServerMessage> = v.variant("type", [
-  v.object({ type: v.literal("view"), protocolVersion: v.number(), view: PLAYER_VIEW_SCHEMA }),
+  v.object({
+    type: v.literal("view"),
+    protocolVersion: v.number(),
+    serverTime: v.number(),
+    view: PLAYER_VIEW_SCHEMA,
+  }),
   v.object({
     type: v.literal("accepted"),
     protocolVersion: v.number(),

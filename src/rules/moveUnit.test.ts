@@ -32,7 +32,7 @@ function moveAll(
   moves: ReadonlyArray<readonly [HexKey, HexKey]>,
 ): ReturnType<typeof apply> {
   return moves.reduce<ReturnType<typeof apply>>(
-    (result, [from, to]) => (result.ok ? apply(result.value, { type: "move", by: 1, from, to }) : result),
+    (result, [from, to]) => (result.ok ? apply(result.value, { type: "move", by: 1, receivedAt: 0, from, to }) : result),
     { ok: true, value: state },
   );
 }
@@ -125,7 +125,7 @@ describe("moving with techs", () => {
   it("forgets the free moves used when the turn passes", () => {
     const state = stateWith({ units: [{ at: "0,0" }, { at: "-1,0" }], cards: [held(94, ["Horse"])] });
     const moved = moveAll(state, [["0,0", "1,0"]]);
-    const ended = moved.ok ? apply(moved.value, { type: "end_turn", by: 1 }) : moved;
+    const ended = moved.ok ? apply(moved.value, { type: "end_turn", by: 1, receivedAt: 0 }) : moved;
     const tribe = ended.ok ? ended.value.tribes.find((candidate) => candidate.seat === 1) : undefined;
     expect(tribe?.freeMovesUsed).toBe(0);
   });

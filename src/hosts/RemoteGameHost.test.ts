@@ -71,7 +71,12 @@ describe("RemoteGameHost", () => {
   it("sends nothing while the player does nothing", () => {
     const { room } = openHost();
     room.open();
-    room.deliver({ type: "view", protocolVersion: PROTOCOL_VERSION, view: sampleView(1) });
+    room.deliver({
+      type: "view",
+      protocolVersion: PROTOCOL_VERSION,
+      serverTime: 0,
+      view: sampleView(1),
+    });
     expect(room.sentMessages()).toEqual([]);
     expect(room.retries).toEqual([]);
   });
@@ -120,6 +125,7 @@ describe("RemoteGameHost", () => {
     outdated.room.deliver({
       type: "view",
       protocolVersion: PROTOCOL_VERSION + 1,
+      serverTime: 0,
       view: sampleView(1),
     });
     const closed = openHost();
@@ -147,7 +153,12 @@ describe("RemoteGameHost", () => {
     room.dropConnection();
     room.runRetries();
     replaced.handlers.onMessage(
-      JSON.stringify({ type: "view", protocolVersion: PROTOCOL_VERSION, view: sampleView(9) }),
+      JSON.stringify({
+        type: "view",
+        protocolVersion: PROTOCOL_VERSION,
+        serverTime: 0,
+        view: sampleView(9),
+      }),
     );
     replaced.handlers.onClose();
     room.deliverText("not json");

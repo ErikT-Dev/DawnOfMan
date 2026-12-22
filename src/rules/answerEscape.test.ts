@@ -48,7 +48,7 @@ function attackedWithBlockedLine(): GameState {
     hexes: BLOCKED_LINE_MAP,
     tribes: { 1: ATTACKERS, 2: DEFENDERS },
   });
-  return applied(state, { type: "attack", by: 1, from: "0,0", to: "1,0" });
+  return applied(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" });
 }
 
 describe("the escape choice", () => {
@@ -74,7 +74,7 @@ describe("the escape choice", () => {
   it("completes the attack once the attacked player has chosen", () => {
     const escaped = applied(attackedWithBlockedLine(), {
       type: "escape",
-      by: 2,
+      by: 2, receivedAt: 0,
       path: ["2,-1", "3,-2"],
     });
     expect(escaped.waitingChoice).toBeNull();
@@ -85,16 +85,16 @@ describe("the escape choice", () => {
       isTapped: true,
       movesUsed: 1,
     });
-    expect(applied(escaped, { type: "end_turn", by: 1 }).turn).toBe(2);
+    expect(applied(escaped, { type: "end_turn", by: 1, receivedAt: 0 }).turn).toBe(2);
   });
 
   it("refuses the attacked player's other actions while the escape waits", () => {
     const waiting = attackedWithBlockedLine();
-    expect(apply(waiting, { type: "lose_unit", by: 2, at: "6,0" })).toEqual({
+    expect(apply(waiting, { type: "lose_unit", by: 2, receivedAt: 0, at: "6,0" })).toEqual({
       ok: false,
       error: "invalid_choice",
     });
-    expect(apply(waiting, { type: "move", by: 2, from: "6,0", to: "1,0" })).toEqual({
+    expect(apply(waiting, { type: "move", by: 2, receivedAt: 0, from: "6,0", to: "1,0" })).toEqual({
       ok: false,
       error: "invalid_choice",
     });
@@ -102,7 +102,7 @@ describe("the escape choice", () => {
 
   it("refuses a path longer than the offered escapes", () => {
     expect(
-      apply(attackedWithBlockedLine(), { type: "escape", by: 2, path: ["2,-1", "3,-2", "4,-3"] }),
+      apply(attackedWithBlockedLine(), { type: "escape", by: 2, receivedAt: 0, path: ["2,-1", "3,-2", "4,-3"] }),
     ).toEqual({ ok: false, error: "invalid_choice" });
   });
 
@@ -111,7 +111,7 @@ describe("the escape choice", () => {
       hexes: BLOCKED_LINE_MAP,
       tribes: { 1: ATTACKERS, 2: DEFENDERS },
     });
-    expect(apply(state, { type: "escape", by: 1, path: ["1,1", "2,1"] })).toEqual({
+    expect(apply(state, { type: "escape", by: 1, receivedAt: 0, path: ["1,1", "2,1"] })).toEqual({
       ok: false,
       error: "invalid_choice",
     });
@@ -132,12 +132,12 @@ describe("the escape choice", () => {
         2: { ...DEFENDERS, health: 1 },
       },
     });
-    const attacked = applied(state, { type: "attack", by: 1, from: "0,0", to: "1,0" });
+    const attacked = applied(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" });
     expect(attacked.waitingChoice).toEqual({ kind: "lose_unit", by: 2 });
     expect(tribeOf(attacked, 1)?.health).toBe(6);
-    const defenderChose = applied(attacked, { type: "lose_unit", by: 2, at: "6,0" });
+    const defenderChose = applied(attacked, { type: "lose_unit", by: 2, receivedAt: 0, at: "6,0" });
     expect(defenderChose.waitingChoice).toEqual({ kind: "lose_unit", by: 1 });
-    const attackerChose = applied(defenderChose, { type: "lose_unit", by: 1, at: "-1,0" });
+    const attackerChose = applied(defenderChose, { type: "lose_unit", by: 1, receivedAt: 0, at: "-1,0" });
     expect(attackerChose.waitingChoice).toBeNull();
     expect(attackerChose.queuedChoices).toEqual([]);
     expect(tribeOf(attackerChose, 1)?.units.map((unit) => unit.at)).toEqual(["1,0"]);
@@ -155,12 +155,12 @@ describe("the escape choice", () => {
       ],
       tribes: { 1: ATTACKERS, 2: { ...DEFENDERS, complete: [132] } },
     });
-    const waiting = applied(state, { type: "attack", by: 1, from: "0,0", to: "1,0" });
+    const waiting = applied(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" });
     const offered = waiting.waitingChoice?.kind === "escape" ? waiting.waitingChoice.paths : [];
     expect(offered).toContainEqual(["2,0", "2,-1", "3,-1"]);
     expect(offered).toContainEqual(["2,0", "3,-1"]);
     expect(offered.every((path) => path.length === 2 || path.length === 3)).toBe(true);
-    const escaped = applied(waiting, { type: "escape", by: 2, path: ["2,0", "2,-1", "3,-1"] });
+    const escaped = applied(waiting, { type: "escape", by: 2, receivedAt: 0, path: ["2,0", "2,-1", "3,-1"] });
     expect(tribeOf(escaped, 2)?.resources.Opportunity).toBe(1);
   });
 
@@ -169,7 +169,7 @@ describe("the escape choice", () => {
       hexes: BLOCKED_LINE_MAP,
       tribes: { 1: ATTACKERS, 2: { ...DEFENDERS, complete: [17] } },
     });
-    const waiting = applied(state, { type: "attack", by: 1, from: "0,0", to: "1,0" });
+    const waiting = applied(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" });
     expect(waiting.waitingChoice).toEqual({ kind: "escape", by: 2, at: "1,0", paths: [["2,-1", "3,-2"]] });
   });
 });

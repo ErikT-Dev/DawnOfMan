@@ -37,24 +37,24 @@ function firstTribe(outcome: GameState | string): Tribe | string {
 }
 
 function afterRound(state: GameState | string): GameState | string {
-  const ended = typeof state === "string" ? state : outcomeOf(state, { type: "end_turn", by: 1 });
-  return typeof ended === "string" ? ended : outcomeOf(ended, { type: "end_turn", by: 2 });
+  const ended = typeof state === "string" ? state : outcomeOf(state, { type: "end_turn", by: 1, receivedAt: 0 });
+  return typeof ended === "string" ? ended : outcomeOf(ended, { type: "end_turn", by: 2, receivedAt: 0 });
 }
 
-const GATHERING_LATER = { type: "choose_later", tech: "Gathering", choice: "Berry Eating", by: 1 } as const;
+const GATHERING_LATER = { type: "choose_later", tech: "Gathering", choice: "Berry Eating", by: 1, receivedAt: 0 } as const;
 
 describe("paying for a tech", () => {
   it("refuses a second purchase of the same tech", () => {
     const state = stateWith({ resources: { Birth: 2 }, cards: [held(90, ["Plant Breeding"])] });
-    const paid = outcomeOf(state, { type: "pay", tech: "Plant Breeding", by: 1 });
-    expect(typeof paid === "string" ? paid : outcomeOf(paid, { type: "pay", tech: "Plant Breeding", by: 1 })).toBe(
+    const paid = outcomeOf(state, { type: "pay", tech: "Plant Breeding", by: 1, receivedAt: 0 });
+    expect(typeof paid === "string" ? paid : outcomeOf(paid, { type: "pay", tech: "Plant Breeding", by: 1, receivedAt: 0 })).toBe(
       "limit_reached",
     );
   });
 
   it("raises the Influence count of a tribe that bought it", () => {
     const state = stateWith({ resources: { Culture: 4 }, cards: [held(30, ["Culture Identity"])] });
-    const paid = outcomeOf(state, { type: "pay", tech: "Culture Identity", by: 1 });
+    const paid = outcomeOf(state, { type: "pay", tech: "Culture Identity", by: 1, receivedAt: 0 });
     const tribe = firstTribe(paid);
     const tribes = typeof paid === "string" ? [] : paid.tribes;
     expect(typeof tribe === "string" ? tribe : influenceCountOf(tribe, tribes)).toBe(2);
@@ -62,19 +62,19 @@ describe("paying for a tech", () => {
 
   it("gives the bought Food in the next morning", () => {
     const given = { food: 6, resources: { Birth: 1 }, cards: [held(90, ["Plant Breeding"])] };
-    const bought = firstTribe(afterRound(outcomeOf(stateWith(given), { type: "pay", tech: "Plant Breeding", by: 1 })));
+    const bought = firstTribe(afterRound(outcomeOf(stateWith(given), { type: "pay", tech: "Plant Breeding", by: 1, receivedAt: 0 })));
     const notBought = firstTribe(afterRound(stateWith(given)));
     expect([bought, notBought].map((tribe) => (typeof tribe === "string" ? tribe : tribe.food))).toEqual([5, 4]);
   });
 
   it("refuses a tech with nothing to pay for", () => {
     const state = stateWith({ cards: [held(1, ["Learning"])] });
-    expect(outcomeOf(state, { type: "pay", tech: "Learning", by: 1 })).toBe("invalid_choice");
+    expect(outcomeOf(state, { type: "pay", tech: "Learning", by: 1, receivedAt: 0 })).toBe("invalid_choice");
   });
 
   it("refuses a purchase the tribe cannot pay for", () => {
     const state = stateWith({ cards: [held(90, ["Plant Breeding"])] });
-    expect(outcomeOf(state, { type: "pay", tech: "Plant Breeding", by: 1 })).toBe("cannot_pay");
+    expect(outcomeOf(state, { type: "pay", tech: "Plant Breeding", by: 1, receivedAt: 0 })).toBe("cannot_pay");
   });
 });
 
@@ -106,13 +106,13 @@ describe("choosing Gathering's copy", () => {
 
   it("refuses a tech that is not Gathering", () => {
     const state = stateWith({ cards: [held(1, ["Learning"])] });
-    const intent = { type: "choose_later", tech: "Learning", choice: "Berry Eating", by: 1 } as const;
+    const intent = { type: "choose_later", tech: "Learning", choice: "Berry Eating", by: 1, receivedAt: 0 } as const;
     expect(outcomeOf(state, intent)).toBe("invalid_choice");
   });
 
   it("refuses a Gathering not yet discovered", () => {
     const state = stateWith({ cards: [held(16, [])] }, { cards: [held(5, ["Berry Eating"])] });
-    const intent = { type: "choose_later", tech: "Gathering", choice: "Berry Eating", by: 1 } as const;
+    const intent = { type: "choose_later", tech: "Gathering", choice: "Berry Eating", by: 1, receivedAt: 0 } as const;
     expect(outcomeOf(state, intent)).toBe("invalid_choice");
   });
 
@@ -121,7 +121,7 @@ describe("choosing Gathering's copy", () => {
       { resources: { Idea: 1 }, cards: [held(16, [])] },
       { cards: [held(5, ["Berry Eating"])] },
     );
-    const intent = { type: "discover", techs: ["Gathering", "Container"], by: 1 } as const;
+    const intent = { type: "discover", techs: ["Gathering", "Container"], by: 1, receivedAt: 0 } as const;
     expect(outcomeOf(state, intent)).toBe("invalid_choice");
   });
 });

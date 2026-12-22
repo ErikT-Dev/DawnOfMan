@@ -72,7 +72,7 @@ function parse(message: unknown): ReturnType<typeof parseServerMessage> {
 describe("parseServerMessage", () => {
   it("reads a view, an accepted action and a rejection", () => {
     const messages = [
-      { type: "view", protocolVersion: PROTOCOL_VERSION, view: VIEW },
+      { type: "view", protocolVersion: PROTOCOL_VERSION, serverTime: 0, view: VIEW },
       { type: "accepted", protocolVersion: PROTOCOL_VERSION, actionId: "a1" },
       { type: "rejected", protocolVersion: PROTOCOL_VERSION, actionId: "a1", reason: "cannot_pay" },
       {
@@ -87,10 +87,12 @@ describe("parseServerMessage", () => {
 
   it("rejects a hex view of no known kind as malformed", () => {
     const view = { ...VIEW, hexes: [{ at: "0,0", hex: 2, land: "Forest", forage: "Food" }] };
-    expect(parse({ type: "view", protocolVersion: PROTOCOL_VERSION, view })).toEqual({
-      ok: false,
-      error: "malformed_message",
-    });
+    expect(parse({ type: "view", protocolVersion: PROTOCOL_VERSION, serverTime: 0, view })).toEqual(
+      {
+        ok: false,
+        error: "malformed_message",
+      },
+    );
   });
 
   it("rejects text that is not JSON as malformed", () => {
@@ -99,10 +101,12 @@ describe("parseServerMessage", () => {
 
   it("rejects a view with a seat outside the game as malformed", () => {
     const view = { ...VIEW, turn: 5 };
-    expect(parse({ type: "view", protocolVersion: PROTOCOL_VERSION, view })).toEqual({
-      ok: false,
-      error: "malformed_message",
-    });
+    expect(parse({ type: "view", protocolVersion: PROTOCOL_VERSION, serverTime: 0, view })).toEqual(
+      {
+        ok: false,
+        error: "malformed_message",
+      },
+    );
   });
 
   it("rejects a view without the viewer's own part or with a negative domestication range as malformed", () => {
@@ -110,7 +114,7 @@ describe("parseServerMessage", () => {
     const negativeRange = { ...VIEW, own: { ...own, domesticationRange: -1 } };
     expect(
       [withoutOwn, negativeRange].map((view) =>
-        parse({ type: "view", protocolVersion: PROTOCOL_VERSION, view }),
+        parse({ type: "view", protocolVersion: PROTOCOL_VERSION, serverTime: 0, view }),
       ),
     ).toEqual([
       { ok: false, error: "malformed_message" },

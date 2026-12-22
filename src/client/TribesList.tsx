@@ -8,10 +8,12 @@ type Props = {
   readonly view: PlayerView;
   readonly players: ReadonlyArray<string>;
   readonly shownSeat: Seat;
+  readonly clockOffsetMs: number;
   readonly onShowBoard: (seat: Seat) => void;
 };
 
-export function TribesList({ view, players, shownSeat, onShowBoard }: Props): ReactElement {
+export function TribesList(props: Props): ReactElement {
+  const { view, players, shownSeat, clockOffsetMs, onShowBoard } = props;
   return (
     <ol className={styles["tribes"]} aria-label="Tribes">
       {view.tribes.map((tribe) => (
@@ -19,6 +21,8 @@ export function TribesList({ view, players, shownSeat, onShowBoard }: Props): Re
           key={tribe.seat}
           tribe={tribe}
           players={players}
+          clock={view.clock}
+          clockOffsetMs={clockOffsetMs}
           isOwn={tribe.seat === view.seat}
           isPlaying={tribe.seat === view.turn}
           isShown={tribe.seat === shownSeat}

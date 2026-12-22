@@ -1,4 +1,5 @@
 import { apply } from "../rules/apply";
+import { isOutOfTime } from "../rules/isOutOfTime";
 import type { ActionId } from "../shared/ActionId";
 import type { ActionMessage } from "../shared/ActionMessage";
 import type { AtOnlyIntentType } from "../shared/AtOnlyIntentType";
@@ -227,15 +228,19 @@ export function handleActionMessage(
   room: RoomMatch,
   player: RoomPlayer,
   message: ActionMessage,
+  receivedAt: number,
 ): RoomMessageOutcome {
   const earlier = earlierReply(room, player.seat, message.actionId);
   if (earlier !== undefined) {
     return { room, reply: earlier, views: [], accepted: null };
   }
+  if (isOutOfTime(room.state, player.seat, receivedAt)) {
+    return rejectAction(room, player.seat, message.actionId, "out_of_time");
+  }
   if (message.stateVersion !== player.stateVersion) {
     return rejectAction(room, player.seat, message.actionId, "stale_state");
   }
-  const action = { ...intentOf(message), by: player.seat };
+  const action = { ...intentOf(message), by: player.seat, receivedAt };
   const result = apply(room.state, action);
   return result.ok
     ? acceptAction(room, { actionId: message.actionId, action }, result.value)
