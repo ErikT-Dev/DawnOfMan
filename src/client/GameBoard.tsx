@@ -64,10 +64,10 @@ export function GameBoard({ store, view, state, players, parts }: Props): ReactE
           )}
         </div>
         <aside className={styles["panel"]} aria-label="Tribes and actions" tabIndex={0}>
-          <TribeBoard view={view} seat={shownSeat} players={players} onSend={choices.send} />
           {view.winners === null ? null : (
             <EndOfMatchNotice winners={view.winners} players={players} ownSeat={view.seat} />
           )}
+          <TribeBoard view={view} seat={shownSeat} players={players} onSend={choices.send} />
           {openWindow === null ? messages : null}
         </aside>
         <BottomBar

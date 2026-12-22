@@ -180,6 +180,12 @@ Written by the helpers.
   `/rules/` (the design's second Rules link beside it is left out). Options: windows without the
   dimmed layer; abilities in the window; the pictures copied into `public/`. Shows up on the
   game screen.
+- Q104: the lobby, the waiting room and the too-small message are panels in the game screen's
+  look (tent icon by the site's heading, Alegreya SC titles, the primary button colour for each
+  form's main action); the lobby has a "Rules" link to `/rules/` in a new tab; the end-of-match
+  notice moves to the top of the right panel, framed in the primary colour. Options: the Rules
+  link in the site header; the end-of-match notice as a window. Shows up on the site's screens
+  and at the end of a match.
 
 ## Waiting for the owner
 
@@ -436,7 +442,7 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   Checked locally: `traditions.spec.ts` and `discoveryCards.spec.ts` at all three sizes. 9's
   rules page fills the `/rules/` link; the lobby's link is item 7's. `npm run check` took 4.74 of
   its 5 minutes.
-- [ ] **7 The lobby, the waiting room, the end-of-match screen and the too-small message**
+- [x] **7 The lobby, the waiting room, the end-of-match screen and the too-small message**
   (large). Covers UI3.1 (these screens in the game's look), UI1.2. Designed by Claude in the
   game's tokens and font (D12); nothing a screen does changes. Scenarios
   `screens.yaml` "A logged-in player who opens the site sees the lobby", "A player in a room
@@ -445,6 +451,17 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   may already pass them: run them first (`npm run harness`, read only their lines) and fix only
   what fails. The lobby links the rules page (item 9). Reuse `Lobby`, `WaitingRoom`,
   `EndOfMatchNotice`, `SiteScreens`, `CreateRoomForm`, `JoinRoomForm`.
+  Done (2026-12-22), Q104; nothing differed from the phase file. The three `screens.yaml`
+  scenarios already passed before the change and still do. The site screens share
+  `site.module.css` (panel, card, title, subtitle, field, label, input, primary button, link);
+  the old `controls.module.css` is now used only by the game screen. The lobby's "Rules" link
+  (`RULES_PAGE_PATH`, shared with the game menu) opens `/rules/` in a new tab; the end-of-match
+  notice is first in the right panel. Checked locally: `firstPage.spec.ts` and
+  `firstPath.spec.ts` at all three sizes, and screenshots of the lobby, the waiting room and the
+  too-small message. For later items: 9's browser test opens Rules from the lobby as a new tab
+  (link "Rules" in the region "Lobby"); 8's click-target test can use the lobby's and waiting
+  room's controls, all at least 44 px high (`--control-min-height`). `ReloadRequest` still has
+  its own older style (not in this item). `npm run check` took 4.79 of its 5 minutes.
 - [ ] **9 The rules page on the site** (large). Covers UI3.1 (the rules page), D1, D4, Q94.6. The
   rulebook tool (`tools/rulebook/`, protected: each change under For the owner's approval)
   reads item 2's icons and item 1's fonts instead of `page/icons/*.png` and `page/font.ttf`

@@ -23,6 +23,12 @@ describe("SiteScreens", () => {
     expect(screen.getByRole("textbox", { name: "Room code" })).toBeDefined();
   });
 
+  it("links the rules page from the lobby", async () => {
+    renderSite(new FakeSite(ANN_TOKEN, () => FakeSite.view(siteViewOf("Ann", null))));
+    await screen.findByRole("heading", { name: "Lobby" });
+    expect(screen.getByRole("link", { name: "Rules" }).getAttribute("href")).toBe("/rules/");
+  });
+
   it("makes a guest and opens the waiting room with the room code on Create room", async () => {
     const site = new FakeSite(null, (intent) =>
       intent.type === "make_guest"

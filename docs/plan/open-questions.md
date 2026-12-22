@@ -3782,3 +3782,34 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `DiscoveriesWindow.tsx`, `TraditionsWindow.tsx`, `GameMenu.tsx`, `OpenGameWindow.tsx`,
   `useGameWindow.ts`, `GameMessages.tsx`, `CardPicture.tsx`, `cardPictureUrl.ts`,
   `CardTechList.tsx`, `TribeBoard.tsx`, `TurnBar.tsx`), the client tests and `e2e/` helpers.
+
+## Q104. The lobby, the waiting room, the end-of-match notice and the too-small message (phase 08, item 7)
+
+- **From:** the builder of phase 08 item 7 (2026-12-22), carrying out UI3.1 (these screens in the
+  game's look) and UI1.2; the design (D12) draws only the game screen, so Claude designs these.
+- **Questions and solutions:**
+  1. **The look.** Every site screen is a panel of the game screen's kind (the translucent panel
+     colour, the window radius and shadow) on the dark ground with a soft light at the top; the
+     site's heading "Dawn of Man" carries the tent icon (D14) in Alegreya SC; titles in Alegreya
+     SC, small upper-case labels over the fields, the game's primary button colour for the main
+     action of each form (Create room, Join room, Accept), the game's plain button for links.
+     The shared styles are in `site.module.css`; nothing a screen does changes. Easy to undo.
+  2. **The lobby.** "Create a room" and "Join a room" are two cards side by side, each with one
+     line saying what it does (a new line for Join); "Playing as" has the Human icon. A "Rules"
+     link at the top right opens `/rules/` (item 9) in a new tab, as the game menu's link does.
+     Option: the link in the site's header for every screen. Easy to undo.
+  3. **The waiting room.** The room code is large in the heading colour inside a card with its
+     instruction; each player is a row with the Human icon and an "Accepted" chip in the improved
+     green. Easy to undo.
+  4. **The end-of-match notice.** Until 13's end-of-match screen (HI1, RM4.3), the notice "The
+     match is over" stays in the game screen's right panel, now first in it (above the board),
+     framed in the primary button colour with the Influence icon, so a player sees it without
+     scrolling. Option: a window over the screen, which would block the board the players may
+     still want to read. Easy to undo.
+  5. **The too-small message.** The same panel with the tent icon, the heading and the text
+     unchanged; still the page's only heading (UI1.2). Easy to undo.
+- **Where:** `src/client/` (`site.module.css`, `Lobby.tsx`, `Lobby.module.css`,
+  `CreateRoomForm.tsx`, `JoinRoomForm.tsx`, `WaitingRoom.tsx`, `WaitingRoom.module.css`,
+  `StartQuestion.tsx`, `SiteScreens.tsx`, `SiteScreens.module.css`, `App.tsx`,
+  `App.module.css`, `EndOfMatchNotice.tsx`, `EndOfMatchNotice.module.css`, `GameBoard.tsx`,
+  `RULES_PAGE_PATH.ts`, `GameMenu.tsx`), `SiteScreens.test.tsx`.

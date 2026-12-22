@@ -1,0 +1,30 @@
+.notice {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-small);
+  padding: var(--space-medium);
+  border: 1px solid var(--colour-button-primary-border);
+  border-radius: var(--radius-panel);
+  background: var(--colour-surface);
+  box-shadow: var(--shadow-board);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-small);
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-heading);
+  color: var(--colour-heading);
+}
+
+.winners {
+  margin: 0;
+  font-size: var(--font-size-lead);
+  line-height: 1.4;
+  color: var(--colour-text);
+}

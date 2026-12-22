@@ -1,5 +1,6 @@
 import { useEffect, type ReactElement } from "react";
 import type { GameScreenParts } from "./GameScreenParts";
+import { GameIcon } from "./icons/GameIcon";
 import { ReloadRequest } from "./ReloadRequest";
 import { SiteScreen } from "./SiteScreen";
 import { siteNoticeText } from "./siteNoticeText";
@@ -24,7 +25,10 @@ export function SiteScreens({ store, gameParts, onReload }: Props): ReactElement
   const isInMatch = state.view?.room?.state === "running";
   return (
     <div className={isInMatch ? styles["match"] : styles["site"]}>
-      <h1 className={styles["heading"]}>Dawn of Man</h1>
+      <h1 className={styles["heading"]}>
+        <GameIcon name="Settlement" label={null} tone="current" />
+        Dawn of Man
+      </h1>
       {state.failure === "outdated" ? (
         <ReloadRequest onReload={onReload} />
       ) : (
