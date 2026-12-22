@@ -171,6 +171,13 @@ Written by the helpers.
 - Q120.5: two tribes' domestications on one hex (the rules allow it) stand on the right and left
   halves, a third holding at the back, a unit in front; "Boards on the map" names each. Option: a
   rule forbidding it. Shows up on such a hex.
+- Q121.1: the island screenshots show settlements, domestications and units from a made-up view
+  (every hex face up) that the browser test's window puts in place of the room's views, built by
+  the engine's `viewFor` from the real match. Options: a test-only page in the client; playing to
+  a settlement; units only. Shows up in the island screenshots.
+- Protected change (WF-04): `tools/harness/runProjectChecks.ts` adds the report section "Models
+  and the island" from the new `tools/harness/picturesSection.ts` and `SCREENS_FOLDER.ts`
+  (Q121.3), so the previews and island screenshots show in the harness report.
 
 ## Waiting for the owner
 
@@ -385,11 +392,23 @@ harness, and can go at any point before 4.2).
   items: item 6's screenshots are taken with reduced motion (still water); still no e2e test
   builds a settlement or domestication, so the island screenshots show only units unless item
   6 sets one up. Browser screenshots were not retaken (item 6).
-- [ ] **6 Previews and island screenshots in the report** (small). Every model's preview in
+- [x] **6 Previews and island screenshots in the report** (small). Every model's preview in
   `harness/screens/models/`, and screenshots of the island at whole-map and close zoom at the
   three sizes (`checkScreen` in the browser tests), shown in the harness report; retake the
   screenshots of every browser test the models changed (`npx playwright test --workers=2`
   locally). Check that a match opens within the `game-assets` budget (the measure of 1.1).
+  Done (2026-12-22): the new browser test `e2e/island.spec.ts` takes `island-whole` and
+  `island-close` (two "Zoom in" steps) at the three sizes with `checkScreen`, on a made-up view
+  with every hex face up and the camp, villages, city, pens, fields and units of both tribes,
+  put in place of the room's views in the test's window (Q121.1); the harness report's new
+  section "Models and the island" shows the 44 model previews and the six island screenshots
+  (Q121.3). Retaken locally with `--workers=2`: firstPath, mapView, eventSpots, tribeBoards,
+  discoveryCards, traditions, unitActions, clickTargets and island (the lobby, rules page and
+  larger-screen tests show no map). `game-assets` is 2.82 MB of 8 MB, no compression needed.
+  Differs from the phase file: the island screenshots come from a made-up view, since no
+  browser test builds a settlement (Q121.1). For later items: at 1280x720 the bottom bar's
+  lists of four units and three settlements grow up over the map and its "Map view" buttons
+  (seen in `island-whole-1280x720.png`; phase 08's layout, not changed here).
 
 ### Finish
 

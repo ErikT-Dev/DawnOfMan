@@ -4446,3 +4446,34 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `DepthClearingMesh.ts`, `PIECE_RENDER_ORDER.ts`, `PieceMarker.tsx`, `MapPieces.tsx`,
   `piecePlaceOf.ts`, `hexBoardText.ts`, `GameMap.tsx`, `useMapModels.ts`),
   `src/client/usePrefersReducedMotion.ts`, `playwright.config.ts`.
+
+## Q121. The island screenshots and the pictures in the harness report (phase 09, item 6)
+
+- **From:** the builder of item 6 (2026-12-22), carrying out Q112.12.
+- **Questions and solutions:**
+  1. **Settlements and domestications in the island screenshots.** No browser test builds a
+     settlement or domestication: building one needs two [Human], resources and several turns.
+     The new browser test `e2e/island.spec.ts` starts a real match, reads the room's state from
+     the local server (`readRoomState`, as the first path's leak check does), and builds a
+     made-up view from it with the engine's own `viewFor`: every hex face up, the first tribe
+     with a camp, a village and a city, a pen and a field and four units (one tapped), the
+     second with a village, a field, a pen on the first tribe's pen hex and two units, all on the
+     hexes nearest the island's middle. The test's window then replaces each view the room sends
+     with that made-up view (Playwright's `routeWebSocket`, keeping the room's state version), so
+     the real client draws it. The made-up view is only ever drawn in that window; the server,
+     its state and every other test are untouched, and the leak checks stay in the first path's
+     test, which uses real views. Options: a test-only page in the client's build (code shipped
+     for tests); playing a match far enough to build (minutes per test, fragile); units only.
+     Easy to undo (`e2e/island.spec.ts`, `islandMatch.ts`, `showMadeUpView.ts`).
+  2. **Which screenshots.** `island-whole` (the game screen as it opens) and `island-close`
+     (two "Zoom in" steps), each at 1280x720, 1920x1080 and 2560x1440, taken with `checkScreen`
+     (axe and no horizontal scrolling too) once the map stops changing. Option: the canvas
+     alone without the panels. Easy to undo.
+  3. **In the report.** A project section "Models and the island" (`tools/harness/
+     picturesSection.ts`, protected) shows every preview in `harness/screens/models/` and the six
+     island screenshots, linked relative to `harness/report.html`. The other browser screenshots
+     stay in `harness/screens/` as before. Easy to undo.
+- **Where:** `e2e/island.spec.ts`, `e2e/islandMatch.ts`, `e2e/showMadeUpView.ts`,
+  `e2e/steadyMapPicture.ts` and `e2e/mapViewButtons.ts` (moved out of `mapView.spec.ts` for
+  reuse), `tools/harness/picturesSection.ts`, `tools/harness/SCREENS_FOLDER.ts`,
+  `tools/harness/runProjectChecks.ts`.
