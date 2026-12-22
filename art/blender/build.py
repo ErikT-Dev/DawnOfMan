@@ -1,0 +1,35 @@
+import os, sys
+
+ART_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(ART_DIR))
+for part in ("base.py", "pipeline.py", "tile_models.py"):
+    exec(open(os.path.join(ART_DIR, part), encoding="utf-8").read())
+
+MODELS_DIR = os.path.join(ROOT, "public", "models")
+PREVIEWS_DIR = os.path.join(ROOT, "harness", "screens", "models")
+GROUPS = {"tiles": (TILE_MODELS, TOP - CLIENT_TILE_TOP)}
+
+
+def groups_asked_for(asked):
+    if asked == "all":
+        return list(GROUPS)
+    if asked not in GROUPS:
+        raise SystemExit(f"Unknown group {asked!r}: give one of {', '.join(GROUPS)} or all.")
+    return [asked]
+
+
+def build_group(group):
+    builders, drop = GROUPS[group]
+    models = [build_model(name, build, drop) for name, build in builders.items()]
+    for model in models:
+        render_preview(model, models, PREVIEWS_DIR)
+    export_group(models, os.path.join(MODELS_DIR, f"{group}.glb"))
+    for model in models:
+        bpy.data.objects.remove(model)
+
+
+os.makedirs(MODELS_DIR, exist_ok=True)
+os.makedirs(PREVIEWS_DIR, exist_ok=True)
+set_up_preview_stage()
+for group in groups_asked_for(ARGS[0] if ARGS else "all"):
+    build_group(group)

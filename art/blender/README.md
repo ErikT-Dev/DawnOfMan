@@ -1,7 +1,32 @@
 # Blender scripts
 
-The scripts that drew the approved map design (`docs/design/map/`, decisions D6 to D9). They
-are the starting point for the game's 3D models; they do not export models yet.
+The scripts that drew the approved map design (`docs/design/map/`, decisions D6 to D9), and the
+pipeline that builds the game's 3D models from them.
+
+## The game's models
+
+`build.py` builds a group of models, or all of them, renders each model's preview to
+`harness/screens/models/<model>.png` and exports the group to `public/models/<group>.glb`, one
+node per model, named after it. Run it from anywhere:
+
+```bash
+B="C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
+"$B" -b --python-exit-code 1 -P art/blender/build.py -- tiles
+"$B" -b --python-exit-code 1 -P art/blender/build.py -- all
+```
+
+| Group | Script | Models |
+|---|---|---|
+| `tiles` | `tile_models.py` | `meadows-1` |
+
+`pipeline.py` does the rest for every group: it seeds each model's random numbers with its name
+(a rebuild gives the same file), joins the model's parts into one mesh, turns every colour into a
+vertex colour on one `palette` material and keeps the tribe-coloured parts on the `tribe`
+material (`tribe_material()`; the client gives it the tribe's colour), and exports without normals
+(the models are flat-shaded). Tiles are exported with the ground at the client's tile top (0.1).
+The `.glb` files are committed; `npm run models` checks them with the glTF Validator.
+
+## The design scripts
 
 Run a script with Blender 5.3 from the repository root. The arguments after `--` are the
 output image, `lying`, the script's own path, `all` and `full`:
