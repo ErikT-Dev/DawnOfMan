@@ -755,6 +755,7 @@ so it lists what A to C leave).
 | Fixer A | 19 | 219,683 | 83 | done |
 | Fixer B | 10 | 136,904 | 52 | done |
 | Fixer C | 14 | 147,836 | 64 | done |
+| Fixer D | 3 | 136,828 | 39 | done |
 
 ## Report
 
