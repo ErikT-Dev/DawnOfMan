@@ -4633,6 +4633,16 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      client message that reuses such an id is answered as the duplicate it is (`accepted`,
      nothing changes, MP-04), never written twice. Item 2 names choice time-outs. Options: a
      counter (needs the log length the room does not keep in memory). Easy to undo.
+     **Amended (phase 10, review finding R1, 2026-12-23):** a client could send an accepted
+     action with the id of a later time-out, and the time-out's insert then failed on the action
+     log's key and froze the room. Every id the room gives itself now starts with `server:`
+     (`server:time-out-<round>-<seat>`, `server:choice-time-out-<deadline>-<seat>`), and an
+     action from a browser whose id starts with `server:` is rejected with `malformed_message`
+     (RM8.3 amended), before and after the time-out alike; the duplicate answer above no longer
+     applies to these ids. Options: log time-outs under a seat no player has (the duplicate
+     lookup in memory and in storage would then disagree), or insert with conflict handling
+     (the client's action would still hold the time-out's place). Easy to undo before the
+     deploy (no saved room has a time-out yet).
   3. **The bank in the view (TL1.7, Q124.14).** Each tribe's `timeBankMs` in the view is the
      bank as it stood when the running clock started; the view's `clock` (`turn` or `choice`,
      seat, deadline, end of free time) and the message's `serverTime` let a client count it

@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { ACTION_ID_SCHEMA } from "./ACTION_ID_SCHEMA";
+import { CLIENT_ACTION_ID_SCHEMA } from "./CLIENT_ACTION_ID_SCHEMA";
 import { ATTACK_INTENT_ENTRIES } from "./ATTACK_INTENT_ENTRIES";
 import { BUILD_INTENT_ENTRIES } from "./BUILD_INTENT_ENTRIES";
 import type { ClientMessage } from "./ClientMessage";
@@ -36,7 +36,7 @@ const ENVELOPE_ENTRIES = {
 
 const ACTION_ENVELOPE_ENTRIES = {
   ...ENVELOPE_ENTRIES,
-  actionId: ACTION_ID_SCHEMA,
+  actionId: CLIENT_ACTION_ID_SCHEMA,
   stateVersion: v.pipe(v.number(), v.integer(), v.minValue(0)),
 };
 

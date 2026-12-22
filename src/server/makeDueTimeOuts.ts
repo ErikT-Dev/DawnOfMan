@@ -4,15 +4,18 @@ import { clockViewOf } from "../rules/clockViewOf";
 import type { GameState } from "../rules/GameState";
 import type { TimeOutAction } from "../rules/TimeOutAction";
 import { ACTION_ID_SCHEMA } from "../shared/ACTION_ID_SCHEMA";
+import { SERVER_ACTION_ID_PREFIX } from "../shared/SERVER_ACTION_ID_PREFIX";
 import type { ClockView } from "../shared/ClockView";
 import { acceptAction } from "./acceptAction";
 import type { RoomMatch } from "./RoomMatch";
 import type { RoomMessageOutcome } from "./RoomMessageOutcome";
 
 function timeOutIdOf(state: GameState, clock: ClockView): string {
-  return clock.kind === "turn"
-    ? `time-out-${String(state.round)}-${String(clock.seat)}`
-    : `choice-time-out-${String(clock.deadline)}-${String(clock.seat)}`;
+  const timeOut =
+    clock.kind === "turn"
+      ? `time-out-${String(state.round)}-${String(clock.seat)}`
+      : `choice-time-out-${String(clock.deadline)}-${String(clock.seat)}`;
+  return `${SERVER_ACTION_ID_PREFIX}${timeOut}`;
 }
 
 function nextDueTimeOut(room: RoomMatch, now: number): RoomMessageOutcome | null {

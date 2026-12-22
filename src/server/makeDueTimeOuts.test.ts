@@ -27,7 +27,7 @@ describe("makeDueTimeOuts", () => {
     const [timeOut, ...others] = makeDueTimeOuts(newRoom(), now);
     expect(others).toEqual([]);
     expect(timeOut?.accepted).toEqual({
-      actionId: "time-out-1-1",
+      actionId: "server:time-out-1-1",
       action: { type: "time_out", by: 1, receivedAt: now },
     });
     expect(timeOut?.room.state.turn).toBe(2);
@@ -41,8 +41,8 @@ describe("makeDueTimeOuts", () => {
   it("makes every time-out already due in order, each next turn starting at the last deadline", () => {
     const timeOuts = makeDueTimeOuts(newRoom(), STARTED_AT + 2 * FIRST_TURN_MS);
     expect(timeOuts.map(({ accepted }) => accepted?.actionId)).toEqual([
-      "time-out-1-1",
-      "time-out-1-2",
+      "server:time-out-1-1",
+      "server:time-out-1-2",
     ]);
     const last = timeOuts.at(-1)?.room.state;
     expect([last?.round, last?.turn, last?.turnClock.runningSince]).toEqual([
@@ -67,7 +67,7 @@ describe("makeDueTimeOuts", () => {
     const [timeOut, ...others] = makeDueTimeOuts(choiceWaiting, now);
     expect(others).toEqual([]);
     expect(timeOut?.accepted).toEqual({
-      actionId: `choice-time-out-${String(now)}-2`,
+      actionId: `server:choice-time-out-${String(now)}-2`,
       action: { type: "time_out", by: 2, receivedAt: now },
     });
     expect(timeOut?.room.state.waitingChoice).toBeNull();

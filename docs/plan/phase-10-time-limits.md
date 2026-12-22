@@ -160,6 +160,16 @@ Written by the helpers.
 - Item 5.2 (protected, WF-04): `playwright.config.ts` starts a second local server for the time
   browser test (`e2e/SCALED_CLOCK_SERVER.ts`: port 8789, `CLOCK_SCALE` 0.05, its own state
   folder) beside the main one, so the other browser tests keep real clocks. No check weakened.
+- Q125.2 amended (review finding R1): the room's own action ids start with `server:`
+  (`server:time-out-<round>-<seat>`, `server:choice-time-out-<deadline>-<seat>`), and a
+  browser's action whose id starts with `server:` is rejected with `malformed_message` (RM8.3
+  amended in the spec), so no player can take a time-out's place in the action log and freeze
+  the room. Options: log time-outs under a seat no player has, or insert with conflict
+  handling. Shows up in the protocol (a rejection) and in replays (the ids).
+- Review finding F1 (protected, WF-04): `tools/simulator/simulateMatch.test.ts` gains a case
+  that plays seed 57 (3 players, every part unlocked, 200 steps) through an attack waiting for
+  its escape, so the normal check catches the saved state that lost the attack's time. No check
+  weakened.
 
 ## Waiting for the owner
 
@@ -398,6 +408,7 @@ Finisher (2026-12-22). Not green: two findings stay.
 - Local note: clearing `.wrangler/state` also removes the local D1 tables; run `npm run db:migrate:local` after it, or every browser test stays on the lobby until its 3 minute time-out.
 
 **F1** `saved-state-loads` broken, seed 57, 3 players, start `everything_unlocked`, after step 167 (an attack that waits for an escape). Reproduce with `simulateMatch({ seed: 57, players: 3, start: "everything_unlocked", maxSteps: 200, maxRounds: Infinity, acceptedActions: Infinity, hostileShare: 0.2, longestThinkMs: 5000, shouldCheckInvariants: true })` (under 1 s). Cause: `game.attackAwaitingEscape.attack.receivedAt` is in the room's state but not in the saved row: `ATTACK_AWAITING_ESCAPE_SCHEMA` in `src/server/SAVED_ROOM_STATE_SCHEMA.ts` builds `attack` from `ATTACK_INTENT_ENTRIES` plus `by`, and `receivedAt` (added to every action in this phase) is missing, so a room restored while an attack waits for its escape loses it. Only the phase-end run (40 matches per player count) reaches this seed; the normal check plays 10.
+Fixed (fixer A): the engine keeps only the attack's own fields (`AttackAction`, no `receivedAt`) while it waits for the escape (`src/rules/resolveAttack.ts`), so the state holds exactly what its type and the saved schema name; nothing reads the time from it. `simulateMatch.test.ts` plays seed 57 in the normal check.
 
 **F2** `e2e/mapView.spec.ts:76` fails at all three sizes, locally and on GitHub: "the whole island again" (line 33, the canvas picture after "Show the whole island" is not equal to the first one). Every other step of the test passes. Likely cause: `steadyMapPicture` screenshots the whole `canvas` element, and the new top bar (turn time, free time, bank) or the tribe lines are drawn over it with text that changes every second, so a picture that is steady for 250 ms differs from one taken seconds earlier. A fixer should check this against the picture and mask or crop those parts in the helper, not loosen the assertion.
 
@@ -406,6 +417,7 @@ Finisher (2026-12-22). Not green: two findings stay.
 Verdict: ready after fixes. The engine matches TL1.1 to TL1.7, TL2.1, TL2.2, TL3.1 to TL3.3 and TL4.1; every Builds item is there; every protected change is listed. The reviewer checked four points the builders raised and found them sound: the `createStateFromGiven.test.ts` bank change (825,000 to 800,000) is a change of meaning from Q126.1, still exact; the choice scenarios' `then` values are unchanged from master and tell right from wrong; the session pace (1 to 47 s, mean 24 s) comes from the budget's 2 hours and 300 actions; save version 8 with `clockScale` is fine because version 8 was never deployed (AR-09).
 
 **R1 (blocker)** A player can freeze a room by sending an accepted action whose id is the one the room will give a later time-out (`time-out-<round>-<seat>`, `choice-time-out-<deadline>-<seat>`). `action_log` has `PRIMARY KEY (seat, action_id)` and the insert has no conflict handling (`src/server/createRoomTables.ts:19`, `src/server/saveAcceptedAction.ts:13-19`); client ids accept any non-empty string (`src/shared/ACTION_ID_SCHEMA.ts`). The time-out insert then throws in `keep()` before memory is updated, and since `makeDueTimeOuts` (`src/server/makeDueTimeOuts.ts:12-16`) runs first in every message and every alarm, the room never moves again. Breaks MP-01, MP-03, MP-10. Fix: put server ids where no client id can reach them (refuse a reserved prefix in the client message schema as malformed, or log time-outs under a key clients cannot use); hostile-client tests in both orders; record as an amendment to Q125.2.
+Fixed (fixer A): server ids start with `server:` (`src/shared/SERVER_ACTION_ID_PREFIX.ts`, `makeDueTimeOuts.ts`), and the client message schema refuses such ids as `malformed_message` (`CLIENT_ACTION_ID_SCHEMA.ts`); RM8.3 amended in a `HARNESS:` commit, Q125.2 amended, line under For the owner's approval. Tests: `RoomAlarm.test.ts` (the id sent before the time-out is rejected and the time-out is logged; sent after it, rejected, and the next player's turn goes on), `parseClientMessage.test.ts`.
 
 **R2** `e2e/SCALED_CLOCK_SERVER.ts` holds the second browser-test server's command (scale, port, persist folder, migrate then `wrangler dev`) that the protected `playwright.config.ts` reads, but it is not in `kit.json` `protectedPaths` (WF-04, WF-20). Fix: add it to `protectedPaths` (a protected change, listed for the owner), or move the command into `playwright.config.ts`.
 
@@ -414,6 +426,7 @@ Verdict: ready after fixes. The engine matches TL1.1 to TL1.7, TL2.1, TL2.2, TL3
 **R4 (for the owner, no fix now)** During a choice the top bar shows "Paused" (`src/client/TurnClock.tsx:19`) instead of the stopped turn's time left, which UI2.3 names. On the record as Q129.1; raised with the owner at approval.
 
 **R5** The replay's `setup` is typed `unknown` (`src/server/MatchReplay.ts:6`). Fix: type it as `MatchSetup` and parse it with `MATCH_SETUP_SCHEMA` in `readMatchReplay` (TS-07).
+Fixed (fixer A): `MatchReplay.setup` is `MatchSetup`, parsed with `MATCH_SETUP_SCHEMA`.
 
 **R6 (report note, no fix)** `awake-seconds-per-action` 9.47 of 10 is a property of the estimate: about 9.1 s per wake times wakes per action, so a few more rejected bot steps or counting connects and closes would cross 10. The releaser says this in the report; phase 15's live check decides.
 

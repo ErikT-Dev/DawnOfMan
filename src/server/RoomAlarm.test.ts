@@ -79,6 +79,19 @@ async function alarmOf(name: string): Promise<number | null> {
   );
 }
 
+function accountOfSeat(seat: number): AccountId {
+  const player = startRoomMatch(PLAYERS, SEED, 0).room.players.find((each) => each.seat === seat);
+  return player?.account ?? ANN;
+}
+
+function lastStateVersionOf(listener: Listener): number {
+  const VIEW_SCHEMA = v.object({ view: v.object({ stateVersion: v.number() }) });
+  const views = listener.received.filter((message) => v.is(VIEW_SCHEMA, message));
+  return v.parse(VIEW_SCHEMA, views.at(-1)).view.stateVersion;
+}
+
+const MALFORMED = { type: "rejected", reason: "malformed_message" };
+
 describe("Room alarm", () => {
   it("sets its alarm at the running turn's deadline and moves it when the turn ends", async () => {
     const seats = await env.ROOMS.getByName("alarm-moves").startMatch(PLAYERS);
@@ -117,7 +130,7 @@ describe("Room alarm", () => {
     await expect.poll(() => bob.received.at(-1)).toMatchObject(nextTurn);
     const replay = await env.ROOMS.getByName("alarm-ends-turn").replay();
     expect(JSON.parse(replay ?? "null")).toMatchObject({
-      actionLog: [{ actionId: "time-out-1-1", action: { type: "time_out", by: 1 } }],
+      actionLog: [{ actionId: "server:time-out-1-1", action: { type: "time_out", by: 1 } }],
     });
   });
 
@@ -166,5 +179,51 @@ describe("Room alarm", () => {
 
     expect(alarmWhilePlaying).not.toBeNull();
     expect(await alarmOf("alarm-match-over")).toBeNull();
+  });
+
+  it("rejects a time-out's action id sent before the time-out, then logs the time-out and goes on", async () => {
+    await env.ROOMS.getByName("alarm-id-before").startMatch(PLAYERS);
+    await replaceSavedMatch("alarm-id-before", {
+      startedAt: Date.now(),
+      isOver: false,
+      losesAlarm: false,
+    });
+    const first = await listenAs("alarm-id-before", accountOfSeat(1));
+    await expect.poll(() => first.received.length).toBe(1);
+
+    first.send({ type: "end_turn", actionId: "server:time-out-1-1", stateVersion: 1 });
+    await expect.poll(() => first.received[1]).toMatchObject(MALFORMED);
+    await replaceSavedMatch("alarm-id-before", {
+      startedAt: startTimeWithFirstDeadlinePassed(),
+      isOver: false,
+      losesAlarm: false,
+    });
+    await runDurableObjectAlarm(env.ROOMS.getByName("alarm-id-before"));
+
+    const replay = await env.ROOMS.getByName("alarm-id-before").replay();
+    expect(JSON.parse(replay ?? "null")).toMatchObject({
+      actionLog: [{ actionId: "server:time-out-1-1", action: { type: "time_out", by: 1 } }],
+    });
+  });
+
+  it("rejects a time-out's action id sent after the time-out and lets the next turn go on", async () => {
+    await env.ROOMS.getByName("alarm-id-after").startMatch(PLAYERS);
+    const first = await listenAs("alarm-id-after", accountOfSeat(1));
+    const second = await listenAs("alarm-id-after", accountOfSeat(2));
+    await replaceSavedMatch("alarm-id-after", {
+      startedAt: startTimeWithFirstDeadlinePassed(),
+      isOver: false,
+      losesAlarm: false,
+    });
+    await runDurableObjectAlarm(env.ROOMS.getByName("alarm-id-after"));
+    await expect.poll(() => second.received.at(-1)).toMatchObject({ view: { turn: 2 } });
+
+    first.send({ type: "end_turn", actionId: "server:time-out-1-1", stateVersion: 1 });
+    await expect.poll(() => first.received.at(-1)).toMatchObject(MALFORMED);
+    second.send({ type: "end_turn", actionId: "b1", stateVersion: lastStateVersionOf(second) });
+
+    await expect
+      .poll(() => second.received.at(-1))
+      .toMatchObject({ type: "view", view: { round: 2, turn: 1 } });
   });
 });
