@@ -515,6 +515,7 @@ harness, and can go at any point before 4.2).
 | Phase reviewer | 11 | 161,393 | 36 | done |
 | Fixer R1, R7 | 13 | 119,155 | 43 | done |
 | Fixer R2 to R6, R8 | 20 | 117,458 | 41 | done |
+| Releaser | 14 | 75,697 | 14 | done |
 
 ## Report
 
