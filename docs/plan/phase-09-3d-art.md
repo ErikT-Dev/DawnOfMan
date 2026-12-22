@@ -1,6 +1,6 @@
 # Phase 09: 3D art
 
-Status: approved
+Status: in progress
 
 ## Goal
 
@@ -55,13 +55,146 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 Written by the helpers.
 
+- Q112.1 (**hard to undo**): the engine records the hex a domestication is made on, the tribe view
+  carries it, and the map shows the tribe's pen or field there (D9); ST6.1 and UI2.2 say so.
+  Options: the pen and field only in the panels; beside the tribe's first settlement. Unfinished
+  matches saved before the deploy close on load (save version 6 to 7) and the protocol goes from
+  8 to 9. Shows up on the map after a domestication.
+- Q112.2: the `.glb` models are built by the Blender scripts and committed in `public/models/`;
+  GitHub and the deploy do not run Blender. Option: build them in CI. Shows up in the repository.
+- Q112.3: each piece is modelled once and its `tribe` material takes the tribe's colour from the
+  design tokens. Option: one model per colour. Shows up on every unit, settlement and pennant.
+- Q112.4: the glTF Validator (`gltf-validator`, dev dependency) checks every model in a new step
+  of `npm run check` (protected change to the `check` script). Option: check only in the Blender
+  scripts. Shows up in the check.
+- Q112.5: the models load with Three.js's own `GLTFLoader`, no new library, no compression unless
+  the `game-assets` budget needs it. Option: drei; Draco. Shows up in the download.
+- Q112.6: a project check in `tools/harness/` (protected) measures `game-assets`. Shows up in the
+  harness report's budgets.
+- Q112.7: three variants per land type, two for the Sea, picked by a stable hash of the hex, so
+  every player sees the same island. Shows up on the map.
+- Q112.8: the sandy shore is drawn only along edges facing a face-up Sea hex or the outside of
+  the island, not face-down hexes. Shows up on the coast.
+- Q112.9: two rings of Sea tiles around the island are scenery, not clickable. Shows up around
+  the island.
+- Q112.10: the water moves at most 30 frames a second, not at all under reduced motion or in a
+  hidden page; browser screenshots use reduced motion. Shows up on the Sea.
+- Q112.11: the hex boards and badges are drawn over the models. Shows up on every board.
+- Q112.12: model previews go to `harness/screens/models/` beside the island screenshots. Shows
+  up in the harness report.
+
 ## Waiting for the owner
 
-Written by the starter.
+Nothing: the phase needs no secret, account or setting from the owner. Blender 5.3 is installed
+on this machine (checked 2026-12-22: `"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
+--version` prints `Blender 5.3.0`); GitHub's check and the deploy do not need it (Q112.2).
 
 ## Progress
 
-Written by the starter.
+Written by the starter (2026-12-22). Weekly usage at start: 22% (2x usage promotion active during
+this phase; the end figure's change is doubled for the statistics, noted in the statistics row).
+
+For every builder: read Q112 (`open-questions.md`) first; it settles the domestication's hex, the
+model files, the tribe colours, the validator, the loader, the `game-assets` measure, the
+variants, the coast, the sea ring, the water animation, the boards over the models and the
+previews. The look is decided by D3 and D6 to D9 (`decisions.md`) and drawn in
+`docs/design/map/` (`island.jpg`, `terrains.jpg`, `units.jpg`, `settlements.jpg`); look at only
+the picture your item needs. The approved design was drawn by the scripts in `art/blender/`
+(`README.md` there): reuse their shapes and colours (`base.py`: tiles, props, `mat`, `link`,
+`prism`, `blob`, `tree`, `rock`, `bush`; `terrain_lib.py`: water, Mountain Belt; `terrain_new.py`:
+Jungle, Wetlands, Shrublands, Tundra; `island_base.py`: large tiles, `scatter`, `clear_front`;
+`units_lib.py`: `figure`, `piece`; `settlements.py`: tents, huts, longhouse, fire, palisade,
+stone wall, menhir, totem, pennant) rather than drawing anew. Run Blender as
+`"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --python-exit-code 1 -P <script>
+-- <args>` from the repository root, output to the scratchpad unless it is a committed file, and
+look at a preview only for the model you are working on. Blender's Z-up becomes glTF's Y-up on
+export. The client's hexes are pointy-topped with circumradius 1 (`src/client/hexCentre.ts`:
+width sqrt(3), row height 1.5), the same as `R = 1.0` with corners at 30 + 60·i degrees in
+`base.py`; model every tile at that size, centred on the origin, its top at the height the
+client's boards expect (`HexTile.tsx` `TILE_TOP`, `HexBoardWithBadges.tsx`). Existing client code
+to extend, not duplicate: `map/GameMap.tsx` (an orthographic R3F `Canvas`, `frameloop="demand"`,
+lazy-loaded), `map/HexTile.tsx`, `map/UnitMarker.tsx`, `map/SettlementMarker.tsx`,
+`map/HexBoardWithBadges.tsx` (large and small boards, D6), `map/FitScene.tsx`, `map/HexRing.tsx`,
+`map/EventSpotOutline.tsx`, `map/ExhaustionCounterMarker.tsx`, `hexColourToken`, `landColourToken`,
+`playerColourToken`, `readDesignToken`, `hexNeighbours`, `faceUpNeighbours`,
+`faceDownNeighbours`. The map is a canvas (`role="img"`): tests read it through the panels and
+"Boards on the map", never pixels; the jsdom tests use `StubGameMap` (`src/client/testing/`), so
+the models load only in the browser tests. No rule is new; the screens scenarios of 08 and every
+browser test must keep passing: each builder runs the spec files of the screens it changes
+locally (`npx playwright test e2e/<file> --workers=2`, after CF-06's check of port 8787), and item
+6 retakes the screenshots. Python scripts follow the project's rules where they apply: no
+comments, descriptive names, small functions. Budgets: `game-assets` (8 MB, measured from this
+phase) and the client code budgets in `.size-limit.js` (the loader is code; the models are not).
+Order: 1.1, 1.2, 2.1, 2.2, 3, 4.1, 4.2, 5, 6 (4.1 touches only the engine, the view and the
+harness, and can go at any point before 4.2).
+
+- [ ] **1.1 The Blender pipeline** (large). One command-line entry, `art/blender/build.py`, that
+  builds a named group of models (or all), renders each model's preview PNG to
+  `harness/screens/models/` (Q112.12) and exports `.glb` files to `public/models/` (Q112.2),
+  grouped by kind (`tiles.glb`, `units.glb`, `settlements.glb`, each model a named node), with
+  the tribe-coloured parts on one material named `tribe` (Q112.3). Prove it end to end with one
+  tile (Meadows, first variant). Add the glTF Validator step to `npm run check` (Q112.4: a pinned
+  `gltf-validator` dev dependency, recorded in `open-questions.md` as WF-09 asks; the `check`
+  script names the new step as `npm run <step>`, WF-20; its script under `tools/check/` or
+  similar is protected, `kit.json` `protectedPaths`), and the `game-assets` measurement
+  (Q112.6: `tools/harness/runProjectChecks.ts` and `readCheckMeasurements.ts` show how a project
+  check reports a measurement; `createHarnessSetup.ts` lists budgets checked elsewhere). Each
+  protected change gets its line under **For the owner's approval**. Update `art/blender/README.md`
+  (the scripts now export) and `docs/stack.md` only if a fact there changes.
+- [ ] **1.2 The client loads the models** (large). A loader for `public/models/*.glb` with
+  Three.js's `GLTFLoader` (Q112.5), loaded once and shared by every hex (clone or instance; keep
+  draw calls low for 84 tiles), with the cylinder of `HexTile.tsx` kept for any land type whose
+  model does not exist yet, so the map works between items. Match the previews' colours (check
+  the renderer's colour space and tone mapping against the Blender preview). Recolour the
+  `tribe` material from `playerColourToken` (Q112.3). The boards and badges draw over the models
+  (Q112.11: draw them after the models without depth test, or by render order). Clicks on a model
+  still choose its hex. Show the Meadows tile from 1.1 on the map.
+- [ ] **2.1 The land tiles** (large; split into 2.1a and 2.1b if it passes three commits). D3,
+  D7: Forest, Jungle, Meadows, Shrublands, Wetlands, Highlands, Taiga, Tundra, Mountain Belt and
+  Sea, three variants per land type and two for the Sea (Q112.7: the client picks a variant by a
+  stable hash of the hex key), in the "earthy, warm" style of `terrains.jpg`; props keep the
+  board's place at the front of the tile low (D6, Q112.11), and Mountain Belt and Sea carry no
+  board. Exit criterion: at whole-map zoom every land type can be told from the others.
+- [ ] **2.2 The coast, the ring of sea and the face-down hexes** (large). The sandy shore and
+  shallow water as edge pieces the client lays on each land tile's edges facing a face-up Sea hex
+  or the outside of the island, never a face-down hex (Q112.8); two rings of Sea tiles around the
+  island as scenery, not clickable, not in "Boards on the map", with "Show the whole island"
+  still framing the island (Q112.9, `FitScene.tsx`, `WHOLE_ISLAND_CAMERA.ts`); a face-down tile
+  model (the back of a tile) that draws the island's outline.
+- [ ] **3 Units** (large). D8: [Human] (one figure with a basket of food), [Warrior] (two men,
+  stone club and stone axe), [Leader] (three figures: the Leader with a feather headdress and a
+  flint-tipped spear with ties in the tribe's colour, a man with a club, an unarmed man), no
+  bases, tribe-coloured parts on the `tribe` material; each also seated on stones for a tapped
+  unit. The view already has what the client needs (`UnitView.kind`, `isTapped`). Replace
+  `UnitMarker.tsx`'s cone with the models; a unit and a settlement or domestication on the same
+  hex stand apart, behind the small board.
+- [ ] **4.1 The domestication's hex** (large; **hard to undo**, Q112.1). First a `HARNESS:`
+  commit: ST6.1 (`harness/spec/settlements.md`) says the domestication stays on the hex it was
+  made on, UI2.2 (`harness/spec/screens.md`) says the map shows the tribe's pen or field there,
+  with a scenario that a domestication's hex is in every player's view (extend the domestication
+  scenarios in `harness/scenarios/settlements.yaml`; mind RB-01). Then the engine:
+  `Tribe.domesticated` records kind and hex (`src/rules/domesticate.ts` stores the intent's `at`;
+  its users: `changeLearningsOf`, `endPointsOf`, `hasBothDomestications`, `influenceCountOf`,
+  `lastingLearningsOf`, `tribeViewOf`), `TribeView.domesticated` carries it, `PROTOCOL_VERSION`
+  8 to 9 (AR-10), `SAVE_SCHEMA_VERSION` 6 to 7 (AR-09, `src/server/`; old rooms close on load),
+  and the client's panels that list domestications keep working. The hex's board counts as
+  occupied (small, D6) in `hexBoardsOf`.
+- [ ] **4.2 Settlements and domestication models** (large). D9: the camp (two tents, a fire, a
+  drying rack, a pennant), the village (five huts, a totem, a palisade), the city (a longhouse,
+  huts, standing stones, a stone wall, two pennants), the pen (a fence with animals) and the field
+  of grain, pennants and decorations on the `tribe` material. Replace `SettlementMarker.tsx`'s
+  cones; add the pen and field on the hexes from 4.1. Keep the settlement outline (`HexRing`).
+- [ ] **5 Water animation, reduced motion and readable boards** (large). The Sea tiles and the
+  shallow water move gently (Q112.10): `frameloop="demand"` with frames asked at most 30 times a
+  second while water is on screen, none under `prefers-reduced-motion: reduce` or while the page
+  is hidden; browser screenshots with reduced motion (set per test or in `playwright.config.ts`,
+  protected). Check every hex board stays readable over the models at whole-map zoom and close
+  zoom at 1280×720, 1920×1080 and 2560×1440 (exit criterion); fix any board a model hides.
+- [ ] **6 Previews and island screenshots in the report** (small). Every model's preview in
+  `harness/screens/models/`, and screenshots of the island at whole-map and close zoom at the
+  three sizes (`checkScreen` in the browser tests), shown in the harness report; retake the
+  screenshots of every browser test the models changed (`npx playwright test --workers=2`
+  locally). Check that a match opens within the `game-assets` budget (the measure of 1.1).
 
 ## Report
 

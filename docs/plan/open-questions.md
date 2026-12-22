@@ -4095,3 +4095,68 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `harness/spec/screens.md` (UI2.1, UI2.6), `docs/plan/phase-08-game-screen-and-icons.md`
   (Covers, Known gaps, For the owner's approval), `docs/plan/phase-13-saved-games-and-leaving.md`
   (Builds 5).
+
+## Q112. Phase 09's open points: the art pipeline, the models in the client, and the domestication's hex
+
+- **From:** the starter of phase 09 (2026-12-22), reading the phase file, D3 and D6 to D9,
+  UI2.1, UI2.2, ST6, `docs/stack.md` "Art pipeline" and the client's map code.
+- **Questions and solutions:**
+  1. **Where a domestication stands** (D9, ST6.1, UI2.2; **hard to undo**). D9 draws a pen with
+     animals and a field of grain on the map, but the engine keeps only which domestications a
+     tribe has (`Tribe.domesticated`), not their hex, so the client cannot place them. Solution:
+     the engine records the hex the domestication was made on (the intent's `at`), the tribe view
+     carries it (`domesticated` becomes a list of kind and hex), and the map shows the tribe's
+     pen or field on that hex, in the tribe's colour; the hex's board then counts as occupied
+     (small, at the front edge, D6). The spec gets it first: ST6.1 says the domestication stays
+     on the hex it was made on, UI2.2 says the map shows it there. A domestication's hex is shown
+     to every player, like settlements and units (`tribeViewOf` filters neither). Options: show
+     the pen and field only in the panels (D9 not built on the map); place them beside the
+     tribe's first settlement (a place the rules do not give). Hard to undo: the saved state
+     changes (`SAVE_SCHEMA_VERSION` 6 to 7, so unfinished matches saved before the deploy close
+     on load, AR-09, allowed before version 1) and the view changes (`PROTOCOL_VERSION` 8 to 9,
+     AR-10).
+  2. **Model files.** The Blender scripts export the models as `.glb` into `public/models/`, a
+     few files grouped by kind (tiles, units, settlements), and the `.glb` files are committed:
+     GitHub's check and the deploy do not run Blender. The scripts can rebuild every file from
+     the repository. Option: build them in CI (Blender on every runner, minutes per run). Easy to
+     undo.
+  3. **Tribe colours.** Each piece is modelled once, with its tribe-coloured parts on a material
+     named `tribe`; the client sets that material's colour from `playerColourToken` (the design
+     tokens), so the colours stay in one place and the download holds one model per piece, not
+     four. Option: one exported model per colour. Easy to undo.
+  4. **Checking the models** (`docs/stack.md` "Tooling"). The Khronos glTF Validator, the npm
+     package `gltf-validator` as a pinned dev dependency (at least 14 days old, not in the client
+     bundle), runs over every `.glb` in `public/models/` in a new step of `npm run check`
+     (protected change to the `check` script, WF-04, WF-20). Option: run it only in the Blender
+     scripts (a model edited by hand would go unchecked). Easy to undo.
+  5. **Loading.** The client loads the `.glb` files with Three.js's own `GLTFLoader`
+     (`three/examples/jsm`), with no new library (drei would be a dependency, WF-09), and without
+     Draco or meshopt compression, which would need a decoder; compression is added only if the
+     `game-assets` budget needs it. Easy to undo.
+  6. **Measuring `game-assets`.** A project check in `tools/harness/` (protected, WF-04) sums the
+     files the game screen loads (the `.glb` files, textures and icons, as the budget names them) from the built
+     client and reports the `game-assets` measurement in megabytes. Easy to undo.
+  7. **Variants.** Three variants of each land type, two of the Sea, one face-down tile. A hex's
+     variant is picked by a stable hash of its key, so every player and every visit sees the same
+     island. Easy to undo.
+  8. **The coast** (D7). A land tile gets a sandy shore and shallow water along each edge that
+     faces a face-up Sea hex or the outside of the island, as separate edge pieces laid by the
+     client; an edge facing a face-down hex has none, since the player does not know what lies
+     there (nothing hidden is drawn, MP-02). Easy to undo.
+  9. **The ring of sea.** Two rings of Sea tiles around the island are scenery: not hexes of the
+     map, not clickable, outside the boards list; "Show the whole island" still frames the
+     island. Easy to undo.
+  10. **Water animation and reduced motion** (FE-06). The Sea and the shallow water move gently;
+      the map keeps its `frameloop="demand"` and asks for frames at most 30 times a second while
+      water shows, and draws no animation frames under `prefers-reduced-motion: reduce` or while
+      the page is hidden. Browser screenshots are taken with reduced motion, so they stay the
+      same from run to run. Easy to undo.
+  11. **Boards stay readable** (D6, UI2.2). The hex boards and badges are drawn after the models
+      and over them, so no tree, peak or figure hides a board; the models leave the board's
+      place at the front of the tile low. Easy to undo.
+  12. **Previews.** Each model's preview render goes to `harness/screens/models/`, the report's
+      folder (a generated path), with the island screenshots at whole-map and close zoom at the
+      three sizes from the browser tests. Easy to undo.
+- **Where:** `docs/plan/phase-09-3d-art.md` (For the owner's approval, Progress items 1 to 6);
+  the spec text of point 1 in `harness/spec/settlements.md` (ST6.1) and `harness/spec/screens.md`
+  (UI2.2), written by item 4.1.
