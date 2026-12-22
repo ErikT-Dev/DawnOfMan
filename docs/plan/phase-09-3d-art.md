@@ -487,6 +487,7 @@ harness, and can go at any point before 4.2).
 | Builder 6 | 17 | 148,193 | 68 | done |
 | Finisher | 22 | 82,732 | 21 | done |
 | Phase reviewer | 11 | 161,393 | 36 | done |
+| Fixer R1, R7 | 13 | 119,155 | 43 | done |
 
 ## Report
 
