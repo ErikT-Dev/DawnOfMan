@@ -1,1 +1,1 @@
-export type GameWindow = "discoveries" | "traditions";
+export type GameWindow = "discoveries" | "traditions" | "menu";

@@ -171,6 +171,15 @@ Written by the helpers.
   in three groups, each line with its source written out below it (the design has it as a
   tooltip), same-gain foraging lines joined. Options: an own-only panel with other boards in a
   window; the design's exact row order. Shows up in the right panel of the game screen.
+- Q103: Discoveries, Traditions and the game menu are windows over the dimmed game screen,
+  closed by Close or Escape, keeping focus inside; the notices show in the open window. The
+  player's own cards, Discover and Mastering move from the right panel into Discoveries (other
+  boards keep their cards and Steal; abilities stay in the panel); each tech shows its
+  placeholder picture, built from `docs/rulebook/art/` as hashed static files and loaded only
+  with the window. A "Menu" button in the top bar opens the game menu with a Rules link to
+  `/rules/` (the design's second Rules link beside it is left out). Options: windows without the
+  dimmed layer; abilities in the window; the pictures copied into `public/`. Shows up on the
+  game screen.
 
 ## Waiting for the owner
 
@@ -399,7 +408,7 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   Discoveries window, the panel then keeps the board actions. `GameIcon` markup now has no
   whitespace between tags, so an icon adds no text to a row. Browser test checked locally:
   `tribeBoards.spec.ts` (3 sizes). `npm run check` took 4.96 of its 5 minutes.
-- [ ] **6 The Discoveries and Traditions windows and the game menu** (large). Covers UI2.8,
+- [x] **6 The Discoveries and Traditions windows and the game menu** (large). Covers UI2.8,
   UI2.10 (the rules only), Q94.7. Discoveries: the card row, the cards held with their techs,
   the complete cards, with the placeholder pictures of `docs/rulebook/art/` (D2) served as
   static files and loaded only when the window opens (they count toward `game-assets`, 09).
@@ -409,6 +418,24 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   `/rules/`, item 9; until then the link may point there already), laid out so 12's chat and
   13's close vote and leaving join it without moving the rest. Windows close by button and
   Escape, and keep focus inside while open (FE-06).
+  Done (2026-12-22), Q103; nothing differed from the phase file. The windows are `GameDialog`s
+  (role `dialog`, named "Discoveries", "Traditions", "Game menu") over a dimmed layer inside
+  `.hud`, one at a time (`useGameWindow`, `OpenGameWindow`); Close or Escape closes, Tab stays
+  inside (`useDialogFocus`), focus returns to the opener. The player's own Cards held, Discover
+  techs, Mastering and Complete cards moved from the right panel into Discoveries (other
+  boards keep theirs with Steal; abilities and board actions stay in the panel). Each tech in
+  the window has its picture (`CardPicture`, role `img` named by the tech) from
+  `docs/rulebook/art/` through `import.meta.glob` (hashed files in `dist/client/assets`, not
+  in the initial download: 113.9 KB). "Menu" sits in the top bar's `.clock` slot; the menu is a
+  list "Game menu" with the link "Rules" to `/rules/`. For later items: while a window is open
+  the notices and rejection (`GameMessages`) show inside it, not in the right panel. Browser
+  helpers: `e2e/discoveriesWindow.ts`, `e2e/closeGameWindow.ts` (`endTurn` and `useAnAbility`
+  close the window first, since the dimmed layer blocks clicks on the rest); item 8 adds a
+  window to the click-target test through these. Fixed in passing: `useAnAbility` read the
+  Food row with `innerText`, which 4.3's upper-case labels broke; it reads `textContent` now.
+  Checked locally: `traditions.spec.ts` and `discoveryCards.spec.ts` at all three sizes. 9's
+  rules page fills the `/rules/` link; the lobby's link is item 7's. `npm run check` took 4.74 of
+  its 5 minutes.
 - [ ] **7 The lobby, the waiting room, the end-of-match screen and the too-small message**
   (large). Covers UI3.1 (these screens in the game's look), UI1.2. Designed by Claude in the
   game's tokens and font (D12); nothing a screen does changes. Scenarios

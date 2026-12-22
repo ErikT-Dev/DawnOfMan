@@ -193,6 +193,7 @@ describe("GameScreen abilities, payments and later choices", () => {
       ...viewWithTribes({ cards: [{ card: 16, discovered: [], mastered: [], chosen: {} }] }),
       gatheringOptions: ["Berry Eating", "Root Eating"],
     });
+    openDiscoveries();
     const discover = screen.getByRole("group", { name: "Discover techs" });
     fireEvent.click(within(discover).getByRole("checkbox", { name: "Gathering" }));
     fireEvent.click(within(discover).getByRole("checkbox", { name: "Container" }));
@@ -217,6 +218,7 @@ describe("GameScreen abilities, payments and later choices", () => {
     const rooms = openWithView(
       viewWithTribes({ cards: [{ card: 16, discovered: [], mastered: [], chosen: {} }] }),
     );
+    openDiscoveries();
     fireEvent.click(screen.getByRole("checkbox", { name: "Gathering" }));
     expect(screen.queryByRole("combobox", { name: "Choice for Gathering" })).toBeNull();
     fireEvent.click(screen.getByRole("checkbox", { name: "Container" }));

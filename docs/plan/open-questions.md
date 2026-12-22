@@ -3745,3 +3745,40 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `lastingLearningLine.ts`, `learningSourceText.ts`, `techListText.ts`, `LearningGroup.ts`,
   `LearningLine.ts`, `StatsPanel.module.css`, `icons/gameIconMarkup.ts`,
   `GameScreenStats.test.tsx`).
+
+## Q103. The Discoveries and Traditions windows and the game menu (phase 08, item 6)
+
+- **From:** the builder of phase 08 item 6 (2026-12-22), carrying out UI2.8, UI2.10 (the rules)
+  and Q94.7.
+- **Questions and solutions:**
+  1. **What a window is.** Discoveries, Traditions and the game menu are windows over the whole
+     game screen, as in the design: a dimmed layer, a titled box ("Discoveries", "Traditions",
+     "Game menu") with a Close button, closed also by Escape; while one is open, Tab keeps focus
+     inside it, and on closing focus goes back to the button that opened it (FE-06). One is open
+     at a time. The connection and pending notices and a rejection, which sit in the right panel,
+     show inside the open window instead, so a rejected action in a window is seen and dismissed
+     there. Option: windows that leave the rest of the screen usable (no dimmed layer), which the
+     design does not show. Easy to undo: `GameDialog`, `useDialogFocus`.
+  2. **What moves into Discoveries.** The card row with Take card and its give-up choice, the
+     player's own Cards held with their techs, Discover techs, Mastering, and Complete cards
+     leave the right panel for the Discoveries window. Another tribe's board keeps its Cards held
+     (with Steal card) and Complete cards, since stealing is chosen from that board. The
+     abilities and the board actions stay in the right panel (they are not about cards in the
+     spec's UI2.8). Option: the abilities in the window too. Easy to undo.
+  3. **The card pictures (Q94.7, D2).** Each tech in the Discoveries window shows its picture
+     from `docs/rulebook/art/c<card>.jpg` (three techs stacked in one file, as the rulebook page
+     reads them), named by the tech for screen readers. The client build takes the files from
+     that folder through Vite (`import.meta.glob`, `?url`) and emits them as static files with
+     hashed names; nothing is copied into the repository, the initial download carries only
+     their names, and a picture loads only when the window that shows it opens. Other tribes'
+     boards show no pictures. Option: copy the folder into `public/` (a second copy in git).
+     Easy to undo: `cardPictureUrl`, `CardPicture`.
+  4. **The game menu.** A "Menu" button at the right of the top bar (in the slot phase 10's time
+     shares) opens the "Game menu" window: a list holding one link, "Rules", to `/rules/` in a
+     new tab (item 9 makes the page). Phases 12 and 13 add the chat, the close vote and leaving
+     as more items of that list. The design also has a separate Rules link beside the menu; it is
+     left out, since UI2.10 puts the rules in the menu. Option: both. Easy to undo.
+- **Where:** `src/client/` (`GameDialog.tsx`, `GameDialog.module.css`, `useDialogFocus.ts`,
+  `DiscoveriesWindow.tsx`, `TraditionsWindow.tsx`, `GameMenu.tsx`, `OpenGameWindow.tsx`,
+  `useGameWindow.ts`, `GameMessages.tsx`, `CardPicture.tsx`, `cardPictureUrl.ts`,
+  `CardTechList.tsx`, `TribeBoard.tsx`, `TurnBar.tsx`), the client tests and `e2e/` helpers.

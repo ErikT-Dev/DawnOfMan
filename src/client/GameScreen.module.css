@@ -78,8 +78,17 @@
 }
 
 .clock {
+  display: flex;
   flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-medium);
   width: var(--layout-clock-width);
+}
+
+.clock .barButton {
+  min-height: 44px;
+  padding: 0 var(--space-medium);
 }
 
 .events {
@@ -388,9 +397,9 @@
 }
 
 .cardRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-small);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-medium);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -424,6 +433,7 @@
 }
 
 .tech {
+  display: flow-root;
   font-size: var(--font-size-body);
 }
 

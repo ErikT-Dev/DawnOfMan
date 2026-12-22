@@ -78,6 +78,7 @@ describe("GameScreen discovery cards", () => {
     expect(buttonNames("Card row")).toEqual([]);
     expect(screen.queryByRole("group", { name: "Discover techs" })).toBeNull();
     expect(screen.queryByRole("list", { name: "Mastering" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
     fireEvent.click(screen.getByRole("button", { name: "Bob, red" }));
     expect(buttonNames("Cards held")).toEqual([]);
   });
@@ -109,6 +110,7 @@ describe("GameScreen discovery cards", () => {
         cards: [{ card: 25, discovered: ["Fire Control"], mastered: [], chosen: {} }],
       }),
     );
+    openDiscoveries();
     const discover = screen.getByRole("group", { name: "Discover techs" });
     expect(
       within(discover)
@@ -147,6 +149,7 @@ describe("GameScreen discovery cards", () => {
         ],
       }),
     );
+    openDiscoveries();
     fireEvent.click(screen.getByRole("checkbox", { name: "Mating Call" }));
     fireEvent.click(screen.getByRole("button", { name: "Discover" }));
     const [sent] = rooms.room.sentMessages();
@@ -165,6 +168,7 @@ describe("GameScreen discovery cards", () => {
         ],
       }),
     );
+    openDiscoveries();
     expect(buttonNames("Mastering")).toEqual([
       "Master Body Language",
       "Master Cooking Food",
@@ -182,7 +186,7 @@ describe("GameScreen discovery cards", () => {
     expect(screen.getByRole("status").textContent).toBe("Mastering.".repeat(3));
   });
 
-  it("shows the techs' state, the holding places, the complete cards and the mastered ages", () => {
+  it("shows the techs' state with their pictures, the holding places, the complete cards and the mastered ages", () => {
     openWithView(
       viewWithTribes({
         age: 1,
@@ -209,13 +213,26 @@ describe("GameScreen discovery cards", () => {
     const board = screen.getByRole("region", { name: "Your board" });
     const tracks = within(board).getByLabelText("Tracks").textContent;
     expect(tracks).toContain("Age1Mastered ages1Holding places1 of 4 used");
-    expect(within(board).getByRole("list", { name: "Card 42 techs" }).textContent).toBe(
+    expect(within(board).queryByRole("list", { name: "Cards held" })).toBeNull();
+    openDiscoveries();
+    const window = screen.getByRole("dialog", { name: "Discoveries" });
+    const held = within(window).getByRole("list", { name: "Card 42 techs" });
+    const pictures = within(held).getAllByRole("img");
+    expect(pictures.map((picture) => picture.getAttribute("aria-label"))).toEqual([
+      "Fire Hardening",
+      "Roasting",
+      "Cooking Food",
+    ]);
+    expect(pictures.every((picture) => picture.style.backgroundImage.includes("art/c42.jpg"))).toBe(
+      true,
+    );
+    expect(held.textContent).toBe(
       "Fire Hardening, not discovered: Master: Skill +1 Skill" +
         "Roasting, discovered: Increase Food limit by 3" +
         "Cooking Food, discovered, chose Health +1 Health, mastered: " +
         "Master: choose one: Hunting +1 Food or Health +1 Health",
     );
-    const complete = within(board).getByRole("list", { name: "Complete cards" });
+    const complete = within(window).getByRole("list", { name: "Complete cards" });
     expect(within(complete).getByRole("list", { name: "Card 7 techs" }).textContent).toContain(
       "Body Language, discovered, mastered: Master: increase Action count by 1",
     );

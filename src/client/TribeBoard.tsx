@@ -6,11 +6,10 @@ import type { Seat } from "../shared/Seat";
 import { AbilityControls } from "./AbilityControls";
 import { BoardActions } from "./BoardActions";
 import { BoardTracks } from "./BoardTracks";
-import { DiscoverControl } from "./DiscoverControl";
 import styles from "./GameScreen.module.css";
+import { HeldCards } from "./HeldCards";
 import { isFreeToAct } from "./isFreeToAct";
 import { LearningsList } from "./LearningsList";
-import { MasterControls } from "./MasterControls";
 import { ownGiveUp } from "./ownGiveUp";
 import { OwnGiveUpChoice } from "./OwnGiveUpChoice";
 import { playerName } from "./playerName";
@@ -56,18 +55,27 @@ export function TribeBoard({ view, seat, players, onSend }: Props): ReactElement
           onChoose={setChosenGiveUp}
         />
       ) : null}
-      <TribeHoldings
-        view={view}
-        tribe={tribe}
-        onSteal={canPlayCards && !isOwnBoard ? steal : null}
-      />
-      {isOwnBoard ? <LearningsList learnings={view.own.learnings} /> : null}
-      {canPlayCards && isOwnBoard ? (
+      <TribeHoldings view={view} tribe={tribe} />
+      {isOwnBoard ? (
+        <LearningsList learnings={view.own.learnings} />
+      ) : (
         <>
-          <DiscoverControl tribe={tribe} gatheringOptions={view.gatheringOptions} onSend={onSend} />
-          <MasterControls tribe={tribe} onSend={onSend} />
-          <AbilityControls view={view} tribe={tribe} onSend={onSend} />
+          <HeldCards
+            label="Cards held"
+            cards={tribe.cards}
+            onSteal={canPlayCards ? steal : null}
+            hasPictures={false}
+          />
+          <HeldCards
+            label="Complete cards"
+            cards={tribe.complete}
+            onSteal={null}
+            hasPictures={false}
+          />
         </>
+      )}
+      {canPlayCards && isOwnBoard ? (
+        <AbilityControls view={view} tribe={tribe} onSend={onSend} />
       ) : null}
       {canActOnBoard ? <BoardActions tribe={tribe} onSend={onSend} /> : null}
     </section>

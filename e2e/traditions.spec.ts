@@ -18,7 +18,7 @@ test("a player adopts a tradition from the Traditions window", async ({
   await startMatch(ann, bob);
   const [first] = await inTurnOrder(ann, bob);
   await first.page.getByRole("button", { name: "Traditions" }).click();
-  const traditions = first.page.getByRole("region", { name: "Traditions and spirit guidance" });
+  const traditions = first.page.getByRole("dialog", { name: "Traditions" });
   await traditions.getByRole("button", { name: "Adopt Better storage" }).click();
   await expect(
     traditions.getByRole("list", { name: "Traditions" }).getByRole("listitem").nth(1),

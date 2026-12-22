@@ -78,9 +78,9 @@ describe("GameScreen", () => {
     expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe(
       "Human on Hex 2, Forest",
     );
-    expect(within(board).getByRole("list", { name: "Cards held" }).textContent).toBe("None");
     expect(screen.queryByRole("list", { name: "Card row" })).toBeNull();
     openDiscoveries();
+    expect(screen.getByRole("list", { name: "Cards held" }).textContent).toBe("None");
     expect(
       within(screen.getByRole("list", { name: "Card row" }))
         .getAllByRole("heading")

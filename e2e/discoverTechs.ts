@@ -1,8 +1,10 @@
 import type { Page } from "@playwright/test";
-import { ownBoard } from "./ownBoard";
+import { discoveriesWindow } from "./discoveriesWindow";
+import { openDiscoveries } from "./openDiscoveries";
 
 export async function discoverTechs(page: Page, techs: ReadonlyArray<string>): Promise<void> {
-  const discover = ownBoard(page).getByRole("group", { name: "Discover techs" });
+  await openDiscoveries(page);
+  const discover = discoveriesWindow(page).getByRole("group", { name: "Discover techs" });
   for (const tech of techs) {
     await discover.getByRole("checkbox", { name: tech, exact: true }).check();
   }

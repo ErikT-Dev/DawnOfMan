@@ -33,7 +33,7 @@ export function CardRow({ view, onSend }: Props): ReactElement {
         {view.cardRow.map((card) => (
           <li key={card} className={styles["card"]}>
             <h4 className={styles["cardHeading"]}>Card {card}</h4>
-            <CardTechList card={card} held={null} />
+            <CardTechList card={card} held={null} hasPictures />
             {canTake ? (
               <button
                 type="button"

@@ -3,14 +3,17 @@ import { EVENT_SPOT_NAMES } from "../shared/EVENT_SPOT_NAMES";
 import type { PlayerView } from "../shared/PlayerView";
 import { EventSpotCard } from "./EventSpotCard";
 import styles from "./GameScreen.module.css";
+import type { GameWindow } from "./GameWindow";
 import { playerName } from "./playerName";
 
 type Props = {
   readonly view: PlayerView;
   readonly players: ReadonlyArray<string>;
+  readonly openWindow: GameWindow | null;
+  readonly onToggleWindow: (window: GameWindow) => void;
 };
 
-export function TurnBar({ view, players }: Props): ReactElement {
+export function TurnBar({ view, players, openWindow, onToggleWindow }: Props): ReactElement {
   const turnText =
     view.turn === view.seat ? "Your turn" : `${playerName(players, view.turn)}'s turn`;
   return (
@@ -28,7 +31,19 @@ export function TurnBar({ view, players }: Props): ReactElement {
           return card === undefined ? null : <EventSpotCard key={spot} spot={spot} card={card} />;
         })}
       </ol>
-      <div className={styles["clock"]} />
+      <div className={styles["clock"]}>
+        <button
+          type="button"
+          className={styles["barButton"]}
+          aria-haspopup="dialog"
+          aria-expanded={openWindow === "menu"}
+          onClick={() => {
+            onToggleWindow("menu");
+          }}
+        >
+          Menu
+        </button>
+      </div>
     </header>
   );
 }

@@ -1,22 +1,20 @@
-import { Suspense, useState, type ReactElement } from "react";
+import { Suspense, type ReactElement } from "react";
 import type { PlayerView } from "../shared/PlayerView";
 import { BottomBar } from "./BottomBar";
-import { CardRow } from "./CardRow";
 import { EndOfMatchNotice } from "./EndOfMatchNotice";
 import type { GameChoices } from "./GameChoices";
-import { GameNotices } from "./GameNotices";
+import { GameMessages } from "./GameMessages";
 import styles from "./GameScreen.module.css";
 import type { GameScreenParts } from "./GameScreenParts";
 import type { GameStore } from "./GameStore";
 import type { GameStoreState } from "./GameStoreState";
-import type { GameWindow } from "./GameWindow";
-import { RejectionNotice } from "./RejectionNotice";
+import { OpenGameWindow } from "./OpenGameWindow";
 import { SelectedHexPanel } from "./SelectedHexPanel";
-import { TraditionsWindow } from "./TraditionsWindow";
 import { TribeBoard } from "./TribeBoard";
 import { TribesPanel } from "./TribesPanel";
 import { TurnBar } from "./TurnBar";
 import { useGameChoices } from "./useGameChoices";
+import { useGameWindow } from "./useGameWindow";
 import { useScreenScale } from "./useScreenScale";
 import { useShownTribe } from "./useShownTribe";
 
@@ -36,9 +34,10 @@ function shownHex(view: PlayerView, choices: GameChoices): GameChoices["selected
 export function GameBoard({ store, view, state, players, parts }: Props): ReactElement {
   const choices = useGameChoices(store, view);
   const { shownSeat, showTribe } = useShownTribe(view);
-  const [openWindow, setOpenWindow] = useState<GameWindow | null>(null);
+  const { openWindow, toggleWindow, closeWindow } = useGameWindow();
   const scale = useScreenScale();
   const hexAt = shownHex(view, choices);
+  const messages = <GameMessages store={store} state={state} />;
   return (
     <section className={styles["screen"]} aria-label="Game">
       <div className={styles["map"]}>
@@ -47,7 +46,12 @@ export function GameBoard({ store, view, state, players, parts }: Props): ReactE
         </Suspense>
       </div>
       <div className={styles["hud"]} style={{ zoom: scale }}>
-        <TurnBar view={view} players={players} />
+        <TurnBar
+          view={view}
+          players={players}
+          openWindow={openWindow}
+          onToggleWindow={toggleWindow}
+        />
         <div className={styles["leftColumn"]}>
           <TribesPanel
             view={view}
@@ -64,27 +68,25 @@ export function GameBoard({ store, view, state, players, parts }: Props): ReactE
           {view.winners === null ? null : (
             <EndOfMatchNotice winners={view.winners} players={players} ownSeat={view.seat} />
           )}
-          {openWindow === "traditions" ? (
-            <TraditionsWindow view={view} onSend={choices.send} />
-          ) : null}
-          {openWindow === "discoveries" ? <CardRow view={view} onSend={choices.send} /> : null}
-          <GameNotices connection={state.connection} pending={state.pending} />
-          <RejectionNotice
-            rejection={state.rejection}
-            onDismiss={() => {
-              store.dismissRejection();
-            }}
-          />
+          {openWindow === null ? messages : null}
         </aside>
         <BottomBar
           view={view}
           players={players}
           choices={choices}
           openWindow={openWindow}
-          onToggleWindow={(toggled) => {
-            setOpenWindow(openWindow === toggled ? null : toggled);
-          }}
+          onToggleWindow={toggleWindow}
         />
+        {openWindow === null ? null : (
+          <OpenGameWindow
+            view={view}
+            window={openWindow}
+            onSend={choices.send}
+            onClose={closeWindow}
+          >
+            {messages}
+          </OpenGameWindow>
+        )}
       </div>
     </section>
   );

@@ -75,26 +75,41 @@ describe("GameScreen selected hex panel and bottom bar", () => {
     expect(within(bottomBar()).getByRole("button", { name: "End turn" })).toBeDefined();
   });
 
-  it("opens one of the Discoveries and Traditions windows at a time from the bottom bar", () => {
-    openWithView({
-      ...sampleView(1),
-      tribes: [
-        sampleTribe(1, ["0,0"], {
-          cards: [{ card: 25, discovered: [], mastered: [], chosen: {} }],
-        }),
-        sampleTribe(2, []),
-      ],
-    });
-    const discoveries = within(bottomBar()).getByRole("button", { name: "Discoveries 1/3" });
+  it("opens the Discoveries and Traditions windows one at a time, closing by button and Escape", () => {
+    openWithView(sampleView(1));
+    const discoveries = within(bottomBar()).getByRole("button", { name: "Discoveries 0/3" });
     const traditions = within(bottomBar()).getByRole("button", { name: "Traditions" });
+    discoveries.focus();
     fireEvent.click(discoveries);
     expect(discoveries.getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getByRole("list", { name: "Card row" })).toBeDefined();
+    const window = screen.getByRole("dialog", { name: "Discoveries" });
+    expect(within(window).getByRole("list", { name: "Card row" })).toBeDefined();
+    const close = within(window).getByRole("button", { name: "Close" });
+    expect(close.matches(":focus")).toBe(true);
+    const lastButton = within(window).getByRole("button", { name: "Take card 9" });
+    lastButton.focus();
+    fireEvent.keyDown(lastButton, { key: "Tab" });
+    expect(close.matches(":focus")).toBe(true);
+    fireEvent.keyDown(close, { key: "Tab", shiftKey: true });
+    expect(lastButton.matches(":focus")).toBe(true);
+    fireEvent.keyDown(lastButton, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(discoveries.matches(":focus")).toBe(true);
     fireEvent.click(traditions);
-    expect(discoveries.getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByRole("list", { name: "Card row" })).toBeNull();
-    expect(screen.getByRole("region", { name: "Traditions and spirit guidance" })).toBeDefined();
-    fireEvent.click(traditions);
-    expect(screen.queryByRole("region", { name: "Traditions and spirit guidance" })).toBeNull();
+    expect(screen.getByRole("dialog", { name: "Traditions" })).toBeDefined();
+    fireEvent.click(discoveries);
+    expect(traditions.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.getByRole("dialog", { name: "Discoveries" })).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("opens the game menu from the top bar, with the rules", () => {
+    openWithView(sampleView(1));
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    const menu = screen.getByRole("dialog", { name: "Game menu" });
+    expect(within(menu).getByRole("link", { name: "Rules" }).getAttribute("href")).toBe("/rules/");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

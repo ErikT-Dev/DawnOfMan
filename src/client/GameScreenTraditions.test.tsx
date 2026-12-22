@@ -26,7 +26,7 @@ function viewWith(own: Partial<TribeView>, other: Partial<TribeView> = {}): Play
 
 function openTraditions(): HTMLElement {
   fireEvent.click(screen.getByRole("button", { name: "Traditions" }));
-  return screen.getByRole("region", { name: "Traditions and spirit guidance" });
+  return screen.getByRole("dialog", { name: "Traditions" });
 }
 
 function buttonNames(window: HTMLElement, listName: string): ReadonlyArray<string> {

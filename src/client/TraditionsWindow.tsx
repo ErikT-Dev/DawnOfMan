@@ -1,6 +1,7 @@
-import { useId, type ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import type { GameIntent } from "../shared/GameIntent";
 import type { PlayerView } from "../shared/PlayerView";
+import { GameDialog } from "./GameDialog";
 import styles from "./GameScreen.module.css";
 import { IntentButtonList } from "./IntentButtonList";
 import { isFreeToAct } from "./isFreeToAct";
@@ -12,22 +13,20 @@ import { TraditionList } from "./TraditionList";
 type Props = {
   readonly view: PlayerView;
   readonly onSend: (intent: GameIntent) => void;
+  readonly onClose: () => void;
+  readonly children: ReactNode;
 };
 
-export function TraditionsWindow({ view, onSend }: Props): ReactElement | null {
-  const headingId = useId();
+export function TraditionsWindow({ view, onSend, onClose, children }: Props): ReactElement | null {
   const tribe = view.tribes.find((candidate) => candidate.seat === view.seat);
   if (tribe === undefined) {
     return null;
   }
   const canAct = isFreeToAct(view);
   return (
-    <section className={styles["controls"]} aria-labelledby={headingId}>
-      <h3 id={headingId} className={styles["panelHeading"]}>
-        Traditions and spirit guidance
-      </h3>
+    <GameDialog title="Traditions" size="wide" onClose={onClose}>
       <p className={styles["notice"]}>Home terrain: {tribe.homeTerrain ?? "Not chosen"}</p>
-      <h4 className={styles["panelHeading"]}>Traditions</h4>
+      <h3 className={styles["panelHeading"]}>Traditions</h3>
       <TraditionList tribe={tribe} />
       {canAct ? (
         <IntentButtonList
@@ -36,7 +35,7 @@ export function TraditionsWindow({ view, onSend }: Props): ReactElement | null {
           onSend={onSend}
         />
       ) : null}
-      <h4 className={styles["panelHeading"]}>Spirit guidance</h4>
+      <h3 className={styles["panelHeading"]}>Spirit guidance</h3>
       <SpiritGuidanceList tribe={tribe} />
       {canAct ? (
         <IntentButtonList
@@ -45,6 +44,7 @@ export function TraditionsWindow({ view, onSend }: Props): ReactElement | null {
           onSend={onSend}
         />
       ) : null}
-    </section>
+      {children}
+    </GameDialog>
   );
 }

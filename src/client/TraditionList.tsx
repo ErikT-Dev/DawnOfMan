@@ -15,7 +15,7 @@ export function TraditionList({ tribe }: Props): ReactElement {
     <ul className={styles["choices"]} aria-label="Traditions">
       {TRADITIONS.map((tradition) => (
         <li key={tradition} className={styles["card"]}>
-          <h5 className={styles["cardHeading"]}>{tradition}</h5>
+          <h4 className={styles["cardHeading"]}>{tradition}</h4>
           <p className={styles["tech"]}>{TRADITION_TEXTS[tradition]}</p>
           <p className={styles["tech"]}>
             Adopted {tribe.traditions[tradition]} of {TRADITION_TIMES[tradition]} times
