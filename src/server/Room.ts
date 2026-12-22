@@ -4,6 +4,8 @@ import { parseClientMessage } from "../shared/parseClientMessage";
 import type { SessionToken } from "../shared/SessionToken";
 import type { AccountId } from "./AccountId";
 import { clockViewOf } from "../rules/clockViewOf";
+import { sharedViewOf } from "../rules/sharedViewOf";
+import type { Seat } from "../shared/Seat";
 import { attachmentOf } from "./attachmentOf";
 import type { ConnectionAttachment } from "./ConnectionAttachment";
 import { connectionAttachmentFrom } from "./connectionAttachmentFrom";
@@ -11,6 +13,7 @@ import { findLoggedAction } from "./findLoggedAction";
 import { freeClosedRoom } from "./freeClosedRoom";
 import { handleRoomMessage } from "./handleRoomMessage";
 import { makeDueTimeOuts } from "./makeDueTimeOuts";
+import { noticeAwaySeats } from "./noticeAwaySeats";
 import { readMatchReplay } from "./readMatchReplay";
 import { readMatchRow } from "./readMatchRow";
 import { readSavedSchemaVersion } from "./readSavedSchemaVersion";
@@ -18,6 +21,7 @@ import { rejectedMessage } from "./rejectedMessage";
 import type { RoomMatch } from "./RoomMatch";
 import type { RoomMemory } from "./RoomMemory";
 import type { RoomMessageOutcome } from "./RoomMessageOutcome";
+import type { RoomPlayer } from "./RoomPlayer";
 import type { RoomSeat } from "./RoomSeat";
 import type { ViewDelivery } from "./ViewDelivery";
 import { SAVE_SCHEMA_VERSION } from "./SAVE_SCHEMA_VERSION";
@@ -32,7 +36,13 @@ const ROOM_CLOSED_CODE = 4000;
 function memoryFromStorage(sql: SqlStorage): RoomMemory {
   const { state, actionCount } = readMatchRow(sql);
   return {
-    room: { state: state.game, players: state.players, actionLog: [], rejectedActions: [] },
+    room: {
+      state: state.game,
+      players: state.players,
+      actionLog: [],
+      rejectedActions: [],
+      awaySeats: [],
+    },
     actionCount,
   };
 }
@@ -48,7 +58,10 @@ export class Room extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     const savedVersion = readSavedSchemaVersion(ctx.storage.sql);
-    this.memory = savedVersion === SAVE_SCHEMA_VERSION ? memoryFromStorage(ctx.storage.sql) : null;
+    this.memory =
+      savedVersion === SAVE_SCHEMA_VERSION
+        ? this.withCurrentAwaySeats(memoryFromStorage(ctx.storage.sql))
+        : null;
     this.isClosed = savedVersion !== null && savedVersion !== SAVE_SCHEMA_VERSION;
     if (this.isClosed) {
       void ctx.blockConcurrencyWhile(async () => this.closeOutdatedRoom());
@@ -66,7 +79,7 @@ export class Room extends DurableObject<Env> {
     this.ctx.storage.transactionSync(() => {
       saveNewMatch(this.ctx.storage.sql, seed, setup, { game: room.state, players: room.players });
     });
-    this.memory = { room, actionCount: 0 };
+    this.memory = this.withCurrentAwaySeats({ room, actionCount: 0 });
     await this.moveAlarmToNextDeadline();
     return setup.seats;
   }
@@ -99,10 +112,18 @@ export class Room extends DurableObject<Env> {
       server.close(ROOM_CLOSED_CODE, "room_closed");
     }
     const player = this.memory?.room.players.find(({ account }) => account === attachment.account);
-    if (this.memory !== null && player !== undefined) {
-      sendMessage(server, viewMessageFor(this.memory.room.state, player, Date.now()));
+    if (player !== undefined) {
+      this.sendViewsOnConnect(server, player);
     }
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  override webSocketClose(connection: WebSocket): void {
+    this.noticeAwaySeats(connection);
+  }
+
+  override webSocketError(connection: WebSocket): void {
+    this.noticeAwaySeats(connection);
   }
 
   override async alarm(): Promise<void> {
@@ -136,6 +157,44 @@ export class Room extends DurableObject<Env> {
     sendMessage(connection, outcome.reply);
     this.sendViews(outcome.room, outcome.views);
     await this.moveAlarmToNextDeadline();
+  }
+
+  private awaySeatsOf(
+    players: ReadonlyArray<RoomPlayer>,
+    closing: WebSocket | null,
+  ): ReadonlyArray<Seat> {
+    return players
+      .filter(({ account }) =>
+        this.ctx.getWebSockets(account).every((connection) => connection === closing),
+      )
+      .map(({ seat }) => seat);
+  }
+
+  private withCurrentAwaySeats(memory: RoomMemory): RoomMemory {
+    const awaySeats = this.awaySeatsOf(memory.room.players, null);
+    return { ...memory, room: { ...memory.room, awaySeats } };
+  }
+
+  private noticeAwaySeats(closing: WebSocket | null): ReadonlyArray<ViewDelivery> {
+    if (this.memory === null) {
+      return [];
+    }
+    const awaySeats = this.awaySeatsOf(this.memory.room.players, closing);
+    const { room, views } = noticeAwaySeats(this.memory.room, awaySeats, Date.now());
+    this.memory = { ...this.memory, room };
+    this.sendViews(room, views);
+    return views;
+  }
+
+  private sendViewsOnConnect(connection: WebSocket, player: RoomPlayer): void {
+    if (this.noticeAwaySeats(null).length > 0 || this.memory === null) {
+      return;
+    }
+    const { state, awaySeats } = this.memory.room;
+    sendMessage(
+      connection,
+      viewMessageFor(state, player, Date.now(), sharedViewOf(state, awaySeats)),
+    );
   }
 
   private makeDueTimeOuts(now: number): void {

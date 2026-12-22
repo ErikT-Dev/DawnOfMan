@@ -3,6 +3,7 @@ import type { Seat } from "../Seat";
 import type { ResourcePool } from "../ResourcePool";
 import type { TraditionCounts } from "../TraditionCounts";
 import type { TribeView } from "../TribeView";
+import type { UnitView } from "../UnitView";
 
 const NO_TRADITIONS: TraditionCounts = {
   "Choose home terrain": 0,
@@ -24,6 +25,10 @@ const SAMPLE_RESOURCES: ResourcePool = {
   Birth: 0,
 };
 
+function sampleUnitAt(at: HexKey): UnitView {
+  return { kind: "Human", at, movesUsed: 0, isTapped: false, isNew: false };
+}
+
 export function sampleTribe(
   seat: Seat,
   unitPlaces: ReadonlyArray<HexKey>,
@@ -31,13 +36,7 @@ export function sampleTribe(
 ): TribeView {
   return {
     seat,
-    units: unitPlaces.map((at) => ({
-      kind: "Human",
-      at,
-      movesUsed: 0,
-      isTapped: false,
-      isNew: false,
-    })),
+    units: unitPlaces.map(sampleUnitAt),
     actionCount: 2,
     action: 2,
     influenceCount: 1,
@@ -81,6 +80,7 @@ export function sampleTribe(
     tradeResources: [],
     masterTargets: [],
     timeBankMs: 900_000,
+    isAway: false,
     ...overrides,
   };
 }

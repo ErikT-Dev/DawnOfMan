@@ -14,5 +14,6 @@ export function createRoomMatch(state: GameState, seats: ReadonlyArray<RoomSeat>
     })),
     actionLog: [],
     rejectedActions: [],
+    awaySeats: [],
   };
 }

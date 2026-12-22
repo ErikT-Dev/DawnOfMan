@@ -1,4 +1,5 @@
 import type { ActionId } from "../shared/ActionId";
+import { sharedViewOf } from "../rules/sharedViewOf";
 import { parseClientMessage } from "../shared/parseClientMessage";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { SessionToken } from "../shared/SessionToken";
@@ -40,7 +41,12 @@ export function handleRoomMessage(
   if (message.type === "resync") {
     return {
       room,
-      reply: viewMessageFor(room.state, player, receivedAt),
+      reply: viewMessageFor(
+        room.state,
+        player,
+        receivedAt,
+        sharedViewOf(room.state, room.awaySeats),
+      ),
       views: [],
       accepted: null,
     };

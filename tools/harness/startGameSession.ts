@@ -13,6 +13,7 @@ import type { RoomSeat } from "../../src/server/RoomSeat.ts";
 import type { ViewDelivery } from "../../src/server/ViewDelivery.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
+import { SEATS } from "../../src/shared/SEATS.ts";
 import type { WaitingChoice } from "../../src/shared/WaitingChoice.ts";
 import type { ServerMessage } from "../../src/shared/ServerMessage.ts";
 import { decksForThen } from "./decksForThen.ts";
@@ -28,6 +29,7 @@ import { WAIT_STEP_SCHEMA } from "./WAIT_STEP_SCHEMA.ts";
 
 const ACCOUNT_ID_SCHEMA = v.pipe(v.string(), v.brand("AccountId"));
 const FORGED_TOKEN = "forged-token";
+const AWAY_SCHEMA = v.optional(v.array(v.picklist(SEATS)), []);
 const MS_PER_SECOND = 1000;
 const SESSION_STARTED_AT = 0;
 
@@ -146,7 +148,7 @@ export function startGameSession(given: Readonly<Record<string, unknown>>): Driv
     seat,
     account: v.parse(ACCOUNT_ID_SCHEMA, `account-${String(seat)}`),
   }));
-  let room = createRoomMatch(state, members);
+  let room: RoomMatch = { ...createRoomMatch(state, members), awaySeats: v.parse(AWAY_SCHEMA, given["away"]) };
   const views = new Map<number, PlayerView>();
   const problems: Array<string> = [];
   const addedLog: Array<string> = [];

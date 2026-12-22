@@ -140,6 +140,13 @@ Written by the helpers.
   time-outs, invariant `time-bank-within-bounds` and the two budgets; the tests
   `simulateMatch.test.ts`, `cardTally.test.ts` (the new `longestThinkMs` option) and
   `invariantChecks.test.ts` gain cases. No check weakened.
+- Q128 (item 4): away is counted from the room's connections on load and at the start without
+  sending anything, and on every connect and close; a change sends every player a view with
+  `isAway` per tribe, same state version, no write; a second window changes nothing. Option:
+  send only to the other players. Shows up in the tribes panel (5.1).
+- Item 4 (protected, WF-04): the game driver (`tools/harness/GAME_DRIVER.ts`,
+  `startGameSession.ts`) gains `given.away`, the seats whose players are not connected, as
+  `HARNESS.md` defines it. No check weakened.
 
 ## Waiting for the owner
 
@@ -307,11 +314,22 @@ Order: 1.1, 1.2, 2, 3.1, 3.2, 4, 5.1, 5.2 (4 can go at any point after 1.2).
   choice ran out.
   For later items: a simulated message's time is `run.now`, not the step number; the
   simulator still opens no connections, so away players (4) need no simulator change.
-- [ ] **4 Away players** (small). TL4.1 and its scenario. Q124.11: the room passes the seats
+- [x] **4 Away players** (small). TL4.1 and its scenario. Q124.11: the room passes the seats
   with no open connection to `viewFor`; each tribe in the view says whether its player is away;
   `webSocketClose` and a new connection send every other player a new view (no write, no new
   state version); the game driver's `given.away`. If the view change lands after 1.2, the
   protocol needs no second raise (Q124.1).
+  Done (2026-12-22): `TribeView.isAway` (protocol stays 10); `sharedViewOf(state, awaySeats)`;
+  `RoomMatch.awaySeats` (not saved; `createRoomMatch` starts with none); `noticeAwaySeats(room,
+  awaySeats, serverTime)` (`src/server/`) returns the new room and a view for every player when
+  the away seats change; `Room` counts away seats from `getWebSockets` on load and start
+  (silently), on connect (`sendViewsOnConnect`) and in `webSocketClose`/`webSocketError` (the
+  closing socket left out). `acceptAction` and the resync reply build views with the room's away
+  seats. The driver's `given.away`. Tests: `noticeAwaySeats.test.ts`, `RoomAway.test.ts`,
+  `viewFor.test.ts`; two `Room.test.ts` tests read the extra away views. Q128.
+  Differs: nothing.
+  For later items: 5.1 shows "Away" from `tribe.isAway`; a view can change without a new
+  `stateVersion` (a connect or close), so the client must take a view with the same version.
 - [ ] **5.1 The time and away marks on the game screen** (large). UI2.3, UI2.4, TL1.7, Q124.14,
   in the approved design (D12) and the room 08 left: the top bar's `.clock` slot
   (`--layout-clock-width`, `TurnBar`) beside "Menu", the tribes panel's status slot (Playing or

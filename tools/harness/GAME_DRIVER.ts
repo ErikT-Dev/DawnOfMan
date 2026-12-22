@@ -20,6 +20,7 @@ export const GAME_DRIVER: ScenarioDriver = {
     "events",
     "event_deck",
     "clock",
+    "away",
   ]),
   steps: new Set([...GAME_STEP_ACTIONS, "wait"]),
   thenFields: new Set([

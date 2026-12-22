@@ -1,4 +1,5 @@
 import type { GameState } from "../rules/GameState";
+import type { Seat } from "../shared/Seat";
 import type { LoggedAction } from "./LoggedAction";
 import type { RejectedAction } from "./RejectedAction";
 import type { RoomPlayer } from "./RoomPlayer";
@@ -8,4 +9,5 @@ export type RoomMatch = {
   readonly players: ReadonlyArray<RoomPlayer>;
   readonly actionLog: ReadonlyArray<LoggedAction>;
   readonly rejectedActions: ReadonlyArray<RejectedAction>;
+  readonly awaySeats: ReadonlyArray<Seat>;
 };

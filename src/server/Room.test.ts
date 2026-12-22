@@ -119,6 +119,7 @@ describe("Room", () => {
     const second = await connect("accepted-action", seats[2]);
     await first.next();
     await second.next();
+    await first.next();
 
     first.send({ type: "end_turn", actionId: "a1", stateVersion: 1 });
 
@@ -194,6 +195,8 @@ describe("Room", () => {
     await first.next();
     await second.next();
     second.close();
+    await first.next();
+    await first.next();
 
     first.send({ type: "end_turn", actionId: "a1", stateVersion: 1 });
     await first.next();

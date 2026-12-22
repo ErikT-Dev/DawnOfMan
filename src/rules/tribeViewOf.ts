@@ -72,5 +72,6 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     tradeResources: tradeResourcesOf(tribe, effects),
     masterTargets: masterTargetsOf(tribe),
     timeBankMs: tribe.timeBankMs,
+    isAway: false,
   };
 }

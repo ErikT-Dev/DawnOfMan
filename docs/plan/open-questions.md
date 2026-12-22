@@ -4712,3 +4712,23 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `wakeRoom.ts`, `tallyTurnStart.ts`, `timeTallyShortfalls.ts`, `findTimeBankProblems.ts`,
   `runSimulation.ts`, `simulationReport.ts`, `SIMULATION_COUNTS.ts`); `harness/budgets.yaml`;
   `docs/plan/phase-10-time-limits.md` (For the owner's approval).
+
+## Q128. Away players in the room (phase 10, item 4)
+
+- **From:** the builder of phase 10, item 4 (2026-12-22).
+- **Questions and solutions:**
+  1. **Who is away** (TL4.1, Q124.11): a seat whose account has no open connection to the room.
+     The room counts this from its connections when it loads and when a match starts, without
+     sending anything (a room waking from hibernation sends no views), and again on every
+     connect and close (`webSocketClose`, and `webSocketError` the same way). A match made
+     outside a room (the simulator, the game driver, unit tests) starts with no seat away; the
+     game driver's `given.away` names the away seats. Easy to undo.
+  2. **What a change sends:** when the set of away seats changes, every player gets a new view
+     whose tribes say `isAway`, with the same state version and no write (DO-03, MP-04); the
+     player who connects gets their view in that round. A second window of a connected player
+     opening or closing changes nothing and sends nothing beyond that window's own first view.
+     Options: send only to the other players (the connecting player would need a second path).
+  3. **The cost:** a close now runs code in the room (it did not before) and sends at most one
+     view per player; it is not a client message, so `room-requests-per-session` is unchanged.
+     The simulator opens no connections, so the budgets do not see it; phase 15's live check of
+     the awake estimate includes it.
