@@ -40,9 +40,14 @@ export default tseslint.config(
         {
           ignore: [
             "args",
+            "depthTest",
+            "dispose",
+            "geometry",
             "intensity",
             "map",
+            "material",
             "position",
+            "renderOrder",
             "rotation",
             "scale",
             "toneMapped",

@@ -1,0 +1,25 @@
+import { useEffect, useState } from "react";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import type { MapModels } from "./MapModels";
+import { mapModelsOf } from "./mapModelsOf";
+import { MODEL_FILES } from "./MODEL_FILES";
+
+export function useMapModels(): MapModels | null {
+  const [models, setModels] = useState<MapModels | null>(null);
+  useEffect(() => {
+    const loader = new GLTFLoader();
+    let isCurrent = true;
+    void Promise.all(MODEL_FILES.map(async (file) => loader.loadAsync(file))).then(
+      (loaded) => {
+        if (isCurrent) {
+          setModels(mapModelsOf(loaded.map((gltf) => gltf.scene)));
+        }
+      },
+      () => undefined,
+    );
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
+  return models;
+}

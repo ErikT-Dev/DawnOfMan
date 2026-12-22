@@ -98,6 +98,16 @@ Written by the helpers.
   `modelProblems.ts` with its test, `MODELS_FOLDER.ts`, `gltf-validator.d.ts`), the model check.
 - Protected change (WF-04): `tools/harness/measureGameAssets.ts` (with its test) and
   `tools/harness/runProjectChecks.ts` reporting it, the `game-assets` measure (Q112.6, Q113.3).
+- Q114.1: the map is lit and coloured as the previews are: no tone mapping, an ambient light in
+  the previews' world colour and a sun as theirs, two new design tokens; no shadows yet. Option:
+  keep the old light. Shows up on every tile.
+- Q114.2: boards and badges are drawn without depth test, after the models (Q112.11). Shows up on
+  every board.
+- Q114.3: the models load once when the map opens and every hex draws the same geometry and
+  material; a hex keeps its cylinder until its model is there. Option: wait for the models
+  before showing the map. Shows up while the map opens.
+- Protected change (WF-04): `eslint.config.js` lets the map set the Three.js properties
+  `depthTest`, `dispose`, `geometry`, `material` and `renderOrder` in JSX (Q114.6).
 
 ## Waiting for the owner
 
@@ -175,7 +185,7 @@ harness, and can go at any point before 4.2).
   pieces standing on a tile likely want `TOP - CLIENT_TILE_TOP` too, or 0 if built at z = 0).
   Size: the Meadows tile is about 2,000 triangles, 50 KB; 32 tile models at that size are about
   1.6 MB, well inside 8 MB, so no compression is needed yet.
-- [ ] **1.2 The client loads the models** (large). A loader for `public/models/*.glb` with
+- [x] **1.2 The client loads the models** (large). A loader for `public/models/*.glb` with
   Three.js's `GLTFLoader` (Q112.5), loaded once and shared by every hex (clone or instance; keep
   draw calls low for 84 tiles), with the cylinder of `HexTile.tsx` kept for any land type whose
   model does not exist yet, so the map works between items. Match the previews' colours (check
@@ -183,6 +193,19 @@ harness, and can go at any point before 4.2).
   `tribe` material from `playerColourToken` (Q112.3). The boards and badges draw over the models
   (Q112.11: draw them after the models without depth test, or by render order). Clicks on a model
   still choose its hex. Show the Meadows tile from 1.1 on the map.
+  Done (2026-12-22): `useMapModels` loads `MODEL_FILES` once with `GLTFLoader`; `mapModelsOf`
+  turns each named node into a `MapModel` (its meshes' geometry and material); `TileShape` draws
+  the model, or the cylinder while there is none; `ModelMeshes` draws shared geometry and
+  material with `dispose={null}` and swaps the `tribe` material for a coloured copy
+  (`tribeColouredModel`); `MapLights` and the Canvas's `flat` match the previews (Q114.1, the
+  Meadows ground measures about the same as its preview); boards and badges draw without depth
+  test after the models (Q114.2). Differs from the phase file: nothing. For later items: a new
+  model file goes into `MODEL_FILES`; a hex's model name comes from `tileModelNameOf` (2.1
+  replaces its `-1` with the hashed variant, 2.2 adds the face-down tile, which keeps the
+  cylinder until then); units and settlements draw with `<ModelMeshes model tribeColour>`
+  inside a clickable group, and take `models` from `GameMap` (loaded once there). The
+  sun-and-sky light changes the placeholders' look too (darker cylinders and cones). Browser
+  screenshots were not retaken (item 6).
 - [ ] **2.1 The land tiles** (large; split into 2.1a and 2.1b if it passes three commits). D3,
   D7: Forest, Jungle, Meadows, Shrublands, Wetlands, Highlands, Taiga, Tundra, Mountain Belt and
   Sea, three variants per land type and two for the Sea (Q112.7: the client picks a variant by a

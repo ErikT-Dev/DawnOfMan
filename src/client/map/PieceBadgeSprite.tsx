@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import type { HexKey } from "../../shared/HexKey";
 import type { Seat } from "../../shared/Seat";
 import type { PieceBadge } from "./PieceBadge";
+import { BOARD_RENDER_ORDER } from "./BOARD_RENDER_ORDER";
 import { pieceBadgeSvg } from "./pieceBadgeSvg";
 import { useSvgTexture } from "./useSvgTexture";
 
@@ -30,12 +31,13 @@ export function PieceBadgeSprite({
     <sprite
       position={position}
       scale={[size, size, 1]}
+      renderOrder={BOARD_RENDER_ORDER + 1}
       onClick={(event) => {
         event.stopPropagation();
         onChoose(at);
       }}
     >
-      <spriteMaterial key={texture.id} map={texture} toneMapped={false} />
+      <spriteMaterial key={texture.id} map={texture} depthTest={false} toneMapped={false} />
     </sprite>
   );
 }

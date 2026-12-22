@@ -4202,3 +4202,37 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `public/models/tiles.glb`; `harness/screens/models/`; `package.json` (`models`, `check`),
   `package-lock.json`; `tools/check/`; `tools/harness/measureGameAssets.ts`,
   `runProjectChecks.ts`.
+
+## Q114. The models in the client (phase 09, item 1.2)
+
+- **From:** building phase 09, Progress item 1.2 (2026-12-22).
+- **Questions and solutions:**
+  1. **Light and colour as in the previews.** The map draws without tone mapping (the Canvas's
+     `flat`), as the previews' "Standard" view transform does, with an ambient light in the
+     previews' world colour at 0.85 × π and a sun in their sun colour at strength 4.2 from their
+     sun's direction. Blender's world is a radiance and its sun an irradiance, and Three.js
+     divides both by π, so only the ambient light is multiplied by π. The two colours are new
+     design tokens, `--colour-map-sky` and `--colour-map-sun` (FE-08). Measured: the Meadows
+     tile's ground is about the same colour on the map as in its preview. No shadows (the
+     previews have the sun's): option for item 5 if the tiles look flat. The cylinders still
+     standing in for missing models look darker under the new light. Easy to undo.
+  2. **Boards over the models** (Q112.11). The boards and badges are drawn without depth test,
+     boards in render order 1, badges 2, after every model, so no model hides them. Easy to
+     undo.
+  3. **Loading and sharing.** The map loads every file in `MODEL_FILES` once with `GLTFLoader`
+     when it opens; every hex draws the same geometry and material (no copies, not disposed
+     when a hex leaves), one draw call per tile, so instancing is not needed yet. Until the
+     files arrive, or if they fail to load, and for any land type without a model, the hex keeps
+     its cylinder. Option: suspend the map until the models arrive. Easy to undo.
+  4. **Which model a hex shows.** For now a face-up hex shows `<land>-1` (`meadows-1`); item 2.1
+     picks the variant by a hash of the hex (Q112.7), item 2.2 adds the face-down tile.
+  5. **Tribe colour.** A model part on the `tribe` material gets a copy of that material in the
+     tribe's colour (`tribeColouredModel`), made once per model and colour; the shared model
+     stays as loaded. No model uses it yet (units and settlements, items 3 and 4.2).
+  6. **Lint.** The Three.js properties the map now sets (`depthTest`, `dispose`, `geometry`,
+     `material`, `renderOrder`) are added to the map's `react/no-unknown-property` list in
+     `eslint.config.js` (protected, WF-04). Option: set them in effects instead of in JSX.
+- **Where:** `src/client/map/` (`GameMap.tsx`, `MapLights.tsx`, `useMapModels.ts`,
+  `mapModelsOf.ts`, `ModelMeshes.tsx`, `TileShape.tsx`, `tileModelNameOf.ts`,
+  `tribeColouredModel.ts`, `HexBoardPlane.tsx`, `PieceBadgeSprite.tsx`),
+  `src/client/styles/designTokens.css`, `eslint.config.js`.
