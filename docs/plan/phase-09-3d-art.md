@@ -183,6 +183,15 @@ Written by the helpers.
   smaller labels; a known gap. Shows up in the stats panel on smaller screens; the upkeep cost
   tile is wider at every size. (Q122.1, the bottom bar's lists scrolling inside the bar, carries
   out UI1.3 as written.)
+- Q123.1 (harness, WF-05): the `game-assets` budget's name and `measured` text say what Q113.3
+  settled (every file under `public/models/`, summed by the harness); the limit is unchanged.
+  Shows up in the harness report's budgets.
+- Q123.3 (harness, WF-05): UI2.2 says a domestication's board has no badge, as Q118.4 built it.
+  Option: a pen or field badge. Shows up in the rulebook's screens part.
+- Protected change (WF-04): `tools/harness/picturesSection.ts` says the model previews are
+  rendered by the Blender scripts, not `npm run models` (Q123.2, review finding R3).
+- Protected change (WF-04): `tools/check/modelProblems.test.ts` asserts the validator's exact
+  message for a dangling scene reference instead of any error (review finding R6).
 
 ## Waiting for the owner
 
@@ -442,22 +451,36 @@ harness, and can go at any point before 4.2).
   panel puts as many tiles in a row as are 84 pixels wide (2 at 1280x720, 4 at the larger sizes)
   and the upkeep cost takes two tiles' room, so no word is cut (UI2.1 changed first, Q122.2).
   `e2e/island.spec.ts` checks both at all three sizes; it passed locally at all three, and the
-  island screenshots, and the 1280x720 discoveryCards and tribeBoards ones, are retaken. Other
-  screenshots still show the old stats panel until the next full local screenshot run.
-- [ ] **R2 (should fix)** WF-03/WF-05. `harness/budgets.yaml` `game-assets` name and `measured`
+  island screenshots, and the 1280x720 discoveryCards and tribeBoards ones, are retaken. Every
+  browser screenshot was then retaken in a full local run (2026-12-22, `--workers=2`, 54 passed,
+  nothing on 8787 before or after), with the fixes for R2 to R8; it also added
+  `unitActions.spec.ts/forage-refused-1280x720.png`, the test's other ending, which that
+  random setup reached.
+- [x] **R2 (should fix)** WF-03/WF-05. `harness/budgets.yaml` `game-assets` name and `measured`
   text still describe the build and icons, not Q113.3 (`public/models/` only). Fix: a `HARNESS:`
   commit updating the text, referencing Q113.3.
-- [ ] **R3 (should fix)** WF-02. `tools/harness/picturesSection.ts` says the previews are rendered
+  fixed: the name and `measured` text now say every file under `public/models/`, summed by the
+  harness's project checks (Q113.3, Q123.1); the limit is unchanged.
+- [x] **R3 (should fix)** WF-02. `tools/harness/picturesSection.ts` says the previews are rendered
   by `npm run models` (they come from `art/blender/build.py`); the `docs/enforcement.md` row says
   `models` measures `game-assets` (the harness does). Fix both texts; WF-04 line for the
   protected file.
-- [ ] **R4 (suggestion)** WF-03, UI2.2. The spec does not say a domestication's board has no
+  fixed: the report section says the Blender scripts (`art/blender/build.py`) render the
+  previews, and the `docs/enforcement.md` row says `npm run models` checks the models while the
+  harness measures `game-assets` (Q123.2, WF-04 line written).
+- [x] **R4 (suggestion)** WF-03, UI2.2. The spec does not say a domestication's board has no
   badge (Q118.4, `badgesOn`). Fix: add "with no badge" to UI2.2 in a `HARNESS:` commit.
-- [ ] **R5 (suggestion)** Test strength. `piecePlaceOf.test.tsx` crowded-hex tests check only Set
+  fixed: UI2.2 says a domestication's board has no badge for it (Q118.4, Q123.3).
+- [x] **R5 (suggestion)** Test strength. `piecePlaceOf.test.tsx` crowded-hex tests check only Set
   sizes; assert the exact places (Q119.2, Q120.5). `hexBoardsOf.test.tsx` highlight assertion
   would pass without the change; add an own-domestication highlight case.
-- [ ] **R6 (suggestion)** Test strength. `modelProblems.test.ts` checks `length > 0`; assert the
+  fixed: the crowded-hex tests assert every exact place (halves, the third holding at the back,
+  the unit in front); a new case selects the player's own domestication in their own turn and
+  asserts it is not highlighted.
+- [x] **R6 (suggestion)** Test strength. `modelProblems.test.ts` checks `length > 0`; assert the
   exact validator message for the dangling `"scene":3`.
+  fixed: asserts `unlinked.gltf: error UNRESOLVED_REFERENCE at /scene: Unresolved reference: 3.`
+  (WF-04 line written).
 - [x] **R7 (suggestion, unsure)** TE-07/FE-12. discoveryCards at 1280x720 failed once locally at
   `e2e/takeAMasterCard.ts:53` (unchanged in this phase; passed on GitHub). Fix: run it with
   `--repeat-each=5 --workers=2` against a fresh `wrangler dev` (CF-06); if it fails, read the
@@ -468,8 +491,11 @@ harness, and can go at any point before 4.2).
   all 15 runs passed, the two discoveryCards tests 5 times each. With no failure there is no
   trace to read and no cause to fix; the earlier failure is taken as a one-off load time-out
   (FE-12 already covers it), so no code, test or rule changed.
-- [ ] **R8 (suggestion)** Robustness. `useMapModels.ts` drops model load errors silently; log the
+- [x] **R8 (suggestion)** Robustness. `useMapModels.ts` drops model load errors silently; log the
   failed file name with `console.error` (AC-03).
+  fixed: each model file that fails to load is named in `console.error` ("The map model
+  /models/tiles.glb did not load."), and the map keeps its plain cylinders; the new
+  `useMapModels.test.tsx` checks it.
 
 #### Helper log
 
