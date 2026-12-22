@@ -102,5 +102,18 @@
     "lastActivity": 1797964748309,
     "weeklyUsageAtStart": 22,
     "weeklyUsageAtEnd": 36
+  },
+  {
+    "phase": "10",
+    "name": "Time limits",
+    "activeMinutes": 223,
+    "helpers": 16,
+    "tokens": 99526929,
+    "cacheReadTokens": 96894633,
+    "outputTokens": 512448,
+    "tokensByModel": { "opus": 92250343, "sonnet": 7256440, "haiku": 20146 },
+    "lastActivity": 1797980073034,
+    "weeklyUsageAtStart": 29,
+    "weeklyUsageAtEnd": 42
   }
 ]

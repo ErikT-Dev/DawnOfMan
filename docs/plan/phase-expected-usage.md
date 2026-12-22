@@ -33,7 +33,7 @@ the weekly usage of 02 and 03 was not noted.
 | 07 Settlements, traditions, events and scoring | 30-40 %               | 5.0-7.0 M           | 7-9 h                | 40 %                | 6.8 M             |
 | 08 Game screen and icons                       | 25-35 %               | 4.2-6.0 M           | 6-8 h                |  27 % (2× bonus week) | 5.2 M |
 | 09 3D art                                      | 20-30 %               | 3.4-5.0 M           | 5-7 h                | 14 % (7 % shown in a 2× week, doubled) | 2.5 M |
-| 10 Time limits                                 | 12-18 %               | 2.0-3.0 M           | 3-4 h                |                     |                   |
+| 10 Time limits                                 | 12-18 %               | 2.0-3.0 M           | 3-4 h                | 13 %                | 2.6 M             |
 | 11 Accounts                                    | 15-22 %               | 2.5-3.8 M           | 3-5 h                |                     |                   |
 | 12 Rooms and chat                              | 20-28 %               | 3.4-4.8 M           | 4-6 h                |                     |                   |
 | 13 Saved games and leaving                     | 12-18 %               | 2.0-3.0 M           | 3-4 h                |                     |                   |
