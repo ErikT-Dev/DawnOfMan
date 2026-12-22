@@ -18,6 +18,7 @@ import { tileModelNameOf } from "./tileModelNameOf";
 import { useMapCamera } from "./useMapCamera";
 import { useMapModels } from "./useMapModels";
 import { useMapRoom } from "./useMapRoom";
+import { WaterClock } from "./WaterClock";
 import { useScreenScale } from "../useScreenScale";
 
 type Props = GameMapProps;
@@ -48,6 +49,7 @@ export function GameMap({ view, selected, onChooseHex }: Props): ReactElement {
       >
         <Canvas orthographic flat camera={CAMERA} frameloop="demand">
           <MapLights />
+          <WaterClock />
           <FitScene hexes={view.hexes} tilt={TILT} camera={camera.camera} room={room}>
             {models === null ? null : <MapScenery hexes={view.hexes} models={models} />}
             {view.hexes.map((hex) => (

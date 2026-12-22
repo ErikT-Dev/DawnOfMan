@@ -15,7 +15,7 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: true,
   webServer: { command: "npm run dev", url: BASE_URL, reuseExistingServer: true, timeout: 120_000 },
-  use: { baseURL: BASE_URL, trace: "retain-on-failure" },
+  use: { baseURL: BASE_URL, trace: "retain-on-failure", reducedMotion: "reduce" },
   projects: DESKTOP_SIZES.map((viewport) => ({
     name: `${viewport.width}x${viewport.height}`,
     use: { ...devices["Desktop Chrome"], viewport },

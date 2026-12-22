@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { MapModels } from "./MapModels";
 import { mapModelsOf } from "./mapModelsOf";
 import { MODEL_FILES } from "./MODEL_FILES";
+import { withMovingWater } from "./withMovingWater";
 
 export function useMapModels(): MapModels | null {
   const [models, setModels] = useState<MapModels | null>(null);
@@ -12,7 +13,7 @@ export function useMapModels(): MapModels | null {
     void Promise.all(MODEL_FILES.map(async (file) => loader.loadAsync(file))).then(
       (loaded) => {
         if (isCurrent) {
-          setModels(mapModelsOf(loaded.map((gltf) => gltf.scene)));
+          setModels(withMovingWater(mapModelsOf(loaded.map((gltf) => gltf.scene))));
         }
       },
       () => undefined,
