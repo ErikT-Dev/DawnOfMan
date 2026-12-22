@@ -76,5 +76,18 @@
     "lastActivity": 1797586296114,
     "weeklyUsageAtStart": 57,
     "weeklyUsageAtEnd": 97
+  },
+  {
+    "phase": "08",
+    "name": "Game screen and icons",
+    "activeMinutes": 512,
+    "helpers": 24,
+    "tokens": 207988013,
+    "cacheReadTokens": 202759610,
+    "outputTokens": 863700,
+    "tokensByModel": { "opus": 203905774, "sonnet": 4082239 },
+    "lastActivity": 1797951052725,
+    "weeklyUsageAtStart": 2,
+    "weeklyUsageAtEnd": 29
   }
 ]

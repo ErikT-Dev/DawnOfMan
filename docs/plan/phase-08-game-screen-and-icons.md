@@ -756,7 +756,8 @@ so it lists what A to C leave).
 | Fixer B | 10 | 136,904 | 52 | done |
 | Fixer C | 14 | 147,836 | 64 | done |
 | Fixer D | 3 | 136,828 | 39 | done |
-| Releaser | 26 | 85,489 | 21 | done |
+| Releaser | 31 | 86,465 | 21 | done |
+| Deployer | 3 | 68,701 | 12 | done |
 
 ## Report
 

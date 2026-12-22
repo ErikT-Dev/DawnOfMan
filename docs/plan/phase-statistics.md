@@ -22,3 +22,4 @@ phase is done.
 | 05 Units, foraging and combat                  | 2026-12-14 | 4 h 05 min  | 19      | 3.4 M      | 0.6 M         | 128.5 M     | 96 %  | 20 % (6 → 26)   |
 | 06 Discovery and ages                          | 2026-12-15 | 7 h 21 min  | 21      | 4.8 M      | 0.9 M         | 215.1 M     | 98 %  | 29 % (27 → 56)  |
 | 07 Settlements, traditions, events and scoring | 2026-12-18 | 12 h 02 min | 30      | 6.8 M      | 1.2 M         | 293.9 M     | 96 %  | 40 % (57 → 97)  |
+| 08 Game screen and icons                       | 2026-12-22 | 8 h 32 min  | 24      | 5.2 M      | 0.9 M         | 202.8 M     | 98 %  | 27 % (2 → 29)   |
