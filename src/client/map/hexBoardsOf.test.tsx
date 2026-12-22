@@ -102,6 +102,25 @@ describe("hexBoardsOf", () => {
     expect(screen.getByText(/red pen of animals/u)).toBeTruthy();
   });
 
+  it("does not highlight the player's own domestication when its hex is selected", () => {
+    const view = viewWithImprovedForest();
+    const ownDomesticationView: PlayerView = {
+      ...view,
+      tribes: view.tribes.map((tribe) =>
+        tribe.seat === view.seat
+          ? { ...tribe, domesticated: [{ kind: "animals", at: "2,0" }] }
+          : tribe,
+      ),
+      hexes: view.hexes.map((hex) =>
+        hex.at === "2,0" && hex.kind === "face_up" ? { ...hex, land: "Meadows" } : hex,
+      ),
+    };
+    const herds = hexBoardsOf(ownDomesticationView, "2,0").find((board) => board.at === "2,0");
+    expect(ownDomesticationView.turn).toBe(ownDomesticationView.seat);
+    expect(herds?.occupant).toBe(ownDomesticationView.seat);
+    expect(herds?.isHighlighted).toBe(false);
+  });
+
   it("names every tribe's domestication on one hex", () => {
     const view = viewWithImprovedForest();
     const sharedView: PlayerView = {

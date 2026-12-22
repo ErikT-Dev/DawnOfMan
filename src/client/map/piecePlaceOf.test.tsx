@@ -19,14 +19,21 @@ describe("piecePlaceOf", () => {
     expect(placesOn(["settlement", "domestication"])).toEqual(["0.38,-0.12", "-0.42,-0.1"]);
   });
 
-  it("gives each of three pieces on one hex a place of its own", () => {
-    const places = placesOn(["settlement", "domestication", "unit"]);
-    expect(new Set(places).size).toBe(3);
+  it("puts a settlement and a domestication on the halves and a unit in front of them", () => {
+    expect(placesOn(["settlement", "domestication", "unit"])).toEqual([
+      "0.38,-0.12",
+      "-0.42,-0.1",
+      "0,0.2",
+    ]);
   });
 
   it("gives two tribes' domestications on one hex a place each", () => {
     expect(placesOn(["domestication", "domestication"])).toEqual(["0.38,-0.12", "-0.42,-0.1"]);
-    const crowded = placesOn(["settlement", "domestication", "domestication", "unit"]);
-    expect(new Set(crowded).size).toBe(4);
+    expect(placesOn(["settlement", "domestication", "domestication", "unit"])).toEqual([
+      "0.38,-0.12",
+      "-0.42,-0.1",
+      "0,-0.5",
+      "0,0.2",
+    ]);
   });
 });
