@@ -195,6 +195,11 @@
   box-shadow: var(--shadow-panel);
 }
 
+.panel:focus-visible {
+  outline: 2px solid var(--colour-heading);
+  outline-offset: 2px;
+}
+
 .tribes,
 .choices {
   display: flex;
@@ -450,4 +455,190 @@
   padding: var(--space-small);
   border: 1px solid var(--colour-border);
   border-radius: var(--radius-panel);
+}
+
+.hexPanel {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-small);
+  min-height: 50%;
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-panel);
+  background: var(--colour-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+.selectedLabel {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+
+.hexPicture {
+  position: relative;
+  flex: none;
+  aspect-ratio: 272 / 200;
+  border-radius: var(--radius-control);
+  background: var(--colour-surface-sunken);
+  overflow: hidden;
+}
+
+.hexShape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--colour-selection);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.largeBoard {
+  position: absolute;
+  bottom: 6%;
+  left: 50%;
+  width: 72%;
+  transform: translateX(-50%);
+  filter: drop-shadow(var(--shadow-board));
+}
+
+.hexUnits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hexUnit {
+  padding: 3px 10px;
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-chip);
+  background: var(--colour-surface-sunken);
+  font-size: var(--font-size-small);
+}
+
+.bottomBar {
+  position: absolute;
+  right: calc(2 * var(--layout-edge) + var(--layout-stats-panel-width));
+  bottom: var(--layout-edge);
+  left: var(--layout-edge);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-medium);
+  height: var(--layout-bottom-bar-height);
+  padding: 0 var(--space-medium);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-panel);
+  background: var(--colour-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+.barActions {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  overflow: auto;
+}
+
+.barActions .controls {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.barActions .choices {
+  flex-direction: row;
+}
+
+.barActions .choice {
+  width: auto;
+  white-space: nowrap;
+}
+
+.barActions .panelHeading,
+.barActions .notice,
+.barActions p {
+  flex: none;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.barActions button {
+  flex: none;
+  align-self: center;
+}
+
+.selectedSummary {
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  line-height: 1.2;
+}
+
+.selectedName {
+  font-weight: var(--font-weight-bold);
+  color: var(--colour-heading);
+  white-space: nowrap;
+}
+
+.barButton,
+.endTurn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-small);
+  min-height: 56px;
+  padding: 0 var(--space-large);
+  border: 1px solid var(--colour-button-border);
+  border-radius: var(--radius-control);
+  background: var(--colour-button);
+  color: var(--colour-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  cursor: pointer;
+}
+
+.barButton:hover {
+  background: var(--colour-button-hover);
+}
+
+.barButton[aria-expanded="true"] {
+  border-color: var(--colour-heading);
+  color: var(--colour-heading);
+}
+
+.endTurn {
+  border-color: var(--colour-button-primary-border);
+  background: var(--colour-button-primary);
+  color: var(--colour-button-primary-text);
+  font-size: var(--font-size-emphasis);
+}
+
+.endTurn:hover {
+  background: var(--colour-button-primary-hover);
+}
+
+.barButton:focus-visible,
+.endTurn:focus-visible {
+  outline: 2px solid var(--colour-heading);
+  outline-offset: 2px;
+}
+
+.barCount {
+  padding: 1px var(--space-small);
+  border-radius: var(--radius-chip);
+  background: var(--colour-surface-sunken);
+  color: var(--colour-text);
+  font-size: var(--font-size-small);
 }

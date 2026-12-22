@@ -8,13 +8,11 @@ import { faceDownNeighbours } from "./faceDownNeighbours";
 import { faceUpNeighbours } from "./faceUpNeighbours";
 import { myUnits } from "./myUnits";
 import { placeName } from "./placeName";
-import { SelectedHexPanel } from "./SelectedHexPanel";
-import { UnitActions } from "./UnitActions";
+import { SelectedUnitSummary } from "./SelectedUnitSummary";
 import { unitText } from "./unitText";
 
 type Props = {
   readonly view: PlayerView;
-  readonly players: ReadonlyArray<string>;
   readonly selected: HexKey | null;
   readonly onChooseHex: (at: HexKey) => void;
   readonly onSend: (intent: GameIntent) => void;
@@ -22,9 +20,10 @@ type Props = {
 };
 
 export function UnitControls(props: Props): ReactElement {
-  const { view, players, selected, onChooseHex, onSend, onStartScout } = props;
+  const { view, selected, onChooseHex, onSend, onStartScout } = props;
   return (
     <div className={styles["controls"]}>
+      <SelectedUnitSummary view={view} selected={selected} />
       <h3 className={styles["panelHeading"]}>Your units</h3>
       <ul className={styles["choices"]} aria-label="Your units">
         {myUnits(view).map((unit) => (
@@ -44,7 +43,6 @@ export function UnitControls(props: Props): ReactElement {
       </ul>
       {selected === null ? null : (
         <>
-          <SelectedHexPanel view={view} at={selected} players={players} />
           <h3 className={styles["panelHeading"]}>Move to</h3>
           <ul className={styles["choices"]} aria-label="Move to">
             {faceUpNeighbours(view, selected).map((at) => (
@@ -66,18 +64,8 @@ export function UnitControls(props: Props): ReactElement {
               Scout
             </button>
           )}
-          <UnitActions view={view} at={selected} players={players} onSend={onSend} />
         </>
       )}
-      <button
-        type="button"
-        className={controls["button"]}
-        onClick={() => {
-          onSend({ type: "end_turn" });
-        }}
-      >
-        End turn
-      </button>
     </div>
   );
 }

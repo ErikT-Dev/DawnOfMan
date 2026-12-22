@@ -1,18 +1,23 @@
 import { useId, type ReactElement } from "react";
-import type { HexKey } from "../shared/HexKey";
 import type { FaceUpHexView } from "../shared/FaceUpHexView";
+import type { GameIntent } from "../shared/GameIntent";
+import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import { EVENT_SPOT_TEXTS } from "./EVENT_SPOT_TEXTS";
 import styles from "./GameScreen.module.css";
 import { hexEffectText } from "./hexEffectText";
 import { hexNameAt } from "./hexNameAt";
+import { HexUnitList } from "./HexUnitList";
 import { playerName } from "./playerName";
+import { SelectedHexPicture } from "./SelectedHexPicture";
 import { settlementOnHex } from "./settlementOnHex";
+import { UnitActions } from "./UnitActions";
 
 type Props = {
   readonly view: PlayerView;
   readonly at: HexKey;
   readonly players: ReadonlyArray<string>;
+  readonly onSend: (intent: GameIntent) => void;
 };
 
 type BoardRow = readonly [name: string, value: string];
@@ -37,7 +42,7 @@ function settlementRows(
   return [["Settlement", `${owner} ${found.settlement.level}`]];
 }
 
-export function SelectedHexPanel({ view, at, players }: Props): ReactElement | null {
+export function SelectedHexPanel({ view, at, players, onSend }: Props): ReactElement | null {
   const headingId = useId();
   const hex = view.hexes.find((candidate) => candidate.at === at);
   if (hex?.kind !== "face_up") {
@@ -52,10 +57,12 @@ export function SelectedHexPanel({ view, at, players }: Props): ReactElement | n
     ...hex.eventSpots.map((spot): BoardRow => ["Event", EVENT_SPOT_TEXTS[spot]]),
   ];
   return (
-    <section aria-labelledby={headingId}>
-      <h3 id={headingId} className={styles["panelHeading"]}>
+    <section className={styles["hexPanel"]} aria-labelledby={headingId}>
+      <p className={styles["selectedLabel"]}>Selected hex</p>
+      <h2 id={headingId} className={styles["panelTitle"]}>
         {hexNameAt(view, at)}
-      </h3>
+      </h2>
+      <SelectedHexPicture view={view} hex={hex} />
       <dl className={styles["boardStats"]} aria-label="Hex board">
         {rows.map(([name, value]) => (
           <div key={`${name}-${value}`} className={styles["stat"]}>
@@ -64,6 +71,8 @@ export function SelectedHexPanel({ view, at, players }: Props): ReactElement | n
           </div>
         ))}
       </dl>
+      <HexUnitList view={view} at={at} players={players} />
+      <UnitActions view={view} at={at} players={players} onSend={onSend} />
     </section>
   );
 }

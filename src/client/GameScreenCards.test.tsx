@@ -11,6 +11,7 @@ import { sampleTribe } from "../shared/testing/sampleTribe";
 import { REASON_TEXTS } from "./REASON_TEXTS";
 import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
+import { openDiscoveries } from "./testing/openDiscoveries";
 import { openGameScreen } from "./testing/openGameScreen";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
@@ -49,6 +50,7 @@ function buttonNames(listName: string): ReadonlyArray<string> {
 describe("GameScreen discovery cards", () => {
   it("shows each card of the row with its techs and takes one on the player's turn", () => {
     const rooms = openWithView(sampleView(1));
+    openDiscoveries();
     expect(screen.getByRole("list", { name: "Card 7 techs" }).textContent).toBe(
       "Different Sounds: Culture +1 Culture" +
         "Body Language: Master: increase Action count by 1" +
@@ -72,6 +74,7 @@ describe("GameScreen discovery cards", () => {
       ),
       turn: 2,
     });
+    openDiscoveries();
     expect(buttonNames("Card row")).toEqual([]);
     expect(screen.queryByRole("group", { name: "Discover techs" })).toBeNull();
     expect(screen.queryByRole("list", { name: "Mastering" })).toBeNull();

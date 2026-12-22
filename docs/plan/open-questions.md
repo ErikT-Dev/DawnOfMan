@@ -3667,3 +3667,47 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      "Show the whole island" brings it back.
 - **Where:** `src/client/map/` (`useMapCamera.ts`, `zoomCamera.ts`, `MapCameraControls.tsx`,
   `FitScene.tsx`, `GameMap.tsx`).
+
+## Q101. The selected hex panel and the bottom bar (phase 08, item 4.2)
+
+- **From:** the builder of phase 08 item 4.2 (2026-12-22), carrying out UI2.5 and UI2.7 and
+  moving the existing action controls into them.
+- **Questions and solutions:**
+  1. **Which actions go where.** The selected hex panel (left column, below the tribes panel,
+     shown while one of the player's units is selected) holds the hex, its picture with the
+     large board, the "Hex board" rows it showed before, the pieces on the hex ("On this hex")
+     and every action taken from that hex, as before in one group: Forage the land, Hunt, Train,
+     Attack, Settlement, Domesticate, Exhaust and Recover, Create, Trade, with their give-up and
+     Plenty fields (`UnitActions`, unchanged). The bottom bar holds the selected unit ("Selected
+     ..."), Your units, Move to and Scout (or the scouting steps, or the player's waiting choice,
+     or the notice of another player's), Discoveries, Traditions and End turn. The design puts
+     Move, Scout, Attack, Create and Trade in the bottom bar; Attack, Create and Trade stay with
+     the hex's actions because they share its give-up and Plenty choices. Option: split them out
+     and lift those choices. Easy to undo: which component renders where in `GameBoard`.
+  2. **The bottom bar's height.** It stays 88 px (the design's); controls that do not fit (many
+     units, a waiting choice with many buttons) scroll inside the bar. Option: a taller bar
+     whenever a choice waits.
+  3. **Discoveries and Traditions until item 6.** Each button opens its part (the card row; the
+     traditions and spirit guidance) in the right panel, one at a time, with `aria-expanded`;
+     item 6 turns them into windows. The Discoveries button shows the holding places used as
+     "1/3", so its name is "Discoveries 1/3". The card row is now shown only while Discoveries is
+     open, so the browser tests' card helpers open it first (`e2e/openDiscoveries.ts`).
+  4. **Board and tribe actions.** Discover, Master, the abilities and the board actions
+     (Influence into craft, experience, clearing the marks) stay on the player's board in the
+     right panel, which item 4.3 turns into the stats panel and item 6 splits with the
+     Discoveries window.
+  5. **The hex's picture.** Until 09's tiles (Q94.5) it is the hex as the map draws it: a hexagon
+     in its land colour outlined in the selection colour, with item 3.1's board drawn large over
+     its front (`hexBoardSvg`), the board's text as the picture's accessible name.
+  6. **The right panel scrolls with nothing to focus (protected file).** With Traditions moved
+     to the bottom bar, the right panel can overflow with no control in it (another tribe's
+     board, the player's own board during their waiting choice or after the match), and axe's
+     `scrollable-region-focusable` fails: a keyboard user could not scroll it. The panel
+     (`<aside>` "Tribes and actions") takes `tabIndex={0}`, and `eslint.config.js` allows
+     `tabIndex` on `aside` in `src/client/` through `jsx-a11y/no-noninteractive-tabindex`'s own
+     `tags` option; nothing is turned off. Options: an always-present button in the panel; a
+     scroll container inside it (the rule refuses `tabIndex` on a `div` too). Easy to undo:
+     one entry in `eslint.config.js`.
+- **Where:** `src/client/` (`GameBoard.tsx`, `BottomBar.tsx`, `SelectedHexPanel.tsx`,
+  `SelectedHexPicture.tsx`, `HexUnitList.tsx`, `SelectedUnitSummary.tsx`, `UnitControls.tsx`,
+  `TraditionsWindow.tsx`, `GameScreen.module.css`), `e2e/openDiscoveries.ts`.

@@ -153,6 +153,18 @@ Written by the helpers.
   whole-island view (the design stops at 2.2; 4 makes the small hex boards readable), the wheel
   around the pointer; a press that moves 4 px or more is a drag and chooses no hex. Options: the
   design's 2.2; any movement counting as a drag. Shows up on the map and its three buttons.
+- Q101: the selected hex panel (below the tribes panel) holds the hex's picture with its large
+  board, its rows, the pieces on it and every action taken from it (Forage the land to Trade);
+  the bottom bar holds the selected unit, Your units, Move to, Scout, Discoveries with the
+  holding places used ("1/3"), Traditions and End turn, scrolling inside its 88 px; until item
+  6, Discoveries and Traditions show the card row or the traditions in the right panel, one at
+  a time. Options: Attack, Create and Trade in the bottom bar as in the design (their give-up
+  and Plenty choices would have to be lifted); a taller bar. Shows up on the game screen.
+- Q101.6, protected file: `eslint.config.js` lets an `aside` in `src/client/` take `tabIndex`
+  (`jsx-a11y/no-noninteractive-tabindex`'s `tags` option), so the right panel, which scrolls,
+  can be focused and scrolled by keyboard when it holds no control (axe's
+  `scrollable-region-focusable`); no rule is turned off. Shows up in `npm run lint` and the
+  right panel's focus outline.
 
 ## Waiting for the owner
 
@@ -337,7 +349,7 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   `useScreenScale` for its own `zoom`. Client tests read a tribe card with
   `testing/tribeCardText`. The map still fits the whole island to the window, so at 1280×720
   part of it lies under the stats panel until the player zooms or drags.
-- [ ] **4.2 The selected hex panel and the bottom bar** (large). Covers UI2.5, UI2.7. Q94.5: the
+- [x] **4.2 The selected hex panel and the bottom bar** (large). Covers UI2.5, UI2.7. Q94.5: the
   hex's picture as the map draws it, cut to its outline, with a large copy of its board (item
   3.1's board, the green improved amounts); below it the units on the hex and the actions there
   (Forage the land, ...). Bottom bar: the selected unit or settlement and its actions, a
@@ -346,6 +358,26 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   `SettlementChoices`, `DomesticationChoices`, `TradeChoices`, `ScoutControls`, `BoardActions`,
   `WaitingChoiceControls`, `TurnControls`, ...) moves into this layout with its role and name
   kept, nothing it offers taken out.
+  Done (2026-12-22), Q101; differs from the design (not the spec) in where some actions sit:
+  the selected hex panel (`SelectedHexPanel`, in `.leftColumn` below the tribes panel, shown
+  while one of the player's units is selected) holds the hex's picture, the "Hex board" rows,
+  "On this hex" and all of `UnitActions` (Forage to Trade, with their give-up and Plenty
+  fields); the bottom bar (`BottomBar`, region "Selected unit and turn") holds "Selected ...",
+  Your units, Move to and Scout (or the scouting steps, or the player's waiting choice),
+  Discoveries ("Discoveries 1/3"), Traditions and End turn; its controls scroll inside it.
+  Discover, Master, the abilities and `BoardActions` stay on the board in the right panel.
+  For later items: Discoveries and Traditions are toggles (`aria-expanded`, one open at a
+  time, `GameWindow` state in `GameBoard`) that show `CardRow` or `TraditionsWindow` (now its
+  content only) in the right panel; item 6 turns them into windows. The card row shows only
+  while Discoveries is open: client tests call `testing/openDiscoveries`, browser tests
+  `e2e/openDiscoveries.ts` (used by `rowCards`, `rowCardTechs`, `takeCard`). The right panel
+  (`.panel`) is focusable (`tabIndex={0}`, Q101.6) because it may scroll with no control in
+  it; keep that, or a control always in it, when 4.3 rebuilds it. `npm run check` took 5.23 and
+  then 5.00 of its 5 minutes (the harness run alone about 190 s): the check-time budget has no
+  room left, and the next item to add work to the check may need to look at the harness run.
+  Locally, `tribeBoards.spec.ts` once timed out at 1280x720 with 2 workers and passed alone. The ability test
+  (`discoveryCards.spec.ts:28`) can run past its 240 s locally when 2 workers run it at two sizes at
+  once (random matches); alone at one size it took 43 s.
 - [ ] **4.3 The stats panel with the Learnings** (large). Covers UI2.6. Victory points, Food and
   Health against their limits, the Action, Influence and Strength counts, the resources (item
   2's icons and colours); upkeep, experience and craft, units and settlements, the exhaustion

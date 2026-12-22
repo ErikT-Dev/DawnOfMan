@@ -6,6 +6,7 @@ import type { TribeView } from "../shared/TribeView";
 import { sampleTribe } from "../shared/testing/sampleTribe";
 import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
+import { openDiscoveries } from "./testing/openDiscoveries";
 import { openGameScreen } from "./testing/openGameScreen";
 import { tribeCardText } from "./testing/tribeCardText";
 
@@ -132,6 +133,8 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
     expect(notice.textContent).toContain("The winner is Bob.");
     expect(screen.queryByRole("button", { name: "End turn" })).toBeNull();
     expect(screen.queryByRole("list", { name: "Your units" })).toBeNull();
+    openDiscoveries();
+    expect(screen.getByRole("list", { name: "Card row" })).toBeDefined();
     expect(screen.queryByRole("button", { name: /^Take card/u })).toBeNull();
     expect(screen.queryByRole("button", { name: "Turn 1 Influence into craft" })).toBeNull();
     const window = openTraditions();

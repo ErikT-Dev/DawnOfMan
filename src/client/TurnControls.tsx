@@ -22,7 +22,7 @@ export function TurnControls({ view, players, choices }: Props): ReactElement {
       {choice === null ? null : (
         <p className={styles["notice"]}>{waitingChoiceNotice(choice, players)}</p>
       )}
-      <UnitOrScoutControls view={view} players={players} choices={choices} />
+      <UnitOrScoutControls view={view} choices={choices} />
     </>
   );
 }

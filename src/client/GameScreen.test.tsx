@@ -11,6 +11,7 @@ import { REASON_TEXTS } from "./REASON_TEXTS";
 import { ANN_TOKEN } from "./testing/FakeSite";
 import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
+import { openDiscoveries } from "./testing/openDiscoveries";
 import { openGameScreen } from "./testing/openGameScreen";
 import { tribeCardText } from "./testing/tribeCardText";
 
@@ -78,6 +79,8 @@ describe("GameScreen", () => {
       "Human on Hex 2, Forest",
     );
     expect(within(board).getByRole("list", { name: "Cards held" }).textContent).toBe("None");
+    expect(screen.queryByRole("list", { name: "Card row" })).toBeNull();
+    openDiscoveries();
     expect(
       within(screen.getByRole("list", { name: "Card row" }))
         .getAllByRole("heading")

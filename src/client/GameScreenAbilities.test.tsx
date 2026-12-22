@@ -11,6 +11,7 @@ import type { TribeView } from "../shared/TribeView";
 import { sampleTribe } from "../shared/testing/sampleTribe";
 import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
+import { openDiscoveries } from "./testing/openDiscoveries";
 import { openGameScreen } from "./testing/openGameScreen";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
@@ -175,6 +176,7 @@ describe("GameScreen abilities, payments and later choices", () => {
     const rooms = openWithView(
       viewWithTribes({}, { cards: [{ card: 7, discovered: [], mastered: [], chosen: {} }] }),
     );
+    openDiscoveries();
     choose("Give up when a card's bonus fills the pool", "Opportunity");
     fireEvent.click(screen.getByRole("button", { name: "Take card 4" }));
     fireEvent.click(screen.getByRole("button", { name: "Bob, red" }));
