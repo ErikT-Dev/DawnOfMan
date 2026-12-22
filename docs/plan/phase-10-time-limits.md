@@ -170,6 +170,15 @@ Written by the helpers.
   that plays seed 57 (3 players, every part unlocked, 200 steps) through an attack waiting for
   its escape, so the normal check catches the saved state that lost the attack's time. No check
   weakened.
+- Review finding R2 (protected, WF-04, Q131.2): `kit.json` `protectedPaths` gains
+  `e2e/SCALED_CLOCK_SERVER.ts`, the second browser-test server's command that the protected
+  `playwright.config.ts` runs. Option: move the command into `playwright.config.ts`. No check
+  weakened.
+- Review finding R3 (harness, WF-05, Q131.3): four scenarios in `time.yaml` for TL2.2 and
+  Q126.4 (a choice ended by the bank, a queued choice's own 30 seconds, the turn player's own
+  choice stopping the turn clock, playing on after one's own choice timed out), required in
+  phase 10 (`required.yaml`, protected). Option: unit tests only. Shows up in the harness
+  report.
 
 ## Waiting for the owner
 
@@ -411,6 +420,7 @@ Finisher (2026-12-22). Not green: two findings stay.
 Fixed (fixer A): the engine keeps only the attack's own fields (`AttackAction`, no `receivedAt`) while it waits for the escape (`src/rules/resolveAttack.ts`), so the state holds exactly what its type and the saved schema name; nothing reads the time from it. `simulateMatch.test.ts` plays seed 57 in the normal check.
 
 **F2** `e2e/mapView.spec.ts:76` fails at all three sizes, locally and on GitHub: "the whole island again" (line 33, the canvas picture after "Show the whole island" is not equal to the first one). Every other step of the test passes. Likely cause: `steadyMapPicture` screenshots the whole `canvas` element, and the new top bar (turn time, free time, bank) or the tribe lines are drawn over it with text that changes every second, so a picture that is steady for 250 ms differs from one taken seconds earlier. A fixer should check this against the picture and mask or crop those parts in the helper, not loosen the assertion.
+Fixed (fixer B): the pictures showed it: only the top bar's "Turn ends in" and "Free time" differed (2 pixels at the edge of a masked value, as a value's box is as wide as its text). `steadyMapPicture` now also masks the top bar's whole clock list and each tribe line's time bank (`e2e/liveTimeTexts.ts`); the assertion is unchanged (Q131.1). `mapView.spec.ts` and `island.spec.ts` pass locally at all three sizes (`--workers=2`).
 
 #### Review findings (2026-12-23)
 
@@ -420,8 +430,10 @@ Verdict: ready after fixes. The engine matches TL1.1 to TL1.7, TL2.1, TL2.2, TL3
 Fixed (fixer A): server ids start with `server:` (`src/shared/SERVER_ACTION_ID_PREFIX.ts`, `makeDueTimeOuts.ts`), and the client message schema refuses such ids as `malformed_message` (`CLIENT_ACTION_ID_SCHEMA.ts`); RM8.3 amended in a `HARNESS:` commit, Q125.2 amended, line under For the owner's approval. Tests: `RoomAlarm.test.ts` (the id sent before the time-out is rejected and the time-out is logged; sent after it, rejected, and the next player's turn goes on), `parseClientMessage.test.ts`.
 
 **R2** `e2e/SCALED_CLOCK_SERVER.ts` holds the second browser-test server's command (scale, port, persist folder, migrate then `wrangler dev`) that the protected `playwright.config.ts` reads, but it is not in `kit.json` `protectedPaths` (WF-04, WF-20). Fix: add it to `protectedPaths` (a protected change, listed for the owner), or move the command into `playwright.config.ts`.
+Fixed (fixer B): added to `kit.json` `protectedPaths`; `npm run protected` lists it as added; line under For the owner's approval (Q131.2).
 
 **R3** The new TL2.2 behaviours have unit tests (`src/rules/choiceClock.test.ts`) but no scenarios (TE-01): a choice ending early because the bank runs out, each queued choice getting its own 30 s, the turn player's own choice stopping their turn clock, and Q126.4 (playing on after one's own choice timed out). Fix: add them to `harness/scenarios/time.yaml` in a `HARNESS:` commit with their `required.yaml` names (protected), on the record.
+Fixed (fixer B): four scenarios in `time.yaml`, required in phase 10, all passing; each `then` fails under the other reading (Q131.3, line under For the owner's approval).
 
 **R4 (for the owner, no fix now)** During a choice the top bar shows "Paused" (`src/client/TurnClock.tsx:19`) instead of the stopped turn's time left, which UI2.3 names. On the record as Q129.1; raised with the owner at approval.
 

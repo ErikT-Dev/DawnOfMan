@@ -4798,3 +4798,29 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `clockViewOf.ts`, `withClocksSettled.ts`; `src/server/clockScaleOf.ts`, `startRoomMatch.ts`,
   `MatchSetup.ts`, `Room.ts`; `playwright.config.ts`, `e2e/turnTimeOut.spec.ts`; tests in
   `src/rules/clockScale.test.ts`, `src/server/clockScaleOf.test.ts`.
+
+## Q131. The map picture in browser tests, the scaled-clock server's protection and the choice scenarios (phase 10, review findings F2, R2, R3)
+
+- **From:** fixer B of phase 10 (2026-12-23).
+- **Questions and solutions:**
+  1. **The map picture (F2).** The canvas screenshot of `steadyMapPicture` takes in the HTML
+     over the map, and the top bar's "Turn ends in" and "Free time" change every second; the
+     two pictures of "the whole island again" differed only there (2 pixels at the edge of a
+     masked value, since a value's box is as wide as its text). The helper now also masks the
+     top bar's whole clock list and each tribe line's time bank (`e2e/liveTimeTexts.ts`); the
+     assertion is unchanged. Options: stop the clock in the test (no way to do it from the
+     browser). Easy to undo.
+  2. **The scaled-clock server's command (R2, protected, WF-04).** `e2e/SCALED_CLOCK_SERVER.ts`
+     is added to `kit.json` `protectedPaths`, since the protected `playwright.config.ts` runs
+     its command. Options: move the command into `playwright.config.ts` (`turnTimeOut.spec.ts`
+     would then import the config for the server's address). Easy to undo.
+  3. **Scenarios for TL2.2 (R3, harness, WF-05).** Four scenarios in `time.yaml`, required in
+     phase 10: a choice ends when the bank runs out before its 30 seconds (bank 10: ends at
+     15 seconds); a choice that waits after an escape has its own 30 seconds (the attacked
+     tribe's escape after 20 seconds, then its unit loss still waits 25 seconds later, bank
+     865); the turn player's own choice after a Health price stops their turn clock (bank 895
+     after 10 seconds, not 885); and the turn player whose own choice timed out ends their turn
+     (Q126.4). Each `then` fails under the other reading. Easy to undo.
+- **Where:** `e2e/steadyMapPicture.ts`, `e2e/liveTimeTexts.ts`; `kit.json`;
+  `harness/scenarios/time.yaml`, `harness/required.yaml`;
+  `docs/plan/phase-10-time-limits.md` (For the owner's approval).
