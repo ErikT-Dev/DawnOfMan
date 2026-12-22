@@ -3931,3 +3931,49 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `tools/simulator/simulateInParallel.ts`, `tools/simulator/simulationWorker.ts`,
   `tools/simulator/resolveExtensionlessImports.ts`, `tools/simulator/SIMULATION_OPTIONS_SCHEMA.ts`,
   `tools/simulator/matchesToEndOptions.ts` (was `playMatchesToEnd.ts`), `e2e/firstPath.spec.ts`.
+
+## Q108. The layout and the map after the phase review (phase 08, findings R2, R3, R10, R12, R13)
+
+- **From:** the fixer of phase 08's review findings, group A (2026-12-22).
+- **Questions and solutions:**
+  1. **The bottom bar cannot show every choice whole at 1280×720** (R2, UI1.3). A tribe can
+     have 6 units and a unit up to 6 places to move to, and at 1280 pixels the bar has room
+     for about 380 pixels of choices beside Discoveries, Traditions and End turn. The
+     "Selected" summary now stays at the bar's left and never scrolls; the choices (Your
+     units, Move to, Scout, the scouting steps, a waiting choice) are smaller buttons that
+     wrap into two rows, and only what does not fit in two rows scrolls inside the bar. Below
+     1920 pixels the bar's own buttons are narrower. UI1.3 says so (a `HARNESS:` commit):
+     the deviation is written into the spec. Options: Your units into the tribes panel and
+     Move to into the selected hex panel (the bar would no longer show the selected unit's
+     actions, UI2.7); a bar that grows taller (it would cover the panels and the camera
+     buttons). Differs from the design, whose bar holds one row of action buttons with their
+     costs. Easy to undo.
+  2. **The whole island fits the room between the panels** (R3, UI2.2). The map measures a
+     hidden element placed by the layout tokens (`.mapRoom`, the window minus the top bar,
+     the bottom bar, the tribes column and the stats panel, scaled like the panels), fits the
+     island to it and centres it there; the zoom buttons and the wheel zoom around that room.
+     Options: the panels' sizes repeated as numbers in the map's code (they would drift from
+     `designTokens.css`). Easy to undo.
+  3. **A keyboard player moves the map with four pan buttons** (R13, FE-06). "Pan up", "Pan
+     left", "Pan right" and "Pan down" (120 pixels a press) sit in the group "Map view" as a
+     pad around "Show the whole island", with "Zoom in" and "Zoom out" beside it. Options:
+     arrow keys while the map has focus (the map is a picture, `role="img"`, and would have to
+     become a focusable control). Differs from the design, which has only the three buttons.
+     Easy to undo.
+  4. **The stats panel fits at 1920×1080 at the start of a match** (R12, UI1.3). The track
+     tiles are 4 to a row (the design shows 3 count tiles), with less padding; the settlements,
+     lost settlements and domestications are one line each; the board actions are a grid:
+     Turn 1 Influence into craft and Clear the marks side by side (Clear the marks now comes
+     before the give-up choice), the give-up choice on one line and the experience boxes 4 to
+     a row as in the design (2 on the narrow panel below 1920 pixels). Every row, text and
+     control is kept. Later in a match the Learnings and the abilities grow, and the panel then
+     scrolls inside, as before. Options: the design's grid for the experience boxes alone (the
+     panel still scrolled by about 200 pixels). Easy to undo.
+  5. **A selected board whose food type the player has a tech for shows both borders** (R10,
+     UI2.2): the selection colour as the outer frame and the green food-type-tech border inside
+     it, as the design draws them. Easy to undo.
+- **Where:** `harness/spec/screens.md` (UI1.3), `src/client/GameScreen.module.css`,
+  `src/client/UnitControls.tsx`, `src/client/map/` (`GameMap.tsx`, `FitScene.tsx`,
+  `useMapRoom.ts`, `MapRoom.ts`, `useMapCamera.ts`, `MapCameraControl.ts`,
+  `MapCameraControls.tsx` and its styles, `hexBoardSvg.ts`), `src/client/StatsPanel.module.css`,
+  `src/client/TribeBoard.tsx`, `src/client/BoardActions.tsx`, `src/client/SettlementHoldings.tsx`.

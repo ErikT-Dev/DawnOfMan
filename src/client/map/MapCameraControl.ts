@@ -6,6 +6,10 @@ export type MapCameraControl = {
   readonly zoomIn: () => void;
   readonly zoomOut: () => void;
   readonly showWholeIsland: () => void;
+  readonly panUp: () => void;
+  readonly panDown: () => void;
+  readonly panLeft: () => void;
+  readonly panRight: () => void;
   readonly unlessDragged: <Value>(action: (value: Value) => void) => (value: Value) => void;
   readonly pointerHandlers: MapPointerHandlers;
 };

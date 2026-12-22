@@ -4,8 +4,12 @@ import { describe, expect, it } from "vitest";
 import { MapCameraControls } from "./MapCameraControls";
 import { useMapCamera } from "./useMapCamera";
 
-function CameraProbe(): ReactElement {
-  const camera = useMapCamera();
+type ProbeProps = {
+  readonly roomCentre?: { readonly x: number; readonly y: number };
+};
+
+function CameraProbe({ roomCentre = { x: 0, y: 0 } }: ProbeProps): ReactElement {
+  const camera = useMapCamera(roomCentre);
   const [chosen, setChosen] = useState(0);
   const { zoom, panX, panY } = camera.camera;
   return (
@@ -87,5 +91,25 @@ describe("the map camera", () => {
     const map = screen.getByRole("img", { name: "Map" });
     fireEvent.wheel(map, { deltaY: -100, clientX: 40, clientY: -20 });
     expect(shown()).toBe("zoom 1.2500 pan -10.0 5.0 chosen 0");
+  });
+
+  it("keeps the point under the pointer in place when the room's centre is off the middle", () => {
+    render(<CameraProbe roomCentre={{ x: 20, y: -10 }} />);
+    const map = screen.getByRole("img", { name: "Map" });
+    fireEvent.wheel(map, { deltaY: -100, clientX: 60, clientY: -30 });
+    expect(shown()).toBe("zoom 1.2500 pan -10.0 5.0 chosen 0");
+  });
+
+  it("moves the map by its pan buttons", () => {
+    render(<CameraProbe />);
+    fireEvent.click(screen.getByRole("button", { name: "Pan left" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pan up" }));
+    expect(shown()).toBe("zoom 1.0000 pan 120.0 120.0 chosen 0");
+    fireEvent.click(screen.getByRole("button", { name: "Pan right" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pan right" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pan down" }));
+    expect(shown()).toBe("zoom 1.0000 pan -120.0 0.0 chosen 0");
+    fireEvent.click(screen.getByRole("button", { name: "Show the whole island" }));
+    expect(shown()).toBe("zoom 1.0000 pan 0.0 0.0 chosen 0");
   });
 });

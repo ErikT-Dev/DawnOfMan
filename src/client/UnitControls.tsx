@@ -22,50 +22,52 @@ type Props = {
 export function UnitControls(props: Props): ReactElement {
   const { view, selected, onChooseHex, onSend, onStartScout } = props;
   return (
-    <div className={styles["controls"]}>
+    <div className={styles["unitControls"]}>
       <SelectedUnitSummary view={view} selected={selected} />
-      <h3 className={styles["panelHeading"]}>Your units</h3>
-      <ul className={styles["choices"]} aria-label="Your units">
-        {myUnits(view).map((unit) => (
-          <li key={unit.at}>
-            <button
-              type="button"
-              className={styles["choice"]}
-              aria-pressed={unit.at === selected}
-              onClick={() => {
-                onChooseHex(unit.at);
-              }}
-            >
-              {unitText(view, unit)}
-            </button>
-          </li>
-        ))}
-      </ul>
-      {selected === null ? null : (
-        <>
-          <h3 className={styles["panelHeading"]}>Move to</h3>
-          <ul className={styles["choices"]} aria-label="Move to">
-            {faceUpNeighbours(view, selected).map((at) => (
-              <li key={at}>
-                <button
-                  type="button"
-                  className={styles["choice"]}
-                  onClick={() => {
-                    onSend({ type: "move", from: selected, to: at });
-                  }}
-                >
-                  {placeName(view, at)}
-                </button>
-              </li>
-            ))}
-          </ul>
-          {faceDownNeighbours(view, selected).length === 0 ? null : (
-            <button type="button" className={controls["button"]} onClick={onStartScout}>
-              Scout
-            </button>
-          )}
-        </>
-      )}
+      <div className={styles["unitChoices"]}>
+        <h3 className={styles["panelHeading"]}>Your units</h3>
+        <ul className={styles["choices"]} aria-label="Your units">
+          {myUnits(view).map((unit) => (
+            <li key={unit.at}>
+              <button
+                type="button"
+                className={styles["choice"]}
+                aria-pressed={unit.at === selected}
+                onClick={() => {
+                  onChooseHex(unit.at);
+                }}
+              >
+                {unitText(view, unit)}
+              </button>
+            </li>
+          ))}
+        </ul>
+        {selected === null ? null : (
+          <>
+            <h3 className={styles["panelHeading"]}>Move to</h3>
+            <ul className={styles["choices"]} aria-label="Move to">
+              {faceUpNeighbours(view, selected).map((at) => (
+                <li key={at}>
+                  <button
+                    type="button"
+                    className={styles["choice"]}
+                    onClick={() => {
+                      onSend({ type: "move", from: selected, to: at });
+                    }}
+                  >
+                    {placeName(view, at)}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {faceDownNeighbours(view, selected).length === 0 ? null : (
+              <button type="button" className={controls["button"]} onClick={onStartScout}>
+                Scout
+              </button>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }

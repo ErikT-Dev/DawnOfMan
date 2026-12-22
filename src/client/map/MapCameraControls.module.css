@@ -2,9 +2,41 @@
   position: absolute;
   bottom: calc(2 * var(--layout-edge) + var(--layout-bottom-bar-height));
   left: calc(2 * var(--layout-edge) + var(--layout-side-panel-width));
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-areas:
+    ". up . zoomIn"
+    "left whole right zoomOut"
+    ". down . .";
+  grid-template-columns: repeat(4, 44px);
   gap: var(--space-small);
+}
+
+.zoomIn {
+  grid-area: zoomIn;
+}
+
+.zoomOut {
+  grid-area: zoomOut;
+}
+
+.whole {
+  grid-area: whole;
+}
+
+.up {
+  grid-area: up;
+}
+
+.left {
+  grid-area: left;
+}
+
+.right {
+  grid-area: right;
+}
+
+.down {
+  grid-area: down;
 }
 
 .button {
@@ -32,7 +64,7 @@
   outline-offset: 2px;
 }
 
-.whole {
+.glyph {
   width: 18px;
   height: 18px;
   fill: none;

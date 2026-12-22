@@ -226,6 +226,22 @@ Written by the helpers.
   `simulationWorker.ts`, `resolveExtensionlessImports.ts`, `SIMULATION_OPTIONS_SCHEMA.ts`;
   `playMatchesToEnd.ts` becomes `matchesToEndOptions.ts`; `runSimulation.ts` plays through the
   workers), because the check took 5.72 of its 5 minutes. Nothing it checks changed.
+- Q108.1: the bottom bar's choices wrap into two rows of smaller buttons and only what does not
+  fit in them scrolls inside the bar; the "Selected" summary never scrolls. UI1.3 changed to say
+  so (`HARNESS:` commit). Options: Your units and Move to moved into the panels; a taller bar.
+  Shows up in the bottom bar below 1920 pixels.
+- Q108.2: the whole island fits the room between the panels and bars, measured from a hidden
+  element placed by the layout tokens. Options: the panels' sizes repeated in the map's code.
+  Shows up on the map at every size.
+- Q108.3: four pan buttons (Pan up, left, right, down) in "Map view", around "Show the whole
+  island", so a keyboard player can move the map; the design has only the three camera buttons.
+  Options: arrow keys on a focusable map. Shows up at the map's bottom left.
+- Q108.4: the stats panel tightened to fit at 1920×1080 at a match's start: tiles 4 to a row,
+  one line each for settlements, lost settlements and domestications, board actions in a grid
+  (Clear the marks beside Turn 1 Influence into craft, the experience boxes 4 to a row).
+  Options: the experience boxes' grid alone (still scrolled). Shows up in the stats panel.
+- Q108.5: a selected board with a food-type tech shows the selection frame outside and the green
+  border inside. Shows up on the map.
 
 ## Waiting for the owner
 
@@ -606,19 +622,21 @@ so it lists what A to C leave).
   "Differences from the design" under UI2.1, one line per difference with its Q number,
   recorded in `open-questions.md` and For the owner's approval; a difference that is not the
   spec winning is written into the spec as a deviation, or fixed.
-- [ ] **R2** `GameScreen.module.css` `.barActions` (overflow auto, nowrap rows): at 1280×720 the
+- [x] **R2** `GameScreen.module.css` `.barActions` (overflow auto, nowrap rows): at 1280×720 the
   bottom bar does not show whole (`firstPath` `game-1280x720.png`: "Selected / No unit" out of
   view, "Your units" cut; `unitActions` `foraged-1280x720.png`: the selected unit's button cut
   off; Move to and Scout only reachable by scrolling). Breaks UI1.3 ("the top and bottom bars
   always show whole") and UI2.7; Q101.2 chose scrolling without changing UI1.3. Fix: make the
   bar fit at 1280 (two rows, shorter unit labels, or Your units elsewhere), or record a spec
   change to UI1.3 first.
-- [ ] **R3** `map/FitScene.tsx` line 28 fits the island to the whole window (`three.size`), not
+  fixed: the "Selected" summary stays at the bar's left; the choices are smaller buttons that wrap into two rows and only what does not fit in them scrolls inside the bar; the bar's own buttons are narrower below 1920 pixels. UI1.3 says so first (`HARNESS:` commit 6abc55d), Q108.1. At 1280×720 the units and the selected unit's choices of the first path now show whole.
+- [x] **R3** `map/FitScene.tsx` line 28 fits the island to the whole window (`three.size`), not
   to the room between the panels, so at every size part of the island lies under the panels
   and bars (`game-1920x1080.png`, `own-board-1920x1080.png`: hexes at x≈1440-1500 under the
   right panel). "Show the whole island" does not show it whole (UI2.2). The design shifts the
   map left of the stats panel. Fix: fit to the window minus the side panels and bars (the
   `--layout-*` sizes times `useScreenScale`) and offset the centre to match.
+  fixed: `GameMap` measures a hidden `.mapRoom` element placed by the layout tokens (`useMapRoom`), `FitScene` fits and centres the island in it, and the zoom buttons and the wheel zoom around it (Q108.2).
 - [ ] **R4** `useGameChoices.ts` line 16, `chooseHex.ts` line 10, `SelectedUnitSummary.tsx` line
   14: only the player's own units can be selected, so a settlement is never selected,
   highlighted or shown in the bottom bar, and a settlement hex with no unit cannot be chosen.
@@ -655,21 +673,24 @@ so it lists what A to C leave).
   guidance improve. Q97.2 widened it on the record without changing the spec (WF-03). Fix:
   write the wider rule into UI2.2 (a `HARNESS:` commit, in R1's list), or mark only tech,
   tradition and spirit-guidance gains.
-- [ ] **R10 (suggestion)** `map/hexBoardSvg.ts` lines 83-90 (`borderOf`): on the selected board
+- [x] **R10 (suggestion)** `map/hexBoardSvg.ts` lines 83-90 (`borderOf`): on the selected board
   the selection colour replaces the green food-type-tech border (UI2.2); the design draws both.
   Fix: both, for example the green border inside the selection frame.
+  fixed: a selected board with a food-type tech draws the selection frame outside and the green border inside (`bordersOf` in `hexBoardSvg.ts`, a unit test in `hexBoardsOf.test.tsx`), Q108.5.
 - [ ] **R11 (suggestion)** Known gaps: the tribes panel shows no "has left" mark (no view field
   yet; leaving is phase 13), and Covers excludes only the away marks and time banks. Fix: add
   the gap to Known gaps and to Covers' exceptions.
-- [ ] **R12 (suggestion)** At 1920×1080 the stats panel overflows and scrolls, though the design
+- [x] **R12 (suggestion)** At 1920×1080 the stats panel overflows and scrolls, though the design
   fits it; the committed `own-board-1920x1080.png` and `game-1920x1080.png` show it scrolled to
   the bottom, without victory points, Food, Health or the counts. UI1.3 (scrolling is for
   smaller screens). Fix: tighten the panel to fit at 1920×1080 (for example the design's grid
   for the experience boxes and board actions), and take the screenshot with the panel at its
   top.
-- [ ] **R13 (suggestion)** `map/useMapCamera.ts`: the map pans only by dragging, so a keyboard
+  fixed: the stats panel fits at 1920×1080 at a match's start (tiles 4 to a row, holdings as lines, board actions in a grid with the experience boxes 4 to a row, 2 below 1920 pixels), Q108.4; `own-board-1920x1080.png` and `game-1920x1080.png` retaken with the panel whole. Later in a match the Learnings still make it scroll inside.
+- [x] **R13 (suggestion)** `map/useMapCamera.ts`: the map pans only by dragging, so a keyboard
   user cannot bring a zoomed-in part off the middle into view (FE-06). Fix: arrow keys while
   the map has focus, or pan buttons in "Map view".
+  fixed: four buttons "Pan up", "Pan left", "Pan right" and "Pan down" (120 px a press) in "Map view" around "Show the whole island" (a unit test in `useMapCamera.test.tsx`; C's browser test of the camera buttons can press them), Q108.3.
 
 #### Helper log
 

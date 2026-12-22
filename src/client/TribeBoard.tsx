@@ -13,6 +13,7 @@ import { LearningsList } from "./LearningsList";
 import { ownGiveUp } from "./ownGiveUp";
 import { OwnGiveUpChoice } from "./OwnGiveUpChoice";
 import { playerName } from "./playerName";
+import stats from "./StatsPanel.module.css";
 import { TribeHoldings } from "./TribeHoldings";
 
 type Props = {
@@ -42,7 +43,7 @@ export function TribeBoard({ view, seat, players, onSend }: Props): ReactElement
   }
   const title = isOwnBoard ? "Your board" : `${playerName(players, seat)}'s board`;
   return (
-    <section className={styles["controls"]} aria-labelledby={headingId}>
+    <section className={stats["board"]} aria-labelledby={headingId}>
       <h3 id={headingId} className={styles["panelHeading"]}>
         {title}
       </h3>
