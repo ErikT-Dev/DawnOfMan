@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { PLAYER_COLOURS } from "../shared/PLAYER_COLOURS";
+import type { ClockView } from "../shared/ClockView";
 import type { Seat } from "../shared/Seat";
 import type { TribeView } from "../shared/TribeView";
 import styles from "./GameScreen.module.css";
@@ -7,25 +8,32 @@ import { GameIcon } from "./icons/GameIcon";
 import { playerColourToken } from "./playerColourToken";
 import { playerName } from "./playerName";
 import { tribeCardLine } from "./tribeCardLine";
+import { TribeTimeBank } from "./TribeTimeBank";
 
 type Props = {
   readonly tribe: TribeView;
   readonly players: ReadonlyArray<string>;
+  readonly clock: ClockView | null;
+  readonly clockOffsetMs: number;
   readonly isOwn: boolean;
   readonly isPlaying: boolean;
   readonly isShown: boolean;
   readonly onShowBoard: (seat: Seat) => void;
 };
 
-export function TribeCard({
-  tribe,
-  players,
-  isOwn,
-  isPlaying,
-  isShown,
-  onShowBoard,
-}: Props): ReactElement {
+function statusOf(tribe: TribeView, isPlaying: boolean): "Away" | "Playing" | "Waiting" {
+  if (tribe.isAway) {
+    return "Away";
+  }
+  return isPlaying ? "Playing" : "Waiting";
+}
+
+const STATUS_CLASSES = { Away: "away", Playing: "playing", Waiting: "waiting" } as const;
+
+export function TribeCard(props: Props): ReactElement {
+  const { tribe, players, clock, clockOffsetMs, isOwn, isPlaying, isShown, onShowBoard } = props;
   const { seat, influenceCount, strength, victoryPoints, age } = tribe;
+  const status = statusOf(tribe, isPlaying);
   return (
     <li className={isOwn ? styles["ownTribe"] : styles["tribe"]}>
       <div className={styles["tribeHeader"]}>
@@ -45,9 +53,7 @@ export function TribeCard({
           {playerName(players, seat)}
           {isOwn ? " (you)" : ""}, {PLAYER_COLOURS[seat]}
         </button>
-        <span className={isPlaying ? styles["playing"] : styles["waiting"]}>
-          {isPlaying ? "Playing" : "Waiting"}
-        </span>
+        <span className={styles[STATUS_CLASSES[status]]}>{status}</span>
       </div>
       <dl className={styles["tribeCounts"]}>
         <div className={styles["tribeCount"]}>
@@ -73,7 +79,10 @@ export function TribeCard({
           <dd>{age}</dd>
         </div>
       </dl>
-      <p className={styles["tribeLine"]}>{tribeCardLine(tribe)}</p>
+      <p className={styles["tribeLine"]}>
+        {tribeCardLine(tribe)} ·{" "}
+        <TribeTimeBank tribe={tribe} clock={clock} clockOffsetMs={clockOffsetMs} />
+      </p>
     </li>
   );
 }

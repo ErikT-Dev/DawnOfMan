@@ -5,15 +5,18 @@ import { EventSpotCard } from "./EventSpotCard";
 import styles from "./GameScreen.module.css";
 import type { GameWindow } from "./GameWindow";
 import { playerName } from "./playerName";
+import { TurnClock } from "./TurnClock";
 
 type Props = {
   readonly view: PlayerView;
   readonly players: ReadonlyArray<string>;
+  readonly clockOffsetMs: number;
   readonly openWindow: GameWindow | null;
   readonly onToggleWindow: (window: GameWindow) => void;
 };
 
-export function TurnBar({ view, players, openWindow, onToggleWindow }: Props): ReactElement {
+export function TurnBar(props: Props): ReactElement {
+  const { view, players, clockOffsetMs, openWindow, onToggleWindow } = props;
   const turnText =
     view.turn === view.seat ? "Your turn" : `${playerName(players, view.turn)}'s turn`;
   return (
@@ -32,6 +35,7 @@ export function TurnBar({ view, players, openWindow, onToggleWindow }: Props): R
         })}
       </ol>
       <div className={styles["clock"]}>
+        <TurnClock view={view} clockOffsetMs={clockOffsetMs} />
         <button
           type="button"
           className={styles["barButton"]}

@@ -10,12 +10,20 @@ type Props = {
   readonly view: PlayerView;
   readonly players: ReadonlyArray<string>;
   readonly choices: GameChoices;
+  readonly clockOffsetMs: number;
 };
 
-export function TurnControls({ view, players, choices }: Props): ReactElement {
+export function TurnControls({ view, players, choices, clockOffsetMs }: Props): ReactElement {
   const choice = view.waitingChoice;
   if (choice?.by === view.seat) {
-    return <WaitingChoiceControls view={view} choice={choice} onSend={choices.send} />;
+    return (
+      <WaitingChoiceControls
+        view={view}
+        choice={choice}
+        clockOffsetMs={clockOffsetMs}
+        onSend={choices.send}
+      />
+    );
   }
   return (
     <>

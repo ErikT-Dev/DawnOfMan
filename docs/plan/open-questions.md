@@ -4732,3 +4732,28 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      view per player; it is not a client message, so `room-requests-per-session` is unchanged.
      The simulator opens no connections, so the budgets do not see it; phase 15's live check of
      the awake estimate includes it.
+
+## Q129. The time and away marks on the game screen (phase 10, item 5.1)
+
+- **From:** the builder of phase 10, item 5.1 (2026-12-22).
+- **Questions and solutions:**
+  1. **The top bar** (UI2.3, Q124.14) shows three labelled times beside Menu: "Turn ends in"
+     (the turn clock's deadline less now), "Free time" (the player's own running clock's free
+     time left, turn or choice) and "Time bank" (the player's own bank, counting down live), as
+     m:ss rounded down. While a choice waits the view carries only the choice's clock, so the
+     turn's time reads "Paused"; free time reads "-" while no clock of the player's runs, and the
+     turn's time reads "-" when no clock runs (the match has ended). Options: carry the stopped
+     turn's time left in the view (a view change in protocol 10) to show it frozen. Easy to undo.
+  2. **The tribes panel** (UI2.4) ends each tribe's line with "Time bank m:ss", counting down for
+     the tribe whose clock runs, and shows "Away" (in the away colour already in the design
+     tokens) in the status slot in place of Playing or Waiting. Easy to undo.
+  3. **The choice's seconds:** the choosing player sees "Time left to choose: m:ss" under the
+     choice's explanation. Easy to undo.
+  4. **The client's clock:** the game host's view event now carries the message's `serverTime`;
+     the store keeps how far the server's clock is ahead of the browser's at each view
+     (`clockOffsetMs`, FE-03: no second store), and each time shown counts down once a second
+     from the view and that offset. No message is sent for it (DO-05). Easy to undo.
+- **Where:** `src/client/TurnClock.tsx`, `TribeTimeBank.tsx`, `ChoiceTimeLeft.tsx`,
+  `useServerNow.ts`, `clockText.ts`, `TribeCard.tsx`, `GameStore.ts`,
+  `src/hosts/RemoteGameHost.ts`, `src/shared/GameHostEvent.ts`; tests in
+  `src/client/GameScreenTime.test.tsx`.

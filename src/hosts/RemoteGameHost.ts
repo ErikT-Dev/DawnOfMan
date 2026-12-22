@@ -31,6 +31,7 @@ export class RemoteGameHost implements GameHost {
   private socket: RoomSocket | null = null;
   private status: ConnectionStatus = "connecting";
   private latestView: PlayerView | null = null;
+  private latestServerTime = 0;
   private failedAttempts = 0;
 
   constructor(options: RemoteGameHostOptions) {
@@ -71,7 +72,7 @@ export class RemoteGameHost implements GameHost {
     this.listeners.add(listener);
     listener({ type: "connection", status: this.status });
     if (this.latestView !== null) {
-      listener({ type: "view", view: this.latestView });
+      listener({ type: "view", view: this.latestView, serverTime: this.latestServerTime });
     }
     return () => {
       this.listeners.delete(listener);
@@ -129,7 +130,8 @@ export class RemoteGameHost implements GameHost {
     switch (message.type) {
       case "view":
         this.latestView = message.view;
-        this.emit({ type: "view", view: message.view });
+        this.latestServerTime = message.serverTime;
+        this.emit({ type: "view", view: message.view, serverTime: message.serverTime });
         return;
       case "accepted":
         this.unanswered.delete(message.actionId);

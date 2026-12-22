@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import type { GameIntent } from "../shared/GameIntent";
 import type { PlayerView } from "../shared/PlayerView";
 import type { WaitingChoice } from "../shared/WaitingChoice";
+import { ChoiceTimeLeft } from "./ChoiceTimeLeft";
 import controls from "./controls.module.css";
 import styles from "./GameScreen.module.css";
 import { heldResources } from "./heldResources";
@@ -11,6 +12,7 @@ import { myUnits } from "./myUnits";
 type Props = {
   readonly view: PlayerView;
   readonly choice: WaitingChoice;
+  readonly clockOffsetMs: number;
   readonly onSend: (intent: GameIntent) => void;
 };
 
@@ -76,12 +78,21 @@ function choiceText(view: PlayerView, choice: WaitingChoice): ChoiceText {
   }
 }
 
-export function WaitingChoiceControls({ view, choice, onSend }: Props): ReactElement {
+export function WaitingChoiceControls({
+  view,
+  choice,
+  clockOffsetMs,
+  onSend,
+}: Props): ReactElement {
   const { heading, explanation, listName, buttons } = choiceText(view, choice);
+  const { clock } = view;
   return (
     <div className={styles["controls"]}>
       <h3 className={styles["panelHeading"]}>{heading}</h3>
       <p className={controls["label"]}>{explanation}</p>
+      {clock?.kind === "choice" && clock.seat === view.seat ? (
+        <ChoiceTimeLeft clock={clock} clockOffsetMs={clockOffsetMs} />
+      ) : null}
       <ul className={styles["choices"]} aria-label={listName}>
         {buttons.map(({ key, label, intent }) => (
           <li key={key}>

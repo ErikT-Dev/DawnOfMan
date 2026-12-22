@@ -36,22 +36,32 @@ function tellsSubscribersUntilTheyUnsubscribe({ host, connect, deliver }: GameHo
   connect();
   const actionId = host.sendIntent(MOVE);
   deliver({ type: "accepted", protocolVersion: PROTOCOL_VERSION, actionId });
-  deliver({ type: "view", protocolVersion: PROTOCOL_VERSION, serverTime: 0, view: sampleView(2) });
+  deliver({
+    type: "view",
+    protocolVersion: PROTOCOL_VERSION,
+    serverTime: 5_000,
+    view: sampleView(2),
+  });
   expect(heard.events).toEqual([
     { type: "connection", status: "connecting" },
     { type: "connection", status: "connected" },
     { type: "accepted", actionId },
-    { type: "view", view: sampleView(2) },
+    { type: "view", view: sampleView(2), serverTime: 5_000 },
   ]);
   expect(stopped.events).toEqual([{ type: "connection", status: "connecting" }]);
 }
 
 function tellsANewSubscriberTheCurrentState({ host, connect, deliver }: GameHostBench): void {
   connect();
-  deliver({ type: "view", protocolVersion: PROTOCOL_VERSION, serverTime: 0, view: sampleView(4) });
+  deliver({
+    type: "view",
+    protocolVersion: PROTOCOL_VERSION,
+    serverTime: 7_000,
+    view: sampleView(4),
+  });
   expect(new HeardEvents(host).events).toEqual([
     { type: "connection", status: "connected" },
-    { type: "view", view: sampleView(4) },
+    { type: "view", view: sampleView(4), serverTime: 7_000 },
   ]);
 }
 

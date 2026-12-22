@@ -147,6 +147,12 @@ Written by the helpers.
 - Item 4 (protected, WF-04): the game driver (`tools/harness/GAME_DRIVER.ts`,
   `startGameSession.ts`) gains `given.away`, the seats whose players are not connected, as
   `HARNESS.md` defines it. No check weakened.
+- Q129 (item 5.1): the top bar shows "Turn ends in", "Free time" and "Time bank" beside Menu;
+  during a choice the turn's time reads "Paused" (the view carries only the choice's clock) and
+  the chooser sees "Time left to choose" under the choice; each tribe's line ends with its live
+  "Time bank" and "Away" replaces Playing or Waiting; the client counts down from the view and
+  the server's time. Option: carry the stopped turn's time in the view. Shows up on the game
+  screen.
 
 ## Waiting for the owner
 
@@ -330,7 +336,7 @@ Order: 1.1, 1.2, 2, 3.1, 3.2, 4, 5.1, 5.2 (4 can go at any point after 1.2).
   Differs: nothing.
   For later items: 5.1 shows "Away" from `tribe.isAway`; a view can change without a new
   `stateVersion` (a connect or close), so the client must take a view with the same version.
-- [ ] **5.1 The time and away marks on the game screen** (large). UI2.3, UI2.4, TL1.7, Q124.14,
+- [x] **5.1 The time and away marks on the game screen** (large). UI2.3, UI2.4, TL1.7, Q124.14,
   in the approved design (D12) and the room 08 left: the top bar's `.clock` slot
   (`--layout-clock-width`, `TurnBar`) beside "Menu", the tribes panel's status slot (Playing or
   Waiting, where Away goes) and the end of each tribe's line (`TribesList`, `TribeCard`,
@@ -339,6 +345,19 @@ Order: 1.1, 1.2, 2, 3.1, 3.2, 4, 5.1, 5.2 (4 can go at any point after 1.2).
   `GameStore`); m:ss rounded down. Client tests with the fake host (`GameScreen*.test.tsx`
   patterns, `testing/tribeCardText`); the browser screenshots of the game screen change, so
   retake them as `MODULE.md` says; check 1280x720 for overflow (Q122).
+  Done (2026-12-22): `GameHostEvent`'s view carries `serverTime` (`RemoteGameHost` keeps it for
+  new subscribers); `GameStoreState.clockOffsetMs` (server time less browser time at each view,
+  the browser clock injected into `GameStore`); `useServerNow` ticks once a second; `TurnClock`
+  in the top bar's `.clock` slot, `TribeTimeBank` at the end of each tribe's line, "Away" in the
+  status slot (`--colour-away`), `ChoiceTimeLeft` in `WaitingChoiceControls`; `clockText` (m:ss
+  rounded down). Tests in `GameScreenTime.test.tsx` (fake timers), the game host contract and
+  `GameStore.test.tsx`; `deliverView` takes a server time. The 1280x720 game screen fits; the
+  `firstPath.spec.ts` screenshots are retaken. Q129.
+  Differs: during a choice the top bar's turn time reads "Paused" (the view carries only the
+  choice's clock).
+  For later items: only `firstPath.spec.ts`'s screenshots were retaken; the other specs' game
+  screenshots still show the old top bar and tribe lines (the finisher retakes them). 5.2's
+  browser test can read the top bar's "Turn ends in" and each tribe line's "Time bank m:ss".
 - [ ] **5.2 The shortened clock and its browser test** (large). The exit criterion, Q124.15:
   the Worker reads `CLOCK_SCALE` (default 1), the room saves it with the match's setup at the
   start, and the engine scales every TL1 and TL2 duration by it. A browser test in `e2e/`

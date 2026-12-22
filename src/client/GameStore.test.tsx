@@ -56,12 +56,24 @@ describe("GameStore", () => {
       connection: "connecting",
       pending: [],
       rejection: null,
+      clockOffsetMs: 0,
     });
     host.tell({ type: "connection", status: "connected" });
-    host.tell({ type: "view", view: sampleView(2) });
+    host.tell({ type: "view", view: sampleView(2), serverTime: 0 });
     expect(store.getState()).toEqual(
       expect.objectContaining({ view: sampleView(2), connection: "connected" }),
     );
+  });
+
+  it("keeps how far the server's clock is ahead of this browser's clock at each view", () => {
+    const host = new ScriptedHost();
+    let browserTime = 1_000;
+    const store = new GameStore(host, () => browserTime);
+    host.tell({ type: "view", view: sampleView(2), serverTime: 4_000 });
+    expect(store.getState().clockOffsetMs).toBe(3_000);
+    browserTime = 10_000;
+    host.tell({ type: "view", view: sampleView(2), serverTime: 9_500 });
+    expect(store.getState().clockOffsetMs).toBe(-500);
   });
 
   it("marks a sent intent pending until the host says it was accepted", () => {
@@ -98,7 +110,7 @@ describe("GameStore", () => {
     const { result, unmount } = renderHook(() => useGameStoreState(store));
     expect(result.current.view).toBeNull();
     act(() => {
-      host.tell({ type: "view", view: sampleView(5) });
+      host.tell({ type: "view", view: sampleView(5), serverTime: 0 });
     });
     expect(result.current.view?.stateVersion).toBe(5);
     act(() => {

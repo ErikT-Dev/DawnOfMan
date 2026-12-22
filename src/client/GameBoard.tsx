@@ -38,6 +38,7 @@ export function GameBoard({ store, view, state, players, parts }: Props): ReactE
   const scale = useScreenScale();
   const hexAt = shownHex(view, choices);
   const messages = <GameMessages store={store} state={state} />;
+  const shared = { view, players, clockOffsetMs: state.clockOffsetMs };
   return (
     <section className={styles["screen"]} aria-label="Game">
       <div className={styles["map"]}>
@@ -46,19 +47,9 @@ export function GameBoard({ store, view, state, players, parts }: Props): ReactE
         </Suspense>
       </div>
       <div className={styles["hud"]} style={{ zoom: scale }}>
-        <TurnBar
-          view={view}
-          players={players}
-          openWindow={openWindow}
-          onToggleWindow={toggleWindow}
-        />
+        <TurnBar {...shared} openWindow={openWindow} onToggleWindow={toggleWindow} />
         <div className={styles["leftColumn"]}>
-          <TribesPanel
-            view={view}
-            players={players}
-            shownSeat={shownSeat}
-            onShowBoard={showTribe}
-          />
+          <TribesPanel {...shared} shownSeat={shownSeat} onShowBoard={showTribe} />
           {hexAt === null ? null : (
             <SelectedHexPanel view={view} at={hexAt} players={players} onSend={choices.send} />
           )}
@@ -71,8 +62,7 @@ export function GameBoard({ store, view, state, players, parts }: Props): ReactE
           {openWindow === null ? messages : null}
         </aside>
         <BottomBar
-          view={view}
-          players={players}
+          {...shared}
           choices={choices}
           openWindow={openWindow}
           onToggleWindow={toggleWindow}
