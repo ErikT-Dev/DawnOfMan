@@ -5,15 +5,16 @@ import type { Resource } from "../shared/Resource";
 import type { Seat } from "../shared/Seat";
 import { AbilityControls } from "./AbilityControls";
 import { BoardActions } from "./BoardActions";
+import { BoardTracks } from "./BoardTracks";
 import { DiscoverControl } from "./DiscoverControl";
 import styles from "./GameScreen.module.css";
 import { isFreeToAct } from "./isFreeToAct";
+import { LearningsList } from "./LearningsList";
 import { MasterControls } from "./MasterControls";
 import { ownGiveUp } from "./ownGiveUp";
 import { OwnGiveUpChoice } from "./OwnGiveUpChoice";
 import { playerName } from "./playerName";
 import { TribeHoldings } from "./TribeHoldings";
-import { tribeBoardRows } from "./tribeBoardRows";
 
 type Props = {
   readonly view: PlayerView;
@@ -46,14 +47,7 @@ export function TribeBoard({ view, seat, players, onSend }: Props): ReactElement
       <h3 id={headingId} className={styles["panelHeading"]}>
         {title}
       </h3>
-      <dl className={styles["boardStats"]} aria-label="Tracks">
-        {tribeBoardRows(tribe).map(([name, value]) => (
-          <div key={name} className={styles["stat"]}>
-            <dt>{name}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <BoardTracks tribe={tribe} />
       {canPlayCards && !isOwnBoard ? (
         <OwnGiveUpChoice
           view={view}
@@ -67,6 +61,7 @@ export function TribeBoard({ view, seat, players, onSend }: Props): ReactElement
         tribe={tribe}
         onSteal={canPlayCards && !isOwnBoard ? steal : null}
       />
+      {isOwnBoard ? <LearningsList learnings={view.own.learnings} /> : null}
       {canPlayCards && isOwnBoard ? (
         <>
           <DiscoverControl tribe={tribe} gatheringOptions={view.gatheringOptions} onSend={onSend} />

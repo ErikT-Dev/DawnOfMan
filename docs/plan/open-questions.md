@@ -3711,3 +3711,37 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `src/client/` (`GameBoard.tsx`, `BottomBar.tsx`, `SelectedHexPanel.tsx`,
   `SelectedHexPicture.tsx`, `HexUnitList.tsx`, `SelectedUnitSummary.tsx`, `UnitControls.tsx`,
   `TraditionsWindow.tsx`, `GameScreen.module.css`), `e2e/openDiscoveries.ts`.
+
+## Q102. The stats panel and the Learnings (phase 08, item 4.3)
+
+- **From:** the builder of phase 08 item 4.3 (2026-12-22), carrying out UI2.6.
+- **Questions and solutions:**
+  1. **Which tribe the panel shows.** The right panel stays the board of the tribe chosen in the
+     tribes panel (the player's own by default; "Your board" or "<name>'s board"), laid out as
+     the design's stats panel: victory points and end points, Food and Health as meters against
+     their limits, the counts as tiles with their icons, every other row of the board as before,
+     the resources as seven icons in their colours with their numbers, the units as chips. The
+     Learnings show only on the player's own board: the view holds them for the viewing seat
+     only (Q98). Option: a panel for the own tribe only, other boards in a window (item 6 may
+     still do that). Easy to undo: `TribeBoard`, `BoardTracks`, `StatsPanel.module.css`.
+  2. **Every row kept.** Every row the board showed before stays in the "Tracks" list with the
+     same name and value and in the same order, so nothing a test reads changes; the design's
+     placement comes from a grid (victory points wide, tiles three to a row, meters and long
+     lines across). Option: the design's exact order (Age beside the victory points), which
+     would change the order the tests read.
+  3. **Learnings wording.** Three groups, Foraging, Abilities and bonuses, Lasting, each line a
+     name, the gain and, visible below it, where it came from ("From Walking Upright, Digging",
+     "Tradition Better storage, 2 times", "Spirit guidance 3", "Age 1", "Meeting another tribe",
+     "Experience box 10"); a domestication says "Domestication". The design shows the source
+     only as a tooltip; the spec asks that each line says it, so it is written out. Foraging
+     lines with the same gain and condition are joined ("Leafy Greens, Berries: +1 Food"), a
+     tech counted twice reads "(twice)". With nothing learned yet: "Nothing learned for good
+     yet." Easy to undo: `learningGroupsOf` and its helpers.
+  4. **Icon text.** The icons' inline markup is written without whitespace between its tags, so
+     an icon adds no text to the element it sits in (a test reading a row's text read the
+     icon's line breaks).
+- **Where:** `src/client/` (`TribeBoard.tsx`, `BoardTracks.tsx`, `TrackRow.ts`,
+  `tribeBoardRows.ts`, `TribeHoldings.tsx`, `LearningsList.tsx`, `learningGroupsOf.ts`,
+  `lastingLearningLine.ts`, `learningSourceText.ts`, `techListText.ts`, `LearningGroup.ts`,
+  `LearningLine.ts`, `StatsPanel.module.css`, `icons/gameIconMarkup.ts`,
+  `GameScreenStats.test.tsx`).

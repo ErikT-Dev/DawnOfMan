@@ -15,5 +15,5 @@ export function gameIconMarkup(name: GameIconName): string {
   if (content?.[1] === undefined) {
     throw new Error(`The icon ${name} has no drawing in src/client/icons.`);
   }
-  return content[1].trim();
+  return content[1].trim().replace(/>\s+</g, "><");
 }

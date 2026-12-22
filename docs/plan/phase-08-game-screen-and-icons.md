@@ -165,6 +165,12 @@ Written by the helpers.
   can be focused and scrolled by keyboard when it holds no control (axe's
   `scrollable-region-focusable`); no rule is turned off. Shows up in `npm run lint` and the
   right panel's focus outline.
+- Q102: the stats panel is the board of the tribe chosen in the tribes panel (own by default),
+  in the design's form (meters for Food and Health, count tiles with icons, resource icons, unit
+  chips), every earlier row kept in the same order; the Learnings show on the own board only,
+  in three groups, each line with its source written out below it (the design has it as a
+  tooltip), same-gain foraging lines joined. Options: an own-only panel with other boards in a
+  window; the design's exact row order. Shows up in the right panel of the game screen.
 
 ## Waiting for the owner
 
@@ -378,11 +384,21 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   Locally, `tribeBoards.spec.ts` once timed out at 1280x720 with 2 workers and passed alone. The ability test
   (`discoveryCards.spec.ts:28`) can run past its 240 s locally when 2 workers run it at two sizes at
   once (random matches); alone at one size it took 43 s.
-- [ ] **4.3 The stats panel with the Learnings** (large). Covers UI2.6. Victory points, Food and
+- [x] **4.3 The stats panel with the Learnings** (large). Covers UI2.6. Victory points, Food and
   Health against their limits, the Action, Influence and Strength counts, the resources (item
   2's icons and colours); upkeep, experience and craft, units and settlements, the exhaustion
   counters; the Learnings from 5.2's view, each line with where it came from. Reuse
   `TribeBoard`, `tribeBoardRows`, `TribeHoldings`, `SettlementHoldings`.
+  Done (2026-12-22), Q102; nothing differed from the phase file. The right panel stays the
+  chosen tribe's board ("Your board" by default), now in the design's stats form; every row of
+  "Tracks" is kept with its text and order (`tribeBoardRows` returns `TrackRow`s with a `form`:
+  tile, wide tile, line or meter, drawn by `BoardTracks`); the Learnings (`LearningsList`,
+  region "Learnings", one `dl` per group named Foraging, Abilities and bonuses, Lasting) only
+  on the own board. For later items: the stats panel's styles are in `StatsPanel.module.css`;
+  item 6 can move "Cards held", "Complete cards", Discover, Master and the abilities into the
+  Discoveries window, the panel then keeps the board actions. `GameIcon` markup now has no
+  whitespace between tags, so an icon adds no text to a row. Browser test checked locally:
+  `tribeBoards.spec.ts` (3 sizes). `npm run check` took 4.96 of its 5 minutes.
 - [ ] **6 The Discoveries and Traditions windows and the game menu** (large). Covers UI2.8,
   UI2.10 (the rules only), Q94.7. Discoveries: the card row, the cards held with their techs,
   the complete cards, with the placeholder pictures of `docs/rulebook/art/` (D2) served as
