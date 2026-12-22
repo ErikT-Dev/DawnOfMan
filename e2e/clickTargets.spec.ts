@@ -28,6 +28,15 @@ async function expectEachGameWindowsTargetsAtLeast24Pixels(page: Page): Promise<
   }
 }
 
+test("everything on the rules page a player clicks is at least 24 by 24 pixels at 1280x720", async ({
+  page,
+}) => {
+  await page.setViewportSize(SMALLEST_SCREEN);
+  await page.goto("/rules/");
+  await expect(page.getByRole("heading", { level: 1, name: "Dawn of Man" })).toBeVisible();
+  await expectEveryClickTargetAtLeast24Pixels(page);
+});
+
 test("everything a player clicks is at least 24 by 24 pixels at 1280x720", async ({
   page,
   browser,
