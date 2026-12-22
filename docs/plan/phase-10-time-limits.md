@@ -1,6 +1,6 @@
 # Phase 10: Time limits
 
-Status: ready to deploy
+Status: done
 
 ## Goal
 
@@ -56,55 +56,55 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 Written by the helpers.
 
-- Q124.1 (**hard to undo**): the state keeps the running clock and every bank in milliseconds,
+- approved (2026-12-23). Q124.1 (**hard to undo**): the state keeps the running clock and every bank in milliseconds,
   every action carries the time the server received it, and the log holds `time_out` entries;
   unfinished matches saved before the deploy close on load (save version 7 to 8) and the
   protocol goes from 9 to 10. Option: a migration of version 7 saves. Shows up after the deploy.
-- Q124.2: every action carries `receivedAt`; the engine computes deadlines, and a time-out is an
+- approved (2026-12-23). Q124.2: every action carries `receivedAt`; the engine computes deadlines, and a time-out is an
   engine action `time_out` that takes effect at the deadline, however late the alarm runs.
   Option: `now` passed beside the action. Shows up in replays.
-- Q124.3: a choice lasts until the smaller of 30 seconds and its 5 free seconds plus the bank;
+- approved (2026-12-23). Q124.3: a choice lasts until the smaller of 30 seconds and its 5 free seconds plus the bank;
   its unused free time is not added to the bank (TL2.2 says so). Option: always 30 seconds.
   Shows up when a player with an empty bank chooses.
-- Q124.4: while any choice waits, the turn's clock stops, also for the turn player's own choice;
+- approved (2026-12-23). Q124.4: while any choice waits, the turn's clock stops, also for the turn player's own choice;
   each queued choice gets its own 30 seconds (TL2.2 says so). Option: both clocks run. Shows up
   when a Health price takes Health to 0.
-- Q124.5: `make_room` stays on the turn's clock and its gain is lost at a time-out (Q54.2).
-- Q124.6: the random choice is drawn from a seed in the state, so replays repeat it.
-- Q124.7: a message from a player whose turn or choice timed out is `out_of_time` until their
+- approved (2026-12-23). Q124.5: `make_room` stays on the turn's clock and its gain is lost at a time-out (Q54.2).
+- approved (2026-12-23). Q124.6: the random choice is drawn from a seed in the state, so replays repeat it.
+- approved (2026-12-23). Q124.7: a message from a player whose turn or choice timed out is `out_of_time` until their
   next turn or choice starts; due time-outs are made before any message is handled. Option:
   `not_your_turn` after the time-out. Shows up in the rejection a late player sees.
-- Q124.8 (harness): the six choice scenarios of `time.yaml` reach their choice through actions
+- approved (2026-12-23). Q124.8 (harness): the six choice scenarios of `time.yaml` reach their choice through actions
   (an attack, an end of turn at Health 1) instead of `given.pending`, which their map could not
   make; expected values unchanged; `given.pending` leaves the format. Option: build a given choice
   in the driver. Shows up in `time.yaml`, `HARNESS.md`, `scenario-format.yaml`.
-- Q124.9: `then.log` lists the entries the room added (time-outs), not the players' actions.
-- Q124.10: the game driver reports `left` as false for every tribe until leaving comes in 13.
-- Q124.11: away comes from the room's open connections, not the saved state; a connect or
+- approved (2026-12-23). Q124.9: `then.log` lists the entries the room added (time-outs), not the players' actions.
+- approved (2026-12-23). Q124.10: the game driver reports `left` as false for every tribe until leaving comes in 13.
+- approved (2026-12-23). Q124.11: away comes from the room's open connections, not the saved state; a connect or
   disconnect sends new views without a write or a new state version. Option: away saved. Shows
   up in the tribes panel.
-- Q124.12: one alarm per room at the earliest deadline, set only when it changes, deleted at the
+- approved (2026-12-23). Q124.12: one alarm per room at the earliest deadline, set only when it changes, deleted at the
   match's end, set again on load if missing; no new binding (CF-03).
-- Q124.13 (harness): `alarm-writes-per-turn` is measured as alarm calls divided by turns in the
+- approved (2026-12-23). Q124.13 (harness): `alarm-writes-per-turn` is measured as alarm calls divided by turns in the
   simulator; the limit stays 2. Option: a maximum per turn. Shows up in the harness report.
-- Q124.14: the top bar shows the time until the turn ends by itself and the player's free time
+- approved (2026-12-23). Q124.14: the top bar shows the time until the turn ends by itself and the player's free time
   and bank; a waiting choice shows its seconds beside its controls; the tribes panel shows each
   bank and "Away" in the status slot; the client counts down from the view with the server's
   time. Option: show only the time limit left. Shows up on the game screen.
-- Q124.15: a Worker variable `CLOCK_SCALE`, never set on the live site, shortens the clock of
+- approved (2026-12-23). Q124.15: a Worker variable `CLOCK_SCALE`, never set on the live site, shortens the clock of
   matches started while it is set; the time browser test runs its own local server with it.
   Option: a local-only create-room option. Shows up in the browser tests only.
 
-- Item 1.1 (protected, WF-04): `tools/simulator/cardTally.test.ts`,
+- approved (2026-12-23). Item 1.1 (protected, WF-04): `tools/simulator/cardTally.test.ts`,
   `createMemoryRoomStorage.test.ts` and `simulateMatch.test.ts` give their hand-made actions
   `receivedAt: 0`, because every logged action now carries the time it was received (Q124.2).
   No check changed.
-- Q125 (item 1.2): the saved setup keeps the match's start time and the replay export carries
+- approved (2026-12-23). Q125 (item 1.2): the saved setup keeps the match's start time and the replay export carries
   the setup (save version 8, not deployed); time-outs logged as `time-out-<round>-<seat>`; the
   view's banks are the bank at the clock's start, counted down from the view's `clock` and the
   message's `serverTime`; `given.clock`; simulated messages 1 second apart until 3.2. Options
   in Q125. Shows up in replays and the protocol (10).
-- Item 1.2 (protected, WF-04): the game driver (`tools/harness/GAME_DRIVER.ts`,
+- approved (2026-12-23). Item 1.2 (protected, WF-04): the game driver (`tools/harness/GAME_DRIVER.ts`,
   `startGameSession.ts`, `GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`,
   `tribesForThen.ts`, `viewsForThen.ts`, new `WAIT_STEP_SCHEMA.ts` and `liveTribeViewsOf.ts`)
   gains `given.clock`, the tribe's `time_bank` (given and then), the step `wait`, `then.log` and
@@ -113,13 +113,13 @@ Written by the helpers.
   and the tests `cardInvariantChecks`, `choiceHostileStep`, `createMemoryRoomStorage`,
   `findTribeProblems`, `invariantChecks`, `settlementInvariantChecks`) passes a start time and
   a message time, and the view invariant expects the view's new `clock`. No check weakened.
-- Q126 (item 2): a stopped turn clock takes the bank used so far off the tribe, so a tribe's
+- approved (2026-12-23). Q126 (item 2): a stopped turn clock takes the bank used so far off the tribe, so a tribe's
   bank in the state is its bank when its clock last started; the random choice has its own seed
   in the state; choice time-outs are logged as `choice-time-out-<deadline>-<seat>`; a seat whose
   choice timed out may act again once a clock of theirs runs, their own turn going on included.
   Options in Q126. Shows up in replays and when a choice runs out. The rulebook page shows the
   new TL2.2 (version 1797969665-3f95).
-- Q127 (item 3.2): bots take 1 to 5 seconds a step (1 to 47 in the budgets' session, about 2
+- approved (2026-12-23). Q127 (item 3.2): bots take 1 to 5 seconds a step (1 to 47 in the budgets' session, about 2
   hours for its 300 actions) and leave a turn (2%) or a choice (20%) until it runs out; the
   simulator keeps the room's alarm as `Room` does and runs it at its deadline through
   `makeDueTimeOuts`; `alarm-writes-per-turn` is writes over turns started; the awake estimate
@@ -127,10 +127,10 @@ Written by the helpers.
   players' accepted actions (about 9.5 of 10; on the high side, checked in 15);
   `room-requests-per-session` counts alarm runs; at the phase end the simulation fails if no
   turn or no choice ran out. Options in Q127. Shows up in the harness report.
-- Item 3.2 (harness, WF-05): `harness/budgets.yaml`, the `measured` texts of
+- approved (2026-12-23). Item 3.2 (harness, WF-05): `harness/budgets.yaml`, the `measured` texts of
   `alarm-writes-per-turn` (an average over turns, Q124.13) and `awake-seconds-per-action` (how
   it is estimated, Q127); limits unchanged.
-- Item 3.2 (protected, WF-04): the simulator (`tools/simulator/simulateMatch.ts`,
+- approved (2026-12-23). Item 3.2 (protected, WF-04): the simulator (`tools/simulator/simulateMatch.ts`,
   `runSimulation.ts`, `simulationReport.ts`, `SIMULATION_COUNTS.ts`, `SimulationOptions.ts`,
   `SIMULATION_OPTIONS_SCHEMA.ts`, `SimulationRun.ts`, `SimulatedMatch.ts`,
   `startSimulationRun.ts`, `matchesToEndOptions.ts`, `findStateProblems.ts`,
@@ -140,41 +140,41 @@ Written by the helpers.
   time-outs, invariant `time-bank-within-bounds` and the two budgets; the tests
   `simulateMatch.test.ts`, `cardTally.test.ts` (the new `longestThinkMs` option) and
   `invariantChecks.test.ts` gain cases. No check weakened.
-- Q128 (item 4): away is counted from the room's connections on load and at the start without
+- approved (2026-12-23). Q128 (item 4): away is counted from the room's connections on load and at the start without
   sending anything, and on every connect and close; a change sends every player a view with
   `isAway` per tribe, same state version, no write; a second window changes nothing. Option:
   send only to the other players. Shows up in the tribes panel (5.1).
-- Item 4 (protected, WF-04): the game driver (`tools/harness/GAME_DRIVER.ts`,
+- approved (2026-12-23). Item 4 (protected, WF-04): the game driver (`tools/harness/GAME_DRIVER.ts`,
   `startGameSession.ts`) gains `given.away`, the seats whose players are not connected, as
   `HARNESS.md` defines it. No check weakened.
-- Q129 (item 5.1): the top bar shows "Turn ends in", "Free time" and "Time bank" beside Menu;
+- approved (2026-12-23). Q129 (item 5.1): the top bar shows "Turn ends in", "Free time" and "Time bank" beside Menu;
   during a choice the turn's time reads "Paused" (the view carries only the choice's clock) and
   the chooser sees "Time left to choose" under the choice; each tribe's line ends with its live
   "Time bank" and "Away" replaces Playing or Waiting; the client counts down from the view and
   the server's time. Option: carry the stopped turn's time in the view. Shows up on the game
   screen.
-- Q130 (item 5.2): the setup and the state carry `clockScale` (1 unless the Worker's
+- approved (2026-12-23). Q130 (item 5.2): the setup and the state carry `clockScale` (1 unless the Worker's
   `CLOCK_SCALE` is a positive number), and the engine scales every TL1 and TL2 duration by it;
   the save format gains it and stays version 8, never deployed. Option: raise the save version
   to 9. Shows up in the time browser test only.
-- Item 5.2 (protected, WF-04): `playwright.config.ts` starts a second local server for the time
+- approved (2026-12-23). Item 5.2 (protected, WF-04): `playwright.config.ts` starts a second local server for the time
   browser test (`e2e/SCALED_CLOCK_SERVER.ts`: port 8789, `CLOCK_SCALE` 0.05, its own state
   folder) beside the main one, so the other browser tests keep real clocks. No check weakened.
-- Q125.2 amended (review finding R1): the room's own action ids start with `server:`
+- approved (2026-12-23). Q125.2 amended (review finding R1): the room's own action ids start with `server:`
   (`server:time-out-<round>-<seat>`, `server:choice-time-out-<deadline>-<seat>`), and a
   browser's action whose id starts with `server:` is rejected with `malformed_message` (RM8.3
   amended in the spec), so no player can take a time-out's place in the action log and freeze
   the room. Options: log time-outs under a seat no player has, or insert with conflict
   handling. Shows up in the protocol (a rejection) and in replays (the ids).
-- Review finding F1 (protected, WF-04): `tools/simulator/simulateMatch.test.ts` gains a case
+- approved (2026-12-23). Review finding F1 (protected, WF-04): `tools/simulator/simulateMatch.test.ts` gains a case
   that plays seed 57 (3 players, every part unlocked, 200 steps) through an attack waiting for
   its escape, so the normal check catches the saved state that lost the attack's time. No check
   weakened.
-- Review finding R2 (protected, WF-04, Q131.2): `kit.json` `protectedPaths` gains
+- approved (2026-12-23). Review finding R2 (protected, WF-04, Q131.2): `kit.json` `protectedPaths` gains
   `e2e/SCALED_CLOCK_SERVER.ts`, the second browser-test server's command that the protected
   `playwright.config.ts` runs. Option: move the command into `playwright.config.ts`. No check
   weakened.
-- Review finding R3 (harness, WF-05, Q131.3): four scenarios in `time.yaml` for TL2.2 and
+- approved (2026-12-23). Review finding R3 (harness, WF-05, Q131.3): four scenarios in `time.yaml` for TL2.2 and
   Q126.4 (a choice ended by the bank, a queued choice's own 30 seconds, the turn player's own
   choice stopping the turn clock, playing on after one's own choice timed out), required in
   phase 10 (`required.yaml`, protected). Option: unit tests only. Shows up in the harness
