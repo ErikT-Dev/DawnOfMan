@@ -1,6 +1,6 @@
 # Phase 09: 3D art
 
-Status: ready to deploy
+Status: done
 
 ## Goal
 
@@ -55,142 +55,142 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 Written by the helpers.
 
-- Q112.1 (**hard to undo**): the engine records the hex a domestication is made on, the tribe view
+- approved (2026-12-22). Q112.1 (**hard to undo**): the engine records the hex a domestication is made on, the tribe view
   carries it, and the map shows the tribe's pen or field there (D9); ST6.1 and UI2.2 say so.
   Options: the pen and field only in the panels; beside the tribe's first settlement. Unfinished
   matches saved before the deploy close on load (save version 6 to 7) and the protocol goes from
   8 to 9. Shows up on the map after a domestication.
-- Q112.2: the `.glb` models are built by the Blender scripts and committed in `public/models/`;
+- approved (2026-12-22). Q112.2: the `.glb` models are built by the Blender scripts and committed in `public/models/`;
   GitHub and the deploy do not run Blender. Option: build them in CI. Shows up in the repository.
-- Q112.3: each piece is modelled once and its `tribe` material takes the tribe's colour from the
+- approved (2026-12-22). Q112.3: each piece is modelled once and its `tribe` material takes the tribe's colour from the
   design tokens. Option: one model per colour. Shows up on every unit, settlement and pennant.
-- Q112.4: the glTF Validator (`gltf-validator`, dev dependency) checks every model in a new step
+- approved (2026-12-22). Q112.4: the glTF Validator (`gltf-validator`, dev dependency) checks every model in a new step
   of `npm run check` (protected change to the `check` script). Option: check only in the Blender
   scripts. Shows up in the check.
-- Q112.5: the models load with Three.js's own `GLTFLoader`, no new library, no compression unless
+- approved (2026-12-22). Q112.5: the models load with Three.js's own `GLTFLoader`, no new library, no compression unless
   the `game-assets` budget needs it. Option: drei; Draco. Shows up in the download.
-- Q112.6: a project check in `tools/harness/` (protected) measures `game-assets`. Shows up in the
+- approved (2026-12-22). Q112.6: a project check in `tools/harness/` (protected) measures `game-assets`. Shows up in the
   harness report's budgets.
-- Q112.7: three variants per land type, two for the Sea, picked by a stable hash of the hex, so
+- approved (2026-12-22). Q112.7: three variants per land type, two for the Sea, picked by a stable hash of the hex, so
   every player sees the same island. Shows up on the map.
-- Q112.8: the sandy shore is drawn only along edges facing a face-up Sea hex or the outside of
+- approved (2026-12-22). Q112.8: the sandy shore is drawn only along edges facing a face-up Sea hex or the outside of
   the island, not face-down hexes. Shows up on the coast.
-- Q112.9: two rings of Sea tiles around the island are scenery, not clickable. Shows up around
+- approved (2026-12-22). Q112.9: two rings of Sea tiles around the island are scenery, not clickable. Shows up around
   the island.
-- Q112.10: the water moves at most 30 frames a second, not at all under reduced motion or in a
+- approved (2026-12-22). Q112.10: the water moves at most 30 frames a second, not at all under reduced motion or in a
   hidden page; browser screenshots use reduced motion. Shows up on the Sea.
-- Q112.11: the hex boards and badges are drawn over the models. Shows up on every board.
-- Q112.12: model previews go to `harness/screens/models/` beside the island screenshots. Shows
+- approved (2026-12-22). Q112.11: the hex boards and badges are drawn over the models. Shows up on every board.
+- approved (2026-12-22). Q112.12: model previews go to `harness/screens/models/` beside the island screenshots. Shows
   up in the harness report.
 
-- Q113.1: dev dependency `gltf-validator` 2.0.0-dev.3.10 (2024-10-22, pinned, 0 KB in the client),
+- approved (2026-12-22). Q113.1: dev dependency `gltf-validator` 2.0.0-dev.3.10 (2024-10-22, pinned, 0 KB in the client),
   run by `npm run models`. Option: no validator. Shows up in `package.json`.
-- Q113.3: `game-assets` sums the files in `public/models/` (copied unchanged into the build);
+- approved (2026-12-22). Q113.3: `game-assets` sums the files in `public/models/` (copied unchanged into the build);
   the icons are in the code budget and the placeholder card pictures are not counted. Options:
   measure the built folder; count the card pictures. Shows up in the harness report's budgets.
-- Q113.4 to Q113.6: each model is one mesh with its colours as vertex colours on one `palette`
+- approved (2026-12-22). Q113.4 to Q113.6: each model is one mesh with its colours as vertex colours on one `palette`
   material (plus `tribe`), exported without normals (flat-shaded), tiles with the ground at the
   client's tile top. Options: one material per colour; normals in the files. Shows up in the
   model files' size and the map's draw calls.
-- Protected change (WF-04, WF-20): the `check` script in `package.json` runs the new step
+- approved (2026-12-22). Protected change (WF-04, WF-20): the `check` script in `package.json` runs the new step
   `npm run models` after `secrets`, to check every model (Q112.4, Q113.2).
-- Protected change (WF-04): new files in `tools/check/` (`validateModelsTool.ts`,
+- approved (2026-12-22). Protected change (WF-04): new files in `tools/check/` (`validateModelsTool.ts`,
   `modelProblems.ts` with its test, `MODELS_FOLDER.ts`, `gltf-validator.d.ts`), the model check.
-- Protected change (WF-04): `tools/harness/measureGameAssets.ts` (with its test) and
+- approved (2026-12-22). Protected change (WF-04): `tools/harness/measureGameAssets.ts` (with its test) and
   `tools/harness/runProjectChecks.ts` reporting it, the `game-assets` measure (Q112.6, Q113.3).
-- Q114.1: the map is lit and coloured as the previews are: no tone mapping, an ambient light in
+- approved (2026-12-22). Q114.1: the map is lit and coloured as the previews are: no tone mapping, an ambient light in
   the previews' world colour and a sun as theirs, two new design tokens; no shadows yet. Option:
   keep the old light. Shows up on every tile.
-- Q114.2: boards and badges are drawn without depth test, after the models (Q112.11). Shows up on
+- approved (2026-12-22). Q114.2: boards and badges are drawn without depth test, after the models (Q112.11). Shows up on
   every board.
-- Q114.3: the models load once when the map opens and every hex draws the same geometry and
+- approved (2026-12-22). Q114.3: the models load once when the map opens and every hex draws the same geometry and
   material; a hex keeps its cylinder until its model is there. Option: wait for the models
   before showing the map. Shows up while the map opens.
-- Protected change (WF-04): `eslint.config.js` lets the map set the Three.js properties
+- approved (2026-12-22). Protected change (WF-04): `eslint.config.js` lets the map set the Three.js properties
   `depthTest`, `dispose`, `geometry`, `material` and `renderOrder` in JSX (Q114.6).
 
-- Q115.1: the tiles are built by the design's own land functions at the design's size and scaled
+- approved (2026-12-22). Q115.1: the tiles are built by the design's own land functions at the design's size and scaled
   by 1/1.9 to the client's hexes, so their sides are thinner (down to y = -0.016). Option: draw
   the props anew at the client's size. Shows up on every tile.
-- Q115.2: props stay out of the large board's place on lands with a board. Shows up around the
+- approved (2026-12-22). Q115.2: props stay out of the large board's place on lands with a board. Shows up around the
   boards.
-- Q115.3: variants differ by their random numbers, the second is mirrored, Mountain Belt's are
+- approved (2026-12-22). Q115.3: variants differ by their random numbers, the second is mirrored, Mountain Belt's are
   turned by 120 degrees, the second Sea by 180; the client's hash of `q,r` picks one. Shows up on
   the map.
-- Q115.4: the 29 tile models are 2.3 MB of the 8 MB `game-assets`, uncompressed. Option: fewer
+- approved (2026-12-22). Q115.4: the 29 tile models are 2.3 MB of the 8 MB `game-assets`, uncompressed. Option: fewer
   props. Shows up in the download.
-- Q116.1: the coast is one edge piece in three variants (sand, beach and shallow water), turned by
+- approved (2026-12-22). Q116.1: the coast is one edge piece in three variants (sand, beach and shallow water), turned by
   the client to every land edge facing a face-up Sea hex or the outside; shallow water of two
   land hexes overlaps in a sea hex's corner. Options: the shore baked into the land tiles; shallow
   water on the Sea tiles. Shows up on the coast.
-- Q116.2: the ring of sea is the hexes one and two steps outside the island, `sea-1`/`sea-2` by
+- approved (2026-12-22). Q116.2: the ring of sea is the hexes one and two steps outside the island, `sea-1`/`sea-2` by
   the hex hash, not clickable, drawn once the models load; the whole-island view still frames
   only the island. Shows up around the island.
-- Q116.3: the face-down tile is a plain tile back in the face-down colour with a raised inset.
+- approved (2026-12-22). Q116.3: the face-down tile is a plain tile back in the face-down colour with a raised inset.
   Shows up on every face-down hex.
-- Q116.4: about 200 meshes on the map, no instancing yet. Option: instancing in item 5. Shows up
+- approved (2026-12-22). Q116.4: about 200 meshes on the map, no instancing yet. Option: instancing in item 5. Shows up
   in the frame time.
-- Q117.1: the units are drawn 1.6 times the design's size beside the tile, so a Human reads at
+- approved (2026-12-22). Q117.1: the units are drawn 1.6 times the design's size beside the tile, so a Human reads at
   whole-map zoom among the props. Options: the design's size; a clearing in every tile. Shows up
   on every unit.
-- Q117.2: the Leader's cape is in the tribe colour, not the design's darker shade, on the one
+- approved (2026-12-22). Q117.2: the Leader's cape is in the tribe colour, not the design's darker shade, on the one
   `tribe` material. Option: a second, darker tribe material. Shows up on every Leader.
-- Q117.3: a unit stands just behind its hex's centre, or at the back left beside a settlement;
+- approved (2026-12-22). Q117.3: a unit stands just behind its hex's centre, or at the back left beside a settlement;
   a small cone stands in until the models load. Shows up on every unit.
-- Q118.1: ST6.1 says a domestication stays on its hex as the tribe's pen or field, UI2.2 that the
+- approved (2026-12-22). Q118.1: ST6.1 says a domestication stays on its hex as the tribe's pen or field, UI2.2 that the
   map shows it there and its board counts as holding the tribe's piece, V1.2 that every player
   sees it. Shows up in the rulebook.
-- Q118.2 (harness, WF-05): a tribe's `domesticated` in scenarios is a list of `{ kind, at }`; the
+- approved (2026-12-22). Q118.2 (harness, WF-05): a tribe's `domesticated` in scenarios is a list of `{ kind, at }`; the
   eight scenarios naming it give the hex; new scenario "Every player sees the hex a domestication
   was made on". Option: a separate `domesticated_at` field. Shows up in the harness report.
-- Protected change (WF-04, TE-04): `harness/required.yaml` requires the new scenario from 09.
-- Protected change (WF-04): `tools/harness/GIVEN_MATCH_SCHEMA.ts` reads a given tribe's
+- approved (2026-12-22). Protected change (WF-04, TE-04): `harness/required.yaml` requires the new scenario from 09.
+- approved (2026-12-22). Protected change (WF-04): `tools/harness/GIVEN_MATCH_SCHEMA.ts` reads a given tribe's
   `domesticated` as a list of `{ kind, at }` (Q118.3).
-- Q118.4: a hex board with only a domestication is coloured and small as for the tribe's piece,
+- approved (2026-12-22). Q118.4: a hex board with only a domestication is coloured and small as for the tribe's piece,
   with no badge, and "Boards on the map" names it ("red pen of animals", "field of grain");
   the stats panel's Domesticated list still names the kinds. Shows up on the map's boards.
-- Q119.1: the camp, village, city, pen and field are laid out anew from the design's own parts to
+- approved (2026-12-22). Q119.1: the camp, village, city, pen and field are laid out anew from the design's own parts to
   fit half a hex, at 1.7 times the design's size; the design's layouts span the whole back of the
   hex. Options: the design's layouts at the design's size, with the unit in front of them. Shows
   up on every settlement and domestication.
-- Q119.2: a settlement or domestication stands in the middle of its hex when alone and on the
+- approved (2026-12-22). Q119.2: a settlement or domestication stands in the middle of its hex when alone and on the
   right half beside a unit (the unit on the left); a settlement and a domestication on one hex
   take the right and left halves, and a unit there stands in front of them. Option: one fixed
   place for each piece. Shows up on every hex with a piece.
-- Q120.1: the Sea and the shallow water rise and fall in slow waves of the map position (the
+- approved (2026-12-22). Q120.1: the Sea and the shallow water rise and fall in slow waves of the map position (the
   Sea only down, the shallow water only up, at most 0.004), moved in the shader. Options: a
   colour shimmer; whole tiles bobbing. Shows up on the Sea and the coast.
-- Q120.2: water frames are asked for at most 30 times a second whenever the map shows, none in a
+- approved (2026-12-22). Q120.2: water frames are asked for at most 30 times a second whenever the map shows, none in a
   hidden page or under reduced motion. Option: only while a Sea hex is in view. Shows up in the
   frame rate.
-- Protected change (WF-04): `playwright.config.ts` runs every browser test with
+- approved (2026-12-22). Protected change (WF-04): `playwright.config.ts` runs every browser test with
   `reducedMotion: "reduce"`, so screenshots and the map view test see still water (Q120.3).
-- Q120.4: units, settlements and domestications draw over the tiles' trees and peaks (depth
+- approved (2026-12-22). Q120.4: units, settlements and domestications draw over the tiles' trees and peaks (depth
   cleared before them); the event-spot outlines now show over the trees too. Option: smaller
   trees. Shows up on every piece in Forest, Jungle and Taiga.
-- Q120.5: two tribes' domestications on one hex (the rules allow it) stand on the right and left
+- approved (2026-12-22). Q120.5: two tribes' domestications on one hex (the rules allow it) stand on the right and left
   halves, a third holding at the back, a unit in front; "Boards on the map" names each. Option: a
   rule forbidding it. Shows up on such a hex.
-- Q121.1: the island screenshots show settlements, domestications and units from a made-up view
+- approved (2026-12-22). Q121.1: the island screenshots show settlements, domestications and units from a made-up view
   (every hex face up) that the browser test's window puts in place of the room's views, built by
   the engine's `viewFor` from the real match. Options: a test-only page in the client; playing to
   a settlement; units only. Shows up in the island screenshots.
-- Protected change (WF-04): `tools/harness/runProjectChecks.ts` adds the report section "Models
+- approved (2026-12-22). Protected change (WF-04): `tools/harness/runProjectChecks.ts` adds the report section "Models
   and the island" from the new `tools/harness/picturesSection.ts` and `SCREENS_FOLDER.ts`
   (Q121.3), so the previews and island screenshots show in the harness report.
-- Q122.2: below 1920 pixels the stats panel puts fewer tiles in a row (2 at 1280x720) and the
+- approved (2026-12-22). Q122.2: below 1920 pixels the stats panel puts fewer tiles in a row (2 at 1280x720) and the
   upkeep cost takes two tiles' room, so no label or value is cut (UI2.1 changed first). Options:
   smaller labels; a known gap. Shows up in the stats panel on smaller screens; the upkeep cost
   tile is wider at every size. (Q122.1, the bottom bar's lists scrolling inside the bar, carries
   out UI1.3 as written.)
-- Q123.1 (harness, WF-05): the `game-assets` budget's name and `measured` text say what Q113.3
+- approved (2026-12-22). Q123.1 (harness, WF-05): the `game-assets` budget's name and `measured` text say what Q113.3
   settled (every file under `public/models/`, summed by the harness); the limit is unchanged.
   Shows up in the harness report's budgets.
-- Q123.3 (harness, WF-05): UI2.2 says a domestication's board has no badge, as Q118.4 built it.
+- approved (2026-12-22). Q123.3 (harness, WF-05): UI2.2 says a domestication's board has no badge, as Q118.4 built it.
   Option: a pen or field badge. Shows up in the rulebook's screens part.
-- Protected change (WF-04): `tools/harness/picturesSection.ts` says the model previews are
+- approved (2026-12-22). Protected change (WF-04): `tools/harness/picturesSection.ts` says the model previews are
   rendered by the Blender scripts, not `npm run models` (Q123.2, review finding R3).
-- Protected change (WF-04): `tools/check/modelProblems.test.ts` asserts the validator's exact
+- approved (2026-12-22). Protected change (WF-04): `tools/check/modelProblems.test.ts` asserts the validator's exact
   message for a dangling scene reference instead of any error (review finding R6).
 
 ## Waiting for the owner
