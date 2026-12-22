@@ -424,7 +424,8 @@ harness, and can go at any point before 4.2).
 | Builder 3 | 15 | 154,844 | 63 | done |
 | Builder 4.1 | 10 | 160,068 | 69 | done |
 | Builder 4.2 | 13 | 186,562 | 74 | done |
-| Builder 5 | 22 | 186,522 | 77 | done |
+| Builder 5 | 22 | 187,462 | 77 | done |
+| Builder 6 | 17 | 148,193 | 68 | done |
 
 ## Report
 
