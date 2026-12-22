@@ -16,7 +16,7 @@ straight into this screen.
 
 - `screens.md`: UI1.1–UI1.4 (at every screen built so far, finishing what every phase has
   checked since 01), UI2.1–UI2.9 except the time in UI2.3 and the away marks and time banks in
-  UI2.4 (10), UI2.10 for the rules (the chat in 12, the close vote and leaving in 13), UI3.1 for
+  UI2.4 (10) and the mark of a tribe that has left in UI2.4 (13), UI2.10 for the rules (the chat in 12, the close vote and leaving in 13), UI3.1 for
   the rules page, and the lobby, the waiting room, the end-of-match screen and the message for a
   screen that is too small brought to the game's look. The other screens of UI3.1 are built in
   that look by the phases that make them (11, 13, 14).
@@ -69,6 +69,8 @@ Discoveries and Traditions windows, and read the rules from the game menu.
   tiles (Q94.5).
 - The discovery cards still show the placeholder pictures (D2), until 15.
 - The top bar and the tribes panel show no time and no away marks until 10.
+- The tribes panel shows no mark for a tribe that has left until 13, which builds leaving
+  (Q111.3).
 - The game menu has no chat until 12, and no close vote or leaving until 13.
 
 ## Exit criteria
@@ -258,6 +260,20 @@ Written by the helpers.
 - Protected (WF-04), Q110: `tools/rulebook/` changed (new `withRuleReferenceTargets.ts` and its
   test; `writeRulesPageToSite.ts` uses it), because the rules page's rule numbers were under
   24×24 pixels (UI1.4). No script of `check` changed.
+- Q111.1: `screens.md` lists every difference from the approved design under UI2.1 (where the
+  spec wins, and the deviations kept, each with its Q number), and UI2.6 says the stats panel
+  may show another tribe chosen in the tribes panel, without its Learnings (`HARNESS:` commit).
+  Kept and first recorded here: no cost line on the action buttons (the view carries no costs,
+  FE-02), a one-line "Selected" summary, no count on the Traditions button, "Menu" as a word,
+  end points in each tribe's line. Options: fix each to the design (costs need a view field).
+  Shows up in `screens.md` and on the game screen.
+- Protected (WF-04), Q93 and Q111.2: `harness/required.yaml` was renumbered on master before
+  this branch (commit d8eb73b, 2026-12-21): the phases after 07 took their new numbers, and the
+  `screens` scenarios are required by the phase that builds each screen (11, 13, 14). The owner
+  asked for the new order (Q93) but has not approved the file; no name was removed and no entry
+  of a done or running phase moved. Shows up in `npm run protected`.
+- Q111.3: the tribes panel's mark for a tribe that has left is a known gap until 13, and phase
+  13's Builds 5 adds it. Shows up in the tribes panel from 13.
 
 ## Waiting for the owner
 
@@ -627,7 +643,7 @@ R13 (layout and map); B = R4, R5, R9 (selection and the player's amounts); C = R
 tests, after A and B); D = R1, R8, R11 (the spec's list of differences and the records, last,
 so it lists what A to C leave).
 
-- [ ] **R1 (blocker)** `harness/spec/screens.md` lists no difference from the approved design,
+- [x] **R1 (blocker)** `harness/spec/screens.md` lists no difference from the approved design,
   though the decisions keep many: Attack, Create and Trade in the selected hex panel, not the
   bottom bar (Q101.1); no cost subtitles on the bar's actions; no count on the Traditions
   button; zoom to 4, not 2.2 (Q100.1); the board numbers in a system sans-serif (Q99.1); the
@@ -638,6 +654,7 @@ so it lists what A to C leave).
   "Differences from the design" under UI2.1, one line per difference with its Q number,
   recorded in `open-questions.md` and For the owner's approval; a difference that is not the
   spec winning is written into the spec as a deviation, or fixed.
+  fixed: UI2.1 lists the differences, where the spec wins and the deviations kept, each with its Q number; five not recorded before are decided in Q111.1 (no cost lines, the one-line "Selected" summary, no Traditions count, "Menu" as a word, end points in the tribes' lines); UI2.6 now allows another tribe's board; Q108.4 already brought the experience boxes and board actions to the design's grid, so only the tiles 4 to a row, the row order and the holdings as lines remain from R1's stats-panel points. Nothing fixed to the design.
 - [x] **R2** `GameScreen.module.css` `.barActions` (overflow auto, nowrap rows): at 1280×720 the
   bottom bar does not show whole (`firstPath` `game-1280x720.png`: "Selected / No unit" out of
   view, "Your units" cut; `unitActions` `foraged-1280x720.png`: the selected unit's button cut
@@ -681,11 +698,12 @@ so it lists what A to C leave).
   testInfo, "rules-page")` in `rulesPage.spec.ts` and the page in `clickTargets.spec.ts`; fix
   small targets or record the decision.
   fixed: the lobby's Rules test checks the opened page through `checkScreen` (screenshots `rules-page` committed), and `clickTargets.spec.ts` measures the rules page at 1280×720; its 544 rule-number links were under 24 px, so the site's copy styles them as inline blocks of at least 24×24 (`withRuleReferenceTargets.ts`, protected, Q110.1); passed locally at all three sizes.
-- [ ] **R8** For the owner's approval: `npm run protected` lists `harness/required.yaml`
+- [x] **R8** For the owner's approval: `npm run protected` lists `harness/required.yaml`
   (commit d8eb73b, Q93's renumbering, on master before this branch) and no line names it,
   though moving entries between phases needs the owner's approval (TE-04, WF-05). Fix: a line
   naming it (Q93 renumbering, no entry moved later relative to its work, no name removed), or
   a note that the owner already approved it.
+  answered: not yet approved (phase 07's approvals are of 2026-12-18, the commit of 2026-12-21, and `npm run protected` lists it); a line under For the owner's approval names it (Q111.2).
 - [x] **R9** `map/hexBoardsOf.ts` line 21 with `src/rules/ownForageEffectOf.ts`: a number is
   green whenever the player's amount beats the printed one, which includes the Leader's and the
   settlement's Food bonus; UI2.2 limits green to what the player's techs, traditions or spirit
@@ -697,9 +715,10 @@ so it lists what A to C leave).
   the selection colour replaces the green food-type-tech border (UI2.2); the design draws both.
   Fix: both, for example the green border inside the selection frame.
   fixed: a selected board with a food-type tech draws the selection frame outside and the green border inside (`bordersOf` in `hexBoardSvg.ts`, a unit test in `hexBoardsOf.test.tsx`), Q108.5.
-- [ ] **R11 (suggestion)** Known gaps: the tribes panel shows no "has left" mark (no view field
+- [x] **R11 (suggestion)** Known gaps: the tribes panel shows no "has left" mark (no view field
   yet; leaving is phase 13), and Covers excludes only the away marks and time banks. Fix: add
   the gap to Known gaps and to Covers' exceptions.
+  fixed: in Known gaps and Covers' exceptions, and phase 13's Builds 5 now builds the mark (Q111.3).
 - [x] **R12 (suggestion)** At 1920×1080 the stats panel overflows and scrolls, though the design
   fits it; the committed `own-board-1920x1080.png` and `game-1920x1080.png` show it scrolled to
   the bottom, without victory points, Food, Health or the counts. UI1.3 (scrolling is for
