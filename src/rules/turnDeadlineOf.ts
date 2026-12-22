@@ -8,9 +8,10 @@ export function turnDeadlineOf(state: GameState): number | null {
   if (runningSince === null) {
     return null;
   }
+  const freeLeftMs = Math.max(0, turnFreeTimeMsOf(state.round) - usedMs);
   const allowedMs = Math.min(
-    turnTimeLimitMsOf(state.round),
-    turnFreeTimeMsOf(state.round) + turnTribeOf(state).timeBankMs,
+    turnTimeLimitMsOf(state.round) - usedMs,
+    freeLeftMs + turnTribeOf(state).timeBankMs,
   );
-  return runningSince + allowedMs - usedMs;
+  return runningSince + allowedMs;
 }

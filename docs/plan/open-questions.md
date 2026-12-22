@@ -4648,3 +4648,30 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `src/server/makeDueTimeOuts.ts`, `Room.ts`, `handleActionMessage.ts`,
   `MatchSetup.ts`, `readMatchReplay.ts`, `src/shared/ClockView.ts`, `liveTimeBankMsOf.ts`; the
   game driver; `docs/plan/phase-10-time-limits.md` (For the owner's approval).
+
+## Q126. Choices outside the actions and their clocks (phase 10, item 2)
+
+- **From:** the builder of phase 10, item 2 (2026-12-22).
+- **Questions and solutions:**
+  1. **A stopped turn clock in the state (TL2.2, Q124.4).** While a choice of TL2 waits, the
+     turn's clock stops with the time used kept, and the bank the turn used so far is taken off
+     the tribe at that moment; a tribe's bank in the state is always its bank when its running
+     clock last started. So a view shows the right bank while the turn stands still, and
+     `given.clock` sets a bank as it stands with no adding back. Before the deploy (save
+     version 8, not deployed), so no further raise. Options: keep the bank at the turn's start
+     and add a "bank used" field to the clock. Easy to undo before the deploy.
+  2. **The seed of the random choice (TL3.2, Q124.6).** The state keeps its own
+     `randomChoiceSeed`, drawn last when the match is set up, and moved on after every random
+     choice; the event deck's seed is left as it is, so its reshuffles do not depend on
+     time-outs. Part of save version 8. Options: share the event deck's seed.
+  3. **Choice time-outs in the action log (Q125.2).** A choice's time-out has the action id
+     `choice-time-out-<deadline>-<seat>`: a seat can have several choices in a round, and two
+     of its time-outs never share a deadline (a next choice lasts at least its 5 free seconds).
+  4. **Out of time after a choice's time-out (Q124.7).** The seat whose choice timed out is
+     `out_of_time` until a clock of theirs runs again: their next turn or choice, or their own
+     turn going on after their own choice timed out (the turn player's Health price, Q124.4).
+     Options: only a new turn or choice (the turn player's turn would be lost to its own
+     choice).
+- **Where:** `src/rules/withClocksSettled.ts`, `timeOutChoice.ts`, `choiceDeadlineOf.ts`,
+  `stopTurnClock.ts`, `clockViewOf.ts`, `GameState.ts`; `src/server/makeDueTimeOuts.ts`;
+  `docs/plan/phase-10-time-limits.md` (For the owner's approval).

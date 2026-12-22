@@ -1,27 +1,32 @@
 import * as v from "valibot";
 import { apply } from "../rules/apply";
+import { clockViewOf } from "../rules/clockViewOf";
+import type { GameState } from "../rules/GameState";
 import type { TimeOutAction } from "../rules/TimeOutAction";
-import { turnDeadlineOf } from "../rules/turnDeadlineOf";
 import { ACTION_ID_SCHEMA } from "../shared/ACTION_ID_SCHEMA";
+import type { ClockView } from "../shared/ClockView";
 import { acceptAction } from "./acceptAction";
 import type { RoomMatch } from "./RoomMatch";
 import type { RoomMessageOutcome } from "./RoomMessageOutcome";
 
+function timeOutIdOf(state: GameState, clock: ClockView): string {
+  return clock.kind === "turn"
+    ? `time-out-${String(state.round)}-${String(clock.seat)}`
+    : `choice-time-out-${String(clock.deadline)}-${String(clock.seat)}`;
+}
+
 function nextDueTimeOut(room: RoomMatch, now: number): RoomMessageOutcome | null {
   const { state } = room;
-  const deadline = turnDeadlineOf(state);
-  if (state.winners !== null || deadline === null || deadline > now) {
+  const clock = clockViewOf(state);
+  if (clock === null || clock.deadline > now) {
     return null;
   }
-  const action: TimeOutAction = { type: "time_out", by: state.turn, receivedAt: now };
+  const action: TimeOutAction = { type: "time_out", by: clock.seat, receivedAt: now };
   const result = apply(state, action);
   if (!result.ok) {
     throw new Error(`a due time-out was refused: ${result.error}`);
   }
-  const actionId = v.parse(
-    ACTION_ID_SCHEMA,
-    `time-out-${String(state.round)}-${String(state.turn)}`,
-  );
+  const actionId = v.parse(ACTION_ID_SCHEMA, timeOutIdOf(state, clock));
   return acceptAction(room, { actionId, action }, result.value);
 }
 

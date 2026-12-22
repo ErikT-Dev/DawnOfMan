@@ -3,7 +3,7 @@ import { endTurnClock } from "./endTurnClock";
 import type { GameState } from "./GameState";
 import type { TimeOutAction } from "./TimeOutAction";
 import { turnDeadlineOf } from "./turnDeadlineOf";
-import { withClockHandedOn } from "./withClockHandedOn";
+import { withClocksSettled } from "./withClocksSettled";
 
 function withoutLostGain(state: GameState): GameState {
   const choice = state.waitingChoice;
@@ -23,5 +23,5 @@ export function timeOutTurn(state: GameState, action: TimeOutAction): GameState 
   }
   const ended = endTurn(endTurnClock(withoutLostGain(state), deadline));
   const timedOut = { ...ended, timedOutSeats: [...ended.timedOutSeats, action.by] };
-  return withClockHandedOn(state, timedOut, deadline);
+  return withClocksSettled(state, timedOut, deadline);
 }

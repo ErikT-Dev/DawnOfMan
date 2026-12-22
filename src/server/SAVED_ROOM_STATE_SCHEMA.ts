@@ -53,6 +53,8 @@ const GAME_STATE_SCHEMA = v.object({
   winners: v.nullable(v.array(SEAT_SCHEMA)),
   turnClock: v.object({ usedMs: COUNT_SCHEMA, runningSince: v.nullable(COUNT_SCHEMA) }),
   timedOutSeats: v.array(SEAT_SCHEMA),
+  choiceClockStartedAt: v.nullable(COUNT_SCHEMA),
+  randomChoiceSeed: COUNT_SCHEMA,
 });
 
 export const SAVED_ROOM_STATE_SCHEMA: v.GenericSchema<unknown, SavedRoomState> = v.object({

@@ -1,18 +1,38 @@
 import type { ClockView } from "../shared/ClockView";
+import { CHOICE_FREE_TIME_MS } from "./CHOICE_FREE_TIME_MS";
+import { choiceDeadlineOf } from "./choiceDeadlineOf";
 import type { GameState } from "./GameState";
+import { hasOwnClock } from "./hasOwnClock";
 import { turnDeadlineOf } from "./turnDeadlineOf";
 import { turnFreeTimeMsOf } from "./turnFreeTimeMsOf";
 
-export function clockViewOf(state: GameState): ClockView | null {
+function choiceClockViewOf(state: GameState): ClockView | null {
+  const choice = state.waitingChoice;
+  const startedAt = state.choiceClockStartedAt;
+  const deadline = choiceDeadlineOf(state);
+  if (!hasOwnClock(choice) || startedAt === null || deadline === null) {
+    return null;
+  }
+  return { kind: "choice", seat: choice.by, deadline, freeTimeEndsAt: startedAt + CHOICE_FREE_TIME_MS };
+}
+
+function turnClockViewOf(state: GameState): ClockView | null {
   const { usedMs, runningSince } = state.turnClock;
   const deadline = turnDeadlineOf(state);
-  if (state.winners !== null || runningSince === null || deadline === null) {
+  if (runningSince === null || deadline === null) {
     return null;
   }
   return {
     kind: "turn",
     seat: state.turn,
     deadline,
-    freeTimeEndsAt: runningSince + turnFreeTimeMsOf(state.round) - usedMs,
+    freeTimeEndsAt: runningSince + Math.max(0, turnFreeTimeMsOf(state.round) - usedMs),
   };
+}
+
+export function clockViewOf(state: GameState): ClockView | null {
+  if (state.winners !== null) {
+    return null;
+  }
+  return choiceClockViewOf(state) ?? turnClockViewOf(state);
 }

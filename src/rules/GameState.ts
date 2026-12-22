@@ -28,4 +28,6 @@ export type GameState = {
   readonly winners: ReadonlyArray<Seat> | null;
   readonly turnClock: TurnClock;
   readonly timedOutSeats: ReadonlyArray<Seat>;
+  readonly choiceClockStartedAt: number | null;
+  readonly randomChoiceSeed: number;
 };

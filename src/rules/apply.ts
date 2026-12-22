@@ -27,6 +27,7 @@ import { forageHex } from "./forageHex";
 import type { GameState } from "./GameState";
 import { huntOnHex } from "./huntOnHex";
 import { isOutOfTime } from "./isOutOfTime";
+import { choiceDeadlineOf } from "./choiceDeadlineOf";
 import { masterTarget } from "./masterTarget";
 import { moveUnit } from "./moveUnit";
 import { payForTech } from "./payForTech";
@@ -39,12 +40,14 @@ import { shareUnlockedPartsOfMeetingTribes } from "./shareUnlockedPartsOfMeeting
 import { spendExperience } from "./spendExperience";
 import { stealCard } from "./stealCard";
 import { takeCard } from "./takeCard";
+import { timeOutChoice } from "./timeOutChoice";
 import { timeOutTurn } from "./timeOutTurn";
 import { tradeWithTribe } from "./tradeWithTribe";
 import { trainUnit } from "./trainUnit";
 import { turnInfluenceIntoCraft } from "./turnInfluenceIntoCraft";
 import { useAbility } from "./useAbility";
-import { withClockHandedOn } from "./withClockHandedOn";
+import { withClocksSettled } from "./withClocksSettled";
+import { withNextQueuedChoice } from "./withNextQueuedChoice";
 import { withStrengthOfNewTechs } from "./withStrengthOfNewTechs";
 
 function applyWhileChoiceWaits(
@@ -72,13 +75,6 @@ function isChoiceAnswer(
   action: PlayerAction,
 ): action is Extract<PlayerAction, { readonly type: "make_room" | "escape" }> {
   return action.type === "make_room" || action.type === "escape";
-}
-
-function withNextQueuedChoice(state: GameState): GameState {
-  const [nextChoice, ...laterChoices] = state.queuedChoices;
-  return state.waitingChoice === null && nextChoice !== undefined
-    ? { ...state, waitingChoice: nextChoice, queuedChoices: laterChoices }
-    : state;
 }
 
 function applyAtOnlyAction(
@@ -208,7 +204,8 @@ export function apply(state: GameState, action: GameAction): Result<GameState, R
     return { ok: false, error: "game_over" };
   }
   if (action.type === "time_out") {
-    return { ok: true, value: shareUnlockedPartsOfMeetingTribes(timeOutTurn(state, action)) };
+    const timedOut = choiceDeadlineOf(state) === null ? timeOutTurn(state, action) : timeOutChoice(state, action);
+    return { ok: true, value: shareUnlockedPartsOfMeetingTribes(timedOut) };
   }
   if (isOutOfTime(state, action.by, action.receivedAt)) {
     return { ok: false, error: "out_of_time" };
@@ -218,7 +215,7 @@ export function apply(state: GameState, action: GameAction): Result<GameState, R
     ? {
         ok: true,
         value: shareUnlockedPartsOfMeetingTribes(
-          withClockHandedOn(state, applied.value, action.receivedAt),
+          withClocksSettled(state, applied.value, action.receivedAt),
         ),
       }
     : applied;

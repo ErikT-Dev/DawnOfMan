@@ -8,6 +8,7 @@ import type { RoomMatch } from "./RoomMatch";
 
 const STARTED_AT = 1_000;
 const FIRST_TURN_MS = 300_000;
+const CHOICE_MS = 30_000;
 
 function newRoom(): RoomMatch {
   return createRoomMatch(createMatch(2, 1, STARTED_AT).state, [
@@ -49,5 +50,27 @@ describe("makeDueTimeOuts", () => {
       1,
       STARTED_AT + 2 * FIRST_TURN_MS,
     ]);
+  });
+
+  it("makes a choice at random at its deadline and logs it with a server action id of its own", () => {
+    const room = newRoom();
+    const choiceWaiting = {
+      ...room,
+      state: {
+        ...room.state,
+        waitingChoice: { kind: "lose_unit", by: 2 } as const,
+        choiceClockStartedAt: STARTED_AT,
+        turnClock: { usedMs: 0, runningSince: null },
+      },
+    };
+    const now = STARTED_AT + CHOICE_MS;
+    const [timeOut, ...others] = makeDueTimeOuts(choiceWaiting, now);
+    expect(others).toEqual([]);
+    expect(timeOut?.accepted).toEqual({
+      actionId: `choice-time-out-${String(now)}-2`,
+      action: { type: "time_out", by: 2, receivedAt: now },
+    });
+    expect(timeOut?.room.state.waitingChoice).toBeNull();
+    expect(timeOut?.room.state.turnClock.runningSince).toBe(now);
   });
 });

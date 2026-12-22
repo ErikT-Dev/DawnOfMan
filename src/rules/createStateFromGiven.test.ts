@@ -154,6 +154,6 @@ describe("createStateFromGiven", () => {
   it("starts the turn's clock with the given time used, the given bank being what is left of it", () => {
     const state = createStateFromGiven({ round: 2, clockMs: 100_000, tribes: { 1: { timeBankMs: 800_000 } } });
     expect(state.turnClock).toEqual({ usedMs: 100_000, runningSince: 0 });
-    expect(state.tribes.map((tribe) => tribe.timeBankMs)).toEqual([825_000, 900_000]);
+    expect(state.tribes.map((tribe) => tribe.timeBankMs)).toEqual([800_000, 900_000]);
   });
 });

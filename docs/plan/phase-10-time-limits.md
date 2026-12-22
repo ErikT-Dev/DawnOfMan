@@ -113,6 +113,12 @@ Written by the helpers.
   and the tests `cardInvariantChecks`, `choiceHostileStep`, `createMemoryRoomStorage`,
   `findTribeProblems`, `invariantChecks`, `settlementInvariantChecks`) passes a start time and
   a message time, and the view invariant expects the view's new `clock`. No check weakened.
+- Q126 (item 2): a stopped turn clock takes the bank used so far off the tribe, so a tribe's
+  bank in the state is its bank when its clock last started; the random choice has its own seed
+  in the state; choice time-outs are logged as `choice-time-out-<deadline>-<seat>`; a seat whose
+  choice timed out may act again once a clock of theirs runs, their own turn going on included.
+  Options in Q126. Shows up in replays and when a choice runs out. The rulebook page shows the
+  new TL2.2 (version 1797969665-3f95).
 
 ## Waiting for the owner
 
@@ -212,7 +218,7 @@ Order: 1.1, 1.2, 2, 3.1, 3.2, 4, 5.1, 5.2 (4 can go at any point after 1.2).
   `Room.keep` does. 4 adds away to the view: Q124.1 allows it in this protocol version. 5.1
   needs `serverTime` in the client: `RemoteGameHost` drops it today (`GameHostEvent` carries only
   the view); `liveTimeBankMsOf` gives the live bank.
-- [ ] **2 Choices outside the actions** (large). TL2.1, TL2.2, TL3.2, TL3.3 for choices, and the
+- [x] **2 Choices outside the actions** (large). TL2.1, TL2.2, TL3.2, TL3.3 for choices, and the
   choice scenarios of `time.yaml`. First the spec: TL2.2 gets Q124.3 and Q124.4 (`HARNESS:`
   commit, rulebook page regenerated if the check asks). Then the harness change of Q124.8 in its
   own `HARNESS:` commit: reach each choice through actions (copy the escape maps and tribes from
@@ -223,6 +229,24 @@ Order: 1.1, 1.2, 2, 3.1, 3.2, 4, 5.1, 5.2 (4 can go at any point after 1.2).
   (Q124.4), queued choices each with their own 30 s, the time-out making the choice at random
   (Q124.6) and going on as an answer would (an escape lets the attack finish; a `lose_unit` at
   the end of the turn lets the end of turn go on), `make_room` per Q124.5.
+  Done (2026-12-22): TL2.2 carries Q124.3 and Q124.4 (rulebook page 1797969665-3f95); the six
+  choice scenarios reach their choice by an attack (the escape map of `combat.yaml`) or an
+  `end_turn` at Health 1, and `given.pending` left the format. Engine: `choiceClockStartedAt`
+  and `randomChoiceSeed` in the state, `choiceDeadlineOf`, `hasOwnClock`, `stopTurnClock`
+  (`endTurnClock` builds on it), `timeOutChoice`, and `withClocksSettled` (in place of
+  `withClockHandedOn`) settling both clocks after every accepted action and time-out: it
+  charges a finished choice's bank time, starts the next choice's clock, stops or resumes the
+  turn's clock and keeps `timedOutSeats` to seats with no running clock. `clockViewOf` gives the
+  choice's clock first; `makeDueTimeOuts` follows `clockViewOf`, so it times out choices too.
+  Tests in `src/rules/choiceClock.test.ts` and `makeDueTimeOuts.test.ts`. Every time.yaml
+  scenario but the away one passes.
+  Differs: a stopped turn clock takes the bank used so far off the tribe (Q126.1), so
+  `createStateFromGiven` no longer adds the given clock back to the bank and one test of it
+  expects the bank as given; a seat whose own choice timed out goes on with its turn (Q126.4).
+  For later items: 3.1 sets the alarm at `clockViewOf(state)?.deadline` (turn or choice); the
+  deadline moves with every choice that starts or ends. 5.1 shows the choice's seconds from a
+  `kind: "choice"` clock; its `freeTimeEndsAt` is the choice's start plus 5 s, and a turn
+  clock's `freeTimeEndsAt` is never before its `runningSince` now.
 - [ ] **3.1 The room's alarm** (large). TL3.1 to TL3.3 on the live room, DO-04, DO-02, DO-03.
   `Room.alarm()` calls the server function of 1.2 with the alarm's time, saves each time-out as
   one write, broadcasts the views, and sets the next alarm only when the earliest deadline
