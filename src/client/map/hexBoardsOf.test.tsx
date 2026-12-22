@@ -99,6 +99,18 @@ describe("hexBoardsOf", () => {
     expect(plain.match(/<rect [^>]*rx="7"/gu)).toBeNull();
   });
 
+  it("draws the selection frame and the food type tech border together on a selected board", () => {
+    const view = viewWithImprovedForest();
+    const borders = /<rect [^>]*fill="none"/gu;
+    const [selectedForest, meadows] = hexBoardsOf(view, "0,0");
+    const [forest] = hexBoardsOf(view, "1,0");
+    expect(
+      selectedForest === undefined ? null : hexBoardSvg(selectedForest).match(borders),
+    ).toHaveLength(2);
+    expect(forest === undefined ? null : hexBoardSvg(forest).match(borders)).toHaveLength(1);
+    expect(meadows === undefined ? null : hexBoardSvg(meadows).match(borders)).toHaveLength(1);
+  });
+
   it("draws a tapped badge with a dashed ring", () => {
     expect(pieceBadgeSvg({ piece: "Warrior", isTapped: true }, 2)).toContain("stroke-dasharray");
     expect(pieceBadgeSvg({ piece: "Warrior", isTapped: false }, 2)).not.toContain(
