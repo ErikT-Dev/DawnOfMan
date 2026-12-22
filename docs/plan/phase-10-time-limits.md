@@ -1,6 +1,6 @@
 # Phase 10: Time limits
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -464,4 +464,14 @@ Fixer groups: A = F1, R1, R5 (saved state, action ids, replay); B = F2, R2, R3 (
 
 ## Report
 
-Written by the releaser.
+**Built.** The clock in the engine, kept from the time each action carries (free time, the time bank in milliseconds, unused free time returned); choices outside the actions with their 30 seconds and the seeded random choice when time runs out; the room's one alarm with `time_out` entries in the action log and `out_of_time` for late actions; away players shown to everyone; the top bar's turn time, free time and bank, and each tribe's bank and away mark. Save version 8 and protocol 10.
+
+**To try.** Leave a turn alone on the live site: the free time runs out, then the bank, and the turn ends by itself. Close one browser: the others see that player as away and their turns still end on time.
+
+**Differs from the phase file.** Nothing in what is built. A second browser-test server on a scaled clock (port 8789) and the `server:` prefix for server-made action ids are new (Q125.2, Q131).
+
+**Decisions.** Listed under For the owner's approval (Q124 to Q131). Hard to undo: Q124.1 (save version 7 to 8, protocol 9 to 10; unfinished matches saved before the deploy close on load).
+
+**Checks.** Last full `npm run check` and `npm run harness:phase-end`: both passed locally on the final code.
+
+**Review findings.** F1 fixed (saved attack waiting for an escape); F2 fixed (map picture masks the live clocks); R1 fixed (server action ids reserved with the `server:` prefix); R2 fixed (`SCALED_CLOCK_SERVER.ts` is a protected path); R3 fixed (four TL2.2 scenarios); R5 fixed (replay `setup` typed and parsed). R4 for the owner: the top bar shows "Paused" during a choice instead of the stopped turn's time left (Q129.1). R6 note: `awake-seconds-per-action` is 9.47 of 10, a property of the estimate (about 9.1 s per wake times wakes per action); phase 15's live check decides.

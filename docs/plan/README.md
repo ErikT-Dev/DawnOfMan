@@ -41,7 +41,7 @@ The Status column is the one source of truth for each phase's status (`kit/proce
 | 07 | [Settlements, traditions, events and scoring](phase-07-settlements-traditions-events-and-scoring.md) | 2 The rules | 06 | done |
 | 08 | [Game screen and icons](phase-08-game-screen-and-icons.md) | 3 The look | 07 | done |
 | 09 | [3D art](phase-09-3d-art.md) | 3 The look | 08 | done |
-| 10 | [Time limits](phase-10-time-limits.md) | 4 Time limits and the site | 09 | in progress |
+| 10 | [Time limits](phase-10-time-limits.md) | 4 Time limits and the site | 09 | ready to deploy |
 | 11 | [Accounts](phase-11-accounts.md) | 4 Time limits and the site | 10 | approved |
 | 12 | [Rooms and chat](phase-12-rooms-and-chat.md) | 4 Time limits and the site | 11 | approved |
 | 13 | [Saved games and leaving](phase-13-saved-games-and-leaving.md) | 4 Time limits and the site | 12 | approved |
