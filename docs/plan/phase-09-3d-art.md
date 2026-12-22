@@ -178,6 +178,11 @@ Written by the helpers.
 - Protected change (WF-04): `tools/harness/runProjectChecks.ts` adds the report section "Models
   and the island" from the new `tools/harness/picturesSection.ts` and `SCREENS_FOLDER.ts`
   (Q121.3), so the previews and island screenshots show in the harness report.
+- Q122.2: below 1920 pixels the stats panel puts fewer tiles in a row (2 at 1280x720) and the
+  upkeep cost takes two tiles' room, so no label or value is cut (UI2.1 changed first). Options:
+  smaller labels; a known gap. Shows up in the stats panel on smaller screens; the upkeep cost
+  tile is wider at every size. (Q122.1, the bottom bar's lists scrolling inside the bar, carries
+  out UI1.3 as written.)
 
 ## Waiting for the owner
 
@@ -422,7 +427,7 @@ harness, and can go at any point before 4.2).
 
 #### Review findings (2026-12-22)
 
-- [ ] **R1 (should fix)** FE-05; plan.md known-gap rule. At 1280x720 the bottom bar's lists
+- [x] **R1 (should fix)** FE-05; plan.md known-gap rule. At 1280x720 the bottom bar's lists
   ("Your units", "Your settlements") overflow the fixed-height `.bottomBar`
   (`GameScreen.module.css:541-553`): the "Your units" heading covers "Pan down", and the third
   settlement button falls below the viewport (`island-whole-1280x720.png`,
@@ -432,6 +437,13 @@ harness, and can go at any point before 4.2).
   and "Your settlements" button and "Pan down" are in the viewport and clickable; fix the stats
   panel clipping or list it as a known gap with the phase that fixes it; retake the 1280x720
   screenshots.
+  fixed: "Your units" and "Your settlements" take exactly the bar's height and scroll inside it
+  (UI1.3, Q122.1), so nothing covers "Pan down" and every button can be scrolled to; the stats
+  panel puts as many tiles in a row as are 84 pixels wide (2 at 1280x720, 4 at the larger sizes)
+  and the upkeep cost takes two tiles' room, so no word is cut (UI2.1 changed first, Q122.2).
+  `e2e/island.spec.ts` checks both at all three sizes; it passed locally at all three, and the
+  island screenshots, and the 1280x720 discoveryCards and tribeBoards ones, are retaken. Other
+  screenshots still show the old stats panel until the next full local screenshot run.
 - [ ] **R2 (should fix)** WF-03/WF-05. `harness/budgets.yaml` `game-assets` name and `measured`
   text still describe the build and icons, not Q113.3 (`public/models/` only). Fix: a `HARNESS:`
   commit updating the text, referencing Q113.3.
@@ -446,11 +458,16 @@ harness, and can go at any point before 4.2).
   would pass without the change; add an own-domestication highlight case.
 - [ ] **R6 (suggestion)** Test strength. `modelProblems.test.ts` checks `length > 0`; assert the
   exact validator message for the dangling `"scene":3`.
-- [ ] **R7 (suggestion, unsure)** TE-07/FE-12. discoveryCards at 1280x720 failed once locally at
+- [x] **R7 (suggestion, unsure)** TE-07/FE-12. discoveryCards at 1280x720 failed once locally at
   `e2e/takeAMasterCard.ts:53` (unchanged in this phase; passed on GitHub). Fix: run it with
   `--repeat-each=5 --workers=2` against a fresh `wrangler dev` (CF-06); if it fails, read the
   trace (seed, Master button state) before changing anything; a load cause goes to
   `proposed-rules.md`.
+  settled: `discoveryCards.spec.ts` (with `tribeBoards.spec.ts`) ran at 1280x720 with
+  `--repeat-each=5 --workers=2` against a fresh `wrangler dev` (nothing on 8787 before or after):
+  all 15 runs passed, the two discoveryCards tests 5 times each. With no failure there is no
+  trace to read and no cause to fix; the earlier failure is taken as a one-off load time-out
+  (FE-12 already covers it), so no code, test or rule changed.
 - [ ] **R8 (suggestion)** Robustness. `useMapModels.ts` drops model load errors silently; log the
   failed file name with `console.error` (AC-03).
 

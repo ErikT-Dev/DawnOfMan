@@ -4477,3 +4477,28 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `e2e/steadyMapPicture.ts` and `e2e/mapViewButtons.ts` (moved out of `mapView.spec.ts` for
   reuse), `tools/harness/picturesSection.ts`, `tools/harness/SCREENS_FOLDER.ts`,
   `tools/harness/runProjectChecks.ts`.
+
+## Q122. The bottom bar's lists and the stats panel at 1280x720 (phase 09, review finding R1)
+
+- **From:** the fixer of R1 (2026-12-22).
+- **Questions and solutions:**
+  1. **The bottom bar's lists overflowed the bar.** With four units and three settlements,
+     "Your units" and "Your settlements" grew past the bar's fixed height at 1280x720: the
+     heading covered "Pan down" and the third settlement fell below the screen. UI1.3 already
+     says choices beyond the bar's two rows scroll inside it, so this is a fix to the spec, not
+     a deviation: the lists now take exactly the bar's height and scroll inside it, centred
+     while they fit and starting at the top when they do not (`align-content: safe center`).
+     Option: grow the bar upward and move "Map view" clear of it (more of the map covered on
+     every screen). Easy to undo (`GameScreen.module.css`).
+  2. **The stats panel cut words.** At 1280x720 the panel is 273 pixels wide, so 4 tiles to a
+     row (UI2.1, Q108.4) left about 42 pixels for each label: "Influence unspent", "Strength
+     in effect", "Experience" and "1 Opportunity" were cut. The tiles now fill each row with as
+     many as are at least 84 pixels wide (4 at 1920x1080 and 2560x1440, as before; 2 at
+     1280x720), the upkeep cost, the one tile with a list as its value, takes two tiles' room,
+     and a word wider than its tile breaks rather than being cut. Written into UI2.1 first.
+     Options: smaller labels (below the caption size); listing it as a known gap. Easy to undo
+     (`StatsPanel.module.css`, `tribeBoardRows.ts`).
+- **Where:** `src/client/GameScreen.module.css`, `src/client/StatsPanel.module.css`,
+  `src/client/tribeBoardRows.ts`, `harness/spec/screens.md` (UI2.1); `e2e/island.spec.ts` now
+  checks that no stats panel label or value is cut and that every "Your units" and "Your
+  settlements" button and "Pan down" can be scrolled to and clicked, at all three sizes.

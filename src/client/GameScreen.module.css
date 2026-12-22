@@ -568,9 +568,9 @@
   display: flex;
   flex: 1;
   align-items: center;
+  align-self: stretch;
   gap: var(--space-medium);
   min-width: 0;
-  max-height: 100%;
 }
 
 .barActions .controls,
@@ -579,10 +579,10 @@
   flex: 1;
   flex-flow: row wrap;
   align-items: center;
-  align-content: center;
+  align-content: safe center;
+  align-self: stretch;
   gap: var(--space-tiny) var(--space-small);
   min-width: 0;
-  max-height: 100%;
   overflow-y: auto;
 }
 
