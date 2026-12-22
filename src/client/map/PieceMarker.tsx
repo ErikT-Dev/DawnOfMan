@@ -6,6 +6,7 @@ import { playerColourToken } from "../playerColourToken";
 import { readDesignToken } from "../readDesignToken";
 import type { MapModel } from "./MapModel";
 import { ModelMeshes } from "./ModelMeshes";
+import { PIECE_RENDER_ORDER } from "./PIECE_RENDER_ORDER";
 import { TILE_TOP } from "./TILE_TOP";
 
 type Props = {
@@ -23,6 +24,7 @@ export function PieceMarker({ seat, at, place, model, onChoose }: Props): ReactE
   return (
     <group
       position={[x + placeX, TILE_TOP, z + placeZ]}
+      renderOrder={PIECE_RENDER_ORDER}
       onClick={(event) => {
         event.stopPropagation();
         onChoose(at);

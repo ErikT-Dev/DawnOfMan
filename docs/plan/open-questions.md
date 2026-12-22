@@ -4393,3 +4393,56 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   (`settlement`, `village`, `city`, `pen`, `field`); `src/client/map/` (`PieceMarker.tsx`,
   `MapPieces.tsx`, `piecePlaceOf.ts`, `HexPiece.ts`, `DOMESTICATION_MODEL_NAMES.ts`,
   `MODEL_FILES.ts`).
+
+## Q120. The moving water, the pieces over the trees and readable boards (phase 09, item 5)
+
+- **From:** the builder of item 5 (2026-12-22), carrying out Q112.10 and Q112.11 and the three
+  points the builder of item 4.2 left open.
+- **Questions and solutions:**
+  1. **How the water moves.** The Sea tiles (the island's and the ring's) and the coast's shallow
+     water rise and fall in slow waves: a copy of their material moves the blue vertices (blue
+     above red in the vertex colour) by a wave of the map position and the time, so neighbouring
+     tiles move together. The Sea moves only down, by at most 0.004, and not at its rim, so its
+     slab and the shallow water above it (y = 0.058) never meet it; the shallow water moves only
+     up, by at most 0.004, so the waterline creeps up and down the beach. Options: a moving
+     colour shimmer only; whole Sea tiles bobbing (seams at their edges). Easy to undo
+     (`MOVING_WATER_SHADER.ts`, `MovingWaterMaterial.ts`).
+  2. **When frames are drawn.** The map keeps `frameloop="demand"`; `WaterClock` asks for a frame
+     at most 30 times a second from the browser's animation frames, none while the page is hidden
+     and none at all under `prefers-reduced-motion: reduce` (the water then stands still at its
+     first wave). Frames are asked for whenever the map is shown, not only while water is on
+     screen: the ring of sea is in view at every zoom but the closest, and telling what is on
+     screen costs more than the frames it saves. Option: test the camera's view against the Sea
+     hexes. Easy to undo.
+  3. **Browser tests with reduced motion.** `playwright.config.ts` sets `reducedMotion: "reduce"`
+     for every test (protected), so every screenshot and the map view test's "steady picture"
+     see still water. Option: set it per test. Easy to undo.
+  4. **Trees hid pieces** (from item 4.2). Forest, Jungle and Taiga trees hid part of a unit,
+     settlement or field at whole-map zoom. The map now draws the pieces after the tiles over a
+     cleared depth buffer: a piece is never hidden by a tile's trees, peaks or the coast, its own
+     parts still hide each other, and the boards and badges still draw over everything (Q114.2).
+     The event-spot outlines, drawn as transparent parts after the pieces, now also show over the
+     trees. Options: clearings in every tile (rejected in Q117.1); smaller trees. Easy to undo
+     (`PiecesOverTiles.tsx`, `PIECE_RENDER_ORDER`).
+  5. **Two tribes' domestications on one hex** (from item 4.2). The rules allow it (ST6.1 to
+     ST6.4 limit a tribe to one of each kind, not a hex to one domestication; with
+     "domestication range +1" a tribe's [Human] can stand beside a hex another tribe has
+     domesticated). The pieces on a hex now take places in order: the settlement, then each
+     domestication in seat order, then the unit. Holdings take the right half, then the left
+     half, then the back of the hex (only a settlement with two tribes' domestications needs a
+     third); a unit stands on the left beside one holding and in front of two or more. The
+     hex's board takes the first tribe's colour as before, and "Boards on the map" names every
+     domestication on the hex ("blue pen of animals; red pen of animals"). Options: a rule that a
+     domesticated hex cannot be domesticated again (a rule change, not this phase's); both in
+     one place. Easy to undo.
+  6. **Readable boards** (exit criterion). Looked at on a match with every hex face up, a camp,
+     a village, a city, pens and fields, units and two tribes' pens on one hex, at whole-map zoom
+     and three steps closer, at 1280x720, 1920x1080 and 2560x1440 (a scratch page drawing the
+     real `GameMap`, since no browser test builds a settlement or domestication): every board and
+     badge reads over the models and the pieces, and the land types read apart. The boards' size
+     is phase 08's (D6) and unchanged.
+- **Where:** `src/client/map/` (`WaterClock.tsx`, `startWaterClock.ts`, `withMovingWater.ts`,
+  `MovingWaterMaterial.ts`, `MOVING_WATER_SHADER.ts`, `WATER_TIME.ts`, `PiecesOverTiles.tsx`,
+  `DepthClearingMesh.ts`, `PIECE_RENDER_ORDER.ts`, `PieceMarker.tsx`, `MapPieces.tsx`,
+  `piecePlaceOf.ts`, `hexBoardText.ts`, `GameMap.tsx`, `useMapModels.ts`),
+  `src/client/usePrefersReducedMotion.ts`, `playwright.config.ts`.

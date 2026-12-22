@@ -102,6 +102,22 @@ describe("hexBoardsOf", () => {
     expect(screen.getByText(/red pen of animals/u)).toBeTruthy();
   });
 
+  it("names every tribe's domestication on one hex", () => {
+    const view = viewWithImprovedForest();
+    const sharedView: PlayerView = {
+      ...view,
+      tribes: view.tribes.map((tribe) => ({
+        ...tribe,
+        domesticated: [{ kind: "animals", at: "2,0" }],
+      })),
+      hexes: view.hexes.map((hex) =>
+        hex.at === "2,0" && hex.kind === "face_up" ? { ...hex, land: "Meadows" } : hex,
+      ),
+    };
+    render(<MapBoardList view={sharedView} boards={hexBoardsOf(sharedView, null)} />);
+    expect(screen.getByText(/blue pen of animals; red pen of animals/u)).toBeTruthy();
+  });
+
   it("highlights the selected piece only during the player's own turn", () => {
     const view = viewWithImprovedForest();
     expect(hexBoardsOf(view, "0,0")[0]?.isHighlighted).toBe(true);

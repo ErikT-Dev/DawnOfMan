@@ -1,7 +1,6 @@
 import { PLAYER_COLOURS } from "../../shared/PLAYER_COLOURS";
 import type { Domestication } from "../../shared/Domestication";
 import type { PlayerView } from "../../shared/PlayerView";
-import { domesticationOnHex } from "../domesticationOnHex";
 import { hexNameAt } from "../hexNameAt";
 import { signedAmount } from "../signedAmount";
 import type { BoardAmount } from "./BoardAmount";
@@ -13,12 +12,11 @@ const DOMESTICATION_NAMES: Readonly<Record<Domestication, string>> = {
 };
 
 function domesticationText(view: PlayerView, board: HexBoard): ReadonlyArray<string> {
-  const domestication = domesticationOnHex(view, board.at);
-  return domestication === null
-    ? []
-    : [
-        `${PLAYER_COLOURS[domestication.seat]} ${DOMESTICATION_NAMES[domestication.domesticated.kind]}`,
-      ];
+  return view.tribes.flatMap((tribe) =>
+    tribe.domesticated
+      .filter((domesticated) => domesticated.at === board.at)
+      .map(({ kind }) => `${PLAYER_COLOURS[tribe.seat]} ${DOMESTICATION_NAMES[kind]}`),
+  );
 }
 
 function amountText({ name, amount, isImproved }: BoardAmount): string {

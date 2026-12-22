@@ -3,7 +3,7 @@ import type { HexPiece } from "./HexPiece";
 import { piecePlaceOf } from "./piecePlaceOf";
 
 function placesOn(pieces: ReadonlyArray<HexPiece>): ReadonlyArray<string> {
-  return pieces.map((piece) => piecePlaceOf(piece, pieces).join(","));
+  return [...pieces.keys()].map((index) => piecePlaceOf(index, pieces).join(","));
 }
 
 describe("piecePlaceOf", () => {
@@ -22,5 +22,11 @@ describe("piecePlaceOf", () => {
   it("gives each of three pieces on one hex a place of its own", () => {
     const places = placesOn(["settlement", "domestication", "unit"]);
     expect(new Set(places).size).toBe(3);
+  });
+
+  it("gives two tribes' domestications on one hex a place each", () => {
+    expect(placesOn(["domestication", "domestication"])).toEqual(["0.38,-0.12", "-0.42,-0.1"]);
+    const crowded = placesOn(["settlement", "domestication", "domestication", "unit"]);
+    expect(new Set(crowded).size).toBe(4);
   });
 });

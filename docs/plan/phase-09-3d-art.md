@@ -157,6 +157,20 @@ Written by the helpers.
   right half beside a unit (the unit on the left); a settlement and a domestication on one hex
   take the right and left halves, and a unit there stands in front of them. Option: one fixed
   place for each piece. Shows up on every hex with a piece.
+- Q120.1: the Sea and the shallow water rise and fall in slow waves of the map position (the
+  Sea only down, the shallow water only up, at most 0.004), moved in the shader. Options: a
+  colour shimmer; whole tiles bobbing. Shows up on the Sea and the coast.
+- Q120.2: water frames are asked for at most 30 times a second whenever the map shows, none in a
+  hidden page or under reduced motion. Option: only while a Sea hex is in view. Shows up in the
+  frame rate.
+- Protected change (WF-04): `playwright.config.ts` runs every browser test with
+  `reducedMotion: "reduce"`, so screenshots and the map view test see still water (Q120.3).
+- Q120.4: units, settlements and domestications draw over the tiles' trees and peaks (depth
+  cleared before them); the event-spot outlines now show over the trees too. Option: smaller
+  trees. Shows up on every piece in Forest, Jungle and Taiga.
+- Q120.5: two tribes' domestications on one hex (the rules allow it) stand on the right and left
+  halves, a third holding at the back, a unit in front; "Boards on the map" names each. Option: a
+  rule forbidding it. Shows up on such a hex.
 
 ## Waiting for the owner
 
@@ -351,12 +365,26 @@ harness, and can go at any point before 4.2).
   Jungle and Taiga trees hide part of a settlement or field at whole-map zoom, as they do units
   (item 5 may want to check it); two tribes' domestications on one hex would share a place.
   Browser screenshots were not retaken (item 6).
-- [ ] **5 Water animation, reduced motion and readable boards** (large). The Sea tiles and the
+- [x] **5 Water animation, reduced motion and readable boards** (large). The Sea tiles and the
   shallow water move gently (Q112.10): `frameloop="demand"` with frames asked at most 30 times a
   second while water is on screen, none under `prefers-reduced-motion: reduce` or while the page
   is hidden; browser screenshots with reduced motion (set per test or in `playwright.config.ts`,
   protected). Check every hex board stays readable over the models at whole-map zoom and close
   zoom at 1280×720, 1920×1080 and 2560×1440 (exit criterion); fix any board a model hides.
+  Done (2026-12-22): `WaterClock` (`startWaterClock`, tested) invalidates at most 30 times a
+  second, not in a hidden page, not under reduced motion (`usePrefersReducedMotion`);
+  `withMovingWater` gives `sea-*` and `coast-*` a `MovingWaterMaterial` that moves their blue
+  vertices in the shader (Q120.1). `playwright.config.ts` sets `reducedMotion: "reduce"`
+  (protected). From the 4.2 report: pieces now draw over the tiles' trees (`PiecesOverTiles`
+  clears depth before `PIECE_RENDER_ORDER`, Q120.4); two tribes' domestications on one hex get a
+  place each and both names on the board (`piecePlaceOf(index, pieces)`, Q120.5); settlements,
+  villages, a city, pens and fields were looked at in the browser on a scratch page drawing
+  `GameMap` with a made-up view, whole-map and close at all three sizes: every board readable
+  (Q120.6). `mapView` and `firstPath` browser tests pass locally. Differs from the phase file:
+  frames are asked whenever the map shows, not only while water is on screen (Q120.2). For later
+  items: item 6's screenshots are taken with reduced motion (still water); still no e2e test
+  builds a settlement or domestication, so the island screenshots show only units unless item
+  6 sets one up. Browser screenshots were not retaken (item 6).
 - [ ] **6 Previews and island screenshots in the report** (small). Every model's preview in
   `harness/screens/models/`, and screenshots of the island at whole-map and close zoom at the
   three sizes (`checkScreen` in the browser tests), shown in the harness report; retake the
