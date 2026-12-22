@@ -4264,3 +4264,40 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      Option: fewer props per tile. Easy to undo.
 - **Where:** `art/blender/tile_models.py`, `build.py`, `pipeline.py`, `island_base.py`,
   `public/models/tiles.glb`, `harness/screens/models/`, `src/client/map/tileModelNameOf.ts`.
+
+## Q116. The coast, the ring of sea and the face-down tile (phase 09, item 2.2)
+
+- **From:** the builder of item 2.2 (2026-12-22).
+- **Questions and solutions:**
+  1. **The coast as edge pieces** (Q112.8). One model, `coast-1` to `coast-3` (three variants
+     from other random numbers), built for the edge facing +x and turned by the client to each
+     edge of a land hex that faces a face-up Sea hex or the outside of the island: a band of dry
+     and wet sand on the land tile's edge (about 0.17 of the hex's radius deep, with a wavy inner
+     border), a beach sloping from the tile's top down over the gap to the water, and shallow
+     water reaching about 0.22 into the sea hex beyond. The piece is cut along the lines from the
+     land hex's centre through its corners, so the pieces of two coastal edges of one hex meet
+     without a seam; where two land hexes share a sea hex's corner, their shallow water overlaps
+     there in the same colour and height. A piece's variant is picked by the hex's stable hash
+     plus the edge's number. Colours are the design's (`island.py`: sand, wet sand, shallow).
+     Options: the shore baked into each land tile (64 edge combinations per variant); shallow
+     water drawn on the Sea tiles (no shallow on the scenery ring). Easy to undo.
+  2. **The ring of sea** (Q112.9). The hexes one and two steps outside the island's 84 hexes are
+     drawn as `sea-1` or `sea-2` by the same hash as a Sea hex. They have no click handler (a
+     click on them chooses nothing), are not in "Boards on the map", and are drawn only once the
+     models have loaded (no cylinder stands in for them). "Show the whole island" still frames
+     the island's hexes only, so the ring runs out under the panels and off the canvas. Easy to
+     undo.
+  3. **The face-down tile.** `face-down` is a plain tile back in the colour of
+     `--colour-hex-face-down` (#6b5a44) with a raised, lighter inset hexagon, its top at the
+     client's tile top, sides like the land tiles'; it replaces the face-down cylinder. Easy to
+     undo.
+  4. **Draw calls.** The ring adds about 70 meshes and the coast one per coastal edge (about 50),
+     each a shared geometry and material, so the map draws about 200 meshes; no instancing yet.
+     Option: instanced meshes if item 5 finds the frame time too long. Easy to undo.
+  5. **Size.** The four new models add 12 KB: `tiles.glb` is 2.40 MB of the 8 MB `game-assets`.
+  6. **No behaviour change:** `GameMap`'s settlement and unit markers moved into `MapPieces`, to
+     keep `GameMap` within the 60-line function limit.
+- **Where:** `art/blender/tile_models.py`, `README.md`; `public/models/tiles.glb`;
+  `harness/screens/models/` (`coast-1` to `coast-3`, `face-down`); `src/client/map/`
+  (`coastPiecesOf.ts`, `scenerySeaOf.ts`, `MapScenery.tsx`, `MapPieces.tsx`, `tileModelNameOf.ts`,
+  `seaModelNameOf.ts`, `stableHashOf.ts`, `variantNameOf.ts`, `GameMap.tsx`).

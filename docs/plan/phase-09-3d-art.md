@@ -119,6 +119,17 @@ Written by the helpers.
   the map.
 - Q115.4: the 29 tile models are 2.3 MB of the 8 MB `game-assets`, uncompressed. Option: fewer
   props. Shows up in the download.
+- Q116.1: the coast is one edge piece in three variants (sand, beach and shallow water), turned by
+  the client to every land edge facing a face-up Sea hex or the outside; shallow water of two
+  land hexes overlaps in a sea hex's corner. Options: the shore baked into the land tiles; shallow
+  water on the Sea tiles. Shows up on the coast.
+- Q116.2: the ring of sea is the hexes one and two steps outside the island, `sea-1`/`sea-2` by
+  the hex hash, not clickable, drawn once the models load; the whole-island view still frames
+  only the island. Shows up around the island.
+- Q116.3: the face-down tile is a plain tile back in the face-down colour with a raised inset.
+  Shows up on every face-down hex.
+- Q116.4: about 200 meshes on the map, no instancing yet. Option: instancing in item 5. Shows up
+  in the frame time.
 
 ## Waiting for the owner
 
@@ -237,12 +248,23 @@ harness, and can go at any point before 4.2).
   same 1/K scale. `turned(build, degrees, mirrored)` in `tile_models.py` turns a model. Sea
   shore and shallow water (2.2) can use `P["sand"]`, `P["shallow"]` from `island.py`. Browser
   screenshots were not retaken (item 6).
-- [ ] **2.2 The coast, the ring of sea and the face-down hexes** (large). The sandy shore and
+- [x] **2.2 The coast, the ring of sea and the face-down hexes** (large). The sandy shore and
   shallow water as edge pieces the client lays on each land tile's edges facing a face-up Sea hex
   or the outside of the island, never a face-down hex (Q112.8); two rings of Sea tiles around the
   island as scenery, not clickable, not in "Boards on the map", with "Show the whole island"
   still framing the island (Q112.9, `FitScene.tsx`, `WHOLE_ISLAND_CAMERA.ts`); a face-down tile
   model (the back of a tile) that draws the island's outline.
+  Done (2026-12-22): `tile_models.py` builds `coast-1` to `coast-3` and `face-down` (Q116);
+  `tiles.glb` is 2.40 MB. `coastPiecesOf` lists the coastal edges, `scenerySeaOf` the two rings,
+  `MapScenery` draws both without click handlers; `tileModelNameOf` gives face-down hexes
+  `face-down`. Seen on the map (first path, 1920x1080 and 2560x1440): the shore, the beach over
+  the gap and the shallow water join at corners; face-down hexes read as the island's outline.
+  Differs from the phase file: nothing; `GameMap`'s markers moved to `MapPieces` (size limit).
+  For later items: units and settlements (3, 4.2) are drawn in `MapPieces.tsx`. The coast's
+  sand sits 0.004 to 0.007 above the tile top (client units) and the shallow water at y = 0.058,
+  above the sea's ripples; item 5's water animation must keep the sea surface below that. The
+  ring of sea is drawn as Sea tiles, so animating `sea-1`/`sea-2` animates it too. Browser
+  screenshots were not retaken (item 6).
 - [ ] **3 Units** (large). D8: [Human] (one figure with a basket of food), [Warrior] (two men,
   stone club and stone axe), [Leader] (three figures: the Leader with a feather headdress and a
   flint-tipped spear with ties in the tribe's colour, a man with a club, an unarmed man), no

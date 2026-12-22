@@ -1,27 +1,18 @@
-import type { HexKey } from "../../shared/HexKey";
 import type { HexView } from "../../shared/HexView";
-import type { LandType } from "../../shared/LandType";
 import { landSlugOf } from "../landSlugOf";
-import { readHexKey } from "../readHexKey";
+import { seaModelNameOf } from "./seaModelNameOf";
+import { stableHashOf } from "./stableHashOf";
+import { variantNameOf } from "./variantNameOf";
 
-const SEA_VARIANTS = 2;
 const LAND_VARIANTS = 3;
+const FACE_DOWN_MODEL = "face-down";
 
-function variantCountOf(land: LandType): number {
-  return land === "Sea" ? SEA_VARIANTS : LAND_VARIANTS;
-}
-
-function stableHashOf(at: HexKey): number {
-  const [q, r] = readHexKey(at);
-  const mixed = Math.imul(q, 73856093) ^ Math.imul(r, 19349663);
-  const spread = Math.imul(mixed ^ (mixed >>> 16), 0x45d9f3b);
-  return (spread ^ (spread >>> 16)) >>> 0;
-}
-
-export function tileModelNameOf(hex: HexView): string | null {
+export function tileModelNameOf(hex: HexView): string {
   if (hex.kind !== "face_up") {
-    return null;
+    return FACE_DOWN_MODEL;
   }
-  const variant = 1 + (stableHashOf(hex.at) % variantCountOf(hex.land));
-  return `${landSlugOf(hex.land)}-${String(variant)}`;
+  if (hex.land === "Sea") {
+    return seaModelNameOf(hex.at);
+  }
+  return variantNameOf(landSlugOf(hex.land), LAND_VARIANTS, stableHashOf(hex.at));
 }

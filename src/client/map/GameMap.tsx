@@ -12,9 +12,9 @@ import { MapBoardList } from "./MapBoardList";
 import type { MapModel } from "./MapModel";
 import type { MapModels } from "./MapModels";
 import { MapLights } from "./MapLights";
-import { SettlementMarker } from "./SettlementMarker";
+import { MapPieces } from "./MapPieces";
+import { MapScenery } from "./MapScenery";
 import { tileModelNameOf } from "./tileModelNameOf";
-import { UnitMarker } from "./UnitMarker";
 import { useMapCamera } from "./useMapCamera";
 import { useMapModels } from "./useMapModels";
 import { useMapRoom } from "./useMapRoom";
@@ -27,8 +27,7 @@ const TILT = Math.atan2(CAMERA.position[2], CAMERA.position[1]);
 const WHOLE_AREA = { x: 0, y: 0 } as const;
 
 function tileModelOf(models: MapModels | null, hex: HexView): MapModel | null {
-  const name = tileModelNameOf(hex);
-  return models === null || name === null ? null : (models[name] ?? null);
+  return models === null ? null : (models[tileModelNameOf(hex)] ?? null);
 }
 
 export function GameMap({ view, selected, onChooseHex }: Props): ReactElement {
@@ -50,6 +49,7 @@ export function GameMap({ view, selected, onChooseHex }: Props): ReactElement {
         <Canvas orthographic flat camera={CAMERA} frameloop="demand">
           <MapLights />
           <FitScene hexes={view.hexes} tilt={TILT} camera={camera.camera} room={room}>
+            {models === null ? null : <MapScenery hexes={view.hexes} models={models} />}
             {view.hexes.map((hex) => (
               <HexTile
                 key={hex.at}
@@ -61,27 +61,7 @@ export function GameMap({ view, selected, onChooseHex }: Props): ReactElement {
                 onChoose={chooseHexUnlessDragged}
               />
             ))}
-            {view.tribes.flatMap((tribe) =>
-              tribe.settlements.map((settlement) => (
-                <SettlementMarker
-                  key={settlement.at}
-                  seat={tribe.seat}
-                  level={settlement.level}
-                  at={settlement.at}
-                  onChoose={chooseHexUnlessDragged}
-                />
-              )),
-            )}
-            {view.tribes.flatMap((tribe) =>
-              tribe.units.map((unit) => (
-                <UnitMarker
-                  key={unit.at}
-                  seat={tribe.seat}
-                  at={unit.at}
-                  onChoose={chooseHexUnlessDragged}
-                />
-              )),
-            )}
+            <MapPieces view={view} onChoose={chooseHexUnlessDragged} />
           </FitScene>
         </Canvas>
       </div>

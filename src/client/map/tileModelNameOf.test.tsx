@@ -37,7 +37,7 @@ function bytesOf(path: string): ArrayBuffer {
   return bytes.buffer;
 }
 
-function namesFor(land: LandType): ReadonlyArray<string | null> {
+function namesFor(land: LandType): ReadonlyArray<string> {
   return ISLAND_KEYS.map((at) => tileModelNameOf(hexOf(land, at)));
 }
 
@@ -46,7 +46,7 @@ describe("tileModelNameOf", () => {
     const loaded = await new GLTFLoader().parseAsync(bytesOf("public/models/tiles.glb"), "");
     const models = mapModelsOf([loaded.scene]);
     const missing = LAND_TYPES.flatMap((land) => namesFor(land)).filter(
-      (name) => name === null || models[name] === undefined,
+      (name) => models[name] === undefined,
     );
     expect(missing).toEqual([]);
   });
@@ -56,7 +56,14 @@ describe("tileModelNameOf", () => {
     expect(counts).toEqual(LAND_TYPES.map((land) => [land, land === "Sea" ? 2 : 3] as const));
   });
 
-  it("gives a face-down hex no land tile", () => {
-    expect(tileModelNameOf({ kind: "face_down", at: "0,0" })).toBeNull();
+  it("gives a face-down hex the back of a tile", () => {
+    expect(tileModelNameOf({ kind: "face_down", at: "0,0" })).toBe("face-down");
+  });
+
+  it("exports the face-down tile and the three coast pieces with the tiles", async () => {
+    const loaded = await new GLTFLoader().parseAsync(bytesOf("public/models/tiles.glb"), "");
+    const models = mapModelsOf([loaded.scene]);
+    const names = ["face-down", "coast-1", "coast-2", "coast-3"];
+    expect(names.filter((name) => models[name] === undefined)).toEqual([]);
   });
 });
