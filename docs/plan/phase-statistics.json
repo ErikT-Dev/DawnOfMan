@@ -89,5 +89,18 @@
     "lastActivity": 1797951052725,
     "weeklyUsageAtStart": 2,
     "weeklyUsageAtEnd": 29
+  },
+  {
+    "phase": "09",
+    "name": "3D art",
+    "activeMinutes": 221,
+    "helpers": 16,
+    "tokens": 94797171,
+    "cacheReadTokens": 92252951,
+    "outputTokens": 465715,
+    "tokensByModel": { "opus": 91416496, "sonnet": 3380675 },
+    "lastActivity": 1797964748309,
+    "weeklyUsageAtStart": 22,
+    "weeklyUsageAtEnd": 36
   }
 ]

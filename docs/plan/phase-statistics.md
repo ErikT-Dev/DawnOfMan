@@ -23,3 +23,4 @@ phase is done.
 | 06 Discovery and ages                          | 2026-12-15 | 7 h 21 min  | 21      | 4.8 M      | 0.9 M         | 215.1 M     | 98 %  | 29 % (27 → 56)  |
 | 07 Settlements, traditions, events and scoring | 2026-12-18 | 12 h 02 min | 30      | 6.8 M      | 1.2 M         | 293.9 M     | 96 %  | 40 % (57 → 97)  |
 | 08 Game screen and icons                       | 2026-12-22 | 8 h 32 min  | 24      | 5.2 M      | 0.9 M         | 202.8 M     | 98 %  | 27 % (2 → 29)   |
+| 09 3D art                                      | 2026-12-22 | 3 h 41 min  | 16      | 2.5 M      | 0.5 M         | 92.3 M      | 96 %  | 14 % (22 → 36)  |

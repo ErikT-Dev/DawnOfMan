@@ -202,7 +202,8 @@ on this machine (checked 2026-12-22: `"C:/Program Files/Blender Foundation/Blend
 ## Progress
 
 Written by the starter (2026-12-22). Weekly usage at start: 22% (2x usage promotion active during
-this phase; the end figure's change is doubled for the statistics, noted in the statistics row).
+this phase; the end figure's change is doubled for the statistics). At the end: 29% shown, so
+7 points used, recorded as 14 % (22 → 36) in `phase-statistics.md`.
 
 For every builder: read Q112 (`open-questions.md`) first; it settles the domestication's hex, the
 model files, the tribe colours, the validator, the loader, the `game-assets` measure, the
@@ -516,6 +517,7 @@ harness, and can go at any point before 4.2).
 | Fixer R1, R7 | 13 | 119,155 | 43 | done |
 | Fixer R2 to R6, R8 | 20 | 117,458 | 41 | done |
 | Releaser | 14 | 75,697 | 14 | done |
+| Deployer | 4 | 70,436 | 11 | done |
 
 ## Report
 
