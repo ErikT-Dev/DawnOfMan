@@ -208,6 +208,24 @@ Written by the helpers.
 - Protected (WF-04), Q106: `.github/workflows/check.yml` runs the browser tests as three jobs,
   one per screen size, each printing a line per test, because the whole suite in one job was
   cancelled at its 20-minute limit. No limit changed.
+- Q107.1: `game-screen-code` measures every script and style a match needs, the first download
+  and the lazily loaded map together (357.2 KB of 600 KB gzipped). Options: only the lazy part;
+  the panels split into their own lazy chunk. Shows up in the check's size step and the harness
+  report.
+- Q107.2: the simulator plays its matches on worker threads, one per processor, with a resolve
+  hook for the sources' extensionless imports and no new dependency; the timing runs stay alone
+  after them. The harness run went from 216 s to 83 s. Options: fewer matches or a higher limit
+  (both rejected, WF-06); a loader package (a dependency). Shows up in the check's time.
+- Protected (WF-04), Q107: `.size-limit.js` measures `game-screen-code` beside
+  `initial-download`; `tools/check/` (`measureInitialDownload.ts` becomes `measureBundleSizes.ts`,
+  reading each size-limit entry's budget from its name; `checkTool.ts` saves both sizes) and
+  `tools/harness/` (`createHarnessSetup.ts` names `game-screen-code` as checked in the check;
+  `runProjectChecks.ts` awaits the simulation), because the budget had no check. No script of
+  `check` changed.
+- Protected (WF-04), Q107: `tools/simulator/` changed (new `simulateInParallel.ts`,
+  `simulationWorker.ts`, `resolveExtensionlessImports.ts`, `SIMULATION_OPTIONS_SCHEMA.ts`;
+  `playMatchesToEnd.ts` becomes `matchesToEndOptions.ts`; `runSimulation.ts` plays through the
+  workers), because the check took 5.72 of its 5 minutes. Nothing it checks changed.
 
 ## Waiting for the owner
 
@@ -538,7 +556,7 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   then 6.35 and 6.1 minutes after the map commit, every step about 30 % slower alike (the unit
   tests too, which no commit here slowed), so the machine was busier: the check-time budget has
   no room left (see 4.2), and item 10 or the finisher should look at the harness run's time.
-- [ ] **10 Screenshots and the game screen's size** (small). Covers UI1.1, UI1.3, budget
+- [x] **10 Screenshots and the game screen's size** (small). Covers UI1.1, UI1.3, budget
   `game-screen-code` (600 KB gzipped). Screenshots of the game screen at 1280×720, 1920×1080
   and 2560×1440 through `checkScreen` (they land in `harness/screens/`, the report's folder);
   `.size-limit.js` measures the lazily loaded game screen chunks (the map is lazy-loaded from
@@ -546,6 +564,16 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
   `game-screen-code`, and `tools/check/checkTool.ts` and `tools/harness/createHarnessSetup.ts`
   report it as they report `initial-download`. All three files are protected: lines under For
   the owner's approval.
+  Done (2026-12-22), Q107; differs from the phase file in one change it needed. The game screen
+  screenshots (`game-*.png` at the three sizes, with the lobby and waiting room) go through
+  `checkScreen` in `firstPath.spec.ts`. `game-screen-code` counts the first download plus every
+  lazily loaded script and style (357.2 KB of 600). Not in the phase file: the check took 5.72
+  minutes on a quiet machine, so the simulator now plays its matches on worker threads
+  (`simulateInParallel`), and the harness run fell from 216 s to 83 s; `npm run check` then
+  took 3.38 minutes (the harness run 85 s). For later items: a new simulator source that the worker loads must
+  import only what Node can load with type stripping (the resolve hook adds `.ts` to relative
+  imports, nothing else); the budget `game-screen-code` is checked by size-limit's second
+  entry, whose name ends in the budget id in brackets, as every size-limit entry's must.
 
 ### Finish
 

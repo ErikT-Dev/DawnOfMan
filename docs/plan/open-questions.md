@@ -3896,3 +3896,38 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `e2e/clickTargets.spec.ts`, `e2e/clickTargetsUnder24Pixels.ts`,
   `e2e/expectOnlyLargerScreenMessage.ts`; `e2e/startMatch.ts` now uses `createRoom`, `joinRoom`
   and `acceptMatch`, so a test can stop in the waiting room.
+
+## Q107. The game screen's size and the check's time (phase 08, item 10)
+
+- **From:** the builder of phase 08 item 10 (2026-12-22), adding the check of the budget
+  `game-screen-code` and bringing `npm run check` back under its 5 minutes.
+- **Questions and solutions:**
+  1. **What "loaded when a match opens" counts.** The game screen's panels, windows and store
+     are in the first download (the client is one bundle with the map split off), so
+     `game-screen-code` measures every script and style a match needs: the first download and
+     everything it loads lazily (the map with Three.js and React Three Fiber, and its styles),
+     gzipped; fonts and the card pictures are not scripts or styles (the pictures count toward
+     `game-assets`). Measured today: 357.2 KB of 600 (the first download alone 114.5 of 200).
+     Options: only the lazily loaded part (243 KB; it would leave the game screen's own panels
+     unmeasured); split the panels into their own lazy chunk (a client change nobody asked for).
+     Easy to undo.
+  2. **The check took 5.72 minutes on a quiet machine** (no browser tests, nothing on port
+     8787), of which the harness run took 216 s, 174 s of it the simulated matches played one
+     after another. The simulator now plays its matches on worker threads, one per processor
+     (`simulateInParallel`); every match, invariant, measurement and problem is the same as
+     before, and the server-CPU-per-action timings still run alone after the matches, so other
+     matches cannot slow them (TE-09). The harness run took 83 s afterwards. The worker loads
+     the TypeScript sources with Node's own type stripping and a resolve hook that adds `.ts`
+     to the sources' extensionless imports (`resolveExtensionlessImports`), so no new
+     dependency is needed. Options: fewer simulated matches (rejected: it takes out what the
+     check checks, WF-06); a higher limit (rejected, WF-06); a TypeScript loader package such as
+     `tsx` (a new dependency). Easy to undo.
+  3. **Screenshots through `checkScreen`.** The first-path test takes the lobby, waiting room
+     and game screen screenshots through `checkScreen`, which adds the no-horizontal-scrolling
+     check (FE-05, UI1.3) to its accessibility check, at all three sizes. Easy to undo.
+- **Where:** `.size-limit.js`, `tools/check/measureBundleSizes.ts` (was
+  `measureInitialDownload.ts`), `tools/check/checkTool.ts`, `tools/harness/createHarnessSetup.ts`,
+  `tools/harness/runProjectChecks.ts`, `tools/simulator/runSimulation.ts`,
+  `tools/simulator/simulateInParallel.ts`, `tools/simulator/simulationWorker.ts`,
+  `tools/simulator/resolveExtensionlessImports.ts`, `tools/simulator/SIMULATION_OPTIONS_SCHEMA.ts`,
+  `tools/simulator/matchesToEndOptions.ts` (was `playMatchesToEnd.ts`), `e2e/firstPath.spec.ts`.
