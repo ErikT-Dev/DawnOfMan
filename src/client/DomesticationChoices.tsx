@@ -31,7 +31,9 @@ function domesticateIntents(view: PlayerView, unit: HexKey): ReadonlyArray<Domes
     return [];
   }
   const places = placesWithin(unit, view.own.domesticationRange);
-  return DOMESTICATIONS.filter((kind) => !tribe.domesticated.includes(kind)).flatMap((kind) =>
+  return DOMESTICATIONS.filter(
+    (kind) => !tribe.domesticated.some((done) => done.kind === kind),
+  ).flatMap((kind) =>
     places
       .filter((place) =>
         view.hexes.some(

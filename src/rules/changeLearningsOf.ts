@@ -85,7 +85,7 @@ function traditionChangesOf(tribe: ChangingTribe): ReadonlyArray<Change> {
 function upkeepChangesOf(tribe: ChangingTribe): ReadonlyArray<Change> {
   return [
     ...(tribe.age > 0 ? [change("upkeep_level", -tribe.age, { kind: "age", age: tribe.age })] : []),
-    ...tribe.domesticated.map((domestication) =>
+    ...tribe.domesticated.map(({ kind: domestication }) =>
       change("upkeep_level", -UPKEEP_PER_DOMESTICATION, { kind: "domestication", domestication }),
     ),
     ...tribe.spiritGuidance.map((guidance) =>

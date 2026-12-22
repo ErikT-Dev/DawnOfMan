@@ -85,7 +85,9 @@ const GIVEN_TRIBE_FIELDS_SCHEMA = v.object({
     v.array(v.object({ level: v.picklist(SETTLEMENT_LEVELS), at: HEX_KEY_SCHEMA })),
   ),
   lostSettlements: v.exactOptional(v.array(v.picklist(SETTLEMENT_LEVELS))),
-  domesticated: v.exactOptional(v.array(v.picklist(DOMESTICATIONS))),
+  domesticated: v.exactOptional(
+    v.array(v.object({ kind: v.picklist(DOMESTICATIONS), at: HEX_KEY_SCHEMA })),
+  ),
   traditions: v.exactOptional(v.record(v.picklist(TRADITIONS), COUNT_SCHEMA)),
   spiritGuidance: v.exactOptional(v.array(v.picklist(SPIRIT_GUIDANCES))),
 });

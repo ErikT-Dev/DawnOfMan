@@ -48,7 +48,7 @@ describe("domestication", () => {
   it("lets a tapped Human domesticate and leaves it as it was", () => {
     const state = stateWith({ ...DOMESTICATOR, units: [{ at: "2,0", isTapped: true }, { at: "1,0" }] });
     const tribe = tribeOf(apply(state, { type: "domesticate", by: 1, kind: "animals", unit: "2,0", at: "2,0" }));
-    expect(tribe?.domesticated).toEqual(["animals"]);
+    expect(tribe?.domesticated).toEqual([{ kind: "animals", at: "2,0" }]);
     expect(tribe?.units[0]?.isTapped).toBe(true);
   });
 
@@ -61,7 +61,7 @@ describe("domestication", () => {
   });
 
   it("keeps the Influence count until the next morning when the second domestication is done", () => {
-    const state = stateWith({ ...DOMESTICATOR, domesticated: ["animals"] });
+    const state = stateWith({ ...DOMESTICATOR, domesticated: [{ kind: "animals", at: "2,0" }] });
     const tribe = tribeOf(apply(state, { type: "domesticate", by: 1, kind: "grains", unit: "1,0", at: "1,0" }));
     expect(tribe?.influenceCount).toBe(1);
     expect(tribe?.influence).toBe(1);
@@ -69,7 +69,7 @@ describe("domestication", () => {
   });
 
   it("counts both domestications in the Influence count of every morning", () => {
-    const { tribes } = stateWith({ ...DOMESTICATOR, domesticated: ["animals", "grains"] });
+    const { tribes } = stateWith({ ...DOMESTICATOR, domesticated: [{ kind: "animals", at: "2,0" }, { kind: "grains", at: "1,0" }] });
     const [tribe] = tribes;
     expect(tribe === undefined ? undefined : influenceCountOf(tribe, tribes)).toBe(2);
   });

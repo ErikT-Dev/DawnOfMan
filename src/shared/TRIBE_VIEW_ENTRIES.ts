@@ -67,7 +67,7 @@ export const TRIBE_VIEW_ENTRIES = {
   homeTerrain: v.nullable(v.picklist(LAND_TYPES)),
   settlements: v.array(v.object({ level: v.picklist(SETTLEMENT_LEVELS), at: HEX_KEY_SCHEMA })),
   lostSettlements: v.array(v.picklist(SETTLEMENT_LEVELS)),
-  domesticated: v.array(v.picklist(DOMESTICATIONS)),
+  domesticated: v.array(v.object({ kind: v.picklist(DOMESTICATIONS), at: HEX_KEY_SCHEMA })),
   traditions: TRADITIONS_SCHEMA,
   spiritGuidance: v.array(v.picklist(SPIRIT_GUIDANCES)),
   cards: v.array(HELD_CARD_SCHEMA),

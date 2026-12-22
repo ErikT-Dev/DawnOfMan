@@ -21,7 +21,7 @@ function findDomesticationRejection(
   if (!isUnlocked(tribe, "domestication")) {
     return "not_unlocked";
   }
-  if (tribe.domesticated.includes(action.kind)) {
+  if (tribe.domesticated.some(({ kind }) => kind === action.kind)) {
     return "limit_reached";
   }
   const domesticator = findOwnUnit(state, action.by, action.unit);
@@ -53,7 +53,7 @@ function domesticatedTribe(
   if (!paid.ok) {
     return paid;
   }
-  return { ok: true, value: { ...paid.value, domesticated: [...tribe.domesticated, action.kind] } };
+  return { ok: true, value: { ...paid.value, domesticated: [...tribe.domesticated, { kind: action.kind, at: action.at }] } };
 }
 
 export function domesticate(

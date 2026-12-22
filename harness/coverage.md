@@ -300,7 +300,7 @@ it by hand.
 | ST4.1 | settlements (4) | Covered |
 | ST4.2 | settlements (3) | Covered |
 | ST5.1 | settlements (3) | Covered |
-| ST6.1 | settlements (4) | Covered |
+| ST6.1 | settlements (5) | Covered |
 | ST6.2 | settlements (2) | Covered |
 | ST6.3 | settlements (3) | Covered |
 | ST6.4 | settlements (1) | Covered |
@@ -342,7 +342,7 @@ it by hand.
 | Rule | Scenarios | Status |
 |---|---|---|
 | V1.1 | visibility (1) | Covered |
-| V1.2 | first-path (1), visibility (1) | Covered |
+| V1.2 | first-path (1), settlements (1), visibility (1) | Covered |
 | V2.1 | map (1) | Covered |
 | V2.2 | visibility (1) | Covered |
 | V2.3 | visibility (1) | Covered |
@@ -513,7 +513,7 @@ it by hand.
 ## Summary
 
 - Rules: 390
-- Scenarios: 799
+- Scenarios: 800
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none

@@ -4348,6 +4348,15 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      fields that must agree). Easy to undo.
   3. **The harness tools** (protected, `tools/harness/`): the given tribe's schema reads the new
      list (`GIVEN_MATCH_SCHEMA.ts`). Easy to undo.
+  4. **The map's boards** (UI2.2). A hex with only a domestication has its board coloured and
+     small as for the tribe's piece, with no badge (no domestication icon exists) and no
+     selection highlight; "Boards on the map" names it ("red pen of animals", "blue field of
+     grain"). The stats panel's Domesticated list still names the kinds. Easy to undo.
+  5. **Engine and versions.** `DomesticatedHex` (`kind`, `at`) in `src/shared/`; the protocol is
+     9 and the save version 7, as Q112.1 says (**hard to undo**).
 - **Where:** `harness/spec/settlements.md`, `screens.md`, `visibility.md`; `harness/HARNESS.md`,
   `harness/scenario-format.yaml`, `harness/scenarios/settlements.yaml`, `scoring.yaml`,
-  `harness/required.yaml`; `tools/harness/GIVEN_MATCH_SCHEMA.ts`.
+  `harness/required.yaml`; `tools/harness/GIVEN_MATCH_SCHEMA.ts`; `src/shared/DomesticatedHex.ts`,
+  `TribeView.ts`, `TRIBE_VIEW_ENTRIES.ts`, `PROTOCOL_VERSION.ts`; `src/rules/domesticate.ts` and
+  its users; `src/server/SAVE_SCHEMA_VERSION.ts`; `src/client/domesticationOnHex.ts`,
+  `map/hexBoardsOf.ts`, `map/hexBoardText.ts`.

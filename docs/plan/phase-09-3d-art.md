@@ -144,6 +144,11 @@ Written by the helpers.
   eight scenarios naming it give the hex; new scenario "Every player sees the hex a domestication
   was made on". Option: a separate `domesticated_at` field. Shows up in the harness report.
 - Protected change (WF-04, TE-04): `harness/required.yaml` requires the new scenario from 09.
+- Protected change (WF-04): `tools/harness/GIVEN_MATCH_SCHEMA.ts` reads a given tribe's
+  `domesticated` as a list of `{ kind, at }` (Q118.3).
+- Q118.4: a hex board with only a domestication is coloured and small as for the tribe's piece,
+  with no badge, and "Boards on the map" names it ("red pen of animals", "field of grain");
+  the stats panel's Domesticated list still names the kinds. Shows up on the map's boards.
 
 ## Waiting for the owner
 
@@ -297,7 +302,7 @@ harness, and can go at any point before 4.2).
   later items: 4.2 passes `isBesideASettlement` (`unitStandingPlaceOf`) also for a pen or field
   on the unit's hex, and puts the settlement's models on the right half of the hex; the shared
   `TILE_TOP` (0.1) is in `map/TILE_TOP.ts`. Browser screenshots were not retaken (item 6).
-- [ ] **4.1 The domestication's hex** (large; **hard to undo**, Q112.1). First a `HARNESS:`
+- [x] **4.1 The domestication's hex** (large; **hard to undo**, Q112.1). First a `HARNESS:`
   commit: ST6.1 (`harness/spec/settlements.md`) says the domestication stays on the hex it was
   made on, UI2.2 (`harness/spec/screens.md`) says the map shows the tribe's pen or field there,
   with a scenario that a domestication's hex is in every player's view (extend the domestication
@@ -308,6 +313,16 @@ harness, and can go at any point before 4.2).
   8 to 9 (AR-10), `SAVE_SCHEMA_VERSION` 6 to 7 (AR-09, `src/server/`; old rooms close on load),
   and the client's panels that list domestications keep working. The hex's board counts as
   occupied (small, D6) in `hexBoardsOf`.
+  Done (2026-12-22): spec first (`fefe998`: ST6.1, UI2.2, V1.2, the scenario format's
+  `domesticated` as `{ kind, at }`, new scenario "Every player sees the hex a domestication was
+  made on", Q118); `Tribe`/`TribeView.domesticated` is a list of `DomesticatedHex` (`kind`,
+  `at`, `src/shared/DomesticatedHex.ts`), `domesticate` stores the intent's `at`;
+  `PROTOCOL_VERSION` 9, `SAVE_SCHEMA_VERSION` 7. `hexBoardsOf` counts a domestication's tribe as
+  the occupant (coloured, small board, no badge, not highlighted), `hexBoardText` adds "<colour>
+  pen of animals" / "field of grain". Rulebook updated (version 1797956529-2941). Differs from
+  the phase file: V1.2 also names domestications (Q118.1). For later items: 4.2 finds a hex's
+  domestication with `domesticationOnHex(view, at)` (`src/client/`, returns `seat` and
+  `domesticated.kind`) and passes `isBesideASettlement` for it too.
 - [ ] **4.2 Settlements and domestication models** (large). D9: the camp (two tents, a fire, a
   drying rack, a pennant), the village (five huts, a totem, a palisade), the city (a longhouse,
   huts, standing stones, a stone wall, two pennants), the pen (a fence with animals) and the field

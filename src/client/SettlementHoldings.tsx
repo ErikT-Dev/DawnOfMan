@@ -18,7 +18,7 @@ export function SettlementHoldings({ view, tribe }: Props): ReactElement {
   const lists = [
     ["Settlements", tribe.settlements.map(({ level, at }) => `${level} on ${hexNameAt(view, at)}`)],
     ["Lost settlements", tribe.lostSettlements],
-    ["Domesticated", tribe.domesticated],
+    ["Domesticated", tribe.domesticated.map(({ kind }) => kind)],
   ] as const;
   return (
     <>

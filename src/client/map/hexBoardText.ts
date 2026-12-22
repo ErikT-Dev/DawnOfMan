@@ -1,9 +1,25 @@
 import { PLAYER_COLOURS } from "../../shared/PLAYER_COLOURS";
+import type { Domestication } from "../../shared/Domestication";
 import type { PlayerView } from "../../shared/PlayerView";
+import { domesticationOnHex } from "../domesticationOnHex";
 import { hexNameAt } from "../hexNameAt";
 import { signedAmount } from "../signedAmount";
 import type { BoardAmount } from "./BoardAmount";
 import type { HexBoard } from "./HexBoard";
+
+const DOMESTICATION_NAMES: Readonly<Record<Domestication, string>> = {
+  animals: "pen of animals",
+  grains: "field of grain",
+};
+
+function domesticationText(view: PlayerView, board: HexBoard): ReadonlyArray<string> {
+  const domestication = domesticationOnHex(view, board.at);
+  return domestication === null
+    ? []
+    : [
+        `${PLAYER_COLOURS[domestication.seat]} ${DOMESTICATION_NAMES[domestication.domesticated.kind]}`,
+      ];
+}
 
 function amountText({ name, amount, isImproved }: BoardAmount): string {
   return `${signedAmount(amount)} ${name}${isImproved ? " (improved)" : ""}`;
@@ -17,6 +33,7 @@ export function hexBoardText(view: PlayerView, board: HexBoard): string {
     `foraging gives ${gives}`,
     ...(board.hasFoodTypeTech ? ["you have a tech for its food type"] : []),
     ...board.badges.map(({ piece, isTapped }) => `${colour}${piece}${isTapped ? ", tapped" : ""}`),
+    ...domesticationText(view, board),
     ...(board.isHighlighted ? ["selected"] : []),
   ].join("; ");
 }

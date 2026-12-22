@@ -1,5 +1,5 @@
 import type { AbilityView } from "./AbilityView";
-import type { Domestication } from "./Domestication";
+import type { DomesticatedHex } from "./DomesticatedHex";
 import type { TraditionCounts } from "./TraditionCounts";
 import type { SpiritGuidance } from "./SpiritGuidance";
 import type { ExperienceBox } from "./ExperienceBox";
@@ -46,7 +46,7 @@ export type TribeView = {
   readonly homeTerrain: LandType | null;
   readonly settlements: ReadonlyArray<Settlement>;
   readonly lostSettlements: ReadonlyArray<SettlementLevel>;
-  readonly domesticated: ReadonlyArray<Domestication>;
+  readonly domesticated: ReadonlyArray<DomesticatedHex>;
   readonly traditions: TraditionCounts;
   readonly spiritGuidance: ReadonlyArray<SpiritGuidance>;
   readonly cards: ReadonlyArray<HeldCard>;
