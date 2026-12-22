@@ -48,14 +48,17 @@ def paint_with_palette(part, palette):
     kept = [m for m in dict.fromkeys(slots) if m is not None and m.name in KEPT_MATERIALS]
     painted = mesh.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
     new_slots = [palette, *kept]
+    new_indices = []
     for poly in mesh.polygons:
         material = slots[min(poly.material_index, len(slots) - 1)]
         for loop in poly.loop_indices:
             painted.data[loop].color = colour_of(material)
-        poly.material_index = new_slots.index(material) if material in kept else 0
+        new_indices.append(new_slots.index(material) if material in kept else 0)
     mesh.materials.clear()
     for material in new_slots:
         mesh.materials.append(material)
+    for poly, index in zip(mesh.polygons, new_indices):
+        poly.material_index = index
 
 
 def bake_transform(part, placement):
@@ -107,6 +110,12 @@ def set_up_preview_stage():
     scene.render.engine = "BLENDER_EEVEE"
     scene.render.resolution_x, scene.render.resolution_y = PREVIEW_SIZE
     scene.view_settings.view_transform = "Standard"
+
+
+def aim_preview_camera(frame, height):
+    camera = scene.camera
+    camera.data.ortho_scale = frame
+    camera.location = (0, -PREVIEW_DISTANCE * math.sin(PREVIEW_TILT), PREVIEW_DISTANCE * math.cos(PREVIEW_TILT) + height)
 
 
 def render_preview(model, models, folder):
