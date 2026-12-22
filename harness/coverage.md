@@ -313,7 +313,7 @@ it by hand.
 | TD1.2 | traditions (13) | Covered |
 | TD2.1 | traditions (3) | Covered |
 | TD2.2 | traditions (3) | Covered |
-| TD2.3 | traditions (3) | Covered |
+| TD2.3 | time (1), traditions (3) | Covered |
 
 ## Events
 
@@ -356,13 +356,13 @@ it by hand.
 | TL1.3 | time (3) | Covered |
 | TL1.4 | time (4) | Covered |
 | TL1.5 | time (3) | Covered |
-| TL1.6 | time (3) | Covered |
+| TL1.6 | time (4) | Covered |
 | TL1.7 | time (1) | Covered |
 | TL2.1 | combat (2), time (3) | Covered |
-| TL2.2 | time (4) | Covered |
+| TL2.2 | time (8) | Covered |
 | TL3.1 | time (4) | Covered |
-| TL3.2 | time (2) | Covered |
-| TL3.3 | time (5) | Covered |
+| TL3.2 | time (4) | Covered |
+| TL3.3 | time (6) | Covered |
 | TL4.1 | time (1) | Covered |
 | TL4.2 | closing (4) | Covered |
 | TL4.3 | saved-games (5) | Covered |
@@ -513,7 +513,7 @@ it by hand.
 ## Summary
 
 - Rules: 390
-- Scenarios: 800
+- Scenarios: 804
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none
