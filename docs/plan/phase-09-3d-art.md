@@ -412,6 +412,14 @@ harness, and can go at any point before 4.2).
 
 ### Finish
 
+#### Finisher results (2026-12-22)
+
+- Every entry the phase builds carries phase "09" in `harness/required.yaml` (the domestication scenario, budget `game-assets`).
+- Local `npm run check`: passed (3.39 minutes). `npm run harness:phase-end`: passed.
+- GitHub Check, run 51123308570: success; browser tests at 1280x720, 1920x1080 and 2560x1440 all passed, including discoveryCards at 1280x720 (the earlier local failure on "Harpoon, discovered, mastered" did not recur).
+- Screenshots were retaken by item 6; `docs/enforcement.md` gained a row for `npm run models`.
+- No findings.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
