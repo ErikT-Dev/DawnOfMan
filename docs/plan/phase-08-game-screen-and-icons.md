@@ -726,6 +726,7 @@ so it lists what A to C leave).
 | Finisher | 22 | 81,714 | 22 | done |
 | Phase reviewer | 6 | 241,396 | 61 | done (13 findings) |
 | Fixer A | 19 | 219,683 | 83 | done |
+| Fixer B | 10 | 136,904 | 52 | done |
 
 ## Report
 
