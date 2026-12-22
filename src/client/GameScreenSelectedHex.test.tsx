@@ -64,11 +64,43 @@ describe("GameScreen selected hex panel and bottom bar", () => {
     expect(board.getAttribute("alt")).toContain(
       "foraging gives +5 Food (improved); you have a tech for its food type",
     );
+    expect(screen.getByLabelText("Hex board").textContent).toContain("Foraging gives+5 Food");
+  });
+
+  it("selects the player's own settlement from the bottom bar and from the map", () => {
+    const view = sampleView(1);
+    openWithView({
+      ...view,
+      tribes: [
+        sampleTribe(1, ["0,0"], { settlements: [{ at: "1,0", level: "village" }] }),
+        sampleTribe(2, []),
+      ],
+    });
+    const settlements = within(bottomBar()).getByRole("list", { name: "Your settlements" });
+    fireEvent.click(
+      within(settlements).getByRole("button", { name: "village on Hex 12, Meadows" }),
+    );
+    expect(bottomBar().textContent).toContain("Selectedvillage on Hex 12, Meadows");
+    const hex = screen.getByRole("region", { name: "Hex 12, Meadows" });
+    expect(
+      within(within(hex).getByRole("list", { name: "On this hex" }))
+        .getAllByRole("listitem")
+        .map((piece) => piece.textContent),
+    ).toEqual(["Your village"]);
+    expect(within(hex).queryByRole("list", { name: "Unit actions" })).toBeNull();
+    expect(within(bottomBar()).queryByRole("list", { name: "Move to" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Map hex 0,0" }));
+    expect(bottomBar().textContent).toContain("SelectedHuman on Hex 2, Forest");
+    fireEvent.click(screen.getByRole("button", { name: "Map hex 1,0" }));
+    expect(bottomBar().textContent).toContain("Selectedvillage on Hex 12, Meadows");
+    expect(screen.getByRole("button", { name: "Map hex 1,0" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
   });
 
   it("shows the selected unit, its moves and End turn in the bottom bar", () => {
     openWithView(sampleView(1));
-    expect(bottomBar().textContent).toContain("SelectedNo unit");
+    expect(bottomBar().textContent).toContain("SelectedNothing");
     selectUnitOnForest();
     expect(within(bottomBar()).getByRole("list", { name: "Move to" })).toBeDefined();
     expect(bottomBar().textContent).toContain("SelectedHuman on Hex 2, Forest");

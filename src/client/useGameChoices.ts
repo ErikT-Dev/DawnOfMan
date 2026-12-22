@@ -6,6 +6,7 @@ import { chooseHex } from "./chooseHex";
 import { chooseScoutHex } from "./chooseScoutHex";
 import type { GameChoices } from "./GameChoices";
 import type { GameStore } from "./GameStore";
+import { isSelectableHex } from "./isSelectableHex";
 import { myUnits } from "./myUnits";
 import type { ScoutPlan } from "./ScoutPlan";
 
@@ -13,7 +14,8 @@ export function useGameChoices(store: GameStore, view: PlayerView): GameChoices 
   const [chosen, setChosen] = useState<HexKey | null>(null);
   const [scouting, setScouting] = useState<ScoutPlan | null>(null);
   const units = myUnits(view);
-  const selected = units.some((unit) => unit.at === chosen) ? chosen : null;
+  const selected = chosen !== null && isSelectableHex(view, chosen) ? chosen : null;
+  const selectedUnit = units.some((unit) => unit.at === selected) ? selected : null;
   const scoutPlan =
     scouting !== null && units.some((unit) => unit.at === scouting.unit) ? scouting : null;
   function send(intent: GameIntent): void {
@@ -47,7 +49,7 @@ export function useGameChoices(store: GameStore, view: PlayerView): GameChoices 
     chooseHex: chooseMapHex,
     send,
     startScout: () => {
-      setScouting(selected === null ? null : { unit: selected, reveal: [] });
+      setScouting(selectedUnit === null ? null : { unit: selectedUnit, reveal: [] });
     },
     stayAfterScout: () => {
       if (scoutPlan !== null) {

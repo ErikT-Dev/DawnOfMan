@@ -8,6 +8,7 @@ import styles from "./GameScreen.module.css";
 import { hexEffectText } from "./hexEffectText";
 import { hexNameAt } from "./hexNameAt";
 import { HexUnitList } from "./HexUnitList";
+import { myUnits } from "./myUnits";
 import { playerName } from "./playerName";
 import { SelectedHexPicture } from "./SelectedHexPicture";
 import { settlementOnHex } from "./settlementOnHex";
@@ -48,10 +49,11 @@ export function SelectedHexPanel({ view, at, players, onSend }: Props): ReactEle
   if (hex?.kind !== "face_up") {
     return null;
   }
+  const ownEffect = view.own.hexes.find((candidate) => candidate.at === at)?.effect ?? hex.effect;
   const rows: ReadonlyArray<BoardRow> = [
     ["Food or extra type", hex.extra],
     ["Forage type", hex.forage],
-    ["Foraging gives", hexEffectText(hex.effect)],
+    ["Foraging gives", hexEffectText(ownEffect)],
     ["Exhaustion", exhaustionText(hex, players)],
     ...settlementRows(view, at, players),
     ...hex.eventSpots.map((spot): BoardRow => ["Event", EVENT_SPOT_TEXTS[spot]]),
@@ -72,7 +74,9 @@ export function SelectedHexPanel({ view, at, players, onSend }: Props): ReactEle
         ))}
       </dl>
       <HexUnitList view={view} at={at} players={players} />
-      <UnitActions view={view} at={at} players={players} onSend={onSend} />
+      {myUnits(view).some((unit) => unit.at === at) ? (
+        <UnitActions view={view} at={at} players={players} onSend={onSend} />
+      ) : null}
     </section>
   );
 }

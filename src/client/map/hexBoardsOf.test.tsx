@@ -87,6 +87,13 @@ describe("hexBoardsOf", () => {
     expect(hexBoardsOf(view, "0,0")[0]?.isHighlighted).toBe(true);
     expect(hexBoardsOf(view, "1,0")[1]?.isHighlighted).toBe(false);
     expect(hexBoardsOf({ ...view, turn: 2 }, "0,0")[0]?.isHighlighted).toBe(false);
+    const settlementAlone = {
+      ...view,
+      tribes: [
+        sampleTribe(1, [], { settlements: [{ level: "village" as const, at: "0,0" as const }] }),
+      ],
+    };
+    expect(hexBoardsOf(settlementAlone, "0,0")[0]?.isHighlighted).toBe(true);
   });
 
   it("draws improved amounts and the food type tech in green on the board picture", () => {
