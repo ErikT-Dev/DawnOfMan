@@ -83,6 +83,33 @@ describe("the simulator's invariant checks", () => {
     ]);
   });
 
+  it("find a time bank below empty and a time bank over 15 minutes", () => {
+    const [first, second] = GIVEN_STATE.tribes;
+    if (first === undefined || second === undefined) {
+      throw new Error("the given state has two tribes");
+    }
+    const broken: GameState = {
+      ...GIVEN_STATE,
+      tribes: [
+        { ...first, timeBankMs: -1 },
+        { ...second, timeBankMs: 900_001 },
+      ],
+    };
+    expect(findStateProblems(broken)).toEqual([
+      { id: "time-bank-within-bounds", problem: "seat 1's time bank holds -1 ms" },
+      { id: "time-bank-within-bounds", problem: "seat 2's time bank holds 900001 ms" },
+    ]);
+    expect(
+      findStateProblems({
+        ...GIVEN_STATE,
+        tribes: [
+          { ...first, timeBankMs: 0 },
+          { ...second, timeBankMs: 900_000 },
+        ],
+      }),
+    ).toEqual([]);
+  });
+
   it("find a tribe over a unit limit, a lost exhaustion counter and a unit on the sea", () => {
     const overLimit = createStateFromGiven({
       hexes: [

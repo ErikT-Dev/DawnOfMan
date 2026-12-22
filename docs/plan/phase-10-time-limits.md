@@ -119,6 +119,27 @@ Written by the helpers.
   choice timed out may act again once a clock of theirs runs, their own turn going on included.
   Options in Q126. Shows up in replays and when a choice runs out. The rulebook page shows the
   new TL2.2 (version 1797969665-3f95).
+- Q127 (item 3.2): bots take 1 to 5 seconds a step (1 to 47 in the budgets' session, about 2
+  hours for its 300 actions) and leave a turn (2%) or a choice (20%) until it runs out; the
+  simulator keeps the room's alarm as `Room` does and runs it at its deadline through
+  `makeDueTimeOuts`; `alarm-writes-per-turn` is writes over turns started; the awake estimate
+  counts 10 seconds after every connect, message and alarm run in the session, over the
+  players' accepted actions (about 9.5 of 10; on the high side, checked in 15);
+  `room-requests-per-session` counts alarm runs; at the phase end the simulation fails if no
+  turn or no choice ran out. Options in Q127. Shows up in the harness report.
+- Item 3.2 (harness, WF-05): `harness/budgets.yaml`, the `measured` texts of
+  `alarm-writes-per-turn` (an average over turns, Q124.13) and `awake-seconds-per-action` (how
+  it is estimated, Q127); limits unchanged.
+- Item 3.2 (protected, WF-04): the simulator (`tools/simulator/simulateMatch.ts`,
+  `runSimulation.ts`, `simulationReport.ts`, `SIMULATION_COUNTS.ts`, `SimulationOptions.ts`,
+  `SIMULATION_OPTIONS_SCHEMA.ts`, `SimulationRun.ts`, `SimulatedMatch.ts`,
+  `startSimulationRun.ts`, `matchesToEndOptions.ts`, `findStateProblems.ts`,
+  `MEASURED_INVARIANTS.ts`; new `nextStepTime.ts`, `moveSimulatedAlarm.ts`, `wakeRoom.ts`,
+  `tallyTurnStart.ts`, `timeTallyShortfalls.ts`, `findTimeBankProblems.ts`, `TimeTally.ts`,
+  `NO_TIME_TALLY.ts`, `HIBERNATION_IDLE_MS.ts`) gets a simulated clock, the room's alarm,
+  time-outs, invariant `time-bank-within-bounds` and the two budgets; the tests
+  `simulateMatch.test.ts`, `cardTally.test.ts` (the new `longestThinkMs` option) and
+  `invariantChecks.test.ts` gain cases. No check weakened.
 
 ## Waiting for the owner
 
@@ -266,7 +287,7 @@ Order: 1.1, 1.2, 2, 3.1, 3.2, 4, 5.1, 5.2 (4 can go at any point after 1.2).
   For later items: every `setAlarm`/`deleteAlarm` happens in `moveAlarmToNextDeadline`, the
   place to count alarm writes for 3.2 if the simulator ever drives `Room`; the simulator's
   `MemoryRoomStorage` does not use `Room`, so 3.2 counts deadline changes on its own.
-- [ ] **3.2 Time in the simulator, the invariant and the budgets** (large). Invariant
+- [x] **3.2 Time in the simulator, the invariant and the budgets** (large). Invariant
   `time-bank-within-bounds`; budgets `alarm-writes-per-turn` (with the harness change of Q124.13
   in its own `HARNESS:` commit) and `awake-seconds-per-action` (the DO-08 estimate from the
   events that wake a room: player messages and alarm runs; see Q20 and the budget's text). The
@@ -274,6 +295,18 @@ Order: 1.1, 1.2, 2, 3.1, 3.2, 4, 5.1, 5.2 (4 can go at any point after 1.2).
   step and now and then let a turn or a choice run out, so time-outs and random choices happen
   in simulated games; `MemoryRoomStorage` counts alarm calls; `MEASURED_INVARIANTS.ts` and the
   measurements list the new entries. Replays of games with time-outs must stay exact (MP-07).
+  Done (2026-12-22): `nextStepTime` (1 to `longestThinkMs` a step, a 2% or 20% chance of
+  leaving the turn or choice until it runs out), `moveSimulatedAlarm` (a write whenever
+  `clockViewOf(state)?.deadline` changes), alarm runs at their deadline through
+  `makeDueTimeOuts` before the next message, each time-out saved, delivered and checked like an
+  action (replays exact); `wakeRoom` for the awake estimate; `TimeTally` per match (turns,
+  turn and choice time-outs, alarm writes and runs, awake ms); `findTimeBankProblems`.
+  Measured: alarm writes per turn about 1.02, awake seconds per action about 9.5 (Q127).
+  Differs: the session for the budgets has its own slower pace (Q127.1);
+  `room-requests-per-session` now counts alarm runs; a phase-end shortfall when no turn or no
+  choice ran out.
+  For later items: a simulated message's time is `run.now`, not the step number; the
+  simulator still opens no connections, so away players (4) need no simulator change.
 - [ ] **4 Away players** (small). TL4.1 and its scenario. Q124.11: the room passes the seats
   with no open connection to `viewFor`; each tribe in the view says whether its player is away;
   `webSocketClose` and a new connection send every other player a new view (no write, no new

@@ -1,7 +1,11 @@
 import type { ReportSection } from "../../kit/tools/harness-runner/ReportSection.ts";
 import type { PlayedMatch } from "./PlayedMatch.ts";
+import { HIBERNATION_IDLE_MS } from "./HIBERNATION_IDLE_MS.ts";
+import { SIMULATION_COUNTS } from "./SIMULATION_COUNTS.ts";
 import { totalCardTally } from "./totalCardTally.ts";
 import { totalTally } from "./totalTally.ts";
+
+const MS_PER_SECOND = 1000;
 
 function totalOf(played: ReadonlyArray<PlayedMatch>, pick: (entry: PlayedMatch) => number): string {
   return String(played.reduce((sum, entry) => sum + pick(entry), 0));
@@ -43,6 +47,14 @@ function endTallyOf(toEnd: ReadonlyArray<PlayedMatch>, all: ReadonlyArray<Played
   return `<p>${String(ended.length)} of the ${String(toEnd.length)} matches played from the dealt start to their end ended, the longest after ${String(mostRounds)} rounds. Over all matches the bots built ${String(settlementsBuilt)} settlements and adopted ${String(traditionsAdopted)} traditions.</p>`;
 }
 
+function timeTallyOf(played: ReadonlyArray<PlayedMatch>, session: PlayedMatch): string {
+  const turns = totalOf(played, ({ match }) => match.timeTally.turns);
+  const turnTimeOuts = totalOf(played, ({ match }) => match.timeTally.turnTimeOuts);
+  const choiceTimeOuts = totalOf(played, ({ match }) => match.timeTally.choiceTimeOuts);
+  const alarmWrites = totalOf(played, ({ match }) => match.timeTally.alarmWrites);
+  return `<p>Bots take 1 to ${String(SIMULATION_COUNTS.longestThinkMs / MS_PER_SECOND)} seconds per step (1 to ${String(SIMULATION_COUNTS.sessionLongestThinkMs / MS_PER_SECOND)} in the session, its 300 actions about 2 hours apart in all) and now and then leave a turn or a choice until its time runs out. Over all matches ${turns} turns ran, ${turnTimeOuts} turns and ${choiceTimeOuts} choices ran out of time, and the room's alarm changed ${alarmWrites} times. The session's room was awake ${String(Math.round(session.match.timeTally.awakeMs / MS_PER_SECOND))} seconds, counting ${String(HIBERNATION_IDLE_MS / MS_PER_SECOND)} seconds after every message and alarm run before it hibernates.</p>`;
+}
+
 export function simulationReport(
   matches: ReadonlyArray<PlayedMatch>,
   toEnd: ReadonlyArray<PlayedMatch>,
@@ -62,6 +74,6 @@ export function simulationReport(
   );
   return {
     title: "Simulator",
-    html: `<p>Seeded matches played through the room's message handling and its save, every measured invariant checked after every step.</p><table><thead><tr><th>Matches</th><th>Played</th><th>Steps</th><th>Rounds completed</th><th>Accepted</th><th>Rejected</th></tr></thead><tbody>${[...byPlayers, ...toEndRows, rowOf("A 4-player session for the budgets", [session])].join("")}</tbody></table>${endTallyOf(toEnd, [...matches, ...toEnd])}${unlockedTallyOf(matches)}${laterAgeTallyOf(matches)}${cardTallyOf(matches)}`,
+    html: `<p>Seeded matches played through the room's message handling and its save, every measured invariant checked after every step.</p><table><thead><tr><th>Matches</th><th>Played</th><th>Steps</th><th>Rounds completed</th><th>Accepted</th><th>Rejected</th></tr></thead><tbody>${[...byPlayers, ...toEndRows, rowOf("A 4-player session for the budgets", [session])].join("")}</tbody></table>${endTallyOf(toEnd, [...matches, ...toEnd])}${unlockedTallyOf(matches)}${laterAgeTallyOf(matches)}${cardTallyOf(matches)}${timeTallyOf([...matches, ...toEnd, session], session)}`,
   };
 }

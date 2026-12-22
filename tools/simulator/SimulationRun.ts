@@ -7,6 +7,7 @@ import type { ActionTally } from "./ActionTally.ts";
 import type { MemoryRoomStorage } from "./MemoryRoomStorage.ts";
 import type { SavedReplay } from "./SavedReplay.ts";
 import type { SimulationOptions } from "./SimulationOptions.ts";
+import type { TimeTally } from "./TimeTally.ts";
 
 export type SimulationRun = {
   readonly options: SimulationOptions;
@@ -23,4 +24,8 @@ export type SimulationRun = {
   cardTally: CardTally;
   mostRowsWritten: number;
   largestStateRowBytes: number;
+  now: number;
+  alarmAt: number | null;
+  lastWakeAt: number | null;
+  timeTally: TimeTally;
 };

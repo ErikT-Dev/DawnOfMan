@@ -1,6 +1,7 @@
 import type { CardTally } from "./CardTally.ts";
 import type { ActionTally } from "./ActionTally.ts";
 import type { MatchFailure } from "./MatchFailure.ts";
+import type { TimeTally } from "./TimeTally.ts";
 
 export type SimulatedMatch = {
   readonly failures: ReadonlyArray<MatchFailure>;
@@ -18,4 +19,5 @@ export type SimulatedMatch = {
   readonly actionMilliseconds: ReadonlyArray<number>;
   readonly tally: ActionTally;
   readonly cardTally: CardTally;
+  readonly timeTally: TimeTally;
 };

@@ -9,5 +9,6 @@ export type SimulationOptions = {
   readonly maxRounds: number;
   readonly acceptedActions: number;
   readonly hostileShare: number;
+  readonly longestThinkMs: number;
   readonly shouldCheckInvariants: boolean;
 };

@@ -1,0 +1,1 @@
+export const HIBERNATION_IDLE_MS = 10_000;

@@ -10,4 +10,8 @@ export const SIMULATION_COUNTS = {
   sessionAcceptedActions: 300,
   sessionSeed: 1,
   timingRepeats: 5,
+  longestThinkMs: 5000,
+  sessionLongestThinkMs: 47_000,
+  turnRunOutShare: 0.02,
+  choiceRunOutShare: 0.2,
 } as const;

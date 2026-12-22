@@ -4675,3 +4675,40 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `src/rules/withClocksSettled.ts`, `timeOutChoice.ts`, `choiceDeadlineOf.ts`,
   `stopTurnClock.ts`, `clockViewOf.ts`, `GameState.ts`; `src/server/makeDueTimeOuts.ts`;
   `docs/plan/phase-10-time-limits.md` (For the owner's approval).
+
+## Q127. Time in the simulator, its invariant and its budgets (phase 10, item 3.2)
+
+- **From:** the builder of phase 10, item 3.2 (2026-12-22).
+- **Questions and solutions:**
+  1. **The bots' pace.** Each simulated message arrives 1 to 5 seconds after the one before (a
+     few seconds a step), and in the 4-player session for the budgets 1 to 47 seconds after it,
+     an average of 24 seconds, so its 300 actions take about the 2 hours of the budgets' busy
+     session. Before a step, the acting player leaves the clock alone until it runs out with a
+     chance of 2% (a turn) or 20% (a choice, which is rarer). Measured over 36 short matches:
+     150 turns and 4 choices ran out, every invariant held and every replay was exact. Options:
+     one pace for every match (the session's pace makes turns of the short matches run out
+     constantly and changes the matches the other budgets measure). Easy to undo.
+  2. **The alarm in the simulator.** The simulator does not run `Room`, so it keeps the alarm
+     itself as `Room.moveAlarmToNextDeadline` does: one alarm at `clockViewOf(state)?.deadline`,
+     a write counted whenever that changes (after the start, every message and every alarm run).
+     The alarm runs at its deadline, before the next message that comes later, through the same
+     `makeDueTimeOuts` the room uses; a run clears the alarm, as Cloudflare does. Each time-out
+     is saved, its views delivered and every invariant checked as for a player's action.
+  3. **`alarm-writes-per-turn`** (Q124.13): the alarm writes of all simulated matches divided by
+     the turns they started (the first turn included); measured 1.02.
+  4. **`awake-seconds-per-action`** (DO-08, Q20): the room is counted awake from every connect,
+     message and alarm run until 10 seconds after the last one (Cloudflare's "Lifecycle of a
+     Durable Object" page: a hibernateable object hibernates after 10 seconds without an event),
+     in the session, divided by the players' accepted actions (time-outs left out). Measured
+     about 9.5 against the limit 10. The same page charges duration only while an object runs
+     or is idle and not hibernateable, so the estimate is on the high side; phase 15 checks it
+     against a live room. Options: the session's pace decides the figure (at its 24 seconds
+     average most gaps are over 10 seconds); all matches (their hostile steps add messages).
+  5. **`room-requests-per-session`** now counts the session's alarm runs, as its `measured`
+     text says.
+  6. **At the phase end** the simulation also fails if no turn or no choice ran out of time in
+     its matches, as it does for attacks, escapes and trades.
+- **Where:** `tools/simulator/` (`simulateMatch.ts`, `nextStepTime.ts`, `moveSimulatedAlarm.ts`,
+  `wakeRoom.ts`, `tallyTurnStart.ts`, `timeTallyShortfalls.ts`, `findTimeBankProblems.ts`,
+  `runSimulation.ts`, `simulationReport.ts`, `SIMULATION_COUNTS.ts`); `harness/budgets.yaml`;
+  `docs/plan/phase-10-time-limits.md` (For the owner's approval).

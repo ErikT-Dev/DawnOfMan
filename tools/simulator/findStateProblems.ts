@@ -5,6 +5,7 @@ import { isUnlocked } from "../../src/rules/isUnlocked.ts";
 import { findCardProblems } from "./findCardProblems.ts";
 import { findLimitProblems } from "./findLimitProblems.ts";
 import { findSettlementProblems } from "./findSettlementProblems.ts";
+import { findTimeBankProblems } from "./findTimeBankProblems.ts";
 import { findTribeProblems } from "./findTribeProblems.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
 
@@ -57,5 +58,6 @@ export function findStateProblems(state: GameState): ReadonlyArray<InvariantFind
     ...findTribeProblems(state),
     ...findLimitProblems(state),
     ...findSettlementProblems(state),
+    ...findTimeBankProblems(state),
   ];
 }

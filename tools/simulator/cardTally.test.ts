@@ -112,6 +112,7 @@ describe("the simulator's count of cards, techs and ages", () => {
       maxRounds: Number.POSITIVE_INFINITY,
       acceptedActions: Number.POSITIVE_INFINITY,
       hostileShare: 0,
+      longestThinkMs: 5000,
       shouldCheckInvariants: true,
     } as const;
     const played = { options, match: simulateMatch(options) };

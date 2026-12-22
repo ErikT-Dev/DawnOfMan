@@ -10,5 +10,6 @@ export const SIMULATION_OPTIONS_SCHEMA = v.object({
   maxRounds: v.number(),
   acceptedActions: v.number(),
   hostileShare: v.number(),
+  longestThinkMs: v.number(),
   shouldCheckInvariants: v.boolean(),
 });

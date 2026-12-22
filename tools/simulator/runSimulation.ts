@@ -14,11 +14,13 @@ import { simulateInParallel } from "./simulateInParallel.ts";
 import { simulateMatch } from "./simulateMatch.ts";
 import { simulationReport } from "./simulationReport.ts";
 import { tallyShortfalls } from "./tallyShortfalls.ts";
+import { timeTallyShortfalls } from "./timeTallyShortfalls.ts";
 
 const BYTES_PER_KB = 1024;
 const BYTES_PER_MB = 1024 * 1024;
 const INCOMING_MESSAGES_PER_REQUEST = 20;
 const HUNDREDTHS = 100;
+const MS_PER_SECOND = 1000;
 const MATCH_END_BUDGET = "simulated-match-ends";
 
 function roundedUp(value: number): number {
@@ -38,6 +40,7 @@ function randomMatchOptions(isPhaseEnd: boolean): ReadonlyArray<SimulationOption
       maxRounds: Number.POSITIVE_INFINITY,
       acceptedActions: Number.POSITIVE_INFINITY,
       hostileShare: SIMULATION_COUNTS.hostileShare,
+      longestThinkMs: SIMULATION_COUNTS.longestThinkMs,
       shouldCheckInvariants: true,
     })),
   );
@@ -52,6 +55,7 @@ function sessionOptions(shouldCheckInvariants: boolean): SimulationOptions {
     maxRounds: Number.POSITIVE_INFINITY,
     acceptedActions: SIMULATION_COUNTS.sessionAcceptedActions,
     hostileShare: 0,
+    longestThinkMs: SIMULATION_COUNTS.sessionLongestThinkMs,
     shouldCheckInvariants,
   };
 }
@@ -61,6 +65,18 @@ function highestOf(
   pick: (entry: PlayedMatch) => number,
 ): number {
   return Math.max(...played.map(pick));
+}
+
+function alarmWritesPerTurn(played: ReadonlyArray<PlayedMatch>): number {
+  const writes = played.reduce((sum, { match }) => sum + match.timeTally.alarmWrites, 0);
+  const turns = played.reduce((sum, { match }) => sum + match.timeTally.turns, 0);
+  return roundedUp(writes / turns);
+}
+
+function awakeSecondsPerAction({ match }: PlayedMatch): number {
+  const { awakeMs, turnTimeOuts, choiceTimeOuts } = match.timeTally;
+  const playerActions = match.accepted - turnTimeOuts - choiceTimeOuts;
+  return roundedUp(awakeMs / MS_PER_SECOND / playerActions);
 }
 
 function firstFailures(played: ReadonlyArray<PlayedMatch>, id: string): ReadonlyArray<string> {
@@ -114,6 +130,18 @@ function sessionShortfall(session: PlayedMatch): ReadonlyArray<string> {
     : [];
 }
 
+function phaseEndShortfalls(
+  matches: ReadonlyArray<PlayedMatch>,
+  toEnd: ReadonlyArray<PlayedMatch>,
+): ReadonlyArray<string> {
+  return [
+    ...roundShortfalls(matches),
+    ...tallyShortfalls([...matches, ...toEnd]),
+    ...timeTallyShortfalls([...matches, ...toEnd]),
+    ...cardTallyShortfalls(matches),
+  ];
+}
+
 export async function runSimulation(isPhaseEnd: boolean): Promise<SimulationResults> {
   const roundLimit = roundLimitOfMatchEnds();
   const toEndOptions = matchesToEndOptions(isPhaseEnd, roundLimit);
@@ -143,8 +171,11 @@ export async function runSimulation(isPhaseEnd: boolean): Promise<SimulationResu
         budget: "room-requests-per-session",
         value:
           session.match.connects +
+          session.match.timeTally.alarmRuns +
           Math.ceil(session.match.messagesSent / INCOMING_MESSAGES_PER_REQUEST),
       },
+      { budget: "alarm-writes-per-turn", value: alarmWritesPerTurn(played) },
+      { budget: "awake-seconds-per-action", value: awakeSecondsPerAction(session) },
       { budget: "server-cpu-per-action", value: roundedUp(fastestSlowestAction(timings)) },
       {
         budget: "state-row-size",
@@ -161,13 +192,7 @@ export async function runSimulation(isPhaseEnd: boolean): Promise<SimulationResu
     problems: [
       ...sessionShortfall(session),
       ...unendedMatches(toEnd, roundLimit),
-      ...(isPhaseEnd
-        ? [
-            ...roundShortfalls(matches),
-            ...tallyShortfalls([...matches, ...toEnd]),
-            ...cardTallyShortfalls(matches),
-          ]
-        : []),
+      ...(isPhaseEnd ? phaseEndShortfalls(matches, toEnd) : []),
     ],
     reportSection: simulationReport(matches, toEnd, session),
   };
