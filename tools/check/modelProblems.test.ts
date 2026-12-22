@@ -17,7 +17,7 @@ it("reports a file that is not a glTF model", async () => {
 
 it("reports the errors the validator finds in a model", async () => {
   const bytes = new TextEncoder().encode('{"asset":{"version":"2.0"},"scene":3}');
-  const problems = await modelProblems("unlinked.gltf", bytes);
-  expect(problems.length).toBeGreaterThan(0);
-  expect(problems.every((problem) => problem.startsWith("unlinked.gltf: error "))).toBe(true);
+  expect(await modelProblems("unlinked.gltf", bytes)).toEqual([
+    "unlinked.gltf: error UNRESOLVED_REFERENCE at /scene: Unresolved reference: 3.",
+  ]);
 });
