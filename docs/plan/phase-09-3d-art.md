@@ -1,6 +1,6 @@
 # Phase 09: 3D art
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -518,4 +518,24 @@ harness, and can go at any point before 4.2).
 
 ## Report
 
-Written by the releaser.
+Written by the releaser (2026-12-22).
+
+**Built.** The Blender pipeline (`art/blender/`) and the glTF models in `public/models/`: tiles for
+every land type in three variants (two for the Sea), the coast edge pieces, the face-down tile,
+units (Human, Warrior, Leader), the camp, village, city, pen and field, all in the tribe colour.
+The client loads them once, lays them out under the hex boards of 08, adds the water animation
+(off under reduced motion), draws the sea ring, and shows a domestication on its hex (the engine
+records the hex; save version 7, protocol 9). Model previews and island screenshots are in the
+harness report; the `game-assets` budget is measured and met.
+
+**To try.** Play a match on the finished island: every land type, unit, settlement and
+domestication at whole-map and close zoom, at 1280x720 and larger.
+
+**Differences from the phase file.** A domestication shows on the map (Q112.1, hard to undo); the
+stats panel and bottom bar changed at small sizes (Q122); see "For the owner's approval" for every
+decision and protected change.
+
+**Review.** Findings R1 to R8: R1 to R6 and R8 fixed, R7 settled (15 repeat runs passed, treated as
+a one-off load time-out). Details under Finish.
+
+**Checks.** Local `npm run check` and `npm run harness:phase-end` passed on the releaser's run.
