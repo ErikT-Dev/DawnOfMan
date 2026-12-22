@@ -461,6 +461,7 @@ Written by the finisher, the coordinator and the releaser.
 | Builder 3.2 | 15 | 150,488 | 65 | done |
 | Builder 4.1 | 22 | 167,508 | 62 | done |
 | Builder 4.2 | 61 | 221,851 | 111 | done |
+| Builder 4.3 | 16 | 162,937 | 60 | done |
 
 ## Report
 
