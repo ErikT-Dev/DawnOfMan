@@ -4016,3 +4016,35 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `SelectedHexPanel.tsx`. Differences from the design kept: the bar's "Your settlements" list
   (the design selects settlements on the map only); a selected settlement's panel and bar show
   no actions (the design draws action buttons for the selected piece).
+
+## Q110. Browser tests of the map, the panels and the rules page (phase 08, findings R6, R7)
+
+- **From:** the fixer of phase 08's review findings, group C (2026-12-22).
+- **Questions and solutions:**
+  1. **The rules page's rule references were under 24×24 pixels** (R7, UI1.4). With the rules
+     page in the click-target test, 544 links failed, every one a rule number in running text
+     ("T2.1", 13 to 35 pixels wide, 16 high); the search field, the theme toggle and the section
+     links passed. The site's copy of the page now gets one more style rule
+     (`withRuleReferenceTargets.ts`, beside `withLargerScreenMessage.ts`): every link to a rule
+     outside the section bar is an inline block at least 24×24 pixels, so the line height does
+     not change and a short number gets a little room around it. The published rulebook
+     artifact is unchanged, as with the larger-screen message (Q106). Options: exempt links in
+     running text, as WCAG 2.5.8 does (a change to UI1.4, written into the spec first); the same
+     style in the rulebook itself (the artifact republished). Easy to undo.
+  2. **The rules page through `checkScreen`** (R7): the lobby's test of the Rules link scrolls
+     the opened page back to its top and checks it (no horizontal scrolling, axe, a screenshot
+     `rules-page` at each size in `harness/screens/rulesPage.spec.ts/`). Axe found nothing.
+  3. **The map and panels in a real browser** (R6, UI2.2, UI2.5, UI2.6): a new
+     `e2e/mapView.spec.ts` reads the Learnings region at a match's start ("Nothing learned for
+     good yet."; the match is random, and a discovered tech does not always add a Learning, so
+     a Learning's text stays with the jsdom tests), presses every button in "Map view" (Zoom in
+     twice, Zoom out, the four pan buttons, Show the whole island) and checks each changes the
+     map's picture and the last brings back the first picture exactly (the camera buttons masked
+     and the mouse moved off them, so a hover does not count as a change), then selects a unit
+     and checks that the selected hex picture's name holds the panel's name, food or extra type,
+     forage type and "Foraging gives" amounts, and that "Boards on the map" has the same line
+     for that hex followed by "selected".
+- **Where:** `e2e/mapView.spec.ts`, `e2e/rulesPage.spec.ts`, `e2e/clickTargets.spec.ts`,
+  `tools/rulebook/withRuleReferenceTargets.ts` (protected), `writeRulesPageToSite.ts`
+  (protected). No difference from the design for fixer D's list: the rules page has no
+  approved design.

@@ -251,6 +251,13 @@ Written by the helpers.
   Options: a new view field so only the techs' gains are green. Shows up on the hex boards.
 - Q109.3: the selected hex panel's "Foraging gives" shows the player's own amounts, not the
   printed effect. Shows up in the selected hex panel.
+- Q110.1: on the site's rules page every rule number linked in the text is a click target of at
+  least 24×24 pixels (an inline block), as UI1.4 asks; the published rulebook is unchanged.
+  Options: exempt links in running text in UI1.4 (WCAG 2.5.8's exception). Shows up on the
+  rules page.
+- Protected (WF-04), Q110: `tools/rulebook/` changed (new `withRuleReferenceTargets.ts` and its
+  test; `writeRulesPageToSite.ts` uses it), because the rules page's rule numbers were under
+  24×24 pixels (UI1.4). No script of `check` changed.
 
 ## Waiting for the owner
 
@@ -660,19 +667,20 @@ so it lists what A to C leave).
   `view.own.hexes`, or name it as the printed amount. `e2e/unitActions.spec.ts` parses this
   row (`FORAGING_GIVES`): check the test still means the same.
   fixed: the row shows `view.own.hexes`' amounts, the same as the large board (Q109.3); `unitActions.spec.ts` still finds a hex a new tribe can pay for, now with the player's own costs, and passed locally at all three sizes.
-- [ ] **R6** `e2e/`: no browser test checks parts the approved coverage exceptions name: the
+- [x] **R6** `e2e/`: no browser test checks parts the approved coverage exceptions name: the
   map's hidden "Boards on the map" list (UI2.2, Q99.4 built it for this), the camera buttons
   "Zoom in", "Zoom out", "Show the whole island" (UI2.2; item 3.2 left them to item 8), the
   Learnings region (UI2.6), the selected hex picture (UI2.5). Only jsdom tests reach them.
   Fix: browser-test steps that read "Boards on the map" against the panels' values, press the
   three buttons in group "Map view", and read the Learnings region and the selected hex
   picture's name.
-- [ ] **R7** `e2e/rulesPage.spec.ts`, `clickTargets.spec.ts`: the rules page (UI3.1, at
+- [x] **R7** `e2e/rulesPage.spec.ts`, `clickTargets.spec.ts`: the rules page (UI3.1, at
   `/rules/`) never goes through `checkScreen` (no axe, no horizontal-scroll check, no
   screenshots) and the 24×24 measure skips it, though it has links, a search field and a theme
   toggle. Breaks plan.md's per-screen rules and UI1.1, UI1.4. Fix: `checkScreen(rules,
   testInfo, "rules-page")` in `rulesPage.spec.ts` and the page in `clickTargets.spec.ts`; fix
   small targets or record the decision.
+  fixed: the lobby's Rules test checks the opened page through `checkScreen` (screenshots `rules-page` committed), and `clickTargets.spec.ts` measures the rules page at 1280×720; its 544 rule-number links were under 24 px, so the site's copy styles them as inline blocks of at least 24×24 (`withRuleReferenceTargets.ts`, protected, Q110.1); passed locally at all three sizes.
 - [ ] **R8** For the owner's approval: `npm run protected` lists `harness/required.yaml`
   (commit d8eb73b, Q93's renumbering, on master before this branch) and no line names it,
   though moving entries between phases needs the owner's approval (TE-04, WF-05). Fix: a line
