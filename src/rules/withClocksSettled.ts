@@ -2,6 +2,7 @@ import type { Seat } from "../shared/Seat";
 import { CHOICE_FREE_TIME_MS } from "./CHOICE_FREE_TIME_MS";
 import type { GameState } from "./GameState";
 import { hasOwnClock } from "./hasOwnClock";
+import { scaledMs } from "./scaledMs";
 import { stopTurnClock } from "./stopTurnClock";
 import { updateTribe } from "./updateTribe";
 
@@ -15,7 +16,7 @@ function withChoiceTimeCharged(before: GameState, after: GameState, at: number):
   if (!hasOwnClock(choice) || startedAt === null || after.waitingChoice === choice) {
     return after;
   }
-  const bankUsedMs = Math.max(0, at - startedAt - CHOICE_FREE_TIME_MS);
+  const bankUsedMs = Math.max(0, at - startedAt - scaledMs(before, CHOICE_FREE_TIME_MS));
   return updateTribe(after, choice.by, (tribe) => ({
     ...tribe,
     timeBankMs: Math.max(0, tribe.timeBankMs - bankUsedMs),

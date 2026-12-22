@@ -16,7 +16,7 @@ const ROOM_ID_ROW_SCHEMA = v.object({ id: v.string() });
 
 const REPLAY_SCHEMA = v.object({
   seed: v.number(),
-  setup: v.object({ startedAt: v.number() }),
+  setup: v.object({ startedAt: v.number(), clockScale: v.number() }),
   actionLog: v.array(v.object({ action: GAME_ACTION_SCHEMA })),
 });
 
@@ -60,7 +60,7 @@ export async function readRoomState(
   });
   expect(response.status()).toBe(200);
   const { seed, setup, actionLog } = v.parse(REPLAY_SCHEMA, await response.json());
-  let { state } = createMatch(players, seed, setup.startedAt);
+  let { state } = createMatch(players, seed, setup.startedAt, setup.clockScale);
   for (const { action } of actionLog) {
     const result = apply(state, action);
     expect(result.ok).toBe(true);

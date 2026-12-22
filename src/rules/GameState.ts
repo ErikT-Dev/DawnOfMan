@@ -30,4 +30,5 @@ export type GameState = {
   readonly timedOutSeats: ReadonlyArray<Seat>;
   readonly choiceClockStartedAt: number | null;
   readonly randomChoiceSeed: number;
+  readonly clockScale: number;
 };

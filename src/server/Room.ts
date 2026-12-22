@@ -7,6 +7,7 @@ import { clockViewOf } from "../rules/clockViewOf";
 import { sharedViewOf } from "../rules/sharedViewOf";
 import type { Seat } from "../shared/Seat";
 import { attachmentOf } from "./attachmentOf";
+import { clockScaleOf } from "./clockScaleOf";
 import type { ConnectionAttachment } from "./ConnectionAttachment";
 import { connectionAttachmentFrom } from "./connectionAttachmentFrom";
 import { findLoggedAction } from "./findLoggedAction";
@@ -75,7 +76,7 @@ export class Room extends DurableObject<Env> {
       return this.memory.room.players.map(({ seat, account }) => ({ seat, account }));
     }
     const seed = newSeed();
-    const { setup, room } = startRoomMatch(accounts, seed, Date.now());
+    const { setup, room } = startRoomMatch(accounts, seed, Date.now(), clockScaleOf(this.env));
     this.ctx.storage.transactionSync(() => {
       saveNewMatch(this.ctx.storage.sql, seed, setup, { game: room.state, players: room.players });
     });

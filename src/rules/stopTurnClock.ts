@@ -1,4 +1,5 @@
 import type { GameState } from "./GameState";
+import { scaledMs } from "./scaledMs";
 import { turnFreeTimeMsOf } from "./turnFreeTimeMsOf";
 import { updateTribe } from "./updateTribe";
 
@@ -8,7 +9,7 @@ export function stopTurnClock(state: GameState, at: number): GameState {
     return state;
   }
   const elapsedMs = usedMs + at - runningSince;
-  const freeMs = turnFreeTimeMsOf(state.round);
+  const freeMs = scaledMs(state, turnFreeTimeMsOf(state.round));
   const bankUsedMs = Math.max(0, elapsedMs - freeMs) - Math.max(0, usedMs - freeMs);
   return updateTribe(
     { ...state, turnClock: { usedMs: elapsedMs, runningSince: null } },

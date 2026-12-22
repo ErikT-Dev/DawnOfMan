@@ -3,6 +3,7 @@ import { CHOICE_FREE_TIME_MS } from "./CHOICE_FREE_TIME_MS";
 import { choiceDeadlineOf } from "./choiceDeadlineOf";
 import type { GameState } from "./GameState";
 import { hasOwnClock } from "./hasOwnClock";
+import { scaledMs } from "./scaledMs";
 import { turnDeadlineOf } from "./turnDeadlineOf";
 import { turnFreeTimeMsOf } from "./turnFreeTimeMsOf";
 
@@ -13,7 +14,7 @@ function choiceClockViewOf(state: GameState): ClockView | null {
   if (!hasOwnClock(choice) || startedAt === null || deadline === null) {
     return null;
   }
-  return { kind: "choice", seat: choice.by, deadline, freeTimeEndsAt: startedAt + CHOICE_FREE_TIME_MS };
+  return { kind: "choice", seat: choice.by, deadline, freeTimeEndsAt: startedAt + scaledMs(state, CHOICE_FREE_TIME_MS) };
 }
 
 function turnClockViewOf(state: GameState): ClockView | null {
@@ -26,7 +27,7 @@ function turnClockViewOf(state: GameState): ClockView | null {
     kind: "turn",
     seat: state.turn,
     deadline,
-    freeTimeEndsAt: runningSince + Math.max(0, turnFreeTimeMsOf(state.round) - usedMs),
+    freeTimeEndsAt: runningSince + Math.max(0, scaledMs(state, turnFreeTimeMsOf(state.round)) - usedMs),
   };
 }
 
