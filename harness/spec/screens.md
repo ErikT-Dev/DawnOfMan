@@ -29,8 +29,9 @@ disagree, this file wins.
   - A tapped unit's badge is dark, with a dashed ring and the icon in the player's colour.
   - During the player's own turn, their selected unit or settlement is strongly highlighted.
   - A hex whose food type the player has a tech for has a green border around its board. Every
-    number on a hex board that the player's techs, traditions or spirit guidance improve shows
-    the player's own amount, in green.
+    number on a hex board shows what foraging the hex gives the player now: with their techs,
+    their Leader's and settlements' Food bonus and their upgrades' higher costs. A number better
+    for the player than the printed one shows in green.
   - Every hex of the 3 event types has a soft dashed outline in its event spot's colour.
   - Every hex with a settlement is outlined in its tribe's colour.
 - **UI2.3** **The top bar** shows the round and season, whose turn it is, the 3 event spots with
