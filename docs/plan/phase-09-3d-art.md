@@ -420,6 +420,40 @@ harness, and can go at any point before 4.2).
 - Screenshots were retaken by item 6; `docs/enforcement.md` gained a row for `npm run models`.
 - No findings.
 
+#### Review findings (2026-12-22)
+
+- [ ] **R1 (should fix)** FE-05; plan.md known-gap rule. At 1280x720 the bottom bar's lists
+  ("Your units", "Your settlements") overflow the fixed-height `.bottomBar`
+  (`GameScreen.module.css:541-553`): the "Your units" heading covers "Pan down", and the third
+  settlement button falls below the viewport (`island-whole-1280x720.png`,
+  `island-close-1280x720.png`). Reachable in play (U2.2 allows 6 units). The stats panel also
+  clips "1 Opportu" and "INFLUENCI" there. Fix: let the lists scroll inside the bar or grow the
+  bar upward with "Map view" moved clear; assert in `e2e/island.spec.ts` that every "Your units"
+  and "Your settlements" button and "Pan down" are in the viewport and clickable; fix the stats
+  panel clipping or list it as a known gap with the phase that fixes it; retake the 1280x720
+  screenshots.
+- [ ] **R2 (should fix)** WF-03/WF-05. `harness/budgets.yaml` `game-assets` name and `measured`
+  text still describe the build and icons, not Q113.3 (`public/models/` only). Fix: a `HARNESS:`
+  commit updating the text, referencing Q113.3.
+- [ ] **R3 (should fix)** WF-02. `tools/harness/picturesSection.ts` says the previews are rendered
+  by `npm run models` (they come from `art/blender/build.py`); the `docs/enforcement.md` row says
+  `models` measures `game-assets` (the harness does). Fix both texts; WF-04 line for the
+  protected file.
+- [ ] **R4 (suggestion)** WF-03, UI2.2. The spec does not say a domestication's board has no
+  badge (Q118.4, `badgesOn`). Fix: add "with no badge" to UI2.2 in a `HARNESS:` commit.
+- [ ] **R5 (suggestion)** Test strength. `piecePlaceOf.test.tsx` crowded-hex tests check only Set
+  sizes; assert the exact places (Q119.2, Q120.5). `hexBoardsOf.test.tsx` highlight assertion
+  would pass without the change; add an own-domestication highlight case.
+- [ ] **R6 (suggestion)** Test strength. `modelProblems.test.ts` checks `length > 0`; assert the
+  exact validator message for the dangling `"scene":3`.
+- [ ] **R7 (suggestion, unsure)** TE-07/FE-12. discoveryCards at 1280x720 failed once locally at
+  `e2e/takeAMasterCard.ts:53` (unchanged in this phase; passed on GitHub). Fix: run it with
+  `--repeat-each=5 --workers=2` against a fresh `wrangler dev` (CF-06); if it fails, read the
+  trace (seed, Master button state) before changing anything; a load cause goes to
+  `proposed-rules.md`.
+- [ ] **R8 (suggestion)** Robustness. `useMapModels.ts` drops model load errors silently; log the
+  failed file name with `console.error` (AC-03).
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -434,7 +468,8 @@ harness, and can go at any point before 4.2).
 | Builder 4.2 | 13 | 186,562 | 74 | done |
 | Builder 5 | 22 | 187,462 | 77 | done |
 | Builder 6 | 17 | 148,193 | 68 | done |
-| Finisher | 17 | 81,618 | 21 | done |
+| Finisher | 22 | 82,732 | 21 | done |
+| Phase reviewer | 11 | 161,393 | 36 | done |
 
 ## Report
 
