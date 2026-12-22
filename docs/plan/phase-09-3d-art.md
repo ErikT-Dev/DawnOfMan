@@ -196,6 +196,14 @@ harness, and can go at any point before 4.2).
   screenshots of every browser test the models changed (`npx playwright test --workers=2`
   locally). Check that a match opens within the `game-assets` budget (the measure of 1.1).
 
+### Finish
+
+#### Helper log
+
+| Job | Minutes | Tokens | Tool calls | Result |
+|---|---|---|---|---|
+| Starter | 4 | 122,268 | 35 | done |
+
 ## Report
 
 Written by the releaser.
