@@ -388,6 +388,19 @@ Order: 1.1, 1.2, 2, 3.1, 3.2, 4, 5.1, 5.2 (4 can go at any point after 1.2).
 
 ### Finish
 
+Finisher (2026-12-22). Not green: two findings stay.
+
+- `harness/required.yaml`: every entry the phase builds carries phase "10" (scenarios `time`, invariant `time-bank-within-bounds`, budgets `alarm-writes-per-turn`, `awake-seconds-per-action`).
+- Local `npm run check`: passed (3.7 minutes). Local `npm run harness:phase-end`: failed on invariant `saved-state-loads` (F1).
+- GitHub run 51175576980 on `PLAN: Phase 10 helper log row (builder 5.2)`: conclusion failure. `check` failed on F1 (the phase-end harness run); the three `browser-tests` jobs failed on F2 only. The other 18 browser tests pass at every size, including `turnTimeOut.spec.ts` on the second (scaled-clock, port 8789) server.
+- Screenshots: retaken locally with `--workers=2` for `discoveryCards`, `eventSpots`, `firstPath`, `island`, `traditions`, `tribeBoards` and `unitActions` at all three sizes (the four tests that timed out at 2560x1440 under load passed on a rerun with one worker); `firstPage` and `rulesPage` show no game screen and were not retaken. `mapView.spec.ts` has no screenshots.
+- `docs/enforcement.md`: DO-04 and DO-08 are now measured by the simulator; the DO-04 row is removed from "Rules not enforced by a tool yet".
+- Local note: clearing `.wrangler/state` also removes the local D1 tables; run `npm run db:migrate:local` after it, or every browser test stays on the lobby until its 3 minute time-out.
+
+**F1** `saved-state-loads` broken, seed 57, 3 players, start `everything_unlocked`, after step 167 (an attack that waits for an escape). Reproduce with `simulateMatch({ seed: 57, players: 3, start: "everything_unlocked", maxSteps: 200, maxRounds: Infinity, acceptedActions: Infinity, hostileShare: 0.2, longestThinkMs: 5000, shouldCheckInvariants: true })` (under 1 s). Cause: `game.attackAwaitingEscape.attack.receivedAt` is in the room's state but not in the saved row: `ATTACK_AWAITING_ESCAPE_SCHEMA` in `src/server/SAVED_ROOM_STATE_SCHEMA.ts` builds `attack` from `ATTACK_INTENT_ENTRIES` plus `by`, and `receivedAt` (added to every action in this phase) is missing, so a room restored while an attack waits for its escape loses it. Only the phase-end run (40 matches per player count) reaches this seed; the normal check plays 10.
+
+**F2** `e2e/mapView.spec.ts:76` fails at all three sizes, locally and on GitHub: "the whole island again" (line 33, the canvas picture after "Show the whole island" is not equal to the first one). Every other step of the test passes. Likely cause: `steadyMapPicture` screenshots the whole `canvas` element, and the new top bar (turn time, free time, bank) or the tribe lines are drawn over it with text that changes every second, so a picture that is steady for 250 ms differs from one taken seconds earlier. A fixer should check this against the picture and mask or crop those parts in the helper, not loosen the assertion.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
