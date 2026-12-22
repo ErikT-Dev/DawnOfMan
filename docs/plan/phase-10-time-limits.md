@@ -414,6 +414,7 @@ Finisher (2026-12-22). Not green: two findings stay.
 | Builder 4 | 18 | 156,699 | 62 | done |
 | Builder 5.1 | 18 | 169,247 | 65 | done |
 | Builder 5.2 | 11 | 143,258 | 40 | done |
+| Finisher | 32 | 118,957 | 62 | partial (F1, F2) |
 
 ## Report
 
