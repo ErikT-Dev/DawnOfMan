@@ -1,11 +1,12 @@
 import type { Page } from "@playwright/test";
+import { liveTimeTexts } from "./liveTimeTexts";
 import { mapViewButtons } from "./mapViewButtons";
 
 const STEADY_TRIES = 40;
 const STEADY_WAIT_MS = 250;
 
 async function mapPicture(page: Page): Promise<Buffer> {
-  return page.locator("canvas").screenshot({ mask: [mapViewButtons(page)] });
+  return page.locator("canvas").screenshot({ mask: [mapViewButtons(page), liveTimeTexts(page)] });
 }
 
 export async function steadyMapPicture(page: Page): Promise<Buffer> {
