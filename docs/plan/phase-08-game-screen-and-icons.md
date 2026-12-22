@@ -1,6 +1,6 @@
 # Phase 08: Game screen and icons
 
-Status: ready to deploy
+Status: done
 
 ## Goal
 
@@ -88,58 +88,58 @@ Written by the helpers.
 
 - Q94.1: the game's font is Alegreya SC and Alegreya Sans, as in the approved design, served by
   the site from the pinned `@fontsource` packages, not from Google Fonts. Options: the design's
-  Google Fonts link; font files copied into the repository. Shows up on every screen.
+  Google Fonts link; font files copied into the repository. Shows up on every screen. Approved (2026-12-22).
 - Q94.2: every icon is a new SVG drawing on the original motif, from the design's drawings and
   colours, shared by the panels, the map and the rules page; the icon sheet is shown to the owner
-  as a picture with this approval. Shows up on the map, the panels and the rules page.
+  as a picture with this approval. Shows up on the map, the panels and the rules page. Approved (2026-12-22).
 - Q94.3: the design's settlement outlines (each settlement's hex outlined in its tribe's colour)
   are built and added to UI2.2. Option: leave them out and list the difference in `screens.md`.
-  Shows up on the map.
+  Shows up on the map. Approved (2026-12-22).
 - Q94.4: the view carries, for the viewing player only, their own forage amounts on each face-up
   hex, the food-type tech mark, their Learnings and their domestication range; `PROTOCOL_VERSION`
   rises from 7 to 8 once; the saved format does not change. Option: Learnings for every tribe.
-  Shows up in the hex boards, the stats panel and the Domesticate buttons.
+  Shows up in the hex boards, the stats panel and the Domesticate buttons. Approved (2026-12-22).
 - Q94.5: until 09's tiles, the selected hex panel shows the hex as the map draws it now (a new
-  known gap). Shows up in the selected hex panel.
+  known gap). Shows up in the selected hex panel. Approved (2026-12-22).
 - Q94.6: the rules page is written by the rulebook tool into the client build at `/rules/`, and
   the published rulebook page switches to the new icons and font and is published again.
   Options: a client-rendered page; only a link to the published page. Shows up in the game menu,
-  the lobby and the rulebook page.
+  the lobby and the rulebook page. Approved (2026-12-22).
 - Q94.7: the Discoveries window shows the placeholder card pictures (D2), loaded only when it
-  opens. Shows up in the Discoveries window.
+  opens. Shows up in the Discoveries window. Approved (2026-12-22).
 - Q95.1: dependencies `@fontsource/alegreya-sc` 5.3.1 and `@fontsource/alegreya-sans` 5.3.1
   (2026-12-06, OFL), pinned, the Latin files of the five named weights only; the first screen
   stays at 98.7 KB gzipped of its 200, and the fonts are separate files (133 KB woff2 in all)
   fetched only when used. Options: the Google Fonts link; files copied into the repository.
-  Shows up on every screen.
+  Shows up on every screen. Approved (2026-12-22).
 - Q95.2: the design tokens take the design's values, which changes the player colours, the
   event spots' outline colours and the panel background to the design's. Option: keep the
-  earlier values. Shows up on the map and every panel.
+  earlier values. Shows up on the map and every panel. Approved (2026-12-22).
 - Q96: 31 icons in `src/client/icons/`: the design's pieces, counts, resources and event spots,
   and new drawings in the same style for the eleven food and extra types and Experimenting
   (not in the design); the settlement tent gets the tab icon's crossed poles; every drawing is
   one colour and `GameIcon` colours a count or resource from its token. Options: only the
   design's icons, the types as text; colours written into the files. Shows up on the map, the
-  panels and the rules page; the icon sheet is the picture of Q94.2.
+  panels and the rules page; the icon sheet is the picture of Q94.2. Approved (2026-12-22).
 - Q97: the viewing tribe's own data is one new view field, `own`: its domestication range and,
   for every face-up hex, what foraging it gives the tribe now (techs, the Leader's and
   settlement's Food bonus, upgraded costs, its own Birth hex; not Plenty's choice) and whether
   it holds a tech for the hex's food type; `PROTOCOL_VERSION` 8. Options: the two hex fields on
   every face-up hex; only the tech bonuses in the amounts. Shows up in the Domesticate buttons
-  now, the hex boards and the selected hex panel from 3.1 and 4.2.
+  now, the hex boards and the selected hex panel from 3.1 and 4.2. Approved (2026-12-22).
 - Q97.4, protected file: `tools/simulator/findViewProblems.ts` builds the new `own` part from
   the state, so the `views-show-open-information` invariant checks it for every seat after
   every simulated action; without it the check fails on every view. Shows up in
-  `npm run harness`.
+  `npm run harness`. Approved (2026-12-22).
 - Q98: the viewing tribe's Learnings are data in `own.learnings`, in the design's three groups:
   what the techs add to foraging each kind of hex (summed, with the techs), the other tech
   effects by their card text (with the techs), and the lasting gains each with its source
   (unlocked parts, home terrain, limits and upkeep raised or lowered, free exhaustion or
   recovery, domestications); `PROTOCOL_VERSION` stays 8. Options: finished sentences from the
-  engine; only sums without sources. Shows up in the stats panel from item 4.3.
+  engine; only sums without sources. Shows up in the stats panel from item 4.3. Approved (2026-12-22).
 - Q98.5, protected file: `tools/simulator/findViewProblems.ts` builds the Learnings too, so the
   `views-show-open-information` invariant checks them for every seat. Shows up in
-  `npm run harness`.
+  `npm run harness`. Approved (2026-12-22).
 - Q99: the hex boards are SVG pictures on planes tilted 25 degrees at the front of each hex, the
   badges sprites that stay upright; the boards' numbers use the system's sans-serif font (an SVG
   picture cannot load the page's fonts); top half in the occupying player's colour, bottom half
@@ -147,32 +147,32 @@ Written by the helpers.
   red signs); the selected own piece's board framed in the selection colour during the player's
   turn; a hidden list "Boards on the map" describes every board for screen readers and browser
   tests. Options: a 2D canvas (blocked by the immutable-data rule), HTML boards over the map.
-  Shows up on the map.
+  Shows up on the map. Approved (2026-12-22).
 - Q99.5, protected file: `eslint.config.js` lets the map's JSX set the three.js material
   properties `map`, `toneMapped` and `transparent` (`react/no-unknown-property`'s list for
-  `src/client/map/`); no rule is turned off. Shows up in `npm run lint`.
+  `src/client/map/`); no rule is turned off. Shows up in `npm run lint`. Approved (2026-12-22).
 - Q100: the map zooms by ×1.25 per button press or wheel notch, from 0.7 to 4 times the
   whole-island view (the design stops at 2.2; 4 makes the small hex boards readable), the wheel
   around the pointer; a press that moves 4 px or more is a drag and chooses no hex. Options: the
-  design's 2.2; any movement counting as a drag. Shows up on the map and its three buttons.
+  design's 2.2; any movement counting as a drag. Shows up on the map and its three buttons. Approved (2026-12-22).
 - Q101: the selected hex panel (below the tribes panel) holds the hex's picture with its large
   board, its rows, the pieces on it and every action taken from it (Forage the land to Trade);
   the bottom bar holds the selected unit, Your units, Move to, Scout, Discoveries with the
   holding places used ("1/3"), Traditions and End turn, scrolling inside its 88 px; until item
   6, Discoveries and Traditions show the card row or the traditions in the right panel, one at
   a time. Options: Attack, Create and Trade in the bottom bar as in the design (their give-up
-  and Plenty choices would have to be lifted); a taller bar. Shows up on the game screen.
+  and Plenty choices would have to be lifted); a taller bar. Shows up on the game screen. Approved (2026-12-22).
 - Q101.6, protected file: `eslint.config.js` lets an `aside` in `src/client/` take `tabIndex`
   (`jsx-a11y/no-noninteractive-tabindex`'s `tags` option), so the right panel, which scrolls,
   can be focused and scrolled by keyboard when it holds no control (axe's
   `scrollable-region-focusable`); no rule is turned off. Shows up in `npm run lint` and the
-  right panel's focus outline.
+  right panel's focus outline. Approved (2026-12-22).
 - Q102: the stats panel is the board of the tribe chosen in the tribes panel (own by default),
   in the design's form (meters for Food and Health, count tiles with icons, resource icons, unit
   chips), every earlier row kept in the same order; the Learnings show on the own board only,
   in three groups, each line with its source written out below it (the design has it as a
   tooltip), same-gain foraging lines joined. Options: an own-only panel with other boards in a
-  window; the design's exact row order. Shows up in the right panel of the game screen.
+  window; the design's exact row order. Shows up in the right panel of the game screen. Approved (2026-12-22).
 - Q103: Discoveries, Traditions and the game menu are windows over the dimmed game screen,
   closed by Close or Escape, keeping focus inside; the notices show in the open window. The
   player's own cards, Discover and Mastering move from the right panel into Discoveries (other
@@ -181,99 +181,99 @@ Written by the helpers.
   with the window. A "Menu" button in the top bar opens the game menu with a Rules link to
   `/rules/` (the design's second Rules link beside it is left out). Options: windows without the
   dimmed layer; abilities in the window; the pictures copied into `public/`. Shows up on the
-  game screen.
+  game screen. Approved (2026-12-22).
 - Q104: the lobby, the waiting room and the too-small message are panels in the game screen's
   look (tent icon by the site's heading, Alegreya SC titles, the primary button colour for each
   form's main action); the lobby has a "Rules" link to `/rules/` in a new tab; the end-of-match
   notice moves to the top of the right panel, framed in the primary colour. Options: the Rules
   link in the site header; the end-of-match notice as a window. Shows up on the site's screens
-  and at the end of a match.
+  and at the end of a match. Approved (2026-12-22).
 - Q105: the rules page is the rulebook page itself, written into the client build at
   `/rules/` by a Vite plugin at the end of every build, with the game's SVG icons (each resource
   in its colour) and the Alegreya fonts embedded, nothing loaded from other sites; the original
   icons and font are deleted and the published rulebook was updated to the same page. Options: a
   build step in each script; a page rendered by the client; only a link to the published page.
-  Shows up at `/rules/` and in the published rulebook.
+  Shows up at `/rules/` and in the published rulebook. Approved (2026-12-22).
 - Protected (WF-04), Q105: `tools/rulebook/` changed (`readPageAssets.ts`, `RULEBOOK_PATHS.ts`,
   `renderPageHead.ts`, `page/style.css`, `buildRulebookPage.test.ts`; new
   `readDesignTokens.ts`, `writeRulesPageToSite.ts`, `rulesPagePlugin.ts`; deleted
   `page/icons/*.png` and `page/font.ttf`), because the item moves the page to the game's icons
-  and font and writes it into the site. No script of `check` changed.
+  and font and writes it into the site. No script of `check` changed. Approved (2026-12-22).
 - Q106: the rules page on the site shows only the larger-screen message under 1280 pixels wide,
   like every other page (UI1.2); the published rulebook keeps the page without it. UI1.4's test
   measures links, buttons, form fields and controls by role (a field by its label), not the
   hexes inside the map's canvas. Options: the rules page left out of UI1.2 (a spec change); the
-  message in the published page too. Shows up at `/rules/` in a narrow window.
+  message in the published page too. Shows up at `/rules/` in a narrow window. Approved (2026-12-22).
 - Protected (WF-04), Q106: `tools/rulebook/` changed (new `withLargerScreenMessage.ts` and its
   test; `writeRulesPageToSite.ts` uses it), because UI1.2 covers the rules page too. No script
-  of `check` changed.
+  of `check` changed. Approved (2026-12-22).
 - Protected (WF-04), Q106: `.github/workflows/check.yml` runs the browser tests as three jobs,
   one per screen size, each printing a line per test, because the whole suite in one job was
-  cancelled at its 20-minute limit. No limit changed.
+  cancelled at its 20-minute limit. No limit changed. Approved (2026-12-22).
 - Q107.1: `game-screen-code` measures every script and style a match needs, the first download
   and the lazily loaded map together (357.2 KB of 600 KB gzipped). Options: only the lazy part;
   the panels split into their own lazy chunk. Shows up in the check's size step and the harness
-  report.
+  report. Approved (2026-12-22).
 - Q107.2: the simulator plays its matches on worker threads, one per processor, with a resolve
   hook for the sources' extensionless imports and no new dependency; the timing runs stay alone
   after them. The harness run went from 216 s to 83 s. Options: fewer matches or a higher limit
-  (both rejected, WF-06); a loader package (a dependency). Shows up in the check's time.
+  (both rejected, WF-06); a loader package (a dependency). Shows up in the check's time. Approved (2026-12-22).
 - Protected (WF-04), Q107: `.size-limit.js` measures `game-screen-code` beside
   `initial-download`; `tools/check/` (`measureInitialDownload.ts` becomes `measureBundleSizes.ts`,
   reading each size-limit entry's budget from its name; `checkTool.ts` saves both sizes) and
   `tools/harness/` (`createHarnessSetup.ts` names `game-screen-code` as checked in the check;
   `runProjectChecks.ts` awaits the simulation), because the budget had no check. No script of
-  `check` changed.
+  `check` changed. Approved (2026-12-22).
 - Protected (WF-04), Q107: `tools/simulator/` changed (new `simulateInParallel.ts`,
   `simulationWorker.ts`, `resolveExtensionlessImports.ts`, `SIMULATION_OPTIONS_SCHEMA.ts`;
   `playMatchesToEnd.ts` becomes `matchesToEndOptions.ts`; `runSimulation.ts` plays through the
-  workers), because the check took 5.72 of its 5 minutes. Nothing it checks changed.
+  workers), because the check took 5.72 of its 5 minutes. Nothing it checks changed. Approved (2026-12-22).
 - Q108.1: the bottom bar's choices wrap into two rows of smaller buttons and only what does not
   fit in them scrolls inside the bar; the "Selected" summary never scrolls. UI1.3 changed to say
   so (`HARNESS:` commit). Options: Your units and Move to moved into the panels; a taller bar.
-  Shows up in the bottom bar below 1920 pixels.
+  Shows up in the bottom bar below 1920 pixels. Approved (2026-12-22).
 - Q108.2: the whole island fits the room between the panels and bars, measured from a hidden
   element placed by the layout tokens. Options: the panels' sizes repeated in the map's code.
-  Shows up on the map at every size.
+  Shows up on the map at every size. Approved (2026-12-22).
 - Q108.3: four pan buttons (Pan up, left, right, down) in "Map view", around "Show the whole
   island", so a keyboard player can move the map; the design has only the three camera buttons.
-  Options: arrow keys on a focusable map. Shows up at the map's bottom left.
+  Options: arrow keys on a focusable map. Shows up at the map's bottom left. Approved (2026-12-22).
 - Q108.4: the stats panel tightened to fit at 1920×1080 at a match's start: tiles 4 to a row,
   one line each for settlements, lost settlements and domestications, board actions in a grid
   (Clear the marks beside Turn 1 Influence into craft, the experience boxes 4 to a row).
-  Options: the experience boxes' grid alone (still scrolled). Shows up in the stats panel.
+  Options: the experience boxes' grid alone (still scrolled). Shows up in the stats panel. Approved (2026-12-22).
 - Q108.5: a selected board with a food-type tech shows the selection frame outside and the green
-  border inside. Shows up on the map.
+  border inside. Shows up on the map. Approved (2026-12-22).
 - Q109.1: the player selects their own settlement, on the map or from a new "Your settlements"
   list in the bottom bar; it shows in "Selected", is highlighted, and opens the selected hex panel
   without unit actions (a settlement has no action of its own). Options: UI2.2 and UI2.7 changed
-  to units only. Shows up in the bottom bar, the map and the selected hex panel.
+  to units only. Shows up in the bottom bar, the map and the selected hex panel. Approved (2026-12-22).
 - Q109.2: UI2.2 changed (`HARNESS:` commit) to say the hex boards show what foraging gives the
   player now, the Leader's and settlements' Food bonus included, green where better than printed.
-  Options: a new view field so only the techs' gains are green. Shows up on the hex boards.
+  Options: a new view field so only the techs' gains are green. Shows up on the hex boards. Approved (2026-12-22).
 - Q109.3: the selected hex panel's "Foraging gives" shows the player's own amounts, not the
-  printed effect. Shows up in the selected hex panel.
+  printed effect. Shows up in the selected hex panel. Approved (2026-12-22).
 - Q110.1: on the site's rules page every rule number linked in the text is a click target of at
   least 24×24 pixels (an inline block), as UI1.4 asks; the published rulebook is unchanged.
   Options: exempt links in running text in UI1.4 (WCAG 2.5.8's exception). Shows up on the
-  rules page.
+  rules page. Approved (2026-12-22).
 - Protected (WF-04), Q110: `tools/rulebook/` changed (new `withRuleReferenceTargets.ts` and its
   test; `writeRulesPageToSite.ts` uses it), because the rules page's rule numbers were under
-  24×24 pixels (UI1.4). No script of `check` changed.
+  24×24 pixels (UI1.4). No script of `check` changed. Approved (2026-12-22).
 - Q111.1: `screens.md` lists every difference from the approved design under UI2.1 (where the
   spec wins, and the deviations kept, each with its Q number), and UI2.6 says the stats panel
   may show another tribe chosen in the tribes panel, without its Learnings (`HARNESS:` commit).
   Kept and first recorded here: no cost line on the action buttons (the view carries no costs,
   FE-02), a one-line "Selected" summary, no count on the Traditions button, "Menu" as a word,
   end points in each tribe's line. Options: fix each to the design (costs need a view field).
-  Shows up in `screens.md` and on the game screen.
+  Shows up in `screens.md` and on the game screen. Approved (2026-12-22).
 - Protected (WF-04), Q93 and Q111.2: `harness/required.yaml` was renumbered on master before
   this branch (commit d8eb73b, 2026-12-21): the phases after 07 took their new numbers, and the
   `screens` scenarios are required by the phase that builds each screen (11, 13, 14). The owner
   asked for the new order (Q93) but has not approved the file; no name was removed and no entry
-  of a done or running phase moved. Shows up in `npm run protected`.
+  of a done or running phase moved. Shows up in `npm run protected`. Approved (2026-12-22).
 - Q111.3: the tribes panel's mark for a tribe that has left is a known gap until 13, and phase
-  13's Builds 5 adds it. Shows up in the tribes panel from 13.
+  13's Builds 5 adds it. Shows up in the tribes panel from 13. Approved (2026-12-22).
 
 ## Waiting for the owner
 
