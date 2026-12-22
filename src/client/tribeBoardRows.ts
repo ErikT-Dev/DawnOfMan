@@ -2,11 +2,23 @@ import { TRADITIONS } from "../shared/TRADITIONS";
 import type { TribeView } from "../shared/TribeView";
 import { UPGRADE_KINDS } from "../shared/UPGRADE_KINDS";
 import { UPKEEP_PAYMENTS } from "../shared/UPKEEP_PAYMENTS";
-
-type BoardRow = readonly [name: string, value: string];
+import type { GameIconName } from "./icons/GameIconName";
+import type { TrackRow } from "./TrackRow";
 
 function ofLimit(value: number, limit: number): string {
   return `${String(value)} of ${String(limit)}`;
+}
+
+function tile(name: string, value: string | number, icon: GameIconName | null = null): TrackRow {
+  return { name, value: String(value), form: "tile", icon };
+}
+
+function line(name: string, value: string): TrackRow {
+  return { name, value, form: "line", icon: null };
+}
+
+function meter(name: "Food" | "Health", filled: number, limit: number): TrackRow {
+  return { name, value: ofLimit(filled, limit), form: { filled, limit }, icon: name };
 }
 
 function listOrNone(items: ReadonlyArray<string | number>, none: string): string {
@@ -37,30 +49,30 @@ function traditionsText(tribe: TribeView): string {
   return listOrNone(parts, "None");
 }
 
-export function tribeBoardRows(tribe: TribeView): ReadonlyArray<BoardRow> {
+export function tribeBoardRows(tribe: TribeView): ReadonlyArray<TrackRow> {
   return [
-    ["Victory points", String(tribe.victoryPoints)],
-    ["End points", String(tribe.endPoints)],
-    ["Food", ofLimit(tribe.food, tribe.foodLimit)],
-    ["Health", ofLimit(tribe.health, tribe.healthLimit)],
-    ["Action", ofLimit(tribe.action, tribe.actionCount)],
-    ["Influence", ofLimit(tribe.influence, tribe.influenceCount)],
-    ["Influence unspent", String(tribe.unspentInfluence)],
-    ["Strength", String(tribe.strength)],
-    ["Strength in effect", String(tribe.strengthInEffect)],
-    ["Hex upgrades", upgradesText(tribe)],
-    ["Upkeep level", String(tribe.upkeepLevel)],
-    ["Upkeep cost", upkeepCostText(tribe)],
-    ["Experience", String(tribe.experience)],
-    ["Marked boxes", listOrNone(tribe.markedBoxes, "None")],
-    ["Craft", String(tribe.craft)],
-    ["Exhaustion counters", `${String(tribe.exhaustionCounters)} in supply`],
-    ["Age", String(tribe.age)],
-    ["Mastered ages", listOrNone(tribe.masteredAges, "None")],
-    ["Holding places", `${String(tribe.cards.length)} of ${String(tribe.holdingPlaces)} used`],
-    ["Home terrain", tribe.homeTerrain ?? "Not chosen"],
-    ["Unlocked", listOrNone(tribe.unlocked, "Nothing yet")],
-    ["Traditions", traditionsText(tribe)],
-    ["Spirit guidance", listOrNone(tribe.spiritGuidance, "None")],
+    { name: "Victory points", value: String(tribe.victoryPoints), form: "wideTile", icon: null },
+    tile("End points", tribe.endPoints),
+    meter("Food", tribe.food, tribe.foodLimit),
+    meter("Health", tribe.health, tribe.healthLimit),
+    tile("Action", ofLimit(tribe.action, tribe.actionCount), "Action"),
+    tile("Influence", ofLimit(tribe.influence, tribe.influenceCount), "Influence"),
+    tile("Influence unspent", tribe.unspentInfluence),
+    tile("Strength", tribe.strength, "Strength"),
+    tile("Strength in effect", tribe.strengthInEffect),
+    tile("Hex upgrades", upgradesText(tribe)),
+    tile("Upkeep level", tribe.upkeepLevel),
+    tile("Upkeep cost", upkeepCostText(tribe)),
+    tile("Experience", tribe.experience),
+    tile("Marked boxes", listOrNone(tribe.markedBoxes, "None")),
+    tile("Craft", tribe.craft),
+    line("Exhaustion counters", `${String(tribe.exhaustionCounters)} in supply`),
+    tile("Age", tribe.age),
+    line("Mastered ages", listOrNone(tribe.masteredAges, "None")),
+    line("Holding places", `${String(tribe.cards.length)} of ${String(tribe.holdingPlaces)} used`),
+    line("Home terrain", tribe.homeTerrain ?? "Not chosen"),
+    line("Unlocked", listOrNone(tribe.unlocked, "Nothing yet")),
+    line("Traditions", traditionsText(tribe)),
+    line("Spirit guidance", listOrNone(tribe.spiritGuidance, "None")),
   ];
 }

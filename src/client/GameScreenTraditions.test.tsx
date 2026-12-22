@@ -6,7 +6,9 @@ import type { TribeView } from "../shared/TribeView";
 import { sampleTribe } from "../shared/testing/sampleTribe";
 import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
+import { openDiscoveries } from "./testing/openDiscoveries";
 import { openGameScreen } from "./testing/openGameScreen";
+import { tribeCardText } from "./testing/tribeCardText";
 
 function openWithView(view: PlayerView): FakeGameRooms {
   const rooms = new FakeGameRooms();
@@ -24,7 +26,7 @@ function viewWith(own: Partial<TribeView>, other: Partial<TribeView> = {}): Play
 
 function openTraditions(): HTMLElement {
   fireEvent.click(screen.getByRole("button", { name: "Traditions" }));
-  return screen.getByRole("region", { name: "Traditions and spirit guidance" });
+  return screen.getByRole("dialog", { name: "Traditions" });
 }
 
 function buttonNames(window: HTMLElement, listName: string): ReadonlyArray<string> {
@@ -114,9 +116,11 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
 
   it("shows every tribe's victory points and end points as they stand", () => {
     openWithView(viewWith({ victoryPoints: 7, endPoints: 3 }, { victoryPoints: 4, endPoints: 1 }));
-    const tribes = itemTexts(document.body, "Tribes");
-    expect(tribes[0]).toContain("7 victory points and 3 end points");
-    expect(tribes[1]).toContain("4 victory points and 1 end points");
+    const tribes = within(screen.getByRole("list", { name: "Tribes" }))
+      .getAllByRole("listitem")
+      .map(tribeCardText);
+    expect(tribes[0]).toContain("VP 7, Age 0 · 2 units · 0 settlements · 3 end points");
+    expect(tribes[1]).toContain("VP 4, Age 0 · 0 units · 0 settlements · 1 end point");
     const tracks = within(screen.getByRole("region", { name: "Your board" })).getByLabelText(
       "Tracks",
     );
@@ -129,6 +133,8 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
     expect(notice.textContent).toContain("The winner is Bob.");
     expect(screen.queryByRole("button", { name: "End turn" })).toBeNull();
     expect(screen.queryByRole("list", { name: "Your units" })).toBeNull();
+    openDiscoveries();
+    expect(screen.getByRole("list", { name: "Card row" })).toBeDefined();
     expect(screen.queryByRole("button", { name: /^Take card/u })).toBeNull();
     expect(screen.queryByRole("button", { name: "Turn 1 Influence into craft" })).toBeNull();
     const window = openTraditions();

@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { EVENT_SPOT_TEXTS } from "../src/client/EVENT_SPOT_TEXTS";
 import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
 import { checkScreen } from "./checkScreen";
 import { endTurn } from "./endTurn";
@@ -12,6 +13,7 @@ import { test } from "./test";
 const FORAGING_GIVES = /Foraging gives(?<effect>.*)Exhaustion/u;
 const COST = /-\d+ (?<resource>\w+)/gu;
 const COST_A_NEW_TRIBE_CAN_PAY = "Health";
+const INHOSPITABLE = EVENT_SPOT_TEXTS.Inhospitable;
 
 type Forager = {
   readonly player: Player;
@@ -26,10 +28,14 @@ async function hexBoardText(page: Page): Promise<string> {
   return (await page.getByLabel("Hex board").textContent()) ?? "";
 }
 
-async function isPayableByANewTribe(page: Page): Promise<boolean> {
-  const effect = FORAGING_GIVES.exec(await hexBoardText(page))?.groups?.["effect"] ?? "";
-  return [...effect.matchAll(COST)].every(
-    (cost) => cost.groups?.["resource"] === COST_A_NEW_TRIBE_CAN_PAY,
+async function isForageableByANewTribe(page: Page): Promise<boolean> {
+  const text = await hexBoardText(page);
+  const effect = FORAGING_GIVES.exec(text)?.groups?.["effect"] ?? "";
+  return (
+    !text.includes(INHOSPITABLE) &&
+    [...effect.matchAll(COST)].every(
+      (cost) => cost.groups?.["resource"] === COST_A_NEW_TRIBE_CAN_PAY,
+    )
   );
 }
 
@@ -37,7 +43,7 @@ async function forageableUnit(player: Player): Promise<Forager | null> {
   for (const unit of await unitList(player.page).getByRole("button").allInnerTexts()) {
     await unitList(player.page).getByRole("button", { name: unit, exact: true }).click();
     await expect(player.page.getByLabel("Hex board")).toBeVisible();
-    if (await isPayableByANewTribe(player.page)) {
+    if (await isForageableByANewTribe(player.page)) {
       return { player, unit };
     }
   }
@@ -47,6 +53,11 @@ async function forageableUnit(player: Player): Promise<Forager | null> {
 async function forageAndSeeTheUnitTapped({ player, unit }: Forager): Promise<void> {
   await player.page.getByRole("button", { name: "Forage the land" }).click();
   const tapped = unitList(player.page).getByRole("button", { name: `${unit}, tapped` });
+  const letTheGainGo = player.page.getByRole("button", { name: /^Let the \w+ go$/u });
+  await expect(tapped.or(letTheGainGo)).toBeVisible();
+  if (await letTheGainGo.isVisible()) {
+    await letTheGainGo.click();
+  }
   await expect(tapped).toBeVisible();
   if (!(await player.page.getByLabel("Hex board").isVisible())) {
     await tapped.click();

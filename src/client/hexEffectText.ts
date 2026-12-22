@@ -1,9 +1,6 @@
 import { HEX_EFFECT_NAMES } from "../shared/HEX_EFFECT_NAMES";
 import type { HexEffect } from "../shared/HexEffect";
-
-function signedAmount(amount: number): string {
-  return amount > 0 ? `+${String(amount)}` : String(amount);
-}
+import { signedAmount } from "./signedAmount";
 
 export function hexEffectText(effect: HexEffect): string {
   const parts = HEX_EFFECT_NAMES.flatMap((name) => {

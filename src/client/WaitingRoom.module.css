@@ -1,52 +1,18 @@
-.room {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-medium);
-  width: 100%;
-  padding: var(--space-large);
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
-  background: var(--colour-panel);
-}
-
-.heading {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: var(--font-size-message);
-  color: var(--colour-heading);
-}
-
 .code {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-medium);
+  flex-direction: column;
+  gap: var(--space-tiny);
   margin: 0;
-}
-
-.codeLabel {
-  color: var(--colour-text-muted);
 }
 
 .codeValue {
   margin: 0;
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--font-body);
   font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
   letter-spacing: 0.2em;
   color: var(--colour-heading);
-}
-
-.text {
-  margin: 0;
-  font-size: var(--font-size-message);
-  line-height: 1.5;
-}
-
-.playersHeading {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: var(--font-size-message);
-  color: var(--colour-text);
 }
 
 .players {
@@ -60,15 +26,31 @@
 
 .player {
   display: flex;
-  justify-content: space-between;
-  padding: var(--space-small) var(--space-medium);
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
-  font-size: var(--font-size-message);
+  align-items: center;
+  gap: var(--space-small);
+  min-height: var(--control-min-height);
+  padding: 0 var(--space-medium);
+  border: 1px solid var(--colour-divider);
+  border-radius: var(--radius-control);
+  background: var(--colour-surface);
+  color: var(--colour-icon);
+  font-size: var(--font-size-lead);
+}
+
+.playerName {
+  flex: 1;
+  color: var(--colour-text);
 }
 
 .accepted {
-  color: var(--colour-heading);
+  padding: 2px var(--space-small);
+  border: 1px solid var(--colour-improved-border);
+  border-radius: var(--radius-chip);
+  color: var(--colour-improved);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
 }
 
 .question {

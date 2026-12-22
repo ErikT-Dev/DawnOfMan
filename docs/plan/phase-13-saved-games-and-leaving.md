@@ -26,7 +26,8 @@ longer wants to play.
    (SV4).
 5. The screens, designed by Claude as they are built (D12) in the game's look of 08: the saved
    games in the lobby, the close vote and leaving in the game menu (UI2.10), the waiting room for
-   continuing, and the screen of a player who left.
+   continuing, the screen of a player who left, and the mark of a tribe that has left in the
+   game screen's tribes panel (UI2.4).
 
 ## Required scenarios
 

@@ -1,10 +1,12 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
+import {
+  expectOnlyLargerScreenMessage,
+  LARGER_SCREEN_TEXT,
+  TOO_NARROW_SCREEN,
+} from "./expectOnlyLargerScreenMessage";
 import { hasHorizontalScrolling } from "./hasHorizontalScrolling";
 import { test } from "./test";
-
-const LARGER_SCREEN_HEADING = "Dawn of Man needs a larger screen.";
-const LARGER_SCREEN_TEXT = "Please use a browser window at least 1280 pixels wide.";
 
 async function expectNoAccessibilityViolations(page: Page): Promise<void> {
   const results = await new AxeBuilder({ page }).analyze();
@@ -40,11 +42,8 @@ test("links the tab icon as an SVG with a PNG fallback that both load", async ({
 });
 
 test("shows only the larger screen message under 1280 pixels wide", async ({ page }) => {
-  await page.setViewportSize({ width: 1279, height: 720 });
+  await page.setViewportSize(TOO_NARROW_SCREEN);
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: LARGER_SCREEN_HEADING })).toBeVisible();
-  await expect(page.getByText(LARGER_SCREEN_TEXT)).toBeVisible();
-  await expect(page.getByRole("heading")).toHaveCount(1);
-  expect(await hasHorizontalScrolling(page)).toBe(false);
+  await expectOnlyLargerScreenMessage(page);
   await expectNoAccessibilityViolations(page);
 });

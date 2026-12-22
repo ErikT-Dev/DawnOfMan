@@ -12,13 +12,41 @@ disagree, this file wins.
 - **UI1.3** The game screen is laid out for 1920×1080. On a larger screen the whole screen scales
   up evenly, and the map gets the extra room. On a smaller screen the side panels get narrower,
   the map gets less room, and panel contents that no longer fit scroll inside their panel; the top
-  and bottom bars always show whole.
+  and bottom bars always show whole. The bottom bar's choices (the player's units, where the
+  selected unit can move, a choice the player must make) wrap into two rows; only choices beyond
+  those two rows scroll inside the bar.
 - **UI1.4** Everything a player clicks is at least 24×24 pixels.
 
 ## 2. The game screen
 
 - **UI2.1** The approved design of the game screen is the "Dawn of Man game screen" design
-  (decisions D11, D12).
+  (decisions D11, D12). **Differences from the design.** Where this file wins over the design:
+  - The rules open from the game menu (UI2.10); the top bar has no Rules link of its own
+    (Q103.4).
+  - Each Learning says where it came from on a line below it, not in a tooltip (UI2.6, Q102.3).
+  - A hex board's numbers are what foraging gives the player now, the Leader's and settlements'
+    Food bonus included, green where better than printed (UI2.2, Q109.2).
+  - A selected settlement has no action buttons: the rules give a settlement no action of its own
+    (Q109.1).
+  - The stats panel shows the tribe chosen in the tribes panel (UI2.6, Q102.1).
+  - The bottom bar's choices wrap into two rows of smaller buttons (UI1.3, Q108.1).
+
+  Deviations from the design, kept on purpose:
+  - Every action taken from the selected hex, Attack, Create and Trade included, is a button in
+    the selected hex panel; the bottom bar holds the selected piece, the player's units and
+    settlements to select ("Your units", "Your settlements"), Move to and Scout (Q101.1, Q109.1).
+  - Action buttons name the action without a cost line below it (Q111.1).
+  - The bottom bar's "Selected" summary is one line: the piece, its hex, and whether it is tapped
+    or new (Q111.1).
+  - The Traditions button carries no count (Q111.1).
+  - The top bar's menu button reads "Menu" (Q103.4, Q111.1).
+  - Each tribe's line in the tribes panel also counts its end points (Q111.1).
+  - The map zooms in up to 4 times the whole-island view (Q100.1), and four pan buttons sit
+    around "Show the whole island" (Q108.3).
+  - The numbers on the map's hex boards are in the system's sans-serif font (Q99.1).
+  - The stats panel keeps the board's rows in their order, Age among them (Q102.2); its tiles
+    are 4 to a row, and the settlements, lost settlements and domestications one line each
+    (Q108.4).
 - **UI2.2** **The map** fills the screen behind the panels. The player zooms in and out, and back
   to the whole island, with buttons and the mouse wheel, and moves it by dragging.
   - Every hex with a player's piece has its board coloured in that player's colour, with an icon
@@ -27,9 +55,11 @@ disagree, this file wins.
   - A tapped unit's badge is dark, with a dashed ring and the icon in the player's colour.
   - During the player's own turn, their selected unit or settlement is strongly highlighted.
   - A hex whose food type the player has a tech for has a green border around its board. Every
-    number on a hex board that the player's techs, traditions or spirit guidance improve shows
-    the player's own amount, in green.
+    number on a hex board shows what foraging the hex gives the player now: with their techs,
+    their Leader's and settlements' Food bonus and their upgrades' higher costs. A number better
+    for the player than the printed one shows in green.
   - Every hex of the 3 event types has a soft dashed outline in its event spot's colour.
+  - Every hex with a settlement is outlined in its tribe's colour.
 - **UI2.3** **The top bar** shows the round and season, whose turn it is, the 3 event spots with
   their event cards, the time left in the current turn, and the player's free time and time
   bank (TL1).
@@ -39,7 +69,8 @@ disagree, this file wins.
   outline, with a large copy of its board: its food or extra type, its forage type, and what
   foraging it gives the player, improved amounts in green (UI2.2). Below it are the units on the
   hex and buttons for the actions that can be taken there, such as Forage the land.
-- **UI2.6** **The stats panel** shows the player's own tribe:
+- **UI2.6** **The stats panel** shows the player's own tribe, or another tribe the player chooses
+  in the tribes panel, without its Learnings:
   - victory points, Food and Health against their limits, the Action, Influence and Strength
     counts, and the resources;
   - upkeep, experience and craft, units and settlements, and the exhaustion counters;

@@ -24,11 +24,31 @@ export default tseslint.config(
   },
   ...desktopWebConfig(),
   {
+    files: ["src/client/**/*.tsx"],
+    rules: {
+      "jsx-a11y/no-noninteractive-tabindex": [
+        "error",
+        { tags: ["aside"], roles: ["tabpanel"], allowExpressionValues: true },
+      ],
+    },
+  },
+  {
     files: ["src/client/map/**/*.tsx"],
     rules: {
       "react/no-unknown-property": [
         "error",
-        { ignore: ["args", "intensity", "position", "rotation", "scale"] },
+        {
+          ignore: [
+            "args",
+            "intensity",
+            "map",
+            "position",
+            "rotation",
+            "scale",
+            "toneMapped",
+            "transparent",
+          ],
+        },
       ],
     },
   },

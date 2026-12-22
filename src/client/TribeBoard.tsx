@@ -5,15 +5,16 @@ import type { Resource } from "../shared/Resource";
 import type { Seat } from "../shared/Seat";
 import { AbilityControls } from "./AbilityControls";
 import { BoardActions } from "./BoardActions";
-import { DiscoverControl } from "./DiscoverControl";
+import { BoardTracks } from "./BoardTracks";
 import styles from "./GameScreen.module.css";
+import { HeldCards } from "./HeldCards";
 import { isFreeToAct } from "./isFreeToAct";
-import { MasterControls } from "./MasterControls";
+import { LearningsList } from "./LearningsList";
 import { ownGiveUp } from "./ownGiveUp";
 import { OwnGiveUpChoice } from "./OwnGiveUpChoice";
 import { playerName } from "./playerName";
+import stats from "./StatsPanel.module.css";
 import { TribeHoldings } from "./TribeHoldings";
-import { tribeBoardRows } from "./tribeBoardRows";
 
 type Props = {
   readonly view: PlayerView;
@@ -42,18 +43,11 @@ export function TribeBoard({ view, seat, players, onSend }: Props): ReactElement
   }
   const title = isOwnBoard ? "Your board" : `${playerName(players, seat)}'s board`;
   return (
-    <section className={styles["controls"]} aria-labelledby={headingId}>
+    <section className={stats["board"]} aria-labelledby={headingId}>
       <h3 id={headingId} className={styles["panelHeading"]}>
         {title}
       </h3>
-      <dl className={styles["boardStats"]} aria-label="Tracks">
-        {tribeBoardRows(tribe).map(([name, value]) => (
-          <div key={name} className={styles["stat"]}>
-            <dt>{name}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <BoardTracks tribe={tribe} />
       {canPlayCards && !isOwnBoard ? (
         <OwnGiveUpChoice
           view={view}
@@ -62,17 +56,27 @@ export function TribeBoard({ view, seat, players, onSend }: Props): ReactElement
           onChoose={setChosenGiveUp}
         />
       ) : null}
-      <TribeHoldings
-        view={view}
-        tribe={tribe}
-        onSteal={canPlayCards && !isOwnBoard ? steal : null}
-      />
-      {canPlayCards && isOwnBoard ? (
+      <TribeHoldings view={view} tribe={tribe} />
+      {isOwnBoard ? (
+        <LearningsList learnings={view.own.learnings} />
+      ) : (
         <>
-          <DiscoverControl tribe={tribe} gatheringOptions={view.gatheringOptions} onSend={onSend} />
-          <MasterControls tribe={tribe} onSend={onSend} />
-          <AbilityControls view={view} tribe={tribe} onSend={onSend} />
+          <HeldCards
+            label="Cards held"
+            cards={tribe.cards}
+            onSteal={canPlayCards ? steal : null}
+            hasPictures={false}
+          />
+          <HeldCards
+            label="Complete cards"
+            cards={tribe.complete}
+            onSteal={null}
+            hasPictures={false}
+          />
         </>
+      )}
+      {canPlayCards && isOwnBoard ? (
+        <AbilityControls view={view} tribe={tribe} onSend={onSend} />
       ) : null}
       {canActOnBoard ? <BoardActions tribe={tribe} onSend={onSend} /> : null}
     </section>

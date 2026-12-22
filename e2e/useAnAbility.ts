@@ -1,4 +1,5 @@
 import { expect, type Browser, type Page } from "@playwright/test";
+import { closeGameWindow } from "./closeGameWindow";
 import { discoverTechs } from "./discoverTechs";
 import { inTurnOrder } from "./inTurnOrder";
 import { ownBoard } from "./ownBoard";
@@ -43,13 +44,14 @@ async function abilityCardInRow(page: Page): Promise<AbilityCard | null> {
 }
 
 async function foodOf(page: Page): Promise<number> {
-  const tracks = await ownBoard(page).getByLabel("Tracks").innerText();
+  const tracks = (await ownBoard(page).getByLabel("Tracks").textContent()) ?? "";
   return Number(FOOD_TRACK.exec(tracks)?.groups?.["food"] ?? "-1");
 }
 
 async function discoverAndUse(page: Page, found: AbilityCard): Promise<void> {
   await takeCard(page, found.card);
   await discoverTechs(page, [found.abilityTech, found.otherTech]);
+  await closeGameWindow(page);
   const abilities = ownBoard(page).getByRole("list", { name: "Abilities" });
   const use = abilities.getByRole("button", { name: `Use ${found.abilityTech}`, exact: true });
   await expect(use).toBeVisible();

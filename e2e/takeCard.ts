@@ -1,9 +1,13 @@
 import { expect, type Page } from "@playwright/test";
-import { ownBoard } from "./ownBoard";
+import { discoveriesWindow } from "./discoveriesWindow";
+import { openDiscoveries } from "./openDiscoveries";
 
 export async function takeCard(page: Page, card: string): Promise<void> {
+  await openDiscoveries(page);
   await page.getByRole("button", { name: `Take card ${card}`, exact: true }).click();
   await expect(
-    ownBoard(page).getByRole("list", { name: `Card ${card} techs`, exact: true }),
+    discoveriesWindow(page)
+      .getByRole("list", { name: "Cards held", exact: true })
+      .getByRole("list", { name: `Card ${card} techs`, exact: true }),
   ).toBeVisible();
 }

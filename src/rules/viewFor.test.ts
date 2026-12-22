@@ -140,6 +140,80 @@ describe("viewFor", () => {
     ]);
   });
 
+  it("shows only the viewing tribe its own forage amounts, food-type tech marks and domestication range", () => {
+    const state = createStateFromGiven({
+      hexes: [
+        { at: "0,0", hex: 2 },
+        { at: "1,0", hex: 12, faceDown: true },
+        { at: "3,0", hex: 4 },
+      ],
+      tribes: {
+        1: {
+          units: [{ at: "0,0" }],
+          cards: [{ card: 5, discovered: ["Berry Eating"], mastered: [], chosen: {} }],
+        },
+        2: {
+          units: [{ at: "3,0" }],
+          cards: [{ card: 81, discovered: ["Domestic Grain"], mastered: [], chosen: {} }],
+        },
+      },
+    });
+    expect(viewFor(state, 1, 0).own).toEqual({
+      domesticationRange: 0,
+      hexes: [
+        { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
+        { at: "3,0", effect: { Food: 4 }, hasFoodTypeTech: true },
+      ],
+      learnings: {
+        foraging: [{ hexes: "Berries", connectedTo: null, gain: { Food: 1 }, from: ["Berry Eating"] }],
+        bonuses: [],
+        lasting: [],
+      },
+    });
+    expect(viewFor(state, 2, 0).own).toEqual({
+      domesticationRange: 1,
+      hexes: [
+        { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
+        { at: "3,0", effect: { Food: 3 }, hasFoodTypeTech: false },
+      ],
+      learnings: {
+        foraging: [],
+        bonuses: [
+          {
+            text: "Domestication range +1 and domestication costs 1 Production less",
+            from: ["Domestic Grain"],
+          },
+        ],
+        lasting: [],
+      },
+    });
+  });
+
+  it("shows the viewer's own amounts on their settlement hex turned into Birth this turn", () => {
+    const given = createStateFromGiven({
+      hexes: [{ at: "0,0", hex: 2 }],
+      tribes: { 1: { units: [{ at: "0,0" }] }, 2: { units: [] } },
+    });
+    const state = {
+      ...given,
+      tribes: given.tribes.map((tribe) =>
+        tribe.seat === 1
+          ? {
+              ...tribe,
+              settlements: [{ level: "settlement", at: "0,0" }] as const,
+              settlementBirthHex: "0,0" as const,
+            }
+          : tribe,
+      ),
+    };
+    expect(viewFor(state, 1, 0).own.hexes).toEqual([
+      { at: "0,0", effect: { Birth: 1, Food: -6, Health: -2 }, hasFoodTypeTech: false },
+    ]);
+    expect(viewFor(state, 2, 0).own.hexes).toEqual([
+      { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
+    ]);
+  });
+
   it("shows the card row, the discards, the event cards and the number of cards left in each deck", () => {
     const view = viewFor(STATE, 1, 3);
     expect(view).toMatchObject({

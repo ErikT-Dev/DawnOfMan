@@ -1,15 +1,23 @@
 import { isDeepStrictEqual } from "node:util";
 import { comparePlaces } from "../../src/rules/comparePlaces.ts";
+import { domesticationBonusOf } from "../../src/rules/domesticationBonusOf.ts";
 import { eventSpotsOf } from "../../src/rules/eventSpotsOf.ts";
 import { gatheringOptionsOf } from "../../src/rules/gatheringOptionsOf.ts";
+import { hasFoodTypeTech } from "../../src/rules/hasFoodTypeTech.ts";
 import { hexEffectOf } from "../../src/rules/hexEffectOf.ts";
 import { hexForagedBy } from "../../src/rules/hexForagedBy.ts";
 import { isPlentyChoiceHex } from "../../src/rules/isPlentyChoiceHex.ts";
+import { learningsOf } from "../../src/rules/learningsOf.ts";
+import { namedTechEffectsOf } from "../../src/rules/namedTechEffectsOf.ts";
+import { ownForageEffectOf } from "../../src/rules/ownForageEffectOf.ts";
 import { seasonOf } from "../../src/rules/seasonOf.ts";
 import { tribeViewOf } from "../../src/rules/tribeViewOf.ts";
 import type { MapHex } from "../../src/rules/MapHex.ts";
+import type { Tribe } from "../../src/rules/Tribe.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import type { TribeView } from "../../src/shared/TribeView.ts";
+import type { OwnView } from "../../src/shared/OwnView.ts";
+import { NO_LEARNINGS } from "../../src/shared/NO_LEARNINGS.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
@@ -27,6 +35,25 @@ function seatlessPartsOf(room: RoomMatch): SeatlessParts {
       comparePlaces(first.at, second.at),
     ),
     tribes: room.state.tribes.map(tribeViewOf),
+  };
+}
+
+function ownInformation(room: RoomMatch, parts: SeatlessParts, viewer: Tribe | undefined): OwnView {
+  if (viewer === undefined) {
+    return { domesticationRange: 0, hexes: [], learnings: NO_LEARNINGS };
+  }
+  const named = namedTechEffectsOf(viewer);
+  const effects = named.map(({ effect }) => effect);
+  return {
+    domesticationRange: domesticationBonusOf(viewer).range,
+    hexes: parts.hexesInPlaceOrder
+      .filter(({ isFaceUp }) => isFaceUp)
+      .map((mapHex) => ({
+        at: mapHex.at,
+        effect: ownForageEffectOf(viewer, mapHex, room.state.hexes, effects),
+        hasFoodTypeTech: hasFoodTypeTech(effects, mapHex),
+      })),
+    learnings: learningsOf(viewer, named),
   };
 }
 
@@ -74,6 +101,7 @@ function openInformation(
     winners: state.winners,
     gatheringOptions: viewer === undefined ? [] : gatheringOptionsOf(viewer, state.tribes),
     waitingChoice: state.waitingChoice,
+    own: ownInformation(room, parts, viewer),
   };
 }
 

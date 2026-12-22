@@ -39,6 +39,10 @@ jobs:
   browser-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        screen: ["1280x720", "1920x1080", "2560x1440"]
     permissions:
       contents: read
     env:
@@ -64,14 +68,14 @@ jobs:
         run: echo "SITE_SECRET=$(openssl rand -hex 32)" > .dev.vars
 
       - name: Browser tests
-        run: npm run e2e
+        run: npm run e2e -- --project=${{ matrix.screen }} --reporter=list
 
       - name: Keep the failure traces
         if: failure()
         uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
-          name: test-results
+          name: test-results-${{ matrix.screen }}
           path: test-results/
           if-no-files-found: ignore
           retention-days: 1

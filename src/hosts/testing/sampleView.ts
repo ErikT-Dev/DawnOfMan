@@ -1,3 +1,4 @@
+import { NO_LEARNINGS } from "../../shared/NO_LEARNINGS";
 import type { PlayerView } from "../../shared/PlayerView";
 import { sampleCardsView } from "../../shared/testing/sampleCardsView";
 import { sampleTribe } from "../../shared/testing/sampleTribe";
@@ -40,5 +41,13 @@ export function sampleView(stateVersion: number): PlayerView {
     tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, [])],
     ...sampleCardsView(),
     waitingChoice: null,
+    own: {
+      domesticationRange: 0,
+      hexes: [
+        { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
+        { at: "1,0", effect: { Food: 3 }, hasFoodTypeTech: false },
+      ],
+      learnings: NO_LEARNINGS,
+    },
   };
 }

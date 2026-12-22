@@ -63,7 +63,7 @@ function selectUnitOnForest(): void {
 }
 
 describe("GameScreen unit actions", () => {
-  it("shows the selected unit's hex with its food or extra type, forage type and printed effect", () => {
+  it("shows the selected unit's hex with its food or extra type, forage type and what foraging gives the player", () => {
     const view = widerView();
     openWithView({ ...view, tribes: [sampleTribe(1, ["0,0", "1,-1"]), sampleTribe(2, [])] });
     expect(screen.queryByRole("region", { name: "Hex 2, Forest" })).toBeNull();

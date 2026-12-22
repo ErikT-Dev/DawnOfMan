@@ -42,6 +42,27 @@ const VIEW = {
   tribes: [sampleTribe(1, ["0,0"], { action: 1 }), sampleTribe(2, [])],
   ...sampleCardsView(),
   waitingChoice: { kind: "make_room", by: 2, resource: "Idea" },
+  own: {
+    domesticationRange: 1,
+    hexes: [
+      { at: "0,0", effect: { Food: 4 }, hasFoodTypeTech: true },
+      { at: "1,0", effect: { Food: 3, Health: -1 }, hasFoodTypeTech: false },
+    ],
+    learnings: {
+      foraging: [{ hexes: "Skill", connectedTo: null, gain: { Skill: 2 }, from: ["Digging"] }],
+      bonuses: [{ text: "Scouting +1 Food", from: ["Migration"] }],
+      lasting: [
+        { kind: "unlocked", part: "trade", from: { kind: "met_tribe" } },
+        {
+          kind: "change",
+          change: "upkeep_level",
+          amount: -1,
+          from: { kind: "spirit_guidance", guidance: 3 },
+        },
+        { kind: "domestication", domestication: "animals" },
+      ],
+    },
+  },
 };
 
 function parse(message: unknown): ReturnType<typeof parseServerMessage> {
@@ -82,6 +103,41 @@ describe("parseServerMessage", () => {
       ok: false,
       error: "malformed_message",
     });
+  });
+
+  it("rejects a view without the viewer's own part or with a negative domestication range as malformed", () => {
+    const { own, ...withoutOwn } = VIEW;
+    const negativeRange = { ...VIEW, own: { ...own, domesticationRange: -1 } };
+    expect(
+      [withoutOwn, negativeRange].map((view) =>
+        parse({ type: "view", protocolVersion: PROTOCOL_VERSION, view }),
+      ),
+    ).toEqual([
+      { ok: false, error: "malformed_message" },
+      { ok: false, error: "malformed_message" },
+    ]);
+  });
+
+  it("rejects a view whose Learnings miss a list or name an unknown lasting gain as malformed", () => {
+    const { own } = VIEW;
+    const { bonuses, ...withoutBonuses } = own.learnings;
+    const unknownGain = {
+      ...own.learnings,
+      lasting: [{ kind: "wings", from: { kind: "met_tribe" } }],
+    };
+    expect(
+      [{ ...withoutBonuses }, unknownGain].map((learnings) =>
+        parse({
+          type: "view",
+          protocolVersion: PROTOCOL_VERSION,
+          view: { ...VIEW, own: { ...own, learnings } },
+        }),
+      ),
+    ).toEqual([
+      { ok: false, error: "malformed_message" },
+      { ok: false, error: "malformed_message" },
+    ]);
+    expect(bonuses).toHaveLength(1);
   });
 
   it("rejects a rejection with an unknown reason as malformed", () => {

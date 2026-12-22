@@ -3,6 +3,7 @@ import type { PlayerView } from "../shared/PlayerView";
 import type { TribeView } from "../shared/TribeView";
 import styles from "./GameScreen.module.css";
 import { hexNameAt } from "./hexNameAt";
+import stats from "./StatsPanel.module.css";
 
 type Props = {
   readonly view: PlayerView;
@@ -22,7 +23,7 @@ export function SettlementHoldings({ view, tribe }: Props): ReactElement {
   return (
     <>
       {lists.map(([name, items]) => (
-        <div key={name}>
+        <div key={name} className={stats["holding"]}>
           <h4 className={styles["panelHeading"]}>{name}</h4>
           <ul className={styles["boardList"]} aria-label={name}>
             {listOrNone(items).map((item) => (

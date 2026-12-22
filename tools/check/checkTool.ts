@@ -4,7 +4,7 @@ import { dirname } from "node:path";
 import { readBudgetLimits } from "../harness/readBudgetLimits.ts";
 import { CHECK_MEASUREMENTS_FILE } from "./CHECK_MEASUREMENTS_FILE.ts";
 import { checkTimeProblem } from "./checkTimeProblem.ts";
-import { measureInitialDownload } from "./measureInitialDownload.ts";
+import { measureBundleSizes } from "./measureBundleSizes.ts";
 
 const MILLISECONDS_PER_MINUTE = 60_000;
 
@@ -13,11 +13,7 @@ function firstFailingStep(steps: ReadonlyArray<string>): string | undefined {
 }
 
 function saveMeasurements(minutes: number): void {
-  const initialDownload = measureInitialDownload();
-  const measurements = {
-    "check-time": minutes,
-    ...(initialDownload === undefined ? {} : { "initial-download": initialDownload }),
-  };
+  const measurements = { "check-time": minutes, ...measureBundleSizes() };
   mkdirSync(dirname(CHECK_MEASUREMENTS_FILE), { recursive: true });
   writeFileSync(CHECK_MEASUREMENTS_FILE, `${JSON.stringify(measurements, null, 2)}\n`);
 }

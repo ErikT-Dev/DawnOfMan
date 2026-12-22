@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { discoveriesWindow } from "./discoveriesWindow";
 import { discoverTechs } from "./discoverTechs";
 import { endTurn } from "./endTurn";
 import { ownBoard } from "./ownBoard";
@@ -40,11 +41,13 @@ async function masterCardInRow(page: Page): Promise<MasterCard | null> {
 }
 
 async function discoverAndMaster(page: Page, found: MasterCard): Promise<void> {
-  const techs = ownBoard(page).getByRole("list", { name: `Card ${found.card} techs`, exact: true });
+  const techs = discoveriesWindow(page)
+    .getByRole("list", { name: "Cards held", exact: true })
+    .getByRole("list", { name: `Card ${found.card} techs`, exact: true });
   await discoverTechs(page, [found.masterTech, found.otherTech]);
   await expect(techs).toContainText(`${found.masterTech}, discovered: Master:`);
   await expect(techs).toContainText(`${found.otherTech}, discovered`);
-  await ownBoard(page)
+  await discoveriesWindow(page)
     .getByRole("button", { name: `Master ${found.masterTech}`, exact: true })
     .click();
   await expect(techs).toContainText(`${found.masterTech}, discovered, mastered: Master:`);

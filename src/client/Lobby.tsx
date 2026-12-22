@@ -1,9 +1,11 @@
 import { useState, type ReactElement } from "react";
 import type { RoomSize } from "../shared/RoomSize";
-import controls from "./controls.module.css";
 import { CreateRoomForm } from "./CreateRoomForm";
+import { GameIcon } from "./icons/GameIcon";
 import { JoinRoomForm } from "./JoinRoomForm";
 import styles from "./Lobby.module.css";
+import { RULES_PAGE_PATH } from "./RULES_PAGE_PATH";
+import site from "./site.module.css";
 
 type Props = {
   readonly username: string | null;
@@ -18,15 +20,20 @@ export function Lobby({ username, isSending, onCreateRoom, onJoinRoom }: Props):
   const [chosenUsername, setChosenUsername] = useState("");
   const usernameToSend = username ?? chosenUsername;
   return (
-    <section className={styles["lobby"]} aria-labelledby="lobby-heading">
-      <h2 id="lobby-heading" className={styles["heading"]}>
-        Lobby
-      </h2>
+    <section className={site["panel"]} aria-labelledby="lobby-heading">
+      <div className={site["header"]}>
+        <h2 id="lobby-heading" className={site["title"]}>
+          Lobby
+        </h2>
+        <a className={site["link"]} href={RULES_PAGE_PATH} target="_blank" rel="noreferrer">
+          Rules
+        </a>
+      </div>
       {username === null ? (
-        <label className={controls["field"]}>
-          <span className={controls["label"]}>Username</span>
+        <label className={`${site["field"] ?? ""} ${styles["usernameField"] ?? ""}`}>
+          <span className={site["label"]}>Username</span>
           <input
-            className={controls["input"]}
+            className={site["input"]}
             value={chosenUsername}
             maxLength={USERNAME_MAX_LENGTH}
             autoComplete="nickname"
@@ -36,8 +43,11 @@ export function Lobby({ username, isSending, onCreateRoom, onJoinRoom }: Props):
           />
         </label>
       ) : (
-        <p className={styles["identity"]}>
-          Playing as <strong>{username}</strong>
+        <p className={`${site["text"] ?? ""} ${styles["identity"] ?? ""}`}>
+          <GameIcon name="Human" label={null} tone="current" />
+          <span>
+            Playing as <strong className={styles["username"]}>{username}</strong>
+          </span>
         </p>
       )}
       <div className={styles["choices"]}>

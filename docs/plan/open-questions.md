@@ -3356,6 +3356,8 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   the range to the view now. Easy to undo: one condition in the client.
 - **Where:** the phase 07 file (Exit criteria, Known gaps); `src/client/DomesticationChoices.tsx`,
   `src/client/GameScreenSettlements.test.tsx`.
+  The known gap is closed in phase 08 item 5.1 (Q97): the view carries the tribe's
+  domestication range, and the screen offers a neighbouring hex only within it.
 
 ## Q91. The starvation browser test on a random map (phase 07, finding F2)
 
@@ -3433,3 +3435,663 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   nothing). Easy to undo: plan text and phase numbers.
 - **Where:** `docs/plan/README.md`, every `docs/plan/phase-*.md`, `docs/plan/phase-expected-usage.md`,
   `harness/required.yaml` (protected), `harness/budgets.yaml`, `harness/coverage-exceptions.yaml`.
+
+## Q94. What the game screen phase settles before building (phase 08, starter)
+
+- **From:** the starter of phase 08 (2026-12-21), reading the phase file, D1 to D12, `screens.md`
+  and the approved design (claude.ai artifact "Dawn of Man game screen", file
+  `project/Main.dc.html`).
+- **Questions and solutions:**
+  1. **The font (D4).** The approved design uses Alegreya SC (weights 500 and 700) for headings
+     and Alegreya Sans (400, 500, 700) for text, loaded from Google Fonts; the design tokens
+     already name them but no font file is loaded. Solution: those two families, served by the
+     site itself from the pinned `@fontsource/alegreya-sc` and `@fontsource/alegreya-sans`
+     packages (SIL Open Font License), Latin subset and the named weights only. Options: the
+     Google Fonts link of the design (a request to a third party on every page, which sees every
+     visitor); font files copied into the repository (no pinned version). Easy to undo: two
+     imports and the tokens. The builder records the versions, their age and size (WF-09).
+  2. **The icons (D1, D11, UI2.9).** One set of SVG files, drawn new on the original motifs,
+     starting from the approved design's drawings and its two-tone resource colours, used by the
+     panels, the map and the rules page. The original images (`tools/rulebook/page/icons/`) and
+     font are never loaded by the game. The owner sees the icon sheet as a picture with the
+     phase's approval, as with the tab icon (D14). Easy to undo: the drawings.
+  3. **The settlement outlines.** The design outlines each settlement's hex in its tribe's
+     colour ("Settlement borders"); UI2.2 does not list it. Solution: build it, and add it to
+     UI2.2 first (a `HARNESS:` commit). Option: leave it out and list the difference in
+     `screens.md` (FE-01). Easy to undo: one line of the spec and one drawing.
+  4. **The improved amounts, the green border and the Learnings (UI2.2, UI2.6) come from the
+     view.** The view did not carry the player's own forage amounts on a hex, whether they hold a
+     tech for its food type, or what the tribe has gained for good with its sources; the client
+     must not work them out (FE-02, AR-05). Solution: `viewFor` adds them for the viewing seat
+     only: each face-up hex its own amounts and the food-type tech mark, and the player's own
+     Learnings (what, gain, where from); with the domestication range (ST6.4, Q90) this raises
+     `PROTOCOL_VERSION` from 7 to 8 once, and later items of the phase keep 8. The saved format
+     does not change. Options: other tribes' Learnings too (reveals more than the screen
+     shows). Easy to undo: view fields only.
+  5. **The selected hex's picture (UI2.5) before the 3D art.** Until the tiles of phase 09, the
+     picture is the hex as the map draws it now, cut to its outline, with its large board;
+     phase 09 replaces it with its tile. A known gap of phase 08.
+  6. **The rules page (UI3.1).** The rulebook tool also writes the page into the client build,
+     served by the Worker's assets at `/rules/` (no Worker code); the game menu and the lobby
+     open it. The published rulebook page, made by the same tool, switches to the new icons and
+     font too, since D1 and D4 kept the originals only until the new ones existed, and is
+     published again. `tools/rulebook/` is protected, so its changes go under the phase's
+     approval. Options: a page rendered by the client (a second renderer of the rule files);
+     only a link to the published page (outside the site). Easy to undo.
+  7. **The card pictures in the Discoveries window (UI2.8, D2)** are the placeholders of
+     `docs/rulebook/art/`, served as static files and loaded only when the window opens; they
+     count toward `game-assets` (phase 09) and are replaced in phase 15.
+- **Where:** phase 08 (Progress items 1, 2, 3, 5, 6, 9), `harness/spec/screens.md` (UI2.2),
+  `src/shared/PROTOCOL_VERSION.ts`.
+
+## Q95. The font packages and the design tokens (phase 08, item 1)
+
+- **From:** the builder of phase 08 item 1 (2026-12-21), carrying out Q94.1.
+- **Questions and solutions:**
+  1. **Dependencies `@fontsource/alegreya-sc` 5.3.1 and `@fontsource/alegreya-sans` 5.3.1**
+     (both 2026-12-06, 15 days old, the newest releases; SIL Open Font License), pinned.
+     Purpose: the game's font (D4, Q94.1), served by the site itself. Only the Latin files of
+     the named weights are imported (Alegreya SC 500 and 700, Alegreya Sans 400, 500 and 700),
+     once, from `src/client/main.tsx`. Client bundle: the scripts and styles of the first screen
+     grow by under 1 KB to 98.7 KB gzipped of their 200 (`initial-download`); the font files are
+     separate assets (woff2, 23.7 to 30.9 KB each, 133 KB for all five) that a browser fetches
+     only for a face a page uses, after the text is already shown (`font-display: swap`), so
+     `size-limit` does not count them as scripts. Without them: the design's Google Fonts link
+     (a third party sees every visitor) or font files copied into the repository (no pinned
+     version).
+  2. **The design tokens follow the approved design (D12).** `designTokens.css` takes the
+     design's colours, the two-tone resource colours, the panel, paper and button colours, type
+     sizes, radii and shadows. Three existing values change to the design's: the player colours
+     (blue `#4f86c6`, red `#d0533f`, purple `#9a6bc9`, yellow `#e2c34a`), the event spots'
+     outline colours (Inhospitable `#ff7a55`, Easy going `#d6ec74`, Plenty `#ffc24a`) and the
+     panel background (the design's `rgba(28, 23, 18, 0.94)`). Option: keep the earlier values
+     beside the new ones. No spec rule names a colour. Easy to undo: one file.
+- **Where:** `package.json`, `src/client/main.tsx`, `src/client/styles/designTokens.css`; every
+  screen.
+
+## Q96. The icon set (phase 08, item 2)
+
+- **From:** the builder of phase 08 item 2 (2026-12-21), carrying out Q94.2.
+- **Questions and solutions:**
+  1. **Which icons, and from where.** 31 SVG files in `src/client/icons/`, each a 24×24 view
+     box of paths only: the pieces (Human, Warrior, Leader, Settlement), the counts (Food,
+     Health, Action, Influence, Strength), the seven resources, the eleven food and extra types,
+     the Experimenting working type (the other working types share the count and resource
+     icons; None has none) and the three event spots. The pieces, counts, resources and event
+     spots are the approved design's drawings; the food and extra types and Experimenting are
+     not in the design and are drawn new in its line style (berries, an apple, a leaf, a pea
+     pod, a mushroom, an acorn, a tuber, waves, a mountain, a goat's head, a wheat ear, a
+     mortar and pestle). The settlement tent gets the tab icon's crossed poles (D14) and its
+     door is cut out; the warrior's eye is cut out. Option: draw only the design's icons and
+     leave the types as text. Easy to undo: the drawings.
+  2. **Colour.** Every drawing is in one colour (`currentColor`), as in the design; the
+     `GameIcon` component colours a count or resource from its design token, light on the dark
+     panels (`own-light`) or dark on paper (`own-dark`), and every other icon takes the colour
+     around it (`current`). The files hold no colour, so the tokens stay the one place for them
+     (FE-08), and item 3.1 and the rules page colour them the same way. Option: colours written
+     into each file.
+- **Where:** `src/client/icons/`; the icon sheet shown with the phase's approval (Q94.2).
+
+## Q97. The viewing tribe's own part of the view (phase 08, item 5.1)
+
+- **From:** the builder of phase 08 item 5.1 (2026-12-21), carrying out Q94.4 and Q90's known
+  gap.
+- **Questions and solutions:**
+  1. **Where the viewer's own data goes.** The view gets one new field, `own`, built by
+     `viewFor` for the viewing seat only: `domesticationRange` (the sum of the tribe's
+     "domestication range" techs, the same code `domesticate` uses) and `hexes`, one entry for
+     every face-up hex, listed by place like the map's hexes: its own `effect` and
+     `hasFoodTypeTech`. The shared part built once for every seat stays as it was, so no hex
+     carries a stand-in value for "no viewer". Item 5.2 adds the Learnings to `own`. Option:
+     the two hex fields on every face-up hex (the shared part would need stand-in values).
+     Easy to undo: view fields only. `PROTOCOL_VERSION` is 8; the save format is unchanged.
+  2. **What the own amounts are.** What foraging the hex gives this tribe now, as the engine
+     works it out when it forages: the printed amounts with the Leader's and settlement's Food
+     bonus and the upgrades' higher costs (`forageEffectOf`), plus every tech forage bonus that
+     applies (`techForageGainsOf`), on the tribe's own Birth hex the Birth hex's amounts. Plenty's
+     choice is left out (it is chosen when foraging). Traditions and spirit guidance change no
+     forage amount in the rules so far, so they add nothing here. Item 3.1 shows in green the
+     amounts that differ from the printed ones in the player's favour. Option: only the tech
+     bonuses (the board would show a Food amount foraging does not give).
+  3. **The food-type tech mark** is set on a hex whose extra type is a food type (Berries,
+     Fruits, Leafy Greens, Legumes, Mushrooms, Nuts, Tubers) when the tribe holds a tech whose
+     forage bonus names that type ("Berries +1 Food"), whether or not its condition holds.
+  4. **The simulator's open-information check** (`tools/simulator/findViewProblems.ts`,
+     protected) builds the same `own` part from the state, so the invariant
+     `views-show-open-information` checks it after every simulated action, for every seat.
+     The leak check (`findLeaks`) is unchanged: the own amounts come from open information
+     (every tribe's cards are in the view), so they hide nothing.
+  5. **Cost.** The tribe's tech effects are read once per view, not once per hex
+     (`techForageGainsOf` takes them as an optional argument), and the hexes keep the shared
+     part's place order instead of being sorted again: read per hex, the harness run went past
+     its 9-minute limit; now the own part takes about as long to build as the shared part.
+- **Where:** `src/rules/ownViewOf.ts`, `ownForageEffectOf.ts`, `hasFoodTypeTech.ts`,
+  `domesticationBonusOf.ts`; `src/shared/OwnView.ts`, `OwnHexView.ts`, `PlayerView.ts`,
+  `SERVER_MESSAGE_SCHEMA.ts`, `PROTOCOL_VERSION.ts`; `src/client/DomesticationChoices.tsx`;
+  `tools/simulator/findViewProblems.ts`.
+
+## Q98. The viewing tribe's Learnings in the view (phase 08, item 5.2)
+
+- **From:** the builder of phase 08 item 5.2 (2026-12-21), carrying out Q94.4 for UI2.6's
+  Learnings.
+- **Questions and solutions:**
+  1. **Shape.** `own.learnings` holds three lists, the design's three groups: `foraging`,
+     `bonuses` (abilities and bonuses) and `lasting`. The engine gives data, not sentences; the
+     stats panel (item 4.3) words and groups the lines. Options: finished text lines from the
+     engine (wording would move into the rules); every tribe's Learnings (Q94.4 says no).
+     Easy to undo: view fields only; `PROTOCOL_VERSION` stays 8 (5.1 raised it in this phase).
+  2. **Foraging.** One line per kind of hex the techs name (its card wording: a forage type such
+     as "Skill" or "Experimenting", an extra or land type such as "Leafy Greens", "Settlement",
+     "Your home terrain", "Waterbody food hexes") and per "connected to" condition, with the
+     techs' gains summed and every tech listed once for each time it counts (a tech mastered
+     twice is listed twice). Lines with the same gain are not merged; the panel may join them.
+  3. **Abilities and bonuses.** Every other tech effect, one line per effect text as the card
+     says it (brackets resolved), with its techs; a text that holds two effects ("Scouting +1 hex
+     and +1 Food") names its tech once. Food limit, resource limit, holding places and "lower
+     upkeep level" go to the lasting gains instead.
+  4. **Lasting gains**, each with its source: every unlocked part (from the first discovered tech
+     that unlocks it, else the mastered age that unlocked it, else a tribe met); the home terrain
+     (the tradition Choose home terrain); the limits and the upkeep raised or lowered, one line
+     per source (techs, traditions with their adoption count, spirit guidances one by one, the
+     age reached, each domestication, the experience box 10's uses), in the order Food limit,
+     resource limit, Health limit, holding places, trade range, upkeep level; the traditions Free
+     exhaustion and Free recovery; and the domestications. The upkeep lines are the TB7.1 rows
+     that do not depend on units, settlements or Strength. Option: only the sums (the spec asks
+     where each line came from).
+  5. **Cost.** The tech effects are read once per view (`namedTechEffectsOf`), shared by the hex
+     amounts and the Learnings; the simulator's open-information check (protected) builds the
+     Learnings with the same function. A first version made the harness run about 10 seconds
+     longer and `npm run check` went over its 5 minutes; the Learnings are now built without
+     sorting or grouping passes, and the hex effects are summed more cheaply (also for the own
+     hex amounts), so the harness run is back to its earlier time (check 4.84 minutes).
+- **Where:** `src/rules/learningsOf.ts`, `foragingLearningsOf.ts`, `bonusLearningsOf.ts`,
+  `lastingLearningsOf.ts`, `changeLearningsOf.ts`, `unlockedLearningsOf.ts`, `hexMatchText.ts`,
+  `sumOfHexEffects.ts`, `ownViewOf.ts`; `src/shared/Learnings.ts`, `ForagingLearning.ts`,
+  `BonusLearning.ts`, `LastingLearning.ts`, `LearningSource.ts`, `LASTING_CHANGES.ts`,
+  `LEARNINGS_SCHEMA.ts`, `HEX_EFFECT_SCHEMA.ts`, `OwnView.ts`; `tools/simulator/findViewProblems.ts`.
+
+## Q99. The hex boards and pieces on the map (phase 08, item 3.1)
+
+- **From:** the builder of phase 08 item 3.1 (2026-12-21), carrying out UI2.2, D6, D11 and
+  Q94.3.
+- **Questions and solutions:**
+  1. **How the boards are drawn.** Each board is an SVG picture built from the view (item 2's
+     icon files, the design tokens' colours), turned into a texture on a plane that lies at the
+     front of its hex tilted 25 degrees (D6), so it moves with the map; the badges are sprites,
+     which always face the camera, so the icons stay upright. The board's numbers are drawn in
+     the system's sans-serif font, not Alegreya Sans: a picture made from SVG cannot load the
+     page's fonts. Options: drawing on a 2D canvas (could use the font, but every drawing call
+     changes the canvas's settings, which the immutable-data lint rule forbids in client code);
+     HTML boards laid over the canvas (would have to be moved by hand with the camera). Easy to
+     undo: the board's drawing only.
+  2. **The board's colours.** The top half is the occupying player's colour, paper when the hex
+     is empty; the bottom half a muted yellow (new token `--colour-board-yield`). The numbers are
+     dark, and the player's improved ones green on a green highlight, as in the approved design
+     (D12), not D6's green "+" and red "-": the design came later and UI2.2 reserves green for
+     improvements. The food-type border is the design's green (new token
+     `--colour-food-type-tech`). An amount the player's learnings bring to 0 shows "0" in green.
+  3. **The strong highlight.** The selected hex keeps its outline (now in the design's selection
+     colour); during the player's own turn, when the selected hex holds their own piece, its
+     board is also framed in that colour.
+  4. **A text alternative for the map.** The map is a picture (`role="img"`), so a visually
+     hidden list "Boards on the map" says, for every board, the hex, its food or extra type and
+     forage type, what foraging gives the player (improved amounts marked), the food-type tech,
+     the pieces with their colour and whether tapped, and whether it is selected. Screen readers
+     and browser tests read the boards there. Option: none (the boards could not be checked by
+     role and name, as UI2.2's coverage exception asks).
+  5. **Protected file: `eslint.config.js`.** The map folder's list of three.js properties that
+     `react/no-unknown-property` accepts gains `map`, `toneMapped` and `transparent`, the
+     material properties the boards, badges and the softer event outlines set. Without them a
+     material could only be given a picture by changing it after it is made, which the
+     immutable-data rule forbids. No rule is turned off.
+- **Where:** `src/client/map/` (`hexBoardsOf.ts`, `hexBoardSvg.ts`, `pieceBadgeSvg.ts`,
+  `HexBoardWithBadges.tsx`, `HexBoardPlane.tsx`, `PieceBadgeSprite.tsx`, `HexRing.tsx`,
+  `MapBoardList.tsx`, `useSvgTexture.ts`, `HexTile.tsx`, `EventSpotOutline.tsx`),
+  `src/client/styles/designTokens.css`, `eslint.config.js`, `harness/spec/screens.md` (UI2.2).
+
+## Q100. The map's camera (phase 08, item 3.2)
+
+- **From:** the builder of phase 08 item 3.2 (2026-12-21), carrying out UI2.2's zoom, whole
+  island and dragging.
+- **Questions and solutions:**
+  1. **How far the map zooms.** Each button press or wheel notch zooms by a quarter (×1.25 in,
+     ÷1.25 out), from 0.7 to 4 times the whole-island view; the wheel zooms around the point
+     under the pointer, the buttons around the map's middle. The design zooms from 0.7 to 2.2 in
+     steps of 0.3; 4 lets the hex boards (small on a hex with a piece) be read. Option: the
+     design's 2.2. Easy to undo: two numbers in `zoomCamera.ts` and `useMapCamera.ts`.
+  2. **When a drag is a drag.** A press that moves 4 px or more before it is let go moves the
+     map and chooses no hex; a shorter movement is a click. Option: any movement (a shaky click
+     would then choose nothing).
+  3. **Where the buttons are.** Bottom left of the map, one above the other, 44×44 px, as in the
+     design, in a group named "Map view". The map stays where the player left it across views;
+     "Show the whole island" brings it back.
+- **Where:** `src/client/map/` (`useMapCamera.ts`, `zoomCamera.ts`, `MapCameraControls.tsx`,
+  `FitScene.tsx`, `GameMap.tsx`).
+
+## Q101. The selected hex panel and the bottom bar (phase 08, item 4.2)
+
+- **From:** the builder of phase 08 item 4.2 (2026-12-22), carrying out UI2.5 and UI2.7 and
+  moving the existing action controls into them.
+- **Questions and solutions:**
+  1. **Which actions go where.** The selected hex panel (left column, below the tribes panel,
+     shown while one of the player's units is selected) holds the hex, its picture with the
+     large board, the "Hex board" rows it showed before, the pieces on the hex ("On this hex")
+     and every action taken from that hex, as before in one group: Forage the land, Hunt, Train,
+     Attack, Settlement, Domesticate, Exhaust and Recover, Create, Trade, with their give-up and
+     Plenty fields (`UnitActions`, unchanged). The bottom bar holds the selected unit ("Selected
+     ..."), Your units, Move to and Scout (or the scouting steps, or the player's waiting choice,
+     or the notice of another player's), Discoveries, Traditions and End turn. The design puts
+     Move, Scout, Attack, Create and Trade in the bottom bar; Attack, Create and Trade stay with
+     the hex's actions because they share its give-up and Plenty choices. Option: split them out
+     and lift those choices. Easy to undo: which component renders where in `GameBoard`.
+  2. **The bottom bar's height.** It stays 88 px (the design's); controls that do not fit (many
+     units, a waiting choice with many buttons) scroll inside the bar. Option: a taller bar
+     whenever a choice waits.
+  3. **Discoveries and Traditions until item 6.** Each button opens its part (the card row; the
+     traditions and spirit guidance) in the right panel, one at a time, with `aria-expanded`;
+     item 6 turns them into windows. The Discoveries button shows the holding places used as
+     "1/3", so its name is "Discoveries 1/3". The card row is now shown only while Discoveries is
+     open, so the browser tests' card helpers open it first (`e2e/openDiscoveries.ts`).
+  4. **Board and tribe actions.** Discover, Master, the abilities and the board actions
+     (Influence into craft, experience, clearing the marks) stay on the player's board in the
+     right panel, which item 4.3 turns into the stats panel and item 6 splits with the
+     Discoveries window.
+  5. **The hex's picture.** Until 09's tiles (Q94.5) it is the hex as the map draws it: a hexagon
+     in its land colour outlined in the selection colour, with item 3.1's board drawn large over
+     its front (`hexBoardSvg`), the board's text as the picture's accessible name.
+  6. **The right panel scrolls with nothing to focus (protected file).** With Traditions moved
+     to the bottom bar, the right panel can overflow with no control in it (another tribe's
+     board, the player's own board during their waiting choice or after the match), and axe's
+     `scrollable-region-focusable` fails: a keyboard user could not scroll it. The panel
+     (`<aside>` "Tribes and actions") takes `tabIndex={0}`, and `eslint.config.js` allows
+     `tabIndex` on `aside` in `src/client/` through `jsx-a11y/no-noninteractive-tabindex`'s own
+     `tags` option; nothing is turned off. Options: an always-present button in the panel; a
+     scroll container inside it (the rule refuses `tabIndex` on a `div` too). Easy to undo:
+     one entry in `eslint.config.js`.
+- **Where:** `src/client/` (`GameBoard.tsx`, `BottomBar.tsx`, `SelectedHexPanel.tsx`,
+  `SelectedHexPicture.tsx`, `HexUnitList.tsx`, `SelectedUnitSummary.tsx`, `UnitControls.tsx`,
+  `TraditionsWindow.tsx`, `GameScreen.module.css`), `e2e/openDiscoveries.ts`.
+
+## Q102. The stats panel and the Learnings (phase 08, item 4.3)
+
+- **From:** the builder of phase 08 item 4.3 (2026-12-22), carrying out UI2.6.
+- **Questions and solutions:**
+  1. **Which tribe the panel shows.** The right panel stays the board of the tribe chosen in the
+     tribes panel (the player's own by default; "Your board" or "<name>'s board"), laid out as
+     the design's stats panel: victory points and end points, Food and Health as meters against
+     their limits, the counts as tiles with their icons, every other row of the board as before,
+     the resources as seven icons in their colours with their numbers, the units as chips. The
+     Learnings show only on the player's own board: the view holds them for the viewing seat
+     only (Q98). Option: a panel for the own tribe only, other boards in a window (item 6 may
+     still do that). Easy to undo: `TribeBoard`, `BoardTracks`, `StatsPanel.module.css`.
+  2. **Every row kept.** Every row the board showed before stays in the "Tracks" list with the
+     same name and value and in the same order, so nothing a test reads changes; the design's
+     placement comes from a grid (victory points wide, tiles three to a row, meters and long
+     lines across). Option: the design's exact order (Age beside the victory points), which
+     would change the order the tests read.
+  3. **Learnings wording.** Three groups, Foraging, Abilities and bonuses, Lasting, each line a
+     name, the gain and, visible below it, where it came from ("From Walking Upright, Digging",
+     "Tradition Better storage, 2 times", "Spirit guidance 3", "Age 1", "Meeting another tribe",
+     "Experience box 10"); a domestication says "Domestication". The design shows the source
+     only as a tooltip; the spec asks that each line says it, so it is written out. Foraging
+     lines with the same gain and condition are joined ("Leafy Greens, Berries: +1 Food"), a
+     tech counted twice reads "(twice)". With nothing learned yet: "Nothing learned for good
+     yet." Easy to undo: `learningGroupsOf` and its helpers.
+  4. **Icon text.** The icons' inline markup is written without whitespace between its tags, so
+     an icon adds no text to the element it sits in (a test reading a row's text read the
+     icon's line breaks).
+- **Where:** `src/client/` (`TribeBoard.tsx`, `BoardTracks.tsx`, `TrackRow.ts`,
+  `tribeBoardRows.ts`, `TribeHoldings.tsx`, `LearningsList.tsx`, `learningGroupsOf.ts`,
+  `lastingLearningLine.ts`, `learningSourceText.ts`, `techListText.ts`, `LearningGroup.ts`,
+  `LearningLine.ts`, `StatsPanel.module.css`, `icons/gameIconMarkup.ts`,
+  `GameScreenStats.test.tsx`).
+
+## Q103. The Discoveries and Traditions windows and the game menu (phase 08, item 6)
+
+- **From:** the builder of phase 08 item 6 (2026-12-22), carrying out UI2.8, UI2.10 (the rules)
+  and Q94.7.
+- **Questions and solutions:**
+  1. **What a window is.** Discoveries, Traditions and the game menu are windows over the whole
+     game screen, as in the design: a dimmed layer, a titled box ("Discoveries", "Traditions",
+     "Game menu") with a Close button, closed also by Escape; while one is open, Tab keeps focus
+     inside it, and on closing focus goes back to the button that opened it (FE-06). One is open
+     at a time. The connection and pending notices and a rejection, which sit in the right panel,
+     show inside the open window instead, so a rejected action in a window is seen and dismissed
+     there. Option: windows that leave the rest of the screen usable (no dimmed layer), which the
+     design does not show. Easy to undo: `GameDialog`, `useDialogFocus`.
+  2. **What moves into Discoveries.** The card row with Take card and its give-up choice, the
+     player's own Cards held with their techs, Discover techs, Mastering, and Complete cards
+     leave the right panel for the Discoveries window. Another tribe's board keeps its Cards held
+     (with Steal card) and Complete cards, since stealing is chosen from that board. The
+     abilities and the board actions stay in the right panel (they are not about cards in the
+     spec's UI2.8). Option: the abilities in the window too. Easy to undo.
+  3. **The card pictures (Q94.7, D2).** Each tech in the Discoveries window shows its picture
+     from `docs/rulebook/art/c<card>.jpg` (three techs stacked in one file, as the rulebook page
+     reads them), named by the tech for screen readers. The client build takes the files from
+     that folder through Vite (`import.meta.glob`, `?url`) and emits them as static files with
+     hashed names; nothing is copied into the repository, the initial download carries only
+     their names, and a picture loads only when the window that shows it opens. Other tribes'
+     boards show no pictures. Option: copy the folder into `public/` (a second copy in git).
+     Easy to undo: `cardPictureUrl`, `CardPicture`.
+  4. **The game menu.** A "Menu" button at the right of the top bar (in the slot phase 10's time
+     shares) opens the "Game menu" window: a list holding one link, "Rules", to `/rules/` in a
+     new tab (item 9 makes the page). Phases 12 and 13 add the chat, the close vote and leaving
+     as more items of that list. The design also has a separate Rules link beside the menu; it is
+     left out, since UI2.10 puts the rules in the menu. Option: both. Easy to undo.
+- **Where:** `src/client/` (`GameDialog.tsx`, `GameDialog.module.css`, `useDialogFocus.ts`,
+  `DiscoveriesWindow.tsx`, `TraditionsWindow.tsx`, `GameMenu.tsx`, `OpenGameWindow.tsx`,
+  `useGameWindow.ts`, `GameMessages.tsx`, `CardPicture.tsx`, `cardPictureUrl.ts`,
+  `CardTechList.tsx`, `TribeBoard.tsx`, `TurnBar.tsx`), the client tests and `e2e/` helpers.
+
+## Q104. The lobby, the waiting room, the end-of-match notice and the too-small message (phase 08, item 7)
+
+- **From:** the builder of phase 08 item 7 (2026-12-22), carrying out UI3.1 (these screens in the
+  game's look) and UI1.2; the design (D12) draws only the game screen, so Claude designs these.
+- **Questions and solutions:**
+  1. **The look.** Every site screen is a panel of the game screen's kind (the translucent panel
+     colour, the window radius and shadow) on the dark ground with a soft light at the top; the
+     site's heading "Dawn of Man" carries the tent icon (D14) in Alegreya SC; titles in Alegreya
+     SC, small upper-case labels over the fields, the game's primary button colour for the main
+     action of each form (Create room, Join room, Accept), the game's plain button for links.
+     The shared styles are in `site.module.css`; nothing a screen does changes. Easy to undo.
+  2. **The lobby.** "Create a room" and "Join a room" are two cards side by side, each with one
+     line saying what it does (a new line for Join); "Playing as" has the Human icon. A "Rules"
+     link at the top right opens `/rules/` (item 9) in a new tab, as the game menu's link does.
+     Option: the link in the site's header for every screen. Easy to undo.
+  3. **The waiting room.** The room code is large in the heading colour inside a card with its
+     instruction; each player is a row with the Human icon and an "Accepted" chip in the improved
+     green. Easy to undo.
+  4. **The end-of-match notice.** Until 13's end-of-match screen (HI1, RM4.3), the notice "The
+     match is over" stays in the game screen's right panel, now first in it (above the board),
+     framed in the primary button colour with the Influence icon, so a player sees it without
+     scrolling. Option: a window over the screen, which would block the board the players may
+     still want to read. Easy to undo.
+  5. **The too-small message.** The same panel with the tent icon, the heading and the text
+     unchanged; still the page's only heading (UI1.2). Easy to undo.
+- **Where:** `src/client/` (`site.module.css`, `Lobby.tsx`, `Lobby.module.css`,
+  `CreateRoomForm.tsx`, `JoinRoomForm.tsx`, `WaitingRoom.tsx`, `WaitingRoom.module.css`,
+  `StartQuestion.tsx`, `SiteScreens.tsx`, `SiteScreens.module.css`, `App.tsx`,
+  `App.module.css`, `EndOfMatchNotice.tsx`, `EndOfMatchNotice.module.css`, `GameBoard.tsx`,
+  `RULES_PAGE_PATH.ts`, `GameMenu.tsx`), `SiteScreens.test.tsx`.
+
+## Q105. The rules page on the site (phase 08, item 9)
+
+- **From:** the builder of phase 08 item 9 (2026-12-22), carrying out Q94.6 and UI3.1 (the rules
+  page).
+- **Questions and solutions:**
+  1. **How the page reaches the site.** A Vite plugin (`tools/rulebook/rulesPagePlugin.ts`, used
+     by `vite.config.ts`) writes the rulebook page into `dist/client/rules/` at the end of every
+     client build, with the card pictures (`art/`) and the map design pictures (`design/`)
+     beside it, so `npm run build`, `npm run dev` and `npm run size` all serve it at `/rules/`
+     through the Worker's assets; no script of `check` changes and no Worker code is added. It is
+     the same page as the published rulebook, byte for byte. Options: a separate step in each
+     build script (three scripts, one of them a check step); a page rendered by the client.
+     Easy to undo.
+  2. **The icons.** The rulebook draws the unit and resource icons from item 2's SVG files as
+     CSS masks, each resource in its own colour from the design tokens (the dark tone on the
+     light page, the light tone in the dark theme; units in the text colour), instead of the
+     original PNGs. Easy to undo.
+  3. **The font.** Alegreya SC (500, 700) for the headings and Alegreya Sans (400, 400 italic,
+     500, 700) for the text, embedded from the pinned `@fontsource` packages, replace the
+     original display font and the Google Fonts link; the page loads nothing from other sites.
+     The headings are set at weight 500 (the original font had one weight). Font stacks come
+     from `designTokens.css`. The original icons (`tools/rulebook/page/icons/`) and font
+     (`tools/rulebook/page/font.ttf`) are deleted; nothing else used them. Easy to undo (git).
+  4. **The pictures twice in the deploy.** The card pictures are now served twice: hashed for
+     the Discoveries window (item 6) and under `/rules/art/` for the rules page (about 3.1 MB
+     more in the deploy, no budget measures it; the game screen still loads only its own copy).
+     Option: the rules page pointing at the hashed names (the page would then differ from the
+     published one). Easy to undo.
+  5. **The published rulebook** was republished with the new page (version 1797937402-c919);
+     `docs/rulebook/published.json` records it.
+- **Where:** `tools/rulebook/` (`readPageAssets.ts`, `readDesignTokens.ts`, `RULEBOOK_PATHS.ts`,
+  `renderPageHead.ts`, `page/style.css`, `writeRulesPageToSite.ts`, `rulesPagePlugin.ts`,
+  `buildRulebookPage.test.ts`), `vite.config.ts`, `e2e/rulesPage.spec.ts`,
+  `docs/rulebook/published.json`.
+
+## Q106. The browser tests on the new screen (phase 08, item 8)
+
+- **From:** the builder of phase 08 item 8 (2026-12-22), carrying out UI1.2's and UI1.4's
+  approved exceptions.
+- **Questions and solutions:**
+  1. **The rules page is a page too.** UI1.2 says every page shows only the larger-screen
+     message under 1280 pixels wide; the rules page at `/rules/` (item 9) is a static page and
+     showed the rulebook at any width. The site's copy now carries the same message as the app
+     (same heading and text, the threshold from `MIN_SCREEN_WIDTH`) and hides everything else
+     below 1280 pixels with a CSS media query (`tools/rulebook/withLargerScreenMessage.ts`,
+     used by `writeRulesPageToSite.ts`). The published rulebook is left as it is, so it stays
+     readable at any width in claude.ai; the site's copy is no longer byte for byte the
+     published page (Q105.1), it differs only by that message. Options: leave the rules page
+     out of UI1.2 (a spec change); the message in the published page too. Easy to undo.
+  2. **What counts as clickable** for UI1.4: links, buttons, form fields, `summary` and the
+     elements with a button, link, tab, checkbox, radio, menu item or option role that are shown;
+     a field inside a `label` is measured by its label, which is what the player clicks. The
+     hexes on the map are drawn in the canvas and are not measured (the canvas has no element
+     per hex); the panels name every hex action as a button, and those are measured. Measured at
+     1280×720 on the lobby, the waiting room with two players (its Accept button), and the game
+     screen with a unit selected and each window (Discoveries, Traditions, Game menu) open.
+     Easy to undo.
+  3. **Which pages UI1.2's test opens:** the lobby (`firstPage.spec.ts`, as before), the waiting
+     room, the game screen (the window narrowed to 1279 pixels and widened again, the screen
+     returning) and the rules page (`largerScreenMessage.spec.ts`). Easy to undo.
+  4. **The whole browser suite no longer fits one GitHub job.** The first push of the phase ran
+     the 36 browser tests (12 per screen size) on one worker and was cancelled at the job's
+     20-minute limit (run 51042739513; phase 07's whole suite took 15 minutes). The browser
+     tests now run as three jobs, one per screen size (`--project`), each with the same 20-minute
+     limit, and print one line per test (`--reporter=list`) so a cancelled job still shows how far
+     it got. Options: raise the job's limit (rejected: a limit raised to get green, WF-06); two
+     workers per job (FE-12: a 2-core runner overloads `workerd`). Costs about 3 more minutes
+     of GitHub Actions per push for the extra setups. Easy to undo.
+  5. **The map draws only when something changes.** At 2560×1440 on GitHub the first-path test
+     once waited three minutes to click a button (the second run with the split jobs); the map's
+     canvas redrew 60 times a second in each player's window, which on a runner without a
+     graphics card takes most of the CPU. The map's `Canvas` now uses `frameloop="demand"`: it
+     draws when the view, the selection, the camera, a picture or the window size changes,
+     which is every case in which it changes (nothing on it moves by itself). Locally the
+     first-path and forage tests at 2560×1440 went from 1.3 minutes to 44 seconds together.
+     Option: keep drawing every frame and give the tests more time (rejected, WF-06). Easy to
+     undo.
+- **Where:** `src/client/map/GameMap.tsx`, `.github/workflows/check.yml`, `tools/rulebook/withLargerScreenMessage.ts` (with its test),
+  `tools/rulebook/writeRulesPageToSite.ts`, `e2e/largerScreenMessage.spec.ts`,
+  `e2e/clickTargets.spec.ts`, `e2e/clickTargetsUnder24Pixels.ts`,
+  `e2e/expectOnlyLargerScreenMessage.ts`; `e2e/startMatch.ts` now uses `createRoom`, `joinRoom`
+  and `acceptMatch`, so a test can stop in the waiting room.
+
+## Q107. The game screen's size and the check's time (phase 08, item 10)
+
+- **From:** the builder of phase 08 item 10 (2026-12-22), adding the check of the budget
+  `game-screen-code` and bringing `npm run check` back under its 5 minutes.
+- **Questions and solutions:**
+  1. **What "loaded when a match opens" counts.** The game screen's panels, windows and store
+     are in the first download (the client is one bundle with the map split off), so
+     `game-screen-code` measures every script and style a match needs: the first download and
+     everything it loads lazily (the map with Three.js and React Three Fiber, and its styles),
+     gzipped; fonts and the card pictures are not scripts or styles (the pictures count toward
+     `game-assets`). Measured today: 357.2 KB of 600 (the first download alone 114.5 of 200).
+     Options: only the lazily loaded part (243 KB; it would leave the game screen's own panels
+     unmeasured); split the panels into their own lazy chunk (a client change nobody asked for).
+     Easy to undo.
+  2. **The check took 5.72 minutes on a quiet machine** (no browser tests, nothing on port
+     8787), of which the harness run took 216 s, 174 s of it the simulated matches played one
+     after another. The simulator now plays its matches on worker threads, one per processor
+     (`simulateInParallel`); every match, invariant, measurement and problem is the same as
+     before, and the server-CPU-per-action timings still run alone after the matches, so other
+     matches cannot slow them (TE-09). The harness run took 83 s afterwards. The worker loads
+     the TypeScript sources with Node's own type stripping and a resolve hook that adds `.ts`
+     to the sources' extensionless imports (`resolveExtensionlessImports`), so no new
+     dependency is needed. Options: fewer simulated matches (rejected: it takes out what the
+     check checks, WF-06); a higher limit (rejected, WF-06); a TypeScript loader package such as
+     `tsx` (a new dependency). Easy to undo.
+  3. **Screenshots through `checkScreen`.** The first-path test takes the lobby, waiting room
+     and game screen screenshots through `checkScreen`, which adds the no-horizontal-scrolling
+     check (FE-05, UI1.3) to its accessibility check, at all three sizes. Easy to undo.
+- **Where:** `.size-limit.js`, `tools/check/measureBundleSizes.ts` (was
+  `measureInitialDownload.ts`), `tools/check/checkTool.ts`, `tools/harness/createHarnessSetup.ts`,
+  `tools/harness/runProjectChecks.ts`, `tools/simulator/runSimulation.ts`,
+  `tools/simulator/simulateInParallel.ts`, `tools/simulator/simulationWorker.ts`,
+  `tools/simulator/resolveExtensionlessImports.ts`, `tools/simulator/SIMULATION_OPTIONS_SCHEMA.ts`,
+  `tools/simulator/matchesToEndOptions.ts` (was `playMatchesToEnd.ts`), `e2e/firstPath.spec.ts`.
+
+## Q108. The layout and the map after the phase review (phase 08, findings R2, R3, R10, R12, R13)
+
+- **From:** the fixer of phase 08's review findings, group A (2026-12-22).
+- **Questions and solutions:**
+  1. **The bottom bar cannot show every choice whole at 1280×720** (R2, UI1.3). A tribe can
+     have 6 units and a unit up to 6 places to move to, and at 1280 pixels the bar has room
+     for about 380 pixels of choices beside Discoveries, Traditions and End turn. The
+     "Selected" summary now stays at the bar's left and never scrolls; the choices (Your
+     units, Move to, Scout, the scouting steps, a waiting choice) are smaller buttons that
+     wrap into two rows, and only what does not fit in two rows scrolls inside the bar. Below
+     1920 pixels the bar's own buttons are narrower. UI1.3 says so (a `HARNESS:` commit):
+     the deviation is written into the spec. Options: Your units into the tribes panel and
+     Move to into the selected hex panel (the bar would no longer show the selected unit's
+     actions, UI2.7); a bar that grows taller (it would cover the panels and the camera
+     buttons). Differs from the design, whose bar holds one row of action buttons with their
+     costs. Easy to undo.
+  2. **The whole island fits the room between the panels** (R3, UI2.2). The map measures a
+     hidden element placed by the layout tokens (`.mapRoom`, the window minus the top bar,
+     the bottom bar, the tribes column and the stats panel, scaled like the panels), fits the
+     island to it and centres it there; the zoom buttons and the wheel zoom around that room.
+     Options: the panels' sizes repeated as numbers in the map's code (they would drift from
+     `designTokens.css`). Easy to undo.
+  3. **A keyboard player moves the map with four pan buttons** (R13, FE-06). "Pan up", "Pan
+     left", "Pan right" and "Pan down" (120 pixels a press) sit in the group "Map view" as a
+     pad around "Show the whole island", with "Zoom in" and "Zoom out" beside it. Options:
+     arrow keys while the map has focus (the map is a picture, `role="img"`, and would have to
+     become a focusable control). Differs from the design, which has only the three buttons.
+     Easy to undo.
+  4. **The stats panel fits at 1920×1080 at the start of a match** (R12, UI1.3). The track
+     tiles are 4 to a row (the design shows 3 count tiles), with less padding; the settlements,
+     lost settlements and domestications are one line each; the board actions are a grid:
+     Turn 1 Influence into craft and Clear the marks side by side (Clear the marks now comes
+     before the give-up choice), the give-up choice on one line and the experience boxes 4 to
+     a row as in the design (2 on the narrow panel below 1920 pixels). Every row, text and
+     control is kept. Later in a match the Learnings and the abilities grow, and the panel then
+     scrolls inside, as before. Options: the design's grid for the experience boxes alone (the
+     panel still scrolled by about 200 pixels). Easy to undo.
+  5. **A selected board whose food type the player has a tech for shows both borders** (R10,
+     UI2.2): the selection colour as the outer frame and the green food-type-tech border inside
+     it, as the design draws them. Easy to undo.
+- **Where:** `harness/spec/screens.md` (UI1.3), `src/client/GameScreen.module.css`,
+  `src/client/UnitControls.tsx`, `src/client/map/` (`GameMap.tsx`, `FitScene.tsx`,
+  `useMapRoom.ts`, `MapRoom.ts`, `useMapCamera.ts`, `MapCameraControl.ts`,
+  `MapCameraControls.tsx` and its styles, `hexBoardSvg.ts`), `src/client/StatsPanel.module.css`,
+  `src/client/TribeBoard.tsx`, `src/client/BoardActions.tsx`, `src/client/SettlementHoldings.tsx`.
+
+## Q109. Selection and the player's amounts after the phase review (phase 08, findings R4, R5, R9)
+
+- **From:** the fixer of phase 08's review findings, group B (2026-12-22).
+- **Questions and solutions:**
+  1. **The player selects their own settlement** (R4, UI2.2, UI2.7). A hex with one of the
+     player's own units or settlements is selected by a click on the map or by a button in the
+     bottom bar's new list "Your settlements" (shown once the tribe has a settlement), so a
+     keyboard player reaches it too. A selected settlement shows in the bar's "Selected"
+     summary ("village on Hex 12, Meadows", the stats panel's wording), is highlighted on the
+     map during the player's own turn, and opens the selected hex panel with its picture, board
+     and "On this hex". A settlement has no action of its own in the rules (building,
+     upgrading, rebuilding, Create and the city's foraging all go through a unit or happen at
+     the turn's end), so the panel shows no unit actions and the bar no Move to or Scout while a
+     settlement without a unit is selected; a hex with both a unit and a settlement selects the
+     unit. The summary with nothing selected now reads "Nothing" (was "No unit"). Options:
+     change UI2.2 and UI2.7 to units only (the spec and the design both name the settlement);
+     settlement buttons in the stats panel's Settlements line (another tribe's board shows
+     there too). Easy to undo.
+  2. **The hex boards' green numbers** (R9, UI2.2). The view's own amounts (Q97.2) are what
+     foraging gives the player now, the Leader's and settlements' Food bonus included, and the
+     view cannot tell a tech's gain from those bonuses without a new view field and a client
+     that knows which bonus is which. UI2.2 is changed to say what the board shows (a
+     `HARNESS:` commit): every number is what foraging gives the player now, with their techs,
+     their Leader's and settlements' Food bonus and their upgrades' higher costs, and a number
+     better than the printed one is green. Traditions and spirit guidance change no forage
+     amount in the rules so far (Q97.2). Options: a view field with the techs' gains alone
+     (green only for those; the board would then show a Food amount foraging does not give, or
+     the Leader's bonus in plain colour beside a tech's in green). Easy to undo.
+  3. **"Foraging gives" in the selected hex panel** (R5, UI2.5) shows the player's own amounts
+     from the view, the same numbers as the large board above it, not the printed effect. The
+     browser test `unitActions.spec.ts` reads this row to find a hex a new tribe can pay for;
+     with the player's own costs that reading is more exact, and the test means the same.
+- **Where:** `harness/spec/screens.md` (UI2.2), `src/client/chooseHex.ts`,
+  `useGameChoices.ts`, `isSelectableHex.ts`, `mySettlements.ts`, `settlementText.ts`,
+  `SettlementChoiceList.tsx`, `UnitControls.tsx`, `SelectedUnitSummary.tsx`,
+  `SelectedHexPanel.tsx`. Differences from the design kept: the bar's "Your settlements" list
+  (the design selects settlements on the map only); a selected settlement's panel and bar show
+  no actions (the design draws action buttons for the selected piece).
+
+## Q110. Browser tests of the map, the panels and the rules page (phase 08, findings R6, R7)
+
+- **From:** the fixer of phase 08's review findings, group C (2026-12-22).
+- **Questions and solutions:**
+  1. **The rules page's rule references were under 24×24 pixels** (R7, UI1.4). With the rules
+     page in the click-target test, 544 links failed, every one a rule number in running text
+     ("T2.1", 13 to 35 pixels wide, 16 high); the search field, the theme toggle and the section
+     links passed. The site's copy of the page now gets one more style rule
+     (`withRuleReferenceTargets.ts`, beside `withLargerScreenMessage.ts`): every link to a rule
+     outside the section bar is an inline block at least 24×24 pixels, so the line height does
+     not change and a short number gets a little room around it. The published rulebook
+     artifact is unchanged, as with the larger-screen message (Q106). Options: exempt links in
+     running text, as WCAG 2.5.8 does (a change to UI1.4, written into the spec first); the same
+     style in the rulebook itself (the artifact republished). Easy to undo.
+  2. **The rules page through `checkScreen`** (R7): the lobby's test of the Rules link scrolls
+     the opened page back to its top and checks it (no horizontal scrolling, axe, a screenshot
+     `rules-page` at each size in `harness/screens/rulesPage.spec.ts/`). Axe found nothing.
+  3. **The map and panels in a real browser** (R6, UI2.2, UI2.5, UI2.6): a new
+     `e2e/mapView.spec.ts` reads the Learnings region at a match's start ("Nothing learned for
+     good yet."; the match is random, and a discovered tech does not always add a Learning, so
+     a Learning's text stays with the jsdom tests), presses every button in "Map view" (Zoom in
+     twice, Zoom out, the four pan buttons, Show the whole island) and checks each changes the
+     map's picture and the last brings back the first picture exactly (the camera buttons masked
+     and the mouse moved off them, so a hover does not count as a change), then selects a unit
+     and checks that the selected hex picture's name holds the panel's name, food or extra type,
+     forage type and "Foraging gives" amounts, and that "Boards on the map" has the same line
+     for that hex followed by "selected".
+- **Where:** `e2e/mapView.spec.ts`, `e2e/rulesPage.spec.ts`, `e2e/clickTargets.spec.ts`,
+  `tools/rulebook/withRuleReferenceTargets.ts` (protected), `writeRulesPageToSite.ts`
+  (protected). No difference from the design for fixer D's list: the rules page has no
+  approved design.
+
+## Q111. The game screen's differences from the design, and the records (phase 08, findings R1, R8, R11)
+
+- **From:** the fixer of phase 08's review findings, group D (2026-12-22).
+- **Questions and solutions:**
+  1. **The differences from the approved design** (R1, UI2.1, FE-01, WF-03). `screens.md` now
+     lists them under UI2.1, in two groups: where the spec wins (the rules only in the game
+     menu, Q103.4; each Learning's source written out, Q102.3; the boards' numbers with the
+     Leader's and settlements' bonus, Q109.2; no action buttons for a selected settlement,
+     Q109.1; the stats panel showing a chosen tribe, Q102.1; the bar's two rows, Q108.1), and
+     the deviations kept on purpose, each written into the spec there: the hex's actions in the
+     selected hex panel (Q101.1) and the bar's "Your units" and "Your settlements" (Q109.1); the
+     zoom to 4 (Q100.1) and the pan buttons (Q108.3); the boards' system font (Q99.1); the
+     stats panel's row order, tiles 4 to a row and holdings as lines (Q102.2, Q108.4; Q108.4's
+     experience boxes and board actions in a grid now follow the design). UI2.6 now says the
+     panel may show another tribe the player chooses, without its Learnings (it said the own
+     tribe only). Five differences no earlier entry recorded are decided here and kept:
+     - The action buttons carry no cost line: the costs depend on the tribe's techs, upgrades
+       and the state, the client does not work out rules (FE-02), and the view carries no cost.
+       Option: a cost per action in the view (a protocol change). Easy to undo.
+     - The "Selected" summary is one line (piece, hex, tapped or new), without the design's
+       second line (the hex's food type and forage), which the selected hex panel shows beside
+       it. Easy to undo.
+     - The Traditions button carries no count: the design does not say what its "2" counts, and
+       UI2.7 names a count only for Discoveries. Option: the number of traditions adopted. Easy to
+       undo.
+     - The menu button reads "Menu" instead of the design's three-line icon, so it is named the
+       same for every player. Easy to undo.
+     - Each tribe's line in the tribes panel also counts its end points, as before the design,
+       since they decide the match at its end. Easy to undo.
+     No difference was fixed to the design instead.
+  2. **Q93's renumbering of `harness/required.yaml`** (R8, TE-04, WF-05). Commit d8eb73b
+     (2026-12-21) changed the protected file on master before this phase's branch: every entry
+     after phase 07 took its phase's new number, and the `screens` scenarios of the old phase 13
+     (new 08) were split by the phase that builds each screen (11, 13, 14). The owner asked for
+     the new order and numbers (Q93), but approved no list naming the file: phase 07's
+     approvals are of 2026-12-18, and `npm run protected` still lists it. It goes under this
+     phase's approval. No name left the list, and no entry of a done or running phase moved:
+     every entry moved was of a phase not started, and each scenario moved out of the game
+     screen's group now waits for the phase that builds its screen.
+  3. **The "has left" mark** (R11, UI2.4). The tribes panel shows no mark for a tribe that has
+     left: the view has no such field yet, and leaving (SV4) is phase 13. It is a known gap of
+     phase 08 and an exception in its Covers, and phase 13 builds it with the screen of a player
+     who left.
+- **Where:** `harness/spec/screens.md` (UI2.1, UI2.6), `docs/plan/phase-08-game-screen-and-icons.md`
+  (Covers, Known gaps, For the owner's approval), `docs/plan/phase-13-saved-games-and-leaving.md`
+  (Builds 5).

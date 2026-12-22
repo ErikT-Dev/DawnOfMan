@@ -1,5 +1,6 @@
 import type { EventCard } from "./EventCard";
 import type { HexView } from "./HexView";
+import type { OwnView } from "./OwnView";
 import type { Seat } from "./Seat";
 import type { Season } from "./Season";
 import type { TribeView } from "./TribeView";
@@ -23,4 +24,5 @@ export type PlayerView = {
   readonly winners: ReadonlyArray<Seat> | null;
   readonly gatheringOptions: ReadonlyArray<string>;
   readonly waitingChoice: WaitingChoice | null;
+  readonly own: OwnView;
 };

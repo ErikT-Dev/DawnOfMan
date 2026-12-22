@@ -5,11 +5,12 @@ import { describeFailure } from "./describeFailure.ts";
 import { fastestSlowestAction } from "./fastestSlowestAction.ts";
 import { MEASURED_INVARIANTS } from "./MEASURED_INVARIANTS.ts";
 import type { PlayedMatch } from "./PlayedMatch.ts";
-import { playMatchesToEnd } from "./playMatchesToEnd.ts";
+import { matchesToEndOptions } from "./matchesToEndOptions.ts";
 import { SIMULATED_STARTS } from "./SIMULATED_STARTS.ts";
 import { SIMULATION_COUNTS } from "./SIMULATION_COUNTS.ts";
 import type { SimulationOptions } from "./SimulationOptions.ts";
 import type { SimulationResults } from "./SimulationResults.ts";
+import { simulateInParallel } from "./simulateInParallel.ts";
 import { simulateMatch } from "./simulateMatch.ts";
 import { simulationReport } from "./simulationReport.ts";
 import { tallyShortfalls } from "./tallyShortfalls.ts";
@@ -24,27 +25,21 @@ function roundedUp(value: number): number {
   return Math.ceil(value * HUNDREDTHS) / HUNDREDTHS;
 }
 
-function play(options: SimulationOptions): PlayedMatch {
-  return { options, match: simulateMatch(options) };
-}
-
-function randomMatches(isPhaseEnd: boolean): ReadonlyArray<PlayedMatch> {
+function randomMatchOptions(isPhaseEnd: boolean): ReadonlyArray<SimulationOptions> {
   const perCount = isPhaseEnd
     ? SIMULATION_COUNTS.phaseEndMatchesPerPlayerCount
     : SIMULATION_COUNTS.matchesPerPlayerCount;
   return PLAYER_COUNTS.flatMap((players, countIndex) =>
-    [...Array(perCount).keys()].map((index) =>
-      play({
-        seed: countIndex * perCount + index + 1,
-        players,
-        start: SIMULATED_STARTS[index % SIMULATED_STARTS.length] ?? "dealt",
-        maxSteps: SIMULATION_COUNTS.stepsPerMatch,
-        maxRounds: Number.POSITIVE_INFINITY,
-        acceptedActions: Number.POSITIVE_INFINITY,
-        hostileShare: SIMULATION_COUNTS.hostileShare,
-        shouldCheckInvariants: true,
-      }),
-    ),
+    [...Array(perCount).keys()].map((index) => ({
+      seed: countIndex * perCount + index + 1,
+      players,
+      start: SIMULATED_STARTS[index % SIMULATED_STARTS.length] ?? "dealt",
+      maxSteps: SIMULATION_COUNTS.stepsPerMatch,
+      maxRounds: Number.POSITIVE_INFINITY,
+      acceptedActions: Number.POSITIVE_INFINITY,
+      hostileShare: SIMULATION_COUNTS.hostileShare,
+      shouldCheckInvariants: true,
+    })),
   );
 }
 
@@ -119,11 +114,19 @@ function sessionShortfall(session: PlayedMatch): ReadonlyArray<string> {
     : [];
 }
 
-export function runSimulation(isPhaseEnd: boolean): SimulationResults {
-  const session = play(sessionOptions(true));
-  const matches = randomMatches(isPhaseEnd);
+export async function runSimulation(isPhaseEnd: boolean): Promise<SimulationResults> {
   const roundLimit = roundLimitOfMatchEnds();
-  const toEnd = playMatchesToEnd(isPhaseEnd, roundLimit);
+  const toEndOptions = matchesToEndOptions(isPhaseEnd, roundLimit);
+  const [session, ...others] = await simulateInParallel([
+    sessionOptions(true),
+    ...toEndOptions,
+    ...randomMatchOptions(isPhaseEnd),
+  ]);
+  if (session === undefined) {
+    throw new Error("the simulation played no session");
+  }
+  const toEnd = others.slice(0, toEndOptions.length);
+  const matches = others.slice(toEndOptions.length);
   const played = [...matches, ...toEnd, session];
   const timings = Array.from(
     { length: SIMULATION_COUNTS.timingRepeats },
