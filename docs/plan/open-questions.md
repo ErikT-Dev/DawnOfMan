@@ -4095,3 +4095,429 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `harness/spec/screens.md` (UI2.1, UI2.6), `docs/plan/phase-08-game-screen-and-icons.md`
   (Covers, Known gaps, For the owner's approval), `docs/plan/phase-13-saved-games-and-leaving.md`
   (Builds 5).
+
+## Q112. Phase 09's open points: the art pipeline, the models in the client, and the domestication's hex
+
+- **From:** the starter of phase 09 (2026-12-22), reading the phase file, D3 and D6 to D9,
+  UI2.1, UI2.2, ST6, `docs/stack.md` "Art pipeline" and the client's map code.
+- **Questions and solutions:**
+  1. **Where a domestication stands** (D9, ST6.1, UI2.2; **hard to undo**). D9 draws a pen with
+     animals and a field of grain on the map, but the engine keeps only which domestications a
+     tribe has (`Tribe.domesticated`), not their hex, so the client cannot place them. Solution:
+     the engine records the hex the domestication was made on (the intent's `at`), the tribe view
+     carries it (`domesticated` becomes a list of kind and hex), and the map shows the tribe's
+     pen or field on that hex, in the tribe's colour; the hex's board then counts as occupied
+     (small, at the front edge, D6). The spec gets it first: ST6.1 says the domestication stays
+     on the hex it was made on, UI2.2 says the map shows it there. A domestication's hex is shown
+     to every player, like settlements and units (`tribeViewOf` filters neither). Options: show
+     the pen and field only in the panels (D9 not built on the map); place them beside the
+     tribe's first settlement (a place the rules do not give). Hard to undo: the saved state
+     changes (`SAVE_SCHEMA_VERSION` 6 to 7, so unfinished matches saved before the deploy close
+     on load, AR-09, allowed before version 1) and the view changes (`PROTOCOL_VERSION` 8 to 9,
+     AR-10).
+  2. **Model files.** The Blender scripts export the models as `.glb` into `public/models/`, a
+     few files grouped by kind (tiles, units, settlements), and the `.glb` files are committed:
+     GitHub's check and the deploy do not run Blender. The scripts can rebuild every file from
+     the repository. Option: build them in CI (Blender on every runner, minutes per run). Easy to
+     undo.
+  3. **Tribe colours.** Each piece is modelled once, with its tribe-coloured parts on a material
+     named `tribe`; the client sets that material's colour from `playerColourToken` (the design
+     tokens), so the colours stay in one place and the download holds one model per piece, not
+     four. Option: one exported model per colour. Easy to undo.
+  4. **Checking the models** (`docs/stack.md` "Tooling"). The Khronos glTF Validator, the npm
+     package `gltf-validator` as a pinned dev dependency (at least 14 days old, not in the client
+     bundle), runs over every `.glb` in `public/models/` in a new step of `npm run check`
+     (protected change to the `check` script, WF-04, WF-20). Option: run it only in the Blender
+     scripts (a model edited by hand would go unchecked). Easy to undo.
+  5. **Loading.** The client loads the `.glb` files with Three.js's own `GLTFLoader`
+     (`three/examples/jsm`), with no new library (drei would be a dependency, WF-09), and without
+     Draco or meshopt compression, which would need a decoder; compression is added only if the
+     `game-assets` budget needs it. Easy to undo.
+  6. **Measuring `game-assets`.** A project check in `tools/harness/` (protected, WF-04) sums the
+     files the game screen loads (the `.glb` files, textures and icons, as the budget names them) from the built
+     client and reports the `game-assets` measurement in megabytes. Easy to undo.
+  7. **Variants.** Three variants of each land type, two of the Sea, one face-down tile. A hex's
+     variant is picked by a stable hash of its key, so every player and every visit sees the same
+     island. Easy to undo.
+  8. **The coast** (D7). A land tile gets a sandy shore and shallow water along each edge that
+     faces a face-up Sea hex or the outside of the island, as separate edge pieces laid by the
+     client; an edge facing a face-down hex has none, since the player does not know what lies
+     there (nothing hidden is drawn, MP-02). Easy to undo.
+  9. **The ring of sea.** Two rings of Sea tiles around the island are scenery: not hexes of the
+     map, not clickable, outside the boards list; "Show the whole island" still frames the
+     island. Easy to undo.
+  10. **Water animation and reduced motion** (FE-06). The Sea and the shallow water move gently;
+      the map keeps its `frameloop="demand"` and asks for frames at most 30 times a second while
+      water shows, and draws no animation frames under `prefers-reduced-motion: reduce` or while
+      the page is hidden. Browser screenshots are taken with reduced motion, so they stay the
+      same from run to run. Easy to undo.
+  11. **Boards stay readable** (D6, UI2.2). The hex boards and badges are drawn after the models
+      and over them, so no tree, peak or figure hides a board; the models leave the board's
+      place at the front of the tile low. Easy to undo.
+  12. **Previews.** Each model's preview render goes to `harness/screens/models/`, the report's
+      folder (a generated path), with the island screenshots at whole-map and close zoom at the
+      three sizes from the browser tests. Easy to undo.
+- **Where:** `docs/plan/phase-09-3d-art.md` (For the owner's approval, Progress items 1 to 6);
+  the spec text of point 1 in `harness/spec/settlements.md` (ST6.1) and `harness/spec/screens.md`
+  (UI2.2), written by item 4.1.
+
+## Q113. The Blender pipeline, the model check and the `game-assets` measure (phase 09, item 1.1)
+
+- **From:** building phase 09, Progress item 1.1 (2026-12-22).
+- **Questions and solutions:**
+  1. **Dependency.** Dev dependency `gltf-validator` 2.0.0-dev.3.10 (2024-10-22, the newest
+     release and the only 2.x line; the Khronos glTF Validator, no dependencies of its own,
+     383 KB unpacked), pinned. 0 KB in the client bundle. Purpose: `npm run models`
+     (`tools/check/validateModelsTool.ts`) checks every `.glb` in `public/models/` and fails on
+     any error or warning (Q112.4). The package ships no types: `tools/check/gltf-validator.d.ts`
+     declares the one function used, its report typed `unknown` and narrowed. Without it: models
+     are checked only by Blender's exporter and by loading them in the browser tests.
+  2. **Where the check runs.** `models` runs in `check` right after `secrets`, named as
+     `npm run models` (WF-20). Protected: the `check` script and the new files in
+     `tools/check/`.
+  3. **How `game-assets` is measured** (Q112.6, refined). `tools/harness/measureGameAssets.ts`
+     sums every file under `public/models/` in megabytes (1 MB = 1,000,000 bytes) in the
+     harness's project checks. Vite copies `public/` into the build unchanged, so the bytes are
+     the build's, and the measure does not depend on the check building the client before the
+     harness runs (it builds only at `size`, after it). Counted: the models and any texture
+     beside them. Not counted: the game's icons, which are drawn in the code (the
+     `game-screen-code` budget), and the discovery card pictures, placeholders (D2) loaded only
+     when a card is shown. Options: measure `dist/client/models/` after a build; add the card
+     pictures (3.1 MB today). Easy to undo.
+  4. **One painted material per model.** The pipeline joins each model into one mesh named after
+     it (`meadows-1`) and turns every material's colour into a vertex colour (`COLOR_0`) on one
+     material named `palette`; only the `tribe` material stays separate (Q112.3). A tile is then
+     one draw call (two with tribe parts), which keeps 84 tiles cheap to draw. Option: one
+     material per colour (about ten draw calls a tile). Easy to undo.
+  5. **No normals in the files.** The models are flat-shaded low-poly, so they are exported
+     without normals or texture coordinates; glTF then asks for flat normals, which Three.js's
+     `GLTFLoader` gives (`flatShading`). The Meadows tile is 50 KB with this. Option: export
+     normals (about twice the size). Easy to undo.
+  6. **Tile height.** The tiles are exported with the ground at the client's `TILE_TOP` (0.1),
+     the sides going down to -0.12, so the boards and badges keep their heights; the Blender
+     design's tile top (`TOP` = 0.22) is moved down on export. Easy to undo.
+  7. **Same file from the same scripts.** Each model's random numbers are seeded by its name, so
+     rebuilding gives byte-identical `.glb` files and a rebuild of one group changes no other.
+- **Where:** `art/blender/build.py`, `pipeline.py`, `tile_models.py`, `README.md`;
+  `public/models/tiles.glb`; `harness/screens/models/`; `package.json` (`models`, `check`),
+  `package-lock.json`; `tools/check/`; `tools/harness/measureGameAssets.ts`,
+  `runProjectChecks.ts`.
+
+## Q114. The models in the client (phase 09, item 1.2)
+
+- **From:** building phase 09, Progress item 1.2 (2026-12-22).
+- **Questions and solutions:**
+  1. **Light and colour as in the previews.** The map draws without tone mapping (the Canvas's
+     `flat`), as the previews' "Standard" view transform does, with an ambient light in the
+     previews' world colour at 0.85 × π and a sun in their sun colour at strength 4.2 from their
+     sun's direction. Blender's world is a radiance and its sun an irradiance, and Three.js
+     divides both by π, so only the ambient light is multiplied by π. The two colours are new
+     design tokens, `--colour-map-sky` and `--colour-map-sun` (FE-08). Measured: the Meadows
+     tile's ground is about the same colour on the map as in its preview. No shadows (the
+     previews have the sun's): option for item 5 if the tiles look flat. The cylinders still
+     standing in for missing models look darker under the new light. Easy to undo.
+  2. **Boards over the models** (Q112.11). The boards and badges are drawn without depth test,
+     boards in render order 1, badges 2, after every model, so no model hides them. Easy to
+     undo.
+  3. **Loading and sharing.** The map loads every file in `MODEL_FILES` once with `GLTFLoader`
+     when it opens; every hex draws the same geometry and material (no copies, not disposed
+     when a hex leaves), one draw call per tile, so instancing is not needed yet. Until the
+     files arrive, or if they fail to load, and for any land type without a model, the hex keeps
+     its cylinder. Option: suspend the map until the models arrive. Easy to undo.
+  4. **Which model a hex shows.** For now a face-up hex shows `<land>-1` (`meadows-1`); item 2.1
+     picks the variant by a hash of the hex (Q112.7), item 2.2 adds the face-down tile.
+  5. **Tribe colour.** A model part on the `tribe` material gets a copy of that material in the
+     tribe's colour (`tribeColouredModel`), made once per model and colour; the shared model
+     stays as loaded. No model uses it yet (units and settlements, items 3 and 4.2).
+  6. **Lint.** The Three.js properties the map now sets (`depthTest`, `dispose`, `geometry`,
+     `material`, `renderOrder`) are added to the map's `react/no-unknown-property` list in
+     `eslint.config.js` (protected, WF-04). Option: set them in effects instead of in JSX.
+- **Where:** `src/client/map/` (`GameMap.tsx`, `MapLights.tsx`, `useMapModels.ts`,
+  `mapModelsOf.ts`, `ModelMeshes.tsx`, `TileShape.tsx`, `tileModelNameOf.ts`,
+  `tribeColouredModel.ts`, `HexBoardPlane.tsx`, `PieceBadgeSprite.tsx`),
+  `src/client/styles/designTokens.css`, `eslint.config.js`.
+
+## Q115. The land tiles and their variants (phase 09, item 2.1)
+
+- **From:** the builder of item 2.1 (2026-12-22), building the land tiles from the design scripts.
+- **Questions and solutions:**
+  1. **The design's size, scaled down.** The approved design (`terrains.jpg`, `island.jpg`) draws
+     each tile 1.9 times the client's hex with props of their own size. The tiles are built by
+     the design's own functions at that size (`build.py` now loads `island_base.py`,
+     `units_lib.py`, `terrain_lib.py` and `terrain_new.py`; `island_base.py` finds `base.py`
+     through `ART_DIR` when the pipeline loads it) and the whole model is scaled by 1/1.9, so a
+     tile looks as in the design. The tile's sides are therefore thinner than in 1.1: the ground
+     stays at y = 0.1, the sides reach down to y = -0.016 (was -0.12). `meadows-1` changes with
+     them. Option: draw the props anew at the client's size (thicker sides, more props per tile
+     than the design). Easy to undo.
+  2. **The board's place.** On a land with a board, the props stay out of the rectangle of the
+     large board (about |x| < 0.5 and from the front edge to y = 0.05 in the client's units),
+     where the board covers them anyway; Mountain Belt and Sea have no board and no clear
+     place. Easy to undo.
+  3. **Variants** (Q112.7). A variant is the same land drawn from other random numbers (each
+     model's are seeded by its name); the second variant of each land is also mirrored left to
+     right, the Mountain Belt's are turned by 0, 120 and 240 degrees, and the second Sea is turned
+     by 180 degrees. The client picks the variant by a stable integer hash of the hex's `q,r`
+     key (`tileModelNameOf`), so every player sees the same island. Easy to undo.
+  4. **Size.** The 29 tile models are 2.3 MB (`tiles.glb`), about 900 (Sea) to 5,700 (Jungle) triangles each,
+     within the 8 MB of `game-assets` with room for the units and settlements; no compression.
+     Option: fewer props per tile. Easy to undo.
+- **Where:** `art/blender/tile_models.py`, `build.py`, `pipeline.py`, `island_base.py`,
+  `public/models/tiles.glb`, `harness/screens/models/`, `src/client/map/tileModelNameOf.ts`.
+
+## Q116. The coast, the ring of sea and the face-down tile (phase 09, item 2.2)
+
+- **From:** the builder of item 2.2 (2026-12-22).
+- **Questions and solutions:**
+  1. **The coast as edge pieces** (Q112.8). One model, `coast-1` to `coast-3` (three variants
+     from other random numbers), built for the edge facing +x and turned by the client to each
+     edge of a land hex that faces a face-up Sea hex or the outside of the island: a band of dry
+     and wet sand on the land tile's edge (about 0.17 of the hex's radius deep, with a wavy inner
+     border), a beach sloping from the tile's top down over the gap to the water, and shallow
+     water reaching about 0.22 into the sea hex beyond. The piece is cut along the lines from the
+     land hex's centre through its corners, so the pieces of two coastal edges of one hex meet
+     without a seam; where two land hexes share a sea hex's corner, their shallow water overlaps
+     there in the same colour and height. A piece's variant is picked by the hex's stable hash
+     plus the edge's number. Colours are the design's (`island.py`: sand, wet sand, shallow).
+     Options: the shore baked into each land tile (64 edge combinations per variant); shallow
+     water drawn on the Sea tiles (no shallow on the scenery ring). Easy to undo.
+  2. **The ring of sea** (Q112.9). The hexes one and two steps outside the island's 84 hexes are
+     drawn as `sea-1` or `sea-2` by the same hash as a Sea hex. They have no click handler (a
+     click on them chooses nothing), are not in "Boards on the map", and are drawn only once the
+     models have loaded (no cylinder stands in for them). "Show the whole island" still frames
+     the island's hexes only, so the ring runs out under the panels and off the canvas. Easy to
+     undo.
+  3. **The face-down tile.** `face-down` is a plain tile back in the colour of
+     `--colour-hex-face-down` (#6b5a44) with a raised, lighter inset hexagon, its top at the
+     client's tile top, sides like the land tiles'; it replaces the face-down cylinder. Easy to
+     undo.
+  4. **Draw calls.** The ring adds about 70 meshes and the coast one per coastal edge (about 50),
+     each a shared geometry and material, so the map draws about 200 meshes; no instancing yet.
+     Option: instanced meshes if item 5 finds the frame time too long. Easy to undo.
+  5. **Size.** The four new models add 12 KB: `tiles.glb` is 2.40 MB of the 8 MB `game-assets`.
+  6. **No behaviour change:** `GameMap`'s settlement and unit markers moved into `MapPieces`, to
+     keep `GameMap` within the 60-line function limit.
+- **Where:** `art/blender/tile_models.py`, `README.md`; `public/models/tiles.glb`;
+  `harness/screens/models/` (`coast-1` to `coast-3`, `face-down`); `src/client/map/`
+  (`coastPiecesOf.ts`, `scenerySeaOf.ts`, `MapScenery.tsx`, `MapPieces.tsx`, `tileModelNameOf.ts`,
+  `seaModelNameOf.ts`, `stableHashOf.ts`, `variantNameOf.ts`, `GameMap.tsx`).
+
+## Q117. The unit models (phase 09, item 3)
+
+- **From:** the builder of item 3 (2026-12-22).
+- **Questions and solutions:**
+  1. **Size on the map.** Six models, `human`, `warrior`, `leader` and each with `-tapped` (the
+     figures seated on stones), built by the design's own `piece` (`units_lib.py`), scaled by
+     1.6/1.9: 1.6 times the design's size beside the tile. At the design's size (1/1.9, as the
+     tiles) a Human stood about 12 px tall at whole-map zoom at 1920×1080 and hid among the
+     Jungle's and Forest's props. Options: the design's size; a clearing in every tile. Easy to
+     undo (one number in `unit_models.py`).
+  2. **The tribe colour.** The tunics, the Leader's feathers, his spear's ties and his cape are
+     on the `tribe` material. The design drew the cape in a darker shade of the tribe colour; on
+     the map it is the tribe colour itself. Option: a second, darker tribe material the client
+     colours too. Easy to undo.
+  3. **Where a unit stands.** Alone on its hex, a unit stands just behind the hex's centre
+     (0.05 back), above the small board on screen; on a hex with a settlement it stands at the
+     back left (0.42 left, 0.1 back), leaving the right for the settlement's model (item 4.2,
+     which also adds the pen and field). Until the models load, a small cone in the tribe colour
+     stands in. Easy to undo.
+  4. **The pipeline kept no tribe part.** Blender 5.3 resets the faces' material numbers when a
+     mesh's materials are cleared, so `pipeline.py` now sets them after; the tiles have no tribe
+     part and are unchanged.
+  5. **Size.** `units.glb` is 0.18 MB: `game-assets` is 2.58 MB of 8 MB.
+- **Where:** `art/blender/unit_models.py`, `build.py`, `pipeline.py`, `README.md`;
+  `public/models/units.glb`; `harness/screens/models/` (`human`, `warrior`, `leader` and their
+  `-tapped`); `src/client/map/` (`UnitMarker.tsx`, `MapPieces.tsx`, `unitModelNameOf.ts`,
+  `unitStandingPlaceOf.ts`, `TILE_TOP.ts`, `MODEL_FILES.ts`, `GameMap.tsx`, `HexTile.tsx`).
+
+## Q118. The domestication's hex in the spec, the harness and the engine (phase 09, item 4.1)
+
+- **From:** the builder of item 4.1 (2026-12-22), carrying out Q112.1 (**hard to undo**).
+- **Questions and solutions:**
+  1. **The spec.** ST6.1 says a domestication stays on the hex it was made on, as the tribe's pen
+     of animals or field of grain; UI2.2 says the map shows it there in the tribe's colour and
+     its board counts as holding the tribe's piece; V1.2 lists domestications among what every
+     player sees. No rule about what a domestication does to its hex beyond that: it blocks
+     nothing and moves nothing. Easy to undo (text only).
+  2. **The scenario format.** A tribe's `domesticated` in `given`, `then` and `view` becomes a
+     list of `{ kind, at }`, like `settlements`, instead of a list of kinds; the eight scenarios
+     that name it now give the hex (animals on the Herds hex `2,0`, grains on the Grains hex
+     `1,0` of their map). A new scenario, "Every player sees the hex a domestication was made
+     on", checks both players' views (ST6.1, V1.2), required from phase 09 (protected
+     `harness/required.yaml`). Option: a separate `domesticated_at` field beside the kinds (two
+     fields that must agree). Easy to undo.
+  3. **The harness tools** (protected, `tools/harness/`): the given tribe's schema reads the new
+     list (`GIVEN_MATCH_SCHEMA.ts`). Easy to undo.
+  4. **The map's boards** (UI2.2). A hex with only a domestication has its board coloured and
+     small as for the tribe's piece, with no badge (no domestication icon exists) and no
+     selection highlight; "Boards on the map" names it ("red pen of animals", "blue field of
+     grain"). The stats panel's Domesticated list still names the kinds. Easy to undo.
+  5. **Engine and versions.** `DomesticatedHex` (`kind`, `at`) in `src/shared/`; the protocol is
+     9 and the save version 7, as Q112.1 says (**hard to undo**).
+- **Where:** `harness/spec/settlements.md`, `screens.md`, `visibility.md`; `harness/HARNESS.md`,
+  `harness/scenario-format.yaml`, `harness/scenarios/settlements.yaml`, `scoring.yaml`,
+  `harness/required.yaml`; `tools/harness/GIVEN_MATCH_SCHEMA.ts`; `src/shared/DomesticatedHex.ts`,
+  `TribeView.ts`, `TRIBE_VIEW_ENTRIES.ts`, `PROTOCOL_VERSION.ts`; `src/rules/domesticate.ts` and
+  its users; `src/server/SAVE_SCHEMA_VERSION.ts`; `src/client/domesticationOnHex.ts`,
+  `map/hexBoardsOf.ts`, `map/hexBoardText.ts`.
+
+## Q119. The settlement and domestication models (phase 09, item 4.2)
+
+- **From:** the builder of item 4.2 (2026-12-22).
+- **Questions and solutions:**
+  1. **Layout and size.** The design's camp, village and city spread over the whole back of the
+     hex, with the tribe's unit in front, and the pen and field over most of it. On the map a unit
+     on a settlement's hex stands at the left (Q117.3), so each model is laid out anew from the
+     design's own parts (tents, huts, longhouse, fire, drying rack, palisade, stone wall,
+     standing stones, totem, pennants, animals, fence, rows of grain) to fit half a hex, and
+     drawn 1.7 times the design's size so a camp still reads at whole-map zoom among the tiles'
+     props. The camp keeps two tents, a fire, a drying rack and a pennant; the village five huts,
+     a totem and a palisade, with a pennant; the city a longhouse, four huts (the design has
+     six), two standing stones, a stone wall and two pennants; the pen three animals (the design
+     has four). The parts moved from the design's `settlements.py` into `settlements_lib.py`,
+     which `settlements.py` now loads, so the design and the game share them. Options: the
+     design's layouts at the design's size, with the unit in front of them (the settlement would
+     cover the hex's back and centre). Easy to undo (one number and five layouts in
+     `settlement_models.py`).
+  2. **Where the pieces stand.** A settlement or domestication alone on its hex stands in the
+     middle, a little behind the centre; beside a unit it stands on the right half and the unit
+     on the left. A settlement and a domestication on one hex (a domestication's Herds or Grains
+     hex can also be settled) take the right and left halves, and a unit there stands in front of
+     them, behind the small board. Two tribes' domestications on one hex would stand in the same
+     place. Option: one fixed place per piece whatever else stands there. Easy to undo.
+  3. **The tribe colour.** The pennants, the tents' bands, the totem's bands and the longhouse's
+     ridge are on the `tribe` material, as the units' tunics (Q112.3).
+  4. **Size.** `settlements.glb` is 0.24 MB: `game-assets` is about 2.82 MB of 8 MB.
+- **Where:** `art/blender/settlement_models.py`, `settlements_lib.py`, `settlements.py`,
+  `build.py`, `README.md`; `public/models/settlements.glb`; `harness/screens/models/`
+  (`settlement`, `village`, `city`, `pen`, `field`); `src/client/map/` (`PieceMarker.tsx`,
+  `MapPieces.tsx`, `piecePlaceOf.ts`, `HexPiece.ts`, `DOMESTICATION_MODEL_NAMES.ts`,
+  `MODEL_FILES.ts`).
+
+## Q120. The moving water, the pieces over the trees and readable boards (phase 09, item 5)
+
+- **From:** the builder of item 5 (2026-12-22), carrying out Q112.10 and Q112.11 and the three
+  points the builder of item 4.2 left open.
+- **Questions and solutions:**
+  1. **How the water moves.** The Sea tiles (the island's and the ring's) and the coast's shallow
+     water rise and fall in slow waves: a copy of their material moves the blue vertices (blue
+     above red in the vertex colour) by a wave of the map position and the time, so neighbouring
+     tiles move together. The Sea moves only down, by at most 0.004, and not at its rim, so its
+     slab and the shallow water above it (y = 0.058) never meet it; the shallow water moves only
+     up, by at most 0.004, so the waterline creeps up and down the beach. Options: a moving
+     colour shimmer only; whole Sea tiles bobbing (seams at their edges). Easy to undo
+     (`MOVING_WATER_SHADER.ts`, `MovingWaterMaterial.ts`).
+  2. **When frames are drawn.** The map keeps `frameloop="demand"`; `WaterClock` asks for a frame
+     at most 30 times a second from the browser's animation frames, none while the page is hidden
+     and none at all under `prefers-reduced-motion: reduce` (the water then stands still at its
+     first wave). Frames are asked for whenever the map is shown, not only while water is on
+     screen: the ring of sea is in view at every zoom but the closest, and telling what is on
+     screen costs more than the frames it saves. Option: test the camera's view against the Sea
+     hexes. Easy to undo.
+  3. **Browser tests with reduced motion.** `playwright.config.ts` sets `reducedMotion: "reduce"`
+     for every test (protected), so every screenshot and the map view test's "steady picture"
+     see still water. Option: set it per test. Easy to undo.
+  4. **Trees hid pieces** (from item 4.2). Forest, Jungle and Taiga trees hid part of a unit,
+     settlement or field at whole-map zoom. The map now draws the pieces after the tiles over a
+     cleared depth buffer: a piece is never hidden by a tile's trees, peaks or the coast, its own
+     parts still hide each other, and the boards and badges still draw over everything (Q114.2).
+     The event-spot outlines, drawn as transparent parts after the pieces, now also show over the
+     trees. Options: clearings in every tile (rejected in Q117.1); smaller trees. Easy to undo
+     (`PiecesOverTiles.tsx`, `PIECE_RENDER_ORDER`).
+  5. **Two tribes' domestications on one hex** (from item 4.2). The rules allow it (ST6.1 to
+     ST6.4 limit a tribe to one of each kind, not a hex to one domestication; with
+     "domestication range +1" a tribe's [Human] can stand beside a hex another tribe has
+     domesticated). The pieces on a hex now take places in order: the settlement, then each
+     domestication in seat order, then the unit. Holdings take the right half, then the left
+     half, then the back of the hex (only a settlement with two tribes' domestications needs a
+     third); a unit stands on the left beside one holding and in front of two or more. The
+     hex's board takes the first tribe's colour as before, and "Boards on the map" names every
+     domestication on the hex ("blue pen of animals; red pen of animals"). Options: a rule that a
+     domesticated hex cannot be domesticated again (a rule change, not this phase's); both in
+     one place. Easy to undo.
+  6. **Readable boards** (exit criterion). Looked at on a match with every hex face up, a camp,
+     a village, a city, pens and fields, units and two tribes' pens on one hex, at whole-map zoom
+     and three steps closer, at 1280x720, 1920x1080 and 2560x1440 (a scratch page drawing the
+     real `GameMap`, since no browser test builds a settlement or domestication): every board and
+     badge reads over the models and the pieces, and the land types read apart. The boards' size
+     is phase 08's (D6) and unchanged.
+- **Where:** `src/client/map/` (`WaterClock.tsx`, `startWaterClock.ts`, `withMovingWater.ts`,
+  `MovingWaterMaterial.ts`, `MOVING_WATER_SHADER.ts`, `WATER_TIME.ts`, `PiecesOverTiles.tsx`,
+  `DepthClearingMesh.ts`, `PIECE_RENDER_ORDER.ts`, `PieceMarker.tsx`, `MapPieces.tsx`,
+  `piecePlaceOf.ts`, `hexBoardText.ts`, `GameMap.tsx`, `useMapModels.ts`),
+  `src/client/usePrefersReducedMotion.ts`, `playwright.config.ts`.
+
+## Q121. The island screenshots and the pictures in the harness report (phase 09, item 6)
+
+- **From:** the builder of item 6 (2026-12-22), carrying out Q112.12.
+- **Questions and solutions:**
+  1. **Settlements and domestications in the island screenshots.** No browser test builds a
+     settlement or domestication: building one needs two [Human], resources and several turns.
+     The new browser test `e2e/island.spec.ts` starts a real match, reads the room's state from
+     the local server (`readRoomState`, as the first path's leak check does), and builds a
+     made-up view from it with the engine's own `viewFor`: every hex face up, the first tribe
+     with a camp, a village and a city, a pen and a field and four units (one tapped), the
+     second with a village, a field, a pen on the first tribe's pen hex and two units, all on the
+     hexes nearest the island's middle. The test's window then replaces each view the room sends
+     with that made-up view (Playwright's `routeWebSocket`, keeping the room's state version), so
+     the real client draws it. The made-up view is only ever drawn in that window; the server,
+     its state and every other test are untouched, and the leak checks stay in the first path's
+     test, which uses real views. Options: a test-only page in the client's build (code shipped
+     for tests); playing a match far enough to build (minutes per test, fragile); units only.
+     Easy to undo (`e2e/island.spec.ts`, `islandMatch.ts`, `showMadeUpView.ts`).
+  2. **Which screenshots.** `island-whole` (the game screen as it opens) and `island-close`
+     (two "Zoom in" steps), each at 1280x720, 1920x1080 and 2560x1440, taken with `checkScreen`
+     (axe and no horizontal scrolling too) once the map stops changing. Option: the canvas
+     alone without the panels. Easy to undo.
+  3. **In the report.** A project section "Models and the island" (`tools/harness/
+     picturesSection.ts`, protected) shows every preview in `harness/screens/models/` and the six
+     island screenshots, linked relative to `harness/report.html`. The other browser screenshots
+     stay in `harness/screens/` as before. Easy to undo.
+- **Where:** `e2e/island.spec.ts`, `e2e/islandMatch.ts`, `e2e/showMadeUpView.ts`,
+  `e2e/steadyMapPicture.ts` and `e2e/mapViewButtons.ts` (moved out of `mapView.spec.ts` for
+  reuse), `tools/harness/picturesSection.ts`, `tools/harness/SCREENS_FOLDER.ts`,
+  `tools/harness/runProjectChecks.ts`.
+
+## Q122. The bottom bar's lists and the stats panel at 1280x720 (phase 09, review finding R1)
+
+- **From:** the fixer of R1 (2026-12-22).
+- **Questions and solutions:**
+  1. **The bottom bar's lists overflowed the bar.** With four units and three settlements,
+     "Your units" and "Your settlements" grew past the bar's fixed height at 1280x720: the
+     heading covered "Pan down" and the third settlement fell below the screen. UI1.3 already
+     says choices beyond the bar's two rows scroll inside it, so this is a fix to the spec, not
+     a deviation: the lists now take exactly the bar's height and scroll inside it, centred
+     while they fit and starting at the top when they do not (`align-content: safe center`).
+     Option: grow the bar upward and move "Map view" clear of it (more of the map covered on
+     every screen). Easy to undo (`GameScreen.module.css`).
+  2. **The stats panel cut words.** At 1280x720 the panel is 273 pixels wide, so 4 tiles to a
+     row (UI2.1, Q108.4) left about 42 pixels for each label: "Influence unspent", "Strength
+     in effect", "Experience" and "1 Opportunity" were cut. The tiles now fill each row with as
+     many as are at least 84 pixels wide (4 at 1920x1080 and 2560x1440, as before; 2 at
+     1280x720), the upkeep cost, the one tile with a list as its value, takes two tiles' room,
+     and a word wider than its tile breaks rather than being cut. Written into UI2.1 first.
+     Options: smaller labels (below the caption size); listing it as a known gap. Easy to undo
+     (`StatsPanel.module.css`, `tribeBoardRows.ts`).
+- **Where:** `src/client/GameScreen.module.css`, `src/client/StatsPanel.module.css`,
+  `src/client/tribeBoardRows.ts`, `harness/spec/screens.md` (UI2.1); `e2e/island.spec.ts` now
+  checks that no stats panel label or value is cut and that every "Your units" and "Your
+  settlements" button and "Pan down" can be scrolled to and clicked, at all three sizes.
+
+## Q123. The texts the phase 09 review found out of date (phase 09, review findings R2 to R4)
+
+- **From:** the fixer of R2 to R6 and R8 (2026-12-22).
+- **Questions and solutions:**
+  1. **The `game-assets` budget's text** (R2, harness, WF-05). Its name and `measured` text in
+     `harness/budgets.yaml` still spoke of the build and the icons; they now say what Q113.3
+     settled: every file under `public/models/`, summed by the harness's project checks. The
+     limit is unchanged. Easy to undo (text only).
+  2. **Where the model previews and the measure come from** (R3). The harness report's "Models
+     and the island" section said `npm run models` renders the previews; the Blender scripts
+     (`art/blender/build.py`) render them. The `docs/enforcement.md` row for `npm run models`
+     said it measures `game-assets`; the harness's project checks do. Both texts corrected
+     (protected `tools/harness/picturesSection.ts`). Easy to undo.
+  3. **A domestication's board has no badge** (R4, harness, WF-05). UI2.2 now says so, as Q118.4
+     built it; no domestication icon exists. Option: draw a pen or field badge. Easy to undo
+     (text only).
+- **Where:** `harness/budgets.yaml`, `harness/spec/screens.md` (UI2.2),
+  `tools/harness/picturesSection.ts`, `docs/enforcement.md`.

@@ -62,7 +62,7 @@ export function tribeBoardRows(tribe: TribeView): ReadonlyArray<TrackRow> {
     tile("Strength in effect", tribe.strengthInEffect),
     tile("Hex upgrades", upgradesText(tribe)),
     tile("Upkeep level", tribe.upkeepLevel),
-    tile("Upkeep cost", upkeepCostText(tribe)),
+    { name: "Upkeep cost", value: upkeepCostText(tribe), form: "wideTile", icon: null },
     tile("Experience", tribe.experience),
     tile("Marked boxes", listOrNone(tribe.markedBoxes, "None")),
     tile("Craft", tribe.craft),

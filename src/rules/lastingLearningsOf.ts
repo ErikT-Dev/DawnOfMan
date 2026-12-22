@@ -55,6 +55,6 @@ export function lastingLearningsOf(
     ...homeTerrainLearningsOf(tribe),
     ...changeLearningsOf(tribe, named),
     ...freeLearningsOf(tribe),
-    ...tribe.domesticated.map((domestication) => ({ kind: "domestication", domestication }) as const),
+    ...tribe.domesticated.map(({ kind }) => ({ kind: "domestication", domestication: kind }) as const),
   ];
 }

@@ -4,6 +4,8 @@ import type { HexEffect } from "../../shared/HexEffect";
 import type { HexKey } from "../../shared/HexKey";
 import type { LandType } from "../../shared/LandType";
 import type { PlayerView } from "../../shared/PlayerView";
+import type { Seat } from "../../shared/Seat";
+import { domesticationOnHex } from "../domesticationOnHex";
 import { settlementOnHex } from "../settlementOnHex";
 import { unitOnHex } from "../unitOnHex";
 import type { BoardAmount } from "./BoardAmount";
@@ -31,9 +33,14 @@ function badgesOn(view: PlayerView, at: HexKey): ReadonlyArray<PieceBadge> {
   ];
 }
 
+function pieceOwnerOn(view: PlayerView, at: HexKey): Seat | null {
+  return settlementOnHex(view, at)?.seat ?? unitOnHex(view, at)?.seat ?? null;
+}
+
 function boardOf(view: PlayerView, hex: FaceUpHexView, selected: HexKey | null): HexBoard {
   const own = view.own.hexes.find((candidate) => candidate.at === hex.at);
-  const occupant = settlementOnHex(view, hex.at)?.seat ?? unitOnHex(view, hex.at)?.seat ?? null;
+  const pieceOwner = pieceOwnerOn(view, hex.at);
+  const occupant = pieceOwner ?? domesticationOnHex(view, hex.at)?.seat ?? null;
   return {
     at: hex.at,
     extra: hex.extra,
@@ -42,7 +49,7 @@ function boardOf(view: PlayerView, hex: FaceUpHexView, selected: HexKey | null):
     occupant,
     badges: badgesOn(view, hex.at),
     hasFoodTypeTech: own?.hasFoodTypeTech ?? false,
-    isHighlighted: view.turn === view.seat && hex.at === selected && occupant === view.seat,
+    isHighlighted: view.turn === view.seat && hex.at === selected && pieceOwner === view.seat,
   };
 }
 

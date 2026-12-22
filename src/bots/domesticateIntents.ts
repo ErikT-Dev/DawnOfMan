@@ -14,7 +14,9 @@ export function domesticateIntents(view: PlayerView, tribe: TribeView): Readonly
   ) {
     return [];
   }
-  const kinds = DOMESTICATIONS.filter((kind) => !tribe.domesticated.includes(kind));
+  const kinds = DOMESTICATIONS.filter(
+    (kind) => !tribe.domesticated.some((done) => done.kind === kind),
+  );
   return tribe.units
     .filter((unit) => unit.kind === "Human")
     .flatMap((unit) =>

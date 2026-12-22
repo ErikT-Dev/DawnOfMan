@@ -82,6 +82,61 @@ describe("hexBoardsOf", () => {
     expect(meadows?.badges).toEqual([{ piece: "Warrior", isTapped: true }]);
   });
 
+  it("counts a domestication as its tribe's piece on a board and names it", () => {
+    const view = viewWithImprovedForest();
+    const domesticatedView: PlayerView = {
+      ...view,
+      tribes: view.tribes.map((tribe) =>
+        tribe.seat === 2 ? { ...tribe, domesticated: [{ kind: "animals", at: "2,0" }] } : tribe,
+      ),
+      hexes: view.hexes.map((hex) =>
+        hex.at === "2,0" && hex.kind === "face_up" ? { ...hex, land: "Meadows" } : hex,
+      ),
+    };
+    const boards = hexBoardsOf(domesticatedView, "2,0");
+    const herds = boards.find((board) => board.at === "2,0");
+    expect(herds?.occupant).toBe(2);
+    expect(herds?.badges).toEqual([]);
+    expect(herds?.isHighlighted).toBe(false);
+    render(<MapBoardList view={domesticatedView} boards={boards} />);
+    expect(screen.getByText(/red pen of animals/u)).toBeTruthy();
+  });
+
+  it("does not highlight the player's own domestication when its hex is selected", () => {
+    const view = viewWithImprovedForest();
+    const ownDomesticationView: PlayerView = {
+      ...view,
+      tribes: view.tribes.map((tribe) =>
+        tribe.seat === view.seat
+          ? { ...tribe, domesticated: [{ kind: "animals", at: "2,0" }] }
+          : tribe,
+      ),
+      hexes: view.hexes.map((hex) =>
+        hex.at === "2,0" && hex.kind === "face_up" ? { ...hex, land: "Meadows" } : hex,
+      ),
+    };
+    const herds = hexBoardsOf(ownDomesticationView, "2,0").find((board) => board.at === "2,0");
+    expect(ownDomesticationView.turn).toBe(ownDomesticationView.seat);
+    expect(herds?.occupant).toBe(ownDomesticationView.seat);
+    expect(herds?.isHighlighted).toBe(false);
+  });
+
+  it("names every tribe's domestication on one hex", () => {
+    const view = viewWithImprovedForest();
+    const sharedView: PlayerView = {
+      ...view,
+      tribes: view.tribes.map((tribe) => ({
+        ...tribe,
+        domesticated: [{ kind: "animals", at: "2,0" }],
+      })),
+      hexes: view.hexes.map((hex) =>
+        hex.at === "2,0" && hex.kind === "face_up" ? { ...hex, land: "Meadows" } : hex,
+      ),
+    };
+    render(<MapBoardList view={sharedView} boards={hexBoardsOf(sharedView, null)} />);
+    expect(screen.getByText(/blue pen of animals; red pen of animals/u)).toBeTruthy();
+  });
+
   it("highlights the selected piece only during the player's own turn", () => {
     const view = viewWithImprovedForest();
     expect(hexBoardsOf(view, "0,0")[0]?.isHighlighted).toBe(true);

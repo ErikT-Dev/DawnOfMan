@@ -629,6 +629,7 @@ scenarios:
       - "Rebuilding follows the rules of building"
       - "Only a level the tribe lost can be rebuilt"
       - "A Human on a Herds hex domesticates animals, which lowers the upkeep level by 3"
+      - { name: "Every player sees the hex a domestication was made on", phase: "09" }
       - "Each domestication can be done once"
       - "Domestication needs domestication unlocked"
       - "Having both domestications raises the Influence count by 1 and scores 1 victory point"

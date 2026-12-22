@@ -1,36 +1,14 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { inTurnOrder } from "./inTurnOrder";
+import { mapViewButtons } from "./mapViewButtons";
 import { ownBoard } from "./ownBoard";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
 import { startMatch } from "./startMatch";
+import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
 
 const PAN_BUTTONS = ["Pan up", "Pan left", "Pan right", "Pan down"] as const;
-const STEADY_TRIES = 40;
-const STEADY_WAIT_MS = 250;
-
-function mapViewButtons(page: Page): Locator {
-  return page.getByRole("group", { name: "Map view" });
-}
-
-async function mapPicture(page: Page): Promise<Buffer> {
-  return page.locator("canvas").screenshot({ mask: [mapViewButtons(page)] });
-}
-
-async function steadyMapPicture(page: Page): Promise<Buffer> {
-  await page.mouse.move(0, 0);
-  let previous = await mapPicture(page);
-  for (let tries = 0; tries < STEADY_TRIES; tries += 1) {
-    await page.waitForTimeout(STEADY_WAIT_MS);
-    const current = await mapPicture(page);
-    if (current.equals(previous)) {
-      return current;
-    }
-    previous = current;
-  }
-  throw new Error("the map never stopped changing");
-}
 
 async function pressAndExpectNewPicture(
   page: Page,

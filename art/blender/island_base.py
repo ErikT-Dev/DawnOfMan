@@ -1,5 +1,6 @@
 import os, sys
-exec(open(os.path.join(os.path.dirname(sys.argv[sys.argv.index("--") + 3]), "base.py"), encoding="utf-8").read())
+ART_DIR = globals().get("ART_DIR") or os.path.dirname(sys.argv[sys.argv.index("--") + 3])
+exec(open(os.path.join(ART_DIR, "base.py"), encoding="utf-8").read())
 K = 1.9
 R = K
 AMP = {"Wetlands": 0.3, "Forest": 0.8, "Shrublands": 0.9, "Highlands": 1.0}

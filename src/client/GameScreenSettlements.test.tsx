@@ -125,7 +125,11 @@ describe("GameScreen settlements, domestication and events", () => {
     deliverView(
       rooms,
       withDomesticationRange(
-        viewWith({ unlocked: ["domestication"], domesticated: ["grains"] }, {}, ["0,0"]),
+        viewWith(
+          { unlocked: ["domestication"], domesticated: [{ kind: "grains", at: "1,0" }] },
+          {},
+          ["0,0"],
+        ),
         1,
       ),
     );
@@ -232,7 +236,7 @@ describe("GameScreen settlements, domestication and events", () => {
       viewWith({
         settlements: [{ level: "village", at: "1,0" }],
         lostSettlements: ["settlement"],
-        domesticated: ["animals"],
+        domesticated: [{ kind: "animals", at: "2,0" }],
       }),
     );
     const board = screen.getByRole("region", { name: "Your board" });

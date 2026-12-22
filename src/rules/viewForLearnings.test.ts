@@ -104,7 +104,7 @@ describe("the viewing tribe's Learnings", () => {
           homeTerrain: "Shrublands",
           traditions: { "Choose home terrain": 1, "Better storage": 2, "Free recovery": 1 },
           spiritGuidance: [3, 5],
-          domesticated: ["animals"],
+          domesticated: [{ kind: "animals", at: "2,0" }],
           markedBoxes: [10],
           cards: [
             { card: 17, discovered: ["Counting"], mastered: [], chosen: {} },

@@ -46,7 +46,9 @@ disagree, this file wins.
   - The numbers on the map's hex boards are in the system's sans-serif font (Q99.1).
   - The stats panel keeps the board's rows in their order, Age among them (Q102.2); its tiles
     are 4 to a row, and the settlements, lost settlements and domestications one line each
-    (Q108.4).
+    (Q108.4). Where the panel is too narrow for 4 tiles of readable width (below 1920 pixels),
+    fewer tiles stand in a row, and the upkeep cost takes two tiles' room, so no word is cut
+    (Q122.2).
 - **UI2.2** **The map** fills the screen behind the panels. The player zooms in and out, and back
   to the whole island, with buttons and the mouse wheel, and moves it by dragging.
   - Every hex with a player's piece has its board coloured in that player's colour, with an icon
@@ -60,6 +62,9 @@ disagree, this file wins.
     for the player than the printed one shows in green.
   - Every hex of the 3 event types has a soft dashed outline in its event spot's colour.
   - Every hex with a settlement is outlined in its tribe's colour.
+  - Every hex with a domestication shows the tribe's pen of animals or field of grain in its
+    colour (ST6.1). Its board counts as holding the tribe's piece, with no badge for the
+    domestication (Q118.4).
 - **UI2.3** **The top bar** shows the round and season, whose turn it is, the 3 event spots with
   their event cards, the time left in the current turn, and the player's free time and time
   bank (TL1).

@@ -860,10 +860,38 @@
   then:
     tribes:
       "1":
-        domesticated: [animals]
+        domesticated: [{ kind: animals, at: "2,0" }]
         action: 0
         resources: { Culture: 1 }
         upkeep_level: -3
+
+- name: Every player sees the hex a domestication was made on
+  covers: [ST6.1, V1.2]
+  given:
+    hexes: *map
+    events: *calm
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "0,0" }
+        cards:
+          - { card: 81, discovered: [Domestic Grain] }
+        unlocked: [domestication]
+        resources: { Production: 1, Opportunity: 2 }
+      "2": *other
+  when:
+    - { action: domesticate, kind: animals, unit: "1,0", at: "2,0" }
+  then:
+    view:
+      "1":
+        tribes:
+          "1":
+            domesticated: [{ kind: animals, at: "2,0" }]
+      "2":
+        tribes:
+          "1":
+            domesticated: [{ kind: animals, at: "2,0" }]
 
 - name: Each domestication can be done once
   covers: [ST6.1]
@@ -875,7 +903,7 @@
         units:
           - { kind: Human, at: "2,0" }
           - { kind: Human, at: "3,0" }
-        domesticated: [animals]
+        domesticated: [{ kind: animals, at: "2,0" }]
         unlocked: [domestication]
         resources: { Production: 1, Opportunity: 2 }
       "2": *other
@@ -911,7 +939,7 @@
         units:
           - { kind: Human, at: "1,0" }
           - { kind: Human, at: "0,0" }
-        domesticated: [animals]
+        domesticated: [{ kind: animals, at: "2,0" }]
         unlocked: [domestication]
         resources: { Production: 1, Opportunity: 2 }
       "2": *other
@@ -922,7 +950,7 @@
   then:
     tribes:
       "1":
-        domesticated: [animals, grains]
+        domesticated: [{ kind: animals, at: "2,0" }, { kind: grains, at: "1,0" }]
         end_points: 1
         influence_count: 2
         upkeep_level: -5
@@ -937,7 +965,7 @@
         units:
           - { kind: Human, at: "1,0" }
           - { kind: Human, at: "0,0" }
-        domesticated: [animals]
+        domesticated: [{ kind: animals, at: "2,0" }]
         unlocked: [domestication]
         resources: { Production: 1, Opportunity: 2 }
       "2": *other
@@ -946,7 +974,7 @@
   then:
     tribes:
       "1":
-        domesticated: [animals, grains]
+        domesticated: [{ kind: animals, at: "2,0" }, { kind: grains, at: "1,0" }]
         influence_count: 1
 
 - name: Without domestication range the Human must stand on the hex
@@ -987,7 +1015,7 @@
   then:
     tribes:
       "1":
-        domesticated: [animals]
+        domesticated: [{ kind: animals, at: "2,0" }]
         resources: { Production: 1 }
 
 - name: A hex with a settlement cannot be exhausted

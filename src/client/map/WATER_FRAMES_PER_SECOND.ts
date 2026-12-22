@@ -1,0 +1,1 @@
+export const WATER_FRAMES_PER_SECOND = 30;

@@ -5,9 +5,9 @@
 - **V1.1** Every player's board is open: every player sees the whole state of every tribe
   (TB8.1), including the discovery cards each player holds and which of their techs are
   discovered.
-- **V1.2** Every player sees the shared board (TB8.2), every face-up hex, every unit, settlement
-  and exhaustion counter on face-up hexes, the card row, the discarded discovery cards, the 3
-  event cards, and every action taken and its result.
+- **V1.2** Every player sees the shared board (TB8.2), every face-up hex, every unit, settlement,
+  domestication and exhaustion counter on face-up hexes, the card row, the discarded discovery
+  cards, the 3 event cards, and every action taken and its result.
 
 ## 2. Hidden information
 

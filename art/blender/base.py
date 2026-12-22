@@ -2,7 +2,7 @@ import bpy, bmesh, math, random, sys
 from mathutils import Vector, noise
 
 ARGS = sys.argv[sys.argv.index("--") + 1:]
-VARIANT, OUT, MODE = "warm", ARGS[0], ARGS[1]
+VARIANT, OUT, MODE = "warm", *(ARGS + ["", ""])[:2]
 STYLE = "earthy"
 random.seed(11)
 

@@ -10,7 +10,7 @@
 
 .tracks {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
   grid-auto-flow: row dense;
   gap: 6px;
   margin: 0;
@@ -25,6 +25,11 @@
   letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
   color: var(--colour-text-muted);
+}
+
+.tracks dt,
+.tracks dd {
+  overflow-wrap: anywhere;
 }
 
 .tracks dd {
