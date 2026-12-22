@@ -1,6 +1,6 @@
 # Phase 08: Game screen and icons
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -760,3 +760,15 @@ so it lists what A to C leave).
 ## Report
 
 Written by the releaser.
+
+**Built.** The approved game screen at 1280x720 to 2560x1440: top bar, tribes panel, selected hex panel, stats panel (the chosen tribe's board), bottom bar with the selected unit's choices, the map with hex boards as SVG pictures on tilted planes, settlement outlines, camera buttons and pan buttons; Discoveries, Traditions and game menu as windows; the lobby, waiting room and too-small message in the same style; 31 vector icons shared by panels, map and rules page; the game's fonts served by the site; the rules page at `/rules/` made by the rulebook tool. The view carries the viewing player's own data (`own`: forage amounts, Learnings, domestication range), `PROTOCOL_VERSION` 7 to 8, saved format unchanged.
+
+**What to try.** Play a match on the approved game screen at any size from 1280x720 to 2560x1440: read every hex's board at a glance, find each piece by its badge, open Discoveries and Traditions, read the rules from the game menu.
+
+**Differences from the phase file.** Listed under UI2.1 in `harness/spec/screens.md` and in Q101 to Q111; the tribes panel's "has left" mark is a known gap until 13 (Q111.3).
+
+**Decisions.** All under **For the owner's approval** (Q94 to Q111), including the protected-file changes (`eslint.config.js`, `tools/simulator/findViewProblems.ts`, `harness/required.yaml`).
+
+**Review.** Verdict ready after fixes; findings R1 to R13, all fixed or answered (groups A to D, see Finish above).
+
+**Checks.** Local `npm run check` and `npm run harness:phase-end` green after the fixers; the whole browser suite run once locally (51 passed, `--workers=2`) to retake the screenshots in `harness/screens/`, which Fixer A's layout had made old.
