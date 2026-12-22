@@ -33,20 +33,20 @@ function applied(state: GameState, action: GameAction): GameState {
 
 function tribeAfterSpendingBox(box: 3 | 5 | 10): GameState["tribes"][number] | undefined {
   const state = stateWith({ experience: 10, resources: {}, strength: 1, victoryPoints: 0 });
-  return applied(state, { type: "spend_experience", box, by: 1 }).tribes[0];
+  return applied(state, { type: "spend_experience", box, by: 1, receivedAt: 0 }).tribes[0];
 }
 
 describe("the actions on the tribe's tracks", () => {
   it("gives up nothing when the gain fits in the pool and a resource is named", () => {
     const state = stateWith({ resources: { Skill: 2 }, experience: 1 });
-    const spent = applied(state, { type: "spend_experience", box: 1, makeRoom: "Skill", by: 1 });
+    const spent = applied(state, { type: "spend_experience", box: 1, makeRoom: "Skill", by: 1, receivedAt: 0 });
     expect(spent.tribes[0]?.resources).toMatchObject({ Skill: 2, Morale: 1 });
   });
 
   it("rejects clearing the marks without 6 experience and leaves the state unchanged", () => {
     const state = stateWith({ experience: 5, markedBoxes: [1] });
     const before = structuredClone(state);
-    expect(apply(state, { type: "clear_marks", by: 1 })).toEqual({
+    expect(apply(state, { type: "clear_marks", by: 1, receivedAt: 0 })).toEqual({
       ok: false,
       error: "cannot_pay",
     });
@@ -55,13 +55,13 @@ describe("the actions on the tribe's tracks", () => {
 
   it("turns 5 craft from scouting into 1 experience", () => {
     const state = stateWith({ craft: 4, experience: 2 });
-    const scouted = applied(state, { type: "scout", unit: "0,0", reveal: ["-1,1"], by: 1 });
+    const scouted = applied(state, { type: "scout", unit: "0,0", reveal: ["-1,1"], by: 1, receivedAt: 0 });
     expect(scouted.tribes[0]).toMatchObject({ craft: 0, experience: 3 });
   });
 
   it("rejects spending more experience than the tribe holds", () => {
     const state = stateWith({ experience: 2 });
-    expect(apply(state, { type: "spend_experience", box: 3, by: 1 })).toEqual({
+    expect(apply(state, { type: "spend_experience", box: 3, by: 1, receivedAt: 0 })).toEqual({
       ok: false,
       error: "cannot_pay",
     });
@@ -78,7 +78,7 @@ describe("the actions on the tribe's tracks", () => {
 
   it("rejects a seat acting out of its turn on its tracks", () => {
     const state = stateWith({ experience: 10 });
-    expect(apply(state, { type: "spend_experience", box: 10, by: 2 })).toEqual({
+    expect(apply(state, { type: "spend_experience", box: 10, by: 2, receivedAt: 0 })).toEqual({
       ok: false,
       error: "not_your_turn",
     });

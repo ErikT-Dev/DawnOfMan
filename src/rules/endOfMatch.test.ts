@@ -42,15 +42,15 @@ function lastRound(deckOfAgeSix: ReadonlyArray<number>): GameState {
 }
 
 const WHOLE_ROUND: ReadonlyArray<GameAction> = [
-  { type: "end_turn", by: 1 },
-  { type: "end_turn", by: 2 },
+  { type: "end_turn", by: 1, receivedAt: 0 },
+  { type: "end_turn", by: 2, receivedAt: 0 },
 ];
 
 describe("the end of the match", () => {
   it("refuses every action once the match is over and names the winners in every view", () => {
     const ended = appliedInOrder(lastRound([]), WHOLE_ROUND);
-    expect(apply(ended, { type: "end_turn", by: 2 })).toEqual({ ok: false, error: "game_over" });
-    expect(apply(ended, { type: "end_turn", by: 1 })).toEqual({ ok: false, error: "game_over" });
+    expect(apply(ended, { type: "end_turn", by: 2, receivedAt: 0 })).toEqual({ ok: false, error: "game_over" });
+    expect(apply(ended, { type: "end_turn", by: 1, receivedAt: 0 })).toEqual({ ok: false, error: "game_over" });
     expect(viewFor(ended, 1, 0).winners).toEqual([2]);
     expect(viewFor(ended, 2, 0).winners).toEqual([2]);
   });
@@ -75,8 +75,8 @@ describe("victory points", () => {
       },
     });
     const answered = appliedInOrder(state, [
-      { type: "end_turn", by: 2 },
-      { type: "make_room", by: 1, makeRoom: "Production" },
+      { type: "end_turn", by: 2, receivedAt: 0 },
+      { type: "make_room", by: 1, receivedAt: 0, makeRoom: "Production" },
     ]);
     const tribe = viewFor(answered, 1, 0).tribes[0];
     expect(tribe?.resources.Idea).toBe(1);

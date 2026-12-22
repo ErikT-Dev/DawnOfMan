@@ -108,7 +108,10 @@ describe("handleRoomMessage", () => {
       protocolVersion: PROTOCOL_VERSION,
       actionId: "a1",
     });
-    expect(outcome.accepted).toEqual({ actionId: "a1", action: { type: "end_turn", by: 1 } });
+    expect(outcome.accepted).toEqual({
+      actionId: "a1",
+      action: { type: "end_turn", by: 1, receivedAt: 0 },
+    });
     expect(outcome.room.actionLog).toHaveLength(1);
     expect(
       outcome.views.map(({ seat, message }) => [

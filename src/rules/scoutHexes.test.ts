@@ -23,7 +23,7 @@ const STATE: GameState = createStateFromGiven({
 function scout(unit: HexKey, reveal: ReadonlyArray<HexKey>, moveTo?: HexKey): ReturnType<typeof apply> {
   return apply(STATE, {
     type: "scout",
-    by: 1,
+    by: 1, receivedAt: 0,
     unit,
     reveal,
     ...(moveTo === undefined ? {} : { moveTo }),
@@ -43,7 +43,7 @@ describe("scouting", () => {
       ],
       tribes: { 1: { units: [{ at: "0,0", isTapped: true }] } },
     });
-    expect(apply(tapped, { type: "scout", by: 1, unit: "0,0", reveal: ["1,0"] })).toEqual({
+    expect(apply(tapped, { type: "scout", by: 1, receivedAt: 0, unit: "0,0", reveal: ["1,0"] })).toEqual({
       ok: false,
       error: "unit_tapped",
     });
@@ -74,7 +74,7 @@ describe("scouting", () => {
       ...STATE,
       hexes: STATE.hexes.map((hex) => (hex.at === "1,0" ? { ...hex, isFaceUp: true } : hex)),
     };
-    const result = apply(lonely, { type: "scout", by: 1, unit: "0,0", reveal: ["0,1"] });
+    const result = apply(lonely, { type: "scout", by: 1, receivedAt: 0, unit: "0,0", reveal: ["0,1"] });
     const faceDown = result.ok ? result.value.hexes.filter((hex) => !hex.isFaceUp).map((hex) => hex.at) : [];
     expect(faceDown).toEqual(["2,0"]);
   });
@@ -91,7 +91,7 @@ describe("scouting", () => {
         units: tribe.units.map((unit) => ({ ...unit, movesUsed: MOVES_PER_TURN[unit.kind] })),
       })),
     };
-    const result = apply(moved, { type: "scout", by: 1, unit: "0,0", reveal: ["1,0", "2,0"] });
+    const result = apply(moved, { type: "scout", by: 1, receivedAt: 0, unit: "0,0", reveal: ["1,0", "2,0"] });
     expect(result).toEqual({ ok: false, error: "no_move_left" });
   });
 
@@ -108,7 +108,7 @@ describe("scouting", () => {
       ...STATE,
       tribes: STATE.tribes.map((tribe) => ({ ...tribe, influence: 0 })),
     };
-    const result = apply(tired, { type: "scout", by: 1, unit: "0,0", reveal: ["1,0", "2,0"] });
+    const result = apply(tired, { type: "scout", by: 1, receivedAt: 0, unit: "0,0", reveal: ["1,0", "2,0"] });
     expect(result).toEqual({ ok: false, error: "cannot_pay" });
   });
 
@@ -141,7 +141,7 @@ describe("scouting with techs", () => {
   }
 
   function scoutWith(state: GameState, reveal: ReadonlyArray<HexKey>): ReturnType<typeof apply> {
-    return apply(state, { type: "scout", by: 1, unit: "0,0", reveal });
+    return apply(state, { type: "scout", by: 1, receivedAt: 0, unit: "0,0", reveal });
   }
 
   it("rejects the same hex turned up twice", () => {

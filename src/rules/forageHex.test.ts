@@ -20,7 +20,7 @@ function stateWith(first: GivenTribe): GameState {
 }
 
 function forage(state: GameState, at: HexKey, makeRoom?: Resource): ReturnType<typeof apply> {
-  return apply(state, { type: "forage", by: 1, at, ...(makeRoom === undefined ? {} : { makeRoom }) });
+  return apply(state, { type: "forage", by: 1, receivedAt: 0, at, ...(makeRoom === undefined ? {} : { makeRoom }) });
 }
 
 function foragedTribe(state: GameState, at: HexKey, makeRoom?: Resource): GameState["tribes"][number] | undefined {

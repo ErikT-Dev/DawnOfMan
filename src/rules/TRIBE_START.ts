@@ -1,5 +1,6 @@
 import { fullResourcePool } from "./fullResourcePool";
 import { fullTraditionCounts } from "./fullTraditionCounts";
+import { TIME_BANK_START_MS } from "./TIME_BANK_START_MS";
 import type { Tribe } from "./Tribe";
 
 export const TRIBE_START: Omit<Tribe, "seat" | "units" | "actionCount" | "action"> = {
@@ -19,6 +20,7 @@ export const TRIBE_START: Omit<Tribe, "seat" | "units" | "actionCount" | "action
   turnMoves: [],
   turnHunts: 0,
   freeMovesUsed: 0,
+  timeBankMs: TIME_BANK_START_MS,
   experience: 0,
   markedBoxes: [],
   craft: 0,

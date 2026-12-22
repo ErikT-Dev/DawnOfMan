@@ -55,7 +55,7 @@ describe("the mastering targets in the view", () => {
     const targets = viewFor(state, 1, 1).tribes.find(({ seat }) => seat === 1)?.masterTargets ?? [];
     expect(targets.length).toBeGreaterThan(0);
     for (const target of targets) {
-      expect(apply(state, { type: "master", target, by: 1 }).ok).toBe(true);
+      expect(apply(state, { type: "master", target, by: 1, receivedAt: 0 }).ok).toBe(true);
     }
   });
 

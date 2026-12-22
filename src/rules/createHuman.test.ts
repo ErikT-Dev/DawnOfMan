@@ -30,7 +30,7 @@ const TWO_HUMANS: GivenTribe = {
 };
 
 function create(state: GameState, at: HexKey, by: Seat = 1): ReturnType<typeof apply> {
-  return apply(state, { type: "create", by, parents: ["0,0", "1,0"], at });
+  return apply(state, { type: "create", by, receivedAt: 0, parents: ["0,0", "1,0"], at });
 }
 
 function created(state: GameState, at: HexKey): GameState {
@@ -42,7 +42,7 @@ function created(state: GameState, at: HexKey): GameState {
 }
 
 function endedTurn(state: GameState): GameState {
-  const result = apply(state, { type: "end_turn", by: state.turn });
+  const result = apply(state, { type: "end_turn", by: state.turn, receivedAt: 0 });
   if (!result.ok) {
     throw new Error(`ending the turn was rejected with ${result.error}`);
   }
@@ -71,7 +71,7 @@ describe("creating a Human", () => {
 
   it("refuses a parent of another tribe", () => {
     const state = stateWith(TWO_HUMANS);
-    expect(apply(state, { type: "create", by: 1, parents: ["0,0", "4,0"], at: "0,1" })).toEqual({
+    expect(apply(state, { type: "create", by: 1, receivedAt: 0, parents: ["0,0", "4,0"], at: "0,1" })).toEqual({
       ok: false,
       error: "no_such_unit",
     });
@@ -79,7 +79,7 @@ describe("creating a Human", () => {
 
   it("refuses the same Human named as both parents", () => {
     const state = stateWith(TWO_HUMANS);
-    expect(apply(state, { type: "create", by: 1, parents: ["0,0", "0,0"], at: "0,1" })).toEqual({
+    expect(apply(state, { type: "create", by: 1, receivedAt: 0, parents: ["0,0", "0,0"], at: "0,1" })).toEqual({
       ok: false,
       error: "not_neighbouring",
     });
@@ -87,7 +87,7 @@ describe("creating a Human", () => {
 
   it("refuses a new Human as a parent in the turn it was created", () => {
     const state = created(stateWith({ ...TWO_HUMANS, resources: { Birth: 5 } }), "0,1");
-    expect(apply(state, { type: "create", by: 1, parents: ["0,0", "0,1"], at: "0,-1" })).toEqual({
+    expect(apply(state, { type: "create", by: 1, receivedAt: 0, parents: ["0,0", "0,1"], at: "0,-1" })).toEqual({
       ok: false,
       error: "unit_just_created",
     });
@@ -108,7 +108,7 @@ describe("creating a Human", () => {
 
   it("refuses scouting with the new Human in the turn it was created", () => {
     const state = created(stateWith({ ...TWO_HUMANS, influence: 1 }), "0,1");
-    expect(apply(state, { type: "scout", by: 1, unit: "0,1", reveal: ["-1,2"] })).toEqual({
+    expect(apply(state, { type: "scout", by: 1, receivedAt: 0, unit: "0,1", reveal: ["-1,2"] })).toEqual({
       ok: false,
       error: "unit_just_created",
     });

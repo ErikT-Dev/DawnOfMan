@@ -28,7 +28,7 @@ function lastTurnOfSummer(seed: number, eventDeck: ReadonlyArray<EventCard>): Ga
 }
 
 function winterOf(state: GameState): GameState {
-  const result = apply(state, { type: "end_turn", by: 2 });
+  const result = apply(state, { type: "end_turn", by: 2, receivedAt: 0 });
   if (!result.ok) {
     throw new Error(result.error);
   }
@@ -71,7 +71,7 @@ describe("the Inhospitable event at the end of the turn", () => {
         2: { units: [{ at: "6,0" }, { at: "7,0" }], food: 6 },
       },
     });
-    const result = apply(state, { type: "end_turn", by: 1 });
+    const result = apply(state, { type: "end_turn", by: 1, receivedAt: 0 });
     expect(result.ok ? result.value.waitingChoice : result).toEqual({ kind: "lose_unit", by: 1 });
   });
 });

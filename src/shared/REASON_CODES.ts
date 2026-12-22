@@ -43,4 +43,5 @@ export const REASON_CODES = [
   "cannot_build_here",
   "piece_in_use",
   "game_over",
+  "out_of_time",
 ] as const;

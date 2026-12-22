@@ -22,4 +22,5 @@ export const TRIBE_SCHEMA: v.GenericSchema<unknown, Tribe> = v.object({
   ),
   turnHunts: COUNT_SCHEMA,
   freeMovesUsed: COUNT_SCHEMA,
+  timeBankMs: COUNT_SCHEMA,
 });

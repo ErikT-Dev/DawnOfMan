@@ -5,6 +5,7 @@ import type { AttackAwaitingEscape } from "./AttackAwaitingEscape";
 import type { EndOfTurnStep } from "./EndOfTurnStep";
 import type { MapHex } from "./MapHex";
 import type { Tribe } from "./Tribe";
+import type { TurnClock } from "./TurnClock";
 
 export type GameState = {
   readonly round: number;
@@ -25,4 +26,6 @@ export type GameState = {
   readonly attackAwaitingEscape: AttackAwaitingEscape | null;
   readonly endOfTurnStepsLeft: ReadonlyArray<EndOfTurnStep> | null;
   readonly winners: ReadonlyArray<Seat> | null;
+  readonly turnClock: TurnClock;
+  readonly timedOutSeats: ReadonlyArray<Seat>;
 };

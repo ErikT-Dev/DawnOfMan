@@ -74,7 +74,7 @@ describe("settlement techs in combat", () => {
       settlements: [{ level: "settlement", at: "2,0" }],
       strength: 4,
     };
-    const attack: Action = { type: "attack", by: 1, from: "0,0", to: "1,0" };
+    const attack: Action = { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" };
     expect(afterActions(stateWith(RAIDERS, defenders), [attack]).ok).toBe(true);
     expect(afterActions(stateWith(RAIDERS, { ...defenders, cards: PALISADE }), [attack])).toEqual({
       ok: false,
@@ -88,7 +88,7 @@ describe("settlement techs in combat", () => {
       settlements: [{ level: "settlement", at: "1,0" }],
       cards: PALISADE,
     };
-    const attack: Action = { type: "attack", by: 1, from: "0,0", to: "1,0", settlement: "destroy" };
+    const attack: Action = { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0", settlement: "destroy" };
     expect(tribeAfter(stateWith(RAIDERS, defenders), [attack], 2)?.health).toBe(7);
   });
 });
@@ -101,7 +101,7 @@ describe("settlement techs in foraging", () => {
       cards: heldTech(74, "Woven Basket"),
       resources: { Opportunity: 1 },
     });
-    expect(tribeAfter(state, [{ type: "forage", by: 1, at: "0,-1" }])?.resources.Skill).toBe(2);
+    expect(tribeAfter(state, [{ type: "forage", by: 1, receivedAt: 0, at: "0,-1" }])?.resources.Skill).toBe(2);
   });
 
   it("gives 1 more Food on a settlement next to a Mountain hex with Cave Settling", () => {
@@ -111,7 +111,7 @@ describe("settlement techs in foraging", () => {
       cards: heldTech(69, "Cave Settling"),
       food: 0,
     });
-    expect(tribeAfter(state, [{ type: "forage", by: 1, at: "0,0" }])?.food).toBe(5);
+    expect(tribeAfter(state, [{ type: "forage", by: 1, receivedAt: 0, at: "0,0" }])?.food).toBe(5);
   });
 });
 
@@ -125,7 +125,7 @@ describe("moving to and from a settlement with Roads", () => {
 
   it("costs no Action to move onto the settlement and uses up the move", () => {
     const state = stateWith(roads);
-    const moved = tribeAfter(state, [{ type: "move", by: 1, from: "0,0", to: "1,0" }]);
+    const moved = tribeAfter(state, [{ type: "move", by: 1, receivedAt: 0, from: "0,0", to: "1,0" }]);
     expect(moved?.action).toBe(2);
     expect(moved?.units).toContainEqual(expect.objectContaining({ at: "1,0", movesUsed: 1 }));
     expect(moved?.freeMovesUsed).toBe(0);
@@ -133,12 +133,12 @@ describe("moving to and from a settlement with Roads", () => {
 
   it("costs no Action to move off the settlement", () => {
     const state = stateWith({ ...roads, units: [{ at: "1,0" }, { at: "-1,0" }] });
-    expect(tribeAfter(state, [{ type: "move", by: 1, from: "1,0", to: "2,0" }])?.action).toBe(2);
+    expect(tribeAfter(state, [{ type: "move", by: 1, receivedAt: 0, from: "1,0", to: "2,0" }])?.action).toBe(2);
   });
 
   it("still costs an Action for a move away from the settlement", () => {
     const state = stateWith(roads);
-    expect(tribeAfter(state, [{ type: "move", by: 1, from: "0,0", to: "0,-1" }])?.action).toBe(1);
+    expect(tribeAfter(state, [{ type: "move", by: 1, receivedAt: 0, from: "0,0", to: "0,-1" }])?.action).toBe(1);
   });
 });
 
@@ -165,8 +165,8 @@ describe("counts and past effects that need a settlement", () => {
     };
     const near = stateWith({ ...leader, settlements: [{ level: "settlement", at: "0,0" }] });
     const far = stateWith({ ...leader, settlements: [{ level: "settlement", at: "-1,0" }] });
-    expect(tribeAfter(near, [{ type: "end_turn", by: 1 }])?.resources.Culture).toBe(1);
-    expect(tribeAfter(far, [{ type: "end_turn", by: 1 }])?.resources.Culture).toBe(0);
+    expect(tribeAfter(near, [{ type: "end_turn", by: 1, receivedAt: 0 }])?.resources.Culture).toBe(1);
+    expect(tribeAfter(far, [{ type: "end_turn", by: 1, receivedAt: 0 }])?.resources.Culture).toBe(0);
   });
 });
 
@@ -177,7 +177,7 @@ describe("settlement abilities", () => {
     cards: heldTech(13, "Permanent Home"),
     food: 6,
   };
-  const birth: Action = { type: "use_ability", by: 1, tech: "Permanent Home", at: "0,0" };
+  const birth: Action = { type: "use_ability", by: 1, receivedAt: 0, tech: "Permanent Home", at: "0,0" };
 
   it("refuses Permanent Home on a hex without the tribe's settlement", () => {
     const state = stateWith(settled);
@@ -186,7 +186,7 @@ describe("settlement abilities", () => {
 
   it("refuses Permanent Home without a hex", () => {
     const state = stateWith(settled);
-    expect(apply(state, { type: "use_ability", by: 1, tech: "Permanent Home" })).toEqual({
+    expect(apply(state, { type: "use_ability", by: 1, receivedAt: 0, tech: "Permanent Home" })).toEqual({
       ok: false,
       error: "invalid_choice",
     });
@@ -194,7 +194,7 @@ describe("settlement abilities", () => {
 
   it("refuses a hunt on the hex turned into Birth, which is no food hex then", () => {
     const state = stateWith(settled);
-    expect(afterActions(state, [birth, { type: "hunt", by: 1, at: "0,0" }])).toEqual({
+    expect(afterActions(state, [birth, { type: "hunt", by: 1, receivedAt: 0, at: "0,0" }])).toEqual({
       ok: false,
       error: "not_a_food_hex",
     });
@@ -203,7 +203,7 @@ describe("settlement abilities", () => {
   it("turns the hex back when the turn passes", () => {
     const state = stateWith(settled);
     expect(tribeAfter(state, [birth])?.settlementBirthHex).toBe("0,0");
-    expect(tribeAfter(state, [birth, { type: "end_turn", by: 1 }])?.settlementBirthHex).toBeNull();
+    expect(tribeAfter(state, [birth, { type: "end_turn", by: 1, receivedAt: 0 }])?.settlementBirthHex).toBeNull();
   });
 
   it("lets a city forage its hex as Birth at the end of the turn", () => {
@@ -214,12 +214,12 @@ describe("settlement abilities", () => {
       food: 6,
       health: 6,
     });
-    expect(tribeAfter(state, [birth, { type: "end_turn", by: 1 }])?.resources.Birth).toBe(1);
+    expect(tribeAfter(state, [birth, { type: "end_turn", by: 1, receivedAt: 0 }])?.resources.Birth).toBe(1);
   });
 
   it("refuses a hex for an ability that does not name one", () => {
     const state = stateWith({ ...settled, cards: heldTech(83, "Water Carrying") });
-    expect(apply(state, { type: "use_ability", by: 1, tech: "Water Carrying", at: "0,0" })).toEqual({
+    expect(apply(state, { type: "use_ability", by: 1, receivedAt: 0, tech: "Water Carrying", at: "0,0" })).toEqual({
       ok: false,
       error: "invalid_choice",
     });
@@ -240,7 +240,7 @@ describe("settlement abilities", () => {
 
   it("refuses Water Carrying to a tribe without a settlement and shows it with no use left", () => {
     const state = stateWith({ ...settled, settlements: [], cards: heldTech(83, "Water Carrying") });
-    expect(apply(state, { type: "use_ability", by: 1, tech: "Water Carrying" })).toEqual({
+    expect(apply(state, { type: "use_ability", by: 1, receivedAt: 0, tech: "Water Carrying" })).toEqual({
       ok: false,
       error: "invalid_choice",
     });

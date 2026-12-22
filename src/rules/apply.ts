@@ -21,14 +21,17 @@ import { createHuman } from "./createHuman";
 import { discoverTechs } from "./discoverTechs";
 import { domesticate } from "./domesticate";
 import { endTurn } from "./endTurn";
+import { endTurnClock } from "./endTurnClock";
 import { exhaustHex } from "./exhaustHex";
-import type { GameAction } from "./GameAction";
 import { forageHex } from "./forageHex";
 import type { GameState } from "./GameState";
 import { huntOnHex } from "./huntOnHex";
+import { isOutOfTime } from "./isOutOfTime";
 import { masterTarget } from "./masterTarget";
 import { moveUnit } from "./moveUnit";
 import { payForTech } from "./payForTech";
+import type { GameAction } from "./GameAction";
+import type { PlayerAction } from "./PlayerAction";
 import { receiveSpiritGuidance } from "./receiveSpiritGuidance";
 import { recoverHex } from "./recoverHex";
 import { scoutHexes } from "./scoutHexes";
@@ -36,16 +39,18 @@ import { shareUnlockedPartsOfMeetingTribes } from "./shareUnlockedPartsOfMeeting
 import { spendExperience } from "./spendExperience";
 import { stealCard } from "./stealCard";
 import { takeCard } from "./takeCard";
+import { timeOutTurn } from "./timeOutTurn";
 import { tradeWithTribe } from "./tradeWithTribe";
 import { trainUnit } from "./trainUnit";
 import { turnInfluenceIntoCraft } from "./turnInfluenceIntoCraft";
 import { useAbility } from "./useAbility";
+import { withClockHandedOn } from "./withClockHandedOn";
 import { withStrengthOfNewTechs } from "./withStrengthOfNewTechs";
 
 function applyWhileChoiceWaits(
   state: GameState,
   choice: WaitingChoice,
-  action: GameAction,
+  action: PlayerAction,
 ): Result<GameState, ReasonCode> {
   switch (choice.kind) {
     case "make_room":
@@ -64,8 +69,8 @@ function applyWhileChoiceWaits(
 }
 
 function isChoiceAnswer(
-  action: GameAction,
-): action is Extract<GameAction, { readonly type: "make_room" | "escape" }> {
+  action: PlayerAction,
+): action is Extract<PlayerAction, { readonly type: "make_room" | "escape" }> {
   return action.type === "make_room" || action.type === "escape";
 }
 
@@ -78,7 +83,7 @@ function withNextQueuedChoice(state: GameState): GameState {
 
 function applyAtOnlyAction(
   state: GameState,
-  action: Extract<GameAction, { readonly type: AtOnlyIntentType }>,
+  action: Extract<PlayerAction, { readonly type: AtOnlyIntentType }>,
 ): Result<GameState, ReasonCode> {
   switch (action.type) {
     case "train":
@@ -96,7 +101,7 @@ function applyAtOnlyAction(
 
 function cardActionResult(
   state: GameState,
-  action: Extract<GameAction, { readonly type: CardIntentType }>,
+  action: Extract<PlayerAction, { readonly type: CardIntentType }>,
 ): Result<GameState, ReasonCode> {
   switch (action.type) {
     case "take_card":
@@ -118,20 +123,20 @@ function cardActionResult(
 
 function applyCardAction(
   state: GameState,
-  action: Extract<GameAction, { readonly type: CardIntentType }>,
+  action: Extract<PlayerAction, { readonly type: CardIntentType }>,
 ): Result<GameState, ReasonCode> {
   const applied = cardActionResult(state, action);
   return applied.ok ? { ok: true, value: withStrengthOfNewTechs(state, applied.value) } : applied;
 }
 
 type GroupedAction = Extract<
-  GameAction,
+  PlayerAction,
   {
     readonly type: AtOnlyIntentType | CardIntentType | SettlementIntentType | TraditionIntentType;
   }
 >;
 
-function isGroupedAction(action: GameAction): action is GroupedAction {
+function isGroupedAction(action: PlayerAction): action is GroupedAction {
   return (
     isAtOnlyIntent(action) ||
     isCardIntent(action) ||
@@ -155,7 +160,7 @@ function applyGroupedAction(state: GameState, action: GroupedAction): Result<Gam
   return action.type === "domesticate" ? domesticate(state, action) : buildSettlement(state, action);
 }
 
-function applyAction(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
+function applyAction(state: GameState, action: PlayerAction): Result<GameState, ReasonCode> {
   if (isGroupedAction(action)) {
     return applyGroupedAction(state, action);
   }
@@ -182,11 +187,11 @@ function applyAction(state: GameState, action: GameAction): Result<GameState, Re
     case "clear_marks":
       return clearMarks(state, action);
     case "end_turn":
-      return { ok: true, value: endTurn(state) };
+      return { ok: true, value: endTurn(endTurnClock(state, action.receivedAt)) };
   }
 }
 
-function applyActionOrAnswer(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
+function applyActionOrAnswer(state: GameState, action: PlayerAction): Result<GameState, ReasonCode> {
   const choice = state.waitingChoice;
   if (action.by !== (choice === null ? state.turn : choice.by)) {
     return { ok: false, error: "not_your_turn" };
@@ -202,8 +207,19 @@ export function apply(state: GameState, action: GameAction): Result<GameState, R
   if (state.winners !== null) {
     return { ok: false, error: "game_over" };
   }
+  if (action.type === "time_out") {
+    return { ok: true, value: shareUnlockedPartsOfMeetingTribes(timeOutTurn(state, action)) };
+  }
+  if (isOutOfTime(state, action.by, action.receivedAt)) {
+    return { ok: false, error: "out_of_time" };
+  }
   const applied = applyActionOrAnswer(state, action);
   return applied.ok
-    ? { ok: true, value: shareUnlockedPartsOfMeetingTribes(applied.value) }
+    ? {
+        ok: true,
+        value: shareUnlockedPartsOfMeetingTribes(
+          withClockHandedOn(state, applied.value, action.receivedAt),
+        ),
+      }
     : applied;
 }

@@ -73,5 +73,7 @@ export function createStateFromGiven(given: GivenMatch): GameState {
     attackAwaitingEscape: null,
     endOfTurnStepsLeft: null,
     winners: null,
+    turnClock: { usedMs: 0, runningSince: 0 },
+    timedOutSeats: [],
   };
 }

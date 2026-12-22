@@ -25,7 +25,7 @@ function stateWith(first: GivenTribe): GameState {
 }
 
 function mastering(state: GameState, target: MasterTarget): GameState | string {
-  const applied = apply(state, { type: "master", target, by: 1 });
+  const applied = apply(state, { type: "master", target, by: 1, receivedAt: 0 });
   return applied.ok ? applied.value : applied.error;
 }
 

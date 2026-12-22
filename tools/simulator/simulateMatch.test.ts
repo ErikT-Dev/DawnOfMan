@@ -81,14 +81,14 @@ describe("the simulator's count of attacks, escapes and trades", () => {
       2: { units: [{ at: "1,0" }, { at: "5,0" }] },
     },
   });
-  const attack = { type: "attack", by: 1, from: "0,0", to: "1,0" } as const;
+  const attack = { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" } as const;
   const none = { attacks: 0, escapes: 0, trades: 0, settlementsBuilt: 0, traditionsAdopted: 0 };
 
   it("counts an attack whose attacked unit escapes, and a trade", () => {
     const escaped = tallyAcceptedAction(none, attack, { before, after: before });
     const traded = tallyAcceptedAction(
       escaped,
-      { type: "trade", by: 1, with: 2, gain: "Food" },
+      { type: "trade", by: 1, receivedAt: 0, with: 2, gain: "Food" },
       {
         before,
         after: before,
@@ -110,12 +110,12 @@ describe("the simulator's count of attacks, escapes and trades", () => {
   it("counts a settlement built and a tradition adopted", () => {
     const built = tallyAcceptedAction(
       none,
-      { type: "build", by: 1, at: "0,0", helper: "1,0" },
+      { type: "build", by: 1, receivedAt: 0, at: "0,0", helper: "1,0" },
       { before, after: before },
     );
     const adopted = tallyAcceptedAction(
       built,
-      { type: "adopt_tradition", by: 1, tradition: "Better storage" },
+      { type: "adopt_tradition", by: 1, receivedAt: 0, tradition: "Better storage" },
       { before, after: before },
     );
     expect(adopted).toEqual({ ...none, settlementsBuilt: 1, traditionsAdopted: 1 });

@@ -16,7 +16,7 @@ describe("createMemoryRoomStorage", () => {
     saveNewMatch(storage.sql, 5, setup, { game: room.state, players: room.players });
     const logged = {
       actionId: v.parse(ACTION_ID_SCHEMA, "action-1"),
-      action: { type: "end_turn" as const, by: 1 as const },
+      action: { type: "end_turn" as const, by: 1 as const, receivedAt: 0 },
     };
     const rows = saveAcceptedAction(storage.sql, { room, actionCount: 1 }, logged);
     const saved = loadSavedMatch(storage.sql);

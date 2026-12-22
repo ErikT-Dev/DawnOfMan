@@ -51,6 +51,8 @@ const GAME_STATE_SCHEMA = v.object({
   attackAwaitingEscape: v.nullable(ATTACK_AWAITING_ESCAPE_SCHEMA),
   endOfTurnStepsLeft: v.nullable(v.array(v.picklist(END_OF_TURN_STEP_NAMES))),
   winners: v.nullable(v.array(SEAT_SCHEMA)),
+  turnClock: v.object({ usedMs: COUNT_SCHEMA, runningSince: v.nullable(COUNT_SCHEMA) }),
+  timedOutSeats: v.array(SEAT_SCHEMA),
 });
 
 export const SAVED_ROOM_STATE_SCHEMA: v.GenericSchema<unknown, SavedRoomState> = v.object({

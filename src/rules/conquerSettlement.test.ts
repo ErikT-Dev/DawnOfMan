@@ -49,7 +49,7 @@ function tribeAfter(state: GameState, action: Parameters<typeof apply>[1], seat:
 describe("attacking a settlement", () => {
   it("refuses an attack on another tribe's settlement that does not say take or destroy", () => {
     const state = stateWith(RAIDERS, SETTLED);
-    expect(apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0" })).toEqual({
+    expect(apply(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" })).toEqual({
       ok: false,
       error: "invalid_choice",
     });
@@ -57,7 +57,7 @@ describe("attacking a settlement", () => {
 
   it("refuses take or destroy on a hex without another tribe's settlement", () => {
     const state = stateWith(RAIDERS, { units: [{ at: "1,0" }, { at: "6,0" }] });
-    expect(apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0", settlement: "take" })).toEqual({
+    expect(apply(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0", settlement: "take" })).toEqual({
       ok: false,
       error: "invalid_choice",
     });
@@ -65,7 +65,7 @@ describe("attacking a settlement", () => {
 
   it("refuses an attack on an empty hex without a settlement", () => {
     const state = stateWith(RAIDERS, { units: [{ at: "6,0" }] });
-    expect(apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0" })).toEqual({
+    expect(apply(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" })).toEqual({
       ok: false,
       error: "no_enemy_there",
     });
@@ -73,19 +73,19 @@ describe("attacking a settlement", () => {
 
   it("takes Health from the owner of an empty settlement for the Strength it lacks", () => {
     const state = stateWith(RAIDERS, EMPTY_SETTLEMENT);
-    const attack = { type: "attack", by: 1, from: "0,0", to: "1,0", settlement: "destroy" } as const;
+    const attack = { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0", settlement: "destroy" } as const;
     expect(tribeAfter(state, attack, 2)?.health).toBe(6);
   });
 
   it("keeps a level the tribe already lost once on its list", () => {
     const state = stateWith(RAIDERS, { ...SETTLED, lostSettlements: ["settlement"] });
-    const attack = { type: "attack", by: 1, from: "0,0", to: "1,0", settlement: "destroy" } as const;
+    const attack = { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0", settlement: "destroy" } as const;
     expect(tribeAfter(state, attack, 2)?.lostSettlements).toEqual(["settlement"]);
   });
 
   it("takes a lost level off the attacker's list when it takes a settlement of that level", () => {
     const state = stateWith({ ...RAIDERS, lostSettlements: ["settlement", "village"] }, SETTLED);
-    const attack = { type: "attack", by: 1, from: "0,0", to: "1,0", settlement: "take" } as const;
+    const attack = { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0", settlement: "take" } as const;
     expect(tribeAfter(state, attack, 1)?.lostSettlements).toEqual(["village"]);
   });
 
@@ -94,7 +94,7 @@ describe("attacking a settlement", () => {
       { ...RAIDERS, strength: 1, settlements: [{ level: "settlement", at: "0,0" }] },
       { units: [{ at: "1,0" }, { at: "6,0" }], strength: 2 },
     );
-    expect(tribeAfter(state, { type: "attack", by: 1, from: "0,0", to: "1,0" }, 1)?.units).toContainEqual(
+    expect(tribeAfter(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" }, 1)?.units).toContainEqual(
       expect.objectContaining({ kind: "Warrior", at: "1,0" }),
     );
   });

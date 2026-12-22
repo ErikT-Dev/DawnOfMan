@@ -32,8 +32,8 @@ const TWO_HUMANS: GivenTribe = {
 };
 
 const TWO_MOVES: ReadonlyArray<GameAction> = [
-  { type: "move", by: 1, from: "0,0", to: "1,-1" },
-  { type: "move", by: 1, from: "-1,0", to: "-1,1" },
+  { type: "move", by: 1, receivedAt: 0, from: "0,0", to: "1,-1" },
+  { type: "move", by: 1, receivedAt: 0, from: "-1,0", to: "-1,1" },
 ];
 
 function heldTech(card: number, tech: string): HeldCard {
@@ -50,7 +50,7 @@ function accepted(state: GameState, action: GameAction): GameState {
 
 function tribeAfterTurn(tribe: GivenTribe, actions: ReadonlyArray<GameAction>): Tribe {
   const state = createStateFromGiven({ hexes: MAP, tribes: { 1: tribe, 2: { units: [{ at: "5,0" }] } } });
-  const ended = [...actions, { type: "end_turn", by: 1 } as const].reduce(accepted, state);
+  const ended = [...actions, { type: "end_turn", by: 1, receivedAt: 0 } as const].reduce(accepted, state);
   const played = ended.tribes.find((candidate) => candidate.seat === 1);
   if (played === undefined) {
     throw new Error("seat 1 has no tribe");
@@ -99,7 +99,7 @@ describe("past tense effects", () => {
       ],
       homeTerrain: landOf("-1,1"),
     };
-    const moves: ReadonlyArray<GameAction> = [{ type: "move", by: 1, from: "-1,0", to: "-1,1" }];
+    const moves: ReadonlyArray<GameAction> = [{ type: "move", by: 1, receivedAt: 0, from: "-1,0", to: "-1,1" }];
     expect(foodGainedBy(heldTech(53, "Catching Animals"), tribe, moves)).toBe(1);
   });
 
@@ -112,8 +112,8 @@ describe("past tense effects", () => {
       ],
     };
     const moves: ReadonlyArray<GameAction> = [
-      { type: "move", by: 1, from: "0,0", to: "1,-1" },
-      { type: "move", by: 1, from: "1,-1", to: "0,-1" },
+      { type: "move", by: 1, receivedAt: 0, from: "0,0", to: "1,-1" },
+      { type: "move", by: 1, receivedAt: 0, from: "1,-1", to: "0,-1" },
     ];
     expect(tribeAfterTurn(tribe, moves).units.map((unit) => unit.at)).toEqual(["0,-1", "1,0"]);
     expect(foodGainedBy(heldTech(16, "Container"), tribe, moves)).toBe(0);
@@ -133,7 +133,7 @@ describe("past tense effects", () => {
   });
 
   it("gives its gain for every hunt", () => {
-    const hunts: ReadonlyArray<GameAction> = [{ type: "hunt", by: 1, at: "0,0" }];
+    const hunts: ReadonlyArray<GameAction> = [{ type: "hunt", by: 1, receivedAt: 0, at: "0,0" }];
     const tribe = tribeAfterTurn({ ...TWO_HUMANS, resources: {}, cards: [heldTech(71, "Hunting Rituals")] }, hunts);
     expect(tribe.resources.Culture).toBe(1);
     expect(tribe.turnHunts).toBe(0);

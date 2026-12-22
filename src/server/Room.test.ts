@@ -125,7 +125,7 @@ describe("Room", () => {
     expect(await first.next()).toMatchObject({ type: "view", view: { stateVersion: 2 } });
     expect(await second.next()).toMatchObject({ type: "view", view: { stateVersion: 2 } });
     expect(await replayOf("accepted-action")).toMatchObject({
-      actionLog: [{ actionId: "a1", action: { type: "end_turn", by: 1 } }],
+      actionLog: [{ actionId: "a1", action: { type: "end_turn", by: 1, receivedAt: 0 } }],
     });
   });
 
@@ -179,7 +179,7 @@ describe("Room", () => {
         saveAcceptedAction(
           state.storage.sql,
           { room, actionCount: 1 },
-          { ...logged, action: { type: "end_turn", by: 1 } },
+          { ...logged, action: { type: "end_turn", by: 1, receivedAt: 0 } },
         ),
     );
 
@@ -287,7 +287,7 @@ describe("Room", () => {
     expect(await response.json()).toEqual({
       schemaVersion: SAVE_SCHEMA_VERSION,
       seed: stored["seed"],
-      actionLog: [{ actionId: "a1", action: { type: "end_turn", by: 1 } }],
+      actionLog: [{ actionId: "a1", action: { type: "end_turn", by: 1, receivedAt: 0 } }],
     });
   });
 });

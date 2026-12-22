@@ -27,7 +27,7 @@ function stateWith(first: GivenTribe, decks: Readonly<Record<string, ReadonlyArr
 }
 
 function using(state: GameState, intent: Omit<UseAbilityIntent, "type">): GameState | string {
-  const applied = apply(state, { type: "use_ability", ...intent, by: 1 });
+  const applied = apply(state, { type: "use_ability", ...intent, by: 1, receivedAt: 0 });
   return applied.ok ? applied.value : applied.error;
 }
 

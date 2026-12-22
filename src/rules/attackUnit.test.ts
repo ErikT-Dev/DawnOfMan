@@ -45,7 +45,7 @@ describe("attacking", () => {
       { ...WARRIOR_TRIBE, strength: 1, homeTerrain: "Forest" },
       { units: [{ at: "1,0" }, { at: "6,0" }], strength: 2 },
     );
-    expect(apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0" })).toEqual({
+    expect(apply(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" })).toEqual({
       ok: false,
       error: "strength_too_low",
     });
@@ -58,7 +58,7 @@ describe("attacking", () => {
       MAP.map((hex) => (hex.at === "1,0" ? { at: "1,0", hex: 5 } : hex)),
     );
     expect(
-      apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0", makeRoom: "Idea" }),
+      apply(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0", makeRoom: "Idea" }),
     ).toEqual({ ok: false, error: "pool_full" });
   });
 
@@ -68,17 +68,17 @@ describe("attacking", () => {
       strength: 0,
       health: 2,
     });
-    const attacked = apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0" });
+    const attacked = apply(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" });
     if (!attacked.ok) {
       throw new Error(attacked.error);
     }
     expect(attacked.value.waitingChoice).toEqual({ kind: "lose_unit", by: 2 });
     expect(tribeOf(attacked.value, 2)?.health).toBe(6);
-    expect(apply(attacked.value, { type: "end_turn", by: 1 })).toEqual({
+    expect(apply(attacked.value, { type: "end_turn", by: 1, receivedAt: 0 })).toEqual({
       ok: false,
       error: "not_your_turn",
     });
-    const answered = apply(attacked.value, { type: "lose_unit", by: 2, at: "6,0" });
+    const answered = apply(attacked.value, { type: "lose_unit", by: 2, receivedAt: 0, at: "6,0" });
     expect(answered.ok && tribeOf(answered.value, 2)?.units.map((unit) => unit.at)).toEqual([
       "3,0",
     ]);
@@ -86,12 +86,12 @@ describe("attacking", () => {
 
   it("asks for no unit to lose when the attacked tribe keeps a single unit", () => {
     const state = stateWith(WARRIOR_TRIBE, { units: [{ at: "1,0" }], strength: 0, health: 1 });
-    const attacked = apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0" });
+    const attacked = apply(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" });
     expect(attacked.ok && attacked.value.waitingChoice).toBeNull();
   });
   it("refuses an attack by a Human", () => {
     const state = stateWith(WARRIOR_TRIBE, DEFENDERS);
-    expect(apply(state, { type: "attack", by: 1, from: "-1,0", to: "0,0" })).toEqual({
+    expect(apply(state, { type: "attack", by: 1, receivedAt: 0, from: "-1,0", to: "0,0" })).toEqual({
       ok: false,
       error: "no_such_unit",
     });
@@ -99,7 +99,7 @@ describe("attacking", () => {
 
   it("refuses an attack on a hex that does not neighbour the attacker", () => {
     const state = stateWith(WARRIOR_TRIBE, DEFENDERS);
-    expect(apply(state, { type: "attack", by: 1, from: "0,0", to: "2,0" })).toEqual({
+    expect(apply(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "2,0" })).toEqual({
       ok: false,
       error: "not_neighbouring",
     });
@@ -107,7 +107,7 @@ describe("attacking", () => {
 
   it("refuses an attack on a hex that holds no enemy unit", () => {
     const state = stateWith(WARRIOR_TRIBE, DEFENDERS);
-    expect(apply(state, { type: "attack", by: 1, from: "0,0", to: "-1,0" })).toEqual({
+    expect(apply(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "-1,0" })).toEqual({
       ok: false,
       error: "no_enemy_there",
     });
@@ -118,7 +118,7 @@ describe("attacking", () => {
       { ...WARRIOR_TRIBE, units: [{ kind: "Warrior", at: "0,0", movesUsed: MOVES_PER_TURN.Warrior }] },
       DEFENDERS,
     );
-    expect(apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0" })).toEqual({
+    expect(apply(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" })).toEqual({
       ok: false,
       error: "no_move_left",
     });
@@ -130,7 +130,7 @@ describe("attacking", () => {
       DEFENDERS,
       MAP.map((hex) => (hex.at === "1,0" ? { ...hex, faceDown: true } : hex)),
     );
-    expect(apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0" })).toEqual({
+    expect(apply(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" })).toEqual({
       ok: false,
       error: "hex_face_down",
     });
@@ -138,7 +138,7 @@ describe("attacking", () => {
 
   it("refuses an attack the tribe cannot pay for", () => {
     const state = stateWith({ ...WARRIOR_TRIBE, resources: { Opportunity: 1, Skill: 1 } }, DEFENDERS);
-    expect(apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0" })).toEqual({
+    expect(apply(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" })).toEqual({
       ok: false,
       error: "cannot_pay",
     });
@@ -148,7 +148,7 @@ describe("attacking", () => {
       units: [{ at: "1,0" }, { kind: "Leader", at: "2,0" }, { at: "6,0" }],
       strength: 2,
     };
-    const attack = { type: "attack", by: 1, from: "0,0", to: "1,0" } as const;
+    const attack = { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" } as const;
     const withTech = stateWith({ ...WARRIOR_TRIBE, strength: 3 }, {
       ...defenders,
       cards: [{ card: 60, discovered: ["Hierarchy"], mastered: [], chosen: {} }],
@@ -166,7 +166,7 @@ describe("attacking", () => {
         cards: [{ card: 2, discovered: ["Throwing"], mastered: [], chosen: {} }],
       },
     );
-    const result = apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0" });
+    const result = apply(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" });
     expect(result.ok && result.value.waitingChoice).toEqual({ kind: "lose_unit", by: 2 });
     expect(result.ok && result.value.queuedChoices).toEqual([{ kind: "lose_unit", by: 1 }]);
   });
@@ -183,7 +183,7 @@ describe("attacking", () => {
       },
       { ...DEFENDERS, health: 8 },
     );
-    const result = apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0" });
+    const result = apply(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" });
     const attackers = result.ok ? tribeOf(result.value, 1) : undefined;
     expect(attackers?.action).toBe(1);
     expect(attackers?.experience).toBe(2);
@@ -194,7 +194,7 @@ describe("attacking", () => {
       { ...WARRIOR_TRIBE, cards: [{ card: 85, discovered: ["Mask"], mastered: [], chosen: {} }] },
       { ...DEFENDERS, health: 8 },
     );
-    const result = apply(state, { type: "attack", by: 1, from: "0,0", to: "1,0" });
+    const result = apply(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" });
     expect(result.ok ? tribeOf(result.value, 2)?.health : undefined).toBe(5);
   });
 });

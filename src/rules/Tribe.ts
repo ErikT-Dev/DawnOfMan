@@ -11,4 +11,5 @@ export type Tribe = Omit<
   readonly turnMoves: ReadonlyArray<TurnMove>;
   readonly turnHunts: number;
   readonly freeMovesUsed: number;
+  readonly timeBankMs: number;
 };

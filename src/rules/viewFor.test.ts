@@ -32,6 +32,7 @@ const STATE_ONLY_TRIBE_FIELDS: ReadonlyArray<string> = [
   "turnMoves",
   "turnHunts",
   "freeMovesUsed",
+  "timeBankMs",
 ];
 
 describe("viewFor", () => {

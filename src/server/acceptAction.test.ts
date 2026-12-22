@@ -12,7 +12,7 @@ const ACCOUNT_ID_SCHEMA = v.pipe(v.string(), v.brand("AccountId"));
 const START = createMatch(2, 1).state;
 const LOGGED_END_TURN = {
   actionId: v.parse(ACTION_ID_SCHEMA, "a1"),
-  action: { type: "end_turn", by: 1 },
+  action: { type: "end_turn", by: 1, receivedAt: 0 },
 } as const;
 
 function account(name: string): AccountId {

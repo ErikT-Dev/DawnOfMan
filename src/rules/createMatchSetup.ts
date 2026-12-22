@@ -32,7 +32,7 @@ export function createMatchSetup(players: PlayerCount, seed: number): MatchStart
     return startHexes === undefined ? [] : [startingTribe(seat, startHexes)];
   });
   return {
-    state: { round: 1, turn: 1, hexes: island.hexes, tribes, ...dealCards(rng), waitingChoice: null, queuedChoices: [], attackAwaitingEscape: null, endOfTurnStepsLeft: null, winners: null },
+    state: { round: 1, turn: 1, hexes: island.hexes, tribes, ...dealCards(rng), waitingChoice: null, queuedChoices: [], attackAwaitingEscape: null, endOfTurnStepsLeft: null, winners: null, turnClock: { usedMs: 0, runningSince: 0 }, timedOutSeats: [] },
     turnOrder,
   };
 }

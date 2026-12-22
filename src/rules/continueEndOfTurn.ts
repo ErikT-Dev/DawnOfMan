@@ -15,6 +15,7 @@ import { payFood } from "./payFood";
 import { payUpkeepPayment } from "./payUpkeepPayment";
 import { seasonOf } from "./seasonOf";
 import type { Tribe } from "./Tribe";
+import { turnTribeOf } from "./turnTribeOf";
 import { upkeepStepsOf } from "./upkeepStepsOf";
 import { winnersOf } from "./winnersOf";
 
@@ -49,14 +50,6 @@ function runEndOfTurnStep(
     case "unspent_influence":
       return { ...tribe, unspentInfluence: tribe.influence };
   }
-}
-
-function tribeOnTurn(state: GameState): Tribe {
-  const tribe = state.tribes.find((candidate) => candidate.seat === state.turn);
-  if (tribe === undefined) {
-    throw new Error(`seat ${String(state.turn)} has no tribe`);
-  }
-  return tribe;
 }
 
 function isLastDeckEmpty(state: GameState): boolean {
@@ -108,7 +101,7 @@ export function continueEndOfTurn(
     return passTurn({ ...state, endOfTurnStepsLeft: null });
   }
   if (step === "upkeep") {
-    return continueEndOfTurn(state, [...upkeepStepsOf(tribeOnTurn(state)), ...stepsLeft]);
+    return continueEndOfTurn(state, [...upkeepStepsOf(turnTribeOf(state)), ...stepsLeft]);
   }
   const tribes = state.tribes.map((tribe) =>
     tribe.seat === state.turn ? runEndOfTurnStep(tribe, step, state) : tribe,

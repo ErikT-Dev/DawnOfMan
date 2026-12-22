@@ -95,6 +95,11 @@ Written by the helpers.
   matches started while it is set; the time browser test runs its own local server with it.
   Option: a local-only create-room option. Shows up in the browser tests only.
 
+- Item 1.1 (protected, WF-04): `tools/simulator/cardTally.test.ts`,
+  `createMemoryRoomStorage.test.ts` and `simulateMatch.test.ts` give their hand-made actions
+  `receivedAt: 0`, because every logged action now carries the time it was received (Q124.2).
+  No check changed.
+
 ## Waiting for the owner
 
 Written by the starter (2026-12-22). Nothing: the phase needs no secret, account or dashboard
@@ -129,7 +134,7 @@ next message, deadlines included ("at or after"). No hostile check may leave sta
 rejected message: make due time-outs part of the `wait` or the alarm, never of a rejection.
 Order: 1.1, 1.2, 2, 3.1, 3.2, 4, 5.1, 5.2 (4 can go at any point after 1.2).
 
-- [ ] **1.1 The turn clock in the engine** (large). TL1.1 to TL1.6, TL3.1, the engine half of
+- [x] **1.1 The turn clock in the engine** (large). TL1.1 to TL1.6, TL3.1, the engine half of
   TL3.3. The state gains the turn's clock (time used, running since, as Q124.2) and each tribe's
   bank in ms (TL1.2, 900 000 at the start); every `GameAction` carries `receivedAt`; the match's
   first turn starts at the match's start time (`createMatch`, `startRoomMatch`), each next turn
@@ -140,6 +145,28 @@ Order: 1.1, 1.2, 2, 3.1, 3.2, 4, 5.1, 5.2 (4 can go at any point after 1.2).
   `end_turn` would (T3.4, with the bank emptied as far as used), its time being the deadline.
   Unit tests for each rule through `apply`. Raise `SAVE_SCHEMA_VERSION` to 8 (Q124.1) and update
   the saved-state schema. No server or driver change yet beyond what compiles.
+  Done (2026-12-22): `GameState.turnClock` (`usedMs`, `runningSince`, null when stopped) and
+  `timedOutSeats`; `Tribe.timeBankMs`; `GameAction` is `PlayerAction` (intent, `by`,
+  `receivedAt`) or `TimeOutAction`; helpers `turnTimeLimitMsOf`, `turnFreeTimeMsOf`,
+  `turnDeadlineOf`, `isOutOfTime`, `endTurnClock`, `withClockHandedOn`, `timeOutTurn`,
+  `turnTribeOf`; tests in `src/rules/turnClock.test.ts`; `out_of_time` in `REASON_CODES` with
+  its text in `REASON_TEXTS`; save version 8, saved-state and logged-action schemas updated.
+  Differs: the match's first turn starts at time 0 (`createMatchSetup`, `createStateFromGiven`),
+  and the server stamps every action `receivedAt: 0` (`UNTIMED_RECEIVED_AT` in
+  `handleActionMessage.ts`), so no time passes on the server yet; `createMatch` and
+  `startRoomMatch` take no start time yet, since their callers in `tools/simulator/` are
+  protected. A `time_out` before its deadline, or while an escape or `lose_unit` choice waits,
+  throws (the room only makes due time-outs; choices come in 2). `make_room` waiting at a
+  time-out is dropped (Q124.5).
+  For later items: 1.2 threads the room's clock into `handleRoomMessage`/`handleActionMessage`
+  (replacing `UNTIMED_RECEIVED_AT`) and a start time into `createMatch`/`startRoomMatch`; it
+  calls `isOutOfTime(state, seat, receivedAt)` before the `stale_state` check and
+  `turnDeadlineOf(state)` to find due time-outs, applied as
+  `{ type: "time_out", by: state.turn, receivedAt }` through `apply`; it removes `timeBankMs`
+  from `STATE_ONLY_TRIBE_FIELDS` in `viewFor.test.ts` when the view gets the bank. In 1.1 the
+  turn's clock keeps running while a choice waits; 2 stops it (`runningSince: null`, `usedMs`
+  kept) and gives choices their clock, and must also remove a seat from `timedOutSeats` when a
+  choice of that seat starts (`withClockHandedOn` already does it for a new `waitingChoice`).
 - [ ] **1.2 Time in the room, the view and the game driver** (large). TL1.7, TL3.3 and the turn
   scenarios of `time.yaml` (all but the choice and away ones). The room stamps `receivedAt` from
   an injected clock (TE-03; `Date.now()` only in `Room.ts`), makes due time-outs before handling

@@ -21,7 +21,7 @@ describe("unlocking by meeting", () => {
         3: { units: [{ at: "3,0" }, { at: "5,0" }], unlocked: ["hex exhaustion", "trade"] },
       },
     });
-    const moved = apply(state, { type: "move", by: 1, from: "0,0", to: "1,0" });
+    const moved = apply(state, { type: "move", by: 1, receivedAt: 0, from: "0,0", to: "1,0" });
     const unlocked = moved.ok ? moved.value.tribes.map((tribe) => tribe.unlocked) : [];
     const allParts = ["trade", "hex exhaustion", "Warrior"];
     expect(unlocked).toEqual([allParts, allParts, allParts]);

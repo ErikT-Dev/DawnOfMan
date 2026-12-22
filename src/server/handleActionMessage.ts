@@ -24,6 +24,8 @@ import type { RoomMatch } from "./RoomMatch";
 import type { RoomMessageOutcome } from "./RoomMessageOutcome";
 import type { RoomPlayer } from "./RoomPlayer";
 
+const UNTIMED_RECEIVED_AT = 0;
+
 function earlierReply(room: RoomMatch, seat: Seat, actionId: ActionId): ServerMessage | undefined {
   const isAccepted = room.actionLog.some(
     (logged) => logged.action.by === seat && logged.actionId === actionId,
@@ -235,7 +237,7 @@ export function handleActionMessage(
   if (message.stateVersion !== player.stateVersion) {
     return rejectAction(room, player.seat, message.actionId, "stale_state");
   }
-  const action = { ...intentOf(message), by: player.seat };
+  const action = { ...intentOf(message), by: player.seat, receivedAt: UNTIMED_RECEIVED_AT };
   const result = apply(room.state, action);
   return result.ok
     ? acceptAction(room, { actionId: message.actionId, action }, result.value)
