@@ -12,7 +12,9 @@ disagree, this file wins.
 - **UI1.3** The game screen is laid out for 1920×1080. On a larger screen the whole screen scales
   up evenly, and the map gets the extra room. On a smaller screen the side panels get narrower,
   the map gets less room, and panel contents that no longer fit scroll inside their panel; the top
-  and bottom bars always show whole.
+  and bottom bars always show whole. The bottom bar's choices (the player's units, where the
+  selected unit can move, a choice the player must make) wrap into two rows; only choices beyond
+  those two rows scroll inside the bar.
 - **UI1.4** Everything a player clicks is at least 24×24 pixels.
 
 ## 2. The game screen
