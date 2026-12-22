@@ -401,6 +401,24 @@ Finisher (2026-12-22). Not green: two findings stay.
 
 **F2** `e2e/mapView.spec.ts:76` fails at all three sizes, locally and on GitHub: "the whole island again" (line 33, the canvas picture after "Show the whole island" is not equal to the first one). Every other step of the test passes. Likely cause: `steadyMapPicture` screenshots the whole `canvas` element, and the new top bar (turn time, free time, bank) or the tribe lines are drawn over it with text that changes every second, so a picture that is steady for 250 ms differs from one taken seconds earlier. A fixer should check this against the picture and mask or crop those parts in the helper, not loosen the assertion.
 
+#### Review findings (2026-12-23)
+
+Verdict: ready after fixes. The engine matches TL1.1 to TL1.7, TL2.1, TL2.2, TL3.1 to TL3.3 and TL4.1; every Builds item is there; every protected change is listed. The reviewer checked four points the builders raised and found them sound: the `createStateFromGiven.test.ts` bank change (825,000 to 800,000) is a change of meaning from Q126.1, still exact; the choice scenarios' `then` values are unchanged from master and tell right from wrong; the session pace (1 to 47 s, mean 24 s) comes from the budget's 2 hours and 300 actions; save version 8 with `clockScale` is fine because version 8 was never deployed (AR-09).
+
+**R1 (blocker)** A player can freeze a room by sending an accepted action whose id is the one the room will give a later time-out (`time-out-<round>-<seat>`, `choice-time-out-<deadline>-<seat>`). `action_log` has `PRIMARY KEY (seat, action_id)` and the insert has no conflict handling (`src/server/createRoomTables.ts:19`, `src/server/saveAcceptedAction.ts:13-19`); client ids accept any non-empty string (`src/shared/ACTION_ID_SCHEMA.ts`). The time-out insert then throws in `keep()` before memory is updated, and since `makeDueTimeOuts` (`src/server/makeDueTimeOuts.ts:12-16`) runs first in every message and every alarm, the room never moves again. Breaks MP-01, MP-03, MP-10. Fix: put server ids where no client id can reach them (refuse a reserved prefix in the client message schema as malformed, or log time-outs under a key clients cannot use); hostile-client tests in both orders; record as an amendment to Q125.2.
+
+**R2** `e2e/SCALED_CLOCK_SERVER.ts` holds the second browser-test server's command (scale, port, persist folder, migrate then `wrangler dev`) that the protected `playwright.config.ts` reads, but it is not in `kit.json` `protectedPaths` (WF-04, WF-20). Fix: add it to `protectedPaths` (a protected change, listed for the owner), or move the command into `playwright.config.ts`.
+
+**R3** The new TL2.2 behaviours have unit tests (`src/rules/choiceClock.test.ts`) but no scenarios (TE-01): a choice ending early because the bank runs out, each queued choice getting its own 30 s, the turn player's own choice stopping their turn clock, and Q126.4 (playing on after one's own choice timed out). Fix: add them to `harness/scenarios/time.yaml` in a `HARNESS:` commit with their `required.yaml` names (protected), on the record.
+
+**R4 (for the owner, no fix now)** During a choice the top bar shows "Paused" (`src/client/TurnClock.tsx:19`) instead of the stopped turn's time left, which UI2.3 names. On the record as Q129.1; raised with the owner at approval.
+
+**R5** The replay's `setup` is typed `unknown` (`src/server/MatchReplay.ts:6`). Fix: type it as `MatchSetup` and parse it with `MATCH_SETUP_SCHEMA` in `readMatchReplay` (TS-07).
+
+**R6 (report note, no fix)** `awake-seconds-per-action` 9.47 of 10 is a property of the estimate: about 9.1 s per wake times wakes per action, so a few more rejected bot steps or counting connects and closes would cross 10. The releaser says this in the report; phase 15's live check decides.
+
+Fixer groups: A = F1, R1, R5 (saved state, action ids, replay); B = F2, R2, R3 (browser test, protected paths, scenarios).
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -415,6 +433,7 @@ Finisher (2026-12-22). Not green: two findings stay.
 | Builder 5.1 | 18 | 169,247 | 65 | done |
 | Builder 5.2 | 11 | 143,258 | 40 | done |
 | Finisher | 32 | 118,957 | 62 | partial (F1, F2) |
+| Phase reviewer | 6 | 177,412 | 43 | done (R1 to R6) |
 
 ## Report
 
