@@ -201,6 +201,14 @@ Order: 1.1, 1.2, 2, 3.1, 3.2, 4, 5.1, 5.2 (4 can go at any point after 1.2).
   and the first player's time bank shrink. Run it locally with `--workers=2` (FE-12) after
   CF-06's port check; the rest of the suite runs on GitHub.
 
+### Finish
+
+#### Helper log
+
+| Job | Minutes | Tokens | Tool calls | Result |
+|---|---|---|---|---|
+| Starter | 8 | 180,020 | 51 | done |
+
 ## Report
 
 Written by the releaser.
