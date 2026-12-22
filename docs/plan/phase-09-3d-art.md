@@ -149,6 +149,14 @@ Written by the helpers.
 - Q118.4: a hex board with only a domestication is coloured and small as for the tribe's piece,
   with no badge, and "Boards on the map" names it ("red pen of animals", "field of grain");
   the stats panel's Domesticated list still names the kinds. Shows up on the map's boards.
+- Q119.1: the camp, village, city, pen and field are laid out anew from the design's own parts to
+  fit half a hex, at 1.7 times the design's size; the design's layouts span the whole back of the
+  hex. Options: the design's layouts at the design's size, with the unit in front of them. Shows
+  up on every settlement and domestication.
+- Q119.2: a settlement or domestication stands in the middle of its hex when alone and on the
+  right half beside a unit (the unit on the left); a settlement and a domestication on one hex
+  take the right and left halves, and a unit there stands in front of them. Option: one fixed
+  place for each piece. Shows up on every hex with a piece.
 
 ## Waiting for the owner
 
@@ -323,11 +331,26 @@ harness, and can go at any point before 4.2).
   the phase file: V1.2 also names domestications (Q118.1). For later items: 4.2 finds a hex's
   domestication with `domesticationOnHex(view, at)` (`src/client/`, returns `seat` and
   `domesticated.kind`) and passes `isBesideASettlement` for it too.
-- [ ] **4.2 Settlements and domestication models** (large). D9: the camp (two tents, a fire, a
+- [x] **4.2 Settlements and domestication models** (large). D9: the camp (two tents, a fire, a
   drying rack, a pennant), the village (five huts, a totem, a palisade), the city (a longhouse,
   huts, standing stones, a stone wall, two pennants), the pen (a fence with animals) and the field
   of grain, pennants and decorations on the `tribe` material. Replace `SettlementMarker.tsx`'s
   cones; add the pen and field on the hexes from 4.1. Keep the settlement outline (`HexRing`).
+  Done (2026-12-22): `settlement_models.py` builds `settlement` (the camp), `village`, `city`,
+  `pen` and `field` from the design's parts, now in `settlements_lib.py` (the design's
+  `settlements.py` loads them from there), on flat ground at 1.7 times the design's size (Q119.1);
+  `settlements.glb` is 0.24 MB (`game-assets` about 2.82 MB); previews in
+  `harness/screens/models/`. `PieceMarker` draws every unit, settlement and domestication (it
+  replaces `UnitMarker` and `SettlementMarker`) at `piecePlaceOf(piece, piecesOnHex)` (it replaces
+  `unitStandingPlaceOf`, Q119.2); `DOMESTICATION_MODEL_NAMES` names the pen and field; a test
+  finds every level and domestication in `settlements.glb` with a tribe part. The settlement
+  outline (`HexRing`) is unchanged. Seen in a Blender composition of the exported models at the
+  client's places (scratch only): the pieces fit their halves and leave the board's place clear;
+  the first path's browser test passes at 2560x1440 (no e2e test builds a settlement, so none is
+  seen in the browser yet). Differs from the phase file: nothing. For later items: Forest,
+  Jungle and Taiga trees hide part of a settlement or field at whole-map zoom, as they do units
+  (item 5 may want to check it); two tribes' domestications on one hex would share a place.
+  Browser screenshots were not retaken (item 6).
 - [ ] **5 Water animation, reduced motion and readable boards** (large). The Sea tiles and the
   shallow water move gently (Q112.10): `frameloop="demand"` with frames asked at most 30 times a
   second while water is on screen, none under `prefers-reduced-motion: reduce` or while the page

@@ -4360,3 +4360,36 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `TribeView.ts`, `TRIBE_VIEW_ENTRIES.ts`, `PROTOCOL_VERSION.ts`; `src/rules/domesticate.ts` and
   its users; `src/server/SAVE_SCHEMA_VERSION.ts`; `src/client/domesticationOnHex.ts`,
   `map/hexBoardsOf.ts`, `map/hexBoardText.ts`.
+
+## Q119. The settlement and domestication models (phase 09, item 4.2)
+
+- **From:** the builder of item 4.2 (2026-12-22).
+- **Questions and solutions:**
+  1. **Layout and size.** The design's camp, village and city spread over the whole back of the
+     hex, with the tribe's unit in front, and the pen and field over most of it. On the map a unit
+     on a settlement's hex stands at the left (Q117.3), so each model is laid out anew from the
+     design's own parts (tents, huts, longhouse, fire, drying rack, palisade, stone wall,
+     standing stones, totem, pennants, animals, fence, rows of grain) to fit half a hex, and
+     drawn 1.7 times the design's size so a camp still reads at whole-map zoom among the tiles'
+     props. The camp keeps two tents, a fire, a drying rack and a pennant; the village five huts,
+     a totem and a palisade, with a pennant; the city a longhouse, four huts (the design has
+     six), two standing stones, a stone wall and two pennants; the pen three animals (the design
+     has four). The parts moved from the design's `settlements.py` into `settlements_lib.py`,
+     which `settlements.py` now loads, so the design and the game share them. Options: the
+     design's layouts at the design's size, with the unit in front of them (the settlement would
+     cover the hex's back and centre). Easy to undo (one number and five layouts in
+     `settlement_models.py`).
+  2. **Where the pieces stand.** A settlement or domestication alone on its hex stands in the
+     middle, a little behind the centre; beside a unit it stands on the right half and the unit
+     on the left. A settlement and a domestication on one hex (a domestication's Herds or Grains
+     hex can also be settled) take the right and left halves, and a unit there stands in front of
+     them, behind the small board. Two tribes' domestications on one hex would stand in the same
+     place. Option: one fixed place per piece whatever else stands there. Easy to undo.
+  3. **The tribe colour.** The pennants, the tents' bands, the totem's bands and the longhouse's
+     ridge are on the `tribe` material, as the units' tunics (Q112.3).
+  4. **Size.** `settlements.glb` is 0.24 MB: `game-assets` is about 2.82 MB of 8 MB.
+- **Where:** `art/blender/settlement_models.py`, `settlements_lib.py`, `settlements.py`,
+  `build.py`, `README.md`; `public/models/settlements.glb`; `harness/screens/models/`
+  (`settlement`, `village`, `city`, `pen`, `field`); `src/client/map/` (`PieceMarker.tsx`,
+  `MapPieces.tsx`, `piecePlaceOf.ts`, `HexPiece.ts`, `DOMESTICATION_MODEL_NAMES.ts`,
+  `MODEL_FILES.ts`).
