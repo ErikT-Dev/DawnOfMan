@@ -1,4 +1,5 @@
 import * as v from "valibot";
+import { MATCH_SETUP_SCHEMA } from "./MATCH_SETUP_SCHEMA";
 import type { MatchReplay } from "./MatchReplay";
 import { readSavedSchemaVersion } from "./readSavedSchemaVersion";
 import { readStoredJson } from "./readStoredJson";
@@ -23,5 +24,5 @@ export function readMatchReplay(sql: RoomSql): MatchReplay | null {
       const { actionId, action } = v.parse(ACTION_ROW_SCHEMA, row);
       return { actionId, action: readStoredJson(action, v.unknown()) };
     });
-  return { schemaVersion, seed, setup: readStoredJson(setup, v.unknown()), actionLog };
+  return { schemaVersion, seed, setup: readStoredJson(setup, MATCH_SETUP_SCHEMA), actionLog };
 }
