@@ -400,6 +400,7 @@ Order: 1.1, 1.2, 2, 3.1, 3.2, 4, 5.1, 5.2 (4 can go at any point after 1.2).
 | Builder 3.2 | 13 | 162,486 | 44 | done |
 | Builder 4 | 18 | 156,699 | 62 | done |
 | Builder 5.1 | 18 | 169,247 | 65 | done |
+| Builder 5.2 | 11 | 143,258 | 40 | done |
 
 ## Report
 
