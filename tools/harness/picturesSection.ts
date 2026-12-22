@@ -33,7 +33,7 @@ export function picturesSection(screensFolder: string, reportFolder: string): Re
   return {
     title: "Models and the island",
     html: [
-      "<p>Each model's preview, rendered by <code>npm run models</code>.</p>",
+      "<p>Each model's preview, rendered by the Blender scripts (<code>art/blender/build.py</code>) when they build it.</p>",
       galleryOf(join(screensFolder, MODELS), reportFolder, PICTURE_WIDTH),
       "<p>The island at whole-map and close zoom at each screen size, from the browser test <code>e2e/island.spec.ts</code> (every hex face up, with settlements, domestications and units of both tribes).</p>",
       galleryOf(join(screensFolder, ISLAND), reportFolder, SCREENSHOT_WIDTH),

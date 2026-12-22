@@ -25,7 +25,7 @@ review checks them at the end of every phase.
 | Hostile client and host contract tests | `messages.yaml` scenarios (MP-10) and `GAME_HOST_CONTRACT` for `RemoteGameHost` (AR-04) | in check |
 | Check timer (`tools/check/checkTool.ts`) | a local `npm run check` within the `check-time` budget | in check |
 | size-limit (`.size-limit.js`) | the `initial-download` budget (FE-09) | in check |
-| glTF Validator (`npm run models`) | every model in `public/models/` is valid glTF and the `game-assets` budget is measured | in check |
+| glTF Validator (`npm run models`) | every model in `public/models/` is valid glTF (the harness's project checks measure the `game-assets` budget) | in check |
 | Playwright with axe (`e2e/`) | the pages at 1280×720, 1920×1080 and 2560×1440, no horizontal scrolling, accessibility (FE-05, FE-06) | GitHub Check workflow; `npm run e2e` locally |
 | GitHub Check workflow (`.github/workflows/check.yml`) | `npm run check` as a phase-end run and the browser tests on every branch push | on push |
 | Deploy workflow (`.github/workflows/deploy.yml`) | protected files approved, checks passed, D1 migrations applied before `wrangler deploy`, the live page serves the new bundle (CF-08, D1-01) | on push to master |
