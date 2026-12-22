@@ -12,7 +12,7 @@ describe("createMemoryRoomStorage", () => {
   it("saves a match the way the room does and loads it back", () => {
     const storage = createMemoryRoomStorage();
     const accounts = ["a", "b"].map((name) => v.parse(ACCOUNT_ID_SCHEMA, name));
-    const { setup, room } = startRoomMatch(accounts, 5);
+    const { setup, room } = startRoomMatch(accounts, 5, 0);
     saveNewMatch(storage.sql, 5, setup, { game: room.state, players: room.players });
     const logged = {
       actionId: v.parse(ACTION_ID_SCHEMA, "action-1"),

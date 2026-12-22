@@ -23,7 +23,11 @@ function startingTribe(seat: Seat, startHexes: StartHexes): Tribe {
   return { ...TRIBE_START, seat, units, actionCount, action: actionCount };
 }
 
-export function createMatchSetup(players: PlayerCount, seed: number): MatchStart {
+export function createMatchSetup(
+  players: PlayerCount,
+  seed: number,
+  startedAt: number,
+): MatchStart {
   const rng = createSeededRng(seed);
   const turnOrder = shuffled([...Array(players).keys()], rng);
   const island = createIsland(players, rng);
@@ -32,7 +36,7 @@ export function createMatchSetup(players: PlayerCount, seed: number): MatchStart
     return startHexes === undefined ? [] : [startingTribe(seat, startHexes)];
   });
   return {
-    state: { round: 1, turn: 1, hexes: island.hexes, tribes, ...dealCards(rng), waitingChoice: null, queuedChoices: [], attackAwaitingEscape: null, endOfTurnStepsLeft: null, winners: null, turnClock: { usedMs: 0, runningSince: 0 }, timedOutSeats: [] },
+    state: { round: 1, turn: 1, hexes: island.hexes, tribes, ...dealCards(rng), waitingChoice: null, queuedChoices: [], attackAwaitingEscape: null, endOfTurnStepsLeft: null, winners: null, turnClock: { usedMs: 0, runningSince: startedAt }, timedOutSeats: [] },
     turnOrder,
   };
 }

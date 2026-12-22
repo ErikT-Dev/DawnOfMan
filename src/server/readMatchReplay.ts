@@ -4,7 +4,7 @@ import { readSavedSchemaVersion } from "./readSavedSchemaVersion";
 import { readStoredJson } from "./readStoredJson";
 import type { RoomSql } from "./RoomSql";
 
-const SEED_ROW_SCHEMA = v.object({ seed: v.number() });
+const MATCH_ROW_SCHEMA = v.object({ seed: v.number(), setup: v.string() });
 const ACTION_ROW_SCHEMA = v.object({ actionId: v.string(), action: v.string() });
 
 export function readMatchReplay(sql: RoomSql): MatchReplay | null {
@@ -12,7 +12,10 @@ export function readMatchReplay(sql: RoomSql): MatchReplay | null {
   if (schemaVersion === null) {
     return null;
   }
-  const { seed } = v.parse(SEED_ROW_SCHEMA, sql.exec("SELECT seed FROM saved_match").one());
+  const { seed, setup } = v.parse(
+    MATCH_ROW_SCHEMA,
+    sql.exec("SELECT seed, setup FROM saved_match").one(),
+  );
   const actionLog = sql
     .exec("SELECT action_id AS actionId, action FROM action_log ORDER BY position")
     .toArray()
@@ -20,5 +23,5 @@ export function readMatchReplay(sql: RoomSql): MatchReplay | null {
       const { actionId, action } = v.parse(ACTION_ROW_SCHEMA, row);
       return { actionId, action: readStoredJson(action, v.unknown()) };
     });
-  return { schemaVersion, seed, actionLog };
+  return { schemaVersion, seed, setup: readStoredJson(setup, v.unknown()), actionLog };
 }

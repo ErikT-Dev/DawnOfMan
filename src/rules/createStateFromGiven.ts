@@ -10,8 +10,10 @@ import { influenceCountOf } from "./influenceCountOf";
 import type { MapHex } from "./MapHex";
 import type { Tribe } from "./Tribe";
 import { tribeFromGiven } from "./tribeFromGiven";
+import { turnFreeTimeMsOf } from "./turnFreeTimeMsOf";
 
 const DEFAULT_SEED = 1;
+const GIVEN_TURN_STARTED_AT = 0;
 
 function mapHexFrom(given: GivenHex): MapHex {
   const data = HEXES.find((candidate) => candidate.hex === given.hex);
@@ -50,8 +52,22 @@ function withCounts(
   };
 }
 
+function withClockTakenOff(
+  tribes: ReadonlyArray<Tribe>,
+  turn: number,
+  bankUsedMs: number,
+): ReadonlyArray<Tribe> {
+  return tribes.map((tribe) =>
+    tribe.seat === turn ? { ...tribe, timeBankMs: tribe.timeBankMs + bankUsedMs } : tribe,
+  );
+}
+
 export function createStateFromGiven(given: GivenMatch): GameState {
-  const start = createMatchSetup(given.players ?? 2, given.seed ?? DEFAULT_SEED).state;
+  const start = createMatchSetup(
+    given.players ?? 2,
+    given.seed ?? DEFAULT_SEED,
+    GIVEN_TURN_STARTED_AT,
+  ).state;
   const givenTribes = given.tribes ?? {};
   const isMapGiven = given.hexes !== undefined;
   checkSeatsInMatch(start, [given.turn ?? 1, ...Object.keys(givenTribes).map(Number)]);
@@ -59,12 +75,17 @@ export function createStateFromGiven(given: GivenMatch): GameState {
     tribeFromGiven(tribe, givenTribes[tribe.seat] ?? {}, isMapGiven),
   );
   const hexes = given.hexes?.map(mapHexFrom) ?? start.hexes;
-  const tribes = heldTribes.map((tribe) =>
-    withCounts(tribe, givenTribes[tribe.seat] ?? {}, heldTribes, hexes),
+  const round = given.round ?? 1;
+  const turn = given.turn ?? 1;
+  const clockMs = given.clockMs ?? 0;
+  const tribes = withClockTakenOff(
+    heldTribes.map((tribe) => withCounts(tribe, givenTribes[tribe.seat] ?? {}, heldTribes, hexes)),
+    turn,
+    Math.max(0, clockMs - turnFreeTimeMsOf(round)),
   );
   return {
-    round: given.round ?? 1,
-    turn: given.turn ?? 1,
+    round,
+    turn,
     hexes,
     tribes,
     ...cardsFromGiven(start, given, tribes),
@@ -73,7 +94,7 @@ export function createStateFromGiven(given: GivenMatch): GameState {
     attackAwaitingEscape: null,
     endOfTurnStepsLeft: null,
     winners: null,
-    turnClock: { usedMs: 0, runningSince: 0 },
+    turnClock: { usedMs: clockMs, runningSince: GIVEN_TURN_STARTED_AT },
     timedOutSeats: [],
   };
 }

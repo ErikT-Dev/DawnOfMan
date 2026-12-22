@@ -48,7 +48,7 @@ export function acceptAction(
       .filter((player) => seatsSeeingChange.includes(player.seat))
       .map((player) => ({
         seat: player.seat,
-        message: viewMessageFor(state, player, after.shared),
+        message: viewMessageFor(state, player, logged.action.receivedAt, after.shared),
       })),
     accepted: logged,
   };

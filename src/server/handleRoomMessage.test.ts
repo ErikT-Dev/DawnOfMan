@@ -25,7 +25,8 @@ function accountOf(token: string): AccountId | null {
   return TOKENS[token] ?? null;
 }
 
-const START = createMatch(2, 1).state;
+const START = createMatch(2, 1, 0).state;
+const FIRST_TURN_DEADLINE = 300_000;
 const MOVE_FROM = START.tribes[0]?.units[0]?.at ?? "0,0";
 const MOVE_TO = hexNeighbours(MOVE_FROM).find((at) =>
   START.hexes.some((hex) => hex.at === at && !LANDS_NO_UNIT_ENTERS.includes(hex.land)),
@@ -53,6 +54,7 @@ function send(
     room,
     JSON.stringify({ protocolVersion: PROTOCOL_VERSION, ...message }),
     accountOf,
+    0,
   );
 }
 
@@ -144,5 +146,47 @@ describe("handleRoomMessage", () => {
       actionId: "a1",
       reason: "not_your_turn",
     });
+  });
+  it("refuses a message at the turn's deadline as out of time before checking its state version", () => {
+    const room = newRoom();
+    const outcome = handleRoomMessage(
+      room,
+      JSON.stringify({
+        protocolVersion: PROTOCOL_VERSION,
+        token: "ann-token",
+        actionId: "late",
+        stateVersion: 0,
+        ...firstMove(),
+      }),
+      accountOf,
+      FIRST_TURN_DEADLINE,
+    );
+    expect(outcome.reply).toEqual({
+      type: "rejected",
+      protocolVersion: PROTOCOL_VERSION,
+      actionId: "late",
+      reason: "out_of_time",
+    });
+    expect(outcome.room.state).toEqual(room.state);
+  });
+
+  it("stamps an accepted action and the views it sends with the time the message arrived", () => {
+    const outcome = handleRoomMessage(
+      newRoom(),
+      JSON.stringify({
+        protocolVersion: PROTOCOL_VERSION,
+        token: "ann-token",
+        actionId: "a1",
+        stateVersion: 1,
+        type: "end_turn",
+      }),
+      accountOf,
+      FIRST_TURN_DEADLINE - 1,
+    );
+    expect(outcome.accepted?.action.receivedAt).toBe(FIRST_TURN_DEADLINE - 1);
+    expect(outcome.views.map(({ message }) => message.serverTime)).toEqual([
+      FIRST_TURN_DEADLINE - 1,
+      FIRST_TURN_DEADLINE - 1,
+    ]);
   });
 });

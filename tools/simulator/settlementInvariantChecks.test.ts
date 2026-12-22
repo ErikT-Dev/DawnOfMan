@@ -7,7 +7,7 @@ import { findScoringProblems } from "./findScoringProblems.ts";
 import { findSettlementProblems } from "./findSettlementProblems.ts";
 import { findStateProblems } from "./findStateProblems.ts";
 
-const STATE = createMatch(2, 1).state;
+const STATE = createMatch(2, 1, 0).state;
 const SECOND_SEAT: Seat = 2;
 const FOOD_HEXES = STATE.hexes.filter((hex) => hex.forage === "Food").map((hex) => hex.at);
 const OTHER_HEX = STATE.hexes.find((hex) => hex.forage !== "Food")?.at ?? "0,0";

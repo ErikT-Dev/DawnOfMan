@@ -16,6 +16,7 @@ import { startRoomMatch } from "./startRoomMatch";
 import { roomOfReply } from "./testing/roomOfReply";
 import { sendAs } from "./testing/sendAs";
 import { startedMatch } from "./testing/startedMatch";
+import { withoutServerTime } from "./testing/withoutServerTime";
 
 const ANN = v.parse(ACCOUNT_ID_SCHEMA, "ann");
 const BOB = v.parse(ACCOUNT_ID_SCHEMA, "bob");
@@ -125,7 +126,7 @@ describe("Room", () => {
     expect(await first.next()).toMatchObject({ type: "view", view: { stateVersion: 2 } });
     expect(await second.next()).toMatchObject({ type: "view", view: { stateVersion: 2 } });
     expect(await replayOf("accepted-action")).toMatchObject({
-      actionLog: [{ actionId: "a1", action: { type: "end_turn", by: 1, receivedAt: 0 } }],
+      actionLog: [{ actionId: "a1", action: { type: "end_turn", by: 1 } }],
     });
   });
 
@@ -143,7 +144,7 @@ describe("Room", () => {
     first.send({ type: "end_turn", actionId: "a1", stateVersion: 1 });
     const resent = await first.next();
 
-    expect(viewAfter).toEqual(viewBefore);
+    expect(withoutServerTime(viewAfter)).toEqual(withoutServerTime(viewBefore));
     expect(resent).toMatchObject({ type: "accepted", actionId: "a1" });
     expect(await replayOf("evicted")).toMatchObject({ actionLog: [{ actionId: "a1" }] });
   });
@@ -170,7 +171,7 @@ describe("Room", () => {
 
   it("writes at most two rows for an accepted action", async () => {
     await startMatch("rows-written");
-    const { room } = startRoomMatch([ANN, BOB], 1);
+    const { room } = startRoomMatch([ANN, BOB], 1, 0);
     const logged = { actionId: v.parse(v.pipe(v.string(), v.brand("ActionId")), "a1") };
 
     const rowsWritten = await runInDurableObject(
@@ -284,10 +285,10 @@ describe("Room", () => {
       { headers: { Authorization: `Bearer ${env.SITE_SECRET}` } },
     );
 
-    expect(await response.json()).toEqual({
+    expect(await response.json()).toMatchObject({
       schemaVersion: SAVE_SCHEMA_VERSION,
       seed: stored["seed"],
-      actionLog: [{ actionId: "a1", action: { type: "end_turn", by: 1, receivedAt: 0 } }],
+      actionLog: [{ actionId: "a1", action: { type: "end_turn", by: 1 } }],
     });
   });
 });

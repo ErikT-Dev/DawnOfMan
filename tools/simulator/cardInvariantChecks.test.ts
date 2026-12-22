@@ -32,7 +32,7 @@ function idsOf(state: GameState): ReadonlyArray<string> {
 }
 
 describe("the simulator's card invariant checks", () => {
-  const state = createMatch(2, 1).state;
+  const state = createMatch(2, 1, 0).state;
   const [first = 0, second = 0, third = 0, fourth = 0] = state.decks[1] ?? [];
 
   it("count complete cards as placed and accept an age that matches them", () => {

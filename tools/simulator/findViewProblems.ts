@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
+import { clockViewOf } from "../../src/rules/clockViewOf.ts";
 import { comparePlaces } from "../../src/rules/comparePlaces.ts";
 import { domesticationBonusOf } from "../../src/rules/domesticationBonusOf.ts";
 import { eventSpotsOf } from "../../src/rules/eventSpotsOf.ts";
@@ -99,6 +100,7 @@ function openInformation(
     events: state.events,
     eventDeckLeft: state.eventDeck.length,
     winners: state.winners,
+    clock: clockViewOf(state),
     gatheringOptions: viewer === undefined ? [] : gatheringOptionsOf(viewer, state.tribes),
     waitingChoice: state.waitingChoice,
     own: ownInformation(room, parts, viewer),

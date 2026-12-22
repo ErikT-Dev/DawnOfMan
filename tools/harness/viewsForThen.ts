@@ -1,9 +1,21 @@
 import { isRecord } from "../../kit/tools/harness-check/isRecord.ts";
 import type { HexView } from "../../src/shared/HexView.ts";
+import { liveTimeBankMsOf } from "../../src/shared/liveTimeBankMsOf.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
+import type { TribeView } from "../../src/shared/TribeView.ts";
 import { decksForThen } from "./decksForThen.ts";
 import { hexesForThen } from "./hexesForThen.ts";
 import { tribesForThen } from "./tribesForThen.ts";
+
+const MS_PER_SECOND = 1000;
+
+function shownTribesOf(view: PlayerView, now: number): ReadonlyArray<TribeView> {
+  return view.tribes.map((tribe) => ({
+    ...tribe,
+    timeBankMs:
+      Math.floor(liveTimeBankMsOf(tribe, view.clock, now) / MS_PER_SECOND) * MS_PER_SECOND,
+  }));
+}
 
 function viewHexForThen(hex: HexView): Readonly<Record<string, unknown>> {
   return hex.kind === "face_up"
@@ -31,10 +43,15 @@ function plainViewValues(view: PlayerView): Readonly<Record<string, unknown>> {
   };
 }
 
-function viewFieldForThen(view: PlayerView, field: string, expected: unknown): unknown {
+function viewFieldForThen(
+  view: PlayerView,
+  now: number,
+  field: string,
+  expected: unknown,
+): unknown {
   switch (field) {
     case "tribes":
-      return tribesForThen(view.tribes, expected);
+      return tribesForThen(shownTribesOf(view, now), expected);
     case "hexes":
       return hexesForThen(view.hexes, expected, viewHexForThen);
     case "decks":
@@ -55,6 +72,7 @@ function viewFieldForThen(view: PlayerView, field: string, expected: unknown): u
 
 export function viewsForThen(
   views: ReadonlyMap<number, PlayerView>,
+  now: number,
   expected: unknown,
 ): Readonly<Record<string, unknown>> {
   const expectedViews = isRecord(expected) ? expected : {};
@@ -69,7 +87,7 @@ export function viewsForThen(
           : Object.fromEntries(
               Object.entries(expectedFields).map(([field, value]) => [
                 field,
-                viewFieldForThen(view, field, value),
+                viewFieldForThen(view, now, field, value),
               ]),
             ),
       ];

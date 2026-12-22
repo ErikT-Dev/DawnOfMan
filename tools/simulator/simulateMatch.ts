@@ -25,6 +25,9 @@ import { tallyAcceptedAction } from "./tallyAcceptedAction.ts";
 import { tallyCardAction } from "./tallyCardAction.ts";
 import { startSimulationRun } from "./startSimulationRun.ts";
 
+const SIMULATED_MS_PER_STEP = 1000;
+const SIMULATION_STARTED_AT = 0;
+
 type Delivery = {
   readonly seat: Seat;
   readonly message: ServerMessage;
@@ -67,6 +70,7 @@ function sendStep(run: SimulationRun, step: SimulatedStep): RoomMessageOutcome {
     run.memory.room,
     step.raw,
     (token) => run.tokens.get(token) ?? null,
+    run.stepLog.length * SIMULATED_MS_PER_STEP,
   );
   if (outcome.accepted === null) {
     run.memory = { ...run.memory, room: outcome.room };
@@ -139,7 +143,7 @@ export function simulateMatch(options: SimulationOptions): SimulatedMatch {
   const { room } = run.memory;
   const connected = room.players.map((player) => ({
     seat: player.seat,
-    message: viewMessageFor(room.state, player),
+    message: viewMessageFor(room.state, player, SIMULATION_STARTED_AT),
   }));
   let findings = [...deliver(run, room, connected), ...findStateProblems(room.state)];
   while (

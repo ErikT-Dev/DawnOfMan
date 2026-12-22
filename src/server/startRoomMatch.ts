@@ -28,15 +28,19 @@ function accountAt(accounts: ReadonlyArray<AccountId>, joiner: number): AccountI
   return account;
 }
 
-export function startRoomMatch(accounts: ReadonlyArray<AccountId>, seed: number): StartedMatch {
+export function startRoomMatch(
+  accounts: ReadonlyArray<AccountId>,
+  seed: number,
+  startedAt: number,
+): StartedMatch {
   const players = PLAYER_COUNTS.find((count) => count === accounts.length);
   if (players === undefined) {
     throw new Error(`a match cannot start with ${String(accounts.length)} players`);
   }
-  const { state, turnOrder } = createMatch(players, seed);
+  const { state, turnOrder } = createMatch(players, seed, startedAt);
   const seats = turnOrder.map((joiner, index) => ({
     seat: seatAt(index),
     account: accountAt(accounts, joiner),
   }));
-  return { setup: { seats }, room: createRoomMatch(state, seats) };
+  return { setup: { seats, startedAt }, room: createRoomMatch(state, seats) };
 }

@@ -57,7 +57,7 @@ function reasonOf(state: GameState, kind: ChoiceStepKind): string {
       actingSeat: state.waitingChoice?.by ?? state.turn,
       seats: room.players.map(({ seat }) => seat),
       heldViews: new Map(
-        room.players.map((player) => [player.seat, viewMessageFor(state, player).view]),
+        room.players.map((player) => [player.seat, viewMessageFor(state, player, 0).view]),
       ),
       lastActionMessages: new Map(),
       tokenOf: (seat) => `t${String(seat)}`,
@@ -66,7 +66,7 @@ function reasonOf(state: GameState, kind: ChoiceStepKind): string {
     },
     kind,
   );
-  const { reply } = handleRoomMessage(room, step.raw, (token) => accounts.get(token) ?? null);
+  const { reply } = handleRoomMessage(room, step.raw, (token) => accounts.get(token) ?? null, 0);
   return reply.type === "rejected" ? reply.reason : reply.type;
 }
 

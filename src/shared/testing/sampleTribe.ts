@@ -80,6 +80,7 @@ export function sampleTribe(
     abilities: [],
     tradeResources: [],
     masterTargets: [],
+    timeBankMs: 900_000,
     ...overrides,
   };
 }

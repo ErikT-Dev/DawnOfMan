@@ -42,7 +42,7 @@ export function startStateFor(
   if (start === "later_age") {
     return laterAgeStartFor(players, seed);
   }
-  const dealt = createMatch(players, seed).state;
+  const dealt = createMatch(players, seed, 0).state;
   if (start === "dealt") {
     return dealt;
   }

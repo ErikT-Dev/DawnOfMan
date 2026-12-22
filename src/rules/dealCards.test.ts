@@ -11,7 +11,7 @@ function sortedText(cards: ReadonlyArray<number | string>): string {
 
 describe("the decks and events of a new match", () => {
   it("splits the discovery cards into one deck per age with the age 0 deck in play and its top 3 in the card row", () => {
-    const state = createMatch(2, 11).state;
+    const state = createMatch(2, 11, 0).state;
     expect(state.deckInPlay).toBe(0);
     expect(state.cardsTaken).toBe(0);
     expect(state.discards).toEqual([]);
@@ -24,7 +24,7 @@ describe("the decks and events of a new match", () => {
   });
 
   it("shuffles each deck on its own so every order changes with the seed", () => {
-    const orders = SEEDS.map((seed) => createMatch(2, seed).state);
+    const orders = SEEDS.map((seed) => createMatch(2, seed, 0).state);
     for (let age = 0; age < DISCOVERY_DECKS.length; age += 1) {
       expect(new Set(orders.map((state) => JSON.stringify(state.decks[age]))).size).toBe(SEEDS.length);
     }
@@ -32,7 +32,7 @@ describe("the decks and events of a new match", () => {
   });
 
   it("puts 3 event cards face up in the spots and 21 in the event deck in an order that changes with the seed", () => {
-    const states = SEEDS.map((seed) => createMatch(3, seed).state);
+    const states = SEEDS.map((seed) => createMatch(3, seed, 0).state);
     for (const state of states) {
       expect(state.events).toHaveLength(3);
       expect(state.eventDeck).toHaveLength(21);
@@ -43,8 +43,8 @@ describe("the decks and events of a new match", () => {
   });
 
   it("deals the same decks and events again from the same seed", () => {
-    const { decks, cardRow, events, eventDeck } = createMatch(4, 5).state;
-    const again = createMatch(4, 5).state;
+    const { decks, cardRow, events, eventDeck } = createMatch(4, 5, 0).state;
+    const again = createMatch(4, 5, 0).state;
     expect([again.decks, again.cardRow, again.events, again.eventDeck]).toEqual([
       decks,
       cardRow,

@@ -2,6 +2,7 @@ import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { makeGuestToken } from "./testing/makeGuestToken";
 import { startedMatch } from "./testing/startedMatch";
+import { withoutServerTime } from "./testing/withoutServerTime";
 
 async function openConnection(code: string, protocols: string | null): Promise<Response> {
   const headers: Record<string, string> = { Upgrade: "websocket" };
@@ -97,7 +98,7 @@ describe("restarting a room", () => {
     expect(response.status).toBe(204);
     await closed;
     const after = await connectedSocket(code, token);
-    expect(await firstMessage(after)).toEqual(viewBefore);
+    expect(withoutServerTime(await firstMessage(after))).toEqual(withoutServerTime(viewBefore));
     after.close();
   });
 

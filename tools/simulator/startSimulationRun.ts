@@ -21,7 +21,7 @@ export function startSimulationRun(options: SimulationOptions): SimulationRun {
   const tokens = new Map<string, AccountId>(
     accounts.map((account, index) => [tokenOfPlayer(options.seed, index), account]),
   );
-  const { setup } = startRoomMatch(accounts, options.seed);
+  const { setup } = startRoomMatch(accounts, options.seed, 0);
   const room = createRoomMatch(
     startStateFor(options.players, options.seed, options.start),
     setup.seats,

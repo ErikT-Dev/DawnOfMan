@@ -9,6 +9,7 @@ import { connectionAttachmentFrom } from "./connectionAttachmentFrom";
 import { findLoggedAction } from "./findLoggedAction";
 import { freeClosedRoom } from "./freeClosedRoom";
 import { handleRoomMessage } from "./handleRoomMessage";
+import { makeDueTimeOuts } from "./makeDueTimeOuts";
 import { readMatchReplay } from "./readMatchReplay";
 import { readMatchRow } from "./readMatchRow";
 import { readSavedSchemaVersion } from "./readSavedSchemaVersion";
@@ -17,6 +18,7 @@ import type { RoomMatch } from "./RoomMatch";
 import type { RoomMemory } from "./RoomMemory";
 import type { RoomMessageOutcome } from "./RoomMessageOutcome";
 import type { RoomSeat } from "./RoomSeat";
+import type { ViewDelivery } from "./ViewDelivery";
 import { SAVE_SCHEMA_VERSION } from "./SAVE_SCHEMA_VERSION";
 import { saveAcceptedAction } from "./saveAcceptedAction";
 import { saveNewMatch } from "./saveNewMatch";
@@ -57,7 +59,7 @@ export class Room extends DurableObject<Env> {
       return this.memory.room.players.map(({ seat, account }) => ({ seat, account }));
     }
     const seed = newSeed();
-    const { setup, room } = startRoomMatch(accounts, seed);
+    const { setup, room } = startRoomMatch(accounts, seed, Date.now());
     this.ctx.storage.transactionSync(() => {
       saveNewMatch(this.ctx.storage.sql, seed, setup, { game: room.state, players: room.players });
     });
@@ -94,7 +96,7 @@ export class Room extends DurableObject<Env> {
     }
     const player = this.memory?.room.players.find(({ account }) => account === attachment.account);
     if (this.memory !== null && player !== undefined) {
-      sendMessage(server, viewMessageFor(this.memory.room.state, player));
+      sendMessage(server, viewMessageFor(this.memory.room.state, player, Date.now()));
     }
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -106,14 +108,26 @@ export class Room extends DurableObject<Env> {
       sendMessage(connection, rejectedMessage(null, "not_in_room"));
       return;
     }
+    const receivedAt = Date.now();
+    for (const timeOut of makeDueTimeOuts(this.memory.room, receivedAt)) {
+      this.keep(timeOut);
+      this.sendViews(timeOut.room, timeOut.views);
+    }
     const room = this.withEarlierResultOf(this.memory.room, raw, attachment);
-    const outcome = handleRoomMessage(room, raw, (token: SessionToken) =>
-      token === attachment.token ? attachment.account : null,
+    const outcome = handleRoomMessage(
+      room,
+      raw,
+      (token: SessionToken) => (token === attachment.token ? attachment.account : null),
+      receivedAt,
     );
     this.keep(outcome);
     sendMessage(connection, outcome.reply);
-    for (const { seat, message: view } of outcome.views) {
-      const account = outcome.room.players.find((player) => player.seat === seat)?.account;
+    this.sendViews(outcome.room, outcome.views);
+  }
+
+  private sendViews(room: RoomMatch, views: ReadonlyArray<ViewDelivery>): void {
+    for (const { seat, message: view } of views) {
+      const account = room.players.find((player) => player.seat === seat)?.account;
       for (const viewer of account === undefined ? [] : this.ctx.getWebSockets(account)) {
         sendMessage(viewer, view);
       }

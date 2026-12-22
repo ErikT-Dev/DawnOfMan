@@ -32,7 +32,6 @@ const STATE_ONLY_TRIBE_FIELDS: ReadonlyArray<string> = [
   "turnMoves",
   "turnHunts",
   "freeMovesUsed",
-  "timeBankMs",
 ];
 
 describe("viewFor", () => {
@@ -239,7 +238,7 @@ describe("viewFor", () => {
 
   it("lists the hexes by place so their order tells nothing about the face-down hexes", () => {
     [1, 2, 3].forEach((seed) => {
-      const { state } = createMatch(2, seed);
+      const { state } = createMatch(2, seed, 0);
       const shown = viewFor(state, 1, 0).hexes;
       const axials = shown.map(({ at }) => at.split(",").map(Number));
       const isByPlace = axials.every((axial, index) => {

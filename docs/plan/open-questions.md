@@ -4618,3 +4618,33 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `docs/plan/phase-10-time-limits.md` (For the owner's approval, Progress items);
   the spec text of points 3 and 4 in `harness/spec/time.md` (TL2.2) and the harness changes of
   points 8 and 13, each written by the item that builds it.
+
+## Q125. Time in the room, the view and the game driver (phase 10, item 1.2)
+
+- **From:** the builder of phase 10, item 1.2 (2026-12-22).
+- **Questions and solutions:**
+  1. **The match's start time in the saved setup (MP-07, AR-09).** The first turn's clock starts
+     at the match's start time, so a replay from the seed needs it. The saved setup gains
+     `startedAt` and the replay export carries the setup; this is part of save version 8
+     (Q124.1, not yet deployed), so no further raise. Options: start every match's clock at 0
+     and shift every time (times would no longer be UTC, TS-14). Easy to undo before the deploy.
+  2. **Time-outs in the action log.** The room makes due time-outs with the action id
+     `time-out-<round>-<seat>` (one turn per seat per round), saved like an accepted action. A
+     client message that reuses such an id is answered as the duplicate it is (`accepted`,
+     nothing changes, MP-04), never written twice. Item 2 names choice time-outs. Options: a
+     counter (needs the log length the room does not keep in memory). Easy to undo.
+  3. **The bank in the view (TL1.7, Q124.14).** Each tribe's `timeBankMs` in the view is the
+     bank as it stood when the running clock started; the view's `clock` (`turn` or `choice`,
+     seat, deadline, end of free time) and the message's `serverTime` let a client count it
+     down (`liveTimeBankMsOf` in `shared/`, also used by the game driver). A view changes only
+     when the state does, so other players' state versions do not move with the clock (MP-04).
+     The `choice` kind is in the shape now, so item 2 needs no second protocol raise (Q124.1).
+     Options: the server sends a new view every second (requests and writes, DO-05).
+  4. **`given.clock`** sets the time used in the turn; the turn tribe's bank given beside it is
+     what is left (HARNESS.md), so the state keeps that bank plus the part of the clock past the
+     free time (the state's bank is the bank at the turn's start).
+  5. **The simulator's clock until 3.2:** every simulated message arrives 1 second after the
+     one before; no simulated game in the check reaches a time-out (measured: no `out_of_time`).
+- **Where:** `src/server/makeDueTimeOuts.ts`, `Room.ts`, `handleActionMessage.ts`,
+  `MatchSetup.ts`, `readMatchReplay.ts`, `src/shared/ClockView.ts`, `liveTimeBankMsOf.ts`; the
+  game driver; `docs/plan/phase-10-time-limits.md` (For the owner's approval).

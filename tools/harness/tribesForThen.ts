@@ -4,6 +4,8 @@ import type { TraditionCounts } from "../../src/shared/TraditionCounts.ts";
 import type { TribeView } from "../../src/shared/TribeView.ts";
 import type { Upgrades } from "../../src/shared/Upgrades.ts";
 
+const MS_PER_SECOND = 1000;
+
 function unitsForThen(tribe: TribeView, expected: unknown): ReadonlyArray<unknown> {
   const expectedUnits: ReadonlyArray<unknown> = Array.isArray(expected) ? expected : [];
   return expectedUnits.map((expectedUnit) => {
@@ -55,6 +57,8 @@ function tribeValuesForThen(tribe: TribeView): Readonly<Record<string, unknown>>
     traditions: countsAboveZero(tribe.traditions),
     home_terrain: tribe.homeTerrain,
     spirit_guidance: tribe.spiritGuidance,
+    time_bank: tribe.timeBankMs / MS_PER_SECOND,
+    left: false,
   };
 }
 

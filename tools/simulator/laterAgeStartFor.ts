@@ -82,7 +82,7 @@ function laterAgeTribe(deckInPlay: number, cards: SeatCards): GivenTribe {
 }
 
 export function laterAgeStartFor(players: PlayerCount, seed: number): GameState {
-  const dealt = createMatch(players, seed).state;
+  const dealt = createMatch(players, seed, 0).state;
   const decksInPlay = LATER_AGE_START.decksInPlay;
   const deckInPlay = decksInPlay[Math.floor(createSeededRng(seed)() * decksInPlay.length)] ?? 0;
   const seatCards = dealt.tribes.map(({ seat }) => seatCardsOf(dealt, deckInPlay, seat));

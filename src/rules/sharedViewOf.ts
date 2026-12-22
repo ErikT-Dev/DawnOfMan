@@ -1,6 +1,7 @@
 import type { EventCard } from "../shared/EventCard";
 import type { HexView } from "../shared/HexView";
 import { axialOf } from "./axialOf";
+import { clockViewOf } from "./clockViewOf";
 import type { GameState } from "./GameState";
 import { hexViewOf } from "./hexViewOf";
 import type { MapHex } from "./MapHex";
@@ -35,5 +36,6 @@ export function sharedViewOf(state: GameState): SharedView {
     events: [...state.events],
     eventDeckLeft: state.eventDeck.length,
     winners: state.winners === null ? null : [...state.winners],
+    clock: clockViewOf(state),
   };
 }

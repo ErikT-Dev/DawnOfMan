@@ -46,7 +46,15 @@ const TRIBE_FIELD_NAMES: Readonly<Record<string, string>> = {
   mastered_ages: "masteredAges",
   lost_settlements: "lostSettlements",
   spirit_guidance: "spiritGuidance",
+  time_bank: "timeBankMs",
 };
+
+const MS_PER_SECOND = 1000;
+const SECONDS_SCHEMA = v.pipe(v.number(), v.minValue(0));
+
+function inMilliseconds(seconds: number): number {
+  return Math.round(seconds * MS_PER_SECOND);
+}
 
 const GIVEN_TRIBE_FIELDS_SCHEMA = v.object({
   units: v.exactOptional(v.array(GIVEN_UNIT_SCHEMA)),
@@ -90,6 +98,7 @@ const GIVEN_TRIBE_FIELDS_SCHEMA = v.object({
   ),
   traditions: v.exactOptional(v.record(v.picklist(TRADITIONS), COUNT_SCHEMA)),
   spiritGuidance: v.exactOptional(v.array(v.picklist(SPIRIT_GUIDANCES))),
+  timeBankMs: v.exactOptional(v.pipe(SECONDS_SCHEMA, v.transform(inMilliseconds))),
 });
 
 const GIVEN_TRIBE_SCHEMA = v.pipe(
@@ -138,9 +147,11 @@ export const GIVEN_MATCH_SCHEMA: v.GenericSchema<unknown, GivenMatch> = v.pipe(
     discards: CARD_LIST_SCHEMA,
     events: v.exactOptional(v.array(v.picklist(EVENT_CARDS))),
     event_deck: v.exactOptional(v.array(v.picklist(EVENT_CARDS))),
+    clock: v.exactOptional(SECONDS_SCHEMA),
   }),
-  v.transform(({ deck_in_play: deckInPlay, card_row: cardRow, cards_taken: cardsTaken, event_deck: eventDeck, ...match }) => ({
+  v.transform(({ deck_in_play: deckInPlay, card_row: cardRow, cards_taken: cardsTaken, event_deck: eventDeck, clock, ...match }) => ({
     ...match,
+    ...(clock === undefined ? {} : { clockMs: inMilliseconds(clock) }),
     ...(deckInPlay === undefined ? {} : { deckInPlay }),
     ...(cardRow === undefined ? {} : { cardRow }),
     ...(cardsTaken === undefined ? {} : { cardsTaken }),

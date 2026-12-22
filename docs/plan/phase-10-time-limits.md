@@ -99,6 +99,20 @@ Written by the helpers.
   `createMemoryRoomStorage.test.ts` and `simulateMatch.test.ts` give their hand-made actions
   `receivedAt: 0`, because every logged action now carries the time it was received (Q124.2).
   No check changed.
+- Q125 (item 1.2): the saved setup keeps the match's start time and the replay export carries
+  the setup (save version 8, not deployed); time-outs logged as `time-out-<round>-<seat>`; the
+  view's banks are the bank at the clock's start, counted down from the view's `clock` and the
+  message's `serverTime`; `given.clock`; simulated messages 1 second apart until 3.2. Options
+  in Q125. Shows up in replays and the protocol (10).
+- Item 1.2 (protected, WF-04): the game driver (`tools/harness/GAME_DRIVER.ts`,
+  `startGameSession.ts`, `GIVEN_MATCH_SCHEMA.ts`, `unhandledGameGivenValues.ts`,
+  `tribesForThen.ts`, `viewsForThen.ts`, new `WAIT_STEP_SCHEMA.ts` and `liveTribeViewsOf.ts`)
+  gains `given.clock`, the tribe's `time_bank` (given and then), the step `wait`, `then.log` and
+  `left` (Q124.9, Q124.10), as item 1.2 asks. The simulator (`tools/simulator/simulateMatch.ts`,
+  `startSimulationRun.ts`, `startStateFor.ts`, `laterAgeStartFor.ts`, `findViewProblems.ts`
+  and the tests `cardInvariantChecks`, `choiceHostileStep`, `createMemoryRoomStorage`,
+  `findTribeProblems`, `invariantChecks`, `settlementInvariantChecks`) passes a start time and
+  a message time, and the view invariant expects the view's new `clock`. No check weakened.
 
 ## Waiting for the owner
 
@@ -167,7 +181,7 @@ Order: 1.1, 1.2, 2, 3.1, 3.2, 4, 5.1, 5.2 (4 can go at any point after 1.2).
   turn's clock keeps running while a choice waits; 2 stops it (`runningSince: null`, `usedMs`
   kept) and gives choices their clock, and must also remove a seat from `timedOutSeats` when a
   choice of that seat starts (`withClockHandedOn` already does it for a new `waitingChoice`).
-- [ ] **1.2 Time in the room, the view and the game driver** (large). TL1.7, TL3.3 and the turn
+- [x] **1.2 Time in the room, the view and the game driver** (large). TL1.7, TL3.3 and the turn
   scenarios of `time.yaml` (all but the choice and away ones). The room stamps `receivedAt` from
   an injected clock (TE-03; `Date.now()` only in `Room.ts`), makes due time-outs before handling
   a message (Q124.7) with a server action id (such as `time-out-<n>`) in the action log, and
@@ -179,6 +193,25 @@ Order: 1.1, 1.2, 2, 3.1, 3.2, 4, 5.1, 5.2 (4 can go at any point after 1.2).
   `then.log` (Q124.9), the tribe's `time_bank` in `then` and in `then.view` (whole seconds,
   rounded down, TL1.7), `left` (Q124.10). Bots and the simulator keep working (give their
   actions a time: a fixed few seconds per step is enough until 3.2).
+  Done (2026-12-22): `handleRoomMessage(room, raw, accountOf, receivedAt)`; `out_of_time` is
+  checked after the duplicate check and before `stale_state`; `makeDueTimeOuts(room, now)`
+  (`src/server/`) returns one outcome per due time-out (action id `time-out-<round>-<seat>`,
+  views stamped with `now`), used by `Room.webSocketMessage` before each message (`Date.now()`
+  only in `Room.ts`) and by the driver's `wait`. `createMatch`, `createMatchSetup` and
+  `startRoomMatch` take `startedAt`; `MatchSetup.startedAt` is saved and the replay export
+  carries `setup` (`e2e/readRoomState.ts` replays from it). View: `PlayerView.clock`
+  (`ClockView`: `kind` turn or choice, `seat`, `deadline`, `freeTimeEndsAt`, from
+  `clockViewOf`), `TribeView.timeBankMs` (bank at the clock's start), `ViewMessage.serverTime`;
+  `liveTimeBankMsOf` in `shared/` counts a bank down; `PROTOCOL_VERSION` 10. Every turn
+  scenario of `time.yaml` passes; the choice ones wait for `given.pending` (2), the away one
+  for `given.away` (4). Differs: simulated messages are 1 second apart (no time-out happens in
+  the check's games). No server alarm yet; a connect makes no due time-out (3.1).
+  For later items: 2 adds `kind: "choice"` clocks to `clockViewOf` (the view shape is ready,
+  no protocol raise) and names choice time-outs in `makeDueTimeOuts` (which today only knows
+  `turnDeadlineOf`). 3.1 calls `makeDueTimeOuts` from `alarm()` and keeps each outcome as
+  `Room.keep` does. 4 adds away to the view: Q124.1 allows it in this protocol version. 5.1
+  needs `serverTime` in the client: `RemoteGameHost` drops it today (`GameHostEvent` carries only
+  the view); `liveTimeBankMsOf` gives the live bank.
 - [ ] **2 Choices outside the actions** (large). TL2.1, TL2.2, TL3.2, TL3.3 for choices, and the
   choice scenarios of `time.yaml`. First the spec: TL2.2 gets Q124.3 and Q124.4 (`HARNESS:`
   commit, rulebook page regenerated if the check asks). Then the harness change of Q124.8 in its

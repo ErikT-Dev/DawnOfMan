@@ -71,5 +71,6 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     abilities: abilityViewsOf(tribe, named),
     tradeResources: tradeResourcesOf(tribe, effects),
     masterTargets: masterTargetsOf(tribe),
+    timeBankMs: tribe.timeBankMs,
   };
 }

@@ -29,6 +29,7 @@ const TRIBE_FIELDS = new Set([
   "domesticated",
   "traditions",
   "spirit_guidance",
+  "time_bank",
 ]);
 const UNIT_FIELDS = new Set(["kind", "at", "moves_used", "tapped"]);
 

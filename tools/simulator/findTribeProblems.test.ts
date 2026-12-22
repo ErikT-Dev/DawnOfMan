@@ -24,7 +24,7 @@ function problemsOf(state: GameState): ReadonlyArray<string> {
 
 describe("the simulator's checks of the tribe's board", () => {
   it("find nothing wrong in a match as it starts", () => {
-    expect(problemsOf(createMatch(4, 1).state)).toEqual([]);
+    expect(problemsOf(createMatch(4, 1, 0).state)).toEqual([]);
   });
 
   it("find a pool over its limit, a second Idea and a negative resource", () => {

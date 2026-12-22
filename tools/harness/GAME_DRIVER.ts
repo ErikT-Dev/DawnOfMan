@@ -19,8 +19,9 @@ export const GAME_DRIVER: ScenarioDriver = {
     "discards",
     "events",
     "event_deck",
+    "clock",
   ]),
-  steps: new Set(GAME_STEP_ACTIONS),
+  steps: new Set([...GAME_STEP_ACTIONS, "wait"]),
   thenFields: new Set([
     "rejected",
     "round",
@@ -38,6 +39,7 @@ export const GAME_DRIVER: ScenarioDriver = {
     "event_deck",
     "game_over",
     "winners",
+    "log",
   ]),
   nestedFields: new Map([["given.hexes", new Set(["at", "hex", "face_down", "exhausted_by", "recovered"])]]),
   unhandledGivenValues: unhandledGameGivenValues,

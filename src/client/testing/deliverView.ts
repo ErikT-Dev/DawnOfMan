@@ -6,6 +6,6 @@ import type { FakeGameRooms } from "./FakeGameRooms";
 export function deliverView(rooms: FakeGameRooms, view: PlayerView): void {
   act(() => {
     rooms.room.open();
-    rooms.room.deliver({ type: "view", protocolVersion: PROTOCOL_VERSION, view });
+    rooms.room.deliver({ type: "view", protocolVersion: PROTOCOL_VERSION, serverTime: 0, view });
   });
 }
