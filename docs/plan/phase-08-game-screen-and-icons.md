@@ -579,6 +579,15 @@ every screen changed). Small items (about one commit): 1, 3.2 and 10; every othe
 
 Written by the finisher, the coordinator and the releaser.
 
+#### Finisher (2026-12-22)
+
+- Required entries: every entry the phase builds carries phase "08" (`screens` group, `game-screen-code`).
+- Local `npm run check`: green (3.34 minutes). Local `npm run harness:phase-end`: green.
+- GitHub branch check, run 51066197832 (commit 1105feb): `check`, 1280x720 and 2560x1440 passed; 1920x1080 failed once in `discoveryCards.spec.ts:11` ("Your turn" not visible within 5 s, first test of the worker, with a Workers runtime restart in the server log), and passed after one rerun of the failed job. All four jobs green.
+- Screenshots: made locally with `npx playwright test --workers=2` (45 passed) and committed under `harness/screens/`, including the new `eventSpots` and `traditions` folders.
+- `docs/enforcement.md`: unchanged (the `game-screen-code` size-limit entry was already recorded by item 10).
+- Findings: none.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
