@@ -29,7 +29,7 @@ export function GameMap({ view, selected, onChooseHex }: Props): ReactElement {
         aria-label="Map of the island"
         {...camera.pointerHandlers}
       >
-        <Canvas orthographic camera={CAMERA}>
+        <Canvas orthographic camera={CAMERA} frameloop="demand">
           <ambientLight intensity={1.6} />
           <directionalLight position={[300, 1000, 200]} intensity={1.4} />
           <FitScene hexes={view.hexes} tilt={TILT} camera={camera.camera}>
