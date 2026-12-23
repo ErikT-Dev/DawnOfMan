@@ -1,11 +1,13 @@
 import type { ReactElement } from "react";
 import { PLAYER_COLOURS } from "../shared/PLAYER_COLOURS";
 import type { ClockView } from "../shared/ClockView";
+import type { PlayerIcon } from "../shared/PlayerIcon";
 import type { Seat } from "../shared/Seat";
 import type { TribeView } from "../shared/TribeView";
 import styles from "./GameScreen.module.css";
 import { GameIcon } from "./icons/GameIcon";
 import { playerColourToken } from "./playerColourToken";
+import { PlayerIconImage } from "./PlayerIconImage";
 import { playerName } from "./playerName";
 import { tribeCardLine } from "./tribeCardLine";
 import { TribeTimeBank } from "./TribeTimeBank";
@@ -13,6 +15,7 @@ import { TribeTimeBank } from "./TribeTimeBank";
 type Props = {
   readonly tribe: TribeView;
   readonly players: ReadonlyArray<string>;
+  readonly icon: PlayerIcon | null;
   readonly clock: ClockView | null;
   readonly clockOffsetMs: number;
   readonly isOwn: boolean;
@@ -31,7 +34,8 @@ function statusOf(tribe: TribeView, isPlaying: boolean): "Away" | "Playing" | "W
 const STATUS_CLASSES = { Away: "away", Playing: "playing", Waiting: "waiting" } as const;
 
 export function TribeCard(props: Props): ReactElement {
-  const { tribe, players, clock, clockOffsetMs, isOwn, isPlaying, isShown, onShowBoard } = props;
+  const { tribe, players, icon, clock, clockOffsetMs, isOwn, isPlaying, isShown, onShowBoard } =
+    props;
   const { seat, influenceCount, strength, victoryPoints, age } = tribe;
   const status = statusOf(tribe, isPlaying);
   return (
@@ -42,6 +46,7 @@ export function TribeCard(props: Props): ReactElement {
           style={{ background: `var(${playerColourToken(seat)})` }}
           aria-hidden="true"
         />
+        {icon === null ? null : <PlayerIconImage icon={icon} size="small" />}
         <button
           type="button"
           className={styles["tribeName"]}

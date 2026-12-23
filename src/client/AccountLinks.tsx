@@ -7,10 +7,7 @@ type Props = {
   readonly view: SiteView | null;
 };
 
-export function AccountLinks({ view }: Props): ReactElement | null {
-  if (view?.isRegistered === true) {
-    return null;
-  }
+export function AccountLinks({ view }: Props): ReactElement {
   return (
     <>
       {view === null ? (
@@ -18,9 +15,16 @@ export function AccountLinks({ view }: Props): ReactElement | null {
           Log in
         </a>
       ) : null}
-      <a className={site["link"]} href={ACCOUNT_PAGE_HASHES.signUp}>
-        Sign up
-      </a>
+      {view?.isRegistered === true ? null : (
+        <a className={site["link"]} href={ACCOUNT_PAGE_HASHES.signUp}>
+          Sign up
+        </a>
+      )}
+      {view === null ? null : (
+        <a className={site["link"]} href={ACCOUNT_PAGE_HASHES.accountSettings}>
+          Account settings
+        </a>
+      )}
     </>
   );
 }

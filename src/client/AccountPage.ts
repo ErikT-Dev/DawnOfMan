@@ -1,4 +1,7 @@
+import type { OwnAccountPage } from "./OwnAccountPage";
+
 export type AccountPage =
+  | OwnAccountPage
   | { readonly kind: "sign_up" }
   | { readonly kind: "log_in" }
   | { readonly kind: "forgotten_password" }

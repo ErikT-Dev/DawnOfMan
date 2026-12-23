@@ -20,6 +20,11 @@ export function ConfirmEmailPage({ steps, state, linkToken }: Props): ReactEleme
           you have confirmed your address already, there is nothing more to do. If not, log in and
           ask for a new link in your account settings.
         </p>
+        {state.view?.isRegistered === true ? (
+          <a className={site["link"]} href={ACCOUNT_PAGE_HASHES.accountSettings}>
+            Account settings
+          </a>
+        ) : null}
       </ExpiredLinkNotice>
     );
   }

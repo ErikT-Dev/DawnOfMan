@@ -725,3 +725,13 @@
   color: var(--colour-text);
   font-size: var(--font-size-small);
 }
+
+@media (width < 1920px) {
+  .tribeHeader {
+    flex-wrap: wrap;
+  }
+
+  .tribeHeader > :last-child {
+    flex-basis: 100%;
+  }
+}

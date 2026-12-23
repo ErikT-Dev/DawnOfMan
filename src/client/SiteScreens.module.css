@@ -91,3 +91,13 @@
   box-shadow: var(--shadow-panel);
   font-size: var(--font-size-lead);
 }
+
+@media (height < 800px) {
+  .site {
+    gap: var(--space-medium);
+  }
+
+  .site > .heading {
+    font-size: 32px;
+  }
+}

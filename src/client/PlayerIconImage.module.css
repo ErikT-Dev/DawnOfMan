@@ -1,0 +1,35 @@
+.icon {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-control);
+}
+
+.small {
+  width: 24px;
+  height: 24px;
+  padding: 1px;
+  border-radius: var(--radius-meter);
+}
+
+.medium {
+  width: 36px;
+  height: 36px;
+}
+
+.large {
+  width: 88px;
+  height: 88px;
+  padding: 6px;
+  border-radius: var(--radius-window);
+}
+
+.picture {
+  flex: 1;
+  background: currentcolor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}

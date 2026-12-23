@@ -16,6 +16,9 @@ export function LogInPage({ steps, state }: AccountPageProps): ReactElement {
     return (
       <AccountPanel title="You are logged in" state={state}>
         <p className={site["text"]}>To log in to another account, log out first.</p>
+        <a className={site["link"]} href={ACCOUNT_PAGE_HASHES.logOut}>
+          Log out
+        </a>
       </AccountPanel>
     );
   }

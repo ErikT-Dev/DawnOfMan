@@ -16,7 +16,7 @@ type Props = {
 };
 
 export function SiteScreen({ store, state, gameParts, onReload }: Props): ReactElement {
-  const { view, token, suggestedUsername, isOpening, isSending } = state;
+  const { view, token, suggestedUsername, playersOnline, isOpening, isSending } = state;
   if (isOpening) {
     return <p className={styles["opening"]}>Opening Dawn of Man.</p>;
   }
@@ -27,6 +27,7 @@ export function SiteScreen({ store, state, gameParts, onReload }: Props): ReactE
         token={token}
         isGuest={!view.isRegistered}
         players={view.room.players.map(({ username }) => username)}
+        playerIcons={view.room.players.map(({ icon }) => icon)}
         parts={gameParts}
         onReload={onReload}
       />
@@ -46,6 +47,7 @@ export function SiteScreen({ store, state, gameParts, onReload }: Props): ReactE
     <Lobby
       view={view}
       suggestedUsername={suggestedUsername ?? ""}
+      playersOnline={playersOnline}
       isSending={isSending}
       onCreateRoom={(username, size) => void store.createRoom(username, size)}
       onJoinRoom={(username, code) => void store.joinRoom(username, code)}

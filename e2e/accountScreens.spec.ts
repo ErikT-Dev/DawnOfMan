@@ -1,8 +1,11 @@
-import { expect, type Page, type TestInfo } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
+import { checkAccountScreen } from "./checkAccountScreen";
 import { checkScreen } from "./checkScreen";
-import { clickTargetsUnder24Pixels } from "./clickTargetsUnder24Pixels";
+import { hasVerticalScrolling } from "./hasVerticalScrolling";
 import { linkEmailedTo } from "./linkEmailedTo";
+import { logInAs } from "./logInAs";
+import { openLink } from "./openLink";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
 import { startMatch } from "./startMatch";
@@ -10,22 +13,6 @@ import { test } from "./test";
 
 const PASSWORD = "hunter-gatherer";
 const NEW_PASSWORD = "new-password-1";
-
-async function checkAccountScreen(page: Page, testInfo: TestInfo, name: string): Promise<void> {
-  expect(await clickTargetsUnder24Pixels(page)).toEqual([]);
-  await checkScreen(page, testInfo, name);
-}
-
-async function openLink(page: Page, link: string): Promise<void> {
-  await page.goto("about:blank");
-  await page.goto(link);
-}
-
-async function logIn(page: Page, usernameOrEmail: string, password: string): Promise<void> {
-  await page.getByLabel("Username or email address").fill(usernameOrEmail);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.keyboard.press("Enter");
-}
 
 test("a new player signs up by keyboard, confirms the address, logs in elsewhere and resets the password", async ({
   page,
@@ -40,6 +27,7 @@ test("a new player signs up by keyboard, confirms the address, logs in elsewhere
   await page.getByRole("link", { name: "Sign up" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("region", { name: "Sign up" })).toBeFocused();
+  expect(await hasVerticalScrolling(page)).toBe(false);
   await checkAccountScreen(page, testInfo, "sign-up");
   await page.getByLabel("Username").fill(username);
   await page.keyboard.press("Tab");
@@ -76,9 +64,9 @@ test("a new player signs up by keyboard, confirms the address, logs in elsewhere
   await elsewhere.getByRole("link", { name: "Log in" }).click();
   await expect(elsewhere.getByRole("region", { name: "Log in" })).toBeFocused();
   await checkAccountScreen(elsewhere, testInfo, "log-in");
-  await logIn(elsewhere, username, NEW_PASSWORD);
+  await logInAs(elsewhere, username, NEW_PASSWORD);
   await expect(elsewhere.getByRole("alert")).toHaveText(REASON_TEXTS.login_failed);
-  await logIn(elsewhere, address, PASSWORD);
+  await logInAs(elsewhere, address, PASSWORD);
   await expect(elsewhere.getByText(`Playing as ${username}`)).toBeVisible();
 
   const forgetful = await secondWindow(browser, page, baseURL ?? "");

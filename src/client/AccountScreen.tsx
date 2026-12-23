@@ -5,6 +5,7 @@ import { ConfirmEmailPage } from "./ConfirmEmailPage";
 import { EmailConfirmedPage } from "./EmailConfirmedPage";
 import { ForgottenPasswordPage } from "./ForgottenPasswordPage";
 import { LogInPage } from "./LogInPage";
+import { OwnAccountScreen } from "./OwnAccountScreen";
 import { SetPasswordPage } from "./SetPasswordPage";
 import { SignUpPage } from "./SignUpPage";
 import type { SiteStore } from "./SiteStore";
@@ -31,5 +32,12 @@ export function AccountScreen({ store, state, page }: Props): ReactElement {
       return <ConfirmEmailPage steps={steps} state={state} linkToken={page.linkToken} />;
     case "set_password":
       return <SetPasswordPage steps={steps} state={state} linkToken={page.linkToken} />;
+    case "account_settings":
+    case "change_username":
+    case "change_icon":
+    case "change_email":
+    case "log_out":
+    case "delete_account":
+      return <OwnAccountScreen steps={steps} state={state} page={page} />;
   }
 }

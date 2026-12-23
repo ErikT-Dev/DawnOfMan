@@ -1,48 +1,23 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { SiteIntent } from "../shared/SiteIntent";
 import type { SiteView } from "../shared/SiteView";
 import { REASON_TEXTS } from "./REASON_TEXTS";
 import type { SiteAnswer } from "./SiteAnswer";
-import { SiteScreens } from "./SiteScreens";
-import { SiteStore } from "./SiteStore";
-import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { ANN_TOKEN, FakeSite, NEW_TOKEN } from "./testing/FakeSite";
+import { fillField } from "./testing/fillField";
+import { openSiteAt } from "./testing/openSiteAt";
+import { pressButton } from "./testing/pressButton";
+import { siteOfAnn } from "./testing/siteOfAnn";
 import { siteViewOf } from "./testing/siteViewOf";
 
 const REGISTERED_ANN: SiteView = { ...siteViewOf("Ann", null), isRegistered: true };
-
-function openSiteAt(hash: string, site: FakeSite): void {
-  window.location.hash = hash;
-  render(
-    <SiteScreens
-      store={new SiteStore(site)}
-      gameParts={new FakeGameRooms().parts}
-      humanCheck={null}
-      onReload={vi.fn()}
-    />,
-  );
-}
 
 function visitorSite(answer: (intent: SiteIntent) => SiteAnswer): FakeSite {
   return new FakeSite(null, (intent) =>
     intent.type === "open_site" ? FakeSite.visitor("Swift River Hunter") : answer(intent),
   );
-}
-
-function siteOfAnn(view: SiteView, answer: (intent: SiteIntent) => SiteAnswer): FakeSite {
-  return new FakeSite(ANN_TOKEN, (intent) =>
-    intent.type === "open_site" ? FakeSite.view(view) : answer(intent),
-  );
-}
-
-function fill(label: string, value: string): void {
-  fireEvent.change(screen.getByLabelText(label), { target: { value } });
-}
-
-function press(name: string): void {
-  fireEvent.click(screen.getByRole("button", { name }));
 }
 
 describe("the account screens", () => {
@@ -70,7 +45,7 @@ describe("the account screens", () => {
     expect(screen.queryByRole("link", { name: "Log in" })).toBeNull();
   });
 
-  it("offers a registered user neither", async () => {
+  it("offers a registered user the account settings in place of both", async () => {
     openSiteAt(
       "",
       siteOfAnn(REGISTERED_ANN, () => FakeSite.rejected("unknown_action")),
@@ -78,16 +53,19 @@ describe("the account screens", () => {
     await screen.findByRole("heading", { name: "Lobby" });
     expect(screen.queryByRole("link", { name: "Sign up" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Log in" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Account settings" }).getAttribute("href")).toBe(
+      "#account-settings",
+    );
   });
 
   it("signs a visitor up and names the address and the spam folder", async () => {
     const site = visitorSite(() => FakeSite.loggedIn(REGISTERED_ANN));
     openSiteAt("#sign-up", site);
     await screen.findByDisplayValue("Swift River Hunter");
-    fill("Username", "Ann");
-    fill("Email address", "ann@example.com");
-    fill("Password", "hunter-gatherer");
-    press("Sign up");
+    fillField("Username", "Ann");
+    fillField("Email address", "ann@example.com");
+    fillField("Password", "hunter-gatherer");
+    pressButton("Sign up");
     await screen.findByRole("heading", { name: "Confirm your email address" });
     expect(screen.getByText("ann@example.com")).toBeDefined();
     expect(screen.getByText(/spam folder/u)).toBeDefined();
@@ -100,7 +78,7 @@ describe("the account screens", () => {
       password: "hunter-gatherer",
       humanCheck: "human-1",
     });
-    press("Back to the lobby");
+    pressButton("Back to the lobby");
     expect(await screen.findByRole("heading", { name: "Lobby" })).toBeDefined();
   });
 
@@ -108,7 +86,7 @@ describe("the account screens", () => {
     const site = siteOfAnn(siteViewOf("Ann", null), () => FakeSite.view(REGISTERED_ANN));
     openSiteAt("#sign-up", site);
     await screen.findByDisplayValue("Ann");
-    press("Sign up");
+    pressButton("Sign up");
     await screen.findByRole("heading", { name: "Confirm your email address" });
     expect(site.intents.at(-1)).toMatchObject({ token: ANN_TOKEN, username: "Ann" });
     expect(site.savedToken).toBe(ANN_TOKEN);
@@ -120,11 +98,11 @@ describe("the account screens", () => {
       visitorSite(() => FakeSite.rejected("username_taken")),
     );
     await screen.findByRole("heading", { name: "Sign up" });
-    fill("Email address", "ann@example.com");
-    press("Sign up");
+    fillField("Email address", "ann@example.com");
+    pressButton("Sign up");
     expect((await screen.findByRole("alert")).textContent).toBe(REASON_TEXTS.username_taken);
     expect(screen.getByLabelText("Email address")).toHaveProperty("value", "ann@example.com");
-    press("Back to the lobby");
+    pressButton("Back to the lobby");
     await screen.findByRole("heading", { name: "Lobby" });
     expect(screen.queryByRole("alert")).toBeNull();
   });
@@ -137,10 +115,10 @@ describe("the account screens", () => {
     );
     await screen.findByRole("heading", { name: "Sign up" });
     const match = screen.getByText("Connecting to the match.");
-    press("Sign up");
+    pressButton("Sign up");
     await screen.findByRole("heading", { name: "Confirm your email address" });
     expect(screen.getByText("Connecting to the match.")).toBe(match);
-    press("Back to the match");
+    pressButton("Back to the match");
     await waitFor(() => {
       expect(screen.queryByRole("heading", { name: "Confirm your email address" })).toBeNull();
     });
@@ -150,9 +128,9 @@ describe("the account screens", () => {
     const site = visitorSite(() => FakeSite.loggedIn(REGISTERED_ANN));
     openSiteAt("#log-in", site);
     await screen.findByRole("heading", { name: "Log in" });
-    fill("Username or email address", "Ann");
-    fill("Password", "hunter-gatherer");
-    press("Log in");
+    fillField("Username or email address", "Ann");
+    fillField("Password", "hunter-gatherer");
+    pressButton("Log in");
     await screen.findByRole("heading", { name: "Lobby" });
     expect(site.intents.at(-1)).toEqual({
       type: "log_in",
@@ -170,7 +148,7 @@ describe("the account screens", () => {
     );
     openSiteAt("#log-in", site);
     await screen.findByRole("heading", { name: "Log in" });
-    press("Log in");
+    pressButton("Log in");
     expect((await screen.findByRole("alert")).textContent).toBe(REASON_TEXTS.login_failed);
     expect(site.intentTypes()).toEqual(["open_site", "log_in", "log_in"]);
     expect(site.intents.at(-1)).toMatchObject({ humanCheck: "human-1" });
@@ -200,8 +178,8 @@ describe("the account screens", () => {
     const site = visitorSite(() => FakeSite.answered("reset_requested"));
     openSiteAt("#forgotten-password", site);
     await screen.findByRole("heading", { name: "Forgotten password" });
-    fill("Email address", "ann@example.com");
-    press("Send the link");
+    fillField("Email address", "ann@example.com");
+    pressButton("Send the link");
     await screen.findByRole("heading", { name: "Look in your email" });
     expect(screen.getByText(/spam folder/u)).toBeDefined();
     expect(site.intents.at(-1)).toMatchObject({
@@ -216,7 +194,7 @@ describe("the account screens", () => {
     openSiteAt("#confirm=a1b2", site);
     await screen.findByRole("heading", { name: "Confirm your email address" });
     expect(site.intentTypes()).toEqual(["open_site"]);
-    press("Confirm my address");
+    pressButton("Confirm my address");
     await screen.findByRole("heading", { name: "Your email address is confirmed" });
     expect(site.intents.at(-1)).toMatchObject({ type: "confirm_email", linkToken: "a1b2" });
     expect(window.location.hash).toBe("#email-confirmed");
@@ -248,8 +226,8 @@ describe("the account screens", () => {
     await screen.findByRole("heading", { name: "Set a new password" });
     expect(screen.getByText("Swift Guest")).toBeDefined();
     expect(screen.getByText(/cannot get back into the guest account/u)).toBeDefined();
-    fill("New password", "new-password-1");
-    press("Set the password and log in");
+    fillField("New password", "new-password-1");
+    pressButton("Set the password and log in");
     await screen.findByRole("heading", { name: "Lobby" });
     expect(site.intents.slice(1)).toEqual([
       {

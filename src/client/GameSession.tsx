@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import type { PlayerIcon } from "../shared/PlayerIcon";
 import { connectionNoticeText } from "./connectionNoticeText";
 import { GameBoard } from "./GameBoard";
 import styles from "./GameScreen.module.css";
@@ -11,6 +12,7 @@ type Props = {
   readonly store: GameStore;
   readonly isGuest: boolean;
   readonly players: ReadonlyArray<string>;
+  readonly playerIcons: ReadonlyArray<PlayerIcon>;
   readonly parts: GameScreenParts;
   readonly onReload: () => void;
 };

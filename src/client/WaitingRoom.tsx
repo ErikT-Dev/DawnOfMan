@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 import type { RoomView } from "../shared/RoomView";
-import { GameIcon } from "./icons/GameIcon";
+import { PlayerIconImage } from "./PlayerIconImage";
 import site from "./site.module.css";
 import { StartQuestion } from "./StartQuestion";
 import styles from "./WaitingRoom.module.css";
@@ -20,7 +20,9 @@ export function WaitingRoom(props: Props): ReactElement {
         <h2 id="waiting-room-heading" className={site["title"]}>
           Waiting room
         </h2>
-        {accountLinks}
+        <nav className={styles["links"]} aria-label="Site">
+          {accountLinks}
+        </nav>
       </div>
       <div className={site["card"]}>
         <dl className={styles["code"]}>
@@ -33,9 +35,9 @@ export function WaitingRoom(props: Props): ReactElement {
         Players ({room.players.length} of {room.size})
       </h3>
       <ul className={styles["players"]} aria-labelledby="players-heading">
-        {room.players.map(({ username, isYou, hasAccepted }, place) => (
+        {room.players.map(({ username, icon, isYou, hasAccepted }, place) => (
           <li key={place} className={styles["player"]}>
-            <GameIcon name="Human" label={null} tone="current" />
+            <PlayerIconImage icon={icon} size="medium" />
             <span className={styles["playerName"]}>{isYou ? `${username} (you)` : username}</span>
             {hasAccepted ? <span className={styles["accepted"]}>Accepted</span> : null}
           </li>

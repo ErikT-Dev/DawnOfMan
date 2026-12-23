@@ -1,23 +1,24 @@
 import type { ReactElement } from "react";
-import { GameIcon } from "./icons/GameIcon";
+import type { SiteView } from "../shared/SiteView";
 import styles from "./Lobby.module.css";
+import { PlayerIconImage } from "./PlayerIconImage";
 import site from "./site.module.css";
 
 type Props = {
-  readonly username: string | null;
+  readonly view: SiteView | null;
   readonly usernameInField: string;
   readonly onChooseUsername: (username: string) => void;
 };
 
 const USERNAME_MAX_LENGTH = 20;
 
-export function LobbyPlayer({ username, usernameInField, onChooseUsername }: Props): ReactElement {
-  if (username !== null) {
+export function LobbyPlayer({ view, usernameInField, onChooseUsername }: Props): ReactElement {
+  if (view !== null) {
     return (
       <p className={`${site["text"] ?? ""} ${styles["identity"] ?? ""}`}>
-        <GameIcon name="Human" label={null} tone="current" />
+        <PlayerIconImage icon={view.icon} size="medium" />
         <span>
-          Playing as <strong className={styles["username"]}>{username}</strong>
+          Playing as <strong className={styles["username"]}>{view.username}</strong>
         </span>
       </p>
     );

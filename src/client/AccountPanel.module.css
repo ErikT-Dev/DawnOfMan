@@ -57,3 +57,18 @@
   padding-top: var(--space-medium);
   border-top: 1px solid var(--colour-divider);
 }
+
+@media (height < 800px) {
+  .panel {
+    gap: 12px;
+    padding: 20px var(--space-large);
+  }
+
+  .form {
+    gap: 12px;
+  }
+
+  .links {
+    padding-top: 12px;
+  }
+}

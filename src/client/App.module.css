@@ -44,3 +44,9 @@
   line-height: 1.5;
   color: var(--colour-text-muted);
 }
+
+@media (height < 800px) {
+  .page {
+    padding: var(--space-medium);
+  }
+}

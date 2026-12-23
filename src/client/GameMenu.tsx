@@ -26,6 +26,15 @@ export function GameMenu({ isGuest, onClose, children }: Props): ReactElement {
             </a>
           </li>
         ) : null}
+        <li>
+          <a
+            className={styles["menuLink"]}
+            href={ACCOUNT_PAGE_HASHES.accountSettings}
+            onClick={onClose}
+          >
+            Account settings
+          </a>
+        </li>
       </ul>
       {children}
     </GameDialog>
