@@ -1,75 +1,29 @@
+import * as v from "valibot";
+import { ACCOUNT_STEP_ACTIONS } from "./ACCOUNT_STEP_ACTIONS.ts";
 import { accountNamed } from "./accountNamed.ts";
+import type { AccountStep } from "./AccountStep.ts";
 import { connectAccount } from "./connectAccount.ts";
 import { describeSiteReply } from "./describeSiteReply.ts";
 import { disconnectAccount } from "./disconnectAccount.ts";
 import { humanCheckField } from "./humanCheckField.ts";
-import { keepAccount } from "./keepAccount.ts";
-import { linkTokenFor } from "./linkTokenFor.ts";
-import { logAccountOut } from "./logAccountOut.ts";
 import { moveSiteTimesBack } from "./moveSiteTimesBack.ts";
-import { postRawIntent } from "./postRawIntent.ts";
 import { postAs } from "./postAs.ts";
+import { postRawIntent } from "./postRawIntent.ts";
+import { runAccountStep } from "./runAccountStep.ts";
 import { sendChat } from "./sendChat.ts";
 import type { SiteContext } from "./SiteContext.ts";
 import type { SiteStep } from "./SiteStep.ts";
 import { withStepToken } from "./withStepToken.ts";
 
-type PlayerStep = Exclude<SiteStep, { readonly action: "wait" | "send_raw" }>;
+type PlayerStep = Exclude<
+  SiteStep,
+  AccountStep | { readonly action: "wait" | "send_raw" | "run_daily_cleanup" }
+>;
 
-type SignUpStep = Extract<SiteStep, { readonly action: "sign_up" }>;
+const CLEANUP_RESULT_SCHEMA = v.object({ outcome: v.string() });
 
-type LogInStep = Extract<SiteStep, { readonly action: "log_in" }>;
-
-type ConfirmEmailStep = Extract<SiteStep, { readonly action: "confirm_email" }>;
-
-type MakeGuestStep = Extract<SiteStep, { readonly action: "make_guest" }>;
-
-async function makeGuest(context: SiteContext, step: MakeGuestStep): Promise<string> {
-  const { as: name, username, human_check: isHuman } = step;
-  const reply = await postAs(context, name, "make_guest", {
-    username,
-    ...humanCheckField(isHuman),
-  });
-  if (reply.type === "guest_made") {
-    keepAccount(context, { ...accountNamed(context, name), token: reply.token });
-  }
-  return describeSiteReply(reply);
-}
-
-async function signUp(context: SiteContext, step: SignUpStep): Promise<string> {
-  const { as: name, username, email, password, human_check: isHuman } = step;
-  const reply = await postAs(context, name, "sign_up", {
-    ...(username === undefined ? {} : { username }),
-    email,
-    password,
-    ...humanCheckField(isHuman),
-  });
-  if ("view" in reply) {
-    const token = "token" in reply ? reply.token : accountNamed(context, name).token;
-    const account = { ...accountNamed(context, name), token };
-    keepAccount(context, account);
-    keepAccount(context, { ...account, name: reply.view.username });
-  }
-  return describeSiteReply(reply);
-}
-
-async function logIn(context: SiteContext, step: LogInStep): Promise<string> {
-  const { as: name, username, email, password, human_check: isHuman } = step;
-  const reply = await postAs(context, name, "log_in", {
-    usernameOrEmail: username ?? email,
-    password,
-    ...humanCheckField(isHuman),
-  });
-  if (reply.type === "logged_in") {
-    keepAccount(context, { ...accountNamed(context, name), token: reply.token });
-  }
-  return describeSiteReply(reply);
-}
-
-async function confirmEmail(context: SiteContext, step: ConfirmEmailStep): Promise<string> {
-  const { as: name, link: kind, stale: isStale } = step;
-  const linkToken = linkTokenFor(context, { by: name, kind, isStale });
-  return describeSiteReply(await postAs(context, name, "confirm_email", { linkToken }));
+function isAccountStep(step: AccountStep | PlayerStep): step is AccountStep {
+  return ACCOUNT_STEP_ACTIONS.some((action) => action === step.action);
 }
 
 async function openSite(context: SiteContext, name: string): Promise<string | null> {
@@ -82,18 +36,6 @@ async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<st
   switch (step.action) {
     case "open_site":
       return openSite(context, step.as);
-    case "make_guest":
-      return makeGuest(context, step);
-    case "sign_up":
-      return signUp(context, step);
-    case "confirm_email":
-      return confirmEmail(context, step);
-    case "resend_confirmation":
-      return describeSiteReply(
-        await postAs(context, step.as, "resend_confirmation", humanCheckField(step.human_check)),
-      );
-    case "log_in":
-      return logIn(context, step);
     case "create_room":
       return describeSiteReply(
         await postAs(context, step.as, "create_room", {
@@ -115,9 +57,13 @@ async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<st
     case "disconnect":
       await disconnectAccount(context, step.as);
       return null;
-    case "log_out":
-      return logAccountOut(context, step.as);
   }
+}
+
+async function runDailyCleanup(context: SiteContext): Promise<string | null> {
+  const result: unknown = await context.server.getWorker().scheduled({ cron: "10 0 * * *" });
+  const { outcome } = v.parse(CLEANUP_RESULT_SCHEMA, result);
+  return outcome === "ok" ? null : `the daily cleanup ended with ${outcome}`;
 }
 
 export async function runSiteStep(context: SiteContext, step: SiteStep): Promise<string | null> {
@@ -125,8 +71,13 @@ export async function runSiteStep(context: SiteContext, step: SiteStep): Promise
     await moveSiteTimesBack(context.server, step.seconds);
     return null;
   }
+  if (step.action === "run_daily_cleanup") {
+    return runDailyCleanup(context);
+  }
   if (step.action === "send_raw") {
     return describeSiteReply(await postRawIntent(context.server, step.raw));
   }
-  return withStepToken(context, step.as, step.token, async () => runPlayerStep(context, step));
+  return withStepToken(context, step.as, step.token, async () =>
+    isAccountStep(step) ? runAccountStep(context, step) : runPlayerStep(context, step),
+  );
 }

@@ -6,6 +6,7 @@ export type SiteContext = {
   readonly server: TestHarness;
   readonly accounts: Map<string, SiteAccount>;
   readonly stepReplies: Array<string | null>;
+  readonly lastReplyTo: Map<string, string | null>;
   readonly emails: Array<SentEmail>;
   readonly problems: Array<string>;
 };

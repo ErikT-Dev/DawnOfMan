@@ -34,6 +34,19 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
   v.strictObject({
     ...AS,
     ...HUMAN_CHECK,
+    action: v.picklist(["change_email", "request_reset"]),
+    email: v.string(),
+  }),
+  v.strictObject({
+    ...AS,
+    action: v.literal("reset_password"),
+    link: v.literal("reset"),
+    stale: v.optional(v.boolean(), false),
+    password: v.string(),
+  }),
+  v.strictObject({
+    ...AS,
+    ...HUMAN_CHECK,
     action: v.literal("log_in"),
     username: v.optional(v.string()),
     email: v.optional(v.string()),
@@ -52,6 +65,8 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
   v.strictObject({ ...AS, action: v.literal("connect") }),
   v.strictObject({ ...AS, action: v.literal("disconnect") }),
   v.strictObject({ ...AS, action: v.literal("log_out") }),
+  v.strictObject({ ...AS, action: v.literal("delete_account"), password: v.string() }),
   v.strictObject({ as: v.string(), action: v.literal("send_raw"), raw: v.string() }),
+  v.strictObject({ action: v.literal("run_daily_cleanup") }),
   v.strictObject({ action: v.literal("wait"), seconds: v.number() }),
 ]);

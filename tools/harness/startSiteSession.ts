@@ -15,6 +15,7 @@ export async function startSiteSession(
     server: await SITE_SERVER.startFresh(),
     accounts: new Map(),
     stepReplies: [],
+    lastReplyTo: new Map(),
     emails: [],
     problems: [],
   };
@@ -27,8 +28,12 @@ export async function startSiteSession(
       const before = await siteTables(context.server);
       const reply = await runSiteStep(context, siteStep);
       context.stepReplies.push(reply);
-      noteSentEmails(context, "as" in siteStep ? siteStep.as : null);
-      const isRejected = reply !== null && !["guest_made", "logged_in", "site_view", "logged_out", "email_confirmed", "accepted"].includes(reply);
+      const by = "as" in siteStep ? siteStep.as : null;
+      noteSentEmails(context, by);
+      if (by !== null) {
+        context.lastReplyTo.set(by, reply);
+      }
+      const isRejected = reply !== null && !["guest_made", "logged_in", "site_view", "logged_out", "email_confirmed", "reset_requested", "accepted"].includes(reply);
       if (isRejected && (await siteTables(context.server)) !== before) {
         context.problems.push(`the rejected step ${JSON.stringify(step)} changed the site's tables`);
       }

@@ -3,7 +3,7 @@ import type { EmailKind } from "../../src/server/EmailKind.ts";
 import type { SiteContext } from "./SiteContext.ts";
 import { SITE_SERVER } from "./SITE_SERVER.ts";
 
-const KINDS: ReadonlyArray<EmailKind> = ["confirm", "in_use"];
+const KINDS: ReadonlyArray<EmailKind> = ["confirm", "in_use", "reset"];
 const LINK_TOKEN = /#[a-z]+=(?<token>[0-9a-f]+)/u;
 
 function kindOf(subject: string): EmailKind {

@@ -1,8 +1,8 @@
 import * as v from "valibot";
 import { FAILED_LOGINS_LAST_MS } from "../../src/server/FAILED_LOGINS_LAST_MS.ts";
+import { hashLikeStored } from "../../src/server/hashLikeStored.ts";
 import { accountNamed } from "./accountNamed.ts";
 import { MS_PER_DAY } from "./MS_PER_DAY.ts";
-import { namesIn } from "./namesIn.ts";
 import { postAs } from "./postAs.ts";
 import { queryRows } from "./queryRows.ts";
 import type { SiteContext } from "./SiteContext.ts";
@@ -13,13 +13,18 @@ const ACCOUNT_ROW_SCHEMA = v.object({
   lastUsedAt: v.nullable(v.number()),
   email: v.nullable(v.string()),
   emailConfirmed: v.number(),
+  passwordHash: v.nullable(v.string()),
   failedLogins: v.number(),
   emailsToday: v.number(),
 });
 
+const EXPECTED_SCHEMA = v.array(v.object({ name: v.string(), password: v.optional(v.string()) }));
+
+type ExpectedAccount = v.InferOutput<typeof EXPECTED_SCHEMA>[number];
+
 const FIND_ACCOUNT = `SELECT username, registered,
 COALESCE((SELECT MAX(last_used_at) FROM logins WHERE account_id = accounts.id), last_used_at) AS lastUsedAt,
-email, email_confirmed AS emailConfirmed,
+email, email_confirmed AS emailConfirmed, password_hash AS passwordHash,
 (SELECT COUNT(*) FROM failed_logins WHERE subject = 'account:' || accounts.id AND failed_at > ?2) AS failedLogins,
 (SELECT COUNT(*) FROM sent_emails WHERE account_id = accounts.id AND day_ends_at > ?3) AS emailsToday
 FROM accounts WHERE username = ?1`;
@@ -30,9 +35,20 @@ function daysUnusedSince(lastUsedAt: number | null): number | undefined {
     : Math.max(0, Math.floor((Date.now() - lastUsedAt) / MS_PER_DAY));
 }
 
+async function passwordForThen(
+  passwordHash: string | null,
+  expected: string | undefined,
+): Promise<string | undefined> {
+  if (expected === undefined || passwordHash === null) {
+    return undefined;
+  }
+  const isExpected = (await hashLikeStored(expected, passwordHash)) === passwordHash;
+  return isExpected ? expected : "another password";
+}
+
 async function accountForThen(
   context: SiteContext,
-  name: string,
+  { name, password }: ExpectedAccount,
 ): Promise<Readonly<Record<string, unknown>>> {
   const [row] = await queryRows(
     context.server,
@@ -47,7 +63,7 @@ async function accountForThen(
   if (row === undefined) {
     return { name, exists: false, logged_in: isLoggedIn };
   }
-  const { username, registered, lastUsedAt, email, emailConfirmed, failedLogins, emailsToday } = v.parse(
+  const { username, registered, lastUsedAt, email, emailConfirmed, passwordHash, failedLogins, emailsToday } = v.parse(
     ACCOUNT_ROW_SCHEMA,
     row,
   );
@@ -58,6 +74,7 @@ async function accountForThen(
     days_unused: daysUnusedSince(lastUsedAt),
     email: email ?? undefined,
     email_confirmed: emailConfirmed === 1,
+    password: await passwordForThen(passwordHash, password),
     failed_logins: failedLogins,
     emails_today: emailsToday,
     exists: true,
@@ -69,8 +86,8 @@ export async function accountsForThen(
   expected: unknown,
 ): Promise<ReadonlyArray<unknown>> {
   const accounts = [];
-  for (const name of namesIn(expected)) {
-    accounts.push(await accountForThen(context, name));
+  for (const account of v.parse(EXPECTED_SCHEMA, expected)) {
+    accounts.push(await accountForThen(context, account));
   }
   return accounts;
 }

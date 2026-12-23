@@ -6,6 +6,9 @@ import type { SiteContext } from "./SiteContext.ts";
 const SCREENS = { waiting: "waiting_room", running: "game" } as const;
 
 async function screenOf(context: SiteContext, name: string): Promise<string | undefined> {
+  if (context.lastReplyTo.get(name) === "link_expired") {
+    return "link_expired";
+  }
   if (accountNamed(context, name).token === null) {
     return undefined;
   }
