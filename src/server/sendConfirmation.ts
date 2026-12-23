@@ -1,32 +1,25 @@
 import { DAY_MS } from "./DAY_MS";
 import { emailKeyOf } from "./emailKeyOf";
 import type { EmailReservation } from "./EmailReservation";
-import type { EmailToSend } from "./EmailToSend";
-import { randomHex } from "./randomHex";
-import { releaseEmail } from "./releaseEmail";
-import { sendEmail } from "./sendEmail";
-import { sha256Hex } from "./sha256Hex";
-
-const LINK_TOKEN_BYTES = 32;
+import { sendLink } from "./sendLink";
+import { sendReservedEmail } from "./sendReservedEmail";
 
 const FIND_OTHER_OWNER = `SELECT 1 FROM accounts
 WHERE email_key = ?1 AND email_confirmed = 1 AND id <> ?2`;
 
-const KEEP_LINK = `INSERT INTO email_links (account_id, kind, token_hash, email, email_key, expires_at)
-SELECT id, 'confirm', ?2, ?3, ?4, ?5 FROM accounts WHERE id = ?1
-ON CONFLICT (account_id, kind) DO UPDATE SET token_hash = excluded.token_hash,
-email = excluded.email, email_key = excluded.email_key, expires_at = excluded.expires_at`;
+const NOTE_WAITING_ADDRESS = `UPDATE accounts SET pending_email = NULLIF(?2, email),
+pending_email_key = CASE WHEN email = ?2 THEN NULL ELSE ?3 END WHERE id = ?1`;
 
-async function sendOrRelease(
+const END_LINK = "DELETE FROM email_links WHERE account_id = ?1 AND kind = 'confirm'";
+
+async function sendInUse(
   env: Env,
   reservation: EmailReservation,
-  email: EmailToSend,
-): Promise<boolean> {
-  const isSent = await sendEmail(env, email);
-  if (!isSent) {
-    await releaseEmail(env.DB, reservation);
-  }
-  return isSent;
+  siteAddress: string,
+): Promise<D1PreparedStatement | null> {
+  return (await sendReservedEmail(env, reservation, { kind: "in_use", link: siteAddress }))
+    ? env.DB.prepare(END_LINK).bind(reservation.accountId)
+    : null;
 }
 
 export async function sendConfirmation(
@@ -37,16 +30,15 @@ export async function sendConfirmation(
   const { accountId, email } = reservation;
   const emailKey = emailKeyOf(email);
   const otherOwner = await env.DB.prepare(FIND_OTHER_OWNER).bind(emailKey, accountId).first();
-  if (otherOwner !== null) {
-    return sendOrRelease(env, reservation, { to: email, kind: "in_use", link: siteAddress });
+  const changeLink = await (otherOwner === null
+    ? sendLink(env, reservation, { kind: "confirm", lastsMs: DAY_MS, siteAddress })
+    : sendInUse(env, reservation, siteAddress));
+  if (changeLink === null) {
+    return false;
   }
-  const token = randomHex(LINK_TOKEN_BYTES);
-  const link = `${siteAddress}/#confirm=${token}`;
-  const isSent = await sendOrRelease(env, reservation, { to: email, kind: "confirm", link });
-  if (isSent) {
-    await env.DB.prepare(KEEP_LINK)
-      .bind(accountId, await sha256Hex(token), email, emailKey, Date.now() + DAY_MS)
-      .run();
-  }
-  return isSent;
+  await env.DB.batch([
+    env.DB.prepare(NOTE_WAITING_ADDRESS).bind(accountId, email, emailKey),
+    changeLink,
+  ]);
+  return true;
 }

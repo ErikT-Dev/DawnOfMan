@@ -1,23 +1,21 @@
-import type { AccountId } from "./AccountId";
-
-const FREE_PLACE = `UPDATE rooms SET accepted = '[]', players = json_remove(players, (
-  SELECT place.fullkey FROM json_each(rooms.players) AS place WHERE place.value ->> 'account' = ?1
-))
-WHERE id = (SELECT room_id FROM accounts WHERE id = ?1) AND state = 'waiting'
-AND EXISTS (SELECT 1 FROM json_each(rooms.players) AS place WHERE place.value ->> 'account' = ?1)`;
-
-const CLOSE_EMPTY_ROOM = `DELETE FROM rooms
-WHERE id = (SELECT room_id FROM accounts WHERE id = ?1) AND state = 'waiting' AND players = '[]'`;
-
-const FREE_PLAYER = `UPDATE accounts SET room_id = NULL
-WHERE id = ?1 AND room_id IS NOT NULL
-AND NOT EXISTS (SELECT 1 FROM rooms WHERE rooms.id = accounts.room_id AND state = 'running')`;
+import type { AccountSet } from "./AccountSet";
 
 export function leaveWaitingRoom(
   db: D1Database,
-  account: AccountId,
+  { query: accounts, value }: AccountSet,
 ): ReadonlyArray<D1PreparedStatement> {
-  return [FREE_PLACE, CLOSE_EMPTY_ROOM, FREE_PLAYER].map((query) =>
-    db.prepare(query).bind(account),
-  );
+  const rooms = `SELECT room_id FROM accounts WHERE id IN (${accounts})`;
+  const freePlaces = `UPDATE rooms SET accepted = '[]', players = (
+  SELECT json_group_array(json(place.value) ORDER BY place.key)
+  FROM json_each(rooms.players) AS place WHERE place.value ->> 'account' NOT IN (${accounts})
+)
+WHERE id IN (${rooms}) AND state = 'waiting'
+AND EXISTS (SELECT 1 FROM json_each(rooms.players) AS place
+WHERE place.value ->> 'account' IN (${accounts}))`;
+  const closeEmptyRooms = `DELETE FROM rooms
+WHERE id IN (${rooms}) AND state = 'waiting' AND players = '[]'`;
+  const freePlayers = `UPDATE accounts SET room_id = NULL
+WHERE id IN (${accounts}) AND room_id IS NOT NULL
+AND NOT EXISTS (SELECT 1 FROM rooms WHERE rooms.id = accounts.room_id AND state = 'running')`;
+  return [freePlaces, closeEmptyRooms, freePlayers].map((change) => db.prepare(change).bind(value));
 }

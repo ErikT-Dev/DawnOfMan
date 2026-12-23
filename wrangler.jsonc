@@ -16,6 +16,7 @@
     { "tag": "v1", "new_sqlite_classes": ["Room"] },
     { "tag": "v2", "new_sqlite_classes": ["PasswordHasher"] },
   ],
+  "triggers": { "crons": ["10 0 * * *"] },
   "secrets": { "required": ["SITE_SECRET"] },
   "d1_databases": [
     {

@@ -1,1 +1,1 @@
-export type EmailKind = "confirm" | "in_use";
+export type EmailKind = "confirm" | "in_use" | "reset";

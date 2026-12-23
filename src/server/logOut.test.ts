@@ -5,11 +5,14 @@ import { endOfUtcDay } from "./endOfUtcDay";
 import { sha256Hex } from "./sha256Hex";
 import { databaseRows } from "./testing/databaseRows";
 import { makeGuestToken } from "./testing/makeGuestToken";
+import { givePassword } from "./testing/givePassword";
+import { linkTokensTo } from "./testing/linkTokensTo";
 import { rejectedReply } from "./testing/rejectedReply";
 import { roomOfReply } from "./testing/roomOfReply";
 import { sendAs } from "./testing/sendAs";
 import { sendSiteIntent } from "./testing/sendSiteIntent";
 import { startedMatch } from "./testing/startedMatch";
+import { waitingRoom } from "./testing/waitingRoom";
 
 const LOGGED_OUT = { type: "logged_out", protocolVersion: PROTOCOL_VERSION };
 
@@ -19,31 +22,7 @@ type OpenSocket = {
   readonly closeCodes: ReadonlyArray<number>;
 };
 
-async function waitingRoom(size: number, names: ReadonlyArray<string>): Promise<string[]> {
-  const tokens = await Promise.all(names.map(makeGuestToken));
-  const [owner = "", ...joiners] = tokens;
-  const { reply } = await sendAs(owner, "create_room", { isPublic: false, size });
-  for (const token of joiners) {
-    await sendAs(token, "join_room", { code: roomOfReply(reply).code });
-  }
-  return tokens;
-}
-
-async function register(username: string): Promise<void> {
-  await env.DB.prepare("UPDATE accounts SET registered = 1 WHERE username = ?")
-    .bind(username)
-    .run();
-}
-
-async function addLogin(username: string, token: string): Promise<void> {
-  await env.DB.prepare(
-    "INSERT INTO logins (token_hash, account_id, last_used_at) SELECT ?1, id, ?2 FROM accounts WHERE username = ?3",
-  )
-    .bind(await sha256Hex(token), endOfUtcDay(Date.now()), username)
-    .run();
-}
-
-async function connect(code: string, token: string): Promise<OpenSocket> {
+async function openRoomSocket(code: string, token: string): Promise<OpenSocket> {
   const { webSocket } = await exports.default.fetch(
     `https://dawn-of-man.test/api/rooms/${code}/connect`,
     { headers: { Upgrade: "websocket", "Sec-WebSocket-Protocol": `dawn-of-man, ${token}` } },
@@ -64,6 +43,20 @@ async function connect(code: string, token: string): Promise<OpenSocket> {
     expect(messages.length).toBeGreaterThan(0);
   });
   return { socket: webSocket, messages, closeCodes };
+}
+
+async function register(username: string): Promise<void> {
+  await env.DB.prepare("UPDATE accounts SET registered = 1 WHERE username = ?")
+    .bind(username)
+    .run();
+}
+
+async function addLogin(username: string, token: string): Promise<void> {
+  await env.DB.prepare(
+    "INSERT INTO logins (token_hash, account_id, last_used_at) SELECT ?1, id, ?2 FROM accounts WHERE username = ?3",
+  )
+    .bind(await sha256Hex(token), endOfUtcDay(Date.now()), username)
+    .run();
 }
 
 async function replayOf(code: string): Promise<string | null> {
@@ -113,7 +106,7 @@ describe("logging out as a guest", () => {
 
   it("closes the connection to a running match and keeps the seat", async () => {
     const [code, token] = await startedMatch("Seated1", "Seated2");
-    const connection = await connect(code, token);
+    const connection = await openRoomSocket(code, token);
 
     await sendAs(token, "log_out");
 
@@ -133,8 +126,8 @@ describe("logging out as a registered user", () => {
     await register("Regular1");
     const otherToken = "b".repeat(64);
     await addLogin("Regular1", otherToken);
-    const connection = await connect(code, token);
-    const otherConnection = await connect(code, otherToken);
+    const connection = await openRoomSocket(code, token);
+    const otherConnection = await openRoomSocket(code, otherToken);
 
     expect((await sendAs(token, "log_out")).reply).toEqual(LOGGED_OUT);
 
@@ -152,7 +145,7 @@ describe("logging out as a registered user", () => {
 
   it("answers nothing more on a connection whose login ended", async () => {
     const [code, token] = await startedMatch("Silent1", "Silent2");
-    const { socket, messages, closeCodes } = await connect(code, token);
+    const { socket, messages, closeCodes } = await openRoomSocket(code, token);
     await sendAs(token, "log_out");
     await vi.waitFor(() => {
       expect(closeCodes).toEqual([4001]);
@@ -219,5 +212,46 @@ describe("logging out without a login of one's own", () => {
     await sendAs(bobToken, "log_out");
 
     expect((await sendAs(annToken, "open_site")).reply).toMatchObject({ type: "site_view" });
+  });
+});
+
+describe("the connection to a running match", () => {
+  it("closes when the account is deleted, and the match goes on", async () => {
+    const [code, token] = await startedMatch("Ender", "Stayer");
+    await register("Ender");
+    const password = await givePassword("Ender");
+    const connection = await openRoomSocket(code, token);
+
+    await sendAs(token, "delete_account", { password });
+
+    await vi.waitFor(() => {
+      expect(connection.closeCodes).toEqual([4001]);
+    });
+    const room = await env.DB.prepare("SELECT state FROM rooms WHERE code = ?").bind(code).first();
+    expect(room).toEqual({ state: "running" });
+  });
+
+  it("closes when a reset link sets a new password", async () => {
+    const [code, token] = await startedMatch("Resetter", "Onlooker");
+    const email = "rejoiner@example.com";
+    await env.DB.prepare(
+      `UPDATE accounts SET registered = 1, email = ?1, email_key = ?1, email_confirmed = 1
+WHERE username = 'Resetter'`,
+    )
+      .bind(email)
+      .run();
+    const connection = await openRoomSocket(code, token);
+    await sendAs(token, "request_reset", { email });
+    const [linkToken] = await linkTokensTo(email, "reset");
+
+    const { reply } = await sendAs(token, "reset_password", {
+      linkToken,
+      password: "new-password",
+    });
+
+    expect(reply).toMatchObject({ type: "logged_in", view: { room: { code } } });
+    await vi.waitFor(() => {
+      expect(connection.closeCodes).toEqual([4001]);
+    });
   });
 });

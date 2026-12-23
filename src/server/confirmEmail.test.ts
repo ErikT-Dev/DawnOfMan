@@ -2,10 +2,10 @@ import { env } from "cloudflare:workers";
 import { describe, expect, it, vi } from "vitest";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { handleSiteIntent } from "./handleSiteIntent";
-import { confirmLinkTokens } from "./testing/confirmLinkTokens";
 import { confirmWith } from "./testing/confirmWith";
 import { databaseRows } from "./testing/databaseRows";
 import { emailsTo } from "./testing/emailsTo";
+import { linkTokensTo } from "./testing/linkTokensTo";
 import { makeGuestToken } from "./testing/makeGuestToken";
 import { registeredToken } from "./testing/registeredToken";
 import { rejectedReply } from "./testing/rejectedReply";
@@ -23,7 +23,7 @@ async function addressOf(username: string): Promise<Readonly<Record<string, unkn
 
 async function linkSentTo(username: string, email: string): Promise<string> {
   await sendAs(await registeredToken(username, { email }), "resend_confirmation");
-  return (await confirmLinkTokens(email)).at(-1) ?? "";
+  return (await linkTokensTo(email, "confirm")).at(-1) ?? "";
 }
 
 describe("the emails of a signup", () => {
@@ -31,7 +31,7 @@ describe("the emails of a signup", () => {
     await signUpAs("Signer", { email: "signer@example.com" });
 
     const emails = await emailsTo("signer@example.com");
-    const [token = ""] = await confirmLinkTokens("signer@example.com");
+    const [token = ""] = await linkTokensTo("signer@example.com", "confirm");
 
     expect(emails).toHaveLength(1);
     expect(emails[0]).toMatchObject({
@@ -54,7 +54,7 @@ describe("the emails of a signup", () => {
     expect(emails.map(({ subject }) => subject)).toEqual([
       "Your email address is already in use on Dawn of Man",
     ]);
-    expect(await confirmLinkTokens("Holder+2@example.com")).toEqual([]);
+    expect(await linkTokensTo("Holder+2@example.com", "confirm")).toEqual([]);
   });
 
   it("succeeds when the email cannot be sent, which does not count", async () => {
@@ -86,10 +86,10 @@ describe("asking for the confirmation link again", () => {
   it("needs no human check and makes the older link useless", async () => {
     const token = await registeredToken("Repeater", { email: "repeater@example.com" });
     await sendAs(token, "resend_confirmation");
-    const [older] = await confirmLinkTokens("repeater@example.com");
+    const [older] = await linkTokensTo("repeater@example.com", "confirm");
 
     const { reply } = await sendAs(token, "resend_confirmation", { humanCheck: undefined });
-    const newer = (await confirmLinkTokens("repeater@example.com")).at(-1);
+    const newer = (await linkTokensTo("repeater@example.com", "confirm")).at(-1);
 
     expect(reply).toMatchObject({ type: "site_view", view: { username: "Repeater" } });
     expect((await confirmWith(older)).reply).toEqual(rejectedReply("link_expired"));

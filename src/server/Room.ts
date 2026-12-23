@@ -106,12 +106,11 @@ export class Room extends DurableObject<Env> {
   }
 
   endLogin(account: AccountId, token: SessionToken): void {
-    for (const connection of this.ctx.getWebSockets(account)) {
-      if (attachmentOf(connection).token === token) {
-        connection.close(LOGGED_OUT_CODE, "logged_out");
-      }
-    }
-    this.noticeAwaySeats(null);
+    this.closeConnections(account, (connection) => attachmentOf(connection).token === token);
+  }
+
+  endEveryLogin(account: AccountId): void {
+    this.closeConnections(account, () => true);
   }
 
   override fetch(request: Request): Response {
@@ -180,6 +179,13 @@ export class Room extends DurableObject<Env> {
     sendMessage(connection, outcome.reply);
     this.sendViews(outcome.room, outcome.views);
     await this.moveAlarmToNextDeadline();
+  }
+
+  private closeConnections(account: AccountId, isEnding: (connection: WebSocket) => boolean): void {
+    for (const connection of this.ctx.getWebSockets(account).filter(isEnding)) {
+      connection.close(LOGGED_OUT_CODE, "logged_out");
+    }
+    this.noticeAwaySeats(null);
   }
 
   private awaySeatsOf(

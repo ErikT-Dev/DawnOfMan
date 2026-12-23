@@ -13,7 +13,7 @@ const CODE_ATTEMPTS = 5;
 
 const INSERT_ROOM = `INSERT INTO rooms (id, code, size, public, state, players, accepted, created_at)
 SELECT ?1, ?2, ?3, ?4, 'waiting', json_array(json_object('account', ?5, 'username', ?6)), '[]', ?7
-WHERE (SELECT room_id FROM accounts WHERE id = ?5) IS NULL
+WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ?5 AND room_id IS NULL)
 ON CONFLICT DO NOTHING`;
 
 const SEAT_CREATOR = `UPDATE accounts SET room_id = ?1

@@ -7,8 +7,8 @@ import { siteViewMessage } from "./siteViewMessage";
 import { siteViewOf } from "./siteViewOf";
 import type { StoredAccount } from "./StoredAccount";
 
-const FIND_UNCONFIRMED = `SELECT email FROM accounts
-WHERE id = ?1 AND email_confirmed = 0 AND email IS NOT NULL`;
+const FIND_UNCONFIRMED = `SELECT COALESCE(pending_email, email) AS email FROM accounts
+WHERE id = ?1 AND (pending_email IS NOT NULL OR (email_confirmed = 0 AND email IS NOT NULL))`;
 
 const EMAIL_SCHEMA = v.nullable(v.object({ email: v.string() }));
 

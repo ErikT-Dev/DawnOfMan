@@ -10,7 +10,7 @@ import type { StoredAccount } from "./StoredAccount";
 const ADD_PLAYER = `UPDATE rooms
 SET players = json_insert(players, '$[#]', json_object('account', ?1, 'username', ?2))
 WHERE id = ?3 AND state = 'waiting' AND json_array_length(players) < size
-AND (SELECT room_id FROM accounts WHERE id = ?1) IS NULL`;
+AND EXISTS (SELECT 1 FROM accounts WHERE id = ?1 AND room_id IS NULL)`;
 
 const SEAT_PLAYER = `UPDATE accounts SET room_id = ?2
 WHERE id = ?1 AND room_id IS NULL AND EXISTS (

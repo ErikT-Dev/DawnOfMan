@@ -4,9 +4,13 @@ export const SITE_INTENT_TYPES = [
   "sign_up",
   "confirm_email",
   "resend_confirmation",
+  "change_email",
+  "request_reset",
+  "reset_password",
   "log_in",
   "create_room",
   "join_room",
   "answer_start",
   "log_out",
+  "delete_account",
 ] as const;

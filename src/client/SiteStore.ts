@@ -174,6 +174,7 @@ export class SiteStore {
         this.update({ failure: null });
         return;
       case "email_confirmed":
+      case "reset_requested":
         this.update({ failure: null });
         return;
       case "rejected":
