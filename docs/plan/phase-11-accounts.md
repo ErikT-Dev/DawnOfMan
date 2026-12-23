@@ -483,6 +483,9 @@ driver, use `queryRowsTogether` for several queries and keep values out of the q
 every query text stays prepared. The next saving, if needed: play the simulation while the scenarios
 run (some 35 s), which loads the machine during the scenarios.
 
+**Hashing on the Free plan** (coordinator, 2026-12-23): proven on the live account with a temporary
+Worker, since deleted (Q137.2). Item 7 and the deployer still try one real signup and login.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -494,6 +497,7 @@ run (some 35 s), which loads the machine during the scenarios.
 | Builder 3.1 | 17 | 234,120 | 35 | done |
 | Builder 3.2 | 23 | 249,951 | 39 | done |
 | Builder 3.3 | 20 | 272,259 | 39 | done |
+| Fixer C3 | 41 | 214,279 | 36 | done |
 
 ## Report
 

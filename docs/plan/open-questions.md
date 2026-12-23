@@ -5024,6 +5024,11 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      call as Workers, whose page gives 10 ms on the Free plan (both read 2026-12-23, links in Q132.8).
      The two do not agree, and only a login on the live site can tell; item 7 looks at it. If it is
      refused, the options are the paid plan or a much weaker hash.
+     **Answered 2026-12-23** by a temporary Worker on the live account (the owner agreed; deleted
+     afterwards): in a Durable Object 65 of 65 hashes of 6 calls of 100,000 worked, in 0.2 to 0.45 s
+     each, and 6 of 6 of 120 calls; in a plain Worker 17 of 40 and 6 of 6 were cut off (error 1102).
+     So the Free plan's 10 ms does not hold for a Durable Object, and the design stands. One call of
+     600,000 was refused: the live site takes at most 100,000 per call.
   3. **The database** (migration `0004`): the address, its compared form, whether it is confirmed,
      when it was entered and the password hash, in `accounts`; failed logins in a table of their own,
      under the account's id or a one-way hash of what was typed. Only additions. **Hard to undo**, as
