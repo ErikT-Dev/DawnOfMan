@@ -461,6 +461,13 @@ before 13, matches everyone left stay open (known gap of phase 10). Seen once an
 one run both local servers stood still for about 9 s at the same moment, and a human check ran into
 its 5-second limit; it did not come back in 6 further runs.
 
+**C2 (coordinator, for the reviewer)** `src/server/testing/givePassword.ts` stores a one-iteration hash
+for tests only; builder 3.3 said the deletion tests alone use it, but `logOut.test.ts` does too. Check
+that no test of hashing or logging in relies on it and that no live code can reach it.
+
+**C3 (coordinator)** `npm run check` took 4.84 of its 5 minutes after item 3.3 (3.7 at the end of phase
+10). A helper makes it faster before item 4, without weakening any check.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -471,6 +478,7 @@ its 5-second limit; it did not come back in 6 further runs.
 | Fixer C1, builder 2.2 | 39 | 235,458 | 53 | done |
 | Builder 3.1 | 17 | 234,120 | 35 | done |
 | Builder 3.2 | 23 | 249,951 | 39 | done |
+| Builder 3.3 | 20 | 272,259 | 39 | done |
 
 ## Report
 
