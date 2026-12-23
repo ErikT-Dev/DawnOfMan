@@ -676,6 +676,58 @@ No finding for a fixer. Seen locally only: with two workers, the first test of `
 1920x1080 twice waited on requests the local server did not answer within 5 seconds; it passed with
 one worker, and GitHub passed it.
 
+#### Review findings (phase reviewer, at `ac41355`): no blocker
+
+C2 checked: fine (no live code reaches the one-iteration hash; tests of hashing and login use real
+ones). Migrations only add; C1 and C3 correct, nothing weaker; no private data in the repository.
+
+**R1 (should fix)** Not every account route is tested with an expired token (AC-04, Builds 1):
+`log_out`, `resend_confirmation`, `change_email`, `change_username`, `change_icon`,
+`delete_account`, `join_room`, `answer_start` and the room connection (`connectToRoom.ts`) have no such
+test, though `docs/enforcement.md:26` claims it. The code is right today (all use `findLogin`). Fix: one
+table-driven server test over every intent that needs a login, with a missing, forged and expired
+token, expecting `not_logged_in`, `invalid_token` and `not_logged_in`, comparing `databaseRows()` before
+and after; and the room connection (401).
+
+**R2 (should fix)** A match tab whose login has ended reconnects forever
+(`src/hosts/ReconnectingSocket.ts:58-68`, `src/hosts/RemoteGameHost.ts:49-60`, `src/server/Room.ts:184-189`):
+the room closes with 4001, but `onClose` passes no code and nothing reads it. The tab shows
+"Reconnecting" and gets a 401 every 30 seconds, about 2,880 Worker requests a day per forgotten tab
+(CF-01), each with a database read; not a listed gap. Fix: pass the close code on; at 4001 stop
+retrying and read the account again, so the tab shows the logged-out lobby. A tab that missed the 4001
+(asleep, offline) needs a stop too, for example `open_site` after a few failed tries.
+
+**R3 (should fix)** `tools/check/playerIconPictures.test.ts` (added, protected) has no line under For the
+owner's approval (WF-04). Fix: add it.
+
+**R4 (should fix)** A guest made between the live migration and the new code going live leaves an account
+that is never deleted (AC1.16): no `logins` row and an empty `last_used_at`, so `runDailyCleanup.ts:6-9`
+never finds it, and its username stays taken (`migrations/0003_logins.sql:11-12`, Q133.2). Fix: the
+reviewer's one-time statement for the deployer, which gives those guests a `logins` row from
+`accounts.token_hash`, or the same repair in the code. The owner's line must say what happens to them.
+
+**R5 (note)** `LogOutPage.tsx:20-24` and `DeleteAccountPage.tsx:14-18` say the player leaves every match,
+true only from 13. Fix: say so in Known gaps.
+
+**R6 (note)** `REASON_TEXTS.ts:5` (`invalid_token`) tells a registered user logged out by a reset
+elsewhere that their "guest account was not found". Fix: a text that fits both.
+
+**R7 (note)** Only `confirmEmail.test.ts:128` watches the console, while the exit criterion says the route
+tests check the logs (AC-03). Fix: watch it in R1's table test and in one signup, login and reset.
+
+**R8 (for the owner, no fix now)** The spec itself lets people learn whether an address has an account:
+AC1.7 refuses a reset with `email_not_confirmed`, and AC1.5 gives a second way, which undoes the
+secrecy of AC1.3. The coordinator raises it at approval.
+
+**R9 (for the owner, no fix now)** Password tries when deleting an account are not limited (AC1.13 names
+logins only; `deleteAccount.ts:24-29`). It needs someone at a logged-in browser. Raised at approval.
+
+**R10 (note, not confirmed)** Cloudflare may refuse `wrangler rollback` past a Durable Object class
+migration, which this deploy adds (tag `v2`), while Q133.2 relies on a rollback. Fix: confirm from
+Cloudflare's documentation, correct Q133.2, and write the real way back for the deployer.
+
+Fixer groups: A = R1, R4, R7 (server); B = R2, R3, R5, R6, R10 (browser side and documents).
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -694,6 +746,7 @@ one worker, and GitHub passed it.
 | Builder 6.2 | 34 | 310,617 | 61 | done |
 | Builder 6.3, 7 | 19 | 223,451 | 37 | done |
 | Finisher | 32 | 150,041 | 58 | done |
+| Phase reviewer | 7 | 312,346 | 37 | done |
 
 ## Report
 
