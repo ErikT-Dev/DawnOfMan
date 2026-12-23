@@ -181,6 +181,12 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   connection, and `then.online` is the list a visitor receives, which every open tab must show too. It
   was put together from the rooms' connections before. No check was loosened. Shows up as more
   scenarios running.
+- Q143.1 (`harness/spec/screens.md`, UI2.10): the game menu also holds "Sign up", for guests only.
+  Option: sign up only from the lobby and the waiting room. Shows up in the game menu.
+- Q143.2 to Q143.6: the link in the confirmation email opens a screen with a button; a guest who sets a
+  new password with an emailed link is warned and then logged out of the guest account; each account
+  screen has its own address; the human check shows at a login only when the server asks for it; the
+  screen after signup does not tell when the email could not be sent. Options in Q143.
 
 ## Waiting for the owner
 

@@ -5203,3 +5203,30 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `src/server/refreshPlayersOnline.ts`, `src/hosts/ReconnectingSocket.ts`,
   `src/hosts/createPlayersOnlineFollower.ts`, `src/client/SiteStore.ts`, `wrangler.jsonc`,
   `tools/harness/SITE_TABS.ts`.
+
+## Q143. Settled while building the account screens (phase 11, item 6.1)
+
+- **From:** the builder of item 6.1 (2026-12-23).
+- **Questions and solutions:**
+  1. **Where a guest signs up during a match** (AC1.3 says "also during a match", UI2.10 did not name a
+     place): "Sign up" in the game menu, for guests only; UI2.10 now says so. It opens over the game
+     screen, which stays connected behind it. The waiting room has the same button. Option: only in
+     the lobby, which a player in a match cannot reach. Easy to undo.
+  2. **Confirming takes a button** (AC1.4): the emailed link opens a screen with "Confirm my address",
+     and only the button sends it. Some mail services open links by themselves to check them; that
+     would use the link up, or confirm an address nobody wanted. Option: confirm on opening. Easy to
+     undo.
+  3. **A guest who sets a new password with an emailed link** (AC1.7, Q132.13) is told first that they
+     cannot get back into the guest account. When the password is set, the browser also logs the guest
+     out on the server, so the guest leaves the room they wait in (AC1.14). Option: only forget the
+     guest in the browser, which leaves an empty seat in that room. Easy to undo.
+  4. **The screens' addresses:** each has its own after `#` (`#sign-up`, `#log-in`,
+     `#forgotten-password`), so the browser's back button works. A used link is replaced in the
+     address bar. Easy to undo.
+  5. **When the human check shows at a login** (AC1.13): the login is sent without it first, and the
+     check opens only when the server asks for it. Easy to undo.
+  6. **An email that could not be sent at signup** (AC1.4, Q138.2) is not told: the screen says that the
+     email is on its way, and to look in the spam folder. Option: a different answer from the server.
+     Easy to undo.
+- **Where:** `harness/spec/screens.md` (UI2.10), `src/client/AccountScreen.tsx` and the pages it opens,
+  `src/client/AccountSteps.ts`, `src/client/SiteScreens.tsx`, `src/client/GameMenu.tsx`.
