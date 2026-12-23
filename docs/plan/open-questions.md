@@ -5328,3 +5328,73 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      only if it is its own, so a new login made in another tab (a password reset) stays. Easy to undo.
 - **Where:** `src/hosts/ReconnectingSocket.ts`, `src/hosts/RemoteGameHost.ts`,
   `src/client/useOpenGameStore.ts`, `src/client/SiteStore.ts`, `e2e/accountSettings.spec.ts`.
+
+## Q148. Settled at the start of phase 12
+
+- **From:** the starter of phase 12 (2026-12-23), reading the phase file against `rooms.md`, its
+  scenarios and the code of phase 11.
+- **Questions and solutions:**
+  1. **Scenarios that need later phases.** Five scenarios need saved games or leaving a match (SV2 to
+     SV4, phase 13): "The chat of a saved game is kept and goes on when it continues", "A player who
+     left the match and its room takes no further part in its chat" (chat), "The 24 hours of the room
+     start again when a rematch ends" (after the match), "A saved game that expires is deleted with its
+     replay record" (replays) and "A player waiting to continue a saved game cannot join another room"
+     (rooms). One needs the daily counts (RM7, phase 14): "A match in a test room counts toward no
+     limit". They carry phase 13 and 14 in `required.yaml` now. This moves requirements to a later
+     phase, so it needs the owner's approval (TE-04). Server tests in 12 cover what needs neither: the
+     24 hours after a rematch that is played to its end. Option: build leaving, saved games and the
+     daily counts now. Easy to undo.
+  2. **The limit of 3 unfinished matches (RM1.12) is built in 12,** as its Covers say, although only
+     phase 13 makes saved games: a new table lists each player's unfinished matches, filled when a match
+     starts and emptied when it ends, and the scenarios put saved games into it directly. A player with
+     3 is told so before `already_busy`, as the scenario of a player with 2 saved games and a running
+     match expects. Option: move the three scenarios to 13. Easy to undo.
+  3. **Where a room lives.** The `rooms` row in D1 stays the one truth for a room's players, size,
+     state and start question, because joining must be decided across rooms at once (RM2.1) and the
+     lobby lists them. The room's Durable Object holds the connections, the one alarm (DO-04), the chat,
+     the mutes, the rematch question and the matches. Whatever changes the row tells the room, which
+     reads it again, sends it to its players and moves its alarm. Leaving, sizes and the start question
+     are site messages; the chat, mutes and the rematch go over the room's connection. Option: the
+     whole waiting room in the Durable Object, with D1 as its index. Easy to undo before the deploy.
+  4. **The database change. Hard to undo:** a migration adds the time a start question was asked, the
+     time a match ended and a mark for test rooms to `rooms`, and tables for the 2-minute waits, the
+     unfinished matches (filled from the running rooms) and the replay records by room code. It also
+     closes the rooms that are waiting at that moment, since nobody in them is connected yet and nothing
+     would ever remove them; their players find themselves in the lobby. Running matches go on.
+     Option: keep waiting rooms and clean them up daily.
+  5. **The public list (RM1.7)** did not say how long it can get or whether full rooms show. It shows
+     rooms with a free place, at most the 40 that have waited longest, which keeps the lobby within its
+     100 database rows. The connection that carries the players online also carries this list, so no
+     browser asks again and again. Options: every room, page by page; asking every few seconds. Easy
+     to undo.
+  6. **A player who joins but never connects (RM1.11)** would hold a place for ever. Their 10 seconds
+     run from joining. Easy to undo.
+  7. **One tab (RM3.1)** speaks of the match. It now holds for the room before and after it too;
+     otherwise two waiting tabs would both become the game when it starts. Option: only from the start.
+     Easy to undo.
+  8. **Undoing a mute (RM5.6)** did not say what happens to the messages sent meanwhile. A mute hides
+     all of that player's messages and undoing it shows them all again. Option: those sent during the
+     mute stay hidden for good, which needs a note per message and player. Easy to undo.
+  9. **A scenario broke RM5.5:** in "A mute lasts until it is undone" Ann sent two messages with no time
+     between them. It now waits 2 seconds. The spec wins. Easy to undo.
+  10. **A password reset that tells nothing (AC1.7, the owner's decision).** The daily email limit of an
+      address and a failed sending are known only for addresses with an account, so telling them would
+      give the account away as `email_not_confirmed` did. After the address is found valid and the human
+      check passed, the answer is always the same, and the account is looked up and the email sent only
+      after the answer is on its way, so its time tells nothing. The site-wide cap of 90 emails is still
+      told, checked alike for every address. The notice says what to do when no email comes. The
+      scenarios of the refused reset and of the fourth email of the day change with it (item 8). Option:
+      refuse at the limit, counting requests for unknown addresses too, which still differs once other
+      emails went to the address. Easy to undo.
+  11. **The chat's place on the game screen:** the phase file said the game menu, UI2.10 says the game
+      screen. The spec wins (WF-03); the phase file is corrected.
+  12. **Replays (RM6):** a room can hold several matches in a row (rematches), and its code can be used
+      again after it is deleted. Each ended match keeps its own record in the room's Durable Object for
+      30 days, removed by the room's alarm; the export by room code gives the latest match with that code,
+      and the export by room id stays. Option: copy the records to D1, which has 5 GB for everything.
+      Easy to undo.
+  13. **Leaving a running match** is phase 13, so `leave_room` for a running room is refused with
+      `room_not_waiting` until then. Easy to undo.
+- **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
+  `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
+  `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.

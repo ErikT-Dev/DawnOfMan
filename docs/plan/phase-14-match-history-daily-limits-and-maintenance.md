@@ -30,6 +30,8 @@ and the people who run it can switch it into maintenance.
 - `harness/scenarios/history.yaml`: every scenario.
 - `harness/scenarios/daily-limits.yaml`: every scenario.
 - `harness/scenarios/maintenance.yaml`: every scenario (RM9, SV1.8).
+- `harness/scenarios/test-rooms.yaml`: that a test room counts toward no limit, moved here from 12
+  (Q148.1).
 - `harness/scenarios/screens.yaml`: the match history and the maintenance message (UI3.1).
 
 **Measured from this phase:** budgets `d1-rows-written-per-match-end`, and `emails-per-day`

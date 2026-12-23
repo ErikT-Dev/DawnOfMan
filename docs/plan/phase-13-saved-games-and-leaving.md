@@ -38,6 +38,8 @@ longer wants to play.
   a player leaves (UI3.1).
 - `harness/scenarios/accounts.yaml` and `players-online.yaml`: the four scenarios that need saved
   games or leaving a match, moved here from 11 (Q132.4).
+- `harness/scenarios/chat.yaml`, `after-the-match.yaml`, `replays.yaml` and `rooms.yaml`: the five
+  scenarios that need saved games or leaving a match, moved here from 12 (Q148.1).
 
 **Measured from this phase:** no new invariant or budget; `alarm-writes-per-turn` and
 `saved-state-loads` now include votes, closing and continuing.

@@ -1,6 +1,6 @@
 # Phase 12: Rooms and chat
 
-Status: approved
+Status: in progress
 
 ## Goal
 
@@ -33,7 +33,7 @@ messages, and test rooms with bots.
 6. Test rooms with bots, behind the site's secret (RM10).
 7. The screens, designed by Claude as they are built (D12) in the game's look of 08: the lobby
    with public rooms and joining by code, the waiting room with its start question, the chat on
-   the waiting room and on the game screen, opened from the game menu (UI2.10), and the
+   the waiting room and on the game screen, where it opens from the screen itself (UI2.10), and the
    end-of-match screen with the rematch.
 8. Two changes to the accounts of phase 11, decided by the owner on 2026-12-23 (review findings R8
    and R9 there). Each is written into the spec first, with its scenarios carrying phase 12:
@@ -45,12 +45,16 @@ messages, and test rooms with bots.
 
 ## Required scenarios
 
-- `harness/scenarios/rooms.yaml`: every scenario (RM1, RM2).
+Six scenarios in these files need saved games, leaving a match or the daily counts and moved to 13
+and 14 (Q148.1).
+
+- `harness/scenarios/rooms.yaml`: every other scenario (RM1, RM2).
 - `harness/scenarios/connections.yaml`: every scenario (RM3, RM8.6).
-- `harness/scenarios/after-the-match.yaml`: every scenario (RM4).
-- `harness/scenarios/chat.yaml`: every scenario (RM5).
-- `harness/scenarios/replays.yaml`: every scenario (RM6).
-- `harness/scenarios/test-rooms.yaml`: every scenario (RM10).
+- `harness/scenarios/after-the-match.yaml`: every other scenario (RM4).
+- `harness/scenarios/chat.yaml`: every other scenario (RM5).
+- `harness/scenarios/replays.yaml`: every other scenario (RM6).
+- `harness/scenarios/test-rooms.yaml`: every other scenario (RM10).
+- `harness/scenarios/accounts.yaml`: the scenarios item 8 changes and adds (AC1.7, AC1.13, AC1.15).
 
 **Measured from this phase:** budgets `d1-rows-read-per-lobby-load`,
 `d1-rows-written-per-match-start`.
@@ -75,15 +79,221 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## For the owner's approval
 
-Written by the helpers.
+- Q148.4 (**hard to undo**): a change to the live database adds columns and tables for rooms, the
+  2-minute waits, unfinished matches and replays. Rooms that are still waiting for players when it
+  runs are closed; running matches go on. Option: keep waiting rooms and clean them up daily. Shows
+  up as a player in such a room finding themselves in the lobby.
+- Q148.1 (protected, WF-04; TE-04: moves requirements to later phases): `harness/required.yaml` gives
+  five scenarios phase 13 and one phase 14, because they need saved games, leaving a match or the
+  daily counts. Option: build those now. Shows up in the harness report.
+- Q148.10: after a password-reset request the player always sees the same answer, also when the
+  address already had its 3 emails today or the email could not be sent; only the site-wide limit of
+  90 emails is still told. Option: tell the daily limit, which gives away that the address has an
+  account. Shows up on the "Forgotten password" page.
+- Q148.5 (spec RM1.7): the lobby lists public rooms with a free place, at most the 40 that have waited
+  longest. Option: every room, page by page.
+- Q148.7 (spec RM3.1): a room is open in one browser tab at a time also before and after its match.
+  Option: only during the match. Shows up when a player opens the site in a second tab.
+- Q148.8 (spec RM5.6): muting a player hides all their messages, and undoing it shows them all again.
+  Option: messages sent during the mute stay hidden for good.
+- Q148.6 (spec RM1.11): a player who joins a room but never connects loses the place after 10 seconds.
+  Option: keep the place for ever.
+- Q148.2, Q148.3, Q148.12 and Q148.13: the limit of 3 unfinished matches is built now; which part of a
+  room lives in the database and which in the room itself; how replay records are kept and exported;
+  and leaving a running match is refused until phase 13. Options in Q148.
+- Q148.9 (WF-05): one chat scenario broke the limit of 1 message every 2 seconds and now waits.
 
 ## Waiting for the owner
 
-Written by the starter.
+Nothing. The site's secret for test rooms and the replay export is `SITE_SECRET`, which the owner set
+on the live site in phase 02 (`npx wrangler secret list` names it, checked 2026-12-23). The owner
+needs its value to try a test room; if it is lost, `npx wrangler secret put SITE_SECRET` sets a new
+one (`!` prompt, paste the value when asked).
 
 ## Progress
 
-Written by the starter.
+Weekly usage at start: 48% shown (this week allows twice the usual usage; phase 11's end figure).
+
+Written by the starter (2026-12-23).
+
+For every builder: read Q148 (`open-questions.md`) first; it settles this phase's open points. The
+rules are `harness/spec/rooms.md`; the reason codes are in `harness/HARNESS.md`, and those missing in
+`src/shared/REASON_CODES.ts` also need a text in `src/client/REASON_TEXTS.ts`.
+- **Code to reuse:** `src/server/`: `handleSiteIntent.ts` (one route, `POST /api/site`, intents by
+  `type`), `joinRoom.ts`, `createRoom.ts`, `answerStart.ts`, `startMatchWhenAllAccepted.ts`,
+  `leaveWaitingRoom.ts` (statements for a batch), `freeClosedRoom.ts`, `Room.ts` (313 lines, close to
+  TS-12's limit: put new work into files of its own), `handleRoomMessage.ts`,
+  `ConnectionAttachment.ts`, `PlayersOnline.ts`, `hasSiteSecret.ts`, `exportReplay.ts`;
+  `src/hosts/RemoteGameHost.ts` and `ReconnectingSocket.ts`; `src/client/SiteStore.ts`,
+  `SiteScreen.tsx`. Test helpers: `src/server/testing/`, `src/client/testing/`.
+- **The site driver** is `tools/harness/` (how it works: Q39, Q132.10). It is protected (WF-04): each
+  change gets its line under For the owner's approval, and so do `harness/required.yaml`,
+  `playwright.config.ts` and `vitest.config.ts`.
+- **Time:** name every time column `..._at`, in D1 and in the room's own tables, and never cache such
+  a time in the room's memory: `wait` moves the stored times back. The room's alarm does not fire
+  early for that, so the driver then asks the room to do what is due, by the method the alarm runs
+  (item 1.2).
+- **`PROTOCOL_VERSION`** rises to 12 once in this phase, with the first change of a message (AR-10,
+  item 8). `SAVE_SCHEMA_VERSION` stays 8: a raise would close every running match, and new tables in
+  the room do not need one.
+- **One migration** (`0009`, item 1.1) until it is deployed: later items add to it. Migrations only add
+  (D1-02), apart from closing the waiting rooms (Q148.4).
+- **Room actions stay cheap:** at most 2 rows per accepted game action (DO-03), one alarm (DO-04).
+- Every new message is tested as a hostile client would send it (MP-10, AC-04): someone not in the
+  room, a forged token, malformed input; nothing changes.
+
+Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (needs 1.1), 1.3 (needs
+1.2) and 1.4 (needs 1.1). 2 and 4 need 1.2. 3.1 needs 1.2; 5 needs 3.1; 3.2 needs 5. 6 needs 1.1 and
+3.1. 7.1 needs 1.3 and 1.4; 7.2 needs 1.3 and 4; 7.3 needs 1.3, 2 and 3.2; 7.4 is last.
+
+- [ ] **8 Password resets and deleting an account** (large). The owner's two decisions of 2026-12-23
+  (Q148.10). First the spec and the scenarios, in a `HARNESS:` commit: AC1.7 (the same answer, which
+  names no reason), AC1.4 (the notice), AC1.9 (a reset over an account's or address's limit sends
+  nothing and says nothing), AC1.13 and AC1.15 (a wrong password counts as a failed login and the
+  human check applies; "changes nothing" there no longer holds as written). In `accounts.yaml`: "A
+  reset for an address no account has confirmed is refused" and "A reset that would be the fourth
+  email of the day for the account is refused" are renamed to what now happens, "Deleting an account
+  with a wrong password is refused and changes nothing" gets the count, and new ones cover an unknown
+  address, the human check after 3 wrong passwords and a wrong password at login and deletion counted
+  together. All of these carry phase 12; the old names leave `required.yaml` (TE-04, for the owner's
+  approval). `HARNESS.md`: `email_not_confirmed` goes, `delete_account` takes `human_check`.
+  Code: `requestReset.ts` keeps `email_invalid`, `human_check_failed` and `site_daily_cap` (checked for
+  every address), answers `reset_requested`, and does the rest in `ctx.waitUntil`, so `worker.ts` hands
+  `ctx` down. A failure there is logged without the address (AC-03). `deleteAccount.ts`: the
+  `mayTry` of `logIn.ts` with the subject `account:<id>`, moved to a file both use; `DeleteAccountIntent`
+  gets `humanCheck`, and in the client `AccountSteps.ts` does for deleting what it does for logging in.
+  The driver must wait for an email sent after the answer, and must also notice one that should not
+  come. Server tests: the replies for a confirmed, an unconfirmed and an unknown address are equal, and
+  no database or email call is awaited before the reply.
+- [ ] **1.1 Rooms on the server** (large). RM1.3, RM1.4, RM1.6, RM1.8 to RM1.10, RM1.12, RM2.1, Q148.2,
+  Q148.3, Q148.4. The migration: `rooms.asked_at`, `ended_at` and `is_test`; `rejoin_waits` (room,
+  account, time); `unfinished_matches` (account, room), filled from the running rooms; `replays` (room,
+  code, `ended_at`); a partial index for the public waiting rooms; the waiting rooms closed and their
+  players freed. Intents `leave_room` and `set_room_size`, both with `code` (`not_in_room` when it is not
+  the player's room), and `answer_start` with `no`. The owner is the first in `players`. Order of
+  checks: `set_room_size` checks `room_not_waiting` before `not_room_owner`, then `room_too_small`;
+  joining and creating check `too_many_unfinished_matches` before `already_busy`. The question opens
+  (`asked_at`) in the same statement that fills the room, by joining or by a smaller size, and closes
+  with `accepted` emptied when a place is freed or the size grows; an answer after 20 seconds finds no
+  question. Each change stays one batch of statements that check their own conditions, as
+  `joinRoom.ts` does, since two requests can cross. `RoomView` gets who the owner is, when the question
+  ends and the server's time. `unfinished_matches` is written at the start, not for test rooms. Budget
+  `d1-rows-written-per-match-start` (10) in a server test, named in `createHarnessSetup.ts`. The driver:
+  the steps `leave_room` and `set_room_size`, `given.accounts.saved_games` and `state: saved` as rows.
+- [ ] **1.2 The waiting room's connection** (large). RM1.9 to RM1.11, Q148.3, Q148.6, DO-04. The room
+  accepts connections before it has a match; the message `room_view` carries the `RoomView` and goes to
+  every player whenever the row changes, and on connect and `resync`. Everything that changes the row
+  calls one method of the room, which reads it again, compares the players and moves the alarm to the
+  nearest of: the question's end, the end of a player's 10 seconds, the match's own deadlines. When it
+  fires, those who did not accept are removed with a rejoin wait, those away for 10 seconds without
+  one, and a room left empty is deleted. A player's last closed connection is a time in the room's own
+  storage, written only while the room waits (DO-02); joining starts it too. A removed player's
+  connection is closed with a code of its own, so the browser shows the lobby and why. Logging out and
+  deleting an account already leave a waiting room (`leaveWaitingRoom`) and must tell the room too.
+  A room must not stay listed for ever because telling it failed. The driver: `connect` and
+  `disconnect` in waiting rooms, the players of a given waiting room connected as browsers are, `wait`
+  moving the room's times (`getDurableObjectStorage` of wrangler's test harness) and then calling the
+  room; a call to the binding, like `connectedAccounts`, is not reachable from the internet.
+- [ ] **1.3 The browser follows its room** (large). AR-04, FE-03, Q43.1. The page opens the room's
+  connection as soon as the player is in a room, waiting, running or ended, and keeps the same one from
+  the waiting room into the game: `GameHost` gets room events, and the store takes `RoomView`s from it.
+  `useWaitingRoomRefresh.ts` and `WAITING_ROOM_REFRESH_MS.ts` go. Refresh and restart keep the place.
+  The host contract tests cover the new events (`GAME_HOST_CONTRACT.ts`). `RemoteGameHost` with its
+  schemas must fit `initial-download` (200 KB). The budget `waiting-room-requests-per-minute`: measured
+  in `e2e/firstPath.spec.ts`, then tightened or retired in a `HARNESS:` commit; retiring it is for the
+  owner's approval (TE-04). `worker-requests-per-visit` now counts the room's connection once.
+- [ ] **1.4 The public rooms** (large). RM1.7, Q148.5. `PlayersOnline` sends the list of public rooms on
+  the same connection as the players online, to visitors too, read once per change and not per
+  browser, and again after every change of a public waiting room (as `refreshPlayersOnline` is
+  called, which never fails the change itself). A room in its start question is full and leaves the
+  list. Seen by everyone, so it holds the code, size, usernames and icons only. Budget
+  `d1-rows-read-per-lobby-load` (100) in a server test with more than 40 rooms, counting the site view
+  and the list. A plain list with "Join" in the lobby is enough here; 7.1 gives it its look.
+- [ ] **2 One tab, refused messages, and given matches** (large). RM3.1, RM3.2, RM8.6, Q148.7. A new
+  connection of an account closes its older ones with a code; the old tab stops reconnecting, says the
+  room was opened somewhere else and offers to take it back. RM3.1 replaces Q128.2: the test "sends no
+  new view when a second window of a connected player opens or closes" (`RoomAway.test.ts`) changes to
+  the spec's case, and closing the old tab does not make the player away. RM8.6: the times of a
+  connection's latest refused messages live in its attachment (it survives hibernation and is no row);
+  the 30th within a minute closes it with a code, and the browser must not resend the same messages
+  in a loop. Refusals by the site route are no connection's and do not count. The driver: `tab` on
+  `connect` and on game steps, `raw` on a room's connection, game steps in a site scenario (`move`),
+  and `match` in a given running room (`hexes`, `tribes`, `seed`) with seats in the order of `players`
+  (Q22): write the state of `createStateFromGiven` into the room's storage, then `Room.restart()`
+  before anyone connects (a forced eviction took 10 seconds, Q39.5).
+- [ ] **3.1 After the match** (large). RM4.1, RM4.2, RM2.2, UI3.1's `end_of_match` screen in the driver.
+  `RoomState` gets `ended`. When a match has winners, the room writes `ended` and `ended_at` to D1, takes
+  its players off `unfinished_matches`, writes the `replays` row and refreshes the players online; if
+  that fails, the alarm tries again. A live room whose match ended before this phase does the same when
+  it wakes. `leave_room` in an ended room; joining or creating another room takes the player out of the
+  ended one, but only if the join succeeds (RM2.2; today's statements ask for `room_id IS NULL`). The
+  last player leaving, or 24 hours after the end, deletes the `rooms` row, the chat and the mutes; the
+  match stays for its replay (5). Logging out as a guest and deleting an account leave an ended room
+  too. Note for the report: the version before this phase cannot read a room in the state `ended`, so
+  going back needs those rooms closed first. The driver: `state: ended`, `chat` in given and then.
+- [ ] **5 Replays** (small). RM6.1, RM6.2, Q148.12, DO-06. Each ended match keeps its own record in the
+  room for 30 days (so 3.2 can start another), removed by the alarm with its `replays` row; the room's
+  storage is emptied when the last one goes. `GET /site/room-codes/<code>/replay` with the site's
+  secret, for a running match too; 404 without the secret or a record. The driver: `export_replay` (404
+  is `room_not_found`), `log`, `match.seed`.
+- [ ] **3.2 The rematch** (large). RM4.3, SV2.2 for `too_many_unfinished_matches`. `ask_rematch` and
+  `answer_rematch` over the room's connection; the question, its 20 seconds and who accepted live in
+  the room's storage and show in `RoomView`. When all accept, the finished match becomes a replay
+  record, the action log is emptied, a new match starts with a new seed and a new draw of seats among
+  those in the room, and D1 goes back to `running` with the size of the new match. A browser must not
+  take the new match's lower state version for an old view. A server test plays the 24 hours after a
+  rematch (Q148.1).
+- [ ] **4 The chat on the server** (large). RM5.1 to RM5.7, Q148.8. One row per message in the room's
+  storage, saved before it is sent (RM5.7; the server test of its coverage exception, with storage
+  replaced by a double). `send_chat` gets an id from the browser, so a message sent again after a
+  reconnect is not doubled (MP-04), and it works in every state of the room (`handleRoomMessage`
+  refuses it today). Cleaning, then `message_empty`, `message_too_long` (200 characters as seen, counted
+  with `Intl.Segmenter`; the present `characterCount.ts` counts an emoji family as several; 800 bytes),
+  `chat_limit_reached`, `chat_too_fast`; the last two say when the player can send again. On connect a
+  player gets the messages since they joined as one history message, apart from single new messages,
+  since `then.delivered` counts only the latter; `mute` and `unmute` answer with a new history. A player
+  is named to others by an id made for the room, never by their account id, and a username alone is not
+  enough (AC2.3: two players could show the same one). No text in any log (AC-03). The privacy notice
+  and AC4.1 name the mutes. The simulator's leak test learns the new messages. The site-wide cap
+  (RM7.5) is phase 14.
+- [ ] **6 Test rooms with bots** (large). RM10.1. `POST /site/test-rooms` with the site's secret as
+  `hasSiteSecret.ts` reads it, a player's token and a size; without the secret it is an unknown address
+  and changes nothing. The match starts at once; `is_test` marks the row, so no limit and no record
+  counts it (14). The bots are seats like any other for the engine (AR-03): the room asks
+  `src/bots/chooseBotIntent.ts` with the seat's `PlayerView` (AR-01, AR-06) after every change until it is
+  a person's turn, choices outside the turn included, each action saved as usual. Bots count as
+  connected and accept a rematch. Their moves must not loop without end or hold the room for seconds.
+  A small page that nothing links to asks for the secret and the size, so the owner can use it in a
+  browser; the secret is not kept there. The driver: `create_test_room`.
+- [ ] **7.1 The lobby and the waiting room** (large). UI3.1, RM1.3 to RM1.11, D12, Q104. In the game's
+  look: public or private when creating, the public rooms with players, icons and free places, the
+  owner's mark and size control, leaving, the start question with its seconds counting down from the
+  server's time, accept and decline, who has accepted, and a notice for a player who was removed that
+  says why and when they can join again. Everything by keyboard, at every size (FE-05, FE-06), with
+  many rooms in the list.
+- [ ] **7.2 The chat on the screens** (large). RM5.3, RM5.5, RM5.6, UI2.10, UI2.1. One chat component for
+  the waiting room and the game screen, where it opens from a button with the unread count; it also
+  shows after the match. Mute and unmute per player, no sound, the refusals with the time left. The
+  list stays usable with hundreds of messages (FE-05) and says new ones to a screen reader. What the
+  design lacks is listed in `screens.md` (FE-01).
+- [ ] **7.3 The end of the match and the moved tab** (large). UI3.1, RM4, RM3.1, RM8.6. The end-of-match
+  screen with the winners, the map still to be seen, the chat, the rematch question and leaving to the
+  lobby; the match record comes in 14. The notices of a tab whose room was opened somewhere else and of
+  a connection closed for refused messages, each with a button to go on.
+- [ ] **7.4 The browser test of the exit criteria** (large). MP-11: four windows fill a room of 4, chat,
+  mute, accept, play a few turns, and one player opens the match in a second tab. Also: a public room
+  joined from the list, a declined start, a refresh in the waiting room, a test room, and a rematch (on
+  the scaled-clock server or in a room that ends quickly). The leak check of Q43.5 reads the new
+  messages. Import `test` from `./test` (FE-14), run with `--workers=2` (FE-12).
+
+### Finish
+
+Written by the finisher.
+
+#### Helper log
+
+| Job | Minutes | Tokens | Tool calls | Result |
+|---|---|---|---|---|
 
 ## Report
 
