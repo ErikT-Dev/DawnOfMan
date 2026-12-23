@@ -185,8 +185,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 ## Waiting for the owner
 
 **In place (2026-12-23):** `EMAIL_API_KEY`, `EMAIL_SENDER_ADDRESS` and `CONTACT_ADDRESS` are set on the
-live Worker (names checked, not values). Still open: the owner says whether Brevo shows the sender as
-verified and the account as allowed to send.
+live Worker (names checked, not values). The owner says that Brevo
+shows the sender as verified and no activation warning (2026-12-23), so nothing is open here.
 
 Written by the starter (2026-12-23). Nothing here stops the building: every item is built and
 tested with stand-ins (Q132.11). Items 1 and 2 are needed before the phase deploys. Set secrets in a
@@ -584,6 +584,7 @@ Worker, since deleted (Q137.2). Item 7 and the deployer still try one real signu
 | Builder 3.3 | 20 | 272,259 | 39 | done |
 | Fixer C3 | 41 | 214,279 | 36 | done |
 | Builder 4 | 41 | 309,647 | 54 | done |
+| Fixer C4, builder 5 | 22 | 288,650 | 38 | done |
 
 ## Report
 
