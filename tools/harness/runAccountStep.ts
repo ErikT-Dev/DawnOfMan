@@ -118,6 +118,9 @@ export async function runAccountStep(context: SiteContext, step: AccountStep): P
     case "log_out":
       return logAccountOut(context, step.as, "log_out");
     case "delete_account":
-      return logAccountOut(context, step.as, "delete_account", { password: step.password });
+      return logAccountOut(context, step.as, "delete_account", {
+        password: step.password,
+        ...humanCheckField(step.human_check),
+      });
   }
 }

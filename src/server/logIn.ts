@@ -5,9 +5,8 @@ import { emailKeyOf } from "./emailKeyOf";
 import { endOfUtcDay } from "./endOfUtcDay";
 import { findLoginTarget } from "./findLoginTarget";
 import type { LoginTarget } from "./LoginTarget";
+import { mayTryPassword } from "./mayTryPassword";
 import { newSessionToken } from "./newSessionToken";
-import { noteLoginAttempt } from "./noteLoginAttempt";
-import { passesHumanCheck } from "./passesHumanCheck";
 import { rejectedMessage } from "./rejectedMessage";
 import { sha256Hex } from "./sha256Hex";
 import { siteViewOf } from "./siteViewOf";
@@ -21,14 +20,6 @@ AND EXISTS (SELECT 1 FROM logins WHERE token_hash = ?2)`;
 async function typedNameHash(usernameOrEmail: string): Promise<string> {
   return sha256Hex(
     usernameOrEmail.includes("@") ? emailKeyOf(usernameOrEmail) : usernameOrEmail.toLowerCase(),
-  );
-}
-
-async function mayTry(env: Env, subject: string, humanCheck?: string): Promise<boolean> {
-  return (
-    (await noteLoginAttempt(env.DB, { subject, hasPassedCheck: false })) ||
-    ((await passesHumanCheck(env, humanCheck)) &&
-      (await noteLoginAttempt(env.DB, { subject, hasPassedCheck: true })))
   );
 }
 
@@ -55,7 +46,7 @@ export async function logIn(env: Env, intent: LogInIntent): Promise<SiteReply> {
   const target = await findLoginTarget(env.DB, usernameOrEmail);
   const nameHash = await typedNameHash(usernameOrEmail);
   const subject = target === null ? `typed:${nameHash}` : `account:${target.account.id}`;
-  if (!(await mayTry(env, subject, humanCheck))) {
+  if (!(await mayTryPassword(env, subject, humanCheck))) {
     return rejectedMessage(null, "human_check_failed");
   }
   const hasPassword = await env.PASSWORD_HASHERS.getByName(nameHash).matches(

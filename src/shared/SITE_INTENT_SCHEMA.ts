@@ -81,5 +81,10 @@ export const SITE_INTENT_SCHEMA: v.GenericSchema<unknown, SiteIntent> = v.varian
     answer: v.picklist(["yes", "no"]),
   }),
   v.object({ ...ENVELOPE_ENTRIES, type: v.literal("log_out") }),
-  v.object({ ...ENVELOPE_ENTRIES, type: v.literal("delete_account"), password: v.string() }),
+  v.object({
+    ...ENVELOPE_ENTRIES,
+    type: v.literal("delete_account"),
+    password: v.string(),
+    humanCheck: HUMAN_CHECK_ENTRY,
+  }),
 ]);

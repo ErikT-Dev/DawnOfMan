@@ -73,7 +73,12 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
   v.strictObject({ ...AS, action: v.literal("connect") }),
   v.strictObject({ ...AS, action: v.literal("disconnect"), ...TAB }),
   v.strictObject({ ...AS, action: v.literal("log_out") }),
-  v.strictObject({ ...AS, action: v.literal("delete_account"), password: v.string() }),
+  v.strictObject({
+    ...AS,
+    ...HUMAN_CHECK,
+    action: v.literal("delete_account"),
+    password: v.string(),
+  }),
   v.strictObject({ as: v.string(), action: v.literal("send_raw"), raw: v.string() }),
   v.strictObject({ action: v.literal("run_daily_cleanup") }),
   v.strictObject({ action: v.literal("wait"), seconds: v.number() }),

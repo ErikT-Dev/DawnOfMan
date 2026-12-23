@@ -1,4 +1,6 @@
 import type { SitePost } from "../hosts/SitePost";
+import type { DeleteAccountIntent } from "../shared/DeleteAccountIntent";
+import type { LogInIntent } from "../shared/LogInIntent";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { PlayerIcon } from "../shared/PlayerIcon";
 import type { SessionToken } from "../shared/SessionToken";
@@ -13,10 +15,19 @@ type IntentForLogin = (login: {
   readonly token: SessionToken;
 }) => SiteIntent;
 
+type IntentWithPassword = LogInIntent | DeleteAccountIntent;
+
 function isAskingForHumanCheck(answer: SiteAnswer): boolean {
   return (
     answer.ok && answer.value.type === "rejected" && answer.value.reason === "human_check_failed"
   );
+}
+
+function closingPageWhenLoggedOut(answer: SiteAnswer | null): SiteAnswer | null {
+  if (answer?.ok === true && answer.value.type === "logged_out") {
+    closeAccountPage();
+  }
+  return answer;
 }
 
 export class AccountSteps {
@@ -43,20 +54,14 @@ export class AccountSteps {
   }
 
   async logIn(usernameOrEmail: string, password: string): Promise<boolean> {
-    return this.store.runStep(async (post) => {
-      const intent = {
+    return this.store.runStep(async (post) =>
+      this.postPassword(post, {
         type: "log_in",
         protocolVersion: PROTOCOL_VERSION,
         usernameOrEmail,
         password,
-      } as const;
-      const answer = await post(intent);
-      if (!isAskingForHumanCheck(answer)) {
-        return answer;
-      }
-      const humanCheck = await this.store.passHumanCheck();
-      return humanCheck === null ? null : post({ ...intent, humanCheck });
-    });
+      }),
+    );
   }
 
   async requestReset(email: string): Promise<boolean> {
@@ -132,20 +137,41 @@ export class AccountSteps {
   }
 
   async deleteAccount(password: string): Promise<boolean> {
-    return this.runAsPlayer((login) => ({ ...login, type: "delete_account", password }));
+    return this.store.runStep(async (post) => {
+      const { token } = this.store.getState();
+      return token === null
+        ? null
+        : closingPageWhenLoggedOut(
+            await this.postPassword(post, {
+              type: "delete_account",
+              protocolVersion: PROTOCOL_VERSION,
+              token,
+              password,
+            }),
+          );
+    });
+  }
+
+  private async postPassword(
+    post: SitePost,
+    intent: IntentWithPassword,
+  ): Promise<SiteAnswer | null> {
+    const answer = await post(intent);
+    if (!isAskingForHumanCheck(answer)) {
+      return answer;
+    }
+    const humanCheck = await this.store.passHumanCheck();
+    return humanCheck === null ? null : post({ ...intent, humanCheck });
   }
 
   private async runAsPlayer(intentFor: IntentForLogin): Promise<boolean> {
     return this.store.runStep(async (post) => {
       const { token } = this.store.getState();
-      if (token === null) {
-        return null;
-      }
-      const answer = await post(intentFor({ protocolVersion: PROTOCOL_VERSION, token }));
-      if (answer.ok && answer.value.type === "logged_out") {
-        closeAccountPage();
-      }
-      return answer;
+      return token === null
+        ? null
+        : closingPageWhenLoggedOut(
+            await post(intentFor({ protocolVersion: PROTOCOL_VERSION, token })),
+          );
     });
   }
 

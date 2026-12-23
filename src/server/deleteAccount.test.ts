@@ -91,6 +91,42 @@ describe("deleting an account", () => {
     expect(await databaseRows()).toEqual(before);
   });
 
+  it("counts a wrong password as a failed login of that account only", async () => {
+    const token = await registeredToken("Counting", { email: "counting@example.com" });
+    const password = await givePassword("Counting");
+    const { id } = await accountOf("Counting");
+    const accountsBefore = (await databaseRows())[0];
+
+    const { reply } = await sendAs(token, "delete_account", { password: "wrong-password" });
+
+    expect(reply).toEqual(rejectedReply("password_wrong"));
+    expect((await databaseRows())[0]).toEqual(accountsBefore);
+    const { results } = await env.DB.prepare("SELECT subject FROM failed_logins").all();
+    expect(results.filter(({ subject }) => subject === `account:${id}`)).toHaveLength(1);
+    expect((await sendAs(token, "delete_account", { password })).reply).toEqual(LOGGED_OUT);
+  });
+
+  it("needs the human check after 3 wrong passwords, also when many arrive at once", async () => {
+    const token = await registeredToken("Guessed", { email: "guessed@example.com" });
+    const password = await givePassword("Guessed");
+
+    const guesses = await Promise.all(
+      Array.from({ length: 6 }, async () =>
+        sendAs(token, "delete_account", { password: "wrong-password", humanCheck: undefined }),
+      ),
+    );
+    const before = await databaseRows();
+    const unchecked = await sendAs(token, "delete_account", { password, humanCheck: undefined });
+    const refused = await sendAs(token, "delete_account", { password, humanCheck: "refused" });
+
+    const wrong = JSON.stringify(rejectedReply("password_wrong"));
+    expect(guesses.filter(({ reply }) => JSON.stringify(reply) === wrong)).toHaveLength(3);
+    expect(unchecked.reply).toEqual(rejectedReply("human_check_failed"));
+    expect(refused.reply).toEqual(rejectedReply("human_check_failed"));
+    expect(await databaseRows()).toEqual(before);
+    expect((await sendAs(token, "delete_account", { password })).reply).toEqual(LOGGED_OUT);
+  });
+
   it("is refused with its reason and changes nothing", async () => {
     const token = await registeredToken("Survivor", { email: "survivor@example.com" });
     const password = await givePassword("Survivor");
@@ -98,8 +134,8 @@ describe("deleting an account", () => {
     const before = await databaseRows();
 
     const replies = [
-      await sendAs(token, "delete_account", { password: "wrong-password" }),
       await sendAs(token, "delete_account"),
+      await sendAs(token, "delete_account", { password, humanCheck: 7 }),
       await sendAs(guest, "delete_account", { password }),
       await sendAs("f".repeat(64), "delete_account", { password }),
       await sendSiteIntent({ type: "delete_account", protocolVersion: PROTOCOL_VERSION, password }),
@@ -107,7 +143,7 @@ describe("deleting an account", () => {
 
     expect(replies).toEqual(
       [
-        "password_wrong",
+        "malformed_message",
         "malformed_message",
         "not_registered",
         "invalid_token",
