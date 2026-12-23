@@ -5131,3 +5131,41 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      tests the cheap condition first, with the same answer.
 - **Where:** `package.json`, `tools/check/`, `tools/harness/siteStatementMaker.ts`,
   `tools/simulator/findStepProblems.ts`, `src/rules/isHexConnectedTo.ts`.
+
+## Q141. Settled while building usernames and player icons (phase 11, item 4)
+
+- **From:** the builder of item 4 (2026-12-23).
+- **Questions and solutions:**
+  1. **The database** (migration `0007`, AC2.4 to AC2.6): a column `accounts.icon` and a table
+     `profile_changes`, one row per username or icon change with its time, deleted by the daily cleanup
+     after 7 days. Today's accounts get a random picture in white on a random dark colour, and the
+     players of today's rooms the icon of their account. **Hard to undo**, as part of the migration
+     of Q132.6. An account made by the old code between the migration and the new version going
+     live gets a white wolf's head on dark grey, which its player can change. Option: two counters per
+     account, which cannot say what happened in "any 7 days".
+  2. **The pictures** (AC2.5): 32 animals of game-icons.net, from commit `82d9488` of
+     https://github.com/game-icons/icons, by Lorc, Delapouite, Caro Asercion and Skoll. Each file was
+     rebuilt from its one drawn shape, without the black background, so that the two colours can be
+     put on it; `LICENCE.txt` in the folder names every picture's artist, the licence and the change.
+     Easy to add to. **A picture must never be removed or renamed** without a migration: stored icons
+     name it.
+  3. **The icon the player already has** (AC2.6 does not say): changes nothing and is not counted, as
+     AC2.4 says of the same username. Option: count it, which would punish a second press. Easy to
+     undo.
+  4. **Who is who in a room** (AC2.3): a room keeps the username of joining, and a freed name can be
+     taken by someone else, so two players of one room can have the same name. The room view now says
+     for each player whether it is the viewer and whether they accepted, in place of comparing names.
+     Without it, a player who changed their name in a waiting room no longer saw that they had
+     accepted. Option: forbid the change while in a room, against AC2.4. Easy to undo.
+  5. **The form of a colour** in a message: `#` and six digits or small letters `a` to `f`; anything
+     else is `malformed_message`. Easy to undo.
+  6. **`raw` messages to the site** were sent without a protocol version and a token, which a scenario
+     cannot know, so every one was `malformed_message` whatever its fields said, and "A username with a
+     letter outside A to Z is refused" could never get its `username_invalid` (AC2.1). The site driver
+     now adds the two to a raw JSON object that does not name them, and `HARNESS.md` says so. The
+     malformed messages of signup and icons are now refused for the fault they are about. Option:
+     write the letter in the scenario as a YAML escape. Easy to undo.
+- **Where:** `migrations/0007_player_icons_and_changes.sql`, `public/player-icons/`,
+  `src/shared/PLAYER_ICON_PICTURES.ts`, `src/server/changeProfile.ts`, `src/server/changeUsername.ts`,
+  `src/server/changeIcon.ts`, `src/shared/RoomPlayerView.ts`, `tools/harness/completeRawIntent.ts`,
+  `harness/HARNESS.md`.

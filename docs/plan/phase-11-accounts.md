@@ -158,6 +158,19 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   group and fails when any step in it fails; `tools/harness/` and `tools/simulator/` leave out work
   done twice. No step, count, scenario or limit changes. Option: leave the check at 4.9 of its 5
   minutes. Shows up in the time of `npm run check`.
+- Q141.1 (part of the migration of Q132.6, **hard to undo**): a column with each account's icon, filled
+  with a random one for today's accounts, and a table with the times of username and icon changes, kept
+  for 7 days. Option: counters, which cannot tell what happened in "any 7 days".
+- Q141.2: the 32 animals chosen from game-icons.net, by four artists, with the black background taken
+  off. Option: other animals. Shows up in every player icon once item 6.2 draws them.
+- Q141.6 (`harness/HARNESS.md`, `tools/harness/`): a raw message to the site gets the protocol version
+  and the player's token, so that it is refused for the fault the scenario is about. Option: rewrite
+  the scenario. Shows up as one more username scenario passing.
+- Q141.3 to Q141.5: choosing the icon one already has is not counted; how a room tells two players of
+  one name apart; the form of a colour in a message. Options in Q141.
+- `tools/harness/` (protected, WF-04): the site driver changes usernames and icons, sets and reads them
+  and their counts, and a rejected step may not change the list of changes either. No check was
+  loosened. Shows up as more scenarios running.
 
 ## Waiting for the owner
 
@@ -407,7 +420,7 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
   - Server tests: `testing/givePassword.ts` gives an account a password that costs no time to compare;
     `testing/linkTokensTo.ts` reads both kinds of links. All test files share the stand-in's
     mailbox, so an address must be used in one file only.
-- [ ] **4 Usernames and player icons** (large). AC2.1 to AC2.6. Intents `change_username` and
+- [x] **4 Usernames and player icons** (large). AC2.1 to AC2.6. Intents `change_username` and
   `change_icon` with their checks in the spec's order; changes kept with their time, 4 in 7 days and
   10 in 24 hours. `public/player-icons/`: a set of animals from https://github.com/game-icons/icons
   (Q132.5; `wolf-head` and `bear-head` among them), each checked for its artist, and the licence file
@@ -416,6 +429,28 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
   passes; today's guests get one in the migration. The icon joins the username in `rooms.players`, so
   a match shows the one of joining (AC2.3), and in the site, room and player views. The driver's
   `icon`, `icon_changes`, `username_changes`.
+  Done (2026-12-23), Q141. `changeUsername.ts` and `changeIcon.ts` share `changeProfile.ts`; migration
+  `0007_player_icons_and_changes.sql`; 32 pictures. Differs: icons are in the site view and the room
+  view, not in the player view of a match, which holds no usernames either: the game screen takes
+  both from the room view, in the order of the seats. No screen shows an icon yet (6.2). "Outside a
+  match the current username shows" waits for the players online (5).
+  The full check took 3.74 minutes before the browser test and 4.07 at the end.
+  For later items:
+  - Before local browser tests, run `npm run db:migrate:local` when a migration is new: without it the
+    lobby cannot make a guest and the test waits until its time is up.
+  - 5: `StoredAccount` has `icon`; `PLAYER_ICON_SCHEMA` reads one. A username or icon change is done when
+    `changeProfile` answers null, which it also does when nothing changed. In the driver,
+    `onlineForThen` lists the names the driver keeps, and after `change_username` it keeps the player
+    under the old name and the new one, so go by the names in the database.
+  - 6.2: `change_username` and `change_icon` answer `site_view`, with `icon` in the view; `SiteStore`
+    has no methods for them yet. Colours are sent as `#` and six digits or small letters. The pictures
+    are `/player-icons/<picture>.svg`, one black shape on nothing: draw one as a CSS `mask` filled with
+    `color` over `background`. `hasEnoughIconContrast` in `src/shared/` is the check of the server.
+    `room.players` holds `username`, `icon`, `isYou` and `hasAccepted`; names can repeat. `SiteScreen`
+    hands the game screen only the names.
+  - 6.3: AC4.1 does not list the times of username and icon changes, stored for up to 8 days: the notice
+    and the spec need a line for them. The picture credits are in
+    `/player-icons/LICENCE.txt`: Lorc, Delapouite, Caro Asercion and Skoll.
 - [ ] **5 Players online** (large). AC3.1, AC3.2. The site's one Durable Object with hibernating
   WebSockets (Q132.9, DO-01, DO-02), a connection for every open tab, the token sent as
   `connectToRoom.ts` does it (never in the address). The list holds icon, username and status and
@@ -482,6 +517,17 @@ the group with ` + ` in the `check` script; one that writes files gets its own p
 driver, use `queryRowsTogether` for several queries and keep values out of the query text, because
 every query text stays prepared. The next saving, if needed: play the simulation while the scenarios
 run (some 35 s), which loads the machine during the scenarios.
+
+**C4 (builder 4)** Tests in `src/server/logIn.test.ts` time out when the machine is busy: 4 and 3 of its
+13 tests went over Vitest's 5 seconds (5.1 to 6.2 s) in two full checks. They hash real passwords four
+to seven times each and take up to 2.6 s alone. The code before item 4 (`3b3da9a`) failed the same way
+in the same hour, with 1 test, so the change is not the cause. At least part of the load was a second
+full check: the Stop hook starts one when a helper pauses with uncommitted work, and in a third run
+the two removed each other's coverage folder. With the work committed and nothing beside it, the
+check passed. Not fixed. For a fixer: fewer hashes per test, without the one-iteration hash (C2);
+GitHub's machines are slower. For helpers: commit before a full check, or do not pause during it.
+Seen once besides: a server test did not start because Vitest drew a network port that `fetch`
+refuses ("bad port").
 
 **Hashing on the Free plan** (coordinator, 2026-12-23): proven on the live account with a temporary
 Worker, since deleted (Q137.2). Item 7 and the deployer still try one real signup and login.
