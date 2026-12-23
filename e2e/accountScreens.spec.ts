@@ -2,6 +2,7 @@ import { expect } from "@playwright/test";
 import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
 import { checkAccountScreen } from "./checkAccountScreen";
 import { checkScreen } from "./checkScreen";
+import { chooseUsername } from "./chooseUsername";
 import { hasVerticalScrolling } from "./hasVerticalScrolling";
 import { linkEmailedTo } from "./linkEmailedTo";
 import { logInAs } from "./logInAs";
@@ -29,7 +30,7 @@ test("a new player signs up by keyboard, confirms the address, logs in elsewhere
   await expect(page.getByRole("region", { name: "Sign up" })).toBeFocused();
   expect(await hasVerticalScrolling(page)).toBe(false);
   await checkAccountScreen(page, testInfo, "sign-up");
-  await page.getByLabel("Username").fill(username);
+  await chooseUsername({ page, username });
   await page.keyboard.press("Tab");
   await page.keyboard.type("not-an-address");
   await page.keyboard.press("Tab");
@@ -81,7 +82,7 @@ test("a new player signs up by keyboard, confirms the address, logs in elsewhere
   await checkAccountScreen(forgetful, testInfo, "reset-requested");
   await forgetful.getByRole("button", { name: "Back to the lobby" }).click();
   const guest = playerOn(forgetful, "Guest");
-  await forgetful.getByRole("textbox", { name: "Username" }).fill(guest.username);
+  await chooseUsername(guest);
   await forgetful.getByRole("button", { name: "Create room" }).click();
   await expect(forgetful.getByRole("heading", { name: "Waiting room" })).toBeVisible();
   await checkAccountScreen(forgetful, testInfo, "waiting-room-of-a-guest");

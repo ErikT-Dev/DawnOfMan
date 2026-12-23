@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
 import { PROTOCOL_VERSION } from "../src/shared/PROTOCOL_VERSION";
 import { checkAccountScreen } from "./checkAccountScreen";
+import { chooseUsername } from "./chooseUsername";
 import { hasVerticalScrolling } from "./hasVerticalScrolling";
 import { linkEmailedTo } from "./linkEmailedTo";
 import { logInAs } from "./logInAs";
@@ -34,7 +35,7 @@ test("a guest changes the username and the icon by keyboard, then logs out for g
   await onlooker.goto("/");
   const online = onlooker.getByRole("list", { name: /^Players online/u });
   await page.goto("/");
-  await page.getByRole("textbox", { name: "Username" }).fill(username);
+  await chooseUsername({ page, username });
   await page.getByRole("button", { name: "Create room" }).click();
   await expect(page.getByRole("heading", { name: "Waiting room" })).toBeVisible();
   await expect(online.getByText(username, { exact: true })).toBeVisible();
@@ -92,7 +93,7 @@ test("a registered user confirms a new address, logs out and in, and deletes the
   const address = `${username.toLowerCase()}@example.com`;
   const newAddress = `new-${address}`;
   await page.goto("/#sign-up");
-  await page.getByRole("textbox", { name: "Username" }).fill(username);
+  await chooseUsername({ page, username });
   await page.getByRole("textbox", { name: "Email address" }).fill(address);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.keyboard.press("Enter");
