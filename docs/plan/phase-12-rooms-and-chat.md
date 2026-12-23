@@ -180,6 +180,9 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
   `waitUntil`) as its third argument. The server tests' `sendSiteIntent` waits until such background
   work is done. In the driver, `request_reset` waits up to 2 seconds for an email, so a scenario where
   none comes takes those 2 seconds (`waitForResetEmail.ts`).
+  The local database keeps the site's 90 emails a day (RM7.5) between browser test runs: after many
+  runs in one day signups fail with "Daily limit reached". Run `wrangler dev` with `--persist-to` an
+  empty folder, migrated first with the same option, before Playwright starts.
 - [ ] **1.1 Rooms on the server** (large). RM1.3, RM1.4, RM1.6, RM1.8 to RM1.10, RM1.12, RM2.1, Q148.2,
   Q148.3, Q148.4. The migration: `rooms.asked_at`, `ended_at` and `is_test`; `rejoin_waits` (room,
   account, time); `unfinished_matches` (account, room), filled from the running rooms; `replays` (room,
