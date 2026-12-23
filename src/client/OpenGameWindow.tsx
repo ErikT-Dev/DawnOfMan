@@ -9,6 +9,7 @@ import { TraditionsWindow } from "./TraditionsWindow";
 type Props = {
   readonly view: PlayerView;
   readonly window: GameWindow;
+  readonly isGuest: boolean;
   readonly onSend: (intent: GameIntent) => void;
   readonly onClose: () => void;
   readonly children: ReactNode;
@@ -17,6 +18,7 @@ type Props = {
 export function OpenGameWindow({
   view,
   window,
+  isGuest,
   onSend,
   onClose,
   children,
@@ -35,6 +37,10 @@ export function OpenGameWindow({
         </TraditionsWindow>
       );
     case "menu":
-      return <GameMenu onClose={onClose}>{children}</GameMenu>;
+      return (
+        <GameMenu isGuest={isGuest} onClose={onClose}>
+          {children}
+        </GameMenu>
+      );
   }
 }

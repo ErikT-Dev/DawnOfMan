@@ -144,4 +144,13 @@ describe("GameScreen selected hex panel and bottom bar", () => {
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it("offers a guest to sign up in the game menu, which closes the menu", () => {
+    openWithView(sampleView(1));
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+    const link = screen.getByRole("link", { name: "Sign up" });
+    expect(link.getAttribute("href")).toBe("#sign-up");
+    fireEvent.click(link);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
 });

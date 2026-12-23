@@ -22,6 +22,7 @@ type Props = {
   readonly store: GameStore;
   readonly view: PlayerView;
   readonly state: GameStoreState;
+  readonly isGuest: boolean;
   readonly players: ReadonlyArray<string>;
   readonly parts: GameScreenParts;
 };
@@ -31,7 +32,7 @@ function shownHex(view: PlayerView, choices: GameChoices): GameChoices["selected
   return isChoosing || choices.scoutPlan !== null ? null : choices.selected;
 }
 
-export function GameBoard({ store, view, state, players, parts }: Props): ReactElement {
+export function GameBoard({ store, view, state, isGuest, players, parts }: Props): ReactElement {
   const choices = useGameChoices(store, view);
   const { shownSeat, showTribe } = useShownTribe(view);
   const { openWindow, toggleWindow, closeWindow } = useGameWindow();
@@ -71,6 +72,7 @@ export function GameBoard({ store, view, state, players, parts }: Props): ReactE
           <OpenGameWindow
             view={view}
             window={openWindow}
+            isGuest={isGuest}
             onSend={choices.send}
             onClose={closeWindow}
           >

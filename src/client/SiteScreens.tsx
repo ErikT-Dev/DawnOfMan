@@ -1,11 +1,14 @@
-import { useEffect, type ReactElement, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactElement, type ReactNode } from "react";
+import { accountPageOf } from "./accountPageOf";
 import type { GameScreenParts } from "./GameScreenParts";
 import { GameIcon } from "./icons/GameIcon";
+import { LazyAccountScreen } from "./LazyAccountScreen";
 import { ReloadRequest } from "./ReloadRequest";
 import { SiteScreen } from "./SiteScreen";
 import { siteNoticeText } from "./siteNoticeText";
 import type { SiteStore } from "./SiteStore";
 import styles from "./SiteScreens.module.css";
+import { useAddressHash } from "./useAddressHash";
 import { useSiteStoreState } from "./useSiteStoreState";
 import { useWaitingRoomRefresh } from "./useWaitingRoomRefresh";
 
@@ -18,12 +21,18 @@ type Props = {
 
 export function SiteScreens({ store, gameParts, humanCheck, onReload }: Props): ReactElement {
   const state = useSiteStoreState(store);
+  const hash = useAddressHash();
   useEffect(() => {
     void store.refresh();
   }, [store]);
+  useEffect(() => {
+    store.clearRejection();
+  }, [store, hash]);
   useWaitingRoomRefresh(store, state.view?.room?.state === "waiting");
-  const notice = siteNoticeText(state);
+  const page = state.isOpening ? null : accountPageOf(hash);
+  const notice = page === null ? siteNoticeText(state) : null;
   const isInMatch = state.view?.room?.state === "running";
+  const isScreenShown = page === null || isInMatch;
   return (
     <div className={isInMatch ? styles["match"] : styles["site"]}>
       <h1 className={styles["heading"]}>
@@ -34,8 +43,19 @@ export function SiteScreens({ store, gameParts, humanCheck, onReload }: Props): 
         <ReloadRequest onReload={onReload} />
       ) : (
         <>
-          <SiteScreen store={store} state={state} gameParts={gameParts} onReload={onReload} />
-          {humanCheck}
+          <div className={styles["screen"]} inert={page !== null}>
+            {isScreenShown ? (
+              <SiteScreen store={store} state={state} gameParts={gameParts} onReload={onReload} />
+            ) : null}
+          </div>
+          <div className={page === null ? styles["besideScreen"] : styles["account"]}>
+            {page === null ? null : (
+              <Suspense fallback={<p className={styles["opening"]}>Opening.</p>}>
+                <LazyAccountScreen store={store} state={state} page={page} onReload={onReload} />
+              </Suspense>
+            )}
+            {humanCheck}
+          </div>
           {notice === null ? null : (
             <p className={styles["notice"]} role="alert">
               {notice}

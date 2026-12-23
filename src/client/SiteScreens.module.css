@@ -31,6 +31,31 @@
   transform: translateX(-50%);
 }
 
+.screen,
+.besideScreen {
+  display: contents;
+}
+
+.account {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-large);
+  width: 100%;
+  max-width: 600px;
+}
+
+.match > .account {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  max-width: none;
+  overflow-y: auto;
+  padding: var(--space-large) calc((100% - 600px) / 2);
+  background: var(--colour-overlay);
+}
+
 .heading {
   display: flex;
   align-items: center;

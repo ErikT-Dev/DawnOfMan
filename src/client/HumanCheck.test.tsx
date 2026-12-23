@@ -133,4 +133,11 @@ describe("HumanCheck", () => {
     expect(await answer).toEqual({ kind: "cancelled" });
     expect(screen.queryByRole("region", HEADING)).toBeNull();
   });
+
+  it("is cancelled when the player goes to another screen", async () => {
+    const answer = ask(openDesk());
+    fireEvent(window, new HashChangeEvent("hashchange"));
+    expect(await answer).toEqual({ kind: "cancelled" });
+    expect(screen.queryByRole("region", HEADING)).toBeNull();
+  });
 });

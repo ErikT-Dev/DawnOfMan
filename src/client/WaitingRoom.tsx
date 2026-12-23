@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import type { RoomView } from "../shared/RoomView";
 import { GameIcon } from "./icons/GameIcon";
 import site from "./site.module.css";
@@ -7,17 +7,21 @@ import styles from "./WaitingRoom.module.css";
 
 type Props = {
   readonly room: RoomView;
+  readonly accountLinks: ReactNode;
   readonly isSending: boolean;
   readonly onAccept: () => void;
 };
 
 export function WaitingRoom(props: Props): ReactElement {
-  const { room } = props;
+  const { room, accountLinks } = props;
   return (
     <section className={site["panel"]} aria-labelledby="waiting-room-heading">
-      <h2 id="waiting-room-heading" className={site["title"]}>
-        Waiting room
-      </h2>
+      <div className={site["header"]}>
+        <h2 id="waiting-room-heading" className={site["title"]}>
+          Waiting room
+        </h2>
+        {accountLinks}
+      </div>
       <div className={site["card"]}>
         <dl className={styles["code"]}>
           <dt className={site["label"]}>Room code</dt>

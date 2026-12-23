@@ -16,6 +16,15 @@ export function HumanCheckPanel({ openWidget, onAnswer }: Props): ReactElement {
     panel.current?.focus();
     return widget.current === null ? undefined : openWidget(widget.current, onAnswer);
   }, [openWidget, onAnswer]);
+  useEffect(() => {
+    function cancel(): void {
+      onAnswer({ kind: "cancelled" });
+    }
+    window.addEventListener("hashchange", cancel);
+    return () => {
+      window.removeEventListener("hashchange", cancel);
+    };
+  }, [onAnswer]);
   return (
     <section
       ref={panel}

@@ -14,6 +14,7 @@ export function openGameScreen(
     <GameScreen
       roomCode="ABCDEF"
       token={ANN_TOKEN}
+      isGuest
       players={GAME_SCREEN_PLAYERS}
       parts={rooms.parts}
       onReload={reload}

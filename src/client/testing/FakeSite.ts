@@ -1,22 +1,20 @@
 import * as v from "valibot";
 import type { FollowPlayersOnline } from "../../hosts/FollowPlayersOnline";
-import type { SiteFailure } from "../../hosts/SiteFailure";
 import type { SitePost } from "../../hosts/SitePost";
 import type { OnlinePlayerView } from "../../shared/OnlinePlayerView";
 import { PROTOCOL_VERSION } from "../../shared/PROTOCOL_VERSION";
 import type { ReasonCode } from "../../shared/ReasonCode";
-import type { Result } from "../../shared/Result";
 import { SESSION_TOKEN_ENTRY } from "../../shared/SESSION_TOKEN_ENTRY";
 import type { SessionToken } from "../../shared/SessionToken";
 import type { SiteIntent } from "../../shared/SiteIntent";
-import type { SiteReply } from "../../shared/SiteReply";
 import type { SiteView } from "../../shared/SiteView";
 import type { HumanCheckAnswer } from "../HumanCheckAnswer";
+import type { SiteAnswer } from "../SiteAnswer";
 import type { SessionTokenStore } from "../SessionTokenStore";
 
-type SiteAnswer = Result<SiteReply, SiteFailure>;
-
 export const ANN_TOKEN = v.parse(SESSION_TOKEN_ENTRY, "token-of-ann");
+
+export const NEW_TOKEN = v.parse(SESSION_TOKEN_ENTRY, "token-of-a-new-login");
 
 export class FakeSite {
   readonly intents: Array<SiteIntent> = [];
@@ -48,6 +46,17 @@ export class FakeSite {
       ok: true,
       value: { type: "guest_made", protocolVersion: PROTOCOL_VERSION, token: ANN_TOKEN, view },
     };
+  }
+
+  static loggedIn(view: SiteView): SiteAnswer {
+    return {
+      ok: true,
+      value: { type: "logged_in", protocolVersion: PROTOCOL_VERSION, token: NEW_TOKEN, view },
+    };
+  }
+
+  static answered(type: "email_confirmed" | "reset_requested" | "logged_out"): SiteAnswer {
+    return { ok: true, value: { type, protocolVersion: PROTOCOL_VERSION } };
   }
 
   static rejected(reason: ReasonCode): SiteAnswer {

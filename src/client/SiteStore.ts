@@ -1,16 +1,12 @@
-import type { SiteFailure } from "../hosts/SiteFailure";
 import type { SitePost } from "../hosts/SitePost";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
-import type { Result } from "../shared/Result";
 import type { RoomSize } from "../shared/RoomSize";
 import type { SessionToken } from "../shared/SessionToken";
 import type { SiteIntent } from "../shared/SiteIntent";
-import type { SiteReply } from "../shared/SiteReply";
 import type { SessionTokenStore } from "./SessionTokenStore";
+import type { SiteAnswer } from "./SiteAnswer";
 import type { SiteStoreOptions } from "./SiteStoreOptions";
 import type { SiteStoreState } from "./SiteStoreState";
-
-type SiteAnswer = Result<SiteReply, SiteFailure>;
 
 type FollowedList = {
   readonly token: SessionToken | null;
@@ -98,21 +94,44 @@ export class SiteStore {
     }));
   }
 
-  private async runAction(username: string | null, intentFor: IntentForToken): Promise<void> {
+  async runStep(ask: (post: SitePost) => Promise<SiteAnswer | null>): Promise<boolean> {
     if (this.state.isSending || this.state.failure === "outdated") {
-      return;
+      return false;
     }
     this.actionsStarted += 1;
     this.update({ isSending: true, rejection: null });
-    const token = this.state.token ?? (await this.makeGuest(username));
-    const intent = token === null ? null : await intentFor(token);
-    if (intent !== null) {
-      this.applyAnswer(await this.post(intent), { isQuiet: false });
+    const answer = await ask(this.post);
+    const wasLoggedIn = this.state.token !== null;
+    if (answer !== null) {
+      this.applyAnswer(answer, { isQuiet: false });
     }
     this.update({ isSending: false });
-    if (token !== null) {
+    if (wasLoggedIn) {
       await this.askForUsername();
     }
+    return answer?.ok === true && answer.value.type !== "rejected";
+  }
+
+  async passHumanCheck(): Promise<string | null> {
+    const answer = await this.askHumanCheck();
+    if (answer.kind === "failed") {
+      this.update({ failure: null, rejection: "human_check_failed" });
+    }
+    return answer.kind === "passed" ? answer.token : null;
+  }
+
+  clearRejection(): void {
+    if (this.state.rejection !== null) {
+      this.update({ rejection: null });
+    }
+  }
+
+  private async runAction(username: string | null, intentFor: IntentForToken): Promise<void> {
+    await this.runStep(async (post) => {
+      const token = this.state.token ?? (await this.makeGuest(username));
+      const intent = token === null ? null : await intentFor(token);
+      return intent === null ? null : post(intent);
+    });
   }
 
   private async askForUsername(): Promise<void> {
@@ -150,14 +169,6 @@ export class SiteStore {
     });
     this.applyAnswer(answer, { isQuiet: false });
     return this.state.token;
-  }
-
-  private async passHumanCheck(): Promise<string | null> {
-    const answer = await this.askHumanCheck();
-    if (answer.kind === "failed") {
-      this.update({ failure: null, rejection: "human_check_failed" });
-    }
-    return answer.kind === "passed" ? answer.token : null;
   }
 
   private applyAnswer(answer: SiteAnswer, { isQuiet }: { readonly isQuiet: boolean }): void {

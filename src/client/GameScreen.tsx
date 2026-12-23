@@ -8,15 +8,16 @@ import { useOpenGameStore } from "./useOpenGameStore";
 type Props = {
   readonly roomCode: string;
   readonly token: SessionToken;
+  readonly isGuest: boolean;
   readonly players: ReadonlyArray<string>;
   readonly parts: GameScreenParts;
   readonly onReload: () => void;
 };
 
-export function GameScreen({ roomCode, token, players, parts, onReload }: Props): ReactElement {
-  const store = useOpenGameStore(parts.openGameHost, roomCode, token);
+export function GameScreen({ roomCode, token, onReload, ...game }: Props): ReactElement {
+  const store = useOpenGameStore(game.parts.openGameHost, roomCode, token);
   if (store === null) {
     return <p className={styles["notice"]}>Connecting to the match.</p>;
   }
-  return <GameSession store={store} players={players} parts={parts} onReload={onReload} />;
+  return <GameSession store={store} {...game} onReload={onReload} />;
 }

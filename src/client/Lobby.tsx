@@ -1,30 +1,31 @@
 import { useState, type ReactElement } from "react";
 import type { RoomSize } from "../shared/RoomSize";
+import type { SiteView } from "../shared/SiteView";
+import { AccountLinks } from "./AccountLinks";
 import { CreateRoomForm } from "./CreateRoomForm";
-import { GameIcon } from "./icons/GameIcon";
 import { JoinRoomForm } from "./JoinRoomForm";
 import styles from "./Lobby.module.css";
+import { LobbyPlayer } from "./LobbyPlayer";
 import { RULES_PAGE_PATH } from "./RULES_PAGE_PATH";
 import site from "./site.module.css";
 
 type Props = {
-  readonly username: string | null;
+  readonly view: SiteView | null;
   readonly suggestedUsername: string;
   readonly isSending: boolean;
   readonly onCreateRoom: (username: string, size: RoomSize) => void;
   readonly onJoinRoom: (username: string, code: string) => void;
 };
 
-const USERNAME_MAX_LENGTH = 20;
-
 export function Lobby({
-  username,
+  view,
   suggestedUsername,
   isSending,
   onCreateRoom,
   onJoinRoom,
 }: Props): ReactElement {
   const [chosenUsername, setChosenUsername] = useState<string | null>(null);
+  const username = view?.username ?? null;
   const usernameInField = chosenUsername ?? suggestedUsername;
   const usernameToSend = username ?? usernameInField;
   return (
@@ -33,31 +34,18 @@ export function Lobby({
         <h2 id="lobby-heading" className={site["title"]}>
           Lobby
         </h2>
-        <a className={site["link"]} href={RULES_PAGE_PATH} target="_blank" rel="noreferrer">
-          Rules
-        </a>
+        <nav className={styles["links"]} aria-label="Site">
+          <AccountLinks view={view} />
+          <a className={site["link"]} href={RULES_PAGE_PATH} target="_blank" rel="noreferrer">
+            Rules
+          </a>
+        </nav>
       </div>
-      {username === null ? (
-        <label className={`${site["field"] ?? ""} ${styles["usernameField"] ?? ""}`}>
-          <span className={site["label"]}>Username</span>
-          <input
-            className={site["input"]}
-            value={usernameInField}
-            maxLength={USERNAME_MAX_LENGTH}
-            autoComplete="nickname"
-            onChange={(event) => {
-              setChosenUsername(event.target.value);
-            }}
-          />
-        </label>
-      ) : (
-        <p className={`${site["text"] ?? ""} ${styles["identity"] ?? ""}`}>
-          <GameIcon name="Human" label={null} tone="current" />
-          <span>
-            Playing as <strong className={styles["username"]}>{username}</strong>
-          </span>
-        </p>
-      )}
+      <LobbyPlayer
+        username={username}
+        usernameInField={usernameInField}
+        onChooseUsername={setChosenUsername}
+      />
       <div className={styles["choices"]}>
         <CreateRoomForm
           isSending={isSending}
