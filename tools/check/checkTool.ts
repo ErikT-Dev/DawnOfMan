@@ -5,11 +5,30 @@ import { readBudgetLimits } from "../harness/readBudgetLimits.ts";
 import { CHECK_MEASUREMENTS_FILE } from "./CHECK_MEASUREMENTS_FILE.ts";
 import { checkTimeProblem } from "./checkTimeProblem.ts";
 import { measureBundleSizes } from "./measureBundleSizes.ts";
+import { runStepsTogether } from "./runStepsTogether.ts";
+import { stepsOfGroup } from "./stepsOfGroup.ts";
 
 const MILLISECONDS_PER_MINUTE = 60_000;
 
-function firstFailingStep(steps: ReadonlyArray<string>): string | undefined {
-  return steps.find((step) => spawnSync(step, { stdio: "inherit", shell: true }).status !== 0);
+async function failingStepsOf(steps: ReadonlyArray<string>): Promise<ReadonlyArray<string>> {
+  if (steps.length === 1) {
+    return steps.filter((step) => spawnSync(step, { stdio: "inherit", shell: true }).status !== 0);
+  }
+  const finished = await runStepsTogether(steps);
+  for (const { output } of finished) {
+    process.stdout.write(output);
+  }
+  return finished.filter(({ isPassed }) => !isPassed).map(({ step }) => step);
+}
+
+async function firstFailingSteps(groups: ReadonlyArray<string>): Promise<ReadonlyArray<string>> {
+  for (const group of groups) {
+    const failing = await failingStepsOf(stepsOfGroup(group));
+    if (failing.length > 0) {
+      return failing;
+    }
+  }
+  return [];
 }
 
 function saveMeasurements(minutes: number): void {
@@ -31,20 +50,20 @@ function reportTimedRun(minutes: number): void {
   }
 }
 
-const checkSteps = process.argv.slice(2);
-if (checkSteps.length === 0) {
+const checkGroups = process.argv.slice(2);
+if (checkGroups.length === 0) {
   console.log("npm run check names no steps: give each step as an argument to the check tool.");
   process.exitCode = 1;
 } else {
   const startedAt = performance.now();
-  const failingStep = firstFailingStep(checkSteps);
+  const failingSteps = await firstFailingSteps(checkGroups);
   const minutes =
     Math.round(((performance.now() - startedAt) / MILLISECONDS_PER_MINUTE) * 100) / 100;
   console.log(`npm run check took ${minutes} minutes.`);
-  if (failingStep === undefined) {
+  if (failingSteps.length === 0) {
     reportTimedRun(minutes);
   } else {
-    console.log(`npm run check failed at ${failingStep}.`);
+    console.log(`npm run check failed at ${failingSteps.join(" and ")}.`);
     process.exitCode = 1;
   }
 }
