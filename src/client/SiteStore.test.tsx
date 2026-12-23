@@ -161,4 +161,37 @@ describe("SiteStore", () => {
     await store.refresh();
     expect(store.getState().failure).toBeNull();
   });
+
+  it("follows the players online once the login is known, and once per login", async () => {
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(siteViewOf("Ann", null)));
+    const store = storeOn(site);
+    expect(site.followedAs).toEqual([]);
+    await store.refresh();
+    await store.refresh();
+    expect(site.followedAs).toEqual([ANN_TOKEN]);
+    const { icon } = siteViewOf("Bob", null);
+    const players = [{ username: "Bob", icon, status: "in_a_match" }] as const;
+    site.sendPlayersOnline(players);
+    expect(store.getState().playersOnline).toEqual(players);
+  });
+
+  it("follows the players online as the new player when a visitor becomes a guest", async () => {
+    const site = new FakeSite(null, () => FakeSite.visitor("Swift River Hunter"));
+    const store = storeOn(site);
+    await store.refresh();
+    site.answerWith((intent) =>
+      intent.type === "make_guest"
+        ? FakeSite.guestMade(siteViewOf("Ann", null))
+        : FakeSite.view(siteViewOf("Ann", {})),
+    );
+    await store.joinRoom("Ann", "ABCDEF");
+    expect(site.followedAs).toEqual([null, ANN_TOKEN]);
+    expect(site.followerCount()).toBe(1);
+  });
+
+  it("follows the players online as a visitor when the saved login has ended", async () => {
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.rejected("not_logged_in"));
+    await storeOn(site).refresh();
+    expect(site.followedAs).toEqual([null]);
+  });
 });

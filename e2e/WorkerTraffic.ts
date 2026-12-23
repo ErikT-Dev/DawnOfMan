@@ -2,11 +2,14 @@ import type { Page, Request } from "@playwright/test";
 import type { WorkerRequest } from "./WorkerRequest";
 
 const WORKER_PATH_PREFIX = "/api/";
-const ROOM_CONNECTION_PATH = /\/connect$/u;
+const CONNECTION_PATH = /\/connect$/u;
+const ROOM_SOCKET_PATH = /^\/api\/rooms\//u;
+
+type ReceivedFrame = { readonly isFromRoom: boolean; readonly text: string };
 
 function isWorkerRequest(url: string): boolean {
   const { pathname } = new URL(url);
-  return pathname.startsWith(WORKER_PATH_PREFIX) && !ROOM_CONNECTION_PATH.test(pathname);
+  return pathname.startsWith(WORKER_PATH_PREFIX) && !CONNECTION_PATH.test(pathname);
 }
 
 function intentTypeOf(request: Request): string {
@@ -19,7 +22,7 @@ function intentTypeOf(request: Request): string {
 export class WorkerTraffic {
   private readonly sent: WorkerRequest[] = [];
   private readonly replies: Array<Promise<string>> = [];
-  private readonly frames: string[] = [];
+  private readonly frames: ReceivedFrame[] = [];
 
   constructor(page: Page) {
     page.on("request", (request) => {
@@ -35,7 +38,10 @@ export class WorkerTraffic {
     page.on("websocket", (socket) => {
       this.sent.push({ kind: "connect", sentAt: Date.now() });
       socket.on("framereceived", ({ payload }) => {
-        this.frames.push(typeof payload === "string" ? payload : payload.toString("utf8"));
+        this.frames.push({
+          isFromRoom: ROOM_SOCKET_PATH.test(new URL(socket.url()).pathname),
+          text: typeof payload === "string" ? payload : payload.toString("utf8"),
+        });
       });
     });
   }
@@ -45,10 +51,14 @@ export class WorkerTraffic {
   }
 
   roomMessages(): ReadonlyArray<string> {
-    return [...this.frames];
+    return this.frames.filter(({ isFromRoom }) => isFromRoom).map(({ text }) => text);
+  }
+
+  siteMessages(): ReadonlyArray<string> {
+    return this.frames.filter(({ isFromRoom }) => !isFromRoom).map(({ text }) => text);
   }
 
   async receivedMessages(): Promise<ReadonlyArray<string>> {
-    return [...(await Promise.all(this.replies)), ...this.frames];
+    return [...(await Promise.all(this.replies)), ...this.frames.map(({ text }) => text)];
   }
 }

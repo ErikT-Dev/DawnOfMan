@@ -1,5 +1,6 @@
 import { lazy, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { createBrowserPlayersOnlineFollower } from "../hosts/createBrowserPlayersOnlineFollower";
 import { createHumanCheckSettingsReader } from "../hosts/createHumanCheckSettingsReader";
 import { createSitePost } from "../hosts/createSitePost";
 import { openRemoteGameHost } from "../hosts/openRemoteGameHost";
@@ -34,6 +35,7 @@ function mountApp(): void {
     post: createSitePost(async (url, init) => fetch(url, init)),
     tokens: browserSessionTokenStore(window.localStorage),
     askHumanCheck: humanCheckDesk.ask,
+    followPlayersOnline: createBrowserPlayersOnlineFollower(),
   });
   createRoot(rootElement).render(
     <StrictMode>
