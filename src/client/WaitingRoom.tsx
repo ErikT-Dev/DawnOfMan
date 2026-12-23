@@ -7,13 +7,12 @@ import styles from "./WaitingRoom.module.css";
 
 type Props = {
   readonly room: RoomView;
-  readonly username: string;
   readonly isSending: boolean;
   readonly onAccept: () => void;
 };
 
 export function WaitingRoom(props: Props): ReactElement {
-  const { room, username } = props;
+  const { room } = props;
   return (
     <section className={site["panel"]} aria-labelledby="waiting-room-heading">
       <h2 id="waiting-room-heading" className={site["title"]}>
@@ -30,15 +29,11 @@ export function WaitingRoom(props: Props): ReactElement {
         Players ({room.players.length} of {room.size})
       </h3>
       <ul className={styles["players"]} aria-labelledby="players-heading">
-        {room.players.map((player) => (
-          <li key={player} className={styles["player"]}>
+        {room.players.map(({ username, isYou, hasAccepted }, place) => (
+          <li key={place} className={styles["player"]}>
             <GameIcon name="Human" label={null} tone="current" />
-            <span className={styles["playerName"]}>
-              {player === username ? `${player} (you)` : player}
-            </span>
-            {room.accepted.includes(player) ? (
-              <span className={styles["accepted"]}>Accepted</span>
-            ) : null}
+            <span className={styles["playerName"]}>{isYou ? `${username} (you)` : username}</span>
+            {hasAccepted ? <span className={styles["accepted"]}>Accepted</span> : null}
           </li>
         ))}
       </ul>

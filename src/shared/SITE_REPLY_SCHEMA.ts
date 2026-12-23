@@ -1,21 +1,29 @@
 import * as v from "valibot";
+import { PLAYER_ICON_SCHEMA } from "./PLAYER_ICON_SCHEMA";
 import { REJECTED_MESSAGE_SCHEMA } from "./REJECTED_MESSAGE_SCHEMA";
 import { ROOM_SIZES } from "./ROOM_SIZES";
 import { SESSION_TOKEN_ENTRY } from "./SESSION_TOKEN_ENTRY";
 import type { SiteReply } from "./SiteReply";
+
+const ROOM_PLAYER_VIEW_SCHEMA = v.object({
+  username: v.string(),
+  icon: PLAYER_ICON_SCHEMA,
+  isYou: v.boolean(),
+  hasAccepted: v.boolean(),
+});
 
 const ROOM_VIEW_SCHEMA = v.object({
   code: v.string(),
   size: v.picklist(ROOM_SIZES),
   isPublic: v.boolean(),
   state: v.picklist(["waiting", "running"]),
-  players: v.array(v.string()),
+  players: v.array(ROOM_PLAYER_VIEW_SCHEMA),
   isAskingToStart: v.boolean(),
-  accepted: v.array(v.string()),
 });
 
 const SITE_VIEW_SCHEMA = v.object({
   username: v.string(),
+  icon: PLAYER_ICON_SCHEMA,
   isRegistered: v.boolean(),
   room: v.nullable(ROOM_VIEW_SCHEMA),
 });

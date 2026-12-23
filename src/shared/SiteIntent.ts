@@ -1,5 +1,7 @@
 import type { AnswerStartIntent } from "./AnswerStartIntent";
 import type { ChangeEmailIntent } from "./ChangeEmailIntent";
+import type { ChangeIconIntent } from "./ChangeIconIntent";
+import type { ChangeUsernameIntent } from "./ChangeUsernameIntent";
 import type { ConfirmEmailIntent } from "./ConfirmEmailIntent";
 import type { CreateRoomIntent } from "./CreateRoomIntent";
 import type { DeleteAccountIntent } from "./DeleteAccountIntent";
@@ -20,6 +22,8 @@ export type SiteIntent =
   | ConfirmEmailIntent
   | ResendConfirmationIntent
   | ChangeEmailIntent
+  | ChangeUsernameIntent
+  | ChangeIconIntent
   | RequestResetIntent
   | ResetPasswordIntent
   | LogInIntent

@@ -13,6 +13,7 @@ import { isValidUsername } from "./isValidUsername";
 import { newAccountId } from "./newAccountId";
 import { newSessionToken } from "./newSessionToken";
 import { passesHumanCheck } from "./passesHumanCheck";
+import { randomPlayerIcon } from "./randomPlayerIcon";
 import { rejectedMessage } from "./rejectedMessage";
 import { sha256Hex } from "./sha256Hex";
 import { releaseEmail } from "./releaseEmail";
@@ -27,8 +28,8 @@ email_key = ?4, email_entered_at = ?5, password_hash = ?6
 WHERE id = ?1 AND registered = 0`;
 
 const INSERT_REGISTERED = `INSERT INTO accounts
-(id, username, email, email_key, email_entered_at, password_hash, token_hash, registered, created_at)
-VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 1, ?5) ON CONFLICT DO NOTHING`;
+(id, username, email, email_key, email_entered_at, password_hash, token_hash, icon, registered,
+created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 1, ?5) ON CONFLICT DO NOTHING`;
 
 const START_FIRST_LOGIN = `INSERT INTO logins (token_hash, account_id, last_used_at)
 SELECT token_hash, id, ?2 FROM accounts WHERE id = ?1`;
@@ -85,9 +86,10 @@ async function registerDirectly(
   registration: Registration,
 ): Promise<SiteReply> {
   const values = await valuesFor(env, id, registration);
+  const icon = randomPlayerIcon();
   const token = newSessionToken();
   const [inserted] = await env.DB.batch([
-    env.DB.prepare(INSERT_REGISTERED).bind(...values, await sha256Hex(token)),
+    env.DB.prepare(INSERT_REGISTERED).bind(...values, await sha256Hex(token), JSON.stringify(icon)),
     env.DB.prepare(START_FIRST_LOGIN).bind(values[0], endOfUtcDay(Date.now())),
   ]);
   return inserted?.meta.changes === 0
@@ -96,7 +98,7 @@ async function registerDirectly(
         type: "logged_in",
         protocolVersion: PROTOCOL_VERSION,
         token,
-        view: { username: registration.username, isRegistered: true, room: null },
+        view: { username: registration.username, icon, isRegistered: true, room: null },
       };
 }
 

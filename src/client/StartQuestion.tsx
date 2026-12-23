@@ -5,13 +5,12 @@ import styles from "./WaitingRoom.module.css";
 
 type Props = {
   readonly room: RoomView;
-  readonly username: string;
   readonly isSending: boolean;
   readonly onAccept: () => void;
 };
 
-export function StartQuestion({ room, username, isSending, onAccept }: Props): ReactElement {
-  if (room.accepted.includes(username)) {
+export function StartQuestion({ room, isSending, onAccept }: Props): ReactElement {
+  if (room.players.some(({ isYou, hasAccepted }) => isYou && hasAccepted)) {
     return <p className={site["text"]}>You have accepted. Waiting for the others to accept.</p>;
   }
   return (

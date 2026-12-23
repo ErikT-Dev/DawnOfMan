@@ -11,6 +11,11 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   username_invalid:
     "A username is 3 to 20 letters, digits, spaces, hyphens or underscores, with no space at either end and no two spaces in a row.",
   username_taken: "That username is taken. Choose another one.",
+  username_change_too_soon:
+    "You can change your username at most 4 times in 7 days. Try again later.",
+  unknown_icon: "That picture is not one of the player icons.",
+  icon_colors_too_alike: "Those two colours are too alike. Choose colours that differ more.",
+  icon_change_too_soon: "You can change your icon at most 10 times in 24 hours. Try again later.",
   email_invalid: "That is not a valid email address.",
   password_invalid: "A password is 8 to 64 characters.",
   login_failed: "The login failed. Check your username or email address and your password.",

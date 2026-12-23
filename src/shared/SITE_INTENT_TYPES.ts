@@ -5,6 +5,8 @@ export const SITE_INTENT_TYPES = [
   "confirm_email",
   "resend_confirmation",
   "change_email",
+  "change_username",
+  "change_icon",
   "request_reset",
   "reset_password",
   "log_in",

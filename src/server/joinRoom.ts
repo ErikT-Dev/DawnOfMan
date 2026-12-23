@@ -2,14 +2,15 @@ import type { SiteReply } from "../shared/SiteReply";
 import { findAccount } from "./findAccount";
 import { findRoom } from "./findRoom";
 import { joinRejection } from "./joinRejection";
+import { PLACE_OF_ACCOUNT } from "./PLACE_OF_ACCOUNT";
 import { rejectedMessage } from "./rejectedMessage";
 import { siteViewMessage } from "./siteViewMessage";
 import { siteViewOf } from "./siteViewOf";
 import type { StoredAccount } from "./StoredAccount";
 
 const ADD_PLAYER = `UPDATE rooms
-SET players = json_insert(players, '$[#]', json_object('account', ?1, 'username', ?2))
-WHERE id = ?3 AND state = 'waiting' AND json_array_length(players) < size
+SET players = json_insert(players, '$[#]', json((SELECT ${PLACE_OF_ACCOUNT} FROM accounts WHERE id = ?1)))
+WHERE id = ?2 AND state = 'waiting' AND json_array_length(players) < size
 AND EXISTS (SELECT 1 FROM accounts WHERE id = ?1 AND room_id IS NULL)`;
 
 const SEAT_PLAYER = `UPDATE accounts SET room_id = ?2
@@ -20,7 +21,7 @@ WHERE id = ?1 AND room_id IS NULL AND EXISTS (
 
 async function addPlayer(db: D1Database, account: StoredAccount, roomId: string): Promise<boolean> {
   const [added] = await db.batch([
-    db.prepare(ADD_PLAYER).bind(account.id, account.username, roomId),
+    db.prepare(ADD_PLAYER).bind(account.id, roomId),
     db.prepare(SEAT_PLAYER).bind(account.id, roomId),
   ]);
   return (added?.meta.changes ?? 0) > 0;

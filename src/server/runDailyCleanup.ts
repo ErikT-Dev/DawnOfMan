@@ -1,11 +1,16 @@
 import { deleteAccounts } from "./deleteAccounts";
 import { FAILED_LOGINS_LAST_MS } from "./FAILED_LOGINS_LAST_MS";
 import { LOGIN_LASTS_MS } from "./LOGIN_LASTS_MS";
+import { PROFILE_CHANGE_LIMITS } from "./PROFILE_CHANGE_LIMITS";
 
 const UNUSED_GUESTS = `SELECT accounts.id FROM logins JOIN accounts ON accounts.id = logins.account_id
 WHERE logins.last_used_at <= ?1 AND accounts.registered = 0
 UNION ALL SELECT id FROM accounts
 WHERE registered = 0 AND last_used_at IS NOT NULL AND last_used_at <= ?1`;
+
+const LONGEST_CHANGE_LIMIT_MS = Math.max(
+  ...Object.values(PROFILE_CHANGE_LIMITS).map(({ withinMs }) => withinMs),
+);
 
 export async function runDailyCleanup(db: D1Database, now: number): Promise<void> {
   const unusedSince = now - LOGIN_LASTS_MS;
@@ -14,6 +19,9 @@ export async function runDailyCleanup(db: D1Database, now: number): Promise<void
     db.prepare("DELETE FROM logins WHERE last_used_at <= ?1").bind(unusedSince),
     db.prepare("DELETE FROM failed_logins WHERE failed_at <= ?1").bind(now - FAILED_LOGINS_LAST_MS),
     db.prepare("DELETE FROM email_links WHERE expires_at <= ?1").bind(now),
+    db
+      .prepare("DELETE FROM profile_changes WHERE changed_at <= ?1")
+      .bind(now - LONGEST_CHANGE_LIMIT_MS),
     db.prepare("DELETE FROM sent_emails WHERE day_ends_at <= ?1").bind(now),
   ]);
 }

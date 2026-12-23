@@ -1,4 +1,5 @@
 import * as v from "valibot";
+import { HEX_COLOR_ENTRY } from "./HEX_COLOR_ENTRY";
 import { HUMAN_CHECK_ENTRY } from "./HUMAN_CHECK_ENTRY";
 import { ROOM_SIZES } from "./ROOM_SIZES";
 import { SESSION_TOKEN_ENTRY } from "./SESSION_TOKEN_ENTRY";
@@ -36,6 +37,16 @@ export const SITE_INTENT_SCHEMA: v.GenericSchema<unknown, SiteIntent> = v.varian
     type: v.literal("change_email"),
     email: v.string(),
     humanCheck: HUMAN_CHECK_ENTRY,
+  }),
+  v.object({ ...ENVELOPE_ENTRIES, type: v.literal("change_username"), username: v.string() }),
+  v.object({
+    ...ENVELOPE_ENTRIES,
+    type: v.literal("change_icon"),
+    icon: v.object({
+      picture: v.string(),
+      color: HEX_COLOR_ENTRY,
+      background: HEX_COLOR_ENTRY,
+    }),
   }),
   v.object({
     protocolVersion: v.number(),

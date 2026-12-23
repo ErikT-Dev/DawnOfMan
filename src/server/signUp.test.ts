@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { databaseRows } from "./testing/databaseRows";
+import { iconOf } from "./testing/iconOf";
 import { makeGuestToken } from "./testing/makeGuestToken";
 import { rejectedReply } from "./testing/rejectedReply";
 import { sendAs } from "./testing/sendAs";
@@ -96,7 +97,12 @@ describe("signing up directly", () => {
       type: "logged_in",
       protocolVersion: PROTOCOL_VERSION,
       token: tokenOfReply(reply),
-      view: { username: "Direct", isRegistered: true, room: null },
+      view: {
+        username: "Direct",
+        icon: await iconOf("Direct"),
+        isRegistered: true,
+        room: null,
+      },
     });
     expect((await sendAs(tokenOfReply(reply), "open_site")).reply).toMatchObject({
       view: { username: "Direct" },

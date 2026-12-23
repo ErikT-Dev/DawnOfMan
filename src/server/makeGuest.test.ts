@@ -3,6 +3,7 @@ import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { databaseRows } from "./testing/databaseRows";
+import { iconOf } from "./testing/iconOf";
 import { makeGuestToken } from "./testing/makeGuestToken";
 import { rejectedReply } from "./testing/rejectedReply";
 import { sendAs } from "./testing/sendAs";
@@ -33,7 +34,12 @@ describe("making a guest", () => {
     expect(status).toBe(200);
     const guest = v.parse(GUEST_MADE_SCHEMA, reply);
     expect(guest.token).toMatch(/^[0-9a-f]{64}$/u);
-    expect(guest.view).toEqual({ username: "Ann", isRegistered: false, room: null });
+    expect(guest.view).toEqual({
+      username: "Ann",
+      icon: await iconOf("Ann"),
+      isRegistered: false,
+      room: null,
+    });
   });
 
   it("shows the lobby to a guest who opens the site again with their token", async () => {
@@ -44,7 +50,12 @@ describe("making a guest", () => {
     expect(reply).toEqual({
       type: "site_view",
       protocolVersion: PROTOCOL_VERSION,
-      view: { username: "Ada", isRegistered: false, room: null },
+      view: {
+        username: "Ada",
+        icon: await iconOf("Ada"),
+        isRegistered: false,
+        room: null,
+      },
     });
   });
 

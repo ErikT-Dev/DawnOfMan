@@ -3,6 +3,8 @@ import type { SiteIntent } from "../shared/SiteIntent";
 import type { SiteReply } from "../shared/SiteReply";
 import { answerStart } from "./answerStart";
 import { changeEmail } from "./changeEmail";
+import { changeIcon } from "./changeIcon";
+import { changeUsername } from "./changeUsername";
 import { confirmEmail } from "./confirmEmail";
 import { createRoom } from "./createRoom";
 import { deleteAccount } from "./deleteAccount";
@@ -87,6 +89,10 @@ async function handleAccountIntent(
       return resendConfirmation(env, account, siteAddress);
     case "change_email":
       return changeEmail(env, account, intent, siteAddress);
+    case "change_username":
+      return changeUsername(env.DB, account, intent);
+    case "change_icon":
+      return changeIcon(env.DB, account, intent);
     case "log_out":
       return logOut(env, login.value);
     case "delete_account":

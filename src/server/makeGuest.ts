@@ -6,11 +6,12 @@ import { isValidUsername } from "./isValidUsername";
 import { newAccountId } from "./newAccountId";
 import { newSessionToken } from "./newSessionToken";
 import { passesHumanCheck } from "./passesHumanCheck";
+import { randomPlayerIcon } from "./randomPlayerIcon";
 import { rejectedMessage } from "./rejectedMessage";
 import { sha256Hex } from "./sha256Hex";
 
-const INSERT_GUEST = `INSERT INTO accounts (id, username, token_hash, registered, room_id, created_at)
-VALUES (?1, ?2, ?3, 0, NULL, ?4) ON CONFLICT DO NOTHING`;
+const INSERT_GUEST = `INSERT INTO accounts (id, username, token_hash, icon, registered, room_id, created_at)
+VALUES (?1, ?2, ?3, ?4, 0, NULL, ?5) ON CONFLICT DO NOTHING`;
 
 const LOG_GUEST_IN = `INSERT INTO logins (token_hash, account_id, last_used_at)
 SELECT token_hash, id, ?2 FROM accounts WHERE id = ?1`;
@@ -24,10 +25,17 @@ export async function makeGuest(env: Env, intent: MakeGuestIntent): Promise<Site
     return rejectedMessage(null, "human_check_failed");
   }
   const id = newAccountId();
+  const icon = randomPlayerIcon();
   const token = newSessionToken();
   const now = Date.now();
   const [inserted] = await env.DB.batch([
-    env.DB.prepare(INSERT_GUEST).bind(id, username, await sha256Hex(token), now),
+    env.DB.prepare(INSERT_GUEST).bind(
+      id,
+      username,
+      await sha256Hex(token),
+      JSON.stringify(icon),
+      now,
+    ),
     env.DB.prepare(LOG_GUEST_IN).bind(id, endOfUtcDay(now)),
   ]);
   if (inserted?.meta.changes === 0) {
@@ -37,6 +45,6 @@ export async function makeGuest(env: Env, intent: MakeGuestIntent): Promise<Site
     type: "guest_made",
     protocolVersion: PROTOCOL_VERSION,
     token,
-    view: { username, isRegistered: false, room: null },
+    view: { username, icon, isRegistered: false, room: null },
   };
 }

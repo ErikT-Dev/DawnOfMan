@@ -145,6 +145,18 @@ describe("SiteScreens", () => {
     expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();
   });
 
+  it("tells two players of one name apart after a player changed theirs", async () => {
+    const { room, ...account } = siteViewOf("Anna", { players: ["Anna", "Bob"] });
+    const players = room?.players.map((player) => ({ ...player, username: "Ann" })) ?? [];
+    const view = { ...account, room: room === null ? null : { ...room, players } };
+    renderSite(new FakeSite(ANN_TOKEN, () => FakeSite.view(view)));
+    expect(await screen.findByText("Ann (you)")).toBeDefined();
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Ann (you)",
+      "Ann",
+    ]);
+  });
+
   it("asks the site again for the room every few seconds while waiting in it", async () => {
     vi.useFakeTimers();
     const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(siteViewOf("Ann", {})));

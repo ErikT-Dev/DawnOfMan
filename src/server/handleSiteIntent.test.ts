@@ -37,7 +37,12 @@ describe("creating a room", () => {
       type: "site_view",
       view: {
         username: "Creator",
-        room: { size: 2, isPublic: false, state: "waiting", players: ["Creator"], accepted: [] },
+        room: {
+          size: 2,
+          isPublic: false,
+          state: "waiting",
+          players: [{ username: "Creator", isYou: true, hasAccepted: false }],
+        },
       },
     });
     expect(roomOfReply(reply).code).toMatch(new RegExp(`^[${ROOM_CODE_ALPHABET}]{6}$`, "u"));

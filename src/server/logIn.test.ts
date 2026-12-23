@@ -59,7 +59,9 @@ describe("logging in", () => {
 
     const { reply } = await logInAs("Roomer", PASSWORD);
 
-    expect(reply).toMatchObject({ view: { room: { players: ["Roomer"], state: "waiting" } } });
+    expect(reply).toMatchObject({
+      view: { room: { players: [{ username: "Roomer" }], state: "waiting" } },
+    });
   });
 });
 

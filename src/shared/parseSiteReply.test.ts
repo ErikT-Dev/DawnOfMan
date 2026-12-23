@@ -2,17 +2,22 @@ import { describe, expect, it } from "vitest";
 import { parseSiteReply } from "./parseSiteReply";
 import { PROTOCOL_VERSION } from "./PROTOCOL_VERSION";
 
+const ICON = { picture: "owl", color: "#ffffff", background: "#1a1a1a" };
+
 const WAITING_VIEW = {
   username: "Ann",
+  icon: ICON,
   isRegistered: false,
   room: {
     code: "ABCDEF",
     size: 2,
     isPublic: false,
     state: "waiting",
-    players: ["Ann", "Bob"],
+    players: [
+      { username: "Ann", icon: ICON, isYou: true, hasAccepted: false },
+      { username: "Bob", icon: ICON, isYou: false, hasAccepted: true },
+    ],
     isAskingToStart: true,
-    accepted: ["Bob"],
   },
 };
 

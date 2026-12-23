@@ -70,6 +70,18 @@ describe("the daily cleanup", () => {
     expect(await countIn("sent_emails")).toBe(0);
   });
 
+  it("deletes username and icon changes once they are 7 days old", async () => {
+    const token = await makeGuestToken("Changer");
+    await sendAs(token, "change_username", { username: "Changed" });
+    const now = Date.now();
+
+    await runDailyCleanup(env.DB, now + 7 * DAY - 60_000);
+    expect(await countIn("profile_changes")).toBe(1);
+
+    await runDailyCleanup(env.DB, now + 7 * DAY);
+    expect(await countIn("profile_changes")).toBe(0);
+  });
+
   it("reads no whole table", async () => {
     const prepare = vi.spyOn(env.DB, "prepare");
     await runDailyCleanup(env.DB, Date.now());

@@ -24,7 +24,7 @@ export function SiteScreen({ store, state, gameParts, onReload }: Props): ReactE
       <GameScreen
         roomCode={view.room.code}
         token={token}
-        players={view.room.players}
+        players={view.room.players.map(({ username }) => username)}
         parts={gameParts}
         onReload={onReload}
       />
@@ -34,7 +34,6 @@ export function SiteScreen({ store, state, gameParts, onReload }: Props): ReactE
     return (
       <WaitingRoom
         room={view.room}
-        username={view.username}
         isSending={isSending}
         onAccept={() => void store.acceptStart()}
       />
