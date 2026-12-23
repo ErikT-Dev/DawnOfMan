@@ -758,6 +758,7 @@ Fixer groups: A = R1, R4, R7 (server); B = R2, R3, R5, R6, R10 (browser side and
 | Builder 6.3, 7 | 19 | 223,451 | 37 | done |
 | Finisher | 32 | 150,041 | 58 | done |
 | Phase reviewer | 7 | 312,346 | 37 | done |
+| Fixer A (R1, R4, R7) | 9 | 137,890 | 16 | done |
 
 ## Report
 
