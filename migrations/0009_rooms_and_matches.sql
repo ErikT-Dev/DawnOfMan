@@ -9,8 +9,8 @@ WHERE room_id IN (SELECT id FROM rooms WHERE state = 'waiting');
 
 DELETE FROM rooms WHERE state = 'waiting';
 
-CREATE INDEX rooms_with_a_free_place ON rooms (public, created_at)
-WHERE state = 'waiting' AND asked_at IS NULL;
+CREATE INDEX waiting_rooms ON rooms (public, asked_at, created_at)
+WHERE state = 'waiting';
 
 CREATE TABLE rejoin_waits (
   room_id TEXT NOT NULL REFERENCES rooms (id) ON DELETE CASCADE,

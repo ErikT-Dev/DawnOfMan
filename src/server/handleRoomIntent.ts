@@ -17,14 +17,14 @@ export async function handleRoomIntent(
   switch (intent.type) {
     case "create_room":
       return (await passesHumanCheck(env, intent.humanCheck))
-        ? createRoom(env.DB, account, intent)
+        ? createRoom(env, account, intent)
         : rejectedMessage(null, "human_check_failed");
     case "join_room":
-      return joinRoom(env.DB, account, intent.code);
+      return joinRoom(env, account, intent.code);
     case "leave_room":
-      return leaveRoom(env.DB, account, intent.code);
+      return leaveRoom(env, account, intent.code);
     case "set_room_size":
-      return setRoomSize(env.DB, account, intent);
+      return setRoomSize(env, account, intent);
     case "answer_start":
       return answerStart(env, account, intent);
   }

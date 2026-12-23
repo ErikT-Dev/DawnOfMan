@@ -1,0 +1,1 @@
+export const AWAY_IN_WAITING_ROOM_MS = 10_000;

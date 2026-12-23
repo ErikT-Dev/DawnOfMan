@@ -1,27 +1,9 @@
 import * as v from "valibot";
 import { PLAYER_ICON_SCHEMA } from "./PLAYER_ICON_SCHEMA";
 import { REJECTED_MESSAGE_SCHEMA } from "./REJECTED_MESSAGE_SCHEMA";
-import { ROOM_SIZES } from "./ROOM_SIZES";
+import { ROOM_VIEW_SCHEMA } from "./ROOM_VIEW_SCHEMA";
 import { SESSION_TOKEN_ENTRY } from "./SESSION_TOKEN_ENTRY";
 import type { SiteReply } from "./SiteReply";
-
-const ROOM_PLAYER_VIEW_SCHEMA = v.object({
-  username: v.string(),
-  icon: PLAYER_ICON_SCHEMA,
-  isYou: v.boolean(),
-  isOwner: v.boolean(),
-  hasAccepted: v.boolean(),
-});
-
-const ROOM_VIEW_SCHEMA = v.object({
-  code: v.string(),
-  size: v.picklist(ROOM_SIZES),
-  isPublic: v.boolean(),
-  state: v.picklist(["waiting", "running"]),
-  players: v.array(ROOM_PLAYER_VIEW_SCHEMA),
-  startQuestionEndsAt: v.nullable(v.number()),
-  serverTime: v.number(),
-});
 
 const OWN_EMAIL_SCHEMA = v.object({
   address: v.nullable(v.string()),

@@ -138,6 +138,8 @@ export class RemoteGameHost implements GameHost {
         this.latestServerTime = message.serverTime;
         this.emit({ type: "view", view: message.view, serverTime: message.serverTime });
         return;
+      case "room_view":
+        return;
       case "accepted":
         this.unanswered.delete(message.actionId);
         this.emit({ type: "accepted", actionId: message.actionId });

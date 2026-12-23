@@ -10,6 +10,7 @@ import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "./LAND_TYPES";
 import { LEARNINGS_SCHEMA } from "./LEARNINGS_SCHEMA";
 import { REJECTED_MESSAGE_SCHEMA } from "./REJECTED_MESSAGE_SCHEMA";
+import { ROOM_VIEW_SCHEMA } from "./ROOM_VIEW_SCHEMA";
 import { SEASONS } from "./SEASONS";
 import { SEATS } from "./SEATS";
 import type { ServerMessage } from "./ServerMessage";
@@ -75,6 +76,11 @@ export const SERVER_MESSAGE_SCHEMA: v.GenericSchema<unknown, ServerMessage> = v.
     protocolVersion: v.number(),
     serverTime: v.number(),
     view: PLAYER_VIEW_SCHEMA,
+  }),
+  v.object({
+    type: v.literal("room_view"),
+    protocolVersion: v.number(),
+    room: ROOM_VIEW_SCHEMA,
   }),
   v.object({
     type: v.literal("accepted"),

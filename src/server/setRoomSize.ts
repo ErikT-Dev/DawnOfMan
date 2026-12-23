@@ -3,6 +3,7 @@ import type { SetRoomSizeIntent } from "../shared/SetRoomSizeIntent";
 import type { SiteReply } from "../shared/SiteReply";
 import { findAccount } from "./findAccount";
 import { findOwnRoom } from "./findOwnRoom";
+import { refreshRoom } from "./refreshRoom";
 import { rejectedMessage } from "./rejectedMessage";
 import { siteViewMessage } from "./siteViewMessage";
 import { siteViewOf } from "./siteViewOf";
@@ -32,10 +33,11 @@ function sizeRejection(
 }
 
 export async function setRoomSize(
-  db: D1Database,
+  env: Env,
   account: StoredAccount,
   { code, size }: SetRoomSizeIntent,
 ): Promise<SiteReply> {
+  const db = env.DB;
   const room = await findOwnRoom(db, account, code);
   const rejection = sizeRejection(account, room, size);
   if (rejection !== null || room === null) {
@@ -43,6 +45,7 @@ export async function setRoomSize(
   }
   const changed = await db.prepare(CHANGE_SIZE).bind(room.id, account.id, size, Date.now()).run();
   if (changed.meta.changes > 0) {
+    await refreshRoom(env, room.id);
     return siteViewMessage(await siteViewOf(db, account));
   }
   const current = (await findAccount(db, account.id)) ?? { ...account, roomId: null };

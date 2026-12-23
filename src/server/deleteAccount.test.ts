@@ -78,8 +78,8 @@ describe("deleting an account", () => {
     await sendAs(token, "delete_account", { password });
     const before = await databaseRows();
 
-    const joined = await joinRoom(env.DB, account, code);
-    const created = await createRoom(env.DB, account, {
+    const joined = await joinRoom(env, account, code);
+    const created = await createRoom(env, account, {
       type: "create_room",
       protocolVersion: PROTOCOL_VERSION,
       isPublic: false,

@@ -7,6 +7,7 @@ import { MOST_UNFINISHED_MATCHES } from "./MOST_UNFINISHED_MATCHES";
 import { newRoomCode } from "./newRoomCode";
 import { PLACE_OF_ACCOUNT } from "./PLACE_OF_ACCOUNT";
 import { randomHex } from "./randomHex";
+import { refreshRoom } from "./refreshRoom";
 import { rejectedMessage } from "./rejectedMessage";
 import { siteViewMessage } from "./siteViewMessage";
 import { siteViewOf } from "./siteViewOf";
@@ -47,17 +48,19 @@ async function insertRoom(
 }
 
 export async function createRoom(
-  db: D1Database,
+  env: Env,
   account: StoredAccount,
   intent: CreateRoomIntent,
   attemptsLeft = CODE_ATTEMPTS,
 ): Promise<SiteReply> {
+  const db = env.DB;
   const rejection = await findBusyRejection(db, account);
   if (rejection !== null) {
     return rejectedMessage(null, rejection);
   }
   const roomId = await insertRoom(db, account, intent);
   if (roomId !== null) {
+    await refreshRoom(env, roomId);
     return siteViewMessage(await siteViewOf(db, { ...account, roomId }));
   }
   if (attemptsLeft <= 1) {
@@ -66,5 +69,5 @@ export async function createRoom(
   const current = await findAccount(db, account.id);
   return current === null
     ? rejectedMessage(null, "invalid_token")
-    : createRoom(db, current, intent, attemptsLeft - 1);
+    : createRoom(env, current, intent, attemptsLeft - 1);
 }

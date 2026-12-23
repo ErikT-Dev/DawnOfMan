@@ -6,13 +6,14 @@ import type { OpenTab } from "./OpenTab";
 import { openTabOf } from "./openTabOf";
 import { playersOnlineMessage } from "./playersOnlineMessage";
 import { tokenFromSocketProtocols } from "./tokenFromSocketProtocols";
+import { UpdateQueue } from "./UpdateQueue";
 
 const POLICY_VIOLATION_CODE = 1008;
 
 const TAB_OF_A_VISITOR: OpenTab = { token: null, player: null };
 
 export class PlayersOnline extends DurableObject<Env> {
-  private latestUpdate: Promise<void> = Promise.resolve();
+  private readonly updates = new UpdateQueue();
   private latestList: string | null = null;
 
   async refreshPlayers(accounts: ReadonlyArray<AccountId>): Promise<void> {
@@ -31,7 +32,7 @@ export class PlayersOnline extends DurableObject<Env> {
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(TAB_OF_A_VISITOR);
-    await this.afterEarlierUpdates(async () => {
+    await this.updates.afterEarlier(async () => {
       const player = await findOnlinePlayer(this.env.DB, token);
       server.serializeAttachment(player === null ? TAB_OF_A_VISITOR : { token, player });
       this.sendListTo(server);
@@ -54,7 +55,7 @@ export class PlayersOnline extends DurableObject<Env> {
   }
 
   private async refreshTabs(isConcerned: (account: AccountId) => boolean): Promise<void> {
-    await this.afterEarlierUpdates(async () => {
+    await this.updates.afterEarlier(async () => {
       for (const connection of this.openConnections(null)) {
         const { token, player } = openTabOf(connection);
         if (player !== null && isConcerned(player.account)) {
@@ -66,16 +67,6 @@ export class PlayersOnline extends DurableObject<Env> {
       }
       this.sendChangedList(null);
     });
-  }
-
-  private async afterEarlierUpdates(update: () => Promise<void>): Promise<void> {
-    const earlier = this.latestUpdate;
-    const updating = (async (): Promise<void> => {
-      await Promise.allSettled([earlier]);
-      await update();
-    })();
-    this.latestUpdate = updating;
-    await updating;
   }
 
   private openConnections(closing: WebSocket | null): ReadonlyArray<WebSocket> {

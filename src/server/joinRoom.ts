@@ -5,6 +5,7 @@ import { findJoinRejection } from "./findJoinRejection";
 import { findRoom } from "./findRoom";
 import { MOST_UNFINISHED_MATCHES } from "./MOST_UNFINISHED_MATCHES";
 import { PLACE_OF_ACCOUNT } from "./PLACE_OF_ACCOUNT";
+import { refreshRoom } from "./refreshRoom";
 import { rejectedMessage } from "./rejectedMessage";
 import { REJOIN_WAIT_MS } from "./REJOIN_WAIT_MS";
 import { siteViewMessage } from "./siteViewMessage";
@@ -36,17 +37,15 @@ async function addPlayer(db: D1Database, account: StoredAccount, roomId: string)
   return (added?.meta.changes ?? 0) > 0;
 }
 
-export async function joinRoom(
-  db: D1Database,
-  account: StoredAccount,
-  code: string,
-): Promise<SiteReply> {
+export async function joinRoom(env: Env, account: StoredAccount, code: string): Promise<SiteReply> {
+  const db = env.DB;
   const room = await findRoom(db, { code });
   const rejection = await findJoinRejection(db, account, room);
   if (rejection !== null || room === null) {
     return rejectedMessage(null, rejection ?? "room_not_found");
   }
   if (await addPlayer(db, account, room.id)) {
+    await refreshRoom(env, room.id);
     return siteViewMessage(await siteViewOf(db, { ...account, roomId: room.id }));
   }
   const current = await findAccount(db, account.id);

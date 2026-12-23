@@ -1,6 +1,7 @@
 import { exportReplay } from "./exportReplay";
 import { notFound } from "./notFound";
 import { playersOnlineStub } from "./playersOnlineStub";
+import { refreshWaitingRooms } from "./refreshWaitingRooms";
 import { restartRoom } from "./restartRoom";
 import { runDailyCleanup } from "./runDailyCleanup";
 import { serveSite } from "./serveSite";
@@ -22,5 +23,6 @@ export default {
   async scheduled(controller, env): Promise<void> {
     await runDailyCleanup(env.DB, Date.now());
     await playersOnlineStub(env).refreshEveryone();
+    await refreshWaitingRooms(env);
   },
 } satisfies ExportedHandler<Env>;
