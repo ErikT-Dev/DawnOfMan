@@ -1,0 +1,121 @@
+.settings {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-medium);
+  padding: 12px 0;
+  border-top: 1px solid var(--colour-divider);
+}
+
+.setting > :last-child {
+  flex: none;
+}
+
+.value {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-tiny);
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: var(--space-small);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-small);
+}
+
+.preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-large);
+}
+
+.colour {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-tiny);
+}
+
+.colour input {
+  box-sizing: border-box;
+  width: 96px;
+  height: var(--control-min-height);
+  padding: var(--space-tiny);
+  border: 1px solid var(--colour-button-border);
+  border-radius: var(--radius-control);
+  background: var(--colour-surface-sunken);
+  cursor: pointer;
+}
+
+.colour input:focus-visible {
+  outline: 2px solid var(--colour-heading);
+  outline-offset: 2px;
+}
+
+.pictures {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: var(--space-small);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pictures legend {
+  margin-bottom: var(--space-tiny);
+  padding: 0;
+}
+
+.picture {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-panel);
+  background: var(--colour-surface);
+  cursor: pointer;
+}
+
+.picture:hover {
+  background: var(--colour-button-hover);
+}
+
+.picture:has(input:checked) {
+  border-color: var(--colour-heading);
+}
+
+.picture:has(input:focus-visible) {
+  outline: 2px solid var(--colour-heading);
+  outline-offset: 2px;
+}
+
+.picture input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}

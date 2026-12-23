@@ -1,22 +1,23 @@
 import { accountNamed } from "./accountNamed.ts";
-import { chatTextsIn } from "./chatTextsIn.ts";
-import { keepAccount } from "./keepAccount.ts";
+import { forgetConnection } from "./forgetConnection.ts";
+import { SITE_TABS } from "./SITE_TABS.ts";
 import type { SiteContext } from "./SiteContext.ts";
-import { waitUntilClosedOnServer } from "./waitUntilClosedOnServer.ts";
 
-export async function disconnectAccount(context: SiteContext, name: string): Promise<void> {
+const TAB_OF_THE_MATCH = 1;
+
+export async function disconnectAccount(
+  context: SiteContext,
+  name: string,
+  tab: number,
+): Promise<void> {
   const account = accountNamed(context, name);
-  const { connection } = account;
-  if (connection === null) {
-    throw new Error(`${name} has no connection to close`);
+  const connection = tab === TAB_OF_THE_MATCH ? account.connection : null;
+  const wasSiteOpen = await SITE_TABS.close({ name, tab });
+  if (connection === null && !wasSiteOpen) {
+    throw new Error(`${name} has no connection to close in tab ${String(tab)}`);
   }
-  connection.close();
-  await waitUntilClosedOnServer(context, name, connection.code);
-  const received = connection.messages().slice(account.deliveredFrom);
-  keepAccount(context, {
-    ...account,
-    connection: null,
-    deliveredFrom: 0,
-    delivered: [...account.delivered, ...chatTextsIn(received)],
-  });
+  if (connection !== null) {
+    connection.close();
+    await forgetConnection(context, account, connection);
+  }
 }

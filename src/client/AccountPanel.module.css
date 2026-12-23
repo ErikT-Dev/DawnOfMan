@@ -1,0 +1,74 @@
+.panel:focus-visible {
+  outline: 2px solid var(--colour-heading);
+  outline-offset: 2px;
+}
+
+.back {
+  flex: none;
+}
+
+.notice {
+  margin: 0;
+  padding: var(--space-small) var(--space-medium);
+  border: 1px solid var(--colour-heading);
+  border-radius: var(--radius-control);
+  background: var(--colour-surface);
+  font-size: var(--font-size-lead);
+  line-height: 1.4;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-medium);
+}
+
+.showPassword {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-small);
+  min-height: 28px;
+  font-size: var(--font-size-emphasis);
+  cursor: pointer;
+}
+
+.showPassword input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--colour-button-primary);
+  color-scheme: dark;
+}
+
+.showPassword input:focus-visible {
+  outline: 2px solid var(--colour-heading);
+  outline-offset: 2px;
+}
+
+.address {
+  overflow-wrap: anywhere;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-small);
+  padding-top: var(--space-medium);
+  border-top: 1px solid var(--colour-divider);
+}
+
+@media (height < 800px) {
+  .panel {
+    gap: 12px;
+    padding: 20px var(--space-large);
+  }
+
+  .form {
+    gap: 12px;
+  }
+
+  .links {
+    padding-top: 12px;
+  }
+}

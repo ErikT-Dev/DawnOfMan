@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { AccountLinks } from "./AccountLinks";
 import { Lobby } from "./Lobby";
 import { GameScreen } from "./GameScreen";
 import type { GameScreenParts } from "./GameScreenParts";
@@ -15,7 +16,7 @@ type Props = {
 };
 
 export function SiteScreen({ store, state, gameParts, onReload }: Props): ReactElement {
-  const { view, token, isOpening, isSending } = state;
+  const { view, token, suggestedUsername, playersOnline, isOpening, isSending } = state;
   if (isOpening) {
     return <p className={styles["opening"]}>Opening Dawn of Man.</p>;
   }
@@ -24,8 +25,11 @@ export function SiteScreen({ store, state, gameParts, onReload }: Props): ReactE
       <GameScreen
         roomCode={view.room.code}
         token={token}
-        players={view.room.players}
+        isGuest={!view.isRegistered}
+        players={view.room.players.map(({ username }) => username)}
+        playerIcons={view.room.players.map(({ icon }) => icon)}
         parts={gameParts}
+        logins={store}
         onReload={onReload}
       />
     );
@@ -34,7 +38,7 @@ export function SiteScreen({ store, state, gameParts, onReload }: Props): ReactE
     return (
       <WaitingRoom
         room={view.room}
-        username={view.username}
+        accountLinks={<AccountLinks view={view} />}
         isSending={isSending}
         onAccept={() => void store.acceptStart()}
       />
@@ -42,7 +46,9 @@ export function SiteScreen({ store, state, gameParts, onReload }: Props): ReactE
   }
   return (
     <Lobby
-      username={view?.username ?? null}
+      view={view}
+      suggestedUsername={suggestedUsername ?? ""}
+      playersOnline={playersOnline}
       isSending={isSending}
       onCreateRoom={(username, size) => void store.createRoom(username, size)}
       onJoinRoom={(username, code) => void store.joinRoom(username, code)}

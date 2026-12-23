@@ -14,7 +14,13 @@ const OPEN_SITE = {
 const SITE_VIEW = {
   type: "site_view",
   protocolVersion: PROTOCOL_VERSION,
-  view: { username: "Ann", isRegistered: false, room: null },
+  view: {
+    username: "Ann",
+    icon: { picture: "owl", color: "#ffffff", background: "#1a1a1a" },
+    isRegistered: false,
+    email: null,
+    room: null,
+  },
 };
 
 async function failing(): ReturnType<SiteFetch> {

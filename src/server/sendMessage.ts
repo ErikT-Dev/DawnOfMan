@@ -1,9 +1,8 @@
 import type { ServerMessage } from "../shared/ServerMessage";
-
-const OPEN = 1;
+import { isOpen } from "./isOpen";
 
 export function sendMessage(connection: WebSocket, message: ServerMessage): void {
-  if (connection.readyState === OPEN) {
+  if (isOpen(connection)) {
     connection.send(JSON.stringify(message));
   }
 }

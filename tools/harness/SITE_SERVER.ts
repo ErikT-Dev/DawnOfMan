@@ -1,36 +1,60 @@
 import { mkdirSync } from "node:fs";
 import { createTestHarness, type TestHarness } from "wrangler";
-import { queryRows } from "./queryRows.ts";
+import type { StandInEmail } from "../stand-ins/StandInEmail.ts";
+import type { StandInServices } from "../stand-ins/StandInServices.ts";
+import { startStandInServices } from "../stand-ins/startStandInServices.ts";
+import { queryRowsTogether } from "./queryRowsTogether.ts";
+import { SITE_TABS } from "./SITE_TABS.ts";
+import { siteTableNames } from "./siteTableNames.ts";
 
 const SITE_SECRET = "site-secret-of-the-site-driver";
 
-let running: TestHarness | null = null;
+type Running = { readonly server: TestHarness; readonly standIns: StandInServices };
+
+let running: Running | null = null;
 
 async function startedServer(): Promise<TestHarness> {
   if (running !== null) {
-    return running;
+    return running.server;
   }
   mkdirSync("dist/client", { recursive: true });
+  const standIns = await startStandInServices();
   const server = createTestHarness({
-    workers: [{ configPath: "./wrangler.jsonc", secrets: { SITE_SECRET } }],
+    workers: [
+      {
+        configPath: "./wrangler.jsonc",
+        vars: standIns.settings,
+        secrets: { SITE_SECRET },
+      },
+    ],
   });
   await server.listen();
   await server.getWorker().applyD1Migrations("DB");
-  running = server;
+  running = { server, standIns };
   return server;
 }
 
 async function startFresh(): Promise<TestHarness> {
   const server = await startedServer();
-  await queryRows(server, "DELETE FROM rooms");
-  await queryRows(server, "DELETE FROM accounts");
+  await SITE_TABS.closeAll();
+  const tables = await siteTableNames(server);
+  await queryRowsTogether(
+    server,
+    tables.map((table) => ({ query: `DELETE FROM ${table}`, values: [] })),
+  );
+  takeEmails();
   return server;
 }
 
-async function close(): Promise<void> {
-  const server = running;
-  running = null;
-  await server?.close();
+function takeEmails(): ReadonlyArray<StandInEmail> {
+  return running?.standIns.takeEmails() ?? [];
 }
 
-export const SITE_SERVER = { startFresh, close };
+async function close(): Promise<void> {
+  const stopping = running;
+  running = null;
+  await stopping?.server.close();
+  await stopping?.standIns.close();
+}
+
+export const SITE_SERVER = { startFresh, takeEmails, close };

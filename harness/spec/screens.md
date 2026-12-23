@@ -91,8 +91,9 @@ disagree, this file wins.
 - **UI2.9** Every resource has its own icon, drawn on the board game's motifs, in its own colour.
   The event spots carry rock-art icons: crossed bones (Inhospitable), footprints (Easy going) and
   an aurochs (Plenty).
-- **UI2.10** The game menu holds the rules, the vote to close the match (SV1) and leaving the
-  match (SV4). The room chat opens from the game screen.
+- **UI2.10** The game menu holds the rules, signing up for a guest user (AC1.3), the account
+  settings, the vote to close the match (SV1) and leaving the match (SV4). The room chat opens from
+  the game screen.
 
 ## 3. Other screens
 

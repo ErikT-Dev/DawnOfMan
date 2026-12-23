@@ -14,7 +14,10 @@
     "tools/harness-check/",
     "tools/simulator/",
     "tools/rulebook/",
+    "tools/stand-ins/",
     "e2e/SCALED_CLOCK_SERVER.ts",
+    "e2e/STAND_IN_SERVER.ts",
+    "e2e/STAND_IN_VARS.ts",
     "vitest.harness.config.ts"
   ],
   "generatedPaths": [".wrangler/", "worker-configuration.d.ts", "harness/screens/"],

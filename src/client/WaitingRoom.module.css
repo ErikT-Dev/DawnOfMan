@@ -1,3 +1,8 @@
+.links {
+  display: flex;
+  gap: var(--space-small);
+}
+
 .code {
   display: flex;
   flex-direction: column;
@@ -33,7 +38,6 @@
   border: 1px solid var(--colour-divider);
   border-radius: var(--radius-control);
   background: var(--colour-surface);
-  color: var(--colour-icon);
   font-size: var(--font-size-lead);
 }
 

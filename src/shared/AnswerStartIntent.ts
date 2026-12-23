@@ -1,6 +1,6 @@
-import type { MessageEnvelope } from "./MessageEnvelope";
+import type { SiteEnvelope } from "./SiteEnvelope";
 
-export type AnswerStartIntent = MessageEnvelope & {
+export type AnswerStartIntent = SiteEnvelope & {
   readonly type: "answer_start";
   readonly answer: "yes" | "no";
 };

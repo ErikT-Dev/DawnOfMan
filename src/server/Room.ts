@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import type { ActionId } from "../shared/ActionId";
+import { LOGGED_OUT_CODE } from "../shared/LOGGED_OUT_CODE";
 import { parseClientMessage } from "../shared/parseClientMessage";
 import type { SessionToken } from "../shared/SessionToken";
 import type { AccountId } from "./AccountId";
@@ -13,6 +14,7 @@ import { connectionAttachmentFrom } from "./connectionAttachmentFrom";
 import { findLoggedAction } from "./findLoggedAction";
 import { freeClosedRoom } from "./freeClosedRoom";
 import { handleRoomMessage } from "./handleRoomMessage";
+import { isOpen } from "./isOpen";
 import { makeDueTimeOuts } from "./makeDueTimeOuts";
 import { noticeAwaySeats } from "./noticeAwaySeats";
 import { readMatchReplay } from "./readMatchReplay";
@@ -30,9 +32,11 @@ import { saveAcceptedAction } from "./saveAcceptedAction";
 import { saveNewMatch } from "./saveNewMatch";
 import { sendMessage } from "./sendMessage";
 import { startRoomMatch } from "./startRoomMatch";
+import { TIME_OUTS_PER_ALARM_RUN } from "./TIME_OUTS_PER_ALARM_RUN";
 import { viewMessageFor } from "./viewMessageFor";
 
 const ROOM_CLOSED_CODE = 4000;
+const CATCH_UP_PAUSE_MS = 5000;
 
 function memoryFromStorage(sql: SqlStorage): RoomMemory {
   const { state, actionCount } = readMatchRow(sql);
@@ -98,7 +102,15 @@ export class Room extends DurableObject<Env> {
     const players = this.memory?.room.players ?? [];
     return players
       .map(({ account }) => account)
-      .filter((account) => this.ctx.getWebSockets(account).length > 0);
+      .filter((account) => this.ctx.getWebSockets(account).some(isOpen));
+  }
+
+  endLogin(account: AccountId, token: SessionToken): void {
+    this.closeConnections(account, (connection) => attachmentOf(connection).token === token);
+  }
+
+  endEveryLogin(account: AccountId): void {
+    this.closeConnections(account, () => true);
   }
 
   override fetch(request: Request): Response {
@@ -106,6 +118,7 @@ export class Room extends DurableObject<Env> {
     if (request.headers.get("Upgrade") !== "websocket" || attachment === null) {
       return new Response("Expected a room connection", { status: 400 });
     }
+    this.makeEveryDueTimeOut(Date.now());
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server, [attachment.account]);
     server.serializeAttachment(attachment);
@@ -131,14 +144,22 @@ export class Room extends DurableObject<Env> {
     if (this.memory === null) {
       return;
     }
-    this.makeDueTimeOuts(Date.now());
-    await this.moveAlarmToNextDeadline();
+    const now = Date.now();
+    if (this.connectedAccounts().length > 0) {
+      this.makeEveryDueTimeOut(now);
+    } else {
+      this.makeSomeDueTimeOuts(now);
+    }
+    await this.moveAlarmToNextDeadline(now + CATCH_UP_PAUSE_MS);
   }
 
   override async webSocketMessage(
     connection: WebSocket,
     message: string | ArrayBuffer,
   ): Promise<void> {
+    if (!isOpen(connection)) {
+      return;
+    }
     const raw = typeof message === "string" ? message : "";
     const attachment = attachmentOf(connection);
     if (this.memory === null) {
@@ -146,7 +167,7 @@ export class Room extends DurableObject<Env> {
       return;
     }
     const receivedAt = Date.now();
-    this.makeDueTimeOuts(receivedAt);
+    this.makeEveryDueTimeOut(receivedAt);
     const room = this.withEarlierResultOf(this.memory.room, raw, attachment);
     const outcome = handleRoomMessage(
       room,
@@ -160,13 +181,22 @@ export class Room extends DurableObject<Env> {
     await this.moveAlarmToNextDeadline();
   }
 
+  private closeConnections(account: AccountId, isEnding: (connection: WebSocket) => boolean): void {
+    for (const connection of this.ctx.getWebSockets(account).filter(isEnding)) {
+      connection.close(LOGGED_OUT_CODE, "logged_out");
+    }
+    this.noticeAwaySeats(null);
+  }
+
   private awaySeatsOf(
     players: ReadonlyArray<RoomPlayer>,
     closing: WebSocket | null,
   ): ReadonlyArray<Seat> {
     return players
       .filter(({ account }) =>
-        this.ctx.getWebSockets(account).every((connection) => connection === closing),
+        this.ctx
+          .getWebSockets(account)
+          .every((connection) => connection === closing || !isOpen(connection)),
       )
       .map(({ seat }) => seat);
   }
@@ -198,16 +228,24 @@ export class Room extends DurableObject<Env> {
     );
   }
 
-  private makeDueTimeOuts(now: number): void {
-    for (const timeOut of this.memory === null ? [] : makeDueTimeOuts(this.memory.room, now)) {
+  private makeEveryDueTimeOut(now: number): void {
+    while (this.makeSomeDueTimeOuts(now) === TIME_OUTS_PER_ALARM_RUN);
+  }
+
+  private makeSomeDueTimeOuts(now: number): number {
+    const room = this.memory?.room;
+    const timeOuts = room === undefined ? [] : makeDueTimeOuts(room, now, TIME_OUTS_PER_ALARM_RUN);
+    for (const timeOut of timeOuts) {
       this.keep(timeOut);
       this.sendViews(timeOut.room, timeOut.views);
     }
+    return timeOuts.length;
   }
 
-  private async moveAlarmToNextDeadline(): Promise<void> {
-    const deadline =
-      this.memory === null ? null : (clockViewOf(this.memory.room.state)?.deadline ?? null);
+  private async moveAlarmToNextDeadline(whenOverdue = 0): Promise<void> {
+    const clock = this.memory === null ? null : clockViewOf(this.memory.room.state);
+    const isOverdue = clock !== null && clock.deadline <= Date.now();
+    const deadline = isOverdue ? Math.max(clock.deadline, whenOverdue) : (clock?.deadline ?? null);
     const alarm = await this.ctx.storage.getAlarm();
     if (alarm === deadline) {
       return;
@@ -269,7 +307,7 @@ export class Room extends DurableObject<Env> {
     }
     const roomId = this.ctx.id.name;
     if (roomId !== undefined) {
-      await freeClosedRoom(this.env.DB, roomId);
+      await freeClosedRoom(this.env, roomId);
     }
   }
 }

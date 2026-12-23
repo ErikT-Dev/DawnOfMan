@@ -9,6 +9,7 @@ export function createHarnessSetup(): HarnessSetup {
     drivers: [GAME_DRIVER, SITE_DRIVER],
     budgetLimits: readBudgetLimits(),
     budgetsCheckedElsewhere: {
+      "emails-per-day": "the server tests of the daily cap in npm run test (src/server/reserveEmail.test.ts)",
       "check-time": "the check's own timer in npm run check (tools/check/checkTool.ts)",
       "initial-download": "size-limit in npm run check (.size-limit.js)",
       "game-screen-code": "size-limit in npm run check (.size-limit.js)",

@@ -12,6 +12,7 @@ messages, and test rooms with bots.
 
 - `rooms.md`: RM1.1–RM1.12 (finishing RM1.1, RM1.2, RM1.5, RM1.6 and RM1.9 from 02), RM2.1–RM2.2,
   RM3.1–RM3.2, RM4.1–RM4.3, RM5.1–RM5.7, RM6.1–RM6.2, RM8.6, RM10.1.
+- `accounts.md`: AC1.7, AC1.13 and AC1.15, changed by the owner's two decisions (item 8).
 
 ## Builds
 
@@ -34,6 +35,13 @@ messages, and test rooms with bots.
    with public rooms and joining by code, the waiting room with its start question, the chat on
    the waiting room and on the game screen, opened from the game menu (UI2.10), and the
    end-of-match screen with the rematch.
+8. Two changes to the accounts of phase 11, decided by the owner on 2026-12-23 (review findings R8
+   and R9 there). Each is written into the spec first, with its scenarios carrying phase 12:
+   - Asking for a password reset gets the same answer for every address, so it does not tell
+     whether the address belongs to an account or is confirmed (AC1.7; today it refuses with
+     `email_not_confirmed`). The answer's time must not tell either.
+   - A wrong password when deleting an account counts as a failed login on that account, so the
+     human check of AC1.13 applies there too (AC1.13, AC1.15).
 
 ## Required scenarios
 

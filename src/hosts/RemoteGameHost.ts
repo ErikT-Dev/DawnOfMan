@@ -5,17 +5,17 @@ import type { GameHost } from "../shared/GameHost";
 import type { GameHostEvent } from "../shared/GameHostEvent";
 import type { GameHostListener } from "../shared/GameHostListener";
 import type { GameIntent } from "../shared/GameIntent";
+import { LOGGED_OUT_CODE } from "../shared/LOGGED_OUT_CODE";
 import { parseServerMessage } from "../shared/parseServerMessage";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { PlayerView } from "../shared/PlayerView";
 import type { ResyncMessage } from "../shared/ResyncMessage";
 import { ROOM_SOCKET_PROTOCOL } from "../shared/ROOM_SOCKET_PROTOCOL";
 import type { ServerMessage } from "../shared/ServerMessage";
+import { ATTEMPTS_BEFORE_LOGIN_IN_DOUBT } from "./ATTEMPTS_BEFORE_LOGIN_IN_DOUBT";
+import type { ConnectionLoss } from "./ConnectionLoss";
 import type { RemoteGameHostOptions } from "./RemoteGameHostOptions";
-import { RETRY_DELAYS_MS } from "./RETRY_DELAYS_MS";
-import type { RoomSocket } from "./RoomSocket";
-
-const LONGEST_RETRY_DELAY_MS = 30_000;
+import { ReconnectingSocket } from "./ReconnectingSocket";
 
 function isFromAnotherVersion(message: ServerMessage): boolean {
   return (
@@ -26,17 +26,34 @@ function isFromAnotherVersion(message: ServerMessage): boolean {
 
 export class RemoteGameHost implements GameHost {
   private readonly options: RemoteGameHostOptions;
+  private readonly socket: ReconnectingSocket;
   private readonly listeners = new Set<GameHostListener>();
   private readonly unanswered = new Map<ActionId, string>();
-  private socket: RoomSocket | null = null;
   private status: ConnectionStatus = "connecting";
   private latestView: PlayerView | null = null;
   private latestServerTime = 0;
-  private failedAttempts = 0;
 
   constructor(options: RemoteGameHostOptions) {
     this.options = options;
-    this.open();
+    this.socket = new ReconnectingSocket(
+      {
+        url: options.roomUrl,
+        protocols: [ROOM_SOCKET_PROTOCOL, options.token],
+        openSocket: options.openSocket,
+        scheduleRetry: options.scheduleRetry,
+      },
+      {
+        onOpen: () => {
+          this.whenOpened();
+        },
+        onMessage: (text) => {
+          this.whenMessageArrives(text);
+        },
+        onClose: (loss) => {
+          this.whenConnectionLost(loss);
+        },
+      },
+    );
   }
 
   sendIntent(intent: GameIntent): ActionId {
@@ -51,7 +68,7 @@ export class RemoteGameHost implements GameHost {
     const text = JSON.stringify(message);
     this.unanswered.set(actionId, text);
     if (this.status === "connected") {
-      this.socket?.send(text);
+      this.socket.send(text);
     }
     return actionId;
   }
@@ -65,7 +82,7 @@ export class RemoteGameHost implements GameHost {
       protocolVersion: PROTOCOL_VERSION,
       token: this.options.token,
     };
-    this.socket?.send(JSON.stringify(message));
+    this.socket.send(JSON.stringify(message));
   }
 
   subscribe(listener: GameHostListener): () => void {
@@ -83,39 +100,27 @@ export class RemoteGameHost implements GameHost {
     this.stop("closed");
   }
 
-  private open(): void {
-    const opening = this.options.openSocket(
-      this.options.roomUrl,
-      [ROOM_SOCKET_PROTOCOL, this.options.token],
-      {
-        onOpen: () => {
-          this.whenOpened(opening);
-        },
-        onMessage: (text) => {
-          this.whenMessageArrives(opening, text);
-        },
-        onClose: () => {
-          this.whenClosed(opening);
-        },
-      },
-    );
-    this.socket = opening;
-  }
-
-  private whenOpened(opened: RoomSocket): void {
-    if (opened !== this.socket) {
-      return;
-    }
-    this.failedAttempts = 0;
+  private whenOpened(): void {
     this.setStatus("connected");
     for (const text of this.unanswered.values()) {
-      opened.send(text);
+      this.socket.send(text);
     }
   }
 
-  private whenMessageArrives(receiver: RoomSocket, text: string): void {
+  private whenConnectionLost({ code, failedAttempts }: ConnectionLoss): void {
+    if (code === LOGGED_OUT_CODE) {
+      this.stop("logged_out");
+      return;
+    }
+    this.setStatus("reconnecting");
+    if (failedAttempts >= ATTEMPTS_BEFORE_LOGIN_IN_DOUBT) {
+      this.emit({ type: "login_in_doubt" });
+    }
+  }
+
+  private whenMessageArrives(text: string): void {
     const parsed = parseServerMessage(text);
-    if (receiver !== this.socket || !parsed.ok) {
+    if (!parsed.ok) {
       return;
     }
     const message = parsed.value;
@@ -153,26 +158,9 @@ export class RemoteGameHost implements GameHost {
     }
   }
 
-  private whenClosed(closed: RoomSocket): void {
-    if (closed !== this.socket) {
-      return;
-    }
-    this.socket = null;
-    this.setStatus("reconnecting");
-    const delay = RETRY_DELAYS_MS[this.failedAttempts] ?? LONGEST_RETRY_DELAY_MS;
-    this.failedAttempts += 1;
-    this.options.scheduleRetry(() => {
-      if (this.status === "reconnecting") {
-        this.open();
-      }
-    }, delay);
-  }
-
   private stop(status: ConnectionStatus): void {
-    const socket = this.socket;
-    this.socket = null;
     this.setStatus(status);
-    socket?.close();
+    this.socket.close();
   }
 
   private setStatus(status: ConnectionStatus): void {

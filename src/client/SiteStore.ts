@@ -1,33 +1,41 @@
-import type { SiteFailure } from "../hosts/SiteFailure";
 import type { SitePost } from "../hosts/SitePost";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
-import type { Result } from "../shared/Result";
 import type { RoomSize } from "../shared/RoomSize";
 import type { SessionToken } from "../shared/SessionToken";
 import type { SiteIntent } from "../shared/SiteIntent";
-import type { SiteReply } from "../shared/SiteReply";
 import type { SessionTokenStore } from "./SessionTokenStore";
+import type { SiteAnswer } from "./SiteAnswer";
 import type { SiteStoreOptions } from "./SiteStoreOptions";
 import type { SiteStoreState } from "./SiteStoreState";
 
-type SiteAnswer = Result<SiteReply, SiteFailure>;
+type FollowedList = {
+  readonly token: SessionToken | null;
+  readonly stop: () => void;
+};
 
-type IntentForToken = (token: SessionToken) => SiteIntent;
+type IntentForToken = (token: SessionToken) => SiteIntent | Promise<SiteIntent | null>;
 
 export class SiteStore {
   private readonly post: SitePost;
   private readonly tokens: SessionTokenStore;
+  private readonly askHumanCheck: SiteStoreOptions["askHumanCheck"];
+  private readonly followPlayersOnline: SiteStoreOptions["followPlayersOnline"];
   private readonly listeners = new Set<() => void>();
   private state: SiteStoreState;
+  private followedList: FollowedList | null = null;
   private actionsStarted = 0;
 
-  constructor({ post, tokens }: SiteStoreOptions) {
+  constructor({ post, tokens, askHumanCheck, followPlayersOnline }: SiteStoreOptions) {
     this.post = post;
     this.tokens = tokens;
+    this.askHumanCheck = askHumanCheck;
+    this.followPlayersOnline = followPlayersOnline;
     const token = tokens.read();
     this.state = {
       token,
       view: null,
+      suggestedUsername: null,
+      playersOnline: null,
       isOpening: token !== null,
       isSending: false,
       rejection: null,
@@ -45,27 +53,41 @@ export class SiteStore {
   };
 
   async refresh(): Promise<void> {
-    const { token, failure, isSending } = this.state;
-    if (token === null || failure === "outdated" || isSending) {
-      this.update({ isOpening: false });
-      return;
-    }
-    const actionsBefore = this.actionsStarted;
-    const answer = await this.post({ type: "open_site", protocolVersion: PROTOCOL_VERSION, token });
-    if (this.actionsStarted === actionsBefore) {
-      this.applyAnswer(answer, { isQuiet: true });
+    if (this.state.token !== null) {
+      await this.openSite();
     }
     this.update({ isOpening: false });
+    await this.askForUsername();
   }
 
+  readonly endLogin = async (token: SessionToken): Promise<void> => {
+    if (this.state.token === token) {
+      this.forgetLogin();
+      await this.askForUsername();
+    }
+  };
+
+  readonly checkLogin = async (token: SessionToken): Promise<void> => {
+    if (this.state.token === token) {
+      await this.openSite({ isUnreachableShown: false });
+      await this.askForUsername();
+    }
+  };
+
   async createRoom(username: string, size: RoomSize): Promise<void> {
-    await this.runAction(username, (token) => ({
-      type: "create_room",
-      protocolVersion: PROTOCOL_VERSION,
-      token,
-      isPublic: false,
-      size,
-    }));
+    await this.runAction(username, async (token) => {
+      const humanCheck = await this.passHumanCheck();
+      return humanCheck === null
+        ? null
+        : {
+            type: "create_room",
+            protocolVersion: PROTOCOL_VERSION,
+            token,
+            isPublic: false,
+            size,
+            humanCheck,
+          };
+    });
   }
 
   async joinRoom(username: string, code: string): Promise<void> {
@@ -86,27 +108,81 @@ export class SiteStore {
     }));
   }
 
-  private async runAction(username: string | null, intentFor: IntentForToken): Promise<void> {
+  async runStep(ask: (post: SitePost) => Promise<SiteAnswer | null>): Promise<boolean> {
     if (this.state.isSending || this.state.failure === "outdated") {
-      return;
+      return false;
     }
     this.actionsStarted += 1;
     this.update({ isSending: true, rejection: null });
-    const token = this.state.token ?? (await this.makeGuest(username));
-    if (token !== null) {
-      this.applyAnswer(await this.post(intentFor(token)), { isQuiet: false });
+    const wasLoggedInBefore = this.state.token !== null;
+    const answer = await ask(this.post);
+    const wasLoggedIn = wasLoggedInBefore || this.state.token !== null;
+    if (answer !== null) {
+      this.applyAnswer(answer, { isQuiet: false });
     }
     this.update({ isSending: false });
+    if (wasLoggedIn) {
+      await this.askForUsername();
+    }
+    return answer?.ok === true && answer.value.type !== "rejected";
+  }
+
+  async passHumanCheck(): Promise<string | null> {
+    const answer = await this.askHumanCheck();
+    if (answer.kind === "failed") {
+      this.update({ failure: null, rejection: "human_check_failed" });
+    }
+    return answer.kind === "passed" ? answer.token : null;
+  }
+
+  clearRejection(): void {
+    if (this.state.rejection !== null) {
+      this.update({ rejection: null });
+    }
+  }
+
+  private async runAction(username: string | null, intentFor: IntentForToken): Promise<void> {
+    await this.runStep(async (post) => {
+      const token = this.state.token ?? (await this.makeGuest(username));
+      const intent = token === null ? null : await intentFor(token);
+      return intent === null ? null : post(intent);
+    });
+  }
+
+  private async askForUsername(): Promise<void> {
+    if (this.state.token === null && this.state.suggestedUsername === null) {
+      await this.openSite();
+    }
+  }
+
+  private async openSite({ isUnreachableShown } = { isUnreachableShown: true }): Promise<void> {
+    const { token, failure, isSending } = this.state;
+    if (failure === "outdated" || isSending) {
+      return;
+    }
+    const actionsBefore = this.actionsStarted;
+    const answer = await this.post({
+      type: "open_site",
+      protocolVersion: PROTOCOL_VERSION,
+      ...(token === null ? {} : { token }),
+    });
+    const isOvertaken = this.actionsStarted !== actionsBefore || this.state.token !== token;
+    const isHidden = !isUnreachableShown && !answer.ok && answer.error === "unreachable";
+    if (!isOvertaken && !isHidden) {
+      this.applyAnswer(answer, { isQuiet: true });
+    }
   }
 
   private async makeGuest(username: string | null): Promise<SessionToken | null> {
-    if (username === null) {
+    const humanCheck = username === null ? null : await this.passHumanCheck();
+    if (username === null || humanCheck === null) {
       return null;
     }
     const answer = await this.post({
       type: "make_guest",
       protocolVersion: PROTOCOL_VERSION,
       username,
+      humanCheck,
     });
     this.applyAnswer(answer, { isQuiet: false });
     return this.state.token;
@@ -120,16 +196,27 @@ export class SiteStore {
     const reply = answer.value;
     switch (reply.type) {
       case "guest_made":
+      case "logged_in":
         this.tokens.save(reply.token);
         this.update({ token: reply.token, view: reply.view, failure: null });
         return;
       case "site_view":
         this.update({ view: reply.view, failure: null });
         return;
+      case "visitor_view":
+        this.update({ suggestedUsername: reply.suggestedUsername, failure: null });
+        return;
+      case "logged_out":
+        this.forgetLogin();
+        this.update({ failure: null });
+        return;
+      case "email_confirmed":
+      case "reset_requested":
+        this.update({ failure: null });
+        return;
       case "rejected":
-        if (reply.reason === "invalid_token") {
-          this.tokens.forget();
-          this.update({ token: null, view: null });
+        if (reply.reason === "invalid_token" || reply.reason === "not_logged_in") {
+          this.forgetLogin();
         }
         this.update({ failure: null, ...(isQuiet ? {} : { rejection: reply.reason }) });
         return;
@@ -140,8 +227,28 @@ export class SiteStore {
     }
   }
 
+  private forgetLogin(): void {
+    if (this.tokens.read() === this.state.token) {
+      this.tokens.forget();
+    }
+    this.update({ token: null, view: null, suggestedUsername: null });
+  }
+
+  private followListAsCurrentPlayer(): void {
+    const { token, isOpening } = this.state;
+    if (isOpening || (this.followedList !== null && this.followedList.token === token)) {
+      return;
+    }
+    this.followedList?.stop();
+    const stop = this.followPlayersOnline(token, (playersOnline) => {
+      this.update({ playersOnline });
+    });
+    this.followedList = { token, stop };
+  }
+
   private update(change: Partial<SiteStoreState>): void {
     this.state = { ...this.state, ...change };
+    this.followListAsCurrentPlayer();
     for (const listener of [...this.listeners]) {
       listener();
     }

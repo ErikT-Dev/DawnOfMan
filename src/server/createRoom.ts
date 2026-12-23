@@ -2,6 +2,7 @@ import type { CreateRoomIntent } from "../shared/CreateRoomIntent";
 import type { SiteReply } from "../shared/SiteReply";
 import { findAccount } from "./findAccount";
 import { newRoomCode } from "./newRoomCode";
+import { PLACE_OF_ACCOUNT } from "./PLACE_OF_ACCOUNT";
 import { randomHex } from "./randomHex";
 import { rejectedMessage } from "./rejectedMessage";
 import { siteViewMessage } from "./siteViewMessage";
@@ -12,8 +13,8 @@ const ROOM_ID_BYTES = 16;
 const CODE_ATTEMPTS = 5;
 
 const INSERT_ROOM = `INSERT INTO rooms (id, code, size, public, state, players, accepted, created_at)
-SELECT ?1, ?2, ?3, ?4, 'waiting', json_array(json_object('account', ?5, 'username', ?6)), '[]', ?7
-WHERE (SELECT room_id FROM accounts WHERE id = ?5) IS NULL
+SELECT ?1, ?2, ?3, ?4, 'waiting', json_array(${PLACE_OF_ACCOUNT}), '[]', ?6
+FROM accounts WHERE id = ?5 AND room_id IS NULL
 ON CONFLICT DO NOTHING`;
 
 const SEAT_CREATOR = `UPDATE accounts SET room_id = ?1
@@ -28,15 +29,7 @@ async function insertRoom(
   const [inserted] = await db.batch([
     db
       .prepare(INSERT_ROOM)
-      .bind(
-        roomId,
-        newRoomCode(),
-        intent.size,
-        intent.isPublic ? 1 : 0,
-        account.id,
-        account.username,
-        Date.now(),
-      ),
+      .bind(roomId, newRoomCode(), intent.size, intent.isPublic ? 1 : 0, account.id, Date.now()),
     db.prepare(SEAT_CREATOR).bind(roomId, account.id),
   ]);
   return (inserted?.meta.changes ?? 0) > 0 ? roomId : null;
@@ -58,7 +51,7 @@ export async function createRoom(
   if (attemptsLeft <= 1) {
     throw new Error("no free room code was found");
   }
-  const current = await findAccount(db, { id: account.id });
+  const current = await findAccount(db, account.id);
   return current === null
     ? rejectedMessage(null, "invalid_token")
     : createRoom(db, current, intent, attemptsLeft - 1);

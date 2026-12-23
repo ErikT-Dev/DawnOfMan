@@ -22,6 +22,16 @@ test("shows the game name as its heading at a desktop size", async ({ page }, te
   await page.screenshot({ path: testInfo.snapshotPath("first-page.png") });
 });
 
+test("fills in a username that a new player can use as it is", async ({ page }) => {
+  await page.goto("/");
+  const field = page.getByRole("textbox", { name: "Username" });
+  await expect(field).toHaveValue(/^[A-Z][a-z]+ [A-Z][a-z]+ [A-Z][a-z]+$/u);
+  const username = await field.inputValue();
+  await page.getByRole("button", { name: "Create room" }).click();
+  await expect(page.getByRole("heading", { name: "Waiting room" })).toBeVisible();
+  await expect(page.getByText(`${username} (you)`)).toBeVisible();
+});
+
 test("links the tab icon as an SVG with a PNG fallback that both load", async ({ page }) => {
   await page.goto("/");
   const icons = page.locator('head link[rel="icon"]');

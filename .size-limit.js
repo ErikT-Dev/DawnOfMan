@@ -28,7 +28,7 @@ function pathsOf(files) {
   return [...files].map((file) => `dist/client/${file}`);
 }
 
-const entry = Object.keys(manifest).find((key) => manifest[key].isEntry);
+const entry = "index.html";
 
 export default [
   {

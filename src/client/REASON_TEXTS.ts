@@ -2,13 +2,32 @@ import type { ReasonCode } from "../shared/ReasonCode";
 
 export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   wrong_protocol_version: "Dawn of Man has been updated. Reload the page.",
-  invalid_token: "Your guest account was not found. Choose a username to play.",
+  invalid_token: "You are no longer logged in. Log in, or choose a username to play.",
+  not_logged_in: "You are not logged in. Choose a username to play.",
   stale_state: "The game had moved on. It now shows the latest state.",
   malformed_message: "The server could not read that request.",
   unknown_action: "The server does not know that request.",
+  human_check_failed: "The check that you are a person did not pass. Try again.",
   username_invalid:
     "A username is 3 to 20 letters, digits, spaces, hyphens or underscores, with no space at either end and no two spaces in a row.",
   username_taken: "That username is taken. Choose another one.",
+  username_change_too_soon:
+    "You can change your username at most 4 times in 7 days. Try again later.",
+  unknown_icon: "That picture is not one of the player icons.",
+  icon_colors_too_alike: "Those two colours are too alike. Choose colours that differ more.",
+  icon_change_too_soon: "You can change your icon at most 10 times in 24 hours. Try again later.",
+  email_invalid: "That is not a valid email address.",
+  password_invalid: "A password is 8 to 64 characters.",
+  login_failed: "The login failed. Check your username or email address and your password.",
+  already_registered: "You have already signed up.",
+  not_registered: "Only a registered user can do that. Sign up first.",
+  email_limit_reached:
+    "At most 3 emails a day are sent for an account and to an address. Try again after 00:00 UTC.",
+  email_not_sent: "The email could not be sent. Try again later.",
+  email_not_confirmed: "No account has confirmed that email address.",
+  site_daily_cap: "Daily limit reached, try again after 00:00 UTC.",
+  link_expired: "That link has expired or was already used.",
+  password_wrong: "That is not the password of this account.",
   room_not_found: "No room has that code.",
   room_full: "That room is full.",
   room_not_waiting: "That room is not waiting for players.",

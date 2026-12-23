@@ -32,18 +32,20 @@ export default defineConfig({
       },
       {
         plugins: [
-          cloudflareTest({
+          cloudflareTest(({ inject }) => ({
             wrangler: { configPath: "./wrangler.jsonc" },
             miniflare: {
               bindings: {
+                ...inject("standInSettings"),
                 SITE_SECRET: "site-secret-of-the-server-tests",
                 TEST_MIGRATIONS: migrations,
               },
             },
-          }),
+          })),
         ],
         test: {
           name: "server",
+          globalSetup: ["tools/stand-ins/provideStandInServices.ts"],
           include: ["src/server/**/*.test.ts"],
           setupFiles: ["src/server/testing/applyMigrations.ts"],
         },

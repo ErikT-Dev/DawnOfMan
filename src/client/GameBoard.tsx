@@ -1,4 +1,5 @@
 import { Suspense, type ReactElement } from "react";
+import type { PlayerIcon } from "../shared/PlayerIcon";
 import type { PlayerView } from "../shared/PlayerView";
 import { BottomBar } from "./BottomBar";
 import { EndOfMatchNotice } from "./EndOfMatchNotice";
@@ -22,7 +23,9 @@ type Props = {
   readonly store: GameStore;
   readonly view: PlayerView;
   readonly state: GameStoreState;
+  readonly isGuest: boolean;
   readonly players: ReadonlyArray<string>;
+  readonly playerIcons: ReadonlyArray<PlayerIcon>;
   readonly parts: GameScreenParts;
 };
 
@@ -31,7 +34,8 @@ function shownHex(view: PlayerView, choices: GameChoices): GameChoices["selected
   return isChoosing || choices.scoutPlan !== null ? null : choices.selected;
 }
 
-export function GameBoard({ store, view, state, players, parts }: Props): ReactElement {
+export function GameBoard(props: Props): ReactElement {
+  const { store, view, state, isGuest, players, playerIcons, parts } = props;
   const choices = useGameChoices(store, view);
   const { shownSeat, showTribe } = useShownTribe(view);
   const { openWindow, toggleWindow, closeWindow } = useGameWindow();
@@ -49,7 +53,12 @@ export function GameBoard({ store, view, state, players, parts }: Props): ReactE
       <div className={styles["hud"]} style={{ zoom: scale }}>
         <TurnBar {...shared} openWindow={openWindow} onToggleWindow={toggleWindow} />
         <div className={styles["leftColumn"]}>
-          <TribesPanel {...shared} shownSeat={shownSeat} onShowBoard={showTribe} />
+          <TribesPanel
+            {...shared}
+            playerIcons={playerIcons}
+            shownSeat={shownSeat}
+            onShowBoard={showTribe}
+          />
           {hexAt === null ? null : (
             <SelectedHexPanel view={view} at={hexAt} players={players} onSend={choices.send} />
           )}
@@ -71,6 +80,7 @@ export function GameBoard({ store, view, state, players, parts }: Props): ReactE
           <OpenGameWindow
             view={view}
             window={openWindow}
+            isGuest={isGuest}
             onSend={choices.send}
             onClose={closeWindow}
           >

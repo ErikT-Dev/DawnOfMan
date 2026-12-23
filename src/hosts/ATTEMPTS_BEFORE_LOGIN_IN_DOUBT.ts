@@ -1,0 +1,1 @@
+export const ATTEMPTS_BEFORE_LOGIN_IN_DOUBT = 3;

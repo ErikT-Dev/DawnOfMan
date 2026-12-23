@@ -4824,3 +4824,503 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `e2e/steadyMapPicture.ts`, `e2e/liveTimeTexts.ts`; `kit.json`;
   `harness/scenarios/time.yaml`, `harness/required.yaml`;
   `docs/plan/phase-10-time-limits.md` (For the owner's approval).
+
+## Q132. Settled at the start of phase 11
+
+- **From:** the starter of phase 11 (2026-12-23), reading the phase file against `accounts.md`,
+  its scenarios and the live site.
+- **Questions and solutions:**
+  1. **The email service** (AC1.4, RM7.5, CF-03): **Brevo**, free plan. It sends 300 emails a day
+     without a time limit or a credit card, and its API is included
+     (https://www.brevo.com/products/transactional-email/ and https://www.brevo.com/pricing/,
+     read 2026-12-23; the pricing page adds "once we approve your account for sending"). One
+     verified address is enough, without a domain: Brevo replaces a free-mail sender such as
+     gmail.com with an address of its own (`…@<number>.t-sender-sib.com`), so the mail passes
+     the receivers' sender checks, but players see an unfamiliar address and the mail may land
+     in spam (Brevo's help article 14925263522578; read only through a search result, since the
+     page refuses automated reading). AC1.4's notices already say to look in the spam folder. A
+     domain, if the owner ever buys one, fixes this without a code change. Options: Resend (100 a
+     day, https://resend.com/docs/knowledge-base/account-quotas-and-limits; little room over 90,
+     and built around a sending domain of one's own), Mailjet (200 a day,
+     https://www.mailjet.com/pricing/; takes a single address, but no replacement of a free-mail
+     sender was found in its documentation, and it advises against one), Cloudflare Email
+     Service (the Free plan reaches only the account's own verified addresses,
+     https://developers.cloudflare.com/email-service/platform/pricing/). The call is
+     `POST https://api.brevo.com/v3/smtp/email` with the header `api-key`; 201 is sent. No
+     package is added. Easy to undo: one file knows the service.
+  2. **The human check** (AC1.12): Turnstile is free, with 20 widgets and unlimited checks
+     (https://developers.cloudflare.com/turnstile/plans/, read 2026-12-23). The phase file asked
+     the owner for it, but `npx wrangler turnstile widget list` answers with the login already on
+     this computer, and phase 01 planned it as Claude's work (Q24.6), so Claude makes the widget
+     (item 7) and the owner has steps only as a fallback. The pages read do not say whether a
+     `workers.dev` hostname is accepted; item 7 finds out first. Easy to undo.
+  3. **The site-wide email cap** (AC1.9, RM7.5): the phase file left it to 14, but the scenario
+     "An email over the site-wide cap is refused" is required in 11. Built in 11, beside the
+     other two counts; 14 keeps the chat cap. Option: move the scenario to 14. Easy to undo.
+  4. **Scenarios that need phase 13.** Four scenarios of phase 11 need saved games or leaving a
+     match (SV2, SV4), which the approved plan builds in 13, and this phase's known gaps say so:
+     "A guest user signs up during a match and keeps their saved games", "A guest user who logs
+     out leaves their match and cannot log back in", "Deleting an account leaves its running match
+     and the room it is waiting in" (accounts) and "A player who left their running match shows as
+     online" (players online). They carry phase 13 in `required.yaml` now. This moves
+     requirements to a later phase, so it needs the owner's approval (TE-04). Server tests in 11
+     cover what does not need leaving: a guest who logged out cannot log back in, and a deleted
+     account leaves the room it waits in. Option: build SV4 in 11, about a phase-13 item
+     brought forward. Easy to undo.
+  5. **The player icon pictures** (AC2.5): the phase file said "drawn for this phase"; the spec
+     says animals from game-icons.net, CC BY 3.0, with the licence file. The spec wins (WF-03).
+     The scenarios' `wolf-head` (Lorc) and `bear-head` (Delapouite) exist there. The files are
+     copied from https://github.com/game-icons/icons. Option: change the spec. Easy to undo.
+  6. **Logins** (AC1.5, AC1.14). **Hard to undo:** a migration on the live database. A new table
+     holds one row per login (the token's SHA-256, the account, the last use), filled from
+     `accounts.token_hash` so that today's guests stay logged in; the old column stays, unused,
+     as D1-02 asks. The last use is stored as the end of the UTC day it happened on and written
+     at most once a day. A login or guest is out of time when that moment is 90 days ago: never
+     sooner than 90 days, and at most two days later, as AC1.16 says. The other new columns and
+     tables of the phase (email, password hash, links, failed logins, email counts, username and
+     icon changes, icon) are only added too. Option: wipe the live data, allowed before
+     version 1.
+  7. **`not_logged_in` or `invalid_token`:** a request without a token, or with one whose login
+     ran out, gets `not_logged_in`; a token no login has gets `invalid_token`. The client treats
+     both alike: it forgets the token and shows the logged-out lobby. Easy to undo.
+  8. **Password hashing** (AC-02): the Free plan gives a Worker request 10 ms of processor time
+     and a SQLite-backed Durable Object request 30 seconds
+     (https://developers.cloudflare.com/workers/platform/limits/,
+     https://developers.cloudflare.com/durable-objects/platform/limits/), and a strong PBKDF2
+     takes far more than 10 ms. So passwords are hashed and compared in a Durable Object of a new
+     class, one object per account. **Hard to undo:** a new class needs two deploys to remove
+     (DO-07). PBKDF2-SHA-256 with a target of 600,000 iterations; if the runtime refuses that
+     many in one call, several calls are chained. The stored text names the method and the
+     iterations, so they can be raised later. A login for a name or address no account has does
+     the same work, so its time does not tell. Options: a weak hash inside 10 ms; the paid plan.
+  9. **Players online** (AC3): one Durable Object for the whole site holds a hibernating
+     WebSocket from every open tab, logged in or not, and sends the list when it changes.
+     Options: asking the Worker again every few seconds (each ask is a request of the daily
+     100,000). Outgoing messages are free, and each open tab costs one request. **Hard to undo**
+     for the same reason as 8; both classes come in one migration tag if the items allow it.
+  10. **Time in the site scenarios:** the step `wait` moves every time stored in D1 back by the
+      seconds waited, in the driver, so the Worker needs no test clock. Option: a clock setting
+      in the Worker, which would be a test path in production. Easy to undo.
+  11. **Stand-ins for the outside services:** the Worker reads the addresses of the email service
+      and of Turnstile's check from optional settings, and uses the real ones when they are not
+      set. The harness, the server tests and the browser tests point them at a small local server
+      that records emails and fails the check on request. Nothing in the tests reaches Brevo
+      or Cloudflare. Easy to undo.
+  12. **Emailed links** carry their token after `#`, which browsers do not send to the server, so
+      it reaches no request log (AC-03); the page posts it. Only its SHA-256 is stored. Easy to
+      undo.
+  13. **Logged out:** the lobby, with "Sign up" and "Log in", is the screen the scenarios call
+      `login`; players online show there too (AC3.1). `log_in` is offered only when logged out, so
+      a guest logs out first (AC1.5) and no reason code is needed. A reset link opened in a
+      browser where a guest is logged in warns first that the guest account is lost there. Easy
+      to undo.
+  14. **The contact address** (AC4.1) is an email address only the owner can choose to publish.
+      The repository is public, so it and the sending address are Worker secrets, never in the
+      repository; the privacy page gets the contact address from the Worker. Easy to undo.
+  15. **The order of checks** in an account step: the message can be read, the login, the fields'
+      own rules, the human check, then what is taken and the email limits. A token of the human
+      check works once, so a typing mistake must not use it up. Easy to undo.
+  16. **The daily cleanup** (AC1.16) is a Cron Trigger, 5 of which the Free plan includes (the
+      Workers limits page above). Easy to undo.
+- **Where:** `harness/required.yaml` (4); `docs/plan/phase-11-accounts.md`;
+  `docs/plan/README.md`; the rest in the Progress items named there.
+
+## Q133. Settled while building logins (phase 11, item 1)
+
+- **From:** the builder of item 1 (2026-12-23).
+- **Questions and solutions:**
+  1. **When a logged-out guest account counts as unused** (AC1.14, AC1.16): its login row is gone, and
+     the last use with it, but AC1.16 deletes it only 90 days after that use. Logging out copies the
+     last use to a new column, `accounts.last_used_at`, for guests only. Option: delete the account at
+     once, sooner than AC1.16 allows. **Hard to undo**, as part of the migration of Q132.6.
+  2. **The old column `accounts.token_hash`** cannot be empty and is unique, so a new account must
+     still fill it. It gets the hash of the first login's token, so the old code, if it has to be
+     deployed again, still knows the guests; when a guest logs out it is replaced by a random value.
+     The new code looks a token up only in `logins`. `wrangler rollback` cannot bring the old code
+     back (review finding R10): Cloudflare refuses a rollback past a change of the Durable Object
+     classes, which this phase makes (Q132.8, Q132.9;
+     https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/). The way back is a
+     new deploy of the old code that keeps the new classes and tables; its steps are in
+     `docs/plan/phase-11-accounts.md`, "The way back".
+     A guest made by the old code between the migration and the new code going live has no login row.
+     The new code repairs that by itself (review finding R4): the new column
+     `accounts.login_recorded` is 0 only for such guests, because the old code does not fill it, and
+     each gets a login row from `accounts.token_hash`, counted as used on the day they were made.
+     This happens when a token is not found, so the guest stays logged in, and in the daily cleanup,
+     so a guest who never returns is deleted after 90 days (AC1.16). Options: a statement run by hand
+     on the live database after the deploy; a trigger that fills `logins`, which the tests here
+     cannot try on the live database. The column is **hard to undo**, like the rest of the
+     migration.
+  3. **`wait` in the site driver** (Q132.10) moves every column whose name ends in `_at`, found in the
+     database itself, so a later table cannot be forgotten. Option: a list kept by hand. Easy to undo.
+  4. **Closing the connection of an ended login:** the room closes it with code 4001, counts the seat
+     as away at once and ignores whatever the browser still sends on it. Easy to undo.
+- **Where:** `migrations/0003_logins.sql`, `migrations/0008_missing_logins.sql`,
+  `src/server/recordMissingLogins.ts`, `src/server/logOut.ts`, `src/server/findLogin.ts`,
+  `src/server/Room.ts`, `tools/harness/siteTimeColumns.ts`.
+
+## Q134. Settled while building the human check (phase 11, item 2.1)
+
+- **From:** the builder of item 2.1 (2026-12-23).
+- **Questions and solutions:**
+  1. **How the browser learns the site key** (AC1.12): `GET /api/human-check` answers with the site key
+     and the address of Turnstile's script, from the Worker's settings. The browser asks once per
+     page, when the first check is needed. Options: the key built into the page, which would need a
+     different build for the tests than for the live site; the key in every site view. Easy to undo.
+  2. **Where the check shows:** in a panel under the current screen, opened when the player presses
+     the button, so that Turnstile's script loads only for someone who needs it (FE-09). It is not a
+     modal dialog, because the keyboard could not be kept inside a dialog that holds Turnstile's own
+     frame. A token works once, so a new guest who creates a room passes two checks in a row; most
+     pass by themselves. Cancel ends the request without a message. Easy to undo.
+  3. **When the check fails in the browser** (the script does not load, or Turnstile reports an error),
+     nothing is sent, and the player sees the text of `human_check_failed`. Easy to undo.
+  4. **When the server cannot ask Turnstile** (no secret, no answer within 5 seconds, an answer it
+     cannot read), the check counts as failed. Option: let players through, which would open the site
+     to robots whenever Turnstile is down. Easy to undo.
+  5. **One setting for Turnstile's address** (Q132.11), `TURNSTILE_ADDRESS`, moves both the script and
+     the server's check, so the browser tests do not reach Cloudflare either. Easy to undo.
+- **Where:** `src/server/passesHumanCheck.ts`, `src/server/humanCheckSettingsOf.ts`,
+  `src/client/HumanCheckPanel.tsx`, `src/client/HumanCheckDesk.ts`, `tools/stand-ins/`.
+
+## Q135. A room with many overdue time-outs (phase 11, finding C1)
+
+- **From:** the fixer of C1 (2026-12-23).
+- **Question:** a room whose alarm has not run for a long time made all its overdue time-outs in one
+  go (Q124.12). About 5,500 of them overflowed the call stack at every try, so the match stood still;
+  45 rooms with about 550 each kept the server from answering for 13 seconds. How does a room catch up?
+- **Solution:** while nobody is connected to the room, an alarm run makes at most 20 overdue
+  time-outs and sets the next alarm 5 seconds later, until the room has caught up. When a player
+  connects or sends a message, and when an alarm runs with a player connected, every time-out
+  already due is made first (Q124.7), so a player who opens the match sees it as it stands now.
+  Each time-out still counts from its own deadline and is logged (TL3.1 to TL3.3), as before. It
+  costs one alarm write per 20 time-outs, less than normal play (`alarm-writes-per-turn`).
+  Options: all in one run without recursion (the server stands still); a few per run without a
+  pause (tried: with 52 rooms the local server stayed slow for over 30 seconds and a browser test
+  failed); skip the overdue turns (against TL3.1). Easy to undo.
+- **Where:** `src/server/makeDueTimeOuts.ts`, `src/server/Room.ts`,
+  `src/server/TIME_OUTS_PER_ALARM_RUN.ts`.
+
+## Q136. Settled while building the guest's first name (phase 11, item 2.2)
+
+- **From:** the builder of item 2.2 (2026-12-23).
+- **Questions and solutions:**
+  1. **How the name is made** (AC1.2): three words, one from each of three lists of 32 (such as
+     "Swift River Hunter"), each word at most 6 letters, so a name is at most 20 characters; 32,768
+     names. The Worker draws 5 and suggests the first that is free. If all 5 are taken, it suggests
+     a word with a random number, not looked up. Easy to undo.
+  2. **What `open_site` answers without a login:** a message of its own, `visitor_view`, with the
+     name. A token that is wrong or out of time is still refused, and the browser then asks again
+     without it. The name is not reserved: if someone takes it first, the player sees
+     `username_taken`. Easy to undo.
+  3. **When the name arrives late** or not at all, the lobby is already usable with an empty field;
+     a name never replaces what the player typed, or a field they emptied. Easy to undo.
+- **Where:** `src/server/suggestUsername.ts`, `src/server/visitorViewMessage.ts`,
+  `src/shared/VisitorViewMessage.ts`, `src/client/SiteStore.ts`, `src/client/Lobby.tsx`.
+
+## Q137. Settled while building passwords, signup and login (phase 11, item 3.1)
+
+- **From:** the builder of item 3.1 (2026-12-23).
+- **Questions and solutions:**
+  1. **How many iterations one call takes** (AC-02, Q132.8). The local runtime takes 600,000 in one
+     call (about 430 ms; 100,000 about 90 ms), but it proves nothing about the live site: the
+     runtime's published source sets a default of at most 100,000 per call
+     (https://raw.githubusercontent.com/cloudflare/workerd/main/src/workerd/io/limit-enforcer.h, read
+     2026-12-23), and Cloudflare's Web Crypto page names no limit. So a password is hashed by six
+     calls of 100,000, each hashing the result of the one before with the same salt; an attacker has
+     to do all 600,000. A test fails if any call asks for more than 100,000. The stored text is
+     `pbkdf2-sha256:6x100000:<salt>:<hash>`, so a later version can raise the numbers and still read
+     old ones. The password is first brought to one Unicode form (NFKC), so that the same letters
+     typed on two keyboards match. Options: one call of 600,000, likely refused on the live site;
+     100,000 only, weaker. **Hard to undo** once players have passwords.
+  2. **Processor time on the Free plan.** Cloudflare's Durable Objects limits page gives 30 seconds
+     per request without naming a plan, but also says that Durable Objects have the same limits per
+     call as Workers, whose page gives 10 ms on the Free plan (both read 2026-12-23, links in Q132.8).
+     The two do not agree, and only a login on the live site can tell; item 7 looks at it. If it is
+     refused, the options are the paid plan or a much weaker hash.
+     **Answered 2026-12-23** by a temporary Worker on the live account (the owner agreed; deleted
+     afterwards): in a Durable Object 65 of 65 hashes of 6 calls of 100,000 worked, in 0.2 to 0.45 s
+     each, and 6 of 6 of 120 calls; in a plain Worker 17 of 40 and 6 of 6 were cut off (error 1102).
+     So the Free plan's 10 ms does not hold for a Durable Object, and the design stands. One call of
+     600,000 was refused: the live site takes at most 100,000 per call.
+  3. **The database** (migration `0004`): the address, its compared form, whether it is confirmed,
+     when it was entered and the password hash, in `accounts`; failed logins in a table of their own,
+     under the account's id or a one-way hash of what was typed. Only additions. **Hard to undo**, as
+     part of the migration of Q132.6.
+  4. **What failed logins are counted on** (AC1.13): the account, whichever of its username and address
+     was typed, since the spec says "on an account"; a name or address no account has is counted on
+     its own. The Progress note had said per typed name. Known cost: whoever fails 3 times with a
+     username and is then asked for the check with an address learns that the two belong together.
+     Option: per typed name, which gives 3 more tries. Easy to undo.
+  5. **Signing up twice:** no reason code fitted, so `already_registered` was added to `HARNESS.md`.
+     Easy to undo.
+  6. **Many tries at once:** a login is counted as failed before its password is compared, and a
+     success clears the count, so sending many at the same moment gives no extra tries. Easy to undo.
+  7. **Which object hashes:** at a login the one named after what was typed, whether an account has it
+     or not, so that both take the same time; at signup the one of the account. Easy to undo.
+- **Where:** `src/server/derivePasswordHash.ts`, `src/server/PASSWORD_COST.ts`,
+  `src/server/PasswordHasher.ts`, `src/server/logIn.ts`, `src/server/noteLoginAttempt.ts`,
+  `src/server/signUp.ts`, `migrations/0004_passwords_and_addresses.sql`, `harness/HARNESS.md`.
+
+## Q138. Settled while building emails and confirming (phase 11, item 3.2)
+
+- **From:** the builder of item 3.2 (2026-12-23).
+- **Questions and solutions:**
+  1. **How emails are counted** (AC1.9, RM7.5): one row per email in `sent_emails`, with the account's
+     id, a one-way hash of the address in its compared form and the end of the UTC day. The place is
+     taken in one guarded write before sending and given back when sending fails, so many requests at
+     once cannot pass a limit. The site's cap keeps the rows of a day at 90, so counting them is cheap.
+     Option: three counters, more writes for the same answer. The table is **hard to undo**, as part of
+     the migration of Q132.6.
+  2. **When an email cannot be sent:** signup succeeds without a word (AC1.4). Asking for the link
+     again has nothing else to give, so it is refused with a new reason code, `email_not_sent`, added
+     to `HARNESS.md`; it changes nothing, and the older link goes on working. For that, a new link is
+     stored only once the service has taken its email. An answer that takes longer than 10 seconds
+     counts as not sent. Option: say nothing, and leave the player waiting. Easy to undo.
+  3. **A signup over an email limit** is refused as AC1.9 says for every action, before the username is
+     looked up. So once the site has sent its 90 emails of a day, nobody can sign up until 00:00 UTC.
+     Option: let the signup through without an email, against the spec. Easy to undo.
+  4. **Both limits reached:** the site's cap is the one named. Easy to undo.
+  5. **Asking for the link again with nothing to confirm** (the address is confirmed, or another
+     account took it) changes and sends nothing and answers with the normal view, as AC1.10 does for
+     an address already confirmed. Easy to undo.
+  6. **Who can open a confirmation link:** whoever holds it, in any browser, logged in or not; it says
+     only that the address is confirmed and logs nobody in. Easy to undo.
+  7. **The email itself** goes out as text and as simple HTML, because Brevo's page for sending
+     (https://developers.brevo.com/reference/sendtransacemail, read 2026-12-23) asks for
+     `htmlContent`. It names no username, so nobody can put words of their own into an email to a
+     stranger. Easy to undo.
+- **Where:** `src/server/reserveEmail.ts`, `src/server/sendConfirmation.ts`, `src/server/sendEmail.ts`,
+  `src/server/confirmEmail.ts`, `src/server/resendConfirmation.ts`, `src/server/EMAIL_TEXTS.ts`,
+  `migrations/0005_emails.sql`, `harness/HARNESS.md`.
+
+## Q139. Settled while building reset, address change, deletion and cleanup (phase 11, item 3.3)
+
+- **From:** the builder of item 3.3 (2026-12-23).
+- **Questions and solutions:**
+  1. **Where a changed address waits** (AC1.10): two new columns, `accounts.pending_email` and its
+     compared form, only added. **Hard to undo**, as part of the migration of Q132.6.
+  2. **What a waiting address does:** the account logs in with its old address until the new one is
+     confirmed. Asking for the link again sends it to the waiting address. Changing back to the
+     account's own unconfirmed address ends the change. When another account confirms the waiting
+     address first, it is removed (AC1.11). Option: log in with the waiting address too, although
+     nobody has shown that it is the player's. Easy to undo.
+  3. **A change whose email cannot be sent** is refused with `email_not_sent` and changes nothing, like
+     asking for the link again (Q138.2), also when the address is in use. Easy to undo.
+  4. **Where a reset link goes:** to the address as the account confirmed it, not as it was typed now.
+     `ann+x@...` counts as `ann@...` (AC1.11), but with some mail services it is another person's
+     mailbox. Easy to undo.
+  5. **A reset link after the address changed** goes on working for its hour: AC1.17 lists what ends a
+     link, and this is not in it. Option: end it, which needs a change of the spec. Easy to undo.
+  6. **Open matches in other browsers:** a reset and a deletion end the logins, so the room closes those
+     connections too, with code 4001 as at logout (Q133.4). Easy to undo.
+  7. **The answer to deleting an account** is `logged_out`, since that is what the browser has to do; a
+     requested reset has its own answer, `reset_requested`. Easy to undo.
+  8. **When the cleanup runs** (AC1.16, Q132.16): every day at 00:10 UTC. One set of 9 statements in one
+     transaction, whatever the number of guests, each found by an index. It also deletes logins
+     unused for 90 days, links out of time, failed logins older than 15 minutes and the email counts
+     of days that ended. Easy to undo.
+- **Where:** `migrations/0006_pending_addresses.sql`, `src/server/changeEmail.ts`,
+  `src/server/sendConfirmation.ts`, `src/server/requestReset.ts`, `src/server/resetPassword.ts`,
+  `src/server/deleteAccount.ts`, `src/server/deleteAccounts.ts`, `src/server/runDailyCleanup.ts`,
+  `wrangler.jsonc`.
+
+## Q140. A faster check (phase 11, finding C3)
+
+- **From:** the fixer of C3 (2026-12-23).
+- **Question:** `npm run check` took 4.9 of its 5 minutes with more tests to come. How does it get
+  faster without checking less?
+- **Solution:**
+  1. **Steps together:** a step argument of the check tool may hold several steps joined with ` + `;
+     they run at the same time, each prints its output when all are done, and the check stops after
+     the group if any failed. Every step stays named as `npm run <step>` (WF-20). `typegen` runs
+     before the group, because lint and types read the file it writes. The harness, the tests and the
+     build stay one after another, because the harness measures time and the tests use the build
+     folder. Option: more at once, which would disturb the time measurements. Easy to undo.
+  2. **The site driver** prepares each query once, reads the table and column names once per server
+     (they change only by a migration, applied before) and seeds and shifts times in one batch.
+  3. **The simulator** decides that a player saw a change as soon as a part of the match that every
+     view holds unchanged differs; otherwise it compares the full views as before. The hexes are left
+     out of the short cut, since a tribe can see its own birth hex differently. `isHexConnectedTo`
+     tests the cheap condition first, with the same answer.
+- **Where:** `package.json`, `tools/check/`, `tools/harness/siteStatementMaker.ts`,
+  `tools/simulator/findStepProblems.ts`, `src/rules/isHexConnectedTo.ts`.
+
+## Q141. Settled while building usernames and player icons (phase 11, item 4)
+
+- **From:** the builder of item 4 (2026-12-23).
+- **Questions and solutions:**
+  1. **The database** (migration `0007`, AC2.4 to AC2.6): a column `accounts.icon` and a table
+     `profile_changes`, one row per username or icon change with its time, deleted by the daily cleanup
+     after 7 days. Today's accounts get a random picture in white on a random dark colour, and the
+     players of today's rooms the icon of their account. **Hard to undo**, as part of the migration
+     of Q132.6. An account made by the old code between the migration and the new version going
+     live gets a white wolf's head on dark grey, which its player can change. Option: two counters per
+     account, which cannot say what happened in "any 7 days".
+  2. **The pictures** (AC2.5): 32 animals of game-icons.net, from commit `82d9488` of
+     https://github.com/game-icons/icons, by Lorc, Delapouite, Caro Asercion and Skoll. Each file was
+     rebuilt from its one drawn shape, without the black background, so that the two colours can be
+     put on it; `LICENCE.txt` in the folder names every picture's artist, the licence and the change.
+     Easy to add to. **A picture must never be removed or renamed** without a migration: stored icons
+     name it.
+  3. **The icon the player already has** (AC2.6 does not say): changes nothing and is not counted, as
+     AC2.4 says of the same username. Option: count it, which would punish a second press. Easy to
+     undo.
+  4. **Who is who in a room** (AC2.3): a room keeps the username of joining, and a freed name can be
+     taken by someone else, so two players of one room can have the same name. The room view now says
+     for each player whether it is the viewer and whether they accepted, in place of comparing names.
+     Without it, a player who changed their name in a waiting room no longer saw that they had
+     accepted. Option: forbid the change while in a room, against AC2.4. Easy to undo.
+  5. **The form of a colour** in a message: `#` and six digits or small letters `a` to `f`; anything
+     else is `malformed_message`. Easy to undo.
+  6. **`raw` messages to the site** were sent without a protocol version and a token, which a scenario
+     cannot know, so every one was `malformed_message` whatever its fields said, and "A username with a
+     letter outside A to Z is refused" could never get its `username_invalid` (AC2.1). The site driver
+     now adds the two to a raw JSON object that does not name them, and `HARNESS.md` says so. The
+     malformed messages of signup and icons are now refused for the fault they are about. Option:
+     write the letter in the scenario as a YAML escape. Easy to undo.
+- **Where:** `migrations/0007_player_icons_and_changes.sql`, `public/player-icons/`,
+  `src/shared/PLAYER_ICON_PICTURES.ts`, `src/server/changeProfile.ts`, `src/server/changeUsername.ts`,
+  `src/server/changeIcon.ts`, `src/shared/RoomPlayerView.ts`, `tools/harness/completeRawIntent.ts`,
+  `harness/HARNESS.md`.
+
+## Q142. Settled while building the players online (phase 11, item 5)
+
+- **From:** the builder of item 5 (2026-12-23).
+- **Questions and solutions:**
+  1. **Where the list lives** (AC3, Q132.9): one Durable Object of the new class `PlayersOnline` for the
+     whole site, in the undeployed migration tag `v2` of `wrangler.jsonc` beside `PasswordHasher`. It
+     stores nothing: each open tab's connection carries its login and what the list shows of its
+     player, and the object reads them again from the database when told that an account changed.
+     **Hard to undo**, as Q132.9 says (DO-07).
+  2. **A login that ends while a tab is open** (logout, reset, deletion, the daily cleanup): the tab
+     stays connected as a visitor's, since AC3.1 shows the list to everyone. A room closes such a
+     connection instead (Q133.4). Option: close it and let the browser connect again, one more
+     request. Easy to undo.
+  3. **A forged, malformed or expired token** at this connection shows the list without adding the
+     player, and is not refused: a browser cannot read why a connection was refused and would try
+     again for ever. Nothing is shown that a visitor does not see. Option: refuse with 401, as a room
+     does. Easy to undo.
+  4. **The order of the list** (AC3 does not say): by username, small and capital letters alike. Easy to
+     undo.
+  5. **A message from the browser** on this connection has no use (DO-05), so the server closes the
+     connection. Easy to undo.
+  6. **When the list cannot be updated,** the change that caused it (a new name, a logout, the start of a
+     match) still succeeds, and the failure is written to the log without personal data. The list is
+     right again at that player's next change or visit. Option: fail the change. Easy to undo.
+  7. **Awake time** (CF-01, DO-08), an estimate: every arrival, departure or change keeps the object awake
+     for about 10 seconds, 1.25 GB-s of the 13,000 a day. 200 players with two visits of four such
+     moments each cost at most 2,000 GB-s. One object awake all day would cost 10,800, so it can never
+     pass the limit alone, but beside the rooms (Q20) it can. To be compared with Cloudflare's own
+     figures once live.
+- **Where:** `src/server/PlayersOnline.ts`, `src/server/connectToPlayersOnline.ts`,
+  `src/server/refreshPlayersOnline.ts`, `src/hosts/ReconnectingSocket.ts`,
+  `src/hosts/createPlayersOnlineFollower.ts`, `src/client/SiteStore.ts`, `wrangler.jsonc`,
+  `tools/harness/SITE_TABS.ts`.
+
+## Q143. Settled while building the account screens (phase 11, item 6.1)
+
+- **From:** the builder of item 6.1 (2026-12-23).
+- **Questions and solutions:**
+  1. **Where a guest signs up during a match** (AC1.3 says "also during a match", UI2.10 did not name a
+     place): "Sign up" in the game menu, for guests only; UI2.10 now says so. It opens over the game
+     screen, which stays connected behind it. The waiting room has the same button. Option: only in
+     the lobby, which a player in a match cannot reach. Easy to undo.
+  2. **Confirming takes a button** (AC1.4): the emailed link opens a screen with "Confirm my address",
+     and only the button sends it. Some mail services open links by themselves to check them; that
+     would use the link up, or confirm an address nobody wanted. Option: confirm on opening. Easy to
+     undo.
+  3. **A guest who sets a new password with an emailed link** (AC1.7, Q132.13) is told first that they
+     cannot get back into the guest account. When the password is set, the browser also logs the guest
+     out on the server, so the guest leaves the room they wait in (AC1.14). Option: only forget the
+     guest in the browser, which leaves an empty seat in that room. Easy to undo.
+  4. **The screens' addresses:** each has its own after `#` (`#sign-up`, `#log-in`,
+     `#forgotten-password`), so the browser's back button works. A used link is replaced in the
+     address bar. Easy to undo.
+  5. **When the human check shows at a login** (AC1.13): the login is sent without it first, and the
+     check opens only when the server asks for it. Easy to undo.
+  6. **An email that could not be sent at signup** (AC1.4, Q138.2) is not told: the screen says that the
+     email is on its way, and to look in the spam folder. Option: a different answer from the server.
+     Easy to undo.
+- **Where:** `harness/spec/screens.md` (UI2.10), `src/client/AccountScreen.tsx` and the pages it opens,
+  `src/client/AccountSteps.ts`, `src/client/SiteScreens.tsx`, `src/client/GameMenu.tsx`.
+
+## Q144. Settled while building the account settings and the lobby (phase 11, item 6.2)
+
+- **From:** the builder of item 6.2 (2026-12-23).
+- **Questions and solutions:**
+  1. **Where a player in a match changes their account or logs out** (AC1.14 and AC2.4 allow both at any
+     time, UI2.10 named no place): "Account settings" in the game menu, for every player; UI2.10 now
+     says so. It opens over the game screen like "Sign up" (Q143.1). The lobby and the waiting room
+     have the same link. Option: only outside a match, which a player in a match cannot reach until
+     13. Easy to undo.
+  2. **What a player sees of their own address** (AC1.4, AC1.8, AC1.10): the site view of a registered
+     user holds their address, whether it is confirmed and a new one that waits. It goes to that
+     player only; a room's players show no address. A new address that is in use elsewhere shows as
+     waiting like any other. Option: a request of its own for the settings. Easy to undo.
+  3. **Logging out takes a second screen**, for a guest with the warning of AC1.14 and "Sign up" beside
+     it, for a registered user with the word that their seats stay. Option: a registered user logs out
+     at one press. Easy to undo.
+  4. **Colours that are too alike** (AC2.6) are refused by the server when the player saves, not marked
+     while they choose, because the browser decides nothing (FE-02). The icon shows large in its new
+     colours meanwhile. Easy to undo.
+  5. **The players online** (UI3.1) stand beside the lobby and scroll on their own, so a long list does
+     not make the page longer. They show in the lobby only. Easy to undo.
+  6. **The tribes panel** shows each player's icon before the name; on screens under 1920 pixels wide the
+     word Playing, Waiting or Away moves below the name to make room. Option: leave the icon out
+     there, against AC2.5. Easy to undo.
+- **Where:** `harness/spec/screens.md` (UI2.10), `src/server/siteViewOf.ts`, `src/shared/OwnEmail.ts`,
+  `src/client/AccountSettingsPage.tsx` and the pages beside it, `src/client/PlayersOnlineList.tsx`,
+  `src/client/TribeCard.tsx`.
+
+## Q145. Settled while building the privacy notice (phase 11, item 6.3)
+
+- **From:** the builder of item 6.3 (2026-12-23).
+- **Questions and solutions:**
+  1. **Stored times AC4.1 did not name** (Q141.1): the times of username and icon changes are kept for
+     7 days. AC4.1 and the notice now say so.
+  2. **How long things really stay** (AC4.1): the cleanup runs once a day, so what has run out can
+     still be stored for a while: failed logins and emailed links up to a day, logins and guest
+     accounts up to two days (AC1.16). AC4.1 and the notice now say "up to two days longer". Option:
+     clean up more often, which costs more database reads for no use to a player. Easy to undo.
+  3. **How the page is made:** a second page of the client build at `/privacy/`, with the site's own
+     styles, opened in a new tab like the rules, so a half-filled signup form stays. It asks the
+     Worker for the contact address at `GET /api/contact-address` (Q132.14); without an answer it
+     says that the address could not be loaded. Option: a screen of the game page, which would load
+     the whole site for a text. Easy to undo.
+- **Where:** `harness/spec/accounts.md` (AC4.1), `privacy/index.html`, `src/client/PrivacyNotice.tsx`,
+  `src/server/publicSettingsAt.ts`, `e2e/privacyNotice.spec.ts`.
+
+## Q146. Settled while connecting the live services (phase 11, item 7)
+
+- **From:** the builder of item 7 (2026-12-23).
+- **Questions and solutions:**
+  1. **A `workers.dev` hostname for Turnstile** (left open in Q132.2): Cloudflare accepts it. The widget
+     `dawn-of-man` exists in the project's account for `dawn-of-man.dawnofman.workers.dev`, mode
+     Managed, region World, no pre-clearance; there was none before. Its secret went straight to the
+     Worker as `TURNSTILE_SECRET_KEY` without being shown. That it passes a real visitor is seen only
+     after the deploy. Easy to undo.
+  2. **The site key** is public and stands in `wrangler.jsonc` under `vars`; `npm run dev` and all tests
+     replace it. The four new secrets are under `secrets.required`. Local runs without them print a
+     warning and go on. Easy to undo.
+- **Where:** `wrangler.jsonc`; the project's Cloudflare account.
+
+## Q147. Settled while fixing the endless reconnecting (phase 11, review finding R2)
+
+- **From:** fixer B (2026-12-23).
+- **Questions and solutions:**
+  1. **A tab the room tells that its login has ended** (code 4001, Q133.4) stops reconnecting, forgets
+     the login and shows the lobby as a visitor, without a message, like a visit with an ended login.
+     It does not ask the site whether that is true, because the room only says so after the login is
+     gone. Easy to undo.
+  2. **A tab that missed it** cannot tell a refused connection from a lost one: the browser hides the
+     answer. From the third failed try in a row on (about 7 seconds), every failed try also sends
+     `open_site`; an ended login shows the lobby. It asks at every try, not once, because the login
+     can end, or the network return, later in the same outage. While the browser is offline this costs
+     nothing; while the site answers and only the room does not, the requests double, to at most 4 a
+     minute. Option: ask once per outage, which leaves such a tab retrying for ever. Easy to undo.
+  3. **An unanswered `open_site` of this kind shows no notice of its own:** the match already says
+     "Reconnecting". Easy to undo.
+  4. **Two tabs of one browser** share the saved login: a tab whose login ends erases the saved one
+     only if it is its own, so a new login made in another tab (a password reset) stays. Easy to undo.
+- **Where:** `src/hosts/ReconnectingSocket.ts`, `src/hosts/RemoteGameHost.ts`,
+  `src/client/useOpenGameStore.ts`, `src/client/SiteStore.ts`, `e2e/accountSettings.spec.ts`.

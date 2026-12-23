@@ -1,9 +1,26 @@
 import * as v from "valibot";
+import { PLAYER_ICON_SCHEMA } from "../../src/shared/PLAYER_ICON_SCHEMA.ts";
 import { ROOM_SIZES } from "../../src/shared/ROOM_SIZES.ts";
 import { SEATS } from "../../src/shared/SEATS.ts";
 
 export const GIVEN_SITE_SCHEMA = v.object({
-  accounts: v.optional(v.array(v.object({ name: v.string() })), []),
+  today: v.optional(v.object({ emails: v.optional(v.number(), 0) }), {}),
+  accounts: v.optional(v.array(
+      v.object({
+        name: v.string(),
+        registered: v.optional(v.boolean(), false),
+        logged_in: v.optional(v.boolean(), true),
+        days_unused: v.optional(v.number(), 0),
+        email: v.optional(v.string()),
+        email_confirmed: v.optional(v.boolean(), false),
+        password: v.optional(v.string()),
+        failed_logins: v.optional(v.number(), 0),
+        emails_today: v.optional(v.number(), 0),
+        icon: v.optional(PLAYER_ICON_SCHEMA),
+        username_changes: v.optional(v.number(), 0),
+        icon_changes: v.optional(v.number(), 0),
+      }),
+    ), []),
   rooms: v.optional(
     v.array(
       v.object({

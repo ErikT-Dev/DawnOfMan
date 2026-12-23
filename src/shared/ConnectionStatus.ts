@@ -1,1 +1,2 @@
-export type ConnectionStatus = "connecting" | "connected" | "reconnecting" | "outdated" | "closed";
+export type ConnectionStatus =
+  "connecting" | "connected" | "reconnecting" | "outdated" | "logged_out" | "closed";

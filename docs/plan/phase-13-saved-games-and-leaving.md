@@ -36,6 +36,8 @@ longer wants to play.
 - `harness/scenarios/leaving.yaml`: every scenario (SV4).
 - `harness/scenarios/screens.yaml`: continuing a saved game, and the end-of-match screen after
   a player leaves (UI3.1).
+- `harness/scenarios/accounts.yaml` and `players-online.yaml`: the four scenarios that need saved
+  games or leaving a match, moved here from 11 (Q132.4).
 
 **Measured from this phase:** no new invariant or budget; `alarm-writes-per-turn` and
 `saved-state-loads` now include votes, closing and continuing.

@@ -6,6 +6,7 @@ export async function makeGuestToken(username: string): Promise<string> {
     type: "make_guest",
     protocolVersion: PROTOCOL_VERSION,
     username,
+    humanCheck: crypto.randomUUID(),
   });
   const token: unknown =
     typeof reply === "object" && reply !== null ? Reflect.get(reply, "token") : undefined;

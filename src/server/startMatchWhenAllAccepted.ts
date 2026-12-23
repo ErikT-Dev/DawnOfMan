@@ -1,5 +1,6 @@
 import { findRoom } from "./findRoom";
 import { isAskingToStart } from "./isAskingToStart";
+import { refreshPlayersOnline } from "./refreshPlayersOnline";
 import type { RoomPlace } from "./RoomPlace";
 import type { RoomSeat } from "./RoomSeat";
 
@@ -26,4 +27,5 @@ export async function startMatchWhenAllAccepted(env: Env, roomId: string): Promi
   await env.DB.prepare(MARK_RUNNING)
     .bind(JSON.stringify(inSeatOrder(room.players, seats)), room.id)
     .run();
+  await refreshPlayersOnline(env, accounts);
 }

@@ -120,15 +120,16 @@
     for registered users, your email address (and a new one waiting for confirmation), only to
     confirm it and send password resets, and a one-way hash of your password, never the password
     itself; a one-way code for each browser you are logged in in, with its last day of use; the
-    times of failed logins; today's counts of emails, actions and match starts, for the limits;
-    your matches: their room chat, their moves (for replays and saved games) and their match
-    records.
+    times of failed logins and of changes of your username and icon, and today's counts of
+    emails, actions and match starts, for the limits; your matches: their room chat, their moves
+    (for replays and saved games) and their match records.
   - **How long:** an account until it is deleted, a guest account until 90 days without use; a
-    login until 90 days without use or logging out; failed logins for 15 minutes; daily counts
-    for 2 days; emailed links until they expire; a saved game until it is finished, or 60 days
-    after it was last closed (SV2.3); room chat until the room is deleted; the moves of a
+    login until 90 days without use or logging out; failed logins for 15 minutes; the times
+    of username and icon changes for 7 days; daily counts for 2 days; emailed links until they
+    expire; a saved game until it is finished, or 60 days after it was last closed (SV2.3); room chat until the room is deleted; the moves of a
     finished match for 30 days (RM6.2); match records for good, showing "Deleted player" once
-    the account is deleted.
+    the account is deleted. What has run out is removed once a day, so it can stay up to two days
+    longer.
   - **Who else handles it:** Cloudflare runs the site and the human check, which sees your IP
     address; Dawn of Man does not store it. Cloudflare keeps request logs for at most 3 days.
     The email service sends the emails and sees your address.

@@ -6,7 +6,7 @@ scenarios:
       - "A guest user is not made without the human check"
       - "A guest user cannot take a username that is in use"
       - "A guest user signs up and keeps their seat in a running match"
-      - "A guest user signs up during a match and keeps their saved games"
+      - { name: "A guest user signs up during a match and keeps their saved games", phase: "13" }
       - "A username changed at signup does not count as a change"
       - "A player who is not logged in signs up directly as a registered user"
       - "Signup needs the human check"
@@ -62,13 +62,13 @@ scenarios:
       - "A login lasts until 90 days without use"
       - "A login used within 90 days goes on"
       - "A registered user who logs out keeps their seat"
-      - "A guest user who logs out leaves their match and cannot log back in"
+      - { name: "A guest user who logs out leaves their match and cannot log back in", phase: "13" }
       - "A guest user who logs out leaves the room they are waiting in"
       - "A registered user deletes their account with its password"
       - "The username of a deleted account becomes free"
       - "Deleting an account with a wrong password is refused and changes nothing"
       - "A guest user cannot delete their account"
-      - "Deleting an account leaves its running match and the room it is waiting in"
+      - { name: "Deleting an account leaves its running match and the room it is waiting in", phase: "13" }
       - "Deleting an account ends its emailed links"
       - "A guest account unused for 90 days is deleted by the daily cleanup"
       - "A guest account unused for 89 days is kept"
@@ -450,7 +450,7 @@ scenarios:
       - "A player who is not logged in sees the list but is not in it"
       - "A player in a running match shows as in a match"
       - "A player waiting in a room shows as online"
-      - "A player who left their running match shows as online"
+      - { name: "A player who left their running match shows as online", phase: "13" }
       - "A player who closes the site leaves the list"
       - "A player with the site open in another tab stays in the list"
       - "A player who logs out leaves the list"

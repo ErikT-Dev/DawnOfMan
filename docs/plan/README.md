@@ -42,7 +42,7 @@ The Status column is the one source of truth for each phase's status (`kit/proce
 | 08 | [Game screen and icons](phase-08-game-screen-and-icons.md) | 3 The look | 07 | done |
 | 09 | [3D art](phase-09-3d-art.md) | 3 The look | 08 | done |
 | 10 | [Time limits](phase-10-time-limits.md) | 4 Time limits and the site | 09 | done |
-| 11 | [Accounts](phase-11-accounts.md) | 4 Time limits and the site | 10 | approved |
+| 11 | [Accounts](phase-11-accounts.md) | 4 Time limits and the site | 10 | ready to deploy |
 | 12 | [Rooms and chat](phase-12-rooms-and-chat.md) | 4 Time limits and the site | 11 | approved |
 | 13 | [Saved games and leaving](phase-13-saved-games-and-leaving.md) | 4 Time limits and the site | 12 | approved |
 | 14 | [Match history, daily limits and maintenance](phase-14-match-history-daily-limits-and-maintenance.md) | 4 Time limits and the site | 13 | approved |
@@ -90,7 +90,8 @@ Settled in Q21:
 - **Phase 01:** the Cloudflare API token and account id as GitHub secrets for the Deploy
   workflow, and the live URL for `kit.json` once the first deploy has run.
 - **Phase 02:** the site's secret (RM6.1, RM9, RM10), set with `wrangler secret put`.
-- **Phase 11:** a Cloudflare Turnstile site and its keys (AC1.12), and an account with an email
-  service whose free tier covers 90 emails a day (AC1.4, RM7.5), with its key.
+- **Phase 11:** an account with the email service Brevo, its key and a sending address (AC1.4,
+  RM7.5), and the contact address of the privacy notice (AC4.1). Claude makes the Cloudflare
+  Turnstile site (AC1.12) itself (Q132.2).
 - **Phase 15:** a look at three sample card pictures before the rest are drawn, and the decision
   to make version 1 public.

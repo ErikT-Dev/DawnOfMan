@@ -6,6 +6,7 @@ import { checkScreen } from "./checkScreen";
 import { expectMatchStarted } from "./expectMatchStarted";
 import { expectNoHiddenGameInformation } from "./expectNoHiddenGameInformation";
 import { expectNothingHidden } from "./expectNothingHidden";
+import { onlineStatusOf } from "./onlineStatusOf";
 import { readRoomState } from "./readRoomState";
 import { readSiteSecret } from "./readSiteSecret";
 import { refreshesPerMinute } from "./refreshesPerMinute";
@@ -147,6 +148,9 @@ test("two players play the first path through refresh and room restart", async (
   const bob = playerOn(await secondWindow(browser, page, baseURL ?? ""), "Bob");
   const start = await startMatch(ann, bob, testInfo);
   checkBudgets(start, testInfo);
+  for (const { username } of [ann, bob]) {
+    await expect.poll(() => onlineStatusOf(username, ann.traffic)).toBe("in_a_match");
+  }
   const [firstToPlay, secondToPlay] = await inTurnOrder(start);
 
   const movedTo =

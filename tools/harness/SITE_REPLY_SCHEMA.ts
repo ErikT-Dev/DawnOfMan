@@ -13,6 +13,11 @@ const SITE_VIEW_SCHEMA = v.object({
 
 export const SITE_REPLY_SCHEMA = v.variant("type", [
   v.object({ type: v.literal("guest_made"), token: v.string(), view: SITE_VIEW_SCHEMA }),
+  v.object({ type: v.literal("logged_in"), token: v.string(), view: SITE_VIEW_SCHEMA }),
   v.object({ type: v.literal("site_view"), view: SITE_VIEW_SCHEMA }),
+  v.object({ type: v.literal("visitor_view") }),
+  v.object({ type: v.literal("logged_out") }),
+  v.object({ type: v.literal("email_confirmed") }),
+  v.object({ type: v.literal("reset_requested") }),
   v.object({ type: v.literal("rejected"), reason: v.string() }),
 ]);

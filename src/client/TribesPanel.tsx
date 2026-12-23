@@ -1,16 +1,8 @@
-import { useId, type ReactElement } from "react";
-import type { PlayerView } from "../shared/PlayerView";
-import type { Seat } from "../shared/Seat";
+import { useId, type ComponentProps, type ReactElement } from "react";
 import styles from "./GameScreen.module.css";
 import { TribesList } from "./TribesList";
 
-type Props = {
-  readonly view: PlayerView;
-  readonly players: ReadonlyArray<string>;
-  readonly shownSeat: Seat;
-  readonly clockOffsetMs: number;
-  readonly onShowBoard: (seat: Seat) => void;
-};
+type Props = ComponentProps<typeof TribesList>;
 
 export function TribesPanel(props: Props): ReactElement {
   const headingId = useId();

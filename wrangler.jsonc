@@ -7,10 +7,27 @@
     "directory": "./dist/client",
   },
   "durable_objects": {
-    "bindings": [{ "name": "ROOMS", "class_name": "Room" }],
+    "bindings": [
+      { "name": "ROOMS", "class_name": "Room" },
+      { "name": "PASSWORD_HASHERS", "class_name": "PasswordHasher" },
+      { "name": "PLAYERS_ONLINE", "class_name": "PlayersOnline" },
+    ],
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
-  "secrets": { "required": ["SITE_SECRET"] },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Room"] },
+    { "tag": "v2", "new_sqlite_classes": ["PasswordHasher", "PlayersOnline"] },
+  ],
+  "triggers": { "crons": ["10 0 * * *"] },
+  "vars": { "TURNSTILE_SITE_KEY": "0x4AAAAAAG-Lk-Zvh0sQteOe" },
+  "secrets": {
+    "required": [
+      "SITE_SECRET",
+      "TURNSTILE_SECRET_KEY",
+      "EMAIL_API_KEY",
+      "EMAIL_SENDER_ADDRESS",
+      "CONTACT_ADDRESS",
+    ],
+  },
   "d1_databases": [
     {
       "binding": "DB",

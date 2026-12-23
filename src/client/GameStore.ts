@@ -34,6 +34,8 @@ function withEvent(
         rejection: { reason: event.reason, intent: rolledBack?.intent ?? null },
       };
     }
+    case "login_in_doubt":
+      return state;
     default: {
       const unhandled: never = event;
       throw new Error(`Unhandled game host event ${JSON.stringify(unhandled)}`);

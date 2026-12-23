@@ -7,5 +7,5 @@ export function siteNoticeText({ failure, rejection }: SiteStoreState): string |
   if (failure === "unreachable") {
     return UNREACHABLE_TEXT;
   }
-  return rejection === null ? null : REASON_TEXTS[rejection];
+  return rejection === null || rejection === "link_expired" ? null : REASON_TEXTS[rejection];
 }

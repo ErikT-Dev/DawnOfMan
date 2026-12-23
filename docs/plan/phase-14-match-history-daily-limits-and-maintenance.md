@@ -32,8 +32,8 @@ and the people who run it can switch it into maintenance.
 - `harness/scenarios/maintenance.yaml`: every scenario (RM9, SV1.8).
 - `harness/scenarios/screens.yaml`: the match history and the maintenance message (UI3.1).
 
-**Measured from this phase:** budgets `d1-rows-written-per-match-end`, and `emails-per-day` with
-the site-wide cap.
+**Measured from this phase:** budgets `d1-rows-written-per-match-end`, and `emails-per-day`
+again (its site-wide cap is built in 11, Q132.3).
 
 ## What the owner can try
 

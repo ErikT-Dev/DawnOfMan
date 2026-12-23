@@ -33,7 +33,16 @@ function nextDueTimeOut(room: RoomMatch, now: number): RoomMessageOutcome | null
   return acceptAction(room, { actionId, action }, result.value);
 }
 
-export function makeDueTimeOuts(room: RoomMatch, now: number): ReadonlyArray<RoomMessageOutcome> {
-  const next = nextDueTimeOut(room, now);
-  return next === null ? [] : [next, ...makeDueTimeOuts(next.room, now)];
+export function makeDueTimeOuts(
+  room: RoomMatch,
+  now: number,
+  atMost = Number.POSITIVE_INFINITY,
+): ReadonlyArray<RoomMessageOutcome> {
+  let made: ReadonlyArray<RoomMessageOutcome> = [];
+  let next = nextDueTimeOut(room, now);
+  while (next !== null && made.length < atMost) {
+    made = [...made, next];
+    next = nextDueTimeOut(next.room, now);
+  }
+  return made;
 }

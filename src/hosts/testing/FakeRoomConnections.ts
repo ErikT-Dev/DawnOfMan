@@ -55,8 +55,8 @@ export class FakeRoomConnections {
     this.latest().handlers.onMessage(text);
   }
 
-  dropConnection(): void {
-    this.latest().handlers.onClose();
+  dropConnection(code = 1006): void {
+    this.latest().handlers.onClose(code);
   }
 
   runRetries(): void {

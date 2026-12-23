@@ -23,6 +23,7 @@ review checks them at the end of every phase.
 | Simulator (`tools/simulator/`, run by the harness) | seeded bot games through the room's message handling with every measured invariant checked after every action, the leak test on every message, rows written per action (MP-08, MP-09, DO-03), alarm writes per turn (DO-04), estimated awake time (DO-08) | in check |
 | Engine type check (`tsconfig.engine.json`) and the intent schemas in `src/shared/` | strict types and import limits for `src/rules/`, `src/shared/`, `src/bots/`; every intent parsed at the boundary (TS-01, AR-01, AR-08) | in check |
 | Hostile client and host contract tests | `messages.yaml` scenarios (MP-10) and `GAME_HOST_CONTRACT` for `RemoteGameHost` (AR-04) | in check |
+| Account route tests (`src/server/*.test.ts`) and `accounts.yaml` | account steps with a missing, forged, expired or another account's token and malformed input get an exact answer and change nothing they should not; no token, password or address reaches anyone but its owner (AC-03, AC-04) | in check |
 | Check timer (`tools/check/checkTool.ts`) | a local `npm run check` within the `check-time` budget | in check |
 | size-limit (`.size-limit.js`) | the `initial-download` budget (FE-09) | in check |
 | glTF Validator (`npm run models`) | every model in `public/models/` is valid glTF (the harness's project checks measure the `game-assets` budget) | in check |
@@ -40,4 +41,3 @@ List each rule (by id) whose check does not exist yet, and the phase that adds i
 
 | Rule | Check still missing | Phase |
 |------|---------------------|-------|
-| AC-04 | route tests on the account routes | 09 |

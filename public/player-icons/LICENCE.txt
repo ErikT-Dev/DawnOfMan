@@ -1,0 +1,21 @@
+The player icon pictures in this folder come from https://game-icons.net
+(https://github.com/game-icons/icons) and are used under the Creative Commons
+Attribution 3.0 Unported licence, CC BY 3.0:
+https://creativecommons.org/licenses/by/3.0/
+
+Changed for Dawn of Man: the black background was removed, and each picture is
+shown in colours that its player chooses.
+
+Icons made by Caro Asercion:
+badger, boar, deer, hedgehog, heron, hyena-head
+
+Icons made by Delapouite, https://delapouite.com:
+bear-head, beaver, bison, eagle-head, goose, horse-head, lynx-head, mammoth,
+rabbit, ram-profile, saber-toothed-cat-head, squirrel, tiger-head, tortoise,
+walrus-head
+
+Icons made by Lorc, https://lorcblog.blogspot.com:
+dragonfly, fox-head, frog, lion, owl, raven, snake, stag-head, swan, wolf-head
+
+Icons made by Skoll:
+goat

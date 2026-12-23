@@ -23,6 +23,8 @@ export async function readSiteThen(
       return deliveredForThen(context, expected);
     case "online":
       return onlineForThen(context);
+    case "emails":
+      return context.emails.map(({ to, kind }) => ({ to, kind }));
     default:
       throw new Error(`the site driver does not handle then ${field} yet`);
   }

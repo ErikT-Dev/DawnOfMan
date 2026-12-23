@@ -1,7 +1,11 @@
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
+import { DAY_MS } from "./DAY_MS";
+import { databaseRows } from "./testing/databaseRows";
 import { makeGuestToken } from "./testing/makeGuestToken";
+import { setLastUse } from "./testing/setLastUse";
 import { startedMatch } from "./testing/startedMatch";
+import { watchConsole } from "./testing/watchConsole";
 import { withoutServerTime } from "./testing/withoutServerTime";
 
 async function openConnection(code: string, protocols: string | null): Promise<Response> {
@@ -59,14 +63,26 @@ describe("connecting to a room", () => {
     socket?.close();
   });
 
-  it("refuses a connection without a token or with a forged one", async () => {
-    const [code] = await startedMatch("Forged1", "Forged2");
+  it("refuses a missing, a forged and an expired token, and changes and logs nothing", async () => {
+    const [code, token] = await startedMatch("Forged1", "Forged2");
+    await setLastUse("Forged1", Date.now() - 90 * DAY_MS);
+    const before = await databaseRows();
+    const linesLogged = watchConsole();
 
-    const withoutToken = await openConnection(code, null);
-    const withForgedToken = await openConnection(code, `dawn-of-man, ${"0".repeat(64)}`);
+    const answers = [
+      await openConnection(code, null),
+      await openConnection(code, `dawn-of-man, ${"0".repeat(64)}`),
+      await openConnection(code, `dawn-of-man, ${token}`),
+    ];
 
-    expect(withoutToken.status).toBe(401);
-    expect(withForgedToken.status).toBe(401);
+    expect(answers.map(({ status }) => status)).toEqual([401, 401, 401]);
+    expect(await Promise.all(answers.map(async (answer) => answer.text()))).toEqual([
+      "not_logged_in",
+      "invalid_token",
+      "not_logged_in",
+    ]);
+    expect(await databaseRows()).toEqual(before);
+    expect(linesLogged()).toEqual([]);
   });
 
   it("answers a code that no room has as an unknown address", async () => {

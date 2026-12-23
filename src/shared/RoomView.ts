@@ -1,3 +1,4 @@
+import type { RoomPlayerView } from "./RoomPlayerView";
 import type { RoomSize } from "./RoomSize";
 import type { RoomState } from "./RoomState";
 
@@ -6,7 +7,6 @@ export type RoomView = {
   readonly size: RoomSize;
   readonly isPublic: boolean;
   readonly state: RoomState;
-  readonly players: ReadonlyArray<string>;
+  readonly players: ReadonlyArray<RoomPlayerView>;
   readonly isAskingToStart: boolean;
-  readonly accepted: ReadonlyArray<string>;
 };

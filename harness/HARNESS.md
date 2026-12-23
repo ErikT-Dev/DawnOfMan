@@ -223,7 +223,7 @@ people who run the site do. A step's `action` names the action ("Actions"); its 
 | `token` | `own`, `forged` or `other` (RM8.2). Default `own`. |
 | `action_id` | The action id; a step that repeats an earlier id resends it (RM8.3). Default a new one. |
 | `state_version` | `current` or `old` (RM8.4). Default `current`. |
-| `raw` | A message sent exactly as written, for malformed messages (RM8.5). |
+| `raw` | A message sent exactly as written, for malformed messages (RM8.5). A site message that is a JSON object also gets the protocol version and the player's session token, when it does not name them: a scenario cannot know a token. |
 
 ### `then`
 
@@ -368,9 +368,11 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 | `username_change_too_soon` | 4 changes in 7 days (AC2.4). |
 | `email_invalid` | The address breaks AC1.3. |
 | `password_invalid` | The password is not 8 to 64 characters (AC1.6). |
+| `already_registered` | A registered user signs up again (AC1.3). |
 | `login_failed` | The username, address or password is wrong (AC1.5). |
 | `email_not_confirmed` | A reset for an address no account has confirmed (AC1.7). |
 | `email_limit_reached` | The account or address has had 3 emails today (AC1.9). |
+| `email_not_sent` | The email service did not take the email (AC1.9); signup succeeds all the same (AC1.4). |
 | `link_expired` | The link expired, was replaced or used, or its address was taken (AC1.17). |
 | `password_wrong` | Deleting an account with the wrong password (AC1.15). |
 | `not_registered` | A guest user tries what needs registration (AC1.15). |
