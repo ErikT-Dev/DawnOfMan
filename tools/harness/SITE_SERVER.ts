@@ -1,23 +1,34 @@
 import { mkdirSync } from "node:fs";
 import { createTestHarness, type TestHarness } from "wrangler";
+import type { StandInServices } from "../stand-ins/StandInServices.ts";
+import { startStandInServices } from "../stand-ins/startStandInServices.ts";
 import { queryRows } from "./queryRows.ts";
 import { siteTableNames } from "./siteTableNames.ts";
 
 const SITE_SECRET = "site-secret-of-the-site-driver";
 
-let running: TestHarness | null = null;
+type Running = { readonly server: TestHarness; readonly standIns: StandInServices };
+
+let running: Running | null = null;
 
 async function startedServer(): Promise<TestHarness> {
   if (running !== null) {
-    return running;
+    return running.server;
   }
   mkdirSync("dist/client", { recursive: true });
+  const standIns = await startStandInServices();
   const server = createTestHarness({
-    workers: [{ configPath: "./wrangler.jsonc", secrets: { SITE_SECRET } }],
+    workers: [
+      {
+        configPath: "./wrangler.jsonc",
+        vars: standIns.settings,
+        secrets: { SITE_SECRET },
+      },
+    ],
   });
   await server.listen();
   await server.getWorker().applyD1Migrations("DB");
-  running = server;
+  running = { server, standIns };
   return server;
 }
 
@@ -30,9 +41,10 @@ async function startFresh(): Promise<TestHarness> {
 }
 
 async function close(): Promise<void> {
-  const server = running;
+  const stopping = running;
   running = null;
-  await server?.close();
+  await stopping?.server.close();
+  await stopping?.standIns.close();
 }
 
 export const SITE_SERVER = { startFresh, close };

@@ -6,11 +6,19 @@ const AS = {
   token: v.optional(v.picklist(["own", "forged", "other"]), "own"),
 };
 
+const HUMAN_CHECK = { human_check: v.optional(v.boolean(), true) };
+
 export const SITE_STEP_SCHEMA = v.variant("action", [
   v.strictObject({ ...AS, action: v.literal("open_site") }),
-  v.strictObject({ ...AS, action: v.literal("make_guest"), username: v.string() }),
   v.strictObject({
     ...AS,
+    ...HUMAN_CHECK,
+    action: v.literal("make_guest"),
+    username: v.string(),
+  }),
+  v.strictObject({
+    ...AS,
+    ...HUMAN_CHECK,
     action: v.literal("create_room"),
     public: v.optional(v.boolean(), false),
     size: v.picklist(ROOM_SIZES),

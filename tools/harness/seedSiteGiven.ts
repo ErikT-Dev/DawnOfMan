@@ -2,6 +2,7 @@ import * as v from "valibot";
 import { accountNamed } from "./accountNamed.ts";
 import { connectAccount } from "./connectAccount.ts";
 import { GIVEN_SITE_SCHEMA } from "./GIVEN_SITE_SCHEMA.ts";
+import { humanCheckField } from "./humanCheckField.ts";
 import { keepAccount } from "./keepAccount.ts";
 import { playUntilTurn } from "./playUntilTurn.ts";
 import { postAs } from "./postAs.ts";
@@ -23,6 +24,7 @@ async function createGivenRoom(context: SiteContext, room: GivenRoom): Promise<v
   const reply = await postAs(context, owner, "create_room", {
     isPublic: room.public,
     size: room.size,
+    ...humanCheckField(true),
   });
   if (!("view" in reply) || reply.view.room === null) {
     throw new Error(`the room ${room.code} in given could not be created`);
@@ -67,6 +69,7 @@ export async function seedSiteGiven(
       as: name,
       token: "own",
       username: name,
+      human_check: true,
     });
     expectAnswer(answer, "guest_made", `the guest ${name}`);
     await queryRows(

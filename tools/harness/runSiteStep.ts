@@ -2,6 +2,7 @@ import { accountNamed } from "./accountNamed.ts";
 import { connectAccount } from "./connectAccount.ts";
 import { describeSiteReply } from "./describeSiteReply.ts";
 import { disconnectAccount } from "./disconnectAccount.ts";
+import { humanCheckField } from "./humanCheckField.ts";
 import { keepAccount } from "./keepAccount.ts";
 import { logAccountOut } from "./logAccountOut.ts";
 import { moveSiteTimesBack } from "./moveSiteTimesBack.ts";
@@ -14,8 +15,14 @@ import { withStepToken } from "./withStepToken.ts";
 
 type PlayerStep = Exclude<SiteStep, { readonly action: "wait" | "send_raw" }>;
 
-async function makeGuest(context: SiteContext, name: string, username: string): Promise<string> {
-  const reply = await postAs(context, name, "make_guest", { username });
+type MakeGuestStep = Extract<SiteStep, { readonly action: "make_guest" }>;
+
+async function makeGuest(context: SiteContext, step: MakeGuestStep): Promise<string> {
+  const { as: name, username, human_check: isHuman } = step;
+  const reply = await postAs(context, name, "make_guest", {
+    username,
+    ...humanCheckField(isHuman),
+  });
   if (reply.type === "guest_made") {
     keepAccount(context, { ...accountNamed(context, name), token: reply.token });
   }
@@ -33,10 +40,14 @@ async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<st
     case "open_site":
       return openSite(context, step.as);
     case "make_guest":
-      return makeGuest(context, step.as, step.username);
+      return makeGuest(context, step);
     case "create_room":
       return describeSiteReply(
-        await postAs(context, step.as, "create_room", { isPublic: step.public, size: step.size }),
+        await postAs(context, step.as, "create_room", {
+          isPublic: step.public,
+          size: step.size,
+          ...humanCheckField(step.human_check),
+        }),
       );
     case "join_room":
       return describeSiteReply(await postAs(context, step.as, "join_room", { code: step.code }));
