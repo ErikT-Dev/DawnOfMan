@@ -3,6 +3,7 @@ import type { SiteReply } from "../shared/SiteReply";
 import { closeRoomConnections } from "./closeRoomConnections";
 import { leaveWaitingRoom } from "./leaveWaitingRoom";
 import { oneAccount } from "./oneAccount";
+import { refreshPlayersOnline } from "./refreshPlayersOnline";
 import type { StoredLogin } from "./StoredLogin";
 
 const RETIRE_GUEST = `UPDATE accounts SET token_hash = lower(hex(randomblob(32))),
@@ -24,5 +25,6 @@ export async function logOut(env: Env, login: StoredLogin): Promise<SiteReply> {
         ],
   );
   await closeRoomConnections(env, account, token);
+  await refreshPlayersOnline(env, [account.id]);
   return { type: "logged_out", protocolVersion: PROTOCOL_VERSION };
 }

@@ -90,9 +90,9 @@ async function handleAccountIntent(
     case "change_email":
       return changeEmail(env, account, intent, siteAddress);
     case "change_username":
-      return changeUsername(env.DB, account, intent);
+      return changeUsername(env, account, intent);
     case "change_icon":
-      return changeIcon(env.DB, account, intent);
+      return changeIcon(env, account, intent);
     case "log_out":
       return logOut(env, login.value);
     case "delete_account":

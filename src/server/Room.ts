@@ -307,7 +307,7 @@ export class Room extends DurableObject<Env> {
     }
     const roomId = this.ctx.id.name;
     if (roomId !== undefined) {
-      await freeClosedRoom(this.env.DB, roomId);
+      await freeClosedRoom(this.env, roomId);
     }
   }
 }

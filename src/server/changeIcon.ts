@@ -4,13 +4,14 @@ import { PLAYER_ICON_PICTURES } from "../shared/PLAYER_ICON_PICTURES";
 import type { PlayerIcon } from "../shared/PlayerIcon";
 import type { SiteReply } from "../shared/SiteReply";
 import { changeProfile } from "./changeProfile";
+import { refreshPlayersOnline } from "./refreshPlayersOnline";
 import { rejectedMessage } from "./rejectedMessage";
 import { siteViewMessage } from "./siteViewMessage";
 import { siteViewOf } from "./siteViewOf";
 import type { StoredAccount } from "./StoredAccount";
 
 export async function changeIcon(
-  db: D1Database,
+  env: Env,
   account: StoredAccount,
   { icon: { picture: wantedPicture, color, background } }: ChangeIconIntent,
 ): Promise<SiteReply> {
@@ -22,11 +23,13 @@ export async function changeIcon(
   if (!hasEnoughIconContrast(icon)) {
     return rejectedMessage(null, "icon_colors_too_alike");
   }
-  const rejection = await changeProfile(db, account.id, {
+  const rejection = await changeProfile(env.DB, account.id, {
     kind: "icon",
     value: JSON.stringify(icon),
   });
-  return rejection === null
-    ? siteViewMessage(await siteViewOf(db, { ...account, icon }))
-    : rejectedMessage(null, rejection);
+  if (rejection !== null) {
+    return rejectedMessage(null, rejection);
+  }
+  await refreshPlayersOnline(env, [account.id]);
+  return siteViewMessage(await siteViewOf(env.DB, { ...account, icon }));
 }

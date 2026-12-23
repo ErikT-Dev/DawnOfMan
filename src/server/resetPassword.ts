@@ -8,6 +8,7 @@ import { closeRoomConnections } from "./closeRoomConnections";
 import { endOfUtcDay } from "./endOfUtcDay";
 import { isValidPassword } from "./isValidPassword";
 import { newSessionToken } from "./newSessionToken";
+import { refreshPlayersOnline } from "./refreshPlayersOnline";
 import { rejectedMessage } from "./rejectedMessage";
 import { sha256Hex } from "./sha256Hex";
 import { siteViewOf } from "./siteViewOf";
@@ -58,6 +59,7 @@ export async function resetPassword(
     return rejectedMessage(null, "link_expired");
   }
   await closeRoomConnections(env, account);
+  await refreshPlayersOnline(env, [account.id]);
   return {
     type: "logged_in",
     protocolVersion: PROTOCOL_VERSION,

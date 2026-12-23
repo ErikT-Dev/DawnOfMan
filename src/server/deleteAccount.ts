@@ -4,6 +4,7 @@ import type { SiteReply } from "../shared/SiteReply";
 import { closeRoomConnections } from "./closeRoomConnections";
 import { deleteAccounts } from "./deleteAccounts";
 import { oneAccount } from "./oneAccount";
+import { refreshPlayersOnline } from "./refreshPlayersOnline";
 import { rejectedMessage } from "./rejectedMessage";
 import type { StoredAccount } from "./StoredAccount";
 
@@ -25,5 +26,6 @@ export async function deleteAccount(
   }
   await env.DB.batch([...deleteAccounts(env.DB, oneAccount(account.id))]);
   await closeRoomConnections(env, account);
+  await refreshPlayersOnline(env, [account.id]);
   return { type: "logged_out", protocolVersion: PROTOCOL_VERSION };
 }

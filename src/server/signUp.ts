@@ -14,6 +14,7 @@ import { newAccountId } from "./newAccountId";
 import { newSessionToken } from "./newSessionToken";
 import { passesHumanCheck } from "./passesHumanCheck";
 import { randomPlayerIcon } from "./randomPlayerIcon";
+import { refreshPlayersOnline } from "./refreshPlayersOnline";
 import { rejectedMessage } from "./rejectedMessage";
 import { sha256Hex } from "./sha256Hex";
 import { releaseEmail } from "./releaseEmail";
@@ -77,6 +78,7 @@ async function registerGuest(
   if (meta.changes === 0) {
     return rejectedMessage(null, account.isRegistered ? "already_registered" : "username_taken");
   }
+  await refreshPlayersOnline(env, [account.id]);
   return siteViewMessage(await siteViewOf(env.DB, account));
 }
 

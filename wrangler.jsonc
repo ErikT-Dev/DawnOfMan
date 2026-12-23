@@ -10,11 +10,12 @@
     "bindings": [
       { "name": "ROOMS", "class_name": "Room" },
       { "name": "PASSWORD_HASHERS", "class_name": "PasswordHasher" },
+      { "name": "PLAYERS_ONLINE", "class_name": "PlayersOnline" },
     ],
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Room"] },
-    { "tag": "v2", "new_sqlite_classes": ["PasswordHasher"] },
+    { "tag": "v2", "new_sqlite_classes": ["PasswordHasher", "PlayersOnline"] },
   ],
   "triggers": { "crons": ["10 0 * * *"] },
   "secrets": { "required": ["SITE_SECRET"] },
