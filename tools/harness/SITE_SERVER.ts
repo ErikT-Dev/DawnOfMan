@@ -4,6 +4,7 @@ import type { StandInEmail } from "../stand-ins/StandInEmail.ts";
 import type { StandInServices } from "../stand-ins/StandInServices.ts";
 import { startStandInServices } from "../stand-ins/startStandInServices.ts";
 import { queryRowsTogether } from "./queryRowsTogether.ts";
+import { SITE_TABS } from "./SITE_TABS.ts";
 import { siteTableNames } from "./siteTableNames.ts";
 
 const SITE_SECRET = "site-secret-of-the-site-driver";
@@ -35,6 +36,7 @@ async function startedServer(): Promise<TestHarness> {
 
 async function startFresh(): Promise<TestHarness> {
   const server = await startedServer();
+  await SITE_TABS.closeAll();
   const tables = await siteTableNames(server);
   await queryRowsTogether(
     server,

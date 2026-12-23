@@ -6,10 +6,12 @@ const AS = {
   token: v.optional(v.picklist(["own", "forged", "other"]), "own"),
 };
 
+const TAB = { tab: v.optional(v.picklist([1, 2]), 1) };
+
 const HUMAN_CHECK = { human_check: v.optional(v.boolean(), true) };
 
 export const SITE_STEP_SCHEMA = v.variant("action", [
-  v.strictObject({ ...AS, action: v.literal("open_site") }),
+  v.strictObject({ ...AS, action: v.literal("open_site"), ...TAB }),
   v.strictObject({
     ...AS,
     ...HUMAN_CHECK,
@@ -69,7 +71,7 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
   v.strictObject({ ...AS, action: v.literal("answer_start"), answer: v.picklist(["yes", "no"]) }),
   v.strictObject({ ...AS, action: v.literal("send_chat"), text: v.string() }),
   v.strictObject({ ...AS, action: v.literal("connect") }),
-  v.strictObject({ ...AS, action: v.literal("disconnect") }),
+  v.strictObject({ ...AS, action: v.literal("disconnect"), ...TAB }),
   v.strictObject({ ...AS, action: v.literal("log_out") }),
   v.strictObject({ ...AS, action: v.literal("delete_account"), password: v.string() }),
   v.strictObject({ as: v.string(), action: v.literal("send_raw"), raw: v.string() }),
