@@ -205,6 +205,9 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - `.size-limit.js` and `e2e/STAND_IN_VARS.ts` (protected, WF-04): the client build has two pages now, so
   the size check names the game's page in place of taking the first one it finds; the local server of
   the browser tests gets a made-up contact address. No limit changes.
+- Q146: the Turnstile widget `dawn-of-man` is made in the project's Cloudflare account, its secret is on
+  the live Worker, and `wrangler.jsonc` names its public site key and the four new secrets, so a deploy
+  without one of them stops. Shows up in the human check on the live site.
 
 ## Waiting for the owner
 
@@ -217,7 +220,7 @@ tested with stand-ins (Q132.11). Items 1 and 2 are needed before the phase deplo
 terminal of your own in `D:\03. Code\DawnOfMan`, not at Claude Code's `!` prompt, since the command
 asks for the value. Never paste a value into the chat or a file: the repository is public.
 
-1. [ ] **An email service account (Brevo), its API key and a sending address**, as the Worker
+1. [x] **An email service account (Brevo), its API key and a sending address**, as the Worker
    secrets `EMAIL_API_KEY` and `EMAIL_SENDER_ADDRESS` (AC1.4, AC1.7, Q132.1).
    1. Open https://www.brevo.com, choose the free sign-up and register with the project's own
       Google account's address. Confirm the address and fill in the profile Brevo asks for. Stay on
@@ -240,13 +243,14 @@ asks for the value. Never paste a value into the chat or a file: the repository 
    never shows a value). That shows they exist, not that Brevo accepts them: the owner says that
    Brevo shows the sender as verified and the account as allowed to send, and the deployer's
    live signup is the real test.
-2. [ ] **The contact address of the privacy notice**, as the Worker secret `CONTACT_ADDRESS`
+2. [x] **The contact address of the privacy notice**, as the Worker secret `CONTACT_ADDRESS`
    (AC4.1, Q132.14). Everyone who opens the page can read it, so choose an address you are willing
    to publish; the project's Google address will do.
    1. Run `npx wrangler secret put CONTACT_ADDRESS`, type the address and press Enter.
 
    Claude checks: `npx wrangler secret list` names `CONTACT_ADDRESS`.
-3. [ ] **A Cloudflare Turnstile site, only if Claude cannot make it** (AC1.12, Q132.2). Nothing to do
+3. [x] **Not needed** (2026-12-23): Claude made it (Q146). **A Cloudflare Turnstile site, only if
+   Claude cannot make it** (AC1.12, Q132.2). Nothing to do
    now: Claude makes it in item 7 with the login already on this computer, and marks this item "not
    needed" then. If that fails, Claude says so here, and the steps are:
    1. In the Cloudflare dashboard, signed in with the project's Google account, open Turnstile and
@@ -583,7 +587,7 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
     in the notice, word for word from AC4.1. A change there changes `PRIVACY_NOTICE_TEXTS.ts` too.
   - `npm run dev` has no contact address unless `CONTACT_ADDRESS` is in `.dev.vars`: the page then says
     that it could not be loaded.
-- [ ] **7 The live services** (small). Make the widget (Q132.2): `npx wrangler turnstile widget create
+- [x] **7 The live services** (small). Make the widget (Q132.2): `npx wrangler turnstile widget create
   dawn-of-man --domain dawn-of-man.dawnofman.workers.dev --mode managed --region world --json`,
   from a scratch script that passes the secret on to `wrangler secret put TURNSTILE_SECRET_KEY`
   without printing it and stops when the first command fails (WF-17). The site key goes into
@@ -591,6 +595,19 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
   stops. Mark owner item 3 "not needed", or say there what failed. Check owner items 1 and 2.
   For the deployer: sign up on the live site with an address of the project and see the email
   arrive; look up the live processor time of a login.
+  Done (2026-12-23), Q146. The widget is made, `TURNSTILE_SECRET_KEY` is on the live Worker beside the
+  owner's three secrets (`npx wrangler secret list` names all five), and `wrangler.jsonc` holds the site
+  key and the required secrets. Nothing was deployed and no email was sent. The full check took
+  3.93 minutes.
+  For the deployer, after the deploy:
+  - Make a guest and sign up on the live site: this is the first real test of the widget on its
+    hostname, of its secret and of Brevo. If the human check fails with the widget passing, the secret
+    is the first suspect: `npx wrangler turnstile widget` can make a new one.
+  - Look at the confirmation email: it arrives (also look in spam), and its link leads to the site
+    itself and not to a tracking address of Brevo's; if it does not, turn tracking off in Brevo (3.2).
+  - Open `/privacy/` on the live site: it shows a contact address in both places.
+  - Look up the processor time of a login, and compare the awake time of `PlayersOnline` with the
+    estimate of Q142.7.
 
 ### Finish
 

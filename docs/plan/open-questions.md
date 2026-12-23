@@ -5276,3 +5276,17 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      the whole site for a text. Easy to undo.
 - **Where:** `harness/spec/accounts.md` (AC4.1), `privacy/index.html`, `src/client/PrivacyNotice.tsx`,
   `src/server/publicSettingsAt.ts`, `e2e/privacyNotice.spec.ts`.
+
+## Q146. Settled while connecting the live services (phase 11, item 7)
+
+- **From:** the builder of item 7 (2026-12-23).
+- **Questions and solutions:**
+  1. **A `workers.dev` hostname for Turnstile** (left open in Q132.2): Cloudflare accepts it. The widget
+     `dawn-of-man` exists in the project's account for `dawn-of-man.dawnofman.workers.dev`, mode
+     Managed, region World, no pre-clearance; there was none before. Its secret went straight to the
+     Worker as `TURNSTILE_SECRET_KEY` without being shown. That it passes a real visitor is seen only
+     after the deploy. Easy to undo.
+  2. **The site key** is public and stands in `wrangler.jsonc` under `vars`; `npm run dev` and all tests
+     replace it. The four new secrets are under `secrets.required`. Local runs without them print a
+     warning and go on. Easy to undo.
+- **Where:** `wrangler.jsonc`; the project's Cloudflare account.
