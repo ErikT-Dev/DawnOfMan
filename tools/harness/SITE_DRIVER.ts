@@ -4,11 +4,13 @@ import { unhandledSiteGivenValues } from "./unhandledSiteGivenValues.ts";
 
 export const SITE_DRIVER: ScenarioDriver = {
   name: "site",
-  givenFields: new Set(["accounts", "rooms"]),
+  givenFields: new Set(["accounts", "rooms", "today"]),
   steps: new Set([
     "open_site",
     "make_guest",
     "sign_up",
+    "confirm_email",
+    "resend_confirmation",
     "log_in",
     "create_room",
     "join_room",
@@ -19,7 +21,7 @@ export const SITE_DRIVER: ScenarioDriver = {
     "wait",
     "log_out",
   ]),
-  thenFields: new Set(["accounts", "screen", "rooms", "rejected", "delivered", "online"]),
+  thenFields: new Set(["accounts", "screen", "rooms", "rejected", "delivered", "online", "emails"]),
   nestedFields: new Map([
     [
       "given.accounts",
@@ -32,8 +34,10 @@ export const SITE_DRIVER: ScenarioDriver = {
         "email_confirmed",
         "password",
         "failed_logins",
+        "emails_today",
       ]),
     ],
+    ["given.today", new Set(["emails"])],
     ["given.rooms", new Set(["code", "size", "public", "players", "state", "match"])],
     [
       "then.accounts",
@@ -46,6 +50,7 @@ export const SITE_DRIVER: ScenarioDriver = {
         "email",
         "email_confirmed",
         "failed_logins",
+        "emails_today",
       ]),
     ],
     ["then.rooms", new Set(["code", "size", "public", "players", "state", "match", "exists"])],

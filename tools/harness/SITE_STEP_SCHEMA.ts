@@ -26,6 +26,13 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
   }),
   v.strictObject({
     ...AS,
+    action: v.literal("confirm_email"),
+    link: v.literal("confirm"),
+    stale: v.optional(v.boolean(), false),
+  }),
+  v.strictObject({ ...AS, ...HUMAN_CHECK, action: v.literal("resend_confirmation") }),
+  v.strictObject({
+    ...AS,
     ...HUMAN_CHECK,
     action: v.literal("log_in"),
     username: v.optional(v.string()),

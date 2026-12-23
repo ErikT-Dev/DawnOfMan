@@ -1,8 +1,13 @@
 import type { TestHarness } from "wrangler";
-import { queryRows } from "./queryRows.ts";
+import { queryRowsTogether } from "./queryRowsTogether.ts";
 
 export async function siteTables(server: TestHarness): Promise<string> {
-  const accounts = await queryRows(server, "SELECT * FROM accounts ORDER BY id");
-  const rooms = await queryRows(server, "SELECT * FROM rooms ORDER BY id");
-  return JSON.stringify({ accounts, rooms });
+  return JSON.stringify(
+    await queryRowsTogether(server, [
+      "SELECT * FROM accounts ORDER BY id",
+      "SELECT * FROM rooms ORDER BY id",
+      "SELECT * FROM sent_emails ORDER BY id",
+      "SELECT * FROM email_links ORDER BY token_hash",
+    ]),
+  );
 }

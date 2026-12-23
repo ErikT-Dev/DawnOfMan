@@ -1,4 +1,5 @@
 import type { DriverSession } from "../../kit/tools/harness-runner/DriverSession.ts";
+import { noteSentEmails } from "./noteSentEmails.ts";
 import { readSiteStep } from "./readSiteStep.ts";
 import { readSiteThen } from "./readSiteThen.ts";
 import { runSiteStep } from "./runSiteStep.ts";
@@ -14,6 +15,7 @@ export async function startSiteSession(
     server: await SITE_SERVER.startFresh(),
     accounts: new Map(),
     stepReplies: [],
+    emails: [],
     problems: [],
   };
   await seedSiteGiven(context, given);
@@ -25,7 +27,8 @@ export async function startSiteSession(
       const before = await siteTables(context.server);
       const reply = await runSiteStep(context, siteStep);
       context.stepReplies.push(reply);
-      const isRejected = reply !== null && !["guest_made", "logged_in", "site_view", "logged_out", "accepted"].includes(reply);
+      noteSentEmails(context, "as" in siteStep ? siteStep.as : null);
+      const isRejected = reply !== null && !["guest_made", "logged_in", "site_view", "logged_out", "email_confirmed", "accepted"].includes(reply);
       if (isRejected && (await siteTables(context.server)) !== before) {
         context.problems.push(`the rejected step ${JSON.stringify(step)} changed the site's tables`);
       }

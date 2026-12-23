@@ -4,6 +4,7 @@ import { describeSiteReply } from "./describeSiteReply.ts";
 import { disconnectAccount } from "./disconnectAccount.ts";
 import { humanCheckField } from "./humanCheckField.ts";
 import { keepAccount } from "./keepAccount.ts";
+import { linkTokenFor } from "./linkTokenFor.ts";
 import { logAccountOut } from "./logAccountOut.ts";
 import { moveSiteTimesBack } from "./moveSiteTimesBack.ts";
 import { postRawIntent } from "./postRawIntent.ts";
@@ -18,6 +19,8 @@ type PlayerStep = Exclude<SiteStep, { readonly action: "wait" | "send_raw" }>;
 type SignUpStep = Extract<SiteStep, { readonly action: "sign_up" }>;
 
 type LogInStep = Extract<SiteStep, { readonly action: "log_in" }>;
+
+type ConfirmEmailStep = Extract<SiteStep, { readonly action: "confirm_email" }>;
 
 type MakeGuestStep = Extract<SiteStep, { readonly action: "make_guest" }>;
 
@@ -63,6 +66,12 @@ async function logIn(context: SiteContext, step: LogInStep): Promise<string> {
   return describeSiteReply(reply);
 }
 
+async function confirmEmail(context: SiteContext, step: ConfirmEmailStep): Promise<string> {
+  const { as: name, link: kind, stale: isStale } = step;
+  const linkToken = linkTokenFor(context, { by: name, kind, isStale });
+  return describeSiteReply(await postAs(context, name, "confirm_email", { linkToken }));
+}
+
 async function openSite(context: SiteContext, name: string): Promise<string | null> {
   return accountNamed(context, name).token === null
     ? null
@@ -77,6 +86,12 @@ async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<st
       return makeGuest(context, step);
     case "sign_up":
       return signUp(context, step);
+    case "confirm_email":
+      return confirmEmail(context, step);
+    case "resend_confirmation":
+      return describeSiteReply(
+        await postAs(context, step.as, "resend_confirmation", humanCheckField(step.human_check)),
+      );
     case "log_in":
       return logIn(context, step);
     case "create_room":

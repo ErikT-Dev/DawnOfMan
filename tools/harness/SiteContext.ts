@@ -1,9 +1,11 @@
 import type { TestHarness } from "wrangler";
+import type { SentEmail } from "./SentEmail.ts";
 import type { SiteAccount } from "./SiteAccount.ts";
 
 export type SiteContext = {
   readonly server: TestHarness;
   readonly accounts: Map<string, SiteAccount>;
   readonly stepReplies: Array<string | null>;
+  readonly emails: Array<SentEmail>;
   readonly problems: Array<string>;
 };

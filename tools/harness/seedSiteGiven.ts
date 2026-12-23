@@ -10,6 +10,7 @@ import { queryRows } from "./queryRows.ts";
 import { runSiteStep } from "./runSiteStep.ts";
 import { seedLogin } from "./seedLogin.ts";
 import { seedRegistration } from "./seedRegistration.ts";
+import { seedSentEmails } from "./seedSentEmails.ts";
 import type { SiteContext } from "./SiteContext.ts";
 
 type GivenRoom = v.InferOutput<typeof GIVEN_SITE_SCHEMA>["rooms"][number];
@@ -63,7 +64,7 @@ export async function seedSiteGiven(
   context: SiteContext,
   given: Readonly<Record<string, unknown>>,
 ): Promise<void> {
-  const { accounts, rooms } = v.parse(GIVEN_SITE_SCHEMA, given);
+  const { accounts, rooms, today } = v.parse(GIVEN_SITE_SCHEMA, given);
   for (const account of accounts) {
     const { name } = account;
     const answer = await runSiteStep(context, {
@@ -75,7 +76,9 @@ export async function seedSiteGiven(
     });
     expectAnswer(answer, "guest_made", `the guest ${name}`);
     await seedRegistration(context.server, account);
+    await seedSentEmails(context.server, account.emails_today, name);
   }
+  await seedSentEmails(context.server, today.emails, null);
   for (const room of rooms) {
     await seedRoom(context, room);
   }

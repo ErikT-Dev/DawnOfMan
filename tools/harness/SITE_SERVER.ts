@@ -1,8 +1,9 @@
 import { mkdirSync } from "node:fs";
 import { createTestHarness, type TestHarness } from "wrangler";
+import type { StandInEmail } from "../stand-ins/StandInEmail.ts";
 import type { StandInServices } from "../stand-ins/StandInServices.ts";
 import { startStandInServices } from "../stand-ins/startStandInServices.ts";
-import { queryRows } from "./queryRows.ts";
+import { queryRowsTogether } from "./queryRowsTogether.ts";
 import { siteTableNames } from "./siteTableNames.ts";
 
 const SITE_SECRET = "site-secret-of-the-site-driver";
@@ -34,10 +35,17 @@ async function startedServer(): Promise<TestHarness> {
 
 async function startFresh(): Promise<TestHarness> {
   const server = await startedServer();
-  for (const table of await siteTableNames(server)) {
-    await queryRows(server, `DELETE FROM ${table}`);
-  }
+  const tables = await siteTableNames(server);
+  await queryRowsTogether(
+    server,
+    tables.map((table) => `DELETE FROM ${table}`),
+  );
+  takeEmails();
   return server;
+}
+
+function takeEmails(): ReadonlyArray<StandInEmail> {
+  return running?.standIns.takeEmails() ?? [];
 }
 
 async function close(): Promise<void> {
@@ -47,4 +55,4 @@ async function close(): Promise<void> {
   await stopping?.standIns.close();
 }
 
-export const SITE_SERVER = { startFresh, close };
+export const SITE_SERVER = { startFresh, takeEmails, close };
