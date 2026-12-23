@@ -5395,6 +5395,17 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       Easy to undo.
   13. **Leaving a running match** is phase 13, so `leave_room` for a running room is refused with
       `room_not_waiting` until then. Easy to undo.
+  14. **Small cases of the start question (item 1.1), which the spec leaves open.** An owner who sets
+      the size the room already has changes nothing, so the 20 seconds cannot be started again that
+      way. A player who has accepted can still decline until the match starts. For a room that is full
+      and that the player may not rejoin yet, `room_full` is told first. Options: refuse the same size;
+      make an acceptance final. Easy to undo.
+  15. **When a match has started.** The last yes makes the room `running` in the database, in one step
+      with everybody's acceptance, and only then does the room's Durable Object make the match. A
+      player who leaves or declines at the same moment therefore either stops the start or comes too
+      late, never both. If the second step fails, `accepted` stays filled and the next connection to
+      the room finishes the start. Option: make the match first, as before, which could leave a match
+      behind for players who are no longer in the room. Easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
   `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
   `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.

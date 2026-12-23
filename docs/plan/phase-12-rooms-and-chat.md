@@ -108,6 +108,15 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Q148.2, Q148.3, Q148.12 and Q148.13: the limit of 3 unfinished matches is built now; which part of a
   room lives in the database and which in the room itself; how replay records are kept and exported;
   and leaving a running match is refused until phase 13. Options in Q148.
+- Q148.14: setting a room to the size it already has changes nothing, and a player who accepted the
+  start can still decline until the match starts. Option: an acceptance is final. Shows up in the
+  waiting room.
+- Q148.15: the database marks a room as running before the room makes its match, so nobody can leave in
+  between. Option: the other way round, as before. Shows up nowhere unless a start fails halfway; then
+  the next player to connect finishes it.
+- Item 1.1 (protected, WF-04): the site driver in `tools/harness/` leaves rooms, changes their size,
+  puts saved games into the database and checks that a refused step leaves the three new tables alone;
+  `createHarnessSetup.ts` names the server test that measures `d1-rows-written-per-match-start`.
 - Q148.9 (WF-05): one chat scenario broke the limit of 1 message every 2 seconds and now waits.
 
 ## Waiting for the owner
@@ -183,7 +192,7 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
   The local database keeps the site's 90 emails a day (RM7.5) between browser test runs: after many
   runs in one day signups fail with "Daily limit reached". Run `wrangler dev` with `--persist-to` an
   empty folder, migrated first with the same option, before Playwright starts.
-- [ ] **1.1 Rooms on the server** (large). RM1.3, RM1.4, RM1.6, RM1.8 to RM1.10, RM1.12, RM2.1, Q148.2,
+- [x] **1.1 Rooms on the server** (large). RM1.3, RM1.4, RM1.6, RM1.8 to RM1.10, RM1.12, RM2.1, Q148.2,
   Q148.3, Q148.4. The migration: `rooms.asked_at`, `ended_at` and `is_test`; `rejoin_waits` (room,
   account, time); `unfinished_matches` (account, room), filled from the running rooms; `replays` (room,
   code, `ended_at`); a partial index for the public waiting rooms; the waiting rooms closed and their
@@ -198,6 +207,32 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
   ends and the server's time. `unfinished_matches` is written at the start, not for test rooms. Budget
   `d1-rows-written-per-match-start` (10) in a server test, named in `createHarnessSetup.ts`. The driver:
   the steps `leave_room` and `set_room_size`, `given.accounts.saved_games` and `state: saved` as rows.
+  Done (2026-12-23). `migrations/0009_rooms_and_matches.sql` is not applied anywhere yet, so later
+  items may still change it; run `npm run db:migrate:local` before the next browser tests. The
+  scenarios of RM1.3, RM1.4, RM1.6, RM1.8, RM1.9, RM1.10, RM1.12 and RM2.1 pass, except the two where
+  the 20 seconds run out and the one of a closed connection (1.2), and the one that continues a saved
+  game (13). No browser test was run. `RoomView` has `startQuestionEndsAt`
+  (null when no question is open) in place of `isAskingToStart`, and `serverTime`; `isOwner` is on each
+  player, true only while the room waits.
+  For later items:
+  - The index `rooms_with_a_free_place` is on (`public`, `created_at`) for waiting rooms with `asked_at`
+    null: the public list (1.4) and a search for forgotten waiting rooms (1.2) both use it. The list must
+    still compare the players with the size.
+  - 1.2: between the migration and the new code, the old code can still fill a room without `asked_at`.
+    Nothing asks its players until someone leaves, so the room should open the question when it reads a
+    full waiting row with `asked_at` null. Until 1.2, a full room whose question ran out stays full.
+    `declineStart.ts` has the statements for removing with a rejoin wait. An open question is
+    `asked_at > now - START_QUESTION_LASTS_MS`, in SQL and in `startQuestionEndsAt.ts`.
+  - A start is claimed in D1 first (Q148.15, `acceptStart.ts`, `finishStart.ts`): `running` with
+    `accepted` not empty means that the room may not have its match yet. `connectToRoom` finishes it.
+  - 3.1: `unfinished_matches` has no foreign key to `rooms` and no index by room, so remove its rows by
+    account and room, as `freeClosedRoom.ts` does; rows whose room is gone do not count. `rejoin_waits`
+    go with their room. The primary key of `replays` starts with `code`, `ended_at`, so the latest match
+    of a code is found by it.
+  - Phase 14: a start writes 6 rows for 4 players (budget 10), the last yes included. A daily count per
+    player and one for the site would make 11.
+  - Server tests: `testing/rowsWrittenBy.ts` counts a request's written D1 rows and
+    `testing/migrationQuery.ts` gives one statement of a migration.
 - [ ] **1.2 The waiting room's connection** (large). RM1.9 to RM1.11, Q148.3, Q148.6, DO-04. The room
   accepts connections before it has a match; the message `room_view` carries the `RoomView` and goes to
   every player whenever the row changes, and on connect and `resync`. Everything that changes the row
