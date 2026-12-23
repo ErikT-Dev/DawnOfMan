@@ -538,10 +538,30 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
     `about:blank` before opening one (FE-13). Each run of `accountScreens` sends 9 emails, and the site
     sends 90 a day, also locally: after some 9 runs in a day signups are refused with `site_daily_cap`
     until 00:00 UTC, or until the rows of `sent_emails` in the local database are deleted.
-- [ ] **6.2 Account settings, the player's icon and the lobby** (large). Changing the username, icon and
+- [x] **6.2 Account settings, the player's icon and the lobby** (large). Changing the username, icon and
   address, asking for the confirmation again, logging out (a guest is warned first, AC1.14) and
   deleting the account; the player's own name and icon and the players online in the lobby; icons
   beside usernames in the waiting room and the tribes panel.
+  Done (2026-12-23), Q144. `AccountSettingsPage.tsx` lists the account and links to a page for each
+  change (`#change-username`, `#change-icon`, `#change-email`, `#log-out`, `#delete-account`), all
+  opened by `OwnAccountScreen.tsx`. The link is in the lobby, the waiting room and the game menu
+  (UI2.10). The site view holds `email` for a registered user, only their own (`readOwnEmail.ts`).
+  `PlayerIconImage` draws an icon; `PlayersOnlineList` stands beside the lobby. The sign-up page fits
+  1280x720 now, by smaller spacing on screens under 800 pixels high; with a refusal shown above the
+  form it still scrolls. A visit still takes 8 of its 10 requests.
+  The full check took 3.92 minutes. The account scenarios that do not pass belong to 13 or later.
+  For later items:
+  - 6.3: the link to the privacy notice belongs in `AccountSettingsPage.tsx`, as well as in
+    `SignUpPage.tsx`. Look at the height of both at 1280x720: a browser test checks that signup does
+    not scroll.
+  - 13: the texts for logging out as a guest and for deleting an account already say that the player
+    leaves every match; until 13 the seat stays (known gap). The settings say nothing about it.
+  - Browser tests: `chooseUsername` waits for the suggested name before it types; without it a slow
+    server mixed the two names. `openLinkEmailedTo` opens an emailed link. Each run of
+    `accountSettings` sends 9 emails, 18 with `accountScreens`, of the site's 90 a day.
+  - With the many old rooms in `.wrangler/state`, 6 of 18 browser tests failed because the local
+    server did not answer for seconds; on a new state folder (`wrangler dev --persist-to`) all 18
+    passed. `firstPath` reads `.wrangler/state` and needs the normal folder.
 - [ ] **6.3 The privacy notice** (small). AC4.1, every point in the spec's order, its own page like the
   rules page (`/rules/`), linked from signup and account settings, with the contact address from the
   Worker (Q132.14) and the picture credits. The browser test the coverage exception of AC4.1 names.
