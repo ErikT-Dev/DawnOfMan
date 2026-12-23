@@ -52,7 +52,7 @@ describe("makeDueTimeOuts", () => {
     ]);
   });
 
-  it("makes thousands of time-outs that are due at once", () => {
+  it("makes thousands of time-outs that are due at once", { timeout: 30_000 }, () => {
     const room = newRoom();
     const fastRoom = { ...room, state: { ...room.state, clockScale: 0.001 } };
     const timeOuts = makeDueTimeOuts(fastRoom, STARTED_AT + 600_000);

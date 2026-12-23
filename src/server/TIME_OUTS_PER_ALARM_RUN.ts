@@ -1,1 +1,1 @@
-export const TIME_OUTS_PER_ALARM_RUN = 5;
+export const TIME_OUTS_PER_ALARM_RUN = 20;

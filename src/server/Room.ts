@@ -36,6 +36,7 @@ import { TIME_OUTS_PER_ALARM_RUN } from "./TIME_OUTS_PER_ALARM_RUN";
 import { viewMessageFor } from "./viewMessageFor";
 
 const ROOM_CLOSED_CODE = 4000;
+const CATCH_UP_PAUSE_MS = 5000;
 
 function memoryFromStorage(sql: SqlStorage): RoomMemory {
   const { state, actionCount } = readMatchRow(sql);
@@ -118,6 +119,7 @@ export class Room extends DurableObject<Env> {
     if (request.headers.get("Upgrade") !== "websocket" || attachment === null) {
       return new Response("Expected a room connection", { status: 400 });
     }
+    this.makeEveryDueTimeOut(Date.now());
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server, [attachment.account]);
     server.serializeAttachment(attachment);
@@ -143,8 +145,13 @@ export class Room extends DurableObject<Env> {
     if (this.memory === null) {
       return;
     }
-    this.makeSomeDueTimeOuts(Date.now());
-    await this.moveAlarmToNextDeadline();
+    const now = Date.now();
+    if (this.connectedAccounts().length > 0) {
+      this.makeEveryDueTimeOut(now);
+    } else {
+      this.makeSomeDueTimeOuts(now);
+    }
+    await this.moveAlarmToNextDeadline(now + CATCH_UP_PAUSE_MS);
   }
 
   override async webSocketMessage(
@@ -229,9 +236,10 @@ export class Room extends DurableObject<Env> {
     return timeOuts.length;
   }
 
-  private async moveAlarmToNextDeadline(): Promise<void> {
-    const deadline =
-      this.memory === null ? null : (clockViewOf(this.memory.room.state)?.deadline ?? null);
+  private async moveAlarmToNextDeadline(whenOverdue = 0): Promise<void> {
+    const clock = this.memory === null ? null : clockViewOf(this.memory.room.state);
+    const isOverdue = clock !== null && clock.deadline <= Date.now();
+    const deadline = isOverdue ? Math.max(clock.deadline, whenOverdue) : (clock?.deadline ?? null);
     const alarm = await this.ctx.storage.getAlarm();
     if (alarm === deadline) {
       return;

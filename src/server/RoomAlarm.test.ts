@@ -21,6 +21,9 @@ const SEED = 7;
 const LATENESS_MS = 60_000;
 const HOUR_MS = 3_600_000;
 const CATCH_UP = { timeout: 10_000 };
+const CLOCK_VIEW_SCHEMA = v.object({
+  view: v.object({ clock: v.object({ deadline: v.number() }) }),
+});
 const REJECTED_SCHEMA = v.object({ type: v.literal("rejected") });
 
 type Listener = {
@@ -177,7 +180,7 @@ describe("Room alarm", () => {
       });
   });
 
-  it("makes many overdue time-outs over several alarm runs, so other rooms get their turn", async () => {
+  it("catches up a few time-outs per alarm run, with pauses, while nobody is connected", async () => {
     const stub = env.ROOMS.getByName("alarm-backlog");
     await stub.startMatch(PLAYERS);
     await replaceSavedMatch("alarm-backlog", {
@@ -186,18 +189,33 @@ describe("Room alarm", () => {
       losesAlarm: false,
     });
 
-    const madeByFirstRun = await runInDurableObject(stub, async (instance, state) => {
+    const run = await runInDurableObject(stub, async (instance, state) => {
       const madeBefore = timeOutCountOf(state.storage.sql);
+      const ranAt = Date.now();
       await instance.alarm();
-      return timeOutCountOf(state.storage.sql) - madeBefore;
+      const alarm = (await state.storage.getAlarm()) ?? 0;
+      return { made: timeOutCountOf(state.storage.sql) - madeBefore, pause: alarm - ranAt };
     });
 
-    expect(madeByFirstRun).toBe(TIME_OUTS_PER_ALARM_RUN);
-    await expect.poll(async () => alarmOf("alarm-backlog"), CATCH_UP).toBeGreaterThan(Date.now());
-    const made = await runInDurableObject(stub, (instance, state) =>
-      timeOutCountOf(state.storage.sql),
-    );
-    expect(made).toBeGreaterThan(5 * TIME_OUTS_PER_ALARM_RUN);
+    expect(run.made).toBe(TIME_OUTS_PER_ALARM_RUN);
+    expect(run.pause).toBeGreaterThanOrEqual(5_000);
+    expect(run.pause).toBeLessThan(10_000);
+  });
+
+  it("makes every overdue time-out when a player connects and sends them only the view of now", async () => {
+    await env.ROOMS.getByName("alarm-backlog-connect").startMatch(PLAYERS);
+    await replaceSavedMatch("alarm-backlog-connect", {
+      startedAt: Date.now() - 6 * HOUR_MS,
+      isOver: false,
+      losesAlarm: false,
+    });
+
+    const listener = await listenAs("alarm-backlog-connect", ANN);
+
+    await expect.poll(() => listener.received.length).toBeGreaterThan(0);
+    const { view } = v.parse(CLOCK_VIEW_SCHEMA, listener.received[0]);
+    expect(view.clock.deadline).toBeGreaterThan(Date.now());
+    expect(listener.received).toHaveLength(1);
   });
 
   it("makes every overdue time-out before it answers a message", async () => {
