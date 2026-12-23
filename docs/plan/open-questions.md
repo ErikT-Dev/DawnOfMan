@@ -4975,12 +4975,31 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Question:** a room whose alarm has not run for a long time made all its overdue time-outs in one
   go (Q124.12). About 5,500 of them overflowed the call stack at every try, so the match stood still;
   45 rooms with about 550 each kept the server from answering for 13 seconds. How does a room catch up?
-- **Solution:** an alarm run makes at most 5 overdue time-outs, then sets the alarm again at the next
-  deadline, which has passed, so it runs again at once and other requests are answered in between. A
-  message still waits until every time-out already due is made (Q124.7). Each time-out still counts
-  from its own deadline and is logged (TL3.1 to TL3.3), as before. While a room catches up, its players see
-  the turns pass a few at a time. It costs one alarm write per 5 time-outs, less than normal play
-  (`alarm-writes-per-turn`). Options: all in one run without recursion (the server still stands
-  still); skip the overdue turns (against TL3.1). Easy to undo.
+- **Solution:** while nobody is connected to the room, an alarm run makes at most 20 overdue
+  time-outs and sets the next alarm 5 seconds later, until the room has caught up. When a player
+  connects or sends a message, and when an alarm runs with a player connected, every time-out
+  already due is made first (Q124.7), so a player who opens the match sees it as it stands now.
+  Each time-out still counts from its own deadline and is logged (TL3.1 to TL3.3), as before. It
+  costs one alarm write per 20 time-outs, less than normal play (`alarm-writes-per-turn`).
+  Options: all in one run without recursion (the server stands still); a few per run without a
+  pause (tried: with 52 rooms the local server stayed slow for over 30 seconds and a browser test
+  failed); skip the overdue turns (against TL3.1). Easy to undo.
 - **Where:** `src/server/makeDueTimeOuts.ts`, `src/server/Room.ts`,
   `src/server/TIME_OUTS_PER_ALARM_RUN.ts`.
+
+## Q136. Settled while building the guest's first name (phase 11, item 2.2)
+
+- **From:** the builder of item 2.2 (2026-12-23).
+- **Questions and solutions:**
+  1. **How the name is made** (AC1.2): three words, one from each of three lists of 32 (such as
+     "Swift River Hunter"), each word at most 6 letters, so a name is at most 20 characters; 32,768
+     names. The Worker draws 5 and suggests the first that is free. If all 5 are taken, it suggests
+     a word with a random number, not looked up. Easy to undo.
+  2. **What `open_site` answers without a login:** a message of its own, `visitor_view`, with the
+     name. A token that is wrong or out of time is still refused, and the browser then asks again
+     without it. The name is not reserved: if someone takes it first, the player sees
+     `username_taken`. Easy to undo.
+  3. **When the name arrives late** or not at all, the lobby is already usable with an empty field;
+     a name never replaces what the player typed, or a field they emptied. Easy to undo.
+- **Where:** `src/server/suggestUsername.ts`, `src/server/visitorViewMessage.ts`,
+  `src/shared/VisitorViewMessage.ts`, `src/client/SiteStore.ts`, `src/client/Lobby.tsx`.

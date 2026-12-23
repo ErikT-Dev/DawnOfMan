@@ -102,9 +102,12 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Q134.2: the check opens as a panel under the lobby after the button is pressed, with a Cancel
   button, and a new guest who creates a room passes it twice. Option: a check always visible in the
   form. Shows up in the lobby.
-- Q135: a match that nobody's clock has moved for a long time (after a long outage) catches up on its
-  missed turns 5 at a time, so the site keeps answering. Option: all at once, which made the site stand
-  still. Players in such a match see the turns pass quickly one after another.
+- Q135: a match nobody is in, whose clock stood still for a long time (after a long outage), catches
+  up on its missed turns 20 at a time with 5 seconds between, or all at once when a player opens it.
+  Option: always all at once, which made the site stand still. Players see the match as it stands now.
+- Q136: the suggested first name has three words from three lists of 32; the lobby asks the Worker for
+  it when a visitor opens the site. Option: make it in the browser, which cannot know whether it is
+  free. Shows up in the username field, and as one more request per new player's visit (budget 10).
 - Protected files for the human check (WF-04), none of which loosens a check: `tools/harness/` (the
   site driver sends or leaves out the human check and starts the stand-in service);
   `vitest.config.ts`, `playwright.config.ts` and `e2e/SCALED_CLOCK_SERVER.ts` (the server and
@@ -250,10 +253,19 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
     the test keys.
   - A browser test started right after the local server can time out while old local rooms play
     their overdue time-outs (C1): the Worker did not answer for some 15 seconds.
-- [ ] **2.2 The guest's first name** (small). AC1.2: the username field is prefilled with a random
+- [x] **2.2 The guest's first name** (small). AC1.2: the username field is prefilled with a random
   free name of at most 20 characters, such as "Swift River Hunter". The Worker makes it and checks
   that it is free, in the answer to `open_site` without a token. Server tests for its form
   (`isValidUsername`), its length and a taken name.
+  Done (2026-12-23), Q136. `open_site` without a token answers `visitor_view` with
+  `suggestedUsername` (`suggestUsername.ts`); a missing token on any other intent is still
+  `not_logged_in`.
+  For later items:
+  - 5: what a logged-out visitor sees of the players online can join `visitor_view`. The site
+    driver does not send `open_site` without a token yet, and its `SITE_REPLY_SCHEMA.ts` does not
+    know `visitor_view`.
+  - 6.2: after a `log_out` in the browser, call `SiteStore.refresh()` or go through `runAction`, so
+    that a new name is fetched; forgetting the login clears the old one.
 - [ ] **3.1 Passwords, signup and login** (large). AC1.3, AC1.5, AC1.6, AC1.13. The hashing Durable
   Object (Q132.8, DO-02: it needs no storage), measured locally first: does the runtime take
   600,000 iterations in one call? Addresses: validity (AC1.3) and the form two addresses are
@@ -329,10 +341,14 @@ Fixed (2026-12-23), Q135: confirmed and reproduced on copies of the local rooms.
 cause, that a room made every overdue time-out in one go. (1) The stack overflow came from the
 scaled-clock server (8789): one old room with about 5,500 overdue time-outs, which failed at every try
 and never moved on. (2) The 15 seconds without an answer were on the normal server (8787): 45 old
-rooms with about 530 each, all on the first alarm after the start; a request took 12.7 s, now at most
-1.9 s. Time-outs are now made in a loop, 5 per alarm run. A live room could reach the overflow only
-after several days without an alarm (a turn takes at least 75 s), the standstill after some hours in
-which many rooms were open; before 13, matches everyone left stay open (known gap of phase 10).
+rooms with about 530 each, all on the first alarm after the start; a request took 12.7 s. Time-outs
+are now made in a loop, and a room nobody is connected to makes 20 per alarm run, 5 s apart. With the
+old rooms aged by 11 hours again, the browser tests `firstPage`, `humanCheck` and `firstPath` passed 3
+times out of 3 at 1280x720. A live room could reach the overflow only after several days without an
+alarm (a turn takes at least 75 s), the standstill after some hours in which many rooms were open;
+before 13, matches everyone left stay open (known gap of phase 10). Seen once and not explained: in
+one run both local servers stood still for about 9 s at the same moment, and a human check ran into
+its 5-second limit; it did not come back in 6 further runs.
 
 #### Helper log
 
