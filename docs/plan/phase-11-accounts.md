@@ -693,6 +693,7 @@ one worker, and GitHub passed it.
 | Builder 6.1 | 28 | 286,600 | 55 | done |
 | Builder 6.2 | 34 | 310,617 | 61 | done |
 | Builder 6.3, 7 | 19 | 223,451 | 37 | done |
+| Finisher | 32 | 150,041 | 58 | done |
 
 ## Report
 
