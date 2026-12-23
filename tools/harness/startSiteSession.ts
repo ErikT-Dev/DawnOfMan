@@ -25,7 +25,7 @@ export async function startSiteSession(
       const before = await siteTables(context.server);
       const reply = await runSiteStep(context, siteStep);
       context.stepReplies.push(reply);
-      const isRejected = reply !== null && !["guest_made", "site_view", "accepted"].includes(reply);
+      const isRejected = reply !== null && !["guest_made", "site_view", "logged_out", "accepted"].includes(reply);
       if (isRejected && (await siteTables(context.server)) !== before) {
         context.problems.push(`the rejected step ${JSON.stringify(step)} changed the site's tables`);
       }

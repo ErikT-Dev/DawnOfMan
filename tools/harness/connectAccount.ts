@@ -9,7 +9,7 @@ import type { SiteContext } from "./SiteContext.ts";
 export async function connectAccount(context: SiteContext, name: string): Promise<string> {
   const reply = await postAs(context, name, "open_site");
   const account = accountNamed(context, name);
-  const room = reply.type === "rejected" ? null : reply.view.room;
+  const room = "view" in reply ? reply.view.room : null;
   if (room?.state !== "running" || account.token === null || account.connection !== null) {
     return describeSiteReply(reply);
   }

@@ -1,7 +1,10 @@
 import * as v from "valibot";
 import { ROOM_SIZES } from "../../src/shared/ROOM_SIZES.ts";
 
-const AS = { as: v.string() };
+const AS = {
+  as: v.string(),
+  token: v.optional(v.picklist(["own", "forged", "other"]), "own"),
+};
 
 export const SITE_STEP_SCHEMA = v.variant("action", [
   v.strictObject({ ...AS, action: v.literal("open_site") }),
@@ -17,5 +20,7 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
   v.strictObject({ ...AS, action: v.literal("send_chat"), text: v.string() }),
   v.strictObject({ ...AS, action: v.literal("connect") }),
   v.strictObject({ ...AS, action: v.literal("disconnect") }),
+  v.strictObject({ ...AS, action: v.literal("log_out") }),
+  v.strictObject({ as: v.string(), action: v.literal("send_raw"), raw: v.string() }),
   v.strictObject({ action: v.literal("wait"), seconds: v.number() }),
 ]);

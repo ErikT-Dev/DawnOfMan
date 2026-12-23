@@ -3,10 +3,16 @@ import { connectAccount } from "./connectAccount.ts";
 import { describeSiteReply } from "./describeSiteReply.ts";
 import { disconnectAccount } from "./disconnectAccount.ts";
 import { keepAccount } from "./keepAccount.ts";
+import { logAccountOut } from "./logAccountOut.ts";
+import { moveSiteTimesBack } from "./moveSiteTimesBack.ts";
+import { postRawIntent } from "./postRawIntent.ts";
 import { postAs } from "./postAs.ts";
 import { sendChat } from "./sendChat.ts";
 import type { SiteContext } from "./SiteContext.ts";
 import type { SiteStep } from "./SiteStep.ts";
+import { withStepToken } from "./withStepToken.ts";
+
+type PlayerStep = Exclude<SiteStep, { readonly action: "wait" | "send_raw" }>;
 
 async function makeGuest(context: SiteContext, name: string, username: string): Promise<string> {
   const reply = await postAs(context, name, "make_guest", { username });
@@ -22,7 +28,7 @@ async function openSite(context: SiteContext, name: string): Promise<string | nu
     : describeSiteReply(await postAs(context, name, "open_site"));
 }
 
-export async function runSiteStep(context: SiteContext, step: SiteStep): Promise<string | null> {
+async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<string | null> {
   switch (step.action) {
     case "open_site":
       return openSite(context, step.as);
@@ -45,7 +51,18 @@ export async function runSiteStep(context: SiteContext, step: SiteStep): Promise
     case "disconnect":
       await disconnectAccount(context, step.as);
       return null;
-    case "wait":
-      return null;
+    case "log_out":
+      return logAccountOut(context, step.as);
   }
+}
+
+export async function runSiteStep(context: SiteContext, step: SiteStep): Promise<string | null> {
+  if (step.action === "wait") {
+    await moveSiteTimesBack(context.server, step.seconds);
+    return null;
+  }
+  if (step.action === "send_raw") {
+    return describeSiteReply(await postRawIntent(context.server, step.raw));
+  }
+  return withStepToken(context, step.as, step.token, async () => runPlayerStep(context, step));
 }

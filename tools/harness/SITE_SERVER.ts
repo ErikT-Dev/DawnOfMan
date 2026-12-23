@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { createTestHarness, type TestHarness } from "wrangler";
 import { queryRows } from "./queryRows.ts";
+import { siteTableNames } from "./siteTableNames.ts";
 
 const SITE_SECRET = "site-secret-of-the-site-driver";
 
@@ -22,8 +23,9 @@ async function startedServer(): Promise<TestHarness> {
 
 async function startFresh(): Promise<TestHarness> {
   const server = await startedServer();
-  await queryRows(server, "DELETE FROM rooms");
-  await queryRows(server, "DELETE FROM accounts");
+  for (const table of await siteTableNames(server)) {
+    await queryRows(server, `DELETE FROM ${table}`);
+  }
   return server;
 }
 

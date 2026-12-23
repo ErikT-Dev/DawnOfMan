@@ -1,11 +1,26 @@
 import * as v from "valibot";
 import { accountNamed } from "./accountNamed.ts";
+import { MS_PER_DAY } from "./MS_PER_DAY.ts";
 import { namesIn } from "./namesIn.ts";
 import { postAs } from "./postAs.ts";
 import { queryRows } from "./queryRows.ts";
 import type { SiteContext } from "./SiteContext.ts";
 
-const ACCOUNT_ROW_SCHEMA = v.object({ username: v.string(), registered: v.number() });
+const ACCOUNT_ROW_SCHEMA = v.object({
+  username: v.string(),
+  registered: v.number(),
+  lastUsedAt: v.nullable(v.number()),
+});
+
+const FIND_ACCOUNT = `SELECT username, registered,
+COALESCE((SELECT MAX(last_used_at) FROM logins WHERE account_id = accounts.id), last_used_at) AS lastUsedAt
+FROM accounts WHERE username = ?1`;
+
+function daysUnusedSince(lastUsedAt: number | null): number | undefined {
+  return lastUsedAt === null
+    ? undefined
+    : Math.max(0, Math.floor((Date.now() - lastUsedAt) / MS_PER_DAY));
+}
 
 async function accountForThen(
   context: SiteContext,
@@ -13,7 +28,7 @@ async function accountForThen(
 ): Promise<Readonly<Record<string, unknown>>> {
   const [row] = await queryRows(
     context.server,
-    "SELECT username, registered FROM accounts WHERE username = ?1",
+    FIND_ACCOUNT,
     name,
   );
   const isLoggedIn =
@@ -22,8 +37,14 @@ async function accountForThen(
   if (row === undefined) {
     return { name, exists: false, logged_in: isLoggedIn };
   }
-  const { username, registered } = v.parse(ACCOUNT_ROW_SCHEMA, row);
-  return { name: username, registered: registered === 1, logged_in: isLoggedIn, exists: true };
+  const { username, registered, lastUsedAt } = v.parse(ACCOUNT_ROW_SCHEMA, row);
+  return {
+    name: username,
+    registered: registered === 1,
+    logged_in: isLoggedIn,
+    days_unused: daysUnusedSince(lastUsedAt),
+    exists: true,
+  };
 }
 
 export async function accountsForThen(

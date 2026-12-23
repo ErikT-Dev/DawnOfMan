@@ -10,7 +10,7 @@ async function screenOf(context: SiteContext, name: string): Promise<string | un
     return undefined;
   }
   const reply = await postAs(context, name, "open_site");
-  if (reply.type === "rejected") {
+  if (!("view" in reply)) {
     return undefined;
   }
   return reply.view.room === null ? "lobby" : SCREENS[reply.view.room.state];

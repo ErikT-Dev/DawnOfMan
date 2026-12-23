@@ -3,7 +3,14 @@ import { ROOM_SIZES } from "../../src/shared/ROOM_SIZES.ts";
 import { SEATS } from "../../src/shared/SEATS.ts";
 
 export const GIVEN_SITE_SCHEMA = v.object({
-  accounts: v.optional(v.array(v.object({ name: v.string() })), []),
+  accounts: v.optional(v.array(
+      v.object({
+        name: v.string(),
+        registered: v.optional(v.boolean(), false),
+        logged_in: v.optional(v.boolean(), true),
+        days_unused: v.optional(v.number(), 0),
+      }),
+    ), []),
   rooms: v.optional(
     v.array(
       v.object({
