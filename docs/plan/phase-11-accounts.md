@@ -171,6 +171,16 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - `tools/harness/` (protected, WF-04): the site driver changes usernames and icons, sets and reads them
   and their counts, and a rejected step may not change the list of changes either. No check was
   loosened. Shows up as more scenarios running.
+- Q142.1 (**hard to undo**, with the classes of Q132.9): one Durable Object for the whole site keeps the
+  list of players online; it stores nothing. Option: asking the server every few seconds. Shows up in
+  the lobby once item 6.2 draws the list.
+- Q142.2 to Q142.7: a tab whose login ended goes on showing the list as a visitor's; a token that is no
+  login gets the list and is not refused; the list is ordered by name; a failed update of the list does
+  not fail the player's own change; the estimated cost in awake time. Options in Q142.
+- `tools/harness/` (protected, WF-04): the site driver opens the site in browser tabs over the real
+  connection, and `then.online` is the list a visitor receives, which every open tab must show too. It
+  was put together from the rooms' connections before. No check was loosened. Shows up as more
+  scenarios running.
 
 ## Waiting for the owner
 
@@ -455,7 +465,7 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
   - 6.3: AC4.1 does not list the times of username and icon changes, stored for up to 8 days: the notice
     and the spec need a line for them. The picture credits are in
     `/player-icons/LICENCE.txt`: Lorc, Delapouite, Caro Asercion and Skoll.
-- [ ] **5 Players online** (large). AC3.1, AC3.2. The site's one Durable Object with hibernating
+- [x] **5 Players online** (large). AC3.1, AC3.2. The site's one Durable Object with hibernating
   WebSockets (Q132.9, DO-01, DO-02), a connection for every open tab, the token sent as
   `connectToRoom.ts` does it (never in the address). The list holds icon, username and status and
   changes on connect, close, login, logout, a changed name or icon, a deleted account, and when a
@@ -463,6 +473,26 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
   `RemoteGameHost`. No message from the client but the connect (DO-05); check
   `worker-requests-per-visit` (10). The driver's `open_site` with `tab`, `disconnect` with `tab`, and
   `then.online` for players outside a match.
+  Done (2026-12-23), Q142. `PlayersOnline.ts` is the Durable Object, `GET /api/players-online/connect` its
+  address; `refreshPlayersOnline.ts` tells it that accounts changed. In the browser `SiteStore` follows
+  the list and connects again when the login changes; reconnecting moved out of `RemoteGameHost` into
+  `ReconnectingSocket`, which both use. All scenarios of `players-online.yaml` pass but the one of 13
+  (Q132.4), and so does "Outside a match the current username shows". A visit takes 8 of its 10
+  requests, 2 of them for this connection (a visitor's, then the new guest's). No screen shows the list
+  yet (6.2); the browser test `firstPath` reads it from the connection.
+  For later items:
+  - 6.2: `state.playersOnline` of `SiteStore` holds `username`, `icon` and `status` (`online` or
+    `in_a_match`), ordered by name, or null before the first list. After a lost connection it keeps the
+    last list. A tab narrower than 1280 pixels does not open the site, so its player is not listed.
+  - Every later item: new code that ends a login, or changes an account's username or icon or whether it
+    is in a running match, calls `refreshPlayersOnline(env, accountIds)` after the database change (13:
+    leaving a match, the end of a room).
+  - Only 2 requests of a visit are left: `worker-requests-per-visit` is 10 (6.1, 6.2, 12).
+  - The driver: `open_site` and `disconnect` take `tab`; a player of a running room in `given` has the
+    site open in tab 1. After `log_in` a scenario needs `open_site` before the player is listed.
+  - Browser tests: `WorkerTraffic.siteMessages()` holds the lists a page received, `roomMessages()` only
+    the room's messages.
+  - 7 and the deployer: compare the awake time of `PlayersOnline` with the estimate of Q142.7.
 - [ ] **6.1 The account screens** (large). UI3.1, D12: signup, login, forgotten password, setting a new
   password, a confirmed address and `link_expired`, in the look of phase 08 (`src/client/styles`,
   `site.module.css`). The notices of AC1.4 name the spam folder; the guest's warning of Q132.13.

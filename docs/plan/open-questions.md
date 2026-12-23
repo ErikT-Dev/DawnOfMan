@@ -5169,3 +5169,37 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `src/shared/PLAYER_ICON_PICTURES.ts`, `src/server/changeProfile.ts`, `src/server/changeUsername.ts`,
   `src/server/changeIcon.ts`, `src/shared/RoomPlayerView.ts`, `tools/harness/completeRawIntent.ts`,
   `harness/HARNESS.md`.
+
+## Q142. Settled while building the players online (phase 11, item 5)
+
+- **From:** the builder of item 5 (2026-12-23).
+- **Questions and solutions:**
+  1. **Where the list lives** (AC3, Q132.9): one Durable Object of the new class `PlayersOnline` for the
+     whole site, in the undeployed migration tag `v2` of `wrangler.jsonc` beside `PasswordHasher`. It
+     stores nothing: each open tab's connection carries its login and what the list shows of its
+     player, and the object reads them again from the database when told that an account changed.
+     **Hard to undo**, as Q132.9 says (DO-07).
+  2. **A login that ends while a tab is open** (logout, reset, deletion, the daily cleanup): the tab
+     stays connected as a visitor's, since AC3.1 shows the list to everyone. A room closes such a
+     connection instead (Q133.4). Option: close it and let the browser connect again, one more
+     request. Easy to undo.
+  3. **A forged, malformed or expired token** at this connection shows the list without adding the
+     player, and is not refused: a browser cannot read why a connection was refused and would try
+     again for ever. Nothing is shown that a visitor does not see. Option: refuse with 401, as a room
+     does. Easy to undo.
+  4. **The order of the list** (AC3 does not say): by username, small and capital letters alike. Easy to
+     undo.
+  5. **A message from the browser** on this connection has no use (DO-05), so the server closes the
+     connection. Easy to undo.
+  6. **When the list cannot be updated,** the change that caused it (a new name, a logout, the start of a
+     match) still succeeds, and the failure is written to the log without personal data. The list is
+     right again at that player's next change or visit. Option: fail the change. Easy to undo.
+  7. **Awake time** (CF-01, DO-08), an estimate: every arrival, departure or change keeps the object awake
+     for about 10 seconds, 1.25 GB-s of the 13,000 a day. 200 players with two visits of four such
+     moments each cost at most 2,000 GB-s. One object awake all day would cost 10,800, so it can never
+     pass the limit alone, but beside the rooms (Q20) it can. To be compared with Cloudflare's own
+     figures once live.
+- **Where:** `src/server/PlayersOnline.ts`, `src/server/connectToPlayersOnline.ts`,
+  `src/server/refreshPlayersOnline.ts`, `src/hosts/ReconnectingSocket.ts`,
+  `src/hosts/createPlayersOnlineFollower.ts`, `src/client/SiteStore.ts`, `wrangler.jsonc`,
+  `tools/harness/SITE_TABS.ts`.
