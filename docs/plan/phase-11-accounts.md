@@ -136,6 +136,17 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   may not change the emails or links either; the driver empties and compares its tables in one
   request each, which makes the harness run faster. `emails-per-day` is named as measured by the
   server tests. No check was loosened.
+- Q139.1 (part of the migration of Q132.6, **hard to undo**): two columns for a changed address that
+  waits to be confirmed. Option: a table of its own.
+- Q139.2 to Q139.5: the old address logs in until the new one is confirmed; a change whose email cannot
+  be sent is refused; a reset link goes to the address as it was confirmed, and goes on working for its
+  hour if the address changes meanwhile. Options in Q139.
+- Q139.6 to Q139.8: a reset or a deletion also closes the account's open matches in other browsers; how
+  the server answers a deletion; the daily cleanup runs at 00:10 UTC. Options in Q139.
+- `tools/harness/` (protected, WF-04): the site driver asks for and uses reset links, changes addresses,
+  deletes accounts, runs the daily cleanup, checks passwords and knows the screen `link_expired` from
+  the server's answer; its account steps moved to a file of their own. No check was loosened. Shows
+  up as more scenarios running.
 - Protected files for the human check (WF-04), none of which loosens a check: `tools/harness/` (the
   site driver sends or leaves out the human check and starts the stand-in service);
   `vitest.config.ts`, `playwright.config.ts` and `e2e/SCALED_CLOCK_SERVER.ts` (the server and
@@ -363,13 +374,33 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
     say yet which address an account has, or whether it is confirmed: 6.1 and 6.2 need it.
   - 7: look at the first live email: whether Brevo replaces the link with a tracking address of its
     own, and if so turn that off in Brevo's settings. `npm run dev` sends no emails.
-- [ ] **3.3 Reset, changing the address, deleting, cleanup** (large). AC1.7, AC1.10, AC1.15, AC1.16.
+- [x] **3.3 Reset, changing the address, deleting, cleanup** (large). AC1.7, AC1.10, AC1.15, AC1.16.
   Intents `request_reset`, `reset_password`, `change_email`, `delete_account`; deleting frees the
   name, ends logins and links, and leaves the room the account waits in; a running match keeps the
   seat until 13 (known gaps). Rooms and saved rows must cope with an account that no longer
   exists. The daily cleanup by a Cron Trigger (Q132.16): guests out of time, and old logins, links,
   failed logins and counts, by index (D1-04). The step `run_daily_cleanup`; the screen
   `link_expired`.
+  Done (2026-12-23), Q139. `requestReset.ts`, `resetPassword.ts`, `changeEmail.ts`, `deleteAccount.ts`,
+  `runDailyCleanup.ts` (the Worker's `scheduled`), migration `0006_pending_addresses.sql`. Every
+  scenario of this item passes, and so does "An expired emailed link shows its own message", but for
+  the one that needs 13 (Q132.4). Fixed on the way: an account deleted while its request was under
+  way could still create or join a room. Q133.2's guests without a login row are not found by the
+  cleanup.
+  For later items:
+  - 4: a new table that points to `accounts` needs `ON DELETE CASCADE`; `deleteAccounts.ts` deletes
+    for both a player and the cleanup, and old rows of changes can go in `runDailyCleanup.ts`.
+  - 5: `closeRoomConnections.ts` closes an account's connections at a logout, reset or deletion; the
+    list of players online must hear of the same three, and of the cleanup.
+  - 6.1: the link is `<site>/#reset=<token>`; send `reset_password` with `linkToken` and `password`, no
+    login needed. The answer is `logged_in`, `password_invalid` (the link still works) or
+    `link_expired`. `request_reset` answers `reset_requested`.
+  - 6.2: `change_email` answers `site_view`, which does not show the address, whether it is confirmed or
+    `accounts.pending_email` yet. `delete_account` answers `logged_out`.
+  - 13: `deleteAccounts.ts` leaves a running match alone; leaving it belongs there.
+  - Server tests: `testing/givePassword.ts` gives an account a password that costs no time to compare;
+    `testing/linkTokensTo.ts` reads both kinds of links. All test files share the stand-in's
+    mailbox, so an address must be used in one file only.
 - [ ] **4 Usernames and player icons** (large). AC2.1 to AC2.6. Intents `change_username` and
   `change_icon` with their checks in the spec's order; changes kept with their time, 4 in 7 days and
   10 in 24 hours. `public/player-icons/`: a set of animals from https://github.com/game-icons/icons

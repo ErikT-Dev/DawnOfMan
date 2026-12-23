@@ -5074,3 +5074,34 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `src/server/reserveEmail.ts`, `src/server/sendConfirmation.ts`, `src/server/sendEmail.ts`,
   `src/server/confirmEmail.ts`, `src/server/resendConfirmation.ts`, `src/server/EMAIL_TEXTS.ts`,
   `migrations/0005_emails.sql`, `harness/HARNESS.md`.
+
+## Q139. Settled while building reset, address change, deletion and cleanup (phase 11, item 3.3)
+
+- **From:** the builder of item 3.3 (2026-12-23).
+- **Questions and solutions:**
+  1. **Where a changed address waits** (AC1.10): two new columns, `accounts.pending_email` and its
+     compared form, only added. **Hard to undo**, as part of the migration of Q132.6.
+  2. **What a waiting address does:** the account logs in with its old address until the new one is
+     confirmed. Asking for the link again sends it to the waiting address. Changing back to the
+     account's own unconfirmed address ends the change. When another account confirms the waiting
+     address first, it is removed (AC1.11). Option: log in with the waiting address too, although
+     nobody has shown that it is the player's. Easy to undo.
+  3. **A change whose email cannot be sent** is refused with `email_not_sent` and changes nothing, like
+     asking for the link again (Q138.2), also when the address is in use. Easy to undo.
+  4. **Where a reset link goes:** to the address as the account confirmed it, not as it was typed now.
+     `ann+x@...` counts as `ann@...` (AC1.11), but with some mail services it is another person's
+     mailbox. Easy to undo.
+  5. **A reset link after the address changed** goes on working for its hour: AC1.17 lists what ends a
+     link, and this is not in it. Option: end it, which needs a change of the spec. Easy to undo.
+  6. **Open matches in other browsers:** a reset and a deletion end the logins, so the room closes those
+     connections too, with code 4001 as at logout (Q133.4). Easy to undo.
+  7. **The answer to deleting an account** is `logged_out`, since that is what the browser has to do; a
+     requested reset has its own answer, `reset_requested`. Easy to undo.
+  8. **When the cleanup runs** (AC1.16, Q132.16): every day at 00:10 UTC. One set of 9 statements in one
+     transaction, whatever the number of guests, each found by an index. It also deletes logins
+     unused for 90 days, links out of time, failed logins older than 15 minutes and the email counts
+     of days that ended. Easy to undo.
+- **Where:** `migrations/0006_pending_addresses.sql`, `src/server/changeEmail.ts`,
+  `src/server/sendConfirmation.ts`, `src/server/requestReset.ts`, `src/server/resetPassword.ts`,
+  `src/server/deleteAccount.ts`, `src/server/deleteAccounts.ts`, `src/server/runDailyCleanup.ts`,
+  `wrangler.jsonc`.
