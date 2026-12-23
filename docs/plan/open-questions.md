@@ -5105,3 +5105,24 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `src/server/sendConfirmation.ts`, `src/server/requestReset.ts`, `src/server/resetPassword.ts`,
   `src/server/deleteAccount.ts`, `src/server/deleteAccounts.ts`, `src/server/runDailyCleanup.ts`,
   `wrangler.jsonc`.
+
+## Q140. A faster check (phase 11, finding C3)
+
+- **From:** the fixer of C3 (2026-12-23).
+- **Question:** `npm run check` took 4.9 of its 5 minutes with more tests to come. How does it get
+  faster without checking less?
+- **Solution:**
+  1. **Steps together:** a step argument of the check tool may hold several steps joined with ` + `;
+     they run at the same time, each prints its output when all are done, and the check stops after
+     the group if any failed. Every step stays named as `npm run <step>` (WF-20). `typegen` runs
+     before the group, because lint and types read the file it writes. The harness, the tests and the
+     build stay one after another, because the harness measures time and the tests use the build
+     folder. Option: more at once, which would disturb the time measurements. Easy to undo.
+  2. **The site driver** prepares each query once, reads the table and column names once per server
+     (they change only by a migration, applied before) and seeds and shifts times in one batch.
+  3. **The simulator** decides that a player saw a change as soon as a part of the match that every
+     view holds unchanged differs; otherwise it compares the full views as before. The hexes are left
+     out of the short cut, since a tribe can see its own birth hex differently. `isHexConnectedTo`
+     tests the cheap condition first, with the same answer.
+- **Where:** `package.json`, `tools/check/`, `tools/harness/siteStatementMaker.ts`,
+  `tools/simulator/findStepProblems.ts`, `src/rules/isHexConnectedTo.ts`.

@@ -152,6 +152,12 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   `vitest.config.ts`, `playwright.config.ts` and `e2e/SCALED_CLOCK_SERVER.ts` (the server and
   browser tests use the stand-in in place of Cloudflare); `kit.json` (the stand-in's files become
   protected too).
+- Q140 (protected, WF-04): the `check` script in `package.json` runs the steps that only read files at
+  the same time, joined with ` + `, and names `lint:code`, `lint:format`, `typegen` and `types` in
+  place of `lint` and `typecheck`, which stay for use by hand. `tools/check/checkTool.ts` runs such a
+  group and fails when any step in it fails; `tools/harness/` and `tools/simulator/` leave out work
+  done twice. No step, count, scenario or limit changes. Option: leave the check at 4.9 of its 5
+  minutes. Shows up in the time of `npm run check`.
 
 ## Waiting for the owner
 
@@ -467,6 +473,15 @@ that no test of hashing or logging in relies on it and that no live code can rea
 
 **C3 (coordinator)** `npm run check` took 4.84 of its 5 minutes after item 3.3 (3.7 at the end of phase
 10). A helper makes it faster before item 4, without weakening any check.
+Fixed (2026-12-23), Q140: from 4.9 to 3.58 minutes in the same hour. The static steps run together
+(80 to 47 s); the site driver prepares each database query once and sends the ones that belong
+together as one batch, and the simulator no longer builds two views to compare when the open parts of
+the match already differ (harness 142 to 95 s). The harness report is the same before and after,
+apart from the date and the measured time. For later items: a new step that only reads files joins
+the group with ` + ` in the `check` script; one that writes files gets its own place. In the site
+driver, use `queryRowsTogether` for several queries and keep values out of the query text, because
+every query text stays prepared. The next saving, if needed: play the simulation while the scenarios
+run (some 35 s), which loads the machine during the scenarios.
 
 #### Helper log
 
