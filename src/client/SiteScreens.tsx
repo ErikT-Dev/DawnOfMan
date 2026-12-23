@@ -9,8 +9,8 @@ import { siteNoticeText } from "./siteNoticeText";
 import type { SiteStore } from "./SiteStore";
 import styles from "./SiteScreens.module.css";
 import { useAddressHash } from "./useAddressHash";
+import { useOpenGameStore } from "./useOpenGameStore";
 import { useSiteStoreState } from "./useSiteStoreState";
-import { useWaitingRoomRefresh } from "./useWaitingRoomRefresh";
 
 type Props = {
   readonly store: SiteStore;
@@ -28,10 +28,11 @@ export function SiteScreens({ store, gameParts, humanCheck, onReload }: Props): 
   useEffect(() => {
     store.clearRejection();
   }, [store, hash]);
-  useWaitingRoomRefresh(store, state.view?.room?.state === "waiting");
+  const { view, token } = state;
+  const gameStore = useOpenGameStore(gameParts.openGameHost, view?.room, token, store);
   const page = state.isOpening ? null : accountPageOf(hash);
   const notice = page === null ? siteNoticeText(state) : null;
-  const isInMatch = state.view?.room?.state === "running";
+  const isInMatch = view?.room?.state === "running";
   const isScreenShown = page === null || isInMatch;
   return (
     <div className={isInMatch ? styles["match"] : styles["site"]}>
@@ -45,7 +46,13 @@ export function SiteScreens({ store, gameParts, humanCheck, onReload }: Props): 
         <>
           <div className={styles["screen"]} inert={page !== null}>
             {isScreenShown ? (
-              <SiteScreen store={store} state={state} gameParts={gameParts} onReload={onReload} />
+              <SiteScreen
+                store={store}
+                state={state}
+                gameStore={gameStore}
+                gameParts={gameParts}
+                onReload={onReload}
+              />
             ) : null}
           </div>
           <div className={page === null ? styles["besideScreen"] : styles["account"]}>

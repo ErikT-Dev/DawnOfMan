@@ -5,15 +5,16 @@ import type { GameHost } from "../shared/GameHost";
 import type { GameHostEvent } from "../shared/GameHostEvent";
 import type { GameHostListener } from "../shared/GameHostListener";
 import type { GameIntent } from "../shared/GameIntent";
-import { LOGGED_OUT_CODE } from "../shared/LOGGED_OUT_CODE";
 import { parseServerMessage } from "../shared/parseServerMessage";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { PlayerView } from "../shared/PlayerView";
 import type { ResyncMessage } from "../shared/ResyncMessage";
 import { ROOM_SOCKET_PROTOCOL } from "../shared/ROOM_SOCKET_PROTOCOL";
+import type { RoomView } from "../shared/RoomView";
 import type { ServerMessage } from "../shared/ServerMessage";
 import { ATTEMPTS_BEFORE_LOGIN_IN_DOUBT } from "./ATTEMPTS_BEFORE_LOGIN_IN_DOUBT";
 import type { ConnectionLoss } from "./ConnectionLoss";
+import { lastStatusOf } from "./lastStatusOf";
 import type { RemoteGameHostOptions } from "./RemoteGameHostOptions";
 import { ReconnectingSocket } from "./ReconnectingSocket";
 
@@ -32,6 +33,7 @@ export class RemoteGameHost implements GameHost {
   private status: ConnectionStatus = "connecting";
   private latestView: PlayerView | null = null;
   private latestServerTime = 0;
+  private latestRoom: RoomView | null = null;
 
   constructor(options: RemoteGameHostOptions) {
     this.options = options;
@@ -91,6 +93,9 @@ export class RemoteGameHost implements GameHost {
     if (this.latestView !== null) {
       listener({ type: "view", view: this.latestView, serverTime: this.latestServerTime });
     }
+    if (this.latestRoom !== null) {
+      listener({ type: "room", room: this.latestRoom });
+    }
     return () => {
       this.listeners.delete(listener);
     };
@@ -108,8 +113,9 @@ export class RemoteGameHost implements GameHost {
   }
 
   private whenConnectionLost({ code, failedAttempts }: ConnectionLoss): void {
-    if (code === LOGGED_OUT_CODE) {
-      this.stop("logged_out");
+    const lastStatus = lastStatusOf(code);
+    if (lastStatus !== null) {
+      this.stop(lastStatus);
       return;
     }
     this.setStatus("reconnecting");
@@ -139,6 +145,8 @@ export class RemoteGameHost implements GameHost {
         this.emit({ type: "view", view: message.view, serverTime: message.serverTime });
         return;
       case "room_view":
+        this.latestRoom = message.room;
+        this.emit({ type: "room", room: message.room });
         return;
       case "accepted":
         this.unanswered.delete(message.actionId);

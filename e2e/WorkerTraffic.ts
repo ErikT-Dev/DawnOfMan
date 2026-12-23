@@ -36,10 +36,11 @@ export class WorkerTraffic {
       }
     });
     page.on("websocket", (socket) => {
-      this.sent.push({ kind: "connect", sentAt: Date.now() });
+      const isFromRoom = ROOM_SOCKET_PATH.test(new URL(socket.url()).pathname);
+      this.sent.push({ kind: isFromRoom ? "connect_to_room" : "connect", sentAt: Date.now() });
       socket.on("framereceived", ({ payload }) => {
         this.frames.push({
-          isFromRoom: ROOM_SOCKET_PATH.test(new URL(socket.url()).pathname),
+          isFromRoom,
           text: typeof payload === "string" ? payload : payload.toString("utf8"),
         });
       });

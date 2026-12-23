@@ -1,9 +1,8 @@
 import { render } from "@testing-library/react";
 import { vi } from "vitest";
 import type { PlayerIcon } from "../../shared/PlayerIcon";
-import { GameScreen } from "../GameScreen";
-import { ANN_TOKEN } from "./FakeSite";
 import { FakeGameRooms } from "./FakeGameRooms";
+import { GameScreenInRoom } from "./GameScreenInRoom";
 
 const GAME_SCREEN_PLAYERS = ["Ann", "Bob"];
 
@@ -17,14 +16,11 @@ export function openGameScreen(
   reload = vi.fn(),
 ): ReturnType<typeof render> {
   return render(
-    <GameScreen
-      roomCode="ABCDEF"
-      token={ANN_TOKEN}
+    <GameScreenInRoom
       isGuest
       players={GAME_SCREEN_PLAYERS}
       playerIcons={GAME_SCREEN_ICONS}
       parts={rooms.parts}
-      logins={{ endLogin: vi.fn(), checkLogin: vi.fn() }}
       onReload={reload}
     />,
   );

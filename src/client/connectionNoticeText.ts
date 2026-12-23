@@ -11,6 +11,8 @@ export function connectionNoticeText(connection: ConnectionStatus): string | nul
     case "connected":
     case "outdated":
     case "logged_out":
+    case "left_room":
+    case "start_not_accepted":
       return null;
     default: {
       const unhandled: never = connection;

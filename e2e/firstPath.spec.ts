@@ -8,13 +8,13 @@ import { expectNoHiddenGameInformation } from "./expectNoHiddenGameInformation";
 import { expectNothingHidden } from "./expectNothingHidden";
 import { onlineStatusOf } from "./onlineStatusOf";
 import { readRoomState } from "./readRoomState";
-import { readSiteSecret } from "./readSiteSecret";
-import { refreshesPerMinute } from "./refreshesPerMinute";
+import { restartRoomOf } from "./restartRoomOf";
 import { scoutAndMove } from "./scoutAndMove";
 import { screenshot } from "./screenshot";
 import { secondWindow } from "./secondWindow";
 import { test } from "./test";
 import { visitRequests } from "./visitRequests";
+import { waitingRequestsPerMinute } from "./waitingRequestsPerMinute";
 import { WorkerTraffic } from "./WorkerTraffic";
 
 const FRIEND_JOINS_AFTER_MS = 15_000;
@@ -31,7 +31,6 @@ type MatchStart = {
   readonly first: Player;
   readonly second: Player;
   readonly code: string;
-  readonly createdAt: number;
   readonly joinedAt: number;
   readonly openedAt: number;
 };
@@ -67,7 +66,6 @@ async function startMatch(first: Player, second: Player, testInfo: TestInfo): Pr
   await expect(first.page.getByRole("heading", { name: "Lobby" })).toBeVisible();
   await checkScreen(first.page, testInfo, "lobby");
   await first.page.getByRole("textbox", { name: "Username" }).fill(first.username);
-  const createdAt = Date.now();
   await first.page.getByRole("button", { name: "Create room" }).click();
   const code = (await first.page.getByRole("definition").innerText()).trim();
   await checkScreen(first.page, testInfo, "waiting-room");
@@ -81,23 +79,12 @@ async function startMatch(first: Player, second: Player, testInfo: TestInfo): Pr
     await page.getByRole("button", { name: "Accept" }).click();
   }
   await expectMatchStarted([first.page, second.page]);
-  return { first, second, code, createdAt, joinedAt, openedAt: Date.now() };
+  return { first, second, code, joinedAt, openedAt: Date.now() };
 }
 
 async function inTurnOrder(start: MatchStart): Promise<readonly [Player, Player]> {
   const isFirstToPlay = await start.first.page.getByText("Your turn").isVisible();
   return isFirstToPlay ? [start.first, start.second] : [start.second, start.first];
-}
-
-async function restartRoom(start: MatchStart, request: APIRequestContext): Promise<void> {
-  const reconnections = [start.first, start.second].map(async ({ page }) =>
-    page.waitForEvent("websocket"),
-  );
-  const response = await request.post(`/site/room-codes/${start.code}/restart`, {
-    headers: { Authorization: `Bearer ${readSiteSecret()}` },
-  });
-  expect(response.status()).toBe(204);
-  await Promise.all(reconnections);
 }
 
 async function endTurn(player: Player, next: Player): Promise<void> {
@@ -111,11 +98,7 @@ function checkBudgets(start: MatchStart, testInfo: TestInfo): void {
   const visits = [start.first, start.second].map(
     ({ traffic }) => visitRequests(traffic.requests(), start.openedAt).length,
   );
-  const waiting = refreshesPerMinute(
-    start.first.traffic.requests(),
-    start.createdAt,
-    start.joinedAt,
-  );
+  const waiting = waitingRequestsPerMinute(start.first.traffic.requests(), start.joinedAt);
   testInfo.annotations.push(
     { type: "worker-requests-per-visit", description: visits.join(", ") },
     { type: "waiting-room-requests-per-minute", description: waiting.toFixed(1) },
@@ -162,7 +145,7 @@ test("two players play the first path through refresh and room restart", async (
       return scouted.movedTo;
     });
   await test.step("the room restarts and the first player ends the turn", async () => {
-    await restartRoom(start, request);
+    await restartRoomOf(start.code, [ann.page, bob.page], request);
     await expect(
       firstToPlay.page.getByRole("button", { name: `Human on ${movedTo}` }),
     ).toBeVisible();

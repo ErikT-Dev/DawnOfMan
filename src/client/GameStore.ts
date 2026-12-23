@@ -34,6 +34,7 @@ function withEvent(
         rejection: { reason: event.reason, intent: rolledBack?.intent ?? null },
       };
     }
+    case "room":
     case "login_in_doubt":
       return state;
     default: {

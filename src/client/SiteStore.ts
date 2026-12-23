@@ -1,8 +1,11 @@
 import type { SitePost } from "../hosts/SitePost";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
+import type { RoomLoss } from "../shared/RoomLoss";
 import type { RoomSize } from "../shared/RoomSize";
+import type { RoomView } from "../shared/RoomView";
 import type { SessionToken } from "../shared/SessionToken";
 import type { SiteIntent } from "../shared/SiteIntent";
+import type { SiteView } from "../shared/SiteView";
 import type { SessionTokenStore } from "./SessionTokenStore";
 import type { SiteAnswer } from "./SiteAnswer";
 import type { SiteStoreOptions } from "./SiteStoreOptions";
@@ -24,6 +27,7 @@ export class SiteStore {
   private state: SiteStoreState;
   private followedList: FollowedList | null = null;
   private actionsStarted = 0;
+  private roomFromConnection: RoomView | null = null;
 
   constructor({ post, tokens, askHumanCheck, followPlayersOnline }: SiteStoreOptions) {
     this.post = post;
@@ -39,6 +43,7 @@ export class SiteStore {
       isOpening: token !== null,
       isSending: false,
       rejection: null,
+      roomLoss: null,
       failure: null,
     };
   }
@@ -72,6 +77,29 @@ export class SiteStore {
       await this.openSite({ isUnreachableShown: false });
       await this.askForUsername();
     }
+  };
+
+  readonly followRoom = (room: RoomView): void => {
+    const { view } = this.state;
+    if (view?.room?.code === room.code) {
+      this.roomFromConnection = room;
+      this.update({ view: { ...view, room } });
+    }
+  };
+
+  readonly loseRoomConnection = (): void => {
+    this.roomFromConnection = null;
+  };
+
+  readonly leaveRoom = async (code: string, loss: RoomLoss): Promise<void> => {
+    const { view, isSending } = this.state;
+    if (view?.room?.code !== code) {
+      return;
+    }
+    this.roomFromConnection = null;
+    const isOwnDoing = isSending && loss === "left_room";
+    this.update({ view: { ...view, room: null }, roomLoss: isOwnDoing ? null : loss });
+    await this.openSite({ isUnreachableShown: false });
   };
 
   async createRoom(username: string, size: RoomSize): Promise<void> {
@@ -113,7 +141,7 @@ export class SiteStore {
       return false;
     }
     this.actionsStarted += 1;
-    this.update({ isSending: true, rejection: null });
+    this.update({ isSending: true, rejection: null, roomLoss: null });
     const wasLoggedInBefore = this.state.token !== null;
     const answer = await ask(this.post);
     const wasLoggedIn = wasLoggedInBefore || this.state.token !== null;
@@ -198,10 +226,10 @@ export class SiteStore {
       case "guest_made":
       case "logged_in":
         this.tokens.save(reply.token);
-        this.update({ token: reply.token, view: reply.view, failure: null });
+        this.update({ token: reply.token, ...this.answeredView(reply.view) });
         return;
       case "site_view":
-        this.update({ view: reply.view, failure: null });
+        this.update(this.answeredView(reply.view));
         return;
       case "visitor_view":
         this.update({ suggestedUsername: reply.suggestedUsername, failure: null });
@@ -225,6 +253,12 @@ export class SiteStore {
         throw new Error(`Unhandled site reply ${JSON.stringify(unhandled)}`);
       }
     }
+  }
+
+  private answeredView(view: SiteView): Partial<SiteStoreState> {
+    const followed = this.roomFromConnection;
+    const room = followed !== null && followed.code === view.room?.code ? followed : view.room;
+    return { view: { ...view, room }, failure: null, ...(room === null ? {} : { roomLoss: null }) };
   }
 
   private forgetLogin(): void {

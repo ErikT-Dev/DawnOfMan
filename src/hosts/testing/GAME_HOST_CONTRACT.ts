@@ -3,6 +3,7 @@ import { PROTOCOL_VERSION } from "../../shared/PROTOCOL_VERSION";
 import type { GameHostBench } from "./GameHostBench";
 import type { GameHostContractCase } from "./GameHostContractCase";
 import { HeardEvents } from "./HeardEvents";
+import { sampleRoom } from "./sampleRoom";
 import { sampleView } from "./sampleView";
 
 const MOVE = { type: "move", from: "0,0", to: "1,0" } as const;
@@ -62,6 +63,24 @@ function tellsANewSubscriberTheCurrentState({ host, connect, deliver }: GameHost
   expect(new HeardEvents(host).events).toEqual([
     { type: "connection", status: "connected" },
     { type: "view", view: sampleView(4), serverTime: 7_000 },
+  ]);
+}
+
+function tellsEveryChangeOfTheRoom({ host, connect, deliver }: GameHostBench): void {
+  connect();
+  const heard = new HeardEvents(host);
+  const waiting = sampleRoom("waiting");
+  const running = sampleRoom("running");
+  deliver({ type: "room_view", protocolVersion: PROTOCOL_VERSION, room: waiting });
+  deliver({ type: "room_view", protocolVersion: PROTOCOL_VERSION, room: running });
+  expect(heard.events).toEqual([
+    { type: "connection", status: "connected" },
+    { type: "room", room: waiting },
+    { type: "room", room: running },
+  ]);
+  expect(new HeardEvents(host).events).toEqual([
+    { type: "connection", status: "connected" },
+    { type: "room", room: running },
   ]);
 }
 
@@ -129,6 +148,10 @@ export const GAME_HOST_CONTRACT: ReadonlyArray<GameHostContractCase> = [
   {
     name: "tells a new subscriber the connection status and the latest view at once",
     check: tellsANewSubscriberTheCurrentState,
+  },
+  {
+    name: "tells every change of the room, and a new subscriber the latest room at once",
+    check: tellsEveryChangeOfTheRoom,
   },
   { name: "names the rejected action and its reason", check: namesTheRejectedAction },
   {

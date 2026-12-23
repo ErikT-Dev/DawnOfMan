@@ -3,6 +3,8 @@ import { AccountLinks } from "./AccountLinks";
 import { Lobby } from "./Lobby";
 import { GameScreen } from "./GameScreen";
 import type { GameScreenParts } from "./GameScreenParts";
+import type { GameStore } from "./GameStore";
+import { RoomConnectionNotice } from "./RoomConnectionNotice";
 import type { SiteStore } from "./SiteStore";
 import type { SiteStoreState } from "./SiteStoreState";
 import styles from "./SiteScreens.module.css";
@@ -11,37 +13,40 @@ import { WaitingRoom } from "./WaitingRoom";
 type Props = {
   readonly store: SiteStore;
   readonly state: SiteStoreState;
+  readonly gameStore: GameStore | null;
   readonly gameParts: GameScreenParts;
   readonly onReload: () => void;
 };
 
-export function SiteScreen({ store, state, gameParts, onReload }: Props): ReactElement {
-  const { view, token, suggestedUsername, playersOnline, isOpening, isSending } = state;
+export function SiteScreen(props: Props): ReactElement {
+  const { store, state, gameStore, gameParts, onReload } = props;
+  const { view, suggestedUsername, playersOnline, isOpening, isSending } = state;
   if (isOpening) {
     return <p className={styles["opening"]}>Opening Dawn of Man.</p>;
   }
-  if (view?.room?.state === "running" && token !== null) {
+  if (view?.room?.state === "running") {
     return (
       <GameScreen
-        roomCode={view.room.code}
-        token={token}
+        store={gameStore}
         isGuest={!view.isRegistered}
         players={view.room.players.map(({ username }) => username)}
         playerIcons={view.room.players.map(({ icon }) => icon)}
         parts={gameParts}
-        logins={store}
         onReload={onReload}
       />
     );
   }
   if (view?.room?.state === "waiting") {
     return (
-      <WaitingRoom
-        room={view.room}
-        accountLinks={<AccountLinks view={view} />}
-        isSending={isSending}
-        onAccept={() => void store.acceptStart()}
-      />
+      <>
+        {gameStore === null ? null : <RoomConnectionNotice store={gameStore} onReload={onReload} />}
+        <WaitingRoom
+          room={view.room}
+          accountLinks={<AccountLinks view={view} />}
+          isSending={isSending}
+          onAccept={() => void store.acceptStart()}
+        />
+      </>
     );
   }
   return (

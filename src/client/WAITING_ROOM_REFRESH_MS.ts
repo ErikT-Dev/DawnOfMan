@@ -1,1 +1,0 @@
-export const WAITING_ROOM_REFRESH_MS = 3000;

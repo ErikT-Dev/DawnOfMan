@@ -1,12 +1,11 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { LOGGED_OUT_CODE } from "../shared/LOGGED_OUT_CODE";
 import { SiteScreens } from "./SiteScreens";
 import { SiteStore } from "./SiteStore";
 import { ANN_TOKEN, FakeSite } from "./testing/FakeSite";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { siteViewOf } from "./testing/siteViewOf";
-import { WAITING_ROOM_REFRESH_MS } from "./WAITING_ROOM_REFRESH_MS";
 
 function renderSite(site: FakeSite, onReload = vi.fn(), rooms = new FakeGameRooms()): void {
   render(
@@ -20,10 +19,6 @@ function renderSite(site: FakeSite, onReload = vi.fn(), rooms = new FakeGameRoom
 }
 
 describe("SiteScreens", () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("asks a player without an account for a username in the lobby", async () => {
     renderSite(new FakeSite(null, () => FakeSite.rejected("unknown_action")));
     expect(await screen.findByRole("heading", { name: "Lobby" })).toBeDefined();
@@ -156,32 +151,6 @@ describe("SiteScreens", () => {
       "Ann (you)",
       "Ann",
     ]);
-  });
-
-  it("asks the site again for the room every few seconds while waiting in it", async () => {
-    vi.useFakeTimers();
-    const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(siteViewOf("Ann", {})));
-    renderSite(site);
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(0);
-    });
-    expect(site.intents).toHaveLength(1);
-    site.answerWith(() => FakeSite.view(siteViewOf("Ann", { players: ["Ann", "Bob"] })));
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(WAITING_ROOM_REFRESH_MS);
-    });
-    expect(site.intentTypes()).toEqual(["open_site", "open_site"]);
-    expect(screen.getByRole("heading", { name: "Players (2 of 2)" })).toBeDefined();
-  });
-
-  it("does not ask again while the player is in the lobby", async () => {
-    vi.useFakeTimers();
-    const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(siteViewOf("Ann", null)));
-    renderSite(site);
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(WAITING_ROOM_REFRESH_MS * 3);
-    });
-    expect(site.intents).toHaveLength(1);
   });
 
   it("asks for a reload when the site answers with another protocol version", async () => {
