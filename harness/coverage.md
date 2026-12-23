@@ -377,15 +377,15 @@ it by hand.
 | AC1.4 | accounts (5) | Covered |
 | AC1.5 | accounts (8) | Covered |
 | AC1.6 | accounts (4) | Covered |
-| AC1.7 | accounts (5) | Covered |
+| AC1.7 | accounts (8) | Covered |
 | AC1.8 | – | Checked another way: The route tests check that no response, view or log line holds an email address other than to its owner (AC-03), and the leak test checks every message in the simulator and the browser tests. *(approved by the owner, 2026-12-11)* |
-| AC1.9 | accounts (5), daily-limits (1) | Covered |
+| AC1.9 | accounts (6), daily-limits (1) | Covered |
 | AC1.10 | accounts (7) | Covered |
 | AC1.11 | accounts (8) | Covered |
-| AC1.12 | accounts (7) | Covered |
-| AC1.13 | accounts (6) | Covered |
+| AC1.12 | accounts (8) | Covered |
+| AC1.13 | accounts (10) | Covered |
 | AC1.14 | accounts (7) | Covered |
-| AC1.15 | accounts (9) | Covered |
+| AC1.15 | accounts (12) | Covered |
 | AC1.16 | accounts (3) | Covered |
 | AC1.17 | accounts (9) | Covered |
 | AC2.1 | usernames-and-icons (10) | Covered |
@@ -513,7 +513,7 @@ it by hand.
 ## Summary
 
 - Rules: 390
-- Scenarios: 804
+- Scenarios: 809
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none

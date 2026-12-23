@@ -232,7 +232,7 @@ settlements are compared by position, so only the ones written are checked.
 
 | Field | Meaning |
 |---|---|
-| `rejected` | The last step was refused with this reason code, and nothing changed. |
+| `rejected` | The last step was refused with this reason code, and nothing changed but the count of failed logins (AC1.13). |
 | `tribes` | Per seat, fields of a tribe, the computed values included. |
 | `hexes` | Hexes, with the fields of "A hex in `given` and `then`". |
 | `card_row`, `decks`, `deck_in_play`, `cards_taken`, `discards` | As in `given`; `decks` may give only the number of cards left per age as `left`. |
@@ -309,7 +309,7 @@ Site and match-management steps, taken `as` an account:
 | `change_email` | `email`, `human_check` | AC1.10 |
 | `change_username` | `username` | AC2.4 |
 | `change_icon` | `icon` | AC2.6 |
-| `delete_account` | `password` | AC1.15 |
+| `delete_account` | `password`, `human_check` | AC1.13, AC1.15 |
 | `create_room` | `public`, `size`, `human_check` | RM1.2 |
 | `join_room` | `code` | RM1.6 |
 | `set_room_size` | `code`, `size` | RM1.4 |
@@ -370,7 +370,6 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 | `password_invalid` | The password is not 8 to 64 characters (AC1.6). |
 | `already_registered` | A registered user signs up again (AC1.3). |
 | `login_failed` | The username, address or password is wrong (AC1.5). |
-| `email_not_confirmed` | A reset for an address no account has confirmed (AC1.7). |
 | `email_limit_reached` | The account or address has had 3 emails today (AC1.9). |
 | `email_not_sent` | The email service did not take the email (AC1.9); signup succeeds all the same (AC1.4). |
 | `link_expired` | The link expired, was replaced or used, or its address was taken (AC1.17). |

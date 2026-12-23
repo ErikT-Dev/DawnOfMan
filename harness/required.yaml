@@ -34,13 +34,15 @@ scenarios:
       - "While no account has confirmed an address it logs in to the account that entered it first"
       - "The password of the account that entered an address second does not log in with it"
       - "A confirmed address is sent a reset link"
-      - "A reset for an address no account has confirmed is refused"
+      - { name: "A reset for an address no account has confirmed gets the usual answer and sends nothing", phase: "12" }
+      - { name: "A reset for an address no account has entered gets the usual answer and sends nothing", phase: "12" }
       - "A reset request needs the human check"
       - "The reset link sets a new password, clears failed logins and logs the player in"
       - "After a reset the old password no longer logs in"
-      - "A reset that would be the fourth email of the day for the account is refused"
+      - { name: "A reset that would be the fourth email of the day for the account gets the usual answer and sends nothing", phase: "12" }
       - "Every kind of email counts toward the 3 a day of an account"
       - "Addresses that are the same count together toward the 3 emails a day of an address"
+      - { name: "A reset over the site-wide cap is refused in the same way for an address no account has", phase: "12" }
       - "An email over the site-wide cap is refused"
       - "The email count of an address stays when its account is deleted"
       - "A changed address stays pending until it is confirmed"
@@ -66,7 +68,10 @@ scenarios:
       - "A guest user who logs out leaves the room they are waiting in"
       - "A registered user deletes their account with its password"
       - "The username of a deleted account becomes free"
-      - "Deleting an account with a wrong password is refused and changes nothing"
+      - { name: "Deleting an account with a wrong password is refused and counts as a failed login", phase: "12" }
+      - { name: "After 3 wrong passwords deleting an account needs the human check", phase: "12" }
+      - { name: "After 3 wrong passwords an account is deleted with its password and the human check", phase: "12" }
+      - { name: "Wrong passwords at login and when deleting the account count together", phase: "12" }
       - "A guest user cannot delete their account"
       - { name: "Deleting an account leaves its running match and the room it is waiting in", phase: "13" }
       - "Deleting an account ends its emailed links"
