@@ -480,6 +480,7 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
   (Q132.4), and so does "Outside a match the current username shows". A visit takes 8 of its 10
   requests, 2 of them for this connection (a visitor's, then the new guest's). No screen shows the list
   yet (6.2); the browser test `firstPath` reads it from the connection.
+  The full check took 3.83 minutes.
   For later items:
   - 6.2: `state.playersOnline` of `SiteStore` holds `username`, `icon` and `status` (`online` or
     `in_a_match`), ordered by name, or null before the first list. After a lost connection it keeps the
