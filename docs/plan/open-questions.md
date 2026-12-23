@@ -4945,3 +4945,26 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      as away at once and ignores whatever the browser still sends on it. Easy to undo.
 - **Where:** `migrations/0003_logins.sql`, `src/server/logOut.ts`, `src/server/findLogin.ts`,
   `src/server/Room.ts`, `tools/harness/siteTimeColumns.ts`.
+
+## Q134. Settled while building the human check (phase 11, item 2.1)
+
+- **From:** the builder of item 2.1 (2026-12-23).
+- **Questions and solutions:**
+  1. **How the browser learns the site key** (AC1.12): `GET /api/human-check` answers with the site key
+     and the address of Turnstile's script, from the Worker's settings. The browser asks once per
+     page, when the first check is needed. Options: the key built into the page, which would need a
+     different build for the tests than for the live site; the key in every site view. Easy to undo.
+  2. **Where the check shows:** in a panel under the current screen, opened when the player presses
+     the button, so that Turnstile's script loads only for someone who needs it (FE-09). It is not a
+     modal dialog, because the keyboard could not be kept inside a dialog that holds Turnstile's own
+     frame. A token works once, so a new guest who creates a room passes two checks in a row; most
+     pass by themselves. Cancel ends the request without a message. Easy to undo.
+  3. **When the check fails in the browser** (the script does not load, or Turnstile reports an error),
+     nothing is sent, and the player sees the text of `human_check_failed`. Easy to undo.
+  4. **When the server cannot ask Turnstile** (no secret, no answer within 5 seconds, an answer it
+     cannot read), the check counts as failed. Option: let players through, which would open the site
+     to robots whenever Turnstile is down. Easy to undo.
+  5. **One setting for Turnstile's address** (Q132.11), `TURNSTILE_ADDRESS`, moves both the script and
+     the server's check, so the browser tests do not reach Cloudflare either. Easy to undo.
+- **Where:** `src/server/passesHumanCheck.ts`, `src/server/humanCheckSettingsOf.ts`,
+  `src/client/HumanCheckPanel.tsx`, `src/client/HumanCheckDesk.ts`, `tools/stand-ins/`.

@@ -96,6 +96,17 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   and logged-out accounts, forged and other players' tokens, malformed messages and who is away,
   and `wait` moves the stored times back (Q132.10, Q133.3). No check was loosened. Shows up as more
   scenarios running in the harness report.
+- Q134.1: the browser asks the Worker for the Turnstile site key with one small request, the first
+  time a check is needed. Option: build the key into the page. Shows up as one more request in a
+  visit that makes a guest or a room (budget 10).
+- Q134.2: the check opens as a panel under the lobby after the button is pressed, with a Cancel
+  button, and a new guest who creates a room passes it twice. Option: a check always visible in the
+  form. Shows up in the lobby.
+- Protected files for the human check (WF-04), none of which loosens a check: `tools/harness/` (the
+  site driver sends or leaves out the human check and starts the stand-in service);
+  `vitest.config.ts`, `playwright.config.ts` and `e2e/SCALED_CLOCK_SERVER.ts` (the server and
+  browser tests use the stand-in in place of Cloudflare); `kit.json` (the stand-in's files become
+  protected too).
 
 ## Waiting for the owner
 
@@ -203,7 +214,7 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
     button sends it yet. A room closes the connections of an ended login with code 4001. The same
     browser's other tabs do not notice a logout: a match open there shows "reconnecting" until it is
     reloaded.
-- [ ] **2.1 The human check** (large). AC1.12, for `make_guest` and `create_room` (RM1.2), ready for
+- [x] **2.1 The human check** (large). AC1.12, for `make_guest` and `create_room` (RM1.2), ready for
   the later intents. A server function that asks Turnstile's `siteverify`, the address from an
   optional setting (Q132.11), the secret `TURNSTILE_SECRET_KEY`; `human_check_failed` when the token
   is missing, refused or the check cannot be reached. The stand-in server for the harness, the
@@ -212,6 +223,30 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
   when a form needs it (FE-09; `initial-download` is 200 KB), hands out a fresh token per request
   (each works once: a new guest who creates a room needs two), and reaches the keyboard and axe
   checks. Local runs use Cloudflare's test keys (site key `1x00000000000000000000AA`).
+  Done (2026-12-23). `passesHumanCheck.ts` asks Turnstile; `GET /api/human-check` gives the browser
+  the site key and the script's address (Q134). In the client `HumanCheckDesk.ask()` opens
+  `HumanCheckPanel` under the current screen and gives one fresh token. The stand-in is
+  `tools/stand-ins/`. Seen to work once with Cloudflare's own script and test keys on `npm run dev`.
+  For later items:
+  - Every intent with the check has the optional field `humanCheck` (`HUMAN_CHECK_ENTRY`); the
+    server calls `passesHumanCheck(env, intent.humanCheck)` after the fields' own rules and before
+    what is taken (Q132.15). In `SiteStore`, `passHumanCheck()` gives the token, or null when the
+    check failed (the notice is then shown) or the player cancelled.
+  - 3.1 and later: a site step takes `human_check` with `...HUMAN_CHECK` in `SITE_STEP_SCHEMA.ts` and
+    sends `humanCheckField(step.human_check)`. In server tests `sendAs` sends a passing check; give
+    `humanCheck: undefined` for none and `"refused"` for one that is refused.
+  - 3.2: add the emails to `startStandInServices.ts` and their address to its `settings`; add the
+    same setting to `e2e/STAND_IN_VARS.ts`. The harness and the server tests take a free port, the
+    browser tests 8791.
+  - 6.1: a guest can sign up during a match: check that the panel shows over the game screen, whose
+    layout is fixed (`.match` in `SiteScreens.module.css`, as `.notice` does it).
+  - 6.1 and later browser tests: the stand-in passes by itself; set `window.humanCheckStandIn` to
+    `asks_to_tick`, `is_refused` or `breaks` for the rest (`e2e/humanCheck.spec.ts`).
+  - 7: `TURNSTILE_SITE_KEY` goes under `vars` in `wrangler.jsonc`. Until it and the secret are set
+    on the live site, nobody can make a guest or a room there. `npm run dev` overrides both with
+    the test keys.
+  - A browser test started right after the local server can time out while old local rooms play
+    their overdue time-outs (C1): the Worker did not answer for some 15 seconds.
 - [ ] **2.2 The guest's first name** (small). AC1.2: the username field is prefilled with a random
   free name of at most 20 characters, such as "Swift River Hunter". The Worker makes it and checks
   that it is free, in the answer to `open_site` without a token. Server tests for its form
