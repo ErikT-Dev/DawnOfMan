@@ -19,6 +19,22 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
   v.strictObject({
     ...AS,
     ...HUMAN_CHECK,
+    action: v.literal("sign_up"),
+    username: v.optional(v.string()),
+    email: v.string(),
+    password: v.string(),
+  }),
+  v.strictObject({
+    ...AS,
+    ...HUMAN_CHECK,
+    action: v.literal("log_in"),
+    username: v.optional(v.string()),
+    email: v.optional(v.string()),
+    password: v.string(),
+  }),
+  v.strictObject({
+    ...AS,
+    ...HUMAN_CHECK,
     action: v.literal("create_room"),
     public: v.optional(v.boolean(), false),
     size: v.picklist(ROOM_SIZES),

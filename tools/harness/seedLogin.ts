@@ -1,12 +1,9 @@
-import type * as v from "valibot";
 import { accountNamed } from "./accountNamed.ts";
-import type { GIVEN_SITE_SCHEMA } from "./GIVEN_SITE_SCHEMA.ts";
+import type { GivenAccount } from "./GivenAccount.ts";
 import { keepAccount } from "./keepAccount.ts";
 import { MS_PER_DAY } from "./MS_PER_DAY.ts";
 import { queryRows } from "./queryRows.ts";
 import type { SiteContext } from "./SiteContext.ts";
-
-type GivenAccount = v.InferOutput<typeof GIVEN_SITE_SCHEMA>["accounts"][number];
 
 const OF_ACCOUNT = "account_id = (SELECT id FROM accounts WHERE username = ?1)";
 

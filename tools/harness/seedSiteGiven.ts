@@ -9,6 +9,7 @@ import { postAs } from "./postAs.ts";
 import { queryRows } from "./queryRows.ts";
 import { runSiteStep } from "./runSiteStep.ts";
 import { seedLogin } from "./seedLogin.ts";
+import { seedRegistration } from "./seedRegistration.ts";
 import type { SiteContext } from "./SiteContext.ts";
 
 type GivenRoom = v.InferOutput<typeof GIVEN_SITE_SCHEMA>["rooms"][number];
@@ -63,7 +64,8 @@ export async function seedSiteGiven(
   given: Readonly<Record<string, unknown>>,
 ): Promise<void> {
   const { accounts, rooms } = v.parse(GIVEN_SITE_SCHEMA, given);
-  for (const { name, registered: isRegistered } of accounts) {
+  for (const account of accounts) {
+    const { name } = account;
     const answer = await runSiteStep(context, {
       action: "make_guest",
       as: name,
@@ -72,12 +74,7 @@ export async function seedSiteGiven(
       human_check: true,
     });
     expectAnswer(answer, "guest_made", `the guest ${name}`);
-    await queryRows(
-      context.server,
-      "UPDATE accounts SET registered = ?1 WHERE username = ?2",
-      isRegistered ? 1 : 0,
-      name,
-    );
+    await seedRegistration(context.server, account);
   }
   for (const room of rooms) {
     await seedRoom(context, room);

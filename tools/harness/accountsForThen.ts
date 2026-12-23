@@ -1,4 +1,5 @@
 import * as v from "valibot";
+import { FAILED_LOGINS_LAST_MS } from "../../src/server/FAILED_LOGINS_LAST_MS.ts";
 import { accountNamed } from "./accountNamed.ts";
 import { MS_PER_DAY } from "./MS_PER_DAY.ts";
 import { namesIn } from "./namesIn.ts";
@@ -10,10 +11,15 @@ const ACCOUNT_ROW_SCHEMA = v.object({
   username: v.string(),
   registered: v.number(),
   lastUsedAt: v.nullable(v.number()),
+  email: v.nullable(v.string()),
+  emailConfirmed: v.number(),
+  failedLogins: v.number(),
 });
 
 const FIND_ACCOUNT = `SELECT username, registered,
-COALESCE((SELECT MAX(last_used_at) FROM logins WHERE account_id = accounts.id), last_used_at) AS lastUsedAt
+COALESCE((SELECT MAX(last_used_at) FROM logins WHERE account_id = accounts.id), last_used_at) AS lastUsedAt,
+email, email_confirmed AS emailConfirmed,
+(SELECT COUNT(*) FROM failed_logins WHERE subject = 'account:' || accounts.id AND failed_at > ?2) AS failedLogins
 FROM accounts WHERE username = ?1`;
 
 function daysUnusedSince(lastUsedAt: number | null): number | undefined {
@@ -30,6 +36,7 @@ async function accountForThen(
     context.server,
     FIND_ACCOUNT,
     name,
+    Date.now() - FAILED_LOGINS_LAST_MS,
   );
   const isLoggedIn =
     accountNamed(context, name).token !== null &&
@@ -37,12 +44,18 @@ async function accountForThen(
   if (row === undefined) {
     return { name, exists: false, logged_in: isLoggedIn };
   }
-  const { username, registered, lastUsedAt } = v.parse(ACCOUNT_ROW_SCHEMA, row);
+  const { username, registered, lastUsedAt, email, emailConfirmed, failedLogins } = v.parse(
+    ACCOUNT_ROW_SCHEMA,
+    row,
+  );
   return {
     name: username,
     registered: registered === 1,
     logged_in: isLoggedIn,
     days_unused: daysUnusedSince(lastUsedAt),
+    email: email ?? undefined,
+    email_confirmed: emailConfirmed === 1,
+    failed_logins: failedLogins,
     exists: true,
   };
 }

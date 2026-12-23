@@ -9,6 +9,10 @@ export const GIVEN_SITE_SCHEMA = v.object({
         registered: v.optional(v.boolean(), false),
         logged_in: v.optional(v.boolean(), true),
         days_unused: v.optional(v.number(), 0),
+        email: v.optional(v.string()),
+        email_confirmed: v.optional(v.boolean(), false),
+        password: v.optional(v.string()),
+        failed_logins: v.optional(v.number(), 0),
       }),
     ), []),
   rooms: v.optional(

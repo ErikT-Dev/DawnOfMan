@@ -15,6 +15,10 @@ import { withStepToken } from "./withStepToken.ts";
 
 type PlayerStep = Exclude<SiteStep, { readonly action: "wait" | "send_raw" }>;
 
+type SignUpStep = Extract<SiteStep, { readonly action: "sign_up" }>;
+
+type LogInStep = Extract<SiteStep, { readonly action: "log_in" }>;
+
 type MakeGuestStep = Extract<SiteStep, { readonly action: "make_guest" }>;
 
 async function makeGuest(context: SiteContext, step: MakeGuestStep): Promise<string> {
@@ -24,6 +28,36 @@ async function makeGuest(context: SiteContext, step: MakeGuestStep): Promise<str
     ...humanCheckField(isHuman),
   });
   if (reply.type === "guest_made") {
+    keepAccount(context, { ...accountNamed(context, name), token: reply.token });
+  }
+  return describeSiteReply(reply);
+}
+
+async function signUp(context: SiteContext, step: SignUpStep): Promise<string> {
+  const { as: name, username, email, password, human_check: isHuman } = step;
+  const reply = await postAs(context, name, "sign_up", {
+    ...(username === undefined ? {} : { username }),
+    email,
+    password,
+    ...humanCheckField(isHuman),
+  });
+  if ("view" in reply) {
+    const token = "token" in reply ? reply.token : accountNamed(context, name).token;
+    const account = { ...accountNamed(context, name), token };
+    keepAccount(context, account);
+    keepAccount(context, { ...account, name: reply.view.username });
+  }
+  return describeSiteReply(reply);
+}
+
+async function logIn(context: SiteContext, step: LogInStep): Promise<string> {
+  const { as: name, username, email, password, human_check: isHuman } = step;
+  const reply = await postAs(context, name, "log_in", {
+    usernameOrEmail: username ?? email,
+    password,
+    ...humanCheckField(isHuman),
+  });
+  if (reply.type === "logged_in") {
     keepAccount(context, { ...accountNamed(context, name), token: reply.token });
   }
   return describeSiteReply(reply);
@@ -41,6 +75,10 @@ async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<st
       return openSite(context, step.as);
     case "make_guest":
       return makeGuest(context, step);
+    case "sign_up":
+      return signUp(context, step);
+    case "log_in":
+      return logIn(context, step);
     case "create_room":
       return describeSiteReply(
         await postAs(context, step.as, "create_room", {
