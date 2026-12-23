@@ -30,7 +30,7 @@ WHERE id = ?1 AND registered = 0`;
 
 const INSERT_REGISTERED = `INSERT INTO accounts
 (id, username, email, email_key, email_entered_at, password_hash, token_hash, icon, registered,
-created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 1, ?5) ON CONFLICT DO NOTHING`;
+created_at, login_recorded) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 1, ?5, 1) ON CONFLICT DO NOTHING`;
 
 const START_FIRST_LOGIN = `INSERT INTO logins (token_hash, account_id, last_used_at)
 SELECT token_hash, id, ?2 FROM accounts WHERE id = ?1`;

@@ -6,6 +6,7 @@ import { ACCOUNT_COLUMNS } from "./ACCOUNT_COLUMNS";
 import { ACCOUNT_ROW_SCHEMA } from "./ACCOUNT_ROW_SCHEMA";
 import { endOfUtcDay } from "./endOfUtcDay";
 import { LOGIN_LASTS_MS } from "./LOGIN_LASTS_MS";
+import { recordMissingLogins } from "./recordMissingLogins";
 import { sha256Hex } from "./sha256Hex";
 import type { StoredLogin } from "./StoredLogin";
 
@@ -17,6 +18,19 @@ const NOTE_USE = "UPDATE logins SET last_used_at = ?1 WHERE token_hash = ?2 AND 
 
 const LAST_USE_SCHEMA = v.object({ lastUsedAt: v.number() });
 
+async function findLoginRow(
+  db: D1Database,
+  tokenHash: string,
+): Promise<Readonly<Record<string, unknown>> | null> {
+  const find = db.prepare(FIND_LOGIN).bind(tokenHash);
+  const row = await find.first();
+  if (row !== null) {
+    return row;
+  }
+  await db.batch([...recordMissingLogins(db)]);
+  return find.first();
+}
+
 export async function findLogin(
   db: D1Database,
   token: SessionToken | null,
@@ -26,7 +40,7 @@ export async function findLogin(
     return { ok: false, error: "not_logged_in" };
   }
   const tokenHash = await sha256Hex(token);
-  const row = await db.prepare(FIND_LOGIN).bind(tokenHash).first();
+  const row = await findLoginRow(db, tokenHash);
   if (row === null) {
     return { ok: false, error: "invalid_token" };
   }

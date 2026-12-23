@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { describe, expect, it, vi } from "vitest";
 import { runDailyCleanup } from "./runDailyCleanup";
 import { databaseRows } from "./testing/databaseRows";
+import { insertGuestOfOldCode } from "./testing/insertGuestOfOldCode";
 import { logInAs } from "./testing/logInAs";
 import { makeGuestToken } from "./testing/makeGuestToken";
 import { registeredToken } from "./testing/registeredToken";
@@ -55,6 +56,18 @@ describe("the daily cleanup", () => {
     expect(await countIn("rooms")).toBe(1);
   });
 
+  it("deletes a guest made by the old code 90 days after they were made", async () => {
+    const madeAt = Date.now();
+    await insertGuestOfOldCode("OldCodeGuest", madeAt);
+    const named = "SELECT username FROM accounts WHERE username = 'OldCodeGuest'";
+
+    await runDailyCleanup(env.DB, madeAt + 89 * DAY);
+    expect(await namesFrom(named)).toEqual(["OldCodeGuest"]);
+
+    await runDailyCleanup(env.DB, madeAt + 91 * DAY);
+    expect(await namesFrom(named)).toEqual([]);
+  });
+
   it("deletes links, failed logins and email counts only once they are out of use", async () => {
     const token = await registeredToken("Tidy", { email: "tidy@example.com" });
     await sendAs(token, "resend_confirmation");
@@ -90,11 +103,15 @@ describe("the daily cleanup", () => {
 
     const steps: string[] = [];
     for (const query of queries) {
-      const plan = await env.DB.prepare(`EXPLAIN QUERY PLAN ${query}`).bind(1).all();
+      const values = query.includes("?1") ? [1] : [];
+      const plan = await env.DB.prepare(`EXPLAIN QUERY PLAN ${query}`)
+        .bind(...values)
+        .all();
       steps.push(...plan.results.map(({ detail }) => String(detail)));
     }
 
     expect(steps.some((step) => step.includes("logins_by_last_use"))).toBe(true);
+    expect(steps.some((step) => step.includes("accounts_without_recorded_login"))).toBe(true);
     const scans = steps.filter((step) =>
       /^SCAN (?:accounts|rooms|logins|failed_logins|email_links|sent_emails)\b/u.test(step),
     );

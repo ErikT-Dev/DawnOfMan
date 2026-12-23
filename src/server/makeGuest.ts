@@ -10,8 +10,8 @@ import { randomPlayerIcon } from "./randomPlayerIcon";
 import { rejectedMessage } from "./rejectedMessage";
 import { sha256Hex } from "./sha256Hex";
 
-const INSERT_GUEST = `INSERT INTO accounts (id, username, token_hash, icon, registered, room_id, created_at)
-VALUES (?1, ?2, ?3, ?4, 0, NULL, ?5) ON CONFLICT DO NOTHING`;
+const INSERT_GUEST = `INSERT INTO accounts (id, username, token_hash, icon, registered, room_id, created_at,
+login_recorded) VALUES (?1, ?2, ?3, ?4, 0, NULL, ?5, 1) ON CONFLICT DO NOTHING`;
 
 const LOG_GUEST_IN = `INSERT INTO logins (token_hash, account_id, last_used_at)
 SELECT token_hash, id, ?2 FROM accounts WHERE id = ?1`;
