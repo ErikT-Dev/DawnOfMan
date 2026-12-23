@@ -228,25 +228,28 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## Waiting for the owner
 
-**Open: try the accounts on the live site (2026-12-23).** The human check is made to stop
+**Tried on the live site by the owner (2026-12-23): "Everything works correctly".** The human check is made to stop
 automation, so these are first tried by the owner, at https://dawn-of-man.dawnofman.workers.dev in
 your own browser. Tell Claude which step fails and what the screen says.
 
-- [ ] 1. In a private window, press "Create room". Pass the human check (tick the box if one appears;
+- [x] 1. In a private window, press "Create room". Pass the human check (tick the box if one appears;
       it can come twice). The room opens with a code, and your name shows under "Players online".
-- [ ] 2. In that window, sign up (from the lobby, "Sign up") with a username, a real address of yours
+- [x] 2. In that window, sign up (from the lobby, "Sign up") with a username, a real address of yours
       that has no account yet, and a password.
-- [ ] 3. The confirmation email arrives (look in spam too). Before clicking, hover over its link: it
+- [x] 3. The confirmation email arrives (look in spam too). Before clicking, hover over its link: it
       must start with `https://dawn-of-man.dawnofman.workers.dev`, not a tracking address of Brevo's.
       If it does not, turn off link tracking in Brevo and tell Claude.
-- [ ] 4. Open the link and press the button to confirm the address.
-- [ ] 5. Log out, then log in again with the username or the address and the password.
+- [x] 4. Open the link and press the button to confirm the address.
+- [x] 5. Log out, then log in again with the username or the address and the password.
 - [ ] 6. Log out, choose "Log in", then "Forgotten password", enter the address, open the emailed link
       (check its address as in step 3), set a new password and log in with it.
 - [ ] 7. Optional: in "Account settings", change the username and the icon, and delete the account.
 
-After step 5, Claude can look up the live processor time of a login, and compare the awake time of
-`PlayersOnline` with the estimate of Q142.7.
+**What the live records show (read 2026-12-23, 17:41 UTC):** one registered account with a confirmed
+address, one email sent and two password hashes, which fits a signup and one login. A password reset
+would have sent a second email, so step 6 has probably not been tried and stays open, as does the
+optional step 7. The live processor time of a hash and the awake time of `PlayersOnline` are in
+Q137.2 and Q142.7.
 
 **In place (2026-12-23):** `EMAIL_API_KEY`, `EMAIL_SENDER_ADDRESS` and `CONTACT_ADDRESS` are set on the
 live Worker (names checked, not values). The owner says that Brevo
@@ -303,7 +306,8 @@ asks for the value. Never paste a value into the chat or a file: the repository 
 ## Progress
 
 Written by the starter (2026-12-23). Weekly usage at start: 36% (this week allows twice the usual
-usage)
+usage). At the end: 48% shown, so 12 points used, recorded as 24 % (36 → 60) in
+`phase-statistics.md`, doubled as in phase 09.
 
 For every builder: read Q132 (`open-questions.md`) first; it settles this phase's open points. The
 rules are `harness/spec/accounts.md`; the reason codes are in `harness/HARNESS.md`, most of them not
@@ -841,6 +845,8 @@ Fixer groups: A = R1, R4, R7 (server); B = R2, R3, R5, R6, R10 (browser side and
 | Fixer A (R1, R4, R7) | 9 | 137,890 | 16 | done |
 | Fixer B (R2, R3, R5, R6, R10) | 20 | 209,837 | 37 | done |
 | Releaser | 21 | 97,430 | 21 | done |
+| Deployer (merge denied) | 1 | 94,980 | 9 | blocked |
+| Deployer | 5 | 95,685 | 17 | done |
 
 ## Report
 
@@ -848,7 +854,7 @@ Fixer groups: A = R1, R4, R7 (server); B = R2, R3, R5, R6, R10 (browser side and
 
 **To try.** On the live site: sign up from a guest account, confirm the address from the email (look in spam too), log out and in again, reset a forgotten password, change the username and the icon, see the players online, and delete the account.
 
-**Not yet proven.** Live signup, email, the Turnstile widget and the processor time of a login are first proven by the deployer; the tests use stand-ins (the hashing itself was tried once on the live account, Q137.2).
+**Not yet proven.** A password reset on the live site. Live signup, email, the human check and login were tried by the owner after the deploy; the tests use stand-ins (the hashing itself was tried once on the live account, Q137.2).
 
 **No quick rollback after this deploy.** `wrangler rollback` cannot go back past the new Durable Object classes. A broken site is fixed forward, or the old code is deployed again as "The way back" under Progress describes (tried locally, not on Cloudflare).
 

@@ -5042,6 +5042,8 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      each, and 6 of 6 of 120 calls; in a plain Worker 17 of 40 and 6 of 6 were cut off (error 1102).
      So the Free plan's 10 ms does not hold for a Durable Object, and the design stands. One call of
      600,000 was refused: the live site takes at most 100,000 per call.
+     **On the finished site** (the owner's signup and login, 2026-12-23): two hashes, each about 0.1 s
+     of processor time in the Durable Object, both successful.
   3. **The database** (migration `0004`): the address, its compared form, whether it is confirmed,
      when it was entered and the password hash, in `accounts`; failed logins in a table of their own,
      under the account's id or a one-way hash of what was typed. Only additions. **Hard to undo**, as
@@ -5210,8 +5212,10 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   7. **Awake time** (CF-01, DO-08), an estimate: every arrival, departure or change keeps the object awake
      for about 10 seconds, 1.25 GB-s of the 13,000 a day. 200 players with two visits of four such
      moments each cost at most 2,000 GB-s. One object awake all day would cost 10,800, so it can never
-     pass the limit alone, but beside the rooms (Q20) it can. To be compared with Cloudflare's own
-     figures once live.
+     pass the limit alone, but beside the rooms (Q20) it can. **Compared once live (2026-12-23):** for
+     the owner's test of about 8 minutes, Cloudflare reports 0.11 GB-s for the object in all, less
+     than the estimate for one moment. The figures count only the time it was running code; whether
+     the bill adds the wait before it sleeps is not confirmed, so the estimate stays as the safe one.
 - **Where:** `src/server/PlayersOnline.ts`, `src/server/connectToPlayersOnline.ts`,
   `src/server/refreshPlayersOnline.ts`, `src/hosts/ReconnectingSocket.ts`,
   `src/hosts/createPlayersOnlineFollower.ts`, `src/client/SiteStore.ts`, `wrangler.jsonc`,

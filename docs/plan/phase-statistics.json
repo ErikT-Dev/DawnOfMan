@@ -115,5 +115,18 @@
     "lastActivity": 1797980073034,
     "weeklyUsageAtStart": 29,
     "weeklyUsageAtEnd": 42
+  },
+  {
+    "phase": "11",
+    "name": "Accounts",
+    "activeMinutes": 429,
+    "helpers": 19,
+    "tokens": 94012201,
+    "cacheReadTokens": 88663276,
+    "outputTokens": 806759,
+    "tokensByModel": { "opus": 86931139, "sonnet": 7081062 },
+    "lastActivity": 1798043471359,
+    "weeklyUsageAtStart": 36,
+    "weeklyUsageAtEnd": 60
   }
 ]
