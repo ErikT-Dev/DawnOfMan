@@ -102,6 +102,9 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Q134.2: the check opens as a panel under the lobby after the button is pressed, with a Cancel
   button, and a new guest who creates a room passes it twice. Option: a check always visible in the
   form. Shows up in the lobby.
+- Q135: a match that nobody's clock has moved for a long time (after a long outage) catches up on its
+  missed turns 5 at a time, so the site keeps answering. Option: all at once, which made the site stand
+  still. Players in such a match see the turns pass quickly one after another.
 - Protected files for the human check (WF-04), none of which loosens a check: `tools/harness/` (the
   site driver sends or leaves out the human check and starts the stand-in service);
   `vitest.config.ts`, `playwright.config.ts` and `e2e/SCALED_CLOCK_SERVER.ts` (the server and
@@ -321,6 +324,15 @@ Written by the finisher.
 stack size exceeded" 12 times in `src/server/makeDueTimeOuts.ts`, which plays overdue time-outs by
 recursion. Likely cause, not confirmed: old local rooms with many time-outs piled up. Phase 10 code;
 for a fixer to confirm, and to fix if a live room could reach it (a long outage or a missed alarm).
+
+Fixed (2026-12-23), Q135: confirmed and reproduced on copies of the local rooms. Two effects of one
+cause, that a room made every overdue time-out in one go. (1) The stack overflow came from the
+scaled-clock server (8789): one old room with about 5,500 overdue time-outs, which failed at every try
+and never moved on. (2) The 15 seconds without an answer were on the normal server (8787): 45 old
+rooms with about 530 each, all on the first alarm after the start; a request took 12.7 s, now at most
+1.9 s. Time-outs are now made in a loop, 5 per alarm run. A live room could reach the overflow only
+after several days without an alarm (a turn takes at least 75 s), the standstill after some hours in
+which many rooms were open; before 13, matches everyone left stay open (known gap of phase 10).
 
 #### Helper log
 

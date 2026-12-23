@@ -4968,3 +4968,19 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      the server's check, so the browser tests do not reach Cloudflare either. Easy to undo.
 - **Where:** `src/server/passesHumanCheck.ts`, `src/server/humanCheckSettingsOf.ts`,
   `src/client/HumanCheckPanel.tsx`, `src/client/HumanCheckDesk.ts`, `tools/stand-ins/`.
+
+## Q135. A room with many overdue time-outs (phase 11, finding C1)
+
+- **From:** the fixer of C1 (2026-12-23).
+- **Question:** a room whose alarm has not run for a long time made all its overdue time-outs in one
+  go (Q124.12). About 5,500 of them overflowed the call stack at every try, so the match stood still;
+  45 rooms with about 550 each kept the server from answering for 13 seconds. How does a room catch up?
+- **Solution:** an alarm run makes at most 5 overdue time-outs, then sets the alarm again at the next
+  deadline, which has passed, so it runs again at once and other requests are answered in between. A
+  message still waits until every time-out already due is made (Q124.7). Each time-out still counts
+  from its own deadline and is logged (TL3.1 to TL3.3), as before. While a room catches up, its players see
+  the turns pass a few at a time. It costs one alarm write per 5 time-outs, less than normal play
+  (`alarm-writes-per-turn`). Options: all in one run without recursion (the server still stands
+  still); skip the overdue turns (against TL3.1). Easy to undo.
+- **Where:** `src/server/makeDueTimeOuts.ts`, `src/server/Room.ts`,
+  `src/server/TIME_OUTS_PER_ALARM_RUN.ts`.
