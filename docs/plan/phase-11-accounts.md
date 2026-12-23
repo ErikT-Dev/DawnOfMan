@@ -514,6 +514,7 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
   the game menu for a guest. The scenario "A player who is not logged in sees the account screens to
   sign up or log in" failed in the report although the check was green: the site driver did not look
   at a visitor's screen. It passes now. The account screens' code is 3 KB, gzipped.
+  The full check took 4.9 minutes the first time and 3.91 the second, with one scenario more.
   For later items:
   - 6.2: a new account screen is a kind in `AccountPage.ts`, a hash in `ACCOUNT_PAGE_HASHES.ts` and a
     page made of `AccountPanel`, `AccountForm`, `AccountField` and `PasswordField`; its steps go into
