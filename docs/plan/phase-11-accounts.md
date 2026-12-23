@@ -1,6 +1,6 @@
 # Phase 11: Accounts
 
-Status: approved
+Status: in progress
 
 ## Goal
 
@@ -23,8 +23,8 @@ players online, and the privacy notice.
 2. The human check with Cloudflare Turnstile where AC1.12 asks for it.
 3. Emails through the email service: confirmation, reset and "address in use", with the limits
    of AC1.9 and the links of AC1.17.
-4. Usernames and player icons (AC2): the pictures of `player-icons/`, drawn for this phase as
-   simple vector pictures, the colours and their contrast check, and the change limits.
+4. Usernames and player icons (AC2): the pictures of `player-icons/`, animals from
+   game-icons.net with the folder's licence file (AC2.5, Q132.5), the colours and their contrast check, and the change limits.
 5. Players online (AC3) and the privacy notice page (AC4).
 6. The screens, designed by Claude as they are built (D12) in the game's look of 08: signup,
    login, forgotten password, account settings, the privacy notice, and the players online and
@@ -32,13 +32,15 @@ players online, and the privacy notice.
 
 ## Required scenarios
 
-- `harness/scenarios/accounts.yaml`: every scenario (AC1).
+- `harness/scenarios/accounts.yaml`: every scenario (AC1) but three that need saved games or
+  leaving a match, which come in 13 (Q132.4).
 - `harness/scenarios/usernames-and-icons.yaml`: every scenario (AC2).
-- `harness/scenarios/players-online.yaml`: every scenario (AC3, AC4).
+- `harness/scenarios/players-online.yaml`: every scenario (AC3, AC4) but the one of a player who
+  left their match, which comes in 13 (Q132.4).
 - `harness/scenarios/screens.yaml`: the account screens and the expired link (UI3.1).
 
-**Measured from this phase:** budget `emails-per-day` (the per-account and per-address limits;
-the site-wide cap comes in 14).
+**Measured from this phase:** budget `emails-per-day` (the per-account and per-address limits
+and the site-wide cap of 90, Q132.3).
 
 ## What the owner can try
 
@@ -48,16 +50,13 @@ and delete the account.
 
 ## Known gaps
 
-- Deleting an account does not yet count as leaving its matches (SV4.5): leaving comes in 13.
-- The site-wide email cap (RM7.5) comes in 14.
+- Deleting an account, or a guest logging out, does not yet count as leaving a running match
+  (SV4.5): leaving comes in 13. Until then the seat stays and its turns run out (TL3.1).
+- The site-wide cap on chat messages (RM7.5) comes in 14.
 
 ## Waiting for the owner
 
-Needed before item 2 and item 3 can go live; the rest of the phase goes on without them:
-
-- A Cloudflare Turnstile site for the live domain, with its site key and secret key.
-- An account with an email service whose free tier covers 90 emails a day, with its key and a
-  sending address.
+Settled at the start of the phase: see the section of the same name near the end of this file.
 
 ## Exit criteria
 
@@ -68,15 +67,193 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## For the owner's approval
 
-Written by the helpers.
+- Q132.6 (**hard to undo**): a migration adds a table of logins, filled from today's guests, and
+  the phase's other account tables and columns; nothing is removed. Option: wipe the live data.
+  Shows up as today's guests staying logged in.
+- Q132.8 and Q132.9 (**hard to undo**): two new Durable Object classes, one that hashes passwords
+  (the Free plan gives a Worker only 10 ms of processor time) and one that keeps the list of
+  players online. Options: a weaker hash or the paid plan; asking the server every few seconds.
+  Shows up in login and in the lobby.
+- Q132.4 (protected, WF-04; TE-04: moves requirements to a later phase): `harness/required.yaml`
+  gives four scenarios phase 13 in place of 11, because they need saved games or leaving a match,
+  which 13 builds. Option: build leaving a match now. Shows up in the harness report.
+- Q132.1: emails go through Brevo's free plan (300 a day). Options: Resend, Mailjet, Cloudflare.
+  Players see a sender address of Brevo's own and may find the email in spam.
+- Q132.2: Claude makes the Turnstile widget itself; the owner has steps only if that fails.
+- Q132.3: the site-wide cap of 90 emails a day is built now, not in 14. Option: move its scenario.
+- Q132.5: the icon pictures come from game-icons.net, as the spec says, and are not drawn for this
+  phase. Option: change the spec. Shows up in every player icon and in the picture credits.
+- Q132.7, Q132.10 to Q132.16: which refusal a lost login gets, time and stand-in services in the
+  tests, tokens in emailed links, the logged-out lobby, the contact address as a Worker secret,
+  the order of checks, and the daily cleanup's timer. Options in Q132.
 
 ## Waiting for the owner
 
-Written by the starter.
+Written by the starter (2026-12-23). Nothing here stops the building: every item is built and
+tested with stand-ins (Q132.11). Items 1 and 2 are needed before the phase deploys. Set secrets in a
+terminal of your own in `D:\03. Code\DawnOfMan`, not at Claude Code's `!` prompt, since the command
+asks for the value. Never paste a value into the chat or a file: the repository is public.
+
+1. [ ] **An email service account (Brevo), its API key and a sending address**, as the Worker
+   secrets `EMAIL_API_KEY` and `EMAIL_SENDER_ADDRESS` (AC1.4, AC1.7, Q132.1).
+   1. Open https://www.brevo.com, choose the free sign-up and register with the project's own
+      Google account's address. Confirm the address and fill in the profile Brevo asks for. Stay on
+      the Free plan; no credit card is needed.
+   2. If Brevo says the account must be approved before it can send, ask for it, describing the
+      use: "Transactional emails only: address confirmation and password reset for a small
+      browser game, under 90 a day."
+   3. Open https://account.brevo.com/senders. If the project's address is not listed as verified,
+      add it as a sender with the name `Dawn of Man` and enter the 6-digit code Brevo emails to
+      it. No domain is needed: skip any offer to authenticate one.
+   4. In the account menu, Security, Authorized IPs: make sure that blocking unknown IP addresses
+      is off. The site calls Brevo from Cloudflare's changing addresses.
+   5. In the settings' API keys page, API keys tab, choose "Generate a new API key", name it
+      `dawn-of-man` and copy it. Brevo shows it only once; keep it in your password manager.
+   6. Run `npx wrangler secret put EMAIL_API_KEY`, paste the key and press Enter.
+   7. Run `npx wrangler secret put EMAIL_SENDER_ADDRESS`, type the address of step 3 and press
+      Enter.
+
+   Claude checks: `npx wrangler secret list` names `EMAIL_API_KEY` and `EMAIL_SENDER_ADDRESS` (it
+   never shows a value). That shows they exist, not that Brevo accepts them: the owner says that
+   Brevo shows the sender as verified and the account as allowed to send, and the deployer's
+   live signup is the real test.
+2. [ ] **The contact address of the privacy notice**, as the Worker secret `CONTACT_ADDRESS`
+   (AC4.1, Q132.14). Everyone who opens the page can read it, so choose an address you are willing
+   to publish; the project's Google address will do.
+   1. Run `npx wrangler secret put CONTACT_ADDRESS`, type the address and press Enter.
+
+   Claude checks: `npx wrangler secret list` names `CONTACT_ADDRESS`.
+3. [ ] **A Cloudflare Turnstile site, only if Claude cannot make it** (AC1.12, Q132.2). Nothing to do
+   now: Claude makes it in item 7 with the login already on this computer, and marks this item "not
+   needed" then. If that fails, Claude says so here, and the steps are:
+   1. In the Cloudflare dashboard, signed in with the project's Google account, open Turnstile and
+      choose to add a widget.
+   2. Name `dawn-of-man`; hostname `dawn-of-man.dawnofman.workers.dev`; region World (not China);
+      mode Managed; pre-clearance off. Create it.
+   3. Tell Claude the site key. It is public, and Claude puts it into `wrangler.jsonc`.
+   4. Run `npx wrangler secret put TURNSTILE_SECRET_KEY`, paste the secret key and press Enter.
+
+   Claude checks: `npx wrangler turnstile widget list` shows the widget with its hostname, and
+   `npx wrangler secret list` names `TURNSTILE_SECRET_KEY`.
 
 ## Progress
 
-Written by the starter.
+Written by the starter (2026-12-23). Weekly usage at start: 36% (this week allows twice the usual
+usage)
+
+For every builder: read Q132 (`open-questions.md`) first; it settles this phase's open points. The
+rules are `harness/spec/accounts.md`; the reason codes are in `harness/HARNESS.md`, most of them not
+yet in `src/shared/REASON_CODES.ts` or `src/client/REASON_TEXTS.ts`. Everything up to item 6 is built and
+tested without the owner's items; only item 7 uses the live services.
+Code to reuse: `src/server/serveSite.ts` and `handleSiteIntent.ts` (one route, `POST /api/site`,
+intents by `type`), `findAccount.ts`, `makeGuest.ts`, `isValidUsername.ts`, `newSessionToken.ts`,
+`sha256Hex.ts`, `randomHex.ts`, `rejectedMessage.ts`, `hasSiteSecret.ts` (constant-time compare),
+`siteViewOf.ts`; `src/shared/SITE_INTENT_SCHEMA.ts`, `SITE_REPLY_SCHEMA.ts`, `SiteView.ts`;
+`src/client/SiteStore.ts`, `SiteScreen.tsx`, `Lobby.tsx`. The site driver is `tools/harness/`
+(`SITE_DRIVER.ts`, `seedSiteGiven.ts`, `runSiteStep.ts`, `accountsForThen.ts`, `onlineForThen.ts`,
+`screensForThen.ts`; how it works is Q39). It is protected (WF-04): each change gets its line under
+For the owner's approval, and so do `playwright.config.ts`, `vitest.config.ts` and
+`harness/required.yaml`. Raise `PROTOCOL_VERSION` to 11 once in this phase, with the first change
+of a message (AR-10). Never log or answer with a token, password or address other than to its owner
+(AC-03): each route item tests it, with a missing, forged, expired and someone else's token and
+malformed input (AC-04). The driver reports a rejected step that changes `accounts` or `rooms`
+(`siteTables.ts`); a failed login writes, so its count stays out of those two tables.
+Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 need only 1.
+
+- [ ] **1 Logins, their end and the database** (large). AC1.1, AC1.14, the token half of AC-04.
+  Migration `0003` with the logins table and its fill (Q132.6); `findAccount` reads the login, notes
+  the last use at most once a day and refuses one out of time; the token becomes optional in the
+  site intents, with `not_logged_in` and `invalid_token` (Q132.7); `connectToRoom.ts` uses the same
+  lookup. Intent `log_out`: ends that login only; a guest leaves the room they wait in and their
+  login is gone for good; a registered user keeps their seat, as if the connection closed (close
+  that login's room connection). The harness: `wait` moves stored times back (Q132.10),
+  `given.accounts` `registered`, `logged_in`, `days_unused`, the step `log_out`, `token: forged` and
+  `other`, `raw`, and `match.away` in `then.rooms` (the seats are drawn at random, Q39.3, while the
+  scenario counts them in the order of `players`, Q22: map by name). `SITE_SERVER.startFresh` must
+  empty every new table.
+- [ ] **2.1 The human check** (large). AC1.12, for `make_guest` and `create_room` (RM1.2), ready for
+  the later intents. A server function that asks Turnstile's `siteverify`, the address from an
+  optional setting (Q132.11), the secret `TURNSTILE_SECRET_KEY`; `human_check_failed` when the token
+  is missing, refused or the check cannot be reached. The stand-in server for the harness, the
+  server tests and the browser tests (one file, used by all three; item 3.2 adds emails to it), and
+  the driver's `human_check: false`. In the client, one component that loads Turnstile's script only
+  when a form needs it (FE-09; `initial-download` is 200 KB), hands out a fresh token per request
+  (each works once: a new guest who creates a room needs two), and reaches the keyboard and axe
+  checks. Local runs use Cloudflare's test keys (site key `1x00000000000000000000AA`).
+- [ ] **2.2 The guest's first name** (small). AC1.2: the username field is prefilled with a random
+  free name of at most 20 characters, such as "Swift River Hunter". The Worker makes it and checks
+  that it is free, in the answer to `open_site` without a token. Server tests for its form
+  (`isValidUsername`), its length and a taken name.
+- [ ] **3.1 Passwords, signup and login** (large). AC1.3, AC1.5, AC1.6, AC1.13. The hashing Durable
+  Object (Q132.8, DO-02: it needs no storage), measured locally first: does the runtime take
+  600,000 iterations in one call? Addresses: validity (AC1.3) and the form two addresses are
+  compared in (AC1.11), pure functions with unit tests. Intents `sign_up` (guest or logged out; the
+  username may change without counting) and `log_in` (username or address; the first account that
+  entered an address while none confirmed it). Failed logins per typed name or address, whether an
+  account has it or not, for 15 minutes; the human check after 3. The driver's `given.accounts`
+  `email`, `email_confirmed`, `password`, `failed_logins`. The email itself comes in 3.2: signup
+  succeeds without it (AC1.4 allows an email that cannot be sent).
+- [ ] **3.2 Emails, their limits and confirming** (large). AC1.4, AC1.8, AC1.9, AC1.11, AC1.17. One
+  file that calls Brevo (Q132.1), with `EMAIL_API_KEY`, `EMAIL_SENDER_ADDRESS` and the optional
+  address setting; emails `confirm` and `in_use` in plain words, with a link built from the site's
+  own address and the token after `#` (Q132.12). Counts per account, per address (kept as a hash, so
+  it outlives the account) and for the site (Q132.3), per UTC day, taken before sending in one
+  guarded write and given back when sending fails; budget `emails-per-day` measured by server
+  tests. Intents `resend_confirmation` and `confirm_email`; the first to confirm takes the address
+  from the others. `then.emails`, `emails_today`, `given.today.emails`, links in the driver.
+- [ ] **3.3 Reset, changing the address, deleting, cleanup** (large). AC1.7, AC1.10, AC1.15, AC1.16.
+  Intents `request_reset`, `reset_password`, `change_email`, `delete_account`; deleting frees the
+  name, ends logins and links, and leaves the room the account waits in; a running match keeps the
+  seat until 13 (known gaps). Rooms and saved rows must cope with an account that no longer
+  exists. The daily cleanup by a Cron Trigger (Q132.16): guests out of time, and old logins, links,
+  failed logins and counts, by index (D1-04). The step `run_daily_cleanup`; the screen
+  `link_expired`.
+- [ ] **4 Usernames and player icons** (large). AC2.1 to AC2.6. Intents `change_username` and
+  `change_icon` with their checks in the spec's order; changes kept with their time, 4 in 7 days and
+  10 in 24 hours. `public/player-icons/`: a set of animals from https://github.com/game-icons/icons
+  (Q132.5; `wolf-head` and `bear-head` among them), each checked for its artist, and the licence file
+  that names them; the list of pictures is one constant, checked against the folder by a test. The
+  contrast check (3:1) is one pure function in `src/shared/`. A new account gets a random icon that
+  passes; today's guests get one in the migration. The icon joins the username in `rooms.players`, so
+  a match shows the one of joining (AC2.3), and in the site, room and player views. The driver's
+  `icon`, `icon_changes`, `username_changes`.
+- [ ] **5 Players online** (large). AC3.1, AC3.2. The site's one Durable Object with hibernating
+  WebSockets (Q132.9, DO-01, DO-02), a connection for every open tab, the token sent as
+  `connectToRoom.ts` does it (never in the address). The list holds icon, username and status and
+  changes on connect, close, login, logout, a changed name or icon, a deleted account, and when a
+  match starts or closes. The browser's side belongs in `src/hosts/` with reconnecting like
+  `RemoteGameHost`. No message from the client but the connect (DO-05); check
+  `worker-requests-per-visit` (10). The driver's `open_site` with `tab`, `disconnect` with `tab`, and
+  `then.online` for players outside a match.
+- [ ] **6.1 The account screens** (large). UI3.1, D12: signup, login, forgotten password, setting a new
+  password, a confirmed address and `link_expired`, in the look of phase 08 (`src/client/styles`,
+  `site.module.css`). The notices of AC1.4 name the spam folder; the guest's warning of Q132.13.
+  Browser tests at the three sizes (FE-05, axe, 24 px), with the emails read from the stand-in;
+  the screens' code loads lazily (FE-09).
+- [ ] **6.2 Account settings, the player's icon and the lobby** (large). Changing the username, icon and
+  address, asking for the confirmation again, logging out (a guest is warned first, AC1.14) and
+  deleting the account; the player's own name and icon and the players online in the lobby; icons
+  beside usernames in the waiting room and the tribes panel.
+- [ ] **6.3 The privacy notice** (small). AC4.1, every point in the spec's order, its own page like the
+  rules page (`/rules/`), linked from signup and account settings, with the contact address from the
+  Worker (Q132.14) and the picture credits. The browser test the coverage exception of AC4.1 names.
+- [ ] **7 The live services** (small). Make the widget (Q132.2): `npx wrangler turnstile widget create
+  dawn-of-man --domain dawn-of-man.dawnofman.workers.dev --mode managed --region world --json`,
+  from a scratch script that passes the secret on to `wrangler secret put TURNSTILE_SECRET_KEY`
+  without printing it and stops when the first command fails (WF-17). The site key goes into
+  `wrangler.jsonc`, and the four new secrets into its `secrets.required`, so a deploy without them
+  stops. Mark owner item 3 "not needed", or say there what failed. Check owner items 1 and 2.
+  For the deployer: sign up on the live site with an address of the project and see the email
+  arrive; look up the live processor time of a login.
+
+### Finish
+
+Written by the finisher.
+
+#### Helper log
+
+| Job | Minutes | Tokens | Tool calls | Result |
+|---|---|---|---|---|
 
 ## Report
 

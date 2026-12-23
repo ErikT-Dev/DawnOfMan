@@ -4824,3 +4824,103 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `e2e/steadyMapPicture.ts`, `e2e/liveTimeTexts.ts`; `kit.json`;
   `harness/scenarios/time.yaml`, `harness/required.yaml`;
   `docs/plan/phase-10-time-limits.md` (For the owner's approval).
+
+## Q132. Settled at the start of phase 11
+
+- **From:** the starter of phase 11 (2026-12-23), reading the phase file against `accounts.md`,
+  its scenarios and the live site.
+- **Questions and solutions:**
+  1. **The email service** (AC1.4, RM7.5, CF-03): **Brevo**, free plan. It sends 300 emails a day
+     without a time limit or a credit card, and its API is included
+     (https://www.brevo.com/products/transactional-email/ and https://www.brevo.com/pricing/,
+     read 2026-12-23; the pricing page adds "once we approve your account for sending"). One
+     verified address is enough, without a domain: Brevo replaces a free-mail sender such as
+     gmail.com with an address of its own (`…@<number>.t-sender-sib.com`), so the mail passes
+     the receivers' sender checks, but players see an unfamiliar address and the mail may land
+     in spam (Brevo's help article 14925263522578; read only through a search result, since the
+     page refuses automated reading). AC1.4's notices already say to look in the spam folder. A
+     domain, if the owner ever buys one, fixes this without a code change. Options: Resend (100 a
+     day, https://resend.com/docs/knowledge-base/account-quotas-and-limits; little room over 90,
+     and built around a sending domain of one's own), Mailjet (200 a day,
+     https://www.mailjet.com/pricing/; takes a single address, but no replacement of a free-mail
+     sender was found in its documentation, and it advises against one), Cloudflare Email
+     Service (the Free plan reaches only the account's own verified addresses,
+     https://developers.cloudflare.com/email-service/platform/pricing/). The call is
+     `POST https://api.brevo.com/v3/smtp/email` with the header `api-key`; 201 is sent. No
+     package is added. Easy to undo: one file knows the service.
+  2. **The human check** (AC1.12): Turnstile is free, with 20 widgets and unlimited checks
+     (https://developers.cloudflare.com/turnstile/plans/, read 2026-12-23). The phase file asked
+     the owner for it, but `npx wrangler turnstile widget list` answers with the login already on
+     this computer, and phase 01 planned it as Claude's work (Q24.6), so Claude makes the widget
+     (item 7) and the owner has steps only as a fallback. The pages read do not say whether a
+     `workers.dev` hostname is accepted; item 7 finds out first. Easy to undo.
+  3. **The site-wide email cap** (AC1.9, RM7.5): the phase file left it to 14, but the scenario
+     "An email over the site-wide cap is refused" is required in 11. Built in 11, beside the
+     other two counts; 14 keeps the chat cap. Option: move the scenario to 14. Easy to undo.
+  4. **Scenarios that need phase 13.** Four scenarios of phase 11 need saved games or leaving a
+     match (SV2, SV4), which the approved plan builds in 13, and this phase's known gaps say so:
+     "A guest user signs up during a match and keeps their saved games", "A guest user who logs
+     out leaves their match and cannot log back in", "Deleting an account leaves its running match
+     and the room it is waiting in" (accounts) and "A player who left their running match shows as
+     online" (players online). They carry phase 13 in `required.yaml` now. This moves
+     requirements to a later phase, so it needs the owner's approval (TE-04). Server tests in 11
+     cover what does not need leaving: a guest who logged out cannot log back in, and a deleted
+     account leaves the room it waits in. Option: build SV4 in 11, about a phase-13 item
+     brought forward. Easy to undo.
+  5. **The player icon pictures** (AC2.5): the phase file said "drawn for this phase"; the spec
+     says animals from game-icons.net, CC BY 3.0, with the licence file. The spec wins (WF-03).
+     The scenarios' `wolf-head` (Lorc) and `bear-head` (Delapouite) exist there. The files are
+     copied from https://github.com/game-icons/icons. Option: change the spec. Easy to undo.
+  6. **Logins** (AC1.5, AC1.14). **Hard to undo:** a migration on the live database. A new table
+     holds one row per login (the token's SHA-256, the account, the last use), filled from
+     `accounts.token_hash` so that today's guests stay logged in; the old column stays, unused,
+     as D1-02 asks. The last use is stored as the end of the UTC day it happened on and written
+     at most once a day. A login or guest is out of time when that moment is 90 days ago: never
+     sooner than 90 days, and at most two days later, as AC1.16 says. The other new columns and
+     tables of the phase (email, password hash, links, failed logins, email counts, username and
+     icon changes, icon) are only added too. Option: wipe the live data, allowed before
+     version 1.
+  7. **`not_logged_in` or `invalid_token`:** a request without a token, or with one whose login
+     ran out, gets `not_logged_in`; a token no login has gets `invalid_token`. The client treats
+     both alike: it forgets the token and shows the logged-out lobby. Easy to undo.
+  8. **Password hashing** (AC-02): the Free plan gives a Worker request 10 ms of processor time
+     and a SQLite-backed Durable Object request 30 seconds
+     (https://developers.cloudflare.com/workers/platform/limits/,
+     https://developers.cloudflare.com/durable-objects/platform/limits/), and a strong PBKDF2
+     takes far more than 10 ms. So passwords are hashed and compared in a Durable Object of a new
+     class, one object per account. **Hard to undo:** a new class needs two deploys to remove
+     (DO-07). PBKDF2-SHA-256 with a target of 600,000 iterations; if the runtime refuses that
+     many in one call, several calls are chained. The stored text names the method and the
+     iterations, so they can be raised later. A login for a name or address no account has does
+     the same work, so its time does not tell. Options: a weak hash inside 10 ms; the paid plan.
+  9. **Players online** (AC3): one Durable Object for the whole site holds a hibernating
+     WebSocket from every open tab, logged in or not, and sends the list when it changes.
+     Options: asking the Worker again every few seconds (each ask is a request of the daily
+     100,000). Outgoing messages are free, and each open tab costs one request. **Hard to undo**
+     for the same reason as 8; both classes come in one migration tag if the items allow it.
+  10. **Time in the site scenarios:** the step `wait` moves every time stored in D1 back by the
+      seconds waited, in the driver, so the Worker needs no test clock. Option: a clock setting
+      in the Worker, which would be a test path in production. Easy to undo.
+  11. **Stand-ins for the outside services:** the Worker reads the addresses of the email service
+      and of Turnstile's check from optional settings, and uses the real ones when they are not
+      set. The harness, the server tests and the browser tests point them at a small local server
+      that records emails and fails the check on request. Nothing in the tests reaches Brevo
+      or Cloudflare. Easy to undo.
+  12. **Emailed links** carry their token after `#`, which browsers do not send to the server, so
+      it reaches no request log (AC-03); the page posts it. Only its SHA-256 is stored. Easy to
+      undo.
+  13. **Logged out:** the lobby, with "Sign up" and "Log in", is the screen the scenarios call
+      `login`; players online show there too (AC3.1). `log_in` is offered only when logged out, so
+      a guest logs out first (AC1.5) and no reason code is needed. A reset link opened in a
+      browser where a guest is logged in warns first that the guest account is lost there. Easy
+      to undo.
+  14. **The contact address** (AC4.1) is an email address only the owner can choose to publish.
+      The repository is public, so it and the sending address are Worker secrets, never in the
+      repository; the privacy page gets the contact address from the Worker. Easy to undo.
+  15. **The order of checks** in an account step: the message can be read, the login, the fields'
+      own rules, the human check, then what is taken and the email limits. A token of the human
+      check works once, so a typing mistake must not use it up. Easy to undo.
+  16. **The daily cleanup** (AC1.16) is a Cron Trigger, 5 of which the Free plan includes (the
+      Workers limits page above). Easy to undo.
+- **Where:** `harness/required.yaml` (4); `docs/plan/phase-11-accounts.md`;
+  `docs/plan/README.md`; the rest in the Progress items named there.
