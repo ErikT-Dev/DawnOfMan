@@ -53,7 +53,12 @@ async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<st
         }),
       );
     case "join_room":
-      return describeSiteReply(await postAs(context, step.as, "join_room", { code: step.code }));
+    case "leave_room":
+      return describeSiteReply(await postAs(context, step.as, step.action, { code: step.code }));
+    case "set_room_size":
+      return describeSiteReply(
+        await postAs(context, step.as, "set_room_size", { code: step.code, size: step.size }),
+      );
     case "answer_start":
       return describeSiteReply(
         await postAs(context, step.as, "answer_start", { answer: step.answer }),

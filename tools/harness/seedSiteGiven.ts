@@ -10,6 +10,8 @@ import { queryRows } from "./queryRows.ts";
 import { runSiteStep } from "./runSiteStep.ts";
 import { seedLogin } from "./seedLogin.ts";
 import { seedRegistration } from "./seedRegistration.ts";
+import { seedSavedGames } from "./seedSavedGames.ts";
+import { seedSavedRoom } from "./seedSavedRoom.ts";
 import { seedSentEmails } from "./seedSentEmails.ts";
 import type { SiteContext } from "./SiteContext.ts";
 
@@ -40,6 +42,10 @@ async function createGivenRoom(context: SiteContext, room: GivenRoom): Promise<v
 }
 
 async function seedRoom(context: SiteContext, room: GivenRoom): Promise<void> {
+  if (room.state === "saved") {
+    await seedSavedRoom(context.server, room);
+    return;
+  }
   await createGivenRoom(context, room);
   for (const name of room.players.slice(1)) {
     const answer = await runSiteStep(context, { action: "join_room", as: name, token: "own", code: room.code });
@@ -83,6 +89,7 @@ export async function seedSiteGiven(
     await seedRoom(context, room);
   }
   for (const account of accounts) {
+    await seedSavedGames(context.server, account);
     await seedLogin(context, account);
   }
   for (const account of context.accounts.values()) {

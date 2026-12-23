@@ -19,6 +19,7 @@ export const GIVEN_SITE_SCHEMA = v.object({
         icon: v.optional(PLAYER_ICON_SCHEMA),
         username_changes: v.optional(v.number(), 0),
         icon_changes: v.optional(v.number(), 0),
+        saved_games: v.optional(v.array(v.string()), []),
       }),
     ), []),
   rooms: v.optional(
@@ -28,7 +29,7 @@ export const GIVEN_SITE_SCHEMA = v.object({
         size: v.optional(v.picklist(ROOM_SIZES), 2),
         public: v.optional(v.boolean(), false),
         players: v.pipe(v.array(v.string()), v.minLength(1)),
-        state: v.optional(v.picklist(["waiting", "running"]), "waiting"),
+        state: v.optional(v.picklist(["waiting", "running", "saved"]), "waiting"),
         match: v.optional(v.object({ turn: v.optional(v.picklist(SEATS)) }), {}),
       }),
     ),
