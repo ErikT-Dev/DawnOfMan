@@ -27,6 +27,12 @@ export const SITE_INTENT_SCHEMA: v.GenericSchema<unknown, SiteIntent> = v.varian
   }),
   v.object({
     protocolVersion: v.number(),
+    type: v.literal("confirm_email"),
+    linkToken: v.string(),
+  }),
+  v.object({ ...ENVELOPE_ENTRIES, type: v.literal("resend_confirmation") }),
+  v.object({
+    protocolVersion: v.number(),
     type: v.literal("log_in"),
     usernameOrEmail: v.string(),
     password: v.string(),

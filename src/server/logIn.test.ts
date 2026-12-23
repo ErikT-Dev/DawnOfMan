@@ -65,12 +65,11 @@ describe("logging in", () => {
 
 describe("a login that fails", () => {
   it("gives the same answer for a wrong password, no account and a guest", async () => {
-    await signUpAs("Real");
     await makeGuestToken("Guest");
 
     const answers = await Promise.all([
-      logInAs("Real", WRONG),
-      logInAs("Real@example.com", WRONG),
+      logInAs("Mailer", WRONG),
+      logInAs("mail.er@gmail.com", WRONG),
       logInAs("Nobody", PASSWORD),
       logInAs("nobody@example.com", PASSWORD),
       logInAs("Guest", PASSWORD),

@@ -40,5 +40,6 @@ export const SITE_REPLY_SCHEMA: v.GenericSchema<unknown, SiteReply> = v.variant(
     suggestedUsername: v.string(),
   }),
   v.object({ type: v.literal("logged_out"), protocolVersion: v.number() }),
+  v.object({ type: v.literal("email_confirmed"), protocolVersion: v.number() }),
   REJECTED_MESSAGE_SCHEMA,
 ]);

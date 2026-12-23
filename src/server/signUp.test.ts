@@ -62,8 +62,8 @@ describe("signing up as a guest", () => {
     const token = await makeGuestToken("Twice");
 
     const answers = await Promise.all([
-      sendAs(token, "sign_up", FIELDS),
-      sendAs(token, "sign_up", FIELDS),
+      sendAs(token, "sign_up", { ...FIELDS, email: "twice@example.com" }),
+      sendAs(token, "sign_up", { ...FIELDS, email: "twice@example.com" }),
     ]);
 
     const replies = answers.map(({ reply }) => reply);
@@ -76,7 +76,11 @@ describe("signing up as a guest", () => {
     await makeGuestToken("Holder");
     const before = await databaseRows();
 
-    const { reply } = await sendAs(token, "sign_up", { ...FIELDS, username: "HOLDER" });
+    const { reply } = await sendAs(token, "sign_up", {
+      password: FIELDS.password,
+      email: "wisher@example.com",
+      username: "HOLDER",
+    });
 
     expect(reply).toEqual(rejectedReply("username_taken"));
     expect(await databaseRows()).toEqual(before);

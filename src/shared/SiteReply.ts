@@ -1,3 +1,4 @@
+import type { EmailConfirmedMessage } from "./EmailConfirmedMessage";
 import type { GuestMadeMessage } from "./GuestMadeMessage";
 import type { LoggedInMessage } from "./LoggedInMessage";
 import type { LoggedOutMessage } from "./LoggedOutMessage";
@@ -11,4 +12,5 @@ export type SiteReply =
   | SiteViewMessage
   | VisitorViewMessage
   | LoggedOutMessage
+  | EmailConfirmedMessage
   | RejectedMessage;

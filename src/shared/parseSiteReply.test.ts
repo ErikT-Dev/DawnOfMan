@@ -21,7 +21,7 @@ function parse(message: unknown): ReturnType<typeof parseSiteReply> {
 }
 
 describe("parseSiteReply", () => {
-  it("reads a new guest, a login, a site view, a visitor view, a logout and a rejection", () => {
+  it("reads a new guest, a login, a site view, a visitor view, a logout, a confirmed address and a rejection", () => {
     const replies = [
       {
         type: "guest_made",
@@ -42,6 +42,7 @@ describe("parseSiteReply", () => {
         suggestedUsername: "Swift River Hunter",
       },
       { type: "logged_out", protocolVersion: PROTOCOL_VERSION },
+      { type: "email_confirmed", protocolVersion: PROTOCOL_VERSION },
       { type: "rejected", protocolVersion: PROTOCOL_VERSION, actionId: null, reason: "room_full" },
     ];
     expect(replies.map(parse)).toEqual(replies.map((value) => ({ ok: true, value })));

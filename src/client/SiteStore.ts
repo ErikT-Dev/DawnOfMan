@@ -173,6 +173,9 @@ export class SiteStore {
         this.forgetLogin();
         this.update({ failure: null });
         return;
+      case "email_confirmed":
+        this.update({ failure: null });
+        return;
       case "rejected":
         if (reply.reason === "invalid_token" || reply.reason === "not_logged_in") {
           this.forgetLogin();

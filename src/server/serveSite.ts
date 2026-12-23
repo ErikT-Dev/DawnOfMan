@@ -8,9 +8,9 @@ const CONNECT_PATH = /^\/api\/rooms\/(?<code>[A-Z0-9]{6})\/connect$/u;
 const REJECTED_STATUS = 400;
 
 export async function serveSite(request: Request, env: Env): Promise<Response | null> {
-  const { pathname } = new URL(request.url);
+  const { pathname, origin } = new URL(request.url);
   if (pathname === SITE_INTENT_PATH && request.method === "POST") {
-    const reply = await handleSiteIntent(env, await request.text());
+    const reply = await handleSiteIntent(env, await request.text(), origin);
     return Response.json(reply, { status: reply.type === "rejected" ? REJECTED_STATUS : 200 });
   }
   if (pathname === HUMAN_CHECK_PATH && request.method === "GET") {

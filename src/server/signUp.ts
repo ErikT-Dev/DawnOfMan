@@ -15,6 +15,9 @@ import { newSessionToken } from "./newSessionToken";
 import { passesHumanCheck } from "./passesHumanCheck";
 import { rejectedMessage } from "./rejectedMessage";
 import { sha256Hex } from "./sha256Hex";
+import { releaseEmail } from "./releaseEmail";
+import { reserveEmail } from "./reserveEmail";
+import { sendConfirmation } from "./sendConfirmation";
 import { siteViewMessage } from "./siteViewMessage";
 import { siteViewOf } from "./siteViewOf";
 import type { StoredAccount } from "./StoredAccount";
@@ -76,8 +79,12 @@ async function registerGuest(
   return siteViewMessage(await siteViewOf(env.DB, account));
 }
 
-async function registerDirectly(env: Env, registration: Registration): Promise<SiteReply> {
-  const values = await valuesFor(env, newAccountId(), registration);
+async function registerDirectly(
+  env: Env,
+  id: AccountId,
+  registration: Registration,
+): Promise<SiteReply> {
+  const values = await valuesFor(env, id, registration);
   const token = newSessionToken();
   const [inserted] = await env.DB.batch([
     env.DB.prepare(INSERT_REGISTERED).bind(...values, await sha256Hex(token)),
@@ -93,7 +100,31 @@ async function registerDirectly(env: Env, registration: Registration): Promise<S
       };
 }
 
-export async function signUp(env: Env, intent: SignUpIntent): Promise<SiteReply> {
+async function register(
+  env: Env,
+  guest: StoredAccount | null,
+  registration: Registration,
+  siteAddress: string,
+): Promise<SiteReply> {
+  const accountId = guest?.id ?? newAccountId();
+  const reservation = await reserveEmail(env.DB, accountId, registration.email);
+  if (!reservation.ok) {
+    return rejectedMessage(null, reservation.error);
+  }
+  const reply = await (guest === null
+    ? registerDirectly(env, accountId, registration)
+    : registerGuest(env, guest, registration));
+  await (reply.type === "rejected"
+    ? releaseEmail(env.DB, reservation.value)
+    : sendConfirmation(env, reservation.value, siteAddress));
+  return reply;
+}
+
+export async function signUp(
+  env: Env,
+  intent: SignUpIntent,
+  siteAddress: string,
+): Promise<SiteReply> {
   const { token, email, password, humanCheck } = intent;
   const login = token === undefined ? null : await findLogin(env.DB, token, Date.now());
   if (login?.ok === false) {
@@ -111,7 +142,5 @@ export async function signUp(env: Env, intent: SignUpIntent): Promise<SiteReply>
   if (!(await passesHumanCheck(env, humanCheck))) {
     return rejectedMessage(null, "human_check_failed");
   }
-  return guest === null
-    ? registerDirectly(env, registration)
-    : registerGuest(env, guest, registration);
+  return register(env, guest, registration, siteAddress);
 }

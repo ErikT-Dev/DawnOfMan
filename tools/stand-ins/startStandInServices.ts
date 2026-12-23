@@ -1,9 +1,13 @@
 import { createServer, type IncomingMessage } from "node:http";
 import { text } from "node:stream/consumers";
 import * as v from "valibot";
+import { EMAIL_TEST_SETTINGS } from "./EMAIL_TEST_SETTINGS.ts";
 import { STAND_IN_TURNSTILE_SCRIPT } from "./STAND_IN_TURNSTILE_SCRIPT.ts";
+import { StandInMailbox } from "./StandInMailbox.ts";
 import type { StandInServices } from "./StandInServices.ts";
 import { TURNSTILE_TEST_KEYS } from "./TURNSTILE_TEST_KEYS.ts";
+
+type Memory = { readonly usedTokens: Set<string>; readonly mailbox: StandInMailbox };
 
 type Answer = { readonly status: number; readonly type: string; readonly body: string };
 
@@ -26,7 +30,10 @@ function checkToken(body: string, usedTokens: Set<string>): Answer {
   return jsonAnswer({ success: isPassed });
 }
 
-async function answerTo(request: IncomingMessage, usedTokens: Set<string>): Promise<Answer> {
+async function answerTo(
+  request: IncomingMessage,
+  { usedTokens, mailbox }: Memory,
+): Promise<Answer> {
   const { pathname } = new URL(request.url ?? "/", `http://${HOST}`);
   switch (pathname) {
     case "/":
@@ -35,15 +42,22 @@ async function answerTo(request: IncomingMessage, usedTokens: Set<string>): Prom
       return { status: 200, type: "text/javascript", body: STAND_IN_TURNSTILE_SCRIPT };
     case "/turnstile/v0/siteverify":
       return checkToken(await text(request), usedTokens);
+    case "/v3/smtp/email": {
+      const body = await text(request);
+      const status = mailbox.statusAfterReceiving(request.headers["api-key"], body);
+      return { ...jsonAnswer({}), status };
+    }
+    case "/emails":
+      return jsonAnswer(mailbox.emails());
     default:
       return { status: 404, type: "text/plain", body: "not found" };
   }
 }
 
 export async function startStandInServices(port = ANY_FREE_PORT): Promise<StandInServices> {
-  const usedTokens = new Set<string>();
+  const memory: Memory = { usedTokens: new Set<string>(), mailbox: new StandInMailbox() };
   const server = createServer((request, response) => {
-    answerTo(request, usedTokens).then(
+    answerTo(request, memory).then(
       ({ status, type, body }) => response.writeHead(status, { "Content-Type": type }).end(body),
       () => response.writeHead(500).end(),
     );
@@ -56,12 +70,17 @@ export async function startStandInServices(port = ANY_FREE_PORT): Promise<StandI
   if (address === null || typeof address === "string") {
     throw new Error("the stand-in services have no port");
   }
+  const ownAddress = `http://${HOST}:${String(address.port)}`;
   return {
     settings: {
-      TURNSTILE_ADDRESS: `http://${HOST}:${String(address.port)}`,
+      TURNSTILE_ADDRESS: ownAddress,
       TURNSTILE_SITE_KEY: TURNSTILE_TEST_KEYS.site,
       TURNSTILE_SECRET_KEY: TURNSTILE_TEST_KEYS.secret,
+      EMAIL_SERVICE_ADDRESS: ownAddress,
+      EMAIL_API_KEY: EMAIL_TEST_SETTINGS.key,
+      EMAIL_SENDER_ADDRESS: EMAIL_TEST_SETTINGS.sender,
     },
+    takeEmails: () => memory.mailbox.takeEmails(),
     close: async () => {
       server.closeAllConnections();
       await new Promise((resolve) => server.close(resolve));

@@ -70,7 +70,11 @@ describe("the human check", () => {
     const intent = guestIntent("Stranded", crypto.randomUUID());
     const before = await databaseRows();
 
-    const reply = await handleSiteIntent({ ...env, ...settings }, JSON.stringify(intent));
+    const reply = await handleSiteIntent(
+      { ...env, ...settings },
+      JSON.stringify(intent),
+      "https://dawn-of-man.test",
+    );
 
     expect(reply).toEqual(rejectedReply("human_check_failed"));
     expect(await databaseRows()).toEqual(before);

@@ -4,5 +4,6 @@ export const SITE_REPLY_TYPES = [
   "site_view",
   "visitor_view",
   "logged_out",
+  "email_confirmed",
   "rejected",
 ] as const;

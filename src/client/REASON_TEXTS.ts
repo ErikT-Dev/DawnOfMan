@@ -15,6 +15,12 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   password_invalid: "A password is 8 to 64 characters.",
   login_failed: "The login failed. Check your username or email address and your password.",
   already_registered: "You have already signed up.",
+  not_registered: "Only a registered user can do that. Sign up first.",
+  email_limit_reached:
+    "At most 3 emails a day are sent for an account and to an address. Try again after 00:00 UTC.",
+  email_not_sent: "The email could not be sent. Try again later.",
+  site_daily_cap: "Daily limit reached, try again after 00:00 UTC.",
+  link_expired: "That link has expired or was already used.",
   room_not_found: "No room has that code.",
   room_full: "That room is full.",
   room_not_waiting: "That room is not waiting for players.",
