@@ -18,7 +18,16 @@
     { "tag": "v2", "new_sqlite_classes": ["PasswordHasher", "PlayersOnline"] },
   ],
   "triggers": { "crons": ["10 0 * * *"] },
-  "secrets": { "required": ["SITE_SECRET"] },
+  "vars": { "TURNSTILE_SITE_KEY": "0x4AAAAAAG-Lk-Zvh0sQteOe" },
+  "secrets": {
+    "required": [
+      "SITE_SECRET",
+      "TURNSTILE_SECRET_KEY",
+      "EMAIL_API_KEY",
+      "EMAIL_SENDER_ADDRESS",
+      "CONTACT_ADDRESS",
+    ],
+  },
   "d1_databases": [
     {
       "binding": "DB",
