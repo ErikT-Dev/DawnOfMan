@@ -532,6 +532,10 @@ check passed. Not fixed. For a fixer: fewer hashes per test, without the one-ite
 GitHub's machines are slower. For helpers: commit before a full check, or do not pause during it.
 Seen once besides: a server test did not start because Vitest drew a network port that `fetch`
 refuses ("bad port").
+Fixed (2026-12-23): one account signs up for the whole file and the others take over its real password
+hash; failures that only set the scene are noted straight in the database code, without a password; two
+tests are split. Every assertion, the limit of 5 seconds and the real hash stay. The slowest test hashes
+3 times in place of 6 and takes 1.2 s in place of 2.6; the file 10.6 s in place of 17.
 
 **Hashing on the Free plan** (coordinator, 2026-12-23): proven on the live account with a temporary
 Worker, since deleted (Q137.2). Item 7 and the deployer still try one real signup and login.

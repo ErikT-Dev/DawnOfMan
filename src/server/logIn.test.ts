@@ -1,8 +1,10 @@
 import { env } from "cloudflare:workers";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
+import { noteLoginAttempt } from "./noteLoginAttempt";
 import { databaseRows } from "./testing/databaseRows";
 import { logInAs } from "./testing/logInAs";
 import { makeGuestToken } from "./testing/makeGuestToken";
+import { registeredToken } from "./testing/registeredToken";
 import { rejectedReply } from "./testing/rejectedReply";
 import { sendAs } from "./testing/sendAs";
 import { signUpAs } from "./testing/signUpAs";
@@ -11,6 +13,33 @@ import { tokenOfReply } from "./testing/tokenOfReply";
 const PASSWORD = "hunter-gatherer";
 const WRONG = "wrong-password";
 const MINUTE_MS = 60_000;
+const FIRST_PLAYER = "Regular";
+
+let firstToken = "";
+
+beforeAll(async () => {
+  firstToken = tokenOfReply((await signUpAs(FIRST_PLAYER)).reply);
+});
+
+async function registerWithPasswordOfFirstPlayer(username: string): Promise<string> {
+  const token = await registeredToken(username, { email: `${username}@example.com` });
+  await env.DB.prepare(
+    `UPDATE accounts SET password_hash = (SELECT password_hash FROM accounts WHERE username = ?1)
+WHERE username = ?2`,
+  )
+    .bind(FIRST_PLAYER, username)
+    .run();
+  return token;
+}
+
+async function noteEarlierFailures(username: string, times: number): Promise<void> {
+  const id = await env.DB.prepare("SELECT id FROM accounts WHERE username = ?1")
+    .bind(username)
+    .first("id");
+  for (let failure = 0; failure < times; failure += 1) {
+    await noteLoginAttempt(env.DB, { subject: `account:${String(id)}`, hasPassedCheck: true });
+  }
+}
 
 async function failTimes(name: string, times: number): Promise<void> {
   for (let failure = 0; failure < times; failure += 1) {
@@ -30,8 +59,6 @@ async function failureCount(): Promise<unknown> {
 
 describe("logging in", () => {
   it("gives a new token each time and keeps the earlier logins", async () => {
-    const first = tokenOfReply((await signUpAs("Regular")).reply);
-
     const { status, reply } = await logInAs("regular", PASSWORD);
 
     const second = tokenOfReply(reply);
@@ -40,8 +67,8 @@ describe("logging in", () => {
       type: "logged_in",
       view: { username: "Regular", isRegistered: true, room: null },
     });
-    expect(second).not.toBe(first);
-    expect((await sendAs(first, "open_site")).reply).toMatchObject({ type: "site_view" });
+    expect(second).not.toBe(firstToken);
+    expect((await sendAs(firstToken, "open_site")).reply).toMatchObject({ type: "site_view" });
     expect((await sendAs(second, "open_site")).reply).toMatchObject({ type: "site_view" });
   });
 
@@ -54,7 +81,7 @@ describe("logging in", () => {
   });
 
   it("shows the room the player is in", async () => {
-    const token = tokenOfReply((await signUpAs("Roomer")).reply);
+    const token = await registerWithPasswordOfFirstPlayer("Roomer");
     await sendAs(token, "create_room", { isPublic: false, size: 2 });
 
     const { reply } = await logInAs("Roomer", PASSWORD);
@@ -66,22 +93,22 @@ describe("logging in", () => {
 });
 
 describe("a login that fails", () => {
-  it("gives the same answer for a wrong password, no account and a guest", async () => {
-    await makeGuestToken("Guest");
-
-    const answers = await Promise.all([
-      logInAs("Mailer", WRONG),
-      logInAs("mail.er@gmail.com", WRONG),
-      logInAs("Nobody", PASSWORD),
-      logInAs("nobody@example.com", PASSWORD),
-      logInAs("Guest", PASSWORD),
-      logInAs("", ""),
-    ]);
-
-    for (const { status, reply } of answers) {
-      expect(status).toBe(400);
-      expect(reply).toEqual(rejectedReply("login_failed"));
+  it.each([
+    ["a wrong password", "Regular", WRONG],
+    ["a wrong password with the address", "regular@example.com", WRONG],
+    ["a name no account has", "Nobody", PASSWORD],
+    ["an address no account has", "nobody@example.com", PASSWORD],
+    ["a guest", "Guest", PASSWORD],
+    ["nothing typed", "", ""],
+  ])("gives the same answer for %s", async (situation, usernameOrEmail, password) => {
+    if (usernameOrEmail === "Guest") {
+      await makeGuestToken("Guest");
     }
+
+    const { status, reply } = await logInAs(usernameOrEmail, password);
+
+    expect(status).toBe(400);
+    expect(reply).toEqual(rejectedReply("login_failed"));
   });
 
   it.each([
@@ -106,19 +133,26 @@ describe("a login that fails", () => {
 
 describe("the human check after failed logins", () => {
   it("counts the username and the address of one account together", async () => {
-    await signUpAs("Counted");
+    await registerWithPasswordOfFirstPlayer("Counted");
     await failTimes("Counted", 2);
     await failTimes("counted@example.com", 1);
 
     expect((await logInAs("Counted", PASSWORD)).reply).toEqual(rejectedReply("human_check_failed"));
+  });
+
+  it("lets the player in once it is passed, and is not asked for at the next login", async () => {
+    await registerWithPasswordOfFirstPlayer("Checked");
+    await noteEarlierFailures("Checked", 3);
+
+    expect((await logInAs("Checked", PASSWORD)).reply).toEqual(rejectedReply("human_check_failed"));
     expect(
-      (await logInAs("Counted", PASSWORD, { humanCheck: crypto.randomUUID() })).reply,
+      (await logInAs("Checked", PASSWORD, { humanCheck: crypto.randomUUID() })).reply,
     ).toMatchObject({ type: "logged_in" });
-    expect((await logInAs("Counted", PASSWORD)).reply).toMatchObject({ type: "logged_in" });
+    expect((await logInAs("Checked", PASSWORD)).reply).toMatchObject({ type: "logged_in" });
   });
 
   it("lets no more than 3 tries through when many arrive at once", async () => {
-    await signUpAs("Rushed");
+    await registerWithPasswordOfFirstPlayer("Rushed");
 
     const answers = await Promise.all(
       Array.from({ length: 8 }, async () => logInAs("Rushed", WRONG)),
@@ -131,8 +165,8 @@ describe("the human check after failed logins", () => {
   });
 
   it("stays until 15 minutes after the latest failure, also when failures are far apart", async () => {
-    await signUpAs("Patient");
-    await failTimes("Patient", 3);
+    await registerWithPasswordOfFirstPlayer("Patient");
+    await noteEarlierFailures("Patient", 3);
     await letTimePass(14);
     await failTimes("Patient", 1);
     await letTimePass(14);
@@ -143,8 +177,8 @@ describe("the human check after failed logins", () => {
   });
 
   it("is not asked for 3 failures that are not within 15 minutes", async () => {
-    await signUpAs("Slow");
-    await failTimes("Slow", 2);
+    await registerWithPasswordOfFirstPlayer("Slow");
+    await noteEarlierFailures("Slow", 2);
     await letTimePass(15);
     await failTimes("Slow", 1);
 
@@ -152,8 +186,8 @@ describe("the human check after failed logins", () => {
   });
 
   it("counts no failure when the check is refused", async () => {
-    await signUpAs("Refuser");
-    await failTimes("Refuser", 3);
+    await registerWithPasswordOfFirstPlayer("Refuser");
+    await noteEarlierFailures("Refuser", 3);
     const before = await failureCount();
 
     const { reply } = await logInAs("Refuser", WRONG, { humanCheck: "refused" });
