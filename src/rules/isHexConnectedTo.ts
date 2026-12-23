@@ -12,6 +12,6 @@ export function isHexConnectedTo(
 ): boolean {
   return (
     match === null ||
-    hexes.some((other) => hexDistance(other.at, hex.at) <= 1 && hexMatches(tribe, other, match))
+    hexes.some((other) => hexMatches(tribe, other, match) && hexDistance(other.at, hex.at) <= 1)
   );
 }

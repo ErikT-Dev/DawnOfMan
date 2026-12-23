@@ -1,9 +1,14 @@
 import { isDeepStrictEqual } from "node:util";
+import type { SharedView } from "../../src/rules/SharedView.ts";
 import { sharedViewOf } from "../../src/rules/sharedViewOf.ts";
 import { viewFor } from "../../src/rules/viewFor.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import { findScoringProblems } from "./findScoringProblems.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
+
+function withoutHexes(shared: SharedView): SharedView {
+  return { ...shared, hexes: [] };
+}
 
 function versionsWithoutChange(
   before: RoomMatch,
@@ -18,6 +23,9 @@ function versionsWithoutChange(
   }
   const sharedBefore = sharedViewOf(before.state);
   const sharedAfter = sharedViewOf(after.state);
+  if (!isDeepStrictEqual(withoutHexes(sharedBefore), withoutHexes(sharedAfter))) {
+    return [];
+  }
   return moved.flatMap(({ seat, stateVersion }) => {
     const earlier = before.players.find((player) => player.seat === seat)?.stateVersion;
     const isSeenChange = !isDeepStrictEqual(
