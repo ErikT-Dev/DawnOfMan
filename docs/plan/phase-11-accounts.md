@@ -108,6 +108,19 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Q136: the suggested first name has three words from three lists of 32; the lobby asks the Worker for
   it when a visitor opens the site. Option: make it in the browser, which cannot know whether it is
   free. Shows up in the username field, and as one more request per new player's visit (budget 10).
+- Q137.1 and Q137.2 (**hard to undo**, with the class of Q132.8): Cloudflare takes at most 100,000
+  steps of password hashing in one call, so the 600,000 steps are six calls in a row; stored
+  passwords keep that form. Option: 100,000 steps only, which is weaker. Shows up as a login that
+  takes about half a second.
+- Q137.3 (part of the migration of Q132.6, **hard to undo**): columns for the address and the password,
+  and a table of failed logins, which holds no typed name or address in plain form.
+- Q137.4: failed logins count per account, by username and address together, as AC1.13 says. Someone
+  who guesses both a username and its address could learn that they belong together. Option: count
+  each typed name on its own, which gives more tries without the human check.
+- Q137.5: a registered user who signs up again gets a new reason code, `already_registered`, added to
+  `harness/HARNESS.md`. Option: answer with an existing code that does not fit.
+- `tools/harness/` (protected, WF-04): the site driver signs up, logs in, and sets and reads
+  addresses, passwords and failed logins. No check was loosened. Shows up as more scenarios running.
 - Protected files for the human check (WF-04), none of which loosens a check: `tools/harness/` (the
   site driver sends or leaves out the human check and starts the stand-in service);
   `vitest.config.ts`, `playwright.config.ts` and `e2e/SCALED_CLOCK_SERVER.ts` (the server and
@@ -266,7 +279,7 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
     know `visitor_view`.
   - 6.2: after a `log_out` in the browser, call `SiteStore.refresh()` or go through `runAction`, so
     that a new name is fetched; forgetting the login clears the old one.
-- [ ] **3.1 Passwords, signup and login** (large). AC1.3, AC1.5, AC1.6, AC1.13. The hashing Durable
+- [x] **3.1 Passwords, signup and login** (large). AC1.3, AC1.5, AC1.6, AC1.13. The hashing Durable
   Object (Q132.8, DO-02: it needs no storage), measured locally first: does the runtime take
   600,000 iterations in one call? Addresses: validity (AC1.3) and the form two addresses are
   compared in (AC1.11), pure functions with unit tests. Intents `sign_up` (guest or logged out; the
@@ -275,6 +288,31 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
   account has it or not, for 15 minutes; the human check after 3. The driver's `given.accounts`
   `email`, `email_confirmed`, `password`, `failed_logins`. The email itself comes in 3.2: signup
   succeeds without it (AC1.4 allows an email that cannot be sent).
+  Done (2026-12-23), Q137. `signUp.ts`, `logIn.ts`, the Durable Object `PasswordHasher` and migration
+  `0004_passwords_and_addresses.sql`. Differs: failed logins count per account, not per typed name
+  (AC1.13, Q137.4), and signing up twice is `already_registered`. The scenarios of signup that check
+  emails wait for 3.2; `username_changes` for 4.
+  For later items:
+  - 3.2: the address is in `accounts.email` as typed and in `email_key` in the form addresses are
+    compared in (`emailKeyOf.ts`; `isValidEmail.ts` checks it). A unique index allows one confirmed
+    account per `email_key`. `signUp.ts` sends no email yet: a guest's signup answers `site_view`, a
+    direct one `logged_in` with the token. A server test signs up with `testing/signUpAs.ts`.
+  - 3.3: hash with `env.PASSWORD_HASHERS.getByName(account.id).hash(password)`, compare with
+    `.matches(password, storedHash)`; never hash in the Worker. Failed logins are rows of
+    `failed_logins` with the subject `account:<id>` or `typed:<hash>`: a reset and a deletion must
+    delete the account's, and the cleanup finds old ones by `failed_logins_by_time`. A login starts
+    only if the password hash is still the one compared. The driver does not read
+    `then.accounts.password` yet; `tools/harness/givenPasswordHash.ts` makes the given ones.
+  - 5: the class of the players online can join the migration tag `v2` in `wrangler.jsonc`, as long as
+    the phase has not deployed.
+  - 6.1: `log_in` takes one field, `usernameOrEmail`. Send it without `humanCheck` first; on
+    `human_check_failed` ask for the check and send it again. `SiteStore` keeps the token of
+    `logged_in`, but has no methods to sign up or log in yet.
+  - Every later item: `npm run check` took 4.7 of its 5 minutes here (3.7 at the end of phase 10); the
+    harness run is 2 of them. Each signup and login in a test costs about half a second, so make a
+    registered account through the database where the password does not matter.
+  - 7: whether the live site allows the processor time of a hash on the Free plan is not proven
+    (Q137.2): look at the first live login before the phase counts as deployed.
 - [ ] **3.2 Emails, their limits and confirming** (large). AC1.4, AC1.8, AC1.9, AC1.11, AC1.17. One
   file that calls Brevo (Q132.1), with `EMAIL_API_KEY`, `EMAIL_SENDER_ADDRESS` and the optional
   address setting; emails `confirm` and `in_use` in plain words, with a link built from the site's

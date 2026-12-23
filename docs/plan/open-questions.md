@@ -5003,3 +5003,42 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      a name never replaces what the player typed, or a field they emptied. Easy to undo.
 - **Where:** `src/server/suggestUsername.ts`, `src/server/visitorViewMessage.ts`,
   `src/shared/VisitorViewMessage.ts`, `src/client/SiteStore.ts`, `src/client/Lobby.tsx`.
+
+## Q137. Settled while building passwords, signup and login (phase 11, item 3.1)
+
+- **From:** the builder of item 3.1 (2026-12-23).
+- **Questions and solutions:**
+  1. **How many iterations one call takes** (AC-02, Q132.8). The local runtime takes 600,000 in one
+     call (about 430 ms; 100,000 about 90 ms), but it proves nothing about the live site: the
+     runtime's published source sets a default of at most 100,000 per call
+     (https://raw.githubusercontent.com/cloudflare/workerd/main/src/workerd/io/limit-enforcer.h, read
+     2026-12-23), and Cloudflare's Web Crypto page names no limit. So a password is hashed by six
+     calls of 100,000, each hashing the result of the one before with the same salt; an attacker has
+     to do all 600,000. A test fails if any call asks for more than 100,000. The stored text is
+     `pbkdf2-sha256:6x100000:<salt>:<hash>`, so a later version can raise the numbers and still read
+     old ones. The password is first brought to one Unicode form (NFKC), so that the same letters
+     typed on two keyboards match. Options: one call of 600,000, likely refused on the live site;
+     100,000 only, weaker. **Hard to undo** once players have passwords.
+  2. **Processor time on the Free plan.** Cloudflare's Durable Objects limits page gives 30 seconds
+     per request without naming a plan, but also says that Durable Objects have the same limits per
+     call as Workers, whose page gives 10 ms on the Free plan (both read 2026-12-23, links in Q132.8).
+     The two do not agree, and only a login on the live site can tell; item 7 looks at it. If it is
+     refused, the options are the paid plan or a much weaker hash.
+  3. **The database** (migration `0004`): the address, its compared form, whether it is confirmed,
+     when it was entered and the password hash, in `accounts`; failed logins in a table of their own,
+     under the account's id or a one-way hash of what was typed. Only additions. **Hard to undo**, as
+     part of the migration of Q132.6.
+  4. **What failed logins are counted on** (AC1.13): the account, whichever of its username and address
+     was typed, since the spec says "on an account"; a name or address no account has is counted on
+     its own. The Progress note had said per typed name. Known cost: whoever fails 3 times with a
+     username and is then asked for the check with an address learns that the two belong together.
+     Option: per typed name, which gives 3 more tries. Easy to undo.
+  5. **Signing up twice:** no reason code fitted, so `already_registered` was added to `HARNESS.md`.
+     Easy to undo.
+  6. **Many tries at once:** a login is counted as failed before its password is compared, and a
+     success clears the count, so sending many at the same moment gives no extra tries. Easy to undo.
+  7. **Which object hashes:** at a login the one named after what was typed, whether an account has it
+     or not, so that both take the same time; at signup the one of the account. Easy to undo.
+- **Where:** `src/server/derivePasswordHash.ts`, `src/server/PASSWORD_COST.ts`,
+  `src/server/PasswordHasher.ts`, `src/server/logIn.ts`, `src/server/noteLoginAttempt.ts`,
+  `src/server/signUp.ts`, `migrations/0004_passwords_and_addresses.sql`, `harness/HARNESS.md`.
