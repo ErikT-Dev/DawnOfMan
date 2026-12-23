@@ -197,6 +197,14 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   takes a second screen; colours that are too alike are refused on saving; the players online stand
   beside the lobby; on smaller screens a tribe's status moves below the player's name to make room for
   the icon. Options in Q144.
+- Q145.1 and Q145.2 (`harness/spec/accounts.md`, AC4.1): the privacy notice also names the times of
+  username and icon changes, kept for 7 days, and says that what has run out can stay up to two days
+  longer. Option for the second: clean up more often. Shows up in the privacy notice.
+- Q145.3: the privacy notice is a page of its own at `/privacy/`, opened in a new tab. Option: a screen
+  of the game page.
+- `.size-limit.js` and `e2e/STAND_IN_VARS.ts` (protected, WF-04): the client build has two pages now, so
+  the size check names the game's page in place of taking the first one it finds; the local server of
+  the browser tests gets a made-up contact address. No limit changes.
 
 ## Waiting for the owner
 
@@ -562,9 +570,19 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
   - With the many old rooms in `.wrangler/state`, 6 of 18 browser tests failed because the local
     server did not answer for seconds; on a new state folder (`wrangler dev --persist-to`) all 18
     passed. `firstPath` reads `.wrangler/state` and needs the normal folder.
-- [ ] **6.3 The privacy notice** (small). AC4.1, every point in the spec's order, its own page like the
+- [x] **6.3 The privacy notice** (small). AC4.1, every point in the spec's order, its own page like the
   rules page (`/rules/`), linked from signup and account settings, with the contact address from the
   Worker (Q132.14) and the picture credits. The browser test the coverage exception of AC4.1 names.
+  Done (2026-12-23), Q145. `privacy/index.html` is a second page of the client build
+  (`vite.config.ts`), drawn by `PrivacyNotice.tsx`; its texts are in `PRIVACY_NOTICE_TEXTS.ts`.
+  `PrivacyNoticeLink` stands under the signup form and the settings; signup still does not scroll at
+  1280x720, for a visitor or a guest. `e2e/privacyNotice.spec.ts` is the browser test of the coverage
+  exception. The full check took 3.91 minutes.
+  For later items:
+  - 13 and 14: what they store (saved games, chat, match records, daily counts) and how long is already
+    in the notice, word for word from AC4.1. A change there changes `PRIVACY_NOTICE_TEXTS.ts` too.
+  - `npm run dev` has no contact address unless `CONTACT_ADDRESS` is in `.dev.vars`: the page then says
+    that it could not be loaded.
 - [ ] **7 The live services** (small). Make the widget (Q132.2): `npx wrangler turnstile widget create
   dawn-of-man --domain dawn-of-man.dawnofman.workers.dev --mode managed --region world --json`,
   from a scratch script that passes the secret on to `wrangler secret put TURNSTILE_SECRET_KEY`

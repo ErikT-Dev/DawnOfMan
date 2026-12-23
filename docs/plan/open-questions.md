@@ -5258,3 +5258,21 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `harness/spec/screens.md` (UI2.10), `src/server/siteViewOf.ts`, `src/shared/OwnEmail.ts`,
   `src/client/AccountSettingsPage.tsx` and the pages beside it, `src/client/PlayersOnlineList.tsx`,
   `src/client/TribeCard.tsx`.
+
+## Q145. Settled while building the privacy notice (phase 11, item 6.3)
+
+- **From:** the builder of item 6.3 (2026-12-23).
+- **Questions and solutions:**
+  1. **Stored times AC4.1 did not name** (Q141.1): the times of username and icon changes are kept for
+     7 days. AC4.1 and the notice now say so.
+  2. **How long things really stay** (AC4.1): the cleanup runs once a day, so what has run out can
+     still be stored for a while: failed logins and emailed links up to a day, logins and guest
+     accounts up to two days (AC1.16). AC4.1 and the notice now say "up to two days longer". Option:
+     clean up more often, which costs more database reads for no use to a player. Easy to undo.
+  3. **How the page is made:** a second page of the client build at `/privacy/`, with the site's own
+     styles, opened in a new tab like the rules, so a half-filled signup form stays. It asks the
+     Worker for the contact address at `GET /api/contact-address` (Q132.14); without an answer it
+     says that the address could not be loaded. Option: a screen of the game page, which would load
+     the whole site for a text. Easy to undo.
+- **Where:** `harness/spec/accounts.md` (AC4.1), `privacy/index.html`, `src/client/PrivacyNotice.tsx`,
+  `src/server/publicSettingsAt.ts`, `e2e/privacyNotice.spec.ts`.
