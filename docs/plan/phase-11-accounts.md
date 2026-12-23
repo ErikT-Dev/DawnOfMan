@@ -190,6 +190,13 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - `tools/harness/` (protected, WF-04): the site driver opens the site for a player who is not logged in
   and reads the screen `login` from the server's answer to a visitor (Q132.13). It looked at nothing
   before. No check was loosened. Shows up as one more scenario of the screens running.
+- Q144.1 (`harness/spec/screens.md`, UI2.10): the game menu also holds "Account settings", so a player
+  can change their name or log out during a match. Option: only outside a match. Shows up in the game
+  menu.
+- Q144.2 to Q144.6: a registered user sees their own address and whether it is confirmed; logging out
+  takes a second screen; colours that are too alike are refused on saving; the players online stand
+  beside the lobby; on smaller screens a tribe's status moves below the player's name to make room for
+  the icon. Options in Q144.
 
 ## Waiting for the owner
 

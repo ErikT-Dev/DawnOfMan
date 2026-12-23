@@ -5230,3 +5230,31 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      Easy to undo.
 - **Where:** `harness/spec/screens.md` (UI2.10), `src/client/AccountScreen.tsx` and the pages it opens,
   `src/client/AccountSteps.ts`, `src/client/SiteScreens.tsx`, `src/client/GameMenu.tsx`.
+
+## Q144. Settled while building the account settings and the lobby (phase 11, item 6.2)
+
+- **From:** the builder of item 6.2 (2026-12-23).
+- **Questions and solutions:**
+  1. **Where a player in a match changes their account or logs out** (AC1.14 and AC2.4 allow both at any
+     time, UI2.10 named no place): "Account settings" in the game menu, for every player; UI2.10 now
+     says so. It opens over the game screen like "Sign up" (Q143.1). The lobby and the waiting room
+     have the same link. Option: only outside a match, which a player in a match cannot reach until
+     13. Easy to undo.
+  2. **What a player sees of their own address** (AC1.4, AC1.8, AC1.10): the site view of a registered
+     user holds their address, whether it is confirmed and a new one that waits. It goes to that
+     player only; a room's players show no address. A new address that is in use elsewhere shows as
+     waiting like any other. Option: a request of its own for the settings. Easy to undo.
+  3. **Logging out takes a second screen**, for a guest with the warning of AC1.14 and "Sign up" beside
+     it, for a registered user with the word that their seats stay. Option: a registered user logs out
+     at one press. Easy to undo.
+  4. **Colours that are too alike** (AC2.6) are refused by the server when the player saves, not marked
+     while they choose, because the browser decides nothing (FE-02). The icon shows large in its new
+     colours meanwhile. Easy to undo.
+  5. **The players online** (UI3.1) stand beside the lobby and scroll on their own, so a long list does
+     not make the page longer. They show in the lobby only. Easy to undo.
+  6. **The tribes panel** shows each player's icon before the name; on screens under 1920 pixels wide the
+     word Playing, Waiting or Away moves below the name to make room. Option: leave the icon out
+     there, against AC2.5. Easy to undo.
+- **Where:** `harness/spec/screens.md` (UI2.10), `src/server/siteViewOf.ts`, `src/shared/OwnEmail.ts`,
+  `src/client/AccountSettingsPage.tsx` and the pages beside it, `src/client/PlayersOnlineList.tsx`,
+  `src/client/TribeCard.tsx`.
