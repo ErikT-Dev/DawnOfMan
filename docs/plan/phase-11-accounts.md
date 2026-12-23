@@ -254,6 +254,7 @@ Written by the finisher.
 
 | Job | Minutes | Tokens | Tool calls | Result |
 |---|---|---|---|---|
+| Starter | 10 | 250,595 | 61 | done |
 
 ## Report
 
