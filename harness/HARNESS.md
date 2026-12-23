@@ -368,6 +368,7 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 | `username_change_too_soon` | 4 changes in 7 days (AC2.4). |
 | `email_invalid` | The address breaks AC1.3. |
 | `password_invalid` | The password is not 8 to 64 characters (AC1.6). |
+| `already_registered` | A registered user signs up again (AC1.3). |
 | `login_failed` | The username, address or password is wrong (AC1.5). |
 | `email_not_confirmed` | A reset for an address no account has confirmed (AC1.7). |
 | `email_limit_reached` | The account or address has had 3 emails today (AC1.9). |
