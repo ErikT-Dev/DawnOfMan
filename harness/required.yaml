@@ -117,7 +117,7 @@ scenarios:
       - "A rematch cannot be asked by a player alone in the room"
       - "Only one rematch is asked at a time"
       - "A player who leaves the room ends the rematch asking at once"
-      - "The 24 hours of the room start again when a rematch ends"
+      - { name: "The 24 hours of the room start again when a rematch ends", phase: "13" }
   ages:
     phase: "06"
     names:
@@ -145,9 +145,9 @@ scenarios:
     names:
       - "Players chat while the room waits"
       - "Players chat during the match"
-      - "The chat of a saved game is kept and goes on when it continues"
+      - { name: "The chat of a saved game is kept and goes on when it continues", phase: "13" }
       - "A player reads only the messages sent since they joined"
-      - "A player who left the match and its room takes no further part in its chat"
+      - { name: "A player who left the match and its room takes no further part in its chat", phase: "13" }
       - "A player not in the room cannot send to its chat"
       - "A message reaches every player in the room except those who muted its sender"
       - "A muted player still sees the messages of the player who muted them"
@@ -460,7 +460,7 @@ scenarios:
       - "The people who run the site export the replay record of a running match"
       - "The replay record of a match is kept for 30 days after it ended, apart from the room"
       - "The replay record of a match is deleted 30 days after it ended"
-      - "A saved game that expires is deleted with its replay record"
+      - { name: "A saved game that expires is deleted with its replay record", phase: "13" }
   rooms:
     phase: "12"
     names:
@@ -496,7 +496,7 @@ scenarios:
       - "A player waiting in a room cannot join another"
       - "A player waiting in a room cannot create another"
       - "A player in a running match cannot join a room"
-      - "A player waiting to continue a saved game cannot join another room"
+      - { name: "A player waiting to continue a saved game cannot join another room", phase: "13" }
       - "After a match ends its players can join another room, which takes them out of the old one"
   saved-games:
     phase: "13"
@@ -732,7 +732,7 @@ scenarios:
     names:
       - "With the site's secret a test room is created whose other seats are played by bots"
       - "A test room cannot be created without the site's secret"
-      - "A match in a test room counts toward no limit"
+      - { name: "A match in a test room counts toward no limit", phase: "14" }
   time:
     phase: "10"
     names:

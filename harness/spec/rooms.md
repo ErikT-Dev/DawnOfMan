@@ -12,8 +12,9 @@
 - **RM1.5** Every room has a 6-character **room code** of the capital letters A–Z and the digits,
   without O, 0, I, 1 and L. No two rooms that exist at the same time have the same code.
 - **RM1.6** Any player can join a waiting room that is not full with its code.
-- **RM1.7** Public rooms are listed in the lobby, with the players in each and the number of free
-  places, and can be joined with one click. Private rooms are joined with the code only.
+- **RM1.7** Public rooms with a free place are listed in the lobby, with the players in each and the
+  number of free places, and can be joined with one click. The list shows the 40 that have waited
+  longest. Private rooms are joined with the code only.
 - **RM1.8** While a room waits, any player can leave it. A room with no players left is closed.
 - **RM1.9** **Starting:** as soon as the room is full, every player in it is asked to accept the
   match and has 20 seconds to do so. Every player sees the usernames of those who have accepted.
@@ -23,7 +24,8 @@
   can join it again after 2 minutes. Everyone else stays and keeps waiting. A player who leaves,
   or whose place is freed by RM1.4 or RM1.11, also ends the asking at once, without a rejoin wait.
 - **RM1.11** A player whose connection to a waiting room has been closed for 10 seconds is removed
-  from it. A page refresh within 10 seconds keeps their place.
+  from it. A page refresh within 10 seconds keeps their place. The 10 seconds also run from the
+  moment a player joins until they first connect.
 - **RM1.12** A player with 3 unfinished matches cannot create or join a room (SV2.2).
 - **RM1.13** When a match starts, its turn order (S1.2) is drawn at random. The players get the
   colours blue, red, purple and yellow, in turn order.
@@ -38,7 +40,8 @@
 ## 3. Connections
 
 - **RM3.1** A player has a match open in one browser tab at a time. Opening it in another tab
-  moves it there; the old tab shows that the match was opened somewhere else.
+  moves it there; the old tab shows that the match was opened somewhere else. The same holds for
+  the room before and after its match.
 - **RM3.2** A player who is not connected is away (TL4.1) and keeps their seat.
 
 ## 4. After the match
@@ -69,8 +72,9 @@
   room. A player who reaches a limit is told which one and when they can send again. A refused
   message is not sent, not saved and not counted.
 - **RM5.6** **Mute:** a player can mute another player in the room. They stop seeing that player's
-  messages; nobody else is affected and the muted player is not told. A mute lasts until it is
-  undone or the room is deleted.
+  messages, earlier ones included; nobody else is affected and the muted player is not told. A mute
+  lasts until it is undone or the room is deleted; once undone, they can read all of that player's
+  messages again.
 - **RM5.7** Every message is saved before other players see it.
 
 ## 6. Replays
