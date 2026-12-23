@@ -372,6 +372,7 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 | `login_failed` | The username, address or password is wrong (AC1.5). |
 | `email_not_confirmed` | A reset for an address no account has confirmed (AC1.7). |
 | `email_limit_reached` | The account or address has had 3 emails today (AC1.9). |
+| `email_not_sent` | The email service did not take the email (AC1.9); signup succeeds all the same (AC1.4). |
 | `link_expired` | The link expired, was replaced or used, or its address was taken (AC1.17). |
 | `password_wrong` | Deleting an account with the wrong password (AC1.15). |
 | `not_registered` | A guest user tries what needs registration (AC1.15). |
