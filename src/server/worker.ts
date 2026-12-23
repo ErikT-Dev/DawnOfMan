@@ -3,6 +3,7 @@ import { notFound } from "./notFound";
 import { restartRoom } from "./restartRoom";
 import { serveSite } from "./serveSite";
 
+export { PasswordHasher } from "./PasswordHasher";
 export { Room } from "./Room";
 
 export default {

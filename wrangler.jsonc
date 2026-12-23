@@ -7,9 +7,15 @@
     "directory": "./dist/client",
   },
   "durable_objects": {
-    "bindings": [{ "name": "ROOMS", "class_name": "Room" }],
+    "bindings": [
+      { "name": "ROOMS", "class_name": "Room" },
+      { "name": "PASSWORD_HASHERS", "class_name": "PasswordHasher" },
+    ],
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Room"] },
+    { "tag": "v2", "new_sqlite_classes": ["PasswordHasher"] },
+  ],
   "secrets": { "required": ["SITE_SECRET"] },
   "d1_databases": [
     {
