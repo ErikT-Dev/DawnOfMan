@@ -7,6 +7,7 @@ import { findLogin } from "./findLogin";
 import { joinRoom } from "./joinRoom";
 import { logOut } from "./logOut";
 import { makeGuest } from "./makeGuest";
+import { passesHumanCheck } from "./passesHumanCheck";
 import { rejectedMessage } from "./rejectedMessage";
 import { siteViewMessage } from "./siteViewMessage";
 import { siteViewOf } from "./siteViewOf";
@@ -23,7 +24,9 @@ async function handleAccountIntent(env: Env, intent: AccountIntent): Promise<Sit
     case "open_site":
       return siteViewMessage(await siteViewOf(env.DB, account));
     case "create_room":
-      return createRoom(env.DB, account, intent);
+      return (await passesHumanCheck(env, intent.humanCheck))
+        ? createRoom(env.DB, account, intent)
+        : rejectedMessage(null, "human_check_failed");
     case "join_room":
       return joinRoom(env.DB, account, intent.code);
     case "answer_start":
@@ -39,7 +42,5 @@ export async function handleSiteIntent(env: Env, raw: string): Promise<SiteReply
     return rejectedMessage(null, parsed.error);
   }
   const intent = parsed.value;
-  return intent.type === "make_guest"
-    ? makeGuest(env.DB, intent.username)
-    : handleAccountIntent(env, intent);
+  return intent.type === "make_guest" ? makeGuest(env, intent) : handleAccountIntent(env, intent);
 }

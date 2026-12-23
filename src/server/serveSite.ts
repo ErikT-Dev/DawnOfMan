@@ -1,7 +1,9 @@
 import { connectToRoom } from "./connectToRoom";
 import { handleSiteIntent } from "./handleSiteIntent";
+import { humanCheckSettingsOf } from "./humanCheckSettingsOf";
 
 const SITE_INTENT_PATH = "/api/site";
+const HUMAN_CHECK_PATH = "/api/human-check";
 const CONNECT_PATH = /^\/api\/rooms\/(?<code>[A-Z0-9]{6})\/connect$/u;
 const REJECTED_STATUS = 400;
 
@@ -10,6 +12,10 @@ export async function serveSite(request: Request, env: Env): Promise<Response | 
   if (pathname === SITE_INTENT_PATH && request.method === "POST") {
     const reply = await handleSiteIntent(env, await request.text());
     return Response.json(reply, { status: reply.type === "rejected" ? REJECTED_STATUS : 200 });
+  }
+  if (pathname === HUMAN_CHECK_PATH && request.method === "GET") {
+    const settings = humanCheckSettingsOf(env);
+    return settings === null ? null : Response.json(settings);
   }
   const code = CONNECT_PATH.exec(pathname)?.groups?.["code"];
   if (code !== undefined && request.method === "GET") {

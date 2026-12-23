@@ -5,6 +5,7 @@ export const REASON_CODES = [
   "stale_state",
   "malformed_message",
   "unknown_action",
+  "human_check_failed",
   "username_invalid",
   "username_taken",
   "room_not_found",

@@ -7,6 +7,7 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   stale_state: "The game had moved on. It now shows the latest state.",
   malformed_message: "The server could not read that request.",
   unknown_action: "The server does not know that request.",
+  human_check_failed: "The check that you are a person did not pass. Try again.",
   username_invalid:
     "A username is 3 to 20 letters, digits, spaces, hyphens or underscores, with no space at either end and no two spaces in a row.",
   username_taken: "That username is taken. Choose another one.",

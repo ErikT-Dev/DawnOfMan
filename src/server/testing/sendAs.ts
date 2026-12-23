@@ -8,5 +8,6 @@ export async function sendAs(
   type: string,
   fields: Readonly<Record<string, unknown>> = {},
 ): Promise<SiteAnswer> {
-  return sendSiteIntent({ ...fields, type, protocolVersion: PROTOCOL_VERSION, token });
+  const humanCheck = crypto.randomUUID();
+  return sendSiteIntent({ humanCheck, ...fields, type, protocolVersion: PROTOCOL_VERSION, token });
 }

@@ -14,8 +14,16 @@ const GUEST_MADE_SCHEMA = v.object({
   view: v.unknown(),
 });
 
-async function makeGuest(username: unknown): ReturnType<typeof sendSiteIntent> {
-  return sendSiteIntent({ type: "make_guest", protocolVersion: PROTOCOL_VERSION, username });
+async function makeGuest(
+  username: unknown,
+  humanCheck: unknown = crypto.randomUUID(),
+): ReturnType<typeof sendSiteIntent> {
+  return sendSiteIntent({
+    type: "make_guest",
+    protocolVersion: PROTOCOL_VERSION,
+    username,
+    humanCheck,
+  });
 }
 
 describe("making a guest", () => {
