@@ -187,6 +187,9 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   new password with an emailed link is warned and then logged out of the guest account; each account
   screen has its own address; the human check shows at a login only when the server asks for it; the
   screen after signup does not tell when the email could not be sent. Options in Q143.
+- `tools/harness/` (protected, WF-04): the site driver opens the site for a player who is not logged in
+  and reads the screen `login` from the server's answer to a visitor (Q132.13). It looked at nothing
+  before. No check was loosened. Shows up as one more scenario of the screens running.
 
 ## Waiting for the owner
 
@@ -500,11 +503,33 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
   - Browser tests: `WorkerTraffic.siteMessages()` holds the lists a page received, `roomMessages()` only
     the room's messages.
   - 7 and the deployer: compare the awake time of `PlayersOnline` with the estimate of Q142.7.
-- [ ] **6.1 The account screens** (large). UI3.1, D12: signup, login, forgotten password, setting a new
+- [x] **6.1 The account screens** (large). UI3.1, D12: signup, login, forgotten password, setting a new
   password, a confirmed address and `link_expired`, in the look of phase 08 (`src/client/styles`,
   `site.module.css`). The notices of AC1.4 name the spam folder; the guest's warning of Q132.13.
   Browser tests at the three sizes (FE-05, axe, 24 px), with the emails read from the stand-in;
   the screens' code loads lazily (FE-09).
+  Done (2026-12-23), Q143. `AccountScreen.tsx` opens one page component per screen, chosen by the part
+  of the address after `#` (`accountPageOf.ts`); `AccountSteps.ts` sends the steps through
+  `SiteStore.runStep`. "Log in" and "Sign up" are in the lobby, "Sign up" also in the waiting room and
+  the game menu for a guest. The scenario "A player who is not logged in sees the account screens to
+  sign up or log in" failed in the report although the check was green: the site driver did not look
+  at a visitor's screen. It passes now. The account screens' code is 3 KB, gzipped.
+  For later items:
+  - 6.2: a new account screen is a kind in `AccountPage.ts`, a hash in `ACCOUNT_PAGE_HASHES.ts` and a
+    page made of `AccountPanel`, `AccountForm`, `AccountField` and `PasswordField`; its steps go into
+    `AccountSteps.ts` with `store.runStep`, which answers true when the server accepted. The panel
+    shows the notice of a refusal and the way back by itself.
+  - 6.2: `AccountLinks` shows nothing to a registered user: the link to the settings belongs there. The
+    screen of an expired confirmation link tells the player to ask for a new link in the account
+    settings, so that button must exist. Closing or changing a screen cancels an open human check.
+  - 6.2: a guest at `#log-in` is told to log out first; nothing on the site logs out yet.
+  - 6.2: in a match the account screens lie over the game screen (`.match > .account`), and the game
+    behind is `inert`; the game menu gets `isGuest`.
+  - 6.3: the link to the privacy notice belongs in `SignUpPage.tsx`.
+  - Browser tests: `e2e/linkEmailedTo.ts` finds the newest emailed link to an address. Go to
+    `about:blank` before opening one (FE-13). Each run of `accountScreens` sends 9 emails, and the site
+    sends 90 a day, also locally: after some 9 runs in a day signups are refused with `site_daily_cap`
+    until 00:00 UTC, or until the rows of `sent_emails` in the local database are deleted.
 - [ ] **6.2 Account settings, the player's icon and the lobby** (large). Changing the username, icon and
   address, asking for the confirmation again, logging out (a guest is warned first, AC1.14) and
   deleting the account; the player's own name and icon and the players online in the lobby; icons
