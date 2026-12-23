@@ -5424,6 +5424,21 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       room in `given`, and a player who creates or joins a room; otherwise RM1.11 would remove them
       after 10 seconds of `wait`. `HARNESS.md` says so. Option: a `connect` step in every scenario.
       Easy to undo.
+  18. **The browser follows its room (item 1.3).**
+      - **The budget `waiting-room-requests-per-minute`** goes from 20 to 1 and counts what the browser
+        still asks once the waiting room's own connection is open: nothing, unless the connection is
+        lost. The connection itself now counts in `worker-requests-per-visit` (10), which no longer
+        leaves anything out. Option: retire it, which takes a name off the required list (TE-04).
+      - **The connection's word counts over the site's.** While the connection to a room is open, the
+        room it sent last is shown, also when an older answer of the site arrives after it. Otherwise a
+        player could be put back into the waiting room of a match that has started.
+      - **Why a player is out of the room** shows as a short notice in the lobby, except when the player
+        was just asking the site for something (leaving, declining, logging out). Item 7.1 gives it its
+        final text and look. The browser also asks the site once which room the player is in now.
+      - **A window made narrower than 1280 px** shows only the message about a larger screen (FE-05) and
+        closes the room's connection, as it already did in a match. In a waiting room the player then
+        loses the place after 10 seconds (RM1.11). Option: keep the connection behind that message.
+      - All easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
   `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
   `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.

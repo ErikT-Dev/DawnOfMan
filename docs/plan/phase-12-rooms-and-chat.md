@@ -124,6 +124,12 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Q148.17 (WF-05) and item 1.2 (protected, WF-04): the site driver in `tools/harness/` connects the
   players of waiting rooms as browsers do, moves the room's own stored times on `wait` and then tells
   the room to act; `HARNESS.md` says who is connected. Shows up in the harness report.
+- Q148.18 (WF-05): the budget `waiting-room-requests-per-minute` is tightened from 20 to 1, and
+  `worker-requests-per-visit` (10) now counts everything until the match opens. Option: retire the
+  first one. Shows up in the harness report.
+- Q148.18: a player who is out of the waiting room sees the lobby with a short reason; and a player who
+  makes the window narrower than 1280 px in a waiting room loses the place after 10 seconds. Option:
+  keep the place behind the "larger screen" message.
 - Q148.9 (WF-05): one chat scenario broke the limit of 1 message every 2 seconds and now waits.
 
 ## Waiting for the owner
@@ -272,7 +278,7 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
   - 1.4: a change of the public list can be sent from where `refreshRoom` is called, but the room also
     removes players itself (`RoomRowFollower.remove`).
   - 4: `handleWaitingRoomMessage.ts` answers messages before the match; the chat goes in there too.
-- [ ] **1.3 The browser follows its room** (large). AR-04, FE-03, Q43.1. The page opens the room's
+- [x] **1.3 The browser follows its room** (large). AR-04, FE-03, Q43.1. The page opens the room's
   connection as soon as the player is in a room, waiting, running or ended, and keeps the same one from
   the waiting room into the game: `GameHost` gets room events, and the store takes `RoomView`s from it.
   `useWaitingRoomRefresh.ts` and `WAITING_ROOM_REFRESH_MS.ts` go. Refresh and restart keep the place.
@@ -280,6 +286,24 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
   schemas must fit `initial-download` (200 KB). The budget `waiting-room-requests-per-minute`: measured
   in `e2e/firstPath.spec.ts`, then tightened or retired in a `HARNESS:` commit; retiring it is for the
   owner's approval (TE-04). `worker-requests-per-visit` now counts the room's connection once.
+  Done (2026-12-24). `SiteScreens` holds the one connection (`useOpenGameStore.ts`) for as long as the
+  player is in a room; `tellRoomWatch.ts` passes what it says to `SiteStore`. The budget is tightened to
+  1 (Q148.18). The local browser tests of the waiting room and the match start pass at 1280x720,
+  including the new `e2e/waitingRoom.spec.ts` (a refresh, a restart, and a start not accepted).
+  For later items:
+  - `GameHostEvent` has `room`; `GameStore` ignores it, since the room belongs to `SiteStore`
+    (`followRoom`). While connected, the room of the connection wins over the site's answers.
+  - A close code that ends the connection for good (2: another tab, refused messages) goes into
+    `lastStatusOf.ts` and `ConnectionStatus`; `RoomLoss` is for those that end the player's place too.
+  - 7.1: `SiteStoreState.roomLoss` holds why the player is out, `siteNoticeText.ts` its text. The next
+    action clears it. When a player leaves or declines, the close can come before the site's answer; no
+    notice is given then.
+  - 4 and 3.2: the connection is the same before, during and after the match, so its history and
+    questions can come through `GameHost` in every state of the room.
+  - `e2e/readRoomState.ts` reads the room from `.wrangler/state`, so `firstPath` and `island` need a server without
+    `--persist-to`.
+  - 7.4: `e2e/waitingRoom.spec.ts` already covers a refresh in the waiting room;
+    `e2e/restartRoomOf.ts` restarts a room.
 - [ ] **1.4 The public rooms** (large). RM1.7, Q148.5. `PlayersOnline` sends the list of public rooms on
   the same connection as the players online, to visitors too, read once per change and not per
   browser, and again after every change of a public waiting room (as `refreshPlayersOnline` is
