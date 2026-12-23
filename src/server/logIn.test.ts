@@ -9,6 +9,7 @@ import { rejectedReply } from "./testing/rejectedReply";
 import { sendAs } from "./testing/sendAs";
 import { signUpAs } from "./testing/signUpAs";
 import { tokenOfReply } from "./testing/tokenOfReply";
+import { watchConsole } from "./testing/watchConsole";
 
 const PASSWORD = "hunter-gatherer";
 const WRONG = "wrong-password";
@@ -58,7 +59,9 @@ async function failureCount(): Promise<unknown> {
 }
 
 describe("logging in", () => {
-  it("gives a new token each time and keeps the earlier logins", async () => {
+  it("gives a new token each time, keeps the earlier logins and logs nothing", async () => {
+    const linesLogged = watchConsole();
+
     const { status, reply } = await logInAs("regular", PASSWORD);
 
     const second = tokenOfReply(reply);
@@ -70,6 +73,7 @@ describe("logging in", () => {
     expect(second).not.toBe(firstToken);
     expect((await sendAs(firstToken, "open_site")).reply).toMatchObject({ type: "site_view" });
     expect((await sendAs(second, "open_site")).reply).toMatchObject({ type: "site_view" });
+    expect(linesLogged()).toEqual([]);
   });
 
   it("finds the account by its address however it is written", async () => {

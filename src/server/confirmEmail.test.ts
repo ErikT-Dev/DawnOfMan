@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { handleSiteIntent } from "./handleSiteIntent";
 import { confirmWith } from "./testing/confirmWith";
@@ -12,6 +12,7 @@ import { rejectedReply } from "./testing/rejectedReply";
 import { sendAs } from "./testing/sendAs";
 import { sendSiteIntent } from "./testing/sendSiteIntent";
 import { signUpAs } from "./testing/signUpAs";
+import { watchConsole } from "./testing/watchConsole";
 
 const CONFIRMED = { type: "email_confirmed", protocolVersion: PROTOCOL_VERSION };
 
@@ -125,7 +126,7 @@ describe("asking for the confirmation link again", () => {
     const username = `Cut${String(situation.length)}`;
     const token = await registeredToken(username, { email: `${username}@example.com` });
     const intent = { type: "resend_confirmation", protocolVersion: PROTOCOL_VERSION, token };
-    const logged = [vi.spyOn(console, "log"), vi.spyOn(console, "error")];
+    const linesLogged = watchConsole();
     const before = await databaseRows();
 
     const reply = await handleSiteIntent(
@@ -136,10 +137,7 @@ describe("asking for the confirmation link again", () => {
 
     expect(reply).toEqual(rejectedReply("email_not_sent"));
     expect(await databaseRows()).toEqual(before);
-    for (const log of logged) {
-      expect(log).not.toHaveBeenCalled();
-      log.mockRestore();
-    }
+    expect(linesLogged()).toEqual([]);
   });
 
   it("is refused for a guest, a missing token, a forged one and a malformed one", async () => {

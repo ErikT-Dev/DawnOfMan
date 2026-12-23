@@ -11,6 +11,7 @@ import { setLastUse } from "./testing/setLastUse";
 import { signUpAs } from "./testing/signUpAs";
 import { startedMatch } from "./testing/startedMatch";
 import { tokenOfReply } from "./testing/tokenOfReply";
+import { watchConsole } from "./testing/watchConsole";
 
 const FIELDS = { email: "ann@example.com", password: "hunter-gatherer" };
 
@@ -110,13 +111,16 @@ describe("signing up directly", () => {
     });
   });
 
-  it("keeps neither the password nor the token", async () => {
+  it("keeps neither the password nor the token, and logs nothing", async () => {
+    const linesLogged = watchConsole();
+
     const { reply } = await signUpAs("Secretive", { password: "very-secret-words" });
 
     const stored = JSON.stringify(await databaseRows());
 
     expect(stored).not.toContain("very-secret-words");
     expect(stored).not.toContain(tokenOfReply(reply));
+    expect(linesLogged()).toEqual([]);
   });
 
   it("answers the same for an address that is confirmed on another account", async () => {

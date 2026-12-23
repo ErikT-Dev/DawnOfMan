@@ -10,6 +10,7 @@ import { rejectedReply } from "./testing/rejectedReply";
 import { sendAs } from "./testing/sendAs";
 import { sendSiteIntent } from "./testing/sendSiteIntent";
 import { tokenOfReply } from "./testing/tokenOfReply";
+import { watchConsole } from "./testing/watchConsole";
 
 type SiteAnswer = Awaited<ReturnType<typeof sendSiteIntent>>;
 
@@ -89,9 +90,10 @@ describe("asking for a reset link", () => {
 });
 
 describe("setting a new password", () => {
-  it("ends every login, starts a new one and lets the player log in with it", async () => {
+  it("ends every login, starts a new one and lets the player log in with it, logging nothing", async () => {
     const email = "resetter@example.com";
     const oldToken = await registeredToken("Resetter", { email, isConfirmed: true });
+    const linesLogged = watchConsole();
     await askForReset(email);
     const [link] = await linkTokensTo(email, "reset");
 
@@ -103,6 +105,7 @@ describe("setting a new password", () => {
       type: "site_view",
     });
     expect((await logInAs("Resetter", NEW_PASSWORD)).reply).toMatchObject({ type: "logged_in" });
+    expect(linesLogged()).toEqual([]);
   });
 
   it("happens once when a link is opened twice at the same time", async () => {
