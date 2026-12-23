@@ -8,6 +8,7 @@ const WAITING_VIEW = {
   username: "Ann",
   icon: ICON,
   isRegistered: false,
+  email: null,
   room: {
     code: "ABCDEF",
     size: 2,
@@ -38,7 +39,11 @@ describe("parseSiteReply", () => {
         type: "logged_in",
         protocolVersion: PROTOCOL_VERSION,
         token: "token-of-ann",
-        view: { ...WAITING_VIEW, isRegistered: true },
+        view: {
+          ...WAITING_VIEW,
+          isRegistered: true,
+          email: { address: "ann@example.com", isConfirmed: true, pending: null },
+        },
       },
       { type: "site_view", protocolVersion: PROTOCOL_VERSION, view: WAITING_VIEW },
       {

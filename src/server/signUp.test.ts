@@ -101,6 +101,7 @@ describe("signing up directly", () => {
         username: "Direct",
         icon: await iconOf("Direct"),
         isRegistered: true,
+        email: { address: "Direct@example.com", isConfirmed: false, pending: null },
         room: null,
       },
     });

@@ -1,14 +1,19 @@
 import type { SiteView } from "../shared/SiteView";
 import { findRoom } from "./findRoom";
+import { readOwnEmail } from "./readOwnEmail";
 import { roomViewOf } from "./roomViewOf";
 import type { StoredAccount } from "./StoredAccount";
 
 export async function siteViewOf(db: D1Database, account: StoredAccount): Promise<SiteView> {
-  const room = account.roomId === null ? null : await findRoom(db, { id: account.roomId });
+  const [room, email] = await Promise.all([
+    account.roomId === null ? null : findRoom(db, { id: account.roomId }),
+    account.isRegistered ? readOwnEmail(db, account.id) : null,
+  ]);
   return {
     username: account.username,
     icon: account.icon,
     isRegistered: account.isRegistered,
+    email,
     room: room === null ? null : roomViewOf(room, account.id),
   };
 }

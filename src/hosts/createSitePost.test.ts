@@ -18,6 +18,7 @@ const SITE_VIEW = {
     username: "Ann",
     icon: { picture: "owl", color: "#ffffff", background: "#1a1a1a" },
     isRegistered: false,
+    email: null,
     room: null,
   },
 };

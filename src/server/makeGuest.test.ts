@@ -38,6 +38,7 @@ describe("making a guest", () => {
       username: "Ann",
       icon: await iconOf("Ann"),
       isRegistered: false,
+      email: null,
       room: null,
     });
   });
@@ -54,6 +55,7 @@ describe("making a guest", () => {
         username: "Ada",
         icon: await iconOf("Ada"),
         isRegistered: false,
+        email: null,
         room: null,
       },
     });

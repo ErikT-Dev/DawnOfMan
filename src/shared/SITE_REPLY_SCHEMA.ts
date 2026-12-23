@@ -21,10 +21,17 @@ const ROOM_VIEW_SCHEMA = v.object({
   isAskingToStart: v.boolean(),
 });
 
+const OWN_EMAIL_SCHEMA = v.object({
+  address: v.nullable(v.string()),
+  isConfirmed: v.boolean(),
+  pending: v.nullable(v.string()),
+});
+
 const SITE_VIEW_SCHEMA = v.object({
   username: v.string(),
   icon: PLAYER_ICON_SCHEMA,
   isRegistered: v.boolean(),
+  email: v.nullable(OWN_EMAIL_SCHEMA),
   room: v.nullable(ROOM_VIEW_SCHEMA),
 });
 

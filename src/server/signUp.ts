@@ -100,7 +100,13 @@ async function registerDirectly(
         type: "logged_in",
         protocolVersion: PROTOCOL_VERSION,
         token,
-        view: { username: registration.username, icon, isRegistered: true, room: null },
+        view: {
+          username: registration.username,
+          icon,
+          isRegistered: true,
+          email: { address: registration.email, isConfirmed: false, pending: null },
+          room: null,
+        },
       };
 }
 

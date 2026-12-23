@@ -45,6 +45,6 @@ export async function makeGuest(env: Env, intent: MakeGuestIntent): Promise<Site
     type: "guest_made",
     protocolVersion: PROTOCOL_VERSION,
     token,
-    view: { username, icon, isRegistered: false, room: null },
+    view: { username, icon, isRegistered: false, email: null, room: null },
   };
 }

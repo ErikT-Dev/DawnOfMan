@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { confirmWith } from "./testing/confirmWith";
@@ -17,6 +18,10 @@ async function addressesOf(username: string): Promise<unknown> {
   )
     .bind(username)
     .first();
+}
+
+function viewOf(reply: unknown): object {
+  return v.parse(v.object({ type: v.literal("site_view"), view: v.looseObject({}) }), reply).view;
 }
 
 describe("changing the address", () => {
@@ -41,6 +46,28 @@ describe("changing the address", () => {
     });
   });
 
+  it("shows the player, and nobody else in their room, the address and the one that waits", async () => {
+    const token = await registeredToken("Shown", { email: "shown@example.com", isConfirmed: true });
+    const guest = await makeGuestToken("Onlooker");
+    const created = await sendAs(token, "create_room", { isPublic: false, size: 2 });
+    const { room } = v.parse(
+      v.object({ room: v.object({ code: v.string() }) }),
+      viewOf(created.reply),
+    );
+    await sendAs(guest, "join_room", { code: room.code });
+
+    await sendAs(token, "change_email", { email: "next@example.com" });
+
+    expect((await sendAs(token, "open_site")).reply).toMatchObject({
+      view: {
+        email: { address: "shown@example.com", isConfirmed: true, pending: "next@example.com" },
+      },
+    });
+    const onlooker = (await sendAs(guest, "open_site")).reply;
+    expect(onlooker).toMatchObject({ view: { email: null } });
+    expect(JSON.stringify(onlooker)).not.toContain("@example.com");
+  });
+
   it("back to the unconfirmed address of the account ends the pending change", async () => {
     const token = await registeredToken("Wavering", { email: "first@example.com" });
     await sendAs(token, "change_email", { email: "second@example.com" });
@@ -63,7 +90,13 @@ describe("changing the address", () => {
 
     const inUse = await sendAs(token, "change_email", { email: "owned@example.com" });
 
-    expect(inUse).toEqual(free);
+    const email = { address: "wisher@example.com", isConfirmed: false };
+    expect(inUse.status).toBe(free.status);
+    expect(viewOf(free.reply)).toMatchObject({ email: { ...email, pending: "free@example.com" } });
+    expect(viewOf(inUse.reply)).toEqual({
+      ...viewOf(free.reply),
+      email: { ...email, pending: "owned@example.com" },
+    });
     expect((await emailsTo("owned@example.com")).map(({ subject }) => subject)).toEqual([
       "Your email address is already in use on Dawn of Man",
     ]);

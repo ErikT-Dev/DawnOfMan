@@ -15,6 +15,7 @@ export function siteViewOf(username: string, room: RoomOfNames | null): SiteView
     username,
     icon: ICON,
     isRegistered: false,
+    email: null,
     room:
       room === null
         ? null
