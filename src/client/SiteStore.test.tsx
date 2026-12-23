@@ -5,7 +5,7 @@ import { ANN_TOKEN, FakeSite } from "./testing/FakeSite";
 import { siteViewOf } from "./testing/siteViewOf";
 
 function storeOn(site: FakeSite): SiteStore {
-  return new SiteStore({ post: site.post, tokens: site.tokens });
+  return new SiteStore(site);
 }
 
 describe("SiteStore", () => {
@@ -40,7 +40,7 @@ describe("SiteStore", () => {
     expect(store.getState()).toMatchObject({ token: null, view: null, rejection: null });
   });
 
-  it("makes a guest with the chosen username before creating a private room for 2", async () => {
+  it("passes a human check for the guest and another for the private room for 2 they create", async () => {
     const site = new FakeSite(null, (intent) =>
       intent.type === "make_guest"
         ? FakeSite.guestMade(siteViewOf("Ann", null))
@@ -49,13 +49,19 @@ describe("SiteStore", () => {
     const store = storeOn(site);
     await store.createRoom("Ann", 2);
     expect(site.intents).toEqual([
-      { type: "make_guest", protocolVersion: PROTOCOL_VERSION, username: "Ann" },
+      {
+        type: "make_guest",
+        protocolVersion: PROTOCOL_VERSION,
+        username: "Ann",
+        humanCheck: "human-1",
+      },
       {
         type: "create_room",
         protocolVersion: PROTOCOL_VERSION,
         token: ANN_TOKEN,
         isPublic: false,
         size: 2,
+        humanCheck: "human-2",
       },
     ]);
     expect(site.savedToken).toBe(ANN_TOKEN);
@@ -68,6 +74,18 @@ describe("SiteStore", () => {
     await store.joinRoom("Ann", "ABCDEF");
     expect(site.intentTypes()).toEqual(["make_guest"]);
     expect(store.getState()).toMatchObject({ rejection: "username_taken", isSending: false });
+  });
+
+  it.each([
+    ["failed", "human_check_failed"],
+    ["cancelled", null],
+  ] as const)("sends nothing when the human check is %s", async (kind, rejection) => {
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(siteViewOf("Ann", {})));
+    site.humanCheckAnswer = { kind };
+    const store = storeOn(site);
+    await store.createRoom("Ann", 2);
+    expect(site.intents).toEqual([]);
+    expect(store.getState()).toMatchObject({ rejection, isSending: false });
   });
 
   it("joins with the code and answers yes to the start for a guest it already has", async () => {

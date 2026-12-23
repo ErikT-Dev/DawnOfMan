@@ -24,6 +24,7 @@ function renderApp(): void {
     <App
       siteStore={new SiteStore(site)}
       gameParts={new FakeGameRooms().parts}
+      humanCheck={null}
       onReload={vi.fn()}
     />,
   );

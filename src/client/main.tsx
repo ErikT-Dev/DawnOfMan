@@ -1,9 +1,13 @@
 import { lazy, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { createHumanCheckSettingsReader } from "../hosts/createHumanCheckSettingsReader";
 import { createSitePost } from "../hosts/createSitePost";
 import { openRemoteGameHost } from "../hosts/openRemoteGameHost";
 import { App } from "./App";
 import { browserSessionTokenStore } from "./browserSessionTokenStore";
+import { createTurnstileWidgetOpener } from "./createTurnstileWidgetOpener";
+import { HumanCheck } from "./HumanCheck";
+import { HumanCheckDesk } from "./HumanCheckDesk";
 import { SiteStore } from "./SiteStore";
 import "@fontsource/alegreya-sans/latin-400.css";
 import "@fontsource/alegreya-sans/latin-500.css";
@@ -22,15 +26,21 @@ function mountApp(): void {
   if (rootElement === null) {
     throw new Error("The page has no #root element to mount the app in.");
   }
+  const humanCheckDesk = new HumanCheckDesk();
+  const openHumanCheckWidget = createTurnstileWidgetOpener(
+    createHumanCheckSettingsReader(async (url) => fetch(url)),
+  );
   const siteStore = new SiteStore({
     post: createSitePost(async (url, init) => fetch(url, init)),
     tokens: browserSessionTokenStore(window.localStorage),
+    askHumanCheck: humanCheckDesk.ask,
   });
   createRoot(rootElement).render(
     <StrictMode>
       <App
         siteStore={siteStore}
         gameParts={{ openGameHost: openRemoteGameHost, GameMap: LazyGameMap }}
+        humanCheck={<HumanCheck desk={humanCheckDesk} openWidget={openHumanCheckWidget} />}
         onReload={() => {
           window.location.reload();
         }}

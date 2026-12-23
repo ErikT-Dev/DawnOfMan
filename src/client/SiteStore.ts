@@ -12,18 +12,20 @@ import type { SiteStoreState } from "./SiteStoreState";
 
 type SiteAnswer = Result<SiteReply, SiteFailure>;
 
-type IntentForToken = (token: SessionToken) => SiteIntent;
+type IntentForToken = (token: SessionToken) => SiteIntent | Promise<SiteIntent | null>;
 
 export class SiteStore {
   private readonly post: SitePost;
   private readonly tokens: SessionTokenStore;
+  private readonly askHumanCheck: SiteStoreOptions["askHumanCheck"];
   private readonly listeners = new Set<() => void>();
   private state: SiteStoreState;
   private actionsStarted = 0;
 
-  constructor({ post, tokens }: SiteStoreOptions) {
+  constructor({ post, tokens, askHumanCheck }: SiteStoreOptions) {
     this.post = post;
     this.tokens = tokens;
+    this.askHumanCheck = askHumanCheck;
     const token = tokens.read();
     this.state = {
       token,
@@ -59,13 +61,19 @@ export class SiteStore {
   }
 
   async createRoom(username: string, size: RoomSize): Promise<void> {
-    await this.runAction(username, (token) => ({
-      type: "create_room",
-      protocolVersion: PROTOCOL_VERSION,
-      token,
-      isPublic: false,
-      size,
-    }));
+    await this.runAction(username, async (token) => {
+      const humanCheck = await this.passHumanCheck();
+      return humanCheck === null
+        ? null
+        : {
+            type: "create_room",
+            protocolVersion: PROTOCOL_VERSION,
+            token,
+            isPublic: false,
+            size,
+            humanCheck,
+          };
+    });
   }
 
   async joinRoom(username: string, code: string): Promise<void> {
@@ -93,23 +101,34 @@ export class SiteStore {
     this.actionsStarted += 1;
     this.update({ isSending: true, rejection: null });
     const token = this.state.token ?? (await this.makeGuest(username));
-    if (token !== null) {
-      this.applyAnswer(await this.post(intentFor(token)), { isQuiet: false });
+    const intent = token === null ? null : await intentFor(token);
+    if (intent !== null) {
+      this.applyAnswer(await this.post(intent), { isQuiet: false });
     }
     this.update({ isSending: false });
   }
 
   private async makeGuest(username: string | null): Promise<SessionToken | null> {
-    if (username === null) {
+    const humanCheck = username === null ? null : await this.passHumanCheck();
+    if (username === null || humanCheck === null) {
       return null;
     }
     const answer = await this.post({
       type: "make_guest",
       protocolVersion: PROTOCOL_VERSION,
       username,
+      humanCheck,
     });
     this.applyAnswer(answer, { isQuiet: false });
     return this.state.token;
+  }
+
+  private async passHumanCheck(): Promise<string | null> {
+    const answer = await this.askHumanCheck();
+    if (answer.kind === "failed") {
+      this.update({ failure: null, rejection: "human_check_failed" });
+    }
+    return answer.kind === "passed" ? answer.token : null;
   }
 
   private applyAnswer(answer: SiteAnswer, { isQuiet }: { readonly isQuiet: boolean }): void {

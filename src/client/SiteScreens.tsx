@@ -1,4 +1,4 @@
-import { useEffect, type ReactElement } from "react";
+import { useEffect, type ReactElement, type ReactNode } from "react";
 import type { GameScreenParts } from "./GameScreenParts";
 import { GameIcon } from "./icons/GameIcon";
 import { ReloadRequest } from "./ReloadRequest";
@@ -12,10 +12,11 @@ import { useWaitingRoomRefresh } from "./useWaitingRoomRefresh";
 type Props = {
   readonly store: SiteStore;
   readonly gameParts: GameScreenParts;
+  readonly humanCheck: ReactNode;
   readonly onReload: () => void;
 };
 
-export function SiteScreens({ store, gameParts, onReload }: Props): ReactElement {
+export function SiteScreens({ store, gameParts, humanCheck, onReload }: Props): ReactElement {
   const state = useSiteStoreState(store);
   useEffect(() => {
     void store.refresh();
@@ -34,6 +35,7 @@ export function SiteScreens({ store, gameParts, onReload }: Props): ReactElement
       ) : (
         <>
           <SiteScreen store={store} state={state} gameParts={gameParts} onReload={onReload} />
+          {humanCheck}
           {notice === null ? null : (
             <p className={styles["notice"]} role="alert">
               {notice}

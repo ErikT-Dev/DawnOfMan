@@ -26,7 +26,8 @@
     "db:migrate:remote": "wrangler d1 migrations apply dawn-of-man --remote",
     "build": "vite build",
     "size": "vite build && size-limit",
-    "dev": "vite build && wrangler dev",
+    "dev": "vite build && wrangler dev --var TURNSTILE_SITE_KEY:1x00000000000000000000AA --var TURNSTILE_SECRET_KEY:1x0000000000000000000000000000000AA",
+    "stand-ins": "node tools/stand-ins/standInServicesTool.ts",
     "e2e": "playwright test",
     "deploy": "node kit/tools/protection/verifyProtectedTool.ts --required && npm run check && wrangler deploy",
     "phase-statistics": "node kit/tools/phase-statistics/phaseStatisticsTool.ts"

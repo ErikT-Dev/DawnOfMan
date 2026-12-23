@@ -9,6 +9,7 @@ import type { SessionToken } from "../../shared/SessionToken";
 import type { SiteIntent } from "../../shared/SiteIntent";
 import type { SiteReply } from "../../shared/SiteReply";
 import type { SiteView } from "../../shared/SiteView";
+import type { HumanCheckAnswer } from "../HumanCheckAnswer";
 import type { SessionTokenStore } from "../SessionTokenStore";
 
 type SiteAnswer = Result<SiteReply, SiteFailure>;
@@ -18,6 +19,8 @@ export const ANN_TOKEN = v.parse(SESSION_TOKEN_ENTRY, "token-of-ann");
 export class FakeSite {
   readonly intents: Array<SiteIntent> = [];
   savedToken: SessionToken | null;
+  humanCheckAnswer: HumanCheckAnswer | null = null;
+  private humanChecks = 0;
   private answer: (intent: SiteIntent) => SiteAnswer;
 
   constructor(savedToken: SessionToken | null, answer: (intent: SiteIntent) => SiteAnswer) {
@@ -50,6 +53,13 @@ export class FakeSite {
   readonly post: SitePost = async (intent) => {
     this.intents.push(intent);
     return Promise.resolve(this.answer(intent));
+  };
+
+  readonly askHumanCheck = async (): Promise<HumanCheckAnswer> => {
+    this.humanChecks += 1;
+    return Promise.resolve(
+      this.humanCheckAnswer ?? { kind: "passed", token: `human-${String(this.humanChecks)}` },
+    );
   };
 
   readonly tokens: SessionTokenStore = {

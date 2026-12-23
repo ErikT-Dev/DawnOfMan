@@ -1,0 +1,12 @@
+.panel {
+  align-items: flex-start;
+}
+
+.panel:focus-visible {
+  outline: 2px solid var(--colour-heading);
+  outline-offset: 2px;
+}
+
+.widget {
+  min-height: 65px;
+}

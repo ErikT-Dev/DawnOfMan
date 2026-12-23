@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { SCALED_CLOCK_SERVER } from "./e2e/SCALED_CLOCK_SERVER";
+import { STAND_IN_SERVER } from "./e2e/STAND_IN_SERVER";
+import { STAND_IN_VARS } from "./e2e/STAND_IN_VARS";
 
 const BASE_URL = "http://localhost:8787";
 
@@ -16,7 +18,13 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: true,
   webServer: [
-    { command: "npm run dev", url: BASE_URL, reuseExistingServer: true, timeout: 120_000 },
+    { ...STAND_IN_SERVER, reuseExistingServer: true, timeout: 120_000 },
+    {
+      command: `npm run dev -- ${STAND_IN_VARS}`,
+      url: BASE_URL,
+      reuseExistingServer: true,
+      timeout: 120_000,
+    },
     {
       command: SCALED_CLOCK_SERVER.command,
       url: SCALED_CLOCK_SERVER.url,

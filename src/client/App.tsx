@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import styles from "./App.module.css";
 import type { GameScreenParts } from "./GameScreenParts";
 import { GameIcon } from "./icons/GameIcon";
@@ -10,15 +10,21 @@ import { useIsScreenLargeEnough } from "./useIsScreenLargeEnough";
 type Props = {
   readonly siteStore: SiteStore;
   readonly gameParts: GameScreenParts;
+  readonly humanCheck: ReactNode;
   readonly onReload: () => void;
 };
 
-export function App({ siteStore, gameParts, onReload }: Props): ReactElement {
+export function App({ siteStore, gameParts, humanCheck, onReload }: Props): ReactElement {
   const isScreenLargeEnough = useIsScreenLargeEnough();
   return (
     <main className={styles["page"]}>
       {isScreenLargeEnough ? (
-        <SiteScreens store={siteStore} gameParts={gameParts} onReload={onReload} />
+        <SiteScreens
+          store={siteStore}
+          gameParts={gameParts}
+          humanCheck={humanCheck}
+          onReload={onReload}
+        />
       ) : (
         <section className={styles["message"]}>
           <span className={styles["messageIcon"]}>

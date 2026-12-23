@@ -8,7 +8,14 @@ import { siteViewOf } from "./testing/siteViewOf";
 import { WAITING_ROOM_REFRESH_MS } from "./WAITING_ROOM_REFRESH_MS";
 
 function renderSite(site: FakeSite, onReload = vi.fn(), rooms = new FakeGameRooms()): void {
-  render(<SiteScreens store={new SiteStore(site)} gameParts={rooms.parts} onReload={onReload} />);
+  render(
+    <SiteScreens
+      store={new SiteStore(site)}
+      gameParts={rooms.parts}
+      humanCheck={null}
+      onReload={onReload}
+    />,
+  );
 }
 
 describe("SiteScreens", () => {
