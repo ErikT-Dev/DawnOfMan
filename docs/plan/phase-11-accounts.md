@@ -665,6 +665,17 @@ tests are split. Every assertion, the limit of 5 seconds and the real hash stay.
 **Hashing on the Free plan** (coordinator, 2026-12-23): proven on the live account with a temporary
 Worker, since deleted (Q137.2). Item 7 and the deployer still try one real signup and login.
 
+**Finisher's results** (2026-12-23). `npm run check` passed (3.91 minutes) and `npm run
+harness:phase-end` passed, both at `0f8c19d`. GitHub's branch check of `0f8c19d`, run 51361407408:
+`check` and the three `browser-tests` jobs (1280x720, 1920x1080, 2560x1440) all passed. The
+screenshots are retaken, those of the account screens, the human check and the privacy notice new;
+they hold only made-up addresses (`example.com`), and the 1280x720 pictures of the new screens show
+no cut-off text or overlap. In `sign-up-in-match-human-check` and `human-check` the page is scrolled
+to the human check, which stands below the form. `docs/enforcement.md` now names the check of AC-04.
+No finding for a fixer. Seen locally only: with two workers, the first test of `accountScreens` at
+1920x1080 twice waited on requests the local server did not answer within 5 seconds; it passed with
+one worker, and GitHub passed it.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
