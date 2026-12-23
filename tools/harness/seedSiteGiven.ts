@@ -47,11 +47,13 @@ async function seedRoom(context: SiteContext, room: GivenRoom): Promise<void> {
     return;
   }
   await createGivenRoom(context, room);
+  const [owner = ""] = room.players;
   for (const name of room.players.slice(1)) {
     const answer = await runSiteStep(context, { action: "join_room", as: name, token: "own", code: room.code });
     expectAnswer(answer, "site_view", `${name} joining ${room.code}`);
   }
   if (room.state === "waiting") {
+    await connectAccount(context, owner);
     return;
   }
   for (const name of room.players) {

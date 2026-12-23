@@ -11,7 +11,7 @@ import type { SiteContext } from "./SiteContext.ts";
 function replyAmong(messages: ReadonlyArray<string>): string | null {
   for (const raw of messages) {
     const message = parseServerMessage(raw);
-    if (message.ok && message.value.type !== "view") {
+    if (message.ok && message.value.type !== "view" && message.value.type !== "room_view") {
       return message.value.type === "rejected" ? message.value.reason : message.value.type;
     }
   }
@@ -35,7 +35,7 @@ async function connectionOf(context: SiteContext, account: SiteAccount): Promise
 export async function sendChat(context: SiteContext, name: string, text: string): Promise<string> {
   const account = accountNamed(context, name);
   const connection = await connectionOf(context, account);
-  const sentAt = connection.messages().length;
+  const sentAt = account.connection === null ? 0 : connection.messages().length;
   connection.send(
     JSON.stringify({
       type: "send_chat",

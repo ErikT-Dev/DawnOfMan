@@ -6,15 +6,17 @@ import { completeRawIntent } from "./completeRawIntent.ts";
 import { connectAccount } from "./connectAccount.ts";
 import { describeSiteReply } from "./describeSiteReply.ts";
 import { disconnectAccount } from "./disconnectAccount.ts";
+import { forgetRemovedPlayers } from "./forgetRemovedPlayers.ts";
 import { humanCheckField } from "./humanCheckField.ts";
-import { moveSiteTimesBack } from "./moveSiteTimesBack.ts";
 import { postAs } from "./postAs.ts";
 import { postRawIntent } from "./postRawIntent.ts";
 import { runAccountStep } from "./runAccountStep.ts";
 import { sendChat } from "./sendChat.ts";
 import { SITE_TABS } from "./SITE_TABS.ts";
 import type { SiteContext } from "./SiteContext.ts";
+import type { SiteReply } from "./SiteReply.ts";
 import type { SiteStep } from "./SiteStep.ts";
+import { waitOnSite } from "./waitOnSite.ts";
 import { withStepToken } from "./withStepToken.ts";
 
 type PlayerStep = Exclude<
@@ -40,12 +42,30 @@ async function openSite(
   return reply === null ? null : describeSiteReply(reply);
 }
 
+async function enterRoom(
+  context: SiteContext,
+  name: string,
+  reply: SiteReply,
+): Promise<string> {
+  if (reply.type === "site_view") {
+    await connectAccount(context, name);
+  }
+  return describeSiteReply(reply);
+}
+
+async function leavePlace(context: SiteContext, reply: SiteReply): Promise<string> {
+  await forgetRemovedPlayers(context);
+  return describeSiteReply(reply);
+}
+
 async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<string | null> {
   switch (step.action) {
     case "open_site":
       return openSite(context, step);
     case "create_room":
-      return describeSiteReply(
+      return enterRoom(
+        context,
+        step.as,
         await postAs(context, step.as, "create_room", {
           isPublic: step.public,
           size: step.size,
@@ -53,14 +73,23 @@ async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<st
         }),
       );
     case "join_room":
+      return enterRoom(
+        context,
+        step.as,
+        await postAs(context, step.as, "join_room", { code: step.code }),
+      );
     case "leave_room":
-      return describeSiteReply(await postAs(context, step.as, step.action, { code: step.code }));
+      return leavePlace(
+        context,
+        await postAs(context, step.as, "leave_room", { code: step.code }),
+      );
     case "set_room_size":
       return describeSiteReply(
         await postAs(context, step.as, "set_room_size", { code: step.code, size: step.size }),
       );
     case "answer_start":
-      return describeSiteReply(
+      return leavePlace(
+        context,
         await postAs(context, step.as, "answer_start", { answer: step.answer }),
       );
     case "send_chat":
@@ -81,7 +110,7 @@ async function runDailyCleanup(context: SiteContext): Promise<string | null> {
 
 export async function runSiteStep(context: SiteContext, step: SiteStep): Promise<string | null> {
   if (step.action === "wait") {
-    await moveSiteTimesBack(context.server, step.seconds);
+    await waitOnSite(context, step.seconds);
     return null;
   }
   if (step.action === "run_daily_cleanup") {
