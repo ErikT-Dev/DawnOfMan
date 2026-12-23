@@ -349,6 +349,7 @@ Written by the finisher.
 |---|---|---|---|---|
 | Starter | 10 | 296,131 | 34 | done |
 | Builder 8 | 25 | 220,551 | 38 | done |
+| Builder 1.1 | 21 | 260,882 | 37 | done |
 
 ## Report
 
