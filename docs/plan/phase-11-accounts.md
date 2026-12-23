@@ -91,7 +91,9 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   keeps its last day of use, so it is deleted after 90 days as the spec says, and a guest's token
   code is still also written to the old column, so going back to the previous version keeps guests
   logged in. Options: delete such an account at once; leave the old column meaningless. A guest made
-  in the moments between the migration and the new version going live loses their login.
+  in the moments between the migration and the new version going live stays logged in, and is deleted
+  after 90 days without use like any other: the new version gives them the missing login by itself
+  (migration `0008_missing_logins.sql`). Option: a statement run by hand after the deploy.
 - `tools/harness/` (protected, WF-04): the site driver handles logging out, unused days, registered
   and logged-out accounts, forged and other players' tokens, malformed messages and who is away,
   and `wait` moves the stored times back (Q132.10, Q133.3). No check was loosened. Shows up as more
@@ -446,8 +448,8 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
   `runDailyCleanup.ts` (the Worker's `scheduled`), migration `0006_pending_addresses.sql`. Every
   scenario of this item passes, and so does "An expired emailed link shows its own message", but for
   the one that needs 13 (Q132.4). Fixed on the way: an account deleted while its request was under
-  way could still create or join a room. Q133.2's guests without a login row are not found by the
-  cleanup.
+  way could still create or join a room. Q133.2's guests without a login row were not found by the
+  cleanup (fixed with R4).
   For later items:
   - 4: a new table that points to `accounts` needs `ON DELETE CASCADE`; `deleteAccounts.ts` deletes
     for both a player and the cleanup, and old rows of changes can go in `runDailyCleanup.ts`.
@@ -688,6 +690,11 @@ test, though `docs/enforcement.md:26` claims it. The code is right today (all us
 table-driven server test over every intent that needs a login, with a missing, forged and expired
 token, expecting `not_logged_in`, `invalid_token` and `not_logged_in`, comparing `databaseRows()` before
 and after; and the room connection (401).
+Fixed (2026-12-23): `accountRoutes.test.ts` tries every intent that carries a token, with a forged and
+an expired one, and without one where a login is needed (`open_site` and `sign_up` also serve
+visitors); its table does not compile when a new such intent is missing. `connectToRoom.test.ts` does
+the same for the room connection. Proven by letting `log_out` skip `findLogin`: its two tests failed;
+the break is restored.
 
 **R2 (should fix)** A match tab whose login has ended reconnects forever
 (`src/hosts/ReconnectingSocket.ts:58-68`, `src/hosts/RemoteGameHost.ts:49-60`, `src/server/Room.ts:184-189`):
@@ -705,6 +712,8 @@ that is never deleted (AC1.16): no `logins` row and an empty `last_used_at`, so 
 never finds it, and its username stays taken (`migrations/0003_logins.sql:11-12`, Q133.2). Fix: the
 reviewer's one-time statement for the deployer, which gives those guests a `logins` row from
 `accounts.token_hash`, or the same repair in the code. The owner's line must say what happens to them.
+Fixed (2026-12-23) in the code, nothing to run by hand: `recordMissingLogins.ts` with migration
+`0008_missing_logins.sql` (Q133.2), tested with guests inserted by the old code's own statement.
 
 **R5 (note)** `LogOutPage.tsx:20-24` and `DeleteAccountPage.tsx:14-18` say the player leaves every match,
 true only from 13. Fix: say so in Known gaps.
@@ -714,6 +723,8 @@ elsewhere that their "guest account was not found". Fix: a text that fits both.
 
 **R7 (note)** Only `confirmEmail.test.ts:128` watches the console, while the exit criterion says the route
 tests check the logs (AC-03). Fix: watch it in R1's table test and in one signup, login and reset.
+Fixed (2026-12-23): `testing/watchConsole.ts` watches every console method in R1's tests and in one
+signup, login, reset and failed email; a log line put in `findLogin` made them fail.
 
 **R8 (for the owner, no fix now)** The spec itself lets people learn whether an address has an account:
 AC1.7 refuses a reset with `email_not_confirmed`, and AC1.5 gives a second way, which undoes the

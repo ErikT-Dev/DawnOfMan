@@ -4936,14 +4936,22 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   2. **The old column `accounts.token_hash`** cannot be empty and is unique, so a new account must
      still fill it. It gets the hash of the first login's token, so after a rollback (D1-03) the old
      code still knows today's guests; when a guest logs out it is replaced by a random value. The new
-     code never looks a token up there. Known gap: a guest made by the old code between the migration
-     and the new code going live has no login row and is asked for a username again. Option: a
-     trigger that fills `logins`, not worth it for a few seconds before version 1.
+     code looks a token up only in `logins`.
+     A guest made by the old code between the migration and the new code going live has no login row.
+     The new code repairs that by itself (review finding R4): the new column
+     `accounts.login_recorded` is 0 only for such guests, because the old code does not fill it, and
+     each gets a login row from `accounts.token_hash`, counted as used on the day they were made.
+     This happens when a token is not found, so the guest stays logged in, and in the daily cleanup,
+     so a guest who never returns is deleted after 90 days (AC1.16). Options: a statement run by hand
+     on the live database after the deploy; a trigger that fills `logins`, which the tests here
+     cannot try on the live database. The column is **hard to undo**, like the rest of the
+     migration.
   3. **`wait` in the site driver** (Q132.10) moves every column whose name ends in `_at`, found in the
      database itself, so a later table cannot be forgotten. Option: a list kept by hand. Easy to undo.
   4. **Closing the connection of an ended login:** the room closes it with code 4001, counts the seat
      as away at once and ignores whatever the browser still sends on it. Easy to undo.
-- **Where:** `migrations/0003_logins.sql`, `src/server/logOut.ts`, `src/server/findLogin.ts`,
+- **Where:** `migrations/0003_logins.sql`, `migrations/0008_missing_logins.sql`,
+  `src/server/recordMissingLogins.ts`, `src/server/logOut.ts`, `src/server/findLogin.ts`,
   `src/server/Room.ts`, `tools/harness/siteTimeColumns.ts`.
 
 ## Q134. Settled while building the human check (phase 11, item 2.1)
