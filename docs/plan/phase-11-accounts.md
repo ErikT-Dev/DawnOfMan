@@ -121,6 +121,21 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   `harness/HARNESS.md`. Option: answer with an existing code that does not fit.
 - `tools/harness/` (protected, WF-04): the site driver signs up, logs in, and sets and reads
   addresses, passwords and failed logins. No check was loosened. Shows up as more scenarios running.
+- Q138.1 (part of the migration of Q132.6, **hard to undo**): a table with one row per email sent, which
+  holds a one-way hash of the address, and a table of emailed links, which holds the address and a
+  one-way hash of the link. Option: counters in place of rows.
+- Q138.2: a new reason code, `email_not_sent`, added to `harness/HARNESS.md`: a player who asks for the
+  confirmation link again is told when the email could not go out. Signup still succeeds without a
+  word. Option: say nothing.
+- Q138.3: once the site has sent its 90 emails of a day, new signups are refused until 00:00 UTC, as
+  AC1.9 says. Option: sign up without the email, which needs a change of the spec.
+- Q138.4 to Q138.7: which limit is named when two are reached, asking for a link with nothing to
+  confirm, opening the link in any browser, and an email without the username. Options in Q138.
+- `tools/harness/` and `tools/stand-ins/` (protected, WF-04): the stand-in records emails in place of
+  Brevo; the site driver reads them, confirms addresses and sets the counts of emails; a rejected step
+  may not change the emails or links either; the driver empties and compares its tables in one
+  request each, which makes the harness run faster. `emails-per-day` is named as measured by the
+  server tests. No check was loosened.
 - Protected files for the human check (WF-04), none of which loosens a check: `tools/harness/` (the
   site driver sends or leaves out the human check and starts the stand-in service);
   `vitest.config.ts`, `playwright.config.ts` and `e2e/SCALED_CLOCK_SERVER.ts` (the server and
@@ -313,7 +328,7 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
     registered account through the database where the password does not matter.
   - 7: whether the live site allows the processor time of a hash on the Free plan is not proven
     (Q137.2): look at the first live login before the phase counts as deployed.
-- [ ] **3.2 Emails, their limits and confirming** (large). AC1.4, AC1.8, AC1.9, AC1.11, AC1.17. One
+- [x] **3.2 Emails, their limits and confirming** (large). AC1.4, AC1.8, AC1.9, AC1.11, AC1.17. One
   file that calls Brevo (Q132.1), with `EMAIL_API_KEY`, `EMAIL_SENDER_ADDRESS` and the optional
   address setting; emails `confirm` and `in_use` in plain words, with a link built from the site's
   own address and the token after `#` (Q132.12). Counts per account, per address (kept as a hash, so
@@ -321,6 +336,33 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
   guarded write and given back when sending fails; budget `emails-per-day` measured by server
   tests. Intents `resend_confirmation` and `confirm_email`; the first to confirm takes the address
   from the others. `then.emails`, `emails_today`, `given.today.emails`, links in the driver.
+  Done (2026-12-23), Q138. `reserveEmail.ts` takes a place under the three limits, `sendConfirmation.ts`
+  sends and then stores the link, `releaseEmail.ts` gives the place back; migration
+  `0005_emails.sql`; settings `EMAIL_API_KEY`, `EMAIL_SENDER_ADDRESS`, optional
+  `EMAIL_SERVICE_ADDRESS`. The scenarios that also need `change_email`, `request_reset` or
+  `delete_account` wait for 3.3, where the screen `link_expired` belongs too: until then "A
+  confirmation link older than 24 hours opens the link expired screen" fails only on `screen`.
+  For later items:
+  - 3.3: `reserveEmail(db, accountId, email)` first, then send with `sendEmail` (add `reset` to
+    `EmailKind.ts` and `EMAIL_TEXTS.ts`, and to `KINDS` in `tools/harness/noteSentEmails.ts`), then
+    store the link. `email_links` holds one row per account and kind (`confirm`, `reset`) with the
+    address it is for, so a newer link replaces the older one and deleting the account ends both.
+    `confirmEmail.ts` already sets the account's address to the link's, so a changed address needs only
+    a place for the pending one, which confirming must clear, there and on other accounts that
+    entered it (AC1.11); `resendConfirmation.ts` must then send to the pending address.
+    `sent_emails` does not point to `accounts`, so the count of an address outlives the account. The
+    cleanup finds old rows by `sent_emails_by_day` and `email_links_by_expiry`.
+  - 3.3 and later server tests: `testing/registeredToken.ts` makes a registered account with an address
+    and without a password hash (no half second); `testing/emailsTo.ts` reads what the stand-in
+    received. An address that starts with `undeliverable` is refused by the stand-in. An address gets
+    only 3 emails in a test file: give each test its own.
+  - 3.3 and later: a driver query costs about 25 ms; `queryRowsTogether.ts` sends several as one.
+  - 6.1: the link is `<site>/#confirm=<token>`; send the token as `confirm_email` with `linkToken`, no
+    login needed; the answer is `email_confirmed` or `link_expired`. The email "in use" links to the
+    site itself. Browser tests read the emails at `/emails` of the stand-in. The site view does not
+    say yet which address an account has, or whether it is confirmed: 6.1 and 6.2 need it.
+  - 7: look at the first live email: whether Brevo replaces the link with a tracking address of its
+    own, and if so turn that off in Brevo's settings. `npm run dev` sends no emails.
 - [ ] **3.3 Reset, changing the address, deleting, cleanup** (large). AC1.7, AC1.10, AC1.15, AC1.16.
   Intents `request_reset`, `reset_password`, `change_email`, `delete_account`; deleting frees the
   name, ends logins and links, and leaves the room the account waits in; a running match keeps the

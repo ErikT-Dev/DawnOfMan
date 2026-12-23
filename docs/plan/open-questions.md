@@ -5042,3 +5042,35 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `src/server/derivePasswordHash.ts`, `src/server/PASSWORD_COST.ts`,
   `src/server/PasswordHasher.ts`, `src/server/logIn.ts`, `src/server/noteLoginAttempt.ts`,
   `src/server/signUp.ts`, `migrations/0004_passwords_and_addresses.sql`, `harness/HARNESS.md`.
+
+## Q138. Settled while building emails and confirming (phase 11, item 3.2)
+
+- **From:** the builder of item 3.2 (2026-12-23).
+- **Questions and solutions:**
+  1. **How emails are counted** (AC1.9, RM7.5): one row per email in `sent_emails`, with the account's
+     id, a one-way hash of the address in its compared form and the end of the UTC day. The place is
+     taken in one guarded write before sending and given back when sending fails, so many requests at
+     once cannot pass a limit. The site's cap keeps the rows of a day at 90, so counting them is cheap.
+     Option: three counters, more writes for the same answer. The table is **hard to undo**, as part of
+     the migration of Q132.6.
+  2. **When an email cannot be sent:** signup succeeds without a word (AC1.4). Asking for the link
+     again has nothing else to give, so it is refused with a new reason code, `email_not_sent`, added
+     to `HARNESS.md`; it changes nothing, and the older link goes on working. For that, a new link is
+     stored only once the service has taken its email. An answer that takes longer than 10 seconds
+     counts as not sent. Option: say nothing, and leave the player waiting. Easy to undo.
+  3. **A signup over an email limit** is refused as AC1.9 says for every action, before the username is
+     looked up. So once the site has sent its 90 emails of a day, nobody can sign up until 00:00 UTC.
+     Option: let the signup through without an email, against the spec. Easy to undo.
+  4. **Both limits reached:** the site's cap is the one named. Easy to undo.
+  5. **Asking for the link again with nothing to confirm** (the address is confirmed, or another
+     account took it) changes and sends nothing and answers with the normal view, as AC1.10 does for
+     an address already confirmed. Easy to undo.
+  6. **Who can open a confirmation link:** whoever holds it, in any browser, logged in or not; it says
+     only that the address is confirmed and logs nobody in. Easy to undo.
+  7. **The email itself** goes out as text and as simple HTML, because Brevo's page for sending
+     (https://developers.brevo.com/reference/sendtransacemail, read 2026-12-23) asks for
+     `htmlContent`. It names no username, so nobody can put words of their own into an email to a
+     stranger. Easy to undo.
+- **Where:** `src/server/reserveEmail.ts`, `src/server/sendConfirmation.ts`, `src/server/sendEmail.ts`,
+  `src/server/confirmEmail.ts`, `src/server/resendConfirmation.ts`, `src/server/EMAIL_TEXTS.ts`,
+  `migrations/0005_emails.sql`, `harness/HARNESS.md`.
