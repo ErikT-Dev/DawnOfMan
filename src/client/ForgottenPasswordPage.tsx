@@ -12,10 +12,14 @@ export function ForgottenPasswordPage({ steps, state }: AccountPageProps): React
     return (
       <AccountPanel title="Look in your email" state={state}>
         <p className={site["text"]}>
-          An email with a link to set a new password is on its way to the address your account
-          confirmed. The link works once, for 1 hour.
+          If an account has confirmed this address, an email with a link to set a new password is on
+          its way. The link works once, for 1 hour.
         </p>
-        <p className={site["text"]}>If you do not see the email, look in the spam folder too.</p>
+        <p className={site["text"]}>
+          If you do not see the email, look in the spam folder too. If none comes, check that you
+          typed the address your account has confirmed, and try again. An account gets at most 3
+          emails a day; after that, try again tomorrow.
+        </p>
       </AccountPanel>
     );
   }

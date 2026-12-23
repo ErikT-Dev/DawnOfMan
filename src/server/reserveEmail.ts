@@ -2,6 +2,7 @@ import * as v from "valibot";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import type { AccountId } from "./AccountId";
+import { COUNT_SITE_EMAILS_TODAY } from "./COUNT_SITE_EMAILS_TODAY";
 import { emailKeyOf } from "./emailKeyOf";
 import type { EmailReservation } from "./EmailReservation";
 import { endOfUtcDay } from "./endOfUtcDay";
@@ -18,8 +19,6 @@ WHERE (SELECT COUNT(*) FROM sent_emails WHERE day_ends_at > ?5 AND account_id = 
 AND (SELECT COUNT(*) FROM sent_emails WHERE day_ends_at > ?5 AND address_hash = ?3) < ?6
 AND (SELECT COUNT(*) FROM sent_emails WHERE day_ends_at > ?5) < ?7`;
 
-const COUNT_TODAY = "SELECT COUNT(*) AS emails FROM sent_emails WHERE day_ends_at > ?1";
-
 const COUNT_SCHEMA = v.object({ emails: v.number() });
 
 export async function reserveEmail(
@@ -34,7 +33,7 @@ export async function reserveEmail(
     db
       .prepare(RESERVE)
       .bind(id, accountId, addressHash, endOfUtcDay(now), now, EMAILS_PER_DAY, SITE_EMAILS_PER_DAY),
-    db.prepare(COUNT_TODAY).bind(now),
+    db.prepare(COUNT_SITE_EMAILS_TODAY).bind(now),
   ]);
   if ((reserved?.meta.changes ?? 0) > 0) {
     return { ok: true, value: { id, accountId, email } };

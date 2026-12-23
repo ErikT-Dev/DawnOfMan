@@ -90,6 +90,13 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   address already had its 3 emails today or the email could not be sent; only the site-wide limit of
   90 emails is still told. Option: tell the daily limit, which gives away that the address has an
   account. Shows up on the "Forgotten password" page.
+- Q148.10 (protected, WF-04; TE-04: names leave the required list): in `harness/required.yaml` three
+  account scenarios are renamed to what the owner's two decisions make happen: "A reset for an address
+  no account has confirmed is refused", "A reset that would be the fourth email of the day for the
+  account is refused" and "Deleting an account with a wrong password is refused and changes nothing".
+  Five new ones join them; all eight carry phase 12. Shows up in the harness report.
+- Q148.10 (protected, WF-04): the site driver in `tools/harness/` waits for the
+  reset email that now comes after the answer, and can delete an account without the human check.
 - Q148.5 (spec RM1.7): the lobby lists public rooms with a free place, at most the 40 that have waited
   longest. Option: every room, page by page.
 - Q148.7 (spec RM3.1): a room is open in one browser tab at a time also before and after its match.
@@ -146,7 +153,7 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
 1.2) and 1.4 (needs 1.1). 2 and 4 need 1.2. 3.1 needs 1.2; 5 needs 3.1; 3.2 needs 5. 6 needs 1.1 and
 3.1. 7.1 needs 1.3 and 1.4; 7.2 needs 1.3 and 4; 7.3 needs 1.3, 2 and 3.2; 7.4 is last.
 
-- [ ] **8 Password resets and deleting an account** (large). The owner's two decisions of 2026-12-23
+- [x] **8 Password resets and deleting an account** (large). The owner's two decisions of 2026-12-23
   (Q148.10). First the spec and the scenarios, in a `HARNESS:` commit: AC1.7 (the same answer, which
   names no reason), AC1.4 (the notice), AC1.9 (a reset over an account's or address's limit sends
   nothing and says nothing), AC1.13 and AC1.15 (a wrong password counts as a failed login and the
@@ -165,6 +172,14 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
   The driver must wait for an email sent after the answer, and must also notice one that should not
   come. Server tests: the replies for a confirmed, an unconfirmed and an unknown address are equal, and
   no database or email call is awaited before the reply.
+  Done (2026-12-23). `PROTOCOL_VERSION` is 12. Before the answer the server reads only the site's email
+  count, alike for every address (`requestReset.ts`); the account and the email come after it
+  (`sendResetLink.ts`). A failed sending is logged without the address. `mayTryPassword.ts` is the
+  human check of login and deletion.
+  For later items: `handleSiteIntent` takes a `SiteCall` (the site's address and `background`, for
+  `waitUntil`) as its third argument. The server tests' `sendSiteIntent` waits until such background
+  work is done. In the driver, `request_reset` waits up to 2 seconds for an email, so a scenario where
+  none comes takes those 2 seconds (`waitForResetEmail.ts`).
 - [ ] **1.1 Rooms on the server** (large). RM1.3, RM1.4, RM1.6, RM1.8 to RM1.10, RM1.12, RM2.1, Q148.2,
   Q148.3, Q148.4. The migration: `rooms.asked_at`, `ended_at` and `is_test`; `rejoin_waits` (room,
   account, time); `unfinished_matches` (account, room), filled from the running rooms; `replays` (room,

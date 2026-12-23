@@ -10,11 +10,11 @@ export { PlayersOnline } from "./PlayersOnline";
 export { Room } from "./Room";
 
 export default {
-  async fetch(request, env): Promise<Response> {
+  async fetch(request, env, context): Promise<Response> {
     return (
       (await exportReplay(request, env)) ??
       (await restartRoom(request, env)) ??
-      (await serveSite(request, env)) ??
+      (await serveSite(request, env, context)) ??
       notFound()
     );
   },

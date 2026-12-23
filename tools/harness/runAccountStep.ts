@@ -7,12 +7,15 @@ import { linkTokenFor } from "./linkTokenFor.ts";
 import { logAccountOut } from "./logAccountOut.ts";
 import { postAs } from "./postAs.ts";
 import type { SiteContext } from "./SiteContext.ts";
+import { waitForResetEmail } from "./waitForResetEmail.ts";
 
 type SignUpStep = Extract<AccountStep, { readonly action: "sign_up" }>;
 
 type LogInStep = Extract<AccountStep, { readonly action: "log_in" }>;
 
 type ConfirmEmailStep = Extract<AccountStep, { readonly action: "confirm_email" }>;
+
+type EmailStep = Extract<AccountStep, { readonly action: "change_email" | "request_reset" }>;
 
 type ResetPasswordStep = Extract<AccountStep, { readonly action: "reset_password" }>;
 
@@ -87,6 +90,18 @@ async function resetPassword(context: SiteContext, step: ResetPasswordStep): Pro
   return describeSiteReply(reply);
 }
 
+async function askForEmail(context: SiteContext, step: EmailStep): Promise<string> {
+  const { as: name, action, email, human_check: isHuman } = step;
+  const reply = await postAs(context, name, action, {
+    email,
+    ...humanCheckField(isHuman),
+  });
+  if (reply.type === "reset_requested") {
+    await waitForResetEmail(context, name);
+  }
+  return describeSiteReply(reply);
+}
+
 export async function runAccountStep(context: SiteContext, step: AccountStep): Promise<string> {
   switch (step.action) {
     case "make_guest":
@@ -101,12 +116,7 @@ export async function runAccountStep(context: SiteContext, step: AccountStep): P
       );
     case "change_email":
     case "request_reset":
-      return describeSiteReply(
-        await postAs(context, step.as, step.action, {
-          email: step.email,
-          ...humanCheckField(step.human_check),
-        }),
-      );
+      return askForEmail(context, step);
     case "change_username":
       return changeUsername(context, step);
     case "change_icon":

@@ -1,3 +1,4 @@
+import { createExecutionContext } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
@@ -70,11 +71,10 @@ describe("the human check", () => {
     const intent = guestIntent("Stranded", crypto.randomUUID());
     const before = await databaseRows();
 
-    const reply = await handleSiteIntent(
-      { ...env, ...settings },
-      JSON.stringify(intent),
-      "https://dawn-of-man.test",
-    );
+    const reply = await handleSiteIntent({ ...env, ...settings }, JSON.stringify(intent), {
+      siteAddress: "https://dawn-of-man.test",
+      background: createExecutionContext(),
+    });
 
     expect(reply).toEqual(rejectedReply("human_check_failed"));
     expect(await databaseRows()).toEqual(before);

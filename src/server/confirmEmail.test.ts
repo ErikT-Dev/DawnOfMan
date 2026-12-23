@@ -1,3 +1,4 @@
+import { createExecutionContext } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
@@ -129,11 +130,10 @@ describe("asking for the confirmation link again", () => {
     const linesLogged = watchConsole();
     const before = await databaseRows();
 
-    const reply = await handleSiteIntent(
-      { ...env, ...settings },
-      JSON.stringify(intent),
-      "https://dawn-of-man.test",
-    );
+    const reply = await handleSiteIntent({ ...env, ...settings }, JSON.stringify(intent), {
+      siteAddress: "https://dawn-of-man.test",
+      background: createExecutionContext(),
+    });
 
     expect(reply).toEqual(rejectedReply("email_not_sent"));
     expect(await databaseRows()).toEqual(before);

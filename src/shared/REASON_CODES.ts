@@ -19,7 +19,6 @@ export const REASON_CODES = [
   "not_registered",
   "email_limit_reached",
   "email_not_sent",
-  "email_not_confirmed",
   "site_daily_cap",
   "link_expired",
   "password_wrong",

@@ -182,6 +182,7 @@ describe("the account screens", () => {
     pressButton("Send the link");
     await screen.findByRole("heading", { name: "Look in your email" });
     expect(screen.getByText(/spam folder/u)).toBeDefined();
+    expect(screen.getByText(/If an account has confirmed this address/u)).toBeDefined();
     expect(site.intents.at(-1)).toMatchObject({
       type: "request_reset",
       email: "ann@example.com",
