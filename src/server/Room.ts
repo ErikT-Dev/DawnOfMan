@@ -32,6 +32,7 @@ import { saveAcceptedAction } from "./saveAcceptedAction";
 import { saveNewMatch } from "./saveNewMatch";
 import { sendMessage } from "./sendMessage";
 import { startRoomMatch } from "./startRoomMatch";
+import { TIME_OUTS_PER_ALARM_RUN } from "./TIME_OUTS_PER_ALARM_RUN";
 import { viewMessageFor } from "./viewMessageFor";
 
 const ROOM_CLOSED_CODE = 4000;
@@ -142,7 +143,7 @@ export class Room extends DurableObject<Env> {
     if (this.memory === null) {
       return;
     }
-    this.makeDueTimeOuts(Date.now());
+    this.makeSomeDueTimeOuts(Date.now());
     await this.moveAlarmToNextDeadline();
   }
 
@@ -160,7 +161,7 @@ export class Room extends DurableObject<Env> {
       return;
     }
     const receivedAt = Date.now();
-    this.makeDueTimeOuts(receivedAt);
+    this.makeEveryDueTimeOut(receivedAt);
     const room = this.withEarlierResultOf(this.memory.room, raw, attachment);
     const outcome = handleRoomMessage(
       room,
@@ -214,11 +215,18 @@ export class Room extends DurableObject<Env> {
     );
   }
 
-  private makeDueTimeOuts(now: number): void {
-    for (const timeOut of this.memory === null ? [] : makeDueTimeOuts(this.memory.room, now)) {
+  private makeEveryDueTimeOut(now: number): void {
+    while (this.makeSomeDueTimeOuts(now) === TIME_OUTS_PER_ALARM_RUN);
+  }
+
+  private makeSomeDueTimeOuts(now: number): number {
+    const room = this.memory?.room;
+    const timeOuts = room === undefined ? [] : makeDueTimeOuts(room, now, TIME_OUTS_PER_ALARM_RUN);
+    for (const timeOut of timeOuts) {
       this.keep(timeOut);
       this.sendViews(timeOut.room, timeOut.views);
     }
+    return timeOuts.length;
   }
 
   private async moveAlarmToNextDeadline(): Promise<void> {

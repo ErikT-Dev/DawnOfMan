@@ -9,6 +9,7 @@ import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
 import { createRoomTables } from "./createRoomTables";
 import { saveNewMatch } from "./saveNewMatch";
 import { startRoomMatch } from "./startRoomMatch";
+import { TIME_OUTS_PER_ALARM_RUN } from "./TIME_OUTS_PER_ALARM_RUN";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { roomConnectionRequest } from "./roomConnectionRequest";
 import { SESSION_TOKEN_SCHEMA } from "./SESSION_TOKEN_SCHEMA";
@@ -18,6 +19,9 @@ const BOB = v.parse(ACCOUNT_ID_SCHEMA, "bob");
 const PLAYERS: ReadonlyArray<AccountId> = [ANN, BOB];
 const SEED = 7;
 const LATENESS_MS = 60_000;
+const HOUR_MS = 3_600_000;
+const CATCH_UP = { timeout: 10_000 };
+const REJECTED_SCHEMA = v.object({ type: v.literal("rejected") });
 
 type Listener = {
   readonly received: unknown[];
@@ -71,6 +75,11 @@ async function replaceSavedMatch(name: string, change: SavedMatchChange): Promis
     }
   });
   await evictDurableObject(stub);
+}
+
+function timeOutCountOf(sql: SqlStorage): number {
+  const { made } = sql.exec("SELECT count(*) AS made FROM action_log").one();
+  return Number(made);
 }
 
 async function alarmOf(name: string): Promise<number | null> {
@@ -166,6 +175,47 @@ describe("Room alarm", () => {
       .toMatchObject({
         view: { turn: 2, clock: { seat: 2, deadline: alarm } },
       });
+  });
+
+  it("makes many overdue time-outs over several alarm runs, so other rooms get their turn", async () => {
+    const stub = env.ROOMS.getByName("alarm-backlog");
+    await stub.startMatch(PLAYERS);
+    await replaceSavedMatch("alarm-backlog", {
+      startedAt: Date.now() - 6 * HOUR_MS,
+      isOver: false,
+      losesAlarm: false,
+    });
+
+    const madeByFirstRun = await runInDurableObject(stub, async (instance, state) => {
+      const madeBefore = timeOutCountOf(state.storage.sql);
+      await instance.alarm();
+      return timeOutCountOf(state.storage.sql) - madeBefore;
+    });
+
+    expect(madeByFirstRun).toBe(TIME_OUTS_PER_ALARM_RUN);
+    await expect.poll(async () => alarmOf("alarm-backlog"), CATCH_UP).toBeGreaterThan(Date.now());
+    const made = await runInDurableObject(stub, (instance, state) =>
+      timeOutCountOf(state.storage.sql),
+    );
+    expect(made).toBeGreaterThan(5 * TIME_OUTS_PER_ALARM_RUN);
+  });
+
+  it("makes every overdue time-out before it answers a message", async () => {
+    const stub = env.ROOMS.getByName("alarm-backlog-message");
+    await stub.startMatch(PLAYERS);
+    const listener = await listenAs("alarm-backlog-message", accountOfSeat(1));
+    await replaceSavedMatch("alarm-backlog-message", {
+      startedAt: Date.now() - 6 * HOUR_MS,
+      isOver: false,
+      losesAlarm: false,
+    });
+
+    listener.send({ type: "end_turn", actionId: "late", stateVersion: 1 });
+
+    await expect
+      .poll(() => listener.received.find((message) => v.is(REJECTED_SCHEMA, message)), CATCH_UP)
+      .toMatchObject({ actionId: "late" });
+    expect(await alarmOf("alarm-backlog-message")).toBeGreaterThan(Date.now());
   });
 
   it("deletes its alarm when the match is over", async () => {

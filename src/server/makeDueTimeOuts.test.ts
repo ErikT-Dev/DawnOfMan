@@ -52,6 +52,24 @@ describe("makeDueTimeOuts", () => {
     ]);
   });
 
+  it("makes thousands of time-outs that are due at once", () => {
+    const room = newRoom();
+    const fastRoom = { ...room, state: { ...room.state, clockScale: 0.001 } };
+    const timeOuts = makeDueTimeOuts(fastRoom, STARTED_AT + 600_000);
+    expect(timeOuts.length).toBeGreaterThan(5_000);
+    expect(timeOuts.at(-1)?.room.actionLog).toHaveLength(timeOuts.length);
+    expect(makeDueTimeOuts(timeOuts.at(-1)?.room ?? fastRoom, STARTED_AT + 600_000)).toEqual([]);
+  });
+
+  it("makes no more time-outs at once than asked and goes on from there the next time", () => {
+    const now = STARTED_AT + 20 * FIRST_TURN_MS;
+    const all = makeDueTimeOuts(newRoom(), now);
+    const first = makeDueTimeOuts(newRoom(), now, 3);
+    const rest = makeDueTimeOuts(first.at(-1)?.room ?? newRoom(), now);
+    expect(first).toHaveLength(3);
+    expect([...first, ...rest]).toEqual(all);
+  });
+
   it("makes a choice at random at its deadline and logs it with a server action id of its own", () => {
     const room = newRoom();
     const choiceWaiting = {
