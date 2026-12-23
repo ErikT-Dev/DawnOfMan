@@ -617,6 +617,7 @@ Worker, since deleted (Q137.2). Item 7 and the deployer still try one real signu
 | Fixer C3 | 41 | 214,279 | 36 | done |
 | Builder 4 | 41 | 309,647 | 54 | done |
 | Fixer C4, builder 5 | 22 | 288,650 | 38 | done |
+| Builder 6.1 | 28 | 286,600 | 55 | done |
 
 ## Report
 
