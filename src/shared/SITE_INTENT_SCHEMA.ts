@@ -19,6 +19,21 @@ export const SITE_INTENT_SCHEMA: v.GenericSchema<unknown, SiteIntent> = v.varian
   }),
   v.object({
     ...ENVELOPE_ENTRIES,
+    type: v.literal("sign_up"),
+    username: v.exactOptional(v.string()),
+    email: v.string(),
+    password: v.string(),
+    humanCheck: HUMAN_CHECK_ENTRY,
+  }),
+  v.object({
+    protocolVersion: v.number(),
+    type: v.literal("log_in"),
+    usernameOrEmail: v.string(),
+    password: v.string(),
+    humanCheck: HUMAN_CHECK_ENTRY,
+  }),
+  v.object({
+    ...ENVELOPE_ENTRIES,
     type: v.literal("create_room"),
     isPublic: v.boolean(),
     size: v.picklist(ROOM_SIZES),

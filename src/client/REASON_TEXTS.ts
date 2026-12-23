@@ -11,6 +11,10 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   username_invalid:
     "A username is 3 to 20 letters, digits, spaces, hyphens or underscores, with no space at either end and no two spaces in a row.",
   username_taken: "That username is taken. Choose another one.",
+  email_invalid: "That is not a valid email address.",
+  password_invalid: "A password is 8 to 64 characters.",
+  login_failed: "The login failed. Check your username or email address and your password.",
+  already_registered: "You have already signed up.",
   room_not_found: "No room has that code.",
   room_full: "That room is full.",
   room_not_waiting: "That room is not waiting for players.",

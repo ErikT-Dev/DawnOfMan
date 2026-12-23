@@ -21,13 +21,19 @@ function parse(message: unknown): ReturnType<typeof parseSiteReply> {
 }
 
 describe("parseSiteReply", () => {
-  it("reads a new guest, a site view, a visitor view, a logout and a rejection", () => {
+  it("reads a new guest, a login, a site view, a visitor view, a logout and a rejection", () => {
     const replies = [
       {
         type: "guest_made",
         protocolVersion: PROTOCOL_VERSION,
         token: "token-of-ann",
         view: { ...WAITING_VIEW, room: null },
+      },
+      {
+        type: "logged_in",
+        protocolVersion: PROTOCOL_VERSION,
+        token: "token-of-ann",
+        view: { ...WAITING_VIEW, isRegistered: true },
       },
       { type: "site_view", protocolVersion: PROTOCOL_VERSION, view: WAITING_VIEW },
       {

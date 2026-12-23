@@ -27,6 +27,12 @@ export const SITE_REPLY_SCHEMA: v.GenericSchema<unknown, SiteReply> = v.variant(
     token: SESSION_TOKEN_ENTRY,
     view: SITE_VIEW_SCHEMA,
   }),
+  v.object({
+    type: v.literal("logged_in"),
+    protocolVersion: v.number(),
+    token: SESSION_TOKEN_ENTRY,
+    view: SITE_VIEW_SCHEMA,
+  }),
   v.object({ type: v.literal("site_view"), protocolVersion: v.number(), view: SITE_VIEW_SCHEMA }),
   v.object({
     type: v.literal("visitor_view"),

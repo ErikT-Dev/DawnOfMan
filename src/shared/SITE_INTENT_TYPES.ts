@@ -1,6 +1,8 @@
 export const SITE_INTENT_TYPES = [
   "open_site",
   "make_guest",
+  "sign_up",
+  "log_in",
   "create_room",
   "join_room",
   "answer_start",

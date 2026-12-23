@@ -159,6 +159,7 @@ export class SiteStore {
     const reply = answer.value;
     switch (reply.type) {
       case "guest_made":
+      case "logged_in":
         this.tokens.save(reply.token);
         this.update({ token: reply.token, view: reply.view, failure: null });
         return;
