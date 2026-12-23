@@ -1,5 +1,4 @@
 import * as v from "valibot";
-import { accountNamed } from "./accountNamed.ts";
 import { postAs } from "./postAs.ts";
 import type { SiteContext } from "./SiteContext.ts";
 
@@ -9,10 +8,10 @@ async function screenOf(context: SiteContext, name: string): Promise<string | un
   if (context.lastReplyTo.get(name) === "link_expired") {
     return "link_expired";
   }
-  if (accountNamed(context, name).token === null) {
-    return undefined;
-  }
   const reply = await postAs(context, name, "open_site");
+  if (reply.type === "visitor_view") {
+    return "login";
+  }
   if (!("view" in reply)) {
     return undefined;
   }
