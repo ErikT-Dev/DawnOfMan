@@ -4934,9 +4934,14 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      last use to a new column, `accounts.last_used_at`, for guests only. Option: delete the account at
      once, sooner than AC1.16 allows. **Hard to undo**, as part of the migration of Q132.6.
   2. **The old column `accounts.token_hash`** cannot be empty and is unique, so a new account must
-     still fill it. It gets the hash of the first login's token, so after a rollback (D1-03) the old
-     code still knows today's guests; when a guest logs out it is replaced by a random value. The new
-     code looks a token up only in `logins`.
+     still fill it. It gets the hash of the first login's token, so the old code, if it has to be
+     deployed again, still knows the guests; when a guest logs out it is replaced by a random value.
+     The new code looks a token up only in `logins`. `wrangler rollback` cannot bring the old code
+     back (review finding R10): Cloudflare refuses a rollback past a change of the Durable Object
+     classes, which this phase makes (Q132.8, Q132.9;
+     https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/). The way back is a
+     new deploy of the old code that keeps the new classes and tables; its steps are in
+     `docs/plan/phase-11-accounts.md`, "The way back".
      A guest made by the old code between the migration and the new code going live has no login row.
      The new code repairs that by itself (review finding R4): the new column
      `accounts.login_recorded` is 0 only for such guests, because the old code does not fill it, and
@@ -5298,3 +5303,24 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      replace it. The four new secrets are under `secrets.required`. Local runs without them print a
      warning and go on. Easy to undo.
 - **Where:** `wrangler.jsonc`; the project's Cloudflare account.
+
+## Q147. Settled while fixing the endless reconnecting (phase 11, review finding R2)
+
+- **From:** fixer B (2026-12-23).
+- **Questions and solutions:**
+  1. **A tab the room tells that its login has ended** (code 4001, Q133.4) stops reconnecting, forgets
+     the login and shows the lobby as a visitor, without a message, like a visit with an ended login.
+     It does not ask the site whether that is true, because the room only says so after the login is
+     gone. Easy to undo.
+  2. **A tab that missed it** cannot tell a refused connection from a lost one: the browser hides the
+     answer. From the third failed try in a row on (about 7 seconds), every failed try also sends
+     `open_site`; an ended login shows the lobby. It asks at every try, not once, because the login
+     can end, or the network return, later in the same outage. While the browser is offline this costs
+     nothing; while the site answers and only the room does not, the requests double, to at most 4 a
+     minute. Option: ask once per outage, which leaves such a tab retrying for ever. Easy to undo.
+  3. **An unanswered `open_site` of this kind shows no notice of its own:** the match already says
+     "Reconnecting". Easy to undo.
+  4. **Two tabs of one browser** share the saved login: a tab whose login ends erases the saved one
+     only if it is its own, so a new login made in another tab (a password reset) stays. Easy to undo.
+- **Where:** `src/hosts/ReconnectingSocket.ts`, `src/hosts/RemoteGameHost.ts`,
+  `src/client/useOpenGameStore.ts`, `src/client/SiteStore.ts`, `e2e/accountSettings.spec.ts`.

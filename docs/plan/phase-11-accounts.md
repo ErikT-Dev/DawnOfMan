@@ -52,6 +52,8 @@ and delete the account.
 
 - Deleting an account, or a guest logging out, does not yet count as leaving a running match
   (SV4.5): leaving comes in 13. Until then the seat stays and its turns run out (TL3.1).
+- The screens "Log out" (for a guest) and "Delete account" already say that the player leaves every
+  match they are in. Until 13 that is true of the room they wait in only.
 - The site-wide cap on chat messages (RM7.5) comes in 14.
 
 ## Waiting for the owner
@@ -89,8 +91,12 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 - Q133.1 and Q133.2 (part of the migration of Q132.6, **hard to undo**): a logged-out guest account
   keeps its last day of use, so it is deleted after 90 days as the spec says, and a guest's token
-  code is still also written to the old column, so going back to the previous version keeps guests
-  logged in. Options: delete such an account at once; leave the old column meaningless. A guest made
+  code is still also written to the old column, so the previous version would still know the guests.
+  Going back to it is no longer one quick command: Cloudflare refuses that once this phase's new
+  Durable Object classes (Q132.8, Q132.9) are live. It takes a new deploy of the old code, prepared
+  and tried out in advance ("The way back" under Progress); registered users who logged in again could
+  not get in until the new version returns, and nothing is lost. Options: delete such an account at
+  once; leave the old column meaningless. A guest made
   in the moments between the migration and the new version going live stays logged in, and is deleted
   after 90 days without use like any other: the new version gives them the missing login by itself
   (migration `0008_missing_logins.sql`). Option: a statement run by hand after the deploy.
@@ -211,6 +217,15 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   the live Worker, and `wrangler.jsonc` names its public site key and the four new secrets, so a deploy
   without one of them stops. Shows up in the human check on the live site.
 
+- Q147: a match tab whose login has ended goes to the lobby as a visitor, at once or, when it was
+  asleep or offline at that moment, after its third failed try to reconnect. Before, it tried again
+  every 30 seconds without end. Option: ask the site only once. Shows up when a player logs out in
+  another tab or resets the password.
+- `tools/check/playerIconPictures.test.ts` (new, protected, WF-04): a check that every player icon has
+  its picture file, that each file holds one drawn shape and nothing else, and that the licence file
+  names each picture once under its artist (Q141.2). It loosens nothing. Option: no check. Shows up
+  only when a picture or its credit is missing.
+
 ## Waiting for the owner
 
 **In place (2026-12-23):** `EMAIL_API_KEY`, `EMAIL_SENDER_ADDRESS` and `CONTACT_ADDRESS` are set on the
@@ -320,8 +335,7 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
     out of time by `logins_by_last_use` and, once logged out, by `logged_out_guests_by_last_use`.
   - 5 and 6.2: the reply to `log_out` is `logged_out`, and `SiteStore` then forgets the token; no
     button sends it yet. A room closes the connections of an ended login with code 4001. The same
-    browser's other tabs do not notice a logout: a match open there shows "reconnecting" until it is
-    reloaded.
+    browser's other tabs notice a logout since R2 (Q147).
 - [x] **2.1 The human check** (large). AC1.12, for `make_guest` and `create_room` (RM1.2), ready for
   the later intents. A server function that asks Turnstile's `siteverify`, the address from an
   optional setting (Q132.11), the secret `TURNSTILE_SECRET_KEY`; `human_check_failed` when the token
@@ -611,6 +625,37 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
   - Look up the processor time of a login, and compare the awake time of `PlayersOnline` with the
     estimate of Q142.7.
 
+**For later items** (fixer A): any new code that inserts into `accounts` must set `login_recorded = 1`.
+It is 0 only for guests made by the old code while the logins went live, and `recordMissingLogins.ts`
+gives every account with 0 a login from `accounts.token_hash` (Q133.2).
+
+**The way back, for the deployer** (R10, 2026-12-23). `npx wrangler rollback` does not work past this
+deploy: it adds Durable Object classes (tag `v2`), and Cloudflare blocks a rollback to a version from
+before such a change
+(https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/). It works again
+between versions deployed after this one. If the live site is broken and a fix is quick, fix it
+forward. Otherwise deploy the old code again, with the new classes and tables left in place:
+1. On an up-to-date master: `git revert --no-commit -m 1 <merge commit>`. If a file in `docs/`
+   conflicts, keep master's text.
+2. `git checkout <merge commit> -- migrations`: the live database has run these files.
+3. In `wrangler.jsonc`, set `migrations` to both tags as the merge commit has them (`v1` with `Room`,
+   `v2` with `PasswordHasher` and `PlayersOnline`), and add `"triggers": { "crons": [] }`, which
+   switches the daily cleanup off. Without `v2`, wrangler would send `v1` again.
+4. Write `src/server/PasswordHasher.ts` and `src/server/PlayersOnline.ts`, each with only
+   `import { DurableObject } from "cloudflare:workers";` and
+   `export class PasswordHasher extends DurableObject<Env> {}` (or `PlayersOnline`), and export both
+   from `src/server/worker.ts` beside `Room`. They need no binding.
+5. `npm run check`, commit (`BUG FIX: Phase 11 taken back`), then `git push`. The Deploy workflow runs
+   the check again and deploys. Check the live site (CF-08).
+
+What it does to players: guests stay logged in, but for those who logged out. A registered user stays
+logged in only with the login they signed up with; the others cannot log in until the new version
+returns. No account is lost. To return, revert that commit, and take `wrangler.jsonc`, `worker.ts` and
+the two classes from the merge commit.
+Tried out on 2026-12-23 on master's code with these changes: types, lint, `knip`, the client build and
+`wrangler deploy --dry-run` pass, and so do master's 94 server tests on the database with migrations
+`0003` to `0008`. Not tried: the deploy itself, on Cloudflare.
+
 ### Finish
 
 Written by the finisher.
@@ -703,9 +748,19 @@ the room closes with 4001, but `onClose` passes no code and nothing reads it. Th
 (CF-01), each with a database read; not a listed gap. Fix: pass the close code on; at 4001 stop
 retrying and read the account again, so the tab shows the logged-out lobby. A tab that missed the 4001
 (asleep, offline) needs a stop too, for example `open_site` after a few failed tries.
+Fixed (2026-12-23), Q147: at 4001 the tab stops, forgets the login and shows the lobby as a visitor.
+From the third failed try in a row on, each failed try also sends `open_site`, and the tab stops when
+the login has ended. An ordinary lost connection is retried without end, as before. Tested in
+`RemoteGameHost.test.ts`, `SiteScreens.test.tsx`, `SiteStore.test.tsx` and, for both cases in a real
+browser, `accountSettings.spec.ts`. A visit sends no new request; `firstPath`, which checks the 10,
+passes. Fixed on the way: a tab whose login ends no longer erases a newer login that another tab of
+the browser has saved. Browser tests of `accountSettings` and `firstPath`: 19 of 21 passed in the
+first run over three sizes; the 2 failures, both at 2560x1440, did not come back in a run with one
+worker or one with two. Their cause was not looked into further.
 
 **R3 (should fix)** `tools/check/playerIconPictures.test.ts` (added, protected) has no line under For the
 owner's approval (WF-04). Fix: add it.
+Fixed (2026-12-23): the line is there.
 
 **R4 (should fix)** A guest made between the live migration and the new code going live leaves an account
 that is never deleted (AC1.16): no `logins` row and an empty `last_used_at`, so `runDailyCleanup.ts:6-9`
@@ -717,9 +772,11 @@ Fixed (2026-12-23) in the code, nothing to run by hand: `recordMissingLogins.ts`
 
 **R5 (note)** `LogOutPage.tsx:20-24` and `DeleteAccountPage.tsx:14-18` say the player leaves every match,
 true only from 13. Fix: say so in Known gaps.
+Fixed (2026-12-23) in Known gaps.
 
 **R6 (note)** `REASON_TEXTS.ts:5` (`invalid_token`) tells a registered user logged out by a reset
 elsewhere that their "guest account was not found". Fix: a text that fits both.
+Fixed (2026-12-23): "You are no longer logged in. Log in, or choose a username to play."
 
 **R7 (note)** Only `confirmEmail.test.ts:128` watches the console, while the exit criterion says the route
 tests check the logs (AC-03). Fix: watch it in R1's table test and in one signup, login and reset.
@@ -736,6 +793,9 @@ logins only; `deleteAccount.ts:24-29`). It needs someone at a logged-in browser.
 **R10 (note, not confirmed)** Cloudflare may refuse `wrangler rollback` past a Durable Object class
 migration, which this deploy adds (tag `v2`), while Q133.2 relies on a rollback. Fix: confirm from
 Cloudflare's documentation, correct Q133.2, and write the real way back for the deployer.
+Fixed (2026-12-23): confirmed, Cloudflare refuses it. Q133.2 and its approval line are corrected, "The
+way back" stands before Finish, and a proposed rule covers `kit/process/release.md`, which does not
+say it.
 
 Fixer groups: A = R1, R4, R7 (server); B = R2, R3, R5, R6, R10 (browser side and documents).
 

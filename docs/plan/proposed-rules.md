@@ -180,3 +180,15 @@ threshold with `npx vitest run --project engine --coverage` before relying on th
 **Why:** a local `npm run check` passed with 94.27% branches while GitHub's check failed at
 89.96%, with the same code.
 **Enforced by:** judgment.
+
+### No rollback past a Durable Object class change (`module: cloudflare-durable-objects`)
+`wrangler rollback` is refused when a Durable Object class was created, deleted, renamed or
+transferred between the live version and the one to go back to. Before a phase with such a change
+deploys, write its way back into the phase file and try it with `wrangler deploy --dry-run`: a new
+deploy of the old code that keeps every migration tag in `wrangler.jsonc`, still exports every live
+class (an empty class is enough) and keeps the database migration files. "Rolling back a bad deploy"
+in the release process should say this beside its rollback command.
+**Why:** the release process names the rollback as the way back within seconds, and lists class
+migrations only as something it does not undo; whoever needs it would find it refused while the site
+is broken. Source: https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/
+**Enforced by:** judgment · the phase review.
