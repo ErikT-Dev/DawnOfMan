@@ -32,6 +32,13 @@ export class FakeSite {
     return { ok: true, value: { type: "site_view", protocolVersion: PROTOCOL_VERSION, view } };
   }
 
+  static visitor(suggestedUsername: string): SiteAnswer {
+    return {
+      ok: true,
+      value: { type: "visitor_view", protocolVersion: PROTOCOL_VERSION, suggestedUsername },
+    };
+  }
+
   static guestMade(view: SiteView): SiteAnswer {
     return {
       ok: true,

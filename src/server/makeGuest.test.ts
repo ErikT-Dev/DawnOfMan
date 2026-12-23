@@ -122,8 +122,9 @@ describe("making a guest", () => {
 describe("requests that need an account", () => {
   it("refuses a request without a token as not logged in", async () => {
     const { reply } = await sendSiteIntent({
-      type: "open_site",
+      type: "join_room",
       protocolVersion: PROTOCOL_VERSION,
+      code: "ABCDEF",
     });
 
     expect(reply).toEqual(rejectedReply("not_logged_in"));

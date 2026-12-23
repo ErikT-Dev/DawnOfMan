@@ -30,6 +30,31 @@ describe("SiteScreens", () => {
     expect(screen.getByRole("textbox", { name: "Room code" })).toBeDefined();
   });
 
+  it("fills in a free username that can be used as it is", async () => {
+    const site = new FakeSite(null, (intent) =>
+      intent.type === "open_site"
+        ? FakeSite.visitor("Swift River Hunter")
+        : FakeSite.rejected("human_check_failed"),
+    );
+    renderSite(site);
+    expect(await screen.findByDisplayValue("Swift River Hunter")).toBe(
+      screen.getByRole("textbox", { name: "Username" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Create room" }));
+    await screen.findByRole("alert");
+    expect(site.intents.at(-1)).toMatchObject({
+      type: "make_guest",
+      username: "Swift River Hunter",
+    });
+  });
+
+  it("keeps an emptied username field empty", async () => {
+    renderSite(new FakeSite(null, () => FakeSite.visitor("Swift River Hunter")));
+    const field = await screen.findByDisplayValue("Swift River Hunter");
+    fireEvent.change(field, { target: { value: "" } });
+    expect(screen.getByRole("textbox", { name: "Username" })).toHaveProperty("value", "");
+  });
+
   it("links the rules page from the lobby", async () => {
     renderSite(new FakeSite(ANN_TOKEN, () => FakeSite.view(siteViewOf("Ann", null))));
     await screen.findByRole("heading", { name: "Lobby" });
@@ -37,12 +62,14 @@ describe("SiteScreens", () => {
   });
 
   it("makes a guest and opens the waiting room with the room code on Create room", async () => {
-    const site = new FakeSite(null, (intent) =>
+    const site = new FakeSite(null, () => FakeSite.visitor("Swift River Hunter"));
+    renderSite(site);
+    await screen.findByDisplayValue("Swift River Hunter");
+    site.answerWith((intent) =>
       intent.type === "make_guest"
         ? FakeSite.guestMade(siteViewOf("Ann", null))
         : FakeSite.view(siteViewOf("Ann", {})),
     );
-    renderSite(site);
     fireEvent.change(await screen.findByRole("textbox", { name: "Username" }), {
       target: { value: "Ann" },
     });
@@ -50,7 +77,7 @@ describe("SiteScreens", () => {
     expect(await screen.findByRole("heading", { name: "Waiting room" })).toBeDefined();
     expect(screen.getByRole("definition").textContent).toBe("ABCDEF");
     expect(screen.getByRole("heading", { name: "Players (1 of 2)" })).toBeDefined();
-    expect(site.intentTypes()).toEqual(["make_guest", "create_room"]);
+    expect(site.intentTypes()).toEqual(["open_site", "make_guest", "create_room"]);
   });
 
   it("creates a room for the number of players chosen and shows its places", async () => {

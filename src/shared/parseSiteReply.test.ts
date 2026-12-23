@@ -21,7 +21,7 @@ function parse(message: unknown): ReturnType<typeof parseSiteReply> {
 }
 
 describe("parseSiteReply", () => {
-  it("reads a new guest, a site view, a logout and a rejection", () => {
+  it("reads a new guest, a site view, a visitor view, a logout and a rejection", () => {
     const replies = [
       {
         type: "guest_made",
@@ -30,6 +30,11 @@ describe("parseSiteReply", () => {
         view: { ...WAITING_VIEW, room: null },
       },
       { type: "site_view", protocolVersion: PROTOCOL_VERSION, view: WAITING_VIEW },
+      {
+        type: "visitor_view",
+        protocolVersion: PROTOCOL_VERSION,
+        suggestedUsername: "Swift River Hunter",
+      },
       { type: "logged_out", protocolVersion: PROTOCOL_VERSION },
       { type: "rejected", protocolVersion: PROTOCOL_VERSION, actionId: null, reason: "room_full" },
     ];

@@ -6,6 +6,7 @@ import type { SiteView } from "../shared/SiteView";
 export type SiteStoreState = {
   readonly token: SessionToken | null;
   readonly view: SiteView | null;
+  readonly suggestedUsername: string | null;
   readonly isOpening: boolean;
   readonly isSending: boolean;
   readonly rejection: ReasonCode | null;

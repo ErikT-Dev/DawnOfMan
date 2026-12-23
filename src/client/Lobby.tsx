@@ -9,6 +9,7 @@ import site from "./site.module.css";
 
 type Props = {
   readonly username: string | null;
+  readonly suggestedUsername: string;
   readonly isSending: boolean;
   readonly onCreateRoom: (username: string, size: RoomSize) => void;
   readonly onJoinRoom: (username: string, code: string) => void;
@@ -16,9 +17,16 @@ type Props = {
 
 const USERNAME_MAX_LENGTH = 20;
 
-export function Lobby({ username, isSending, onCreateRoom, onJoinRoom }: Props): ReactElement {
-  const [chosenUsername, setChosenUsername] = useState("");
-  const usernameToSend = username ?? chosenUsername;
+export function Lobby({
+  username,
+  suggestedUsername,
+  isSending,
+  onCreateRoom,
+  onJoinRoom,
+}: Props): ReactElement {
+  const [chosenUsername, setChosenUsername] = useState<string | null>(null);
+  const usernameInField = chosenUsername ?? suggestedUsername;
+  const usernameToSend = username ?? usernameInField;
   return (
     <section className={site["panel"]} aria-labelledby="lobby-heading">
       <div className={site["header"]}>
@@ -34,7 +42,7 @@ export function Lobby({ username, isSending, onCreateRoom, onJoinRoom }: Props):
           <span className={site["label"]}>Username</span>
           <input
             className={site["input"]}
-            value={chosenUsername}
+            value={usernameInField}
             maxLength={USERNAME_MAX_LENGTH}
             autoComplete="nickname"
             onChange={(event) => {

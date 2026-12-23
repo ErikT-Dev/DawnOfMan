@@ -11,6 +11,7 @@ import { passesHumanCheck } from "./passesHumanCheck";
 import { rejectedMessage } from "./rejectedMessage";
 import { siteViewMessage } from "./siteViewMessage";
 import { siteViewOf } from "./siteViewOf";
+import { visitorViewMessage } from "./visitorViewMessage";
 
 type AccountIntent = Exclude<SiteIntent, { readonly type: "make_guest" }>;
 
@@ -42,5 +43,8 @@ export async function handleSiteIntent(env: Env, raw: string): Promise<SiteReply
     return rejectedMessage(null, parsed.error);
   }
   const intent = parsed.value;
+  if (intent.type === "open_site" && intent.token === undefined) {
+    return visitorViewMessage(env.DB);
+  }
   return intent.type === "make_guest" ? makeGuest(env, intent) : handleAccountIntent(env, intent);
 }

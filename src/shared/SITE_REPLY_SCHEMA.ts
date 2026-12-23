@@ -28,6 +28,11 @@ export const SITE_REPLY_SCHEMA: v.GenericSchema<unknown, SiteReply> = v.variant(
     view: SITE_VIEW_SCHEMA,
   }),
   v.object({ type: v.literal("site_view"), protocolVersion: v.number(), view: SITE_VIEW_SCHEMA }),
+  v.object({
+    type: v.literal("visitor_view"),
+    protocolVersion: v.number(),
+    suggestedUsername: v.string(),
+  }),
   v.object({ type: v.literal("logged_out"), protocolVersion: v.number() }),
   REJECTED_MESSAGE_SCHEMA,
 ]);

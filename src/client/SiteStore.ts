@@ -30,6 +30,7 @@ export class SiteStore {
     this.state = {
       token,
       view: null,
+      suggestedUsername: null,
       isOpening: token !== null,
       isSending: false,
       rejection: null,
@@ -47,17 +48,11 @@ export class SiteStore {
   };
 
   async refresh(): Promise<void> {
-    const { token, failure, isSending } = this.state;
-    if (token === null || failure === "outdated" || isSending) {
-      this.update({ isOpening: false });
-      return;
-    }
-    const actionsBefore = this.actionsStarted;
-    const answer = await this.post({ type: "open_site", protocolVersion: PROTOCOL_VERSION, token });
-    if (this.actionsStarted === actionsBefore) {
-      this.applyAnswer(answer, { isQuiet: true });
+    if (this.state.token !== null) {
+      await this.openSite();
     }
     this.update({ isOpening: false });
+    await this.askForUsername();
   }
 
   async createRoom(username: string, size: RoomSize): Promise<void> {
@@ -106,6 +101,31 @@ export class SiteStore {
       this.applyAnswer(await this.post(intent), { isQuiet: false });
     }
     this.update({ isSending: false });
+    if (token !== null) {
+      await this.askForUsername();
+    }
+  }
+
+  private async askForUsername(): Promise<void> {
+    if (this.state.token === null && this.state.suggestedUsername === null) {
+      await this.openSite();
+    }
+  }
+
+  private async openSite(): Promise<void> {
+    const { token, failure, isSending } = this.state;
+    if (failure === "outdated" || isSending) {
+      return;
+    }
+    const actionsBefore = this.actionsStarted;
+    const answer = await this.post({
+      type: "open_site",
+      protocolVersion: PROTOCOL_VERSION,
+      ...(token === null ? {} : { token }),
+    });
+    if (this.actionsStarted === actionsBefore) {
+      this.applyAnswer(answer, { isQuiet: true });
+    }
   }
 
   private async makeGuest(username: string | null): Promise<SessionToken | null> {
@@ -145,6 +165,9 @@ export class SiteStore {
       case "site_view":
         this.update({ view: reply.view, failure: null });
         return;
+      case "visitor_view":
+        this.update({ suggestedUsername: reply.suggestedUsername, failure: null });
+        return;
       case "logged_out":
         this.forgetLogin();
         this.update({ failure: null });
@@ -164,7 +187,7 @@ export class SiteStore {
 
   private forgetLogin(): void {
     this.tokens.forget();
-    this.update({ token: null, view: null });
+    this.update({ token: null, view: null, suggestedUsername: null });
   }
 
   private update(change: Partial<SiteStoreState>): void {

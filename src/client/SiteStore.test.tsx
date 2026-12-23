@@ -9,12 +9,34 @@ function storeOn(site: FakeSite): SiteStore {
 }
 
 describe("SiteStore", () => {
-  it("opens without a request when the browser holds no session token", async () => {
-    const site = new FakeSite(null, () => FakeSite.view(siteViewOf("Ann", null)));
+  it("asks for a free username once when the browser holds no session token", async () => {
+    const site = new FakeSite(null, () => FakeSite.visitor("Swift River Hunter"));
     const store = storeOn(site);
+    expect(store.getState().isOpening).toBe(false);
     await store.refresh();
-    expect(site.intents).toEqual([]);
-    expect(store.getState()).toMatchObject({ view: null, isOpening: false, token: null });
+    await store.refresh();
+    expect(site.intents).toEqual([{ type: "open_site", protocolVersion: PROTOCOL_VERSION }]);
+    expect(store.getState()).toMatchObject({
+      view: null,
+      token: null,
+      suggestedUsername: "Swift River Hunter",
+    });
+  });
+
+  it("asks for a free username after the login turns out to have ended", async () => {
+    const site = new FakeSite(ANN_TOKEN, (intent) =>
+      "token" in intent
+        ? FakeSite.rejected("not_logged_in")
+        : FakeSite.visitor("Swift River Hunter"),
+    );
+    const store = storeOn(site);
+    await store.joinRoom("Ann", "ABCDEF");
+    expect(site.intentTypes()).toEqual(["join_room", "open_site"]);
+    expect(store.getState()).toMatchObject({
+      token: null,
+      suggestedUsername: "Swift River Hunter",
+      rejection: "not_logged_in",
+    });
   });
 
   it("opens the site with the saved token and keeps the view it gets", async () => {
