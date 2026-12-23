@@ -1,6 +1,6 @@
 # Phase 11: Accounts
 
-Status: ready to deploy
+Status: done
 
 ## Goal
 
@@ -69,27 +69,27 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## For the owner's approval
 
-- Q132.6 (**hard to undo**): a migration adds a table of logins, filled from today's guests, and
+- approved (2026-12-23). Q132.6 (**hard to undo**): a migration adds a table of logins, filled from today's guests, and
   the phase's other account tables and columns; nothing is removed. Option: wipe the live data.
   Shows up as today's guests staying logged in.
-- Q132.8 and Q132.9 (**hard to undo**): two new Durable Object classes, one that hashes passwords
+- approved (2026-12-23). Q132.8 and Q132.9 (**hard to undo**): two new Durable Object classes, one that hashes passwords
   (the Free plan gives a Worker only 10 ms of processor time) and one that keeps the list of
   players online. Options: a weaker hash or the paid plan; asking the server every few seconds.
   Shows up in login and in the lobby.
-- Q132.4 (protected, WF-04; TE-04: moves requirements to a later phase): `harness/required.yaml`
+- approved (2026-12-23). Q132.4 (protected, WF-04; TE-04: moves requirements to a later phase): `harness/required.yaml`
   gives four scenarios phase 13 in place of 11, because they need saved games or leaving a match,
   which 13 builds. Option: build leaving a match now. Shows up in the harness report.
-- Q132.1: emails go through Brevo's free plan (300 a day). Options: Resend, Mailjet, Cloudflare.
+- approved (2026-12-23). Q132.1: emails go through Brevo's free plan (300 a day). Options: Resend, Mailjet, Cloudflare.
   Players see a sender address of Brevo's own and may find the email in spam.
-- Q132.2: Claude makes the Turnstile widget itself; the owner has steps only if that fails.
-- Q132.3: the site-wide cap of 90 emails a day is built now, not in 14. Option: move its scenario.
-- Q132.5: the icon pictures come from game-icons.net, as the spec says, and are not drawn for this
+- approved (2026-12-23). Q132.2: Claude makes the Turnstile widget itself; the owner has steps only if that fails.
+- approved (2026-12-23). Q132.3: the site-wide cap of 90 emails a day is built now, not in 14. Option: move its scenario.
+- approved (2026-12-23). Q132.5: the icon pictures come from game-icons.net, as the spec says, and are not drawn for this
   phase. Option: change the spec. Shows up in every player icon and in the picture credits.
-- Q132.7, Q132.10 to Q132.16: which refusal a lost login gets, time and stand-in services in the
+- approved (2026-12-23). Q132.7, Q132.10 to Q132.16: which refusal a lost login gets, time and stand-in services in the
   tests, tokens in emailed links, the logged-out lobby, the contact address as a Worker secret,
   the order of checks, and the daily cleanup's timer. Options in Q132.
 
-- Q133.1 and Q133.2 (part of the migration of Q132.6, **hard to undo**): a logged-out guest account
+- approved (2026-12-23). Q133.1 and Q133.2 (part of the migration of Q132.6, **hard to undo**): a logged-out guest account
   keeps its last day of use, so it is deleted after 90 days as the spec says, and a guest's token
   code is still also written to the old column, so the previous version would still know the guests.
   Going back to it is no longer one quick command: Cloudflare refuses that once this phase's new
@@ -100,133 +100,153 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   in the moments between the migration and the new version going live stays logged in, and is deleted
   after 90 days without use like any other: the new version gives them the missing login by itself
   (migration `0008_missing_logins.sql`). Option: a statement run by hand after the deploy.
-- `tools/harness/` (protected, WF-04): the site driver handles logging out, unused days, registered
+- approved (2026-12-23). `tools/harness/` (protected, WF-04): the site driver handles logging out, unused days, registered
   and logged-out accounts, forged and other players' tokens, malformed messages and who is away,
   and `wait` moves the stored times back (Q132.10, Q133.3). No check was loosened. Shows up as more
   scenarios running in the harness report.
-- Q134.1: the browser asks the Worker for the Turnstile site key with one small request, the first
+- approved (2026-12-23). Q134.1: the browser asks the Worker for the Turnstile site key with one small request, the first
   time a check is needed. Option: build the key into the page. Shows up as one more request in a
   visit that makes a guest or a room (budget 10).
-- Q134.2: the check opens as a panel under the lobby after the button is pressed, with a Cancel
+- approved (2026-12-23). Q134.2: the check opens as a panel under the lobby after the button is pressed, with a Cancel
   button, and a new guest who creates a room passes it twice. Option: a check always visible in the
   form. Shows up in the lobby.
-- Q135: a match nobody is in, whose clock stood still for a long time (after a long outage), catches
+- approved (2026-12-23). Q135: a match nobody is in, whose clock stood still for a long time (after a long outage), catches
   up on its missed turns 20 at a time with 5 seconds between, or all at once when a player opens it.
   Option: always all at once, which made the site stand still. Players see the match as it stands now.
-- Q136: the suggested first name has three words from three lists of 32; the lobby asks the Worker for
+- approved (2026-12-23). Q136: the suggested first name has three words from three lists of 32; the lobby asks the Worker for
   it when a visitor opens the site. Option: make it in the browser, which cannot know whether it is
   free. Shows up in the username field, and as one more request per new player's visit (budget 10).
-- Q137.1 and Q137.2 (**hard to undo**, with the class of Q132.8): Cloudflare takes at most 100,000
+- approved (2026-12-23). Q137.1 and Q137.2 (**hard to undo**, with the class of Q132.8): Cloudflare takes at most 100,000
   steps of password hashing in one call, so the 600,000 steps are six calls in a row; stored
   passwords keep that form. Option: 100,000 steps only, which is weaker. Shows up as a login that
   takes about half a second.
-- Q137.3 (part of the migration of Q132.6, **hard to undo**): columns for the address and the password,
+- approved (2026-12-23). Q137.3 (part of the migration of Q132.6, **hard to undo**): columns for the address and the password,
   and a table of failed logins, which holds no typed name or address in plain form.
-- Q137.4: failed logins count per account, by username and address together, as AC1.13 says. Someone
+- approved (2026-12-23). Q137.4: failed logins count per account, by username and address together, as AC1.13 says. Someone
   who guesses both a username and its address could learn that they belong together. Option: count
   each typed name on its own, which gives more tries without the human check.
-- Q137.5: a registered user who signs up again gets a new reason code, `already_registered`, added to
+- approved (2026-12-23). Q137.5: a registered user who signs up again gets a new reason code, `already_registered`, added to
   `harness/HARNESS.md`. Option: answer with an existing code that does not fit.
-- `tools/harness/` (protected, WF-04): the site driver signs up, logs in, and sets and reads
+- approved (2026-12-23). `tools/harness/` (protected, WF-04): the site driver signs up, logs in, and sets and reads
   addresses, passwords and failed logins. No check was loosened. Shows up as more scenarios running.
-- Q138.1 (part of the migration of Q132.6, **hard to undo**): a table with one row per email sent, which
+- approved (2026-12-23). Q138.1 (part of the migration of Q132.6, **hard to undo**): a table with one row per email sent, which
   holds a one-way hash of the address, and a table of emailed links, which holds the address and a
   one-way hash of the link. Option: counters in place of rows.
-- Q138.2: a new reason code, `email_not_sent`, added to `harness/HARNESS.md`: a player who asks for the
+- approved (2026-12-23). Q138.2: a new reason code, `email_not_sent`, added to `harness/HARNESS.md`: a player who asks for the
   confirmation link again is told when the email could not go out. Signup still succeeds without a
   word. Option: say nothing.
-- Q138.3: once the site has sent its 90 emails of a day, new signups are refused until 00:00 UTC, as
+- approved (2026-12-23). Q138.3: once the site has sent its 90 emails of a day, new signups are refused until 00:00 UTC, as
   AC1.9 says. Option: sign up without the email, which needs a change of the spec.
-- Q138.4 to Q138.7: which limit is named when two are reached, asking for a link with nothing to
+- approved (2026-12-23). Q138.4 to Q138.7: which limit is named when two are reached, asking for a link with nothing to
   confirm, opening the link in any browser, and an email without the username. Options in Q138.
-- `tools/harness/` and `tools/stand-ins/` (protected, WF-04): the stand-in records emails in place of
+- approved (2026-12-23). `tools/harness/` and `tools/stand-ins/` (protected, WF-04): the stand-in records emails in place of
   Brevo; the site driver reads them, confirms addresses and sets the counts of emails; a rejected step
   may not change the emails or links either; the driver empties and compares its tables in one
   request each, which makes the harness run faster. `emails-per-day` is named as measured by the
   server tests. No check was loosened.
-- Q139.1 (part of the migration of Q132.6, **hard to undo**): two columns for a changed address that
+- approved (2026-12-23). Q139.1 (part of the migration of Q132.6, **hard to undo**): two columns for a changed address that
   waits to be confirmed. Option: a table of its own.
-- Q139.2 to Q139.5: the old address logs in until the new one is confirmed; a change whose email cannot
+- approved (2026-12-23). Q139.2 to Q139.5: the old address logs in until the new one is confirmed; a change whose email cannot
   be sent is refused; a reset link goes to the address as it was confirmed, and goes on working for its
   hour if the address changes meanwhile. Options in Q139.
-- Q139.6 to Q139.8: a reset or a deletion also closes the account's open matches in other browsers; how
+- approved (2026-12-23). Q139.6 to Q139.8: a reset or a deletion also closes the account's open matches in other browsers; how
   the server answers a deletion; the daily cleanup runs at 00:10 UTC. Options in Q139.
-- `tools/harness/` (protected, WF-04): the site driver asks for and uses reset links, changes addresses,
+- approved (2026-12-23). `tools/harness/` (protected, WF-04): the site driver asks for and uses reset links, changes addresses,
   deletes accounts, runs the daily cleanup, checks passwords and knows the screen `link_expired` from
   the server's answer; its account steps moved to a file of their own. No check was loosened. Shows
   up as more scenarios running.
-- Protected files for the human check (WF-04), none of which loosens a check: `tools/harness/` (the
+- approved (2026-12-23). Protected files for the human check (WF-04), none of which loosens a check: `tools/harness/` (the
   site driver sends or leaves out the human check and starts the stand-in service);
   `vitest.config.ts`, `playwright.config.ts` and `e2e/SCALED_CLOCK_SERVER.ts` (the server and
   browser tests use the stand-in in place of Cloudflare); `kit.json` (the stand-in's files become
   protected too).
-- Q140 (protected, WF-04): the `check` script in `package.json` runs the steps that only read files at
+- approved (2026-12-23). Q140 (protected, WF-04): the `check` script in `package.json` runs the steps that only read files at
   the same time, joined with ` + `, and names `lint:code`, `lint:format`, `typegen` and `types` in
   place of `lint` and `typecheck`, which stay for use by hand. `tools/check/checkTool.ts` runs such a
   group and fails when any step in it fails; `tools/harness/` and `tools/simulator/` leave out work
   done twice. No step, count, scenario or limit changes. Option: leave the check at 4.9 of its 5
   minutes. Shows up in the time of `npm run check`.
-- Q141.1 (part of the migration of Q132.6, **hard to undo**): a column with each account's icon, filled
+- approved (2026-12-23). Q141.1 (part of the migration of Q132.6, **hard to undo**): a column with each account's icon, filled
   with a random one for today's accounts, and a table with the times of username and icon changes, kept
   for 7 days. Option: counters, which cannot tell what happened in "any 7 days".
-- Q141.2: the 32 animals chosen from game-icons.net, by four artists, with the black background taken
+- approved (2026-12-23). Q141.2: the 32 animals chosen from game-icons.net, by four artists, with the black background taken
   off. Option: other animals. Shows up in every player icon once item 6.2 draws them.
-- Q141.6 (`harness/HARNESS.md`, `tools/harness/`): a raw message to the site gets the protocol version
+- approved (2026-12-23). Q141.6 (`harness/HARNESS.md`, `tools/harness/`): a raw message to the site gets the protocol version
   and the player's token, so that it is refused for the fault the scenario is about. Option: rewrite
   the scenario. Shows up as one more username scenario passing.
-- Q141.3 to Q141.5: choosing the icon one already has is not counted; how a room tells two players of
+- approved (2026-12-23). Q141.3 to Q141.5: choosing the icon one already has is not counted; how a room tells two players of
   one name apart; the form of a colour in a message. Options in Q141.
-- `tools/harness/` (protected, WF-04): the site driver changes usernames and icons, sets and reads them
+- approved (2026-12-23). `tools/harness/` (protected, WF-04): the site driver changes usernames and icons, sets and reads them
   and their counts, and a rejected step may not change the list of changes either. No check was
   loosened. Shows up as more scenarios running.
-- Q142.1 (**hard to undo**, with the classes of Q132.9): one Durable Object for the whole site keeps the
+- approved (2026-12-23). Q142.1 (**hard to undo**, with the classes of Q132.9): one Durable Object for the whole site keeps the
   list of players online; it stores nothing. Option: asking the server every few seconds. Shows up in
   the lobby once item 6.2 draws the list.
-- Q142.2 to Q142.7: a tab whose login ended goes on showing the list as a visitor's; a token that is no
+- approved (2026-12-23). Q142.2 to Q142.7: a tab whose login ended goes on showing the list as a visitor's; a token that is no
   login gets the list and is not refused; the list is ordered by name; a failed update of the list does
   not fail the player's own change; the estimated cost in awake time. Options in Q142.
-- `tools/harness/` (protected, WF-04): the site driver opens the site in browser tabs over the real
+- approved (2026-12-23). `tools/harness/` (protected, WF-04): the site driver opens the site in browser tabs over the real
   connection, and `then.online` is the list a visitor receives, which every open tab must show too. It
   was put together from the rooms' connections before. No check was loosened. Shows up as more
   scenarios running.
-- Q143.1 (`harness/spec/screens.md`, UI2.10): the game menu also holds "Sign up", for guests only.
+- approved (2026-12-23). Q143.1 (`harness/spec/screens.md`, UI2.10): the game menu also holds "Sign up", for guests only.
   Option: sign up only from the lobby and the waiting room. Shows up in the game menu.
-- Q143.2 to Q143.6: the link in the confirmation email opens a screen with a button; a guest who sets a
+- approved (2026-12-23). Q143.2 to Q143.6: the link in the confirmation email opens a screen with a button; a guest who sets a
   new password with an emailed link is warned and then logged out of the guest account; each account
   screen has its own address; the human check shows at a login only when the server asks for it; the
   screen after signup does not tell when the email could not be sent. Options in Q143.
-- `tools/harness/` (protected, WF-04): the site driver opens the site for a player who is not logged in
+- approved (2026-12-23). `tools/harness/` (protected, WF-04): the site driver opens the site for a player who is not logged in
   and reads the screen `login` from the server's answer to a visitor (Q132.13). It looked at nothing
   before. No check was loosened. Shows up as one more scenario of the screens running.
-- Q144.1 (`harness/spec/screens.md`, UI2.10): the game menu also holds "Account settings", so a player
+- approved (2026-12-23). Q144.1 (`harness/spec/screens.md`, UI2.10): the game menu also holds "Account settings", so a player
   can change their name or log out during a match. Option: only outside a match. Shows up in the game
   menu.
-- Q144.2 to Q144.6: a registered user sees their own address and whether it is confirmed; logging out
+- approved (2026-12-23). Q144.2 to Q144.6: a registered user sees their own address and whether it is confirmed; logging out
   takes a second screen; colours that are too alike are refused on saving; the players online stand
   beside the lobby; on smaller screens a tribe's status moves below the player's name to make room for
   the icon. Options in Q144.
-- Q145.1 and Q145.2 (`harness/spec/accounts.md`, AC4.1): the privacy notice also names the times of
+- approved (2026-12-23). Q145.1 and Q145.2 (`harness/spec/accounts.md`, AC4.1): the privacy notice also names the times of
   username and icon changes, kept for 7 days, and says that what has run out can stay up to two days
   longer. Option for the second: clean up more often. Shows up in the privacy notice.
-- Q145.3: the privacy notice is a page of its own at `/privacy/`, opened in a new tab. Option: a screen
+- approved (2026-12-23). Q145.3: the privacy notice is a page of its own at `/privacy/`, opened in a new tab. Option: a screen
   of the game page.
-- `.size-limit.js` and `e2e/STAND_IN_VARS.ts` (protected, WF-04): the client build has two pages now, so
+- approved (2026-12-23). `.size-limit.js` and `e2e/STAND_IN_VARS.ts` (protected, WF-04): the client build has two pages now, so
   the size check names the game's page in place of taking the first one it finds; the local server of
   the browser tests gets a made-up contact address. No limit changes.
-- Q146: the Turnstile widget `dawn-of-man` is made in the project's Cloudflare account, its secret is on
+- approved (2026-12-23). Q146: the Turnstile widget `dawn-of-man` is made in the project's Cloudflare account, its secret is on
   the live Worker, and `wrangler.jsonc` names its public site key and the four new secrets, so a deploy
   without one of them stops. Shows up in the human check on the live site.
 
-- Q147: a match tab whose login has ended goes to the lobby as a visitor, at once or, when it was
+- approved (2026-12-23). Q147: a match tab whose login has ended goes to the lobby as a visitor, at once or, when it was
   asleep or offline at that moment, after its third failed try to reconnect. Before, it tried again
   every 30 seconds without end. Option: ask the site only once. Shows up when a player logs out in
   another tab or resets the password.
-- `tools/check/playerIconPictures.test.ts` (new, protected, WF-04): a check that every player icon has
+- approved (2026-12-23). `tools/check/playerIconPictures.test.ts` (new, protected, WF-04): a check that every player icon has
   its picture file, that each file holds one drawn shape and nothing else, and that the licence file
   names each picture once under its artist (Q141.2). It loosens nothing. Option: no check. Shows up
   only when a picture or its credit is missing.
 
 ## Waiting for the owner
+
+**Open: try the accounts on the live site (2026-12-23).** The human check is made to stop
+automation, so these are first tried by the owner, at https://dawn-of-man.dawnofman.workers.dev in
+your own browser. Tell Claude which step fails and what the screen says.
+
+- [ ] 1. In a private window, press "Create room". Pass the human check (tick the box if one appears;
+      it can come twice). The room opens with a code, and your name shows under "Players online".
+- [ ] 2. In that window, sign up (from the lobby, "Sign up") with a username, a real address of yours
+      that has no account yet, and a password.
+- [ ] 3. The confirmation email arrives (look in spam too). Before clicking, hover over its link: it
+      must start with `https://dawn-of-man.dawnofman.workers.dev`, not a tracking address of Brevo's.
+      If it does not, turn off link tracking in Brevo and tell Claude.
+- [ ] 4. Open the link and press the button to confirm the address.
+- [ ] 5. Log out, then log in again with the username or the address and the password.
+- [ ] 6. Log out, choose "Log in", then "Forgotten password", enter the address, open the emailed link
+      (check its address as in step 3), set a new password and log in with it.
+- [ ] 7. Optional: in "Account settings", change the username and the icon, and delete the account.
+
+After step 5, Claude can look up the live processor time of a login, and compare the awake time of
+`PlayersOnline` with the estimate of Q142.7.
 
 **In place (2026-12-23):** `EMAIL_API_KEY`, `EMAIL_SENDER_ADDRESS` and `CONTACT_ADDRESS` are set on the
 live Worker (names checked, not values). The owner says that Brevo
@@ -849,3 +869,13 @@ Fixer groups: A = R1, R4, R7 (server); B = R2, R3, R5, R6, R10 (browser side and
 - R8 for the owner, not fixed: the spec lets people learn whether an address has an account (AC1.7 refuses a reset with `email_not_confirmed`, and AC1.5 gives a second way), which undoes the secrecy of AC1.3.
 - R9 for the owner, not fixed: password tries when deleting an account are not limited (AC1.13 names logins only). It needs someone at a logged-in browser.
 - R10 fixed: Cloudflare does refuse the rollback; Q133.2 is corrected and the way back is written.
+
+## Deploy
+
+2026-12-23: merge `2ac152e`, Deploy run 51382561988 succeeded, migrations `0003` to `0008` applied,
+the daily cleanup scheduled, and the live page serves the new bundle. Checked live: the lobby, the
+login, signup and forgotten-password screens, `/rules/`, `/privacy/` (a contact address in both
+places), the empty list of players online, and no console errors. In the first minute after the
+deploy a few asset requests answered 404 and one connection to the players online answered 500;
+repeated a minute later, 60 asset requests and 5 connections all worked. The human check appears
+with a box to tick and was not passed by automation, so nothing behind it was tried live.
