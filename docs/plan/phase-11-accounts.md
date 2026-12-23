@@ -282,11 +282,17 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
 
 Written by the finisher.
 
+**C1 (coordinator, from builder 1)** During the browser test the local server logged "Maximum call
+stack size exceeded" 12 times in `src/server/makeDueTimeOuts.ts`, which plays overdue time-outs by
+recursion. Likely cause, not confirmed: old local rooms with many time-outs piled up. Phase 10 code;
+for a fixer to confirm, and to fix if a live room could reach it (a long outage or a missed alarm).
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
 |---|---|---|---|---|
 | Starter | 10 | 250,595 | 61 | done |
+| Builder 1 | 18 | 263,817 | 39 | done |
 
 ## Report
 
