@@ -29,8 +29,11 @@ describe("SiteStore", () => {
     expect(store.getState()).toMatchObject({ view, isOpening: false });
   });
 
-  it("forgets a token the server does not know and shows no rejection for it", async () => {
-    const site = new FakeSite(ANN_TOKEN, () => FakeSite.rejected("invalid_token"));
+  it.each([
+    ["the server does not know", "invalid_token"],
+    ["whose login has run out", "not_logged_in"],
+  ] as const)("forgets a token %s and shows no rejection for it", async (situation, reason) => {
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.rejected(reason));
     const store = storeOn(site);
     await store.refresh();
     expect(site.savedToken).toBeNull();

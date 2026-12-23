@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { databaseRows } from "./testing/databaseRows";
 import { makeGuestToken } from "./testing/makeGuestToken";
+import { rejectedReply } from "./testing/rejectedReply";
 import { sendAs } from "./testing/sendAs";
 import { sendSiteIntent } from "./testing/sendSiteIntent";
 
@@ -15,10 +16,6 @@ const GUEST_MADE_SCHEMA = v.object({
 
 async function makeGuest(username: unknown): ReturnType<typeof sendSiteIntent> {
   return sendSiteIntent({ type: "make_guest", protocolVersion: PROTOCOL_VERSION, username });
-}
-
-function rejected(reason: string): unknown {
-  return { type: "rejected", protocolVersion: PROTOCOL_VERSION, actionId: null, reason };
 }
 
 describe("making a guest", () => {
@@ -66,7 +63,7 @@ describe("making a guest", () => {
     const { status, reply } = await makeGuest(username);
 
     expect(status).toBe(400);
-    expect(reply).toEqual(rejected("username_invalid"));
+    expect(reply).toEqual(rejectedReply("username_invalid"));
     expect(await databaseRows()).toEqual(before);
   });
 
@@ -82,7 +79,7 @@ describe("making a guest", () => {
 
     const { reply } = await makeGuest("bOB");
 
-    expect(reply).toEqual(rejected("username_taken"));
+    expect(reply).toEqual(rejectedReply("username_taken"));
     expect(await databaseRows()).toEqual(before);
   });
 
@@ -109,19 +106,19 @@ describe("making a guest", () => {
     const { status, reply } = await sendSiteIntent(intent);
 
     expect(status).toBe(400);
-    expect(reply).toEqual(rejected(reason));
+    expect(reply).toEqual(rejectedReply(reason));
     expect(await databaseRows()).toEqual(before);
   });
 });
 
 describe("requests that need an account", () => {
-  it("refuses a request without a token as malformed", async () => {
+  it("refuses a request without a token as not logged in", async () => {
     const { reply } = await sendSiteIntent({
       type: "open_site",
       protocolVersion: PROTOCOL_VERSION,
     });
 
-    expect(reply).toEqual(rejected("malformed_message"));
+    expect(reply).toEqual(rejectedReply("not_logged_in"));
   });
 
   it("refuses a forged token and changes nothing", async () => {
@@ -129,7 +126,7 @@ describe("requests that need an account", () => {
 
     const { reply } = await sendAs("f".repeat(64), "create_room", { isPublic: false, size: 2 });
 
-    expect(reply).toEqual(rejected("invalid_token"));
+    expect(reply).toEqual(rejectedReply("invalid_token"));
     expect(await databaseRows()).toEqual(before);
   });
 
@@ -140,7 +137,7 @@ describe("requests that need an account", () => {
 
     const { reply } = await sendAs(token, "create_room", { isPublic: false, size: 2 });
 
-    expect(reply).toEqual(rejected("invalid_token"));
+    expect(reply).toEqual(rejectedReply("invalid_token"));
     expect(await databaseRows()).toEqual(before);
   });
 });

@@ -4,4 +4,5 @@ export const SITE_INTENT_TYPES = [
   "create_room",
   "join_room",
   "answer_start",
+  "log_out",
 ] as const;

@@ -3,6 +3,7 @@ import * as v from "valibot";
 import { describe, expect, it, vi } from "vitest";
 import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
+import type { SessionToken } from "../shared/SessionToken";
 import type { AccountId } from "./AccountId";
 import { roomConnectionRequest } from "./roomConnectionRequest";
 import { SESSION_TOKEN_SCHEMA } from "./SESSION_TOKEN_SCHEMA";
@@ -24,8 +25,12 @@ type RoomListener = {
   readonly close: () => void;
 };
 
+function tokenOf(account: AccountId): SessionToken {
+  return v.parse(SESSION_TOKEN_SCHEMA, `${account}-away-token`);
+}
+
 async function listenAs(name: string, account: AccountId): Promise<RoomListener> {
-  const token = v.parse(SESSION_TOKEN_SCHEMA, `${account}-away-token`);
+  const token = tokenOf(account);
   const response = await env.ROOMS.getByName(name).fetch(roomConnectionRequest(account, token));
   const socket = response.webSocket;
   if (socket === null) {
@@ -101,5 +106,19 @@ describe("Room away players", () => {
     });
     expect(awayStatesOf(second)).toHaveLength(1);
     expect(awayStatesOf(ann).map(({ awaySeats }) => awaySeats.length)).toEqual([1, 1]);
+  });
+
+  it("shows a player whose login ended as away at once", async () => {
+    const bobSeat = await seatOf("away-logged-out", BOB);
+    const ann = await listenAs("away-logged-out", ANN);
+    await listenAs("away-logged-out", BOB);
+
+    await env.ROOMS.getByName("away-logged-out").endLogin(BOB, tokenOf(BOB));
+
+    await vi.waitFor(() => {
+      expect(awayStatesOf(ann)).toHaveLength(3);
+    });
+    expect(awayStatesOf(ann).at(-1)).toEqual({ stateVersion: 1, awaySeats: [bobSeat] });
+    expect(await env.ROOMS.getByName("away-logged-out").connectedAccounts()).toEqual([ANN]);
   });
 });

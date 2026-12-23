@@ -126,10 +126,13 @@ export class SiteStore {
       case "site_view":
         this.update({ view: reply.view, failure: null });
         return;
+      case "logged_out":
+        this.forgetLogin();
+        this.update({ failure: null });
+        return;
       case "rejected":
-        if (reply.reason === "invalid_token") {
-          this.tokens.forget();
-          this.update({ token: null, view: null });
+        if (reply.reason === "invalid_token" || reply.reason === "not_logged_in") {
+          this.forgetLogin();
         }
         this.update({ failure: null, ...(isQuiet ? {} : { rejection: reply.reason }) });
         return;
@@ -138,6 +141,11 @@ export class SiteStore {
         throw new Error(`Unhandled site reply ${JSON.stringify(unhandled)}`);
       }
     }
+  }
+
+  private forgetLogin(): void {
+    this.tokens.forget();
+    this.update({ token: null, view: null });
   }
 
   private update(change: Partial<SiteStoreState>): void {

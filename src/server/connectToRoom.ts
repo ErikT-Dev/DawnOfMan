@@ -1,4 +1,4 @@
-import { findAccount } from "./findAccount";
+import { findLogin } from "./findLogin";
 import { findRoom } from "./findRoom";
 import { notFound } from "./notFound";
 import { ROOM_SOCKET_PROTOCOL } from "../shared/ROOM_SOCKET_PROTOCOL";
@@ -13,11 +13,11 @@ export async function connectToRoom(request: Request, env: Env, code: string): P
   if (request.headers.get("Upgrade") !== "websocket") {
     return refused(426, "Expected a WebSocket");
   }
-  const token = tokenFromSocketProtocols(request);
-  const account = token === null ? null : await findAccount(env.DB, { token });
-  if (token === null || account === null) {
-    return refused(401, "invalid_token");
+  const login = await findLogin(env.DB, tokenFromSocketProtocols(request), Date.now());
+  if (!login.ok) {
+    return refused(401, login.error);
   }
+  const { account, token } = login.value;
   const room = await findRoom(env.DB, { code });
   if (room === null) {
     return notFound();

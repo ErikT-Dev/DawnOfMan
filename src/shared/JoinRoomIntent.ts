@@ -1,6 +1,6 @@
-import type { MessageEnvelope } from "./MessageEnvelope";
+import type { SiteEnvelope } from "./SiteEnvelope";
 
-export type JoinRoomIntent = MessageEnvelope & {
+export type JoinRoomIntent = SiteEnvelope & {
   readonly type: "join_room";
   readonly code: string;
 };

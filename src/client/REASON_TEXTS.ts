@@ -3,6 +3,7 @@ import type { ReasonCode } from "../shared/ReasonCode";
 export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   wrong_protocol_version: "Dawn of Man has been updated. Reload the page.",
   invalid_token: "Your guest account was not found. Choose a username to play.",
+  not_logged_in: "You are not logged in. Choose a username to play.",
   stale_state: "The game had moved on. It now shows the latest state.",
   malformed_message: "The server could not read that request.",
   unknown_action: "The server does not know that request.",

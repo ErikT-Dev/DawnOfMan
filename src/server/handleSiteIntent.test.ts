@@ -1,20 +1,16 @@
 import { env } from "cloudflare:workers";
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
-import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { ROOM_CODE_ALPHABET } from "./ROOM_CODE_ALPHABET";
 import { databaseRows } from "./testing/databaseRows";
 import { makeGuestToken } from "./testing/makeGuestToken";
+import { rejectedReply } from "./testing/rejectedReply";
 import { roomOfReply } from "./testing/roomOfReply";
 import { sendAs } from "./testing/sendAs";
 
 const ROOM_ROW = v.object({ id: v.string(), players: v.string() });
 const PLACES = v.array(v.object({ account: v.string() }));
 const PRIVATE_ROOM_OF_TWO = { isPublic: false, size: 2 } as const;
-
-function rejected(reason: string): unknown {
-  return { type: "rejected", protocolVersion: PROTOCOL_VERSION, actionId: null, reason };
-}
 
 async function roomCreatedBy(token: string, size = 2): Promise<string> {
   const { reply } = await sendAs(token, "create_room", { isPublic: false, size });
@@ -62,7 +58,7 @@ describe("creating a room", () => {
 
     const { reply } = await sendAs(token, "create_room", PRIVATE_ROOM_OF_TWO);
 
-    expect(reply).toEqual(rejected("already_busy"));
+    expect(reply).toEqual(rejectedReply("already_busy"));
     expect(await databaseRows()).toEqual(before);
   });
 
@@ -71,7 +67,7 @@ describe("creating a room", () => {
 
     const { reply } = await sendAs(token, "create_room", { isPublic: false, size: 5 });
 
-    expect(reply).toEqual(rejected("malformed_message"));
+    expect(reply).toEqual(rejectedReply("malformed_message"));
   });
 });
 
@@ -96,7 +92,7 @@ describe("joining a room", () => {
 
     const { reply } = await sendAs(token, "join_room", { code: "ZZZZZZ" });
 
-    expect(reply).toEqual(rejected("room_not_found"));
+    expect(reply).toEqual(rejectedReply("room_not_found"));
     expect(await databaseRows()).toEqual(before);
   });
 
@@ -107,7 +103,7 @@ describe("joining a room", () => {
 
     const { reply } = await sendAs(late, "join_room", { code });
 
-    expect(reply).toEqual(rejected("room_full"));
+    expect(reply).toEqual(rejectedReply("room_full"));
     expect(await databaseRows()).toEqual(before);
   });
 });
@@ -175,7 +171,7 @@ describe("the question to accept the start", () => {
 
     const { reply } = await sendAs(token, "answer_start", { answer: "yes" });
 
-    expect(reply).toEqual(rejected("no_question_open"));
+    expect(reply).toEqual(rejectedReply("no_question_open"));
     expect(await databaseRows()).toEqual(before);
   });
 
@@ -186,7 +182,7 @@ describe("the question to accept the start", () => {
 
     const { reply } = await sendAs(outsider, "answer_start", { answer: "yes" });
 
-    expect(reply).toEqual(rejected("no_question_open"));
+    expect(reply).toEqual(rejectedReply("no_question_open"));
     expect(await databaseRows()).toEqual(before);
   });
 
@@ -196,7 +192,7 @@ describe("the question to accept the start", () => {
 
     const { reply } = await sendAs(first, "answer_start", { answer: "no" });
 
-    expect(reply).toEqual(rejected("unknown_action"));
+    expect(reply).toEqual(rejectedReply("unknown_action"));
     expect(await databaseRows()).toEqual(before);
   });
 
@@ -208,6 +204,6 @@ describe("the question to accept the start", () => {
 
     const { reply } = await sendAs(late, "join_room", { code });
 
-    expect(reply).toEqual(rejected("room_not_waiting"));
+    expect(reply).toEqual(rejectedReply("room_not_waiting"));
   });
 });

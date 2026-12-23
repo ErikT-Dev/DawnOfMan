@@ -3,8 +3,9 @@ import type { SiteIntent } from "../shared/SiteIntent";
 import type { SiteReply } from "../shared/SiteReply";
 import { answerStart } from "./answerStart";
 import { createRoom } from "./createRoom";
-import { findAccount } from "./findAccount";
+import { findLogin } from "./findLogin";
 import { joinRoom } from "./joinRoom";
+import { logOut } from "./logOut";
 import { makeGuest } from "./makeGuest";
 import { rejectedMessage } from "./rejectedMessage";
 import { siteViewMessage } from "./siteViewMessage";
@@ -13,10 +14,11 @@ import { siteViewOf } from "./siteViewOf";
 type AccountIntent = Exclude<SiteIntent, { readonly type: "make_guest" }>;
 
 async function handleAccountIntent(env: Env, intent: AccountIntent): Promise<SiteReply> {
-  const account = await findAccount(env.DB, { token: intent.token });
-  if (account === null) {
-    return rejectedMessage(null, "invalid_token");
+  const login = await findLogin(env.DB, intent.token ?? null, Date.now());
+  if (!login.ok) {
+    return rejectedMessage(null, login.error);
   }
+  const { account } = login.value;
   switch (intent.type) {
     case "open_site":
       return siteViewMessage(await siteViewOf(env.DB, account));
@@ -26,6 +28,8 @@ async function handleAccountIntent(env: Env, intent: AccountIntent): Promise<Sit
       return joinRoom(env.DB, account, intent.code);
     case "answer_start":
       return answerStart(env, account, intent);
+    case "log_out":
+      return logOut(env, login.value);
   }
 }
 

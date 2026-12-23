@@ -39,7 +39,7 @@ export async function joinRoom(
   if (await addPlayer(db, account, room.id)) {
     return siteViewMessage(await siteViewOf(db, { ...account, roomId: room.id }));
   }
-  const current = await findAccount(db, { id: account.id });
+  const current = await findAccount(db, account.id);
   const reason =
     current === null ? "invalid_token" : joinRejection(current, await findRoom(db, { code }));
   return rejectedMessage(null, reason ?? "room_full");

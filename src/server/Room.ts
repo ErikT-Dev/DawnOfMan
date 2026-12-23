@@ -13,6 +13,8 @@ import { connectionAttachmentFrom } from "./connectionAttachmentFrom";
 import { findLoggedAction } from "./findLoggedAction";
 import { freeClosedRoom } from "./freeClosedRoom";
 import { handleRoomMessage } from "./handleRoomMessage";
+import { isOpen } from "./isOpen";
+import { LOGGED_OUT_CODE } from "./LOGGED_OUT_CODE";
 import { makeDueTimeOuts } from "./makeDueTimeOuts";
 import { noticeAwaySeats } from "./noticeAwaySeats";
 import { readMatchReplay } from "./readMatchReplay";
@@ -98,7 +100,16 @@ export class Room extends DurableObject<Env> {
     const players = this.memory?.room.players ?? [];
     return players
       .map(({ account }) => account)
-      .filter((account) => this.ctx.getWebSockets(account).length > 0);
+      .filter((account) => this.ctx.getWebSockets(account).some(isOpen));
+  }
+
+  endLogin(account: AccountId, token: SessionToken): void {
+    for (const connection of this.ctx.getWebSockets(account)) {
+      if (attachmentOf(connection).token === token) {
+        connection.close(LOGGED_OUT_CODE, "logged_out");
+      }
+    }
+    this.noticeAwaySeats(null);
   }
 
   override fetch(request: Request): Response {
@@ -139,6 +150,9 @@ export class Room extends DurableObject<Env> {
     connection: WebSocket,
     message: string | ArrayBuffer,
   ): Promise<void> {
+    if (!isOpen(connection)) {
+      return;
+    }
     const raw = typeof message === "string" ? message : "";
     const attachment = attachmentOf(connection);
     if (this.memory === null) {
@@ -166,7 +180,9 @@ export class Room extends DurableObject<Env> {
   ): ReadonlyArray<Seat> {
     return players
       .filter(({ account }) =>
-        this.ctx.getWebSockets(account).every((connection) => connection === closing),
+        this.ctx
+          .getWebSockets(account)
+          .every((connection) => connection === closing || !isOpen(connection)),
       )
       .map(({ seat }) => seat);
   }

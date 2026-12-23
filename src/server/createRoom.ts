@@ -58,7 +58,7 @@ export async function createRoom(
   if (attemptsLeft <= 1) {
     throw new Error("no free room code was found");
   }
-  const current = await findAccount(db, { id: account.id });
+  const current = await findAccount(db, account.id);
   return current === null
     ? rejectedMessage(null, "invalid_token")
     : createRoom(db, current, intent, attemptsLeft - 1);
