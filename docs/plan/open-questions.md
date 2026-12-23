@@ -5406,6 +5406,24 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       late, never both. If the second step fails, `accepted` stays filled and the next connection to
       the room finishes the start. Option: make the match first, as before, which could leave a match
       behind for players who are no longer in the room. Easy to undo.
+  16. **The waiting room's connection (item 1.2).** The spec leaves open:
+      - **Which comes first** when a player's 10 seconds away and the 20 seconds of the start question
+        have both run out before the room could act: the one that ended first counts. A player who had
+        been away for 10 seconds before the question ended ends the asking, and nobody gets a rejoin
+        wait (RM1.10).
+      - **Several windows:** a player is away only when all their connections to the room are closed.
+      - **Someone who is not in the room** and connects to it gets `not_in_room` and is closed; before,
+        the connection stayed open and every message was refused.
+      - **Close codes:** 4002 for a player who is no longer in the room, 4003 for one who did not accept
+        the start in time, so the browser can say why (item 1.3).
+      - **A room that was not told of a change:** a room that cannot read its row tries again after a
+        minute, and the daily cleanup tells the 200 oldest waiting rooms to look at their rows. A
+        forgotten room can therefore stay listed for a day at most, unless over 200 older ones wait.
+        Option: a check every few minutes, which costs database reads all day. Easy to undo.
+  17. **Scenarios connect players as browsers do.** The site driver connects the players of a waiting
+      room in `given`, and a player who creates or joins a room; otherwise RM1.11 would remove them
+      after 10 seconds of `wait`. `HARNESS.md` says so. Option: a `connect` step in every scenario.
+      Easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
   `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
   `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.

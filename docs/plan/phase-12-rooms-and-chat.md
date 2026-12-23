@@ -117,6 +117,13 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Item 1.1 (protected, WF-04): the site driver in `tools/harness/` leaves rooms, changes their size,
   puts saved games into the database and checks that a refused step leaves the three new tables alone;
   `createHarnessSetup.ts` names the server test that measures `d1-rows-written-per-match-start`.
+- Q148.16: when a player's 10 seconds away and the start question's 20 seconds have both run out, the
+  one that ended first counts; a player is away only when all their windows are closed; and a waiting
+  room that missed a change is looked at once a day. Options in Q148. Shows up in who is removed from a
+  waiting room.
+- Q148.17 (WF-05) and item 1.2 (protected, WF-04): the site driver in `tools/harness/` connects the
+  players of waiting rooms as browsers do, moves the room's own stored times on `wait` and then tells
+  the room to act; `HARNESS.md` says who is connected. Shows up in the harness report.
 - Q148.9 (WF-05): one chat scenario broke the limit of 1 message every 2 seconds and now waits.
 
 ## Waiting for the owner
@@ -215,13 +222,13 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
   (null when no question is open) in place of `isAskingToStart`, and `serverTime`; `isOwner` is on each
   player, true only while the room waits.
   For later items:
-  - The index `rooms_with_a_free_place` is on (`public`, `created_at`) for waiting rooms with `asked_at`
-    null: the public list (1.4) and a search for forgotten waiting rooms (1.2) both use it. The list must
-    still compare the players with the size.
+  - The index `waiting_rooms` (renamed in 1.2) is on (`public`, `asked_at`, `created_at`) for waiting
+    rooms: the public list (1.4) uses it with `asked_at IS NULL`. The list must still compare the
+    players with the size.
   - 1.2: between the migration and the new code, the old code can still fill a room without `asked_at`.
     Nothing asks its players until someone leaves, so the room should open the question when it reads a
     full waiting row with `asked_at` null. Until 1.2, a full room whose question ran out stays full.
-    `declineStart.ts` has the statements for removing with a rejoin wait. An open question is
+    `removeWithRejoinWait.ts` has the statements for removing with a rejoin wait. An open question is
     `asked_at > now - START_QUESTION_LASTS_MS`, in SQL and in `startQuestionEndsAt.ts`.
   - A start is claimed in D1 first (Q148.15, `acceptStart.ts`, `finishStart.ts`): `running` with
     `accepted` not empty means that the room may not have its match yet. `connectToRoom` finishes it.
@@ -233,7 +240,7 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
     player and one for the site would make 11.
   - Server tests: `testing/rowsWrittenBy.ts` counts a request's written D1 rows and
     `testing/migrationQuery.ts` gives one statement of a migration.
-- [ ] **1.2 The waiting room's connection** (large). RM1.9 to RM1.11, Q148.3, Q148.6, DO-04. The room
+- [x] **1.2 The waiting room's connection** (large). RM1.9 to RM1.11, Q148.3, Q148.6, DO-04. The room
   accepts connections before it has a match; the message `room_view` carries the `RoomView` and goes to
   every player whenever the row changes, and on connect and `resync`. Everything that changes the row
   calls one method of the room, which reads it again, compares the players and moves the alarm to the
@@ -247,6 +254,24 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
   `disconnect` in waiting rooms, the players of a given waiting room connected as browsers are, `wait`
   moving the room's times (`getDurableObjectStorage` of wrangler's test harness) and then calling the
   room; a call to the binding, like `connectedAccounts`, is not reachable from the internet.
+  Done (2026-12-24); the full check took 4.46 minutes of its 5. `RoomRowFollower.ts` is the one method: it reads the row, removes who is due, sends
+  `room_view`, moves the alarm and empties the room's storage when the row is gone. Everything that
+  changes the row calls `refreshRoom`, which never fails the change itself.
+  For later items:
+  - **Until 1.3 the browser does not open the room's connection while waiting**, so the site removes
+    every waiting player after 10 seconds. The browser tests cannot pass before 1.3; none was run here.
+  - 1.3: `RemoteGameHost` ignores `room_view`. The close codes are `LEFT_ROOM_CODE` (4002, after
+    `not_in_room` when the player was not in the room on connecting) and `START_NOT_ACCEPTED_CODE`
+    (4003); the browser must not reconnect after either. When the match starts, the same connection
+    gets the first `view` and then a `room_view` with `running`. While the room waits, `resync` is
+    answered with `room_view` and every other message with `unknown_action`.
+  - 1.3: the close frame arrives at once, but the local server ends the TCP connection only about 10
+    seconds later, when the room hibernates. A client whose `close` event waits for that (Node's
+    does) hears it late; check when the browser's comes, and never let a test or the driver wait for
+    `connection.closed` after the room closed it (seven steps took 10 seconds each).
+  - 1.4: a change of the public list can be sent from where `refreshRoom` is called, but the room also
+    removes players itself (`RoomRowFollower.remove`).
+  - 4: `handleWaitingRoomMessage.ts` answers messages before the match; the chat goes in there too.
 - [ ] **1.3 The browser follows its room** (large). AR-04, FE-03, Q43.1. The page opens the room's
   connection as soon as the player is in a room, waiting, running or ended, and keeps the same one from
   the waiting room into the game: `GameHost` gets room events, and the store takes `RoomView`s from it.
