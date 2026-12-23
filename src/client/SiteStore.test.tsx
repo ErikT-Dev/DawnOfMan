@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { SiteStore } from "./SiteStore";
-import { ANN_TOKEN, FakeSite } from "./testing/FakeSite";
+import { ANN_TOKEN, FakeSite, NEW_TOKEN } from "./testing/FakeSite";
 import { siteViewOf } from "./testing/siteViewOf";
 
 function storeOn(site: FakeSite): SiteStore {
@@ -193,5 +193,37 @@ describe("SiteStore", () => {
     const site = new FakeSite(ANN_TOKEN, () => FakeSite.rejected("not_logged_in"));
     await storeOn(site).refresh();
     expect(site.followedAs).toEqual([null]);
+  });
+
+  it("keeps the login another tab has saved when its own login ends", async () => {
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.visitor("Swift River Hunter"));
+    const store = storeOn(site);
+    site.savedToken = NEW_TOKEN;
+    await store.endLogin(ANN_TOKEN);
+    expect(site.savedToken).toBe(NEW_TOKEN);
+    expect(store.getState()).toMatchObject({
+      token: null,
+      suggestedUsername: "Swift River Hunter",
+    });
+  });
+
+  it("asks for one free username when the room ends the login before the site answers", async () => {
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.visitor("Swift River Hunter"));
+    const store = storeOn(site);
+    await store.runStep(async () => {
+      await store.endLogin(ANN_TOKEN);
+      return FakeSite.answered("logged_out");
+    });
+    expect(site.intentTypes()).toEqual(["open_site"]);
+    expect(store.getState().suggestedUsername).toBe("Swift River Hunter");
+  });
+
+  it("ignores the end of a login it no longer uses", async () => {
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(siteViewOf("Ann", null)));
+    const store = storeOn(site);
+    await store.endLogin(NEW_TOKEN);
+    await store.checkLogin(NEW_TOKEN);
+    expect(site.intents).toEqual([]);
+    expect(store.getState().token).toBe(ANN_TOKEN);
   });
 });

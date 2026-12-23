@@ -5,12 +5,15 @@ import type { GameHost } from "../shared/GameHost";
 import type { GameHostEvent } from "../shared/GameHostEvent";
 import type { GameHostListener } from "../shared/GameHostListener";
 import type { GameIntent } from "../shared/GameIntent";
+import { LOGGED_OUT_CODE } from "../shared/LOGGED_OUT_CODE";
 import { parseServerMessage } from "../shared/parseServerMessage";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { PlayerView } from "../shared/PlayerView";
 import type { ResyncMessage } from "../shared/ResyncMessage";
 import { ROOM_SOCKET_PROTOCOL } from "../shared/ROOM_SOCKET_PROTOCOL";
 import type { ServerMessage } from "../shared/ServerMessage";
+import { ATTEMPTS_BEFORE_LOGIN_IN_DOUBT } from "./ATTEMPTS_BEFORE_LOGIN_IN_DOUBT";
+import type { ConnectionLoss } from "./ConnectionLoss";
 import type { RemoteGameHostOptions } from "./RemoteGameHostOptions";
 import { ReconnectingSocket } from "./ReconnectingSocket";
 
@@ -46,8 +49,8 @@ export class RemoteGameHost implements GameHost {
         onMessage: (text) => {
           this.whenMessageArrives(text);
         },
-        onClose: () => {
-          this.setStatus("reconnecting");
+        onClose: (loss) => {
+          this.whenConnectionLost(loss);
         },
       },
     );
@@ -101,6 +104,17 @@ export class RemoteGameHost implements GameHost {
     this.setStatus("connected");
     for (const text of this.unanswered.values()) {
       this.socket.send(text);
+    }
+  }
+
+  private whenConnectionLost({ code, failedAttempts }: ConnectionLoss): void {
+    if (code === LOGGED_OUT_CODE) {
+      this.stop("logged_out");
+      return;
+    }
+    this.setStatus("reconnecting");
+    if (failedAttempts >= ATTEMPTS_BEFORE_LOGIN_IN_DOUBT) {
+      this.emit({ type: "login_in_doubt" });
     }
   }
 

@@ -29,6 +29,7 @@ export function SiteScreen({ store, state, gameParts, onReload }: Props): ReactE
         players={view.room.players.map(({ username }) => username)}
         playerIcons={view.room.players.map(({ icon }) => icon)}
         parts={gameParts}
+        logins={store}
         onReload={onReload}
       />
     );

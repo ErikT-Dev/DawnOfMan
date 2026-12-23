@@ -188,3 +188,52 @@ test("a long list of players online scrolls beside the lobby", async ({ page }, 
   await page.keyboard.press("End");
   await expect(page.getByText("Swift River Hunter80", { exact: true })).toBeInViewport();
 });
+
+async function logOutInAnotherTab(page: Page): Promise<Page> {
+  const otherTab = await page.context().newPage();
+  await otherTab.goto("/#log-out");
+  await otherTab.getByRole("button", { name: "Log out for good" }).click();
+  return otherTab;
+}
+
+async function expectLoggedOutLobby(page: Page): Promise<void> {
+  await expect(page.getByRole("heading", { name: "Lobby" })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("textbox", { name: "Username" })).not.toHaveValue("");
+  await expect(page.getByText("Reconnecting")).toHaveCount(0);
+}
+
+test("a match open in another tab shows the lobby as soon as its login ends", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(120_000);
+  const bob = playerOn(await secondWindow(browser, page, baseURL ?? ""), "Bob");
+  await startMatch(playerOn(page, "Ann"), bob);
+  const otherTab = await logOutInAnotherTab(page);
+  await expectLoggedOutLobby(page);
+  await expectLoggedOutLobby(otherTab);
+});
+
+test("a match tab that missed the end of its login finds out after a few tries", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(120_000);
+  let roomConnections = 0;
+  await page.routeWebSocket(/\/api\/rooms\//u, (socket) => {
+    roomConnections += 1;
+    const room = socket.connectToServer();
+    room.onClose(() => {
+      void socket.close({ code: 3001, reason: "lost" });
+    });
+  });
+  const bob = playerOn(await secondWindow(browser, page, baseURL ?? ""), "Bob");
+  await startMatch(playerOn(page, "Ann"), bob);
+  const connectionsBefore = roomConnections;
+  await logOutInAnotherTab(page);
+  await expect(page.getByText("The connection was lost. Reconnecting.")).toBeVisible();
+  await expectLoggedOutLobby(page);
+  expect(roomConnections - connectionsBefore).toBe(3);
+});

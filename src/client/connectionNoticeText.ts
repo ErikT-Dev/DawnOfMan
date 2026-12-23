@@ -10,6 +10,7 @@ export function connectionNoticeText(connection: ConnectionStatus): string | nul
       return "The connection to the match is closed.";
     case "connected":
     case "outdated":
+    case "logged_out":
       return null;
     default: {
       const unhandled: never = connection;

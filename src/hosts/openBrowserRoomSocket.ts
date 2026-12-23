@@ -13,7 +13,9 @@ export function openBrowserRoomSocket(
       handlers.onMessage(event.data);
     }
   });
-  socket.addEventListener("close", handlers.onClose);
+  socket.addEventListener("close", ({ code }) => {
+    handlers.onClose(code);
+  });
   return {
     send: (text) => {
       socket.send(text);

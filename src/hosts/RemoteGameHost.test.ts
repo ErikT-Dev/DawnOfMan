@@ -2,6 +2,7 @@ import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { ACTION_ID_SCHEMA } from "../shared/ACTION_ID_SCHEMA";
 import type { GameHostEvent } from "../shared/GameHostEvent";
+import { LOGGED_OUT_CODE } from "../shared/LOGGED_OUT_CODE";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { SESSION_TOKEN_ENTRY } from "../shared/SESSION_TOKEN_ENTRY";
 import { RemoteGameHost } from "./RemoteGameHost";
@@ -140,6 +141,35 @@ describe("RemoteGameHost", () => {
     }
   });
 
+  it("stops for good when the room says the login has ended", () => {
+    const { host, room } = openHost();
+    const statuses = statusesHeardBy(host);
+    room.open();
+    room.dropConnection(LOGGED_OUT_CODE);
+    expect(statuses).toEqual(["connecting", "connected", "logged_out"]);
+    expect(room.retries).toEqual([]);
+  });
+
+  it("doubts the login from the third failed try on and keeps trying", () => {
+    const { host, room } = openHost();
+    let doubts = 0;
+    host.subscribe(({ type }) => {
+      doubts += type === "login_in_doubt" ? 1 : 0;
+    });
+    room.open();
+    const doubtsAfterEachLoss: Array<number> = [];
+    for (let loss = 0; loss < 6; loss += 1) {
+      room.dropConnection();
+      doubtsAfterEachLoss.push(doubts);
+      room.runRetries();
+    }
+    expect(doubtsAfterEachLoss).toEqual([0, 0, 0, 1, 2, 3]);
+    expect(room.opened).toHaveLength(7);
+    room.open();
+    room.dropConnection();
+    expect(doubts).toBe(3);
+  });
+
   it("ignores unreadable messages and messages on a connection it replaced", () => {
     const { host, room } = openHost();
     const views: Array<GameHostEvent> = [];
@@ -160,7 +190,7 @@ describe("RemoteGameHost", () => {
         view: sampleView(9),
       }),
     );
-    replaced.handlers.onClose();
+    replaced.handlers.onClose(1006);
     room.deliverText("not json");
     expect(views).toEqual([]);
     expect(room.retries).toEqual([]);

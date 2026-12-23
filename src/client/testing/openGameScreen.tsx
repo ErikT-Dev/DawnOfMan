@@ -24,6 +24,7 @@ export function openGameScreen(
       players={GAME_SCREEN_PLAYERS}
       playerIcons={GAME_SCREEN_ICONS}
       parts={rooms.parts}
+      logins={{ endLogin: vi.fn(), checkLogin: vi.fn() }}
       onReload={reload}
     />,
   );

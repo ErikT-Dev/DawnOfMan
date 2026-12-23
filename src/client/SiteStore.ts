@@ -60,6 +60,20 @@ export class SiteStore {
     await this.askForUsername();
   }
 
+  readonly endLogin = async (token: SessionToken): Promise<void> => {
+    if (this.state.token === token) {
+      this.forgetLogin();
+      await this.askForUsername();
+    }
+  };
+
+  readonly checkLogin = async (token: SessionToken): Promise<void> => {
+    if (this.state.token === token) {
+      await this.openSite({ isUnreachableShown: false });
+      await this.askForUsername();
+    }
+  };
+
   async createRoom(username: string, size: RoomSize): Promise<void> {
     await this.runAction(username, async (token) => {
       const humanCheck = await this.passHumanCheck();
@@ -100,8 +114,9 @@ export class SiteStore {
     }
     this.actionsStarted += 1;
     this.update({ isSending: true, rejection: null });
+    const wasLoggedInBefore = this.state.token !== null;
     const answer = await ask(this.post);
-    const wasLoggedIn = this.state.token !== null;
+    const wasLoggedIn = wasLoggedInBefore || this.state.token !== null;
     if (answer !== null) {
       this.applyAnswer(answer, { isQuiet: false });
     }
@@ -140,7 +155,7 @@ export class SiteStore {
     }
   }
 
-  private async openSite(): Promise<void> {
+  private async openSite({ isUnreachableShown } = { isUnreachableShown: true }): Promise<void> {
     const { token, failure, isSending } = this.state;
     if (failure === "outdated" || isSending) {
       return;
@@ -151,7 +166,9 @@ export class SiteStore {
       protocolVersion: PROTOCOL_VERSION,
       ...(token === null ? {} : { token }),
     });
-    if (this.actionsStarted === actionsBefore) {
+    const isOvertaken = this.actionsStarted !== actionsBefore || this.state.token !== token;
+    const isHidden = !isUnreachableShown && !answer.ok && answer.error === "unreachable";
+    if (!isOvertaken && !isHidden) {
       this.applyAnswer(answer, { isQuiet: true });
     }
   }
@@ -211,7 +228,9 @@ export class SiteStore {
   }
 
   private forgetLogin(): void {
-    this.tokens.forget();
+    if (this.tokens.read() === this.state.token) {
+      this.tokens.forget();
+    }
     this.update({ token: null, view: null, suggestedUsername: null });
   }
 

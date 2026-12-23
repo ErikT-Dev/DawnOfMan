@@ -1,18 +1,18 @@
+import type { ReconnectingSocketHandlers } from "./ReconnectingSocketHandlers";
 import type { ReconnectingSocketOptions } from "./ReconnectingSocketOptions";
 import { RETRY_DELAYS_MS } from "./RETRY_DELAYS_MS";
 import type { RoomSocket } from "./RoomSocket";
-import type { RoomSocketHandlers } from "./RoomSocketHandlers";
 
 const LONGEST_RETRY_DELAY_MS = 30_000;
 
 export class ReconnectingSocket {
   private readonly options: ReconnectingSocketOptions;
-  private readonly handlers: RoomSocketHandlers;
+  private readonly handlers: ReconnectingSocketHandlers;
   private socket: RoomSocket | null = null;
   private isStopped = false;
   private failedAttempts = 0;
 
-  constructor(options: ReconnectingSocketOptions, handlers: RoomSocketHandlers) {
+  constructor(options: ReconnectingSocketOptions, handlers: ReconnectingSocketHandlers) {
     this.options = options;
     this.handlers = handlers;
     this.open();
@@ -43,18 +43,21 @@ export class ReconnectingSocket {
           this.handlers.onMessage(text);
         }
       },
-      onClose: () => {
+      onClose: (code) => {
         if (opening === this.socket) {
-          this.retryLater();
+          this.retryLater(code);
         }
       },
     });
     this.socket = opening;
   }
 
-  private retryLater(): void {
+  private retryLater(code: number): void {
     this.socket = null;
-    this.handlers.onClose();
+    this.handlers.onClose({ code, failedAttempts: this.failedAttempts });
+    if (this.isStopped) {
+      return;
+    }
     const delay = RETRY_DELAYS_MS[this.failedAttempts] ?? LONGEST_RETRY_DELAY_MS;
     this.failedAttempts += 1;
     this.options.scheduleRetry(() => {
