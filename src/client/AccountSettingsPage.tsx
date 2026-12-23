@@ -2,11 +2,13 @@ import type { ReactElement } from "react";
 import { ACCOUNT_PAGE_HASHES } from "./ACCOUNT_PAGE_HASHES";
 import { AccountPanel } from "./AccountPanel";
 import { AccountSetting } from "./AccountSetting";
+import panel from "./AccountPanel.module.css";
 import styles from "./AccountSettings.module.css";
 import { EmailSetting } from "./EmailSetting";
 import { iconPictureName } from "./iconPictureName";
 import type { OwnAccountPageProps } from "./OwnAccountPageProps";
 import { PlayerIconImage } from "./PlayerIconImage";
+import { PrivacyNoticeLink } from "./PrivacyNoticeLink";
 import site from "./site.module.css";
 
 function linkTo(href: string, text: string): ReactElement {
@@ -63,6 +65,9 @@ export function AccountSettingsPage({ steps, state, account }: OwnAccountPagePro
           </AccountSetting>
         ) : null}
       </ul>
+      <div className={panel["links"]}>
+        <PrivacyNoticeLink />
+      </div>
     </AccountPanel>
   );
 }

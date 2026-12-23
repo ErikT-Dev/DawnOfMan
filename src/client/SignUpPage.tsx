@@ -6,8 +6,13 @@ import type { AccountPageProps } from "./AccountPageProps";
 import { AccountPanel } from "./AccountPanel";
 import styles from "./AccountPanel.module.css";
 import { PasswordField } from "./PasswordField";
+import { PrivacyNoticeLink } from "./PrivacyNoticeLink";
 import site from "./site.module.css";
 import { SignedUpNotice } from "./SignedUpNotice";
+
+const TEXT_FOR_VISITORS = "With an account you can log in from any browser.";
+const TEXT_FOR_GUESTS =
+  "You can then log in from any browser, and you keep everything your guest account has.";
 
 export function SignUpPage({ steps, state }: AccountPageProps): ReactElement {
   const { view, token, suggestedUsername, isSending } = state;
@@ -35,11 +40,7 @@ export function SignUpPage({ steps, state }: AccountPageProps): ReactElement {
   }
   return (
     <AccountPanel title="Sign up" state={state}>
-      <p className={site["text"]}>
-        {token === null
-          ? "With an account you can log in from any browser."
-          : "You can then log in from any browser, and you keep everything your guest account has."}
-      </p>
+      <p className={site["text"]}>{token === null ? TEXT_FOR_VISITORS : TEXT_FOR_GUESTS}</p>
       <AccountForm submitText="Sign up" isSending={isSending} onSubmit={() => void signUp()}>
         <AccountField
           label="Username"
@@ -59,13 +60,14 @@ export function SignUpPage({ steps, state }: AccountPageProps): ReactElement {
         />
         <PasswordField label="Password" isNew value={password} onChange={setPassword} />
       </AccountForm>
-      {token === null ? (
-        <div className={styles["links"]}>
+      <div className={styles["links"]}>
+        {token === null ? (
           <a className={site["link"]} href={ACCOUNT_PAGE_HASHES.logIn}>
             Log in to an account you have
           </a>
-        </div>
-      ) : null}
+        ) : null}
+        <PrivacyNoticeLink />
+      </div>
     </AccountPanel>
   );
 }

@@ -1,0 +1,32 @@
+.notice {
+  max-width: 880px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-small);
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-tiny);
+  padding-left: 1.2em;
+}
+
+.textLink {
+  display: inline-block;
+  min-height: 24px;
+  color: var(--colour-link);
+  overflow-wrap: anywhere;
+}
+
+.textLink:hover {
+  color: var(--colour-link-hover);
+}
+
+.textLink:focus-visible {
+  outline: 2px solid var(--colour-heading);
+  outline-offset: 2px;
+}

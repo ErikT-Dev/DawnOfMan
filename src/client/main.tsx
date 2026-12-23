@@ -10,12 +10,7 @@ import { createTurnstileWidgetOpener } from "./createTurnstileWidgetOpener";
 import { HumanCheck } from "./HumanCheck";
 import { HumanCheckDesk } from "./HumanCheckDesk";
 import { SiteStore } from "./SiteStore";
-import "@fontsource/alegreya-sans/latin-400.css";
-import "@fontsource/alegreya-sans/latin-500.css";
-import "@fontsource/alegreya-sans/latin-700.css";
-import "@fontsource/alegreya-sc/latin-500.css";
-import "@fontsource/alegreya-sc/latin-700.css";
-import "./styles/designTokens.css";
+import "./loadSiteStyles";
 
 const LazyGameMap = lazy(async () => {
   const { GameMap } = await import("./map/GameMap");

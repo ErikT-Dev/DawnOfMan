@@ -9,6 +9,7 @@ const VARS = {
   EMAIL_SERVICE_ADDRESS: STAND_IN_SERVER.url,
   EMAIL_API_KEY: EMAIL_TEST_SETTINGS.key,
   EMAIL_SENDER_ADDRESS: EMAIL_TEST_SETTINGS.sender,
+  CONTACT_ADDRESS: "contact@example.com",
 };
 
 export const STAND_IN_VARS = Object.entries(VARS)
