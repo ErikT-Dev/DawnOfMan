@@ -1,6 +1,6 @@
 # Phase 11: Accounts
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -823,4 +823,28 @@ Fixer groups: A = R1, R4, R7 (server); B = R2, R3, R5, R6, R10 (browser side and
 
 ## Report
 
-Written by the releaser.
+**Built.** Guest and registered accounts: signup with a confirmed address, login with a new token each time, logout, the failed-login lockout, password reset, changing the address, deleting an account and the daily cleanup; passwords hashed with PBKDF2 in their own Durable Object; the human check (Turnstile); emails through Brevo with their limits; usernames and player icons; the players online; the account screens and the privacy notice page. Migrations 0003 to 0008 (they only add) and protocol 11.
+
+**To try.** On the live site: sign up from a guest account, confirm the address from the email (look in spam too), log out and in again, reset a forgotten password, change the username and the icon, see the players online, and delete the account.
+
+**Not yet proven.** Live signup, email, the Turnstile widget and the processor time of a login are first proven by the deployer; the tests use stand-ins (the hashing itself was tried once on the live account, Q137.2).
+
+**No quick rollback after this deploy.** `wrangler rollback` cannot go back past the new Durable Object classes. A broken site is fixed forward, or the old code is deployed again as "The way back" under Progress describes (tried locally, not on Cloudflare).
+
+**Differs from the phase file.** Nothing is left out beyond Known gaps and the four scenarios moved to phase 13 (Q132.4). Failed logins count per account, not per typed name (Q137.4), and a logged-out guest account keeps its last day of use (Q133.1).
+
+**Decisions.** Listed under For the owner's approval (Q132 to Q147). Hard to undo: the migrations (Q132.6, Q133, Q137.3, Q138.1, Q139.1, Q141.1), the new Durable Object classes (Q132.8, Q132.9, Q142.1) and the form of stored passwords (Q137.1, Q137.2).
+
+**Checks.** `npm run check` (3.94 minutes) and `npm run harness:phase-end` passed locally on the final code. The branch check on GitHub runs on the commit that holds this report.
+
+**Review findings** (no blocker).
+- R1 fixed: every account route and the room connection are tested with missing, forged and expired tokens.
+- R2 fixed: a match tab whose login has ended stops reconnecting and shows the lobby (Q147).
+- R3 fixed: the new icon picture check has its line under For the owner's approval.
+- R4 fixed: guests made while the logins go live get their login and are cleaned up like any other.
+- R5 fixed: Known gaps says that logging out or deleting leaves only the waiting room until 13.
+- R6 fixed: the text for a lost login fits guests and registered users.
+- R7 fixed: the route tests watch the console.
+- R8 for the owner, not fixed: the spec lets people learn whether an address has an account (AC1.7 refuses a reset with `email_not_confirmed`, and AC1.5 gives a second way), which undoes the secrecy of AC1.3.
+- R9 for the owner, not fixed: password tries when deleting an account are not limited (AC1.13 names logins only). It needs someone at a logged-in browser.
+- R10 fixed: Cloudflare does refuse the rollback; Q133.2 is corrected and the way back is written.
