@@ -87,6 +87,16 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   tests, tokens in emailed links, the logged-out lobby, the contact address as a Worker secret,
   the order of checks, and the daily cleanup's timer. Options in Q132.
 
+- Q133.1 and Q133.2 (part of the migration of Q132.6, **hard to undo**): a logged-out guest account
+  keeps its last day of use, so it is deleted after 90 days as the spec says, and a guest's token
+  code is still also written to the old column, so going back to the previous version keeps guests
+  logged in. Options: delete such an account at once; leave the old column meaningless. A guest made
+  in the moments between the migration and the new version going live loses their login.
+- `tools/harness/` (protected, WF-04): the site driver handles logging out, unused days, registered
+  and logged-out accounts, forged and other players' tokens, malformed messages and who is away,
+  and `wait` moves the stored times back (Q132.10, Q133.3). No check was loosened. Shows up as more
+  scenarios running in the harness report.
+
 ## Waiting for the owner
 
 Written by the starter (2026-12-23). Nothing here stops the building: every item is built and
@@ -160,7 +170,7 @@ malformed input (AC-04). The driver reports a rejected step that changes `accoun
 (`siteTables.ts`); a failed login writes, so its count stays out of those two tables.
 Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 need only 1.
 
-- [ ] **1 Logins, their end and the database** (large). AC1.1, AC1.14, the token half of AC-04.
+- [x] **1 Logins, their end and the database** (large). AC1.1, AC1.14, the token half of AC-04.
   Migration `0003` with the logins table and its fill (Q132.6); `findAccount` reads the login, notes
   the last use at most once a day and refuses one out of time; the token becomes optional in the
   site intents, with `not_logged_in` and `invalid_token` (Q132.7); `connectToRoom.ts` uses the same
@@ -171,6 +181,28 @@ Order: 1, 2.1, 2.2, 3.1, 3.2, 3.3, 4, 5, then 6.1 to 6.3, then 7. Items 4 and 5 
   `other`, `raw`, and `match.away` in `then.rooms` (the seats are drawn at random, Q39.3, while the
   scenario counts them in the order of `players`, Q22: map by name). `SITE_SERVER.startFresh` must
   empty every new table.
+  Done (2026-12-23). Migration `0003_logins.sql`; `findLogin.ts` is the one lookup of a token (site
+  intents and room connections); `logOut.ts`, `leaveWaitingRoom.ts`, `Room.endLogin`; protocol 11.
+  Differs: `findAccount` finds by id only, and a logged-out guest account keeps its last use in
+  `accounts.last_used_at` (Q133.1). The scenarios with `password`, `change_username`, `log_in` or
+  other later steps cannot run yet; the same situations run in `findLogin.test.ts` and
+  `logOut.test.ts`.
+  For later items:
+  - The harness's `wait` moves back every column whose name ends in `_at`, in every table, and
+    each scenario starts by emptying every table: name a new time column `..._at`, never a column
+    that is not a time, and give a table that points to `accounts` `ON DELETE CASCADE` (`logins`
+    has it, so deleting an account ends its logins).
+  - 2.2: `open_site` without a token is refused with `not_logged_in` until the item changes it.
+  - 3.1: a new login is a row in `logins` with `endOfUtcDay(now)`; `accounts.token_hash` is NOT NULL
+    and UNIQUE, so signing up directly must fill it too (Q133.2). `given.accounts` handles
+    `registered`, `logged_in` and `days_unused`; with `password` added, "A registered user who logs
+    out keeps their seat" can run. A step's `as` defaults to its `username`.
+  - 3.3: `leaveWaitingRoom(db, account)` gives the statements for a batch. The cleanup finds guests
+    out of time by `logins_by_last_use` and, once logged out, by `logged_out_guests_by_last_use`.
+  - 5 and 6.2: the reply to `log_out` is `logged_out`, and `SiteStore` then forgets the token; no
+    button sends it yet. A room closes the connections of an ended login with code 4001. The same
+    browser's other tabs do not notice a logout: a match open there shows "reconnecting" until it is
+    reloaded.
 - [ ] **2.1 The human check** (large). AC1.12, for `make_guest` and `create_room` (RM1.2), ready for
   the later intents. A server function that asks Turnstile's `siteverify`, the address from an
   optional setting (Q132.11), the secret `TURNSTILE_SECRET_KEY`; `human_check_failed` when the token

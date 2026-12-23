@@ -4924,3 +4924,24 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       Workers limits page above). Easy to undo.
 - **Where:** `harness/required.yaml` (4); `docs/plan/phase-11-accounts.md`;
   `docs/plan/README.md`; the rest in the Progress items named there.
+
+## Q133. Settled while building logins (phase 11, item 1)
+
+- **From:** the builder of item 1 (2026-12-23).
+- **Questions and solutions:**
+  1. **When a logged-out guest account counts as unused** (AC1.14, AC1.16): its login row is gone, and
+     the last use with it, but AC1.16 deletes it only 90 days after that use. Logging out copies the
+     last use to a new column, `accounts.last_used_at`, for guests only. Option: delete the account at
+     once, sooner than AC1.16 allows. **Hard to undo**, as part of the migration of Q132.6.
+  2. **The old column `accounts.token_hash`** cannot be empty and is unique, so a new account must
+     still fill it. It gets the hash of the first login's token, so after a rollback (D1-03) the old
+     code still knows today's guests; when a guest logs out it is replaced by a random value. The new
+     code never looks a token up there. Known gap: a guest made by the old code between the migration
+     and the new code going live has no login row and is asked for a username again. Option: a
+     trigger that fills `logins`, not worth it for a few seconds before version 1.
+  3. **`wait` in the site driver** (Q132.10) moves every column whose name ends in `_at`, found in the
+     database itself, so a later table cannot be forgotten. Option: a list kept by hand. Easy to undo.
+  4. **Closing the connection of an ended login:** the room closes it with code 4001, counts the seat
+     as away at once and ignores whatever the browser still sends on it. Easy to undo.
+- **Where:** `migrations/0003_logins.sql`, `src/server/logOut.ts`, `src/server/findLogin.ts`,
+  `src/server/Room.ts`, `tools/harness/siteTimeColumns.ts`.
