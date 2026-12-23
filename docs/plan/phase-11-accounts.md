@@ -396,6 +396,7 @@ its 5-second limit; it did not come back in 6 further runs.
 | Builder 1 | 18 | 263,817 | 39 | done |
 | Builder 2.1 | 17 | 239,737 | 34 | done |
 | Fixer C1, builder 2.2 | 39 | 235,458 | 53 | done |
+| Builder 3.1 | 17 | 234,120 | 35 | done |
 
 ## Report
 
