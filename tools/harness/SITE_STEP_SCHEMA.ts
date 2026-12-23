@@ -37,6 +37,12 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
     action: v.picklist(["change_email", "request_reset"]),
     email: v.string(),
   }),
+  v.strictObject({ ...AS, action: v.literal("change_username"), username: v.string() }),
+  v.strictObject({
+    ...AS,
+    action: v.literal("change_icon"),
+    icon: v.strictObject({ picture: v.string(), color: v.string(), background: v.string() }),
+  }),
   v.strictObject({
     ...AS,
     action: v.literal("reset_password"),

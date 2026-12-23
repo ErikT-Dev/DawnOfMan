@@ -1,6 +1,7 @@
 import * as v from "valibot";
 import { FAILED_LOGINS_LAST_MS } from "../../src/server/FAILED_LOGINS_LAST_MS.ts";
 import { hashLikeStored } from "../../src/server/hashLikeStored.ts";
+import { PROFILE_CHANGE_LIMITS } from "../../src/server/PROFILE_CHANGE_LIMITS.ts";
 import { accountNamed } from "./accountNamed.ts";
 import { MS_PER_DAY } from "./MS_PER_DAY.ts";
 import { postAs } from "./postAs.ts";
@@ -16,17 +17,24 @@ const ACCOUNT_ROW_SCHEMA = v.object({
   passwordHash: v.nullable(v.string()),
   failedLogins: v.number(),
   emailsToday: v.number(),
+  icon: v.pipe(v.string(), v.parseJson()),
+  usernameChanges: v.number(),
+  iconChanges: v.number(),
 });
 
 const EXPECTED_SCHEMA = v.array(v.object({ name: v.string(), password: v.optional(v.string()) }));
 
 type ExpectedAccount = v.InferOutput<typeof EXPECTED_SCHEMA>[number];
 
+const RECENT_CHANGES = "(SELECT COUNT(*) FROM profile_changes WHERE account_id = accounts.id";
+
 const FIND_ACCOUNT = `SELECT username, registered,
 COALESCE((SELECT MAX(last_used_at) FROM logins WHERE account_id = accounts.id), last_used_at) AS lastUsedAt,
 email, email_confirmed AS emailConfirmed, password_hash AS passwordHash,
 (SELECT COUNT(*) FROM failed_logins WHERE subject = 'account:' || accounts.id AND failed_at > ?2) AS failedLogins,
-(SELECT COUNT(*) FROM sent_emails WHERE account_id = accounts.id AND day_ends_at > ?3) AS emailsToday
+(SELECT COUNT(*) FROM sent_emails WHERE account_id = accounts.id AND day_ends_at > ?3) AS emailsToday,
+icon, ${RECENT_CHANGES} AND kind = 'username' AND changed_at > ?4) AS usernameChanges,
+${RECENT_CHANGES} AND kind = 'icon' AND changed_at > ?5) AS iconChanges
 FROM accounts WHERE username = ?1`;
 
 function daysUnusedSince(lastUsedAt: number | null): number | undefined {
@@ -56,6 +64,8 @@ async function accountForThen(
     name,
     Date.now() - FAILED_LOGINS_LAST_MS,
     Date.now(),
+    Date.now() - PROFILE_CHANGE_LIMITS.username.withinMs,
+    Date.now() - PROFILE_CHANGE_LIMITS.icon.withinMs,
   );
   const isLoggedIn =
     accountNamed(context, name).token !== null &&
@@ -63,7 +73,7 @@ async function accountForThen(
   if (row === undefined) {
     return { name, exists: false, logged_in: isLoggedIn };
   }
-  const { username, registered, lastUsedAt, email, emailConfirmed, passwordHash, failedLogins, emailsToday } = v.parse(
+  const { username, registered, lastUsedAt, email, emailConfirmed, passwordHash, failedLogins, emailsToday, icon, usernameChanges, iconChanges } = v.parse(
     ACCOUNT_ROW_SCHEMA,
     row,
   );
@@ -77,6 +87,9 @@ async function accountForThen(
     password: await passwordForThen(passwordHash, password),
     failed_logins: failedLogins,
     emails_today: emailsToday,
+    icon,
+    username_changes: usernameChanges,
+    icon_changes: iconChanges,
     exists: true,
   };
 }

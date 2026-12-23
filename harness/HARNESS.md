@@ -223,7 +223,7 @@ people who run the site do. A step's `action` names the action ("Actions"); its 
 | `token` | `own`, `forged` or `other` (RM8.2). Default `own`. |
 | `action_id` | The action id; a step that repeats an earlier id resends it (RM8.3). Default a new one. |
 | `state_version` | `current` or `old` (RM8.4). Default `current`. |
-| `raw` | A message sent exactly as written, for malformed messages (RM8.5). |
+| `raw` | A message sent exactly as written, for malformed messages (RM8.5). A site message that is a JSON object also gets the protocol version and the player's session token, when it does not name them: a scenario cannot know a token. |
 
 ### `then`
 

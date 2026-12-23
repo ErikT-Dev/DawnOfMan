@@ -16,6 +16,8 @@ type ConfirmEmailStep = Extract<AccountStep, { readonly action: "confirm_email" 
 
 type ResetPasswordStep = Extract<AccountStep, { readonly action: "reset_password" }>;
 
+type ChangeUsernameStep = Extract<AccountStep, { readonly action: "change_username" }>;
+
 type MakeGuestStep = Extract<AccountStep, { readonly action: "make_guest" }>;
 
 async function makeGuest(context: SiteContext, step: MakeGuestStep): Promise<string> {
@@ -43,6 +45,15 @@ async function signUp(context: SiteContext, step: SignUpStep): Promise<string> {
     const account = { ...accountNamed(context, name), token };
     keepAccount(context, account);
     keepAccount(context, { ...account, name: reply.view.username });
+  }
+  return describeSiteReply(reply);
+}
+
+async function changeUsername(context: SiteContext, step: ChangeUsernameStep): Promise<string> {
+  const { as: name, username } = step;
+  const reply = await postAs(context, name, "change_username", { username });
+  if ("view" in reply) {
+    keepAccount(context, { ...accountNamed(context, name), name: reply.view.username });
   }
   return describeSiteReply(reply);
 }
@@ -96,6 +107,10 @@ export async function runAccountStep(context: SiteContext, step: AccountStep): P
           ...humanCheckField(step.human_check),
         }),
       );
+    case "change_username":
+      return changeUsername(context, step);
+    case "change_icon":
+      return describeSiteReply(await postAs(context, step.as, "change_icon", { icon: step.icon }));
     case "reset_password":
       return resetPassword(context, step);
     case "log_in":

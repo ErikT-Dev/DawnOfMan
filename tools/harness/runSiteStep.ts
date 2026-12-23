@@ -2,6 +2,7 @@ import * as v from "valibot";
 import { ACCOUNT_STEP_ACTIONS } from "./ACCOUNT_STEP_ACTIONS.ts";
 import { accountNamed } from "./accountNamed.ts";
 import type { AccountStep } from "./AccountStep.ts";
+import { completeRawIntent } from "./completeRawIntent.ts";
 import { connectAccount } from "./connectAccount.ts";
 import { describeSiteReply } from "./describeSiteReply.ts";
 import { disconnectAccount } from "./disconnectAccount.ts";
@@ -75,7 +76,10 @@ export async function runSiteStep(context: SiteContext, step: SiteStep): Promise
     return runDailyCleanup(context);
   }
   if (step.action === "send_raw") {
-    return describeSiteReply(await postRawIntent(context.server, step.raw));
+    const { token } = accountNamed(context, step.as);
+    return describeSiteReply(
+      await postRawIntent(context.server, completeRawIntent(step.raw, token)),
+    );
   }
   return withStepToken(context, step.as, step.token, async () =>
     isAccountStep(step) ? runAccountStep(context, step) : runPlayerStep(context, step),

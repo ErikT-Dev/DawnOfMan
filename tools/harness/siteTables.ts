@@ -6,6 +6,7 @@ const SITE_TABLE_QUERIES = [
   "SELECT * FROM rooms ORDER BY id",
   "SELECT * FROM sent_emails ORDER BY id",
   "SELECT * FROM email_links ORDER BY token_hash",
+  "SELECT * FROM profile_changes ORDER BY account_id, id",
 ];
 
 export async function siteTables(server: TestHarness): Promise<string> {

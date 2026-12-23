@@ -4,6 +4,8 @@ export const ACCOUNT_STEP_ACTIONS = [
   "confirm_email",
   "resend_confirmation",
   "change_email",
+  "change_username",
+  "change_icon",
   "request_reset",
   "reset_password",
   "log_in",
