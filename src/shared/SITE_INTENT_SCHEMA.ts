@@ -75,6 +75,13 @@ export const SITE_INTENT_SCHEMA: v.GenericSchema<unknown, SiteIntent> = v.varian
     humanCheck: HUMAN_CHECK_ENTRY,
   }),
   v.object({ ...ENVELOPE_ENTRIES, type: v.literal("join_room"), code: v.string() }),
+  v.object({ ...ENVELOPE_ENTRIES, type: v.literal("leave_room"), code: v.string() }),
+  v.object({
+    ...ENVELOPE_ENTRIES,
+    type: v.literal("set_room_size"),
+    code: v.string(),
+    size: v.picklist(ROOM_SIZES),
+  }),
   v.object({
     ...ENVELOPE_ENTRIES,
     type: v.literal("answer_start"),

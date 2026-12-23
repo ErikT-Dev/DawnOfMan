@@ -32,4 +32,5 @@ export const ROOM_ROW_SCHEMA: v.GenericSchema<unknown, StoredRoom> = v.object({
     v.string(),
     v.transform((accepted) => readStoredJson(accepted, ACCEPTED_SCHEMA)),
   ),
+  askedAt: v.nullable(v.number()),
 });

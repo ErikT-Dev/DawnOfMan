@@ -24,12 +24,14 @@ export function siteViewOf(username: string, room: RoomOfNames | null): SiteView
             size: 2,
             isPublic: false,
             state: "waiting",
-            isAskingToStart: false,
+            startQuestionEndsAt: null,
+            serverTime: 0,
             ...rest,
-            players: players.map((name) => ({
+            players: players.map((name, place) => ({
               username: name,
               icon: ICON,
               isYou: name === username,
+              isOwner: place === 0,
               hasAccepted: accepted.includes(name),
             })),
           },

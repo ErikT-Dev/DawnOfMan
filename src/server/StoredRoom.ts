@@ -11,4 +11,5 @@ export type StoredRoom = {
   readonly state: RoomState;
   readonly players: ReadonlyArray<RoomPlace>;
   readonly accepted: ReadonlyArray<AccountId>;
+  readonly askedAt: number | null;
 };

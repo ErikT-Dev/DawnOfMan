@@ -9,6 +9,7 @@ const ROOM_PLAYER_VIEW_SCHEMA = v.object({
   username: v.string(),
   icon: PLAYER_ICON_SCHEMA,
   isYou: v.boolean(),
+  isOwner: v.boolean(),
   hasAccepted: v.boolean(),
 });
 
@@ -18,7 +19,8 @@ const ROOM_VIEW_SCHEMA = v.object({
   isPublic: v.boolean(),
   state: v.picklist(["waiting", "running"]),
   players: v.array(ROOM_PLAYER_VIEW_SCHEMA),
-  isAskingToStart: v.boolean(),
+  startQuestionEndsAt: v.nullable(v.number()),
+  serverTime: v.number(),
 });
 
 const OWN_EMAIL_SCHEMA = v.object({

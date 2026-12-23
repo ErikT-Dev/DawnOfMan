@@ -30,7 +30,13 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   room_not_found: "No room has that code.",
   room_full: "That room is full.",
   room_not_waiting: "That room is not waiting for players.",
+  rejoin_wait:
+    "You did not accept the start of a match there. You can join that room again 2 minutes after that.",
   already_busy: "You are already in a room or a match.",
+  too_many_unfinished_matches:
+    "You already have 3 unfinished matches. Finish or leave one of them first.",
+  not_room_owner: "Only the owner of the room can do that.",
+  room_too_small: "More players than that are in the room.",
   no_question_open: "There is no question to answer.",
   not_in_room: "You are not in that room.",
   not_your_turn: "It is not your turn.",

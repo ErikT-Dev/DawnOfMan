@@ -65,7 +65,7 @@ describe("deleting an account", () => {
     expect(roomOfReply((await sendAs(third, "open_site")).reply)).toMatchObject({
       state: "waiting",
       players: ["Keeps1", "Keeps3"],
-      isAskingToStart: false,
+      startQuestionEndsAt: null,
     });
   });
 

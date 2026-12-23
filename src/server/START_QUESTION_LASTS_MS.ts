@@ -1,0 +1,1 @@
+export const START_QUESTION_LASTS_MS = 20_000;

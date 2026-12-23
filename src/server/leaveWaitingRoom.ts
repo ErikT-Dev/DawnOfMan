@@ -5,7 +5,7 @@ export function leaveWaitingRoom(
   { query: accounts, value }: AccountSet,
 ): ReadonlyArray<D1PreparedStatement> {
   const rooms = `SELECT room_id FROM accounts WHERE id IN (${accounts})`;
-  const freePlaces = `UPDATE rooms SET accepted = '[]', players = (
+  const freePlaces = `UPDATE rooms SET accepted = '[]', asked_at = NULL, players = (
   SELECT json_group_array(json(place.value) ORDER BY place.key)
   FROM json_each(rooms.players) AS place WHERE place.value ->> 'account' NOT IN (${accounts})
 )

@@ -89,7 +89,7 @@ describe("logging out as a guest", () => {
     expect(roomOfReply((await sendAs(third, "open_site")).reply)).toMatchObject({
       state: "waiting",
       players: ["Stay1", "Stay3"],
-      isAskingToStart: false,
+      startQuestionEndsAt: null,
       accepted: [],
     });
   });

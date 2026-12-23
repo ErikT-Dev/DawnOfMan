@@ -43,7 +43,7 @@ export function WaitingRoom(props: Props): ReactElement {
           </li>
         ))}
       </ul>
-      {room.isAskingToStart ? (
+      {room.startQuestionEndsAt !== null ? (
         <StartQuestion {...props} />
       ) : (
         <p className={site["text"]}>Waiting for players to join.</p>

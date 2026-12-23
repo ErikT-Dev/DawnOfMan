@@ -12,6 +12,8 @@ export const SITE_INTENT_TYPES = [
   "log_in",
   "create_room",
   "join_room",
+  "leave_room",
+  "set_room_size",
   "answer_start",
   "log_out",
   "delete_account",

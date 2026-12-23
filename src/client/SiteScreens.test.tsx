@@ -120,7 +120,7 @@ describe("SiteScreens", () => {
   it("asks a full room to accept, shows who accepted, and sends yes on Accept", async () => {
     const view = siteViewOf("Ann", {
       players: ["Ann", "Bob"],
-      isAskingToStart: true,
+      startQuestionEndsAt: 20_000,
       accepted: ["Bob"],
     });
     const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(view));
@@ -136,7 +136,7 @@ describe("SiteScreens", () => {
   it("tells a player who accepted that the others are still to accept", async () => {
     const view = siteViewOf("Ann", {
       players: ["Ann", "Bob"],
-      isAskingToStart: true,
+      startQuestionEndsAt: 20_000,
       accepted: ["Ann"],
     });
     renderSite(new FakeSite(ANN_TOKEN, () => FakeSite.view(view)));

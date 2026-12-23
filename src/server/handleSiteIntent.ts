@@ -1,19 +1,17 @@
 import { parseSiteIntent } from "../shared/parseSiteIntent";
 import type { SiteIntent } from "../shared/SiteIntent";
 import type { SiteReply } from "../shared/SiteReply";
-import { answerStart } from "./answerStart";
 import { changeEmail } from "./changeEmail";
 import { changeIcon } from "./changeIcon";
 import { changeUsername } from "./changeUsername";
 import { confirmEmail } from "./confirmEmail";
-import { createRoom } from "./createRoom";
 import { deleteAccount } from "./deleteAccount";
 import { findLogin } from "./findLogin";
-import { joinRoom } from "./joinRoom";
+import { handleRoomIntent } from "./handleRoomIntent";
+import { isRoomIntent } from "./isRoomIntent";
 import { logIn } from "./logIn";
 import { logOut } from "./logOut";
 import { makeGuest } from "./makeGuest";
-import { passesHumanCheck } from "./passesHumanCheck";
 import { rejectedMessage } from "./rejectedMessage";
 import { requestReset } from "./requestReset";
 import { resendConfirmation } from "./resendConfirmation";
@@ -75,17 +73,12 @@ async function handleAccountIntent(
     return rejectedMessage(null, login.error);
   }
   const { account } = login.value;
+  if (isRoomIntent(intent)) {
+    return handleRoomIntent(env, account, intent);
+  }
   switch (intent.type) {
     case "open_site":
       return siteViewMessage(await siteViewOf(env.DB, account));
-    case "create_room":
-      return (await passesHumanCheck(env, intent.humanCheck))
-        ? createRoom(env.DB, account, intent)
-        : rejectedMessage(null, "human_check_failed");
-    case "join_room":
-      return joinRoom(env.DB, account, intent.code);
-    case "answer_start":
-      return answerStart(env, account, intent);
     case "resend_confirmation":
       return resendConfirmation(env, account, call.siteAddress);
     case "change_email":

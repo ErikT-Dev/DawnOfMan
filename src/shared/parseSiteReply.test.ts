@@ -15,10 +15,11 @@ const WAITING_VIEW = {
     isPublic: false,
     state: "waiting",
     players: [
-      { username: "Ann", icon: ICON, isYou: true, hasAccepted: false },
-      { username: "Bob", icon: ICON, isYou: false, hasAccepted: true },
+      { username: "Ann", icon: ICON, isYou: true, isOwner: true, hasAccepted: false },
+      { username: "Bob", icon: ICON, isYou: false, isOwner: false, hasAccepted: true },
     ],
-    isAskingToStart: true,
+    startQuestionEndsAt: 20_000,
+    serverTime: 0,
   },
 };
 

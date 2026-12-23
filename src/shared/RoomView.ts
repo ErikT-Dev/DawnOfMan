@@ -8,5 +8,6 @@ export type RoomView = {
   readonly isPublic: boolean;
   readonly state: RoomState;
   readonly players: ReadonlyArray<RoomPlayerView>;
-  readonly isAskingToStart: boolean;
+  readonly startQuestionEndsAt: number | null;
+  readonly serverTime: number;
 };

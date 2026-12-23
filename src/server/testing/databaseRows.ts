@@ -8,6 +8,9 @@ const TABLE_QUERIES = [
   "SELECT * FROM sent_emails ORDER BY id",
   "SELECT * FROM email_links ORDER BY token_hash",
   "SELECT * FROM profile_changes ORDER BY account_id, id",
+  "SELECT * FROM rejoin_waits ORDER BY room_id, account_id",
+  "SELECT * FROM unfinished_matches ORDER BY account_id, room_id",
+  "SELECT * FROM replays ORDER BY code, ended_at, room_id",
 ];
 
 export async function databaseRows(): Promise<ReadonlyArray<unknown>> {

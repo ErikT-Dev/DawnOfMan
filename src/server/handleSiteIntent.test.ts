@@ -87,7 +87,7 @@ describe("joining a room", () => {
       code,
       state: "waiting",
       players: ["Host", "Guest"],
-      isAskingToStart: false,
+      startQuestionEndsAt: null,
     });
   });
 
@@ -119,7 +119,10 @@ describe("the question to accept the start", () => {
 
     const { reply } = await sendAs(first, "open_site");
 
-    expect(roomOfReply(reply)).toMatchObject({ isAskingToStart: true, accepted: [] });
+    const { accepted, startQuestionEndsAt, serverTime } = roomOfReply(reply);
+    expect(accepted).toEqual([]);
+    expect((startQuestionEndsAt ?? 0) - serverTime).toBeGreaterThan(0);
+    expect((startQuestionEndsAt ?? 0) - serverTime).toBeLessThanOrEqual(20_000);
   });
 
   it("shows who has accepted and starts the match when all have", async () => {
@@ -130,7 +133,7 @@ describe("the question to accept the start", () => {
 
     expect(roomOfReply(afterFirst.reply)).toMatchObject({ state: "waiting", accepted: ["Yes1"] });
     const started = roomOfReply(afterSecond.reply);
-    expect(started).toMatchObject({ code, state: "running", isAskingToStart: false });
+    expect(started).toMatchObject({ code, state: "running", startQuestionEndsAt: null });
     expect([...started.players].sort()).toEqual(["Yes1", "Yes2"]);
   });
 
@@ -188,16 +191,6 @@ describe("the question to accept the start", () => {
     const { reply } = await sendAs(outsider, "answer_start", { answer: "yes" });
 
     expect(reply).toEqual(rejectedReply("no_question_open"));
-    expect(await databaseRows()).toEqual(before);
-  });
-
-  it("refuses a no until declining is built", async () => {
-    const [, first] = await fullRoom("No1", "No2");
-    const before = await databaseRows();
-
-    const { reply } = await sendAs(first, "answer_start", { answer: "no" });
-
-    expect(reply).toEqual(rejectedReply("unknown_action"));
     expect(await databaseRows()).toEqual(before);
   });
 
