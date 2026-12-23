@@ -328,6 +328,7 @@ for a fixer to confirm, and to fix if a live room could reach it (a long outage 
 |---|---|---|---|---|
 | Starter | 10 | 250,595 | 61 | done |
 | Builder 1 | 18 | 263,817 | 39 | done |
+| Builder 2.1 | 17 | 239,737 | 34 | done |
 
 ## Report
 
