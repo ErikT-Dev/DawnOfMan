@@ -38,7 +38,7 @@ async function startFresh(): Promise<TestHarness> {
   const tables = await siteTableNames(server);
   await queryRowsTogether(
     server,
-    tables.map((table) => `DELETE FROM ${table}`),
+    tables.map((table) => ({ query: `DELETE FROM ${table}`, values: [] })),
   );
   takeEmails();
   return server;

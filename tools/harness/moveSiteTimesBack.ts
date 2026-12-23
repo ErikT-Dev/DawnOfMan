@@ -1,14 +1,16 @@
 import type { TestHarness } from "wrangler";
-import { queryRows } from "./queryRows.ts";
+import { queryRowsTogether } from "./queryRowsTogether.ts";
 import { siteTimeColumns } from "./siteTimeColumns.ts";
 
 const MS_PER_SECOND = 1000;
 
 export async function moveSiteTimesBack(server: TestHarness, seconds: number): Promise<void> {
-  for (const { table, columns } of await siteTimeColumns(server)) {
-    if (columns.length > 0) {
-      const changes = columns.map((column) => `${column} = ${column} - ?1`).join(", ");
-      await queryRows(server, `UPDATE ${table} SET ${changes}`, seconds * MS_PER_SECOND);
-    }
-  }
+  const timedTables = (await siteTimeColumns(server)).filter(({ columns }) => columns.length > 0);
+  await queryRowsTogether(
+    server,
+    timedTables.map(({ table, columns }) => ({
+      query: `UPDATE ${table} SET ${columns.map((column) => `${column} = ${column} - ?1`).join(", ")}`,
+      values: [seconds * MS_PER_SECOND],
+    })),
+  );
 }

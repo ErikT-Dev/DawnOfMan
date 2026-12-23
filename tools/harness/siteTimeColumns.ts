@@ -1,5 +1,6 @@
 import * as v from "valibot";
 import type { TestHarness } from "wrangler";
+import { oncePerServer } from "./oncePerServer.ts";
 import { queryRows } from "./queryRows.ts";
 import { siteTableNames } from "./siteTableNames.ts";
 
@@ -10,7 +11,7 @@ type TimeColumns = {
   readonly columns: ReadonlyArray<string>;
 };
 
-export async function siteTimeColumns(server: TestHarness): Promise<ReadonlyArray<TimeColumns>> {
+async function readTimeColumns(server: TestHarness): Promise<ReadonlyArray<TimeColumns>> {
   const tables = await siteTableNames(server);
   return Promise.all(
     tables.map(async (table) => {
@@ -21,4 +22,10 @@ export async function siteTimeColumns(server: TestHarness): Promise<ReadonlyArra
       return { table, columns };
     }),
   );
+}
+
+const timeColumnsOnce = oncePerServer(readTimeColumns);
+
+export async function siteTimeColumns(server: TestHarness): Promise<ReadonlyArray<TimeColumns>> {
+  return timeColumnsOnce(server);
 }
