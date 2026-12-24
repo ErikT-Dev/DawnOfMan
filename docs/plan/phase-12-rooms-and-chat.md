@@ -796,9 +796,35 @@ in each attempt, on a different test (45 of 46 passed both times). For a fixer:
 - F4: `e2e/discoveryCards.spec.ts:28`, attempt 1: `useAnAbility` returned null. It starts up to 15 matches
   until the card row holds Wide Diet or Insect Eating; by estimate no match of 15 does in about 1 run in 100
   at each size. It passed on the rerun. The test is older than this phase.
+  - fixed (2026-12-24): the test now starts one match and reads its full state, as the rematch test does. A bot
+    plays out ways on from there, by the rules engine, until a player can take, discover and use one of the
+    two cards; only that way is then played over the players' connections (`e2e/playUntil.ts`,
+    `e2e/planUntil.ts`). The screen steps and checks are the same. In 1,200 simulated matches a way was found
+    every time (at most 593 actions, 3 tries). The estimate was right: 15 matches without a card, 0.9% at each size.
 - F5: `e2e/accountSettings.spec.ts:229`, attempt 2, line 247: the match tab had not connected again within
   the 5 seconds of `expect.poll` after the second tab opened the room (expected 2 connections, got 1). Those
   lines are new this phase. Cause not looked into.
+  - fixed (2026-12-24): the test asked for more than the product promises (RM3.1 names no time). The tab did
+    connect again, 5.7 s after the second tab's connection. About 3 s are fixed: Chromium reports a closed
+    connection 2.0 s after the room closes it (it waits for the server to end the TCP connection, which the
+    local server does not do), and the first retry comes 1 s later. The rest is the tab drawing the map for
+    the first time at 2560x1440 on GitHub: the trace shows the page standing still for most of those seconds.
+    With the page kept busy for 4.5 s the old test fails with the same error here and the new one passes.
+    The two login tests and `fullRoom.spec.ts` now wait for the tab's own connection to close or open
+    (`e2e/nextRoomSocket.ts`), and check the notice and the number of connections as before.
+  - Not measured: whether Cloudflare's live servers end the TCP connection at once. If not, an old tab shows
+    "opened somewhere else" about 2 s late there too; nothing in the spec forbids it.
+- The same two weaknesses elsewhere, found in a search of `e2e/` and fixed:
+  - `discoveryCards.spec.ts`, mastering a tech: four turns without a master card, about 0.7% at each size.
+  - `eventSpots.spec.ts`: eight matches without a unit on an event hex, about 0.02% at each size.
+  - `scoutAndMove.ts` (`firstPath`, `fullRoom`): it tried only the first unit, which can move nowhere in 0.13%
+    of scouts; it now goes on to the next unit (no unit could move in 0 of 80,000).
+  - `nextBotStep.ts` (`rematch`): the bot could run out of tries; it now ends the turn after 20 refusals.
+  Named, not changed: `endTurnsUntilHealthIs0.ts` has a fixed number of rounds, set by the rules and not by
+  luck; `unitActions.spec.ts` has a branch for every map.
+  Local runs at 2560x1440, no stalled connection (F1) in any: the two login tests 20 of 20, and 10 of 10
+  with all processor cores busy (the old ones passed that too); discovery cards 22 of 22; event spots 10 of
+  10, after 1 of 5 failed on a wait missing in the new helper (added); full room 7 of 7; first path 2 of 2; rematch 1 of 1.
 
 #### Review (a6028ba): ready after fixes, no blocker
 
