@@ -2,9 +2,11 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { sampleView } from "../hosts/testing/sampleView";
 import { LEFT_ROOM_CODE } from "../shared/LEFT_ROOM_CODE";
+import { OPENED_ELSEWHERE_CODE } from "../shared/OPENED_ELSEWHERE_CODE";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { RoomViewMessage } from "../shared/RoomViewMessage";
 import { START_NOT_ACCEPTED_CODE } from "../shared/START_NOT_ACCEPTED_CODE";
+import { TOO_MANY_REJECTIONS_CODE } from "../shared/TOO_MANY_REJECTIONS_CODE";
 import { replaceAddressHash } from "./replaceAddressHash";
 import { SiteScreens } from "./SiteScreens";
 import { SiteStore } from "./SiteStore";
@@ -177,5 +179,60 @@ describe("SiteScreens in a waiting room", () => {
     expect(screen.getByRole("definition").textContent).toBe("GHJKMN");
     expect(rooms.openedRoomCodes).toEqual(["ABCDEF", "GHJKMN"]);
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it.each([
+    {
+      code: OPENED_ELSEWHERE_CODE,
+      heading: "This room was opened somewhere else.",
+      button: "Take it back",
+    },
+    {
+      code: TOO_MANY_REJECTIONS_CODE,
+      heading: "The connection to the room was closed.",
+      button: "Connect again",
+    },
+  ])("waits for the player to go on after it closes with $code", async (closing) => {
+    const { site, rooms } = await openRoom();
+    await closeWith(rooms, closing.code);
+    expect(screen.getByRole("heading", { name: closing.heading })).toBeDefined();
+    expect(screen.queryByRole("heading", { name: "Waiting room" })).toBeNull();
+    expect(rooms.room.retries).toEqual([]);
+    expect(rooms.room.opened).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: closing.button }));
+    await act(async () => Promise.resolve());
+    expect(screen.getByRole("heading", { name: "Waiting room" })).toBeDefined();
+    expect(rooms.room.opened).toHaveLength(2);
+    expect(site.intentTypes()).toEqual(["open_site", "open_site"]);
+  });
+
+  it("sends none of the unanswered moves again when a match is taken back", async () => {
+    const { rooms } = await openRoom(FULL);
+    sendRoom(rooms, { ...FULL, state: "running", startQuestionEndsAt: null });
+    act(() => {
+      rooms.room.deliver({
+        type: "view",
+        protocolVersion: PROTOCOL_VERSION,
+        serverTime: 0,
+        view: sampleView(1),
+      });
+    });
+    fireEvent.click(await screen.findByRole("button", { name: "End turn" }));
+    await closeWith(rooms, TOO_MANY_REJECTIONS_CODE);
+    fireEvent.click(screen.getByRole("button", { name: "Connect again" }));
+    act(() => {
+      rooms.room.open();
+    });
+    expect(rooms.room.latest().sent).toEqual([]);
+  });
+
+  it("shows the lobby when the player has left the room in the other tab", async () => {
+    const { site, rooms } = await openRoom();
+    await closeWith(rooms, OPENED_ELSEWHERE_CODE);
+    site.answerWith(() => LOBBY);
+    fireEvent.click(screen.getByRole("button", { name: "Take it back" }));
+    await act(async () => Promise.resolve());
+    expect(screen.getByRole("heading", { name: "Lobby" })).toBeDefined();
   });
 });

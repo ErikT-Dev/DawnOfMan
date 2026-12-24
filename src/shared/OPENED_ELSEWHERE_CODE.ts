@@ -1,0 +1,1 @@
+export const OPENED_ELSEWHERE_CODE = 4004;

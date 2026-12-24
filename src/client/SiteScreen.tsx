@@ -4,6 +4,7 @@ import { Lobby } from "./Lobby";
 import { GameScreen } from "./GameScreen";
 import type { GameScreenParts } from "./GameScreenParts";
 import type { GameStore } from "./GameStore";
+import { PausedRoom } from "./PausedRoom";
 import { RoomConnectionNotice } from "./RoomConnectionNotice";
 import type { SiteStore } from "./SiteStore";
 import type { SiteStoreState } from "./SiteStoreState";
@@ -20,9 +21,13 @@ type Props = {
 
 export function SiteScreen(props: Props): ReactElement {
   const { store, state, gameStore, gameParts, onReload } = props;
-  const { view, suggestedUsername, playersOnline, publicRooms, isOpening, isSending } = state;
+  const { view, suggestedUsername, playersOnline, publicRooms, roomPause, isOpening, isSending } =
+    state;
   if (isOpening) {
     return <p className={styles["opening"]}>Opening Dawn of Man.</p>;
+  }
+  if (roomPause !== null) {
+    return <PausedRoom pause={roomPause} onReopen={() => void store.reopenRoom()} />;
   }
   if (view?.room?.state === "running") {
     return (

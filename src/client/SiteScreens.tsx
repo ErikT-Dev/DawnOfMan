@@ -29,10 +29,11 @@ export function SiteScreens({ store, gameParts, humanCheck, onReload }: Props): 
     store.clearRejection();
   }, [store, hash]);
   const { view, token } = state;
-  const gameStore = useOpenGameStore(gameParts.openGameHost, view?.room, token, store);
+  const openRoom = state.roomPause === null ? view?.room : null;
+  const gameStore = useOpenGameStore(gameParts.openGameHost, openRoom, token, store);
   const page = state.isOpening ? null : accountPageOf(hash);
   const notice = page === null ? siteNoticeText(state) : null;
-  const isInMatch = view?.room?.state === "running";
+  const isInMatch = openRoom?.state === "running";
   const isScreenShown = page === null || isInMatch;
   return (
     <div className={isInMatch ? styles["match"] : styles["site"]}>

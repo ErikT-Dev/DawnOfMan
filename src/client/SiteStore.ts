@@ -1,6 +1,7 @@
 import type { SitePost } from "../hosts/SitePost";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { RoomLoss } from "../shared/RoomLoss";
+import type { RoomPause } from "../shared/RoomPause";
 import type { RoomSize } from "../shared/RoomSize";
 import type { RoomView } from "../shared/RoomView";
 import type { SessionToken } from "../shared/SessionToken";
@@ -45,6 +46,7 @@ export class SiteStore {
       isSending: false,
       rejection: null,
       roomLoss: null,
+      roomPause: null,
       failure: null,
     };
   }
@@ -90,6 +92,18 @@ export class SiteStore {
 
   readonly loseRoomConnection = (): void => {
     this.roomFromConnection = null;
+  };
+
+  readonly pauseRoom = (code: string, roomPause: RoomPause): void => {
+    if (this.state.view?.room?.code === code) {
+      this.roomFromConnection = null;
+      this.update({ roomPause });
+    }
+  };
+
+  readonly reopenRoom = async (): Promise<void> => {
+    this.update({ roomPause: null });
+    await this.openSite({ isUnreachableShown: false });
   };
 
   readonly leaveRoom = async (code: string, loss: RoomLoss): Promise<void> => {
@@ -259,14 +273,20 @@ export class SiteStore {
   private answeredView(view: SiteView): Partial<SiteStoreState> {
     const followed = this.roomFromConnection;
     const room = followed !== null && followed.code === view.room?.code ? followed : view.room;
-    return { view: { ...view, room }, failure: null, ...(room === null ? {} : { roomLoss: null }) };
+    const isSameRoom = room !== null && room.code === this.state.view?.room?.code;
+    return {
+      view: { ...view, room },
+      failure: null,
+      ...(room === null ? {} : { roomLoss: null }),
+      ...(isSameRoom ? {} : { roomPause: null }),
+    };
   }
 
   private forgetLogin(): void {
     if (this.tokens.read() === this.state.token) {
       this.tokens.forget();
     }
-    this.update({ token: null, view: null, suggestedUsername: null });
+    this.update({ token: null, view: null, suggestedUsername: null, roomPause: null });
   }
 
   private followListsAsCurrentPlayer(): void {

@@ -13,6 +13,8 @@ function tellStatus(watch: RoomWatch, status: ConnectionStatus, room: FollowedRo
     void watch.endLogin(room.token);
   } else if (status === "left_room" || status === "start_not_accepted") {
     void watch.leaveRoom(room.code, status);
+  } else if (status === "opened_elsewhere" || status === "too_many_rejections") {
+    watch.pauseRoom(room.code, status);
   } else if (status !== "connected") {
     watch.loseRoomConnection();
   }

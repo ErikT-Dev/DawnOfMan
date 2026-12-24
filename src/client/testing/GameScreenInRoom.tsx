@@ -15,6 +15,7 @@ const IDLE_WATCH: RoomWatch = {
   checkLogin: vi.fn(),
   followRoom: vi.fn(),
   loseRoomConnection: vi.fn(),
+  pauseRoom: vi.fn(),
   leaveRoom: vi.fn(),
 };
 

@@ -1,0 +1,1 @@
+export const TOO_MANY_REJECTIONS_CODE = 4005;
