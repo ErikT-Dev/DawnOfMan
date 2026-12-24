@@ -1,0 +1,35 @@
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { requestTestRoom } from "../hosts/requestTestRoom";
+import { browserSessionTokenStore } from "./browserSessionTokenStore";
+import { LargeScreenPage } from "./LargeScreenPage";
+import { TestRoomPanel } from "./TestRoomPanel";
+import "./loadSiteStyles";
+
+function mountTestRoomPage(): void {
+  const rootElement = document.getElementById("root");
+  if (rootElement === null) {
+    throw new Error("The page has no #root element to mount the test room page in.");
+  }
+  const tokens = browserSessionTokenStore(window.localStorage);
+  createRoot(rootElement).render(
+    <StrictMode>
+      <LargeScreenPage>
+        <TestRoomPanel
+          isLoggedIn={tokens.read() !== null}
+          onRequest={async (secret, size) => {
+            const token = tokens.read();
+            return token === null
+              ? "not_logged_in"
+              : requestTestRoom(async (url, init) => fetch(url, init), { secret, token, size });
+          }}
+          onCreated={() => {
+            window.location.assign("/");
+          }}
+        />
+      </LargeScreenPage>
+    </StrictMode>,
+  );
+}
+
+mountTestRoomPage();

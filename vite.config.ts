@@ -8,6 +8,6 @@ export default defineConfig({
     outDir: "dist/client",
     emptyOutDir: true,
     manifest: true,
-    rolldownOptions: { input: ["index.html", "privacy/index.html"] },
+    rolldownOptions: { input: ["index.html", "privacy/index.html", "test-room/index.html"] },
   },
 });

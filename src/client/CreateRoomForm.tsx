@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from "react";
-import { ROOM_SIZES } from "../shared/ROOM_SIZES";
 import type { RoomSize } from "../shared/RoomSize";
+import { RoomSizeField } from "./RoomSizeField";
 import site from "./site.module.css";
 
 type Props = {
@@ -8,14 +8,8 @@ type Props = {
   readonly onCreateRoom: (size: RoomSize) => void;
 };
 
-const FIRST_ROOM_SIZE: RoomSize = 2;
-
-function roomSizeOf(value: string): RoomSize {
-  return ROOM_SIZES.find((size) => String(size) === value) ?? FIRST_ROOM_SIZE;
-}
-
 export function CreateRoomForm({ isSending, onCreateRoom }: Props): ReactElement {
-  const [size, setSize] = useState<RoomSize>(FIRST_ROOM_SIZE);
+  const [size, setSize] = useState<RoomSize>(2);
   return (
     <form
       className={site["card"]}
@@ -29,22 +23,7 @@ export function CreateRoomForm({ isSending, onCreateRoom }: Props): ReactElement
         Create a room
       </h3>
       <p className={site["muted"]}>A private room, joined with its code.</p>
-      <label className={site["field"]}>
-        <span className={site["label"]}>Players</span>
-        <select
-          className={site["input"]}
-          value={size}
-          onChange={(event) => {
-            setSize(roomSizeOf(event.target.value));
-          }}
-        >
-          {ROOM_SIZES.map((roomSize) => (
-            <option key={roomSize} value={roomSize}>
-              {roomSize} players
-            </option>
-          ))}
-        </select>
-      </label>
+      <RoomSizeField size={size} onChange={setSize} />
       <button type="submit" className={site["primaryButton"]} disabled={isSending}>
         Create room
       </button>

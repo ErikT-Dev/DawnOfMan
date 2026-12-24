@@ -1,8 +1,7 @@
 import type { RoomLoss } from "../shared/RoomLoss";
 import { REASON_TEXTS } from "./REASON_TEXTS";
 import type { SiteStoreState } from "./SiteStoreState";
-
-const UNREACHABLE_TEXT = "The site could not be reached. Check your connection and try again.";
+import { UNREACHABLE_TEXT } from "./UNREACHABLE_TEXT";
 
 const ROOM_LOSS_TEXTS: Readonly<Record<RoomLoss, string>> = {
   left_room: "You are no longer in the room.",
