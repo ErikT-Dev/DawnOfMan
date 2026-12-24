@@ -5560,6 +5560,24 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
         finding faults; only the match record of phase 14 leaves it out.
       - **The bots** are called "Bot 1" to "Bot 3", with a random icon, and have no account.
       - All easy to undo.
+  27. **The lobby and the waiting room on the screens (item 7.1, D12).**
+      - **The lobby** fills the height of the window: creating and joining a room on the left, the public
+        rooms beside them, the players online on the right. Both lists scroll inside their own panel, so
+        the page itself does not grow with them. Option: everything below each other, as before.
+      - **A new room is private** unless the player chooses public, as every room was until now. Option:
+        public first, which fills the list sooner but opens a room meant for friends.
+      - **The waiting room** shows the owner's mark, the free places and who has not answered yet. Only the
+        owner sees the size, as three buttons; a size smaller than the number of players cannot be
+        pressed. Option: a drop-down list, which on Windows changes the size with every arrow key.
+      - **A player who accepted** still sees "Decline" (14). "Leave room" stays there during the question
+        too: leaving has no 2-minute wait (RM1.10), and the text beside the question says what declining
+        costs.
+      - **A player who is out of the room** sees at the top of the lobby why, the room's code and when they
+        can join again: at once, or after 2 minutes. This now also shows after declining. A player who
+        pressed "Leave room" sees no notice. Option: a clock counting the 2 minutes down.
+      - **Notices** of the site stand above the screen instead of below it, where a full-height lobby
+        would hide them.
+      - All easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
   `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
   `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.

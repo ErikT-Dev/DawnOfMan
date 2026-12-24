@@ -180,6 +180,10 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   people who run the site.
 - Item 6 (protected, WF-04): the site driver in `tools/harness/` creates test rooms with and without the
   site's secret. Shows up in the harness report.
+- Q148.27: the look of the lobby and the waiting room. A new room is private unless the player chooses
+  public; only the owner sees the size buttons; a player who is out of a waiting room, also after
+  declining, reads why and when they can join again. Options in Q148. Shows up in the lobby and the
+  waiting room.
 - Q148.9 (WF-05): one chat scenario broke the limit of 1 message every 2 seconds and now waits.
 
 ## Waiting for the owner
@@ -569,12 +573,29 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
   - 14: `rooms.is_test` marks the row for the daily counts and the match record; `createTestRoom.ts`
     checks no daily limit. The third scenario only lacks `starts_today`, `actions_today` and
     `matches_started` in the driver.
-- [ ] **7.1 The lobby and the waiting room** (large). UI3.1, RM1.3 to RM1.11, D12, Q104. In the game's
+- [x] **7.1 The lobby and the waiting room** (large). UI3.1, RM1.3 to RM1.11, D12, Q104. In the game's
   look: public or private when creating, the public rooms with players, icons and free places, the
   owner's mark and size control, leaving, the start question with its seconds counting down from the
   server's time, accept and decline, who has accepted, and a notice for a player who was removed that
   says why and when they can join again. Everything by keyboard, at every size (FE-05, FE-06), with
   many rooms in the list.
+  Done (2026-12-24). The full check passed in 3.2 minutes.
+  Looked at in a browser at all three sizes: 40 public rooms and none, a waiting room of 2 and of 4 places,
+  the start question before and after accepting, and the lobby after declining.
+  For later items:
+  - `RoomSteps.ts` sends accepting, declining, leaving and the size; `SiteStoreState.roomFarewell` (it was
+    `roomLoss`) holds the code and the reason for the notice; `roomClockOffsetMs` turns a time of the
+    `RoomView` into the browser's, for the rematch question too.
+  - 7.2: `WaitingRoom.tsx` is one panel inside the row `.waitingRoom`; the chat goes beside it as a second
+    child, as the players online stand beside the lobby. The row is as wide as `.site` (880 px) and needs
+    a width of its own then (`.lobby` has one), at 1280 px with the panel narrower than now.
+  - 7.3: `StartQuestionTimeLeft.tsx` counts any question's seconds down; `.question` in
+    `WaitingRoom.module.css` is its frame.
+  - 7.4: `e2e/createRoom.ts` takes `{ isPublic, size }`. `publicRooms.spec.ts` joins a public room from the
+    list and `waitingRoom.spec.ts` changes the size, accepts, declines and leaves, so those need no new
+    test.
+  - 13: the space below "Join a room" in the lobby is free for the saved games.
+  - Finisher: the screenshots of the lobby and the waiting room are not retaken here.
 - [ ] **7.2 The chat on the screens** (large). RM5.3, RM5.5, RM5.6, UI2.10, UI2.1. One chat component for
   the waiting room and the game screen, where it opens from a button with the unread count; it also
   shows after the match. Mute and unmute per player, no sound, the refusals with the time left. The
