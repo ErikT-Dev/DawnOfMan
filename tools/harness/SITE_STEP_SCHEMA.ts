@@ -68,7 +68,7 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
     public: v.optional(v.boolean(), false),
     size: v.picklist(ROOM_SIZES),
   }),
-  v.strictObject({ ...AS, action: v.picklist(["join_room", "leave_room"]), code: v.string() }),
+  v.strictObject({ ...AS, action: v.picklist(["join_room", "leave_room", "continue_game"]), code: v.string() }),
   v.strictObject({
     ...AS,
     action: v.literal("set_room_size"),

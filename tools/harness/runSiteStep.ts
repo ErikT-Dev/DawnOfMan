@@ -32,6 +32,10 @@ type PlayerStep = Exclude<
 
 type OpenSiteStep = Extract<PlayerStep, { readonly action: "open_site" }>;
 
+const CODE_ACTIONS = ["join_room", "leave_room", "continue_game"] as const;
+
+type CodeStep = Extract<PlayerStep, { readonly action: (typeof CODE_ACTIONS)[number] }>;
+
 const FIRST_TAB = 1;
 
 const CLEANUP_RESULT_SCHEMA = v.object({ outcome: v.string() });
@@ -42,6 +46,10 @@ function isAccountStep(step: AccountStep | RoomRequestStep | PlayerStep): step i
 
 function isRoomRequestStep(step: RoomRequestStep | PlayerStep): step is RoomRequestStep {
   return ROOM_REQUEST_ACTIONS.some((action) => action === step.action);
+}
+
+function isCodeStep(step: PlayerStep): step is CodeStep {
+  return CODE_ACTIONS.some((action) => action === step.action);
 }
 
 async function openSite(
@@ -71,7 +79,18 @@ async function leavePlace(context: SiteContext, reply: SiteReply): Promise<strin
   return describeSiteReply(reply);
 }
 
+async function runCodeStep(
+  context: SiteContext,
+  { as: name, action, code }: CodeStep,
+): Promise<string> {
+  const reply = await postAs(context, name, action, { code });
+  return action === "leave_room" ? leavePlace(context, reply) : enterRoom(context, name, reply);
+}
+
 async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<string | null> {
+  if (isCodeStep(step)) {
+    return runCodeStep(context, step);
+  }
   switch (step.action) {
     case "open_site":
       return openSite(context, step);
@@ -93,17 +112,6 @@ async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<st
       });
       return reply === null ? "address_not_found" : enterRoom(context, step.as, reply);
     }
-    case "join_room":
-      return enterRoom(
-        context,
-        step.as,
-        await postAs(context, step.as, "join_room", { code: step.code }),
-      );
-    case "leave_room":
-      return leavePlace(
-        context,
-        await postAs(context, step.as, "leave_room", { code: step.code }),
-      );
     case "set_room_size":
       return describeSiteReply(
         await postAs(context, step.as, "set_room_size", { code: step.code, size: step.size }),

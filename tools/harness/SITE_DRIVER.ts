@@ -25,6 +25,7 @@ export const SITE_DRIVER: ScenarioDriver = {
     "leave_room",
     "set_room_size",
     "answer_start",
+    "continue_game",
     "send_chat",
     "mute",
     "unmute",

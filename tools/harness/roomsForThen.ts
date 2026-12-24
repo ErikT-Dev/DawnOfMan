@@ -7,6 +7,7 @@ import { playersInMatchOf } from "./playersInMatchOf.ts";
 import { readRoomRows } from "./readRoomRows.ts";
 import { readSavedMatch } from "./readSavedMatch.ts";
 import type { ROOM_ROW_SCHEMA } from "./ROOM_ROW_SCHEMA.ts";
+import { timeBanksForThen } from "./timeBanksForThen.ts";
 import { turnClockForThen } from "./turnClockForThen.ts";
 import type { SiteBindings } from "./SiteBindings.ts";
 import type { SiteContext } from "./SiteContext.ts";
@@ -59,17 +60,22 @@ async function matchForThen(
   const { away, clock, ...stateFields } = expected;
   const { game } = await readSavedMatch(server, room.id);
   const now = Date.now();
+  const realMs = now - startedAt;
+  const shown = Object.fromEntries(
+    Object.entries(stateFields).map(([field, value]) => [
+      field,
+      matchValueForThen(game, now, field, value),
+    ]),
+  );
   return {
     ...(away === undefined ? {} : { away: await awayPlayersOf(server, room, listed) }),
     ...(clock === undefined
       ? {}
-      : { clock: turnClockForThen(game, clock, { now, realMs: now - startedAt }) }),
-    ...Object.fromEntries(
-      Object.entries(stateFields).map(([field, value]) => [
-        field,
-        matchValueForThen(game, now, field, value),
-      ]),
-    ),
+      : { clock: turnClockForThen(game, clock, { now, realMs }) }),
+    ...shown,
+    ...("tribes" in shown
+      ? { tribes: timeBanksForThen(shown["tribes"], stateFields["tribes"], realMs) }
+      : {}),
   };
 }
 

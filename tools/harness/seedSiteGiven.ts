@@ -118,6 +118,7 @@ async function seedRoomOnSite(context: SiteContext, room: GivenRoom): Promise<vo
   switch (room.state) {
     case "saved":
       await startGivenMatch(context, room);
+      await seedChat(context.server, room.code, room.chat);
       return closeGivenMatch(context.server, room.code);
     case "waiting":
       return seedWaitingRoom(context, room);
@@ -146,7 +147,9 @@ async function checkSavedGames(
 async function seedRoom(context: SiteContext, room: GivenRoom): Promise<void> {
   await createGivenRoom(context, room);
   await seedRoomOnSite(context, room);
-  await seedChat(context.server, room.code, room.chat);
+  if (!isSaved(room)) {
+    await seedChat(context.server, room.code, room.chat);
+  }
 }
 
 export async function seedSiteGiven(
