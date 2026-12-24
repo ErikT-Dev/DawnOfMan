@@ -24,6 +24,8 @@ and the people who run it can switch it into maintenance.
 4. The screens, designed by Claude as they are built (D12) in the game's look of 08: the match
    record on the end-of-match screen, match histories and records, the daily-limit messages, and
    the maintenance message.
+5. A small pause per connection between accepted mutes and between rematch questions, which have no limit,
+   and each mute reads the whole chat again (CF-01, DO-03; review finding R6 of 12).
 
 ## Required scenarios
 

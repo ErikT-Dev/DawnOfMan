@@ -69,6 +69,14 @@ match. With the site's secret, create a test room and play against bots.
 
 - A match cannot be closed and continued, and nobody can leave a running match (13).
 - The end-of-match screen has no match record yet (14).
+- A match that everyone has left goes on until 13 closes it after 5 minutes. Each costs about 1,440 GB-s and
+  3,500 database rows a day (estimates), so about 9 of them use up the site's daily duration (R5).
+- Accepted mutes and rematch questions have no limit, and each mute reads the whole chat again (R6, 14).
+- A room closed because its save is outdated is never emptied, its replay records included (R7, 13).
+- When the players' seats cannot be written after a match was made, the players see the old screen while the
+  clock runs, until one of them reloads or connects again (R8, Q148.15).
+- A tab that was offline when its room moved to another tab takes the room back when it reconnects
+  (R9, Q148.21). No data is at risk.
 
 ## Exit criteria
 
@@ -82,7 +90,10 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Q148.4 (**hard to undo**): a change to the live database adds columns and tables for rooms, the
   2-minute waits, unfinished matches and replays. Rooms that are still waiting for players when it
   runs are closed; running matches go on. Option: keep waiting rooms and clean them up daily. Shows
-  up as a player in such a room finding themselves in the lobby.
+  up as a player in such a room finding themselves in the lobby. **Going back to the previous version
+  needs two more commands** ("Going back" below): without them, players in the room of an ended match
+  get an error on every visit. They close every waiting room and every room of an ended match, with
+  its chat; running matches go on.
 - Q148.1 (protected, WF-04; TE-04: moves requirements to later phases): `harness/required.yaml` gives
   five scenarios phase 13 and one phase 14, because they need saved games, leaving a match or the
   daily counts. Option: build those now. Shows up in the harness report.
@@ -113,7 +124,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   waiting room.
 - Q148.15: the database marks a room as running before the room makes its match, so nobody can leave in
   between. Option: the other way round, as before. Shows up nowhere unless a start fails halfway; then
-  the next player to connect finishes it.
+  the next player to connect finishes it. Until someone connects or reloads, the players see the old
+  screen while the first turn's clock already runs (R8).
 - Item 1.1 (protected, WF-04): the site driver in `tools/harness/` leaves rooms, changes their size,
   puts saved games into the database and checks that a refused step leaves the three new tables alone;
   `createHarnessSetup.ts` names the server test that measures `d1-rows-written-per-match-start`.
@@ -155,8 +167,9 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   with their chat, and reads the chat back for `then`; `HARNESS.md` says who is in such a room. Shows up in
   the harness report.
 - Q148.23: a match's replay record is made when the match ends; a deleted room keeps only these records,
-  and the export by room code gives the match that ended last with that code. Options in Q148. Shows up
-  only in the export for the people who run the site.
+  and the export by room code gives the match that ended last with that code. A room closed because an
+  update changed the saved format keeps everything, its replay records included, until a later phase
+  settles it (R7). Options in Q148. Shows up only in the export for the people who run the site.
 - Item 5 (protected, WF-04; WF-05): the site driver in `tools/harness/` exports replay records with the
   site's secret, reads their log for `then`, and lets time pass in deleted rooms that still hold one;
   `HARNESS.md` says what `log` means there. Shows up in the harness report.
@@ -205,7 +218,35 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   because two at a time overloaded GitHub's computers and made tests fail at random. Options: two at a
   time with longer time limits (rejected, WF-06). Shows up only in GitHub's check, which takes as long as
   before.
+- Q148.31 (WF-05): when the database cannot be reached, a player who asks for or answers a rematch is
+  told "The server could not save that. Try again."; `HARNESS.md` names the new reason `not_saved`.
+  Option: leave the buttons blocked until the page is reloaded. Shows up on the end-of-match screen.
+- Q148.32 (spec RM5.4; WF-05; protected, WF-04): invisible characters that turn the direction of text
+  around become spaces in a chat message; a new scenario checks it and `harness/required.yaml` names it.
+  Option: let them through. Shows up in the chat.
 - Q148.9 (WF-05): one chat scenario broke the limit of 1 message every 2 seconds and now waits.
+
+### Going back
+
+Only for when the new version must be taken off the live site after the deploy (D1-03). Step 2 was
+tried on a local database with this phase's migration and the previous version's code (2026-12-24, R1);
+step 1 cannot be tried before the deploy.
+
+1. `npx wrangler rollback`. It is not refused: this phase changes no Durable Object class.
+2. At once after it, since until then a player in the room of an ended match gets an error:
+
+   ```bash
+   npx wrangler d1 execute dawn-of-man --remote --command "UPDATE accounts SET room_id = NULL WHERE room_id IS NOT NULL AND room_id NOT IN (SELECT id FROM rooms WHERE state = 'running' AND accepted = '[]'); DELETE FROM rooms WHERE state <> 'running' OR accepted <> '[]';"
+   ```
+
+   It closes the waiting rooms, the rooms of ended matches and a room whose start stopped halfway. Their
+   players find themselves in the lobby and can create and join rooms. Running matches go on, but bots in
+   test rooms no longer play.
+
+3. The new tables and columns stay; the previous version ignores them. The next deploy of the new version
+   needs a new migration that repeats three steps of `0009`: close the waiting rooms, and empty
+   `unfinished_matches` and fill it from the running rooms. The previous version does not keep that table
+   up to date, and players would be refused for matches that have ended.
 
 ## Waiting for the owner
 
@@ -759,16 +800,29 @@ To fix in this phase:
   accepts; say it in the Q148.4 line; write down the recipe for going back:
   `UPDATE accounts SET room_id = NULL WHERE room_id IS NOT NULL AND room_id NOT IN (SELECT id FROM rooms
   WHERE state = 'running'); DELETE FROM rooms WHERE state = 'ended';`
+  Fixed: players are freed before the room is deleted; `waitingRooms.test.ts` "closes the room and leaves no
+  player pointing at it" failed before. The recipe above was wrong in two cases, tried with the code of
+  master on a database with `0009`: a waiting room stayed open with players who are no longer in it, so a
+  stranger could join it and wait for ever, and a start that stopped halfway still locked its players out.
+  The corrected recipe is under "Going back", and the line of Q148.4 names it.
 - R2 (is F3): `.tribeName` in `GameScreen.module.css` lacks `overflow-wrap: anywhere` (FE-05).
+  Fixed: looked at with 4 players whose names are 20 wide letters, at all three sizes; every name stays
+  inside its card. `e2e/fullRoom.spec.ts` now checks it with one such name.
 - R3: Known gaps names only two gaps. Add R5 to R9; put R5 and R7 into the phase 13 file and R6 into the
   phase 14 file, so they are not lost.
+  Fixed: all five are under Known gaps; R5 is item 1 and R7 item 6 of the phase 13 file, R6 is item 5 of the
+  phase 14 file; the lines of Q148.15 and Q148.23 say R8 and R7.
 - R4: when D1 fails once inside `RoomRowFollower.takeRematch`, the browser gets no answer and its rematch
   buttons stay disabled (FE-04, MP-04). Answer in every case: `accepted` when the answer was saved,
   otherwise a reply that frees the button. `rematch.test.ts` "starts at the next alarm when the database
   was away for the last yes" does not notice the missing answer.
+  Fixed: a saved answer gets `accepted`, one that was not saved gets `rejected` with `not_saved`
+  (Q148.31). That test now waits for the answer and failed before; a second one covers `not_saved`.
 - R12: characters that reverse the direction of text (U+202E and its like) pass through
   `cleanChatText.ts`; RM5.4's "other control characters" can be read either way. Settle it on the record;
   U+200D must stay, emoji families use it.
+  Fixed: they become spaces (Q148.32), with a scenario and a unit test; U+200D and the marks that
+  right-to-left languages use (U+200E, U+200F, U+061C) stay.
 
 Known gaps (R3 lists them):
 

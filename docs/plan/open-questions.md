@@ -5361,7 +5361,9 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      unfinished matches (filled from the running rooms) and the replay records by room code. It also
      closes the rooms that are waiting at that moment, since nobody in them is connected yet and nothing
      would ever remove them; their players find themselves in the lobby. Running matches go on.
-     Option: keep waiting rooms and clean them up daily.
+     Option: keep waiting rooms and clean them up daily. Going back to the previous version needs two
+     more commands, since the old code cannot read a room whose match has ended; they are under "Going
+     back" in the phase file (review finding R1).
   5. **The public list (RM1.7)** did not say how long it can get or whether full rooms show. It shows
      rooms with a free place, at most the 40 that have waited longest, which keeps the lobby within its
      100 database rows. The connection that carries the players online also carries this list, so no
@@ -5404,7 +5406,9 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       with everybody's acceptance, and only then does the room's Durable Object make the match. A
       player who leaves or declines at the same moment therefore either stops the start or comes too
       late, never both. If the second step fails, `accepted` stays filled and the next connection to
-      the room finishes the start. Option: make the match first, as before, which could leave a match
+      the room finishes the start. If the match was made and only the seats could not be written, its
+      clock already runs while the players still see the old screen, until one of them connects or
+      reloads (review finding R8). Option: make the match first, as before, which could leave a match
       behind for players who are no longer in the room. Easy to undo.
   16. **The waiting room's connection (item 1.2).** The spec leaves open:
       - **Which comes first** when a player's 10 seconds away and the 20 seconds of the start question
@@ -5502,7 +5506,9 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       - **The export by room code** gives the match of the room that has the code now, or else the match
         that ended last with that code. A room waiting for players does not hide an older match.
       - **Not covered:** a room closed because its save is outdated (AR-09) keeps its match for ever, as
-        before; its match never ended, and it has no `replays` row.
+        before; its match never ended, and it has no `replays` row. The replay records of earlier matches
+        in such a room, and their `replays` rows, are kept for ever too, past their 30 days (RM6.2, review
+        finding R7). Phase 13 settles it before anything raises `SAVE_SCHEMA_VERSION`.
       - All easy to undo.
   24. **The rematch (item 3.2).**
       - **Changing one's mind:** a player who accepted can still decline until the match starts, as with
@@ -5635,6 +5641,16 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
         its trace, so the tests must never hold a secret used elsewhere. The value is worth nothing
         outside a test server.
       - All easy to undo.
+  31. **A rematch the database could not save (review finding R4).** The browser got no answer and its
+      buttons stayed blocked. Now every asking and answer gets one: `accepted` once the room has saved it,
+      also when the database is away after that, otherwise the new reason `not_saved`: "The server could not
+      save that. Try again." `HARNESS.md` names it (WF-05). Option: reuse `rematch_not_possible`, whose
+      text would be untrue. Easy to undo.
+  32. **Text that runs backwards (RM5.4, review finding R12).** "Other control characters" could be read
+      with or without the invisible characters that turn the direction of text around (U+202A to U+202E and
+      U+2066 to U+2069). They can make a message read as something else than was sent, so they become
+      spaces like the others; the spec says so now, with a scenario. The joiner inside emoji families
+      and the direction marks of right-to-left languages stay. Option: let them through. Easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
   `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
   `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.
