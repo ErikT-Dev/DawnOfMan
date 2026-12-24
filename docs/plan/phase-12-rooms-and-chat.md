@@ -1,6 +1,6 @@
 # Phase 12: Rooms and chat
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -926,7 +926,7 @@ Written by the releaser (2026-12-24).
 
 **Decisions.** Listed under For the owner's approval (Q148), with the protected files they change. Hard to undo: the migration (Q148.4). No new dependency.
 
-**Checks.** `npm run check` (3.38 minutes, 1444 tests) and `npm run harness:phase-end` (697 of 697 required scenarios, 812 in all, no problems) passed locally on the final code, neither rerun. The first branch check on GitHub (run 51614980675) was red on two browser tests, F4 and F5 under Finish. `npm run protected` was compared with the lines under For the owner's approval: every changed protected file is covered by one of them.
+**Checks.** `npm run check` passed locally on the final code, after the fixes of F4 and F5. `npm run harness:phase-end` (697 of 697 required scenarios, 812 in all, no problems) passed locally on 23eab50; no product, spec or harness file has changed since, only browser tests in `e2e/` and this plan. The first branch check on GitHub (run 51614980675, on 23eab50) was red on two browser tests, F4 and F5 below. The phase deploys only on a green branch check of the final code. `npm run protected` was compared with the lines under For the owner's approval: every changed protected file is covered by one of them.
 
 **Review findings** (no blocker).
 - R1 fixed: players of a start that nobody accepted are freed before their room is deleted, and the way back to the previous version is written ("Going back", Q148.4).
@@ -937,3 +937,7 @@ Written by the releaser (2026-12-24).
 - R10 no fix: the closing after 30 refused messages is proven by a server test, not by the scenario.
 - R11 no fix: an unneeded step in `check.yml`, to be removed when that file next changes.
 - R12 fixed: characters that turn text around become spaces in the chat (Q148.32).
+
+**Branch check findings** (both only in browser tests; the product is unchanged).
+- F4 fixed: a test of discovery cards could end without the card it needs in any of its 15 matches (0.9% of runs at each size). It now plays one match to the card; the same weakness in other browser tests is fixed too.
+- F5 fixed: a test allowed 5 seconds for a tab to connect again, a time the spec does not name; on GitHub it took 5.7. It now waits for the connection itself. Not measured: if Cloudflare's live servers close a connection as late as the local server does, an old tab shows "opened somewhere else" about 2 seconds late there too.
