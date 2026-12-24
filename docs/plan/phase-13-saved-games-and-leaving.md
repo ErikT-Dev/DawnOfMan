@@ -73,6 +73,9 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## For the owner's approval
 
+- Q149.23 (spec UI2.1): the close vote shows as a card at the top of the stats panel or in an open window; "Close match" calls
+  it at once, "Leave match" asks first. A player who left sees no votes, and the chat opens for them. A failed vote ends without a
+  message. Option: a question before the vote; a message after it. Shows up on the game screen.
 - Q149.22: the lobby shows the saved games above the public rooms, and offers to leave one once creating or joining is
   refused for the limit of 3. After a match closed, a player who was not connected reads both possible causes. Option: the
   list below "Join a room"; the server sends the cause. Shows up in the lobby.
@@ -418,13 +421,18 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
     `MatchBeingClosed.ts`: it needs the votes to be sent through `SiteStore.runStep`, as `RoomSteps` does, so that a player
     who closes a match alone is told so. 5.3: `e2e/closeMatchAlone.ts` closes a match without the menu, and can go once the
     menu does it; `e2e/showSavedGames.ts` shows made-up saved games.
-- [ ] **5.2 The vote, leaving and who has left** (large). UI2.10, UI2.4, SV1.5, SV4.6, D12. In the game menu: "Close match"
+- [x] **5.2 The vote, leaving and who has left** (large). UI2.10, UI2.4, SV1.5, SV4.6, D12. In the game menu: "Close match"
   and "Leave match", the latter with a question that says it is for good. The vote on the game screen, also seen
   inside an open window: who called it, how many of those asked said yes, the seconds left, yes and no. The mark of a
   tribe that has left; the screen of a player who left, with the chat and "Back to lobby"; the end of the match after
   leaving. What the design lacks goes into `screens.md` (FE-01). `RoomSteps.ts`, `QuestionTimeLeft.tsx`,
   `EndOfMatch.tsx` (`playersWhoLeft.ts`) and `LeaveEndedRoom.tsx` are there to reuse. Look at one, two and three
   players left.
+  - Done (2026-12-24, Q149.23). `e2e/closeVoteAndLeaving.spec.ts` has the screens: a real vote answered no, a refused second vote and a
+    real leaving with 2 players, and made-up messages for 4 tribes, the player who left and no winner. No message changed.
+  - For later items: 5.3: the vote is the region "Close the match?" with "Yes, close it" and "No, play on"; the player who left has the
+    region "You left the match". `e2e/changeMatchOn.ts` changes the match and room a window is sent, `withFourTribes.ts` makes
+    4 tribes. `closeMatchAlone.ts` can become a press on "Close match". The finisher takes the screenshots of this spec file.
 - [ ] **5.3 The browser tests** (large). The exit criterion: close a match by vote, continue it in fresh windows and play on
   from the same turn and clock. SV1.5 with 3 windows and SV3.2 with the other player's list, as
   `coverage-exceptions.yaml` promises; leaving a match until the last one wins; everyone gone, on the scaled-clock

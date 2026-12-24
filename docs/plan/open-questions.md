@@ -5782,6 +5782,15 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       who closed it alone, and names both causes (a vote, or everyone away for 5 minutes) to a player who was not
       connected, since the server does not send the cause. Option: send it, which changes a message; the list below "Join
       a room". Easy to undo. No rule text changed.
+  23. **Settled while the vote and leaving were built on the game screen (5.2).** The vote is a card at the top of the stats
+      panel, where the end of the match shows too, and moves into an open window. "Close match" calls the vote at once,
+      with its rules written below it, since closing loses nothing; "Leave match" asks first. A player who has left does
+      not see the vote, which is for the players in the match (SV1.5), and has no buttons for the game; their chat opens by
+      itself (SV4.6) unless they closed it before. When a vote ends without closing the match its card goes away without a message.
+      A refusal (such as a second vote in one round) shows over the map with "Dismiss". A player who left and is then
+      out of the room, because the match closed or they left it in another tab, reads both causes, not that they can join
+      it again. Option: a question before calling a vote; a message when a vote fails. Easy to undo. `screens.md` lists
+      what the design lacks (FE-01, UI2.1); no rule of play changed.
 - **Not in the spec yet:** the sentences for `saving.md` (SV1.3, SV1.7, SV2.3, SV3.1, SV3.5, SV4.3, SV4.6). They change
   the rulebook page (Q8), which guests can open, and publishing it needs the owner's go-ahead; the exact words are
   under Waiting for the owner in the phase file. They go in before the items that need them are built.
