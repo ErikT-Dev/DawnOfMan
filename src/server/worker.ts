@@ -1,6 +1,7 @@
 import { exportReplay } from "./exportReplay";
 import { notFound } from "./notFound";
 import { playersOnlineStub } from "./playersOnlineStub";
+import { refreshPublicRooms } from "./refreshPublicRooms";
 import { refreshWaitingRooms } from "./refreshWaitingRooms";
 import { restartRoom } from "./restartRoom";
 import { runDailyCleanup } from "./runDailyCleanup";
@@ -24,5 +25,6 @@ export default {
     await runDailyCleanup(env.DB, Date.now());
     await playersOnlineStub(env).refreshEveryone();
     await refreshWaitingRooms(env);
+    await refreshPublicRooms(env);
   },
 } satisfies ExportedHandler<Env>;

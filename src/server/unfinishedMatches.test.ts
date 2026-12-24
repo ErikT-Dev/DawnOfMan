@@ -1,11 +1,11 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { freeClosedRoom } from "./freeClosedRoom";
+import { databaseRowsUsedBy } from "./testing/databaseRowsUsedBy";
 import { makeGuestToken } from "./testing/makeGuestToken";
 import { migrationQuery } from "./testing/migrationQuery";
 import { rejectedReply } from "./testing/rejectedReply";
 import { roomOfReply } from "./testing/roomOfReply";
-import { rowsWrittenBy } from "./testing/rowsWrittenBy";
 import { sendAs } from "./testing/sendAs";
 import { startedMatch } from "./testing/startedMatch";
 import { waitingRoom } from "./testing/waitingRoom";
@@ -94,7 +94,7 @@ describe("the rows a match start writes", () => {
       await sendAs(token, "answer_start", { answer: "yes" });
     }
 
-    const written = await rowsWrittenBy(async () =>
+    const { written } = await databaseRowsUsedBy(async () =>
       sendAs(last, "answer_start", { answer: "yes" }),
     );
 

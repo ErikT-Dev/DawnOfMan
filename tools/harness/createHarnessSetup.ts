@@ -10,6 +10,8 @@ export function createHarnessSetup(): HarnessSetup {
     budgetLimits: readBudgetLimits(),
     budgetsCheckedElsewhere: {
       "emails-per-day": "the server tests of the daily cap in npm run test (src/server/reserveEmail.test.ts)",
+      "d1-rows-read-per-lobby-load":
+        "the server tests of the public rooms in npm run test (src/server/publicRooms.test.ts)",
       "d1-rows-written-per-match-start":
         "the server tests of the unfinished matches in npm run test (src/server/unfinishedMatches.test.ts)",
       "check-time": "the check's own timer in npm run check (tools/check/checkTool.ts)",

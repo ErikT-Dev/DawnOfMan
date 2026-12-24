@@ -11,6 +11,7 @@ import { leaveWaitingRoom } from "./leaveWaitingRoom";
 import { nextRemovalOf } from "./nextRemovalOf";
 import { openStartQuestion } from "./openStartQuestion";
 import { playerInRoom } from "./playerInRoom";
+import { refreshPublicRooms } from "./refreshPublicRooms";
 import { rejectedMessage } from "./rejectedMessage";
 import { removeWithRejoinWait } from "./removeWithRejoinWait";
 import type { RoomEvent } from "./RoomEvent";
@@ -39,9 +40,16 @@ function accountsOf({ players }: StoredRoom): ReadonlyArray<AccountId> {
   return players.map(({ account }) => account);
 }
 
+function publicListingOf(room: StoredRoom | null): string {
+  return room === null || room.askedAt !== null
+    ? "not listed"
+    : JSON.stringify([room.size, room.players]);
+}
+
 export class RoomRowFollower {
   private readonly updates = new UpdateQueue();
   private latestRow: string | null = null;
+  private latestPublicListing: string | null = null;
 
   constructor(
     private readonly ctx: DurableObjectState,
@@ -78,6 +86,16 @@ export class RoomRowFollower {
     if (settled.room === null) {
       await this.ctx.storage.deleteAll();
     }
+    await this.tellPublicList(settled.room);
+  }
+
+  private async tellPublicList(room: StoredRoom | null): Promise<void> {
+    const listing = publicListingOf(room);
+    if (room?.isPublic === false || listing === this.latestPublicListing) {
+      return;
+    }
+    this.latestPublicListing = listing;
+    await refreshPublicRooms(this.env);
   }
 
   private async settle(
