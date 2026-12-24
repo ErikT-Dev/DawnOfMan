@@ -46,6 +46,11 @@ disagree, this file wins.
   - The design has no room chat (UI2.10). Its button, with the unread count, is in the top right
     corner of the map; the open chat takes the button's place as a panel over the full height of
     the map, and the island is drawn smaller beside it (Q148.28).
+  - The design has no end of the match (UI3.1). The game screen stays, with the map, the boards and
+    the chat. A card at the top of the stats panel shows the winners, the players in the room and
+    those who left it, the rematch (RM4.3) and "Leave room". A rematch question also shows inside
+    an open window (Discoveries, Traditions, the menu). The top bar says that the match is over,
+    and the tribes panel marks the winners (Q148.29).
   - The numbers on the map's hex boards are in the system's sans-serif font (Q99.1).
   - The stats panel keeps the board's rows in their order, Age among them (Q102.2); its tiles
     are 4 to a row, and the settlements, lost settlements and domestications one line each
