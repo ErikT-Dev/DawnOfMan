@@ -62,7 +62,7 @@ export const SITE_DRIVER: ScenarioDriver = {
       ]),
     ],
     ["given.today", new Set(["emails"])],
-    ["given.rooms", new Set(["code", "size", "public", "players", "state", "match"])],
+    ["given.rooms", new Set(["code", "size", "public", "players", "state", "match", "chat"])],
     [
       "then.accounts",
       new Set([
@@ -81,7 +81,7 @@ export const SITE_DRIVER: ScenarioDriver = {
         "icon_changes",
       ]),
     ],
-    ["then.rooms", new Set(["code", "size", "public", "players", "state", "match", "exists"])],
+    ["then.rooms", new Set(["code", "size", "public", "players", "state", "match", "chat", "exists"])],
   ]),
   unhandledGivenValues: unhandledSiteGivenValues,
   startSession: startSiteSession,

@@ -2,7 +2,7 @@ import * as v from "valibot";
 import { postAs } from "./postAs.ts";
 import type { SiteContext } from "./SiteContext.ts";
 
-const SCREENS = { waiting: "waiting_room", running: "game" } as const;
+const SCREENS = { waiting: "waiting_room", running: "game", ended: "end_of_match" } as const;
 
 async function screenOf(context: SiteContext, name: string): Promise<string | undefined> {
   if (context.lastReplyTo.get(name) === "link_expired") {

@@ -4,8 +4,8 @@ import type { GivenMatch } from "../../src/rules/GivenMatch.ts";
 import { PLAYER_COUNTS } from "../../src/rules/PLAYER_COUNTS.ts";
 import { SEATS } from "../../src/shared/SEATS.ts";
 import { readRoomRows } from "./readRoomRows.ts";
+import { restartRoom } from "./restartRoom.ts";
 import { roomStorageOf } from "./roomStorageOf.ts";
-import type { SiteBindings } from "./SiteBindings.ts";
 
 const WRITE_MATCH = `UPDATE saved_match SET state = json_object('game', json(?1), 'players', json(?2)),
 setup = json_set(setup, '$.seats', json(?3)), seed = ?4`;
@@ -15,13 +15,6 @@ type RoomToGive = {
   readonly players: ReadonlyArray<string>;
   readonly match: GivenMatch;
 };
-
-async function restartRoom(server: TestHarness, roomId: string): Promise<void> {
-  const env = await server.getWorker<SiteBindings>().getEnv();
-  await env.ROOMS.getByName(roomId)
-    .restart()
-    .catch(() => undefined);
-}
 
 export async function giveMatch(
   server: TestHarness,

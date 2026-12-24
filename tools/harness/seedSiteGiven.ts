@@ -3,12 +3,14 @@ import { accountNamed } from "./accountNamed.ts";
 import { connectAccount } from "./connectAccount.ts";
 import { describeSiteReply } from "./describeSiteReply.ts";
 import { GIVEN_SITE_SCHEMA } from "./GIVEN_SITE_SCHEMA.ts";
+import { endGivenMatch } from "./endGivenMatch.ts";
 import { giveMatch } from "./giveMatch.ts";
 import { humanCheckField } from "./humanCheckField.ts";
 import { keepAccount } from "./keepAccount.ts";
 import { postAs } from "./postAs.ts";
 import { queryRows } from "./queryRows.ts";
 import { runSiteStep } from "./runSiteStep.ts";
+import { seedChat } from "./seedChat.ts";
 import { seedLogin } from "./seedLogin.ts";
 import { seedRegistration } from "./seedRegistration.ts";
 import { seedSavedGames } from "./seedSavedGames.ts";
@@ -24,6 +26,17 @@ function expectAnswer(answer: string | null, wanted: string, what: string): void
   if (answer !== wanted) {
     throw new Error(`${what} in given was answered ${String(answer)}`);
   }
+}
+
+async function makeGivenGuest(context: SiteContext, name: string): Promise<void> {
+  const answer = await runSiteStep(context, {
+    action: "make_guest",
+    as: name,
+    token: "own",
+    username: name,
+    human_check: true,
+  });
+  expectAnswer(answer, "guest_made", `the guest ${name}`);
 }
 
 async function createGivenRoom(context: SiteContext, room: GivenRoom): Promise<void> {
@@ -53,7 +66,7 @@ async function seedWaitingRoom(context: SiteContext, room: GivenRoom): Promise<v
   await connectAccount(context, owner, FIRST_TAB);
 }
 
-async function seedRunningRoom(context: SiteContext, room: GivenRoom): Promise<void> {
+async function startGivenMatch(context: SiteContext, room: GivenRoom): Promise<void> {
   const { code, players, match } = room;
   for (const name of players.slice(1)) {
     const reply = await postAs(context, name, "join_room", { code });
@@ -66,20 +79,54 @@ async function seedRunningRoom(context: SiteContext, room: GivenRoom): Promise<v
   if (match !== undefined) {
     await giveMatch(context.server, { code, players, match });
   }
-  for (const name of players) {
+}
+
+async function connectPlayers(context: SiteContext, names: ReadonlyArray<string>): Promise<void> {
+  for (const name of names) {
     await connectAccount(context, name, FIRST_TAB);
   }
 }
 
-async function seedRoom(context: SiteContext, room: GivenRoom): Promise<void> {
-  if (room.state === "saved") {
-    await seedSavedRoom(context.server, room);
-    return;
+async function seedRunningRoom(context: SiteContext, room: GivenRoom): Promise<void> {
+  await startGivenMatch(context, room);
+  await connectPlayers(context, room.players);
+}
+
+async function seedEndedRoom(context: SiteContext, room: GivenRoom): Promise<void> {
+  const { code, players, size } = room;
+  const leavers = Array.from({ length: size - players.length }, (unused, index) => `Left${index + 1}`);
+  for (const name of leavers) {
+    await makeGivenGuest(context, name);
   }
-  await createGivenRoom(context, room);
-  await (room.state === "waiting"
-    ? seedWaitingRoom(context, room)
-    : seedRunningRoom(context, room));
+  await startGivenMatch(context, { ...room, players: [...players, ...leavers] });
+  await endGivenMatch(context.server, code);
+  await connectPlayers(context, players);
+  for (const name of leavers) {
+    const reply = await postAs(context, name, "leave_room", { code });
+    expectAnswer(describeSiteReply(reply), "site_view", `${name} leaving ${code}`);
+  }
+  await queryRows(context.server, "UPDATE rooms SET ended_at = ?1 WHERE code = ?2", Date.now(), code);
+}
+
+async function seedRoomOnSite(context: SiteContext, room: GivenRoom): Promise<void> {
+  switch (room.state) {
+    case "saved":
+      return seedSavedRoom(context.server, room);
+    case "waiting":
+      return seedWaitingRoom(context, room);
+    case "running":
+      return seedRunningRoom(context, room);
+    case "ended":
+      return seedEndedRoom(context, room);
+  }
+}
+
+async function seedRoom(context: SiteContext, room: GivenRoom): Promise<void> {
+  if (room.state !== "saved") {
+    await createGivenRoom(context, room);
+  }
+  await seedRoomOnSite(context, room);
+  await seedChat(context.server, room.code, room.chat);
 }
 
 export async function seedSiteGiven(
@@ -89,14 +136,7 @@ export async function seedSiteGiven(
   const { accounts, rooms, today } = v.parse(GIVEN_SITE_SCHEMA, given);
   for (const account of accounts) {
     const { name } = account;
-    const answer = await runSiteStep(context, {
-      action: "make_guest",
-      as: name,
-      token: "own",
-      username: name,
-      human_check: true,
-    });
-    expectAnswer(answer, "guest_made", `the guest ${name}`);
+    await makeGivenGuest(context, name);
     await seedRegistration(context.server, account);
     await seedSentEmails(context.server, account.emails_today, name);
   }

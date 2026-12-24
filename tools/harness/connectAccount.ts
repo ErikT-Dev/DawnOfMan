@@ -25,7 +25,7 @@ export async function connectAccount(context: SiteContext, name: string, tab: nu
   }
   const connection = await openRoomConnection(context.server, room.code, account.token, tab);
   await connection.waitFor(
-    room.state === "running" ? (messages) => latestViewIn(messages) !== null : isShowingRoom,
+    room.state === "waiting" ? isShowingRoom : (messages) => latestViewIn(messages) !== null,
     `the view of ${name}`,
   );
   await SITE_TABS.open(context.server, { name, tab }, account.token);

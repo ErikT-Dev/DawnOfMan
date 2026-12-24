@@ -2,7 +2,7 @@ import * as v from "valibot";
 
 const ROOM_VIEW_SCHEMA = v.object({
   code: v.string(),
-  state: v.picklist(["waiting", "running"]),
+  state: v.picklist(["waiting", "running", "ended"]),
 });
 
 const SITE_VIEW_SCHEMA = v.object({

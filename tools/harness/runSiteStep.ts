@@ -51,6 +51,7 @@ async function enterRoom(
   reply: SiteReply,
 ): Promise<string> {
   if (reply.type === "site_view") {
+    await forgetRemovedPlayers(context);
     await connectAccount(context, name, FIRST_TAB);
   }
   return describeSiteReply(reply);

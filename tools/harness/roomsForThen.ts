@@ -1,5 +1,6 @@
 import * as v from "valibot";
 import type { TestHarness } from "wrangler";
+import { chatForThen } from "./chatForThen.ts";
 import { matchValueForThen } from "./matchValueForThen.ts";
 import { readRoomRows } from "./readRoomRows.ts";
 import { readSavedMatch } from "./readSavedMatch.ts";
@@ -12,6 +13,7 @@ type RoomRow = v.InferOutput<typeof ROOM_ROW_SCHEMA>;
 const EXPECTED_ROOMS_SCHEMA = v.array(
   v.object({ code: v.string(), players: v.optional(v.array(v.string())),
     match: v.optional(v.record(v.string(), v.unknown())),
+    chat: v.optional(v.unknown()),
   }),
 );
 
@@ -24,7 +26,7 @@ function playersForThen(
   actual: ReadonlyArray<string>,
   expected: ReadonlyArray<string> | undefined,
 ): ReadonlyArray<string> {
-  return state === "running" && expected !== undefined && isSameGroup(actual, expected)
+  return state !== "waiting" && expected !== undefined && isSameGroup(actual, expected)
     ? expected
     : actual;
 }
@@ -70,7 +72,7 @@ export async function roomsForThen(
   expected: unknown,
 ): Promise<ReadonlyArray<unknown>> {
   const rooms = [];
-  for (const { code, players, match } of v.parse(EXPECTED_ROOMS_SCHEMA, expected)) {
+  for (const { code, players, match, chat } of v.parse(EXPECTED_ROOMS_SCHEMA, expected)) {
     const [row] = await readRoomRows(context.server, "code = ?1", code);
     rooms.push(
       row === undefined
@@ -85,6 +87,7 @@ export async function roomsForThen(
               players,
             ),
             state: row.state,
+            chat: chat === undefined ? undefined : await chatForThen(context.server, row.id),
             match:
               match === undefined
                 ? undefined
