@@ -5620,6 +5620,21 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       - **The two notices of a tab without its room** (Q148.21) keep their texts and get the look of the
         site's other panels, as does the request to reload after an update.
       - All easy to undo.
+  30. **Browser tests of real matches (item 7.4).**
+      - **Ending a match in a browser test:** a match left alone never ends, since the age 6 deck empties
+        only when players take cards. The test lets the simulator's bots play both seats over the
+        players' own room connections up to the last turn, and does the rest on the screens. Options: write
+        an ending into the room's storage (fast, but then no match really ended), or play all of about 2,000
+        actions by clicking (far too slow).
+      - **One browser test at a time (protected, WF-04):** `playwright.config.ts` sets one worker. With two,
+        GitHub's computers, which draw the 3D map without a graphics card, took up to 18 seconds for a
+        click, and 3 of 5 jobs at the two larger sizes failed. One at a time takes the same 6 to 7
+        minutes. Option: longer time limits (rejected, WF-06). `--workers=2` still works locally (FE-12).
+      - **A site secret for tests (protected, WF-04):** `e2e/STAND_IN_VARS.ts` hands the local servers the
+        site driver's fixed test secret, which wins over `.dev.vars`. A failed test keeps what was typed in
+        its trace, so the tests must never hold a secret used elsewhere. The value is worth nothing
+        outside a test server.
+      - All easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
   `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
   `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.

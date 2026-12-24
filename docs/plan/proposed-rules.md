@@ -201,3 +201,10 @@ for it: no retries and no longer time-outs.
 **Why:** a virus scanner that stopped answering for 10 seconds at a time was taken for a fault in the
 site's code across two work items.
 **Enforced by:** judgment.
+
+### A name with a number at its end is matched exactly (`module: desktop-web`)
+Playwright's `getByRole` with a `name` text also matches longer names: "Round 1" finds "Round 163".
+Give `exact: true` for a name that ends in a number.
+**Why:** a test took the last round of an old match for the first round of a new one and went on before
+the new match had started.
+**Enforced by:** judgment.

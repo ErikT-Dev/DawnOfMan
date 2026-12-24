@@ -198,6 +198,13 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   Options: a screen of its own, or a window over the map. Shows up on the game screen after a match.
 - Q148.29: "Leave room" after a match goes to the lobby without asking again; the card says that there is
   no way back. The notices of a tab that lost its room get the site's look. Options in Q148.
+- Item 7.4 (protected, WF-04): `e2e/STAND_IN_VARS.ts` gives the browser tests' local servers a fixed
+  site secret made for tests, so the tests never read the one in `.dev.vars` and it cannot end up in a
+  failed test's trace. Shows up nowhere on the site.
+- Q148.30 (protected, WF-04): `playwright.config.ts` runs the browser tests one at a time instead of two,
+  because two at a time overloaded GitHub's computers and made tests fail at random. Options: two at a
+  time with longer time limits (rejected, WF-06). Shows up only in GitHub's check, which takes as long as
+  before.
 - Q148.9 (WF-05): one chat scenario broke the limit of 1 message every 2 seconds and now waits.
 
 ## Waiting for the owner
@@ -650,11 +657,38 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
     past its card, at 1280x720 over the map (`.tribeName` in `GameScreen.module.css` does not break
     words). For the finisher or a fixer.
   - Finisher: the screenshots, the new ones of `endOfMatch.spec.ts` too, are not committed here.
-- [ ] **7.4 The browser test of the exit criteria** (large). MP-11: four windows fill a room of 4, chat,
+- [x] **7.4 The browser test of the exit criteria** (large). MP-11: four windows fill a room of 4, chat,
   mute, accept, play a few turns, and one player opens the match in a second tab. Also: a public room
   joined from the list, a declined start, a refresh in the waiting room, a test room, and a rematch (on
   the scaled-clock server or in a room that ends quickly). The leak check of Q43.5 reads the new
   messages. Import `test` from `./test` (FE-14), run with `--workers=2` (FE-12).
+  Done (2026-12-24). The full check passed in 3.3 minutes. Three new files in `e2e/`:
+  - `fullRoom.spec.ts` is the exit criterion: four windows fill a room of 4, chat (a muted player's message
+    reaches only the others), play a round, and the first player goes on in a second tab. Every message
+    all five pages received goes through the leak check.
+  - `rematch.spec.ts` plays a real match of 2 to its end, twice. The turns before the last one are played
+    over the players' own room connections by the simulator's bots (`playToLastTurn.ts`, about 2,000
+    accepted actions a match), since a match left alone never ends: its cards run out only when players
+    take them. The last turn, the rematch question, the new match's first turn and leaving are done on the
+    screens. The winners shown are compared with the replay. With `GameStore`'s wait for the new seats taken
+    out, 3 of 4 runs failed on a wrong name, so the test does see it (the fourth probably drew the same seats again).
+  - `testRoom.spec.ts` makes a test room on its page, refused first with a wrong secret, and plays a round
+    with the bot.
+  A public room joined from the list, a declined start and a refresh in the waiting room already had tests.
+  No fault of the product was found.
+  For later items:
+  - The browser tests' servers get `SITE_SECRET` of `tools/harness/` (`STAND_IN_VARS.ts`); `.dev.vars` is no
+    longer read. The step "Give the local server a site secret" in `check.yml` is not needed any more;
+    it was left alone.
+  - A turn from round 2 on can end with a unit to lose: use `endTurnLosingAUnitIfAsked.ts` there.
+  - 13, 14: `playToLastTurn.ts` brings any match of the browser tests to its last turn in 20 to 40 seconds.
+  - Finisher: the screenshots of `testRoom.spec.ts` are not committed here.
+  GitHub's check passed (run 51605378263): 46 browser tests at each size in 6.3 to 6.5 minutes.
+  Two runs before it failed at 1920x1080 or 2560x1440: with two tests at a time, the full room or a map
+  test beside another one made single clicks take 1 to 18 seconds. The browser tests now run one at a
+  time (Q148.30), which takes no longer. In those runs the old `firstPath.spec.ts` and once the login test
+  of `accountSettings.spec.ts` failed; in the login test a reconnection takes about 3 of the 5 seconds
+  allowed even without load, so it is the next to fail on a slow computer.
 
 ### Finish
 
