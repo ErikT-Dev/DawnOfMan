@@ -1,19 +1,7 @@
-import { expect, type Browser, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { EVENT_SPOT_NAMES } from "../src/shared/EVENT_SPOT_NAMES";
-import { inTurnOrder } from "./inTurnOrder";
-import type { Player } from "./Player";
-import { playerOn } from "./playerOn";
-import { secondWindow } from "./secondWindow";
-import { startMatch } from "./startMatch";
 
-const MATCHES_TO_FIND_AN_EVENT_HEX = 8;
 const UNIT_LAND = /, (?<land>[^,]+)$/u;
-
-type Windows = {
-  readonly browser: Browser;
-  readonly page: Page;
-  readonly baseURL: string;
-};
 
 function unitList(page: Page): ReturnType<Page["getByRole"]> {
   return page.getByRole("list", { name: "Your units", exact: true });
@@ -59,29 +47,6 @@ async function eventHexUnit(page: Page): Promise<string | null> {
   return found;
 }
 
-async function startedMatch(annPage: Page, bobPage: Page): Promise<readonly [Player, Player]> {
-  const ann = playerOn(annPage, "Ann");
-  const bob = playerOn(bobPage, "Bob");
-  await startMatch(ann, bob);
-  return inTurnOrder(ann, bob);
-}
-
-export async function eventSpotsOnHexes(windows: Windows): Promise<Player | null> {
-  for (let match = 0; match < MATCHES_TO_FIND_AN_EVENT_HEX; match += 1) {
-    const annPage =
-      match === 0
-        ? windows.page
-        : await secondWindow(windows.browser, windows.page, windows.baseURL);
-    const bobPage = await secondWindow(windows.browser, windows.page, windows.baseURL);
-    for (const player of await startedMatch(annPage, bobPage)) {
-      if ((await eventHexUnit(player.page)) !== null) {
-        return player;
-      }
-    }
-    await bobPage.context().close();
-    if (annPage !== windows.page) {
-      await annPage.context().close();
-    }
-  }
-  return null;
+export async function eventSpotsOnHexes(page: Page): Promise<void> {
+  expect(await eventHexUnit(page)).not.toBeNull();
 }
