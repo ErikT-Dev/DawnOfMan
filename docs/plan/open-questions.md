@@ -5538,6 +5538,28 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       - **A room closed because its save is outdated** (AR-09) deletes its chat too.
       - **The privacy notice** (AC4.1) names the mutes, as item 4 of the phase file asks.
       - All easy to undo.
+  26. **Test rooms (item 6).**
+      - **Who can create one:** the site's secret and a login, a guest's too. RM2.1 holds: a person who
+        is in a room or a match is refused with `already_busy`. The limit of 3 unfinished matches does
+        not apply, neither when creating the room nor for a rematch in it, since a test room counts
+        toward no limit (RM10.1).
+      - **The page** is at `/test-room/`. Nothing links to it and search engines are asked to leave it
+        out, but anyone who knows the address sees the empty form; only the request behind it answers as
+        an unknown address without the secret. The secret is not stored. Options: no page, only a
+        command; the page itself behind the secret.
+      - **The bots' pace:** the room's one alarm has a bot take up to 3 actions, then waits a second, so
+        the person can follow, their own messages come through, and a bot's turn of about 5 actions
+        takes a second or two. The alarm costs a third of a row per action beside its 2 rows (DO-03).
+        Options: a whole turn at once; one action each second, which costs a row more per action.
+      - **A bot that finds no legal action** in 10 tries ends its turn, and otherwise waits for its clock,
+        so it cannot loop. Its clock runs like anyone's.
+      - **When nobody is connected** the bots play on and the person's turns run out, as in any match
+        (MP-06). A match of bots takes about 2,500 actions, so 5 to 6 % of a day's database rows.
+      - **After the match** the bots accept every rematch at once. They never leave, so the room is
+        deleted when the person leaves it. Its replay is kept 30 days like any other (RM6.2), for
+        finding faults; only the match record of phase 14 leaves it out.
+      - **The bots** are called "Bot 1" to "Bot 3", with a random icon, and have no account.
+      - All easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
   `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
   `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.

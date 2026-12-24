@@ -174,6 +174,12 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   reads who received which messages, waits until everything sent has arrived; `HARNESS.md` says what
   `delivered` means; the leak check in `tools/simulator/` reads the chat messages. Shows up in the
   harness report.
+- Q148.26: a test room is made on the page `/test-room/`, which nothing links to; it needs the site's
+  secret and a login. Its bots take up to 3 actions a second, play on when nobody is connected and accept
+  every rematch; the 3 unfinished matches do not count there. Options in Q148. Shows up only for the
+  people who run the site.
+- Item 6 (protected, WF-04): the site driver in `tools/harness/` creates test rooms with and without the
+  site's secret. Shows up in the harness report.
 - Q148.9 (WF-05): one chat scenario broke the limit of 1 message every 2 seconds and now waits.
 
 ## Waiting for the owner
@@ -535,7 +541,7 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
     it stops the others from reading and writing.
   - 14: the site-wide cap goes into `sendChat.ts`, after the other refusals. Muting and unmuting without
     end writes a row each time and has no limit.
-- [ ] **6 Test rooms with bots** (large). RM10.1. `POST /site/test-rooms` with the site's secret as
+- [x] **6 Test rooms with bots** (large). RM10.1. `POST /site/test-rooms` with the site's secret as
   `hasSiteSecret.ts` reads it, a player's token and a size; without the secret it is an unknown address
   and changes nothing. The match starts at once; `is_test` marks the row, so no limit and no record
   counts it (14). The bots are seats like any other for the engine (AR-03): the room asks
@@ -544,6 +550,25 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
   connected and accept a rematch. Their moves must not loop without end or hold the room for seconds.
   A small page that nothing links to asks for the secret and the size, so the owner can use it in a
   browser; the secret is not kept there. The driver: `create_test_room`.
+  Done (2026-12-24). Both scenarios of this phase in `test-rooms.yaml` pass. The full
+  check passed in 3.3 minutes. The page was
+  tried once in a local browser at 1280x720: signing up, a wrong secret, a match with 3 bots over two
+  rounds. No browser test was added (7.4).
+  For later items:
+  - A bot is an account id that starts with `bot-` (`isBot.ts`) in the row's players; it has no row in
+    `accounts`. `BotPlayers.ts` acts from the room's alarm (`LiveMatch.makeBotActions`). A bot's logged
+    action ids start with `server:bot-`.
+  - 7.1: `RoomSizeField.tsx` is the size choice of the lobby and of the test room page.
+  - 7.2: a bot has a chat id and never writes; it can be muted.
+  - 7.3: in a test room the bots have accepted a rematch the moment it is asked.
+  - 7.4: a test room needs a login without a room: sign up first at `/#sign-up`. Give the server a
+    secret of the test's own (`--var SITE_SECRET:...`), since a trace of a failed test holds what was
+    typed. The first request after the match starts can already show the bots' moves. On the
+    scaled-clock server the bots' pause is scaled too.
+  - 13: until a match can be left, the person who made a test room is in it until its match ends.
+  - 14: `rooms.is_test` marks the row for the daily counts and the match record; `createTestRoom.ts`
+    checks no daily limit. The third scenario only lacks `starts_today`, `actions_today` and
+    `matches_started` in the driver.
 - [ ] **7.1 The lobby and the waiting room** (large). UI3.1, RM1.3 to RM1.11, D12, Q104. In the game's
   look: public or private when creating, the public rooms with players, icons and free places, the
   owner's mark and size control, leaving, the start question with its seconds counting down from the
