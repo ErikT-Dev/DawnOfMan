@@ -48,7 +48,9 @@ function isIdeaMeetingFullPool(tribe: Tribe): boolean {
 function withSummerIdea(state: GameState, tribe: Tribe): GameState {
   if (isIdeaMeetingFullPool(tribe)) {
     const choice: WaitingChoice = { kind: "make_room", by: tribe.seat, resource: "Idea" };
-    return { ...state, waitingChoice: choice };
+    return state.waitingChoice === null
+      ? { ...state, waitingChoice: choice }
+      : { ...state, queuedChoices: [...state.queuedChoices, choice] };
   }
   const gained = gainResource(tribe, "Idea", undefined);
   const tribes = state.tribes.map((candidate) =>

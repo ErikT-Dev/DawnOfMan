@@ -1,5 +1,5 @@
 import { choiceTimeUsedMsAt } from "./choiceTimeUsedMsAt";
-import { clockViewOf } from "./clockViewOf";
+import { checkTimeOutsMade } from "./checkTimeOutsMade";
 import type { GameState } from "./GameState";
 import { hasOwnClock } from "./hasOwnClock";
 import { stopTurnClock } from "./stopTurnClock";
@@ -18,9 +18,6 @@ function withChoiceClockStopped(state: GameState, at: number): GameState {
 }
 
 export function closeMatch(state: GameState, at: number): GameState {
-  const deadline = clockViewOf(state)?.deadline ?? null;
-  if (deadline !== null && deadline < at) {
-    throw new Error("a match cannot close before the time-outs that are due are made");
-  }
+  checkTimeOutsMade(state, at, "close");
   return { ...stopTurnClock(withChoiceClockStopped(state, at), at), closedAt: at };
 }

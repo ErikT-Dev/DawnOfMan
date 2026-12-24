@@ -85,4 +85,5 @@ export const TRIBE_VIEW_ENTRIES = {
   masterTargets: v.array(MASTER_TARGET_SCHEMA),
   timeBankMs: v.pipe(v.number(), v.minValue(0)),
   isAway: v.boolean(),
+  hasLeft: v.boolean(),
 };

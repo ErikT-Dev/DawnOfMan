@@ -33,6 +33,7 @@ const STATE_ONLY_TRIBE_FIELDS: ReadonlyArray<string> = [
   "turnMoves",
   "turnHunts",
   "freeMovesUsed",
+  "departure",
 ];
 
 describe("viewFor", () => {
@@ -79,6 +80,7 @@ describe("viewFor", () => {
       tradeResources: [],
       masterTargets: [],
       isAway: false,
+      hasLeft: false,
     }));
     expect(viewFor(STATE, 1, 0).tribes).toEqual(expected);
     expect(viewFor(STATE, 2, 0).tribes).toEqual(expected);

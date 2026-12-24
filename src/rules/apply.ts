@@ -30,6 +30,7 @@ import type { GameState } from "./GameState";
 import { huntOnHex } from "./huntOnHex";
 import { isOutOfTime } from "./isOutOfTime";
 import { choiceDeadlineOf } from "./choiceDeadlineOf";
+import { leaveMatch } from "./leaveMatch";
 import { masterTarget } from "./masterTarget";
 import { moveUnit } from "./moveUnit";
 import { payForTech } from "./payForTech";
@@ -207,6 +208,9 @@ export function apply(state: GameState, action: GameAction): Result<GameState, R
   }
   if (action.type === "continue_match") {
     return { ok: true, value: continueMatch(state, action.receivedAt) };
+  }
+  if (action.type === "leave_match") {
+    return { ok: true, value: shareUnlockedPartsOfMeetingTribes(leaveMatch(state, action)) };
   }
   if (state.closedAt !== null) {
     throw new Error(`a closed match takes no ${action.type}`);

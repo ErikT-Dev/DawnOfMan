@@ -81,6 +81,7 @@ export function sampleTribe(
     masterTargets: [],
     timeBankMs: 900_000,
     isAway: false,
+    hasLeft: false,
     ...overrides,
   };
 }

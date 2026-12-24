@@ -1,5 +1,3 @@
-import type { Seat } from "../shared/Seat";
-import type { WaitingChoice } from "../shared/WaitingChoice";
 import type { AttackAwaitingEscape } from "./AttackAwaitingEscape";
 import { conquerSettlement } from "./conquerSettlement";
 import { forageHexForTribe } from "./forageHexForTribe";
@@ -8,12 +6,7 @@ import type { GameState } from "./GameState";
 import { moveAttacker } from "./moveAttacker";
 import { tapUnit } from "./tapUnit";
 import { updateTribe } from "./updateTribe";
-
-function unitLossOf(state: GameState, seat: Seat, isDue: boolean): WaitingChoice | null {
-  const tribe = state.tribes.find((candidate) => candidate.seat === seat);
-  const hasUnitToLose = tribe !== undefined && tribe.units.length > 1;
-  return isDue && hasUnitToLose ? { kind: "lose_unit", by: seat } : null;
-}
+import { unitLossOf } from "./unitLossOf";
 
 export function finishAttack(state: GameState, awaiting: AttackAwaitingEscape): GameState {
   const { attack } = awaiting;

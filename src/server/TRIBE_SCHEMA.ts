@@ -6,6 +6,17 @@ import { UNIT_KINDS } from "../shared/UNIT_KINDS";
 
 const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
 
+const DEPARTURE_SCHEMA = v.object({
+  round: COUNT_SCHEMA,
+  leftAt: COUNT_SCHEMA,
+  units: TRIBE_VIEW_ENTRIES.units,
+  settlements: TRIBE_VIEW_ENTRIES.settlements,
+  influenceCount: COUNT_SCHEMA,
+  strength: COUNT_SCHEMA,
+  age: COUNT_SCHEMA,
+  completeCards: COUNT_SCHEMA,
+});
+
 export const TRIBE_SCHEMA: v.GenericSchema<unknown, Tribe> = v.object({
   ...v.omit(v.object(TRIBE_VIEW_ENTRIES), [
     "endPoints",
@@ -16,6 +27,7 @@ export const TRIBE_SCHEMA: v.GenericSchema<unknown, Tribe> = v.object({
     "tradeResources",
     "masterTargets",
     "isAway",
+    "hasLeft",
   ]).entries,
   boxTenUses: COUNT_SCHEMA,
   turnMoves: v.array(
@@ -24,4 +36,5 @@ export const TRIBE_SCHEMA: v.GenericSchema<unknown, Tribe> = v.object({
   turnHunts: COUNT_SCHEMA,
   freeMovesUsed: COUNT_SCHEMA,
   timeBankMs: COUNT_SCHEMA,
+  departure: v.optional(v.nullable(DEPARTURE_SCHEMA), null),
 });

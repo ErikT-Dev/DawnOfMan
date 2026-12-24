@@ -1,5 +1,4 @@
 import { applyHealthAtZero } from "./applyHealthAtZero";
-import { drawEventCards } from "./drawEventCards";
 import { eventGainsOf } from "./eventGainsOf";
 import { forageCityHex } from "./forageCityHex";
 import { gainFoodOnEasyGoingHexes } from "./gainFoodOnEasyGoingHexes";
@@ -7,17 +6,15 @@ import { gainVillageCraft } from "./gainVillageCraft";
 import { gainWhatFits } from "./gainWhatFits";
 import { loseHealthOnInhospitableHexes } from "./loseHealthOnInhospitableHexes";
 import { pastTenseGainsOf } from "./pastTenseGainsOf";
-import { beginMorning } from "./beginMorning";
 import type { EndOfTurnStep } from "./EndOfTurnStep";
 import { FOOD_PER_UNIT } from "../shared/FOOD_PER_UNIT";
 import type { GameState } from "./GameState";
 import { payFood } from "./payFood";
 import { payUpkeepPayment } from "./payUpkeepPayment";
-import { seasonOf } from "./seasonOf";
 import type { Tribe } from "./Tribe";
 import { turnTribeOf } from "./turnTribeOf";
 import { upkeepStepsOf } from "./upkeepStepsOf";
-import { winnersOf } from "./winnersOf";
+import { passTurn } from "./passTurn";
 
 function fedTribe(tribe: Tribe): Tribe {
   const cost = tribe.units.length * FOOD_PER_UNIT;
@@ -50,46 +47,6 @@ function runEndOfTurnStep(
     case "unspent_influence":
       return { ...tribe, unspentInfluence: tribe.influence };
   }
-}
-
-function isLastDeckEmpty(state: GameState): boolean {
-  const lastAge = state.decks.length - 1;
-  return state.deckInPlay === lastAge && (state.decks[lastAge] ?? []).length === 0;
-}
-
-function passTurn(state: GameState): GameState {
-  const index = state.tribes.findIndex((tribe) => tribe.seat === state.turn);
-  const next = state.tribes[index + 1];
-  const nextTribe = next ?? state.tribes[0];
-  if (nextTribe === undefined) {
-    throw new Error("a match has no tribes");
-  }
-  const round = next === undefined ? state.round + 1 : state.round;
-  const isWinterStarting = round !== state.round && seasonOf(round) === "winter";
-  const turnPassed = {
-    ...state,
-    tribes: state.tribes.map((tribe) =>
-      tribe.seat === state.turn
-        ? {
-            ...tribe,
-            tradedWith: [],
-            abilitiesUsed: [],
-            turnMoves: [],
-            turnHunts: 0,
-            freeMovesUsed: 0,
-            isEasyGoingMoveUsed: false,
-            settlementBirthHex: null,
-          }
-        : tribe,
-    ),
-    hexes: state.hexes.map((hex) => (hex.isRecovered ? { ...hex, isRecovered: false } : hex)),
-    round,
-    turn: nextTribe.seat,
-  };
-  if (round !== state.round && isLastDeckEmpty(state)) {
-    return { ...turnPassed, round: state.round, turn: state.turn, winners: winnersOf(state.tribes) };
-  }
-  return beginMorning(isWinterStarting ? drawEventCards(turnPassed) : turnPassed);
 }
 
 export function continueEndOfTurn(

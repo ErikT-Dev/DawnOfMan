@@ -64,4 +64,5 @@ export type TribeView = {
   readonly masterTargets: ReadonlyArray<MasterTarget>;
   readonly timeBankMs: number;
   readonly isAway: boolean;
+  readonly hasLeft: boolean;
 };
