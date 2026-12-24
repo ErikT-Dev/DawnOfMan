@@ -290,6 +290,7 @@
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-bold);
   text-align: left;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 

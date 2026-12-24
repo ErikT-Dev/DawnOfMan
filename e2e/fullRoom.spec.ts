@@ -17,6 +17,7 @@ import { WorkerTraffic } from "./WorkerTraffic";
 const TEST_TIME_MS = 180_000;
 const SMALLEST_SCREEN = { width: 1280, height: 720 };
 const MUTED_TEXT = "Nobody muted me yet";
+const WIDEST_NAME_START = "W".repeat(13);
 const HEARD_TEXT = "Good luck, all";
 
 type WatchedPlayer = Player & { readonly traffic: WorkerTraffic };
@@ -44,7 +45,7 @@ test("four players fill a room, chat and play, one of them on in a second tab", 
   const ann = watched(page, "Ann");
   const bob = watched(await newWindow(), "Bob");
   const cat = watched(await newWindow(), "Cat");
-  const dan = watched(await newWindow(), "Dan");
+  const dan = watched(await newWindow(), WIDEST_NAME_START);
   const players = [ann, bob, cat, dan] as const;
 
   const code = await createRoom(ann, { size: 4 });
@@ -59,6 +60,13 @@ test("four players fill a room, chat and play, one of them on in a second tab", 
   if (first === undefined || second === undefined || third === undefined || fourth === undefined) {
     throw new Error("the tribes panel does not name the four players");
   }
+
+  await test.step("the longest name stays inside its card", async () => {
+    const nameButton = ann.page
+      .getByRole("list", { name: "Tribes" })
+      .getByRole("button", { name: dan.username });
+    expect(await nameButton.evaluate((name) => name.scrollWidth <= name.clientWidth)).toBe(true);
+  });
 
   await test.step("a muted player is read by the others only", async () => {
     await openChat(first.page);
