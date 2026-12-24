@@ -40,6 +40,7 @@ export async function continueGame(
     return rejectedMessage(null, rejection ?? "room_not_found");
   }
   if (!(await enterSavedGame(db, account.id, room.id))) {
+    await refreshRoom(env, room.id);
     const reason = await findContinueRejection(db, account.id, await findRoom(db, { code }));
     return rejectedMessage(null, reason ?? "room_not_found");
   }

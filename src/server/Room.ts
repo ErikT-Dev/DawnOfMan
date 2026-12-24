@@ -78,9 +78,12 @@ export class Room extends DurableObject<Env> {
     if (isBetweenMatches) {
       await this.followRow();
     }
+    if (this.follower.deletedPlayers.mayStillPlay()) {
+      await this.followRow();
+    }
     const now = Date.now();
     this.match.catchUp(now);
-    if (this.match.stage() === "none") {
+    if (this.match.stage() === "none" || this.follower.deletedPlayers.mayStillPlay()) {
       return "not_saved";
     }
     if (this.match.stage() !== "over") {

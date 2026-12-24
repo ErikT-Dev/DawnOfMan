@@ -68,6 +68,9 @@ export class LiveMatch {
   readonly leavers = (): ReadonlyArray<AccountId> =>
     this.memory === null ? [] : leaversIn(this.memory.room).map(({ account }) => account);
 
+  readonly stillIn = (): ReadonlyArray<AccountId> =>
+    this.memory === null ? [] : playersStillIn(this.memory.room).map(({ account }) => account);
+
   readonly closeVote = (): CloseVote | null =>
     this.stage() === "running" ? this.closeVotes.current(Date.now()) : null;
 

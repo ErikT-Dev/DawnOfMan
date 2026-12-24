@@ -2,11 +2,10 @@ import type { AccountId } from "./AccountId";
 import type { AccountSet } from "./AccountSet";
 import type { ClosedMatch } from "./ClosedMatch";
 import { COUNT_STILL_PLAYING } from "./COUNT_STILL_PLAYING";
+import { IS_STILL_PLAYABLE } from "./IS_STILL_PLAYABLE";
 import { leaveUnlessPlaying } from "./leaveUnlessPlaying";
 import { NOTE_MATCH_POINTS } from "./NOTE_MATCH_POINTS";
 import { refreshFreedPlayers } from "./refreshFreedPlayers";
-
-const FEWEST_PLAYERS = 2;
 
 const KEEP_MATCH_PLAYERS = `UPDATE rooms SET match_players = players
 WHERE id = ?1 AND state = 'running' AND match_players IS NULL`;
@@ -20,7 +19,7 @@ WHERE waiting_room.id = ?1 ->> 'room' AND waiting_room.state IN ('waiting', 'sav
 AND accounts.id IN (SELECT value FROM json_each(?1, '$.accounts'))`;
 
 const SHRINK_WAITING_ROOM = `UPDATE rooms SET size = (${COUNT_STILL_PLAYING})
-WHERE id = ?1 AND state = 'waiting' AND closed_at IS NOT NULL AND (${COUNT_STILL_PLAYING}) >= ?2`;
+WHERE id = ?1 AND state = 'waiting' AND closed_at IS NOT NULL AND ${IS_STILL_PLAYABLE}`;
 
 const NOTE_ROUND = "UPDATE rooms SET round = ?2 WHERE id = ?1 AND closed_at IS NOT NULL";
 
@@ -54,7 +53,7 @@ export async function noteMatchLeavers(env: Env, leavers: Leavers): Promise<void
     db.prepare(KEEP_MATCH_PLAYERS).bind(roomId),
     db.prepare(FORGET_LEAVERS).bind(roomId, JSON.stringify(accounts)),
     ...leaveUnlessPlaying(db, waitingLeavers(leavers)),
-    db.prepare(SHRINK_WAITING_ROOM).bind(roomId, FEWEST_PLAYERS),
+    db.prepare(SHRINK_WAITING_ROOM).bind(roomId),
     ...noteClosedMatch(db, leavers),
   ]);
   await refreshFreedPlayers(env, players);

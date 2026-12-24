@@ -11,6 +11,7 @@ import type { ClosedMatch } from "./ClosedMatch";
 import type { CloseVote } from "./CloseVote";
 import { connectedAccountsOf } from "./connectedAccountsOf";
 import { currentRematchQuestion } from "./currentRematchQuestion";
+import { DeletedPlayers } from "./DeletedPlayers";
 import { deleteChat } from "./deleteChat";
 import { deleteExpiredReplays } from "./deleteExpiredReplays";
 import { earlierOf } from "./earlierOf";
@@ -67,13 +68,14 @@ type FollowerMatch = {
   readonly closeVote: () => CloseVote | null;
   readonly start: StartMatch;
   readonly forget: () => void;
-};
+} & ConstructorParameters<typeof DeletedPlayers>[1];
 
 function isFull({ players, size }: StoredRoom): boolean {
   return players.length >= size;
 }
 
 export class RoomRowFollower {
+  readonly deletedPlayers: DeletedPlayers;
   private readonly updates = new UpdateQueue();
   private readonly savedGameNews: SavedGameNews;
   private readonly publicRoomsNews: PublicRoomsNews;
@@ -85,6 +87,7 @@ export class RoomRowFollower {
     private readonly env: Env,
     private readonly match: FollowerMatch,
   ) {
+    this.deletedPlayers = new DeletedPlayers(env, match);
     this.savedGameNews = new SavedGameNews(env);
     this.publicRoomsNews = new PublicRoomsNews(env);
     this.leaversToNote = new LeaversToNote(ctx.storage.sql);
@@ -142,6 +145,7 @@ export class RoomRowFollower {
     if (event.isExpiryDue === true && this.match.stage() !== "running") {
       await freeExpiredSavedGame(this.ctx.storage, this.env, roomId);
     }
+    await this.deletedPlayers.leave(roomId);
     await this.leaversToNote.note(this.env, roomId, this.match.closed());
     const settled = await this.settle(roomId, event.closing ?? null);
     if (settled.room !== null || this.match.stage() !== "running") {

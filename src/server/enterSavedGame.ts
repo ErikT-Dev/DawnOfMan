@@ -2,6 +2,7 @@ import type { AccountId } from "./AccountId";
 import { COUNT_STILL_PLAYING } from "./COUNT_STILL_PLAYING";
 import { IS_BOT_PLACE } from "./IS_BOT_PLACE";
 import { IS_FREE_TO_JOIN } from "./IS_FREE_TO_JOIN";
+import { IS_STILL_PLAYABLE } from "./IS_STILL_PLAYABLE";
 import { moveToRoom } from "./moveToRoom";
 import { PLACE_OF_ACCOUNT } from "./PLACE_OF_ACCOUNT";
 import { REJOIN_WAIT_MS } from "./REJOIN_WAIT_MS";
@@ -21,6 +22,7 @@ accepted = CASE state WHEN 'saved' THEN (
 size = (${COUNT_STILL_PLAYING})
 WHERE id = ?2 AND (state = 'saved' OR (state = 'waiting' AND closed_at IS NOT NULL))
 AND EXISTS (SELECT 1 FROM unfinished_matches WHERE account_id = ?1 AND room_id = ?2)
+AND ${IS_STILL_PLAYABLE}
 AND ${IS_FREE_TO_JOIN}
 AND NOT EXISTS (SELECT 1 FROM rejoin_waits WHERE room_id = ?2 AND account_id = ?1 AND removed_at > ?3)`;
 

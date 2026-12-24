@@ -5,12 +5,20 @@ import { readStoredJson } from "./readStoredJson";
 import { ROOM_PLACES_SCHEMA } from "./ROOM_PLACES_SCHEMA";
 import type { StoredRoom } from "./StoredRoom";
 
+const ROOM_SIZE_SCHEMA = v.union([
+  v.picklist(ROOM_SIZES),
+  v.pipe(
+    v.literal(1),
+    v.transform(() => 2 as const),
+  ),
+]);
+
 const ACCEPTED_SCHEMA = v.array(ACCOUNT_ID_SCHEMA);
 
 export const ROOM_ROW_SCHEMA: v.GenericSchema<unknown, StoredRoom> = v.object({
   id: v.string(),
   code: v.string(),
-  size: v.picklist(ROOM_SIZES),
+  size: ROOM_SIZE_SCHEMA,
   isPublic: v.pipe(
     v.number(),
     v.transform((isPublic) => isPublic === 1),

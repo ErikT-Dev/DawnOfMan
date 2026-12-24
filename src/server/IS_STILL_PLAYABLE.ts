@@ -1,0 +1,3 @@
+import { COUNT_STILL_PLAYING } from "./COUNT_STILL_PLAYING";
+
+export const IS_STILL_PLAYABLE = `(${COUNT_STILL_PLAYING}) >= 2`;
