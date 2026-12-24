@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
-
-const ROOM_CONNECTION = /\/api\/rooms\/[^/]+\/connect$/u;
+import { ROOM_CONNECTION } from "./ROOM_CONNECTION";
 
 export async function changeRoomMessages(
   page: Page,

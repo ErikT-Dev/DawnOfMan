@@ -5,6 +5,7 @@ import { checkAccountScreen } from "./checkAccountScreen";
 import { chooseUsername } from "./chooseUsername";
 import { hasVerticalScrolling } from "./hasVerticalScrolling";
 import { logInAs } from "./logInAs";
+import { nextRoomSocket } from "./nextRoomSocket";
 import { openLinkEmailedTo } from "./openLinkEmailedTo";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
@@ -213,8 +214,11 @@ test("a match moves to another tab, is taken back and shows the lobby as soon as
 }, testInfo) => {
   test.setTimeout(120_000);
   const bob = playerOn(await secondWindow(browser, page, baseURL ?? ""), "Bob");
+  const openingRoom = nextRoomSocket(page);
   await startMatch(playerOn(page, "Ann"), bob);
+  const roomClosed = (await openingRoom).waitForEvent("close");
   const otherTab = await openLogOutInAnotherTab(page);
+  await roomClosed;
   await expect(
     page.getByRole("heading", { name: "This room was opened somewhere else." }),
   ).toBeVisible();
@@ -243,11 +247,15 @@ test("a match tab that missed the end of its login finds out after a few tries",
   const bob = playerOn(await secondWindow(browser, page, baseURL ?? ""), "Bob");
   await startMatch(playerOn(page, "Ann"), bob);
   const connectionsAtStart = roomConnections;
+  const reconnecting = nextRoomSocket(page);
   const otherTab = await openLogOutInAnotherTab(page);
-  await expect.poll(() => roomConnections).toBe(connectionsAtStart + 1);
+  const reconnected = await reconnecting;
+  expect(roomConnections).toBe(connectionsAtStart + 1);
   await expect(page.getByText("The connection was lost. Reconnecting.")).toHaveCount(0);
   const connectionsBefore = roomConnections;
+  const connectionLost = reconnected.waitForEvent("close");
   await logOutForGood(otherTab);
+  await connectionLost;
   await expect(page.getByText("The connection was lost. Reconnecting.")).toBeVisible();
   await expectLoggedOutLobby(page);
   expect(roomConnections - connectionsBefore).toBe(3);

@@ -3,8 +3,8 @@ import * as v from "valibot";
 import { ROOM_VIEW_SCHEMA } from "../src/shared/ROOM_VIEW_SCHEMA";
 import type { RoomView } from "../src/shared/RoomView";
 import type { Seat } from "../src/shared/Seat";
+import { ROOM_CONNECTION } from "./ROOM_CONNECTION";
 
-const ROOM_CONNECTION = /\/api\/rooms\/[^/]+\/connect$/u;
 const VIEW_MESSAGE_SCHEMA = v.looseObject({ type: v.literal("view"), view: v.looseObject({}) });
 const ROOM_MESSAGE_SCHEMA = v.looseObject({
   type: v.literal("room_view"),

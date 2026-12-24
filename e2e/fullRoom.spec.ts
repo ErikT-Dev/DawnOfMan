@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type WebSocket } from "@playwright/test";
 import { acceptMatch } from "./acceptMatch";
 import { createRoom } from "./createRoom";
 import { endTurn } from "./endTurn";
@@ -6,6 +6,7 @@ import { endTurnLosingAUnitIfAsked } from "./endTurnLosingAUnitIfAsked";
 import { expectNoLeaks } from "./expectNoLeaks";
 import { joinRoom } from "./joinRoom";
 import { messagesIn } from "./messagesIn";
+import { nextRoomSocket } from "./nextRoomSocket";
 import type { Player } from "./Player";
 import { playerOn } from "./playerOn";
 import { scoutAndMove } from "./scoutAndMove";
@@ -20,10 +21,17 @@ const MUTED_TEXT = "Nobody muted me yet";
 const WIDEST_NAME_START = "W".repeat(13);
 const HEARD_TEXT = "Good luck, all";
 
-type WatchedPlayer = Player & { readonly traffic: WorkerTraffic };
+type WatchedPlayer = Player & {
+  readonly traffic: WorkerTraffic;
+  readonly roomSocket: Promise<WebSocket>;
+};
 
 function watched(page: Page, name: string): WatchedPlayer {
-  return { ...playerOn(page, name), traffic: new WorkerTraffic(page) };
+  return {
+    ...playerOn(page, name),
+    traffic: new WorkerTraffic(page),
+    roomSocket: nextRoomSocket(page),
+  };
 }
 
 async function openChat(page: Page): Promise<void> {
@@ -97,16 +105,22 @@ test("four players fill a room, chat and play, one of them on in a second tab", 
 
   const secondTab = await test.step("the first player goes on in a second tab", async () => {
     const tab = await first.page.context().newPage();
-    const traffic = new WorkerTraffic(tab);
+    const inTab: WatchedPlayer = {
+      page: tab,
+      username: first.username,
+      traffic: new WorkerTraffic(tab),
+      roomSocket: nextRoomSocket(tab),
+    };
+    const roomClosed = (await first.roomSocket).waitForEvent("close");
     await tab.goto("/");
     await expect(tab.getByRole("heading", { name: "Round 2" })).toBeVisible();
+    await roomClosed;
     await expect(
       first.page.getByRole("heading", { name: "This room was opened somewhere else." }),
     ).toBeVisible();
     await openChat(tab);
     await expect(messagesIn(tab)).toContainText([HEARD_TEXT]);
     await expect(messagesIn(tab)).toHaveCount(1);
-    const inTab: WatchedPlayer = { page: tab, username: first.username, traffic };
     await endTurnLosingAUnitIfAsked(inTab, second);
     return inTab;
   });
