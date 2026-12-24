@@ -246,7 +246,7 @@ settlements are compared by position, so only the ones written are checked.
 | `game_over` | Whether the match has ended. |
 | `winners` | The seats that won. |
 | `view` | Per seat, what that player's view holds, with the fields of `then`; a value hidden from them is `hidden` (V, MP-02). |
-| `log` | Entries the match's action log must hold, such as `time_out` (TL3.3). |
+| `log` | Entries the match's action log must hold, such as `time_out` (TL3.3); on the site, the log of the last replay record exported (RM6.1). |
 | `accounts` | Accounts, with the fields of "An account in `given`", and `exists`. |
 | `rooms` | Rooms, with the fields of "A room in `given`", and `exists`. |
 | `public_rooms` | The public rooms the lobby lists, in its order: each with `code`, `size` and `players` (RM1.7). |
