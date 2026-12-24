@@ -5713,6 +5713,9 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       through it. The 5 minutes away run with the match's clock scale, as every match clock does (1 on the live site),
       so a browser test can wait for them. A match someone comes back to after its 5 minutes, before its late alarm,
       is closed all the same. Option: the index; unscaled 5 minutes. Easy to undo.
+  14. **A choice during the free time given again (3.1).** TL4.3 does not say what happens to that free time when a choice
+      of TL2 stops the turn's clock during it. What is left of it goes on after the choice, since the choice only
+      stops the clock (TL2.2). Option: it is lost. Easy to undo.
 - **Not in the spec yet:** the sentences for `saving.md` (SV1.3, SV1.7, SV2.3, SV3.1, SV3.5, SV4.3, SV4.6). They change
   the rulebook page (Q8), which guests can open, and publishing it needs the owner's go-ahead; the exact words are
   under Waiting for the owner in the phase file. They go in before the items that need them are built.

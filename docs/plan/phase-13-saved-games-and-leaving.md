@@ -99,6 +99,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   over. Rooms closed that way before this phase keep their small remains. Option: search for them by hand.
 - Q149.13: no index of unfinished matches by room, which would break the budget for a match start, and the 5 minutes
   away follow the match's clock scale (1 on the live site). Option: the index. Shows up nowhere by itself.
+- Q149.14 (TL4.3, TL2.2): free time given again that a choice of another player interrupts goes on after it. Option:
+  it is lost. Shows up in the turn clock after continuing.
 - Protected (WF-04), the harness's site driver in `tools/harness/` (1.1): `wait` also moves the clocks of a running
   match and connects its players again, a saved game in given is a real closed match, and `saved_games` and the
   players of a saved game are checked. Needed to run the scenarios of closing; no check is weaker.
@@ -204,12 +206,20 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
     `Room.test.ts` that expected the log of the outdated running match to stay now expects it gone (Q149.10).
   - For later items: a saved game has no alarm, so an outdated one is emptied only when something calls its room. 3.2
     and 2.2 call it, but the call then finds the row gone: answer `room_not_found`, and do not fail the daily run.
-- [ ] **3.1 The clock of a continued match** (small; engine only). SV3.5, TL4.3, Q149.5. The engine action that
+- [x] **3.1 The clock of a continued match** (small; engine only). SV3.5, TL4.3, Q149.5. The engine action that
   continues: the free time runs again first (75 seconds, 165 in round 1, 5 for a choice; scaled), then the clock
   goes on where it stopped with the free time that was left. During it neither the clock nor the bank moves, the
   deadline is that much later, and ending the turn adds only the first free time's rest to the bank. `ClockView`
   must stay right for the screen (`liveTimeBankMsOf.ts`). Closing again during that free time gives it in full
   again. Engine tests here; the five scenarios of TL4.3 run with 3.2.
+  - Done (2026-12-24). The state gains `turnFreeAgainMs`, the free time given again that is left (0 when an older save is
+    read). Differs: closing now takes a choice's time after its 5 free seconds from the time bank, as it does for a
+    turn, so the screen's time bank is right after continuing; the test of 1.1 for closing in a choice expects that.
+    The rest of the free time is kept while a choice interrupts the turn (Q149.14).
+  - For later items: the action is `continue_match` with `by` (`state.turn`, as for closing) and `receivedAt`, for a closed
+    match only; `apply` throws for a running one, so 3.2 checks `stage()` first. After continuing during a choice,
+    `choiceClockStartedAt` lies 5 seconds ahead. For 4.1: `continue_match` passes the closed check in `apply`; leaving
+    needs the same.
 - [ ] **1.2 The close vote** (large; needs the sentences in `saving.md`, Waiting for the owner). SV1.1 to SV1.5, Q149.6, Q149.11. `call_close_vote` and `answer_close_vote` as site
   intents with the room's `code`, handed to the room. One vote in the room's storage: who called it, the round, when,
   who was asked, who said yes; a caller's vote of this round stays noted after it ended. Nobody else connected:
