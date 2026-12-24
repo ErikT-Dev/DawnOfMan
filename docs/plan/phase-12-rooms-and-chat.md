@@ -904,6 +904,8 @@ needed; remove it when that file next changes.
 | Finisher | 23 | 110,368 | 35 | done |
 | Phase reviewer | 5 | 258,536 | 27 | done: R1 to R12 |
 | Fixer R1 to R4, R12 | 12 | 210,746 | 37 | done |
+| Releaser | 31 | 128,192 | 37 | partial: F4, F5 |
+| Fixer F4, F5 | 72 | 255,872 | 63 | done |
 
 ## Report
 
