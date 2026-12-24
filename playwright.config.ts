@@ -17,6 +17,7 @@ export default defineConfig({
   snapshotPathTemplate: "harness/screens/{testFileName}/{arg}-{projectName}{ext}",
   fullyParallel: false,
   forbidOnly: true,
+  workers: 1,
   webServer: [
     { ...STAND_IN_SERVER, reuseExistingServer: true, timeout: 120_000 },
     {
