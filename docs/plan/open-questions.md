@@ -5767,7 +5767,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       matches, beside up to 100 expired saved games and 200 waiting rooms, within the 1,000 calls to Cloudflare's own
       services the Free plan allows a run (https://developers.cloudflare.com/workers/platform/limits/, read 2026-12-24).
       The players who go on keep seeing the name a deleted player had in that match; "Deleted player" is for match
-      records (HI1.4). A player whose account was deleted during a match before this phase stays in it as away. Option: log
+      records (HI1.4). For accounts deleted before this phase see 24. Option: log
       out or delete at once and leave the matches later, which could leave a match waiting for nobody. Easy to undo. No rule
       text changed. Two scenarios of `accounts.yaml` ("A guest user who logs out leaves their match and cannot log back in",
       "Deleting an account leaves its running match and the room it is waiting in") say `match: { players: 3 }` in given now
@@ -5791,6 +5791,14 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       out of the room, because the match closed or they left it in another tab, reads both causes, not that they can join
       it again. Option: a question before calling a vote; a message when a vote fails. Easy to undo. `screens.md` lists
       what the design lacks (FE-01, UI2.1); no rule of play changed.
+  24. **Settled while review findings R1, R6, R7 and R8 were fixed.** A player whose account was deleted during a match before
+      this phase leaves that match the next time its room follows its database row (SV4.5): when someone connects, leaves or
+      continues, or when it closes. The last player who has an account then wins (SV4.4), also when they were just about to
+      leave or to continue it. Each room looks once every time it wakes with a match, by up to 4 account ids. While the
+      database cannot say who was deleted, leaving is refused with `not_saved` ("Try again"), so a deleted player can never
+      win. A saved game with fewer than 2 players still in it cannot be continued: the answer is `room_not_found`, and the
+      room ends the match. A room row with size 1 reads as size 2, so it can always be opened and left. Option:
+      a migration that finds these matches, which cannot change the match kept in the room. Easy to undo. No rule text changed.
 - **Not in the spec yet:** the sentences for `saving.md` (SV1.3, SV1.7, SV2.3, SV3.1, SV3.5, SV4.3, SV4.6). They change
   the rulebook page (Q8), which guests can open, and publishing it needs the owner's go-ahead; the exact words are
   under Waiting for the owner in the phase file. They go in before the items that need them are built.
