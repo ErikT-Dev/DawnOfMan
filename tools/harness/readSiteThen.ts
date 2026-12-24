@@ -1,5 +1,7 @@
 import { accountsForThen } from "./accountsForThen.ts";
 import { deliveredForThen } from "./deliveredForThen.ts";
+import { historyForThen } from "./historyForThen.ts";
+import { noMatchRecordsYet } from "./noMatchRecordsYet.ts";
 import { onlineForThen } from "./onlineForThen.ts";
 import { publicRoomsForThen } from "./publicRoomsForThen.ts";
 import { roomsForThen } from "./roomsForThen.ts";
@@ -28,6 +30,10 @@ export async function readSiteThen(
       return publicRoomsForThen(context);
     case "log":
       return context.exportedLogs.at(-1);
+    case "records":
+      return noMatchRecordsYet(context.server);
+    case "history":
+      return historyForThen(context.server, expected);
     case "emails":
       return context.emails.map(({ to, kind }) => ({ to, kind }));
     default:

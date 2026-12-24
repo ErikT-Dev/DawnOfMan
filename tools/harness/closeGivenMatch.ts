@@ -1,10 +1,13 @@
 import type { TestHarness } from "wrangler";
 import { apply } from "../../src/rules/apply.ts";
+import { queryRows } from "./queryRows.ts";
 import { readRoomRows } from "./readRoomRows.ts";
 import { readSavedMatch } from "./readSavedMatch.ts";
 import { restartRoom } from "./restartRoom.ts";
 import { roomStorageOf } from "./roomStorageOf.ts";
 import type { SiteBindings } from "./SiteBindings.ts";
+
+const CLOSE_NOW = "UPDATE rooms SET closed_at = ?2 WHERE id = ?1";
 
 const WRITE_STATE = "UPDATE saved_match SET state = json_set(state, '$.game', json(?))";
 
@@ -30,4 +33,5 @@ export async function closeGivenMatch(server: TestHarness, code: string): Promis
   if (saved?.state !== "saved") {
     throw new Error(`the match of ${code} in given is not a saved game`);
   }
+  await queryRows(server, CLOSE_NOW, room.id, Date.now());
 }
