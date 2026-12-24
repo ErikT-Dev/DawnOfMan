@@ -9,7 +9,15 @@ export function totalTally(played: ReadonlyArray<PlayedMatch>): ActionTally {
       trades: total.trades + match.tally.trades,
       settlementsBuilt: total.settlementsBuilt + match.tally.settlementsBuilt,
       traditionsAdopted: total.traditionsAdopted + match.tally.traditionsAdopted,
+      playersLeft: total.playersLeft + match.tally.playersLeft,
     }),
-    { attacks: 0, escapes: 0, trades: 0, settlementsBuilt: 0, traditionsAdopted: 0 },
+    {
+      attacks: 0,
+      escapes: 0,
+      trades: 0,
+      settlementsBuilt: 0,
+      traditionsAdopted: 0,
+      playersLeft: 0,
+    },
   );
 }

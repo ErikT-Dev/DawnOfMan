@@ -4,4 +4,5 @@ export type ActionTally = {
   readonly trades: number;
   readonly settlementsBuilt: number;
   readonly traditionsAdopted: number;
+  readonly playersLeft: number;
 };

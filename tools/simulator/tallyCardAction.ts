@@ -46,6 +46,9 @@ export function tallyCardAction(
   action: GameAction,
   states: StepStates,
 ): CardTally {
+  if (action.type === "leave_match") {
+    return tally;
+  }
   const { before, after } = states;
   const rises = ageRises(states);
   return {

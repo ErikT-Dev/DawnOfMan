@@ -43,8 +43,8 @@ function cardTallyOf(matches: ReadonlyArray<PlayedMatch>): string {
 function endTallyOf(toEnd: ReadonlyArray<PlayedMatch>, all: ReadonlyArray<PlayedMatch>): string {
   const ended = toEnd.filter(({ match }) => match.hasEnded);
   const mostRounds = Math.max(0, ...toEnd.map(({ match }) => match.roundsPlayed));
-  const { settlementsBuilt, traditionsAdopted } = totalTally(all);
-  return `<p>${String(ended.length)} of the ${String(toEnd.length)} matches played from the dealt start to their end ended, the longest after ${String(mostRounds)} rounds. Over all matches the bots built ${String(settlementsBuilt)} settlements and adopted ${String(traditionsAdopted)} traditions.</p>`;
+  const { settlementsBuilt, traditionsAdopted, playersLeft } = totalTally(all);
+  return `<p>${String(ended.length)} of the ${String(toEnd.length)} matches played from the dealt start to their end ended, the longest after ${String(mostRounds)} rounds. Over all matches the bots built ${String(settlementsBuilt)} settlements and adopted ${String(traditionsAdopted)} traditions, and ${String(playersLeft)} players left their match.</p>`;
 }
 
 function timeTallyOf(played: ReadonlyArray<PlayedMatch>, session: PlayedMatch): string {

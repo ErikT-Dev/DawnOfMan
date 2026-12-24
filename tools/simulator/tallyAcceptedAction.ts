@@ -28,6 +28,9 @@ export function tallyAcceptedAction(
   if (action.type === "adopt_tradition") {
     return { ...tally, traditionsAdopted: tally.traditionsAdopted + 1 };
   }
+  if (action.type === "leave_match") {
+    return { ...tally, playersLeft: tally.playersLeft + action.seats.length };
+  }
   if (action.type !== "attack") {
     return tally;
   }

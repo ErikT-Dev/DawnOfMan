@@ -1,3 +1,4 @@
+import { hasTribeLeft } from "../../src/rules/hasTribeLeft.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
 
@@ -24,7 +25,10 @@ function endProblem(before: GameState, after: GameState): string | undefined {
   if (before.winners !== null) {
     return after.winners === null ? "a match that was over started again" : undefined;
   }
-  const lastSeat = before.tribes.at(-1)?.seat;
+  const lastSeat = before.tribes.filter((tribe) => !hasTribeLeft(tribe)).at(-1)?.seat;
+  if (after.tribes.filter((tribe) => !hasTribeLeft(tribe)).length <= 1) {
+    return after.winners === null ? "the match goes on with fewer than 2 players" : undefined;
+  }
   const hasRoundEnded = after.winners !== null || after.round > before.round;
   const shouldEnd = hasRoundEnded && before.turn === lastSeat && isLastDeckEmptyIn(before);
   if (after.winners !== null && !shouldEnd) {

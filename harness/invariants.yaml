@@ -71,9 +71,9 @@
   rules: [T1.1, SV4.3]
   check: While the match runs, exactly one seat has the turn, and it is a seat that has not left.
 - id: game-ends-with-the-age-6-deck
-  name: The match ends exactly when the round with an empty age 6 deck ends
-  rules: [T6.1, D2.4]
-  check: The match is over after a step only if the age 6 deck became empty in a round that has just ended; and then it is over.
+  name: The match ends exactly when the round with an empty age 6 deck ends, or when only one player is left
+  rules: [T6.1, D2.4, SV4.4]
+  check: The match is over after a step only if the age 6 deck became empty in a round that has just ended, or fewer than 2 players are still in the match; and then it is over.
 - id: rejected-steps-change-nothing
   name: A rejected step changes nothing
   rules: [A1.5, MP-10]

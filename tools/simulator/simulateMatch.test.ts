@@ -15,6 +15,7 @@ const OPTIONS = {
   maxRounds: Number.POSITIVE_INFINITY,
   acceptedActions: Number.POSITIVE_INFINITY,
   hostileShare: 0.3,
+  leavingShare: 0,
   longestThinkMs: 5000,
   shouldCheckInvariants: true,
 } as const;
@@ -33,6 +34,12 @@ describe("simulateMatch", () => {
     const match = simulateMatch(OPTIONS);
     expect(match.failures).toEqual([]);
     expect([match.steps, match.accepted > 0, match.rejected > 0]).toEqual([60, true, true]);
+  });
+
+  it("lets players leave until one of them wins, with every invariant holding", () => {
+    const match = simulateMatch({ ...OPTIONS, leavingShare: 0.1 });
+    expect(match.failures).toEqual([]);
+    expect([match.hasEnded, match.tally.playersLeft]).toEqual([true, 2]);
   });
 
   it("stops once the match has the accepted actions it asked for", () => {
@@ -126,7 +133,14 @@ describe("the simulator's count of attacks, escapes and trades", () => {
     },
   });
   const attack = { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" } as const;
-  const none = { attacks: 0, escapes: 0, trades: 0, settlementsBuilt: 0, traditionsAdopted: 0 };
+  const none = {
+    attacks: 0,
+    escapes: 0,
+    trades: 0,
+    settlementsBuilt: 0,
+    traditionsAdopted: 0,
+    playersLeft: 0,
+  };
 
   it("counts an attack whose attacked unit escapes, and a trade", () => {
     const escaped = tallyAcceptedAction(none, attack, { before, after: before });
@@ -172,7 +186,7 @@ describe("the simulator's count of attacks, escapes and trades", () => {
       ...played,
       match: {
         ...played.match,
-        tally: { ...none, trades: 2, settlementsBuilt: 1, traditionsAdopted: 1 },
+        tally: { ...none, trades: 2, settlementsBuilt: 1, traditionsAdopted: 1, playersLeft: 1 },
       },
     };
     expect(tallyShortfalls([dealt, traded])).toEqual([
@@ -181,7 +195,7 @@ describe("the simulator's count of attacks, escapes and trades", () => {
     ]);
   });
 
-  it("names a settlement built and a tradition adopted that no simulated match made", () => {
+  it("names a settlement, a tradition and a player leaving that no simulated match had", () => {
     const played = { options: OPTIONS, match: simulateMatch({ ...OPTIONS, maxSteps: 0 }) };
     const fought = {
       ...played,
@@ -190,6 +204,7 @@ describe("the simulator's count of attacks, escapes and trades", () => {
     expect(tallyShortfalls([fought])).toEqual([
       "the simulated matches built no settlement",
       "the simulated matches adopted no tradition",
+      "no player left a simulated match",
     ]);
   });
 });

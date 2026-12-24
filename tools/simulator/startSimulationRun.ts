@@ -1,3 +1,4 @@
+import { createSeededRng } from "../../src/rules/createSeededRng.ts";
 import * as v from "valibot";
 import { ACCOUNT_ID_SCHEMA } from "../../src/server/ACCOUNT_ID_SCHEMA.ts";
 import type { AccountId } from "../../src/server/AccountId.ts";
@@ -37,10 +38,18 @@ export function startSimulationRun(options: SimulationOptions): SimulationRun {
     lastActionMessages: new Map(),
     stepLog: [],
     actionMilliseconds: [],
+    leavingRng: createSeededRng(options.seed),
     memory: { room, actionCount: 0 },
     replay: { state: startStateFor(options.players, options.seed, options.start), actions: 0 },
     rejected: 0,
-    tally: { attacks: 0, escapes: 0, trades: 0, settlementsBuilt: 0, traditionsAdopted: 0 },
+    tally: {
+      attacks: 0,
+      escapes: 0,
+      trades: 0,
+      settlementsBuilt: 0,
+      traditionsAdopted: 0,
+      playersLeft: 0,
+    },
     cardTally: NO_CARD_TALLY,
     mostRowsWritten: 0,
     largestStateRowBytes: storage.stateRowBytes(),

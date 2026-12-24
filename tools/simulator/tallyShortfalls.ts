@@ -7,6 +7,7 @@ const UNLOCKED_TALLY_NAMES: ReadonlyArray<keyof ActionTally> = ["attacks", "esca
 const PLAYED_TALLY_TEXTS: ReadonlyArray<readonly [keyof ActionTally, string]> = [
   ["settlementsBuilt", "the simulated matches built no settlement"],
   ["traditionsAdopted", "the simulated matches adopted no tradition"],
+  ["playersLeft", "no player left a simulated match"],
 ];
 
 export function tallyShortfalls(played: ReadonlyArray<PlayedMatch>): ReadonlyArray<string> {

@@ -17,6 +17,7 @@ import { findStepProblems } from "./findStepProblems.ts";
 import { findStepSaveProblems } from "./findStepSaveProblems.ts";
 import { findViewProblems } from "./findViewProblems.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
+import { leavingAtRandom } from "./leavingAtRandom.ts";
 import { moveSimulatedAlarm } from "./moveSimulatedAlarm.ts";
 import { nextStepTime } from "./nextStepTime.ts";
 import { SIMULATED_STEP_KINDS } from "./SIMULATED_STEP_KINDS.ts";
@@ -168,6 +169,17 @@ function runDueAlarms(run: SimulationRun, until: number): ReadonlyArray<Invarian
   return [];
 }
 
+function playLeaving(
+  run: SimulationRun,
+  leaving: RoomMessageOutcome,
+): ReadonlyArray<InvariantFinding> {
+  const before = run.memory.room;
+  run.stepLog.push(`seat ${String(leaving.accepted?.action.by)} leaves the match`);
+  keepAccepted(run, leaving);
+  moveSimulatedAlarm(run);
+  return stepProblems(run, before, leaving, deliver(run, leaving.room, leaving.views));
+}
+
 function playStep(run: SimulationRun, rng: Rng): ReadonlyArray<InvariantFinding> {
   const sentAt = nextStepTime(run, rng);
   const alarmFindings = runDueAlarms(run, sentAt);
@@ -176,6 +188,10 @@ function playStep(run: SimulationRun, rng: Rng): ReadonlyArray<InvariantFinding>
   }
   run.now = sentAt;
   wakeRoom(run, sentAt);
+  const leaving = leavingAtRandom(run);
+  if (leaving !== null) {
+    return playLeaving(run, leaving);
+  }
   const before = run.memory.room;
   const step = buildSimulatedStep(
     {
