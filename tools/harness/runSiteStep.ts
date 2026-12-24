@@ -14,6 +14,7 @@ import { postAs } from "./postAs.ts";
 import { postRawIntent } from "./postRawIntent.ts";
 import { runAccountStep } from "./runAccountStep.ts";
 import { sendChat } from "./sendChat.ts";
+import { sendRematch } from "./sendRematch.ts";
 import { SITE_TABS } from "./SITE_TABS.ts";
 import type { SiteContext } from "./SiteContext.ts";
 import type { SiteReply } from "./SiteReply.ts";
@@ -99,6 +100,10 @@ async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<st
       );
     case "send_chat":
       return sendChat(context, step.as, step.text);
+    case "ask_rematch":
+      return sendRematch(context, step.as, { type: "ask_rematch" });
+    case "answer_rematch":
+      return sendRematch(context, step.as, { type: "answer_rematch", answer: step.answer });
     case "connect":
       return connectAccount(context, step.as, step.tab);
     case "play":

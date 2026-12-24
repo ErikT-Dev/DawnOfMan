@@ -25,6 +25,8 @@ export const SITE_DRIVER: ScenarioDriver = {
     "set_room_size",
     "answer_start",
     "send_chat",
+    "ask_rematch",
+    "answer_rematch",
     "connect",
     "disconnect",
     "wait",
