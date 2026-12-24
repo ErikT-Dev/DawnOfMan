@@ -1,8 +1,8 @@
 import { expect, type Page } from "@playwright/test";
 import { acceptMatch } from "./acceptMatch";
+import { callCloseVote } from "./callCloseVote";
 import { checkAccountScreen } from "./checkAccountScreen";
 import { chooseUsername } from "./chooseUsername";
-import { closeMatchAlone } from "./closeMatchAlone";
 import { createRoom } from "./createRoom";
 import { joinRoom } from "./joinRoom";
 import { MADE_UP_SAVED_GAMES } from "./MADE_UP_SAVED_GAMES";
@@ -60,9 +60,11 @@ test("a closed match is a saved game that waits in its room for the other player
   await acceptMatch([ann, bob]);
   await bob.page.close();
   await expect(page.getByText("Away", { exact: true })).toBeVisible();
-  await closeMatchAlone(ann, code);
+  await callCloseVote(page);
 
-  await expect(page.getByRole("alert")).toContainText("It is kept as a saved game.");
+  await expect(page.getByRole("alert")).toContainText(
+    `You closed the match in room ${code}: no other player was connected. It is kept as a saved game.`,
+  );
   await checkAccountScreen(page, testInfo, "lobby-after-closing");
   await page.getByRole("button", { name: `Continue match ${code}` }).click();
   await expect(page.getByRole("heading", { name: "Players (1 of 2)" })).toBeVisible();

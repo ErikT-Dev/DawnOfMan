@@ -1,9 +1,12 @@
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 import type { CloseVoteView } from "../src/shared/CloseVoteView";
 import type { RoomPlayerView } from "../src/shared/RoomPlayerView";
+import { callCloseVote } from "./callCloseVote";
 import { changeMatchOn } from "./changeMatchOn";
 import { checkAccountScreen } from "./checkAccountScreen";
+import { closeVoteOn } from "./closeVoteOn";
 import { endOfMatchOn } from "./endOfMatchOn";
+import { openMenu } from "./openMenu";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
 import { startMatch } from "./startMatch";
@@ -39,10 +42,6 @@ function voteOf(change: Partial<CloseVoteView>): CloseVoteView {
   };
 }
 
-async function openMenu(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Menu", exact: true }).click();
-}
-
 test("players vote on closing the match, and leaving it makes the last one win", async ({
   page,
   browser,
@@ -56,17 +55,16 @@ test("players vote on closing the match, and leaving it makes the last one win",
   await openMenu(page);
   await checkAccountScreen(page, testInfo, "game-menu");
   await page.getByRole("button", { name: "Close match" }).click();
-  const annsVote = page.getByRole("region", { name: "Close the match?" });
+  const annsVote = closeVoteOn(page);
   await expect(annsVote).toContainText("0 of 1 player asked said yes.");
   await checkAccountScreen(page, testInfo, "vote-as-caller");
-  const bobsVote = bob.page.getByRole("region", { name: "Close the match?" });
+  const bobsVote = closeVoteOn(bob.page);
   await expect(bobsVote).toContainText(`${ann.username} called a vote`);
   await bobsVote.getByRole("button", { name: "No, play on" }).click();
   await expect(annsVote).toHaveCount(0);
   await expect(bobsVote).toHaveCount(0);
 
-  await openMenu(page);
-  await page.getByRole("button", { name: "Close match" }).click();
+  await callCloseVote(page);
   await expect(page.getByRole("alert")).toContainText("You have already called a vote");
   await checkAccountScreen(page, testInfo, "vote-refused");
   await page.getByRole("button", { name: "Dismiss" }).click();
@@ -94,7 +92,7 @@ test("a vote and players who left are shown among four tribes", async ({
     ...FOUR_PLAYERS,
     closeVote: voteOf({}),
   });
-  const vote = page.getByRole("region", { name: "Close the match?" });
+  const vote = closeVoteOn(page);
   await expect(vote.getByRole("button", { name: "No, play on" })).toBeInViewport({ ratio: 1 });
   expect(await vote.evaluate((card) => card.scrollWidth <= card.clientWidth)).toBe(true);
   await expect(page.getByRole("list", { name: "Tribes" }).getByText("Left")).toHaveCount(1);
