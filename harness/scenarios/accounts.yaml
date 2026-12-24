@@ -47,12 +47,15 @@
   covers: [AC1.3]
   given:
     accounts:
-      - { name: Ann, saved_games: [GHIJKL] }
+      - { name: Ann, saved_games: [GHJKMN] }
+      - { name: Bob, saved_games: [GHJKMN] }
+    rooms:
+      - { code: GHJKMN, players: [Ann, Bob], state: saved }
   when:
     - { action: sign_up, as: Ann, email: ann@example.com, password: hunter-gatherer }
   then:
     accounts:
-      - { name: Ann, registered: true, saved_games: [GHIJKL] }
+      - { name: Ann, registered: true, saved_games: [GHJKMN] }
 
 - name: A username changed at signup does not count as a change
   covers: [AC1.3, AC2.4]

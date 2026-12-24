@@ -476,7 +476,7 @@
     - { action: continue_game, as: Bob, code: ABCDEF }
     - { action: answer_start, as: Ann, answer: "yes" }
     - { action: answer_start, as: Bob, answer: "yes" }
-    - { action: wait, seconds: 7 }
+    - { action: wait, seconds: 12 }
   then:
     rooms:
       - code: ABCDEF
