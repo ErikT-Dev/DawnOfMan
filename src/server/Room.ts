@@ -4,9 +4,11 @@ import type { SessionToken } from "../shared/SessionToken";
 import type { AccountId } from "./AccountId";
 import { clockViewOf } from "../rules/clockViewOf";
 import { sharedViewOf } from "../rules/sharedViewOf";
-import type { Seat } from "../shared/Seat";
 import { attachmentOf } from "./attachmentOf";
+import { awaySeatsOf } from "./awaySeatsOf";
 import { clockScaleOf } from "./clockScaleOf";
+import { closeAfterTooManyRejections } from "./closeAfterTooManyRejections";
+import { closeOlderConnections } from "./closeOlderConnections";
 import { closeOutdatedRoom } from "./closeOutdatedRoom";
 import { connectedAccountsOf } from "./connectedAccountsOf";
 import { connectionAttachmentFrom } from "./connectionAttachmentFrom";
@@ -119,6 +121,7 @@ export class Room extends DurableObject<Env> {
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server, [attachment.account]);
     server.serializeAttachment(attachment);
+    closeOlderConnections(this.ctx.getWebSockets(attachment.account), server);
     if (this.isClosed) {
       server.close(ROOM_CLOSED_CODE, "room_closed");
     }
@@ -182,6 +185,9 @@ export class Room extends DurableObject<Env> {
     this.keep(outcome);
     sendMessage(connection, outcome.reply);
     this.sendViews(outcome.room, outcome.views);
+    if (outcome.reply.type === "rejected") {
+      await this.countRejection(connection, receivedAt);
+    }
     await this.moveAlarmToNextDeadline();
     if (outcome.reply.type === "view") {
       await this.followRow({ newcomer: connection });
@@ -202,6 +208,13 @@ export class Room extends DurableObject<Env> {
       await this.followRow({ newcomer: connection });
     } else {
       sendMessage(connection, answer);
+      await this.countRejection(connection, Date.now());
+    }
+  }
+
+  private async countRejection(connection: WebSocket, rejectedAt: number): Promise<void> {
+    if (closeAfterTooManyRejections(connection, rejectedAt)) {
+      await this.noticeClosing(connection);
     }
   }
 
@@ -226,16 +239,8 @@ export class Room extends DurableObject<Env> {
     }
   }
 
-  private awaySeatsOf(
-    players: ReadonlyArray<RoomPlayer>,
-    closing: WebSocket | null,
-  ): ReadonlyArray<Seat> {
-    const connected = connectedAccountsOf(this.ctx.getWebSockets(), closing);
-    return players.filter(({ account }) => !connected.includes(account)).map(({ seat }) => seat);
-  }
-
   private withCurrentAwaySeats(memory: RoomMemory): RoomMemory {
-    const awaySeats = this.awaySeatsOf(memory.room.players, null);
+    const awaySeats = awaySeatsOf(memory.room.players, this.ctx.getWebSockets());
     return { ...memory, room: { ...memory.room, awaySeats } };
   }
 
@@ -243,7 +248,7 @@ export class Room extends DurableObject<Env> {
     if (this.memory === null) {
       return [];
     }
-    const awaySeats = this.awaySeatsOf(this.memory.room.players, closing);
+    const awaySeats = awaySeatsOf(this.memory.room.players, this.ctx.getWebSockets(), closing);
     const { room, views } = noticeAwaySeats(this.memory.room, awaySeats, Date.now());
     this.memory = { ...this.memory, room };
     this.sendViews(room, views);

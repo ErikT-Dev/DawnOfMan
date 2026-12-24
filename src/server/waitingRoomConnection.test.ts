@@ -16,6 +16,7 @@ import worker from "./worker";
 const LEFT_ROOM = 4002;
 const START_NOT_ACCEPTED = 4003;
 const LOGGED_OUT = 4001;
+const OPENED_ELSEWHERE = 4004;
 const AWAY_MS = 10_000;
 const QUESTION_MS = 20_000;
 
@@ -235,11 +236,11 @@ describe("a player away from a waiting room", () => {
     expect(roomOfReply(back.reply).players).toEqual(["Gone1", "Gone2"]);
   });
 
-  it("stays while a second window is open", async () => {
+  it("stays when the room moves to a second tab, which closes the first", async () => {
     const { id, code, tokens, tabs } = await openRoom(3, ["Twice1"]);
     await openRoomTab(code, tokens[0] ?? "");
 
-    tabs[0]?.close();
+    expect(await tabs[0]?.closed).toBe(OPENED_ELSEWHERE);
     await env.ROOMS.getByName(id).refresh();
 
     expect(await alarmOf(id)).toBeNull();
