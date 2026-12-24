@@ -864,6 +864,8 @@ needed; remove it when that file next changes.
 | Builder 7.3 | 19 | 285,961 | 50 | done |
 | Builder 7.4 | 61 | 311,852 | 70 | done |
 | Finisher | 23 | 110,368 | 35 | done |
+| Phase reviewer | 5 | 258,536 | 27 | done: R1 to R12 |
+| Fixer R1 to R4, R12 | 12 | 210,746 | 37 | done |
 
 ## Report
 
