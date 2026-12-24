@@ -67,7 +67,8 @@
   player's chat is not on screen, new messages add to an unread count. There is no sound.
 - **RM5.4** A message is one line of plain text, 1 to 200 characters as the player sees them (an
   emoji counts as 1), and at most 800 bytes. Line breaks, tabs and other control characters
-  become spaces, and spaces at the start and end are removed; an empty message is not sent.
+  become spaces, also the invisible ones that turn the direction of the text around; spaces at the
+  start and end are removed; an empty message is not sent.
 - **RM5.5** A player can send at most 1 message every 2 seconds and at most 100 messages in one
   room. A player who reaches a limit is told which one and when they can send again. A refused
   message is not sent, not saved and not counted.

@@ -158,6 +158,7 @@ scenarios:
       - "A muted player still sees the messages of the player who muted them"
       - "A mute lasts until it is undone"
       - "Line breaks and tabs become spaces and spaces at the ends are removed"
+      - "Invisible characters that turn the text around become spaces"
       - "A message of only spaces is not sent"
       - "A message of 200 characters is sent"
       - "A message of 201 characters is refused"
