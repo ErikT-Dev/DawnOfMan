@@ -154,6 +154,12 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Item 3.1 (protected, WF-04; WF-05): the site driver in `tools/harness/` makes rooms whose match has ended,
   with their chat, and reads the chat back for `then`; `HARNESS.md` says who is in such a room. Shows up in
   the harness report.
+- Q148.23: a match's replay record is made when the match ends; a deleted room keeps only these records,
+  and the export by room code gives the match that ended last with that code. Options in Q148. Shows up
+  only in the export for the people who run the site.
+- Item 5 (protected, WF-04; WF-05): the site driver in `tools/harness/` exports replay records with the
+  site's secret, reads their log for `then`, and lets time pass in deleted rooms that still hold one;
+  `HARNESS.md` says what `log` means there. Shows up in the harness report.
 - Q148.9 (WF-05): one chat scenario broke the limit of 1 message every 2 seconds and now waits.
 
 ## Waiting for the owner
@@ -438,11 +444,25 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
     in `createHarnessSetup.ts` when the match record joins it.
   - Releaser: the version before this phase cannot read a room in the state `ended`; going back needs
     those rooms closed first.
-- [ ] **5 Replays** (small). RM6.1, RM6.2, Q148.12, DO-06. Each ended match keeps its own record in the
+- [x] **5 Replays** (small). RM6.1, RM6.2, Q148.12, DO-06. Each ended match keeps its own record in the
   room for 30 days (so 3.2 can start another), removed by the alarm with its `replays` row; the room's
   storage is emptied when the last one goes. `GET /site/room-codes/<code>/replay` with the site's
   secret, for a running match too; 404 without the secret or a record. The driver: `export_replay` (404
   is `room_not_found`), `log`, `match.seed`.
+  Done (2026-12-24). The three scenarios of this phase in `replays.yaml` pass. The full check passed in 3.0 minutes.
+  For later items:
+  - 3.2: the finished match already has its record (`keepReplay.ts`, table `match_replays` in the room)
+    when the room is `ended`. To start another match, call `forgetMatch(sql)` (drops `saved_match` and
+    `action_log`) and `this.match.forget()` (clears the room's memory), as `RoomRowFollower.emptyStorage`
+    does; then `Room.startMatch` makes a new one with a new seed. The alarm of a room that is not playing
+    is the earlier of its next change and `nextReplayExpiryOf`. `Room.ts` is at 299 of its 300 lines:
+    take something out before adding.
+  - 3.2: a record counts as the present match's when seed and setup (with its start time) are the same.
+  - 13: a closed match (`saved`) needs the same alarm rule for older records in its room; an expired saved
+    game deletes its records too (RM6.2). The scenario "A saved game that expires is deleted with its
+    replay record" can use the driver's `export_replay` as it is.
+  - Open gap: a room closed because its save is outdated (`closeOutdatedRoom.ts`) keeps its match for ever
+    and has no `replays` row (DO-06). A phase that raises `SAVE_SCHEMA_VERSION` should settle it.
 - [ ] **3.2 The rematch** (large). RM4.3, SV2.2 for `too_many_unfinished_matches`. `ask_rematch` and
   `answer_rematch` over the room's connection; the question, its 20 seconds and who accepted live in
   the room's storage and show in `RoomView`. When all accept, the finished match becomes a replay

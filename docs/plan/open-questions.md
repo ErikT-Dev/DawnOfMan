@@ -5488,6 +5488,22 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       - **In scenarios** (WF-05), the players of an ended room are connected, and one with fewer players
         than its size has lost the others after the match; `HARNESS.md` says so.
       - All easy to undo.
+  23. **Replays (item 5).**
+      - **When the record is made:** the room copies the match's seed, setup and actions to a record of
+        its own the moment it notes the end, before it tells the database, so a retry keeps the same end
+        time. The 24 hours of 22 therefore start at that moment too, also when the database was away.
+        Until the room is deleted, the match is stored twice. Option: move the match only when the
+        room is deleted, which can lose the end time when the last player leaves at once.
+      - **When the room is deleted,** everything but its replay records goes; its one alarm then waits
+        for the oldest record to be 30 days old, deletes it and its `replays` row, and empties the storage
+        with the last one.
+      - **During a match** the alarm belongs to the turns, so a record of an earlier match in the same
+        room that turns 30 days old then is deleted at the next connection or when the match ends.
+      - **The export by room code** gives the match of the room that has the code now, or else the match
+        that ended last with that code. A room waiting for players does not hide an older match.
+      - **Not covered:** a room closed because its save is outdated (AR-09) keeps its match for ever, as
+        before; its match never ended, and it has no `replays` row.
+      - All easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
   `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
   `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.
