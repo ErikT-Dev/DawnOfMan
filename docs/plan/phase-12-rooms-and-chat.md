@@ -700,6 +700,11 @@ F2 fixed (2026-12-24): the full check passed in 3.58 and 3.68 minutes; every tes
   `fetch` refuses ("bad port"), because this computer hands out ports from 1024 up. It can come back
   at random until the port range is changed (Waiting for the owner).
 
+Open, for a fixer after the review:
+
+- F3: a username of 20 wide letters runs past its card in the tribes panel (older than item 7.3, which
+  found it).
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -719,6 +724,7 @@ F2 fixed (2026-12-24): the full check passed in 3.58 and 3.68 minutes; every tes
 | Builder 6 | 22 | 294,086 | 45 | done |
 | Builder 7.1 | 16 | 261,697 | 46 | done |
 | Builder 7.2 | 20 | 282,221 | 51 | done |
+| Builder 7.3 | 19 | 285,961 | 50 | done |
 
 ## Report
 
