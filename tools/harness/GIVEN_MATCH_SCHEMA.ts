@@ -148,6 +148,9 @@ export const GIVEN_MATCH_SCHEMA: v.GenericSchema<unknown, GivenMatch> = v.pipe(
     events: v.exactOptional(v.array(v.picklist(EVENT_CARDS))),
     event_deck: v.exactOptional(v.array(v.picklist(EVENT_CARDS))),
     clock: v.exactOptional(SECONDS_SCHEMA),
+    pending: v.exactOptional(
+      v.object({ kind: v.literal("lose_unit"), by: v.picklist(SEATS) }),
+    ),
   }),
   v.transform(({ deck_in_play: deckInPlay, card_row: cardRow, cards_taken: cardsTaken, event_deck: eventDeck, clock, ...match }) => ({
     ...match,

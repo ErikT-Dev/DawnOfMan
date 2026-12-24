@@ -91,7 +91,11 @@ async function connectPlayers(context: SiteContext, names: ReadonlyArray<string>
 
 async function seedRunningRoom(context: SiteContext, room: GivenRoom): Promise<void> {
   await startGivenMatch(context, room);
-  await connectPlayers(context, room.players);
+  const away = room.match?.away ?? [];
+  await connectPlayers(
+    context,
+    room.players.filter((name, index) => !away.some((seat) => seat === index + 1)),
+  );
 }
 
 async function seedEndedRoom(context: SiteContext, room: GivenRoom): Promise<void> {

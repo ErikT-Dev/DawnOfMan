@@ -7,6 +7,7 @@ import { playersInMatchOf } from "./playersInMatchOf.ts";
 import { readRoomRows } from "./readRoomRows.ts";
 import { readSavedMatch } from "./readSavedMatch.ts";
 import type { ROOM_ROW_SCHEMA } from "./ROOM_ROW_SCHEMA.ts";
+import { turnClockForThen } from "./turnClockForThen.ts";
 import type { SiteBindings } from "./SiteBindings.ts";
 import type { SiteContext } from "./SiteContext.ts";
 
@@ -50,16 +51,19 @@ async function awayPlayersOf(
 }
 
 async function matchForThen(
-  server: TestHarness,
+  { server, startedAt }: SiteContext,
   room: RoomRow,
   listed: ReadonlyArray<string> | undefined,
   expected: Readonly<Record<string, unknown>>,
 ): Promise<Readonly<Record<string, unknown>>> {
-  const { away, ...stateFields } = expected;
+  const { away, clock, ...stateFields } = expected;
   const { game } = await readSavedMatch(server, room.id);
   const now = Date.now();
   return {
     ...(away === undefined ? {} : { away: await awayPlayersOf(server, room, listed) }),
+    ...(clock === undefined
+      ? {}
+      : { clock: turnClockForThen(game, clock, { now, realMs: now - startedAt }) }),
     ...Object.fromEntries(
       Object.entries(stateFields).map(([field, value]) => [
         field,
@@ -89,7 +93,7 @@ export async function roomsForThen(
             match:
               match === undefined
                 ? undefined
-                : await matchForThen(context.server, row, players, match),
+                : await matchForThen(context, row, players, match),
             exists: true,
           },
     );

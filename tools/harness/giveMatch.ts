@@ -1,5 +1,6 @@
 import type { TestHarness } from "wrangler";
 import { createStateFromGiven } from "../../src/rules/createStateFromGiven.ts";
+import type { GameState } from "../../src/rules/GameState.ts";
 import type { GivenMatch } from "../../src/rules/GivenMatch.ts";
 import { PLAYER_COUNTS } from "../../src/rules/PLAYER_COUNTS.ts";
 import { SEATS } from "../../src/shared/SEATS.ts";
@@ -15,6 +16,13 @@ type RoomToGive = {
   readonly players: ReadonlyArray<string>;
   readonly match: GivenMatch;
 };
+
+function withClocksFromNow(state: GameState): GameState {
+  const now = Date.now();
+  return state.waitingChoice === null
+    ? { ...state, turnClock: { ...state.turnClock, runningSince: now } }
+    : { ...state, choiceClockStartedAt: now };
+}
 
 export async function giveMatch(
   server: TestHarness,
@@ -33,7 +41,7 @@ export async function giveMatch(
   const storage = await roomStorageOf(server, room.id);
   await storage.exec(
     WRITE_MATCH,
-    JSON.stringify({ ...state, turnClock: { ...state.turnClock, runningSince: Date.now() } }),
+    JSON.stringify(withClocksFromNow(state)),
     JSON.stringify(seats.map((seat) => ({ ...seat, stateVersion: 1 }))),
     JSON.stringify(seats),
     match.seed ?? 1,

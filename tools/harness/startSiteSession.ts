@@ -13,6 +13,7 @@ export async function startSiteSession(
 ): Promise<DriverSession> {
   const context: SiteContext = {
     server: await SITE_SERVER.startFresh(),
+    startedAt: Date.now(),
     accounts: new Map(),
     stepReplies: [],
     lastReplyTo: new Map(),

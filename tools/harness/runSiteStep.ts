@@ -16,6 +16,7 @@ import { postRawIntent } from "./postRawIntent.ts";
 import { runAccountStep } from "./runAccountStep.ts";
 import { ROOM_REQUEST_ACTIONS } from "./ROOM_REQUEST_ACTIONS.ts";
 import type { RoomRequestStep } from "./RoomRequestStep.ts";
+import { runCloseVoteStep } from "./runCloseVoteStep.ts";
 import { runRoomRequestStep } from "./runRoomRequestStep.ts";
 import { SITE_TABS } from "./SITE_TABS.ts";
 import type { SiteContext } from "./SiteContext.ts";
@@ -112,6 +113,9 @@ async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<st
         context,
         await postAs(context, step.as, "answer_start", { answer: step.answer }),
       );
+    case "call_close_vote":
+    case "answer_close_vote":
+      return leavePlace(context, await runCloseVoteStep(context, step));
     case "connect":
       return connectAccount(context, step.as, step.tab);
     case "play":

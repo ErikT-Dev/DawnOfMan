@@ -84,6 +84,12 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
     action: v.literal("answer_rematch"),
     answer: v.picklist(["yes", "no"]),
   }),
+  v.strictObject({ ...AS, action: v.literal("call_close_vote") }),
+  v.strictObject({
+    ...AS,
+    action: v.literal("answer_close_vote"),
+    answer: v.picklist(["yes", "no"]),
+  }),
   v.strictObject({ ...AS, action: v.literal("connect"), ...TAB }),
   v.strictObject({ ...AS, action: v.literal("disconnect"), ...TAB }),
   v.strictObject({ ...AS, action: v.literal("log_out") }),

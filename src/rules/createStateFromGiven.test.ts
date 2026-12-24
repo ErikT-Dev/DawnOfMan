@@ -20,6 +20,19 @@ describe("createStateFromGiven", () => {
     expect([state.events, state.eventDeck.length, state.eventDiscards]).toEqual([["Empty", "Empty", "Empty"], 21, []]);
   });
 
+  it("stops the turn's clock and starts the choice's when a choice is given", () => {
+    const state = createStateFromGiven({
+      turn: 2,
+      clockMs: 3000,
+      pending: { kind: "lose_unit", by: 2 },
+    });
+    expect(state).toMatchObject({
+      waitingChoice: { kind: "lose_unit", by: 2 },
+      turnClock: { usedMs: 3000, runningSince: null },
+      choiceClockStartedAt: 0,
+    });
+  });
+
   it("uses the given map, and no units for tribes without given units", () => {
     const state = createStateFromGiven({
       hexes: [

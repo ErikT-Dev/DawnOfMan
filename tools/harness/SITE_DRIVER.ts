@@ -30,6 +30,8 @@ export const SITE_DRIVER: ScenarioDriver = {
     "unmute",
     "ask_rematch",
     "answer_rematch",
+    "call_close_vote",
+    "answer_close_vote",
     "connect",
     "disconnect",
     "wait",
