@@ -1,10 +1,13 @@
 import type { HarnessSetup } from "../../kit/tools/harness-runner/HarnessSetup.ts";
+import type { PlayedSimulation } from "../simulator/PlayedSimulation.ts";
 import { GAME_DRIVER } from "./GAME_DRIVER.ts";
 import { readBudgetLimits } from "./readBudgetLimits.ts";
 import { runProjectChecks } from "./runProjectChecks.ts";
 import { SITE_DRIVER } from "./SITE_DRIVER.ts";
 
-export function createHarnessSetup(): HarnessSetup {
+export function createHarnessSetup(
+  playMatches: (isPhaseEnd: boolean) => Promise<PlayedSimulation>,
+): HarnessSetup {
   return {
     drivers: [GAME_DRIVER, SITE_DRIVER],
     budgetLimits: readBudgetLimits(),
@@ -20,6 +23,7 @@ export function createHarnessSetup(): HarnessSetup {
       "worker-requests-per-visit": "the browser tests in npm run e2e (e2e/firstPath.spec.ts)",
       "waiting-room-requests-per-minute": "the browser tests in npm run e2e (e2e/firstPath.spec.ts)",
     },
-    runProjectChecks,
+    runProjectChecks: async (isPhaseEnd) =>
+      runProjectChecks(playMatches(isPhaseEnd), isPhaseEnd),
   };
 }

@@ -1,16 +1,14 @@
 import { PLAYER_COUNTS } from "../../src/rules/PLAYER_COUNTS.ts";
-import { readBudgetLimits } from "../harness/readBudgetLimits.ts";
 import { cardTallyShortfalls } from "./cardTallyShortfalls.ts";
 import { describeFailure } from "./describeFailure.ts";
 import { fastestSlowestAction } from "./fastestSlowestAction.ts";
 import { MEASURED_INVARIANTS } from "./MEASURED_INVARIANTS.ts";
 import type { PlayedMatch } from "./PlayedMatch.ts";
-import { matchesToEndOptions } from "./matchesToEndOptions.ts";
-import { SIMULATED_STARTS } from "./SIMULATED_STARTS.ts";
+import { MATCH_END_BUDGET } from "./MATCH_END_BUDGET.ts";
+import type { PlayedSimulation } from "./PlayedSimulation.ts";
 import { SIMULATION_COUNTS } from "./SIMULATION_COUNTS.ts";
-import type { SimulationOptions } from "./SimulationOptions.ts";
 import type { SimulationResults } from "./SimulationResults.ts";
-import { simulateInParallel } from "./simulateInParallel.ts";
+import { sessionOptions } from "./sessionOptions.ts";
 import { simulateMatch } from "./simulateMatch.ts";
 import { simulationReport } from "./simulationReport.ts";
 import { tallyShortfalls } from "./tallyShortfalls.ts";
@@ -21,43 +19,9 @@ const BYTES_PER_MB = 1024 * 1024;
 const INCOMING_MESSAGES_PER_REQUEST = 20;
 const HUNDREDTHS = 100;
 const MS_PER_SECOND = 1000;
-const MATCH_END_BUDGET = "simulated-match-ends";
 
 function roundedUp(value: number): number {
   return Math.ceil(value * HUNDREDTHS) / HUNDREDTHS;
-}
-
-function randomMatchOptions(isPhaseEnd: boolean): ReadonlyArray<SimulationOptions> {
-  const perCount = isPhaseEnd
-    ? SIMULATION_COUNTS.phaseEndMatchesPerPlayerCount
-    : SIMULATION_COUNTS.matchesPerPlayerCount;
-  return PLAYER_COUNTS.flatMap((players, countIndex) =>
-    [...Array(perCount).keys()].map((index) => ({
-      seed: countIndex * perCount + index + 1,
-      players,
-      start: SIMULATED_STARTS[index % SIMULATED_STARTS.length] ?? "dealt",
-      maxSteps: SIMULATION_COUNTS.stepsPerMatch,
-      maxRounds: Number.POSITIVE_INFINITY,
-      acceptedActions: Number.POSITIVE_INFINITY,
-      hostileShare: SIMULATION_COUNTS.hostileShare,
-      longestThinkMs: SIMULATION_COUNTS.longestThinkMs,
-      shouldCheckInvariants: true,
-    })),
-  );
-}
-
-function sessionOptions(shouldCheckInvariants: boolean): SimulationOptions {
-  return {
-    seed: SIMULATION_COUNTS.sessionSeed,
-    players: SIMULATION_COUNTS.sessionPlayers,
-    start: "dealt",
-    maxSteps: SIMULATION_COUNTS.sessionAcceptedActions * 2,
-    maxRounds: Number.POSITIVE_INFINITY,
-    acceptedActions: SIMULATION_COUNTS.sessionAcceptedActions,
-    hostileShare: 0,
-    longestThinkMs: SIMULATION_COUNTS.sessionLongestThinkMs,
-    shouldCheckInvariants,
-  };
 }
 
 function highestOf(
@@ -102,14 +66,6 @@ function roundShortfalls(played: ReadonlyArray<PlayedMatch>): ReadonlyArray<stri
   });
 }
 
-function roundLimitOfMatchEnds(): number {
-  const limit = readBudgetLimits()[MATCH_END_BUDGET];
-  if (limit === undefined) {
-    throw new Error(`harness/budgets.yaml has no limit for ${MATCH_END_BUDGET}`);
-  }
-  return limit;
-}
-
 function unendedMatches(
   toEnd: ReadonlyArray<PlayedMatch>,
   roundLimit: number,
@@ -142,19 +98,10 @@ function phaseEndShortfalls(
   ];
 }
 
-export async function runSimulation(isPhaseEnd: boolean): Promise<SimulationResults> {
-  const roundLimit = roundLimitOfMatchEnds();
-  const toEndOptions = matchesToEndOptions(isPhaseEnd, roundLimit);
-  const [session, ...others] = await simulateInParallel([
-    sessionOptions(true),
-    ...toEndOptions,
-    ...randomMatchOptions(isPhaseEnd),
-  ]);
-  if (session === undefined) {
-    throw new Error("the simulation played no session");
-  }
-  const toEnd = others.slice(0, toEndOptions.length);
-  const matches = others.slice(toEndOptions.length);
+export function measureSimulation(
+  { session, toEnd, matches, roundLimit }: PlayedSimulation,
+  isPhaseEnd: boolean,
+): SimulationResults {
   const played = [...matches, ...toEnd, session];
   const timings = Array.from(
     { length: SIMULATION_COUNTS.timingRepeats },
