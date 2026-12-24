@@ -324,6 +324,7 @@ Weekly usage at start: 65% shown (this week allows twice the usual usage; phase 
 |---|---|---|---|---|
 | Starter | 11 | 316,858 | 34 | done |
 | Builder 1.1 | 27 | 312,941 | 48 | done |
+| Builder 6, 3.1 | 12 | 204,329 | 26 | done |
 
 ## Report
 
