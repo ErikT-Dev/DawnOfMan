@@ -84,6 +84,8 @@ export function createStateFromGiven(given: GivenMatch): GameState {
     turnClock: { usedMs: clockMs, runningSince: GIVEN_TURN_STARTED_AT },
     timedOutSeats: [],
     choiceClockStartedAt: null,
+    choiceClockUsedMs: 0,
+    closedAt: null,
     randomChoiceSeed: start.randomChoiceSeed,
     clockScale: start.clockScale,
   };

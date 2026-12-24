@@ -54,6 +54,8 @@ const GAME_STATE_SCHEMA = v.object({
   turnClock: v.object({ usedMs: COUNT_SCHEMA, runningSince: v.nullable(COUNT_SCHEMA) }),
   timedOutSeats: v.array(SEAT_SCHEMA),
   choiceClockStartedAt: v.nullable(COUNT_SCHEMA),
+  choiceClockUsedMs: v.optional(COUNT_SCHEMA, 0),
+  closedAt: v.optional(v.nullable(COUNT_SCHEMA), null),
   randomChoiceSeed: COUNT_SCHEMA,
   clockScale: v.number(),
 });

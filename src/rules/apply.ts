@@ -17,6 +17,7 @@ import { attackUnit } from "./attackUnit";
 import { buildSettlement } from "./buildSettlement";
 import { chooseLater } from "./chooseLater";
 import { clearMarks } from "./clearMarks";
+import { closeMatch } from "./closeMatch";
 import { createHuman } from "./createHuman";
 import { discoverTechs } from "./discoverTechs";
 import { domesticate } from "./domesticate";
@@ -202,6 +203,12 @@ function applyActionOrAnswer(state: GameState, action: PlayerAction): Result<Gam
 export function apply(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
   if (state.winners !== null) {
     return { ok: false, error: "game_over" };
+  }
+  if (state.closedAt !== null) {
+    throw new Error(`a closed match takes no ${action.type}`);
+  }
+  if (action.type === "close_match") {
+    return { ok: true, value: closeMatch(state, action.receivedAt) };
   }
   if (action.type === "time_out") {
     const timedOut = choiceDeadlineOf(state) === null ? timeOutTurn(state, action) : timeOutChoice(state, action);
