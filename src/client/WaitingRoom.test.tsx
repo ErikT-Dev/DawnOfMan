@@ -6,6 +6,7 @@ import { StartQuestionTimeLeft } from "./StartQuestionTimeLeft";
 import { FakeSite } from "./testing/FakeSite";
 import { openSiteAt } from "./testing/openSiteAt";
 import { pressButton } from "./testing/pressButton";
+import { listedPlayers } from "./testing/listedPlayers";
 import { siteOfAnn } from "./testing/siteOfAnn";
 import { siteViewOf } from "./testing/siteViewOf";
 
@@ -31,10 +32,6 @@ async function openWaitingRoom(
 async function pressAndWait(name: string): Promise<void> {
   pressButton(name);
   await act(async () => Promise.resolve());
-}
-
-function listedPlayers(): ReadonlyArray<string | null> {
-  return screen.getAllByRole("listitem").map((item) => item.textContent);
 }
 
 describe("the waiting room", () => {

@@ -1,4 +1,4 @@
-import { Suspense, type ReactElement } from "react";
+import { Suspense, type ReactElement, type ReactNode } from "react";
 import type { PlayerIcon } from "../shared/PlayerIcon";
 import type { PlayerView } from "../shared/PlayerView";
 import { BottomBar } from "./BottomBar";
@@ -27,6 +27,8 @@ type Props = {
   readonly players: ReadonlyArray<string>;
   readonly playerIcons: ReadonlyArray<PlayerIcon>;
   readonly parts: GameScreenParts;
+  readonly isChatOpen: boolean;
+  readonly chat: ReactNode;
 };
 
 function shownHex(view: PlayerView, choices: GameChoices): GameChoices["selected"] {
@@ -35,7 +37,7 @@ function shownHex(view: PlayerView, choices: GameChoices): GameChoices["selected
 }
 
 export function GameBoard(props: Props): ReactElement {
-  const { store, view, state, isGuest, players, playerIcons, parts } = props;
+  const { store, view, state, isGuest, players, playerIcons, parts, isChatOpen, chat } = props;
   const choices = useGameChoices(store, view);
   const { shownSeat, showTribe } = useShownTribe(view);
   const { openWindow, toggleWindow, closeWindow } = useGameWindow();
@@ -43,8 +45,9 @@ export function GameBoard(props: Props): ReactElement {
   const hexAt = shownHex(view, choices);
   const messages = <GameMessages store={store} state={state} />;
   const shared = { view, players, clockOffsetMs: state.clockOffsetMs };
+  const screenClass = `${styles["screen"] ?? ""} ${isChatOpen ? (styles["withChat"] ?? "") : ""}`;
   return (
-    <section className={styles["screen"]} aria-label="Game">
+    <section className={screenClass} aria-label="Game">
       <div className={styles["map"]}>
         <Suspense fallback={<p className={styles["notice"]}>Drawing the map.</p>}>
           <parts.GameMap view={view} selected={choices.selected} onChooseHex={choices.chooseHex} />
@@ -76,6 +79,7 @@ export function GameBoard(props: Props): ReactElement {
           openWindow={openWindow}
           onToggleWindow={toggleWindow}
         />
+        {chat}
         {openWindow === null ? null : (
           <OpenGameWindow
             view={view}

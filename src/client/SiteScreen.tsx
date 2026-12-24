@@ -6,6 +6,7 @@ import { GameScreen } from "./GameScreen";
 import type { GameScreenParts } from "./GameScreenParts";
 import type { GameStore } from "./GameStore";
 import { PausedRoom } from "./PausedRoom";
+import { RoomChat } from "./RoomChat";
 import { RoomConnectionNotice } from "./RoomConnectionNotice";
 import { RoomSteps } from "./RoomSteps";
 import type { SiteStore } from "./SiteStore";
@@ -40,6 +41,7 @@ export function SiteScreen(props: Props): ReactElement {
         isGuest={!view.isRegistered}
         players={room.matchPlayers.map(({ username }) => username)}
         playerIcons={room.matchPlayers.map(({ icon }) => icon)}
+        chatPlayers={room.players}
         parts={gameParts}
         onReload={onReload}
       />
@@ -58,6 +60,11 @@ export function SiteScreen(props: Props): ReactElement {
           onDecline={() => void steps.declineStart(room.code)}
           onLeave={() => void steps.leave(room.code)}
           onChangeSize={(size) => void steps.changeSize(room.code, size)}
+          chat={
+            gameStore === null ? null : (
+              <RoomChat chat={gameStore.chat} players={room.players} closeButton={null} />
+            )
+          }
         />
       </>
     );

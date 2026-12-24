@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import type { PlayerIcon } from "../shared/PlayerIcon";
+import type { RoomPlayerView } from "../shared/RoomPlayerView";
 import { GameSession } from "./GameSession";
 import styles from "./GameScreen.module.css";
 import type { GameScreenParts } from "./GameScreenParts";
@@ -10,6 +11,7 @@ type Props = {
   readonly isGuest: boolean;
   readonly players: ReadonlyArray<string>;
   readonly playerIcons: ReadonlyArray<PlayerIcon>;
+  readonly chatPlayers: ReadonlyArray<RoomPlayerView>;
   readonly parts: GameScreenParts;
   readonly onReload: () => void;
 };

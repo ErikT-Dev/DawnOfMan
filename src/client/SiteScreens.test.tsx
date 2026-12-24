@@ -5,6 +5,7 @@ import { SiteScreens } from "./SiteScreens";
 import { SiteStore } from "./SiteStore";
 import { ANN_TOKEN, FakeSite } from "./testing/FakeSite";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
+import { listedPlayers } from "./testing/listedPlayers";
 import { siteViewOf } from "./testing/siteViewOf";
 
 function renderSite(site: FakeSite, onReload = vi.fn(), rooms = new FakeGameRooms()): void {
@@ -135,8 +136,7 @@ describe("SiteScreens", () => {
     const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(view));
     renderSite(site);
     expect(await screen.findByText("The room is full. Accept to start the match.")).toBeDefined();
-    const players = screen.getAllByRole("listitem").map((item) => item.textContent);
-    expect(players).toEqual(["Ann (you)OwnerNo answer yet", "BobAccepted"]);
+    expect(listedPlayers()).toEqual(["Ann (you)OwnerNo answer yet", "BobAccepted"]);
     fireEvent.click(screen.getByRole("button", { name: "Accept" }));
     await screen.findByRole("button", { name: "Accept" });
     expect(site.intents.at(-1)).toMatchObject({ type: "answer_start", answer: "yes" });
@@ -161,10 +161,7 @@ describe("SiteScreens", () => {
     const view = { ...account, room: room === null ? null : { ...room, players } };
     renderSite(new FakeSite(ANN_TOKEN, () => FakeSite.view(view)));
     expect(await screen.findByText("Ann (you)")).toBeDefined();
-    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
-      "Ann (you)Owner",
-      "Ann",
-    ]);
+    expect(listedPlayers()).toEqual(["Ann (you)Owner", "Ann"]);
   });
 
   it("asks for a reload when the site answers with another protocol version", async () => {

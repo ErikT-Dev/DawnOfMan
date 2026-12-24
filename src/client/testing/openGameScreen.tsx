@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import { vi } from "vitest";
 import type { PlayerIcon } from "../../shared/PlayerIcon";
+import type { RoomPlayerView } from "../../shared/RoomPlayerView";
 import { FakeGameRooms } from "./FakeGameRooms";
 import { GameScreenInRoom } from "./GameScreenInRoom";
 
@@ -14,12 +15,14 @@ const GAME_SCREEN_ICONS: ReadonlyArray<PlayerIcon> = [
 export function openGameScreen(
   rooms = new FakeGameRooms(),
   reload = vi.fn(),
+  chatPlayers: ReadonlyArray<RoomPlayerView> = [],
 ): ReturnType<typeof render> {
   return render(
     <GameScreenInRoom
       isGuest
       players={GAME_SCREEN_PLAYERS}
       playerIcons={GAME_SCREEN_ICONS}
+      chatPlayers={chatPlayers}
       parts={rooms.parts}
       onReload={reload}
     />,

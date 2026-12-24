@@ -7,6 +7,7 @@ const ICON: PlayerIcon = { picture: "owl", color: "#ffffff", background: "#1a1a1
 type RoomOfNames = Partial<Omit<RoomView, "players">> & {
   readonly players?: ReadonlyArray<string>;
   readonly accepted?: ReadonlyArray<string>;
+  readonly hasChatIds?: boolean;
 };
 
 function isInMatch({ state = "waiting" }: RoomOfNames): boolean {
@@ -14,7 +15,7 @@ function isInMatch({ state = "waiting" }: RoomOfNames): boolean {
 }
 
 export function siteViewOf(username: string, room: RoomOfNames | null): SiteView {
-  const { players = ["Ann"], accepted = [], ...rest } = room ?? {};
+  const { players = ["Ann"], accepted = [], hasChatIds = false, ...rest } = room ?? {};
   return {
     username,
     icon: ICON,
@@ -36,7 +37,7 @@ export function siteViewOf(username: string, room: RoomOfNames | null): SiteView
               : [],
             ...rest,
             players: players.map((name, place) => ({
-              chatId: null,
+              chatId: hasChatIds ? place + 1 : null,
               username: name,
               icon: ICON,
               isYou: name === username,

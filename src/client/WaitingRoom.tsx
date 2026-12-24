@@ -16,10 +16,11 @@ type Props = {
   readonly onDecline: () => void;
   readonly onLeave: () => void;
   readonly onChangeSize: (size: RoomSize) => void;
+  readonly chat: ReactNode;
 };
 
 export function WaitingRoom(props: Props): ReactElement {
-  const { room, accountLinks, isSending, onLeave, onChangeSize } = props;
+  const { room, accountLinks, isSending, onLeave, onChangeSize, chat } = props;
   const isOwner = room.players.some((player) => player.isYou && player.isOwner);
   return (
     <div className={styles["waitingRoom"]}>
@@ -60,6 +61,7 @@ export function WaitingRoom(props: Props): ReactElement {
         <WaitingRoomPlayers room={room} />
         <StartQuestion {...props} />
       </section>
+      <div className={styles["chat"]}>{chat}</div>
     </div>
   );
 }

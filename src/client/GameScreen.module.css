@@ -26,6 +26,10 @@
   pointer-events: none;
 }
 
+.withChat .mapRoom {
+  right: calc(3 * var(--layout-edge) + var(--layout-stats-panel-width) + var(--layout-chat-width));
+}
+
 .hud {
   position: absolute;
   inset: 0;

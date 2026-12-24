@@ -4,9 +4,15 @@
 }
 
 .waitingRoom {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 380px;
   gap: 24px;
-  width: 100%;
+  width: min(1240px, 100vw - 2 * var(--space-large));
+}
+
+.chat {
+  height: 0;
+  min-height: max(100%, 480px);
 }
 
 .room {

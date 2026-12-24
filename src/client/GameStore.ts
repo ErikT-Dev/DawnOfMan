@@ -3,6 +3,7 @@ import type { GameHostEvent } from "../shared/GameHostEvent";
 import type { GameIntent } from "../shared/GameIntent";
 import { isNewMatch } from "../shared/isNewMatch";
 import type { PlayerView } from "../shared/PlayerView";
+import { ChatStore } from "./ChatStore";
 import type { GameStoreState } from "./GameStoreState";
 
 const INITIAL_STATE: GameStoreState = {
@@ -62,14 +63,18 @@ function withEvent(
 }
 
 export class GameStore {
+  readonly chat: ChatStore;
   private readonly host: GameHost;
   private readonly listeners = new Set<() => void>();
   private state: GameStoreState = INITIAL_STATE;
 
   constructor(host: GameHost, readBrowserClock: () => number = () => Date.now()) {
     this.host = host;
+    this.chat = new ChatStore(host, readBrowserClock);
     host.subscribe((event) => {
-      this.update(withEvent(this.state, event, readBrowserClock()));
+      if (!this.chat.takeEvent(event)) {
+        this.update(withEvent(this.state, event, readBrowserClock()));
+      }
     });
   }
 
