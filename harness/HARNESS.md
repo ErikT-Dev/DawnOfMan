@@ -172,8 +172,9 @@ points of SC1.2 as they stand, SC1.4).
 | `match` | For a match in it: any fields of `given` that describe a match. | a new match |
 | `chat` | Messages sent: each with `from` and `text`. | none |
 
-The players in a waiting or running room are connected to it, in tab 1. So is a player who creates
-or joins a room in `when`, until a `disconnect` (RM1.11).
+The players in a waiting, running or ended room are connected to it, in tab 1. So is a player who
+creates or joins a room in `when`, until a `disconnect` (RM1.11). An `ended` room with fewer
+`players` than its `size` has had a match of that size, whose other players have left the room.
 
 ### `when`
 
