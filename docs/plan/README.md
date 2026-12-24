@@ -43,7 +43,7 @@ The Status column is the one source of truth for each phase's status (`kit/proce
 | 09 | [3D art](phase-09-3d-art.md) | 3 The look | 08 | done |
 | 10 | [Time limits](phase-10-time-limits.md) | 4 Time limits and the site | 09 | done |
 | 11 | [Accounts](phase-11-accounts.md) | 4 Time limits and the site | 10 | done |
-| 12 | [Rooms and chat](phase-12-rooms-and-chat.md) | 4 Time limits and the site | 11 | ready to deploy |
+| 12 | [Rooms and chat](phase-12-rooms-and-chat.md) | 4 Time limits and the site | 11 | done |
 | 13 | [Saved games and leaving](phase-13-saved-games-and-leaving.md) | 4 Time limits and the site | 12 | approved |
 | 14 | [Match history, daily limits and maintenance](phase-14-match-history-daily-limits-and-maintenance.md) | 4 Time limits and the site | 13 | approved |
 | 15 | [Readiness](phase-15-readiness.md) | 5 Release | 14 | approved |

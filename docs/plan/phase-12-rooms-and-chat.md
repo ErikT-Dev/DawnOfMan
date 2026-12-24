@@ -1,6 +1,6 @@
 # Phase 12: Rooms and chat
 
-Status: ready to deploy
+Status: done
 
 ## Goal
 
@@ -87,144 +87,144 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## For the owner's approval
 
-- Q148.4 (**hard to undo**): a change to the live database adds columns and tables for rooms, the
+- approved (2026-12-24). Q148.4 (**hard to undo**): a change to the live database adds columns and tables for rooms, the
   2-minute waits, unfinished matches and replays. Rooms that are still waiting for players when it
   runs are closed; running matches go on. Option: keep waiting rooms and clean them up daily. Shows
   up as a player in such a room finding themselves in the lobby. **Going back to the previous version
   needs two more commands** ("Going back" below): without them, players in the room of an ended match
   get an error on every visit. They close every waiting room and every room of an ended match, with
   its chat; running matches go on.
-- Q148.1 (protected, WF-04; TE-04: moves requirements to later phases): `harness/required.yaml` gives
+- approved (2026-12-24). Q148.1 (protected, WF-04; TE-04: moves requirements to later phases): `harness/required.yaml` gives
   five scenarios phase 13 and one phase 14, because they need saved games, leaving a match or the
   daily counts. Option: build those now. Shows up in the harness report.
-- Q148.10: after a password-reset request the player always sees the same answer, also when the
+- approved (2026-12-24). Q148.10: after a password-reset request the player always sees the same answer, also when the
   address already had its 3 emails today or the email could not be sent; only the site-wide limit of
   90 emails is still told. Option: tell the daily limit, which gives away that the address has an
   account. Shows up on the "Forgotten password" page.
-- Q148.10 (protected, WF-04; TE-04: names leave the required list): in `harness/required.yaml` three
+- approved (2026-12-24). Q148.10 (protected, WF-04; TE-04: names leave the required list): in `harness/required.yaml` three
   account scenarios are renamed to what the owner's two decisions make happen: "A reset for an address
   no account has confirmed is refused", "A reset that would be the fourth email of the day for the
   account is refused" and "Deleting an account with a wrong password is refused and changes nothing".
   Five new ones join them; all eight carry phase 12. Shows up in the harness report.
-- Q148.10 (protected, WF-04): the site driver in `tools/harness/` waits for the
+- approved (2026-12-24). Q148.10 (protected, WF-04): the site driver in `tools/harness/` waits for the
   reset email that now comes after the answer, and can delete an account without the human check.
-- Q148.5 (spec RM1.7): the lobby lists public rooms with a free place, at most the 40 that have waited
+- approved (2026-12-24). Q148.5 (spec RM1.7): the lobby lists public rooms with a free place, at most the 40 that have waited
   longest. Option: every room, page by page.
-- Q148.7 (spec RM3.1): a room is open in one browser tab at a time also before and after its match.
+- approved (2026-12-24). Q148.7 (spec RM3.1): a room is open in one browser tab at a time also before and after its match.
   Option: only during the match. Shows up when a player opens the site in a second tab.
-- Q148.8 (spec RM5.6): muting a player hides all their messages, and undoing it shows them all again.
+- approved (2026-12-24). Q148.8 (spec RM5.6): muting a player hides all their messages, and undoing it shows them all again.
   Option: messages sent during the mute stay hidden for good.
-- Q148.6 (spec RM1.11): a player who joins a room but never connects loses the place after 10 seconds.
+- approved (2026-12-24). Q148.6 (spec RM1.11): a player who joins a room but never connects loses the place after 10 seconds.
   Option: keep the place for ever.
-- Q148.2, Q148.3, Q148.12 and Q148.13: the limit of 3 unfinished matches is built now; which part of a
+- approved (2026-12-24). Q148.2, Q148.3, Q148.12 and Q148.13: the limit of 3 unfinished matches is built now; which part of a
   room lives in the database and which in the room itself; how replay records are kept and exported;
   and leaving a running match is refused until phase 13. Options in Q148.
-- Q148.14: setting a room to the size it already has changes nothing, and a player who accepted the
+- approved (2026-12-24). Q148.14: setting a room to the size it already has changes nothing, and a player who accepted the
   start can still decline until the match starts. Option: an acceptance is final. Shows up in the
   waiting room.
-- Q148.15: the database marks a room as running before the room makes its match, so nobody can leave in
+- approved (2026-12-24). Q148.15: the database marks a room as running before the room makes its match, so nobody can leave in
   between. Option: the other way round, as before. Shows up nowhere unless a start fails halfway; then
   the next player to connect finishes it. Until someone connects or reloads, the players see the old
   screen while the first turn's clock already runs (R8).
-- Item 1.1 (protected, WF-04): the site driver in `tools/harness/` leaves rooms, changes their size,
+- approved (2026-12-24). Item 1.1 (protected, WF-04): the site driver in `tools/harness/` leaves rooms, changes their size,
   puts saved games into the database and checks that a refused step leaves the three new tables alone;
   `createHarnessSetup.ts` names the server test that measures `d1-rows-written-per-match-start`.
-- Q148.16: when a player's 10 seconds away and the start question's 20 seconds have both run out, the
+- approved (2026-12-24). Q148.16: when a player's 10 seconds away and the start question's 20 seconds have both run out, the
   one that ended first counts; a player is away only when all their windows are closed; and a waiting
   room that missed a change is looked at once a day. Options in Q148. Shows up in who is removed from a
   waiting room.
-- Q148.17 (WF-05) and item 1.2 (protected, WF-04): the site driver in `tools/harness/` connects the
+- approved (2026-12-24). Q148.17 (WF-05) and item 1.2 (protected, WF-04): the site driver in `tools/harness/` connects the
   players of waiting rooms as browsers do, moves the room's own stored times on `wait` and then tells
   the room to act; `HARNESS.md` says who is connected. Shows up in the harness report.
-- Q148.18 (WF-05): the budget `waiting-room-requests-per-minute` is tightened from 20 to 1, and
+- approved (2026-12-24). Q148.18 (WF-05): the budget `waiting-room-requests-per-minute` is tightened from 20 to 1, and
   `worker-requests-per-visit` (10) now counts everything until the match opens. Option: retire the
   first one. Shows up in the harness report.
-- Q148.18: a player who is out of the waiting room sees the lobby with a short reason; and a player who
+- approved (2026-12-24). Q148.18: a player who is out of the waiting room sees the lobby with a short reason; and a player who
   makes the window narrower than 1280 px in a waiting room loses the place after 10 seconds. Option:
   keep the place behind the "larger screen" message.
-- Q148.19: each public room tells the lobby's list of its changes, and the list is corrected once a day
+- approved (2026-12-24). Q148.19: each public room tells the lobby's list of its changes, and the list is corrected once a day
   if a change was missed. Option: read the list again every few seconds. Shows up, rarely, as a listed
   room that can no longer be joined.
-- Q148.19 (WF-05) and item 1.4 (protected, WF-04): two new scenarios check the list of public rooms;
+- approved (2026-12-24). Q148.19 (WF-05) and item 1.4 (protected, WF-04): two new scenarios check the list of public rooms;
   `harness/required.yaml` names them, the site driver in `tools/harness/` reads the list, and
   `createHarnessSetup.ts` names the server test that measures `d1-rows-read-per-lobby-load`. Shows up in
   the harness report.
-- F2 (protected, WF-04): `package.json` runs the harness beside lint and types; `vitest.config.ts` runs
+- approved (2026-12-24). F2 (protected, WF-04): `package.json` runs the harness beside lint and types; `vitest.config.ts` runs
   the engine's and client's tests in threads; `tools/harness/` and `tools/simulator/` play the simulated
   matches while the scenarios run (`runSimulation.ts` is now `playSimulation.ts` and
   `measureSimulation.ts`). Nothing is checked less. Option: leave the check at its 5-minute limit. Shows
   up as a check of about 3.6 minutes instead of 5.
-- Q148.21: the tab opened last gets the room, also from another browser. The old tab says so and offers
+- approved (2026-12-24). Q148.21: the tab opened last gets the room, also from another browser. The old tab says so and offers
   "Take it back"; after 30 refused messages the page offers "Connect again" instead of reconnecting by
   itself. Options in Q148. Shows up when a player opens the site in a second tab.
-- Item 2 (protected, WF-04): the site driver in `tools/harness/` writes a given running match into its
+- approved (2026-12-24). Item 2 (protected, WF-04): the site driver in `tools/harness/` writes a given running match into its
   room, plays game steps over a player's connection in tab 1 or 2, and reads the match back for `then`.
   Shows up in the harness report.
-- Q148.22: after a match, the room still names the players who have left it; its 24 hours start when it
+- approved (2026-12-24). Q148.22: after a match, the room still names the players who have left it; its 24 hours start when it
   notes the end in the database; and joining another room takes a player out of it only if the join
   succeeds. Options in Q148. Shows up on the end-of-match screen and in the lobby.
-- Item 3.1 (protected, WF-04; WF-05): the site driver in `tools/harness/` makes rooms whose match has ended,
+- approved (2026-12-24). Item 3.1 (protected, WF-04; WF-05): the site driver in `tools/harness/` makes rooms whose match has ended,
   with their chat, and reads the chat back for `then`; `HARNESS.md` says who is in such a room. Shows up in
   the harness report.
-- Q148.23: a match's replay record is made when the match ends; a deleted room keeps only these records,
+- approved (2026-12-24). Q148.23: a match's replay record is made when the match ends; a deleted room keeps only these records,
   and the export by room code gives the match that ended last with that code. A room closed because an
   update changed the saved format keeps everything, its replay records included, until a later phase
   settles it (R7). Options in Q148. Shows up only in the export for the people who run the site.
-- Item 5 (protected, WF-04; WF-05): the site driver in `tools/harness/` exports replay records with the
+- approved (2026-12-24). Item 5 (protected, WF-04; WF-05): the site driver in `tools/harness/` exports replay records with the
   site's secret, reads their log for `then`, and lets time pass in deleted rooms that still hold one;
   `HARNESS.md` says what `log` means there. Shows up in the harness report.
-- Q148.24 (WF-05): a player who accepted a rematch can still decline until it starts; one with 3 unfinished
+- approved (2026-12-24). Q148.24 (WF-05): a player who accepted a rematch can still decline until it starts; one with 3 unfinished
   matches can neither ask for it nor accept it; the room's size becomes the number of players in the
   rematch; `HARNESS.md` says when a rematch is refused. Options in Q148. Shows up on the end-of-match
   screen.
-- Item 3.2 (protected, WF-04): the site driver in `tools/harness/` asks for and answers a rematch over a
+- approved (2026-12-24). Item 3.2 (protected, WF-04): the site driver in `tools/harness/` asks for and answers a rematch over a
   player's connection. Shows up in the harness report.
-- Q148.25 (WF-05): a player who leaves a waiting room and comes back reads only the chat since then; a
+- approved (2026-12-24). Q148.25 (WF-05): a player who leaves a waiting room and comes back reads only the chat since then; a
   message sent just before a connection broke is sent again; only a player who is in the room can be
   muted (new reason `cannot_mute` in `HARNESS.md`); the privacy notice says that mutes are stored
   (AC4.1). Options in Q148. Shows up in the chat and on the privacy notice.
-- Item 4 (protected, WF-04; WF-05): the site driver in `tools/harness/` mutes players and, before it
+- approved (2026-12-24). Item 4 (protected, WF-04; WF-05): the site driver in `tools/harness/` mutes players and, before it
   reads who received which messages, waits until everything sent has arrived; `HARNESS.md` says what
   `delivered` means; the leak check in `tools/simulator/` reads the chat messages. Shows up in the
   harness report.
-- Q148.26: a test room is made on the page `/test-room/`, which nothing links to; it needs the site's
+- approved (2026-12-24). Q148.26: a test room is made on the page `/test-room/`, which nothing links to; it needs the site's
   secret and a login. Its bots take up to 3 actions a second, play on when nobody is connected and accept
   every rematch; the 3 unfinished matches do not count there. Options in Q148. Shows up only for the
   people who run the site.
-- Item 6 (protected, WF-04): the site driver in `tools/harness/` creates test rooms with and without the
+- approved (2026-12-24). Item 6 (protected, WF-04): the site driver in `tools/harness/` creates test rooms with and without the
   site's secret. Shows up in the harness report.
-- Q148.27: the look of the lobby and the waiting room. A new room is private unless the player chooses
+- approved (2026-12-24). Q148.27: the look of the lobby and the waiting room. A new room is private unless the player chooses
   public; only the owner sees the size buttons; a player who is out of a waiting room, also after
   declining, reads why and when they can join again. Options in Q148. Shows up in the lobby and the
   waiting room.
-- Q148.28 (WF-05), **a change to the approved game screen (D12)**: a "Chat" button with the unread count
+- approved (2026-12-24). Q148.28 (WF-05), **a change to the approved game screen (D12)**: a "Chat" button with the unread count
   sits in the top right corner of the map. The open chat is a panel there, as high as the map, and the
   island is drawn smaller beside it, so no hex, panel or button is covered. Nothing else on the screen
   changes; `screens.md` lists it. Options: a button in the top bar, or a panel over the map. Shows up on
   the game screen.
-- Q148.28: in the waiting room the chat is always open beside the room; after reopening the page the
+- approved (2026-12-24). Q148.28: in the waiting room the chat is always open beside the room; after reopening the page the
   unread count starts after the player's own last message. Options in Q148. Shows up in the chat.
-- Q148.29 (WF-05), **a change to the approved game screen (D12)**: after the match the card "The match is
+- approved (2026-12-24). Q148.29 (WF-05), **a change to the approved game screen (D12)**: after the match the card "The match is
   over" at the top of the stats panel also shows the winners' icons, who is still in the room, the
   rematch question with its seconds, and "Leave room". A question also shows inside an open window. The
   top bar says that the match is over, and the tribes panel marks the winners; `screens.md` lists it.
   Options: a screen of its own, or a window over the map. Shows up on the game screen after a match.
-- Q148.29: "Leave room" after a match goes to the lobby without asking again; the card says that there is
+- approved (2026-12-24). Q148.29: "Leave room" after a match goes to the lobby without asking again; the card says that there is
   no way back. The notices of a tab that lost its room get the site's look. Options in Q148.
-- Item 7.4 (protected, WF-04): `e2e/STAND_IN_VARS.ts` gives the browser tests' local servers a fixed
+- approved (2026-12-24). Item 7.4 (protected, WF-04): `e2e/STAND_IN_VARS.ts` gives the browser tests' local servers a fixed
   site secret made for tests, so the tests never read the one in `.dev.vars` and it cannot end up in a
   failed test's trace. Shows up nowhere on the site.
-- Q148.30 (protected, WF-04): `playwright.config.ts` runs the browser tests one at a time instead of two,
+- approved (2026-12-24). Q148.30 (protected, WF-04): `playwright.config.ts` runs the browser tests one at a time instead of two,
   because two at a time overloaded GitHub's computers and made tests fail at random. Options: two at a
   time with longer time limits (rejected, WF-06). Shows up only in GitHub's check, which takes as long as
   before.
-- Q148.31 (WF-05): when the database cannot be reached, a player who asks for or answers a rematch is
+- approved (2026-12-24). Q148.31 (WF-05): when the database cannot be reached, a player who asks for or answers a rematch is
   told "The server could not save that. Try again."; `HARNESS.md` names the new reason `not_saved`.
   Option: leave the buttons blocked until the page is reloaded. Shows up on the end-of-match screen.
-- Q148.32 (spec RM5.4; WF-05; protected, WF-04): invisible characters that turn the direction of text
+- approved (2026-12-24). Q148.32 (spec RM5.4; WF-05; protected, WF-04): invisible characters that turn the direction of text
   around become spaces in a chat message; a new scenario checks it and `harness/required.yaml` names it.
   Option: let them through. Shows up in the chat.
-- Q148.9 (WF-05): one chat scenario broke the limit of 1 message every 2 seconds and now waits.
+- approved (2026-12-24). Q148.9 (WF-05): one chat scenario broke the limit of 1 message every 2 seconds and now waits.
 
 ### Going back
 
