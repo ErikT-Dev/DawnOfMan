@@ -1,6 +1,6 @@
 # Phase 12: Rooms and chat
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -869,4 +869,31 @@ needed; remove it when that file next changes.
 
 ## Report
 
-Written by the releaser.
+Written by the releaser (2026-12-24).
+
+**Built.** Rooms as the spec says: public and private, 2 to 4 players and changing the size, the owner passing on, the public list in the lobby, leaving, the start question, the 2-minute wait after declining and removal after 10 seconds away; one thing at a time per player and one tab per match; the connection closed after 30 rejected messages in a minute; after the match staying, deleting and the rematch; the room chat with limits and muting; replays kept 30 days and their export; test rooms with bots at `/test-room/`; the screens for all of it; and the two account changes (the same answer to every password reset, a wrong password on account deletion counting as a failed login). One migration, `0009`.
+
+**To try.** On the live site: create a public room of 3 and see it listed in another browser, join it from the list, change its size, chat while waiting, accept the start, play, mute a player and unmute them, open the match in a second tab and take it back, and after the match ask for a rematch and leave the room. With the site's secret, create a test room and play against bots. Ask for a password reset for an address with and without an account. Changes to the owner's computer are under Waiting for the owner.
+
+**No browser check.** The rules of these are covered by scenarios or server tests; no browser test clicks through them: "Connect again" after 30 refused messages; the message "The server could not save that"; the refusal at 3 unfinished matches; a player removed from a waiting room after 10 seconds away; the room's owner passing on. The rematch question's decline and time-out are shown in the browser from made-up views only. The replay export has no screen. Not tried against the live site or Cloudflare: the migration on the live database and the first step of "Going back". Browser tests run on stand-ins for email and the human check.
+
+**Differences from the phase file.**
+- Five scenarios moved to phase 13 and one to phase 14, since they need saved games, leaving a match or the daily counts (Q148.1). Leaving a running match is refused until 13.
+- The browser tests run one at a time instead of two (Q148.30), and the check plays its simulated matches beside the scenarios and lint (F2).
+- Known gaps, all listed above under Known gaps: no close vote or leaving a running match (13); no match record on the end-of-match screen (14); **a match that everyone has left keeps costing free-plan time until phase 13**, about 1,440 GB-s and 3,500 database rows a day each (estimates), so about 9 of them use up the site's daily duration; accepted mutes and rematch questions have no limit (14); a room closed for an outdated save is never emptied (13); old screens while the clock runs if the seats cannot be written (R8); a tab that was offline takes its room back when it reconnects (R9).
+- Going back to the previous version needs a database command right after the rollback ("Going back").
+- Local checks can still fail at random on the owner's computer (F1, stalled connections; F2, "bad port"). GitHub's check decides.
+
+**Decisions.** Listed under For the owner's approval (Q148), with the protected files they change. Hard to undo: the migration (Q148.4). No new dependency.
+
+**Checks.** `npm run check` (3.38 minutes, 1444 tests) and `npm run harness:phase-end` (697 of 697 required scenarios, 812 in all, no problems) passed locally on the final code, neither rerun. The branch check on GitHub runs on the commit that holds this report. `npm run protected` was compared with the lines under For the owner's approval: every changed protected file is covered by one of them.
+
+**Review findings** (no blocker).
+- R1 fixed: players of a start that nobody accepted are freed before their room is deleted, and the way back to the previous version is written ("Going back", Q148.4).
+- R2 fixed: long names stay inside their card in the tribes panel.
+- R3 fixed: all known gaps are listed, and R5 to R7 are in the phase 13 and 14 files.
+- R4 fixed: a rematch request is always answered (Q148.31).
+- R5 to R9 are known gaps.
+- R10 no fix: the closing after 30 refused messages is proven by a server test, not by the scenario.
+- R11 no fix: an unneeded step in `check.yml`, to be removed when that file next changes.
+- R12 fixed: characters that turn text around become spaces in the chat (Q148.32).
