@@ -755,7 +755,7 @@
       - { name: Bob }
       - { name: Cid }
     rooms:
-      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running }
+      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running, match: { players: 3 } }
   when:
     - { action: log_out, as: Ann }
     - { action: log_in, as: Ann, username: Ann, password: anything-at-all }
@@ -876,7 +876,7 @@
       - { name: Bob }
       - { name: Cid }
     rooms:
-      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running }
+      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running, match: { players: 3 } }
   when:
     - { action: delete_account, as: Ann, password: hunter-gatherer }
   then:
