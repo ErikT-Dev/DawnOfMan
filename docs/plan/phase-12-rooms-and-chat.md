@@ -692,7 +692,15 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
 
 ### Finish
 
-Written by the finisher.
+Finisher results (2026-12-24):
+- `npm run check` passed locally in 3.24 minutes (1441 tests).
+- `npm run harness:phase-end` passed: 696 of 696 required scenarios, 811 in all, no problems.
+- Branch check: GitHub run 51605378263, green on 349b255 (check and browser tests at all three sizes).
+  Every later commit changes only `docs/` and `harness/screens/`, which the check ignores.
+- Screenshots retaken with the screen specs, one worker, at all three sizes: 114 of 114 tests passed,
+  none rerun. New this phase: the lobby's public rooms, the waiting room and start question, chat,
+  the end of the match, the test room (its secret is masked) and a room opened elsewhere.
+- `docs/enforcement.md`: no new check, so unchanged.
 
 Found while building, fixed before item 2:
 
