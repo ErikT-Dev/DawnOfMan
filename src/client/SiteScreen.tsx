@@ -3,6 +3,7 @@ import { AccountLinks } from "./AccountLinks";
 import { hasMatch } from "./hasMatch";
 import { GameScreen } from "./GameScreen";
 import type { GameScreenParts } from "./GameScreenParts";
+import { gameRoomStepsOf } from "./gameRoomStepsOf";
 import type { GameStore } from "./GameStore";
 import { PausedRoom } from "./PausedRoom";
 import { RoomChat } from "./RoomChat";
@@ -39,8 +40,7 @@ export function SiteScreen(props: Props): ReactElement {
         store={gameStore}
         isGuest={!view.isRegistered}
         room={room}
-        isLeaving={isSending}
-        onLeave={() => void steps.leave(room.code)}
+        steps={gameRoomStepsOf(steps, room.code, isSending)}
         parts={gameParts}
         onReload={onReload}
       />

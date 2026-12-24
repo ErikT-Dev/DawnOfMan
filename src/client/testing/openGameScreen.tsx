@@ -20,8 +20,13 @@ export function openGameScreen(
     <GameScreenInRoom
       isGuest
       room={{ ...sampleRoom("running"), players, matchPlayers: GAME_SCREEN_PLAYERS }}
-      isLeaving={false}
-      onLeave={vi.fn()}
+      steps={{
+        isSending: false,
+        leaveRoom: vi.fn(),
+        leaveMatch: vi.fn(),
+        callCloseVote: vi.fn(),
+        answerCloseVote: vi.fn(),
+      }}
       parts={rooms.parts}
       onReload={reload}
     />,

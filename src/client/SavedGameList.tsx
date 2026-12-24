@@ -64,7 +64,9 @@ export function SavedGameList(props: Props): ReactElement | null {
             onClose={() => {
               setAskedCode(null);
             }}
-          />
+          >
+            {null}
+          </LeaveMatchQuestion>
         </div>
       )}
     </section>

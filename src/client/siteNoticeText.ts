@@ -19,6 +19,8 @@ const FAREWELL_TEXTS: Readonly<
     `You closed the match in room ${code}: no other player was connected. ${KEPT_TEXT}`,
   room_ended: (code) =>
     `You are no longer in room ${code}: its match is over, and the room was closed or you left it in another tab.`,
+  left_running_room: (code) =>
+    `You are no longer in room ${code}: its match was closed or is over, or you left the room in another tab.`,
   declined: (code, wayBack) =>
     `You declined the start, so you are no longer in room ${code}. You can join it again ${wayBack} after 2 minutes.`,
 };

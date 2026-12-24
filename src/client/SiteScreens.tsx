@@ -56,7 +56,7 @@ export function SiteScreens({ store, gameParts, humanCheck, onReload }: Props): 
         <ReloadRequest onReload={onReload} />
       ) : (
         <>
-          {notice === null ? null : <SiteNotice text={notice} />}
+          <SiteNotice text={notice} onDismiss={isInMatch ? store.dismissNotice : null} />
           <div className={styles["screen"]} inert={page !== null}>
             {isScreenShown ? (
               <SiteScreen

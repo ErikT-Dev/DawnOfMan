@@ -3,6 +3,7 @@ import type { PlayerView } from "../shared/PlayerView";
 import type { GameChoices } from "./GameChoices";
 import styles from "./GameScreen.module.css";
 import type { GameWindow } from "./GameWindow";
+import { isStillPlaying } from "./isStillPlaying";
 import { TurnControls } from "./TurnControls";
 
 type Props = {
@@ -21,7 +22,7 @@ function holdingPlacesText(view: PlayerView): string {
 
 export function BottomBar(props: Props): ReactElement {
   const { view, players, choices, clockOffsetMs, openWindow, onToggleWindow } = props;
-  const isPlaying = view.winners === null;
+  const isPlaying = isStillPlaying(view);
   const canEndTurn =
     isPlaying && view.waitingChoice?.by !== view.seat && choices.scoutPlan === null;
   return (

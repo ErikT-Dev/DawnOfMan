@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { GameDialog } from "./GameDialog";
 import site from "./site.module.css";
 
@@ -6,9 +6,11 @@ type Props = {
   readonly isSending: boolean;
   readonly onLeave: () => void;
   readonly onClose: () => void;
+  readonly children: ReactNode;
 };
 
-export function LeaveMatchQuestion({ isSending, onLeave, onClose }: Props): ReactElement {
+export function LeaveMatchQuestion(props: Props): ReactElement {
+  const { isSending, onLeave, onClose, children } = props;
   return (
     <GameDialog title="Leave this match?" size="narrow" onClose={onClose}>
       <p className={site["text"]}>
@@ -23,6 +25,7 @@ export function LeaveMatchQuestion({ isSending, onLeave, onClose }: Props): Reac
       >
         Leave for good
       </button>
+      {children}
     </GameDialog>
   );
 }

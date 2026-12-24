@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import type { RoomView } from "../shared/RoomView";
 import { GameSession } from "./GameSession";
 import styles from "./GameScreen.module.css";
+import type { GameRoomSteps } from "./GameRoomSteps";
 import type { GameScreenParts } from "./GameScreenParts";
 import type { GameStore } from "./GameStore";
 
@@ -9,9 +10,8 @@ type Props = {
   readonly store: GameStore | null;
   readonly isGuest: boolean;
   readonly room: RoomView;
-  readonly isLeaving: boolean;
+  readonly steps: GameRoomSteps;
   readonly parts: GameScreenParts;
-  readonly onLeave: () => void;
   readonly onReload: () => void;
 };
 

@@ -6,6 +6,7 @@ import type { RoomView } from "../shared/RoomView";
 import type { SessionToken } from "../shared/SessionToken";
 import type { SiteIntent } from "../shared/SiteIntent";
 import type { SiteView } from "../shared/SiteView";
+import { farewellReason } from "./farewellReason";
 import { MatchBeingClosed } from "./MatchBeingClosed";
 import type { NewRoom } from "./NewRoom";
 import { openingSiteState } from "./openingSiteState";
@@ -109,13 +110,9 @@ export class SiteStore {
       return;
     }
     this.roomFromConnection = null;
-    const isOwnDoing = isSending && loss === "left_room";
-    const reason = loss === "match_closed" ? this.matchBeingClosed.reason(isSending) : loss;
-    const hasEnded = view.room.state === "ended";
-    this.update({
-      view: { ...view, room: null },
-      roomFarewell: isOwnDoing ? null : { code, reason: hasEnded ? "room_ended" : reason },
-    });
+    const reason = farewellReason(view.room, loss, this.matchBeingClosed.reason(isSending));
+    const roomFarewell = isSending && loss === "left_room" ? null : { code, reason };
+    this.update({ view: { ...view, room: null }, roomFarewell });
     await this.openSite({ isUnreachableShown: false });
   };
 
@@ -179,6 +176,10 @@ export class SiteStore {
       this.update({ rejection: null });
     }
   }
+
+  readonly dismissNotice = (): void => {
+    this.update({ failure: null, rejection: null, roomFarewell: null });
+  };
 
   private async runAction(username: string, intentFor: IntentForToken): Promise<void> {
     await this.runStep(async (post) => {
