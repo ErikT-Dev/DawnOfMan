@@ -5773,6 +5773,15 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       "Deleting an account leaves its running match and the room it is waiting in") say `match: { players: 3 }` in given now
       (WF-05), as those of `leaving.yaml` do: without a match in given the seats are drawn at random, so Ann was not always
       seat 1.
+  22. **Settled while the lobby and the waiting room were built (5.1).** The saved games stand above the public rooms, not below
+      "Join a room": that column is 340 px wide at 1280x720 and has no room left there. The card shows only when there is a
+      saved game, and says that each is kept for 60 days (SV2.3). A lobby with 3 of them is higher than 720 px, so the page
+      scrolls; a notice then scrolls into view. "Leave match" asks first in a window. The offer to leave one (SV2.2) appears
+      in the card when creating or joining is refused, not before, since saved test matches do not count toward the 3. The
+      notice after a match closed names the vote to a player who saw it open, says that nobody else was connected to one
+      who closed it alone, and names both causes (a vote, or everyone away for 5 minutes) to a player who was not
+      connected, since the server does not send the cause. Option: send it, which changes a message; the list below "Join
+      a room". Easy to undo. No rule text changed.
 - **Not in the spec yet:** the sentences for `saving.md` (SV1.3, SV1.7, SV2.3, SV3.1, SV3.5, SV4.3, SV4.6). They change
   the rulebook page (Q8), which guests can open, and publishing it needs the owner's go-ahead; the exact words are
   under Waiting for the owner in the phase file. They go in before the items that need them are built.

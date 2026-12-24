@@ -73,6 +73,9 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## For the owner's approval
 
+- Q149.22: the lobby shows the saved games above the public rooms, and offers to leave one once creating or joining is
+  refused for the limit of 3. After a match closed, a player who was not connected reads both possible causes. Option: the
+  list below "Join a room"; the server sends the cause. Shows up in the lobby.
 - Q149.3 (**hard to undo**): a change to the live database adds columns and an index for saved games (when a
   match was closed, its round, each player's victory points). It only adds; running matches go on. Option:
   ask every room for its saved game each time the lobby opens. Shows up nowhere by itself.
@@ -403,10 +406,18 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
     still logged in then. A tab of theirs in the waiting room of a saved game closes with 4002, all others with 4001.
     14: a scenario whose `then` names seats needs a `match` in given, else the seats are random ("When only one player is
     left the match ends and that player wins" has none).
-- [ ] **5.1 The lobby and the waiting room** (large). SV2.1, SV2.2, SV3, UI3.1, D12. The saved games below "Join a room", with
+- [x] **5.1 The lobby and the waiting room** (large). SV2.1, SV2.2, SV3, UI3.1, D12. The saved games below "Join a room", with
   who is waiting, "Continue" and "Leave match" with a question first; the offer to leave one when the player has 3;
   the waiting room of a saved game (who is still missing, no size, no public or private); the notice in the lobby
   after a match closed, and why. Everything by keyboard at every size.
+  - Done (2026-12-24, Q149.22). Differs: the saved games stand above the public rooms, where there is room for them at
+    1280x720. `e2e/savedGames.spec.ts` has the screens with the longest names, and a real match closed and continued by
+    one player.
+  - For later items: 5.2: `LeaveMatchQuestion.tsx` is the question before leaving for good (it needs a positioned layer, as in
+    `SavedGameList.tsx`); `RoomSteps.ts` has `leaveMatch` and `continueGame`. The notice after closing comes from
+    `MatchBeingClosed.ts`: it needs the votes to be sent through `SiteStore.runStep`, as `RoomSteps` does, so that a player
+    who closes a match alone is told so. 5.3: `e2e/closeMatchAlone.ts` closes a match without the menu, and can go once the
+    menu does it; `e2e/showSavedGames.ts` shows made-up saved games.
 - [ ] **5.2 The vote, leaving and who has left** (large). UI2.10, UI2.4, SV1.5, SV4.6, D12. In the game menu: "Close match"
   and "Leave match", the latter with a question that says it is for good. The vote on the game screen, also seen
   inside an open window: who called it, how many of those asked said yes, the seconds left, yes and no. The mark of a
