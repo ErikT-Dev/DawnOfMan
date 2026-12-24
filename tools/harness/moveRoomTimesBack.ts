@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import type { TestHarness } from "wrangler";
-import type { SiteBindings } from "./SiteBindings.ts";
+import { roomStorageOf } from "./roomStorageOf.ts";
 
 const TIMED_COLUMN_SCHEMA = v.object({ table: v.string(), column: v.string() });
 
@@ -13,9 +13,7 @@ export async function moveRoomTimesBack(
   roomId: string,
   byMs: number,
 ): Promise<void> {
-  const storage = await server
-    .getWorker<SiteBindings>()
-    .getDurableObjectStorage("ROOMS", { name: roomId });
+  const storage = await roomStorageOf(server, roomId);
   for (const row of await storage.exec(TIMED_COLUMNS)) {
     const { table, column } = v.parse(TIMED_COLUMN_SCHEMA, row);
     await storage.exec(`UPDATE ${table} SET ${column} = ${column} - ?`, byMs);

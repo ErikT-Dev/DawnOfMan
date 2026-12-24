@@ -6,24 +6,18 @@ import { createStateFromGiven } from "../../src/rules/createStateFromGiven.ts";
 import { createRoomMatch } from "../../src/server/createRoomMatch.ts";
 import { handleRoomMessage } from "../../src/server/handleRoomMessage.ts";
 import { makeDueTimeOuts } from "../../src/server/makeDueTimeOuts.ts";
-import type { GameState } from "../../src/rules/GameState.ts";
-import type { MapHex } from "../../src/rules/MapHex.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import type { RoomSeat } from "../../src/server/RoomSeat.ts";
 import type { ViewDelivery } from "../../src/server/ViewDelivery.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
 import { SEATS } from "../../src/shared/SEATS.ts";
-import type { WaitingChoice } from "../../src/shared/WaitingChoice.ts";
 import type { ServerMessage } from "../../src/shared/ServerMessage.ts";
-import { decksForThen } from "./decksForThen.ts";
 import { clientMessageForStep } from "./clientMessageForStep.ts";
 import type { GameStep } from "./GameStep.ts";
 import { GIVEN_MATCH_SCHEMA } from "./GIVEN_MATCH_SCHEMA.ts";
-import { hexesForThen } from "./hexesForThen.ts";
-import { liveTribeViewsOf } from "./liveTribeViewsOf.ts";
+import { matchValueForThen } from "./matchValueForThen.ts";
 import { readGameStep } from "./readGameStep.ts";
-import { tribesForThen } from "./tribesForThen.ts";
 import { viewsForThen } from "./viewsForThen.ts";
 import { WAIT_STEP_SCHEMA } from "./WAIT_STEP_SCHEMA.ts";
 
@@ -45,38 +39,6 @@ function isMatchUnchanged(before: RoomMatch, after: RoomMatch): boolean {
 
 function describeReply(reply: ServerMessage | undefined): unknown {
   return reply?.type === "rejected" ? reply.reason : reply?.type;
-}
-
-function mapHexForThen(hex: MapHex): Readonly<Record<string, unknown>> {
-  return {
-    at: hex.at,
-    face_down: !hex.isFaceUp,
-    hex: hex.hex,
-    land: hex.land,
-    forage: hex.forage,
-    exhausted_by: hex.exhaustedBy ?? "none",
-    recovered: hex.isRecovered,
-  };
-}
-
-function pendingForThen(choice: WaitingChoice | null): unknown {
-  return choice === null ? "none" : { kind: choice.kind, by: choice.by };
-}
-
-function stateValuesForThen(state: GameState): Readonly<Record<string, unknown>> {
-  return {
-    round: state.round,
-    turn: state.turn,
-    pending: pendingForThen(state.waitingChoice),
-    deck_in_play: state.deckInPlay,
-    cards_taken: state.cardsTaken,
-    card_row: state.cardRow,
-    discards: state.discards,
-    events: state.events,
-    event_deck: state.eventDeck,
-    game_over: state.winners !== null,
-    winners: state.winners ?? [],
-  };
 }
 
 function readMatchThen(
@@ -101,21 +63,10 @@ function readMatchThen(
       return describeReply(lastReply);
     case "log":
       return addedLog;
-    case "tribes":
-      return tribesForThen(liveTribeViewsOf(room.state, now), expected);
-    case "hexes":
-      return hexesForThen(room.state.hexes, expected, mapHexForThen);
     case "view":
       return viewsForThen(views, now, expected);
-    case "decks":
-      return decksForThen(room.state.decks, expected);
-    default: {
-      const values = stateValuesForThen(room.state);
-      if (!(field in values)) {
-        throw new Error(`the game driver does not handle then ${field} yet`);
-      }
-      return values[field];
-    }
+    default:
+      return matchValueForThen(room.state, now, field, expected);
   }
 }
 

@@ -1,4 +1,5 @@
 import type { ScenarioDriver } from "../../kit/tools/harness-runner/ScenarioDriver.ts";
+import { SITE_GAME_STEP_ACTIONS } from "./SITE_GAME_STEP_ACTIONS.ts";
 import { startSiteSession } from "./startSiteSession.ts";
 import { unhandledSiteGivenValues } from "./unhandledSiteGivenValues.ts";
 
@@ -6,6 +7,7 @@ export const SITE_DRIVER: ScenarioDriver = {
   name: "site",
   givenFields: new Set(["accounts", "rooms", "today"]),
   steps: new Set([
+    ...SITE_GAME_STEP_ACTIONS,
     "open_site",
     "make_guest",
     "sign_up",

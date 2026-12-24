@@ -8,6 +8,7 @@ import { describeSiteReply } from "./describeSiteReply.ts";
 import { disconnectAccount } from "./disconnectAccount.ts";
 import { forgetRemovedPlayers } from "./forgetRemovedPlayers.ts";
 import { humanCheckField } from "./humanCheckField.ts";
+import { playMatchStep } from "./playMatchStep.ts";
 import { postAs } from "./postAs.ts";
 import { postRawIntent } from "./postRawIntent.ts";
 import { runAccountStep } from "./runAccountStep.ts";
@@ -25,6 +26,8 @@ type PlayerStep = Exclude<
 >;
 
 type OpenSiteStep = Extract<PlayerStep, { readonly action: "open_site" }>;
+
+const FIRST_TAB = 1;
 
 const CLEANUP_RESULT_SCHEMA = v.object({ outcome: v.string() });
 
@@ -48,7 +51,7 @@ async function enterRoom(
   reply: SiteReply,
 ): Promise<string> {
   if (reply.type === "site_view") {
-    await connectAccount(context, name);
+    await connectAccount(context, name, FIRST_TAB);
   }
   return describeSiteReply(reply);
 }
@@ -95,7 +98,9 @@ async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<st
     case "send_chat":
       return sendChat(context, step.as, step.text);
     case "connect":
-      return connectAccount(context, step.as);
+      return connectAccount(context, step.as, step.tab);
+    case "play":
+      return playMatchStep(context, step);
     case "disconnect":
       await disconnectAccount(context, step.as, step.tab);
       return null;

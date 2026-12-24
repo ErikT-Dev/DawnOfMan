@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import { PLAYER_ICON_SCHEMA } from "../../src/shared/PLAYER_ICON_SCHEMA.ts";
 import { ROOM_SIZES } from "../../src/shared/ROOM_SIZES.ts";
-import { SEATS } from "../../src/shared/SEATS.ts";
+import { GIVEN_MATCH_SCHEMA } from "./GIVEN_MATCH_SCHEMA.ts";
 
 export const GIVEN_SITE_SCHEMA = v.object({
   today: v.optional(v.object({ emails: v.optional(v.number(), 0) }), {}),
@@ -30,7 +30,7 @@ export const GIVEN_SITE_SCHEMA = v.object({
         public: v.optional(v.boolean(), false),
         players: v.pipe(v.array(v.string()), v.minLength(1)),
         state: v.optional(v.picklist(["waiting", "running", "saved"]), "waiting"),
-        match: v.optional(v.object({ turn: v.optional(v.picklist(SEATS)) }), {}),
+        match: v.optional(GIVEN_MATCH_SCHEMA),
       }),
     ),
     [],

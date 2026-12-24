@@ -1,6 +1,6 @@
 import { isRecord } from "../../kit/tools/harness-check/isRecord.ts";
 
-const MATCH_FIELDS = new Set(["turn"]);
+const MATCH_FIELDS = new Set(["seed", "round", "turn", "hexes", "tribes"]);
 const ROOM_STATES = new Set(["waiting", "running", "saved"]);
 
 function unhandledInRoom(room: unknown): ReadonlyArray<string> {

@@ -1,10 +1,11 @@
 import * as v from "valibot";
 import { accountNamed } from "./accountNamed.ts";
 import { connectAccount } from "./connectAccount.ts";
+import { describeSiteReply } from "./describeSiteReply.ts";
 import { GIVEN_SITE_SCHEMA } from "./GIVEN_SITE_SCHEMA.ts";
+import { giveMatch } from "./giveMatch.ts";
 import { humanCheckField } from "./humanCheckField.ts";
 import { keepAccount } from "./keepAccount.ts";
-import { playUntilTurn } from "./playUntilTurn.ts";
 import { postAs } from "./postAs.ts";
 import { queryRows } from "./queryRows.ts";
 import { runSiteStep } from "./runSiteStep.ts";
@@ -14,6 +15,8 @@ import { seedSavedGames } from "./seedSavedGames.ts";
 import { seedSavedRoom } from "./seedSavedRoom.ts";
 import { seedSentEmails } from "./seedSentEmails.ts";
 import type { SiteContext } from "./SiteContext.ts";
+
+const FIRST_TAB = 1;
 
 type GivenRoom = v.InferOutput<typeof GIVEN_SITE_SCHEMA>["rooms"][number];
 
@@ -41,31 +44,42 @@ async function createGivenRoom(context: SiteContext, room: GivenRoom): Promise<v
   );
 }
 
+async function seedWaitingRoom(context: SiteContext, room: GivenRoom): Promise<void> {
+  const [owner = "", ...joiners] = room.players;
+  for (const name of joiners) {
+    const answer = await runSiteStep(context, { action: "join_room", as: name, token: "own", code: room.code });
+    expectAnswer(answer, "site_view", `${name} joining ${room.code}`);
+  }
+  await connectAccount(context, owner, FIRST_TAB);
+}
+
+async function seedRunningRoom(context: SiteContext, room: GivenRoom): Promise<void> {
+  const { code, players, match } = room;
+  for (const name of players.slice(1)) {
+    const reply = await postAs(context, name, "join_room", { code });
+    expectAnswer(describeSiteReply(reply), "site_view", `${name} joining ${code}`);
+  }
+  for (const name of players) {
+    const reply = await postAs(context, name, "answer_start", { answer: "yes" });
+    expectAnswer(describeSiteReply(reply), "site_view", `${name} accepting the start of ${code}`);
+  }
+  if (match !== undefined) {
+    await giveMatch(context.server, { code, players, match });
+  }
+  for (const name of players) {
+    await connectAccount(context, name, FIRST_TAB);
+  }
+}
+
 async function seedRoom(context: SiteContext, room: GivenRoom): Promise<void> {
   if (room.state === "saved") {
     await seedSavedRoom(context.server, room);
     return;
   }
   await createGivenRoom(context, room);
-  const [owner = ""] = room.players;
-  for (const name of room.players.slice(1)) {
-    const answer = await runSiteStep(context, { action: "join_room", as: name, token: "own", code: room.code });
-    expectAnswer(answer, "site_view", `${name} joining ${room.code}`);
-  }
-  if (room.state === "waiting") {
-    await connectAccount(context, owner);
-    return;
-  }
-  for (const name of room.players) {
-    const answer = await runSiteStep(context, { action: "answer_start", as: name, token: "own", answer: "yes" });
-    expectAnswer(answer, "site_view", `${name} accepting the start of ${room.code}`);
-  }
-  for (const name of room.players) {
-    await connectAccount(context, name);
-  }
-  if (room.match.turn !== undefined) {
-    await playUntilTurn(context, room.players, room.match.turn);
-  }
+  await (room.state === "waiting"
+    ? seedWaitingRoom(context, room)
+    : seedRunningRoom(context, room));
 }
 
 export async function seedSiteGiven(
