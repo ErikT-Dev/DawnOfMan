@@ -103,6 +103,12 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   it is lost. Shows up in the turn clock after continuing.
 - Q149.15 (SV1.3, SV1.4): an answer to a close vote is final, and a vote that closed the match still counts as its caller's
   vote of that round after continuing. Option: a yes can become a no; the vote is forgotten when the match closes.
+- Q149.16 (SV3.1, RM5.1): players still in the match keep reading its chat while they are not back yet, and the room of a
+  saved game has no owner and shows as private. Option: the chat starts when they rejoin. Shows up in the waiting room.
+- Protected (WF-04), the harness's site driver in `tools/harness/` (3.2): the step `continue_game`, the chat of a given
+  saved game, the free time given again in the turn's clock, and a time bank checked like the clock, allowing only the
+  real time the scenario has run. Needed for the scenarios of continuing; the time bank's allowance was exact before,
+  and no scenario on the site used it.
 - Protected (WF-04), the harness's site driver in `tools/harness/` (1.2): it calls and answers close votes, takes the players
   away, the clock and a waiting choice of a given match, and checks the turn's clock, allowing only the real time
   the scenario has run. Needed for the scenarios of the vote; no check is weaker.
@@ -244,7 +250,7 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
     `RoomView.closeVote` has `calledBy`, `askedCount`, `yesCount`, `endsAt`, `mustAnswer`; only the room's connection
     carries it (it is null in a `site_view`), and `RoomSteps.ts` still needs the two steps. In given, `pending` is
     only `lose_unit`.
-- [ ] **3.2 Continuing on the server** (large). SV3.1, SV3.3, SV3.4, SV3.5, RM2.1, Q149.7. `continue_game` with `code`:
+- [x] **3.2 Continuing on the server** (large). SV3.1, SV3.3, SV3.4, SV3.5, RM2.1, Q149.7. `continue_game` with `code`:
   the first player makes the row `waiting`, others join it; `joinRoom.ts` does the same for a code of a saved game.
   Not a player still in the match: `room_not_found`. Then `already_busy` and `rejoin_wait`; the limit of 3 does not
   apply, as the game counts already. The size is the number still in the match and cannot be changed
@@ -256,6 +262,18 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
   "A player continuing a saved game sees the waiting room" (screens). "A player who left the match is not waited
   for" needs `left` in given: do it here if 4.1's field is simple to add, else leave it for 4.1. Budget
   `d1-rows-written-per-match-start` in a server test for continuing too.
+  - Done (2026-12-24, Q149.16). All scenarios named above run and pass, the five of TL4.3 included, but "A player who left
+    the match is not waited for", which waits for `left` in given (4.1). A server test covers it by removing the player's
+    `unfinished_matches` row. Differs: `accepted` holds the bots from the moment a test match's room opens.
+  - For later items: `isContinuing(room)` tells a saved game's waiting room from a new one; `isSavedGameOf` says whether a
+    player may continue it. The size counts the `unfinished_matches` rows (and bots) each time a player enters
+    (`enterSavedGame.ts`), so 4.2 must set it again when a player leaves while others wait. The room's storage table
+    `away_players` exists only while the room waits: it tells `LiveMatch.start` that a closed match may go on, and the
+    follower that the room only emptied. 4.1: the "not waited for" scenario needs the driver to remove the row of a
+    player given as `left`; 4.2: `chatPlacesOf` must skip players who left the match and the room. 2.1: tell the players
+    of `match_players` after `continueGame`, and when `leaveUnlessPlaying` turns a room back to `saved`. 5.1:
+    `RoomView.matchPlayers` is filled for a continuing room and empty for a new one; `RoomSteps.ts` has no
+    `continue_game` yet.
 - [ ] **2.1 The saved games list on the server** (large). SV2.1, SV2.2, SV3.2. `SiteView` gets the player's saved games:
   code, players with icons and who left, round, own points (SC1.4, end points included), when closed, who is waiting
   in its room. Read from D1 without waking a room, within `d1-rows-read-per-lobby-load`. When one changes (closed,

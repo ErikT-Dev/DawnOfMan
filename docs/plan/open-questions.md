@@ -5722,6 +5722,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       round. The minute of the vote does not run with the match's clock scale, as the questions of a start and a
       rematch do not. A code of no match, or of a match the player is not in, gets `not_a_player`. Option: a yes can
       still turn into a no; a vote that closed the match is forgotten. Easy to undo.
+  16. **Settled while continuing was built (3.2).** While a saved game is being continued, every player still in the match
+      stays part of its chat, also before they are back in the room, so whoever comes back later reads all of it (RM5.1);
+      read by RM5.2 alone, their history would start when they rejoin. The room has no owner, since its size is fixed, and
+      it is shown as private, also when it was public before. Its rejoin waits outlast the room closing empty. With its
+      code, anyone who is not a player still in the match gets the same answer as for a code that does not exist. A
+      player who leaves this room is not told that the match was closed. Option: the chat starts anew for whoever comes
+      back later. Easy to undo.
 - **Not in the spec yet:** the sentences for `saving.md` (SV1.3, SV1.7, SV2.3, SV3.1, SV3.5, SV4.3, SV4.6). They change
   the rulebook page (Q8), which guests can open, and publishing it needs the owner's go-ahead; the exact words are
   under Waiting for the owner in the phase file. They go in before the items that need them are built.
