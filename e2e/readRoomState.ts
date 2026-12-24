@@ -8,7 +8,7 @@ import { createMatch } from "../src/rules/createMatch";
 import type { GameState } from "../src/rules/GameState";
 import type { PlayerCount } from "../src/rules/PlayerCount";
 import { GAME_ACTION_SCHEMA } from "../src/server/GAME_ACTION_SCHEMA";
-import { readSiteSecret } from "./readSiteSecret";
+import { SITE_SECRET } from "../tools/harness/SITE_SECRET.ts";
 
 const LOCAL_D1_FOLDER = ".wrangler/state/v3/d1/miniflare-D1DatabaseObject";
 
@@ -56,7 +56,7 @@ export async function readRoomState(
   players: PlayerCount,
 ): Promise<RoomState> {
   const response = await request.get(`/site/rooms/${roomIdForCode(code)}/replay`, {
-    headers: { Authorization: `Bearer ${readSiteSecret()}` },
+    headers: { Authorization: `Bearer ${SITE_SECRET}` },
   });
   expect(response.status()).toBe(200);
   const { seed, setup, actionLog } = v.parse(REPLAY_SCHEMA, await response.json());
