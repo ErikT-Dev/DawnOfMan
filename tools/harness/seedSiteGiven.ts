@@ -22,6 +22,8 @@ import type { SiteContext } from "./SiteContext.ts";
 
 const FIRST_TAB = 1;
 
+const COUNT_SAVED_GAMES_TOWARD_LIMIT = "UPDATE rooms SET is_test = 1 - ?1 WHERE state = 'saved'";
+
 type GivenRoom = v.InferOutput<typeof GIVEN_SITE_SCHEMA>["rooms"][number];
 
 function expectAnswer(answer: string | null, wanted: string, what: string): void {
@@ -144,9 +146,20 @@ async function checkSavedGames(
   }
 }
 
-async function seedRoom(context: SiteContext, room: GivenRoom): Promise<void> {
+async function seedRoomBesideSavedGames(context: SiteContext, room: GivenRoom): Promise<void> {
+  await queryRows(context.server, COUNT_SAVED_GAMES_TOWARD_LIMIT, 0);
   await createGivenRoom(context, room);
   await seedRoomOnSite(context, room);
+  await queryRows(context.server, COUNT_SAVED_GAMES_TOWARD_LIMIT, 1);
+}
+
+async function seedRoom(context: SiteContext, room: GivenRoom): Promise<void> {
+  if (room.state === "ended") {
+    await seedRoomBesideSavedGames(context, room);
+  } else {
+    await createGivenRoom(context, room);
+    await seedRoomOnSite(context, room);
+  }
   if (!isSaved(room)) {
     await seedChat(context.server, room.code, room.chat);
   }
