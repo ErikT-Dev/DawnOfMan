@@ -5,6 +5,7 @@ import { databaseRowsUsedBy } from "./testing/databaseRowsUsedBy";
 import { makeGuestToken } from "./testing/makeGuestToken";
 import { migrationQuery } from "./testing/migrationQuery";
 import { rejectedReply } from "./testing/rejectedReply";
+import { roomIdOf } from "./testing/roomIdOf";
 import { roomOfReply } from "./testing/roomOfReply";
 import { sendAs } from "./testing/sendAs";
 import { startedMatch } from "./testing/startedMatch";
@@ -41,14 +42,10 @@ WHERE rooms.code = ? ORDER BY accounts.username`,
   return results.map((row) => row["username"]);
 }
 
-async function idOf(code: string): Promise<string> {
-  return String(await env.DB.prepare("SELECT id FROM rooms WHERE code = ?").bind(code).first("id"));
-}
-
 describe("the unfinished matches of a player", () => {
   it("are noted when a match starts and forgotten when its room closes", async () => {
     const [code] = await startedMatch("Noted1", "Noted2");
-    const room = await idOf(code);
+    const room = await roomIdOf(code);
     expect(await unfinishedIn(code)).toEqual(["Noted1", "Noted2"]);
 
     await freeClosedRoom(env, room);

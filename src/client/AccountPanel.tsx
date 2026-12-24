@@ -16,6 +16,7 @@ type Props = {
 function backTextOf({ view }: SiteStoreState): string {
   switch (view?.room?.state) {
     case "running":
+    case "ended":
       return "Back to the match";
     case "waiting":
       return "Back to the waiting room";

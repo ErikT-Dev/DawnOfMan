@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { AccountLinks } from "./AccountLinks";
+import { hasMatch } from "./hasMatch";
 import { Lobby } from "./Lobby";
 import { GameScreen } from "./GameScreen";
 import type { GameScreenParts } from "./GameScreenParts";
@@ -29,24 +30,25 @@ export function SiteScreen(props: Props): ReactElement {
   if (roomPause !== null) {
     return <PausedRoom pause={roomPause} onReopen={() => void store.reopenRoom()} />;
   }
-  if (view?.room?.state === "running") {
+  const room = view?.room ?? null;
+  if (view !== null && room !== null && hasMatch(room)) {
     return (
       <GameScreen
         store={gameStore}
         isGuest={!view.isRegistered}
-        players={view.room.players.map(({ username }) => username)}
-        playerIcons={view.room.players.map(({ icon }) => icon)}
+        players={room.matchPlayers.map(({ username }) => username)}
+        playerIcons={room.matchPlayers.map(({ icon }) => icon)}
         parts={gameParts}
         onReload={onReload}
       />
     );
   }
-  if (view?.room?.state === "waiting") {
+  if (view !== null && room !== null) {
     return (
       <>
         {gameStore === null ? null : <RoomConnectionNotice store={gameStore} onReload={onReload} />}
         <WaitingRoom
-          room={view.room}
+          room={room}
           accountLinks={<AccountLinks view={view} />}
           isSending={isSending}
           onAccept={() => void store.acceptStart()}

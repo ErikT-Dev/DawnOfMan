@@ -3,8 +3,11 @@ import { COUNT_UNFINISHED_MATCHES } from "./COUNT_UNFINISHED_MATCHES";
 import { findAccount } from "./findAccount";
 import { findJoinRejection } from "./findJoinRejection";
 import { findRoom } from "./findRoom";
+import { IS_FREE_TO_JOIN } from "./IS_FREE_TO_JOIN";
 import { MOST_UNFINISHED_MATCHES } from "./MOST_UNFINISHED_MATCHES";
+import { moveToRoom } from "./moveToRoom";
 import { PLACE_OF_ACCOUNT } from "./PLACE_OF_ACCOUNT";
+import { refreshLeftRoom } from "./refreshLeftRoom";
 import { refreshRoom } from "./refreshRoom";
 import { rejectedMessage } from "./rejectedMessage";
 import { REJOIN_WAIT_MS } from "./REJOIN_WAIT_MS";
@@ -16,15 +19,9 @@ const ADD_PLAYER = `UPDATE rooms
 SET players = json_insert(players, '$[#]', json((SELECT ${PLACE_OF_ACCOUNT} FROM accounts WHERE id = ?1))),
 asked_at = CASE WHEN json_array_length(players) + 1 = size THEN ?3 END
 WHERE id = ?2 AND state = 'waiting' AND json_array_length(players) < size
-AND EXISTS (SELECT 1 FROM accounts WHERE id = ?1 AND room_id IS NULL)
+AND EXISTS (SELECT 1 FROM accounts WHERE id = ?1) AND ${IS_FREE_TO_JOIN}
 AND NOT EXISTS (SELECT 1 FROM rejoin_waits WHERE room_id = ?2 AND account_id = ?1 AND removed_at > ?4)
 AND (${COUNT_UNFINISHED_MATCHES}) < ?5`;
-
-const SEAT_PLAYER = `UPDATE accounts SET room_id = ?2
-WHERE id = ?1 AND room_id IS NULL AND EXISTS (
-  SELECT 1 FROM rooms, json_each(rooms.players)
-  WHERE rooms.id = ?2 AND json_extract(json_each.value, '$.account') = ?1
-)`;
 
 async function addPlayer(db: D1Database, account: StoredAccount, roomId: string): Promise<boolean> {
   const now = Date.now();
@@ -32,7 +29,7 @@ async function addPlayer(db: D1Database, account: StoredAccount, roomId: string)
     db
       .prepare(ADD_PLAYER)
       .bind(account.id, roomId, now, now - REJOIN_WAIT_MS, MOST_UNFINISHED_MATCHES),
-    db.prepare(SEAT_PLAYER).bind(account.id, roomId),
+    ...moveToRoom(db, account.id, roomId),
   ]);
   return (added?.meta.changes ?? 0) > 0;
 }
@@ -46,6 +43,7 @@ export async function joinRoom(env: Env, account: StoredAccount, code: string): 
   }
   if (await addPlayer(db, account, room.id)) {
     await refreshRoom(env, room.id);
+    await refreshLeftRoom(env, account);
     return siteViewMessage(await siteViewOf(db, { ...account, roomId: room.id }));
   }
   const current = await findAccount(db, account.id);

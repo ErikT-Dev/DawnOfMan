@@ -1,7 +1,7 @@
 import type { SiteReply } from "../shared/SiteReply";
 import { findAccount } from "./findAccount";
 import { findOwnRoom } from "./findOwnRoom";
-import { leaveWaitingRoom } from "./leaveWaitingRoom";
+import { leaveUnlessPlaying } from "./leaveUnlessPlaying";
 import { playerInRoom } from "./playerInRoom";
 import { refreshRoom } from "./refreshRoom";
 import { rejectedMessage } from "./rejectedMessage";
@@ -19,10 +19,10 @@ export async function leaveRoom(
   if (room === null) {
     return rejectedMessage(null, "not_in_room");
   }
-  if (room.state !== "waiting") {
+  if (room.state === "running") {
     return rejectedMessage(null, "room_not_waiting");
   }
-  const [freed] = await db.batch([...leaveWaitingRoom(db, playerInRoom(account.id, room.id))]);
+  const [freed] = await db.batch([...leaveUnlessPlaying(db, playerInRoom(account.id, room.id))]);
   if ((freed?.meta.changes ?? 0) > 0) {
     await refreshRoom(env, room.id);
     return siteViewMessage(await siteViewOf(db, { ...account, roomId: null }));

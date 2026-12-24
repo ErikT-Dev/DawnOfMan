@@ -2,6 +2,8 @@ ALTER TABLE rooms ADD COLUMN asked_at INTEGER;
 
 ALTER TABLE rooms ADD COLUMN ended_at INTEGER;
 
+ALTER TABLE rooms ADD COLUMN match_players TEXT;
+
 ALTER TABLE rooms ADD COLUMN is_test INTEGER NOT NULL DEFAULT 0;
 
 UPDATE accounts SET room_id = NULL

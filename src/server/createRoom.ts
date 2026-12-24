@@ -3,10 +3,13 @@ import type { SiteReply } from "../shared/SiteReply";
 import { COUNT_UNFINISHED_MATCHES } from "./COUNT_UNFINISHED_MATCHES";
 import { findAccount } from "./findAccount";
 import { findBusyRejection } from "./findBusyRejection";
+import { IS_FREE_TO_JOIN } from "./IS_FREE_TO_JOIN";
 import { MOST_UNFINISHED_MATCHES } from "./MOST_UNFINISHED_MATCHES";
+import { moveToRoom } from "./moveToRoom";
 import { newRoomCode } from "./newRoomCode";
 import { PLACE_OF_ACCOUNT } from "./PLACE_OF_ACCOUNT";
 import { randomHex } from "./randomHex";
+import { refreshLeftRoom } from "./refreshLeftRoom";
 import { refreshRoom } from "./refreshRoom";
 import { rejectedMessage } from "./rejectedMessage";
 import { siteViewMessage } from "./siteViewMessage";
@@ -18,11 +21,8 @@ const CODE_ATTEMPTS = 5;
 
 const INSERT_ROOM = `INSERT INTO rooms (id, code, size, public, state, players, accepted, created_at)
 SELECT ?2, ?3, ?4, ?5, 'waiting', json_array(${PLACE_OF_ACCOUNT}), '[]', ?6
-FROM accounts WHERE id = ?1 AND room_id IS NULL AND (${COUNT_UNFINISHED_MATCHES}) < ?7
+FROM accounts WHERE id = ?1 AND ${IS_FREE_TO_JOIN} AND (${COUNT_UNFINISHED_MATCHES}) < ?7
 ON CONFLICT DO NOTHING`;
-
-const SEAT_CREATOR = `UPDATE accounts SET room_id = ?1
-WHERE id = ?2 AND room_id IS NULL AND EXISTS (SELECT 1 FROM rooms WHERE id = ?1)`;
 
 async function insertRoom(
   db: D1Database,
@@ -42,7 +42,7 @@ async function insertRoom(
         Date.now(),
         MOST_UNFINISHED_MATCHES,
       ),
-    db.prepare(SEAT_CREATOR).bind(roomId, account.id),
+    ...moveToRoom(db, account.id, roomId),
   ]);
   return (inserted?.meta.changes ?? 0) > 0 ? roomId : null;
 }
@@ -61,6 +61,7 @@ export async function createRoom(
   const roomId = await insertRoom(db, account, intent);
   if (roomId !== null) {
     await refreshRoom(env, roomId);
+    await refreshLeftRoom(env, account);
     return siteViewMessage(await siteViewOf(db, { ...account, roomId }));
   }
   if (attemptsLeft <= 1) {

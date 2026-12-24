@@ -9,6 +9,10 @@ type RoomOfNames = Partial<Omit<RoomView, "players">> & {
   readonly accepted?: ReadonlyArray<string>;
 };
 
+function isInMatch({ state = "waiting" }: RoomOfNames): boolean {
+  return state !== "waiting";
+}
+
 export function siteViewOf(username: string, room: RoomOfNames | null): SiteView {
   const { players = ["Ann"], accepted = [], ...rest } = room ?? {};
   return {
@@ -26,6 +30,9 @@ export function siteViewOf(username: string, room: RoomOfNames | null): SiteView
             state: "waiting",
             startQuestionEndsAt: null,
             serverTime: 0,
+            matchPlayers: isInMatch(rest)
+              ? players.map((name) => ({ username: name, icon: ICON }))
+              : [],
             ...rest,
             players: players.map((name, place) => ({
               username: name,

@@ -1,6 +1,7 @@
 import { Suspense, useEffect, type ReactElement, type ReactNode } from "react";
 import { accountPageOf } from "./accountPageOf";
 import type { GameScreenParts } from "./GameScreenParts";
+import { hasMatch } from "./hasMatch";
 import { GameIcon } from "./icons/GameIcon";
 import { LazyAccountScreen } from "./LazyAccountScreen";
 import { ReloadRequest } from "./ReloadRequest";
@@ -33,7 +34,7 @@ export function SiteScreens({ store, gameParts, humanCheck, onReload }: Props): 
   const gameStore = useOpenGameStore(gameParts.openGameHost, openRoom, token, store);
   const page = state.isOpening ? null : accountPageOf(hash);
   const notice = page === null ? siteNoticeText(state) : null;
-  const isInMatch = openRoom?.state === "running";
+  const isInMatch = openRoom !== null && openRoom !== undefined && hasMatch(openRoom);
   const isScreenShown = page === null || isInMatch;
   return (
     <div className={isInMatch ? styles["match"] : styles["site"]}>

@@ -1,1 +1,1 @@
-export type RoomState = "waiting" | "running";
+export type RoomState = "waiting" | "running" | "ended";

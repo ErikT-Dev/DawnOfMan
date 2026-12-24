@@ -1,0 +1,1 @@
+export const ENDED_ROOM_LASTS_MS = 86_400_000;

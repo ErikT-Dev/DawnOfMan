@@ -18,6 +18,7 @@ const WAITING_VIEW = {
       { username: "Ann", icon: ICON, isYou: true, isOwner: true, hasAccepted: false },
       { username: "Bob", icon: ICON, isYou: false, isOwner: false, hasAccepted: true },
     ],
+    matchPlayers: [],
     startQuestionEndsAt: 20_000,
     serverTime: 0,
   },

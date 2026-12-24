@@ -1,4 +1,4 @@
-import { leaveWaitingRoom } from "./leaveWaitingRoom";
+import { leaveUnlessPlaying } from "./leaveUnlessPlaying";
 import { REJOIN_WAIT_MS } from "./REJOIN_WAIT_MS";
 import { START_QUESTION_LASTS_MS } from "./START_QUESTION_LASTS_MS";
 import type { AccountId } from "./AccountId";
@@ -34,7 +34,7 @@ export async function removeWithRejoinWait(
     declinedBy === null
       ? db.prepare(WAIT_FOR_NOT_ANSWERING).bind(...during)
       : db.prepare(WAIT_FOR_DECLINING).bind(...during, declinedBy),
-    ...leaveWaitingRoom(db, {
+    ...leaveUnlessPlaying(db, {
       query: REMOVED_PLAYERS,
       value: JSON.stringify({ room: roomId, now }),
     }),

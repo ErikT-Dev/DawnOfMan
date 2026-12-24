@@ -169,6 +169,12 @@ describe("SiteScreens", () => {
     expect(rooms.openedRoomCodes).toEqual(["ABCDEF"]);
     expect(rooms.room.latest().protocols).toEqual(["dawn-of-man", ANN_TOKEN]);
   });
+
+  it("stays on the game screen when the match has ended", async () => {
+    const view = siteViewOf("Ann", { state: "ended", players: ["Bob", "Ann"] });
+    renderSite(new FakeSite(ANN_TOKEN, () => FakeSite.view(view)));
+    expect(await screen.findByText("Connecting to the match.")).toBeDefined();
+  });
 });
 
 describe("SiteScreens when the login of a match tab has ended", () => {

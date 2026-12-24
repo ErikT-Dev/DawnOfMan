@@ -7,6 +7,7 @@ import { databaseRows } from "./testing/databaseRows";
 import { makeGuestToken } from "./testing/makeGuestToken";
 import { playersIn } from "./testing/playersIn";
 import { rejectedReply } from "./testing/rejectedReply";
+import { roomIdOf } from "./testing/roomIdOf";
 import { roomOfReply } from "./testing/roomOfReply";
 import { sendAs } from "./testing/sendAs";
 import { waitingRoom } from "./testing/waitingRoom";
@@ -64,14 +65,10 @@ async function openRoomTab(code: string, token: string): Promise<RoomTab> {
   };
 }
 
-async function idOf(code: string): Promise<string> {
-  return String(await env.DB.prepare("SELECT id FROM rooms WHERE code = ?").bind(code).first("id"));
-}
-
 async function openRoom(size: number, names: ReadonlyArray<string>): Promise<OpenRoom> {
   const tokens = await waitingRoom(size, names);
   const { code } = roomOfReply((await sendAs(tokens[0] ?? "", "open_site")).reply);
-  const id = await idOf(code);
+  const id = await roomIdOf(code);
   const tabs = await Promise.all(tokens.map(async (token) => openRoomTab(code, token)));
   return { id, code, tokens, tabs };
 }
@@ -329,7 +326,7 @@ describe("a waiting room that was not told of a change", () => {
   it("is found by the daily cleanup and loses the players who never connected", async () => {
     const [token = ""] = await waitingRoom(3, ["Forgotten1"]);
     const { code } = roomOfReply((await sendAs(token, "open_site")).reply);
-    const id = await idOf(code);
+    const id = await roomIdOf(code);
     await runInDurableObject(env.ROOMS.getByName(id), async (instance, state) => {
       await state.storage.deleteAll();
     });

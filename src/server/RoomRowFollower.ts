@@ -3,12 +3,17 @@ import { START_NOT_ACCEPTED_CODE } from "../shared/START_NOT_ACCEPTED_CODE";
 import type { AccountId } from "./AccountId";
 import { attachmentOf } from "./attachmentOf";
 import { connectedAccountsOf } from "./connectedAccountsOf";
+import { deleteChat } from "./deleteChat";
+import { ENDED_ROOM_LASTS_MS } from "./ENDED_ROOM_LASTS_MS";
 import { findRoom } from "./findRoom";
 import { finishStart } from "./finishStart";
+import { freeClosedRoom } from "./freeClosedRoom";
 import { isOpen } from "./isOpen";
 import { keepAbsences } from "./keepAbsences";
-import { leaveWaitingRoom } from "./leaveWaitingRoom";
+import { leaveUnlessPlaying } from "./leaveUnlessPlaying";
+import type { MatchStage } from "./MatchStage";
 import { nextRemovalOf } from "./nextRemovalOf";
+import { noteMatchEnd } from "./noteMatchEnd";
 import { openStartQuestion } from "./openStartQuestion";
 import { playerInRoom } from "./playerInRoom";
 import { refreshPublicRooms } from "./refreshPublicRooms";
@@ -16,6 +21,7 @@ import { rejectedMessage } from "./rejectedMessage";
 import { removeWithRejoinWait } from "./removeWithRejoinWait";
 import type { RoomEvent } from "./RoomEvent";
 import { roomViewMessage } from "./roomViewMessage";
+import type { RoomStep } from "./RoomStep";
 import { sendMessage } from "./sendMessage";
 import { setAlarmTo } from "./setAlarmTo";
 import type { SettledRoom } from "./SettledRoom";
@@ -26,9 +32,10 @@ import type { WaitingRoomRemoval } from "./WaitingRoomRemoval";
 
 const RETRY_PAUSE_MS = 60_000;
 const MOST_CHANGES_AT_ONCE = 20;
+const CHANGED: RoomStep = { kind: "changed", unanswering: [] };
 
 type FollowerMatch = {
-  readonly isRunning: () => boolean;
+  readonly stage: () => MatchStage;
   readonly start: StartMatch;
 };
 
@@ -79,14 +86,23 @@ export class RoomRowFollower {
     if (settled.room !== null) {
       this.sendRoom(settled.room, event.newcomer);
     }
-    if (this.match.isRunning()) {
+    const stage = this.match.stage();
+    if (stage === "running") {
       return;
     }
-    await setAlarmTo(this.ctx.storage, settled.nextRemovalAt);
-    if (settled.room === null) {
+    await setAlarmTo(this.ctx.storage, settled.nextChangeAt);
+    if (stage === "none") {
+      await this.finishWaiting(settled.room);
+    } else if (settled.room === null) {
+      deleteChat(this.ctx.storage.sql);
+    }
+  }
+
+  private async finishWaiting(room: StoredRoom | null): Promise<void> {
+    if (room === null) {
       await this.ctx.storage.deleteAll();
     }
-    await this.tellPublicList(settled.room);
+    await this.tellPublicList(room);
   }
 
   private async tellPublicList(room: StoredRoom | null): Promise<void> {
@@ -108,37 +124,63 @@ export class RoomRowFollower {
       throw new Error("the room's row did not settle");
     }
     const room = await findRoom(this.env.DB, { id: roomId });
-    if (room === null || this.match.isRunning()) {
-      return { room, nextRemovalAt: null, unanswering };
+    if (room === null || this.match.stage() === "running") {
+      return { room, nextChangeAt: null, unanswering };
     }
-    if (room.state === "running") {
-      await finishStart(this.env, room, this.match.start);
-      return this.settle(roomId, closing, unanswering, changesLeft - 1);
-    }
-    const now = Date.now();
+    const step =
+      room.state === "waiting"
+        ? await this.stepWhileWaiting(room, closing, Date.now())
+        : await this.stepAfterStart(room, Date.now());
+    return step.kind === "settled"
+      ? { room, nextChangeAt: step.nextChangeAt, unanswering }
+      : this.settle(roomId, closing, [...unanswering, ...step.unanswering], changesLeft - 1);
+  }
+
+  private async stepWhileWaiting(
+    room: StoredRoom,
+    closing: WebSocket | null,
+    now: number,
+  ): Promise<RoomStep> {
     if (isFull(room) && room.askedAt === null) {
-      await openStartQuestion(this.env.DB, roomId, now);
-      return this.settle(roomId, closing, unanswering, changesLeft - 1);
+      await openStartQuestion(this.env.DB, room.id, now);
+      return CHANGED;
     }
     const connected = connectedAccountsOf(this.ctx.getWebSockets(), closing);
     const away = accountsOf(room).filter((account) => !connected.includes(account));
     const absences = keepAbsences(this.ctx.storage.sql, away, now);
     const removal = nextRemovalOf(room, absences);
     if (removal === null || removal.at > now) {
-      return { room, nextRemovalAt: removal?.at ?? null, unanswering };
+      return { kind: "settled", nextChangeAt: removal?.at ?? null };
     }
-    await this.remove(roomId, removal, now);
-    const without =
-      removal.kind === "away"
-        ? []
-        : accountsOf(room).filter((account) => !room.accepted.includes(account));
-    return this.settle(roomId, closing, [...unanswering, ...without], changesLeft - 1);
+    await this.remove(room.id, removal, now);
+    return removal.kind === "away"
+      ? CHANGED
+      : {
+          kind: "changed",
+          unanswering: accountsOf(room).filter((account) => !room.accepted.includes(account)),
+        };
+  }
+
+  private async stepAfterStart(room: StoredRoom, now: number): Promise<RoomStep> {
+    if (room.state === "ended") {
+      const closesAt = (room.endedAt ?? 0) + ENDED_ROOM_LASTS_MS;
+      if (closesAt > now) {
+        return { kind: "settled", nextChangeAt: closesAt };
+      }
+      await freeClosedRoom(this.env, room.id);
+      return CHANGED;
+    }
+    await finishStart(this.env, room, this.match.start);
+    if (this.match.stage() === "over") {
+      await noteMatchEnd(this.env, room, now);
+    }
+    return CHANGED;
   }
 
   private async remove(roomId: string, removal: WaitingRoomRemoval, now: number): Promise<void> {
     if (removal.kind === "away") {
       const player = playerInRoom(removal.account, roomId);
-      await this.env.DB.batch([...leaveWaitingRoom(this.env.DB, player)]);
+      await this.env.DB.batch([...leaveUnlessPlaying(this.env.DB, player)]);
       return;
     }
     await removeWithRejoinWait(this.env.DB, { roomId, now, declinedBy: null });
@@ -148,7 +190,7 @@ export class RoomRowFollower {
     { room, unanswering }: SettledRoom,
     newcomer: WebSocket | undefined,
   ): void {
-    if (room === null && this.match.isRunning()) {
+    if (room === null && this.match.stage() === "running") {
       return;
     }
     const players = room === null ? [] : accountsOf(room);
@@ -181,7 +223,7 @@ export class RoomRowFollower {
   }
 
   private async tryAgainLater(): Promise<void> {
-    if (this.match.isRunning()) {
+    if (this.match.stage() === "running") {
       return;
     }
     const alarm = await this.ctx.storage.getAlarm();
