@@ -51,6 +51,15 @@ describe("the notice after a match was closed", () => {
     expect(siteNoticeText(store.getState())).toBe(BY_VOTE);
   });
 
+  it("names the vote when the connection ends before the site answers", async () => {
+    const { store } = await storeInMatch();
+    store.followRoom(runningRoom(VOTE));
+    const leaving = store.leaveRoom("ABCDEF", "match_closed");
+    store.loseRoomConnection();
+    await leaving;
+    expect(siteNoticeText(store.getState())).toBe(BY_VOTE);
+  });
+
   it("names the vote to the player whose answer closed the match", async () => {
     const { store } = await storeInMatch();
     store.followRoom(runningRoom(VOTE));

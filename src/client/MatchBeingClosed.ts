@@ -1,5 +1,7 @@
+import type { RoomLoss } from "../shared/RoomLoss";
 import type { RoomView } from "../shared/RoomView";
 import type { SiteView } from "../shared/SiteView";
+import { farewellReason } from "./farewellReason";
 import type { RoomFarewell } from "./RoomFarewell";
 
 type SeenMatch = {
@@ -22,7 +24,15 @@ export class MatchBeingClosed {
     this.seen = null;
   }
 
-  reason(isOwnStep: boolean): RoomFarewell["reason"] {
+  reasonForLeaving(room: RoomView, loss: RoomLoss, isOwnStep: boolean): RoomFarewell["reason"] {
+    const reason = farewellReason(room, loss, this.reason(isOwnStep));
+    if (loss === "match_closed") {
+      this.forget();
+    }
+    return reason;
+  }
+
+  private reason(isOwnStep: boolean): RoomFarewell["reason"] {
     if (this.seen?.isVoteOpen === true) {
       return "closed_by_vote";
     }

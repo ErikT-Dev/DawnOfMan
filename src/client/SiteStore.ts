@@ -6,7 +6,6 @@ import type { RoomView } from "../shared/RoomView";
 import type { SessionToken } from "../shared/SessionToken";
 import type { SiteIntent } from "../shared/SiteIntent";
 import type { SiteView } from "../shared/SiteView";
-import { farewellReason } from "./farewellReason";
 import { MatchBeingClosed } from "./MatchBeingClosed";
 import type { NewRoom } from "./NewRoom";
 import { openingSiteState } from "./openingSiteState";
@@ -110,7 +109,7 @@ export class SiteStore {
       return;
     }
     this.roomFromConnection = null;
-    const reason = farewellReason(view.room, loss, this.matchBeingClosed.reason(isSending));
+    const reason = this.matchBeingClosed.reasonForLeaving(view.room, loss, isSending);
     const roomFarewell = isSending && loss === "left_room" ? null : { code, reason };
     this.update({ view: { ...view, room: null }, roomFarewell });
     await this.openSite({ isUnreachableShown: false });
