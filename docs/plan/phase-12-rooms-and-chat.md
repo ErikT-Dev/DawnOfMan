@@ -759,6 +759,7 @@ Open, for a fixer after the review:
 | Builder 7.1 | 16 | 261,697 | 46 | done |
 | Builder 7.2 | 20 | 282,221 | 51 | done |
 | Builder 7.3 | 19 | 285,961 | 50 | done |
+| Builder 7.4 | 61 | 311,852 | 70 | done |
 
 ## Report
 
