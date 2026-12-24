@@ -254,7 +254,7 @@ settlements are compared by position, so only the ones written are checked.
 | `records` | Match records (HI1): each with `room`, `places` (account names in order), `results` and `points`. |
 | `history` | Per account, the rooms of its match history, newest first (HI2). |
 | `online` | The players online, with `status` (AC3). |
-| `delivered` | Per account, the chat messages it received. |
+| `delivered` | Per account, the chat messages of others that reached it, apart from the earlier ones it gets on connecting. |
 | `screen` | Per account, the screen it shows, by name (UI3.1), or `please_use_a_larger_screen`, `maintenance`, `link_expired`. |
 
 ## Actions
@@ -401,6 +401,7 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 | `message_too_long` | Over 200 characters or 800 bytes (RM5.4). |
 | `chat_too_fast` | Less than 2 seconds since the player's last message (RM5.5). |
 | `chat_limit_reached` | The player has sent 100 messages in the room (RM5.5). |
+| `cannot_mute` | The player to mute is not another player in the room (RM5.6). |
 | `vote_open` | A close vote is already open (SV1.4). |
 | `vote_limit` | The player already called a vote this round (SV1.4). |
 | `no_question_open` | There is no start, rematch or vote to answer. |

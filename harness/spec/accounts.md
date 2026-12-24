@@ -126,7 +126,8 @@
     confirm it and send password resets, and a one-way hash of your password, never the password
     itself; a one-way code for each browser you are logged in in, with its last day of use; the
     times of failed logins and of changes of your username and icon, and today's counts of
-    emails, actions and match starts, for the limits; your matches: their room chat, their moves
+    emails, actions and match starts, for the limits; your matches: their room chat and the
+    players you muted there (RM5.6), their moves
     (for replays and saved games) and their match records.
   - **How long:** an account until it is deleted, a guest account until 90 days without use; a
     login until 90 days without use or logging out; failed logins for 15 minutes; the times
