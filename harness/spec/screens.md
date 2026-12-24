@@ -51,6 +51,13 @@ disagree, this file wins.
     those who left it, the rematch (RM4.3) and "Leave room". A rematch question also shows inside
     an open window (Discoveries, Traditions, the menu). The top bar says that the match is over,
     and the tribes panel marks the winners (Q148.29).
+  - The design has no close vote and no leaving (UI2.10). "Close match" and "Leave match" are in the
+    game menu; leaving asks first. An open vote is a card at the top of the stats panel, or inside an
+    open window: who called it, how many of the players asked said yes, the seconds left, and yes
+    and no for a player who still has to answer (SV1.5). A player who left sees a card there that
+    says so, with "Back to lobby", and the chat opens beside it (SV4.6). A tribe that has left has a
+    dashed, dimmed card marked "Left" in the tribes panel (UI2.4). The end-of-match card says when
+    the winner is the last player left, or when nobody is left (Q149.23).
   - The numbers on the map's hex boards are in the system's sans-serif font (Q99.1).
   - The stats panel keeps the board's rows in their order, Age among them (Q102.2); its tiles
     are 4 to a row, and the settlements, lost settlements and domestications one line each
