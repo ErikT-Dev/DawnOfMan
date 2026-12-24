@@ -1,6 +1,6 @@
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { alarmOf } from "./testing/alarmOf";
 import { closeWhileAway } from "./testing/closeWhileAway";
 import { databaseRows } from "./testing/databaseRows";
@@ -17,6 +17,7 @@ import { testRoomOf } from "./testing/testRoomOf";
 import { unfinishedPlayersOf } from "./testing/unfinishedPlayersOf";
 import { watchConsole } from "./testing/watchConsole";
 
+const VOTE_LASTS_MS = 60_000;
 const LEFT_ROOM = 4002;
 const MATCH_CLOSED = 4006;
 
@@ -210,6 +211,51 @@ describe("a player who leaves a running match", () => {
 
     expect(await savedRoomRow(id)).toMatchObject({ state: "saved" });
     expect(await unfinishedPlayersOf(id)).toEqual(["Asked1", "Asked2"]);
+  });
+
+  it("cannot make a vote pass whose minute is over", async () => {
+    const match = await runningMatchOf(["Overdue1", "Overdue2", "Overdue3"]);
+    const { code, id, tokens } = match;
+    for (const token of tokens) {
+      await openRoomTab(code, token);
+    }
+    await sendAs(tokens[0] ?? "", "call_close_vote", { code });
+    await sendAs(tokens[1] ?? "", "answer_close_vote", { code, answer: "yes" });
+    vi.spyOn(Date, "now").mockReturnValue(Date.now() + VOTE_LASTS_MS);
+    onTestFinished(() => {
+      vi.restoreAllMocks();
+    });
+
+    await leave(match, 2);
+
+    expect(await savedRoomRow(id)).toMatchObject({ state: "running" });
+    expect(await unfinishedPlayersOf(id)).toEqual(["Overdue1", "Overdue2"]);
+  });
+
+  it("is not told of a vote the others see", async () => {
+    const match = await runningMatchOf(["Votes1", "Votes2", "Votes3"]);
+    const { code, tokens } = match;
+    await leave(match, 2);
+    const playersTab = await openRoomTab(code, tokens[1] ?? "");
+    const leaversTab = await openRoomTab(code, tokens[2] ?? "");
+
+    await sendAs(tokens[0] ?? "", "call_close_vote", { code });
+
+    await expect.poll(() => JSON.stringify(playersTab.received)).toContain('"calledBy":"Votes1"');
+    await sendAs(tokens[2] ?? "", "open_site");
+    expect(JSON.stringify(leaversTab.received)).not.toContain('"calledBy":"Votes1"');
+  });
+
+  it("sees nothing of the match by connecting again after leaving its room", async () => {
+    const match = await runningMatchOf(["Back1", "Back2", "Back3"]);
+    const [, , leaver = ""] = match.tokens;
+    await leave(match, 2);
+    await sendAs(leaver, "leave_room", { code: match.code });
+
+    const tab = await openRoomTab(match.code, leaver);
+
+    expect(await tab.closed).toBe(LEFT_ROOM);
+    expect(tab.received).toEqual([rejectedReply("not_in_room")]);
   });
 
   it("ends the vote they called", async () => {

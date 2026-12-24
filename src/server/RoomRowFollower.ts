@@ -275,14 +275,16 @@ export class RoomRowFollower {
     const { sql } = this.ctx.storage;
     const rematch = currentRematchQuestion(sql, room, now);
     const closeVote = this.match.closeVote();
-    const chatPlayers = noteChatPlayers(sql, chatPlacesOf(room, this.match.leavers()));
+    const leavers = this.match.leavers();
+    const chatPlayers = noteChatPlayers(sql, chatPlacesOf(room, leavers));
     const row = JSON.stringify([room, rematch, closeVote]);
     const isChanged = row !== this.latestRow;
     this.latestRow = row;
     for (const connection of this.ctx.getWebSockets().filter(isOpen)) {
       if (isChanged || connection === newcomer) {
         const viewer = attachmentOf(connection).account;
-        const own = { rematch, closeVote, chatPlayers };
+        const seenVote = leavers.includes(viewer) ? null : closeVote;
+        const own = { rematch, closeVote: seenVote, chatPlayers };
         sendMessage(connection, roomViewMessage(room, viewer, now, own));
         if (connection === newcomer) {
           sendMessage(connection, chatHistoryFor(sql, viewer));

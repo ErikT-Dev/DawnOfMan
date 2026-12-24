@@ -194,6 +194,7 @@ export class LiveMatch {
   }
 
   leave(accounts: ReadonlyArray<AccountId>, now: number): void {
+    this.endOverdueCloseVote(now);
     const outcome = this.memory && leaveRoomMatch(this.memory.room, accounts, now);
     if (outcome !== null) {
       this.goOnWithout(accounts, outcome, now);

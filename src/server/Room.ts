@@ -125,14 +125,15 @@ export class Room extends DurableObject<Env> {
     if (this.isClosed) {
       server.close(ROOM_CLOSED_CODE, "room_closed");
     }
-    if (this.match.stage() === "over") {
-      await this.followRow({ newcomer: server });
+    const isPlaying = this.match.stillIn().includes(attachment.account);
+    if (this.match.stage() !== "over" && isPlaying) {
       this.match.sendViewsOnConnect(server);
+      await this.followRow({ newcomer: server });
     } else {
-      this.match.sendViewsOnConnect(server);
       await this.followRow({ newcomer: server });
-      await this.goOn(this.match.stage());
+      this.match.sendViewsOnConnect(server);
     }
+    await this.goOn(this.match.stage());
     return new Response(null, { status: 101, webSocket: client });
   }
 
