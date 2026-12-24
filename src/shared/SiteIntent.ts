@@ -1,4 +1,6 @@
+import type { AnswerCloseVoteIntent } from "./AnswerCloseVoteIntent";
 import type { AnswerStartIntent } from "./AnswerStartIntent";
+import type { CallCloseVoteIntent } from "./CallCloseVoteIntent";
 import type { ChangeEmailIntent } from "./ChangeEmailIntent";
 import type { ChangeIconIntent } from "./ChangeIconIntent";
 import type { ChangeUsernameIntent } from "./ChangeUsernameIntent";
@@ -34,5 +36,7 @@ export type SiteIntent =
   | LeaveRoomIntent
   | SetRoomSizeIntent
   | AnswerStartIntent
+  | CallCloseVoteIntent
+  | AnswerCloseVoteIntent
   | LogOutIntent
   | DeleteAccountIntent;

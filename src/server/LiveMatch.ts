@@ -1,4 +1,5 @@
 import { sharedViewOf } from "../rules/sharedViewOf";
+import type { ReasonCode } from "../shared/ReasonCode";
 import type { SessionToken } from "../shared/SessionToken";
 import type { ServerMessage } from "../shared/ServerMessage";
 import type { AccountId } from "./AccountId";
@@ -8,6 +9,9 @@ import { BotPlayers } from "./BotPlayers";
 import { clockScaleOf } from "./clockScaleOf";
 import type { ClosedMatch } from "./ClosedMatch";
 import { closedMatchOf } from "./closedMatchOf";
+import type { CloseVote } from "./CloseVote";
+import type { CloseVoteIntent } from "./CloseVoteIntent";
+import { CloseVotes } from "./CloseVotes";
 import { earlierOf } from "./earlierOf";
 import { EveryoneAway } from "./EveryoneAway";
 import { firstViewsOf } from "./firstViewsOf";
@@ -42,17 +46,22 @@ export class LiveMatch {
   private memory: RoomMemory | null = null;
   private readonly bots = new BotPlayers();
   private readonly everyoneAway: EveryoneAway;
+  private readonly closeVotes: CloseVotes;
 
   constructor(
     private readonly ctx: DurableObjectState,
     private readonly env: Env,
   ) {
     this.everyoneAway = new EveryoneAway(ctx.storage.sql);
+    this.closeVotes = new CloseVotes(ctx.storage.sql);
   }
 
   readonly stage = (): MatchStage => matchStageOf(this.memory);
 
   readonly closed = (): ClosedMatch | null => closedMatchOf(this.memory);
+
+  readonly closeVote = (): CloseVote | null =>
+    this.stage() === "running" ? this.closeVotes.current(Date.now()) : null;
 
   readonly start = async (accounts: ReadonlyArray<AccountId>): Promise<ReadonlyArray<RoomSeat>> => {
     if (this.memory !== null && !this.isReadyForNextMatch()) {
@@ -153,6 +162,36 @@ export class LiveMatch {
     return timeOuts.length;
   }
 
+  takeCloseVote(account: AccountId, intent: CloseVoteIntent, now: number): ReasonCode | null {
+    if (this.memory === null || this.stage() !== "running") {
+      return intent.type === "call_close_vote" ? "not_a_player" : "no_question_open";
+    }
+    const { players, state } = this.memory.room;
+    if (!players.some((player) => player.account === account)) {
+      return "not_a_player";
+    }
+    const refusal =
+      intent.type === "call_close_vote"
+        ? this.closeVotes.call(
+            { caller: account, round: state.round, asked: this.connectedOthers(account) },
+            now,
+          )
+        : this.closeVotes.answer(account, intent.answer, now);
+    if (this.closeVotes.isAcceptedByAll()) {
+      this.close(now);
+    }
+    return refusal;
+  }
+
+  endOverdueCloseVote(now: number): boolean {
+    const endsAt = this.closeVotes.endsAt();
+    const isOverdue = endsAt !== null && endsAt <= now;
+    if (isOverdue) {
+      this.closeVotes.end();
+    }
+    return isOverdue;
+  }
+
   makeBotActions(now: number): void {
     if (this.memory !== null && this.stage() === "running") {
       this.keepAndSend(this.bots.act(this.memory.room, now));
@@ -168,9 +207,9 @@ export class LiveMatch {
       return null;
     }
     const { room } = this.memory;
-    const closesAt = this.everyoneAway.closesAt(room);
+    const nextChangeAt = earlierOf(this.everyoneAway.closesAt(room), this.closeVotes.endsAt());
     return earlierOf(
-      nextAlarmOf(room.state, { closesAt, now, whenOverdue }),
+      nextAlarmOf(room.state, { nextChangeAt, now, whenOverdue }),
       this.bots.actAt(room, now),
     );
   }
@@ -178,6 +217,7 @@ export class LiveMatch {
   private open(memory: RoomMemory): void {
     this.memory = { ...memory, room: this.withCurrentAwaySeats(memory.room) };
     this.everyoneAway.load();
+    this.closeVotes.load();
     this.noticeEveryoneAway();
   }
 
@@ -191,7 +231,18 @@ export class LiveMatch {
     if (this.memory !== null && this.stage() === "running") {
       this.keepAndSend([makeClosing(this.memory.room, closesAt)]);
       this.everyoneAway.forget();
+      this.closeVotes.end();
     }
+  }
+
+  private connectedOthers(caller: AccountId): ReadonlyArray<AccountId> {
+    if (this.memory === null) {
+      return [];
+    }
+    const { players, awaySeats } = this.withCurrentAwaySeats(this.memory.room);
+    return players
+      .filter(({ account, seat }) => account !== caller && !awaySeats.includes(seat))
+      .map(({ account }) => account);
   }
 
   private keepAndSend(outcomes: ReadonlyArray<RoomMessageOutcome>): void {

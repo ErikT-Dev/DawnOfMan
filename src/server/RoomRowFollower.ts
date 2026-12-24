@@ -7,6 +7,7 @@ import { attachmentOf } from "./attachmentOf";
 import { chatHistoryFor } from "./chatHistoryFor";
 import { claimRematch } from "./claimRematch";
 import type { ClosedMatch } from "./ClosedMatch";
+import type { CloseVote } from "./CloseVote";
 import { connectedAccountsOf } from "./connectedAccountsOf";
 import { currentRematchQuestion } from "./currentRematchQuestion";
 import { deleteChat } from "./deleteChat";
@@ -54,6 +55,7 @@ const CHANGED: RoomStep = { kind: "changed", unanswering: [] };
 type FollowerMatch = {
   readonly stage: () => MatchStage;
   readonly closed: () => ClosedMatch | null;
+  readonly closeVote: () => CloseVote | null;
   readonly start: StartMatch;
   readonly forget: () => void;
 };
@@ -252,14 +254,16 @@ export class RoomRowFollower {
     const now = Date.now();
     const { sql } = this.ctx.storage;
     const rematch = currentRematchQuestion(sql, room, now);
+    const closeVote = this.match.closeVote();
     const chatPlayers = noteChatPlayers(sql, room.players);
-    const row = JSON.stringify([room, rematch]);
+    const row = JSON.stringify([room, rematch, closeVote]);
     const isChanged = row !== this.latestRow;
     this.latestRow = row;
     for (const connection of this.ctx.getWebSockets().filter(isOpen)) {
       if (isChanged || connection === newcomer) {
         const viewer = attachmentOf(connection).account;
-        sendMessage(connection, roomViewMessage(room, viewer, now, { rematch, chatPlayers }));
+        const own = { rematch, closeVote, chatPlayers };
+        sendMessage(connection, roomViewMessage(room, viewer, now, own));
         if (connection === newcomer) {
           sendMessage(connection, chatHistoryFor(sql, viewer));
         }

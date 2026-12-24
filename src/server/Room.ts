@@ -1,12 +1,14 @@
 import { DurableObject } from "cloudflare:workers";
 import { LOGGED_OUT_CODE } from "../shared/LOGGED_OUT_CODE";
 import type { ChatRequest } from "../shared/ChatRequest";
+import type { ReasonCode } from "../shared/ReasonCode";
 import type { RematchMessage } from "../shared/RematchMessage";
 import type { SessionToken } from "../shared/SessionToken";
 import { acceptConnection } from "./acceptConnection";
 import type { AccountId } from "./AccountId";
 import { attachmentOf } from "./attachmentOf";
 import { closeAfterTooManyRejections } from "./closeAfterTooManyRejections";
+import type { CloseVoteIntent } from "./CloseVoteIntent";
 import { closeOutdatedRoom } from "./closeOutdatedRoom";
 import { connectedAccountsOf } from "./connectedAccountsOf";
 import { connectionAttachmentFrom } from "./connectionAttachmentFrom";
@@ -53,6 +55,18 @@ export class Room extends DurableObject<Env> {
     this.match.catchUp(Date.now());
     await this.followRow();
     await this.goOn(this.match.stage());
+  }
+
+  async takeCloseVote(account: AccountId, intent: CloseVoteIntent): Promise<ReasonCode | null> {
+    const now = Date.now();
+    const stageBefore = this.match.stage();
+    this.match.catchUp(now);
+    const refusal = this.match.takeCloseVote(account, intent, now);
+    await this.goOn(stageBefore);
+    if (refusal === null && this.match.stage() === "running") {
+      await this.followRow();
+    }
+    return refusal;
   }
 
   replay(): string | null {
@@ -115,6 +129,9 @@ export class Room extends DurableObject<Env> {
       this.match.catchUp(now);
     } else {
       this.match.catchUpSome(now);
+    }
+    if (this.match.endOverdueCloseVote(now)) {
+      await this.followRow();
     }
     this.match.makeBotActions(now);
     await this.goOn("running", now + CATCH_UP_PAUSE_MS);

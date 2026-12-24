@@ -15,6 +15,8 @@ export const SITE_INTENT_TYPES = [
   "leave_room",
   "set_room_size",
   "answer_start",
+  "call_close_vote",
+  "answer_close_vote",
   "log_out",
   "delete_account",
 ] as const;

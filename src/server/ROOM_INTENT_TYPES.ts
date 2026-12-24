@@ -4,4 +4,6 @@ export const ROOM_INTENT_TYPES = [
   "leave_room",
   "set_room_size",
   "answer_start",
+  "call_close_vote",
+  "answer_close_vote",
 ] as const;

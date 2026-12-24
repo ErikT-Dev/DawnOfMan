@@ -20,6 +20,7 @@ export function sampleRoom(state: RoomState): RoomView {
     matchPlayers: [],
     startQuestionEndsAt: null,
     rematchQuestionEndsAt: null,
+    closeVote: null,
     serverTime: 0,
   };
 }
