@@ -105,6 +105,10 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   vote of that round after continuing. Option: a yes can become a no; the vote is forgotten when the match closes.
 - Q149.16 (SV3.1, RM5.1): players still in the match keep reading its chat while they are not back yet, and the room of a
   saved game has no owner and shows as private. Option: the chat starts when they rejoin. Shows up in the waiting room.
+- Q149.17 (SV2.1): the saved games list starts with the match closed last, shows saved test matches too, and gives names
+  and icons as they were when the players joined. Option: names as they are now. Shows up in the lobby (5.1).
+- Protected (WF-04), the harness's site driver in `tools/harness/` (2.1): the saved games of a logged-in player are checked
+  in what the site sends that player instead of in the database. No check is weaker.
 - Protected (WF-04), the harness's site driver in `tools/harness/` (3.2): the step `continue_game`, the chat of a given
   saved game, the free time given again in the turn's clock, and a time bank checked like the clock, allowing only the
   real time the scenario has run. Needed for the scenarios of continuing; the time bank's allowance was exact before,
@@ -274,13 +278,21 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
     of `match_players` after `continueGame`, and when `leaveUnlessPlaying` turns a room back to `saved`. 5.1:
     `RoomView.matchPlayers` is filled for a continuing room and empty for a new one; `RoomSteps.ts` has no
     `continue_game` yet.
-- [ ] **2.1 The saved games list on the server** (large). SV2.1, SV2.2, SV3.2. `SiteView` gets the player's saved games:
+- [x] **2.1 The saved games list on the server** (large). SV2.1, SV2.2, SV3.2. `SiteView` gets the player's saved games:
   code, players with icons and who left, round, own points (SC1.4, end points included), when closed, who is waiting
   in its room. Read from D1 without waking a room, within `d1-rows-read-per-lobby-load`. When one changes (closed,
   someone waiting or gone, continued, left, deleted) the players concerned hear it on the connection of
   `PlayersOnline`, sent only to their own tabs (MP-02), as `refreshPlayersOnline.ts` does. Names in a room's row are
   those of when a player joined; the list shows them as the rooms do. The scenarios of SV2.1 and SV2.2, and "A guest
   user signs up during a match and keeps their saved games" (accounts).
+  - Done (2026-12-24, Q149.17). `SiteView.savedGames` and the message `saved_games` on the connection of `PlayersOnline` have
+    the same form (`SavedGameView`), read by `findSavedGames`. A lobby load with 3 saved games of 4 players and a full list
+    of public rooms stays within the 100 rows, both readings counted. No rule text changed.
+  - For later items: `refreshPlayersOnline(env, accounts)` also sends those players their saved games, so whoever changes
+    a list only names the players. `SavedGameNews` in the room does it when the players waiting in it change; closing,
+    continuing and `freeClosedRoom` (2.2) do it as well. 4.2: call it for all of `match_players` when a player leaves a
+    saved game; `hasLeft` is right once their `unfinished_matches` row is gone. 5.1: `SiteStore` keeps
+    `view.savedGames` current; no screen shows it yet.
 - [ ] **2.2 Deleting expired saved games** (small). SV2.3, RM6.2, DO-06. `runDailyCleanup.ts` finds rooms that are
   `saved` with `closed_at` 60 days back (index of 0010), at most a fixed number a run, and calls each; the room
   itself checks the time, frees row and `unfinished_matches`, and empties its storage, keeping records of earlier

@@ -5729,6 +5729,11 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       code, anyone who is not a player still in the match gets the same answer as for a code that does not exist. A
       player who leaves this room is not told that the match was closed. Option: the chat starts anew for whoever comes
       back later. Easy to undo.
+  17. **Settled while the saved games list was built (2.1).** The list starts with the match closed last. It also shows a
+      player's saved test matches, which do not count toward the 3. The players' names and icons are those of when they
+      joined the room, as in the room itself, and only the player's own victory points are sent (MP-02). The server sends
+      a player's own open tabs the whole list when a tab connects and at each change. Option: names as they are now, which
+      reads more of the database at each visit. Easy to undo.
 - **Not in the spec yet:** the sentences for `saving.md` (SV1.3, SV1.7, SV2.3, SV3.1, SV3.5, SV4.3, SV4.6). They change
   the rulebook page (Q8), which guests can open, and publishing it needs the owner's go-ahead; the exact words are
   under Waiting for the owner in the phase file. They go in before the items that need them are built.
