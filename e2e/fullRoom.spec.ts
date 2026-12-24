@@ -2,19 +2,20 @@ import { expect, type Page } from "@playwright/test";
 import { acceptMatch } from "./acceptMatch";
 import { createRoom } from "./createRoom";
 import { endTurn } from "./endTurn";
+import { endTurnLosingAUnitIfAsked } from "./endTurnLosingAUnitIfAsked";
 import { expectNoLeaks } from "./expectNoLeaks";
 import { joinRoom } from "./joinRoom";
 import { messagesIn } from "./messagesIn";
 import type { Player } from "./Player";
 import { playerOn } from "./playerOn";
 import { scoutAndMove } from "./scoutAndMove";
-import { secondWindow } from "./secondWindow";
 import { sendChat } from "./sendChat";
 import { test } from "./test";
 import { tribeNamesOn } from "./tribeNamesOn";
 import { WorkerTraffic } from "./WorkerTraffic";
 
 const TEST_TIME_MS = 180_000;
+const SMALLEST_SCREEN = { width: 1280, height: 720 };
 const MUTED_TEXT = "Nobody muted me yet";
 const HEARD_TEXT = "Good luck, all";
 
@@ -37,7 +38,8 @@ test("four players fill a room, chat and play, one of them on in a second tab", 
 }) => {
   test.setTimeout(TEST_TIME_MS);
   async function newWindow(): Promise<Page> {
-    return secondWindow(browser, page, baseURL ?? "");
+    const context = await browser.newContext({ viewport: SMALLEST_SCREEN, baseURL: baseURL ?? "" });
+    return context.newPage();
   }
   const ann = watched(page, "Ann");
   const bob = watched(await newWindow(), "Bob");
@@ -97,7 +99,7 @@ test("four players fill a room, chat and play, one of them on in a second tab", 
     await expect(messagesIn(tab)).toContainText([HEARD_TEXT]);
     await expect(messagesIn(tab)).toHaveCount(1);
     const inTab: WatchedPlayer = { page: tab, username: first.username, traffic };
-    await endTurn(inTab, second);
+    await endTurnLosingAUnitIfAsked(inTab, second);
     return inTab;
   });
 
