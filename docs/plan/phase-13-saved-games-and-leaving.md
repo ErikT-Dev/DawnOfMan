@@ -273,6 +273,7 @@ Weekly usage at start: 65% shown (this week allows twice the usual usage; phase 
 
 | Job | Minutes | Tokens | Tool calls | Result |
 |---|---|---|---|---|
+| Starter | 11 | 316,858 | 34 | done |
 
 ## Report
 
