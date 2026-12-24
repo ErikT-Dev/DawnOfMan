@@ -191,13 +191,19 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
     and the bank, and set it to 0 for a new choice. For a saved room the follower does not send the room or note
     chat players, so everyone stays "here" in the chat. In `StoredRoom` the state can be `saved`; `isOpenRoom`
     narrows it. A given saved room with fewer players than its size cannot start yet (4.1).
-- [ ] **6 Emptying outdated rooms** (small). AR-09, DO-06, RM6.2, Q149.10. `closeOutdatedRoom.ts` frees the players and
+- [x] **6 Emptying outdated rooms** (small). AR-09, DO-06, RM6.2, Q149.10. `closeOutdatedRoom.ts` frees the players and
   the row as now, then deletes the match, its log and the chat, keeps `match_replays`, and sets the alarm to
   `nextReplayExpiryOf`; the alarm deletes expired records with their `replays` rows and empties the storage with
   the last one. Today `Room.followRow` does nothing in a closed room, so its alarm does nothing either.
   `freeClosedRoom.ts` finds the `unfinished_matches` rows through the players in the room, and a saved game has
   none there: remove them by room. Server tests with an older `schema_version`, for a running, an ended and a saved
   room, with and without records, and with D1 away once.
+  - Done (2026-12-24). Differs: the `unfinished_matches` rows of a saved game were already found through `match_players`
+    since 1.1, so nothing changed there. Once freed and without its match, the room is an ordinary room without a row
+    and `RoomRowFollower` empties it. When D1 is away it tries again after a minute (`RETRY_PAUSE_MS.ts`). The test in
+    `Room.test.ts` that expected the log of the outdated running match to stay now expects it gone (Q149.10).
+  - For later items: a saved game has no alarm, so an outdated one is emptied only when something calls its room. 3.2
+    and 2.2 call it, but the call then finds the row gone: answer `room_not_found`, and do not fail the daily run.
 - [ ] **3.1 The clock of a continued match** (small; engine only). SV3.5, TL4.3, Q149.5. The engine action that
   continues: the free time runs again first (75 seconds, 165 in round 1, 5 for a choice; scaled), then the clock
   goes on where it stopped with the free time that was left. During it neither the clock nor the bank moves, the
