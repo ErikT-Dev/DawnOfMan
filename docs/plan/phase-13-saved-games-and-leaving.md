@@ -108,7 +108,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Q149.17 (SV2.1): the saved games list starts with the match closed last, shows saved test matches too, and gives names
   and icons as they were when the players joined. Option: names as they are now. Shows up in the lobby (5.1).
 - Protected (WF-04), the harness's site driver in `tools/harness/` (2.1): the saved games of a logged-in player are checked
-  in what the site sends that player instead of in the database. No check is weaker.
+  in what the site sends that player instead of in the database, and given may hold an ended room beside 3 saved games,
+  which the limit otherwise keeps the driver from making. Needed for the scenarios of SV2.1 and SV2.2; no check is weaker.
 - Protected (WF-04), the harness's site driver in `tools/harness/` (3.2): the step `continue_game`, the chat of a given
   saved game, the free time given again in the turn's clock, and a time bank checked like the clock, allowing only the
   real time the scenario has run. Needed for the scenarios of continuing; the time bank's allowance was exact before,
