@@ -192,3 +192,12 @@ in the release process should say this beside its rollback command.
 migrations only as something it does not undo; whoever needs it would find it refused while the site
 is broken. Source: https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/
 **Enforced by:** judgment · the phase review.
+
+### Measure a connection without project code before hunting a local stall (`core`)
+When local requests hang and the cause is not visible, run a plain client and server, with no project
+code, beside the failing test and log every slow connection with its time. When they hang in the same
+moments, the computer is the cause (a virus scanner, a port range), and the repository is not changed
+for it: no retries and no longer time-outs.
+**Why:** a virus scanner that stopped answering for 10 seconds at a time was taken for a fault in the
+site's code across two work items.
+**Enforced by:** judgment.

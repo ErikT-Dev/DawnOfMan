@@ -5453,6 +5453,11 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
         private or full one" and "A public room is listed again when a decline frees a place". Option:
         server tests only.
       - All easy to undo.
+  20. **Room in the check's 5 minutes (finding F2).** The simulated matches are played while the
+      scenarios run, the harness runs beside lint and types, and the engine's and client's tests run in
+      threads instead of processes. Every file still has its own isolated environment, and no count,
+      test or budget changed. Options: the tests beside the harness too (tried; client tests ran out of
+      time), or a higher `check-time` budget (WF-06). Easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
   `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
   `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.

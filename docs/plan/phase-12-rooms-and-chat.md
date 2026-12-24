@@ -137,11 +137,26 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   `harness/required.yaml` names them, the site driver in `tools/harness/` reads the list, and
   `createHarnessSetup.ts` names the server test that measures `d1-rows-read-per-lobby-load`. Shows up in
   the harness report.
+- F2 (protected, WF-04): `package.json` runs the harness beside lint and types; `vitest.config.ts` runs
+  the engine's and client's tests in threads; `tools/harness/` and `tools/simulator/` play the simulated
+  matches while the scenarios run (`runSimulation.ts` is now `playSimulation.ts` and
+  `measureSimulation.ts`). Nothing is checked less. Option: leave the check at its 5-minute limit. Shows
+  up as a check of about 3.6 minutes instead of 5.
 - Q148.9 (WF-05): one chat scenario broke the limit of 1 message every 2 seconds and now waits.
 
 ## Waiting for the owner
 
-Nothing. The site's secret for test rooms and the replay export is `SITE_SECRET`, which the owner set
+Two settings of the owner's computer. Neither stops the work; both make local checks fail at random (F1, F2).
+
+- **Avast and local connections.** In Avast's settings, add exceptions for `http://localhost:*` and
+  `http://127.0.0.1:*`. Whether an exception is enough is not known; if stalls go on, turn the Web
+  Shield off for 10 minutes while Claude repeats the runs, to settle the cause. Check: 20 runs of
+  `e2e/publicRooms.spec.ts` at each size all pass.
+- **The port range.** In a command prompt opened as administrator:
+  `netsh int ipv4 set dynamicport tcp start=49152 num=16384` (Windows' own default; it is now 1024 to
+  15000). Check: `netsh int ipv4 show dynamicport tcp` shows 49152.
+
+Nothing else. The site's secret for test rooms and the replay export is `SITE_SECRET`, which the owner set
 on the live site in phase 02 (`npx wrangler secret list` names it, checked 2026-12-23). The owner
 needs its value to try a test room; if it is lost, `npx wrangler secret put SITE_SECRET` sets a new
 one (`!` prompt, paste the value when asked).
@@ -430,6 +445,37 @@ Found while building, fixed before item 2:
   of 20 at the two smaller sizes and has not passed at 2560x1440. The cause is unknown.
 - F2: `npm run check` took 4.97 of its 5 minutes after item 1.4 (5.41 in an earlier run), so the next
   tests do not fit.
+
+F1 answered (2026-12-24): the owner's computer stalls, not the product or the tests; nothing in the
+repository was changed for it.
+- A connection between two plain Node programs on this computer, with no project code, hung for the
+  same 10 seconds as the local server's and the stand-in's, in the same moments. It also happened, less
+  often (1 page in 640), with a browser on a plain Node server and no `wrangler` running.
+- In the two stalls looked at closely, the service of the computer's virus scanner (Avast) went from
+  thousands of writes a second to none until the stall ended. Avast is the only outside program hooked
+  into every network connection. That it is the cause is very likely, not proven: the proof is a run
+  with its shield off, which only the owner may do.
+- The lead from item 1.2 is not the cause: pages without any WebSocket stall too.
+- Local runs, one worker, no retries, as 1280x720 / 1920x1080 / 2560x1440: joining by code passed 17,
+  17 and 16 of 20; `publicRooms.spec.ts` passed 15, 15 and 14 of 15. Of the 11 failures, 8 came within
+  about 3 seconds of a stall that the plain Node pair saw too; the other 3 were not matched.
+- GitHub's browser tests passed 36 of 36 at each of the three sizes (run 51556894880, one run each).
+  The live site does not run on this computer, so it is not affected.
+- Until the owner has changed the setting (Waiting for the owner), a local browser test that fails
+  after 5 to 30 seconds without an answer says little; GitHub's run decides.
+
+F2 fixed (2026-12-24): the full check passed in 3.58 and 3.68 minutes; every test,
+  scenario, match and budget still runs.
+- Alone, the steps took: harness 145 to 155 s (scenarios 108 s, simulated matches 39 s), tests 93 s,
+  lint 53 s, types 22 s, all others under 9 s each.
+- The simulated matches are now played while the scenarios run (harness alone 110 to 113 s), the harness runs
+  beside lint and types (together 133 s), and the engine's and client's tests run in threads (tests 77 to 83 s).
+- The server time per action is still measured after the scenarios and matches: 1.8 to 1.9 of its 10 ms.
+- A site scenario costs about 0.6 s, so about 40 more add some 25 s. Running the tests beside the
+  harness was tried and dropped: 5 client tests failed under the load.
+- One of the three full checks failed, with all tests passing: a test worker got a port that Node's
+  `fetch` refuses ("bad port"), because this computer hands out ports from 1024 up. It can come back
+  at random until the port range is changed (Waiting for the owner).
 
 #### Helper log
 
