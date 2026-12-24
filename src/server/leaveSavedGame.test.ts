@@ -1,7 +1,12 @@
 import { runDurableObjectAlarm } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import * as v from "valibot";
+import { apply } from "../rules/apply";
+import { createMatch } from "../rules/createMatch";
+import type { GameState } from "../rules/GameState";
 import { describe, expect, it, vi } from "vitest";
+import { GAME_ACTION_SCHEMA } from "./GAME_ACTION_SCHEMA";
+import { MATCH_SETUP_SCHEMA } from "./MATCH_SETUP_SCHEMA";
 import { alarmOf } from "./testing/alarmOf";
 import { closeWhileAway } from "./testing/closeWhileAway";
 import { continueAll } from "./testing/continueAll";
@@ -22,6 +27,12 @@ const SAVED_GAMES_REPLY_SCHEMA = v.object({
       v.object({ players: v.array(v.object({ username: v.string(), hasLeft: v.boolean() })) }),
     ),
   }),
+});
+
+const REPLAY_SCHEMA = v.object({
+  seed: v.number(),
+  setup: MATCH_SETUP_SCHEMA,
+  actionLog: v.array(v.object({ action: GAME_ACTION_SCHEMA })),
 });
 
 type RoomTab = {
@@ -62,6 +73,22 @@ async function replayCodesOf(id: string): Promise<ReadonlyArray<unknown>> {
   return results.map(({ code }) => code);
 }
 
+async function exportedReplayOf(id: string): Promise<v.InferOutput<typeof REPLAY_SCHEMA>> {
+  return v.parse(REPLAY_SCHEMA, JSON.parse((await env.ROOMS.getByName(id).replay()) ?? "null"));
+}
+
+function replayed({ seed, setup, actionLog }: v.InferOutput<typeof REPLAY_SCHEMA>): GameState {
+  let { state } = createMatch(3, seed, setup.startedAt, setup.clockScale);
+  for (const { action } of actionLog) {
+    const result = apply(state, action);
+    if (!result.ok) {
+      throw new Error(`the replay refused ${action.type}: ${result.error}`);
+    }
+    state = result.value;
+  }
+  return state;
+}
+
 describe("a player who leaves a saved game", () => {
   it("has it no more, while the others keep it and see who left", async () => {
     const game = await savedGameOf(["Kept1", "Kept2", "Kept3"]);
@@ -88,6 +115,23 @@ describe("a player who leaves a saved game", () => {
     expect((await sendAs(game.tokens[0] ?? "", "open_site")).reply).toMatchObject({
       view: { savedGames: [] },
     });
+  });
+
+  it("leaves a match whose exported log replays to exactly the saved state", async () => {
+    const game = await savedGameOf(["Exact1", "Exact2", "Exact3"]);
+    await continueAll(game);
+    for (const token of game.tokens) {
+      await sendAs(token, "answer_start", { answer: "yes" });
+    }
+    await closeWhileAway(game.id);
+    await leave(game, 1);
+
+    const replay = await exportedReplayOf(game.id);
+
+    expect(
+      replay.actionLog.map(({ action }) => action.type).filter((type) => type !== "time_out"),
+    ).toEqual(["close_match", "continue_match", "close_match", "leave_match"]);
+    expect(replayed(replay)).toEqual((await savedStateOf(game.id)).game);
   });
 
   it("ends the match for the one who waits in its room to continue it", async () => {
