@@ -39,7 +39,7 @@ describe("the daily cleanup", () => {
       .bind(now - 90 * DAY)
       .run();
 
-    await runDailyCleanup(env.DB, now);
+    await runDailyCleanup(env, now);
 
     expect(await namesFrom("SELECT username FROM accounts ORDER BY username")).toEqual([
       "Member",
@@ -61,10 +61,10 @@ describe("the daily cleanup", () => {
     await insertGuestOfOldCode("OldCodeGuest", madeAt);
     const named = "SELECT username FROM accounts WHERE username = 'OldCodeGuest'";
 
-    await runDailyCleanup(env.DB, madeAt + 89 * DAY);
+    await runDailyCleanup(env, madeAt + 89 * DAY);
     expect(await namesFrom(named)).toEqual(["OldCodeGuest"]);
 
-    await runDailyCleanup(env.DB, madeAt + 91 * DAY);
+    await runDailyCleanup(env, madeAt + 91 * DAY);
     expect(await namesFrom(named)).toEqual([]);
   });
 
@@ -74,10 +74,10 @@ describe("the daily cleanup", () => {
     await logInAs("no such name", "wrong-password");
     const before = await databaseRows();
 
-    await runDailyCleanup(env.DB, Date.now());
+    await runDailyCleanup(env, Date.now());
     expect(await databaseRows()).toEqual(before);
 
-    await runDailyCleanup(env.DB, Date.now() + DAY + 1);
+    await runDailyCleanup(env, Date.now() + DAY + 1);
     expect(await countIn("email_links")).toBe(0);
     expect(await countIn("failed_logins")).toBe(0);
     expect(await countIn("sent_emails")).toBe(0);
@@ -88,16 +88,16 @@ describe("the daily cleanup", () => {
     await sendAs(token, "change_username", { username: "Changed" });
     const now = Date.now();
 
-    await runDailyCleanup(env.DB, now + 7 * DAY - 60_000);
+    await runDailyCleanup(env, now + 7 * DAY - 60_000);
     expect(await countIn("profile_changes")).toBe(1);
 
-    await runDailyCleanup(env.DB, now + 7 * DAY);
+    await runDailyCleanup(env, now + 7 * DAY);
     expect(await countIn("profile_changes")).toBe(0);
   });
 
   it("reads no whole table", async () => {
     const prepare = vi.spyOn(env.DB, "prepare");
-    await runDailyCleanup(env.DB, Date.now());
+    await runDailyCleanup(env, Date.now());
     const queries = prepare.mock.calls.map(([query]) => query);
     prepare.mockRestore();
 

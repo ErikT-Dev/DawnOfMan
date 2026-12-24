@@ -11,6 +11,7 @@ import { databaseRows } from "./testing/databaseRows";
 import { givePassword } from "./testing/givePassword";
 import { logInAs } from "./testing/logInAs";
 import { makeGuestToken } from "./testing/makeGuestToken";
+import { registerWithPassword } from "./testing/registerWithPassword";
 import { registeredToken } from "./testing/registeredToken";
 import { rejectedReply } from "./testing/rejectedReply";
 import { roomOfReply } from "./testing/roomOfReply";
@@ -19,13 +20,6 @@ import { sendSiteIntent } from "./testing/sendSiteIntent";
 import { waitingRoom } from "./testing/waitingRoom";
 
 const LOGGED_OUT = { type: "logged_out", protocolVersion: PROTOCOL_VERSION };
-
-async function register(username: string): Promise<string> {
-  await env.DB.prepare("UPDATE accounts SET registered = 1 WHERE username = ?")
-    .bind(username)
-    .run();
-  return givePassword(username);
-}
 
 async function accountOf(username: string): Promise<StoredAccount> {
   const row = await env.DB.prepare(`SELECT ${ACCOUNT_COLUMNS} FROM accounts WHERE username = ?`)
@@ -58,7 +52,7 @@ describe("deleting an account", () => {
 
   it("leaves the room it waits in, and the others stay in order", async () => {
     const [, second = "", third = ""] = await waitingRoom(3, ["Keeps1", "Goes2", "Keeps3"]);
-    const password = await register("Goes2");
+    const password = await registerWithPassword("Goes2");
 
     await sendAs(second, "delete_account", { password });
 
@@ -74,7 +68,7 @@ describe("deleting an account", () => {
     const { code } = roomOfReply((await sendAs(owner, "open_site")).reply);
     const token = await makeGuestToken("Vanishing");
     const account = await accountOf("Vanishing");
-    const password = await register("Vanishing");
+    const password = await registerWithPassword("Vanishing");
     await sendAs(token, "delete_account", { password });
     const before = await databaseRows();
 

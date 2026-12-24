@@ -25,7 +25,7 @@ export default {
   },
 
   async scheduled(controller, env): Promise<void> {
-    await runDailyCleanup(env.DB, Date.now());
+    await runDailyCleanup(env, Date.now());
     await deleteExpiredSavedGames(env, Date.now());
     await playersOnlineStub(env).refreshEveryone();
     await refreshWaitingRooms(env);

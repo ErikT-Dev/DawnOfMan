@@ -256,9 +256,8 @@ export class Room extends DurableObject<Env> {
     this.match.noticeAwaySeats(null);
     if (this.match.stage() === "running") {
       await this.match.moveAlarmToNextDeadline();
-    } else {
-      await this.followRow();
     }
+    await this.followRow();
   }
 
   private async setAlarmOnWaking(): Promise<void> {
