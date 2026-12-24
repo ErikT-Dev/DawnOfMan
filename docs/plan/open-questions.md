@@ -5749,8 +5749,8 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       still until the choice is made, and a summer Idea that meets a full pool is asked about after it; if the match ends
       at that moment, the choice falls away. In a closed match the turn passes too, and the next player gets the free
       time of TL4.3 and then that of their own turn. Option: the tribe keeps its Food, resources, Strength and age, and
-      still counts as a rival. Easy to undo. `saving.md` is unchanged; a sentence for SV4.2 that would say it: "Its Food,
-      resources, Action, Influence and Strength drop to 0."
+      still counts as a rival. Easy to undo. SV4.2 says it since 2026-12-25, with the
+      owner's go-ahead for the sentence and for the rulebook page.
   20. **Settled while leaving was built on the server (4.2).** When the last player asked in a close vote leaves and all
       others asked said yes, the match closes, also when nobody asked is left (SV1.3, as in SV1.2 when nobody else is
       connected). When a player leaves a saved game whose room waits, the size drops and those in the room are asked

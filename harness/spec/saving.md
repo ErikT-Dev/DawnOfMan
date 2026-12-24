@@ -59,8 +59,9 @@
 - **SV4.1** Any player can leave a match at any time, running or saved. They cannot come back and
   cannot win. Leaving a saved game removes it from their list.
 - **SV4.2** When a player leaves, every unit and settlement of theirs is removed from the map, and
-  the discovery cards they hold, complete or not, are discarded. Exhaustion counters on the map
-  stay.
+  the discovery cards they hold, complete or not, are discarded. They also lose their Food,
+  resources, Action, Influence, Strength and age; their victory points stay. Exhaustion counters
+  on the map stay.
 - **SV4.3** A player who left gets no more turns. If they leave during their own turn, it ends at
   once. A choice they still had to make (TL2) is made at random (TL3.2). An attack of theirs that
   still waits for an escape is called off, and the attacked unit stays where it is.
