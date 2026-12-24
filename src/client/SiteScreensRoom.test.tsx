@@ -167,7 +167,7 @@ describe("SiteScreens in a waiting room", () => {
     },
     {
       code: MATCH_CLOSED_CODE,
-      text: "The match in room ABCDEF was closed. It is kept as a saved game.",
+      text: "The match in room ABCDEF was closed, by a vote or because every player was away for 5 minutes. It is kept as a saved game.",
     },
   ])("shows the lobby and why when the room closes with $code", async ({ code, text }) => {
     const { site, rooms } = await openRoom(FULL);

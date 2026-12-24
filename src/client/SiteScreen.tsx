@@ -1,7 +1,6 @@
 import { useMemo, type ReactElement } from "react";
 import { AccountLinks } from "./AccountLinks";
 import { hasMatch } from "./hasMatch";
-import { Lobby } from "./Lobby";
 import { GameScreen } from "./GameScreen";
 import type { GameScreenParts } from "./GameScreenParts";
 import type { GameStore } from "./GameStore";
@@ -9,6 +8,7 @@ import { PausedRoom } from "./PausedRoom";
 import { RoomChat } from "./RoomChat";
 import { RoomConnectionNotice } from "./RoomConnectionNotice";
 import { RoomSteps } from "./RoomSteps";
+import { SiteLobby } from "./SiteLobby";
 import type { SiteStore } from "./SiteStore";
 import type { SiteStoreState } from "./SiteStoreState";
 import styles from "./SiteScreens.module.css";
@@ -24,8 +24,7 @@ type Props = {
 
 export function SiteScreen(props: Props): ReactElement {
   const { store, state, gameStore, gameParts, onReload } = props;
-  const { view, suggestedUsername, playersOnline, publicRooms, roomPause, isOpening, isSending } =
-    state;
+  const { view, roomPause, isOpening, isSending } = state;
   const steps = useMemo(() => new RoomSteps(store), [store]);
   if (isOpening) {
     return <p className={styles["opening"]}>Opening Dawn of Man.</p>;
@@ -53,6 +52,7 @@ export function SiteScreen(props: Props): ReactElement {
         {gameStore === null ? null : <RoomConnectionNotice store={gameStore} onReload={onReload} />}
         <WaitingRoom
           room={room}
+          savedGame={view.savedGames.find(({ code }) => code === room.code) ?? null}
           clockOffsetMs={state.roomClockOffsetMs}
           accountLinks={<AccountLinks view={view} />}
           isSending={isSending}
@@ -69,15 +69,5 @@ export function SiteScreen(props: Props): ReactElement {
       </>
     );
   }
-  return (
-    <Lobby
-      view={view}
-      suggestedUsername={suggestedUsername ?? ""}
-      playersOnline={playersOnline}
-      publicRooms={publicRooms}
-      isSending={isSending}
-      onCreateRoom={(username, newRoom) => void store.createRoom(username, newRoom)}
-      onJoinRoom={(username, code) => void store.joinRoom(username, code)}
-    />
-  );
+  return <SiteLobby store={store} state={state} steps={steps} />;
 }

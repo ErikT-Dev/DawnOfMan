@@ -6,6 +6,7 @@ import { hasMatch } from "./hasMatch";
 import { GameIcon } from "./icons/GameIcon";
 import { LazyAccountScreen } from "./LazyAccountScreen";
 import { ReloadRequest } from "./ReloadRequest";
+import { SiteNotice } from "./SiteNotice";
 import { SiteScreen } from "./SiteScreen";
 import type { SiteStoreState } from "./SiteStoreState";
 import { siteNoticeText } from "./siteNoticeText";
@@ -55,11 +56,7 @@ export function SiteScreens({ store, gameParts, humanCheck, onReload }: Props): 
         <ReloadRequest onReload={onReload} />
       ) : (
         <>
-          {notice === null ? null : (
-            <p className={styles["notice"]} role="alert">
-              {notice}
-            </p>
-          )}
+          {notice === null ? null : <SiteNotice text={notice} />}
           <div className={styles["screen"]} inert={page !== null}>
             {isScreenShown ? (
               <SiteScreen

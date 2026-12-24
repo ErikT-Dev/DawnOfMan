@@ -32,6 +32,24 @@ export class RoomSteps {
     }
   }
 
+  async continueGame(code: string): Promise<void> {
+    await this.send((token) => ({
+      type: "continue_game",
+      protocolVersion: PROTOCOL_VERSION,
+      token,
+      code,
+    }));
+  }
+
+  async leaveMatch(code: string): Promise<void> {
+    await this.send((token) => ({
+      type: "leave_match",
+      protocolVersion: PROTOCOL_VERSION,
+      token,
+      code,
+    }));
+  }
+
   async leave(code: string): Promise<void> {
     await this.send((token) => ({
       type: "leave_room",

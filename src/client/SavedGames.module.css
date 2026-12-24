@@ -1,0 +1,101 @@
+.games {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-small);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-small);
+  padding: var(--space-small) var(--space-small) var(--space-small) var(--space-medium);
+  border: 1px solid var(--colour-divider);
+  border-radius: var(--radius-control);
+  background: var(--colour-surface-sunken);
+}
+
+.called {
+  border-color: var(--colour-improved-border);
+}
+
+.offer {
+  border-color: var(--colour-heading);
+}
+
+.offerText {
+  margin: 0;
+  color: var(--colour-heading);
+  font-size: var(--font-size-emphasis);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-medium);
+  margin: 0;
+  color: var(--colour-text-muted);
+  font-size: var(--font-size-body);
+}
+
+.round {
+  color: var(--colour-text);
+}
+
+.players {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-tiny) var(--space-medium);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: var(--space-tiny);
+}
+
+.name,
+.nameOfLeaver {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-emphasis);
+  line-height: 1.2;
+}
+
+.nameOfLeaver {
+  color: var(--colour-text-muted);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--space-small);
+  align-items: center;
+}
+
+.actions > button {
+  align-self: center;
+}
+
+.room {
+  display: flex;
+  flex-direction: column;
+  color: var(--colour-text-muted);
+  font-size: var(--font-size-body);
+  line-height: 1.3;
+}
+
+.waiting {
+  color: var(--colour-improved);
+}
+
+.questionLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+}

@@ -27,6 +27,16 @@
   gap: var(--space-medium);
 }
 
+.rooms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-medium);
+}
+
+.rooms > :last-child {
+  flex: 1 0 200px;
+}
+
 .fieldAndButton {
   display: grid;
   grid-template-columns: 1fr auto;

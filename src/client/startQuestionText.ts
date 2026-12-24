@@ -1,4 +1,5 @@
 import type { RoomView } from "../shared/RoomView";
+import { isSavedGameRoom } from "./isSavedGameRoom";
 
 function waitingText({ size, players }: RoomView): string {
   const missing = size - players.length;
@@ -12,9 +13,14 @@ export function startQuestionText(room: RoomView): string {
     return waitingText(room);
   }
   if (room.players.every(({ hasAccepted }) => hasAccepted)) {
-    return "Everyone has accepted. The match is starting.";
+    return isSavedGameRoom(room)
+      ? "Everyone has accepted. The match goes on."
+      : "Everyone has accepted. The match is starting.";
   }
-  return room.players.some(({ isYou, hasAccepted }) => isYou && hasAccepted)
-    ? "You have accepted. Waiting for the others to accept."
+  if (room.players.some(({ isYou, hasAccepted }) => isYou && hasAccepted)) {
+    return "You have accepted. Waiting for the others to accept.";
+  }
+  return isSavedGameRoom(room)
+    ? "Everyone is here. Accept to go on with the match."
     : "The room is full. Accept to start the match.";
 }

@@ -6,7 +6,9 @@ import type { RoomView } from "../shared/RoomView";
 import type { SessionToken } from "../shared/SessionToken";
 import type { SiteIntent } from "../shared/SiteIntent";
 import type { SiteView } from "../shared/SiteView";
+import { MatchBeingClosed } from "./MatchBeingClosed";
 import type { NewRoom } from "./NewRoom";
+import { openingSiteState } from "./openingSiteState";
 import type { RoomFarewell } from "./RoomFarewell";
 import type { SessionTokenStore } from "./SessionTokenStore";
 import type { SiteAnswer } from "./SiteAnswer";
@@ -30,6 +32,7 @@ export class SiteStore {
   private readonly askHumanCheck: SiteStoreOptions["askHumanCheck"];
   private readonly followSiteLists: SiteStoreOptions["followSiteLists"];
   private readonly listeners = new Set<() => void>();
+  private readonly matchBeingClosed = new MatchBeingClosed();
   private state: SiteStoreState;
   private followedLists: FollowedLists | null = null;
   private actionsStarted = 0;
@@ -40,21 +43,7 @@ export class SiteStore {
     this.tokens = tokens;
     this.askHumanCheck = askHumanCheck;
     this.followSiteLists = followSiteLists;
-    const token = tokens.read();
-    this.state = {
-      token,
-      view: null,
-      suggestedUsername: null,
-      playersOnline: null,
-      publicRooms: null,
-      isOpening: token !== null,
-      isSending: false,
-      rejection: null,
-      roomClockOffsetMs: 0,
-      roomFarewell: null,
-      roomPause: null,
-      failure: null,
-    };
+    this.state = openingSiteState(tokens.read());
   }
 
   readonly getState = (): SiteStoreState => this.state;
@@ -92,17 +81,19 @@ export class SiteStore {
     const { view } = this.state;
     if (view?.room?.code === room.code) {
       this.roomFromConnection = room;
+      this.matchBeingClosed.see(room);
       this.update({ view: { ...view, room }, roomClockOffsetMs: clockOffsetMsOf(room) });
     }
   };
 
   readonly loseRoomConnection = (): void => {
     this.roomFromConnection = null;
+    this.matchBeingClosed.loseConnection();
   };
 
   readonly pauseRoom = (code: string, roomPause: RoomPause): void => {
     if (this.state.view?.room?.code === code) {
-      this.roomFromConnection = null;
+      this.loseRoomConnection();
       this.update({ roomPause });
     }
   };
@@ -119,10 +110,11 @@ export class SiteStore {
     }
     this.roomFromConnection = null;
     const isOwnDoing = isSending && loss === "left_room";
+    const reason = loss === "match_closed" ? this.matchBeingClosed.reason(isSending) : loss;
     const hasEnded = view.room.state === "ended";
     this.update({
       view: { ...view, room: null },
-      roomFarewell: isOwnDoing ? null : { code, reason: hasEnded ? "room_ended" : loss },
+      roomFarewell: isOwnDoing ? null : { code, reason: hasEnded ? "room_ended" : reason },
     });
     await this.openSite({ isUnreachableShown: false });
   };
@@ -277,17 +269,29 @@ export class SiteStore {
   private answeredView(view: SiteView): Partial<SiteStoreState> {
     const followed = this.roomFromConnection;
     const room = followed !== null && followed.code === view.room?.code ? followed : view.room;
+    const farewell = this.farewellAfter(view, room);
     const isSameRoom = room !== null && room.code === this.state.view?.room?.code;
     return {
       view: { ...view, room },
       failure: null,
-      ...(room === null ? {} : { roomFarewell: null }),
+      ...(room === null && farewell === null ? {} : { roomFarewell: farewell }),
       ...(room === null || room === followed ? {} : { roomClockOffsetMs: clockOffsetMsOf(room) }),
       ...(isSameRoom ? {} : { roomPause: null }),
     };
   }
 
+  private farewellAfter(view: SiteView, room: RoomView | null): RoomFarewell | null {
+    if (room !== null) {
+      this.matchBeingClosed.see(room);
+      return null;
+    }
+    const farewell = this.matchBeingClosed.farewellIn(view, this.state.isSending);
+    this.matchBeingClosed.forget();
+    return farewell;
+  }
+
   private forgetLogin(): void {
+    this.matchBeingClosed.forget();
     if (this.tokens.read() === this.state.token) {
       this.tokens.forget();
     }
