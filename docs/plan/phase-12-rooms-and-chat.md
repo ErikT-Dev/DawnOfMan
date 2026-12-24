@@ -747,6 +747,47 @@ Open, for a fixer after the review:
 - F3: a username of 20 wide letters runs past its card in the tribes panel (older than item 7.3, which
   found it).
 
+#### Review (a6028ba): ready after fixes, no blocker
+
+To fix in this phase:
+
+- R1: going back to the previous version locks players out, and the approval line of Q148.4 does not say
+  so. (a) The old code cannot read a room in the state `ended` (D1-02). (b) When nobody accepts a start,
+  `closeEmptyRooms` deletes the room and its `rejoin_waits` before `freePlayers` looks the players up
+  through them (`removeWithRejoinWait.ts`), so `accounts.room_id` keeps pointing at a deleted room; the
+  old code answers `already_busy` for ever. Fix: free the players first, with a server test where nobody
+  accepts; say it in the Q148.4 line; write down the recipe for going back:
+  `UPDATE accounts SET room_id = NULL WHERE room_id IS NOT NULL AND room_id NOT IN (SELECT id FROM rooms
+  WHERE state = 'running'); DELETE FROM rooms WHERE state = 'ended';`
+- R2 (is F3): `.tribeName` in `GameScreen.module.css` lacks `overflow-wrap: anywhere` (FE-05).
+- R3: Known gaps names only two gaps. Add R5 to R9; put R5 and R7 into the phase 13 file and R6 into the
+  phase 14 file, so they are not lost.
+- R4: when D1 fails once inside `RoomRowFollower.takeRematch`, the browser gets no answer and its rematch
+  buttons stay disabled (FE-04, MP-04). Answer in every case: `accepted` when the answer was saved,
+  otherwise a reply that frees the button. `rematch.test.ts` "starts at the next alarm when the database
+  was away for the last yes" does not notice the missing answer.
+- R12: characters that reverse the direction of text (U+202E and its like) pass through
+  `cleanChatText.ts`; RM5.4's "other control characters" can be read either way. Settle it on the record;
+  U+200D must stay, emoji families use it.
+
+Known gaps (R3 lists them):
+
+- R5: a match everyone has left goes on until phase 13, at about 1,440 GB-s and 3,500 rows a day each
+  (estimates): about 9 of them use up the day's duration for the site (CF-01). Closing after 5 minutes
+  away should be phase 13's first item.
+- R6: accepted mutes and rematch questions have no limit, and each mute reads the whole chat again
+  (CF-01, DO-03). For phase 14: a small pause per connection.
+- R7: a room closed for an outdated save is never emptied, its replay records and their `replays` rows
+  included (DO-06, RM6.2). Wider than Q148.23 says: extend it. The next phase that raises
+  `SAVE_SCHEMA_VERSION` must settle it.
+- R8: when the write of the seats fails after a match was made, players see the old screen while the clock
+  runs, until one reloads. The line of Q148.15 should say so.
+- R9: a tab that was offline when the room moved takes it back (Q148.21); no data is at risk.
+
+No fix: R10, the scenario of the 30 refused messages does not prove the closing, but
+`roomRejections.test.ts` does. R11, the step "Give the local server a site secret" in `check.yml` is not
+needed; remove it when that file next changes.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
