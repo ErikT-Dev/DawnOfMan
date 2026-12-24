@@ -118,7 +118,7 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Q149.19 (SV4.2, SV4.3, TB4.3): with its pieces and cards, a tribe that leaves loses its Food, resources, Action,
   Influence, Strength and age, and no longer counts as a rival for the strongest tribe; its victory points stay. A unit the
   attacked tribe must lose is still lost when the attack is called off. Option: it keeps them. Shows up in the tribes
-  panel (5.2). The rule text is unchanged; a sentence for SV4.2 is proposed in Q149.19.
+  panel (5.2). SV4.2 says it since 2026-12-25; the owner approved the sentence and the rulebook page.
 - Q149.20 (SV1.3, SV3.3, RM10.1): a close vote passes when everyone still asked said yes, also when nobody asked is left;
   players waiting to continue are asked anew when someone leaves the match; a test match ends without a winner when its
   last person leaves. Option: an earlier yes stays; the last bot wins. Shows up in the vote and the waiting room.
@@ -485,6 +485,8 @@ Open finding:
 | Builder 4.3 | 25 | 237,055 | 44 | done |
 | Builder 5.1 | 18 | 256,341 | 47 | done |
 | Builder 5.2 | 18 | 289,920 | 53 | done |
+| Builder 5.3 | 19 | 195,145 | 33 | done |
+| Finisher | 22 | 115,687 | 30 | done, F1 for a fixer |
 
 ## Report
 
