@@ -1,10 +1,11 @@
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import type { OnlinePlayerView } from "../shared/OnlinePlayerView";
+import type { PublicRoomView } from "../shared/PublicRoomView";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { SESSION_TOKEN_ENTRY } from "../shared/SESSION_TOKEN_ENTRY";
 import type { SessionToken } from "../shared/SessionToken";
-import { createPlayersOnlineFollower } from "./createPlayersOnlineFollower";
+import { createSiteListsFollower } from "./createSiteListsFollower";
 import { FakeRoomConnections } from "./testing/FakeRoomConnections";
 
 const URL = "wss://dawn.example/api/players-online/connect";
@@ -18,27 +19,31 @@ const ANN: OnlinePlayerView = {
 type Following = {
   readonly site: FakeRoomConnections;
   readonly heard: ReadonlyArray<ReadonlyArray<OnlinePlayerView>>;
+  readonly heardRooms: ReadonlyArray<ReadonlyArray<PublicRoomView>>;
   readonly stop: () => void;
 };
 
 function follow(token: SessionToken | null): Following {
   const site = new FakeRoomConnections();
   const heard: Array<ReadonlyArray<OnlinePlayerView>> = [];
+  const heardRooms: Array<ReadonlyArray<PublicRoomView>> = [];
   const { openSocket, scheduleRetry } = site;
-  const stop = createPlayersOnlineFollower({ url: URL, openSocket, scheduleRetry })(
-    token,
-    (players) => {
+  const stop = createSiteListsFollower({ url: URL, openSocket, scheduleRetry })(token, {
+    onPlayers: (players) => {
       heard.push(players);
     },
-  );
-  return { site, heard, stop };
+    onPublicRooms: (rooms) => {
+      heardRooms.push(rooms);
+    },
+  });
+  return { site, heard, heardRooms, stop };
 }
 
 function listOf(players: ReadonlyArray<OnlinePlayerView>, version = PROTOCOL_VERSION): string {
   return JSON.stringify({ type: "players_online", protocolVersion: version, players });
 }
 
-describe("createPlayersOnlineFollower", () => {
+describe("createSiteListsFollower", () => {
   it("sends the token as the second protocol, never in the address, and none for a visitor", () => {
     expect(follow(TOKEN).site.latest()).toMatchObject({
       url: URL,
@@ -55,6 +60,20 @@ describe("createPlayersOnlineFollower", () => {
     site.deliverText(listOf([]));
     expect(heard).toEqual([[ANN], []]);
     expect(site.sentMessages()).toEqual([]);
+  });
+
+  it("passes on the public rooms apart from the players", () => {
+    const { site, heard, heardRooms } = follow(null);
+    const { username, icon } = ANN;
+    const rooms: ReadonlyArray<PublicRoomView> = [
+      { code: "ABCDEF", size: 3, players: [{ username, icon }] },
+    ];
+    site.open();
+    site.deliverText(
+      JSON.stringify({ type: "public_rooms", protocolVersion: PROTOCOL_VERSION, rooms }),
+    );
+    expect(heardRooms).toEqual([rooms]);
+    expect(heard).toEqual([]);
   });
 
   it("connects again after a lost connection until it is stopped", () => {

@@ -11,7 +11,7 @@ import type { SiteAnswer } from "./SiteAnswer";
 import type { SiteStoreOptions } from "./SiteStoreOptions";
 import type { SiteStoreState } from "./SiteStoreState";
 
-type FollowedList = {
+type FollowedLists = {
   readonly token: SessionToken | null;
   readonly stop: () => void;
 };
@@ -22,24 +22,25 @@ export class SiteStore {
   private readonly post: SitePost;
   private readonly tokens: SessionTokenStore;
   private readonly askHumanCheck: SiteStoreOptions["askHumanCheck"];
-  private readonly followPlayersOnline: SiteStoreOptions["followPlayersOnline"];
+  private readonly followSiteLists: SiteStoreOptions["followSiteLists"];
   private readonly listeners = new Set<() => void>();
   private state: SiteStoreState;
-  private followedList: FollowedList | null = null;
+  private followedLists: FollowedLists | null = null;
   private actionsStarted = 0;
   private roomFromConnection: RoomView | null = null;
 
-  constructor({ post, tokens, askHumanCheck, followPlayersOnline }: SiteStoreOptions) {
+  constructor({ post, tokens, askHumanCheck, followSiteLists }: SiteStoreOptions) {
     this.post = post;
     this.tokens = tokens;
     this.askHumanCheck = askHumanCheck;
-    this.followPlayersOnline = followPlayersOnline;
+    this.followSiteLists = followSiteLists;
     const token = tokens.read();
     this.state = {
       token,
       view: null,
       suggestedUsername: null,
       playersOnline: null,
+      publicRooms: null,
       isOpening: token !== null,
       isSending: false,
       rejection: null,
@@ -268,21 +269,26 @@ export class SiteStore {
     this.update({ token: null, view: null, suggestedUsername: null });
   }
 
-  private followListAsCurrentPlayer(): void {
+  private followListsAsCurrentPlayer(): void {
     const { token, isOpening } = this.state;
-    if (isOpening || (this.followedList !== null && this.followedList.token === token)) {
+    if (isOpening || (this.followedLists !== null && this.followedLists.token === token)) {
       return;
     }
-    this.followedList?.stop();
-    const stop = this.followPlayersOnline(token, (playersOnline) => {
-      this.update({ playersOnline });
+    this.followedLists?.stop();
+    const stop = this.followSiteLists(token, {
+      onPlayers: (playersOnline) => {
+        this.update({ playersOnline });
+      },
+      onPublicRooms: (publicRooms) => {
+        this.update({ publicRooms });
+      },
     });
-    this.followedList = { token, stop };
+    this.followedLists = { token, stop };
   }
 
   private update(change: Partial<SiteStoreState>): void {
     this.state = { ...this.state, ...change };
-    this.followListAsCurrentPlayer();
+    this.followListsAsCurrentPlayer();
     for (const listener of [...this.listeners]) {
       listener();
     }

@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from "react";
 import type { OnlinePlayerView } from "../shared/OnlinePlayerView";
+import type { PublicRoomView } from "../shared/PublicRoomView";
 import type { RoomSize } from "../shared/RoomSize";
 import type { SiteView } from "../shared/SiteView";
 import { AccountLinks } from "./AccountLinks";
@@ -8,6 +9,7 @@ import { JoinRoomForm } from "./JoinRoomForm";
 import styles from "./Lobby.module.css";
 import { LobbyPlayer } from "./LobbyPlayer";
 import { PlayersOnlineList } from "./PlayersOnlineList";
+import { PublicRoomList } from "./PublicRoomList";
 import { RULES_PAGE_PATH } from "./RULES_PAGE_PATH";
 import site from "./site.module.css";
 
@@ -15,6 +17,7 @@ type Props = {
   readonly view: SiteView | null;
   readonly suggestedUsername: string;
   readonly playersOnline: ReadonlyArray<OnlinePlayerView> | null;
+  readonly publicRooms: ReadonlyArray<PublicRoomView> | null;
   readonly isSending: boolean;
   readonly onCreateRoom: (username: string, size: RoomSize) => void;
   readonly onJoinRoom: (username: string, code: string) => void;
@@ -24,6 +27,7 @@ export function Lobby({
   view,
   suggestedUsername,
   playersOnline,
+  publicRooms,
   isSending,
   onCreateRoom,
   onJoinRoom,
@@ -31,6 +35,9 @@ export function Lobby({
   const [chosenUsername, setChosenUsername] = useState<string | null>(null);
   const usernameInField = chosenUsername ?? suggestedUsername;
   const usernameToSend = view?.username ?? usernameInField;
+  function joinRoom(code: string): void {
+    onJoinRoom(usernameToSend, code);
+  }
   return (
     <div className={styles["lobby"]}>
       <section className={site["panel"]} aria-labelledby="lobby-heading">
@@ -57,13 +64,9 @@ export function Lobby({
               onCreateRoom(usernameToSend, size);
             }}
           />
-          <JoinRoomForm
-            isSending={isSending}
-            onJoinRoom={(code) => {
-              onJoinRoom(usernameToSend, code);
-            }}
-          />
+          <JoinRoomForm isSending={isSending} onJoinRoom={joinRoom} />
         </div>
+        <PublicRoomList rooms={publicRooms} isSending={isSending} onJoinRoom={joinRoom} />
       </section>
       <PlayersOnlineList players={playersOnline} />
     </div>

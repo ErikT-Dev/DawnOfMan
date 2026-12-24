@@ -54,6 +54,39 @@
   list-style: none;
 }
 
+.publicRooms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-small);
+  max-height: 240px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.publicRoom {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--space-medium);
+  align-items: center;
+}
+
+.roomPlayers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-small);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roomPlayer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-tiny);
+}
+
 .onlinePlayer {
   display: grid;
   grid-template-columns: auto 1fr;
