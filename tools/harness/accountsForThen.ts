@@ -74,9 +74,9 @@ async function accountForThen(
     Date.now() - PROFILE_CHANGE_LIMITS.username.withinMs,
     Date.now() - PROFILE_CHANGE_LIMITS.icon.withinMs,
   );
-  const isLoggedIn =
-    accountNamed(context, name).token !== null &&
-    (await postAs(context, name, "open_site")).type === "site_view";
+  const site =
+    accountNamed(context, name).token === null ? null : await postAs(context, name, "open_site");
+  const isLoggedIn = site?.type === "site_view";
   if (row === undefined) {
     return { name, exists: false, logged_in: isLoggedIn };
   }
@@ -100,7 +100,12 @@ async function accountForThen(
     saved_games:
       savedGames === undefined
         ? undefined
-        : inExpectedOrder(await savedGamesOf(context.server, name), savedGames),
+        : inExpectedOrder(
+            isLoggedIn
+              ? site.view.savedGames.map(({ code }) => code)
+              : await savedGamesOf(context.server, name),
+            savedGames,
+          ),
     exists: true,
   };
 }
