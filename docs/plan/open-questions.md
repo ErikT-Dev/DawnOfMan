@@ -5716,6 +5716,12 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   14. **A choice during the free time given again (3.1).** TL4.3 does not say what happens to that free time when a choice
       of TL2 stops the turn's clock during it. What is left of it goes on after the choice, since the choice only
       stops the clock (TL2.2). Option: it is lost. Easy to undo.
+  15. **Settled while the close vote was built (1.2).** An answer is final: a yes sent again changes nothing, and a no
+      after a yes is refused with `no_question_open`. A vote that closed the match still counts as its caller's vote
+      of that round when the match goes on (SV1.4 as it is written), so another player calls the next one in that
+      round. The minute of the vote does not run with the match's clock scale, as the questions of a start and a
+      rematch do not. A code of no match, or of a match the player is not in, gets `not_a_player`. Option: a yes can
+      still turn into a no; a vote that closed the match is forgotten. Easy to undo.
 - **Not in the spec yet:** the sentences for `saving.md` (SV1.3, SV1.7, SV2.3, SV3.1, SV3.5, SV4.3, SV4.6). They change
   the rulebook page (Q8), which guests can open, and publishing it needs the owner's go-ahead; the exact words are
   under Waiting for the owner in the phase file. They go in before the items that need them are built.

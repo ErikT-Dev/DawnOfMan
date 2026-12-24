@@ -101,6 +101,11 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   away follow the match's clock scale (1 on the live site). Option: the index. Shows up nowhere by itself.
 - Q149.14 (TL4.3, TL2.2): free time given again that a choice of another player interrupts goes on after it. Option:
   it is lost. Shows up in the turn clock after continuing.
+- Q149.15 (SV1.3, SV1.4): an answer to a close vote is final, and a vote that closed the match still counts as its caller's
+  vote of that round after continuing. Option: a yes can become a no; the vote is forgotten when the match closes.
+- Protected (WF-04), the harness's site driver in `tools/harness/` (1.2): it calls and answers close votes, takes the players
+  away, the clock and a waiting choice of a given match, and checks the turn's clock, allowing only the real time
+  the scenario has run. Needed for the scenarios of the vote; no check is weaker.
 - Protected (WF-04), the harness's site driver in `tools/harness/` (1.1): `wait` also moves the clocks of a running
   match and connects its players again, a saved game in given is a real closed match, and `saved_games` and the
   players of a saved game are checked. Needed to run the scenarios of closing; no check is weaker.
@@ -220,7 +225,7 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
     match only; `apply` throws for a running one, so 3.2 checks `stage()` first. After continuing during a choice,
     `choiceClockStartedAt` lies 5 seconds ahead. For 4.1: `continue_match` passes the closed check in `apply`; leaving
     needs the same.
-- [ ] **1.2 The close vote** (large; needs the sentences in `saving.md`, Waiting for the owner). SV1.1 to SV1.5, Q149.6, Q149.11. `call_close_vote` and `answer_close_vote` as site
+- [x] **1.2 The close vote** (large; needs the sentences in `saving.md`, Waiting for the owner). SV1.1 to SV1.5, Q149.6, Q149.11. `call_close_vote` and `answer_close_vote` as site
   intents with the room's `code`, handed to the room. One vote in the room's storage: who called it, the round, when,
   who was asked, who said yes; a caller's vote of this round stays noted after it ended. Nobody else connected:
   closes at once. Order of refusals: `not_a_player`, `vote_open`, `vote_limit`; for an answer `no_question_open`.
@@ -228,6 +233,17 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
   viewer still has to answer), sent to everyone in the room. Bots say yes at once. `RoomRowFollower.readRow` stops
   early for a running match, so see that the change reaches everyone. The other 14 scenarios of `closing.yaml`;
   the driver: both steps, and `match.away`, `clock`, `pending` and `players` in given.
+  - Done (2026-12-24, Q149.15). `PROTOCOL_VERSION` is 13. Differs: the simulator calls no votes, so its
+    `alarm-writes-per-turn` does not include them; a vote moves the alarm at most twice, and only when its minute ends
+    before the next deadline.
+  - For later items: `CloseVotes` keeps the vote in the room's table `close_vote` and `LiveMatch.close` ends it. The
+    first vote of a match also creates the table (3 rows once, then 1 per call or answer). 3.2: its callers stay
+    noted for the round when a match continues. 4.1 and 4.2: a player who leaves must be taken out of `asked` and
+    `accepted`, which can complete the vote, and the caller leaving ends it (SV1.3); `takeCloseVote` and
+    `connectedOthers` in `LiveMatch.ts` go by the seats of the match and must skip players who left. 5.2:
+    `RoomView.closeVote` has `calledBy`, `askedCount`, `yesCount`, `endsAt`, `mustAnswer`; only the room's connection
+    carries it (it is null in a `site_view`), and `RoomSteps.ts` still needs the two steps. In given, `pending` is
+    only `lose_unit`.
 - [ ] **3.2 Continuing on the server** (large). SV3.1, SV3.3, SV3.4, SV3.5, RM2.1, Q149.7. `continue_game` with `code`:
   the first player makes the row `waiting`, others join it; `joinRoom.ts` does the same for a code of a saved game.
   Not a player still in the match: `room_not_found`. Then `already_busy` and `rejoin_wait`; the limit of 3 does not
