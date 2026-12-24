@@ -5760,6 +5760,19 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       it closed. Option: a yes to the start question stays; the last bot wins. Easy to undo. No rule text changed.
       The scenario "A player who left their running match shows as online" (WF-05) listed only the player who left; the
       two others are connected by HARNESS.md and so on the site (AC3.1), and are listed as in a match now.
+  21. **Settled while the other ways of leaving were built (4.3).** An account is deleted, and a guest logged out, only once
+      every match took the leaving. When a match cannot be reached, the player gets `not_saved` ("Try again"), stays logged
+      in and has left only the matches that could be reached; the daily run keeps such a guest until the next day. A room
+      gets all leavers of the day in one call, so nobody wins a match they all leave. One daily run leaves at most 100
+      matches, beside up to 100 expired saved games and 200 waiting rooms, within the 1,000 calls to Cloudflare's own
+      services the Free plan allows a run (https://developers.cloudflare.com/workers/platform/limits/, read 2026-12-24).
+      The players who go on keep seeing the name a deleted player had in that match; "Deleted player" is for match
+      records (HI1.4). A player whose account was deleted during a match before this phase stays in it as away. Option: log
+      out or delete at once and leave the matches later, which could leave a match waiting for nobody. Easy to undo. No rule
+      text changed. Two scenarios of `accounts.yaml` ("A guest user who logs out leaves their match and cannot log back in",
+      "Deleting an account leaves its running match and the room it is waiting in") say `match: { players: 3 }` in given now
+      (WF-05), as those of `leaving.yaml` do: without a match in given the seats are drawn at random, so Ann was not always
+      seat 1.
 - **Not in the spec yet:** the sentences for `saving.md` (SV1.3, SV1.7, SV2.3, SV3.1, SV3.5, SV4.3, SV4.6). They change
   the rulebook page (Q8), which guests can open, and publishing it needs the owner's go-ahead; the exact words are
   under Waiting for the owner in the phase file. They go in before the items that need them are built.

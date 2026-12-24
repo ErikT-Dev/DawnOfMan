@@ -118,6 +118,12 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   last person leaves. Option: an earlier yes stays; the last bot wins. Shows up in the vote and the waiting room.
 - Q149.20 (WF-05): the scenario "A player who left their running match shows as online" also lists the two players still
   in the match, who have the site open. Option: none, AC3.1 asks for it.
+- Q149.21 (SV4.5, AC1.14 to AC1.16): a guest is logged out and an account deleted only once every match took the leaving;
+  otherwise the player is told to try again, and the daily run tries the next day. One daily run leaves at most 100
+  matches. Others in a match keep seeing a deleted player's old name there. Option: delete at once and leave later.
+  Shows up when logging out as a guest or deleting an account.
+- Q149.21 (WF-05): two scenarios of `accounts.yaml` say in given that the match has 3 players, so that Ann has seat 1; what
+  they expect is unchanged. Option: none, the seats were random.
 - Protected (WF-04), the harness's site driver in `tools/harness/` (4.2): the step `leave_match`, and `card_row` in given for
   a match on the site. Needed for the scenarios of leaving; no check is weaker.
 - Invariant (WF-05) `game-ends-with-the-age-6-deck` (4.1): a match also ends when fewer than 2 players are still in it
@@ -381,7 +387,7 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
     is `leave_match` with `code`. 5.2: `RoomView.matchPlayers` of a running match keeps all seats, `players` only those
     still in the room; a player who left still gets `state: "running"`, so their own tribe's `hasLeft` tells the screen;
     `winners` is `[]` after a test match its person left. Who left is sent to the lobby with close code 4002, not 4006.
-- [ ] **4.3 What else counts as leaving** (large). SV4.5, AC1.14 to AC1.16. Logging out as a guest, deleting an account and
+- [x] **4.3 What else counts as leaving** (large). SV4.5, AC1.14 to AC1.16. Logging out as a guest, deleting an account and
   the daily cleanup of unused guests leave every match first, running and saved, then do what they do now
   (`logOut.ts`, `deleteAccounts.ts`, `runDailyCleanup.ts`). In the cleanup, all players of one match who go the same
   day leave it together, else the last of them would win it; a bounded number a run, within the calls the Free plan
@@ -389,6 +395,14 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
   wait for a deleted account. "A guest user who logs out leaves their match and cannot log back in" and "Deleting an
   account leaves its running match and the room it is waiting in" (accounts), "A match nobody is left in ends without
   a winner or a match record", "A registered user who logs out keeps their seat"; server tests for the two moved to 14.
+  - Done (2026-12-24, Q149.21). `leaveEveryMatch(env, accounts)` asks each room once for all who leave it;
+    `onlyWithoutMatch` keeps an account that still has an unfinished match from being deleted or logged out. The two
+    scenarios moved to 14 are covered by `leaveEveryMatch.test.ts` but for the match record. No rule text and no message
+    changed.
+  - For later items: 5.1 and 5.2: `log_out` of a guest and `delete_account` can be refused with `not_saved`; the player is
+    still logged in then. A tab of theirs in the waiting room of a saved game closes with 4002, all others with 4001.
+    14: a scenario whose `then` names seats needs a `match` in given, else the seats are random ("When only one player is
+    left the match ends and that player wins" has none).
 - [ ] **5.1 The lobby and the waiting room** (large). SV2.1, SV2.2, SV3, UI3.1, D12. The saved games below "Join a room", with
   who is waiting, "Continue" and "Leave match" with a question first; the offer to leave one when the player has 3;
   the waiting room of a saved game (who is still missing, no size, no public or private); the notice in the lobby
