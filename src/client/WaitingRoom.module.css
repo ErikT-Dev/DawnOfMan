@@ -170,17 +170,6 @@
   line-height: 1.3;
 }
 
-.timeLeft {
-  margin: 0;
-  color: var(--colour-text-muted);
-}
-
-.seconds {
-  font-size: var(--font-size-title-large);
-  font-variant-numeric: lining-nums tabular-nums;
-  color: var(--colour-heading);
-}
-
 .answers {
   display: flex;
   gap: var(--space-small);

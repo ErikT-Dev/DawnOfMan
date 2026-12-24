@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
+import { sampleRoom } from "../hosts/testing/sampleRoom";
 import { sampleView } from "../hosts/testing/sampleView";
 import { ACTION_ID_SCHEMA } from "../shared/ACTION_ID_SCHEMA";
 import type { ActionId } from "../shared/ActionId";
@@ -64,6 +65,7 @@ describe("GameStore", () => {
       connection: "connecting",
       pending: [],
       rejection: null,
+      rematch: { sending: null, isAsked: false, isCalledOff: false },
       clockOffsetMs: 0,
       matchNumber: 1,
     });
@@ -121,11 +123,39 @@ describe("GameStore", () => {
     store.sendIntent(MOVE);
     expect(store.getState()).toMatchObject({ matchNumber: 1, pending: [{ intent: MOVE }] });
     host.tell({ type: "view", view: sampleView(1), serverTime: 0 });
+    expect(store.getState()).toMatchObject({ matchNumber: 1, view: { stateVersion: 9 } });
+    host.tell({ type: "view", view: sampleView(2), serverTime: 0 });
+    host.tell({ type: "room", room: sampleRoom("running") });
     expect(store.getState()).toMatchObject({
       matchNumber: 2,
       pending: [],
-      view: { stateVersion: 1 },
+      view: { stateVersion: 2 },
     });
+  });
+
+  it("waits for the seats of a rematch again after a lost connection", () => {
+    const host = new ScriptedHost();
+    const store = new GameStore(host);
+    host.tell({ type: "view", view: { ...sampleView(9), winners: [1] }, serverTime: 0 });
+    host.tell({ type: "view", view: sampleView(1), serverTime: 0 });
+    host.tell({ type: "connection", status: "reconnecting" });
+    host.tell({ type: "room", room: sampleRoom("running") });
+    expect(store.getState()).toMatchObject({ matchNumber: 1, view: { stateVersion: 9 } });
+    host.tell({ type: "view", view: sampleView(1), serverTime: 0 });
+    host.tell({ type: "room", room: sampleRoom("running") });
+    expect(store.getState()).toMatchObject({ matchNumber: 2, view: { stateVersion: 1 } });
+  });
+
+  it("knows a rematch step is on its way until it is answered or the connection is lost", () => {
+    const host = new ScriptedHost();
+    const store = new GameStore(host);
+    store.sendRematch({ type: "ask_rematch" });
+    expect(store.getState().rematch.sending).toBe("action-1");
+    host.tell({ type: "accepted", actionId: actionId("action-1") });
+    expect(store.getState().rematch.sending).toBeNull();
+    store.sendRematch({ type: "ask_rematch" });
+    host.tell({ type: "connection", status: "reconnecting" });
+    expect(store.getState().rematch.sending).toBeNull();
   });
 
   it("renders a component again with each change", () => {

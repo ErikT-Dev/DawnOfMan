@@ -8,6 +8,8 @@ const FAREWELL_TEXTS: Readonly<Record<RoomFarewell["reason"], (code: string) => 
     `You are no longer in room ${code}: your connection to it was closed for 10 seconds, or you left it in another tab. You can join it again at once with its code.`,
   start_not_accepted: (code) =>
     `You did not accept the start in time, so you are no longer in room ${code}. You can join it again with its code after 2 minutes.`,
+  room_ended: (code) =>
+    `You are no longer in room ${code}: its match is over, and the room was closed or you left it in another tab.`,
   declined: (code) =>
     `You declined the start, so you are no longer in room ${code}. You can join it again with its code after 2 minutes.`,
 };

@@ -2,7 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SiteIntent } from "../shared/SiteIntent";
 import type { SiteAnswer } from "./SiteAnswer";
-import { StartQuestionTimeLeft } from "./StartQuestionTimeLeft";
+import { QuestionTimeLeft } from "./QuestionTimeLeft";
 import { FakeSite } from "./testing/FakeSite";
 import { openSiteAt } from "./testing/openSiteAt";
 import { pressButton } from "./testing/pressButton";
@@ -117,7 +117,7 @@ describe("the seconds of the start question", () => {
 
   it("count down by the server's time and stop at 0", () => {
     vi.useFakeTimers({ now: 100_000 });
-    render(<StartQuestionTimeLeft endsAt={62_000} clockOffsetMs={-60_000} />);
+    render(<QuestionTimeLeft endsAt={62_000} clockOffsetMs={-60_000} />);
     const timer = screen.getByRole("timer");
     expect(timer.textContent).toBe("22 seconds left");
     act(() => {

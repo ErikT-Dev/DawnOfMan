@@ -1,0 +1,77 @@
+import { expect } from "@playwright/test";
+import type { RoomPlayerView } from "../src/shared/RoomPlayerView";
+import { checkAccountScreen } from "./checkAccountScreen";
+import { endMatchOn } from "./endMatchOn";
+import { playerOn } from "./playerOn";
+import { secondWindow } from "./secondWindow";
+import { startMatch } from "./startMatch";
+import { test } from "./test";
+
+const TEST_TIME_MS = 90_000;
+const QUESTION_LASTS_MS = 20_000;
+const ICON = { picture: "owl", color: "#ffffff", background: "#1a1a1a" } as const;
+
+function playerNamed(username: string, change: Partial<RoomPlayerView> = {}): RoomPlayerView {
+  return {
+    chatId: null,
+    username,
+    icon: ICON,
+    isYou: false,
+    isOwner: false,
+    hasAccepted: false,
+    ...change,
+  };
+}
+
+const YOU = playerNamed("Wwwwwwwwwwwwwwwwwwww", { isYou: true });
+const PLAYERS = [YOU, playerNamed("Bob"), playerNamed("Mmmmmmmmmmmmmmmmmmmm")];
+const MATCH_PLAYERS = [...PLAYERS, playerNamed("Dee who has left")];
+
+test("the end of a match shows the winners, asks for a rematch and lets the player leave", async ({
+  page,
+  browser,
+  baseURL,
+}, testInfo) => {
+  test.setTimeout(TEST_TIME_MS);
+  const bob = playerOn(await secondWindow(browser, page, baseURL ?? ""), "Bob");
+  await startMatch(playerOn(page, "Ann"), bob);
+  const showRoom = await endMatchOn(page, [1]);
+  const end = page.getByRole("region", { name: "The match is over" });
+  await expect(end).toContainText("The winner is");
+  await checkAccountScreen(page, testInfo, "one-winner");
+  await page.getByRole("button", { name: "Ask for a rematch" }).click();
+  await expect(end.getByRole("alert")).toContainText("A rematch needs an ended match");
+  await expect(page.getByRole("button", { name: "Leave room" })).toBeInViewport();
+  await checkAccountScreen(page, testInfo, "rematch-refused");
+  await page.getByRole("button", { name: "Dismiss" }).click();
+
+  showRoom({
+    players: PLAYERS,
+    matchPlayers: MATCH_PLAYERS,
+    rematchQuestionEndsAt: Date.now() + QUESTION_LASTS_MS,
+  });
+  await expect(page.getByRole("button", { name: "Decline" })).toBeInViewport({ ratio: 1 });
+  await checkAccountScreen(page, testInfo, "rematch-asked");
+  showRoom({ players: [{ ...YOU, hasAccepted: true }, ...PLAYERS.slice(1)] });
+  await expect(page.getByRole("button", { name: "Accept" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Traditions" }).click();
+  const window = page.getByRole("dialog", { name: "Traditions" });
+  await expect(window.getByRole("button", { name: "Decline" })).toBeInViewport({ ratio: 1 });
+  await checkAccountScreen(page, testInfo, "rematch-accepted-in-a-window");
+  await window.getByRole("button", { name: "Close" }).click();
+  showRoom({ rematchQuestionEndsAt: null });
+  await expect(end).toContainText("No rematch started");
+  await checkAccountScreen(page, testInfo, "no-rematch");
+});
+
+test("a shared win is shown beside the open chat", async ({ page, browser, baseURL }, testInfo) => {
+  test.setTimeout(TEST_TIME_MS);
+  const bob = playerOn(await secondWindow(browser, page, baseURL ?? ""), "Bob");
+  await startMatch(playerOn(page, "Ann"), bob);
+  await endMatchOn(page, [1, 2]);
+  await expect(page.getByRole("region", { name: "The match is over" })).toContainText(
+    "who share the win",
+  );
+  await page.getByRole("button", { name: "Chat", exact: true }).click();
+  await checkAccountScreen(page, testInfo, "shared-win-with-chat");
+});

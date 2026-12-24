@@ -1,28 +1,27 @@
 import { render } from "@testing-library/react";
 import { vi } from "vitest";
-import type { PlayerIcon } from "../../shared/PlayerIcon";
+import { sampleRoom } from "../../hosts/testing/sampleRoom";
+import type { PublicRoomPlayerView } from "../../shared/PublicRoomPlayerView";
 import type { RoomPlayerView } from "../../shared/RoomPlayerView";
 import { FakeGameRooms } from "./FakeGameRooms";
 import { GameScreenInRoom } from "./GameScreenInRoom";
 
-const GAME_SCREEN_PLAYERS = ["Ann", "Bob"];
-
-const GAME_SCREEN_ICONS: ReadonlyArray<PlayerIcon> = [
-  { picture: "owl", color: "#ffffff", background: "#1a1a1a" },
-  { picture: "frog", color: "#102010", background: "#90ee90" },
+const GAME_SCREEN_PLAYERS: ReadonlyArray<PublicRoomPlayerView> = [
+  { username: "Ann", icon: { picture: "owl", color: "#ffffff", background: "#1a1a1a" } },
+  { username: "Bob", icon: { picture: "frog", color: "#102010", background: "#90ee90" } },
 ];
 
 export function openGameScreen(
   rooms = new FakeGameRooms(),
   reload = vi.fn(),
-  chatPlayers: ReadonlyArray<RoomPlayerView> = [],
+  players: ReadonlyArray<RoomPlayerView> = [],
 ): ReturnType<typeof render> {
   return render(
     <GameScreenInRoom
       isGuest
-      players={GAME_SCREEN_PLAYERS}
-      playerIcons={GAME_SCREEN_ICONS}
-      chatPlayers={chatPlayers}
+      room={{ ...sampleRoom("running"), players, matchPlayers: GAME_SCREEN_PLAYERS }}
+      isLeaving={false}
+      onLeave={vi.fn()}
       parts={rooms.parts}
       onReload={reload}
     />,

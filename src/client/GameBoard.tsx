@@ -1,17 +1,18 @@
 import { Suspense, type ReactElement, type ReactNode } from "react";
 import type { PlayerIcon } from "../shared/PlayerIcon";
 import type { PlayerView } from "../shared/PlayerView";
+import type { RoomView } from "../shared/RoomView";
+import { AskedRematch } from "./AskedRematch";
 import { BottomBar } from "./BottomBar";
-import { EndOfMatchNotice } from "./EndOfMatchNotice";
 import type { GameChoices } from "./GameChoices";
 import { GameMessages } from "./GameMessages";
 import styles from "./GameScreen.module.css";
 import type { GameScreenParts } from "./GameScreenParts";
 import type { GameStore } from "./GameStore";
 import type { GameStoreState } from "./GameStoreState";
+import { GameSidePanel } from "./GameSidePanel";
 import { OpenGameWindow } from "./OpenGameWindow";
 import { SelectedHexPanel } from "./SelectedHexPanel";
-import { TribeBoard } from "./TribeBoard";
 import { TribesPanel } from "./TribesPanel";
 import { TurnBar } from "./TurnBar";
 import { useGameChoices } from "./useGameChoices";
@@ -24,6 +25,9 @@ type Props = {
   readonly view: PlayerView;
   readonly state: GameStoreState;
   readonly isGuest: boolean;
+  readonly room: RoomView;
+  readonly isLeaving: boolean;
+  readonly onLeave: () => void;
   readonly players: ReadonlyArray<string>;
   readonly playerIcons: ReadonlyArray<PlayerIcon>;
   readonly parts: GameScreenParts;
@@ -37,7 +41,7 @@ function shownHex(view: PlayerView, choices: GameChoices): GameChoices["selected
 }
 
 export function GameBoard(props: Props): ReactElement {
-  const { store, view, state, isGuest, players, playerIcons, parts, isChatOpen, chat } = props;
+  const { store, view, state, room, players, playerIcons, parts, isChatOpen, chat } = props;
   const choices = useGameChoices(store, view);
   const { shownSeat, showTribe } = useShownTribe(view);
   const { openWindow, toggleWindow, closeWindow } = useGameWindow();
@@ -66,13 +70,13 @@ export function GameBoard(props: Props): ReactElement {
             <SelectedHexPanel view={view} at={hexAt} players={players} onSend={choices.send} />
           )}
         </div>
-        <aside className={styles["panel"]} aria-label="Tribes and actions" tabIndex={0}>
-          {view.winners === null ? null : (
-            <EndOfMatchNotice winners={view.winners} players={players} ownSeat={view.seat} />
-          )}
-          <TribeBoard view={view} seat={shownSeat} players={players} onSend={choices.send} />
-          {openWindow === null ? messages : null}
-        </aside>
+        <GameSidePanel
+          {...props}
+          shownSeat={shownSeat}
+          isWindowOpen={openWindow !== null}
+          messages={messages}
+          onSend={choices.send}
+        />
         <BottomBar
           {...shared}
           choices={choices}
@@ -84,11 +88,12 @@ export function GameBoard(props: Props): ReactElement {
           <OpenGameWindow
             view={view}
             window={openWindow}
-            isGuest={isGuest}
+            isGuest={props.isGuest}
             onSend={choices.send}
             onClose={closeWindow}
           >
             {messages}
+            <AskedRematch room={room} store={store} state={state} />
           </OpenGameWindow>
         )}
       </div>

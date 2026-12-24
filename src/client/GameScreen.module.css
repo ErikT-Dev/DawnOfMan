@@ -735,7 +735,7 @@
     flex-wrap: wrap;
   }
 
-  .tribeHeader > :last-child {
+  .tribeHeader > :is(.playing, .waiting, .away) {
     flex-basis: 100%;
   }
 }

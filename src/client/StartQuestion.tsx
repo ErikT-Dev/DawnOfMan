@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import type { RoomView } from "../shared/RoomView";
 import site from "./site.module.css";
-import { StartQuestionTimeLeft } from "./StartQuestionTimeLeft";
+import { QuestionTimeLeft } from "./QuestionTimeLeft";
 import { startQuestionText } from "./startQuestionText";
 import styles from "./WaitingRoom.module.css";
 
@@ -31,7 +31,7 @@ export function StartQuestion(props: Props): ReactElement {
       </p>
       {room.startQuestionEndsAt !== null && needsAnswer(room) ? (
         <>
-          <StartQuestionTimeLeft endsAt={room.startQuestionEndsAt} clockOffsetMs={clockOffsetMs} />
+          <QuestionTimeLeft endsAt={room.startQuestionEndsAt} clockOffsetMs={clockOffsetMs} />
           <div className={styles["answers"]}>
             {hasYourYes(room) ? null : (
               <button

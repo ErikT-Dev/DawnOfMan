@@ -39,9 +39,9 @@ export function SiteScreen(props: Props): ReactElement {
       <GameScreen
         store={gameStore}
         isGuest={!view.isRegistered}
-        players={room.matchPlayers.map(({ username }) => username)}
-        playerIcons={room.matchPlayers.map(({ icon }) => icon)}
-        chatPlayers={room.players}
+        room={room}
+        isLeaving={isSending}
+        onLeave={() => void steps.leave(room.code)}
         parts={gameParts}
         onReload={onReload}
       />

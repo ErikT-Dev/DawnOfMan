@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { useServerNow } from "./useServerNow";
-import styles from "./WaitingRoom.module.css";
+import styles from "./QuestionTimeLeft.module.css";
 
 type Props = {
   readonly endsAt: number;
@@ -9,7 +9,7 @@ type Props = {
 
 const MS_PER_SECOND = 1000;
 
-export function StartQuestionTimeLeft({ endsAt, clockOffsetMs }: Props): ReactElement {
+export function QuestionTimeLeft({ endsAt, clockOffsetMs }: Props): ReactElement {
   const now = useServerNow(clockOffsetMs);
   const seconds = Math.ceil(Math.max(0, endsAt - now) / MS_PER_SECOND);
   return (

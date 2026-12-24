@@ -119,9 +119,10 @@ export class SiteStore {
     }
     this.roomFromConnection = null;
     const isOwnDoing = isSending && loss === "left_room";
+    const hasEnded = view.room.state === "ended";
     this.update({
       view: { ...view, room: null },
-      roomFarewell: isOwnDoing ? null : { code, reason: loss },
+      roomFarewell: isOwnDoing ? null : { code, reason: hasEnded ? "room_ended" : loss },
     });
     await this.openSite({ isUnreachableShown: false });
   };

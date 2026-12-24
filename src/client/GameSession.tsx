@@ -1,6 +1,5 @@
 import { useCallback, useState, type ReactElement } from "react";
-import type { PlayerIcon } from "../shared/PlayerIcon";
-import type { RoomPlayerView } from "../shared/RoomPlayerView";
+import type { RoomView } from "../shared/RoomView";
 import { connectionNoticeText } from "./connectionNoticeText";
 import { GameBoard } from "./GameBoard";
 import styles from "./GameScreen.module.css";
@@ -13,14 +12,14 @@ import { useGameStoreState } from "./useGameStoreState";
 type Props = {
   readonly store: GameStore;
   readonly isGuest: boolean;
-  readonly players: ReadonlyArray<string>;
-  readonly playerIcons: ReadonlyArray<PlayerIcon>;
-  readonly chatPlayers: ReadonlyArray<RoomPlayerView>;
+  readonly room: RoomView;
+  readonly isLeaving: boolean;
   readonly parts: GameScreenParts;
+  readonly onLeave: () => void;
   readonly onReload: () => void;
 };
 
-export function GameSession({ store, chatPlayers, onReload, ...game }: Props): ReactElement {
+export function GameSession({ store, room, onReload, ...game }: Props): ReactElement {
   const state = useGameStoreState(store);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const openChat = useCallback(() => {
@@ -41,11 +40,14 @@ export function GameSession({ store, chatPlayers, onReload, ...game }: Props): R
       store={store}
       view={state.view}
       state={state}
+      room={room}
+      players={room.matchPlayers.map(({ username }) => username)}
+      playerIcons={room.matchPlayers.map(({ icon }) => icon)}
       isChatOpen={isChatOpen}
       chat={
         <GameChat
           chat={store.chat}
-          players={chatPlayers}
+          players={room.players}
           isOpen={isChatOpen}
           onOpen={openChat}
           onClose={closeChat}
