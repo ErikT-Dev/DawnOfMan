@@ -26,6 +26,8 @@ export async function readSiteThen(
       return onlineForThen(context);
     case "public_rooms":
       return publicRoomsForThen(context);
+    case "log":
+      return context.exportedLogs.at(-1);
     case "emails":
       return context.emails.map(({ to, kind }) => ({ to, kind }));
     default:

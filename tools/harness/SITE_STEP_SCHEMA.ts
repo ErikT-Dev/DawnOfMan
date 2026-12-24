@@ -94,5 +94,10 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
     step: v.strictObject(GAME_STEP_SCHEMA.entries),
   }),
   v.strictObject({ action: v.literal("run_daily_cleanup") }),
+  v.strictObject({
+    action: v.literal("export_replay"),
+    code: v.string(),
+    secret: v.optional(v.boolean(), false),
+  }),
   v.strictObject({ action: v.literal("wait"), seconds: v.number() }),
 ]);

@@ -4,10 +4,9 @@ import type { StandInEmail } from "../stand-ins/StandInEmail.ts";
 import type { StandInServices } from "../stand-ins/StandInServices.ts";
 import { startStandInServices } from "../stand-ins/startStandInServices.ts";
 import { queryRowsTogether } from "./queryRowsTogether.ts";
+import { SITE_SECRET } from "./SITE_SECRET.ts";
 import { SITE_TABS } from "./SITE_TABS.ts";
 import { siteTableNames } from "./siteTableNames.ts";
-
-const SITE_SECRET = "site-secret-of-the-site-driver";
 
 type Running = { readonly server: TestHarness; readonly standIns: StandInServices };
 

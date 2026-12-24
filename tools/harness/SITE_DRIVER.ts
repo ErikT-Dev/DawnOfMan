@@ -31,6 +31,7 @@ export const SITE_DRIVER: ScenarioDriver = {
     "log_out",
     "delete_account",
     "run_daily_cleanup",
+    "export_replay",
   ]),
   thenFields: new Set([
     "accounts",
@@ -41,6 +42,7 @@ export const SITE_DRIVER: ScenarioDriver = {
     "delivered",
     "online",
     "emails",
+    "log",
   ]),
   nestedFields: new Map([
     [

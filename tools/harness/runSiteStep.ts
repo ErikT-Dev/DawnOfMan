@@ -6,6 +6,7 @@ import { completeRawIntent } from "./completeRawIntent.ts";
 import { connectAccount } from "./connectAccount.ts";
 import { describeSiteReply } from "./describeSiteReply.ts";
 import { disconnectAccount } from "./disconnectAccount.ts";
+import { exportRoomReplay } from "./exportRoomReplay.ts";
 import { forgetRemovedPlayers } from "./forgetRemovedPlayers.ts";
 import { humanCheckField } from "./humanCheckField.ts";
 import { playMatchStep } from "./playMatchStep.ts";
@@ -22,7 +23,7 @@ import { withStepToken } from "./withStepToken.ts";
 
 type PlayerStep = Exclude<
   SiteStep,
-  AccountStep | { readonly action: "wait" | "send_raw" | "run_daily_cleanup" }
+  AccountStep | { readonly action: "wait" | "send_raw" | "run_daily_cleanup" | "export_replay" }
 >;
 
 type OpenSiteStep = Extract<PlayerStep, { readonly action: "open_site" }>;
@@ -121,6 +122,9 @@ export async function runSiteStep(context: SiteContext, step: SiteStep): Promise
   }
   if (step.action === "run_daily_cleanup") {
     return runDailyCleanup(context);
+  }
+  if (step.action === "export_replay") {
+    return exportRoomReplay(context, step.code, step.secret);
   }
   if (step.action === "send_raw") {
     const { token } = accountNamed(context, step.as);

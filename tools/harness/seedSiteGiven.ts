@@ -16,6 +16,7 @@ import { seedRegistration } from "./seedRegistration.ts";
 import { seedSavedGames } from "./seedSavedGames.ts";
 import { seedSavedRoom } from "./seedSavedRoom.ts";
 import { seedSentEmails } from "./seedSentEmails.ts";
+import { setMatchEndToNow } from "./setMatchEndToNow.ts";
 import type { SiteContext } from "./SiteContext.ts";
 
 const FIRST_TAB = 1;
@@ -105,7 +106,7 @@ async function seedEndedRoom(context: SiteContext, room: GivenRoom): Promise<voi
     const reply = await postAs(context, name, "leave_room", { code });
     expectAnswer(describeSiteReply(reply), "site_view", `${name} leaving ${code}`);
   }
-  await queryRows(context.server, "UPDATE rooms SET ended_at = ?1 WHERE code = ?2", Date.now(), code);
+  await setMatchEndToNow(context.server, code);
 }
 
 async function seedRoomOnSite(context: SiteContext, room: GivenRoom): Promise<void> {
