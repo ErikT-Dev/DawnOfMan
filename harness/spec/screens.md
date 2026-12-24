@@ -43,6 +43,9 @@ disagree, this file wins.
   - Each tribe's line in the tribes panel also counts its end points (Q111.1).
   - The map zooms in up to 4 times the whole-island view (Q100.1), and four pan buttons sit
     around "Show the whole island" (Q108.3).
+  - The design has no room chat (UI2.10). Its button, with the unread count, is in the top right
+    corner of the map; the open chat takes the button's place as a panel over the full height of
+    the map, and the island is drawn smaller beside it (Q148.28).
   - The numbers on the map's hex boards are in the system's sans-serif font (Q99.1).
   - The stats panel keeps the board's rows in their order, Age among them (Q102.2); its tiles
     are 4 to a row, and the settlements, lost settlements and domestications one line each
