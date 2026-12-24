@@ -23,6 +23,8 @@ function randomMatchOptions(isPhaseEnd: boolean): ReadonlyArray<SimulationOption
       acceptedActions: Number.POSITIVE_INFINITY,
       hostileShare: SIMULATION_COUNTS.hostileShare,
       leavingShare: SIMULATION_COUNTS.leavingShare,
+      leavingWhileClosedShare: SIMULATION_COUNTS.leavingWhileClosedShare,
+      closeVoteShare: SIMULATION_COUNTS.closeVoteShare,
       longestThinkMs: SIMULATION_COUNTS.longestThinkMs,
       shouldCheckInvariants: true,
     })),

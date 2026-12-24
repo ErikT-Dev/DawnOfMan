@@ -3,19 +3,11 @@ import { createSeededRng } from "../../src/rules/createSeededRng.ts";
 import type { Rng } from "../../src/rules/Rng.ts";
 import { handleRoomMessage } from "../../src/server/handleRoomMessage.ts";
 import { makeDueTimeOuts } from "../../src/server/makeDueTimeOuts.ts";
-import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import type { RoomMessageOutcome } from "../../src/server/RoomMessageOutcome.ts";
-import { saveAcceptedAction } from "../../src/server/saveAcceptedAction.ts";
 import { viewMessageFor } from "../../src/server/viewMessageFor.ts";
-import type { Seat } from "../../src/shared/Seat.ts";
-import type { ServerMessage } from "../../src/shared/ServerMessage.ts";
 import { buildSimulatedStep } from "./buildSimulatedStep.ts";
-import { findLeaks } from "./findLeaks.ts";
 import { findSaveProblems } from "./findSaveProblems.ts";
 import { findStateProblems } from "./findStateProblems.ts";
-import { findStepProblems } from "./findStepProblems.ts";
-import { findStepSaveProblems } from "./findStepSaveProblems.ts";
-import { findViewProblems } from "./findViewProblems.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
 import { leavingAtRandom } from "./leavingAtRandom.ts";
 import { moveSimulatedAlarm } from "./moveSimulatedAlarm.ts";
@@ -26,63 +18,25 @@ import type { SimulatedStep } from "./SimulatedStep.ts";
 import type { SimulatedStepKind } from "./SimulatedStepKind.ts";
 import type { SimulationOptions } from "./SimulationOptions.ts";
 import type { SimulationRun } from "./SimulationRun.ts";
-import { tallyAcceptedAction } from "./tallyAcceptedAction.ts";
-import { tallyCardAction } from "./tallyCardAction.ts";
 import { startSimulationRun } from "./startSimulationRun.ts";
-import { tallyTurnStart } from "./tallyTurnStart.ts";
+import { callOrAnswerCloseVote } from "./callOrAnswerCloseVote.ts";
+import { isVoteStepNext } from "./isVoteStepNext.ts";
+import { closeWhenAccepted } from "./closeWhenAccepted.ts";
+import { deliverMessages } from "./deliverMessages.ts";
+import { findOutcomeProblems } from "./findOutcomeProblems.ts";
+import { keepOutcome } from "./keepOutcome.ts";
+import { playLeaving } from "./playLeaving.ts";
+import { playWhileClosed } from "./playWhileClosed.ts";
+import { tokenOfSeat } from "./tokenOfSeat.ts";
 import { wakeRoom } from "./wakeRoom.ts";
 
 const SIMULATION_STARTED_AT = 0;
-
-type Delivery = {
-  readonly seat: Seat;
-  readonly message: ServerMessage;
-};
-
-function tokenOfSeat(run: SimulationRun, seat: Seat): string {
-  const account = run.memory.room.players.find((player) => player.seat === seat)?.account;
-  return [...run.tokens].find(([, owner]) => owner === account)?.[0] ?? "";
-}
-
-function deliver(
-  run: SimulationRun,
-  room: RoomMatch,
-  deliveries: ReadonlyArray<Delivery>,
-): ReadonlyArray<InvariantFinding> {
-  return deliveries.flatMap(({ seat, message }) => {
-    if (message.type === "view") {
-      run.heldViews.set(seat, message.view);
-    }
-    if (!run.options.shouldCheckInvariants) {
-      return [];
-    }
-    const otherTokens = room.players
-      .filter((player) => player.seat !== seat)
-      .map((player) => tokenOfSeat(run, player.seat));
-    return findLeaks(message, { state: room.state, seat, seed: run.options.seed, otherTokens });
-  });
-}
 
 function chooseKind(run: SimulationRun, rng: Rng): SimulatedStepKind | "normal" {
   if (rng() >= run.options.hostileShare) {
     return "normal";
   }
   return SIMULATED_STEP_KINDS[Math.floor(rng() * SIMULATED_STEP_KINDS.length)] ?? "normal";
-}
-
-function keepAccepted(run: SimulationRun, outcome: RoomMessageOutcome): void {
-  if (outcome.accepted === null) {
-    run.memory = { ...run.memory, room: outcome.room };
-    return;
-  }
-  const states = { before: run.memory.room.state, after: outcome.room.state };
-  run.tally = tallyAcceptedAction(run.tally, outcome.accepted.action, states);
-  run.cardTally = tallyCardAction(run.cardTally, outcome.accepted.action, states);
-  run.timeTally = tallyTurnStart(run.timeTally, states.before, states.after);
-  run.memory = { room: outcome.room, actionCount: run.memory.actionCount + 1 };
-  const rows = saveAcceptedAction(run.storage.sql, run.memory, outcome.accepted);
-  run.mostRowsWritten = Math.max(run.mostRowsWritten, rows);
-  run.largestStateRowBytes = Math.max(run.largestStateRowBytes, run.storage.stateRowBytes());
 }
 
 function sendStep(run: SimulationRun, step: SimulatedStep): RoomMessageOutcome {
@@ -93,7 +47,7 @@ function sendStep(run: SimulationRun, step: SimulatedStep): RoomMessageOutcome {
     (token) => run.tokens.get(token) ?? null,
     run.now,
   );
-  keepAccepted(run, outcome);
+  keepOutcome(run, outcome);
   if (outcome.accepted === null) {
     run.rejected += outcome.reply.type === "rejected" ? 1 : 0;
     return outcome;
@@ -101,12 +55,6 @@ function sendStep(run: SimulationRun, step: SimulatedStep): RoomMessageOutcome {
   run.actionMilliseconds.push(performance.now() - startedAt);
   run.lastActionMessages.set(step.seat, step.raw);
   return outcome;
-}
-
-function checkStepSave(run: SimulationRun, room: RoomMatch): ReadonlyArray<InvariantFinding> {
-  const { findings, replay } = findStepSaveProblems(run.storage.sql, room, run.replay);
-  run.replay = replay;
-  return findings;
 }
 
 function finalSaveProblems(
@@ -117,24 +65,6 @@ function finalSaveProblems(
     return findings;
   }
   return findSaveProblems(run.storage.sql, run.memory.room, run.options.start);
-}
-
-function stepProblems(
-  run: SimulationRun,
-  before: RoomMatch,
-  outcome: RoomMessageOutcome,
-  leaks: ReadonlyArray<InvariantFinding>,
-): ReadonlyArray<InvariantFinding> {
-  if (!run.options.shouldCheckInvariants) {
-    return [];
-  }
-  return [
-    ...leaks,
-    ...findStateProblems(outcome.room.state),
-    ...findStepProblems(before, outcome.room, outcome.accepted !== null),
-    ...findViewProblems(outcome.room, run.heldViews),
-    ...(outcome.accepted === null ? [] : checkStepSave(run, outcome.room)),
-  ];
 }
 
 function keepTimeOut(
@@ -148,8 +78,21 @@ function keepTimeOut(
     turnTimeOuts: run.timeTally.turnTimeOuts + (kind === "turn" ? 1 : 0),
     choiceTimeOuts: run.timeTally.choiceTimeOuts + (kind === "choice" ? 1 : 0),
   };
-  keepAccepted(run, timeOut);
-  return stepProblems(run, before, timeOut, deliver(run, timeOut.room, timeOut.views));
+  keepOutcome(run, timeOut);
+  return findOutcomeProblems(
+    run,
+    before,
+    timeOut,
+    deliverMessages(run, timeOut.room, timeOut.views),
+  );
+}
+
+function endOverdueCloseVote(run: SimulationRun, now: number): void {
+  const endsAt = run.closeVotes.endsAt();
+  if (endsAt !== null && endsAt <= now) {
+    run.closeVotes.end();
+    run.tally = { ...run.tally, closeVotesRunOut: run.tally.closeVotesRunOut + 1 };
+  }
 }
 
 function runDueAlarms(run: SimulationRun, until: number): ReadonlyArray<InvariantFinding> {
@@ -161,6 +104,7 @@ function runDueAlarms(run: SimulationRun, until: number): ReadonlyArray<Invarian
     const findings = makeDueTimeOuts(run.memory.room, ranAt).flatMap((timeOut) =>
       keepTimeOut(run, timeOut),
     );
+    endOverdueCloseVote(run, ranAt);
     moveSimulatedAlarm(run);
     if (findings.length > 0) {
       return findings;
@@ -169,18 +113,27 @@ function runDueAlarms(run: SimulationRun, until: number): ReadonlyArray<Invarian
   return [];
 }
 
-function playLeaving(
-  run: SimulationRun,
-  leaving: RoomMessageOutcome,
-): ReadonlyArray<InvariantFinding> {
-  const before = run.memory.room;
-  run.stepLog.push(`seat ${String(leaving.accepted?.action.by)} leaves the match`);
-  keepAccepted(run, leaving);
+function playVoteStep(run: SimulationRun): ReadonlyArray<InvariantFinding> {
+  const votedAt = run.now + Math.floor(run.closingRng() * run.options.longestThinkMs);
+  const alarmFindings = runDueAlarms(run, votedAt);
+  if (alarmFindings.length > 0 || run.memory.room.state.winners !== null) {
+    return alarmFindings;
+  }
+  run.now = votedAt;
+  wakeRoom(run, votedAt);
+  run.stepLog.push(callOrAnswerCloseVote(run));
+  const closingFindings = closeWhenAccepted(run);
   moveSimulatedAlarm(run);
-  return stepProblems(run, before, leaving, deliver(run, leaving.room, leaving.views));
+  return closingFindings;
 }
 
 function playStep(run: SimulationRun, rng: Rng): ReadonlyArray<InvariantFinding> {
+  if (run.memory.room.state.closedAt !== null) {
+    return playWhileClosed(run);
+  }
+  if (isVoteStepNext(run)) {
+    return playVoteStep(run);
+  }
   const sentAt = nextStepTime(run, rng);
   const alarmFindings = runDueAlarms(run, sentAt);
   if (alarmFindings.length > 0) {
@@ -188,7 +141,7 @@ function playStep(run: SimulationRun, rng: Rng): ReadonlyArray<InvariantFinding>
   }
   run.now = sentAt;
   wakeRoom(run, sentAt);
-  const leaving = leavingAtRandom(run);
+  const leaving = leavingAtRandom(run, run.options.leavingShare);
   if (leaving !== null) {
     return playLeaving(run, leaving);
   }
@@ -208,11 +161,11 @@ function playStep(run: SimulationRun, rng: Rng): ReadonlyArray<InvariantFinding>
   run.stepLog.push(step.description);
   const outcome = sendStep(run, step);
   moveSimulatedAlarm(run);
-  const leaks = deliver(run, outcome.room, [
+  const leaks = deliverMessages(run, outcome.room, [
     { seat: step.seat, message: outcome.reply },
     ...outcome.views,
   ]);
-  return stepProblems(run, before, outcome, leaks);
+  return findOutcomeProblems(run, before, outcome, leaks);
 }
 
 export function simulateMatch(options: SimulationOptions): SimulatedMatch {
@@ -225,7 +178,7 @@ export function simulateMatch(options: SimulationOptions): SimulatedMatch {
   }));
   wakeRoom(run, SIMULATION_STARTED_AT);
   moveSimulatedAlarm(run);
-  let findings = [...deliver(run, room, connected), ...findStateProblems(room.state)];
+  let findings = [...deliverMessages(run, room, connected), ...findStateProblems(room.state)];
   while (
     findings.length === 0 &&
     run.memory.room.state.winners === null &&

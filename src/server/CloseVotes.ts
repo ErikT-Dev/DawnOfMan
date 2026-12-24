@@ -64,8 +64,11 @@ type CalledVote = {
 
 export class CloseVotes {
   private latest: LatestVote | null = null;
+  private readonly sql: RoomSql;
 
-  constructor(private readonly sql: RoomSql) {}
+  constructor(sql: RoomSql) {
+    this.sql = sql;
+  }
 
   load(): void {
     const rows = hasTable(this.sql, "close_vote") ? this.sql.exec(READ_VOTE).toArray() : [];

@@ -1,4 +1,5 @@
 import type { ActionTally } from "./ActionTally.ts";
+import { NO_ACTION_TALLY } from "./NO_ACTION_TALLY.ts";
 import type { PlayedMatch } from "./PlayedMatch.ts";
 
 export function totalTally(played: ReadonlyArray<PlayedMatch>): ActionTally {
@@ -10,14 +11,12 @@ export function totalTally(played: ReadonlyArray<PlayedMatch>): ActionTally {
       settlementsBuilt: total.settlementsBuilt + match.tally.settlementsBuilt,
       traditionsAdopted: total.traditionsAdopted + match.tally.traditionsAdopted,
       playersLeft: total.playersLeft + match.tally.playersLeft,
+      closeVotesCalled: total.closeVotesCalled + match.tally.closeVotesCalled,
+      closeVotesRunOut: total.closeVotesRunOut + match.tally.closeVotesRunOut,
+      matchesClosed: total.matchesClosed + match.tally.matchesClosed,
+      matchesContinued: total.matchesContinued + match.tally.matchesContinued,
+      playersLeftWhileClosed: total.playersLeftWhileClosed + match.tally.playersLeftWhileClosed,
     }),
-    {
-      attacks: 0,
-      escapes: 0,
-      trades: 0,
-      settlementsBuilt: 0,
-      traditionsAdopted: 0,
-      playersLeft: 0,
-    },
+    NO_ACTION_TALLY,
   );
 }

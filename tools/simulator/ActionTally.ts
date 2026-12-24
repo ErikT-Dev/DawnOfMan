@@ -5,4 +5,9 @@ export type ActionTally = {
   readonly settlementsBuilt: number;
   readonly traditionsAdopted: number;
   readonly playersLeft: number;
+  readonly closeVotesCalled: number;
+  readonly closeVotesRunOut: number;
+  readonly matchesClosed: number;
+  readonly matchesContinued: number;
+  readonly playersLeftWhileClosed: number;
 };

@@ -8,6 +8,10 @@ const PLAYED_TALLY_TEXTS: ReadonlyArray<readonly [keyof ActionTally, string]> = 
   ["settlementsBuilt", "the simulated matches built no settlement"],
   ["traditionsAdopted", "the simulated matches adopted no tradition"],
   ["playersLeft", "no player left a simulated match"],
+  ["closeVotesRunOut", "no close vote of the simulated matches ran out of time"],
+  ["matchesClosed", "no simulated match was closed"],
+  ["matchesContinued", "no closed simulated match was continued"],
+  ["playersLeftWhileClosed", "no player left a closed simulated match"],
 ];
 
 export function tallyShortfalls(played: ReadonlyArray<PlayedMatch>): ReadonlyArray<string> {

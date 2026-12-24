@@ -19,6 +19,8 @@ export function matchesToEndOptions(
       acceptedActions: Number.POSITIVE_INFINITY,
       hostileShare: SIMULATION_COUNTS.hostileShare,
       leavingShare: 0,
+      leavingWhileClosedShare: 0,
+      closeVoteShare: SIMULATION_COUNTS.closeVoteShare,
       longestThinkMs: SIMULATION_COUNTS.longestThinkMs,
       shouldCheckInvariants: true,
     })),

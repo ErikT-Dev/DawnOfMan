@@ -11,6 +11,8 @@ export const SIMULATION_OPTIONS_SCHEMA = v.object({
   acceptedActions: v.number(),
   hostileShare: v.number(),
   leavingShare: v.number(),
+  leavingWhileClosedShare: v.number(),
+  closeVoteShare: v.number(),
   longestThinkMs: v.number(),
   shouldCheckInvariants: v.boolean(),
 });
