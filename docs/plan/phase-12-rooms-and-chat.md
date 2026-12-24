@@ -184,6 +184,13 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   public; only the owner sees the size buttons; a player who is out of a waiting room, also after
   declining, reads why and when they can join again. Options in Q148. Shows up in the lobby and the
   waiting room.
+- Q148.28 (WF-05), **a change to the approved game screen (D12)**: a "Chat" button with the unread count
+  sits in the top right corner of the map. The open chat is a panel there, as high as the map, and the
+  island is drawn smaller beside it, so no hex, panel or button is covered. Nothing else on the screen
+  changes; `screens.md` lists it. Options: a button in the top bar, or a panel over the map. Shows up on
+  the game screen.
+- Q148.28: in the waiting room the chat is always open beside the room; after reopening the page the
+  unread count starts after the player's own last message. Options in Q148. Shows up in the chat.
 - Q148.9 (WF-05): one chat scenario broke the limit of 1 message every 2 seconds and now waits.
 
 ## Waiting for the owner
@@ -596,11 +603,25 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
     test.
   - 13: the space below "Join a room" in the lobby is free for the saved games.
   - Finisher: the screenshots of the lobby and the waiting room are not retaken here.
-- [ ] **7.2 The chat on the screens** (large). RM5.3, RM5.5, RM5.6, UI2.10, UI2.1. One chat component for
+- [x] **7.2 The chat on the screens** (large). RM5.3, RM5.5, RM5.6, UI2.10, UI2.1. One chat component for
   the waiting room and the game screen, where it opens from a button with the unread count; it also
   shows after the match. Mute and unmute per player, no sound, the refusals with the time left. The
   list stays usable with hundreds of messages (FE-05) and says new ones to a screen reader. What the
   design lacks is listed in `screens.md` (FE-01).
+  Done (2026-12-24). The full check passed in 3.3 minutes. Looked at in a browser at all three sizes, on
+  both screens: no messages, 400 messages, a 200-character word, a muted player and each refusal (two of
+  them, the 100 messages and a refused mute, with a made-up answer of the room). `e2e/chat.spec.ts` passes
+  at all three sizes; the other browser tests of these screens were run at 1280x720.
+  For later items:
+  - 7.3: `RoomChat.tsx` is the whole chat and fills the height of what it stands in; it takes
+    `GameStore.chat`, the room's `players` (with their chat ids) and an optional close button.
+    `GameChat.tsx` is its button and panel on the game screen, and works there after the match too.
+    `GameSession` holds whether it is open, so it stays open when a rematch starts.
+  - 7.3: `ChatStore` takes the answers to its own messages; other refusals, a rematch's too, still go to
+    `GameStore.rejection`.
+  - 7.4: `e2e/chat.spec.ts` chats, mutes and is refused in two windows, with `e2e/sendChat.ts`;
+    `e2e/changeRoomMessages.ts` changes what a page receives from its room.
+  - Finisher: the screenshots, the new ones of `chat.spec.ts` too, are not committed here.
 - [ ] **7.3 The end of the match and the moved tab** (large). UI3.1, RM4, RM3.1, RM8.6. The end-of-match
   screen with the winners, the map still to be seen, the chat, the rematch question and leaving to the
   lobby; the match record comes in 14. The notices of a tab whose room was opened somewhere else and of

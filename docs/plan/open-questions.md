@@ -5578,6 +5578,25 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       - **Notices** of the site stand above the screen instead of below it, where a full-height lobby
         would hide them.
       - All easy to undo.
+  28. **The chat on the screens (item 7.2, D12).** The approved design of the game screen has none
+      (`screens.md` UI2.1, WF-05).
+      - **On the game screen** a "Chat" button with the unread count sits in the top right corner of the
+        map, below the top bar. The chat opens there as a panel over the height of the map, between the
+        map and the stats panel. While it is open the island is drawn smaller beside it, so the panel
+        covers no hex of the whole-island view, no panel and no button; closing it gives the map its
+        room back. Everything else of the screen stays as approved. Options: a button in the top bar,
+        which moves the clocks; a panel over the map without making the island smaller; a chat that is
+        always open.
+      - **In the waiting room** the chat stands beside the room, always open.
+      - **The unread count** starts after the player's own last message when the page is opened again,
+        since the site does not keep what somebody has read. Option: keep it, which stores more about
+        each player.
+      - **A message** stays in the field until the room has saved it, and after a refusal, so nothing
+        typed is lost. While the 2 seconds run, and for an empty field, the browser says so itself and
+        sends nothing.
+      - **Mute** is a button beside each other player's name at the top of the chat. A muted player who
+        left the room is listed as "A player who left", as the room no longer gives the name.
+      - All easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
   `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
   `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.
