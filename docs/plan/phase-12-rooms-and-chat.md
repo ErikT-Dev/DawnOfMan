@@ -130,6 +130,13 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Q148.18: a player who is out of the waiting room sees the lobby with a short reason; and a player who
   makes the window narrower than 1280 px in a waiting room loses the place after 10 seconds. Option:
   keep the place behind the "larger screen" message.
+- Q148.19: each public room tells the lobby's list of its changes, and the list is corrected once a day
+  if a change was missed. Option: read the list again every few seconds. Shows up, rarely, as a listed
+  room that can no longer be joined.
+- Q148.19 (WF-05) and item 1.4 (protected, WF-04): two new scenarios check the list of public rooms;
+  `harness/required.yaml` names them, the site driver in `tools/harness/` reads the list, and
+  `createHarnessSetup.ts` names the server test that measures `d1-rows-read-per-lobby-load`. Shows up in
+  the harness report.
 - Q148.9 (WF-05): one chat scenario broke the limit of 1 message every 2 seconds and now waits.
 
 ## Waiting for the owner
@@ -304,13 +311,36 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
     `--persist-to`.
   - 7.4: `e2e/waitingRoom.spec.ts` already covers a refresh in the waiting room;
     `e2e/restartRoomOf.ts` restarts a room.
-- [ ] **1.4 The public rooms** (large). RM1.7, Q148.5. `PlayersOnline` sends the list of public rooms on
+- [x] **1.4 The public rooms** (large). RM1.7, Q148.5. `PlayersOnline` sends the list of public rooms on
   the same connection as the players online, to visitors too, read once per change and not per
   browser, and again after every change of a public waiting room (as `refreshPlayersOnline` is
   called, which never fails the change itself). A room in its start question is full and leaves the
   list. Seen by everyone, so it holds the code, size, usernames and icons only. Budget
   `d1-rows-read-per-lobby-load` (100) in a server test with more than 40 rooms, counting the site view
   and the list. A plain list with "Join" in the lobby is enough here; 7.1 gives it its look.
+  Done (2026-12-24). The full check passed in 4.97 of its 5 minutes; a run just after the computer had
+  started passed every step but took 5.41, over the budget. The harness run alone takes 145 s.
+  The list is a message of its own, `public_rooms`, beside `players_online` on the
+  same connection (`parseSiteListMessage.ts`). `RoomRowFollower.tellPublicList` is the one place that
+  reports a change, for the site's actions and the room's own removals alike. The lobby with 50 public
+  rooms reads 45 rows of its 100.
+  **Open: local browser tests stall.** `e2e/publicRooms.spec.ts` passed at 1280x720 and 1920x1080 and
+  failed at 2560x1440, where it has not passed yet; repeated, it also failed 7 of 20 runs at the two
+  smaller sizes. A request gets no answer for 10 to 30 seconds; in the two traces read in full it ended
+  as `human_check_failed`, from the call to the local stand-in. A test that joins with the code instead
+  of the list failed in 4 of 14 runs on the commit before this item and in 6 of 14 after it, so the
+  stall is older than this item; whether the item makes it more frequent, and the cause, are not known.
+  For later items:
+  - 7.1: `PublicRoomList.tsx` scrolls within 240 px. The lobby cannot create a public room yet
+    (`SiteStore.createRoom` sends `isPublic: false`); `e2e/publicRooms.spec.ts` rewrites that request,
+    and should use the new control instead. The text "A private room, joined with its code." goes too.
+  - 6: a test room starts at once, so it is never in the list; keep it not public.
+  - Every later item: the check has no time left in its budget; the next item that adds tests must make
+    room first.
+  - Finisher: GitHub's branch check decides on `publicRooms.spec.ts` and the local stalls; if they show
+    there too, they are a finding.
+  - `testing/databaseRowsUsedBy.ts` counts the D1 rows a server test reads and writes (it replaces
+    `rowsWrittenBy.ts`).
 - [ ] **2 One tab, refused messages, and given matches** (large). RM3.1, RM3.2, RM8.6, Q148.7. A new
   connection of an account closes its older ones with a code; the old tab stops reconnecting, says the
   room was opened somewhere else and offers to take it back. RM3.1 replaces Q128.2: the test "sends no
