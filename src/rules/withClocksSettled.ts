@@ -1,33 +1,28 @@
 import type { Seat } from "../shared/Seat";
-import { CHOICE_FREE_TIME_MS } from "./CHOICE_FREE_TIME_MS";
 import type { GameState } from "./GameState";
 import { hasOwnClock } from "./hasOwnClock";
-import { scaledMs } from "./scaledMs";
 import { stopTurnClock } from "./stopTurnClock";
-import { updateTribe } from "./updateTribe";
+import { withChoiceTimeCharged } from "./withChoiceTimeCharged";
 
 function hasTurnPassed(before: GameState, after: GameState): boolean {
   return after.winners === null && (after.turn !== before.turn || after.round !== before.round);
 }
 
-function withChoiceTimeCharged(before: GameState, after: GameState, at: number): GameState {
+function withAnsweredChoiceCharged(before: GameState, after: GameState, at: number): GameState {
   const choice = before.waitingChoice;
-  const startedAt = before.choiceClockStartedAt;
-  if (!hasOwnClock(choice) || startedAt === null || after.waitingChoice === choice) {
-    return after;
-  }
-  const bankUsedMs = Math.max(0, at - startedAt - scaledMs(before, CHOICE_FREE_TIME_MS));
-  return updateTribe(after, choice.by, (tribe) => ({
-    ...tribe,
-    timeBankMs: Math.max(0, tribe.timeBankMs - bankUsedMs),
-  }));
+  return hasOwnClock(choice) && after.waitingChoice !== choice
+    ? withChoiceTimeCharged(after, { clock: before, by: choice.by, at })
+    : after;
 }
 
-function choiceClockStartOf(before: GameState, after: GameState, at: number): number | null {
-  if (!hasOwnClock(after.waitingChoice)) {
-    return null;
-  }
-  return after.waitingChoice === before.waitingChoice ? after.choiceClockStartedAt : at;
+function withChoiceClockSettled(before: GameState, after: GameState, at: number): GameState {
+  return after.waitingChoice === before.waitingChoice
+    ? after
+    : {
+        ...after,
+        choiceClockStartedAt: hasOwnClock(after.waitingChoice) ? at : null,
+        choiceClockUsedMs: 0,
+      };
 }
 
 function isTurnClockToResume(state: GameState): boolean {
@@ -40,7 +35,7 @@ function isTurnClockToResume(state: GameState): boolean {
 
 function withTurnClockSettled(before: GameState, after: GameState, at: number): GameState {
   const handedOn = hasTurnPassed(before, after)
-    ? { ...after, turnClock: { usedMs: 0, runningSince: at } }
+    ? { ...after, turnClock: { usedMs: 0, runningSince: at }, turnFreeAgainMs: 0 }
     : after;
   if (hasOwnClock(handedOn.waitingChoice)) {
     return stopTurnClock(handedOn, at);
@@ -59,11 +54,8 @@ function runningClockSeatsOf(state: GameState): ReadonlyArray<Seat> {
 }
 
 export function withClocksSettled(before: GameState, after: GameState, at: number): GameState {
-  const charged = withChoiceTimeCharged(before, after, at);
-  const settled = withTurnClockSettled(before, {
-    ...charged,
-    choiceClockStartedAt: choiceClockStartOf(before, charged, at),
-  }, at);
+  const charged = withAnsweredChoiceCharged(before, after, at);
+  const settled = withTurnClockSettled(before, withChoiceClockSettled(before, charged, at), at);
   const running = runningClockSeatsOf(settled);
   return {
     ...settled,

@@ -27,6 +27,7 @@ export type GameState = {
   readonly endOfTurnStepsLeft: ReadonlyArray<EndOfTurnStep> | null;
   readonly winners: ReadonlyArray<Seat> | null;
   readonly turnClock: TurnClock;
+  readonly turnFreeAgainMs: number;
   readonly timedOutSeats: ReadonlyArray<Seat>;
   readonly choiceClockStartedAt: number | null;
   readonly choiceClockUsedMs: number;

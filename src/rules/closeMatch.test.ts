@@ -51,7 +51,7 @@ describe("closing a match", () => {
     expect(closed.tribes[0]?.timeBankMs).toBe((running.tribes[0]?.timeBankMs ?? 0) - 30 * SECOND);
   });
 
-  it("keeps a waiting choice with the time used on it", () => {
+  it("keeps a waiting choice with the time used on it, charged after its 5 free seconds", () => {
     const choosing: GameState = {
       ...runningMatch(),
       waitingChoice: { kind: "lose_unit", by: 2 },
@@ -63,6 +63,9 @@ describe("closing a match", () => {
 
     expect(closed).toEqual({
       ...choosing,
+      tribes: choosing.tribes.map((tribe) =>
+        tribe.seat === 2 ? { ...tribe, timeBankMs: tribe.timeBankMs - 2 * SECOND } : tribe,
+      ),
       choiceClockStartedAt: null,
       choiceClockUsedMs: 7 * SECOND,
       closedAt: STARTED_AT + 7 * SECOND,

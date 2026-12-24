@@ -1,10 +1,20 @@
+import { choiceTimeUsedMsAt } from "./choiceTimeUsedMsAt";
 import { clockViewOf } from "./clockViewOf";
 import type { GameState } from "./GameState";
+import { hasOwnClock } from "./hasOwnClock";
 import { stopTurnClock } from "./stopTurnClock";
+import { withChoiceTimeCharged } from "./withChoiceTimeCharged";
 
-function choiceClockUsedMsAt(state: GameState, at: number): number {
-  const { choiceClockStartedAt: startedAt, choiceClockUsedMs: usedMs } = state;
-  return startedAt === null ? usedMs : usedMs + at - startedAt;
+function withChoiceClockStopped(state: GameState, at: number): GameState {
+  const choice = state.waitingChoice;
+  if (!hasOwnClock(choice)) {
+    return state;
+  }
+  return {
+    ...withChoiceTimeCharged(state, { clock: state, by: choice.by, at }),
+    choiceClockStartedAt: null,
+    choiceClockUsedMs: choiceTimeUsedMsAt(state, at),
+  };
 }
 
 export function closeMatch(state: GameState, at: number): GameState {
@@ -12,10 +22,5 @@ export function closeMatch(state: GameState, at: number): GameState {
   if (deadline !== null && deadline < at) {
     throw new Error("a match cannot close before the time-outs that are due are made");
   }
-  return {
-    ...stopTurnClock(state, at),
-    closedAt: at,
-    choiceClockStartedAt: null,
-    choiceClockUsedMs: choiceClockUsedMsAt(state, at),
-  };
+  return { ...stopTurnClock(withChoiceClockStopped(state, at), at), closedAt: at };
 }

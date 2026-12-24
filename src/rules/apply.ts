@@ -18,6 +18,7 @@ import { buildSettlement } from "./buildSettlement";
 import { chooseLater } from "./chooseLater";
 import { clearMarks } from "./clearMarks";
 import { closeMatch } from "./closeMatch";
+import { continueMatch } from "./continueMatch";
 import { createHuman } from "./createHuman";
 import { discoverTechs } from "./discoverTechs";
 import { domesticate } from "./domesticate";
@@ -203,6 +204,9 @@ function applyActionOrAnswer(state: GameState, action: PlayerAction): Result<Gam
 export function apply(state: GameState, action: GameAction): Result<GameState, ReasonCode> {
   if (state.winners !== null) {
     return { ok: false, error: "game_over" };
+  }
+  if (action.type === "continue_match") {
+    return { ok: true, value: continueMatch(state, action.receivedAt) };
   }
   if (state.closedAt !== null) {
     throw new Error(`a closed match takes no ${action.type}`);

@@ -247,7 +247,7 @@ describe("a match saved before matches could close", () => {
     const stub = env.ROOMS.getByName(id);
     await runInDurableObject(stub, (instance, { storage }) => {
       storage.sql.exec(
-        "UPDATE saved_match SET state = json_remove(state, '$.game.closedAt', '$.game.choiceClockUsedMs')",
+        "UPDATE saved_match SET state = json_remove(state, '$.game.closedAt', '$.game.choiceClockUsedMs', '$.game.turnFreeAgainMs')",
       );
       storage.sql.exec("DROP TABLE everyone_away");
     });
@@ -256,7 +256,7 @@ describe("a match saved before matches could close", () => {
     await env.ROOMS.getByName(id).refresh();
 
     expect(await savedStateOf(id)).toMatchObject({
-      game: { closedAt: null, choiceClockUsedMs: 0 },
+      game: { closedAt: null, choiceClockUsedMs: 0, turnFreeAgainMs: 0 },
     });
     expect(await awaySince(id)).toBeGreaterThan(Date.now() - MINUTE_MS);
     expect(await rowOf(id)).toMatchObject({ state: "running" });

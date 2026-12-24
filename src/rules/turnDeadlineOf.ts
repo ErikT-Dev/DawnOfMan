@@ -14,5 +14,5 @@ export function turnDeadlineOf(state: GameState): number | null {
     scaledMs(state, turnTimeLimitMsOf(state.round)) - usedMs,
     freeLeftMs + turnTribeOf(state).timeBankMs,
   );
-  return runningSince + allowedMs;
+  return runningSince + state.turnFreeAgainMs + allowedMs;
 }
