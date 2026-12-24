@@ -105,7 +105,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## Waiting for the owner
 
-- [ ] **The go-ahead to publish the rulebook page again** (claude.ai, "Dawn of Man rules"). The page shows
+- [x] **The go-ahead to publish the rulebook page again** (claude.ai, "Dawn of Man rules"). Given and done 2026-12-24:
+  the sentences are in `saving.md` and the page is version 1798135591-8871. As it was asked: The page shows
   `saving.md`, and guests from outside can open it, so Claude does not publish it without the owner's word. The
   sentences below are decided (Q149) and not yet in `saving.md`: the check fails as soon as the spec and the published
   page differ. Needed before item 1.2 is built; 1.1, 6 and 3.1 can go on without it. Step for the owner: say
@@ -290,6 +291,7 @@ Weekly usage at start: 65% shown (this week allows twice the usual usage; phase 
 | Job | Minutes | Tokens | Tool calls | Result |
 |---|---|---|---|---|
 | Starter | 11 | 316,858 | 34 | done |
+| Builder 1.1 | 27 | 312,941 | 48 | done |
 
 ## Report
 
