@@ -10,11 +10,11 @@ import type { SettledRoom } from "./SettledRoom";
 
 export function turnAwayOthers(
   connections: ReadonlyArray<WebSocket>,
-  { room, unanswering }: SettledRoom,
+  { room, hasMatchClosed, unanswering }: SettledRoom,
   newcomer: WebSocket | undefined,
 ): void {
   const players = room === null ? [] : accountsIn(room);
-  const savedFor = room?.state === "saved" ? (room.matchPlayers ?? []) : [];
+  const savedFor = hasMatchClosed ? (room?.matchPlayers ?? []) : [];
   for (const connection of connections.filter(isOpen)) {
     const { account } = attachmentOf(connection);
     if (players.includes(account)) {

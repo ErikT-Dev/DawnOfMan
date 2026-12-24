@@ -5,6 +5,7 @@ import type { ChangeEmailIntent } from "./ChangeEmailIntent";
 import type { ChangeIconIntent } from "./ChangeIconIntent";
 import type { ChangeUsernameIntent } from "./ChangeUsernameIntent";
 import type { ConfirmEmailIntent } from "./ConfirmEmailIntent";
+import type { ContinueGameIntent } from "./ContinueGameIntent";
 import type { CreateRoomIntent } from "./CreateRoomIntent";
 import type { DeleteAccountIntent } from "./DeleteAccountIntent";
 import type { JoinRoomIntent } from "./JoinRoomIntent";
@@ -36,6 +37,7 @@ export type SiteIntent =
   | LeaveRoomIntent
   | SetRoomSizeIntent
   | AnswerStartIntent
+  | ContinueGameIntent
   | CallCloseVoteIntent
   | AnswerCloseVoteIntent
   | LogOutIntent

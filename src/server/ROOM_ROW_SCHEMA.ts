@@ -40,4 +40,5 @@ export const ROOM_ROW_SCHEMA: v.GenericSchema<unknown, StoredRoom> = v.object({
   ),
   askedAt: v.nullable(v.number()),
   endedAt: v.nullable(v.number()),
+  closedAt: v.nullable(v.number()),
 });

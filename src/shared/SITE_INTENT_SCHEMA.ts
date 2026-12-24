@@ -87,6 +87,7 @@ export const SITE_INTENT_SCHEMA: v.GenericSchema<unknown, SiteIntent> = v.varian
     type: v.literal("answer_start"),
     answer: v.picklist(["yes", "no"]),
   }),
+  v.object({ ...ENVELOPE_ENTRIES, type: v.literal("continue_game"), code: v.string() }),
   v.object({ ...ENVELOPE_ENTRIES, type: v.literal("call_close_vote"), code: v.string() }),
   v.object({
     ...ENVELOPE_ENTRIES,

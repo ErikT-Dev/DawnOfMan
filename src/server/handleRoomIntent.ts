@@ -1,5 +1,6 @@
 import type { SiteReply } from "../shared/SiteReply";
 import { answerStart } from "./answerStart";
+import { continueGame } from "./continueGame";
 import { createRoom } from "./createRoom";
 import { joinRoom } from "./joinRoom";
 import { leaveRoom } from "./leaveRoom";
@@ -28,6 +29,8 @@ export async function handleRoomIntent(
       return setRoomSize(env, account, intent);
     case "answer_start":
       return answerStart(env, account, intent);
+    case "continue_game":
+      return continueGame(env, account, intent.code);
     case "call_close_vote":
     case "answer_close_vote":
       return takeCloseVote(env, account, intent);

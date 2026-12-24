@@ -2,7 +2,6 @@ import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "c
 import { env, exports } from "cloudflare:workers";
 import * as v from "valibot";
 import { describe, expect, it, vi } from "vitest";
-import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { readMatchRow } from "./readMatchRow";
 import type { SavedRoomState } from "./SavedRoomState";
 import { alarmOf } from "./testing/alarmOf";
@@ -14,6 +13,7 @@ import { roomIdOf } from "./testing/roomIdOf";
 import { roomOfReply } from "./testing/roomOfReply";
 import { sendAs } from "./testing/sendAs";
 import { startedMatch } from "./testing/startedMatch";
+import { testRoomOf } from "./testing/testRoomOf";
 import { watchConsole } from "./testing/watchConsole";
 
 const MINUTE_MS = 60_000;
@@ -105,22 +105,6 @@ async function pointsIn(id: string): Promise<Readonly<Record<string, unknown>>> 
     .bind(id)
     .all();
   return Object.fromEntries(results.map((row) => [String(row["account"]), row["points"]]));
-}
-
-async function testRoomOf(name: string): Promise<StartedMatch> {
-  const token = await makeGuestToken(name);
-  await exports.default.fetch("https://dawn-of-man.test/site/test-rooms", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env.SITE_SECRET}` },
-    body: JSON.stringify({
-      type: "create_test_room",
-      protocolVersion: PROTOCOL_VERSION,
-      token,
-      size: 2,
-    }),
-  });
-  const { code } = roomOfReply((await sendAs(token, "open_site")).reply);
-  return { id: await roomIdOf(code), code, token };
 }
 
 describe("a match whose players are all away", () => {
@@ -265,7 +249,7 @@ describe("a match saved before matches could close", () => {
 
 describe("a test match", () => {
   it("closes when its person is away, though its bots never are, and does not count toward the 3", async () => {
-    const { id, token } = await testRoomOf("TestCloses1");
+    const { id, token } = await testRoomOf("TestCloses1", 2);
     await letTimePass(id, AWAY_LASTS_MS);
 
     await env.ROOMS.getByName(id).refresh();
@@ -285,7 +269,7 @@ SELECT id, ?1 FROM accounts WHERE username = 'TestCloses1'`,
   });
 
   it("that ran before the migration gets the row of its person", async () => {
-    const { id } = await testRoomOf("TestMigrates1");
+    const { id } = await testRoomOf("TestMigrates1", 2);
     await env.DB.prepare("DELETE FROM unfinished_matches WHERE room_id = ?").bind(id).run();
 
     await env.DB.prepare(migrationQuery("0010_saved_games.sql", "INSERT")).run();

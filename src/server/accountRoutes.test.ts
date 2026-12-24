@@ -30,6 +30,7 @@ const FIELDS: Readonly<Record<IntentWithToken, Readonly<Record<string, unknown>>
   leave_room: { code: "ABCDEF" },
   set_room_size: { code: "ABCDEF", size: 3 },
   answer_start: { answer: "yes" },
+  continue_game: { code: "ABCDEF" },
   call_close_vote: { code: "ABCDEF" },
   answer_close_vote: { code: "ABCDEF", answer: "yes" },
   log_out: {},

@@ -6,7 +6,7 @@ import { ROOM_ROW_SCHEMA } from "./ROOM_ROW_SCHEMA";
 const MOST_ROOMS_LISTED = 40;
 
 const FIND_PUBLIC_ROOMS = `SELECT ${ROOM_COLUMNS} FROM rooms
-WHERE state = 'waiting' AND public = 1 AND asked_at IS NULL AND json_array_length(players) < size
+WHERE state = 'waiting' AND closed_at IS NULL AND public = 1 AND asked_at IS NULL AND json_array_length(players) < size
 ORDER BY created_at LIMIT ?1`;
 
 const PUBLIC_ROOMS_SCHEMA = v.array(ROOM_ROW_SCHEMA);

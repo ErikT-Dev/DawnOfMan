@@ -5,6 +5,7 @@ import type { AccountId } from "./AccountId";
 import { accountsIn } from "./accountsIn";
 import { attachmentOf } from "./attachmentOf";
 import { chatHistoryFor } from "./chatHistoryFor";
+import { chatPlacesOf } from "./chatPlacesOf";
 import { claimRematch } from "./claimRematch";
 import type { ClosedMatch } from "./ClosedMatch";
 import type { CloseVote } from "./CloseVote";
@@ -16,8 +17,11 @@ import { earlierOf } from "./earlierOf";
 import { ENDED_ROOM_LASTS_MS } from "./ENDED_ROOM_LASTS_MS";
 import { findRoom } from "./findRoom";
 import { finishStart } from "./finishStart";
+import { forgetAbsences } from "./forgetAbsences";
 import { forgetMatch } from "./forgetMatch";
 import { freeClosedRoom } from "./freeClosedRoom";
+import { hasWaitedInRoom } from "./hasWaitedInRoom";
+import { isBot } from "./isBot";
 import { isOpen } from "./isOpen";
 import { isOpenRoom } from "./isOpenRoom";
 import { keepAbsences } from "./keepAbsences";
@@ -139,6 +143,8 @@ export class RoomRowFollower {
     }
     if (settled.room === null) {
       await this.emptyStorage();
+    } else if (settled.room.state === "saved") {
+      forgetAbsences(sql);
     }
     await setAlarmTo(this.ctx.storage, earlierOf(settled.nextChangeAt, nextReplayExpiryOf(sql)));
     if (stage === "none") {
@@ -176,14 +182,15 @@ export class RoomRowFollower {
     }
     const room = await findRoom(this.env.DB, { id: roomId });
     if (room === null || room.state === "saved" || this.match.stage() === "running") {
-      return { room, nextChangeAt: null, unanswering };
+      const hasMatchClosed = room?.state === "saved" && !hasWaitedInRoom(this.ctx.storage.sql);
+      return { room, nextChangeAt: null, hasMatchClosed, unanswering };
     }
     const step =
       room.state === "waiting"
         ? await this.stepWhileWaiting(room, closing, Date.now())
         : await this.stepAfterStart(room, Date.now());
     return step.kind === "settled"
-      ? { room, nextChangeAt: step.nextChangeAt, unanswering }
+      ? { room, nextChangeAt: step.nextChangeAt, hasMatchClosed: false, unanswering }
       : this.settle(roomId, closing, [...unanswering, ...step.unanswering], changesLeft - 1);
   }
 
@@ -197,7 +204,9 @@ export class RoomRowFollower {
       return CHANGED;
     }
     const connected = connectedAccountsOf(this.ctx.getWebSockets(), closing);
-    const away = accountsIn(room).filter((account) => !connected.includes(account));
+    const away = accountsIn(room).filter(
+      (account) => !isBot(account) && !connected.includes(account),
+    );
     const absences = keepAbsences(this.ctx.storage.sql, away, now);
     const removal = nextRemovalOf(room, absences);
     if (removal === null || removal.at > now) {
@@ -255,7 +264,7 @@ export class RoomRowFollower {
     const { sql } = this.ctx.storage;
     const rematch = currentRematchQuestion(sql, room, now);
     const closeVote = this.match.closeVote();
-    const chatPlayers = noteChatPlayers(sql, room.players);
+    const chatPlayers = noteChatPlayers(sql, chatPlacesOf(room));
     const row = JSON.stringify([room, rematch, closeVote]);
     const isChanged = row !== this.latestRow;
     this.latestRow = row;

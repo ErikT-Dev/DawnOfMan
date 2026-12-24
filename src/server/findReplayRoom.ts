@@ -1,6 +1,7 @@
 import * as v from "valibot";
 
-const FIND_ROOM = "SELECT id FROM rooms WHERE code = ?1 AND state <> 'waiting'";
+const FIND_ROOM = `SELECT id FROM rooms WHERE code = ?1
+AND (state <> 'waiting' OR closed_at IS NOT NULL)`;
 
 const FIND_LATEST_REPLAY = `SELECT room_id AS id FROM replays WHERE code = ?1
 ORDER BY ended_at DESC LIMIT 1`;

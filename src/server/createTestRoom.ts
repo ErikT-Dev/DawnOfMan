@@ -4,6 +4,7 @@ import type { AccountId } from "./AccountId";
 import { findRoom } from "./findRoom";
 import { finishStart } from "./finishStart";
 import { IS_FREE_TO_JOIN } from "./IS_FREE_TO_JOIN";
+import { isFreeToJoin } from "./isFreeToJoin";
 import { moveToRoom } from "./moveToRoom";
 import { newBotPlace } from "./newBotPlace";
 import { newRoomCode } from "./newRoomCode";
@@ -53,12 +54,6 @@ async function insertTestRoom(
     db.prepare(NOTE_UNFINISHED_MATCH).bind(roomId),
   ]);
   return (inserted?.meta.changes ?? 0) > 0 ? roomId : null;
-}
-
-async function isFreeToJoin(db: D1Database, account: AccountId): Promise<boolean> {
-  return (
-    (await db.prepare(`SELECT ${IS_FREE_TO_JOIN} AS isFree`).bind(account).first("isFree")) === 1
-  );
 }
 
 export async function createTestRoom(

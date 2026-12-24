@@ -216,7 +216,7 @@ export class Room extends DurableObject<Env> {
   }
 
   private async noticeClosing(connection: WebSocket): Promise<void> {
-    if (this.match.stage() === "none") {
+    if (["none", "closed"].includes(this.match.stage())) {
       await this.followRow({ closing: connection });
     } else {
       this.match.noticeAwaySeats(connection);

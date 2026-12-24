@@ -15,11 +15,14 @@ import { CloseVotes } from "./CloseVotes";
 import { earlierOf } from "./earlierOf";
 import { EveryoneAway } from "./EveryoneAway";
 import { firstViewsOf } from "./firstViewsOf";
+import { forgetAbsences } from "./forgetAbsences";
 import { forgetMatch } from "./forgetMatch";
 import { handleRoomMessage } from "./handleRoomMessage";
+import { hasWaitedInRoom } from "./hasWaitedInRoom";
 import { isMatchEndKept } from "./isMatchEndKept";
 import { isOpen } from "./isOpen";
 import { makeClosing } from "./makeClosing";
+import { makeContinuing } from "./makeContinuing";
 import { makeDueTimeOuts } from "./makeDueTimeOuts";
 import type { MatchStage } from "./MatchStage";
 import { matchStageOf } from "./matchStageOf";
@@ -65,6 +68,7 @@ export class LiveMatch {
 
   readonly start = async (accounts: ReadonlyArray<AccountId>): Promise<ReadonlyArray<RoomSeat>> => {
     if (this.memory !== null && !this.isReadyForNextMatch()) {
+      await this.continueAfterWaiting();
       return this.memory.room.players.map(({ seat, account }) => ({ seat, account }));
     }
     const { sql } = this.ctx.storage;
@@ -72,7 +76,7 @@ export class LiveMatch {
     const { setup, room } = startRoomMatch(accounts, seed, Date.now(), clockScaleOf(this.env));
     this.ctx.storage.transactionSync(() => {
       forgetMatch(sql);
-      sql.exec("DROP TABLE IF EXISTS away_players");
+      forgetAbsences(sql);
       saveNewMatch(sql, seed, setup, { game: room.state, players: room.players });
     });
     this.open({ room, actionCount: 0 });
@@ -232,7 +236,20 @@ export class LiveMatch {
       this.keepAndSend([makeClosing(this.memory.room, closesAt)]);
       this.everyoneAway.forget();
       this.closeVotes.end();
+      forgetAbsences(this.ctx.storage.sql);
     }
+  }
+
+  private async continueAfterWaiting(): Promise<void> {
+    const { sql } = this.ctx.storage;
+    if (this.memory === null || this.stage() !== "closed" || !hasWaitedInRoom(sql)) {
+      return;
+    }
+    const room = this.withCurrentAwaySeats(this.memory.room);
+    this.keepAndSend([makeContinuing(room, Date.now())]);
+    forgetAbsences(sql);
+    this.noticeEveryoneAway();
+    await this.moveAlarmToNextDeadline();
   }
 
   private connectedOthers(caller: AccountId): ReadonlyArray<AccountId> {

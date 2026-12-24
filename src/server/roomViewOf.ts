@@ -1,6 +1,7 @@
 import type { RoomView } from "../shared/RoomView";
 import type { AccountId } from "./AccountId";
 import { closeVoteViewOf } from "./closeVoteViewOf";
+import { isContinuing } from "./isContinuing";
 import type { OpenRoom } from "./OpenRoom";
 import type { RoomOwnKnowledge } from "./RoomOwnKnowledge";
 import type { RoomPlace } from "./RoomPlace";
@@ -22,14 +23,14 @@ export function roomViewOf(
   return {
     code: room.code,
     size: room.size,
-    isPublic: room.isPublic,
+    isPublic: room.isPublic && !isContinuing(room),
     state: room.state,
     players: room.players.map(({ account, username, icon }, place) => ({
       chatId: chatPlayers.find((player) => player.account === account)?.id ?? null,
       username,
       icon,
       isYou: account === viewer,
-      isOwner: room.state === "waiting" && place === 0,
+      isOwner: room.state === "waiting" && !isContinuing(room) && place === 0,
       hasAccepted: accepted.includes(account),
     })),
     matchPlayers: matchPlayersOf(room).map(({ username, icon }) => ({ username, icon })),
