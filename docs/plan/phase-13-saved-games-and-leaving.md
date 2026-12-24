@@ -450,6 +450,25 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
 
 Weekly usage at start: 65% shown (this week allows twice the usual usage; phase 12's end figure)
 
+Finisher results (2026-12-25):
+- `harness/required.yaml`: the phase's entries carry phase 13; `npm run harness:check`: 697 scenarios, 25
+  invariants and 17 budgets required now, 812 scenarios in all, 0 problems.
+- `npm run check` passed locally in 4.28 minutes (limit 5; 1624 tests). `npm run harness:phase-end` passed.
+- Branch check: GitHub run 51673532769 on 15d6a4f **failed**. The `check` job passed (`npm run check` 4.88
+  minutes; engine coverage: statements 97.38%, branches 90.94% (threshold 90%), functions 99.36%, lines
+  97.2%). The three browser jobs each passed 52 tests and failed 1 (F1). Not rerun: a wrong result, not a
+  time-out.
+- Screenshots retaken locally, two workers, all three sizes, with the specs of the screens this phase
+  touches (the two new ones, first path, public rooms, waiting room, end of match, chat, tribe boards,
+  account settings): 63 of 63 tests passed, none rerun.
+- `docs/enforcement.md`: no new check, so unchanged.
+
+Open finding:
+
+- F1: `e2e/clickTargets.spec.ts` "everything a player clicks is at least 24 by 24 pixels at 1280x720" fails at
+  all three sizes: `e2e/closeGameWindow.ts` looks for a button named "Close" in the dialog, and the game
+  menu now also has "Close match", which the name matches too (strict mode violation).
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
