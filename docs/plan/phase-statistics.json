@@ -128,5 +128,18 @@
     "lastActivity": 1798043471359,
     "weeklyUsageAtStart": 36,
     "weeklyUsageAtEnd": 60
+  },
+  {
+    "phase": "12",
+    "name": "Rooms and chat",
+    "activeMinutes": 646,
+    "helpers": 26,
+    "tokens": 137035155,
+    "cacheReadTokens": 129118585,
+    "outputTokens": 1098069,
+    "tokensByModel": { "opus": 129442352, "sonnet": 7592803 },
+    "lastActivity": 1798132878588,
+    "weeklyUsageAtStart": 48,
+    "weeklyUsageAtEnd": 82
   }
 ]

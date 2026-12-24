@@ -267,7 +267,8 @@ one (`!` prompt, paste the value when asked).
 
 ## Progress
 
-Weekly usage at start: 48% shown (this week allows twice the usual usage; phase 11's end figure).
+Weekly usage at start: 48% shown (this week allows twice the usual usage; phase 11's end figure). At the end: 65%
+shown, so the 17 points count as 34 in the statistics, doubled as in phases 09 and 11.
 
 Written by the starter (2026-12-23).
 
@@ -907,6 +908,7 @@ needed; remove it when that file next changes.
 | Releaser | 31 | 128,192 | 37 | partial: F4, F5 |
 | Fixer F4, F5 | 72 | 255,872 | 63 | done |
 | Releaser, second run | 10 | 81,103 | 14 | done |
+| Deployer | 5 | 93,134 | 15 | partial: deployed; rooms not tried live |
 
 ## Report
 
