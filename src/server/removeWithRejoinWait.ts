@@ -18,6 +18,8 @@ AND place.value ->> 'account' NOT IN (SELECT value FROM json_each(rooms.accepted
 const REMOVED_PLAYERS = `SELECT account_id FROM rejoin_waits
 WHERE room_id = ?1 ->> 'room' AND removed_at = ?1 ->> 'now'`;
 
+const ROOM_THEY_LEAVE = "SELECT ?1 ->> 'room'";
+
 type Removal = {
   readonly roomId: string;
   readonly now: number;
@@ -34,10 +36,11 @@ export async function removeWithRejoinWait(
     declinedBy === null
       ? db.prepare(WAIT_FOR_NOT_ANSWERING).bind(...during)
       : db.prepare(WAIT_FOR_DECLINING).bind(...during, declinedBy),
-    ...leaveUnlessPlaying(db, {
-      query: REMOVED_PLAYERS,
-      value: JSON.stringify({ room: roomId, now }),
-    }),
+    ...leaveUnlessPlaying(
+      db,
+      { query: REMOVED_PLAYERS, value: JSON.stringify({ room: roomId, now }) },
+      ROOM_THEY_LEAVE,
+    ),
   ]);
   return (removed?.meta.changes ?? 0) > 0;
 }

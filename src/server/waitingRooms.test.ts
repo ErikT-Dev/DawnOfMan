@@ -1,8 +1,10 @@
+import { runDurableObjectAlarm } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { databaseRows } from "./testing/databaseRows";
 import { makeGuestToken } from "./testing/makeGuestToken";
 import { rejectedReply } from "./testing/rejectedReply";
+import { roomIdOf } from "./testing/roomIdOf";
 import { roomOfReply } from "./testing/roomOfReply";
 import { sendAs } from "./testing/sendAs";
 import { startedMatch } from "./testing/startedMatch";
@@ -201,6 +203,26 @@ describe("the 20 seconds of the question", () => {
       );
     }
     expect((await viewOf(tokens[0] ?? "")).startQuestionEndsAt).toBeNull();
+  });
+});
+
+describe("a start that nobody accepts", () => {
+  it("closes the room and leaves no player pointing at it", async () => {
+    const { code, tokens } = await openRoom(2, ["Silent1", "Silent2"]);
+    const id = await roomIdOf(code);
+    await moveQuestionBack(code, QUESTION_MS);
+
+    await runDurableObjectAlarm(env.ROOMS.getByName(id));
+
+    const left = await env.DB.prepare(
+      `SELECT (SELECT count(*) FROM rooms WHERE id = ?1) AS rooms,
+(SELECT count(*) FROM accounts WHERE room_id = ?1) AS players`,
+    )
+      .bind(id)
+      .first();
+    expect(left).toEqual({ rooms: 0, players: 0 });
+    const { reply } = await sendAs(tokens[0] ?? "", "create_room", { isPublic: false, size: 2 });
+    expect(reply).toMatchObject({ type: "site_view" });
   });
 });
 
