@@ -20,6 +20,7 @@ import { finishStart } from "./finishStart";
 import { forgetAbsences } from "./forgetAbsences";
 import { forgetMatch } from "./forgetMatch";
 import { freeClosedRoom } from "./freeClosedRoom";
+import { freeExpiredSavedGame } from "./freeExpiredSavedGame";
 import { hasWaitedInRoom } from "./hasWaitedInRoom";
 import { isBot } from "./isBot";
 import { isOpen } from "./isOpen";
@@ -134,6 +135,9 @@ export class RoomRowFollower {
     }
     const { sql } = this.ctx.storage;
     await deleteExpiredReplays(this.env.DB, sql, roomId, Date.now());
+    if (event.isExpiryDue === true && this.match.stage() !== "running") {
+      await freeExpiredSavedGame(this.ctx.storage, this.env, roomId);
+    }
     const settled = await this.settle(roomId, event.closing ?? null);
     if (settled.room !== null || this.match.stage() !== "running") {
       turnAwayOthers(this.ctx.getWebSockets(), settled, event.newcomer);

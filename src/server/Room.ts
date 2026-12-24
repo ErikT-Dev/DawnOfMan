@@ -57,6 +57,10 @@ export class Room extends DurableObject<Env> {
     await this.goOn(this.match.stage());
   }
 
+  async deleteIfExpired(): Promise<void> {
+    await this.followRow({ isExpiryDue: true });
+  }
+
   async takeCloseVote(account: AccountId, intent: CloseVoteIntent): Promise<ReasonCode | null> {
     const now = Date.now();
     const stageBefore = this.match.stage();

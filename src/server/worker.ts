@@ -1,4 +1,5 @@
 import { answerTestRoomRequest } from "./answerTestRoomRequest";
+import { deleteExpiredSavedGames } from "./deleteExpiredSavedGames";
 import { exportReplay } from "./exportReplay";
 import { notFound } from "./notFound";
 import { playersOnlineStub } from "./playersOnlineStub";
@@ -25,6 +26,7 @@ export default {
 
   async scheduled(controller, env): Promise<void> {
     await runDailyCleanup(env.DB, Date.now());
+    await deleteExpiredSavedGames(env, Date.now());
     await playersOnlineStub(env).refreshEveryone();
     await refreshWaitingRooms(env);
     await refreshPublicRooms(env);
