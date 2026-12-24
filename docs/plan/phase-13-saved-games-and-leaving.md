@@ -1,6 +1,6 @@
 # Phase 13: Saved games and leaving
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -70,6 +70,11 @@ see the last player left win it.
   then continues, 4. With a vote in every turn (SV1.3 allows one per player per round) the average would be about 3, past
   the limit of 2; the simulated matches call about one vote in 20 turns and measure 1.15 (1.14 in a phase-end run).
 
+- A phase-end run fails when no attack happens in a match with every part unlocked, and its 39 such matches make only 1. A
+  change that shifts the random play can fail it without a fault in the rules.
+- A match that was left before a rollback and played on during it needs a fix at the next deploy, and the rollback command
+  itself cannot be tried before the deploy ("Going back").
+
 ## Exit criteria
 
 Everything in `kit/process/plan.md` "What every phase must meet", and:
@@ -79,6 +84,11 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## For the owner's approval
 
+- The wording of seven sentences in `saving.md` (SV1.3, SV1.7, SV2.3, SV3.1, SV3.5, SV4.3, SV4.6) and of SV4.2, and both
+  updates of the rulebook page: approved by the owner (2026-12-24 and 2026-12-25).
+- Q149.11 and Q149.12: the vote, continuing and leaving are sent to the site with the room's code, not over the room's
+  connection; guests of one match deleted by the same daily run leave it at the same moment, so nobody wins a match they
+  all leave. Option: the room's connection; one after another. Shows up nowhere by itself.
 - Q149.25: the simulated matches call a close vote about once in 20 turns, and `alarm-writes-per-turn` measures 1.15 of 2 with
   them. Players who call a vote in every turn would bring it to about 3. Option: a higher rate in the simulator. Shows up in the
   harness report.
@@ -593,4 +603,36 @@ Groups: fixer A takes R1, R6, R7, R8; fixer B takes R2, R4, R5; fixer C takes R3
 
 ## Report
 
-Written by the releaser.
+Written by the releaser (2026-12-25).
+
+**Built.** A match is closed by a vote or after 5 minutes with everyone away, kept as a saved game (at most 3 unfinished
+matches per player, deleted after 60 days), listed in the lobby, continued by its players with a start question and the
+clock going on where it stopped, and left for good, running or saved, also by deleting an account or logging out as a
+guest; the last player left wins. The screens for it, the mark of a tribe that left, and the emptying of rooms whose save
+is outdated. One migration, `0010`. No new dependency.
+
+**To try.** On the live site: call a vote to close a match and answer it in the other browsers, see the match among the
+saved games in the lobby, continue it with everyone back and check the turn and clock, leave a saved game, and leave a
+running match to see the last player left win it. Close all windows of a match for more than 5 minutes and find it saved.
+
+**Differences from the phase file.**
+- Six scenarios moved to phase 14, since they check match records or the daily counts (Q149.1).
+- The saved games stand above the public rooms in the lobby (Q149.22).
+- The simulator also closes and continues matches, so the budgets include votes and closing (Q149.25).
+- Known gaps: all listed above under Known gaps.
+- Going back to the previous version needs a database command right after the rollback ("Going back").
+
+**Decisions.** Q149.1 to Q149.25, listed under For the owner's approval with the protected files they change. Hard to
+undo: the migration (Q149.3) and the new fields of a saved match (Q149.4).
+
+**Checks.** `npm run check` (1639 tests) and `npm run harness:phase-end` passed locally on the final code (2026-12-25).
+The finisher's branch check (run 51673532769, on 15d6a4f) was red on one browser test (F1, fixed since). The phase
+deploys only on a green branch check of the final code.
+
+**Review findings** (1 blocker).
+- R1 fixed: deleted accounts leave their match, and a saved game with one player left ends (Q149.24).
+- R2 fixed: votes, closing and continuing are simulated and measured (Q149.25).
+- R3 fixed: the way back is written and was tried locally.
+- R4 fixed: a test and the simulator replay a match closed, continued and left.
+- R5 fixed: a continued match's clock allowance counts from when it went on.
+- R6, R7 and R8 fixed: a player who left gets no late view and no vote, and an overdue vote cannot close a match.
