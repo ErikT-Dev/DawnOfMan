@@ -5654,3 +5654,63 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
   `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
   `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.
+
+## Q149. Settled at the start of phase 13
+
+- **From:** the starter of phase 13 (2026-12-24), reading the phase file against `saving.md`, its scenarios and the
+  code of phase 12.
+- **Questions and solutions:**
+  1. **Scenarios that need phase 14.** Four scenarios of `leaving.yaml` check a match record ("When only one player is
+     left the match ends and that player wins", "The last player left in a saved game wins it", "Deleting an
+     account leaves every match of the player", "A guest user who logs out leaves every match they are in") and two
+     of `saved-games.yaml` the daily counts ("Continuing is not a match start for the player's daily limit",
+     "Continuing counts toward the site's matches of the day"). The approved plan builds both in 14, and this
+     phase's known gaps say so. They carry phase 14 in `required.yaml` now, which needs the owner's approval (TE-04).
+     Server tests in 13 cover the rest of them. Scenarios that expect no record stay: none can exist yet. Option:
+     build match records and daily counts now. Easy to undo.
+  2. **Two scenarios contradicted the spec** (WF-05). "A guest user signs up during a match and keeps their saved
+     games" named the room GHIJKL, a code with I and L that RM1.5 rules out, and no such room; it has a saved game
+     GHJKMN now. "A continued choice gives 5 seconds of free time again" expected 2 seconds from the time bank after
+     7 seconds, though the choice's first 5 free seconds were unused; by TL4.3 the bank runs after 10, so it waits
+     12. Easy to undo.
+  3. **The database change. Hard to undo:** migration `0010` adds when a match was closed, its round and each
+     player's victory points, so the lobby lists saved games without waking their rooms, and an index for the
+     daily deletion. Running test rooms get their players' `unfinished_matches` rows. Nothing is removed. Option: ask
+     each room, up to 3 per visit. The version before this phase cannot read a room in the state `saved`; the way
+     back is written into the phase file before the deploy.
+  4. **The saved form of a match. Hard to undo:** the state gains the clock of a closed or continued match and what a
+     player who left had. A save without these fields reads as a match never closed or left, so
+     `SAVE_SCHEMA_VERSION` stays 8 and no running match is lost. Option: raise it, which closes them all.
+  5. **Free time after continuing (TL4.3)** can mean that the free time is added to what was left, or that it replaces
+     it. It is added: "the clock goes on from where it stopped". Closing then never costs a player time. Option:
+     replace it. Easy to undo.
+  6. **Players who go away or leave during a vote (SV1.3)** were not covered. The players asked are those connected
+     when the vote is called. Going away changes nothing: they can answer when back, and otherwise count as no.
+     Leaving the match takes them out of the vote; the caller leaving ends it. Option: going away counts as
+     yes, which would let a vote pass on a lost connection. Easy to undo.
+  7. **The room of a saved game (SV2.3, SV3.1).** Its code still belongs to it, so its players can use it too; anyone
+     else gets `room_not_found`. Its size is fixed. The 60 days run from the last closing, not from an attempt to
+     continue; a saved game is not deleted while someone waits in it, but at the next daily run after that. Easy to undo.
+  8. **Leaving (SV4.3, SV4.6).** An attacker who leaves while the attacked unit has to escape has no unit left to win
+     the hex, so the attack is called off. The end-of-turn steps of a player who leaves are skipped, since they have
+     no pieces left. A player who left can join another room, which takes them out of the old one, as after a match
+     (RM2.2). Easy to undo.
+  9. **Test rooms (RM10.1).** Bots count as connected, so a test match would never close by itself, at the cost of
+     finding R5. Only persons count for the 5 minutes. A closed test match is a saved game that does not count toward
+     the 3; its bots are in the room at once and accept. When no person is left the match ends. Option: delete
+     a test match in place of closing it. Easy to undo.
+  10. **Outdated rooms (AR-09, DO-06, review finding R7 of 12).** A room whose save version is not current deletes its
+      match and chat at once and keeps the replay records of ended matches for their 30 days. Rooms closed that way
+      by earlier phases have no row and no alarm, so nothing wakes them; they are small and stay. Easy to undo.
+  11. **Where the messages go.** The vote, continuing and leaving are site messages with the room's code, as leaving a
+      waiting room is; the room tells everyone what changed over its connection. A player who is not in the room has
+      no connection to be refused on, and the scenarios expect `not_a_player`. Option: the room's connection, as for
+      the rematch. Easy to undo.
+  12. **Players who leave together (SV4.4).** When the daily cleanup deletes several guests of one match, they leave at
+      the same moment; one after another, the last would win a match nobody is in. Easy to undo.
+- **Not in the spec yet:** the sentences for `saving.md` (SV1.3, SV1.7, SV2.3, SV3.1, SV3.5, SV4.3, SV4.6). They change
+  the rulebook page (Q8), which guests can open, and publishing it needs the owner's go-ahead; the exact words are
+  under Waiting for the owner in the phase file. They go in before the items that need them are built.
+- **Where:** `harness/spec/rooms.md` (RM10.1), `harness/scenarios/accounts.yaml`, `saved-games.yaml`, `harness/required.yaml`,
+  `docs/plan/phase-13-saved-games-and-leaving.md`, `phase-14-match-history-daily-limits-and-maintenance.md`; the
+  rest in the Progress items named there.

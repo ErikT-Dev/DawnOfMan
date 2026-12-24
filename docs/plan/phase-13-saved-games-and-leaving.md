@@ -1,6 +1,6 @@
 # Phase 13: Saved games and leaving
 
-Status: approved
+Status: in progress
 
 ## Goal
 
@@ -37,8 +37,10 @@ longer wants to play.
 ## Required scenarios
 
 - `harness/scenarios/closing.yaml`: every scenario (SV1, TL4.2).
-- `harness/scenarios/saved-games.yaml`: every scenario (SV2, SV3, TL4.3).
-- `harness/scenarios/leaving.yaml`: every scenario (SV4).
+- `harness/scenarios/saved-games.yaml`: every scenario but two (SV2, SV3, TL4.3); those of the daily counts are in
+  14 (Q149.1).
+- `harness/scenarios/leaving.yaml`: every scenario but four (SV4); those that check a match record are in 14
+  (Q149.1).
 - `harness/scenarios/screens.yaml`: continuing a saved game, and the end-of-match screen after
   a player leaves (UI3.1).
 - `harness/scenarios/accounts.yaml` and `players-online.yaml`: the four scenarios that need saved
@@ -59,6 +61,8 @@ see the last player left win it.
 
 - A match that ends by leaving or at the end of the game still has no match record (14).
 - Maintenance cannot be switched on yet (14).
+- Continuing does not count toward the site's matches of the day yet (SV3.6, 14).
+- The last player left in a saved game wins it, but sees that only in their match history (14).
 
 ## Exit criteria
 
@@ -69,15 +73,206 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## For the owner's approval
 
-Written by the helpers.
+- Q149.3 (**hard to undo**): a change to the live database adds columns and an index for saved games (when a
+  match was closed, its round, each player's victory points). It only adds; running matches go on. Option:
+  ask every room for its saved game each time the lobby opens. Shows up nowhere by itself.
+- Q149.4 (**hard to undo**): the saved form of a match gains fields for closing, continuing and leaving. A match
+  saved before reads as one that was never closed or left, so no running match is lost. Option: raise the
+  save version, which closes every running match at the deploy.
+- Q149.1 (protected, WF-04; TE-04: moves requirements to a later phase): `harness/required.yaml` gives six
+  scenarios phase 14, because they check match records or the daily counts, which are built there. Server
+  tests cover their other parts now. Option: build match records and daily counts now. Shows up in the
+  harness report.
+- Q149.2 (WF-05): two scenarios contradicted the spec and change: a saved game with an impossible room code
+  (AC1.3), and the wait after which a continued choice uses the time bank (TL4.3), 12 seconds instead of 7.
+- Q149.5 (spec SV3.5): a continued player gets the free time again and keeps what was left of the first.
+  Option: the new free time replaces the rest of the first. Shows up in the turn clock after continuing.
+- Q149.6 (spec SV1.3): a player asked who goes away can still answer when back, one who leaves the match is no
+  longer asked, and the vote ends when its caller leaves. Option: going away counts as yes.
+- Q149.7 (spec SV2.3, SV3.1): the room of a saved game can also be joined with its code by its players, and a
+  saved game is not deleted while a player waits in it. Option: from the list only.
+- Q149.8 (spec SV4.3, SV4.6): the attack of a player who leaves is called off when the attacked unit still has
+  to escape, and a player who left can go straight to another room. Option: the attack goes on.
+- Q149.9 (spec RM10.1): test matches can be closed, continued and left; bots do not keep one open, and it ends
+  when no person is left. Option: delete a test match instead of closing it.
+- Q149.10: a room closed because its save is outdated keeps only its replay records, until their 30 days are
+  over. Rooms closed that way before this phase keep their small remains. Option: search for them by hand.
 
 ## Waiting for the owner
 
-Written by the starter.
+- [ ] **The go-ahead to publish the rulebook page again** (claude.ai, "Dawn of Man rules"). The page shows
+  `saving.md`, and guests from outside can open it, so Claude does not publish it without the owner's word. The
+  sentences below are decided (Q149) and not yet in `saving.md`: the check fails as soon as the spec and the published
+  page differ. Needed before item 1.2 is built; 1.1, 6 and 3.1 can go on without it. Step for the owner: say
+  "publish the rulebook page". Claude then adds the sentences, runs `npm run rulebook`, publishes `index.html` and
+  records version and hash in `docs/rulebook/published.json`. Check: `npm run harness:check` passes with the
+  sentences in `saving.md`. The live page was still the recorded version 1797969665-3f95 on 2026-12-24.
+  - SV1.3, at the end: "A player who goes away after being asked can still answer when they are back. A player who
+    leaves the match is no longer asked; if the player who called the vote leaves it, the vote ends."
+  - SV1.7: "every player still in it" in place of "every player in it".
+  - SV2.3, at the end: "While a player waits in its room to continue it, it is not deleted."
+  - SV3.1: "a waiting room that only the players still in the match can join, from their list or with its code; RM2.1
+    applies. Its size is the number of players still in the match."
+  - SV3.5, at the end: "While that runs, the clock stands still; after it, the clock goes on with any free time the
+    player had left when the match closed."
+  - SV4.3, at the end: "An attack of theirs that still waits for an escape is called off, and the attacked unit stays
+    where it is."
+  - SV4.6: "which takes them out of the room, as joining another room does (RM2.2)."
+
+Not needed to go on: the two settings of the owner's computer named in phase 12 (exceptions in Avast for local
+connections, and the port range) are still worth making. The port range is unchanged (checked 2026-12-24). Without them local checks fail
+at random now and then.
 
 ## Progress
 
-Written by the starter.
+Written by the starter (2026-12-24).
+
+For every builder: read Q149 (`open-questions.md`) first; it settles this phase's open points. Its sentences for
+`saving.md` wait for the owner (Waiting for the owner): do not start 1.2 or a later item in the order before they are in the spec. The rules are
+`harness/spec/saving.md` and TL4 of `time.md`; the reason codes are in `harness/HARNESS.md`, and those missing in
+`src/shared/REASON_CODES.ts` (`vote_open`, `vote_limit`, `not_a_player`) also need a text in
+`src/client/REASON_TEXTS.ts`.
+- **How it fits together.** Closing, continuing and leaving are engine actions with a `receivedAt`, applied by
+  `apply` and written to the action log with `server:` ids, as time-outs are (`makeDueTimeOuts.ts`), so a replay
+  stays exact (RM6.1). A browser can never send them as game messages. The room's Durable Object decides first and
+  saves; D1 follows, and the alarm tries again when D1 was away, as `noteMatchEnd.ts` does (MP-03).
+- **States.** `rooms.state` gets `saved`. While a saved game is being continued its row is `waiting` with
+  `closed_at` set; everything that treats a `waiting` room as new must look at `closed_at`: the public list, the
+  size, leaving, `findReplayRoom.ts` and the statements that delete an empty room (it goes back to `saved`).
+  A row in `unfinished_matches` means "still in this match", running or saved.
+- **Code to reuse:** `src/server/`: `LiveMatch.ts` (`start`, `keep`, alarms), `RoomRowFollower.ts` (286 of 300 lines:
+  put new work beside it), `matchStageOf.ts`, `finishStart.ts`, `acceptStart.ts`, `leaveUnlessPlaying.ts`,
+  `removeWithRejoinWait.ts`, `freeClosedRoom.ts`, `keepAbsences.ts`, `currentRematchQuestion.ts` (a question kept in
+  the room), `handleSiteIntent.ts`; `src/rules/`: `stopTurnClock.ts`, `withClocksSettled.ts`, `clockViewOf.ts`,
+  `timeOutChoice.ts`, `continueEndOfTurn.ts` (`passTurn`).
+- **`PROTOCOL_VERSION`** rises to 13 once in this phase, with the first change of a message (AR-10).
+  **`SAVE_SCHEMA_VERSION` stays 8** (Q149.4): new fields of the state get a default when an older save is read,
+  with a test that loads a save without them. If it must rise after all, item 6 has to be done first.
+- **One migration** (`0010`, item 1.1) until it is deployed; it only adds (D1-02).
+- **Costs:** at most 2 rows per accepted action (DO-03), one alarm (DO-04), 10 D1 rows when a match continues, 100
+  read for the lobby. The full check has about 1.5 of its 5 minutes left.
+- **The site driver** (`tools/harness/`), `harness/required.yaml`, `playwright.config.ts` and `vitest.config.ts` are
+  protected (WF-04): each change gets its line under For the owner's approval.
+- Every new message is tested as a hostile client would send it (MP-10, AC-04).
+
+Order: 1.1, 6, 3.1, 1.2, 3.2, 2.1, 2.2, 4.1, 4.2, 4.3, 5.1, 5.2, 5.3. 6 and 3.1 are small and may go to one
+helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 needs 2.1; 5.2 needs 1.2 and 4.2.
+
+- [ ] **1.1 Closing a match, first after 5 minutes away** (large). SV1.6, SV1.7, TL4.2, Q149.3, Q149.4. The engine
+  action that closes: the clocks stop with the time used so far, of a turn and of a choice (the state keeps the
+  choice's used time; today only `choiceClockStartedAt`), and nothing else changes. The room notes in its own
+  storage, in a column ending in `_at`, when the last person still in the match went away (one write; bots do not
+  count, `awaySeatsOf.ts`), also when it wakes and finds everyone away, and forgets it when one is back. The one
+  alarm is the earlier of that plus 5 minutes and the next deadline. Time-outs due before the 5 minutes end are made
+  first; the match closes as of that moment, also when the alarm comes late, unless a time-out ended it. Then D1:
+  `saved`, `closed_at`, the round, each player's points, `match_players`, no player in the room and `room_id`
+  empty; connections close with a code of their own, and the browser shows the lobby and why. The migration also
+  gives running test rooms their `unfinished_matches` rows, and an index by room; test rooms do not count toward
+  the 3 (Q149.9). `match_players` is written at the start from now on, since players can leave. The stage of a
+  closed match is neither `running` nor `over`: check every use of `MatchStage`. Scenarios: the four of TL4.2 in
+  `closing.yaml`. The driver: `wait` must move the clocks inside the saved state of a running match (then restart
+  the room, as `giveMatch.ts` does); a given `saved` room needs a real closed match in its Durable Object
+  (`seedSavedRoom.ts` writes only the row); `accounts.saved_games` in then counts closed matches only; the players
+  of a `saved` room in then are those still in the match. Until 3.2 nobody can continue a saved game.
+- [ ] **6 Emptying outdated rooms** (small). AR-09, DO-06, RM6.2, Q149.10. `closeOutdatedRoom.ts` frees the players and
+  the row as now, then deletes the match, its log and the chat, keeps `match_replays`, and sets the alarm to
+  `nextReplayExpiryOf`; the alarm deletes expired records with their `replays` rows and empties the storage with
+  the last one. Today `Room.followRow` does nothing in a closed room, so its alarm does nothing either.
+  `freeClosedRoom.ts` finds the `unfinished_matches` rows through the players in the room, and a saved game has
+  none there: remove them by room. Server tests with an older `schema_version`, for a running, an ended and a saved
+  room, with and without records, and with D1 away once.
+- [ ] **3.1 The clock of a continued match** (small; engine only). SV3.5, TL4.3, Q149.5. The engine action that
+  continues: the free time runs again first (75 seconds, 165 in round 1, 5 for a choice; scaled), then the clock
+  goes on where it stopped with the free time that was left. During it neither the clock nor the bank moves, the
+  deadline is that much later, and ending the turn adds only the first free time's rest to the bank. `ClockView`
+  must stay right for the screen (`liveTimeBankMsOf.ts`). Closing again during that free time gives it in full
+  again. Engine tests here; the five scenarios of TL4.3 run with 3.2.
+- [ ] **1.2 The close vote** (large; needs the sentences in `saving.md`, Waiting for the owner). SV1.1 to SV1.5, Q149.6, Q149.11. `call_close_vote` and `answer_close_vote` as site
+  intents with the room's `code`, handed to the room. One vote in the room's storage: who called it, the round, when,
+  who was asked, who said yes; a caller's vote of this round stays noted after it ended. Nobody else connected:
+  closes at once. Order of refusals: `not_a_player`, `vote_open`, `vote_limit`; for an answer `no_question_open`.
+  The alarm also covers the vote's minute. `RoomView` gets the vote (caller, asked, yes, when it ends, whether the
+  viewer still has to answer), sent to everyone in the room. Bots say yes at once. `RoomRowFollower.readRow` stops
+  early for a running match, so see that the change reaches everyone. The other 14 scenarios of `closing.yaml`;
+  the driver: both steps, and `match.away`, `clock`, `pending` and `players` in given.
+- [ ] **3.2 Continuing on the server** (large). SV3.1, SV3.3, SV3.4, SV3.5, RM2.1, Q149.7. `continue_game` with `code`:
+  the first player makes the row `waiting`, others join it; `joinRoom.ts` does the same for a code of a saved game.
+  Not a player still in the match: `room_not_found`. Then `already_busy` and `rejoin_wait`; the limit of 3 does not
+  apply, as the game counts already. The size is the number still in the match and cannot be changed
+  (`not_room_owner`). The start question, declining, the 10 seconds and the 2 minutes are those of a new room; an
+  empty room goes back to `saved` with its `closed_at` unchanged, and its rejoin waits stay. The last yes makes the row
+  `running`, and `finishStart` continues the match instead of making one; seats stay. The scenarios of SV3 in
+  `saved-games.yaml` except the two moved to 14, "A player waiting to continue a saved game cannot join another room"
+  (rooms), "The chat of a saved game is kept and goes on when it continues" (chat; `chat` of a given saved room) and
+  "A player continuing a saved game sees the waiting room" (screens). "A player who left the match is not waited
+  for" needs `left` in given: do it here if 4.1's field is simple to add, else leave it for 4.1. Budget
+  `d1-rows-written-per-match-start` in a server test for continuing too.
+- [ ] **2.1 The saved games list on the server** (large). SV2.1, SV2.2, SV3.2. `SiteView` gets the player's saved games:
+  code, players with icons and who left, round, own points (SC1.4, end points included), when closed, who is waiting
+  in its room. Read from D1 without waking a room, within `d1-rows-read-per-lobby-load`. When one changes (closed,
+  someone waiting or gone, continued, left, deleted) the players concerned hear it on the connection of
+  `PlayersOnline`, sent only to their own tabs (MP-02), as `refreshPlayersOnline.ts` does. Names in a room's row are
+  those of when a player joined; the list shows them as the rooms do. The scenarios of SV2.1 and SV2.2, and "A guest
+  user signs up during a match and keeps their saved games" (accounts).
+- [ ] **2.2 Deleting expired saved games** (small). SV2.3, RM6.2, DO-06. `runDailyCleanup.ts` finds rooms that are
+  `saved` with `closed_at` 60 days back (index of 0010), at most a fixed number a run, and calls each; the room
+  itself checks the time, frees row and `unfinished_matches`, and empties its storage, keeping records of earlier
+  ended matches for their 30 days. A room that could not be reached stays for the next day. Both scenarios of SV2.3
+  and "A saved game that expires is deleted with its replay record" (replays). The driver answers `records` and
+  `history` with nothing while no code writes them; 14 must replace that.
+- [ ] **4.1 Leaving in the engine** (large). SV4.1 to SV4.4, Q149.8, Q149.12. One action for one or more seats that leave
+  together, on a running or closed match: waiting choices of theirs at random (`timeOutChoice.ts`), an attack of
+  theirs waiting for an escape called off, pieces off the map, held then complete cards to the discards, the turn
+  passed without the end-of-turn steps if it was theirs. `passTurn` skips them, a new round and its events included
+  when the last seat left. One left: that seat wins; none: no winner, and the match is over. `winnersOf` leaves them
+  out at the end of the game. Domestications stay (ST6.1), exhaustion counters stay. The tribe keeps its values from
+  the moment before for 14's record (HI1.3), never in a view. `TribeView` gets `hasLeft`; away and "left" exclude
+  each other. The game driver and site driver: `left`. The simulator's players also leave and its invariants hold
+  (cards conserved); `npx vitest run --project engine --coverage` for the threshold.
+- [ ] **4.2 Leaving a match on the server** (large). SV4.1, SV4.4, SV4.6, RM5.2, AC3.2. `leave_match` with `code` as a site
+  intent: `room_not_found` for no match of the player's, `not_a_player` once left. Running: the room applies it, D1
+  removes their `unfinished_matches` row, and they stay in the room with the chat. `leave_room` and joining another
+  room then work for them while the match runs (`IS_FREE_TO_JOIN.ts`, `leaveUnlessPlaying.ts`), they show as online
+  (`findOnlinePlayer.ts`), and they no longer count for being away or for a vote. Closing sends them to the lobby
+  without a saved game. Saved: off the list, the size of its waiting room shrinks, which can open or end the start
+  question; the last one left wins, and the room ends with those in it or is deleted when nobody is, its replay kept
+  30 days. Test rooms end when no person is left. A repeated or half-done leaving settles itself. All scenarios of
+  `leaving.yaml` that stay in 13 except those of 4.3; "A player who left the match and its room…" (chat), "The 24
+  hours of the room start again when a rematch ends" (after the match), "A player who left their running match shows
+  as online", "Players in the room of an ended match see the end-of-match screen" (screens). Server tests for the
+  scenarios moved to 14.
+- [ ] **4.3 What else counts as leaving** (large). SV4.5, AC1.14 to AC1.16. Logging out as a guest, deleting an account and
+  the daily cleanup of unused guests leave every match first, running and saved, then do what they do now
+  (`logOut.ts`, `deleteAccounts.ts`, `runDailyCleanup.ts`). In the cleanup, all players of one match who go the same
+  day leave it together, else the last of them would win it; a bounded number a run, within the calls the Free plan
+  allows one run (look it up, CF-03). An account is deleted only when its matches took the leaving; a match must never
+  wait for a deleted account. "A guest user who logs out leaves their match and cannot log back in" and "Deleting an
+  account leaves its running match and the room it is waiting in" (accounts), "A match nobody is left in ends without
+  a winner or a match record", "A registered user who logs out keeps their seat"; server tests for the two moved to 14.
+- [ ] **5.1 The lobby and the waiting room** (large). SV2.1, SV2.2, SV3, UI3.1, D12. The saved games below "Join a room", with
+  who is waiting, "Continue" and "Leave match" with a question first; the offer to leave one when the player has 3;
+  the waiting room of a saved game (who is still missing, no size, no public or private); the notice in the lobby
+  after a match closed, and why. Everything by keyboard at every size.
+- [ ] **5.2 The vote, leaving and who has left** (large). UI2.10, UI2.4, SV1.5, SV4.6, D12. In the game menu: "Close match"
+  and "Leave match", the latter with a question that says it is for good. The vote on the game screen, also seen
+  inside an open window: who called it, how many of those asked said yes, the seconds left, yes and no. The mark of a
+  tribe that has left; the screen of a player who left, with the chat and "Back to lobby"; the end of the match after
+  leaving. What the design lacks goes into `screens.md` (FE-01). `RoomSteps.ts`, `QuestionTimeLeft.tsx`,
+  `EndOfMatch.tsx` (`playersWhoLeft.ts`) and `LeaveEndedRoom.tsx` are there to reuse. Look at one, two and three
+  players left.
+- [ ] **5.3 The browser tests** (large). The exit criterion: close a match by vote, continue it in fresh windows and play on
+  from the same turn and clock. SV1.5 with 3 windows and SV3.2 with the other player's list, as
+  `coverage-exceptions.yaml` promises; leaving a match until the last one wins; everyone gone, on the scaled-clock
+  server if the 5 minutes are scaled there. Leak check of the new messages. `import { test } from "./test"` (FE-14).
+
+### Finish
+
+Weekly usage at start: 65% shown (this week allows twice the usual usage; phase 12's end figure)
+
+#### Helper log
+
+| Job | Minutes | Tokens | Tool calls | Result |
+|---|---|---|---|---|
 
 ## Report
 
