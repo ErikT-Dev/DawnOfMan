@@ -6,7 +6,9 @@ import { attachmentOf } from "./attachmentOf";
 import { awaySeatsOf } from "./awaySeatsOf";
 import { clockScaleOf } from "./clockScaleOf";
 import { firstViewsOf } from "./firstViewsOf";
+import { forgetMatch } from "./forgetMatch";
 import { handleRoomMessage } from "./handleRoomMessage";
+import { isMatchEndKept } from "./isMatchEndKept";
 import { isOpen } from "./isOpen";
 import { makeDueTimeOuts } from "./makeDueTimeOuts";
 import type { MatchStage } from "./MatchStage";
@@ -40,13 +42,14 @@ export class LiveMatch {
   readonly stage = (): MatchStage => matchStageOf(this.memory);
 
   readonly start = async (accounts: ReadonlyArray<AccountId>): Promise<ReadonlyArray<RoomSeat>> => {
-    if (this.memory !== null) {
+    if (this.memory !== null && !this.isReadyForNextMatch()) {
       return this.memory.room.players.map(({ seat, account }) => ({ seat, account }));
     }
     const { sql } = this.ctx.storage;
     const seed = newSeed();
     const { setup, room } = startRoomMatch(accounts, seed, Date.now(), clockScaleOf(this.env));
     this.ctx.storage.transactionSync(() => {
+      forgetMatch(sql);
       sql.exec("DROP TABLE IF EXISTS away_players");
       saveNewMatch(sql, seed, setup, { game: room.state, players: room.players });
     });
@@ -131,6 +134,10 @@ export class LiveMatch {
     const state = this.memory?.room.state;
     const deadline = state === undefined ? null : nextAlarmOf(state, Date.now(), whenOverdue);
     await setAlarmTo(this.ctx.storage, deadline);
+  }
+
+  private isReadyForNextMatch(): boolean {
+    return this.stage() === "over" && isMatchEndKept(this.ctx.storage.sql);
   }
 
   private withCurrentAwaySeats(memory: RoomMemory): RoomMemory {

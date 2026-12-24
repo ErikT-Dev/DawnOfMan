@@ -1,8 +1,14 @@
 import { LEFT_ROOM_CODE } from "../shared/LEFT_ROOM_CODE";
+import type { RematchMessage } from "../shared/RematchMessage";
+import type { ServerMessage } from "../shared/ServerMessage";
 import { START_NOT_ACCEPTED_CODE } from "../shared/START_NOT_ACCEPTED_CODE";
+import { acceptedMessage } from "./acceptedMessage";
 import type { AccountId } from "./AccountId";
+import { accountsIn } from "./accountsIn";
 import { attachmentOf } from "./attachmentOf";
+import { claimRematch } from "./claimRematch";
 import { connectedAccountsOf } from "./connectedAccountsOf";
+import { currentRematchQuestion } from "./currentRematchQuestion";
 import { deleteChat } from "./deleteChat";
 import { deleteExpiredReplays } from "./deleteExpiredReplays";
 import { ENDED_ROOM_LASTS_MS } from "./ENDED_ROOM_LASTS_MS";
@@ -31,6 +37,7 @@ import { setAlarmTo } from "./setAlarmTo";
 import type { SettledRoom } from "./SettledRoom";
 import type { StartMatch } from "./StartMatch";
 import type { StoredRoom } from "./StoredRoom";
+import { takeRematchIntent } from "./takeRematchIntent";
 import { UpdateQueue } from "./UpdateQueue";
 import type { WaitingRoomRemoval } from "./WaitingRoomRemoval";
 
@@ -46,10 +53,6 @@ type FollowerMatch = {
 
 function isFull({ players, size }: StoredRoom): boolean {
   return players.length >= size;
-}
-
-function accountsOf({ players }: StoredRoom): ReadonlyArray<AccountId> {
-  return players.map(({ account }) => account);
 }
 
 function earlierOf(first: number | null, second: number | null): number | null {
@@ -74,9 +77,32 @@ export class RoomRowFollower {
   ) {}
 
   async follow(event: RoomEvent = {}): Promise<void> {
+    await this.update(async () => this.readRow(event));
+  }
+
+  async takeRematch(account: AccountId, message: RematchMessage): Promise<ServerMessage | null> {
+    const replies: ServerMessage[] = [];
+    await this.update(async () => {
+      await this.readRow({});
+      const { id } = this.ctx;
+      const room = id.name === undefined ? null : await findRoom(this.env.DB, { id: id.name });
+      const stores = { db: this.env.DB, sql: this.ctx.storage.sql };
+      const refusal = await takeRematchIntent(stores, room, account, message);
+      if (refusal === null) {
+        await this.readRow({});
+      }
+      const { actionId } = message;
+      replies.push(
+        refusal === null ? acceptedMessage(actionId) : rejectedMessage(actionId, refusal),
+      );
+    });
+    return replies[0] ?? null;
+  }
+
+  private async update(change: () => Promise<void>): Promise<void> {
     await this.updates.afterEarlier(async () => {
       try {
-        await this.readRow(event);
+        await change();
       } catch (error) {
         this.latestRow = null;
         console.error("A room could not follow its row.", error);
@@ -161,7 +187,7 @@ export class RoomRowFollower {
       return CHANGED;
     }
     const connected = connectedAccountsOf(this.ctx.getWebSockets(), closing);
-    const away = accountsOf(room).filter((account) => !connected.includes(account));
+    const away = accountsIn(room).filter((account) => !connected.includes(account));
     const absences = keepAbsences(this.ctx.storage.sql, away, now);
     const removal = nextRemovalOf(room, absences);
     if (removal === null || removal.at > now) {
@@ -172,24 +198,33 @@ export class RoomRowFollower {
       ? CHANGED
       : {
           kind: "changed",
-          unanswering: accountsOf(room).filter((account) => !room.accepted.includes(account)),
+          unanswering: accountsIn(room).filter((account) => !room.accepted.includes(account)),
         };
   }
 
   private async stepAfterStart(room: StoredRoom, now: number): Promise<RoomStep> {
     if (room.state === "ended") {
-      const closesAt = (room.endedAt ?? 0) + ENDED_ROOM_LASTS_MS;
-      if (closesAt > now) {
-        return { kind: "settled", nextChangeAt: closesAt };
-      }
-      await freeClosedRoom(this.env, room.id);
-      return CHANGED;
+      return this.stepAfterMatch(room, now);
     }
     await finishStart(this.env, room, this.match.start);
     if (this.match.stage() === "over") {
       const endedAt = keepReplay(this.ctx.storage.sql, room.code, now);
       await noteMatchEnd(this.env, room, endedAt);
     }
+    return CHANGED;
+  }
+
+  private async stepAfterMatch(room: StoredRoom, now: number): Promise<RoomStep> {
+    const rematch = currentRematchQuestion(this.ctx.storage.sql, room, now);
+    if (rematch?.isAcceptedByAll === true) {
+      await claimRematch(this.env.DB, room);
+      return CHANGED;
+    }
+    const closesAt = (room.endedAt ?? 0) + ENDED_ROOM_LASTS_MS;
+    if (closesAt > now) {
+      return { kind: "settled", nextChangeAt: earlierOf(closesAt, rematch?.endsAt ?? null) };
+    }
+    await freeClosedRoom(this.env, room.id);
     return CHANGED;
   }
 
@@ -209,7 +244,7 @@ export class RoomRowFollower {
     if (room === null && this.match.stage() === "running") {
       return;
     }
-    const players = room === null ? [] : accountsOf(room);
+    const players = room === null ? [] : accountsIn(room);
     for (const connection of this.ctx.getWebSockets().filter(isOpen)) {
       const { account } = attachmentOf(connection);
       if (players.includes(account)) {
@@ -227,13 +262,15 @@ export class RoomRowFollower {
   }
 
   private sendRoom(room: StoredRoom, newcomer: WebSocket | undefined): void {
-    const row = JSON.stringify(room);
+    const now = Date.now();
+    const rematch = currentRematchQuestion(this.ctx.storage.sql, room, now);
+    const row = JSON.stringify([room, rematch]);
     const isChanged = row !== this.latestRow;
     this.latestRow = row;
-    const now = Date.now();
     for (const connection of this.ctx.getWebSockets().filter(isOpen)) {
       if (isChanged || connection === newcomer) {
-        sendMessage(connection, roomViewMessage(room, attachmentOf(connection).account, now));
+        const viewer = attachmentOf(connection).account;
+        sendMessage(connection, roomViewMessage(room, viewer, now, rematch));
       }
     }
   }

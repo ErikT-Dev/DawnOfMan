@@ -29,6 +29,7 @@ export function siteViewOf(username: string, room: RoomOfNames | null): SiteView
             isPublic: false,
             state: "waiting",
             startQuestionEndsAt: null,
+            rematchQuestionEndsAt: null,
             serverTime: 0,
             matchPlayers: isInMatch(rest)
               ? players.map((name) => ({ username: name, icon: ICON }))

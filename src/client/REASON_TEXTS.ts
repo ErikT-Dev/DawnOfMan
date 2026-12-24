@@ -38,6 +38,8 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   not_room_owner: "Only the owner of the room can do that.",
   room_too_small: "More players than that are in the room.",
   no_question_open: "There is no question to answer.",
+  rematch_not_possible:
+    "A rematch needs an ended match, at least 2 players in the room and no rematch already asked.",
   not_in_room: "You are not in that room.",
   not_your_turn: "It is not your turn.",
   cannot_pay: "Your tribe does not hold enough to pay that cost.",

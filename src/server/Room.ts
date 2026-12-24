@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { LOGGED_OUT_CODE } from "../shared/LOGGED_OUT_CODE";
+import type { RematchMessage } from "../shared/RematchMessage";
 import type { SessionToken } from "../shared/SessionToken";
 import { acceptConnection } from "./acceptConnection";
 import type { AccountId } from "./AccountId";
@@ -14,6 +15,7 @@ import { isOpen } from "./isOpen";
 import { LiveMatch } from "./LiveMatch";
 import type { MatchStage } from "./MatchStage";
 import { readSavedSchemaVersion } from "./readSavedSchemaVersion";
+import { rematchMessageIn } from "./rematchMessageIn";
 import { ROOM_CLOSED_CODE } from "./ROOM_CLOSED_CODE";
 import type { RoomEvent } from "./RoomEvent";
 import { RoomRowFollower } from "./RoomRowFollower";
@@ -121,6 +123,11 @@ export class Room extends DurableObject<Env> {
       return;
     }
     const raw = typeof message === "string" ? message : "";
+    const rematch = rematchMessageIn(raw, attachmentOf(connection).token);
+    if (rematch !== null) {
+      await this.answerRematch(connection, rematch);
+      return;
+    }
     const receivedAt = Date.now();
     const stageBefore = this.match.stage();
     const reply = this.match.answer(connection, raw, receivedAt);
@@ -134,6 +141,17 @@ export class Room extends DurableObject<Env> {
     await this.goOn(stageBefore);
     if (reply.type === "view") {
       await this.followRow({ newcomer: connection });
+    }
+  }
+
+  private async answerRematch(connection: WebSocket, message: RematchMessage): Promise<void> {
+    const reply = await this.follower.takeRematch(attachmentOf(connection).account, message);
+    if (reply === null) {
+      return;
+    }
+    sendMessage(connection, reply);
+    if (reply.type === "rejected") {
+      await this.countRejection(connection, Date.now());
     }
   }
 

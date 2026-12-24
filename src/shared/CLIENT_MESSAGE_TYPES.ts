@@ -31,4 +31,6 @@ export const CLIENT_MESSAGE_TYPES = [
   "end_turn",
   "resync",
   "send_chat",
+  "ask_rematch",
+  "answer_rematch",
 ] as const;

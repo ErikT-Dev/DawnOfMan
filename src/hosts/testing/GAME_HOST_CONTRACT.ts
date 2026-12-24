@@ -136,6 +136,20 @@ function sendsEarlyIntentsOnceConnected({ host, connect, sentMessages }: GameHos
   expect(sentMessages()).toEqual([expect.objectContaining({ actionId })]);
 }
 
+function sendsRematchIntentsOnce({ host, connect, sentMessages }: GameHostBench): void {
+  host.sendRematchIntent({ type: "ask_rematch" });
+  connect();
+  const actionId = host.sendRematchIntent({ type: "answer_rematch", answer: "yes" });
+  expect(sentMessages()).toEqual([
+    expect.objectContaining({
+      type: "answer_rematch",
+      answer: "yes",
+      actionId,
+      protocolVersion: PROTOCOL_VERSION,
+    }),
+  ]);
+}
+
 export const GAME_HOST_CONTRACT: ReadonlyArray<GameHostContractCase> = [
   {
     name: "sends each intent with a new action id and the state version of the latest view",
@@ -166,5 +180,9 @@ export const GAME_HOST_CONTRACT: ReadonlyArray<GameHostContractCase> = [
   {
     name: "sends an intent made before the connection opened once it opens",
     check: sendsEarlyIntentsOnceConnected,
+  },
+  {
+    name: "sends what the player says about a rematch at once, and never later",
+    check: sendsRematchIntentsOnce,
   },
 ];

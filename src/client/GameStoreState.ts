@@ -9,4 +9,5 @@ export type GameStoreState = {
   readonly pending: ReadonlyArray<PendingAction>;
   readonly rejection: ShownRejection | null;
   readonly clockOffsetMs: number;
+  readonly matchNumber: number;
 };

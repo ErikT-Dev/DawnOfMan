@@ -124,6 +124,19 @@ describe("RemoteGameHost", () => {
     ]);
   });
 
+  it("sends no unanswered action of an ended match again once a rematch has started", () => {
+    const { host, room } = openHost();
+    const envelope = { type: "view", protocolVersion: PROTOCOL_VERSION, serverTime: 0 } as const;
+    room.open();
+    host.sendIntent(MOVE);
+    room.deliver({ ...envelope, view: { ...sampleView(9), winners: [1] } });
+    room.deliver({ ...envelope, view: sampleView(1) });
+    room.dropConnection();
+    room.runRetries();
+    room.open();
+    expect(room.latest().sent).toEqual([]);
+  });
+
   it("stops for good when the page is outdated or closed", () => {
     const outdated = openHost();
     outdated.room.open();

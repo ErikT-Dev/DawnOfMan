@@ -21,6 +21,10 @@ class ScriptedHost implements GameHost {
     return v.parse(ACTION_ID_SCHEMA, `action-${this.sentCount}`);
   }
 
+  sendRematchIntent(): ActionId {
+    return this.sendIntent();
+  }
+
   requestResync(): void {
     this.sentCount += 0;
   }
@@ -57,6 +61,7 @@ describe("GameStore", () => {
       pending: [],
       rejection: null,
       clockOffsetMs: 0,
+      matchNumber: 1,
     });
     host.tell({ type: "connection", status: "connected" });
     host.tell({ type: "view", view: sampleView(2), serverTime: 0 });
@@ -102,6 +107,21 @@ describe("GameStore", () => {
     expect(store.getState().rejection).toEqual({ reason: "malformed_message", intent: null });
     store.dismissRejection();
     expect(store.getState().rejection).toBeNull();
+  });
+
+  it("starts afresh with the lower state version of a rematch, and only then", () => {
+    const host = new ScriptedHost();
+    const store = new GameStore(host);
+    host.tell({ type: "view", view: sampleView(8), serverTime: 0 });
+    host.tell({ type: "view", view: { ...sampleView(9), winners: [1] }, serverTime: 0 });
+    store.sendIntent(MOVE);
+    expect(store.getState()).toMatchObject({ matchNumber: 1, pending: [{ intent: MOVE }] });
+    host.tell({ type: "view", view: sampleView(1), serverTime: 0 });
+    expect(store.getState()).toMatchObject({
+      matchNumber: 2,
+      pending: [],
+      view: { stateVersion: 1 },
+    });
   });
 
   it("renders a component again with each change", () => {

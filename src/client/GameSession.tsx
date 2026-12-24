@@ -25,5 +25,7 @@ export function GameSession({ store, onReload, ...game }: Props): ReactElement {
   if (state.view === null) {
     return <p className={styles["notice"]}>{connectionNoticeText(state.connection)}</p>;
   }
-  return <GameBoard store={store} view={state.view} state={state} {...game} />;
+  return (
+    <GameBoard key={state.matchNumber} store={store} view={state.view} state={state} {...game} />
+  );
 }

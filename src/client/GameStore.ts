@@ -1,6 +1,8 @@
 import type { GameHost } from "../shared/GameHost";
 import type { GameHostEvent } from "../shared/GameHostEvent";
 import type { GameIntent } from "../shared/GameIntent";
+import { isNewMatch } from "../shared/isNewMatch";
+import type { PlayerView } from "../shared/PlayerView";
 import type { GameStoreState } from "./GameStoreState";
 
 const INITIAL_STATE: GameStoreState = {
@@ -9,7 +11,14 @@ const INITIAL_STATE: GameStoreState = {
   pending: [],
   rejection: null,
   clockOffsetMs: 0,
+  matchNumber: 1,
 };
+
+function beforeView(state: GameStoreState, view: PlayerView): GameStoreState {
+  return isNewMatch(state.view, view)
+    ? { ...state, pending: [], rejection: null, matchNumber: state.matchNumber + 1 }
+    : state;
+}
 
 function withEvent(
   state: GameStoreState,
@@ -18,7 +27,11 @@ function withEvent(
 ): GameStoreState {
   switch (event.type) {
     case "view":
-      return { ...state, view: event.view, clockOffsetMs: event.serverTime - browserTime };
+      return {
+        ...beforeView(state, event.view),
+        view: event.view,
+        clockOffsetMs: event.serverTime - browserTime,
+      };
     case "connection":
       return { ...state, connection: event.status };
     case "accepted":

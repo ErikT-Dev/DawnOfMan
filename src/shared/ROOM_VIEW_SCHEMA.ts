@@ -19,5 +19,6 @@ export const ROOM_VIEW_SCHEMA: v.GenericSchema<unknown, RoomView> = v.object({
   players: v.array(ROOM_PLAYER_VIEW_SCHEMA),
   matchPlayers: v.array(v.object({ username: v.string(), icon: PLAYER_ICON_SCHEMA })),
   startQuestionEndsAt: v.nullable(v.number()),
+  rematchQuestionEndsAt: v.nullable(v.number()),
   serverTime: v.number(),
 });

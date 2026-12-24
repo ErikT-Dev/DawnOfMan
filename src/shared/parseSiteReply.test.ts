@@ -20,6 +20,7 @@ const WAITING_VIEW = {
     ],
     matchPlayers: [],
     startQuestionEndsAt: 20_000,
+    rematchQuestionEndsAt: null,
     serverTime: 0,
   },
 };

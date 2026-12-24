@@ -31,6 +31,7 @@ export const REASON_CODES = [
   "not_room_owner",
   "room_too_small",
   "no_question_open",
+  "rematch_not_possible",
   "not_in_room",
   "not_your_turn",
   "cannot_pay",

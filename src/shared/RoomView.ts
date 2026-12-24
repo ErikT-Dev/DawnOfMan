@@ -11,5 +11,6 @@ export type RoomView = {
   readonly players: ReadonlyArray<RoomPlayerView>;
   readonly matchPlayers: ReadonlyArray<PublicRoomPlayerView>;
   readonly startQuestionEndsAt: number | null;
+  readonly rematchQuestionEndsAt: number | null;
   readonly serverTime: number;
 };

@@ -1,14 +1,16 @@
 import type { ActionId } from "../shared/ActionId";
 import type { ActionMessage } from "../shared/ActionMessage";
+import type { ClientMessage } from "../shared/ClientMessage";
 import type { ConnectionStatus } from "../shared/ConnectionStatus";
 import type { GameHost } from "../shared/GameHost";
 import type { GameHostEvent } from "../shared/GameHostEvent";
 import type { GameHostListener } from "../shared/GameHostListener";
 import type { GameIntent } from "../shared/GameIntent";
+import { isNewMatch } from "../shared/isNewMatch";
 import { parseServerMessage } from "../shared/parseServerMessage";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { PlayerView } from "../shared/PlayerView";
-import type { ResyncMessage } from "../shared/ResyncMessage";
+import type { RematchIntent } from "../shared/RematchIntent";
 import { ROOM_SOCKET_PROTOCOL } from "../shared/ROOM_SOCKET_PROTOCOL";
 import type { RoomView } from "../shared/RoomView";
 import type { ServerMessage } from "../shared/ServerMessage";
@@ -75,16 +77,23 @@ export class RemoteGameHost implements GameHost {
     return actionId;
   }
 
+  sendRematchIntent(intent: RematchIntent): ActionId {
+    const actionId = this.options.newActionId();
+    this.sendWhileConnected({
+      ...intent,
+      protocolVersion: PROTOCOL_VERSION,
+      token: this.options.token,
+      actionId,
+    });
+    return actionId;
+  }
+
   requestResync(): void {
-    if (this.status !== "connected") {
-      return;
-    }
-    const message: ResyncMessage = {
+    this.sendWhileConnected({
       type: "resync",
       protocolVersion: PROTOCOL_VERSION,
       token: this.options.token,
-    };
-    this.socket.send(JSON.stringify(message));
+    });
   }
 
   subscribe(listener: GameHostListener): () => void {
@@ -103,6 +112,12 @@ export class RemoteGameHost implements GameHost {
 
   close(): void {
     this.stop("closed");
+  }
+
+  private sendWhileConnected(message: ClientMessage): void {
+    if (this.status === "connected") {
+      this.socket.send(JSON.stringify(message));
+    }
   }
 
   private whenOpened(): void {
@@ -140,6 +155,9 @@ export class RemoteGameHost implements GameHost {
   private handle(message: ServerMessage): void {
     switch (message.type) {
       case "view":
+        if (isNewMatch(this.latestView, message.view)) {
+          this.unanswered.clear();
+        }
         this.latestView = message.view;
         this.latestServerTime = message.serverTime;
         this.emit({ type: "view", view: message.view, serverTime: message.serverTime });

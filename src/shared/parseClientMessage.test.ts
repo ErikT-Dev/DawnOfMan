@@ -240,6 +240,8 @@ describe("parseClientMessage", () => {
       { ...ACTION_ENVELOPE, type: "end_turn" },
       { ...ENVELOPE, type: "resync" },
       { ...ENVELOPE, type: "send_chat", text: "hello" },
+      { ...ENVELOPE, type: "ask_rematch", actionId: "a1" },
+      { ...ENVELOPE, type: "answer_rematch", actionId: "a1", answer: "no" },
     ];
     expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
   });
