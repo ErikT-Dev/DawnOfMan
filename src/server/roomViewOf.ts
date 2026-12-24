@@ -1,6 +1,6 @@
 import type { RoomView } from "../shared/RoomView";
 import type { AccountId } from "./AccountId";
-import type { RematchQuestion } from "./RematchQuestion";
+import type { RoomOwnKnowledge } from "./RoomOwnKnowledge";
 import type { RoomPlace } from "./RoomPlace";
 import { startQuestionEndsAt } from "./startQuestionEndsAt";
 import type { StoredRoom } from "./StoredRoom";
@@ -13,7 +13,7 @@ export function roomViewOf(
   room: StoredRoom,
   viewer: AccountId,
   now: number,
-  rematch: RematchQuestion | null = null,
+  { rematch, chatPlayers }: RoomOwnKnowledge = { rematch: null, chatPlayers: [] },
 ): RoomView {
   const accepted = rematch?.accepted ?? room.accepted;
   return {
@@ -22,6 +22,7 @@ export function roomViewOf(
     isPublic: room.isPublic,
     state: room.state,
     players: room.players.map(({ account, username, icon }, place) => ({
+      chatId: chatPlayers.find((player) => player.account === account)?.id ?? null,
       username,
       icon,
       isYou: account === viewer,

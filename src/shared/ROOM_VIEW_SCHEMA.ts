@@ -4,6 +4,7 @@ import { ROOM_SIZES } from "./ROOM_SIZES";
 import type { RoomView } from "./RoomView";
 
 const ROOM_PLAYER_VIEW_SCHEMA = v.object({
+  chatId: v.nullable(v.number()),
   username: v.string(),
   icon: PLAYER_ICON_SCHEMA,
   isYou: v.boolean(),

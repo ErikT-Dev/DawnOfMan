@@ -13,8 +13,9 @@ import { playMatchStep } from "./playMatchStep.ts";
 import { postAs } from "./postAs.ts";
 import { postRawIntent } from "./postRawIntent.ts";
 import { runAccountStep } from "./runAccountStep.ts";
-import { sendChat } from "./sendChat.ts";
-import { sendRematch } from "./sendRematch.ts";
+import { ROOM_REQUEST_ACTIONS } from "./ROOM_REQUEST_ACTIONS.ts";
+import type { RoomRequestStep } from "./RoomRequestStep.ts";
+import { runRoomRequestStep } from "./runRoomRequestStep.ts";
 import { SITE_TABS } from "./SITE_TABS.ts";
 import type { SiteContext } from "./SiteContext.ts";
 import type { SiteReply } from "./SiteReply.ts";
@@ -24,7 +25,7 @@ import { withStepToken } from "./withStepToken.ts";
 
 type PlayerStep = Exclude<
   SiteStep,
-  AccountStep | { readonly action: "wait" | "send_raw" | "run_daily_cleanup" | "export_replay" }
+  AccountStep | RoomRequestStep | { readonly action: "wait" | "send_raw" | "run_daily_cleanup" | "export_replay" }
 >;
 
 type OpenSiteStep = Extract<PlayerStep, { readonly action: "open_site" }>;
@@ -33,8 +34,12 @@ const FIRST_TAB = 1;
 
 const CLEANUP_RESULT_SCHEMA = v.object({ outcome: v.string() });
 
-function isAccountStep(step: AccountStep | PlayerStep): step is AccountStep {
+function isAccountStep(step: AccountStep | RoomRequestStep | PlayerStep): step is AccountStep {
   return ACCOUNT_STEP_ACTIONS.some((action) => action === step.action);
+}
+
+function isRoomRequestStep(step: RoomRequestStep | PlayerStep): step is RoomRequestStep {
+  return ROOM_REQUEST_ACTIONS.some((action) => action === step.action);
 }
 
 async function openSite(
@@ -98,12 +103,6 @@ async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<st
         context,
         await postAs(context, step.as, "answer_start", { answer: step.answer }),
       );
-    case "send_chat":
-      return sendChat(context, step.as, step.text);
-    case "ask_rematch":
-      return sendRematch(context, step.as, { type: "ask_rematch" });
-    case "answer_rematch":
-      return sendRematch(context, step.as, { type: "answer_rematch", answer: step.answer });
     case "connect":
       return connectAccount(context, step.as, step.tab);
     case "play":
@@ -137,7 +136,12 @@ export async function runSiteStep(context: SiteContext, step: SiteStep): Promise
       await postRawIntent(context.server, completeRawIntent(step.raw, token)),
     );
   }
-  return withStepToken(context, step.as, step.token, async () =>
-    isAccountStep(step) ? runAccountStep(context, step) : runPlayerStep(context, step),
-  );
+  return withStepToken(context, step.as, step.token, async () => {
+    if (isAccountStep(step)) {
+      return runAccountStep(context, step);
+    }
+    return isRoomRequestStep(step)
+      ? runRoomRequestStep(context, step)
+      : runPlayerStep(context, step);
+  });
 }

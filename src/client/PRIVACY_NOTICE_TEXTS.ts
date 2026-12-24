@@ -19,7 +19,7 @@ export const PRIVACY_NOTICE_TEXTS = {
     ],
     [
       "Your matches",
-      "their room chat, their moves, for replays and saved games, and their match records.",
+      "their room chat and the players you muted there, their moves, for replays and saved games, and their match records.",
     ],
   ],
   keptFor: [

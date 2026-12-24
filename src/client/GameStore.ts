@@ -48,6 +48,10 @@ function withEvent(
       };
     }
     case "room":
+    case "chat":
+    case "chat_history":
+    case "chat_sent":
+    case "chat_refused":
     case "login_in_doubt":
       return state;
     default: {

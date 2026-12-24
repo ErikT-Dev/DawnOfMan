@@ -77,6 +77,7 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
   }),
   v.strictObject({ ...AS, action: v.literal("answer_start"), answer: v.picklist(["yes", "no"]) }),
   v.strictObject({ ...AS, action: v.literal("send_chat"), text: v.string() }),
+  v.strictObject({ ...AS, action: v.picklist(["mute", "unmute"]), target: v.string() }),
   v.strictObject({ ...AS, action: v.literal("ask_rematch") }),
   v.strictObject({
     ...AS,

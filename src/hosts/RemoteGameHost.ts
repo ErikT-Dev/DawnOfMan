@@ -1,5 +1,6 @@
 import type { ActionId } from "../shared/ActionId";
 import type { ActionMessage } from "../shared/ActionMessage";
+import type { ChatIntent } from "../shared/ChatIntent";
 import type { ClientMessage } from "../shared/ClientMessage";
 import type { ConnectionStatus } from "../shared/ConnectionStatus";
 import type { GameHost } from "../shared/GameHost";
@@ -20,6 +21,11 @@ import { lastStatusOf } from "./lastStatusOf";
 import type { RemoteGameHostOptions } from "./RemoteGameHostOptions";
 import { ReconnectingSocket } from "./ReconnectingSocket";
 
+type ChatServerMessage = Extract<
+  ServerMessage,
+  { readonly type: "chat" | "chat_history" | "chat_sent" | "chat_refused" }
+>;
+
 function isFromAnotherVersion(message: ServerMessage): boolean {
   return (
     message.protocolVersion !== PROTOCOL_VERSION ||
@@ -32,6 +38,7 @@ export class RemoteGameHost implements GameHost {
   private readonly socket: ReconnectingSocket;
   private readonly listeners = new Set<GameHostListener>();
   private readonly unanswered = new Map<ActionId, string>();
+  private readonly unansweredChat = new Map<ActionId, string>();
   private status: ConnectionStatus = "connecting";
   private latestView: PlayerView | null = null;
   private latestServerTime = 0;
@@ -88,6 +95,19 @@ export class RemoteGameHost implements GameHost {
     return actionId;
   }
 
+  sendChatIntent(intent: ChatIntent): ActionId {
+    const actionId = this.options.newActionId();
+    const message: ClientMessage = {
+      ...intent,
+      protocolVersion: PROTOCOL_VERSION,
+      token: this.options.token,
+      actionId,
+    };
+    this.unansweredChat.set(actionId, JSON.stringify(message));
+    this.sendWhileConnected(message);
+    return actionId;
+  }
+
   requestResync(): void {
     this.sendWhileConnected({
       type: "resync",
@@ -122,7 +142,7 @@ export class RemoteGameHost implements GameHost {
 
   private whenOpened(): void {
     this.setStatus("connected");
-    for (const text of this.unanswered.values()) {
+    for (const text of [...this.unanswered.values(), ...this.unansweredChat.values()]) {
       this.socket.send(text);
     }
   }
@@ -167,23 +187,41 @@ export class RemoteGameHost implements GameHost {
         this.emit({ type: "room", room: message.room });
         return;
       case "accepted":
-        this.unanswered.delete(message.actionId);
+        this.forgetUnanswered(message.actionId);
         this.emit({ type: "accepted", actionId: message.actionId });
         return;
       case "rejected":
         if (message.actionId !== null) {
-          this.unanswered.delete(message.actionId);
+          this.forgetUnanswered(message.actionId);
         }
         this.emit({ type: "rejected", actionId: message.actionId, reason: message.reason });
         if (message.reason === "stale_state") {
           this.requestResync();
         }
         return;
+      case "chat":
+      case "chat_history":
+      case "chat_sent":
+      case "chat_refused":
+        this.handleChat(message);
+        return;
       default: {
         const unhandled: never = message;
         throw new Error(`Unhandled server message ${JSON.stringify(unhandled)}`);
       }
     }
+  }
+
+  private handleChat(message: ChatServerMessage): void {
+    if ("actionId" in message) {
+      this.forgetUnanswered(message.actionId);
+    }
+    this.emit(message);
+  }
+
+  private forgetUnanswered(actionId: ActionId): void {
+    this.unanswered.delete(actionId);
+    this.unansweredChat.delete(actionId);
   }
 
   private stop(status: ConnectionStatus): void {

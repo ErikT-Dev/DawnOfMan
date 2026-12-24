@@ -36,6 +36,7 @@ export function siteViewOf(username: string, room: RoomOfNames | null): SiteView
               : [],
             ...rest,
             players: players.map((name, place) => ({
+              chatId: null,
               username: name,
               icon: ICON,
               isYou: name === username,

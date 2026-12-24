@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { LOGGED_OUT_CODE } from "../shared/LOGGED_OUT_CODE";
+import type { ChatRequest } from "../shared/ChatRequest";
 import type { RematchMessage } from "../shared/RematchMessage";
 import type { SessionToken } from "../shared/SessionToken";
 import { acceptConnection } from "./acceptConnection";
@@ -15,13 +16,14 @@ import { isOpen } from "./isOpen";
 import { LiveMatch } from "./LiveMatch";
 import type { MatchStage } from "./MatchStage";
 import { readSavedSchemaVersion } from "./readSavedSchemaVersion";
-import { rematchMessageIn } from "./rematchMessageIn";
 import { ROOM_CLOSED_CODE } from "./ROOM_CLOSED_CODE";
 import type { RoomEvent } from "./RoomEvent";
 import { RoomRowFollower } from "./RoomRowFollower";
+import { roomRequestIn } from "./roomRequestIn";
 import type { RoomSeat } from "./RoomSeat";
 import { SAVE_SCHEMA_VERSION } from "./SAVE_SCHEMA_VERSION";
 import { sendMessage } from "./sendMessage";
+import { takeChatRequest } from "./takeChatRequest";
 
 const CATCH_UP_PAUSE_MS = 5000;
 
@@ -123,9 +125,9 @@ export class Room extends DurableObject<Env> {
       return;
     }
     const raw = typeof message === "string" ? message : "";
-    const rematch = rematchMessageIn(raw, attachmentOf(connection).token);
-    if (rematch !== null) {
-      await this.answerRematch(connection, rematch);
+    const request = roomRequestIn(raw, attachmentOf(connection).token);
+    if (request !== null) {
+      await this.answerRequest(connection, request);
       return;
     }
     const receivedAt = Date.now();
@@ -144,13 +146,20 @@ export class Room extends DurableObject<Env> {
     }
   }
 
-  private async answerRematch(connection: WebSocket, message: RematchMessage): Promise<void> {
-    const reply = await this.follower.takeRematch(attachmentOf(connection).account, message);
-    if (reply === null) {
-      return;
+  private async answerRequest(
+    connection: WebSocket,
+    request: ChatRequest | RematchMessage,
+  ): Promise<void> {
+    const { account } = attachmentOf(connection);
+    const chat = { sql: this.ctx.storage.sql, connections: this.ctx.getWebSockets() };
+    const replies =
+      request.type === "ask_rematch" || request.type === "answer_rematch"
+        ? await this.follower.takeRematch(account, request)
+        : takeChatRequest(chat, account, request, Date.now());
+    for (const reply of replies) {
+      sendMessage(connection, reply);
     }
-    sendMessage(connection, reply);
-    if (reply.type === "rejected") {
+    if (replies.some((reply) => "reason" in reply)) {
       await this.countRejection(connection, Date.now());
     }
   }

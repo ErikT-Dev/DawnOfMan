@@ -2,7 +2,7 @@ import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it, vi } from "vitest";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
-import { CREATE_CHAT_TABLE } from "./CREATE_CHAT_TABLE";
+import { CREATE_CHAT_TABLES } from "./CREATE_CHAT_TABLES";
 import { alarmOf } from "./testing/alarmOf";
 import { databaseRows } from "./testing/databaseRows";
 import { databaseRowsUsedBy } from "./testing/databaseRowsUsedBy";
@@ -86,7 +86,7 @@ async function endedRoom(first: string, second: string): Promise<EndedRoom> {
 
 async function writeChat(id: string): Promise<void> {
   await runInDurableObject(env.ROOMS.getByName(id), (instance, { storage }) => {
-    storage.sql.exec(CREATE_CHAT_TABLE);
+    storage.sql.exec(CREATE_CHAT_TABLES);
   });
 }
 
@@ -94,7 +94,7 @@ async function hasChat(id: string): Promise<boolean> {
   return runInDurableObject(
     env.ROOMS.getByName(id),
     (instance, { storage }) =>
-      storage.sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'chat_messages'").toArray()
+      storage.sql.exec("SELECT 1 FROM sqlite_master WHERE name LIKE 'chat!_%' ESCAPE '!'").toArray()
         .length > 0,
   );
 }

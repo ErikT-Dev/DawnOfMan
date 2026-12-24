@@ -2,10 +2,12 @@ import { CLIENT_MESSAGE_TYPES } from "../../src/shared/CLIENT_MESSAGE_TYPES.ts";
 
 type ClientMessageType = (typeof CLIENT_MESSAGE_TYPES)[number];
 
-type RoomMessageType = "send_chat" | "ask_rematch" | "answer_rematch";
+type RoomMessageType = "send_chat" | "mute" | "unmute" | "ask_rematch" | "answer_rematch";
 
 const ROOM_MESSAGE_TYPES: ReadonlyArray<ClientMessageType> = [
   "send_chat",
+  "mute",
+  "unmute",
   "ask_rematch",
   "answer_rematch",
 ] satisfies ReadonlyArray<RoomMessageType>;

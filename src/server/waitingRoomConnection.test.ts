@@ -117,7 +117,7 @@ describe("a waiting room's connection", () => {
           ],
         }),
       );
-    expect(first?.received).toHaveLength(3);
+    expect(first?.received).toHaveLength(4);
     const { results } = await env.DB.prepare("SELECT id FROM accounts").all();
     const shown = JSON.stringify(first?.received);
     expect(results.filter((row) => shown.includes(String(row["id"])))).toEqual([]);
@@ -130,14 +130,15 @@ describe("a waiting room's connection", () => {
     const before = await databaseRows();
 
     tab?.send({ type: "resync" });
-    await expect.poll(() => tab?.received.length).toBe(2);
+    await expect.poll(() => tab?.received.length).toBe(4);
     tab?.send({ type: "resync", token: "f".repeat(64) });
     tab?.send({ type: "end_turn", actionId: "early", stateVersion: 0 });
     tab?.send({ type: "send_chat" });
 
-    await expect.poll(() => tab?.received.length).toBe(5);
-    expect(tab?.received.slice(1)).toMatchObject([
+    await expect.poll(() => tab?.received.length).toBe(7);
+    expect(tab?.received.slice(2)).toMatchObject([
       roomView({ state: "waiting" }),
+      { type: "chat_history", messages: [], muted: [] },
       { type: "rejected", reason: "invalid_token" },
       { type: "rejected", reason: "unknown_action", actionId: "early" },
       { type: "rejected", reason: "malformed_message" },
@@ -297,9 +298,11 @@ describe("a start question that runs out", () => {
   it("is opened for a full room that was never asked", async () => {
     const { id, code, tabs } = await openRoom(2, ["Unasked1", "Unasked2"]);
     await env.DB.prepare("UPDATE rooms SET asked_at = NULL WHERE code = ?").bind(code).run();
+    const alarmBefore = await alarmOf(id);
 
     tabs[0]?.send({ type: "resync" });
 
+    await expect.poll(async () => alarmOf(id)).not.toBe(alarmBefore);
     await expect
       .poll(() => tabs[1]?.received.at(-1))
       .toMatchObject(roomView({ startQuestionEndsAt: await alarmOf(id) }));

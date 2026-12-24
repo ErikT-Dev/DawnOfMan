@@ -25,6 +25,10 @@ class ScriptedHost implements GameHost {
     return this.sendIntent();
   }
 
+  sendChatIntent(): ActionId {
+    return this.sendIntent();
+  }
+
   requestResync(): void {
     this.sentCount += 0;
   }

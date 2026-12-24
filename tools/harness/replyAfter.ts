@@ -4,8 +4,11 @@ import type { RoomConnection } from "./RoomConnection.ts";
 function replyAmong(messages: ReadonlyArray<string>): string | null {
   for (const raw of messages) {
     const message = parseServerMessage(raw);
-    if (message.ok && message.value.type !== "view" && message.value.type !== "room_view") {
-      return message.value.type === "rejected" ? message.value.reason : message.value.type;
+    if (message.ok && "reason" in message.value) {
+      return message.value.reason;
+    }
+    if (message.ok && "actionId" in message.value) {
+      return message.value.type;
     }
   }
   return null;

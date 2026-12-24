@@ -9,6 +9,7 @@ export function sampleRoom(state: RoomState): RoomView {
     state,
     players: [
       {
+        chatId: 1,
         username: "Ann",
         icon: { picture: "owl", color: "#ffffff", background: "#1a1a1a" },
         isYou: true,

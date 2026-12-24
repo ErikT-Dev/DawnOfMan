@@ -51,11 +51,7 @@ export function handleRoomMessage(
       accepted: null,
     };
   }
-  if (
-    message.type === "send_chat" ||
-    message.type === "ask_rematch" ||
-    message.type === "answer_rematch"
-  ) {
+  if (!("stateVersion" in message)) {
     return refuse(room, actionId, "unknown_action");
   }
   return handleActionMessage(room, player, message, receivedAt);

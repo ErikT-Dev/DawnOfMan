@@ -41,6 +41,12 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   rematch_not_possible:
     "A rematch needs an ended match, at least 2 players in the room and no rematch already asked.",
   not_in_room: "You are not in that room.",
+  message_empty: "Write a message first.",
+  message_too_long:
+    "That message is too long. A message is at most 200 characters, fewer when many are emoji.",
+  chat_too_fast: "You can send 1 message every 2 seconds.",
+  chat_limit_reached: "You have sent 100 messages in this room and can send no more here.",
+  cannot_mute: "You can mute only another player in this room.",
   not_your_turn: "It is not your turn.",
   cannot_pay: "Your tribe does not hold enough to pay that cost.",
   no_such_unit: "None of your units of the kind that action needs stands there.",

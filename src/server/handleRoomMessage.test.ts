@@ -80,11 +80,16 @@ describe("handleRoomMessage", () => {
     expect(outcome.room).toBe(room);
   });
 
-  it("refuses chat from a player in the room as an unknown action until chat exists", () => {
-    const outcome = send(newRoom(), { type: "send_chat", token: "ann-token", text: "hello" });
+  it("refuses a chat message that reaches the match as an unknown action", () => {
+    const outcome = send(newRoom(), {
+      type: "send_chat",
+      token: "ann-token",
+      text: "hello",
+      actionId: "c1",
+    });
     expect(outcome.reply).toMatchObject({
       type: "rejected",
-      actionId: null,
+      actionId: "c1",
       reason: "unknown_action",
     });
   });

@@ -1,14 +1,14 @@
 import type * as v from "valibot";
 import type { TestHarness } from "wrangler";
-import { CREATE_CHAT_TABLE } from "../../src/server/CREATE_CHAT_TABLE.ts";
+import { CREATE_CHAT_TABLES } from "../../src/server/CREATE_CHAT_TABLES.ts";
 import type { CHAT_SCHEMA } from "./CHAT_SCHEMA.ts";
 import { readRoomRows } from "./readRoomRows.ts";
 import { roomStorageOf } from "./roomStorageOf.ts";
 
 const MS_BETWEEN_MESSAGES = 2000;
 
-const WRITE_CHAT = `INSERT INTO chat_messages (position, account, text, sent_at)
-SELECT key, value ->> 'account', value ->> 'text', ?2 + key * ?3 FROM json_each(?1)`;
+const WRITE_CHAT = `INSERT INTO chat_messages (account, action_id, text, sent_at)
+SELECT value ->> 'account', 'given-' || key, value ->> 'text', ?2 + key * ?3 FROM json_each(?1) ORDER BY key`;
 
 export async function seedChat(
   server: TestHarness,
@@ -27,7 +27,7 @@ export async function seedChat(
     throw new Error(`the chat of ${code} in given is from players who are not in the room`);
   }
   const storage = await roomStorageOf(server, room.id);
-  await storage.exec(CREATE_CHAT_TABLE);
+  await storage.exec(CREATE_CHAT_TABLES);
   await storage.exec(
     WRITE_CHAT,
     JSON.stringify(messages),

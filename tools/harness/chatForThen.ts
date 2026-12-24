@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import type { TestHarness } from "wrangler";
-import { CREATE_CHAT_TABLE } from "../../src/server/CREATE_CHAT_TABLE.ts";
+import { CREATE_CHAT_TABLES } from "../../src/server/CREATE_CHAT_TABLES.ts";
 import type { CHAT_SCHEMA } from "./CHAT_SCHEMA.ts";
 import { queryRows } from "./queryRows.ts";
 import { roomStorageOf } from "./roomStorageOf.ts";
@@ -13,10 +13,10 @@ export async function chatForThen(
   roomId: string,
 ): Promise<v.InferOutput<typeof CHAT_SCHEMA>> {
   const storage = await roomStorageOf(server, roomId);
-  await storage.exec(CREATE_CHAT_TABLE);
+  await storage.exec(CREATE_CHAT_TABLES);
   const messages = v.parse(
     MESSAGES_SCHEMA,
-    await storage.exec("SELECT account, text FROM chat_messages ORDER BY position"),
+    await storage.exec("SELECT account, text FROM chat_messages ORDER BY id"),
   );
   const names = v.parse(NAMES_SCHEMA, await queryRows(server, "SELECT id, username FROM accounts"));
   return messages.map(({ account, text }) => ({
