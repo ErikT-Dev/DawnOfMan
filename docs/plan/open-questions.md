@@ -5504,6 +5504,24 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       - **Not covered:** a room closed because its save is outdated (AR-09) keeps its match for ever, as
         before; its match never ended, and it has no `replays` row.
       - All easy to undo.
+  24. **The rematch (item 3.2).**
+      - **Changing one's mind:** a player who accepted can still decline until the match starts, as with
+        the start question (14). Option: an acceptance is final.
+      - **A player with 3 unfinished matches** can neither ask for a rematch nor accept one; both are
+        refused with `too_many_unfinished_matches` (SV2.2). They can still decline.
+      - **The size of the room** becomes the number of players in the rematch. Option: keep the old size,
+        which would show places nobody can take.
+      - **Anywhere but after a match,** asking is refused with `rematch_not_possible` and answering with
+        `no_question_open`; `HARNESS.md` says so (WF-05).
+      - **When everyone accepted in time but the database is away,** the room tries again each minute, and
+        the match starts then, also after the 20 seconds. Option: drop the rematch.
+      - **A lost connection:** the browser does not send an asking or an answer again when it reconnects,
+        since the question may be another one by then; the room's own message shows where it stands. The
+        browser also drops actions of the old match that were never answered. A repeated yes changes
+        nothing and is accepted again.
+      - **The new match is told by its view:** a match without winners after one with winners is a new
+        one, whatever its state version. Option: a match number in every message.
+      - All easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
   `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
   `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.

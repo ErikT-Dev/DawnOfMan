@@ -160,6 +160,12 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Item 5 (protected, WF-04; WF-05): the site driver in `tools/harness/` exports replay records with the
   site's secret, reads their log for `then`, and lets time pass in deleted rooms that still hold one;
   `HARNESS.md` says what `log` means there. Shows up in the harness report.
+- Q148.24 (WF-05): a player who accepted a rematch can still decline until it starts; one with 3 unfinished
+  matches can neither ask for it nor accept it; the room's size becomes the number of players in the
+  rematch; `HARNESS.md` says when a rematch is refused. Options in Q148. Shows up on the end-of-match
+  screen.
+- Item 3.2 (protected, WF-04): the site driver in `tools/harness/` asks for and answers a rematch over a
+  player's connection. Shows up in the harness report.
 - Q148.9 (WF-05): one chat scenario broke the limit of 1 message every 2 seconds and now waits.
 
 ## Waiting for the owner
@@ -463,13 +469,33 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
     replay record" can use the driver's `export_replay` as it is.
   - Open gap: a room closed because its save is outdated (`closeOutdatedRoom.ts`) keeps its match for ever
     and has no `replays` row (DO-06). A phase that raises `SAVE_SCHEMA_VERSION` should settle it.
-- [ ] **3.2 The rematch** (large). RM4.3, SV2.2 for `too_many_unfinished_matches`. `ask_rematch` and
+- [x] **3.2 The rematch** (large). RM4.3, SV2.2 for `too_many_unfinished_matches`. `ask_rematch` and
   `answer_rematch` over the room's connection; the question, its 20 seconds and who accepted live in
   the room's storage and show in `RoomView`. When all accept, the finished match becomes a replay
   record, the action log is emptied, a new match starts with a new seed and a new draw of seats among
   those in the room, and D1 goes back to `running` with the size of the new match. A browser must not
   take the new match's lower state version for an old view. A server test plays the 24 hours after a
   rematch (Q148.1).
+  Done (2026-12-24). The eight scenarios of RM4.3 for this phase pass, and so does "A player with 3 saved
+  games cannot start a rematch" (13). The full check passed in 3.1 minutes. No browser test was run.
+  `RoomRowFollower.takeRematch` takes both messages, in turn with every other change of the row; the
+  question is the table `rematch_question` in the room, valid only for the players it was asked of. The
+  last yes claims the row (`claimRematch.ts`, as a start does), and `finishStart` makes the match.
+  For later items:
+  - `Room.ts` is at 216 of its 300 lines: the running match moved to `LiveMatch.ts`.
+    `RoomRowFollower.ts` has 286, so put new work beside it.
+  - 4: a message that is not a game action goes past `handleRoomMessage`, as `rematchMessageIn.ts` and
+    `Room.answerRematch` do, which also count its refusals. `ask_rematch` and `answer_rematch` carry an
+    `actionId` and are answered with `accepted` or `rejected`; the driver waits for that
+    (`sendRematch.ts`). The chat stays when a rematch starts.
+  - 6: a bot accepts through `takeRematchIntent.ts`; `NOTE_UNFINISHED_MATCH` already leaves test rooms out.
+  - 7.3: `RoomView.rematchQuestionEndsAt` is set while a rematch is asked, and `hasAccepted` then says who
+    accepted. Only the room's connection knows it; the site's answers have null. Send with
+    `GameHost.sendRematchIntent`; `GameStore` has no method for it yet, and shows a refusal like any
+    other. `GameStoreState.matchNumber` rises with each rematch, and the game screen starts afresh with it.
+    The new match's first view comes a moment before the room's new order of players, so for that moment
+    tribes can carry each other's names; settle it with the screen.
+  - 13: "The 24 hours of the room start again when a rematch ends" needs only `leave_match`.
 - [ ] **4 The chat on the server** (large). RM5.1 to RM5.7, Q148.8. One row per message in the room's
   storage, saved before it is sent (RM5.7; the server test of its coverage exception, with storage
   replaced by a double). `send_chat` gets an id from the browser, so a message sent again after a
