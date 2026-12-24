@@ -1,13 +1,11 @@
-import { expect, type APIRequestContext, type Page, type TestInfo } from "@playwright/test";
+import { expect, type Page, type TestInfo } from "@playwright/test";
 import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
 import { readBudgetLimits } from "../tools/harness/readBudgetLimits.ts";
 import { areFaceUp } from "./areFaceUp";
 import { checkScreen } from "./checkScreen";
 import { expectMatchStarted } from "./expectMatchStarted";
-import { expectNoHiddenGameInformation } from "./expectNoHiddenGameInformation";
-import { expectNothingHidden } from "./expectNothingHidden";
+import { expectNoLeaks } from "./expectNoLeaks";
 import { onlineStatusOf } from "./onlineStatusOf";
-import { readRoomState } from "./readRoomState";
 import { restartRoomOf } from "./restartRoomOf";
 import { scoutAndMove } from "./scoutAndMove";
 import { screenshot } from "./screenshot";
@@ -18,8 +16,6 @@ import { waitingRequestsPerMinute } from "./waitingRequestsPerMinute";
 import { WorkerTraffic } from "./WorkerTraffic";
 
 const FRIEND_JOINS_AFTER_MS = 15_000;
-const PLAYERS_IN_ROOM = 2;
-const SESSION_TOKEN_KEY = "dawn-of-man.session-token";
 
 type Player = {
   readonly page: Page;
@@ -41,12 +37,6 @@ function newUsername(name: string): string {
 
 function playerOn(page: Page, name: string): Player {
   return { page, traffic: new WorkerTraffic(page), username: newUsername(name) };
-}
-
-async function sessionToken(page: Page): Promise<string> {
-  const token = await page.evaluate((key) => localStorage.getItem(key), SESSION_TOKEN_KEY);
-  expect(token).not.toBeNull();
-  return token ?? "";
 }
 
 async function moveBackAndSeeItRejected(page: Page, from: string, at: string): Promise<void> {
@@ -109,17 +99,6 @@ function checkBudgets(start: MatchStart, testInfo: TestInfo): void {
   expect(waiting).toBeLessThanOrEqual(limits["waiting-room-requests-per-minute"] ?? 0);
 }
 
-async function expectNoLeaks(start: MatchStart, request: APIRequestContext): Promise<void> {
-  const players = [start.first, start.second];
-  const { state, seed } = await readRoomState(request, start.code, PLAYERS_IN_ROOM);
-  const tokens = await Promise.all(players.map(async ({ page }) => sessionToken(page)));
-  for (const [index, { traffic }] of players.entries()) {
-    const otherTokens = tokens.filter((token, tokenIndex) => tokenIndex !== index);
-    expectNothingHidden(await traffic.receivedMessages(), otherTokens);
-    expectNoHiddenGameInformation(traffic.roomMessages(), { state, seed, otherTokens });
-  }
-}
-
 test("two players play the first path through refresh and room restart", async ({
   page,
   browser,
@@ -162,5 +141,5 @@ test("two players play the first path through refresh and room restart", async (
   });
   await checkScreen(firstToPlay.page, testInfo, "game");
 
-  await expectNoLeaks(start, request);
+  await expectNoLeaks([ann, bob], start.code, request);
 });

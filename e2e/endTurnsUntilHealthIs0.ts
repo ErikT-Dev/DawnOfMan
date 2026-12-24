@@ -1,28 +1,22 @@
-import { expect, type Locator } from "@playwright/test";
+import { expect } from "@playwright/test";
+import { loseFirstUnit } from "./loseFirstUnit";
 import type { Player } from "./Player";
+import { unitToLoseOn } from "./unitToLoseOn";
 
 const MOST_ROUNDS_UNTIL_HEALTH_IS_0 = 8;
-
-function unitToLoseOn(player: Player): Locator {
-  return player.page.getByRole("heading", { name: "Choose a unit to lose" });
-}
 
 async function endTurnUntilChoiceOrNextTurn(player: Player, next: Player): Promise<boolean> {
   await player.page.getByRole("button", { name: "End turn" }).click();
   const yourTurn = next.page.getByText("Your turn");
   await expect
-    .poll(async () => (await unitToLoseOn(player).isVisible()) || (await yourTurn.isVisible()))
+    .poll(async () => (await unitToLoseOn(player.page).isVisible()) || (await yourTurn.isVisible()))
     .toBe(true);
-  return unitToLoseOn(player).isVisible();
+  return unitToLoseOn(player.page).isVisible();
 }
 
 async function endTurnLosingAUnitIfAsked(player: Player, next: Player): Promise<void> {
   if (await endTurnUntilChoiceOrNextTurn(player, next)) {
-    await player.page
-      .getByRole("list", { name: "Units to lose" })
-      .getByRole("button")
-      .first()
-      .click();
+    await loseFirstUnit(player.page);
     await expect(next.page.getByText("Your turn")).toBeVisible();
   }
 }
@@ -34,5 +28,5 @@ export async function endTurnsUntilHealthIs0(starving: Player, other: Player): P
     }
     await endTurnLosingAUnitIfAsked(other, starving);
   }
-  await expect(unitToLoseOn(starving)).toBeVisible();
+  await expect(unitToLoseOn(starving.page)).toBeVisible();
 }

@@ -1,10 +1,11 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator } from "@playwright/test";
 import type { ChatMessageView } from "../src/shared/ChatMessageView";
 import { acceptMatch } from "./acceptMatch";
 import { checkAccountScreen } from "./checkAccountScreen";
 import { createRoom } from "./createRoom";
 import { hasVerticalScrolling } from "./hasVerticalScrolling";
 import { joinRoom } from "./joinRoom";
+import { messagesIn } from "./messagesIn";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
 import { sendChat } from "./sendChat";
@@ -16,10 +17,6 @@ const TEST_TIME_MS = 90_000;
 const MESSAGE_COUNT = 400;
 const LONGEST_WORD = "m".repeat(200);
 const MIDNIGHT = Date.UTC(2026, 0, 1);
-
-function messagesIn(page: Page): Locator {
-  return page.getByRole("complementary", { name: "Chat messages" }).getByRole("listitem");
-}
 
 function manyMessages(username: string): ReadonlyArray<ChatMessageView> {
   return Array.from({ length: MESSAGE_COUNT }, (unused, index) => ({
