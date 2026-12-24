@@ -4,15 +4,19 @@ import type { AccountId } from "./AccountId";
 import { attachmentOf } from "./attachmentOf";
 import { connectedAccountsOf } from "./connectedAccountsOf";
 import { deleteChat } from "./deleteChat";
+import { deleteExpiredReplays } from "./deleteExpiredReplays";
 import { ENDED_ROOM_LASTS_MS } from "./ENDED_ROOM_LASTS_MS";
 import { findRoom } from "./findRoom";
 import { finishStart } from "./finishStart";
+import { forgetMatch } from "./forgetMatch";
 import { freeClosedRoom } from "./freeClosedRoom";
 import { isOpen } from "./isOpen";
 import { keepAbsences } from "./keepAbsences";
+import { keepReplay } from "./keepReplay";
 import { leaveUnlessPlaying } from "./leaveUnlessPlaying";
 import type { MatchStage } from "./MatchStage";
 import { nextRemovalOf } from "./nextRemovalOf";
+import { nextReplayExpiryOf } from "./nextReplayExpiryOf";
 import { noteMatchEnd } from "./noteMatchEnd";
 import { openStartQuestion } from "./openStartQuestion";
 import { playerInRoom } from "./playerInRoom";
@@ -37,6 +41,7 @@ const CHANGED: RoomStep = { kind: "changed", unanswering: [] };
 type FollowerMatch = {
   readonly stage: () => MatchStage;
   readonly start: StartMatch;
+  readonly forget: () => void;
 };
 
 function isFull({ players, size }: StoredRoom): boolean {
@@ -45,6 +50,10 @@ function isFull({ players, size }: StoredRoom): boolean {
 
 function accountsOf({ players }: StoredRoom): ReadonlyArray<AccountId> {
   return players.map(({ account }) => account);
+}
+
+function earlierOf(first: number | null, second: number | null): number | null {
+  return first === null || second === null ? (first ?? second) : Math.min(first, second);
 }
 
 function publicListingOf(room: StoredRoom | null): string {
@@ -81,6 +90,8 @@ export class RoomRowFollower {
     if (roomId === undefined) {
       return;
     }
+    const { sql } = this.ctx.storage;
+    await deleteExpiredReplays(this.env.DB, sql, roomId, Date.now());
     const settled = await this.settle(roomId, event.closing ?? null);
     this.turnAwayOthers(settled, event.newcomer);
     if (settled.room !== null) {
@@ -90,19 +101,23 @@ export class RoomRowFollower {
     if (stage === "running") {
       return;
     }
-    await setAlarmTo(this.ctx.storage, settled.nextChangeAt);
+    if (settled.room === null) {
+      await this.emptyStorage();
+    }
+    await setAlarmTo(this.ctx.storage, earlierOf(settled.nextChangeAt, nextReplayExpiryOf(sql)));
     if (stage === "none") {
-      await this.finishWaiting(settled.room);
-    } else if (settled.room === null) {
-      deleteChat(this.ctx.storage.sql);
+      await this.tellPublicList(settled.room);
     }
   }
 
-  private async finishWaiting(room: StoredRoom | null): Promise<void> {
-    if (room === null) {
+  private async emptyStorage(): Promise<void> {
+    const { sql } = this.ctx.storage;
+    forgetMatch(sql);
+    this.match.forget();
+    deleteChat(sql);
+    if (nextReplayExpiryOf(sql) === null) {
       await this.ctx.storage.deleteAll();
     }
-    await this.tellPublicList(room);
   }
 
   private async tellPublicList(room: StoredRoom | null): Promise<void> {
@@ -172,7 +187,8 @@ export class RoomRowFollower {
     }
     await finishStart(this.env, room, this.match.start);
     if (this.match.stage() === "over") {
-      await noteMatchEnd(this.env, room, now);
+      const endedAt = keepReplay(this.ctx.storage.sql, room.code, now);
+      await noteMatchEnd(this.env, room, endedAt);
     }
     return CHANGED;
   }

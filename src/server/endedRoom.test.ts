@@ -1,4 +1,4 @@
-import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
+import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it, vi } from "vitest";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
@@ -6,6 +6,7 @@ import { CREATE_CHAT_TABLE } from "./CREATE_CHAT_TABLE";
 import { alarmOf } from "./testing/alarmOf";
 import { databaseRows } from "./testing/databaseRows";
 import { databaseRowsUsedBy } from "./testing/databaseRowsUsedBy";
+import { matchEndedOnWaking } from "./testing/matchEndedOnWaking";
 import { matchInItsLastTurn } from "./testing/matchInItsLastTurn";
 import { playersIn } from "./testing/playersIn";
 import { rejectedReply } from "./testing/rejectedReply";
@@ -139,21 +140,17 @@ describe("the end of a room's match", () => {
 
     expect(await rowOf(match.id)).toMatchObject({ state: "ended" });
     await expect.poll(() => first.received.at(-1)).toMatchObject({ room: { state: "ended" } });
+    const replays = await runInDurableObject(
+      env.ROOMS.getByName(match.id),
+      (instance, { storage }) => storage.sql.exec("SELECT code FROM match_replays").toArray(),
+    );
+    expect(replays).toEqual([{ code: match.code }]);
   });
 
   it("is noted when a room wakes whose match ended before rooms could end", async () => {
-    const { id } = await matchInItsLastTurn("Older1", "Older2");
-    await runInDurableObject(env.ROOMS.getByName(id), async (instance, { storage }) => {
-      storage.sql.exec(
-        "UPDATE saved_match SET state = json_set(state, '$.game.winners', json('[2]'))",
-      );
-      await storage.deleteAlarm();
-    });
-    await evictDurableObject(env.ROOMS.getByName(id));
+    const { id } = await matchEndedOnWaking("Older1", "Older2");
 
-    await env.ROOMS.getByName(id).connectedAccounts();
-
-    await expect.poll(async () => rowOf(id)).toMatchObject({ state: "ended" });
+    expect(await countIn("replays", id)).toBe(1);
   });
 });
 

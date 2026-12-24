@@ -11,6 +11,7 @@ import { closeAfterTooManyRejections } from "./closeAfterTooManyRejections";
 import { closeOutdatedRoom } from "./closeOutdatedRoom";
 import { connectedAccountsOf } from "./connectedAccountsOf";
 import { connectionAttachmentFrom } from "./connectionAttachmentFrom";
+import { exportedReplayOf } from "./exportedReplayOf";
 import { firstViewsOf } from "./firstViewsOf";
 import { handleRoomMessage } from "./handleRoomMessage";
 import { handleWaitingRoomMessage } from "./handleWaitingRoomMessage";
@@ -22,7 +23,6 @@ import { memoryFromStorage } from "./memoryFromStorage";
 import { newSeed } from "./newSeed";
 import { nextAlarmOf } from "./nextAlarmOf";
 import { noticeAwaySeats } from "./noticeAwaySeats";
-import { readMatchReplay } from "./readMatchReplay";
 import { readSavedSchemaVersion } from "./readSavedSchemaVersion";
 import { ROOM_CLOSED_CODE } from "./ROOM_CLOSED_CODE";
 import type { RoomEvent } from "./RoomEvent";
@@ -54,6 +54,9 @@ export class Room extends DurableObject<Env> {
     this.follower = new RoomRowFollower(ctx, env, {
       stage: () => this.stage(),
       start: async (accounts) => this.startMatch(accounts),
+      forget: () => {
+        this.memory = null;
+      },
     });
     const savedVersion = readSavedSchemaVersion(ctx.storage.sql);
     this.memory =
@@ -89,8 +92,7 @@ export class Room extends DurableObject<Env> {
   }
 
   replay(): string | null {
-    const replay = readMatchReplay(this.ctx.storage.sql);
-    return replay === null ? null : JSON.stringify(replay);
+    return exportedReplayOf(this.ctx.storage.sql);
   }
 
   restart(): void {
