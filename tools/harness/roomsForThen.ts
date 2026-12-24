@@ -4,6 +4,7 @@ import { chatForThen } from "./chatForThen.ts";
 import { inExpectedOrder } from "./inExpectedOrder.ts";
 import { matchValueForThen } from "./matchValueForThen.ts";
 import { playersInMatchOf } from "./playersInMatchOf.ts";
+import { matchWentOnAt } from "./matchWentOnAt.ts";
 import { readRoomRows } from "./readRoomRows.ts";
 import { readSavedMatch } from "./readSavedMatch.ts";
 import type { ROOM_ROW_SCHEMA } from "./ROOM_ROW_SCHEMA.ts";
@@ -60,7 +61,7 @@ async function matchForThen(
   const { away, clock, ...stateFields } = expected;
   const { game } = await readSavedMatch(server, room.id);
   const now = Date.now();
-  const realMs = now - startedAt;
+  const realMs = now - ((await matchWentOnAt(server, room.id)) ?? startedAt);
   const shown = Object.fromEntries(
     Object.entries(stateFields).map(([field, value]) => [
       field,
