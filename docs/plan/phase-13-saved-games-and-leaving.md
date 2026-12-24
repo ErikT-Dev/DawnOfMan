@@ -107,6 +107,12 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   saved game has no owner and shows as private. Option: the chat starts when they rejoin. Shows up in the waiting room.
 - Q149.17 (SV2.1): the saved games list starts with the match closed last, shows saved test matches too, and gives names
   and icons as they were when the players joined. Option: names as they are now. Shows up in the lobby (5.1).
+- Q149.18 (SV2.3): one daily run deletes at most 100 expired saved games, the oldest first. Option: no limit. Shows up nowhere
+  by itself.
+- Protected (WF-04), the harness's site driver in `tools/harness/` (2.2): it answers match records and match histories with
+  "none", since phase 14 builds them, and fails as soon as the database has a table for them. Needed for the scenarios of
+  SV2.3; until 14 their "no match record" proves nothing by itself. It also accepts the time of day in given when it is the
+  usual noon, and a given saved game counts as closed at the moment the scenario begins; no check is weaker.
 - Protected (WF-04), the harness's site driver in `tools/harness/` (2.1): the saved games of a logged-in player are checked
   in what the site sends that player instead of in the database, and given may hold an ended room beside 3 saved games,
   which the limit otherwise keeps the driver from making. Needed for the scenarios of SV2.1 and SV2.2; no check is weaker.
@@ -294,12 +300,20 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
     continuing and `freeClosedRoom` (2.2) do it as well. 4.2: call it for all of `match_players` when a player leaves a
     saved game; `hasLeft` is right once their `unfinished_matches` row is gone. 5.1: `SiteStore` keeps
     `view.savedGames` current; no screen shows it yet.
-- [ ] **2.2 Deleting expired saved games** (small). SV2.3, RM6.2, DO-06. `runDailyCleanup.ts` finds rooms that are
+- [x] **2.2 Deleting expired saved games** (small). SV2.3, RM6.2, DO-06. `runDailyCleanup.ts` finds rooms that are
   `saved` with `closed_at` 60 days back (index of 0010), at most a fixed number a run, and calls each; the room
   itself checks the time, frees row and `unfinished_matches`, and empties its storage, keeping records of earlier
   ended matches for their 30 days. A room that could not be reached stays for the next day. Both scenarios of SV2.3
   and "A saved game that expires is deleted with its replay record" (replays). The driver answers `records` and
   `history` with nothing while no code writes them; 14 must replace that.
+  - Done (2026-12-24, Q149.18). Differs: the search is in `deleteExpiredSavedGames.ts`, called by the daily run in `worker.ts`
+    right after `runDailyCleanup`, since it needs the rooms and not only the database. The room deletes its row only while
+    it is still `saved` and 60 days old, in one database transaction, so a player continuing at that moment keeps the game.
+    No rule text changed.
+  - For later items: 4.3 shares the 1,000 calls of a daily run with up to 100 saved games and 200 waiting rooms; a game that
+    loses its last player in 4.3 is gone before the search. 14: replace `noMatchRecordsYet.ts` and `historyForThen.ts` in
+    `tools/harness/`; they fail once a table is named after records or history.
+    The site driver takes `now` in given only at its default (noon); the scenarios of 14 just before midnight need more.
 - [ ] **4.1 Leaving in the engine** (large). SV4.1 to SV4.4, Q149.8, Q149.12. One action for one or more seats that leave
   together, on a running or closed match: waiting choices of theirs at random (`timeOutChoice.ts`), an attack of
   theirs waiting for an escape called off, pieces off the map, held then complete cards to the discards, the turn

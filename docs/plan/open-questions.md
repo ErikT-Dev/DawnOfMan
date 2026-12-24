@@ -5734,6 +5734,11 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       joined the room, as in the room itself, and only the player's own victory points are sent (MP-02). The server sends
       a player's own open tabs the whole list when a tab connects and at each change. Option: names as they are now, which
       reads more of the database at each visit. Easy to undo.
+  18. **Settled while deleting expired saved games was built (2.2).** One daily run deletes at most 100 saved games, those
+      closed longest ago first; more wait for the next day. Each costs one call to its room, and the Free plan allows
+      a run 1,000 calls to Cloudflare's own services
+      (https://developers.cloudflare.com/workers/platform/limits/, read 2026-12-24), which the run shares with up to
+      200 waiting rooms. Option: no limit. Easy to undo.
 - **Not in the spec yet:** the sentences for `saving.md` (SV1.3, SV1.7, SV2.3, SV3.1, SV3.5, SV4.3, SV4.6). They change
   the rulebook page (Q8), which guests can open, and publishing it needs the owner's go-ahead; the exact words are
   under Waiting for the owner in the phase file. They go in before the items that need them are built.
