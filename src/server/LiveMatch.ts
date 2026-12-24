@@ -1,0 +1,156 @@
+import { sharedViewOf } from "../rules/sharedViewOf";
+import type { SessionToken } from "../shared/SessionToken";
+import type { ServerMessage } from "../shared/ServerMessage";
+import type { AccountId } from "./AccountId";
+import { attachmentOf } from "./attachmentOf";
+import { awaySeatsOf } from "./awaySeatsOf";
+import { clockScaleOf } from "./clockScaleOf";
+import { firstViewsOf } from "./firstViewsOf";
+import { handleRoomMessage } from "./handleRoomMessage";
+import { isOpen } from "./isOpen";
+import { makeDueTimeOuts } from "./makeDueTimeOuts";
+import type { MatchStage } from "./MatchStage";
+import { matchStageOf } from "./matchStageOf";
+import { memoryFromStorage } from "./memoryFromStorage";
+import { newSeed } from "./newSeed";
+import { nextAlarmOf } from "./nextAlarmOf";
+import { noticeAwaySeats } from "./noticeAwaySeats";
+import type { RoomMemory } from "./RoomMemory";
+import type { RoomMessageOutcome } from "./RoomMessageOutcome";
+import type { RoomSeat } from "./RoomSeat";
+import { saveAcceptedAction } from "./saveAcceptedAction";
+import { saveNewMatch } from "./saveNewMatch";
+import { sendMessage } from "./sendMessage";
+import { sendViews } from "./sendViews";
+import { setAlarmTo } from "./setAlarmTo";
+import { startRoomMatch } from "./startRoomMatch";
+import { TIME_OUTS_PER_ALARM_RUN } from "./TIME_OUTS_PER_ALARM_RUN";
+import type { ViewDelivery } from "./ViewDelivery";
+import { viewMessageFor } from "./viewMessageFor";
+import { withEarlierResultOf } from "./withEarlierResultOf";
+
+export class LiveMatch {
+  private memory: RoomMemory | null = null;
+
+  constructor(
+    private readonly ctx: DurableObjectState,
+    private readonly env: Env,
+  ) {}
+
+  readonly stage = (): MatchStage => matchStageOf(this.memory);
+
+  readonly start = async (accounts: ReadonlyArray<AccountId>): Promise<ReadonlyArray<RoomSeat>> => {
+    if (this.memory !== null) {
+      return this.memory.room.players.map(({ seat, account }) => ({ seat, account }));
+    }
+    const { sql } = this.ctx.storage;
+    const seed = newSeed();
+    const { setup, room } = startRoomMatch(accounts, seed, Date.now(), clockScaleOf(this.env));
+    this.ctx.storage.transactionSync(() => {
+      sql.exec("DROP TABLE IF EXISTS away_players");
+      saveNewMatch(sql, seed, setup, { game: room.state, players: room.players });
+    });
+    this.memory = this.withCurrentAwaySeats({ room, actionCount: 0 });
+    sendViews(this.ctx, this.memory.room, firstViewsOf(this.memory.room, Date.now()));
+    await this.moveAlarmToNextDeadline();
+    return setup.seats;
+  };
+
+  readonly forget = (): void => {
+    this.memory = null;
+  };
+
+  loadSaved(): void {
+    this.memory = this.withCurrentAwaySeats(memoryFromStorage(this.ctx.storage.sql));
+  }
+
+  players(): ReadonlyArray<AccountId> | null {
+    return this.memory?.room.players.map(({ account }) => account) ?? null;
+  }
+
+  answer(connection: WebSocket, raw: string, receivedAt: number): ServerMessage | null {
+    this.makeEveryDueTimeOut(receivedAt);
+    if (this.memory === null) {
+      return null;
+    }
+    const { account, token } = attachmentOf(connection);
+    const outcome = handleRoomMessage(
+      withEarlierResultOf(this.ctx.storage.sql, this.memory.room, raw, account),
+      raw,
+      (sent: SessionToken) => (sent === token ? account : null),
+      receivedAt,
+    );
+    this.keep(outcome);
+    sendMessage(connection, outcome.reply);
+    sendViews(this.ctx, outcome.room, outcome.views);
+    return outcome.reply;
+  }
+
+  noticeAwaySeats(closing: WebSocket | null): ReadonlyArray<ViewDelivery> {
+    if (this.memory === null) {
+      return [];
+    }
+    const awaySeats = awaySeatsOf(this.memory.room.players, this.ctx.getWebSockets(), closing);
+    const { room, views } = noticeAwaySeats(this.memory.room, awaySeats, Date.now());
+    this.memory = { ...this.memory, room };
+    sendViews(this.ctx, room, views);
+    return views;
+  }
+
+  sendViewsOnConnect(connection: WebSocket): void {
+    const viewer = attachmentOf(connection).account;
+    const player = this.memory?.room.players.find(({ account }) => account === viewer);
+    if (player === undefined || !isOpen(connection)) {
+      return;
+    }
+    if (this.noticeAwaySeats(null).length > 0 || this.memory === null) {
+      return;
+    }
+    const { state, awaySeats } = this.memory.room;
+    sendMessage(
+      connection,
+      viewMessageFor(state, player, Date.now(), sharedViewOf(state, awaySeats)),
+    );
+  }
+
+  makeEveryDueTimeOut(now: number): void {
+    while (this.makeSomeDueTimeOuts(now) === TIME_OUTS_PER_ALARM_RUN);
+  }
+
+  makeSomeDueTimeOuts(now: number): number {
+    const room = this.memory?.room;
+    const timeOuts = room === undefined ? [] : makeDueTimeOuts(room, now, TIME_OUTS_PER_ALARM_RUN);
+    for (const timeOut of timeOuts) {
+      this.keep(timeOut);
+      sendViews(this.ctx, timeOut.room, timeOut.views);
+    }
+    return timeOuts.length;
+  }
+
+  async moveAlarmToNextDeadline(whenOverdue = 0): Promise<void> {
+    const state = this.memory?.room.state;
+    const deadline = state === undefined ? null : nextAlarmOf(state, Date.now(), whenOverdue);
+    await setAlarmTo(this.ctx.storage, deadline);
+  }
+
+  private withCurrentAwaySeats(memory: RoomMemory): RoomMemory {
+    const awaySeats = awaySeatsOf(memory.room.players, this.ctx.getWebSockets());
+    return { ...memory, room: { ...memory.room, awaySeats } };
+  }
+
+  private keep(outcome: RoomMessageOutcome): void {
+    if (this.memory === null) {
+      return;
+    }
+    const { accepted } = outcome;
+    if (accepted === null) {
+      this.memory = { ...this.memory, room: outcome.room };
+      return;
+    }
+    const memory = { room: outcome.room, actionCount: this.memory.actionCount + 1 };
+    this.ctx.storage.transactionSync(() => {
+      saveAcceptedAction(this.ctx.storage.sql, memory, accepted);
+    });
+    this.memory = memory;
+  }
+}
