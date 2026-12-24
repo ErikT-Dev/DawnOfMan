@@ -5708,6 +5708,11 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       the rematch. Easy to undo.
   12. **Players who leave together (SV4.4).** When the daily cleanup deletes several guests of one match, they leave at
       the same moment; one after another, the last would win a match nobody is in. Easy to undo.
+  13. **Settled while closing was built (1.1).** Unfinished matches get no index by room: it would write 4 more rows when
+      a match of 4 starts, against a budget of 10. Everyone who played is in `match_players`, so their rows are found
+      through it. The 5 minutes away run with the match's clock scale, as every match clock does (1 on the live site),
+      so a browser test can wait for them. A match someone comes back to after its 5 minutes, before its late alarm,
+      is closed all the same. Option: the index; unscaled 5 minutes. Easy to undo.
 - **Not in the spec yet:** the sentences for `saving.md` (SV1.3, SV1.7, SV2.3, SV3.1, SV3.5, SV4.3, SV4.6). They change
   the rulebook page (Q8), which guests can open, and publishing it needs the owner's go-ahead; the exact words are
   under Waiting for the owner in the phase file. They go in before the items that need them are built.

@@ -97,6 +97,11 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   when no person is left. Option: delete a test match instead of closing it.
 - Q149.10: a room closed because its save is outdated keeps only its replay records, until their 30 days are
   over. Rooms closed that way before this phase keep their small remains. Option: search for them by hand.
+- Q149.13: no index of unfinished matches by room, which would break the budget for a match start, and the 5 minutes
+  away follow the match's clock scale (1 on the live site). Option: the index. Shows up nowhere by itself.
+- Protected (WF-04), the harness's site driver in `tools/harness/` (1.1): `wait` also moves the clocks of a running
+  match and connects its players again, a saved game in given is a real closed match, and `saved_games` and the
+  players of a saved game are checked. Needed to run the scenarios of closing; no check is weaker.
 
 ## Waiting for the owner
 
@@ -158,7 +163,7 @@ For every builder: read Q149 (`open-questions.md`) first; it settles this phase'
 Order: 1.1, 6, 3.1, 1.2, 3.2, 2.1, 2.2, 4.1, 4.2, 4.3, 5.1, 5.2, 5.3. 6 and 3.1 are small and may go to one
 helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 needs 2.1; 5.2 needs 1.2 and 4.2.
 
-- [ ] **1.1 Closing a match, first after 5 minutes away** (large). SV1.6, SV1.7, TL4.2, Q149.3, Q149.4. The engine
+- [x] **1.1 Closing a match, first after 5 minutes away** (large). SV1.6, SV1.7, TL4.2, Q149.3, Q149.4. The engine
   action that closes: the clocks stop with the time used so far, of a turn and of a choice (the state keeps the
   choice's used time; today only `choiceClockStartedAt`), and nothing else changes. The room notes in its own
   storage, in a column ending in `_at`, when the last person still in the match went away (one write; bots do not
@@ -174,6 +179,17 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
   the room, as `giveMatch.ts` does); a given `saved` room needs a real closed match in its Durable Object
   (`seedSavedRoom.ts` writes only the row); `accounts.saved_games` in then counts closed matches only; the players
   of a `saved` room in then are those still in the match. Until 3.2 nobody can continue a saved game.
+  - Done (2026-12-24). Differs: no index by room (Q149.13); `FORGET_UNFINISHED_MATCH` finds the rows through
+    `match_players` instead, so it works for a saved room too. The close code is `MATCH_CLOSED_CODE` 4006.
+    `PROTOCOL_VERSION` is still 12: no message changed; 1.2 raises it.
+  - For later items: `makeClosing(room, at)` closes (`LiveMatch.close` is private, for 1.2 to open);
+    `catchUp` makes time-outs and the closing that are due; `EveryoneAway` keeps the 5 minutes, and 3.2 must let it
+    notice the players again when a match continues; `matchStageOf` is `closed` while the state's `closedAt` is set.
+    `apply` throws for every action on a closed match, so 3.1 and 4.1 let theirs through first.
+    `choiceClockUsedMs` is written at closing but not read: 3.1 must use it in `choiceDeadlineOf`, `clockViewOf`
+    and the bank, and set it to 0 for a new choice. For a saved room the follower does not send the room or note
+    chat players, so everyone stays "here" in the chat. In `StoredRoom` the state can be `saved`; `isOpenRoom`
+    narrows it. A given saved room with fewer players than its size cannot start yet (4.1).
 - [ ] **6 Emptying outdated rooms** (small). AR-09, DO-06, RM6.2, Q149.10. `closeOutdatedRoom.ts` frees the players and
   the row as now, then deletes the match, its log and the chat, keeps `match_replays`, and sets the alarm to
   `nextReplayExpiryOf`; the alarm deletes expired records with their `replays` rows and empties the storage with
