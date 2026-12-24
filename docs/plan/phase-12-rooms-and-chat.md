@@ -906,6 +906,7 @@ needed; remove it when that file next changes.
 | Fixer R1 to R4, R12 | 12 | 210,746 | 37 | done |
 | Releaser | 31 | 128,192 | 37 | partial: F4, F5 |
 | Fixer F4, F5 | 72 | 255,872 | 63 | done |
+| Releaser, second run | 10 | 81,103 | 14 | done |
 
 ## Report
 
