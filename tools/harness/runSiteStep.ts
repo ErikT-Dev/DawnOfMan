@@ -4,6 +4,7 @@ import { accountNamed } from "./accountNamed.ts";
 import type { AccountStep } from "./AccountStep.ts";
 import { completeRawIntent } from "./completeRawIntent.ts";
 import { connectAccount } from "./connectAccount.ts";
+import { createTestRoom } from "./createTestRoom.ts";
 import { describeSiteReply } from "./describeSiteReply.ts";
 import { disconnectAccount } from "./disconnectAccount.ts";
 import { exportRoomReplay } from "./exportRoomReplay.ts";
@@ -83,6 +84,14 @@ async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<st
           ...humanCheckField(step.human_check),
         }),
       );
+    case "create_test_room": {
+      const reply = await createTestRoom(context, {
+        name: step.as,
+        size: step.size,
+        hasSecret: step.secret,
+      });
+      return reply === null ? "address_not_found" : enterRoom(context, step.as, reply);
+    }
     case "join_room":
       return enterRoom(
         context,

@@ -20,6 +20,7 @@ export const SITE_DRIVER: ScenarioDriver = {
     "reset_password",
     "log_in",
     "create_room",
+    "create_test_room",
     "join_room",
     "leave_room",
     "set_room_size",
