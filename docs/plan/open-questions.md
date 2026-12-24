@@ -5458,6 +5458,21 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       threads instead of processes. Every file still has its own isolated environment, and no count,
       test or budget changed. Options: the tests beside the harness too (tried; client tests ran out of
       time), or a higher `check-time` budget (WF-06). Easy to undo.
+  21. **One tab and refused messages (item 2).**
+      - **The newest connection wins,** whichever browser or login it comes from: it closes the player's
+        older one with code 4004. This replaces "several windows" in 16 and Q128.2.
+      - **The old tab does not reconnect.** It shows that the room was opened somewhere else, with "Take
+        it back", which moves the room there. Every page of the site opens the room, an account page
+        too. A tab that was offline when the room moved does not know it and takes the room back when
+        it reconnects; the other tab then shows the notice. Option: a number per tab, so that only the
+        player can move the room.
+      - **A login that ends in another tab** (Q147) shows the lobby at once in the tab that has the room.
+        A tab whose room moved away finds out when the player presses its button.
+      - **RM8.6:** the 30th refusal is still answered, then the connection closes with code 4005. The
+        page shows why, with "Connect again", and sends none of its unanswered moves again. Option:
+        reconnect by itself, which could repeat the same messages in a loop. In a waiting room the
+        player's 10 seconds away run meanwhile (RM1.11).
+      - All easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
   `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
   `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.

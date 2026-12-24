@@ -142,6 +142,12 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   matches while the scenarios run (`runSimulation.ts` is now `playSimulation.ts` and
   `measureSimulation.ts`). Nothing is checked less. Option: leave the check at its 5-minute limit. Shows
   up as a check of about 3.6 minutes instead of 5.
+- Q148.21: the tab opened last gets the room, also from another browser. The old tab says so and offers
+  "Take it back"; after 30 refused messages the page offers "Connect again" instead of reconnecting by
+  itself. Options in Q148. Shows up when a player opens the site in a second tab.
+- Item 2 (protected, WF-04): the site driver in `tools/harness/` writes a given running match into its
+  room, plays game steps over a player's connection in tab 1 or 2, and reads the match back for `then`.
+  Shows up in the harness report.
 - Q148.9 (WF-05): one chat scenario broke the limit of 1 message every 2 seconds and now waits.
 
 ## Waiting for the owner
@@ -356,7 +362,7 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
     there too, they are a finding.
   - `testing/databaseRowsUsedBy.ts` counts the D1 rows a server test reads and writes (it replaces
     `rowsWrittenBy.ts`).
-- [ ] **2 One tab, refused messages, and given matches** (large). RM3.1, RM3.2, RM8.6, Q148.7. A new
+- [x] **2 One tab, refused messages, and given matches** (large). RM3.1, RM3.2, RM8.6, Q148.7. A new
   connection of an account closes its older ones with a code; the old tab stops reconnecting, says the
   room was opened somewhere else and offers to take it back. RM3.1 replaces Q128.2: the test "sends no
   new view when a second window of a connected player opens or closes" (`RoomAway.test.ts`) changes to
@@ -368,6 +374,24 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
   and `match` in a given running room (`hexes`, `tribes`, `seed`) with seats in the order of `players`
   (Q22): write the state of `createStateFromGiven` into the room's storage, then `Room.restart()`
   before anyone connects (a forced eviction took 10 seconds, Q39.5).
+  Done (2026-12-24). All five scenarios of `connections.yaml` pass; the full check took 3.72 minutes. The close codes are 4004 (opened
+  somewhere else) and 4005 (30 refused messages); both show `PausedRoom.tsx` with a button, on every
+  state of the room (Q148.21). Two older tests expected two open connections of one player and now
+  follow RM3.1: `logOut.test.ts` and the two tests of a login's end in `e2e/accountSettings.spec.ts`.
+  For later items:
+  - `SiteStoreState.roomPause` holds why the room is paused. While it is set, the page has no connection
+    to the room. 7.3 gives `PausedRoom.tsx` its final texts and look.
+  - A message the room refuses must be answered in `Room.ts` where `countRejection` sees it, or it does
+    not count toward RM8.6: the chat (4) and the rematch (3.2) too.
+  - Driver: a given match takes `seed`, `round`, `turn`, `hexes` and `tribes`; add a field to
+    `unhandledSiteGivenValues.ts` once `GIVEN_MATCH_SCHEMA` reads it. `then.rooms.match` reads
+    everything the game driver reads of a match (`matchValueForThen.ts`). A given match has no real
+    history, so its replay does not lead to its state (5).
+  - `wait` does not move the clock of a running match: its times are inside the saved state, not in
+    `..._at` columns. A scenario in which a turn's time runs out on the site needs that first.
+  - Driver: `connect` in a tab that is already connected does nothing, so the scenario of the 30 messages
+    does not prove by itself that the connection closed; `roomRejections.test.ts` does.
+  - Browser tests: a second tab of the same browser takes the room from the first (7.4).
 - [ ] **3.1 After the match** (large). RM4.1, RM4.2, RM2.2, UI3.1's `end_of_match` screen in the driver.
   `RoomState` gets `ended`. When a match has winners, the room writes `ended` and `ended_at` to D1, takes
   its players off `unfinished_matches`, writes the `replays` row and refreshes the players online; if
