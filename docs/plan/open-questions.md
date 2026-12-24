@@ -5739,6 +5739,18 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       a run 1,000 calls to Cloudflare's own services
       (https://developers.cloudflare.com/workers/platform/limits/, read 2026-12-24), which the run shares with up to
       200 waiting rooms. Option: no limit. Easy to undo.
+  19. **Settled while leaving was built in the engine (4.1).** SV4.2 names the pieces and cards that go. Everything else a
+      tribe could use goes with them: its Food, resources, Action, Influence and Strength drop to 0 and, without complete
+      cards, its age too, so it no longer counts when another tribe is compared as the strongest (TB4.3). Its scored
+      victory points, upgrades, traditions, domestications, Health and time bank stay. The match keeps what it had the
+      moment before for the match record (HI1.3), before a choice made for it at random. An attack that is called off
+      stops only there: a unit the attacked tribe must lose because its Health reached 0 is still lost (TB3.3). When
+      another player still has a choice to make as the turn of the leaver ends, the next turn begins, its clock stands
+      still until the choice is made, and a summer Idea that meets a full pool is asked about after it; if the match ends
+      at that moment, the choice falls away. In a closed match the turn passes too, and the next player gets the free
+      time of TL4.3 and then that of their own turn. Option: the tribe keeps its Food, resources, Strength and age, and
+      still counts as a rival. Easy to undo. `saving.md` is unchanged; a sentence for SV4.2 that would say it: "Its Food,
+      resources, Action, Influence and Strength drop to 0."
 - **Not in the spec yet:** the sentences for `saving.md` (SV1.3, SV1.7, SV2.3, SV3.1, SV3.5, SV4.3, SV4.6). They change
   the rulebook page (Q8), which guests can open, and publishing it needs the owner's go-ahead; the exact words are
   under Waiting for the owner in the phase file. They go in before the items that need them are built.

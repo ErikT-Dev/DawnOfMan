@@ -109,6 +109,18 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   and icons as they were when the players joined. Option: names as they are now. Shows up in the lobby (5.1).
 - Q149.18 (SV2.3): one daily run deletes at most 100 expired saved games, the oldest first. Option: no limit. Shows up nowhere
   by itself.
+- Q149.19 (SV4.2, SV4.3, TB4.3): with its pieces and cards, a tribe that leaves loses its Food, resources, Action,
+  Influence, Strength and age, and no longer counts as a rival for the strongest tribe; its victory points stay. A unit the
+  attacked tribe must lose is still lost when the attack is called off. Option: it keeps them. Shows up in the tribes
+  panel (5.2). The rule text is unchanged; a sentence for SV4.2 is proposed in Q149.19.
+- Invariant (WF-05) `game-ends-with-the-age-6-deck` (4.1): a match also ends when fewer than 2 players are still in it
+  (SV4.4). Option: none, SV4.4 asks for it.
+- Protected (WF-04), the simulator in `tools/simulator/` (4.1): players leave at random in the random matches, the end of a
+  match by leaving is checked, the turn must belong to a player who has not left, and a phase-end run fails when
+  nobody left. Needed for the invariants to cover leaving; no check is weaker.
+- Protected (WF-04), the harness's site driver in `tools/harness/` (4.1): `left` in given makes the player leave the given
+  match through the engine, and `left` in then shows the real value, where it was always "no". Needed for "A player who
+  left the match is not waited for when it is continued"; no check is weaker.
 - Protected (WF-04), the harness's site driver in `tools/harness/` (2.2): it answers match records and match histories with
   "none", since phase 14 builds them, and fails as soon as the database has a table for them. Needed for the scenarios of
   SV2.3; until 14 their "no match record" proves nothing by itself. It also accepts the time of day in given when it is the
@@ -314,7 +326,7 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
     loses its last player in 4.3 is gone before the search. 14: replace `noMatchRecordsYet.ts` and `historyForThen.ts` in
     `tools/harness/`; they fail once a table is named after records or history.
     The site driver takes `now` in given only at its default (noon); the scenarios of 14 just before midnight need more.
-- [ ] **4.1 Leaving in the engine** (large). SV4.1 to SV4.4, Q149.8, Q149.12. One action for one or more seats that leave
+- [x] **4.1 Leaving in the engine** (large). SV4.1 to SV4.4, Q149.8, Q149.12. One action for one or more seats that leave
   together, on a running or closed match: waiting choices of theirs at random (`timeOutChoice.ts`), an attack of
   theirs waiting for an escape called off, pieces off the map, held then complete cards to the discards, the turn
   passed without the end-of-turn steps if it was theirs. `passTurn` skips them, a new round and its events included
@@ -323,6 +335,19 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
   the moment before for 14's record (HI1.3), never in a view. `TribeView` gets `hasLeft`; away and "left" exclude
   each other. The game driver and site driver: `left`. The simulator's players also leave and its invariants hold
   (cards conserved); `npx vitest run --project engine --coverage` for the threshold.
+  - Done (2026-12-24, Q149.19). The action is `leave_match` with `seats`; the state's tribe has `departure` (null while
+    it is in the match, and when an older save is read). "A player who left the match is not waited for when it is
+    continued" passes. Differs: a waiting unit loss of a leaver is dropped, since every unit goes; only an escape is
+    drawn at random. The simulator leaves only running matches; closed ones are in `leaveMatch.test.ts`.
+  - For later items: `makeLeaving(room, seats, at)` in `src/server/` makes the action, after `catchUp`; it throws for a
+    seat that has already left (`hasTribeLeft`), so 4.2 checks that first. Its action id names only the seats, as a seat
+    leaves once. 4.2: when a closed match ends by leaving, its `closedAt` is null and `matchStageOf` says `over`;
+    `winners` is `[]` when nobody is left, which 4.2 and 5.2 (`winnersText.ts`) must handle. `awaySeatsOf`,
+    `EveryoneAway` and `connectedOthers` still count those who left. "A player who leaves a running match loses their
+    pieces and cards…" also needs `card_row` in the site driver's `MATCH_FIELDS` (`unhandledSiteGivenValues.ts`).
+    5.2: `TribeView.hasLeft` is sent, never together with `isAway`; no screen shows it yet. 14: the values for the
+    record are in `departure`, with `leftAt` for the order of places; `endPointsOf({ ...tribe, ...departure })` gives
+    the points of SC1.2.
 - [ ] **4.2 Leaving a match on the server** (large). SV4.1, SV4.4, SV4.6, RM5.2, AC3.2. `leave_match` with `code` as a site
   intent: `room_not_found` for no match of the player's, `not_a_player` once left. Running: the room applies it, D1
   removes their `unfinished_matches` row, and they stay in the room with the chat. `leave_room` and joining another
@@ -335,6 +360,7 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
   hours of the room start again when a rematch ends" (after the match), "A player who left their running match shows
   as online", "Players in the room of an ended match see the end-of-match screen" (screens). Server tests for the
   scenarios moved to 14.
+  - `RoomRowFollower.ts` is exactly at its limit of 300 lines: new server work goes beside it.
 - [ ] **4.3 What else counts as leaving** (large). SV4.5, AC1.14 to AC1.16. Logging out as a guest, deleting an account and
   the daily cleanup of unused guests leave every match first, running and saved, then do what they do now
   (`logOut.ts`, `deleteAccounts.ts`, `runDailyCleanup.ts`). In the cleanup, all players of one match who go the same
