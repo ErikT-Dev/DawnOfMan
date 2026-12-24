@@ -1,9 +1,8 @@
 import * as v from "valibot";
+import { ROOM_COLUMNS } from "./ROOM_COLUMNS";
 import { ROOM_ROW_SCHEMA } from "./ROOM_ROW_SCHEMA";
 import type { RoomKey } from "./RoomKey";
 import type { StoredRoom } from "./StoredRoom";
-
-const ROOM_COLUMNS = "id, code, size, public AS isPublic, state, players, accepted";
 
 export async function findRoom(db: D1Database, key: RoomKey): Promise<StoredRoom | null> {
   const statement =

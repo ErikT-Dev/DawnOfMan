@@ -808,6 +808,20 @@ definitions:
         type: array
         items:
           $ref: "#/definitions/room"
+      public_rooms:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+            size:
+              type: integer
+            players:
+              type: array
+              items:
+                type: string
       emails:
         type: array
         items:

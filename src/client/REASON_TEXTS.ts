@@ -24,16 +24,30 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   email_limit_reached:
     "At most 3 emails a day are sent for an account and to an address. Try again after 00:00 UTC.",
   email_not_sent: "The email could not be sent. Try again later.",
-  email_not_confirmed: "No account has confirmed that email address.",
   site_daily_cap: "Daily limit reached, try again after 00:00 UTC.",
   link_expired: "That link has expired or was already used.",
   password_wrong: "That is not the password of this account.",
   room_not_found: "No room has that code.",
   room_full: "That room is full.",
   room_not_waiting: "That room is not waiting for players.",
+  rejoin_wait:
+    "You did not accept the start of a match there. You can join that room again 2 minutes after that.",
   already_busy: "You are already in a room or a match.",
+  too_many_unfinished_matches:
+    "You already have 3 unfinished matches. Finish or leave one of them first.",
+  not_room_owner: "Only the owner of the room can do that.",
+  room_too_small: "More players than that are in the room.",
   no_question_open: "There is no question to answer.",
+  rematch_not_possible:
+    "A rematch needs an ended match, at least 2 players in the room and no rematch already asked.",
+  not_saved: "The server could not save that. Try again.",
   not_in_room: "You are not in that room.",
+  message_empty: "Write a message first.",
+  message_too_long:
+    "That message is too long. A message is at most 200 characters, fewer when many are emoji.",
+  chat_too_fast: "You can send 1 message every 2 seconds.",
+  chat_limit_reached: "You have sent 100 messages in this room and can send no more here.",
+  cannot_mute: "You can mute only another player in this room.",
   not_your_turn: "It is not your turn.",
   cannot_pay: "Your tribe does not hold enough to pay that cost.",
   no_such_unit: "None of your units of the kind that action needs stands there.",

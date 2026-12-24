@@ -14,6 +14,6 @@ export async function siteViewOf(db: D1Database, account: StoredAccount): Promis
     icon: account.icon,
     isRegistered: account.isRegistered,
     email,
-    room: room === null ? null : roomViewOf(room, account.id),
+    room: room === null ? null : roomViewOf(room, account.id, Date.now()),
   };
 }

@@ -1,6 +1,9 @@
+import { answerTestRoomRequest } from "./answerTestRoomRequest";
 import { exportReplay } from "./exportReplay";
 import { notFound } from "./notFound";
 import { playersOnlineStub } from "./playersOnlineStub";
+import { refreshPublicRooms } from "./refreshPublicRooms";
+import { refreshWaitingRooms } from "./refreshWaitingRooms";
 import { restartRoom } from "./restartRoom";
 import { runDailyCleanup } from "./runDailyCleanup";
 import { serveSite } from "./serveSite";
@@ -10,11 +13,12 @@ export { PlayersOnline } from "./PlayersOnline";
 export { Room } from "./Room";
 
 export default {
-  async fetch(request, env): Promise<Response> {
+  async fetch(request, env, context): Promise<Response> {
     return (
       (await exportReplay(request, env)) ??
       (await restartRoom(request, env)) ??
-      (await serveSite(request, env)) ??
+      (await answerTestRoomRequest(request, env)) ??
+      (await serveSite(request, env, context)) ??
       notFound()
     );
   },
@@ -22,5 +26,7 @@ export default {
   async scheduled(controller, env): Promise<void> {
     await runDailyCleanup(env.DB, Date.now());
     await playersOnlineStub(env).refreshEveryone();
+    await refreshWaitingRooms(env);
+    await refreshPublicRooms(env);
   },
 } satisfies ExportedHandler<Env>;

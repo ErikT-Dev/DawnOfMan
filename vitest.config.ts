@@ -20,6 +20,7 @@ export default defineConfig({
       {
         test: {
           name: "engine",
+          pool: "threads",
           environment: "node",
           include: [
             "src/rules/**/*.test.ts",
@@ -54,6 +55,7 @@ export default defineConfig({
         plugins: [react()],
         test: {
           name: "client",
+          pool: "threads",
           environment: "jsdom",
           setupFiles: ["src/client/testing/cleanUpAfterEachTest.ts"],
           include: ["src/client/**/*.test.tsx", "src/hosts/**/*.test.ts"],

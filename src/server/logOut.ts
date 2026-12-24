@@ -1,7 +1,7 @@
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { SiteReply } from "../shared/SiteReply";
 import { closeRoomConnections } from "./closeRoomConnections";
-import { leaveWaitingRoom } from "./leaveWaitingRoom";
+import { leaveUnlessPlaying } from "./leaveUnlessPlaying";
 import { oneAccount } from "./oneAccount";
 import { refreshPlayersOnline } from "./refreshPlayersOnline";
 import type { StoredLogin } from "./StoredLogin";
@@ -21,7 +21,7 @@ export async function logOut(env: Env, login: StoredLogin): Promise<SiteReply> {
       : [
           env.DB.prepare(RETIRE_GUEST).bind(account.id, tokenHash),
           endLogin,
-          ...leaveWaitingRoom(env.DB, oneAccount(account.id)),
+          ...leaveUnlessPlaying(env.DB, oneAccount(account.id)),
         ],
   );
   await closeRoomConnections(env, account, token);

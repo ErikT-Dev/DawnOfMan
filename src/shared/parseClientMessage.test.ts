@@ -235,11 +235,14 @@ describe("parseClientMessage", () => {
     ]);
   });
 
-  it("reads an end of turn, a resync and a chat message", () => {
+  it("reads an end of turn, a resync, the chat and a rematch", () => {
     const messages = [
       { ...ACTION_ENVELOPE, type: "end_turn" },
       { ...ENVELOPE, type: "resync" },
-      { ...ENVELOPE, type: "send_chat", text: "hello" },
+      { ...ENVELOPE, type: "send_chat", actionId: "a1", text: "hello" },
+      { ...ENVELOPE, type: "mute", actionId: "a1", player: 2 },
+      { ...ENVELOPE, type: "ask_rematch", actionId: "a1" },
+      { ...ENVELOPE, type: "answer_rematch", actionId: "a1", answer: "no" },
     ];
     expect(messages.map(parse)).toEqual(messages.map((value) => ({ ok: true, value })));
   });

@@ -1,0 +1,40 @@
+import * as v from "valibot";
+import type { MessageRejection } from "./MessageRejection";
+import { parseTypedMessage } from "./parseTypedMessage";
+import { PLAYER_ICON_SCHEMA } from "./PLAYER_ICON_SCHEMA";
+import { PLAYER_STATUSES } from "./PLAYER_STATUSES";
+import type { Result } from "./Result";
+import { ROOM_SIZES } from "./ROOM_SIZES";
+import type { SiteListMessage } from "./SiteListMessage";
+
+const SITE_LIST_MESSAGE_SCHEMA: v.GenericSchema<unknown, SiteListMessage> = v.variant("type", [
+  v.object({
+    type: v.literal("players_online"),
+    protocolVersion: v.number(),
+    players: v.array(
+      v.object({
+        username: v.string(),
+        icon: PLAYER_ICON_SCHEMA,
+        status: v.picklist(PLAYER_STATUSES),
+      }),
+    ),
+  }),
+  v.object({
+    type: v.literal("public_rooms"),
+    protocolVersion: v.number(),
+    rooms: v.array(
+      v.object({
+        code: v.string(),
+        size: v.picklist(ROOM_SIZES),
+        players: v.array(v.object({ username: v.string(), icon: PLAYER_ICON_SCHEMA })),
+      }),
+    ),
+  }),
+]);
+
+export function parseSiteListMessage(raw: string): Result<SiteListMessage, MessageRejection> {
+  return parseTypedMessage(raw, {
+    types: ["players_online", "public_rooms"],
+    schema: SITE_LIST_MESSAGE_SCHEMA,
+  });
+}

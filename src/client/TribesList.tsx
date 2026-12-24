@@ -4,6 +4,7 @@ import type { PlayerView } from "../shared/PlayerView";
 import type { Seat } from "../shared/Seat";
 import styles from "./GameScreen.module.css";
 import { TribeCard } from "./TribeCard";
+import { tribeStatusOf } from "./tribeStatusOf";
 
 type Props = {
   readonly view: PlayerView;
@@ -27,7 +28,7 @@ export function TribesList(props: Props): ReactElement {
           clock={view.clock}
           clockOffsetMs={clockOffsetMs}
           isOwn={tribe.seat === view.seat}
-          isPlaying={tribe.seat === view.turn}
+          status={tribeStatusOf(view, tribe)}
           isShown={tribe.seat === shownSeat}
           onShowBoard={onShowBoard}
         />

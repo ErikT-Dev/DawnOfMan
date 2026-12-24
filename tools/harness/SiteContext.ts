@@ -8,5 +8,6 @@ export type SiteContext = {
   readonly stepReplies: Array<string | null>;
   readonly lastReplyTo: Map<string, string | null>;
   readonly emails: Array<SentEmail>;
+  readonly exportedLogs: Array<ReadonlyArray<string>>;
   readonly problems: Array<string>;
 };

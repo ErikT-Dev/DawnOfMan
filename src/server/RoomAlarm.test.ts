@@ -236,7 +236,7 @@ describe("Room alarm", () => {
     expect(await alarmOf("alarm-backlog-message")).toBeGreaterThan(Date.now());
   });
 
-  it("deletes its alarm when the match is over", async () => {
+  it("sets no further alarm once the match is over and its room is gone", async () => {
     await env.ROOMS.getByName("alarm-match-over").startMatch(PLAYERS);
     const alarmWhilePlaying = await alarmOf("alarm-match-over");
     await replaceSavedMatch("alarm-match-over", {
@@ -244,6 +244,8 @@ describe("Room alarm", () => {
       isOver: true,
       losesAlarm: false,
     });
+
+    await runDurableObjectAlarm(env.ROOMS.getByName("alarm-match-over"));
 
     expect(alarmWhilePlaying).not.toBeNull();
     expect(await alarmOf("alarm-match-over")).toBeNull();

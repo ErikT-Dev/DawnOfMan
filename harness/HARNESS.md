@@ -172,6 +172,10 @@ points of SC1.2 as they stand, SC1.4).
 | `match` | For a match in it: any fields of `given` that describe a match. | a new match |
 | `chat` | Messages sent: each with `from` and `text`. | none |
 
+The players in a waiting, running or ended room are connected to it, in tab 1. So is a player who
+creates or joins a room in `when`, until a `disconnect` (RM1.11). An `ended` room with fewer
+`players` than its `size` has had a match of that size, whose other players have left the room.
+
 ### `when`
 
 A list of steps, in order. Each step is one message from a player, one wait, or one thing the
@@ -232,7 +236,7 @@ settlements are compared by position, so only the ones written are checked.
 
 | Field | Meaning |
 |---|---|
-| `rejected` | The last step was refused with this reason code, and nothing changed. |
+| `rejected` | The last step was refused with this reason code, and nothing changed but the count of failed logins (AC1.13). |
 | `tribes` | Per seat, fields of a tribe, the computed values included. |
 | `hexes` | Hexes, with the fields of "A hex in `given` and `then`". |
 | `card_row`, `decks`, `deck_in_play`, `cards_taken`, `discards` | As in `given`; `decks` may give only the number of cards left per age as `left`. |
@@ -242,14 +246,15 @@ settlements are compared by position, so only the ones written are checked.
 | `game_over` | Whether the match has ended. |
 | `winners` | The seats that won. |
 | `view` | Per seat, what that player's view holds, with the fields of `then`; a value hidden from them is `hidden` (V, MP-02). |
-| `log` | Entries the match's action log must hold, such as `time_out` (TL3.3). |
+| `log` | Entries the match's action log must hold, such as `time_out` (TL3.3); on the site, the log of the last replay record exported (RM6.1). |
 | `accounts` | Accounts, with the fields of "An account in `given`", and `exists`. |
 | `rooms` | Rooms, with the fields of "A room in `given`", and `exists`. |
+| `public_rooms` | The public rooms the lobby lists, in its order: each with `code`, `size` and `players` (RM1.7). |
 | `emails` | The emails sent: each with `to` and `kind` (`confirm`, `reset`, `in_use`). |
 | `records` | Match records (HI1): each with `room`, `places` (account names in order), `results` and `points`. |
 | `history` | Per account, the rooms of its match history, newest first (HI2). |
 | `online` | The players online, with `status` (AC3). |
-| `delivered` | Per account, the chat messages it received. |
+| `delivered` | Per account, the chat messages of others that reached it, apart from the earlier ones it gets on connecting. |
 | `screen` | Per account, the screen it shows, by name (UI3.1), or `please_use_a_larger_screen`, `maintenance`, `link_expired`. |
 
 ## Actions
@@ -309,7 +314,7 @@ Site and match-management steps, taken `as` an account:
 | `change_email` | `email`, `human_check` | AC1.10 |
 | `change_username` | `username` | AC2.4 |
 | `change_icon` | `icon` | AC2.6 |
-| `delete_account` | `password` | AC1.15 |
+| `delete_account` | `password`, `human_check` | AC1.13, AC1.15 |
 | `create_room` | `public`, `size`, `human_check` | RM1.2 |
 | `join_room` | `code` | RM1.6 |
 | `set_room_size` | `code`, `size` | RM1.4 |
@@ -370,7 +375,6 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 | `password_invalid` | The password is not 8 to 64 characters (AC1.6). |
 | `already_registered` | A registered user signs up again (AC1.3). |
 | `login_failed` | The username, address or password is wrong (AC1.5). |
-| `email_not_confirmed` | A reset for an address no account has confirmed (AC1.7). |
 | `email_limit_reached` | The account or address has had 3 emails today (AC1.9). |
 | `email_not_sent` | The email service did not take the email (AC1.9); signup succeeds all the same (AC1.4). |
 | `link_expired` | The link expired, was replaced or used, or its address was taken (AC1.17). |
@@ -397,10 +401,12 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 | `message_too_long` | Over 200 characters or 800 bytes (RM5.4). |
 | `chat_too_fast` | Less than 2 seconds since the player's last message (RM5.5). |
 | `chat_limit_reached` | The player has sent 100 messages in the room (RM5.5). |
+| `cannot_mute` | The player to mute is not another player in the room (RM5.6). |
 | `vote_open` | A close vote is already open (SV1.4). |
 | `vote_limit` | The player already called a vote this round (SV1.4). |
 | `no_question_open` | There is no start, rematch or vote to answer. |
-| `rematch_not_possible` | Fewer than 2 players are in the room, or a rematch is already asked (RM4.3). |
+| `rematch_not_possible` | The match has not ended, fewer than 2 players are in the room, or a rematch is already asked (RM4.3). |
+| `not_saved` | The database could not be reached, so an asked or answered rematch was not saved; the player can try again (RM4.3). |
 | `not_a_player` | The player is not in the match, or has left it (SV4). |
 
 **The game**

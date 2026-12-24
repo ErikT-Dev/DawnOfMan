@@ -1,4 +1,6 @@
 import type { TestHarness } from "wrangler";
+import type { SiteListMessage } from "../../src/shared/SiteListMessage.ts";
+import { latestListIn, type SiteListOfType } from "./latestListIn.ts";
 import { openSiteSocket } from "./openSiteSocket.ts";
 import type { SiteSocket } from "./SiteSocket.ts";
 
@@ -14,7 +16,7 @@ function keyOf({ name, tab }: SiteTab): string {
 
 async function openVisitor(server: TestHarness, token: string | null = null): Promise<SiteSocket> {
   const socket = await openSiteSocket(server, PLAYERS_ONLINE_PATH, token);
-  await socket.waitFor((messages) => messages.length > 0, "the list of players online");
+  await socket.waitFor((messages) => latestListIn(messages, "public_rooms") !== null, "the lists of the site");
   return socket;
 }
 
@@ -41,12 +43,22 @@ async function closeAll(): Promise<void> {
   await Promise.all(sockets.map(closeSocket));
 }
 
-async function latestList(server: TestHarness): Promise<string> {
+async function latestList<T extends SiteListMessage["type"]>(
+  server: TestHarness,
+  type: T,
+): Promise<SiteListOfType<T>> {
   const visitor = await openVisitor(server);
-  const list = visitor.messages().at(-1) ?? "";
+  const list = latestListIn(visitor.messages(), type);
+  if (list === null) {
+    throw new Error(`the site sent no ${type}`);
+  }
+  const current = JSON.stringify(list);
   await Promise.all(
     [...openTabs].map(async ([key, socket]) =>
-      socket.waitFor((messages) => messages.at(-1) === list, `the current list in the tab ${key}`),
+      socket.waitFor(
+        (messages) => JSON.stringify(latestListIn(messages, type)) === current,
+        `the current ${type} in the tab ${key}`,
+      ),
     ),
   );
   await closeSocket(visitor);

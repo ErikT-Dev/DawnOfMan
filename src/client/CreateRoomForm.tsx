@@ -1,53 +1,38 @@
 import { useState, type ReactElement } from "react";
-import { ROOM_SIZES } from "../shared/ROOM_SIZES";
 import type { RoomSize } from "../shared/RoomSize";
+import styles from "./Lobby.module.css";
+import type { NewRoom } from "./NewRoom";
+import { RoomAccessField } from "./RoomAccessField";
+import { RoomSizeField } from "./RoomSizeField";
 import site from "./site.module.css";
 
 type Props = {
   readonly isSending: boolean;
-  readonly onCreateRoom: (size: RoomSize) => void;
+  readonly onCreateRoom: (newRoom: NewRoom) => void;
 };
 
-const FIRST_ROOM_SIZE: RoomSize = 2;
-
-function roomSizeOf(value: string): RoomSize {
-  return ROOM_SIZES.find((size) => String(size) === value) ?? FIRST_ROOM_SIZE;
-}
-
 export function CreateRoomForm({ isSending, onCreateRoom }: Props): ReactElement {
-  const [size, setSize] = useState<RoomSize>(FIRST_ROOM_SIZE);
+  const [isPublic, setIsPublic] = useState(false);
+  const [size, setSize] = useState<RoomSize>(2);
   return (
     <form
       className={site["card"]}
       aria-labelledby="create-room-heading"
       onSubmit={(event) => {
         event.preventDefault();
-        onCreateRoom(size);
+        onCreateRoom({ isPublic, size });
       }}
     >
       <h3 id="create-room-heading" className={site["subtitle"]}>
         Create a room
       </h3>
-      <p className={site["muted"]}>A private room, joined with its code.</p>
-      <label className={site["field"]}>
-        <span className={site["label"]}>Players</span>
-        <select
-          className={site["input"]}
-          value={size}
-          onChange={(event) => {
-            setSize(roomSizeOf(event.target.value));
-          }}
-        >
-          {ROOM_SIZES.map((roomSize) => (
-            <option key={roomSize} value={roomSize}>
-              {roomSize} players
-            </option>
-          ))}
-        </select>
-      </label>
-      <button type="submit" className={site["primaryButton"]} disabled={isSending}>
-        Create room
-      </button>
+      <RoomAccessField isPublic={isPublic} onChange={setIsPublic} />
+      <div className={styles["fieldAndButton"]}>
+        <RoomSizeField size={size} onChange={setSize} />
+        <button type="submit" className={site["primaryButton"]} disabled={isSending}>
+          Create room
+        </button>
+      </div>
     </form>
   );
 }

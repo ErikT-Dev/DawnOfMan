@@ -2,7 +2,7 @@ import { env, exports } from "cloudflare:workers";
 import { createScheduledController } from "cloudflare:test";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { OnlinePlayerView } from "../shared/OnlinePlayerView";
-import { parsePlayersOnlineMessage } from "../shared/parsePlayersOnlineMessage";
+import { parseSiteListMessage } from "../shared/parseSiteListMessage";
 import { freeClosedRoom } from "./freeClosedRoom";
 import { LOGIN_LASTS_MS } from "./LOGIN_LASTS_MS";
 import { sha256Hex } from "./sha256Hex";
@@ -27,11 +27,16 @@ type SiteTab = {
 const opened: SiteTab[] = [];
 
 function playersIn(message: string | undefined): ReadonlyArray<OnlinePlayerView> {
-  const parsed = parsePlayersOnlineMessage(message ?? "");
-  if (!parsed.ok) {
-    throw new Error(`the list of players online is unreadable: ${parsed.error}`);
+  const parsed = parseSiteListMessage(message ?? "");
+  if (!parsed.ok || parsed.value.type !== "players_online") {
+    throw new Error("the list of players online is unreadable");
   }
   return parsed.value.players;
+}
+
+function isPublicRooms(message: string): boolean {
+  const parsed = parseSiteListMessage(message);
+  return parsed.ok && parsed.value.type === "public_rooms";
 }
 
 async function openTab(token: string | null): Promise<SiteTab> {
@@ -48,7 +53,8 @@ async function openTab(token: string | null): Promise<SiteTab> {
   let messages: ReadonlyArray<string> = [];
   let closeCodes: ReadonlyArray<number> = [];
   webSocket.addEventListener("message", (event) => {
-    messages = [...messages, String(event.data)];
+    const message = String(event.data);
+    messages = isPublicRooms(message) ? messages : [...messages, message];
   });
   webSocket.addEventListener("close", (event) => {
     closeCodes = [...closeCodes, event.code];

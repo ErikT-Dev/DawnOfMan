@@ -2,18 +2,22 @@ import { DurableObject } from "cloudflare:workers";
 import type { AccountId } from "./AccountId";
 import { findOnlinePlayer } from "./findOnlinePlayer";
 import { isOpen } from "./isOpen";
+import { LatestMessage } from "./LatestMessage";
 import type { OpenTab } from "./OpenTab";
 import { openTabOf } from "./openTabOf";
 import { playersOnlineMessage } from "./playersOnlineMessage";
+import { publicRoomsMessage } from "./publicRoomsMessage";
 import { tokenFromSocketProtocols } from "./tokenFromSocketProtocols";
+import { UpdateQueue } from "./UpdateQueue";
 
 const POLICY_VIOLATION_CODE = 1008;
 
 const TAB_OF_A_VISITOR: OpenTab = { token: null, player: null };
 
 export class PlayersOnline extends DurableObject<Env> {
-  private latestUpdate: Promise<void> = Promise.resolve();
-  private latestList: string | null = null;
+  private readonly updates = new UpdateQueue();
+  private readonly playersOnline = new LatestMessage();
+  private readonly publicRooms = new LatestMessage();
 
   async refreshPlayers(accounts: ReadonlyArray<AccountId>): Promise<void> {
     await this.refreshTabs((account) => accounts.includes(account));
@@ -21,6 +25,10 @@ export class PlayersOnline extends DurableObject<Env> {
 
   async refreshEveryone(): Promise<void> {
     await this.refreshTabs(() => true);
+  }
+
+  async refreshPublicRooms(): Promise<void> {
+    await this.updates.afterEarlier(async () => this.sendPublicRooms());
   }
 
   override async fetch(request: Request): Promise<Response> {
@@ -31,10 +39,11 @@ export class PlayersOnline extends DurableObject<Env> {
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(TAB_OF_A_VISITOR);
-    await this.afterEarlierUpdates(async () => {
+    await this.updates.afterEarlier(async () => {
       const player = await findOnlinePlayer(this.env.DB, token);
       server.serializeAttachment(player === null ? TAB_OF_A_VISITOR : { token, player });
       this.sendListTo(server);
+      await this.sendPublicRoomsTo(server);
     });
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -54,7 +63,7 @@ export class PlayersOnline extends DurableObject<Env> {
   }
 
   private async refreshTabs(isConcerned: (account: AccountId) => boolean): Promise<void> {
-    await this.afterEarlierUpdates(async () => {
+    await this.updates.afterEarlier(async () => {
       for (const connection of this.openConnections(null)) {
         const { token, player } = openTabOf(connection);
         if (player !== null && isConcerned(player.account)) {
@@ -68,16 +77,6 @@ export class PlayersOnline extends DurableObject<Env> {
     });
   }
 
-  private async afterEarlierUpdates(update: () => Promise<void>): Promise<void> {
-    const earlier = this.latestUpdate;
-    const updating = (async (): Promise<void> => {
-      await Promise.allSettled([earlier]);
-      await update();
-    })();
-    this.latestUpdate = updating;
-    await updating;
-  }
-
   private openConnections(closing: WebSocket | null): ReadonlyArray<WebSocket> {
     return this.ctx
       .getWebSockets()
@@ -85,21 +84,38 @@ export class PlayersOnline extends DurableObject<Env> {
   }
 
   private sendListTo(newcomer: WebSocket): void {
-    if (!this.sendChangedList(null) && this.latestList !== null && isOpen(newcomer)) {
-      newcomer.send(this.latestList);
+    if (!this.sendChangedList(null)) {
+      this.playersOnline.sendAgainTo(newcomer);
     }
   }
 
   private sendChangedList(closing: WebSocket | null): boolean {
     const connections = this.openConnections(closing);
-    const list = JSON.stringify(playersOnlineMessage(connections.map(openTabOf)));
-    if (list === this.latestList) {
-      return false;
+    return this.playersOnline.sendIfChanged(
+      playersOnlineMessage(connections.map(openTabOf)),
+      connections,
+    );
+  }
+
+  private async sendPublicRoomsTo(newcomer: WebSocket): Promise<void> {
+    if (this.publicRooms.isKnown()) {
+      this.publicRooms.sendAgainTo(newcomer);
+    } else {
+      await this.sendPublicRooms();
     }
-    this.latestList = list;
-    for (const connection of connections) {
-      connection.send(list);
+  }
+
+  private async sendPublicRooms(): Promise<void> {
+    if (this.openConnections(null).length === 0) {
+      this.publicRooms.forget();
+      return;
     }
-    return true;
+    try {
+      const message = await publicRoomsMessage(this.env.DB);
+      this.publicRooms.sendIfChanged(message, this.openConnections(null));
+    } catch (error) {
+      this.publicRooms.forget();
+      console.error("The public rooms could not be read.", error);
+    }
   }
 }

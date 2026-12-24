@@ -8,6 +8,7 @@ import type { SessionToken } from "../shared/SessionToken";
 import type { AccountId } from "./AccountId";
 import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
 import { findRoom } from "./findRoom";
+import { hasTable } from "./hasTable";
 import { roomConnectionRequest } from "./roomConnectionRequest";
 import { SAVE_SCHEMA_VERSION } from "./SAVE_SCHEMA_VERSION";
 import { saveAcceptedAction } from "./saveAcceptedAction";
@@ -244,7 +245,7 @@ describe("Room", () => {
     expect(await outsider.next()).toMatchObject({ type: "rejected", reason: "not_in_room" });
   });
 
-  it("closes itself, keeps its replay and frees its players when its save is outdated", async () => {
+  it("closes itself, deletes its chat, keeps its replay and frees its players when its save is outdated", async () => {
     const [code, token] = await startedMatch("Outdated1", "Outdated2");
     const room = await findRoom(env.DB, { code });
     const [player] = room?.players ?? [];
@@ -261,6 +262,10 @@ describe("Room", () => {
     await evictDurableObject(stub);
 
     expect(await replayOf(room.id)).toMatchObject({ schemaVersion: 0, actionLog: [] });
+    const hasChat = await runInDurableObject(stub, (instance, state) =>
+      hasTable(state.storage.sql, "chat_messages"),
+    );
+    expect(hasChat).toBe(false);
     expect(await first.closed).toBe(4000);
     expect(await findRoom(env.DB, { code })).toBeNull();
     const seated = await env.DB.prepare("SELECT id FROM accounts WHERE room_id = ?")

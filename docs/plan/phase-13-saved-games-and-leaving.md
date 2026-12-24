@@ -17,7 +17,9 @@ longer wants to play.
 ## Builds
 
 1. The close vote (SV1.1–SV1.5) and closing a match (SV1.6, SV1.7, TL4.2), with the room's one
-   alarm covering the vote's minute and the 5 minutes away.
+   alarm covering the vote's minute and the 5 minutes away. Closing after 5 minutes away (SV1.7) comes
+   first: until then a match everyone has left goes on, and about 9 of them use up the site's daily
+   duration (review finding R5 of 12).
 2. Saved games: the list in the lobby, the limit of 3 unfinished matches, and deleting a saved
    game not continued in 60 days with the room's storage (SV2, DO-06).
 3. Continuing: reopening the room for its players only, the start question, the clock going on
@@ -28,6 +30,9 @@ longer wants to play.
    games in the lobby, the close vote and leaving in the game menu (UI2.10), the waiting room for
    continuing, the screen of a player who left, and the mark of a tribe that has left in the
    game screen's tribes panel (UI2.4).
+6. Emptying a room that was closed because its save is outdated (AR-09), its replay records and their
+   `replays` rows included once their 30 days are over (DO-06, RM6.2; review finding R7 of 12). Settled
+   before this phase, or any later one, raises `SAVE_SCHEMA_VERSION`.
 
 ## Required scenarios
 
@@ -38,6 +43,8 @@ longer wants to play.
   a player leaves (UI3.1).
 - `harness/scenarios/accounts.yaml` and `players-online.yaml`: the four scenarios that need saved
   games or leaving a match, moved here from 11 (Q132.4).
+- `harness/scenarios/chat.yaml`, `after-the-match.yaml`, `replays.yaml` and `rooms.yaml`: the five
+  scenarios that need saved games or leaving a match, moved here from 12 (Q148.1).
 
 **Measured from this phase:** no new invariant or budget; `alarm-writes-per-turn` and
 `saved-state-loads` now include votes, closing and continuing.

@@ -5328,3 +5328,329 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      only if it is its own, so a new login made in another tab (a password reset) stays. Easy to undo.
 - **Where:** `src/hosts/ReconnectingSocket.ts`, `src/hosts/RemoteGameHost.ts`,
   `src/client/useOpenGameStore.ts`, `src/client/SiteStore.ts`, `e2e/accountSettings.spec.ts`.
+
+## Q148. Settled at the start of phase 12
+
+- **From:** the starter of phase 12 (2026-12-23), reading the phase file against `rooms.md`, its
+  scenarios and the code of phase 11.
+- **Questions and solutions:**
+  1. **Scenarios that need later phases.** Five scenarios need saved games or leaving a match (SV2 to
+     SV4, phase 13): "The chat of a saved game is kept and goes on when it continues", "A player who
+     left the match and its room takes no further part in its chat" (chat), "The 24 hours of the room
+     start again when a rematch ends" (after the match), "A saved game that expires is deleted with its
+     replay record" (replays) and "A player waiting to continue a saved game cannot join another room"
+     (rooms). One needs the daily counts (RM7, phase 14): "A match in a test room counts toward no
+     limit". They carry phase 13 and 14 in `required.yaml` now. This moves requirements to a later
+     phase, so it needs the owner's approval (TE-04). Server tests in 12 cover what needs neither: the
+     24 hours after a rematch that is played to its end. Option: build leaving, saved games and the
+     daily counts now. Easy to undo.
+  2. **The limit of 3 unfinished matches (RM1.12) is built in 12,** as its Covers say, although only
+     phase 13 makes saved games: a new table lists each player's unfinished matches, filled when a match
+     starts and emptied when it ends, and the scenarios put saved games into it directly. A player with
+     3 is told so before `already_busy`, as the scenario of a player with 2 saved games and a running
+     match expects. Option: move the three scenarios to 13. Easy to undo.
+  3. **Where a room lives.** The `rooms` row in D1 stays the one truth for a room's players, size,
+     state and start question, because joining must be decided across rooms at once (RM2.1) and the
+     lobby lists them. The room's Durable Object holds the connections, the one alarm (DO-04), the chat,
+     the mutes, the rematch question and the matches. Whatever changes the row tells the room, which
+     reads it again, sends it to its players and moves its alarm. Leaving, sizes and the start question
+     are site messages; the chat, mutes and the rematch go over the room's connection. Option: the
+     whole waiting room in the Durable Object, with D1 as its index. Easy to undo before the deploy.
+  4. **The database change. Hard to undo:** a migration adds the time a start question was asked, the
+     time a match ended and a mark for test rooms to `rooms`, and tables for the 2-minute waits, the
+     unfinished matches (filled from the running rooms) and the replay records by room code. It also
+     closes the rooms that are waiting at that moment, since nobody in them is connected yet and nothing
+     would ever remove them; their players find themselves in the lobby. Running matches go on.
+     Option: keep waiting rooms and clean them up daily. Going back to the previous version needs two
+     more commands, since the old code cannot read a room whose match has ended; they are under "Going
+     back" in the phase file (review finding R1).
+  5. **The public list (RM1.7)** did not say how long it can get or whether full rooms show. It shows
+     rooms with a free place, at most the 40 that have waited longest, which keeps the lobby within its
+     100 database rows. The connection that carries the players online also carries this list, so no
+     browser asks again and again. Options: every room, page by page; asking every few seconds. Easy
+     to undo.
+  6. **A player who joins but never connects (RM1.11)** would hold a place for ever. Their 10 seconds
+     run from joining. Easy to undo.
+  7. **One tab (RM3.1)** speaks of the match. It now holds for the room before and after it too;
+     otherwise two waiting tabs would both become the game when it starts. Option: only from the start.
+     Easy to undo.
+  8. **Undoing a mute (RM5.6)** did not say what happens to the messages sent meanwhile. A mute hides
+     all of that player's messages and undoing it shows them all again. Option: those sent during the
+     mute stay hidden for good, which needs a note per message and player. Easy to undo.
+  9. **A scenario broke RM5.5:** in "A mute lasts until it is undone" Ann sent two messages with no time
+     between them. It now waits 2 seconds. The spec wins. Easy to undo.
+  10. **A password reset that tells nothing (AC1.7, the owner's decision).** The daily email limit of an
+      address and a failed sending are known only for addresses with an account, so telling them would
+      give the account away as `email_not_confirmed` did. After the address is found valid and the human
+      check passed, the answer is always the same, and the account is looked up and the email sent only
+      after the answer is on its way, so its time tells nothing. The site-wide cap of 90 emails is still
+      told, checked alike for every address. The notice says what to do when no email comes. The
+      scenarios of the refused reset and of the fourth email of the day change with it (item 8). Option:
+      refuse at the limit, counting requests for unknown addresses too, which still differs once other
+      emails went to the address. Easy to undo.
+  11. **The chat's place on the game screen:** the phase file said the game menu, UI2.10 says the game
+      screen. The spec wins (WF-03); the phase file is corrected.
+  12. **Replays (RM6):** a room can hold several matches in a row (rematches), and its code can be used
+      again after it is deleted. Each ended match keeps its own record in the room's Durable Object for
+      30 days, removed by the room's alarm; the export by room code gives the latest match with that code,
+      and the export by room id stays. Option: copy the records to D1, which has 5 GB for everything.
+      Easy to undo.
+  13. **Leaving a running match** is phase 13, so `leave_room` for a running room is refused with
+      `room_not_waiting` until then. Easy to undo.
+  14. **Small cases of the start question (item 1.1), which the spec leaves open.** An owner who sets
+      the size the room already has changes nothing, so the 20 seconds cannot be started again that
+      way. A player who has accepted can still decline until the match starts. For a room that is full
+      and that the player may not rejoin yet, `room_full` is told first. Options: refuse the same size;
+      make an acceptance final. Easy to undo.
+  15. **When a match has started.** The last yes makes the room `running` in the database, in one step
+      with everybody's acceptance, and only then does the room's Durable Object make the match. A
+      player who leaves or declines at the same moment therefore either stops the start or comes too
+      late, never both. If the second step fails, `accepted` stays filled and the next connection to
+      the room finishes the start. If the match was made and only the seats could not be written, its
+      clock already runs while the players still see the old screen, until one of them connects or
+      reloads (review finding R8). Option: make the match first, as before, which could leave a match
+      behind for players who are no longer in the room. Easy to undo.
+  16. **The waiting room's connection (item 1.2).** The spec leaves open:
+      - **Which comes first** when a player's 10 seconds away and the 20 seconds of the start question
+        have both run out before the room could act: the one that ended first counts. A player who had
+        been away for 10 seconds before the question ended ends the asking, and nobody gets a rejoin
+        wait (RM1.10).
+      - **Several windows:** a player is away only when all their connections to the room are closed.
+      - **Someone who is not in the room** and connects to it gets `not_in_room` and is closed; before,
+        the connection stayed open and every message was refused.
+      - **Close codes:** 4002 for a player who is no longer in the room, 4003 for one who did not accept
+        the start in time, so the browser can say why (item 1.3).
+      - **A room that was not told of a change:** a room that cannot read its row tries again after a
+        minute, and the daily cleanup tells the 200 oldest waiting rooms to look at their rows. A
+        forgotten room can therefore stay listed for a day at most, unless over 200 older ones wait.
+        Option: a check every few minutes, which costs database reads all day. Easy to undo.
+  17. **Scenarios connect players as browsers do.** The site driver connects the players of a waiting
+      room in `given`, and a player who creates or joins a room; otherwise RM1.11 would remove them
+      after 10 seconds of `wait`. `HARNESS.md` says so. Option: a `connect` step in every scenario.
+      Easy to undo.
+  18. **The browser follows its room (item 1.3).**
+      - **The budget `waiting-room-requests-per-minute`** goes from 20 to 1 and counts what the browser
+        still asks once the waiting room's own connection is open: nothing, unless the connection is
+        lost. The connection itself now counts in `worker-requests-per-visit` (10), which no longer
+        leaves anything out. Option: retire it, which takes a name off the required list (TE-04).
+      - **The connection's word counts over the site's.** While the connection to a room is open, the
+        room it sent last is shown, also when an older answer of the site arrives after it. Otherwise a
+        player could be put back into the waiting room of a match that has started.
+      - **Why a player is out of the room** shows as a short notice in the lobby, except when the player
+        was just asking the site for something (leaving, declining, logging out). Item 7.1 gives it its
+        final text and look. The browser also asks the site once which room the player is in now.
+      - **A window made narrower than 1280 px** shows only the message about a larger screen (FE-05) and
+        closes the room's connection, as it already did in a match. In a waiting room the player then
+        loses the place after 10 seconds (RM1.11). Option: keep the connection behind that message.
+      - All easy to undo.
+  19. **The public list (item 1.4).**
+      - **Who tells the list:** each public room itself, whenever its players, its size or its start
+        question changed, because the room also removes players on its own. Option: every site action
+        that changes a room, which misses those removals.
+      - **When the database is read:** once per change while anyone has the site open, and once when the
+        first browser connects after nobody was there or the list's object had slept. A browser that
+        opens the lobby otherwise gets the list already read. A list that missed a change is corrected
+        by the next change of any public room, and by the daily cleanup at the latest; until then,
+        "Join" on such a room is refused with the usual reason.
+      - **Two new scenarios** in `rooms.yaml` and the field `public_rooms` of `then` (WF-05), since no
+        scenario looked at the list itself: "The lobby lists the public rooms with a free place, and no
+        private or full one" and "A public room is listed again when a decline frees a place". Option:
+        server tests only.
+      - All easy to undo.
+  20. **Room in the check's 5 minutes (finding F2).** The simulated matches are played while the
+      scenarios run, the harness runs beside lint and types, and the engine's and client's tests run in
+      threads instead of processes. Every file still has its own isolated environment, and no count,
+      test or budget changed. Options: the tests beside the harness too (tried; client tests ran out of
+      time), or a higher `check-time` budget (WF-06). Easy to undo.
+  21. **One tab and refused messages (item 2).**
+      - **The newest connection wins,** whichever browser or login it comes from: it closes the player's
+        older one with code 4004. This replaces "several windows" in 16 and Q128.2.
+      - **The old tab does not reconnect.** It shows that the room was opened somewhere else, with "Take
+        it back", which moves the room there. Every page of the site opens the room, an account page
+        too. A tab that was offline when the room moved does not know it and takes the room back when
+        it reconnects; the other tab then shows the notice. Option: a number per tab, so that only the
+        player can move the room.
+      - **A login that ends in another tab** (Q147) shows the lobby at once in the tab that has the room.
+        A tab whose room moved away finds out when the player presses its button.
+      - **RM8.6:** the 30th refusal is still answered, then the connection closes with code 4005. The
+        page shows why, with "Connect again", and sends none of its unanswered moves again. Option:
+        reconnect by itself, which could repeat the same messages in a loop. In a waiting room the
+        player's 10 seconds away run meanwhile (RM1.11).
+      - All easy to undo.
+  22. **After the match (item 3.1).**
+      - **The names of players who left:** the end-of-match screen still names every tribe's player, also
+        those who have left the room, so the room keeps the match's players beside those in it (a new
+        column, `match_players`, in the migration of 4). Option: tribes without a name.
+      - **When the 24 hours start:** when the room notes the end in the database, within moments of the
+        last turn. If the database is away, the room tries again each minute, and until then its players
+        still count as playing. A match that ended before this phase gets its 24 hours from the moment
+        its room is next opened.
+      - **Joining from an ended room** takes the player out of it only when the new room has a place for
+        them; after a refused join they are still in the old one (RM2.2). They need not leave first.
+      - **A player who left an ended room** cannot come back into it, and sees nothing more of it.
+      - **`leave_room`** stays refused with `room_not_waiting` while a match runs (13 above).
+      - **In scenarios** (WF-05), the players of an ended room are connected, and one with fewer players
+        than its size has lost the others after the match; `HARNESS.md` says so.
+      - All easy to undo.
+  23. **Replays (item 5).**
+      - **When the record is made:** the room copies the match's seed, setup and actions to a record of
+        its own the moment it notes the end, before it tells the database, so a retry keeps the same end
+        time. The 24 hours of 22 therefore start at that moment too, also when the database was away.
+        Until the room is deleted, the match is stored twice. Option: move the match only when the
+        room is deleted, which can lose the end time when the last player leaves at once.
+      - **When the room is deleted,** everything but its replay records goes; its one alarm then waits
+        for the oldest record to be 30 days old, deletes it and its `replays` row, and empties the storage
+        with the last one.
+      - **During a match** the alarm belongs to the turns, so a record of an earlier match in the same
+        room that turns 30 days old then is deleted at the next connection or when the match ends.
+      - **The export by room code** gives the match of the room that has the code now, or else the match
+        that ended last with that code. A room waiting for players does not hide an older match.
+      - **Not covered:** a room closed because its save is outdated (AR-09) keeps its match for ever, as
+        before; its match never ended, and it has no `replays` row. The replay records of earlier matches
+        in such a room, and their `replays` rows, are kept for ever too, past their 30 days (RM6.2, review
+        finding R7). Phase 13 settles it before anything raises `SAVE_SCHEMA_VERSION`.
+      - All easy to undo.
+  24. **The rematch (item 3.2).**
+      - **Changing one's mind:** a player who accepted can still decline until the match starts, as with
+        the start question (14). Option: an acceptance is final.
+      - **A player with 3 unfinished matches** can neither ask for a rematch nor accept one; both are
+        refused with `too_many_unfinished_matches` (SV2.2). They can still decline.
+      - **The size of the room** becomes the number of players in the rematch. Option: keep the old size,
+        which would show places nobody can take.
+      - **Anywhere but after a match,** asking is refused with `rematch_not_possible` and answering with
+        `no_question_open`; `HARNESS.md` says so (WF-05).
+      - **When everyone accepted in time but the database is away,** the room tries again each minute, and
+        the match starts then, also after the 20 seconds. Option: drop the rematch.
+      - **A lost connection:** the browser does not send an asking or an answer again when it reconnects,
+        since the question may be another one by then; the room's own message shows where it stands. The
+        browser also drops actions of the old match that were never answered. A repeated yes changes
+        nothing and is accepted again.
+      - **The new match is told by its view:** a match without winners after one with winners is a new
+        one, whatever its state version. Option: a match number in every message.
+      - All easy to undo.
+  25. **The chat on the server (item 4).**
+      - **Joining again:** a player who leaves a waiting room and comes back reads only what was sent
+        since they came back (RM5.2). Their earlier messages still count toward the 100 (RM5.5).
+        Option: show them everything since they joined first.
+      - **Which reason is told** when a message breaks several limits: its text first, then the 100
+        messages, then the 2 seconds.
+      - **Nothing to see:** a message of only invisible characters counts as empty (RM5.4).
+      - **Who can be muted:** another player who is in the room now. Anyone else, oneself included, is
+        refused with the new reason `cannot_mute` (`HARNESS.md`, WF-05). A mute can be undone also
+        after that player left the room.
+      - **A lost connection:** the browser sends a chat message or a mute that got no answer again when
+        it reconnects; the room answers a message it already has with the saved one (MP-04). Option:
+        never send it again, as with the rematch.
+      - **A room closed because its save is outdated** (AR-09) deletes its chat too.
+      - **The privacy notice** (AC4.1) names the mutes, as item 4 of the phase file asks.
+      - All easy to undo.
+  26. **Test rooms (item 6).**
+      - **Who can create one:** the site's secret and a login, a guest's too. RM2.1 holds: a person who
+        is in a room or a match is refused with `already_busy`. The limit of 3 unfinished matches does
+        not apply, neither when creating the room nor for a rematch in it, since a test room counts
+        toward no limit (RM10.1).
+      - **The page** is at `/test-room/`. Nothing links to it and search engines are asked to leave it
+        out, but anyone who knows the address sees the empty form; only the request behind it answers as
+        an unknown address without the secret. The secret is not stored. Options: no page, only a
+        command; the page itself behind the secret.
+      - **The bots' pace:** the room's one alarm has a bot take up to 3 actions, then waits a second, so
+        the person can follow, their own messages come through, and a bot's turn of about 5 actions
+        takes a second or two. The alarm costs a third of a row per action beside its 2 rows (DO-03).
+        Options: a whole turn at once; one action each second, which costs a row more per action.
+      - **A bot that finds no legal action** in 10 tries ends its turn, and otherwise waits for its clock,
+        so it cannot loop. Its clock runs like anyone's.
+      - **When nobody is connected** the bots play on and the person's turns run out, as in any match
+        (MP-06). A match of bots takes about 2,500 actions, so 5 to 6 % of a day's database rows.
+      - **After the match** the bots accept every rematch at once. They never leave, so the room is
+        deleted when the person leaves it. Its replay is kept 30 days like any other (RM6.2), for
+        finding faults; only the match record of phase 14 leaves it out.
+      - **The bots** are called "Bot 1" to "Bot 3", with a random icon, and have no account.
+      - All easy to undo.
+  27. **The lobby and the waiting room on the screens (item 7.1, D12).**
+      - **The lobby** fills the height of the window: creating and joining a room on the left, the public
+        rooms beside them, the players online on the right. Both lists scroll inside their own panel, so
+        the page itself does not grow with them. Option: everything below each other, as before.
+      - **A new room is private** unless the player chooses public, as every room was until now. Option:
+        public first, which fills the list sooner but opens a room meant for friends.
+      - **The waiting room** shows the owner's mark, the free places and who has not answered yet. Only the
+        owner sees the size, as three buttons; a size smaller than the number of players cannot be
+        pressed. Option: a drop-down list, which on Windows changes the size with every arrow key.
+      - **A player who accepted** still sees "Decline" (14). "Leave room" stays there during the question
+        too: leaving has no 2-minute wait (RM1.10), and the text beside the question says what declining
+        costs.
+      - **A player who is out of the room** sees at the top of the lobby why, the room's code and when they
+        can join again: at once, or after 2 minutes. This now also shows after declining. A player who
+        pressed "Leave room" sees no notice. Option: a clock counting the 2 minutes down.
+      - **Notices** of the site stand above the screen instead of below it, where a full-height lobby
+        would hide them.
+      - All easy to undo.
+  28. **The chat on the screens (item 7.2, D12).** The approved design of the game screen has none
+      (`screens.md` UI2.1, WF-05).
+      - **On the game screen** a "Chat" button with the unread count sits in the top right corner of the
+        map, below the top bar. The chat opens there as a panel over the height of the map, between the
+        map and the stats panel. While it is open the island is drawn smaller beside it, so the panel
+        covers no hex of the whole-island view, no panel and no button; closing it gives the map its
+        room back. Everything else of the screen stays as approved. Options: a button in the top bar,
+        which moves the clocks; a panel over the map without making the island smaller; a chat that is
+        always open.
+      - **In the waiting room** the chat stands beside the room, always open.
+      - **The unread count** starts after the player's own last message when the page is opened again,
+        since the site does not keep what somebody has read. Option: keep it, which stores more about
+        each player.
+      - **A message** stays in the field until the room has saved it, and after a refusal, so nothing
+        typed is lost. While the 2 seconds run, and for an empty field, the browser says so itself and
+        sends nothing.
+      - **Mute** is a button beside each other player's name at the top of the chat. A muted player who
+        left the room is listed as "A player who left", as the room no longer gives the name.
+      - All easy to undo.
+  29. **The end of the match and the moved tab on the screens (item 7.3, D12).** The approved design of
+      the game screen has no end of the match (`screens.md` UI2.1, WF-05).
+      - **Where:** the card "The match is over" of Q104.4 stays at the top of the stats panel and now
+        holds everything: the winners with their icons, the players in the room and those who left it,
+        the rematch and "Leave room". The map, the boards, the windows and the chat stay usable. Option:
+        a screen of its own, or a window over the map, which hides the island. The match record (14) can
+        go into the same card or a window opened from it.
+      - **The rematch question** shows the seconds left, "Accept" and "Decline", and who has accepted.
+        The panel scrolls to it when it is asked; if Discoveries, Traditions or the menu is open, it
+        shows at the bottom of that window, since 20 seconds are too short to find it. The player who
+        asked still has to accept, as RM4.3 says. When the question goes without a rematch, the card
+        says that not everyone accepted, without naming who.
+      - **Leaving** goes at once to the lobby, without a question. The card says that a player who leaves
+        cannot come back. A player whose ended room closed by itself, or who left it in another tab,
+        reads that in the lobby.
+      - **After the end** the top bar says "The match is over" instead of whose turn it is, and the
+        tribes panel marks the winners instead of "Playing" and "Waiting".
+      - **When a rematch starts,** the browser shows the new match only once the room has said who sits
+        in which seat, so no tribe shows another player's name. Option: show it a moment earlier, with
+        "Player 1" and so on until the names come.
+      - **The two notices of a tab without its room** (Q148.21) keep their texts and get the look of the
+        site's other panels, as does the request to reload after an update.
+      - All easy to undo.
+  30. **Browser tests of real matches (item 7.4).**
+      - **Ending a match in a browser test:** a match left alone never ends, since the age 6 deck empties
+        only when players take cards. The test lets the simulator's bots play both seats over the
+        players' own room connections up to the last turn, and does the rest on the screens. Options: write
+        an ending into the room's storage (fast, but then no match really ended), or play all of about 2,000
+        actions by clicking (far too slow).
+      - **One browser test at a time (protected, WF-04):** `playwright.config.ts` sets one worker. With two,
+        GitHub's computers, which draw the 3D map without a graphics card, took up to 18 seconds for a
+        click, and 3 of 5 jobs at the two larger sizes failed. One at a time takes the same 6 to 7
+        minutes. Option: longer time limits (rejected, WF-06). `--workers=2` still works locally (FE-12).
+      - **A site secret for tests (protected, WF-04):** `e2e/STAND_IN_VARS.ts` hands the local servers the
+        site driver's fixed test secret, which wins over `.dev.vars`. A failed test keeps what was typed in
+        its trace, so the tests must never hold a secret used elsewhere. The value is worth nothing
+        outside a test server.
+      - All easy to undo.
+  31. **A rematch the database could not save (review finding R4).** The browser got no answer and its
+      buttons stayed blocked. Now every asking and answer gets one: `accepted` once the room has saved it,
+      also when the database is away after that, otherwise the new reason `not_saved`: "The server could not
+      save that. Try again." `HARNESS.md` names it (WF-05). Option: reuse `rematch_not_possible`, whose
+      text would be untrue. Easy to undo.
+  32. **Text that runs backwards (RM5.4, review finding R12).** "Other control characters" could be read
+      with or without the invisible characters that turn the direction of text around (U+202A to U+202E and
+      U+2066 to U+2069). They can make a message read as something else than was sent, so they become
+      spaces like the others; the spec says so now, with a scenario. The joiner inside emoji families
+      and the direction marks of right-to-left languages stay. Option: let them through. Easy to undo.
+- **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
+  `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
+  `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.

@@ -1,0 +1,218 @@
+.chat {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-small);
+  height: 100%;
+  padding: 14px;
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-panel);
+  background: var(--colour-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+.players {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-tiny);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: var(--space-small);
+  min-height: 28px;
+}
+
+.playerName {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+
+.muted {
+  color: var(--colour-away);
+  font-size: var(--font-size-small);
+}
+
+.mute {
+  min-width: 64px;
+  min-height: 26px;
+  padding: 0 var(--space-small);
+  border: 1px solid var(--colour-button-border);
+  border-radius: var(--radius-control);
+  background: var(--colour-button);
+  color: var(--colour-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  cursor: pointer;
+}
+
+.mute:hover {
+  background: var(--colour-button-hover);
+}
+
+.mute:focus-visible,
+.messages:focus-visible,
+.newest:focus-visible {
+  outline: 2px solid var(--colour-heading);
+  outline-offset: 2px;
+}
+
+.messagesFrame {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.messages {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  border: 1px solid var(--colour-divider);
+  border-radius: var(--radius-control);
+  background: var(--colour-surface-sunken);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-medium);
+  color: var(--colour-text-muted);
+  text-align: center;
+}
+
+.messageList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: var(--space-tiny);
+  list-style: none;
+}
+
+.message,
+.ownMessage {
+  padding: var(--space-tiny) var(--space-small);
+  border-left: 3px solid transparent;
+  overflow: hidden;
+}
+
+.ownMessage {
+  border-left-color: var(--colour-button-primary-border);
+  border-radius: var(--radius-small);
+  background: var(--colour-surface);
+}
+
+.messageHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-small);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.sender {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--colour-heading);
+  font-size: var(--font-size-detail);
+  font-weight: var(--font-weight-bold);
+}
+
+.time {
+  flex: none;
+  color: var(--colour-text-muted);
+  font-size: var(--font-size-label);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.newest {
+  position: absolute;
+  bottom: var(--space-small);
+  left: 50%;
+  min-height: 28px;
+  padding: 0 var(--space-medium);
+  border: 1px solid var(--colour-button-primary-border);
+  border-radius: var(--radius-chip);
+  background: var(--colour-button);
+  box-shadow: var(--shadow-board);
+  color: var(--colour-heading);
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateX(-50%);
+}
+
+.announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.form {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-small);
+}
+
+.refusal {
+  padding: var(--space-small);
+  border: 1px solid var(--colour-heading);
+  border-radius: var(--radius-control);
+  font-size: var(--font-size-detail);
+  line-height: 1.3;
+}
+
+.refusal > p,
+.hint {
+  margin: 0;
+}
+
+.refusal > p + p,
+.hint {
+  color: var(--colour-text-muted);
+  font-size: var(--font-size-detail);
+}
+
+.draftAndSend {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-small);
+}
+
+.draft {
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-small);
+  font-size: var(--font-size-body);
+  line-height: 1.35;
+  resize: none;
+}
+
+.draft:read-only {
+  color: var(--colour-text-muted);
+}
+
+.send {
+  align-self: stretch;
+  padding: 0 var(--space-medium);
+}

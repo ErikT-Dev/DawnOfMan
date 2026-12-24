@@ -15,10 +15,15 @@ type Props = {
   readonly onToggleWindow: (window: GameWindow) => void;
 };
 
+function turnText({ winners, turn, seat }: PlayerView, players: ReadonlyArray<string>): string {
+  if (winners !== null) {
+    return "The match is over";
+  }
+  return turn === seat ? "Your turn" : `${playerName(players, turn)}'s turn`;
+}
+
 export function TurnBar(props: Props): ReactElement {
   const { view, players, clockOffsetMs, openWindow, onToggleWindow } = props;
-  const turnText =
-    view.turn === view.seat ? "Your turn" : `${playerName(players, view.turn)}'s turn`;
   return (
     <header className={styles["topBar"]}>
       <div className={styles["turnStatus"]}>
@@ -26,7 +31,7 @@ export function TurnBar(props: Props): ReactElement {
           <h2 className={styles["round"]}>Round {view.round}</h2>
           <p className={styles["season"]}>{view.season === "summer" ? "Summer" : "Winter"}</p>
         </div>
-        <p className={styles["turn"]}>{turnText}</p>
+        <p className={styles["turn"]}>{turnText(view, players)}</p>
       </div>
       <ol className={styles["events"]} aria-label="Event spots">
         {EVENT_SPOT_NAMES.map((spot, index) => {

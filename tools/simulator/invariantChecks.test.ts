@@ -183,6 +183,11 @@ describe("the simulator's invariant checks", () => {
       "views-hide-hidden-information",
     ]);
     expect(findLeaks(leaky, hidden)).toHaveLength(2);
+    const chatHistory = { type: "chat_history", protocolVersion: 1, messages: [] } as const;
+    const deckStart = room.state.decks.find((deck) => deck.length > 2)?.slice(0, 3) ?? [];
+    expect(findLeaks({ ...chatHistory, muted: deckStart }, hidden)).toEqual([]);
+    const sender = { id: 1, from: 1, username: "Bob", text: "token-of-seat-2", sentAt: 0 };
+    expect(findLeaks({ ...chatHistory, messages: [sender], muted: [] }, hidden)).toHaveLength(1);
   });
 
   it("find a view that lists the hexes in an order other than by place", () => {

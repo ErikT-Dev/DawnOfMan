@@ -27,6 +27,8 @@ const FIELDS: Readonly<Record<IntentWithToken, Readonly<Record<string, unknown>>
   change_icon: { icon: { picture: "owl", color: "#ffffff", background: "#102030" } },
   create_room: { isPublic: false, size: 2 },
   join_room: { code: "ABCDEF" },
+  leave_room: { code: "ABCDEF" },
+  set_room_size: { code: "ABCDEF", size: 3 },
   answer_start: { answer: "yes" },
   log_out: {},
   delete_account: { password: "hunter-gatherer" },

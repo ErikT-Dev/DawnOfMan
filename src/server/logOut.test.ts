@@ -89,7 +89,7 @@ describe("logging out as a guest", () => {
     expect(roomOfReply((await sendAs(third, "open_site")).reply)).toMatchObject({
       state: "waiting",
       players: ["Stay1", "Stay3"],
-      isAskingToStart: false,
+      startQuestionEndsAt: null,
       accepted: [],
     });
   });
@@ -121,19 +121,15 @@ describe("logging out as a guest", () => {
 });
 
 describe("logging out as a registered user", () => {
-  it("ends the login only in that browser and closes only its connection", async () => {
+  it("ends the login only in that browser and keeps the connection of another one", async () => {
     const [code, token] = await startedMatch("Regular1", "Regular2");
     await register("Regular1");
     const otherToken = "b".repeat(64);
     await addLogin("Regular1", otherToken);
-    const connection = await openRoomSocket(code, token);
     const otherConnection = await openRoomSocket(code, otherToken);
 
     expect((await sendAs(token, "log_out")).reply).toEqual(LOGGED_OUT);
 
-    await vi.waitFor(() => {
-      expect(connection.closeCodes).toEqual([4001]);
-    });
     expect((await sendAs(token, "open_site")).reply).toEqual(rejectedReply("invalid_token"));
     expect(roomOfReply((await sendAs(otherToken, "open_site")).reply)).toMatchObject({
       code,

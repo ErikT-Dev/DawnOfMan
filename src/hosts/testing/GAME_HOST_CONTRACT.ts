@@ -3,8 +3,10 @@ import { PROTOCOL_VERSION } from "../../shared/PROTOCOL_VERSION";
 import type { GameHostBench } from "./GameHostBench";
 import type { GameHostContractCase } from "./GameHostContractCase";
 import { HeardEvents } from "./HeardEvents";
+import { sampleRoom } from "./sampleRoom";
 import { sampleView } from "./sampleView";
 
+const CHAT_MESSAGE = { id: 1, from: 1, username: "Ann", text: "hello", sentAt: 0 };
 const MOVE = { type: "move", from: "0,0", to: "1,0" } as const;
 
 function sendsIntentsWithIdsAndStateVersion({
@@ -65,6 +67,24 @@ function tellsANewSubscriberTheCurrentState({ host, connect, deliver }: GameHost
   ]);
 }
 
+function tellsEveryChangeOfTheRoom({ host, connect, deliver }: GameHostBench): void {
+  connect();
+  const heard = new HeardEvents(host);
+  const waiting = sampleRoom("waiting");
+  const running = sampleRoom("running");
+  deliver({ type: "room_view", protocolVersion: PROTOCOL_VERSION, room: waiting });
+  deliver({ type: "room_view", protocolVersion: PROTOCOL_VERSION, room: running });
+  expect(heard.events).toEqual([
+    { type: "connection", status: "connected" },
+    { type: "room", room: waiting },
+    { type: "room", room: running },
+  ]);
+  expect(new HeardEvents(host).events).toEqual([
+    { type: "connection", status: "connected" },
+    { type: "room", room: running },
+  ]);
+}
+
 function namesTheRejectedAction({ host, connect, deliver }: GameHostBench): void {
   connect();
   const heard = new HeardEvents(host);
@@ -117,6 +137,35 @@ function sendsEarlyIntentsOnceConnected({ host, connect, sentMessages }: GameHos
   expect(sentMessages()).toEqual([expect.objectContaining({ actionId })]);
 }
 
+function sendsRematchIntentsOnce({ host, connect, sentMessages }: GameHostBench): void {
+  host.sendRematchIntent({ type: "ask_rematch" });
+  connect();
+  const actionId = host.sendRematchIntent({ type: "answer_rematch", answer: "yes" });
+  expect(sentMessages()).toEqual([
+    expect.objectContaining({
+      type: "answer_rematch",
+      answer: "yes",
+      actionId,
+      protocolVersion: PROTOCOL_VERSION,
+    }),
+  ]);
+}
+
+function sendsChatUntilAnswered({ host, connect, deliver, sentMessages }: GameHostBench): void {
+  const actionId = host.sendChatIntent({ type: "send_chat", text: "hello" });
+  connect();
+  const heard = new HeardEvents(host);
+  const chat = { type: "chat", protocolVersion: PROTOCOL_VERSION, message: CHAT_MESSAGE } as const;
+  const sent = { ...chat, type: "chat_sent", actionId } as const;
+  deliver(chat);
+  deliver(sent);
+  connect();
+  expect(sentMessages()).toEqual([
+    expect.objectContaining({ type: "send_chat", text: "hello", actionId }),
+  ]);
+  expect(heard.events).toEqual(expect.arrayContaining([chat, sent]));
+}
+
 export const GAME_HOST_CONTRACT: ReadonlyArray<GameHostContractCase> = [
   {
     name: "sends each intent with a new action id and the state version of the latest view",
@@ -129,6 +178,10 @@ export const GAME_HOST_CONTRACT: ReadonlyArray<GameHostContractCase> = [
   {
     name: "tells a new subscriber the connection status and the latest view at once",
     check: tellsANewSubscriberTheCurrentState,
+  },
+  {
+    name: "tells every change of the room, and a new subscriber the latest room at once",
+    check: tellsEveryChangeOfTheRoom,
   },
   { name: "names the rejected action and its reason", check: namesTheRejectedAction },
   {
@@ -143,5 +196,13 @@ export const GAME_HOST_CONTRACT: ReadonlyArray<GameHostContractCase> = [
   {
     name: "sends an intent made before the connection opened once it opens",
     check: sendsEarlyIntentsOnceConnected,
+  },
+  {
+    name: "sends what the player says about a rematch at once, and never later",
+    check: sendsRematchIntentsOnce,
+  },
+  {
+    name: "sends a chat message once connected, not again once answered, and tells the chat",
+    check: sendsChatUntilAnswered,
   },
 ];

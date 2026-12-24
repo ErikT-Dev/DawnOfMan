@@ -1,0 +1,197 @@
+import { act, render, screen, within } from "@testing-library/react";
+import * as v from "valibot";
+import { describe, expect, it, vi } from "vitest";
+import { sampleView } from "../hosts/testing/sampleView";
+import { ACTION_ID_SCHEMA } from "../shared/ACTION_ID_SCHEMA";
+import { LEFT_ROOM_CODE } from "../shared/LEFT_ROOM_CODE";
+import type { PlayerView } from "../shared/PlayerView";
+import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
+import { sampleTribe } from "../shared/testing/sampleTribe";
+import { SiteScreens } from "./SiteScreens";
+import { SiteStore } from "./SiteStore";
+import { deliverView } from "./testing/deliverView";
+import { FakeGameRooms } from "./testing/FakeGameRooms";
+import { ANN_TOKEN, FakeSite } from "./testing/FakeSite";
+import { pressButton } from "./testing/pressButton";
+import { siteViewOf } from "./testing/siteViewOf";
+
+type RoomOfNames = NonNullable<Parameters<typeof siteViewOf>[1]>;
+type OpenRoom = { readonly site: FakeSite; readonly rooms: FakeGameRooms };
+
+const ENDED: RoomOfNames = { players: ["Ann", "Bob"], state: "ended" };
+const ASKED: RoomOfNames = { ...ENDED, rematchQuestionEndsAt: 20_000 };
+const LOBBY = FakeSite.view(siteViewOf("Ann", null));
+
+function matchView(stateVersion: number, winners: PlayerView["winners"]): PlayerView {
+  return {
+    ...sampleView(stateVersion),
+    winners,
+    tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, [])],
+  };
+}
+
+function sendRoom(rooms: FakeGameRooms, change: RoomOfNames): void {
+  const { room } = siteViewOf("Ann", change);
+  if (room === null) {
+    throw new Error("The site view has no room.");
+  }
+  act(() => {
+    rooms.room.deliver({ type: "room_view", protocolVersion: PROTOCOL_VERSION, room });
+  });
+}
+
+async function openEndedRoom(room: RoomOfNames = ENDED): Promise<OpenRoom> {
+  const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(siteViewOf("Ann", room)));
+  const rooms = new FakeGameRooms();
+  render(
+    <SiteScreens
+      store={new SiteStore(site)}
+      gameParts={rooms.parts}
+      humanCheck={null}
+      onReload={vi.fn()}
+    />,
+  );
+  await screen.findByText("Connecting to the match.");
+  deliverView(rooms, matchView(9, [1]));
+  sendRoom(rooms, room);
+  return { site, rooms };
+}
+
+function endOfMatch(): HTMLElement {
+  return screen.getByRole("region", { name: "The match is over" });
+}
+
+function playerTexts(): ReadonlyArray<string> {
+  return within(screen.getByRole("list", { name: "Players in the room" }))
+    .getAllByRole("listitem")
+    .map((item) => item.textContent);
+}
+
+function expectLastSent(rooms: FakeGameRooms, message: Readonly<Record<string, unknown>>): void {
+  expect(rooms.room.sentMessages().at(-1)).toMatchObject(message);
+}
+
+function isDisabled(name: string): boolean {
+  return screen.getByRole("button", { name }).hasAttribute("disabled");
+}
+
+describe("the end of the match", () => {
+  it("names the winner, who is in the room and who left it", async () => {
+    await openEndedRoom();
+    expect(endOfMatch().textContent).toContain("The winner is Ann (you).");
+    expect(playerTexts()).toEqual(["Ann (you)", "Bob"]);
+    const tribes = screen.getByRole("list", { name: "Tribes" });
+    expect(within(tribes).getByText("Winner")).toBeDefined();
+    expect(within(tribes).queryByText("Waiting")).toBeNull();
+    expect(screen.queryByText("Your turn")).toBeNull();
+  });
+
+  it("names a player who left and waits for a second player before a rematch", async () => {
+    const { rooms } = await openEndedRoom();
+    const { room } = siteViewOf("Ann", ENDED);
+    sendRoom(rooms, { ...ENDED, players: ["Ann"], matchPlayers: room?.matchPlayers ?? [] });
+    expect(playerTexts()).toEqual(["Ann (you)", "BobLeft the room"]);
+    expect(isDisabled("Ask for a rematch")).toBe(true);
+    expect(endOfMatch().textContent).toContain("A rematch needs at least 2 players in the room.");
+  });
+
+  it("offers no rematch and no leaving until the room has noted the end", async () => {
+    const { rooms } = await openEndedRoom({ ...ENDED, state: "running" });
+    expect(screen.queryByRole("button", { name: "Ask for a rematch" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Leave room" })).toBeNull();
+    sendRoom(rooms, ENDED);
+    expect(isDisabled("Ask for a rematch")).toBe(false);
+    expect(isDisabled("Leave room")).toBe(false);
+  });
+
+  it("asks for a rematch, shows who accepted and sends the player's answers", async () => {
+    const { rooms } = await openEndedRoom();
+    pressButton("Ask for a rematch");
+    expectLastSent(rooms, { type: "ask_rematch" });
+    expect(isDisabled("Ask for a rematch")).toBe(true);
+    sendRoom(rooms, { ...ASKED, accepted: ["Bob"] });
+    act(() => {
+      rooms.room.deliver({
+        type: "accepted",
+        protocolVersion: PROTOCOL_VERSION,
+        actionId: v.parse(ACTION_ID_SCHEMA, "action-1"),
+      });
+    });
+    expect(playerTexts()).toEqual(["Ann (you)No answer yet", "BobAccepted"]);
+    expect(screen.getByRole("timer")).toBeDefined();
+    pressButton("Accept");
+    expectLastSent(rooms, { type: "answer_rematch", answer: "yes" });
+    sendRoom(rooms, { ...ASKED, accepted: ["Ann"] });
+    expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();
+    expect(endOfMatch().textContent).toContain("You have accepted.");
+  });
+
+  it("can decline and says that no rematch started once the question is gone", async () => {
+    const { rooms } = await openEndedRoom(ASKED);
+    pressButton("Decline");
+    expectLastSent(rooms, { type: "answer_rematch", answer: "no" });
+    sendRoom(rooms, ENDED);
+    expect(endOfMatch().textContent).toContain("No rematch started");
+    expect(screen.queryByRole("timer")).toBeNull();
+  });
+
+  it("shows why the room refused the rematch beside its button", async () => {
+    const { rooms } = await openEndedRoom();
+    pressButton("Ask for a rematch");
+    act(() => {
+      rooms.room.deliver({
+        type: "rejected",
+        protocolVersion: PROTOCOL_VERSION,
+        actionId: v.parse(ACTION_ID_SCHEMA, "action-1"),
+        reason: "too_many_unfinished_matches",
+      });
+    });
+    expect(within(endOfMatch()).getByRole("alert").textContent).toContain(
+      "You already have 3 unfinished matches.",
+    );
+    expect(isDisabled("Ask for a rematch")).toBe(false);
+  });
+
+  it("asks inside an open window too", async () => {
+    const { rooms } = await openEndedRoom();
+    pressButton("Traditions");
+    const window = screen.getByRole("dialog", { name: "Traditions" });
+    expect(within(window).queryByRole("button", { name: "Accept" })).toBeNull();
+    sendRoom(rooms, ASKED);
+    expect(within(window).getByRole("button", { name: "Accept" })).toBeDefined();
+    expect(screen.getAllByRole("timer")).toHaveLength(1);
+  });
+
+  it("names every tribe of a rematch by its new seat from the first moment", async () => {
+    const { rooms } = await openEndedRoom();
+    deliverView(rooms, matchView(1, null));
+    expect(endOfMatch()).toBeDefined();
+    const { room } = siteViewOf("Ann", ENDED);
+    const seats = [...(room?.matchPlayers ?? [])].reverse();
+    sendRoom(rooms, { players: ["Bob", "Ann"], state: "running", matchPlayers: seats });
+    expect(screen.queryByRole("region", { name: "The match is over" })).toBeNull();
+    const tribes = within(screen.getByRole("list", { name: "Tribes" })).getAllByRole("listitem");
+    expect(tribes.map(({ textContent }) => textContent.slice(0, 3))).toEqual(["Bob", "Ann"]);
+  });
+
+  it("leaves the room to the lobby without a notice", async () => {
+    const { site } = await openEndedRoom();
+    site.answerWith(() => LOBBY);
+    pressButton("Leave room");
+    expect(await screen.findByRole("heading", { name: "Lobby" })).toBeDefined();
+    expect(site.intentTypes()).toEqual(["open_site", "leave_room"]);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("says that the room was closed when it ends by itself", async () => {
+    const { site, rooms } = await openEndedRoom();
+    site.answerWith(() => LOBBY);
+    await act(async () => {
+      rooms.room.dropConnection(LEFT_ROOM_CODE);
+      await Promise.resolve();
+    });
+    expect(screen.getByRole("alert").textContent).toBe(
+      "You are no longer in room ABCDEF: its match is over, and the room was closed or you left it in another tab.",
+    );
+  });
+});

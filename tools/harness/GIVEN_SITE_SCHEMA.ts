@@ -1,7 +1,8 @@
 import * as v from "valibot";
 import { PLAYER_ICON_SCHEMA } from "../../src/shared/PLAYER_ICON_SCHEMA.ts";
 import { ROOM_SIZES } from "../../src/shared/ROOM_SIZES.ts";
-import { SEATS } from "../../src/shared/SEATS.ts";
+import { CHAT_SCHEMA } from "./CHAT_SCHEMA.ts";
+import { GIVEN_MATCH_SCHEMA } from "./GIVEN_MATCH_SCHEMA.ts";
 
 export const GIVEN_SITE_SCHEMA = v.object({
   today: v.optional(v.object({ emails: v.optional(v.number(), 0) }), {}),
@@ -19,6 +20,7 @@ export const GIVEN_SITE_SCHEMA = v.object({
         icon: v.optional(PLAYER_ICON_SCHEMA),
         username_changes: v.optional(v.number(), 0),
         icon_changes: v.optional(v.number(), 0),
+        saved_games: v.optional(v.array(v.string()), []),
       }),
     ), []),
   rooms: v.optional(
@@ -28,8 +30,9 @@ export const GIVEN_SITE_SCHEMA = v.object({
         size: v.optional(v.picklist(ROOM_SIZES), 2),
         public: v.optional(v.boolean(), false),
         players: v.pipe(v.array(v.string()), v.minLength(1)),
-        state: v.optional(v.picklist(["waiting", "running"]), "waiting"),
-        match: v.optional(v.object({ turn: v.optional(v.picklist(SEATS)) }), {}),
+        state: v.optional(v.picklist(["waiting", "running", "ended", "saved"]), "waiting"),
+        match: v.optional(GIVEN_MATCH_SCHEMA),
+        chat: v.optional(CHAT_SCHEMA, []),
       }),
     ),
     [],

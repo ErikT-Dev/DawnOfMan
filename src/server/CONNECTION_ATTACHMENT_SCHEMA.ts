@@ -4,4 +4,8 @@ import type { ConnectionAttachment } from "./ConnectionAttachment";
 import { SESSION_TOKEN_SCHEMA } from "./SESSION_TOKEN_SCHEMA";
 
 export const CONNECTION_ATTACHMENT_SCHEMA: v.GenericSchema<unknown, ConnectionAttachment> =
-  v.object({ account: ACCOUNT_ID_SCHEMA, token: SESSION_TOKEN_SCHEMA });
+  v.object({
+    account: ACCOUNT_ID_SCHEMA,
+    token: SESSION_TOKEN_SCHEMA,
+    rejectedAt: v.optional(v.array(v.number()), []),
+  });

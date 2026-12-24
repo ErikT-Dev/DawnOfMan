@@ -6,6 +6,7 @@ import type { ConfirmEmailIntent } from "./ConfirmEmailIntent";
 import type { CreateRoomIntent } from "./CreateRoomIntent";
 import type { DeleteAccountIntent } from "./DeleteAccountIntent";
 import type { JoinRoomIntent } from "./JoinRoomIntent";
+import type { LeaveRoomIntent } from "./LeaveRoomIntent";
 import type { LogInIntent } from "./LogInIntent";
 import type { LogOutIntent } from "./LogOutIntent";
 import type { MakeGuestIntent } from "./MakeGuestIntent";
@@ -13,6 +14,7 @@ import type { OpenSiteIntent } from "./OpenSiteIntent";
 import type { RequestResetIntent } from "./RequestResetIntent";
 import type { ResendConfirmationIntent } from "./ResendConfirmationIntent";
 import type { ResetPasswordIntent } from "./ResetPasswordIntent";
+import type { SetRoomSizeIntent } from "./SetRoomSizeIntent";
 import type { SignUpIntent } from "./SignUpIntent";
 
 export type SiteIntent =
@@ -29,6 +31,8 @@ export type SiteIntent =
   | LogInIntent
   | CreateRoomIntent
   | JoinRoomIntent
+  | LeaveRoomIntent
+  | SetRoomSizeIntent
   | AnswerStartIntent
   | LogOutIntent
   | DeleteAccountIntent;

@@ -34,6 +34,11 @@ const ENVELOPE_ENTRIES = {
   token: SESSION_TOKEN_ENTRY,
 };
 
+const REQUEST_ENVELOPE_ENTRIES = {
+  ...ENVELOPE_ENTRIES,
+  actionId: CLIENT_ACTION_ID_SCHEMA,
+};
+
 const ACTION_ENVELOPE_ENTRIES = {
   ...ENVELOPE_ENTRIES,
   actionId: CLIENT_ACTION_ID_SCHEMA,
@@ -76,5 +81,16 @@ export const CLIENT_MESSAGE_SCHEMA: v.GenericSchema<unknown, ClientMessage> = v.
   v.object({ ...ACTION_ENVELOPE_ENTRIES, ...ESCAPE_INTENT_ENTRIES }),
   v.object({ ...ACTION_ENVELOPE_ENTRIES, type: v.literal("end_turn") }),
   v.object({ ...ENVELOPE_ENTRIES, type: v.literal("resync") }),
-  v.object({ ...ENVELOPE_ENTRIES, type: v.literal("send_chat"), text: v.string() }),
+  v.object({ ...REQUEST_ENVELOPE_ENTRIES, type: v.literal("send_chat"), text: v.string() }),
+  v.object({
+    ...REQUEST_ENVELOPE_ENTRIES,
+    type: v.picklist(["mute", "unmute"]),
+    player: v.pipe(v.number(), v.integer()),
+  }),
+  v.object({ ...REQUEST_ENVELOPE_ENTRIES, type: v.literal("ask_rematch") }),
+  v.object({
+    ...REQUEST_ENVELOPE_ENTRIES,
+    type: v.literal("answer_rematch"),
+    answer: v.picklist(["yes", "no"]),
+  }),
 ]);

@@ -25,15 +25,16 @@
   their address. Until they confirm it they play and log in as normal, but cannot reset their
   password. They can ask for the link again without the human check. If an email cannot be sent,
   signup still succeeds. The notices after signup and after a password-reset request say to
-  look in the spam folder too.
+  look in the spam folder too. The one after a reset request also says that the email comes only
+  if an account has confirmed the address, and what to do when none comes.
 - **AC1.5** **Logging in:** a registered user logs in with their username or email address and
   their password. An email address finds the account that confirmed it, or while none has, the
   account that entered it first. A failed login says only that the login failed, whether the
   account exists or not. A guest user who wants to log in to another account logs out first.
 - **AC1.6** A password is 8 to 64 characters.
 - **AC1.7** **Forgotten password:** a registered user with a confirmed address can ask for a reset
-  link, with the human check. An address no account has confirmed is refused with
-  `email_not_confirmed`. The link sets a new password, ends every login of the account, clears
+  link, with the human check. Every valid address gets the same answer, equally fast, whether an
+  account has confirmed it or not; the email goes only to a confirmed one. The link sets a new password, ends every login of the account, clears
   its failed logins (AC1.13) and logs the player in in that browser.
 - **AC1.8** An email address is used only to confirm it and to send password resets. Email
   addresses are never shown to other players.
@@ -41,7 +42,9 @@
   to each address, counting every kind of email together, with addresses compared as in AC1.11.
   An action whose email would go over a limit is refused with `email_limit_reached` and changes
   nothing; the site-wide cap (RM7.5) is refused with `site_daily_cap`. An email that could not be
-  sent does not count. The count for an address stays when an account is deleted.
+  sent does not count. A password-reset request over the limit of the account or address, or
+  whose email could not be sent, sends nothing and gets the usual answer (AC1.7); the site-wide
+  cap is told for every address. The count for an address stays when an account is deleted.
 - **AC1.10** **Changing the email address:** a registered user can change their address, with the
   human check. The new address must be confirmed; until then the old one stays on the account. A
   newer change replaces a pending one. Changing to an address confirmed on another account looks
@@ -59,7 +62,8 @@
   further login on it needs the human check until 15 minutes have passed since the latest failed
   one. An account is never locked. A successful login clears the failed logins. A login refused
   for a missing human check is not a failed login. A username or address no account has is
-  counted the same way.
+  counted the same way. A wrong password when deleting an account (AC1.15) is a failed login on
+  that account, and deleting needs the human check whenever a login on it would.
 - **AC1.14** **Staying logged in:** a login lasts until the player has not used the site for
   90 days in that browser, or logs out. The last use is noted at most once a day.
   - A registered user who logs out keeps their seats: it is as if their connection closed.
@@ -67,7 +71,8 @@
   - A guest user who logs out cannot log back in, and is warned of this first. Logging out leaves
     every match they are in, running or saved (SV4.5), and the room they are waiting in.
 - **AC1.15** **Deleting an account:** a registered user can delete their account, giving its
-  password; a wrong one is refused with `password_wrong` and changes nothing. The email address
+  password; a wrong one is refused with `password_wrong`, keeps the account and counts as a failed
+  login (AC1.13). The email address
   and password are removed, the username becomes free, and match records show "Deleted player"
   (HI1.4). Deleting ends every login and every emailed link of the account, leaves every match
   the player is in, running or saved (SV4.5), and the room they are waiting in. A guest user
@@ -121,7 +126,8 @@
     confirm it and send password resets, and a one-way hash of your password, never the password
     itself; a one-way code for each browser you are logged in in, with its last day of use; the
     times of failed logins and of changes of your username and icon, and today's counts of
-    emails, actions and match starts, for the limits; your matches: their room chat, their moves
+    emails, actions and match starts, for the limits; your matches: their room chat and the
+    players you muted there (RM5.6), their moves
     (for replays and saved games) and their match records.
   - **How long:** an account until it is deleted, a guest account until 90 days without use; a
     login until 90 days without use or logging out; failed logins for 15 minutes; the times

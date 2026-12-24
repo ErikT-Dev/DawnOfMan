@@ -1,24 +1,23 @@
 import { parseSiteIntent } from "../shared/parseSiteIntent";
 import type { SiteIntent } from "../shared/SiteIntent";
 import type { SiteReply } from "../shared/SiteReply";
-import { answerStart } from "./answerStart";
 import { changeEmail } from "./changeEmail";
 import { changeIcon } from "./changeIcon";
 import { changeUsername } from "./changeUsername";
 import { confirmEmail } from "./confirmEmail";
-import { createRoom } from "./createRoom";
 import { deleteAccount } from "./deleteAccount";
 import { findLogin } from "./findLogin";
-import { joinRoom } from "./joinRoom";
+import { handleRoomIntent } from "./handleRoomIntent";
+import { isRoomIntent } from "./isRoomIntent";
 import { logIn } from "./logIn";
 import { logOut } from "./logOut";
 import { makeGuest } from "./makeGuest";
-import { passesHumanCheck } from "./passesHumanCheck";
 import { rejectedMessage } from "./rejectedMessage";
 import { requestReset } from "./requestReset";
 import { resendConfirmation } from "./resendConfirmation";
 import { resetPassword } from "./resetPassword";
 import { signUp } from "./signUp";
+import type { SiteCall } from "./SiteCall";
 import { siteViewMessage } from "./siteViewMessage";
 import { siteViewOf } from "./siteViewOf";
 import { visitorViewMessage } from "./visitorViewMessage";
@@ -46,19 +45,19 @@ function needsNoLogin(intent: SiteIntent): intent is IntentWithoutLogin {
 async function handleIntentWithoutLogin(
   env: Env,
   intent: IntentWithoutLogin,
-  siteAddress: string,
+  call: SiteCall,
 ): Promise<SiteReply> {
   switch (intent.type) {
     case "make_guest":
       return makeGuest(env, intent);
     case "sign_up":
-      return signUp(env, intent, siteAddress);
+      return signUp(env, intent, call.siteAddress);
     case "confirm_email":
       return confirmEmail(env, intent);
     case "log_in":
       return logIn(env, intent);
     case "request_reset":
-      return requestReset(env, intent, siteAddress);
+      return requestReset(env, intent, call);
     case "reset_password":
       return resetPassword(env, intent);
   }
@@ -67,28 +66,23 @@ async function handleIntentWithoutLogin(
 async function handleAccountIntent(
   env: Env,
   intent: AccountIntent,
-  siteAddress: string,
+  call: SiteCall,
 ): Promise<SiteReply> {
   const login = await findLogin(env.DB, intent.token ?? null, Date.now());
   if (!login.ok) {
     return rejectedMessage(null, login.error);
   }
   const { account } = login.value;
+  if (isRoomIntent(intent)) {
+    return handleRoomIntent(env, account, intent);
+  }
   switch (intent.type) {
     case "open_site":
       return siteViewMessage(await siteViewOf(env.DB, account));
-    case "create_room":
-      return (await passesHumanCheck(env, intent.humanCheck))
-        ? createRoom(env.DB, account, intent)
-        : rejectedMessage(null, "human_check_failed");
-    case "join_room":
-      return joinRoom(env.DB, account, intent.code);
-    case "answer_start":
-      return answerStart(env, account, intent);
     case "resend_confirmation":
-      return resendConfirmation(env, account, siteAddress);
+      return resendConfirmation(env, account, call.siteAddress);
     case "change_email":
-      return changeEmail(env, account, intent, siteAddress);
+      return changeEmail(env, account, intent, call.siteAddress);
     case "change_username":
       return changeUsername(env, account, intent);
     case "change_icon":
@@ -100,11 +94,7 @@ async function handleAccountIntent(
   }
 }
 
-export async function handleSiteIntent(
-  env: Env,
-  raw: string,
-  siteAddress: string,
-): Promise<SiteReply> {
+export async function handleSiteIntent(env: Env, raw: string, call: SiteCall): Promise<SiteReply> {
   const parsed = parseSiteIntent(raw);
   if (!parsed.ok) {
     return rejectedMessage(null, parsed.error);
@@ -114,6 +104,6 @@ export async function handleSiteIntent(
     return visitorViewMessage(env.DB);
   }
   return needsNoLogin(intent)
-    ? handleIntentWithoutLogin(env, intent, siteAddress)
-    : handleAccountIntent(env, intent, siteAddress);
+    ? handleIntentWithoutLogin(env, intent, call)
+    : handleAccountIntent(env, intent, call);
 }

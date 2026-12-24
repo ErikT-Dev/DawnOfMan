@@ -15,10 +15,20 @@ const WAITING_VIEW = {
     isPublic: false,
     state: "waiting",
     players: [
-      { username: "Ann", icon: ICON, isYou: true, hasAccepted: false },
-      { username: "Bob", icon: ICON, isYou: false, hasAccepted: true },
+      { chatId: null, username: "Ann", icon: ICON, isYou: true, isOwner: true, hasAccepted: false },
+      {
+        chatId: null,
+        username: "Bob",
+        icon: ICON,
+        isYou: false,
+        isOwner: false,
+        hasAccepted: true,
+      },
     ],
-    isAskingToStart: true,
+    matchPlayers: [],
+    startQuestionEndsAt: 20_000,
+    rematchQuestionEndsAt: null,
+    serverTime: 0,
   },
 };
 

@@ -1,5 +1,5 @@
 import type { AccountSet } from "./AccountSet";
-import { leaveWaitingRoom } from "./leaveWaitingRoom";
+import { leaveUnlessPlaying } from "./leaveUnlessPlaying";
 
 export function deleteAccounts(
   db: D1Database,
@@ -9,7 +9,7 @@ export function deleteAccounts(
   const forgetFailures = `DELETE FROM failed_logins
 WHERE subject IN (SELECT 'account:' || id FROM accounts WHERE id IN (${query}))`;
   return [
-    ...leaveWaitingRoom(db, accounts),
+    ...leaveUnlessPlaying(db, accounts),
     db.prepare(forgetFailures).bind(value),
     db.prepare(`DELETE FROM accounts WHERE id IN (${query})`).bind(value),
   ];

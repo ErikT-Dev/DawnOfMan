@@ -39,6 +39,9 @@ function deckCardsShown(
   text: string,
   hidden: HiddenFromSeat,
 ): ReadonlyArray<string> {
+  if (message.type.startsWith("chat")) {
+    return [];
+  }
   const { state } = hidden;
   const orders = [...state.decks, state.eventDeck].filter((deck) =>
     orderStartTexts(deck).some((start) => text.includes(start)),

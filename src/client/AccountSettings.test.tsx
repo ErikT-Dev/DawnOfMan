@@ -197,6 +197,23 @@ describe("the account settings", () => {
     expect(site.savedToken).toBeNull();
   });
 
+  it("pass the human check and ask again to delete the account when the server wants it", async () => {
+    const site = siteOfAnn(registered(), (intent) =>
+      "humanCheck" in intent
+        ? FakeSite.rejected("password_wrong")
+        : FakeSite.rejected("human_check_failed"),
+    );
+    openSiteAt("#delete-account", site);
+    await screen.findByRole("heading", { name: "Delete account" });
+    fillField("Password", "wrong-password");
+    pressButton("Delete my account");
+    expect((await screen.findByRole("alert")).textContent).toBe(REASON_TEXTS.password_wrong);
+    expect(site.intents.slice(-2)).toEqual([
+      { ...LOGIN, type: "delete_account", password: "wrong-password" },
+      { ...LOGIN, type: "delete_account", password: "wrong-password", humanCheck: "human-1" },
+    ]);
+  });
+
   it.each(["#change-email", "#delete-account"])(
     "show a guest who opens %s the settings",
     async (hash) => {

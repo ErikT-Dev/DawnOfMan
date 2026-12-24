@@ -4,6 +4,7 @@
 }
 
 .identity {
+  flex: 1;
   display: flex;
   align-items: center;
   gap: var(--space-small);
@@ -13,10 +14,32 @@
   color: var(--colour-heading);
 }
 
-.choices {
+.columns {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  flex: 1;
+  grid-template-columns: minmax(340px, 2fr) 3fr;
   gap: var(--space-medium);
+}
+
+.forms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-medium);
+}
+
+.fieldAndButton {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-small);
+}
+
+.fieldAndButton > button {
+  align-self: end;
+}
+
+.fieldAndButton input {
+  width: 100%;
+  min-width: 0;
 }
 
 .code {
@@ -25,16 +48,26 @@
 }
 
 .usernameField {
-  max-width: 360px;
+  flex: 1;
+  max-width: 320px;
+  margin-right: auto;
 }
 
 .lobby {
   display: grid;
-  grid-template-columns: 880px 300px;
+  flex: 0 1 860px;
+  grid-template-columns: 1fr 280px;
   gap: 24px;
+  width: min(1480px, 100vw - 2 * var(--space-large));
+  min-height: min-content;
+}
+
+.main {
+  padding: 24px;
 }
 
 .online {
+  padding: 24px;
   height: 0;
   min-height: 100%;
   overflow-y: auto;
@@ -52,6 +85,54 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.publicRooms {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-small);
+  min-height: 0;
+  margin: -2px -10px -2px -2px;
+  padding: 2px 8px 2px 2px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.publicRoom {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--space-medium);
+  align-items: center;
+  padding: var(--space-small) var(--space-small) var(--space-small) var(--space-medium);
+  border: 1px solid var(--colour-divider);
+  border-radius: var(--radius-control);
+  background: var(--colour-surface-sunken);
+}
+
+.publicRoom > button {
+  align-self: center;
+}
+
+.noRooms {
+  margin: auto;
+  text-align: center;
+}
+
+.roomPlayers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-tiny) var(--space-medium);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roomPlayer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-tiny);
 }
 
 .onlinePlayer {

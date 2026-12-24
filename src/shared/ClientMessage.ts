@@ -1,5 +1,6 @@
 import type { ActionMessage } from "./ActionMessage";
+import type { ChatRequest } from "./ChatRequest";
+import type { RematchMessage } from "./RematchMessage";
 import type { ResyncMessage } from "./ResyncMessage";
-import type { SendChatMessage } from "./SendChatMessage";
 
-export type ClientMessage = ActionMessage | ResyncMessage | SendChatMessage;
+export type ClientMessage = ActionMessage | ChatRequest | RematchMessage | ResyncMessage;

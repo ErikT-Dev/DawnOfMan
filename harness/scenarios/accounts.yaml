@@ -361,7 +361,7 @@
     emails:
       - { to: ann@example.com, kind: reset }
 
-- name: A reset for an address no account has confirmed is refused
+- name: A reset for an address no account has confirmed gets the usual answer and sends nothing
   covers: [AC1.4, AC1.7]
   given:
     accounts:
@@ -369,7 +369,16 @@
   when:
     - { action: request_reset, as: Ann, email: ann@example.com }
   then:
-    rejected: email_not_confirmed
+    emails: []
+
+- name: A reset for an address no account has entered gets the usual answer and sends nothing
+  covers: [AC1.7]
+  given:
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
+  when:
+    - { action: request_reset, as: Ann, email: nobody@example.com }
+  then:
     emails: []
 
 - name: A reset request needs the human check
@@ -408,16 +417,17 @@
   then:
     rejected: login_failed
 
-- name: A reset that would be the fourth email of the day for the account is refused
-  covers: [AC1.9]
+- name: A reset that would be the fourth email of the day for the account gets the usual answer and sends nothing
+  covers: [AC1.7, AC1.9]
   given:
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false, emails_today: 3 }
   when:
     - { action: request_reset, as: Ann, email: ann@example.com }
   then:
-    rejected: email_limit_reached
     emails: []
+    accounts:
+      - { name: Ann, emails_today: 3 }
 
 - name: Every kind of email counts toward the 3 a day of an account
   covers: [AC1.9]
@@ -449,6 +459,18 @@
     rejected: email_limit_reached
     accounts:
       - { name: Bob, emails_today: 0 }
+
+- name: A reset over the site-wide cap is refused in the same way for an address no account has
+  covers: [AC1.7, AC1.9]
+  given:
+    today: { emails: 90 }
+    accounts:
+      - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer, logged_in: false }
+  when:
+    - { action: request_reset, as: Ann, email: nobody@example.com }
+  then:
+    rejected: site_daily_cap
+    emails: []
 
 - name: An email over the site-wide cap is refused
   covers: [AC1.9]
@@ -778,8 +800,8 @@
     accounts:
       - { name: Ann, registered: false, exists: true }
 
-- name: Deleting an account with a wrong password is refused and changes nothing
-  covers: [AC1.15]
+- name: Deleting an account with a wrong password is refused and counts as a failed login
+  covers: [AC1.13, AC1.15]
   given:
     accounts:
       - { name: Ann, registered: true, email: ann@example.com, email_confirmed: true, password: hunter-gatherer }
@@ -788,7 +810,48 @@
   then:
     rejected: password_wrong
     accounts:
-      - { name: Ann, exists: true, email: ann@example.com, logged_in: true }
+      - { name: Ann, exists: true, email: ann@example.com, logged_in: true, failed_logins: 1 }
+
+- name: After 3 wrong passwords deleting an account needs the human check
+  covers: [AC1.12, AC1.13, AC1.15]
+  given:
+    accounts:
+      - { name: Ann, registered: true, password: hunter-gatherer }
+  when:
+    - { action: delete_account, as: Ann, password: wrong-1, human_check: false }
+    - { action: delete_account, as: Ann, password: wrong-2, human_check: false }
+    - { action: delete_account, as: Ann, password: wrong-3, human_check: false }
+    - { action: delete_account, as: Ann, password: hunter-gatherer, human_check: false }
+  then:
+    rejected: human_check_failed
+    accounts:
+      - { name: Ann, exists: true, logged_in: true, failed_logins: 3 }
+
+- name: After 3 wrong passwords an account is deleted with its password and the human check
+  covers: [AC1.13, AC1.15]
+  given:
+    accounts:
+      - { name: Ann, registered: true, password: hunter-gatherer, failed_logins: 3 }
+  when:
+    - { action: delete_account, as: Ann, password: hunter-gatherer }
+  then:
+    accounts:
+      - { name: Ann, exists: false }
+
+- name: Wrong passwords at login and when deleting the account count together
+  covers: [AC1.13, AC1.15]
+  given:
+    accounts:
+      - { name: Ann, registered: true, password: hunter-gatherer }
+  when:
+    - { action: log_in, as: Ann, username: Ann, password: wrong-1 }
+    - { action: log_in, as: Ann, username: Ann, password: wrong-2 }
+    - { action: delete_account, as: Ann, password: wrong-3 }
+    - { action: log_in, as: Ann, username: Ann, password: hunter-gatherer, human_check: false }
+  then:
+    rejected: human_check_failed
+    accounts:
+      - { name: Ann, failed_logins: 3 }
 
 - name: A guest user cannot delete their account
   covers: [AC1.15]

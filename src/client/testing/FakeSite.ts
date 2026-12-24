@@ -1,8 +1,10 @@
 import * as v from "valibot";
-import type { FollowPlayersOnline } from "../../hosts/FollowPlayersOnline";
+import type { FollowSiteLists } from "../../hosts/FollowSiteLists";
+import type { SiteListListeners } from "../../hosts/SiteListListeners";
 import type { SitePost } from "../../hosts/SitePost";
 import type { OnlinePlayerView } from "../../shared/OnlinePlayerView";
 import { PROTOCOL_VERSION } from "../../shared/PROTOCOL_VERSION";
+import type { PublicRoomView } from "../../shared/PublicRoomView";
 import type { ReasonCode } from "../../shared/ReasonCode";
 import { SESSION_TOKEN_ENTRY } from "../../shared/SESSION_TOKEN_ENTRY";
 import type { SessionToken } from "../../shared/SessionToken";
@@ -22,7 +24,7 @@ export class FakeSite {
   savedToken: SessionToken | null;
   humanCheckAnswer: HumanCheckAnswer | null = null;
   private humanChecks = 0;
-  private followers: ReadonlyArray<(players: ReadonlyArray<OnlinePlayerView>) => void> = [];
+  private followers: ReadonlyArray<SiteListListeners> = [];
   private answer: (intent: SiteIntent) => SiteAnswer;
 
   constructor(savedToken: SessionToken | null, answer: (intent: SiteIntent) => SiteAnswer) {
@@ -82,11 +84,11 @@ export class FakeSite {
     );
   };
 
-  readonly followPlayersOnline: FollowPlayersOnline = (token, onPlayers) => {
+  readonly followSiteLists: FollowSiteLists = (token, listeners) => {
     this.followedAs.push(token);
-    this.followers = [...this.followers, onPlayers];
+    this.followers = [...this.followers, listeners];
     return () => {
-      this.followers = this.followers.filter((follower) => follower !== onPlayers);
+      this.followers = this.followers.filter((follower) => follower !== listeners);
     };
   };
 
@@ -102,7 +104,13 @@ export class FakeSite {
 
   sendPlayersOnline(players: ReadonlyArray<OnlinePlayerView>): void {
     for (const follower of this.followers) {
-      follower(players);
+      follower.onPlayers(players);
+    }
+  }
+
+  sendPublicRooms(rooms: ReadonlyArray<PublicRoomView>): void {
+    for (const follower of this.followers) {
+      follower.onPublicRooms(rooms);
     }
   }
 

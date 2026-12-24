@@ -1,30 +1,33 @@
 import type { AnswerStartIntent } from "../shared/AnswerStartIntent";
 import type { SiteReply } from "../shared/SiteReply";
+import { acceptStart } from "./acceptStart";
+import { findAccount } from "./findAccount";
 import { findRoom } from "./findRoom";
-import { isAskingToStart } from "./isAskingToStart";
+import { refreshRoom } from "./refreshRoom";
 import { rejectedMessage } from "./rejectedMessage";
+import { removeWithRejoinWait } from "./removeWithRejoinWait";
 import { siteViewMessage } from "./siteViewMessage";
 import { siteViewOf } from "./siteViewOf";
-import { startMatchWhenAllAccepted } from "./startMatchWhenAllAccepted";
+import { startQuestionEndsAt } from "./startQuestionEndsAt";
 import type { StoredAccount } from "./StoredAccount";
-
-const ACCEPT_START = `UPDATE rooms SET accepted = json_insert(accepted, '$[#]', ?1)
-WHERE id = ?2 AND state = 'waiting' AND json_array_length(players) = size
-AND NOT EXISTS (SELECT 1 FROM json_each(rooms.accepted) WHERE json_each.value = ?1)`;
 
 export async function answerStart(
   env: Env,
   account: StoredAccount,
-  intent: AnswerStartIntent,
+  { answer }: AnswerStartIntent,
 ): Promise<SiteReply> {
+  const now = Date.now();
   const room = account.roomId === null ? null : await findRoom(env.DB, { id: account.roomId });
-  if (room === null || !isAskingToStart(room)) {
+  if (room === null || startQuestionEndsAt(room, now) === null) {
     return rejectedMessage(null, "no_question_open");
   }
-  if (intent.answer === "no") {
-    return rejectedMessage(null, "unknown_action");
-  }
-  await env.DB.prepare(ACCEPT_START).bind(account.id, room.id).run();
-  await startMatchWhenAllAccepted(env, room.id);
-  return siteViewMessage(await siteViewOf(env.DB, account));
+  const isAnswered =
+    answer === "yes"
+      ? await acceptStart(env, account.id, room.id, now)
+      : await removeWithRejoinWait(env.DB, { roomId: room.id, now, declinedBy: account.id });
+  await refreshRoom(env, room.id);
+  const current = isAnswered ? await findAccount(env.DB, account.id) : null;
+  return current === null
+    ? rejectedMessage(null, "no_question_open")
+    : siteViewMessage(await siteViewOf(env.DB, current));
 }

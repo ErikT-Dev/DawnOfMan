@@ -4,4 +4,5 @@ import type { AccountId } from "./AccountId";
 export type ConnectionAttachment = {
   readonly account: AccountId;
   readonly token: SessionToken;
+  readonly rejectedAt: ReadonlyArray<number>;
 };

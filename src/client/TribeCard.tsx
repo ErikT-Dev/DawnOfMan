@@ -10,6 +10,7 @@ import { playerColourToken } from "./playerColourToken";
 import { PlayerIconImage } from "./PlayerIconImage";
 import { playerName } from "./playerName";
 import { tribeCardLine } from "./tribeCardLine";
+import type { TribeStatus } from "./tribeStatusOf";
 import { TribeTimeBank } from "./TribeTimeBank";
 
 type Props = {
@@ -19,25 +20,21 @@ type Props = {
   readonly clock: ClockView | null;
   readonly clockOffsetMs: number;
   readonly isOwn: boolean;
-  readonly isPlaying: boolean;
+  readonly status: TribeStatus | null;
   readonly isShown: boolean;
   readonly onShowBoard: (seat: Seat) => void;
 };
 
-function statusOf(tribe: TribeView, isPlaying: boolean): "Away" | "Playing" | "Waiting" {
-  if (tribe.isAway) {
-    return "Away";
-  }
-  return isPlaying ? "Playing" : "Waiting";
-}
-
-const STATUS_CLASSES = { Away: "away", Playing: "playing", Waiting: "waiting" } as const;
+const STATUS_CLASSES = {
+  Away: "away",
+  Playing: "playing",
+  Waiting: "waiting",
+  Winner: "playing",
+} as const satisfies Readonly<Record<TribeStatus, string>>;
 
 export function TribeCard(props: Props): ReactElement {
-  const { tribe, players, icon, clock, clockOffsetMs, isOwn, isPlaying, isShown, onShowBoard } =
-    props;
+  const { tribe, players, icon, clock, clockOffsetMs, isOwn, status, isShown, onShowBoard } = props;
   const { seat, influenceCount, strength, victoryPoints, age } = tribe;
-  const status = statusOf(tribe, isPlaying);
   return (
     <li className={isOwn ? styles["ownTribe"] : styles["tribe"]}>
       <div className={styles["tribeHeader"]}>
@@ -58,7 +55,7 @@ export function TribeCard(props: Props): ReactElement {
           {playerName(players, seat)}
           {isOwn ? " (you)" : ""}, {PLAYER_COLOURS[seat]}
         </button>
-        <span className={styles[STATUS_CLASSES[status]]}>{status}</span>
+        {status === null ? null : <span className={styles[STATUS_CLASSES[status]]}>{status}</span>}
       </div>
       <dl className={styles["tribeCounts"]}>
         <div className={styles["tribeCount"]}>

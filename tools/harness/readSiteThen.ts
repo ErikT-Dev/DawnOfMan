@@ -1,6 +1,7 @@
 import { accountsForThen } from "./accountsForThen.ts";
 import { deliveredForThen } from "./deliveredForThen.ts";
 import { onlineForThen } from "./onlineForThen.ts";
+import { publicRoomsForThen } from "./publicRoomsForThen.ts";
 import { roomsForThen } from "./roomsForThen.ts";
 import { screensForThen } from "./screensForThen.ts";
 import type { SiteContext } from "./SiteContext.ts";
@@ -23,6 +24,10 @@ export async function readSiteThen(
       return deliveredForThen(context, expected);
     case "online":
       return onlineForThen(context);
+    case "public_rooms":
+      return publicRoomsForThen(context);
+    case "log":
+      return context.exportedLogs.at(-1);
     case "emails":
       return context.emails.map(({ to, kind }) => ({ to, kind }));
     default:

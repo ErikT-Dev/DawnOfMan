@@ -22,6 +22,7 @@ const AWAY_VIEW_SCHEMA = v.object({
 type RoomListener = {
   readonly received: unknown[];
   readonly send: (message: Readonly<Record<string, unknown>>) => void;
+  readonly closed: Promise<number>;
   readonly close: () => void;
 };
 
@@ -40,12 +41,18 @@ async function listenAs(name: string, account: AccountId): Promise<RoomListener>
   socket.addEventListener("message", (event) => {
     received.push(JSON.parse(String(event.data)));
   });
+  const closed = new Promise<number>((resolve) => {
+    socket.addEventListener("close", (event) => {
+      resolve(event.code);
+    });
+  });
   socket.accept();
   return {
     received,
     send: (message) => {
       socket.send(JSON.stringify({ protocolVersion: PROTOCOL_VERSION, token, ...message }));
     },
+    closed,
     close: () => {
       socket.close(1000, "done");
     },
@@ -93,19 +100,24 @@ describe("Room away players", () => {
     ]);
   });
 
-  it("sends no new view when a second window of a connected player opens or closes", async () => {
-    await seatOf("away-second-window", BOB);
-    const ann = await listenAs("away-second-window", ANN);
-    const second = await listenAs("away-second-window", ANN);
+  it("moves a player to the tab they opened last without showing them away", async () => {
+    await seatOf("away-second-tab", BOB);
+    const bob = await listenAs("away-second-tab", BOB);
+    const first = await listenAs("away-second-tab", ANN);
+    const second = await listenAs("away-second-tab", ANN);
 
-    second.close();
-    ann.send({ type: "resync" });
+    expect(await first.closed).toBe(4004);
+    first.close();
+    await expect
+      .poll(async () => env.ROOMS.getByName("away-second-tab").connectedAccounts())
+      .toHaveLength(2);
+    second.send({ type: "resync" });
 
     await vi.waitFor(() => {
-      expect(awayStatesOf(ann)).toHaveLength(2);
+      expect(awayStatesOf(second)).toHaveLength(2);
     });
-    expect(awayStatesOf(second)).toHaveLength(1);
-    expect(awayStatesOf(ann).map(({ awaySeats }) => awaySeats.length)).toEqual([1, 1]);
+    expect(awayStatesOf(second).map(({ awaySeats }) => awaySeats)).toEqual([[], []]);
+    expect(awayStatesOf(bob).map(({ awaySeats }) => awaySeats.length)).toEqual([1, 0]);
   });
 
   it("shows a player whose login ended as away at once", async () => {

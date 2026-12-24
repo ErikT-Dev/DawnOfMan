@@ -23,23 +23,25 @@ export function JoinRoomForm({ isSending, onJoinRoom }: Props): ReactElement {
       <h3 id="join-room-heading" className={site["subtitle"]}>
         Join a room
       </h3>
-      <p className={site["muted"]}>A room another player made, with the code they gave you.</p>
-      <label className={site["field"]}>
-        <span className={site["label"]}>Room code</span>
-        <input
-          className={`${site["input"] ?? ""} ${styles["code"] ?? ""}`}
-          value={code}
-          maxLength={ROOM_CODE_LENGTH}
-          autoComplete="off"
-          spellCheck={false}
-          onChange={(event) => {
-            setCode(event.target.value.toUpperCase());
-          }}
-        />
-      </label>
-      <button type="submit" className={site["primaryButton"]} disabled={isSending}>
-        Join room
-      </button>
+      <p className={site["muted"]}>With the code another player gave you.</p>
+      <div className={styles["fieldAndButton"]}>
+        <label className={site["field"]}>
+          <span className={site["label"]}>Room code</span>
+          <input
+            className={`${site["input"] ?? ""} ${styles["code"] ?? ""}`}
+            value={code}
+            maxLength={ROOM_CODE_LENGTH}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(event) => {
+              setCode(event.target.value.toUpperCase());
+            }}
+          />
+        </label>
+        <button type="submit" className={site["primaryButton"]} disabled={isSending}>
+          Join room
+        </button>
+      </div>
     </form>
   );
 }

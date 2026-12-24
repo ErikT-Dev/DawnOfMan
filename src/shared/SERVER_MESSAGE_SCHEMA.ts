@@ -1,5 +1,7 @@
 import * as v from "valibot";
 import { ACTION_ID_SCHEMA } from "./ACTION_ID_SCHEMA";
+import { CHAT_MESSAGE_VIEW_SCHEMA } from "./CHAT_MESSAGE_VIEW_SCHEMA";
+import { CHAT_REFUSALS } from "./CHAT_REFUSALS";
 import { CLOCK_VIEW_SCHEMA } from "./CLOCK_VIEW_SCHEMA";
 import { EVENT_CARDS } from "./EVENT_CARDS";
 import { EVENT_SPOT_NAMES } from "./EVENT_SPOT_NAMES";
@@ -10,6 +12,7 @@ import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "./LAND_TYPES";
 import { LEARNINGS_SCHEMA } from "./LEARNINGS_SCHEMA";
 import { REJECTED_MESSAGE_SCHEMA } from "./REJECTED_MESSAGE_SCHEMA";
+import { ROOM_VIEW_SCHEMA } from "./ROOM_VIEW_SCHEMA";
 import { SEASONS } from "./SEASONS";
 import { SEATS } from "./SEATS";
 import type { ServerMessage } from "./ServerMessage";
@@ -77,9 +80,38 @@ export const SERVER_MESSAGE_SCHEMA: v.GenericSchema<unknown, ServerMessage> = v.
     view: PLAYER_VIEW_SCHEMA,
   }),
   v.object({
+    type: v.literal("room_view"),
+    protocolVersion: v.number(),
+    room: ROOM_VIEW_SCHEMA,
+  }),
+  v.object({
     type: v.literal("accepted"),
     protocolVersion: v.number(),
     actionId: ACTION_ID_SCHEMA,
   }),
   REJECTED_MESSAGE_SCHEMA,
+  v.object({
+    type: v.literal("chat"),
+    protocolVersion: v.number(),
+    message: CHAT_MESSAGE_VIEW_SCHEMA,
+  }),
+  v.object({
+    type: v.literal("chat_history"),
+    protocolVersion: v.number(),
+    messages: v.array(CHAT_MESSAGE_VIEW_SCHEMA),
+    muted: v.array(v.number()),
+  }),
+  v.object({
+    type: v.literal("chat_sent"),
+    protocolVersion: v.number(),
+    actionId: ACTION_ID_SCHEMA,
+    message: CHAT_MESSAGE_VIEW_SCHEMA,
+  }),
+  v.object({
+    type: v.literal("chat_refused"),
+    protocolVersion: v.number(),
+    actionId: ACTION_ID_SCHEMA,
+    reason: v.picklist(CHAT_REFUSALS),
+    canSendAgainAfterMs: v.nullable(v.number()),
+  }),
 ]);

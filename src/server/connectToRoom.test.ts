@@ -3,10 +3,17 @@ import { describe, expect, it } from "vitest";
 import { DAY_MS } from "./DAY_MS";
 import { databaseRows } from "./testing/databaseRows";
 import { makeGuestToken } from "./testing/makeGuestToken";
+import { roomOfReply } from "./testing/roomOfReply";
+import { sendAs } from "./testing/sendAs";
 import { setLastUse } from "./testing/setLastUse";
 import { startedMatch } from "./testing/startedMatch";
+import { waitingRoom } from "./testing/waitingRoom";
 import { watchConsole } from "./testing/watchConsole";
 import { withoutServerTime } from "./testing/withoutServerTime";
+
+const ACCEPT_WITHOUT_MATCH = `UPDATE rooms SET state = 'running', asked_at = NULL, accepted = (
+  SELECT json_group_array(place.value ->> 'account') FROM json_each(rooms.players) AS place
+) WHERE code = ?`;
 
 async function openConnection(code: string, protocols: string | null): Promise<Response> {
   const headers: Record<string, string> = { Upgrade: "websocket" };
@@ -83,6 +90,21 @@ describe("connecting to a room", () => {
     ]);
     expect(await databaseRows()).toEqual(before);
     expect(linesLogged()).toEqual([]);
+  });
+
+  it("finishes a start that stopped before the room had its match", async () => {
+    const [, second = ""] = await waitingRoom(2, ["Stalled1", "Stalled2"]);
+    const { code } = roomOfReply((await sendAs(second, "open_site")).reply);
+    await env.DB.prepare(ACCEPT_WITHOUT_MATCH).bind(code).run();
+
+    const socket = await connectedSocket(code, second);
+
+    expect(await firstMessage(socket)).toMatchObject({ type: "view" });
+    socket.close();
+    expect(roomOfReply((await sendAs(second, "open_site")).reply)).toMatchObject({
+      state: "running",
+      accepted: [],
+    });
   });
 
   it("answers a code that no room has as an unknown address", async () => {

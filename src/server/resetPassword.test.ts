@@ -1,6 +1,10 @@
+import { createExecutionContext, waitOnExecutionContext } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
+import { DAY_MS } from "./DAY_MS";
+import { requestReset } from "./requestReset";
+import { SITE_EMAILS_PER_DAY } from "./SITE_EMAILS_PER_DAY";
 import { databaseRows } from "./testing/databaseRows";
 import { emailsTo } from "./testing/emailsTo";
 import { linkTokensTo } from "./testing/linkTokensTo";
@@ -14,6 +18,7 @@ import { watchConsole } from "./testing/watchConsole";
 
 type SiteAnswer = Awaited<ReturnType<typeof sendSiteIntent>>;
 
+const RESET_REQUESTED = { type: "reset_requested", protocolVersion: PROTOCOL_VERSION };
 const NEW_PASSWORD = "mammoth-hunter";
 
 async function askForReset(
@@ -51,39 +56,113 @@ describe("asking for a reset link", () => {
 
     const { reply } = await askForReset("ASKER+other@example.com");
 
-    expect(reply).toEqual({ type: "reset_requested", protocolVersion: PROTOCOL_VERSION });
+    expect(reply).toEqual(RESET_REQUESTED);
     expect(await emailsTo("ASKER+other@example.com")).toEqual([]);
     const [token = "no link"] = await linkTokensTo("asker@example.com", "reset");
     expect(token).not.toBe("no link");
     expect(JSON.stringify(await databaseRows())).not.toContain(token);
   });
 
-  it("is refused with its reason and changes nothing", async () => {
+  it("answers the same for every address, and only a confirmed one with emails left gets one", async () => {
+    await registeredToken("Sure", { email: "sure@example.com", isConfirmed: true });
     await registeredToken("Unsure", { email: "unsure@example.com" });
     await registeredToken("Unreached", {
       email: "undeliverable+reset@example.com",
       isConfirmed: true,
     });
+    for (let request = 0; request < 3; request += 1) {
+      await askForReset("sure@example.com");
+    }
     const before = await databaseRows();
+    const linesLogged = watchConsole();
 
-    const replies = [
+    const answers = [
+      await askForReset("sure@example.com"),
       await askForReset("unsure@example.com"),
       await askForReset("nobody@example.com"),
       await askForReset("undeliverable+reset@example.com"),
+    ];
+
+    expect(answers).toEqual(answers.map(() => ({ status: 200, reply: RESET_REQUESTED })));
+    expect(await emailsTo("sure@example.com")).toHaveLength(3);
+    expect(await emailsTo("unsure@example.com")).toEqual([]);
+    expect(await emailsTo("nobody@example.com")).toEqual([]);
+    expect(await databaseRows()).toEqual(before);
+    expect(linesLogged()).toEqual([["The email service did not take a password reset email."]]);
+  });
+
+  it("answers before the account is looked up, and logs a failure without the address", async () => {
+    const lookup = new AbortController();
+    const failedLookup = new Promise<never>((resolve, reject) => {
+      lookup.signal.addEventListener("abort", () => {
+        reject(new Error("no answer about slow@example.com"));
+      });
+    });
+    const context = createExecutionContext();
+    const latestLookup = setTimeout(() => {
+      lookup.abort();
+    }, 1000);
+    const linesLogged = watchConsole();
+    const database = new Proxy(env.DB, {
+      get: (db, name): unknown =>
+        name === "prepare"
+          ? (query: string) =>
+              query.includes("FROM accounts")
+                ? { bind: () => ({ first: () => failedLookup }) }
+                : db.prepare(query)
+          : Reflect.get(db, name),
+    });
+
+    const reply = await requestReset(
+      { ...env, DB: database },
+      {
+        type: "request_reset",
+        protocolVersion: PROTOCOL_VERSION,
+        email: "slow@example.com",
+        humanCheck: crypto.randomUUID(),
+      },
+      { siteAddress: "https://dawn-of-man.test", background: context },
+    );
+
+    clearTimeout(latestLookup);
+    expect(lookup.signal.aborted).toBe(false);
+    expect(reply).toEqual(RESET_REQUESTED);
+    lookup.abort();
+    await waitOnExecutionContext(context);
+    expect(linesLogged()).toEqual([["A password reset could not be finished."]]);
+  });
+
+  it("is refused for every address alike once the site has sent its emails of the day", async () => {
+    await registeredToken("Capped", { email: "capped@example.com", isConfirmed: true });
+    await env.DB.prepare(
+      `WITH RECURSIVE numbers (number) AS (SELECT 1 UNION ALL SELECT number + 1 FROM numbers
+WHERE number < ?1) INSERT INTO sent_emails (id, account_id, address_hash, day_ends_at)
+SELECT 'cap-' || number, 'cap-' || number, 'cap-' || number, ?2 FROM numbers`,
+    )
+      .bind(SITE_EMAILS_PER_DAY, Date.now() + DAY_MS)
+      .run();
+
+    const replies = [
+      await askForReset("capped@example.com"),
+      await askForReset("nobody@example.com"),
+    ].map(({ reply }) => reply);
+
+    await env.DB.prepare("DELETE FROM sent_emails WHERE id LIKE 'cap-%'").run();
+    expect(replies).toEqual(["site_daily_cap", "site_daily_cap"].map(rejectedReply));
+  });
+
+  it("is refused with its reason and changes nothing", async () => {
+    await registeredToken("Refused", { email: "refused@example.com", isConfirmed: true });
+    const before = await databaseRows();
+
+    const replies = [
       await askForReset("not an address"),
-      await askForReset("unsure@example.com", { humanCheck: undefined }),
+      await askForReset("refused@example.com", { humanCheck: undefined }),
       await askForReset(42),
     ].map(({ reply }) => reply);
 
     expect(replies).toEqual(
-      [
-        "email_not_confirmed",
-        "email_not_confirmed",
-        "email_not_sent",
-        "email_invalid",
-        "human_check_failed",
-        "malformed_message",
-      ].map(rejectedReply),
+      ["email_invalid", "human_check_failed", "malformed_message"].map(rejectedReply),
     );
     expect(await databaseRows()).toEqual(before);
   });

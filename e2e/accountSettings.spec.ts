@@ -5,6 +5,7 @@ import { checkAccountScreen } from "./checkAccountScreen";
 import { chooseUsername } from "./chooseUsername";
 import { hasVerticalScrolling } from "./hasVerticalScrolling";
 import { logInAs } from "./logInAs";
+import { nextRoomSocket } from "./nextRoomSocket";
 import { openLinkEmailedTo } from "./openLinkEmailedTo";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
@@ -189,11 +190,15 @@ test("a long list of players online scrolls beside the lobby", async ({ page }, 
   await expect(page.getByText("Swift River Hunter80", { exact: true })).toBeInViewport();
 });
 
-async function logOutInAnotherTab(page: Page): Promise<Page> {
+async function openLogOutInAnotherTab(page: Page): Promise<Page> {
   const otherTab = await page.context().newPage();
   await otherTab.goto("/#log-out");
-  await otherTab.getByRole("button", { name: "Log out for good" }).click();
+  await expect(otherTab.getByRole("button", { name: "Log out for good" })).toBeVisible();
   return otherTab;
+}
+
+async function logOutForGood(tab: Page): Promise<void> {
+  await tab.getByRole("button", { name: "Log out for good" }).click();
 }
 
 async function expectLoggedOutLobby(page: Page): Promise<void> {
@@ -202,15 +207,25 @@ async function expectLoggedOutLobby(page: Page): Promise<void> {
   await expect(page.getByText("Reconnecting")).toHaveCount(0);
 }
 
-test("a match open in another tab shows the lobby as soon as its login ends", async ({
+test("a match moves to another tab, is taken back and shows the lobby as soon as its login ends", async ({
   page,
   browser,
   baseURL,
-}) => {
+}, testInfo) => {
   test.setTimeout(120_000);
   const bob = playerOn(await secondWindow(browser, page, baseURL ?? ""), "Bob");
+  const openingRoom = nextRoomSocket(page);
   await startMatch(playerOn(page, "Ann"), bob);
-  const otherTab = await logOutInAnotherTab(page);
+  const roomClosed = (await openingRoom).waitForEvent("close");
+  const otherTab = await openLogOutInAnotherTab(page);
+  await roomClosed;
+  await expect(
+    page.getByRole("heading", { name: "This room was opened somewhere else." }),
+  ).toBeVisible();
+  await checkAccountScreen(page, testInfo, "room-opened-elsewhere");
+  await page.getByRole("button", { name: "Take it back" }).click();
+  await expect(page.getByRole("heading", { name: "Round 1" })).toBeVisible();
+  await logOutForGood(otherTab);
   await expectLoggedOutLobby(page);
   await expectLoggedOutLobby(otherTab);
 });
@@ -231,8 +246,16 @@ test("a match tab that missed the end of its login finds out after a few tries",
   });
   const bob = playerOn(await secondWindow(browser, page, baseURL ?? ""), "Bob");
   await startMatch(playerOn(page, "Ann"), bob);
+  const connectionsAtStart = roomConnections;
+  const reconnecting = nextRoomSocket(page);
+  const otherTab = await openLogOutInAnotherTab(page);
+  const reconnected = await reconnecting;
+  expect(roomConnections).toBe(connectionsAtStart + 1);
+  await expect(page.getByText("The connection was lost. Reconnecting.")).toHaveCount(0);
   const connectionsBefore = roomConnections;
-  await logOutInAnotherTab(page);
+  const connectionLost = reconnected.waitForEvent("close");
+  await logOutForGood(otherTab);
+  await connectionLost;
   await expect(page.getByText("The connection was lost. Reconnecting.")).toBeVisible();
   await expectLoggedOutLobby(page);
   expect(roomConnections - connectionsBefore).toBe(3);

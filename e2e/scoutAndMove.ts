@@ -80,6 +80,11 @@ async function dismissRejection(page: Page): Promise<void> {
   await expect(page.getByRole("alert")).toHaveCount(0);
 }
 
+async function stopScouting(page: Page, unit: string): Promise<void> {
+  await page.getByRole("button", { name: "Cancel scouting" }).click();
+  await choose(page, "Your units", unit);
+}
+
 async function tryScout(page: Page, choice: ScoutChoice): Promise<ScoutOutcome> {
   const before = await choiceNames(page, "Your units");
   await choose(page, "Your units", choice.unit);
@@ -87,6 +92,7 @@ async function tryScout(page: Page, choice: ScoutChoice): Promise<ScoutOutcome> 
   const firsts = await choiceNames(page, "Turn up first");
   const first = firsts[choice.firstIndex];
   if (first === undefined) {
+    await stopScouting(page, choice.unit);
     return { kind: "no_choice" };
   }
   await choose(page, "Turn up first", first);
@@ -94,8 +100,7 @@ async function tryScout(page: Page, choice: ScoutChoice): Promise<ScoutOutcome> 
   const targets = (await choiceNames(page, "Move onto")).filter((name) => name !== STAY);
   const target = targets[choice.moveIndex];
   if (target === undefined) {
-    await page.getByRole("button", { name: "Cancel scouting" }).click();
-    await choose(page, "Your units", choice.unit);
+    await stopScouting(page, choice.unit);
     return { kind: "no_choice" };
   }
   await choose(page, "Move onto", target);
@@ -109,8 +114,7 @@ async function tryScout(page: Page, choice: ScoutChoice): Promise<ScoutOutcome> 
   return { kind: "moved", scouted: { turnedUp, movedFrom, movedTo } };
 }
 
-export async function scoutAndMove(page: Page): Promise<ScoutedMove> {
-  const unit = (await choiceNames(page, "Your units"))[0] ?? "";
+async function scoutWith(page: Page, unit: string): Promise<ScoutedMove | null> {
   for (let firstIndex = 0; firstIndex < MOST_NEIGHBOURS; firstIndex += 1) {
     for (let moveIndex = 0; moveIndex < MOST_TURNED_UP; moveIndex += 1) {
       const outcome = await tryScout(page, { unit, firstIndex, moveIndex });
@@ -119,5 +123,15 @@ export async function scoutAndMove(page: Page): Promise<ScoutedMove> {
       }
     }
   }
-  throw new Error(`no scout with a move was accepted for ${unit}`);
+  return null;
+}
+
+export async function scoutAndMove(page: Page): Promise<ScoutedMove> {
+  for (const unit of await choiceNames(page, "Your units")) {
+    const scouted = await scoutWith(page, unit);
+    if (scouted !== null) {
+      return scouted;
+    }
+  }
+  throw new Error("no scout with a move was accepted for any unit");
 }

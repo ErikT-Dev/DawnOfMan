@@ -1,4 +1,5 @@
 import type { ScenarioDriver } from "../../kit/tools/harness-runner/ScenarioDriver.ts";
+import { SITE_GAME_STEP_ACTIONS } from "./SITE_GAME_STEP_ACTIONS.ts";
 import { startSiteSession } from "./startSiteSession.ts";
 import { unhandledSiteGivenValues } from "./unhandledSiteGivenValues.ts";
 
@@ -6,6 +7,7 @@ export const SITE_DRIVER: ScenarioDriver = {
   name: "site",
   givenFields: new Set(["accounts", "rooms", "today"]),
   steps: new Set([
+    ...SITE_GAME_STEP_ACTIONS,
     "open_site",
     "make_guest",
     "sign_up",
@@ -18,17 +20,35 @@ export const SITE_DRIVER: ScenarioDriver = {
     "reset_password",
     "log_in",
     "create_room",
+    "create_test_room",
     "join_room",
+    "leave_room",
+    "set_room_size",
     "answer_start",
     "send_chat",
+    "mute",
+    "unmute",
+    "ask_rematch",
+    "answer_rematch",
     "connect",
     "disconnect",
     "wait",
     "log_out",
     "delete_account",
     "run_daily_cleanup",
+    "export_replay",
   ]),
-  thenFields: new Set(["accounts", "screen", "rooms", "rejected", "delivered", "online", "emails"]),
+  thenFields: new Set([
+    "accounts",
+    "screen",
+    "rooms",
+    "public_rooms",
+    "rejected",
+    "delivered",
+    "online",
+    "emails",
+    "log",
+  ]),
   nestedFields: new Map([
     [
       "given.accounts",
@@ -45,10 +65,11 @@ export const SITE_DRIVER: ScenarioDriver = {
         "icon",
         "username_changes",
         "icon_changes",
+        "saved_games",
       ]),
     ],
     ["given.today", new Set(["emails"])],
-    ["given.rooms", new Set(["code", "size", "public", "players", "state", "match"])],
+    ["given.rooms", new Set(["code", "size", "public", "players", "state", "match", "chat"])],
     [
       "then.accounts",
       new Set([
@@ -67,7 +88,7 @@ export const SITE_DRIVER: ScenarioDriver = {
         "icon_changes",
       ]),
     ],
-    ["then.rooms", new Set(["code", "size", "public", "players", "state", "match", "exists"])],
+    ["then.rooms", new Set(["code", "size", "public", "players", "state", "match", "chat", "exists"])],
   ]),
   unhandledGivenValues: unhandledSiteGivenValues,
   startSession: startSiteSession,

@@ -2,9 +2,13 @@ import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { ACTION_ID_SCHEMA } from "../shared/ACTION_ID_SCHEMA";
 import type { GameHostEvent } from "../shared/GameHostEvent";
+import { LEFT_ROOM_CODE } from "../shared/LEFT_ROOM_CODE";
 import { LOGGED_OUT_CODE } from "../shared/LOGGED_OUT_CODE";
+import { OPENED_ELSEWHERE_CODE } from "../shared/OPENED_ELSEWHERE_CODE";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { SESSION_TOKEN_ENTRY } from "../shared/SESSION_TOKEN_ENTRY";
+import { START_NOT_ACCEPTED_CODE } from "../shared/START_NOT_ACCEPTED_CODE";
+import { TOO_MANY_REJECTIONS_CODE } from "../shared/TOO_MANY_REJECTIONS_CODE";
 import { RemoteGameHost } from "./RemoteGameHost";
 import { FakeRoomConnections } from "./testing/FakeRoomConnections";
 import { GAME_HOST_CONTRACT } from "./testing/GAME_HOST_CONTRACT";
@@ -120,6 +124,19 @@ describe("RemoteGameHost", () => {
     ]);
   });
 
+  it("sends no unanswered action of an ended match again once a rematch has started", () => {
+    const { host, room } = openHost();
+    const envelope = { type: "view", protocolVersion: PROTOCOL_VERSION, serverTime: 0 } as const;
+    room.open();
+    host.sendIntent(MOVE);
+    room.deliver({ ...envelope, view: { ...sampleView(9), winners: [1] } });
+    room.deliver({ ...envelope, view: sampleView(1) });
+    room.dropConnection();
+    room.runRetries();
+    room.open();
+    expect(room.latest().sent).toEqual([]);
+  });
+
   it("stops for good when the page is outdated or closed", () => {
     const outdated = openHost();
     outdated.room.open();
@@ -141,12 +158,30 @@ describe("RemoteGameHost", () => {
     }
   });
 
-  it("stops for good when the room says the login has ended", () => {
+  it.each([
+    { said: "the login has ended", code: LOGGED_OUT_CODE, status: "logged_out" },
+    { said: "the player left it", code: LEFT_ROOM_CODE, status: "left_room" },
+    {
+      said: "the start was not accepted",
+      code: START_NOT_ACCEPTED_CODE,
+      status: "start_not_accepted",
+    },
+    {
+      said: "it was opened in another tab",
+      code: OPENED_ELSEWHERE_CODE,
+      status: "opened_elsewhere",
+    },
+    {
+      said: "it refused too many messages",
+      code: TOO_MANY_REJECTIONS_CODE,
+      status: "too_many_rejections",
+    },
+  ])("stops for good when the room says that $said", ({ code, status }) => {
     const { host, room } = openHost();
     const statuses = statusesHeardBy(host);
     room.open();
-    room.dropConnection(LOGGED_OUT_CODE);
-    expect(statuses).toEqual(["connecting", "connected", "logged_out"]);
+    room.dropConnection(code);
+    expect(statuses).toEqual(["connecting", "connected", status]);
     expect(room.retries).toEqual([]);
   });
 

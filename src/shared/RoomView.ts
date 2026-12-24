@@ -1,3 +1,4 @@
+import type { PublicRoomPlayerView } from "./PublicRoomPlayerView";
 import type { RoomPlayerView } from "./RoomPlayerView";
 import type { RoomSize } from "./RoomSize";
 import type { RoomState } from "./RoomState";
@@ -8,5 +9,8 @@ export type RoomView = {
   readonly isPublic: boolean;
   readonly state: RoomState;
   readonly players: ReadonlyArray<RoomPlayerView>;
-  readonly isAskingToStart: boolean;
+  readonly matchPlayers: ReadonlyArray<PublicRoomPlayerView>;
+  readonly startQuestionEndsAt: number | null;
+  readonly rematchQuestionEndsAt: number | null;
+  readonly serverTime: number;
 };

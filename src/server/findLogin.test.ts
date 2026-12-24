@@ -1,5 +1,4 @@
 import { env } from "cloudflare:workers";
-import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { DAY_MS } from "./DAY_MS";
 import { endOfUtcDay } from "./endOfUtcDay";
@@ -7,23 +6,12 @@ import { databaseRows } from "./testing/databaseRows";
 import { insertGuestOfOldCode } from "./testing/insertGuestOfOldCode";
 import { lastUseOf } from "./testing/lastUseOf";
 import { makeGuestToken } from "./testing/makeGuestToken";
+import { migrationQuery } from "./testing/migrationQuery";
 import { rejectedReply } from "./testing/rejectedReply";
 import { sendAs } from "./testing/sendAs";
 import { setLastUse } from "./testing/setLastUse";
 
-const MIGRATIONS_SCHEMA = v.array(v.object({ name: v.string(), queries: v.array(v.string()) }));
 const MINUTE_MS = 60_000;
-
-function migrationQuery(migration: string, start: string): string {
-  const migrations = v.parse(MIGRATIONS_SCHEMA, Reflect.get(env, "TEST_MIGRATIONS"));
-  const found = migrations
-    .find(({ name }) => name === migration)
-    ?.queries.find((query) => query.trimStart().startsWith(start));
-  if (found === undefined) {
-    throw new Error(`${migration} has no query that starts with ${start}`);
-  }
-  return found;
-}
 
 describe("staying logged in", () => {
   it("notes a new login as used until the end of today", async () => {

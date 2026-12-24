@@ -154,6 +154,7 @@
     - { action: wait, seconds: 600 }
     - { action: send_chat, as: Ann, text: second }
     - { action: unmute, as: Bob, target: Ann }
+    - { action: wait, seconds: 2 }
     - { action: send_chat, as: Ann, text: third }
   then:
     delivered:
@@ -169,6 +170,20 @@
       - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
   when:
     - { action: send_chat, as: Ann, text: "  good\tluck\nall  " }
+  then:
+    delivered:
+      Bob: [good luck all]
+
+- name: Invisible characters that turn the text around become spaces
+  covers: [RM5.4]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+  when:
+    - { action: send_chat, as: Ann, text: "good\u202Eluck\u2066all\u2069" }
   then:
     delivered:
       Bob: [good luck all]

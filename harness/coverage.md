@@ -377,15 +377,15 @@ it by hand.
 | AC1.4 | accounts (5) | Covered |
 | AC1.5 | accounts (8) | Covered |
 | AC1.6 | accounts (4) | Covered |
-| AC1.7 | accounts (5) | Covered |
+| AC1.7 | accounts (8) | Covered |
 | AC1.8 | – | Checked another way: The route tests check that no response, view or log line holds an email address other than to its owner (AC-03), and the leak test checks every message in the simulator and the browser tests. *(approved by the owner, 2026-12-11)* |
-| AC1.9 | accounts (5), daily-limits (1) | Covered |
+| AC1.9 | accounts (6), daily-limits (1) | Covered |
 | AC1.10 | accounts (7) | Covered |
 | AC1.11 | accounts (8) | Covered |
-| AC1.12 | accounts (7) | Covered |
-| AC1.13 | accounts (6) | Covered |
+| AC1.12 | accounts (8) | Covered |
+| AC1.13 | accounts (10) | Covered |
 | AC1.14 | accounts (7) | Covered |
-| AC1.15 | accounts (9) | Covered |
+| AC1.15 | accounts (12) | Covered |
 | AC1.16 | accounts (3) | Covered |
 | AC1.17 | accounts (9) | Covered |
 | AC2.1 | usernames-and-icons (10) | Covered |
@@ -408,10 +408,10 @@ it by hand.
 | RM1.4 | rooms (6) | Covered |
 | RM1.5 | – | Checked another way: A server test makes 10,000 room codes and checks each is 6 characters from the allowed set, and that a code already in use is never given again. *(approved by the owner, 2026-12-11)* |
 | RM1.6 | first-path (2), rooms (3) | Covered |
-| RM1.7 | rooms (1) | Covered |
+| RM1.7 | rooms (3) | Covered |
 | RM1.8 | rooms (3) | Covered |
 | RM1.9 | first-path (1), rooms (3) | Covered |
-| RM1.10 | rooms (9) | Covered |
+| RM1.10 | rooms (10) | Covered |
 | RM1.11 | rooms (3) | Covered |
 | RM1.12 | rooms (3), saved-games (2) | Covered |
 | RM1.13 | – | Checked another way: An engine test starts matches from many seeds and checks that every turn order occurs and the colours follow turn order. *(approved by the owner, 2026-12-11)* |
@@ -425,7 +425,7 @@ it by hand.
 | RM5.1 | chat (3) | Covered |
 | RM5.2 | chat (5) | Covered |
 | RM5.3 | chat (1) | Covered |
-| RM5.4 | chat (6) | Covered |
+| RM5.4 | chat (7) | Covered |
 | RM5.5 | chat (4) | Covered |
 | RM5.6 | chat (3) | Covered |
 | RM5.7 | – | Checked another way: A server test with storage replaced by a double checks that a chat message is written before it is sent to anyone (MP-03). *(approved by the owner, 2026-12-11)* |
@@ -513,7 +513,7 @@ it by hand.
 ## Summary
 
 - Rules: 390
-- Scenarios: 804
+- Scenarios: 812
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none

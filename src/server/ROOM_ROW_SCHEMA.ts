@@ -23,7 +23,7 @@ export const ROOM_ROW_SCHEMA: v.GenericSchema<unknown, StoredRoom> = v.object({
     v.number(),
     v.transform((isPublic) => isPublic === 1),
   ),
-  state: v.picklist(["waiting", "running"]),
+  state: v.picklist(["waiting", "running", "ended"]),
   players: v.pipe(
     v.string(),
     v.transform((players) => readStoredJson(players, PLACES_SCHEMA)),
@@ -32,4 +32,12 @@ export const ROOM_ROW_SCHEMA: v.GenericSchema<unknown, StoredRoom> = v.object({
     v.string(),
     v.transform((accepted) => readStoredJson(accepted, ACCEPTED_SCHEMA)),
   ),
+  matchPlayers: v.nullable(
+    v.pipe(
+      v.string(),
+      v.transform((players) => readStoredJson(players, PLACES_SCHEMA)),
+    ),
+  ),
+  askedAt: v.nullable(v.number()),
+  endedAt: v.nullable(v.number()),
 });

@@ -26,6 +26,10 @@
   pointer-events: none;
 }
 
+.withChat .mapRoom {
+  right: calc(3 * var(--layout-edge) + var(--layout-stats-panel-width) + var(--layout-chat-width));
+}
+
 .hud {
   position: absolute;
   inset: 0;
@@ -286,6 +290,7 @@
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-bold);
   text-align: left;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
@@ -731,7 +736,7 @@
     flex-wrap: wrap;
   }
 
-  .tribeHeader > :last-child {
+  .tribeHeader > :is(.playing, .waiting, .away) {
     flex-basis: 100%;
   }
 }

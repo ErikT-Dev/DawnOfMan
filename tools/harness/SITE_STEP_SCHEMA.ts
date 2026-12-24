@@ -1,5 +1,6 @@
 import * as v from "valibot";
 import { ROOM_SIZES } from "../../src/shared/ROOM_SIZES.ts";
+import { GAME_STEP_SCHEMA } from "./GAME_STEP_SCHEMA.ts";
 
 const AS = {
   as: v.string(),
@@ -67,14 +68,49 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
     public: v.optional(v.boolean(), false),
     size: v.picklist(ROOM_SIZES),
   }),
-  v.strictObject({ ...AS, action: v.literal("join_room"), code: v.string() }),
+  v.strictObject({ ...AS, action: v.picklist(["join_room", "leave_room"]), code: v.string() }),
+  v.strictObject({
+    ...AS,
+    action: v.literal("set_room_size"),
+    code: v.string(),
+    size: v.picklist(ROOM_SIZES),
+  }),
   v.strictObject({ ...AS, action: v.literal("answer_start"), answer: v.picklist(["yes", "no"]) }),
   v.strictObject({ ...AS, action: v.literal("send_chat"), text: v.string() }),
-  v.strictObject({ ...AS, action: v.literal("connect") }),
+  v.strictObject({ ...AS, action: v.picklist(["mute", "unmute"]), target: v.string() }),
+  v.strictObject({ ...AS, action: v.literal("ask_rematch") }),
+  v.strictObject({
+    ...AS,
+    action: v.literal("answer_rematch"),
+    answer: v.picklist(["yes", "no"]),
+  }),
+  v.strictObject({ ...AS, action: v.literal("connect"), ...TAB }),
   v.strictObject({ ...AS, action: v.literal("disconnect"), ...TAB }),
   v.strictObject({ ...AS, action: v.literal("log_out") }),
-  v.strictObject({ ...AS, action: v.literal("delete_account"), password: v.string() }),
+  v.strictObject({
+    ...AS,
+    ...HUMAN_CHECK,
+    action: v.literal("delete_account"),
+    password: v.string(),
+  }),
   v.strictObject({ as: v.string(), action: v.literal("send_raw"), raw: v.string() }),
+  v.strictObject({
+    ...AS,
+    action: v.literal("play"),
+    ...TAB,
+    step: v.strictObject(GAME_STEP_SCHEMA.entries),
+  }),
   v.strictObject({ action: v.literal("run_daily_cleanup") }),
+  v.strictObject({
+    action: v.literal("export_replay"),
+    code: v.string(),
+    secret: v.optional(v.boolean(), false),
+  }),
+  v.strictObject({
+    ...AS,
+    action: v.literal("create_test_room"),
+    size: v.picklist(ROOM_SIZES),
+    secret: v.optional(v.boolean(), false),
+  }),
   v.strictObject({ action: v.literal("wait"), seconds: v.number() }),
 ]);

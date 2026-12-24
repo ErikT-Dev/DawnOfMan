@@ -192,3 +192,19 @@ in the release process should say this beside its rollback command.
 migrations only as something it does not undo; whoever needs it would find it refused while the site
 is broken. Source: https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/
 **Enforced by:** judgment · the phase review.
+
+### Measure a connection without project code before hunting a local stall (`core`)
+When local requests hang and the cause is not visible, run a plain client and server, with no project
+code, beside the failing test and log every slow connection with its time. When they hang in the same
+moments, the computer is the cause (a virus scanner, a port range), and the repository is not changed
+for it: no retries and no longer time-outs.
+**Why:** a virus scanner that stopped answering for 10 seconds at a time was taken for a fault in the
+site's code across two work items.
+**Enforced by:** judgment.
+
+### A name with a number at its end is matched exactly (`module: desktop-web`)
+Playwright's `getByRole` with a `name` text also matches longer names: "Round 1" finds "Round 163".
+Give `exact: true` for a name that ends in a number.
+**Why:** a test took the last round of an old match for the first round of a new one and went on before
+the new match had started.
+**Enforced by:** judgment.
