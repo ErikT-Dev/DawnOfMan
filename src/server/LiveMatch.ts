@@ -4,6 +4,7 @@ import type { ServerMessage } from "../shared/ServerMessage";
 import type { AccountId } from "./AccountId";
 import { attachmentOf } from "./attachmentOf";
 import { awaySeatsOf } from "./awaySeatsOf";
+import { BotPlayers } from "./BotPlayers";
 import { clockScaleOf } from "./clockScaleOf";
 import { firstViewsOf } from "./firstViewsOf";
 import { forgetMatch } from "./forgetMatch";
@@ -33,6 +34,7 @@ import { withEarlierResultOf } from "./withEarlierResultOf";
 
 export class LiveMatch {
   private memory: RoomMemory | null = null;
+  private readonly bots = new BotPlayers();
 
   constructor(
     private readonly ctx: DurableObjectState,
@@ -123,17 +125,35 @@ export class LiveMatch {
   makeSomeDueTimeOuts(now: number): number {
     const room = this.memory?.room;
     const timeOuts = room === undefined ? [] : makeDueTimeOuts(room, now, TIME_OUTS_PER_ALARM_RUN);
-    for (const timeOut of timeOuts) {
-      this.keep(timeOut);
-      sendViews(this.ctx, timeOut.room, timeOut.views);
-    }
+    this.keepAndSend(timeOuts);
     return timeOuts.length;
   }
 
+  makeBotActions(now: number): void {
+    if (this.memory !== null) {
+      this.keepAndSend(this.bots.act(this.memory.room, now));
+    }
+  }
+
   async moveAlarmToNextDeadline(whenOverdue = 0): Promise<void> {
-    const state = this.memory?.room.state;
-    const deadline = state === undefined ? null : nextAlarmOf(state, Date.now(), whenOverdue);
-    await setAlarmTo(this.ctx.storage, deadline);
+    await setAlarmTo(this.ctx.storage, this.nextAlarmAt(Date.now(), whenOverdue));
+  }
+
+  private nextAlarmAt(now: number, whenOverdue: number): number | null {
+    if (this.memory === null) {
+      return null;
+    }
+    const { room } = this.memory;
+    const deadline = nextAlarmOf(room.state, now, whenOverdue);
+    const botsActAt = this.bots.actAt(room, now);
+    return deadline === null || botsActAt === null ? deadline : Math.min(deadline, botsActAt);
+  }
+
+  private keepAndSend(outcomes: ReadonlyArray<RoomMessageOutcome>): void {
+    for (const outcome of outcomes) {
+      this.keep(outcome);
+      sendViews(this.ctx, outcome.room, outcome.views);
+    }
   }
 
   private isReadyForNextMatch(): boolean {

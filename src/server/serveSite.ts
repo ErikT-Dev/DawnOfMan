@@ -3,11 +3,11 @@ import { connectToRoom } from "./connectToRoom";
 import { handleSiteIntent } from "./handleSiteIntent";
 import { publicSettingsAt } from "./publicSettingsAt";
 import type { SiteCall } from "./SiteCall";
+import { siteReplyResponse } from "./siteReplyResponse";
 
 const SITE_INTENT_PATH = "/api/site";
 const PLAYERS_ONLINE_PATH = "/api/players-online/connect";
 const CONNECT_PATH = /^\/api\/rooms\/(?<code>[A-Z0-9]{6})\/connect$/u;
-const REJECTED_STATUS = 400;
 
 export async function serveSite(
   request: Request,
@@ -20,7 +20,7 @@ export async function serveSite(
       siteAddress: origin,
       background,
     });
-    return Response.json(reply, { status: reply.type === "rejected" ? REJECTED_STATUS : 200 });
+    return siteReplyResponse(reply);
   }
   if (request.method !== "GET") {
     return null;

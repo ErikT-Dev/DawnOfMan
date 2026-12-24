@@ -5,6 +5,7 @@ import { accountsIn } from "./accountsIn";
 import { askRematch } from "./askRematch";
 import { currentRematchQuestion } from "./currentRematchQuestion";
 import { hasMostUnfinishedMatches } from "./hasMostUnfinishedMatches";
+import { isBot } from "./isBot";
 import type { RoomSql } from "./RoomSql";
 import type { StoredRoom } from "./StoredRoom";
 
@@ -12,20 +13,12 @@ const FEWEST_PLAYERS = 2;
 
 type RoomStores = { readonly db: D1Database; readonly sql: RoomSql };
 
-async function ask(
-  { db, sql }: RoomStores,
+async function isAtMatchLimit(
+  db: D1Database,
   room: StoredRoom,
   account: AccountId,
-): Promise<ReasonCode | null> {
-  const isAsked = currentRematchQuestion(sql, room, Date.now()) !== null;
-  if (room.state !== "ended" || room.players.length < FEWEST_PLAYERS || isAsked) {
-    return "rematch_not_possible";
-  }
-  if (await hasMostUnfinishedMatches(db, account)) {
-    return "too_many_unfinished_matches";
-  }
-  askRematch(sql, accountsIn(room), Date.now());
-  return null;
+): Promise<boolean> {
+  return !accountsIn(room).some(isBot) && (await hasMostUnfinishedMatches(db, account));
 }
 
 async function answer(
@@ -45,13 +38,32 @@ async function answer(
   if (question.accepted.includes(account)) {
     return null;
   }
-  if (await hasMostUnfinishedMatches(db, account)) {
+  if (await isAtMatchLimit(db, room, account)) {
     return "too_many_unfinished_matches";
   }
   sql.exec(
     "UPDATE rematch_question SET accepted = ?",
     JSON.stringify([...question.accepted, account]),
   );
+  return null;
+}
+
+async function ask(
+  { db, sql }: RoomStores,
+  room: StoredRoom,
+  account: AccountId,
+): Promise<ReasonCode | null> {
+  const isAsked = currentRematchQuestion(sql, room, Date.now()) !== null;
+  if (room.state !== "ended" || room.players.length < FEWEST_PLAYERS || isAsked) {
+    return "rematch_not_possible";
+  }
+  if (await isAtMatchLimit(db, room, account)) {
+    return "too_many_unfinished_matches";
+  }
+  askRematch(sql, accountsIn(room), Date.now());
+  for (const bot of accountsIn(room).filter(isBot)) {
+    await answer({ db, sql }, room, bot, true);
+  }
   return null;
 }
 

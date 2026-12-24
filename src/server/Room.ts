@@ -114,6 +114,7 @@ export class Room extends DurableObject<Env> {
     } else {
       this.match.makeSomeDueTimeOuts(now);
     }
+    this.match.makeBotActions(now);
     await this.goOn("running", now + CATCH_UP_PAUSE_MS);
   }
 

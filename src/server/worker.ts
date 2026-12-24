@@ -1,3 +1,4 @@
+import { answerTestRoomRequest } from "./answerTestRoomRequest";
 import { exportReplay } from "./exportReplay";
 import { notFound } from "./notFound";
 import { playersOnlineStub } from "./playersOnlineStub";
@@ -16,6 +17,7 @@ export default {
     return (
       (await exportReplay(request, env)) ??
       (await restartRoom(request, env)) ??
+      (await answerTestRoomRequest(request, env)) ??
       (await serveSite(request, env, context)) ??
       notFound()
     );
