@@ -49,7 +49,7 @@ longer wants to play.
   scenarios that need saved games or leaving a match, moved here from 12 (Q148.1).
 
 **Measured from this phase:** no new invariant or budget; `alarm-writes-per-turn` and
-`saved-state-loads` now include votes, closing and continuing.
+`saved-state-loads` now include votes, closing and continuing, and `replay-is-exact` too (Q149.25).
 
 ## What the owner can try
 
@@ -64,6 +64,12 @@ see the last player left win it.
 - Continuing does not count toward the site's matches of the day yet (SV3.6, 14).
 - The last player left in a saved game wins it, but sees that only in their match history (14).
 
+- The simulator closes matches by vote only. A match that closes because everyone is away for 5 minutes, and its alarm
+  changes, are covered by server tests, not by `alarm-writes-per-turn`; so are the alarms of a waiting room.
+- `alarm-writes-per-turn` is an average: a vote that runs out or is refused costs 2 changes, one that closes the match, which
+  then continues, 4. With a vote in every turn (SV1.3 allows one per player per round) the average would be about 3, past
+  the limit of 2; the simulated matches call about one vote in 20 turns and measure 1.14.
+
 ## Exit criteria
 
 Everything in `kit/process/plan.md` "What every phase must meet", and:
@@ -73,6 +79,16 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## For the owner's approval
 
+- Q149.25: the simulated matches call a close vote about once in 20 turns, and `alarm-writes-per-turn` measures 1.14 of 2 with
+  them. Players who call a vote in every turn would bring it to about 3. Option: a higher rate in the simulator. Shows up in the
+  harness report.
+- Protected (WF-04), the simulator in `tools/simulator/` (R2): matches are closed by vote, loaded from their save and
+  continued, votes are refused or run out, players also leave closed matches, and the alarm changes of all of it count; a
+  phase-end run fails when none of it happened. Needed for the budgets and invariants to cover saved games; no
+  check is weaker and no match is added.
+- Protected (WF-04), the harness's site driver in `tools/harness/` (R5): the real time a clock or time bank may differ by
+  counts from the moment a continued match went on, not from the start of the scenario. Needed because the wider allowance
+  could hide missing free time on a slow run; the check is stricter.
 - Q149.24 (SV4.4, SV4.5): a player whose account was deleted during a match before this phase leaves that match as soon as its
   room is next used, so the last player with an account wins it. A saved game with one player left cannot be continued; it
   ends. Option: the deleted player stays in the match as away. Shows up in matches that were running at the deploy.
@@ -482,10 +498,20 @@ Verdict: ready after fixes. Answered: the D1 queries stay bounded; the new saved
     refused Continue refreshes the room, which ends a match that has one player. `ROOM_ROW_SCHEMA` reads a size of 1 as 2.
     Every other reader of the size was checked: they go through that schema or skip rooms with a `closed_at`. Tests:
     `deletedPlayers.test.ts`.
-- [ ] **R2 (should fix) Votes, closing and continuing are not measured, though this file says so.** "Measured from this phase", WF-02, DO-04. The simulator (`tools/simulator/simulateMatch.ts`) only gained leaving, so `alarm-writes-per-turn` and `saved-state-loads` cover none of them. The report shows 1.02 of 2; a vote moves the alarm at most twice, and with one vote per player per round the limit could be passed in theory. Preferred fix: the simulator closes and continues matches now and then and counts a vote's alarm changes, which also covers `replay-is-exact`. Minimum: correct the sentence, add it to Known gaps and For the owner's approval, and a server test that counts the alarm changes of one vote.
+- [x] **R2 (should fix) Votes, closing and continuing are not measured, though this file says so.** "Measured from this phase", WF-02, DO-04. The simulator (`tools/simulator/simulateMatch.ts`) only gained leaving, so `alarm-writes-per-turn` and `saved-state-loads` cover none of them. The report shows 1.02 of 2; a vote moves the alarm at most twice, and with one vote per player per round the limit could be passed in theory. Preferred fix: the simulator closes and continues matches now and then and counts a vote's alarm changes, which also covers `replay-is-exact`. Minimum: correct the sentence, add it to Known gaps and For the owner's approval, and a server test that counts the alarm changes of one vote.
+  - Fixed (2026-12-25, Q149.25), the preferred way: the simulator uses the room's own `CloseVotes`, `makeClosing`,
+    `makeContinuing` and `nextAlarmOf`. Votes draw from their own random numbers, so the bots' play stays as varied as before.
+    The session for the budgets has no votes. `npm run check` took 4.4 minutes (4.44 before).
+  - For the finisher: a phase-end run needs an attack in a match with every part unlocked, and its 39 such matches make only 1
+    (2 before this change). A change that shifts the random play can make `harness:phase-end` fail on that; it is not a
+    fault of the rules.
 - [ ] **R3 (should fix, before the deploy) The way back to the previous version is not written.** Q149.3 promises it, D1-02, D1-03. After `wrangler rollback` the old code's row schema refuses a `saved` room, it does not know `closed_at` and would take a saved game being continued for a new waiting room, and it would load a closed match as a running one with no clock. Fix: a "Going back" section as in phase 12, tried on a local database with 0010 and the previous code; say what happens to saved games.
-- [ ] **R4 (should fix) No test replays a match that was closed, continued and left.** MP-07, RM6.1. `leaveSavedGame.test.ts:78` only checks that the replay's text holds `leave_match`. Fix: a test that replays the exported log of a match closed, continued, closed again and left, and expects exactly the saved state; or R2 the preferred way.
-- [ ] **R5 (suggestion) The time bank allowance is as wide as the whole scenario.** TE-04. `tools/harness/timeBanksForThen.ts:13`; `realMs` counts from `startedAt`, before given is set up. "A continued choice gives 5 seconds of free time again" expects 598; without the free time it would be 593, which passes too when the run takes 5 real seconds. Fix: measure from the moment the match went on, or cap the allowance below 5 seconds.
+- [x] **R4 (should fix) No test replays a match that was closed, continued and left.** MP-07, RM6.1. `leaveSavedGame.test.ts:78` only checks that the replay's text holds `leave_match`. Fix: a test that replays the exported log of a match closed, continued, closed again and left, and expects exactly the saved state; or R2 the preferred way.
+  - Fixed (2026-12-25): a test in `leaveSavedGame.test.ts` replays the exported log of a match closed, continued, closed again
+    and left, and expects the saved state; the simulator checks the same for its matches (R2).
+- [x] **R5 (suggestion) The time bank allowance is as wide as the whole scenario.** TE-04. `tools/harness/timeBanksForThen.ts:13`; `realMs` counts from `startedAt`, before given is set up. "A continued choice gives 5 seconds of free time again" expects 598; without the free time it would be 593, which passes too when the run takes 5 real seconds. Fix: measure from the moment the match went on, or cap the allowance below 5 seconds.
+  - Fixed (2026-12-25): `matchWentOnAt.ts` reads the moment of the latest continuing from the action log, and the allowance counts
+    from there.
 - [x] **R6 (suggestion) A player who left the match and its room still gets one full view by reconnecting.** MP-02, SV4.6. `Room.ts:129` with `LiveMatch.ts:129` sends the view before the room row is checked. Only open information. Fix: for a seat that has left, check the room row first, as for an ended match.
   - Fixed (2026-12-25): anyone who is not still playing gets the row checked first (`Room.fetch`). Test in `leaveMatch.test.ts`.
 - [x] **R7 (suggestion) The server still sends `closeVote` to a player who left.** SV1.5, Q149.23. `roomViewOf.ts:39`, `closeVoteViewOf.ts`. Fix: null for viewers among `match.leavers()`.
