@@ -166,6 +166,14 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   screen.
 - Item 3.2 (protected, WF-04): the site driver in `tools/harness/` asks for and answers a rematch over a
   player's connection. Shows up in the harness report.
+- Q148.25 (WF-05): a player who leaves a waiting room and comes back reads only the chat since then; a
+  message sent just before a connection broke is sent again; only a player who is in the room can be
+  muted (new reason `cannot_mute` in `HARNESS.md`); the privacy notice says that mutes are stored
+  (AC4.1). Options in Q148. Shows up in the chat and on the privacy notice.
+- Item 4 (protected, WF-04; WF-05): the site driver in `tools/harness/` mutes players and, before it
+  reads who received which messages, waits until everything sent has arrived; `HARNESS.md` says what
+  `delivered` means; the leak check in `tools/simulator/` reads the chat messages. Shows up in the
+  harness report.
 - Q148.9 (WF-05): one chat scenario broke the limit of 1 message every 2 seconds and now waits.
 
 ## Waiting for the owner
@@ -496,7 +504,7 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
     The new match's first view comes a moment before the room's new order of players, so for that moment
     tribes can carry each other's names; settle it with the screen.
   - 13: "The 24 hours of the room start again when a rematch ends" needs only `leave_match`.
-- [ ] **4 The chat on the server** (large). RM5.1 to RM5.7, Q148.8. One row per message in the room's
+- [x] **4 The chat on the server** (large). RM5.1 to RM5.7, Q148.8. One row per message in the room's
   storage, saved before it is sent (RM5.7; the server test of its coverage exception, with storage
   replaced by a double). `send_chat` gets an id from the browser, so a message sent again after a
   reconnect is not doubled (MP-04), and it works in every state of the room (`handleRoomMessage`
@@ -509,6 +517,24 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
   enough (AC2.3: two players could show the same one). No text in any log (AC-03). The privacy notice
   and AC4.1 name the mutes. The simulator's leak test learns the new messages. The site-wide cap
   (RM7.5) is phase 14.
+  Done (2026-12-24). The 17 chat scenarios of this phase pass, and so does "After the match its players
+  stay in the room and keep chatting". The full check passed in 3.4 minutes; two runs before it failed: once on an account settings test that passed when rerun, once on a race in an older waiting room test, now settled. No browser test was run. `takeChatRequest.ts`
+  takes `send_chat`, `mute` and `unmute` in every state of the room; the messages, the players' chat ids
+  and the mutes are three tables in the room (`CREATE_CHAT_TABLES.ts`), and a message is one row.
+  For later items:
+  - 7.2: `RoomPlayerView.chatId` names a player in the chat; only the room's connection knows it, the
+    site's answers have null. Send with `GameHost.sendChatIntent` (a mute names the player's `chatId`).
+    What comes back: `chat_history` (on connecting, on a resync and after each mute or unmute; it
+    replaces everything shown and has the viewer's mutes), `chat` (a message of another player),
+    `chat_sent` (the player's own message as it was saved; it can already be in a history, so compare
+    the `id`) and `chat_refused` (with `canSendAgainAfterMs` for `chat_too_fast`). `GameStore` ignores
+    all four, and `RemoteGameHost` does not repeat the history to a listener that subscribes later. A
+    refused mute comes as `rejected`.
+  - 6: a bot is a player in the row, so it gets a chat id and can be muted; it never writes.
+  - 13: a saved game keeps its chat by itself; a room row that lists only the players who are still in
+    it stops the others from reading and writing.
+  - 14: the site-wide cap goes into `sendChat.ts`, after the other refusals. Muting and unmuting without
+    end writes a row each time and has no limit.
 - [ ] **6 Test rooms with bots** (large). RM10.1. `POST /site/test-rooms` with the site's secret as
   `hasSiteSecret.ts` reads it, a player's token and a size; without the secret it is an unknown address
   and changes nothing. The match starts at once; `is_test` marks the row, so no limit and no record

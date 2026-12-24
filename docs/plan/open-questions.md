@@ -5522,6 +5522,22 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       - **The new match is told by its view:** a match without winners after one with winners is a new
         one, whatever its state version. Option: a match number in every message.
       - All easy to undo.
+  25. **The chat on the server (item 4).**
+      - **Joining again:** a player who leaves a waiting room and comes back reads only what was sent
+        since they came back (RM5.2). Their earlier messages still count toward the 100 (RM5.5).
+        Option: show them everything since they joined first.
+      - **Which reason is told** when a message breaks several limits: its text first, then the 100
+        messages, then the 2 seconds.
+      - **Nothing to see:** a message of only invisible characters counts as empty (RM5.4).
+      - **Who can be muted:** another player who is in the room now. Anyone else, oneself included, is
+        refused with the new reason `cannot_mute` (`HARNESS.md`, WF-05). A mute can be undone also
+        after that player left the room.
+      - **A lost connection:** the browser sends a chat message or a mute that got no answer again when
+        it reconnects; the room answers a message it already has with the saved one (MP-04). Option:
+        never send it again, as with the rematch.
+      - **A room closed because its save is outdated** (AR-09) deletes its chat too.
+      - **The privacy notice** (AC4.1) names the mutes, as item 4 of the phase file asks.
+      - All easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
   `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
   `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.
