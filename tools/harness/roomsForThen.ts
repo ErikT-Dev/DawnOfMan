@@ -1,7 +1,9 @@
 import * as v from "valibot";
 import type { TestHarness } from "wrangler";
 import { chatForThen } from "./chatForThen.ts";
+import { inExpectedOrder } from "./inExpectedOrder.ts";
 import { matchValueForThen } from "./matchValueForThen.ts";
+import { playersInMatchOf } from "./playersInMatchOf.ts";
 import { readRoomRows } from "./readRoomRows.ts";
 import { readSavedMatch } from "./readSavedMatch.ts";
 import type { ROOM_ROW_SCHEMA } from "./ROOM_ROW_SCHEMA.ts";
@@ -17,18 +19,18 @@ const EXPECTED_ROOMS_SCHEMA = v.array(
   }),
 );
 
-function isSameGroup(actual: ReadonlyArray<string>, expected: ReadonlyArray<string>): boolean {
-  return JSON.stringify([...actual].sort()) === JSON.stringify([...expected].sort());
-}
-
-function playersForThen(
-  state: string,
-  actual: ReadonlyArray<string>,
+async function playersForThen(
+  server: TestHarness,
+  room: RoomRow,
   expected: ReadonlyArray<string> | undefined,
-): ReadonlyArray<string> {
-  return state !== "waiting" && expected !== undefined && isSameGroup(actual, expected)
-    ? expected
-    : actual;
+): Promise<ReadonlyArray<string>> {
+  const players =
+    room.state === "saved"
+      ? await playersInMatchOf(server, room.id)
+      : room.players.map(({ username }) => username);
+  return room.state === "waiting" || expected === undefined
+    ? players
+    : inExpectedOrder(players, expected);
 }
 
 async function awayPlayersOf(
@@ -81,11 +83,7 @@ export async function roomsForThen(
             code: row.code,
             size: row.size,
             public: row.public === 1,
-            players: playersForThen(
-              row.state,
-              row.players.map(({ username }) => username),
-              players,
-            ),
+            players: await playersForThen(context.server, row, players),
             state: row.state,
             chat: chat === undefined ? undefined : await chatForThen(context.server, row.id),
             match:

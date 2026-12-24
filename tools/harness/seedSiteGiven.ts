@@ -1,9 +1,11 @@
 import * as v from "valibot";
 import { accountNamed } from "./accountNamed.ts";
+import { closeGivenMatch } from "./closeGivenMatch.ts";
 import { connectAccount } from "./connectAccount.ts";
 import { describeSiteReply } from "./describeSiteReply.ts";
 import { GIVEN_SITE_SCHEMA } from "./GIVEN_SITE_SCHEMA.ts";
 import { endGivenMatch } from "./endGivenMatch.ts";
+import type { GivenAccount } from "./GivenAccount.ts";
 import { giveMatch } from "./giveMatch.ts";
 import { humanCheckField } from "./humanCheckField.ts";
 import { keepAccount } from "./keepAccount.ts";
@@ -13,8 +15,7 @@ import { runSiteStep } from "./runSiteStep.ts";
 import { seedChat } from "./seedChat.ts";
 import { seedLogin } from "./seedLogin.ts";
 import { seedRegistration } from "./seedRegistration.ts";
-import { seedSavedGames } from "./seedSavedGames.ts";
-import { seedSavedRoom } from "./seedSavedRoom.ts";
+import { savedGamesOf } from "./savedGamesOf.ts";
 import { seedSentEmails } from "./seedSentEmails.ts";
 import { setMatchEndToNow } from "./setMatchEndToNow.ts";
 import type { SiteContext } from "./SiteContext.ts";
@@ -112,7 +113,8 @@ async function seedEndedRoom(context: SiteContext, room: GivenRoom): Promise<voi
 async function seedRoomOnSite(context: SiteContext, room: GivenRoom): Promise<void> {
   switch (room.state) {
     case "saved":
-      return seedSavedRoom(context.server, room);
+      await startGivenMatch(context, room);
+      return closeGivenMatch(context.server, room.code);
     case "waiting":
       return seedWaitingRoom(context, room);
     case "running":
@@ -122,10 +124,23 @@ async function seedRoomOnSite(context: SiteContext, room: GivenRoom): Promise<vo
   }
 }
 
-async function seedRoom(context: SiteContext, room: GivenRoom): Promise<void> {
-  if (room.state !== "saved") {
-    await createGivenRoom(context, room);
+function isSaved({ state }: GivenRoom): boolean {
+  return state === "saved";
+}
+
+async function checkSavedGames(
+  { server }: SiteContext,
+  { name, saved_games: codes }: GivenAccount,
+): Promise<void> {
+  const saved = await savedGamesOf(server, name);
+  const missing = codes.filter((code) => !saved.includes(code));
+  if (missing.length > 0) {
+    throw new Error(`the saved games ${missing.join(", ")} of ${name} have no saved room in given`);
   }
+}
+
+async function seedRoom(context: SiteContext, room: GivenRoom): Promise<void> {
+  await createGivenRoom(context, room);
   await seedRoomOnSite(context, room);
   await seedChat(context.server, room.code, room.chat);
 }
@@ -142,11 +157,12 @@ export async function seedSiteGiven(
     await seedSentEmails(context.server, account.emails_today, name);
   }
   await seedSentEmails(context.server, today.emails, null);
-  for (const room of rooms) {
+  const savedRoomsFirst = [...rooms.filter(isSaved), ...rooms.filter((room) => !isSaved(room))];
+  for (const room of savedRoomsFirst) {
     await seedRoom(context, room);
   }
   for (const account of accounts) {
-    await seedSavedGames(context.server, account);
+    await checkSavedGames(context, account);
     await seedLogin(context, account);
   }
   for (const account of context.accounts.values()) {

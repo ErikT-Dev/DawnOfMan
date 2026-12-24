@@ -3,9 +3,11 @@ import { FAILED_LOGINS_LAST_MS } from "../../src/server/FAILED_LOGINS_LAST_MS.ts
 import { hashLikeStored } from "../../src/server/hashLikeStored.ts";
 import { PROFILE_CHANGE_LIMITS } from "../../src/server/PROFILE_CHANGE_LIMITS.ts";
 import { accountNamed } from "./accountNamed.ts";
+import { inExpectedOrder } from "./inExpectedOrder.ts";
 import { MS_PER_DAY } from "./MS_PER_DAY.ts";
 import { postAs } from "./postAs.ts";
 import { queryRows } from "./queryRows.ts";
+import { savedGamesOf } from "./savedGamesOf.ts";
 import type { SiteContext } from "./SiteContext.ts";
 
 const ACCOUNT_ROW_SCHEMA = v.object({
@@ -22,7 +24,12 @@ const ACCOUNT_ROW_SCHEMA = v.object({
   iconChanges: v.number(),
 });
 
-const EXPECTED_SCHEMA = v.array(v.object({ name: v.string(), password: v.optional(v.string()) }));
+const EXPECTED_SCHEMA = v.array(v.object({
+    name: v.string(),
+    password: v.optional(v.string()),
+    saved_games: v.optional(v.array(v.string())),
+  }),
+);
 
 type ExpectedAccount = v.InferOutput<typeof EXPECTED_SCHEMA>[number];
 
@@ -56,7 +63,7 @@ async function passwordForThen(
 
 async function accountForThen(
   context: SiteContext,
-  { name, password }: ExpectedAccount,
+  { name, password, saved_games: savedGames }: ExpectedAccount,
 ): Promise<Readonly<Record<string, unknown>>> {
   const [row] = await queryRows(
     context.server,
@@ -90,6 +97,10 @@ async function accountForThen(
     icon,
     username_changes: usernameChanges,
     icon_changes: iconChanges,
+    saved_games:
+      savedGames === undefined
+        ? undefined
+        : inExpectedOrder(await savedGamesOf(context.server, name), savedGames),
     exists: true,
   };
 }

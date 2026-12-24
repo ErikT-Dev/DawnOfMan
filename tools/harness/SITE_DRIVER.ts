@@ -86,6 +86,7 @@ export const SITE_DRIVER: ScenarioDriver = {
         "icon",
         "username_changes",
         "icon_changes",
+        "saved_games",
       ]),
     ],
     ["then.rooms", new Set(["code", "size", "public", "players", "state", "match", "chat", "exists"])],
