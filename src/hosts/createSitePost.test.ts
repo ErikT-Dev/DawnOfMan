@@ -20,6 +20,7 @@ const SITE_VIEW = {
     isRegistered: false,
     email: null,
     room: null,
+    savedGames: [],
   },
 };
 

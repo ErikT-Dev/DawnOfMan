@@ -2,6 +2,7 @@ import * as v from "valibot";
 import { PLAYER_ICON_SCHEMA } from "./PLAYER_ICON_SCHEMA";
 import { REJECTED_MESSAGE_SCHEMA } from "./REJECTED_MESSAGE_SCHEMA";
 import { ROOM_VIEW_SCHEMA } from "./ROOM_VIEW_SCHEMA";
+import { SAVED_GAMES_SCHEMA } from "./SAVED_GAMES_SCHEMA";
 import { SESSION_TOKEN_ENTRY } from "./SESSION_TOKEN_ENTRY";
 import type { SiteReply } from "./SiteReply";
 
@@ -17,6 +18,7 @@ const SITE_VIEW_SCHEMA = v.object({
   isRegistered: v.boolean(),
   email: v.nullable(OWN_EMAIL_SCHEMA),
   room: v.nullable(ROOM_VIEW_SCHEMA),
+  savedGames: SAVED_GAMES_SCHEMA,
 });
 
 export const SITE_REPLY_SCHEMA: v.GenericSchema<unknown, SiteReply> = v.variant("type", [

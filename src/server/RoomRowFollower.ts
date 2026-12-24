@@ -45,6 +45,7 @@ import { roomViewMessage } from "./roomViewMessage";
 import type { RoomStep } from "./RoomStep";
 import { sendMessage } from "./sendMessage";
 import { setAlarmTo } from "./setAlarmTo";
+import { SavedGameNews } from "./SavedGameNews";
 import type { SettledRoom } from "./SettledRoom";
 import type { StartMatch } from "./StartMatch";
 import type { StoredRoom } from "./StoredRoom";
@@ -76,6 +77,7 @@ function publicListingOf(room: StoredRoom | null): string {
 
 export class RoomRowFollower {
   private readonly updates = new UpdateQueue();
+  private readonly savedGameNews: SavedGameNews;
   private latestRow: string | null = null;
   private latestPublicListing: string | null = null;
 
@@ -83,7 +85,9 @@ export class RoomRowFollower {
     private readonly ctx: DurableObjectState,
     private readonly env: Env,
     private readonly match: FollowerMatch,
-  ) {}
+  ) {
+    this.savedGameNews = new SavedGameNews(env);
+  }
 
   async follow(event: RoomEvent = {}): Promise<void> {
     await this.update(async () => this.readRow(event));
@@ -147,6 +151,7 @@ export class RoomRowFollower {
       forgetAbsences(sql);
     }
     await setAlarmTo(this.ctx.storage, earlierOf(settled.nextChangeAt, nextReplayExpiryOf(sql)));
+    await this.savedGameNews.tell(settled);
     if (stage === "none") {
       await this.tellPublicList(settled.room);
     }

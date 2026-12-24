@@ -106,6 +106,7 @@ async function registerDirectly(
           isRegistered: true,
           email: { address: registration.email, isConfirmed: false, pending: null },
           room: null,
+          savedGames: [],
         },
       };
 }

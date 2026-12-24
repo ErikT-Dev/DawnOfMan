@@ -7,6 +7,7 @@ import type { OpenTab } from "./OpenTab";
 import { openTabOf } from "./openTabOf";
 import { playersOnlineMessage } from "./playersOnlineMessage";
 import { publicRoomsMessage } from "./publicRoomsMessage";
+import { sendSavedGames } from "./sendSavedGames";
 import { tokenFromSocketProtocols } from "./tokenFromSocketProtocols";
 import { UpdateQueue } from "./UpdateQueue";
 
@@ -21,6 +22,11 @@ export class PlayersOnline extends DurableObject<Env> {
 
   async refreshPlayers(accounts: ReadonlyArray<AccountId>): Promise<void> {
     await this.refreshTabs((account) => accounts.includes(account));
+    await this.updates.afterEarlier(async () => {
+      for (const account of accounts) {
+        await sendSavedGames(this.env.DB, account, this.tabsOf(account));
+      }
+    });
   }
 
   async refreshEveryone(): Promise<void> {
@@ -43,6 +49,9 @@ export class PlayersOnline extends DurableObject<Env> {
       const player = await findOnlinePlayer(this.env.DB, token);
       server.serializeAttachment(player === null ? TAB_OF_A_VISITOR : { token, player });
       this.sendListTo(server);
+      if (player !== null) {
+        await sendSavedGames(this.env.DB, player.account, [server]);
+      }
       await this.sendPublicRoomsTo(server);
     });
     return new Response(null, { status: 101, webSocket: client });
@@ -81,6 +90,12 @@ export class PlayersOnline extends DurableObject<Env> {
     return this.ctx
       .getWebSockets()
       .filter((connection) => connection !== closing && isOpen(connection));
+  }
+
+  private tabsOf(account: AccountId): ReadonlyArray<WebSocket> {
+    return this.openConnections(null).filter(
+      (connection) => openTabOf(connection).player?.account === account,
+    );
   }
 
   private sendListTo(newcomer: WebSocket): void {

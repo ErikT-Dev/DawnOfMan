@@ -7,6 +7,7 @@ import { PROTOCOL_VERSION } from "../../shared/PROTOCOL_VERSION";
 import type { PublicRoomView } from "../../shared/PublicRoomView";
 import type { ReasonCode } from "../../shared/ReasonCode";
 import { SESSION_TOKEN_ENTRY } from "../../shared/SESSION_TOKEN_ENTRY";
+import type { SavedGameView } from "../../shared/SavedGameView";
 import type { SessionToken } from "../../shared/SessionToken";
 import type { SiteIntent } from "../../shared/SiteIntent";
 import type { SiteView } from "../../shared/SiteView";
@@ -111,6 +112,12 @@ export class FakeSite {
   sendPublicRooms(rooms: ReadonlyArray<PublicRoomView>): void {
     for (const follower of this.followers) {
       follower.onPublicRooms(rooms);
+    }
+  }
+
+  sendSavedGames(games: ReadonlyArray<SavedGameView>): void {
+    for (const follower of this.followers) {
+      follower.onSavedGames(games);
     }
   }
 

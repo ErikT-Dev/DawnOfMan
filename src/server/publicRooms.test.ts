@@ -23,6 +23,14 @@ const ADD_WAITING_ROOM = `INSERT INTO rooms
 SELECT ?1, ?1, 4, 1, 'waiting', json_array(${PLACE_OF_ACCOUNT}), '[]', ?2
 FROM accounts WHERE username = ?3`;
 
+const ADD_SAVED_GAME = `INSERT INTO rooms
+(id, code, size, public, state, players, accepted, created_at, match_players, closed_at, round)
+SELECT ?1, ?1, 4, 0, 'saved', '[]', '[]', 0, json_group_array(json(${PLACE_OF_ACCOUNT})), 1, 5
+FROM accounts WHERE username IN (SELECT value FROM json_each(?2))`;
+
+const ADD_PLAYERS_OF_SAVED_GAME = `INSERT INTO unfinished_matches (account_id, room_id, victory_points)
+SELECT id, ?1, 10 FROM accounts WHERE username IN (SELECT value FROM json_each(?2))`;
+
 type LobbyTab = {
   readonly texts: ReadonlyArray<string>;
   readonly roomLists: ReadonlyArray<ReadonlyArray<PublicRoomView>>;
@@ -34,6 +42,13 @@ const opened: LobbyTab[] = [];
 function roomsIn(text: string): ReadonlyArray<ReadonlyArray<PublicRoomView>> {
   const list = parseSiteListMessage(text);
   return list.ok && list.value.type === "public_rooms" ? [list.value.rooms] : [];
+}
+
+function savedGameCountIn(texts: ReadonlyArray<string>): number {
+  return texts.flatMap((text) => {
+    const list = parseSiteListMessage(text);
+    return list.ok && list.value.type === "saved_games" ? list.value.games : [];
+  }).length;
 }
 
 async function openTab(token: string | null = null): Promise<LobbyTab> {
@@ -93,6 +108,18 @@ async function addWaitingRooms(count: number, player: string): Promise<void> {
     [...Array(count).keys()].map((place) =>
       add.bind(`listed-${String(place).padStart(2, "0")}`, count - place, player),
     ),
+  );
+}
+
+async function giveSavedGames(count: number, players: ReadonlyArray<string>): Promise<void> {
+  const names = JSON.stringify(players);
+  await env.DB.batch(
+    [...Array(count).keys()]
+      .map((place) => `saved-${String(place)}`)
+      .flatMap((id) => [
+        env.DB.prepare(ADD_SAVED_GAME).bind(id, names),
+        env.DB.prepare(ADD_PLAYERS_OF_SAVED_GAME).bind(id, names),
+      ]),
   );
 }
 
@@ -194,13 +221,16 @@ describe("the list of public rooms", () => {
 });
 
 describe("the rows read to show the lobby", () => {
-  it("stay within the budget with more public rooms than the list shows", async () => {
+  it("stay within the budget with more public rooms than the list shows and 3 saved games", async () => {
     const token = await registeredToken("Reader", { email: "lobby-reader@example.com" });
+    await Promise.all(["Saved2", "Saved3", "Saved4"].map(makeGuestToken));
+    await giveSavedGames(3, ["Reader", "Saved2", "Saved3", "Saved4"]);
     await addWaitingRooms(MOST_ROOMS_LISTED + 10, "Reader");
 
     const { read } = await databaseRowsUsedBy(async () => {
       await sendAs(token, "open_site");
-      await openTab(token);
+      const { texts } = await openTab(token);
+      await expect.poll(() => savedGameCountIn(texts)).toBe(3);
     });
 
     const codes = opened.flatMap(roomsOn).map(({ code }) => code);

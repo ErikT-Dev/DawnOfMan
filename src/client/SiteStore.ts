@@ -307,6 +307,12 @@ export class SiteStore {
       onPublicRooms: (publicRooms) => {
         this.update({ publicRooms });
       },
+      onSavedGames: (savedGames) => {
+        const { view } = this.state;
+        if (view !== null) {
+          this.update({ view: { ...view, savedGames } });
+        }
+      },
     });
     this.followedLists = { token, stop };
   }

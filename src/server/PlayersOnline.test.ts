@@ -34,9 +34,9 @@ function playersIn(message: string | undefined): ReadonlyArray<OnlinePlayerView>
   return parsed.value.players;
 }
 
-function isPublicRooms(message: string): boolean {
+function isPlayersOnline(message: string): boolean {
   const parsed = parseSiteListMessage(message);
-  return parsed.ok && parsed.value.type === "public_rooms";
+  return parsed.ok && parsed.value.type === "players_online";
 }
 
 async function openTab(token: string | null): Promise<SiteTab> {
@@ -54,7 +54,7 @@ async function openTab(token: string | null): Promise<SiteTab> {
   let closeCodes: ReadonlyArray<number> = [];
   webSocket.addEventListener("message", (event) => {
     const message = String(event.data);
-    messages = isPublicRooms(message) ? messages : [...messages, message];
+    messages = isPlayersOnline(message) ? [...messages, message] : messages;
   });
   webSocket.addEventListener("close", (event) => {
     closeCodes = [...closeCodes, event.code];

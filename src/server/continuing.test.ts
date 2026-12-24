@@ -86,8 +86,8 @@ describe("a saved game its players continue", () => {
     for (const other of ["CodedB", "CodedC"]) {
       await savedGameOf([`${other}1`, `${other}2`]);
       await env.DB.prepare(
-        `INSERT INTO unfinished_matches (account_id, room_id)
-SELECT accounts.id, rooms.id FROM accounts, rooms
+        `INSERT INTO unfinished_matches (account_id, room_id, victory_points)
+SELECT accounts.id, rooms.id, 0 FROM accounts, rooms
 WHERE accounts.username = 'Coded1' AND rooms.match_players LIKE ?`,
       )
         .bind(`%${other}1%`)
