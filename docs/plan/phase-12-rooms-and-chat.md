@@ -570,6 +570,7 @@ F2 fixed (2026-12-24): the full check passed in 3.58 and 3.68 minutes; every tes
 | Fixer F1, F2 | 78 | 233,911 | 72 | partial: F2 fixed, F1 answered |
 | Builder 2 | 25 | 271,208 | 43 | done |
 | Builder 3.1 | 22 | 290,451 | 44 | done |
+| Builder 5 | 14 | 206,157 | 25 | done |
 
 ## Report
 
