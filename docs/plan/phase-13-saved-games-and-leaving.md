@@ -113,6 +113,13 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   Influence, Strength and age, and no longer counts as a rival for the strongest tribe; its victory points stay. A unit the
   attacked tribe must lose is still lost when the attack is called off. Option: it keeps them. Shows up in the tribes
   panel (5.2). The rule text is unchanged; a sentence for SV4.2 is proposed in Q149.19.
+- Q149.20 (SV1.3, SV3.3, RM10.1): a close vote passes when everyone still asked said yes, also when nobody asked is left;
+  players waiting to continue are asked anew when someone leaves the match; a test match ends without a winner when its
+  last person leaves. Option: an earlier yes stays; the last bot wins. Shows up in the vote and the waiting room.
+- Q149.20 (WF-05): the scenario "A player who left their running match shows as online" also lists the two players still
+  in the match, who have the site open. Option: none, AC3.1 asks for it.
+- Protected (WF-04), the harness's site driver in `tools/harness/` (4.2): the step `leave_match`, and `card_row` in given for
+  a match on the site. Needed for the scenarios of leaving; no check is weaker.
 - Invariant (WF-05) `game-ends-with-the-age-6-deck` (4.1): a match also ends when fewer than 2 players are still in it
   (SV4.4). Option: none, SV4.4 asks for it.
 - Protected (WF-04), the simulator in `tools/simulator/` (4.1): players leave at random in the random matches, the end of a
@@ -348,7 +355,7 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
     5.2: `TribeView.hasLeft` is sent, never together with `isAway`; no screen shows it yet. 14: the values for the
     record are in `departure`, with `leftAt` for the order of places; `endPointsOf({ ...tribe, ...departure })` gives
     the points of SC1.2.
-- [ ] **4.2 Leaving a match on the server** (large). SV4.1, SV4.4, SV4.6, RM5.2, AC3.2. `leave_match` with `code` as a site
+- [x] **4.2 Leaving a match on the server** (large). SV4.1, SV4.4, SV4.6, RM5.2, AC3.2. `leave_match` with `code` as a site
   intent: `room_not_found` for no match of the player's, `not_a_player` once left. Running: the room applies it, D1
   removes their `unfinished_matches` row, and they stay in the room with the chat. `leave_room` and joining another
   room then work for them while the match runs (`IS_FREE_TO_JOIN.ts`, `leaveUnlessPlaying.ts`), they show as online
@@ -361,6 +368,19 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
   as online", "Players in the room of an ended match see the end-of-match screen" (screens). Server tests for the
   scenarios moved to 14.
   - `RoomRowFollower.ts` is exactly at its limit of 300 lines: new server work goes beside it.
+  - Done (2026-12-24, Q149.20). Of `leaving.yaml` only the scenarios of 4.3 and 14 still fail; the two of 14 that 4.2 covers
+    fail only on the match record, and server tests cover the rest of them. The engine tests alone pass the coverage
+    thresholds of `src/rules/` (branches 90.84%), checked for 4.1. No rule text and no message but the new
+    `leave_match` changed.
+  - For later items: `Room.leaveMatch(accounts)` takes several accounts that leave together, for 4.3; it answers null once
+    they are out, `not_saved` when the room has no match yet. The room keeps whom the database has not noted in its table
+    `leavers_to_note` and tries again at its next alarm, so 4.3 must see that their `unfinished_matches` rows are gone
+    before it deletes an account. A row in `unfinished_matches` decides whether a player in a running room is still
+    playing (`hasUnfinishedMatch`, `IS_FREE_TO_JOIN`, `leaveUnlessPlaying`). A saved game that ends goes from `saved` or
+    `waiting` to `ended`, and its room is deleted when no person is in it (`noteMatchEnd`). 5.1 and 5.2: the site message
+    is `leave_match` with `code`. 5.2: `RoomView.matchPlayers` of a running match keeps all seats, `players` only those
+    still in the room; a player who left still gets `state: "running"`, so their own tribe's `hasLeft` tells the screen;
+    `winners` is `[]` after a test match its person left. Who left is sent to the lobby with close code 4002, not 4006.
 - [ ] **4.3 What else counts as leaving** (large). SV4.5, AC1.14 to AC1.16. Logging out as a guest, deleting an account and
   the daily cleanup of unused guests leave every match first, running and saved, then do what they do now
   (`logOut.ts`, `deleteAccounts.ts`, `runDailyCleanup.ts`). In the cleanup, all players of one match who go the same

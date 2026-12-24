@@ -5751,6 +5751,15 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       time of TL4.3 and then that of their own turn. Option: the tribe keeps its Food, resources, Strength and age, and
       still counts as a rival. Easy to undo. `saving.md` is unchanged; a sentence for SV4.2 that would say it: "Its Food,
       resources, Action, Influence and Strength drop to 0."
+  20. **Settled while leaving was built on the server (4.2).** When the last player asked in a close vote leaves and all
+      others asked said yes, the match closes, also when nobody asked is left (SV1.3, as in SV1.2 when nobody else is
+      connected). When a player leaves a saved game whose room waits, the size drops and those in the room are asked
+      anew, also those who had said yes. When the last person leaves a test match its bots leave with them, so it ends
+      without a winner, also with one bot. A player who has left gets `not_a_player`, a player of no such match or of one
+      that is over `room_not_found`. When a match closes, a player who left it goes to the lobby without being told that
+      it closed. Option: a yes to the start question stays; the last bot wins. Easy to undo. No rule text changed.
+      The scenario "A player who left their running match shows as online" (WF-05) listed only the player who left; the
+      two others are connected by HARNESS.md and so on the site (AC3.1), and are listed as in a match now.
 - **Not in the spec yet:** the sentences for `saving.md` (SV1.3, SV1.7, SV2.3, SV3.1, SV3.5, SV4.3, SV4.6). They change
   the rulebook page (Q8), which guests can open, and publishing it needs the owner's go-ahead; the exact words are
   under Waiting for the owner in the phase file. They go in before the items that need them are built.
