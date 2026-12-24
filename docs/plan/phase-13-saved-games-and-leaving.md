@@ -513,6 +513,7 @@ Groups: fixer A takes R1, R6, R7, R8; fixer B takes R2, R4, R5; fixer C takes R3
 | Builder 5.2 | 18 | 289,920 | 53 | done |
 | Builder 5.3 | 19 | 195,145 | 33 | done |
 | Finisher | 22 | 115,687 | 30 | done, F1 for a fixer |
+| Phase reviewer | 5 | 245,926 | 34 | done, R1 to R8 |
 
 ## Report
 
