@@ -425,7 +425,7 @@ it by hand.
 | RM5.1 | chat (3) | Covered |
 | RM5.2 | chat (5) | Covered |
 | RM5.3 | chat (1) | Covered |
-| RM5.4 | chat (6) | Covered |
+| RM5.4 | chat (7) | Covered |
 | RM5.5 | chat (4) | Covered |
 | RM5.6 | chat (3) | Covered |
 | RM5.7 | – | Checked another way: A server test with storage replaced by a double checks that a chat message is written before it is sent to anyone (MP-03). *(approved by the owner, 2026-12-11)* |
@@ -513,7 +513,7 @@ it by hand.
 ## Summary
 
 - Rules: 390
-- Scenarios: 811
+- Scenarios: 812
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none
