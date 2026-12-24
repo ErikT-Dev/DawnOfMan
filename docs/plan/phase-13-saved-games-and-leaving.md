@@ -100,7 +100,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   list below "Join a room"; the server sends the cause. Shows up in the lobby.
 - Q149.3 (**hard to undo**): a change to the live database adds columns and an index for saved games (when a
   match was closed, its round, each player's victory points). It only adds; running matches go on. Option:
-  ask every room for its saved game each time the lobby opens. Shows up nowhere by itself.
+  ask every room for its saved game each time the lobby opens. Shows up nowhere by itself. **Going back to the previous
+  version needs one more command** ("Going back" below); saved games are then hidden until the next deploy, not lost.
 - Q149.4 (**hard to undo**): the saved form of a match gains fields for closing, continuing and leaving. A match
   saved before reads as one that was never closed or left, so no running match is lost. Option: raise the
   save version, which closes every running match at the deploy.
@@ -176,6 +177,49 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Protected (WF-04), the harness's site driver in `tools/harness/` (1.1): `wait` also moves the clocks of a running
   match and connects its players again, a saved game in given is a real closed match, and `saved_games` and the
   players of a saved game are checked. Needed to run the scenarios of closing; no check is weaker.
+
+### Going back
+
+Only for when the new version must be taken off the live site after the deploy (D1-03). Tried on a local site
+(2026-12-25, R3): this phase's version made the matches, the previous version ran on the same data with migration
+`0010`, step 2 ran on its database, and this phase's version then ran again. Step 1 cannot be tried before the deploy.
+
+1. `npx wrangler rollback`. It is not refused: this phase changes no Durable Object class.
+2. At once after it, and only once:
+
+   ```bash
+   npx wrangler d1 execute dawn-of-man --remote --command "UPDATE rooms SET state = 'saved', players = '[]', accepted = '[]', asked_at = NULL WHERE closed_at IS NOT NULL; UPDATE rooms SET players = (SELECT json_group_array(json(place.value) ORDER BY place.key) FROM json_each(rooms.players) AS place WHERE place.value ->> 'account' LIKE 'bot-%' OR EXISTS (SELECT 1 FROM unfinished_matches WHERE account_id = place.value ->> 'account' AND room_id = rooms.id)) WHERE state = 'running' AND accepted = '[]'; UPDATE accounts SET room_id = NULL WHERE room_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM rooms, json_each(rooms.players) AS place WHERE rooms.id = accounts.room_id AND place.value ->> 'account' = accounts.id);"
+   ```
+
+   It turns every match that is being continued back into a saved game, and takes the players who left a running
+   match out of its room. Without it the previous version takes a match being continued for a new waiting room: a
+   stranger with the code can join it, and it is deleted when its players leave. A player who left a running match
+   would be stuck in it.
+
+What happens while the previous version is live:
+
+- **Saved games** are kept but not shown, and cannot be continued or left. They still count toward the limit of 3,
+  so a player with 3 of them cannot create or join a room. Joining with the code of a saved game gives an error.
+  None is deleted for its age.
+- **Matches being continued** become saved games again; their players find themselves in the lobby.
+- **Running matches** go on, without votes, leaving, or closing when everyone is away. In a match that a player
+  left, the empty tribe gets turns again, which run out by time.
+- **Waiting rooms and rooms of ended matches** go on as they are.
+
+What the next deploy of the new version finds:
+
+- Saved games are listed again and can be continued. A player who was waiting in one at the rollback can be refused
+  the first time they press "Continue"; the second time works.
+- Accounts deleted during the rollback are caught: a room checks for them once each time it wakes with a match, and
+  they then leave it.
+- A match that everyone was away from at the rollback closes as soon as its room wakes, even if it was played since. It
+  is then a saved game with nothing lost, and can be continued.
+- **Matches that a player left before the rollback and that were played on during it need a fix first.** The previous
+  version drops the note that the tribe has left. The new version then waits for that tribe's turns, and the last
+  real player does not win. That deploy must make every seat without a row in `unfinished_matches` leave again, as
+  `DeletedPlayers.ts` does for deleted accounts (test matches need the migration below first).
+- It needs a new migration that repeats the last statement of `0010`: test matches started by the previous version
+  have no `unfinished_matches` rows.
 
 ## Waiting for the owner
 
@@ -482,11 +526,14 @@ Finisher results (2026-12-25):
   account settings): 63 of 63 tests passed, none rerun.
 - `docs/enforcement.md`: no new check, so unchanged.
 
-Open finding:
+Finding:
 
 - F1: `e2e/clickTargets.spec.ts` "everything a player clicks is at least 24 by 24 pixels at 1280x720" fails at
   all three sizes: `e2e/closeGameWindow.ts` looks for a button named "Close" in the dialog, and the game
   menu now also has "Close match", which the name matches too (strict mode violation).
+  - Fixed (2026-12-25): `closeGameWindow.ts` matches "Close" exactly. The other browser tests' names were checked: none also
+    finds "Close match" or "Leave match". The click targets, test room, first path, discovery cards, tribe boards and unit
+    actions tests pass locally at all three sizes (24 of 24).
 
 #### Review findings (phase reviewer, 2026-12-25, on 199b2dc)
 
@@ -505,7 +552,8 @@ Verdict: ready after fixes. Answered: the D1 queries stay bounded; the new saved
   - For the finisher: a phase-end run needs an attack in a match with every part unlocked, and its 39 such matches make only 1
     (2 before this change). A change that shifts the random play can make `harness:phase-end` fail on that; it is not a
     fault of the rules.
-- [ ] **R3 (should fix, before the deploy) The way back to the previous version is not written.** Q149.3 promises it, D1-02, D1-03. After `wrangler rollback` the old code's row schema refuses a `saved` room, it does not know `closed_at` and would take a saved game being continued for a new waiting room, and it would load a closed match as a running one with no clock. Fix: a "Going back" section as in phase 12, tried on a local database with 0010 and the previous code; say what happens to saved games.
+- [x] **R3 (should fix, before the deploy) The way back to the previous version is not written.** Q149.3 promises it, D1-02, D1-03. After `wrangler rollback` the old code's row schema refuses a `saved` room, it does not know `closed_at` and would take a saved game being continued for a new waiting room, and it would load a closed match as a running one with no clock. Fix: a "Going back" section as in phase 12, tried on a local database with 0010 and the previous code; say what happens to saved games.
+  - Fixed (2026-12-25): "Going back" above, tried with real matches on a local site in both versions, there and back.
 - [x] **R4 (should fix) No test replays a match that was closed, continued and left.** MP-07, RM6.1. `leaveSavedGame.test.ts:78` only checks that the replay's text holds `leave_match`. Fix: a test that replays the exported log of a match closed, continued, closed again and left, and expects exactly the saved state; or R2 the preferred way.
   - Fixed (2026-12-25): a test in `leaveSavedGame.test.ts` replays the exported log of a match closed, continued, closed again
     and left, and expects the saved state; the simulator checks the same for its matches (R2).
