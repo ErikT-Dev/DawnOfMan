@@ -5597,6 +5597,29 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       - **Mute** is a button beside each other player's name at the top of the chat. A muted player who
         left the room is listed as "A player who left", as the room no longer gives the name.
       - All easy to undo.
+  29. **The end of the match and the moved tab on the screens (item 7.3, D12).** The approved design of
+      the game screen has no end of the match (`screens.md` UI2.1, WF-05).
+      - **Where:** the card "The match is over" of Q104.4 stays at the top of the stats panel and now
+        holds everything: the winners with their icons, the players in the room and those who left it,
+        the rematch and "Leave room". The map, the boards, the windows and the chat stay usable. Option:
+        a screen of its own, or a window over the map, which hides the island. The match record (14) can
+        go into the same card or a window opened from it.
+      - **The rematch question** shows the seconds left, "Accept" and "Decline", and who has accepted.
+        The panel scrolls to it when it is asked; if Discoveries, Traditions or the menu is open, it
+        shows at the bottom of that window, since 20 seconds are too short to find it. The player who
+        asked still has to accept, as RM4.3 says. When the question goes without a rematch, the card
+        says that not everyone accepted, without naming who.
+      - **Leaving** goes at once to the lobby, without a question. The card says that a player who leaves
+        cannot come back. A player whose ended room closed by itself, or who left it in another tab,
+        reads that in the lobby.
+      - **After the end** the top bar says "The match is over" instead of whose turn it is, and the
+        tribes panel marks the winners instead of "Playing" and "Waiting".
+      - **When a rematch starts,** the browser shows the new match only once the room has said who sits
+        in which seat, so no tribe shows another player's name. Option: show it a moment earlier, with
+        "Player 1" and so on until the names come.
+      - **The two notices of a tab without its room** (Q148.21) keep their texts and get the look of the
+        site's other panels, as does the request to reload after an update.
+      - All easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
   `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
   `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.

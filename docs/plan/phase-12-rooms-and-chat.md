@@ -191,6 +191,13 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   the game screen.
 - Q148.28: in the waiting room the chat is always open beside the room; after reopening the page the
   unread count starts after the player's own last message. Options in Q148. Shows up in the chat.
+- Q148.29 (WF-05), **a change to the approved game screen (D12)**: after the match the card "The match is
+  over" at the top of the stats panel also shows the winners' icons, who is still in the room, the
+  rematch question with its seconds, and "Leave room". A question also shows inside an open window. The
+  top bar says that the match is over, and the tribes panel marks the winners; `screens.md` lists it.
+  Options: a screen of its own, or a window over the map. Shows up on the game screen after a match.
+- Q148.29: "Leave room" after a match goes to the lobby without asking again; the card says that there is
+  no way back. The notices of a tab that lost its room get the site's look. Options in Q148.
 - Q148.9 (WF-05): one chat scenario broke the limit of 1 message every 2 seconds and now waits.
 
 ## Waiting for the owner
@@ -622,10 +629,27 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
   - 7.4: `e2e/chat.spec.ts` chats, mutes and is refused in two windows, with `e2e/sendChat.ts`;
     `e2e/changeRoomMessages.ts` changes what a page receives from its room.
   - Finisher: the screenshots, the new ones of `chat.spec.ts` too, are not committed here.
-- [ ] **7.3 The end of the match and the moved tab** (large). UI3.1, RM4, RM3.1, RM8.6. The end-of-match
+- [x] **7.3 The end of the match and the moved tab** (large). UI3.1, RM4, RM3.1, RM8.6. The end-of-match
   screen with the winners, the map still to be seen, the chat, the rematch question and leaving to the
   lobby; the match record comes in 14. The notices of a tab whose room was opened somewhere else and of
   a connection closed for refused messages, each with a button to go on.
+  Done (2026-12-24). The full check passed in 3.3 minutes. Looked at in a browser at all three sizes, with the end of the match made up in the
+  page: one winner, shared winners with the chat open, a player who left, 20-letter names, the question
+  before and after accepting, inside an open window, a question that ended without a rematch, a refusal
+  of the room, and both tab notices. No real match was played to its end or started again in a browser.
+  `GameStore` holds the first view of a rematch back until the room's message with the new seats.
+  For later items:
+  - 7.4: `e2e/endOfMatch.spec.ts` covers the looks with `e2e/endMatchOn.ts`, which makes up the end in one
+    page. A real rematch and "Leave room" after a real match are still to be tried in a browser: the
+    names in the tribes panel must be right from the first moment.
+  - 7.4: `e2e/accountSettings.spec.ts` already moves a match to a second tab and takes it back.
+  - 14: the match record goes into `EndOfMatch.tsx`, whose card is as high as the panel at 1280x720 while
+    a rematch is asked; a window opened from it has more room.
+  - 13: leaving a match (SV4) can use `RoomSteps.leave`; `RoomFarewell` has `room_ended` for an ended room.
+  - Open, older than this item: in the tribes panel a username of 20 wide letters without a space runs
+    past its card, at 1280x720 over the map (`.tribeName` in `GameScreen.module.css` does not break
+    words). For the finisher or a fixer.
+  - Finisher: the screenshots, the new ones of `endOfMatch.spec.ts` too, are not committed here.
 - [ ] **7.4 The browser test of the exit criteria** (large). MP-11: four windows fill a room of 4, chat,
   mute, accept, play a few turns, and one player opens the match in a second tab. Also: a public room
   joined from the list, a declined start, a refresh in the waiting room, a test room, and a rematch (on
