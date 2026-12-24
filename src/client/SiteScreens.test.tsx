@@ -95,6 +95,20 @@ describe("SiteScreens", () => {
     expect(site.intents.at(-1)).toMatchObject({ type: "create_room", isPublic: false, size: 3 });
   });
 
+  it("creates a public room when the player chooses so", async () => {
+    const site = new FakeSite(ANN_TOKEN, (intent) =>
+      FakeSite.view(siteViewOf("Ann", intent.type === "create_room" ? { isPublic: true } : null)),
+    );
+    renderSite(site);
+    const privateRoom = await screen.findByRole("radio", { name: /^Private/u });
+    expect(privateRoom).toHaveProperty("checked", true);
+    fireEvent.click(screen.getByRole("radio", { name: /^Public/u }));
+    expect(privateRoom).toHaveProperty("checked", false);
+    fireEvent.click(screen.getByRole("button", { name: "Create room" }));
+    await screen.findByRole("heading", { name: "Waiting room" });
+    expect(site.intents.at(-1)).toMatchObject({ type: "create_room", isPublic: true, size: 2 });
+  });
+
   it("shows a known player their username and sends the code in capitals on Join room", async () => {
     const site = new FakeSite(ANN_TOKEN, (intent) =>
       intent.type === "join_room"
@@ -122,7 +136,7 @@ describe("SiteScreens", () => {
     renderSite(site);
     expect(await screen.findByText("The room is full. Accept to start the match.")).toBeDefined();
     const players = screen.getAllByRole("listitem").map((item) => item.textContent);
-    expect(players).toEqual(["Ann (you)", "BobAccepted"]);
+    expect(players).toEqual(["Ann (you)OwnerNo answer yet", "BobAccepted"]);
     fireEvent.click(screen.getByRole("button", { name: "Accept" }));
     await screen.findByRole("button", { name: "Accept" });
     expect(site.intents.at(-1)).toMatchObject({ type: "answer_start", answer: "yes" });
@@ -148,7 +162,7 @@ describe("SiteScreens", () => {
     renderSite(new FakeSite(ANN_TOKEN, () => FakeSite.view(view)));
     expect(await screen.findByText("Ann (you)")).toBeDefined();
     expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
-      "Ann (you)",
+      "Ann (you)Owner",
       "Ann",
     ]);
   });

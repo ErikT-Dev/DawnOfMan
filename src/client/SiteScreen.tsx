@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { useMemo, type ReactElement } from "react";
 import { AccountLinks } from "./AccountLinks";
 import { hasMatch } from "./hasMatch";
 import { Lobby } from "./Lobby";
@@ -7,6 +7,7 @@ import type { GameScreenParts } from "./GameScreenParts";
 import type { GameStore } from "./GameStore";
 import { PausedRoom } from "./PausedRoom";
 import { RoomConnectionNotice } from "./RoomConnectionNotice";
+import { RoomSteps } from "./RoomSteps";
 import type { SiteStore } from "./SiteStore";
 import type { SiteStoreState } from "./SiteStoreState";
 import styles from "./SiteScreens.module.css";
@@ -24,6 +25,7 @@ export function SiteScreen(props: Props): ReactElement {
   const { store, state, gameStore, gameParts, onReload } = props;
   const { view, suggestedUsername, playersOnline, publicRooms, roomPause, isOpening, isSending } =
     state;
+  const steps = useMemo(() => new RoomSteps(store), [store]);
   if (isOpening) {
     return <p className={styles["opening"]}>Opening Dawn of Man.</p>;
   }
@@ -49,9 +51,13 @@ export function SiteScreen(props: Props): ReactElement {
         {gameStore === null ? null : <RoomConnectionNotice store={gameStore} onReload={onReload} />}
         <WaitingRoom
           room={room}
+          clockOffsetMs={state.roomClockOffsetMs}
           accountLinks={<AccountLinks view={view} />}
           isSending={isSending}
-          onAccept={() => void store.acceptStart()}
+          onAccept={() => void steps.acceptStart()}
+          onDecline={() => void steps.declineStart(room.code)}
+          onLeave={() => void steps.leave(room.code)}
+          onChangeSize={(size) => void steps.changeSize(room.code, size)}
         />
       </>
     );
@@ -63,7 +69,7 @@ export function SiteScreen(props: Props): ReactElement {
       playersOnline={playersOnline}
       publicRooms={publicRooms}
       isSending={isSending}
-      onCreateRoom={(username, size) => void store.createRoom(username, size)}
+      onCreateRoom={(username, newRoom) => void store.createRoom(username, newRoom)}
       onJoinRoom={(username, code) => void store.joinRoom(username, code)}
     />
   );

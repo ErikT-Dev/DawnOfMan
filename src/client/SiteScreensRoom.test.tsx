@@ -156,10 +156,13 @@ describe("SiteScreens in a waiting room", () => {
   });
 
   it.each([
-    { code: LEFT_ROOM_CODE, text: "You are no longer in the room." },
+    {
+      code: LEFT_ROOM_CODE,
+      text: "You are no longer in room ABCDEF: your connection to it was closed for 10 seconds, or you left it in another tab. You can join it again at once with its code.",
+    },
     {
       code: START_NOT_ACCEPTED_CODE,
-      text: "You did not accept the start in time, so you are no longer in the room. You can join it again after 2 minutes.",
+      text: "You did not accept the start in time, so you are no longer in room ABCDEF. You can join it again with its code after 2 minutes.",
     },
   ])("shows the lobby and why when the room closes with $code", async ({ code, text }) => {
     const { site, rooms } = await openRoom(FULL);

@@ -2,11 +2,12 @@ import type { SitePost } from "../hosts/SitePost";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { RoomLoss } from "../shared/RoomLoss";
 import type { RoomPause } from "../shared/RoomPause";
-import type { RoomSize } from "../shared/RoomSize";
 import type { RoomView } from "../shared/RoomView";
 import type { SessionToken } from "../shared/SessionToken";
 import type { SiteIntent } from "../shared/SiteIntent";
 import type { SiteView } from "../shared/SiteView";
+import type { NewRoom } from "./NewRoom";
+import type { RoomFarewell } from "./RoomFarewell";
 import type { SessionTokenStore } from "./SessionTokenStore";
 import type { SiteAnswer } from "./SiteAnswer";
 import type { SiteStoreOptions } from "./SiteStoreOptions";
@@ -18,6 +19,10 @@ type FollowedLists = {
 };
 
 type IntentForToken = (token: SessionToken) => SiteIntent | Promise<SiteIntent | null>;
+
+function clockOffsetMsOf(room: RoomView): number {
+  return room.serverTime - Date.now();
+}
 
 export class SiteStore {
   private readonly post: SitePost;
@@ -45,7 +50,8 @@ export class SiteStore {
       isOpening: token !== null,
       isSending: false,
       rejection: null,
-      roomLoss: null,
+      roomClockOffsetMs: 0,
+      roomFarewell: null,
       roomPause: null,
       failure: null,
     };
@@ -86,7 +92,7 @@ export class SiteStore {
     const { view } = this.state;
     if (view?.room?.code === room.code) {
       this.roomFromConnection = room;
-      this.update({ view: { ...view, room } });
+      this.update({ view: { ...view, room }, roomClockOffsetMs: clockOffsetMsOf(room) });
     }
   };
 
@@ -113,11 +119,18 @@ export class SiteStore {
     }
     this.roomFromConnection = null;
     const isOwnDoing = isSending && loss === "left_room";
-    this.update({ view: { ...view, room: null }, roomLoss: isOwnDoing ? null : loss });
+    this.update({
+      view: { ...view, room: null },
+      roomFarewell: isOwnDoing ? null : { code, reason: loss },
+    });
     await this.openSite({ isUnreachableShown: false });
   };
 
-  async createRoom(username: string, size: RoomSize): Promise<void> {
+  sayFarewell(roomFarewell: RoomFarewell): void {
+    this.update({ roomFarewell });
+  }
+
+  async createRoom(username: string, newRoom: NewRoom): Promise<void> {
     await this.runAction(username, async (token) => {
       const humanCheck = await this.passHumanCheck();
       return humanCheck === null
@@ -126,8 +139,7 @@ export class SiteStore {
             type: "create_room",
             protocolVersion: PROTOCOL_VERSION,
             token,
-            isPublic: false,
-            size,
+            ...newRoom,
             humanCheck,
           };
     });
@@ -142,21 +154,12 @@ export class SiteStore {
     }));
   }
 
-  async acceptStart(): Promise<void> {
-    await this.runAction(null, (token) => ({
-      type: "answer_start",
-      protocolVersion: PROTOCOL_VERSION,
-      token,
-      answer: "yes",
-    }));
-  }
-
   async runStep(ask: (post: SitePost) => Promise<SiteAnswer | null>): Promise<boolean> {
     if (this.state.isSending || this.state.failure === "outdated") {
       return false;
     }
     this.actionsStarted += 1;
-    this.update({ isSending: true, rejection: null, roomLoss: null });
+    this.update({ isSending: true, rejection: null, roomFarewell: null });
     const wasLoggedInBefore = this.state.token !== null;
     const answer = await ask(this.post);
     const wasLoggedIn = wasLoggedInBefore || this.state.token !== null;
@@ -184,7 +187,7 @@ export class SiteStore {
     }
   }
 
-  private async runAction(username: string | null, intentFor: IntentForToken): Promise<void> {
+  private async runAction(username: string, intentFor: IntentForToken): Promise<void> {
     await this.runStep(async (post) => {
       const token = this.state.token ?? (await this.makeGuest(username));
       const intent = token === null ? null : await intentFor(token);
@@ -216,9 +219,9 @@ export class SiteStore {
     }
   }
 
-  private async makeGuest(username: string | null): Promise<SessionToken | null> {
-    const humanCheck = username === null ? null : await this.passHumanCheck();
-    if (username === null || humanCheck === null) {
+  private async makeGuest(username: string): Promise<SessionToken | null> {
+    const humanCheck = await this.passHumanCheck();
+    if (humanCheck === null) {
       return null;
     }
     const answer = await this.post({
@@ -277,7 +280,8 @@ export class SiteStore {
     return {
       view: { ...view, room },
       failure: null,
-      ...(room === null ? {} : { roomLoss: null }),
+      ...(room === null ? {} : { roomFarewell: null }),
+      ...(room === null || room === followed ? {} : { roomClockOffsetMs: clockOffsetMsOf(room) }),
       ...(isSameRoom ? {} : { roomPause: null }),
     };
   }

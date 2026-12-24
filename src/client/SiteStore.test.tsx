@@ -69,7 +69,7 @@ describe("SiteStore", () => {
         : FakeSite.view(siteViewOf("Ann", {})),
     );
     const store = storeOn(site);
-    await store.createRoom("Ann", 2);
+    await store.createRoom("Ann", { isPublic: false, size: 2 });
     expect(site.intents).toEqual([
       {
         type: "make_guest",
@@ -105,19 +105,17 @@ describe("SiteStore", () => {
     const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(siteViewOf("Ann", {})));
     site.humanCheckAnswer = { kind };
     const store = storeOn(site);
-    await store.createRoom("Ann", 2);
+    await store.createRoom("Ann", { isPublic: false, size: 2 });
     expect(site.intents).toEqual([]);
     expect(store.getState()).toMatchObject({ rejection, isSending: false });
   });
 
-  it("joins with the code and answers yes to the start for a guest it already has", async () => {
+  it("joins with the code for a guest it already has", async () => {
     const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(siteViewOf("Ann", {})));
     const store = storeOn(site);
     await store.joinRoom("ignored", "ABCDEF");
-    await store.acceptStart();
     expect(site.intents).toEqual([
       { type: "join_room", protocolVersion: PROTOCOL_VERSION, token: ANN_TOKEN, code: "ABCDEF" },
-      { type: "answer_start", protocolVersion: PROTOCOL_VERSION, token: ANN_TOKEN, answer: "yes" },
     ]);
   });
 
@@ -137,7 +135,7 @@ describe("SiteStore", () => {
     const store = storeOn(site);
     const refreshing = store.refresh();
     site.answerWith(() => FakeSite.view(siteViewOf("Ann", {})));
-    await store.createRoom("Ann", 2);
+    await store.createRoom("Ann", { isPublic: false, size: 2 });
     await refreshing;
     expect(store.getState().view?.room?.code).toBe("ABCDEF");
   });
@@ -147,7 +145,7 @@ describe("SiteStore", () => {
     const store = storeOn(site);
     await store.refresh();
     await store.refresh();
-    await store.createRoom("Ann", 2);
+    await store.createRoom("Ann", { isPublic: false, size: 2 });
     expect(site.intents).toHaveLength(1);
     expect(store.getState().failure).toBe("outdated");
   });

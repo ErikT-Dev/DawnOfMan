@@ -61,7 +61,7 @@ export function PublicRoomList({ rooms, isSending, onJoinRoom }: Props): ReactEl
           ))}
         </ul>
       ) : (
-        <p className={site["muted"]}>{empty}</p>
+        <p className={`${site["muted"] ?? ""} ${styles["noRooms"] ?? ""}`}>{empty}</p>
       )}
     </section>
   );

@@ -1,20 +1,27 @@
-import type { RoomLoss } from "../shared/RoomLoss";
 import { REASON_TEXTS } from "./REASON_TEXTS";
+import type { RoomFarewell } from "./RoomFarewell";
 import type { SiteStoreState } from "./SiteStoreState";
 import { UNREACHABLE_TEXT } from "./UNREACHABLE_TEXT";
 
-const ROOM_LOSS_TEXTS: Readonly<Record<RoomLoss, string>> = {
-  left_room: "You are no longer in the room.",
-  start_not_accepted:
-    "You did not accept the start in time, so you are no longer in the room. You can join it again after 2 minutes.",
+const FAREWELL_TEXTS: Readonly<Record<RoomFarewell["reason"], (code: string) => string>> = {
+  left_room: (code) =>
+    `You are no longer in room ${code}: your connection to it was closed for 10 seconds, or you left it in another tab. You can join it again at once with its code.`,
+  start_not_accepted: (code) =>
+    `You did not accept the start in time, so you are no longer in room ${code}. You can join it again with its code after 2 minutes.`,
+  declined: (code) =>
+    `You declined the start, so you are no longer in room ${code}. You can join it again with its code after 2 minutes.`,
 };
 
-export function siteNoticeText({ failure, rejection, roomLoss }: SiteStoreState): string | null {
+export function siteNoticeText({
+  failure,
+  rejection,
+  roomFarewell,
+}: SiteStoreState): string | null {
   if (failure === "unreachable") {
     return UNREACHABLE_TEXT;
   }
-  if (rejection === null && roomLoss !== null) {
-    return ROOM_LOSS_TEXTS[roomLoss];
+  if (roomFarewell !== null) {
+    return FAREWELL_TEXTS[roomFarewell.reason](roomFarewell.code);
   }
   return rejection === null || rejection === "link_expired" ? null : REASON_TEXTS[rejection];
 }

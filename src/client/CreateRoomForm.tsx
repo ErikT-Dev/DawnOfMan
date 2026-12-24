@@ -1,14 +1,18 @@
 import { useState, type ReactElement } from "react";
 import type { RoomSize } from "../shared/RoomSize";
+import styles from "./Lobby.module.css";
+import type { NewRoom } from "./NewRoom";
+import { RoomAccessField } from "./RoomAccessField";
 import { RoomSizeField } from "./RoomSizeField";
 import site from "./site.module.css";
 
 type Props = {
   readonly isSending: boolean;
-  readonly onCreateRoom: (size: RoomSize) => void;
+  readonly onCreateRoom: (newRoom: NewRoom) => void;
 };
 
 export function CreateRoomForm({ isSending, onCreateRoom }: Props): ReactElement {
+  const [isPublic, setIsPublic] = useState(false);
   const [size, setSize] = useState<RoomSize>(2);
   return (
     <form
@@ -16,17 +20,19 @@ export function CreateRoomForm({ isSending, onCreateRoom }: Props): ReactElement
       aria-labelledby="create-room-heading"
       onSubmit={(event) => {
         event.preventDefault();
-        onCreateRoom(size);
+        onCreateRoom({ isPublic, size });
       }}
     >
       <h3 id="create-room-heading" className={site["subtitle"]}>
         Create a room
       </h3>
-      <p className={site["muted"]}>A private room, joined with its code.</p>
-      <RoomSizeField size={size} onChange={setSize} />
-      <button type="submit" className={site["primaryButton"]} disabled={isSending}>
-        Create room
-      </button>
+      <RoomAccessField isPublic={isPublic} onChange={setIsPublic} />
+      <div className={styles["fieldAndButton"]}>
+        <RoomSizeField size={size} onChange={setSize} />
+        <button type="submit" className={site["primaryButton"]} disabled={isSending}>
+          Create room
+        </button>
+      </div>
     </form>
   );
 }
