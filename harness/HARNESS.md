@@ -248,6 +248,7 @@ settlements are compared by position, so only the ones written are checked.
 | `log` | Entries the match's action log must hold, such as `time_out` (TL3.3). |
 | `accounts` | Accounts, with the fields of "An account in `given`", and `exists`. |
 | `rooms` | Rooms, with the fields of "A room in `given`", and `exists`. |
+| `public_rooms` | The public rooms the lobby lists, in its order: each with `code`, `size` and `players` (RM1.7). |
 | `emails` | The emails sent: each with `to` and `kind` (`confirm`, `reset`, `in_use`). |
 | `records` | Match records (HI1): each with `room`, `places` (account names in order), `results` and `points`. |
 | `history` | Per account, the rooms of its match history, newest first (HI2). |

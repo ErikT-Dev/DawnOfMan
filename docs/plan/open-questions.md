@@ -5439,6 +5439,20 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
         closes the room's connection, as it already did in a match. In a waiting room the player then
         loses the place after 10 seconds (RM1.11). Option: keep the connection behind that message.
       - All easy to undo.
+  19. **The public list (item 1.4).**
+      - **Who tells the list:** each public room itself, whenever its players, its size or its start
+        question changed, because the room also removes players on its own. Option: every site action
+        that changes a room, which misses those removals.
+      - **When the database is read:** once per change while anyone has the site open, and once when the
+        first browser connects after nobody was there or the list's object had slept. A browser that
+        opens the lobby otherwise gets the list already read. A list that missed a change is corrected
+        by the next change of any public room, and by the daily cleanup at the latest; until then,
+        "Join" on such a room is refused with the usual reason.
+      - **Two new scenarios** in `rooms.yaml` and the field `public_rooms` of `then` (WF-05), since no
+        scenario looked at the list itself: "The lobby lists the public rooms with a free place, and no
+        private or full one" and "A public room is listed again when a decline frees a place". Option:
+        server tests only.
+      - All easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
   `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
   `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.

@@ -30,7 +30,16 @@ export const SITE_DRIVER: ScenarioDriver = {
     "delete_account",
     "run_daily_cleanup",
   ]),
-  thenFields: new Set(["accounts", "screen", "rooms", "rejected", "delivered", "online", "emails"]),
+  thenFields: new Set([
+    "accounts",
+    "screen",
+    "rooms",
+    "public_rooms",
+    "rejected",
+    "delivered",
+    "online",
+    "emails",
+  ]),
   nestedFields: new Map([
     [
       "given.accounts",

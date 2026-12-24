@@ -158,6 +158,40 @@
     rooms:
       - { code: ABCDEF, players: [Ann, Bob], state: waiting }
 
+- name: The lobby lists the public rooms with a free place, and no private or full one
+  covers: [RM1.7]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+      - { name: Dee }
+      - { name: Eve }
+    rooms:
+      - { code: ABCDEF, public: true, size: 3, players: [Ann, Bob] }
+      - { code: BCDEFG, public: false, size: 3, players: [Cid] }
+      - { code: CDEFGH, public: true, size: 2, players: [Dee] }
+  when:
+    - { action: join_room, as: Eve, code: CDEFGH }
+  then:
+    public_rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob] }
+
+- name: A public room is listed again when a decline frees a place
+  covers: [RM1.7, RM1.10]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, public: true, size: 2, players: [Ann] }
+  when:
+    - { action: join_room, as: Bob, code: ABCDEF }
+    - { action: answer_start, as: Bob, answer: "no" }
+  then:
+    public_rooms:
+      - { code: ABCDEF, size: 2, players: [Ann] }
+
 - name: A player leaves a waiting room and the others keep waiting
   covers: [RM1.8]
   given:

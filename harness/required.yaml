@@ -480,6 +480,8 @@ scenarios:
       - "A full room cannot be joined"
       - "A room whose match is running cannot be joined"
       - "A public room is joined with its code like a private one"
+      - "The lobby lists the public rooms with a free place, and no private or full one"
+      - "A public room is listed again when a decline frees a place"
       - "A player leaves a waiting room and the others keep waiting"
       - "A room with no players left is closed"
       - "The match does not start until every player has accepted"
