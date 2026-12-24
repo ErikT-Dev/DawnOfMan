@@ -68,7 +68,7 @@ see the last player left win it.
   changes, are covered by server tests, not by `alarm-writes-per-turn`; so are the alarms of a waiting room.
 - `alarm-writes-per-turn` is an average: a vote that runs out or is refused costs 2 changes, one that closes the match, which
   then continues, 4. With a vote in every turn (SV1.3 allows one per player per round) the average would be about 3, past
-  the limit of 2; the simulated matches call about one vote in 20 turns and measure 1.14.
+  the limit of 2; the simulated matches call about one vote in 20 turns and measure 1.15 (1.14 in a phase-end run).
 
 ## Exit criteria
 
@@ -79,7 +79,7 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## For the owner's approval
 
-- Q149.25: the simulated matches call a close vote about once in 20 turns, and `alarm-writes-per-turn` measures 1.14 of 2 with
+- Q149.25: the simulated matches call a close vote about once in 20 turns, and `alarm-writes-per-turn` measures 1.15 of 2 with
   them. Players who call a vote in every turn would bring it to about 3. Option: a higher rate in the simulator. Shows up in the
   harness report.
 - Protected (WF-04), the simulator in `tools/simulator/` (R2): matches are closed by vote, loaded from their save and

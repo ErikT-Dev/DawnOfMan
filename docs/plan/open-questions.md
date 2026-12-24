@@ -5803,7 +5803,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       one in 20 turns; each step while a vote is open is an answer in 1 of 5 cases, "yes" in 9 of 10, so that votes pass, are
       refused and run out. A closed match is loaded from its save after up to 7 days and continued; in the random matches a
       player leaves it instead in 1 of 10 cases. `alarm-writes-per-turn` counts the vote's minute, the closing, the start
-      question and the clock that goes on, and measures 1.14 of 2 (1.02 before). It is an average (Q124.13): a vote in every
+      question and the clock that goes on, and measures 1.15 of 2 (1.02 before). It is an average (Q124.13): a vote in every
       turn would bring it to about 3. The session for the other budgets has no votes, as it has no leaving. Option: a
       higher rate, or closing after everyone was away, which server tests cover. Easy to undo.
 - **Not in the spec yet:** the sentences for `saving.md` (SV1.3, SV1.7, SV2.3, SV3.1, SV3.5, SV4.3, SV4.6). They change
