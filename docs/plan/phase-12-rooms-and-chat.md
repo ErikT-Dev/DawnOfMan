@@ -422,6 +422,15 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
 
 Written by the finisher.
 
+Found while building, fixed before item 2:
+
+- F1: local requests sometimes hang for 10 to 30 seconds, and browser tests time out. In the two
+  traces read, they ended as `human_check_failed` from the call to the local stand-in. A test joining
+  by code failed 4 of 14 runs before item 1.4 and 6 of 14 after it; `e2e/publicRooms.spec.ts` failed 7
+  of 20 at the two smaller sizes and has not passed at 2560x1440. The cause is unknown.
+- F2: `npm run check` took 4.97 of its 5 minutes after item 1.4 (5.41 in an earlier run), so the next
+  tests do not fit.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -431,6 +440,7 @@ Written by the finisher.
 | Builder 1.1 | 21 | 260,882 | 37 | done |
 | Builder 1.2 | 23 | 196,183 | 40 | done |
 | Builder 1.3 | 15 | 203,986 | 30 | done |
+| Builder 1.4 | 21 | 159,445 | 32 | done |
 
 ## Report
 
