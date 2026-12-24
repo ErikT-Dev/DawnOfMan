@@ -148,6 +148,12 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Item 2 (protected, WF-04): the site driver in `tools/harness/` writes a given running match into its
   room, plays game steps over a player's connection in tab 1 or 2, and reads the match back for `then`.
   Shows up in the harness report.
+- Q148.22: after a match, the room still names the players who have left it; its 24 hours start when it
+  notes the end in the database; and joining another room takes a player out of it only if the join
+  succeeds. Options in Q148. Shows up on the end-of-match screen and in the lobby.
+- Item 3.1 (protected, WF-04; WF-05): the site driver in `tools/harness/` makes rooms whose match has ended,
+  with their chat, and reads the chat back for `then`; `HARNESS.md` says who is in such a room. Shows up in
+  the harness report.
 - Q148.9 (WF-05): one chat scenario broke the limit of 1 message every 2 seconds and now waits.
 
 ## Waiting for the owner
@@ -392,7 +398,7 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
   - Driver: `connect` in a tab that is already connected does nothing, so the scenario of the 30 messages
     does not prove by itself that the connection closed; `roomRejections.test.ts` does.
   - Browser tests: a second tab of the same browser takes the room from the first (7.4).
-- [ ] **3.1 After the match** (large). RM4.1, RM4.2, RM2.2, UI3.1's `end_of_match` screen in the driver.
+- [x] **3.1 After the match** (large). RM4.1, RM4.2, RM2.2, UI3.1's `end_of_match` screen in the driver.
   `RoomState` gets `ended`. When a match has winners, the room writes `ended` and `ended_at` to D1, takes
   its players off `unfinished_matches`, writes the `replays` row and refreshes the players online; if
   that fails, the alarm tries again. A live room whose match ended before this phase does the same when
@@ -402,6 +408,36 @@ Order and what builds on what: 8 stands alone and goes first. 1.1, then 1.2 (nee
   match stays for its replay (5). Logging out as a guest and deleting an account leave an ended room
   too. Note for the report: the version before this phase cannot read a room in the state `ended`, so
   going back needs those rooms closed first. The driver: `state: ended`, `chat` in given and then.
+  Done (2026-12-24). The four scenarios of RM4.2 and RM2.2 pass; "After the match its players stay in
+  the room and keep chatting" fails only on the chat (4). The full check took 3.1 minutes.
+  `RoomRowFollower.stepAfterStart` notes the end (`noteMatchEnd.ts`) and closes the room after 24 hours;
+  `Room.stage()` is `none`, `running` or `over`. A match end wrote 4 rows in D1 with 2 players, of the budget of 12 (one more for each further player).
+  For later items:
+  - **The migration 0009 changed** (`rooms.match_players`). A local database that already ran it needs
+    `npx wrangler d1 execute dawn-of-man --local --command "ALTER TABLE rooms ADD COLUMN match_players
+    TEXT"`, and the same with `--persist-to .wrangler/scaled-clock`; both were done on this computer.
+  - 7.3 and 3.2: `RoomView.matchPlayers` names the match's players by seat, also those who left;
+    `RoomView.players` are those in the room now. The game screen names tribes by the first. Until 7.3 an
+    ended room shows the game screen with its notice, without a way to leave.
+  - 5: when the `rooms` row is gone, the room keeps `saved_match` and `action_log` for ever and has no
+    alarm; each time it wakes it sets one for now and finds no row. Item 5 gives it the 30 days: the
+    alarm is set in `RoomRowFollower.readRow` (`settled.nextChangeAt`) and `Room.setAlarmOnWaking`. The
+    `replays` row has the same `ended_at` as `rooms`. In a scenario, `ended_at` of a given ended room is
+    set once more after its players connected, in `rooms` only.
+  - 3.2: a rematch must empty `match_players` and `ended_at` and write `unfinished_matches`
+    (`acceptStart.ts` has the statement); `Room.startMatch` returns the old seats while a match is in
+    memory. A room is closed only by its own object, so a rematch started there cannot cross with it.
+    A player who joins another room leaves through `leaveUnlessPlaying.ts`, which then calls
+    `refreshRoom`: that ends the rematch question. Given ended rooms with fewer players than their size
+    had stand-in players, `Left1` and so on, who left again.
+  - 4: `CREATE_CHAT_TABLE.ts` is a first layout of the messages, used by the driver (`seedChat.ts`,
+    `chatForThen.ts`); change it freely. `deleteChat.ts` drops it when an ended room is deleted, and
+    must drop the mutes too; a waiting room's storage is emptied whole. `handleRoomMessage` also
+    answers after the end. `Room.ts` has 298 of its 300 lines: put new work into files of its own.
+  - 14: the budget `d1-rows-written-per-match-end` is asserted in `endedRoom.test.ts`; name that test
+    in `createHarnessSetup.ts` when the match record joins it.
+  - Releaser: the version before this phase cannot read a room in the state `ended`; going back needs
+    those rooms closed first.
 - [ ] **5 Replays** (small). RM6.1, RM6.2, Q148.12, DO-06. Each ended match keeps its own record in the
   room for 30 days (so 3.2 can start another), removed by the alarm with its `replays` row; the room's
   storage is emptied when the last one goes. `GET /site/room-codes/<code>/replay` with the site's

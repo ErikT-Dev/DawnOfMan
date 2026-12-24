@@ -5473,6 +5473,21 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
         reconnect by itself, which could repeat the same messages in a loop. In a waiting room the
         player's 10 seconds away run meanwhile (RM1.11).
       - All easy to undo.
+  22. **After the match (item 3.1).**
+      - **The names of players who left:** the end-of-match screen still names every tribe's player, also
+        those who have left the room, so the room keeps the match's players beside those in it (a new
+        column, `match_players`, in the migration of 4). Option: tribes without a name.
+      - **When the 24 hours start:** when the room notes the end in the database, within moments of the
+        last turn. If the database is away, the room tries again each minute, and until then its players
+        still count as playing. A match that ended before this phase gets its 24 hours from the moment
+        its room is next opened.
+      - **Joining from an ended room** takes the player out of it only when the new room has a place for
+        them; after a refused join they are still in the old one (RM2.2). They need not leave first.
+      - **A player who left an ended room** cannot come back into it, and sees nothing more of it.
+      - **`leave_room`** stays refused with `room_not_waiting` while a match runs (13 above).
+      - **In scenarios** (WF-05), the players of an ended room are connected, and one with fewer players
+        than its size has lost the others after the match; `HARNESS.md` says so.
+      - All easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
   `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
   `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.
