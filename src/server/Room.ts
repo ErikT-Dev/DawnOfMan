@@ -13,6 +13,7 @@ import { connectionAttachmentFrom } from "./connectionAttachmentFrom";
 import { exportedReplayOf } from "./exportedReplayOf";
 import { handleWaitingRoomMessage } from "./handleWaitingRoomMessage";
 import { isOpen } from "./isOpen";
+import { isSaveOutdated } from "./isSaveOutdated";
 import { LiveMatch } from "./LiveMatch";
 import type { MatchStage } from "./MatchStage";
 import { readSavedSchemaVersion } from "./readSavedSchemaVersion";
@@ -21,7 +22,6 @@ import type { RoomEvent } from "./RoomEvent";
 import { RoomRowFollower } from "./RoomRowFollower";
 import { roomRequestIn } from "./roomRequestIn";
 import type { RoomSeat } from "./RoomSeat";
-import { SAVE_SCHEMA_VERSION } from "./SAVE_SCHEMA_VERSION";
 import { sendMessage } from "./sendMessage";
 import { takeChatRequest } from "./takeChatRequest";
 
@@ -36,11 +36,10 @@ export class Room extends DurableObject<Env> {
     super(ctx, env);
     this.match = new LiveMatch(ctx, env);
     this.follower = new RoomRowFollower(ctx, env, this.match);
-    const savedVersion = readSavedSchemaVersion(ctx.storage.sql);
-    this.isClosed = savedVersion !== null && savedVersion !== SAVE_SCHEMA_VERSION;
+    this.isClosed = isSaveOutdated(ctx.storage.sql);
     if (this.isClosed) {
-      void ctx.blockConcurrencyWhile(async () => closeOutdatedRoom(ctx, env));
-    } else if (savedVersion !== null) {
+      void ctx.blockConcurrencyWhile(async () => this.followRow());
+    } else if (readSavedSchemaVersion(ctx.storage.sql) !== null) {
       this.match.loadSaved();
       void ctx.blockConcurrencyWhile(async () => this.setAlarmOnWaking());
     }
@@ -177,9 +176,10 @@ export class Room extends DurableObject<Env> {
   }
 
   private async followRow(event: RoomEvent = {}): Promise<void> {
-    if (!this.isClosed) {
-      await this.follower.follow(event);
+    if (isSaveOutdated(this.ctx.storage.sql) && !(await closeOutdatedRoom(this.ctx, this.env))) {
+      return;
     }
+    await this.follower.follow(event);
   }
 
   private async answerBeforeMatch(connection: WebSocket, raw: string): Promise<void> {

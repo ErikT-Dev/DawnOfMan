@@ -6,6 +6,7 @@ import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { readMatchRow } from "./readMatchRow";
 import type { SavedRoomState } from "./SavedRoomState";
 import { alarmOf } from "./testing/alarmOf";
+import { letTimeAwayPass } from "./testing/letTimeAwayPass";
 import { makeGuestToken } from "./testing/makeGuestToken";
 import { migrationQuery } from "./testing/migrationQuery";
 import { rejectedReply } from "./testing/rejectedReply";
@@ -73,14 +74,6 @@ async function savedStateOf(id: string): Promise<SavedRoomState> {
     env.ROOMS.getByName(id),
     (instance, { storage }) => readMatchRow(storage.sql).state,
   );
-}
-
-async function letTimeAwayPass(id: string, byMs: number): Promise<void> {
-  const stub = env.ROOMS.getByName(id);
-  await runInDurableObject(stub, (instance, { storage }) => {
-    storage.sql.exec("UPDATE everyone_away SET away_at = away_at - ?", byMs);
-  });
-  await evictDurableObject(stub);
 }
 
 async function letTimePass(id: string, byMs: number): Promise<void> {

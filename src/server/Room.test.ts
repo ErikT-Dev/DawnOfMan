@@ -245,7 +245,7 @@ describe("Room", () => {
     expect(await outsider.next()).toMatchObject({ type: "rejected", reason: "not_in_room" });
   });
 
-  it("closes itself, deletes its chat, keeps its replay and frees its players when its save is outdated", async () => {
+  it("closes itself, deletes its chat and match and frees its players when its save is outdated", async () => {
     const [code, token] = await startedMatch("Outdated1", "Outdated2");
     const room = await findRoom(env.DB, { code });
     const [player] = room?.players ?? [];
@@ -261,7 +261,7 @@ describe("Room", () => {
 
     await evictDurableObject(stub);
 
-    expect(await replayOf(room.id)).toMatchObject({ schemaVersion: 0, actionLog: [] });
+    expect(await replayOf(room.id)).toBeNull();
     const hasChat = await runInDurableObject(stub, (instance, state) =>
       hasTable(state.storage.sql, "chat_messages"),
     );

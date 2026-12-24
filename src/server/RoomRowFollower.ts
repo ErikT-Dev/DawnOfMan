@@ -34,6 +34,7 @@ import { playerInRoom } from "./playerInRoom";
 import { refreshPublicRooms } from "./refreshPublicRooms";
 import { rejectedMessage } from "./rejectedMessage";
 import { removeWithRejoinWait } from "./removeWithRejoinWait";
+import { RETRY_PAUSE_MS } from "./RETRY_PAUSE_MS";
 import type { RoomEvent } from "./RoomEvent";
 import { roomViewMessage } from "./roomViewMessage";
 import type { RoomStep } from "./RoomStep";
@@ -47,7 +48,6 @@ import { turnAwayOthers } from "./turnAwayOthers";
 import { UpdateQueue } from "./UpdateQueue";
 import type { WaitingRoomRemoval } from "./WaitingRoomRemoval";
 
-const RETRY_PAUSE_MS = 60_000;
 const MOST_CHANGES_AT_ONCE = 20;
 const CHANGED: RoomStep = { kind: "changed", unanswering: [] };
 
