@@ -1,10 +1,16 @@
+import type { AccountId } from "./AccountId";
 import { isContinuing } from "./isContinuing";
 import type { RoomPlace } from "./RoomPlace";
 import type { StoredRoom } from "./StoredRoom";
 
-export function chatPlacesOf(room: StoredRoom): ReadonlyArray<RoomPlace> {
+export function chatPlacesOf(
+  room: StoredRoom,
+  leavers: ReadonlyArray<AccountId>,
+): ReadonlyArray<RoomPlace> {
   const { players, matchPlayers } = room;
   return isContinuing(room) && matchPlayers !== null
-    ? matchPlayers.map((place) => players.find(({ account }) => account === place.account) ?? place)
+    ? matchPlayers
+        .filter(({ account }) => !leavers.includes(account))
+        .map((place) => players.find(({ account }) => account === place.account) ?? place)
     : players;
 }

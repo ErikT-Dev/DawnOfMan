@@ -23,10 +23,12 @@ import { freeClosedRoom } from "./freeClosedRoom";
 import { freeExpiredSavedGame } from "./freeExpiredSavedGame";
 import { hasWaitedInRoom } from "./hasWaitedInRoom";
 import { isBot } from "./isBot";
+import { isContinuing } from "./isContinuing";
 import { isOpen } from "./isOpen";
 import { isOpenRoom } from "./isOpenRoom";
 import { keepAbsences } from "./keepAbsences";
 import { keepReplay } from "./keepReplay";
+import { LeaversToNote } from "./LeaversToNote";
 import { leaveUnlessPlaying } from "./leaveUnlessPlaying";
 import type { MatchStage } from "./MatchStage";
 import { nextRemovalOf } from "./nextRemovalOf";
@@ -37,7 +39,7 @@ import { noteChatPlayers } from "./noteChatPlayers";
 import type { OpenRoom } from "./OpenRoom";
 import { openStartQuestion } from "./openStartQuestion";
 import { playerInRoom } from "./playerInRoom";
-import { refreshPublicRooms } from "./refreshPublicRooms";
+import { PublicRoomsNews } from "./PublicRoomsNews";
 import { rejectedMessage } from "./rejectedMessage";
 import { removeWithRejoinWait } from "./removeWithRejoinWait";
 import { RETRY_PAUSE_MS } from "./RETRY_PAUSE_MS";
@@ -61,6 +63,7 @@ const CHANGED: RoomStep = { kind: "changed", unanswering: [] };
 type FollowerMatch = {
   readonly stage: () => MatchStage;
   readonly closed: () => ClosedMatch | null;
+  readonly leavers: () => ReadonlyArray<AccountId>;
   readonly closeVote: () => CloseVote | null;
   readonly start: StartMatch;
   readonly forget: () => void;
@@ -70,17 +73,12 @@ function isFull({ players, size }: StoredRoom): boolean {
   return players.length >= size;
 }
 
-function publicListingOf(room: StoredRoom | null): string {
-  return room === null || room.askedAt !== null
-    ? "not listed"
-    : JSON.stringify([room.size, room.players]);
-}
-
 export class RoomRowFollower {
   private readonly updates = new UpdateQueue();
   private readonly savedGameNews: SavedGameNews;
+  private readonly publicRoomsNews: PublicRoomsNews;
+  private readonly leaversToNote: LeaversToNote;
   private latestRow: string | null = null;
-  private latestPublicListing: string | null = null;
 
   constructor(
     private readonly ctx: DurableObjectState,
@@ -88,10 +86,16 @@ export class RoomRowFollower {
     private readonly match: FollowerMatch,
   ) {
     this.savedGameNews = new SavedGameNews(env);
+    this.publicRoomsNews = new PublicRoomsNews(env);
+    this.leaversToNote = new LeaversToNote(ctx.storage.sql);
   }
 
   async follow(event: RoomEvent = {}): Promise<void> {
     await this.update(async () => this.readRow(event));
+  }
+
+  hasLeaversToNote(): boolean {
+    return this.leaversToNote.hasAny();
   }
 
   async takeRematch(
@@ -138,9 +142,10 @@ export class RoomRowFollower {
     if (event.isExpiryDue === true && this.match.stage() !== "running") {
       await freeExpiredSavedGame(this.ctx.storage, this.env, roomId);
     }
+    await this.leaversToNote.note(this.env, roomId, this.match.closed());
     const settled = await this.settle(roomId, event.closing ?? null);
     if (settled.room !== null || this.match.stage() !== "running") {
-      turnAwayOthers(this.ctx.getWebSockets(), settled, event.newcomer);
+      turnAwayOthers(this.ctx.getWebSockets(), settled, event.newcomer, this.match.leavers());
     }
     if (isOpenRoom(settled.room)) {
       this.sendRoom(settled.room, event.newcomer);
@@ -157,7 +162,7 @@ export class RoomRowFollower {
     await setAlarmTo(this.ctx.storage, earlierOf(settled.nextChangeAt, nextReplayExpiryOf(sql)));
     await this.savedGameNews.tell(settled);
     if (stage === "none") {
-      await this.tellPublicList(settled.room);
+      await this.publicRoomsNews.tell(settled.room);
     }
   }
 
@@ -171,15 +176,6 @@ export class RoomRowFollower {
     }
   }
 
-  private async tellPublicList(room: StoredRoom | null): Promise<void> {
-    const listing = publicListingOf(room);
-    if (room?.isPublic === false || listing === this.latestPublicListing) {
-      return;
-    }
-    this.latestPublicListing = listing;
-    await refreshPublicRooms(this.env);
-  }
-
   private async settle(
     roomId: string,
     closing: WebSocket | null,
@@ -190,12 +186,14 @@ export class RoomRowFollower {
       throw new Error("the room's row did not settle");
     }
     const room = await findRoom(this.env.DB, { id: roomId });
-    if (room === null || room.state === "saved" || this.match.stage() === "running") {
+    const stage = this.match.stage();
+    const isOver = stage === "over";
+    if (room === null || (room.state === "saved" && !isOver) || stage === "running") {
       const hasMatchClosed = room?.state === "saved" && !hasWaitedInRoom(this.ctx.storage.sql);
       return { room, nextChangeAt: null, hasMatchClosed, unanswering };
     }
     const step =
-      room.state === "waiting"
+      room.state === "waiting" && !(isOver && isContinuing(room))
         ? await this.stepWhileWaiting(room, closing, Date.now())
         : await this.stepAfterStart(room, Date.now());
     return step.kind === "settled"
@@ -273,7 +271,7 @@ export class RoomRowFollower {
     const { sql } = this.ctx.storage;
     const rematch = currentRematchQuestion(sql, room, now);
     const closeVote = this.match.closeVote();
-    const chatPlayers = noteChatPlayers(sql, chatPlacesOf(room));
+    const chatPlayers = noteChatPlayers(sql, chatPlacesOf(room, this.match.leavers()));
     const row = JSON.stringify([room, rematch, closeVote]);
     const isChanged = row !== this.latestRow;
     this.latestRow = row;

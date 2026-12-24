@@ -10,7 +10,7 @@ import { startQuestionEndsAt } from "./startQuestionEndsAt";
 const NOTHING_KNOWN: RoomOwnKnowledge = { rematch: null, closeVote: null, chatPlayers: [] };
 
 function matchPlayersOf({ state, players, matchPlayers }: OpenRoom): ReadonlyArray<RoomPlace> {
-  return state === "running" ? players : (matchPlayers ?? []);
+  return matchPlayers ?? (state === "running" ? players : []);
 }
 
 export function roomViewOf(

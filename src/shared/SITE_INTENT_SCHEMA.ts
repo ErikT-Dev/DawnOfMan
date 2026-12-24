@@ -95,6 +95,7 @@ export const SITE_INTENT_SCHEMA: v.GenericSchema<unknown, SiteIntent> = v.varian
     code: v.string(),
     answer: v.picklist(["yes", "no"]),
   }),
+  v.object({ ...ENVELOPE_ENTRIES, type: v.literal("leave_match"), code: v.string() }),
   v.object({ ...ENVELOPE_ENTRIES, type: v.literal("log_out") }),
   v.object({
     ...ENVELOPE_ENTRIES,

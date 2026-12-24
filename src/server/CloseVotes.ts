@@ -125,6 +125,22 @@ export class CloseVotes {
     return null;
   }
 
+  removeLeavers(leavers: ReadonlyArray<AccountId>): void {
+    if (this.latest?.isOpen !== true) {
+      return;
+    }
+    const { caller, asked, accepted } = this.latest;
+    if (leavers.includes(caller)) {
+      this.end();
+    } else if (asked.some((account) => leavers.includes(account))) {
+      this.keep({
+        ...this.latest,
+        asked: asked.filter((account) => !leavers.includes(account)),
+        accepted: accepted.filter((account) => !leavers.includes(account)),
+      });
+    }
+  }
+
   end(): void {
     if (this.latest?.isOpen === true) {
       this.keep({ ...this.latest, isOpen: false });

@@ -3,6 +3,7 @@ import { scaledMs } from "../rules/scaledMs";
 import { EVERYONE_AWAY_LASTS_MS } from "./EVERYONE_AWAY_LASTS_MS";
 import { hasTable } from "./hasTable";
 import { isBot } from "./isBot";
+import { playersStillIn } from "./playersStillIn";
 import type { RoomMatch } from "./RoomMatch";
 import type { RoomSql } from "./RoomSql";
 
@@ -13,8 +14,10 @@ const CREATE_TABLE = `CREATE TABLE IF NOT EXISTS everyone_away (
 
 const ROWS_SCHEMA = v.array(v.object({ awayAt: v.number() }));
 
-function isEveryoneAwayFrom({ players, awaySeats }: RoomMatch): boolean {
-  return players.every(({ account, seat }) => isBot(account) || awaySeats.includes(seat));
+function isEveryoneAwayFrom(room: RoomMatch): boolean {
+  return playersStillIn(room).every(
+    ({ account, seat }) => isBot(account) || room.awaySeats.includes(seat),
+  );
 }
 
 export class EveryoneAway {

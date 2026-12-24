@@ -5,7 +5,7 @@ import type { StartMatch } from "./StartMatch";
 import type { StoredRoom } from "./StoredRoom";
 
 const SEAT_PLAYERS = `UPDATE rooms SET players = ?1, accepted = '[]', closed_at = NULL,
-match_players = CASE WHEN closed_at IS NULL THEN ?1 ELSE match_players END
+match_players = coalesce(match_players, ?1)
 WHERE id = ?2 AND state = 'running' AND accepted <> '[]'`;
 
 function inSeatOrder(

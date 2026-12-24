@@ -12,34 +12,36 @@ import { closedMatchOf } from "./closedMatchOf";
 import type { CloseVote } from "./CloseVote";
 import type { CloseVoteIntent } from "./CloseVoteIntent";
 import { CloseVotes } from "./CloseVotes";
+import { connectedOthersOf } from "./connectedOthersOf";
 import { earlierOf } from "./earlierOf";
 import { EveryoneAway } from "./EveryoneAway";
 import { firstViewsOf } from "./firstViewsOf";
 import { forgetAbsences } from "./forgetAbsences";
-import { forgetMatch } from "./forgetMatch";
 import { handleRoomMessage } from "./handleRoomMessage";
 import { hasWaitedInRoom } from "./hasWaitedInRoom";
 import { isMatchEndKept } from "./isMatchEndKept";
 import { isOpen } from "./isOpen";
+import { leaveRoomMatch } from "./leaveRoomMatch";
+import { leaversIn } from "./leaversIn";
+import { LeaversToNote } from "./LeaversToNote";
 import { makeClosing } from "./makeClosing";
 import { makeContinuing } from "./makeContinuing";
 import { makeDueTimeOuts } from "./makeDueTimeOuts";
 import type { MatchStage } from "./MatchStage";
 import { matchStageOf } from "./matchStageOf";
 import { memoryFromStorage } from "./memoryFromStorage";
-import { newSeed } from "./newSeed";
 import { nextAlarmOf } from "./nextAlarmOf";
 import { noticeAwaySeats } from "./noticeAwaySeats";
+import { playersStillIn } from "./playersStillIn";
 import type { RoomMatch } from "./RoomMatch";
 import type { RoomMemory } from "./RoomMemory";
 import type { RoomMessageOutcome } from "./RoomMessageOutcome";
 import type { RoomSeat } from "./RoomSeat";
 import { saveAcceptedAction } from "./saveAcceptedAction";
-import { saveNewMatch } from "./saveNewMatch";
+import { saveStartedMatch } from "./saveStartedMatch";
 import { sendMessage } from "./sendMessage";
 import { sendViews } from "./sendViews";
 import { setAlarmTo } from "./setAlarmTo";
-import { startRoomMatch } from "./startRoomMatch";
 import { TIME_OUTS_PER_ALARM_RUN } from "./TIME_OUTS_PER_ALARM_RUN";
 import type { ViewDelivery } from "./ViewDelivery";
 import { viewMessageFor } from "./viewMessageFor";
@@ -63,6 +65,9 @@ export class LiveMatch {
 
   readonly closed = (): ClosedMatch | null => closedMatchOf(this.memory);
 
+  readonly leavers = (): ReadonlyArray<AccountId> =>
+    this.memory === null ? [] : leaversIn(this.memory.room).map(({ account }) => account);
+
   readonly closeVote = (): CloseVote | null =>
     this.stage() === "running" ? this.closeVotes.current(Date.now()) : null;
 
@@ -71,14 +76,8 @@ export class LiveMatch {
       await this.continueAfterWaiting();
       return this.memory.room.players.map(({ seat, account }) => ({ seat, account }));
     }
-    const { sql } = this.ctx.storage;
-    const seed = newSeed();
-    const { setup, room } = startRoomMatch(accounts, seed, Date.now(), clockScaleOf(this.env));
-    this.ctx.storage.transactionSync(() => {
-      forgetMatch(sql);
-      forgetAbsences(sql);
-      saveNewMatch(sql, seed, setup, { game: room.state, players: room.players });
-    });
+    const { storage } = this.ctx;
+    const { setup, room } = saveStartedMatch(storage, accounts, clockScaleOf(this.env));
     this.open({ room, actionCount: 0 });
     sendViews(this.ctx, room, firstViewsOf(this.withCurrentAwaySeats(room), Date.now()));
     await this.moveAlarmToNextDeadline();
@@ -119,7 +118,7 @@ export class LiveMatch {
     if (this.memory === null || this.stage() === "closed") {
       return [];
     }
-    const awaySeats = awaySeatsOf(this.memory.room.players, this.ctx.getWebSockets(), closing);
+    const awaySeats = awaySeatsOf(this.memory.room, this.ctx.getWebSockets(), closing);
     const { room, views } = noticeAwaySeats(this.memory.room, awaySeats, Date.now());
     this.memory = { ...this.memory, room };
     this.noticeEveryoneAway();
@@ -170,14 +169,18 @@ export class LiveMatch {
     if (this.memory === null || this.stage() !== "running") {
       return intent.type === "call_close_vote" ? "not_a_player" : "no_question_open";
     }
-    const { players, state } = this.memory.room;
-    if (!players.some((player) => player.account === account)) {
+    const room = this.withCurrentAwaySeats(this.memory.room);
+    if (!playersStillIn(room).some((player) => player.account === account)) {
       return "not_a_player";
     }
     const refusal =
       intent.type === "call_close_vote"
         ? this.closeVotes.call(
-            { caller: account, round: state.round, asked: this.connectedOthers(account) },
+            {
+              caller: account,
+              round: room.state.round,
+              asked: connectedOthersOf(room, account),
+            },
             now,
           )
         : this.closeVotes.answer(account, intent.answer, now);
@@ -185,6 +188,15 @@ export class LiveMatch {
       this.close(now);
     }
     return refusal;
+  }
+
+  leave(accounts: ReadonlyArray<AccountId>, now: number): void {
+    const outcome = this.memory && leaveRoomMatch(this.memory.room, accounts, now);
+    if (outcome !== null) {
+      this.goOnWithout(accounts, outcome, now);
+    }
+    const leavers = this.leavers().filter((account) => accounts.includes(account));
+    new LeaversToNote(this.ctx.storage.sql).keep(leavers);
   }
 
   endOverdueCloseVote(now: number): boolean {
@@ -240,6 +252,26 @@ export class LiveMatch {
     }
   }
 
+  private goOnWithout(
+    leavers: ReadonlyArray<AccountId>,
+    outcome: RoomMessageOutcome,
+    now: number,
+  ): void {
+    const wasClosed = this.stage() === "closed";
+    this.keep(outcome);
+    if (!wasClosed || this.stage() === "over") {
+      sendViews(this.ctx, outcome.room, outcome.views);
+    }
+    this.closeVotes.removeLeavers(leavers);
+    if (this.closeVotes.isAcceptedByAll()) {
+      this.close(now);
+    }
+    if (this.stage() === "over") {
+      this.closeVotes.end();
+    }
+    this.noticeEveryoneAway();
+  }
+
   private async continueAfterWaiting(): Promise<void> {
     const { sql } = this.ctx.storage;
     if (this.memory === null || this.stage() !== "closed" || !hasWaitedInRoom(sql)) {
@@ -250,16 +282,6 @@ export class LiveMatch {
     forgetAbsences(sql);
     this.noticeEveryoneAway();
     await this.moveAlarmToNextDeadline();
-  }
-
-  private connectedOthers(caller: AccountId): ReadonlyArray<AccountId> {
-    if (this.memory === null) {
-      return [];
-    }
-    const { players, awaySeats } = this.withCurrentAwaySeats(this.memory.room);
-    return players
-      .filter(({ account, seat }) => account !== caller && !awaySeats.includes(seat))
-      .map(({ account }) => account);
   }
 
   private keepAndSend(outcomes: ReadonlyArray<RoomMessageOutcome>): void {
@@ -274,7 +296,7 @@ export class LiveMatch {
   }
 
   private withCurrentAwaySeats(room: RoomMatch): RoomMatch {
-    return { ...room, awaySeats: awaySeatsOf(room.players, this.ctx.getWebSockets()) };
+    return { ...room, awaySeats: awaySeatsOf(room, this.ctx.getWebSockets()) };
   }
 
   private keep(outcome: RoomMessageOutcome): void {

@@ -18,6 +18,7 @@ export const SITE_INTENT_TYPES = [
   "continue_game",
   "call_close_vote",
   "answer_close_vote",
+  "leave_match",
   "log_out",
   "delete_account",
 ] as const;

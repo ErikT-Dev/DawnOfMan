@@ -33,6 +33,7 @@ const FIELDS: Readonly<Record<IntentWithToken, Readonly<Record<string, unknown>>
   continue_game: { code: "ABCDEF" },
   call_close_vote: { code: "ABCDEF" },
   answer_close_vote: { code: "ABCDEF", answer: "yes" },
+  leave_match: { code: "ABCDEF" },
   log_out: {},
   delete_account: { password: "hunter-gatherer" },
 };

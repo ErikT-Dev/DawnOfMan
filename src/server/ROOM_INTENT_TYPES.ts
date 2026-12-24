@@ -7,4 +7,5 @@ export const ROOM_INTENT_TYPES = [
   "continue_game",
   "call_close_vote",
   "answer_close_vote",
+  "leave_match",
 ] as const;

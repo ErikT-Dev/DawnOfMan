@@ -19,9 +19,6 @@ export async function leaveRoom(
   if (room === null) {
     return rejectedMessage(null, "not_in_room");
   }
-  if (room.state === "running") {
-    return rejectedMessage(null, "room_not_waiting");
-  }
   const [freed] = await db.batch([...leaveUnlessPlaying(db, playerInRoom(account.id, room.id))]);
   if ((freed?.meta.changes ?? 0) > 0) {
     await refreshRoom(env, room.id);

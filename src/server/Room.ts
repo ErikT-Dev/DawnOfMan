@@ -73,6 +73,24 @@ export class Room extends DurableObject<Env> {
     return refusal;
   }
 
+  async leaveMatch(accounts: ReadonlyArray<AccountId>): Promise<ReasonCode | null> {
+    const isBetweenMatches = ["none", "over"].includes(this.match.stage());
+    if (isBetweenMatches) {
+      await this.followRow();
+    }
+    const now = Date.now();
+    this.match.catchUp(now);
+    if (this.match.stage() === "none") {
+      return "not_saved";
+    }
+    if (this.match.stage() !== "over") {
+      this.match.leave(accounts, now);
+    }
+    await this.followRow();
+    await this.goOn(this.match.stage());
+    return null;
+  }
+
   replay(): string | null {
     return exportedReplayOf(this.ctx.storage.sql);
   }
@@ -134,7 +152,7 @@ export class Room extends DurableObject<Env> {
     } else {
       this.match.catchUpSome(now);
     }
-    if (this.match.endOverdueCloseVote(now)) {
+    if (this.match.endOverdueCloseVote(now) || this.follower.hasLeaversToNote()) {
       await this.followRow();
     }
     this.match.makeBotActions(now);

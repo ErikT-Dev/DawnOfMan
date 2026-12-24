@@ -3,6 +3,7 @@ import { answerStart } from "./answerStart";
 import { continueGame } from "./continueGame";
 import { createRoom } from "./createRoom";
 import { joinRoom } from "./joinRoom";
+import { leaveMatch } from "./leaveMatch";
 import { leaveRoom } from "./leaveRoom";
 import { passesHumanCheck } from "./passesHumanCheck";
 import { rejectedMessage } from "./rejectedMessage";
@@ -34,5 +35,7 @@ export async function handleRoomIntent(
     case "call_close_vote":
     case "answer_close_vote":
       return takeCloseVote(env, account, intent);
+    case "leave_match":
+      return leaveMatch(env, account, intent.code);
   }
 }
