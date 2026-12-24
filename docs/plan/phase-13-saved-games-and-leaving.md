@@ -433,10 +433,18 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
   - For later items: 5.3: the vote is the region "Close the match?" with "Yes, close it" and "No, play on"; the player who left has the
     region "You left the match". `e2e/changeMatchOn.ts` changes the match and room a window is sent, `withFourTribes.ts` makes
     4 tribes. `closeMatchAlone.ts` can become a press on "Close match". The finisher takes the screenshots of this spec file.
-- [ ] **5.3 The browser tests** (large). The exit criterion: close a match by vote, continue it in fresh windows and play on
+- [x] **5.3 The browser tests** (large). The exit criterion: close a match by vote, continue it in fresh windows and play on
   from the same turn and clock. SV1.5 with 3 windows and SV3.2 with the other player's list, as
   `coverage-exceptions.yaml` promises; leaving a match until the last one wins; everyone gone, on the scaled-clock
   server if the 5 minutes are scaled there. Leak check of the new messages. `import { test } from "./test"` (FE-14).
+  - Done (2026-12-24). `e2e/continueSavedGame.spec.ts`, with 3 players: a vote every player sees closes the match, fresh windows
+    show who waits, and the match goes on in the same turn with its map, tribes and clock; and a player leaves in their own
+    turn, the others play on, and the last one left wins. Both check for leaks. `e2e/everyoneAway.spec.ts`: 5 minutes away on
+    the scaled clock (15 seconds). `closeMatchAlone.ts` is gone; `savedGames.spec.ts` closes the match from the menu.
+  - Found and fixed: after a vote, only the player whose answer closed the match read that the players had voted; the others read
+    "by a vote or because every player was away" (`MatchBeingClosed.ts`, with a test).
+  - For later items: the new tests add about 45 seconds per screen size to GitHub's browser tests. "Fresh windows" are new
+    browser contexts with the player's stored login (`freshWindow.ts`).
 
 ### Finish
 
