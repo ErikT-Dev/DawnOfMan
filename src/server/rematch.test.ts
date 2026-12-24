@@ -1,6 +1,6 @@
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { alarmOf } from "./testing/alarmOf";
 import { databaseRows } from "./testing/databaseRows";
@@ -141,12 +141,34 @@ describe("a rematch that everyone accepts", () => {
     await answerTo(tabs[0], ACCEPT);
     const linesLogged = watchConsole();
     const failing = vi.spyOn(env.DB, "batch").mockRejectedValue(new Error("away"));
-    tabs[1].send(ACCEPT);
-    await expect.poll(() => linesLogged().length).toBeGreaterThan(0);
+    expect(await answerTo(tabs[1], ACCEPT)).toMatchObject({ type: "accepted" });
+    expect(linesLogged().length).toBeGreaterThan(0);
     failing.mockRestore();
     expect(await rowOf(id)).toMatchObject({ state: "ended" });
 
     await runDurableObjectAlarm(env.ROOMS.getByName(id));
+
+    expect(await rowOf(id)).toMatchObject({ state: "running", accepted: "[]" });
+  });
+
+  it("answers a yes it could not save, so that the player can say yes again", async () => {
+    const { id, tabs } = await endedRoom("Lost1", "Lost2");
+    await answerTo(tabs[0], ASK);
+    await answerTo(tabs[0], ACCEPT);
+    const failing = vi.spyOn(env.DB, "prepare").mockImplementation(() => {
+      throw new Error("away");
+    });
+    onTestFinished(() => {
+      failing.mockRestore();
+    });
+    expect(await answerTo(tabs[1], ACCEPT)).toMatchObject({
+      type: "rejected",
+      reason: "not_saved",
+    });
+    failing.mockRestore();
+    expect(await rowOf(id)).toMatchObject({ state: "ended" });
+
+    expect(await answerTo(tabs[1], ACCEPT)).toMatchObject({ type: "accepted" });
 
     expect(await rowOf(id)).toMatchObject({ state: "running", accepted: "[]" });
   });

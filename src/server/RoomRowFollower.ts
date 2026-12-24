@@ -86,22 +86,22 @@ export class RoomRowFollower {
     account: AccountId,
     message: RematchMessage,
   ): Promise<ReadonlyArray<ServerMessage>> {
-    const replies: ServerMessage[] = [];
+    const { actionId } = message;
+    let reply: ServerMessage = rejectedMessage(actionId, "not_saved");
     await this.update(async () => {
       await this.readRow({});
       const { id } = this.ctx;
       const room = id.name === undefined ? null : await findRoom(this.env.DB, { id: id.name });
       const stores = { db: this.env.DB, sql: this.ctx.storage.sql };
       const refusal = await takeRematchIntent(stores, room, account, message);
-      if (refusal === null) {
-        await this.readRow({});
+      if (refusal !== null) {
+        reply = rejectedMessage(actionId, refusal);
+        return;
       }
-      const { actionId } = message;
-      replies.push(
-        refusal === null ? acceptedMessage(actionId) : rejectedMessage(actionId, refusal),
-      );
+      reply = acceptedMessage(actionId);
+      await this.readRow({});
     });
-    return replies;
+    return [reply];
   }
 
   private async update(change: () => Promise<void>): Promise<void> {

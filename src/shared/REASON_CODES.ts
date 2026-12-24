@@ -32,6 +32,7 @@ export const REASON_CODES = [
   "room_too_small",
   "no_question_open",
   "rematch_not_possible",
+  "not_saved",
   "not_in_room",
   "message_empty",
   "message_too_long",
