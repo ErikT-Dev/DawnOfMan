@@ -6,11 +6,16 @@ import { attachmentOf } from "./attachmentOf";
 import { awaySeatsOf } from "./awaySeatsOf";
 import { BotPlayers } from "./BotPlayers";
 import { clockScaleOf } from "./clockScaleOf";
+import type { ClosedMatch } from "./ClosedMatch";
+import { closedMatchOf } from "./closedMatchOf";
+import { earlierOf } from "./earlierOf";
+import { EveryoneAway } from "./EveryoneAway";
 import { firstViewsOf } from "./firstViewsOf";
 import { forgetMatch } from "./forgetMatch";
 import { handleRoomMessage } from "./handleRoomMessage";
 import { isMatchEndKept } from "./isMatchEndKept";
 import { isOpen } from "./isOpen";
+import { makeClosing } from "./makeClosing";
 import { makeDueTimeOuts } from "./makeDueTimeOuts";
 import type { MatchStage } from "./MatchStage";
 import { matchStageOf } from "./matchStageOf";
@@ -18,6 +23,7 @@ import { memoryFromStorage } from "./memoryFromStorage";
 import { newSeed } from "./newSeed";
 import { nextAlarmOf } from "./nextAlarmOf";
 import { noticeAwaySeats } from "./noticeAwaySeats";
+import type { RoomMatch } from "./RoomMatch";
 import type { RoomMemory } from "./RoomMemory";
 import type { RoomMessageOutcome } from "./RoomMessageOutcome";
 import type { RoomSeat } from "./RoomSeat";
@@ -35,13 +41,18 @@ import { withEarlierResultOf } from "./withEarlierResultOf";
 export class LiveMatch {
   private memory: RoomMemory | null = null;
   private readonly bots = new BotPlayers();
+  private readonly everyoneAway: EveryoneAway;
 
   constructor(
     private readonly ctx: DurableObjectState,
     private readonly env: Env,
-  ) {}
+  ) {
+    this.everyoneAway = new EveryoneAway(ctx.storage.sql);
+  }
 
   readonly stage = (): MatchStage => matchStageOf(this.memory);
+
+  readonly closed = (): ClosedMatch | null => closedMatchOf(this.memory);
 
   readonly start = async (accounts: ReadonlyArray<AccountId>): Promise<ReadonlyArray<RoomSeat>> => {
     if (this.memory !== null && !this.isReadyForNextMatch()) {
@@ -55,8 +66,8 @@ export class LiveMatch {
       sql.exec("DROP TABLE IF EXISTS away_players");
       saveNewMatch(sql, seed, setup, { game: room.state, players: room.players });
     });
-    this.memory = this.withCurrentAwaySeats({ room, actionCount: 0 });
-    sendViews(this.ctx, this.memory.room, firstViewsOf(this.memory.room, Date.now()));
+    this.open({ room, actionCount: 0 });
+    sendViews(this.ctx, room, firstViewsOf(this.withCurrentAwaySeats(room), Date.now()));
     await this.moveAlarmToNextDeadline();
     return setup.seats;
   };
@@ -66,7 +77,7 @@ export class LiveMatch {
   };
 
   loadSaved(): void {
-    this.memory = this.withCurrentAwaySeats(memoryFromStorage(this.ctx.storage.sql));
+    this.open(memoryFromStorage(this.ctx.storage.sql));
   }
 
   players(): ReadonlyArray<AccountId> | null {
@@ -74,8 +85,8 @@ export class LiveMatch {
   }
 
   answer(connection: WebSocket, raw: string, receivedAt: number): ServerMessage | null {
-    this.makeEveryDueTimeOut(receivedAt);
-    if (this.memory === null) {
+    this.catchUp(receivedAt);
+    if (this.memory === null || this.stage() === "closed") {
       return null;
     }
     const { account, token } = attachmentOf(connection);
@@ -92,12 +103,13 @@ export class LiveMatch {
   }
 
   noticeAwaySeats(closing: WebSocket | null): ReadonlyArray<ViewDelivery> {
-    if (this.memory === null) {
+    if (this.memory === null || this.stage() === "closed") {
       return [];
     }
     const awaySeats = awaySeatsOf(this.memory.room.players, this.ctx.getWebSockets(), closing);
     const { room, views } = noticeAwaySeats(this.memory.room, awaySeats, Date.now());
     this.memory = { ...this.memory, room };
+    this.noticeEveryoneAway();
     sendViews(this.ctx, room, views);
     return views;
   }
@@ -108,7 +120,11 @@ export class LiveMatch {
     if (player === undefined || !isOpen(connection)) {
       return;
     }
-    if (this.noticeAwaySeats(null).length > 0 || this.memory === null) {
+    if (
+      this.noticeAwaySeats(null).length > 0 ||
+      this.memory === null ||
+      this.stage() === "closed"
+    ) {
       return;
     }
     const { state, awaySeats } = this.memory.room;
@@ -118,19 +134,27 @@ export class LiveMatch {
     );
   }
 
-  makeEveryDueTimeOut(now: number): void {
-    while (this.makeSomeDueTimeOuts(now) === TIME_OUTS_PER_ALARM_RUN);
+  catchUp(now: number): void {
+    while (this.catchUpSome(now) === TIME_OUTS_PER_ALARM_RUN);
   }
 
-  makeSomeDueTimeOuts(now: number): number {
-    const room = this.memory?.room;
-    const timeOuts = room === undefined ? [] : makeDueTimeOuts(room, now, TIME_OUTS_PER_ALARM_RUN);
+  catchUpSome(now: number): number {
+    if (this.memory === null || this.stage() !== "running") {
+      return 0;
+    }
+    const closesAt = this.everyoneAway.closesAt(this.memory.room);
+    const isClosingDue = closesAt !== null && closesAt <= now;
+    const until = isClosingDue ? closesAt : now;
+    const timeOuts = makeDueTimeOuts(this.memory.room, until, TIME_OUTS_PER_ALARM_RUN);
     this.keepAndSend(timeOuts);
+    if (isClosingDue && timeOuts.length < TIME_OUTS_PER_ALARM_RUN) {
+      this.close(closesAt);
+    }
     return timeOuts.length;
   }
 
   makeBotActions(now: number): void {
-    if (this.memory !== null) {
+    if (this.memory !== null && this.stage() === "running") {
       this.keepAndSend(this.bots.act(this.memory.room, now));
     }
   }
@@ -144,9 +168,30 @@ export class LiveMatch {
       return null;
     }
     const { room } = this.memory;
-    const deadline = nextAlarmOf(room.state, now, whenOverdue);
-    const botsActAt = this.bots.actAt(room, now);
-    return deadline === null || botsActAt === null ? deadline : Math.min(deadline, botsActAt);
+    const closesAt = this.everyoneAway.closesAt(room);
+    return earlierOf(
+      nextAlarmOf(room.state, { closesAt, now, whenOverdue }),
+      this.bots.actAt(room, now),
+    );
+  }
+
+  private open(memory: RoomMemory): void {
+    this.memory = { ...memory, room: this.withCurrentAwaySeats(memory.room) };
+    this.everyoneAway.load();
+    this.noticeEveryoneAway();
+  }
+
+  private noticeEveryoneAway(): void {
+    if (this.memory !== null && this.stage() === "running") {
+      this.everyoneAway.notice(this.memory.room, Date.now());
+    }
+  }
+
+  private close(closesAt: number): void {
+    if (this.memory !== null && this.stage() === "running") {
+      this.keepAndSend([makeClosing(this.memory.room, closesAt)]);
+      this.everyoneAway.forget();
+    }
   }
 
   private keepAndSend(outcomes: ReadonlyArray<RoomMessageOutcome>): void {
@@ -160,9 +205,8 @@ export class LiveMatch {
     return this.stage() === "over" && isMatchEndKept(this.ctx.storage.sql);
   }
 
-  private withCurrentAwaySeats(memory: RoomMemory): RoomMemory {
-    const awaySeats = awaySeatsOf(memory.room.players, this.ctx.getWebSockets());
-    return { ...memory, room: { ...memory.room, awaySeats } };
+  private withCurrentAwaySeats(room: RoomMatch): RoomMatch {
+    return { ...room, awaySeats: awaySeatsOf(room.players, this.ctx.getWebSockets()) };
   }
 
   private keep(outcome: RoomMessageOutcome): void {

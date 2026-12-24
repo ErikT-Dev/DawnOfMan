@@ -3,10 +3,10 @@ import type { RoomViewMessage } from "../shared/RoomViewMessage";
 import type { AccountId } from "./AccountId";
 import { roomViewOf } from "./roomViewOf";
 import type { RoomOwnKnowledge } from "./RoomOwnKnowledge";
-import type { StoredRoom } from "./StoredRoom";
+import type { OpenRoom } from "./OpenRoom";
 
 export function roomViewMessage(
-  room: StoredRoom,
+  room: OpenRoom,
   viewer: AccountId,
   now: number,
   own: RoomOwnKnowledge,

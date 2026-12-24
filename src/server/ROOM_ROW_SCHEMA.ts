@@ -23,7 +23,7 @@ export const ROOM_ROW_SCHEMA: v.GenericSchema<unknown, StoredRoom> = v.object({
     v.number(),
     v.transform((isPublic) => isPublic === 1),
   ),
-  state: v.picklist(["waiting", "running", "ended"]),
+  state: v.picklist(["waiting", "running", "ended", "saved"]),
   players: v.pipe(
     v.string(),
     v.transform((players) => readStoredJson(players, PLACES_SCHEMA)),

@@ -1,5 +1,6 @@
 import type { SiteView } from "../shared/SiteView";
 import { findRoom } from "./findRoom";
+import { isOpenRoom } from "./isOpenRoom";
 import { readOwnEmail } from "./readOwnEmail";
 import { roomViewOf } from "./roomViewOf";
 import type { StoredAccount } from "./StoredAccount";
@@ -14,6 +15,6 @@ export async function siteViewOf(db: D1Database, account: StoredAccount): Promis
     icon: account.icon,
     isRegistered: account.isRegistered,
     email,
-    room: room === null ? null : roomViewOf(room, account.id, Date.now()),
+    room: isOpenRoom(room) ? roomViewOf(room, account.id, Date.now()) : null,
   };
 }

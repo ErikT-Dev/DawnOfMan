@@ -2,7 +2,7 @@ import { FORGET_UNFINISHED_MATCH } from "./FORGET_UNFINISHED_MATCH";
 import { refreshPlayersOnline } from "./refreshPlayersOnline";
 import type { StoredRoom } from "./StoredRoom";
 
-const END_MATCH = `UPDATE rooms SET state = 'ended', ended_at = ?2, match_players = players
+const END_MATCH = `UPDATE rooms SET state = 'ended', ended_at = ?2, match_players = coalesce(match_players, players)
 WHERE id = ?1 AND state = 'running'`;
 
 const NOTE_REPLAY = `INSERT OR IGNORE INTO replays (code, ended_at, room_id)

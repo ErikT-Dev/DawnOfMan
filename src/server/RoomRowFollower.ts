@@ -1,31 +1,34 @@
-import { LEFT_ROOM_CODE } from "../shared/LEFT_ROOM_CODE";
 import type { RematchMessage } from "../shared/RematchMessage";
 import type { ServerMessage } from "../shared/ServerMessage";
-import { START_NOT_ACCEPTED_CODE } from "../shared/START_NOT_ACCEPTED_CODE";
 import { acceptedMessage } from "./acceptedMessage";
 import type { AccountId } from "./AccountId";
 import { accountsIn } from "./accountsIn";
 import { attachmentOf } from "./attachmentOf";
 import { chatHistoryFor } from "./chatHistoryFor";
 import { claimRematch } from "./claimRematch";
+import type { ClosedMatch } from "./ClosedMatch";
 import { connectedAccountsOf } from "./connectedAccountsOf";
 import { currentRematchQuestion } from "./currentRematchQuestion";
 import { deleteChat } from "./deleteChat";
 import { deleteExpiredReplays } from "./deleteExpiredReplays";
+import { earlierOf } from "./earlierOf";
 import { ENDED_ROOM_LASTS_MS } from "./ENDED_ROOM_LASTS_MS";
 import { findRoom } from "./findRoom";
 import { finishStart } from "./finishStart";
 import { forgetMatch } from "./forgetMatch";
 import { freeClosedRoom } from "./freeClosedRoom";
 import { isOpen } from "./isOpen";
+import { isOpenRoom } from "./isOpenRoom";
 import { keepAbsences } from "./keepAbsences";
 import { keepReplay } from "./keepReplay";
 import { leaveUnlessPlaying } from "./leaveUnlessPlaying";
 import type { MatchStage } from "./MatchStage";
 import { nextRemovalOf } from "./nextRemovalOf";
 import { nextReplayExpiryOf } from "./nextReplayExpiryOf";
+import { noteMatchClosed } from "./noteMatchClosed";
 import { noteMatchEnd } from "./noteMatchEnd";
 import { noteChatPlayers } from "./noteChatPlayers";
+import type { OpenRoom } from "./OpenRoom";
 import { openStartQuestion } from "./openStartQuestion";
 import { playerInRoom } from "./playerInRoom";
 import { refreshPublicRooms } from "./refreshPublicRooms";
@@ -40,6 +43,7 @@ import type { SettledRoom } from "./SettledRoom";
 import type { StartMatch } from "./StartMatch";
 import type { StoredRoom } from "./StoredRoom";
 import { takeRematchIntent } from "./takeRematchIntent";
+import { turnAwayOthers } from "./turnAwayOthers";
 import { UpdateQueue } from "./UpdateQueue";
 import type { WaitingRoomRemoval } from "./WaitingRoomRemoval";
 
@@ -49,16 +53,13 @@ const CHANGED: RoomStep = { kind: "changed", unanswering: [] };
 
 type FollowerMatch = {
   readonly stage: () => MatchStage;
+  readonly closed: () => ClosedMatch | null;
   readonly start: StartMatch;
   readonly forget: () => void;
 };
 
 function isFull({ players, size }: StoredRoom): boolean {
   return players.length >= size;
-}
-
-function earlierOf(first: number | null, second: number | null): number | null {
-  return first === null || second === null ? (first ?? second) : Math.min(first, second);
 }
 
 function publicListingOf(room: StoredRoom | null): string {
@@ -124,8 +125,10 @@ export class RoomRowFollower {
     const { sql } = this.ctx.storage;
     await deleteExpiredReplays(this.env.DB, sql, roomId, Date.now());
     const settled = await this.settle(roomId, event.closing ?? null);
-    this.turnAwayOthers(settled, event.newcomer);
-    if (settled.room !== null) {
+    if (settled.room !== null || this.match.stage() !== "running") {
+      turnAwayOthers(this.ctx.getWebSockets(), settled, event.newcomer);
+    }
+    if (isOpenRoom(settled.room)) {
       this.sendRoom(settled.room, event.newcomer);
     }
     const stage = this.match.stage();
@@ -170,7 +173,7 @@ export class RoomRowFollower {
       throw new Error("the room's row did not settle");
     }
     const room = await findRoom(this.env.DB, { id: roomId });
-    if (room === null || this.match.stage() === "running") {
+    if (room === null || room.state === "saved" || this.match.stage() === "running") {
       return { room, nextChangeAt: null, unanswering };
     }
     const step =
@@ -212,7 +215,10 @@ export class RoomRowFollower {
       return this.stepAfterMatch(room, now);
     }
     await finishStart(this.env, room, this.match.start);
-    if (this.match.stage() === "over") {
+    const closed = this.match.closed();
+    if (closed !== null) {
+      await noteMatchClosed(this.env, room.id, closed);
+    } else if (this.match.stage() === "over") {
       const endedAt = keepReplay(this.ctx.storage.sql, room.code, now);
       await noteMatchEnd(this.env, room, endedAt);
     }
@@ -242,31 +248,7 @@ export class RoomRowFollower {
     await removeWithRejoinWait(this.env.DB, { roomId, now, declinedBy: null });
   }
 
-  private turnAwayOthers(
-    { room, unanswering }: SettledRoom,
-    newcomer: WebSocket | undefined,
-  ): void {
-    if (room === null && this.match.stage() === "running") {
-      return;
-    }
-    const players = room === null ? [] : accountsIn(room);
-    for (const connection of this.ctx.getWebSockets().filter(isOpen)) {
-      const { account } = attachmentOf(connection);
-      if (players.includes(account)) {
-        continue;
-      }
-      if (connection === newcomer) {
-        sendMessage(connection, rejectedMessage(null, "not_in_room"));
-      }
-      if (unanswering.includes(account)) {
-        connection.close(START_NOT_ACCEPTED_CODE, "start_not_accepted");
-      } else {
-        connection.close(LEFT_ROOM_CODE, "left_room");
-      }
-    }
-  }
-
-  private sendRoom(room: StoredRoom, newcomer: WebSocket | undefined): void {
+  private sendRoom(room: OpenRoom, newcomer: WebSocket | undefined): void {
     const now = Date.now();
     const { sql } = this.ctx.storage;
     const rematch = currentRematchQuestion(sql, room, now);

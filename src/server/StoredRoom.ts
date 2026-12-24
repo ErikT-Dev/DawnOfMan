@@ -8,7 +8,7 @@ export type StoredRoom = {
   readonly code: string;
   readonly size: RoomSize;
   readonly isPublic: boolean;
-  readonly state: RoomState;
+  readonly state: RoomState | "saved";
   readonly players: ReadonlyArray<RoomPlace>;
   readonly accepted: ReadonlyArray<AccountId>;
   readonly matchPlayers: ReadonlyArray<RoomPlace> | null;

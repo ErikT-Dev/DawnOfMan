@@ -13,6 +13,7 @@ export function connectionNoticeText(connection: ConnectionStatus): string | nul
     case "logged_out":
     case "left_room":
     case "start_not_accepted":
+    case "match_closed":
     case "opened_elsewhere":
     case "too_many_rejections":
       return null;

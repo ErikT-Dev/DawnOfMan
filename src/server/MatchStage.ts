@@ -1,1 +1,1 @@
-export type MatchStage = "none" | "running" | "over";
+export type MatchStage = "none" | "running" | "closed" | "over";

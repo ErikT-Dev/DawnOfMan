@@ -1,5 +1,6 @@
 import type { ReasonCode } from "../shared/ReasonCode";
 import { findBusyRejection } from "./findBusyRejection";
+import { isOpenRoom } from "./isOpenRoom";
 import { REJOIN_WAIT_MS } from "./REJOIN_WAIT_MS";
 import type { StoredAccount } from "./StoredAccount";
 import type { StoredRoom } from "./StoredRoom";
@@ -16,7 +17,7 @@ export async function findJoinRejection(
   if (busy !== null) {
     return busy;
   }
-  if (room === null) {
+  if (!isOpenRoom(room)) {
     return "room_not_found";
   }
   if (room.state !== "waiting") {

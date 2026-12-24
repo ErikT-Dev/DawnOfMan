@@ -4,7 +4,7 @@ import type { RoomSeat } from "./RoomSeat";
 import type { StartMatch } from "./StartMatch";
 import type { StoredRoom } from "./StoredRoom";
 
-const SEAT_PLAYERS = `UPDATE rooms SET players = ?1, accepted = '[]'
+const SEAT_PLAYERS = `UPDATE rooms SET players = ?1, match_players = ?1, accepted = '[]'
 WHERE id = ?2 AND state = 'running' AND accepted <> '[]'`;
 
 function inSeatOrder(

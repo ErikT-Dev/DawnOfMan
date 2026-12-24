@@ -1,16 +1,16 @@
 import type { RoomView } from "../shared/RoomView";
 import type { AccountId } from "./AccountId";
+import type { OpenRoom } from "./OpenRoom";
 import type { RoomOwnKnowledge } from "./RoomOwnKnowledge";
 import type { RoomPlace } from "./RoomPlace";
 import { startQuestionEndsAt } from "./startQuestionEndsAt";
-import type { StoredRoom } from "./StoredRoom";
 
-function matchPlayersOf({ state, players, matchPlayers }: StoredRoom): ReadonlyArray<RoomPlace> {
+function matchPlayersOf({ state, players, matchPlayers }: OpenRoom): ReadonlyArray<RoomPlace> {
   return state === "running" ? players : (matchPlayers ?? []);
 }
 
 export function roomViewOf(
-  room: StoredRoom,
+  room: OpenRoom,
   viewer: AccountId,
   now: number,
   { rematch, chatPlayers }: RoomOwnKnowledge = { rematch: null, chatPlayers: [] },

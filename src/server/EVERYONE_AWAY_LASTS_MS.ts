@@ -1,0 +1,1 @@
+export const EVERYONE_AWAY_LASTS_MS = 300_000;

@@ -7,6 +7,7 @@ import { IS_FREE_TO_JOIN } from "./IS_FREE_TO_JOIN";
 import { moveToRoom } from "./moveToRoom";
 import { newBotPlace } from "./newBotPlace";
 import { newRoomCode } from "./newRoomCode";
+import { NOTE_UNFINISHED_MATCH } from "./NOTE_UNFINISHED_MATCH";
 import { randomHex } from "./randomHex";
 import { refreshLeftRoom } from "./refreshLeftRoom";
 import { rejectedMessage } from "./rejectedMessage";
@@ -49,6 +50,7 @@ async function insertTestRoom(
         Date.now(),
       ),
     ...moveToRoom(db, account, roomId),
+    db.prepare(NOTE_UNFINISHED_MATCH).bind(roomId),
   ]);
   return (inserted?.meta.changes ?? 0) > 0 ? roomId : null;
 }

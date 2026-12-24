@@ -51,7 +51,9 @@ export class Room extends DurableObject<Env> {
   }
 
   async refresh(): Promise<void> {
+    this.match.catchUp(Date.now());
     await this.followRow();
+    await this.goOn(this.match.stage());
   }
 
   replay(): string | null {
@@ -80,7 +82,7 @@ export class Room extends DurableObject<Env> {
     if (request.headers.get("Upgrade") !== "websocket" || attachment === null) {
       return new Response("Expected a room connection", { status: 400 });
     }
-    this.match.makeEveryDueTimeOut(Date.now());
+    this.match.catchUp(Date.now());
     const { client, server } = acceptConnection(this.ctx, attachment);
     if (this.isClosed) {
       server.close(ROOM_CLOSED_CODE, "room_closed");
@@ -91,6 +93,7 @@ export class Room extends DurableObject<Env> {
     } else {
       this.match.sendViewsOnConnect(server);
       await this.followRow({ newcomer: server });
+      await this.goOn(this.match.stage());
     }
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -110,9 +113,9 @@ export class Room extends DurableObject<Env> {
     }
     const now = Date.now();
     if (this.connectedAccounts().length > 0) {
-      this.match.makeEveryDueTimeOut(now);
+      this.match.catchUp(now);
     } else {
-      this.match.makeSomeDueTimeOuts(now);
+      this.match.catchUpSome(now);
     }
     this.match.makeBotActions(now);
     await this.goOn("running", now + CATCH_UP_PAUSE_MS);
@@ -200,6 +203,7 @@ export class Room extends DurableObject<Env> {
       await this.followRow({ closing: connection });
     } else {
       this.match.noticeAwaySeats(connection);
+      await this.goOn(this.match.stage());
     }
   }
 
@@ -211,7 +215,9 @@ export class Room extends DurableObject<Env> {
       connection.close(LOGGED_OUT_CODE, "logged_out");
     }
     this.match.noticeAwaySeats(null);
-    if (this.match.stage() !== "running") {
+    if (this.match.stage() === "running") {
+      await this.match.moveAlarmToNextDeadline();
+    } else {
       await this.followRow();
     }
   }
