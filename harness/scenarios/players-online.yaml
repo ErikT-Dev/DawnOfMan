@@ -69,6 +69,8 @@
   then:
     online:
       - { name: Ann, status: online }
+      - { name: Bob, status: in_a_match }
+      - { name: Cid, status: in_a_match }
 
 - name: A player who closes the site leaves the list
   covers: [AC3.1]

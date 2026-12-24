@@ -32,7 +32,7 @@ type PlayerStep = Exclude<
 
 type OpenSiteStep = Extract<PlayerStep, { readonly action: "open_site" }>;
 
-const CODE_ACTIONS = ["join_room", "leave_room", "continue_game"] as const;
+const CODE_ACTIONS = ["join_room", "leave_room", "leave_match", "continue_game"] as const;
 
 type CodeStep = Extract<PlayerStep, { readonly action: (typeof CODE_ACTIONS)[number] }>;
 
@@ -84,7 +84,9 @@ async function runCodeStep(
   { as: name, action, code }: CodeStep,
 ): Promise<string> {
   const reply = await postAs(context, name, action, { code });
-  return action === "leave_room" ? leavePlace(context, reply) : enterRoom(context, name, reply);
+  return action === "leave_room" || action === "leave_match"
+    ? leavePlace(context, reply)
+    : enterRoom(context, name, reply);
 }
 
 async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<string | null> {

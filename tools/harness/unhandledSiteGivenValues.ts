@@ -10,6 +10,7 @@ const MATCH_FIELDS = new Set([
   "clock",
   "pending",
   "away",
+  "card_row",
 ]);
 const TIME_WITHOUT_GIVEN = "2026-12-10T12:00:00Z";
 const ROOM_STATES = new Set(["waiting", "running", "ended", "saved"]);
