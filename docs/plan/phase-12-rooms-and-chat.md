@@ -1,6 +1,6 @@
 # Phase 12: Rooms and chat
 
-Status: ready to deploy
+Status: in progress
 
 ## Goal
 
@@ -788,6 +788,18 @@ Open, for a fixer after the review:
 - F3: a username of 20 wide letters runs past its card in the tribes panel (older than item 7.3, which
   found it).
 
+Releaser (2026-12-24): local `npm run check` (3.38 minutes, 1444 tests) and `npm run harness:phase-end`
+(697 of 697 required, 812 in all) passed. The branch check, GitHub run 51614980675 on 23eab50, is red after
+one rerun of the failed job: check and browser tests at 1280x720 and 1920x1080 passed; 2560x1440 failed once
+in each attempt, on a different test (45 of 46 passed both times). For a fixer:
+
+- F4: `e2e/discoveryCards.spec.ts:28`, attempt 1: `useAnAbility` returned null. It starts up to 15 matches
+  until the card row holds Wide Diet or Insect Eating; by estimate no match of 15 does in about 1 run in 100
+  at each size. It passed on the rerun. The test is older than this phase.
+- F5: `e2e/accountSettings.spec.ts:229`, attempt 2, line 247: the match tab had not connected again within
+  the 5 seconds of `expect.poll` after the second tab opened the room (expected 2 connections, got 1). Those
+  lines are new this phase. Cause not looked into.
+
 #### Review (a6028ba): ready after fixes, no blocker
 
 To fix in this phase:
@@ -886,7 +898,7 @@ Written by the releaser (2026-12-24).
 
 **Decisions.** Listed under For the owner's approval (Q148), with the protected files they change. Hard to undo: the migration (Q148.4). No new dependency.
 
-**Checks.** `npm run check` (3.38 minutes, 1444 tests) and `npm run harness:phase-end` (697 of 697 required scenarios, 812 in all, no problems) passed locally on the final code, neither rerun. The branch check on GitHub runs on the commit that holds this report. `npm run protected` was compared with the lines under For the owner's approval: every changed protected file is covered by one of them.
+**Checks.** `npm run check` (3.38 minutes, 1444 tests) and `npm run harness:phase-end` (697 of 697 required scenarios, 812 in all, no problems) passed locally on the final code, neither rerun. The first branch check on GitHub (run 51614980675) was red on two browser tests, F4 and F5 under Finish. `npm run protected` was compared with the lines under For the owner's approval: every changed protected file is covered by one of them.
 
 **Review findings** (no blocker).
 - R1 fixed: players of a start that nobody accepted are freed before their room is deleted, and the way back to the previous version is written ("Going back", Q148.4).
