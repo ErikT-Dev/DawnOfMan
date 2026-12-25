@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactElement } from "react";
+import { useCallback, useState, type ReactElement, type ReactNode } from "react";
 import type { RoomView } from "../shared/RoomView";
 import { connectionNoticeText } from "./connectionNoticeText";
 import { GameBoard } from "./GameBoard";
@@ -17,6 +17,7 @@ type Props = {
   readonly room: RoomView;
   readonly steps: GameRoomSteps;
   readonly parts: GameScreenParts;
+  readonly matchRecord: ReactNode;
   readonly onReload: () => void;
 };
 

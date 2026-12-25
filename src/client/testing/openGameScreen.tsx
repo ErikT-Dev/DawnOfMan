@@ -37,6 +37,7 @@ export function openGameScreen(
         answerCloseVote: vi.fn(),
       }}
       parts={rooms.parts}
+      matchRecord={null}
       onReload={reload}
     />,
   );

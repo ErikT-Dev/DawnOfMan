@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import * as v from "valibot";
 import { describe, expect, it, vi } from "vitest";
 import { sampleView } from "../hosts/testing/sampleView";
@@ -13,6 +13,7 @@ import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { ANN_TOKEN, FakeSite } from "./testing/FakeSite";
 import { pressButton } from "./testing/pressButton";
+import { sampleRecord } from "./testing/sampleRecord";
 import { siteViewOf } from "./testing/siteViewOf";
 
 type RoomOfNames = NonNullable<Parameters<typeof siteViewOf>[1]>;
@@ -135,21 +136,65 @@ describe("the end of the match", () => {
     expect(screen.queryByRole("timer")).toBeNull();
   });
 
-  it("shows why the room refused the rematch beside its button", async () => {
-    const { rooms } = await openEndedRoom();
-    pressButton("Ask for a rematch");
-    act(() => {
-      rooms.room.deliver({
-        type: "rejected",
-        protocolVersion: PROTOCOL_VERSION,
-        actionId: v.parse(ACTION_ID_SCHEMA, "action-1"),
-        reason: "too_many_unfinished_matches",
+  it.each([
+    ["too_many_unfinished_matches", "You already have 3 unfinished matches."],
+    ["daily_limit_reached", "You have taken 2,000 actions today. Try again after 00:00 UTC."],
+    ["match_start_limit", "You have started 10 matches today. Try again after 00:00 UTC."],
+    ["site_game_limit", "Daily game limit reached, try again after 00:00 UTC."],
+  ] as const)(
+    "shows why the room refused the rematch beside its button: %s",
+    async (reason, text) => {
+      const { rooms } = await openEndedRoom();
+      pressButton("Ask for a rematch");
+      act(() => {
+        rooms.room.deliver({
+          type: "rejected",
+          protocolVersion: PROTOCOL_VERSION,
+          actionId: v.parse(ACTION_ID_SCHEMA, "action-1"),
+          reason,
+        });
       });
+      expect(within(endOfMatch()).getByRole("alert").textContent).toContain(text);
+      expect(isDisabled("Ask for a rematch")).toBe(false);
+    },
+  );
+
+  it("opens the match record in a window, which stays when a name in it opens a history", async () => {
+    const { site } = await openEndedRoom({ ...ENDED, recordId: "record-1" });
+    const record = sampleRecord("record-1");
+    site.answerWith(() => ({
+      ok: true,
+      value: { type: "match_record", protocolVersion: PROTOCOL_VERSION, record },
+    }));
+    pressButton("Match record");
+    const window = await screen.findByRole("dialog", { name: "Match record" });
+    expect(await within(window).findByRole("table", { name: "Players" })).toBeDefined();
+    expect(site.intents.at(-1)).toMatchObject({ type: "open_record", recordId: "record-1" });
+    fireEvent.click(within(window).getByRole("link", { name: "Bob" }));
+    await screen.findByRole("button", { name: "Back to the match" });
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(fireEvent.keyDown(document.body, { key: "Tab" })).toBe(true);
+    pressButton("Back to the match");
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: "Back to the match" })).toBeNull();
     });
-    expect(within(endOfMatch()).getByRole("alert").textContent).toContain(
-      "You already have 3 unfinished matches.",
-    );
-    expect(isDisabled("Ask for a rematch")).toBe(false);
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("offers to read a match record again that could not be read", async () => {
+    const { site } = await openEndedRoom({ ...ENDED, recordId: "record-1" });
+    site.answerWith(() => ({ ok: false, error: "unreachable" }));
+    pressButton("Match record");
+    const window = await screen.findByRole("dialog", { name: "Match record" });
+    fireEvent.click(await within(window).findByRole("button", { name: "Try again" }));
+    await act(async () => Promise.resolve());
+    expect(site.intentTypes()).toEqual(["open_site", "open_record", "open_record"]);
+  });
+
+  it("offers no match record when the match has none", async () => {
+    await openEndedRoom();
+    expect(screen.queryByRole("button", { name: "Match record" })).toBeNull();
   });
 
   it("asks inside an open window too", async () => {

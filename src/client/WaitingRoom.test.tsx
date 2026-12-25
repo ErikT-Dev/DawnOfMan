@@ -43,6 +43,14 @@ describe("the waiting room", () => {
     expect(screen.queryByRole("button", { name: "Decline" })).toBeNull();
   });
 
+  it("says that the site's matches of the day are used up when they hold a full room back", async () => {
+    await openWaitingRoom({ players: ["Ann", "Bob"], isHeldBack: true });
+    expect(screen.getByText("Daily game limit reached, try again after 00:00 UTC.")).toBeDefined();
+    expect(screen.getByText(/^Everyone keeps their place\./u)).toBeDefined();
+    expect(screen.queryByText(/^Waiting for/u)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();
+  });
+
   it("says whether the room is public or private", async () => {
     await openWaitingRoom({ isPublic: true });
     expect(screen.getByText(/^A public room\./u)).toBeDefined();

@@ -9,6 +9,7 @@ import type { GameWindow } from "./GameWindow";
 import { isStillPlaying } from "./isStillPlaying";
 import { LeaveMatchQuestion } from "./LeaveMatchQuestion";
 import { MatchMenuItems } from "./MatchMenuItems";
+import { MatchRecordWindow } from "./MatchRecordWindow";
 import { TraditionsWindow } from "./TraditionsWindow";
 
 type Props = {
@@ -17,6 +18,7 @@ type Props = {
   readonly isGuest: boolean;
   readonly room: RoomView;
   readonly steps: GameRoomSteps;
+  readonly matchRecord: ReactNode;
   readonly onSend: (intent: GameIntent) => void;
   readonly onOpen: (window: GameWindow) => void;
   readonly onClose: () => void;
@@ -77,5 +79,7 @@ export function OpenGameWindow(props: Props): ReactElement | null {
           {children}
         </LeaveMatchQuestion>
       );
+    case "match_record":
+      return <MatchRecordWindow {...props} />;
   }
 }

@@ -255,6 +255,25 @@ describe("GameScreen", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
+  it("says what a player can still do when an action is refused at the 2,000 of the day", () => {
+    const rooms = new FakeGameRooms();
+    openGameScreen(rooms);
+    deliverView(rooms, { ...sampleView(1), turn: 2 });
+    fireEvent.click(screen.getByRole("button", { name: "End turn" }));
+    act(() => {
+      rooms.room.deliver({
+        type: "rejected",
+        protocolVersion: PROTOCOL_VERSION,
+        actionId: FIRST_ACTION,
+        reason: "daily_limit_reached",
+      });
+    });
+    expect(screen.getByRole("alert").textContent).toBe(
+      "You have taken 2,000 actions today. Until 00:00 UTC you can only end your turn and answer the choices the game asks of you.",
+    );
+    expect(screen.getByRole("button", { name: "End turn" })).toBeDefined();
+  });
+
   it("asks for a reload when the room speaks another protocol version", () => {
     const rooms = new FakeGameRooms();
     const reload = vi.fn();

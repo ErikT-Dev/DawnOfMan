@@ -169,6 +169,17 @@ describe("the room chat", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
+  it("says when the site has reached its chat messages of the day, and keeps the text", () => {
+    const { deliver } = openRoomChat();
+    write("anyone there?");
+    pressButton("Send");
+    deliver(refused(1, "site_daily_cap"));
+    expect(screen.getByRole("alert").textContent).toBe(
+      "Daily limit reached, try again after 00:00 UTC.",
+    );
+    expect(field()).toHaveProperty("value", "anyone there?");
+  });
+
   it("mutes and unmutes by the player's chat id and shows what the room then sends", () => {
     const { rooms, deliver } = openRoomChat(["Ann", "Bob", "Cid"]);
     const messages = [chatMessageOf(1, "Bob", "hello"), chatMessageOf(2, "Cid", "hey")];

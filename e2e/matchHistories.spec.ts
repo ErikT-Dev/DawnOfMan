@@ -46,6 +46,9 @@ test("a visitor finds a match in a player's history and opens its full record", 
   await expect(page.getByRole("region", { name: `${bob.username}'s board` })).toBeVisible();
   await leaveMatch(page);
   await expect(endOfMatchOn(bob.page)).toContainText("every other player left the match.");
+  await bob.page.getByRole("button", { name: "Match record" }).click();
+  const record = bob.page.getByRole("dialog", { name: "Match record" });
+  await expect(record.getByRole("columnheader")).toHaveText([bob.username, ann.username]);
 
   const visitor = await secondWindow(browser, page, baseURL ?? "");
   await visitor.goto("/");
