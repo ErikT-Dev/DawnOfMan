@@ -20,5 +20,23 @@ export const SITE_REPLY_SCHEMA = v.variant("type", [
   v.object({ type: v.literal("logged_out") }),
   v.object({ type: v.literal("email_confirmed") }),
   v.object({ type: v.literal("reset_requested") }),
+  v.object({
+    type: v.literal("match_history"),
+    history: v.object({ entries: v.array(v.object({ recordId: v.string() })) }),
+  }),
+  v.object({
+    type: v.literal("match_record"),
+    record: v.object({
+      recordId: v.string(),
+      startedAt: v.number(),
+      players: v.array(
+        v.object({
+          player: v.nullable(v.object({ username: v.string() })),
+          result: v.string(),
+          totalPoints: v.number(),
+        }),
+      ),
+    }),
+  }),
   v.object({ type: v.literal("rejected"), reason: v.string() }),
 ]);

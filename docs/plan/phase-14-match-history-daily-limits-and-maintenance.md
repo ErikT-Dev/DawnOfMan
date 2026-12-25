@@ -89,11 +89,19 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   page that is opened anew shows it.
 - Q150.13 and Q150.14: a page `/maintenance/` for the people who run the site takes the secret, switches maintenance, counts
   the running matches and lets that browser use the site meanwhile. Option: commands only.
+- Q150.15 (harness: two new reason codes): a click on a player whose account is gone, in a room or a saved game that still shows
+  their name, says "That player does not exist any more." Option: check every name each time a room is shown.
+- Q150.16: a match history loads 20 matches at a time. Option: another number. Shows up in long match histories.
+- Q150.17: the database also notes for each room which match record its ended match has. Shows up nowhere by itself.
 - Protected (WF-04), `harness/required.yaml`: 5 new scenarios of this phase for Q150.5 and Q150.11. Nothing leaves the list.
 - Protected (WF-04), `tools/harness/createHarnessSetup.ts`: one line names the server test that measures
   `d1-rows-written-per-match-end`, so the harness report no longer lists it as unmeasured. No check is weaker.
 - Protected (WF-04), the site driver in `tools/harness/`: `records` and `history` are read from the match records in the
   database instead of answered with nothing, and a refused message must leave them unchanged too. The checks are stricter.
+  They are read through the site's own messages, and the driver now opens a match history and accepts `deck_in_play` and
+  `decks` in a room's given match.
+- Protected (WF-04), `tools/simulator/`: six files import the account id from its new place in `src/shared/`, and one test's
+  chat message has the sender's account id. No check changes.
 
 ## Waiting for the owner
 
@@ -106,8 +114,8 @@ SITE_SECRET` sets a new one. The rules changed here are not on the rulebook page
 Only for when the new version must be taken off the live site after the deploy (D1-03). Each item that adds to migration
 `0011` adds its part here. Not tried yet.
 
-1. `npx wrangler rollback`. No database command is needed for the match records: `0011` only adds tables, which the previous
-   version neither reads nor writes.
+1. `npx wrangler rollback`. No database command is needed for the match records: `0011` only adds tables and the
+   column `record_id` of `rooms`, which the previous version neither reads nor writes.
 
 What happens while the previous version is live:
 
@@ -166,13 +174,24 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
     refused to run once the tables existed; `noMatchRecordsYet.ts` is gone. **1.2** can read them through the site's intents
     instead, and adds `open_history` and the screen. Six scenarios of `history.yaml` and the four of `leaving.yaml` pass now; the
     first two of `history.yaml` still need `deck_in_play` and `decks` in a room's given match.
-- [ ] **1.2 Reading records and histories** (large). HI1.4, HI2.1, HI2.3, HI2.4, Q150.9. Two site intents without login
+- [x] **1.2 Reading records and histories** (large). HI1.4, HI2.1, HI2.3, HI2.4, Q150.9. Two site intents without login
   (`handleSiteIntent.ts`): a player's history, in pages of a fixed size since it can grow without bound, and one record.
   Current usernames and icons, "Deleted player" without an icon or id for an account that is gone. Account ids in the
   views that show a username (`RoomPlayerView`, `PublicRoomPlayerView`, `SavedGamePlayerView`, `OnlinePlayerView`), null for
   bots; the room's view says which record its ended match has. The driver: `records`, `history`, `open_history`, and the
   screen `match_history` (`noMatchRecordsYet.ts` goes). Scenarios: `history.yaml`, the four of `leaving.yaml`, the match
   history of `screens.yaml`.
+  - Done (2026-12-25). The site intents `open_history` (`player`: an account id, `after`: a place or null) and `open_record`
+    (`recordId`) are answered with `match_history` and `match_record` (`MatchHistoryView.ts`, `MatchRecordView.ts`), or refused with
+    `player_not_found` and `record_not_found`. `PROTOCOL_VERSION` is 14. `AccountId`, `TribeResult` and `EndPoints` moved to
+    `src/shared/`.
+  - For later items: **every item** `PROTOCOL_VERSION` has risen for this phase; do not raise it again. A local database that already
+    had `0011` needs the new column (`rooms.record_id`) by hand, or a fresh `.wrangler/state`. **4.1** A page holds 20 matches;
+    `moreAfter` goes back as `after` for the next page, null when there is no more. A player who is `null` shows as "Deleted
+    player", without a link. `account` is null for bots only; a deleted player in a room or a saved game still has an id, and
+    opening it gives `player_not_found`. `SiteStore` ignores both replies (`isReplyWithoutLogin.ts`): the pages send their
+    intents themselves. **4.2** `RoomView.recordId` is null while a match runs, after a test match and for matches that ended before this phase.
+  - Differs: `ChatMessageView` has the sender's account id too, since a player who left the room can no longer be found by their chat id.
 - [ ] **2.1 Match starts and the site's matches of the day** (large). RM7.1, RM7.3, RM7.4, SV3.6, Q150.3, Q150.5, Q150.6. One
   row per start or continue, written with the last yes (`acceptStart.ts`) and in `claimRematch.ts`, in the same batch and
   only when the match really starts; the 50 are checked in the same statement, so two rooms cannot both take the last

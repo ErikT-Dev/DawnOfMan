@@ -1,5 +1,6 @@
 import * as v from "valibot";
 import { ACCOUNT_STEP_ACTIONS } from "./ACCOUNT_STEP_ACTIONS.ts";
+import { accountIdNamed } from "./accountIdNamed.ts";
 import { accountNamed } from "./accountNamed.ts";
 import type { AccountStep } from "./AccountStep.ts";
 import { completeRawIntent } from "./completeRawIntent.ts";
@@ -130,6 +131,13 @@ async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<st
       return connectAccount(context, step.as, step.tab);
     case "play":
       return playMatchStep(context, step);
+    case "open_history":
+      return describeSiteReply(
+        await postAs(context, step.as, "open_history", {
+          player: await accountIdNamed(context.server, step.target),
+          after: null,
+        }),
+      );
     case "disconnect":
       await disconnectAccount(context, step.as, step.tab);
       return null;

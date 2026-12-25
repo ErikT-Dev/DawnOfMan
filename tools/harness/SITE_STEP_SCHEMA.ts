@@ -92,6 +92,7 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
   }),
   v.strictObject({ ...AS, action: v.literal("connect"), ...TAB }),
   v.strictObject({ ...AS, action: v.literal("disconnect"), ...TAB }),
+  v.strictObject({ ...AS, action: v.literal("open_history"), target: v.string() }),
   v.strictObject({ ...AS, action: v.literal("log_out") }),
   v.strictObject({
     ...AS,

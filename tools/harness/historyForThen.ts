@@ -1,20 +1,23 @@
 import * as v from "valibot";
 import type { TestHarness } from "wrangler";
-import { queryRows } from "./queryRows.ts";
+import { accountIdNamed } from "./accountIdNamed.ts";
+import { openRecord } from "./openRecord.ts";
+import { postSiteIntent } from "./postSiteIntent.ts";
 import { roomCodeOfRecord } from "./roomCodeOfRecord.ts";
 
 const EXPECTED_HISTORY_SCHEMA = v.record(v.string(), v.unknown());
 
-const FIND_HISTORY = `SELECT match_records.id, match_records.record ->> 'startedAt' AS startedAt
-FROM accounts JOIN match_histories ON match_histories.account_id = accounts.id
-JOIN match_records ON match_records.id = match_histories.record_id
-WHERE accounts.username = ?1 ORDER BY match_histories.ended_at DESC`;
-
-const HISTORY_SCHEMA = v.array(v.object({ id: v.string(), startedAt: v.number() }));
-
 async function historyOf(server: TestHarness, name: string): Promise<ReadonlyArray<string>> {
-  const records = v.parse(HISTORY_SCHEMA, await queryRows(server, FIND_HISTORY, name));
-  return Promise.all(records.map(async (record) => roomCodeOfRecord(server, record)));
+  const player = await accountIdNamed(server, name);
+  const reply = await postSiteIntent(server, "open_history", { player, after: null });
+  if (reply.type !== "match_history") {
+    throw new Error(`the match history of ${name} was answered with ${reply.type}`);
+  }
+  return Promise.all(
+    reply.history.entries.map(async ({ recordId }) =>
+      roomCodeOfRecord(server, await openRecord(server, recordId)),
+    ),
+  );
 }
 
 export async function historyForThen(

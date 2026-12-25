@@ -34,6 +34,7 @@ export const SITE_DRIVER: ScenarioDriver = {
     "call_close_vote",
     "answer_close_vote",
     "leave_match",
+    "open_history",
     "connect",
     "disconnect",
     "wait",
