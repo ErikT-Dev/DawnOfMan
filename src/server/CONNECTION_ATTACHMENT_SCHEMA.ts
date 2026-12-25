@@ -8,4 +8,6 @@ export const CONNECTION_ATTACHMENT_SCHEMA: v.GenericSchema<unknown, ConnectionAt
     account: ACCOUNT_ID_SCHEMA,
     token: SESSION_TOKEN_SCHEMA,
     rejectedAt: v.optional(v.array(v.number()), []),
+    mutedAt: v.optional(v.nullable(v.number()), null),
+    rematchAskedAt: v.optional(v.nullable(v.number()), null),
   });

@@ -5,16 +5,17 @@ import type { AccountId } from "../shared/AccountId";
 import { chatHistoryFor } from "./chatHistoryFor";
 import { chatPlayersIn } from "./chatPlayersIn";
 import { CREATE_CHAT_TABLES } from "./CREATE_CHAT_TABLES";
+import { isBot } from "./isBot";
 import { rejectedMessage } from "./rejectedMessage";
 import type { RoomChat } from "./RoomChat";
 import { sendChat } from "./sendChat";
 
-export function takeChatRequest(
+export async function takeChatRequest(
   chat: RoomChat,
   account: AccountId,
   request: ChatRequest,
   now: number,
-): ReadonlyArray<ServerMessage> {
+): Promise<ReadonlyArray<ServerMessage>> {
   const { sql } = chat;
   sql.exec(CREATE_CHAT_TABLES);
   const players = chatPlayersIn(sql);
@@ -22,7 +23,8 @@ export function takeChatRequest(
     return [rejectedMessage(request.actionId, "not_in_room")];
   }
   if (request.type === "send_chat") {
-    return [sendChat(chat, account, request, now)];
+    const isTestRoom = players.some((player) => isBot(player.account));
+    return [await sendChat(chat, { account, isTestRoom }, request, now)];
   }
   const target = players.find(({ id }) => id === request.player);
   if (request.type === "unmute") {

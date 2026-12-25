@@ -54,6 +54,7 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   message_too_long:
     "That message is too long. A message is at most 200 characters, fewer when many are emoji.",
   chat_too_fast: "You can send 1 message every 2 seconds.",
+  too_fast: "That was too fast. Wait 2 seconds and try again.",
   chat_limit_reached: "You have sent 100 messages in this room and can send no more here.",
   cannot_mute: "You can mute only another player in this room.",
   not_your_turn: "It is not your turn.",

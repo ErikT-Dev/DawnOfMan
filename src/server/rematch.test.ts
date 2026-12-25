@@ -286,7 +286,7 @@ describe("rematch messages a hostile browser sends", () => {
     await answerTo(tabs[0], ACCEPT);
     await answerTo(tabs[1], ACCEPT);
 
-    expect(await answerTo(tabs[0], ASK)).toMatchObject({ reason: "rematch_not_possible" });
+    expect(await answerTo(tabs[1], ASK)).toMatchObject({ reason: "rematch_not_possible" });
     expect(await answerTo(tabs[0], ACCEPT)).toMatchObject({ reason: "no_question_open" });
   });
 });

@@ -1,0 +1,1 @@
+export const SITE_CHAT_MESSAGES_PER_DAY = 2000;

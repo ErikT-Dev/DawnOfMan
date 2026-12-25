@@ -5,4 +5,6 @@ export type ConnectionAttachment = {
   readonly account: AccountId;
   readonly token: SessionToken;
   readonly rejectedAt: ReadonlyArray<number>;
+  readonly mutedAt: number | null;
+  readonly rematchAskedAt: number | null;
 };

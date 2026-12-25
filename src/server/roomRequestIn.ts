@@ -1,12 +1,8 @@
-import type { ChatRequest } from "../shared/ChatRequest";
 import { parseClientMessage } from "../shared/parseClientMessage";
-import type { RematchMessage } from "../shared/RematchMessage";
 import type { SessionToken } from "../shared/SessionToken";
+import type { RoomRequest } from "./RoomRequest";
 
-export function roomRequestIn(
-  raw: string,
-  token: SessionToken,
-): ChatRequest | RematchMessage | null {
+export function roomRequestIn(raw: string, token: SessionToken): RoomRequest | null {
   const parsed = parseClientMessage(raw);
   if (!parsed.ok || parsed.value.token !== token) {
     return null;

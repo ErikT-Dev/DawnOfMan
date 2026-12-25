@@ -29,3 +29,8 @@ CREATE TABLE day_actions (
   actions TEXT NOT NULL,
   PRIMARY KEY (day_ends_at, room_id)
 ) WITHOUT ROWID;
+
+CREATE TABLE chat_days (
+  day_ends_at INTEGER PRIMARY KEY,
+  messages INTEGER NOT NULL
+);

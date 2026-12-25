@@ -45,6 +45,7 @@ export const REASON_CODES = [
   "message_empty",
   "message_too_long",
   "chat_too_fast",
+  "too_fast",
   "chat_limit_reached",
   "cannot_mute",
   "not_your_turn",
