@@ -8,13 +8,13 @@ import { changeTribe } from "./changeTribe";
 import { choiceOptionsOf } from "../shared/choiceOptionsOf";
 import { completeFinishedCards } from "./completeFinishedCards";
 import type { DiscoverAction } from "./DiscoverAction";
-import { DISCOVER_COST } from "./DISCOVER_COST";
+import { DISCOVER_COST } from "../shared/DISCOVER_COST";
+import { TECHS_PER_DISCOVERY } from "../shared/TECHS_PER_DISCOVERY";
 import { gatheringOptionsOf } from "./gatheringOptionsOf";
 import { GATHERING_EFFECT } from "../shared/GATHERING_EFFECT";
 import type { GameState } from "./GameState";
 import type { Tribe } from "./Tribe";
 
-const TECHS_PER_DISCOVERY = 2;
 
 function techsLeftOn(held: HeldCard): ReadonlyArray<CardTech> {
   return cardTechsOf(held.card).filter(({ name }) => !held.discovered.includes(name));
