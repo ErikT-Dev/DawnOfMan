@@ -247,6 +247,9 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
     of the chat messages of the day, as the other seeds get it. **3.1** A match closed by maintenance goes through `noteMatchClosed.ts`, which
     writes the counts back; nothing more is needed. **4.2** The texts for `daily_limit_reached` exist (a refused action, and a
     player removed from a room); the match screen does not know the limit before an action is refused.
+  - The full check took 5.69 minutes once and failed on its time (harness 203 s, tests 129 s). In the same half hour it took 4.78 on the
+    commit before this item (173 s, 107 s; one test file did not start: "bad port") and then 4.79, green, with this item (169 s, 110 s):
+    load on the computer, not this item.
   - Differs: a player at the limit is also removed when a saved game fills (Q150.20).
 - [ ] **2.3 The chat cap and the pause** (small, two commits). RM7.5, RM8.7, Q150.10, Q150.11, item 5 of Builds. The chat: one
   row for the day, raised only below 2,000 in one statement, after every other refusal and before the message is saved
