@@ -1,14 +1,14 @@
-import { evictDurableObject, runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { afterEach, describe, expect, it } from "vitest";
 import { actionsPerDayOf } from "./actionsPerDayOf";
-import { endOfUtcDay } from "./endOfUtcDay";
 import { runDailyCleanup } from "./runDailyCleanup";
 import { acceptAll } from "./testing/acceptAll";
 import { accountIdOf } from "./testing/accountIdOf";
+import { changeSavedState } from "./testing/changeSavedState";
 import { closeWhileAway } from "./testing/closeWhileAway";
 import { continueAll } from "./testing/continueAll";
 import { databaseRows } from "./testing/databaseRows";
+import { giveActions } from "./testing/giveActions";
 import { playersIn } from "./testing/playersIn";
 import { rejectedReply } from "./testing/rejectedReply";
 import { runningMatchOf } from "./testing/runningMatchOf";
@@ -17,25 +17,6 @@ import { sendAs } from "./testing/sendAs";
 
 const DAY_MS = 86_400_000;
 const DAILY_LIMIT = 4008;
-
-async function changeSavedState(id: string, change: string, value: string): Promise<void> {
-  await runInDurableObject(env.ROOMS.getByName(id), (instance, { storage }) => {
-    storage.sql.exec(`UPDATE saved_match SET state = ${change}`, value);
-  });
-  await evictDurableObject(env.ROOMS.getByName(id));
-}
-
-async function giveActions(id: string, name: string, count: number): Promise<void> {
-  const dayActions = {
-    dayEndsAt: endOfUtcDay(Date.now()),
-    actions: { [await accountIdOf(name)]: count },
-  };
-  await changeSavedState(
-    id,
-    "json_set(state, '$.dayActions', json(?))",
-    JSON.stringify(dayActions),
-  );
-}
 
 async function actionsNoted(): Promise<ReadonlyArray<unknown>> {
   const { results } = await env.DB.prepare("SELECT actions FROM day_actions").all();

@@ -13,6 +13,7 @@ import { matchRecordsOf } from "./testing/matchRecordsOf";
 import { playersIn } from "./testing/playersIn";
 import { rejectedReply } from "./testing/rejectedReply";
 import { roomOfReply } from "./testing/roomOfReply";
+import { ROWS_WRITTEN_PER_MATCH_END } from "./testing/ROWS_WRITTEN_PER_MATCH_END";
 import { runningMatchOf } from "./testing/runningMatchOf";
 import { sendAs } from "./testing/sendAs";
 import { waitingRoom } from "./testing/waitingRoom";
@@ -20,7 +21,6 @@ import { watchConsole } from "./testing/watchConsole";
 
 const DAY_MS = 86_400_000;
 const LEFT_ROOM = 4002;
-const ROWS_WRITTEN_PER_MATCH_END = 12;
 const END_TURN = { type: "end_turn", actionId: "last", stateVersion: 1 };
 
 type RoomTab = {

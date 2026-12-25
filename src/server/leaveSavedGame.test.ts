@@ -10,8 +10,13 @@ import { MATCH_SETUP_SCHEMA } from "./MATCH_SETUP_SCHEMA";
 import { alarmOf } from "./testing/alarmOf";
 import { closeWhileAway } from "./testing/closeWhileAway";
 import { continueAll } from "./testing/continueAll";
+import { databaseRowsUsedBy } from "./testing/databaseRowsUsedBy";
+import { giveActions } from "./testing/giveActions";
+import { matchRecordsOf } from "./testing/matchRecordsOf";
 import { rejectedReply } from "./testing/rejectedReply";
 import { roomOfReply } from "./testing/roomOfReply";
+import { ROWS_WRITTEN_PER_MATCH_END } from "./testing/ROWS_WRITTEN_PER_MATCH_END";
+import { runningMatchOf } from "./testing/runningMatchOf";
 import type { SavedGame } from "./testing/SavedGame";
 import { savedGameOf } from "./testing/savedGameOf";
 import { savedRoomRow } from "./testing/savedRoomRow";
@@ -115,6 +120,22 @@ describe("a player who leaves a saved game", () => {
     expect((await sendAs(game.tokens[0] ?? "", "open_site")).reply).toMatchObject({
       view: { savedGames: [] },
     });
+  });
+
+  it("ends a saved game of 4 with few enough rows, and a record in the history of each", async () => {
+    const names = ["Rows1", "Rows2", "Rows3", "Rows4"];
+    const game = await runningMatchOf(names);
+    await giveActions(game.id, "Rows1", 7);
+    await closeWhileAway(game.id);
+    await leave(game, 3);
+    await leave(game, 2);
+
+    const { written } = await databaseRowsUsedBy(async () => leave(game, 1));
+
+    expect(await savedRoomRow(game.id)).toBeNull();
+    expect(await matchRecordsOf(names)).toMatchObject([{ inHistoriesOf: names }]);
+    expect(written).toBe(12);
+    expect(written).toBeLessThanOrEqual(ROWS_WRITTEN_PER_MATCH_END);
   });
 
   it("leaves a match whose exported log replays to exactly the saved state", async () => {
