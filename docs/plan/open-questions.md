@@ -5908,6 +5908,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       browser can read where it cannot read a status. Only `/api/human-check` and `/api/contact-address`, which hold public settings,
       still answer. In the room of an ended match every chat, mute and rematch message reads the switch, one small
       query each. Easy to undo.
-- **Where:** `harness/spec/rooms.md` (RM7.2, RM7.3, RM7.4, RM8.7, RM9.2), `history.md` (HI1.3, HI2.1), `harness/HARNESS.md`,
+  26. **Two clicks on one name, and names in sentences** (builder of 4.1). In the tribes panel a click on a name showed that tribe in the
+      stats panel, and HI2.3 wants it to open the match history. The name is now the link, and a button "Board" on the card shows the tribe;
+      option: the name keeps showing the tribe, and another button opens the history. A name inside a sentence, a heading or a button ("Trade
+      with Bob") is no link, since a button cannot hold one, and every player in a match is in the tribes panel; option: links there
+      where possible. Written into HI2.3 and UI2.1. Easy to undo.
+  27. **The player's own account id** (builder of 4.1) is in the site's view of the player too (`SiteView.account`), so their own name in the
+      lobby opens their history. It proves nothing (9). Option: find it in the list of players online. Easy to undo.
+- **Where:** `harness/spec/rooms.md` (RM7.2, RM7.3, RM7.4, RM8.7, RM9.2), `history.md` (HI1.3, HI2.1, HI2.3), `screens.md` (UI2.1), `harness/HARNESS.md`,
   `harness/scenarios/daily-limits.yaml`, `chat.yaml`, `after-the-match.yaml`, `leaving.yaml`, `harness/required.yaml`; neither rule file is
   part of the published rulebook page. The rest in the Progress items of the phase file.

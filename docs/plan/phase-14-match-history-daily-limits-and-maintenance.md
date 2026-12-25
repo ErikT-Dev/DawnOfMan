@@ -99,6 +99,11 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   a rematch question ends. Option: count a match when the room fills. Shows up in the waiting room and after a match.
 - Q150.20: a player who is at the 2,000 actions when a saved game is full again is removed from its room and told why; the game stays
   among their saved games. Option: let the match continue. Shows up in the lobby.
+- Q150.26 (spec HI2.3, UI2.1): in the tribes panel a click on a player's name now opens their match history, and a new button "Board" on
+  each card shows that tribe in the stats panel. Names inside a sentence, a heading or a button are no links. Option: the name keeps
+  showing the tribe, and another button opens the history. Shows up on the game screen.
+- Q150.27: the site tells a player's own browser their account id too, so their own name opens their history. Option: look it up in the list
+  of players online. Shows up in the lobby and the account settings.
 - Protected (WF-04), `harness/required.yaml`: 5 new scenarios of this phase for Q150.5 and Q150.11. Nothing leaves the list.
 - Protected (WF-04), `tools/harness/createHarnessSetup.ts`: one line names the server test that measures
   `d1-rows-written-per-match-end`, so the harness report no longer lists it as unmeasured. No check is weaker.
@@ -359,12 +364,24 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
   - The full check took 4.99 minutes, green; in the same hour the code before this item took 4.85 at the same steps, so the
     computer was busier than when it took 3.6. That earlier code also failed then: the test of 3.1 that closes 21 rooms (2.3 s alone) took more
     than the usual 5 s. It now may take 20 s; what it checks is unchanged.
-- [ ] **4.1 Match histories and records on the screens** (large). HI2.1, HI2.2, HI2.3, D12. Pages of the site by address
+- [x] **4.1 Match histories and records on the screens** (large). HI2.1, HI2.2, HI2.3, D12. Pages of the site by address
   (`#player=…`, `#record=…`), beside the account pages (`accountPageOf.ts`, `SiteScreens.tsx`), loaded lazily (FE-09); they
   open over a running match without leaving it, as the account pages do. Every username on the site is a link to its
   history: lobby, players online, public rooms, saved games, waiting room, chat, tribes panel, end of the match, records;
   not bots and "Deleted player". A long history loads more on request. The browser test of the exception for HI2.2 opens an
   entry and checks the full record; screenshots at the three sizes, axe, 24x24 px.
+  - Done (2026-12-25). `HistoryScreen.tsx` (loaded when first opened) shows both pages; `HistoryStore.ts` reads them through
+    `SiteStore.read`, which notices maintenance and an outdated page as every other answer does, but does not block the buttons or clear
+    messages as `runStep` would. `PlayerNameLink.tsx` is the link on every name; the account settings and the lobby's "Playing as" have it
+    too, for which `SiteView` got `account` (Q150.27). The browser tests are in `matchHistories.spec.ts`.
+  - The full check is green in 3.64 minutes.
+  - Differs: the addresses are `#/player/<id>` and `#/record/<id>`, not `#player=`: axe takes a link that starts with `#` and is scrolled out
+    of view for a skip link without a target. The tribe card has a button "Board" (Q150.26) and reads "Ann (you) · blue".
+  - For later items: **4.2** `MatchRecord.tsx` shows a record without its page, for the window; it is in the part loaded later (FE-09), so load it
+    lazily there too. Its names are links that open over the match. **4.3** A history page during maintenance shows the reason and
+    "Try again", which reads only the page again: the message in place of every page replaces it. **Finisher** `rematch.spec.ts`
+    ("played to its end is played again") fails with `daily_limit_reached`: its random players take more than 2,000 actions in two matches in one
+    room, the limit of 2.2. Not checked on the code before this item, which does not touch the limit; it needs a setting for the test servers as Q150.18 has, or a shorter match.
 - [ ] **4.2 The record after the match, and the limits** (large). UI3.1, RM7.2 to RM7.5. The match record from the card at the top
   of the stats panel (Q148.29), opened as a window so the card stays short. The messages of the limits: in the lobby for a
   player who was refused or removed, in the waiting room for a room held back ("Daily game limit reached, try again after
