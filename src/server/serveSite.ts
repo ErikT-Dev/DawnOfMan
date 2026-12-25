@@ -1,3 +1,4 @@
+import { SITE_STATUS_PATH } from "../shared/SITE_STATUS_PATH";
 import { connectToPlayersOnline } from "./connectToPlayersOnline";
 import { connectToRoom } from "./connectToRoom";
 import { handleSiteIntent } from "./handleSiteIntent";
@@ -10,7 +11,6 @@ import { siteReplyResponse } from "./siteReplyResponse";
 
 const SITE_INTENT_PATH = "/api/site";
 const PLAYERS_ONLINE_PATH = "/api/players-online/connect";
-const SITE_STATUS_PATH = "/api/site-status";
 const CONNECT_PATH = /^\/api\/rooms\/(?<code>[A-Z0-9]{6})\/connect$/u;
 
 async function isClosedTo(request: Request, env: Env): Promise<boolean> {

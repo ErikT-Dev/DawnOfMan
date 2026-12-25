@@ -5,6 +5,7 @@ import { hasMatch } from "./hasMatch";
 import { GameIcon } from "./icons/GameIcon";
 import { historyPageOf } from "./historyPageOf";
 import { isHistoryPage } from "./isHistoryPage";
+import { MaintenanceMessage } from "./MaintenanceMessage";
 import { OpenSitePage } from "./OpenSitePage";
 import { ReloadRequest } from "./ReloadRequest";
 import { SiteNotice } from "./SiteNotice";
@@ -14,6 +15,7 @@ import type { SiteStoreState } from "./SiteStoreState";
 import { siteNoticeText } from "./siteNoticeText";
 import type { SiteStore } from "./SiteStore";
 import styles from "./SiteScreens.module.css";
+import { trySiteAgain } from "./trySiteAgain";
 import { useAddressHash } from "./useAddressHash";
 import { useOpenGameStore } from "./useOpenGameStore";
 import { useSiteStoreState } from "./useSiteStoreState";
@@ -25,9 +27,10 @@ type Props = {
   readonly onReload: () => void;
 };
 
-function siteClass({ view, roomPause }: SiteStoreState, page: SitePage | null): string {
+function siteClass(state: SiteStoreState, page: SitePage | null): string {
+  const { view, roomPause, isUnderMaintenance } = state;
   const isLobbyShown = page === null && roomPause === null && (view?.room ?? null) === null;
-  return isLobbyShown
+  return isLobbyShown || isUnderMaintenance
     ? `${styles["site"] ?? ""} ${styles["fullHeight"] ?? ""}`
     : (styles["site"] ?? "");
 }
@@ -37,6 +40,19 @@ function pageClass(page: SitePage | null): string {
     return styles["besideScreen"] ?? "";
   }
   return `${styles["account"] ?? ""} ${isHistoryPage(page) ? (styles["history"] ?? "") : ""}`;
+}
+
+function messageInPlaceOfSite(
+  store: SiteStore,
+  { failure, isUnderMaintenance }: SiteStoreState,
+  onReload: () => void,
+): ReactElement | null {
+  if (failure === "outdated") {
+    return <ReloadRequest onReload={onReload} />;
+  }
+  return isUnderMaintenance ? (
+    <MaintenanceMessage onTryAgain={async () => trySiteAgain(store)} />
+  ) : null;
 }
 
 export function SiteScreens({ store, gameParts, humanCheck, onReload }: Props): ReactElement {
@@ -62,9 +78,7 @@ export function SiteScreens({ store, gameParts, humanCheck, onReload }: Props): 
         <GameIcon name="Settlement" label={null} tone="current" />
         Dawn of Man
       </h1>
-      {state.failure === "outdated" ? (
-        <ReloadRequest onReload={onReload} />
-      ) : (
+      {messageInPlaceOfSite(store, state, onReload) ?? (
         <>
           <SiteNotice text={notice} onDismiss={isInMatch ? store.dismissNotice : null} />
           <div className={styles["screen"]} inert={page !== null}>

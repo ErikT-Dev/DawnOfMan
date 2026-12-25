@@ -5,6 +5,7 @@ import type { HistoryPlace } from "../shared/HistoryPlace";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { SiteIntent } from "../shared/SiteIntent";
 import { accountIdFor } from "../shared/testing/accountIdFor";
+import { MAINTENANCE_TEXTS } from "./MAINTENANCE_TEXTS";
 import { REASON_TEXTS } from "./REASON_TEXTS";
 import type { SiteAnswer } from "./SiteAnswer";
 import { FakeSite } from "./testing/FakeSite";
@@ -158,13 +159,13 @@ describe("match histories and records", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("say that the site is closed for maintenance", async () => {
+  it("give way to the maintenance message while the site is closed", async () => {
     openSiteAt(
       BOBS_HISTORY,
       siteAnswering(() => FakeSite.rejected("maintenance")),
     );
-    expect((await screen.findByRole("alert")).textContent).toBe(REASON_TEXTS.maintenance);
-    expect(screen.getByRole("button", { name: "Try again" })).toBeDefined();
+    expect(await screen.findByRole("heading", { name: MAINTENANCE_TEXTS.heading })).toBeDefined();
+    expect(screen.getAllByRole("button", { name: "Try again" })).toHaveLength(1);
   });
 
   it("open for a visitor who has no account, who still gets a username suggested", async () => {
