@@ -1,5 +1,7 @@
 import * as v from "valibot";
+import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
 import { HEX_COLOR_ENTRY } from "./HEX_COLOR_ENTRY";
+import { HISTORY_PLACE_SCHEMA } from "./HISTORY_PLACE_SCHEMA";
 import { HUMAN_CHECK_ENTRY } from "./HUMAN_CHECK_ENTRY";
 import { ROOM_SIZES } from "./ROOM_SIZES";
 import { SESSION_TOKEN_ENTRY } from "./SESSION_TOKEN_ENTRY";
@@ -96,6 +98,17 @@ export const SITE_INTENT_SCHEMA: v.GenericSchema<unknown, SiteIntent> = v.varian
     answer: v.picklist(["yes", "no"]),
   }),
   v.object({ ...ENVELOPE_ENTRIES, type: v.literal("leave_match"), code: v.string() }),
+  v.object({
+    protocolVersion: v.number(),
+    type: v.literal("open_history"),
+    player: ACCOUNT_ID_SCHEMA,
+    after: v.nullable(HISTORY_PLACE_SCHEMA),
+  }),
+  v.object({
+    protocolVersion: v.number(),
+    type: v.literal("open_record"),
+    recordId: v.string(),
+  }),
   v.object({ ...ENVELOPE_ENTRIES, type: v.literal("log_out") }),
   v.object({
     ...ENVELOPE_ENTRIES,

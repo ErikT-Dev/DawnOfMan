@@ -1,4 +1,5 @@
 import type { SavedGameView } from "../src/shared/SavedGameView";
+import { accountIdFor } from "../src/shared/testing/accountIdFor";
 
 const WIDEST_NAMES = ["A", "B", "C", "D"].map((last) => `${"W".repeat(19)}${last}`);
 const LONG_NAMES = ["Swift River Hunter 1", "Nimble Moss Runner 2", "Kind Meadow Elder 34"];
@@ -18,6 +19,7 @@ function savedGame(
     ...game,
     closedAt: new Date(2026, 10, 28, 22, 45).getTime(),
     players: ICONS.slice(0, names.length).map((icon, place) => ({
+      account: accountIdFor(names[place] ?? ""),
       username: names[place] ?? "",
       icon,
       hasLeft: place > names.length - 1 - left,

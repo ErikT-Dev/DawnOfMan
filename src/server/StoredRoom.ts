@@ -15,4 +15,5 @@ export type StoredRoom = {
   readonly askedAt: number | null;
   readonly endedAt: number | null;
   readonly closedAt: number | null;
+  readonly recordId: string | null;
 };

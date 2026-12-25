@@ -2,6 +2,7 @@ import { act, fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { SavedGameView } from "../shared/SavedGameView";
 import type { SiteIntent } from "../shared/SiteIntent";
+import { accountIdFor } from "../shared/testing/accountIdFor";
 import type { SiteAnswer } from "./SiteAnswer";
 import { FakeSite } from "./testing/FakeSite";
 import { listedPlayers } from "./testing/listedPlayers";
@@ -16,7 +17,11 @@ type RoomOfNames = NonNullable<Parameters<typeof siteViewOf>[1]>;
 const ICON = siteViewOf("Ann", null).icon;
 const CONTINUING: RoomOfNames = {
   size: 3,
-  matchPlayers: ["Ann", "Bob", "Cid", "Dan"].map((username) => ({ username, icon: ICON })),
+  matchPlayers: ["Ann", "Bob", "Cid", "Dan"].map((username) => ({
+    account: accountIdFor(username),
+    username,
+    icon: ICON,
+  })),
 };
 
 async function openLobby(

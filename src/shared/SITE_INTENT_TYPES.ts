@@ -19,6 +19,8 @@ export const SITE_INTENT_TYPES = [
   "call_close_vote",
   "answer_close_vote",
   "leave_match",
+  "open_history",
+  "open_record",
   "log_out",
   "delete_account",
 ] as const;

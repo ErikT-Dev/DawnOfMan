@@ -5,6 +5,7 @@ import { checkAccountScreen } from "./checkAccountScreen";
 import { createRoom } from "./createRoom";
 import { hasVerticalScrolling } from "./hasVerticalScrolling";
 import { joinRoom } from "./joinRoom";
+import { accountIdFor } from "../src/shared/testing/accountIdFor";
 import { messagesIn } from "./messagesIn";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
@@ -22,6 +23,7 @@ function manyMessages(username: string): ReadonlyArray<ChatMessageView> {
   return Array.from({ length: MESSAGE_COUNT }, (unused, index) => ({
     id: index + 1,
     from: 1 + (index % 2),
+    account: accountIdFor(username),
     username,
     text: `Message ${String(index + 1)}`,
     sentAt: MIDNIGHT + index * 60_000,

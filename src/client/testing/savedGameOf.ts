@@ -1,4 +1,5 @@
 import type { SavedGameView } from "../../shared/SavedGameView";
+import { accountIdFor } from "../../shared/testing/accountIdFor";
 import { siteViewOf } from "./siteViewOf";
 
 type GameOfNames = Partial<Omit<SavedGameView, "players">> & {
@@ -20,6 +21,7 @@ export function savedGameOf({
     closedAt: new Date(2026, 11, 22, 21, 40).getTime(),
     ...game,
     players: players.map((username) => ({
+      account: accountIdFor(username),
       username,
       icon: siteViewOf(username, null).icon,
       hasLeft: left.includes(username),

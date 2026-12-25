@@ -11,6 +11,7 @@ import type { RoomSql } from "./RoomSql";
 import { roomConnectionRequest } from "./roomConnectionRequest";
 import { SESSION_TOKEN_SCHEMA } from "./SESSION_TOKEN_SCHEMA";
 import { takeChatRequest } from "./takeChatRequest";
+import { accountIdOf } from "./testing/accountIdOf";
 import { roomIdOf } from "./testing/roomIdOf";
 import { roomOfReply } from "./testing/roomOfReply";
 import { sendAs } from "./testing/sendAs";
@@ -199,9 +200,10 @@ describe("a chat message", () => {
 });
 
 describe("the chat a player reads on connecting", () => {
-  it("starts when they joined last, leaves out who they muted, and names no account", async () => {
+  it("starts when they joined last and leaves out who they muted", async () => {
     const { id, code, tokens, tabs } = await chatRoom("Reads1", "Reads2");
     const [, second = ""] = tokens;
+    const account = await accountIdOf("Reads1");
     await answerTo(tabs[0], { type: "send_chat", text: "before" });
     await sendAs(second, "leave_room", { code });
     await sendAs(second, "join_room", { code });
@@ -211,7 +213,7 @@ describe("the chat a player reads on connecting", () => {
     const again = await openRoomTab(code, second);
     await expect.poll(() => messagesOf(again, "chat_history").length).toBe(1);
     expect(messagesOf(again, "chat_history")).toMatchObject([
-      { messages: [{ from: 1, username: "Reads1", text: "after" }], muted: [] },
+      { messages: [{ from: 1, account, username: "Reads1", text: "after" }], muted: [] },
     ]);
     expect(await answerTo(again, { type: "mute", player: 1 })).toMatchObject({ type: "accepted" });
     const muting = await openRoomTab(code, second);
@@ -222,10 +224,6 @@ describe("the chat a player reads on connecting", () => {
       messages: [{ text: "after" }],
       muted: [],
     });
-
-    const { results } = await env.DB.prepare("SELECT id FROM accounts").all();
-    const shown = JSON.stringify([tabs[0].received, again.received, muting.received]);
-    expect(results.filter((row) => shown.includes(String(row["id"])))).toEqual([]);
   });
 });
 

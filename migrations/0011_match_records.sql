@@ -10,3 +10,5 @@ CREATE TABLE match_histories (
   record_id TEXT NOT NULL,
   PRIMARY KEY (account_id, ended_at, record_id)
 ) WITHOUT ROWID;
+
+ALTER TABLE rooms ADD COLUMN record_id TEXT;

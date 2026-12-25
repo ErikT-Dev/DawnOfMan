@@ -1,8 +1,10 @@
 import * as v from "valibot";
+import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
 import type { MessageRejection } from "./MessageRejection";
 import { parseTypedMessage } from "./parseTypedMessage";
 import { PLAYER_ICON_SCHEMA } from "./PLAYER_ICON_SCHEMA";
 import { PLAYER_STATUSES } from "./PLAYER_STATUSES";
+import { PUBLIC_ROOM_PLAYER_SCHEMA } from "./PUBLIC_ROOM_PLAYER_SCHEMA";
 import type { Result } from "./Result";
 import { ROOM_SIZES } from "./ROOM_SIZES";
 import { SAVED_GAMES_SCHEMA } from "./SAVED_GAMES_SCHEMA";
@@ -14,6 +16,7 @@ const SITE_LIST_MESSAGE_SCHEMA: v.GenericSchema<unknown, SiteListMessage> = v.va
     protocolVersion: v.number(),
     players: v.array(
       v.object({
+        account: ACCOUNT_ID_SCHEMA,
         username: v.string(),
         icon: PLAYER_ICON_SCHEMA,
         status: v.picklist(PLAYER_STATUSES),
@@ -27,7 +30,7 @@ const SITE_LIST_MESSAGE_SCHEMA: v.GenericSchema<unknown, SiteListMessage> = v.va
       v.object({
         code: v.string(),
         size: v.picklist(ROOM_SIZES),
-        players: v.array(v.object({ username: v.string(), icon: PLAYER_ICON_SCHEMA })),
+        players: v.array(PUBLIC_ROOM_PLAYER_SCHEMA),
       }),
     ),
   }),

@@ -1,5 +1,6 @@
 import * as v from "valibot";
 import type { PublicRoomView } from "../shared/PublicRoomView";
+import { publicPlayerOf } from "./publicPlayerOf";
 import { ROOM_COLUMNS } from "./ROOM_COLUMNS";
 import { ROOM_ROW_SCHEMA } from "./ROOM_ROW_SCHEMA";
 
@@ -16,6 +17,6 @@ export async function findPublicRooms(db: D1Database): Promise<ReadonlyArray<Pub
   return v.parse(PUBLIC_ROOMS_SCHEMA, results).map(({ code, size, players }) => ({
     code,
     size,
-    players: players.map(({ username, icon }) => ({ username, icon })),
+    players: players.map(publicPlayerOf),
   }));
 }

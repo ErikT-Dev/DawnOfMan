@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
+import { accountIdFor } from "../shared/testing/accountIdFor";
 import { SiteStore } from "./SiteStore";
 import { ANN_TOKEN, FakeSite, NEW_TOKEN } from "./testing/FakeSite";
 import { siteViewOf } from "./testing/siteViewOf";
@@ -168,7 +169,9 @@ describe("SiteStore", () => {
     await store.refresh();
     expect(site.followedAs).toEqual([ANN_TOKEN]);
     const { icon } = siteViewOf("Bob", null);
-    const players = [{ username: "Bob", icon, status: "in_a_match" }] as const;
+    const players = [
+      { account: accountIdFor("Bob"), username: "Bob", icon, status: "in_a_match" },
+    ] as const;
     site.sendPlayersOnline(players);
     expect(store.getState().playersOnline).toEqual(players);
   });
@@ -184,7 +187,15 @@ describe("SiteStore", () => {
         round: 7,
         victoryPoints: 12,
         closedAt: 1_000,
-        players: [{ username: "Bob", icon: view.icon, hasLeft: false, isWaiting: true }],
+        players: [
+          {
+            account: accountIdFor("Bob"),
+            username: "Bob",
+            icon: view.icon,
+            hasLeft: false,
+            isWaiting: true,
+          },
+        ],
       },
     ];
     site.sendSavedGames(savedGames);

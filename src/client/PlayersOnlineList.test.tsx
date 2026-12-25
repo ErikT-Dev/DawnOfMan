@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { PlayerIcon } from "../shared/PlayerIcon";
+import { accountIdFor } from "../shared/testing/accountIdFor";
 import { PlayersOnlineList } from "./PlayersOnlineList";
 
 const ICON: PlayerIcon = { picture: "owl", color: "#ffffff", background: "#1a1a1a" };
@@ -10,8 +11,8 @@ describe("the players online", () => {
     render(
       <PlayersOnlineList
         players={[
-          { username: "Ann", icon: ICON, status: "online" },
-          { username: "Bob", icon: ICON, status: "in_a_match" },
+          { account: accountIdFor("Ann"), username: "Ann", icon: ICON, status: "online" },
+          { account: accountIdFor("Bob"), username: "Bob", icon: ICON, status: "in_a_match" },
         ]}
       />,
     );

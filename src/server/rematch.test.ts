@@ -83,7 +83,7 @@ async function answerTo(
 
 async function rowOf(id: string): Promise<Record<string, unknown> | null> {
   return env.DB.prepare(
-    `SELECT state, size, accepted, ended_at AS endedAt, match_players = players AS isMatchPlayersKept,
+    `SELECT state, size, accepted, ended_at AS endedAt, record_id AS recordId, match_players = players AS isMatchPlayersKept,
 (SELECT count(*) FROM unfinished_matches WHERE room_id = rooms.id) AS unfinished,
 (SELECT count(*) FROM replays WHERE room_id = rooms.id) AS replays FROM rooms WHERE id = ?`,
   )
@@ -115,6 +115,7 @@ describe("a rematch that everyone accepts", () => {
       size: 2,
       accepted: "[]",
       endedAt: null,
+      recordId: null,
       isMatchPlayersKept: 1,
       unfinished: 2,
       replays: 1,

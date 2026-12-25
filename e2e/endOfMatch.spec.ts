@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import type { RoomPlayerView } from "../src/shared/RoomPlayerView";
+import { accountIdFor } from "../src/shared/testing/accountIdFor";
 import { checkAccountScreen } from "./checkAccountScreen";
 import { endMatchOn } from "./endMatchOn";
 import { playerOn } from "./playerOn";
@@ -14,6 +15,7 @@ const ICON = { picture: "owl", color: "#ffffff", background: "#1a1a1a" } as cons
 function playerNamed(username: string, change: Partial<RoomPlayerView> = {}): RoomPlayerView {
   return {
     chatId: null,
+    account: accountIdFor(username),
     username,
     icon: ICON,
     isYou: false,

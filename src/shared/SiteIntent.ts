@@ -14,6 +14,8 @@ import type { LeaveRoomIntent } from "./LeaveRoomIntent";
 import type { LogInIntent } from "./LogInIntent";
 import type { LogOutIntent } from "./LogOutIntent";
 import type { MakeGuestIntent } from "./MakeGuestIntent";
+import type { OpenHistoryIntent } from "./OpenHistoryIntent";
+import type { OpenRecordIntent } from "./OpenRecordIntent";
 import type { OpenSiteIntent } from "./OpenSiteIntent";
 import type { RequestResetIntent } from "./RequestResetIntent";
 import type { ResendConfirmationIntent } from "./ResendConfirmationIntent";
@@ -42,5 +44,7 @@ export type SiteIntent =
   | CallCloseVoteIntent
   | AnswerCloseVoteIntent
   | LeaveMatchIntent
+  | OpenHistoryIntent
+  | OpenRecordIntent
   | LogOutIntent
   | DeleteAccountIntent;

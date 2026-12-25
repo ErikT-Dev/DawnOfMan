@@ -6,12 +6,14 @@ import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { SavedGameView } from "../shared/SavedGameView";
 import { SESSION_TOKEN_ENTRY } from "../shared/SESSION_TOKEN_ENTRY";
 import type { SessionToken } from "../shared/SessionToken";
+import { accountIdFor } from "../shared/testing/accountIdFor";
 import { createSiteListsFollower } from "./createSiteListsFollower";
 import { FakeRoomConnections } from "./testing/FakeRoomConnections";
 
 const URL = "wss://dawn.example/api/players-online/connect";
 const TOKEN = v.parse(SESSION_TOKEN_ENTRY, "token-of-ann");
 const ANN: OnlinePlayerView = {
+  account: accountIdFor("Ann"),
   username: "Ann",
   icon: { picture: "owl", color: "#ffffff", background: "#102030" },
   status: "online",
@@ -70,9 +72,9 @@ describe("createSiteListsFollower", () => {
 
   it("passes on the public rooms apart from the players", () => {
     const { site, heard, heardRooms } = follow(null);
-    const { username, icon } = ANN;
+    const { account, username, icon } = ANN;
     const rooms: ReadonlyArray<PublicRoomView> = [
-      { code: "ABCDEF", size: 3, players: [{ username, icon }] },
+      { code: "ABCDEF", size: 3, players: [{ account, username, icon }] },
     ];
     site.open();
     site.deliverText(
@@ -84,13 +86,13 @@ describe("createSiteListsFollower", () => {
 
   it("passes on the player's saved games and ignores one it cannot read", () => {
     const { site, heard, heardGames } = follow(TOKEN);
-    const { username, icon } = ANN;
+    const { account, username, icon } = ANN;
     const game: SavedGameView = {
       code: "ABCDEF",
       round: 7,
       victoryPoints: 12,
       closedAt: 1_000,
-      players: [{ username, icon, hasLeft: false, isWaiting: true }],
+      players: [{ account, username, icon, hasLeft: false, isWaiting: true }],
     };
     const listed = { type: "saved_games", protocolVersion: PROTOCOL_VERSION };
     site.open();

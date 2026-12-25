@@ -1,4 +1,5 @@
 import * as v from "valibot";
+import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
 import { PLAYER_ICON_SCHEMA } from "./PLAYER_ICON_SCHEMA";
 import type { SavedGameView } from "./SavedGameView";
 
@@ -10,6 +11,7 @@ export const SAVED_GAMES_SCHEMA: v.GenericSchema<unknown, ReadonlyArray<SavedGam
     closedAt: v.number(),
     players: v.array(
       v.object({
+        account: v.nullable(ACCOUNT_ID_SCHEMA),
         username: v.string(),
         icon: PLAYER_ICON_SCHEMA,
         hasLeft: v.boolean(),

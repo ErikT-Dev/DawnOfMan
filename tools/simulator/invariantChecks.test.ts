@@ -12,6 +12,7 @@ import { viewMessageFor } from "../../src/server/viewMessageFor.ts";
 import { HEX_KEY_SCHEMA } from "../../src/shared/HEX_KEY_SCHEMA.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
+import { sampleChatMessage } from "../../src/shared/testing/sampleChatMessage.ts";
 import { createMemoryRoomStorage } from "./createMemoryRoomStorage.ts";
 import { findLeaks } from "./findLeaks.ts";
 import { findSaveProblems } from "./findSaveProblems.ts";
@@ -186,7 +187,7 @@ describe("the simulator's invariant checks", () => {
     const chatHistory = { type: "chat_history", protocolVersion: 1, messages: [] } as const;
     const deckStart = room.state.decks.find((deck) => deck.length > 2)?.slice(0, 3) ?? [];
     expect(findLeaks({ ...chatHistory, muted: deckStart }, hidden)).toEqual([]);
-    const sender = { id: 1, from: 1, username: "Bob", text: "token-of-seat-2", sentAt: 0 };
+    const sender = sampleChatMessage("token-of-seat-2");
     expect(findLeaks({ ...chatHistory, messages: [sender], muted: [] }, hidden)).toHaveLength(1);
   });
 

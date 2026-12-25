@@ -36,6 +36,8 @@ export const REASON_CODES = [
   "vote_limit",
   "not_a_player",
   "not_saved",
+  "player_not_found",
+  "record_not_found",
   "not_in_room",
   "message_empty",
   "message_too_long",

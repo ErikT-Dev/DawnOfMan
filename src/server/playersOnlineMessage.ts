@@ -9,7 +9,9 @@ function byUsername(one: OnlinePlayerView, other: OnlinePlayerView): number {
 
 export function playersOnlineMessage(tabs: ReadonlyArray<OpenTab>): PlayersOnlineMessage {
   const players = new Map(
-    tabs.flatMap(({ player }) => (player === null ? [] : [[player.account, player.shown]])),
+    tabs.flatMap(({ player }) =>
+      player === null ? [] : [[player.account, { account: player.account, ...player.shown }]],
+    ),
   );
   return {
     type: "players_online",

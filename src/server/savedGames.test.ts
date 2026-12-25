@@ -107,8 +107,18 @@ describe("the saved games of a player", () => {
     const marks = { hasLeft: false, isWaiting: false };
     expect(new Set(games[0]?.players)).toEqual(
       new Set([
-        { username: "Listed1", icon: await iconOf("Listed1"), ...marks },
-        { username: "Listed2", icon: await iconOf("Listed2"), ...marks },
+        {
+          account: await accountOf("Listed1"),
+          username: "Listed1",
+          icon: await iconOf("Listed1"),
+          ...marks,
+        },
+        {
+          account: await accountOf("Listed2"),
+          username: "Listed2",
+          icon: await iconOf("Listed2"),
+          ...marks,
+        },
       ]),
     );
     expect(Object.keys(games[0] ?? {}).sort()).toEqual([
@@ -118,7 +128,6 @@ describe("the saved games of a player", () => {
       "round",
       "victoryPoints",
     ]);
-    expect(JSON.stringify(games)).not.toContain(await accountOf("Listed1"));
     expect(JSON.stringify(games)).not.toContain(id);
   });
 

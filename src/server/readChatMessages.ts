@@ -11,7 +11,7 @@ export function readChatMessages(
   ...values: ReadonlyArray<string | number>
 ): ReadonlyArray<ChatMessageView> {
   const rows = sql.exec(
-    `SELECT message.id, sender.id AS "from", sender.username, message.text,
+    `SELECT message.id, sender.id AS "from", sender.account, sender.username, message.text,
 message.sent_at AS sentAt FROM chat_messages AS message
 JOIN chat_players AS sender ON sender.account = message.account
 WHERE ${condition} ORDER BY message.id`,

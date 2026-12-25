@@ -6,6 +6,7 @@ import type { RoomView } from "../shared/RoomView";
 import type { SessionToken } from "../shared/SessionToken";
 import type { SiteIntent } from "../shared/SiteIntent";
 import type { SiteView } from "../shared/SiteView";
+import { isReplyWithoutLogin } from "./isReplyWithoutLogin";
 import { MatchBeingClosed } from "./MatchBeingClosed";
 import type { NewRoom } from "./NewRoom";
 import { openingSiteState } from "./openingSiteState";
@@ -233,6 +234,10 @@ export class SiteStore {
       return;
     }
     const reply = answer.value;
+    if (isReplyWithoutLogin(reply)) {
+      this.update({ failure: null });
+      return;
+    }
     switch (reply.type) {
       case "guest_made":
       case "logged_in":
@@ -247,10 +252,6 @@ export class SiteStore {
         return;
       case "logged_out":
         this.forgetLogin();
-        this.update({ failure: null });
-        return;
-      case "email_confirmed":
-      case "reset_requested":
         this.update({ failure: null });
         return;
       case "rejected":

@@ -28,6 +28,8 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   link_expired: "That link has expired or was already used.",
   password_wrong: "That is not the password of this account.",
   room_not_found: "No room has that code.",
+  player_not_found: "That player does not exist any more.",
+  record_not_found: "There is no match record at that address.",
   room_full: "That room is full.",
   room_not_waiting: "That room is not waiting for players.",
   rejoin_wait:
