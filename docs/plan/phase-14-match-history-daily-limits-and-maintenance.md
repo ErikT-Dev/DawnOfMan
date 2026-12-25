@@ -106,6 +106,9 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   of players online. Shows up in the lobby and the account settings.
 - Q150.28: the browser tests' own servers allow more than 2,000 actions a day, by a setting the live site does not have, as Q150.18
   does for matches: the test of the rematch plays two whole matches. Option: a shorter second match. Shows up nowhere.
+- Q150.29 (spec UI2.1): after a match a button "Match record" on the end-of-match card opens the record in a window. When the game refuses an
+  action, for any reason, the stats panel now scrolls to the message, which was out of sight below the board. Option: scroll only at
+  the limit of 2,000 actions. Shows up on the game screen, after a match and in a waiting room held back by the site's 50 matches.
 - Protected (WF-04), `harness/required.yaml`: 5 new scenarios of this phase for Q150.5 and Q150.11. Nothing leaves the list.
 - Protected (WF-04), `tools/harness/createHarnessSetup.ts`: one line names the server test that measures
   `d1-rows-written-per-match-end`, so the harness report no longer lists it as unmeasured. No check is weaker.
@@ -389,6 +392,19 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
   player who was refused or removed, in the waiting room for a room held back ("Daily game limit reached, try again after
   00:00 UTC", the exact words of RM7.4), after a match, in the chat, and on the game screen at 2,000 actions, where the
   player can still end the turn. Say what is new against the design in `screens.md` UI2.1 (FE-01).
+  - Built (2026-12-25); not ticked, because the full check is over its 5 minutes. Three runs took 5.21, 5.42 and 5.04; everything in
+    them passed except the time. In the same hour the harness alone took 142 s on the code before this item and 138 s with it (82 s when it was
+    made faster), so the computer is slower, not this item. The full check was not timed on the earlier code. Next: a green full check, then tick this item.
+  - `EndedMatchRecord.tsx` (loaded when first opened, FE-09) shows the record in `MatchRecordWindow.tsx`. The
+    waiting room shows `isHeldBack`, and `rejectionText.ts` has the text for the 2,000 actions during a match. The texts in the lobby, after
+    a match and in the chat were there already; tests now cover those after a match and in the chat. New browser tests: `dailyLimits.spec.ts`, and one in
+    `endOfMatch.spec.ts`; `matchHistories.spec.ts` opens the real record from the card.
+  - Before it, the failing `rematch.spec.ts` (Q150.28): its two matches take about 2,150 actions a player, and the server counts them exactly
+    right. The test servers now have `ACTIONS_PER_DAY`; the live site keeps 2,000.
+  - Differs: the panel scrolls to the reason for every refused action, not only for the limit (Q150.29). A key pressed on a page that is open over
+    the match no longer reaches the window below it (`useDialogFocus.ts`): Tab did not work there.
+  - For later items: **4.3** A page over the match makes the game `inert`; the open window then ignores the keyboard. **Finisher** the
+    screenshots of `dailyLimits.spec.ts`, `endOfMatch.spec.ts` and `matchHistories.spec.ts` are not committed.
 - [ ] **4.3 Maintenance on the screens** (large). RM9.2, RM9.3, UI3.1. The maintenance message in place of every page, the rules
   page and the privacy notice included, with "Try again"; the rules page is made by `tools/rulebook/`, and its published
   copy must stay the same (`npm run harness:check`). The page `/maintenance/` as `test-room/` (`vite.config.ts`,
