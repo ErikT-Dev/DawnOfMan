@@ -1,7 +1,7 @@
 import type { ChatRequest } from "../shared/ChatRequest";
 import type { ServerMessage } from "../shared/ServerMessage";
 import { acceptedMessage } from "./acceptedMessage";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { chatHistoryFor } from "./chatHistoryFor";
 import { chatPlayersIn } from "./chatPlayersIn";
 import { CREATE_CHAT_TABLES } from "./CREATE_CHAT_TABLES";

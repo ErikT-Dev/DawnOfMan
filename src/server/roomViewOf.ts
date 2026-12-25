@@ -1,5 +1,5 @@
 import type { RoomView } from "../shared/RoomView";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { closeVoteViewOf } from "./closeVoteViewOf";
 import { isContinuing } from "./isContinuing";
 import type { OpenRoom } from "./OpenRoom";

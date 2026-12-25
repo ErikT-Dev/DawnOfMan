@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { attachmentOf } from "./attachmentOf";
 import { isOpen } from "./isOpen";
 

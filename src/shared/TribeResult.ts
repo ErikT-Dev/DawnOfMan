@@ -1,5 +1,5 @@
-import type { Seat } from "../shared/Seat";
-import type { SettlementLevel } from "../shared/SettlementLevel";
+import type { Seat } from "./Seat";
+import type { SettlementLevel } from "./SettlementLevel";
 import type { EndPoints } from "./EndPoints";
 
 export type TribeResult = {

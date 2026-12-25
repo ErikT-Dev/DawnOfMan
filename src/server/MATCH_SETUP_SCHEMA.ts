@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
+import { ACCOUNT_ID_SCHEMA } from "../shared/ACCOUNT_ID_SCHEMA";
 import type { MatchSetup } from "./MatchSetup";
 import { SEAT_SCHEMA } from "./SEAT_SCHEMA";
 

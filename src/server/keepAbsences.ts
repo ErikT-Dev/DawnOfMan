@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import type { Absence } from "./Absence";
-import type { AccountId } from "./AccountId";
-import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
+import type { AccountId } from "../shared/AccountId";
+import { ACCOUNT_ID_SCHEMA } from "../shared/ACCOUNT_ID_SCHEMA";
 import type { RoomSql } from "./RoomSql";
 
 const ABSENCES_SCHEMA = v.array(v.object({ account: ACCOUNT_ID_SCHEMA, awayAt: v.number() }));

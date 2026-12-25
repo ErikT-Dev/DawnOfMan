@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { findOnlinePlayer } from "./findOnlinePlayer";
 import { isOpen } from "./isOpen";
 import { LatestMessage } from "./LatestMessage";

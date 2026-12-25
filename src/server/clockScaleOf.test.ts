@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { clockScaleOf } from "./clockScaleOf";
 import { startRoomMatch } from "./startRoomMatch";
-import type { AccountId } from "./AccountId";
-import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
+import type { AccountId } from "../shared/AccountId";
+import { ACCOUNT_ID_SCHEMA } from "../shared/ACCOUNT_ID_SCHEMA";
 import * as v from "valibot";
 
 const PLAYERS: ReadonlyArray<AccountId> = ["ann", "bob"].map((id) =>

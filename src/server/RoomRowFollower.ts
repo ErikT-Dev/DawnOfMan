@@ -1,7 +1,7 @@
 import type { RematchMessage } from "../shared/RematchMessage";
 import type { ServerMessage } from "../shared/ServerMessage";
 import { acceptedMessage } from "./acceptedMessage";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { accountsIn } from "./accountsIn";
 import { attachmentOf } from "./attachmentOf";
 import { chatHistoryFor } from "./chatHistoryFor";

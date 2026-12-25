@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { findRoom } from "./findRoom";
 import { finishStart } from "./finishStart";
 import { NOTE_UNFINISHED_MATCH } from "./NOTE_UNFINISHED_MATCH";

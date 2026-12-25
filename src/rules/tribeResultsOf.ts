@@ -4,7 +4,7 @@ import type { GameState } from "./GameState";
 import { hasTribeLeft } from "./hasTribeLeft";
 import { settlementCountsOf } from "./settlementCountsOf";
 import type { Tribe } from "./Tribe";
-import type { TribeResult } from "./TribeResult";
+import type { TribeResult } from "../shared/TribeResult";
 
 type RecordedTribe = Tribe & { readonly completeCards: number };
 

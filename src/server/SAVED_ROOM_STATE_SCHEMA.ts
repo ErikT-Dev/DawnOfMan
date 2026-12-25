@@ -8,7 +8,7 @@ import { HEX_KEY_SCHEMA } from "../shared/HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "../shared/LAND_TYPES";
 import { WAITING_CHOICE_SCHEMA } from "../shared/WAITING_CHOICE_SCHEMA";
 import { TRIBE_SCHEMA } from "./TRIBE_SCHEMA";
-import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
+import { ACCOUNT_ID_SCHEMA } from "../shared/ACCOUNT_ID_SCHEMA";
 import type { SavedRoomState } from "./SavedRoomState";
 import { SEAT_SCHEMA } from "./SEAT_SCHEMA";
 

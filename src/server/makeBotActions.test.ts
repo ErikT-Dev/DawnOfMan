@@ -2,7 +2,7 @@ import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { createMatch } from "../rules/createMatch";
 import { createSeededRng } from "../rules/createSeededRng";
-import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
+import { ACCOUNT_ID_SCHEMA } from "../shared/ACCOUNT_ID_SCHEMA";
 import { createRoomMatch } from "./createRoomMatch";
 import { makeBotActions } from "./makeBotActions";
 import type { RoomMatch } from "./RoomMatch";

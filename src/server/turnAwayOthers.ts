@@ -1,7 +1,7 @@
 import { LEFT_ROOM_CODE } from "../shared/LEFT_ROOM_CODE";
 import { MATCH_CLOSED_CODE } from "../shared/MATCH_CLOSED_CODE";
 import { START_NOT_ACCEPTED_CODE } from "../shared/START_NOT_ACCEPTED_CODE";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { accountsIn } from "./accountsIn";
 import { attachmentOf } from "./attachmentOf";
 import { isOpen } from "./isOpen";

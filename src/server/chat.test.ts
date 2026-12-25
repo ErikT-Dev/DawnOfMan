@@ -4,7 +4,7 @@ import * as v from "valibot";
 import { describe, expect, it, vi } from "vitest";
 import { CLIENT_ACTION_ID_SCHEMA } from "../shared/CLIENT_ACTION_ID_SCHEMA";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
-import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
+import { ACCOUNT_ID_SCHEMA } from "../shared/ACCOUNT_ID_SCHEMA";
 import { noteChatPlayers } from "./noteChatPlayers";
 import type { RoomPlace } from "./RoomPlace";
 import type { RoomSql } from "./RoomSql";

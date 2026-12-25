@@ -1,6 +1,6 @@
 import * as v from "valibot";
-import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
-import type { AccountId } from "./AccountId";
+import { ACCOUNT_ID_SCHEMA } from "../shared/ACCOUNT_ID_SCHEMA";
+import type { AccountId } from "../shared/AccountId";
 import type { ClosedMatch } from "./ClosedMatch";
 import { hasTable } from "./hasTable";
 import { noteMatchLeavers } from "./noteMatchLeavers";

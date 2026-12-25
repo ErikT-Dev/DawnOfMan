@@ -1,6 +1,6 @@
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { SiteReply } from "../shared/SiteReply";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { enterSavedGame } from "./enterSavedGame";
 import { findRoom } from "./findRoom";
 import { hasRejoinWait } from "./hasRejoinWait";

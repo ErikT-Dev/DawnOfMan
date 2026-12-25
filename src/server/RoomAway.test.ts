@@ -1,10 +1,10 @@
 import { env } from "cloudflare:workers";
 import * as v from "valibot";
 import { describe, expect, it, vi } from "vitest";
-import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
+import { ACCOUNT_ID_SCHEMA } from "../shared/ACCOUNT_ID_SCHEMA";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { SessionToken } from "../shared/SessionToken";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { roomConnectionRequest } from "./roomConnectionRequest";
 import { SESSION_TOKEN_SCHEMA } from "./SESSION_TOKEN_SCHEMA";
 

@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { isContinuing } from "./isContinuing";
 import type { RoomPlace } from "./RoomPlace";
 import type { StoredRoom } from "./StoredRoom";

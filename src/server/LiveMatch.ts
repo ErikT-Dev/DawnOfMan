@@ -2,7 +2,7 @@ import { sharedViewOf } from "../rules/sharedViewOf";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { SessionToken } from "../shared/SessionToken";
 import type { ServerMessage } from "../shared/ServerMessage";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { attachmentOf } from "./attachmentOf";
 import { awaySeatsOf } from "./awaySeatsOf";
 import { BotPlayers } from "./BotPlayers";

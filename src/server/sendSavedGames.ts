@@ -1,6 +1,6 @@
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { SavedGamesMessage } from "../shared/SavedGamesMessage";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { findSavedGames } from "./findSavedGames";
 import { isOpen } from "./isOpen";
 

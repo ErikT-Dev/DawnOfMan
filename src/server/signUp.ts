@@ -2,7 +2,7 @@ import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { SignUpIntent } from "../shared/SignUpIntent";
 import type { SiteReply } from "../shared/SiteReply";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { emailKeyOf } from "./emailKeyOf";
 import { endOfUtcDay } from "./endOfUtcDay";
 import { findAccount } from "./findAccount";

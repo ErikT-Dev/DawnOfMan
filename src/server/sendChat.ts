@@ -5,7 +5,7 @@ import type { ChatRefusal } from "../shared/ChatRefusal";
 import type { ChatRefusedMessage } from "../shared/ChatRefusedMessage";
 import type { ChatSentMessage } from "../shared/ChatSentMessage";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { attachmentOf } from "./attachmentOf";
 import { cleanChatText } from "./cleanChatText";
 import { findChatTextRefusal } from "./findChatTextRefusal";

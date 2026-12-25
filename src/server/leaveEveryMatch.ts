@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
+import { ACCOUNT_ID_SCHEMA } from "../shared/ACCOUNT_ID_SCHEMA";
 import type { AccountSet } from "./AccountSet";
 
 const MATCHES_PER_RUN = 100;

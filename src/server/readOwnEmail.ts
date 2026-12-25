@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import type { OwnEmail } from "../shared/OwnEmail";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 
 const FIND_EMAIL = `SELECT email AS address, email_confirmed AS isConfirmed, pending_email AS pending
 FROM accounts WHERE id = ?1`;

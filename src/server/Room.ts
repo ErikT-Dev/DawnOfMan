@@ -5,7 +5,7 @@ import type { ReasonCode } from "../shared/ReasonCode";
 import type { RematchMessage } from "../shared/RematchMessage";
 import type { SessionToken } from "../shared/SessionToken";
 import { acceptConnection } from "./acceptConnection";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { attachmentOf } from "./attachmentOf";
 import { closeAfterTooManyRejections } from "./closeAfterTooManyRejections";
 import type { CloseVoteIntent } from "./CloseVoteIntent";

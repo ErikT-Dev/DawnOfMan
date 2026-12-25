@@ -1,5 +1,5 @@
 import type { SessionToken } from "../shared/SessionToken";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { ROOM_CONNECTION_HEADERS } from "./ROOM_CONNECTION_HEADERS";
 
 export function roomConnectionRequest(account: AccountId, token: SessionToken): Request {

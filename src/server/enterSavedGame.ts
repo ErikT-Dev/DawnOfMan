@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { COUNT_STILL_PLAYING } from "./COUNT_STILL_PLAYING";
 import { IS_BOT_PLACE } from "./IS_BOT_PLACE";
 import { IS_FREE_TO_JOIN } from "./IS_FREE_TO_JOIN";

@@ -1,6 +1,6 @@
 import type { RoomSize } from "../shared/RoomSize";
 import type { SiteReply } from "../shared/SiteReply";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { findRoom } from "./findRoom";
 import { finishStart } from "./finishStart";
 import { IS_FREE_TO_JOIN } from "./IS_FREE_TO_JOIN";

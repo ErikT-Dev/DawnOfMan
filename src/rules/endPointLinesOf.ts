@@ -1,4 +1,4 @@
-import type { EndPoints } from "./EndPoints";
+import type { EndPoints } from "../shared/EndPoints";
 import { hasBothDomestications } from "./hasBothDomestications";
 import type { ScoredTribe } from "./ScoredTribe";
 import { settlementCountsOf } from "./settlementCountsOf";

@@ -1,5 +1,5 @@
 import type { CloseVoteView } from "../shared/CloseVoteView";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import type { CloseVote } from "./CloseVote";
 import type { StoredRoom } from "./StoredRoom";
 

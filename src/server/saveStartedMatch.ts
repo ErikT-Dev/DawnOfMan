@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { forgetAbsences } from "./forgetAbsences";
 import { forgetMatch } from "./forgetMatch";
 import type { MatchSetup } from "./MatchSetup";

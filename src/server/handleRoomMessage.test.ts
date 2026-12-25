@@ -6,7 +6,7 @@ import { hexNeighbours } from "../rules/hexNeighbours";
 import { LANDS_NO_UNIT_ENTERS } from "../rules/LANDS_NO_UNIT_ENTERS";
 import type { HexKey } from "../shared/HexKey";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { createRoomMatch } from "./createRoomMatch";
 import { handleRoomMessage } from "./handleRoomMessage";
 import type { RoomMatch } from "./RoomMatch";

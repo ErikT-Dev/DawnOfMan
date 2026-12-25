@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
+import { ACCOUNT_ID_SCHEMA } from "../shared/ACCOUNT_ID_SCHEMA";
 import { BOT_ACCOUNT_PREFIX } from "./BOT_ACCOUNT_PREFIX";
 import { randomPlayerIcon } from "./randomPlayerIcon";
 import type { RoomPlace } from "./RoomPlace";

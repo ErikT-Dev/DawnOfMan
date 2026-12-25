@@ -1,6 +1,6 @@
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { RematchIntent } from "../shared/RematchIntent";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { accountsIn } from "./accountsIn";
 import { askRematch } from "./askRematch";
 import { currentRematchQuestion } from "./currentRematchQuestion";

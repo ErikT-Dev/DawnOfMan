@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 
 export type RematchQuestion = {
   readonly endsAt: number;

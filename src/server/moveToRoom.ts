@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { leaveUnlessPlaying } from "./leaveUnlessPlaying";
 
 const PLAYER_WITH_NEW_PLACE = `SELECT accounts.id FROM accounts

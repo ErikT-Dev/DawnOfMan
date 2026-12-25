@@ -3,7 +3,7 @@ import { sharedViewOf } from "../rules/sharedViewOf";
 import { parseClientMessage } from "../shared/parseClientMessage";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { SessionToken } from "../shared/SessionToken";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { handleActionMessage } from "./handleActionMessage";
 import { rejectedMessage } from "./rejectedMessage";
 import type { RoomMatch } from "./RoomMatch";

@@ -1,5 +1,5 @@
 import { pickAtRandom } from "../../src/rules/pickAtRandom.ts";
-import type { AccountId } from "../../src/server/AccountId.ts";
+import type { AccountId } from "../../src/shared/AccountId.ts";
 import type { CloseVote } from "../../src/server/CloseVote.ts";
 import { connectedOthersOf } from "../../src/server/connectedOthersOf.ts";
 import { playersStillIn } from "../../src/server/playersStillIn.ts";

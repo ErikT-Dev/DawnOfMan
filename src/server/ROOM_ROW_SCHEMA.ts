@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import { ROOM_SIZES } from "../shared/ROOM_SIZES";
-import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
+import { ACCOUNT_ID_SCHEMA } from "../shared/ACCOUNT_ID_SCHEMA";
 import { readStoredJson } from "./readStoredJson";
 import { ROOM_PLACES_SCHEMA } from "./ROOM_PLACES_SCHEMA";
 import type { StoredRoom } from "./StoredRoom";

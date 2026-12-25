@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import { PLAYER_ICON_SCHEMA } from "../shared/PLAYER_ICON_SCHEMA";
 import { PLAYER_STATUSES } from "../shared/PLAYER_STATUSES";
-import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
+import { ACCOUNT_ID_SCHEMA } from "../shared/ACCOUNT_ID_SCHEMA";
 import type { OpenTab } from "./OpenTab";
 import { SESSION_TOKEN_SCHEMA } from "./SESSION_TOKEN_SCHEMA";
 

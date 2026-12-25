@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { COUNT_UNFINISHED_MATCHES } from "./COUNT_UNFINISHED_MATCHES";
 import { MOST_UNFINISHED_MATCHES } from "./MOST_UNFINISHED_MATCHES";
 

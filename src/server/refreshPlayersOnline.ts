@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { playersOnlineStub } from "./playersOnlineStub";
 
 export async function refreshPlayersOnline(

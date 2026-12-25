@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createMatch } from "../../src/rules/createMatch.ts";
 import { createStateFromGiven } from "../../src/rules/createStateFromGiven.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
-import { ACCOUNT_ID_SCHEMA } from "../../src/server/ACCOUNT_ID_SCHEMA.ts";
+import { ACCOUNT_ID_SCHEMA } from "../../src/shared/ACCOUNT_ID_SCHEMA.ts";
 import { createRoomMatch } from "../../src/server/createRoomMatch.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import { saveNewMatch } from "../../src/server/saveNewMatch.ts";

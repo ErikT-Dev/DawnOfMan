@@ -1,6 +1,6 @@
 import type { RoomSize } from "../shared/RoomSize";
 import type { RoomState } from "../shared/RoomState";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import type { RoomPlace } from "./RoomPlace";
 
 export type StoredRoom = {

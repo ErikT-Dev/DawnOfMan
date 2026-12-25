@@ -3,7 +3,7 @@ import { PLAYER_COUNTS } from "../rules/PLAYER_COUNTS";
 import { REAL_CLOCK_SCALE } from "../rules/REAL_CLOCK_SCALE";
 import type { Seat } from "../shared/Seat";
 import { SEATS } from "../shared/SEATS";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { createRoomMatch } from "./createRoomMatch";
 import type { MatchSetup } from "./MatchSetup";
 import type { RoomMatch } from "./RoomMatch";

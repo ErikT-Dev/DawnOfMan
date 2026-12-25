@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import type { SavedGameView } from "../shared/SavedGameView";
 import { SEATS } from "../shared/SEATS";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { accountsIn } from "./accountsIn";
 import { isBot } from "./isBot";
 import { readStoredJson } from "./readStoredJson";

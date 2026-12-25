@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { isBot } from "./isBot";
 import { makeLeaving } from "./makeLeaving";
 import { playersStillIn } from "./playersStillIn";

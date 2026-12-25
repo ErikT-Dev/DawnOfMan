@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { newAccountId } from "./newAccountId";
 import { releaseEmail } from "./releaseEmail";
 import { reserveEmail } from "./reserveEmail";

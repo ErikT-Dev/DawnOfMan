@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import type { AccountSet } from "./AccountSet";
 import type { ClosedMatch } from "./ClosedMatch";
 import { COUNT_STILL_PLAYING } from "./COUNT_STILL_PLAYING";

@@ -1,7 +1,7 @@
 import { leaveUnlessPlaying } from "./leaveUnlessPlaying";
 import { REJOIN_WAIT_MS } from "./REJOIN_WAIT_MS";
 import { START_QUESTION_LASTS_MS } from "./START_QUESTION_LASTS_MS";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 
 const FORGET_PAST_WAITS = "DELETE FROM rejoin_waits WHERE room_id = ?1 AND removed_at <= ?2";
 

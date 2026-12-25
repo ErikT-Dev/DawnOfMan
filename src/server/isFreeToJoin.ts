@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { IS_FREE_TO_JOIN } from "./IS_FREE_TO_JOIN";
 
 export async function isFreeToJoin(db: D1Database, account: AccountId): Promise<boolean> {

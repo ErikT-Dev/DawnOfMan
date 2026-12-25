@@ -1,7 +1,7 @@
 import { createSeededRng } from "../../src/rules/createSeededRng.ts";
 import * as v from "valibot";
-import { ACCOUNT_ID_SCHEMA } from "../../src/server/ACCOUNT_ID_SCHEMA.ts";
-import type { AccountId } from "../../src/server/AccountId.ts";
+import { ACCOUNT_ID_SCHEMA } from "../../src/shared/ACCOUNT_ID_SCHEMA.ts";
+import type { AccountId } from "../../src/shared/AccountId.ts";
 import { createRoomMatch } from "../../src/server/createRoomMatch.ts";
 import { saveNewMatch } from "../../src/server/saveNewMatch.ts";
 import { startRoomMatch } from "../../src/server/startRoomMatch.ts";

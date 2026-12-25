@@ -1,5 +1,5 @@
-import type { TribeResult } from "../rules/TribeResult";
-import type { AccountId } from "./AccountId";
+import type { TribeResult } from "../shared/TribeResult";
+import type { AccountId } from "../shared/AccountId";
 
 export type MatchRecord = {
   readonly startedAt: number;

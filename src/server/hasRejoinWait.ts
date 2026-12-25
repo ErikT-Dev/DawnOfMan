@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { REJOIN_WAIT_MS } from "./REJOIN_WAIT_MS";
 
 const FIND_REJOIN_WAIT = `SELECT removed_at FROM rejoin_waits
