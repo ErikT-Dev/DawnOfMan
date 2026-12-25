@@ -302,6 +302,7 @@ Written by the finisher and the coordinator.
 | Builder 1.1 | 20 | 224,992 | 29 | done |
 | Builder 1.2 | 28 | 290,977 | 48 | done |
 | Builder 2.1 | 20 | 248,113 | 37 | done |
+| Builder 2.2 | 34 | 253,042 | 51 | done |
 
 ## Report
 
