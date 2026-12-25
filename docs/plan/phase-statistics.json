@@ -141,5 +141,18 @@
     "lastActivity": 1798132878588,
     "weeklyUsageAtStart": 48,
     "weeklyUsageAtEnd": 82
+  },
+  {
+    "phase": "13",
+    "name": "Saved games and leaving",
+    "activeMinutes": 370,
+    "helpers": 20,
+    "tokens": 84650120,
+    "cacheReadTokens": 79259682,
+    "outputTokens": 739410,
+    "tokensByModel": { "opus": 79118974, "sonnet": 5531146 },
+    "lastActivity": 1798192776121,
+    "weeklyUsageAtStart": 65,
+    "weeklyUsageAtEnd": 91
   }
 ]

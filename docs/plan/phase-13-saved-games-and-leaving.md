@@ -521,7 +521,8 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
 
 ### Finish
 
-Weekly usage at start: 65% shown (this week allows twice the usual usage; phase 12's end figure)
+Weekly usage at start: 65% shown (this week allows twice the usual usage; phase 12's end figure). At the end: 78%
+shown, so the 13 points count as 26 in the statistics, doubled as in phases 09, 11 and 12.
 
 Finisher results (2026-12-25):
 - `harness/required.yaml`: the phase's entries carry phase 13; `npm run harness:check`: 697 scenarios, 25
@@ -600,6 +601,8 @@ Groups: fixer A takes R1, R6, R7, R8; fixer B takes R2, R4, R5; fixer C takes R3
 | Phase reviewer | 5 | 245,926 | 34 | done, R1 to R8 |
 | Fixer A (R1, R6, R7, R8) | 12 | 187,605 | 23 | done |
 | Fixer B (R2, R4, R5) | 23 | 215,676 | 30 | done |
+| Releaser | not noted | not noted | not noted | done; branch check green on its rerun |
+| Deployer | 5 | 104,359 | 16 | done; matches not tried live |
 
 ## Report
 
