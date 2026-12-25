@@ -145,7 +145,7 @@ same code an hour later; the hunt for a cause in the change found none.
 
 ### Each phase's actual usage goes beside its expectation (`project`)
 When `npm run phase-statistics` has written a finished phase's row, the coordinator copies the
-phase's weekly usage and new tokens into the **Actual** columns of
+phase's weekly usage, new tokens and active time (in hours) into the **Actual** columns of
 `docs/plan/phase-expected-usage.md`, in the same commit. The expectation is never a budget: no helper reads it, and nothing in a phase is
 cut or hurried to stay under it.
 **Why:** the owner asked to see how accurate the expectations are; an expectation treated as a

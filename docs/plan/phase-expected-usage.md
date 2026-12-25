@@ -17,28 +17,28 @@ the first check and seven review findings, about 7 percentage points of fixes). 
 point was about 0.17 M new tokens. Each expectation is a range: the low end is a phase that
 passes its first check, the high end one that needs a round of fixes like 06.
 
-When a phase is done, the coordinator copies its weekly usage and new tokens from
-`phase-statistics.md` into the **Actual** columns. Phases 01 to 06 were built before any
+When a phase is done, the coordinator copies its weekly usage, new tokens and
+active time (in hours) from `phase-statistics.md` into the **Actual** columns. Phases 01 to 06 were built before any
 expectation was written, so they show only their actual figures: phase 01 was not measured, and
 the weekly usage of 02 and 03 was not noted.
 
-| Phase                                          | Expected weekly usage | Expected new tokens | Expected active time | Actual weekly usage | Actual new tokens |
-| ---------------------------------------------- | --------------------- | ------------------- | -------------------- | ------------------- | ----------------- |
-| 01 Toolchain                                   | –                     | –                   | –                    | not measured        | not measured      |
-| 02 Thin slice                                  | –                     | –                   | –                    | not noted           | 3.2 M             |
-| 03 Map and setup                               | –                     | –                   | –                    | not noted           | 2.6 M             |
-| 04 Turns and the tribe                         | –                     | –                   | –                    | 13 %                | 2.3 M             |
-| 05 Units, foraging and combat                  | –                     | –                   | –                    | 20 %                | 3.4 M             |
-| 06 Discovery and ages                          | –                     | –                   | –                    | 29 %                | 4.8 M             |
-| 07 Settlements, traditions, events and scoring | 30-40 %               | 5.0-7.0 M           | 7-9 h                | 40 %                | 6.8 M             |
-| 08 Game screen and icons                       | 25-35 %               | 4.2-6.0 M           | 6-8 h                |  27 % (2× bonus week) | 5.2 M |
-| 09 3D art                                      | 20-30 %               | 3.4-5.0 M           | 5-7 h                | 14 % (7 % shown in a 2× week, doubled) | 2.5 M |
-| 10 Time limits                                 | 12-18 %               | 2.0-3.0 M           | 3-4 h                | 13 %                | 2.6 M             |
-| 11 Accounts                                    | 15-22 %               | 2.5-3.8 M           | 3-5 h                | 24 % (12 % shown in a 2× week, doubled) | 5.3 M |
-| 12 Rooms and chat                              | 20-28 %               | 3.4-4.8 M           | 4-6 h                | 34 % (17 % shown in a 2× week, doubled) | 7.9 M |
-| 13 Saved games and leaving                     | 12-18 %               | 2.0-3.0 M           | 3-4 h                | 22 % (11 % shown in a 2× week, doubled) | 5.4 M |
-| 14 Match history, daily limits and maintenance | 12-18 %               | 2.0-3.0 M           | 3-4 h                |                     |                   |
-| 15 Readiness                                   | 15-25 %               | 2.5-4.2 M           | 4-6 h                |                     |                   |
+| Phase                                          | Expected weekly usage | Expected new tokens | Expected active time | Actual weekly usage | Actual new tokens | Actual active time |
+| ---------------------------------------------- | --------------------- | ------------------- | -------------------- | ------------------- | ----------------- | --- |
+| 01 Toolchain                                   | –                     | –                   | –                    | not measured        | not measured      | not measured |
+| 02 Thin slice                                  | –                     | –                   | –                    | not noted           | 3.2 M             | 3.2 h |
+| 03 Map and setup                               | –                     | –                   | –                    | not noted           | 2.6 M             | 2.9 h |
+| 04 Turns and the tribe                         | –                     | –                   | –                    | 13 %                | 2.3 M             | 2.9 h |
+| 05 Units, foraging and combat                  | –                     | –                   | –                    | 20 %                | 3.4 M             | 4.1 h |
+| 06 Discovery and ages                          | –                     | –                   | –                    | 29 %                | 4.8 M             | 7.4 h |
+| 07 Settlements, traditions, events and scoring | 30-40 %               | 5.0-7.0 M           | 7-9 h                | 40 %                | 6.8 M             | 12.0 h |
+| 08 Game screen and icons                       | 25-35 %               | 4.2-6.0 M           | 6-8 h                |  27 % (2× bonus week) | 5.2 M | 8.5 h |
+| 09 3D art                                      | 20-30 %               | 3.4-5.0 M           | 5-7 h                | 14 % (7 % shown in a 2× week, doubled) | 2.5 M | 3.7 h |
+| 10 Time limits                                 | 12-18 %               | 2.0-3.0 M           | 3-4 h                | 13 %                | 2.6 M             | 3.7 h |
+| 11 Accounts                                    | 15-22 %               | 2.5-3.8 M           | 3-5 h                | 24 % (12 % shown in a 2× week, doubled) | 5.3 M | 7.2 h |
+| 12 Rooms and chat                              | 20-28 %               | 3.4-4.8 M           | 4-6 h                | 34 % (17 % shown in a 2× week, doubled) | 7.9 M | 10.8 h |
+| 13 Saved games and leaving                     | 12-18 %               | 2.0-3.0 M           | 3-4 h                | 22 % (11 % shown in a 2× week, doubled) | 5.4 M | 6.2 h |
+| 14 Match history, daily limits and maintenance | 12-18 %               | 2.0-3.0 M           | 3-4 h                |                     |                   |  |
+| 15 Readiness                                   | 15-25 %               | 2.5-4.2 M           | 4-6 h                |                     |                   |  |
 
 ## Why each phase is expected to take what it does
 
