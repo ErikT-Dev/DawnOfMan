@@ -315,7 +315,7 @@ Site and match-management steps, taken `as` an account:
 | `change_username` | `username` | AC2.4 |
 | `change_icon` | `icon` | AC2.6 |
 | `delete_account` | `password`, `human_check` | AC1.13, AC1.15 |
-| `create_room` | `public`, `size`, `human_check` | RM1.2 |
+| `create_room` | `public`, `size`, `human_check`, `secret` | RM1.2, RM9.3 |
 | `join_room` | `code` | RM1.6 |
 | `set_room_size` | `code`, `size` | RM1.4 |
 | `leave_room` | `code` | RM1.8 |

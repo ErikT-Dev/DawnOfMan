@@ -5901,6 +5901,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       wins" expects seat 1 to win, but gave no `match`, so the seats were drawn at random (RM1.13) and it failed about half of the time. Its room now
       gives `match: { turn: 1 }`, which seats the players as listed; what it expects is unchanged. No other scenario of a
       running, ended or saved room without a `match` depends on that draw. Option: expect the winner by name only, which checks less. Easy to undo.
+  25. **How the site is closed during maintenance** (builder of 3.2). The pass of 13 comes from `POST /site/maintenance-pass` with the secret
+      and lasts 12 hours, also when maintenance is switched off and on again; option: another time, or a pass per maintenance.
+      `GET /api/site-status` tells any page whether the site is closed to it (`{ isUnderMaintenance }`, false with the pass). A
+      connection to a room is refused with status 503; an open page is closed with code 4009 and a page that connects gets the same, which a
+      browser can read where it cannot read a status. Only `/api/human-check` and `/api/contact-address`, which hold public settings,
+      still answer. In the room of an ended match every chat, mute and rematch message reads the switch, one small
+      query each. Easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM7.2, RM7.3, RM7.4, RM8.7, RM9.2), `history.md` (HI1.3, HI2.1), `harness/HARNESS.md`,
   `harness/scenarios/daily-limits.yaml`, `chat.yaml`, `after-the-match.yaml`, `leaving.yaml`, `harness/required.yaml`; neither rule file is
   part of the published rulebook page. The rest in the Progress items of the phase file.

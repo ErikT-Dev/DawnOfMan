@@ -16,12 +16,12 @@ export async function connectAccount(context: SiteContext, name: string, tab: nu
   if (room === null || account.token === null || account.connection?.tab === tab) {
     return describeSiteReply(reply);
   }
-  const connection = await openRoomConnection(context.server, room.code, account.token, tab);
+  const connection = await openRoomConnection(context.server, room.code, account, tab);
   await connection.waitFor(
     room.state === "waiting" ? isRoomViewIn : (messages) => latestViewIn(messages) !== null,
     `the view of ${name}`,
   );
-  await SITE_TABS.open(context.server, { name, tab }, account.token);
+  await SITE_TABS.open(context.server, { name, tab }, account);
   const before =
     account.connection === null ? account : withoutConnection(account, account.connection);
   keepAccount(context, { ...before, connection, deliveredFrom: connection.messages().length });

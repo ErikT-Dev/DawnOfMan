@@ -131,6 +131,11 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   the server's. The limits are unchanged and harder to meet. Option: count all tests, about 25 seconds longer.
 - Q150.24, harness (WF-05): the scenario "When only one player is left the match ends and that player wins" now gives who sits where, so
   it no longer fails by chance. What it expects is unchanged. Option: expect the winner by name only, which checks less.
+- Q150.25: the pass to use the site during maintenance lasts 12 hours in that browser, also when maintenance is switched off and on
+  again. Option: another time. Shows up on the page `/maintenance/`.
+- Protected (WF-04), the site driver in `tools/harness/` (2 new files and 11 changed): it accepts `secret` on `create_room`, for which it asks
+  the site for the pass and uses the site with it, and reads the maintenance message as a screen. No check is weaker. `HARNESS.md`
+  lists `secret` for `create_room`.
 
 ## Waiting for the owner
 
@@ -327,7 +332,7 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
     `maintenance.yaml` runs now; those that need the refusals or the message still fail, and are not required until the phase ends.
     The step `create_room` does not accept `secret` yet.
     **4.3** The page repeats the request while `openRooms` is above 0; a room that keeps failing keeps it there, so show the number.
-- [ ] **3.2 The site during maintenance** (large). RM9.2, RM9.3, RM9.4, Q150.12, Q150.13. Every site intent and every
+- [x] **3.2 The site during maintenance** (large). RM9.2, RM9.3, RM9.4, Q150.12, Q150.13. Every site intent and every
   connection is refused with `maintenance` before anything else, unless it carries the secret (`hasSiteSecret.ts`) or the
   pass; one database row read per request. The pass: a cookie `HttpOnly`, `Secure`, `SameSite=Strict`, signed with the secret
   and with an end time (never log it, AC-03). `PlayersOnline` tells every open tab, and connections get a close code of their
@@ -335,6 +340,20 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
   rematch check the switch in the database call they already make, and connections made with the pass are marked. A public
   address tells the pages outside the game whether maintenance is on. `/site/` addresses keep working with the secret.
   Scenarios: `maintenance.yaml`, the maintenance message of `screens.yaml`.
+  - Done (2026-12-25). `serveSite.ts` refuses every site intent and every room connection first; `PlayersOnline` reads the switch itself when a
+    page connects, so none slips in while maintenance is switched on, and `switchMaintenance.ts` has it close every open page. The pass:
+    `answerMaintenancePassRequest.ts` and `hasMaintenancePass.ts`. A connection made with it (or the secret) carries
+    `hasMaintenancePass`. `RoomRequests.ts` refuses chat, mutes and rematches in the rooms of ended matches. Every scenario of
+    `maintenance.yaml` and the maintenance message of `screens.yaml` pass.
+  - For later items: **4.1** Pages that send their own intents must pass their answer through `SiteStore.runStep`, or handle `maintenance`
+    themselves. **4.3** `SiteStoreState.isUnderMaintenance` is true once an open page is closed (code 4009) or any answer is `maintenance`; the
+    store then has no view, follows no lists and keeps the login. Nothing shows it yet: put the message there, with "Try again" as
+    `store.refresh()`, which sets it back once the site answers. The other pages ask `GET /api/site-status` (`{ isUnderMaintenance }`, false with
+    the pass). The page `/maintenance/` gets the pass with `POST /site/maintenance-pass` and the secret (204 and the cookie, `MAINTENANCE_PASS_PATH`);
+    the cookie goes with `/api` only, for 12 hours. Pressing "on" again also closes the rooms made with the pass.
+  - Differs: a room connection is refused with status 503 instead of a close code; the page's other connection gets the code, and the next intent the
+    reason. A browser's own WebSocket was seen to get code 4009; the driver's does not notice it in time, so the driver asks
+    `/api/site-status` before it opens a page.
 - [ ] **4.1 Match histories and records on the screens** (large). HI2.1, HI2.2, HI2.3, D12. Pages of the site by address
   (`#player=…`, `#record=…`), beside the account pages (`accountPageOf.ts`, `SiteScreens.tsx`), loaded lazily (FE-09); they
   open over a running match without leaving it, as the account pages do. Every username on the site is a link to its

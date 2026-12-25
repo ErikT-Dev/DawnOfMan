@@ -9,6 +9,7 @@ export async function postAs(
   type: string,
   fields: Readonly<Record<string, unknown>> = {},
 ): Promise<SiteReply> {
-  const { token } = accountNamed(context, name);
-  return postSiteIntent(context.server, type, token === null ? fields : { ...fields, token });
+  const { token, cookie } = accountNamed(context, name);
+  const sent = token === null ? fields : { ...fields, token };
+  return postSiteIntent(context.server, type, sent, cookie);
 }

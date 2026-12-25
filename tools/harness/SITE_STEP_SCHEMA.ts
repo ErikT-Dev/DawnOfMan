@@ -66,6 +66,7 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
     ...HUMAN_CHECK,
     action: v.literal("create_room"),
     public: v.optional(v.boolean(), false),
+    secret: v.optional(v.boolean(), false),
     size: v.picklist(ROOM_SIZES),
   }),
   v.strictObject({ ...AS, action: v.picklist(["join_room", "leave_room", "leave_match", "continue_game"]), code: v.string() }),

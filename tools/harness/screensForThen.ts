@@ -10,6 +10,9 @@ async function screenOf(context: SiteContext, name: string): Promise<string | un
     return lastReply;
   }
   const reply = await postAs(context, name, "open_site");
+  if (reply.type === "rejected" && reply.reason === "maintenance") {
+    return "maintenance";
+  }
   if (reply.type === "visitor_view") {
     return "login";
   }
