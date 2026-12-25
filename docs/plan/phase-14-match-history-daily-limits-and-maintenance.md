@@ -111,6 +111,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   the limit of 2,000 actions. Shows up on the game screen, after a match and in a waiting room held back by the site's 50 matches.
 - Q150.30 (spec RM9.3): the page `/maintenance/` is the one page without the maintenance message; the test room page shows it. Switching on stops
   when 3 steps close no more rooms, and says how many are still open. Option: go on until someone closes the page. Shows up on `/maintenance/`.
+- Q150.31 (spec UI2.1): the list of differences from the design now names the three labels of the time ("Turn ends in", "Free time", "Time bank").
+  The turn's time is now large and gold, as designed. Option: the design's two labels. Shows up in the top bar of the game screen.
 - Protected (WF-04), `tools/rulebook/` (`writeRulesPageToSite.ts`, a new file and its test): the rules page on the site asks once whether
   maintenance is on and then shows the message. The published rulebook page is unchanged.
 - Protected (WF-04), `playwright.config.ts`, `e2e/SCALED_CLOCK_SERVER.ts`, two new files beside it and `kit.json`, which now protects those two: the
@@ -425,10 +427,25 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
     `maintenance.spec.ts`, on a server of its own (`MAINTENANCE_SERVER.ts`). The full check is green in 3.75 minutes.
   - Differs: a human check that is open when maintenance starts is given up (`HumanCheck.tsx`); otherwise "Try again" would have done nothing.
   - For later items: **4.4** The rules page, the privacy notice and the test room page each make one more request (`/api/site-status`), for
-    `worker-requests-per-visit`. **Finisher** the screenshots of `maintenance.spec.ts` are not committed. Run that file with one worker: two sizes
-    at once would switch each other's maintenance. Its server keeps its data in `.wrangler/maintenance`.
+    `worker-requests-per-visit`. **Finisher** the screenshots of `maintenance.spec.ts` are not committed. A test lock
+    keeps its sizes apart, with any number of workers (2026-12-25). Its server keeps its data in `.wrangler/maintenance`.
 - [ ] **4.4 The exit criteria of the screens** (small). Go through UI2 and UI3.1 and compare the game screen side by side with the
   approved design: each difference is in `screens.md` UI2.1 or fixed. Check `worker-requests-per-visit` after 3.2 and 4.1.
+  - Compared (2026-12-25) with the design drawn at 1920x1080; not ticked, because of the three large differences below. Fixed: the status in the tribes
+    panel (Playing, Waiting, Away, Left) had lost its size and colours in 4.1; the top bar's clock now looks as designed, with its labels in UI2.1 (Q150.31).
+  - Large, not built and not in UI2.1; the coordinator decides whether to build them or to list them there:
+    1. The selected hex panel shows a flat coloured hexagon, not a picture of the hex (UI2.5). Phase 09 was to replace it with the 3D tile (Q94.5) and did not.
+    2. The Traditions window is a long list that scrolls: texts first, then a separate list of Adopt buttons, then the spirit guidances. The design fits
+       it in two columns, with Adopt beside each tradition and each spirit guidance as a button with its price.
+    3. The Discoveries window shows the held cards one below the other, with one shared list of techs to discover. The design has the card row on light
+       paper with the price on each Take button, the held cards side by side with the free holding places, and a Discover button on each card. The
+       card texts also show the rules' brackets ("[Human]").
+  - `worker-requests-per-visit` is 8 of 10 for each player, measured by `firstPath.spec.ts` at 1920x1080. The one request more of 4.3 is on the rules page, the
+    privacy notice and the test room page, which that visit does not open: a visit that also opens the rules page makes 9.
+  - Site rules: all 817 scenarios are required and pass (`npm run harness:phase-end`). Every rule of the four files has one, except the 8 with an approved
+    exception: AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2 and HI2.2. The server test that RM1.5's exception names did not exist; it is
+    `roomCodes.test.ts` now.
+  - The full check is green in 4.8 minutes, against 3.75 at 4.3; the reason was not looked for.
 
 ### Finish
 
