@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import type { PublicRoomView } from "../shared/PublicRoomView";
 import styles from "./Lobby.module.css";
 import { PlayerIconImage } from "./PlayerIconImage";
+import { PlayerNameLink } from "./PlayerNameLink";
 import site from "./site.module.css";
 
 type Props = {
@@ -38,10 +39,12 @@ export function PublicRoomList({ rooms, isSending, onJoinRoom }: Props): ReactEl
           {(rooms ?? []).map((room) => (
             <li key={room.code} className={styles["publicRoom"]}>
               <ul className={styles["roomPlayers"]}>
-                {room.players.map(({ username, icon }, place) => (
+                {room.players.map(({ account, username, icon }, place) => (
                   <li key={place} className={styles["roomPlayer"]}>
                     <PlayerIconImage icon={icon} size="small" />
-                    <span className={styles["onlineName"]}>{username}</span>
+                    <span className={styles["onlineName"]}>
+                      <PlayerNameLink account={account} username={username} />
+                    </span>
                   </li>
                 ))}
               </ul>

@@ -1,8 +1,5 @@
 import type { TribeView } from "../shared/TribeView";
-
-function countText(count: number, singular: string, plural: string): string {
-  return `${String(count)} ${count === 1 ? singular : plural}`;
-}
+import { countText } from "./countText";
 
 export function tribeCardLine(tribe: TribeView): string {
   return [

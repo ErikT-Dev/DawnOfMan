@@ -8,6 +8,7 @@ import { EmailSetting } from "./EmailSetting";
 import { iconPictureName } from "./iconPictureName";
 import type { OwnAccountPageProps } from "./OwnAccountPageProps";
 import { PlayerIconImage } from "./PlayerIconImage";
+import { PlayerNameLink } from "./PlayerNameLink";
 import { PrivacyNoticeLink } from "./PrivacyNoticeLink";
 import site from "./site.module.css";
 
@@ -20,7 +21,7 @@ function linkTo(href: string, text: string): ReactElement {
 }
 
 export function AccountSettingsPage({ steps, state, account }: OwnAccountPageProps): ReactElement {
-  const { username, icon, isRegistered, email } = account;
+  const { account: accountId, username, icon, isRegistered, email } = account;
   return (
     <AccountPanel title="Account settings" state={state}>
       <ul className={styles["settings"]} aria-label="Account settings">
@@ -28,7 +29,9 @@ export function AccountSettingsPage({ steps, state, account }: OwnAccountPagePro
           name="Username"
           action={linkTo(ACCOUNT_PAGE_HASHES.changeUsername, "Change username")}
         >
-          <strong className={site["text"]}>{username}</strong>
+          <strong className={site["text"]}>
+            <PlayerNameLink account={accountId} username={username} />
+          </strong>
         </AccountSetting>
         <AccountSetting
           name="Player icon"

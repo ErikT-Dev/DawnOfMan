@@ -179,7 +179,7 @@ describe("GameScreen abilities, payments and later choices", () => {
     openDiscoveries();
     choose("Give up when a card's bonus fills the pool", "Opportunity");
     fireEvent.click(screen.getByRole("button", { name: "Take card 4" }));
-    fireEvent.click(screen.getByRole("button", { name: "Bob, red" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bob's board" }));
     choose("Give up when a stolen card's bonus fills the pool", "Production");
     fireEvent.click(screen.getByRole("button", { name: "Steal card 7" }));
     expect(rooms.room.sentMessages()).toEqual([

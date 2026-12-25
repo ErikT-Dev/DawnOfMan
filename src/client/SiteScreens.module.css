@@ -60,6 +60,10 @@
   max-width: 600px;
 }
 
+.history {
+  max-width: 960px;
+}
+
 .match > .account {
   position: fixed;
   inset: 0;
@@ -69,6 +73,10 @@
   overflow-y: auto;
   padding: var(--space-large) calc((100% - 600px) / 2);
   background: var(--colour-overlay);
+}
+
+.match > .history {
+  padding: var(--space-large) calc((100% - 960px) / 2);
 }
 
 .heading {

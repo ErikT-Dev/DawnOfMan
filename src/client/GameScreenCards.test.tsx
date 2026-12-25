@@ -79,7 +79,7 @@ describe("GameScreen discovery cards", () => {
     expect(screen.queryByRole("group", { name: "Discover techs" })).toBeNull();
     expect(screen.queryByRole("list", { name: "Mastering" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    fireEvent.click(screen.getByRole("button", { name: "Bob, red" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bob's board" }));
     expect(buttonNames("Cards held")).toEqual([]);
   });
 
@@ -95,7 +95,7 @@ describe("GameScreen discovery cards", () => {
         },
       ),
     );
-    fireEvent.click(screen.getByRole("button", { name: "Bob, red" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bob's board" }));
     expect(buttonNames("Cards held")).toEqual(["Steal card 7"]);
     fireEvent.click(screen.getByRole("button", { name: "Steal card 7" }));
     expect(rooms.room.sentMessages()).toEqual([

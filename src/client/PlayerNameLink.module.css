@@ -1,0 +1,21 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 24px;
+  max-width: 100%;
+  min-height: 24px;
+  overflow-wrap: anywhere;
+  color: inherit;
+  text-decoration: underline dotted 1px;
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  color: var(--colour-link-hover);
+  text-decoration-style: solid;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--colour-heading);
+  outline-offset: 1px;
+}

@@ -83,7 +83,7 @@ describe("the stats panel", () => {
       "Upkeep level: -1Spirit guidance 3",
       "Domesticated: animalsDomestication",
     ]);
-    fireEvent.click(screen.getByRole("button", { name: "Bob, red" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bob's board" }));
     const other = screen.getByRole("region", { name: "Bob's board" });
     expect(within(other).queryByRole("region", { name: "Learnings" })).toBeNull();
   });

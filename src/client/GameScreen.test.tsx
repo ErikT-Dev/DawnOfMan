@@ -53,8 +53,8 @@ describe("GameScreen", () => {
         .getAllByRole("listitem")
         .map(tribeCardText),
     ).toEqual([
-      "Ann (you), blue · Playing · Influence 1, Strength 0, VP 0, Age 0 · 1 unit · 0 settlements · 0 end points · Time bank 15:00",
-      "Bob, red · Waiting · Influence 3, Strength 4, VP 2, Age 1 · 0 units · 0 settlements · 0 end points · Time bank 15:00",
+      "Ann (you) · blue · Playing · Influence 1, Strength 0, VP 0, Age 0 · 1 unit · 0 settlements · 0 end points · Time bank 15:00",
+      "Bob · red · Waiting · Influence 3, Strength 4, VP 2, Age 1 · 0 units · 0 settlements · 0 end points · Time bank 15:00",
     ]);
     expect(screen.getByRole("button", { name: "Human on Hex 2, Forest" })).toBeDefined();
     deliverView(rooms, { ...sampleView(2), round: 2, season: "winter", turn: 2 });
@@ -106,8 +106,8 @@ describe("GameScreen", () => {
     });
     const tappedBob = { ...bob, units: bob.units.map((unit) => ({ ...unit, isTapped: true })) };
     deliverView(rooms, { ...sampleView(1), tribes: [sampleTribe(1, ["0,0"]), tappedBob] });
-    fireEvent.click(screen.getByRole("button", { name: "Bob, red" }));
-    expect(screen.getByRole("button", { name: "Bob, red" }).getAttribute("aria-pressed")).toBe(
+    fireEvent.click(screen.getByRole("button", { name: "Bob's board" }));
+    expect(screen.getByRole("button", { name: "Bob's board" }).getAttribute("aria-pressed")).toBe(
       "true",
     );
     const board = screen.getByRole("region", { name: "Bob's board" });
@@ -121,7 +121,7 @@ describe("GameScreen", () => {
     expect(within(board).getByRole("list", { name: "Card 7 techs" }).textContent).toContain(
       "Different Sounds, discovered: Culture +1 Culture",
     );
-    fireEvent.click(screen.getByRole("button", { name: "Ann (you), blue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Your board" }));
     expect(screen.getByRole("region", { name: "Your board" })).toBeDefined();
   });
 

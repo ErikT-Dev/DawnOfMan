@@ -44,7 +44,7 @@ describe("the account settings", () => {
       within(list)
         .getAllByRole("link")
         .map((link) => link.textContent),
-    ).toEqual(["Change username", "Change icon", "Sign up", "Log out"]);
+    ).toEqual(["Ann", "Change username", "Change icon", "Sign up", "Log out"]);
   });
 
   it.each([

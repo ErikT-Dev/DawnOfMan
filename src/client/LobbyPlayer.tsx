@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import type { SiteView } from "../shared/SiteView";
 import styles from "./Lobby.module.css";
 import { PlayerIconImage } from "./PlayerIconImage";
+import { PlayerNameLink } from "./PlayerNameLink";
 import site from "./site.module.css";
 
 type Props = {
@@ -18,7 +19,10 @@ export function LobbyPlayer({ view, usernameInField, onChooseUsername }: Props):
       <p className={`${site["text"] ?? ""} ${styles["identity"] ?? ""}`}>
         <PlayerIconImage icon={view.icon} size="medium" />
         <span>
-          Playing as <strong className={styles["username"]}>{view.username}</strong>
+          Playing as{" "}
+          <strong className={styles["username"]}>
+            <PlayerNameLink account={view.account} username={view.username} />
+          </strong>
         </span>
       </p>
     );

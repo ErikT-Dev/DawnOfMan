@@ -5,8 +5,12 @@ function termText(term: HTMLElement): string {
   return icon?.getAttribute("aria-label") ?? term.textContent;
 }
 
+const TRIBE_NAME = / · (?:blue|red|purple|yellow)$/u;
+
 export function tribeCardText(card: HTMLElement): string {
-  const name = within(card).getByRole("button").textContent;
+  const name = within(card).getByText((unused, element) =>
+    TRIBE_NAME.test(element?.textContent ?? ""),
+  ).textContent;
   const status = within(card).getByText(/^(Playing|Waiting|Away)$/u).textContent;
   const definitions = within(card).getAllByRole("definition");
   const counts = within(card)

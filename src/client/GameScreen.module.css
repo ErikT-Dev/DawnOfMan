@@ -282,10 +282,6 @@
   color: var(--colour-text-muted);
 }
 
-.leftTribe .tribeName[aria-pressed="true"] {
-  color: var(--colour-heading);
-}
-
 .tribeHeader {
   display: flex;
   align-items: center;
@@ -295,47 +291,38 @@
 .tribeName {
   flex: 1;
   min-width: 0;
-  min-height: 24px;
-  padding: 0;
-  border: 0;
-  background: none;
   color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-bold);
-  text-align: left;
+  line-height: 1.2;
   overflow-wrap: anywhere;
+}
+
+.tribeBoard {
+  flex: none;
+  min-height: 24px;
+  padding: 0 var(--space-small);
+  border: 1px solid var(--colour-button-border);
+  border-radius: var(--radius-meter);
+  background: var(--colour-button);
+  color: var(--colour-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
   cursor: pointer;
 }
 
-.tribeName[aria-pressed="true"] {
-  color: var(--colour-heading);
-  text-decoration: underline;
+.tribeBoard:hover {
+  background: var(--colour-button-hover);
 }
 
-.tribeName:focus-visible {
+.tribeBoard[aria-pressed="true"] {
+  border-color: var(--colour-heading);
+  color: var(--colour-heading);
+}
+
+.tribeBoard:focus-visible {
   outline: 2px solid var(--colour-heading);
   outline-offset: 2px;
-}
-
-.playing,
-.waiting,
-.away,
-.left {
-  font-size: var(--font-size-label);
-}
-
-.playing {
-  color: var(--colour-heading);
-}
-
-.waiting,
-.left {
-  color: var(--colour-text-muted);
-}
-
-.away {
-  color: var(--colour-away);
 }
 
 .tribeCounts {
@@ -752,7 +739,15 @@
     flex-wrap: wrap;
   }
 
+  .tribeName {
+    flex-basis: calc(100% - 52px);
+  }
+
   .tribeHeader > :is(.playing, .waiting, .away, .left) {
-    flex-basis: 100%;
+    flex: 1;
+  }
+
+  .tribeBoard {
+    margin-left: auto;
   }
 }

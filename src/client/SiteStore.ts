@@ -1,4 +1,6 @@
 import type { SitePost } from "../hosts/SitePost";
+import type { OpenHistoryIntent } from "../shared/OpenHistoryIntent";
+import type { OpenRecordIntent } from "../shared/OpenRecordIntent";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { RoomLoss } from "../shared/RoomLoss";
 import type { RoomPause } from "../shared/RoomPause";
@@ -7,6 +9,7 @@ import type { SessionToken } from "../shared/SessionToken";
 import type { SiteIntent } from "../shared/SiteIntent";
 import type { SiteView } from "../shared/SiteView";
 import { CLOSED_FOR_MAINTENANCE } from "./CLOSED_FOR_MAINTENANCE";
+import { clockOffsetMsOf } from "./clockOffsetMsOf";
 import { FollowedSiteLists } from "./FollowedSiteLists";
 import { isReplyWithoutLogin } from "./isReplyWithoutLogin";
 import { MatchBeingClosed } from "./MatchBeingClosed";
@@ -20,10 +23,6 @@ import type { SiteStoreState } from "./SiteStoreState";
 
 type IntentForToken = (token: SessionToken) => SiteIntent | Promise<SiteIntent | null>;
 
-function clockOffsetMsOf(room: RoomView): number {
-  return room.serverTime - Date.now();
-}
-
 export class SiteStore {
   private readonly post: SitePost;
   private readonly tokens: SessionTokenStore;
@@ -31,6 +30,11 @@ export class SiteStore {
   private readonly followedLists: FollowedSiteLists;
   private readonly listeners = new Set<() => void>();
   private readonly matchBeingClosed = new MatchBeingClosed();
+  private readonly closeForMaintenance = (): void => {
+    this.matchBeingClosed.forget();
+    this.roomFromConnection = null;
+    this.update(CLOSED_FOR_MAINTENANCE);
+  };
   private state: SiteStoreState;
   private actionsStarted = 0;
   private roomFromConnection: RoomView | null = null;
@@ -44,9 +48,7 @@ export class SiteStore {
       update: (change) => {
         this.update(change);
       },
-      closeForMaintenance: () => {
-        this.closeForMaintenance();
-      },
+      closeForMaintenance: this.closeForMaintenance,
     });
     this.state = openingSiteState(tokens.read());
   }
@@ -165,6 +167,12 @@ export class SiteStore {
       await this.askForUsername();
     }
     return answer?.ok === true && answer.value.type !== "rejected";
+  }
+
+  async read(intent: OpenHistoryIntent | OpenRecordIntent): Promise<SiteAnswer> {
+    const answer = await this.post(intent);
+    this.applyAnswer(answer, { isQuiet: true });
+    return answer;
   }
 
   async passHumanCheck(): Promise<string | null> {
@@ -310,12 +318,6 @@ export class SiteStore {
       this.tokens.forget();
     }
     this.update({ token: null, view: null, suggestedUsername: null, roomPause: null });
-  }
-
-  private closeForMaintenance(): void {
-    this.matchBeingClosed.forget();
-    this.roomFromConnection = null;
-    this.update(CLOSED_FOR_MAINTENANCE);
   }
 
   private update(change: Partial<SiteStoreState>): void {

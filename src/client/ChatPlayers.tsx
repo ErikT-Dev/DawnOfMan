@@ -3,6 +3,7 @@ import type { RoomPlayerView } from "../shared/RoomPlayerView";
 import { ChatMuteButton } from "./ChatMuteButton";
 import type { ChatStore } from "./ChatStore";
 import { PlayerIconImage } from "./PlayerIconImage";
+import { PlayerNameLink } from "./PlayerNameLink";
 import styles from "./RoomChat.module.css";
 
 type Props = {
@@ -19,10 +20,12 @@ export function ChatPlayers({ chat, players, muted }: Props): ReactElement | nul
   }
   return (
     <ul className={styles["players"]} aria-label="Who is in the chat">
-      {others.map(({ chatId, username, icon }, place) => (
+      {others.map(({ chatId, account, username, icon }, place) => (
         <li key={chatId ?? `place-${String(place)}`} className={styles["player"]}>
           <PlayerIconImage icon={icon} size="small" />
-          <span className={styles["playerName"]}>{username}</span>
+          <span className={styles["playerName"]}>
+            <PlayerNameLink account={account} username={username} />
+          </span>
           {chatId === null ? null : (
             <ChatMuteButton
               chat={chat}

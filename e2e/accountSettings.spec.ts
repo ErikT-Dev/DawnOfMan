@@ -168,7 +168,7 @@ test("the settings open over a match, which keeps the name and icon of joining",
   await page.keyboard.press("Enter");
   await expectSettings(page);
   await page.getByRole("button", { name: "Back to the match" }).click();
-  await expect(page.getByRole("button", { name: `${ann.username} (you)` })).toBeVisible();
+  await expect(page.getByText(`${ann.username} (you) · `)).toBeVisible();
 });
 
 test("a long list of players online scrolls beside the lobby", async ({ page }, testInfo) => {

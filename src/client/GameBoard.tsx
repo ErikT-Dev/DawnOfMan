@@ -66,7 +66,7 @@ export function GameBoard(props: Props): ReactElement {
         <TurnBar {...shared} openWindow={openWindow} onToggleWindow={toggleWindow} />
         <GameLeftColumn
           {...shared}
-          playerIcons={props.playerIcons}
+          matchPlayers={room.matchPlayers}
           shownSeat={shownSeat}
           onShowBoard={showTribe}
           hexAt={shownHex(view, choices)}

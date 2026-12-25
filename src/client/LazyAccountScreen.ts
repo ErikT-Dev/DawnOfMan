@@ -1,18 +1,6 @@
-import { lazy, type ComponentProps, type ComponentType } from "react";
-import type { AccountScreen } from "./AccountScreen";
-import { ReloadRequest } from "./ReloadRequest";
+import { lazyOrReload } from "./lazyOrReload";
 
-type Props = ComponentProps<typeof AccountScreen> & ComponentProps<typeof ReloadRequest>;
-
-type LoadedScreen = { readonly default: ComponentType<Props> };
-
-async function loadAccountScreen(): Promise<LoadedScreen> {
-  try {
-    const loaded = await import("./AccountScreen");
-    return { default: loaded.AccountScreen };
-  } catch {
-    return { default: ReloadRequest };
-  }
-}
-
-export const LazyAccountScreen = lazy(loadAccountScreen);
+export const LazyAccountScreen = lazyOrReload(async () => {
+  const { AccountScreen } = await import("./AccountScreen");
+  return AccountScreen;
+});

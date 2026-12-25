@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
-import type { PlayerIcon } from "../shared/PlayerIcon";
 import type { PlayerView } from "../shared/PlayerView";
+import type { PublicRoomPlayerView } from "../shared/PublicRoomPlayerView";
 import type { Seat } from "../shared/Seat";
 import styles from "./GameScreen.module.css";
 import { TribeCard } from "./TribeCard";
@@ -9,14 +9,14 @@ import { tribeStatusOf } from "./tribeStatusOf";
 type Props = {
   readonly view: PlayerView;
   readonly players: ReadonlyArray<string>;
-  readonly playerIcons: ReadonlyArray<PlayerIcon>;
+  readonly matchPlayers: ReadonlyArray<PublicRoomPlayerView>;
   readonly shownSeat: Seat;
   readonly clockOffsetMs: number;
   readonly onShowBoard: (seat: Seat) => void;
 };
 
 export function TribesList(props: Props): ReactElement {
-  const { view, players, playerIcons, shownSeat, clockOffsetMs, onShowBoard } = props;
+  const { view, players, matchPlayers, shownSeat, clockOffsetMs, onShowBoard } = props;
   return (
     <ol className={styles["tribes"]} aria-label="Tribes">
       {view.tribes.map((tribe) => (
@@ -24,7 +24,7 @@ export function TribesList(props: Props): ReactElement {
           key={tribe.seat}
           tribe={tribe}
           players={players}
-          icon={playerIcons[tribe.seat - 1] ?? null}
+          matchPlayer={matchPlayers[tribe.seat - 1] ?? null}
           clock={view.clock}
           clockOffsetMs={clockOffsetMs}
           isOwn={tribe.seat === view.seat}

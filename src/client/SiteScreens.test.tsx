@@ -160,7 +160,7 @@ describe("SiteScreens", () => {
     const players = room?.players.map((player) => ({ ...player, username: "Ann" })) ?? [];
     const view = { ...account, room: room === null ? null : { ...room, players } };
     renderSite(new FakeSite(ANN_TOKEN, () => FakeSite.view(view)));
-    expect(await screen.findByText("Ann (you)")).toBeDefined();
+    expect(await screen.findByText("(you)")).toBeDefined();
     expect(listedPlayers()).toEqual(["Ann (you)Owner", "Ann"]);
   });
 
