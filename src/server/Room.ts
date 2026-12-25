@@ -8,6 +8,7 @@ import { attachmentOf } from "./attachmentOf";
 import { closeAfterTooManyRejections } from "./closeAfterTooManyRejections";
 import type { CloseVoteIntent } from "./CloseVoteIntent";
 import { closeOutdatedRoom } from "./closeOutdatedRoom";
+import { closeWaitingRoom } from "./closeWaitingRoom";
 import { connectedAccountsOf } from "./connectedAccountsOf";
 import { connectionAttachmentFrom } from "./connectionAttachmentFrom";
 import type { DayActions } from "./DayActions";
@@ -65,6 +66,16 @@ export class Room extends DurableObject<Env> {
 
   async deleteIfExpired(): Promise<void> {
     await this.followRow({ isExpiryDue: true });
+  }
+
+  async closeForMaintenance(roomId: string): Promise<void> {
+    this.match.catchUp(Date.now());
+    if (this.match.stage() !== "running") {
+      await closeWaitingRoom(this.env.DB, roomId);
+      await this.followRow();
+    }
+    this.match.close(Date.now());
+    await this.followRow();
   }
 
   async takeCloseVote(account: AccountId, intent: CloseVoteIntent): Promise<ReasonCode | null> {

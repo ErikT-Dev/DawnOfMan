@@ -15,6 +15,7 @@ const TABLE_QUERIES = [
   "SELECT * FROM match_starts ORDER BY day_ends_at, id",
   "SELECT * FROM day_actions ORDER BY day_ends_at, room_id",
   "SELECT * FROM chat_days ORDER BY day_ends_at",
+  "SELECT * FROM maintenance",
   "SELECT * FROM replays ORDER BY code, ended_at, room_id",
 ];
 

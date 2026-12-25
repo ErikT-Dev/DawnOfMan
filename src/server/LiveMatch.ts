@@ -216,6 +216,15 @@ export class LiveMatch {
     return isOverdue;
   }
 
+  close(closesAt: number): void {
+    if (this.memory !== null && this.stage() === "running") {
+      this.keepAndSend([makeClosing(this.memory.room, closesAt)]);
+      this.everyoneAway.forget();
+      this.closeVotes.end();
+      forgetAbsences(this.ctx.storage.sql);
+    }
+  }
+
   makeBotActions(now: number): void {
     if (this.memory !== null && this.stage() === "running") {
       this.keepAndSend(this.bots.act(this.memory.room, now));
@@ -248,15 +257,6 @@ export class LiveMatch {
   private noticeEveryoneAway(): void {
     if (this.memory !== null && this.stage() === "running") {
       this.everyoneAway.notice(this.memory.room, Date.now());
-    }
-  }
-
-  private close(closesAt: number): void {
-    if (this.memory !== null && this.stage() === "running") {
-      this.keepAndSend([makeClosing(this.memory.room, closesAt)]);
-      this.everyoneAway.forget();
-      this.closeVotes.end();
-      forgetAbsences(this.ctx.storage.sql);
     }
   }
 

@@ -34,3 +34,8 @@ CREATE TABLE chat_days (
   day_ends_at INTEGER PRIMARY KEY,
   messages INTEGER NOT NULL
 );
+
+CREATE TABLE maintenance (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  on_since INTEGER NOT NULL
+);
