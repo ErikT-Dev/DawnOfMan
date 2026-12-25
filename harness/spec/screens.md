@@ -40,6 +40,8 @@ disagree, this file wins.
     or new (Q111.1).
   - The Traditions button carries no count (Q111.1).
   - The top bar's menu button reads "Menu" (Q103.4, Q111.1).
+  - The top bar shows the time as three labelled times, "Turn ends in", "Free time" and "Time
+    bank" (Q129.1, Q150.31).
   - Each tribe's line in the tribes panel also counts its end points (Q111.1).
   - The map zooms in up to 4 times the whole-island view (Q100.1), and four pan buttons sit
     around "Show the whole island" (Q108.3).
