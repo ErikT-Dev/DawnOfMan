@@ -113,6 +113,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   when 3 steps close no more rooms, and says how many are still open. Option: go on until someone closes the page. Shows up on `/maintenance/`.
 - Q150.31 (spec UI2.1): the list of differences from the design now names the three labels of the time ("Turn ends in", "Free time", "Time bank").
   The turn's time is now large and gold, as designed. Option: the design's two labels. Shows up in the top bar of the game screen.
+- Q150.32: the picture of the selected hex shows its tile with the units, settlements and domestications on it, as in the approved design. The
+  large board on it is a little smaller, so that it hides less of them. Option: the tile alone. Shows up in the selected hex panel.
 - Protected (WF-04), `tools/rulebook/` (`writeRulesPageToSite.ts`, a new file and its test): the rules page on the site asks once whether
   maintenance is on and then shows the message. The published rulebook page is unchanged.
 - Protected (WF-04), `playwright.config.ts`, `e2e/SCALED_CLOCK_SERVER.ts`, two new files beside it and `kit.json`, which now protects those two: the
@@ -447,8 +449,15 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
     `roomCodes.test.ts` now.
   - The full check is green in 4.8 minutes, against 3.75 at 4.3; the reason was not looked for.
 
-- [ ] **4.5 The picture of the selected hex** (large). UI2.5, Q94.5, FE-01, difference 1 of 4.4. The selected hex panel shows a picture of the
+- [x] **4.5 The picture of the selected hex** (large). UI2.5, Q94.5, FE-01, difference 1 of 4.4. The selected hex panel shows a picture of the
   hex itself with its 3D tile, in place of the flat coloured hexagon. Within the bundle and model budgets, with nothing hidden from the player shown.
+  - Done (2026-12-25), Q150.32. `SelectedHexDrawing.tsx` draws the hex in the map's own drawing area just before the map's next frame and copies it into the
+    panel's canvas, with the models the map already has; `HEX_PICTURE.ts` holds its sizes. Until the models are there, the hex has its land colour.
+    Compared with the design at 1280x720 and 1920x1080 on all ten land types, Sea included, and with every kind of piece. Selecting a hex took about as
+    long as without the picture (drawn without a graphics card: 0.34 seconds at 1280x720 with and without, 0.55 against 0.52 at 1920x1080).
+  - Differs: an undiscovered hex cannot be selected (`isSelectableHex.ts`), so there is no picture of one. Fixed on the way: at 1280x720 the panel of a hex with only
+    a settlement could not be scrolled with the keyboard (FE-06); the panel can now be reached with Tab, as the stats panel can.
+  - For later items: `island.spec.ts` checks the pictures and makes the new screenshots `selected-hex`. **Finisher** every screenshot with a selected hex changes.
 - [ ] **4.6 The Traditions and Discoveries windows as designed** (large). FE-01, differences 2 and 3 of 4.4. Both windows laid out as in the approved
   design, and card texts without the rules' brackets, on every screen that shows them. What the windows do stays as the spec says. Then tick 4.4.
   - Decided by the coordinator (2026-12-25): the three differences are built, not listed in UI2.1. The exit criteria ask for them, and the owner approved

@@ -5937,6 +5937,12 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   31. **The game screen beside the approved design** (builder of 4.4). The time has three labels, where the design has "Turn time left" and
       "Free time · bank" in two; Q129.1 decided that, and UI2.1 now lists it. Its look now follows the design: small capitals, and the turn's time
       large and gold. Option: the design's two labels. Easy to undo.
+  32. **The picture of the selected hex** (builder of 4.5). UI2.5 does not say what is in the picture. It shows the hex's own tile, its shore,
+      and the units, settlements and domestications on it, as in the approved design, seen from lower than the map so that the hex fills the panel
+      as designed; the water in it stands still. Option: the tile alone, or the map's own angle. The large board is a little smaller than before (60% of
+      the picture's width, was 72%), or it hid the figures. The map draws the picture once when the selection or something on the
+      island changes, so there is no second 3D drawing area; option: a second one, which loads every model twice into the graphics card.
+      Only the player's own units and settlements can be selected, so an undiscovered hex is never in the panel. Easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM7.2, RM7.3, RM7.4, RM8.7, RM9.2, RM9.3), `history.md` (HI1.3, HI2.1, HI2.3), `screens.md` (UI2.1), `harness/HARNESS.md`,
   `harness/scenarios/daily-limits.yaml`, `chat.yaml`, `after-the-match.yaml`, `leaving.yaml`, `harness/required.yaml`; neither rule file is
   part of the published rulebook page. The rest in the Progress items of the phase file.
