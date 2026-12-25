@@ -368,6 +368,7 @@ Written by the finisher and the coordinator.
 | Builder 2.2 | 34 | 253,042 | 51 | done |
 | Builder 2.3 and the check's reliability | 100 | 303,208 | 90 | done; no safe time saving found |
 | Builder 3.1 | 18 | 235,832 | 35 | partial: built, the check is over its time |
+| Fixer, the check's time | 52 | 202,389 | 45 | done: 5.2 to 3.6 minutes |
 
 ## Report
 
