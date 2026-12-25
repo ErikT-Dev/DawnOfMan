@@ -1,4 +1,5 @@
 import * as v from "valibot";
+import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
 import { MATCH_HISTORY_SCHEMA } from "./MATCH_HISTORY_SCHEMA";
 import { MATCH_RECORD_VIEW_SCHEMA } from "./MATCH_RECORD_VIEW_SCHEMA";
 import { PLAYER_ICON_SCHEMA } from "./PLAYER_ICON_SCHEMA";
@@ -15,6 +16,7 @@ const OWN_EMAIL_SCHEMA = v.object({
 });
 
 const SITE_VIEW_SCHEMA = v.object({
+  account: ACCOUNT_ID_SCHEMA,
   username: v.string(),
   icon: PLAYER_ICON_SCHEMA,
   isRegistered: v.boolean(),

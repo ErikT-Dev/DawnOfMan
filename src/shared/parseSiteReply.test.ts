@@ -60,6 +60,7 @@ const RECORD = {
 };
 
 const WAITING_VIEW = {
+  account: ANN.account,
   username: "Ann",
   icon: ICON,
   isRegistered: false,

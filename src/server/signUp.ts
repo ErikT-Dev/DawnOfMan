@@ -101,6 +101,7 @@ async function registerDirectly(
         protocolVersion: PROTOCOL_VERSION,
         token,
         view: {
+          account: id,
           username: registration.username,
           icon,
           isRegistered: true,

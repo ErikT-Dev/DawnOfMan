@@ -13,6 +13,7 @@ export async function siteViewOf(db: D1Database, account: StoredAccount): Promis
     findSavedGames(db, account.id),
   ]);
   return {
+    account: account.id,
     username: account.username,
     icon: account.icon,
     isRegistered: account.isRegistered,
