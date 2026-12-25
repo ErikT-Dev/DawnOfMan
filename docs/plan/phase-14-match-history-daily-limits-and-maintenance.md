@@ -435,7 +435,7 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
   - For later items: **4.4** The rules page, the privacy notice and the test room page each make one more request (`/api/site-status`), for
     `worker-requests-per-visit`. **Finisher** the screenshots of `maintenance.spec.ts` are not committed. A test lock
     keeps its sizes apart, with any number of workers (2026-12-25). Its server keeps its data in `.wrangler/maintenance`.
-- [ ] **4.4 The exit criteria of the screens** (small). Go through UI2 and UI3.1 and compare the game screen side by side with the
+- [x] **4.4 The exit criteria of the screens** (small). Go through UI2 and UI3.1 and compare the game screen side by side with the
   approved design: each difference is in `screens.md` UI2.1 or fixed. Check `worker-requests-per-visit` after 3.2 and 4.1.
   - Compared (2026-12-25) with the design drawn at 1920x1080; not ticked, because of the three large differences below. Fixed: the status in the tribes
     panel (Playing, Waiting, Away, Left) had lost its size and colours in 4.1; the top bar's clock now looks as designed, with its labels in UI2.1 (Q150.31).
@@ -462,10 +462,16 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
   - Differs: an undiscovered hex cannot be selected (`isSelectableHex.ts`), so there is no picture of one. Fixed on the way: at 1280x720 the panel of a hex with only
     a settlement could not be scrolled with the keyboard (FE-06); the panel can now be reached with Tab, as the stats panel can.
   - For later items: `island.spec.ts` checks the pictures and makes the new screenshots `selected-hex`. **Finisher** every screenshot with a selected hex changes.
-- [ ] **4.6 The Traditions and Discoveries windows as designed** (large). FE-01, differences 2 and 3 of 4.4. Both windows laid out as in the approved
+- [x] **4.6 The Traditions and Discoveries windows as designed** (large). FE-01, differences 2 and 3 of 4.4. Both windows laid out as in the approved
   design, and card texts without the rules' brackets, on every screen that shows them. What the windows do stays as the spec says. Then tick 4.4.
   - Decided by the coordinator (2026-12-25): the three differences are built, not listed in UI2.1. The exit criteria ask for them, and the owner approved
     the design (D12); listing them would change what was approved.
+  - Done (2026-12-25), Q150.33. Compared with the design at 1280x720 and 1920x1080, with the design's own cards and with 7 cards held, 5 Humans and 24
+    complete cards. Traditions fits whole at 1280x720 (with 5 home terrain buttons it scrolls a little); Discoveries scrolls there. What stays beside the
+    design is in UI2.1. Messages, a close vote and a rematch question stick to the bottom of both windows, so they show at any scroll position.
+  - For later items: the window styles are in `GameDialog.module.css`, `TraditionsWindow.module.css` and `DiscoveriesWindow.module.css`. `cardText.ts` takes the
+    brackets off a card text; the data and what is sent keep them. The prices of taking, stealing and discovering are now in `src/shared/`.
+    **15** the card pictures are drawn 60 pixels wide (`CardPicture.tsx`). **Finisher** every screenshot with an open game window changes.
 
 ### Finish
 
