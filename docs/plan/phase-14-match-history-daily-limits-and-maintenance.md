@@ -1,6 +1,6 @@
 # Phase 14: Match history, daily limits and maintenance
 
-Status: approved
+Status: in progress
 
 ## Goal
 
@@ -64,15 +64,149 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## For the owner's approval
 
-Written by the helpers.
+- Q150.1 (**hard to undo**): a change to the live database adds tables for match records, match histories, the daily counts
+  and the maintenance switch. It only adds; running matches and saved games go on. Option: keep the records in the
+  rooms, which are deleted. Shows up nowhere by itself.
+- Q150.2 (**hard to undo**): what a match record keeps for good is exactly what HI1.2 lists. Matches that ended before this
+  phase have no record. Option: keep more. Shows up in match histories.
+- Q150.3 and Q150.4: a match start is one row in the database that names its players, and a player's actions of the day are
+  counted in the room of the match, to stay within the free limits. Option: a database write per player and per action.
+  Shows up nowhere by itself.
+- Q150.5 (spec RM7.2, RM7.3, RM7.4): a player at a daily limit can also not create a room, ask for a rematch or accept one.
+  Option: they can create a room, and are removed when it fills. Shows up as a message in the lobby and after a match.
+- Q150.6: a full room that the site's 50 matches hold back asks again only after its players or its size changed, also after
+  midnight. Option: it asks by itself at 00:00 UTC. Shows up in the waiting room.
+- Q150.7 (spec RM7.2): at the limit of 2,000 actions a player can still make room in a full pool. Option: it is refused, and
+  the turn ends by time.
+- Q150.8 (spec HI1.3, HI2.1): players who leave at the same moment share a place, and a history entry shows every winner of a
+  tie. Option: an order by seat; the first winner only. Shows up in match records and histories.
+- Q150.9: the site now sends the browser each player's account id, so a click on a name opens the right history. It proves
+  nothing about who someone is. Option: look up the name, which can belong to someone else later.
+- Q150.10: chat messages in a test room do not count toward the site's 2,000 a day. Option: they count.
+- Q150.11 (spec RM8.7, new): 2 seconds between two mutes, and between two rematch questions, of the same connection. Option: a
+  longer pause. Shows up as a short message.
+- Q150.12 (spec RM9.2): an open page shows the maintenance message at once, and goes back with "Try again". Option: only a
+  page that is opened anew shows it.
+- Q150.13 and Q150.14: a page `/maintenance/` for the people who run the site takes the secret, switches maintenance, counts
+  the running matches and lets that browser use the site meanwhile. Option: commands only.
+- Protected (WF-04), `harness/required.yaml`: 5 new scenarios of this phase for Q150.5 and Q150.11. Nothing leaves the list.
 
 ## Waiting for the owner
 
-Written by the starter.
+Nothing. The site's secret is `SITE_SECRET`, which the owner set in phase 02 (`npx wrangler secret list` names it, checked
+2026-12-25). The owner needs its value to try maintenance on the live site; if it is lost, `npx wrangler secret put
+SITE_SECRET` sets a new one. The rules changed here are not on the rulebook page, so it is not published again.
 
 ## Progress
 
-Written by the starter.
+Weekly usage at the start: 0 % (reset by the owner, 2026-12-25).
+
+Written by the starter (2026-12-25).
+
+For every builder: read Q150 (`open-questions.md`) first; it settles this phase's open points. The rules are
+`harness/spec/history.md`, RM7, RM8.7 and RM9 of `rooms.md` and SV1.8; the reason codes are in `harness/HARNESS.md`. Those
+missing in `src/shared/REASON_CODES.ts` (`maintenance`, `daily_limit_reached`, `match_start_limit`, `site_game_limit`,
+`too_fast`) also need a text in `src/client/REASON_TEXTS.ts`, each with the item that first sends it.
+- **`PROTOCOL_VERSION`** rises to 14 once in this phase, with the first change of a message (AR-10).
+  **`SAVE_SCHEMA_VERSION` stays 8**: a new field of the saved match is optional, with a test that loads a save without it.
+- **One migration** (`0011`, from item 1.1) until it is deployed, each item adding its own tables; it only adds (D1-02).
+- **Days** (RM7.1): `endOfUtcDay.ts`, and rows that carry `day_ends_at` as `sent_emails` does (`reserveEmail.ts`). Always ask
+  for `day_ends_at > now`, never for an exact day: the site driver moves stored times, not the clock. `runDailyCleanup.ts`
+  deletes days that are over; the privacy notice already promises 2 days (AC4.1).
+- **Costs, measured 2026-12-25 for a match of 4** (a start writes 6 rows of 10, a continue 2; an end 6 of 12, counted from 4
+  for a match of 2). DO-03: no new row per action.
+- **The full check took 4.92 of its 5 minutes** at the start (2026-12-25; 4.4 in phase 13). Keep new tests short, and say in the
+  report when it goes over.
+- **At or near the size limit** (TS-12): `RoomRowFollower.ts`, `LiveMatch.ts`, `Room.ts`. Put new work beside them.
+- **Test matches** (RM10.1) count toward nothing: `rooms.is_test` in the database, `isBot` on the places in a room.
+- **The site driver** (`tools/harness/`), `harness/required.yaml`, `playwright.config.ts` and `vitest.config.ts` are protected
+  (WF-04): each change gets its line under For the owner's approval. Daily counts in given are written after the rooms
+  are set up, or the driver's own rooms would be refused; the starts its rooms made are deleted first.
+- Every new message is tested as a hostile client would send it (MP-10, AC-04).
+
+Order: 1.1, 1.2, 2.1, 2.2, 2.3, 3.1, 3.2, 4.1, 4.2, 4.3, 4.4. 1.2 needs 1.1; 2.2 needs 2.1; 3.2 needs 3.1 and 2.3; 4.1 and 4.2
+need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
+
+- [ ] **1.1 Writing match records** (large). HI1.1 to HI1.3, Q150.1, Q150.2, Q150.8. The record is made from the state by a
+  pure function in `src/rules/` (AR-07): results, places, points as they happened (`victoryPoints`) and each line of SC1.2
+  (`endPointsOf.ts` only gives the sum: split it, and keep one source), age, settlements by level, completed cards.
+  Players who left: `TribeDeparture.ts`, whose `leftAt` orders them. Start: `MatchSetup.startedAt`; end: `keepReplay.ts`;
+  time played: without the time between `close_match` and the continuing in the action log. Written in the batch of
+  `noteMatchEnd.ts`, which can run again after a failure, so the record has a fixed id and is written once. Not for a
+  match without a winner (SV4.4) or a test match. One history row per player whose account still exists, found by
+  player, newest first, without scanning (D1-04). Budget `d1-rows-written-per-match-end` for a match of 4 in
+  `endedRoom.test.ts`, named in `createHarnessSetup.ts`. Write "Going back" (as in the phase 13 file) for migration `0011`.
+- [ ] **1.2 Reading records and histories** (large). HI1.4, HI2.1, HI2.3, HI2.4, Q150.9. Two site intents without login
+  (`handleSiteIntent.ts`): a player's history, in pages of a fixed size since it can grow without bound, and one record.
+  Current usernames and icons, "Deleted player" without an icon or id for an account that is gone. Account ids in the
+  views that show a username (`RoomPlayerView`, `PublicRoomPlayerView`, `SavedGamePlayerView`, `OnlinePlayerView`), null for
+  bots; the room's view says which record its ended match has. The driver: `records`, `history`, `open_history`, and the
+  screen `match_history` (`noMatchRecordsYet.ts` goes). Scenarios: `history.yaml`, the four of `leaving.yaml`, the match
+  history of `screens.yaml`.
+- [ ] **2.1 Match starts and the site's matches of the day** (large). RM7.1, RM7.3, RM7.4, SV3.6, Q150.3, Q150.5, Q150.6. One
+  row per start or continue, written with the last yes (`acceptStart.ts`) and in `claimRematch.ts`, in the same batch and
+  only when the match really starts; the 50 are checked in the same statement, so two rooms cannot both take the last
+  one. Checks in `findBusyRejection.ts`, `createRoom.ts`, `joinRoom.ts`, `continueGame.ts` (not the 10) and
+  `takeRematchIntent.ts`. When a room fills (`stepWhileWaiting`), players at a limit are removed without a rejoin wait and
+  their connection says why (a close code each, as `START_NOT_ACCEPTED_CODE`); a room held back by the 50 keeps its players
+  and is not asked in a loop: its column is cleared by every change of players or size. `rooms.yaml` must stay green.
+  Scenarios: those of RM7.3 and RM7.4 in `daily-limits.yaml`, the two of `saved-games.yaml`, the one of `test-rooms.yaml`
+  together with 2.2.
+- [ ] **2.2 Actions of the day** (large). RM7.2, Q150.4, Q150.7. The room keeps each player's count with the day it belongs to in
+  the saved state (`saveAcceptedAction.ts`), counting only messages from players, not `server:` entries or a message sent
+  again. `finishStart.ts` reads the day's counts at a start and a continue and passes them on; `noteMatchEnd.ts`,
+  `noteMatchClosed.ts` and `noteMatchLeavers.ts` write them back as the full count of the day, in the batch that frees the
+  players, so writing twice changes nothing. The refusal comes in `handleActionMessage.ts` after `stale_state`, except for
+  `end_turn` and the answer to a waiting choice. Matches running at the deploy start from 0. The budget of the match end is
+  then full: measure it. The driver also moves the day kept in a room. Scenarios: the rest of `daily-limits.yaml` but the
+  chat, and `test-rooms.yaml`.
+- [ ] **2.3 The chat cap and the pause** (small, two commits). RM7.5, RM8.7, Q150.10, Q150.11, item 5 of Builds. The chat: one
+  row for the day, raised only below 2,000 in one statement, after every other refusal and before the message is saved
+  (MP-03). `takeChatRequest.ts` then waits for the database: handle a room's chat requests one after another
+  (`UpdateQueue.ts`), so 2 messages at once cannot pass the 2 seconds, and answer `not_saved` when the database is away.
+  The refusal is `site_daily_cap`, as a `ChatRefusal`. The pause: times in the connection's attachment, as `rejectedAt`.
+  Scenarios: the chat cap in `daily-limits.yaml`, the two of RM8.7. `emails-per-day` is measured already.
+- [ ] **3.1 The maintenance switch** (large). RM9.1, RM9.2 first half, SV1.8, Q150.14. `POST /site/maintenance` (on or off) and
+  a way to ask for the state and the number of running matches, test matches apart, both as `answerTestRoomRequest.ts`: 404
+  without the secret. Switching on writes the switch first, then has a limited number of rooms close per request and says how
+  many are left. A running match closes as in SV1.6 (`LiveMatch.close`); a waiting room is deleted, and one that waits to
+  continue goes back to `saved`. A room that cannot be reached is left for the next step. The driver: `switch_maintenance`
+  (it switches to the other state) and `maintenance` in given, set after the rooms.
+- [ ] **3.2 The site during maintenance** (large). RM9.2, RM9.3, RM9.4, Q150.12, Q150.13. Every site intent and every
+  connection is refused with `maintenance` before anything else, unless it carries the secret (`hasSiteSecret.ts`) or the
+  pass; one database row read per request. The pass: a cookie `HttpOnly`, `Secure`, `SameSite=Strict`, signed with the secret
+  and with an end time (never log it, AC-03). `PlayersOnline` tells every open tab, and connections get a close code of their
+  own, after which the browser does not try to connect again. The room of an ended match keeps its connections: its chat and
+  rematch check the switch in the database call they already make, and connections made with the pass are marked. A public
+  address tells the pages outside the game whether maintenance is on. `/site/` addresses keep working with the secret.
+  Scenarios: `maintenance.yaml`, the maintenance message of `screens.yaml`.
+- [ ] **4.1 Match histories and records on the screens** (large). HI2.1, HI2.2, HI2.3, D12. Pages of the site by address
+  (`#player=…`, `#record=…`), beside the account pages (`accountPageOf.ts`, `SiteScreens.tsx`), loaded lazily (FE-09); they
+  open over a running match without leaving it, as the account pages do. Every username on the site is a link to its
+  history: lobby, players online, public rooms, saved games, waiting room, chat, tribes panel, end of the match, records;
+  not bots and "Deleted player". A long history loads more on request. The browser test of the exception for HI2.2 opens an
+  entry and checks the full record; screenshots at the three sizes, axe, 24x24 px.
+- [ ] **4.2 The record after the match, and the limits** (large). UI3.1, RM7.2 to RM7.5. The match record from the card at the top
+  of the stats panel (Q148.29), opened as a window so the card stays short. The messages of the limits: in the lobby for a
+  player who was refused or removed, in the waiting room for a room held back ("Daily game limit reached, try again after
+  00:00 UTC", the exact words of RM7.4), after a match, in the chat, and on the game screen at 2,000 actions, where the
+  player can still end the turn. Say what is new against the design in `screens.md` UI2.1 (FE-01).
+- [ ] **4.3 Maintenance on the screens** (large). RM9.2, RM9.3, UI3.1. The maintenance message in place of every page, the rules
+  page and the privacy notice included, with "Try again"; the rules page is made by `tools/rulebook/`, and its published
+  copy must stay the same (`npm run harness:check`). The page `/maintenance/` as `test-room/` (`vite.config.ts`,
+  `testRoomPage.tsx`): the secret, the state, the running matches, on and off with the steps of 3.1, and using the site in
+  this browser. A browser test switches maintenance during a match, and continues it afterwards.
+- [ ] **4.4 The exit criteria of the screens** (small). Go through UI2 and UI3.1 and compare the game screen side by side with the
+  approved design: each difference is in `screens.md` UI2.1 or fixed. Check `worker-requests-per-visit` after 3.2 and 4.1.
+
+### Finish
+
+Written by the finisher and the coordinator.
+
+#### Helper log
+
+| Job | Minutes | Tokens | Tool calls | Result |
+|---|---|---|---|---|
 
 ## Report
 
