@@ -32,5 +32,6 @@ export async function runDailyCleanup(env: Env, now: number): Promise<void> {
       .prepare("DELETE FROM profile_changes WHERE changed_at <= ?1")
       .bind(now - LONGEST_CHANGE_LIMIT_MS),
     db.prepare("DELETE FROM sent_emails WHERE day_ends_at <= ?1").bind(now),
+    db.prepare("DELETE FROM match_starts WHERE day_ends_at <= ?1").bind(now),
   ]);
 }

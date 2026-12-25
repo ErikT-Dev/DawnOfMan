@@ -12,6 +12,7 @@ const TABLE_QUERIES = [
   "SELECT * FROM unfinished_matches ORDER BY account_id, room_id",
   "SELECT * FROM match_records ORDER BY id",
   "SELECT * FROM match_histories ORDER BY account_id, ended_at, record_id",
+  "SELECT * FROM match_starts ORDER BY day_ends_at, id",
   "SELECT * FROM replays ORDER BY code, ended_at, room_id",
 ];
 

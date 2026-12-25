@@ -12,3 +12,13 @@ CREATE TABLE match_histories (
 ) WITHOUT ROWID;
 
 ALTER TABLE rooms ADD COLUMN record_id TEXT;
+
+CREATE TABLE match_starts (
+  day_ends_at INTEGER NOT NULL,
+  id TEXT NOT NULL,
+  is_continued INTEGER NOT NULL,
+  players TEXT NOT NULL,
+  PRIMARY KEY (day_ends_at, id)
+) WITHOUT ROWID;
+
+ALTER TABLE rooms ADD COLUMN held_back INTEGER NOT NULL DEFAULT 0;

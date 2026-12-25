@@ -25,6 +25,8 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
     "At most 3 emails a day are sent for an account and to an address. Try again after 00:00 UTC.",
   email_not_sent: "The email could not be sent. Try again later.",
   site_daily_cap: "Daily limit reached, try again after 00:00 UTC.",
+  match_start_limit: "You have started 10 matches today. Try again after 00:00 UTC.",
+  site_game_limit: "Daily game limit reached, try again after 00:00 UTC.",
   link_expired: "That link has expired or was already used.",
   password_wrong: "That is not the password of this account.",
   room_not_found: "No room has that code.",

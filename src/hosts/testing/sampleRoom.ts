@@ -24,6 +24,7 @@ export function sampleRoom(state: RoomState): RoomView {
     rematchQuestionEndsAt: null,
     closeVote: null,
     recordId: null,
+    isHeldBack: false,
     serverTime: 0,
   };
 }

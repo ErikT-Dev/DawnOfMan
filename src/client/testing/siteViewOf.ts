@@ -35,6 +35,7 @@ export function siteViewOf(username: string, room: RoomOfNames | null): SiteView
             rematchQuestionEndsAt: null,
             closeVote: null,
             recordId: null,
+            isHeldBack: false,
             serverTime: 0,
             matchPlayers: isInMatch(rest)
               ? players.map((name) => ({ account: accountIdFor(name), username: name, icon: ICON }))

@@ -38,6 +38,7 @@ export function roomViewOf(
     rematchQuestionEndsAt: rematch?.endsAt ?? null,
     closeVote: closeVoteViewOf(closeVote, room, viewer),
     recordId: room.recordId,
+    isHeldBack: room.isHeldBack,
     serverTime: now,
   };
 }

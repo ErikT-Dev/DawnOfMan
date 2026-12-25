@@ -86,6 +86,7 @@ const WAITING_VIEW = {
     rematchQuestionEndsAt: null,
     closeVote: { calledBy: "Ann", askedCount: 2, yesCount: 1, endsAt: 60_000, mustAnswer: false },
     recordId: null,
+    isHeldBack: false,
     serverTime: 0,
   },
   savedGames: [

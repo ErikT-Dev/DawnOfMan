@@ -4,25 +4,30 @@ import type { AccountId } from "../shared/AccountId";
 import { accountsIn } from "./accountsIn";
 import { askRematch } from "./askRematch";
 import { currentRematchQuestion } from "./currentRematchQuestion";
-import { hasMostUnfinishedMatches } from "./hasMostUnfinishedMatches";
+import { findMatchLimit } from "./findMatchLimit";
 import { isBot } from "./isBot";
+import { isSiteMatchLimitReached } from "./isSiteMatchLimitReached";
 import type { RoomSql } from "./RoomSql";
 import type { StoredRoom } from "./StoredRoom";
 
 const FEWEST_PLAYERS = 2;
 
-type RoomStores = { readonly db: D1Database; readonly sql: RoomSql };
+type RoomStores = { readonly env: Env; readonly sql: RoomSql };
 
-async function isAtMatchLimit(
-  db: D1Database,
+async function findLimit(
+  env: Env,
   room: StoredRoom,
   account: AccountId,
-): Promise<boolean> {
-  return !accountsIn(room).some(isBot) && (await hasMostUnfinishedMatches(db, account));
+): Promise<ReasonCode | null> {
+  if (accountsIn(room).some(isBot)) {
+    return null;
+  }
+  const limit = await findMatchLimit(env.DB, account);
+  return limit ?? ((await isSiteMatchLimitReached(env)) ? "site_game_limit" : null);
 }
 
 async function answer(
-  { db, sql }: RoomStores,
+  { env, sql }: RoomStores,
   room: StoredRoom,
   account: AccountId,
   isAccepting: boolean,
@@ -38,8 +43,9 @@ async function answer(
   if (question.accepted.includes(account)) {
     return null;
   }
-  if (await isAtMatchLimit(db, room, account)) {
-    return "too_many_unfinished_matches";
+  const limit = await findLimit(env, room, account);
+  if (limit !== null) {
+    return limit;
   }
   sql.exec(
     "UPDATE rematch_question SET accepted = ?",
@@ -49,7 +55,7 @@ async function answer(
 }
 
 async function ask(
-  { db, sql }: RoomStores,
+  { env, sql }: RoomStores,
   room: StoredRoom,
   account: AccountId,
 ): Promise<ReasonCode | null> {
@@ -57,12 +63,13 @@ async function ask(
   if (room.state !== "ended" || room.players.length < FEWEST_PLAYERS || isAsked) {
     return "rematch_not_possible";
   }
-  if (await isAtMatchLimit(db, room, account)) {
-    return "too_many_unfinished_matches";
+  const limit = await findLimit(env, room, account);
+  if (limit !== null) {
+    return limit;
   }
   askRematch(sql, accountsIn(room), Date.now());
   for (const bot of accountsIn(room).filter(isBot)) {
-    await answer({ db, sql }, room, bot, true);
+    await answer({ env, sql }, room, bot, true);
   }
   return null;
 }

@@ -2,6 +2,7 @@ import type { ConnectionStatus } from "../shared/ConnectionStatus";
 import { LEFT_ROOM_CODE } from "../shared/LEFT_ROOM_CODE";
 import { LOGGED_OUT_CODE } from "../shared/LOGGED_OUT_CODE";
 import { MATCH_CLOSED_CODE } from "../shared/MATCH_CLOSED_CODE";
+import { MATCH_START_LIMIT_CODE } from "../shared/MATCH_START_LIMIT_CODE";
 import { OPENED_ELSEWHERE_CODE } from "../shared/OPENED_ELSEWHERE_CODE";
 import { START_NOT_ACCEPTED_CODE } from "../shared/START_NOT_ACCEPTED_CODE";
 import { TOO_MANY_REJECTIONS_CODE } from "../shared/TOO_MANY_REJECTIONS_CODE";
@@ -14,6 +15,8 @@ export function lastStatusOf(closeCode: number): ConnectionStatus | null {
       return "left_room";
     case START_NOT_ACCEPTED_CODE:
       return "start_not_accepted";
+    case MATCH_START_LIMIT_CODE:
+      return "match_start_limit";
     case MATCH_CLOSED_CODE:
       return "match_closed";
     case OPENED_ELSEWHERE_CODE:

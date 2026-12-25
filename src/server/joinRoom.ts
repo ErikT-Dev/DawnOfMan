@@ -19,18 +19,17 @@ import type { StoredAccount } from "./StoredAccount";
 
 const ADD_PLAYER = `UPDATE rooms
 SET players = json_insert(players, '$[#]', json((SELECT ${PLACE_OF_ACCOUNT} FROM accounts WHERE id = ?1))),
-asked_at = CASE WHEN json_array_length(players) + 1 = size THEN ?3 END
+asked_at = NULL, held_back = 0
 WHERE id = ?2 AND state = 'waiting' AND closed_at IS NULL AND json_array_length(players) < size
 AND EXISTS (SELECT 1 FROM accounts WHERE id = ?1) AND ${IS_FREE_TO_JOIN}
-AND NOT EXISTS (SELECT 1 FROM rejoin_waits WHERE room_id = ?2 AND account_id = ?1 AND removed_at > ?4)
-AND (${COUNT_UNFINISHED_MATCHES}) < ?5`;
+AND NOT EXISTS (SELECT 1 FROM rejoin_waits WHERE room_id = ?2 AND account_id = ?1 AND removed_at > ?3)
+AND (${COUNT_UNFINISHED_MATCHES}) < ?4`;
 
 async function addPlayer(db: D1Database, account: StoredAccount, roomId: string): Promise<boolean> {
-  const now = Date.now();
   const [added] = await db.batch([
     db
       .prepare(ADD_PLAYER)
-      .bind(account.id, roomId, now, now - REJOIN_WAIT_MS, MOST_UNFINISHED_MATCHES),
+      .bind(account.id, roomId, Date.now() - REJOIN_WAIT_MS, MOST_UNFINISHED_MATCHES),
     ...moveToRoom(db, account.id, roomId),
   ]);
   return (added?.meta.changes ?? 0) > 0;

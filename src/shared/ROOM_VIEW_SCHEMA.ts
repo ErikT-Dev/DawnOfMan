@@ -34,5 +34,6 @@ export const ROOM_VIEW_SCHEMA: v.GenericSchema<unknown, RoomView> = v.object({
     }),
   ),
   recordId: v.nullable(v.string()),
+  isHeldBack: v.boolean(),
   serverTime: v.number(),
 });

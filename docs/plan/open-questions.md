@@ -5872,6 +5872,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   17. **Which record a room's match has** (builder of 1.2) is kept in a new column `record_id` of `rooms`, in migration `0011`,
       written in the row that the end of a match writes anyway. Option: work the id out from the start of the match, which
       only the room knows. Easy to undo until the deploy.
+  18. **The browser tests start more than 50 matches a day** (builder of 2.1) when they run more than once on one computer. The
+      Worker's variable `SITE_MATCHES_PER_DAY` replaces the 50 when it is a positive whole number, as `CLOCK_SCALE` does for the
+      clock. Only the browser tests' own servers set it; it is not in `wrangler.jsonc`, so the live site keeps 50. Option: empty the
+      table between tests. Easy to undo.
+  19. **When two rooms want the last match of the day** (builder of 2.1). The room whose last yes comes second is held back as in 6,
+      its answers are cleared and its players stay. For a rematch the question ends and everyone stays in the room.
+      Option: count when the room fills, so rooms that never start use up matches. Easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM7.2, RM7.3, RM7.4, RM8.7, RM9.2), `history.md` (HI1.3, HI2.1), `harness/HARNESS.md`,
   `harness/scenarios/daily-limits.yaml`, `chat.yaml`, `after-the-match.yaml`, `harness/required.yaml`; neither rule file is
   part of the published rulebook page. The rest in the Progress items of the phase file.

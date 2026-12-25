@@ -13,16 +13,18 @@ const ROOM_SIZE_SCHEMA = v.union([
   ),
 ]);
 
+const FLAG_SCHEMA = v.pipe(
+  v.number(),
+  v.transform((flag) => flag === 1),
+);
+
 const ACCEPTED_SCHEMA = v.array(ACCOUNT_ID_SCHEMA);
 
 export const ROOM_ROW_SCHEMA: v.GenericSchema<unknown, StoredRoom> = v.object({
   id: v.string(),
   code: v.string(),
   size: ROOM_SIZE_SCHEMA,
-  isPublic: v.pipe(
-    v.number(),
-    v.transform((isPublic) => isPublic === 1),
-  ),
+  isPublic: FLAG_SCHEMA,
   state: v.picklist(["waiting", "running", "ended", "saved"]),
   players: ROOM_PLACES_SCHEMA,
   accepted: v.pipe(
@@ -34,4 +36,5 @@ export const ROOM_ROW_SCHEMA: v.GenericSchema<unknown, StoredRoom> = v.object({
   endedAt: v.nullable(v.number()),
   closedAt: v.nullable(v.number()),
   recordId: v.nullable(v.string()),
+  isHeldBack: FLAG_SCHEMA,
 });

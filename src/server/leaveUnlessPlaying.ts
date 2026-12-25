@@ -10,7 +10,7 @@ export function leaveUnlessPlaying(
   const isFreePlace = `place.value ->> 'account' IN (${accounts})
 AND (rooms.state <> 'running' OR NOT EXISTS (SELECT 1 FROM unfinished_matches AS playing
 WHERE playing.account_id = place.value ->> 'account' AND playing.room_id = rooms.id))`;
-  const freePlaces = `UPDATE rooms SET asked_at = NULL,
+  const freePlaces = `UPDATE rooms SET asked_at = NULL, held_back = 0,
 accepted = CASE state WHEN 'running' THEN accepted ELSE '[]' END, players = (
   SELECT json_group_array(json(place.value) ORDER BY place.key)
   FROM json_each(rooms.players) AS place WHERE NOT (${isFreePlace})

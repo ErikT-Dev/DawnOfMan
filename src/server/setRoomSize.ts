@@ -11,8 +11,7 @@ import { siteViewOf } from "./siteViewOf";
 import type { StoredAccount } from "./StoredAccount";
 import type { StoredRoom } from "./StoredRoom";
 
-const CHANGE_SIZE = `UPDATE rooms SET size = ?3, accepted = '[]',
-asked_at = CASE WHEN json_array_length(players) = ?3 THEN ?4 END
+const CHANGE_SIZE = `UPDATE rooms SET size = ?3, accepted = '[]', asked_at = NULL, held_back = 0
 WHERE id = ?1 AND state = 'waiting' AND size <> ?3 AND json_array_length(players) <= ?3
 AND players ->> '$[0].account' = ?2`;
 
@@ -44,7 +43,7 @@ export async function setRoomSize(
   if (rejection !== null || room === null) {
     return rejectedMessage(null, rejection ?? "not_in_room");
   }
-  const changed = await db.prepare(CHANGE_SIZE).bind(room.id, account.id, size, Date.now()).run();
+  const changed = await db.prepare(CHANGE_SIZE).bind(room.id, account.id, size).run();
   if (changed.meta.changes > 0) {
     await refreshRoom(env, room.id);
     return siteViewMessage(await siteViewOf(db, account));

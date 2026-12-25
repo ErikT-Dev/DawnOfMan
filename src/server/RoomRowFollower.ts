@@ -4,6 +4,7 @@ import { acceptedMessage } from "./acceptedMessage";
 import type { AccountId } from "../shared/AccountId";
 import { accountsIn } from "./accountsIn";
 import { attachmentOf } from "./attachmentOf";
+import { askToStart } from "./askToStart";
 import { chatHistoryFor } from "./chatHistoryFor";
 import { chatPlacesOf } from "./chatPlacesOf";
 import { claimRematch } from "./claimRematch";
@@ -25,6 +26,7 @@ import { freeExpiredSavedGame } from "./freeExpiredSavedGame";
 import { hasWaitedInRoom } from "./hasWaitedInRoom";
 import { isBot } from "./isBot";
 import { isContinuing } from "./isContinuing";
+import { isReadyToAsk } from "./isReadyToAsk";
 import { isOpen } from "./isOpen";
 import { isOpenRoom } from "./isOpenRoom";
 import { keepAbsences } from "./keepAbsences";
@@ -39,12 +41,12 @@ import { noteMatchClosed } from "./noteMatchClosed";
 import { noteMatchEnd } from "./noteMatchEnd";
 import { noteChatPlayers } from "./noteChatPlayers";
 import type { OpenRoom } from "./OpenRoom";
-import { openStartQuestion } from "./openStartQuestion";
 import { playerInRoom } from "./playerInRoom";
 import { PublicRoomsNews } from "./PublicRoomsNews";
 import { rejectedMessage } from "./rejectedMessage";
 import { removeWithRejoinWait } from "./removeWithRejoinWait";
 import { RETRY_PAUSE_MS } from "./RETRY_PAUSE_MS";
+import type { RemovedPlayer } from "./RemovedPlayer";
 import type { RoomEvent } from "./RoomEvent";
 import { roomViewMessage } from "./roomViewMessage";
 import type { RoomStep } from "./RoomStep";
@@ -56,11 +58,12 @@ import type { StartMatch } from "./StartMatch";
 import type { StoredRoom } from "./StoredRoom";
 import { takeRematchIntent } from "./takeRematchIntent";
 import { turnAwayOthers } from "./turnAwayOthers";
+import { unansweringIn } from "./unansweringIn";
 import { UpdateQueue } from "./UpdateQueue";
 import type { WaitingRoomRemoval } from "./WaitingRoomRemoval";
 
 const MOST_CHANGES_AT_ONCE = 20;
-const CHANGED: RoomStep = { kind: "changed", unanswering: [] };
+const CHANGED: RoomStep = { kind: "changed", removed: [] };
 
 type FollowerMatch = {
   readonly stage: () => MatchStage;
@@ -70,10 +73,6 @@ type FollowerMatch = {
   readonly start: StartMatch;
   readonly forget: () => void;
 } & ConstructorParameters<typeof DeletedPlayers>[1];
-
-function isFull({ players, size }: StoredRoom): boolean {
-  return players.length >= size;
-}
 
 export class RoomRowFollower {
   readonly deletedPlayers: DeletedPlayers;
@@ -112,7 +111,7 @@ export class RoomRowFollower {
       await this.readRow({});
       const { id } = this.ctx;
       const room = id.name === undefined ? null : await findRoom(this.env.DB, { id: id.name });
-      const stores = { db: this.env.DB, sql: this.ctx.storage.sql };
+      const stores = { env: this.env, sql: this.ctx.storage.sql };
       const refusal = await takeRematchIntent(stores, room, account, message);
       if (refusal !== null) {
         reply = rejectedMessage(actionId, refusal);
@@ -184,7 +183,7 @@ export class RoomRowFollower {
   private async settle(
     roomId: string,
     closing: WebSocket | null,
-    unanswering: ReadonlyArray<AccountId> = [],
+    removed: ReadonlyArray<RemovedPlayer> = [],
     changesLeft = MOST_CHANGES_AT_ONCE,
   ): Promise<SettledRoom> {
     if (changesLeft === 0) {
@@ -195,15 +194,15 @@ export class RoomRowFollower {
     const isOver = stage === "over";
     if (room === null || (room.state === "saved" && !isOver) || stage === "running") {
       const hasMatchClosed = room?.state === "saved" && !hasWaitedInRoom(this.ctx.storage.sql);
-      return { room, nextChangeAt: null, hasMatchClosed, unanswering };
+      return { room, nextChangeAt: null, hasMatchClosed, removed };
     }
     const step =
       room.state === "waiting" && !(isOver && isContinuing(room))
         ? await this.stepWhileWaiting(room, closing, Date.now())
         : await this.stepAfterStart(room, Date.now());
     return step.kind === "settled"
-      ? { room, nextChangeAt: step.nextChangeAt, hasMatchClosed: false, unanswering }
-      : this.settle(roomId, closing, [...unanswering, ...step.unanswering], changesLeft - 1);
+      ? { room, nextChangeAt: step.nextChangeAt, hasMatchClosed: false, removed }
+      : this.settle(roomId, closing, [...removed, ...step.removed], changesLeft - 1);
   }
 
   private async stepWhileWaiting(
@@ -211,9 +210,8 @@ export class RoomRowFollower {
     closing: WebSocket | null,
     now: number,
   ): Promise<RoomStep> {
-    if (isFull(room) && room.askedAt === null) {
-      await openStartQuestion(this.env.DB, room.id, now);
-      return CHANGED;
+    if (isReadyToAsk(room)) {
+      return { kind: "changed", removed: await askToStart(this.env, room.id, now) };
     }
     const connected = connectedAccountsOf(this.ctx.getWebSockets(), closing);
     const away = accountsIn(room).filter(
@@ -225,12 +223,7 @@ export class RoomRowFollower {
       return { kind: "settled", nextChangeAt: removal?.at ?? null };
     }
     await this.remove(room.id, removal, now);
-    return removal.kind === "away"
-      ? CHANGED
-      : {
-          kind: "changed",
-          unanswering: accountsIn(room).filter((account) => !room.accepted.includes(account)),
-        };
+    return removal.kind === "away" ? CHANGED : { kind: "changed", removed: unansweringIn(room) };
   }
 
   private async stepAfterStart(room: StoredRoom, now: number): Promise<RoomStep> {
@@ -252,7 +245,9 @@ export class RoomRowFollower {
   private async stepAfterMatch(room: StoredRoom, now: number): Promise<RoomStep> {
     const rematch = currentRematchQuestion(this.ctx.storage.sql, room, now);
     if (rematch?.isAcceptedByAll === true) {
-      await claimRematch(this.env.DB, room);
+      if (!(await claimRematch(this.env, room, now))) {
+        this.ctx.storage.sql.exec("DELETE FROM rematch_question");
+      }
       return CHANGED;
     }
     const closesAt = (room.endedAt ?? 0) + ENDED_ROOM_LASTS_MS;

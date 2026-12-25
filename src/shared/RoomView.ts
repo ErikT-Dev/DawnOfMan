@@ -15,5 +15,6 @@ export type RoomView = {
   readonly rematchQuestionEndsAt: number | null;
   readonly closeVote: CloseVoteView | null;
   readonly recordId: string | null;
+  readonly isHeldBack: boolean;
   readonly serverTime: number;
 };
