@@ -5893,6 +5893,10 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       kit's. Test matches are counted apart. Each step closes at most 20 rooms, picked at random so that rooms that cannot be reached
       do not hold up the others. Counting reads every room once per request, saved games included; only the people who run the site
       ask, and an index would add a written row to the match end, whose budget is full. Easy to undo.
+  23. **The check went over its 5 minutes** (fixer of 3.1). The harness plays the site's scenarios on up to 3 servers at once (one per 2
+      cores), each in its own process with its own database, before the kit's runner asks for their answers; an answer to
+      another scenario than the one asked for fails it. The coverage of the rules is measured over the engine's tests only, with the
+      same limits. Options: raise the time budget; play fewer scenarios in the check; a change in the kit's runner. Easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM7.2, RM7.3, RM7.4, RM8.7, RM9.2), `history.md` (HI1.3, HI2.1), `harness/HARNESS.md`,
   `harness/scenarios/daily-limits.yaml`, `chat.yaml`, `after-the-match.yaml`, `harness/required.yaml`; neither rule file is
   part of the published rulebook page. The rest in the Progress items of the phase file.

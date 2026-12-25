@@ -124,6 +124,11 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   test matches apart, and how many rooms are still open. Each step closes at most 20 rooms. Option: another number. Shows up on the page `/maintenance/`.
 - Protected (WF-04), the site driver in `tools/harness/`: it accepts `maintenance` in given and the step `switch_maintenance`, and a refused
   step must leave the switch unchanged too. The checks are stricter.
+- Q150.23, protected (WF-04), `tools/harness/` (12 new files, `createHarnessSetup.ts`, its test and `runProjectHarness.test.ts`): the
+  harness plays the site's scenarios on up to 3 servers at once, each with its own database, to keep the check under 5 minutes.
+  Every scenario still runs, and the same runner judges it. No check is weaker. Option: one after another, 80 seconds longer.
+- Q150.23, protected (WF-04), the `test` script in `package.json`: the coverage of the rules counts only the engine's own tests, no longer
+  the server's. The limits are unchanged and harder to meet. Option: count all tests, about 25 seconds longer.
 
 ## Waiting for the owner
 
@@ -288,14 +293,28 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
     - No gain: a cache of Vitest's modules, a lighter setup of the server tests, making the given accounts of a scenario side by side.
     - What takes the time: 318 scenarios, one after another on one server (about 150 of the harness's 170 seconds). Playing them on two
       servers needs a change in the kit's harness runner.
-- [ ] **3.1 The maintenance switch** (large). RM9.1, RM9.2 first half, SV1.8, Q150.14. `POST /site/maintenance` (on or off) and
+  - The time, fixed (2026-12-25), Q150.23, without a change in the kit: 3.65, 3.62 and 3.54 minutes, from 5.12 and 5.21.
+    - The 333 scenarios of the site took 160 s: 70 s to set up what is given, 13 s to empty the site between two of them, the rest in
+      their steps and answers. It is many short requests one after another; nothing there waits for long without a reason, except 3 scenarios
+      of 2 s each that wait to see that no email comes.
+    - `playSiteScenarios.ts` now plays them on up to 3 servers, each in its own process with its own database, and the kit's runner gets
+      their answers in its own order and judges them as before. Alone, the harness takes 82 s instead of 163.
+    - Measuring the coverage of the rules slowed every server and client test (125 s together, 90 s without). `npm run test` now measures it
+      over the engine's tests only, then runs the others. The limits are the same and harder to meet: branches 90.9 % of at least 90
+      (95.9 % when the server's tests counted too).
+    - `AccountSettings.test.tsx` failed once in these runs, as it had before: its first test loaded the account page
+      within the 1 second it may wait. `openSiteAt.tsx` now loads the page beforehand.
+  - For later items: **every item** new code in `src/rules/` needs its tests in the engine's tests, since server tests no longer count toward
+    its coverage. **The finisher**: the scenario "When only one player is left the match ends and that player wins" (`leaving.yaml`, required
+    at the end of this phase) fails about half of the time (7 of 12 on one server, through the driver as it was): its room has no `match`, so
+    the seats are drawn at random, and it expects Ann in seat 1. A `match` in its room (`{ turn: 1 }`) seats the players as listed.
+- [x] **3.1 The maintenance switch** (large). RM9.1, RM9.2 first half, SV1.8, Q150.14. `POST /site/maintenance` (on or off) and
   a way to ask for the state and the number of running matches, test matches apart, both as `answerTestRoomRequest.ts`: 404
   without the secret. Switching on writes the switch first, then has a limited number of rooms close per request and says how
   many are left. A running match closes as in SV1.6 (`LiveMatch.close`); a waiting room is deleted, and one that waits to
   continue goes back to `saved`. A room that cannot be reached is left for the next step. The driver: `switch_maintenance`
   (it switches to the other state) and `maintenance` in given, set after the rooms.
-  - Built (2026-12-25), not ticked: the full check fails on its time alone, 5.12 and 5.21 of 5 minutes on an idle computer, with every
-    step passed (harness 182 and 185 s, tests 118 and 119 s). Next: bring the check under 5 minutes; nothing of the item is left to build.
+  - Done (2026-12-25). The full check failed on its time alone, 5.12 and 5.21 of 5 minutes; fixed under "The check's reliability".
   - `answerMaintenanceRequest.ts` answers `GET` and `POST /site/maintenance` (`{ isUnderMaintenance }`) with
     `MaintenanceState.ts`: the switch, the running matches (`inProgress`), the running test matches and the open rooms (waiting or
     running). `switchMaintenance.ts` writes the one row of the new table `maintenance` (a row means on), then `closeOpenRooms.ts` has up to
