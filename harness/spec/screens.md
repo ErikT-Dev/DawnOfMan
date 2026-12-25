@@ -66,6 +66,13 @@ disagree, this file wins.
     the winner is the last player left, or when nobody is left (Q149.23).
   - In the tribes panel a click on a player's name opens their match history (HI2.3). A small button
     "Board" on each tribe's card shows that tribe in the stats panel (UI2.6, Q150.26).
+  - In the Traditions window, Choose home terrain has one Adopt button for each hex with a Human of
+    the player, and names the home terrain once it is chosen (Q150.33).
+  - In the Discoveries window the player ticks the techs to discover, which may be on two cards
+    (D5.2); the Discover button of a card with a ticked tech discovers all the ticked ones. Every
+    tech on a card has its picture, and says when it is mastered and which option was chosen. The
+    buttons for mastering (A2) stand between the cards held and the complete cards, and the
+    resource to give up for a card's bonus is chosen above the card row (Q94.7, Q150.33).
   - The numbers on the map's hex boards are in the system's sans-serif font (Q99.1).
   - The stats panel keeps the board's rows in their order, Age among them (Q102.2); its tiles
     are 4 to a row, and the settlements, lost settlements and domestications one line each

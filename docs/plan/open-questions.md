@@ -5943,6 +5943,14 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       the picture's width, was 72%), or it hid the figures. The map draws the picture once when the selection or something on the
       island changes, so there is no second 3D drawing area; option: a second one, which loads every model twice into the graphics card.
       Only the player's own units and settlements can be selected, so an undiscovered hex is never in the panel. Easy to undo.
+  33. **The Traditions and Discoveries windows as designed** (builder of 4.6). The design has one Discover button per card and no way to choose the
+      techs, but D5.2 lets the player discover any 2 techs on the cards held. Each undiscovered tech has a tick, and the button of every card with a
+      ticked tech discovers all the ticked ones; option: one button for all cards. The design has no Mastering, no resource to give up and one
+      Adopt button for the home terrain, which needs a hex; those controls stay, in the design's look, and UI2.1 lists them. As designed, the
+      complete cards are one line with their numbers and ages: what they give is in the Learnings, but how often a tech on them
+      was mastered no longer shows; option: the cards with their techs, as before. Outside the player's turn the buttons are greyed out, since the design's
+      buttons carry the prices; option: no buttons. A card text shows "[Human]" as "Human", and as "Humans" after a
+      number or "all", on every screen; the card data and what is sent keep the brackets. Easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM7.2, RM7.3, RM7.4, RM8.7, RM9.2, RM9.3), `history.md` (HI1.3, HI2.1, HI2.3), `screens.md` (UI2.1), `harness/HARNESS.md`,
   `harness/scenarios/daily-limits.yaml`, `chat.yaml`, `after-the-match.yaml`, `leaving.yaml`, `harness/required.yaml`; neither rule file is
   part of the published rulebook page. The rest in the Progress items of the phase file.

@@ -115,6 +115,10 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   The turn's time is now large and gold, as designed. Option: the design's two labels. Shows up in the top bar of the game screen.
 - Q150.32: the picture of the selected hex shows its tile with the units, settlements and domestications on it, as in the approved design. The
   large board on it is a little smaller, so that it hides less of them. Option: the tile alone. Shows up in the selected hex panel.
+- Q150.33 (spec UI2.1): the Traditions and Discoveries windows follow the approved design. Kept beside it: ticks to choose the 2 techs to discover, a
+  picture for every tech, the Mastering buttons, the resource to give up, and an Adopt button per hex for the home terrain. As designed, complete cards are
+  listed by number and age only, without their techs, and outside the player's turn the buttons are greyed out instead of missing.
+  Card texts say "Human" and "Humans" instead of "[Human]". Option: the complete cards with their techs. Shows up in both windows and on the boards.
 - Protected (WF-04), `tools/rulebook/` (`writeRulesPageToSite.ts`, a new file and its test): the rules page on the site asks once whether
   maintenance is on and then shows the message. The published rulebook page is unchanged.
 - Protected (WF-04), `playwright.config.ts`, `e2e/SCALED_CLOCK_SERVER.ts`, two new files beside it and `kit.json`, which now protects those two: the
