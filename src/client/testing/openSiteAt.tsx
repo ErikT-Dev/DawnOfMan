@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import { vi } from "vitest";
+import "../AccountScreen";
 import { replaceAddressHash } from "../replaceAddressHash";
 import { SiteScreens } from "../SiteScreens";
 import { SiteStore } from "../SiteStore";
