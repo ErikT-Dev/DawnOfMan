@@ -129,6 +129,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   Every scenario still runs, and the same runner judges it. No check is weaker. Option: one after another, 80 seconds longer.
 - Q150.23, protected (WF-04), the `test` script in `package.json`: the coverage of the rules counts only the engine's own tests, no longer
   the server's. The limits are unchanged and harder to meet. Option: count all tests, about 25 seconds longer.
+- Q150.24, harness (WF-05): the scenario "When only one player is left the match ends and that player wins" now gives who sits where, so
+  it no longer fails by chance. What it expects is unchanged. Option: expect the winner by name only, which checks less.
 
 ## Waiting for the owner
 
@@ -305,9 +307,8 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
     - `AccountSettings.test.tsx` failed once in these runs, as it had before: its first test loaded the account page
       within the 1 second it may wait. `openSiteAt.tsx` now loads the page beforehand.
   - For later items: **every item** new code in `src/rules/` needs its tests in the engine's tests, since server tests no longer count toward
-    its coverage. **The finisher**: the scenario "When only one player is left the match ends and that player wins" (`leaving.yaml`, required
-    at the end of this phase) fails about half of the time (7 of 12 on one server, through the driver as it was): its room has no `match`, so
-    the seats are drawn at random, and it expects Ann in seat 1. A `match` in its room (`{ turn: 1 }`) seats the players as listed.
+    its coverage. The scenario "When only one player is left the match ends and that player wins" (`leaving.yaml`) failed
+    about half of the time, since its room drew the seats at random; fixed (2026-12-25, Q150.24), 20 of 20.
 - [x] **3.1 The maintenance switch** (large). RM9.1, RM9.2 first half, SV1.8, Q150.14. `POST /site/maintenance` (on or off) and
   a way to ask for the state and the number of running matches, test matches apart, both as `answerTestRoomRequest.ts`: 404
   without the secret. Switching on writes the switch first, then has a limited number of rooms close per request and says how

@@ -5897,6 +5897,10 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       cores), each in its own process with its own database, before the kit's runner asks for their answers; an answer to
       another scenario than the one asked for fails it. The coverage of the rules is measured over the engine's tests only, with the
       same limits. Options: raise the time budget; play fewer scenarios in the check; a change in the kit's runner. Easy to undo.
+  24. **Who sits where when a scenario gives no match** (builder of 3.2). "When only one player is left the match ends and that player
+      wins" expects seat 1 to win, but gave no `match`, so the seats were drawn at random (RM1.13) and it failed about half of the time. Its room now
+      gives `match: { turn: 1 }`, which seats the players as listed; what it expects is unchanged. No other scenario of a
+      running, ended or saved room without a `match` depends on that draw. Option: expect the winner by name only, which checks less. Easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM7.2, RM7.3, RM7.4, RM8.7, RM9.2), `history.md` (HI1.3, HI2.1), `harness/HARNESS.md`,
-  `harness/scenarios/daily-limits.yaml`, `chat.yaml`, `after-the-match.yaml`, `harness/required.yaml`; neither rule file is
+  `harness/scenarios/daily-limits.yaml`, `chat.yaml`, `after-the-match.yaml`, `leaving.yaml`, `harness/required.yaml`; neither rule file is
   part of the published rulebook page. The rest in the Progress items of the phase file.
