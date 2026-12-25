@@ -1,15 +1,16 @@
 import type { HarnessSetup } from "../../kit/tools/harness-runner/HarnessSetup.ts";
+import type { ScenarioDriver } from "../../kit/tools/harness-runner/ScenarioDriver.ts";
 import type { PlayedSimulation } from "../simulator/PlayedSimulation.ts";
 import { GAME_DRIVER } from "./GAME_DRIVER.ts";
 import { readBudgetLimits } from "./readBudgetLimits.ts";
 import { runProjectChecks } from "./runProjectChecks.ts";
-import { SITE_DRIVER } from "./SITE_DRIVER.ts";
 
 export function createHarnessSetup(
   playMatches: (isPhaseEnd: boolean) => Promise<PlayedSimulation>,
+  siteDriver: ScenarioDriver,
 ): HarnessSetup {
   return {
-    drivers: [GAME_DRIVER, SITE_DRIVER],
+    drivers: [GAME_DRIVER, siteDriver],
     budgetLimits: readBudgetLimits(),
     budgetsCheckedElsewhere: {
       "emails-per-day": "the server tests of the daily cap in npm run test (src/server/reserveEmail.test.ts)",
