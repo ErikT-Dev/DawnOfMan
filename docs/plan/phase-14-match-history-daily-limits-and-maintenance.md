@@ -387,7 +387,7 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
     "Try again", which reads only the page again: the message in place of every page replaces it. **Finisher** `rematch.spec.ts`
     ("played to its end is played again") fails with `daily_limit_reached`: its random players take more than 2,000 actions in two matches in one
     room, the limit of 2.2. Not checked on the code before this item, which does not touch the limit; it needs a setting for the test servers as Q150.18 has, or a shorter match.
-- [ ] **4.2 The record after the match, and the limits** (large). UI3.1, RM7.2 to RM7.5. The match record from the card at the top
+- [x] **4.2 The record after the match, and the limits** (large). UI3.1, RM7.2 to RM7.5. The match record from the card at the top
   of the stats panel (Q148.29), opened as a window so the card stays short. The messages of the limits: in the lobby for a
   player who was refused or removed, in the waiting room for a room held back ("Daily game limit reached, try again after
   00:00 UTC", the exact words of RM7.4), after a match, in the chat, and on the game screen at 2,000 actions, where the
@@ -405,6 +405,8 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
     the match no longer reaches the window below it (`useDialogFocus.ts`): Tab did not work there.
   - For later items: **4.3** A page over the match makes the game `inert`; the open window then ignores the keyboard. **Finisher** the
     screenshots of `dailyLimits.spec.ts`, `endOfMatch.spec.ts` and `matchHistories.spec.ts` are not committed.
+  - Ticked by the coordinator (2026-12-25): the full check on this code is green in 3.61 minutes. Windows had been optimizing the drives
+    during the three slow runs.
 - [ ] **4.3 Maintenance on the screens** (large). RM9.2, RM9.3, UI3.1. The maintenance message in place of every page, the rules
   page and the privacy notice included, with "Try again"; the rules page is made by `tools/rulebook/`, and its published
   copy must stay the same (`npm run harness:check`). The page `/maintenance/` as `test-room/` (`vite.config.ts`,
