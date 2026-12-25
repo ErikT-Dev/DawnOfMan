@@ -484,6 +484,7 @@ Written by the finisher and the coordinator.
 | Builder 4.2 and the rematch browser test | 44 | 275,975 | 69 | partial: built, the check over its time while Windows optimized the drives |
 | Builder 4.3 | 15 | 225,456 | 32 | done |
 | Builder 4.4 and the browser test of maintenance | 23 | 271,361 | 70 | done; three large differences become 4.5 and 4.6 |
+| Builder 4.5 | 18 | 204,731 | 29 | done |
 
 ## Report
 
