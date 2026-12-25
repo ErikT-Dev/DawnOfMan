@@ -1,8 +1,11 @@
 import { DurableObject } from "cloudflare:workers";
 import type { AccountId } from "../shared/AccountId";
+import { MAINTENANCE_CODE } from "../shared/MAINTENANCE_CODE";
 import { findOnlinePlayer } from "./findOnlinePlayer";
 import { isOpen } from "./isOpen";
+import { isUnderMaintenance } from "./isUnderMaintenance";
 import { LatestMessage } from "./LatestMessage";
+import { MAINTENANCE_PASS_HEADER } from "./MAINTENANCE_PASS_HEADER";
 import type { OpenTab } from "./OpenTab";
 import { openTabOf } from "./openTabOf";
 import { playersOnlineMessage } from "./playersOnlineMessage";
@@ -13,7 +16,11 @@ import { UpdateQueue } from "./UpdateQueue";
 
 const POLICY_VIOLATION_CODE = 1008;
 
-const TAB_OF_A_VISITOR: OpenTab = { token: null, player: null };
+const VISITOR = { token: null, player: null };
+
+function closeOneForMaintenance(connection: WebSocket): void {
+  connection.close(MAINTENANCE_CODE, "maintenance");
+}
 
 export class PlayersOnline extends DurableObject<Env> {
   private readonly updates = new UpdateQueue();
@@ -37,6 +44,15 @@ export class PlayersOnline extends DurableObject<Env> {
     await this.updates.afterEarlier(async () => this.sendPublicRooms());
   }
 
+  closeForMaintenance(): void {
+    for (const connection of this.openConnections(null)) {
+      if (!openTabOf(connection).hasMaintenancePass) {
+        closeOneForMaintenance(connection);
+      }
+    }
+    this.sendChangedList(null);
+  }
+
   override async fetch(request: Request): Promise<Response> {
     if (request.headers.get("Upgrade") !== "websocket") {
       return new Response("Expected a WebSocket", { status: 400 });
@@ -44,10 +60,16 @@ export class PlayersOnline extends DurableObject<Env> {
     const token = tokenFromSocketProtocols(request);
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server);
-    server.serializeAttachment(TAB_OF_A_VISITOR);
+    const hasMaintenancePass = request.headers.get(MAINTENANCE_PASS_HEADER) === "true";
+    const visitor: OpenTab = { ...VISITOR, hasMaintenancePass };
+    server.serializeAttachment(visitor);
     await this.updates.afterEarlier(async () => {
+      if (!hasMaintenancePass && (await isUnderMaintenance(this.env.DB))) {
+        closeOneForMaintenance(server);
+        return;
+      }
       const player = await findOnlinePlayer(this.env.DB, token);
-      server.serializeAttachment(player === null ? TAB_OF_A_VISITOR : { token, player });
+      server.serializeAttachment(player === null ? visitor : { ...visitor, token, player });
       this.sendListTo(server);
       if (player !== null) {
         await sendSavedGames(this.env.DB, player.account, [server]);
@@ -74,11 +96,12 @@ export class PlayersOnline extends DurableObject<Env> {
   private async refreshTabs(isConcerned: (account: AccountId) => boolean): Promise<void> {
     await this.updates.afterEarlier(async () => {
       for (const connection of this.openConnections(null)) {
-        const { token, player } = openTabOf(connection);
+        const tab = openTabOf(connection);
+        const { token, player } = tab;
         if (player !== null && isConcerned(player.account)) {
           const current = await findOnlinePlayer(this.env.DB, token);
           connection.serializeAttachment(
-            current === null ? TAB_OF_A_VISITOR : { token, player: current },
+            current === null ? { ...tab, ...VISITOR } : { ...tab, player: current },
           );
         }
       }

@@ -17,6 +17,7 @@ const OPEN_TAB_SCHEMA: v.GenericSchema<unknown, OpenTab> = v.object({
       }),
     }),
   ),
+  hasMaintenancePass: v.optional(v.boolean(), false),
 });
 
 export function openTabOf(connection: WebSocket): OpenTab {

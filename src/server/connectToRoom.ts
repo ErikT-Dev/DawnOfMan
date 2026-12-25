@@ -1,6 +1,7 @@
 import { findLogin } from "./findLogin";
 import { findRoom } from "./findRoom";
 import { finishStart } from "./finishStart";
+import { mayUseDuringMaintenance } from "./mayUseDuringMaintenance";
 import { notFound } from "./notFound";
 import { ROOM_SOCKET_PROTOCOL } from "../shared/ROOM_SOCKET_PROTOCOL";
 import { roomConnectionRequest } from "./roomConnectionRequest";
@@ -24,7 +25,10 @@ export async function connectToRoom(request: Request, env: Env, code: string): P
     return notFound();
   }
   await finishStart(env, room);
-  const opened = await env.ROOMS.getByName(room.id).fetch(roomConnectionRequest(account.id, token));
+  const hasMaintenancePass = await mayUseDuringMaintenance(request, env);
+  const opened = await env.ROOMS.getByName(room.id).fetch(
+    roomConnectionRequest(account.id, token, hasMaintenancePass),
+  );
   return new Response(null, {
     status: opened.status,
     webSocket: opened.webSocket,

@@ -133,7 +133,6 @@ describe("switching maintenance on", () => {
 
     expect(await tab.closed).toBe(LEFT_ROOM);
     expect(await savedRoomRow(id)).toBeNull();
-    expect((await sendAs(owner, "open_site")).reply).toMatchObject({ view: { room: null } });
     expect(await savedRoomRow(game.id)).toEqual({
       ...closedBefore,
       state: "saved",
@@ -141,6 +140,7 @@ describe("switching maintenance on", () => {
       inRoom: 0,
     });
     await stateAfter("POST", OFF);
+    expect((await sendAs(owner, "open_site")).reply).toMatchObject({ view: { room: null } });
     for (const token of game.tokens) {
       const { status } = await sendAs(token, "continue_game", { code: game.code });
       expect(status).toBe(200);

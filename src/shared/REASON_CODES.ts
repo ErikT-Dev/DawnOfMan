@@ -1,5 +1,6 @@
 export const REASON_CODES = [
   "wrong_protocol_version",
+  "maintenance",
   "invalid_token",
   "not_logged_in",
   "stale_state",

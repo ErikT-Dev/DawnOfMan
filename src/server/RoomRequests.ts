@@ -1,6 +1,7 @@
 import type { ServerMessage } from "../shared/ServerMessage";
 import { attachmentOf } from "./attachmentOf";
 import type { ConnectionAttachment } from "./ConnectionAttachment";
+import { isUnderMaintenance } from "./isUnderMaintenance";
 import { rejectedMessage } from "./rejectedMessage";
 import type { RoomRequest } from "./RoomRequest";
 import type { RoomRowFollower } from "./RoomRowFollower";
@@ -55,6 +56,9 @@ export class RoomRequests {
     receivedAt: number,
   ): Promise<ReadonlyArray<ServerMessage>> {
     const attachment = attachmentOf(connection);
+    if (!attachment.hasMaintenancePass && (await isUnderMaintenance(this.env.DB))) {
+      return [rejectedMessage(request.actionId, "maintenance")];
+    }
     const lastAccepted = lastAcceptedOf(request.type);
     if (lastAccepted !== null && receivedAt - (attachment[lastAccepted] ?? 0) < PAUSE_MS) {
       return [rejectedMessage(request.actionId, "too_fast")];
