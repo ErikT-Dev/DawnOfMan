@@ -447,6 +447,13 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
     `roomCodes.test.ts` now.
   - The full check is green in 4.8 minutes, against 3.75 at 4.3; the reason was not looked for.
 
+- [ ] **4.5 The picture of the selected hex** (large). UI2.5, Q94.5, FE-01, difference 1 of 4.4. The selected hex panel shows a picture of the
+  hex itself with its 3D tile, in place of the flat coloured hexagon. Within the bundle and model budgets, with nothing hidden from the player shown.
+- [ ] **4.6 The Traditions and Discoveries windows as designed** (large). FE-01, differences 2 and 3 of 4.4. Both windows laid out as in the approved
+  design, and card texts without the rules' brackets, on every screen that shows them. What the windows do stays as the spec says. Then tick 4.4.
+  - Decided by the coordinator (2026-12-25): the three differences are built, not listed in UI2.1. The exit criteria ask for them, and the owner approved
+    the design (D12); listing them would change what was approved.
+
 ### Finish
 
 Written by the finisher and the coordinator.
@@ -467,6 +474,7 @@ Written by the finisher and the coordinator.
 | Builder 4.1 | 36 | 304,761 | 63 | done; one browser test fails, passed on to 4.2 |
 | Builder 4.2 and the rematch browser test | 44 | 275,975 | 69 | partial: built, the check over its time while Windows optimized the drives |
 | Builder 4.3 | 15 | 225,456 | 32 | done |
+| Builder 4.4 and the browser test of maintenance | 23 | 271,361 | 70 | done; three large differences become 4.5 and 4.6 |
 
 ## Report
 
