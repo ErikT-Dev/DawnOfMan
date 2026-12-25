@@ -5,6 +5,7 @@ import { runDailyCleanup } from "./runDailyCleanup";
 import { acceptAll } from "./testing/acceptAll";
 import { closeWhileAway } from "./testing/closeWhileAway";
 import { continueAll } from "./testing/continueAll";
+import { recordsKept } from "./testing/recordsKept";
 import { registerWithPassword } from "./testing/registerWithPassword";
 import { rejectedReply } from "./testing/rejectedReply";
 import { roomIdOf } from "./testing/roomIdOf";
@@ -198,6 +199,7 @@ describe("guests the daily cleanup deletes", () => {
   it("leave their match together, so nobody wins it", async () => {
     const running = await runningMatchOf(["Unused1", "Unused2"]);
     const saved = await savedGameOf(["Unused3", "Unused4"]);
+    const recordsBefore = await recordsKept();
     await loseUseOf(["Unused1", "Unused2", "Unused3", "Unused4"]);
 
     await runDailyCleanup(env, Date.now());
@@ -206,6 +208,7 @@ describe("guests the daily cleanup deletes", () => {
       expect(await savedRoomRow(id)).toBeNull();
       expect(await env.ROOMS.getByName(id).replay()).toContain('"server:leave-1-2"');
     }
+    expect(await recordsKept()).toBe(recordsBefore);
     expect(await accountExists("Unused1")).toBe(false);
     expect(await accountExists("Unused4")).toBe(false);
   });

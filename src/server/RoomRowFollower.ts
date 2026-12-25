@@ -31,6 +31,7 @@ import { keepAbsences } from "./keepAbsences";
 import { keepReplay } from "./keepReplay";
 import { LeaversToNote } from "./LeaversToNote";
 import { leaveUnlessPlaying } from "./leaveUnlessPlaying";
+import { matchRecordOf } from "./matchRecordOf";
 import type { MatchStage } from "./MatchStage";
 import { nextRemovalOf } from "./nextRemovalOf";
 import { nextReplayExpiryOf } from "./nextReplayExpiryOf";
@@ -241,8 +242,9 @@ export class RoomRowFollower {
     if (closed !== null) {
       await noteMatchClosed(this.env, room.id, closed);
     } else if (this.match.stage() === "over") {
-      const endedAt = keepReplay(this.ctx.storage.sql, room.code, now);
-      await noteMatchEnd(this.env, room, endedAt);
+      const { sql } = this.ctx.storage;
+      const endedAt = keepReplay(sql, room.code, now);
+      await noteMatchEnd(this.env, room, matchRecordOf(sql, endedAt));
     }
     return CHANGED;
   }

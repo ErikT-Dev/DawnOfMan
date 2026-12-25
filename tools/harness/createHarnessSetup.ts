@@ -17,6 +17,8 @@ export function createHarnessSetup(
         "the server tests of the public rooms in npm run test (src/server/publicRooms.test.ts)",
       "d1-rows-written-per-match-start":
         "the server tests of the unfinished matches in npm run test (src/server/unfinishedMatches.test.ts)",
+      "d1-rows-written-per-match-end":
+        "the server tests of the end of a match in npm run test (src/server/endedRoom.test.ts)",
       "check-time": "the check's own timer in npm run check (tools/check/checkTool.ts)",
       "initial-download": "size-limit in npm run check (.size-limit.js)",
       "game-screen-code": "size-limit in npm run check (.size-limit.js)",

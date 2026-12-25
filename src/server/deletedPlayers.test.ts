@@ -4,6 +4,7 @@ import { acceptAll } from "./testing/acceptAll";
 import { closeWhileAway } from "./testing/closeWhileAway";
 import { continueAll } from "./testing/continueAll";
 import { deleteAccountOldWay } from "./testing/deleteAccountOldWay";
+import { matchRecordsOf } from "./testing/matchRecordsOf";
 import { rejectedReply } from "./testing/rejectedReply";
 import { roomOfReply } from "./testing/roomOfReply";
 import { runningMatchOf } from "./testing/runningMatchOf";
@@ -16,6 +17,12 @@ import { unfinishedPlayersOf } from "./testing/unfinishedPlayersOf";
 import { watchConsole } from "./testing/watchConsole";
 
 const NO_ROOM = { view: { room: null, savedGames: [] } };
+
+async function historiesHolding(recordId: string | undefined): Promise<unknown> {
+  return env.DB.prepare("SELECT count(*) AS kept FROM match_histories WHERE record_id = ?")
+    .bind(recordId ?? "")
+    .first("kept");
+}
 
 async function accountIdOf(username: string): Promise<unknown> {
   return env.DB.prepare("SELECT id FROM accounts WHERE username = ?").bind(username).first("id");
@@ -59,6 +66,9 @@ describe("a match with a player whose account was deleted before leaving was bui
 
     expect(await winnersOf(match.id)).toEqual([await accountIdOf("OldWay1")]);
     expect(await unfinishedPlayersOf(match.id)).toEqual([]);
+    const [kept] = await matchRecordsOf(["OldWay1"]);
+    expect(kept?.record).toMatchObject({ players: [{ result: "won" }, { result: "left" }] });
+    expect(await historiesHolding(kept?.id)).toBe(1);
     expect(roomOfReply(await openSite(match))).toMatchObject({ state: "ended" });
     expect(await sendAsPlayer(match, 0, "leave_room")).toMatchObject(NO_ROOM);
   });

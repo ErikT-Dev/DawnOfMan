@@ -1,6 +1,8 @@
 import { accountsIn } from "./accountsIn";
 import { FORGET_UNFINISHED_MATCH } from "./FORGET_UNFINISHED_MATCH";
 import { IS_BOT_PLACE } from "./IS_BOT_PLACE";
+import { keepMatchRecord } from "./keepMatchRecord";
+import type { MatchRecord } from "./MatchRecord";
 import { refreshPlayersOnline } from "./refreshPlayersOnline";
 import type { StoredRoom } from "./StoredRoom";
 
@@ -14,10 +16,12 @@ SELECT code, ended_at, id FROM rooms WHERE id = ?1 AND state = 'ended'`;
 const DELETE_EMPTY_ROOM = `DELETE FROM rooms WHERE id = ?1 AND state = 'ended'
 AND NOT EXISTS (SELECT 1 FROM json_each(rooms.players) AS place WHERE NOT ${IS_BOT_PLACE})`;
 
-export async function noteMatchEnd(env: Env, room: StoredRoom, endedAt: number): Promise<void> {
+export async function noteMatchEnd(env: Env, room: StoredRoom, record: MatchRecord): Promise<void> {
+  const keepingRecord = await keepMatchRecord(env.DB, room.id, record);
   await env.DB.batch([
-    env.DB.prepare(END_MATCH).bind(room.id, endedAt),
+    env.DB.prepare(END_MATCH).bind(room.id, record.endedAt),
     env.DB.prepare(NOTE_REPLAY).bind(room.id),
+    ...keepingRecord,
     env.DB.prepare(FORGET_UNFINISHED_MATCH).bind(room.id),
     env.DB.prepare(DELETE_EMPTY_ROOM).bind(room.id),
   ]);

@@ -90,12 +90,29 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Q150.13 and Q150.14: a page `/maintenance/` for the people who run the site takes the secret, switches maintenance, counts
   the running matches and lets that browser use the site meanwhile. Option: commands only.
 - Protected (WF-04), `harness/required.yaml`: 5 new scenarios of this phase for Q150.5 and Q150.11. Nothing leaves the list.
+- Protected (WF-04), `tools/harness/createHarnessSetup.ts`: one line names the server test that measures
+  `d1-rows-written-per-match-end`, so the harness report no longer lists it as unmeasured. No check is weaker.
+- Protected (WF-04), the site driver in `tools/harness/`: `records` and `history` are read from the match records in the
+  database instead of answered with nothing, and a refused message must leave them unchanged too. The checks are stricter.
 
 ## Waiting for the owner
 
 Nothing. The site's secret is `SITE_SECRET`, which the owner set in phase 02 (`npx wrangler secret list` names it, checked
 2026-12-25). The owner needs its value to try maintenance on the live site; if it is lost, `npx wrangler secret put
 SITE_SECRET` sets a new one. The rules changed here are not on the rulebook page, so it is not published again.
+
+## Going back
+
+Only for when the new version must be taken off the live site after the deploy (D1-03). Each item that adds to migration
+`0011` adds its part here. Not tried yet.
+
+1. `npx wrangler rollback`. No database command is needed for the match records: `0011` only adds tables, which the previous
+   version neither reads nor writes.
+
+What happens while the previous version is live:
+
+- **Match records** made so far are kept but not shown. A match that ends meanwhile gets none, also not later: only its
+  replay is kept, for 30 days.
 
 ## Progress
 
@@ -127,7 +144,7 @@ missing in `src/shared/REASON_CODES.ts` (`maintenance`, `daily_limit_reached`, `
 Order: 1.1, 1.2, 2.1, 2.2, 2.3, 3.1, 3.2, 4.1, 4.2, 4.3, 4.4. 1.2 needs 1.1; 2.2 needs 2.1; 3.2 needs 3.1 and 2.3; 4.1 and 4.2
 need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
 
-- [ ] **1.1 Writing match records** (large). HI1.1 to HI1.3, Q150.1, Q150.2, Q150.8. The record is made from the state by a
+- [x] **1.1 Writing match records** (large). HI1.1 to HI1.3, Q150.1, Q150.2, Q150.8. The record is made from the state by a
   pure function in `src/rules/` (AR-07): results, places, points as they happened (`victoryPoints`) and each line of SC1.2
   (`endPointsOf.ts` only gives the sum: split it, and keep one source), age, settlements by level, completed cards.
   Players who left: `TribeDeparture.ts`, whose `leftAt` orders them. Start: `MatchSetup.startedAt`; end: `keepReplay.ts`;
@@ -136,6 +153,19 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
   match without a winner (SV4.4) or a test match. One history row per player whose account still exists, found by
   player, newest first, without scanning (D1-04). Budget `d1-rows-written-per-match-end` for a match of 4 in
   `endedRoom.test.ts`, named in `createHarnessSetup.ts`. Write "Going back" (as in the phase 13 file) for migration `0011`.
+  - Done (2026-12-25). `tribeResultsOf.ts` makes the results, `endPointLinesOf.ts` the lines of SC1.2 (`endPointsOf.ts` adds
+    them up), `matchRecordOf.ts` the record from the room's storage, `keepMatchRecord.ts` the statements in the batch of
+    `noteMatchEnd.ts`. The end of a match counts as the moment of `keepReplay.ts`.
+  - For later items: **1.2** The record is JSON in `match_records.record` (type `MatchRecord.ts`, no schema to read it with yet),
+    with its players in the order of their places; the winners are those with the result `won`. Its id is a hash of the room's id and
+    `startedAt`, so it can be shown in an address. `match_histories` is read backwards by its primary key
+    (`account_id, ended_at, record_id`). The history rows of an account deleted later stay, so reading a history must check
+    that the account still exists. **2.2** The end of a match of 4 writes **11** rows, measured in `endedRoom.test.ts` as an exact
+    number; one row more is the whole budget of 12.
+  - Differs: the driver already reads `records` and `history` from the database (`recordsForThen.ts`, `historyForThen.ts`), since it
+    refused to run once the tables existed; `noMatchRecordsYet.ts` is gone. **1.2** can read them through the site's intents
+    instead, and adds `open_history` and the screen. Six scenarios of `history.yaml` and the four of `leaving.yaml` pass now; the
+    first two of `history.yaml` still need `deck_in_play` and `decks` in a room's given match.
 - [ ] **1.2 Reading records and histories** (large). HI1.4, HI2.1, HI2.3, HI2.4, Q150.9. Two site intents without login
   (`handleSiteIntent.ts`): a player's history, in pages of a fixed size since it can grow without bound, and one record.
   Current usernames and icons, "Deleted player" without an icon or id for an account that is gone. Account ids in the
