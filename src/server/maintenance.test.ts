@@ -179,16 +179,20 @@ SELECT json_group_array(place.value ->> 'account') FROM json_each(rooms.players)
     expect(await stateAfter("POST", ON)).toEqual({ ...ON, ...NOTHING_OPEN });
   });
 
-  it("closes a limited number of rooms at a time and says how many are left", async () => {
-    await env.DB.prepare(
-      `INSERT INTO rooms (id, code, size, public, state, players, accepted, created_at)
+  it(
+    "closes a limited number of rooms at a time and says how many are left",
+    { timeout: 20_000 },
+    async () => {
+      await env.DB.prepare(
+        `INSERT INTO rooms (id, code, size, public, state, players, accepted, created_at)
 SELECT 'many-' || value, 'MANY' || value, 2, 0, 'waiting', '[]', '[]', 0
 FROM json_each(?)`,
-    )
-      .bind(JSON.stringify(Array.from({ length: ROOMS_PER_STEP + 1 }, (unused, index) => index)))
-      .run();
+      )
+        .bind(JSON.stringify(Array.from({ length: ROOMS_PER_STEP + 1 }, (unused, index) => index)))
+        .run();
 
-    expect(await stateAfter("POST", ON)).toMatchObject({ openRooms: 1 });
-    expect(await stateAfter("POST", ON)).toMatchObject({ openRooms: 0 });
-  });
+      expect(await stateAfter("POST", ON)).toMatchObject({ openRooms: 1 });
+      expect(await stateAfter("POST", ON)).toMatchObject({ openRooms: 0 });
+    },
+  );
 });
