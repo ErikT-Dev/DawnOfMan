@@ -401,3 +401,43 @@
   then:
     delivered:
       Bob: [hello]
+
+- name: A player at the daily action limit cannot create a room
+  covers: [RM7.2]
+  given:
+    accounts:
+      - { name: Ann, actions_today: 2000 }
+  when:
+    - { action: create_room, as: Ann, size: 2 }
+  then:
+    rejected: daily_limit_reached
+
+- name: A player who has started 10 matches today cannot accept a rematch and stays in the room
+  covers: [RM7.3]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob, starts_today: 10 }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: ended }
+  when:
+    - { action: ask_rematch, as: Ann }
+    - { action: answer_rematch, as: Bob, answer: "yes" }
+  then:
+    rejected: match_start_limit
+    rooms:
+      - { code: ABCDEF, players: [Ann, Bob], state: ended }
+
+- name: After 50 matches on the site today a rematch cannot be asked for
+  covers: [RM7.4]
+  given:
+    today: { matches_started: 50 }
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: ended }
+  when:
+    - { action: ask_rematch, as: Ann }
+  then:
+    rejected: site_game_limit

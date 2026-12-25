@@ -402,6 +402,7 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 | `chat_too_fast` | Less than 2 seconds since the player's last message (RM5.5). |
 | `chat_limit_reached` | The player has sent 100 messages in the room (RM5.5). |
 | `cannot_mute` | The player to mute is not another player in the room (RM5.6). |
+| `too_fast` | Less than 2 seconds since the last mute, unmute or rematch question of this connection (RM8.7). |
 | `vote_open` | A close vote is already open (SV1.4). |
 | `vote_limit` | The player already called a vote this round (SV1.4). |
 | `no_question_open` | There is no start, rematch or vote to answer. |

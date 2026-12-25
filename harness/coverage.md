@@ -432,9 +432,9 @@ it by hand.
 | RM6.1 | replays (1) | Covered |
 | RM6.2 | replays (3) | Covered |
 | RM7.1 | daily-limits (3) | Covered |
-| RM7.2 | daily-limits (9) | Covered |
-| RM7.3 | daily-limits (6), saved-games (1) | Covered |
-| RM7.4 | daily-limits (3), saved-games (1) | Covered |
+| RM7.2 | daily-limits (10) | Covered |
+| RM7.3 | daily-limits (7), saved-games (1) | Covered |
+| RM7.4 | daily-limits (4), saved-games (1) | Covered |
 | RM7.5 | daily-limits (5) | Covered |
 | RM8.1 | messages (2) | Covered |
 | RM8.2 | messages (2) | Covered |
@@ -442,6 +442,7 @@ it by hand.
 | RM8.4 | messages (4) | Covered |
 | RM8.5 | messages (3) | Covered |
 | RM8.6 | connections (1) | Covered |
+| RM8.7 | after-the-match (1), chat (1) | Covered |
 | RM9.1 | maintenance (2) | Covered |
 | RM9.2 | maintenance (7) | Covered |
 | RM9.3 | maintenance (1) | Covered |
@@ -512,8 +513,8 @@ it by hand.
 
 ## Summary
 
-- Rules: 390
-- Scenarios: 812
+- Rules: 391
+- Scenarios: 817
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none

@@ -5812,3 +5812,56 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `harness/spec/rooms.md` (RM10.1), `harness/scenarios/accounts.yaml`, `saved-games.yaml`, `harness/required.yaml`,
   `docs/plan/phase-13-saved-games-and-leaving.md`, `phase-14-match-history-daily-limits-and-maintenance.md`; the
   rest in the Progress items named there.
+
+## Q150. Settled at the start of phase 14
+
+- **From:** the starter of phase 14 (2026-12-25), reading the phase file against `history.md`, `rooms.md`, their
+  scenarios and the code of phase 13.
+- **Questions and solutions:**
+  1. **The database change. Hard to undo:** migration `0011` adds tables for match records, match histories, the matches
+     started today, the actions and chat messages of the day and the maintenance switch, and a column on `rooms` for a full
+     room held back by RM7.4. It only adds (D1-02). Option: keep the records in the rooms, which are deleted.
+  2. **What a match record keeps. Hard to undo:** records are kept for good, and a value left out now is missing from every
+     match played until it is added. A record holds everything HI1.2 lists, with the players' account ids in place of
+     names, and the current names are looked up when it is shown (HI1.4). Matches that ended before this phase get no record.
+  3. **Match starts are one row per match, not one per player.** A match start may write 10 rows and writes 6 now (measured
+     for 4 players), so a count per player would make 11. One row names the players, and says whether the match started or
+     continued; both limits count today's rows, at most about 50. Easy to undo.
+  4. **The actions of the day are counted in the room.** A write to the database at every action would add up to 15,000 rows
+     a day. A player plays only one running match at a time (RM2.1), so the room counts in the row it saves anyway,
+     starting from the day's count in the database, and writes the count back, one row for the match, when the
+     match ends or closes or a player leaves. The new field is optional, so `SAVE_SCHEMA_VERSION` stays 8. The end of a
+     match of 4 then writes about 12 rows, the whole budget: 6 now, 1 record, 4 history rows and this one. Option: a
+     database write per action.
+  5. **Creating a room and rematches at a limit (RM7.2, RM7.3, RM7.4).** RM7.2 named only joining and continuing, though a
+     player who creates a room at the limit would be removed as soon as it fills. RM7.3 removes a player who reached a limit
+     when a match starts, but a rematch removes nobody (RM4.3). Creating is refused too; so is asking for or accepting a
+     rematch, with the reason of the limit. Written into the rules, with 3 scenarios (WF-05). Easy to undo.
+  6. **A full room when the site has had its 50 matches (RM7.4).** Its players are told at once and not asked to accept. The
+     room asks again only after its players or its size changed, as the rule says, also after midnight. Option: ask by itself
+     at 00:00 UTC, when most players would be gone. Easy to undo.
+  7. **At the action limit (RM7.2)** making room in a full pool is accepted too. It can come at the end of the turn, and
+     without it a player could end the turn only by running out of time. Those choices count, as every accepted action.
+     Written into the rule. Easy to undo.
+  8. **Leaving at the same moment, and tied winners (HI1.3, HI2.1).** Guests deleted by the same daily run leave together
+     (Q149.12), so they share a place. An entry of the history shows every winner. Written into the rules. Easy to undo.
+  9. **How a username opens a history (HI2.3).** A match shows the name a player had when they joined (AC2.3), so a name can
+     belong to someone else by now. The views get the player's account id. It is random and proves nothing: only the
+     session token does (AC-01). Bots and deleted players have none. Option: look the name up. Easy to undo.
+  10. **Test rooms (RM10.1)** count toward no limit, their chat messages included, and get no match record.
+  11. **The pause between mutes and rematch questions** (review finding R6 of 12) is 2 seconds, as between chat messages, for
+      each connection, refused with the new reason `too_fast`. It is rule RM8.7 with 2 scenarios (WF-05). It is kept with the
+      connection, so it writes nothing. Option: no reason, the message is ignored. Easy to undo.
+  12. **Maintenance on open pages (RM9.2).** A page that is already open shows the message at once, since the site tells every
+      open tab. It says so in the rule. When maintenance is over, the player presses "Try again"; the page does not ask by
+      itself, which would cost requests. The rules page and the privacy notice ask the site once when they open. Easy to undo.
+  13. **Using the site during maintenance (RM9.3).** A browser cannot send the secret with a WebSocket. The page for the people
+      who run the site (`/maintenance/`, beside `/test-room/`) trades the secret for a cookie that scripts cannot read and
+      that holds a signed pass with an end time, not the secret. Option: send the secret with every message from the page's
+      storage. Easy to undo.
+  14. **Switching on closes rooms in steps.** One request of the Free plan may make 1,000 calls to Cloudflare's own services
+      (Q149.18), so each closes a limited number and says how many are left; the page goes on until none is.
+      The switch itself is on from the first step, so nothing new starts meanwhile. Easy to undo.
+- **Where:** `harness/spec/rooms.md` (RM7.2, RM7.3, RM7.4, RM8.7, RM9.2), `history.md` (HI1.3, HI2.1), `harness/HARNESS.md`,
+  `harness/scenarios/daily-limits.yaml`, `chat.yaml`, `after-the-match.yaml`, `harness/required.yaml`; neither rule file is
+  part of the published rulebook page. The rest in the Progress items of the phase file.

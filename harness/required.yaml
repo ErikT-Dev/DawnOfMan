@@ -123,6 +123,7 @@ scenarios:
       - "Only one rematch is asked at a time"
       - "A player who leaves the room ends the rematch asking at once"
       - { name: "The 24 hours of the room start again when a rematch ends", phase: "13" }
+      - { name: "A second rematch question on the same connection within 2 seconds is refused", phase: "14" }
   ages:
     phase: "06"
     names:
@@ -168,6 +169,7 @@ scenarios:
       - "A message 2 seconds after the last one is sent"
       - "A player who has sent 100 messages in the room cannot send more"
       - "The 100 messages are counted per player"
+      - { name: "A second mute on the same connection within 2 seconds is refused", phase: "14" }
   closing:
     phase: "13"
     names:
@@ -256,6 +258,9 @@ scenarios:
       - "After 90 emails on the site today no more are sent"
       - "The 90th email of the day is still sent"
       - "The site's chat cap starts again at midnight UTC"
+      - "A player at the daily action limit cannot create a room"
+      - "A player who has started 10 matches today cannot accept a rematch and stays in the room"
+      - "After 50 matches on the site today a rematch cannot be asked for"
   discovery:
     phase: "06"
     names:

@@ -227,3 +227,18 @@
   then:
     rooms:
       - { code: ABCDEF, state: ended, exists: true }
+
+- name: A second rematch question on the same connection within 2 seconds is refused
+  covers: [RM8.7]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+    rooms:
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: ended }
+  when:
+    - { action: ask_rematch, as: Ann }
+    - { action: answer_rematch, as: Bob, answer: "no" }
+    - { action: ask_rematch, as: Ann }
+  then:
+    rejected: too_fast
