@@ -477,6 +477,18 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
 
 Written by the finisher and the coordinator.
 
+Finisher (2026-12-25), no findings:
+
+- Every section the phase builds carries phase 14 in `harness/required.yaml`.
+- Local: `npm run check` green in 3.83 minutes; `npm run harness:phase-end` green.
+- GitHub run 51832540162 on `9dcf278`: green. `check`, 1280x720 and 1920x1080 passed at once; 2560x1440 passed on the one rerun.
+  The first time "a match moves to another tab, is taken back and shows the lobby as soon as its login ends"
+  (`accountSettings.spec.ts`) waited over 5 seconds for the log-out button: the trace shows it arriving under a second later.
+- Screenshots made locally with two workers, at the three sizes. Two tests failed once there and passed when run again
+  alone: `firstPath.spec.ts` at 1920x1080 (no "in a match" status within 5 seconds) and "a guest signs up during a match by
+  keyboard" (`accountScreens.spec.ts`) at 2560x1440 (the confirm-email panel did not get the focus).
+- `docs/enforcement.md`: no change; the new budget and tests run in checks that are listed.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
