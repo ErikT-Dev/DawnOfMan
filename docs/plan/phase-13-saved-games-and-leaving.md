@@ -1,6 +1,6 @@
 # Phase 13: Saved games and leaving
 
-Status: ready to deploy
+Status: done
 
 ## Goal
 
@@ -84,107 +84,107 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## For the owner's approval
 
-- The wording of seven sentences in `saving.md` (SV1.3, SV1.7, SV2.3, SV3.1, SV3.5, SV4.3, SV4.6) and of SV4.2, and both
+- approved (2026-12-25). The wording of seven sentences in `saving.md` (SV1.3, SV1.7, SV2.3, SV3.1, SV3.5, SV4.3, SV4.6) and of SV4.2, and both
   updates of the rulebook page: approved by the owner (2026-12-24 and 2026-12-25).
-- Q149.11 and Q149.12: the vote, continuing and leaving are sent to the site with the room's code, not over the room's
+- approved (2026-12-25). Q149.11 and Q149.12: the vote, continuing and leaving are sent to the site with the room's code, not over the room's
   connection; guests of one match deleted by the same daily run leave it at the same moment, so nobody wins a match they
   all leave. Option: the room's connection; one after another. Shows up nowhere by itself.
-- Q149.25: the simulated matches call a close vote about once in 20 turns, and `alarm-writes-per-turn` measures 1.15 of 2 with
+- approved (2026-12-25). Q149.25: the simulated matches call a close vote about once in 20 turns, and `alarm-writes-per-turn` measures 1.15 of 2 with
   them. Players who call a vote in every turn would bring it to about 3. Option: a higher rate in the simulator. Shows up in the
   harness report.
-- Protected (WF-04), the simulator in `tools/simulator/` (R2): matches are closed by vote, loaded from their save and
+- approved (2026-12-25). Protected (WF-04), the simulator in `tools/simulator/` (R2): matches are closed by vote, loaded from their save and
   continued, votes are refused or run out, players also leave closed matches, and the alarm changes of all of it count; a
   phase-end run fails when none of it happened. Needed for the budgets and invariants to cover saved games; no
   check is weaker and no match is added.
-- Protected (WF-04), the harness's site driver in `tools/harness/` (R5): the real time a clock or time bank may differ by
+- approved (2026-12-25). Protected (WF-04), the harness's site driver in `tools/harness/` (R5): the real time a clock or time bank may differ by
   counts from the moment a continued match went on, not from the start of the scenario. Needed because the wider allowance
   could hide missing free time on a slow run; the check is stricter.
-- Q149.24 (SV4.4, SV4.5): a player whose account was deleted during a match before this phase leaves that match as soon as its
+- approved (2026-12-25). Q149.24 (SV4.4, SV4.5): a player whose account was deleted during a match before this phase leaves that match as soon as its
   room is next used, so the last player with an account wins it. A saved game with one player left cannot be continued; it
   ends. Option: the deleted player stays in the match as away. Shows up in matches that were running at the deploy.
-- Q149.23 (spec UI2.1): the close vote shows as a card at the top of the stats panel or in an open window; "Close match" calls
+- approved (2026-12-25). Q149.23 (spec UI2.1): the close vote shows as a card at the top of the stats panel or in an open window; "Close match" calls
   it at once, "Leave match" asks first. A player who left sees no votes, and the chat opens for them. A failed vote ends without a
   message. Option: a question before the vote; a message after it. Shows up on the game screen.
-- Q149.22: the lobby shows the saved games above the public rooms, and offers to leave one once creating or joining is
+- approved (2026-12-25). Q149.22: the lobby shows the saved games above the public rooms, and offers to leave one once creating or joining is
   refused for the limit of 3. After a match closed, a player who was not connected reads both possible causes. Option: the
   list below "Join a room"; the server sends the cause. Shows up in the lobby.
-- Q149.3 (**hard to undo**): a change to the live database adds columns and an index for saved games (when a
+- approved (2026-12-25). Q149.3 (**hard to undo**): a change to the live database adds columns and an index for saved games (when a
   match was closed, its round, each player's victory points). It only adds; running matches go on. Option:
   ask every room for its saved game each time the lobby opens. Shows up nowhere by itself. **Going back to the previous
   version needs one more command** ("Going back" below); saved games are then hidden until the next deploy, not lost.
-- Q149.4 (**hard to undo**): the saved form of a match gains fields for closing, continuing and leaving. A match
+- approved (2026-12-25). Q149.4 (**hard to undo**): the saved form of a match gains fields for closing, continuing and leaving. A match
   saved before reads as one that was never closed or left, so no running match is lost. Option: raise the
   save version, which closes every running match at the deploy.
-- Q149.1 (protected, WF-04; TE-04: moves requirements to a later phase): `harness/required.yaml` gives six
+- approved (2026-12-25). Q149.1 (protected, WF-04; TE-04: moves requirements to a later phase): `harness/required.yaml` gives six
   scenarios phase 14, because they check match records or the daily counts, which are built there. Server
   tests cover their other parts now. Option: build match records and daily counts now. Shows up in the
   harness report.
-- Q149.2 (WF-05): two scenarios contradicted the spec and change: a saved game with an impossible room code
+- approved (2026-12-25). Q149.2 (WF-05): two scenarios contradicted the spec and change: a saved game with an impossible room code
   (AC1.3), and the wait after which a continued choice uses the time bank (TL4.3), 12 seconds instead of 7.
-- Q149.5 (spec SV3.5): a continued player gets the free time again and keeps what was left of the first.
+- approved (2026-12-25). Q149.5 (spec SV3.5): a continued player gets the free time again and keeps what was left of the first.
   Option: the new free time replaces the rest of the first. Shows up in the turn clock after continuing.
-- Q149.6 (spec SV1.3): a player asked who goes away can still answer when back, one who leaves the match is no
+- approved (2026-12-25). Q149.6 (spec SV1.3): a player asked who goes away can still answer when back, one who leaves the match is no
   longer asked, and the vote ends when its caller leaves. Option: going away counts as yes.
-- Q149.7 (spec SV2.3, SV3.1): the room of a saved game can also be joined with its code by its players, and a
+- approved (2026-12-25). Q149.7 (spec SV2.3, SV3.1): the room of a saved game can also be joined with its code by its players, and a
   saved game is not deleted while a player waits in it. Option: from the list only.
-- Q149.8 (spec SV4.3, SV4.6): the attack of a player who leaves is called off when the attacked unit still has
+- approved (2026-12-25). Q149.8 (spec SV4.3, SV4.6): the attack of a player who leaves is called off when the attacked unit still has
   to escape, and a player who left can go straight to another room. Option: the attack goes on.
-- Q149.9 (spec RM10.1): test matches can be closed, continued and left; bots do not keep one open, and it ends
+- approved (2026-12-25). Q149.9 (spec RM10.1): test matches can be closed, continued and left; bots do not keep one open, and it ends
   when no person is left. Option: delete a test match instead of closing it.
-- Q149.10: a room closed because its save is outdated keeps only its replay records, until their 30 days are
+- approved (2026-12-25). Q149.10: a room closed because its save is outdated keeps only its replay records, until their 30 days are
   over. Rooms closed that way before this phase keep their small remains. Option: search for them by hand.
-- Q149.13: no index of unfinished matches by room, which would break the budget for a match start, and the 5 minutes
+- approved (2026-12-25). Q149.13: no index of unfinished matches by room, which would break the budget for a match start, and the 5 minutes
   away follow the match's clock scale (1 on the live site). Option: the index. Shows up nowhere by itself.
-- Q149.14 (TL4.3, TL2.2): free time given again that a choice of another player interrupts goes on after it. Option:
+- approved (2026-12-25). Q149.14 (TL4.3, TL2.2): free time given again that a choice of another player interrupts goes on after it. Option:
   it is lost. Shows up in the turn clock after continuing.
-- Q149.15 (SV1.3, SV1.4): an answer to a close vote is final, and a vote that closed the match still counts as its caller's
+- approved (2026-12-25). Q149.15 (SV1.3, SV1.4): an answer to a close vote is final, and a vote that closed the match still counts as its caller's
   vote of that round after continuing. Option: a yes can become a no; the vote is forgotten when the match closes.
-- Q149.16 (SV3.1, RM5.1): players still in the match keep reading its chat while they are not back yet, and the room of a
+- approved (2026-12-25). Q149.16 (SV3.1, RM5.1): players still in the match keep reading its chat while they are not back yet, and the room of a
   saved game has no owner and shows as private. Option: the chat starts when they rejoin. Shows up in the waiting room.
-- Q149.17 (SV2.1): the saved games list starts with the match closed last, shows saved test matches too, and gives names
+- approved (2026-12-25). Q149.17 (SV2.1): the saved games list starts with the match closed last, shows saved test matches too, and gives names
   and icons as they were when the players joined. Option: names as they are now. Shows up in the lobby (5.1).
-- Q149.18 (SV2.3): one daily run deletes at most 100 expired saved games, the oldest first. Option: no limit. Shows up nowhere
+- approved (2026-12-25). Q149.18 (SV2.3): one daily run deletes at most 100 expired saved games, the oldest first. Option: no limit. Shows up nowhere
   by itself.
-- Q149.19 (SV4.2, SV4.3, TB4.3): with its pieces and cards, a tribe that leaves loses its Food, resources, Action,
+- approved (2026-12-25). Q149.19 (SV4.2, SV4.3, TB4.3): with its pieces and cards, a tribe that leaves loses its Food, resources, Action,
   Influence, Strength and age, and no longer counts as a rival for the strongest tribe; its victory points stay. A unit the
   attacked tribe must lose is still lost when the attack is called off. Option: it keeps them. Shows up in the tribes
   panel (5.2). SV4.2 says it since 2026-12-25; the owner approved the sentence and the rulebook page.
-- Q149.20 (SV1.3, SV3.3, RM10.1): a close vote passes when everyone still asked said yes, also when nobody asked is left;
+- approved (2026-12-25). Q149.20 (SV1.3, SV3.3, RM10.1): a close vote passes when everyone still asked said yes, also when nobody asked is left;
   players waiting to continue are asked anew when someone leaves the match; a test match ends without a winner when its
   last person leaves. Option: an earlier yes stays; the last bot wins. Shows up in the vote and the waiting room.
-- Q149.20 (WF-05): the scenario "A player who left their running match shows as online" also lists the two players still
+- approved (2026-12-25). Q149.20 (WF-05): the scenario "A player who left their running match shows as online" also lists the two players still
   in the match, who have the site open. Option: none, AC3.1 asks for it.
-- Q149.21 (SV4.5, AC1.14 to AC1.16): a guest is logged out and an account deleted only once every match took the leaving;
+- approved (2026-12-25). Q149.21 (SV4.5, AC1.14 to AC1.16): a guest is logged out and an account deleted only once every match took the leaving;
   otherwise the player is told to try again, and the daily run tries the next day. One daily run leaves at most 100
   matches. Others in a match keep seeing a deleted player's old name there. Option: delete at once and leave later.
   Shows up when logging out as a guest or deleting an account.
-- Q149.21 (WF-05): two scenarios of `accounts.yaml` say in given that the match has 3 players, so that Ann has seat 1; what
+- approved (2026-12-25). Q149.21 (WF-05): two scenarios of `accounts.yaml` say in given that the match has 3 players, so that Ann has seat 1; what
   they expect is unchanged. Option: none, the seats were random.
-- Protected (WF-04), the harness's site driver in `tools/harness/` (4.2): the step `leave_match`, and `card_row` in given for
+- approved (2026-12-25). Protected (WF-04), the harness's site driver in `tools/harness/` (4.2): the step `leave_match`, and `card_row` in given for
   a match on the site. Needed for the scenarios of leaving; no check is weaker.
-- Invariant (WF-05) `game-ends-with-the-age-6-deck` (4.1): a match also ends when fewer than 2 players are still in it
+- approved (2026-12-25). Invariant (WF-05) `game-ends-with-the-age-6-deck` (4.1): a match also ends when fewer than 2 players are still in it
   (SV4.4). Option: none, SV4.4 asks for it.
-- Protected (WF-04), the simulator in `tools/simulator/` (4.1): players leave at random in the random matches, the end of a
+- approved (2026-12-25). Protected (WF-04), the simulator in `tools/simulator/` (4.1): players leave at random in the random matches, the end of a
   match by leaving is checked, the turn must belong to a player who has not left, and a phase-end run fails when
   nobody left. Needed for the invariants to cover leaving; no check is weaker.
-- Protected (WF-04), the harness's site driver in `tools/harness/` (4.1): `left` in given makes the player leave the given
+- approved (2026-12-25). Protected (WF-04), the harness's site driver in `tools/harness/` (4.1): `left` in given makes the player leave the given
   match through the engine, and `left` in then shows the real value, where it was always "no". Needed for "A player who
   left the match is not waited for when it is continued"; no check is weaker.
-- Protected (WF-04), the harness's site driver in `tools/harness/` (2.2): it answers match records and match histories with
+- approved (2026-12-25). Protected (WF-04), the harness's site driver in `tools/harness/` (2.2): it answers match records and match histories with
   "none", since phase 14 builds them, and fails as soon as the database has a table for them. Needed for the scenarios of
   SV2.3; until 14 their "no match record" proves nothing by itself. It also accepts the time of day in given when it is the
   usual noon, and a given saved game counts as closed at the moment the scenario begins; no check is weaker.
-- Protected (WF-04), the harness's site driver in `tools/harness/` (2.1): the saved games of a logged-in player are checked
+- approved (2026-12-25). Protected (WF-04), the harness's site driver in `tools/harness/` (2.1): the saved games of a logged-in player are checked
   in what the site sends that player instead of in the database, and given may hold an ended room beside 3 saved games,
   which the limit otherwise keeps the driver from making. Needed for the scenarios of SV2.1 and SV2.2; no check is weaker.
-- Protected (WF-04), the harness's site driver in `tools/harness/` (3.2): the step `continue_game`, the chat of a given
+- approved (2026-12-25). Protected (WF-04), the harness's site driver in `tools/harness/` (3.2): the step `continue_game`, the chat of a given
   saved game, the free time given again in the turn's clock, and a time bank checked like the clock, allowing only the
   real time the scenario has run. Needed for the scenarios of continuing; the time bank's allowance was exact before,
   and no scenario on the site used it.
-- Protected (WF-04), the harness's site driver in `tools/harness/` (1.2): it calls and answers close votes, takes the players
+- approved (2026-12-25). Protected (WF-04), the harness's site driver in `tools/harness/` (1.2): it calls and answers close votes, takes the players
   away, the clock and a waiting choice of a given match, and checks the turn's clock, allowing only the real time
   the scenario has run. Needed for the scenarios of the vote; no check is weaker.
-- Protected (WF-04), the harness's site driver in `tools/harness/` (1.1): `wait` also moves the clocks of a running
+- approved (2026-12-25). Protected (WF-04), the harness's site driver in `tools/harness/` (1.1): `wait` also moves the clocks of a running
   match and connects its players again, a saved game in given is a real closed match, and `saved_games` and the
   players of a saved game are checked. Needed to run the scenarios of closing; no check is weaker.
 
@@ -636,3 +636,7 @@ deploys only on a green branch check of the final code.
 - R4 fixed: a test and the simulator replay a match closed, continued and left.
 - R5 fixed: a continued match's clock allowance counts from when it went on.
 - R6, R7 and R8 fixed: a player who left gets no late view and no vote, and an overdue vote cannot close a match.
+
+**Deployed** (2026-12-25): merge e8e51fd, Deploy run 51766372663 green, migration `0010` applied. The live site serves
+the new bundle and its lobby and rules open without errors. Playing on the live site was not tried: making a guest asks
+for the human check, which automated browsers are not to get past. "To try" above is for a person.
