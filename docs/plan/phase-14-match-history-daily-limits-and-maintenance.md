@@ -133,7 +133,7 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   it no longer fails by chance. What it expects is unchanged. Option: expect the winner by name only, which checks less.
 - Q150.25: the pass to use the site during maintenance lasts 12 hours in that browser, also when maintenance is switched off and on
   again. Option: another time. Shows up on the page `/maintenance/`.
-- Protected (WF-04), the site driver in `tools/harness/` (2 new files and 11 changed): it accepts `secret` on `create_room`, for which it asks
+- Protected (WF-04), the site driver in `tools/harness/` (2 new files and 13 changed): it accepts `secret` on `create_room`, for which it asks
   the site for the pass and uses the site with it, and reads the maintenance message as a screen. No check is weaker. `HARNESS.md`
   lists `secret` for `create_room`.
 
@@ -354,6 +354,9 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
   - Differs: a room connection is refused with status 503 instead of a close code; the page's other connection gets the code, and the next intent the
     reason. A browser's own WebSocket was seen to get code 4009; the driver's does not notice it in time, so the driver asks
     `/api/site-status` before it opens a page.
+  - The full check took 4.99 minutes, green; in the same hour the code before this item took 4.85 at the same steps, so the
+    computer was busier than when it took 3.6. That earlier code also failed then: the test of 3.1 that closes 21 rooms (2.3 s alone) took more
+    than the usual 5 s. It now may take 20 s; what it checks is unchanged.
 - [ ] **4.1 Match histories and records on the screens** (large). HI2.1, HI2.2, HI2.3, D12. Pages of the site by address
   (`#player=…`, `#record=…`), beside the account pages (`accountPageOf.ts`, `SiteScreens.tsx`), loaded lazily (FE-09); they
   open over a running match without leaving it, as the account pages do. Every username on the site is a link to its
