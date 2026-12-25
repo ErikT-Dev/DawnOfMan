@@ -578,6 +578,7 @@ One fixer takes them all. R4 becomes a note in the phase 15 file; the fixer deci
 | Builder 4.6 | 29 | 269,411 | 50 | done |
 | Finisher | 41 | 139,836 | 42 | done; one browser job green on its rerun |
 | Phase reviewer | 15 | 340,879 | 54 | done, R1 to R7 |
+| Fixer (R1 to R7) | 10 | 153,183 | 26 | done |
 
 ## Report
 
