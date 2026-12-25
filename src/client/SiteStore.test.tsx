@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
+import { accountIdFor } from "../shared/testing/accountIdFor";
 import { SiteStore } from "./SiteStore";
 import { ANN_TOKEN, FakeSite, NEW_TOKEN } from "./testing/FakeSite";
 import { siteViewOf } from "./testing/siteViewOf";
@@ -168,7 +169,9 @@ describe("SiteStore", () => {
     await store.refresh();
     expect(site.followedAs).toEqual([ANN_TOKEN]);
     const { icon } = siteViewOf("Bob", null);
-    const players = [{ username: "Bob", icon, status: "in_a_match" }] as const;
+    const players = [
+      { account: accountIdFor("Bob"), username: "Bob", icon, status: "in_a_match" },
+    ] as const;
     site.sendPlayersOnline(players);
     expect(store.getState().playersOnline).toEqual(players);
   });
@@ -184,7 +187,15 @@ describe("SiteStore", () => {
         round: 7,
         victoryPoints: 12,
         closedAt: 1_000,
-        players: [{ username: "Bob", icon: view.icon, hasLeft: false, isWaiting: true }],
+        players: [
+          {
+            account: accountIdFor("Bob"),
+            username: "Bob",
+            icon: view.icon,
+            hasLeft: false,
+            isWaiting: true,
+          },
+        ],
       },
     ];
     site.sendSavedGames(savedGames);
@@ -241,5 +252,42 @@ describe("SiteStore", () => {
     await store.checkLogin(NEW_TOKEN);
     expect(site.intents).toEqual([]);
     expect(store.getState().token).toBe(ANN_TOKEN);
+  });
+
+  it("gives up everything it shows but the login when the site goes into maintenance", async () => {
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(siteViewOf("Ann", {})));
+    const store = storeOn(site);
+    await store.refresh();
+    site.startMaintenance();
+    expect(store.getState()).toMatchObject({ isUnderMaintenance: true, view: null });
+    expect(site.savedToken).toBe(ANN_TOKEN);
+    expect(site.followerCount()).toBe(0);
+  });
+
+  it("notices maintenance from the answer to anything it sends, and shows no rejection", async () => {
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.rejected("maintenance"));
+    const store = storeOn(site);
+    await store.joinRoom("Ann", "ABCDEF");
+    expect(store.getState()).toMatchObject({ isUnderMaintenance: true, rejection: null });
+    expect(site.followerCount()).toBe(0);
+  });
+
+  it("goes on as before once the site answers again", async () => {
+    const view = siteViewOf("Ann", {});
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(view));
+    const store = storeOn(site);
+    await store.refresh();
+    site.startMaintenance();
+    await store.refresh();
+    expect(store.getState().isUnderMaintenance).toBe(true);
+    site.answerWith(() => FakeSite.view(view));
+    await store.refresh();
+    expect(store.getState()).toMatchObject({
+      isUnderMaintenance: false,
+      view,
+      roomFarewell: null,
+    });
+    expect(site.followedAs).toEqual([ANN_TOKEN, ANN_TOKEN]);
+    expect(site.followerCount()).toBe(1);
   });
 });

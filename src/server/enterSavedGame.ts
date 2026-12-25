@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { COUNT_STILL_PLAYING } from "./COUNT_STILL_PLAYING";
 import { IS_BOT_PLACE } from "./IS_BOT_PLACE";
 import { IS_FREE_TO_JOIN } from "./IS_FREE_TO_JOIN";
@@ -7,7 +7,7 @@ import { moveToRoom } from "./moveToRoom";
 import { PLACE_OF_ACCOUNT } from "./PLACE_OF_ACCOUNT";
 import { REJOIN_WAIT_MS } from "./REJOIN_WAIT_MS";
 
-const ENTER_SAVED_GAME = `UPDATE rooms SET state = 'waiting',
+const ENTER_SAVED_GAME = `UPDATE rooms SET state = 'waiting', held_back = 0,
 players = json_insert(
   CASE state WHEN 'saved' THEN (
     SELECT json_group_array(json(place.value)) FROM json_each(rooms.match_players) AS place

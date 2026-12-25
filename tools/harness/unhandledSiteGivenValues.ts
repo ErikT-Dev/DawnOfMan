@@ -11,8 +11,9 @@ const MATCH_FIELDS = new Set([
   "pending",
   "away",
   "card_row",
+  "deck_in_play",
+  "decks",
 ]);
-const TIME_WITHOUT_GIVEN = "2026-12-10T12:00:00Z";
 const ROOM_STATES = new Set(["waiting", "running", "ended", "saved"]);
 
 function unhandledInRoom(room: unknown): ReadonlyArray<string> {
@@ -33,10 +34,6 @@ export function unhandledSiteGivenValues(
   given: Readonly<Record<string, unknown>>,
 ): ReadonlyArray<string> {
   const rooms = given["rooms"];
-  const { now = TIME_WITHOUT_GIVEN } = given;
   const roomList: ReadonlyArray<unknown> = Array.isArray(rooms) ? rooms : [];
-  return [
-    ...new Set(roomList.flatMap(unhandledInRoom)),
-    ...(now === TIME_WITHOUT_GIVEN ? [] : ["given now at another time than noon"]),
-  ];
+  return [...new Set(roomList.flatMap(unhandledInRoom))];
 }

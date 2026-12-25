@@ -1,5 +1,5 @@
 import type { PlayerIcon } from "../shared/PlayerIcon";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 
 export type StoredAccount = {
   readonly id: AccountId;

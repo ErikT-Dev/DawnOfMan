@@ -2,7 +2,8 @@ import { sharedViewOf } from "../rules/sharedViewOf";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { SessionToken } from "../shared/SessionToken";
 import type { ServerMessage } from "../shared/ServerMessage";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
+import { actionsPerDayOf } from "./actionsPerDayOf";
 import { attachmentOf } from "./attachmentOf";
 import { awaySeatsOf } from "./awaySeatsOf";
 import { BotPlayers } from "./BotPlayers";
@@ -13,6 +14,7 @@ import type { CloseVote } from "./CloseVote";
 import type { CloseVoteIntent } from "./CloseVoteIntent";
 import { CloseVotes } from "./CloseVotes";
 import { connectedOthersOf } from "./connectedOthersOf";
+import type { DayActions } from "./DayActions";
 import { earlierOf } from "./earlierOf";
 import { EveryoneAway } from "./EveryoneAway";
 import { firstViewsOf } from "./firstViewsOf";
@@ -30,18 +32,19 @@ import { makeDueTimeOuts } from "./makeDueTimeOuts";
 import type { MatchStage } from "./MatchStage";
 import { matchStageOf } from "./matchStageOf";
 import { memoryFromStorage } from "./memoryFromStorage";
+import { NO_DAY_ACTIONS } from "./NO_DAY_ACTIONS";
 import { nextAlarmOf } from "./nextAlarmOf";
 import { noticeAwaySeats } from "./noticeAwaySeats";
 import { playersStillIn } from "./playersStillIn";
 import type { RoomMatch } from "./RoomMatch";
 import type { RoomMemory } from "./RoomMemory";
 import type { RoomMessageOutcome } from "./RoomMessageOutcome";
-import type { RoomSeat } from "./RoomSeat";
 import { saveAcceptedAction } from "./saveAcceptedAction";
 import { saveStartedMatch } from "./saveStartedMatch";
 import { sendMessage } from "./sendMessage";
 import { sendViews } from "./sendViews";
 import { setAlarmTo } from "./setAlarmTo";
+import type { StartMatch } from "./StartMatch";
 import { TIME_OUTS_PER_ALARM_RUN } from "./TIME_OUTS_PER_ALARM_RUN";
 import type { ViewDelivery } from "./ViewDelivery";
 import { viewMessageFor } from "./viewMessageFor";
@@ -74,13 +77,15 @@ export class LiveMatch {
   readonly closeVote = (): CloseVote | null =>
     this.stage() === "running" ? this.closeVotes.current(Date.now()) : null;
 
-  readonly start = async (accounts: ReadonlyArray<AccountId>): Promise<ReadonlyArray<RoomSeat>> => {
+  readonly dayActions = (): DayActions => this.memory?.room.dayActions ?? NO_DAY_ACTIONS;
+
+  readonly start: StartMatch = async (accounts, dayActions) => {
     if (this.memory !== null && !this.isReadyForNextMatch()) {
-      await this.continueAfterWaiting();
+      await this.continueAfterWaiting(dayActions);
       return this.memory.room.players.map(({ seat, account }) => ({ seat, account }));
     }
     const { storage } = this.ctx;
-    const { setup, room } = saveStartedMatch(storage, accounts, clockScaleOf(this.env));
+    const { setup, room } = saveStartedMatch(storage, accounts, clockScaleOf(this.env), dayActions);
     this.open({ room, actionCount: 0 });
     sendViews(this.ctx, room, firstViewsOf(this.withCurrentAwaySeats(room), Date.now()));
     await this.moveAlarmToNextDeadline();
@@ -110,6 +115,7 @@ export class LiveMatch {
       raw,
       (sent: SessionToken) => (sent === token ? account : null),
       receivedAt,
+      actionsPerDayOf(this.env),
     );
     this.keep(outcome);
     sendMessage(connection, outcome.reply);
@@ -212,6 +218,15 @@ export class LiveMatch {
     return isOverdue;
   }
 
+  close(closesAt: number): void {
+    if (this.memory !== null && this.stage() === "running") {
+      this.keepAndSend([makeClosing(this.memory.room, closesAt)]);
+      this.everyoneAway.forget();
+      this.closeVotes.end();
+      forgetAbsences(this.ctx.storage.sql);
+    }
+  }
+
   makeBotActions(now: number): void {
     if (this.memory !== null && this.stage() === "running") {
       this.keepAndSend(this.bots.act(this.memory.room, now));
@@ -247,15 +262,6 @@ export class LiveMatch {
     }
   }
 
-  private close(closesAt: number): void {
-    if (this.memory !== null && this.stage() === "running") {
-      this.keepAndSend([makeClosing(this.memory.room, closesAt)]);
-      this.everyoneAway.forget();
-      this.closeVotes.end();
-      forgetAbsences(this.ctx.storage.sql);
-    }
-  }
-
   private goOnWithout(
     leavers: ReadonlyArray<AccountId>,
     outcome: RoomMessageOutcome,
@@ -276,12 +282,12 @@ export class LiveMatch {
     this.noticeEveryoneAway();
   }
 
-  private async continueAfterWaiting(): Promise<void> {
+  private async continueAfterWaiting(dayActions: DayActions): Promise<void> {
     const { sql } = this.ctx.storage;
     if (this.memory === null || this.stage() !== "closed" || !hasWaitedInRoom(sql)) {
       return;
     }
-    const room = this.withCurrentAwaySeats(this.memory.room);
+    const room = this.withCurrentAwaySeats({ ...this.memory.room, dayActions });
     this.keepAndSend([makeContinuing(room, Date.now())]);
     forgetAbsences(sql);
     this.noticeEveryoneAway();

@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { runScenario } from "../../kit/tools/harness-runner/runScenario.ts";
 import { playSimulation } from "../simulator/playSimulation.ts";
 import { createHarnessSetup } from "./createHarnessSetup.ts";
+import { SITE_DRIVER } from "./SITE_DRIVER.ts";
 
 it("reports a game scenario as not yet, naming what no driver handles", async () => {
   const outcome = await runScenario(
@@ -14,7 +15,7 @@ it("reports a game scenario as not yet, naming what no driver handles", async ()
       when: [{ action: "end_turn" }],
       then: { records: [] },
     },
-    createHarnessSetup(playSimulation).drivers,
+    createHarnessSetup(playSimulation, SITE_DRIVER).drivers,
   );
   expect(outcome.result).toEqual({ status: "not_yet", missing: ["then records"] });
 });

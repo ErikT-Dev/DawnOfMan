@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { PublicRoomView } from "../shared/PublicRoomView";
+import { accountIdFor } from "../shared/testing/accountIdFor";
 import { PublicRoomList } from "./PublicRoomList";
 import { ANN_TOKEN, FakeSite } from "./testing/FakeSite";
 import { openSiteAt } from "./testing/openSiteAt";
@@ -14,11 +15,11 @@ const ROOMS: ReadonlyArray<PublicRoomView> = [
     code: "ABCDEF",
     size: 4,
     players: [
-      { username: "Bob", icon },
-      { username: "Cid", icon },
+      { account: accountIdFor("Bob"), username: "Bob", icon },
+      { account: accountIdFor("Cid"), username: "Cid", icon },
     ],
   },
-  { code: "BCDEFG", size: 2, players: [{ username: "Dee", icon }] },
+  { code: "BCDEFG", size: 2, players: [{ account: accountIdFor("Dee"), username: "Dee", icon }] },
 ];
 
 function showRooms(rooms: ReadonlyArray<PublicRoomView> | null): void {

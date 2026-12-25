@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 import type { PlayerIcon } from "../shared/PlayerIcon";
 import type { PlayerView } from "../shared/PlayerView";
 import type { RoomView } from "../shared/RoomView";
@@ -33,6 +33,7 @@ type Props = {
   readonly players: ReadonlyArray<string>;
   readonly playerIcons: ReadonlyArray<PlayerIcon>;
   readonly parts: GameScreenParts;
+  readonly matchRecord: ReactNode;
   readonly isChatOpen: boolean;
   readonly chat: ReactNode;
 };
@@ -46,13 +47,15 @@ export function GameBoard(props: Props): ReactElement {
   const { store, view, state, room, players, steps, isChatOpen, chat } = props;
   const choices = useGameChoices(store, view);
   const { shownSeat, showTribe } = useShownTribe(view);
-  const { openWindow, toggleWindow, closeWindow } = useGameWindow(view);
+  const { openWindow, toggleWindow, closeWindow } = useGameWindow(view, props.matchRecord !== null);
+  const [hexPicture, setHexPicture] = useState<HTMLCanvasElement | null>(null);
   const scale = useScreenScale();
   const messages = <GameMessages store={store} state={state} />;
   const vote = isStillPlaying(view) ? (
     <OpenCloseVote room={room} clockOffsetMs={state.clockOffsetMs} steps={steps} />
   ) : null;
   const shared = { view, players, clockOffsetMs: state.clockOffsetMs };
+  const windows = { openWindow, onToggleWindow: toggleWindow };
   const screenClass = `${styles["screen"] ?? ""} ${isChatOpen ? (styles["withChat"] ?? "") : ""}`;
   return (
     <section className={screenClass} aria-label="Game">
@@ -60,16 +63,18 @@ export function GameBoard(props: Props): ReactElement {
         parts={props.parts}
         view={view}
         selected={choices.selected}
+        selectedHexPicture={hexPicture}
         onChooseHex={choices.chooseHex}
       />
       <div className={styles["hud"]} style={{ zoom: scale }}>
-        <TurnBar {...shared} openWindow={openWindow} onToggleWindow={toggleWindow} />
+        <TurnBar {...shared} {...windows} />
         <GameLeftColumn
           {...shared}
-          playerIcons={props.playerIcons}
+          matchPlayers={room.matchPlayers}
           shownSeat={shownSeat}
           onShowBoard={showTribe}
           hexAt={shownHex(view, choices)}
+          hexPictureRef={setHexPicture}
           onSend={choices.send}
         />
         <GameSidePanel
@@ -79,13 +84,9 @@ export function GameBoard(props: Props): ReactElement {
           messages={messages}
           vote={vote}
           onSend={choices.send}
+          onOpenWindow={toggleWindow}
         />
-        <BottomBar
-          {...shared}
-          choices={choices}
-          openWindow={openWindow}
-          onToggleWindow={toggleWindow}
-        />
+        <BottomBar {...shared} {...windows} choices={choices} />
         {chat}
         <OpenGameWindow
           {...props}

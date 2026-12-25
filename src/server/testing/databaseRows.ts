@@ -10,6 +10,12 @@ const TABLE_QUERIES = [
   "SELECT * FROM profile_changes ORDER BY account_id, id",
   "SELECT * FROM rejoin_waits ORDER BY room_id, account_id",
   "SELECT * FROM unfinished_matches ORDER BY account_id, room_id",
+  "SELECT * FROM match_records ORDER BY id",
+  "SELECT * FROM match_histories ORDER BY account_id, ended_at, record_id",
+  "SELECT * FROM match_starts ORDER BY day_ends_at, id",
+  "SELECT * FROM day_actions ORDER BY day_ends_at, room_id",
+  "SELECT * FROM chat_days ORDER BY day_ends_at",
+  "SELECT * FROM maintenance",
   "SELECT * FROM replays ORDER BY code, ended_at, room_id",
 ];
 

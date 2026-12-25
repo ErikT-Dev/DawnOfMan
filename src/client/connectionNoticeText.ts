@@ -13,6 +13,8 @@ export function connectionNoticeText(connection: ConnectionStatus): string | nul
     case "logged_out":
     case "left_room":
     case "start_not_accepted":
+    case "daily_limit_reached":
+    case "match_start_limit":
     case "match_closed":
     case "opened_elsewhere":
     case "too_many_rejections":

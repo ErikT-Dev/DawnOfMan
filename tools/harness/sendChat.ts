@@ -14,7 +14,7 @@ async function sendFromOutside(context: SiteContext, account: SiteAccount): Prom
   if (room === undefined || rooms.length > 1 || account.token === null) {
     throw new Error(`the site driver cannot tell which room ${account.name} chats in`);
   }
-  const connection = await openRoomConnection(context.server, room.code, account.token, FIRST_TAB);
+  const connection = await openRoomConnection(context.server, room.code, account, FIRST_TAB);
   return replyAfter(connection, 0, `the room's answer to ${account.name}`);
 }
 

@@ -16,7 +16,7 @@ import { unitModelNameOf } from "./unitModelNameOf";
 type Props = {
   readonly view: PlayerView;
   readonly models: MapModels | null;
-  readonly onChoose: (at: HexKey) => void;
+  readonly onChoose: ((at: HexKey) => void) | null;
 };
 
 function modelNamed(models: MapModels | null, name: string): MapModel | null {

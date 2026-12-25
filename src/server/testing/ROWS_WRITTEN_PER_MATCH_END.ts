@@ -1,0 +1,1 @@
+export const ROWS_WRITTEN_PER_MATCH_END = 12;

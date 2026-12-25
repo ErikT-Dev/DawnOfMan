@@ -1,5 +1,5 @@
 import type { Rng } from "../../src/rules/Rng.ts";
-import type { AccountId } from "../../src/server/AccountId.ts";
+import type { AccountId } from "../../src/shared/AccountId.ts";
 import type { CloseVotes } from "../../src/server/CloseVotes.ts";
 import type { RoomMemory } from "../../src/server/RoomMemory.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";

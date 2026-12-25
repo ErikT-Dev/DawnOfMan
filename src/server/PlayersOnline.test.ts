@@ -7,6 +7,7 @@ import { freeClosedRoom } from "./freeClosedRoom";
 import { LOGIN_LASTS_MS } from "./LOGIN_LASTS_MS";
 import { sha256Hex } from "./sha256Hex";
 import { givePassword } from "./testing/givePassword";
+import { accountIdOf } from "./testing/accountIdOf";
 import { iconOf } from "./testing/iconOf";
 import { linkTokensTo } from "./testing/linkTokensTo";
 import { makeGuestToken } from "./testing/makeGuestToken";
@@ -107,8 +108,18 @@ describe("the list of players online", () => {
     const visitor = await openTab(null);
 
     expect(visitor.players()).toEqual([
-      { username: "Ann", icon: await iconOf("Ann"), status: "online" },
-      { username: "zoe", icon: await iconOf("zoe"), status: "online" },
+      {
+        account: await accountIdOf("Ann"),
+        username: "Ann",
+        icon: await iconOf("Ann"),
+        status: "online",
+      },
+      {
+        account: await accountIdOf("zoe"),
+        username: "zoe",
+        icon: await iconOf("zoe"),
+        status: "online",
+      },
     ]);
   });
 
@@ -179,13 +190,14 @@ describe("a change of a player online", () => {
   it("shows a new username and icon in every open tab", async () => {
     const token = await makeGuestToken("Before");
     const tab = await openTab(token);
+    const account = await accountIdOf("Before");
     const icon = { picture: "owl", color: "#ffffff", background: "#102030" };
 
     await sendAs(token, "change_username", { username: "After" });
     await sendAs(token, "change_icon", { icon });
 
     await vi.waitFor(() => {
-      expect(tab.players()).toEqual([{ username: "After", icon, status: "online" }]);
+      expect(tab.players()).toEqual([{ account, username: "After", icon, status: "online" }]);
     });
   });
 

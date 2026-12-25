@@ -1,7 +1,8 @@
-import type { ReactElement } from "react";
+import type { ReactElement, Ref } from "react";
 import type { FaceUpHexView } from "../shared/FaceUpHexView";
 import type { PlayerView } from "../shared/PlayerView";
 import styles from "./GameScreen.module.css";
+import { HEX_PICTURE } from "./HEX_PICTURE";
 import { hexColourToken } from "./hexColourToken";
 import { hexBoardsOf } from "./map/hexBoardsOf";
 import { hexBoardSvg } from "./map/hexBoardSvg";
@@ -11,35 +12,43 @@ import { svgDataUrl } from "./map/svgDataUrl";
 type Props = {
   readonly view: PlayerView;
   readonly hex: FaceUpHexView;
+  readonly drawingRef: Ref<HTMLCanvasElement>;
 };
 
-const PICTURE_WIDTH = 272;
-const PICTURE_HEIGHT = 200;
-const HEX_RADIUS = 95;
+type Corner = readonly [x: number, y: number];
 
-function hexOutline(): string {
-  const centreX = PICTURE_WIDTH / 2;
-  const centreY = PICTURE_HEIGHT / 2;
-  return [0, 1, 2, 3, 4, 5]
-    .map((corner) => {
-      const angle = (Math.PI / 3) * corner;
-      const x = centreX + HEX_RADIUS * Math.sin(angle);
-      const y = centreY - HEX_RADIUS * Math.cos(angle);
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(" ");
-}
+const { width, height, hexWidth, hexHeight } = HEX_PICTURE;
 
-export function SelectedHexPicture({ view, hex }: Props): ReactElement {
+const CORNERS: ReadonlyArray<Corner> = [0, 1, 2, 3, 4, 5].map((corner) => {
+  const angle = (Math.PI / 3) * corner;
+  return [
+    (width + (hexWidth * Math.sin(angle)) / Math.sin(Math.PI / 3)) / 2,
+    (height - hexHeight * Math.cos(angle)) / 2,
+  ];
+});
+
+const OUTLINE = CORNERS.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+
+const CUT_TO_OUTLINE = `polygon(${CORNERS.map(
+  ([x, y]) => `${((100 * x) / width).toFixed(2)}% ${((100 * y) / height).toFixed(2)}%`,
+).join(", ")})`;
+
+export function SelectedHexPicture({ view, hex, drawingRef }: Props): ReactElement {
   const board = hexBoardsOf(view, null).find((candidate) => candidate.at === hex.at);
   return (
     <div className={styles["hexPicture"]}>
+      <canvas
+        ref={drawingRef}
+        className={styles["hexDrawing"]}
+        style={{ backgroundColor: `var(${hexColourToken(hex)})`, clipPath: CUT_TO_OUTLINE }}
+        aria-hidden="true"
+      />
       <svg
         className={styles["hexShape"]}
-        viewBox={`0 0 ${String(PICTURE_WIDTH)} ${String(PICTURE_HEIGHT)}`}
+        viewBox={`0 0 ${String(width)} ${String(height)}`}
         aria-hidden="true"
       >
-        <polygon points={hexOutline()} style={{ fill: `var(${hexColourToken(hex)})` }} />
+        <polygon points={OUTLINE} />
       </svg>
       {board === undefined ? null : (
         <img

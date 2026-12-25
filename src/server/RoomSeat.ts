@@ -1,5 +1,5 @@
 import type { Seat } from "../shared/Seat";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 
 export type RoomSeat = {
   readonly seat: Seat;

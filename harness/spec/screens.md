@@ -40,6 +40,8 @@ disagree, this file wins.
     or new (Q111.1).
   - The Traditions button carries no count (Q111.1).
   - The top bar's menu button reads "Menu" (Q103.4, Q111.1).
+  - The top bar shows the time as three labelled times, "Turn ends in", "Free time" and "Time
+    bank" (Q129.1, Q150.31).
   - Each tribe's line in the tribes panel also counts its end points (Q111.1).
   - The map zooms in up to 4 times the whole-island view (Q100.1), and four pan buttons sit
     around "Show the whole island" (Q108.3).
@@ -50,7 +52,11 @@ disagree, this file wins.
     the chat. A card at the top of the stats panel shows the winners, the players in the room and
     those who left it, the rematch (RM4.3) and "Leave room". A rematch question also shows inside
     an open window (Discoveries, Traditions, the menu). The top bar says that the match is over,
-    and the tribes panel marks the winners (Q148.29).
+    and the tribes panel marks the winners (Q148.29). A button "Match record" on the card opens the
+    record of the match (HI1) in a window over the game screen, when the match has one (Q150.29).
+  - The design has no daily limits (RM7). An action refused at the 2,000 of the day shows a message
+    in the stats panel that says what the player can still do: end the turn and answer the choices
+    of the game. The panel scrolls to the reason for every refused action (Q150.29).
   - The design has no close vote and no leaving (UI2.10). "Close match" and "Leave match" are in the
     game menu; leaving asks first. An open vote is a card at the top of the stats panel, or inside an
     open window: who called it, how many of the players asked said yes, the seconds left, and yes
@@ -58,6 +64,15 @@ disagree, this file wins.
     says so, with "Back to lobby", and the chat opens beside it (SV4.6). A tribe that has left has a
     dashed, dimmed card marked "Left" in the tribes panel (UI2.4). The end-of-match card says when
     the winner is the last player left, or when nobody is left (Q149.23).
+  - In the tribes panel a click on a player's name opens their match history (HI2.3). A small button
+    "Board" on each tribe's card shows that tribe in the stats panel (UI2.6, Q150.26).
+  - In the Traditions window, Choose home terrain has one Adopt button for each hex with a Human of
+    the player, and names the home terrain once it is chosen (Q150.33).
+  - In the Discoveries window the player ticks the techs to discover, which may be on two cards
+    (D5.2); the Discover button of a card with a ticked tech discovers all the ticked ones. Every
+    tech on a card has its picture, and says when it is mastered and which option was chosen. The
+    buttons for mastering (A2) stand between the cards held and the complete cards, and the
+    resource to give up for a card's bonus is chosen above the card row (Q94.7, Q150.33).
   - The numbers on the map's hex boards are in the system's sans-serif font (Q99.1).
   - The stats panel keeps the board's rows in their order, Age among them (Q102.2); its tiles
     are 4 to a row, and the settlements, lost settlements and domestications one line each

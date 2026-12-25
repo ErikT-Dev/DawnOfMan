@@ -8,7 +8,7 @@ import { HEX_KEY_SCHEMA } from "../shared/HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "../shared/LAND_TYPES";
 import { WAITING_CHOICE_SCHEMA } from "../shared/WAITING_CHOICE_SCHEMA";
 import { TRIBE_SCHEMA } from "./TRIBE_SCHEMA";
-import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
+import { ACCOUNT_ID_SCHEMA } from "../shared/ACCOUNT_ID_SCHEMA";
 import type { SavedRoomState } from "./SavedRoomState";
 import { SEAT_SCHEMA } from "./SEAT_SCHEMA";
 
@@ -65,5 +65,8 @@ export const SAVED_ROOM_STATE_SCHEMA: v.GenericSchema<unknown, SavedRoomState> =
   game: GAME_STATE_SCHEMA,
   players: v.array(
     v.object({ seat: SEAT_SCHEMA, account: ACCOUNT_ID_SCHEMA, stateVersion: COUNT_SCHEMA }),
+  ),
+  dayActions: v.exactOptional(
+    v.object({ dayEndsAt: v.number(), actions: v.record(v.string(), COUNT_SCHEMA) }),
   ),
 });

@@ -14,6 +14,7 @@ import type { MapModels } from "./MapModels";
 import { MapLights } from "./MapLights";
 import { MapPieces } from "./MapPieces";
 import { MapScenery } from "./MapScenery";
+import { SelectedHexDrawing } from "./SelectedHexDrawing";
 import { tileModelNameOf } from "./tileModelNameOf";
 import { useMapCamera } from "./useMapCamera";
 import { useMapModels } from "./useMapModels";
@@ -31,7 +32,7 @@ function tileModelOf(models: MapModels | null, hex: HexView): MapModel | null {
   return models === null ? null : (models[tileModelNameOf(hex)] ?? null);
 }
 
-export function GameMap({ view, selected, onChooseHex }: Props): ReactElement {
+export function GameMap({ view, selected, selectedHexPicture, onChooseHex }: Props): ReactElement {
   const boards = hexBoardsOf(view, selected);
   const { room, roomRef, areaRef } = useMapRoom();
   const scale = useScreenScale();
@@ -65,6 +66,15 @@ export function GameMap({ view, selected, onChooseHex }: Props): ReactElement {
             ))}
             <MapPieces view={view} models={models} onChoose={chooseHexUnlessDragged} />
           </FitScene>
+          {selected === null || selectedHexPicture === null ? null : (
+            <SelectedHexDrawing
+              view={view}
+              at={selected}
+              models={models}
+              picture={selectedHexPicture}
+              screenScale={scale}
+            />
+          )}
         </Canvas>
       </div>
       <div ref={roomRef} className={styles["mapRoom"]} style={{ zoom: scale }} aria-hidden="true" />

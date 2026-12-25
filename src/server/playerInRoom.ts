@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import type { AccountSet } from "./AccountSet";
 
 export function playerInRoom(account: AccountId, room: string): AccountSet {

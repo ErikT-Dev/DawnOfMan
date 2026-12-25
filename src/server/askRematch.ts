@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import type { RoomSql } from "./RoomSql";
 
 const CREATE_REMATCH_QUESTION = `CREATE TABLE IF NOT EXISTS rematch_question (

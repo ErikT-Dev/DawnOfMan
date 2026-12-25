@@ -54,7 +54,7 @@ export async function createRoom(
   attemptsLeft = CODE_ATTEMPTS,
 ): Promise<SiteReply> {
   const db = env.DB;
-  const rejection = await findBusyRejection(db, account);
+  const rejection = await findBusyRejection(env, account);
   if (rejection !== null) {
     return rejectedMessage(null, rejection);
   }

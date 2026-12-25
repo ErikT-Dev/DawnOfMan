@@ -1,16 +1,18 @@
-import { afterAll, expect, it } from "vitest";
+import { expect, it } from "vitest";
 import { isPhaseEndRun } from "../../kit/tools/harness-check/isPhaseEndRun.ts";
 import { runHarness } from "../../kit/tools/harness-runner/runHarness.ts";
 import { playSimulation } from "../simulator/playSimulation.ts";
 import { createHarnessSetup } from "./createHarnessSetup.ts";
-import { SITE_SERVER } from "./SITE_SERVER.ts";
-
-afterAll(async () => {
-  await SITE_SERVER.close();
-});
+import { createPlayedSiteDriver } from "./createPlayedSiteDriver.ts";
+import { playSiteScenarios } from "./playSiteScenarios.ts";
+import { readSiteScenarios } from "./readSiteScenarios.ts";
 
 it("passes everything the harness requires now", async () => {
+  const siteScenarios = readSiteScenarios();
+  const siteDriver = createPlayedSiteDriver(siteScenarios, playSiteScenarios(siteScenarios));
   const playedWhileScenariosRun = playSimulation(isPhaseEndRun());
-  const outcome = await runHarness(createHarnessSetup(async () => playedWhileScenariosRun));
+  const outcome = await runHarness(
+    createHarnessSetup(async () => playedWhileScenariosRun, siteDriver),
+  );
   expect(outcome.problems).toEqual([]);
 });

@@ -4,7 +4,7 @@ import { createMatch } from "../rules/createMatch";
 import type { GameState } from "../rules/GameState";
 import { ACTION_ID_SCHEMA } from "../shared/ACTION_ID_SCHEMA";
 import { acceptAction } from "./acceptAction";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { createRoomMatch } from "./createRoomMatch";
 import type { RoomMatch } from "./RoomMatch";
 

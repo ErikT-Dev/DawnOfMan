@@ -18,7 +18,7 @@ export async function useAnAbility(
   { card, tech, otherTech }: CardToUse,
 ): Promise<void> {
   const cardName = String(card);
-  expect((await rowCardTechs(page, cardName)).join()).toContain(`${tech}: Ability: `);
+  expect((await rowCardTechs(page, cardName)).join()).toContain(`${tech} Ability: `);
   await takeCard(page, cardName);
   await discoverTechs(page, [tech, otherTech]);
   await closeGameWindow(page);

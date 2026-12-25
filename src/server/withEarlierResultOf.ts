@@ -1,6 +1,6 @@
 import type { ActionId } from "../shared/ActionId";
 import { parseClientMessage } from "../shared/parseClientMessage";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { findLoggedAction } from "./findLoggedAction";
 import type { RoomMatch } from "./RoomMatch";
 

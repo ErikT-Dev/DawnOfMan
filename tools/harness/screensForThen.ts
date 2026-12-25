@@ -5,10 +5,14 @@ import type { SiteContext } from "./SiteContext.ts";
 const SCREENS = { waiting: "waiting_room", running: "game", ended: "end_of_match" } as const;
 
 async function screenOf(context: SiteContext, name: string): Promise<string | undefined> {
-  if (context.lastReplyTo.get(name) === "link_expired") {
-    return "link_expired";
+  const lastReply = context.lastReplyTo.get(name);
+  if (lastReply === "link_expired" || lastReply === "match_history") {
+    return lastReply;
   }
   const reply = await postAs(context, name, "open_site");
+  if (reply.type === "rejected" && reply.reason === "maintenance") {
+    return "maintenance";
+  }
   if (reply.type === "visitor_view") {
     return "login";
   }

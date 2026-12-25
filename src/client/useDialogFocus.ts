@@ -34,10 +34,13 @@ export function useDialogFocus(dialog: RefObject<HTMLElement | null>, onClose: (
       focusablesIn(element)[0]?.focus();
     }
     function keepFocusInside(event: KeyboardEvent): void {
+      if (element === null || element.closest("[inert]") !== null) {
+        return;
+      }
       if (event.key === "Escape") {
         event.preventDefault();
         close();
-      } else if (event.key === "Tab" && element !== null) {
+      } else if (event.key === "Tab") {
         wrapFocus(element, event);
       }
     }

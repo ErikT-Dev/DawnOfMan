@@ -5,6 +5,7 @@ import { GameScreen } from "./GameScreen";
 import type { GameScreenParts } from "./GameScreenParts";
 import { gameRoomStepsOf } from "./gameRoomStepsOf";
 import type { GameStore } from "./GameStore";
+import { LazyEndedMatchRecord } from "./LazyEndedMatchRecord";
 import { PausedRoom } from "./PausedRoom";
 import { RoomChat } from "./RoomChat";
 import { RoomConnectionNotice } from "./RoomConnectionNotice";
@@ -42,6 +43,11 @@ export function SiteScreen(props: Props): ReactElement {
         room={room}
         steps={gameRoomStepsOf(steps, room.code, isSending)}
         parts={gameParts}
+        matchRecord={
+          room.recordId === null ? null : (
+            <LazyEndedMatchRecord store={store} recordId={room.recordId} onReload={onReload} />
+          )
+        }
         onReload={onReload}
       />
     );

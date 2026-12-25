@@ -167,7 +167,7 @@
       - { name: Ann }
       - { name: Bob }
     rooms:
-      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running }
+      - { code: ABCDEF, size: 2, players: [Ann, Bob], state: running, match: { turn: 1 } }
   when:
     - { action: leave_match, as: Bob, code: ABCDEF }
   then:

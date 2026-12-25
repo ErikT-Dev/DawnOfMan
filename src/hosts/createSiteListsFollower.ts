@@ -1,3 +1,4 @@
+import { MAINTENANCE_CODE } from "../shared/MAINTENANCE_CODE";
 import type { SiteListMessage } from "../shared/SiteListMessage";
 import { parseSiteListMessage } from "../shared/parseSiteListMessage";
 import { ROOM_SOCKET_PROTOCOL } from "../shared/ROOM_SOCKET_PROTOCOL";
@@ -42,7 +43,12 @@ export function createSiteListsFollower(
             passOn(message.value, listeners);
           }
         },
-        onClose: ignore,
+        onClose: ({ code }) => {
+          if (code === MAINTENANCE_CODE) {
+            socket.close();
+            listeners.onMaintenance();
+          }
+        },
       },
     );
     return () => {

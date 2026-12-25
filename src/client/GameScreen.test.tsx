@@ -53,8 +53,8 @@ describe("GameScreen", () => {
         .getAllByRole("listitem")
         .map(tribeCardText),
     ).toEqual([
-      "Ann (you), blue · Playing · Influence 1, Strength 0, VP 0, Age 0 · 1 unit · 0 settlements · 0 end points · Time bank 15:00",
-      "Bob, red · Waiting · Influence 3, Strength 4, VP 2, Age 1 · 0 units · 0 settlements · 0 end points · Time bank 15:00",
+      "Ann (you) · blue · Playing · Influence 1, Strength 0, VP 0, Age 0 · 1 unit · 0 settlements · 0 end points · Time bank 15:00",
+      "Bob · red · Waiting · Influence 3, Strength 4, VP 2, Age 1 · 0 units · 0 settlements · 0 end points · Time bank 15:00",
     ]);
     expect(screen.getByRole("button", { name: "Human on Hex 2, Forest" })).toBeDefined();
     deliverView(rooms, { ...sampleView(2), round: 2, season: "winter", turn: 2 });
@@ -80,7 +80,9 @@ describe("GameScreen", () => {
     );
     expect(screen.queryByRole("list", { name: "Card row" })).toBeNull();
     openDiscoveries();
-    expect(screen.getByRole("list", { name: "Cards held" }).textContent).toBe("None");
+    expect(screen.getByRole("list", { name: "Cards held" }).textContent).toBe(
+      "Free holding place".repeat(3),
+    );
     expect(
       within(screen.getByRole("list", { name: "Card row" }))
         .getAllByRole("heading")
@@ -106,8 +108,8 @@ describe("GameScreen", () => {
     });
     const tappedBob = { ...bob, units: bob.units.map((unit) => ({ ...unit, isTapped: true })) };
     deliverView(rooms, { ...sampleView(1), tribes: [sampleTribe(1, ["0,0"]), tappedBob] });
-    fireEvent.click(screen.getByRole("button", { name: "Bob, red" }));
-    expect(screen.getByRole("button", { name: "Bob, red" }).getAttribute("aria-pressed")).toBe(
+    fireEvent.click(screen.getByRole("button", { name: "Bob's board" }));
+    expect(screen.getByRole("button", { name: "Bob's board" }).getAttribute("aria-pressed")).toBe(
       "true",
     );
     const board = screen.getByRole("region", { name: "Bob's board" });
@@ -121,7 +123,7 @@ describe("GameScreen", () => {
     expect(within(board).getByRole("list", { name: "Card 7 techs" }).textContent).toContain(
       "Different Sounds, discovered: Culture +1 Culture",
     );
-    fireEvent.click(screen.getByRole("button", { name: "Ann (you), blue" }));
+    fireEvent.click(screen.getByRole("button", { name: "Your board" }));
     expect(screen.getByRole("region", { name: "Your board" })).toBeDefined();
   });
 
@@ -253,6 +255,25 @@ describe("GameScreen", () => {
     expect(screen.getByRole("status").textContent).toBe("");
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("says what a player can still do when an action is refused at the 2,000 of the day", () => {
+    const rooms = new FakeGameRooms();
+    openGameScreen(rooms);
+    deliverView(rooms, { ...sampleView(1), turn: 2 });
+    fireEvent.click(screen.getByRole("button", { name: "End turn" }));
+    act(() => {
+      rooms.room.deliver({
+        type: "rejected",
+        protocolVersion: PROTOCOL_VERSION,
+        actionId: FIRST_ACTION,
+        reason: "daily_limit_reached",
+      });
+    });
+    expect(screen.getByRole("alert").textContent).toBe(
+      "You have taken 2,000 actions today. Until 00:00 UTC you can only end your turn and answer the choices the game asks of you.",
+    );
+    expect(screen.getByRole("button", { name: "End turn" })).toBeDefined();
   });
 
   it("asks for a reload when the room speaks another protocol version", () => {

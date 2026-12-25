@@ -1,7 +1,7 @@
-import type { ReactElement } from "react";
+import { useEffect, useRef, type ReactElement } from "react";
 import controls from "./controls.module.css";
 import styles from "./GameScreen.module.css";
-import { REASON_TEXTS } from "./REASON_TEXTS";
+import { rejectionText } from "./rejectionText";
 import type { ShownRejection } from "./ShownRejection";
 
 type Props = {
@@ -10,13 +10,17 @@ type Props = {
 };
 
 export function RejectionNotice({ rejection, onDismiss }: Props): ReactElement | null {
+  const notice = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    notice.current?.scrollIntoView({ block: "nearest" });
+  }, [rejection]);
   if (rejection === null) {
     return null;
   }
   return (
-    <div className={styles["rejection"]}>
+    <div ref={notice} className={styles["rejection"]}>
       <p role="alert" className={styles["notice"]}>
-        {REASON_TEXTS[rejection.reason]}
+        {rejectionText(rejection)}
       </p>
       <button type="button" className={controls["button"]} onClick={onDismiss}>
         Dismiss

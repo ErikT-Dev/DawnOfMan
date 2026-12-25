@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createMatch } from "../../src/rules/createMatch.ts";
 import { createStateFromGiven } from "../../src/rules/createStateFromGiven.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
-import { ACCOUNT_ID_SCHEMA } from "../../src/server/ACCOUNT_ID_SCHEMA.ts";
+import { ACCOUNT_ID_SCHEMA } from "../../src/shared/ACCOUNT_ID_SCHEMA.ts";
 import { createRoomMatch } from "../../src/server/createRoomMatch.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import { saveNewMatch } from "../../src/server/saveNewMatch.ts";
@@ -12,6 +12,7 @@ import { viewMessageFor } from "../../src/server/viewMessageFor.ts";
 import { HEX_KEY_SCHEMA } from "../../src/shared/HEX_KEY_SCHEMA.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
+import { sampleChatMessage } from "../../src/shared/testing/sampleChatMessage.ts";
 import { createMemoryRoomStorage } from "./createMemoryRoomStorage.ts";
 import { findLeaks } from "./findLeaks.ts";
 import { findSaveProblems } from "./findSaveProblems.ts";
@@ -186,7 +187,7 @@ describe("the simulator's invariant checks", () => {
     const chatHistory = { type: "chat_history", protocolVersion: 1, messages: [] } as const;
     const deckStart = room.state.decks.find((deck) => deck.length > 2)?.slice(0, 3) ?? [];
     expect(findLeaks({ ...chatHistory, muted: deckStart }, hidden)).toEqual([]);
-    const sender = { id: 1, from: 1, username: "Bob", text: "token-of-seat-2", sentAt: 0 };
+    const sender = sampleChatMessage("token-of-seat-2");
     expect(findLeaks({ ...chatHistory, messages: [sender], muted: [] }, hidden)).toHaveLength(1);
   });
 
@@ -304,7 +305,8 @@ describe("the simulator's invariant checks", () => {
     ).toEqual(["saved-state-loads"]);
     const accounts = ["a", "b"].map((name) => v.parse(ACCOUNT_ID_SCHEMA, name));
     const { setup, room } = startRoomMatch(accounts, 3, 0);
-    saveNewMatch(storage.sql, 3, setup, { game: room.state, players: room.players });
+    const { state: game, players, dayActions } = room;
+    saveNewMatch(storage.sql, 3, setup, { game, players, dayActions });
     expect(findSaveProblems(storage.sql, room, "dealt")).toEqual([]);
     const later = { ...room, state: { ...room.state, round: 4 } };
     expect(idsOf(findSaveProblems(storage.sql, later, "dealt"))).toEqual([

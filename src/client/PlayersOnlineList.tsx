@@ -3,6 +3,7 @@ import type { OnlinePlayerView } from "../shared/OnlinePlayerView";
 import type { PlayerStatus } from "../shared/PlayerStatus";
 import styles from "./Lobby.module.css";
 import { PlayerIconImage } from "./PlayerIconImage";
+import { PlayerNameLink } from "./PlayerNameLink";
 import site from "./site.module.css";
 
 type Props = {
@@ -39,10 +40,12 @@ export function PlayersOnlineList({ players }: Props): ReactElement {
       </h3>
       {empty === null ? (
         <ul className={styles["onlinePlayers"]} aria-labelledby="players-online-heading">
-          {(players ?? []).map(({ username, icon, status }) => (
+          {(players ?? []).map(({ account, username, icon, status }) => (
             <li key={username} className={styles["onlinePlayer"]}>
               <PlayerIconImage icon={icon} size="medium" />
-              <span className={styles["onlineName"]}>{username}</span>
+              <span className={styles["onlineName"]}>
+                <PlayerNameLink account={account} username={username} />
+              </span>
               <span className={styles[STATUS_CLASSES[status]]}>{STATUS_TEXTS[status]}</span>
             </li>
           ))}

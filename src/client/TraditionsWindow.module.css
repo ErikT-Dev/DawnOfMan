@@ -1,0 +1,75 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 24px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-small);
+}
+
+.traditions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-small);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tradition {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-small) 12px;
+  padding: var(--space-small) 12px;
+  border-radius: var(--radius-control);
+  background: var(--colour-surface);
+}
+
+.traditionText {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.traditionName {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+}
+
+.times {
+  flex: none;
+  width: 48px;
+  font-size: var(--font-size-small);
+  text-align: right;
+}
+
+.adoptButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-small);
+}
+
+.spiritGuidances {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-small);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spiritGuidance {
+  justify-content: space-between;
+  width: 100%;
+}
+
+.price {
+  font-size: var(--font-size-small);
+}

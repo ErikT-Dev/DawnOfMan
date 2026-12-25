@@ -5,7 +5,7 @@ import { unhandledSiteGivenValues } from "./unhandledSiteGivenValues.ts";
 
 export const SITE_DRIVER: ScenarioDriver = {
   name: "site",
-  givenFields: new Set(["accounts", "rooms", "today", "now"]),
+  givenFields: new Set(["accounts", "rooms", "today", "now", "maintenance"]),
   steps: new Set([
     ...SITE_GAME_STEP_ACTIONS,
     "open_site",
@@ -34,6 +34,7 @@ export const SITE_DRIVER: ScenarioDriver = {
     "call_close_vote",
     "answer_close_vote",
     "leave_match",
+    "open_history",
     "connect",
     "disconnect",
     "wait",
@@ -41,6 +42,7 @@ export const SITE_DRIVER: ScenarioDriver = {
     "delete_account",
     "run_daily_cleanup",
     "export_replay",
+    "switch_maintenance",
   ]),
   thenFields: new Set([
     "accounts",
@@ -68,13 +70,15 @@ export const SITE_DRIVER: ScenarioDriver = {
         "password",
         "failed_logins",
         "emails_today",
+        "starts_today",
+        "actions_today",
         "icon",
         "username_changes",
         "icon_changes",
         "saved_games",
       ]),
     ],
-    ["given.today", new Set(["emails"])],
+    ["given.today", new Set(["emails", "matches_started", "chat_messages"])],
     ["given.rooms", new Set(["code", "size", "public", "players", "state", "match", "chat"])],
     [
       "then.accounts",
@@ -89,6 +93,8 @@ export const SITE_DRIVER: ScenarioDriver = {
         "password",
         "failed_logins",
         "emails_today",
+        "starts_today",
+        "actions_today",
         "icon",
         "username_changes",
         "icon_changes",

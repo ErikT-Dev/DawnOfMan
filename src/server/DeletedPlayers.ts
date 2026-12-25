@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { findDeletedPlayers } from "./findDeletedPlayers";
 import type { MatchStage } from "./MatchStage";
 

@@ -6,18 +6,21 @@ import { CREATE_CHAT_TABLES } from "./CREATE_CHAT_TABLES";
 import { alarmOf } from "./testing/alarmOf";
 import { databaseRows } from "./testing/databaseRows";
 import { databaseRowsUsedBy } from "./testing/databaseRowsUsedBy";
+import { giveLastTurn } from "./testing/giveLastTurn";
 import { matchEndedOnWaking } from "./testing/matchEndedOnWaking";
 import { matchInItsLastTurn } from "./testing/matchInItsLastTurn";
+import { matchRecordsOf } from "./testing/matchRecordsOf";
 import { playersIn } from "./testing/playersIn";
 import { rejectedReply } from "./testing/rejectedReply";
 import { roomOfReply } from "./testing/roomOfReply";
+import { ROWS_WRITTEN_PER_MATCH_END } from "./testing/ROWS_WRITTEN_PER_MATCH_END";
+import { runningMatchOf } from "./testing/runningMatchOf";
 import { sendAs } from "./testing/sendAs";
 import { waitingRoom } from "./testing/waitingRoom";
 import { watchConsole } from "./testing/watchConsole";
 
 const DAY_MS = 86_400_000;
 const LEFT_ROOM = 4002;
-const ROWS_WRITTEN_PER_MATCH_END = 12;
 const END_TURN = { type: "end_turn", actionId: "last", stateVersion: 1 };
 
 type RoomTab = {
@@ -122,6 +125,32 @@ describe("the end of a room's match", () => {
     expect(await countIn("unfinished_matches", match.id)).toBe(0);
     expect(await countIn("replays", match.id)).toBe(1);
     expect(written).toBeGreaterThanOrEqual(4);
+    expect(written).toBeLessThanOrEqual(ROWS_WRITTEN_PER_MATCH_END);
+  });
+
+  it("writes few enough rows for 4 players, with a record in the history of each", async () => {
+    const names = ["Four1", "Four2", "Four3", "Four4"];
+    const { id, code, tokens } = await runningMatchOf(names);
+    await giveLastTurn(id, 4);
+    const lastName = String((await playersIn(code))[3]);
+    const last = await openRoomTab(code, tokens[names.indexOf(lastName)] ?? "");
+
+    const { written } = await databaseRowsUsedBy(async () => {
+      last.send(END_TURN);
+      await expect.poll(() => last.received.at(-1)).toMatchObject({ room: { state: "ended" } });
+      await expect.poll(async () => alarmOf(id)).toBeGreaterThan(Date.now() + DAY_MS / 2);
+    });
+
+    expect(await matchRecordsOf(names)).toMatchObject([
+      {
+        inHistoriesOf: names,
+        record: {
+          rounds: 30,
+          players: [{ seat: 2, result: "won", place: 1, victoryPoints: 5 }, {}, {}, {}],
+        },
+      },
+    ]);
+    expect(written).toBe(12);
     expect(written).toBeLessThanOrEqual(ROWS_WRITTEN_PER_MATCH_END);
   });
 

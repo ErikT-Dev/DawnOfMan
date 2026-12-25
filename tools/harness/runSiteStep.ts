@@ -1,7 +1,9 @@
 import * as v from "valibot";
 import { ACCOUNT_STEP_ACTIONS } from "./ACCOUNT_STEP_ACTIONS.ts";
+import { accountIdNamed } from "./accountIdNamed.ts";
 import { accountNamed } from "./accountNamed.ts";
 import type { AccountStep } from "./AccountStep.ts";
+import { askForMaintenancePass } from "./askForMaintenancePass.ts";
 import { completeRawIntent } from "./completeRawIntent.ts";
 import { connectAccount } from "./connectAccount.ts";
 import { createTestRoom } from "./createTestRoom.ts";
@@ -10,6 +12,7 @@ import { disconnectAccount } from "./disconnectAccount.ts";
 import { exportRoomReplay } from "./exportRoomReplay.ts";
 import { forgetRemovedPlayers } from "./forgetRemovedPlayers.ts";
 import { humanCheckField } from "./humanCheckField.ts";
+import { isSiteClosedTo } from "./isSiteClosedTo.ts";
 import { playMatchStep } from "./playMatchStep.ts";
 import { postAs } from "./postAs.ts";
 import { postRawIntent } from "./postRawIntent.ts";
@@ -22,15 +25,18 @@ import { SITE_TABS } from "./SITE_TABS.ts";
 import type { SiteContext } from "./SiteContext.ts";
 import type { SiteReply } from "./SiteReply.ts";
 import type { SiteStep } from "./SiteStep.ts";
+import { switchMaintenance } from "./switchMaintenance.ts";
 import { waitOnSite } from "./waitOnSite.ts";
 import { withStepToken } from "./withStepToken.ts";
 
 type PlayerStep = Exclude<
   SiteStep,
-  AccountStep | RoomRequestStep | { readonly action: "wait" | "send_raw" | "run_daily_cleanup" | "export_replay" }
+  AccountStep | RoomRequestStep | { readonly action: "wait" | "send_raw" | "run_daily_cleanup" | "export_replay" | "switch_maintenance" }
 >;
 
 type OpenSiteStep = Extract<PlayerStep, { readonly action: "open_site" }>;
+
+type CreateRoomStep = Extract<PlayerStep, { readonly action: "create_room" }>;
 
 const CODE_ACTIONS = ["join_room", "leave_room", "leave_match", "continue_game"] as const;
 
@@ -56,9 +62,12 @@ async function openSite(
   context: SiteContext,
   { as: name, tab }: OpenSiteStep,
 ): Promise<string | null> {
-  const { token } = accountNamed(context, name);
+  const account = accountNamed(context, name);
+  const { token } = account;
   const reply = token === null ? null : await postAs(context, name, "open_site");
-  await SITE_TABS.open(context.server, { name, tab }, reply?.type === "site_view" ? token : null);
+  if (!(await isSiteClosedTo(context.server, account))) {
+    await SITE_TABS.open(context.server, { name, tab }, reply?.type === "site_view" ? account : { ...account, token: null });
+  }
   return reply === null ? null : describeSiteReply(reply);
 }
 
@@ -72,6 +81,15 @@ async function enterRoom(
     await connectAccount(context, name, FIRST_TAB);
   }
   return describeSiteReply(reply);
+}
+
+async function createRoom(context: SiteContext, step: CreateRoomStep): Promise<string> {
+  const { as: name, public: isPublic, size, secret: hasSecret, human_check: isHuman } = step;
+  if (hasSecret) {
+    await askForMaintenancePass(context, name);
+  }
+  const fields = { isPublic, size, ...humanCheckField(isHuman) };
+  return enterRoom(context, name, await postAs(context, name, "create_room", fields));
 }
 
 async function leavePlace(context: SiteContext, reply: SiteReply): Promise<string> {
@@ -97,15 +115,7 @@ async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<st
     case "open_site":
       return openSite(context, step);
     case "create_room":
-      return enterRoom(
-        context,
-        step.as,
-        await postAs(context, step.as, "create_room", {
-          isPublic: step.public,
-          size: step.size,
-          ...humanCheckField(step.human_check),
-        }),
-      );
+      return createRoom(context, step);
     case "create_test_room": {
       const reply = await createTestRoom(context, {
         name: step.as,
@@ -130,6 +140,13 @@ async function runPlayerStep(context: SiteContext, step: PlayerStep): Promise<st
       return connectAccount(context, step.as, step.tab);
     case "play":
       return playMatchStep(context, step);
+    case "open_history":
+      return describeSiteReply(
+        await postAs(context, step.as, "open_history", {
+          player: await accountIdNamed(context.server, step.target),
+          after: null,
+        }),
+      );
     case "disconnect":
       await disconnectAccount(context, step.as, step.tab);
       return null;
@@ -152,6 +169,9 @@ export async function runSiteStep(context: SiteContext, step: SiteStep): Promise
   }
   if (step.action === "export_replay") {
     return exportRoomReplay(context, step.code, step.secret);
+  }
+  if (step.action === "switch_maintenance") {
+    return switchMaintenance(context, step.secret);
   }
   if (step.action === "send_raw") {
     const { token } = accountNamed(context, step.as);

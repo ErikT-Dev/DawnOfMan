@@ -53,6 +53,12 @@ export function StartQuestion(props: Props): ReactElement {
           </p>
         </>
       ) : null}
+      {room.isHeldBack ? (
+        <p className={`${site["muted"] ?? ""} ${styles["answerHint"] ?? ""}`}>
+          Everyone keeps their place. The room asks again the next time it fills up: after 00:00
+          UTC, have one player leave and join it again.
+        </p>
+      ) : null}
     </div>
   );
 }

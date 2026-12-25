@@ -1,5 +1,6 @@
 import type { ForagingLearning } from "../shared/ForagingLearning";
 import type { Learnings } from "../shared/Learnings";
+import { cardText } from "./cardText";
 import { hexEffectText } from "./hexEffectText";
 import { lastingLearningLine } from "./lastingLearningLine";
 import type { LearningGroup } from "./LearningGroup";
@@ -46,7 +47,7 @@ export function learningGroupsOf(learnings: Learnings): ReadonlyArray<LearningGr
     {
       name: "Abilities and bonuses",
       lines: learnings.bonuses.map(({ text, from }) => ({
-        what: text,
+        what: cardText(text),
         gain: "",
         from: techListText(from),
       })),

@@ -2,7 +2,7 @@ import { expect, type APIRequestContext } from "@playwright/test";
 import * as v from "valibot";
 import type { GameState } from "../src/rules/GameState";
 import type { PlayerCount } from "../src/rules/PlayerCount";
-import { ACCOUNT_ID_SCHEMA } from "../src/server/ACCOUNT_ID_SCHEMA";
+import { ACCOUNT_ID_SCHEMA } from "../src/shared/ACCOUNT_ID_SCHEMA";
 import { createRoomMatch } from "../src/server/createRoomMatch";
 import type { RoomMatch } from "../src/server/RoomMatch";
 import type { Seat } from "../src/shared/Seat";

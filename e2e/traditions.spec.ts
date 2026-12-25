@@ -22,7 +22,7 @@ test("a player adopts a tradition from the Traditions window", async ({
   await traditions.getByRole("button", { name: "Adopt Better storage" }).click();
   await expect(
     traditions.getByRole("list", { name: "Traditions" }).getByRole("listitem").nth(1),
-  ).toContainText("Adopted 1 of 3 times");
+  ).toContainText("1 of 3");
   await expect(ownBoard(first.page).getByLabel("Tracks")).toContainText("TraditionsBetter storage");
   await checkScreen(first.page, testInfo, "traditions");
 });

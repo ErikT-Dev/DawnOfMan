@@ -1,5 +1,6 @@
 import type { RoomState } from "../../shared/RoomState";
 import type { RoomView } from "../../shared/RoomView";
+import { accountIdFor } from "../../shared/testing/accountIdFor";
 
 export function sampleRoom(state: RoomState): RoomView {
   return {
@@ -10,6 +11,7 @@ export function sampleRoom(state: RoomState): RoomView {
     players: [
       {
         chatId: 1,
+        account: accountIdFor("Ann"),
         username: "Ann",
         icon: { picture: "owl", color: "#ffffff", background: "#1a1a1a" },
         isYou: true,
@@ -21,6 +23,8 @@ export function sampleRoom(state: RoomState): RoomView {
     startQuestionEndsAt: null,
     rematchQuestionEndsAt: null,
     closeVote: null,
+    recordId: null,
+    isHeldBack: false,
     serverTime: 0,
   };
 }

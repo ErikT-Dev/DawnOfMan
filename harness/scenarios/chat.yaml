@@ -432,3 +432,18 @@
   then:
     delivered:
       Ann: [my turn to talk]
+
+- name: A second mute on the same connection within 2 seconds is refused
+  covers: [RM8.7]
+  given:
+    accounts:
+      - { name: Ann }
+      - { name: Bob }
+      - { name: Cid }
+    rooms:
+      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running }
+  when:
+    - { action: mute, as: Ann, target: Bob }
+    - { action: mute, as: Ann, target: Cid }
+  then:
+    rejected: too_fast

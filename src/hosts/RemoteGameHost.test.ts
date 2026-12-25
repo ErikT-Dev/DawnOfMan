@@ -2,9 +2,11 @@ import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { ACTION_ID_SCHEMA } from "../shared/ACTION_ID_SCHEMA";
 import type { GameHostEvent } from "../shared/GameHostEvent";
+import { DAILY_LIMIT_CODE } from "../shared/DAILY_LIMIT_CODE";
 import { LEFT_ROOM_CODE } from "../shared/LEFT_ROOM_CODE";
 import { LOGGED_OUT_CODE } from "../shared/LOGGED_OUT_CODE";
 import { MATCH_CLOSED_CODE } from "../shared/MATCH_CLOSED_CODE";
+import { MATCH_START_LIMIT_CODE } from "../shared/MATCH_START_LIMIT_CODE";
 import { OPENED_ELSEWHERE_CODE } from "../shared/OPENED_ELSEWHERE_CODE";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { SESSION_TOKEN_ENTRY } from "../shared/SESSION_TOKEN_ENTRY";
@@ -167,6 +169,16 @@ describe("RemoteGameHost", () => {
       said: "the start was not accepted",
       code: START_NOT_ACCEPTED_CODE,
       status: "start_not_accepted",
+    },
+    {
+      said: "the player has taken too many actions",
+      code: DAILY_LIMIT_CODE,
+      status: "daily_limit_reached",
+    },
+    {
+      said: "the player has started too many matches",
+      code: MATCH_START_LIMIT_CODE,
+      status: "match_start_limit",
     },
     {
       said: "it was opened in another tab",

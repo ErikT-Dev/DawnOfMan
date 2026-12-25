@@ -4,6 +4,7 @@ import { dirname } from "node:path";
 import { readBudgetLimits } from "../harness/readBudgetLimits.ts";
 import { CHECK_MEASUREMENTS_FILE } from "./CHECK_MEASUREMENTS_FILE.ts";
 import { checkTimeProblem } from "./checkTimeProblem.ts";
+import { holdBlockedPorts } from "./holdBlockedPorts.ts";
 import { measureBundleSizes } from "./measureBundleSizes.ts";
 import { runStepsTogether } from "./runStepsTogether.ts";
 import { stepsOfGroup } from "./stepsOfGroup.ts";
@@ -56,7 +57,9 @@ if (checkGroups.length === 0) {
   process.exitCode = 1;
 } else {
   const startedAt = performance.now();
+  const releasePorts = await holdBlockedPorts();
   const failingSteps = await firstFailingSteps(checkGroups);
+  await releasePorts();
   const minutes =
     Math.round(((performance.now() - startedAt) / MILLISECONDS_PER_MINUTE) * 100) / 100;
   console.log(`npm run check took ${minutes} minutes.`);

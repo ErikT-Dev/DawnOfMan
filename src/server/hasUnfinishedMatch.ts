@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 
 const FIND_UNFINISHED_MATCH = `SELECT 1 AS isUnfinished FROM unfinished_matches
 WHERE account_id = ?1 AND room_id = ?2`;

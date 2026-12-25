@@ -5812,3 +5812,148 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `harness/spec/rooms.md` (RM10.1), `harness/scenarios/accounts.yaml`, `saved-games.yaml`, `harness/required.yaml`,
   `docs/plan/phase-13-saved-games-and-leaving.md`, `phase-14-match-history-daily-limits-and-maintenance.md`; the
   rest in the Progress items named there.
+
+## Q150. Settled at the start of phase 14
+
+- **From:** the starter of phase 14 (2026-12-25), reading the phase file against `history.md`, `rooms.md`, their
+  scenarios and the code of phase 13.
+- **Questions and solutions:**
+  1. **The database change. Hard to undo:** migration `0011` adds tables for match records, match histories, the matches
+     started today, the actions and chat messages of the day and the maintenance switch, and a column on `rooms` for a full
+     room held back by RM7.4. It only adds (D1-02). Option: keep the records in the rooms, which are deleted.
+  2. **What a match record keeps. Hard to undo:** records are kept for good, and a value left out now is missing from every
+     match played until it is added. A record holds everything HI1.2 lists, with the players' account ids in place of
+     names, and the current names are looked up when it is shown (HI1.4). Matches that ended before this phase get no record.
+  3. **Match starts are one row per match, not one per player.** A match start may write 10 rows and writes 6 now (measured
+     for 4 players), so a count per player would make 11. One row names the players, and says whether the match started or
+     continued; both limits count today's rows, at most about 50. Easy to undo.
+  4. **The actions of the day are counted in the room.** A write to the database at every action would add up to 15,000 rows
+     a day. A player plays only one running match at a time (RM2.1), so the room counts in the row it saves anyway,
+     starting from the day's count in the database, and writes the count back, one row for the match, when the
+     match ends or closes or a player leaves. The new field is optional, so `SAVE_SCHEMA_VERSION` stays 8. The end of a
+     match of 4 then writes about 12 rows, the whole budget: 6 now, 1 record, 4 history rows and this one. Option: a
+     database write per action.
+  5. **Creating a room and rematches at a limit (RM7.2, RM7.3, RM7.4).** RM7.2 named only joining and continuing, though a
+     player who creates a room at the limit would be removed as soon as it fills. RM7.3 removes a player who reached a limit
+     when a match starts, but a rematch removes nobody (RM4.3). Creating is refused too; so is asking for or accepting a
+     rematch, with the reason of the limit. Written into the rules, with 3 scenarios (WF-05). Easy to undo.
+  6. **A full room when the site has had its 50 matches (RM7.4).** Its players are told at once and not asked to accept. The
+     room asks again only after its players or its size changed, as the rule says, also after midnight. Option: ask by itself
+     at 00:00 UTC, when most players would be gone. Easy to undo.
+  7. **At the action limit (RM7.2)** making room in a full pool is accepted too. It can come at the end of the turn, and
+     without it a player could end the turn only by running out of time. Those choices count, as every accepted action.
+     Written into the rule. Easy to undo.
+  8. **Leaving at the same moment, and tied winners (HI1.3, HI2.1).** Guests deleted by the same daily run leave together
+     (Q149.12), so they share a place. An entry of the history shows every winner. Written into the rules. Easy to undo.
+  9. **How a username opens a history (HI2.3).** A match shows the name a player had when they joined (AC2.3), so a name can
+     belong to someone else by now. The views get the player's account id. It is random and proves nothing: only the
+     session token does (AC-01). Bots and deleted players have none. Option: look the name up. Easy to undo.
+  10. **Test rooms (RM10.1)** count toward no limit, their chat messages included, and get no match record.
+  11. **The pause between mutes and rematch questions** (review finding R6 of 12) is 2 seconds, as between chat messages, for
+      each connection, refused with the new reason `too_fast`. It is rule RM8.7 with 2 scenarios (WF-05). It is kept with the
+      connection, so it writes nothing. Option: no reason, the message is ignored. Easy to undo.
+  12. **Maintenance on open pages (RM9.2).** A page that is already open shows the message at once, since the site tells every
+      open tab. It says so in the rule. When maintenance is over, the player presses "Try again"; the page does not ask by
+      itself, which would cost requests. The rules page and the privacy notice ask the site once when they open. Easy to undo.
+  13. **Using the site during maintenance (RM9.3).** A browser cannot send the secret with a WebSocket. The page for the people
+      who run the site (`/maintenance/`, beside `/test-room/`) trades the secret for a cookie that scripts cannot read and
+      that holds a signed pass with an end time, not the secret. Option: send the secret with every message from the page's
+      storage. Easy to undo.
+  14. **Switching on closes rooms in steps.** One request of the Free plan may make 1,000 calls to Cloudflare's own services
+      (Q149.18), so each closes a limited number and says how many are left; the page goes on until none is.
+      The switch itself is on from the first step, so nothing new starts meanwhile. Easy to undo.
+  15. **Opening a history or a record that is not there** (builder of 1.2). Two new reasons, `player_not_found` and
+      `record_not_found`. A room and a saved game keep showing the name a deleted player had in that match (AC2.3); the site does not
+      look up again whether the account still exists, so a click on such a name is answered with `player_not_found`. "Deleted
+      player" in records and histories opens nothing and has no id. Option: look the accounts up at every view of a room,
+      which costs database reads. Easy to undo.
+  16. **A history comes in pages of 20 matches** (builder of 1.2), newest first; each page names the place where the next one
+      starts, so a match that ends meanwhile does not shift them. Option: another size. Easy to undo.
+  17. **Which record a room's match has** (builder of 1.2) is kept in a new column `record_id` of `rooms`, in migration `0011`,
+      written in the row that the end of a match writes anyway. Option: work the id out from the start of the match, which
+      only the room knows. Easy to undo until the deploy.
+  18. **The browser tests start more than 50 matches a day** (builder of 2.1) when they run more than once on one computer. The
+      Worker's variable `SITE_MATCHES_PER_DAY` replaces the 50 when it is a positive whole number, as `CLOCK_SCALE` does for the
+      clock. Only the browser tests' own servers set it; it is not in `wrangler.jsonc`, so the live site keeps 50. Option: empty the
+      table between tests. Easy to undo.
+  19. **When two rooms want the last match of the day** (builder of 2.1). The room whose last yes comes second is held back as in 6,
+      its answers are cleared and its players stay. For a rematch the question ends and everyone stays in the room.
+      Option: count when the room fills, so rooms that never start use up matches. Easy to undo.
+  20. **A saved game that fills with a player at the action limit** (builder of 2.2) removes that player as a new match does
+      (RM7.3): told why, without a rejoin wait. The game stays among their saved games, and the others keep waiting. The 10 starts do not count
+      there. A saved test match can always be continued (RM10.1). Option: the match continues without asking the limit
+      again. Easy to undo.
+  21. **Test servers on a port that `fetch` refuses** (builder of 2.3). Windows on the owner's computer hands out free ports from
+      1024 (its default is 49152), so a Worker started by the tests could get one of the 19 blocked ports and fail with "bad port".
+      The check, the server tests and the harness keep those ports taken while they run. Option: change Windows' range
+      (`netsh int ipv4 set dynamicport tcp start=49152 num=16384`, as administrator), which only the owner can do and
+      which no check would notice if it changed back. Easy to undo.
+  22. **The address of the maintenance switch** (builder of 3.1) is `/site/maintenance`, beside the site's other addresses that need the
+      secret, not `/api/maintenance` as the kit's release process names it; the fields `isUnderMaintenance` and `inProgress` are the
+      kit's. Test matches are counted apart. Each step closes at most 20 rooms, picked at random so that rooms that cannot be reached
+      do not hold up the others. Counting reads every room once per request, saved games included; only the people who run the site
+      ask, and an index would add a written row to the match end, whose budget is full. Easy to undo.
+  23. **The check went over its 5 minutes** (fixer of 3.1). The harness plays the site's scenarios on up to 3 servers at once (one per 2
+      cores), each in its own process with its own database, before the kit's runner asks for their answers; an answer to
+      another scenario than the one asked for fails it. The coverage of the rules is measured over the engine's tests only, with the
+      same limits. Options: raise the time budget; play fewer scenarios in the check; a change in the kit's runner. Easy to undo.
+  24. **Who sits where when a scenario gives no match** (builder of 3.2). "When only one player is left the match ends and that player
+      wins" expects seat 1 to win, but gave no `match`, so the seats were drawn at random (RM1.13) and it failed about half of the time. Its room now
+      gives `match: { turn: 1 }`, which seats the players as listed; what it expects is unchanged. No other scenario of a
+      running, ended or saved room without a `match` depends on that draw. Option: expect the winner by name only, which checks less. Easy to undo.
+  25. **How the site is closed during maintenance** (builder of 3.2). The pass of 13 comes from `POST /site/maintenance-pass` with the secret
+      and lasts 12 hours, also when maintenance is switched off and on again; option: another time, or a pass per maintenance.
+      `GET /api/site-status` tells any page whether the site is closed to it (`{ isUnderMaintenance }`, false with the pass). A
+      connection to a room is refused with status 503; an open page is closed with code 4009 and a page that connects gets the same, which a
+      browser can read where it cannot read a status. Only `/api/human-check` and `/api/contact-address`, which hold public settings,
+      still answer. In the room of an ended match every chat, mute and rematch message reads the switch, one small
+      query each. Easy to undo.
+  26. **Two clicks on one name, and names in sentences** (builder of 4.1). In the tribes panel a click on a name showed that tribe in the
+      stats panel, and HI2.3 wants it to open the match history. The name is now the link, and a button "Board" on the card shows the tribe;
+      option: the name keeps showing the tribe, and another button opens the history. A name inside a sentence, a heading or a button ("Trade
+      with Bob") is no link, since a button cannot hold one, and every player in a match is in the tribes panel; option: links there
+      where possible. Written into HI2.3 and UI2.1. Easy to undo.
+  27. **The player's own account id** (builder of 4.1) is in the site's view of the player too (`SiteView.account`), so their own name in the
+      lobby opens their history. It proves nothing (9). Option: find it in the list of players online. Easy to undo.
+  28. **The browser test of the rematch takes more than 2,000 actions a day** (builder of 4.2). Its random players took 710 to 1,835
+      actions each in one match (16 measured), so two matches in one room pass the limit almost every time. The server counts
+      them right: after two matches it had noted 2,128 and 2,199, exactly the actions in the two replays. As in 18, the
+      variable `ACTIONS_PER_DAY` replaces the 2,000 when it is a positive whole number; only the browser tests' own servers set it (to
+      1,000,000), it is not in `wrangler.jsonc`, and the live site keeps 2,000. No other browser test plays a whole match, and the setting
+      covers them all. Option: a shorter second match, which would no longer test that a rematch reaches its end. Easy to undo.
+  29. **The match record after a match, and the limits on the screens** (builder of 4.2). The card at the top of the stats panel gets a button "Match
+      record" that opens the record in a window; without a record (a test match, a match from before this phase) there is no button.
+      Option: the winners' points on the card too. At the 2,000 actions the refused action's message says that the player can still end
+      the turn and answer choices. The reason for a refused action stood below the board in the stats panel, out of sight on every
+      screen tried (1280x720, 1920x1080), so the panel now scrolls to it, for every reason. Option: only for this limit. A room held back by the site's 50
+      matches shows the words of RM7.4 and how it asks again: after 00:00 UTC, one player leaves and joins again (6). Written into UI2.1. Easy to undo.
+  30. **Maintenance on the screens** (builder of 4.3). RM9.2 says every page shows the message, so the test room page shows it too, in a
+      browser without the pass: a test match could not be played there anyway. The page `/maintenance/` is the exception, since the switch is on
+      it; written into RM9.3. Without the site's secret it shows only the field for it. "Switch maintenance on" goes on step by step and
+      shows how many rooms are left; after 3 steps that lower the number no further it stops, says how many are still open and offers "Close the open
+      rooms". Option: go on until someone closes the page. When the site cannot be asked, the rules page, the privacy notice and the test room page open
+      as usual. Option: the message then too. The browser test switches maintenance on a third local server of its own (port 8790), or it would
+      close the matches of the tests beside it. Easy to undo.
+  31. **The game screen beside the approved design** (builder of 4.4). The time has three labels, where the design has "Turn time left" and
+      "Free time · bank" in two; Q129.1 decided that, and UI2.1 now lists it. Its look now follows the design: small capitals, and the turn's time
+      large and gold. Option: the design's two labels. Easy to undo.
+  32. **The picture of the selected hex** (builder of 4.5). UI2.5 does not say what is in the picture. It shows the hex's own tile, its shore,
+      and the units, settlements and domestications on it, as in the approved design, seen from lower than the map so that the hex fills the panel
+      as designed; the water in it stands still. Option: the tile alone, or the map's own angle. The large board is a little smaller than before (60% of
+      the picture's width, was 72%), or it hid the figures. The map draws the picture once when the selection or something on the
+      island changes, so there is no second 3D drawing area; option: a second one, which loads every model twice into the graphics card.
+      Only the player's own units and settlements can be selected, so an undiscovered hex is never in the panel. Easy to undo.
+  33. **The Traditions and Discoveries windows as designed** (builder of 4.6). The design has one Discover button per card and no way to choose the
+      techs, but D5.2 lets the player discover any 2 techs on the cards held. Each undiscovered tech has a tick, and the button of every card with a
+      ticked tech discovers all the ticked ones; option: one button for all cards. The design has no Mastering, no resource to give up and one
+      Adopt button for the home terrain, which needs a hex; those controls stay, in the design's look, and UI2.1 lists them. As designed, the
+      complete cards are one line with their numbers and ages: what they give is in the Learnings, but how often a tech on them
+      was mastered no longer shows; option: the cards with their techs, as before. Outside the player's turn the buttons are greyed out, since the design's
+      buttons carry the prices; option: no buttons. A card text shows "[Human]" as "Human", and as "Humans" after a
+      number or "all", on every screen; the card data and what is sent keep the brackets. Easy to undo.
+  34. **Browser tests on a busy computer** (fixer, review finding R3). Two tests failed once because the computer was slow: with a longer wait the
+      confirm-email panel had the focus 18 of 18 times, after 1.8 to 11.6 seconds, where the test allowed 5. That panel, the log-out button in a
+      second tab and the username filled in for a guest now get 15 seconds; what the tests check is unchanged. Option: 5 seconds and a rerun. Easy to undo.
+- **Where:** `harness/spec/rooms.md` (RM7.2, RM7.3, RM7.4, RM8.7, RM9.2, RM9.3), `history.md` (HI1.3, HI2.1, HI2.3), `screens.md` (UI2.1), `harness/HARNESS.md`,
+  `harness/scenarios/daily-limits.yaml`, `chat.yaml`, `after-the-match.yaml`, `leaving.yaml`, `harness/required.yaml`; neither rule file is
+  part of the published rulebook page. The rest in the Progress items of the phase file.

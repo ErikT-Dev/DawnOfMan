@@ -31,6 +31,8 @@ No new rule. This phase checks that every rule in the spec is built and covered 
 5. A last full pass of the browser tests: a whole match of 4 players in four windows with
    refreshes, a disconnect and rejoin, a second tab, a close and continue, and the leak test on
    every message (MP-09, MP-11).
+   The 2560x1440 browser job nears its limit of 20 minutes in `.github/workflows/check.yml`: 8.9 minutes in phase 12, 12.7 in 13 and
+   13.2 to 15.3 in 14 (its review finding R4). Before adding these tests, make room for them, such as splitting that size over two jobs.
 6. Clean data: the save format becomes `schemaVersion` 1, stored rooms and D1 data from the
    building phases are wiped, and from here on every change to stored data needs a migration
    (AR-09, D1-01).

@@ -83,7 +83,7 @@ async function answerTo(
 
 async function rowOf(id: string): Promise<Record<string, unknown> | null> {
   return env.DB.prepare(
-    `SELECT state, size, accepted, ended_at AS endedAt, match_players = players AS isMatchPlayersKept,
+    `SELECT state, size, accepted, ended_at AS endedAt, record_id AS recordId, match_players = players AS isMatchPlayersKept,
 (SELECT count(*) FROM unfinished_matches WHERE room_id = rooms.id) AS unfinished,
 (SELECT count(*) FROM replays WHERE room_id = rooms.id) AS replays FROM rooms WHERE id = ?`,
   )
@@ -115,6 +115,7 @@ describe("a rematch that everyone accepts", () => {
       size: 2,
       accepted: "[]",
       endedAt: null,
+      recordId: null,
       isMatchPlayersKept: 1,
       unfinished: 2,
       replays: 1,
@@ -285,7 +286,7 @@ describe("rematch messages a hostile browser sends", () => {
     await answerTo(tabs[0], ACCEPT);
     await answerTo(tabs[1], ACCEPT);
 
-    expect(await answerTo(tabs[0], ASK)).toMatchObject({ reason: "rematch_not_possible" });
+    expect(await answerTo(tabs[1], ASK)).toMatchObject({ reason: "rematch_not_possible" });
     expect(await answerTo(tabs[0], ACCEPT)).toMatchObject({ reason: "no_question_open" });
   });
 });

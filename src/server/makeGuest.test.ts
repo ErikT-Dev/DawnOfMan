@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
+import { accountIdOf } from "./testing/accountIdOf";
 import { databaseRows } from "./testing/databaseRows";
 import { iconOf } from "./testing/iconOf";
 import { makeGuestToken } from "./testing/makeGuestToken";
@@ -35,6 +36,7 @@ describe("making a guest", () => {
     const guest = v.parse(GUEST_MADE_SCHEMA, reply);
     expect(guest.token).toMatch(/^[0-9a-f]{64}$/u);
     expect(guest.view).toEqual({
+      account: await accountIdOf("Ann"),
       username: "Ann",
       icon: await iconOf("Ann"),
       isRegistered: false,
@@ -53,6 +55,7 @@ describe("making a guest", () => {
       type: "site_view",
       protocolVersion: PROTOCOL_VERSION,
       view: {
+        account: await accountIdOf("Ada"),
         username: "Ada",
         icon: await iconOf("Ada"),
         isRegistered: false,

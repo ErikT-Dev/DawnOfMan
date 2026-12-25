@@ -1,12 +1,13 @@
 import { expect } from "vitest";
 import { PROTOCOL_VERSION } from "../../shared/PROTOCOL_VERSION";
+import { sampleChatMessage } from "../../shared/testing/sampleChatMessage";
 import type { GameHostBench } from "./GameHostBench";
 import type { GameHostContractCase } from "./GameHostContractCase";
 import { HeardEvents } from "./HeardEvents";
 import { sampleRoom } from "./sampleRoom";
 import { sampleView } from "./sampleView";
 
-const CHAT_MESSAGE = { id: 1, from: 1, username: "Ann", text: "hello", sentAt: 0 };
+const CHAT_MESSAGE = sampleChatMessage("hello");
 const MOVE = { type: "move", from: "0,0", to: "1,0" } as const;
 
 function sendsIntentsWithIdsAndStateVersion({

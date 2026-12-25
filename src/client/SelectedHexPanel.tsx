@@ -1,4 +1,4 @@
-import { useId, type ReactElement } from "react";
+import { useId, type ReactElement, type Ref } from "react";
 import type { FaceUpHexView } from "../shared/FaceUpHexView";
 import type { GameIntent } from "../shared/GameIntent";
 import type { HexKey } from "../shared/HexKey";
@@ -18,6 +18,7 @@ type Props = {
   readonly view: PlayerView;
   readonly at: HexKey;
   readonly players: ReadonlyArray<string>;
+  readonly pictureRef: Ref<HTMLCanvasElement>;
   readonly onSend: (intent: GameIntent) => void;
 };
 
@@ -43,7 +44,8 @@ function settlementRows(
   return [["Settlement", `${owner} ${found.settlement.level}`]];
 }
 
-export function SelectedHexPanel({ view, at, players, onSend }: Props): ReactElement | null {
+export function SelectedHexPanel(props: Props): ReactElement | null {
+  const { view, at, players, pictureRef, onSend } = props;
   const headingId = useId();
   const hex = view.hexes.find((candidate) => candidate.at === at);
   if (hex?.kind !== "face_up") {
@@ -59,12 +61,12 @@ export function SelectedHexPanel({ view, at, players, onSend }: Props): ReactEle
     ...hex.eventSpots.map((spot): BoardRow => ["Event", EVENT_SPOT_TEXTS[spot]]),
   ];
   return (
-    <section className={styles["hexPanel"]} aria-labelledby={headingId}>
+    <aside role="region" className={styles["hexPanel"]} aria-labelledby={headingId} tabIndex={0}>
       <p className={styles["selectedLabel"]}>Selected hex</p>
       <h2 id={headingId} className={styles["panelTitle"]}>
         {hexNameAt(view, at)}
       </h2>
-      <SelectedHexPicture view={view} hex={hex} />
+      <SelectedHexPicture view={view} hex={hex} drawingRef={pictureRef} />
       <dl className={styles["boardStats"]} aria-label="Hex board">
         {rows.map(([name, value]) => (
           <div key={`${name}-${value}`} className={styles["stat"]}>
@@ -77,6 +79,6 @@ export function SelectedHexPanel({ view, at, players, onSend }: Props): ReactEle
       {myUnits(view).some((unit) => unit.at === at) ? (
         <UnitActions view={view} at={at} players={players} onSend={onSend} />
       ) : null}
-    </section>
+    </aside>
   );
 }

@@ -1,9 +1,12 @@
 import { expect } from "@playwright/test";
 import type { RoomPlayerView } from "../src/shared/RoomPlayerView";
+import { accountIdFor } from "../src/shared/testing/accountIdFor";
 import { checkAccountScreen } from "./checkAccountScreen";
 import { endMatchOn } from "./endMatchOn";
+import { MADE_UP_RECORD } from "./MADE_UP_RECORD";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
+import { showMadeUpHistory } from "./showMadeUpHistory";
 import { startMatch } from "./startMatch";
 import { test } from "./test";
 
@@ -14,6 +17,7 @@ const ICON = { picture: "owl", color: "#ffffff", background: "#1a1a1a" } as cons
 function playerNamed(username: string, change: Partial<RoomPlayerView> = {}): RoomPlayerView {
   return {
     chatId: null,
+    account: accountIdFor(username),
     username,
     icon: ICON,
     isYou: false,
@@ -62,6 +66,28 @@ test("the end of a match shows the winners, asks for a rematch and lets the play
   showRoom({ rematchQuestionEndsAt: null });
   await expect(end).toContainText("No rematch started");
   await checkAccountScreen(page, testInfo, "no-rematch");
+});
+
+test("the record of an ended match opens in a window over the match", async ({
+  page,
+  browser,
+  baseURL,
+}, testInfo) => {
+  test.setTimeout(TEST_TIME_MS);
+  const bob = playerOn(await secondWindow(browser, page, baseURL ?? ""), "Bob");
+  await startMatch(playerOn(page, "Ann"), bob);
+  await showMadeUpHistory(page);
+  await endMatchOn(page, [1], { recordId: MADE_UP_RECORD.recordId });
+  await checkAccountScreen(page, testInfo, "match-record-offered");
+  await page.getByRole("button", { name: "Match record" }).click();
+  const window = page.getByRole("dialog", { name: "Match record" });
+  await expect(window.getByRole("columnheader")).toHaveCount(4);
+  await checkAccountScreen(page, testInfo, "match-record");
+  await window.getByRole("link").first().click();
+  await expect(page.getByRole("region", { name: "Match history" })).toBeVisible();
+  await page.getByRole("button", { name: "Back to the match" }).click();
+  await window.getByRole("button", { name: "Close" }).click();
+  await expect(window).toHaveCount(0);
 });
 
 test("a shared win is shown beside the open chat", async ({ page, browser, baseURL }, testInfo) => {

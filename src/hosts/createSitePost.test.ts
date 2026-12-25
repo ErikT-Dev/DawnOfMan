@@ -15,6 +15,7 @@ const SITE_VIEW = {
   type: "site_view",
   protocolVersion: PROTOCOL_VERSION,
   view: {
+    account: "account-of-ann",
     username: "Ann",
     icon: { picture: "owl", color: "#ffffff", background: "#1a1a1a" },
     isRegistered: false,

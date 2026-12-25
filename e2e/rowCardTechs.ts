@@ -9,5 +9,5 @@ export async function rowCardTechs(page: Page, card: string): Promise<ReadonlyAr
     .getByRole("list", { name: `Card ${card} techs` })
     .getByRole("listitem")
     .allInnerTexts();
-  return techs.map((tech) => tech.trim());
+  return techs.map((tech) => tech.trim().replaceAll(/\s+/gu, " "));
 }

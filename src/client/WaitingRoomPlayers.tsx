@@ -4,6 +4,7 @@ import type { RoomView } from "../shared/RoomView";
 import type { SavedGamePlayerView } from "../shared/SavedGamePlayerView";
 import type { SavedGameView } from "../shared/SavedGameView";
 import { PlayerIconImage } from "./PlayerIconImage";
+import { PlayerNameLink } from "./PlayerNameLink";
 import site from "./site.module.css";
 import styles from "./WaitingRoom.module.css";
 
@@ -31,7 +32,9 @@ function freePlace(missing: SavedGamePlayerView | undefined): ReactElement {
   ) : (
     <>
       <PlayerIconImage icon={missing.icon} size="medium" />
-      <span className={styles["missingName"]}>{missing.username}</span>
+      <span className={styles["missingName"]}>
+        <PlayerNameLink account={missing.account} username={missing.username} />
+      </span>
       <span className={styles["unanswered"]}>Not here yet</span>
     </>
   );
@@ -50,7 +53,8 @@ export function WaitingRoomPlayers({ room, savedGame }: Props): ReactElement {
           <li key={place} className={styles["player"]}>
             <PlayerIconImage icon={player.icon} size="medium" />
             <span className={styles["playerName"]}>
-              {player.isYou ? `${player.username} (you)` : player.username}
+              <PlayerNameLink account={player.account} username={player.username} />
+              {player.isYou ? " (you)" : null}
             </span>
             {player.isOwner ? <span className={styles["owner"]}>Owner</span> : null}
             {answerMark(room, player)}

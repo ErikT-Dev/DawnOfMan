@@ -1,5 +1,4 @@
 import type { TestHarness } from "wrangler";
-import { endOfUtcDay } from "../../src/server/endOfUtcDay.ts";
 import { queryRows } from "./queryRows.ts";
 
 const INSERT_EMAILS = `WITH RECURSIVE numbers (number) AS
@@ -13,8 +12,9 @@ export async function seedSentEmails(
   server: TestHarness,
   count: number,
   username: string | null,
+  dayEndsAt: number,
 ): Promise<void> {
   if (count > 0) {
-    await queryRows(server, INSERT_EMAILS, count, username ?? "", endOfUtcDay(Date.now()));
+    await queryRows(server, INSERT_EMAILS, count, username ?? "", dayEndsAt);
   }
 }

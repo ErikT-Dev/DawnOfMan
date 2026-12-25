@@ -35,7 +35,7 @@ export async function startSiteSession(
       if (by !== null) {
         context.lastReplyTo.set(by, reply);
       }
-      const isRejected = reply !== null && !["guest_made", "logged_in", "site_view", "logged_out", "email_confirmed", "reset_requested", "accepted", "chat_sent", "replay_exported"].includes(reply);
+      const isRejected = reply !== null && !["guest_made", "logged_in", "site_view", "logged_out", "email_confirmed", "reset_requested", "accepted", "chat_sent", "replay_exported", "maintenance_switched"].includes(reply);
       if (isRejected && (await siteTables(context.server)) !== before) {
         context.problems.push(`the rejected step ${JSON.stringify(step)} changed the site's tables`);
       }

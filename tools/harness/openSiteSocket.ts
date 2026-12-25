@@ -1,5 +1,6 @@
 import type { TestHarness } from "wrangler";
 import { SITE_ORIGIN } from "./SITE_ORIGIN.ts";
+import type { SiteAccount } from "./SiteAccount.ts";
 import type { SiteSocket } from "./SiteSocket.ts";
 
 const WAIT_LIMIT_MS = 5000;
@@ -8,11 +9,11 @@ const NORMAL_CLOSURE = 1000;
 export async function openSiteSocket(
   server: TestHarness,
   path: string,
-  token: string | null,
+  { token, cookie }: Pick<SiteAccount, "token" | "cookie">,
 ): Promise<SiteSocket> {
   const protocols = token === null ? "dawn-of-man" : `dawn-of-man, ${token}`;
   const response = await server.fetch(`${SITE_ORIGIN}${path}`, {
-    headers: { Upgrade: "websocket", "Sec-WebSocket-Protocol": protocols },
+    headers: { Upgrade: "websocket", "Sec-WebSocket-Protocol": protocols, ...(cookie === null ? {} : { Cookie: cookie }) },
   });
   const socket = response.webSocket;
   if (response.status !== 101 || socket === null) {

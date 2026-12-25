@@ -89,20 +89,23 @@
 
 - **RM7.1** Days run from 00:00 to 00:00 UTC.
 - **RM7.2** **Actions per player:** a player can take at most 2,000 accepted actions a day, in all
-  matches together; ending the turn counts. A player who has reached the limit cannot join a
-  room or continue a saved game until the next day. Time-outs and closing do not count. In a
-  running match, their further actions are refused with `daily_limit_reached`; ending the turn
-  and the choices outside the actions (TL2) are still accepted.
+  matches together; ending the turn counts. A player who has reached the limit cannot create or
+  join a room, take part in a rematch or continue a saved game until the next day. Time-outs and
+  closing do not count. In a running match, their further actions are refused with
+  `daily_limit_reached`; ending the turn, the choices outside the actions (TL2) and making room in
+  a full pool are still accepted, and count.
 - **RM7.3** **Match starts per player:** a player can start at most 10 matches a day, counting
   every match they take part in from its start, rematches included. Continuing a saved game is
-  not a start. It is checked when they create or join a room and again when the match starts.
+  not a start. It is checked when they create or join a room, when they ask for or accept a
+  rematch, and again when the match starts.
   When a match cannot start because a player has reached RM7.2 or RM7.3, the asking ends at once,
   that player is removed from the room without a rejoin wait and told why, and everyone else keeps
-  waiting.
+  waiting. A rematch removes nobody (RM4.3): asking for it or accepting it is refused.
 - **RM7.4** **Matches per day on the site:** at most 50 matches can start or continue a day on the
   whole site, counted together. Once that many have, a room that would start or continue is told
   "Daily game limit reached, try again after 00:00 UTC"; its players stay in it, and the room asks
-  again the next time it is full. Running matches are not affected.
+  again the next time it is full. Asking for or accepting a rematch is refused with
+  `site_game_limit`. Running matches are not affected.
 - **RM7.5** **Site-wide caps:** at most 2,000 chat messages and at most 90 emails can be sent a day
   on the whole site. Once a cap is reached, players are told "Daily limit reached, try again after
   00:00 UTC".
@@ -127,6 +130,9 @@
   `malformed_message`; an unknown action with `unknown_action`.
 - **RM8.6** A connection that has sent 30 rejected messages within one minute is closed. The
   player can connect again.
+- **RM8.7** On one connection, a mute or an unmute less than 2 seconds after the last accepted one,
+  and a rematch question less than 2 seconds after the last one it asked, are refused with
+  `too_fast`.
 
 ## 9. Maintenance
 
@@ -135,9 +141,11 @@
   across deploys and restarts until switched again.
 - **RM9.2** Switching maintenance on closes every running match (SV1.8) and every waiting room.
   While it is on, nothing can start or continue, nobody can sign up or log in, and anything sent
-  to the site is refused with `maintenance`; every page shows the maintenance message.
+  to the site is refused with `maintenance`; every page shows the maintenance message, a page that
+  is already open included.
 - **RM9.3** With the secret, the people who run the site can ask how many matches are running,
-  and use the site as when maintenance is off, to check it before it reopens.
+  and use the site as when maintenance is off, to check it before it reopens. They do this and
+  switch maintenance on the page `/maintenance/`, the one page that stays open to everyone.
 - **RM9.4** When maintenance is switched off, the site works as before; saved games can be
   continued again.
 

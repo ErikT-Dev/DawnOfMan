@@ -1,3 +1,5 @@
+import { answerMaintenancePassRequest } from "./answerMaintenancePassRequest";
+import { answerMaintenanceRequest } from "./answerMaintenanceRequest";
 import { answerTestRoomRequest } from "./answerTestRoomRequest";
 import { deleteExpiredSavedGames } from "./deleteExpiredSavedGames";
 import { exportReplay } from "./exportReplay";
@@ -19,6 +21,8 @@ export default {
       (await exportReplay(request, env)) ??
       (await restartRoom(request, env)) ??
       (await answerTestRoomRequest(request, env)) ??
+      (await answerMaintenanceRequest(request, env)) ??
+      (await answerMaintenancePassRequest(request, env)) ??
       (await serveSite(request, env, context)) ??
       notFound()
     );

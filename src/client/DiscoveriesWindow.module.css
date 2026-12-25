@@ -1,0 +1,166 @@
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.partHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-tiny) var(--space-medium);
+}
+
+.giveUp {
+  font-size: var(--font-size-small);
+}
+
+.giveUp > div {
+  flex-direction: row;
+  align-items: center;
+}
+
+.giveUp select,
+.techText select {
+  min-height: 32px;
+  padding: 2px var(--space-small);
+  font-size: var(--font-size-small);
+}
+
+.techText select {
+  width: 100%;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-small);
+  padding: 14px;
+  border-radius: var(--radius-panel);
+}
+
+.paper {
+  background: var(--colour-paper-card);
+  color: var(--colour-paper-text);
+}
+
+.held {
+  border: 1px solid var(--colour-button-border);
+  background: var(--colour-surface);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.cardName {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-body);
+  letter-spacing: var(--letter-spacing-heading);
+  color: var(--colour-heading);
+}
+
+.paper .cardName {
+  color: var(--colour-heading-on-paper);
+}
+
+.cardAge {
+  font-size: var(--font-size-small);
+}
+
+.held .cardAge {
+  color: var(--colour-text-muted);
+}
+
+.techs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-small);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tech {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: var(--font-size-small);
+  line-height: 1.25;
+}
+
+.discovered {
+  color: var(--colour-discovered);
+}
+
+.techText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.techPick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-small);
+  min-height: 24px;
+  cursor: pointer;
+}
+
+.techPick input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--colour-button-primary);
+  color-scheme: dark;
+}
+
+.cardAction {
+  justify-content: center;
+  margin-top: auto;
+}
+
+.paper .cardAction:disabled {
+  opacity: 0.75;
+}
+
+.freePlace {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  border: 1px dashed var(--colour-border);
+  border-radius: var(--radius-panel);
+  font-size: var(--font-size-detail);
+  color: var(--colour-text-muted);
+}
+
+.masterTargets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-small);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.completeCards {
+  margin: 0;
+  font-size: var(--font-size-detail);
+  color: var(--colour-text-muted);
+}

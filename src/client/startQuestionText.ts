@@ -1,5 +1,6 @@
 import type { RoomView } from "../shared/RoomView";
 import { isSavedGameRoom } from "./isSavedGameRoom";
+import { REASON_TEXTS } from "./REASON_TEXTS";
 
 function waitingText({ size, players }: RoomView): string {
   const missing = size - players.length;
@@ -10,7 +11,7 @@ function waitingText({ size, players }: RoomView): string {
 
 export function startQuestionText(room: RoomView): string {
   if (room.startQuestionEndsAt === null) {
-    return waitingText(room);
+    return room.isHeldBack ? REASON_TEXTS.site_game_limit : waitingText(room);
   }
   if (room.players.every(({ hasAccepted }) => hasAccepted)) {
     return isSavedGameRoom(room)

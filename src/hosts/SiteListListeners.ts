@@ -6,4 +6,5 @@ export type SiteListListeners = {
   readonly onPlayers: (players: ReadonlyArray<OnlinePlayerView>) => void;
   readonly onPublicRooms: (rooms: ReadonlyArray<PublicRoomView>) => void;
   readonly onSavedGames: (games: ReadonlyArray<SavedGameView>) => void;
+  readonly onMaintenance: () => void;
 };

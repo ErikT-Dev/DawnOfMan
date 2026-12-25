@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 
 export type WaitingRoomRemoval =
   | { readonly kind: "away"; readonly at: number; readonly account: AccountId }

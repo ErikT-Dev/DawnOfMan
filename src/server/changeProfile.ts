@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import type { ReasonCode } from "../shared/ReasonCode";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { PROFILE_CHANGE_LIMITS } from "./PROFILE_CHANGE_LIMITS";
 import type { ProfileChangeKind } from "./ProfileChangeKind";
 import { randomHex } from "./randomHex";

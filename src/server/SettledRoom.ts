@@ -1,9 +1,9 @@
-import type { AccountId } from "./AccountId";
+import type { RemovedPlayer } from "./RemovedPlayer";
 import type { StoredRoom } from "./StoredRoom";
 
 export type SettledRoom = {
   readonly room: StoredRoom | null;
   readonly nextChangeAt: number | null;
   readonly hasMatchClosed: boolean;
-  readonly unanswering: ReadonlyArray<AccountId>;
+  readonly removed: ReadonlyArray<RemovedPlayer>;
 };

@@ -29,10 +29,15 @@ function openTraditions(): HTMLElement {
   return screen.getByRole("dialog", { name: "Traditions" });
 }
 
-function buttonNames(window: HTMLElement, listName: string): ReadonlyArray<string> {
-  return within(within(window).getByRole("list", { name: listName }))
-    .getAllByRole("button")
-    .map((button) => button.textContent);
+function buttonStates(window: HTMLElement, listName: string): Readonly<Record<string, string>> {
+  return Object.fromEntries(
+    within(within(window).getByRole("list", { name: listName }))
+      .getAllByRole("button")
+      .map((button) => [
+        button.getAttribute("aria-label") ?? button.textContent,
+        button.matches(":disabled") ? "greyed out" : "offered",
+      ]),
+  );
 }
 
 function itemTexts(window: HTMLElement, listName: string): ReadonlyArray<string> {
@@ -50,13 +55,16 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
       "false",
     );
     const window = openTraditions();
+    expect(
+      within(window).getByRole("heading", {
+        name: "Traditions · -1 Action, -1 Influence, upkeep level +1",
+      }),
+    ).toBeDefined();
     const traditions = itemTexts(window, "Traditions");
     expect(traditions).toHaveLength(7);
-    expect(traditions[1]).toBe(
-      "Better storageFood limit +3Adopted 2 of 3 timesCost: -1 Action, -1 Influence",
-    );
-    expect(traditions[5]).toContain("Cost: -1 Action, -1 Influence, -6 Opportunity");
-    expect(within(window).getByText("Home terrain: Not chosen")).toBeDefined();
+    expect(traditions[1]).toBe("Better storageFood limit +32 of 3Adopt");
+    expect(traditions[5]).toContain("; -6 Opportunity more to adopt");
+    expect(window.textContent).not.toContain("Home terrain:");
   });
 
   it("adopts a tradition, and chooses the home terrain on a hex of the player's Human", () => {
@@ -66,19 +74,18 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
       }),
     );
     const window = openTraditions();
-    expect(buttonNames(window, "Adopt a tradition")).toEqual([
-      "Adopt Choose home terrain on Hex 2, Forest",
-      "Adopt Choose home terrain on Hex 12, Meadows",
-      "Adopt Better storage",
-      "Adopt More resources",
-      "Adopt Trade range",
-      "Adopt Free exhaustion",
-      "Adopt Free recovery",
-    ]);
+    expect(buttonStates(window, "Traditions")).toEqual({
+      "Adopt on Hex 2, Forest": "offered",
+      "Adopt on Hex 12, Meadows": "offered",
+      "Adopt Better storage": "offered",
+      "Adopt More resources": "offered",
+      "Adopt Healthier life": "greyed out",
+      "Adopt Trade range": "offered",
+      "Adopt Free exhaustion": "offered",
+      "Adopt Free recovery": "offered",
+    });
     fireEvent.click(within(window).getByRole("button", { name: "Adopt Better storage" }));
-    fireEvent.click(
-      within(window).getByRole("button", { name: "Adopt Choose home terrain on Hex 12, Meadows" }),
-    );
+    fireEvent.click(within(window).getByRole("button", { name: "Adopt on Hex 12, Meadows" }));
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "adopt_tradition", tradition: "Better storage" }),
       expect.objectContaining({
@@ -96,22 +103,28 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
     expect(within(window).getByText("Home terrain: Forest")).toBeDefined();
     const guidances = itemTexts(window, "Spirit guidances");
     expect(guidances).toHaveLength(11);
-    expect(guidances[0]).toBe("Spirit guidance 1: -4 HealthNot received");
-    expect(guidances[3]).toBe("Spirit guidance 4: -9 FoodReceived");
-    expect(buttonNames(window, "Receive a spirit guidance")).not.toContain(
-      "Receive spirit guidance 4",
+    expect(guidances[0]).toBe("1-4 Health");
+    expect(buttonStates(window, "Spirit guidances")).toMatchObject({
+      "Receive spirit guidance 3, -8 Health": "offered",
+      "Receive spirit guidance 4, -9 Food": "greyed out",
+    });
+    expect(window.textContent).toContain("Each also costs -1 Action, -1 Influence. Received: 4.");
+    fireEvent.click(
+      within(window).getByRole("button", { name: "Receive spirit guidance 11, -1 Production" }),
     );
-    fireEvent.click(within(window).getByRole("button", { name: "Receive spirit guidance 11" }));
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "receive_spirit_guidance", number: 11 }),
     ]);
   });
 
-  it("offers no tradition or spirit guidance buttons outside the player's turn", () => {
+  it("greys out every tradition and spirit guidance outside the player's turn", () => {
     openWithView({ ...viewWith({}), turn: 2 });
     const window = openTraditions();
-    expect(within(window).queryByRole("list", { name: "Adopt a tradition" })).toBeNull();
-    expect(within(window).queryByRole("list", { name: "Receive a spirit guidance" })).toBeNull();
+    for (const listName of ["Traditions", "Spirit guidances"]) {
+      expect(new Set(Object.values(buttonStates(window, listName)))).toEqual(
+        new Set(["greyed out"]),
+      );
+    }
   });
 
   it("shows every tribe's victory points and end points as they stand", () => {
@@ -135,10 +148,12 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
     expect(screen.queryByRole("list", { name: "Your units" })).toBeNull();
     openDiscoveries();
     expect(screen.getByRole("list", { name: "Card row" })).toBeDefined();
-    expect(screen.queryByRole("button", { name: /^Take card/u })).toBeNull();
+    for (const take of screen.getAllByRole("button", { name: /^Take /u })) {
+      expect(take.matches(":disabled")).toBe(true);
+    }
     expect(screen.queryByRole("button", { name: "Turn 1 Influence into craft" })).toBeNull();
     const window = openTraditions();
-    expect(within(window).queryByRole("list", { name: "Adopt a tradition" })).toBeNull();
+    expect(Object.values(buttonStates(window, "Traditions"))).not.toContain("offered");
   });
 
   it("names every tied player as sharing the win", () => {

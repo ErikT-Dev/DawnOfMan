@@ -1,8 +1,10 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { readBrowserSiteStatus } from "../hosts/readBrowserSiteStatus";
 import { requestTestRoom } from "../hosts/requestTestRoom";
 import { browserSessionTokenStore } from "./browserSessionTokenStore";
 import { LargeScreenPage } from "./LargeScreenPage";
+import { PageOutsideMaintenance } from "./PageOutsideMaintenance";
 import { TestRoomPanel } from "./TestRoomPanel";
 import "./loadSiteStyles";
 
@@ -15,18 +17,20 @@ function mountTestRoomPage(): void {
   createRoot(rootElement).render(
     <StrictMode>
       <LargeScreenPage>
-        <TestRoomPanel
-          isLoggedIn={tokens.read() !== null}
-          onRequest={async (secret, size) => {
-            const token = tokens.read();
-            return token === null
-              ? "not_logged_in"
-              : requestTestRoom(async (url, init) => fetch(url, init), { secret, token, size });
-          }}
-          onCreated={() => {
-            window.location.assign("/");
-          }}
-        />
+        <PageOutsideMaintenance readStatus={readBrowserSiteStatus}>
+          <TestRoomPanel
+            isLoggedIn={tokens.read() !== null}
+            onRequest={async (secret, size) => {
+              const token = tokens.read();
+              return token === null
+                ? "not_logged_in"
+                : requestTestRoom(async (url, init) => fetch(url, init), { secret, token, size });
+            }}
+            onCreated={() => {
+              window.location.assign("/");
+            }}
+          />
+        </PageOutsideMaintenance>
       </LargeScreenPage>
     </StrictMode>,
   );

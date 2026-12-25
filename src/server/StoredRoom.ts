@@ -1,6 +1,6 @@
 import type { RoomSize } from "../shared/RoomSize";
 import type { RoomState } from "../shared/RoomState";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import type { RoomPlace } from "./RoomPlace";
 
 export type StoredRoom = {
@@ -15,4 +15,6 @@ export type StoredRoom = {
   readonly askedAt: number | null;
   readonly endedAt: number | null;
   readonly closedAt: number | null;
+  readonly recordId: string | null;
+  readonly isHeldBack: boolean;
 };

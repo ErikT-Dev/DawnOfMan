@@ -1,0 +1,1 @@
+export const SEEN_ON_A_SLOW_COMPUTER_WITHIN_MS = 15_000;

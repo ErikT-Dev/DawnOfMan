@@ -96,7 +96,7 @@ describe("GameScreen board actions and waiting choices", () => {
 
   it("shows the board actions only on the player's own board", () => {
     openWithView(sampleView(1));
-    fireEvent.click(screen.getByRole("button", { name: "Bob, red" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bob's board" }));
     const board = screen.getByRole("region", { name: "Bob's board" });
     expect(within(board).queryByRole("button", { name: "Clear the marks" })).toBeNull();
     expect(screen.queryByRole("list", { name: "Experience boxes" })).toBeNull();

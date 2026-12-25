@@ -5,6 +5,7 @@ import { parseSiteListMessage } from "../shared/parseSiteListMessage";
 import type { PublicRoomView } from "../shared/PublicRoomView";
 import { PLACE_OF_ACCOUNT } from "./PLACE_OF_ACCOUNT";
 import { refreshPublicRooms } from "./refreshPublicRooms";
+import { accountIdOf } from "./testing/accountIdOf";
 import { databaseRowsUsedBy } from "./testing/databaseRowsUsedBy";
 import { iconOf } from "./testing/iconOf";
 import { makeGuestToken } from "./testing/makeGuestToken";
@@ -133,7 +134,7 @@ afterEach(async () => {
 });
 
 describe("the list of public rooms", () => {
-  it("shows a visitor the code, size, names and icons of public rooms and nothing else", async () => {
+  it("shows a visitor the code, size, names, icons and account ids of public rooms and nothing else", async () => {
     const [ann, bob] = await Promise.all([makeGuestToken("List1"), makeGuestToken("List2")]);
     const code = await createRoom(ann, 3);
     await createRoom(bob, 3, false);
@@ -141,12 +142,15 @@ describe("the list of public rooms", () => {
     const visitor = await openTab();
 
     expect(roomsOn(visitor)).toEqual([
-      { code, size: 3, players: [{ username: "List1", icon: await iconOf("List1") }] },
+      {
+        code,
+        size: 3,
+        players: [
+          { account: await accountIdOf("List1"), username: "List1", icon: await iconOf("List1") },
+        ],
+      },
     ]);
-    const { results } = await env.DB.prepare("SELECT id FROM accounts").all();
-    const shown = visitor.texts.join();
-    expect(results.filter((row) => shown.includes(String(row["id"])))).toEqual([]);
-    expect(shown).not.toContain(await idOf(code));
+    expect(visitor.texts.join()).not.toContain(await idOf(code));
   });
 
   it("changes in open tabs when a room is made, joined, resized, left and closed", async () => {

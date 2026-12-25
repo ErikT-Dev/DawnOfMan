@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
+import { accountIdOf } from "./testing/accountIdOf";
 import { databaseRows } from "./testing/databaseRows";
 import { iconOf } from "./testing/iconOf";
 import { makeGuestToken } from "./testing/makeGuestToken";
@@ -99,6 +100,7 @@ describe("signing up directly", () => {
       protocolVersion: PROTOCOL_VERSION,
       token: tokenOfReply(reply),
       view: {
+        account: await accountIdOf("Direct"),
         username: "Direct",
         icon: await iconOf("Direct"),
         isRegistered: true,

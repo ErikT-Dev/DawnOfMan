@@ -1,10 +1,16 @@
 import * as v from "valibot";
-import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
-import type { AccountId } from "./AccountId";
+import { ACCOUNT_ID_SCHEMA } from "../shared/ACCOUNT_ID_SCHEMA";
+import type { AccountId } from "../shared/AccountId";
 import type { ClosedMatch } from "./ClosedMatch";
+import type { DayActions } from "./DayActions";
 import { hasTable } from "./hasTable";
 import { noteMatchLeavers } from "./noteMatchLeavers";
 import type { RoomSql } from "./RoomSql";
+
+type LeftMatch = {
+  readonly closed: () => ClosedMatch | null;
+  readonly dayActions: () => DayActions;
+};
 
 const CREATE_TABLE = `CREATE TABLE IF NOT EXISTS leavers_to_note (
   account TEXT PRIMARY KEY
@@ -27,12 +33,13 @@ export class LeaversToNote {
     return this.accounts().length > 0;
   }
 
-  async note(env: Env, roomId: string, closed: ClosedMatch | null): Promise<void> {
+  async note(env: Env, roomId: string, match: LeftMatch): Promise<void> {
     const accounts = this.accounts();
     if (accounts.length === 0) {
       return;
     }
-    await noteMatchLeavers(env, { roomId, accounts, closed });
+    const closed = match.closed();
+    await noteMatchLeavers(env, { roomId, accounts, closed, dayActions: match.dayActions() });
     this.sql.exec(
       "DELETE FROM leavers_to_note WHERE account IN (SELECT value FROM json_each(?))",
       JSON.stringify(accounts),

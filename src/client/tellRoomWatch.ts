@@ -14,6 +14,8 @@ function tellStatus(watch: RoomWatch, status: ConnectionStatus, room: FollowedRo
   } else if (
     status === "left_room" ||
     status === "start_not_accepted" ||
+    status === "daily_limit_reached" ||
+    status === "match_start_limit" ||
     status === "match_closed"
   ) {
     void watch.leaveRoom(room.code, status);

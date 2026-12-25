@@ -11,7 +11,7 @@ import { readRoomRows } from "./readRoomRows.ts";
 import { restartRoom } from "./restartRoom.ts";
 import { roomStorageOf } from "./roomStorageOf.ts";
 
-const WRITE_MATCH = `UPDATE saved_match SET state = json_object('game', json(?1), 'players', json(?2)),
+const WRITE_MATCH = `UPDATE saved_match SET state = json_set(state, '$.game', json(?1), '$.players', json(?2)),
 setup = json_set(setup, '$.seats', json(?3)), seed = ?4`;
 
 const FORGET_LEAVER = "DELETE FROM unfinished_matches WHERE room_id = ?1 AND account_id = ?2";

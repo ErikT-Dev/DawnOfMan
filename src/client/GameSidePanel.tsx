@@ -8,6 +8,7 @@ import { EndOfMatch } from "./EndOfMatch";
 import styles from "./GameScreen.module.css";
 import type { GameRoomSteps } from "./GameRoomSteps";
 import type { GameStore } from "./GameStore";
+import type { GameWindow } from "./GameWindow";
 import type { GameStoreState } from "./GameStoreState";
 import { LeaveEndedRoom } from "./LeaveEndedRoom";
 import { hasLeftMatch } from "./hasLeftMatch";
@@ -27,12 +28,14 @@ type Props = {
   readonly steps: GameRoomSteps;
   readonly vote: ReactNode;
   readonly messages: ReactNode;
+  readonly matchRecord: ReactNode;
   readonly onSend: (intent: GameIntent) => void;
+  readonly onOpenWindow: (window: GameWindow) => void;
 };
 
 export function GameSidePanel(props: Props): ReactElement {
   const { store, view, state, room, players, playerIcons, shownSeat, isWindowOpen } = props;
-  const { steps, vote, onSend } = props;
+  const { steps, vote, matchRecord, onSend, onOpenWindow } = props;
   const messages = isWindowOpen ? null : props.messages;
   return (
     <aside className={styles["panel"]} aria-label="Tribes and actions" tabIndex={0}>
@@ -41,7 +44,16 @@ export function GameSidePanel(props: Props): ReactElement {
         <LeftMatch isSending={steps.isSending} onLeaveRoom={steps.leaveRoom} />
       ) : null}
       {view.winners === null ? null : (
-        <EndOfMatch view={view} winners={view.winners} players={players} playerIcons={playerIcons}>
+        <EndOfMatch
+          view={view}
+          winners={view.winners}
+          players={players}
+          playerIcons={playerIcons}
+          hasRecord={matchRecord !== null}
+          onOpenRecord={() => {
+            onOpenWindow("match_record");
+          }}
+        >
           {messages}
           {room.state === "ended" ? (
             <>

@@ -315,7 +315,7 @@ Site and match-management steps, taken `as` an account:
 | `change_username` | `username` | AC2.4 |
 | `change_icon` | `icon` | AC2.6 |
 | `delete_account` | `password`, `human_check` | AC1.13, AC1.15 |
-| `create_room` | `public`, `size`, `human_check` | RM1.2 |
+| `create_room` | `public`, `size`, `human_check`, `secret` | RM1.2, RM9.3 |
 | `join_room` | `code` | RM1.6 |
 | `set_room_size` | `code`, `size` | RM1.4 |
 | `leave_room` | `code` | RM1.8 |
@@ -402,12 +402,15 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 | `chat_too_fast` | Less than 2 seconds since the player's last message (RM5.5). |
 | `chat_limit_reached` | The player has sent 100 messages in the room (RM5.5). |
 | `cannot_mute` | The player to mute is not another player in the room (RM5.6). |
+| `too_fast` | Less than 2 seconds since the last mute, unmute or rematch question of this connection (RM8.7). |
 | `vote_open` | A close vote is already open (SV1.4). |
 | `vote_limit` | The player already called a vote this round (SV1.4). |
 | `no_question_open` | There is no start, rematch or vote to answer. |
 | `rematch_not_possible` | The match has not ended, fewer than 2 players are in the room, or a rematch is already asked (RM4.3). |
 | `not_saved` | The database could not be reached, so an asked or answered rematch was not saved; the player can try again (RM4.3). |
 | `not_a_player` | The player is not in the match, or has left it (SV4). |
+| `player_not_found` | No account has that id, so it has no match history to open; also after the account was deleted (HI2.3). |
+| `record_not_found` | No match record has that id (HI2.2). |
 
 **The game**
 

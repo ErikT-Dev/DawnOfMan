@@ -6,8 +6,8 @@ export async function noteOwnNames(page: Page): Promise<OwnNames> {
   const noted = await page.evaluateHandle(() => {
     const names = new Set<string>();
     function noteName(): void {
-      for (const button of document.querySelectorAll('[aria-label="Tribes"] button')) {
-        const [username, rest] = button.textContent.split(" (you)");
+      for (const tribe of document.querySelectorAll('[aria-label="Tribes"] li')) {
+        const [username, rest] = tribe.textContent.split(" (you)");
         if (username !== undefined && rest !== undefined) {
           names.add(username);
         }

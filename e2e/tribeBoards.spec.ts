@@ -37,10 +37,8 @@ test("players act on their boards, see each other's, and lose a unit at Health 0
   });
 
   await test.step("the second player opens the first player's board", async () => {
-    await second.page
-      .getByRole("button", { name: new RegExp(`^${first.username}, `, "u") })
-      .click();
     const boardName = `${first.username}'s board`;
+    await second.page.getByRole("button", { name: boardName }).click();
     await expect(tracksOf(second.page, boardName)).toContainText("Craft1");
     await expect(
       second.page.getByRole("region", { name: boardName }).getByRole("button"),

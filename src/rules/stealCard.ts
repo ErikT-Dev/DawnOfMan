@@ -4,7 +4,7 @@ import { changeTribe } from "./changeTribe";
 import type { GameState } from "./GameState";
 import { holdingPlacesOf } from "./holdingPlacesOf";
 import { receiveDiscoveryCard } from "./receiveDiscoveryCard";
-import { STEAL_CARD_COST } from "./STEAL_CARD_COST";
+import { STEAL_CARD_COST } from "../shared/STEAL_CARD_COST";
 import type { StealCardAction } from "./StealCardAction";
 import type { Tribe } from "./Tribe";
 

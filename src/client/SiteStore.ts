@@ -1,4 +1,6 @@
 import type { SitePost } from "../hosts/SitePost";
+import type { OpenHistoryIntent } from "../shared/OpenHistoryIntent";
+import type { OpenRecordIntent } from "../shared/OpenRecordIntent";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { RoomLoss } from "../shared/RoomLoss";
 import type { RoomPause } from "../shared/RoomPause";
@@ -6,6 +8,10 @@ import type { RoomView } from "../shared/RoomView";
 import type { SessionToken } from "../shared/SessionToken";
 import type { SiteIntent } from "../shared/SiteIntent";
 import type { SiteView } from "../shared/SiteView";
+import { CLOSED_FOR_MAINTENANCE } from "./CLOSED_FOR_MAINTENANCE";
+import { clockOffsetMsOf } from "./clockOffsetMsOf";
+import { FollowedSiteLists } from "./FollowedSiteLists";
+import { isReplyWithoutLogin } from "./isReplyWithoutLogin";
 import { MatchBeingClosed } from "./MatchBeingClosed";
 import type { NewRoom } from "./NewRoom";
 import { openingSiteState } from "./openingSiteState";
@@ -15,26 +21,21 @@ import type { SiteAnswer } from "./SiteAnswer";
 import type { SiteStoreOptions } from "./SiteStoreOptions";
 import type { SiteStoreState } from "./SiteStoreState";
 
-type FollowedLists = {
-  readonly token: SessionToken | null;
-  readonly stop: () => void;
-};
-
 type IntentForToken = (token: SessionToken) => SiteIntent | Promise<SiteIntent | null>;
-
-function clockOffsetMsOf(room: RoomView): number {
-  return room.serverTime - Date.now();
-}
 
 export class SiteStore {
   private readonly post: SitePost;
   private readonly tokens: SessionTokenStore;
   private readonly askHumanCheck: SiteStoreOptions["askHumanCheck"];
-  private readonly followSiteLists: SiteStoreOptions["followSiteLists"];
+  private readonly followedLists: FollowedSiteLists;
   private readonly listeners = new Set<() => void>();
   private readonly matchBeingClosed = new MatchBeingClosed();
+  private readonly closeForMaintenance = (): void => {
+    this.matchBeingClosed.forget();
+    this.roomFromConnection = null;
+    this.update(CLOSED_FOR_MAINTENANCE);
+  };
   private state: SiteStoreState;
-  private followedLists: FollowedLists | null = null;
   private actionsStarted = 0;
   private roomFromConnection: RoomView | null = null;
 
@@ -42,7 +43,13 @@ export class SiteStore {
     this.post = post;
     this.tokens = tokens;
     this.askHumanCheck = askHumanCheck;
-    this.followSiteLists = followSiteLists;
+    this.followedLists = new FollowedSiteLists(followSiteLists, {
+      getState: this.getState,
+      update: (change) => {
+        this.update(change);
+      },
+      closeForMaintenance: this.closeForMaintenance,
+    });
     this.state = openingSiteState(tokens.read());
   }
 
@@ -162,6 +169,12 @@ export class SiteStore {
     return answer?.ok === true && answer.value.type !== "rejected";
   }
 
+  async read(intent: OpenHistoryIntent | OpenRecordIntent): Promise<SiteAnswer> {
+    const answer = await this.post(intent);
+    this.applyAnswer(answer, { isQuiet: true });
+    return answer;
+  }
+
   async passHumanCheck(): Promise<string | null> {
     const answer = await this.askHumanCheck();
     if (answer.kind === "failed") {
@@ -233,6 +246,14 @@ export class SiteStore {
       return;
     }
     const reply = answer.value;
+    if (reply.type === "rejected" && reply.reason === "maintenance") {
+      this.closeForMaintenance();
+      return;
+    }
+    if (isReplyWithoutLogin(reply)) {
+      this.update({ failure: null });
+      return;
+    }
     switch (reply.type) {
       case "guest_made":
       case "logged_in":
@@ -243,14 +264,14 @@ export class SiteStore {
         this.update(this.answeredView(reply.view));
         return;
       case "visitor_view":
-        this.update({ suggestedUsername: reply.suggestedUsername, failure: null });
+        this.update({
+          suggestedUsername: reply.suggestedUsername,
+          failure: null,
+          isUnderMaintenance: false,
+        });
         return;
       case "logged_out":
         this.forgetLogin();
-        this.update({ failure: null });
-        return;
-      case "email_confirmed":
-      case "reset_requested":
         this.update({ failure: null });
         return;
       case "rejected":
@@ -274,6 +295,7 @@ export class SiteStore {
     return {
       view: { ...view, room },
       failure: null,
+      isUnderMaintenance: false,
       ...(room === null && farewell === null ? {} : { roomFarewell: farewell }),
       ...(room === null || room === followed ? {} : { roomClockOffsetMs: clockOffsetMsOf(room) }),
       ...(isSameRoom ? {} : { roomPause: null }),
@@ -298,32 +320,9 @@ export class SiteStore {
     this.update({ token: null, view: null, suggestedUsername: null, roomPause: null });
   }
 
-  private followListsAsCurrentPlayer(): void {
-    const { token, isOpening } = this.state;
-    if (isOpening || (this.followedLists !== null && this.followedLists.token === token)) {
-      return;
-    }
-    this.followedLists?.stop();
-    const stop = this.followSiteLists(token, {
-      onPlayers: (playersOnline) => {
-        this.update({ playersOnline });
-      },
-      onPublicRooms: (publicRooms) => {
-        this.update({ publicRooms });
-      },
-      onSavedGames: (savedGames) => {
-        const { view } = this.state;
-        if (view !== null) {
-          this.update({ view: { ...view, savedGames } });
-        }
-      },
-    });
-    this.followedLists = { token, stop };
-  }
-
   private update(change: Partial<SiteStoreState>): void {
     this.state = { ...this.state, ...change };
-    this.followListsAsCurrentPlayer();
+    this.followedLists.followAsCurrentPlayer();
     for (const listener of [...this.listeners]) {
       listener();
     }

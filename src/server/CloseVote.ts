@@ -1,4 +1,4 @@
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 
 export type CloseVote = {
   readonly caller: AccountId;

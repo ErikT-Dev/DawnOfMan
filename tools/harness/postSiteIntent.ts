@@ -7,9 +7,11 @@ export async function postSiteIntent(
   server: TestHarness,
   type: string,
   fields: Readonly<Record<string, unknown>>,
+  cookie: string | null = null,
 ): Promise<SiteReply> {
   return postRawIntent(
     server,
     JSON.stringify({ ...fields, type, protocolVersion: PROTOCOL_VERSION }),
+    cookie,
   );
 }

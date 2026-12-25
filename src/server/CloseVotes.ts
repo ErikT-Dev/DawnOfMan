@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import type { ReasonCode } from "../shared/ReasonCode";
-import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
-import type { AccountId } from "./AccountId";
+import { ACCOUNT_ID_SCHEMA } from "../shared/ACCOUNT_ID_SCHEMA";
+import type { AccountId } from "../shared/AccountId";
 import { CLOSE_VOTE_LASTS_MS } from "./CLOSE_VOTE_LASTS_MS";
 import type { CloseVote } from "./CloseVote";
 import { hasTable } from "./hasTable";

@@ -13,9 +13,9 @@
     those scored as they happened (SC1.1) and each line of SC1.2; their age; their settlements
     by level; and the number of discovery cards they completed.
 - **HI1.3** **Places:** players who stayed are placed by victory points, most first; tied players
-  share a place. Players who left come after them, the one who left first last. A player who left
-  is recorded with their values at the moment they left, before their pieces were removed
-  (SV4.2).
+  share a place. Players who left come after them, the one who left first last; those who left at
+  the same moment share a place. A player who left is recorded with their values at the moment they
+  left, before their pieces were removed (SV4.2).
 - **HI1.4** Match records and match histories show each player's current username and icon, so a
   change shows there too. A deleted account shows as "Deleted player", with no icon.
 
@@ -23,10 +23,11 @@
 
 - **HI2.1** Every player has a **match history**: every match of theirs that has a match record,
   newest first. Each entry shows the date, their result and place ("2nd of 3"), their victory
-  points, the winner with their icon and victory points, the number of players and the number of
+  points, every winner with their icon and victory points, the number of players and the number of
   rounds.
 - **HI2.2** Opening an entry shows its full match record.
 - **HI2.3** Anyone, also without logging in, can see every player's match history and every match
   record in it. Clicking a username anywhere on the site opens that player's match history;
-  "Deleted player" opens nothing.
+  "Deleted player" opens nothing. A username inside a sentence, or in the text of a button or a
+  heading ("Trade with Bob", "Bob's turn"), is part of that text and not clicked by itself.
 - **HI2.4** A guest user's match history stays with their account when they sign up (AC1.3).

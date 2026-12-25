@@ -4,6 +4,7 @@ import type { PlayerView } from "../shared/PlayerView";
 import styles from "./EndOfMatch.module.css";
 import { GameIcon } from "./icons/GameIcon";
 import { PlayerIconImage } from "./PlayerIconImage";
+import site from "./site.module.css";
 import { winnersText } from "./winnersText";
 
 type Props = {
@@ -11,11 +12,13 @@ type Props = {
   readonly winners: NonNullable<PlayerView["winners"]>;
   readonly players: ReadonlyArray<string>;
   readonly playerIcons: ReadonlyArray<PlayerIcon>;
+  readonly hasRecord: boolean;
+  readonly onOpenRecord: () => void;
   readonly children: ReactNode;
 };
 
 export function EndOfMatch(props: Props): ReactElement {
-  const { view, winners, players, playerIcons, children } = props;
+  const { view, winners, players, playerIcons, hasRecord, onOpenRecord, children } = props;
   const headingId = useId();
   return (
     <section className={styles["end"]} aria-labelledby={headingId}>
@@ -32,6 +35,18 @@ export function EndOfMatch(props: Props): ReactElement {
         })}
         <p className={styles["winnersText"]}>{winnersText({ ...view, winners }, players)}</p>
       </div>
+      {hasRecord ? (
+        <div className={styles["buttons"]}>
+          <button
+            type="button"
+            className={site["link"]}
+            aria-haspopup="dialog"
+            onClick={onOpenRecord}
+          >
+            Match record
+          </button>
+        </div>
+      ) : null}
       {children}
     </section>
   );

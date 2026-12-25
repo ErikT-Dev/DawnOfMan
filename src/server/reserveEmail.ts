@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { COUNT_SITE_EMAILS_TODAY } from "./COUNT_SITE_EMAILS_TODAY";
 import { emailKeyOf } from "./emailKeyOf";
 import type { EmailReservation } from "./EmailReservation";

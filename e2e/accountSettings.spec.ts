@@ -1,14 +1,18 @@
 import { expect, type Page } from "@playwright/test";
 import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
+import type { OnlinePlayerView } from "../src/shared/OnlinePlayerView";
 import { PROTOCOL_VERSION } from "../src/shared/PROTOCOL_VERSION";
+import { accountIdFor } from "../src/shared/testing/accountIdFor";
 import { checkAccountScreen } from "./checkAccountScreen";
 import { chooseUsername } from "./chooseUsername";
+import { expectConfirmEmailFocused } from "./expectConfirmEmailFocused";
 import { hasVerticalScrolling } from "./hasVerticalScrolling";
 import { logInAs } from "./logInAs";
 import { nextRoomSocket } from "./nextRoomSocket";
 import { openLinkEmailedTo } from "./openLinkEmailedTo";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
+import { SEEN_ON_A_SLOW_COMPUTER_WITHIN_MS } from "./SEEN_ON_A_SLOW_COMPUTER_WITHIN_MS";
 import { startMatch } from "./startMatch";
 import { test } from "./test";
 
@@ -97,7 +101,7 @@ test("a registered user confirms a new address, logs out and in, and deletes the
   await page.getByRole("textbox", { name: "Email address" }).fill(address);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("region", { name: "Confirm your email address" })).toBeFocused();
+  await expectConfirmEmailFocused(page);
   await page.getByRole("button", { name: "Back to the lobby" }).click();
   await expect(page.getByText(`Playing as ${username}`)).toBeVisible();
   await pressLink(page, "Account settings");
@@ -166,11 +170,12 @@ test("the settings open over a match, which keeps the name and icon of joining",
   await page.keyboard.press("Enter");
   await expectSettings(page);
   await page.getByRole("button", { name: "Back to the match" }).click();
-  await expect(page.getByRole("button", { name: `${ann.username} (you)` })).toBeVisible();
+  await expect(page.getByText(`${ann.username} (you) · `)).toBeVisible();
 });
 
 test("a long list of players online scrolls beside the lobby", async ({ page }, testInfo) => {
-  const players = Array.from({ length: 80 }, (unused, index) => ({
+  const players = Array.from({ length: 80 }, (unused, index): OnlinePlayerView => ({
+    account: accountIdFor(String(index)),
     username: `Swift River Hunter${String(index + 1)}`,
     icon: { picture: "owl", color: "#ffffff", background: "#7a2f1d" },
     status: index % 2 === 0 ? "online" : "in_a_match",
@@ -193,7 +198,9 @@ test("a long list of players online scrolls beside the lobby", async ({ page }, 
 async function openLogOutInAnotherTab(page: Page): Promise<Page> {
   const otherTab = await page.context().newPage();
   await otherTab.goto("/#log-out");
-  await expect(otherTab.getByRole("button", { name: "Log out for good" })).toBeVisible();
+  await expect(otherTab.getByRole("button", { name: "Log out for good" })).toBeVisible({
+    timeout: SEEN_ON_A_SLOW_COMPUTER_WITHIN_MS,
+  });
   return otherTab;
 }
 

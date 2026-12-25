@@ -1,7 +1,7 @@
 import { env, exports } from "cloudflare:workers";
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
-import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
+import { ACCOUNT_ID_SCHEMA } from "../shared/ACCOUNT_ID_SCHEMA";
 
 const ANN = v.parse(ACCOUNT_ID_SCHEMA, "ann");
 const BOB = v.parse(ACCOUNT_ID_SCHEMA, "bob");

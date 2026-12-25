@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import type { ChatHistoryMessage } from "../shared/ChatHistoryMessage";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { readChatMessages } from "./readChatMessages";
 import type { RoomSql } from "./RoomSql";
 

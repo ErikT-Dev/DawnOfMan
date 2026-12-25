@@ -70,10 +70,10 @@ test("four players fill a room, chat and play, one of them on in a second tab", 
   }
 
   await test.step("the longest name stays inside its card", async () => {
-    const nameButton = ann.page
+    const nameLink = ann.page
       .getByRole("list", { name: "Tribes" })
-      .getByRole("button", { name: dan.username });
-    expect(await nameButton.evaluate((name) => name.scrollWidth <= name.clientWidth)).toBe(true);
+      .getByRole("link", { name: dan.username });
+    expect(await nameLink.evaluate((name) => name.scrollWidth <= name.clientWidth)).toBe(true);
   });
 
   await test.step("a muted player is read by the others only", async () => {

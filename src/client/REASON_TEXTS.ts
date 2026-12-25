@@ -2,6 +2,7 @@ import type { ReasonCode } from "../shared/ReasonCode";
 
 export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   wrong_protocol_version: "Dawn of Man has been updated. Reload the page.",
+  maintenance: "Dawn of Man is closed for maintenance. Try again later.",
   invalid_token: "You are no longer logged in. Log in, or choose a username to play.",
   not_logged_in: "You are not logged in. Choose a username to play.",
   stale_state: "The game had moved on. It now shows the latest state.",
@@ -25,9 +26,14 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
     "At most 3 emails a day are sent for an account and to an address. Try again after 00:00 UTC.",
   email_not_sent: "The email could not be sent. Try again later.",
   site_daily_cap: "Daily limit reached, try again after 00:00 UTC.",
+  daily_limit_reached: "You have taken 2,000 actions today. Try again after 00:00 UTC.",
+  match_start_limit: "You have started 10 matches today. Try again after 00:00 UTC.",
+  site_game_limit: "Daily game limit reached, try again after 00:00 UTC.",
   link_expired: "That link has expired or was already used.",
   password_wrong: "That is not the password of this account.",
   room_not_found: "No room has that code.",
+  player_not_found: "That player does not exist any more.",
+  record_not_found: "There is no match record at that address.",
   room_full: "That room is full.",
   room_not_waiting: "That room is not waiting for players.",
   rejoin_wait:
@@ -49,6 +55,7 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   message_too_long:
     "That message is too long. A message is at most 200 characters, fewer when many are emoji.",
   chat_too_fast: "You can send 1 message every 2 seconds.",
+  too_fast: "That was too fast. Wait 2 seconds and try again.",
   chat_limit_reached: "You have sent 100 messages in this room and can send no more here.",
   cannot_mute: "You can mute only another player in this room.",
   not_your_turn: "It is not your turn.",

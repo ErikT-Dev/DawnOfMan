@@ -12,6 +12,8 @@ import { isRoomIntent } from "./isRoomIntent";
 import { logIn } from "./logIn";
 import { logOut } from "./logOut";
 import { makeGuest } from "./makeGuest";
+import { openHistory } from "./openHistory";
+import { openRecord } from "./openRecord";
 import { rejectedMessage } from "./rejectedMessage";
 import { requestReset } from "./requestReset";
 import { resendConfirmation } from "./resendConfirmation";
@@ -29,6 +31,8 @@ const TYPES_WITHOUT_LOGIN = [
   "log_in",
   "request_reset",
   "reset_password",
+  "open_history",
+  "open_record",
 ] as const;
 
 type IntentWithoutLogin = Extract<
@@ -60,6 +64,10 @@ async function handleIntentWithoutLogin(
       return requestReset(env, intent, call);
     case "reset_password":
       return resetPassword(env, intent);
+    case "open_history":
+      return openHistory(env.DB, intent);
+    case "open_record":
+      return openRecord(env.DB, intent);
   }
 }
 

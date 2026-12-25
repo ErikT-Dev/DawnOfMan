@@ -12,6 +12,10 @@ const FAREWELL_TEXTS: Readonly<
     `You are no longer in room ${code}: your connection to it was closed for 10 seconds, or you left it in another tab. You can join it again at once ${wayBack}.`,
   start_not_accepted: (code, wayBack) =>
     `You did not accept the start in time, so you are no longer in room ${code}. You can join it again ${wayBack} after 2 minutes.`,
+  daily_limit_reached: (code) =>
+    `You have taken 2,000 actions today, so you are no longer in room ${code}. You can play again after 00:00 UTC.`,
+  match_start_limit: (code) =>
+    `You have started 10 matches today, so you are no longer in room ${code}. You can play again after 00:00 UTC.`,
   match_closed: (code) =>
     `The match in room ${code} was closed, by a vote or because every player was away for 5 minutes. ${KEPT_TEXT}`,
   closed_by_vote: (code) => `The players voted to close the match in room ${code}. ${KEPT_TEXT}`,

@@ -6,6 +6,7 @@ export function accountNamed(context: SiteContext, name: string): SiteAccount {
     context.accounts.get(name) ?? {
       name,
       token: null,
+      cookie: null,
       connection: null,
       deliveredFrom: 0,
       delivered: [],

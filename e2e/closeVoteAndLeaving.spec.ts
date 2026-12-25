@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 import type { CloseVoteView } from "../src/shared/CloseVoteView";
 import type { RoomPlayerView } from "../src/shared/RoomPlayerView";
+import { accountIdFor } from "../src/shared/testing/accountIdFor";
 import { callCloseVote } from "./callCloseVote";
 import { changeMatchOn } from "./changeMatchOn";
 import { checkAccountScreen } from "./checkAccountScreen";
@@ -23,6 +24,7 @@ const PLAYERS: ReadonlyArray<RoomPlayerView> = [
   "Dan",
 ].map((username, place) => ({
   chatId: null,
+  account: accountIdFor(username),
   username,
   icon: ICON,
   isYou: place === 0,

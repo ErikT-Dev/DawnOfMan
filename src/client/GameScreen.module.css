@@ -110,17 +110,29 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  justify-content: space-between;
+  line-height: 1.15;
 }
 
 .clockTime dt {
-  font-size: var(--font-size-label);
+  font-size: var(--font-size-caption);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--colour-text-muted);
 }
 
 .clockTime dd {
   margin: 0;
+  font-size: var(--font-size-emphasis);
+  font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
   color: var(--colour-text);
+}
+
+.clockTime:first-child dd {
+  font-size: var(--font-size-amount);
+  color: var(--colour-heading);
 }
 
 .clock .barButton {
@@ -282,10 +294,6 @@
   color: var(--colour-text-muted);
 }
 
-.leftTribe .tribeName[aria-pressed="true"] {
-  color: var(--colour-heading);
-}
-
 .tribeHeader {
   display: flex;
   align-items: center;
@@ -295,25 +303,36 @@
 .tribeName {
   flex: 1;
   min-width: 0;
-  min-height: 24px;
-  padding: 0;
-  border: 0;
-  background: none;
   color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-bold);
-  text-align: left;
+  line-height: 1.2;
   overflow-wrap: anywhere;
+}
+
+.tribeBoard {
+  flex: none;
+  min-height: 24px;
+  padding: 0 var(--space-small);
+  border: 1px solid var(--colour-button-border);
+  border-radius: var(--radius-meter);
+  background: var(--colour-button);
+  color: var(--colour-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
   cursor: pointer;
 }
 
-.tribeName[aria-pressed="true"] {
-  color: var(--colour-heading);
-  text-decoration: underline;
+.tribeBoard:hover {
+  background: var(--colour-button-hover);
 }
 
-.tribeName:focus-visible {
+.tribeBoard[aria-pressed="true"] {
+  border-color: var(--colour-heading);
+  color: var(--colour-heading);
+}
+
+.tribeBoard:focus-visible {
   outline: 2px solid var(--colour-heading);
   outline-offset: 2px;
 }
@@ -459,15 +478,6 @@
   border-radius: var(--radius-panel);
 }
 
-.cardRow {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-medium);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .card {
   padding: 2px var(--space-small);
   border: 1px solid var(--colour-border);
@@ -498,29 +508,6 @@
 .tech {
   display: flow-root;
   font-size: var(--font-size-body);
-}
-
-.techPick {
-  display: flex;
-  align-items: center;
-  gap: var(--space-small);
-  min-height: 24px;
-}
-
-.techPick input {
-  width: 24px;
-  height: 24px;
-  margin: 0;
-}
-
-.techPicks {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-small);
-  margin: 0;
-  padding: var(--space-small);
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
 }
 
 .hexPanel {
@@ -555,11 +542,16 @@
   overflow: hidden;
 }
 
+.hexDrawing,
 .hexShape {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.hexShape {
+  fill: none;
   stroke: var(--colour-selection);
   stroke-width: 3;
   stroke-linejoin: round;
@@ -567,9 +559,9 @@
 
 .largeBoard {
   position: absolute;
-  bottom: 6%;
+  bottom: 2%;
   left: 50%;
-  width: 72%;
+  width: 60%;
   transform: translateX(-50%);
   filter: drop-shadow(var(--shadow-board));
 }
@@ -752,7 +744,15 @@
     flex-wrap: wrap;
   }
 
+  .tribeName {
+    flex-basis: calc(100% - 52px);
+  }
+
   .tribeHeader > :is(.playing, .waiting, .away, .left) {
-    flex-basis: 100%;
+    flex: 1;
+  }
+
+  .tribeBoard {
+    margin-left: auto;
   }
 }

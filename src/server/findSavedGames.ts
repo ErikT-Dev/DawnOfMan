@@ -1,9 +1,10 @@
 import * as v from "valibot";
 import type { SavedGameView } from "../shared/SavedGameView";
 import { SEATS } from "../shared/SEATS";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { accountsIn } from "./accountsIn";
 import { isBot } from "./isBot";
+import { publicPlayerOf } from "./publicPlayerOf";
 import { readStoredJson } from "./readStoredJson";
 import { ROOM_PLACES_SCHEMA } from "./ROOM_PLACES_SCHEMA";
 
@@ -51,8 +52,7 @@ export async function findSavedGames(
         victoryPoints,
         closedAt,
         players: matchPlayers.map((player, place) => ({
-          username: player.username,
-          icon: player.icon,
+          ...publicPlayerOf(player),
           hasLeft: !isBot(player.account) && stillPlaying[place] !== 1,
           isWaiting: accountsWaiting.includes(player.account),
         })),

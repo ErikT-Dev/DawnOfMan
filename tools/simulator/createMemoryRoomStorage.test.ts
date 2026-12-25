@@ -6,7 +6,7 @@ import { startRoomMatch } from "../../src/server/startRoomMatch.ts";
 import { createMemoryRoomStorage } from "./createMemoryRoomStorage.ts";
 import { ACTION_ID_SCHEMA } from "../../src/shared/ACTION_ID_SCHEMA.ts";
 import * as v from "valibot";
-import { ACCOUNT_ID_SCHEMA } from "../../src/server/ACCOUNT_ID_SCHEMA.ts";
+import { ACCOUNT_ID_SCHEMA } from "../../src/shared/ACCOUNT_ID_SCHEMA.ts";
 
 describe("createMemoryRoomStorage", () => {
   it("saves a match the way the room does and loads it back", () => {

@@ -20,10 +20,19 @@ import type { ServerMessage } from "../shared/ServerMessage";
 import type { TypeOnlyIntentType } from "../shared/TypeOnlyIntentType";
 import { acceptAction } from "./acceptAction";
 import { acceptedMessage } from "./acceptedMessage";
+import { actionsTodayIn } from "./actionsTodayIn";
 import { rejectedMessage } from "./rejectedMessage";
 import type { RoomMatch } from "./RoomMatch";
 import type { RoomMessageOutcome } from "./RoomMessageOutcome";
 import type { RoomPlayer } from "./RoomPlayer";
+import { withActionCounted } from "./withActionCounted";
+
+const ACCEPTED_AT_THE_LIMIT: ReadonlyArray<ActionMessage["type"]> = [
+  "end_turn",
+  "make_room",
+  "lose_unit",
+  "escape",
+];
 
 function earlierReply(room: RoomMatch, seat: Seat, actionId: ActionId): ServerMessage | undefined {
   const isAccepted = room.actionLog.some(
@@ -229,6 +238,7 @@ export function handleActionMessage(
   player: RoomPlayer,
   message: ActionMessage,
   receivedAt: number,
+  actionsPerDay: number,
 ): RoomMessageOutcome {
   const earlier = earlierReply(room, player.seat, message.actionId);
   if (earlier !== undefined) {
@@ -240,9 +250,17 @@ export function handleActionMessage(
   if (message.stateVersion !== player.stateVersion) {
     return rejectAction(room, player.seat, message.actionId, "stale_state");
   }
+  const isAtLimit = actionsTodayIn(room.dayActions, player.account, receivedAt) >= actionsPerDay;
+  if (isAtLimit && !ACCEPTED_AT_THE_LIMIT.includes(message.type)) {
+    return rejectAction(room, player.seat, message.actionId, "daily_limit_reached");
+  }
   const action = { ...intentOf(message), by: player.seat, receivedAt };
   const result = apply(room.state, action);
   return result.ok
-    ? acceptAction(room, { actionId: message.actionId, action }, result.value)
+    ? acceptAction(
+        withActionCounted(room, player.account, receivedAt),
+        { actionId: message.actionId, action },
+        result.value,
+      )
     : rejectAction(room, player.seat, message.actionId, result.error);
 }

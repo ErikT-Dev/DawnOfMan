@@ -1,5 +1,5 @@
-import type { AccountId } from "./AccountId";
+import type { RemovedPlayer } from "./RemovedPlayer";
 
 export type RoomStep =
   | { readonly kind: "settled"; readonly nextChangeAt: number | null }
-  | { readonly kind: "changed"; readonly unanswering: ReadonlyArray<AccountId> };
+  | { readonly kind: "changed"; readonly removed: ReadonlyArray<RemovedPlayer> };

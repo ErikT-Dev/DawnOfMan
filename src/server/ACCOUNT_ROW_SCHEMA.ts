@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import { PLAYER_ICON_SCHEMA } from "../shared/PLAYER_ICON_SCHEMA";
-import { ACCOUNT_ID_SCHEMA } from "./ACCOUNT_ID_SCHEMA";
+import { ACCOUNT_ID_SCHEMA } from "../shared/ACCOUNT_ID_SCHEMA";
 import { readStoredJson } from "./readStoredJson";
 import type { StoredAccount } from "./StoredAccount";
 

@@ -1,17 +1,17 @@
 import { DurableObject } from "cloudflare:workers";
 import { LOGGED_OUT_CODE } from "../shared/LOGGED_OUT_CODE";
-import type { ChatRequest } from "../shared/ChatRequest";
 import type { ReasonCode } from "../shared/ReasonCode";
-import type { RematchMessage } from "../shared/RematchMessage";
 import type { SessionToken } from "../shared/SessionToken";
 import { acceptConnection } from "./acceptConnection";
-import type { AccountId } from "./AccountId";
+import type { AccountId } from "../shared/AccountId";
 import { attachmentOf } from "./attachmentOf";
 import { closeAfterTooManyRejections } from "./closeAfterTooManyRejections";
 import type { CloseVoteIntent } from "./CloseVoteIntent";
 import { closeOutdatedRoom } from "./closeOutdatedRoom";
+import { closeWaitingRoom } from "./closeWaitingRoom";
 import { connectedAccountsOf } from "./connectedAccountsOf";
 import { connectionAttachmentFrom } from "./connectionAttachmentFrom";
+import type { DayActions } from "./DayActions";
 import { exportedReplayOf } from "./exportedReplayOf";
 import { handleWaitingRoomMessage } from "./handleWaitingRoomMessage";
 import { isOpen } from "./isOpen";
@@ -19,13 +19,15 @@ import { isSaveOutdated } from "./isSaveOutdated";
 import { LiveMatch } from "./LiveMatch";
 import type { MatchStage } from "./MatchStage";
 import { readSavedSchemaVersion } from "./readSavedSchemaVersion";
+import { NO_DAY_ACTIONS } from "./NO_DAY_ACTIONS";
 import { ROOM_CLOSED_CODE } from "./ROOM_CLOSED_CODE";
 import type { RoomEvent } from "./RoomEvent";
 import { RoomRowFollower } from "./RoomRowFollower";
+import type { RoomRequest } from "./RoomRequest";
 import { roomRequestIn } from "./roomRequestIn";
+import { RoomRequests } from "./RoomRequests";
 import type { RoomSeat } from "./RoomSeat";
 import { sendMessage } from "./sendMessage";
-import { takeChatRequest } from "./takeChatRequest";
 
 const CATCH_UP_PAUSE_MS = 5000;
 
@@ -33,11 +35,13 @@ export class Room extends DurableObject<Env> {
   private readonly match: LiveMatch;
   private readonly isClosed: boolean;
   private readonly follower: RoomRowFollower;
+  private readonly requests: RoomRequests;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.match = new LiveMatch(ctx, env);
     this.follower = new RoomRowFollower(ctx, env, this.match);
+    this.requests = new RoomRequests(ctx, env, this.follower);
     this.isClosed = isSaveOutdated(ctx.storage.sql);
     if (this.isClosed) {
       void ctx.blockConcurrencyWhile(async () => this.followRow());
@@ -47,8 +51,11 @@ export class Room extends DurableObject<Env> {
     }
   }
 
-  async startMatch(accounts: ReadonlyArray<AccountId>): Promise<ReadonlyArray<RoomSeat>> {
-    return this.match.start(accounts);
+  async startMatch(
+    accounts: ReadonlyArray<AccountId>,
+    dayActions: DayActions = NO_DAY_ACTIONS,
+  ): Promise<ReadonlyArray<RoomSeat>> {
+    return this.match.start(accounts, dayActions);
   }
 
   async refresh(): Promise<void> {
@@ -59,6 +66,16 @@ export class Room extends DurableObject<Env> {
 
   async deleteIfExpired(): Promise<void> {
     await this.followRow({ isExpiryDue: true });
+  }
+
+  async closeForMaintenance(roomId: string): Promise<void> {
+    this.match.catchUp(Date.now());
+    if (this.match.stage() !== "running") {
+      await closeWaitingRoom(this.env.DB, roomId);
+      await this.followRow();
+    }
+    this.match.close(Date.now());
+    await this.followRow();
   }
 
   async takeCloseVote(account: AccountId, intent: CloseVoteIntent): Promise<ReasonCode | null> {
@@ -192,16 +209,8 @@ export class Room extends DurableObject<Env> {
     }
   }
 
-  private async answerRequest(
-    connection: WebSocket,
-    request: ChatRequest | RematchMessage,
-  ): Promise<void> {
-    const { account } = attachmentOf(connection);
-    const chat = { sql: this.ctx.storage.sql, connections: this.ctx.getWebSockets() };
-    const replies =
-      request.type === "ask_rematch" || request.type === "answer_rematch"
-        ? await this.follower.takeRematch(account, request)
-        : takeChatRequest(chat, account, request, Date.now());
+  private async answerRequest(connection: WebSocket, request: RoomRequest): Promise<void> {
+    const replies = await this.requests.answer(connection, request, Date.now());
     for (const reply of replies) {
       sendMessage(connection, reply);
     }

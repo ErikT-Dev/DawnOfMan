@@ -66,6 +66,7 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
     ...HUMAN_CHECK,
     action: v.literal("create_room"),
     public: v.optional(v.boolean(), false),
+    secret: v.optional(v.boolean(), false),
     size: v.picklist(ROOM_SIZES),
   }),
   v.strictObject({ ...AS, action: v.picklist(["join_room", "leave_room", "leave_match", "continue_game"]), code: v.string() }),
@@ -92,6 +93,7 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
   }),
   v.strictObject({ ...AS, action: v.literal("connect"), ...TAB }),
   v.strictObject({ ...AS, action: v.literal("disconnect"), ...TAB }),
+  v.strictObject({ ...AS, action: v.literal("open_history"), target: v.string() }),
   v.strictObject({ ...AS, action: v.literal("log_out") }),
   v.strictObject({
     ...AS,
@@ -118,5 +120,6 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
     size: v.picklist(ROOM_SIZES),
     secret: v.optional(v.boolean(), false),
   }),
+  v.strictObject({ action: v.literal("switch_maintenance"), secret: v.boolean() }),
   v.strictObject({ action: v.literal("wait"), seconds: v.number() }),
 ]);

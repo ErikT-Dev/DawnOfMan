@@ -3,6 +3,7 @@ import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
 import { checkAccountScreen } from "./checkAccountScreen";
 import { checkScreen } from "./checkScreen";
 import { chooseUsername } from "./chooseUsername";
+import { expectConfirmEmailFocused } from "./expectConfirmEmailFocused";
 import { hasVerticalScrolling } from "./hasVerticalScrolling";
 import { linkEmailedTo } from "./linkEmailedTo";
 import { logInAs } from "./logInAs";
@@ -40,7 +41,7 @@ test("a new player signs up by keyboard, confirms the address, logs in elsewhere
   await checkAccountScreen(page, testInfo, "sign-up-refused");
   await page.getByLabel("Email address").fill(address);
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("region", { name: "Confirm your email address" })).toBeFocused();
+  await expectConfirmEmailFocused(page);
   await expect(page.getByText(/spam folder/u)).toBeVisible();
   await checkAccountScreen(page, testInfo, "signed-up");
   await page.keyboard.press("Tab");
@@ -54,7 +55,7 @@ test("a new player signs up by keyboard, confirms the address, logs in elsewhere
   await expect(page.getByRole("region", { name: "Your email address is confirmed" })).toBeFocused();
   await checkAccountScreen(page, testInfo, "email-confirmed");
   await openLink(page, confirmLink);
-  await expect(page.getByRole("region", { name: "Confirm your email address" })).toBeFocused();
+  await expectConfirmEmailFocused(page);
   await checkAccountScreen(page, testInfo, "confirm-email");
   await page.getByRole("button", { name: "Confirm my address" }).click();
   await expect(page.getByRole("region", { name: /^This link has expired/u })).toBeFocused();
@@ -126,7 +127,7 @@ test("a guest signs up during a match by keyboard, with the human check over the
   await checkScreen(page, testInfo, "sign-up-in-match-human-check");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Space");
-  await expect(page.getByRole("region", { name: "Confirm your email address" })).toBeFocused();
+  await expectConfirmEmailFocused(page);
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("region", { name: "Confirm your email address" })).toHaveCount(0);

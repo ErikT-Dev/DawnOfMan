@@ -123,12 +123,12 @@ describe("GameScreen time", () => {
 
   it("marks a player who is not connected as away, also in a view with the same state version", () => {
     const rooms = openWithView(sampleView(3));
-    expect(tribeLines().map((line) => line.split(" · ")[1])).toEqual(["Playing", "Waiting"]);
+    expect(tribeLines().map((line) => line.split(" · ")[2])).toEqual(["Playing", "Waiting"]);
     deliverView(
       rooms,
       { ...sampleView(3), tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, [], { isAway: true })] },
       SERVER_NOW,
     );
-    expect(tribeLines().map((line) => line.split(" · ")[1])).toEqual(["Playing", "Away"]);
+    expect(tribeLines().map((line) => line.split(" · ")[2])).toEqual(["Playing", "Away"]);
   });
 });

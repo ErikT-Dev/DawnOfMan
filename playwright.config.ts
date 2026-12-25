@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { MAINTENANCE_SERVER } from "./e2e/MAINTENANCE_SERVER";
 import { SCALED_CLOCK_SERVER } from "./e2e/SCALED_CLOCK_SERVER";
 import { STAND_IN_SERVER } from "./e2e/STAND_IN_SERVER";
 import { STAND_IN_VARS } from "./e2e/STAND_IN_VARS";
@@ -26,12 +27,8 @@ export default defineConfig({
       reuseExistingServer: true,
       timeout: 120_000,
     },
-    {
-      command: SCALED_CLOCK_SERVER.command,
-      url: SCALED_CLOCK_SERVER.url,
-      reuseExistingServer: true,
-      timeout: 120_000,
-    },
+    { ...SCALED_CLOCK_SERVER, reuseExistingServer: true, timeout: 120_000 },
+    { ...MAINTENANCE_SERVER, reuseExistingServer: true, timeout: 120_000 },
   ],
   use: { baseURL: BASE_URL, trace: "retain-on-failure", reducedMotion: "reduce" },
   projects: DESKTOP_SIZES.map((viewport) => ({

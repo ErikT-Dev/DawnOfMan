@@ -1,32 +1,49 @@
 import type { ReactElement } from "react";
+import type { GameIntent } from "../shared/GameIntent";
 import { SPIRIT_GUIDANCE_COST } from "../shared/SPIRIT_GUIDANCE_COST";
 import { SPIRIT_GUIDANCE_PRICES } from "../shared/SPIRIT_GUIDANCE_PRICES";
 import { SPIRIT_GUIDANCES } from "../shared/SPIRIT_GUIDANCES";
 import type { TribeView } from "../shared/TribeView";
-import styles from "./GameScreen.module.css";
+import dialog from "./GameDialog.module.css";
 import { hexEffectText } from "./hexEffectText";
+import styles from "./TraditionsWindow.module.css";
 
 type Props = {
   readonly tribe: TribeView;
+  readonly canAct: boolean;
+  readonly onSend: (intent: GameIntent) => void;
 };
 
-export function SpiritGuidanceList({ tribe }: Props): ReactElement {
+export function SpiritGuidanceList({ tribe, canAct, onSend }: Props): ReactElement {
+  const received = SPIRIT_GUIDANCES.filter((number) => tribe.spiritGuidance.includes(number));
   return (
-    <>
-      <p className={styles["notice"]}>
-        Each spirit guidance lowers the upkeep level by 1 and costs{" "}
-        {hexEffectText(SPIRIT_GUIDANCE_COST)} and its price.
-      </p>
-      <ul className={styles["choices"]} aria-label="Spirit guidances">
-        {SPIRIT_GUIDANCES.map((number) => (
-          <li key={number} className={styles["stat"]}>
-            <span>
-              Spirit guidance {number}: {hexEffectText(SPIRIT_GUIDANCE_PRICES[number])}
-            </span>
-            <span>{tribe.spiritGuidance.includes(number) ? "Received" : "Not received"}</span>
-          </li>
-        ))}
+    <section className={styles["column"]}>
+      <h3 className={dialog["label"]}>Spirit guidance · upkeep level -1 each</h3>
+      <ul className={styles["spiritGuidances"]} aria-label="Spirit guidances">
+        {SPIRIT_GUIDANCES.map((number) => {
+          const price = hexEffectText(SPIRIT_GUIDANCE_PRICES[number]);
+          return (
+            <li key={number}>
+              <button
+                type="button"
+                className={`${dialog["button"] ?? ""} ${styles["spiritGuidance"] ?? ""}`}
+                aria-label={`Receive spirit guidance ${String(number)}, ${price}`}
+                disabled={!canAct || received.includes(number)}
+                onClick={() => {
+                  onSend({ type: "receive_spirit_guidance", number });
+                }}
+              >
+                <span>{number}</span>
+                <span className={styles["price"]}>{price}</span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
-    </>
+      <p className={dialog["note"]}>
+        Each also costs {hexEffectText(SPIRIT_GUIDANCE_COST)}. Received:{" "}
+        {received.length === 0 ? "none" : received.join(", ")}.
+      </p>
+    </section>
   );
 }

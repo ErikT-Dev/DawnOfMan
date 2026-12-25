@@ -2,11 +2,16 @@ import type { TestHarness } from "wrangler";
 import type { SiteListMessage } from "../../src/shared/SiteListMessage.ts";
 import { latestListIn, type SiteListOfType } from "./latestListIn.ts";
 import { openSiteSocket } from "./openSiteSocket.ts";
+import type { SiteAccount } from "./SiteAccount.ts";
 import type { SiteSocket } from "./SiteSocket.ts";
 
 const PLAYERS_ONLINE_PATH = "/api/players-online/connect";
 
 type SiteTab = { readonly name: string; readonly tab: number };
+
+type Visitor = Pick<SiteAccount, "token" | "cookie">;
+
+const UNKNOWN_VISITOR: Visitor = { token: null, cookie: null };
 
 const openTabs = new Map<string, SiteSocket>();
 
@@ -14,8 +19,8 @@ function keyOf({ name, tab }: SiteTab): string {
   return JSON.stringify([name, tab]);
 }
 
-async function openVisitor(server: TestHarness, token: string | null = null): Promise<SiteSocket> {
-  const socket = await openSiteSocket(server, PLAYERS_ONLINE_PATH, token);
+async function openVisitor(server: TestHarness, visitor = UNKNOWN_VISITOR): Promise<SiteSocket> {
+  const socket = await openSiteSocket(server, PLAYERS_ONLINE_PATH, visitor);
   await socket.waitFor((messages) => latestListIn(messages, "public_rooms") !== null, "the lists of the site");
   return socket;
 }
@@ -32,9 +37,9 @@ async function close(tab: SiteTab): Promise<boolean> {
   return socket !== undefined;
 }
 
-async function open(server: TestHarness, tab: SiteTab, token: string | null): Promise<void> {
+async function open(server: TestHarness, tab: SiteTab, account: Visitor): Promise<void> {
   await close(tab);
-  openTabs.set(keyOf(tab), await openVisitor(server, token));
+  openTabs.set(keyOf(tab), await openVisitor(server, account));
 }
 
 async function closeAll(): Promise<void> {

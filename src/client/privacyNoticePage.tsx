@@ -1,7 +1,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { readBrowserSiteStatus } from "../hosts/readBrowserSiteStatus";
 import { readContactAddress } from "../hosts/readContactAddress";
 import { LargeScreenPage } from "./LargeScreenPage";
+import { PageOutsideMaintenance } from "./PageOutsideMaintenance";
 import { PrivacyNotice } from "./PrivacyNotice";
 import "./loadSiteStyles";
 
@@ -14,7 +16,9 @@ function mountPrivacyNotice(): void {
   createRoot(rootElement).render(
     <StrictMode>
       <LargeScreenPage>
-        <PrivacyNotice contactAddress={contactAddress} />
+        <PageOutsideMaintenance readStatus={readBrowserSiteStatus}>
+          <PrivacyNotice contactAddress={contactAddress} />
+        </PageOutsideMaintenance>
       </LargeScreenPage>
     </StrictMode>,
   );
