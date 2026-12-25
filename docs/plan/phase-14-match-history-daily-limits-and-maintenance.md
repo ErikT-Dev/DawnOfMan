@@ -1,6 +1,6 @@
 # Phase 14: Match history, daily limits and maintenance
 
-Status: ready to deploy
+Status: done
 
 ## Goal
 
@@ -65,111 +65,111 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## For the owner's approval
 
-- Q150.1 (**hard to undo**): a change to the live database adds tables for match records, match histories, the daily counts
+- approved (2026-12-25). Q150.1 (**hard to undo**): a change to the live database adds tables for match records, match histories, the daily counts
   and the maintenance switch. It only adds; running matches and saved games go on. Option: keep the records in the
   rooms, which are deleted. Shows up nowhere by itself.
-- Q150.2 (**hard to undo**): what a match record keeps for good is exactly what HI1.2 lists. Matches that ended before this
+- approved (2026-12-25). Q150.2 (**hard to undo**): what a match record keeps for good is exactly what HI1.2 lists. Matches that ended before this
   phase have no record. Option: keep more. Shows up in match histories.
-- Q150.3 and Q150.4: a match start is one row in the database that names its players, and a player's actions of the day are
+- approved (2026-12-25). Q150.3 and Q150.4: a match start is one row in the database that names its players, and a player's actions of the day are
   counted in the room of the match, to stay within the free limits. Option: a database write per player and per action.
   Shows up nowhere by itself.
-- Q150.5 (spec RM7.2, RM7.3, RM7.4): a player at a daily limit can also not create a room, ask for a rematch or accept one.
+- approved (2026-12-25). Q150.5 (spec RM7.2, RM7.3, RM7.4): a player at a daily limit can also not create a room, ask for a rematch or accept one.
   Option: they can create a room, and are removed when it fills. Shows up as a message in the lobby and after a match.
-- Q150.6: a full room that the site's 50 matches hold back asks again only after its players or its size changed, also after
+- approved (2026-12-25). Q150.6: a full room that the site's 50 matches hold back asks again only after its players or its size changed, also after
   midnight. Option: it asks by itself at 00:00 UTC. Shows up in the waiting room.
-- Q150.7 (spec RM7.2): at the limit of 2,000 actions a player can still make room in a full pool. Option: it is refused, and
+- approved (2026-12-25). Q150.7 (spec RM7.2): at the limit of 2,000 actions a player can still make room in a full pool. Option: it is refused, and
   the turn ends by time.
-- Q150.8 (spec HI1.3, HI2.1): players who leave at the same moment share a place, and a history entry shows every winner of a
+- approved (2026-12-25). Q150.8 (spec HI1.3, HI2.1): players who leave at the same moment share a place, and a history entry shows every winner of a
   tie. Option: an order by seat; the first winner only. Shows up in match records and histories.
-- Q150.9: the site now sends the browser each player's account id, so a click on a name opens the right history. It proves
+- approved (2026-12-25). Q150.9: the site now sends the browser each player's account id, so a click on a name opens the right history. It proves
   nothing about who someone is. Option: look up the name, which can belong to someone else later.
-- Q150.10: chat messages in a test room do not count toward the site's 2,000 a day. Option: they count.
-- Q150.11 (spec RM8.7, new): 2 seconds between two mutes, and between two rematch questions, of the same connection. Option: a
+- approved (2026-12-25). Q150.10: chat messages in a test room do not count toward the site's 2,000 a day. Option: they count.
+- approved (2026-12-25). Q150.11 (spec RM8.7, new): 2 seconds between two mutes, and between two rematch questions, of the same connection. Option: a
   longer pause. Shows up as a short message.
-- Q150.12 (spec RM9.2): an open page shows the maintenance message at once, and goes back with "Try again". Option: only a
+- approved (2026-12-25). Q150.12 (spec RM9.2): an open page shows the maintenance message at once, and goes back with "Try again". Option: only a
   page that is opened anew shows it.
-- Q150.13 and Q150.14: a page `/maintenance/` for the people who run the site takes the secret, switches maintenance, counts
+- approved (2026-12-25). Q150.13 and Q150.14: a page `/maintenance/` for the people who run the site takes the secret, switches maintenance, counts
   the running matches and lets that browser use the site meanwhile. Option: commands only.
-- Q150.15 (harness: two new reason codes): a click on a player whose account is gone, in a room or a saved game that still shows
+- approved (2026-12-25). Q150.15 (harness: two new reason codes): a click on a player whose account is gone, in a room or a saved game that still shows
   their name, says "That player does not exist any more." Option: check every name each time a room is shown.
-- Q150.16: a match history loads 20 matches at a time. Option: another number. Shows up in long match histories.
-- Q150.17: the database also notes for each room which match record its ended match has. Shows up nowhere by itself.
-- Q150.18, protected (WF-04), `e2e/STAND_IN_VARS.ts`: the browser tests' own servers may start 10,000 matches a day instead of 50, by a
+- approved (2026-12-25). Q150.16: a match history loads 20 matches at a time. Option: another number. Shows up in long match histories.
+- approved (2026-12-25). Q150.17: the database also notes for each room which match record its ended match has. Shows up nowhere by itself.
+- approved (2026-12-25). Q150.18, protected (WF-04), `e2e/STAND_IN_VARS.ts`: the browser tests' own servers may start 10,000 matches a day instead of 50, by a
   setting the live site does not have. The real limit is still tested by the harness scenarios and `matchStarts.test.ts`.
   Option: empty the table between tests. Shows up nowhere.
-- Q150.19: when two rooms want the site's last match of the day, the one that answers second keeps its players and is told the limit;
+- approved (2026-12-25). Q150.19: when two rooms want the site's last match of the day, the one that answers second keeps its players and is told the limit;
   a rematch question ends. Option: count a match when the room fills. Shows up in the waiting room and after a match.
-- Q150.20: a player who is at the 2,000 actions when a saved game is full again is removed from its room and told why; the game stays
+- approved (2026-12-25). Q150.20: a player who is at the 2,000 actions when a saved game is full again is removed from its room and told why; the game stays
   among their saved games. Option: let the match continue. Shows up in the lobby.
-- Q150.26 (spec HI2.3, UI2.1): in the tribes panel a click on a player's name now opens their match history, and a new button "Board" on
+- approved (2026-12-25). Q150.26 (spec HI2.3, UI2.1): in the tribes panel a click on a player's name now opens their match history, and a new button "Board" on
   each card shows that tribe in the stats panel. Names inside a sentence, a heading or a button are no links. Option: the name keeps
   showing the tribe, and another button opens the history. Shows up on the game screen.
-- Q150.27: the site tells a player's own browser their account id too, so their own name opens their history. Option: look it up in the list
+- approved (2026-12-25). Q150.27: the site tells a player's own browser their account id too, so their own name opens their history. Option: look it up in the list
   of players online. Shows up in the lobby and the account settings.
-- Q150.28, protected (WF-04), `e2e/STAND_IN_VARS.ts`: the browser tests' own servers allow 1,000,000 actions a day instead of 2,000, by a
+- approved (2026-12-25). Q150.28, protected (WF-04), `e2e/STAND_IN_VARS.ts`: the browser tests' own servers allow 1,000,000 actions a day instead of 2,000, by a
   setting the live site does not have, as Q150.18 does for matches: the test of the rematch plays two whole matches. The real limit is
   still tested by the harness scenarios and `dayActions.test.ts`. Option: a shorter second match. Shows up nowhere.
-- Q150.29 (spec UI2.1): after a match a button "Match record" on the end-of-match card opens the record in a window. When the game refuses an
+- approved (2026-12-25). Q150.29 (spec UI2.1): after a match a button "Match record" on the end-of-match card opens the record in a window. When the game refuses an
   action, for any reason, the stats panel now scrolls to the message, which was out of sight below the board. Option: scroll only at
   the limit of 2,000 actions. Shows up on the game screen, after a match and in a waiting room held back by the site's 50 matches.
-- Q150.30 (spec RM9.3): the page `/maintenance/` is the one page without the maintenance message; the test room page shows it. Switching on stops
+- approved (2026-12-25). Q150.30 (spec RM9.3): the page `/maintenance/` is the one page without the maintenance message; the test room page shows it. Switching on stops
   when 3 steps close no more rooms, and says how many are still open. Option: go on until someone closes the page. Shows up on `/maintenance/`.
-- Q150.31 (spec UI2.1): the list of differences from the design now names the three labels of the time ("Turn ends in", "Free time", "Time bank").
+- approved (2026-12-25). Q150.31 (spec UI2.1): the list of differences from the design now names the three labels of the time ("Turn ends in", "Free time", "Time bank").
   The turn's time is now large and gold, as designed. Option: the design's two labels. Shows up in the top bar of the game screen.
-- Q150.32: the picture of the selected hex shows its tile with the units, settlements and domestications on it, as in the approved design. The
+- approved (2026-12-25). Q150.32: the picture of the selected hex shows its tile with the units, settlements and domestications on it, as in the approved design. The
   large board on it is a little smaller, so that it hides less of them. Option: the tile alone. Shows up in the selected hex panel.
-- Q150.33 (spec UI2.1): the Traditions and Discoveries windows follow the approved design. Kept beside it: ticks to choose the 2 techs to discover, a
+- approved (2026-12-25). Q150.33 (spec UI2.1): the Traditions and Discoveries windows follow the approved design. Kept beside it: ticks to choose the 2 techs to discover, a
   picture for every tech, the Mastering buttons, the resource to give up, and an Adopt button per hex for the home terrain. As designed, complete cards are
   listed by number and age only, without their techs, and outside the player's turn the buttons are greyed out instead of missing.
   Card texts say "Human" and "Humans" instead of "[Human]". Option: the complete cards with their techs. Shows up in both windows and on the boards.
-- Protected (WF-04), `tools/rulebook/` (`writeRulesPageToSite.ts`, a new file and its test): the rules page on the site asks once whether
+- approved (2026-12-25). Protected (WF-04), `tools/rulebook/` (`writeRulesPageToSite.ts`, a new file and its test): the rules page on the site asks once whether
   maintenance is on and then shows the message. The published rulebook page is unchanged.
-- Protected (WF-04), `playwright.config.ts`, `e2e/SCALED_CLOCK_SERVER.ts`, two new files beside it and `kit.json`, which now protects those two: the
+- approved (2026-12-25). Protected (WF-04), `playwright.config.ts`, `e2e/SCALED_CLOCK_SERVER.ts`, two new files beside it and `kit.json`, which now protects those two: the
   browser test of maintenance has a local server of its own. No check is weaker. Option: the shared server, where it would close other tests' matches.
-- Protected (WF-04), `harness/required.yaml`: 5 new scenarios of this phase for Q150.5 and Q150.11. Nothing leaves the list.
-- Protected (WF-04), `tools/harness/createHarnessSetup.ts`: one line names the server test that measures
+- approved (2026-12-25). Protected (WF-04), `harness/required.yaml`: 5 new scenarios of this phase for Q150.5 and Q150.11. Nothing leaves the list.
+- approved (2026-12-25). Protected (WF-04), `tools/harness/createHarnessSetup.ts`: one line names the server test that measures
   `d1-rows-written-per-match-end`, so the harness report no longer lists it as unmeasured. No check is weaker.
-- Protected (WF-04), the site driver in `tools/harness/`: `records` and `history` are read from the match records in the
+- approved (2026-12-25). Protected (WF-04), the site driver in `tools/harness/`: `records` and `history` are read from the match records in the
   database instead of answered with nothing, and a refused message must leave them unchanged too. The checks are stricter.
   They are read through the site's own messages, and the driver now opens a match history and accepts `deck_in_play` and
   `decks` in a room's given match.
-- Protected (WF-04), the site driver in `tools/harness/`: it accepts and checks `starts_today` and `matches_started`, and a refused
+- approved (2026-12-25). Protected (WF-04), the site driver in `tools/harness/`: it accepts and checks `starts_today` and `matches_started`, and a refused
   step must leave the match starts unchanged too. The checks are stricter.
-- Protected (WF-04), the site driver in `tools/harness/`: it accepts and checks `actions_today`, accepts another time of the day than
+- approved (2026-12-25). Protected (WF-04), the site driver in `tools/harness/`: it accepts and checks `actions_today`, accepts another time of the day than
   noon in `now` (the daily counts of given then end at that day's midnight), moves the day kept in a room when time passes, and a
   refused step must leave the actions noted in the database unchanged too. The checks are stricter.
-- Protected (WF-04), the site driver in `tools/harness/`: it accepts `chat_messages` as given of the day, and a refused step must leave
+- approved (2026-12-25). Protected (WF-04), the site driver in `tools/harness/`: it accepts `chat_messages` as given of the day, and a refused step must leave
   the count of the day's chat messages unchanged too. The checks are stricter.
-- Q150.21, protected (WF-04), `tools/check/` (4 new files and `checkTool.ts`), `vitest.config.ts` and `tools/harness/SITE_SERVER.ts`:
+- approved (2026-12-25). Q150.21, protected (WF-04), `tools/check/` (4 new files and `checkTool.ts`), `vitest.config.ts` and `tools/harness/SITE_SERVER.ts`:
   while the check, the server tests or the harness run, they keep 19 ports taken that Node's `fetch` refuses, so no test server gets
   one and fails to start. No check is weaker. Option: set Windows' port range on this computer back to its default.
-- Protected (WF-04), `tools/simulator/`: six files import the account id from its new place in `src/shared/`, and one test's
+- approved (2026-12-25). Protected (WF-04), `tools/simulator/`: six files import the account id from its new place in `src/shared/`, and one test's
   chat message has the sender's account id. No check changes.
-- Protected (WF-04), `tools/simulator/`: the check that a saved match loads into the same state also compares the players' actions of
+- approved (2026-12-25). Protected (WF-04), `tools/simulator/`: the check that a saved match loads into the same state also compares the players' actions of
   the day, in three files and one test. The check is stricter.
-- Q150.22: the site's secret opens one address, `/site/maintenance`, that switches maintenance and tells how many matches are running,
+- approved (2026-12-25). Q150.22: the site's secret opens one address, `/site/maintenance`, that switches maintenance and tells how many matches are running,
   test matches apart, and how many rooms are still open. Each step closes at most 20 rooms. Option: another number. Shows up on the page `/maintenance/`.
-- Protected (WF-04), the site driver in `tools/harness/`: it accepts `maintenance` in given and the step `switch_maintenance`, and a refused
+- approved (2026-12-25). Protected (WF-04), the site driver in `tools/harness/`: it accepts `maintenance` in given and the step `switch_maintenance`, and a refused
   step must leave the switch unchanged too. The checks are stricter.
-- Q150.23, protected (WF-04), `tools/harness/` (12 new files, `createHarnessSetup.ts`, its test and `runProjectHarness.test.ts`): the
+- approved (2026-12-25). Q150.23, protected (WF-04), `tools/harness/` (12 new files, `createHarnessSetup.ts`, its test and `runProjectHarness.test.ts`): the
   harness plays the site's scenarios on up to 3 servers at once, each with its own database, to keep the check under 5 minutes.
   Every scenario still runs, and the same runner judges it. No check is weaker. Option: one after another, 80 seconds longer.
-- Q150.23, protected (WF-04), the `test` script in `package.json`: the coverage of the rules counts only the engine's own tests, no longer
+- approved (2026-12-25). Q150.23, protected (WF-04), the `test` script in `package.json`: the coverage of the rules counts only the engine's own tests, no longer
   the server's. The limits are unchanged and harder to meet. The second half of the script runs every other test project, also one
   added later. Option: count all tests, about 25 seconds longer.
-- Q150.24, harness (WF-05): the scenario "When only one player is left the match ends and that player wins" now gives who sits where, so
+- approved (2026-12-25). Q150.24, harness (WF-05): the scenario "When only one player is left the match ends and that player wins" now gives who sits where, so
   it no longer fails by chance. What it expects is unchanged. Option: expect the winner by name only, which checks less.
-- Q150.25: the pass to use the site during maintenance lasts 12 hours in that browser, also when maintenance is switched off and on
+- approved (2026-12-25). Q150.25: the pass to use the site during maintenance lasts 12 hours in that browser, also when maintenance is switched off and on
   again. Option: another time. Shows up on the page `/maintenance/`.
-- Protected (WF-04), the site driver in `tools/harness/` (2 new files and 13 changed): it accepts `secret` on `create_room`, for which it asks
+- approved (2026-12-25). Protected (WF-04), the site driver in `tools/harness/` (2 new files and 13 changed): it accepts `secret` on `create_room`, for which it asks
   the site for the pass and uses the site with it, and reads the maintenance message as a screen. No check is weaker. `HARNESS.md`
   lists `secret` for `create_room`.
-- The test that closes 21 rooms (`src/server/maintenance.test.ts`) may take 20 seconds instead of the usual 5, because it ran out of time on a
+- approved (2026-12-25). The test that closes 21 rooms (`src/server/maintenance.test.ts`) may take 20 seconds instead of the usual 5, because it ran out of time on a
   busy computer. What it checks is unchanged. Option: fewer rooms, which would no longer test the limit of 20 per request.
-- Q150.34: the browser tests wait up to 15 seconds instead of 5 for three things that a busy computer shows late: the panel that asks to confirm
+- approved (2026-12-25). Q150.34: the browser tests wait up to 15 seconds instead of 5 for three things that a busy computer shows late: the panel that asks to confirm
   the email address, the log-out button in a second tab and the username filled in for a guest. What they check is unchanged. Option: 5 seconds,
   and a rerun when the computer is busy. Shows up nowhere.
-- Protected (WF-04), the files behind the lines above that they do not name. No other protected file changed.
+- approved (2026-12-25). Protected (WF-04), the files behind the lines above that they do not name. No other protected file changed.
   - `tools/harness/`, match records and histories: `accountIdNamed.ts`, `historyForThen.ts`, `noMatchRecordsYet.ts` (removed), `openRecord.ts`,
     `readSiteThen.ts`, `recordsForThen.ts`, `roomCodeOfRecord.ts`, `runSiteStep.ts`, `screensForThen.ts`, `SITE_DRIVER.ts`, `SITE_REPLY_SCHEMA.ts`,
     `SITE_STEP_SCHEMA.ts`, `siteTables.ts`, `unhandledSiteGivenValues.ts`.
@@ -580,6 +580,7 @@ One fixer takes them all. R4 becomes a note in the phase 15 file; the fixer deci
 | Phase reviewer | 15 | 340,879 | 54 | done, R1 to R7 |
 | Fixer (R1 to R7) | 10 | 153,183 | 26 | done |
 | Releaser | 22 | 95,907 | 19 | done; branch check green |
+| Deployer | 4 | 77,577 | 10 | done; no match or maintenance tried live |
 
 ## Report
 
