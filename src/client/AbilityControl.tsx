@@ -5,6 +5,7 @@ import type { PlayerView } from "../shared/PlayerView";
 import type { Resource } from "../shared/Resource";
 import type { TribeView } from "../shared/TribeView";
 import { abilityIntent } from "./abilityIntent";
+import { cardText } from "./cardText";
 import controls from "./controls.module.css";
 import styles from "./GameScreen.module.css";
 import { placeName } from "./placeName";
@@ -49,7 +50,7 @@ export function AbilityControl({
   return (
     <li className={styles["controls"]}>
       <span className={styles["tech"]}>
-        {ability.tech}: {ability.text}
+        {ability.tech}: {cardText(ability.text)}
       </span>
       {chosen === null ? null : (
         <TechChoice
@@ -57,7 +58,7 @@ export function AbilityControl({
           options={options}
           chosen={chosen}
           onChoose={setPicked}
-          optionText={(option) => placeNames[option] ?? option}
+          optionText={(option) => placeNames[option] ?? cardText(option)}
         />
       )}
       <button

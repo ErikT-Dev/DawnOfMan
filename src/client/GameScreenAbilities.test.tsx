@@ -103,7 +103,7 @@ describe("GameScreen abilities, payments and later choices", () => {
       "Choose for Gathering",
     ]);
     expect(screen.getByRole("list", { name: "Abilities" }).textContent).toContain(
-      "Wide Diet: Ability: tap [Human] +2 Food",
+      "Wide Diet: Ability: tap Human +2 Food",
     );
     choose("Choice for Horse Messenger", "Opportunity");
     choose("Give up when an ability fills the pool", "Culture");
@@ -178,7 +178,7 @@ describe("GameScreen abilities, payments and later choices", () => {
     );
     openDiscoveries();
     choose("Give up when a card's bonus fills the pool", "Opportunity");
-    fireEvent.click(screen.getByRole("button", { name: "Take card 4" }));
+    fireEvent.click(screen.getByRole("button", { name: "Take · -1 Influence, card 4" }));
     fireEvent.click(screen.getByRole("button", { name: "Bob's board" }));
     choose("Give up when a stolen card's bonus fills the pool", "Production");
     fireEvent.click(screen.getByRole("button", { name: "Steal card 7" }));
@@ -194,7 +194,7 @@ describe("GameScreen abilities, payments and later choices", () => {
       gatheringOptions: ["Berry Eating", "Root Eating"],
     });
     openDiscoveries();
-    const discover = screen.getByRole("group", { name: "Discover techs" });
+    const discover = screen.getByRole("list", { name: "Cards held" });
     fireEvent.click(within(discover).getByRole("checkbox", { name: "Gathering" }));
     fireEvent.click(within(discover).getByRole("checkbox", { name: "Container" }));
     const choice = within(discover).getByRole("combobox", { name: "Choice for Gathering" });
@@ -204,7 +204,7 @@ describe("GameScreen abilities, payments and later choices", () => {
         .map((option) => option.textContent),
     ).toEqual(["Berry Eating", "Root Eating"]);
     fireEvent.change(choice, { target: { value: "Root Eating" } });
-    fireEvent.click(within(discover).getByRole("button", { name: "Discover" }));
+    fireEvent.click(within(discover).getByRole("button", { name: "Discover 2 techs, card 16" }));
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({
         type: "discover",
@@ -222,7 +222,7 @@ describe("GameScreen abilities, payments and later choices", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "Gathering" }));
     expect(screen.queryByRole("combobox", { name: "Choice for Gathering" })).toBeNull();
     fireEvent.click(screen.getByRole("checkbox", { name: "Container" }));
-    fireEvent.click(screen.getByRole("button", { name: "Discover" }));
+    fireEvent.click(screen.getByRole("button", { name: "Discover 2 techs, card 16" }));
     expect(rooms.room.sentMessages()[0]).not.toHaveProperty("choices");
   });
 

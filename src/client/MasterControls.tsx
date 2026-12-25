@@ -1,7 +1,8 @@
 import type { ReactElement } from "react";
 import type { GameIntent } from "../shared/GameIntent";
 import type { TribeView } from "../shared/TribeView";
-import styles from "./GameScreen.module.css";
+import styles from "./DiscoveriesWindow.module.css";
+import dialog from "./GameDialog.module.css";
 import { masterTargetText } from "./masterTargetText";
 
 type Props = {
@@ -15,20 +16,23 @@ export function MasterControls({ tribe, onSend }: Props): ReactElement | null {
     return null;
   }
   return (
-    <ul className={styles["choices"]} aria-label="Mastering">
-      {targets.map((target) => (
-        <li key={masterTargetText(target)}>
-          <button
-            type="button"
-            className={styles["choice"]}
-            onClick={() => {
-              onSend({ type: "master", target });
-            }}
-          >
-            {masterTargetText(target)}
-          </button>
-        </li>
-      ))}
-    </ul>
+    <section className={styles["part"]}>
+      <h3 className={dialog["label"]}>Mastering</h3>
+      <ul className={styles["masterTargets"]} aria-label="Mastering">
+        {targets.map((target) => (
+          <li key={masterTargetText(target)}>
+            <button
+              type="button"
+              className={dialog["button"]}
+              onClick={() => {
+                onSend({ type: "master", target });
+              }}
+            >
+              {masterTargetText(target)}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

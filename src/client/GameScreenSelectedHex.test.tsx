@@ -118,7 +118,7 @@ describe("GameScreen selected hex panel and bottom bar", () => {
     expect(within(window).getByRole("list", { name: "Card row" })).toBeDefined();
     const close = within(window).getByRole("button", { name: "Close" });
     expect(close.matches(":focus")).toBe(true);
-    const lastButton = within(window).getByRole("button", { name: "Take card 9" });
+    const lastButton = within(window).getByRole("button", { name: "Take · -1 Influence, card 9" });
     lastButton.focus();
     fireEvent.keyDown(lastButton, { key: "Tab" });
     expect(close.matches(":focus")).toBe(true);

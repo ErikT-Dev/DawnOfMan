@@ -478,15 +478,6 @@
   border-radius: var(--radius-panel);
 }
 
-.cardRow {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-medium);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .card {
   padding: 2px var(--space-small);
   border: 1px solid var(--colour-border);
@@ -517,29 +508,6 @@
 .tech {
   display: flow-root;
   font-size: var(--font-size-body);
-}
-
-.techPick {
-  display: flex;
-  align-items: center;
-  gap: var(--space-small);
-  min-height: 24px;
-}
-
-.techPick input {
-  width: 24px;
-  height: 24px;
-  margin: 0;
-}
-
-.techPicks {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-small);
-  margin: 0;
-  padding: var(--space-small);
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
 }
 
 .hexPanel {

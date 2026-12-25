@@ -44,7 +44,8 @@ function reject(rooms: FakeGameRooms, reason: ReasonCode): void {
 function buttonNames(listName: string): ReadonlyArray<string> {
   return within(screen.getByRole("list", { name: listName }))
     .queryAllByRole("button")
-    .map((button) => button.textContent);
+    .filter((button) => !button.matches(":disabled"))
+    .map((button) => button.getAttribute("aria-label") ?? button.textContent);
 }
 
 describe("GameScreen discovery cards", () => {
@@ -52,12 +53,16 @@ describe("GameScreen discovery cards", () => {
     const rooms = openWithView(sampleView(1));
     openDiscoveries();
     expect(screen.getByRole("list", { name: "Card 7 techs" }).textContent).toBe(
-      "Different Sounds: Culture +1 Culture" +
-        "Body Language: Master: increase Action count by 1" +
-        "Mating Call: Birth +1 Food",
+      "Different SoundsCulture +1 Culture" +
+        "Body LanguageMaster: increase Action count by 1" +
+        "Mating CallBirth +1 Food",
     );
-    expect(buttonNames("Card row")).toEqual(["Take card 4", "Take card 7", "Take card 9"]);
-    fireEvent.click(screen.getByRole("button", { name: "Take card 7" }));
+    expect(buttonNames("Card row")).toEqual([
+      "Take · -1 Influence, card 4",
+      "Take · -1 Influence, card 7",
+      "Take · -1 Influence, card 9",
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "Take · -1 Influence, card 7" }));
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "take_card", card: 7, stateVersion: 1 }),
     ]);
@@ -76,7 +81,8 @@ describe("GameScreen discovery cards", () => {
     });
     openDiscoveries();
     expect(buttonNames("Card row")).toEqual([]);
-    expect(screen.queryByRole("group", { name: "Discover techs" })).toBeNull();
+    expect(buttonNames("Cards held")).toEqual([]);
+    expect(screen.queryByRole("checkbox")).toBeNull();
     expect(screen.queryByRole("list", { name: "Mastering" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     fireEvent.click(screen.getByRole("button", { name: "Bob's board" }));
@@ -111,16 +117,13 @@ describe("GameScreen discovery cards", () => {
       }),
     );
     openDiscoveries();
-    const discover = screen.getByRole("group", { name: "Discover techs" });
+    const discover = screen.getByRole("list", { name: "Cards held" });
     expect(
       within(discover)
         .getAllByRole("checkbox")
         .map((box) => box.parentElement?.textContent),
     ).toEqual(["Fire Cult", "Fire"]);
-    expect(within(discover).getByRole("button", { name: "Discover" })).toHaveProperty(
-      "disabled",
-      true,
-    );
+    expect(buttonNames("Cards held")).toEqual([]);
     fireEvent.click(within(discover).getByRole("checkbox", { name: "Fire" }));
     fireEvent.click(within(discover).getByRole("checkbox", { name: "Fire Cult" }));
     const choice = within(discover).getByRole("combobox", { name: "Choice for Fire" });
@@ -130,7 +133,7 @@ describe("GameScreen discovery cards", () => {
         .map((option) => option.textContent),
     ).toEqual(["Health +1 Health", "Opportunity +1 Opportunity"]);
     fireEvent.change(choice, { target: { value: "Opportunity +1 Opportunity" } });
-    fireEvent.click(within(discover).getByRole("button", { name: "Discover" }));
+    fireEvent.click(within(discover).getByRole("button", { name: "Discover 2 techs, card 25" }));
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({
         type: "discover",
@@ -139,6 +142,31 @@ describe("GameScreen discovery cards", () => {
       }),
     ]);
     expect(screen.getByRole("status").textContent).toBe("Discovering the techs.");
+  });
+
+  it("discovers techs of two cards together, from the button of either card", () => {
+    const rooms = openWithView(
+      viewWithTribes({
+        cards: [4, 7, 9].map((card) => ({ card, discovered: [], mastered: [], chosen: {} })),
+      }),
+    );
+    openDiscoveries();
+    const held = within(screen.getByRole("list", { name: "Cards held" }));
+    fireEvent.click(held.getByRole("checkbox", { name: "Mating Call" }));
+    fireEvent.click(
+      within(held.getByRole("list", { name: "Card 4 techs" })).getByRole("checkbox", {
+        name: "Animal Matter",
+      }),
+    );
+    expect(buttonNames("Cards held")).toEqual([
+      "Discover 2 techs, card 4",
+      "Discover 2 techs, card 7",
+    ]);
+    fireEvent.click(held.getByRole("button", { name: "Discover 2 techs, card 4" }));
+    expect(rooms.room.sentMessages()).toEqual([
+      expect.objectContaining({ type: "discover", techs: ["Mating Call", "Animal Matter"] }),
+    ]);
+    expect(buttonNames("Cards held")).toEqual([]);
   });
 
   it("discovers a single tech without choices", () => {
@@ -151,7 +179,7 @@ describe("GameScreen discovery cards", () => {
     );
     openDiscoveries();
     fireEvent.click(screen.getByRole("checkbox", { name: "Mating Call" }));
-    fireEvent.click(screen.getByRole("button", { name: "Discover" }));
+    fireEvent.click(screen.getByRole("button", { name: "Discover 1 tech, card 7" }));
     const [sent] = rooms.room.sentMessages();
     expect(sent).toEqual(expect.objectContaining({ type: "discover", techs: ["Mating Call"] }));
     expect(sent).not.toHaveProperty("choices");
@@ -200,14 +228,12 @@ describe("GameScreen discovery cards", () => {
             chosen: { "Cooking Food": "Health +1 Health" },
           },
         ],
-        complete: [
-          {
-            card: 7,
-            discovered: ["Different Sounds", "Body Language", "Mating Call"],
-            mastered: ["Body Language"],
-            chosen: {},
-          },
-        ],
+        complete: [31, 14, 7].map((card) => ({
+          card,
+          discovered: [],
+          mastered: [],
+          chosen: {},
+        })),
       }),
     );
     const board = screen.getByRole("region", { name: "Your board" });
@@ -217,7 +243,9 @@ describe("GameScreen discovery cards", () => {
     openDiscoveries();
     const window = screen.getByRole("dialog", { name: "Discoveries" });
     const held = within(window).getByRole("list", { name: "Card 42 techs" });
-    const pictures = within(held).getAllByRole("img");
+    const pictures = within(held)
+      .getAllByRole("img")
+      .filter((picture) => picture.textContent === "");
     expect(pictures.map((picture) => picture.getAttribute("aria-label"))).toEqual([
       "Fire Hardening",
       "Roasting",
@@ -227,14 +255,18 @@ describe("GameScreen discovery cards", () => {
       true,
     );
     expect(held.textContent).toBe(
-      "Fire Hardening, not discovered: Master: Skill +1 Skill" +
-        "Roasting, discovered: Increase Food limit by 3" +
-        "Cooking Food, discovered, chose Health +1 Health, mastered: " +
-        "Master: choose one: Hunting +1 Food or Health +1 Health",
+      "Fire HardeningMaster: Skill +1 Skill" +
+        "✓ RoastingIncrease Food limit by 3" +
+        "✓ Cooking FoodMaster: choose one: Hunting +1 Food or Health +1 Health" +
+        "chose Health +1 Health, mastered",
     );
-    const complete = within(window).getByRole("list", { name: "Complete cards" });
-    expect(within(complete).getByRole("list", { name: "Card 7 techs" }).textContent).toContain(
-      "Body Language, discovered, mastered: Master: increase Action count by 1",
+    expect(within(held).getAllByLabelText("Discovered")).toHaveLength(2);
+    expect(within(window).getAllByText("Free holding place")).toHaveLength(3);
+    expect(
+      within(window).getByRole("heading", { name: "Your cards · 1 of 4 holding places" }),
+    ).toBeDefined();
+    expect(within(window).getByRole("region", { name: "Complete cards · 3" }).textContent).toBe(
+      "Complete cards · 3Cards 7, 14 (age 0) · 31 (age 2)",
     );
   });
 });

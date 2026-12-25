@@ -116,10 +116,9 @@
 }
 
 .picture {
-  float: left;
-  width: 96px;
+  flex: none;
+  width: 60px;
   aspect-ratio: 200 / 136;
-  margin: 0 var(--space-small) var(--space-tiny) 0;
   border-radius: var(--radius-small);
   background-repeat: no-repeat;
   background-size: 100% 300%;

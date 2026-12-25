@@ -1,23 +1,19 @@
 import type { ReactElement } from "react";
 import { cardTechsOf } from "../shared/cardTechsOf";
 import type { HeldCard } from "../shared/HeldCard";
-import { CardPicture } from "./CardPicture";
 import styles from "./GameScreen.module.css";
 import { heldTechText } from "./heldTechText";
 
 type Props = {
-  readonly card: number;
-  readonly held: HeldCard | null;
-  readonly hasPictures: boolean;
+  readonly held: HeldCard;
 };
 
-export function CardTechList({ card, held, hasPictures }: Props): ReactElement {
+export function CardTechList({ held }: Props): ReactElement {
   return (
-    <ul className={styles["boardList"]} aria-label={`Card ${String(card)} techs`}>
-      {cardTechsOf(card).map((tech, index) => (
+    <ul className={styles["boardList"]} aria-label={`Card ${String(held.card)} techs`}>
+      {cardTechsOf(held.card).map((tech) => (
         <li key={tech.name} className={styles["tech"]}>
-          {hasPictures ? <CardPicture card={card} techIndex={index} techName={tech.name} /> : null}
-          {held === null ? `${tech.name}: ${tech.effect}` : heldTechText(held, tech)}
+          {heldTechText(held, tech)}
         </li>
       ))}
     </ul>

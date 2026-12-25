@@ -148,7 +148,9 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
     expect(screen.queryByRole("list", { name: "Your units" })).toBeNull();
     openDiscoveries();
     expect(screen.getByRole("list", { name: "Card row" })).toBeDefined();
-    expect(screen.queryByRole("button", { name: /^Take card/u })).toBeNull();
+    for (const take of screen.getAllByRole("button", { name: /^Take /u })) {
+      expect(take.matches(":disabled")).toBe(true);
+    }
     expect(screen.queryByRole("button", { name: "Turn 1 Influence into craft" })).toBeNull();
     const window = openTraditions();
     expect(Object.values(buttonStates(window, "Traditions"))).not.toContain("offered");

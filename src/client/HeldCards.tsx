@@ -8,10 +8,9 @@ type Props = {
   readonly label: string;
   readonly cards: ReadonlyArray<HeldCard>;
   readonly onSteal: ((card: number) => void) | null;
-  readonly hasPictures: boolean;
 };
 
-export function HeldCards({ label, cards, onSteal, hasPictures }: Props): ReactElement {
+export function HeldCards({ label, cards, onSteal }: Props): ReactElement {
   return (
     <>
       <h4 className={styles["panelHeading"]}>{label}</h4>
@@ -20,7 +19,7 @@ export function HeldCards({ label, cards, onSteal, hasPictures }: Props): ReactE
         {cards.map((held) => (
           <li key={held.card} className={styles["card"]}>
             <h5 className={styles["cardHeading"]}>Card {held.card}</h5>
-            <CardTechList card={held.card} held={held} hasPictures={hasPictures} />
+            <CardTechList held={held} />
             {onSteal !== null && held.discovered.length === 0 ? (
               <button
                 type="button"
