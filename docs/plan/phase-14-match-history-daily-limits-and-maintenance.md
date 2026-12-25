@@ -109,6 +109,12 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Q150.29 (spec UI2.1): after a match a button "Match record" on the end-of-match card opens the record in a window. When the game refuses an
   action, for any reason, the stats panel now scrolls to the message, which was out of sight below the board. Option: scroll only at
   the limit of 2,000 actions. Shows up on the game screen, after a match and in a waiting room held back by the site's 50 matches.
+- Q150.30 (spec RM9.3): the page `/maintenance/` is the one page without the maintenance message; the test room page shows it. Switching on stops
+  when 3 steps close no more rooms, and says how many are still open. Option: go on until someone closes the page. Shows up on `/maintenance/`.
+- Protected (WF-04), `tools/rulebook/` (`writeRulesPageToSite.ts`, a new file and its test): the rules page on the site asks once whether
+  maintenance is on and then shows the message. The published rulebook page is unchanged.
+- Protected (WF-04), `playwright.config.ts`, `e2e/SCALED_CLOCK_SERVER.ts`, two new files beside it and `kit.json`, which now protects those two: the
+  browser test of maintenance has a local server of its own. No check is weaker. Option: the shared server, where it would close other tests' matches.
 - Protected (WF-04), `harness/required.yaml`: 5 new scenarios of this phase for Q150.5 and Q150.11. Nothing leaves the list.
 - Protected (WF-04), `tools/harness/createHarnessSetup.ts`: one line names the server test that measures
   `d1-rows-written-per-match-end`, so the harness report no longer lists it as unmeasured. No check is weaker.
@@ -407,11 +413,20 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
     screenshots of `dailyLimits.spec.ts`, `endOfMatch.spec.ts` and `matchHistories.spec.ts` are not committed.
   - Ticked by the coordinator (2026-12-25): the full check on this code is green in 3.61 minutes. Windows had been optimizing the drives
     during the three slow runs.
-- [ ] **4.3 Maintenance on the screens** (large). RM9.2, RM9.3, UI3.1. The maintenance message in place of every page, the rules
+- [x] **4.3 Maintenance on the screens** (large). RM9.2, RM9.3, UI3.1. The maintenance message in place of every page, the rules
   page and the privacy notice included, with "Try again"; the rules page is made by `tools/rulebook/`, and its published
   copy must stay the same (`npm run harness:check`). The page `/maintenance/` as `test-room/` (`vite.config.ts`,
   `testRoomPage.tsx`): the secret, the state, the running matches, on and off with the steps of 3.1, and using the site in
   this browser. A browser test switches maintenance during a match, and continues it afterwards.
+  - Done (2026-12-25). `MaintenanceMessage.tsx` stands in place of the whole site in `SiteScreens.tsx`, except when the page is outdated,
+    which asks for a reload first. `PageOutsideMaintenance.tsx` puts it on the privacy notice and the test room page, and
+    `tools/rulebook/withMaintenanceMessage.ts` on the site's rules page, where "Try again" loads the page again. The page
+    `/maintenance/` is `maintenancePage.tsx` with `MaintenancePanel.tsx`; its steps are in `switchMaintenanceOn.ts`. The browser test is
+    `maintenance.spec.ts`, on a server of its own (`MAINTENANCE_SERVER.ts`). The full check is green in 3.75 minutes.
+  - Differs: a human check that is open when maintenance starts is given up (`HumanCheck.tsx`); otherwise "Try again" would have done nothing.
+  - For later items: **4.4** The rules page, the privacy notice and the test room page each make one more request (`/api/site-status`), for
+    `worker-requests-per-visit`. **Finisher** the screenshots of `maintenance.spec.ts` are not committed. Run that file with one worker: two sizes
+    at once would switch each other's maintenance. Its server keeps its data in `.wrangler/maintenance`.
 - [ ] **4.4 The exit criteria of the screens** (small). Go through UI2 and UI3.1 and compare the game screen side by side with the
   approved design: each difference is in `screens.md` UI2.1 or fixed. Check `worker-requests-per-visit` after 3.2 and 4.1.
 

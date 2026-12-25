@@ -5927,6 +5927,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       the turn and answer choices. The reason for a refused action stood below the board in the stats panel, out of sight on every
       screen tried (1280x720, 1920x1080), so the panel now scrolls to it, for every reason. Option: only for this limit. A room held back by the site's 50
       matches shows the words of RM7.4 and how it asks again: after 00:00 UTC, one player leaves and joins again (6). Written into UI2.1. Easy to undo.
-- **Where:** `harness/spec/rooms.md` (RM7.2, RM7.3, RM7.4, RM8.7, RM9.2), `history.md` (HI1.3, HI2.1, HI2.3), `screens.md` (UI2.1), `harness/HARNESS.md`,
+  30. **Maintenance on the screens** (builder of 4.3). RM9.2 says every page shows the message, so the test room page shows it too, in a
+      browser without the pass: a test match could not be played there anyway. The page `/maintenance/` is the exception, since the switch is on
+      it; written into RM9.3. Without the site's secret it shows only the field for it. "Switch maintenance on" goes on step by step and
+      shows how many rooms are left; after 3 steps that lower the number no further it stops, says how many are still open and offers "Close the open
+      rooms". Option: go on until someone closes the page. When the site cannot be asked, the rules page, the privacy notice and the test room page open
+      as usual. Option: the message then too. The browser test switches maintenance on a third local server of its own (port 8790), or it would
+      close the matches of the tests beside it. Easy to undo.
+- **Where:** `harness/spec/rooms.md` (RM7.2, RM7.3, RM7.4, RM8.7, RM9.2, RM9.3), `history.md` (HI1.3, HI2.1, HI2.3), `screens.md` (UI2.1), `harness/HARNESS.md`,
   `harness/scenarios/daily-limits.yaml`, `chat.yaml`, `after-the-match.yaml`, `leaving.yaml`, `harness/required.yaml`; neither rule file is
   part of the published rulebook page. The rest in the Progress items of the phase file.
