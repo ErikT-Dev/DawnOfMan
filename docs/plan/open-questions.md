@@ -5862,6 +5862,16 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   14. **Switching on closes rooms in steps.** One request of the Free plan may make 1,000 calls to Cloudflare's own services
       (Q149.18), so each closes a limited number and says how many are left; the page goes on until none is.
       The switch itself is on from the first step, so nothing new starts meanwhile. Easy to undo.
+  15. **Opening a history or a record that is not there** (builder of 1.2). Two new reasons, `player_not_found` and
+      `record_not_found`. A room and a saved game keep showing the name a deleted player had in that match (AC2.3); the site does not
+      look up again whether the account still exists, so a click on such a name is answered with `player_not_found`. "Deleted
+      player" in records and histories opens nothing and has no id. Option: look the accounts up at every view of a room,
+      which costs database reads. Easy to undo.
+  16. **A history comes in pages of 20 matches** (builder of 1.2), newest first; each page names the place where the next one
+      starts, so a match that ends meanwhile does not shift them. Option: another size. Easy to undo.
+  17. **Which record a room's match has** (builder of 1.2) is kept in a new column `record_id` of `rooms`, in migration `0011`,
+      written in the row that the end of a match writes anyway. Option: work the id out from the start of the match, which
+      only the room knows. Easy to undo until the deploy.
 - **Where:** `harness/spec/rooms.md` (RM7.2, RM7.3, RM7.4, RM8.7, RM9.2), `history.md` (HI1.3, HI2.1), `harness/HARNESS.md`,
   `harness/scenarios/daily-limits.yaml`, `chat.yaml`, `after-the-match.yaml`, `harness/required.yaml`; neither rule file is
   part of the published rulebook page. The rest in the Progress items of the phase file.

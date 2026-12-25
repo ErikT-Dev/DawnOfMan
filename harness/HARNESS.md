@@ -409,6 +409,8 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 | `rematch_not_possible` | The match has not ended, fewer than 2 players are in the room, or a rematch is already asked (RM4.3). |
 | `not_saved` | The database could not be reached, so an asked or answered rematch was not saved; the player can try again (RM4.3). |
 | `not_a_player` | The player is not in the match, or has left it (SV4). |
+| `player_not_found` | No account has that id, so it has no match history to open; also after the account was deleted (HI2.3). |
+| `record_not_found` | No match record has that id (HI2.2). |
 
 **The game**
 
