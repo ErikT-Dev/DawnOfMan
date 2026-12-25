@@ -46,7 +46,10 @@ export default defineConfig({
         ],
         test: {
           name: "server",
-          globalSetup: ["tools/stand-ins/provideStandInServices.ts"],
+          globalSetup: [
+            "tools/check/holdPortsDuringTests.ts",
+            "tools/stand-ins/provideStandInServices.ts",
+          ],
           include: ["src/server/**/*.test.ts"],
           setupFiles: ["src/server/testing/applyMigrations.ts"],
         },

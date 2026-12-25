@@ -5883,6 +5883,11 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       (RM7.3): told why, without a rejoin wait. The game stays among their saved games, and the others keep waiting. The 10 starts do not count
       there. A saved test match can always be continued (RM10.1). Option: the match continues without asking the limit
       again. Easy to undo.
+  21. **Test servers on a port that `fetch` refuses** (builder of 2.3). Windows on the owner's computer hands out free ports from
+      1024 (its default is 49152), so a Worker started by the tests could get one of the 19 blocked ports and fail with "bad port".
+      The check, the server tests and the harness keep those ports taken while they run. Option: change Windows' range
+      (`netsh int ipv4 set dynamicport tcp start=49152 num=16384`, as administrator), which only the owner can do and
+      which no check would notice if it changed back. Easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM7.2, RM7.3, RM7.4, RM8.7, RM9.2), `history.md` (HI1.3, HI2.1), `harness/HARNESS.md`,
   `harness/scenarios/daily-limits.yaml`, `chat.yaml`, `after-the-match.yaml`, `harness/required.yaml`; neither rule file is
   part of the published rulebook page. The rest in the Progress items of the phase file.

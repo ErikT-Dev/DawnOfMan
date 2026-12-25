@@ -1,5 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { createTestHarness, type TestHarness } from "wrangler";
+import { holdBlockedPorts } from "../check/holdBlockedPorts.ts";
 import type { StandInEmail } from "../stand-ins/StandInEmail.ts";
 import type { StandInServices } from "../stand-ins/StandInServices.ts";
 import { startStandInServices } from "../stand-ins/startStandInServices.ts";
@@ -8,7 +9,11 @@ import { SITE_SECRET } from "./SITE_SECRET.ts";
 import { SITE_TABS } from "./SITE_TABS.ts";
 import { siteTableNames } from "./siteTableNames.ts";
 
-type Running = { readonly server: TestHarness; readonly standIns: StandInServices };
+type Running = {
+  readonly server: TestHarness;
+  readonly standIns: StandInServices;
+  readonly releasePorts: () => Promise<void>;
+};
 
 let running: Running | null = null;
 
@@ -17,6 +22,7 @@ async function startedServer(): Promise<TestHarness> {
     return running.server;
   }
   mkdirSync("dist/client", { recursive: true });
+  const releasePorts = await holdBlockedPorts();
   const standIns = await startStandInServices();
   const server = createTestHarness({
     workers: [
@@ -29,7 +35,7 @@ async function startedServer(): Promise<TestHarness> {
   });
   await server.listen();
   await server.getWorker().applyD1Migrations("DB");
-  running = { server, standIns };
+  running = { server, standIns, releasePorts };
   return server;
 }
 
@@ -54,6 +60,7 @@ async function close(): Promise<void> {
   running = null;
   await stopping?.server.close();
   await stopping?.standIns.close();
+  await stopping?.releasePorts();
 }
 
 export const SITE_SERVER = { startFresh, takeEmails, close };

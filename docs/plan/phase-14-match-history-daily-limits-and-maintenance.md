@@ -113,6 +113,9 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   refused step must leave the actions noted in the database unchanged too. The checks are stricter.
 - Protected (WF-04), the site driver in `tools/harness/`: it accepts `chat_messages` as given of the day, and a refused step must leave
   the count of the day's chat messages unchanged too. The checks are stricter.
+- Q150.21, protected (WF-04), `tools/check/` (4 new files and `checkTool.ts`), `vitest.config.ts` and `tools/harness/SITE_SERVER.ts`:
+  while the check, the server tests or the harness run, they keep 19 ports taken that Node's `fetch` refuses, so no test server gets
+  one and fails to start. No check is weaker. Option: set Windows' port range on this computer back to its default.
 - Protected (WF-04), `tools/simulator/`: six files import the account id from its new place in `src/shared/`, and one test's
   chat message has the sender's account id. No check changes.
 - Protected (WF-04), `tools/simulator/`: the check that a saved match loads into the same state also compares the players' actions of
@@ -266,6 +269,19 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
     or a fresh `.wrangler/state` and `.wrangler/scaled-clock` (done by hand on this computer). **3.1, 3.2** New rows of the day go
     into `runDailyCleanup.ts`, `databaseRows.ts` (tests) and `siteTables.ts` (driver), as `chat_days` does. **4.2** The texts
     for `site_daily_cap` and `too_fast` exist and show under the chat.
+- [x] **The check's reliability** (asked by the coordinator after 2.2).
+  - "Bad port", fixed (2026-12-25), Q150.21. Windows on this computer hands out free ports from 1024 to 15000, which include 19 that
+    `fetch` refuses, so now and then a test server got one. `holdBlockedPorts.ts` keeps those 19 taken during the check, the
+    server tests and the harness. Tried with 12,000 ports of the Workers runtime each way: 11 of the 19 were handed out without
+    it, none with it.
+  - The time: nothing safe was found that clearly helps, so the steps are unchanged. It took 4.71 minutes before and 5.0 after,
+    on a busier computer; the fix itself takes no measurable time.
+    - The tests beside the harness: 3.8 to 4.9 minutes, but 3 of 5 runs failed (a client test twice or a scenario of "just within the
+      minute", which count real time). The old order took 5.4 and 5.8 in the same half hour.
+    - Caches for the type check and the format check: 4.7 to 5.0 minutes against 5.0 without, too little to tell from chance.
+    - No gain: a cache of Vitest's modules, a lighter setup of the server tests, making the given accounts of a scenario side by side.
+    - What takes the time: 318 scenarios, one after another on one server (about 150 of the harness's 170 seconds). Playing them on two
+      servers needs a change in the kit's harness runner.
 - [ ] **3.1 The maintenance switch** (large). RM9.1, RM9.2 first half, SV1.8, Q150.14. `POST /site/maintenance` (on or off) and
   a way to ask for the state and the number of running matches, test matches apart, both as `answerTestRoomRequest.ts`: 404
   without the secret. Switching on writes the switch first, then has a limited number of rooms close per request and says how
