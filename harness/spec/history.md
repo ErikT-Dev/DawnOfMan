@@ -28,5 +28,6 @@
 - **HI2.2** Opening an entry shows its full match record.
 - **HI2.3** Anyone, also without logging in, can see every player's match history and every match
   record in it. Clicking a username anywhere on the site opens that player's match history;
-  "Deleted player" opens nothing.
+  "Deleted player" opens nothing. A username inside a sentence, or in the text of a button or a
+  heading ("Trade with Bob", "Bob's turn"), is part of that text and not clicked by itself.
 - **HI2.4** A guest user's match history stays with their account when they sign up (AC1.3).

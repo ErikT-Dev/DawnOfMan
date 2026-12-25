@@ -58,6 +58,8 @@ disagree, this file wins.
     says so, with "Back to lobby", and the chat opens beside it (SV4.6). A tribe that has left has a
     dashed, dimmed card marked "Left" in the tribes panel (UI2.4). The end-of-match card says when
     the winner is the last player left, or when nobody is left (Q149.23).
+  - In the tribes panel a click on a player's name opens their match history (HI2.3). A small button
+    "Board" on each tribe's card shows that tribe in the stats panel (UI2.6, Q150.26).
   - The numbers on the map's hex boards are in the system's sans-serif font (Q99.1).
   - The stats panel keeps the board's rows in their order, Age among them (Q102.2); its tiles
     are 4 to a row, and the settlements, lost settlements and domestications one line each
