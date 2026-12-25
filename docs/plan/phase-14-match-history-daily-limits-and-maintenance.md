@@ -449,6 +449,7 @@ Written by the finisher and the coordinator.
 | Builder 3.2 and the scenario of the last player left | 41 | 325,011 | 59 | done |
 | Builder 4.1 | 36 | 304,761 | 63 | done; one browser test fails, passed on to 4.2 |
 | Builder 4.2 and the rematch browser test | 44 | 275,975 | 69 | partial: built, the check over its time while Windows optimized the drives |
+| Builder 4.3 | 15 | 225,456 | 32 | done |
 
 ## Report
 
