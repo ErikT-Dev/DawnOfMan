@@ -508,6 +508,7 @@ Finisher (2026-12-25), no findings:
 | Builder 4.4 and the browser test of maintenance | 23 | 271,361 | 70 | done; three large differences become 4.5 and 4.6 |
 | Builder 4.5 | 18 | 204,731 | 29 | done |
 | Builder 4.6 | 29 | 269,411 | 50 | done |
+| Finisher | 41 | 139,836 | 42 | done; one browser job green on its rerun |
 
 ## Report
 
