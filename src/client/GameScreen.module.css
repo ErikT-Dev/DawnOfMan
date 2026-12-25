@@ -574,11 +574,16 @@
   overflow: hidden;
 }
 
+.hexDrawing,
 .hexShape {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.hexShape {
+  fill: none;
   stroke: var(--colour-selection);
   stroke-width: 3;
   stroke-linejoin: round;
@@ -586,9 +591,9 @@
 
 .largeBoard {
   position: absolute;
-  bottom: 6%;
+  bottom: 2%;
   left: 50%;
-  width: 72%;
+  width: 60%;
   transform: translateX(-50%);
   filter: drop-shadow(var(--shadow-board));
 }

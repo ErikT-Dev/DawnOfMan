@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, type TestInfo } from "@playwright/test
 import { viewFor } from "../src/rules/viewFor";
 import { acceptMatch } from "./acceptMatch";
 import { checkScreen } from "./checkScreen";
+import { coloursIn } from "./coloursIn";
 import { createRoom } from "./createRoom";
 import { inTurnOrder } from "./inTurnOrder";
 import { islandMatch } from "./islandMatch";
@@ -16,6 +17,8 @@ import { test } from "./test";
 
 const PLAYERS_IN_ROOM = 2;
 const CLOSE_ZOOM_STEPS = 2;
+const COLOURS_OF_A_DRAWN_TILE = 50;
+const HEXES_WITH_OWN_PIECES = 5;
 
 async function expectReachable(button: Locator): Promise<void> {
   await button.scrollIntoViewIfNeeded();
@@ -44,6 +47,23 @@ async function clippedTrackTexts(page: Page): Promise<ReadonlyArray<string>> {
         .filter((element) => element.scrollWidth > element.clientWidth)
         .map((element) => element.textContent),
     );
+}
+
+async function expectADrawingOfEachSelectedHex(page: Page): Promise<void> {
+  const bar = page.getByRole("region", { name: "Selected unit and turn" });
+  const drawing = page.getByRole("region", { name: /^Hex \d+, / }).locator("canvas");
+  const drawings: string[] = [];
+  for (const listName of ["Your units", "Your settlements"]) {
+    for (const button of await bar
+      .getByRole("list", { name: listName })
+      .getByRole("button")
+      .all()) {
+      await button.click();
+      await expect.poll(async () => coloursIn(drawing)).toBeGreaterThan(COLOURS_OF_A_DRAWN_TILE);
+      drawings.push(await drawing.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL()));
+    }
+  }
+  expect(new Set(drawings).size).toBe(HEXES_WITH_OWN_PIECES);
 }
 
 async function screenshotWholeAndClose(page: Page, testInfo: TestInfo): Promise<void> {
@@ -75,6 +95,8 @@ test("the island shows every land type, unit, settlement and domestication at wh
   await expect(boards).toContainText("field of grain");
   await expect(boards).toContainText("pen of animals; ");
   await screenshotWholeAndClose(first.page, testInfo);
+  await expectADrawingOfEachSelectedHex(first.page);
+  await checkScreen(first.page, testInfo, "selected-hex");
   expect(await clippedTrackTexts(first.page)).toEqual([]);
   await expectBarListsAndPanDownReachable(first.page);
 });

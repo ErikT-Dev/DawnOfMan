@@ -6,7 +6,10 @@ const STEADY_TRIES = 40;
 const STEADY_WAIT_MS = 250;
 
 async function mapPicture(page: Page): Promise<Buffer> {
-  return page.locator("canvas").screenshot({ mask: [mapViewButtons(page), liveTimeTexts(page)] });
+  return page
+    .getByRole("img", { name: "Map of the island" })
+    .locator("canvas")
+    .screenshot({ mask: [mapViewButtons(page), liveTimeTexts(page)] });
 }
 
 export async function steadyMapPicture(page: Page): Promise<Buffer> {

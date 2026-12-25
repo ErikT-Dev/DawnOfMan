@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 import type { PlayerIcon } from "../shared/PlayerIcon";
 import type { PlayerView } from "../shared/PlayerView";
 import type { RoomView } from "../shared/RoomView";
@@ -48,6 +48,7 @@ export function GameBoard(props: Props): ReactElement {
   const choices = useGameChoices(store, view);
   const { shownSeat, showTribe } = useShownTribe(view);
   const { openWindow, toggleWindow, closeWindow } = useGameWindow(view, props.matchRecord !== null);
+  const [hexPicture, setHexPicture] = useState<HTMLCanvasElement | null>(null);
   const scale = useScreenScale();
   const messages = <GameMessages store={store} state={state} />;
   const vote = isStillPlaying(view) ? (
@@ -62,6 +63,7 @@ export function GameBoard(props: Props): ReactElement {
         parts={props.parts}
         view={view}
         selected={choices.selected}
+        selectedHexPicture={hexPicture}
         onChooseHex={choices.chooseHex}
       />
       <div className={styles["hud"]} style={{ zoom: scale }}>
@@ -72,6 +74,7 @@ export function GameBoard(props: Props): ReactElement {
           shownSeat={shownSeat}
           onShowBoard={showTribe}
           hexAt={shownHex(view, choices)}
+          hexPictureRef={setHexPicture}
           onSend={choices.send}
         />
         <GameSidePanel

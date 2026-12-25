@@ -1,3 +1,4 @@
+import type { ThreeEvent } from "@react-three/fiber";
 import { useMemo, type ReactElement } from "react";
 import type { HexKey } from "../../shared/HexKey";
 import type { Seat } from "../../shared/Seat";
@@ -14,21 +15,27 @@ type Props = {
   readonly at: HexKey;
   readonly place: readonly [number, number];
   readonly model: MapModel | null;
-  readonly onChoose: (at: HexKey) => void;
+  readonly onChoose: ((at: HexKey) => void) | null;
 };
 
 export function PieceMarker({ seat, at, place, model, onChoose }: Props): ReactElement {
   const [x, z] = hexCentre(at);
   const [placeX, placeZ] = place;
   const colour = useMemo(() => readDesignToken(playerColourToken(seat)), [seat]);
+  const clickable =
+    onChoose === null
+      ? {}
+      : {
+          onClick: (event: ThreeEvent<MouseEvent>) => {
+            event.stopPropagation();
+            onChoose(at);
+          },
+        };
   return (
     <group
+      {...clickable}
       position={[x + placeX, TILE_TOP, z + placeZ]}
       renderOrder={PIECE_RENDER_ORDER}
-      onClick={(event) => {
-        event.stopPropagation();
-        onChoose(at);
-      }}
     >
       {model === null ? (
         <mesh position={[0, 0.15, 0]}>
