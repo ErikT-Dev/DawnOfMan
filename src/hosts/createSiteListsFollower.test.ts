@@ -24,6 +24,7 @@ type Following = {
   readonly heard: ReadonlyArray<ReadonlyArray<OnlinePlayerView>>;
   readonly heardRooms: ReadonlyArray<ReadonlyArray<PublicRoomView>>;
   readonly heardGames: ReadonlyArray<ReadonlyArray<SavedGameView>>;
+  readonly timesClosed: () => number;
   readonly stop: () => void;
 };
 
@@ -32,6 +33,7 @@ function follow(token: SessionToken | null): Following {
   const heard: Array<ReadonlyArray<OnlinePlayerView>> = [];
   const heardRooms: Array<ReadonlyArray<PublicRoomView>> = [];
   const heardGames: Array<ReadonlyArray<SavedGameView>> = [];
+  let timesClosed = 0;
   const { openSocket, scheduleRetry } = site;
   const stop = createSiteListsFollower({ url: URL, openSocket, scheduleRetry })(token, {
     onPlayers: (players) => {
@@ -43,8 +45,11 @@ function follow(token: SessionToken | null): Following {
     onSavedGames: (games) => {
       heardGames.push(games);
     },
+    onMaintenance: () => {
+      timesClosed += 1;
+    },
   });
-  return { site, heard, heardRooms, heardGames, stop };
+  return { site, heard, heardRooms, heardGames, timesClosed: () => timesClosed, stop };
 }
 
 function listOf(players: ReadonlyArray<OnlinePlayerView>, version = PROTOCOL_VERSION): string {
@@ -114,6 +119,14 @@ describe("createSiteListsFollower", () => {
     stop();
     site.runRetries();
     expect(site.opened).toHaveLength(2);
+  });
+
+  it("says that the site is under maintenance and does not connect again", () => {
+    const { site, timesClosed } = follow(TOKEN);
+    site.open();
+    site.dropConnection(4009);
+    expect(timesClosed()).toBe(1);
+    expect(site.retries).toEqual([]);
   });
 
   it("stops for good when the page is outdated", () => {

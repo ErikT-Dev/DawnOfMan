@@ -6,6 +6,8 @@ import type { RoomView } from "../shared/RoomView";
 import type { SessionToken } from "../shared/SessionToken";
 import type { SiteIntent } from "../shared/SiteIntent";
 import type { SiteView } from "../shared/SiteView";
+import { CLOSED_FOR_MAINTENANCE } from "./CLOSED_FOR_MAINTENANCE";
+import { FollowedSiteLists } from "./FollowedSiteLists";
 import { isReplyWithoutLogin } from "./isReplyWithoutLogin";
 import { MatchBeingClosed } from "./MatchBeingClosed";
 import type { NewRoom } from "./NewRoom";
@@ -15,11 +17,6 @@ import type { SessionTokenStore } from "./SessionTokenStore";
 import type { SiteAnswer } from "./SiteAnswer";
 import type { SiteStoreOptions } from "./SiteStoreOptions";
 import type { SiteStoreState } from "./SiteStoreState";
-
-type FollowedLists = {
-  readonly token: SessionToken | null;
-  readonly stop: () => void;
-};
 
 type IntentForToken = (token: SessionToken) => SiteIntent | Promise<SiteIntent | null>;
 
@@ -31,11 +28,10 @@ export class SiteStore {
   private readonly post: SitePost;
   private readonly tokens: SessionTokenStore;
   private readonly askHumanCheck: SiteStoreOptions["askHumanCheck"];
-  private readonly followSiteLists: SiteStoreOptions["followSiteLists"];
+  private readonly followedLists: FollowedSiteLists;
   private readonly listeners = new Set<() => void>();
   private readonly matchBeingClosed = new MatchBeingClosed();
   private state: SiteStoreState;
-  private followedLists: FollowedLists | null = null;
   private actionsStarted = 0;
   private roomFromConnection: RoomView | null = null;
 
@@ -43,7 +39,15 @@ export class SiteStore {
     this.post = post;
     this.tokens = tokens;
     this.askHumanCheck = askHumanCheck;
-    this.followSiteLists = followSiteLists;
+    this.followedLists = new FollowedSiteLists(followSiteLists, {
+      getState: this.getState,
+      update: (change) => {
+        this.update(change);
+      },
+      closeForMaintenance: () => {
+        this.closeForMaintenance();
+      },
+    });
     this.state = openingSiteState(tokens.read());
   }
 
@@ -234,6 +238,10 @@ export class SiteStore {
       return;
     }
     const reply = answer.value;
+    if (reply.type === "rejected" && reply.reason === "maintenance") {
+      this.closeForMaintenance();
+      return;
+    }
     if (isReplyWithoutLogin(reply)) {
       this.update({ failure: null });
       return;
@@ -248,7 +256,11 @@ export class SiteStore {
         this.update(this.answeredView(reply.view));
         return;
       case "visitor_view":
-        this.update({ suggestedUsername: reply.suggestedUsername, failure: null });
+        this.update({
+          suggestedUsername: reply.suggestedUsername,
+          failure: null,
+          isUnderMaintenance: false,
+        });
         return;
       case "logged_out":
         this.forgetLogin();
@@ -275,6 +287,7 @@ export class SiteStore {
     return {
       view: { ...view, room },
       failure: null,
+      isUnderMaintenance: false,
       ...(room === null && farewell === null ? {} : { roomFarewell: farewell }),
       ...(room === null || room === followed ? {} : { roomClockOffsetMs: clockOffsetMsOf(room) }),
       ...(isSameRoom ? {} : { roomPause: null }),
@@ -299,32 +312,15 @@ export class SiteStore {
     this.update({ token: null, view: null, suggestedUsername: null, roomPause: null });
   }
 
-  private followListsAsCurrentPlayer(): void {
-    const { token, isOpening } = this.state;
-    if (isOpening || (this.followedLists !== null && this.followedLists.token === token)) {
-      return;
-    }
-    this.followedLists?.stop();
-    const stop = this.followSiteLists(token, {
-      onPlayers: (playersOnline) => {
-        this.update({ playersOnline });
-      },
-      onPublicRooms: (publicRooms) => {
-        this.update({ publicRooms });
-      },
-      onSavedGames: (savedGames) => {
-        const { view } = this.state;
-        if (view !== null) {
-          this.update({ view: { ...view, savedGames } });
-        }
-      },
-    });
-    this.followedLists = { token, stop };
+  private closeForMaintenance(): void {
+    this.matchBeingClosed.forget();
+    this.roomFromConnection = null;
+    this.update(CLOSED_FOR_MAINTENANCE);
   }
 
   private update(change: Partial<SiteStoreState>): void {
     this.state = { ...this.state, ...change };
-    this.followListsAsCurrentPlayer();
+    this.followedLists.followAsCurrentPlayer();
     for (const listener of [...this.listeners]) {
       listener();
     }

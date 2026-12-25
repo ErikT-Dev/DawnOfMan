@@ -8,6 +8,7 @@ export function openingSiteState(token: SessionToken | null): SiteStoreState {
     suggestedUsername: null,
     playersOnline: null,
     publicRooms: null,
+    isUnderMaintenance: false,
     isOpening: token !== null,
     isSending: false,
     rejection: null,

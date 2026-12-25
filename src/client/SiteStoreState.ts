@@ -13,6 +13,7 @@ export type SiteStoreState = {
   readonly suggestedUsername: string | null;
   readonly playersOnline: ReadonlyArray<OnlinePlayerView> | null;
   readonly publicRooms: ReadonlyArray<PublicRoomView> | null;
+  readonly isUnderMaintenance: boolean;
   readonly isOpening: boolean;
   readonly isSending: boolean;
   readonly rejection: ReasonCode | null;

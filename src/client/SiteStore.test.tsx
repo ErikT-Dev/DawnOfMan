@@ -253,4 +253,41 @@ describe("SiteStore", () => {
     expect(site.intents).toEqual([]);
     expect(store.getState().token).toBe(ANN_TOKEN);
   });
+
+  it("gives up everything it shows but the login when the site goes into maintenance", async () => {
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(siteViewOf("Ann", {})));
+    const store = storeOn(site);
+    await store.refresh();
+    site.startMaintenance();
+    expect(store.getState()).toMatchObject({ isUnderMaintenance: true, view: null });
+    expect(site.savedToken).toBe(ANN_TOKEN);
+    expect(site.followerCount()).toBe(0);
+  });
+
+  it("notices maintenance from the answer to anything it sends, and shows no rejection", async () => {
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.rejected("maintenance"));
+    const store = storeOn(site);
+    await store.joinRoom("Ann", "ABCDEF");
+    expect(store.getState()).toMatchObject({ isUnderMaintenance: true, rejection: null });
+    expect(site.followerCount()).toBe(0);
+  });
+
+  it("goes on as before once the site answers again", async () => {
+    const view = siteViewOf("Ann", {});
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(view));
+    const store = storeOn(site);
+    await store.refresh();
+    site.startMaintenance();
+    await store.refresh();
+    expect(store.getState().isUnderMaintenance).toBe(true);
+    site.answerWith(() => FakeSite.view(view));
+    await store.refresh();
+    expect(store.getState()).toMatchObject({
+      isUnderMaintenance: false,
+      view,
+      roomFarewell: null,
+    });
+    expect(site.followedAs).toEqual([ANN_TOKEN, ANN_TOKEN]);
+    expect(site.followerCount()).toBe(1);
+  });
 });

@@ -121,6 +121,13 @@ export class FakeSite {
     }
   }
 
+  startMaintenance(): void {
+    this.answerWith(() => FakeSite.rejected("maintenance"));
+    for (const follower of this.followers) {
+      follower.onMaintenance();
+    }
+  }
+
   followerCount(): number {
     return this.followers.length;
   }
