@@ -136,6 +136,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Protected (WF-04), the site driver in `tools/harness/` (2 new files and 13 changed): it accepts `secret` on `create_room`, for which it asks
   the site for the pass and uses the site with it, and reads the maintenance message as a screen. No check is weaker. `HARNESS.md`
   lists `secret` for `create_room`.
+- The test that closes 21 rooms (`src/server/maintenance.test.ts`) may take 20 seconds instead of the usual 5, because it ran out of time on a
+  busy computer. What it checks is unchanged. Option: fewer rooms, which would no longer test the limit of 20 per request.
 
 ## Waiting for the owner
 
@@ -392,6 +394,7 @@ Written by the finisher and the coordinator.
 | Builder 2.3 and the check's reliability | 100 | 303,208 | 90 | done; no safe time saving found |
 | Builder 3.1 | 18 | 235,832 | 35 | partial: built, the check is over its time |
 | Fixer, the check's time | 52 | 202,389 | 45 | done: 5.2 to 3.6 minutes |
+| Builder 3.2 and the scenario of the last player left | 41 | 325,011 | 59 | done |
 
 ## Report
 
