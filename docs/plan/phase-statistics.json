@@ -154,5 +154,18 @@
     "lastActivity": 1798192776121,
     "weeklyUsageAtStart": 65,
     "weeklyUsageAtEnd": 87
+  },
+  {
+    "phase": "14",
+    "name": "Match history, daily limits and maintenance",
+    "activeMinutes": 601,
+    "helpers": 20,
+    "tokens": 115693027,
+    "cacheReadTokens": 106664655,
+    "outputTokens": 766929,
+    "tokensByModel": { "opus": 109508799, "sonnet": 6184228 },
+    "lastActivity": 1798230581140,
+    "weeklyUsageAtStart": 0,
+    "weeklyUsageAtEnd": 36
   }
 ]

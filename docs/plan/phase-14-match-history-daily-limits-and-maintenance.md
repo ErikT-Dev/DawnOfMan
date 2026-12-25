@@ -223,6 +223,7 @@ What happens while the previous version is live:
 ## Progress
 
 Weekly usage at the start: 0 % (reset by the owner, 2026-12-25).
+At the end: 18 % shown. This week allows twice the usual usage, so the 18 points count as 36 in the statistics, doubled as in phases 09, 11, 12 and 13.
 
 Written by the starter (2026-12-25).
 

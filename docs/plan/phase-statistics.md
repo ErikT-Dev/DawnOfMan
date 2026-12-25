@@ -28,3 +28,4 @@ phase is done.
 | 11 Accounts                                    | 2026-12-23 | 7 h 09 min  | 19      | 5.3 M      | 0.8 M         | 88.7 M      | 92 %  | 24 % (36 → 60)  |
 | 12 Rooms and chat                              | 2026-12-24 | 10 h 46 min | 26      | 7.9 M      | 1.1 M         | 129.1 M     | 94 %  | 34 % (48 → 82)  |
 | 13 Saved games and leaving                     | 2026-12-25 | 6 h 10 min  | 20      | 5.4 M      | 0.7 M         | 79.3 M      | 93 %  | 22 % (65 → 87)  |
+| 14 Match history, daily limits and maintenance | 2026-12-25 | 10 h 01 min | 20      | 9.0 M      | 0.8 M         | 106.7 M     | 95 %  | 36 % (0 → 36)   |
