@@ -1,5 +1,4 @@
 import type { TestHarness } from "wrangler";
-import { endOfUtcDay } from "../../src/server/endOfUtcDay.ts";
 import { queryRows } from "./queryRows.ts";
 
 const INSERT_STARTS = `WITH RECURSIVE numbers (number) AS
@@ -12,8 +11,9 @@ export async function seedMatchStarts(
   server: TestHarness,
   count: number,
   username: string | null,
+  dayEndsAt: number,
 ): Promise<void> {
   if (count > 0) {
-    await queryRows(server, INSERT_STARTS, count, username ?? "", endOfUtcDay(Date.now()));
+    await queryRows(server, INSERT_STARTS, count, username ?? "", dayEndsAt);
   }
 }

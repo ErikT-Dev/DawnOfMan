@@ -1,3 +1,4 @@
+import { actionsTodayOf } from "./actionsTodayOf.ts";
 import * as v from "valibot";
 import { FAILED_LOGINS_LAST_MS } from "../../src/server/FAILED_LOGINS_LAST_MS.ts";
 import { hashLikeStored } from "../../src/server/hashLikeStored.ts";
@@ -98,6 +99,7 @@ async function accountForThen(
     failed_logins: failedLogins,
     emails_today: emailsToday,
     starts_today: startsToday,
+    actions_today: await actionsTodayOf(context.server, name),
     icon,
     username_changes: usernameChanges,
     icon_changes: iconChanges,

@@ -97,6 +97,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   Option: empty the table between tests. Shows up nowhere.
 - Q150.19: when two rooms want the site's last match of the day, the one that answers second keeps its players and is told the limit;
   a rematch question ends. Option: count a match when the room fills. Shows up in the waiting room and after a match.
+- Q150.20: a player who is at the 2,000 actions when a saved game is full again is removed from its room and told why; the game stays
+  among their saved games. Option: let the match continue. Shows up in the lobby.
 - Protected (WF-04), `harness/required.yaml`: 5 new scenarios of this phase for Q150.5 and Q150.11. Nothing leaves the list.
 - Protected (WF-04), `tools/harness/createHarnessSetup.ts`: one line names the server test that measures
   `d1-rows-written-per-match-end`, so the harness report no longer lists it as unmeasured. No check is weaker.
@@ -106,8 +108,13 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   `decks` in a room's given match.
 - Protected (WF-04), the site driver in `tools/harness/`: it accepts and checks `starts_today` and `matches_started`, and a refused
   step must leave the match starts unchanged too. The checks are stricter.
+- Protected (WF-04), the site driver in `tools/harness/`: it accepts and checks `actions_today`, accepts another time of the day than
+  noon in `now` (the daily counts of given then end at that day's midnight), moves the day kept in a room when time passes, and a
+  refused step must leave the actions noted in the database unchanged too. The checks are stricter.
 - Protected (WF-04), `tools/simulator/`: six files import the account id from its new place in `src/shared/`, and one test's
   chat message has the sender's account id. No check changes.
+- Protected (WF-04), `tools/simulator/`: the check that a saved match loads into the same state also compares the players' actions of
+  the day, in three files and one test. The check is stricter.
 
 ## Waiting for the owner
 
@@ -221,7 +228,7 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
     the site's 50 hold a full room back; the waiting room does not show it yet. A removed player already gets a message in the lobby.
   - Differs: a room is asked only by the room itself (`RoomRowFollower.ts`), no longer by the join or the new size, so the limits are always
     checked first. The browser tests' servers have a higher site limit (Q150.18).
-- [ ] **2.2 Actions of the day** (large). RM7.2, Q150.4, Q150.7. The room keeps each player's count with the day it belongs to in
+- [x] **2.2 Actions of the day** (large). RM7.2, Q150.4, Q150.7. The room keeps each player's count with the day it belongs to in
   the saved state (`saveAcceptedAction.ts`), counting only messages from players, not `server:` entries or a message sent
   again. `finishStart.ts` reads the day's counts at a start and a continue and passes them on; `noteMatchEnd.ts`,
   `noteMatchClosed.ts` and `noteMatchLeavers.ts` write them back as the full count of the day, in the batch that frees the
@@ -229,6 +236,18 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
   `end_turn` and the answer to a waiting choice. Matches running at the deploy start from 0. The budget of the match end is
   then full: measure it. The driver also moves the day kept in a room. Scenarios: the rest of `daily-limits.yaml` but the
   chat, and `test-rooms.yaml`.
+  - Done (2026-12-25). `RoomMatch.dayActions` holds the day's end and the count of each player; `withActionCounted.ts` counts,
+    `readDayActions.ts` reads the counts at a start and a continue, `noteDayActions.ts` writes them back into the new table `day_actions`:
+    one row per room and day, merged with what the room noted before. A player's count of the day is the highest of today's rows
+    (`countActionsTodayOf.ts`). The refusal is in `handleActionMessage.ts`; a removed player's connection closes with
+    `DAILY_LIMIT_CODE` (4008).
+  - For later items: **every item** `0011` has grown again (`day_actions`): a local database that already had it needs the table by hand,
+    or a fresh `.wrangler/state` and `.wrangler/scaled-clock`. The end of a match of 4 now writes **12** rows, the whole
+    budget: nothing more fits there. **2.3** The driver now takes any time in `now`; pass `dayEndsAt` in `seedSiteGiven.ts` to the seed
+    of the chat messages of the day, as the other seeds get it. **3.1** A match closed by maintenance goes through `noteMatchClosed.ts`, which
+    writes the counts back; nothing more is needed. **4.2** The texts for `daily_limit_reached` exist (a refused action, and a
+    player removed from a room); the match screen does not know the limit before an action is refused.
+  - Differs: a player at the limit is also removed when a saved game fills (Q150.20).
 - [ ] **2.3 The chat cap and the pause** (small, two commits). RM7.5, RM8.7, Q150.10, Q150.11, item 5 of Builds. The chat: one
   row for the day, raised only below 2,000 in one statement, after every other refusal and before the message is saved
   (MP-03). `takeChatRequest.ts` then waits for the database: handle a room's chat requests one after another

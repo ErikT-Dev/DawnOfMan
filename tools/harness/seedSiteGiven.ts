@@ -1,3 +1,7 @@
+import { endOfUtcDay } from "../../src/server/endOfUtcDay.ts";
+import { giveDayActions } from "./giveDayActions.ts";
+import type { GivenDay } from "./GivenDay.ts";
+import { seedDayActions } from "./seedDayActions.ts";
 import * as v from "valibot";
 import { accountNamed } from "./accountNamed.ts";
 import { closeGivenMatch } from "./closeGivenMatch.ts";
@@ -92,8 +96,13 @@ async function connectPlayers(context: SiteContext, names: ReadonlyArray<string>
   }
 }
 
-async function seedRunningRoom(context: SiteContext, room: GivenRoom): Promise<void> {
+async function seedRunningRoom(
+  context: SiteContext,
+  room: GivenRoom,
+  day: GivenDay,
+): Promise<void> {
   await startGivenMatch(context, room);
+  await giveDayActions(context.server, room.code, day);
   const away = room.match?.away ?? [];
   await connectPlayers(
     context,
@@ -117,7 +126,11 @@ async function seedEndedRoom(context: SiteContext, room: GivenRoom): Promise<voi
   await setMatchEndToNow(context.server, code);
 }
 
-async function seedRoomOnSite(context: SiteContext, room: GivenRoom): Promise<void> {
+async function seedRoomOnSite(
+  context: SiteContext,
+  room: GivenRoom,
+  day: GivenDay,
+): Promise<void> {
   switch (room.state) {
     case "saved":
       await startGivenMatch(context, room);
@@ -126,7 +139,7 @@ async function seedRoomOnSite(context: SiteContext, room: GivenRoom): Promise<vo
     case "waiting":
       return seedWaitingRoom(context, room);
     case "running":
-      return seedRunningRoom(context, room);
+      return seedRunningRoom(context, room, day);
     case "ended":
       return seedEndedRoom(context, room);
   }
@@ -147,19 +160,23 @@ async function checkSavedGames(
   }
 }
 
-async function seedRoomBesideSavedGames(context: SiteContext, room: GivenRoom): Promise<void> {
+async function seedRoomBesideSavedGames(
+  context: SiteContext,
+  room: GivenRoom,
+  day: GivenDay,
+): Promise<void> {
   await queryRows(context.server, COUNT_SAVED_GAMES_TOWARD_LIMIT, 0);
   await createGivenRoom(context, room);
-  await seedRoomOnSite(context, room);
+  await seedRoomOnSite(context, room, day);
   await queryRows(context.server, COUNT_SAVED_GAMES_TOWARD_LIMIT, 1);
 }
 
-async function seedRoom(context: SiteContext, room: GivenRoom): Promise<void> {
+async function seedRoom(context: SiteContext, room: GivenRoom, day: GivenDay): Promise<void> {
   if (room.state === "ended") {
-    await seedRoomBesideSavedGames(context, room);
+    await seedRoomBesideSavedGames(context, room, day);
   } else {
     await createGivenRoom(context, room);
-    await seedRoomOnSite(context, room);
+    await seedRoomOnSite(context, room, day);
   }
   if (!isSaved(room)) {
     await seedChat(context.server, room.code, room.chat);
@@ -170,22 +187,29 @@ export async function seedSiteGiven(
   context: SiteContext,
   given: Readonly<Record<string, unknown>>,
 ): Promise<void> {
-  const { accounts, rooms, today } = v.parse(GIVEN_SITE_SCHEMA, given);
+  const { accounts, rooms, today, now } = v.parse(GIVEN_SITE_SCHEMA, given);
+  const givenNow = Date.parse(now);
+  const dayEndsAt = Date.now() + endOfUtcDay(givenNow) - givenNow;
+  const actionsOf = Object.fromEntries(
+    accounts.map((account) => [account.name, account.actions_today]),
+  );
   for (const account of accounts) {
     const { name } = account;
     await makeGivenGuest(context, name);
     await seedRegistration(context.server, account);
-    await seedSentEmails(context.server, account.emails_today, name);
+    await seedSentEmails(context.server, account.emails_today, name, dayEndsAt);
   }
-  await seedSentEmails(context.server, today.emails, null);
+  await seedSentEmails(context.server, today.emails, null, dayEndsAt);
   const savedRoomsFirst = [...rooms.filter(isSaved), ...rooms.filter((room) => !isSaved(room))];
   for (const room of savedRoomsFirst) {
-    await seedRoom(context, room);
+    await seedRoom(context, room, { dayEndsAt, actionsOf });
   }
   await queryRows(context.server, "DELETE FROM match_starts");
-  await seedMatchStarts(context.server, today.matches_started, null);
+  await queryRows(context.server, "DELETE FROM day_actions");
+  await seedMatchStarts(context.server, today.matches_started, null, dayEndsAt);
   for (const account of accounts) {
-    await seedMatchStarts(context.server, account.starts_today, account.name);
+    await seedMatchStarts(context.server, account.starts_today, account.name, dayEndsAt);
+    await seedDayActions(context.server, account.actions_today, account.name, dayEndsAt);
     await checkSavedGames(context, account);
     await seedLogin(context, account);
   }
