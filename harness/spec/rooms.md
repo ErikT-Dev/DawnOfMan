@@ -144,7 +144,8 @@
   to the site is refused with `maintenance`; every page shows the maintenance message, a page that
   is already open included.
 - **RM9.3** With the secret, the people who run the site can ask how many matches are running,
-  and use the site as when maintenance is off, to check it before it reopens.
+  and use the site as when maintenance is off, to check it before it reopens. They do this and
+  switch maintenance on the page `/maintenance/`, the one page that stays open to everyone.
 - **RM9.4** When maintenance is switched off, the site works as before; saved games can be
   continued again.
 
