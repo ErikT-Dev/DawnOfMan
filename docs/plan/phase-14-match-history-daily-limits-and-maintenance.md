@@ -489,6 +489,33 @@ Finisher (2026-12-25), no findings:
   keyboard" (`accountScreens.spec.ts`) at 2560x1440 (the confirm-email panel did not get the focus).
 - `docs/enforcement.md`: no change; the new budget and tests run in checks that are listed.
 
+#### Phase review (2026-12-25)
+
+Verdict: ready after fixes; no blocker, and no place where the code departs from HI1, HI2, RM7, RM8.7, RM9 or SV1.8.
+
+- [ ] **R1 (should fix) "Going back" leaves out two effects.** D1-02, D1-03. The previous version works with `0011`: its 521 server tests pass on it, and it loads
+  a saved match with `dayActions`. Missing: (a) its `claimRematch.ts` does not clear `rooms.record_id`, so after a rematch on the old version the room still names the
+  first match's record, and the new version, once back, opens the wrong match there until the next rematch or the room's deletion after 24 hours; (b) it
+  drops `dayActions` at its first save, so actions counted so far that day in a running match, and those taken under it, are lost; it also neither limits nor counts
+  chat messages. Fix: add both to "What happens while the previous version is live"; add a step just before the new version goes live again, `UPDATE rooms SET record_id = NULL
+  WHERE record_id IS NOT NULL` with `wrangler d1 execute --remote`; replace "Not tried yet" with what was tried (a real `wrangler rollback` was not).
+- [ ] **R2 (should fix) A changed protected file is not named for approval.** WF-04, WF-19. `e2e/STAND_IN_VARS.ts:14` raises `SITE_MATCHES_PER_DAY` to 10,000 and
+  `ACTIONS_PER_DAY` to 1,000,000 for the browser tests' servers. Fix: mark the lines of Q150.18 and Q150.28 "Protected (WF-04), `e2e/STAND_IN_VARS.ts`", and say that the real
+  limits of 50 and 2,000 are still tested by the harness scenarios, `matchStarts.test.ts` and `dayActions.test.ts`.
+- [ ] **R3 (suggestion) Two browser tests failed because the computer was slow, not from a fault.** FE-12, TE-09. `accountScreens.spec.ts:103`: with a longer wait
+  the focus reached the panel 18 of 18 times, after 1.8 to 11.6 seconds; the test allows 5. `accountSettings.spec.ts:213` passed 8 of 8. Fix: 15 seconds for the confirm-email
+  focus, the log-out button in `openLogOutInAnotherTab` and `chooseUsername`; what they check is unchanged. List it for approval.
+- [ ] **R4 (suggestion) The 2560x1440 browser job nears its limit of 20 minutes.** `check.yml`. 8.9 minutes in phase 12, 12.7 in 13, 13.2 to 15.3 now. Fix: nothing now; a
+  note for phase 15, such as splitting that size over two jobs.
+- [ ] **R5 (suggestion) A test project added later would silently not run.** WF-20, TE-04. `package.json:21` names the projects one by one. Fix: `vitest run --project "!engine"`
+  as the second half; update its approval line.
+- [ ] **R6 (suggestion) The match end is exactly on its budget, and only one way of ending is tested.** D1-04. `endedRoom.test.ts:131`. Rows for a match of 4, limit 12: last
+  turn 12 (tested), last leaver of a running match 11, last leaver of a saved game 12. Fix: test the saved game's case too.
+- [ ] **R7 (suggestion) A match record's id is a plain `string`.** TS-08. `MatchRecordView.ts`, `HistoryEntryView.ts`, `HistoryPlace.ts`, `OpenRecordIntent.ts` in `src/shared/`.
+  Room ids on the server are plain too. Fix: a branded `MatchRecordId`, or leave it and say so.
+
+One fixer takes them all. R4 becomes a note in the phase 15 file; the fixer decides R7.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -509,6 +536,7 @@ Finisher (2026-12-25), no findings:
 | Builder 4.5 | 18 | 204,731 | 29 | done |
 | Builder 4.6 | 29 | 269,411 | 50 | done |
 | Finisher | 41 | 139,836 | 42 | done; one browser job green on its rerun |
+| Phase reviewer | 15 | 340,879 | 54 | done, R1 to R7 |
 
 ## Report
 
