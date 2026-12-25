@@ -5,12 +5,14 @@ import { PROTOCOL_VERSION } from "../src/shared/PROTOCOL_VERSION";
 import { accountIdFor } from "../src/shared/testing/accountIdFor";
 import { checkAccountScreen } from "./checkAccountScreen";
 import { chooseUsername } from "./chooseUsername";
+import { expectConfirmEmailFocused } from "./expectConfirmEmailFocused";
 import { hasVerticalScrolling } from "./hasVerticalScrolling";
 import { logInAs } from "./logInAs";
 import { nextRoomSocket } from "./nextRoomSocket";
 import { openLinkEmailedTo } from "./openLinkEmailedTo";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
+import { SEEN_ON_A_SLOW_COMPUTER_WITHIN_MS } from "./SEEN_ON_A_SLOW_COMPUTER_WITHIN_MS";
 import { startMatch } from "./startMatch";
 import { test } from "./test";
 
@@ -99,7 +101,7 @@ test("a registered user confirms a new address, logs out and in, and deletes the
   await page.getByRole("textbox", { name: "Email address" }).fill(address);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("region", { name: "Confirm your email address" })).toBeFocused();
+  await expectConfirmEmailFocused(page);
   await page.getByRole("button", { name: "Back to the lobby" }).click();
   await expect(page.getByText(`Playing as ${username}`)).toBeVisible();
   await pressLink(page, "Account settings");
@@ -196,7 +198,9 @@ test("a long list of players online scrolls beside the lobby", async ({ page }, 
 async function openLogOutInAnotherTab(page: Page): Promise<Page> {
   const otherTab = await page.context().newPage();
   await otherTab.goto("/#log-out");
-  await expect(otherTab.getByRole("button", { name: "Log out for good" })).toBeVisible();
+  await expect(otherTab.getByRole("button", { name: "Log out for good" })).toBeVisible({
+    timeout: SEEN_ON_A_SLOW_COMPUTER_WITHIN_MS,
+  });
   return otherTab;
 }
 
