@@ -1,6 +1,8 @@
 import { expect, type Page } from "@playwright/test";
 import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
+import type { OnlinePlayerView } from "../src/shared/OnlinePlayerView";
 import { PROTOCOL_VERSION } from "../src/shared/PROTOCOL_VERSION";
+import { accountIdFor } from "../src/shared/testing/accountIdFor";
 import { checkAccountScreen } from "./checkAccountScreen";
 import { chooseUsername } from "./chooseUsername";
 import { hasVerticalScrolling } from "./hasVerticalScrolling";
@@ -170,7 +172,8 @@ test("the settings open over a match, which keeps the name and icon of joining",
 });
 
 test("a long list of players online scrolls beside the lobby", async ({ page }, testInfo) => {
-  const players = Array.from({ length: 80 }, (unused, index) => ({
+  const players = Array.from({ length: 80 }, (unused, index): OnlinePlayerView => ({
+    account: accountIdFor(String(index)),
     username: `Swift River Hunter${String(index + 1)}`,
     icon: { picture: "owl", color: "#ffffff", background: "#7a2f1d" },
     status: index % 2 === 0 ? "online" : "in_a_match",
