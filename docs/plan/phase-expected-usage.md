@@ -36,7 +36,7 @@ the weekly usage of 02 and 03 was not noted.
 | 10 Time limits                                 | 12-18 %               | 2.0-3.0 M           | 3-4 h                | 13 %                | 2.6 M             |
 | 11 Accounts                                    | 15-22 %               | 2.5-3.8 M           | 3-5 h                | 24 % (12 % shown in a 2× week, doubled) | 5.3 M |
 | 12 Rooms and chat                              | 20-28 %               | 3.4-4.8 M           | 4-6 h                | 34 % (17 % shown in a 2× week, doubled) | 7.9 M |
-| 13 Saved games and leaving                     | 12-18 %               | 2.0-3.0 M           | 3-4 h                | 26 % (13 % shown in a 2× week, doubled) | 5.4 M |
+| 13 Saved games and leaving                     | 12-18 %               | 2.0-3.0 M           | 3-4 h                | 22 % (11 % shown in a 2× week, doubled) | 5.4 M |
 | 14 Match history, daily limits and maintenance | 12-18 %               | 2.0-3.0 M           | 3-4 h                |                     |                   |
 | 15 Readiness                                   | 15-25 %               | 2.5-4.2 M           | 4-6 h                |                     |                   |
 

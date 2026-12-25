@@ -521,8 +521,8 @@ helper. 3.2 needs 3.1; 2.1 needs 3.2; 4.2 needs 4.1 and 3.2; 4.3 needs 4.2; 5.1 
 
 ### Finish
 
-Weekly usage at start: 65% shown (this week allows twice the usual usage; phase 12's end figure). At the end: 78%
-shown, so the 13 points count as 26 in the statistics, doubled as in phases 09, 11 and 12.
+Weekly usage at start: 65% shown (this week allows twice the usual usage; phase 12's end figure). At the end: 76%
+shown, so the 11 points count as 22 in the statistics, doubled as in phases 09, 11 and 12.
 
 Finisher results (2026-12-25):
 - `harness/required.yaml`: the phase's entries carry phase 13; `npm run harness:check`: 697 scenarios, 25
