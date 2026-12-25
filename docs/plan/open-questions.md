@@ -5951,6 +5951,9 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       was mastered no longer shows; option: the cards with their techs, as before. Outside the player's turn the buttons are greyed out, since the design's
       buttons carry the prices; option: no buttons. A card text shows "[Human]" as "Human", and as "Humans" after a
       number or "all", on every screen; the card data and what is sent keep the brackets. Easy to undo.
+  34. **Browser tests on a busy computer** (fixer, review finding R3). Two tests failed once because the computer was slow: with a longer wait the
+      confirm-email panel had the focus 18 of 18 times, after 1.8 to 11.6 seconds, where the test allowed 5. That panel, the log-out button in a
+      second tab and the username filled in for a guest now get 15 seconds; what the tests check is unchanged. Option: 5 seconds and a rerun. Easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM7.2, RM7.3, RM7.4, RM8.7, RM9.2, RM9.3), `history.md` (HI1.3, HI2.1, HI2.3), `screens.md` (UI2.1), `harness/HARNESS.md`,
   `harness/scenarios/daily-limits.yaml`, `chat.yaml`, `after-the-match.yaml`, `leaving.yaml`, `harness/required.yaml`; neither rule file is
   part of the published rulebook page. The rest in the Progress items of the phase file.

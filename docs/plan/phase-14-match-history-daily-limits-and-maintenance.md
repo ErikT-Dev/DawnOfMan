@@ -51,6 +51,7 @@ and see running matches close and come back as saved games.
 ## Known gaps
 
 - The discovery cards still show the placeholder pictures (D2), until 15.
+- The id of a match record is a plain `string` in the code, as a room's id is, where TS-08 asks for a branded type (review finding R7).
 
 ## Exit criteria
 
@@ -93,7 +94,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   their name, says "That player does not exist any more." Option: check every name each time a room is shown.
 - Q150.16: a match history loads 20 matches at a time. Option: another number. Shows up in long match histories.
 - Q150.17: the database also notes for each room which match record its ended match has. Shows up nowhere by itself.
-- Q150.18: the browser tests' own servers may start more than 50 matches a day, by a setting the live site does not have.
+- Q150.18, protected (WF-04), `e2e/STAND_IN_VARS.ts`: the browser tests' own servers may start 10,000 matches a day instead of 50, by a
+  setting the live site does not have. The real limit is still tested by the harness scenarios and `matchStarts.test.ts`.
   Option: empty the table between tests. Shows up nowhere.
 - Q150.19: when two rooms want the site's last match of the day, the one that answers second keeps its players and is told the limit;
   a rematch question ends. Option: count a match when the room fills. Shows up in the waiting room and after a match.
@@ -104,8 +106,9 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   showing the tribe, and another button opens the history. Shows up on the game screen.
 - Q150.27: the site tells a player's own browser their account id too, so their own name opens their history. Option: look it up in the list
   of players online. Shows up in the lobby and the account settings.
-- Q150.28: the browser tests' own servers allow more than 2,000 actions a day, by a setting the live site does not have, as Q150.18
-  does for matches: the test of the rematch plays two whole matches. Option: a shorter second match. Shows up nowhere.
+- Q150.28, protected (WF-04), `e2e/STAND_IN_VARS.ts`: the browser tests' own servers allow 1,000,000 actions a day instead of 2,000, by a
+  setting the live site does not have, as Q150.18 does for matches: the test of the rematch plays two whole matches. The real limit is
+  still tested by the harness scenarios and `dayActions.test.ts`. Option: a shorter second match. Shows up nowhere.
 - Q150.29 (spec UI2.1): after a match a button "Match record" on the end-of-match card opens the record in a window. When the game refuses an
   action, for any reason, the stats panel now scrolls to the message, which was out of sight below the board. Option: scroll only at
   the limit of 2,000 actions. Shows up on the game screen, after a match and in a waiting room held back by the site's 50 matches.
@@ -152,7 +155,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   harness plays the site's scenarios on up to 3 servers at once, each with its own database, to keep the check under 5 minutes.
   Every scenario still runs, and the same runner judges it. No check is weaker. Option: one after another, 80 seconds longer.
 - Q150.23, protected (WF-04), the `test` script in `package.json`: the coverage of the rules counts only the engine's own tests, no longer
-  the server's. The limits are unchanged and harder to meet. Option: count all tests, about 25 seconds longer.
+  the server's. The limits are unchanged and harder to meet. The second half of the script runs every other test project, also one
+  added later. Option: count all tests, about 25 seconds longer.
 - Q150.24, harness (WF-05): the scenario "When only one player is left the match ends and that player wins" now gives who sits where, so
   it no longer fails by chance. What it expects is unchanged. Option: expect the winner by name only, which checks less.
 - Q150.25: the pass to use the site during maintenance lasts 12 hours in that browser, also when maintenance is switched off and on
@@ -162,6 +166,26 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   lists `secret` for `create_room`.
 - The test that closes 21 rooms (`src/server/maintenance.test.ts`) may take 20 seconds instead of the usual 5, because it ran out of time on a
   busy computer. What it checks is unchanged. Option: fewer rooms, which would no longer test the limit of 20 per request.
+- Q150.34: the browser tests wait up to 15 seconds instead of 5 for three things that a busy computer shows late: the panel that asks to confirm
+  the email address, the log-out button in a second tab and the username filled in for a guest. What they check is unchanged. Option: 5 seconds,
+  and a rerun when the computer is busy. Shows up nowhere.
+- Protected (WF-04), the files behind the lines above that they do not name. No other protected file changed.
+  - `tools/harness/`, match records and histories: `accountIdNamed.ts`, `historyForThen.ts`, `noMatchRecordsYet.ts` (removed), `openRecord.ts`,
+    `readSiteThen.ts`, `recordsForThen.ts`, `roomCodeOfRecord.ts`, `runSiteStep.ts`, `screensForThen.ts`, `SITE_DRIVER.ts`, `SITE_REPLY_SCHEMA.ts`,
+    `SITE_STEP_SCHEMA.ts`, `siteTables.ts`, `unhandledSiteGivenValues.ts`.
+  - `tools/harness/`, match starts, actions and chat messages of the day: `accountsForThen.ts`, `actionsTodayOf.ts`, `GIVEN_SITE_SCHEMA.ts`, `GivenDay.ts`,
+    `giveDayActions.ts`, `giveMatch.ts`, `moveMatchClockBack.ts`, `seedChatOfDay.ts`, `seedDayActions.ts`, `seedMatchStarts.ts`, `seedSentEmails.ts`,
+    `seedSiteGiven.ts`.
+  - `tools/harness/`, maintenance and its pass: `accountNamed.ts`, `askForMaintenancePass.ts`, `connectAccount.ts`, `isSiteClosedTo.ts`,
+    `openRoomConnection.ts`, `openSiteSocket.ts`, `postAs.ts`, `postRawIntent.ts`, `postSiteIntent.ts`, `sendChat.ts`, `SITE_TABS.ts`, `SiteAccount.ts`,
+    `startSiteSession.ts`, `switchMaintenance.ts`.
+  - `tools/harness/`, scenarios on 3 servers (Q150.23): `createHarnessSetup.test.ts`, `createPlayedSiteDriver.ts` and its test,
+    `PLAYED_SITE_SCENARIO_SCHEMA.ts`, `PlayedSiteScenario.ts`, `playSiteScenario.ts`, `playSiteScenarios.ts`, `readSiteScenarios.ts`,
+    `SITE_SCENARIO_SCHEMA.ts`, `SITE_SCENARIO_SERVERS.ts`, `SiteScenario.ts`, `siteScenarioProcess.ts`, `startSiteScenarioProcess.ts`.
+  - `tools/check/` (Q150.21): `BLOCKED_PORTS.ts`, `holdBlockedPorts.ts` and its test, `holdPortsDuringTests.ts`.
+  - `tools/simulator/`: `callOrAnswerCloseVote.ts`, `choiceHostileStep.test.ts`, `createMemoryRoomStorage.test.ts`, `findSaveProblems.ts`,
+    `findStepSaveProblems.ts`, `invariantChecks.test.ts`, `SimulationRun.ts`, `startSimulationRun.ts`.
+  - `tools/rulebook/`: `withMaintenanceMessage.ts` and its test. `e2e/`: `MAINTENANCE_SERVER.ts`, `separateServer.ts`.
 
 ## Waiting for the owner
 
@@ -172,16 +196,25 @@ SITE_SECRET` sets a new one. The rules changed here are not on the rulebook page
 ## Going back
 
 Only for when the new version must be taken off the live site after the deploy (D1-03). Each item that adds to migration
-`0011` adds its part here. Not tried yet.
+`0011` adds its part here. Tried in the phase review: the previous version's 521 server tests pass on a database with `0011`, and it loads
+a match saved by the new version. A real `wrangler rollback` was not tried.
 
 1. `npx wrangler rollback`. No database command is needed for the match records: `0011` only adds tables and the
    column `record_id` of `rooms`, which the previous version neither reads nor writes. The same goes for the match starts:
    the table `match_starts` and the column `held_back` of `rooms`, and for the tables `day_actions` and `chat_days`.
+2. Just before the new version goes live again, so that no room names the record of an earlier match:
+   `npx wrangler d1 execute dawn-of-man --remote --command "UPDATE rooms SET record_id = NULL WHERE record_id IS NOT NULL"`.
+   The records stay in the match histories; only the button "Match record" in rooms whose match has already ended goes.
 
 What happens while the previous version is live:
 
 - **Match records** made so far are kept but not shown. A match that ends meanwhile gets none, also not later: only its
   replay is kept, for 30 days.
+- **Rematches**: the previous version does not clear `record_id` of `rooms`, so after a rematch the room still names the first match's record.
+  Without step 2 the new version, once back, opens that wrong match there, until the next rematch or until the room is deleted, 24 hours after its match.
+- **Actions of the day**: a running match loses the actions counted so far that day at the first save by the previous version, and those taken
+  meanwhile are not counted or limited. After the new version is back, that match counts from 0.
+- **Chat messages** are not counted or limited per day. After the new version is back, those of the time between are missing from that day's count.
 - **Maintenance** has no effect: the site is open, also when it was switched on (the table `maintenance`). After the new version is
   back, the switch is as it was before.
 - **Match starts** are not limited and not counted. After the new version is back, those of the time between are missing from
@@ -493,26 +526,34 @@ Finisher (2026-12-25), no findings:
 
 Verdict: ready after fixes; no blocker, and no place where the code departs from HI1, HI2, RM7, RM8.7, RM9 or SV1.8.
 
-- [ ] **R1 (should fix) "Going back" leaves out two effects.** D1-02, D1-03. The previous version works with `0011`: its 521 server tests pass on it, and it loads
+- [x] **R1 (should fix) "Going back" leaves out two effects.** D1-02, D1-03. The previous version works with `0011`: its 521 server tests pass on it, and it loads
   a saved match with `dayActions`. Missing: (a) its `claimRematch.ts` does not clear `rooms.record_id`, so after a rematch on the old version the room still names the
   first match's record, and the new version, once back, opens the wrong match there until the next rematch or the room's deletion after 24 hours; (b) it
   drops `dayActions` at its first save, so actions counted so far that day in a running match, and those taken under it, are lost; it also neither limits nor counts
   chat messages. Fix: add both to "What happens while the previous version is live"; add a step just before the new version goes live again, `UPDATE rooms SET record_id = NULL
   WHERE record_id IS NOT NULL` with `wrangler d1 execute --remote`; replace "Not tried yet" with what was tried (a real `wrangler rollback` was not).
-- [ ] **R2 (should fix) A changed protected file is not named for approval.** WF-04, WF-19. `e2e/STAND_IN_VARS.ts:14` raises `SITE_MATCHES_PER_DAY` to 10,000 and
+  fixed: both effects and the lost counts are under "Going back", with the database command as step 2 and what was tried.
+- [x] **R2 (should fix) A changed protected file is not named for approval.** WF-04, WF-19. `e2e/STAND_IN_VARS.ts:14` raises `SITE_MATCHES_PER_DAY` to 10,000 and
   `ACTIONS_PER_DAY` to 1,000,000 for the browser tests' servers. Fix: mark the lines of Q150.18 and Q150.28 "Protected (WF-04), `e2e/STAND_IN_VARS.ts`", and say that the real
   limits of 50 and 2,000 are still tested by the harness scenarios, `matchStarts.test.ts` and `dayActions.test.ts`.
-- [ ] **R3 (suggestion) Two browser tests failed because the computer was slow, not from a fault.** FE-12, TE-09. `accountScreens.spec.ts:103`: with a longer wait
+  fixed: Q150.18 and Q150.28 name the file and the tests of the real limits. Every other protected file `npm run protected` lists is now named too.
+- [x] **R3 (suggestion) Two browser tests failed because the computer was slow, not from a fault.** FE-12, TE-09. `accountScreens.spec.ts:103`: with a longer wait
   the focus reached the panel 18 of 18 times, after 1.8 to 11.6 seconds; the test allows 5. `accountSettings.spec.ts:213` passed 8 of 8. Fix: 15 seconds for the confirm-email
   focus, the log-out button in `openLogOutInAnotherTab` and `chooseUsername`; what they check is unchanged. List it for approval.
-- [ ] **R4 (suggestion) The 2560x1440 browser job nears its limit of 20 minutes.** `check.yml`. 8.9 minutes in phase 12, 12.7 in 13, 13.2 to 15.3 now. Fix: nothing now; a
+  fixed: 15 seconds for the three waits (Q150.34). The 13 tests of the four spec files they are in pass at 2560x1440 with two workers.
+- [x] **R4 (suggestion) The 2560x1440 browser job nears its limit of 20 minutes.** `check.yml`. 8.9 minutes in phase 12, 12.7 in 13, 13.2 to 15.3 now. Fix: nothing now; a
   note for phase 15, such as splitting that size over two jobs.
-- [ ] **R5 (suggestion) A test project added later would silently not run.** WF-20, TE-04. `package.json:21` names the projects one by one. Fix: `vitest run --project "!engine"`
+  answered: nothing changes now; the note is in the phase 15 file, under Builds, item 5.
+- [x] **R5 (suggestion) A test project added later would silently not run.** WF-20, TE-04. `package.json:21` names the projects one by one. Fix: `vitest run --project "!engine"`
   as the second half; update its approval line.
-- [ ] **R6 (suggestion) The match end is exactly on its budget, and only one way of ending is tested.** D1-04. `endedRoom.test.ts:131`. Rows for a match of 4, limit 12: last
+  fixed: the second half is `vitest run --project "!engine"`, which runs the same 128 server and client test files; the approval line says so.
+- [x] **R6 (suggestion) The match end is exactly on its budget, and only one way of ending is tested.** D1-04. `endedRoom.test.ts:131`. Rows for a match of 4, limit 12: last
   turn 12 (tested), last leaver of a running match 11, last leaver of a saved game 12. Fix: test the saved game's case too.
-- [ ] **R7 (suggestion) A match record's id is a plain `string`.** TS-08. `MatchRecordView.ts`, `HistoryEntryView.ts`, `HistoryPlace.ts`, `OpenRecordIntent.ts` in `src/shared/`.
+  fixed: `leaveSavedGame.test.ts` measures the last leaver of a saved game of 4 with actions counted that day: 12 rows, on the limit.
+- [x] **R7 (suggestion) A match record's id is a plain `string`.** TS-08. `MatchRecordView.ts`, `HistoryEntryView.ts`, `HistoryPlace.ts`, `OpenRecordIntent.ts` in `src/shared/`.
   Room ids on the server are plain too. Fix: a branded `MatchRecordId`, or leave it and say so.
+  answered: it stays a plain `string`. A brand would change about 25 files, 4 of them protected in `tools/harness/`, and room ids are plain
+  too. The server only looks a record up by the id, and any visitor may open any record (HI2), so a mix-up finds nothing. Listed under Known gaps.
 
 One fixer takes them all. R4 becomes a note in the phase 15 file; the fixer decides R7.
 
