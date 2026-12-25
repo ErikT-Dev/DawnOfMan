@@ -93,6 +93,10 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   their name, says "That player does not exist any more." Option: check every name each time a room is shown.
 - Q150.16: a match history loads 20 matches at a time. Option: another number. Shows up in long match histories.
 - Q150.17: the database also notes for each room which match record its ended match has. Shows up nowhere by itself.
+- Q150.18: the browser tests' own servers may start more than 50 matches a day, by a setting the live site does not have.
+  Option: empty the table between tests. Shows up nowhere.
+- Q150.19: when two rooms want the site's last match of the day, the one that answers second keeps its players and is told the limit;
+  a rematch question ends. Option: count a match when the room fills. Shows up in the waiting room and after a match.
 - Protected (WF-04), `harness/required.yaml`: 5 new scenarios of this phase for Q150.5 and Q150.11. Nothing leaves the list.
 - Protected (WF-04), `tools/harness/createHarnessSetup.ts`: one line names the server test that measures
   `d1-rows-written-per-match-end`, so the harness report no longer lists it as unmeasured. No check is weaker.
@@ -100,6 +104,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   database instead of answered with nothing, and a refused message must leave them unchanged too. The checks are stricter.
   They are read through the site's own messages, and the driver now opens a match history and accepts `deck_in_play` and
   `decks` in a room's given match.
+- Protected (WF-04), the site driver in `tools/harness/`: it accepts and checks `starts_today` and `matches_started`, and a refused
+  step must leave the match starts unchanged too. The checks are stricter.
 - Protected (WF-04), `tools/simulator/`: six files import the account id from its new place in `src/shared/`, and one test's
   chat message has the sender's account id. No check changes.
 
@@ -115,12 +121,15 @@ Only for when the new version must be taken off the live site after the deploy (
 `0011` adds its part here. Not tried yet.
 
 1. `npx wrangler rollback`. No database command is needed for the match records: `0011` only adds tables and the
-   column `record_id` of `rooms`, which the previous version neither reads nor writes.
+   column `record_id` of `rooms`, which the previous version neither reads nor writes. The same goes for the match starts:
+   the table `match_starts` and the column `held_back` of `rooms`.
 
 What happens while the previous version is live:
 
 - **Match records** made so far are kept but not shown. A match that ends meanwhile gets none, also not later: only its
   replay is kept, for 30 days.
+- **Match starts** are not limited and not counted. After the new version is back, those of the time between are missing from
+  that day's count. A full room that was held back is asked to start.
 
 ## Progress
 
@@ -192,7 +201,7 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
     opening it gives `player_not_found`. `SiteStore` ignores both replies (`isReplyWithoutLogin.ts`): the pages send their
     intents themselves. **4.2** `RoomView.recordId` is null while a match runs, after a test match and for matches that ended before this phase.
   - Differs: `ChatMessageView` has the sender's account id too, since a player who left the room can no longer be found by their chat id.
-- [ ] **2.1 Match starts and the site's matches of the day** (large). RM7.1, RM7.3, RM7.4, SV3.6, Q150.3, Q150.5, Q150.6. One
+- [x] **2.1 Match starts and the site's matches of the day** (large). RM7.1, RM7.3, RM7.4, SV3.6, Q150.3, Q150.5, Q150.6. One
   row per start or continue, written with the last yes (`acceptStart.ts`) and in `claimRematch.ts`, in the same batch and
   only when the match really starts; the 50 are checked in the same statement, so two rooms cannot both take the last
   one. Checks in `findBusyRejection.ts`, `createRoom.ts`, `joinRoom.ts`, `continueGame.ts` (not the 10) and
@@ -201,6 +210,17 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
   and is not asked in a loop: its column is cleared by every change of players or size. `rooms.yaml` must stay green.
   Scenarios: those of RM7.3 and RM7.4 in `daily-limits.yaml`, the two of `saved-games.yaml`, the one of `test-rooms.yaml`
   together with 2.2.
+  - Done (2026-12-25). `claimMatchStart.ts` writes the row in `match_starts` only when the last yes can start the match and fewer than
+    50 are noted, and the room starts only when its row is there; `acceptStart.ts` and `claimRematch.ts` use it. `askToStart.ts` removes
+    the players at a limit, or opens the question, or sets `rooms.held_back`.
+  - For later items: **every item** `0011` has grown (`match_starts`, `rooms.held_back`): a local database that already had it needs
+    both by hand, or a fresh `.wrangler/state` and `.wrangler/scaled-clock` (done by hand on this computer, for `0011` as it is now). **2.2** Put the actions in `findMatchLimit.ts` (create,
+    join, rematch) and `removePlayersAtLimit.ts` (which now skips rooms that continue: the 10 do not count there, the actions do), with a reason
+    in `RemovedPlayer.ts`, a close code beside `MATCH_START_LIMIT_CODE` (4007) and its text in `siteNoticeText.ts`; `continueGame.ts` has no
+    limit check yet. The driver does not yet move the clock to another time than noon (`given now`). **4.2** `RoomView.isHeldBack` says that
+    the site's 50 hold a full room back; the waiting room does not show it yet. A removed player already gets a message in the lobby.
+  - Differs: a room is asked only by the room itself (`RoomRowFollower.ts`), no longer by the join or the new size, so the limits are always
+    checked first. The browser tests' servers have a higher site limit (Q150.18).
 - [ ] **2.2 Actions of the day** (large). RM7.2, Q150.4, Q150.7. The room keeps each player's count with the day it belongs to in
   the saved state (`saveAcceptedAction.ts`), counting only messages from players, not `server:` entries or a message sent
   again. `finishStart.ts` reads the day's counts at a start and a continue and passes them on; `noteMatchEnd.ts`,

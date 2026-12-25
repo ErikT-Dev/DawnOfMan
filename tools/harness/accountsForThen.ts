@@ -19,6 +19,7 @@ const ACCOUNT_ROW_SCHEMA = v.object({
   passwordHash: v.nullable(v.string()),
   failedLogins: v.number(),
   emailsToday: v.number(),
+  startsToday: v.number(),
   icon: v.pipe(v.string(), v.parseJson()),
   usernameChanges: v.number(),
   iconChanges: v.number(),
@@ -40,6 +41,8 @@ COALESCE((SELECT MAX(last_used_at) FROM logins WHERE account_id = accounts.id), 
 email, email_confirmed AS emailConfirmed, password_hash AS passwordHash,
 (SELECT COUNT(*) FROM failed_logins WHERE subject = 'account:' || accounts.id AND failed_at > ?2) AS failedLogins,
 (SELECT COUNT(*) FROM sent_emails WHERE account_id = accounts.id AND day_ends_at > ?3) AS emailsToday,
+(SELECT COUNT(*) FROM match_starts, json_each(match_starts.players) AS starter
+WHERE starter.value = accounts.id AND is_continued = 0 AND day_ends_at > ?3) AS startsToday,
 icon, ${RECENT_CHANGES} AND kind = 'username' AND changed_at > ?4) AS usernameChanges,
 ${RECENT_CHANGES} AND kind = 'icon' AND changed_at > ?5) AS iconChanges
 FROM accounts WHERE username = ?1`;
@@ -80,7 +83,7 @@ async function accountForThen(
   if (row === undefined) {
     return { name, exists: false, logged_in: isLoggedIn };
   }
-  const { username, registered, lastUsedAt, email, emailConfirmed, passwordHash, failedLogins, emailsToday, icon, usernameChanges, iconChanges } = v.parse(
+  const { username, registered, lastUsedAt, email, emailConfirmed, passwordHash, failedLogins, emailsToday, startsToday, icon, usernameChanges, iconChanges } = v.parse(
     ACCOUNT_ROW_SCHEMA,
     row,
   );
@@ -94,6 +97,7 @@ async function accountForThen(
     password: await passwordForThen(passwordHash, password),
     failed_logins: failedLogins,
     emails_today: emailsToday,
+    starts_today: startsToday,
     icon,
     username_changes: usernameChanges,
     icon_changes: iconChanges,

@@ -14,6 +14,7 @@ import { queryRows } from "./queryRows.ts";
 import { runSiteStep } from "./runSiteStep.ts";
 import { seedChat } from "./seedChat.ts";
 import { seedLogin } from "./seedLogin.ts";
+import { seedMatchStarts } from "./seedMatchStarts.ts";
 import { seedRegistration } from "./seedRegistration.ts";
 import { savedGamesOf } from "./savedGamesOf.ts";
 import { seedSentEmails } from "./seedSentEmails.ts";
@@ -181,7 +182,10 @@ export async function seedSiteGiven(
   for (const room of savedRoomsFirst) {
     await seedRoom(context, room);
   }
+  await queryRows(context.server, "DELETE FROM match_starts");
+  await seedMatchStarts(context.server, today.matches_started, null);
   for (const account of accounts) {
+    await seedMatchStarts(context.server, account.starts_today, account.name);
     await checkSavedGames(context, account);
     await seedLogin(context, account);
   }

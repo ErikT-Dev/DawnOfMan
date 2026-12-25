@@ -21,7 +21,7 @@ const GIVEN_ROOM_MATCH_SCHEMA = v.intersect([
 ]);
 
 export const GIVEN_SITE_SCHEMA = v.object({
-  today: v.optional(v.object({ emails: v.optional(v.number(), 0) }), {}),
+  today: v.optional(v.object({ emails: v.optional(v.number(), 0), matches_started: v.optional(v.number(), 0) }), {}),
   accounts: v.optional(v.array(
       v.object({
         name: v.string(),
@@ -33,6 +33,7 @@ export const GIVEN_SITE_SCHEMA = v.object({
         password: v.optional(v.string()),
         failed_logins: v.optional(v.number(), 0),
         emails_today: v.optional(v.number(), 0),
+        starts_today: v.optional(v.number(), 0),
         icon: v.optional(PLAYER_ICON_SCHEMA),
         username_changes: v.optional(v.number(), 0),
         icon_changes: v.optional(v.number(), 0),
