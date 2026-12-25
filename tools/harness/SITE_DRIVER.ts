@@ -77,7 +77,7 @@ export const SITE_DRIVER: ScenarioDriver = {
         "saved_games",
       ]),
     ],
-    ["given.today", new Set(["emails", "matches_started"])],
+    ["given.today", new Set(["emails", "matches_started", "chat_messages"])],
     ["given.rooms", new Set(["code", "size", "public", "players", "state", "match", "chat"])],
     [
       "then.accounts",

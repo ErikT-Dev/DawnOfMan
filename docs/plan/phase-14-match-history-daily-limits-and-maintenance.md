@@ -111,6 +111,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Protected (WF-04), the site driver in `tools/harness/`: it accepts and checks `actions_today`, accepts another time of the day than
   noon in `now` (the daily counts of given then end at that day's midnight), moves the day kept in a room when time passes, and a
   refused step must leave the actions noted in the database unchanged too. The checks are stricter.
+- Protected (WF-04), the site driver in `tools/harness/`: it accepts `chat_messages` as given of the day, and a refused step must leave
+  the count of the day's chat messages unchanged too. The checks are stricter.
 - Protected (WF-04), `tools/simulator/`: six files import the account id from its new place in `src/shared/`, and one test's
   chat message has the sender's account id. No check changes.
 - Protected (WF-04), `tools/simulator/`: the check that a saved match loads into the same state also compares the players' actions of
@@ -129,7 +131,7 @@ Only for when the new version must be taken off the live site after the deploy (
 
 1. `npx wrangler rollback`. No database command is needed for the match records: `0011` only adds tables and the
    column `record_id` of `rooms`, which the previous version neither reads nor writes. The same goes for the match starts:
-   the table `match_starts` and the column `held_back` of `rooms`.
+   the table `match_starts` and the column `held_back` of `rooms`, and for the tables `day_actions` and `chat_days`.
 
 What happens while the previous version is live:
 
@@ -251,12 +253,19 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
     commit before this item (173 s, 107 s; one test file did not start: "bad port") and then 4.79, green, with this item (169 s, 110 s):
     load on the computer, not this item.
   - Differs: a player at the limit is also removed when a saved game fills (Q150.20).
-- [ ] **2.3 The chat cap and the pause** (small, two commits). RM7.5, RM8.7, Q150.10, Q150.11, item 5 of Builds. The chat: one
+- [x] **2.3 The chat cap and the pause** (small, two commits). RM7.5, RM8.7, Q150.10, Q150.11, item 5 of Builds. The chat: one
   row for the day, raised only below 2,000 in one statement, after every other refusal and before the message is saved
   (MP-03). `takeChatRequest.ts` then waits for the database: handle a room's chat requests one after another
   (`UpdateQueue.ts`), so 2 messages at once cannot pass the 2 seconds, and answer `not_saved` when the database is away.
   The refusal is `site_daily_cap`, as a `ChatRefusal`. The pause: times in the connection's attachment, as `rejectedAt`.
   Scenarios: the chat cap in `daily-limits.yaml`, the two of RM8.7. `emails-per-day` is measured already.
+  - Done (2026-12-25). `claimChatMessage.ts` raises the day's row in the new table `chat_days` only below 2,000. `RoomRequests.ts`
+    takes a room's chat and rematch requests one after another, holds the pause (`mutedAt` and `rematchAskedAt` in the
+    connection's attachment) and answers `not_saved` when a request fails. A refused mute or question does not start a pause.
+  - For later items: **every item** `0011` has grown again (`chat_days`): a local database that already had it needs the table by hand,
+    or a fresh `.wrangler/state` and `.wrangler/scaled-clock` (done by hand on this computer). **3.1, 3.2** New rows of the day go
+    into `runDailyCleanup.ts`, `databaseRows.ts` (tests) and `siteTables.ts` (driver), as `chat_days` does. **4.2** The texts
+    for `site_daily_cap` and `too_fast` exist and show under the chat.
 - [ ] **3.1 The maintenance switch** (large). RM9.1, RM9.2 first half, SV1.8, Q150.14. `POST /site/maintenance` (on or off) and
   a way to ask for the state and the number of running matches, test matches apart, both as `answerTestRoomRequest.ts`: 404
   without the secret. Switching on writes the switch first, then has a limited number of rooms close per request and says how

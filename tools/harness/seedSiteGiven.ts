@@ -17,6 +17,7 @@ import { postAs } from "./postAs.ts";
 import { queryRows } from "./queryRows.ts";
 import { runSiteStep } from "./runSiteStep.ts";
 import { seedChat } from "./seedChat.ts";
+import { seedChatOfDay } from "./seedChatOfDay.ts";
 import { seedLogin } from "./seedLogin.ts";
 import { seedMatchStarts } from "./seedMatchStarts.ts";
 import { seedRegistration } from "./seedRegistration.ts";
@@ -206,6 +207,7 @@ export async function seedSiteGiven(
   }
   await queryRows(context.server, "DELETE FROM match_starts");
   await queryRows(context.server, "DELETE FROM day_actions");
+  await seedChatOfDay(context.server, today.chat_messages, dayEndsAt);
   await seedMatchStarts(context.server, today.matches_started, null, dayEndsAt);
   for (const account of accounts) {
     await seedMatchStarts(context.server, account.starts_today, account.name, dayEndsAt);
