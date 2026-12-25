@@ -50,7 +50,11 @@ disagree, this file wins.
     the chat. A card at the top of the stats panel shows the winners, the players in the room and
     those who left it, the rematch (RM4.3) and "Leave room". A rematch question also shows inside
     an open window (Discoveries, Traditions, the menu). The top bar says that the match is over,
-    and the tribes panel marks the winners (Q148.29).
+    and the tribes panel marks the winners (Q148.29). A button "Match record" on the card opens the
+    record of the match (HI1) in a window over the game screen, when the match has one (Q150.29).
+  - The design has no daily limits (RM7). An action refused at the 2,000 of the day shows a message
+    in the stats panel that says what the player can still do: end the turn and answer the choices
+    of the game. The panel scrolls to the reason for every refused action (Q150.29).
   - The design has no close vote and no leaving (UI2.10). "Close match" and "Leave match" are in the
     game menu; leaving asks first. An open vote is a card at the top of the stats panel, or inside an
     open window: who called it, how many of the players asked said yes, the seconds left, and yes

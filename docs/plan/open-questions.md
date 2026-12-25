@@ -5921,6 +5921,12 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       variable `ACTIONS_PER_DAY` replaces the 2,000 when it is a positive whole number; only the browser tests' own servers set it (to
       1,000,000), it is not in `wrangler.jsonc`, and the live site keeps 2,000. No other browser test plays a whole match, and the setting
       covers them all. Option: a shorter second match, which would no longer test that a rematch reaches its end. Easy to undo.
+  29. **The match record after a match, and the limits on the screens** (builder of 4.2). The card at the top of the stats panel gets a button "Match
+      record" that opens the record in a window; without a record (a test match, a match from before this phase) there is no button.
+      Option: the winners' points on the card too. At the 2,000 actions the refused action's message says that the player can still end
+      the turn and answer choices. The reason for a refused action stood below the board in the stats panel, out of sight on every
+      screen tried (1280x720, 1920x1080), so the panel now scrolls to it, for every reason. Option: only for this limit. A room held back by the site's 50
+      matches shows the words of RM7.4 and how it asks again: after 00:00 UTC, one player leaves and joins again (6). Written into UI2.1. Easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM7.2, RM7.3, RM7.4, RM8.7, RM9.2), `history.md` (HI1.3, HI2.1, HI2.3), `screens.md` (UI2.1), `harness/HARNESS.md`,
   `harness/scenarios/daily-limits.yaml`, `chat.yaml`, `after-the-match.yaml`, `leaving.yaml`, `harness/required.yaml`; neither rule file is
   part of the published rulebook page. The rest in the Progress items of the phase file.
