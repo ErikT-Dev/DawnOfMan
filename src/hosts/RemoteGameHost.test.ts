@@ -4,6 +4,7 @@ import { ACTION_ID_SCHEMA } from "../shared/ACTION_ID_SCHEMA";
 import type { GameHostEvent } from "../shared/GameHostEvent";
 import { LEFT_ROOM_CODE } from "../shared/LEFT_ROOM_CODE";
 import { LOGGED_OUT_CODE } from "../shared/LOGGED_OUT_CODE";
+import { MATCH_CLOSED_CODE } from "../shared/MATCH_CLOSED_CODE";
 import { OPENED_ELSEWHERE_CODE } from "../shared/OPENED_ELSEWHERE_CODE";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { SESSION_TOKEN_ENTRY } from "../shared/SESSION_TOKEN_ENTRY";
@@ -161,6 +162,7 @@ describe("RemoteGameHost", () => {
   it.each([
     { said: "the login has ended", code: LOGGED_OUT_CODE, status: "logged_out" },
     { said: "the player left it", code: LEFT_ROOM_CODE, status: "left_room" },
+    { said: "its match was closed", code: MATCH_CLOSED_CODE, status: "match_closed" },
     {
       said: "the start was not accepted",
       code: START_NOT_ACCEPTED_CODE,

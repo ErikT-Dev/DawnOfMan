@@ -5,6 +5,7 @@ import { SCALED_CLOCK_SERVER } from "./SCALED_CLOCK_SERVER";
 import { secondWindow } from "./secondWindow";
 import { startMatch } from "./startMatch";
 import { test } from "./test";
+import { turnEndsIn } from "./turnEndsIn";
 
 const BANK_AFTER_FIRST_TIME_OUT = "Time bank 0:38";
 const FIRST_TURN_ENDS_WITHIN_MS = 30_000;
@@ -19,10 +20,6 @@ function timeBankOf(page: Page, username: string): Locator {
     .getByRole("listitem")
     .filter({ hasText: username })
     .getByText(BANK_TEXT);
-}
-
-function turnEndsIn(page: Page): Locator {
-  return page.getByText("Turn ends in", { exact: true }).locator("xpath=following-sibling::dd");
 }
 
 async function bankSecondsOf(bank: Locator): Promise<number> {

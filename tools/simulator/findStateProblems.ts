@@ -1,3 +1,4 @@
+import { hasTribeLeft } from "../../src/rules/hasTribeLeft.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
 import type { LandType } from "../../src/shared/LandType.ts";
 import type { Tribe } from "../../src/rules/Tribe.ts";
@@ -38,13 +39,15 @@ function badStandings(state: GameState): ReadonlyArray<InvariantFinding> {
 }
 
 function turnProblems(state: GameState): ReadonlyArray<InvariantFinding> {
-  const holders = state.tribes.filter((tribe) => tribe.seat === state.turn);
+  const holders = state.tribes.filter(
+    (tribe) => tribe.seat === state.turn && (state.winners !== null || !hasTribeLeft(tribe)),
+  );
   return holders.length === 1
     ? []
     : [
         {
           id: "one-turn-at-a-time",
-          problem: `${String(holders.length)} seats hold turn ${String(state.turn)}`,
+          problem: `${String(holders.length)} seats still in the match hold turn ${String(state.turn)}`,
         },
       ];
 }

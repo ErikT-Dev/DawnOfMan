@@ -32,6 +32,43 @@ export class RoomSteps {
     }
   }
 
+  async continueGame(code: string): Promise<void> {
+    await this.send((token) => ({
+      type: "continue_game",
+      protocolVersion: PROTOCOL_VERSION,
+      token,
+      code,
+    }));
+  }
+
+  async leaveMatch(code: string): Promise<void> {
+    await this.send((token) => ({
+      type: "leave_match",
+      protocolVersion: PROTOCOL_VERSION,
+      token,
+      code,
+    }));
+  }
+
+  async callCloseVote(code: string): Promise<void> {
+    await this.send((token) => ({
+      type: "call_close_vote",
+      protocolVersion: PROTOCOL_VERSION,
+      token,
+      code,
+    }));
+  }
+
+  async answerCloseVote(code: string, answer: "yes" | "no"): Promise<void> {
+    await this.send((token) => ({
+      type: "answer_close_vote",
+      protocolVersion: PROTOCOL_VERSION,
+      token,
+      code,
+      answer,
+    }));
+  }
+
   async leave(code: string): Promise<void> {
     await this.send((token) => ({
       type: "leave_room",

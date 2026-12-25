@@ -27,16 +27,22 @@ type Props = {
 
 const STATUS_CLASSES = {
   Away: "away",
+  Left: "left",
   Playing: "playing",
   Waiting: "waiting",
   Winner: "playing",
 } as const satisfies Readonly<Record<TribeStatus, string>>;
 
+function tribeClass(isOwn: boolean, hasLeft: boolean): string {
+  const className = (isOwn ? styles["ownTribe"] : styles["tribe"]) ?? "";
+  return hasLeft ? `${className} ${styles["leftTribe"] ?? ""}` : className;
+}
+
 export function TribeCard(props: Props): ReactElement {
   const { tribe, players, icon, clock, clockOffsetMs, isOwn, status, isShown, onShowBoard } = props;
   const { seat, influenceCount, strength, victoryPoints, age } = tribe;
   return (
-    <li className={isOwn ? styles["ownTribe"] : styles["tribe"]}>
+    <li className={tribeClass(isOwn, tribe.hasLeft)}>
       <div className={styles["tribeHeader"]}>
         <span
           className={styles["swatch"]}

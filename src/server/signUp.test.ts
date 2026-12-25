@@ -104,6 +104,7 @@ describe("signing up directly", () => {
         isRegistered: true,
         email: { address: "Direct@example.com", isConfirmed: false, pending: null },
         room: null,
+        savedGames: [],
       },
     });
     expect((await sendAs(tokenOfReply(reply), "open_site")).reply).toMatchObject({

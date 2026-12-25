@@ -5654,3 +5654,161 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `harness/spec/rooms.md` (RM1.7, RM1.11, RM3.1, RM5.6), `harness/scenarios/chat.yaml`,
   `harness/required.yaml`, `docs/plan/phase-12-rooms-and-chat.md`, `phase-13-saved-games-and-leaving.md`,
   `phase-14-match-history-daily-limits-and-maintenance.md`; the rest in the Progress items named there.
+
+## Q149. Settled at the start of phase 13
+
+- **From:** the starter of phase 13 (2026-12-24), reading the phase file against `saving.md`, its scenarios and the
+  code of phase 12.
+- **Questions and solutions:**
+  1. **Scenarios that need phase 14.** Four scenarios of `leaving.yaml` check a match record ("When only one player is
+     left the match ends and that player wins", "The last player left in a saved game wins it", "Deleting an
+     account leaves every match of the player", "A guest user who logs out leaves every match they are in") and two
+     of `saved-games.yaml` the daily counts ("Continuing is not a match start for the player's daily limit",
+     "Continuing counts toward the site's matches of the day"). The approved plan builds both in 14, and this
+     phase's known gaps say so. They carry phase 14 in `required.yaml` now, which needs the owner's approval (TE-04).
+     Server tests in 13 cover the rest of them. Scenarios that expect no record stay: none can exist yet. Option:
+     build match records and daily counts now. Easy to undo.
+  2. **Two scenarios contradicted the spec** (WF-05). "A guest user signs up during a match and keeps their saved
+     games" named the room GHIJKL, a code with I and L that RM1.5 rules out, and no such room; it has a saved game
+     GHJKMN now. "A continued choice gives 5 seconds of free time again" expected 2 seconds from the time bank after
+     7 seconds, though the choice's first 5 free seconds were unused; by TL4.3 the bank runs after 10, so it waits
+     12. Easy to undo.
+  3. **The database change. Hard to undo:** migration `0010` adds when a match was closed, its round and each
+     player's victory points, so the lobby lists saved games without waking their rooms, and an index for the
+     daily deletion. Running test rooms get their players' `unfinished_matches` rows. Nothing is removed. Option: ask
+     each room, up to 3 per visit. The version before this phase cannot read a room in the state `saved`; the way
+     back is written into the phase file before the deploy.
+  4. **The saved form of a match. Hard to undo:** the state gains the clock of a closed or continued match and what a
+     player who left had. A save without these fields reads as a match never closed or left, so
+     `SAVE_SCHEMA_VERSION` stays 8 and no running match is lost. Option: raise it, which closes them all.
+  5. **Free time after continuing (TL4.3)** can mean that the free time is added to what was left, or that it replaces
+     it. It is added: "the clock goes on from where it stopped". Closing then never costs a player time. Option:
+     replace it. Easy to undo.
+  6. **Players who go away or leave during a vote (SV1.3)** were not covered. The players asked are those connected
+     when the vote is called. Going away changes nothing: they can answer when back, and otherwise count as no.
+     Leaving the match takes them out of the vote; the caller leaving ends it. Option: going away counts as
+     yes, which would let a vote pass on a lost connection. Easy to undo.
+  7. **The room of a saved game (SV2.3, SV3.1).** Its code still belongs to it, so its players can use it too; anyone
+     else gets `room_not_found`. Its size is fixed. The 60 days run from the last closing, not from an attempt to
+     continue; a saved game is not deleted while someone waits in it, but at the next daily run after that. Easy to undo.
+  8. **Leaving (SV4.3, SV4.6).** An attacker who leaves while the attacked unit has to escape has no unit left to win
+     the hex, so the attack is called off. The end-of-turn steps of a player who leaves are skipped, since they have
+     no pieces left. A player who left can join another room, which takes them out of the old one, as after a match
+     (RM2.2). Easy to undo.
+  9. **Test rooms (RM10.1).** Bots count as connected, so a test match would never close by itself, at the cost of
+     finding R5. Only persons count for the 5 minutes. A closed test match is a saved game that does not count toward
+     the 3; its bots are in the room at once and accept. When no person is left the match ends. Option: delete
+     a test match in place of closing it. Easy to undo.
+  10. **Outdated rooms (AR-09, DO-06, review finding R7 of 12).** A room whose save version is not current deletes its
+      match and chat at once and keeps the replay records of ended matches for their 30 days. Rooms closed that way
+      by earlier phases have no row and no alarm, so nothing wakes them; they are small and stay. Easy to undo.
+  11. **Where the messages go.** The vote, continuing and leaving are site messages with the room's code, as leaving a
+      waiting room is; the room tells everyone what changed over its connection. A player who is not in the room has
+      no connection to be refused on, and the scenarios expect `not_a_player`. Option: the room's connection, as for
+      the rematch. Easy to undo.
+  12. **Players who leave together (SV4.4).** When the daily cleanup deletes several guests of one match, they leave at
+      the same moment; one after another, the last would win a match nobody is in. Easy to undo.
+  13. **Settled while closing was built (1.1).** Unfinished matches get no index by room: it would write 4 more rows when
+      a match of 4 starts, against a budget of 10. Everyone who played is in `match_players`, so their rows are found
+      through it. The 5 minutes away run with the match's clock scale, as every match clock does (1 on the live site),
+      so a browser test can wait for them. A match someone comes back to after its 5 minutes, before its late alarm,
+      is closed all the same. Option: the index; unscaled 5 minutes. Easy to undo.
+  14. **A choice during the free time given again (3.1).** TL4.3 does not say what happens to that free time when a choice
+      of TL2 stops the turn's clock during it. What is left of it goes on after the choice, since the choice only
+      stops the clock (TL2.2). Option: it is lost. Easy to undo.
+  15. **Settled while the close vote was built (1.2).** An answer is final: a yes sent again changes nothing, and a no
+      after a yes is refused with `no_question_open`. A vote that closed the match still counts as its caller's vote
+      of that round when the match goes on (SV1.4 as it is written), so another player calls the next one in that
+      round. The minute of the vote does not run with the match's clock scale, as the questions of a start and a
+      rematch do not. A code of no match, or of a match the player is not in, gets `not_a_player`. Option: a yes can
+      still turn into a no; a vote that closed the match is forgotten. Easy to undo.
+  16. **Settled while continuing was built (3.2).** While a saved game is being continued, every player still in the match
+      stays part of its chat, also before they are back in the room, so whoever comes back later reads all of it (RM5.1);
+      read by RM5.2 alone, their history would start when they rejoin. The room has no owner, since its size is fixed, and
+      it is shown as private, also when it was public before. Its rejoin waits outlast the room closing empty. With its
+      code, anyone who is not a player still in the match gets the same answer as for a code that does not exist. A
+      player who leaves this room is not told that the match was closed. Option: the chat starts anew for whoever comes
+      back later. Easy to undo.
+  17. **Settled while the saved games list was built (2.1).** The list starts with the match closed last. It also shows a
+      player's saved test matches, which do not count toward the 3. The players' names and icons are those of when they
+      joined the room, as in the room itself, and only the player's own victory points are sent (MP-02). The server sends
+      a player's own open tabs the whole list when a tab connects and at each change. Option: names as they are now, which
+      reads more of the database at each visit. Easy to undo.
+  18. **Settled while deleting expired saved games was built (2.2).** One daily run deletes at most 100 saved games, those
+      closed longest ago first; more wait for the next day. Each costs one call to its room, and the Free plan allows
+      a run 1,000 calls to Cloudflare's own services
+      (https://developers.cloudflare.com/workers/platform/limits/, read 2026-12-24), which the run shares with up to
+      200 waiting rooms. Option: no limit. Easy to undo.
+  19. **Settled while leaving was built in the engine (4.1).** SV4.2 names the pieces and cards that go. Everything else a
+      tribe could use goes with them: its Food, resources, Action, Influence and Strength drop to 0 and, without complete
+      cards, its age too, so it no longer counts when another tribe is compared as the strongest (TB4.3). Its scored
+      victory points, upgrades, traditions, domestications, Health and time bank stay. The match keeps what it had the
+      moment before for the match record (HI1.3), before a choice made for it at random. An attack that is called off
+      stops only there: a unit the attacked tribe must lose because its Health reached 0 is still lost (TB3.3). When
+      another player still has a choice to make as the turn of the leaver ends, the next turn begins, its clock stands
+      still until the choice is made, and a summer Idea that meets a full pool is asked about after it; if the match ends
+      at that moment, the choice falls away. In a closed match the turn passes too, and the next player gets the free
+      time of TL4.3 and then that of their own turn. Option: the tribe keeps its Food, resources, Strength and age, and
+      still counts as a rival. Easy to undo. SV4.2 says it since 2026-12-25, with the
+      owner's go-ahead for the sentence and for the rulebook page.
+  20. **Settled while leaving was built on the server (4.2).** When the last player asked in a close vote leaves and all
+      others asked said yes, the match closes, also when nobody asked is left (SV1.3, as in SV1.2 when nobody else is
+      connected). When a player leaves a saved game whose room waits, the size drops and those in the room are asked
+      anew, also those who had said yes. When the last person leaves a test match its bots leave with them, so it ends
+      without a winner, also with one bot. A player who has left gets `not_a_player`, a player of no such match or of one
+      that is over `room_not_found`. When a match closes, a player who left it goes to the lobby without being told that
+      it closed. Option: a yes to the start question stays; the last bot wins. Easy to undo. No rule text changed.
+      The scenario "A player who left their running match shows as online" (WF-05) listed only the player who left; the
+      two others are connected by HARNESS.md and so on the site (AC3.1), and are listed as in a match now.
+  21. **Settled while the other ways of leaving were built (4.3).** An account is deleted, and a guest logged out, only once
+      every match took the leaving. When a match cannot be reached, the player gets `not_saved` ("Try again"), stays logged
+      in and has left only the matches that could be reached; the daily run keeps such a guest until the next day. A room
+      gets all leavers of the day in one call, so nobody wins a match they all leave. One daily run leaves at most 100
+      matches, beside up to 100 expired saved games and 200 waiting rooms, within the 1,000 calls to Cloudflare's own
+      services the Free plan allows a run (https://developers.cloudflare.com/workers/platform/limits/, read 2026-12-24).
+      The players who go on keep seeing the name a deleted player had in that match; "Deleted player" is for match
+      records (HI1.4). For accounts deleted before this phase see 24. Option: log
+      out or delete at once and leave the matches later, which could leave a match waiting for nobody. Easy to undo. No rule
+      text changed. Two scenarios of `accounts.yaml` ("A guest user who logs out leaves their match and cannot log back in",
+      "Deleting an account leaves its running match and the room it is waiting in") say `match: { players: 3 }` in given now
+      (WF-05), as those of `leaving.yaml` do: without a match in given the seats are drawn at random, so Ann was not always
+      seat 1.
+  22. **Settled while the lobby and the waiting room were built (5.1).** The saved games stand above the public rooms, not below
+      "Join a room": that column is 340 px wide at 1280x720 and has no room left there. The card shows only when there is a
+      saved game, and says that each is kept for 60 days (SV2.3). A lobby with 3 of them is higher than 720 px, so the page
+      scrolls; a notice then scrolls into view. "Leave match" asks first in a window. The offer to leave one (SV2.2) appears
+      in the card when creating or joining is refused, not before, since saved test matches do not count toward the 3. The
+      notice after a match closed names the vote to a player who saw it open, says that nobody else was connected to one
+      who closed it alone, and names both causes (a vote, or everyone away for 5 minutes) to a player who was not
+      connected, since the server does not send the cause. Option: send it, which changes a message; the list below "Join
+      a room". Easy to undo. No rule text changed.
+  23. **Settled while the vote and leaving were built on the game screen (5.2).** The vote is a card at the top of the stats
+      panel, where the end of the match shows too, and moves into an open window. "Close match" calls the vote at once,
+      with its rules written below it, since closing loses nothing; "Leave match" asks first. A player who has left does
+      not see the vote, which is for the players in the match (SV1.5), and has no buttons for the game; their chat opens by
+      itself (SV4.6) unless they closed it before. When a vote ends without closing the match its card goes away without a message.
+      A refusal (such as a second vote in one round) shows over the map with "Dismiss". A player who left and is then
+      out of the room, because the match closed or they left it in another tab, reads both causes, not that they can join
+      it again. Option: a question before calling a vote; a message when a vote fails. Easy to undo. `screens.md` lists
+      what the design lacks (FE-01, UI2.1); no rule of play changed.
+  24. **Settled while review findings R1, R6, R7 and R8 were fixed.** A player whose account was deleted during a match before
+      this phase leaves that match the next time its room follows its database row (SV4.5): when someone connects, leaves or
+      continues, or when it closes. The last player who has an account then wins (SV4.4), also when they were just about to
+      leave or to continue it. Each room looks once every time it wakes with a match, by up to 4 account ids. While the
+      database cannot say who was deleted, leaving is refused with `not_saved` ("Try again"), so a deleted player can never
+      win. A saved game with fewer than 2 players still in it cannot be continued: the answer is `room_not_found`, and the
+      room ends the match. A room row with size 1 reads as size 2, so it can always be opened and left. Option:
+      a migration that finds these matches, which cannot change the match kept in the room. Easy to undo. No rule text changed.
+  25. **Settled while review findings R2, R4 and R5 were fixed.** The simulated matches call a close vote in 1 of 100 steps, about
+      one in 20 turns; each step while a vote is open is an answer in 1 of 5 cases, "yes" in 9 of 10, so that votes pass, are
+      refused and run out. A closed match is loaded from its save after up to 7 days and continued; in the random matches a
+      player leaves it instead in 1 of 10 cases. `alarm-writes-per-turn` counts the vote's minute, the closing, the start
+      question and the clock that goes on, and measures 1.15 of 2 (1.02 before). It is an average (Q124.13): a vote in every
+      turn would bring it to about 3. The session for the other budgets has no votes, as it has no leaving. Option: a
+      higher rate, or closing after everyone was away, which server tests cover. Easy to undo.
+- **Not in the spec yet:** the sentences for `saving.md` (SV1.3, SV1.7, SV2.3, SV3.1, SV3.5, SV4.3, SV4.6). They change
+  the rulebook page (Q8), which guests can open, and publishing it needs the owner's go-ahead; the exact words are
+  under Waiting for the owner in the phase file. They go in before the items that need them are built.
+- **Where:** `harness/spec/rooms.md` (RM10.1), `harness/scenarios/accounts.yaml`, `saved-games.yaml`, `harness/required.yaml`,
+  `docs/plan/phase-13-saved-games-and-leaving.md`, `phase-14-match-history-daily-limits-and-maintenance.md`; the
+  rest in the Progress items named there.

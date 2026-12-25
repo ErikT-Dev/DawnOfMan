@@ -10,6 +10,9 @@ export function sessionOptions(shouldCheckInvariants: boolean): SimulationOption
     maxRounds: Number.POSITIVE_INFINITY,
     acceptedActions: SIMULATION_COUNTS.sessionAcceptedActions,
     hostileShare: 0,
+    leavingShare: 0,
+    leavingWhileClosedShare: 0,
+    closeVoteShare: 0,
     longestThinkMs: SIMULATION_COUNTS.sessionLongestThinkMs,
     shouldCheckInvariants,
   };

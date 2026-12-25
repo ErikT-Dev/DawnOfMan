@@ -28,8 +28,21 @@ const WAITING_VIEW = {
     matchPlayers: [],
     startQuestionEndsAt: 20_000,
     rematchQuestionEndsAt: null,
+    closeVote: { calledBy: "Ann", askedCount: 2, yesCount: 1, endsAt: 60_000, mustAnswer: false },
     serverTime: 0,
   },
+  savedGames: [
+    {
+      code: "GHJKMN",
+      round: 7,
+      victoryPoints: 12,
+      closedAt: 1_000,
+      players: [
+        { username: "Ann", icon: ICON, hasLeft: false, isWaiting: true },
+        { username: "Bob", icon: ICON, hasLeft: true, isWaiting: false },
+      ],
+    },
+  ],
 };
 
 function parse(message: unknown): ReturnType<typeof parseSiteReply> {

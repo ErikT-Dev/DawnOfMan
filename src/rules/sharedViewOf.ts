@@ -4,6 +4,7 @@ import type { Seat } from "../shared/Seat";
 import { axialOf } from "./axialOf";
 import { clockViewOf } from "./clockViewOf";
 import type { GameState } from "./GameState";
+import { hasTribeLeft } from "./hasTribeLeft";
 import { hexViewOf } from "./hexViewOf";
 import type { MapHex } from "./MapHex";
 import { seasonOf } from "./seasonOf";
@@ -33,7 +34,7 @@ export function sharedViewOf(
     hexes: hexViewsInPlaceOrder(state.hexes, state.events),
     tribes: state.tribes.map((tribe) => ({
       ...tribeViewOf(tribe),
-      isAway: awaySeats.includes(tribe.seat),
+      isAway: awaySeats.includes(tribe.seat) && !hasTribeLeft(tribe),
     })),
     deckInPlay: state.deckInPlay,
     cardsTaken: state.cardsTaken,

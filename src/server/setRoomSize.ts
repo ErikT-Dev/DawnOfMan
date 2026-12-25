@@ -3,6 +3,7 @@ import type { SetRoomSizeIntent } from "../shared/SetRoomSizeIntent";
 import type { SiteReply } from "../shared/SiteReply";
 import { findAccount } from "./findAccount";
 import { findOwnRoom } from "./findOwnRoom";
+import { isContinuing } from "./isContinuing";
 import { refreshRoom } from "./refreshRoom";
 import { rejectedMessage } from "./rejectedMessage";
 import { siteViewMessage } from "./siteViewMessage";
@@ -26,7 +27,7 @@ function sizeRejection(
   if (room.state !== "waiting") {
     return "room_not_waiting";
   }
-  if (room.players[0]?.account !== account.id) {
+  if (isContinuing(room) || room.players[0]?.account !== account.id) {
     return "not_room_owner";
   }
   return size < room.players.length ? "room_too_small" : null;

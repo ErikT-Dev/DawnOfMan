@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 import type { OnlinePlayerView } from "../shared/OnlinePlayerView";
 import type { PublicRoomView } from "../shared/PublicRoomView";
 import type { SiteView } from "../shared/SiteView";
@@ -18,6 +18,7 @@ type Props = {
   readonly suggestedUsername: string;
   readonly playersOnline: ReadonlyArray<OnlinePlayerView> | null;
   readonly publicRooms: ReadonlyArray<PublicRoomView> | null;
+  readonly savedGames: ReactNode;
   readonly isSending: boolean;
   readonly onCreateRoom: (username: string, newRoom: NewRoom) => void;
   readonly onJoinRoom: (username: string, code: string) => void;
@@ -28,6 +29,7 @@ export function Lobby({
   suggestedUsername,
   playersOnline,
   publicRooms,
+  savedGames,
   isSending,
   onCreateRoom,
   onJoinRoom,
@@ -70,7 +72,10 @@ export function Lobby({
             />
             <JoinRoomForm isSending={isSending} onJoinRoom={joinRoom} />
           </div>
-          <PublicRoomList rooms={publicRooms} isSending={isSending} onJoinRoom={joinRoom} />
+          <div className={styles["rooms"]}>
+            {savedGames}
+            <PublicRoomList rooms={publicRooms} isSending={isSending} onJoinRoom={joinRoom} />
+          </div>
         </div>
       </section>
       <PlayersOnlineList players={playersOnline} />

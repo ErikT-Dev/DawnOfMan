@@ -1,26 +1,18 @@
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
-import { answerEscape } from "./answerEscape";
 import { answerLoseUnit } from "./answerLoseUnit";
 import { choiceDeadlineOf } from "./choiceDeadlineOf";
 import { createSeededRng } from "./createSeededRng";
 import type { GameState } from "./GameState";
 import { hasOwnClock } from "./hasOwnClock";
 import { nextSeedOf } from "./nextSeedOf";
-import { pickAtRandom } from "./pickAtRandom";
+import { pickedAtRandom } from "./pickedAtRandom";
+import { randomEscape } from "./randomEscape";
 import type { Rng } from "./Rng";
 import { seatTribeOf } from "./seatTribeOf";
 import type { TimeOutAction } from "./TimeOutAction";
 import { withClocksSettled } from "./withClocksSettled";
 import { withNextQueuedChoice } from "./withNextQueuedChoice";
-
-function picked<Item>(items: ReadonlyArray<Item>, rng: Rng): Item {
-  const item = pickAtRandom(items, rng);
-  if (item === undefined) {
-    throw new Error("a choice that timed out has nothing to choose from");
-  }
-  return item;
-}
 
 function randomAnswer(state: GameState, action: TimeOutAction, rng: Rng): Result<GameState, ReasonCode> {
   const choice = state.waitingChoice;
@@ -29,10 +21,10 @@ function randomAnswer(state: GameState, action: TimeOutAction, rng: Rng): Result
   }
   const { by } = action;
   if (choice.kind === "lose_unit") {
-    const unit = picked(seatTribeOf(state, by).units, rng);
+    const unit = pickedAtRandom(seatTribeOf(state, by).units, rng);
     return answerLoseUnit(state, { type: "lose_unit", by, at: unit.at });
   }
-  return answerEscape(state, choice, { type: "escape", by, path: picked(choice.paths, rng) });
+  return randomEscape(state, choice, rng);
 }
 
 export function timeOutChoice(state: GameState, action: TimeOutAction): GameState {

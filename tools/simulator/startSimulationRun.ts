@@ -1,3 +1,4 @@
+import { createSeededRng } from "../../src/rules/createSeededRng.ts";
 import * as v from "valibot";
 import { ACCOUNT_ID_SCHEMA } from "../../src/server/ACCOUNT_ID_SCHEMA.ts";
 import type { AccountId } from "../../src/server/AccountId.ts";
@@ -8,8 +9,12 @@ import { createMemoryRoomStorage } from "./createMemoryRoomStorage.ts";
 import type { SimulationOptions } from "./SimulationOptions.ts";
 import type { SimulationRun } from "./SimulationRun.ts";
 import { startStateFor } from "./startStateFor.ts";
+import { CloseVotes } from "../../src/server/CloseVotes.ts";
+import { NO_ACTION_TALLY } from "./NO_ACTION_TALLY.ts";
 import { NO_CARD_TALLY } from "./NO_CARD_TALLY.ts";
 import { NO_TIME_TALLY } from "./NO_TIME_TALLY.ts";
+
+const CLOSING_SEED_SHIFT = 1_000_000;
 
 function tokenOfPlayer(seed: number, index: number): string {
   return `simulated-token-${String(seed)}-${String(index)}`;
@@ -37,10 +42,13 @@ export function startSimulationRun(options: SimulationOptions): SimulationRun {
     lastActionMessages: new Map(),
     stepLog: [],
     actionMilliseconds: [],
+    leavingRng: createSeededRng(options.seed),
+    closingRng: createSeededRng(options.seed + CLOSING_SEED_SHIFT),
+    closeVotes: new CloseVotes(storage.sql),
     memory: { room, actionCount: 0 },
     replay: { state: startStateFor(options.players, options.seed, options.start), actions: 0 },
     rejected: 0,
-    tally: { attacks: 0, escapes: 0, trades: 0, settlementsBuilt: 0, traditionsAdopted: 0 },
+    tally: NO_ACTION_TALLY,
     cardTally: NO_CARD_TALLY,
     mostRowsWritten: 0,
     largestStateRowBytes: storage.stateRowBytes(),

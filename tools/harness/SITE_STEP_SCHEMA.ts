@@ -68,7 +68,7 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
     public: v.optional(v.boolean(), false),
     size: v.picklist(ROOM_SIZES),
   }),
-  v.strictObject({ ...AS, action: v.picklist(["join_room", "leave_room"]), code: v.string() }),
+  v.strictObject({ ...AS, action: v.picklist(["join_room", "leave_room", "leave_match", "continue_game"]), code: v.string() }),
   v.strictObject({
     ...AS,
     action: v.literal("set_room_size"),
@@ -82,6 +82,12 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
   v.strictObject({
     ...AS,
     action: v.literal("answer_rematch"),
+    answer: v.picklist(["yes", "no"]),
+  }),
+  v.strictObject({ ...AS, action: v.literal("call_close_vote") }),
+  v.strictObject({
+    ...AS,
+    action: v.literal("answer_close_vote"),
     answer: v.picklist(["yes", "no"]),
   }),
   v.strictObject({ ...AS, action: v.literal("connect"), ...TAB }),

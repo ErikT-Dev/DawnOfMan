@@ -36,6 +36,16 @@
   transform: translateX(-50%);
 }
 
+.match > .matchNotice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-medium);
+}
+
+.matchNoticeText {
+  margin: 0;
+}
+
 .screen,
 .besideScreen {
   display: contents;

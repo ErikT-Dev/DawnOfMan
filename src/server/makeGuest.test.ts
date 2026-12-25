@@ -40,6 +40,7 @@ describe("making a guest", () => {
       isRegistered: false,
       email: null,
       room: null,
+      savedGames: [],
     });
   });
 
@@ -57,6 +58,7 @@ describe("making a guest", () => {
         isRegistered: false,
         email: null,
         room: null,
+        savedGames: [],
       },
     });
   });

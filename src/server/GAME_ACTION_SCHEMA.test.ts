@@ -44,6 +44,18 @@ describe("the logged action schema", () => {
     expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
   });
 
+  it("reads a logged closing and continuing of the match", () => {
+    for (const type of ["close_match", "continue_match"]) {
+      const action = { type, by: 1, receivedAt: 1_700_000_300_000 };
+      expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
+    }
+  });
+
+  it("reads a logged leaving of players who left together", () => {
+    const action = { type: "leave_match", by: 2, seats: [2, 3], receivedAt: 1_700_000_300_000 };
+    expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
+  });
+
   it("refuses a logged action without the time it was received", () => {
     expect(v.safeParse(GAME_ACTION_SCHEMA, { type: "end_turn", by: 1 }).success).toBe(false);
   });

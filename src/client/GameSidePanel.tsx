@@ -6,9 +6,12 @@ import type { RoomView } from "../shared/RoomView";
 import type { Seat } from "../shared/Seat";
 import { EndOfMatch } from "./EndOfMatch";
 import styles from "./GameScreen.module.css";
+import type { GameRoomSteps } from "./GameRoomSteps";
 import type { GameStore } from "./GameStore";
 import type { GameStoreState } from "./GameStoreState";
 import { LeaveEndedRoom } from "./LeaveEndedRoom";
+import { hasLeftMatch } from "./hasLeftMatch";
+import { LeftMatch } from "./LeftMatch";
 import { Rematch } from "./Rematch";
 import { TribeBoard } from "./TribeBoard";
 
@@ -21,30 +24,29 @@ type Props = {
   readonly playerIcons: ReadonlyArray<PlayerIcon>;
   readonly shownSeat: Seat;
   readonly isWindowOpen: boolean;
-  readonly isLeaving: boolean;
+  readonly steps: GameRoomSteps;
+  readonly vote: ReactNode;
   readonly messages: ReactNode;
   readonly onSend: (intent: GameIntent) => void;
-  readonly onLeave: () => void;
 };
 
 export function GameSidePanel(props: Props): ReactElement {
   const { store, view, state, room, players, playerIcons, shownSeat, isWindowOpen } = props;
-  const { isLeaving, onSend, onLeave } = props;
+  const { steps, vote, onSend } = props;
   const messages = isWindowOpen ? null : props.messages;
   return (
     <aside className={styles["panel"]} aria-label="Tribes and actions" tabIndex={0}>
+      {isWindowOpen ? null : vote}
+      {view.winners === null && hasLeftMatch(view) ? (
+        <LeftMatch isSending={steps.isSending} onLeaveRoom={steps.leaveRoom} />
+      ) : null}
       {view.winners === null ? null : (
-        <EndOfMatch
-          winners={view.winners}
-          players={players}
-          playerIcons={playerIcons}
-          ownSeat={view.seat}
-        >
+        <EndOfMatch view={view} winners={view.winners} players={players} playerIcons={playerIcons}>
           {messages}
           {room.state === "ended" ? (
             <>
               {isWindowOpen ? null : <Rematch room={room} store={store} state={state} />}
-              <LeaveEndedRoom isLeaving={isLeaving} onLeave={onLeave} />
+              <LeaveEndedRoom isLeaving={steps.isSending} onLeave={steps.leaveRoom} />
             </>
           ) : null}
         </EndOfMatch>

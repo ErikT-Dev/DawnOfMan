@@ -1,3 +1,4 @@
+import type { CloseVoteView } from "./CloseVoteView";
 import type { PublicRoomPlayerView } from "./PublicRoomPlayerView";
 import type { RoomPlayerView } from "./RoomPlayerView";
 import type { RoomSize } from "./RoomSize";
@@ -12,5 +13,6 @@ export type RoomView = {
   readonly matchPlayers: ReadonlyArray<PublicRoomPlayerView>;
   readonly startQuestionEndsAt: number | null;
   readonly rematchQuestionEndsAt: number | null;
+  readonly closeVote: CloseVoteView | null;
   readonly serverTime: number;
 };

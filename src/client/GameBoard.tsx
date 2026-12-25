@@ -1,19 +1,22 @@
-import { Suspense, type ReactElement, type ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import type { PlayerIcon } from "../shared/PlayerIcon";
 import type { PlayerView } from "../shared/PlayerView";
 import type { RoomView } from "../shared/RoomView";
 import { AskedRematch } from "./AskedRematch";
 import { BottomBar } from "./BottomBar";
 import type { GameChoices } from "./GameChoices";
+import { GameLeftColumn } from "./GameLeftColumn";
+import { GameMapPlace } from "./GameMapPlace";
 import { GameMessages } from "./GameMessages";
+import type { GameRoomSteps } from "./GameRoomSteps";
 import styles from "./GameScreen.module.css";
 import type { GameScreenParts } from "./GameScreenParts";
 import type { GameStore } from "./GameStore";
 import type { GameStoreState } from "./GameStoreState";
 import { GameSidePanel } from "./GameSidePanel";
+import { isStillPlaying } from "./isStillPlaying";
+import { OpenCloseVote } from "./OpenCloseVote";
 import { OpenGameWindow } from "./OpenGameWindow";
-import { SelectedHexPanel } from "./SelectedHexPanel";
-import { TribesPanel } from "./TribesPanel";
 import { TurnBar } from "./TurnBar";
 import { useGameChoices } from "./useGameChoices";
 import { useGameWindow } from "./useGameWindow";
@@ -26,8 +29,7 @@ type Props = {
   readonly state: GameStoreState;
   readonly isGuest: boolean;
   readonly room: RoomView;
-  readonly isLeaving: boolean;
-  readonly onLeave: () => void;
+  readonly steps: GameRoomSteps;
   readonly players: ReadonlyArray<string>;
   readonly playerIcons: ReadonlyArray<PlayerIcon>;
   readonly parts: GameScreenParts;
@@ -41,40 +43,41 @@ function shownHex(view: PlayerView, choices: GameChoices): GameChoices["selected
 }
 
 export function GameBoard(props: Props): ReactElement {
-  const { store, view, state, room, players, playerIcons, parts, isChatOpen, chat } = props;
+  const { store, view, state, room, players, steps, isChatOpen, chat } = props;
   const choices = useGameChoices(store, view);
   const { shownSeat, showTribe } = useShownTribe(view);
-  const { openWindow, toggleWindow, closeWindow } = useGameWindow();
+  const { openWindow, toggleWindow, closeWindow } = useGameWindow(view);
   const scale = useScreenScale();
-  const hexAt = shownHex(view, choices);
   const messages = <GameMessages store={store} state={state} />;
+  const vote = isStillPlaying(view) ? (
+    <OpenCloseVote room={room} clockOffsetMs={state.clockOffsetMs} steps={steps} />
+  ) : null;
   const shared = { view, players, clockOffsetMs: state.clockOffsetMs };
   const screenClass = `${styles["screen"] ?? ""} ${isChatOpen ? (styles["withChat"] ?? "") : ""}`;
   return (
     <section className={screenClass} aria-label="Game">
-      <div className={styles["map"]}>
-        <Suspense fallback={<p className={styles["notice"]}>Drawing the map.</p>}>
-          <parts.GameMap view={view} selected={choices.selected} onChooseHex={choices.chooseHex} />
-        </Suspense>
-      </div>
+      <GameMapPlace
+        parts={props.parts}
+        view={view}
+        selected={choices.selected}
+        onChooseHex={choices.chooseHex}
+      />
       <div className={styles["hud"]} style={{ zoom: scale }}>
         <TurnBar {...shared} openWindow={openWindow} onToggleWindow={toggleWindow} />
-        <div className={styles["leftColumn"]}>
-          <TribesPanel
-            {...shared}
-            playerIcons={playerIcons}
-            shownSeat={shownSeat}
-            onShowBoard={showTribe}
-          />
-          {hexAt === null ? null : (
-            <SelectedHexPanel view={view} at={hexAt} players={players} onSend={choices.send} />
-          )}
-        </div>
+        <GameLeftColumn
+          {...shared}
+          playerIcons={props.playerIcons}
+          shownSeat={shownSeat}
+          onShowBoard={showTribe}
+          hexAt={shownHex(view, choices)}
+          onSend={choices.send}
+        />
         <GameSidePanel
           {...props}
           shownSeat={shownSeat}
           isWindowOpen={openWindow !== null}
           messages={messages}
+          vote={vote}
           onSend={choices.send}
         />
         <BottomBar
@@ -84,18 +87,17 @@ export function GameBoard(props: Props): ReactElement {
           onToggleWindow={toggleWindow}
         />
         {chat}
-        {openWindow === null ? null : (
-          <OpenGameWindow
-            view={view}
-            window={openWindow}
-            isGuest={props.isGuest}
-            onSend={choices.send}
-            onClose={closeWindow}
-          >
-            {messages}
-            <AskedRematch room={room} store={store} state={state} />
-          </OpenGameWindow>
-        )}
+        <OpenGameWindow
+          {...props}
+          window={openWindow}
+          onSend={choices.send}
+          onOpen={toggleWindow}
+          onClose={closeWindow}
+        >
+          {messages}
+          {vote}
+          <AskedRematch room={room} store={store} state={state} />
+        </OpenGameWindow>
       </div>
     </section>
   );

@@ -272,6 +272,20 @@
   background: var(--colour-surface);
 }
 
+.leftTribe {
+  border-style: dashed;
+  background: none;
+}
+
+.leftTribe .tribeName,
+.leftTribe .tribeCount dd {
+  color: var(--colour-text-muted);
+}
+
+.leftTribe .tribeName[aria-pressed="true"] {
+  color: var(--colour-heading);
+}
+
 .tribeHeader {
   display: flex;
   align-items: center;
@@ -306,7 +320,8 @@
 
 .playing,
 .waiting,
-.away {
+.away,
+.left {
   font-size: var(--font-size-label);
 }
 
@@ -314,7 +329,8 @@
   color: var(--colour-heading);
 }
 
-.waiting {
+.waiting,
+.left {
   color: var(--colour-text-muted);
 }
 
@@ -736,7 +752,7 @@
     flex-wrap: wrap;
   }
 
-  .tribeHeader > :is(.playing, .waiting, .away) {
+  .tribeHeader > :is(.playing, .waiting, .away, .left) {
     flex-basis: 100%;
   }
 }

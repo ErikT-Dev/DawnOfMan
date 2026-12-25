@@ -21,6 +21,7 @@ export function siteViewOf(username: string, room: RoomOfNames | null): SiteView
     icon: ICON,
     isRegistered: false,
     email: null,
+    savedGames: [],
     room:
       room === null
         ? null
@@ -31,6 +32,7 @@ export function siteViewOf(username: string, room: RoomOfNames | null): SiteView
             state: "waiting",
             startQuestionEndsAt: null,
             rematchQuestionEndsAt: null,
+            closeVote: null,
             serverTime: 0,
             matchPlayers: isInMatch(rest)
               ? players.map((name) => ({ username: name, icon: ICON }))

@@ -51,6 +51,23 @@ function withCounts(
   };
 }
 
+function clocksFromGiven({
+  pending,
+  clockMs = 0,
+}: GivenMatch): Pick<GameState, "waitingChoice" | "turnClock" | "choiceClockStartedAt"> {
+  return pending === undefined
+    ? {
+        waitingChoice: null,
+        turnClock: { usedMs: clockMs, runningSince: GIVEN_TURN_STARTED_AT },
+        choiceClockStartedAt: null,
+      }
+    : {
+        waitingChoice: pending,
+        turnClock: { usedMs: clockMs, runningSince: null },
+        choiceClockStartedAt: GIVEN_TURN_STARTED_AT,
+      };
+}
+
 export function createStateFromGiven(given: GivenMatch): GameState {
   const start = createMatchSetup(
     given.players ?? 2,
@@ -59,14 +76,17 @@ export function createStateFromGiven(given: GivenMatch): GameState {
   ).state;
   const givenTribes = given.tribes ?? {};
   const isMapGiven = given.hexes !== undefined;
-  checkSeatsInMatch(start, [given.turn ?? 1, ...Object.keys(givenTribes).map(Number)]);
+  checkSeatsInMatch(start, [
+    given.turn ?? 1,
+    given.pending?.by ?? 1,
+    ...Object.keys(givenTribes).map(Number),
+  ]);
   const heldTribes = start.tribes.map((tribe) =>
     tribeFromGiven(tribe, givenTribes[tribe.seat] ?? {}, isMapGiven),
   );
   const hexes = given.hexes?.map(mapHexFrom) ?? start.hexes;
   const round = given.round ?? 1;
   const turn = given.turn ?? 1;
-  const clockMs = given.clockMs ?? 0;
   const tribes = heldTribes.map((tribe) =>
     withCounts(tribe, givenTribes[tribe.seat] ?? {}, heldTribes, hexes),
   );
@@ -76,14 +96,15 @@ export function createStateFromGiven(given: GivenMatch): GameState {
     hexes,
     tribes,
     ...cardsFromGiven(start, given, tribes),
-    waitingChoice: null,
     queuedChoices: [],
     attackAwaitingEscape: null,
     endOfTurnStepsLeft: null,
     winners: null,
-    turnClock: { usedMs: clockMs, runningSince: GIVEN_TURN_STARTED_AT },
+    ...clocksFromGiven(given),
     timedOutSeats: [],
-    choiceClockStartedAt: null,
+    choiceClockUsedMs: 0,
+    turnFreeAgainMs: 0,
+    closedAt: null,
     randomChoiceSeed: start.randomChoiceSeed,
     clockScale: start.clockScale,
   };

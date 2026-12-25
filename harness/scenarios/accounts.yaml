@@ -47,12 +47,15 @@
   covers: [AC1.3]
   given:
     accounts:
-      - { name: Ann, saved_games: [GHIJKL] }
+      - { name: Ann, saved_games: [GHJKMN] }
+      - { name: Bob, saved_games: [GHJKMN] }
+    rooms:
+      - { code: GHJKMN, players: [Ann, Bob], state: saved }
   when:
     - { action: sign_up, as: Ann, email: ann@example.com, password: hunter-gatherer }
   then:
     accounts:
-      - { name: Ann, registered: true, saved_games: [GHIJKL] }
+      - { name: Ann, registered: true, saved_games: [GHJKMN] }
 
 - name: A username changed at signup does not count as a change
   covers: [AC1.3, AC2.4]
@@ -752,7 +755,7 @@
       - { name: Bob }
       - { name: Cid }
     rooms:
-      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running }
+      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running, match: { players: 3 } }
   when:
     - { action: log_out, as: Ann }
     - { action: log_in, as: Ann, username: Ann, password: anything-at-all }
@@ -873,7 +876,7 @@
       - { name: Bob }
       - { name: Cid }
     rooms:
-      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running }
+      - { code: ABCDEF, size: 3, players: [Ann, Bob, Cid], state: running, match: { players: 3 } }
   when:
     - { action: delete_account, as: Ann, password: hunter-gatherer }
   then:

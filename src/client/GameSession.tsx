@@ -3,9 +3,11 @@ import type { RoomView } from "../shared/RoomView";
 import { connectionNoticeText } from "./connectionNoticeText";
 import { GameBoard } from "./GameBoard";
 import styles from "./GameScreen.module.css";
+import type { GameRoomSteps } from "./GameRoomSteps";
 import type { GameScreenParts } from "./GameScreenParts";
 import type { GameStore } from "./GameStore";
 import { GameChat } from "./GameChat";
+import { hasLeftMatch } from "./hasLeftMatch";
 import { ReloadRequest } from "./ReloadRequest";
 import { useGameStoreState } from "./useGameStoreState";
 
@@ -13,20 +15,19 @@ type Props = {
   readonly store: GameStore;
   readonly isGuest: boolean;
   readonly room: RoomView;
-  readonly isLeaving: boolean;
+  readonly steps: GameRoomSteps;
   readonly parts: GameScreenParts;
-  readonly onLeave: () => void;
   readonly onReload: () => void;
 };
 
 export function GameSession({ store, room, onReload, ...game }: Props): ReactElement {
   const state = useGameStoreState(store);
-  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [wasChatOpened, setWasChatOpened] = useState<boolean | null>(null);
   const openChat = useCallback(() => {
-    setIsChatOpen(true);
+    setWasChatOpened(true);
   }, []);
   const closeChat = useCallback(() => {
-    setIsChatOpen(false);
+    setWasChatOpened(false);
   }, []);
   if (state.connection === "outdated") {
     return <ReloadRequest onReload={onReload} />;
@@ -34,6 +35,7 @@ export function GameSession({ store, room, onReload, ...game }: Props): ReactEle
   if (state.view === null) {
     return <p className={styles["notice"]}>{connectionNoticeText(state.connection)}</p>;
   }
+  const isChatOpen = wasChatOpened ?? hasLeftMatch(state.view);
   return (
     <GameBoard
       key={state.matchNumber}

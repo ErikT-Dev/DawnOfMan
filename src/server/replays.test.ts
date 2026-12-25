@@ -1,10 +1,13 @@
-import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
+import { runDurableObjectAlarm } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { alarmOf } from "./testing/alarmOf";
+import { endOfMatchIn } from "./testing/endOfMatchIn";
 import { matchEndedOnWaking } from "./testing/matchEndedOnWaking";
+import { moveMatchEndBack } from "./testing/moveMatchEndBack";
 import { roomOfReply } from "./testing/roomOfReply";
 import { sendAs } from "./testing/sendAs";
+import { tablesIn } from "./testing/tablesIn";
 import { waitingRoom } from "./testing/waitingRoom";
 
 const THIRTY_DAYS_MS = 30 * 86_400_000;
@@ -26,48 +29,22 @@ async function closedRoom(
   return { id, code };
 }
 
-async function endOf(id: string): Promise<number> {
-  return Number(
-    await env.DB.prepare("SELECT ended_at FROM replays WHERE room_id = ?")
-      .bind(id)
-      .first("ended_at"),
-  );
-}
-
-async function moveEndBack(id: string, byMs: number): Promise<void> {
-  await env.DB.prepare("UPDATE replays SET ended_at = ended_at - ?1 WHERE room_id = ?2")
-    .bind(byMs, id)
-    .run();
-  await runInDurableObject(env.ROOMS.getByName(id), (instance, { storage }) => {
-    storage.sql.exec("UPDATE match_replays SET ended_at = ended_at - ?", byMs);
-  });
-}
-
-async function tablesIn(id: string): Promise<ReadonlyArray<unknown>> {
-  return runInDurableObject(env.ROOMS.getByName(id), (instance, { storage }) =>
-    storage.sql
-      .exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT GLOB '_cf_*'")
-      .toArray()
-      .map(({ name }) => name),
-  );
-}
-
 describe("the replay record of an ended match", () => {
   it("is all that is left of a deleted room, until 30 days after the match ended", async () => {
     const { id, code } = await closedRoom("Kept1", "Kept2");
 
     expect(await tablesIn(id)).toEqual(["match_replays"]);
-    expect(await alarmOf(id)).toBe((await endOf(id)) + THIRTY_DAYS_MS);
+    expect(await alarmOf(id)).toBe((await endOfMatchIn(id)) + THIRTY_DAYS_MS);
     expect(await (await requestReplay(code)).json()).toMatchObject({
       actionLog: [{ actionId: "last", action: { type: "end_turn", by: 2 } }],
     });
     expect((await requestReplay(code, "not-the-secret")).status).toBe(NOT_FOUND);
 
-    await moveEndBack(id, THIRTY_DAYS_MS);
+    await moveMatchEndBack(id, THIRTY_DAYS_MS);
     await runDurableObjectAlarm(env.ROOMS.getByName(id));
 
     expect((await requestReplay(code)).status).toBe(NOT_FOUND);
-    expect(await endOf(id)).toBe(0);
+    expect(await endOfMatchIn(id)).toBe(0);
     expect(await tablesIn(id)).toEqual([]);
     expect(await alarmOf(id)).toBeNull();
   });
@@ -75,7 +52,7 @@ describe("the replay record of an ended match", () => {
   it("is found by its code when a newer room waits with the same code", async () => {
     const older = await closedRoom("First1", "First2");
     const newer = await closedRoom("Newer1", "Newer2");
-    await moveEndBack(older.id, 1000);
+    await moveMatchEndBack(older.id, 1000);
     await env.DB.prepare("UPDATE replays SET code = ?1 WHERE room_id = ?2")
       .bind(older.code, newer.id)
       .run();

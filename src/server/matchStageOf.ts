@@ -5,5 +5,9 @@ export function matchStageOf(memory: RoomMemory | null): MatchStage {
   if (memory === null) {
     return "none";
   }
-  return memory.room.state.winners === null ? "running" : "over";
+  const { winners, closedAt } = memory.room.state;
+  if (winners !== null) {
+    return "over";
+  }
+  return closedAt === null ? "running" : "closed";
 }

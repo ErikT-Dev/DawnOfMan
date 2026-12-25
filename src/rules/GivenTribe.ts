@@ -20,6 +20,7 @@ export type GivenTribe = Partial<
     | "freeMovesUsed"
     | "complete"
     | "traditions"
+    | "departure"
   >
 > & {
   readonly complete?: ReadonlyArray<number>;

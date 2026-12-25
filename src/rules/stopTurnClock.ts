@@ -8,11 +8,16 @@ export function stopTurnClock(state: GameState, at: number): GameState {
   if (runningSince === null) {
     return state;
   }
-  const elapsedMs = usedMs + at - runningSince;
+  const ranMs = at - runningSince;
+  const elapsedMs = usedMs + Math.max(0, ranMs - state.turnFreeAgainMs);
   const freeMs = scaledMs(state, turnFreeTimeMsOf(state.round));
   const bankUsedMs = Math.max(0, elapsedMs - freeMs) - Math.max(0, usedMs - freeMs);
   return updateTribe(
-    { ...state, turnClock: { usedMs: elapsedMs, runningSince: null } },
+    {
+      ...state,
+      turnClock: { usedMs: elapsedMs, runningSince: null },
+      turnFreeAgainMs: Math.max(0, state.turnFreeAgainMs - ranMs),
+    },
     state.turn,
     (tribe) => ({ ...tribe, timeBankMs: Math.max(0, tribe.timeBankMs - bankUsedMs) }),
   );

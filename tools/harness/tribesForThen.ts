@@ -58,7 +58,7 @@ function tribeValuesForThen(tribe: TribeView): Readonly<Record<string, unknown>>
     home_terrain: tribe.homeTerrain,
     spirit_guidance: tribe.spiritGuidance,
     time_bank: tribe.timeBankMs / MS_PER_SECOND,
-    left: false,
+    left: tribe.hasLeft,
   };
 }
 

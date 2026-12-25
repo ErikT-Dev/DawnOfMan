@@ -1,4 +1,5 @@
 import type { EventCard } from "../shared/EventCard";
+import type { LoseUnitChoice } from "../shared/LoseUnitChoice";
 import type { Seat } from "../shared/Seat";
 import type { GivenHex } from "./GivenHex";
 import type { GivenTribe } from "./GivenTribe";
@@ -19,4 +20,5 @@ export type GivenMatch = {
   readonly events?: ReadonlyArray<EventCard>;
   readonly eventDeck?: ReadonlyArray<EventCard>;
   readonly clockMs?: number;
+  readonly pending?: LoseUnitChoice;
 };

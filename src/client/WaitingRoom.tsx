@@ -1,6 +1,8 @@
 import type { ReactElement, ReactNode } from "react";
 import type { RoomSize } from "../shared/RoomSize";
 import type { RoomView } from "../shared/RoomView";
+import type { SavedGameView } from "../shared/SavedGameView";
+import { isSavedGameRoom } from "./isSavedGameRoom";
 import { RoomSizeControl } from "./RoomSizeControl";
 import site from "./site.module.css";
 import { StartQuestion } from "./StartQuestion";
@@ -9,6 +11,7 @@ import { WaitingRoomPlayers } from "./WaitingRoomPlayers";
 
 type Props = {
   readonly room: RoomView;
+  readonly savedGame: SavedGameView | null;
   readonly clockOffsetMs: number;
   readonly accountLinks: ReactNode;
   readonly isSending: boolean;
@@ -19,8 +22,17 @@ type Props = {
   readonly chat: ReactNode;
 };
 
+function accessText(room: RoomView): string {
+  if (isSavedGameRoom(room)) {
+    return "The room of a saved game. The players still in the match join it from their saved games or with this code.";
+  }
+  return room.isPublic
+    ? "A public room. Players join it from the lobby or with this code."
+    : "A private room. Give this code to the other players so they can join.";
+}
+
 export function WaitingRoom(props: Props): ReactElement {
-  const { room, accountLinks, isSending, onLeave, onChangeSize, chat } = props;
+  const { room, savedGame, accountLinks, isSending, onLeave, onChangeSize, chat } = props;
   const isOwner = room.players.some((player) => player.isYou && player.isOwner);
   return (
     <div className={styles["waitingRoom"]}>
@@ -44,11 +56,7 @@ export function WaitingRoom(props: Props): ReactElement {
               <dt className={site["label"]}>Room code</dt>
               <dd className={styles["codeValue"]}>{room.code}</dd>
             </dl>
-            <p className={site["muted"]}>
-              {room.isPublic
-                ? "A public room. Players join it from the lobby or with this code."
-                : "A private room. Give this code to the other players so they can join."}
-            </p>
+            <p className={site["muted"]}>{accessText(room)}</p>
           </div>
           {isOwner ? (
             <RoomSizeControl
@@ -58,7 +66,7 @@ export function WaitingRoom(props: Props): ReactElement {
             />
           ) : null}
         </div>
-        <WaitingRoomPlayers room={room} />
+        <WaitingRoomPlayers room={room} savedGame={savedGame} />
         <StartQuestion {...props} />
       </section>
       <div className={styles["chat"]}>{chat}</div>

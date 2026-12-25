@@ -40,6 +40,9 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   no_question_open: "There is no question to answer.",
   rematch_not_possible:
     "A rematch needs an ended match, at least 2 players in the room and no rematch already asked.",
+  vote_open: "A vote to close the match is already open.",
+  vote_limit: "You have already called a vote in this round. You can call one again next round.",
+  not_a_player: "You are not a player in that match.",
   not_saved: "The server could not save that. Try again.",
   not_in_room: "You are not in that room.",
   message_empty: "Write a message first.",

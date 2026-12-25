@@ -173,6 +173,24 @@ describe("SiteStore", () => {
     expect(store.getState().playersOnline).toEqual(players);
   });
 
+  it("shows the saved games it hears of beside the rest of the player's view", async () => {
+    const site = new FakeSite(ANN_TOKEN, () => FakeSite.view(siteViewOf("Ann", null)));
+    const store = storeOn(site);
+    await store.refresh();
+    const view = siteViewOf("Ann", null);
+    const savedGames = [
+      {
+        code: "ABCDEF",
+        round: 7,
+        victoryPoints: 12,
+        closedAt: 1_000,
+        players: [{ username: "Bob", icon: view.icon, hasLeft: false, isWaiting: true }],
+      },
+    ];
+    site.sendSavedGames(savedGames);
+    expect(store.getState().view).toEqual({ ...view, savedGames });
+  });
+
   it("follows the players online as the new player when a visitor becomes a guest", async () => {
     const site = new FakeSite(null, () => FakeSite.visitor("Swift River Hunter"));
     const store = storeOn(site);

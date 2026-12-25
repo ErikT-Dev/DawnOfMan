@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createStateFromGiven } from "../../src/rules/createStateFromGiven.ts";
+import { NO_ACTION_TALLY } from "./NO_ACTION_TALLY.ts";
 import { describeFailure } from "./describeFailure.ts";
 import { fastestSlowestAction } from "./fastestSlowestAction.ts";
 import { simulateMatch } from "./simulateMatch.ts";
@@ -15,10 +16,15 @@ const OPTIONS = {
   maxRounds: Number.POSITIVE_INFINITY,
   acceptedActions: Number.POSITIVE_INFINITY,
   hostileShare: 0.3,
+  leavingShare: 0,
+  leavingWhileClosedShare: 0,
+  closeVoteShare: 0,
   longestThinkMs: 5000,
   shouldCheckInvariants: true,
 } as const;
 
+const SEED_OF_A_CLOSED_LEAVING = 3;
+const SEED_OF_A_QUICK_CLOSING = 10;
 const TWO_MATCHES_TIMEOUT_MS = 30_000;
 
 describe("simulateMatch", () => {
@@ -33,6 +39,37 @@ describe("simulateMatch", () => {
     const match = simulateMatch(OPTIONS);
     expect(match.failures).toEqual([]);
     expect([match.steps, match.accepted > 0, match.rejected > 0]).toEqual([60, true, true]);
+  });
+
+  it("lets players leave until one of them wins, with every invariant holding", () => {
+    const match = simulateMatch({ ...OPTIONS, leavingShare: 0.1 });
+    expect(match.failures).toEqual([]);
+    expect([match.hasEnded, match.tally.playersLeft]).toEqual([true, 2]);
+  });
+
+  it("closes and continues a match, which a player also leaves while it is closed", () => {
+    const match = simulateMatch({
+      ...OPTIONS,
+      seed: SEED_OF_A_CLOSED_LEAVING,
+      players: 4,
+      closeVoteShare: 0.3,
+      leavingWhileClosedShare: 0.3,
+    });
+    const { closeVotesRunOut, matchesClosed, matchesContinued, playersLeftWhileClosed } =
+      match.tally;
+    expect(match.failures).toEqual([]);
+    expect(
+      [closeVotesRunOut, matchesClosed - 1, matchesContinued, playersLeftWhileClosed].every(
+        (count) => count > 0,
+      ),
+    ).toBe(true);
+  });
+
+  it("moves the alarm for a close vote, a closing, the start question and the clock that goes on", () => {
+    const quiet = { ...OPTIONS, hostileShare: 0, maxSteps: 1, closeVoteShare: 1 };
+    expect(simulateMatch(quiet).timeTally.alarmWrites).toBe(2);
+    const closed = simulateMatch({ ...quiet, seed: SEED_OF_A_QUICK_CLOSING, maxSteps: 4 });
+    expect([closed.tally.matchesContinued, closed.timeTally.alarmWrites]).toEqual([1, 5]);
   });
 
   it("stops once the match has the accepted actions it asked for", () => {
@@ -126,10 +163,9 @@ describe("the simulator's count of attacks, escapes and trades", () => {
     },
   });
   const attack = { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" } as const;
-  const none = { attacks: 0, escapes: 0, trades: 0, settlementsBuilt: 0, traditionsAdopted: 0 };
 
   it("counts an attack whose attacked unit escapes, and a trade", () => {
-    const escaped = tallyAcceptedAction(none, attack, { before, after: before });
+    const escaped = tallyAcceptedAction(NO_ACTION_TALLY, attack, { before, after: before });
     const traded = tallyAcceptedAction(
       escaped,
       { type: "trade", by: 1, receivedAt: 0, with: 2, gain: "Food" },
@@ -138,7 +174,7 @@ describe("the simulator's count of attacks, escapes and trades", () => {
         after: before,
       },
     );
-    expect(traded).toEqual({ ...none, attacks: 1, escapes: 1, trades: 1 });
+    expect(traded).toEqual({ ...NO_ACTION_TALLY, attacks: 1, escapes: 1, trades: 1 });
   });
 
   it("counts an attack whose attacked unit is lost without an escape", () => {
@@ -148,12 +184,15 @@ describe("the simulator's count of attacks, escapes and trades", () => {
         tribe.seat === 2 ? { ...tribe, units: tribe.units.slice(1) } : tribe,
       ),
     };
-    expect(tallyAcceptedAction(none, attack, { before, after })).toEqual({ ...none, attacks: 1 });
+    expect(tallyAcceptedAction(NO_ACTION_TALLY, attack, { before, after })).toEqual({
+      ...NO_ACTION_TALLY,
+      attacks: 1,
+    });
   });
 
   it("counts a settlement built and a tradition adopted", () => {
     const built = tallyAcceptedAction(
-      none,
+      NO_ACTION_TALLY,
       { type: "build", by: 1, receivedAt: 0, at: "0,0", helper: "1,0" },
       { before, after: before },
     );
@@ -162,7 +201,7 @@ describe("the simulator's count of attacks, escapes and trades", () => {
       { type: "adopt_tradition", by: 1, receivedAt: 0, tradition: "Better storage" },
       { before, after: before },
     );
-    expect(adopted).toEqual({ ...none, settlementsBuilt: 1, traditionsAdopted: 1 });
+    expect(adopted).toEqual({ ...NO_ACTION_TALLY, settlementsBuilt: 1, traditionsAdopted: 1 });
   });
 
   it("names each of attacks, escapes and trades that the matches with every part unlocked lack", () => {
@@ -172,7 +211,17 @@ describe("the simulator's count of attacks, escapes and trades", () => {
       ...played,
       match: {
         ...played.match,
-        tally: { ...none, trades: 2, settlementsBuilt: 1, traditionsAdopted: 1 },
+        tally: {
+          ...NO_ACTION_TALLY,
+          trades: 2,
+          settlementsBuilt: 1,
+          traditionsAdopted: 1,
+          playersLeft: 1,
+          closeVotesRunOut: 1,
+          matchesClosed: 1,
+          matchesContinued: 1,
+          playersLeftWhileClosed: 1,
+        },
       },
     };
     expect(tallyShortfalls([dealt, traded])).toEqual([
@@ -181,15 +230,20 @@ describe("the simulator's count of attacks, escapes and trades", () => {
     ]);
   });
 
-  it("names a settlement built and a tradition adopted that no simulated match made", () => {
+  it("names a settlement, a tradition, a leaving and a closing that no simulated match had", () => {
     const played = { options: OPTIONS, match: simulateMatch({ ...OPTIONS, maxSteps: 0 }) };
     const fought = {
       ...played,
-      match: { ...played.match, tally: { ...none, attacks: 1, escapes: 1, trades: 1 } },
+      match: { ...played.match, tally: { ...NO_ACTION_TALLY, attacks: 1, escapes: 1, trades: 1 } },
     };
     expect(tallyShortfalls([fought])).toEqual([
       "the simulated matches built no settlement",
       "the simulated matches adopted no tradition",
+      "no player left a simulated match",
+      "no close vote of the simulated matches ran out of time",
+      "no simulated match was closed",
+      "no closed simulated match was continued",
+      "no player left a closed simulated match",
     ]);
   });
 });

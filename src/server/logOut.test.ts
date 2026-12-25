@@ -104,7 +104,7 @@ describe("logging out as a guest", () => {
     expect(room).toBeNull();
   });
 
-  it("closes the connection to a running match and keeps the seat", async () => {
+  it("closes the connection to a running match and leaves it", async () => {
     const [code, token] = await startedMatch("Seated1", "Seated2");
     const connection = await openRoomSocket(code, token);
 
@@ -113,10 +113,11 @@ describe("logging out as a guest", () => {
     await vi.waitFor(() => {
       expect(connection.closeCodes).toEqual([4001]);
     });
-    const players = await env.DB.prepare("SELECT players FROM rooms WHERE code = ?")
+    const room = await env.DB.prepare("SELECT players, state FROM rooms WHERE code = ?")
       .bind(code)
-      .first("players");
-    expect(players).toContain("Seated1");
+      .first();
+    expect(room?.["players"]).not.toContain("Seated1");
+    expect(room?.["state"]).toBe("ended");
   });
 });
 
@@ -212,7 +213,7 @@ describe("logging out without a login of one's own", () => {
 });
 
 describe("the connection to a running match", () => {
-  it("closes when the account is deleted, and the match goes on", async () => {
+  it("closes when the account is deleted, and the last other player wins", async () => {
     const [code, token] = await startedMatch("Ender", "Stayer");
     await register("Ender");
     const password = await givePassword("Ender");
@@ -224,7 +225,7 @@ describe("the connection to a running match", () => {
       expect(connection.closeCodes).toEqual([4001]);
     });
     const room = await env.DB.prepare("SELECT state FROM rooms WHERE code = ?").bind(code).first();
-    expect(room).toEqual({ state: "running" });
+    expect(room).toEqual({ state: "ended" });
   });
 
   it("closes when a reset link sets a new password", async () => {

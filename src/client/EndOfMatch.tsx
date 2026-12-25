@@ -1,21 +1,21 @@
 import { useId, type ReactElement, type ReactNode } from "react";
 import type { PlayerIcon } from "../shared/PlayerIcon";
-import type { Seat } from "../shared/Seat";
+import type { PlayerView } from "../shared/PlayerView";
 import styles from "./EndOfMatch.module.css";
 import { GameIcon } from "./icons/GameIcon";
 import { PlayerIconImage } from "./PlayerIconImage";
 import { winnersText } from "./winnersText";
 
 type Props = {
-  readonly winners: ReadonlyArray<Seat>;
+  readonly view: PlayerView;
+  readonly winners: NonNullable<PlayerView["winners"]>;
   readonly players: ReadonlyArray<string>;
   readonly playerIcons: ReadonlyArray<PlayerIcon>;
-  readonly ownSeat: Seat;
   readonly children: ReactNode;
 };
 
 export function EndOfMatch(props: Props): ReactElement {
-  const { winners, players, playerIcons, ownSeat, children } = props;
+  const { view, winners, players, playerIcons, children } = props;
   const headingId = useId();
   return (
     <section className={styles["end"]} aria-labelledby={headingId}>
@@ -30,7 +30,7 @@ export function EndOfMatch(props: Props): ReactElement {
             <PlayerIconImage key={seat} icon={icon} size="medium" />
           );
         })}
-        <p className={styles["winnersText"]}>{winnersText(winners, players, ownSeat)}</p>
+        <p className={styles["winnersText"]}>{winnersText({ ...view, winners }, players)}</p>
       </div>
       {children}
     </section>

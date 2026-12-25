@@ -1,6 +1,7 @@
 import { abilityViewsOf } from "./abilityViewsOf";
 import { endPointsOf } from "./endPointsOf";
 import { foodLimitOf } from "./foodLimitOf";
+import { hasTribeLeft } from "./hasTribeLeft";
 import { healthLimitOf } from "./healthLimitOf";
 import { resourceLimitOf } from "./resourceLimitOf";
 import type { HeldCard } from "../shared/HeldCard";
@@ -73,5 +74,6 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     masterTargets: masterTargetsOf(tribe),
     timeBankMs: tribe.timeBankMs,
     isAway: false,
+    hasLeft: hasTribeLeft(tribe),
   };
 }

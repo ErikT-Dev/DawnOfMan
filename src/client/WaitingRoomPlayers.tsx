@@ -1,12 +1,15 @@
 import type { ReactElement } from "react";
 import type { RoomPlayerView } from "../shared/RoomPlayerView";
 import type { RoomView } from "../shared/RoomView";
+import type { SavedGamePlayerView } from "../shared/SavedGamePlayerView";
+import type { SavedGameView } from "../shared/SavedGameView";
 import { PlayerIconImage } from "./PlayerIconImage";
 import site from "./site.module.css";
 import styles from "./WaitingRoom.module.css";
 
 type Props = {
   readonly room: RoomView;
+  readonly savedGame: SavedGameView | null;
 };
 
 function answerMark(room: RoomView, { hasAccepted }: RoomPlayerView): ReactElement | null {
@@ -18,7 +21,24 @@ function answerMark(room: RoomView, { hasAccepted }: RoomPlayerView): ReactEleme
   );
 }
 
-export function WaitingRoomPlayers({ room }: Props): ReactElement {
+function missingPlayers(savedGame: SavedGameView | null): ReadonlyArray<SavedGamePlayerView> {
+  return (savedGame?.players ?? []).filter(({ hasLeft, isWaiting }) => !hasLeft && !isWaiting);
+}
+
+function freePlace(missing: SavedGamePlayerView | undefined): ReactElement {
+  return missing === undefined ? (
+    <>Free place</>
+  ) : (
+    <>
+      <PlayerIconImage icon={missing.icon} size="medium" />
+      <span className={styles["missingName"]}>{missing.username}</span>
+      <span className={styles["unanswered"]}>Not here yet</span>
+    </>
+  );
+}
+
+export function WaitingRoomPlayers({ room, savedGame }: Props): ReactElement {
+  const missing = missingPlayers(savedGame);
   const freePlaces = Array.from({ length: room.size - room.players.length });
   return (
     <section className={styles["playersSection"]} aria-labelledby="players-heading">
@@ -38,7 +58,7 @@ export function WaitingRoomPlayers({ room }: Props): ReactElement {
         ))}
         {freePlaces.map((unused, place) => (
           <li key={room.players.length + place} className={styles["freePlace"]}>
-            Free place
+            {freePlace(missing[place])}
           </li>
         ))}
       </ul>

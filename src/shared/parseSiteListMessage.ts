@@ -5,6 +5,7 @@ import { PLAYER_ICON_SCHEMA } from "./PLAYER_ICON_SCHEMA";
 import { PLAYER_STATUSES } from "./PLAYER_STATUSES";
 import type { Result } from "./Result";
 import { ROOM_SIZES } from "./ROOM_SIZES";
+import { SAVED_GAMES_SCHEMA } from "./SAVED_GAMES_SCHEMA";
 import type { SiteListMessage } from "./SiteListMessage";
 
 const SITE_LIST_MESSAGE_SCHEMA: v.GenericSchema<unknown, SiteListMessage> = v.variant("type", [
@@ -30,11 +31,16 @@ const SITE_LIST_MESSAGE_SCHEMA: v.GenericSchema<unknown, SiteListMessage> = v.va
       }),
     ),
   }),
+  v.object({
+    type: v.literal("saved_games"),
+    protocolVersion: v.number(),
+    games: SAVED_GAMES_SCHEMA,
+  }),
 ]);
 
 export function parseSiteListMessage(raw: string): Result<SiteListMessage, MessageRejection> {
   return parseTypedMessage(raw, {
-    types: ["players_online", "public_rooms"],
+    types: ["players_online", "public_rooms", "saved_games"],
     schema: SITE_LIST_MESSAGE_SCHEMA,
   });
 }

@@ -14,7 +14,7 @@ function choiceClockViewOf(state: GameState): ClockView | null {
   if (!hasOwnClock(choice) || startedAt === null || deadline === null) {
     return null;
   }
-  return { kind: "choice", seat: choice.by, deadline, freeTimeEndsAt: startedAt + scaledMs(state, CHOICE_FREE_TIME_MS) };
+  return { kind: "choice", seat: choice.by, deadline, freeTimeEndsAt: startedAt + Math.max(0, scaledMs(state, CHOICE_FREE_TIME_MS) - state.choiceClockUsedMs) };
 }
 
 function turnClockViewOf(state: GameState): ClockView | null {
@@ -27,7 +27,10 @@ function turnClockViewOf(state: GameState): ClockView | null {
     kind: "turn",
     seat: state.turn,
     deadline,
-    freeTimeEndsAt: runningSince + Math.max(0, scaledMs(state, turnFreeTimeMsOf(state.round)) - usedMs),
+    freeTimeEndsAt:
+      runningSince +
+      state.turnFreeAgainMs +
+      Math.max(0, scaledMs(state, turnFreeTimeMsOf(state.round)) - usedMs),
   };
 }
 

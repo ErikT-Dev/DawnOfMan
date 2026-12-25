@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { apply } from "../../src/rules/apply.ts";
 import { createMatch } from "../../src/rules/createMatch.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
 import type { Settlement } from "../../src/shared/Settlement.ts";
@@ -97,5 +98,18 @@ describe("the simulator's settlement and scoring invariant checks", () => {
       "game-ends-with-the-age-6-deck",
     ]);
     expect(scoringIdsOf(ended, emptied)).toEqual(["game-ends-with-the-age-6-deck"]);
+  });
+
+  it("expect the match to end when a player leaves the last one alone", () => {
+    const left = apply(STATE, { type: "leave_match", by: 2, seats: [2], receivedAt: 0 });
+    if (!left.ok) {
+      throw new Error(left.error);
+    }
+    const goingOn = { ...left.value, winners: null };
+    expect(scoringIdsOf(STATE, left.value)).toEqual([]);
+    expect(scoringIdsOf(STATE, goingOn)).toEqual(["game-ends-with-the-age-6-deck"]);
+    expect(findStateProblems({ ...goingOn, turn: 2 }).map(({ id }) => id)).toEqual([
+      "one-turn-at-a-time",
+    ]);
   });
 });

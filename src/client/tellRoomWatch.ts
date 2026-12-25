@@ -11,7 +11,11 @@ type FollowedRoom = {
 function tellStatus(watch: RoomWatch, status: ConnectionStatus, room: FollowedRoom): void {
   if (status === "logged_out") {
     void watch.endLogin(room.token);
-  } else if (status === "left_room" || status === "start_not_accepted") {
+  } else if (
+    status === "left_room" ||
+    status === "start_not_accepted" ||
+    status === "match_closed"
+  ) {
     void watch.leaveRoom(room.code, status);
   } else if (status === "opened_elsewhere" || status === "too_many_rejections") {
     watch.pauseRoom(room.code, status);

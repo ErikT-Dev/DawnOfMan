@@ -145,4 +145,5 @@
 
 - **RM10.1** With the site's secret, the people who run the site can create a test room whose
   other seats are played by bots. A match in a test room counts toward no limit and gets no match
-  record.
+  record. It can be closed, continued and left like any other; the bots accept every question and
+  do not keep it open (SV1.7). When no person is left in it, it ends and its room is closed.

@@ -9,6 +9,7 @@ const SITE_VIEW_SCHEMA = v.object({
   username: v.string(),
   isRegistered: v.boolean(),
   room: v.nullable(ROOM_VIEW_SCHEMA),
+  savedGames: v.array(v.object({ code: v.string() })),
 });
 
 export const SITE_REPLY_SCHEMA = v.variant("type", [

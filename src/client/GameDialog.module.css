@@ -64,7 +64,15 @@
   list-style: none;
 }
 
+.menuItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-tiny);
+}
+
 .menuLink {
+  box-sizing: border-box;
+  width: 100%;
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -73,11 +81,18 @@
   border-radius: var(--radius-control);
   background: var(--colour-button);
   color: var(--colour-text);
+  font-family: var(--font-body);
   font-size: var(--font-size-emphasis);
   text-decoration: none;
+  cursor: pointer;
 }
 
-.menuLink:hover {
+.menuLink:disabled {
+  color: var(--colour-text-muted);
+  cursor: default;
+}
+
+.menuLink:not(:disabled):hover {
   background: var(--colour-button-hover);
 }
 

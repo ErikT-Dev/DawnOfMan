@@ -1,18 +1,21 @@
 import { DurableObject } from "cloudflare:workers";
 import { LOGGED_OUT_CODE } from "../shared/LOGGED_OUT_CODE";
 import type { ChatRequest } from "../shared/ChatRequest";
+import type { ReasonCode } from "../shared/ReasonCode";
 import type { RematchMessage } from "../shared/RematchMessage";
 import type { SessionToken } from "../shared/SessionToken";
 import { acceptConnection } from "./acceptConnection";
 import type { AccountId } from "./AccountId";
 import { attachmentOf } from "./attachmentOf";
 import { closeAfterTooManyRejections } from "./closeAfterTooManyRejections";
+import type { CloseVoteIntent } from "./CloseVoteIntent";
 import { closeOutdatedRoom } from "./closeOutdatedRoom";
 import { connectedAccountsOf } from "./connectedAccountsOf";
 import { connectionAttachmentFrom } from "./connectionAttachmentFrom";
 import { exportedReplayOf } from "./exportedReplayOf";
 import { handleWaitingRoomMessage } from "./handleWaitingRoomMessage";
 import { isOpen } from "./isOpen";
+import { isSaveOutdated } from "./isSaveOutdated";
 import { LiveMatch } from "./LiveMatch";
 import type { MatchStage } from "./MatchStage";
 import { readSavedSchemaVersion } from "./readSavedSchemaVersion";
@@ -21,7 +24,6 @@ import type { RoomEvent } from "./RoomEvent";
 import { RoomRowFollower } from "./RoomRowFollower";
 import { roomRequestIn } from "./roomRequestIn";
 import type { RoomSeat } from "./RoomSeat";
-import { SAVE_SCHEMA_VERSION } from "./SAVE_SCHEMA_VERSION";
 import { sendMessage } from "./sendMessage";
 import { takeChatRequest } from "./takeChatRequest";
 
@@ -36,11 +38,10 @@ export class Room extends DurableObject<Env> {
     super(ctx, env);
     this.match = new LiveMatch(ctx, env);
     this.follower = new RoomRowFollower(ctx, env, this.match);
-    const savedVersion = readSavedSchemaVersion(ctx.storage.sql);
-    this.isClosed = savedVersion !== null && savedVersion !== SAVE_SCHEMA_VERSION;
+    this.isClosed = isSaveOutdated(ctx.storage.sql);
     if (this.isClosed) {
-      void ctx.blockConcurrencyWhile(async () => closeOutdatedRoom(ctx, env));
-    } else if (savedVersion !== null) {
+      void ctx.blockConcurrencyWhile(async () => this.followRow());
+    } else if (readSavedSchemaVersion(ctx.storage.sql) !== null) {
       this.match.loadSaved();
       void ctx.blockConcurrencyWhile(async () => this.setAlarmOnWaking());
     }
@@ -51,7 +52,46 @@ export class Room extends DurableObject<Env> {
   }
 
   async refresh(): Promise<void> {
+    this.match.catchUp(Date.now());
     await this.followRow();
+    await this.goOn(this.match.stage());
+  }
+
+  async deleteIfExpired(): Promise<void> {
+    await this.followRow({ isExpiryDue: true });
+  }
+
+  async takeCloseVote(account: AccountId, intent: CloseVoteIntent): Promise<ReasonCode | null> {
+    const now = Date.now();
+    const stageBefore = this.match.stage();
+    this.match.catchUp(now);
+    const refusal = this.match.takeCloseVote(account, intent, now);
+    await this.goOn(stageBefore);
+    if (refusal === null && this.match.stage() === "running") {
+      await this.followRow();
+    }
+    return refusal;
+  }
+
+  async leaveMatch(accounts: ReadonlyArray<AccountId>): Promise<ReasonCode | null> {
+    const isBetweenMatches = ["none", "over"].includes(this.match.stage());
+    if (isBetweenMatches) {
+      await this.followRow();
+    }
+    if (this.follower.deletedPlayers.mayStillPlay()) {
+      await this.followRow();
+    }
+    const now = Date.now();
+    this.match.catchUp(now);
+    if (this.match.stage() === "none" || this.follower.deletedPlayers.mayStillPlay()) {
+      return "not_saved";
+    }
+    if (this.match.stage() !== "over") {
+      this.match.leave(accounts, now);
+    }
+    await this.followRow();
+    await this.goOn(this.match.stage());
+    return null;
   }
 
   replay(): string | null {
@@ -80,18 +120,20 @@ export class Room extends DurableObject<Env> {
     if (request.headers.get("Upgrade") !== "websocket" || attachment === null) {
       return new Response("Expected a room connection", { status: 400 });
     }
-    this.match.makeEveryDueTimeOut(Date.now());
+    this.match.catchUp(Date.now());
     const { client, server } = acceptConnection(this.ctx, attachment);
     if (this.isClosed) {
       server.close(ROOM_CLOSED_CODE, "room_closed");
     }
-    if (this.match.stage() === "over") {
-      await this.followRow({ newcomer: server });
+    const isPlaying = this.match.stillIn().includes(attachment.account);
+    if (this.match.stage() !== "over" && isPlaying) {
       this.match.sendViewsOnConnect(server);
+      await this.followRow({ newcomer: server });
     } else {
-      this.match.sendViewsOnConnect(server);
       await this.followRow({ newcomer: server });
+      this.match.sendViewsOnConnect(server);
     }
+    await this.goOn(this.match.stage());
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -110,9 +152,12 @@ export class Room extends DurableObject<Env> {
     }
     const now = Date.now();
     if (this.connectedAccounts().length > 0) {
-      this.match.makeEveryDueTimeOut(now);
+      this.match.catchUp(now);
     } else {
-      this.match.makeSomeDueTimeOuts(now);
+      this.match.catchUpSome(now);
+    }
+    if (this.match.endOverdueCloseVote(now) || this.follower.hasLeaversToNote()) {
+      await this.followRow();
     }
     this.match.makeBotActions(now);
     await this.goOn("running", now + CATCH_UP_PAUSE_MS);
@@ -174,9 +219,10 @@ export class Room extends DurableObject<Env> {
   }
 
   private async followRow(event: RoomEvent = {}): Promise<void> {
-    if (!this.isClosed) {
-      await this.follower.follow(event);
+    if (isSaveOutdated(this.ctx.storage.sql) && !(await closeOutdatedRoom(this.ctx, this.env))) {
+      return;
     }
+    await this.follower.follow(event);
   }
 
   private async answerBeforeMatch(connection: WebSocket, raw: string): Promise<void> {
@@ -196,10 +242,11 @@ export class Room extends DurableObject<Env> {
   }
 
   private async noticeClosing(connection: WebSocket): Promise<void> {
-    if (this.match.stage() === "none") {
+    if (["none", "closed"].includes(this.match.stage())) {
       await this.followRow({ closing: connection });
     } else {
       this.match.noticeAwaySeats(connection);
+      await this.goOn(this.match.stage());
     }
   }
 
@@ -211,9 +258,10 @@ export class Room extends DurableObject<Env> {
       connection.close(LOGGED_OUT_CODE, "logged_out");
     }
     this.match.noticeAwaySeats(null);
-    if (this.match.stage() !== "running") {
-      await this.followRow();
+    if (this.match.stage() === "running") {
+      await this.match.moveAlarmToNextDeadline();
     }
+    await this.followRow();
   }
 
   private async setAlarmOnWaking(): Promise<void> {

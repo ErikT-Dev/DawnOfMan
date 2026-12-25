@@ -1,4 +1,6 @@
+import type { Rng } from "../../src/rules/Rng.ts";
 import type { AccountId } from "../../src/server/AccountId.ts";
+import type { CloseVotes } from "../../src/server/CloseVotes.ts";
 import type { RoomMemory } from "../../src/server/RoomMemory.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
@@ -17,6 +19,9 @@ export type SimulationRun = {
   readonly lastActionMessages: Map<Seat, string>;
   readonly stepLog: Array<string>;
   readonly actionMilliseconds: Array<number>;
+  readonly leavingRng: Rng;
+  readonly closingRng: Rng;
+  readonly closeVotes: CloseVotes;
   memory: RoomMemory;
   replay: SavedReplay;
   rejected: number;

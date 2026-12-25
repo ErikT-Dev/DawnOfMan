@@ -98,7 +98,7 @@ SELECT id, ?1 FROM accounts WHERE username = ?2`,
 }
 
 describe("a test room", () => {
-  it("starts at once with bots in the other seats and is no unfinished match", async () => {
+  it("starts at once with bots in the other seats and is noted for its person only", async () => {
     const { id, token } = await testRoomOf("Tester1", 4);
     const room = roomOfReply((await sendAs(token, "open_site")).reply);
 
@@ -112,7 +112,7 @@ FROM rooms WHERE id = ?`,
       )
         .bind(id)
         .first(),
-    ).toEqual({ is_test: 1, public: 0, accepted: "[]", unfinished: 0 });
+    ).toEqual({ is_test: 1, public: 0, accepted: "[]", unfinished: 1 });
   });
 
   it(

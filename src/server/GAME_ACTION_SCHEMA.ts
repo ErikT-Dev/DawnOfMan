@@ -69,4 +69,7 @@ export const GAME_ACTION_SCHEMA: v.GenericSchema<unknown, GameAction> = v.varian
   v.object({ ...ESCAPE_INTENT_ENTRIES, ...LOGGED_ENTRIES }),
   v.object({ type: v.literal("end_turn"), ...LOGGED_ENTRIES }),
   v.object({ type: v.literal("time_out"), ...LOGGED_ENTRIES }),
+  v.object({ type: v.literal("close_match"), ...LOGGED_ENTRIES }),
+  v.object({ type: v.literal("continue_match"), ...LOGGED_ENTRIES }),
+  v.object({ type: v.literal("leave_match"), seats: v.array(SEAT_SCHEMA), ...LOGGED_ENTRIES }),
 ]);

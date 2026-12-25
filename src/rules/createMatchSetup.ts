@@ -42,7 +42,7 @@ export function createMatchSetup(
     return startHexes === undefined ? [] : [startingTribe(seat, startHexes, clockScale)];
   });
   return {
-    state: { round: 1, turn: 1, hexes: island.hexes, tribes, ...dealCards(rng), waitingChoice: null, queuedChoices: [], attackAwaitingEscape: null, endOfTurnStepsLeft: null, winners: null, turnClock: { usedMs: 0, runningSince: startedAt }, timedOutSeats: [], choiceClockStartedAt: null, randomChoiceSeed: nextSeedOf(rng), clockScale },
+    state: { round: 1, turn: 1, hexes: island.hexes, tribes, ...dealCards(rng), waitingChoice: null, queuedChoices: [], attackAwaitingEscape: null, endOfTurnStepsLeft: null, winners: null, turnClock: { usedMs: 0, runningSince: startedAt }, timedOutSeats: [], choiceClockStartedAt: null, choiceClockUsedMs: 0, turnFreeAgainMs: 0, closedAt: null, randomChoiceSeed: nextSeedOf(rng), clockScale },
     turnOrder,
   };
 }

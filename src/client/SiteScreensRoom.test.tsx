@@ -5,6 +5,7 @@ import { LEFT_ROOM_CODE } from "../shared/LEFT_ROOM_CODE";
 import { OPENED_ELSEWHERE_CODE } from "../shared/OPENED_ELSEWHERE_CODE";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { RoomViewMessage } from "../shared/RoomViewMessage";
+import { MATCH_CLOSED_CODE } from "../shared/MATCH_CLOSED_CODE";
 import { START_NOT_ACCEPTED_CODE } from "../shared/START_NOT_ACCEPTED_CODE";
 import { TOO_MANY_REJECTIONS_CODE } from "../shared/TOO_MANY_REJECTIONS_CODE";
 import { replaceAddressHash } from "./replaceAddressHash";
@@ -163,6 +164,10 @@ describe("SiteScreens in a waiting room", () => {
     {
       code: START_NOT_ACCEPTED_CODE,
       text: "You did not accept the start in time, so you are no longer in room ABCDEF. You can join it again with its code after 2 minutes.",
+    },
+    {
+      code: MATCH_CLOSED_CODE,
+      text: "The match in room ABCDEF was closed, by a vote or because every player was away for 5 minutes. It is kept as a saved game.",
     },
   ])("shows the lobby and why when the room closes with $code", async ({ code, text }) => {
     const { site, rooms } = await openRoom(FULL);

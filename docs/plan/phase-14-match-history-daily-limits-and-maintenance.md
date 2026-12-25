@@ -34,6 +34,9 @@ and the people who run it can switch it into maintenance.
 - `harness/scenarios/maintenance.yaml`: every scenario (RM9, SV1.8).
 - `harness/scenarios/test-rooms.yaml`: that a test room counts toward no limit, moved here from 12
   (Q148.1).
+- `harness/scenarios/leaving.yaml` and `saved-games.yaml`: four scenarios that check a match record after leaving,
+  and two of the daily counts when continuing, moved here from 13 (Q149.1). The driver answers `records` and
+  `history` with nothing until this phase writes them.
 - `harness/scenarios/screens.yaml`: the match history and the maintenance message (UI3.1).
 
 **Measured from this phase:** budgets `d1-rows-written-per-match-end`, and `emails-per-day`

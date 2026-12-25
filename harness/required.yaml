@@ -379,11 +379,11 @@ scenarios:
       - "A player who leaves in their own turn ends it at once"
       - "A player who left gets no more turns"
       - "A choice still waiting for the player who leaves is made for them"
-      - "When only one player is left the match ends and that player wins"
-      - "The last player left in a saved game wins it"
+      - { name: "When only one player is left the match ends and that player wins", phase: "14" }
+      - { name: "The last player left in a saved game wins it", phase: "14" }
       - "A match nobody is left in ends without a winner or a match record"
-      - "Deleting an account leaves every match of the player"
-      - "A guest user who logs out leaves every match they are in"
+      - { name: "Deleting an account leaves every match of the player", phase: "14" }
+      - { name: "A guest user who logs out leaves every match they are in", phase: "14" }
       - "A registered user who logs out keeps their seat"
       - "A player who left a running match still gets the room chat and can go back to the lobby"
       - "A player who left and stays in the room sees the result when the match ends"
@@ -532,8 +532,8 @@ scenarios:
       - "The free time given again is not added to the time bank when the turn ends"
       - "A continued turn in round 1 gives 165 seconds of free time again"
       - "A continued choice gives 5 seconds of free time again"
-      - "Continuing is not a match start for the player's daily limit"
-      - "Continuing counts toward the site's matches of the day"
+      - { name: "Continuing is not a match start for the player's daily limit", phase: "14" }
+      - { name: "Continuing counts toward the site's matches of the day", phase: "14" }
   scoring:
     phase: "07"
     names:

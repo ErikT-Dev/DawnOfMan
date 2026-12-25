@@ -109,6 +109,7 @@
 .freePlace {
   display: flex;
   align-items: center;
+  gap: var(--space-small);
   min-height: 56px;
   padding: 0 var(--space-medium);
   border: 1px dashed var(--colour-border);
@@ -116,12 +117,20 @@
   color: var(--colour-text-muted);
 }
 
-.playerName {
+.playerName,
+.missingName {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
   line-height: 1.2;
+}
+
+.playerName {
   color: var(--colour-text);
+}
+
+.missingName {
+  font-size: var(--font-size-lead);
 }
 
 .accepted,

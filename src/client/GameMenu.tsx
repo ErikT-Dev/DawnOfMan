@@ -7,10 +7,11 @@ import { RULES_PAGE_PATH } from "./RULES_PAGE_PATH";
 type Props = {
   readonly isGuest: boolean;
   readonly onClose: () => void;
+  readonly matchItems: ReactNode;
   readonly children: ReactNode;
 };
 
-export function GameMenu({ isGuest, onClose, children }: Props): ReactElement {
+export function GameMenu({ isGuest, onClose, matchItems, children }: Props): ReactElement {
   return (
     <GameDialog title="Game menu" size="narrow" onClose={onClose}>
       <ul className={styles["menu"]} aria-label="Game menu">
@@ -35,6 +36,7 @@ export function GameMenu({ isGuest, onClose, children }: Props): ReactElement {
             Account settings
           </a>
         </li>
+        {matchItems}
       </ul>
       {children}
     </GameDialog>
