@@ -1,6 +1,6 @@
 # Phase 14: Match history, daily limits and maintenance
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -582,4 +582,51 @@ One fixer takes them all. R4 becomes a note in the phase 15 file; the fixer deci
 
 ## Report
 
-Written by the releaser.
+Written by the releaser (2026-12-25).
+
+**Built.** Every match that ends, by its end or by leaving, leaves a record with a history per player, open to anyone:
+the record on the end-of-match card and the histories by a click on a name. The site keeps to its daily limits per player
+and for the whole site, reset at 00:00 UTC, with a message for each, and pauses between mutes and between rematch
+questions. Maintenance: the switch and the count of running matches behind the site's secret, running matches and waiting
+rooms closed, the maintenance message in place of every page, and the page `/maintenance/` for the people who run the
+site. One migration, `0011`. No new dependency.
+
+Added during the phase, from the comparison with the approved design (4.4): the selected hex panel shows a picture of the
+hex with its 3D tile and pieces (**4.5**), and the Traditions and Discoveries windows are laid out as designed, with card
+texts without the rules' brackets (**4.6**).
+
+**To try.** On the live site:
+- Finish or leave a match and open it in each player's history; open another player's history without logging in.
+- Open `/maintenance/`. It asks for the site's secret, the value of `SITE_SECRET`, which only the owner has; if it is lost,
+  `npx wrangler secret put SITE_SECRET` sets a new one. Switch maintenance on while a match runs, see the message in the
+  other browsers, switch it off, press "Try again" and continue the match from the saved games.
+- On the game screen, select hexes to see their picture, and open the Traditions and Discoveries windows.
+- The daily limits are too high to reach by hand; the harness scenarios and the server tests check them.
+
+**Differences from the phase file.**
+- Items 4.5 and 4.6 were added.
+- A chat message carries its sender's account id, so a player who left the room can still be opened.
+- A human check that is open when maintenance starts is given up.
+- The server and the harness got work the phase file does not name, to keep the check reliable and under 5 minutes
+  (Q150.21, Q150.23).
+- Known gaps: all listed above under Known gaps.
+- Going back to the previous version needs a database command before the new version goes live again ("Going back").
+
+**Decisions.** Q150.1 to Q150.34, listed under For the owner's approval with the protected files they change. Hard to
+undo: the migration (Q150.1) and what a match record keeps for good (Q150.2).
+
+**Checks.** `npm run check` (green, 3.9 minutes) and `npm run harness:phase-end` (green) passed locally on the final code
+(2026-12-25). The finisher's branch check (run 51832540162, on 9dcf278) was green, its 2560x1440 job on one rerun. The
+phase deploys only on a green branch check of the final code.
+
+**Not tried.** A real `wrangler rollback`, and anything on the live site: nothing of this phase is deployed.
+
+**Review findings** (no blocker).
+- R1 fixed: "Going back" names both missing effects and the database command; the previous version was tried on a
+  database with `0011`.
+- R2 fixed: the raised limits of the browser tests' servers are named for approval, as is every other protected file.
+- R3 fixed: three browser tests' waits are 15 seconds (Q150.34).
+- R4 answered: the 2560x1440 browser job nears its time limit; noted for phase 15.
+- R5 fixed: a test project added later runs too.
+- R6 fixed: the match end of the last leaver of a saved game is measured, 12 of 12 rows.
+- R7 answered: a match record's id stays a plain `string`; listed under Known gaps.
