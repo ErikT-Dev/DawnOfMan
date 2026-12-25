@@ -110,17 +110,29 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  justify-content: space-between;
+  line-height: 1.15;
 }
 
 .clockTime dt {
-  font-size: var(--font-size-label);
+  font-size: var(--font-size-caption);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--colour-text-muted);
 }
 
 .clockTime dd {
   margin: 0;
+  font-size: var(--font-size-emphasis);
+  font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
   color: var(--colour-text);
+}
+
+.clockTime:first-child dd {
+  font-size: var(--font-size-amount);
+  color: var(--colour-heading);
 }
 
 .clock .barButton {
@@ -323,6 +335,26 @@
 .tribeBoard:focus-visible {
   outline: 2px solid var(--colour-heading);
   outline-offset: 2px;
+}
+
+.playing,
+.waiting,
+.away,
+.left {
+  font-size: var(--font-size-label);
+}
+
+.playing {
+  color: var(--colour-heading);
+}
+
+.waiting,
+.left {
+  color: var(--colour-text-muted);
+}
+
+.away {
+  color: var(--colour-away);
 }
 
 .tribeCounts {
