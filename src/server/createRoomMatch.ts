@@ -1,4 +1,5 @@
 import type { GameState } from "../rules/GameState";
+import { NO_DAY_ACTIONS } from "./NO_DAY_ACTIONS";
 import type { RoomMatch } from "./RoomMatch";
 import type { RoomSeat } from "./RoomSeat";
 
@@ -15,5 +16,6 @@ export function createRoomMatch(state: GameState, seats: ReadonlyArray<RoomSeat>
     actionLog: [],
     rejectedActions: [],
     awaySeats: [],
+    dayActions: NO_DAY_ACTIONS,
   };
 }

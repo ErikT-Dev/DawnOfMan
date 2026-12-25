@@ -66,4 +66,7 @@ export const SAVED_ROOM_STATE_SCHEMA: v.GenericSchema<unknown, SavedRoomState> =
   players: v.array(
     v.object({ seat: SEAT_SCHEMA, account: ACCOUNT_ID_SCHEMA, stateVersion: COUNT_SCHEMA }),
   ),
+  dayActions: v.exactOptional(
+    v.object({ dayEndsAt: v.number(), actions: v.record(v.string(), COUNT_SCHEMA) }),
+  ),
 });

@@ -150,7 +150,7 @@ describe("the end of a room's match", () => {
         },
       },
     ]);
-    expect(written).toBe(11);
+    expect(written).toBe(12);
     expect(written).toBeLessThanOrEqual(ROWS_WRITTEN_PER_MATCH_END);
   });
 

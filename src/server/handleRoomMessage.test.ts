@@ -26,6 +26,7 @@ function accountOf(token: string): AccountId | null {
 }
 
 const START = createMatch(2, 1, 0).state;
+const DAY_MS = 86_400_000;
 const FIRST_TURN_DEADLINE = 300_000;
 const MOVE_FROM = START.tribes[0]?.units[0]?.at ?? "0,0";
 const MOVE_TO = hexNeighbours(MOVE_FROM).find((at) =>
@@ -193,5 +194,26 @@ describe("handleRoomMessage", () => {
       FIRST_TURN_DEADLINE - 1,
       FIRST_TURN_DEADLINE - 1,
     ]);
+  });
+
+  it("counts a player's accepted actions of the day, but not one sent again", () => {
+    const endTurn = { type: "end_turn", token: "ann-token", actionId: "a1", stateVersion: 1 };
+    const once = send(newRoom(), endTurn).room;
+    const again = send(once, endTurn).room;
+    const refused = send(again, { ...endTurn, actionId: "a2", stateVersion: 2 }).room;
+    expect(refused.dayActions).toEqual({ dayEndsAt: DAY_MS, actions: { ann: 1 } });
+  });
+
+  it("refuses an action at the limit of the day, until the day is over", () => {
+    const move = { ...firstMove(), token: "ann-token", actionId: "a1", stateVersion: 1 };
+    const atLimit = { dayEndsAt: DAY_MS, actions: { ann: 2000 } };
+    const outcome = send({ ...newRoom(), dayActions: atLimit }, move);
+    expect(outcome.reply).toMatchObject({ type: "rejected", reason: "daily_limit_reached" });
+    expect(outcome.room).toMatchObject({ dayActions: atLimit, actionLog: [] });
+
+    const yesterday = { ...atLimit, dayEndsAt: 0 };
+    const nextDay = send({ ...newRoom(), dayActions: yesterday }, move);
+    expect(nextDay.reply).toMatchObject({ type: "accepted" });
+    expect(nextDay.room.dayActions.actions).toEqual({ ann: 1 });
   });
 });

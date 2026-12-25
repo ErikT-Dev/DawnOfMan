@@ -15,7 +15,11 @@ export function findSaveProblems(
   if (saved === null) {
     return [{ id: "saved-state-loads", problem: "the saved match does not load" }];
   }
-  const loads = isDeepStrictEqual(saved.state, { game: room.state, players: room.players })
+  const loads = isDeepStrictEqual(saved.state, {
+    game: room.state,
+    players: room.players,
+    dayActions: room.dayActions,
+  })
     ? []
     : [{ id: "saved-state-loads", problem: "the saved match loads into a different state" }];
   const replayed = replayMatch(saved.seed, saved.setup, saved.actionLog, start);

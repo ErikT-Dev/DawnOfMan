@@ -22,3 +22,10 @@ CREATE TABLE match_starts (
 ) WITHOUT ROWID;
 
 ALTER TABLE rooms ADD COLUMN held_back INTEGER NOT NULL DEFAULT 0;
+
+CREATE TABLE day_actions (
+  day_ends_at INTEGER NOT NULL,
+  room_id TEXT NOT NULL,
+  actions TEXT NOT NULL,
+  PRIMARY KEY (day_ends_at, room_id)
+) WITHOUT ROWID;

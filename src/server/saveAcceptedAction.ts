@@ -4,7 +4,8 @@ import type { RoomMemory } from "./RoomMemory";
 import type { SavedRoomState } from "./SavedRoomState";
 
 export function saveAcceptedAction(sql: RoomSql, memory: RoomMemory, logged: LoggedAction): number {
-  const state: SavedRoomState = { game: memory.room.state, players: memory.room.players };
+  const { state: game, players, dayActions } = memory.room;
+  const state: SavedRoomState = { game, players, dayActions };
   const updated = sql.exec(
     "UPDATE saved_match SET state = ?, action_count = ? WHERE id = 1",
     JSON.stringify(state),

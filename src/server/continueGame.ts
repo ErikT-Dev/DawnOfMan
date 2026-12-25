@@ -4,6 +4,8 @@ import type { AccountId } from "../shared/AccountId";
 import { enterSavedGame } from "./enterSavedGame";
 import { findRoom } from "./findRoom";
 import { hasRejoinWait } from "./hasRejoinWait";
+import { isActionLimitReached } from "./isActionLimitReached";
+import { isBot } from "./isBot";
 import { isFreeToJoin } from "./isFreeToJoin";
 import { isSavedGameOf } from "./isSavedGameOf";
 import { refreshLeftRoom } from "./refreshLeftRoom";
@@ -21,6 +23,10 @@ async function findContinueRejection(
 ): Promise<ReasonCode | null> {
   if (room === null || !(await isSavedGameOf(db, account, room))) {
     return "room_not_found";
+  }
+  const isTestMatch = room.matchPlayers?.some((player) => isBot(player.account)) === true;
+  if (!isTestMatch && (await isActionLimitReached(db, account))) {
+    return "daily_limit_reached";
   }
   if (!(await isFreeToJoin(db, account))) {
     return "already_busy";

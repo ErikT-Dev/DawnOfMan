@@ -305,7 +305,8 @@ describe("the simulator's invariant checks", () => {
     ).toEqual(["saved-state-loads"]);
     const accounts = ["a", "b"].map((name) => v.parse(ACCOUNT_ID_SCHEMA, name));
     const { setup, room } = startRoomMatch(accounts, 3, 0);
-    saveNewMatch(storage.sql, 3, setup, { game: room.state, players: room.players });
+    const { state: game, players, dayActions } = room;
+    saveNewMatch(storage.sql, 3, setup, { game, players, dayActions });
     expect(findSaveProblems(storage.sql, room, "dealt")).toEqual([]);
     const later = { ...room, state: { ...room.state, round: 4 } };
     expect(idsOf(findSaveProblems(storage.sql, later, "dealt"))).toEqual([

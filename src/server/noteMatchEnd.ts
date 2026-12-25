@@ -1,9 +1,11 @@
 import { accountsIn } from "./accountsIn";
+import type { DayActions } from "./DayActions";
 import { FORGET_UNFINISHED_MATCH } from "./FORGET_UNFINISHED_MATCH";
 import { IS_BOT_PLACE } from "./IS_BOT_PLACE";
 import { keepMatchRecord } from "./keepMatchRecord";
 import type { MatchRecord } from "./MatchRecord";
 import { matchRecordIdOf } from "./matchRecordIdOf";
+import { noteDayActions } from "./noteDayActions";
 import { refreshPlayersOnline } from "./refreshPlayersOnline";
 import type { StoredRoom } from "./StoredRoom";
 
@@ -18,7 +20,12 @@ SELECT code, ended_at, id FROM rooms WHERE id = ?1 AND state = 'ended'`;
 const DELETE_EMPTY_ROOM = `DELETE FROM rooms WHERE id = ?1 AND state = 'ended'
 AND NOT EXISTS (SELECT 1 FROM json_each(rooms.players) AS place WHERE NOT ${IS_BOT_PLACE})`;
 
-export async function noteMatchEnd(env: Env, room: StoredRoom, record: MatchRecord): Promise<void> {
+export async function noteMatchEnd(
+  env: Env,
+  room: StoredRoom,
+  record: MatchRecord,
+  dayActions: DayActions,
+): Promise<void> {
   const recordId = record.players.some(({ result }) => result === "won")
     ? await matchRecordIdOf(room.id, record.startedAt)
     : null;
@@ -29,6 +36,7 @@ export async function noteMatchEnd(env: Env, room: StoredRoom, record: MatchReco
       ? []
       : keepMatchRecord(env.DB, { room: room.id, record: recordId }, record)),
     env.DB.prepare(FORGET_UNFINISHED_MATCH).bind(room.id),
+    ...noteDayActions(env.DB, room.id, dayActions),
     env.DB.prepare(DELETE_EMPTY_ROOM).bind(room.id),
   ]);
   await refreshPlayersOnline(env, accountsIn({ players: room.matchPlayers ?? room.players }));

@@ -1,3 +1,4 @@
+import { readDayActions } from "./readDayActions";
 import { refreshPlayersOnline } from "./refreshPlayersOnline";
 import type { RoomPlace } from "./RoomPlace";
 import type { RoomSeat } from "./RoomSeat";
@@ -18,13 +19,14 @@ function inSeatOrder(
 export async function finishStart(
   env: Env,
   room: StoredRoom,
-  startMatch: StartMatch = async (accounts) => env.ROOMS.getByName(room.id).startMatch(accounts),
+  startMatch: StartMatch = async (accounts, dayActions) =>
+    env.ROOMS.getByName(room.id).startMatch(accounts, dayActions),
 ): Promise<void> {
   if (room.state !== "running" || room.accepted.length === 0) {
     return;
   }
   const accounts = room.players.map(({ account }) => account);
-  const seats = await startMatch(accounts);
+  const seats = await startMatch(accounts, await readDayActions(env.DB, accounts, Date.now()));
   await env.DB.prepare(SEAT_PLAYERS)
     .bind(JSON.stringify(inSeatOrder(room.players, seats)), room.id)
     .run();

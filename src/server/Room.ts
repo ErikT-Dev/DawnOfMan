@@ -12,6 +12,7 @@ import type { CloseVoteIntent } from "./CloseVoteIntent";
 import { closeOutdatedRoom } from "./closeOutdatedRoom";
 import { connectedAccountsOf } from "./connectedAccountsOf";
 import { connectionAttachmentFrom } from "./connectionAttachmentFrom";
+import type { DayActions } from "./DayActions";
 import { exportedReplayOf } from "./exportedReplayOf";
 import { handleWaitingRoomMessage } from "./handleWaitingRoomMessage";
 import { isOpen } from "./isOpen";
@@ -19,6 +20,7 @@ import { isSaveOutdated } from "./isSaveOutdated";
 import { LiveMatch } from "./LiveMatch";
 import type { MatchStage } from "./MatchStage";
 import { readSavedSchemaVersion } from "./readSavedSchemaVersion";
+import { NO_DAY_ACTIONS } from "./NO_DAY_ACTIONS";
 import { ROOM_CLOSED_CODE } from "./ROOM_CLOSED_CODE";
 import type { RoomEvent } from "./RoomEvent";
 import { RoomRowFollower } from "./RoomRowFollower";
@@ -47,8 +49,11 @@ export class Room extends DurableObject<Env> {
     }
   }
 
-  async startMatch(accounts: ReadonlyArray<AccountId>): Promise<ReadonlyArray<RoomSeat>> {
-    return this.match.start(accounts);
+  async startMatch(
+    accounts: ReadonlyArray<AccountId>,
+    dayActions: DayActions = NO_DAY_ACTIONS,
+  ): Promise<ReadonlyArray<RoomSeat>> {
+    return this.match.start(accounts, dayActions);
   }
 
   async refresh(): Promise<void> {

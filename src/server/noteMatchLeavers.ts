@@ -2,8 +2,10 @@ import type { AccountId } from "../shared/AccountId";
 import type { AccountSet } from "./AccountSet";
 import type { ClosedMatch } from "./ClosedMatch";
 import { COUNT_STILL_PLAYING } from "./COUNT_STILL_PLAYING";
+import type { DayActions } from "./DayActions";
 import { IS_STILL_PLAYABLE } from "./IS_STILL_PLAYABLE";
 import { leaveUnlessPlaying } from "./leaveUnlessPlaying";
+import { noteDayActions } from "./noteDayActions";
 import { NOTE_MATCH_POINTS } from "./NOTE_MATCH_POINTS";
 import { refreshFreedPlayers } from "./refreshFreedPlayers";
 
@@ -30,6 +32,7 @@ type Leavers = {
   readonly roomId: string;
   readonly accounts: ReadonlyArray<AccountId>;
   readonly closed: ClosedMatch | null;
+  readonly dayActions: DayActions;
 };
 
 function waitingLeavers({ roomId: room, accounts }: Leavers): AccountSet {
@@ -55,6 +58,7 @@ export async function noteMatchLeavers(env: Env, leavers: Leavers): Promise<void
     ...leaveUnlessPlaying(db, waitingLeavers(leavers)),
     db.prepare(SHRINK_WAITING_ROOM).bind(roomId),
     ...noteClosedMatch(db, leavers),
+    ...noteDayActions(db, roomId, leavers.dayActions),
   ]);
   await refreshFreedPlayers(env, players);
 }

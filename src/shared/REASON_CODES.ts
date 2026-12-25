@@ -20,6 +20,7 @@ export const REASON_CODES = [
   "email_limit_reached",
   "email_not_sent",
   "site_daily_cap",
+  "daily_limit_reached",
   "match_start_limit",
   "site_game_limit",
   "link_expired",

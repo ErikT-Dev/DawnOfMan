@@ -1,4 +1,5 @@
 import type { ConnectionStatus } from "../shared/ConnectionStatus";
+import { DAILY_LIMIT_CODE } from "../shared/DAILY_LIMIT_CODE";
 import { LEFT_ROOM_CODE } from "../shared/LEFT_ROOM_CODE";
 import { LOGGED_OUT_CODE } from "../shared/LOGGED_OUT_CODE";
 import { MATCH_CLOSED_CODE } from "../shared/MATCH_CLOSED_CODE";
@@ -15,6 +16,8 @@ export function lastStatusOf(closeCode: number): ConnectionStatus | null {
       return "left_room";
     case START_NOT_ACCEPTED_CODE:
       return "start_not_accepted";
+    case DAILY_LIMIT_CODE:
+      return "daily_limit_reached";
     case MATCH_START_LIMIT_CODE:
       return "match_start_limit";
     case MATCH_CLOSED_CODE:

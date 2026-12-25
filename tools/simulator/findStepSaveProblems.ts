@@ -17,7 +17,11 @@ export function findStepSaveProblems(
   replay: SavedReplay,
 ): StepSaveCheck {
   const saved = readMatchRow(sql).state;
-  const loads = isDeepStrictEqual(saved, { game: room.state, players: room.players })
+  const loads = isDeepStrictEqual(saved, {
+    game: room.state,
+    players: room.players,
+    dayActions: room.dayActions,
+  })
     ? []
     : [{ id: "saved-state-loads", problem: "the saved match loads into a different state" }];
   const replayed = replayNewActions(sql, replay);

@@ -33,7 +33,11 @@ export function startSimulationRun(options: SimulationOptions): SimulationRun {
     setup.seats,
   );
   const storage = createMemoryRoomStorage();
-  saveNewMatch(storage.sql, options.seed, setup, { game: room.state, players: room.players });
+  saveNewMatch(storage.sql, options.seed, setup, {
+    game: room.state,
+    players: room.players,
+    dayActions: room.dayActions,
+  });
   return {
     options,
     storage,

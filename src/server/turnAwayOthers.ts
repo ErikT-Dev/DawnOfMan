@@ -5,6 +5,7 @@ import { START_NOT_ACCEPTED_CODE } from "../shared/START_NOT_ACCEPTED_CODE";
 import type { AccountId } from "../shared/AccountId";
 import { accountsIn } from "./accountsIn";
 import { attachmentOf } from "./attachmentOf";
+import { DAILY_LIMIT_CODE } from "../shared/DAILY_LIMIT_CODE";
 import { isOpen } from "./isOpen";
 import { rejectedMessage } from "./rejectedMessage";
 import { sendMessage } from "./sendMessage";
@@ -13,6 +14,7 @@ import type { SettledRoom } from "./SettledRoom";
 
 const REMOVAL_CODES: Readonly<Record<RemovedPlayer["reason"], number>> = {
   start_not_accepted: START_NOT_ACCEPTED_CODE,
+  daily_limit_reached: DAILY_LIMIT_CODE,
   match_start_limit: MATCH_START_LIMIT_CODE,
 };
 

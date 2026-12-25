@@ -12,6 +12,7 @@ import type { ClosedMatch } from "./ClosedMatch";
 import type { CloseVote } from "./CloseVote";
 import { connectedAccountsOf } from "./connectedAccountsOf";
 import { currentRematchQuestion } from "./currentRematchQuestion";
+import type { DayActions } from "./DayActions";
 import { DeletedPlayers } from "./DeletedPlayers";
 import { deleteChat } from "./deleteChat";
 import { deleteExpiredReplays } from "./deleteExpiredReplays";
@@ -70,6 +71,7 @@ type FollowerMatch = {
   readonly closed: () => ClosedMatch | null;
   readonly leavers: () => ReadonlyArray<AccountId>;
   readonly closeVote: () => CloseVote | null;
+  readonly dayActions: () => DayActions;
   readonly start: StartMatch;
   readonly forget: () => void;
 } & ConstructorParameters<typeof DeletedPlayers>[1];
@@ -146,7 +148,7 @@ export class RoomRowFollower {
       await freeExpiredSavedGame(this.ctx.storage, this.env, roomId);
     }
     await this.deletedPlayers.leave(roomId);
-    await this.leaversToNote.note(this.env, roomId, this.match.closed());
+    await this.leaversToNote.note(this.env, roomId, this.match);
     const settled = await this.settle(roomId, event.closing ?? null);
     if (settled.room !== null || this.match.stage() !== "running") {
       turnAwayOthers(this.ctx.getWebSockets(), settled, event.newcomer, this.match.leavers());
@@ -233,11 +235,11 @@ export class RoomRowFollower {
     await finishStart(this.env, room, this.match.start);
     const closed = this.match.closed();
     if (closed !== null) {
-      await noteMatchClosed(this.env, room.id, closed);
+      await noteMatchClosed(this.env, room.id, closed, this.match.dayActions());
     } else if (this.match.stage() === "over") {
       const { sql } = this.ctx.storage;
       const endedAt = keepReplay(sql, room.code, now);
-      await noteMatchEnd(this.env, room, matchRecordOf(sql, endedAt));
+      await noteMatchEnd(this.env, room, matchRecordOf(sql, endedAt), this.match.dayActions());
     }
     return CHANGED;
   }
