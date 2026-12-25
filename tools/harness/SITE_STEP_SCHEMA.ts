@@ -119,5 +119,6 @@ export const SITE_STEP_SCHEMA = v.variant("action", [
     size: v.picklist(ROOM_SIZES),
     secret: v.optional(v.boolean(), false),
   }),
+  v.strictObject({ action: v.literal("switch_maintenance"), secret: v.boolean() }),
   v.strictObject({ action: v.literal("wait"), seconds: v.number() }),
 ]);

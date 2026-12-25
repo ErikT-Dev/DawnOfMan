@@ -23,12 +23,13 @@ import { SITE_TABS } from "./SITE_TABS.ts";
 import type { SiteContext } from "./SiteContext.ts";
 import type { SiteReply } from "./SiteReply.ts";
 import type { SiteStep } from "./SiteStep.ts";
+import { switchMaintenance } from "./switchMaintenance.ts";
 import { waitOnSite } from "./waitOnSite.ts";
 import { withStepToken } from "./withStepToken.ts";
 
 type PlayerStep = Exclude<
   SiteStep,
-  AccountStep | RoomRequestStep | { readonly action: "wait" | "send_raw" | "run_daily_cleanup" | "export_replay" }
+  AccountStep | RoomRequestStep | { readonly action: "wait" | "send_raw" | "run_daily_cleanup" | "export_replay" | "switch_maintenance" }
 >;
 
 type OpenSiteStep = Extract<PlayerStep, { readonly action: "open_site" }>;
@@ -160,6 +161,9 @@ export async function runSiteStep(context: SiteContext, step: SiteStep): Promise
   }
   if (step.action === "export_replay") {
     return exportRoomReplay(context, step.code, step.secret);
+  }
+  if (step.action === "switch_maintenance") {
+    return switchMaintenance(context, step.secret);
   }
   if (step.action === "send_raw") {
     const { token } = accountNamed(context, step.as);

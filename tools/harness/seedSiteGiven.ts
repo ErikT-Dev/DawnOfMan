@@ -28,6 +28,8 @@ import type { SiteContext } from "./SiteContext.ts";
 
 const FIRST_TAB = 1;
 
+const SWITCH_MAINTENANCE_ON = "INSERT INTO maintenance (id, on_since) VALUES (1, ?1)";
+
 const COUNT_SAVED_GAMES_TOWARD_LIMIT = "UPDATE rooms SET is_test = 1 - ?1 WHERE state = 'saved'";
 
 type GivenRoom = v.InferOutput<typeof GIVEN_SITE_SCHEMA>["rooms"][number];
@@ -188,7 +190,7 @@ export async function seedSiteGiven(
   context: SiteContext,
   given: Readonly<Record<string, unknown>>,
 ): Promise<void> {
-  const { accounts, rooms, today, now } = v.parse(GIVEN_SITE_SCHEMA, given);
+  const { accounts, rooms, today, now, maintenance: isUnderMaintenance } = v.parse(GIVEN_SITE_SCHEMA, given);
   const givenNow = Date.parse(now);
   const dayEndsAt = Date.now() + endOfUtcDay(givenNow) - givenNow;
   const actionsOf = Object.fromEntries(
@@ -218,5 +220,8 @@ export async function seedSiteGiven(
   for (const account of context.accounts.values()) {
     const deliveredFrom = account.connection?.messages().length ?? 0;
     keepAccount(context, { ...accountNamed(context, account.name), deliveredFrom });
+  }
+  if (isUnderMaintenance) {
+    await queryRows(context.server, SWITCH_MAINTENANCE_ON, Date.now());
   }
 }

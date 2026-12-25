@@ -5888,6 +5888,11 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       The check, the server tests and the harness keep those ports taken while they run. Option: change Windows' range
       (`netsh int ipv4 set dynamicport tcp start=49152 num=16384`, as administrator), which only the owner can do and
       which no check would notice if it changed back. Easy to undo.
+  22. **The address of the maintenance switch** (builder of 3.1) is `/site/maintenance`, beside the site's other addresses that need the
+      secret, not `/api/maintenance` as the kit's release process names it; the fields `isUnderMaintenance` and `inProgress` are the
+      kit's. Test matches are counted apart. Each step closes at most 20 rooms, picked at random so that rooms that cannot be reached
+      do not hold up the others. Counting reads every room once per request, saved games included; only the people who run the site
+      ask, and an index would add a written row to the match end, whose budget is full. Easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM7.2, RM7.3, RM7.4, RM8.7, RM9.2), `history.md` (HI1.3, HI2.1), `harness/HARNESS.md`,
   `harness/scenarios/daily-limits.yaml`, `chat.yaml`, `after-the-match.yaml`, `harness/required.yaml`; neither rule file is
   part of the published rulebook page. The rest in the Progress items of the phase file.

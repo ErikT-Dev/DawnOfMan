@@ -22,6 +22,7 @@ const GIVEN_ROOM_MATCH_SCHEMA = v.intersect([
 
 export const GIVEN_SITE_SCHEMA = v.object({
   now: v.optional(v.pipe(v.string(), v.isoTimestamp()), "2026-12-10T12:00:00Z"),
+  maintenance: v.optional(v.boolean(), false),
   today: v.optional(v.object({ emails: v.optional(v.number(), 0), matches_started: v.optional(v.number(), 0), chat_messages: v.optional(v.number(), 0) }), {}),
   accounts: v.optional(v.array(
       v.object({

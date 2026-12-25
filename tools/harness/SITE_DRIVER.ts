@@ -5,7 +5,7 @@ import { unhandledSiteGivenValues } from "./unhandledSiteGivenValues.ts";
 
 export const SITE_DRIVER: ScenarioDriver = {
   name: "site",
-  givenFields: new Set(["accounts", "rooms", "today", "now"]),
+  givenFields: new Set(["accounts", "rooms", "today", "now", "maintenance"]),
   steps: new Set([
     ...SITE_GAME_STEP_ACTIONS,
     "open_site",
@@ -42,6 +42,7 @@ export const SITE_DRIVER: ScenarioDriver = {
     "delete_account",
     "run_daily_cleanup",
     "export_replay",
+    "switch_maintenance",
   ]),
   thenFields: new Set([
     "accounts",

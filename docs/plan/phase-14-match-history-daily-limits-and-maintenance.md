@@ -120,6 +120,10 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   chat message has the sender's account id. No check changes.
 - Protected (WF-04), `tools/simulator/`: the check that a saved match loads into the same state also compares the players' actions of
   the day, in three files and one test. The check is stricter.
+- Q150.22: the site's secret opens one address, `/site/maintenance`, that switches maintenance and tells how many matches are running,
+  test matches apart, and how many rooms are still open. Each step closes at most 20 rooms. Option: another number. Shows up on the page `/maintenance/`.
+- Protected (WF-04), the site driver in `tools/harness/`: it accepts `maintenance` in given and the step `switch_maintenance`, and a refused
+  step must leave the switch unchanged too. The checks are stricter.
 
 ## Waiting for the owner
 
@@ -140,6 +144,8 @@ What happens while the previous version is live:
 
 - **Match records** made so far are kept but not shown. A match that ends meanwhile gets none, also not later: only its
   replay is kept, for 30 days.
+- **Maintenance** has no effect: the site is open, also when it was switched on (the table `maintenance`). After the new version is
+  back, the switch is as it was before.
 - **Match starts** are not limited and not counted. After the new version is back, those of the time between are missing from
   that day's count. A full room that was held back is asked to start.
 
@@ -288,6 +294,19 @@ need 1.2; 4.2 also 2.1; 4.3 needs 3.2; 4.4 comes last. 2.3 and 4.4 are small.
   many are left. A running match closes as in SV1.6 (`LiveMatch.close`); a waiting room is deleted, and one that waits to
   continue goes back to `saved`. A room that cannot be reached is left for the next step. The driver: `switch_maintenance`
   (it switches to the other state) and `maintenance` in given, set after the rooms.
+  - Built (2026-12-25), not ticked: the full check fails on its time alone, 5.12 and 5.21 of 5 minutes on an idle computer, with every
+    step passed (harness 182 and 185 s, tests 118 and 119 s). Next: bring the check under 5 minutes; nothing of the item is left to build.
+  - `answerMaintenanceRequest.ts` answers `GET` and `POST /site/maintenance` (`{ isUnderMaintenance }`) with
+    `MaintenanceState.ts`: the switch, the running matches (`inProgress`), the running test matches and the open rooms (waiting or
+    running). `switchMaintenance.ts` writes the one row of the new table `maintenance` (a row means on), then `closeOpenRooms.ts` has up to
+    20 rooms close (`Room.closeForMaintenance`). `openRooms` says how many are left; send the same request again until it is 0.
+  - For later items: **every item** `0011` has grown again (`maintenance`): a local database that already had it needs the table by
+    hand, or a fresh `.wrangler/state` and `.wrangler/scaled-clock`. **3.2** Read the switch with `EXISTS (SELECT 1 FROM maintenance)`. Until
+    3.2 nothing is refused, so a room can still open while maintenance is on. A closed match's connections get `MATCH_CLOSED_CODE`,
+    those of a waiting room `LEFT_ROOM_CODE`. The driver has `maintenance` in given and `switch_maintenance`, so every scenario of
+    `maintenance.yaml` runs now; those that need the refusals or the message still fail, and are not required until the phase ends.
+    The step `create_room` does not accept `secret` yet.
+    **4.3** The page repeats the request while `openRooms` is above 0; a room that keeps failing keeps it there, so show the number.
 - [ ] **3.2 The site during maintenance** (large). RM9.2, RM9.3, RM9.4, Q150.12, Q150.13. Every site intent and every
   connection is refused with `maintenance` before anything else, unless it carries the secret (`hasSiteSecret.ts`) or the
   pass; one database row read per request. The pass: a cookie `HttpOnly`, `Secure`, `SameSite=Strict`, signed with the secret
