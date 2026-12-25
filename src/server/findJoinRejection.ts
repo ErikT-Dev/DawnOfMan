@@ -7,11 +7,11 @@ import type { StoredAccount } from "./StoredAccount";
 import type { StoredRoom } from "./StoredRoom";
 
 export async function findJoinRejection(
-  db: D1Database,
+  env: Env,
   account: StoredAccount,
   room: StoredRoom | null,
 ): Promise<ReasonCode | null> {
-  const busy = await findBusyRejection(db, account);
+  const busy = await findBusyRejection(env, account);
   if (busy !== null) {
     return busy;
   }
@@ -24,5 +24,5 @@ export async function findJoinRejection(
   if (room.players.length >= room.size) {
     return "room_full";
   }
-  return (await hasRejoinWait(db, account.id, room.id)) ? "rejoin_wait" : null;
+  return (await hasRejoinWait(env.DB, account.id, room.id)) ? "rejoin_wait" : null;
 }

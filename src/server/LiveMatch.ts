@@ -3,6 +3,7 @@ import type { ReasonCode } from "../shared/ReasonCode";
 import type { SessionToken } from "../shared/SessionToken";
 import type { ServerMessage } from "../shared/ServerMessage";
 import type { AccountId } from "../shared/AccountId";
+import { actionsPerDayOf } from "./actionsPerDayOf";
 import { attachmentOf } from "./attachmentOf";
 import { awaySeatsOf } from "./awaySeatsOf";
 import { BotPlayers } from "./BotPlayers";
@@ -114,6 +115,7 @@ export class LiveMatch {
       raw,
       (sent: SessionToken) => (sent === token ? account : null),
       receivedAt,
+      actionsPerDayOf(this.env),
     );
     this.keep(outcome);
     sendMessage(connection, outcome.reply);

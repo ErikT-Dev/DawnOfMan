@@ -7,7 +7,7 @@ export async function askToStart(
   roomId: string,
   now: number,
 ): Promise<ReadonlyArray<RemovedPlayer>> {
-  const removed = await removePlayersAtLimit(env.DB, roomId, now);
+  const removed = await removePlayersAtLimit(env, roomId, now);
   if (removed.length === 0) {
     await openStartQuestion(env, roomId, now);
   }

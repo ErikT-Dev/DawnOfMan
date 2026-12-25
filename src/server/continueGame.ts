@@ -17,15 +17,16 @@ import type { StoredAccount } from "./StoredAccount";
 import type { StoredRoom } from "./StoredRoom";
 
 async function findContinueRejection(
-  db: D1Database,
+  env: Env,
   account: AccountId,
   room: StoredRoom | null,
 ): Promise<ReasonCode | null> {
+  const db = env.DB;
   if (room === null || !(await isSavedGameOf(db, account, room))) {
     return "room_not_found";
   }
   const isTestMatch = room.matchPlayers?.some((player) => isBot(player.account)) === true;
-  if (!isTestMatch && (await isActionLimitReached(db, account))) {
+  if (!isTestMatch && (await isActionLimitReached(env, account))) {
     return "daily_limit_reached";
   }
   if (!(await isFreeToJoin(db, account))) {
@@ -41,13 +42,13 @@ export async function continueGame(
 ): Promise<SiteReply> {
   const db = env.DB;
   const room = await findRoom(db, { code });
-  const rejection = await findContinueRejection(db, account.id, room);
+  const rejection = await findContinueRejection(env, account.id, room);
   if (rejection !== null || room === null) {
     return rejectedMessage(null, rejection ?? "room_not_found");
   }
   if (!(await enterSavedGame(db, account.id, room.id))) {
     await refreshRoom(env, room.id);
-    const reason = await findContinueRejection(db, account.id, await findRoom(db, { code }));
+    const reason = await findContinueRejection(env, account.id, await findRoom(db, { code }));
     return rejectedMessage(null, reason ?? "room_not_found");
   }
   await refreshRoom(env, room.id);

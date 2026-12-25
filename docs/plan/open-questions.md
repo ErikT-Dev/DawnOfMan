@@ -5915,6 +5915,12 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
       where possible. Written into HI2.3 and UI2.1. Easy to undo.
   27. **The player's own account id** (builder of 4.1) is in the site's view of the player too (`SiteView.account`), so their own name in the
       lobby opens their history. It proves nothing (9). Option: find it in the list of players online. Easy to undo.
+  28. **The browser test of the rematch takes more than 2,000 actions a day** (builder of 4.2). Its random players took 710 to 1,835
+      actions each in one match (16 measured), so two matches in one room pass the limit almost every time. The server counts
+      them right: after two matches it had noted 2,128 and 2,199, exactly the actions in the two replays. As in 18, the
+      variable `ACTIONS_PER_DAY` replaces the 2,000 when it is a positive whole number; only the browser tests' own servers set it (to
+      1,000,000), it is not in `wrangler.jsonc`, and the live site keeps 2,000. No other browser test plays a whole match, and the setting
+      covers them all. Option: a shorter second match, which would no longer test that a rematch reaches its end. Easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM7.2, RM7.3, RM7.4, RM8.7, RM9.2), `history.md` (HI1.3, HI2.1, HI2.3), `screens.md` (UI2.1), `harness/HARNESS.md`,
   `harness/scenarios/daily-limits.yaml`, `chat.yaml`, `after-the-match.yaml`, `leaving.yaml`, `harness/required.yaml`; neither rule file is
   part of the published rulebook page. The rest in the Progress items of the phase file.

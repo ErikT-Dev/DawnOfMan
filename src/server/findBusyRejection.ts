@@ -4,12 +4,12 @@ import { isFreeToJoin } from "./isFreeToJoin";
 import type { StoredAccount } from "./StoredAccount";
 
 export async function findBusyRejection(
-  db: D1Database,
+  env: Env,
   account: StoredAccount,
 ): Promise<ReasonCode | null> {
-  const limit = await findMatchLimit(db, account.id);
+  const limit = await findMatchLimit(env, account.id);
   if (limit !== null) {
     return limit;
   }
-  return (await isFreeToJoin(db, account.id)) ? null : "already_busy";
+  return (await isFreeToJoin(env.DB, account.id)) ? null : "already_busy";
 }

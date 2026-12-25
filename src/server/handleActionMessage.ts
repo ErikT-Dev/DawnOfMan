@@ -20,7 +20,6 @@ import type { ServerMessage } from "../shared/ServerMessage";
 import type { TypeOnlyIntentType } from "../shared/TypeOnlyIntentType";
 import { acceptAction } from "./acceptAction";
 import { acceptedMessage } from "./acceptedMessage";
-import { ACTIONS_PER_DAY } from "./ACTIONS_PER_DAY";
 import { actionsTodayIn } from "./actionsTodayIn";
 import { rejectedMessage } from "./rejectedMessage";
 import type { RoomMatch } from "./RoomMatch";
@@ -239,6 +238,7 @@ export function handleActionMessage(
   player: RoomPlayer,
   message: ActionMessage,
   receivedAt: number,
+  actionsPerDay: number,
 ): RoomMessageOutcome {
   const earlier = earlierReply(room, player.seat, message.actionId);
   if (earlier !== undefined) {
@@ -250,7 +250,7 @@ export function handleActionMessage(
   if (message.stateVersion !== player.stateVersion) {
     return rejectAction(room, player.seat, message.actionId, "stale_state");
   }
-  const isAtLimit = actionsTodayIn(room.dayActions, player.account, receivedAt) >= ACTIONS_PER_DAY;
+  const isAtLimit = actionsTodayIn(room.dayActions, player.account, receivedAt) >= actionsPerDay;
   if (isAtLimit && !ACCEPTED_AT_THE_LIMIT.includes(message.type)) {
     return rejectAction(room, player.seat, message.actionId, "daily_limit_reached");
   }

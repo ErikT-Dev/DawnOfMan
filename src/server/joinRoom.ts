@@ -41,7 +41,7 @@ export async function joinRoom(env: Env, account: StoredAccount, code: string): 
   if (room !== null && (await isSavedGameOf(db, account.id, room))) {
     return continueGame(env, account, code);
   }
-  const rejection = await findJoinRejection(db, account, room);
+  const rejection = await findJoinRejection(env, account, room);
   if (rejection !== null || room === null) {
     return rejectedMessage(null, rejection ?? "room_not_found");
   }
@@ -54,6 +54,6 @@ export async function joinRoom(env: Env, account: StoredAccount, code: string): 
   const reason =
     current === null
       ? "invalid_token"
-      : await findJoinRejection(db, current, await findRoom(db, { code }));
+      : await findJoinRejection(env, current, await findRoom(db, { code }));
   return rejectedMessage(null, reason ?? "room_full");
 }

@@ -104,6 +104,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   showing the tribe, and another button opens the history. Shows up on the game screen.
 - Q150.27: the site tells a player's own browser their account id too, so their own name opens their history. Option: look it up in the list
   of players online. Shows up in the lobby and the account settings.
+- Q150.28: the browser tests' own servers allow more than 2,000 actions a day, by a setting the live site does not have, as Q150.18
+  does for matches: the test of the rematch plays two whole matches. Option: a shorter second match. Shows up nowhere.
 - Protected (WF-04), `harness/required.yaml`: 5 new scenarios of this phase for Q150.5 and Q150.11. Nothing leaves the list.
 - Protected (WF-04), `tools/harness/createHarnessSetup.ts`: one line names the server test that measures
   `d1-rows-written-per-match-end`, so the harness report no longer lists it as unmeasured. No check is weaker.

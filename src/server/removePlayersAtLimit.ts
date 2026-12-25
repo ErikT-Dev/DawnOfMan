@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import { ACCOUNT_ID_SCHEMA } from "../shared/ACCOUNT_ID_SCHEMA";
-import { ACTIONS_PER_DAY } from "./ACTIONS_PER_DAY";
+import { actionsPerDayOf } from "./actionsPerDayOf";
 import { countActionsTodayOf } from "./countActionsTodayOf";
 import { countStartsTodayOf } from "./countStartsTodayOf";
 import { leaveUnlessPlaying } from "./leaveUnlessPlaying";
@@ -9,7 +9,7 @@ import type { RemovedPlayer } from "./RemovedPlayer";
 
 const FIND_PLAYERS_AT_LIMIT = `WITH counted AS (
   SELECT accounts.id AS account, rooms.closed_at IS NULL AS is_new_match,
-  (${countActionsTodayOf("accounts.id")}) >= ${String(ACTIONS_PER_DAY)} AS has_no_actions,
+  (${countActionsTodayOf("accounts.id")}) >= ?3 AS has_no_actions,
   (${countStartsTodayOf("accounts.id")}) >= ${String(MATCH_STARTS_PER_DAY)} AS has_no_starts
   FROM accounts JOIN rooms ON rooms.id = accounts.room_id
   WHERE rooms.id = ?1 AND rooms.state = 'waiting' AND rooms.is_test = 0
@@ -30,11 +30,13 @@ AND id IN (SELECT value FROM json_each(?1, '$.accounts'))`;
 const ROOM_THEY_LEAVE = "SELECT ?1 ->> 'room'";
 
 export async function removePlayersAtLimit(
-  db: D1Database,
+  env: Env,
   room: string,
   now: number,
 ): Promise<ReadonlyArray<RemovedPlayer>> {
-  const { results } = await db.prepare(FIND_PLAYERS_AT_LIMIT).bind(room, now).all();
+  const db = env.DB;
+  const limit = actionsPerDayOf(env);
+  const { results } = await db.prepare(FIND_PLAYERS_AT_LIMIT).bind(room, now, limit).all();
   const removed = v.parse(PLAYERS_AT_LIMIT_SCHEMA, results);
   if (removed.length > 0) {
     const accounts = removed.map(({ account }) => account);

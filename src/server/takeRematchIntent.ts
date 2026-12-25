@@ -22,7 +22,7 @@ async function findLimit(
   if (accountsIn(room).some(isBot)) {
     return null;
   }
-  const limit = await findMatchLimit(env.DB, account);
+  const limit = await findMatchLimit(env, account);
   return limit ?? ((await isSiteMatchLimitReached(env)) ? "site_game_limit" : null);
 }
 

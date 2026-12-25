@@ -1,6 +1,7 @@
 import { evictDurableObject, runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { afterEach, describe, expect, it } from "vitest";
+import { actionsPerDayOf } from "./actionsPerDayOf";
 import { endOfUtcDay } from "./endOfUtcDay";
 import { runDailyCleanup } from "./runDailyCleanup";
 import { acceptAll } from "./testing/acceptAll";
@@ -69,6 +70,14 @@ afterEach(async () => {
 });
 
 describe("the actions of the day", () => {
+  it("are 2,000 unless the setting is a positive whole number", () => {
+    const settings = ["", "many", "0", "-5", "2.5", "70"];
+    expect(settings.map((value) => actionsPerDayOf({ ACTIONS_PER_DAY: value }))).toEqual([
+      2000, 2000, 2000, 2000, 2000, 70,
+    ]);
+    expect(actionsPerDayOf(env)).toBe(2000);
+  });
+
   it("are noted when a match closes and keep a player at the limit out of it", async () => {
     const game = await runningMatchOf(["Used1", "Used2"]);
     await giveActions(game.id, "Used1", 2000);
