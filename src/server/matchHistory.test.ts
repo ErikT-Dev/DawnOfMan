@@ -180,10 +180,10 @@ describe("the record of a room's match", () => {
     const { entries } = await historyOf(account);
     const { reply } = await sendAs(tokens[0], "open_site");
     expect(reply).toMatchObject({
-      view: { room: { recordId: entries[0]?.recordId } },
+      view: { account, room: { recordId: entries[0]?.recordId } },
     });
     const placesOfPlayer = JSON.stringify(reply).split(`"account":"${account}"`).length - 1;
-    expect(placesOfPlayer).toBe(2);
+    expect(placesOfPlayer).toBe(3);
     expect(JSON.stringify(reply)).not.toContain(id);
   });
 
