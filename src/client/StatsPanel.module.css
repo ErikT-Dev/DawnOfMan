@@ -127,12 +127,26 @@
   list-style: none;
 }
 
-.chips li {
+.piece {
+  min-height: 26px;
   padding: 3px 10px;
   border: 1px solid var(--colour-border);
   border-radius: 14px;
   background: var(--colour-surface);
+  color: var(--colour-text);
+  font-family: var(--font-body);
   font-size: var(--font-size-small);
+  cursor: pointer;
+}
+
+.piece:hover,
+.piece[aria-pressed="true"] {
+  border-color: var(--colour-heading);
+}
+
+.piece:focus-visible {
+  outline: 2px solid var(--colour-heading);
+  outline-offset: 2px;
 }
 
 .learnings {

@@ -16,12 +16,14 @@ import { OwnGiveUpChoice } from "./OwnGiveUpChoice";
 import { playerName } from "./playerName";
 import stats from "./StatsPanel.module.css";
 import type { TileAction } from "./TileAction";
+import type { TileList } from "./TileList";
 import { TribeHoldings } from "./TribeHoldings";
 
 type Props = {
   readonly view: PlayerView;
   readonly seat: Seat;
   readonly players: ReadonlyArray<string>;
+  readonly tileList: TileList;
   readonly onSend: (intent: GameIntent) => void;
   readonly onChooseTile: (action: TileAction | null) => void;
 };
@@ -30,6 +32,7 @@ export function TribeBoard({
   view,
   seat,
   players,
+  tileList,
   onSend,
   onChooseTile,
 }: Props): ReactElement | null {
@@ -65,7 +68,7 @@ export function TribeBoard({
           onChoose={setChosenGiveUp}
         />
       ) : null}
-      <TribeHoldings view={view} tribe={tribe} />
+      <TribeHoldings view={view} tribe={tribe} tileList={tileList} />
       {isOwnBoard ? (
         <LearningsList learnings={view.own.learnings} />
       ) : (

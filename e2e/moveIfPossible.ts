@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { hexNameAt } from "../src/client/hexNameAt";
+import { myUnits } from "../src/client/myUnits";
 import { latestViewIn } from "./latestViewIn";
 import type { WatchedPlayer } from "./WatchedPlayer";
 import { tilesToChoose } from "./tilesToChoose";
@@ -14,7 +14,8 @@ export async function moveIfPossible({ page, traffic }: MovingPlayer): Promise<v
   if (mover === undefined || to === undefined) {
     return;
   }
-  const from = units.getByRole("button", { name: hexNameAt(view, mover.unit) });
+  const place = myUnits(view).findIndex(({ at }) => at === mover.unit);
+  const from = units.getByRole("button").nth(place);
   await from.focus();
   await page.keyboard.press("Enter");
   await expect(tilesToChoose(page)).toHaveCount(mover.move.length);
@@ -22,5 +23,5 @@ export async function moveIfPossible({ page, traffic }: MovingPlayer): Promise<v
   await page.keyboard.press("Enter");
   await expect(tilesToChoose(page).first()).toHaveText("Move");
   await page.keyboard.press("Enter");
-  await expect(units.getByRole("button", { name: hexNameAt(view, to) })).toBeVisible();
+  await expect.poll(() => myUnits(latestViewIn(traffic))[place]?.at).toBe(to);
 }

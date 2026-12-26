@@ -39,7 +39,7 @@ describe("GameScreen", () => {
       "Ann (you) · blue · Playing · Influence 1, Strength 0, VP 0, Age 0 · 1 unit · 0 settlements · 0 end points · Time bank 15:00",
       "Bob · red · Waiting · Influence 3, Strength 4, VP 2, Age 1 · 0 units · 0 settlements · 0 end points · Time bank 15:00",
     ]);
-    expect(screen.getByRole("button", { name: "Human on Hex 2, Forest" })).toBeDefined();
+    expect(screen.getByRole("list", { name: "Your units" }).textContent).toBe("Human in Forest");
     deliverView(rooms, { ...sampleView(2), round: 2, season: "winter", turn: 2 });
     expect(screen.getByText("Winter")).toBeDefined();
     expect(screen.getByText("Bob's turn")).toBeDefined();
@@ -58,9 +58,7 @@ describe("GameScreen", () => {
         "TraditionsNoneSpirit guidanceNone",
     );
     expect(within(board).getByRole("heading", { name: "Resources 4 of 6" })).toBeDefined();
-    expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe(
-      "Human on Hex 2, Forest",
-    );
+    expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe("Human in Forest");
     expect(screen.queryByRole("list", { name: "Card row" })).toBeNull();
     openDiscoveries();
     expect(screen.getByRole("list", { name: "Cards held" }).textContent).toBe(
@@ -101,7 +99,7 @@ describe("GameScreen", () => {
     expect(tracks).toContain("Marked boxes1, 5");
     expect(tracks).toContain("Home terrainMeadowsUnlockedvillage");
     expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe(
-      "Human on Hex 12, Meadows, tapped",
+      "Human in Meadows, tapped",
     );
     expect(within(board).getByRole("list", { name: "Card 7 techs" }).textContent).toContain(
       "Different Sounds, discovered: Culture +1 Culture",

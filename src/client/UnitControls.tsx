@@ -6,6 +6,7 @@ import { faceDownNeighbours } from "./faceDownNeighbours";
 import type { GameChoices } from "./GameChoices";
 import { isFreeToAct } from "./isFreeToAct";
 import { myUnits } from "./myUnits";
+import { PieceButton } from "./PieceButton";
 import { SelectedUnitSummary } from "./SelectedUnitSummary";
 import { SettlementChoiceList } from "./SettlementChoiceList";
 import { unitText } from "./unitText";
@@ -16,7 +17,7 @@ type Props = {
 };
 
 export function UnitControls({ view, choices }: Props): ReactElement {
-  const { selected, scouting, selectHex, startScout } = choices;
+  const { selected, scouting, tileList, startScout } = choices;
   if (scouting !== null) {
     return <SelectedUnitSummary view={view} selected={selected} />;
   }
@@ -33,20 +34,16 @@ export function UnitControls({ view, choices }: Props): ReactElement {
         <ul className={styles["choices"]} aria-label="Your units">
           {myUnits(view).map((unit) => (
             <li key={unit.at}>
-              <button
-                type="button"
+              <PieceButton
+                at={unit.at}
+                text={unitText(view, unit)}
+                tileList={tileList}
                 className={styles["choice"]}
-                aria-pressed={unit.at === selected}
-                onClick={() => {
-                  selectHex(unit.at);
-                }}
-              >
-                {unitText(view, unit)}
-              </button>
+              />
             </li>
           ))}
         </ul>
-        <SettlementChoiceList view={view} selected={selected} onSelectHex={selectHex} />
+        <SettlementChoiceList view={view} tileList={tileList} />
         {canScout ? (
           <button type="button" className={controls["button"]} onClick={startScout}>
             Scout

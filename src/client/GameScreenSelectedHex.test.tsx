@@ -16,7 +16,7 @@ function openWithView(view: PlayerView): void {
 function selectUnitOnForest(): void {
   fireEvent.click(
     within(screen.getByRole("list", { name: "Your units" })).getByRole("button", {
-      name: "Human on Hex 2, Forest",
+      name: "Human in Forest",
     }),
   );
 }
@@ -36,9 +36,9 @@ describe("GameScreen selected hex panel and bottom bar", () => {
       ],
     });
     selectUnitOnForest();
-    const hex = screen.getByRole("region", { name: "Hex 2, Forest" });
+    const hex = screen.getByRole("region", { name: "Human and village in Forest" });
     expect(within(hex).getByRole("img").getAttribute("alt")).toBe(
-      "Hex 2, Forest: Mushrooms, forage Food; foraging gives +3 Food; blue Settlement; blue Human",
+      "Human and village in Forest: Mushrooms, forage Food; foraging gives +3 Food; blue Settlement; blue Human",
     );
     expect(
       within(within(hex).getByRole("list", { name: "On this hex" }))
@@ -60,7 +60,7 @@ describe("GameScreen selected hex panel and bottom bar", () => {
       },
     });
     selectUnitOnForest();
-    const board = within(screen.getByRole("region", { name: "Hex 2, Forest" })).getByRole("img");
+    const board = within(screen.getByRole("region", { name: "Human in Forest" })).getByRole("img");
     expect(board.getAttribute("alt")).toContain(
       "foraging gives +5 Food (improved); you have a tech for its food type",
     );
@@ -77,11 +77,9 @@ describe("GameScreen selected hex panel and bottom bar", () => {
       ],
     });
     const settlements = within(bottomBar()).getByRole("list", { name: "Your settlements" });
-    fireEvent.click(
-      within(settlements).getByRole("button", { name: "village on Hex 12, Meadows" }),
-    );
-    expect(bottomBar().textContent).toContain("Selectedvillage on Hex 12, Meadows");
-    const hex = screen.getByRole("region", { name: "Hex 12, Meadows" });
+    fireEvent.click(within(settlements).getByRole("button", { name: "Village in Meadows" }));
+    expect(bottomBar().textContent).toContain("SelectedVillage in Meadows");
+    const hex = screen.getByRole("region", { name: "Village in Meadows" });
     expect(
       within(within(hex).getByRole("list", { name: "On this hex" }))
         .getAllByRole("listitem")
@@ -89,9 +87,9 @@ describe("GameScreen selected hex panel and bottom bar", () => {
     ).toEqual(["Your village"]);
     expect(within(hex).queryByRole("list", { name: "Unit actions" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Map hex 0,0" }));
-    expect(bottomBar().textContent).toContain("SelectedHuman on Hex 2, Forest");
+    expect(bottomBar().textContent).toContain("SelectedHuman in Forest");
     fireEvent.click(screen.getByRole("button", { name: "Map hex 1,0" }));
-    expect(bottomBar().textContent).toContain("Selectedvillage on Hex 12, Meadows");
+    expect(bottomBar().textContent).toContain("SelectedVillage in Meadows");
     expect(screen.getByRole("button", { name: "Map hex 1,0" }).getAttribute("aria-pressed")).toBe(
       "true",
     );
@@ -101,7 +99,7 @@ describe("GameScreen selected hex panel and bottom bar", () => {
     openWithView(sampleView(1));
     expect(bottomBar().textContent).toContain("SelectedNothing");
     selectUnitOnForest();
-    expect(bottomBar().textContent).toContain("SelectedHuman on Hex 2, Forest");
+    expect(bottomBar().textContent).toContain("SelectedHuman in Forest");
     expect(within(bottomBar()).getByRole("button", { name: "End turn" })).toBeDefined();
   });
 

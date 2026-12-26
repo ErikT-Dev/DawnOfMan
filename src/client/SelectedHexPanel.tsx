@@ -6,13 +6,13 @@ import type { PlayerView } from "../shared/PlayerView";
 import { EVENT_SPOT_TEXTS } from "./EVENT_SPOT_TEXTS";
 import styles from "./GameScreen.module.css";
 import { hexEffectText } from "./hexEffectText";
-import { hexNameAt } from "./hexNameAt";
 import { HexUnitList } from "./HexUnitList";
 import { myUnits } from "./myUnits";
 import { playerName } from "./playerName";
 import { SelectedHexPicture } from "./SelectedHexPicture";
 import { settlementOnHex } from "./settlementOnHex";
 import type { TileAction } from "./TileAction";
+import { tileName } from "./tileName";
 import { UnitActions } from "./UnitActions";
 
 type Props = {
@@ -71,7 +71,7 @@ export function SelectedHexPanel(props: Props): ReactElement | null {
     <aside role="region" className={styles["hexPanel"]} aria-labelledby={headingId} tabIndex={0}>
       <p className={styles["selectedLabel"]}>Selected hex</p>
       <h2 id={headingId} className={styles["panelTitle"]}>
-        {hexNameAt(view, at)}
+        {tileName(view, at)}
       </h2>
       <SelectedHexPicture view={view} hex={hex} drawingRef={pictureRef} />
       <dl className={styles["boardStats"]} aria-label="Hex board">

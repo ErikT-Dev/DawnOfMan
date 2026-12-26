@@ -240,7 +240,7 @@ describe("GameScreen abilities, payments and later choices", () => {
     const rooms = openWithView(viewWithTribes({ tradeResources: ["Skill", "Culture"] }));
     fireEvent.click(
       within(screen.getByRole("list", { name: "Your units" })).getByRole("button", {
-        name: "Human on Hex 2, Forest",
+        name: "Human in Forest",
       }),
     );
     const rewards = screen.getByRole("group", { name: "Trade rewards to take" });

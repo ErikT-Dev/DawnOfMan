@@ -28,6 +28,7 @@ const WHOLE_AREA = { x: 0, y: 0 } as const;
 
 export function GameMap(props: Props): ReactElement {
   const { view, selected, selectedHexPicture, tileChoosing, onChooseHex } = props;
+  const tiles = { view, selected, tileChoosing };
   const boards = hexBoardsOf(view, selected);
   const { room, roomRef, areaRef } = useMapRoom();
   const scale = useScreenScale();
@@ -51,11 +52,10 @@ export function GameMap(props: Props): ReactElement {
             <WaterClock />
             <FitScene hexes={FOG_HEXES} tilt={CAMERA_TILT} camera={camera.camera} room={room}>
               <MapScene
-                view={view}
-                selected={selected}
+                {...tiles}
+                pointed={props.pointed}
                 boards={boards}
                 models={models}
-                tileChoosing={tileChoosing}
                 onChoose={chooseHexUnlessDragged}
               />
             </FitScene>
@@ -71,10 +71,8 @@ export function GameMap(props: Props): ReactElement {
           </Canvas>
         </div>
         <MapTileButtons
-          view={view}
-          selected={selected}
+          {...tiles}
           tilesInView={props.tilesInView}
-          tileChoosing={tileChoosing}
           camera={camera}
           room={room}
           onChooseHex={chooseHexUnlessDragged}

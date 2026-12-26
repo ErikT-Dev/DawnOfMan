@@ -44,8 +44,8 @@ function shownHex(choices: GameChoices): GameChoices["selected"] {
 }
 
 function mapChoicesOf(choices: GameChoices): Omit<GameMapProps, "view" | "selectedHexPicture"> {
-  const { selected, tileChoosing, tilesInView, chooseHex } = choices;
-  return { selected, tileChoosing, tilesInView, onChooseHex: chooseHex };
+  const { selected, tileChoosing, tilesInView, pointed, chooseHex } = choices;
+  return { selected, tileChoosing, tilesInView, pointed, onChooseHex: chooseHex };
 }
 
 export function GameBoard(props: Props): ReactElement {
@@ -87,6 +87,7 @@ export function GameBoard(props: Props): ReactElement {
           isWindowOpen={openWindow !== null}
           messages={messages}
           vote={vote}
+          tileList={choices.tileList}
           {...acts}
           onOpenWindow={toggleWindow}
         />

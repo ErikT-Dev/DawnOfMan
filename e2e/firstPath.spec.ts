@@ -5,8 +5,10 @@ import { areFaceUp } from "./areFaceUp";
 import { checkScreen } from "./checkScreen";
 import { expectMatchStarted } from "./expectMatchStarted";
 import { expectNoLeaks } from "./expectNoLeaks";
+import type { ListedUnit } from "./ListedUnit";
 import { moveIfPossible } from "./moveIfPossible";
 import { onlineStatusOf } from "./onlineStatusOf";
+import { ownUnitOn } from "./ownUnitOn";
 import { restartRoomOf } from "./restartRoomOf";
 import { scoutAndMove } from "./scoutAndMove";
 import { screenshot } from "./screenshot";
@@ -41,15 +43,15 @@ function playerOn(page: Page, name: string): Player {
   return { page, traffic: new WorkerTraffic(page), username: newUsername(name) };
 }
 
-async function seeNoMoveLeftAndATrainingRejected(page: Page, at: string): Promise<void> {
-  await page.getByRole("button", { name: `Human on ${at}`, exact: true }).click();
+async function seeNoMoveLeftAndATrainingRejected(page: Page, unit: ListedUnit): Promise<void> {
+  await ownUnitOn(page, unit).click();
   await expect(page.getByRole("button", { name: "Train the unit" })).toBeVisible();
   await expect(tilesToChoose(page)).toHaveCount(0);
   await page.getByRole("button", { name: "Train the unit" }).click();
   await expect(page.getByRole("alert")).toHaveText(REASON_TEXTS.not_unlocked);
   await page.getByRole("button", { name: "Dismiss" }).click();
   await expect(page.getByRole("alert")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: `Human on ${at}`, exact: true })).toBeVisible();
+  await expect(ownUnitOn(page, unit)).toBeVisible();
 }
 
 async function startMatch(first: Player, second: Player, testInfo: TestInfo): Promise<MatchStart> {
@@ -127,9 +129,7 @@ test("two players play the first path through refresh and room restart", async (
     });
   await test.step("the room restarts and the first player ends the turn", async () => {
     await restartRoomOf(start.code, [ann.page, bob.page], request);
-    await expect(
-      firstToPlay.page.getByRole("button", { name: `Human on ${movedTo}` }),
-    ).toBeVisible();
+    await expect(ownUnitOn(firstToPlay.page, movedTo)).toBeVisible();
     await endTurn(firstToPlay, secondToPlay);
   });
   await test.step("the second player refreshes, scouts, moves and ends the round", async () => {

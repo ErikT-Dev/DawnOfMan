@@ -35,7 +35,7 @@ describe("choosing a tile for an action", () => {
     expect(screen.getByRole("status", { name: "Choosing a tile" }).textContent).toBe(
       "Click a glowing tile to put an exhaustion counter on it.",
     );
-    expect(screen.queryByRole("region", { name: "Hex 2, Forest" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Human in Forest" })).toBeNull();
   });
 
   it("goes back to the selected unit by Cancel, Escape and a click on the unit's tile", () => {
@@ -53,7 +53,7 @@ describe("choosing a tile for an action", () => {
       leave();
       expect(tileButtonNames()).toEqual([MOVE_HERE]);
       expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
-      expect(screen.getByRole("region", { name: "Hex 2, Forest" })).toBeDefined();
+      expect(screen.getByRole("region", { name: "Human in Forest" })).toBeDefined();
       pressButton("Exhaust a tile");
     }
     expect(rooms.room.sentMessages()).toEqual([]);
@@ -72,7 +72,7 @@ describe("choosing a tile for an action", () => {
     startExhausting();
     pressButton("Map hex 2,0");
     expect(tileButtonNames()).toEqual([]);
-    expect(screen.getByRole("region", { name: "Hex 30, Taiga" })).toBeDefined();
+    expect(screen.getByRole("region", { name: "Human in Taiga" })).toBeDefined();
   });
 
   it("ends the choice when the action is no longer possible", () => {

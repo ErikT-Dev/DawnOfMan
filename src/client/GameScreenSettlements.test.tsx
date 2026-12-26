@@ -10,10 +10,11 @@ import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
+import { pressInList } from "./testing/pressInList";
 import { withTileChoices } from "./testing/withTileChoices";
 
 const TILE_ACTIONS = "Choose a tile for";
-const FOREST_UNIT = "Human on Hex 2, Forest";
+const FOREST_UNIT = "Human in Forest";
 
 function openWithView(view: PlayerView): FakeGameRooms {
   const rooms = new FakeGameRooms();
@@ -44,19 +45,11 @@ function buttonNames(listName: string): ReadonlyArray<string> {
 }
 
 function selectUnit(name: string): void {
-  fireEvent.click(
-    within(screen.getByRole("list", { name: "Your units" })).getByRole("button", { name }),
-  );
-}
-
-function clickInList(listName: string, buttonName: string): void {
-  fireEvent.click(
-    within(screen.getByRole("list", { name: listName })).getByRole("button", { name: buttonName }),
-  );
+  pressInList("Your units", name);
 }
 
 function chooseTile(actionName: string, label: string, button: string): void {
-  clickInList(TILE_ACTIONS, actionName);
+  pressInList(TILE_ACTIONS, actionName);
   pressButton(label);
   pressButton(button);
 }
@@ -151,7 +144,7 @@ describe("GameScreen settlements, domestication and events", () => {
     const rooms = openWithView(withTileChoices(view, { units: { "0,0": { attack: ["1,0"] } } }));
     selectUnit(FOREST_UNIT);
     choosePlenty("Culture");
-    clickInList("Unit actions", "Forage the land");
+    pressInList("Unit actions", "Forage the land");
     selectUnit(FOREST_UNIT);
     choosePlenty("Health");
     chooseTile(
@@ -165,7 +158,7 @@ describe("GameScreen settlements, domestication and events", () => {
     deliverView(rooms, viewWith({}, {}, ["0,0"]));
     selectUnit(FOREST_UNIT);
     expect(screen.queryByRole("combobox", { name: "Plenty's choice" })).toBeNull();
-    clickInList("Unit actions", "Forage the land");
+    pressInList("Unit actions", "Forage the land");
     expect(rooms.room.sentMessages().at(-1)).not.toHaveProperty("choice");
   });
 
@@ -202,7 +195,7 @@ describe("GameScreen settlements, domestication and events", () => {
       }),
     );
     expect(screen.queryByRole("combobox", { name: "Choice for Permanent Home" })).toBeNull();
-    clickInList("Abilities", "Use Permanent Home");
+    pressInList("Abilities", "Use Permanent Home");
     pressButton("Use this: Human and settlement in Meadows");
     pressButton("Use: Human and settlement in Meadows");
     expect(rooms.room.sentMessages()).toEqual([
@@ -220,7 +213,7 @@ describe("GameScreen settlements, domestication and events", () => {
     );
     const board = screen.getByRole("region", { name: "Your board" });
     expect(within(board).getByRole("list", { name: "Settlements" }).textContent).toBe(
-      "village on Hex 12, Meadows",
+      "Village in Meadows",
     );
     expect(within(board).getByRole("list", { name: "Lost settlements" }).textContent).toBe(
       "settlement",

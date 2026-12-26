@@ -11,6 +11,7 @@ import { mapViewButtons } from "./mapViewButtons";
 import { playerOn } from "./playerOn";
 import { readRoomState } from "./readRoomState";
 import { secondWindow } from "./secondWindow";
+import { selectedTilePanel } from "./selectedTilePanel";
 import { showMadeUpView } from "./showMadeUpView";
 import { showWholeFog } from "./showWholeFog";
 import { steadyMapPicture } from "./steadyMapPicture";
@@ -52,7 +53,7 @@ async function clippedTrackTexts(page: Page): Promise<ReadonlyArray<string>> {
 
 async function expectADrawingOfEachSelectedHex(page: Page): Promise<void> {
   const bar = page.getByRole("region", { name: "Selected unit and turn" });
-  const drawing = page.getByRole("region", { name: /^Hex \d+, / }).locator("canvas");
+  const drawing = selectedTilePanel(page).locator("canvas");
   const drawings: string[] = [];
   for (const listName of ["Your units", "Your settlements"]) {
     for (const button of await bar

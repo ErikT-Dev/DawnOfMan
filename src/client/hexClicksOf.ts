@@ -9,10 +9,15 @@ type ClickedGame = Pick<
 > & {
   readonly view: PlayerView;
   readonly select: (at: HexKey | null) => void;
+  readonly show: (at: HexKey) => void;
 };
 
-export function hexClicksOf(game: ClickedGame): Pick<GameChoices, "chooseHex" | "selectHex"> {
-  const { view, selected, scouting, isChoosingForAction, tileChoosing, select } = game;
+type HexClicks = Pick<GameChoices, "chooseHex"> & {
+  readonly selectListed: (at: HexKey) => void;
+};
+
+export function hexClicksOf(game: ClickedGame): HexClicks {
+  const { view, selected, scouting, isChoosingForAction, tileChoosing, select, show } = game;
   return {
     chooseHex: (at) => {
       const choice = chooseHex({ view, selected, ...tileChoosing }, at);
@@ -24,8 +29,14 @@ export function hexClicksOf(game: ClickedGame): Pick<GameChoices, "chooseHex" | 
         tileChoosing.letGo();
       }
     },
-    selectHex: (at) => {
-      select(at === selected && !isChoosingForAction ? null : at);
+    selectListed: (at) => {
+      const isLetGo = scouting === null && !isChoosingForAction && at === selected;
+      if (scouting === null) {
+        select(isLetGo ? null : at);
+      }
+      if (!isLetGo) {
+        show(at);
+      }
     },
   };
 }

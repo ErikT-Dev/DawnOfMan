@@ -12,6 +12,7 @@ import { expectNoLeaks } from "./expectNoLeaks";
 import { freshWindow } from "./freshWindow";
 import { latestViewIn } from "./latestViewIn";
 import { leaveMatch } from "./leaveMatch";
+import { ownUnitOn } from "./ownUnitOn";
 import { scoutAndMove } from "./scoutAndMove";
 import { startMatchOfThree } from "./startMatchOfThree";
 import { test } from "./test";
@@ -127,7 +128,7 @@ test("a match closed by vote goes on in fresh windows from the same turn and clo
     const seenAt = Date.now();
     await expect(one.page.getByText("Your turn")).toBeVisible();
     await expect(two.page.getByText(`${one.username}'s turn`)).toBeVisible();
-    await expect(one.page.getByRole("button", { name: `Human on ${movedTo}` })).toBeVisible();
+    await expect(ownUnitOn(one.page, movedTo)).toBeVisible();
 
     const view = latestViewIn(one.traffic);
     const timeLeft = timeLeftAt(closing) + FIRST_ROUND_FREE_TIME_MS;

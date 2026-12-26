@@ -10,6 +10,7 @@ import { tilesInViewOf } from "./tilesInViewOf";
 import type { TileAction } from "./TileAction";
 import type { TileStep } from "./TileStep";
 import { useEscapeKey } from "./useEscapeKey";
+import { useListedTile } from "./useListedTile";
 import { useScouting } from "./useScouting";
 import { useSelectedHex } from "./useSelectedHex";
 import { useTileAction } from "./useTileAction";
@@ -54,21 +55,25 @@ export function useGameChoices(
     chooseTileFor(null);
     setSelected(at);
   }
+  const listed = useListedTile(view, tilesInViewOf(scouting, asked));
+  const clicked = { view, selected, scouting, isChoosingForAction, tileChoosing };
+  const { chooseHex, selectListed } = hexClicksOf({ ...clicked, select, show: listed.show });
+  const shownAsSelected = scouting?.unit ?? selected;
   return {
-    selected: scouting?.unit ?? selected,
+    selected: shownAsSelected,
     scouting,
     isChoosingForAction,
     tileChoosing,
-    tilesInView: tilesInViewOf(scouting, asked),
-    ...hexClicksOf({ view, selected, scouting, isChoosingForAction, tileChoosing, select }),
+    tilesInView: listed.tilesInView,
+    pointed: listed.pointed,
+    chooseHex,
+    tileList: { selected: shownAsSelected, onPoint: listed.point, onSelect: selectListed },
     send,
     startScout: () => {
       chooseTileFor(null);
       scoutFrom(selectedUnit);
     },
-    cancelScout: () => {
-      scoutFrom(null);
-    },
+    cancelScout: scoutFrom.bind(null, null),
     chooseTileFor,
   };
 }

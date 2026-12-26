@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { tileName } from "../src/client/tileName";
 import { createMatch } from "../src/rules/createMatch";
 import type { GameState } from "../src/rules/GameState";
 import { viewFor } from "../src/rules/viewFor";
@@ -11,6 +12,7 @@ import { mapViewButtons } from "./mapViewButtons";
 import { ownBoard } from "./ownBoard";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
+import { selectedTilePanel } from "./selectedTilePanel";
 import { showMadeUpView } from "./showMadeUpView";
 import { showWholeFog } from "./showWholeFog";
 import { startMatch } from "./startMatch";
@@ -87,7 +89,7 @@ async function expectBoardsOnTheMapMatchTheSelectedHex(page: Page): Promise<void
     .getByRole("button")
     .first()
     .click();
-  const panel = page.getByRole("region", { name: /^Hex \d+, / });
+  const panel = selectedTilePanel(page);
   const hexName = (await panel.getByRole("heading", { level: 2 }).innerText()).trim();
   const rows = await boardRows(panel);
   const forage = rows["Forage type"] === "None" ? "nothing" : (rows["Forage type"] ?? "");
@@ -137,16 +139,16 @@ test("a click on a discovered tile opens its panel, and one in the fog opens not
   const bob = playerOn(await secondWindow(browser, page, baseURL ?? ""), "Bob");
   await startMatch(ann, bob);
   const { state } = createMatch(2, ISLAND_SEED, Date.now());
-  const middle = state.hexes.find((hex) => hex.at === MIDDLE_OF_THE_FOG);
-  await showMadeUpView(ann.page, viewWithTheMiddle(state, true));
+  const annsView = viewWithTheMiddle(state, true);
+  await showMadeUpView(ann.page, annsView);
   await showMadeUpView(bob.page, viewWithTheMiddle(state, false));
   for (const { page: window } of [ann, bob]) {
     await showWholeFog(window);
     await steadyMapPicture(window);
     await clickMiddleOfMap(window);
   }
-  const panelName = `Hex ${String(middle?.hex)}, ${middle?.land ?? ""}`;
+  const panelName = tileName(annsView, MIDDLE_OF_THE_FOG);
   await expect(ann.page.getByRole("region", { name: panelName })).toBeVisible();
   await steadyMapPicture(bob.page);
-  await expect(bob.page.getByRole("region", { name: /^Hex \d+, / })).toHaveCount(0);
+  await expect(selectedTilePanel(bob.page)).toHaveCount(0);
 });

@@ -43,7 +43,7 @@ test("players act on their boards, see each other's, and lose a unit at Health 0
     await expect(tracksOf(second.page, boardName)).toContainText("Craft1");
     await expect(
       second.page.getByRole("region", { name: boardName }).getByRole("button"),
-    ).toHaveCount(0);
+    ).toHaveText([/^Human in /u, /^Human in /u]);
     await checkScreen(second.page, testInfo, "other-board");
   });
 

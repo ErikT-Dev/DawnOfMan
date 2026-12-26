@@ -1,30 +1,15 @@
 import { expect } from "@playwright/test";
-import type { GameState } from "../src/rules/GameState";
 import { viewFor } from "../src/rules/viewFor";
 import type { HexKey } from "../src/shared/HexKey";
 import type { PlayerView } from "../src/shared/PlayerView";
 import { checkScreen } from "./checkScreen";
-import { partlyDiscoveredIsland } from "./partlyDiscoveredIsland";
+import { islandWithTileActions } from "./islandWithTileActions";
 import { showMadeUpView } from "./showMadeUpView";
 import { startMatchOfTwo } from "./startMatchOfTwo";
 import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
 import { tilesToChoose } from "./tilesToChoose";
 import { tilesToChooseUnder } from "./tilesToChooseUnder";
-
-const ACTION_FOR_EVERY_CHOICE = 3;
-const UNLOCKED = ["hex exhaustion", "domestication"] as const;
-
-function shownMatch(): GameState {
-  const shown = partlyDiscoveredIsland();
-  const tribes = shown.tribes.map((tribe) => ({
-    ...tribe,
-    action: ACTION_FOR_EVERY_CHOICE,
-    unlocked: UNLOCKED,
-    traditions: { ...tribe.traditions, "Free exhaustion": 1 },
-  }));
-  return { ...shown, tribes };
-}
 
 function withEscape(view: PlayerView, by: PlayerView["seat"]): PlayerView {
   const [mover] = view.own.tileChoices.units.filter(({ move }) => move.length > 1);
@@ -54,7 +39,7 @@ test("a player chooses tiles on the map for actions, a tradition and an escape",
 }, testInfo) => {
   test.setTimeout(120_000);
   await startMatchOfTwo(browser, page, baseURL);
-  const state = shownMatch();
+  const state = islandWithTileActions();
   const view = viewFor(state, state.turn, 0);
   const tiles = tilesToChoose(page);
   const sentence = page.getByRole("status", { name: "Choosing a tile" });

@@ -1,7 +1,7 @@
 import type { PlayerView } from "../shared/PlayerView";
 import type { Settlement } from "../shared/Settlement";
-import { hexNameAt } from "./hexNameAt";
+import { pieceText } from "./pieceText";
 
 export function settlementText(view: PlayerView, settlement: Settlement): string {
-  return `${settlement.level} on ${hexNameAt(view, settlement.at)}`;
+  return pieceText(view, settlement.level, settlement.at);
 }

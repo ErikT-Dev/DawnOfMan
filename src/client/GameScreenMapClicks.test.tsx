@@ -27,17 +27,17 @@ describe("clicking tiles on the map", () => {
   it("opens the panel of an empty tile and of another player's tile, with what its event does", () => {
     const rooms = openWithView(viewWithMoves([]));
     clickMapHex("1,0");
-    const empty = screen.getByRole("region", { name: "Hex 12, Meadows" });
+    const empty = screen.getByRole("region", { name: "Meadows with grains" });
     expect(within(empty).queryByRole("list", { name: "Unit actions" })).toBeNull();
     clickMapHex("2,0");
-    const other = screen.getByRole("region", { name: "Hex 30, Taiga" });
+    const other = screen.getByRole("region", { name: "Human in Taiga" });
     expect(within(other).getByLabelText("Hex board").textContent).toContain(
       "EventPlenty: foraging gives 1 more of its forage type",
     );
     expect(within(other).getByText("Bob's Human, untapped")).toBeDefined();
     expect(within(other).queryByRole("list", { name: "Unit actions" })).toBeNull();
     clickMapHex("2,0");
-    expect(screen.queryByRole("region", { name: "Hex 30, Taiga" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Human in Taiga" })).toBeNull();
     expect(rooms.room.sentMessages()).toEqual([]);
   });
 
@@ -55,14 +55,14 @@ describe("clicking tiles on the map", () => {
     const rooms = openWithView(viewWithMoves([]));
     clickMapHex("0,0");
     clickMapHex("1,0");
-    expect(screen.getByRole("region", { name: "Hex 12, Meadows" })).toBeDefined();
+    expect(screen.getByRole("region", { name: "Meadows with grains" })).toBeDefined();
     expect(rooms.room.sentMessages()).toEqual([]);
   });
 
   it("opens a tile's panel after the match too, without unit actions", () => {
     openWithView({ ...viewWithMoves([]), winners: [2] });
     clickMapHex("0,0");
-    const hex = screen.getByRole("region", { name: "Hex 2, Forest" });
+    const hex = screen.getByRole("region", { name: "Human in Forest" });
     expect(within(hex).queryByRole("list", { name: "Unit actions" })).toBeNull();
   });
 
@@ -72,7 +72,7 @@ describe("clicking tiles on the map", () => {
       waitingChoice: { kind: "make_room", by: 1, resource: "Idea" },
     });
     clickMapHex("0,0");
-    const hex = screen.getByRole("region", { name: "Hex 2, Forest" });
+    const hex = screen.getByRole("region", { name: "Human in Forest" });
     expect(within(hex).queryByRole("list", { name: "Unit actions" })).toBeNull();
   });
 });

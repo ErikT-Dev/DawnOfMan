@@ -15,6 +15,7 @@ import { hasLeftMatch } from "./hasLeftMatch";
 import { LeftMatch } from "./LeftMatch";
 import { Rematch } from "./Rematch";
 import type { TileAction } from "./TileAction";
+import type { TileList } from "./TileList";
 import { TribeBoard } from "./TribeBoard";
 
 type Props = {
@@ -30,6 +31,7 @@ type Props = {
   readonly vote: ReactNode;
   readonly messages: ReactNode;
   readonly matchRecord: ReactNode;
+  readonly tileList: TileList;
   readonly onSend: (intent: GameIntent) => void;
   readonly onChooseTile: (action: TileAction | null) => void;
   readonly onOpenWindow: (window: GameWindow) => void;
@@ -69,6 +71,7 @@ export function GameSidePanel(props: Props): ReactElement {
         view={view}
         seat={shownSeat}
         players={players}
+        tileList={props.tileList}
         onSend={onSend}
         onChooseTile={onChooseTile}
       />

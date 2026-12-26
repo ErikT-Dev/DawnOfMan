@@ -18,6 +18,7 @@ import { UndiscoveredTile } from "./UndiscoveredTile";
 type Props = {
   readonly view: PlayerView;
   readonly selected: HexKey | null;
+  readonly pointed: HexKey | null;
   readonly boards: ReadonlyArray<HexBoard>;
   readonly models: MapModels | null;
   readonly tileChoosing: TileChoosing;
@@ -29,7 +30,7 @@ function tileModelOf(models: MapModels | null, hex: HexView): MapModel | null {
 }
 
 export function MapScene(props: Props): ReactElement {
-  const { view, selected, boards, models, tileChoosing, onChoose } = props;
+  const { view, selected, pointed, boards, models, tileChoosing, onChoose } = props;
   const { choice, picked } = tileChoosing;
   return (
     <>
@@ -59,6 +60,14 @@ export function MapScene(props: Props): ReactElement {
           isPicked={at === picked?.at}
         />
       ))}
+      {pointed === null ? null : (
+        <TileGlow
+          at={pointed}
+          tone="pale"
+          isSettled={settlementOnHex(view, pointed) !== null}
+          isPicked
+        />
+      )}
       <MapPieces view={view} models={models} onChoose={onChoose} />
     </>
   );

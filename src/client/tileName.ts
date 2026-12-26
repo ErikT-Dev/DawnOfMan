@@ -1,6 +1,7 @@
 import type { ExtraType } from "../shared/ExtraType";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
+import { pieceText } from "./pieceText";
 import { settlementOnHex } from "./settlementOnHex";
 import { unitOnHex } from "./unitOnHex";
 
@@ -20,7 +21,5 @@ export function tileName(view: PlayerView, at: HexKey): string {
   ]
     .filter((piece) => piece !== "")
     .join(" and ");
-  return pieces === ""
-    ? `${hex.land} with ${extraText(hex.extra)}`
-    : `${pieces.charAt(0).toUpperCase()}${pieces.slice(1)} in ${hex.land}`;
+  return pieces === "" ? `${hex.land} with ${extraText(hex.extra)}` : pieceText(view, pieces, at);
 }

@@ -10,6 +10,7 @@ import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
+import { pressInList } from "./testing/pressInList";
 import { tileButtonNames } from "./testing/tileButtonNames";
 import { viewWithMoves } from "./testing/viewWithMoves";
 
@@ -93,7 +94,7 @@ describe("choosing a tile on the map", () => {
     openWithUnitSelected(["1,0"]);
     pressButton(TO_MEADOWS);
     pressButton("Map hex 2,0");
-    expect(screen.getByRole("region", { name: "Hex 30, Taiga" })).toBeDefined();
+    expect(screen.getByRole("region", { name: "Human in Taiga" })).toBeDefined();
     expect(tileButtonNames()).toEqual([]);
     pressButton("Map hex 0,0");
     expect(tileButtonNames()).toEqual([TO_MEADOWS]);
@@ -107,8 +108,8 @@ describe("choosing a tile on the map", () => {
       tribes: [sampleTribe(1, ["0,0"], { settlements }), sampleTribe(2, [])],
     });
     pressButton("Map hex 0,0");
-    pressButton("village on Hex 12, Meadows");
-    expect(screen.getByRole("region", { name: "Hex 12, Meadows" })).toBeDefined();
+    pressInList("Your settlements", "Village in Meadows");
+    expect(screen.getByRole("region", { name: "Village in Meadows" })).toBeDefined();
     expect(tileButtonNames()).toEqual([]);
     pressButton("Map hex 0,0");
     pressButton("Map hex 1,0");
@@ -126,7 +127,7 @@ describe("choosing a tile on the map", () => {
 
   it("goes to the first glowing tile when a unit is selected by keyboard", () => {
     openWithView(viewWithMoves(["1,0", "2,0"]));
-    const unit = screen.getByRole("button", { name: "Human on Hex 2, Forest" });
+    const unit = within(screen.getByRole("list", { name: "Your units" })).getByRole("button");
     unit.focus();
     fireEvent.click(unit);
     const first = screen.getByRole("button", { name: TO_MEADOWS });
@@ -146,7 +147,7 @@ describe("choosing a tile on the map", () => {
     );
     const meadows = tiles.getByRole("button", { name: "Meadows with grains" });
     fireEvent.click(meadows);
-    expect(screen.getByRole("region", { name: "Hex 12, Meadows" })).toBeDefined();
+    expect(screen.getByRole("region", { name: "Meadows with grains" })).toBeDefined();
     fireEvent.keyDown(meadows, { key: "Escape" });
     expect(screen.queryByRole("list", { name: "Discovered tiles" })).toBeNull();
     expect(stepper.matches(":focus")).toBe(true);

@@ -1,10 +1,10 @@
 import { hexNeighbours } from "./hexNeighbours";
 import type { ScoutingChoice } from "./ScoutingChoice";
+import { SENTENCE_HEIGHT } from "./SENTENCE_HEIGHT";
 import type { TileChoice } from "./TileChoice";
 import type { TilesInView } from "./TilesInView";
 
 const STEPS_CARD_HEIGHT = 150;
-const SENTENCE_HEIGHT = 70;
 
 export function tilesInViewOf(
   scouting: ScoutingChoice | null,
