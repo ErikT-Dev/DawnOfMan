@@ -5,4 +5,5 @@ export type TileBonusChoice = {
   readonly chosen: TileBonus | null;
   readonly foundTiles: ReadonlyArray<HexKey> | null;
   readonly toggle: (bonus: TileBonus) => void;
+  readonly clear: () => void;
 };

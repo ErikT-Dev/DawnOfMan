@@ -3,6 +3,7 @@ import type { RoomPlayerView } from "../shared/RoomPlayerView";
 import type { ChatStore } from "./ChatStore";
 import styles from "./GameChat.module.css";
 import { ownChatIdIn } from "./ownChatIdIn";
+import place from "./SharedPlace.module.css";
 import { unreadChatCount } from "./unreadChatCount";
 import { useChatState } from "./useChatState";
 
@@ -15,7 +16,7 @@ type Props = {
 export function GameChatButton({ chat, players, onOpen }: Props): ReactElement {
   const unread = unreadChatCount(useChatState(chat), ownChatIdIn(players));
   return (
-    <button type="button" className={styles["open"]} aria-expanded={false} onClick={onOpen}>
+    <button type="button" className={place["open"]} aria-expanded={false} onClick={onOpen}>
       Chat{" "}
       <span aria-live="polite">
         {unread === 0 ? null : (

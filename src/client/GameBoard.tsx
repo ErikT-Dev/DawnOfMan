@@ -19,12 +19,12 @@ import { GameSidePanel } from "./GameSidePanel";
 import { isStillPlaying } from "./isStillPlaying";
 import { OpenCloseVote } from "./OpenCloseVote";
 import { OpenGameWindow } from "./OpenGameWindow";
-import type { TileBonusChoice } from "./TileBonusChoice";
 import { TurnBar } from "./TurnBar";
 import { useGameChoices } from "./useGameChoices";
 import { useGameWindow } from "./useGameWindow";
+import { useLitTiles } from "./useLitTiles";
+import { usePlaceUnderTribes } from "./usePlaceUnderTribes";
 import { useShownTribe } from "./useShownTribe";
-import { useTileBonusChoice } from "./useTileBonusChoice";
 
 type Props = {
   readonly store: GameStore;
@@ -38,16 +38,13 @@ type Props = {
   readonly parts: GameScreenParts;
   readonly matchRecord: ReactNode;
   readonly isChatOpen: boolean;
+  readonly onCloseChat: () => void;
   readonly chat: ReactNode;
 };
 
-function shownHex(choices: GameChoices): GameChoices["selected"] {
-  return choices.scouting === null && !choices.isChoosingForAction ? choices.selected : null;
-}
-
 type DrawnGame = Pick<GameMapProps, "view" | "selectedHexPicture"> & {
   readonly choices: GameChoices;
-  readonly found: TileBonusChoice["foundTiles"];
+  readonly found: GameMapProps["foundTiles"];
 };
 
 function mapPropsOf({ choices, found, ...drawn }: DrawnGame): GameMapProps {
@@ -58,14 +55,14 @@ function mapPropsOf({ choices, found, ...drawn }: DrawnGame): GameMapProps {
 }
 
 export function GameBoard(props: Props): ReactElement {
-  const { store, view, state, room, players, steps, isChatOpen, chat } = props;
-  const choices = useGameChoices(store, view, state.pending);
-  const tileBonusChoice = useTileBonusChoice(view.own.tileBonuses);
+  const { store, view, state, room, players, steps } = props;
+  const place = usePlaceUnderTribes(props.parts.findPanelMemory, props);
+  const choices = useGameChoices(store, view, state.pending, place);
+  const { foundTiles, tileSearch, tileBonusChoice } = useLitTiles(view);
   const { shownSeat, showTribe } = useShownTribe(view);
   const { openWindow, toggleWindow, closeWindow } = useGameWindow(view, props.matchRecord !== null);
   const [hexPicture, setHexPicture] = useState<HTMLCanvasElement | null>(null);
-  const found = tileBonusChoice.foundTiles;
-  const drawn = { view, choices, found, selectedHexPicture: hexPicture };
+  const drawn = { view, choices, found: foundTiles, selectedHexPicture: hexPicture };
   const messages = <GameMessages store={store} state={state} />;
   const vote = isStillPlaying(view) ? (
     <OpenCloseVote room={room} clockOffsetMs={state.clockOffsetMs} steps={steps} />
@@ -73,9 +70,8 @@ export function GameBoard(props: Props): ReactElement {
   const shared = { view, players, clockOffsetMs: state.clockOffsetMs };
   const acts = { onSend: choices.send, onChooseTile: choices.chooseTileFor };
   const windows = { openWindow, onToggleWindow: toggleWindow };
-  const screenClass = `${styles["screen"] ?? ""} ${isChatOpen ? (styles["withChat"] ?? "") : ""}`;
   return (
-    <section className={screenClass} aria-label="Game">
+    <section className={styles["screen"]} aria-label="Game">
       <GameMapPlace parts={props.parts} {...mapPropsOf(drawn)} />
       <GameHud choices={choices}>
         <TurnBar {...shared} {...windows} />
@@ -84,9 +80,11 @@ export function GameBoard(props: Props): ReactElement {
           matchPlayers={room.matchPlayers}
           shownSeat={shownSeat}
           onShowBoard={showTribe}
-          hexAt={shownHex(choices)}
+          choices={choices}
+          place={place}
+          tileSearch={tileSearch}
+          chat={props.chat}
           hexPictureRef={setHexPicture}
-          {...acts}
         />
         <GameSidePanel
           {...props}
@@ -100,7 +98,6 @@ export function GameBoard(props: Props): ReactElement {
           onOpenWindow={toggleWindow}
         />
         <BottomBar {...shared} {...windows} choices={choices} />
-        {chat}
         <OpenGameWindow
           {...props}
           window={openWindow}

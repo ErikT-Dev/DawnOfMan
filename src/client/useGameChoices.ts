@@ -8,6 +8,7 @@ import { moveChoiceOf } from "./moveChoiceOf";
 import type { PendingAction } from "./PendingAction";
 import { tilesInViewOf } from "./tilesInViewOf";
 import type { TileAction } from "./TileAction";
+import type { TileCover } from "./TileCover";
 import type { TileStep } from "./TileStep";
 import { useEscapeKey } from "./useEscapeKey";
 import { useListedTile } from "./useListedTile";
@@ -21,8 +22,9 @@ export function useGameChoices(
   store: GameStore,
   view: PlayerView,
   pending: ReadonlyArray<PendingAction>,
+  cover: TileCover,
 ): GameChoices {
-  const { selected, selectedUnit, setSelected } = useSelectedHex(view);
+  const { selected, selectedUnit, setSelected, openTile } = useSelectedHex(view, cover);
   const { scouting, scoutFrom } = useScouting(view, pending);
   const tileAction = useTileAction(view);
   const isChoosingForAction = tileAction.choice !== null;
@@ -42,10 +44,8 @@ export function useGameChoices(
       tileAction.start(step.action);
     }
   }
-  const tileChoosing = useTileChoosing(
-    scouting?.choice ?? asked ?? moveChoiceOf(view, selectedUnit),
-    takeStep,
-  );
+  const choice = scouting?.choice ?? asked ?? moveChoiceOf(view, selectedUnit);
+  const tileChoosing = useTileChoosing(choice, takeStep);
   function chooseTileFor(action: TileAction | null): void {
     tileChoosing.letGo();
     tileAction.start(action);
@@ -53,7 +53,7 @@ export function useGameChoices(
   useEscapeKey(isChoosingForAction ? chooseTileFor.bind(null, null) : null);
   function select(at: HexKey | null): void {
     chooseTileFor(null);
-    setSelected(at);
+    openTile(at);
   }
   const listed = useListedTile(view, tilesInViewOf(scouting, asked));
   const clicked = { view, selected, scouting, isChoosingForAction, tileChoosing };

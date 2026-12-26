@@ -12,5 +12,8 @@ export function useTileBonusChoice(bonuses: ReadonlyArray<TileBonus>): TileBonus
     toggle: (bonus) => {
       setChosenName(bonus === chosen ? null : tileBonusName(bonus));
     },
+    clear: () => {
+      setChosenName(null);
+    },
   };
 }
