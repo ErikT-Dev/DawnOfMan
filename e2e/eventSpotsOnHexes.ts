@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { EVENT_SPOT_NAMES } from "../src/shared/EVENT_SPOT_NAMES";
 
-const UNIT_LAND = /, (?<land>[^,]+)$/u;
+const UNIT_LAND = / in (?<land>[^,]+)/u;
 
 function unitList(page: Page): ReturnType<Page["getByRole"]> {
   return page.getByRole("list", { name: "Your units", exact: true });

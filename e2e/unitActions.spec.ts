@@ -10,7 +10,7 @@ import { secondWindow } from "./secondWindow";
 import { startMatch } from "./startMatch";
 import { test } from "./test";
 
-const FORAGING_GIVES = /Foraging gives(?<effect>.*)Exhaustion/u;
+const FORAGING_GIVES = /Foraging gives(?<effect>.*?)(?:Exhaustion|Settlement|Event|$)/u;
 const COST = /-\d+ (?<resource>\w+)/gu;
 const COST_A_NEW_TRIBE_CAN_PAY = "Health";
 const INHOSPITABLE = EVENT_SPOT_TEXTS.Inhospitable;
@@ -62,7 +62,7 @@ async function forageAndSeeTheUnitTapped({ player, unit }: Forager): Promise<voi
   if (!(await player.page.getByLabel("Hex board").isVisible())) {
     await tapped.click();
   }
-  await expect(player.page.getByLabel("Hex board")).toContainText("ExhaustionNone");
+  await expect(player.page.getByLabel("Hex board")).not.toContainText("Exhaustion");
 }
 
 async function forageAndSeeTheRefusal(player: Player): Promise<void> {
