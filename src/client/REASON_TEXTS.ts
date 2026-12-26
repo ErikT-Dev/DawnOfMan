@@ -59,6 +59,8 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   chat_limit_reached: "You have sent 100 messages in this room and can send no more here.",
   cannot_mute: "You can mute only another player in this room.",
   not_your_turn: "It is not your turn.",
+  choice_waiting: "Finish the scouting you have begun first.",
+  nothing_to_choose: "There is no scouting under way.",
   cannot_pay: "Your tribe does not hold enough to pay that cost.",
   no_such_unit: "None of your units of the kind that action needs stands there.",
   unit_tapped: "That unit is tapped until your next turn.",

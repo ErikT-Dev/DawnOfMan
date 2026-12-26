@@ -5,6 +5,7 @@ import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { TribeView } from "../../src/shared/TribeView.ts";
 import { decksForThen } from "./decksForThen.ts";
 import { hexesForThen } from "./hexesForThen.ts";
+import { scoutingForThen } from "./scoutingForThen.ts";
 import { stealPricesForThen } from "./stealPricesForThen.ts";
 import { tileBonusesForThen } from "./tileBonusesForThen.ts";
 import { tribesForThen } from "./tribesForThen.ts";
@@ -67,6 +68,8 @@ function viewFieldForThen(
       return stealPricesForThen(view.own.stealPrices, expected);
     case "tile_bonuses":
       return tileBonusesForThen(view.own.tileBonuses, expected);
+    case "scouting":
+      return scoutingForThen(view.own.scouting, expected);
     case "event_deck":
       return "eventDeck" in view ? view : "hidden";
     case "seed":

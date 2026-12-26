@@ -43,7 +43,7 @@ export function tileChoicesOf(
   tribe: Tribe,
   discovered: ReadonlyArray<HexKey>,
 ): TileChoices {
-  if (state.winners !== null || state.closedAt !== null) {
+  if (state.winners !== null || state.closedAt !== null || state.scouting !== null) {
     return NO_TILE_CHOICES;
   }
   const choice = state.waitingChoice;

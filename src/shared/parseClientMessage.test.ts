@@ -23,6 +23,24 @@ describe("parseClientMessage", () => {
     expect(scouts.map(parse)).toEqual(scouts.map((value) => ({ ok: true, value })));
   });
 
+  it("reads the steps of a scouting and rejects one without its hex as malformed", () => {
+    const steps = [
+      { ...ACTION_ENVELOPE, type: "start_scouting", unit: "0,0", at: "1,0" },
+      { ...ACTION_ENVELOPE, type: "uncover", at: "1,-1" },
+      { ...ACTION_ENVELOPE, type: "finish_scouting", moveTo: "1,0" },
+      { ...ACTION_ENVELOPE, type: "finish_scouting" },
+    ];
+    const outOfShape = [
+      { ...ACTION_ENVELOPE, type: "start_scouting", unit: "0,0" },
+      { ...ACTION_ENVELOPE, type: "uncover", at: "here" },
+      { ...ACTION_ENVELOPE, type: "finish_scouting", moveTo: null },
+    ];
+    expect(steps.map(parse)).toEqual(steps.map((value) => ({ ok: true, value })));
+    expect(outOfShape.map(parse)).toEqual(
+      outOfShape.map(() => ({ ok: false, error: "malformed_message" })),
+    );
+  });
+
   it("reads a create and a train", () => {
     const messages = [
       { ...ACTION_ENVELOPE, type: "create", parents: ["0,0", "1,0"], at: "1,-1" },

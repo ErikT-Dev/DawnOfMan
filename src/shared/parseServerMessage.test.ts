@@ -91,6 +91,7 @@ const VIEW = {
       homeTerrain: ["0,0"],
       escape: [{ at: "2,0", path: ["1,0", "2,0"] }],
     },
+    scouting: { unit: "0,0", opened: ["1,0"], canUncover: ["2,0"], canEnter: [] },
   },
 };
 
@@ -173,13 +174,14 @@ describe("parseServerMessage", () => {
     expect(bonuses).toHaveLength(1);
   });
 
-  it("rejects a view with a price, a board action or a tile bonus out of shape as malformed", () => {
+  it("rejects a view with a price, a board action, a tile bonus or a scouting out of shape as malformed", () => {
     const { own } = VIEW;
     const outOfShape = [
       { stealPrices: [{ card: 5, influence: -1 }] },
       { boardActions: { ...own.boardActions, boxes: [2] } },
       { tileBonuses: own.tileBonuses.map((bonus) => ({ ...bonus, at: ["here"] })) },
       { tileChoices: { ...own.tileChoices, exhaust: ["here"] } },
+      { scouting: { ...own.scouting, opened: ["here"] } },
     ];
     expect(
       outOfShape.map((change) =>

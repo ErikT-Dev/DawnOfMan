@@ -210,6 +210,7 @@ describe("viewFor", () => {
           },
         ],
       },
+      scouting: null,
     });
     expect(viewFor(state, 2, 0).own).toEqual({
       domesticationRange: 1,
@@ -231,6 +232,7 @@ describe("viewFor", () => {
       boardActions: { boxes: [], clearMarks: false, influenceToCraft: true },
       tileBonuses: [],
       tileChoices: NO_TILE_CHOICES,
+      scouting: null,
     });
   });
 

@@ -12,6 +12,7 @@ import { learningsOf } from "../../src/rules/learningsOf.ts";
 import { namedTechEffectsOf } from "../../src/rules/namedTechEffectsOf.ts";
 import { ownForageEffectOf } from "../../src/rules/ownForageEffectOf.ts";
 import { payableBoardActionsOf } from "../../src/rules/payableBoardActionsOf.ts";
+import { scoutingViewOf } from "../../src/rules/scoutingViewOf.ts";
 import { seasonOf } from "../../src/rules/seasonOf.ts";
 import { stealPricesFor } from "../../src/rules/stealPricesFor.ts";
 import { tileBonusesOf } from "../../src/rules/tileBonusesOf.ts";
@@ -66,6 +67,7 @@ function ownInformation(room: RoomMatch, parts: SeatlessParts, viewer: Tribe | u
       viewer,
       discoveredHexes.map(({ at }) => at),
     ),
+    scouting: scoutingViewOf(room.state, viewer),
   };
 }
 

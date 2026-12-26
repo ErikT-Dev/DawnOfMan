@@ -1,33 +1,21 @@
 import type { HexKey } from "../shared/HexKey";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
+import { canPayForScouting } from "./canPayForScouting";
 import { findActingUnit } from "./findActingUnit";
 import { findEntryRejection } from "./findEntryRejection";
-import { gainCraft } from "./gainCraft";
-import { gainWhatFits } from "./gainWhatFits";
 import type { GameState } from "./GameState";
 import { hexDistance } from "./hexDistance";
 import { hexNeighbours } from "./hexNeighbours";
+import { isFaceDownAt } from "./isFaceDownAt";
 import { MOVES_PER_TURN } from "./MOVES_PER_TURN";
 import type { ScoutAction } from "./ScoutAction";
-import { SCOUT_COST } from "./SCOUT_COST";
-import { SCOUT_CRAFT } from "./SCOUT_CRAFT";
-import { techEffectsOf } from "./techEffectsOf";
+import { scoutedHexCountOf } from "./scoutedHexCountOf";
 import type { Tribe } from "./Tribe";
+import { tribeAfterScoutingPaid } from "./tribeAfterScoutingPaid";
+import { tribeWithUnitMoved } from "./tribeWithUnitMoved";
 import type { Unit } from "./Unit";
-
-function isFaceDownAt(state: GameState, at: HexKey): boolean {
-  return state.hexes.some((hex) => hex.at === at && !hex.isFaceUp);
-}
-
-const SCOUTED_HEXES_WITHOUT_TECHS = 2;
-
-function scoutedHexCountOf(tribe: Tribe): number {
-  return techEffectsOf(tribe).reduce(
-    (count, effect) => (effect.kind === "scouting_hexes" ? count + effect.amount : count),
-    SCOUTED_HEXES_WITHOUT_TECHS,
-  );
-}
+import { withHexesFaceUp } from "./withHexesFaceUp";
 
 function isNextToAny(at: HexKey, others: ReadonlyArray<HexKey>): boolean {
   return others.some((other) => hexDistance(at, other) === 1);
@@ -99,14 +87,6 @@ function findMoveToRejection(
   return findEntryRejection(revealed, { tribe, from: scout.unit, to: moveTo });
 }
 
-function canPay(tribe: Tribe): boolean {
-  return (
-    tribe.food >= SCOUT_COST.food &&
-    tribe.action >= SCOUT_COST.action &&
-    tribe.influence >= SCOUT_COST.influence
-  );
-}
-
 function findScoutRejection(
   revealed: GameState,
   scout: ScoutAction,
@@ -123,28 +103,7 @@ function findScoutRejection(
   if (moveToRejection !== undefined) {
     return moveToRejection;
   }
-  return canPay(tribe) ? undefined : "cannot_pay";
-}
-
-function scoutingTribe(tribe: Tribe, scout: ScoutAction): Tribe {
-  const scoutingGains = techEffectsOf(tribe).flatMap((effect) =>
-    effect.kind === "action_bonus" && effect.action === "Scouting" ? [effect.gain] : [],
-  );
-  const scouted = gainCraft(
-    {
-      ...tribe,
-      food: tribe.food - SCOUT_COST.food,
-      action: tribe.action - SCOUT_COST.action,
-      influence: tribe.influence - SCOUT_COST.influence,
-      units: tribe.units.map((unit) =>
-        unit.at === scout.unit
-          ? { ...unit, at: scout.moveTo ?? unit.at, movesUsed: unit.movesUsed + 1 }
-          : unit,
-      ),
-    },
-    SCOUT_CRAFT,
-  );
-  return gainWhatFits(scouted, scoutingGains);
+  return canPayForScouting(tribe) ? undefined : "cannot_pay";
 }
 
 export function scoutHexes(state: GameState, scout: ScoutAction): Result<GameState, ReasonCode> {
@@ -157,18 +116,19 @@ export function scoutHexes(state: GameState, scout: ScoutAction): Result<GameSta
   if (revealRejection !== undefined) {
     return { ok: false, error: revealRejection };
   }
-  const revealed: GameState = {
-    ...state,
-    hexes: state.hexes.map((hex) =>
-      scout.reveal.includes(hex.at) ? { ...hex, isFaceUp: true } : hex,
-    ),
-  };
+  const revealed = withHexesFaceUp(state, scout.reveal);
   const rejection = findScoutRejection(revealed, scout, tribe, unit);
   if (rejection !== undefined) {
     return { ok: false, error: rejection };
   }
   const tribes = state.tribes.map((candidate) =>
-    candidate === tribe ? scoutingTribe(candidate, scout) : candidate,
+    candidate === tribe
+      ? tribeWithUnitMoved(
+          tribeAfterScoutingPaid(candidate, scout.unit),
+          scout.unit,
+          scout.moveTo ?? scout.unit,
+        )
+      : candidate,
   );
   return { ok: true, value: { ...revealed, tribes } };
 }

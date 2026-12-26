@@ -2,6 +2,7 @@ import type { AtOnlyIntentType } from "../shared/AtOnlyIntentType";
 import type { CardIntentType } from "../shared/CardIntentType";
 import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
 import { isCardIntent } from "../shared/isCardIntent";
+import { isScoutingIntent } from "../shared/isScoutingIntent";
 import { isSettlementIntent } from "../shared/isSettlementIntent";
 import { isTraditionIntent } from "../shared/isTraditionIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
@@ -13,6 +14,7 @@ import { adoptTradition } from "./adoptTradition";
 import { answerEscape } from "./answerEscape";
 import { answerLoseUnit } from "./answerLoseUnit";
 import { answerMakeRoom } from "./answerMakeRoom";
+import { applyScoutingAction } from "./applyScoutingAction";
 import { attackUnit } from "./attackUnit";
 import { buildSettlement } from "./buildSettlement";
 import { chooseLater } from "./chooseLater";
@@ -166,6 +168,9 @@ function applyAction(state: GameState, action: PlayerAction): Result<GameState, 
   if (isChoiceAnswer(action)) {
     return { ok: false, error: "invalid_choice" };
   }
+  if (isScoutingIntent(action)) {
+    return applyScoutingAction(state, action);
+  }
   switch (action.type) {
     case "move":
       return moveUnit(state, action);
@@ -196,7 +201,9 @@ function applyActionOrAnswer(state: GameState, action: PlayerAction): Result<Gam
     return { ok: false, error: "not_your_turn" };
   }
   if (choice === null) {
-    return applyAction(state, action);
+    return state.scouting === null || isScoutingIntent(action)
+      ? applyAction(state, action)
+      : { ok: false, error: "choice_waiting" };
   }
   const answered = applyWhileChoiceWaits(state, choice, action);
   return answered.ok ? { ok: true, value: withNextQueuedChoice(answered.value) } : answered;

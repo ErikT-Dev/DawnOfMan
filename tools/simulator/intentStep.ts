@@ -4,11 +4,13 @@ import type { ConquestChoice } from "../../src/shared/ConquestChoice.ts";
 import type { GameIntent } from "../../src/shared/GameIntent.ts";
 import { isAtOnlyIntent } from "../../src/shared/isAtOnlyIntent.ts";
 import { isCardIntent } from "../../src/shared/isCardIntent.ts";
+import { isScoutingIntent } from "../../src/shared/isScoutingIntent.ts";
 import { isSettlementIntent } from "../../src/shared/isSettlementIntent.ts";
 import { isTraditionIntent } from "../../src/shared/isTraditionIntent.ts";
 import { isTypeOnlyIntent } from "../../src/shared/isTypeOnlyIntent.ts";
 import type { MasterTarget } from "../../src/shared/MasterTarget.ts";
 import type { Resource } from "../../src/shared/Resource.ts";
+import type { ScoutingIntentType } from "../../src/shared/ScoutingIntentType.ts";
 import type { SettlementIntentType } from "../../src/shared/SettlementIntentType.ts";
 import type { TraditionIntentType } from "../../src/shared/TraditionIntentType.ts";
 import type { ActionMessageParts } from "./ActionMessageParts.ts";
@@ -59,11 +61,19 @@ function describeCardIntent(
 
 type HexIntent = Extract<
   GameIntent,
-  { readonly type: AtOnlyIntentType | SettlementIntentType | TraditionIntentType }
+  {
+    readonly type:
+      AtOnlyIntentType | ScoutingIntentType | SettlementIntentType | TraditionIntentType;
+  }
 >;
 
 function isHexIntent(intent: GameIntent): intent is HexIntent {
-  return isAtOnlyIntent(intent) || isSettlementIntent(intent) || isTraditionIntent(intent);
+  return (
+    isAtOnlyIntent(intent) ||
+    isScoutingIntent(intent) ||
+    isSettlementIntent(intent) ||
+    isTraditionIntent(intent)
+  );
 }
 
 function describeTraditionIntent(
@@ -79,6 +89,9 @@ function describeHexIntent(intent: HexIntent): string {
   if (isTraditionIntent(intent)) {
     return describeTraditionIntent(intent);
   }
+  if (isScoutingIntent(intent)) {
+    return describeScoutingIntent(intent);
+  }
   if (!isSettlementIntent(intent)) {
     return `${intent.type} at ${intent.at}`;
   }
@@ -87,6 +100,19 @@ function describeHexIntent(intent: HexIntent): string {
   }
   const level = intent.type === "rebuild" ? ` ${intent.level}` : "";
   return `${intent.type}${level} at ${intent.at} helped from ${intent.helper}`;
+}
+
+function describeScoutingIntent(
+  intent: Extract<GameIntent, { readonly type: ScoutingIntentType }>,
+): string {
+  switch (intent.type) {
+    case "start_scouting":
+      return `start_scouting from ${intent.unit} at ${intent.at}`;
+    case "uncover":
+      return `uncover ${intent.at}`;
+    case "finish_scouting":
+      return `finish_scouting${intent.moveTo === undefined ? "" : ` moving to ${intent.moveTo}`}`;
+  }
 }
 
 function describeIntent(intent: GameIntent): string {

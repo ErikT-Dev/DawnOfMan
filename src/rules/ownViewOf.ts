@@ -8,6 +8,7 @@ import { learningsOf } from "./learningsOf";
 import { namedTechEffectsOf } from "./namedTechEffectsOf";
 import { ownForageEffectOf } from "./ownForageEffectOf";
 import { payableBoardActionsOf } from "./payableBoardActionsOf";
+import { scoutingViewOf } from "./scoutingViewOf";
 import { stealPricesFor } from "./stealPricesFor";
 import { tileBonusesOf } from "./tileBonusesOf";
 import { tileChoicesOf } from "./tileChoicesOf";
@@ -44,5 +45,6 @@ export function ownViewOf(
       viewer,
       discoveredHexes.map(({ at }) => at),
     ),
+    scouting: scoutingViewOf(state, viewer),
   };
 }

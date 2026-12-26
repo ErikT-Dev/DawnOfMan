@@ -27,4 +27,12 @@ export const OWN_VIEW_SCHEMA = v.object({
   }),
   tileBonuses: v.array(v.object({ ...FORAGING_LEARNING_ENTRIES, at: v.array(HEX_KEY_SCHEMA) })),
   tileChoices: TILE_CHOICES_SCHEMA,
+  scouting: v.nullable(
+    v.object({
+      unit: HEX_KEY_SCHEMA,
+      opened: v.array(HEX_KEY_SCHEMA),
+      canUncover: v.array(HEX_KEY_SCHEMA),
+      canEnter: v.array(HEX_KEY_SCHEMA),
+    }),
+  ),
 });
