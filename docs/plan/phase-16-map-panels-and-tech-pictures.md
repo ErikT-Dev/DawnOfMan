@@ -434,6 +434,16 @@ Settled while building item 12 (Q167).
 - Q167.5: below 1600 pixels wide Find's icons scroll inside its panel, and the open chat takes three quarters of the column, so that messages fit
   with 4 players. Option: half for each. Shows up at 1280x720.
 
+Settled while building item 10.2 (Q168).
+
+- Q168.1 (spec UI2.9): the name of a tech gets no icon, also when a stat is part of it ("Storing Food"); the tech's text does. Option: an icon inside
+  the name. Shows up on the cards, in Learnings and in Abilities.
+- Q168.2 (spec UI2.9): every drop-down on the game screen is a row of buttons, also the choice of a tech for Gathering, which names no stat. Option:
+  keep a drop-down there. Shows up in the tile's panel, the stats panel and Discoveries.
+- Q168.3: the match record has its icons in the match and on the match history pages, as it is the same table. Option: only in the match.
+- Q168.4: a username with a stat in it gets no icon. Option: none. Shows up in the messages.
+- Q168.5: every browser test that takes a picture of the game screen fails when a stat has no icon there. Option: a check by eye.
+
 ## Waiting for the owner
 
 - [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -682,8 +692,16 @@ come when what they need is there; then 15, 16, 17.1 to 17.12, 18. The owner wan
     stats wherever they stand as a word, so give it texts about stats, not chat or player names. For an icon alone use `GameIcon`; the six new names
     ("Victory points", "End points", "Age", "Upkeep", "Experience", "Craft") work there too. Use the tone `own-dark` on paper. The 11 full-colour
     icons ignore the tone.
-- [ ] **10.2 Icons: before every stat** [before] (large). UI2.9, point 13. After 8, 11 and 12, so each place is done once. Drop-downs that name a
+- [x] **10.2 Icons: before every stat** [before] (large). UI2.9, point 13. After 8, 11 and 12, so each place is done once. Drop-downs that name a
   stat become rows of buttons: `GiveUpChoice`, `PlentyChoiceField`, `TechChoice`.
+  - Done (2026-12-27). Every text about stats on the game screen goes through `StatText`, which now also knows the tech names with a stat in them and
+    leaves them alone. `ChoiceButtons.tsx` is the row of buttons. `expectStatsWithIcons` in `checkScreen` finds a stat without its icon in every
+    browser test of the game screen. First, as its own commit, Q167.4: a search never darkens a tile that can be chosen.
+  - Two browser tests had failed since the texts they read changed in earlier items (`eventSpots.spec.ts`, `unitActions.spec.ts`); fixed. `undiscoveredMap.spec.ts` now leaves the
+    event cards and the stats panel out of its picture: the icons move their edges by part of a pixel, and the test is about the fog.
+  - For later items, 13 and 14: give `StatText` the tone `own-dark` on a pale panel. `MatchRecordTable.tsx` has `own-light` and also shows on the
+    match history pages, so 14 has to choose its tone by where it stands. 13: the new buttons are styled in `ChoiceButtons.module.css`. A new text
+    that names a stat needs `StatText`; put a player's name beside it, not in it.
 - [x] **11 Stats panel, board actions and bottom bar** [before] (large). UI1.3, UI2.6, UI2.7; `boardGroups.ts`, `ResourceRow.tsx`, `UnitRow.tsx`,
   `BoardActions.tsx`, `TileBonuses.tsx`. Shows 3.1's fields; "Foraging" leaves Learnings.
   - Done (2026-12-26). The board is built in `TribeBoard.tsx` from one component per group; what can be paid for comes from `own.boardActions` only.

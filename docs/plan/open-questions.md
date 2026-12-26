@@ -6281,3 +6281,18 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   5. **Heights on a small screen.** Below 1600 pixels wide Find's icons scroll between its title and its result line, and the open chat takes three
      quarters of the column, so that messages still fit with 4 players; the tribes panel scrolls in what is left. Option: half for each. Easy to undo.
 - **Where:** `src/client/SharedPlace.tsx`, `usePlaceUnderTribes.ts`, `FindPanel.tsx`, `tilesWithAnyOf.ts`.
+
+## Q168. Settled while an icon was put before every stat (phase 16, item 10.2)
+
+- **From:** the builder of item 10.2 (2026-12-27).
+- **Questions and solutions:**
+  1. **Tech names with a stat in them** (15, such as "Storing Food" and "Idea of Deity"). They are names, so they get no icon; the tech's text does.
+     UI2.9 says so now. Option: an icon inside the name. Easy to undo.
+  2. **Which drop-downs become buttons.** All three on the game screen: what to give up, Plenty's choice, and the choice for a tech. The last also
+     when it offers techs instead of stats (Gathering), so that a choice always looks the same. "Nothing" is a button too. The number of players of a
+     new room stays a drop-down: it names no stat. Option: keep a drop-down for Gathering. Easy to undo.
+  3. **The match record** is the same table in its window over the game and on the match history pages, so its icons show on both. Option: only in the
+     game. Easy to undo.
+  4. **Usernames** with a stat in them ("Food") get no icon. Easy to undo.
+  5. **The check.** Every browser test that takes a picture of the game screen also fails when a stat is written without its icon. It leaves out what
+     only screen readers read. Option: a check by eye. Easy to undo.
