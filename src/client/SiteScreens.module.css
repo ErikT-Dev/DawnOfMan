@@ -12,6 +12,33 @@
   height: calc(100vh - 2 * var(--space-large));
 }
 
+.art::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--colour-ground) center / cover no-repeat;
+}
+
+.art > .heading {
+  text-shadow:
+    var(--shadow-board),
+    0 0 28px var(--colour-ground),
+    0 0 10px var(--colour-ground);
+}
+
+.art1::before {
+  background-image: url("/backgrounds/camp.webp");
+}
+
+.art2::before {
+  background-image: url("/backgrounds/dawn.webp");
+}
+
+.art3::before {
+  background-image: url("/backgrounds/cave.webp");
+}
+
 .match {
   position: fixed;
   inset: 0;
