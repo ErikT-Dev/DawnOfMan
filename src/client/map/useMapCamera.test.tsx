@@ -9,6 +9,7 @@ import { WHOLE_FOG_CAMERA } from "./WHOLE_FOG_CAMERA";
 
 type ProbeProps = {
   readonly roomCentre?: { readonly x: number; readonly y: number };
+  readonly timesShown?: number;
   readonly openingCamera?: MapCamera;
 };
 
@@ -18,6 +19,7 @@ const ROOM_REACH = { x: 200, y: 200 };
 function CameraProbe({
   roomCentre = { x: 0, y: 0 },
   openingCamera = WHOLE_FOG_CAMERA,
+  timesShown = 1,
 }: ProbeProps): ReactElement {
   const camera = useMapCamera(roomCentre, openingCamera);
   usePanByArrowKeys(camera);
@@ -37,7 +39,9 @@ function CameraProbe({
       <button
         type="button"
         onClick={() => {
-          camera.bringIntoView(TILE_PLACE, ROOM_REACH);
+          for (let time = 0; time < timesShown; time += 1) {
+            camera.bringIntoView(TILE_PLACE, ROOM_REACH);
+          }
         }}
       >
         Show tile
@@ -107,6 +111,12 @@ describe("the map camera", () => {
 
   it("moves only as far as needed to bring a tile into view", () => {
     render(<CameraProbe />);
+    fireEvent.click(screen.getByRole("button", { name: "Show tile" }));
+    expect(shown()).toBe("zoom 1.0000 pan -100.0 0.0 chosen 0");
+  });
+
+  it("moves once when the keyboard and a list bring tiles into view together", () => {
+    render(<CameraProbe timesShown={2} />);
     fireEvent.click(screen.getByRole("button", { name: "Show tile" }));
     expect(shown()).toBe("zoom 1.0000 pan -100.0 0.0 chosen 0");
   });

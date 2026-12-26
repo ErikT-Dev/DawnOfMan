@@ -118,7 +118,7 @@ export function useMapCamera(roomCentre: ScreenOffset, openingCamera: MapCamera)
       const x = stepInside(place.x, reach.x);
       const y = stepInside(place.y, reach.y);
       if (x !== 0 || y !== 0) {
-        changeCamera((current) => panCamera(current, x, y));
+        setMovedCamera(panCamera(camera, x, y));
       }
     },
     unlessDragged: (action) => (value) => {
