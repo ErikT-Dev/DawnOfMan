@@ -92,8 +92,8 @@
   matches together; ending the turn counts. A player who has reached the limit cannot create or
   join a room, take part in a rematch or continue a saved game until the next day. Time-outs and
   closing do not count. In a running match, their further actions are refused with
-  `daily_limit_reached`; ending the turn, the choices outside the actions (TL2) and making room in
-  a full pool are still accepted, and count.
+  `daily_limit_reached`; ending the turn, the choices outside the actions (TL2), making room in a
+  full pool and the further steps of a scouting under way (U6.2) are still accepted, and count.
 - **RM7.3** **Match starts per player:** a player can start at most 10 matches a day, counting
   every match they take part in from its start, rematches included. Continuing a saved game is
   not a start. It is checked when they create or join a room, when they ask for or accept a

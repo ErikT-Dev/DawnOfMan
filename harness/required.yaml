@@ -250,6 +250,7 @@ scenarios:
       - "A player who has taken 2000 actions today cannot take another"
       - "Ending the turn is still accepted at the daily limit and counts"
       - "A choice outside the actions is still accepted at the daily limit"
+      - { name: "A scouting under way can be finished at the daily limit", phase: "16" }
       - "A time-out does not count toward the actions of the day"
       - "A player at the daily action limit cannot join a room"
       - "A player at the daily action limit cannot continue a saved game"
