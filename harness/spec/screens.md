@@ -204,8 +204,9 @@ disagree, this file wins.
     foraging gives ("What it gives", side benefits included, costs not) and for the Action,
     Influence and Strength hexes ("Upgrades"). Each has its name and the number of discovered tiles
     that have it, and is faded at 0. Choosing icons gives the tiles that have any of them a bright
-    gold edge and darkens the other discovered tiles. A line says what is looked for and how many
-    tiles match, and "Clear" ends it. The search goes on while the panel is hidden, and is not
+    gold edge and darkens the other discovered tiles, except those that can be chosen (UI2.2): they
+    glow as without a search, inside the bright edge when they match. A line says what is looked
+    for and how many tiles match, and "Clear" ends it. The search goes on while the panel is hidden, and is not
     drawn while the player scouts. Undiscovered tiles are never lit or counted.
 
 ## 3. Other screens
