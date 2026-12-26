@@ -1,9 +1,11 @@
 import { useThree } from "@react-three/fiber";
 import type { ReactElement, ReactNode } from "react";
 import type { HexKey } from "../../shared/HexKey";
-import { hexCentre } from "../hexCentre";
+import { fittedScaleOf } from "./fittedScaleOf";
 import type { MapCamera } from "./MapCamera";
 import type { MapRoom } from "./MapRoom";
+import { spanOfHexes } from "./spanOfHexes";
+import { WHOLE_FOG_MARGIN } from "./WHOLE_FOG_MARGIN";
 
 type Props = {
   readonly hexes: ReadonlyArray<HexKey>;
@@ -13,26 +15,14 @@ type Props = {
   readonly children: ReactNode;
 };
 
-const HEX_MARGIN = 1.5;
-
-function spanOf(values: ReadonlyArray<number>): { readonly middle: number; readonly size: number } {
-  const lowest = Math.min(...values);
-  const highest = Math.max(...values);
-  return { middle: (lowest + highest) / 2, size: highest - lowest + 2 * HEX_MARGIN };
-}
-
 export function FitScene({ hexes, tilt, camera, room, children }: Props): ReactElement {
   const canvasWidth = useThree((three) => three.size.width);
   const canvasHeight = useThree((three) => three.size.height);
-  const width = room?.width ?? canvasWidth;
-  const height = room?.height ?? canvasHeight;
+  const size = room ?? { width: canvasWidth, height: canvasHeight };
   const offsetX = room?.offset.x ?? 0;
   const offsetY = room?.offset.y ?? 0;
-  const centres = hexes.map(hexCentre);
-  const across = spanOf(centres.map(([x]) => x));
-  const down = spanOf(centres.map(([, z]) => z));
-  const fitted = Math.min(width / across.size, height / (down.size * Math.cos(tilt)));
-  const scale = fitted * camera.zoom;
+  const { across, down } = spanOfHexes(hexes);
+  const scale = fittedScaleOf(hexes, WHOLE_FOG_MARGIN, tilt, size) * camera.zoom;
   const x = offsetX + camera.panX - across.middle * scale;
   const z = (offsetY + camera.panY) / Math.cos(tilt) - down.middle * scale;
   return (

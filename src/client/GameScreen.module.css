@@ -1,4 +1,6 @@
 .screen {
+  --game-map-right: calc(2 * var(--layout-edge) + var(--layout-stats-panel-width));
+
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -19,15 +21,17 @@
 .mapRoom {
   position: absolute;
   top: calc(2 * var(--layout-edge) + var(--layout-top-bar-height));
-  right: calc(2 * var(--layout-edge) + var(--layout-stats-panel-width));
+  right: var(--game-map-right);
   bottom: calc(2 * var(--layout-edge) + var(--layout-bottom-bar-height));
   left: calc(2 * var(--layout-edge) + var(--layout-side-panel-width));
   visibility: hidden;
   pointer-events: none;
 }
 
-.withChat .mapRoom {
-  right: calc(3 * var(--layout-edge) + var(--layout-stats-panel-width) + var(--layout-chat-width));
+.withChat {
+  --game-map-right: calc(
+    3 * var(--layout-edge) + var(--layout-stats-panel-width) + var(--layout-chat-width)
+  );
 }
 
 .hud {

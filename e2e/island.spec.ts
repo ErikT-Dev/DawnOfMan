@@ -12,6 +12,7 @@ import { playerOn } from "./playerOn";
 import { readRoomState } from "./readRoomState";
 import { secondWindow } from "./secondWindow";
 import { showMadeUpView } from "./showMadeUpView";
+import { showWholeFog } from "./showWholeFog";
 import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
 
@@ -26,7 +27,7 @@ async function expectReachable(button: Locator): Promise<void> {
   await button.click({ trial: true });
 }
 
-async function expectBarListsAndPanDownReachable(page: Page): Promise<void> {
+async function expectBarListsAndZoomOutReachable(page: Page): Promise<void> {
   const bar = page.getByRole("region", { name: "Selected unit and turn" });
   for (const listName of ["Your units", "Your settlements"]) {
     const buttons = bar.getByRole("list", { name: listName }).getByRole("button");
@@ -35,7 +36,7 @@ async function expectBarListsAndPanDownReachable(page: Page): Promise<void> {
       await expectReachable(button);
     }
   }
-  await expectReachable(mapViewButtons(page).getByRole("button", { name: "Pan down" }));
+  await expectReachable(mapViewButtons(page).getByRole("button", { name: "Zoom out" }));
 }
 
 async function clippedTrackTexts(page: Page): Promise<ReadonlyArray<string>> {
@@ -67,6 +68,7 @@ async function expectADrawingOfEachSelectedHex(page: Page): Promise<void> {
 }
 
 async function screenshotWholeAndClose(page: Page, testInfo: TestInfo): Promise<void> {
+  await showWholeFog(page);
   await steadyMapPicture(page);
   await checkScreen(page, testInfo, "island-whole");
   for (let step = 0; step < CLOSE_ZOOM_STEPS; step += 1) {
@@ -98,5 +100,5 @@ test("the island shows every land type, unit, settlement and domestication at wh
   await expectADrawingOfEachSelectedHex(first.page);
   await checkScreen(first.page, testInfo, "selected-hex");
   expect(await clippedTrackTexts(first.page)).toEqual([]);
-  await expectBarListsAndPanDownReachable(first.page);
+  await expectBarListsAndZoomOutReachable(first.page);
 });

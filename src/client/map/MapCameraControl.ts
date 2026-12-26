@@ -5,7 +5,6 @@ export type MapCameraControl = {
   readonly camera: MapCamera;
   readonly zoomIn: () => void;
   readonly zoomOut: () => void;
-  readonly showWholeIsland: () => void;
   readonly panUp: () => void;
   readonly panDown: () => void;
   readonly panLeft: () => void;

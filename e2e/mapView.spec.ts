@@ -1,36 +1,71 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { createMatch } from "../src/rules/createMatch";
+import type { GameState } from "../src/rules/GameState";
+import { viewFor } from "../src/rules/viewFor";
+import type { PlayerView } from "../src/shared/PlayerView";
+import { checkScreen } from "./checkScreen";
+import { clickMiddleOfMap } from "./clickMiddleOfMap";
+import { differingPixels } from "./differingPixels";
 import { inTurnOrder } from "./inTurnOrder";
 import { mapViewButtons } from "./mapViewButtons";
 import { ownBoard } from "./ownBoard";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
+import { showMadeUpView } from "./showMadeUpView";
+import { showWholeFog } from "./showWholeFog";
 import { startMatch } from "./startMatch";
 import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
 
-const PAN_BUTTONS = ["Pan up", "Pan left", "Pan right", "Pan down"] as const;
+const ARROW_KEYS = ["ArrowUp", "ArrowLeft", "ArrowRight", "ArrowDown"] as const;
+const MIDDLE_OF_THE_FOG = "0,0";
+const ISLAND_SEED = 11;
+const PIXELS_OF_A_MOVED_MAP = 10_000;
+const PIXELS_OF_A_STILL_MAP = 20;
 
-async function pressAndExpectNewPicture(
-  page: Page,
-  button: string,
-  before: Buffer,
-): Promise<Buffer> {
-  await mapViewButtons(page).getByRole("button", { name: button }).click();
+async function expectNewPicture(page: Page, cause: string, before: Buffer): Promise<Buffer> {
   const after = await steadyMapPicture(page);
-  expect(after.equals(before), `"${button}" changes the map`).toBe(false);
+  expect(await differingPixels(page, before, after), `${cause} moves the map`).toBeGreaterThan(
+    PIXELS_OF_A_MOVED_MAP,
+  );
   return after;
 }
 
-async function expectCameraButtonsMoveTheMap(page: Page): Promise<void> {
-  const whole = await steadyMapPicture(page);
-  const zoomed = await pressAndExpectNewPicture(page, "Zoom in", whole);
-  let picture = await pressAndExpectNewPicture(page, "Zoom in", zoomed);
-  picture = await pressAndExpectNewPicture(page, "Zoom out", picture);
-  for (const button of PAN_BUTTONS) {
-    picture = await pressAndExpectNewPicture(page, button, picture);
+async function pictureAfterKeysInTheMenu(page: Page, keys: ReadonlyArray<string>): Promise<Buffer> {
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.getByRole("dialog", { name: "Game menu" })).toBeVisible();
+  for (const key of [...keys, "Escape"]) {
+    await page.keyboard.press(key);
   }
-  await pressAndExpectNewPicture(page, "Show the whole island", picture);
-  expect((await steadyMapPicture(page)).equals(whole), "the whole island again").toBe(true);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  return steadyMapPicture(page);
+}
+
+async function expectButtonsAndArrowKeysMoveTheMap(page: Page): Promise<void> {
+  const buttons = mapViewButtons(page).getByRole("button");
+  await expect(buttons).toHaveText(["+", "−"]);
+  let picture = await steadyMapPicture(page);
+  await buttons.first().click();
+  picture = await expectNewPicture(page, "+", picture);
+  await buttons.last().click();
+  picture = await expectNewPicture(page, "−", picture);
+  for (const key of ARROW_KEYS) {
+    await page.keyboard.press(key);
+    picture = await expectNewPicture(page, key, picture);
+  }
+  const afterAWindow = await pictureAfterKeysInTheMenu(page, []);
+  const afterAKeyInAWindow = await pictureAfterKeysInTheMenu(page, ["ArrowLeft"]);
+  expect(await differingPixels(page, afterAWindow, afterAKeyInAWindow)).toBeLessThan(
+    PIXELS_OF_A_STILL_MAP,
+  );
+}
+
+function viewWithTheMiddle(state: GameState, isFaceUp: boolean): PlayerView {
+  const hexes = state.hexes.map((hex) => ({
+    ...hex,
+    isFaceUp: hex.at === MIDDLE_OF_THE_FOG ? isFaceUp : true,
+  }));
+  return viewFor({ ...state, hexes }, state.turn, 0);
 }
 
 async function boardRows(panel: Locator): Promise<Readonly<Record<string, string>>> {
@@ -73,11 +108,11 @@ async function expectBoardsOnTheMapMatchTheSelectedHex(page: Page): Promise<void
   ).toHaveText(`${pictureName}; selected`);
 }
 
-test("the map's boards, camera buttons and the Learnings read the same as the panels", async ({
+test("the map's boards, the ways to move it and the Learnings read the same as the panels", async ({
   page,
   browser,
   baseURL,
-}) => {
+}, testInfo) => {
   test.setTimeout(120_000);
   const ann = playerOn(page, "Ann");
   const bob = playerOn(await secondWindow(browser, page, baseURL ?? ""), "Bob");
@@ -86,6 +121,32 @@ test("the map's boards, camera buttons and the Learnings read the same as the pa
   await expect(ownBoard(first.page).getByRole("region", { name: "Learnings" })).toContainText(
     "Nothing learned for good yet.",
   );
-  await expectCameraButtonsMoveTheMap(first.page);
+  await steadyMapPicture(first.page);
+  await checkScreen(first.page, testInfo, "opening-view");
+  await expectButtonsAndArrowKeysMoveTheMap(first.page);
   await expectBoardsOnTheMapMatchTheSelectedHex(first.page);
+});
+
+test("a click on a discovered tile opens its panel, and one in the fog opens nothing", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(120_000);
+  const ann = playerOn(page, "Ann");
+  const bob = playerOn(await secondWindow(browser, page, baseURL ?? ""), "Bob");
+  await startMatch(ann, bob);
+  const { state } = createMatch(2, ISLAND_SEED, Date.now());
+  const middle = state.hexes.find((hex) => hex.at === MIDDLE_OF_THE_FOG);
+  await showMadeUpView(ann.page, viewWithTheMiddle(state, true));
+  await showMadeUpView(bob.page, viewWithTheMiddle(state, false));
+  for (const { page: window } of [ann, bob]) {
+    await showWholeFog(window);
+    await steadyMapPicture(window);
+    await clickMiddleOfMap(window);
+  }
+  const panelName = `Hex ${String(middle?.hex)}, ${middle?.land ?? ""}`;
+  await expect(ann.page.getByRole("region", { name: panelName })).toBeVisible();
+  await steadyMapPicture(bob.page);
+  await expect(bob.page.getByRole("region", { name: /^Hex \d+, / })).toHaveCount(0);
 });

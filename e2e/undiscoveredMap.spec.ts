@@ -12,6 +12,7 @@ import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
 import { showMadeUpView } from "./showMadeUpView";
 import { startMatch } from "./startMatch";
+import { showWholeFog } from "./showWholeFog";
 import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
 
@@ -38,6 +39,8 @@ test("the fog looks the same wherever undiscovered land out of sight lies", asyn
   expect(inSight.hexes.length).toBeLessThan(whole.hexes.length);
   await showMadeUpView(ann.page, whole);
   await showMadeUpView(bob.page, inSight);
+  await showWholeFog(ann.page);
+  await showWholeFog(bob.page);
   const wholeView = await steadyMapPicture(ann.page);
   await checkScreen(ann.page, testInfo, "undiscovered-map");
   const viewInSight = await steadyMapPicture(bob.page);

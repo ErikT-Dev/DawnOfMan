@@ -1,15 +1,23 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState, type ReactElement } from "react";
 import { describe, expect, it } from "vitest";
+import type { MapCamera } from "./MapCamera";
 import { MapCameraControls } from "./MapCameraControls";
 import { useMapCamera } from "./useMapCamera";
+import { usePanByArrowKeys } from "./usePanByArrowKeys";
+import { WHOLE_FOG_CAMERA } from "./WHOLE_FOG_CAMERA";
 
 type ProbeProps = {
   readonly roomCentre?: { readonly x: number; readonly y: number };
+  readonly openingCamera?: MapCamera;
 };
 
-function CameraProbe({ roomCentre = { x: 0, y: 0 } }: ProbeProps): ReactElement {
-  const camera = useMapCamera(roomCentre);
+function CameraProbe({
+  roomCentre = { x: 0, y: 0 },
+  openingCamera = WHOLE_FOG_CAMERA,
+}: ProbeProps): ReactElement {
+  const camera = useMapCamera(roomCentre, openingCamera);
+  usePanByArrowKeys(camera);
   const [chosen, setChosen] = useState(0);
   const { zoom, panX, panY } = camera.camera;
   return (
@@ -41,18 +49,15 @@ function drag(map: HTMLElement, distance: number): void {
 }
 
 describe("the map camera", () => {
-  it("zooms in and out by its buttons and goes back to the whole island", () => {
+  it("zooms in and out by its buttons", () => {
     render(<CameraProbe />);
     fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
     expect(shown()).toBe("zoom 1.2500 pan 0.0 0.0 chosen 0");
     fireEvent.click(screen.getByRole("button", { name: "Zoom out" }));
-    fireEvent.click(screen.getByRole("button", { name: "Zoom out" }));
-    expect(shown()).toBe("zoom 0.8000 pan 0.0 0.0 chosen 0");
-    fireEvent.click(screen.getByRole("button", { name: "Show the whole island" }));
     expect(shown()).toBe("zoom 1.0000 pan 0.0 0.0 chosen 0");
   });
 
-  it("zooms only between its least and most zoom", () => {
+  it("zooms no further than its most zoom and the whole fog", () => {
     render(<CameraProbe />);
     for (let step = 0; step < 12; step += 1) {
       fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
@@ -61,7 +66,7 @@ describe("the map camera", () => {
     for (let step = 0; step < 20; step += 1) {
       fireEvent.click(screen.getByRole("button", { name: "Zoom out" }));
     }
-    expect(shown()).toBe("zoom 0.7000 pan 0.0 0.0 chosen 0");
+    expect(shown()).toBe("zoom 1.0000 pan 0.0 0.0 chosen 0");
   });
 
   it("zooms in on a wheel turned up and out on a wheel turned down", () => {
@@ -69,9 +74,9 @@ describe("the map camera", () => {
     const map = screen.getByRole("img", { name: "Map" });
     fireEvent.wheel(map, { deltaY: -100 });
     expect(shown()).toMatch(/^zoom 1\.2500 /u);
+    fireEvent.wheel(map, { deltaY: -100 });
     fireEvent.wheel(map, { deltaY: 100 });
-    fireEvent.wheel(map, { deltaY: 100 });
-    expect(shown()).toMatch(/^zoom 0\.8000 /u);
+    expect(shown()).toMatch(/^zoom 1\.2500 /u);
   });
 
   it("moves the map by dragging, and a drag does not choose a hex", () => {
@@ -100,16 +105,60 @@ describe("the map camera", () => {
     expect(shown()).toBe("zoom 1.2500 pan -10.0 5.0 chosen 0");
   });
 
-  it("moves the map by its pan buttons", () => {
+  it("moves the map by the arrow keys", () => {
     render(<CameraProbe />);
-    fireEvent.click(screen.getByRole("button", { name: "Pan left" }));
-    fireEvent.click(screen.getByRole("button", { name: "Pan up" }));
+    fireEvent.keyDown(document.body, { key: "ArrowLeft" });
+    fireEvent.keyDown(document.body, { key: "ArrowUp" });
     expect(shown()).toBe("zoom 1.0000 pan 120.0 120.0 chosen 0");
-    fireEvent.click(screen.getByRole("button", { name: "Pan right" }));
-    fireEvent.click(screen.getByRole("button", { name: "Pan right" }));
-    fireEvent.click(screen.getByRole("button", { name: "Pan down" }));
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    fireEvent.keyDown(document.body, { key: "ArrowDown" });
     expect(shown()).toBe("zoom 1.0000 pan -120.0 0.0 chosen 0");
-    fireEvent.click(screen.getByRole("button", { name: "Show the whole island" }));
+  });
+
+  it("leaves the arrow keys to typing, lists and the browser's own shortcuts", () => {
+    render(
+      <>
+        <CameraProbe />
+        <input aria-label="Message" />
+        <select aria-label="Resource" />
+      </>,
+    );
+    fireEvent.keyDown(screen.getByLabelText("Message"), { key: "ArrowLeft" });
+    fireEvent.keyDown(screen.getByLabelText("Resource"), { key: "ArrowDown" });
+    fireEvent.keyDown(document.body, { key: "ArrowLeft", altKey: true });
+    fireEvent.keyDown(document.body, { key: "a" });
     expect(shown()).toBe("zoom 1.0000 pan 0.0 0.0 chosen 0");
+  });
+
+  it("stays where it is while a window is open, wherever the focus is", () => {
+    render(
+      <>
+        <CameraProbe />
+        <div role="dialog" aria-label="Discoveries" />
+      </>,
+    );
+    fireEvent.keyDown(document.body, { key: "ArrowLeft" });
+    expect(shown()).toBe("zoom 1.0000 pan 0.0 0.0 chosen 0");
+  });
+
+  it("opens on its opening view and moves on from there", () => {
+    render(<CameraProbe openingCamera={{ zoom: 1.6, panX: 50, panY: -20 }} />);
+    expect(shown()).toBe("zoom 1.6000 pan 50.0 -20.0 chosen 0");
+    fireEvent.keyDown(document.body, { key: "ArrowLeft" });
+    expect(shown()).toBe("zoom 1.6000 pan 170.0 -20.0 chosen 0");
+  });
+
+  it("shows the whole fog again when zoomed all the way out", () => {
+    render(<CameraProbe openingCamera={{ zoom: 1.6, panX: 50, panY: -20 }} />);
+    for (let step = 0; step < 3; step += 1) {
+      fireEvent.click(screen.getByRole("button", { name: "Zoom out" }));
+    }
+    expect(shown()).toBe("zoom 1.0000 pan 0.0 0.0 chosen 0");
+  });
+
+  it("has no other buttons than + and -", () => {
+    render(<MapCameraControls control={{ zoomIn: () => undefined, zoomOut: () => undefined }} />);
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["+", "−"]);
   });
 });

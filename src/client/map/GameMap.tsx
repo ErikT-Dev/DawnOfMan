@@ -22,6 +22,8 @@ import { UndiscoveredTile } from "./UndiscoveredTile";
 import { useMapCamera } from "./useMapCamera";
 import { useMapModels } from "./useMapModels";
 import { useMapRoom } from "./useMapRoom";
+import { useOpeningCamera } from "./useOpeningCamera";
+import { usePanByArrowKeys } from "./usePanByArrowKeys";
 import { WaterClock } from "./WaterClock";
 import { useScreenScale } from "../useScreenScale";
 
@@ -39,7 +41,9 @@ export function GameMap({ view, selected, selectedHexPicture, onChooseHex }: Pro
   const boards = hexBoardsOf(view, selected);
   const { room, roomRef, areaRef } = useMapRoom();
   const scale = useScreenScale();
-  const camera = useMapCamera(room?.offset ?? WHOLE_AREA);
+  const openingCamera = useOpeningCamera(view, TILT, room);
+  const camera = useMapCamera(room?.offset ?? WHOLE_AREA, openingCamera);
+  usePanByArrowKeys(camera);
   const models = useMapModels();
   const chooseHexUnlessDragged = camera.unlessDragged(onChooseHex);
   return (
