@@ -6193,3 +6193,25 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      showed in other players' turns too and was then refused. Option: the whole bar. Easy to undo.
 - **Where:** `src/client/scoutingChoiceOf.ts`, `useScouting.ts`, `ScoutingSteps.tsx`, `UnitControls.tsx`, `src/client/map/useScoutedTilesInView.ts`,
   `src/rules/closedTileReasonOf.ts`, `scoutingViewOf.ts`, `harness/spec/screens.md` (UI2.2).
+
+## Q163. Settled while the other choices on the map were built (phase 16, item 8)
+
+- **From:** the builder of item 8 (2026-12-26).
+- **Questions and solutions:**
+  1. **Where an action starts.** The tile's panel has one list, "Choose a tile for", with a button for each action that needs another tile. A
+     button shows only while the view lists a tile for it, so an action that cannot be paid for is not there (Q154.1), as with moving (Q161.6).
+     Option: always there, and faded. Easy to undo.
+  2. **While choosing** the tile's panel is closed and the glowing tiles are those of the action, not of moving. "Cancel" beside the sentence or
+     Escape goes back to the unit; a click on another discovered tile opens that tile. Option: the panel stays open. Easy to undo.
+  3. **Creating** takes two choices on the map: the second parent, then the tile of the new Human. The first is skipped when only one unit can be the
+     second parent. A single helper of a build is still chosen on the map, since the button on its tile is what takes the action. Easy to undo.
+  4. **Attacking a settlement** has two buttons in the panel, to take it and to destroy it, and the button on the tile says "Take" or "Destroy".
+     Option: one button, and the question afterwards. Easy to undo.
+  5. **Exhausting and recovering** offer every tile connected to any of the player's units, as the rules allow; the old lists held only the tiles
+     around the selected unit. Easy to undo.
+  6. **Choices the spec did not name.** The unit to lose, and the unit or settlement an ability is used with, were lists of tiles too. They are now
+     chosen on the map, and UI2.2 names them: two Humans in Shrublands cannot be told apart in a list. Option: keep the lists. Easy to undo.
+  7. **A choice that waits** (the unit to lose, an escape) has no "Cancel", and its tiles stay glowing while the player looks at other tiles. A click on
+     a tile that glows picks it and does not open its panel. After the answer is sent they go dark; when it is refused they glow again. Easy to undo.
+- **Where:** `src/client/tileActionChoiceOf.ts`, `waitingTileChoiceOf.ts`, `unitTileActionsOf.ts`, `useTileAction.ts`, `TileChoiceCard.tsx`,
+  `src/client/map/useTilesInView.ts`, `harness/spec/screens.md` (UI2.2).

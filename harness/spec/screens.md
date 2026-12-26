@@ -89,13 +89,18 @@ disagree, this file wins.
     ring of water tiles show only next to discovered tiles. Around the fog is a drawn prehistoric
     sea; it fills the screen and stays still while the map moves and zooms over it.
   - **Choosing a tile.** Every choice of a tile is made on the map: where to move, scout, attack,
-    escape, create, build with a helper, domesticate, exhaust or recover, and the home terrain. The
-    tiles that can be chosen glow gold with a short label, and one sentence at the top of the
-    screen says what to do. Clicking one puts a button on it named after the action ("Move",
-    "Create", "Adopt"); only that button takes the action. Clicking another glowing tile moves the
-    button, and clicking elsewhere or Escape takes it away. The tiles can be stepped through and
-    chosen with the keyboard too. Selecting one of their own units shows the player where it can
-    move. Zoomed far out, a tile has a small gold mark in place of its label.
+    escape, create, build with a helper, domesticate, exhaust or recover, the home terrain, the
+    unit to lose, and the unit or settlement an ability is used with. The tiles that can be chosen
+    glow gold with a short label, and one sentence at the top of the screen says what to do.
+    Clicking one puts a button on it named after the action ("Move", "Create", "Adopt"); only that
+    button takes the action. Clicking another glowing tile moves the button, and clicking
+    elsewhere or Escape takes it away. The tiles can be stepped through and chosen with the
+    keyboard too. Selecting one of their own units shows the player where it can move. An action
+    that needs another tile shows its button only while a tile can be chosen for it. That button
+    makes the tiles glow and closes the tile's panel; "Cancel", Escape or another tile ends the
+    choice, and nothing is paid until the button on the tile is clicked. The map moves when the
+    tiles to choose are out of view. Zoomed far out, a tile has a small gold mark in place of its
+    label.
   - **Scouting** shows its steps at the top of the screen: uncover a tile, uncover a second one
     (one more for each "Scouting +1 hex"), move or stay (U6.2 to U6.4). The current step is
     highlighted, finished ones are ticked, and a sentence says what was found and what to do. The
