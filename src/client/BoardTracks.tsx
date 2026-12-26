@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import type { TribeView } from "../shared/TribeView";
-import { GameIcon } from "./icons/GameIcon";
+import { StatText } from "./icons/StatText";
 import stats from "./StatsPanel.module.css";
 import type { TrackRow } from "./TrackRow";
 import { tribeBoardRows } from "./tribeBoardRows";
@@ -36,10 +36,7 @@ export function BoardTracks({ tribe }: Props): ReactElement {
     <dl className={stats["tracks"]} aria-label="Tracks">
       {tribeBoardRows(tribe).map((row) => (
         <div key={row.name} className={formClass(row)}>
-          <dt>
-            {row.icon === null ? null : <GameIcon name={row.icon} label={null} tone="own-light" />}
-            {row.name}
-          </dt>
+          <dt>{row.icon === null ? row.name : <StatText text={row.name} tone="own-light" />}</dt>
           <dd>
             {row.value}
             {meterFill(row)}

@@ -14,6 +14,12 @@ const OWN_COLOUR_TOKENS: Readonly<Partial<Record<GameIconName, string>>> = {
   Production: "--colour-resource-production",
   Idea: "--colour-resource-idea",
   Birth: "--colour-resource-birth",
+  "Victory points": "--colour-stat-victory-points",
+  "End points": "--colour-stat-end-points",
+  Age: "--colour-stat-age",
+  Upkeep: "--colour-stat-upkeep",
+  Experience: "--colour-stat-experience",
+  Craft: "--colour-stat-craft",
 };
 
 export function iconColourToken(name: GameIconName, tone: IconTone): string | null {

@@ -1,3 +1,4 @@
+import type { GameIconName } from "../icons/GameIconName";
 import { iconColourToken } from "../icons/iconColourToken";
 import { playerColourToken } from "../playerColourToken";
 import { readDesignToken } from "../readDesignToken";
@@ -20,6 +21,10 @@ const DIGIT_WIDTH = 15;
 const ITEM_GAP = 10;
 const FONT = "font-family=\"'Alegreya Sans', 'Segoe UI', Arial, sans-serif\" font-weight=\"700\"";
 
+function ownIconColour(name: GameIconName): string {
+  return readDesignToken(iconColourToken(name, "own-light") ?? "--colour-icon");
+}
+
 function frames(board: HexBoard): string {
   const paper = readDesignToken("--colour-paper");
   const ink = readDesignToken("--colour-paper-text");
@@ -32,11 +37,16 @@ function frames(board: HexBoard): string {
   const working =
     board.working === null
       ? ""
-      : iconSvgGroup(board.working, { centreX: 138, centreY: FRAME_Y, size: 26, colour: ink });
+      : iconSvgGroup(board.working, {
+          centreX: 138,
+          centreY: FRAME_Y,
+          size: 28,
+          colour: ownIconColour(board.working),
+        });
   return [
     `<circle cx="62" cy="${String(FRAME_Y)}" r="${String(FRAME_RADIUS)}" fill="${paper}" stroke="${ink}" stroke-width="2"/>`,
-    iconSvgGroup(board.extra, { centreX: 62, centreY: FRAME_Y, size: 28, colour: ink }),
-    `<polygon points="${hexagon}" fill="${paper}" stroke="${ink}" stroke-width="2"/>`,
+    iconSvgGroup(board.extra, { centreX: 62, centreY: FRAME_Y, size: 38, colour: ink }),
+    `<polygon points="${hexagon}" fill="${ink}" stroke="${ink}" stroke-width="2"/>`,
     working,
   ].join("");
 }
@@ -49,7 +59,6 @@ function amountItem(item: BoardAmount, left: number): string {
   const text = signedAmount(item.amount);
   const width = amountWidth(item);
   const discX = left + DISC_RADIUS;
-  const iconColour = readDesignToken(iconColourToken(item.name, "own-light") ?? "--colour-icon");
   const highlight = item.isImproved
     ? `<rect x="${String(left - 4)}" y="${String(AMOUNT_Y - 19)}" width="${String(width + 8)}" height="38" rx="7" fill="${readDesignToken("--colour-improved")}" stroke="${readDesignToken("--colour-improved-border")}" stroke-width="2.5"/>`
     : "";
@@ -59,7 +68,12 @@ function amountItem(item: BoardAmount, left: number): string {
   return [
     highlight,
     `<circle cx="${String(discX)}" cy="${String(AMOUNT_Y)}" r="${String(DISC_RADIUS)}" fill="${readDesignToken("--colour-ground")}"/>`,
-    iconSvgGroup(item.name, { centreX: discX, centreY: AMOUNT_Y, size: 20, colour: iconColour }),
+    iconSvgGroup(item.name, {
+      centreX: discX,
+      centreY: AMOUNT_Y,
+      size: 20,
+      colour: ownIconColour(item.name),
+    }),
     `<text x="${String(left + 2 * DISC_RADIUS + 4)}" y="${String(AMOUNT_Y + 9)}" font-size="${String(AMOUNT_FONT_SIZE)}" ${FONT} fill="${textColour}">${text}</text>`,
   ].join("");
 }

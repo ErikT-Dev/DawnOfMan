@@ -12,4 +12,10 @@ export type GameIconName =
   | "Strength"
   | Resource
   | ExtraType
-  | "Experimenting";
+  | "Experimenting"
+  | "Victory points"
+  | "End points"
+  | "Age"
+  | "Upkeep"
+  | "Experience"
+  | "Craft";

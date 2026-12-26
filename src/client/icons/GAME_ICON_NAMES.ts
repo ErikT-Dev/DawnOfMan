@@ -14,4 +14,10 @@ export const GAME_ICON_NAMES: ReadonlyArray<GameIconName> = [
   ...RESOURCES,
   ...EXTRA_TYPES,
   "Experimenting",
+  "Victory points",
+  "End points",
+  "Age",
+  "Upkeep",
+  "Experience",
+  "Craft",
 ];
