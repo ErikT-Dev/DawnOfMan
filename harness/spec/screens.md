@@ -115,7 +115,8 @@ disagree, this file wins.
   - **Names of tiles.** No text, button, tooltip, message or name for a screen reader holds a
     tile's number or coordinate. A tile is named by what is on it ("Human in Shrublands", "Village
     in Meadows", "Meadows with nuts"), or "undiscovered tile". Pointing at a unit or settlement in
-    a list lights up its tile, and clicking it selects it and brings it into view.
+    a list lights up its tile, and clicking it selects it and brings it into view. During a scouting
+    a click only brings it into view.
   - Every hex with a player's piece has its board coloured in that player's colour, with an icon
     badge for each piece: a standing figure for a [Human], a beast's head for a [Warrior], a
     feathered war bonnet for a [Leader], and a tent for a settlement. Icons always stay upright.
