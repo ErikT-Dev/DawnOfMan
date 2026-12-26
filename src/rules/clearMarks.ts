@@ -3,15 +3,14 @@ import type { Result } from "../shared/Result";
 import { changeTribe } from "./changeTribe";
 import type { ClearMarksAction } from "./ClearMarksAction";
 import { CLEAR_MARKS_COST } from "../shared/CLEAR_MARKS_COST";
+import { findClearingRejection } from "./findClearingRejection";
 import type { GameState } from "./GameState";
 import type { Tribe } from "./Tribe";
 
 function clearedTribe(tribe: Tribe): Result<Tribe, ReasonCode> {
-  if (tribe.markedBoxes.length === 0) {
-    return { ok: false, error: "box_marked" };
-  }
-  if (tribe.experience < CLEAR_MARKS_COST) {
-    return { ok: false, error: "cannot_pay" };
+  const rejection = findClearingRejection(tribe);
+  if (rejection !== undefined) {
+    return { ok: false, error: rejection };
   }
   return {
     ok: true,

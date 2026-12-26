@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NO_LEARNINGS } from "../shared/NO_LEARNINGS";
+import { NO_OWN_VIEW } from "../shared/NO_OWN_VIEW";
 import type { PlayerView } from "../shared/PlayerView";
 import type { TribeView } from "../shared/TribeView";
 import { sampleCardsView } from "../shared/testing/sampleCardsView";
@@ -30,7 +30,7 @@ function viewWith(own: Partial<TribeView>, other: Partial<TribeView> = {}): Play
     ],
     ...sampleCardsView(),
     waitingChoice: null,
-    own: { domesticationRange: 0, hexes: [], learnings: NO_LEARNINGS },
+    own: NO_OWN_VIEW,
   };
 }
 
@@ -58,18 +58,25 @@ describe("chooseRandomIntent with discovery cards", () => {
     expect(chooseRandomIntent(full, randomOf([0.5, 0, 0]))).toEqual({ type: "end_turn" });
   });
 
-  it("steals a card with no discovered tech when it can pay the other player's unspent Influence", () => {
+  it("steals a card when it can pay the price the view gives", () => {
     const view = viewWith(
       { influence: 4 },
       {
-        unspentInfluence: 1,
         cards: [HELD_CARD, { ...HELD_CARD, card: 9, discovered: ["Digging"] }],
       },
     );
-    expect(chooseRandomIntent({ ...view, cardRow: [] }, randomOf([0.5, 0, 0]))).toEqual({
+    function stealing(influence: number): PlayerView {
+      return {
+        ...view,
+        cardRow: [],
+        own: { ...NO_OWN_VIEW, stealPrices: [{ card: 25, influence }] },
+      };
+    }
+    expect(chooseRandomIntent(stealing(4), randomOf([0.5, 0, 0]))).toEqual({
       type: "steal_card",
       card: 25,
     });
+    expect(chooseRandomIntent(stealing(5), randomOf([0.5, 0, 0])).type).not.toBe("steal_card");
   });
 
   it("discovers two techs of its held cards and makes the choice one of them offers", () => {

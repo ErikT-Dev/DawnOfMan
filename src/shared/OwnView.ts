@@ -1,8 +1,14 @@
 import type { Learnings } from "./Learnings";
 import type { OwnHexView } from "./OwnHexView";
+import type { PayableBoardActions } from "./PayableBoardActions";
+import type { StealPrice } from "./StealPrice";
+import type { TileBonus } from "./TileBonus";
 
 export type OwnView = {
   readonly domesticationRange: number;
   readonly hexes: ReadonlyArray<OwnHexView>;
   readonly learnings: Learnings;
+  readonly stealPrices: ReadonlyArray<StealPrice>;
+  readonly boardActions: PayableBoardActions;
+  readonly tileBonuses: ReadonlyArray<TileBonus>;
 };

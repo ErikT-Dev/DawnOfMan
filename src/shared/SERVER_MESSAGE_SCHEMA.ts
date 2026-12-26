@@ -10,7 +10,7 @@ import { FORAGE_TYPES } from "./FORAGE_TYPES";
 import { HEX_EFFECT_SCHEMA } from "./HEX_EFFECT_SCHEMA";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
 import { LAND_TYPES } from "./LAND_TYPES";
-import { LEARNINGS_SCHEMA } from "./LEARNINGS_SCHEMA";
+import { OWN_VIEW_SCHEMA } from "./OWN_VIEW_SCHEMA";
 import { REJECTED_MESSAGE_SCHEMA } from "./REJECTED_MESSAGE_SCHEMA";
 import { ROOM_VIEW_SCHEMA } from "./ROOM_VIEW_SCHEMA";
 import { SEASONS } from "./SEASONS";
@@ -37,18 +37,6 @@ const HEX_VIEW_SCHEMA = v.variant("kind", [
   }),
   v.object({ kind: v.literal("face_down"), at: HEX_KEY_SCHEMA }),
 ]);
-
-const OWN_VIEW_SCHEMA = v.object({
-  domesticationRange: COUNT_SCHEMA,
-  hexes: v.array(
-    v.object({
-      at: HEX_KEY_SCHEMA,
-      effect: HEX_EFFECT_SCHEMA,
-      hasFoodTypeTech: v.boolean(),
-    }),
-  ),
-  learnings: LEARNINGS_SCHEMA,
-});
 
 const PLAYER_VIEW_SCHEMA = v.object({
   seat: v.picklist(SEATS),

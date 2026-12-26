@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NO_LEARNINGS } from "../shared/NO_LEARNINGS";
+import { NO_OWN_VIEW } from "../shared/NO_OWN_VIEW";
 import type { FaceUpHexView } from "../shared/FaceUpHexView";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
@@ -72,7 +72,7 @@ const VIEW: PlayerView = {
   tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, ["5,5"])],
   ...sampleCardsView(),
   waitingChoice: null,
-  own: { domesticationRange: 0, hexes: [], learnings: NO_LEARNINGS },
+  own: NO_OWN_VIEW,
 };
 
 function randomOf(values: ReadonlyArray<number>): () => number {

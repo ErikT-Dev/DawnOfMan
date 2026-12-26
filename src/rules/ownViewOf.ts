@@ -1,5 +1,5 @@
 import type { HexView } from "../shared/HexView";
-import { NO_LEARNINGS } from "../shared/NO_LEARNINGS";
+import { NO_OWN_VIEW } from "../shared/NO_OWN_VIEW";
 import type { OwnView } from "../shared/OwnView";
 import { domesticationBonusOf } from "./domesticationBonusOf";
 import type { GameState } from "./GameState";
@@ -7,13 +7,10 @@ import { hasFoodTypeTech } from "./hasFoodTypeTech";
 import { learningsOf } from "./learningsOf";
 import { namedTechEffectsOf } from "./namedTechEffectsOf";
 import { ownForageEffectOf } from "./ownForageEffectOf";
+import { payableBoardActionsOf } from "./payableBoardActionsOf";
+import { stealPricesFor } from "./stealPricesFor";
+import { tileBonusesOf } from "./tileBonusesOf";
 import type { Tribe } from "./Tribe";
-
-const NO_TRIBE_VIEW: OwnView = {
-  domesticationRange: 0,
-  hexes: [],
-  learnings: NO_LEARNINGS,
-};
 
 export function ownViewOf(
   state: GameState,
@@ -21,25 +18,25 @@ export function ownViewOf(
   hexesInPlaceOrder: ReadonlyArray<HexView>,
 ): OwnView {
   if (viewer === undefined) {
-    return NO_TRIBE_VIEW;
+    return NO_OWN_VIEW;
   }
   const named = namedTechEffectsOf(viewer);
   const effects = named.map(({ effect }) => effect);
   const mapHexAt = new Map(state.hexes.map((hex) => [hex.at, hex]));
+  const discoveredHexes = hexesInPlaceOrder.flatMap(({ kind, at }) => {
+    const hex = mapHexAt.get(at);
+    return kind === "face_up" && hex !== undefined ? [hex] : [];
+  });
   return {
     domesticationRange: domesticationBonusOf(viewer).range,
-    hexes: hexesInPlaceOrder.flatMap(({ kind, at }) => {
-      const hex = mapHexAt.get(at);
-      return kind === "face_up" && hex !== undefined
-        ? [
-            {
-              at,
-              effect: ownForageEffectOf(viewer, hex, state.hexes, effects),
-              hasFoodTypeTech: hasFoodTypeTech(effects, hex),
-            },
-          ]
-        : [];
-    }),
+    hexes: discoveredHexes.map((hex) => ({
+      at: hex.at,
+      effect: ownForageEffectOf(viewer, hex, state.hexes, effects),
+      hasFoodTypeTech: hasFoodTypeTech(effects, hex),
+    })),
     learnings: learningsOf(viewer, named),
+    stealPrices: stealPricesFor(viewer.seat, state.tribes),
+    boardActions: payableBoardActionsOf(viewer),
+    tileBonuses: tileBonusesOf(viewer, named, discoveredHexes, state.hexes),
   };
 }

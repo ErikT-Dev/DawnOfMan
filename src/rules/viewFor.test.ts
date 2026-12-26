@@ -182,6 +182,17 @@ describe("viewFor", () => {
         bonuses: [],
         lasting: [],
       },
+      stealPrices: [],
+      boardActions: { boxes: [], clearMarks: false, influenceToCraft: true },
+      tileBonuses: [
+        {
+          hexes: "Berries",
+          connectedTo: null,
+          gain: { Food: 1 },
+          at: ["3,0"],
+          from: ["Berry Eating"],
+        },
+      ],
     });
     expect(viewFor(state, 2, 0).own).toEqual({
       domesticationRange: 1,
@@ -199,6 +210,9 @@ describe("viewFor", () => {
         ],
         lasting: [],
       },
+      stealPrices: [],
+      boardActions: { boxes: [], clearMarks: false, influenceToCraft: true },
+      tileBonuses: [],
     });
   });
 

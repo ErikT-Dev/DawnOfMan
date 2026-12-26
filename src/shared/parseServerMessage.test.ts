@@ -62,6 +62,17 @@ const VIEW = {
         { kind: "domestication", domestication: "animals" },
       ],
     },
+    stealPrices: [{ card: 5, influence: 4 }],
+    boardActions: { boxes: [3, 5], clearMarks: true, influenceToCraft: false },
+    tileBonuses: [
+      {
+        hexes: "Health",
+        connectedTo: "Waterbody",
+        gain: { Health: 1 },
+        at: ["0,0"],
+        from: ["Water Sense"],
+      },
+    ],
   },
 };
 
@@ -142,6 +153,24 @@ describe("parseServerMessage", () => {
       { ok: false, error: "malformed_message" },
     ]);
     expect(bonuses).toHaveLength(1);
+  });
+
+  it("rejects a view with a price, a board action or a tile bonus out of shape as malformed", () => {
+    const { own } = VIEW;
+    const outOfShape = [
+      { stealPrices: [{ card: 5, influence: -1 }] },
+      { boardActions: { ...own.boardActions, boxes: [2] } },
+      { tileBonuses: own.tileBonuses.map((bonus) => ({ ...bonus, at: ["here"] })) },
+    ];
+    expect(
+      outOfShape.map((change) =>
+        parse({
+          type: "view",
+          protocolVersion: PROTOCOL_VERSION,
+          view: { ...VIEW, own: { ...own, ...change } },
+        }),
+      ),
+    ).toEqual(outOfShape.map(() => ({ ok: false, error: "malformed_message" })));
   });
 
   it("rejects a rejection with an unknown reason as malformed", () => {

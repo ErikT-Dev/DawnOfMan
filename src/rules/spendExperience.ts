@@ -4,6 +4,7 @@ import type { ReasonCode } from "../shared/ReasonCode";
 import type { Resource } from "../shared/Resource";
 import type { Result } from "../shared/Result";
 import { changeTribe } from "./changeTribe";
+import { findSpendingRejection } from "./findSpendingRejection";
 import { gainResource } from "./gainResource";
 import type { GameState } from "./GameState";
 import type { SpendExperienceAction } from "./SpendExperienceAction";
@@ -34,11 +35,9 @@ function boxGain(
 }
 
 function spentTribe(tribe: Tribe, action: SpendExperienceAction): Result<Tribe, ReasonCode> {
-  if (tribe.markedBoxes.includes(action.box)) {
-    return { ok: false, error: "box_marked" };
-  }
-  if (tribe.experience < action.box) {
-    return { ok: false, error: "cannot_pay" };
+  const rejection = findSpendingRejection(tribe, action.box);
+  if (rejection !== undefined) {
+    return { ok: false, error: rejection };
   }
   const markedBoxes = EXPERIENCE_BOXES.filter(
     (box) => box === action.box || tribe.markedBoxes.includes(box),
