@@ -6140,3 +6140,19 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      scroll it. UI2.2 excepts only typing, lists and open windows. Easy to undo.
 - **Where:** `src/client/map/openingCameraOf.ts`, `openingHexesOf.ts`, `zoomCamera.ts`, `usePanByArrowKeys.ts`, `src/client/chooseHex.ts`,
   `src/client/GameBoard.tsx`, `src/client/SelectedHexPanel.tsx`.
+
+## Q160. Settled while the event tiles were built (phase 16, item 6)
+
+- **From:** the builder of item 6 (2026-12-26).
+- **Questions and solutions:**
+  1. **A storm with another event has no glow.** The note says such a tile "shows only the storm", and also that Easy going and Plenty tiles
+     glow. The storm wins: no glow, animals or baskets; the bottom border of the board shows both colours. Option: the glow of the
+     other event inside the storm. Easy to undo.
+  2. **Easy going and Plenty on one tile.** The test page never shows this and would draw the baskets over the animals. The game shows both,
+     smaller baskets between the animals, and both glows, one inside the other. Option: only one of the two. Easy to undo.
+  3. **An exhaustion counter on an event tile.** It stays visible on top of the storm, and the deer or the big basket on its side steps back
+     behind it. The test page has no counters. Option: the animals and baskets cover it. Easy to undo.
+  4. **The selected tile.** The storm and the glow stay inside the wide selection outline, as they do inside a settlement's outline. Easy to undo.
+  5. **The coloured bottom border lies just under the board,** so that the board's own frame, the green border of a food type tech and the
+     selection stay whole. On the test page it covers the lowest strip of the board. Easy to undo.
+- **Where:** `src/client/map/events/`, `src/client/map/eventBorderSvg.ts`, `src/client/map/ExhaustionCounterMarker.tsx`.

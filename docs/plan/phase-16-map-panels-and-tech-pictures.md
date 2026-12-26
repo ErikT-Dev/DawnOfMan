@@ -330,6 +330,20 @@ Settled while building item 5 (Q159).
 - Q159.5: the arrow keys move the map also when a panel has the focus; Page Up and Page Down scroll it. Option: the panel scrolls. Shows up when
   playing by keyboard.
 
+Settled while building item 6 (Q160).
+
+- Q160.1: a tile with a storm and another event has no glow, only the storm; its bottom border shows both colours. Option: the other event's
+  glow inside the storm. Shows up on the map.
+- Q160.2: a tile with Easy going and Plenty shows the animals and, smaller between them, the baskets, with both glows. Option: only one of the
+  two. Shows up on the map.
+- Q160.3: a tile's exhaustion counter stays visible on a storm, and the deer or the big basket steps back for it. Option: they cover it. Shows
+  up on the map.
+- Q160.4 and Q160.5: storm and glow stay inside the selection's outline, and the coloured bottom border lies just under the board, so that the
+  board's own borders stay whole. Option: over the board's lowest strip, as on the test page. Shows up on the map.
+- Protected (WF-04), `tsconfig.json`: `art` is out again, as planned (Q152.3); the animals are in `src/client/map/events/` now. Option: none. Shows
+  up nowhere.
+- Protected (WF-04), `tools/harness/MATCH_PICTURES.ts`: the three event icons count in `match-pictures`. Option: none. Shows up in the harness report.
+
 ## Waiting for the owner
 
 - [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -503,9 +517,18 @@ come when what they need is there; then 15, 16, 17.1 to 17.12, 18. The owner wan
     mouse; give them a way by keyboard with the tiles to choose. 11: with a tile without an own piece selected the bottom bar still says
     "Selected: Nothing". 12: `.withChat` in `GameScreen.module.css` sets `--game-map-right`; it goes when the map keeps its size. Browser tests: `showWholeFog.ts`
     zooms all the way out, `clickMiddleOfMap.ts` clicks the tile in the middle.
-- [ ] **6 Event tiles** [before] (large). UI2.2, UI2.3, UI2.9. `EventSpotOutline.tsx` goes. The three event icons are not on the rulebook page. Move
+- [x] **6 Event tiles** [before] (large). UI2.2, UI2.3, UI2.9. `EventSpotOutline.tsx` goes. The three event icons are not on the rulebook page. Move
   `animalDrawings.ts` to `src/client/map/` with the look "flat" only, and take `art` out of `tsconfig.json` again (Q152.3). `stableHashOf.ts` and
   `variantNameOf.ts` choose versions; neighbours must differ. Counts in `match-pictures`.
+  - Done (2026-12-26). `src/client/map/events/` draws them (`EventScenery.tsx`, one per tile); `eventVersionAt.ts` picks one of 6 versions so that neighbours
+    differ. The bottom border is part of the board's drawing (`eventBorderSvg.ts`), so the picture in the tile's panel has it too. The icons are
+    `public/event-icons/` (moved from `art/event-icons/`, where the drawing tool stays); `match-pictures` is 296 KB. The rulebook page is made of none of
+    this, so it was not published. Compared with the test page, run on the sources from the start of the phase: it no longer runs on today's.
+  - `undiscoveredMap.spec.ts` failed now and then at 1920×1080, also before this item (3 of 16 runs at once): Chrome scales the drawn sea with slightly
+    different seams in two windows. It now compares the map without that background (`hideDrawnSea.ts`); 16 of 16 runs pass.
+  - For later items, 7.1 and 8: storm, glow and clouds are drawn below the pieces (`EVENT_RENDER_ORDERS.ts`) and cover rings on the ground; a tile to choose must
+    glow above them or get a smaller `clearRimOf`, as the selected tile has. Animals are see-through pictures, drawn after everything solid. 10.1: the event
+    spots are no longer `GameIcon`s; use `EVENT_PICTURES.ts`. A new `showMadeUpView` in a browser test resets the map's zoom and the selection.
 - [ ] **7.1 Choosing on the map, and moving** [before] (large). UI2.2. One way of choosing for every action, from 3.2's lists. The canvas has
   no parts a test or a screen reader can reach, so the tiles to choose, their labels and the button on the tile are real buttons
   over the map (FE-06, FE-10), at least 24×24. Arrow keys move the map (item 5), so the tiles are stepped through with Tab. "Move to"
