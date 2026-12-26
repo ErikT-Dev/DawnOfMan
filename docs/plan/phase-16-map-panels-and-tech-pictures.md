@@ -1,6 +1,6 @@
 # Phase 16: Map, panels and tech pictures
 
-Status: approved
+Status: in progress
 
 ## Goal
 
@@ -226,12 +226,23 @@ Settled while planning (Q151). **Hard to undo** first.
 - Q151.17: clicking a line of "Your tile bonuses" replaces what was chosen in Find, and choosing in Find replaces the line. Option: light up both.
   Shows up on the map.
 
+Settled at the start of the phase (Q152).
+
+- Q152.2: of the new icons only the colours of Health and Strength are on the rulebook page. They are published together with the new rules,
+  so the page is published twice in this phase, not three times. Option: publish the colours on their own. Shows up on the rulebook page.
+- Q152.1: the version of the messages rises with the first item that changes one, since the order of the items follows your answer about
+  the rulebook page. Option: wait for item 1. Shows up nowhere.
+- Q152.3, protected (WF-04), `tsconfig.json`: `art` is added, so the drawn animals are checked like all other code. Option: leave the folder
+  out of the check. Shows up nowhere; item 6 takes it out again.
+- Q152.4, protected (WF-04), `tools/harness/readBudgetLimits.test.ts`: the test expects 22 budgets instead of 18, since this phase added four
+  (Q151.14). Option: none. Shows up nowhere.
+
 ## Waiting for the owner
 
 - [ ] **The go-ahead to publish the rulebook page again** (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
   rules (item 1), the new icons (item 10) and the tech pictures (item 18). Guests from outside can open the page, so Claude does not
   publish it without the owner's word. The check fails as soon as the spec and the published page differ, so the rules below are
-  decided (Q151) but not yet in the spec. **Needed before item 1 is built;** items 3, 5, 6, 13 and 14 can go on without it. Step for the
+  decided (Q151) but not yet in the spec. **Needed before item 1 is built;** Progress marks the items that can go on without it. Step for the
   owner: say "publish the rulebook page during phase 16". Claude then puts in the wording, runs `npm run rulebook`, compares the live page
   with `docs/rulebook/published.json`, publishes it and records the version and hashes there. Check: `npm run harness:check` passes with
   the wording in the spec.
@@ -254,7 +265,148 @@ Settled while planning (Q151). **Hard to undo** first.
 
 ## Progress
 
-Written by the starter.
+Written by the starter (2026-12-26).
+
+**The go-ahead to publish the rulebook page is still open** (Waiting for the owner). Until it comes: do not publish, and
+leave everything the page is made of as it is, or `npm run harness:check` fails: the spec files named in
+`RULEBOOK_SECTIONS.ts`, `harness/spec/data/`, `docs/rulebook/art/`, `docs/design/map/`, `tools/rulebook/page/`, the 15 drawings
+`human`, `warrior`, `leader` and the 12 of `RESOURCE_NAMES.ts` in `src/client/icons/`, and the tokens `--colour-resource-*`,
+`--font-heading` and `--font-body` in `designTokens.css`. Everything else in the client is free, new tokens and icons included.
+
+**Marks:** [before] can be built before the answer; [after] needs it, itself or through an item it builds on.
+
+**Order.** Before the answer: 3.1, 3.2, 4, 5, 6, 7.1, 8, 10.1, 11, 12, 10.2, 13, 14. After it: 1.1, 1.2, 1.3, 2, 7.2, 9, then 15, 16,
+17.1 to 17.12, 18. When the answer comes earlier, go to 1.1 as soon as the running item is done and take 1.1 to 2 in a row, then return
+to the first open item; 7.2 and 9 come when what they need is there. If it has not come after 14, only 15, 16 and 17 are left that
+could go on. The owner wants the pictures after the game changes (point 18), so ask before starting them early.
+
+**What needs what** (checked in the code):
+- 1.1 → 1.2 → 1.3 → 2. Item 2 needs 1.3: today's scouting opens a second hex next to the first, which the new view would no
+  longer hold. 7.2 needs 1.3 and 7.1. 9 needs 7.2 and 8. 18 needs 17 and the go-ahead.
+- 3.1 → 11 → 12. 3.2 → 7.1 → 8. 4 → 5 → 7.1. 10.1 → 11, 12, 10.2. 15 → 16 → the owner's look → 17.
+- 3 needs neither 1 nor 2, but for one scenario of `board-help.yaml` ("A connected bonus counts only the types of discovered
+  hexes"), which item 2 makes pass. 4 needs neither, when it draws from the face-up hexes alone (see there).
+- 6 and 14 depend on nothing. 13 depends on nothing either, but comes after 11 and 12 so that it is done once.
+
+**For every builder:** read Q151 and Q152 (`open-questions.md`) and the points of the note first.
+- **`PROTOCOL_VERSION`** goes to 15 once, with the first item that changes a message: 3.1 in this order (AR-10, Q152.1). Later items
+  leave it. **`SAVE_SCHEMA_VERSION`** goes to 9 in 1.2.
+- The scenarios of this phase are run and reported in the ordinary check but do not fail it; read the harness report for yours.
+- The example pages are in `design/sketches/tmp-map-styles/` ("Builds" says how to open them). Copy the look, not the code.
+- `tools/harness/`, `tools/simulator/` and `harness/required.yaml` are protected (WF-04): one line each under For the owner's approval.
+- At or near the size limit (TS-12): `SiteStore.ts`, `LiveMatch.ts`, `RoomRowFollower.ts`, `Room.ts`, `handleActionMessage.ts`. Put new work
+  beside them.
+- The full check took 2.3 to 5 minutes; the limit is 5. Say in the report when it comes close.
+
+### The rules and the server
+
+- [ ] **1.1 The new wording and the page** [after] (small). The 7 texts under Waiting for the owner go into `units.md`, `map.md` and
+  `visibility.md`, word for word, in a `HARNESS:` commit. In the same publication: Health orange (`#ff8540`, dark `#ad4a08`) and Strength
+  red (`#f0625a`, dark `#a82a24`) in the four tokens `--colour-resource-health`, `-health-dark`, `-strength`, `-strength-dark`, so the page
+  is published once for items 1 and 10 (Q152.2). Then the steps under Waiting for the owner. Check these colours in the stats panel (axe).
+- [ ] **1.2 Scouting in steps: engine, messages, save** [after] (large). U6.1 to U6.5, `scouting-steps.yaml`. `start_scouting`, `uncover` and
+  `finish_scouting` beside today's `scout`, which goes in 1.3. A field of its own in `GameState` (unit, hexes opened), not a
+  `waitingChoice`: that one has its own clock (`hasOwnClock`) and `timeOutTurn.ts` throws on a kind it does not know. While it is set,
+  every other action of that player gives `choice_waiting`. View: `scouting` (`unit`, `opened`, `can_uncover`, `can_enter`) for the player whose
+  scouting it is. Reuse `scoutHexes.ts`: `scoutedHexCountOf`, `canPay`, `scoutingTribe`, `findEntryRejection`. Schemas:
+  `SCOUT_INTENT_ENTRIES.ts`, `CLIENT_MESSAGE_TYPES.ts`, `GAME_ACTION_SCHEMA.ts`, `SAVED_ROOM_STATE_SCHEMA.ts`, `SERVER_MESSAGE_SCHEMA.ts`. Tests: time-out,
+  vote to close, leaving and a restart halfway; a hostile client (MP-10). `SAVE_SCHEMA_VERSION` 9.
+- [ ] **1.3 Scouting in steps: everything that scouts** [after] (large). The harness's `scout` step sends the new messages in turn
+  (`clientMessageForStep.ts`), the bots (`scoutIntents.ts`, `scoutsForFood.ts`, `answerWaitingChoice.ts`) and the simulator use them, `scout` goes.
+  The 5 scenarios marked "item 1" under Required scenarios leave, with their names in `required.yaml`. On the screen the smallest change
+  that works (`ScoutControls.tsx`, `nextScoutStep.ts`, `e2e/scoutAndMove.ts`), or 7.2 straight away when 7.1 is done. Look at
+  `awake-seconds-per-action`.
+- [ ] **2 The hidden shoreline** [after] (large). M3.1, M3.3, V2.1, RM8.8, `undiscovered.yaml`. One filter in `sharedViewOf.ts`, the same for
+  every player. `isHexConnectedTo.ts` counts face-up hexes only (Q151.9); it also serves attack, hunting and forage bonuses. RM8.8 for every
+  action that names a hex: out of sight is checked first and gives `hex_face_down`. Today `exhaustHex.ts` and `findLandEntryRejection.ts`
+  answer differently for a hex that is not there; look at each `state.hexes.find` in `src/rules/` and at 1.2's messages. Open sea next to a
+  face-up hex is in sight and keeps its answer. `hexes` with `shown` in `viewsForThen.ts`. The invariant `views-hide-the-shoreline`, `findLeaks.ts`,
+  `expectNoHiddenGameInformation.ts`. Bots: `movesTowardUnexplored.ts` looks only at neighbours and still works. The map scenario marked
+  "item 2" leaves.
+- [ ] **3.1 Prices, board actions and tile bonuses in the view** [before] (large). `board-help.yaml`; D4.1, TB5, TB6.2, D7, UI2.6, UI2.8.
+  `steal_prices` (`stealCard.ts` holds the sum: one source), `board_actions` (`spendExperience.ts`), `tile_bonuses` (`techForageGainsOf.ts`,
+  `namedTechEffectsOf`, `learningsOf` for the texts) in `OwnView`, with their fields in `viewsForThen.ts`. The steal button shows its price and "Influence
+  unspent" leaves the board; the field stays in the view, since it is open information (V1.1) and scenarios read it. `PROTOCOL_VERSION` 15.
+- [ ] **3.2 The tiles that can be chosen, in the view** [before] (large). FE-02, UI2.2. In `OwnView`, for each unit and each action
+  of 7.1 and 8 the hexes that can be chosen: move, attack, escape, create, helper of a build, upgrade or rebuild, domesticate, exhaust,
+  recover, home terrain. Made from the engine's own rejections, never a second set of rules. Then the client's own workings go in 7.1
+  and 8: `attackTargets.ts`, `createPlaces.ts`, `faceUpNeighbours.ts`, `adoptButtonsOf.ts`. Watch `server-cpu-per-action` (10 ms). Only face-up hexes,
+  so nothing of the shore shows.
+
+### The map
+
+- [ ] **4 Sea, fog and shore** [before] (large). UI2.2; examples `Fog.tsx`, `hiddenShore.ts`. Draw land, coast and water from the face-up hexes
+  alone: a neighbour of a face-up hex that is not in the view is sea, before and after item 2. `scenerySeaOf.ts` and `FitScene.tsx`
+  use all hexes today, which gives the outline and size of the island away; the fog's fixed shape replaces them. Until 1.3 keep
+  every face-down hex of the view clickable under the fog, since today's scouting needs them. Test over 1,000 seeds with `createIsland.ts`.
+  Serve `map-sea.webp` smaller if it does not show. Starts measuring `match-pictures` (`runProjectChecks`, protected).
+- [ ] **5 The view and clicking** [before] (small). UI2.2, UI2.5, Q151.10. `useMapCamera.ts`, `MapCameraControls.tsx`, `chooseHex.ts`, `isSelectableHex.ts`; the
+  farthest zoom shows the whole fog of item 4. With a unit selected, a click on a neighbour still moves it until 7.1.
+  `e2e/mapView.spec.ts` and `mapViewButtons.ts` use the buttons that go.
+- [ ] **6 Event tiles** [before] (large). UI2.2, UI2.3, UI2.9. `EventSpotOutline.tsx` goes. The three event icons are not on the rulebook page. Move
+  `animalDrawings.ts` to `src/client/map/` with the look "flat" only, and take `art` out of `tsconfig.json` again (Q152.3). `stableHashOf.ts` and
+  `variantNameOf.ts` choose versions; neighbours must differ. Counts in `match-pictures`.
+- [ ] **7.1 Choosing on the map, and moving** [before] (large). UI2.2. One way of choosing for every action, from 3.2's lists. The canvas has
+  no parts a test or a screen reader can reach, so the tiles to choose, their labels and the button on the tile are real buttons
+  over the map (FE-06, FE-10), at least 24×24. Arrow keys move the map (item 5), so the tiles are stepped through with Tab. "Move to"
+  goes; `e2e/firstPath.spec.ts` and `scoutAndMove.ts` use it. `ScoutControls` stays until 7.2.
+- [ ] **7.2 Scouting on the map** [after] (large). UI2.2, U6. The steps at the top from the view's `scouting`; "Uncover" is one click, "Move
+  here" and "Stay here" take the button on the tile (Q151.20); why a tile cannot be entered. The scouting lists go. Find's highlight is not
+  drawn while scouting (UI2.10).
+- [ ] **8 Choosing on the map: everything else** [before] (large; two builders if needed: own actions, then the helper, home terrain and
+  escaping). UI2.2, Q151.8. `AttackChoices`, `CreateChoices`, `HelperChoice`, `DomesticationChoices`, `ExhaustionChoices`, `WaitingChoiceControls`,
+  `AbilityControl`, `TraditionsWindow`. Escaping has its own clock (TL2.2) in another player's turn.
+- [ ] **9 Names of tiles** [after, through 7.2] (small). UI2.2. `hexName.ts`, `hexNameAt.ts` and their users (`placeName`, `placeText`, `unitText`,
+  `settlementText`, `hexBoardText`, `MATCH_RECORD_ROWS.ts`). Not earlier: today's scouting lists would hold several tiles all named
+  "undiscovered tile". Many browser tests find panels by `Hex <number>`; names now repeat (TE-07).
+
+### The panels
+
+- [ ] **10.1 Icons: the drawings** [before] (large). UI2.9; `colourIcons.ts`, `StatText.tsx`. The 11 full-colour icons, the 6 new stat icons, the
+  gain icons in colour on a dark badge on the boards, and one component for an icon with its stat. None of these is on the rulebook page. The Health
+  bar's own token (`--colour-meter-health`, `#e2702f`) is free too. The colours of the Health and Strength icons wait for 1.1.
+- [ ] **10.2 Icons: before every stat** [before] (large). UI2.9, point 13. After 8, 11 and 12, so each place is done once. Drop-downs that name a
+  stat become rows of buttons: `GiveUpChoice`, `PlentyChoiceField`, `TechChoice`.
+- [ ] **11 Stats panel, board actions and bottom bar** [before] (large). UI1.3, UI2.6, UI2.7; `boardGroups.ts`, `ResourceRow.tsx`, `UnitRow.tsx`,
+  `BoardActions.tsx`, `TileBonuses.tsx`. Shows 3.1's fields; "Foraging" leaves Learnings.
+- [ ] **12 The place under the tribes** [before] (large). UI2.10, Q151.17; `FindPanel.tsx`, `SharedPlace.tsx`, `wanted.ts`. `GameLeftColumn.tsx`, `GameChat.tsx`,
+  `GameChatButton.tsx`. A line of "Your tile bonuses" lights up tiles as Find does.
+- [ ] **13 Slate** [before] (small). UI2.1, FE-11. Counts in `match-pictures`.
+- [ ] **14 Home screen** [before] (large). UI3.1, Q151.16. Replaces the `?background=` picker, committed as the owner left it (`SiteScreens.tsx`,
+  `SiteScreens.module.css`). Starts measuring `home-pictures`. The rules page keeps its own look.
+
+### The tech pictures
+
+After the game changes (point 18). None of them needs 1 or 2.
+
+- [ ] **15 The ground for 456 pictures** [before, but see Order] (large). UI2.8, Q151.14. `cardPictureUrl.ts` serves the placeholder per card. Starts
+  measuring `tech-picture-small` and `tech-picture-large`.
+- [ ] **16 The first batch** [before, but see Order] (large): cards 1 to 5, 12, 25 and 26. Then the owner looks (Waiting for the owner).
+- [ ] **17 The other 144 cards** [before, but see Order; needs the owner's look at 16] (12 large parts). Cards:
+  - [ ] 17.1: 6 to 11, 13 to 18
+  - [ ] 17.2: 19 to 24, 27 to 32
+  - [ ] 17.3: 33 to 44
+  - [ ] 17.4: 45 to 56
+  - [ ] 17.5: 57 to 68
+  - [ ] 17.6: 69 to 80
+  - [ ] 17.7: 81 to 92
+  - [ ] 17.8: 93 to 104
+  - [ ] 17.9: 105 to 116
+  - [ ] 17.10: 117 to 128
+  - [ ] 17.11: 129 to 140
+  - [ ] 17.12: 141 to 152
+- [ ] **18 The end of the placeholders** [after] (small). Publishes the page. `RULEBOOK_PATHS.ts`, `expectedRulebookFiles.ts` (reads `.jpg` only) and
+  `writeRulesPageToSite.ts` read `docs/rulebook/art/`; `tools/rulebook/` is protected.
+
+### Finish
+
+Weekly usage at the start: 24 %.
+
+#### Helper log
+
+| Job | Minutes | Tokens | Tool calls | Result |
+|---|---|---|---|---|
+| Planner | | | | done |
 
 ## Report
 

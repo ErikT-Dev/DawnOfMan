@@ -6011,3 +6011,21 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `harness/scenarios/scouting-steps.yaml`, `undiscovered.yaml`, `board-help.yaml`, `scouting.yaml`, `harness/invariants.yaml`,
   `harness/budgets.yaml`, `harness/required.yaml`, `docs/plan/phase-16-map-panels-and-tech-pictures.md`, `phase-15-readiness.md`,
   `decisions.md` (D15).
+
+## Q152. Settled at the start of phase 16
+
+- **From:** the starter of phase 16 (2026-12-26), checking the order of the items against the code.
+- **Questions and solutions:**
+  1. **Where the protocol rises.** Q151.2 puts 14 to 15 in item 1. The items that can go on before the owner's answer about the
+     rulebook page come first, and item 3 changes the view. The version rises once, with the first item that changes a message.
+     Easy to undo.
+  2. **What of the icons is on the rulebook page.** The phase file said that all new icons are. The page holds only the unit and
+     resource drawings, which keep their shapes, and their colours: of item 10 only the new colours of Health and Strength change it.
+     They move to item 1.1 and are published together with the new rules, so the page is published twice in this phase (1.1 and
+     18), not three times. The rest of item 10 does not wait. Easy to undo.
+  3. **The owner's prepared files and the check.** `art/tile-animals/animalDrawings.ts` belonged to no TypeScript project, which ESLint
+     refuses. `art` is added to `tsconfig.json`, so the file is checked in full. Option: ignore `art/` in ESLint, which checks less.
+     Item 6 moves the drawings into the game and takes `art` out again. Easy to undo.
+  4. **The number of budgets.** `readBudgetLimits.test.ts` counted 18 budgets; the four new ones (Q151.14) make 22. The test's number is
+     brought in line with `budgets.yaml`. Easy to undo.
+- **Where:** `docs/plan/phase-16-map-panels-and-tech-pictures.md` (Progress), `tsconfig.json`, `tools/harness/readBudgetLimits.test.ts`.

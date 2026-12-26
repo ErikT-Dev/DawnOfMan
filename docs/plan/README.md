@@ -47,7 +47,7 @@ The Status column is the one source of truth for each phase's status (`kit/proce
 | 12 | [Rooms and chat](phase-12-rooms-and-chat.md) | 4 Time limits and the site | 11 | done |
 | 13 | [Saved games and leaving](phase-13-saved-games-and-leaving.md) | 4 Time limits and the site | 12 | done |
 | 14 | [Match history, daily limits and maintenance](phase-14-match-history-daily-limits-and-maintenance.md) | 4 Time limits and the site | 13 | done |
-| 16 | [Map, panels and tech pictures](phase-16-map-panels-and-tech-pictures.md) | 3 The look | 14 | approved |
+| 16 | [Map, panels and tech pictures](phase-16-map-panels-and-tech-pictures.md) | 3 The look | 14 | in progress |
 | 15 | [Readiness](phase-15-readiness.md) | 5 Release | 14, 16 | approved |
 
 Phases run one after another;
