@@ -489,6 +489,7 @@ Weekly usage at the start: 24 %.
 | Builder 3.1 | 14 | 188,849 | 26 | done |
 | Builder 3.2 | 42 | 227,427 | 46 | done; slow while drive C: was busy |
 | Builder 4 | 34 | 257,477 | 59 | done |
+| Builder 1.1 | 7 | 159,368 | 20 | done; rulebook page published |
 
 ## Report
 
