@@ -12,9 +12,10 @@ disagree, this file wins.
 - **UI1.3** The game screen is laid out for 1920×1080. On a larger screen the whole screen scales
   up evenly, and the map gets the extra room. On a smaller screen the side panels get narrower,
   the map gets less room, and panel contents that no longer fit scroll inside their panel; the top
-  and bottom bars always show whole. The bottom bar's choices (the player's units, where the
-  selected unit can move, a choice the player must make) wrap into two rows; only choices beyond
-  those two rows scroll inside the bar.
+  and bottom bars always show whole. In the bottom bar the player's units and the player's
+  settlements each start a row of their own, and both rows fit from 1280×720 up; only what is
+  beyond two rows scrolls inside the bar. With 4 tribes or on a small screen the tribes panel
+  scrolls, so that the place below it (UI2.10) keeps enough height.
 - **UI1.4** Everything a player clicks is at least 24×24 pixels.
 
 ## 2. The game screen
@@ -29,25 +30,25 @@ disagree, this file wins.
   - A selected settlement has no action buttons: the rules give a settlement no action of its own
     (Q109.1).
   - The stats panel shows the tribe chosen in the tribes panel (UI2.6, Q102.1).
-  - The bottom bar's choices wrap into two rows of smaller buttons (UI1.3, Q108.1).
+  - The bottom bar's units and settlements are two rows of smaller buttons (UI1.3, Q108.1).
 
   Deviations from the design, kept on purpose:
   - Every action taken from the selected hex, Attack, Create and Trade included, is a button in
     the selected hex panel; the bottom bar holds the selected piece, the player's units and
-    settlements to select ("Your units", "Your settlements"), Move to and Scout (Q101.1, Q109.1).
-  - Action buttons name the action without a cost line below it (Q111.1).
+    settlements to select ("Your units", "Your settlements") and Scout (Q101.1, Q109.1). An
+    action that needs another tile then has it chosen on the map (UI2.2, Q151.8).
+  - Action buttons name the action without a cost line below it (Q111.1), apart from the board
+    actions (UI2.6) and stealing a card (UI2.8).
   - The bottom bar's "Selected" summary is one line: the piece, its hex, and whether it is tapped
-    or new (Q111.1).
+    or new (Q111.1). With nothing selected it is not there.
   - The Traditions button carries no count (Q111.1).
   - The top bar's menu button reads "Menu" (Q103.4, Q111.1).
   - The top bar shows the time as three labelled times, "Turn ends in", "Free time" and "Time
     bank" (Q129.1, Q150.31).
   - Each tribe's line in the tribes panel also counts its end points (Q111.1).
-  - The map zooms in up to 4 times the whole-island view (Q100.1), and four pan buttons sit
-    around "Show the whole island" (Q108.3).
-  - The design has no room chat (UI2.10). Its button, with the unread count, is in the top right
-    corner of the map; the open chat takes the button's place as a panel over the full height of
-    the map, and the island is drawn smaller beside it (Q148.28).
+  - The map zooms in up to 4 times the view of the whole fog (Q100.1). It has two buttons, + and
+    −, one above the other in its bottom right corner (UI2.2).
+  - The design has no room chat (UI2.10). It opens in the place under the tribes panel.
   - The design has no end of the match (UI3.1). The game screen stays, with the map, the boards and
     the chat. A card at the top of the stats panel shows the winners, the players in the room and
     those who left it, the rematch (RM4.3) and "Leave room". A rematch question also shows inside
@@ -66,21 +67,46 @@ disagree, this file wins.
     the winner is the last player left, or when nobody is left (Q149.23).
   - In the tribes panel a click on a player's name opens their match history (HI2.3). A small button
     "Board" on each tribe's card shows that tribe in the stats panel (UI2.6, Q150.26).
-  - In the Traditions window, Choose home terrain has one Adopt button for each hex with a Human of
-    the player, and names the home terrain once it is chosen (Q150.33).
+  - In the Traditions window, Choose home terrain closes the window and has the player choose the
+    tile on the map (UI2.2). The window names the home terrain once it is chosen (Q150.33).
   - In the Discoveries window the player ticks the techs to discover, which may be on two cards
     (D5.2); the Discover button of a card with a ticked tech discovers all the ticked ones. Every
     tech on a card has its picture, and says when it is mastered and which option was chosen. The
     buttons for mastering (A2) stand between the cards held and the complete cards, and the
     resource to give up for a card's bonus is chosen above the card row (Q94.7, Q150.33).
   - The numbers on the map's hex boards are in the system's sans-serif font (Q99.1).
-  - The stats panel keeps the board's rows in their order, Age among them (Q102.2); its tiles
-    are 4 to a row, and the settlements, lost settlements and domestications one line each
-    (Q108.4). Where the panel is too narrow for 4 tiles of readable width (below 1920 pixels),
-    fewer tiles stand in a row, and the upkeep cost takes two tiles' room, so no word is cut
-    (Q122.2).
-- **UI2.2** **The map** fills the screen behind the panels. The player zooms in and out, and back
-  to the whole island, with buttons and the mouse wheel, and moves it by dragging.
+  - The stats panel has the order of UI2.6, and no word in it is cut at any screen size.
+  - In a match every panel and window is a slab of dark slate with a chipped edge, not
+    see-through. The boxes in it are a little darker, and the buttons plain. The map's undiscovered
+    part, its event tiles and the icons are those of UI2.2 and UI2.9.
+- **UI2.2** **The map** fills the screen behind the panels. The player zooms in and out with the
+  + and − buttons and the mouse wheel, and moves it by dragging or with the arrow keys, except
+  while typing, choosing from a list or in an open window. A match opens zoomed in on the player's
+  own units and settlements and the discovered tiles around them, near enough to read the boards.
+  Zoomed out, the whole fog fits.
+  - **What is undiscovered** is dark, swirling fog with faint tile lines, over land and sea alike
+    (M3.3). The fog has the same shape and size in every match and is a still picture. Shore and one
+    ring of water tiles show only next to discovered tiles. Around the fog is a drawn prehistoric
+    sea; it fills the screen and stays still while the map moves and zooms over it.
+  - **Choosing a tile.** Every choice of a tile is made on the map: where to move, scout, attack,
+    escape, create, build with a helper, domesticate, exhaust or recover, and the home terrain. The
+    tiles that can be chosen glow gold with a short label, and one sentence at the top of the
+    screen says what to do. Clicking one puts a button on it named after the action ("Move",
+    "Create", "Adopt"); only that button takes the action. Clicking another glowing tile moves the
+    button, and clicking elsewhere or Escape takes it away. The tiles can be stepped through and
+    chosen with the keyboard too. Selecting one of their own units shows the player where it can
+    move.
+  - **Scouting** shows its steps at the top of the screen: uncover a tile, uncover a second one
+    (one more for each "Scouting +1 hex"), move or stay (U6.2 to U6.4). The current step is
+    highlighted, finished ones are ticked, and a sentence says what was found and what to do. The
+    tiles glow gold with "Uncover", "Move here" and "Stay here", and one click is enough. An opened
+    tile the unit cannot enter says why. After the last step the steps close.
+  - **Clicking a tile** that is not glowing opens its panel (UI2.5) when it is discovered, whoever
+    stands on it. An undiscovered tile opens nothing.
+  - **Names of tiles.** No text, button, tooltip, message or name for a screen reader holds a
+    tile's number or coordinate. A tile is named by what is on it ("Human in Shrublands", "Village
+    in Meadows", "Meadows with nuts"), or "undiscovered tile". Pointing at a unit or settlement in
+    a list lights up its tile, and clicking it selects it and brings it into view.
   - Every hex with a player's piece has its board coloured in that player's colour, with an icon
     badge for each piece: a standing figure for a [Human], a beast's head for a [Warrior], a
     feathered war bonnet for a [Leader], and a tent for a settlement. Icons always stay upright.
@@ -90,7 +116,15 @@ disagree, this file wins.
     number on a hex board shows what foraging the hex gives the player now: with their techs,
     their Leader's and settlements' Food bonus and their upgrades' higher costs. A number better
     for the player than the printed one shows in green.
-  - Every hex of the 3 event types has a soft dashed outline in its event spot's colour.
+  - **Event tiles** are still pictures, in 6 versions that differ between neighbours. An
+    Inhospitable tile lies under a violet thunderstorm with rain and lightning. An Easy going tile
+    has a drawn deer, a small bird and a badger, fox or rabbit; tiles next to each other never have
+    the same small animal. A Plenty tile has a big and a small reed basket, empty or with herbs and
+    berries. The board, pieces and coloured outlines stay visible on top, and animals and baskets
+    stand beside the board. The board of an event tile has a bottom border in the event's colour:
+    stormy violet, misty silver, mossy green; both colours with two events. Easy going and Plenty
+    tiles also have a soft glow in that colour inside the tribe's own outline. A tile with a storm
+    and another event shows the storm without animals or baskets.
   - Every hex with a settlement is outlined in its tribe's colour.
   - Every hex with a domestication shows the tribe's pen of animals or field of grain in its
     colour (ST6.1). Its board counts as holding the tribe's piece, with no badge for the
@@ -100,36 +134,79 @@ disagree, this file wins.
   bank (TL1).
 - **UI2.4** **The tribes panel** lists every tribe: its player and colour, whether they are away
   or have left, their Influence and Strength, victory points, age and time bank.
-- **UI2.5** **The selected hex panel** shows a large picture of the selected hex, cut to its
+- **UI2.5** **The selected hex panel** opens for any discovered tile. It shows a large picture of the selected hex, cut to its
   outline, with a large copy of its board: its food or extra type, its forage type, and what
-  foraging it gives the player, improved amounts in green (UI2.2). Below it are the units on the
-  hex and buttons for the actions that can be taken there, such as Forage the land.
+  foraging it gives the player, improved amounts in green (UI2.2). Below it are what the tile's
+  event does, the units on the hex and buttons for the actions that can be taken there, such as
+  Forage the land.
 - **UI2.6** **The stats panel** shows the player's own tribe, or another tribe the player chooses
-  in the tribes panel, without its Learnings:
-  - victory points, Food and Health against their limits, the Action, Influence and Strength
-    counts, and the resources;
-  - upkeep, experience and craft, units and settlements, and the exhaustion counters;
-  - **Learnings:** everything the tribe gained for good in the game: what its techs add to
-    foraging each kind of hex, its abilities and bonuses, and its lasting gains (what it has
-    unlocked, its home terrain, limits and upkeep raised or lowered, domestications). Each line
-    says where it came from.
+  in the tribes panel, in this order. A line with nothing to show is hidden until it has something;
+  a 0 stays.
+  1. Victory points, age and end points, side by side.
+  2. The Food and Health bars, against their limits.
+  3. The resources in one row, with how many are held and how many fit ("Resources 2 of 6").
+  4. Boxes for Action and Influence, Strength and Strength in effect, the upkeep level and cost,
+     experience and craft, and the hex upgrades.
+  5. The units, then the settlements in the same style.
+  6. **Your tile bonuses**, on the player's own board only: one line for each kind of tile that
+     gives the player more because of their techs, with its icon and name, what it gives extra and
+     how many discovered tiles there are. A bonus with a condition says so ("on or next to
+     Waterbody"). Bonuses for the same kind of tile are one line. Clicking a line lights up its
+     tiles as Find does (UI2.10); resting the mouse on it names the techs.
+  7. **The board actions**, on the player's own board only: "1 Influence: +1 craft" while the
+     player has Influence, and "Spend experience" while they can pay for at least one part of it.
+     Each button says what it costs and gives. One that cannot be paid for now is faded, and a used
+     one is faded with a tick. Using all again shows only when one is used, and "Give up" only when
+     the resources are full.
+  8. The exhaustion counters, holding places and the other lines.
+  9. **Learnings**, on the player's own board only: everything else the tribe gained for good in the
+     game: its abilities and bonuses, and its lasting gains (what it has unlocked, its home terrain,
+     limits and upkeep raised or lowered, domestications). Each line says where it came from.
 - **UI2.7** **The bottom bar** shows the selected unit or settlement and its actions, a
   Discoveries button with the number of holding places used, a Traditions button, and End turn.
 - **UI2.8** **Discoveries** opens a window with the card row, the cards the player holds and their
-  techs, and their complete cards. **Traditions** opens a window with the traditions and the
+  techs, and their complete cards. Every tech has its own picture, a cave painting on rough rock,
+  small on the card; pointing at the tech or reaching it with the keyboard shows it large. The 3
+  techs of a card are on 3 different kinds of rock, and no two techs have the same main scene. A
+  steal button shows the full price ("Steal: 4 Influence", D4.1). **Traditions** opens a window with the traditions and the
   spirit guidances.
-- **UI2.9** Every resource has its own icon, drawn on the board game's motifs, in its own colour.
-  The event spots carry rock-art icons: crossed bones (Inhospitable), footprints (Easy going) and
-  an aurochs (Plenty).
+- **UI2.9** Every resource has its own icon, drawn on the board game's motifs, in its own colour;
+  Health is orange and Strength is red. The 11 food and extra types have full-colour icons with a
+  dark outline.
+  - The event spots carry cave paintings on small round stones in the colours of UI2.2: a storm
+    cloud with lightning (Inhospitable), a deer with a rabbit and a bird (Easy going) and two
+    baskets (Plenty).
+  - Victory points (a star), end points (a gate of standing stones), age (a moon), upkeep (a camp
+    fire), experience (a bone) and craft (a flint blade) have an icon too.
+  - Wherever the game screen names a stat, food type or extra type, its icon stands right before
+    the name. A place with room for only the icon has the name as its tooltip.
 - **UI2.10** The game menu holds the rules, signing up for a guest user (AC1.3), the account
-  settings, the vote to close the match (SV1) and leaving the match (SV4). The room chat opens from
-  the game screen.
+  settings, the vote to close the match (SV1) and leaving the match (SV4). The place under the
+  tribes panel shows one of three things at a time: "Find on the map", the room chat, or the
+  selected hex panel (UI2.5).
+  - A match opens with Find. Clicking a tile shows its panel, and opening the chat shows the chat.
+    Closing the chat brings back what was there; with no tile selected Find comes back, unless the
+    player closed it. The browser remembers that, also for later matches. A half-written message is
+    kept.
+  - What is not shown has its button there: "Find", which shows when a search is on, and "Chat",
+    with the number of unread messages. The map keeps its size.
+  - **Find on the map** has an icon for each food and extra type ("On the tile"), for what
+    foraging gives ("What it gives", side benefits included, costs not) and for the Action,
+    Influence and Strength hexes ("Upgrades"). Each has its name and the number of discovered tiles
+    that have it, and is faded at 0. Choosing icons gives the tiles that have any of them a bright
+    gold edge and darkens the other discovered tiles. A line says what is looked for and how many
+    tiles match, and "Clear" ends it. The search goes on while the panel is hidden, and is not
+    drawn while the player scouts. Undiscovered tiles are never lit or counted.
 
 ## 3. Other screens
 
 - **UI3.1** The site also has:
   - **the lobby:** creating a room, the public rooms, joining with a code, the player's saved
-    games (SV2.1), the players online (AC3) and the player's own username and icon;
+    games (SV2.1), the players online (AC3) and the player's own username and icon. Behind it and
+    every other screen before a match is one of 3 pictures: a night camp, a sunrise hunt or a
+    painted cave. The first visit shows the sunrise hunt and each later one a random picture other
+    than the last; it stays the same during the visit. The panels of these screens are pale,
+    stretched hide with dark text;
   - **the waiting room**, also for continuing a saved game (SV3);
   - **the end-of-match screen**, with the match record (HI1) and the rematch (RM4.3);
   - **match histories and match records** (HI2);
