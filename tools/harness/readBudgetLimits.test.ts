@@ -7,5 +7,5 @@ it("reads the limit of every budget in budgets.yaml as a number", () => {
   expect(limits["initial-download"]).toBe(200);
   expect(limits["check-time"]).toBe(5);
   expect(limits["emails-per-day"]).toBe(SITE_EMAILS_PER_DAY);
-  expect(Object.keys(limits)).toHaveLength(18);
+  expect(Object.keys(limits)).toHaveLength(22);
 });
