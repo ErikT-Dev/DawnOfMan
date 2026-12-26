@@ -33,6 +33,8 @@ by the project's rules; none of their code goes in as it is.
 
 **First step of the phase, before the branch does anything else:** the starter commits the owner's
 prepared files on the phase branch, by path: the new files in `art/` and `public/backgrounds/`.
+They were left as the owner had them, and `npm run check` fails on seven of them for formatting and on
+one lint error; the starter makes both pass on the branch, without changing what the files draw.
 The small edits in `src/client/App.module.css`, `SiteScreens.module.css` and `SiteScreens.tsx` (the
 `?background=` picker) stay uncommitted until item 14 replaces them, or are committed on the branch
 if they get in the way.
