@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { sampleView } from "../../hosts/testing/sampleView";
+import type { EventSpot } from "../../shared/EventSpot";
 import type { FaceUpHexView } from "../../shared/FaceUpHexView";
 import type { PlayerView } from "../../shared/PlayerView";
 import { sampleTribe } from "../../shared/testing/sampleTribe";
@@ -171,6 +172,20 @@ describe("hexBoardsOf", () => {
     ).toHaveLength(2);
     expect(forest === undefined ? null : hexBoardSvg(forest).match(borders)).toHaveLength(1);
     expect(meadows === undefined ? null : hexBoardSvg(meadows).match(borders)).toHaveLength(1);
+  });
+
+  it("draws a bottom border with the colour of every event under the board", () => {
+    const view = viewWithImprovedForest();
+    const [forest] = hexBoardsOf(view, null);
+    const shades = /<linearGradient /gu;
+    function shadesWith(eventSpots: ReadonlyArray<EventSpot>): number {
+      return forest === undefined
+        ? 0
+        : [...hexBoardSvg({ ...forest, eventSpots }).matchAll(shades)].length;
+    }
+    expect(shadesWith([])).toBe(0);
+    expect(shadesWith(["Plenty"])).toBe(1);
+    expect(shadesWith(["Inhospitable", "Easy going"])).toBe(2);
   });
 
   it("draws a tapped badge with a dashed ring", () => {

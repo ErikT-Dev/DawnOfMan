@@ -1,16 +1,5 @@
-export type FlatLook = "flat" | "outlined";
-export type FlatAnimal =
-  | "deer-alert"
-  | "deer-graze"
-  | "badger-walk"
-  | "badger-sniff"
-  | "fox-walk"
-  | "fox-sniff"
-  | "rabbit-sit"
-  | "rabbit-nibble"
-  | "bird-stand"
-  | "bird-sing"
-  | "bird-fly";
+import type { AnimalDrawing } from "./AnimalDrawing";
+import type { MapAnimal } from "./MapAnimal";
 
 const FUR = "#b06f3c",
   FUR_DARK = "#7f4a27",
@@ -99,10 +88,7 @@ const birdFlying = `<g transform="translate(6 22) rotate(-8 80 60)">
 <path fill="var-back" d="M68 56C52 42 42 24 38 6C58 16 76 32 86 52Z"/>
 <path fill="#f0a52c" d="M133 42L153 49L133 54Z"/><circle cx="121" cy="46" r="4.200" fill="${INK}"/><circle cx="122.300" cy="44.700" r="1.400" fill="#fff"/></g>`;
 
-const SHAPES: Record<
-  FlatAnimal,
-  { readonly box: readonly [number, number, number, number]; readonly drawing: string }
-> = {
+export const ANIMAL_DRAWINGS: Readonly<Record<MapAnimal, AnimalDrawing>> = {
   "deer-alert": { box: [10, -34, 200, 234], drawing: deerAlert },
   "deer-graze": { box: [10, 60, 260, 140], drawing: deerGraze },
   "badger-walk": { box: [-8, 24, 256, 106], drawing: badgerBody + badgerHead },
@@ -124,36 +110,3 @@ const SHAPES: Record<
   "bird-sing": { box: [-8, 8, 196, 128], drawing: birdStanding(true) },
   "bird-fly": { box: [-12, -24, 186, 142], drawing: birdFlying },
 };
-const PLUMAGE = [
-  { wing: "#5d3e22", back: "#8f683d", breast: "#ea6a33", belly: "#f3e6cc" },
-  { wing: "#275f98", back: "#4b97d3", breast: "#f6cf4c", belly: "#fbe899" },
-  { wing: "#7d5d20", back: "#dcab2c", breast: "#fbdc55", belly: "#fff0ab" },
-] as const;
-
-function colouredDrawing(animal: FlatAnimal, plumage: number): string {
-  const colours = PLUMAGE[plumage % 3] ?? PLUMAGE[0];
-  return SHAPES[animal].drawing
-    .replaceAll("var-wing", colours.wing)
-    .replaceAll("var-back", colours.back)
-    .replaceAll("var-breast", colours.breast)
-    .replaceAll("var-belly", colours.belly);
-}
-
-export function animalMarkup(animal: FlatAnimal, plumage: number): string {
-  return colouredDrawing(animal, plumage);
-}
-
-export function flatAnimalPicture(
-  animal: FlatAnimal,
-  look: FlatLook,
-  plumage: number,
-): { readonly url: string; readonly ratio: number; readonly height: number } {
-  const {
-    box: [x, y, w, h],
-  } = SHAPES[animal];
-  const coloured = colouredDrawing(animal, plumage);
-  const radius = animal.startsWith("bird") ? 4.5 : 4;
-  const outline = `<filter id="o" x="-10%" y="-10%" width="120%" height="120%"><feMorphology in="SourceAlpha" operator="dilate" radius="${radius}" result="d"/><feFlood flood-color="${INK}"/><feComposite in2="d" operator="in" result="e"/><feMerge><feMergeNode in="e"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * 2}" height="${h * 2}" viewBox="${x} ${y} ${w} ${h}">${look === "outlined" ? outline : ""}<g${look === "outlined" ? ' filter="url(#o)"' : ""}>${coloured}</g></svg>`;
-  return { url: `data:image/svg+xml,${encodeURIComponent(svg)}`, ratio: w / h, height: h };
-}

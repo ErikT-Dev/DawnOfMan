@@ -1,8 +1,34 @@
+import { expect, type Page } from "@playwright/test";
+import { createMatch } from "../src/rules/createMatch";
+import type { GameState } from "../src/rules/GameState";
+import { viewFor } from "../src/rules/viewFor";
+import { EVENT_SPOT_NAMES } from "../src/shared/EVENT_SPOT_NAMES";
 import { checkScreen } from "./checkScreen";
 import { eventSpotsOnHexes } from "./eventSpotsOnHexes";
+import { islandMatch } from "./islandMatch";
+import { mapViewButtons } from "./mapViewButtons";
 import { matchAt } from "./matchAt";
+import { playerOn } from "./playerOn";
+import { secondWindow } from "./secondWindow";
+import { showMadeUpView } from "./showMadeUpView";
+import { startMatch } from "./startMatch";
+import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
 import { UNIT_ON_EVENT_HEX } from "./UNIT_ON_EVENT_HEX";
+
+const ISLAND_SEED = 11;
+
+function withEventsOnManyTiles(state: GameState): GameState {
+  return { ...islandMatch(state), events: ["Meadows", "Forest", "Waterbody"] };
+}
+
+async function loadedEventPictures(page: Page): Promise<number> {
+  const pictures = page.getByRole("list", { name: "Event spots" }).locator("img");
+  const areLoaded = await pictures.evaluateAll((images) =>
+    images.map((image) => image instanceof HTMLImageElement && image.naturalWidth > 0),
+  );
+  return areLoaded.filter(Boolean).length;
+}
 
 test("a player sees each event spot's effect on the hexes of its type", async ({
   page,
@@ -14,4 +40,29 @@ test("a player sees each event spot's effect on the hexes of its type", async ({
   const viewer = await matchAt({ browser, page, baseURL, request }, UNIT_ON_EVENT_HEX);
   await eventSpotsOnHexes(viewer.page);
   await checkScreen(viewer.page, testInfo, "event-spot-on-hex");
+});
+
+test("event tiles show their storms, animals and baskets", async ({
+  page,
+  browser,
+  baseURL,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  const drawingErrors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" && message.text().includes("THREE")) {
+      drawingErrors.push(message.text());
+    }
+  });
+  const ann = playerOn(page, "Ann");
+  const bob = playerOn(await secondWindow(browser, page, baseURL ?? ""), "Bob");
+  await startMatch(ann, bob);
+  const { state } = createMatch(2, ISLAND_SEED, Date.now());
+  const shown = withEventsOnManyTiles(state);
+  await showMadeUpView(page, viewFor(shown, state.turn, 0));
+  await mapViewButtons(page).getByRole("button", { name: "Zoom in" }).click();
+  await expect.poll(() => loadedEventPictures(page)).toBe(EVENT_SPOT_NAMES.length);
+  await steadyMapPicture(page);
+  expect(drawingErrors).toEqual([]);
+  await checkScreen(page, testInfo, "event-tiles");
 });

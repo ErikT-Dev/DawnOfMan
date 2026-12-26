@@ -1,3 +1,6 @@
+import { HEX_RIM_SHADER } from "./HEX_RIM_SHADER";
+import { NOISE_SHADER } from "./NOISE_SHADER";
+
 const PLACE = `
 uniform vec2 area;
 varying vec2 place;
@@ -9,34 +12,7 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
-const NOISE = `
-float hashOf(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-float valueNoise(vec2 p) {
-  vec2 cell = floor(p);
-  vec2 inside = fract(p);
-  inside = inside * inside * (3.0 - 2.0 * inside);
-  return mix(
-    mix(hashOf(cell), hashOf(cell + vec2(1.0, 0.0)), inside.x),
-    mix(hashOf(cell + vec2(0.0, 1.0)), hashOf(cell + vec2(1.0, 1.0)), inside.x),
-    inside.y);
-}
-float cloudAt(vec2 p) {
-  float sum = 0.0;
-  float share = 0.5;
-  for (int octave = 0; octave < 5; octave++) {
-    sum += share * valueNoise(p);
-    p = mat2(1.6, 1.2, -1.2, 1.6) * p;
-    share *= 0.5;
-  }
-  return sum;
-}
-`;
-
-const SWIRLS = `${PLACE}${NOISE}
+const SWIRLS = `${PLACE}${NOISE_SHADER}
 void main() {
   vec2 drift = vec2(cloudAt(place * 0.5 + 1.2), cloudAt(place * 0.5 + 2.1));
   vec2 bent = place * 0.6 + 2.4 * drift;
@@ -46,7 +22,7 @@ void main() {
   gl_FragColor = vec4(drift, fog, wisps);
 }`;
 
-const FOG = `${PLACE}
+const FOG = `${PLACE}${HEX_RIM_SHADER}
 uniform sampler2D swirls;
 uniform sampler2D mask;
 vec2 fromHexCentre(vec2 p) {
@@ -61,9 +37,6 @@ vec2 fromHexCentre(vec2 p) {
     near.z = -near.x - near.y;
   }
   return p - vec2(1.7320508 * (near.x + near.z * 0.5), 1.5 * near.z);
-}
-float rimOf(vec2 p) {
-  return max(abs(p.x), max(abs(0.5 * p.x + 0.8660254 * p.y), abs(0.5 * p.x - 0.8660254 * p.y)));
 }
 void main() {
   vec4 swirl = texture2D(swirls, place / area + 0.5);

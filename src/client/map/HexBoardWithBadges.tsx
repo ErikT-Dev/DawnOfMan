@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import type { HexKey } from "../../shared/HexKey";
 import type { HexBoard } from "./HexBoard";
-import { BOARD_HEIGHT, BOARD_WIDTH } from "./hexBoardSvg";
+import { BOARD_HEIGHT, BOARD_WIDTH } from "./BOARD_SIZE";
 import { HexBoardPlane } from "./HexBoardPlane";
 import { PieceBadgeSprite } from "./PieceBadgeSprite";
 

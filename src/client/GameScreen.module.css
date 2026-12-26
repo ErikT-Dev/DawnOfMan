@@ -160,23 +160,19 @@
   align-items: center;
   gap: var(--space-small);
   min-width: 0;
-  padding: 6px var(--space-small);
+  padding: 2px var(--space-small) 6px 6px;
   border: 1px solid var(--colour-border);
   border-radius: var(--radius-control);
-  background: var(--colour-surface);
+  background:
+    linear-gradient(90deg, var(--event-dark), var(--event-light), var(--event-dark)) bottom / 100%
+      4px no-repeat,
+    var(--colour-surface);
 }
 
-.eventIcon {
-  display: flex;
+.eventPicture {
   flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  color: var(--colour-ground);
-  font-size: 13px;
-  stroke-width: 2.4;
+  width: 46px;
+  height: 46px;
 }
 
 .eventText {

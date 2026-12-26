@@ -5,7 +5,8 @@ import type { Seat } from "../../shared/Seat";
 import { hexCentre } from "../hexCentre";
 import { playerColourToken } from "../playerColourToken";
 import { readDesignToken } from "../readDesignToken";
-import { EventSpotOutline } from "./EventSpotOutline";
+import { clearRimOf } from "./events/clearRimOf";
+import { EventScenery } from "./events/EventScenery";
 import { ExhaustionCounterMarker } from "./ExhaustionCounterMarker";
 import type { HexBoard } from "./HexBoard";
 import { HexBoardWithBadges } from "./HexBoardWithBadges";
@@ -24,7 +25,6 @@ type Props = {
 };
 
 const TILE_RADIUS = 0.94;
-const OUTLINE_GAP = 0.12;
 const SETTLEMENT_OUTLINE_WIDTH = 0.08;
 const SELECTION_WIDTH = 0.2;
 
@@ -72,14 +72,15 @@ export function HexTile({
           colour={selectedColour}
         />
       ) : null}
-      {hex.eventSpots.map((spot, index) => (
-        <EventSpotOutline
-          key={spot}
-          spot={spot}
-          radius={TILE_RADIUS - OUTLINE_GAP * (index + 1)}
-          height={TILE_TOP + 0.02}
-        />
-      ))}
+      <EventScenery
+        spots={hex.eventSpots}
+        tile={{
+          at: hex.at,
+          isOccupied: board !== null && board.occupant !== null,
+          isExhausted: hex.exhaustedBy !== null,
+          clearRim: clearRimOf(settledBy !== null, isSelected),
+        }}
+      />
       {hex.exhaustedBy === null ? null : (
         <ExhaustionCounterMarker seat={hex.exhaustedBy} height={TILE_TOP + 0.04} />
       )}

@@ -4,6 +4,8 @@ import type { HexView } from "../../shared/HexView";
 import type { GameMapProps } from "../GameMapProps";
 import styles from "../GameScreen.module.css";
 import { settlementOnHex } from "../settlementOnHex";
+import { CAMERA_POSITION } from "./CAMERA_POSITION";
+import { CAMERA_TILT } from "./CAMERA_TILT";
 import { FitScene } from "./FitScene";
 import { Fog } from "./Fog";
 import { FOG_HEXES } from "./FOG_HEXES";
@@ -29,8 +31,7 @@ import { useScreenScale } from "../useScreenScale";
 
 type Props = GameMapProps;
 
-const CAMERA = { position: [0, 1000, 600], near: 1, far: 5000 } as const;
-const TILT = Math.atan2(CAMERA.position[2], CAMERA.position[1]);
+const CAMERA = { position: CAMERA_POSITION, near: 1, far: 5000 } as const;
 const WHOLE_AREA = { x: 0, y: 0 } as const;
 
 function tileModelOf(models: MapModels | null, hex: HexView): MapModel | null {
@@ -41,7 +42,7 @@ export function GameMap({ view, selected, selectedHexPicture, onChooseHex }: Pro
   const boards = hexBoardsOf(view, selected);
   const { room, roomRef, areaRef } = useMapRoom();
   const scale = useScreenScale();
-  const openingCamera = useOpeningCamera(view, TILT, room);
+  const openingCamera = useOpeningCamera(view, CAMERA_TILT, room);
   const camera = useMapCamera(room?.offset ?? WHOLE_AREA, openingCamera);
   usePanByArrowKeys(camera);
   const models = useMapModels();
@@ -58,7 +59,7 @@ export function GameMap({ view, selected, selectedHexPicture, onChooseHex }: Pro
         <Canvas orthographic flat camera={CAMERA} frameloop="demand">
           <MapLights />
           <WaterClock />
-          <FitScene hexes={FOG_HEXES} tilt={TILT} camera={camera.camera} room={room}>
+          <FitScene hexes={FOG_HEXES} tilt={CAMERA_TILT} camera={camera.camera} room={room}>
             {models === null ? null : <MapScenery hexes={view.hexes} models={models} />}
             {view.hexes.map((hex) =>
               hex.kind === "face_up" ? (

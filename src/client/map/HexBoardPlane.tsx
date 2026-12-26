@@ -1,7 +1,9 @@
 import type { ReactElement } from "react";
 import type { HexKey } from "../../shared/HexKey";
 import type { HexBoard } from "./HexBoard";
-import { BOARD_HEIGHT, BOARD_WIDTH, hexBoardSvg } from "./hexBoardSvg";
+import { BOARD_HEIGHT, BOARD_WIDTH } from "./BOARD_SIZE";
+import { heightOfBoard } from "./heightOfBoard";
+import { hexBoardSvg } from "./hexBoardSvg";
 import { BOARD_RENDER_ORDER } from "./BOARD_RENDER_ORDER";
 import { useSvgTexture } from "./useSvgTexture";
 
@@ -23,14 +25,16 @@ export function HexBoardPlane({
   onChoose,
 }: Props): ReactElement | null {
   const texture = useSvgTexture(hexBoardSvg(board));
-  const depth = (width * BOARD_HEIGHT) / BOARD_WIDTH;
+  const drawnHeight = heightOfBoard(board);
+  const depth = (width * drawnHeight) / BOARD_WIDTH;
+  const middle = (width * (BOARD_HEIGHT - drawnHeight / 2)) / BOARD_WIDTH;
   if (texture === null) {
     return null;
   }
   return (
     <group position={[0, height, frontEdge]} rotation={[-Math.PI / 2 + tilt, 0, 0]}>
       <mesh
-        position={[0, depth / 2, 0]}
+        position={[0, middle, 0]}
         renderOrder={BOARD_RENDER_ORDER}
         onClick={(event) => {
           event.stopPropagation();

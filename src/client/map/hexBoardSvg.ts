@@ -2,12 +2,12 @@ import { iconColourToken } from "../icons/iconColourToken";
 import { playerColourToken } from "../playerColourToken";
 import { readDesignToken } from "../readDesignToken";
 import { signedAmount } from "../signedAmount";
+import { BOARD_HEIGHT, BOARD_WIDTH } from "./BOARD_SIZE";
 import type { BoardAmount } from "./BoardAmount";
+import { eventBorderSvg } from "./eventBorderSvg";
+import { heightOfBoard } from "./heightOfBoard";
 import type { HexBoard } from "./HexBoard";
 import { iconSvgGroup } from "./iconSvgGroup";
-
-export const BOARD_WIDTH = 200;
-export const BOARD_HEIGHT = 120;
 
 const EDGE = 5;
 const MIDDLE = BOARD_HEIGHT / 2;
@@ -103,17 +103,25 @@ function borderRect({ colour, inset, width }: BoardBorder): string {
   return `<rect x="${String(inset)}" y="${String(inset)}" width="${String(BOARD_WIDTH - 2 * inset)}" height="${String(BOARD_HEIGHT - 2 * inset)}" rx="10" fill="none" stroke="${colour}" stroke-width="${String(width)}"/>`;
 }
 
-export function hexBoardSvg(board: HexBoard): string {
+function boardOnly(board: HexBoard): string {
   const top = board.occupant === null ? "--colour-paper-card" : playerColourToken(board.occupant);
   const inner = `x="${String(EDGE)}" y="${String(EDGE)}" width="${String(BOARD_WIDTH - 2 * EDGE)}" height="${String(BOARD_HEIGHT - 2 * EDGE)}" rx="10"`;
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${String(BOARD_WIDTH * 2)}" height="${String(BOARD_HEIGHT * 2)}" viewBox="0 0 ${String(BOARD_WIDTH)} ${String(BOARD_HEIGHT)}">`,
     `<clipPath id="board"><rect ${inner}/></clipPath>`,
     `<g clip-path="url(#board)"><rect width="${String(BOARD_WIDTH)}" height="${String(MIDDLE)}" fill="${readDesignToken(top)}"/>`,
     `<rect y="${String(MIDDLE)}" width="${String(BOARD_WIDTH)}" height="${String(MIDDLE)}" fill="${readDesignToken("--colour-board-yield")}"/></g>`,
     frames(board),
     amounts(board),
     ...bordersOf(board).map(borderRect),
+  ].join("");
+}
+
+export function hexBoardSvg(board: HexBoard): string {
+  const height = heightOfBoard(board);
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${String(BOARD_WIDTH * 2)}" height="${String(height * 2)}" viewBox="0 0 ${String(BOARD_WIDTH)} ${String(height)}">`,
+    eventBorderSvg(board.eventSpots),
+    boardOnly(board),
     "</svg>",
   ].join("");
 }

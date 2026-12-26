@@ -1,15 +1,9 @@
 import { useMemo, type ReactElement } from "react";
-import {
-  CustomBlending,
-  OneFactor,
-  OneMinusSrcAlphaFactor,
-  SrcAlphaFactor,
-  Vector2,
-  type ShaderMaterialParameters,
-} from "three";
+import { Vector2, type ShaderMaterialParameters } from "three";
 import type { HexView } from "../../shared/HexView";
 import { FOG_AREA } from "./FOG_AREA";
 import { FOG_SHADER } from "./FOG_SHADER";
+import { OVERLAY_BLENDING } from "./OVERLAY_BLENDING";
 import { TILE_TOP } from "./TILE_TOP";
 import { useFogMask } from "./useFogMask";
 import { useFogSwirls } from "./useFogSwirls";
@@ -23,12 +17,7 @@ const FOG_RENDER_ORDER = 0.2;
 const MATERIAL: ShaderMaterialParameters = {
   vertexShader: FOG_SHADER.vertex,
   fragmentShader: FOG_SHADER.fog,
-  depthWrite: false,
-  blending: CustomBlending,
-  blendSrc: SrcAlphaFactor,
-  blendDst: OneMinusSrcAlphaFactor,
-  blendSrcAlpha: OneFactor,
-  blendDstAlpha: OneMinusSrcAlphaFactor,
+  ...OVERLAY_BLENDING,
 };
 
 export function Fog({ hexes }: Props): ReactElement {

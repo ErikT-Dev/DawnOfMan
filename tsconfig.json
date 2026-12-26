@@ -7,6 +7,6 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["src", "tools", "kit/tools", "kit/eslint", "e2e", "art", "*.config.ts"],
+  "include": ["src", "tools", "kit/tools", "kit/eslint", "e2e", "*.config.ts"],
   "exclude": ["src/server"]
 }
