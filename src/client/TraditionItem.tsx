@@ -4,8 +4,8 @@ import type { PlayerView } from "../shared/PlayerView";
 import type { Tradition } from "../shared/Tradition";
 import { TRADITION_TIMES } from "../shared/TRADITION_TIMES";
 import type { TribeView } from "../shared/TribeView";
-import { adoptButtonsOf } from "./adoptButtonsOf";
 import dialog from "./GameDialog.module.css";
+import type { TileAction } from "./TileAction";
 import { traditionText } from "./traditionText";
 import styles from "./TraditionsWindow.module.css";
 
@@ -15,50 +15,41 @@ type Props = {
   readonly tradition: Tradition;
   readonly canAct: boolean;
   readonly onSend: (intent: GameIntent) => void;
+  readonly onChooseTile: (action: TileAction) => void;
 };
 
-export function TraditionItem({ view, tribe, tradition, canAct, onSend }: Props): ReactElement {
+export function TraditionItem(props: Props): ReactElement {
+  const { view, tribe, tradition, canAct, onSend, onChooseTile } = props;
   const times = tribe.traditions[tradition];
-  const canAdopt = canAct && times < TRADITION_TIMES[tradition];
-  const buttons = canAdopt ? adoptButtonsOf(view, tribe, tradition) : [];
+  const isHomeTerrain = tradition === "Choose home terrain";
+  const hasTile = !isHomeTerrain || view.own.tileChoices.homeTerrain.length > 0;
   return (
     <li className={styles["tradition"]}>
       <div className={styles["traditionText"]}>
         <h4 className={styles["traditionName"]}>{tradition}</h4>
         <span className={dialog["note"]}>{traditionText(tradition)}</span>
-        {tradition === "Choose home terrain" && tribe.homeTerrain !== null ? (
+        {isHomeTerrain && tribe.homeTerrain !== null ? (
           <span className={dialog["note"]}>Home terrain: {tribe.homeTerrain}</span>
         ) : null}
       </div>
       <span className={styles["times"]}>
         {times} of {TRADITION_TIMES[tradition]}
       </span>
-      {buttons.length === 0 ? (
-        <button
-          type="button"
-          className={dialog["button"]}
-          aria-label={`Adopt ${tradition}`}
-          disabled
-        >
-          Adopt
-        </button>
-      ) : (
-        <div className={styles["adoptButtons"]}>
-          {buttons.map(({ name, intent }) => (
-            <button
-              key={name}
-              type="button"
-              className={dialog["button"]}
-              aria-label={name === "Adopt" ? `Adopt ${tradition}` : name}
-              onClick={() => {
-                onSend(intent);
-              }}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-      )}
+      <button
+        type="button"
+        className={dialog["button"]}
+        aria-label={`Adopt ${tradition}`}
+        disabled={!canAct || !hasTile || times >= TRADITION_TIMES[tradition]}
+        onClick={() => {
+          if (isHomeTerrain) {
+            onChooseTile({ type: "home_terrain" });
+          } else {
+            onSend({ type: "adopt_tradition", tradition });
+          }
+        }}
+      >
+        Adopt
+      </button>
     </li>
   );
 }

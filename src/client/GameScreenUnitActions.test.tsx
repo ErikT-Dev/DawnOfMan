@@ -12,6 +12,9 @@ import { REASON_TEXTS } from "./REASON_TEXTS";
 import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
+import { pressButton } from "./testing/pressButton";
+import { tileButtonNames } from "./testing/tileButtonNames";
+import { withTileChoices } from "./testing/withTileChoices";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
 
@@ -109,7 +112,7 @@ describe("GameScreen unit actions", () => {
 
   it("exhausts a hex without a counter and recovers one with a counter, showing both marks", () => {
     const view = widerView();
-    const rooms = openWithView({
+    const marked: PlayerView = {
       ...view,
       hexes: view.hexes.map((hex) => {
         if (hex.kind !== "face_up") {
@@ -121,18 +124,23 @@ describe("GameScreen unit actions", () => {
         return hex.at === "1,0" ? { ...hex, isRecovered: true } : hex;
       }),
       tribes: [sampleTribe(1, ["0,0", "1,-1", "1,0"]), sampleTribe(2, [])],
-    });
+    };
+    const rooms = openWithView(
+      withTileChoices(marked, { exhaust: ["0,0", "0,1"], recover: ["1,-1"] }),
+    );
     selectUnitOnForest();
-    expect(buttonNames("Exhaust a hex")).toEqual([
-      "Exhaust Hex 2, Forest",
-      "Exhaust Hex 12, Meadows",
-      "Exhaust Hex 7, Meadows",
+    clickInList("Choose a tile for", "Exhaust a tile");
+    expect(tileButtonNames()).toEqual([
+      "Exhaust this: Human in Forest",
+      "Exhaust this: Meadows with herds",
     ]);
-    expect(buttonNames("Recover a hex")).toEqual(["Recover Hex 5, Forest"]);
-    clickInList("Exhaust a hex", "Exhaust Hex 7, Meadows");
+    pressButton("Exhaust this: Meadows with herds");
+    pressButton("Exhaust: Meadows with herds");
     expect(screen.getByRole("status").textContent).toBe("Exhausting the hex.");
     selectUnitOnForest();
-    clickInList("Recover a hex", "Recover Hex 5, Forest");
+    clickInList("Choose a tile for", "Recover a tile");
+    pressButton("Recover this: Human in Forest");
+    pressButton("Recover: Human in Forest");
     expect(screen.getByRole("status").textContent).toContain("Recovering the hex.");
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "exhaust", at: "0,1" }),
@@ -151,41 +159,63 @@ describe("GameScreen unit actions", () => {
   });
 
   it("attacks another tribe's unit on a neighbouring hex", () => {
-    const rooms = openWithView({
+    const view = {
       ...sampleView(1),
       tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, ["1,0"])],
-    });
+    };
+    const rooms = openWithView(withTileChoices(view, { units: { "0,0": { attack: ["1,0"] } } }));
     selectUnitOnForest();
-    expect(buttonNames("Attack")).toEqual(["Attack Hex 12, Meadows, red Human"]);
-    fireEvent.click(screen.getByRole("button", { name: "Attack Hex 12, Meadows, red Human" }));
+    clickInList("Choose a tile for", "Attack");
+    pressButton("Attack here: Human in Meadows");
+    expect(rooms.room.sentMessages()).toEqual([]);
+    pressButton("Attack: Human in Meadows");
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "attack", from: "0,0", to: "1,0" }),
     ]);
+    expect(rooms.room.sentMessages()[0]).not.toHaveProperty("settlement");
     expect(screen.getByRole("status").textContent).toBe("Attacking the unit.");
   });
 
-  it("offers no attack when no other tribe's unit stands next to the selected unit", () => {
+  it("offers no action that needs a tile when the view lists no tile for it", () => {
     openWithView(sampleView(1));
     selectUnitOnForest();
-    expect(screen.queryByRole("list", { name: "Attack" })).toBeNull();
+    expect(screen.queryByRole("list", { name: "Choose a tile for" })).toBeNull();
   });
 
-  it("creates a Human with a second parent next to it on a hex next to either parent", () => {
+  it("creates a Human with the second parent and the tile chosen on the map", () => {
     const view = widerView();
-    const rooms = openWithView({
-      ...view,
-      tribes: [sampleTribe(1, ["0,0", "1,0"]), sampleTribe(2, [])],
-    });
+    const rooms = openWithView(
+      withTileChoices(
+        { ...view, tribes: [sampleTribe(1, ["0,0", "1,0", "1,-1"]), sampleTribe(2, [])] },
+        {
+          units: {
+            "0,0": {
+              create: [
+                { partner: "1,0", at: ["0,1"] },
+                { partner: "1,-1", at: ["0,1"] },
+              ],
+            },
+            "1,0": { create: [{ partner: "0,0", at: ["0,1"] }] },
+          },
+        },
+      ),
+    );
     selectUnitOnForest();
-    expect(buttonNames("Create a Human with")).toEqual(["Human on Hex 12, Meadows"]);
-    expect(screen.queryByRole("list", { name: "New Human on" })).toBeNull();
-    clickInList("Create a Human with", "Human on Hex 12, Meadows");
-    expect(buttonNames("New Human on")).toEqual(["Hex 5, Forest", "Hex 7, Meadows"]);
-    clickInList("New Human on", "Hex 7, Meadows");
+    clickInList("Choose a tile for", "Create a Human");
+    expect(tileButtonNames()).toEqual(["Parent: Human in Meadows", "Parent: Human in Forest"]);
+    pressButton("Parent: Human in Forest");
+    pressButton("Choose: Human in Forest");
+    expect(rooms.room.sentMessages()).toEqual([]);
+    pressButton("New Human: Meadows with herds");
+    pressButton("Create: Meadows with herds");
+    clickInList("Your units", "Human on Hex 12, Meadows");
+    clickInList("Choose a tile for", "Create a Human");
+    pressButton("New Human: Meadows with herds");
+    pressButton("Create: Meadows with herds");
     expect(rooms.room.sentMessages()).toEqual([
-      expect.objectContaining({ type: "create", parents: ["0,0", "1,0"], at: "0,1" }),
+      expect.objectContaining({ type: "create", parents: ["0,0", "1,-1"], at: "0,1" }),
+      expect.objectContaining({ type: "create", parents: ["1,0", "0,0"], at: "0,1" }),
     ]);
-    expect(screen.getByRole("status").textContent).toBe("Creating a Human.");
   });
 
   it("trades with another tribe for Food or Action", () => {

@@ -46,6 +46,9 @@
 
 .hud > .tileSentence {
   position: absolute;
+  display: flex;
+  gap: 14px;
+  align-items: center;
   top: calc(2 * var(--layout-edge) + var(--layout-top-bar-height));
   right: var(--game-map-right);
   left: calc(2 * var(--layout-edge) + var(--layout-side-panel-width));
@@ -64,6 +67,15 @@
   font-size: var(--font-size-lead);
   text-align: center;
   pointer-events: none;
+}
+
+.tileSentence > p {
+  margin: 0;
+}
+
+.tileSentence > button {
+  flex: none;
+  pointer-events: auto;
 }
 
 .topBar {

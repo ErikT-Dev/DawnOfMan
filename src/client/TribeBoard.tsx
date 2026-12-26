@@ -7,14 +7,15 @@ import { AbilityControls } from "./AbilityControls";
 import { BoardActions } from "./BoardActions";
 import { BoardTracks } from "./BoardTracks";
 import styles from "./GameScreen.module.css";
-import { HeldCards } from "./HeldCards";
 import { isFreeToAct } from "./isFreeToAct";
 import { isStillPlaying } from "./isStillPlaying";
 import { LearningsList } from "./LearningsList";
+import { OtherTribeCards } from "./OtherTribeCards";
 import { ownGiveUp } from "./ownGiveUp";
 import { OwnGiveUpChoice } from "./OwnGiveUpChoice";
 import { playerName } from "./playerName";
 import stats from "./StatsPanel.module.css";
+import type { TileAction } from "./TileAction";
 import { TribeHoldings } from "./TribeHoldings";
 
 type Props = {
@@ -22,9 +23,16 @@ type Props = {
   readonly seat: Seat;
   readonly players: ReadonlyArray<string>;
   readonly onSend: (intent: GameIntent) => void;
+  readonly onChooseTile: (action: TileAction | null) => void;
 };
 
-export function TribeBoard({ view, seat, players, onSend }: Props): ReactElement | null {
+export function TribeBoard({
+  view,
+  seat,
+  players,
+  onSend,
+  onChooseTile,
+}: Props): ReactElement | null {
   const headingId = useId();
   const [chosenGiveUp, setChosenGiveUp] = useState<Resource | null>(null);
   const tribe = view.tribes.find((candidate) => candidate.seat === seat);
@@ -61,23 +69,14 @@ export function TribeBoard({ view, seat, players, onSend }: Props): ReactElement
       {isOwnBoard ? (
         <LearningsList learnings={view.own.learnings} />
       ) : (
-        <>
-          <HeldCards
-            label="Cards held"
-            cards={tribe.cards}
-            stealPrices={canPlayCards ? view.own.stealPrices : []}
-            onSteal={steal}
-          />
-          <HeldCards
-            label="Complete cards"
-            cards={tribe.complete}
-            stealPrices={[]}
-            onSteal={steal}
-          />
-        </>
+        <OtherTribeCards
+          tribe={tribe}
+          stealPrices={canPlayCards ? view.own.stealPrices : []}
+          onSteal={steal}
+        />
       )}
       {canPlayCards && isOwnBoard ? (
-        <AbilityControls view={view} tribe={tribe} onSend={onSend} />
+        <AbilityControls view={view} tribe={tribe} onSend={onSend} onChooseTile={onChooseTile} />
       ) : null}
       {canActOnBoard ? <BoardActions tribe={tribe} onSend={onSend} /> : null}
     </section>

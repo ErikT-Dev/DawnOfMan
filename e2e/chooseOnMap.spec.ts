@@ -1,30 +1,22 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import { createMatch } from "../src/rules/createMatch";
 import { viewFor } from "../src/rules/viewFor";
 import type { PlayerView } from "../src/shared/PlayerView";
 import { checkScreen } from "./checkScreen";
 import { clickTargetsUnder24Pixels } from "./clickTargetsUnder24Pixels";
-import { islandMatch } from "./islandMatch";
-import { partlyDiscovered } from "./partlyDiscovered";
-import { playerOn } from "./playerOn";
-import { secondWindow } from "./secondWindow";
+import { partlyDiscoveredIsland } from "./partlyDiscoveredIsland";
 import { showMadeUpView } from "./showMadeUpView";
 import { showWholeFog } from "./showWholeFog";
-import { startMatch } from "./startMatch";
+import { startMatchOfTwo } from "./startMatchOfTwo";
 import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
 import { tilesToChoose } from "./tilesToChoose";
 
-const ISLAND_SEED = 11;
 const LABEL_HEIGHTS_TO_THE_BOARD = 1.6;
 
 function viewWithTilesToChoose(): PlayerView {
-  const { state } = createMatch(2, ISLAND_SEED, Date.now());
-  const shown = partlyDiscovered({
-    ...islandMatch(state),
-    events: ["Meadows", "Forest", "Waterbody"],
-  });
-  return viewFor(shown, state.turn, 0);
+  const shown = partlyDiscoveredIsland();
+  const events = ["Meadows", "Forest", "Waterbody"] as const;
+  return viewFor({ ...shown, events }, shown.turn, 0);
 }
 
 function firstUnit(page: Page): Locator {
@@ -48,9 +40,7 @@ test("a player chooses where a unit moves on the map, by mouse and by keyboard",
   baseURL,
 }, testInfo) => {
   test.setTimeout(120_000);
-  const ann = playerOn(page, "Ann");
-  const bob = playerOn(await secondWindow(browser, page, baseURL ?? ""), "Bob");
-  await startMatch(ann, bob);
+  await startMatchOfTwo(browser, page, baseURL);
   const view = viewWithTilesToChoose();
   await showMadeUpView(page, view);
   const [moves] = view.own.tileChoices.units.map(({ move }) => move.length);

@@ -40,12 +40,12 @@ type Props = {
 };
 
 function shownHex(choices: GameChoices): GameChoices["selected"] {
-  return choices.scouting === null ? choices.selected : null;
+  return choices.scouting === null && !choices.isChoosingForAction ? choices.selected : null;
 }
 
 function mapChoicesOf(choices: GameChoices): Omit<GameMapProps, "view" | "selectedHexPicture"> {
-  const { selected, scouting, tileChoosing, chooseHex } = choices;
-  return { selected, scoutingUnit: scouting?.unit ?? null, tileChoosing, onChooseHex: chooseHex };
+  const { selected, tileChoosing, tilesInView, chooseHex } = choices;
+  return { selected, tileChoosing, tilesInView, onChooseHex: chooseHex };
 }
 
 export function GameBoard(props: Props): ReactElement {
@@ -59,6 +59,7 @@ export function GameBoard(props: Props): ReactElement {
     <OpenCloseVote room={room} clockOffsetMs={state.clockOffsetMs} steps={steps} />
   ) : null;
   const shared = { view, players, clockOffsetMs: state.clockOffsetMs };
+  const acts = { onSend: choices.send, onChooseTile: choices.chooseTileFor };
   const windows = { openWindow, onToggleWindow: toggleWindow };
   const screenClass = `${styles["screen"] ?? ""} ${isChatOpen ? (styles["withChat"] ?? "") : ""}`;
   return (
@@ -78,7 +79,7 @@ export function GameBoard(props: Props): ReactElement {
           onShowBoard={showTribe}
           hexAt={shownHex(choices)}
           hexPictureRef={setHexPicture}
-          onSend={choices.send}
+          {...acts}
         />
         <GameSidePanel
           {...props}
@@ -86,7 +87,7 @@ export function GameBoard(props: Props): ReactElement {
           isWindowOpen={openWindow !== null}
           messages={messages}
           vote={vote}
-          onSend={choices.send}
+          {...acts}
           onOpenWindow={toggleWindow}
         />
         <BottomBar {...shared} {...windows} choices={choices} />
@@ -94,7 +95,7 @@ export function GameBoard(props: Props): ReactElement {
         <OpenGameWindow
           {...props}
           window={openWindow}
-          onSend={choices.send}
+          {...acts}
           onOpen={toggleWindow}
           onClose={closeWindow}
         >

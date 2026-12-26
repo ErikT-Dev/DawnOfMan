@@ -67,7 +67,10 @@ describe("clicking tiles on the map", () => {
   });
 
   it("opens a tile's panel while the player has a choice to make, without unit actions", () => {
-    openWithView({ ...viewWithMoves([]), waitingChoice: { kind: "lose_unit", by: 1 } });
+    openWithView({
+      ...viewWithMoves([]),
+      waitingChoice: { kind: "make_room", by: 1, resource: "Idea" },
+    });
     clickMapHex("0,0");
     const hex = screen.getByRole("region", { name: "Hex 2, Forest" });
     expect(within(hex).queryByRole("list", { name: "Unit actions" })).toBeNull();

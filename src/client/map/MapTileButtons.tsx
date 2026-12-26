@@ -3,6 +3,7 @@ import type { HexKey } from "../../shared/HexKey";
 import type { PlayerView } from "../../shared/PlayerView";
 import { TileButtons } from "../TileButtons";
 import type { TileChoosing } from "../TileChoosing";
+import type { TilesInView } from "../TilesInView";
 import { useScreenScale } from "../useScreenScale";
 import { CAMERA_TILT } from "./CAMERA_TILT";
 import { FOG_HEXES } from "./FOG_HEXES";
@@ -10,12 +11,12 @@ import type { MapCameraControl } from "./MapCameraControl";
 import type { MapRoom } from "./MapRoom";
 import { scenePlaceOf } from "./scenePlaceOf";
 import { tilePlaceOf } from "./tilePlaceOf";
-import { useScoutedTilesInView } from "./useScoutedTilesInView";
+import { useTilesInView } from "./useTilesInView";
 
 type Props = {
   readonly view: PlayerView;
   readonly selected: HexKey | null;
-  readonly scoutingUnit: HexKey | null;
+  readonly tilesInView: TilesInView | null;
   readonly tileChoosing: TileChoosing;
   readonly camera: MapCameraControl;
   readonly room: MapRoom | null;
@@ -28,10 +29,10 @@ export function MapTileButtons(props: Props): ReactElement | null {
   const { view, selected, tileChoosing, camera, room, onChooseHex } = props;
   const screenScale = useScreenScale();
   const scene = room === null ? null : scenePlaceOf(FOG_HEXES, CAMERA_TILT, camera.camera, room);
-  useScoutedTilesInView({
-    unit: props.scoutingUnit,
+  useTilesInView({
+    inView: props.tilesInView,
     room,
-    screenScale: screenScale,
+    screenScale,
     camera,
     scene,
   });

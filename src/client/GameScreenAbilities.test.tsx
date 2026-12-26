@@ -13,6 +13,7 @@ import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openDiscoveries } from "./testing/openDiscoveries";
 import { openGameScreen } from "./testing/openGameScreen";
+import { pressButton } from "./testing/pressButton";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
 
@@ -109,6 +110,10 @@ describe("GameScreen abilities, payments and later choices", () => {
     choose("Give up when an ability fills the pool", "Culture");
     for (const name of buttonNames("Abilities")) {
       fireEvent.click(screen.getByRole("button", { name }));
+      if (name === "Use Wide Diet") {
+        pressButton("Use this: Human in Forest");
+        pressButton("Use: Human in Forest");
+      }
     }
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({

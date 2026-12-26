@@ -10,6 +10,7 @@ import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
+import { tileButtonNames } from "./testing/tileButtonNames";
 import { viewWithMoves } from "./testing/viewWithMoves";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
@@ -30,15 +31,6 @@ function openWithUnitSelected(move: ReadonlyArray<HexKey>): FakeGameRooms {
   return rooms;
 }
 
-function tileButtons(): ReadonlyArray<string | null> {
-  const list = screen.queryByRole("list", { name: "Tiles to choose" });
-  return list === null
-    ? []
-    : within(list)
-        .getAllByRole("button")
-        .map((button) => button.getAttribute("aria-label"));
-}
-
 function sentence(): string {
   return screen.getByRole("status", { name: "Choosing a tile" }).textContent;
 }
@@ -47,16 +39,16 @@ describe("choosing a tile on the map", () => {
   it("moves a unit in three steps: the unit, a glowing tile, the button on it", () => {
     const rooms = openWithUnitSelected(["1,0", "2,0"]);
     expect(sentence()).toBe("Click a glowing tile to move your Human there.");
-    expect(tileButtons()).toEqual([TO_MEADOWS, TO_TAIGA]);
+    expect(tileButtonNames()).toEqual([TO_MEADOWS, TO_TAIGA]);
     pressButton("Map hex 1,0");
-    expect(tileButtons()).toEqual([MOVE_TO_MEADOWS, TO_TAIGA]);
+    expect(tileButtonNames()).toEqual([MOVE_TO_MEADOWS, TO_TAIGA]);
     expect(sentence()).toBe("Click “Move” on the tile, or choose another glowing tile.");
     expect(rooms.room.sentMessages()).toEqual([]);
     pressButton(MOVE_TO_MEADOWS);
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "move", from: "0,0", to: "1,0" }),
     ]);
-    expect(tileButtons()).toEqual([]);
+    expect(tileButtonNames()).toEqual([]);
     expect(screen.getByRole("status").textContent).toBe("Moving the unit.");
     act(() => {
       rooms.room.deliver({
@@ -72,7 +64,7 @@ describe("choosing a tile on the map", () => {
     const rooms = openWithUnitSelected(["1,0", "2,0"]);
     pressButton(TO_MEADOWS);
     pressButton(TO_TAIGA);
-    expect(tileButtons()).toEqual([TO_MEADOWS, "Move: Human in Taiga"]);
+    expect(tileButtonNames()).toEqual([TO_MEADOWS, "Move: Human in Taiga"]);
     expect(rooms.room.sentMessages()).toEqual([]);
   });
 
@@ -90,9 +82,9 @@ describe("choosing a tile on the map", () => {
     ];
     for (const letGo of ways) {
       pressButton(TO_MEADOWS);
-      expect(tileButtons()).toEqual([MOVE_TO_MEADOWS]);
+      expect(tileButtonNames()).toEqual([MOVE_TO_MEADOWS]);
       letGo();
-      expect(tileButtons()).toEqual([TO_MEADOWS]);
+      expect(tileButtonNames()).toEqual([TO_MEADOWS]);
     }
     expect(rooms.room.sentMessages()).toEqual([]);
   });
@@ -102,9 +94,9 @@ describe("choosing a tile on the map", () => {
     pressButton(TO_MEADOWS);
     pressButton("Map hex 2,0");
     expect(screen.getByRole("region", { name: "Hex 30, Taiga" })).toBeDefined();
-    expect(tileButtons()).toEqual([]);
+    expect(tileButtonNames()).toEqual([]);
     pressButton("Map hex 0,0");
-    expect(tileButtons()).toEqual([TO_MEADOWS]);
+    expect(tileButtonNames()).toEqual([TO_MEADOWS]);
   });
 
   it("moves onto the player's own settlement, which its list still selects", () => {
@@ -117,7 +109,7 @@ describe("choosing a tile on the map", () => {
     pressButton("Map hex 0,0");
     pressButton("village on Hex 12, Meadows");
     expect(screen.getByRole("region", { name: "Hex 12, Meadows" })).toBeDefined();
-    expect(tileButtons()).toEqual([]);
+    expect(tileButtonNames()).toEqual([]);
     pressButton("Map hex 0,0");
     pressButton("Map hex 1,0");
     pressButton("Move: Village in Meadows");
@@ -128,7 +120,7 @@ describe("choosing a tile on the map", () => {
 
   it("shows no tiles and no sentence for a unit that can move nowhere", () => {
     openWithUnitSelected([]);
-    expect(tileButtons()).toEqual([]);
+    expect(tileButtonNames()).toEqual([]);
     expect(screen.queryByRole("status", { name: "Choosing a tile" })).toBeNull();
   });
 

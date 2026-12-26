@@ -2,16 +2,19 @@ import type { ReactElement, ReactNode } from "react";
 import type { GameChoices } from "./GameChoices";
 import styles from "./GameScreen.module.css";
 import { ScoutingSteps } from "./ScoutingSteps";
-import { TileChoiceSentence } from "./TileChoiceSentence";
+import { TileChoiceCard } from "./TileChoiceCard";
 import { useScreenScale } from "./useScreenScale";
 
 type Props = {
-  readonly choices: Pick<GameChoices, "scouting" | "tileChoosing" | "cancelScout">;
+  readonly choices: Pick<
+    GameChoices,
+    "scouting" | "tileChoosing" | "isChoosingForAction" | "cancelScout" | "chooseTileFor"
+  >;
   readonly children: ReactNode;
 };
 
 export function GameHud({ choices, children }: Props): ReactElement {
-  const { scouting, tileChoosing, cancelScout } = choices;
+  const { scouting, tileChoosing, isChoosingForAction, cancelScout, chooseTileFor } = choices;
   const scale = useScreenScale();
   return (
     <div
@@ -22,7 +25,16 @@ export function GameHud({ choices, children }: Props): ReactElement {
       }}
     >
       {scouting === null ? (
-        <TileChoiceSentence tileChoosing={tileChoosing} className={styles["tileSentence"]} />
+        <TileChoiceCard
+          tileChoosing={tileChoosing}
+          onCancel={
+            isChoosingForAction
+              ? () => {
+                  chooseTileFor(null);
+                }
+              : null
+          }
+        />
       ) : (
         <ScoutingSteps scouting={scouting} tileChoosing={tileChoosing} onCancel={cancelScout} />
       )}

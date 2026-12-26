@@ -12,6 +12,9 @@ import { REASON_TEXTS } from "./REASON_TEXTS";
 import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
+import { pressButton } from "./testing/pressButton";
+import { tileButtonNames } from "./testing/tileButtonNames";
+import { withTileChoices } from "./testing/withTileChoices";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
 
@@ -105,13 +108,16 @@ describe("GameScreen board actions and waiting choices", () => {
   it("asks the player to choose a unit to lose and sends the unit chosen", () => {
     const rooms = openWithView(viewWithChoice({ kind: "lose_unit", by: 1 }));
     expect(screen.getByRole("heading", { name: "Choose a unit to lose" })).toBeDefined();
-    expect(buttonNames("Units to lose")).toEqual([
-      "Human on Hex 2, Forest",
-      "Human on Hex 12, Meadows",
+    expect(tileButtonNames()).toEqual([
+      "Lose this: Human in Forest",
+      "Lose this: Human in Meadows",
     ]);
     expect(screen.queryByRole("button", { name: "End turn" })).toBeNull();
     expect(screen.queryByRole("list", { name: "Experience boxes" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Human on Hex 12, Meadows" }));
+    pressButton("Lose this: Human in Meadows");
+    expect(rooms.room.sentMessages()).toEqual([]);
+    pressButton("Lose: Human in Meadows");
+    expect(tileButtonNames()).toEqual([]);
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "lose_unit", at: "1,0" }),
     ]);
@@ -140,7 +146,7 @@ describe("GameScreen board actions and waiting choices", () => {
     expect(
       screen.getByText("Bob's Health reached 0: Bob is choosing a unit to lose."),
     ).toBeDefined();
-    expect(screen.queryByRole("list", { name: "Units to lose" })).toBeNull();
+    expect(tileButtonNames()).toEqual([]);
     deliverView(rooms, {
       ...viewWithChoice({ kind: "make_room", by: 2, resource: "Idea" }),
       stateVersion: 2,
@@ -154,29 +160,25 @@ describe("GameScreen board actions and waiting choices", () => {
     expect(screen.queryByRole("list", { name: "Resources to give up" })).toBeNull();
   });
   it("asks the attacked player in another player's turn to choose an escape and sends the path", () => {
-    const rooms = openWithView({
-      ...viewWithChoice({
-        kind: "escape",
-        by: 1,
-        at: "0,0",
-        paths: [
-          ["1,0", "2,0"],
-          ["-1,0", "-2,0"],
-        ],
-      }),
+    const view: PlayerView = {
+      ...viewWithChoice({ kind: "escape", by: 1, at: "0,0", paths: [["0,1", "1,0"]] }),
       turn: 2,
-    });
+    };
+    const rooms = openWithView(
+      withTileChoices(view, { escape: [{ at: "1,0", path: ["0,1", "1,0"] }] }),
+    );
     expect(screen.getByRole("heading", { name: "Choose where your unit escapes" })).toBeDefined();
-    expect(buttonNames("Escapes")).toEqual([
-      "Escape through Hex 12, Meadows to 2,0",
-      "Escape through -1,0 to -2,0",
-    ]);
     expect(screen.queryByRole("button", { name: "End turn" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Escape through Hex 12, Meadows to 2,0" }));
+    pressButton("Map hex 0,0");
+    expect(tileButtonNames()).toEqual(["Escape here: Human in Meadows"]);
+    pressButton("Escape here: Human in Meadows");
+    pressButton("Escape: Human in Meadows");
     expect(rooms.room.sentMessages()).toEqual([
-      expect.objectContaining({ type: "escape", path: ["1,0", "2,0"] }),
+      expect.objectContaining({ type: "escape", path: ["0,1", "1,0"] }),
     ]);
-    expect(screen.getByRole("status").textContent).toBe("Escaping.");
+    expect(tileButtonNames()).toEqual([]);
+    reject(rooms, "not_neighbouring");
+    expect(tileButtonNames()).toEqual(["Escape here: Human in Meadows"]);
   });
 
   it("tells the attacker that the attacked player chooses the escape without offering it", () => {
@@ -184,6 +186,6 @@ describe("GameScreen board actions and waiting choices", () => {
     expect(
       screen.getByText("Bob's unit was attacked: Bob is choosing where it escapes to."),
     ).toBeDefined();
-    expect(screen.queryByRole("list", { name: "Escapes" })).toBeNull();
+    expect(tileButtonNames()).toEqual([]);
   });
 });

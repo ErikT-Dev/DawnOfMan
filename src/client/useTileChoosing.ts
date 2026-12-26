@@ -1,13 +1,13 @@
 import { useState } from "react";
-import type { GameIntent } from "../shared/GameIntent";
 import type { PickedTile } from "./PickedTile";
 import type { TileChoice } from "./TileChoice";
 import type { TileChoosing } from "./TileChoosing";
+import type { TileStep } from "./TileStep";
 import { useEscapeKey } from "./useEscapeKey";
 
 export function useTileChoosing(
   choice: TileChoice | null,
-  send: (intent: GameIntent) => void,
+  takeStep: (step: TileStep) => void,
 ): TileChoosing {
   const [chosen, setChosen] = useState<PickedTile | null>(null);
   const picked =
@@ -24,7 +24,7 @@ export function useTileChoosing(
     pick: (at) => {
       const tile = choice?.tiles.find((candidate) => candidate.at === at);
       if (tile?.action === null) {
-        send(tile.intent);
+        takeStep(tile.step);
       } else {
         setChosen(choice === null ? null : { choiceId: choice.id, at });
       }
@@ -32,7 +32,7 @@ export function useTileChoosing(
     take: () => {
       if (picked !== null) {
         letGo();
-        send(picked.intent);
+        takeStep(picked.step);
       }
     },
     letGo,

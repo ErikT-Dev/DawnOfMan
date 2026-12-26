@@ -12,6 +12,7 @@ import { myUnits } from "./myUnits";
 import { playerName } from "./playerName";
 import { SelectedHexPicture } from "./SelectedHexPicture";
 import { settlementOnHex } from "./settlementOnHex";
+import type { TileAction } from "./TileAction";
 import { UnitActions } from "./UnitActions";
 
 type Props = {
@@ -20,6 +21,7 @@ type Props = {
   readonly players: ReadonlyArray<string>;
   readonly pictureRef: Ref<HTMLCanvasElement>;
   readonly onSend: (intent: GameIntent) => void;
+  readonly onChooseTile: (action: TileAction) => void;
 };
 
 type BoardRow = readonly [name: string, value: string];
@@ -50,7 +52,7 @@ function canUseUnitOn(view: PlayerView, at: HexKey): boolean {
 }
 
 export function SelectedHexPanel(props: Props): ReactElement | null {
-  const { view, at, players, pictureRef, onSend } = props;
+  const { view, at, players, pictureRef, onSend, onChooseTile } = props;
   const headingId = useId();
   const hex = view.hexes.find((candidate) => candidate.at === at);
   if (hex?.kind !== "face_up") {
@@ -82,7 +84,13 @@ export function SelectedHexPanel(props: Props): ReactElement | null {
       </dl>
       <HexUnitList view={view} at={at} players={players} />
       {canUseUnitOn(view, at) ? (
-        <UnitActions view={view} at={at} players={players} onSend={onSend} />
+        <UnitActions
+          view={view}
+          at={at}
+          players={players}
+          onSend={onSend}
+          onChooseTile={onChooseTile}
+        />
       ) : null}
     </aside>
   );

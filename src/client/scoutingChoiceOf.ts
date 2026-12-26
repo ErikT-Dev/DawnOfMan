@@ -1,8 +1,10 @@
+import type { GameIntent } from "../shared/GameIntent";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import type { ScoutingView } from "../shared/ScoutingView";
 import { closedTileText } from "./closedTileText";
 import { faceDownNeighbours } from "./faceDownNeighbours";
+import { goldTile } from "./goldTile";
 import { isFreeToAct } from "./isFreeToAct";
 import { landAt } from "./landAt";
 import { myUnits } from "./myUnits";
@@ -12,28 +14,24 @@ import type { TileToChoose } from "./TileToChoose";
 
 function uncoverTile(
   at: HexKey,
-  intent: Extract<TileToChoose["intent"], { readonly type: "start_scouting" | "uncover" }>,
+  intent: Extract<GameIntent, { readonly type: "start_scouting" | "uncover" }>,
 ): TileToChoose {
-  return { at, label: "Uncover", action: null, tone: "gold", intent };
+  return goldTile(at, { label: "Uncover", action: null }, intent);
 }
 
 function tilesOf({ unit, canUncover, canEnter }: ScoutingView): ReadonlyArray<TileToChoose> {
   if (canUncover.length > 0) {
     return canUncover.map((at) => uncoverTile(at, { type: "uncover", at }));
   }
-  const moves = canEnter.map((at): TileToChoose => ({
-    at,
-    label: "Move here",
-    action: "Move",
-    tone: "gold",
-    intent: { type: "finish_scouting", moveTo: at },
-  }));
+  const moves = canEnter.map((at) =>
+    goldTile(at, { label: "Move here", action: "Move" }, { type: "finish_scouting", moveTo: at }),
+  );
   const stay: TileToChoose = {
     at: unit,
     label: "Stay here",
     action: "Stay",
     tone: "pale",
-    intent: { type: "finish_scouting" },
+    step: { kind: "send", intent: { type: "finish_scouting" } },
   };
   return [...moves, stay];
 }

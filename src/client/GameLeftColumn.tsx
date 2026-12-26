@@ -8,10 +8,11 @@ type Props = ComponentProps<typeof TribesPanel> & {
   readonly hexAt: GameChoices["selected"];
   readonly hexPictureRef: Ref<HTMLCanvasElement>;
   readonly onSend: GameChoices["send"];
+  readonly onChooseTile: GameChoices["chooseTileFor"];
 };
 
 export function GameLeftColumn(props: Props): ReactElement {
-  const { hexAt, hexPictureRef, onSend, ...tribes } = props;
+  const { hexAt, hexPictureRef, onSend, onChooseTile, ...tribes } = props;
   return (
     <div className={styles["leftColumn"]}>
       <TribesPanel {...tribes} />
@@ -22,6 +23,7 @@ export function GameLeftColumn(props: Props): ReactElement {
           players={tribes.players}
           pictureRef={hexPictureRef}
           onSend={onSend}
+          onChooseTile={onChooseTile}
         />
       )}
     </div>

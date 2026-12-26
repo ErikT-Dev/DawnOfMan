@@ -6,6 +6,7 @@ import { TRADITIONS } from "../shared/TRADITIONS";
 import type { TribeView } from "../shared/TribeView";
 import dialog from "./GameDialog.module.css";
 import { hexEffectText } from "./hexEffectText";
+import type { TileAction } from "./TileAction";
 import { TraditionItem } from "./TraditionItem";
 import styles from "./TraditionsWindow.module.css";
 
@@ -14,6 +15,7 @@ type Props = {
   readonly tribe: TribeView;
   readonly canAct: boolean;
   readonly onSend: (intent: GameIntent) => void;
+  readonly onChooseTile: (action: TileAction) => void;
 };
 
 export function TraditionList(props: Props): ReactElement {

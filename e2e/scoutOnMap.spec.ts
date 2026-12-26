@@ -11,13 +11,12 @@ import type { HexKey } from "../src/shared/HexKey";
 import type { PlayerView } from "../src/shared/PlayerView";
 import { checkScreen } from "./checkScreen";
 import { clickTargetsUnder24Pixels } from "./clickTargetsUnder24Pixels";
-import { playerOn } from "./playerOn";
-import { secondWindow } from "./secondWindow";
 import { showMadeUpView } from "./showMadeUpView";
-import { startMatch } from "./startMatch";
+import { startMatchOfTwo } from "./startMatchOfTwo";
 import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
 import { tilesToChoose } from "./tilesToChoose";
+import { tilesToChooseUnder } from "./tilesToChooseUnder";
 
 const ISLAND_SEED = 11;
 
@@ -69,14 +68,6 @@ function scoutingWithAStorm(): ScoutingViews {
   return found;
 }
 
-async function tilesHiddenByTheSteps(page: Page): Promise<number> {
-  const steps = await page.getByRole("region", { name: "Scouting" }).boundingBox();
-  const labels = await tilesToChoose(page).all();
-  const boxes = await Promise.all(labels.map((label) => label.boundingBox()));
-  const lowest = (steps?.y ?? 0) + (steps?.height ?? 0);
-  return boxes.filter((box) => box === null || box.y < lowest).length;
-}
-
 async function currentStepOf(page: Page): Promise<string | null> {
   return page
     .getByRole("list", { name: "Steps" })
@@ -86,9 +77,7 @@ async function currentStepOf(page: Page): Promise<string | null> {
 
 test("a player scouts on the map in three steps", async ({ page, browser, baseURL }, testInfo) => {
   test.setTimeout(120_000);
-  const ann = playerOn(page, "Ann");
-  const bob = playerOn(await secondWindow(browser, page, baseURL ?? ""), "Bob");
-  await startMatch(ann, bob);
+  await startMatchOfTwo(browser, page, baseURL);
   const { before, halfway, lastStep } = scoutingWithAStorm();
   const tiles = tilesToChoose(page);
 
@@ -105,7 +94,9 @@ test("a player scouts on the map in three steps", async ({ page, browser, baseUR
     await page.getByRole("button", { name: "Scout", exact: true }).click();
     expect(await currentStepOf(page)).toBe("Uncover a tile");
     await expect(tiles.first()).toHaveText("Uncover");
-    await expect.poll(() => tilesHiddenByTheSteps(page)).toBe(0);
+    await expect
+      .poll(() => tilesToChooseUnder(page, page.getByRole("region", { name: "Scouting" })))
+      .toBe(0);
     await steadyMapPicture(page);
     await checkScreen(page, testInfo, "scouting-first-tile");
   });

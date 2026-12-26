@@ -3,6 +3,7 @@ import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
 import { checkScreen } from "./checkScreen";
 import { endTurnsUntilHealthIs0 } from "./endTurnsUntilHealthIs0";
 import { inTurnOrder } from "./inTurnOrder";
+import { loseFirstUnit } from "./loseFirstUnit";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
 import { startMatch } from "./startMatch";
@@ -57,11 +58,7 @@ test("players act on their boards, see each other's, and lose a unit at Health 0
   });
 
   await test.step("the first player loses the unit chosen and the next turn begins", async () => {
-    await first.page
-      .getByRole("list", { name: "Units to lose" })
-      .getByRole("button")
-      .first()
-      .click();
+    await loseFirstUnit(first.page);
     await expect(second.page.getByText("Your turn")).toBeVisible();
     const board = first.page.getByRole("region", { name: "Your board" });
     await expect(board.getByRole("list", { name: "Units" }).getByRole("listitem")).toHaveCount(1);

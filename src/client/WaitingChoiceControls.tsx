@@ -6,8 +6,8 @@ import { ChoiceTimeLeft } from "./ChoiceTimeLeft";
 import controls from "./controls.module.css";
 import styles from "./GameScreen.module.css";
 import { heldResources } from "./heldResources";
-import { hexNameAt } from "./hexNameAt";
-import { myUnits } from "./myUnits";
+import type { IntentButton } from "./IntentButton";
+import { IntentButtonList } from "./IntentButtonList";
 
 type Props = {
   readonly view: PlayerView;
@@ -16,60 +16,28 @@ type Props = {
   readonly onSend: (intent: GameIntent) => void;
 };
 
-type ChoiceButton = {
-  readonly key: string;
-  readonly label: string;
-  readonly intent: GameIntent;
-};
-
 type ChoiceText = {
   readonly heading: string;
   readonly explanation: string;
-  readonly listName: string;
-  readonly buttons: ReadonlyArray<ChoiceButton>;
 };
 
-function choiceText(view: PlayerView, choice: WaitingChoice): ChoiceText {
+function choiceText(choice: WaitingChoice): ChoiceText {
   switch (choice.kind) {
-    case "make_room": {
-      const tribe = view.tribes.find((candidate) => candidate.seat === view.seat);
-      const held = tribe === undefined ? [] : heldResources(tribe);
+    case "make_room":
       return {
         heading: `Make room for the ${choice.resource}`,
         explanation: `Your pool is full. Give up a resource to take the ${choice.resource}, or let it go.`,
-        listName: "Resources to give up",
-        buttons: [
-          ...held.map((resource) => ({
-            key: resource,
-            label: `Give up ${resource}`,
-            intent: { type: "make_room" as const, makeRoom: resource },
-          })),
-          { key: "none", label: `Let the ${choice.resource} go`, intent: { type: "make_room" } },
-        ],
       };
-    }
     case "lose_unit":
       return {
         heading: "Choose a unit to lose",
-        explanation: "Your tribe's Health reached 0. It loses a unit of your choice.",
-        listName: "Units to lose",
-        buttons: myUnits(view).map((unit, index) => ({
-          key: `${String(index)}-${unit.at}`,
-          label: `${unit.kind} on ${hexNameAt(view, unit.at)}`,
-          intent: { type: "lose_unit", at: unit.at },
-        })),
+        explanation: "Your tribe's Health reached 0. It loses a unit you choose on the map.",
       };
     case "escape":
       return {
         heading: "Choose where your unit escapes",
         explanation:
-          "Your unit was attacked and its straight line away is blocked. Choose its escape.",
-        listName: "Escapes",
-        buttons: choice.paths.map((path) => ({
-          key: path.join(" "),
-          label: `Escape through ${path.map((at) => hexNameAt(view, at)).join(" to ")}`,
-          intent: { type: "escape", path },
-        })),
+          "Your unit was attacked and its straight line away is blocked. Choose its tile on the map.",
       };
     default: {
       const unhandled: never = choice;
@@ -78,13 +46,21 @@ function choiceText(view: PlayerView, choice: WaitingChoice): ChoiceText {
   }
 }
 
-export function WaitingChoiceControls({
-  view,
-  choice,
-  clockOffsetMs,
-  onSend,
-}: Props): ReactElement {
-  const { heading, explanation, listName, buttons } = choiceText(view, choice);
+function makeRoomButtons(view: PlayerView, gained: string): ReadonlyArray<IntentButton> {
+  const tribe = view.tribes.find((candidate) => candidate.seat === view.seat);
+  const held = tribe === undefined ? [] : heldResources(tribe);
+  return [
+    ...held.map((resource): IntentButton => ({
+      name: `Give up ${resource}`,
+      intent: { type: "make_room", makeRoom: resource },
+    })),
+    { name: `Let the ${gained} go`, intent: { type: "make_room" } },
+  ];
+}
+
+export function WaitingChoiceControls(props: Props): ReactElement {
+  const { view, choice, clockOffsetMs, onSend } = props;
+  const { heading, explanation } = choiceText(choice);
   const { clock } = view;
   return (
     <div className={styles["controls"]}>
@@ -93,21 +69,13 @@ export function WaitingChoiceControls({
       {clock?.kind === "choice" && clock.seat === view.seat ? (
         <ChoiceTimeLeft clock={clock} clockOffsetMs={clockOffsetMs} />
       ) : null}
-      <ul className={styles["choices"]} aria-label={listName}>
-        {buttons.map(({ key, label, intent }) => (
-          <li key={key}>
-            <button
-              type="button"
-              className={styles["choice"]}
-              onClick={() => {
-                onSend(intent);
-              }}
-            >
-              {label}
-            </button>
-          </li>
-        ))}
-      </ul>
+      {choice.kind === "make_room" ? (
+        <IntentButtonList
+          label="Resources to give up"
+          buttons={makeRoomButtons(view, choice.resource)}
+          onSend={onSend}
+        />
+      ) : null}
     </div>
   );
 }
