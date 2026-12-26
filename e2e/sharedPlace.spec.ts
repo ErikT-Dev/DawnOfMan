@@ -9,6 +9,7 @@ import { showMadeUpView } from "./showMadeUpView";
 import { startMatchOfTwo } from "./startMatchOfTwo";
 import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
+import { tilesToChoose } from "./tilesToChoose";
 import { withFourTribes } from "./withFourTribes";
 
 const SHARE_OF_LIT_TILES = 0.05;
@@ -42,6 +43,22 @@ async function expectWithinTheColumn(page: Page, panel: Locator): Promise<void> 
   expect(box.width).toBe(tribes.width);
   expect(box.y).toBeGreaterThan(tribes.y + tribes.height);
   expect(box.y + box.height).toBeLessThan(bar.y);
+}
+
+async function tilesToMoveTo(page: Page): Promise<ReadonlyArray<string>> {
+  await steadyMapPicture(page, [leftColumn(page)]);
+  const labels = await tilesToChoose(page).all();
+  const boxes = await Promise.all(labels.map((label) => label.boundingBox()));
+  const pictures: string[] = [];
+  for (const box of boxes) {
+    if (box === null) {
+      throw new Error("a tile to choose is not shown");
+    }
+    const middle = box.x + box.width / 2;
+    const clip = { x: middle - 8, y: box.y + box.height + 2, width: 16, height: 6 };
+    pictures.push((await page.screenshot({ clip })).toString("base64"));
+  }
+  return pictures;
 }
 
 test("Find, the chat and the selected tile share the place under the tribes", async ({
@@ -86,6 +103,19 @@ test("Find, the chat and the selected tile share the place under the tribes", as
     await expect(chatPanel(page)).toHaveCount(0);
     await expectWithinTheColumn(page, selectedTilePanel(page));
     await checkAccountScreen(page, testInfo, "tile-during-a-search");
+    await page.getByRole("button", { name: /^Find \(/ }).click();
+    await findPanel(page)
+      .getByRole("button", { name: /^Food, / })
+      .click();
+    const searched = await tilesToMoveTo(page);
+    await findPanel(page).getByRole("button", { name: "Clear" }).click();
+    const plain = await tilesToMoveTo(page);
+    expect(searched.length).toBeGreaterThan(0);
+    expect(searched).toEqual(plain);
+    await findPanel(page)
+      .getByRole("button", { name: /^Nuts, / })
+      .click();
+    await unit.first().click();
     await unit.first().click();
     await expect(findPanel(page)).toBeVisible();
   });

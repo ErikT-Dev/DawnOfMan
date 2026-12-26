@@ -34,6 +34,10 @@ function tileModelOf(models: MapModels | null, hex: HexView): MapModel | null {
 export function MapScene(props: Props): ReactElement {
   const { view, selected, pointed, foundTiles, boards, models, tileChoosing, onChoose } = props;
   const { choice, picked } = tileChoosing;
+  const choosable = choice?.tiles ?? [];
+  function hasEdge(at: HexKey): boolean {
+    return settlementOnHex(view, at) !== null || foundTiles?.includes(at) === true;
+  }
   return (
     <>
       {models === null ? null : <MapScenery hexes={view.hexes} models={models} />}
@@ -53,25 +57,20 @@ export function MapScene(props: Props): ReactElement {
         ),
       )}
       <Fog hexes={view.hexes} />
-      {choice?.tiles.map(({ at, tone }) => (
+      {choosable.map(({ at, tone }) => (
         <TileGlow
           key={at}
           at={at}
           tone={tone}
-          isSettled={settlementOnHex(view, at) !== null}
+          isInsideEdge={hasEdge(at)}
           isPicked={at === picked?.at}
         />
       ))}
       {pointed === null ? null : (
-        <TileGlow
-          at={pointed}
-          tone="pale"
-          isSettled={settlementOnHex(view, pointed) !== null}
-          isPicked
-        />
+        <TileGlow at={pointed} tone="pale" isInsideEdge={hasEdge(pointed)} isPicked />
       )}
       <MapPieces view={view} models={models} onChoose={onChoose} />
-      <FoundTiles hexes={view.hexes} found={foundTiles} />
+      <FoundTiles hexes={view.hexes} found={foundTiles} choosable={choosable.map(({ at }) => at)} />
     </>
   );
 }

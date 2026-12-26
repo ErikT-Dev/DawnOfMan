@@ -10,13 +10,13 @@ import { overlayMaterial } from "./overlayMaterial";
 type Props = {
   readonly at: HexKey;
   readonly tone: TileToChoose["tone"];
-  readonly isSettled: boolean;
+  readonly isInsideEdge: boolean;
   readonly isPicked: boolean;
 };
 
 const TONE_TOKENS = { gold: "--colour-tile-choice", pale: "--colour-selection" } as const;
 const RIM = 0.95;
-const RIM_INSIDE_SETTLEMENT_OUTLINE = 0.86;
+const RIM_INSIDE_EDGE = 0.86;
 const RING_WIDTH = 0.1;
 const PICKED_RING_WIDTH = 0.16;
 const FILL_OPACITY = 0.2;
@@ -24,9 +24,9 @@ const PICKED_FILL_OPACITY = 0.34;
 const HEIGHT = TILE_TOP + 0.05;
 const POINT_UP = Math.PI / 2;
 
-export function TileGlow({ at, tone, isSettled, isPicked }: Props): ReactElement {
+export function TileGlow({ at, tone, isInsideEdge, isPicked }: Props): ReactElement {
   const [x, z] = hexCentre(at);
-  const rim = isSettled ? RIM_INSIDE_SETTLEMENT_OUTLINE : RIM;
+  const rim = isInsideEdge ? RIM_INSIDE_EDGE : RIM;
   const inside = rim - (isPicked ? PICKED_RING_WIDTH : RING_WIDTH);
   const materials = useMemo(() => {
     const colour = readDesignToken(TONE_TOKENS[tone]);

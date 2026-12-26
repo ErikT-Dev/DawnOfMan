@@ -6274,8 +6274,10 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      on the map does so. Easy to undo.
   3. **While a tile is chosen for an action, or during a scouting,** the tile's panel is hidden and nothing takes its place; Find and Chat stay as
      buttons. Option: show Find. Easy to undo.
-  4. **A search while a unit is selected** stays on the map, as UI2.10 hides it only while scouting. The tiles to move to are then darkened with the
-     others, and their "Move here" labels tell them apart. Option: hide the search then too. Easy to undo.
+  4. **A search while a unit is selected** stays on the map, as UI2.10 hides it only while scouting. The tiles that can be chosen
+     are never darkened: they glow gold as without a search, as points 6 and 10 of the note say, and one that matches also has the search's bright
+     edge around its glow. This holds for every choice of a tile. Corrected with item 10.2; item 12 had darkened them. Option: hide the search then
+     too. Easy to undo.
   5. **Heights on a small screen.** Below 1600 pixels wide Find's icons scroll between its title and its result line, and the open chat takes three
      quarters of the column, so that messages still fit with 4 players; the tribes panel scrolls in what is left. Option: half for each. Easy to undo.
 - **Where:** `src/client/SharedPlace.tsx`, `usePlaceUnderTribes.ts`, `FindPanel.tsx`, `tilesWithAnyOf.ts`.

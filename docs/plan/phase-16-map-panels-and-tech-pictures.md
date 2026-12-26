@@ -429,8 +429,8 @@ Settled while building item 12 (Q167).
   choosing a tile whose panel is hidden brings the panel back. Option: only a click on the map does so. Shows up under the tribes panel.
 - Q167.3: during a scouting, and while a tile is chosen for an action, the tile's panel is hidden and nothing takes its place. Option: show Find.
   Shows up under the tribes panel.
-- Q167.4 (spec UI2.10): with a unit selected a search stays on the map, so the tiles to move to are darkened with the others; their labels tell them
-  apart. Option: hide the search then too. Shows up on the map.
+- Q167.4 (spec UI2.10): with a unit selected a search stays on the map. The tiles that can be chosen glow gold undarkened, matching or not; a matching
+  one has the search's bright edge around its glow. Option: hide the search then too. Shows up on the map.
 - Q167.5: below 1600 pixels wide Find's icons scroll inside its panel, and the open chat takes three quarters of the column, so that messages fit
   with 4 players. Option: half for each. Shows up at 1280x720.
 
