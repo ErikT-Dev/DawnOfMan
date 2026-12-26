@@ -49,14 +49,18 @@
 ## 6. Scouting
 
 - **U6.1** Scouting costs -1 Food -1 Action -1 Influence and uses one of the unit's moves.
-- **U6.2** The player chooses one of their units and a face-down hex next to it, and turns that
-  hex face up. Then they turn up 1 more face-down hex next to the first one, of their choice:
-  scouting turns up 2 hexes in all. Where fewer face-down hexes are next to them, it turns up
-  as many as it can.
-- **U6.3** The unit may then move onto either of the hexes just turned up, if it is next to the
-  unit and the unit can enter it, or stay where it is. This move costs nothing more.
-- **U6.4** Each "Scouting +1 hex" tech turns up 1 more hex next to those already turned up.
-- **U6.5** Each scout gives 1 craft (TB6.2), however many hexes it turns up.
+- **U6.2** The player chooses one of their units and a face-down hex next to it. The cost is
+  paid, the hex is turned face up and the player sees it. Then they choose a second face-down
+  hex next to the unit, which is turned face up too. When no face-down hex is left next to the
+  unit, the scouting goes on to U6.3. A scouting that has begun is finished before the player
+  does anything else.
+- **U6.3** Then the unit moves onto one of the hexes just turned up, if it can enter it, or
+  stays where it is. This move costs nothing more. When the player's time runs out during a
+  scouting (TL3.1), the hexes turned up stay face up and the unit stays where it is.
+- **U6.4** Each "Scouting +1 hex" tech turns up 1 more face-down hex next to the unit, chosen
+  after the second.
+- **U6.5** Each scout gives 1 craft (TB6.2), however many hexes it turns up. The craft, and
+  what techs give for scouting, come with the first hex.
 
 ## 7. Training
 
