@@ -14,10 +14,11 @@ import type { Seat } from "../../src/shared/Seat.ts";
 import { SEATS } from "../../src/shared/SEATS.ts";
 import type { ServerMessage } from "../../src/shared/ServerMessage.ts";
 import { clientMessageForStep } from "./clientMessageForStep.ts";
-import type { GameStep } from "./GameStep.ts";
 import { GIVEN_MATCH_SCHEMA } from "./GIVEN_MATCH_SCHEMA.ts";
 import { matchValueForThen } from "./matchValueForThen.ts";
 import { readGameStep } from "./readGameStep.ts";
+import type { SentStep } from "./SentStep.ts";
+import { sentStepsOf } from "./sentStepsOf.ts";
 import { viewsForThen } from "./viewsForThen.ts";
 import { WAIT_STEP_SCHEMA } from "./WAIT_STEP_SCHEMA.ts";
 
@@ -29,6 +30,10 @@ const SESSION_STARTED_AT = 0;
 
 function tokenOf(seat: Seat): string {
   return `token-${String(seat)}`;
+}
+
+function memberOn(seat: Seat): RoomSeat {
+  return { seat, account: v.parse(ACCOUNT_ID_SCHEMA, `account-${String(seat)}`) };
 }
 
 function isMatchUnchanged(before: RoomMatch, after: RoomMatch): boolean {
@@ -81,7 +86,7 @@ function keepViews(views: Map<number, PlayerView>, deliveries: ReadonlyArray<Vie
   deliveries.forEach(({ seat, message }) => views.set(seat, message.view));
 }
 
-function tokenFor(step: GameStep, seat: Seat, seats: ReadonlyArray<Seat>): string {
+function tokenFor(step: SentStep, seat: Seat, seats: ReadonlyArray<Seat>): string {
   switch (step.token) {
     case "own":
       return tokenOf(seat);
@@ -95,10 +100,7 @@ function tokenFor(step: GameStep, seat: Seat, seats: ReadonlyArray<Seat>): strin
 export function startGameSession(given: Readonly<Record<string, unknown>>): DriverSession {
   const state = createStateFromGiven(v.parse(GIVEN_MATCH_SCHEMA, given));
   const seats = state.tribes.map((tribe) => tribe.seat);
-  const members = seats.map((seat) => ({
-    seat,
-    account: v.parse(ACCOUNT_ID_SCHEMA, `account-${String(seat)}`),
-  }));
+  const members = seats.map(memberOn);
   let room: RoomMatch = { ...createRoomMatch(state, members), awaySeats: v.parse(AWAY_SCHEMA, given["away"]) };
   const views = new Map<number, PlayerView>();
   const problems: Array<string> = [];
@@ -116,7 +118,7 @@ export function startGameSession(given: Readonly<Record<string, unknown>>): Driv
     });
   }
 
-  function send(step: GameStep): void {
+  function isSentAndAccepted(step: SentStep): boolean {
     const seat = step.by ?? room.state.turn;
     messagesSent += 1;
     const raw = clientMessageForStep(step, {
@@ -135,10 +137,11 @@ export function startGameSession(given: Readonly<Record<string, unknown>>): Driv
     if (outcome.reply.type === "rejected" && !isMatchUnchanged(before, room)) {
       problems.push(`the rejected message ${raw} changed the match`);
     }
+    return outcome.reply.type !== "rejected";
   }
 
   seats.forEach((seat) => {
-    send({ ...readGameStep("resync"), by: seat });
+    sentStepsOf({ ...readGameStep("resync"), by: seat }).every(isSentAndAccepted);
   });
   lastReply = undefined;
 
@@ -147,7 +150,7 @@ export function startGameSession(given: Readonly<Record<string, unknown>>): Driv
       if (stepKindOf(step) === "wait") {
         wait(step);
       } else {
-        send(readGameStep(step));
+        sentStepsOf(readGameStep(step)).every(isSentAndAccepted);
       }
     },
     readThen: (field, expected) =>

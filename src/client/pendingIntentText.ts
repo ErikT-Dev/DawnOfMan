@@ -2,7 +2,6 @@ import type { GameIntent } from "../shared/GameIntent";
 
 const PENDING_INTENT_TEXTS: Readonly<Record<GameIntent["type"], string>> = {
   move: "Moving the unit.",
-  scout: "Scouting.",
   start_scouting: "Scouting.",
   uncover: "Uncovering the hex.",
   finish_scouting: "Finishing the scouting.",

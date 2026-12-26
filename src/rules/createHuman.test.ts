@@ -108,7 +108,7 @@ describe("creating a Human", () => {
 
   it("refuses scouting with the new Human in the turn it was created", () => {
     const state = created(stateWith({ ...TWO_HUMANS, influence: 1 }), "0,1");
-    expect(apply(state, { type: "scout", by: 1, receivedAt: 0, unit: "0,1", reveal: ["-1,2"] })).toEqual({
+    expect(apply(state, { type: "start_scouting", by: 1, receivedAt: 0, unit: "0,1", at: "-1,2" })).toEqual({
       ok: false,
       error: "unit_just_created",
     });

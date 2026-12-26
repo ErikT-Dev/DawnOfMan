@@ -5,6 +5,7 @@ import { answerWaitingChoice } from "./answerWaitingChoice";
 import { chooseCardIntent } from "./chooseCardIntent";
 import { chooseTrackIntent } from "./chooseTrackIntent";
 import { chooseUnitIntent } from "./chooseUnitIntent";
+import { nextScoutingStep } from "./nextScoutingStep";
 
 const END_TURN_SHARE = 0.1;
 const TRACK_BEFORE_END_SHARE = 0.5;
@@ -20,7 +21,7 @@ function trackIntentOrEndTurn(tribe: TribeView | undefined, random: () => number
 
 export function chooseRandomIntent(view: PlayerView, random: () => number): GameIntent {
   const tribe = ownTribe(view);
-  const answer = answerWaitingChoice(view, tribe, random);
+  const answer = answerWaitingChoice(view, tribe, random) ?? nextScoutingStep(view, random);
   if (answer !== undefined) {
     return answer;
   }

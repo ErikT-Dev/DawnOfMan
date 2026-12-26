@@ -77,7 +77,7 @@ test("a match closed by vote goes on in fresh windows from the same turn and clo
   test.setTimeout(TEST_TIME_MS);
   const { code, inOrder } = await startMatchOfThree({ browser, page, baseURL });
   const [first, second, third] = inOrder;
-  const { movedTo } = await scoutAndMove(first.page);
+  const { movedTo } = await scoutAndMove(first.page, { request, code, players: 3 });
 
   const closing =
     await test.step("everyone sees the vote, and the last yes closes it", async () => {
@@ -182,7 +182,7 @@ test("the others play on without a player who leaves, until the last one wins", 
     await expect(tribe.getByText("Left", { exact: true })).toBeVisible();
   }
 
-  await scoutAndMove(third.page);
+  await scoutAndMove(third.page, { request, code, players: 3 });
   await endTurn(third, first);
   await expect(first.page.getByRole("heading", { name: "Round 2", exact: true })).toBeVisible();
   await endTurnLosingAUnitIfAsked(first, third);

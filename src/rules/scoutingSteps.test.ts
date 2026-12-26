@@ -107,7 +107,6 @@ describe("a scouting under way", () => {
   it("keeps every other action of the player waiting", () => {
     const others: ReadonlyArray<GameIntent> = [
       starting("1,-1"),
-      { type: "scout", unit: "0,0", reveal: ["1,-1"] },
       { type: "forage", at: "0,0" },
       { type: "clear_marks" },
       { type: "make_room" },

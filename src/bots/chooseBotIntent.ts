@@ -23,7 +23,7 @@ function plannedAnswer(view: PlayerView, tribe: TribeView): GameIntent | undefin
 
 export function chooseBotIntent(view: PlayerView, random: () => number): GameIntent {
   const tribe = view.tribes.find((candidate) => candidate.seat === view.seat);
-  const isAnswerWaiting = view.waitingChoice?.by === view.seat;
+  const isAnswerWaiting = view.waitingChoice?.by === view.seat || view.own.scouting !== null;
   if (tribe !== undefined && isAnswerWaiting) {
     return plannedAnswer(view, tribe) ?? chooseRandomIntent(view, random);
   }

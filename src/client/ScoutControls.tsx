@@ -4,13 +4,11 @@ import type { PlayerView } from "../shared/PlayerView";
 import controls from "./controls.module.css";
 import styles from "./GameScreen.module.css";
 import { hexNameAt } from "./hexNameAt";
-import { nextScoutStep } from "./nextScoutStep";
-import type { ScoutPlan } from "./ScoutPlan";
 import type { ScoutStep } from "./ScoutStep";
 
 type Props = {
   readonly view: PlayerView;
-  readonly plan: ScoutPlan;
+  readonly step: ScoutStep;
   readonly onChooseHex: (at: HexKey) => void;
   readonly onStay: () => void;
   readonly onCancel: () => void;
@@ -18,18 +16,17 @@ type Props = {
 
 const STEP_HEADINGS: Readonly<Record<ScoutStep["kind"], string>> = {
   first_hex: "Turn up first",
-  second_hex: "Turn up second",
+  next_hex: "Turn up another",
   move_onto: "Move onto",
 };
 
-export function ScoutControls({ view, plan, onChooseHex, onStay, onCancel }: Props): ReactElement {
-  const step = nextScoutStep(view, plan);
+export function ScoutControls({ view, step, onChooseHex, onStay, onCancel }: Props): ReactElement {
   const heading = STEP_HEADINGS[step.kind];
-  const turningUp = plan.reveal.map((at) => hexNameAt(view, at)).join(" and ");
+  const turnedUp = step.opened.map((at) => hexNameAt(view, at)).join(" and ");
   return (
     <div className={styles["controls"]}>
-      <h3 className={styles["panelHeading"]}>Scouting from {hexNameAt(view, plan.unit)}</h3>
-      {turningUp === "" ? null : <p className={styles["notice"]}>Turning up {turningUp}.</p>}
+      <h3 className={styles["panelHeading"]}>Scouting from {hexNameAt(view, step.unit)}</h3>
+      {turnedUp === "" ? null : <p className={styles["notice"]}>Turned up {turnedUp}.</p>}
       <h3 className={styles["panelHeading"]}>{heading}</h3>
       <ul className={styles["choices"]} aria-label={heading}>
         {step.hexes.map((at) => (
@@ -53,9 +50,11 @@ export function ScoutControls({ view, plan, onChooseHex, onStay, onCancel }: Pro
           </li>
         ) : null}
       </ul>
-      <button type="button" className={controls["button"]} onClick={onCancel}>
-        Cancel scouting
-      </button>
+      {step.kind === "first_hex" ? (
+        <button type="button" className={controls["button"]} onClick={onCancel}>
+          Cancel scouting
+        </button>
+      ) : null}
     </div>
   );
 }

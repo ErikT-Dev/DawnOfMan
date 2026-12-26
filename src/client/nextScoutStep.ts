@@ -1,18 +1,22 @@
+import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import { faceDownNeighbours } from "./faceDownNeighbours";
-import { hexNeighbours } from "./hexNeighbours";
-import type { ScoutPlan } from "./ScoutPlan";
 import type { ScoutStep } from "./ScoutStep";
 
-export function nextScoutStep(view: PlayerView, plan: ScoutPlan): ScoutStep {
-  const [first] = plan.reveal;
-  if (first === undefined) {
-    return { kind: "first_hex", hexes: faceDownNeighbours(view, plan.unit) };
+export function nextScoutStep(view: PlayerView, scoutFrom: HexKey | null): ScoutStep | null {
+  const { scouting } = view.own;
+  if (scouting !== null) {
+    const { unit, opened, canUncover, canEnter } = scouting;
+    return canUncover.length > 0
+      ? { kind: "next_hex", unit, opened, hexes: canUncover }
+      : { kind: "move_onto", unit, opened, hexes: canEnter };
   }
-  const seconds = faceDownNeighbours(view, first, plan.reveal);
-  if (plan.reveal.length === 1 && seconds.length > 0) {
-    return { kind: "second_hex", hexes: seconds };
-  }
-  const unitNeighbours = hexNeighbours(plan.unit);
-  return { kind: "move_onto", hexes: plan.reveal.filter((at) => unitNeighbours.includes(at)) };
+  return scoutFrom === null
+    ? null
+    : {
+        kind: "first_hex",
+        unit: scoutFrom,
+        opened: [],
+        hexes: faceDownNeighbours(view, scoutFrom),
+      };
 }

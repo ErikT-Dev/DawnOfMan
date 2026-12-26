@@ -128,10 +128,6 @@ function describeIntent(intent: GameIntent): string {
   switch (intent.type) {
     case "move":
       return `move ${intent.from} to ${intent.to}`;
-    case "scout":
-      return `scout from ${intent.unit} turning up ${intent.reveal.join(" and ")}${
-        intent.moveTo === undefined ? "" : ` moving to ${intent.moveTo}`
-      }`;
     case "attack":
       return `attack ${intent.from} to ${intent.to}${conquering(intent.settlement)}${givingUp(intent.makeRoom)}`;
     case "trade":

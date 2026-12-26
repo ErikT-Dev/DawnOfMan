@@ -180,13 +180,6 @@ function intentOf(message: ActionMessage): GameIntent {
   switch (message.type) {
     case "move":
       return { type: "move", from: message.from, to: message.to };
-    case "scout":
-      return {
-        type: "scout",
-        unit: message.unit,
-        reveal: [...message.reveal],
-        ...(message.moveTo === undefined ? {} : { moveTo: message.moveTo }),
-      };
     case "create":
       return { type: "create", parents: message.parents, at: message.at };
     case "attack":

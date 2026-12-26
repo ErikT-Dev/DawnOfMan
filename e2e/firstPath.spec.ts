@@ -114,10 +114,11 @@ test("two players play the first path through refresh and room restart", async (
     await expect.poll(() => onlineStatusOf(username, ann.traffic)).toBe("in_a_match");
   }
   const [firstToPlay, secondToPlay] = await inTurnOrder(start);
+  const match = { request, code: start.code, players: 2 } as const;
 
   const movedTo =
     await test.step("the first player scouts, moves onto a turned-up hex and a second move is rejected", async () => {
-      const scouted = await scoutAndMove(firstToPlay.page);
+      const scouted = await scoutAndMove(firstToPlay.page, match);
       await moveBackAndSeeItRejected(firstToPlay.page, scouted.movedFrom, scouted.movedTo);
       await expect.poll(() => areFaceUp(secondToPlay.traffic, scouted.turnedUp)).toBe(true);
       await screenshot(secondToPlay.page, testInfo, "game-other-player");
@@ -134,7 +135,7 @@ test("two players play the first path through refresh and room restart", async (
     await secondToPlay.page.reload();
     await expect(secondToPlay.page.getByRole("heading", { name: "Round 1" })).toBeVisible();
     await expect(secondToPlay.page.getByText("Your turn")).toBeVisible();
-    const scouted = await scoutAndMove(secondToPlay.page);
+    const scouted = await scoutAndMove(secondToPlay.page, match);
     await expect.poll(() => areFaceUp(firstToPlay.traffic, scouted.turnedUp)).toBe(true);
     await endTurn(secondToPlay, firstToPlay);
     await expect(firstToPlay.page.getByRole("heading", { name: "Round 2" })).toBeVisible();

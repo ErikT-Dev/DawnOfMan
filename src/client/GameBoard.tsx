@@ -40,7 +40,7 @@ type Props = {
 
 function shownHex(view: PlayerView, choices: GameChoices): GameChoices["selected"] {
   const isChoosing = view.winners !== null || view.waitingChoice?.by === view.seat;
-  return isChoosing || choices.scoutPlan !== null ? null : choices.selected;
+  return isChoosing || choices.scoutStep !== null ? null : choices.selected;
 }
 
 export function GameBoard(props: Props): ReactElement {

@@ -40,7 +40,6 @@ import type { GameAction } from "./GameAction";
 import type { PlayerAction } from "./PlayerAction";
 import { receiveSpiritGuidance } from "./receiveSpiritGuidance";
 import { recoverHex } from "./recoverHex";
-import { scoutHexes } from "./scoutHexes";
 import { shareUnlockedPartsOfMeetingTribes } from "./shareUnlockedPartsOfMeetingTribes";
 import { spendExperience } from "./spendExperience";
 import { stealCard } from "./stealCard";
@@ -174,8 +173,6 @@ function applyAction(state: GameState, action: PlayerAction): Result<GameState, 
   switch (action.type) {
     case "move":
       return moveUnit(state, action);
-    case "scout":
-      return scoutHexes(state, action);
     case "create":
       return createHuman(state, action);
     case "forage":

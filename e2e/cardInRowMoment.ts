@@ -69,7 +69,7 @@ export function cardInRowMoment(use: TechUse): MatchMoment<CardToUse> {
   const wantedCards = AGE_0_CARDS.filter(({ techs }) => techs.some(use.isWanted));
   return {
     find: (next) =>
-      next.before.state.waitingChoice === null
+      next.before.state.waitingChoice === null && next.before.state.scouting === null
         ? (wantedCards.map((card) => cardToUse(next, card, use)).find((found) => found !== null) ??
           null)
         : null,

@@ -20,7 +20,6 @@ import type { PayIntent } from "./PayIntent";
 import type { RebuildIntent } from "./RebuildIntent";
 import type { RecoverIntent } from "./RecoverIntent";
 import type { MoveIntent } from "./MoveIntent";
-import type { ScoutIntent } from "./ScoutIntent";
 import type { FinishScoutingIntent } from "./FinishScoutingIntent";
 import type { StartScoutingIntent } from "./StartScoutingIntent";
 import type { UncoverIntent } from "./UncoverIntent";
@@ -34,7 +33,6 @@ import type { UseAbilityIntent } from "./UseAbilityIntent";
 
 export type GameIntent =
   | MoveIntent
-  | ScoutIntent
   | StartScoutingIntent
   | UncoverIntent
   | FinishScoutingIntent
