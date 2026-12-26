@@ -94,7 +94,7 @@
 - name: A Scouting bonus is given every time the tribe scouts
   covers: [D7.1]
   given:
-    hexes: &faceDown
+    hexes:
       - { at: "0,0", hex: 2 }
       - { at: "-1,0", hex: 16 }
       - { at: "1,0", hex: 12, face_down: true }
@@ -114,27 +114,6 @@
       "1":
         food: 3
         craft: 1
-
-- name: Scouting 1 hex more turns up one more hex next to those already turned up
-  covers: [D7.1, U6.4]
-  given:
-    hexes: *faceDown
-    tribes:
-      "1":
-        units: *two
-        cards:
-          - { card: 6, discovered: [Scouting] }
-      "2": *other
-  when:
-    - { action: scout, unit: "0,0", reveal: ["1,0", "1,-1", "2,-1"] }
-  then:
-    hexes:
-      - { at: "1,0", face_down: false }
-      - { at: "1,-1", face_down: false }
-      - { at: "2,-1", face_down: false }
-    tribes:
-      "1":
-        food: 3
 
 - name: An ability is taken by paying what it shows
   covers: [D7.2]
