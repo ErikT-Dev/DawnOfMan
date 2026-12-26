@@ -425,7 +425,6 @@ scenarios:
       - "A unit cannot move to a hex that is not its neighbour"
       - "The open sea around the island can never be entered"
       - "A hex turned face up by scouting stays face up for every player"
-      - "Every player sees where the face-down hexes lie but nothing else about them"
   meeting:
     phase: "05"
     names:

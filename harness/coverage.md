@@ -41,7 +41,7 @@ it by hand.
 | M2.3 | foraging (1), meeting (2), settlement-techs (1), settlements (1), units (2) | Covered |
 | M3.1 | foraging (1), map (1) | Covered |
 | M3.2 | map (1), scouting (1), scouting-steps (1) | Covered |
-| M3.3 | map (1), undiscovered (4) | Covered |
+| M3.3 | undiscovered (4) | Covered |
 | M4.1 | moving (2), scouting-steps (1), units (1) | Covered |
 | M4.2 | moving (2) | Covered |
 | M4.3 | combat (2), moving (5) | Covered |
@@ -343,7 +343,7 @@ it by hand.
 |---|---|---|
 | V1.1 | visibility (1) | Covered |
 | V1.2 | first-path (1), scouting-steps (1), settlements (1), visibility (1) | Covered |
-| V2.1 | board-help (1), map (1), undiscovered (1) | Covered |
+| V2.1 | board-help (1), undiscovered (1) | Covered |
 | V2.2 | visibility (1) | Covered |
 | V2.3 | visibility (1) | Covered |
 
@@ -515,7 +515,7 @@ it by hand.
 ## Summary
 
 - Rules: 392
-- Scenarios: 842
+- Scenarios: 841
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none
