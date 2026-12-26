@@ -356,6 +356,19 @@ Settled while building item 7.1 (Q161).
 - Q161.6: a unit that can move nowhere has no glowing tile and no text about it. Option: a sentence that it cannot move now. Shows up when such a
   unit is selected.
 
+Settled while building item 7.2 (Q162).
+
+- Q162.1: the reason a tile is closed comes from the server and reads "Sea: closed", "Mountain Belt: closed", "Storm: closed" or "No straight
+  crossing" (M4.3). Option: only "closed". Shows up in the last step of a scouting.
+- Q162.2 (spec UI2.2): before the first tile is uncovered, "Cancel" beside the sentence or Escape ends the scouting; other clicks on the map do
+  nothing. Option: any click elsewhere cancels. Shows up in the first step.
+- Q162.3 (spec UI2.2): the map moves when a scouting begins, if the steps at the top would cover the tiles to choose. Option: the player drags the
+  map. Shows up on small screens.
+- Q162.4 (spec UI2.2): while scouting the bottom bar shows only the scouting unit, and "Scout" shows only when the player can act. Option: the
+  whole bar, with buttons that do nothing. Shows up in the bottom bar.
+- Protected (WF-04), `tools/simulator/findViewProblems.ts`: the simulator expects the number of tiles a scouting uncovers in every view. Option:
+  none. Shows up nowhere.
+
 ## Waiting for the owner
 
 - [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -557,9 +570,17 @@ come when what they need is there; then 15, 16, 17.1 to 17.12, 18. The owner wan
   - For later items, 9: `tileName.ts` names a tile by what is on it already ("Village in Meadows", "Meadows with nuts"); use it for `hexName.ts` and
     `hexNameAt.ts`. `MapTileButtons.tsx` brings a tile into view with `bringIntoView` of the map's camera.
   - For the finisher to look at, from item 6's builder: a discovered Sea tile with a Plenty event shows its baskets on the water.
-- [ ] **7.2 Scouting on the map** [after] (large). UI2.2, U6. The steps at the top from the view's `scouting`; "Uncover" is one click, "Move
+- [x] **7.2 Scouting on the map** [after] (large). UI2.2, U6. The steps at the top from the view's `scouting`; "Uncover" is one click, "Move
   here" and "Stay here" take the button on the tile (Q151.20); why a tile cannot be entered. The scouting lists go. Find's highlight is not
   drawn while scouting (UI2.10).
+  - Done (2026-12-26). `scoutingChoiceOf.ts` makes the steps and the `TileChoice` from the view; `useScouting.ts` holds the start, `ScoutingSteps.tsx` is the
+    card at the top. New in the view: `scouting.cannotEnter` (`at`, `why`), from `closedTileReasonOf.ts`, which `findLandEntryRejection.ts` now uses too, and
+    `hexesPerScouting`. After a click the tiles go dark until the answer comes, so a double click uncovers one tile. Compared with the pictures in `scouting/`.
+  - For later items, 8: a `TileToChoose` with `action: null` is taken with one click; `tone` is its colour; `closedTiles` are labels without a button. After an
+    action the keyboard goes to the first tile of the next choice. A choice that waits at the top can use `useScoutedTilesInView.ts` as an example.
+  - For later items, 12: hide Find's highlight while `choices.scouting` is not null; Find is not built yet, so nothing does this now. The Chat button lies over
+    the empty corner of the steps at 1280×720 until 12 moves it. 13: the steps are a panel (`ScoutingSteps.module.css`).
+  - For later items, 9: "Scouting.", "Uncovering the hex." and the refusals still say "hex"; the scouting card names a tile by its land only, as on the test page.
 - [ ] **8 Choosing on the map: everything else** [before] (large; two builders if needed: own actions, then the helper, home terrain and
   escaping). UI2.2, Q151.8. `AttackChoices`, `CreateChoices`, `HelperChoice`, `DomesticationChoices`, `ExhaustionChoices`, `WaitingChoiceControls`,
   `AbilityControl`, `TraditionsWindow`. Escaping has its own clock (TL2.2) in another player's turn.

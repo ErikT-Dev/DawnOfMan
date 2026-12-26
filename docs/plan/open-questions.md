@@ -6177,3 +6177,19 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      does not hold the reason (Q154.1). Option: a sentence such as "Your Human cannot move now". Easy to undo.
 - **Where:** `src/client/TileChoiceButtons.tsx`, `TileStepButtons.tsx`, `TileChoiceSentence.tsx`, `useTileChoosing.ts`, `moveChoiceOf.ts`, `chooseHex.ts`,
   `src/client/map/TileGlow.tsx`, `MapTileButtons.tsx`, `harness/spec/screens.md` (UI2.2).
+
+## Q162. Settled while scouting on the map was built (phase 16, item 7.2)
+
+- **From:** the builder of item 7.2 (2026-12-26).
+- **Questions and solutions:**
+  1. **Why a tile is closed.** The test page worked it out in the browser, which FE-02 forbids, and did not know M4.3. The view now says it for each
+     opened tile (`land`, `storm`, `straight_crossing`), from the same function that refuses the move, and also how many tiles a scouting uncovers, for
+     the number of steps. The protocol version stays 15, which has not been deployed yet (Q152.1). Option: only "closed". Easy to undo.
+  2. **Cancelling.** The cost is paid with the first tile, so until then the scouting can be left with "Cancel" or Escape. A click on another tile does
+     nothing, as Q159.4 has it. A refused first tile leaves the first step open. Option: any click elsewhere cancels. Easy to undo.
+  3. **Tiles under the steps.** At 1280×720 the steps covered tiles to choose. The map now moves just enough when a scouting begins, or when the page is
+     opened during one. Zoomed in so far that they do not fit, the unit is centred. Option: the player drags the map. Easy to undo.
+  4. **The bottom bar while scouting** shows only the scouting unit, since nothing else can be done. "Scout" shows only when the player can act; it
+     showed in other players' turns too and was then refused. Option: the whole bar. Easy to undo.
+- **Where:** `src/client/scoutingChoiceOf.ts`, `useScouting.ts`, `ScoutingSteps.tsx`, `UnitControls.tsx`, `src/client/map/useScoutedTilesInView.ts`,
+  `src/rules/closedTileReasonOf.ts`, `scoutingViewOf.ts`, `harness/spec/screens.md` (UI2.2).
