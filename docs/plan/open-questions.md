@@ -6029,3 +6029,20 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   4. **The number of budgets.** `readBudgetLimits.test.ts` counted 18 budgets; the four new ones (Q151.14) make 22. The test's number is
      brought in line with `budgets.yaml`. Easy to undo.
 - **Where:** `docs/plan/phase-16-map-panels-and-tech-pictures.md` (Progress), `tsconfig.json`, `tools/harness/readBudgetLimits.test.ts`.
+
+## Q153. Settled while prices, board actions and tile bonuses went into the view (phase 16, item 3.1)
+
+- **From:** the builder of item 3.1 (2026-12-26).
+- **Questions and solutions:**
+  1. **What "can be paid for now" means.** `board_actions` looks only at Experience, marked boxes and Influence, by the same tests as the
+     actions themselves. It says nothing about whose turn it is, which the screen knows already, nor about full resources, since the
+     player can then give one up. Option: also empty outside the player's turn. Easy to undo.
+  2. **The order of the tiles in a bonus line.** The view lists them by their place on the map, like all its hexes, so that the order
+     says nothing. The scenarios list the same tiles in another order; the harness compares them without looking at the order.
+     Option: the order of the saved state. Easy to undo.
+  3. **An empty list of prices in a scenario.** `steal_prices: {}` would have passed whatever the view held, since the harness compares only
+     the fields a scenario names. The harness now fails when the view prices a card that the scenario does not name. Easy to undo.
+  4. **The steal button's name.** It shows "Steal: 4 Influence"; for a screen reader and the tests it is "Steal: 4 Influence, card 7", as the
+     button that takes a card already does, since two cards can cost the same. Easy to undo.
+- **Where:** `src/rules/ownViewOf.ts`, `src/client/StealButton.tsx`, `tools/harness/viewsForThen.ts`, `stealPricesForThen.ts`,
+  `tileBonusesForThen.ts`, `tools/simulator/findViewProblems.ts`.

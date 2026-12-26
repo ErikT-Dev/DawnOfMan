@@ -237,6 +237,18 @@ Settled at the start of the phase (Q152).
 - Q152.4, protected (WF-04), `tools/harness/readBudgetLimits.test.ts`: the test expects 22 budgets instead of 18, since this phase added four
   (Q151.14). Option: none. Shows up nowhere.
 
+Settled while building item 3.1 (Q153).
+
+- Q153.1: the board actions the view offers are those the player has the Experience or Influence for, also outside their turn. Option:
+  none outside their turn. Shows up in the stats panel.
+- Q153.4: a screen reader hears the card's number after the price on the steal button. Option: the price alone. Shows up on another
+  tribe's board.
+- Q153.2 and Q153.3, protected (WF-04), `tools/harness/viewsForThen.ts` and the new `stealPricesForThen.ts` and `tileBonusesForThen.ts`: the
+  scenarios can check the three new parts of the view; the order of a bonus line's tiles does not count, and a price that a scenario does
+  not name fails it. Option: none. Shows up nowhere.
+- Protected (WF-04), `tools/simulator/findViewProblems.ts`: the simulator expects the three new parts in every view. Option: none. Shows up
+  nowhere.
+
 ## Waiting for the owner
 
 - [ ] **The go-ahead to publish the rulebook page again** (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -323,10 +335,17 @@ could go on. The owner wants the pictures after the game changes (point 18), so 
   face-up hex is in sight and keeps its answer. `hexes` with `shown` in `viewsForThen.ts`. The invariant `views-hide-the-shoreline`, `findLeaks.ts`,
   `expectNoHiddenGameInformation.ts`. Bots: `movesTowardUnexplored.ts` looks only at neighbours and still works. The map scenario marked
   "item 2" leaves.
-- [ ] **3.1 Prices, board actions and tile bonuses in the view** [before] (large). `board-help.yaml`; D4.1, TB5, TB6.2, D7, UI2.6, UI2.8.
+- [x] **3.1 Prices, board actions and tile bonuses in the view** [before] (large). `board-help.yaml`; D4.1, TB5, TB6.2, D7, UI2.6, UI2.8.
   `steal_prices` (`stealCard.ts` holds the sum: one source), `board_actions` (`spendExperience.ts`), `tile_bonuses` (`techForageGainsOf.ts`,
   `namedTechEffectsOf`, `learningsOf` for the texts) in `OwnView`, with their fields in `viewsForThen.ts`. The steal button shows its price and "Influence
   unspent" leaves the board; the field stays in the view, since it is open information (V1.1) and scenarios read it. `PROTOCOL_VERSION` 15.
+  - Done (2026-12-26). In `OwnView`: `stealPrices`, `boardActions`, `tileBonuses`; the rules and the view share one source for each. 7 of the 8
+    scenarios of `board-help.yaml` pass. **Open until item 2:** "A connected bonus counts only the types of discovered hexes" (it gets
+    `["0,0"]` where nothing is expected), because `isHexConnectedTo.ts` still counts face-down hexes; item 2 changes it there.
+  - For later items: a view without a tribe, and test views, start from `NO_OWN_VIEW.ts`; 3.2 adds its field there, in `OWN_VIEW_SCHEMA.ts`,
+    `ownViewOf.ts` and `findViewProblems.ts`. 11: `learnings.foraging` holds the same lines as `tileBonuses` without the tiles; take it out of the
+    view when "Foraging" leaves Learnings. A line can have an empty `at` (no such tile discovered yet). `BoardActions.tsx` does not read
+    `boardActions` yet. The card row's note still says "steal: -3 Influence, 1 more per unspent".
 - [ ] **3.2 The tiles that can be chosen, in the view** [before] (large). FE-02, UI2.2. In `OwnView`, for each unit and each action
   of 7.1 and 8 the hexes that can be chosen: move, attack, escape, create, helper of a build, upgrade or rebuild, domesticate, exhaust,
   recover, home terrain. Made from the engine's own rejections, never a second set of rules. Then the client's own workings go in 7.1

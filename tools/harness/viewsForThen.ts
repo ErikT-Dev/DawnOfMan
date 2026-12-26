@@ -5,6 +5,8 @@ import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { TribeView } from "../../src/shared/TribeView.ts";
 import { decksForThen } from "./decksForThen.ts";
 import { hexesForThen } from "./hexesForThen.ts";
+import { stealPricesForThen } from "./stealPricesForThen.ts";
+import { tileBonusesForThen } from "./tileBonusesForThen.ts";
 import { tribesForThen } from "./tribesForThen.ts";
 
 const MS_PER_SECOND = 1000;
@@ -40,6 +42,11 @@ function plainViewValues(view: PlayerView): Readonly<Record<string, unknown>> {
     events: view.events,
     deck_in_play: view.deckInPlay,
     cards_taken: view.cardsTaken,
+    board_actions: {
+      boxes: view.own.boardActions.boxes,
+      clear_marks: view.own.boardActions.clearMarks,
+      influence_to_craft: view.own.boardActions.influenceToCraft,
+    },
   };
 }
 
@@ -56,6 +63,10 @@ function viewFieldForThen(
       return hexesForThen(view.hexes, expected, viewHexForThen);
     case "decks":
       return decksForThen(view.decksLeft, expected);
+    case "steal_prices":
+      return stealPricesForThen(view.own.stealPrices, expected);
+    case "tile_bonuses":
+      return tileBonusesForThen(view.own.tileBonuses, expected);
     case "event_deck":
       return "eventDeck" in view ? view : "hidden";
     case "seed":
