@@ -5,6 +5,7 @@ export const SIMULATION_COUNTS = {
   matchesToEndPerPlayerCount: 1,
   phaseEndMatchesToEndPerPlayerCount: 5,
   stepsPerMatch: 200,
+  phaseEndStepsPerMatch: 400,
   hostileShare: 0.2,
   leavingShare: 0.004,
   leavingWhileClosedShare: 0.1,
