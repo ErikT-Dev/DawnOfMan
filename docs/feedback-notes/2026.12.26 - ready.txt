@@ -1,0 +1,427 @@
+1. Home screen: background art
+
+Use all 3 background pictures on the home screen (the lobby) and cycle them randomly, one per visit:
+   - Night camp:    public/backgrounds/camp.webp
+   - Sunrise hunt:  public/backgrounds/dawn.webp
+   - Painted cave:  public/backgrounds/cave.webp
+
+The pictures are finished (2560x1440). They were made in Blender with art/blender/backgrounds.py
+and the background_*.py and cave_paintings.mjs files beside it.
+The soft dark glow behind the "Dawn of Man" title stays, so the title is readable on all three.
+The ?background=1/2/3 address was only for choosing a picture: remove it.
+
+How the picture is chosen:
+   - A player's first visit shows the Sunrise hunt.
+   - Every later visit shows a random picture, never the same one as the visit before.
+   - The picture is chosen once per visit and does not change while the site stays open.
+   - The lobby, login, account and waiting room screens all show the same picture, so it stays
+     when the player moves between them.
+
+
+2. Game screen: background behind the map
+
+Replace the plain beige around the map with the drawn prehistoric sea (dark colouring):
+   - public/backgrounds/map-sea.webp
+
+The picture is finished (2560x1440). It was drawn with art/blender/drawn_sea.mjs ("night").
+   - Only one ring of the game's own water tiles stays, along the shore (today there are two).
+     Everything beyond it is the drawing. While the shore is undiscovered, fog covers that ring
+     too, and the drawing starts where the fog ends (point 4).
+   - Always this one picture, not a random one.
+   - The picture stays still and always fills the screen; the map moves and zooms over it.
+   - Make the file smaller if that does not show (it is about 390 KB).
+
+
+3. Game map: dark fog and new event tiles
+
+A working example of all of this is in the folder tmp-map-styles (a test page, not part of the
+game). Copy its look, rebuild it properly in the game, then delete the folder.
+
+Undiscovered tiles:
+   - The brown tiles are replaced by dark, swirling fog with faint tile lines.
+   - The fog is a still image.
+
+Event tiles (these replace the dashed outlines). All are still images, with 6 versions each, so
+that neighbouring tiles never look the same:
+   - Inhospitable: a violet thunderstorm covers the whole tile, with rain and yellow lightning
+     through the middle. The info board, units, settlements and the player's coloured edge stay
+     visible on top.
+   - Easy going: flat, drawn (2D) animals, still pictures. Every tile has one deer, one small
+     songbird and one small animal: a badger, a fox or a rabbit. Tiles next to each other never
+     have the same small animal. Poses vary too: the deer looks up or grazes, the small animal
+     sits, walks, sniffs or nibbles, the bird stands, sings or flies. The info board does not
+     cover them. The drawings are in art/tile-animals/animalDrawings.ts.
+     The drawings have no outlines (look "flat").
+   - Plenty: one big and one small rough reed basket, empty or with some herbs and a few berries.
+     The baskets stay 3D.
+   - On tiles with units or settlements, the animals and baskets sit beside the info board.
+   - The info board gets a coloured bottom border on all 3 event types: Inhospitable stormy
+     violet, Easy going misty silver (wind), Plenty mossy green. Deep, natural tones with soft
+     shading, never bright or flat. A tile with two events shows both colours.
+   - A tile with a storm and another event shows only the storm, without animals or baskets. Its
+     bottom border still shows both colours.
+   - The event spots in the top bar change to the same 3 colours, so that they match the map.
+   - The event icons are cave paintings on small round stones, in the style of the tech pictures
+     (point 7): natural pigments with crumbly edges on rough rock. The stones have a muted tint of
+     the event's colour. Inhospitable: a charcoal storm cloud with ochre lightning and chalk rain
+     on a violet stone. Easy going: a red ochre deer with a rabbit and a bird on a pale silver
+     stone. Plenty: two woven baskets with herbs and a few berries on a mossy green stone.
+     They are larger in the top bar than today's icons, so that they can be recognised, and are
+     used everywhere the event icons are. The pictures are art/event-icons/inhospitable.webp,
+     easy-going.webp and plenty.webp, made by event_icons.mjs in the same folder.
+   - Easy going and Plenty tiles also get a soft glow in that colour along the edge, inside the
+     player's own coloured edge.
+
+
+4. RULE CHANGE: hidden shoreline and scouting in 3 steps
+
+Hidden shoreline (changes M3.3, which says the island's outline is known from the start):
+   - Players do not know where the shoreline is until they discover it. Fog covers undiscovered
+     land and the sea around it alike.
+   - Shore and sea show only next to discovered tiles.
+   - The fog has the same shape and size in every match, and so does the starting view, so
+     neither gives away the island's shape.
+   - The server no longer sends players where undiscovered land lies, except for the tiles next
+     to discovered ones.
+
+Scouting (changes U6.2: the second tile is next to the unit, not next to the first tile):
+   - Step 1: choose a fog tile next to the unit. It opens and the player sees it.
+   - Step 2: choose a second fog tile, also next to the unit. It opens and the player sees it.
+   - Step 3: move onto one of the opened tiles, or stay.
+   - All 3 steps are shown at the top of the screen, with the current step highlighted, finished
+     steps ticked, and one sentence saying what to do now.
+   - Tiles that can be chosen glow gold and carry a label: "Uncover", "Move here", "Stay here". Opened
+     tiles the unit cannot enter say why.
+   - After step 3 the bar at the top closes. The "Try again" button is only on the test page and
+     is not built into the game.
+
+Special cases (confirmed by the owner):
+   - The cost is paid when the first tile opens. After that, scouting cannot be cancelled.
+   - If only one fog tile is next to the unit, step 2 is skipped.
+   - Each "Scouting +1 hex" tech adds one more step like step 2, also next to the unit.
+   - If the turn's time runs out halfway, the opened tiles stay open and the unit stays where it is.
+
+
+5. Colourful icons and "Find on the map"
+
+Both are on the test page in tmp-map-styles (colourIcons.ts and FindPanel.tsx).
+
+Icons:
+   - The 11 icons for what is on a tile (berries, fruits, leafy greens, legumes, mushrooms, nuts,
+     tubers, grains, herds, waterbody, mountain) are redrawn in full colour, with a dark outline.
+   - The icons for what a tile gives (food, health, birth, skill and so on) keep their shapes. On
+     the info boards they get their own colour on a dark badge, the same colours as in the stats
+     panel.
+   - The Health icon is orange (#ff8540; on light backgrounds #ad4a08) instead of red, and the
+     Health bar has the matching orange (#e2702f).
+     The Strength icon, which had almost that orange, becomes red (#f0625a; on light backgrounds #a82a24), so that the two are easy to tell apart.
+   - The new icons are used everywhere in the game: map, cards, panels and windows.
+
+"Find on the map" panel:
+   - The panel is on the left, under the tribes panel, and is open when the match opens (point 14).
+     A small "Close" button in its corner closes it, and a "Find" button opens it again. The
+     browser remembers whether the player closed it, also for later matches.
+   - The panel is as wide as the tribes panel, with icons of 30 pixels, and has no line of text at
+     the bottom until something is chosen.
+   - The panel has three groups of icons: "On the tile" (the 11 above) and "What it gives" (food,
+     health, birth, opportunity, skill, culture, morale, production, idea) and "Upgrades" (action,
+     influence, strength: one tile of each in the game, for good). Idea finds the Experimenting tiles, the only ones that give Ideas, so Experimenting
+     has no icon of its own here.
+   - Clicking an icon highlights the matching tiles with a bright gold edge and darkens the other
+     discovered tiles. Clicking it again switches it off.
+   - Several can be chosen at once: tiles that have any of them are highlighted.
+   - Each icon has its name and shows how many discovered tiles have it. Icons with none are faded.
+   - A line below says what is being looked for and how many tiles match. "Clear" switches it all
+     off.
+   - "What it gives" also finds side benefits (a health tile that also gives 1 food counts as
+     food). Tiles that only cost something do not count.
+   - Undiscovered tiles never light up and are never counted.
+   - The highlight stays when the panel is closed, and the Find button shows that a search is on.
+   - While the player is scouting, the highlight is hidden, so that the tiles to choose stand out.
+
+
+6. No tile numbers or coordinates; choose tiles by clicking the map
+
+Players never see a tile's number ("Hex 53") or coordinate ("Face-down hex 2,-1") in any
+situation: no text, button, tooltip, message, chat line, match record or screen-reader name.
+
+Choosing a tile:
+   - Every choice of a tile is made by clicking that tile on the map. The tiles that can be chosen
+     glow gold with a short label, as in scouting (point 4), and one sentence at the top of the
+     screen says what to do.
+   - Moving: the "Move to" list in the bottom bar goes away. Instead:
+       1. Click a unit. The tiles it can move to glow gold.
+       2. Click one of those tiles. A "Move" button appears on that tile.
+       3. Click "Move". The unit moves there.
+     Clicking another glowing tile puts the button on that tile instead. Clicking anywhere else
+     takes the button away. Nothing is paid until "Move" is clicked.
+   - Scouting: the lists of tiles go away. The "Scout" button stays and starts the 3 steps of
+     point 4.
+   - The same goes for every other list of tiles: where to create a unit, domesticate, adopt a
+     home terrain, which tile an exhaustion counter goes on or comes off, which Human helps, and
+     where a unit escapes to. They work like moving: click a glowing tile, then a button on that
+     tile named after the action ("Create", "Domesticate", "Adopt" and so on).
+   - Only uncovering fog tiles while scouting is a single click, because "Scout" was already
+     pressed.
+   - It also works by keyboard: the tiles that can be chosen can be stepped through and picked.
+
+Naming a tile where a text still needs it:
+   - Use what is on it: "Human in Shrublands", "Village in Meadows", "Meadows with nuts".
+   - An undiscovered tile is "undiscovered tile".
+   - Pointing at a unit or settlement in a list lights up its tile on the map, and clicking it
+     selects it and brings it into view. That tells two Humans in Shrublands apart.
+
+Where it is today: nearly all of these names come from src/client/hexName.ts and hexNameAt.ts
+(used by the move, scout, create, domesticate, adopt, exhaustion, helper and escape choices, the
+unit and settlement lists, the stats panel and the selected tile's panel). Check the server's
+messages too. Add a browser test that fails when a tile number or coordinate shows on any screen.
+
+
+7. Tech pictures: cave paintings for all 456 techs
+
+Draw a new picture for every tech: 152 cards with 3 techs each, 456 pictures. They replace the
+placeholder pictures. This work moves here from phase 15 (its item 1), so phase 15 no longer
+does it.
+
+The basis is these 3 approved pictures; every new one must look as if the same hand painted it:
+   - art/tech-pictures/fire-control.webp
+   - art/tech-pictures/spirit-world.webp
+   - art/tech-pictures/grief.webp
+They are drawn by art/tech-pictures/tech_pictures.mjs. Reuse its rock, paint and fur for the
+others; its people and animals only for small background details (see below).
+
+Style:
+   - A real cave painting on rough rock. The cracks and bumps of the rock run across the paint.
+   - No outlines. A shape is a patch of paint with dry, crumbly edges, set apart only by its tone.
+   - Only colours prehistoric people had: charcoal black, red ochre, yellow ochre, brown and chalk
+     white. No blue, green, purple or bright orange.
+   - One large main scene that shows what the tech is about and is clear at card size (60 pixels
+     wide).
+   - Rich in detail around and on it: fur, hair, jewellery, body paint, tools, small people, herds,
+     handprints, dots and signs. The detail is smaller or fainter than the main scene and never
+     hides it.
+   - No writing or numbers in the pictures.
+   - Nothing is copied from the original board game's pictures.
+
+Telling them apart:
+   - 4 or 5 kinds of rock: warm sandstone, dark cave rock and pale limestone as in the 3 basis
+     pictures, and for example red clay and yellow sandstone.
+   - The 3 techs of one card are always on 3 different kinds of rock.
+   - No two techs have the same scene.
+
+In the game:
+   - The pictures stay small on the cards. Pointing at a tech, or reaching it with the keyboard,
+     shows its picture large.
+   - Large pictures load only when they are needed.
+
+Every picture is unique (the owner's wish: techs must be easy to tell apart in play):
+   - The main scene of every picture is drawn for that tech alone. Its main figure or object is
+     never reused as the main one of another picture.
+   - Only the small, faint background details (far herds, tiny people, handprints, dots, grass) may
+     come from a shared set.
+   - At card size (60 pixels wide) the main shape alone must tell the tech apart. Techs with close
+     subjects (several about fire, hunting or burial) get clearly different main shapes, layouts
+     and rock.
+   - Check each batch by putting all pictures so far side by side at card size, and redraw any two
+     that can be mixed up.
+
+Working order: draw them in batches, and show the owner the first batch before drawing the rest.
+
+
+8. Panels made of dark slate
+
+The panels of the game are slabs of dark slate instead of plain coloured rectangles. A working
+example is on the test page tmp-map-styles/panels (rock "Dark slate", "Not see-through", edge
+"Chipped stone").
+   - Background: art/rock-panels/slate.webp, repeated. Edge: art/rock-panels/slate-edge.webp.
+     Both are made by art/rock-panels/rock_panels.mjs.
+   - The panels are not see-through.
+   - Every panel has the rough, chipped stone edge instead of the thin line.
+   - This covers the top bar, the bottom bar, the tribes, stats and selected tile panels, the chat,
+     the "Find on the map" panel, the scouting steps and the windows (Discoveries, Traditions,
+     menu).
+   - The small boxes inside a panel are a little darker than the slate, as if carved into it.
+   - All text stays easy to read on the slate, the small labels too.
+   - The buttons stay plain, so that it is clear what can be clicked.
+   - The slate is for the match only. The screens before a match look different (point 9).
+
+
+9. Home screen: panels of pale hide
+
+The panels of the home screen are pale, stretched animal hide, so that the home screen looks
+different from the slate of the game. A working example is on the test page tmp-map-styles/home
+("Pale hide"); its colours are in home.tsx (PALE).
+   - Background: art/hide-panels/hide.webp, repeated. Edge: art/hide-panels/hide-edge.webp, a
+     rough edge laced with cord. Both are made by art/hide-panels/hide_panels.mjs, which also
+     draws the two looks that were not chosen: remove those.
+   - The hide is light, so the text on it is dark brown. Small labels, links, errors and green
+     texts get darker colours too, so that everything is easy to read on the darkest patches.
+   - The boxes inside a panel are a little lighter than the hide.
+   - The normal buttons are light tan with dark text. The main buttons stay amber.
+   - It has to look good with all 3 background pictures (point 1).
+   - The login, sign up, account, match history and waiting room screens get the same hide:
+     everything before a match is hide, everything in a match is slate.
+
+
+10. Start zoomed in, and click any discovered tile
+
+Both work on the test page tmp-map-styles/panels.
+
+Starting view:
+   - The map starts zoomed in on the player's own units and settlements and the discovered tiles
+     around them, so that the info boards are easy to read.
+   - The player can still zoom out to the whole island with the mouse wheel or the - button
+     (point 15).
+
+Clicking tiles:
+   - Clicking any discovered tile opens its panel on the left: empty tiles and other players'
+     tiles too. The panel says what is on the tile, what foraging gives and what its event does.
+   - Undiscovered tiles open nothing.
+   - While one of the player's units is selected, the tiles it can move to glow gold, and clicking
+     one of those shows the "Move" button (point 6). Clicking any other discovered tile opens its
+     panel.
+
+
+11. Stats panel: the most important things first, nothing empty
+
+The stats panel on the right gets this order, for the player's own board and for other players'
+boards. A working example is on the test page tmp-map-styles/panels (boardGroups.ts,
+ResourceRow.tsx, UnitRow.tsx).
+   1. Victory points, Age and End points, side by side.
+   2. The Food and Health bars.
+   3. Resources, right under Food and Health: one row with the 7 icons and how many of each, and
+      above it "Resources 2 of 6" (how many are held and how many fit).
+   4. The boxes without empty places between them: Action, Influence;
+      Strength, Strength in effect; Upkeep level, Upkeep cost; Experience, Craft. Hex upgrades
+      get a full row below these when there are any. The box "Marked boxes" is removed: the ticks
+      on the Spend experience buttons show it (point 12).
+   5. Units.
+   6. Settlements, right under the units and in the same style.
+   7. Your tile bonuses, on the player's own board (point 17).
+   8. Board actions (turn Influence into craft, spend experience, clear the marks), right under
+      the tile bonuses. As today, they show only on the player's own board.
+   9. Exhaustion counters, holding places and the other lines.
+Resources, units, settlements and board actions are not repeated further down.
+
+Hide what is empty:
+   - Everything that would say "None", "Nothing", "Nothing yet" or "Not chosen" is hidden until
+     there is something to show: hex upgrades, mastered ages, home terrain, unlocked,
+     traditions, spirit guidance, lost settlements, domesticated, cards held and so on.
+   - A 0 stays, because it is a number the player may want to know.
+   - The same goes for the selected tile's panel ("Exhaustion: None") and the bottom bar
+     ("Selected: Nothing").
+   - In the bottom bar, "Your units" and "Your settlements" each start their own row, so that a
+     label never stands apart from its buttons.
+     On the smallest screen (1280x720) the second row is cut off on the test page: the bar has to
+     fit both rows there.
+   - "Nothing" stays where it is a choice the player can make ("Give up: Nothing").
+
+
+12. Board actions: say what they give, show them only when they can be used
+
+A working example is on the test page tmp-map-styles/panels (BoardActions.tsx), with a test switch
+for different amounts of experience.
+
+Spending experience:
+   - The part "Spend experience" shows only when the player has enough experience to do at least
+     one of the things in it. Otherwise it is hidden.
+   - Every button says what it costs and what it gives, with the icon:
+        1 experience: +1 Morale
+        3 experience: +1 Production
+        5 experience: +1 Strength
+        10 experience: Upkeep -1, +1 victory point
+        6 experience: use all again, +1 victory point (today "Clear the marks")
+   - A button the player cannot pay for now is faded and cannot be clicked. One that is already
+     used is faded and has a tick.
+   - The button for using all again shows only when at least one is used.
+   - "Give up" shows only when the player's resources are full.
+
+Turning Influence into craft:
+   - The button says "1 Influence: +1 craft" and shows only when the player has Influence to spend.
+
+What can be paid for comes from the server's view (FE-02); the client does not work it out.
+The rules do not change.
+
+
+13. A stat is never shown without its icon
+
+   - Wherever the game screen names a stat, its icon stands right before it: in the boxes, the
+     buttons, the upkeep cost, the tribes panel, the selected tile's panel, the learnings, tech
+     and card texts, traditions, messages, windows and tooltips. This holds for every stat, food
+     type and extra type: Food, Health, the resources, Action, Influence, Strength, and the ones
+     below. A place that has room for only the icon keeps the name as its tooltip.
+   - Six stats that have no icon today get one: Victory points (star), End points (standing stone
+     gate), Age (moon), Upkeep (camp fire), Experience (bone) and Craft (flint blade).
+     The tribes panel shows the star and the moon instead of "VP" and "Age".
+   - Drawings of the new icons and a working example are in tmp-map-styles/StatText.tsx, shown on
+     the test page tmp-map-styles/panels. Lists to choose from (drop-downs) cannot hold icons, so
+     they become rows of buttons with icons.
+
+
+14. One place under the tribes for Find, the chat and the selected tile
+
+   - The place under the tribes panel on the left shows one of three things at a time: "Find on the
+     map", the chat, or the selected tile's panel. Nothing lies over the map any more.
+   - At the start it shows Find (point 5).
+   - Opening the chat hides what was there. Closing the chat brings it back. A half-written message
+     is kept.
+   - Clicking a tile shows that tile's panel, also when Find or the chat was open. When no tile is
+     selected any more, Find comes back, unless the player had closed it.
+   - Whatever is not shown has its button right under the tribes panel: "Find", which shows that a
+     search is on, and "Chat", with the number of unread messages. A search stays on the map while
+     the panel is hidden.
+   - The map no longer gets smaller when the chat opens.
+   - With 4 tribes, or on a small screen, the tribes panel scrolls, so that the place below keeps
+     enough height.
+
+
+15. Fewer map buttons
+
+   - The four arrows and the button that shows the whole island are removed. The player drags the
+     map with the mouse to move it.
+   - The + and - buttons stay, one above the other, in the bottom right corner of the map, next to
+     the stats panel. The mouse wheel zooms as today.
+   - The arrow keys on the keyboard also move the map, except while the player is typing, choosing
+     from a list or in an open window. Nothing on screen shows this.
+
+
+16. "Influence unspent" is removed
+
+   - The box "Influence unspent" goes away. The box "Influence", such as "1 of 2", already says how
+     much is left, also between a player's turns, because Influence is refilled only at the start
+     of that player's own next turn.
+   - The rule does not change: stealing a card still costs 3 Influence plus what its owner left
+     unspent.
+   - The steal button shows the full price for that owner's card, with the icon, for example
+     "Steal: 4 Influence" (3 plus 1 unspent), so that nobody has to add it up. The price comes from
+     the server's view (FE-02).
+
+
+17. A table of the tiles that give more because of the player's discoveries
+
+This is some of the most important information in the game: it tells the player which tiles to go
+for. Today it is far down in the stats panel, as small text under Learnings, "Foraging". A working
+example is on the test page tmp-map-styles/panels (TileBonuses.tsx).
+   - "Your tile bonuses" is a table in the stats panel, right under Settlements and above Board
+     actions. It shows only on the player's own board, as Learnings do today.
+   - One line for each kind of tile that gives more: its icon and name, what it gives extra in
+     green with the icon, and how many discovered tiles there are. For example: Nuts, +1 Food,
+     1 tile.
+   - A bonus with a condition says so on a second line, for example Food "on or next to
+     Waterbody" (D7.7).
+   - Clicking a line lights up those tiles on the map, in the same way as Find (point 5). Clicking
+     it again switches it off.
+   - Resting the mouse on a line shows which techs the bonus comes from.
+   - Bonuses of the same kind of tile are added up in one line.
+   - The table is hidden until there is a first bonus.
+   - The "Foraging" part of Learnings goes away, because the table replaces it. The rest of
+     Learnings stays where it is.
+   - Which tiles belong to a line comes from the server's view (FE-02), only discovered ones.
+
+
+18. One phase
+
+All the points above are built in one phase, the 456 tech pictures included, and go live together.
+The owner does not play in between. The first batch of tech pictures is still shown to the owner
+before the rest are drawn (point 7).
+Order: the game changes first, the tech pictures after them.
