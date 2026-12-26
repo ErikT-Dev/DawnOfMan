@@ -5,6 +5,7 @@ import type { PlayerView } from "../../shared/PlayerView";
 import { settlementOnHex } from "../settlementOnHex";
 import type { TileChoosing } from "../TileChoosing";
 import { Fog } from "./Fog";
+import { FoundTiles } from "./FoundTiles";
 import type { HexBoard } from "./HexBoard";
 import { HexTile } from "./HexTile";
 import type { MapModel } from "./MapModel";
@@ -19,6 +20,7 @@ type Props = {
   readonly view: PlayerView;
   readonly selected: HexKey | null;
   readonly pointed: HexKey | null;
+  readonly foundTiles: ReadonlyArray<HexKey> | null;
   readonly boards: ReadonlyArray<HexBoard>;
   readonly models: MapModels | null;
   readonly tileChoosing: TileChoosing;
@@ -30,7 +32,7 @@ function tileModelOf(models: MapModels | null, hex: HexView): MapModel | null {
 }
 
 export function MapScene(props: Props): ReactElement {
-  const { view, selected, pointed, boards, models, tileChoosing, onChoose } = props;
+  const { view, selected, pointed, foundTiles, boards, models, tileChoosing, onChoose } = props;
   const { choice, picked } = tileChoosing;
   return (
     <>
@@ -69,6 +71,7 @@ export function MapScene(props: Props): ReactElement {
         />
       )}
       <MapPieces view={view} models={models} onChoose={onChoose} />
+      <FoundTiles hexes={view.hexes} found={foundTiles} />
     </>
   );
 }

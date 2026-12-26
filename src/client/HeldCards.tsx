@@ -12,12 +12,14 @@ type Props = {
   readonly onSteal: (card: number) => void;
 };
 
-export function HeldCards({ label, cards, stealPrices, onSteal }: Props): ReactElement {
+export function HeldCards({ label, cards, stealPrices, onSteal }: Props): ReactElement | null {
+  if (cards.length === 0) {
+    return null;
+  }
   return (
     <>
       <h4 className={styles["panelHeading"]}>{label}</h4>
       <ul className={styles["boardList"]} aria-label={label}>
-        {cards.length === 0 ? <li>None</li> : null}
         {cards.map((held) => (
           <li key={held.card} className={styles["card"]}>
             <h5 className={styles["cardHeading"]}>Card {held.card}</h5>

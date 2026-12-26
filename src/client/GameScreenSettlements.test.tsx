@@ -215,9 +215,8 @@ describe("GameScreen settlements, domestication and events", () => {
     expect(within(board).getByRole("list", { name: "Settlements" }).textContent).toBe(
       "Village in Meadows",
     );
-    expect(within(board).getByRole("list", { name: "Lost settlements" }).textContent).toBe(
-      "settlement",
+    expect(within(board).getByLabelText("Supplies and gains").textContent).toContain(
+      "Lost settlementssettlementDomesticatedanimals",
     );
-    expect(within(board).getByRole("list", { name: "Domesticated" }).textContent).toBe("animals");
   });
 });

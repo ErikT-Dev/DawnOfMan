@@ -1,8 +1,10 @@
 import { useId, type ReactElement, type Ref } from "react";
 import type { FaceUpHexView } from "../shared/FaceUpHexView";
 import type { GameIntent } from "../shared/GameIntent";
+import type { HexEffect } from "../shared/HexEffect";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
+import { HEX_EFFECT_NAMES } from "../shared/HEX_EFFECT_NAMES";
 import { EVENT_SPOT_TEXTS } from "./EVENT_SPOT_TEXTS";
 import styles from "./GameScreen.module.css";
 import { hexEffectText } from "./hexEffectText";
@@ -24,13 +26,17 @@ type Props = {
   readonly onChooseTile: (action: TileAction) => void;
 };
 
-type BoardRow = readonly [name: string, value: string];
+type BoardRow = readonly [name: string, value: string | null];
 
-function exhaustionText(hex: FaceUpHexView, players: ReadonlyArray<string>): string {
+function gainsText(effect: HexEffect): string | null {
+  return HEX_EFFECT_NAMES.some((name) => (effect[name] ?? 0) !== 0) ? hexEffectText(effect) : null;
+}
+
+function exhaustionText(hex: FaceUpHexView, players: ReadonlyArray<string>): string | null {
   if (hex.exhaustedBy !== null) {
     return `${playerName(players, hex.exhaustedBy)}'s counter`;
   }
-  return hex.isRecovered ? "Recovered this turn" : "None";
+  return hex.isRecovered ? "Recovered this turn" : null;
 }
 
 function settlementRows(
@@ -61,8 +67,8 @@ export function SelectedHexPanel(props: Props): ReactElement | null {
   const ownEffect = view.own.hexes.find((candidate) => candidate.at === at)?.effect ?? hex.effect;
   const rows: ReadonlyArray<BoardRow> = [
     ["Food or extra type", hex.extra],
-    ["Forage type", hex.forage],
-    ["Foraging gives", hexEffectText(ownEffect)],
+    ["Forage type", hex.forage === "None" ? null : hex.forage],
+    ["Foraging gives", gainsText(ownEffect)],
     ["Exhaustion", exhaustionText(hex, players)],
     ...settlementRows(view, at, players),
     ...hex.eventSpots.map((spot): BoardRow => ["Event", EVENT_SPOT_TEXTS[spot]]),
@@ -75,12 +81,14 @@ export function SelectedHexPanel(props: Props): ReactElement | null {
       </h2>
       <SelectedHexPicture view={view} hex={hex} drawingRef={pictureRef} />
       <dl className={styles["boardStats"]} aria-label="Hex board">
-        {rows.map(([name, value]) => (
-          <div key={`${name}-${value}`} className={styles["stat"]}>
-            <dt>{name}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
+        {rows.map(([name, value]) =>
+          value === null ? null : (
+            <div key={`${name}-${value}`} className={styles["stat"]}>
+              <dt>{name}</dt>
+              <dd>{value}</dd>
+            </div>
+          ),
+        )}
       </dl>
       <HexUnitList view={view} at={at} players={players} />
       {canUseUnitOn(view, at) ? (

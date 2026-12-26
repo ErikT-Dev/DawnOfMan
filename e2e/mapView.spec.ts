@@ -92,25 +92,25 @@ async function expectBoardsOnTheMapMatchTheSelectedHex(page: Page): Promise<void
   const panel = selectedTilePanel(page);
   const hexName = (await panel.getByRole("heading", { level: 2 }).innerText()).trim();
   const rows = await boardRows(panel);
-  const forage = rows["Forage type"] === "None" ? "nothing" : (rows["Forage type"] ?? "");
-  const gives = rows["Foraging gives"] ?? "";
+  const forage = rows["Forage type"] ?? "nothing";
+  const gives = rows["Foraging gives"] ?? "nothing";
   const picture = panel.getByRole("img", { name: hexName });
   const pictureName = (await picture.getAttribute("alt")) ?? "";
   expect(pictureName).toContain(
     `${hexName}: ${rows["Food or extra type"] ?? ""}, forage ${forage}`,
   );
-  for (const amount of gives === "Nothing" ? ["nothing"] : gives.split(", ")) {
+  for (const amount of gives.split(", ")) {
     expect(pictureName).toContain(amount);
   }
   await expect(
     page
       .getByRole("list", { name: "Boards on the map" })
       .getByRole("listitem")
-      .filter({ hasText: `${hexName}:` }),
+      .filter({ hasText: "; selected" }),
   ).toHaveText(`${pictureName}; selected`);
 }
 
-test("the map's boards, the ways to move it and the Learnings read the same as the panels", async ({
+test("the map moves by its buttons and the arrow keys, and its boards read the same as the panels", async ({
   page,
   browser,
   baseURL,
@@ -120,9 +120,7 @@ test("the map's boards, the ways to move it and the Learnings read the same as t
   const bob = playerOn(await secondWindow(browser, page, baseURL ?? ""), "Bob");
   await startMatch(ann, bob);
   const [first] = await inTurnOrder(ann, bob);
-  await expect(ownBoard(first.page).getByRole("region", { name: "Learnings" })).toContainText(
-    "Nothing learned for good yet.",
-  );
+  await expect(ownBoard(first.page).getByRole("region", { name: "Learnings" })).toHaveCount(0);
   await steadyMapPicture(first.page);
   await checkScreen(first.page, testInfo, "opening-view");
   await expectButtonsAndArrowKeysMoveTheMap(first.page);

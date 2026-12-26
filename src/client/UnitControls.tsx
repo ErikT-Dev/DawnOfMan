@@ -5,10 +5,11 @@ import styles from "./GameScreen.module.css";
 import { faceDownNeighbours } from "./faceDownNeighbours";
 import type { GameChoices } from "./GameChoices";
 import { isFreeToAct } from "./isFreeToAct";
+import { mySettlements } from "./mySettlements";
 import { myUnits } from "./myUnits";
-import { PieceButton } from "./PieceButton";
+import { PieceRow } from "./PieceRow";
 import { SelectedUnitSummary } from "./SelectedUnitSummary";
-import { SettlementChoiceList } from "./SettlementChoiceList";
+import { settlementText } from "./settlementText";
 import { unitText } from "./unitText";
 
 type Props = {
@@ -28,27 +29,28 @@ export function UnitControls({ view, choices }: Props): ReactElement {
     faceDownNeighbours(view, selected).length > 0;
   return (
     <div className={styles["unitControls"]}>
-      <SelectedUnitSummary view={view} selected={selected} />
-      <div className={styles["unitChoices"]}>
-        <h3 className={styles["panelHeading"]}>Your units</h3>
-        <ul className={styles["choices"]} aria-label="Your units">
-          {myUnits(view).map((unit) => (
-            <li key={unit.at}>
-              <PieceButton
-                at={unit.at}
-                text={unitText(view, unit)}
-                tileList={tileList}
-                className={styles["choice"]}
-              />
-            </li>
-          ))}
-        </ul>
-        <SettlementChoiceList view={view} tileList={tileList} />
+      <div className={styles["selection"]}>
+        <SelectedUnitSummary view={view} selected={selected} />
         {canScout ? (
           <button type="button" className={controls["button"]} onClick={startScout}>
             Scout
           </button>
         ) : null}
+      </div>
+      <div className={styles["pieceRows"]}>
+        <PieceRow
+          label="Your units"
+          pieces={myUnits(view).map((unit) => ({ at: unit.at, text: unitText(view, unit) }))}
+          tileList={tileList}
+        />
+        <PieceRow
+          label="Your settlements"
+          pieces={mySettlements(view).map((settlement) => ({
+            at: settlement.at,
+            text: settlementText(view, settlement),
+          }))}
+          tileList={tileList}
+        />
       </div>
     </div>
   );

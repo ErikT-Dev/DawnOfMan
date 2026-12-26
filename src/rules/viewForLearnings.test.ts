@@ -8,7 +8,7 @@ const HEXES = [
 ] as const;
 
 describe("the viewing tribe's Learnings", () => {
-  it("sums what the techs add to foraging each kind of hex and lists the techs it came from", () => {
+  it("sums what the techs add to each kind of hex into one tile bonus, apart from the Learnings", () => {
     const state = createStateFromGiven({
       hexes: HEXES,
       tribes: {
@@ -27,19 +27,26 @@ describe("the viewing tribe's Learnings", () => {
         2: { units: [{ at: "3,0" }] },
       },
     });
-    expect(viewFor(state, 1, 0).own.learnings.foraging).toEqual([
+    expect(viewFor(state, 1, 0).own.tileBonuses).toEqual([
       {
         hexes: "Skill",
         connectedTo: null,
         gain: { Skill: 2, Food: 1 },
+        at: [],
         from: ["Picking Up Items", "Hand Using", "Walking Upright"],
       },
-      { hexes: "Leafy Greens", connectedTo: null, gain: { Food: 1 }, from: ["Greens Eating"] },
+      {
+        hexes: "Leafy Greens",
+        connectedTo: null,
+        gain: { Food: 1 },
+        at: [],
+        from: ["Greens Eating"],
+      },
     ]);
     expect(viewFor(state, 1, 0).own.learnings.bonuses).toEqual([
       { text: "Scouting +1 Food", from: ["Migration"] },
     ]);
-    expect(viewFor(state, 2, 0).own.learnings).toEqual({ foraging: [], bonuses: [], lasting: [] });
+    expect(viewFor(state, 2, 0).own.learnings).toEqual({ bonuses: [], lasting: [] });
   });
 
   it("lists the abilities and bonuses by their text, each with its techs", () => {
@@ -56,14 +63,20 @@ describe("the viewing tribe's Learnings", () => {
         2: { units: [{ at: "3,0" }] },
       },
     });
-    const { learnings } = viewFor(state, 1, 0).own;
+    const { learnings, tileBonuses } = viewFor(state, 1, 0).own;
     expect(learnings.bonuses).toEqual([
       { text: "Ability: -1 Influence +1 Food (limit 1)", from: ["Learning"] },
       { text: "While escaping you can choose direction", from: ["Planning"] },
       { text: "Trade +1 Skill", from: ["Counting"] },
     ]);
-    expect(learnings.foraging).toEqual([
-      { hexes: "Experimenting", connectedTo: null, gain: { Skill: 1 }, from: ["Scanning Nature"] },
+    expect(tileBonuses).toEqual([
+      {
+        hexes: "Experimenting",
+        connectedTo: null,
+        gain: { Skill: 1 },
+        at: [],
+        from: ["Scanning Nature"],
+      },
     ]);
   });
 

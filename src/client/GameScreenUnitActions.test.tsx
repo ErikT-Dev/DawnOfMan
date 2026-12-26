@@ -68,12 +68,12 @@ describe("GameScreen unit actions", () => {
     selectUnitOnForest();
     const hex = screen.getByRole("region", { name: "Human in Forest" });
     expect(within(hex).getByLabelText("Hex board").textContent).toBe(
-      "Food or extra typeMushroomsForage typeFoodForaging gives+3 FoodExhaustionNone",
+      "Food or extra typeMushroomsForage typeFoodForaging gives+3 Food",
     );
     pressInList("Your units", "Human in Forest", 1);
     const other = screen.getByRole("region", { name: "Human in Forest" });
     expect(within(other).getByLabelText("Hex board").textContent).toBe(
-      "Food or extra typeHerdsForage typeSkillForaging gives-1 Health, +2 SkillExhaustionNone",
+      "Food or extra typeHerdsForage typeSkillForaging gives-1 Health, +2 Skill",
     );
   });
 

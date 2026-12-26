@@ -50,13 +50,16 @@ describe("GameScreen", () => {
     openGameScreen(rooms);
     deliverView(rooms, sampleView(1));
     const board = screen.getByRole("region", { name: "Your board" });
-    expect(within(board).getByLabelText("Tracks").textContent).toBe(
-      "Victory points0End points0Food4 of 6Health7 of 8Action2 of 2Influence1 of 1" +
-        "Strength0Strength in effect0Hex upgradesNoneUpkeep level0Upkeep costNothing" +
-        "Experience1Marked boxesNoneCraft2Exhaustion counters3 in supplyAge0" +
-        "Mastered agesNoneHolding places0 of 3 usedHome terrainNot chosenUnlockedNothing yet" +
-        "TraditionsNoneSpirit guidanceNone",
-    );
+    expect(
+      ["Points", "Food and Health", "Tracks", "Supplies and gains"].map(
+        (label) => within(board).getByLabelText(label).textContent,
+      ),
+    ).toEqual([
+      "Victory points0Age0End points0",
+      "Food4 of 6Health7 of 8",
+      "Action2 of 2Influence1 of 1Strength0Strength in effect0Upkeep level0Experience1Craft2",
+      "Exhaustion counters3 in supplyHolding places0 of 3 used",
+    ]);
     expect(within(board).getByRole("heading", { name: "Resources 4 of 6" })).toBeDefined();
     expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe("Human in Forest");
     expect(screen.queryByRole("list", { name: "Card row" })).toBeNull();
@@ -96,8 +99,10 @@ describe("GameScreen", () => {
     const board = screen.getByRole("region", { name: "Bob's board" });
     const tracks = within(board).getByLabelText("Tracks").textContent;
     expect(tracks).toContain("Upkeep level7Upkeep cost3 Food");
-    expect(tracks).toContain("Marked boxes1, 5");
-    expect(tracks).toContain("Home terrainMeadowsUnlockedvillage");
+    expect(tracks).not.toContain("Marked boxes");
+    expect(within(board).getByLabelText("Supplies and gains").textContent).toContain(
+      "Home terrainMeadowsUnlockedvillage",
+    );
     expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe(
       "Human in Meadows, tapped",
     );

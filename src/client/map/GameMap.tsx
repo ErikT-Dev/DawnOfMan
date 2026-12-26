@@ -54,6 +54,7 @@ export function GameMap(props: Props): ReactElement {
               <MapScene
                 {...tiles}
                 pointed={props.pointed}
+                foundTiles={props.foundTiles}
                 boards={boards}
                 models={models}
                 onChoose={chooseHexUnlessDragged}

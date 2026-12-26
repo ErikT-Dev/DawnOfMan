@@ -2,7 +2,6 @@ import * as v from "valibot";
 import { CARD_NUMBER_SCHEMA } from "./CARD_NUMBER_SCHEMA";
 import { CLOSED_TILE_REASONS } from "./CLOSED_TILE_REASONS";
 import { EXPERIENCE_BOXES } from "./EXPERIENCE_BOXES";
-import { FORAGING_LEARNING_ENTRIES } from "./FORAGING_LEARNING_ENTRIES";
 import { HEX_EFFECT_SCHEMA } from "./HEX_EFFECT_SCHEMA";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
 import { LEARNINGS_SCHEMA } from "./LEARNINGS_SCHEMA";
@@ -25,7 +24,15 @@ export const OWN_VIEW_SCHEMA = v.object({
     clearMarks: v.boolean(),
     influenceToCraft: v.boolean(),
   }),
-  tileBonuses: v.array(v.object({ ...FORAGING_LEARNING_ENTRIES, at: v.array(HEX_KEY_SCHEMA) })),
+  tileBonuses: v.array(
+    v.object({
+      hexes: v.string(),
+      connectedTo: v.nullable(v.string()),
+      gain: HEX_EFFECT_SCHEMA,
+      at: v.array(HEX_KEY_SCHEMA),
+      from: v.array(v.string()),
+    }),
+  ),
   tileChoices: TILE_CHOICES_SCHEMA,
   hexesPerScouting: COUNT_SCHEMA,
   scouting: v.nullable(

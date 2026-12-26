@@ -48,7 +48,6 @@ const VIEW = {
       { at: "1,0", effect: { Food: 3, Health: -1 }, hasFoodTypeTech: false },
     ],
     learnings: {
-      foraging: [{ hexes: "Skill", connectedTo: null, gain: { Skill: 2 }, from: ["Digging"] }],
       bonuses: [{ text: "Scouting +1 Food", from: ["Migration"] }],
       lasting: [
         { kind: "unlocked", part: "trade", from: { kind: "met_tribe" } },

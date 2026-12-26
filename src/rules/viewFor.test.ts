@@ -180,7 +180,6 @@ describe("viewFor", () => {
         { at: "3,0", effect: { Food: 4 }, hasFoodTypeTech: true },
       ],
       learnings: {
-        foraging: [{ hexes: "Berries", connectedTo: null, gain: { Food: 1 }, from: ["Berry Eating"] }],
         bonuses: [],
         lasting: [],
       },
@@ -219,7 +218,6 @@ describe("viewFor", () => {
         { at: "3,0", effect: { Food: 3 }, hasFoodTypeTech: false },
       ],
       learnings: {
-        foraging: [],
         bonuses: [
           {
             text: "Domestication range +1 and domestication costs 1 Production less",

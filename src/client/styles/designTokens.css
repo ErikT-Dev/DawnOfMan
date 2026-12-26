@@ -27,7 +27,12 @@
   --colour-selection: #fff3c4;
   --colour-selection-fill: #fff6d8;
   --colour-tile-choice: #ffd45e;
+  --colour-found-glow: #ffb52e;
+  --colour-found-edge: #fff0a8;
+  --colour-not-found: #14110f;
   --colour-tile-closed: #4a4038;
+  --colour-chosen-line: #6a4d1b;
+  --colour-gain: #b9e08a;
   --colour-step-now: #4a3716;
   --colour-paper: #f3e8cf;
   --colour-paper-card: #efe3c8;
@@ -148,6 +153,12 @@
   --layout-chat-width: min(320px, 21vw);
   --layout-clock-width: 360px;
   --layout-turn-width: 220px;
+}
+
+@media (width < 1600px) {
+  :root {
+    --layout-bottom-bar-height: 104px;
+  }
 }
 
 body {

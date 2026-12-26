@@ -1,6 +1,5 @@
 import * as v from "valibot";
 import { DOMESTICATIONS } from "./DOMESTICATIONS";
-import { FORAGING_LEARNING_ENTRIES } from "./FORAGING_LEARNING_ENTRIES";
 import { LAND_TYPES } from "./LAND_TYPES";
 import { LASTING_CHANGES } from "./LASTING_CHANGES";
 import { LOCKED_PARTS } from "./LOCKED_PARTS";
@@ -49,7 +48,6 @@ const LASTING_LEARNING_SCHEMA = v.variant("kind", [
 ]);
 
 export const LEARNINGS_SCHEMA = v.object({
-  foraging: v.array(v.object(FORAGING_LEARNING_ENTRIES)),
   bonuses: v.array(v.object({ text: v.string(), from: v.array(v.string()) })),
   lasting: v.array(LASTING_LEARNING_SCHEMA),
 });

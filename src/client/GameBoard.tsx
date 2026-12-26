@@ -19,10 +19,12 @@ import { GameSidePanel } from "./GameSidePanel";
 import { isStillPlaying } from "./isStillPlaying";
 import { OpenCloseVote } from "./OpenCloseVote";
 import { OpenGameWindow } from "./OpenGameWindow";
+import type { TileBonusChoice } from "./TileBonusChoice";
 import { TurnBar } from "./TurnBar";
 import { useGameChoices } from "./useGameChoices";
 import { useGameWindow } from "./useGameWindow";
 import { useShownTribe } from "./useShownTribe";
+import { useTileBonusChoice } from "./useTileBonusChoice";
 
 type Props = {
   readonly store: GameStore;
@@ -43,17 +45,27 @@ function shownHex(choices: GameChoices): GameChoices["selected"] {
   return choices.scouting === null && !choices.isChoosingForAction ? choices.selected : null;
 }
 
-function mapChoicesOf(choices: GameChoices): Omit<GameMapProps, "view" | "selectedHexPicture"> {
+type DrawnGame = Pick<GameMapProps, "view" | "selectedHexPicture"> & {
+  readonly choices: GameChoices;
+  readonly found: TileBonusChoice["foundTiles"];
+};
+
+function mapPropsOf({ choices, found, ...drawn }: DrawnGame): GameMapProps {
   const { selected, tileChoosing, tilesInView, pointed, chooseHex } = choices;
-  return { selected, tileChoosing, tilesInView, pointed, onChooseHex: chooseHex };
+  const foundTiles = choices.scouting === null ? found : null;
+  const tiles = { selected, tileChoosing, tilesInView, pointed, foundTiles };
+  return { ...drawn, ...tiles, onChooseHex: chooseHex };
 }
 
 export function GameBoard(props: Props): ReactElement {
   const { store, view, state, room, players, steps, isChatOpen, chat } = props;
   const choices = useGameChoices(store, view, state.pending);
+  const tileBonusChoice = useTileBonusChoice(view.own.tileBonuses);
   const { shownSeat, showTribe } = useShownTribe(view);
   const { openWindow, toggleWindow, closeWindow } = useGameWindow(view, props.matchRecord !== null);
   const [hexPicture, setHexPicture] = useState<HTMLCanvasElement | null>(null);
+  const found = tileBonusChoice.foundTiles;
+  const drawn = { view, choices, found, selectedHexPicture: hexPicture };
   const messages = <GameMessages store={store} state={state} />;
   const vote = isStillPlaying(view) ? (
     <OpenCloseVote room={room} clockOffsetMs={state.clockOffsetMs} steps={steps} />
@@ -64,12 +76,7 @@ export function GameBoard(props: Props): ReactElement {
   const screenClass = `${styles["screen"] ?? ""} ${isChatOpen ? (styles["withChat"] ?? "") : ""}`;
   return (
     <section className={screenClass} aria-label="Game">
-      <GameMapPlace
-        parts={props.parts}
-        view={view}
-        selectedHexPicture={hexPicture}
-        {...mapChoicesOf(choices)}
-      />
+      <GameMapPlace parts={props.parts} {...mapPropsOf(drawn)} />
       <GameHud choices={choices}>
         <TurnBar {...shared} {...windows} />
         <GameLeftColumn
@@ -88,6 +95,7 @@ export function GameBoard(props: Props): ReactElement {
           messages={messages}
           vote={vote}
           tileList={choices.tileList}
+          tileBonusChoice={tileBonusChoice}
           {...acts}
           onOpenWindow={toggleWindow}
         />

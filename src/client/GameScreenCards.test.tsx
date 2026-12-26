@@ -239,8 +239,10 @@ describe("GameScreen discovery cards", () => {
       }),
     );
     const board = screen.getByRole("region", { name: "Your board" });
-    const tracks = within(board).getByLabelText("Tracks").textContent;
-    expect(tracks).toContain("Age1Mastered ages1Holding places1 of 4 used");
+    expect(within(board).getByLabelText("Points").textContent).toContain("Age1");
+    expect(within(board).getByLabelText("Supplies and gains").textContent).toContain(
+      "Holding places1 of 4 usedMastered ages1",
+    );
     expect(within(board).queryByRole("list", { name: "Cards held" })).toBeNull();
     openDiscoveries();
     const window = screen.getByRole("dialog", { name: "Discoveries" });

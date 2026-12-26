@@ -1,12 +1,11 @@
 import { useMemo, type ReactElement } from "react";
-import type { MeshBasicMaterialParameters } from "three";
 import type { HexKey } from "../../shared/HexKey";
 import { hexCentre } from "../hexCentre";
 import { readDesignToken } from "../readDesignToken";
 import type { TileToChoose } from "../TileToChoose";
 import { TILE_TOP } from "./TILE_TOP";
 import { TILE_GLOW_RENDER_ORDER } from "./TILE_GLOW_RENDER_ORDER";
-import { OVERLAY_BLENDING } from "./OVERLAY_BLENDING";
+import { overlayMaterial } from "./overlayMaterial";
 
 type Props = {
   readonly at: HexKey;
@@ -25,10 +24,6 @@ const PICKED_FILL_OPACITY = 0.34;
 const HEIGHT = TILE_TOP + 0.05;
 const POINT_UP = Math.PI / 2;
 
-function glowMaterial(colour: string, opacity: number): [MeshBasicMaterialParameters] {
-  return [{ ...OVERLAY_BLENDING, color: colour, opacity, depthTest: false, toneMapped: false }];
-}
-
 export function TileGlow({ at, tone, isSettled, isPicked }: Props): ReactElement {
   const [x, z] = hexCentre(at);
   const rim = isSettled ? RIM_INSIDE_SETTLEMENT_OUTLINE : RIM;
@@ -36,8 +31,8 @@ export function TileGlow({ at, tone, isSettled, isPicked }: Props): ReactElement
   const materials = useMemo(() => {
     const colour = readDesignToken(TONE_TOKENS[tone]);
     return {
-      ring: glowMaterial(colour, 1),
-      fill: glowMaterial(colour, isPicked ? PICKED_FILL_OPACITY : FILL_OPACITY),
+      ring: overlayMaterial(colour, 1),
+      fill: overlayMaterial(colour, isPicked ? PICKED_FILL_OPACITY : FILL_OPACITY),
     };
   }, [isPicked, tone]);
   return (

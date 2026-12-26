@@ -87,8 +87,7 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   strength_too_low: "A unit can attack only a unit whose Strength is lower than its own.",
   invalid_choice:
     "That is not one of the choices open: answer a choice of yours that waits first; scouting ends only when it has turned up every hex it can, and the unit moves only onto a hex it has just turned up; an escape takes one of the offered paths; recovering needs a hex with an exhaustion counter; a trade is with another tribe in the match, for resources your tribe's techs give in trade, each once; a discovery names 2 different techs, or the only one left, with one printed option for each Choose one tech; an ability, purchase or later choice is for a tech of your tribe whose ability, purchase or Gathering is in effect, with one of its printed gains when it offers a choice; a tap ability taps a unit of the kind its tech names; and Gathering copies one of the techs it offers.",
-  box_marked:
-    "That experience box is marked until the marks are cleared, and clearing them needs a marked box.",
+  box_marked: "That experience box is used until you use all again, and that needs a used box.",
   pool_full: "Your pool is full. Choose a resource your tribe holds to give up and make room.",
   card_not_available:
     "That card cannot be taken: a card is taken from the card row, and stolen only from another tribe while none of its techs is discovered.",

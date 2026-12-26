@@ -67,6 +67,19 @@ describe("GameScreen selected hex panel and bottom bar", () => {
     expect(screen.getByLabelText("Hex board").textContent).toContain("Foraging gives+5 Food");
   });
 
+  it("leaves out what a hex without foraging has nothing to show for", () => {
+    const view = sampleView(1);
+    openWithView({
+      ...view,
+      hexes: view.hexes.map((hex) =>
+        hex.kind === "face_up" && hex.at === "0,0" ? { ...hex, forage: "None", effect: {} } : hex,
+      ),
+      own: { ...view.own, hexes: [] },
+    });
+    selectUnitOnForest();
+    expect(screen.getByLabelText("Hex board").textContent).toBe("Food or extra typeMushrooms");
+  });
+
   it("selects the player's own settlement from the bottom bar and from the map", () => {
     const view = sampleView(1);
     openWithView({
@@ -97,7 +110,7 @@ describe("GameScreen selected hex panel and bottom bar", () => {
 
   it("shows the selected unit and End turn in the bottom bar", () => {
     openWithView(sampleView(1));
-    expect(bottomBar().textContent).toContain("SelectedNothing");
+    expect(bottomBar().textContent).not.toContain("Selected");
     selectUnitOnForest();
     expect(bottomBar().textContent).toContain("SelectedHuman in Forest");
     expect(within(bottomBar()).getByRole("button", { name: "End turn" })).toBeDefined();

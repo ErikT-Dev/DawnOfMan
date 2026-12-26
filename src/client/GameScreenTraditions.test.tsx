@@ -10,6 +10,7 @@ import { openDiscoveries } from "./testing/openDiscoveries";
 import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
 import { tribeCardText } from "./testing/tribeCardText";
+import { withEveryBoardAction } from "./testing/withEveryBoardAction";
 import { withTileChoices } from "./testing/withTileChoices";
 
 function openWithView(view: PlayerView): FakeGameRooms {
@@ -146,13 +147,13 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
     expect(tribes[0]).toContain("VP 7, Age 0 · 2 units · 0 settlements · 3 end points");
     expect(tribes[1]).toContain("VP 4, Age 0 · 0 units · 0 settlements · 1 end point");
     const tracks = within(screen.getByRole("region", { name: "Your board" })).getByLabelText(
-      "Tracks",
+      "Points",
     );
     expect(tracks.textContent).toContain("End points3");
   });
 
   it("names the winner at the end of the match and removes the game controls", () => {
-    openWithView({ ...viewWith({}), winners: [2] });
+    openWithView({ ...withEveryBoardAction(viewWith({})), winners: [2] });
     const notice = screen.getByRole("region", { name: "The match is over" });
     expect(notice.textContent).toContain("The winner is Bob.");
     expect(screen.queryByRole("button", { name: "End turn" })).toBeNull();
@@ -162,7 +163,7 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
     for (const take of screen.getAllByRole("button", { name: /^Take /u })) {
       expect(take.matches(":disabled")).toBe(true);
     }
-    expect(screen.queryByRole("button", { name: "Turn 1 Influence into craft" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "1 Influence: +1 craft" })).toBeNull();
     const window = openTraditions();
     expect(Object.values(buttonStates(window, "Traditions"))).not.toContain("offered");
   });

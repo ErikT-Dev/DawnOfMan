@@ -1,0 +1,106 @@
+import { expect, type Locator, type Page } from "@playwright/test";
+import { viewFor } from "../src/rules/viewFor";
+import type { PlayerView } from "../src/shared/PlayerView";
+import { checkScreen } from "./checkScreen";
+import { clickTargetsUnder24Pixels } from "./clickTargetsUnder24Pixels";
+import { differingPixels } from "./differingPixels";
+import { islandWithBonuses } from "./islandWithBonuses";
+import { ownBoard } from "./ownBoard";
+import { showMadeUpView } from "./showMadeUpView";
+import { startMatchOfTwo } from "./startMatchOfTwo";
+import { steadyMapPicture } from "./steadyMapPicture";
+import { test } from "./test";
+
+const PIXELS_OF_LIT_TILES = 5_000;
+const PIXELS_OF_THE_LINE_ITSELF = 1_000;
+const PARTS_IN_ORDER = [
+  "Points",
+  "Food and Health",
+  "Resources",
+  "Tracks",
+  "Units",
+  "Settlements",
+  "Your tile bonuses",
+  "Board actions",
+  "Spend experience",
+  "Supplies and gains",
+  "Learnings",
+] as const;
+
+async function topsOf(parts: ReadonlyArray<Locator>): Promise<ReadonlyArray<number>> {
+  return Promise.all(parts.map(async (part) => (await part.boundingBox())?.y ?? Number.NaN));
+}
+
+function partOf(page: Page, name: string): Locator {
+  const board = ownBoard(page);
+  return board
+    .getByRole("region", { name, exact: true })
+    .or(board.getByLabel(name, { exact: true }))
+    .first();
+}
+
+async function expectBarRowsWhole(page: Page): Promise<void> {
+  const bar = page.getByRole("region", { name: "Selected unit and turn" });
+  const box = await bar.boundingBox();
+  const tops: number[] = [];
+  for (const listName of ["Your units", "Your settlements"]) {
+    const list = bar.getByRole("list", { name: listName });
+    const listBox = await list.boundingBox();
+    if (box === null || listBox === null) {
+      throw new Error(`the bottom bar shows no ${listName}`);
+    }
+    expect(listBox.y).toBeGreaterThanOrEqual(box.y);
+    expect(listBox.y + listBox.height).toBeLessThanOrEqual(box.y + box.height);
+    for (const button of await list.getByRole("button").all()) {
+      await expect(button).toBeInViewport({ ratio: 1 });
+    }
+    tops.push(listBox.y);
+  }
+  expect(tops[1]).toBeGreaterThan(tops[0] ?? Number.NaN);
+}
+
+test("the stats panel puts the most important first, lights up a bonus's tiles, and the bottom bar fits", async ({
+  page,
+  browser,
+  baseURL,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  await startMatchOfTwo(browser, page, baseURL);
+  const state = islandWithBonuses();
+  const view: PlayerView = viewFor(state, state.turn, 0);
+  await showMadeUpView(page, view);
+
+  await test.step("the parts stand in the order of UI2.6, with nothing empty", async () => {
+    const parts = PARTS_IN_ORDER.map((name) => partOf(page, name));
+    const tops = await topsOf(parts);
+    expect(tops).toEqual([...tops].sort((one, other) => one - other));
+    await expect(ownBoard(page)).not.toContainText(/None|Nothing|Not chosen/u);
+    expect(await clickTargetsUnder24Pixels(page)).toEqual([]);
+  });
+  await test.step("both rows of the bottom bar are whole, with and without a selection", async () => {
+    await expectBarRowsWhole(page);
+    await page
+      .getByRole("list", { name: "Your units", exact: true })
+      .getByRole("button")
+      .last()
+      .click();
+    await expectBarRowsWhole(page);
+    await checkScreen(page, testInfo, "stats-panel-top");
+  });
+  await test.step("a line of the tile bonuses lights up its tiles until it is clicked again", async () => {
+    const line = partOf(page, "Your tile bonuses").getByRole("button").first();
+    await line.scrollIntoViewIfNeeded();
+    const dark = await steadyMapPicture(page);
+    await line.click();
+    expect(await differingPixels(page, dark, await steadyMapPicture(page))).toBeGreaterThan(
+      PIXELS_OF_LIT_TILES,
+    );
+    await line.click();
+    expect(await differingPixels(page, dark, await steadyMapPicture(page))).toBeLessThan(
+      PIXELS_OF_THE_LINE_ITSELF,
+    );
+    await line.click();
+    await partOf(page, "Spend experience").scrollIntoViewIfNeeded();
+    await checkScreen(page, testInfo, "tile-bonus-lit");
+  });
+});

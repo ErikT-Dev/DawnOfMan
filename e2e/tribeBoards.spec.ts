@@ -4,6 +4,7 @@ import { checkScreen } from "./checkScreen";
 import { endTurnsUntilHealthIs0 } from "./endTurnsUntilHealthIs0";
 import { inTurnOrder } from "./inTurnOrder";
 import { loseFirstUnit } from "./loseFirstUnit";
+import { ownBoard } from "./ownBoard";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
 import { startMatch } from "./startMatch";
@@ -24,17 +25,18 @@ test("players act on their boards, see each other's, and lose a unit at Health 0
   await startMatch(ann, bob);
   const [first, second] = await inTurnOrder(ann, bob);
 
-  await test.step("the first player turns Influence into craft and is refused a box", async () => {
+  await test.step("the first player turns Influence into craft, and the second is refused", async () => {
     await first.page
       .getByRole("region", { name: "Your board" })
-      .getByRole("button", { name: "Turn 1 Influence into craft" })
+      .getByRole("button", { name: "1 Influence: +1 craft" })
       .click();
     await expect(tracksOf(first.page, "Your board")).toContainText("Influence0 of 1");
     await expect(tracksOf(first.page, "Your board")).toContainText("Craft1");
-    await first.page.getByRole("button", { name: "Spend 1 experience" }).click();
-    await expect(first.page.getByRole("alert")).toHaveText(REASON_TEXTS.cannot_pay);
-    await checkScreen(first.page, testInfo, "own-board");
-    await first.page.getByRole("button", { name: "Dismiss" }).click();
+    await expect(first.page.getByRole("button", { name: "1 Influence: +1 craft" })).toHaveCount(0);
+    await second.page.getByRole("button", { name: "1 Influence: +1 craft" }).click();
+    await expect(second.page.getByRole("alert")).toHaveText(REASON_TEXTS.not_your_turn);
+    await checkScreen(second.page, testInfo, "own-board");
+    await second.page.getByRole("button", { name: "Dismiss" }).click();
   });
 
   await test.step("the second player opens the first player's board", async () => {
@@ -49,7 +51,7 @@ test("players act on their boards, see each other's, and lose a unit at Health 0
 
   await test.step("the tribes starve until the first player's Health reaches 0", async () => {
     await endTurnsUntilHealthIs0(first, second);
-    await expect(tracksOf(first.page, "Your board")).toContainText("Health6 of 8");
+    await expect(ownBoard(first.page).getByLabel("Food and Health")).toContainText("Health6 of 8");
     await expect(
       second.page.getByText(`${first.username}'s Health reached 0`, { exact: false }),
     ).toBeVisible();

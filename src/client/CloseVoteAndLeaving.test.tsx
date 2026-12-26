@@ -13,6 +13,7 @@ import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { ANN_TOKEN, FakeSite } from "./testing/FakeSite";
 import { pressButton } from "./testing/pressButton";
 import { siteViewOf } from "./testing/siteViewOf";
+import { withEveryBoardAction } from "./testing/withEveryBoardAction";
 
 type OpenMatch = { readonly site: FakeSite; readonly rooms: FakeGameRooms };
 
@@ -156,11 +157,11 @@ describe("leaving the match", () => {
   });
 
   it("shows a player who left the chat and a way back to the lobby, and no actions", async () => {
-    const match = await openMatch(matchOf([1]));
+    const match = await openMatch(withEveryBoardAction(matchOf([1])));
     const left = screen.getByRole("region", { name: "You left the match" });
     expect(screen.getByRole("button", { name: "Close chat" })).toBeDefined();
     expect(screen.queryByRole("button", { name: "End turn" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Spend 1 experience" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "1 experience: +1 Morale" })).toBeNull();
     showVote(match, { ...BOBS_VOTE, mustAnswer: false });
     expect(screen.queryByRole("region", { name: "Close the match?" })).toBeNull();
     pressButton("Menu");
