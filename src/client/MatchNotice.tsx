@@ -9,7 +9,7 @@ type Props = {
 
 export function MatchNotice({ text, onDismiss }: Props): ReactElement {
   return (
-    <div className={`${styles["notice"] ?? ""} ${styles["matchNotice"] ?? ""}`}>
+    <div className={styles["matchNotice"]}>
       <p className={styles["matchNoticeText"]} role="alert">
         {text}
       </p>

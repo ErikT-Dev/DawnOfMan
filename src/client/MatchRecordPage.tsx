@@ -28,7 +28,7 @@ export function MatchRecordPage({ state, read, recordId, onOpenAgain }: Props): 
         </a>
       )}
       {record?.recordId === recordId ? (
-        <MatchRecord record={record} />
+        <MatchRecord record={record} surface="hide" />
       ) : (
         <HistoryProblem problem={problem} onOpenAgain={onOpenAgain} />
       )}

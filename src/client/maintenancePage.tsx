@@ -3,9 +3,11 @@ import { createRoot } from "react-dom/client";
 import type { MaintenanceFetch } from "../hosts/MaintenanceFetch";
 import { requestMaintenance } from "../hosts/requestMaintenance";
 import { requestMaintenancePass } from "../hosts/requestMaintenancePass";
+import { HomeScenery } from "./HomeScenery";
 import { LargeScreenPage } from "./LargeScreenPage";
 import { MaintenancePanel } from "./MaintenancePanel";
 import type { MaintenanceRequests } from "./MaintenanceRequests";
+import { showHomePicture } from "./showHomePicture";
 import "./loadSiteStyles";
 
 async function fetchSite(...[url, init]: Parameters<MaintenanceFetch>): Promise<Response> {
@@ -25,10 +27,12 @@ function mountMaintenancePage(): void {
   createRoot(rootElement).render(
     <StrictMode>
       <LargeScreenPage>
+        <HomeScenery />
         <MaintenancePanel requests={REQUESTS} />
       </LargeScreenPage>
     </StrictMode>,
   );
 }
 
+showHomePicture();
 mountMaintenancePage();

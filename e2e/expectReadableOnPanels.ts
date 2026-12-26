@@ -1,10 +1,11 @@
 import { expect, type Page } from "@playwright/test";
 import { contrastBetween } from "../src/shared/contrastBetween";
 import type { Colour } from "./Colour";
-import { slatePatches } from "./slatePatches";
-import { textsOnSlate } from "./textsOnSlate";
+import { panelPatches } from "./panelPatches";
+import { textsOnPanel } from "./textsOnPanel";
 
 const LEAST_CONTRAST = 4.5;
+const PANEL_PICTURES = ["/rock-panels/slate.webp", "/hide-panels/hide.webp"];
 
 function laidOver(under: Colour, over: Colour): Colour {
   const [red, green, blue, alpha] = over;
@@ -22,19 +23,26 @@ function hexOf([red, green, blue]: Colour): string {
   return `#${channels.map((channel) => channel.padStart(2, "0")).join("")}`;
 }
 
-export async function expectReadableOnSlate(page: Page): Promise<void> {
-  const texts = await textsOnSlate(page);
+async function hardToReadOn(page: Page, picture: string): Promise<ReadonlyArray<string>> {
+  const texts = await textsOnPanel(page, picture);
   if (texts.length === 0) {
-    return;
+    return [];
   }
-  const patches = await slatePatches(page);
-  const hardToRead = texts.flatMap(({ text, colour, layersOnSlate }) => {
+  const patches = await panelPatches(page, picture);
+  return texts.flatMap(({ text, colour, layersOnPanel }) => {
     const contrasts = patches.map((patch) => {
-      const ground = layersOnSlate.reduce(laidOver, patch);
+      const ground = layersOnPanel.reduce(laidOver, patch);
       return contrastBetween(hexOf(laidOver(ground, colour)), hexOf(ground));
     });
     const worst = Math.min(...contrasts);
     return worst < LEAST_CONTRAST ? [`${text}: ${worst.toFixed(2)}`] : [];
   });
+}
+
+export async function expectReadableOnPanels(page: Page): Promise<void> {
+  const hardToRead: string[] = [];
+  for (const picture of PANEL_PICTURES) {
+    hardToRead.push(...(await hardToReadOn(page, picture)));
+  }
   expect([...new Set(hardToRead)]).toEqual([]);
 }

@@ -4,6 +4,7 @@ import type { GameScreenParts } from "./GameScreenParts";
 import { hasMatch } from "./hasMatch";
 import { GameIcon } from "./icons/GameIcon";
 import { historyPageOf } from "./historyPageOf";
+import { HomeScenery } from "./HomeScenery";
 import { isHistoryPage } from "./isHistoryPage";
 import { MaintenanceMessage } from "./MaintenanceMessage";
 import { OpenSitePage } from "./OpenSitePage";
@@ -30,10 +31,8 @@ type Props = {
 function siteClass(state: SiteStoreState, page: SitePage | null): string {
   const { view, roomPause, isUnderMaintenance } = state;
   const isLobbyShown = page === null && roomPause === null && (view?.room ?? null) === null;
-  const background = new URLSearchParams(window.location.search).get("background") ?? "1";
-  const art = isLobbyShown ? `${styles["art"] ?? ""} ${styles[`art${background}`] ?? ""}` : "";
   return isLobbyShown || isUnderMaintenance
-    ? `${styles["site"] ?? ""} ${styles["fullHeight"] ?? ""} ${art}`
+    ? `${styles["site"] ?? ""} ${styles["fullHeight"] ?? ""}`
     : (styles["site"] ?? "");
 }
 
@@ -76,6 +75,7 @@ export function SiteScreens({ store, gameParts, humanCheck, onReload }: Props): 
   const isScreenShown = page === null || isInMatch;
   return (
     <div className={isInMatch ? styles["match"] : siteClass(state, page)}>
+      {isInMatch ? null : <HomeScenery />}
       <h1 className={styles["heading"]}>
         <GameIcon name="Settlement" label={null} tone="current" />
         Dawn of Man

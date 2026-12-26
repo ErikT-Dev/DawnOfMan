@@ -7,9 +7,15 @@
   background: var(--colour-overlay);
 }
 
-.dialog {
+.slate {
   composes: slab from "./Slate.module.css";
+}
 
+.hide {
+  composes: hide from "./Hide.module.css";
+}
+
+.dialog {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;

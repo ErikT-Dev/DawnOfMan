@@ -5,6 +5,7 @@ import { ChatMessages } from "./ChatMessages";
 import { ChatPlayers } from "./ChatPlayers";
 import type { ChatStore } from "./ChatStore";
 import { ownChatIdIn } from "./ownChatIdIn";
+import type { PanelSurface } from "./PanelSurface";
 import styles from "./RoomChat.module.css";
 import site from "./site.module.css";
 import { useChatState } from "./useChatState";
@@ -12,7 +13,7 @@ import { useChatState } from "./useChatState";
 type Props = {
   readonly chat: ChatStore;
   readonly players: ReadonlyArray<RoomPlayerView>;
-  readonly surface: "slate" | "plain";
+  readonly surface: PanelSurface;
   readonly closeButton: ReactNode;
 };
 

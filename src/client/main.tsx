@@ -11,6 +11,7 @@ import { createTurnstileWidgetOpener } from "./createTurnstileWidgetOpener";
 import { HumanCheck } from "./HumanCheck";
 import { HumanCheckDesk } from "./HumanCheckDesk";
 import { SiteStore } from "./SiteStore";
+import { showHomePicture } from "./showHomePicture";
 import "./loadSiteStyles";
 
 const LazyGameMap = lazy(async () => {
@@ -52,4 +53,5 @@ function mountApp(): void {
   );
 }
 
+showHomePicture();
 mountApp();

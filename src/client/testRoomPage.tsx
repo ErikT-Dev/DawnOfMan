@@ -3,9 +3,11 @@ import { createRoot } from "react-dom/client";
 import { readBrowserSiteStatus } from "../hosts/readBrowserSiteStatus";
 import { requestTestRoom } from "../hosts/requestTestRoom";
 import { browserSessionTokenStore } from "./browserSessionTokenStore";
+import { HomeScenery } from "./HomeScenery";
 import { LargeScreenPage } from "./LargeScreenPage";
 import { PageOutsideMaintenance } from "./PageOutsideMaintenance";
 import { TestRoomPanel } from "./TestRoomPanel";
+import { showHomePicture } from "./showHomePicture";
 import "./loadSiteStyles";
 
 function mountTestRoomPage(): void {
@@ -17,6 +19,7 @@ function mountTestRoomPage(): void {
   createRoot(rootElement).render(
     <StrictMode>
       <LargeScreenPage>
+        <HomeScenery />
         <PageOutsideMaintenance readStatus={readBrowserSiteStatus}>
           <TestRoomPanel
             isLoggedIn={tokens.read() !== null}
@@ -36,4 +39,5 @@ function mountTestRoomPage(): void {
   );
 }
 
+showHomePicture();
 mountTestRoomPage();

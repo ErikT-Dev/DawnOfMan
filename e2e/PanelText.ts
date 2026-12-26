@@ -1,7 +1,7 @@
 import type { Colour } from "./Colour";
 
-export type SlateText = {
+export type PanelText = {
   readonly text: string;
   readonly colour: Colour;
-  readonly layersOnSlate: ReadonlyArray<Colour>;
+  readonly layersOnPanel: ReadonlyArray<Colour>;
 };

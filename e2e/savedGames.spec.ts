@@ -1,9 +1,10 @@
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { acceptMatch } from "./acceptMatch";
 import { callCloseVote } from "./callCloseVote";
 import { checkAccountScreen } from "./checkAccountScreen";
 import { chooseUsername } from "./chooseUsername";
 import { createRoom } from "./createRoom";
+import { joinARoomThatIsNotThere } from "./joinARoomThatIsNotThere";
 import { joinRoom } from "./joinRoom";
 import { MADE_UP_SAVED_GAMES } from "./MADE_UP_SAVED_GAMES";
 import { playerOn } from "./playerOn";
@@ -12,13 +13,6 @@ import { showSavedGames } from "./showSavedGames";
 import { test } from "./test";
 
 const TEST_TIME_MS = 90_000;
-
-async function joinARoomThatIsNotThere(page: Page): Promise<void> {
-  await page.getByRole("textbox", { name: "Room code" }).fill("ZZZZZZ");
-  await page.getByRole("button", { name: "Join room" }).click();
-  await expect(page.getByRole("alert")).toHaveText("No room has that code.");
-  await expect(page.getByRole("alert")).toBeInViewport({ ratio: 1 });
-}
 
 test("three saved games with the longest names fit the lobby and are left by keyboard", async ({
   page,

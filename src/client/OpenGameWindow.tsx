@@ -67,6 +67,7 @@ export function OpenGameWindow(props: Props): ReactElement | null {
     case "leave_match":
       return (
         <LeaveMatchQuestion
+          surface="slate"
           isSending={steps.isSending}
           onLeave={() => {
             onClose();

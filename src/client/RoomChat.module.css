@@ -12,12 +12,10 @@
   padding: 7px;
 }
 
-.plain {
-  padding: 14px;
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
-  background: var(--colour-panel);
-  box-shadow: var(--shadow-panel);
+.hide {
+  composes: hide from "./Hide.module.css";
+
+  padding: 24px;
 }
 
 .players {

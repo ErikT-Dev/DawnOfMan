@@ -1,0 +1,6 @@
+.scenery {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--colour-ground) var(--home-picture, none) center / cover no-repeat;
+}

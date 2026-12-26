@@ -68,15 +68,6 @@ const pictures = await page.evaluate(() => {
   };
   const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * clamp(t, 0, 1));
   paint(
-    "leather",
-    N,
-    N,
-    (u, v) =>
-      5 * fbm(u, v, 60, 60, 2, 3) + 16 * fbm(u, v, 3, 3, 4, 8) - 3 * crack(u, v, 5, 4, 17, 0.05),
-    (u, v) => mix([62, 36, 22], [40, 23, 15], 0.5 + 1.1 * fbm(u, v, 2, 3, 4, 40)),
-    0.3,
-  );
-  paint(
     "hide",
     N,
     N,
@@ -84,34 +75,6 @@ const pictures = await page.evaluate(() => {
       2.2 * fbm(u, v, 70, 70, 2, 3) + 18 * fbm(u, v, 3, 2, 4, 8) - 2 * crack(u, v, 4, 3, 17, 0.03),
     (u, v) => mix([222, 196, 152], [208, 177, 130], 0.45 + 1.2 * fbm(u, v, 2, 2, 5, 40)),
     0.16,
-  );
-  const PLANKS = 5;
-  const plank = (v) => {
-    const p = v * PLANKS,
-      k = Math.floor(p);
-    return [k, p - k];
-  };
-  const wave = (u, v) => 0.012 * fbm(u, v, 4, 4, 2, 90);
-  paint(
-    "wood",
-    N,
-    N,
-    (u, v) => {
-      const [k, t] = plank((v + wave(u, v) + 1) % 1);
-      const e = Math.min(t, 1 - t);
-      return 14 * Math.min(1, e / 0.07) + 11 * fbm(u, v, 2, 46, 4, 11 + k);
-    },
-    (u, v) => {
-      const [k, t] = plank((v + wave(u, v) + 1) % 1);
-      const e = Math.min(t, 1 - t);
-      const base = mix([70, 45, 27], [50, 31, 19], hash(k, 3, 7));
-      return mix(
-        [18, 11, 7],
-        mix(base, [38, 23, 14], 0.45 + 1.3 * fbm(u, v, 1, 38, 4, 60 + k)),
-        0.15 + e / 0.05,
-      );
-    },
-    0.34,
   );
   const F = 480,
     S = 60;
@@ -196,72 +159,9 @@ const pictures = await page.evaluate(() => {
     g.shadowBlur = 0;
     g.globalCompositeOperation = "source-over";
   };
-  edge("leather-edge", (g) => {
-    skin(g, "#1c0f08", "#6b4226", "rgba(205,150,96,.45)");
-    lacing(g, 32, 24, 45, "#d9b77c", "#160b06");
-  });
   edge("hide-edge", (g) => {
     skin(g, "#5b3a1e", "#a87c4c", "rgba(255,236,196,.6)");
     lacing(g, 32, 24, 45, "#6b3d1f", "#3a2110");
-  });
-  edge("wood-edge", (g) => {
-    const log = (x0, y0, w, h, flat, seed) => {
-      const im = g.getImageData(x0, y0, w, h);
-      for (let y = 0; y < h; y++)
-        for (let x = 0; x < w; x++) {
-          const along = flat ? x / w : y / h,
-            a0 = flat ? y / h : x / w,
-            wob = 0.05 * fbm(along, 0.2, 8, 3, 3, seed),
-            t = (a0 + wob - 0.5) * 2;
-          if (Math.abs(t) > 0.92) continue;
-          const round = Math.sqrt(1 - t * t),
-            bark =
-              fbm(along, a0, 10, 7, 4, seed + 3) -
-              1.6 * crack(along, a0, 7, 3, seed + 8, 0.06) * 0.22,
-            l = 0.28 + 0.75 * round - 0.28 * t + 0.6 * bark,
-            i = (y * w + x) * 4;
-          [106, 72, 44].forEach((v, k) => {
-            im.data[i + k] = v * l;
-          });
-          im.data[i + 3] = 255 * clamp((0.92 - Math.abs(t)) / 0.06, 0, 1);
-        }
-      g.putImageData(im, x0, y0);
-    };
-    log(0, 7, F, 42, true, 5);
-    log(0, F - 49, F, 42, true, 15);
-    const v = canvasOf(F, F),
-      keep = g;
-    void v;
-    void keep;
-    const side = canvasOf(F, F),
-      sg = side.getContext("2d");
-    const old = g;
-    g = sg;
-    log(7, 0, 42, F, false, 25);
-    log(F - 49, 0, 42, F, false, 35);
-    g = old;
-    g.drawImage(side, 0, 0);
-    for (const cx of [28, F - 28])
-      for (const cy of [28, F - 28])
-        for (let k = -3; k <= 3; k++)
-          for (const a of [0.785, -0.785]) {
-            g.save();
-            g.translate(cx, cy);
-            g.rotate(a);
-            g.strokeStyle = "rgba(0,0,0,.6)";
-            g.lineWidth = 6;
-            g.beginPath();
-            g.moveTo(-25, k * 5.5 + 1.5);
-            g.lineTo(25, k * 5.5 + 1.5);
-            g.stroke();
-            g.strokeStyle = k % 2 === 0 ? "#cfae74" : "#b8955c";
-            g.lineWidth = 4.2;
-            g.beginPath();
-            g.moveTo(-25, k * 5.5);
-            g.lineTo(25, k * 5.5);
-            g.stroke();
-            g.restore();
-          }
   });
   return out;
 });

@@ -71,7 +71,7 @@ export function SiteScreen(props: Props): ReactElement {
               <RoomChat
                 chat={gameStore.chat}
                 players={room.players}
-                surface="plain"
+                surface="hide"
                 closeButton={null}
               />
             )

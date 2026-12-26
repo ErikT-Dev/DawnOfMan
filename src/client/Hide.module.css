@@ -1,0 +1,24 @@
+.hide {
+  --colour-text: var(--colour-hide-text);
+  --colour-text-muted: var(--colour-hide-text-muted);
+  --colour-heading: var(--colour-hide-heading);
+  --colour-icon: var(--colour-hide-icon);
+  --colour-link: var(--colour-hide-link);
+  --colour-link-hover: var(--colour-hide-link-hover);
+  --colour-border: var(--colour-hide-border);
+  --colour-divider: var(--colour-hide-divider);
+  --colour-surface: var(--colour-hide-box);
+  --colour-surface-sunken: var(--colour-hide-box-deep);
+  --colour-button: var(--colour-hide-button);
+  --colour-button-hover: var(--colour-hide-button-hover);
+  --colour-button-border: var(--colour-hide-button-border);
+  --colour-improved: var(--colour-hide-improved);
+  --colour-away: var(--colour-hide-away);
+
+  border: 1px solid transparent;
+  border-image: var(--hide-edge);
+  border-radius: var(--radius-window);
+  background: var(--hide);
+  box-shadow: var(--shadow-panel);
+  color: var(--colour-hide-text);
+}
