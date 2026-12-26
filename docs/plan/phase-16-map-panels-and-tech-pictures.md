@@ -204,6 +204,8 @@ Settled while planning (Q151). **Hard to undo** first.
 - Q151.8 (spec UI2.2): attacking and recovering a tile are chosen on the map too, as the note asks for "every choice of a tile".
   An escaping unit's player clicks the tile where it ends up; where several ways lead there the game takes the first free one.
   Option: click every tile of the way. Shows up on the game screen.
+- Q151.20 (spec UI2.2): the last step of a scouting needs a click on the tile and one on its button, as your point 6 says ("only uncovering
+  is a single click"); on the test page one click moves the unit. Option: one click. Shows up in every scouting.
 - Q151.9 (spec M3.1): a bonus such as "connected to Waterbody" counts only discovered tiles. Today an undiscovered neighbour counts, and the green
   number on a tile gives away what lies next to it. Option: count it when foraging but hide the number. Shows up on tiles at the edge of the fog.
 - Q151.10 (spec UI2.2): the starting view has the same zoom in every match, centred on the player's own two tiles. Point 4 asks for one view

@@ -6005,6 +6005,8 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   18. **Phase 15 is smaller.** Its first item (the card pictures, with three samples) moves here, and it depends on 16 too. Easy to undo.
   19. **The test pages** moved from `tmp-map-styles/` to `design/sketches/tmp-map-styles/`, which git and the checks ignore. They are
       never committed and are deleted in the last item.
+  20. **The last step of a scouting.** The test page moves the unit at the first click; the note says that only uncovering is a single
+      click. The note is followed: "Move here" and "Stay here" are taken with a button on the tile. Option: one click. Easy to undo.
 - **Where:** `harness/spec/screens.md`, `harness/spec/rooms.md` (RM8.8), `harness/HARNESS.md`, `harness/scenario-format.yaml`,
   `harness/scenarios/scouting-steps.yaml`, `undiscovered.yaml`, `board-help.yaml`, `scouting.yaml`, `harness/invariants.yaml`,
   `harness/budgets.yaml`, `harness/required.yaml`, `docs/plan/phase-16-map-panels-and-tech-pictures.md`, `phase-15-readiness.md`,
