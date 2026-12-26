@@ -7,7 +7,6 @@ import type { TileBonus } from "./TileBonus";
 import type { TileChoices } from "./TileChoices";
 
 export type OwnView = {
-  readonly domesticationRange: number;
   readonly hexes: ReadonlyArray<OwnHexView>;
   readonly learnings: Learnings;
   readonly stealPrices: ReadonlyArray<StealPrice>;

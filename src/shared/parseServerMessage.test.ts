@@ -43,7 +43,6 @@ const VIEW = {
   ...sampleCardsView(),
   waitingChoice: { kind: "make_room", by: 2, resource: "Idea" },
   own: {
-    domesticationRange: 1,
     hexes: [
       { at: "0,0", effect: { Food: 4 }, hasFoodTypeTech: true },
       { at: "1,0", effect: { Food: 3, Health: -1 }, hasFoodTypeTech: false },
@@ -146,11 +145,11 @@ describe("parseServerMessage", () => {
     );
   });
 
-  it("rejects a view without the viewer's own part or with a negative domestication range as malformed", () => {
+  it("rejects a view without the viewer's own part or with a negative number of hexes per scouting as malformed", () => {
     const { own, ...withoutOwn } = VIEW;
-    const negativeRange = { ...VIEW, own: { ...own, domesticationRange: -1 } };
+    const negativeCount = { ...VIEW, own: { ...own, hexesPerScouting: -1 } };
     expect(
-      [withoutOwn, negativeRange].map((view) =>
+      [withoutOwn, negativeCount].map((view) =>
         parse({ type: "view", protocolVersion: PROTOCOL_VERSION, serverTime: 0, view }),
       ),
     ).toEqual([

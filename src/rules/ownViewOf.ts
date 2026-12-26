@@ -1,7 +1,6 @@
 import type { HexView } from "../shared/HexView";
 import { NO_OWN_VIEW } from "../shared/NO_OWN_VIEW";
 import type { OwnView } from "../shared/OwnView";
-import { domesticationBonusOf } from "./domesticationBonusOf";
 import type { GameState } from "./GameState";
 import { hasFoodTypeTech } from "./hasFoodTypeTech";
 import { learningsOf } from "./learningsOf";
@@ -31,7 +30,6 @@ export function ownViewOf(
     return kind === "face_up" && hex !== undefined ? [hex] : [];
   });
   return {
-    domesticationRange: domesticationBonusOf(viewer).range,
     hexes: discoveredHexes.map((hex) => ({
       at: hex.at,
       effect: ownForageEffectOf(viewer, hex, state.hexes, effects),

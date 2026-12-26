@@ -11,7 +11,6 @@ import { TILE_CHOICES_SCHEMA } from "./TILE_CHOICES_SCHEMA";
 const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
 
 export const OWN_VIEW_SCHEMA = v.object({
-  domesticationRange: COUNT_SCHEMA,
   hexes: v.array(
     v.object({
       at: HEX_KEY_SCHEMA,

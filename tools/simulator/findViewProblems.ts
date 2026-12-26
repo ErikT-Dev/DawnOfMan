@@ -1,7 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { clockViewOf } from "../../src/rules/clockViewOf.ts";
 import { comparePlaces } from "../../src/rules/comparePlaces.ts";
-import { domesticationBonusOf } from "../../src/rules/domesticationBonusOf.ts";
 import { eventSpotsOf } from "../../src/rules/eventSpotsOf.ts";
 import { gatheringOptionsOf } from "../../src/rules/gatheringOptionsOf.ts";
 import { hasFoodTypeTech } from "../../src/rules/hasFoodTypeTech.ts";
@@ -54,7 +53,6 @@ function ownInformation(room: RoomMatch, parts: SeatlessParts, viewer: Tribe | u
   const effects = named.map(({ effect }) => effect);
   const discoveredHexes = parts.hexesInPlaceOrder.filter(({ isFaceUp }) => isFaceUp);
   return {
-    domesticationRange: domesticationBonusOf(viewer).range,
     hexes: discoveredHexes.map((mapHex) => ({
       at: mapHex.at,
       effect: ownForageEffectOf(viewer, mapHex, room.state.hexes, effects),

@@ -175,7 +175,6 @@ describe("viewFor", () => {
       },
     });
     expect(viewFor(state, 1, 0).own).toEqual({
-      domesticationRange: 0,
       hexes: [
         { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
         { at: "3,0", effect: { Food: 4 }, hasFoodTypeTech: true },
@@ -215,7 +214,6 @@ describe("viewFor", () => {
       ...NOT_SCOUTING,
     });
     expect(viewFor(state, 2, 0).own).toEqual({
-      domesticationRange: 1,
       hexes: [
         { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
         { at: "3,0", effect: { Food: 3 }, hasFoodTypeTech: false },
