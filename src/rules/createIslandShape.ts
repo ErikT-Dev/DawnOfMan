@@ -1,4 +1,5 @@
 import type { HexKey } from "../shared/HexKey";
+import { FARTHEST_ISLAND_REACH } from "../shared/FARTHEST_ISLAND_REACH";
 import { HEXES } from "./HEXES";
 import { hexDistance } from "./hexDistance";
 import { hexNeighbours } from "./hexNeighbours";
@@ -19,7 +20,6 @@ type ShapePlace = {
   readonly turns: ReadonlyArray<readonly [number, number]>;
 };
 
-const FARTHEST_REACH = 7;
 const FEWEST_COAST_DISTANCES = 3;
 const HEX_WIDTH = Math.sqrt(3);
 const HEX_ROW_HEIGHT = 1.5;
@@ -45,7 +45,7 @@ function turnedBy(wave: number, cosine: number, sine: number): readonly [number,
 }
 
 function shapePlaces(): ReadonlyArray<ShapePlace> {
-  const places = positionsWithin(FARTHEST_REACH + 1);
+  const places = positionsWithin(FARTHEST_ISLAND_REACH + 1);
   return places.map((at) => {
     const [q = 0, r = 0] = at.split(",").map(Number);
     const x = HEX_WIDTH * (q + r / 2);
@@ -54,7 +54,7 @@ function shapePlaces(): ReadonlyArray<ShapePlace> {
     const fromCentre = hexDistance(ISLAND_CENTRE, at);
     return {
       at,
-      isReachable: fromCentre <= FARTHEST_REACH,
+      isReachable: fromCentre <= FARTHEST_ISLAND_REACH,
       neighbours: hexNeighbours(at).flatMap((next) => {
         const index = places.indexOf(next);
         return index < 0 ? [] : [index];

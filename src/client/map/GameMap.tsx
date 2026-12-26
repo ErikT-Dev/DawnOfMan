@@ -5,6 +5,8 @@ import type { GameMapProps } from "../GameMapProps";
 import styles from "../GameScreen.module.css";
 import { settlementOnHex } from "../settlementOnHex";
 import { FitScene } from "./FitScene";
+import { Fog } from "./Fog";
+import { FOG_HEXES } from "./FOG_HEXES";
 import { hexBoardsOf } from "./hexBoardsOf";
 import { MapCameraControls } from "./MapCameraControls";
 import { HexTile } from "./HexTile";
@@ -16,6 +18,7 @@ import { MapPieces } from "./MapPieces";
 import { MapScenery } from "./MapScenery";
 import { SelectedHexDrawing } from "./SelectedHexDrawing";
 import { tileModelNameOf } from "./tileModelNameOf";
+import { UndiscoveredTile } from "./UndiscoveredTile";
 import { useMapCamera } from "./useMapCamera";
 import { useMapModels } from "./useMapModels";
 import { useMapRoom } from "./useMapRoom";
@@ -51,19 +54,24 @@ export function GameMap({ view, selected, selectedHexPicture, onChooseHex }: Pro
         <Canvas orthographic flat camera={CAMERA} frameloop="demand">
           <MapLights />
           <WaterClock />
-          <FitScene hexes={view.hexes} tilt={TILT} camera={camera.camera} room={room}>
+          <FitScene hexes={FOG_HEXES} tilt={TILT} camera={camera.camera} room={room}>
             {models === null ? null : <MapScenery hexes={view.hexes} models={models} />}
-            {view.hexes.map((hex) => (
-              <HexTile
-                key={hex.at}
-                hex={hex}
-                model={tileModelOf(models, hex)}
-                board={boards.find((board) => board.at === hex.at) ?? null}
-                settledBy={settlementOnHex(view, hex.at)?.seat ?? null}
-                isSelected={hex.at === selected}
-                onChoose={chooseHexUnlessDragged}
-              />
-            ))}
+            {view.hexes.map((hex) =>
+              hex.kind === "face_up" ? (
+                <HexTile
+                  key={hex.at}
+                  hex={hex}
+                  model={tileModelOf(models, hex)}
+                  board={boards.find((board) => board.at === hex.at) ?? null}
+                  settledBy={settlementOnHex(view, hex.at)?.seat ?? null}
+                  isSelected={hex.at === selected}
+                  onChoose={chooseHexUnlessDragged}
+                />
+              ) : (
+                <UndiscoveredTile key={hex.at} at={hex.at} onChoose={chooseHexUnlessDragged} />
+              ),
+            )}
+            <Fog hexes={view.hexes} />
             <MapPieces view={view} models={models} onChoose={chooseHexUnlessDragged} />
           </FitScene>
           {selected === null || selectedHexPicture === null ? null : (

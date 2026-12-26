@@ -1,12 +1,12 @@
 import { useThree } from "@react-three/fiber";
 import type { ReactElement, ReactNode } from "react";
-import type { HexView } from "../../shared/HexView";
+import type { HexKey } from "../../shared/HexKey";
 import { hexCentre } from "../hexCentre";
 import type { MapCamera } from "./MapCamera";
 import type { MapRoom } from "./MapRoom";
 
 type Props = {
-  readonly hexes: ReadonlyArray<HexView>;
+  readonly hexes: ReadonlyArray<HexKey>;
   readonly tilt: number;
   readonly camera: MapCamera;
   readonly room: MapRoom | null;
@@ -28,7 +28,7 @@ export function FitScene({ hexes, tilt, camera, room, children }: Props): ReactE
   const height = room?.height ?? canvasHeight;
   const offsetX = room?.offset.x ?? 0;
   const offsetY = room?.offset.y ?? 0;
-  const centres = hexes.map(({ at }) => hexCentre(at));
+  const centres = hexes.map(hexCentre);
   const across = spanOf(centres.map(([x]) => x));
   const down = spanOf(centres.map(([, z]) => z));
   const fitted = Math.min(width / across.size, height / (down.size * Math.cos(tilt)));

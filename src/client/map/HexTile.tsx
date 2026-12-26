@@ -1,6 +1,6 @@
 import { useMemo, type ReactElement } from "react";
 import type { HexKey } from "../../shared/HexKey";
-import type { HexView } from "../../shared/HexView";
+import type { FaceUpHexView } from "../../shared/FaceUpHexView";
 import type { Seat } from "../../shared/Seat";
 import { hexCentre } from "../hexCentre";
 import { playerColourToken } from "../playerColourToken";
@@ -15,7 +15,7 @@ import { TileShape } from "./TileShape";
 import { TILE_TOP } from "./TILE_TOP";
 
 type Props = {
-  readonly hex: HexView;
+  readonly hex: FaceUpHexView;
   readonly model: MapModel | null;
   readonly board: HexBoard | null;
   readonly settledBy: Seat | null;
@@ -72,19 +72,17 @@ export function HexTile({
           colour={selectedColour}
         />
       ) : null}
-      {hex.kind === "face_up"
-        ? hex.eventSpots.map((spot, index) => (
-            <EventSpotOutline
-              key={spot}
-              spot={spot}
-              radius={TILE_RADIUS - OUTLINE_GAP * (index + 1)}
-              height={TILE_TOP + 0.02}
-            />
-          ))
-        : null}
-      {hex.kind === "face_up" && hex.exhaustedBy !== null ? (
+      {hex.eventSpots.map((spot, index) => (
+        <EventSpotOutline
+          key={spot}
+          spot={spot}
+          radius={TILE_RADIUS - OUTLINE_GAP * (index + 1)}
+          height={TILE_TOP + 0.02}
+        />
+      ))}
+      {hex.exhaustedBy === null ? null : (
         <ExhaustionCounterMarker seat={hex.exhaustedBy} height={TILE_TOP + 0.04} />
-      ) : null}
+      )}
       {board === null ? null : (
         <HexBoardWithBadges board={board} height={TILE_TOP + 0.01} onChoose={onChoose} />
       )}
