@@ -6156,3 +6156,24 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   5. **The coloured bottom border lies just under the board,** so that the board's own frame, the green border of a food type tech and the
      selection stay whole. On the test page it covers the lowest strip of the board. Easy to undo.
 - **Where:** `src/client/map/events/`, `src/client/map/eventBorderSvg.ts`, `src/client/map/ExhaustionCounterMarker.tsx`.
+
+## Q161. Settled while choosing on the map was built (phase 16, item 7.1)
+
+- **From:** the builder of item 7.1 (2026-12-26).
+- **Questions and solutions:**
+  1. **The label and the button.** A glowing tile says "Move here", the words of the test page; once it is clicked, the orange button "Move" stands in its
+     place. Option: "Move" on both. Easy to undo.
+  2. **Zoomed far out** a tile is too small for its label. It then has a gold mark of 24 by 24 pixels, and the button still has its text.
+     Option: labels that overlap. Easy to undo.
+  3. **Where the keyboard goes.** Selecting a unit with the keyboard puts the focus on its first glowing tile; Tab goes on to the next one, Enter
+     picks it, and Enter again takes the action. The map moves when the tile lies outside its room. Option: the player tabs there from the bottom
+     bar, past every panel. Easy to undo.
+  4. **Any discovered tile by keyboard (FE-06).** A tile without an own piece opened by mouse only. A button that shows only when Tab reaches it, "Step
+     through the discovered tiles", lets Tab go from tile to tile and Enter open the panel; Escape ends it. UI2.2 says so now. Option: every
+     tile is always a stop for Tab, up to 60 before the panels. Easy to undo.
+  5. **"Clicking anywhere else".** A click on another tile, the fog, the sea or any panel takes the button away; dragging the map, + and − do not, so
+     that the player can look around first. Easy to undo.
+  6. **A unit that can move nowhere** has no glowing tile and no sentence. The old list offered every neighbour and the game then said why not. The view
+     does not hold the reason (Q154.1). Option: a sentence such as "Your Human cannot move now". Easy to undo.
+- **Where:** `src/client/TileChoiceButtons.tsx`, `TileStepButtons.tsx`, `TileChoiceSentence.tsx`, `useTileChoosing.ts`, `moveChoiceOf.ts`, `chooseHex.ts`,
+  `src/client/map/TileGlow.tsx`, `MapTileButtons.tsx`, `harness/spec/screens.md` (UI2.2).

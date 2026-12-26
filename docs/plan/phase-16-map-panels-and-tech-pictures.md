@@ -344,6 +344,18 @@ Settled while building item 6 (Q160).
   up nowhere.
 - Protected (WF-04), `tools/harness/MATCH_PICTURES.ts`: the three event icons count in `match-pictures`. Option: none. Shows up in the harness report.
 
+Settled while building item 7.1 (Q161).
+
+- Q161.1: a glowing tile says "Move here"; the button that takes its place says "Move". Option: "Move" on both. Shows up on the map.
+- Q161.2 (spec UI2.2): zoomed far out a glowing tile has a gold mark in place of its label. Option: labels that overlap. Shows up on the map.
+- Q161.3: selecting a unit with the keyboard goes straight to its first glowing tile. Option: tab there past every panel. Shows up when playing
+  by keyboard.
+- Q161.4 (spec UI2.2): a button that shows only when Tab reaches it steps through the discovered tiles, so every panel opens without a mouse. Option:
+  every tile is always a stop for Tab. Shows up when playing by keyboard.
+- Q161.5: a click on a panel also takes the button away; dragging and zooming do not. Option: only clicks on the map. Shows up on the map.
+- Q161.6: a unit that can move nowhere has no glowing tile and no text about it. Option: a sentence that it cannot move now. Shows up when such a
+  unit is selected.
+
 ## Waiting for the owner
 
 - [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -529,10 +541,22 @@ come when what they need is there; then 15, 16, 17.1 to 17.12, 18. The owner wan
   - For later items, 7.1 and 8: storm, glow and clouds are drawn below the pieces (`EVENT_RENDER_ORDERS.ts`) and cover rings on the ground; a tile to choose must
     glow above them or get a smaller `clearRimOf`, as the selected tile has. Animals are see-through pictures, drawn after everything solid. 10.1: the event
     spots are no longer `GameIcon`s; use `EVENT_PICTURES.ts`. A new `showMadeUpView` in a browser test resets the map's zoom and the selection.
-- [ ] **7.1 Choosing on the map, and moving** [before] (large). UI2.2. One way of choosing for every action, from 3.2's lists. The canvas has
+- [x] **7.1 Choosing on the map, and moving** [before] (large). UI2.2. One way of choosing for every action, from 3.2's lists. The canvas has
   no parts a test or a screen reader can reach, so the tiles to choose, their labels and the button on the tile are real buttons
   over the map (FE-06, FE-10), at least 24×24. Arrow keys move the map (item 5), so the tiles are stepped through with Tab. "Move to"
   goes; `e2e/firstPath.spec.ts` and `scoutAndMove.ts` use it. `ScoutControls` stays until 7.2.
+  - Done (2026-12-26). `moveChoiceOf.ts` makes a `TileChoice` (`id`, `sentence`, and `tiles` with `at`, `label`, `action`, `intent`) from the view's list;
+    `useTileChoosing.ts` keeps the picked tile. `TileGlow.tsx` draws the glow above storms and below pieces; `TileChoiceButtons.tsx` are the real buttons over the
+    map, `TileChoiceSentence.tsx` the sentence. The bottom bar's lists now select (`selectHex`) and the map chooses (`chooseHex`), so an own settlement can
+    be moved onto and still be selected. Attacks stay in the tile's panel until 8. Compared with the pictures of the test page in `scouting/`.
+  - `firstPath.spec.ts` showed a refusal by moving a second time, which the screen no longer offers; it now trains a unit before Warriors are unlocked.
+  - For later items, 7.2 and 8: give `useTileChoosing` in `useGameChoices.ts` another `TileChoice`; glow, buttons, sentence, keyboard and Escape follow. A new
+    `id` starts a new choice. 7.2 still has to add: a tile taken with one click ("Uncover"), one that cannot be entered and says why, and steps in place of
+    the sentence. `TileGlow` works on fog too, but `tileName.ts` is what names the buttons. 8: a choice of the tribe (exhaust, home
+    terrain, escape) has no selected unit. Browser tests: `tilesToChoose.ts`; the buttons stand in the order of the view's list, since names repeat.
+  - For later items, 9: `tileName.ts` names a tile by what is on it already ("Village in Meadows", "Meadows with nuts"); use it for `hexName.ts` and
+    `hexNameAt.ts`. `MapTileButtons.tsx` brings a tile into view with `bringIntoView` of the map's camera.
+  - For the finisher to look at, from item 6's builder: a discovered Sea tile with a Plenty event shows its baskets on the water.
 - [ ] **7.2 Scouting on the map** [after] (large). UI2.2, U6. The steps at the top from the view's `scouting`; "Uncover" is one click, "Move
   here" and "Stay here" take the button on the tile (Q151.20); why a tile cannot be entered. The scouting lists go. Find's highlight is not
   drawn while scouting (UI2.10).
