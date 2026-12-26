@@ -318,6 +318,18 @@ Settled while building item 2 (Q158).
 - Protected (WF-04), `tools/harness/hexesForThen.ts` and `viewsForThen.ts`: the scenarios can check whether a view holds a hex at all (`shown`). Option: none.
   Shows up nowhere.
 
+Settled while building item 5 (Q159).
+
+- Q159.1: a match opens at 1.8 times the view of the whole fog, about the nearest at which both start tiles fit on every screen. Option: nearer, on
+  one of the two. Shows up when a match opens.
+- Q159.2: zooming out stops at the whole fog and centres it. Option: a little further out, as before. Shows up on the map.
+- Q159.3: clicking a tile the selected unit cannot move to opens its panel instead of trying the move. Option: try it and show why not. Shows
+  up on the map.
+- Q159.4: a tile's panel also opens after the match and while the player has a choice to make, without actions. Option: closed then. Shows up on
+  the game screen.
+- Q159.5: the arrow keys move the map also when a panel has the focus; Page Up and Page Down scroll it. Option: the panel scrolls. Shows up when
+  playing by keyboard.
+
 ## Waiting for the owner
 
 - [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -480,9 +492,17 @@ come when what they need is there; then 15, 16, 17.1 to 17.12, 18. The owner wan
     fog. 6: the fog is drawn at height 0.13 with render order 0.2, before the pieces and boards. 1.3 or 7.2: `UndiscoveredTile.tsx` is the unseen
     click target of a face-down hex. It still tells land from sea: with a unit selected, a click in the fog is refused over land and does
     nothing over sea. It goes when nothing needs it any more. `e2e/partlyDiscovered.ts` makes a half-discovered map for tests.
-- [ ] **5 The view and clicking** [before] (small). UI2.2, UI2.5, Q151.10. `useMapCamera.ts`, `MapCameraControls.tsx`, `chooseHex.ts`, `isSelectableHex.ts`; the
+- [x] **5 The view and clicking** [before] (small). UI2.2, UI2.5, Q151.10. `useMapCamera.ts`, `MapCameraControls.tsx`, `chooseHex.ts`, `isSelectableHex.ts`; the
   farthest zoom shows the whole fog of item 4. With a unit selected, a click on a neighbour still moves it until 7.1.
   `e2e/mapView.spec.ts` and `mapViewButtons.ts` use the buttons that go.
+  - Done (2026-12-26). `openingCameraOf.ts` gives the opening view, `usePanByArrowKeys.ts` the arrow keys; the right edge of the map's room is the CSS variable
+    `--game-map-right`, which also places + and −. `selected` in `GameChoices` can now be any discovered tile, not only one with an own piece.
+    What an event does was in the panel already.
+  - For later items: 7.1: `chooseHex.ts` moves the selected unit at once on a click on a tile of its `move` list; a tile with an own piece is
+    selected instead, so moving onto the player's own settlement still needs "Move to". Tiles without an own piece open only by
+    mouse; give them a way by keyboard with the tiles to choose. 11: with a tile without an own piece selected the bottom bar still says
+    "Selected: Nothing". 12: `.withChat` in `GameScreen.module.css` sets `--game-map-right`; it goes when the map keeps its size. Browser tests: `showWholeFog.ts`
+    zooms all the way out, `clickMiddleOfMap.ts` clicks the tile in the middle.
 - [ ] **6 Event tiles** [before] (large). UI2.2, UI2.3, UI2.9. `EventSpotOutline.tsx` goes. The three event icons are not on the rulebook page. Move
   `animalDrawings.ts` to `src/client/map/` with the look "flat" only, and take `art` out of `tsconfig.json` again (Q152.3). `stableHashOf.ts` and
   `variantNameOf.ts` choose versions; neighbours must differ. Counts in `match-pictures`.

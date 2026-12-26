@@ -6121,3 +6121,22 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      M3.1 says nothing can be done on it: always `hex_face_down`. Easy to undo.
 - **Where:** `src/rules/apply.ts`, `src/rules/placesNamedIn.ts`, `src/rules/isHexInSight.ts`, `src/rules/isInTradeRange.ts`, `src/rules/domesticate.ts`,
   `src/rules/isHexConnectedTo.ts`, `src/rules/sharedViewOf.ts`, `tools/simulator/findOutOfSightAnswers.ts`, `tools/simulator/findShorelineLeaks.ts`.
+
+## Q159. Settled while the view and clicking were built (phase 16, item 5)
+
+- **From:** the builder of item 5 (2026-12-26).
+- **Questions and solutions:**
+  1. **How near the map opens.** Always 1.8 times the view of the whole fog: about the nearest at which two start tiles, 7 apart, fit on every
+     screen whichever way they lie. A page opened again later in a match is centred on the player's pieces and the discovered tiles next to
+     them, and zooms out when they lie further apart. Until the player moves the map, it stays centred when the chat opens. Option: zoom in
+     on one of the two tiles, nearer. Easy to undo.
+  2. **Zooming out.** It stops at the whole fog and centres it, so a player who lost the map finds it with −, now that the button for the
+     whole island is gone. It went a little further out before. Option: keep that. Easy to undo.
+  3. **A tile the selected unit cannot move to** opens its panel, as UI2.2 says for every tile that is not to be chosen; until now the move was
+     sent and refused. The list "Move to" still tries it and says why, until item 7.1. A click in the fog does nothing. Easy to undo.
+  4. **Tiles open at any time.** The panel also opens after the match and while the player has a choice to make, then without the unit's actions.
+     Only during a scouting do clicks on the map belong to the scouting. Option: closed then, as before. Easy to undo.
+  5. **Arrow keys and panels.** The arrow keys move the map also when a panel has the focus; Page Up, Page Down, Home and End
+     scroll it. UI2.2 excepts only typing, lists and open windows. Easy to undo.
+- **Where:** `src/client/map/openingCameraOf.ts`, `openingHexesOf.ts`, `zoomCamera.ts`, `usePanByArrowKeys.ts`, `src/client/chooseHex.ts`,
+  `src/client/GameBoard.tsx`, `src/client/SelectedHexPanel.tsx`.
