@@ -99,8 +99,9 @@ disagree, this file wins.
   - **Scouting** shows its steps at the top of the screen: uncover a tile, uncover a second one
     (one more for each "Scouting +1 hex"), move or stay (U6.2 to U6.4). The current step is
     highlighted, finished ones are ticked, and a sentence says what was found and what to do. The
-    tiles glow gold with "Uncover", "Move here" and "Stay here", and one click is enough. An opened
-    tile the unit cannot enter says why. After the last step the steps close.
+    tiles glow gold with "Uncover", "Move here" and "Stay here". One click uncovers a tile; moving
+    or staying is taken with the button on the tile, like every other choice. An opened tile the
+    unit cannot enter says why. After the last step the steps close.
   - **Clicking a tile** that is not glowing opens its panel (UI2.5) when it is discovered, whoever
     stands on it. An undiscovered tile opens nothing.
   - **Names of tiles.** No text, button, tooltip, message or name for a screen reader holds a
@@ -134,8 +135,8 @@ disagree, this file wins.
   bank (TL1).
 - **UI2.4** **The tribes panel** lists every tribe: its player and colour, whether they are away
   or have left, their Influence and Strength, victory points, age and time bank.
-- **UI2.5** **The selected hex panel** opens for any discovered tile. It shows a large picture of the selected hex, cut to its
-  outline, with a large copy of its board: its food or extra type, its forage type, and what
+- **UI2.5** **The selected hex panel** opens for any discovered tile. It shows a large picture of
+  the selected hex, cut to its outline, with a large copy of its board: its food or extra type, its forage type, and what
   foraging it gives the player, improved amounts in green (UI2.2). Below it are what the tile's
   event does, the units on the hex and buttons for the actions that can be taken there, such as
   Forage the land.
