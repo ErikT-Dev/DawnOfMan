@@ -645,6 +645,7 @@ Weekly usage at the start: 24 %.
 | Builder 2 | 25 | 257,287 | 41 | done |
 | Builder 5 | 22 | 229,168 | 37 | done |
 | Builder 6 | 39 | 349,537 | 77 | done |
+| Builder 7.1 | 20 | 277,996 | 38 | done |
 
 ## Report
 
