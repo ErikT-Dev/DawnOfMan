@@ -6244,3 +6244,21 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   2. **"Mountain Belt"** is a land, not the extra type Mountain, so it gets no Mountain icon in a text. The example page gave it one. Option: as on the
      example page. Easy to undo.
 - **Where:** `src/client/styles/designTokens.css` (`--colour-stat-*`), `src/client/icons/iconColourToken.ts`, `STAT_WORDS.ts`.
+
+## Q166. Settled while the stats panel, board actions and bottom bar were built (phase 16, item 11)
+
+- **From:** the builder of item 11 (2026-12-26).
+- **Questions and solutions:**
+  1. **Board actions outside your turn** (UI2.6 names only what can be paid for). They look the same and can be clicked; the server refuses with "It is
+     not your turn", as Q153.1 settled for the view. Option: fade them outside your turn. Easy to undo.
+  2. **A tile bonus with no tile on the map** shows "0 tiles", faded, and cannot be clicked. Option: leave the line out, which would hide what a
+     tech is good for. Easy to undo.
+  3. **A lit line and another tribe's board.** The tiles stay lit until the line is clicked again. Option: put them out. Easy to undo.
+  4. **Empty lines of the selected tile.** UI2.6 names "Exhaustion: None"; "Forage type None" and "Foraging gives Nothing" go the same way. Option:
+     keep them. Easy to undo.
+  5. **Lost settlements and domesticated** are lines of the last group, since UI2.6 gives them no place of their own. Option: lists. Easy to undo.
+  6. **The bottom bar at 1280x720.** Four units with a selection and Scout do not fit in one line there. Below 1600 pixels wide the bar is 104 pixels
+     high instead of 88, "Selected" stands above Scout, and the units may take two lines. Option: scroll inside the bar. Easy to undo.
+  7. **A colon after the cost** of a board action, as UI2.6 writes it, so that screen readers read exactly what is shown. Option: no colon, as on the
+     example page. Easy to undo.
+- **Where:** `src/client/TribeBoard.tsx` and the components it uses, `src/client/UnitControls.tsx`, `src/client/styles/designTokens.css`.

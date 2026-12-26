@@ -405,6 +405,22 @@ Settled while building item 10.1 (Q165).
 - Q165.2: the land "Mountain Belt" gets no Mountain icon in a text; the example page gave it one. Option: as on the example page. Shows up once item 10.2
   puts icons in the texts.
 
+Settled while building item 11 (Q166).
+
+- Q166.1 (spec UI2.6): the board actions can also be clicked outside your turn; the server then answers "It is not your turn". Option: fade them
+  outside your turn. Shows up on your own board while another player plays.
+- Q166.2: a line of Your tile bonuses whose tiles are not on the map yet ("0 tiles") is faded and cannot be clicked. Option: leave the line out.
+  Shows up under Your tile bonuses.
+- Q166.3 (spec UI2.10): a lit line stays lit while you look at another tribe's board. Option: put it out. Shows up on the map.
+- Q166.4: the selected tile's panel also leaves out "Forage type None" and "Foraging gives Nothing". Option: keep them. Shows up on a tile without
+  foraging, such as a Mountain Belt.
+- Q166.5: lost settlements and domesticated herds and grains are lines near the end of the board. Option: lists of their own. Shows up on every board.
+- Q166.6: below 1600 pixels wide the bottom bar is 104 pixels high instead of 88, "Selected" stands above Scout, and the units may take two
+  lines, so that everything fits. Option: keep the height and scroll. Shows up at 1280x720.
+- Q166.7: a board action has a colon after its cost ("1 Influence: +1 craft"); the example page had none. Option: no colon. Shows up on your board.
+- Protected (WF-04), `tools/simulator/findTribeProblems.ts`: one import follows the experience limit to `src/shared/`, since the client shows it
+  too. Option: none. Shows up nowhere.
+
 ## Waiting for the owner
 
 - [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -655,8 +671,14 @@ come when what they need is there; then 15, 16, 17.1 to 17.12, 18. The owner wan
     icons ignore the tone.
 - [ ] **10.2 Icons: before every stat** [before] (large). UI2.9, point 13. After 8, 11 and 12, so each place is done once. Drop-downs that name a
   stat become rows of buttons: `GiveUpChoice`, `PlentyChoiceField`, `TechChoice`.
-- [ ] **11 Stats panel, board actions and bottom bar** [before] (large). UI1.3, UI2.6, UI2.7; `boardGroups.ts`, `ResourceRow.tsx`, `UnitRow.tsx`,
+- [x] **11 Stats panel, board actions and bottom bar** [before] (large). UI1.3, UI2.6, UI2.7; `boardGroups.ts`, `ResourceRow.tsx`, `UnitRow.tsx`,
   `BoardActions.tsx`, `TileBonuses.tsx`. Shows 3.1's fields; "Foraging" leaves Learnings.
+  - Done (2026-12-26). The board is built in `TribeBoard.tsx` from one component per group; what can be paid for comes from `own.boardActions` only.
+    Browser test `e2e/statsPanel.spec.ts` checks the order, the lit tiles and the bottom bar at three sizes. The rulebook page is not touched.
+  - For later items. 12: the lit tiles are `foundTiles` in `GameMapProps`, drawn by `src/client/map/FoundTiles.tsx` and left out while scouting in
+    `GameBoard.tsx`; the chosen line lives in `useTileBonusChoice.ts` there, so Find and a line can replace each other (Q151.17). 10.2: the Learnings,
+    the abilities, `HeldCards.tsx` and `GiveUpChoice` (also in "Spend experience") still need icons or rows of buttons. 13: the
+    new styles are in `StatsPanel.module.css`, with the tokens `--colour-chosen-line` and `--colour-gain`.
 - [ ] **12 The place under the tribes** [before] (large). UI2.10, Q151.17; `FindPanel.tsx`, `SharedPlace.tsx`, `wanted.ts`. `GameLeftColumn.tsx`, `GameChat.tsx`,
   `GameChatButton.tsx`. A line of "Your tile bonuses" lights up tiles as Find does.
 - [ ] **13 Slate** [before] (small). UI2.1, FE-11. Counts in `match-pictures`.
