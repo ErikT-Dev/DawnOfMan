@@ -91,7 +91,14 @@ const VIEW = {
       homeTerrain: ["0,0"],
       escape: [{ at: "2,0", path: ["1,0", "2,0"] }],
     },
-    scouting: { unit: "0,0", opened: ["1,0"], canUncover: ["2,0"], canEnter: [] },
+    hexesPerScouting: 2,
+    scouting: {
+      unit: "0,0",
+      opened: ["1,0"],
+      canUncover: ["2,0"],
+      canEnter: [],
+      cannotEnter: [{ at: "1,0", why: "storm" }],
+    },
   },
 };
 

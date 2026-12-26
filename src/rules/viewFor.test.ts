@@ -6,6 +6,7 @@ import { hexDistance } from "./hexDistance";
 import { sharedViewOf } from "./sharedViewOf";
 import { viewFor } from "./viewFor";
 
+const NOT_SCOUTING = { hexesPerScouting: 2, scouting: null } as const;
 const STATE = createStateFromGiven({
   round: 2,
   turn: 2,
@@ -211,7 +212,7 @@ describe("viewFor", () => {
           },
         ],
       },
-      scouting: null,
+      ...NOT_SCOUTING,
     });
     expect(viewFor(state, 2, 0).own).toEqual({
       domesticationRange: 1,
@@ -233,7 +234,7 @@ describe("viewFor", () => {
       boardActions: { boxes: [], clearMarks: false, influenceToCraft: true },
       tileBonuses: [],
       tileChoices: NO_TILE_CHOICES,
-      scouting: null,
+      ...NOT_SCOUTING,
     });
   });
 

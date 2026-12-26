@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import type { PlayerView } from "../shared/PlayerView";
 import type { GameChoices } from "./GameChoices";
 import styles from "./GameScreen.module.css";
-import { UnitOrScoutControls } from "./UnitOrScoutControls";
+import { UnitControls } from "./UnitControls";
 import { WaitingChoiceControls } from "./WaitingChoiceControls";
 import { waitingChoiceNotice } from "./waitingChoiceNotice";
 
@@ -30,7 +30,7 @@ export function TurnControls({ view, players, choices, clockOffsetMs }: Props): 
       {choice === null ? null : (
         <p className={styles["notice"]}>{waitingChoiceNotice(choice, players)}</p>
       )}
-      <UnitOrScoutControls view={view} choices={choices} />
+      <UnitControls view={view} choices={choices} />
     </>
   );
 }

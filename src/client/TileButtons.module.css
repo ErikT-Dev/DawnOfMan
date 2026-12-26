@@ -9,7 +9,8 @@
 }
 
 .label,
-.action {
+.action,
+.closed {
   position: absolute;
   box-sizing: border-box;
   min-width: 24px;
@@ -39,6 +40,17 @@
   border-color: var(--colour-selection);
   background: var(--colour-button-primary);
   box-shadow: var(--shadow-board);
+}
+
+.pale {
+  background: var(--colour-selection);
+}
+
+.closed {
+  background: var(--colour-tile-closed);
+  color: var(--colour-text);
+  cursor: default;
+  pointer-events: none;
 }
 
 .mark {

@@ -1,9 +1,10 @@
 import type { ReactElement } from "react";
-import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import controls from "./controls.module.css";
 import styles from "./GameScreen.module.css";
 import { faceDownNeighbours } from "./faceDownNeighbours";
+import type { GameChoices } from "./GameChoices";
+import { isFreeToAct } from "./isFreeToAct";
 import { myUnits } from "./myUnits";
 import { SelectedUnitSummary } from "./SelectedUnitSummary";
 import { SettlementChoiceList } from "./SettlementChoiceList";
@@ -11,14 +12,19 @@ import { unitText } from "./unitText";
 
 type Props = {
   readonly view: PlayerView;
-  readonly selected: HexKey | null;
-  readonly onSelectHex: (at: HexKey) => void;
-  readonly onStartScout: () => void;
+  readonly choices: GameChoices;
 };
 
-export function UnitControls(props: Props): ReactElement {
-  const { view, selected, onSelectHex, onStartScout } = props;
-  const selectedUnit = myUnits(view).some((unit) => unit.at === selected) ? selected : null;
+export function UnitControls({ view, choices }: Props): ReactElement {
+  const { selected, scouting, selectHex, startScout } = choices;
+  if (scouting !== null) {
+    return <SelectedUnitSummary view={view} selected={selected} />;
+  }
+  const canScout =
+    isFreeToAct(view) &&
+    myUnits(view).some((unit) => unit.at === selected) &&
+    selected !== null &&
+    faceDownNeighbours(view, selected).length > 0;
   return (
     <div className={styles["unitControls"]}>
       <SelectedUnitSummary view={view} selected={selected} />
@@ -32,7 +38,7 @@ export function UnitControls(props: Props): ReactElement {
                 className={styles["choice"]}
                 aria-pressed={unit.at === selected}
                 onClick={() => {
-                  onSelectHex(unit.at);
+                  selectHex(unit.at);
                 }}
               >
                 {unitText(view, unit)}
@@ -40,12 +46,12 @@ export function UnitControls(props: Props): ReactElement {
             </li>
           ))}
         </ul>
-        <SettlementChoiceList view={view} selected={selected} onSelectHex={onSelectHex} />
-        {selectedUnit === null || faceDownNeighbours(view, selectedUnit).length === 0 ? null : (
-          <button type="button" className={controls["button"]} onClick={onStartScout}>
+        <SettlementChoiceList view={view} selected={selected} onSelectHex={selectHex} />
+        {canScout ? (
+          <button type="button" className={controls["button"]} onClick={startScout}>
             Scout
           </button>
-        )}
+        ) : null}
       </div>
     </div>
   );

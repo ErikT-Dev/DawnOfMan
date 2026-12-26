@@ -1,5 +1,6 @@
 import * as v from "valibot";
 import { CARD_NUMBER_SCHEMA } from "./CARD_NUMBER_SCHEMA";
+import { CLOSED_TILE_REASONS } from "./CLOSED_TILE_REASONS";
 import { EXPERIENCE_BOXES } from "./EXPERIENCE_BOXES";
 import { FORAGING_LEARNING_ENTRIES } from "./FORAGING_LEARNING_ENTRIES";
 import { HEX_EFFECT_SCHEMA } from "./HEX_EFFECT_SCHEMA";
@@ -27,12 +28,14 @@ export const OWN_VIEW_SCHEMA = v.object({
   }),
   tileBonuses: v.array(v.object({ ...FORAGING_LEARNING_ENTRIES, at: v.array(HEX_KEY_SCHEMA) })),
   tileChoices: TILE_CHOICES_SCHEMA,
+  hexesPerScouting: COUNT_SCHEMA,
   scouting: v.nullable(
     v.object({
       unit: HEX_KEY_SCHEMA,
       opened: v.array(HEX_KEY_SCHEMA),
       canUncover: v.array(HEX_KEY_SCHEMA),
       canEnter: v.array(HEX_KEY_SCHEMA),
+      cannotEnter: v.array(v.object({ at: HEX_KEY_SCHEMA, why: v.picklist(CLOSED_TILE_REASONS) })),
     }),
   ),
 });

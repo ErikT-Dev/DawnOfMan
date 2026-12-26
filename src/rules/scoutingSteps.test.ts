@@ -59,6 +59,20 @@ function halfway(state: GameState = matchOf()): GameState {
   return applied(state, { ...starting("1,0"), by: 1, receivedAt: 0 });
 }
 
+function lastStepAround(land: number, other: number, events: GivenMatch["events"] = []): unknown {
+  const start = matchOf({
+    hexes: [
+      { at: "0,0", hex: 1 },
+      { at: "1,0", hex: land, faceDown: true },
+      { at: "1,-1", hex: other, faceDown: true },
+    ],
+    tribes: { 1: { units: [{ at: "0,0" }] } },
+    events,
+  });
+  const second = { type: "uncover", at: "1,-1", by: 1, receivedAt: SECOND } as const;
+  return viewFor(applied(halfway(start), second), 1, 1).own.scouting;
+}
+
 function withFirstTribe(change: Partial<GameState["tribes"][number]>): GameState {
   const state = matchOf();
   return {
@@ -135,6 +149,31 @@ describe("a scouting under way", () => {
       tileChoices: { units: [], exhaust: [] },
     });
     expect(viewFor(state, 2, 1).own.scouting).toBeNull();
+  });
+
+  it("says at its last step why each hex that cannot be entered is closed", () => {
+    expect(lastStepAround(81, 79)).toMatchObject({
+      canEnter: [],
+      cannotEnter: [
+        { at: "1,0", why: "land" },
+        { at: "1,-1", why: "land" },
+      ],
+    });
+    expect(lastStepAround(12, 15, ["Meadows"])).toMatchObject({
+      canEnter: [],
+      cannotEnter: [
+        { at: "1,0", why: "storm" },
+        { at: "1,-1", why: "straight_crossing" },
+      ],
+    });
+    expect(lastStepAround(12, 13)).toMatchObject({ canEnter: ["1,0", "1,-1"], cannotEnter: [] });
+  });
+
+  it("tells the player how many hexes a scouting opens, techs included", () => {
+    const cards = [{ card: 6, discovered: ["Scouting"], mastered: [], chosen: {} }];
+    const state = matchOf({ tribes: { ...TRIBES, 1: { units: [{ at: "0,0" }], cards } } });
+    expect(viewFor(state, 1, 1).own.hexesPerScouting).toBe(3);
+    expect(viewFor(state, 2, 1).own.hexesPerScouting).toBe(2);
   });
 
   it("goes on after the match was closed and continued", () => {

@@ -50,10 +50,11 @@ export function MapScene(props: Props): ReactElement {
         ),
       )}
       <Fog hexes={view.hexes} />
-      {choice?.tiles.map(({ at }) => (
+      {choice?.tiles.map(({ at, tone }) => (
         <TileGlow
           key={at}
           at={at}
+          tone={tone}
           isSettled={settlementOnHex(view, at) !== null}
           isPicked={at === picked?.at}
         />

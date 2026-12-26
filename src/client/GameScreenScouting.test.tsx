@@ -11,27 +11,67 @@ import { REASON_TEXTS } from "./REASON_TEXTS";
 import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
+import { pressButton } from "./testing/pressButton";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
+const UNIT = "Human on Hex 2, Forest";
+const UNCOVER = "Uncover: undiscovered tile";
+const FIRST_SENTENCE = "Click one of the glowing tiles next to your Human.";
 
-function scoutingView(faceDown: ReadonlyArray<HexKey>): PlayerView {
+function viewWithFog(faceDown: ReadonlyArray<HexKey>, hexesPerScouting = 2): PlayerView {
   const view = sampleView(1);
   return {
     ...view,
     hexes: [...view.hexes, ...faceDown.map((at) => ({ kind: "face_down" as const, at }))],
+    own: { ...view.own, hexesPerScouting },
   };
 }
 
-function underWay(scouting: Partial<ScoutingView>): PlayerView {
-  const view = scoutingView(["0,-1"]);
-  const started = { unit: "0,0", opened: [], canUncover: [], canEnter: [] } as const;
+function underWay(scouting: Partial<ScoutingView>, hexesPerScouting = 2): PlayerView {
+  const view = viewWithFog(["0,-1"], hexesPerScouting);
+  const started = {
+    unit: "0,0",
+    opened: [],
+    canUncover: [],
+    canEnter: [],
+    cannotEnter: [],
+  } as const;
   return { ...view, own: { ...view.own, scouting: { ...started, ...scouting } } };
 }
 
-function buttonNames(listName: string): ReadonlyArray<string> {
-  return within(screen.getByRole("list", { name: listName }))
-    .getAllByRole("button")
-    .map((button) => button.textContent);
+function openWithView(view: PlayerView): FakeGameRooms {
+  const rooms = new FakeGameRooms();
+  openGameScreen(rooms);
+  deliverView(rooms, view);
+  return rooms;
+}
+
+function answerFirstAction(rooms: FakeGameRooms, reason: "cannot_pay" | null): void {
+  const answer = { protocolVersion: PROTOCOL_VERSION, actionId: FIRST_ACTION };
+  act(() => {
+    rooms.room.deliver(
+      reason === null ? { type: "accepted", ...answer } : { type: "rejected", reason, ...answer },
+    );
+  });
+}
+
+function tileButtons(): ReadonlyArray<string | null> {
+  return within(screen.getByRole("list", { name: "Tiles to choose" }))
+    .queryAllByRole("button")
+    .map((button) => button.getAttribute("aria-label"));
+}
+
+function steps(): ReadonlyArray<string | null> {
+  return within(screen.getByRole("list", { name: "Steps" }))
+    .getAllByRole("listitem")
+    .map((step) => {
+      const name = step.getAttribute("aria-label");
+      return step.getAttribute("aria-current") === "step" ? `now: ${name ?? ""}` : name;
+    });
+}
+
+function sentence(): string {
+  return screen.getByRole("status", { name: "Choosing a tile" }).textContent;
 }
 
 function lastSent(rooms: FakeGameRooms): unknown {
@@ -39,75 +79,154 @@ function lastSent(rooms: FakeGameRooms): unknown {
 }
 
 describe("scouting on the game screen", () => {
-  it("scouts by keyboard: the unit, a first and another face-down hex, then a move onto one", () => {
-    const rooms = new FakeGameRooms();
-    openGameScreen(rooms);
-    deliverView(rooms, scoutingView(["0,-1", "-1,0", "-2,0"]));
-    fireEvent.click(screen.getByRole("button", { name: "Human on Hex 2, Forest" }));
-    fireEvent.click(screen.getByRole("button", { name: "Scout" }));
-    expect(buttonNames("Turn up first")).toEqual(["Face-down hex 0,-1", "Face-down hex -1,0"]);
-    fireEvent.click(screen.getByRole("button", { name: "Face-down hex -1,0" }));
-    expect(screen.getByRole("status").textContent).toBe("Scouting.");
+  it("uncovers two tiles with one click each and then moves with the button on the tile", () => {
+    const rooms = openWithView(viewWithFog(["0,-1", "-1,0", "-2,0"]));
+    pressButton(UNIT);
+    pressButton("Scout");
+    expect(steps()).toEqual(["now: Uncover a tile", "Uncover a second tile", "Move or stay"]);
+    expect(sentence()).toBe(FIRST_SENTENCE);
+    expect(tileButtons()).toEqual([UNCOVER, UNCOVER]);
+    pressButton("Map hex -2,0");
+    pressButton("Map hex 1,0");
+    expect(rooms.room.sentMessages()).toEqual([]);
+    pressButton("Map hex -1,0");
     expect(lastSent(rooms)).toMatchObject({ type: "start_scouting", unit: "0,0", at: "-1,0" });
+    expect(tileButtons()).toEqual([]);
+    answerFirstAction(rooms, null);
+
     deliverView(rooms, underWay({ opened: ["1,0"], canUncover: ["0,-1"] }));
-    expect(buttonNames("Turn up another")).toEqual(["Face-down hex 0,-1"]);
-    fireEvent.click(screen.getByRole("button", { name: "Face-down hex 0,-1" }));
-    expect(lastSent(rooms)).toMatchObject({ type: "uncover", at: "0,-1" });
-    deliverView(rooms, underWay({ opened: ["1,0", "0,-1"], canEnter: ["1,0"] }));
-    fireEvent.click(
-      within(screen.getByRole("list", { name: "Move onto" })).getByRole("button", {
-        name: "Hex 12, Meadows",
-      }),
+    expect(steps()).toEqual(["Uncover a tile, done", "now: Uncover a second tile", "Move or stay"]);
+    expect(sentence()).toBe(
+      "You found Meadows. Now click one more glowing tile next to your Human.",
     );
-    expect(lastSent(rooms)).toMatchObject({ type: "finish_scouting", moveTo: "1,0" });
+    pressButton(UNCOVER);
+    expect(lastSent(rooms)).toMatchObject({ type: "uncover", at: "0,-1" });
   });
 
-  it("scouts on the map and lets the unit stay when no other hex can be turned up", () => {
-    const rooms = new FakeGameRooms();
-    openGameScreen(rooms);
-    deliverView(rooms, scoutingView(["-1,0"]));
-    fireEvent.click(screen.getByRole("button", { name: "Map hex 0,0" }));
-    fireEvent.click(screen.getByRole("button", { name: "Scout" }));
-    fireEvent.click(screen.getByRole("button", { name: "Map hex 1,0" }));
-    expect(buttonNames("Turn up first")).toEqual(["Face-down hex -1,0"]);
-    fireEvent.click(screen.getByRole("button", { name: "Map hex -1,0" }));
-    expect(lastSent(rooms)).toMatchObject({ type: "start_scouting", unit: "0,0", at: "-1,0" });
-    deliverView(rooms, underWay({ opened: ["1,0"] }));
-    expect(buttonNames("Move onto")).toEqual(["Stay where it is"]);
-    fireEvent.click(screen.getByRole("button", { name: "Stay where it is" }));
+  it("moves onto an uncovered tile or stays, each with the button on the tile", () => {
+    const rooms = openWithView(underWay({ opened: ["0,-1", "1,0"], canEnter: ["1,0"] }));
+    expect(steps()).toEqual([
+      "Uncover a tile, done",
+      "Uncover a second tile, done",
+      "now: Move or stay",
+    ]);
+    expect(sentence()).toBe(
+      "You found Meadows. Click a tile you uncovered to move there, or stay where you are.",
+    );
+    pressButton("Map hex 1,0");
+    expect(rooms.room.sentMessages()).toEqual([]);
+    expect(tileButtons()).toEqual(["Move: Meadows with grains", "Stay here: Human in Forest"]);
+    pressButton("Move: Meadows with grains");
+    expect(lastSent(rooms)).toMatchObject({ type: "finish_scouting", moveTo: "1,0" });
+    deliverView(rooms, sampleView(1));
+    expect(screen.queryByRole("region", { name: "Scouting" })).toBeNull();
+  });
+
+  it("says why an uncovered tile is closed and lets the unit stay", () => {
+    const rooms = openWithView(
+      underWay({ opened: ["1,0"], cannotEnter: [{ at: "1,0", why: "land" }] }),
+    );
+    const closed = screen.getByRole("list", { name: "Tiles that cannot be entered" });
+    expect(closed.textContent).toBe("Meadows: closed");
+    expect(steps()).toEqual(["Uncover a tile, done", "now: Move or stay"]);
+    expect(sentence()).toBe(
+      "You found Meadows. Your Human cannot enter that tile now, so click “Stay here”.",
+    );
+    deliverView(
+      rooms,
+      underWay({
+        opened: ["1,0", "0,-1"],
+        cannotEnter: [
+          { at: "1,0", why: "storm" },
+          { at: "0,-1", why: "straight_crossing" },
+        ],
+      }),
+    );
+    expect(closed.textContent).toBe("Storm: closedNo straight crossing");
+    pressButton("Stay here: Human in Forest");
+    pressButton("Stay: Human in Forest");
     expect(lastSent(rooms)).toMatchObject({ type: "finish_scouting" });
     expect(lastSent(rooms)).not.toHaveProperty("moveTo");
   });
 
-  it("offers neither End turn nor a way to cancel while a scouting is under way", () => {
-    const rooms = new FakeGameRooms();
-    openGameScreen(rooms);
-    deliverView(rooms, underWay({ opened: ["1,0"] }));
-    expect(screen.getByRole("heading", { name: "Move onto" })).toBeDefined();
-    expect(screen.queryByRole("button", { name: "End turn" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Cancel scouting" })).toBeNull();
+  it("shows one step more for a tech that adds a hex, and no more steps than tiles in the fog", () => {
+    const rooms = openWithView(viewWithFog(["0,-1", "-1,0", "-1,1"], 3));
+    pressButton(UNIT);
+    pressButton("Scout");
+    expect(steps()).toEqual([
+      "now: Uncover a tile",
+      "Uncover a second tile",
+      "Uncover a third tile",
+      "Move or stay",
+    ]);
+    deliverView(rooms, viewWithFog(["0,-1"], 3));
+    expect(steps()).toEqual(["now: Uncover a tile", "Move or stay"]);
   });
 
-  it("offers Scout only next to a face-down hex, cancels it, and shows a refused scout in words", () => {
-    const rooms = new FakeGameRooms();
-    openGameScreen(rooms);
-    deliverView(rooms, sampleView(1));
-    fireEvent.click(screen.getByRole("button", { name: "Human on Hex 2, Forest" }));
+  it("offers no other unit, no End turn and no way to cancel while a scouting is under way", () => {
+    openWithView(underWay({ opened: ["1,0"] }));
+    expect(screen.getByRole("region", { name: "Scouting" })).toBeDefined();
+    for (const name of ["End turn", "Cancel", "Scout", UNIT]) {
+      expect(screen.queryByRole("button", { name })).toBeNull();
+    }
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(screen.getByRole("region", { name: "Scouting" })).toBeDefined();
+  });
+
+  it("offers Scout only next to the fog and cancels before the first tile, by button or Escape", () => {
+    const rooms = openWithView(sampleView(1));
+    pressButton(UNIT);
     expect(screen.queryByRole("button", { name: "Scout" })).toBeNull();
-    deliverView(rooms, scoutingView(["-1,0"]));
-    fireEvent.click(screen.getByRole("button", { name: "Scout" }));
-    fireEvent.click(screen.getByRole("button", { name: "Cancel scouting" }));
-    expect(screen.queryByRole("list", { name: "Turn up first" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Scout" }));
-    fireEvent.click(screen.getByRole("button", { name: "Face-down hex -1,0" }));
-    act(() => {
-      rooms.room.deliver({
-        type: "rejected",
-        protocolVersion: PROTOCOL_VERSION,
-        actionId: FIRST_ACTION,
-        reason: "cannot_pay",
-      });
-    });
+    deliverView(rooms, viewWithFog(["-1,0"]));
+    const ways = [
+      () => {
+        pressButton("Cancel");
+      },
+      () => fireEvent.keyDown(document.body, { key: "Escape" }),
+    ];
+    for (const cancel of ways) {
+      pressButton("Scout");
+      expect(sentence()).toBe(FIRST_SENTENCE);
+      cancel();
+      expect(screen.queryByRole("region", { name: "Scouting" })).toBeNull();
+    }
+    expect(rooms.room.sentMessages()).toEqual([]);
+  });
+
+  it("says in words why a scouting is refused and lets the player try again", () => {
+    const rooms = openWithView(viewWithFog(["-1,0"]));
+    pressButton(UNIT);
+    pressButton("Scout");
+    pressButton(UNCOVER);
+    answerFirstAction(rooms, "cannot_pay");
     expect(screen.getByRole("alert").textContent).toBe(REASON_TEXTS.cannot_pay);
+    expect(tileButtons()).toEqual([UNCOVER]);
+  });
+
+  it("does not start again by itself when the turn ends before the first tile", () => {
+    const rooms = openWithView(viewWithFog(["-1,0"]));
+    pressButton(UNIT);
+    pressButton("Scout");
+    deliverView(rooms, { ...viewWithFog(["-1,0"]), turn: 2 });
+    expect(screen.queryByRole("region", { name: "Scouting" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Scout" })).toBeNull();
+    deliverView(rooms, viewWithFog(["-1,0"]));
+    expect(screen.queryByRole("region", { name: "Scouting" })).toBeNull();
+  });
+
+  it("keeps the keyboard on the tiles from step to step", () => {
+    const rooms = openWithView(viewWithFog(["0,-1", "-1,0"]));
+    pressButton(UNIT);
+    const scout = screen.getByRole("button", { name: "Scout" });
+    scout.focus();
+    fireEvent.keyDown(scout, { key: "Enter" });
+    fireEvent.click(scout);
+    const [first] = screen.getAllByRole("button", { name: UNCOVER });
+    expect(first?.matches(":focus")).toBe(true);
+    pressButton("Map hex 0,-1");
+    answerFirstAction(rooms, null);
+    deliverView(rooms, underWay({ opened: ["1,0"], canEnter: ["1,0"] }));
+    const move = screen.getByRole("button", { name: "Move here: Meadows with grains" });
+    expect(move.matches(":focus")).toBe(true);
   });
 });

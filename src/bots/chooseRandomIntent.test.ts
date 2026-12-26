@@ -70,7 +70,7 @@ function scoutingFrom(unit: HexKey, scouting: Partial<ScoutingView>): PlayerView
     ...VIEW,
     own: {
       ...NO_OWN_VIEW,
-      scouting: { unit, opened: [], canUncover: [], canEnter: [], ...scouting },
+      scouting: { unit, opened: [], canUncover: [], canEnter: [], cannotEnter: [], ...scouting },
     },
   };
 }

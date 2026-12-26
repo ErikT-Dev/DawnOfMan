@@ -22,7 +22,12 @@ export function useTileChoosing(
     choice,
     picked,
     pick: (at) => {
-      setChosen(choice === null ? null : { choiceId: choice.id, at });
+      const tile = choice?.tiles.find((candidate) => candidate.at === at);
+      if (tile?.action === null) {
+        send(tile.intent);
+      } else {
+        setChosen(choice === null ? null : { choiceId: choice.id, at });
+      }
     },
     take: () => {
       if (picked !== null) {

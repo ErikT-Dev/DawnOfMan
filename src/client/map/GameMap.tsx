@@ -73,6 +73,7 @@ export function GameMap(props: Props): ReactElement {
         <MapTileButtons
           view={view}
           selected={selected}
+          scoutingUnit={props.scoutingUnit}
           tileChoosing={tileChoosing}
           camera={camera}
           room={room}

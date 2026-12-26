@@ -16,7 +16,9 @@ export function moveChoiceOf(view: PlayerView, from: HexKey | null): TileChoice 
       at: to,
       label: "Move here",
       action: "Move",
+      tone: "gold",
       intent: { type: "move", from: unit.at, to },
     })),
+    closedTiles: [],
   };
 }

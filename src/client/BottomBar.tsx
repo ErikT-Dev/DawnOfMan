@@ -23,8 +23,7 @@ function holdingPlacesText(view: PlayerView): string {
 export function BottomBar(props: Props): ReactElement {
   const { view, players, choices, clockOffsetMs, openWindow, onToggleWindow } = props;
   const isPlaying = isStillPlaying(view);
-  const canEndTurn =
-    isPlaying && view.waitingChoice?.by !== view.seat && choices.scoutStep === null;
+  const canEndTurn = isPlaying && view.waitingChoice?.by !== view.seat && choices.scouting === null;
   return (
     <section className={styles["bottomBar"]} aria-label="Selected unit and turn">
       <div className={styles["barActions"]}>

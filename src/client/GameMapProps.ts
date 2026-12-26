@@ -6,6 +6,7 @@ export type GameMapProps = {
   readonly view: PlayerView;
   readonly selected: HexKey | null;
   readonly selectedHexPicture: HTMLCanvasElement | null;
+  readonly scoutingUnit: HexKey | null;
   readonly tileChoosing: TileChoosing;
   readonly onChooseHex: (at: HexKey) => void;
 };

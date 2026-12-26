@@ -14,5 +14,6 @@ export type OwnView = {
   readonly boardActions: PayableBoardActions;
   readonly tileBonuses: ReadonlyArray<TileBonus>;
   readonly tileChoices: TileChoices;
+  readonly hexesPerScouting: number;
   readonly scouting: ScoutingView | null;
 };

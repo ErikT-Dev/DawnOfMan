@@ -7,6 +7,7 @@ import { BottomBar } from "./BottomBar";
 import type { GameChoices } from "./GameChoices";
 import { GameHud } from "./GameHud";
 import { GameLeftColumn } from "./GameLeftColumn";
+import type { GameMapProps } from "./GameMapProps";
 import { GameMapPlace } from "./GameMapPlace";
 import { GameMessages } from "./GameMessages";
 import type { GameRoomSteps } from "./GameRoomSteps";
@@ -39,12 +40,17 @@ type Props = {
 };
 
 function shownHex(choices: GameChoices): GameChoices["selected"] {
-  return choices.scoutStep === null ? choices.selected : null;
+  return choices.scouting === null ? choices.selected : null;
+}
+
+function mapChoicesOf(choices: GameChoices): Omit<GameMapProps, "view" | "selectedHexPicture"> {
+  const { selected, scouting, tileChoosing, chooseHex } = choices;
+  return { selected, scoutingUnit: scouting?.unit ?? null, tileChoosing, onChooseHex: chooseHex };
 }
 
 export function GameBoard(props: Props): ReactElement {
   const { store, view, state, room, players, steps, isChatOpen, chat } = props;
-  const choices = useGameChoices(store, view);
+  const choices = useGameChoices(store, view, state.pending);
   const { shownSeat, showTribe } = useShownTribe(view);
   const { openWindow, toggleWindow, closeWindow } = useGameWindow(view, props.matchRecord !== null);
   const [hexPicture, setHexPicture] = useState<HTMLCanvasElement | null>(null);
@@ -60,12 +66,10 @@ export function GameBoard(props: Props): ReactElement {
       <GameMapPlace
         parts={props.parts}
         view={view}
-        selected={choices.selected}
         selectedHexPicture={hexPicture}
-        tileChoosing={choices.tileChoosing}
-        onChooseHex={choices.chooseHex}
+        {...mapChoicesOf(choices)}
       />
-      <GameHud tileChoosing={choices.tileChoosing}>
+      <GameHud choices={choices}>
         <TurnBar {...shared} {...windows} />
         <GameLeftColumn
           {...shared}

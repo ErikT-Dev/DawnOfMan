@@ -10,5 +10,6 @@ export const NO_OWN_VIEW: OwnView = {
   boardActions: { boxes: [], clearMarks: false, influenceToCraft: false },
   tileBonuses: [],
   tileChoices: NO_TILE_CHOICES,
+  hexesPerScouting: 0,
   scouting: null,
 };
