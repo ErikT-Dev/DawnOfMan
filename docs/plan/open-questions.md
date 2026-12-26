@@ -6262,3 +6262,20 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   7. **A colon after the cost** of a board action, as UI2.6 writes it, so that screen readers read exactly what is shown. Option: no colon, as on the
      example page. Easy to undo.
 - **Where:** `src/client/TribeBoard.tsx` and the components it uses, `src/client/UnitControls.tsx`, `src/client/styles/designTokens.css`.
+
+## Q167. Settled while the place under the tribes was built (phase 16, item 12)
+
+- **From:** the builder of item 12 (2026-12-26).
+- **Questions and solutions:**
+  1. **What a tile gives, in Find** (UI2.10 says "what foraging gives"). It is what foraging gives the player now, the same numbers as on the tile's
+     board, so a tile that gives Food only because of a tech counts as Food. Option: only what is printed on the tile. Easy to undo.
+  2. **Selecting from a list.** A unit or settlement chosen in the bottom bar or the stats panel shows its tile's panel in place of the chat or Find, as
+     a click on the map does. A second click on a tile whose panel is hidden brings the panel back instead of ending the selection. Option: only a click
+     on the map does so. Easy to undo.
+  3. **While a tile is chosen for an action, or during a scouting,** the tile's panel is hidden and nothing takes its place; Find and Chat stay as
+     buttons. Option: show Find. Easy to undo.
+  4. **A search while a unit is selected** stays on the map, as UI2.10 hides it only while scouting. The tiles to move to are then darkened with the
+     others, and their "Move here" labels tell them apart. Option: hide the search then too. Easy to undo.
+  5. **Heights on a small screen.** Below 1600 pixels wide Find's icons scroll between its title and its result line, and the open chat takes three
+     quarters of the column, so that messages still fit with 4 players; the tribes panel scrolls in what is left. Option: half for each. Easy to undo.
+- **Where:** `src/client/SharedPlace.tsx`, `usePlaceUnderTribes.ts`, `FindPanel.tsx`, `tilesWithAnyOf.ts`.

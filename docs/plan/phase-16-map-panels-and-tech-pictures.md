@@ -421,6 +421,19 @@ Settled while building item 11 (Q166).
 - Protected (WF-04), `tools/simulator/findTribeProblems.ts`: one import follows the experience limit to `src/shared/`, since the client shows it
   too. Option: none. Shows up nowhere.
 
+Settled while building item 12 (Q167).
+
+- Q167.1 (spec UI2.10): in Find, what a tile gives is what foraging gives you now, your techs included, as its board shows. Option: only what is
+  printed on the tile. Shows up in the counts and on the map.
+- Q167.2 (spec UI2.10): a unit or settlement chosen in the bottom bar or the stats panel also shows its tile's panel in place of the chat or Find;
+  choosing a tile whose panel is hidden brings the panel back. Option: only a click on the map does so. Shows up under the tribes panel.
+- Q167.3: during a scouting, and while a tile is chosen for an action, the tile's panel is hidden and nothing takes its place. Option: show Find.
+  Shows up under the tribes panel.
+- Q167.4 (spec UI2.10): with a unit selected a search stays on the map, so the tiles to move to are darkened with the others; their labels tell them
+  apart. Option: hide the search then too. Shows up on the map.
+- Q167.5: below 1600 pixels wide Find's icons scroll inside its panel, and the open chat takes three quarters of the column, so that messages fit
+  with 4 players. Option: half for each. Shows up at 1280x720.
+
 ## Waiting for the owner
 
 - [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -679,8 +692,15 @@ come when what they need is there; then 15, 16, 17.1 to 17.12, 18. The owner wan
     `GameBoard.tsx`; the chosen line lives in `useTileBonusChoice.ts` there, so Find and a line can replace each other (Q151.17). 10.2: the Learnings,
     the abilities, `HeldCards.tsx` and `GiveUpChoice` (also in "Spend experience") still need icons or rows of buttons. 13: the
     new styles are in `StatsPanel.module.css`, with the tokens `--colour-chosen-line` and `--colour-gain`.
-- [ ] **12 The place under the tribes** [before] (large). UI2.10, Q151.17; `FindPanel.tsx`, `SharedPlace.tsx`, `wanted.ts`. `GameLeftColumn.tsx`, `GameChat.tsx`,
+- [x] **12 The place under the tribes** [before] (large). UI2.10, Q151.17; `FindPanel.tsx`, `SharedPlace.tsx`, `wanted.ts`. `GameLeftColumn.tsx`, `GameChat.tsx`,
   `GameChatButton.tsx`. A line of "Your tile bonuses" lights up tiles as Find does.
+  - Done (2026-12-26). `SharedPlace.tsx` shows one of the three; `usePlaceUnderTribes.ts` holds what hides the tile's panel, and `useLitTiles.ts` lets Find and
+    a bonus line replace each other. The browser remembers a closed Find through `findPanelMemory` in `GameScreenParts`. Compared with the `panels` page, run
+    on the sources from the start of the phase. Browser test `e2e/sharedPlace.spec.ts`; `steadyMapPicture` can now leave parts of the screen out.
+  - Different from the example page: the name of what is looked for has its icon, and the line with "Clear" stays in view while the icons scroll.
+  - The full check took 4.15 of its 5 minutes, so item 11's 4.7 was load on the machine.
+  - For later items, 10.2: the tribes panel still says "VP" and "Age"; Find is done. 13: the new panel is `.panel` in `FindPanel.module.css`, the chat's is
+    `.chat` in `RoomChat.module.css` (also in the waiting room, which gets hide in 14); an edge takes room in the narrow column at 1280×720.
 - [ ] **13 Slate** [before] (small). UI2.1, FE-11. Counts in `match-pictures`.
 - [ ] **14 Home screen** [before] (large). UI3.1, Q151.16. Replaces the `?background=` picker, committed as the owner left it (`SiteScreens.tsx`,
   `SiteScreens.module.css`). Starts measuring `home-pictures`. The rules page keeps its own look.
