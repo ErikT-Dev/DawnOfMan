@@ -15,6 +15,7 @@ import { payableBoardActionsOf } from "../../src/rules/payableBoardActionsOf.ts"
 import { seasonOf } from "../../src/rules/seasonOf.ts";
 import { stealPricesFor } from "../../src/rules/stealPricesFor.ts";
 import { tileBonusesOf } from "../../src/rules/tileBonusesOf.ts";
+import { tileChoicesOf } from "../../src/rules/tileChoicesOf.ts";
 import { tribeViewOf } from "../../src/rules/tribeViewOf.ts";
 import type { MapHex } from "../../src/rules/MapHex.ts";
 import type { Tribe } from "../../src/rules/Tribe.ts";
@@ -60,6 +61,11 @@ function ownInformation(room: RoomMatch, parts: SeatlessParts, viewer: Tribe | u
     stealPrices: stealPricesFor(viewer.seat, room.state.tribes),
     boardActions: payableBoardActionsOf(viewer),
     tileBonuses: tileBonusesOf(viewer, named, discoveredHexes, room.state.hexes),
+    tileChoices: tileChoicesOf(
+      room.state,
+      viewer,
+      discoveredHexes.map(({ at }) => at),
+    ),
   };
 }
 

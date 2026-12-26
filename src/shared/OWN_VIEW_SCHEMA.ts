@@ -5,6 +5,7 @@ import { FORAGING_LEARNING_ENTRIES } from "./FORAGING_LEARNING_ENTRIES";
 import { HEX_EFFECT_SCHEMA } from "./HEX_EFFECT_SCHEMA";
 import { HEX_KEY_SCHEMA } from "./HEX_KEY_SCHEMA";
 import { LEARNINGS_SCHEMA } from "./LEARNINGS_SCHEMA";
+import { TILE_CHOICES_SCHEMA } from "./TILE_CHOICES_SCHEMA";
 
 const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
 
@@ -25,4 +26,5 @@ export const OWN_VIEW_SCHEMA = v.object({
     influenceToCraft: v.boolean(),
   }),
   tileBonuses: v.array(v.object({ ...FORAGING_LEARNING_ENTRIES, at: v.array(HEX_KEY_SCHEMA) })),
+  tileChoices: TILE_CHOICES_SCHEMA,
 });

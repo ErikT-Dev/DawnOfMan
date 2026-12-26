@@ -73,6 +73,24 @@ const VIEW = {
         from: ["Water Sense"],
       },
     ],
+    tileChoices: {
+      units: [
+        {
+          unit: "0,0",
+          move: ["1,0"],
+          attack: ["0,1"],
+          create: [{ partner: "1,-1", at: ["1,0"] }],
+          buildHelpers: ["1,-1"],
+          upgradeHelpers: [],
+          rebuild: [{ level: "village", helpers: ["1,-1"] }],
+          domesticate: [{ kind: "animals", at: ["0,0"] }],
+        },
+      ],
+      exhaust: ["0,0"],
+      recover: ["1,0"],
+      homeTerrain: ["0,0"],
+      escape: [{ at: "2,0", path: ["1,0", "2,0"] }],
+    },
   },
 };
 
@@ -161,6 +179,7 @@ describe("parseServerMessage", () => {
       { stealPrices: [{ card: 5, influence: -1 }] },
       { boardActions: { ...own.boardActions, boxes: [2] } },
       { tileBonuses: own.tileBonuses.map((bonus) => ({ ...bonus, at: ["here"] })) },
+      { tileChoices: { ...own.tileChoices, exhaust: ["here"] } },
     ];
     expect(
       outOfShape.map((change) =>

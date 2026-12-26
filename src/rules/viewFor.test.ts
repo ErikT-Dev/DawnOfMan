@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { NO_TILE_CHOICES } from "../shared/NO_TILE_CHOICES";
 import { createMatch } from "./createMatch";
 import { createStateFromGiven } from "./createStateFromGiven";
 import { sharedViewOf } from "./sharedViewOf";
@@ -193,6 +194,22 @@ describe("viewFor", () => {
           from: ["Berry Eating"],
         },
       ],
+      tileChoices: {
+        ...NO_TILE_CHOICES,
+ homeTerrain: ["0,0"],
+        units: [
+          {
+            unit: "0,0",
+            move: [],
+            attack: [],
+            create: [],
+            buildHelpers: [],
+            upgradeHelpers: [],
+            rebuild: [],
+            domesticate: [],
+          },
+        ],
+      },
     });
     expect(viewFor(state, 2, 0).own).toEqual({
       domesticationRange: 1,
@@ -213,6 +230,7 @@ describe("viewFor", () => {
       stealPrices: [],
       boardActions: { boxes: [], clearMarks: false, influenceToCraft: true },
       tileBonuses: [],
+      tileChoices: NO_TILE_CHOICES,
     });
   });
 

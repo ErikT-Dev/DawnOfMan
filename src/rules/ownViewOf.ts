@@ -10,6 +10,7 @@ import { ownForageEffectOf } from "./ownForageEffectOf";
 import { payableBoardActionsOf } from "./payableBoardActionsOf";
 import { stealPricesFor } from "./stealPricesFor";
 import { tileBonusesOf } from "./tileBonusesOf";
+import { tileChoicesOf } from "./tileChoicesOf";
 import type { Tribe } from "./Tribe";
 
 export function ownViewOf(
@@ -38,5 +39,10 @@ export function ownViewOf(
     stealPrices: stealPricesFor(viewer.seat, state.tribes),
     boardActions: payableBoardActionsOf(viewer),
     tileBonuses: tileBonusesOf(viewer, named, discoveredHexes, state.hexes),
+    tileChoices: tileChoicesOf(
+      state,
+      viewer,
+      discoveredHexes.map(({ at }) => at),
+    ),
   };
 }
