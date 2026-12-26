@@ -171,3 +171,17 @@ None.
   in a later phase.
 - **Why:** the site had only the browser's blank default icon, and the icon should come from
   the project's own visual material.
+
+### D15. The second round of the look, and a hidden shoreline
+
+- **Decided by:** the owner (2026-12-26), in the note `docs/feedback-notes/2026.12.26 - ready.txt`.
+- **Decision:** everything the note calls finished, approved, chosen or confirmed is the owner's own
+  decision, and so is its point 18: all 18 points are one phase (16), the game changes first, then
+  the 456 tech pictures, with the first batch shown to the owner. It changes earlier decisions:
+  - D2: the pictures are one per tech, painted like a cave wall, and are made in 16, not 15.
+  - D10: the island's outline is hidden until it is discovered.
+  - D11: storms, animals and baskets replace the dashed outlines of event tiles, and the event
+    icons are cave paintings of a storm, a deer and baskets. Health is orange, Strength red.
+  - D12: the order of the stats panel, the place under the tribes panel and the slate panels
+    replace those parts of the approved design.
+- **Why:** the owner worked the look out on test pages and approved it there.

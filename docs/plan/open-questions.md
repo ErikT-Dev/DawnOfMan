@@ -5957,3 +5957,55 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Where:** `harness/spec/rooms.md` (RM7.2, RM7.3, RM7.4, RM8.7, RM9.2, RM9.3), `history.md` (HI1.3, HI2.1, HI2.3), `screens.md` (UI2.1), `harness/HARNESS.md`,
   `harness/scenarios/daily-limits.yaml`, `chat.yaml`, `after-the-match.yaml`, `leaving.yaml`, `harness/required.yaml`; neither rule file is
   part of the published rulebook page. The rest in the Progress items of the phase file.
+
+## Q151. Settled while phase 16 was planned
+
+- **From:** the planner of phase 16 (2026-12-26), reading the owner's note of that day against the spec, the scenarios and the code.
+- **Questions and solutions:**
+  1. **The save format. Hard to undo:** a scouting can be halfway when a match is saved, and the action log gets other actions.
+     `SAVE_SCHEMA_VERSION` goes from 8 to 9, so rooms saved before the deploy close themselves (AR-09). Option: an optional field and
+     version 8, which keeps those matches, but their logs hold the old `scout` and could no longer be replayed exactly (MP-07).
+  2. **The protocol** goes from 14 to 15 once for the phase, in its first item; nothing deploys between the items (AR-10). Easy to undo.
+  3. **A scouting is three messages** (`start_scouting`, `uncover`, `finish_scouting`), since the player sees each hex before choosing the
+     next. Each is an accepted action with its own row write and counts for RM7.2. Option: count the scouting once. Easy to undo.
+  4. **Nothing else during a scouting.** The note says it cannot be cancelled. Other actions, ending the turn included, are refused with
+     `choice_waiting`. It runs on the turn's own clock, not the 30 seconds of TL2.2. Option: other actions in between. Easy to undo.
+  5. **What comes when.** The craft of U6.5 and tech gains such as "Scouting +1 Food" come when the cost is paid. The last step shows
+     also when the unit can enter none of the hexes, with "Stay here" only. Option: gains at the end. Easy to undo.
+  6. **Rule ids.** M3.3 and U6.2 keep their ids: they still say what players see of face-down hexes and which hexes a scouting opens,
+     and the note names them as changed, not removed. No id is retired. Option: retire M3.3 and use M3.4. Easy to undo.
+  7. **Finding the shore by trying (RM8.8, new).** Exhausting a hex out of sight was refused with `hex_face_down` over land and
+     `cannot_exhaust` over sea. Both now give `hex_face_down`. Easy to undo.
+  8. **Which choices are made on the map.** The note lists moving, scouting, creating, domesticating, the home terrain, exhausting, the helper
+     and escaping, and says "every choice". Attacking and recovering are included. An action that needs a tile starts with its button in
+     the tile's panel or window. For an escape the player clicks the last hex; when several paths end there the first free one is
+     taken, as the path changes nothing else. Option: click each hex. Easy to undo.
+  9. **Undiscovered neighbours and "connected" bonuses.** `isHexConnectedTo` also looks at face-down hexes, so a tile's number, sent in
+     the view, tells a player with such a tech what lies under a face-down neighbour. That breaks V2.1 today. A face-down
+     hex now counts as no type (M3.1). Option: count it but show the printed number. Easy to undo.
+  10. **The starting view.** Point 4 wants the same view in every match, point 10 one on the player's own units. The zoom and the size of
+      the fog are the same in every match and the view is centred on the player's own start tiles, always 4 and 5 hexes from the
+      centre and 7 apart (S2.4). "Zoom out to the whole island" shows the whole fog. Easy to undo.
+  11. **Where the screen rules go.** A new rule id is a gap until the owner approves an exception for it, and screens cannot be
+      played in scenarios. The new texts extend UI1.3, UI2.1 to UI2.10 and UI3.1, whose exceptions cover "each part this rule lists".
+      They describe the screens from phase 16 on; until it deploys the live site shows the old ones. Easy to undo.
+  12. **Old scenarios.** One is changed so that it passes with both rules. Six contradict the new rules and leave with the item that
+      builds them, not before, so that master's check stays green; the phase file lists them. The step `scout` stays and stands for the
+      three messages. Option: move the six to phase 16, which weakens the check of phases 03 and 06. Easy to undo.
+  13. **The rule wording waits.** `units.md`, `map.md` and `visibility.md` are on the published rulebook page (Q8), which guests can open;
+      publishing needs the owner's go-ahead, and the check fails while the two differ. As in Q149, the exact words are under Waiting for
+      the owner in the phase file. `rooms.md` and `screens.md` are not on the page and are changed now.
+  14. **Budgets.** `home-pictures`, `match-pictures`, `tech-picture-small` and `tech-picture-large` are new; `game-assets` stays for the models.
+      Large pictures are saved a little smaller than the 1200 x 816 of the three approved ones, whose files are 117 to 150 KB. Easy to undo.
+  15. **The batches.** The first holds cards 1 to 5, 12, 25 and 26: the 3 approved pictures and the closest subjects early in the game. The rest
+      is 12 parts of 12 cards. The rules page changes to the new pictures once, at the end, so it is published once for them. Easy to undo.
+  16. **What a visit is.** From opening the site in a tab until that tab closes; a reload keeps the picture. The last picture is
+      remembered in the browser, so the next visit shows another. Easy to undo.
+  17. **One search at a time.** A line of "Your tile bonuses" and the icons of Find replace each other's choice, as on the test page. Easy to undo.
+  18. **Phase 15 is smaller.** Its first item (the card pictures, with three samples) moves here, and it depends on 16 too. Easy to undo.
+  19. **The test pages** moved from `tmp-map-styles/` to `design/sketches/tmp-map-styles/`, which git and the checks ignore. They are
+      never committed and are deleted in the last item.
+- **Where:** `harness/spec/screens.md`, `harness/spec/rooms.md` (RM8.8), `harness/HARNESS.md`, `harness/scenario-format.yaml`,
+  `harness/scenarios/scouting-steps.yaml`, `undiscovered.yaml`, `board-help.yaml`, `scouting.yaml`, `harness/invariants.yaml`,
+  `harness/budgets.yaml`, `harness/required.yaml`, `docs/plan/phase-16-map-panels-and-tech-pictures.md`, `phase-15-readiness.md`,
+  `decisions.md` (D15).

@@ -18,12 +18,13 @@ Build version 1 as defined by `harness/spec/`, until it passes the harness as de
    creates a room, a second player joins, and a unit moves.
 2. **The rules** (03–07): the whole board game in the engine, group by group, each playable on
    the live site with plain controls on a placeholder map.
-3. **The look** (08–09): the approved game screen with its icons, then the 3D tiles, units and
-   settlements made in Blender.
+3. **The look** (08–09, 16): the approved game screen with its icons, then the 3D tiles, units and
+   settlements made in Blender; after milestone 4, the owner's notes of 2026-12-26: a hidden
+   shoreline, tiles chosen on the map, new panels and icons, and a picture for every tech.
 4. **Time limits and the site** (10–14): time limits, accounts, rooms and chat, saved games and
    leaving, match history, daily limits and maintenance, each built straight into the approved
    game screen and the game's look.
-5. **Release** (15): everything the game needs before it is public, the card pictures included.
+5. **Release** (15): everything the game needs before it is public.
 
 ## Phases
 
@@ -46,7 +47,8 @@ The Status column is the one source of truth for each phase's status (`kit/proce
 | 12 | [Rooms and chat](phase-12-rooms-and-chat.md) | 4 Time limits and the site | 11 | done |
 | 13 | [Saved games and leaving](phase-13-saved-games-and-leaving.md) | 4 Time limits and the site | 12 | done |
 | 14 | [Match history, daily limits and maintenance](phase-14-match-history-daily-limits-and-maintenance.md) | 4 Time limits and the site | 13 | done |
-| 15 | [Readiness](phase-15-readiness.md) | 5 Release | 14 | approved |
+| 16 | [Map, panels and tech pictures](phase-16-map-panels-and-tech-pictures.md) | 3 The look | 14 | approved |
+| 15 | [Readiness](phase-15-readiness.md) | 5 Release | 14, 16 | approved |
 
 Phases run one after another;
 a fix phase for feedback notes takes the next free number and comes before 15, which stays last.
@@ -93,5 +95,6 @@ Settled in Q21:
 - **Phase 11:** an account with the email service Brevo, its key and a sending address (AC1.4,
   RM7.5), and the contact address of the privacy notice (AC4.1). Claude makes the Cloudflare
   Turnstile site (AC1.12) itself (Q132.2).
-- **Phase 15:** a look at three sample card pictures before the rest are drawn, and the decision
-  to make version 1 public.
+- **Phase 16:** the go-ahead to publish the rulebook page again, and a look at the first batch of
+  tech pictures before the rest are drawn.
+- **Phase 15:** the decision to make version 1 public.

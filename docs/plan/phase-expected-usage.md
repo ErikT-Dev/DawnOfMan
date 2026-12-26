@@ -38,7 +38,8 @@ the weekly usage of 02 and 03 was not noted.
 | 12 Rooms and chat                              | 20-28 %               | 3.4-4.8 M           | 4-6 h                | 34 % (17 % shown in a 2× week, doubled) | 7.9 M | 10.8 h |
 | 13 Saved games and leaving                     | 12-18 %               | 2.0-3.0 M           | 3-4 h                | 22 % (11 % shown in a 2× week, doubled) | 5.4 M | 6.2 h |
 | 14 Match history, daily limits and maintenance | 12-18 %               | 2.0-3.0 M           | 3-4 h                | 36 % (18 % shown in a 2× week, doubled) | 9.0 M | 10.0 h |
-| 15 Readiness                                   | 15-25 %               | 2.5-4.2 M           | 4-6 h                |                     |                   |  |
+| 16 Map, panels and tech pictures               | 60-95 %               | 15-24 M             | 20-32 h              |                     |                   |  |
+| 15 Readiness                                   | 8-14 %                | 1.4-2.4 M           | 2-4 h                |                     |                   |  |
 
 ## Why each phase is expected to take what it does
 
@@ -59,5 +60,8 @@ the weekly usage of 02 and 03 was not noted.
 - **13:** closing, saving, continuing and leaving matches, built on the rooms and accounts
   already there.
 - **14:** match records in D1, the daily limits and the maintenance switch; mostly server work.
-- **15:** the game's own card pictures, every check required, the awake-time check on the live
-  site and a clean start at save version 1.
+- **16** (written 2026-12-26, from phases 11 to 14, where 1 M new tokens was about 4 %): the largest
+  phase so far. Two rule changes through the engine, server and simulator, nearly every part of the
+  game screen, and 456 pictures drawn one by one in 13 batches.
+- **15:** every check required, the awake-time check on the live site and a clean start at save
+  version 1. Lowered on 2026-12-26, when the card pictures moved to 16.
