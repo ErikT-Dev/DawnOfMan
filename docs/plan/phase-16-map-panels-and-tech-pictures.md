@@ -296,7 +296,7 @@ could go on. The owner wants the pictures after the game changes (point 18), so 
 - `tools/harness/`, `tools/simulator/` and `harness/required.yaml` are protected (WF-04): one line each under For the owner's approval.
 - At or near the size limit (TS-12): `SiteStore.ts`, `LiveMatch.ts`, `RoomRowFollower.ts`, `Room.ts`, `handleActionMessage.ts`. Put new work
   beside them.
-- The full check took 2.3 to 5 minutes; the limit is 5. Say in the report when it comes close.
+- The full check took 3.8 and 4.0 of its 5 minutes at the start (2026-12-26). Keep new tests short, and say in the report when it goes over.
 
 ### The rules and the server
 
