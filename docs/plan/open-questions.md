@@ -6076,3 +6076,17 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   4. **The colour under the sea picture.** Until the picture has loaded, the screen is the sea's dark blue instead of beige. Easy to undo.
 - **Where:** `src/client/map/FOG_HEXES.ts`, `Fog.tsx`, `useFogSwirls.ts`, `discoveredSeaOf.ts`, `src/shared/FARTHEST_ISLAND_REACH.ts`,
   `public/backgrounds/map-sea.webp`, `src/client/styles/designTokens.css`, `tools/harness/measureMatchPictures.ts`.
+
+## Q156. Settled while scouting in steps went into the engine (phase 16, item 1.2)
+
+- **From:** the builder of item 1.2 (2026-12-26).
+- **Questions and solutions:**
+  1. **The daily limit during a scouting (RM7.2).** A player whose 2,000th action starts a scouting could neither finish it (over the
+     limit) nor end the turn (Q151.4), and would have to wait for the time-out. `uncover` and `finish_scouting` are now accepted
+     at the limit and count, as making room is. RM7.2 says so, with a new scenario in `daily-limits.yaml`. Option: let the turn's time
+     run out. Easy to undo.
+  2. **Two reason codes that were only on paper.** `choice_waiting` and `nothing_to_choose` stand in HARNESS.md, but the game never
+     sent them: another action while a choice of TL2 waits, or an answer without a choice, is refused with `invalid_choice`. They are now
+     sent for scouting only; the older refusals stay as they are (WF-07). Option: use them for TL2 as well. Easy to undo.
+- **Where:** `harness/spec/rooms.md` (RM7.2), `harness/scenarios/daily-limits.yaml`, `harness/required.yaml`,
+  `src/server/handleActionMessage.ts`, `src/rules/applyScoutingAction.ts`, `src/shared/REASON_CODES.ts`.

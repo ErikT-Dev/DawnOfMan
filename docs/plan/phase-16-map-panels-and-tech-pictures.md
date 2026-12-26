@@ -264,6 +264,18 @@ Settled while building item 4 (Q155).
 - Protected (WF-04), `tools/harness/runProjectChecks.ts` and the new `measureMatchPictures.ts` and `MATCH_PICTURES.ts`: the budget
   `match-pictures` is measured. Option: none. Shows up in the harness report.
 
+Settled while building item 1.2 (Q156).
+
+- Q156.1 (spec RM7.2): a player who reaches the 2,000 actions of a day during a scouting can still finish it; those steps count. Option: wait
+  until the turn's time runs out. Shows up only to a player at the daily limit.
+- Q156.2: "finish the scouting first" and "no scouting is under way" are refusals of their own; the older choices keep their old answer.
+  Option: the same two answers there. Shows up when a player tries something else during a scouting.
+- Protected (WF-04), `harness/required.yaml`: one new scenario, "A scouting under way can be finished at the daily limit". Option: none. Shows
+  up in the harness report.
+- Protected (WF-04), `tools/harness/clientMessageForStep.ts`, `viewsForThen.ts` and the new `scoutingForThen.ts`: the scenarios can take the steps
+  of a scouting and check what the view says of it; `tools/simulator/intentStep.ts` and `findViewProblems.ts`: the simulator knows the new
+  steps and expects the scouting in every view. Option: none. Shows up nowhere.
+
 ## Waiting for the owner
 
 - [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -337,13 +349,21 @@ come when what they need is there; then 15, 16, 17.1 to 17.12, 18. The owner wan
   - Done (2026-12-26), version 1798300996-7027; only `index.html` changed, the pictures stayed. Axe passes on both tribes' boards at all three sizes.
   - For later items: until 1.2, 1.3 and 2 are built the spec says more than the engine does. 10.1: the Health bar is still red
     (`--colour-meter-health` is `#d0533f`) beside its orange icon. The screenshots in `harness/screens/` are left to the finisher.
-- [ ] **1.2 Scouting in steps: engine, messages, save** [after] (large). U6.1 to U6.5, `scouting-steps.yaml`. `start_scouting`, `uncover` and
+- [x] **1.2 Scouting in steps: engine, messages, save** [after] (large). U6.1 to U6.5, `scouting-steps.yaml`. `start_scouting`, `uncover` and
   `finish_scouting` beside today's `scout`, which goes in 1.3. A field of its own in `GameState` (unit, hexes opened), not a
   `waitingChoice`: that one has its own clock (`hasOwnClock`) and `timeOutTurn.ts` throws on a kind it does not know. While it is set,
   every other action of that player gives `choice_waiting`. View: `scouting` (`unit`, `opened`, `can_uncover`, `can_enter`) for the player whose
   scouting it is. Reuse `scoutHexes.ts`: `scoutedHexCountOf`, `canPay`, `scoutingTribe`, `findEntryRejection`. Schemas:
   `SCOUT_INTENT_ENTRIES.ts`, `CLIENT_MESSAGE_TYPES.ts`, `GAME_ACTION_SCHEMA.ts`, `SAVED_ROOM_STATE_SCHEMA.ts`, `SERVER_MESSAGE_SCHEMA.ts`. Tests: time-out,
   vote to close, leaving and a restart halfway; a hostile client (MP-10). `SAVE_SCHEMA_VERSION` 9.
+  - Done (2026-12-26). `GameState.scouting` (`unit`, `opened`) and, in `OwnView`, `scouting` (`unit`, `opened`, `canUncover`, `canEnter`; null for
+    everyone else). `canEnter` stays empty until the last step. All 17 scenarios of `scouting-steps.yaml` pass, and one new one about the daily
+    limit (Q156.1). While a scouting is under way `tileChoices` is empty. `awake-seconds-per-action` 9.47 of 10, still with the old `scout`.
+  - For later items, 1.3: the harness already sends the three new steps; only the step `scout` still sends the old message. With `scout` go
+    `scoutHexes.ts`, `ScoutAction.ts`, `ScoutIntent.ts`, `SCOUT_INTENT_ENTRIES.ts` and `MOST_SCOUTED_HEXES.ts`; `scoutingSteps.test.ts` covers the new steps, but
+    `createHuman.test.ts` and `tribeTracks.test.ts` scout the old way. A bot or the simulator must finish a scouting it began: until
+    then even `end_turn` is refused, which is the bots' fallback (`makeBotActions.ts`). REASON_TEXTS `invalid_choice` still describes the old scouting.
+  - For item 2: `findUncoverRejection.ts` answers for both `start_scouting` and `uncover`; RM8.8 goes there, before the distance.
 - [ ] **1.3 Scouting in steps: everything that scouts** [after] (large). The harness's `scout` step sends the new messages in turn
   (`clientMessageForStep.ts`), the bots (`scoutIntents.ts`, `scoutsForFood.ts`, `answerWaitingChoice.ts`) and the simulator use them, `scout` goes.
   The 5 scenarios marked "item 1" under Required scenarios leave, with their names in `required.yaml`. On the screen the smallest change
