@@ -6060,3 +6060,19 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      screen does not pick the path. Easy to undo.
 - **Where:** `src/rules/tileChoicesOf.ts`, `unitTileChoicesOf.ts`, `escapeTilesOf.ts`, `prepareAttack.ts`, `src/shared/TileChoices.ts`,
   `tools/simulator/findViewProblems.ts`.
+
+## Q155. Settled while the sea, the fog and the shore were drawn (phase 16, item 4)
+
+- **From:** the builder of item 4 (2026-12-26).
+- **Questions and solutions:**
+  1. **The fog's fixed shape.** It is the test page's: every hex within 7 of the middle of the map, 169 in all. The setup never lays a hex
+     further out, and both now use one number (`FARTHEST_ISLAND_REACH`); a test over 1,000 seeds for 2, 3 and 4 players checks it. An
+     island reaches 7 in about 1 match of 1,000; the water next to such a hex then lies outside the fog, and shows only once
+     that hex is discovered. Option: one ring more, which makes everything smaller when zoomed out. Easy to undo.
+  2. **A still picture without a file.** The swirls are drawn once by the graphics card when a match opens and then stay as they are, so
+     there is no picture to load. Option: a picture file, which counts in `match-pictures`. Easy to undo.
+  3. **The sea picture.** `map-sea.webp` is made again from `drawn_sea.mjs` in the same size with stronger compression: 251 KB instead of
+     389 KB, with no difference seen side by side. Option: the first file. Easy to undo.
+  4. **The colour under the sea picture.** Until the picture has loaded, the screen is the sea's dark blue instead of beige. Easy to undo.
+- **Where:** `src/client/map/FOG_HEXES.ts`, `Fog.tsx`, `useFogSwirls.ts`, `discoveredSeaOf.ts`, `src/shared/FARTHEST_ISLAND_REACH.ts`,
+  `public/backgrounds/map-sea.webp`, `src/client/styles/designTokens.css`, `tools/harness/measureMatchPictures.ts`.

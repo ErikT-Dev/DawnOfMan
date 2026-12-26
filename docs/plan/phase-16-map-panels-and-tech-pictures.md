@@ -256,6 +256,14 @@ Settled while building item 3.2 (Q154).
 - Protected (WF-04), `tools/simulator/findViewProblems.ts`: the simulator expects the tiles that can be chosen in every view. Option: none. Shows
   up nowhere.
 
+Settled while building item 4 (Q155).
+
+- Q155.1: the fog covers every hex within 7 of the middle of the map, as on the test page. In about 1 match of 1,000 the island reaches its
+  edge, and the water next to such a tile shows outside the fog once the tile is discovered. Option: a fog one ring larger. Shows up on the map.
+- Q155.3: the sea picture is 251 KB instead of 389 KB, with no visible difference. Option: the first file. Shows up behind the map.
+- Protected (WF-04), `tools/harness/runProjectChecks.ts` and the new `measureMatchPictures.ts` and `MATCH_PICTURES.ts`: the budget
+  `match-pictures` is measured. Option: none. Shows up in the harness report.
+
 ## Waiting for the owner
 
 - [ ] **The go-ahead to publish the rulebook page again** (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -373,11 +381,20 @@ could go on. The owner wants the pictures after the game changes (point 18), so 
 
 ### The map
 
-- [ ] **4 Sea, fog and shore** [before] (large). UI2.2; examples `Fog.tsx`, `hiddenShore.ts`. Draw land, coast and water from the face-up hexes
+- [x] **4 Sea, fog and shore** [before] (large). UI2.2; examples `Fog.tsx`, `hiddenShore.ts`. Draw land, coast and water from the face-up hexes
   alone: a neighbour of a face-up hex that is not in the view is sea, before and after item 2. `scenerySeaOf.ts` and `FitScene.tsx`
   use all hexes today, which gives the outline and size of the island away; the fog's fixed shape replaces them. Until 1.3 keep
   every face-down hex of the view clickable under the fog, since today's scouting needs them. Test over 1,000 seeds with `createIsland.ts`.
   Serve `map-sea.webp` smaller if it does not show. Starts measuring `match-pictures` (`runProjectChecks`, protected).
+  - Done (2026-12-26). `Fog.tsx` draws the fog over `FOG_HEXES` (169 hexes, the same in every match) less the discovered ones and the sea next to
+    them (`foggedHexesOf.ts`); `discoveredSeaOf.ts` replaces `scenerySeaOf.ts`. The swirls are drawn once on the graphics card, so there
+    is no fog file. `match-pictures` measures 251 KB, the sea only. `undiscoveredMap.spec.ts` shows one window all undiscovered land and another only
+    what M3.3 allows, and compares their pictures: they are the same, but for at
+    most a few pixels (under 20 allowed) on the edge between two models, probably drawn in either order.
+  - For later items: `match-pictures` sums the files in `tools/harness/MATCH_PICTURES.ts` (protected); 6 and 13 add theirs. 5: zoom 1 is now the whole
+    fog. 6: the fog is drawn at height 0.13 with render order 0.2, before the pieces and boards. 1.3 or 7.2: `UndiscoveredTile.tsx` is the unseen
+    click target of a face-down hex. It still tells land from sea: with a unit selected, a click in the fog is refused over land and does
+    nothing over sea. It goes when nothing needs it any more. `e2e/partlyDiscovered.ts` makes a half-discovered map for tests.
 - [ ] **5 The view and clicking** [before] (small). UI2.2, UI2.5, Q151.10. `useMapCamera.ts`, `MapCameraControls.tsx`, `chooseHex.ts`, `isSelectableHex.ts`; the
   farthest zoom shows the whole fog of item 4. With a unit selected, a click on a neighbour still moves it until 7.1.
   `e2e/mapView.spec.ts` and `mapViewButtons.ts` use the buttons that go.
