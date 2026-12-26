@@ -101,7 +101,9 @@ disagree, this file wins.
     highlighted, finished ones are ticked, and a sentence says what was found and what to do. The
     tiles glow gold with "Uncover", "Move here" and "Stay here". One click uncovers a tile; moving
     or staying is taken with the button on the tile, like every other choice. An opened tile the
-    unit cannot enter says why. After the last step the steps close.
+    unit cannot enter says why. After the last step the steps close. Until the first tile is
+    uncovered, "Cancel" or Escape ends the scouting. The map moves when the steps would cover the
+    tiles to choose. The bottom bar shows only the scouting unit until the scouting is over.
   - **Clicking a tile** that is not glowing opens its panel (UI2.5) when it is discovered, whoever
     stands on it. An undiscovered tile opens nothing. With the keyboard, the button "Step through the
     discovered tiles", which shows only when Tab reaches it, does the same.
