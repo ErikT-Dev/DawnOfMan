@@ -446,6 +446,7 @@ Weekly usage at the start: 24 %.
 |---|---|---|---|---|
 | Planner | 18 | 355,300 | 54 | done |
 | Starter | 15 | 230,936 | 34 | done |
+| Builder 3.1 | 14 | 188,849 | 26 | done |
 
 ## Report
 
