@@ -95,7 +95,7 @@ disagree, this file wins.
     "Create", "Adopt"); only that button takes the action. Clicking another glowing tile moves the
     button, and clicking elsewhere or Escape takes it away. The tiles can be stepped through and
     chosen with the keyboard too. Selecting one of their own units shows the player where it can
-    move.
+    move. Zoomed far out, a tile has a small gold mark in place of its label.
   - **Scouting** shows its steps at the top of the screen: uncover a tile, uncover a second one
     (one more for each "Scouting +1 hex"), move or stay (U6.2 to U6.4). The current step is
     highlighted, finished ones are ticked, and a sentence says what was found and what to do. The
@@ -103,7 +103,8 @@ disagree, this file wins.
     or staying is taken with the button on the tile, like every other choice. An opened tile the
     unit cannot enter says why. After the last step the steps close.
   - **Clicking a tile** that is not glowing opens its panel (UI2.5) when it is discovered, whoever
-    stands on it. An undiscovered tile opens nothing.
+    stands on it. An undiscovered tile opens nothing. With the keyboard, the button "Step through the
+    discovered tiles", which shows only when Tab reaches it, does the same.
   - **Names of tiles.** No text, button, tooltip, message or name for a screen reader holds a
     tile's number or coordinate. A tile is named by what is on it ("Human in Shrublands", "Village
     in Meadows", "Meadows with nuts"), or "undiscovered tile". Pointing at a unit or settlement in
