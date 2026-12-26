@@ -6046,3 +6046,17 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      button that takes a card already does, since two cards can cost the same. Easy to undo.
 - **Where:** `src/rules/ownViewOf.ts`, `src/client/StealButton.tsx`, `tools/harness/viewsForThen.ts`, `stealPricesForThen.ts`,
   `tileBonusesForThen.ts`, `tools/simulator/findViewProblems.ts`.
+
+## Q154. Settled while the tiles that can be chosen went into the view (phase 16, item 3.2)
+
+- **From:** the builder of item 3.2 (2026-12-26).
+- **Questions and solutions:**
+  1. **What "can be chosen" means.** A tile is listed when the engine would accept the action at that moment: the rules, the cost and the
+     strength, tried on the engine's own functions, so there is no second set of rules (FE-02). An attack is listed also when it still needs
+     another choice ("take" or "destroy", Plenty's). Outside the player's turn, while a choice waits and when the match is over or closed, the
+     lists are empty. `board_actions` (Q153.1) stays filled outside the turn, since it answers only "can be paid for". Option: list tiles
+     whatever the cost and let the server refuse. Easy to undo.
+  2. **Escaping.** `waitingChoice.paths` stays as it is; the view adds each last tile once, with the first free path to it (Q151.8), so the
+     screen does not pick the path. Easy to undo.
+- **Where:** `src/rules/tileChoicesOf.ts`, `unitTileChoicesOf.ts`, `escapeTilesOf.ts`, `prepareAttack.ts`, `src/shared/TileChoices.ts`,
+  `tools/simulator/findViewProblems.ts`.

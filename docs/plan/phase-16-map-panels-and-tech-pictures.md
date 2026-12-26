@@ -249,6 +249,13 @@ Settled while building item 3.1 (Q153).
 - Protected (WF-04), `tools/simulator/findViewProblems.ts`: the simulator expects the three new parts in every view. Option: none. Shows up
   nowhere.
 
+Settled while building item 3.2 (Q154).
+
+- Q154.1: a tile can be chosen only when the game would accept the action at that moment, its cost included; outside the player's turn no tile
+  can. Option: also show tiles the player cannot pay for, or in other players' turns. Shows up in which tiles glow (items 7.1 and 8).
+- Protected (WF-04), `tools/simulator/findViewProblems.ts`: the simulator expects the tiles that can be chosen in every view. Option: none. Shows
+  up nowhere.
+
 ## Waiting for the owner
 
 - [ ] **The go-ahead to publish the rulebook page again** (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -309,6 +316,9 @@ could go on. The owner wants the pictures after the game changes (point 18), so 
 - At or near the size limit (TS-12): `SiteStore.ts`, `LiveMatch.ts`, `RoomRowFollower.ts`, `Room.ts`, `handleActionMessage.ts`. Put new work
   beside them.
 - The full check took 3.8 and 4.0 of its 5 minutes at the start (2026-12-26). Keep new tests short, and say in the report when it goes over.
+- When scenarios with a time limit ("within 2 seconds", "just within the minute") or server tests fail by time-out, look at the disk of the temp
+  folder first. On 2026-12-26 C: was saturated; the check failed with and without item 3.2, and passed in 3.9 minutes with `TEMP` and
+  `TMP` set to a folder in `node_modules/.cache/` on D: for that one command.
 
 ### The rules and the server
 
@@ -346,11 +356,20 @@ could go on. The owner wants the pictures after the game changes (point 18), so 
     `ownViewOf.ts` and `findViewProblems.ts`. 11: `learnings.foraging` holds the same lines as `tileBonuses` without the tiles; take it out of the
     view when "Foraging" leaves Learnings. A line can have an empty `at` (no such tile discovered yet). `BoardActions.tsx` does not read
     `boardActions` yet. The card row's note still says "steal: -3 Influence, 1 more per unspent".
-- [ ] **3.2 The tiles that can be chosen, in the view** [before] (large). FE-02, UI2.2. In `OwnView`, for each unit and each action
+- [x] **3.2 The tiles that can be chosen, in the view** [before] (large). FE-02, UI2.2. In `OwnView`, for each unit and each action
   of 7.1 and 8 the hexes that can be chosen: move, attack, escape, create, helper of a build, upgrade or rebuild, domesticate, exhaust,
   recover, home terrain. Made from the engine's own rejections, never a second set of rules. Then the client's own workings go in 7.1
   and 8: `attackTargets.ts`, `createPlaces.ts`, `faceUpNeighbours.ts`, `adoptButtonsOf.ts`. Watch `server-cpu-per-action` (10 ms). Only face-up hexes,
   so nothing of the shore shows.
+  - Done (2026-12-26). `OwnView.tileChoices` (`TileChoices.ts`): for each unit (`units`, found by `unit`, its tile) `move`, `attack`, `create` (per
+    `partner`), `buildHelpers`, `upgradeHelpers`, `rebuild` (per `level`) and `domesticate` (per `kind`); for the tribe `exhaust`, `recover`,
+    `homeTerrain` and `escape`. Made by trying each action on the engine's own functions. `server-cpu-per-action` 2.11 → 2.67 ms.
+  - For later items, 7.1 and 8: a tile is listed only when the action would be accepted now, its cost included, so an empty list also means "cannot pay"
+    or "too weak", and the view does not say which. Every list is empty outside the player's turn, while a choice waits, and when the match is over
+    or closed (Q154). An attack can still need "take" or "destroy" and Plenty's choice, as today. `escape` holds each last tile with the
+    `path` to send. After 8, `domesticationRange` has no reader left in the client; take it out of the view then.
+  - For item 2: `domesticate.ts` accepts a face-down hex today when its extra type fits, which gives its type away; RM8.8 must refuse it there. The
+    lists hold face-up hexes only already.
 
 ### The map
 
