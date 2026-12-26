@@ -5,25 +5,29 @@ import type { PlayerView } from "../shared/PlayerView";
 import { chooseHex } from "./chooseHex";
 import type { GameChoices } from "./GameChoices";
 import type { GameStore } from "./GameStore";
-import { isDiscoveredHex } from "./isDiscoveredHex";
-import { myUnits } from "./myUnits";
+import { moveChoiceOf } from "./moveChoiceOf";
 import { nextScoutStep } from "./nextScoutStep";
+import { ownUnitAt } from "./ownUnitAt";
 import { scoutIntentFor } from "./scoutIntentFor";
+import { useSelectedHex } from "./useSelectedHex";
+import { useTileChoosing } from "./useTileChoosing";
 
 export function useGameChoices(store: GameStore, view: PlayerView): GameChoices {
-  const [chosen, setChosen] = useState<HexKey | null>(null);
+  const { selected, selectedUnit, setSelected } = useSelectedHex(view);
   const [scoutFrom, setScoutFrom] = useState<HexKey | null>(null);
-  const units = myUnits(view);
-  const selected = chosen !== null && isDiscoveredHex(view, chosen) ? chosen : null;
-  const selectedUnit = units.some((unit) => unit.at === selected) ? selected : null;
-  const scoutStep = nextScoutStep(
-    view,
-    units.some((unit) => unit.at === scoutFrom) ? scoutFrom : null,
-  );
+  const scoutStep = nextScoutStep(view, ownUnitAt(view, scoutFrom));
   function send(intent: GameIntent): void {
     store.sendIntent(intent);
-    setChosen(null);
+    setSelected(null);
     setScoutFrom(null);
+  }
+  const tileChoosing = useTileChoosing(
+    scoutStep === null ? moveChoiceOf(view, selectedUnit) : null,
+    send,
+  );
+  function select(at: HexKey | null): void {
+    tileChoosing.letGo();
+    setSelected(at);
   }
   function chooseMapHex(at: HexKey): void {
     if (scoutStep !== null) {
@@ -33,25 +37,27 @@ export function useGameChoices(store: GameStore, view: PlayerView): GameChoices 
       }
       return;
     }
-    const choice = chooseHex(view, selected, at);
+    const choice = chooseHex({ view, selected, ...tileChoosing }, at);
     switch (choice.kind) {
-      case "move":
-        send(choice.intent);
+      case "pick":
+        tileChoosing.pick(choice.at);
         break;
       case "select":
-        setChosen(choice.at);
+        select(choice.at);
         break;
-      case "clear":
-        setChosen(null);
-        break;
-      case "none":
+      case "let_go":
+        tileChoosing.letGo();
         break;
     }
   }
   return {
     selected,
     scoutStep,
+    tileChoosing,
     chooseHex: chooseMapHex,
+    selectHex: (at) => {
+      select(at === selected ? null : at);
+    },
     send,
     startScout: () => {
       setScoutFrom(selectedUnit);

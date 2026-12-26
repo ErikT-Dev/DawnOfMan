@@ -5,12 +5,14 @@ import { areFaceUp } from "./areFaceUp";
 import { checkScreen } from "./checkScreen";
 import { expectMatchStarted } from "./expectMatchStarted";
 import { expectNoLeaks } from "./expectNoLeaks";
+import { moveIfPossible } from "./moveIfPossible";
 import { onlineStatusOf } from "./onlineStatusOf";
 import { restartRoomOf } from "./restartRoomOf";
 import { scoutAndMove } from "./scoutAndMove";
 import { screenshot } from "./screenshot";
 import { secondWindow } from "./secondWindow";
 import { test } from "./test";
+import { tilesToChoose } from "./tilesToChoose";
 import { visitRequests } from "./visitRequests";
 import { waitingRequestsPerMinute } from "./waitingRequestsPerMinute";
 import { WorkerTraffic } from "./WorkerTraffic";
@@ -39,13 +41,12 @@ function playerOn(page: Page, name: string): Player {
   return { page, traffic: new WorkerTraffic(page), username: newUsername(name) };
 }
 
-async function moveBackAndSeeItRejected(page: Page, from: string, at: string): Promise<void> {
+async function seeNoMoveLeftAndATrainingRejected(page: Page, at: string): Promise<void> {
   await page.getByRole("button", { name: `Human on ${at}`, exact: true }).click();
-  await page
-    .getByRole("list", { name: "Move to" })
-    .getByRole("button", { name: from, exact: true })
-    .click();
-  await expect(page.getByRole("alert")).toHaveText(REASON_TEXTS.no_move_left);
+  await expect(page.getByRole("button", { name: "Train the unit" })).toBeVisible();
+  await expect(tilesToChoose(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Train the unit" }).click();
+  await expect(page.getByRole("alert")).toHaveText(REASON_TEXTS.not_unlocked);
   await page.getByRole("button", { name: "Dismiss" }).click();
   await expect(page.getByRole("alert")).toHaveCount(0);
   await expect(page.getByRole("button", { name: `Human on ${at}`, exact: true })).toBeVisible();
@@ -117,9 +118,9 @@ test("two players play the first path through refresh and room restart", async (
   const match = { request, code: start.code, players: 2 } as const;
 
   const movedTo =
-    await test.step("the first player scouts, moves onto a turned-up hex and a second move is rejected", async () => {
+    await test.step("the first player scouts, moves onto a turned-up hex, has no move left and sees a training rejected", async () => {
       const scouted = await scoutAndMove(firstToPlay.page, match);
-      await moveBackAndSeeItRejected(firstToPlay.page, scouted.movedFrom, scouted.movedTo);
+      await seeNoMoveLeftAndATrainingRejected(firstToPlay.page, scouted.movedTo);
       await expect.poll(() => areFaceUp(secondToPlay.traffic, scouted.turnedUp)).toBe(true);
       await screenshot(secondToPlay.page, testInfo, "game-other-player");
       return scouted.movedTo;
@@ -141,6 +142,9 @@ test("two players play the first path through refresh and room restart", async (
     await expect(firstToPlay.page.getByRole("heading", { name: "Round 2" })).toBeVisible();
   });
   await checkScreen(firstToPlay.page, testInfo, "game");
+  await test.step("the first player moves a unit to a glowing tile", async () => {
+    await moveIfPossible(firstToPlay);
+  });
 
   await expectNoLeaks([ann, bob], start.code, request);
 });

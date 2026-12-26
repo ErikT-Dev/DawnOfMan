@@ -88,7 +88,6 @@ describe("GameScreen selected hex panel and bottom bar", () => {
         .map((piece) => piece.textContent),
     ).toEqual(["Your village"]);
     expect(within(hex).queryByRole("list", { name: "Unit actions" })).toBeNull();
-    expect(within(bottomBar()).queryByRole("list", { name: "Move to" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Map hex 0,0" }));
     expect(bottomBar().textContent).toContain("SelectedHuman on Hex 2, Forest");
     fireEvent.click(screen.getByRole("button", { name: "Map hex 1,0" }));
@@ -98,11 +97,10 @@ describe("GameScreen selected hex panel and bottom bar", () => {
     );
   });
 
-  it("shows the selected unit, its moves and End turn in the bottom bar", () => {
+  it("shows the selected unit and End turn in the bottom bar", () => {
     openWithView(sampleView(1));
     expect(bottomBar().textContent).toContain("SelectedNothing");
     selectUnitOnForest();
-    expect(within(bottomBar()).getByRole("list", { name: "Move to" })).toBeDefined();
     expect(bottomBar().textContent).toContain("SelectedHuman on Hex 2, Forest");
     expect(within(bottomBar()).getByRole("button", { name: "End turn" })).toBeDefined();
   });

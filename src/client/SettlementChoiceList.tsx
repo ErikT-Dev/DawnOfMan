@@ -8,10 +8,10 @@ import { settlementText } from "./settlementText";
 type Props = {
   readonly view: PlayerView;
   readonly selected: HexKey | null;
-  readonly onChooseHex: (at: HexKey) => void;
+  readonly onSelectHex: (at: HexKey) => void;
 };
 
-export function SettlementChoiceList({ view, selected, onChooseHex }: Props): ReactElement | null {
+export function SettlementChoiceList({ view, selected, onSelectHex }: Props): ReactElement | null {
   const settlements = mySettlements(view);
   if (settlements.length === 0) {
     return null;
@@ -27,7 +27,7 @@ export function SettlementChoiceList({ view, selected, onChooseHex }: Props): Re
               className={styles["choice"]}
               aria-pressed={settlement.at === selected}
               onClick={() => {
-                onChooseHex(settlement.at);
+                onSelectHex(settlement.at);
               }}
             >
               {settlementText(view, settlement)}

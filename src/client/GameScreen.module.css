@@ -44,6 +44,28 @@
   pointer-events: auto;
 }
 
+.hud > .tileSentence {
+  position: absolute;
+  top: calc(2 * var(--layout-edge) + var(--layout-top-bar-height));
+  right: var(--game-map-right);
+  left: calc(2 * var(--layout-edge) + var(--layout-side-panel-width));
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: calc(
+    100% - 4 * var(--layout-edge) - var(--layout-side-panel-width) - var(--layout-stats-panel-width)
+  );
+  margin: 0 auto;
+  padding: 10px 18px;
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-panel);
+  background: var(--colour-panel);
+  box-shadow: var(--shadow-panel);
+  color: var(--colour-text);
+  font-size: var(--font-size-lead);
+  text-align: center;
+  pointer-events: none;
+}
+
 .topBar {
   position: absolute;
   top: var(--layout-edge);

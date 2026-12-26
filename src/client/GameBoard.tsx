@@ -5,6 +5,7 @@ import type { RoomView } from "../shared/RoomView";
 import { AskedRematch } from "./AskedRematch";
 import { BottomBar } from "./BottomBar";
 import type { GameChoices } from "./GameChoices";
+import { GameHud } from "./GameHud";
 import { GameLeftColumn } from "./GameLeftColumn";
 import { GameMapPlace } from "./GameMapPlace";
 import { GameMessages } from "./GameMessages";
@@ -20,7 +21,6 @@ import { OpenGameWindow } from "./OpenGameWindow";
 import { TurnBar } from "./TurnBar";
 import { useGameChoices } from "./useGameChoices";
 import { useGameWindow } from "./useGameWindow";
-import { useScreenScale } from "./useScreenScale";
 import { useShownTribe } from "./useShownTribe";
 
 type Props = {
@@ -48,7 +48,6 @@ export function GameBoard(props: Props): ReactElement {
   const { shownSeat, showTribe } = useShownTribe(view);
   const { openWindow, toggleWindow, closeWindow } = useGameWindow(view, props.matchRecord !== null);
   const [hexPicture, setHexPicture] = useState<HTMLCanvasElement | null>(null);
-  const scale = useScreenScale();
   const messages = <GameMessages store={store} state={state} />;
   const vote = isStillPlaying(view) ? (
     <OpenCloseVote room={room} clockOffsetMs={state.clockOffsetMs} steps={steps} />
@@ -63,9 +62,10 @@ export function GameBoard(props: Props): ReactElement {
         view={view}
         selected={choices.selected}
         selectedHexPicture={hexPicture}
+        tileChoosing={choices.tileChoosing}
         onChooseHex={choices.chooseHex}
       />
-      <div className={styles["hud"]} style={{ zoom: scale }}>
+      <GameHud tileChoosing={choices.tileChoosing}>
         <TurnBar {...shared} {...windows} />
         <GameLeftColumn
           {...shared}
@@ -98,7 +98,7 @@ export function GameBoard(props: Props): ReactElement {
           {vote}
           <AskedRematch room={room} store={store} state={state} />
         </OpenGameWindow>
-      </div>
+      </GameHud>
     </section>
   );
 }

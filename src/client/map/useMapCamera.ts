@@ -38,6 +38,11 @@ function panCamera(camera: MapCamera, x: number, y: number): MapCamera {
   return { ...camera, panX: camera.panX + x, panY: camera.panY + y };
 }
 
+function stepInside(value: number, reach: number): number {
+  const most = Math.max(0, reach);
+  return Math.min(most, Math.max(-most, value)) - value;
+}
+
 function pointerHandlersOf({
   camera,
   roomCentre,
@@ -75,6 +80,9 @@ function pointerHandlersOf({
     onPointerLeave: () => {
       dragStart.current = null;
     },
+    onKeyDown: () => {
+      hasDragged.current = false;
+    },
   };
 }
 
@@ -105,6 +113,13 @@ export function useMapCamera(roomCentre: ScreenOffset, openingCamera: MapCamera)
     },
     panRight: () => {
       changeCamera((current) => panCamera(current, -PAN_STEP, 0));
+    },
+    bringIntoView: (place, reach) => {
+      const x = stepInside(place.x, reach.x);
+      const y = stepInside(place.y, reach.y);
+      if (x !== 0 || y !== 0) {
+        changeCamera((current) => panCamera(current, x, y));
+      }
     },
     unlessDragged: (action) => (value) => {
       if (!hasDragged.current) {

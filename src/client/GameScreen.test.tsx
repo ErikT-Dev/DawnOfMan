@@ -110,30 +110,6 @@ describe("GameScreen", () => {
     expect(screen.getByRole("region", { name: "Your board" })).toBeDefined();
   });
 
-  it("moves a unit by keyboard: select it, then a neighbouring hex", () => {
-    const rooms = new FakeGameRooms();
-    openGameScreen(rooms);
-    deliverView(rooms, sampleView(1));
-    expect(screen.queryByRole("list", { name: "Move to" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Human on Hex 2, Forest" }));
-    expect(
-      screen.getByRole("button", { name: "Human on Hex 2, Forest" }).getAttribute("aria-pressed"),
-    ).toBe("true");
-    fireEvent.click(screen.getByRole("button", { name: "Hex 12, Meadows" }));
-    expect(rooms.room.sentMessages()).toEqual([
-      expect.objectContaining({ type: "move", from: "0,0", to: "1,0", stateVersion: 1 }),
-    ]);
-    expect(screen.getByRole("status").textContent).toBe("Moving the unit.");
-    act(() => {
-      rooms.room.deliver({
-        type: "accepted",
-        protocolVersion: PROTOCOL_VERSION,
-        actionId: FIRST_ACTION,
-      });
-    });
-    expect(screen.getByRole("status").textContent).toBe("");
-  });
-
   it("sends End turn and shows a rejection in words until it is dismissed", () => {
     const rooms = new FakeGameRooms();
     openGameScreen(rooms);

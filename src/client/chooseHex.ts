@@ -2,25 +2,19 @@ import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import type { HexChoice } from "./HexChoice";
 import { isDiscoveredHex } from "./isDiscoveredHex";
-import { mySettlements } from "./mySettlements";
-import { myUnits } from "./myUnits";
+import type { TileChoosing } from "./TileChoosing";
 
-function hasOwnPiece(view: PlayerView, at: HexKey): boolean {
-  return [...myUnits(view), ...mySettlements(view)].some((piece) => piece.at === at);
-}
+type Choosing = Pick<TileChoosing, "choice" | "picked"> & {
+  readonly view: PlayerView;
+  readonly selected: HexKey | null;
+};
 
-function canMoveTo(view: PlayerView, unit: HexKey | null, at: HexKey): boolean {
-  return view.own.tileChoices.units.some(
-    (choices) => choices.unit === unit && choices.move.includes(at),
-  );
-}
-
-export function chooseHex(view: PlayerView, selected: HexKey | null, at: HexKey): HexChoice {
+export function chooseHex({ view, selected, choice, picked }: Choosing, at: HexKey): HexChoice {
+  if (choice?.tiles.some((tile) => tile.at === at) === true) {
+    return { kind: "pick", at };
+  }
   if (selected === at) {
-    return { kind: "clear" };
+    return picked === null ? { kind: "select", at: null } : { kind: "let_go" };
   }
-  if (selected !== null && canMoveTo(view, selected, at) && !hasOwnPiece(view, at)) {
-    return { kind: "move", intent: { type: "move", from: selected, to: at } };
-  }
-  return isDiscoveredHex(view, at) ? { kind: "select", at } : { kind: "none" };
+  return isDiscoveredHex(view, at) ? { kind: "select", at } : { kind: "let_go" };
 }

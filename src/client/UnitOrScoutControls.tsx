@@ -10,7 +10,7 @@ type Props = {
 };
 
 export function UnitOrScoutControls({ view, choices }: Props): ReactElement {
-  const { selected, scoutStep, send } = choices;
+  const { selected, scoutStep } = choices;
   if (scoutStep !== null) {
     return (
       <ScoutControls
@@ -26,8 +26,7 @@ export function UnitOrScoutControls({ view, choices }: Props): ReactElement {
     <UnitControls
       view={view}
       selected={selected}
-      onChooseHex={choices.chooseHex}
-      onSend={send}
+      onSelectHex={choices.selectHex}
       onStartScout={choices.startScout}
     />
   );

@@ -22,7 +22,6 @@ type ScoutingMatch = {
 
 type ScoutedMove = {
   readonly turnedUp: ReadonlyArray<HexKey>;
-  readonly movedFrom: string;
   readonly movedTo: string;
 };
 
@@ -102,5 +101,5 @@ export async function scoutAndMove(
   await expect(
     choices(page, "Your units").getByRole("button", { name: `Human on ${to}`, exact: true }),
   ).toBeVisible();
-  return { turnedUp: [first, ...later], movedFrom: from, movedTo: to };
+  return { turnedUp: [first, ...later], movedTo: to };
 }

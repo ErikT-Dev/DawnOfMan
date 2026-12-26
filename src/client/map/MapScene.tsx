@@ -1,0 +1,64 @@
+import type { ReactElement } from "react";
+import type { HexKey } from "../../shared/HexKey";
+import type { HexView } from "../../shared/HexView";
+import type { PlayerView } from "../../shared/PlayerView";
+import { settlementOnHex } from "../settlementOnHex";
+import type { TileChoosing } from "../TileChoosing";
+import { Fog } from "./Fog";
+import type { HexBoard } from "./HexBoard";
+import { HexTile } from "./HexTile";
+import type { MapModel } from "./MapModel";
+import type { MapModels } from "./MapModels";
+import { MapPieces } from "./MapPieces";
+import { MapScenery } from "./MapScenery";
+import { TileGlow } from "./TileGlow";
+import { tileModelNameOf } from "./tileModelNameOf";
+import { UndiscoveredTile } from "./UndiscoveredTile";
+
+type Props = {
+  readonly view: PlayerView;
+  readonly selected: HexKey | null;
+  readonly boards: ReadonlyArray<HexBoard>;
+  readonly models: MapModels | null;
+  readonly tileChoosing: TileChoosing;
+  readonly onChoose: (at: HexKey) => void;
+};
+
+function tileModelOf(models: MapModels | null, hex: HexView): MapModel | null {
+  return models === null ? null : (models[tileModelNameOf(hex)] ?? null);
+}
+
+export function MapScene(props: Props): ReactElement {
+  const { view, selected, boards, models, tileChoosing, onChoose } = props;
+  const { choice, picked } = tileChoosing;
+  return (
+    <>
+      {models === null ? null : <MapScenery hexes={view.hexes} models={models} />}
+      {view.hexes.map((hex) =>
+        hex.kind === "face_up" ? (
+          <HexTile
+            key={hex.at}
+            hex={hex}
+            model={tileModelOf(models, hex)}
+            board={boards.find((board) => board.at === hex.at) ?? null}
+            settledBy={settlementOnHex(view, hex.at)?.seat ?? null}
+            isSelected={hex.at === selected}
+            onChoose={onChoose}
+          />
+        ) : (
+          <UndiscoveredTile key={hex.at} at={hex.at} onChoose={onChoose} />
+        ),
+      )}
+      <Fog hexes={view.hexes} />
+      {choice?.tiles.map(({ at }) => (
+        <TileGlow
+          key={at}
+          at={at}
+          isSettled={settlementOnHex(view, at) !== null}
+          isPicked={at === picked?.at}
+        />
+      ))}
+      <MapPieces view={view} models={models} onChoose={onChoose} />
+    </>
+  );
+}

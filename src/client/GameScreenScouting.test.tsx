@@ -97,7 +97,7 @@ describe("scouting on the game screen", () => {
     deliverView(rooms, scoutingView(["-1,0"]));
     fireEvent.click(screen.getByRole("button", { name: "Scout" }));
     fireEvent.click(screen.getByRole("button", { name: "Cancel scouting" }));
-    expect(screen.getByRole("list", { name: "Move to" })).toBeDefined();
+    expect(screen.queryByRole("list", { name: "Turn up first" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Scout" }));
     fireEvent.click(screen.getByRole("button", { name: "Face-down hex -1,0" }));
     act(() => {

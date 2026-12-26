@@ -1,47 +1,11 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { sampleView } from "../hosts/testing/sampleView";
-import type { FaceUpHexView } from "../shared/FaceUpHexView";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
-import { sampleTribe } from "../shared/testing/sampleTribe";
 import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
-
-const TAIGA_WITH_PLENTY: FaceUpHexView = {
-  kind: "face_up",
-  at: "2,0",
-  hex: 30,
-  land: "Taiga",
-  forage: "Food",
-  extra: "Herds",
-  effect: { Food: 2 },
-  exhaustedBy: null,
-  isRecovered: false,
-  eventSpots: ["Plenty"],
-  needsPlentyChoice: false,
-};
-
-function viewWithMoves(move: ReadonlyArray<HexKey>): PlayerView {
-  const view = sampleView(1);
-  const unit = {
-    unit: "0,0",
-    move,
-    attack: [],
-    create: [],
-    buildHelpers: [],
-    upgradeHelpers: [],
-    rebuild: [],
-    domesticate: [],
-  } as const;
-  return {
-    ...view,
-    hexes: [...view.hexes, TAIGA_WITH_PLENTY, { kind: "face_down", at: "0,1" }],
-    tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, ["2,0"])],
-    own: { ...view.own, tileChoices: { ...view.own.tileChoices, units: [unit] } },
-  };
-}
+import { viewWithMoves } from "./testing/viewWithMoves";
 
 function openWithView(view: PlayerView): FakeGameRooms {
   const rooms = new FakeGameRooms();
@@ -85,16 +49,6 @@ describe("clicking tiles on the map", () => {
     clickMapHex("0,1");
     expect(isMapHexSelected("0,0")).toBe(true);
     expect(rooms.room.sentMessages()).toEqual([]);
-  });
-
-  it("moves the selected unit to a tile it can move to", () => {
-    const rooms = openWithView(viewWithMoves(["1,0"]));
-    clickMapHex("0,0");
-    clickMapHex("1,0");
-    expect(rooms.room.sentMessages()).toEqual([
-      expect.objectContaining({ type: "move", from: "0,0", to: "1,0" }),
-    ]);
-    expect(isMapHexSelected("0,0")).toBe(false);
   });
 
   it("opens the panel of a tile the selected unit cannot move to", () => {

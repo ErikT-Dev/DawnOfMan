@@ -12,6 +12,9 @@ type ProbeProps = {
   readonly openingCamera?: MapCamera;
 };
 
+const TILE_PLACE = { x: 300, y: -150 };
+const ROOM_REACH = { x: 200, y: 200 };
+
 function CameraProbe({
   roomCentre = { x: 0, y: 0 },
   openingCamera = WHOLE_FOG_CAMERA,
@@ -30,6 +33,14 @@ function CameraProbe({
         })}
       >
         Hex
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          camera.bringIntoView(TILE_PLACE, ROOM_REACH);
+        }}
+      >
+        Show tile
       </button>
       <MapCameraControls control={camera} />
       <p>{`zoom ${zoom.toFixed(4)} pan ${panX.toFixed(1)} ${panY.toFixed(1)} chosen ${chosen}`}</p>
@@ -83,6 +94,21 @@ describe("the map camera", () => {
     render(<CameraProbe />);
     drag(screen.getByRole("img", { name: "Map" }), 30);
     expect(shown()).toBe("zoom 1.0000 pan 30.0 30.0 chosen 0");
+  });
+
+  it("chooses a hex by keyboard after a drag", () => {
+    render(<CameraProbe />);
+    const map = screen.getByRole("img", { name: "Map" });
+    drag(map, 30);
+    fireEvent.keyDown(map, { key: "Enter" });
+    fireEvent.click(screen.getByRole("button", { name: "Hex" }));
+    expect(shown()).toBe("zoom 1.0000 pan 30.0 30.0 chosen 1");
+  });
+
+  it("moves only as far as needed to bring a tile into view", () => {
+    render(<CameraProbe />);
+    fireEvent.click(screen.getByRole("button", { name: "Show tile" }));
+    expect(shown()).toBe("zoom 1.0000 pan -100.0 0.0 chosen 0");
   });
 
   it("chooses a hex on a click that hardly moves", () => {
