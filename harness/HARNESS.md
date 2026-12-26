@@ -189,8 +189,8 @@ people who run the site do. A step's `action` names the action ("Actions"); its 
 | `from`, `to` | Where a unit moves or attacks from, and to. |
 | `at` | The hex the action is about. |
 | `unit` | The unit that acts, by its hex. |
-| `reveal` | The face-down hexes a scout turns up, in order. |
-| `move_to` | Where a scouting unit moves after scouting, if anywhere. |
+| `reveal` | The face-down hexes a `scout` turns up, in order. |
+| `move_to` | Where a scouting unit moves after scouting; left out, it stays. |
 | `parents` | The two [Human] that create a unit. |
 | `helper` | The second [Human] of a build, upgrade or rebuild. |
 | `card` | A card number. |
@@ -246,6 +246,7 @@ settlements are compared by position, so only the ones written are checked.
 | `game_over` | Whether the match has ended. |
 | `winners` | The seats that won. |
 | `view` | Per seat, what that player's view holds, with the fields of `then`; a value hidden from them is `hidden` (V, MP-02). |
+| `view` fields of their own | `shown` on a hex: whether the view holds it at all (M3.3). `scouting`: the scouting under way, with `unit`, `opened`, `can_uncover` and `can_enter`, or `none` (U6.2, U6.3). `steal_prices`: per card number, the Influence that stealing it costs this player (D4.1). `board_actions`: what the player can pay for now, as `boxes`, `clear_marks` and `influence_to_craft` (TB5, TB6.2). `tile_bonuses`: the lines of "Your tile bonuses", each with `hexes`, `near`, `gain`, `at` and `from` (UI2.6). |
 | `log` | Entries the match's action log must hold, such as `time_out` (TL3.3); on the site, the log of the last replay record exported (RM6.1). |
 | `accounts` | Accounts, with the fields of "An account in `given`", and `exists`. |
 | `rooms` | Rooms, with the fields of "A room in `given`", and `exists`. |
@@ -264,7 +265,10 @@ Every `action` a step can name. Game actions follow A1.4 and are taken by a seat
 | Action | Fields | Rules |
 |---|---|---|
 | `move` | `from`, `to` | U4 |
-| `scout` | `unit`, `reveal`, `move_to` | U6 |
+| `start_scouting` | `unit`, `at` | U6.1, U6.2 |
+| `uncover` | `at` | U6.2, U6.4 |
+| `finish_scouting` | `move_to` | U6.3 |
+| `scout` | `unit`, `reveal`, `move_to` | U6; a whole scouting in one step |
 | `create` | `parents`, `at` | U5 |
 | `train` | `at` | U7 |
 | `forage` | `at`, `choice` | W1 |
@@ -294,6 +298,11 @@ Every `action` a step can name. Game actions follow A1.4 and are taken by a seat
 | `escape` | `path` | C3, TL2 |
 | `make_room` | `make_room`, left out to let the gain go | TB1.2 |
 | `resync` | | MP-05 |
+
+`start_scouting` opens the first hex and pays, `uncover` opens each further one, and
+`finish_scouting` moves the unit or lets it stay. `scout` stands for all of them in order: a
+`start_scouting` for the first hex of `reveal`, an `uncover` for each other one, and a
+`finish_scouting` with `move_to`. When one is refused, the rest are not sent.
 
 Every game step may also carry `make_room`, `protocol_version`, `token`, `action_id`,
 `state_version` and `raw`.
@@ -418,7 +427,7 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 |---|---|
 | `game_over` | The match has ended. |
 | `not_your_turn` | It is another player's turn, or another player's choice is waiting. |
-| `choice_waiting` | A choice outside the actions must be made first (TL2). |
+| `choice_waiting` | A choice outside the actions must be made first (TL2), or a scouting is not finished (U6.2). |
 | `nothing_to_choose` | No such choice is waiting. |
 | `cannot_pay` | The cost cannot be paid in full (A1.5). |
 | `no_such_unit` | No unit of the player stands there, or not of the kind the action needs. |
@@ -428,7 +437,7 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 | `not_neighbouring` | The hexes are not neighbours, or not within the needed distance. |
 | `cannot_enter` | The unit may not enter that hex (M3.1, M4, U4.3, U4.4, E1.4). |
 | `hex_occupied` | A unit stands there (U2.1). |
-| `hex_face_down` | The hex is face down (M3.1). |
+| `hex_face_down` | The hex is face down (M3.1), or the place is out of the player's sight, whether land or open sea lies there (RM8.8). |
 | `not_face_down` | A hex to turn up is already face up (U6.2). |
 | `cannot_forage` | The hex cannot be foraged (W1.6, W4.2, ST3.3). |
 | `cannot_exhaust` | The hex has a settlement (W4.3), or already has an exhaustion counter (W4.1). |

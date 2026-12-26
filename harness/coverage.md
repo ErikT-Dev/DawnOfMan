@@ -40,9 +40,9 @@ it by hand.
 | M2.2 | events (1) | Covered |
 | M2.3 | foraging (1), meeting (2), settlement-techs (1), settlements (1), units (2) | Covered |
 | M3.1 | foraging (1), map (1) | Covered |
-| M3.2 | map (1), scouting (1) | Covered |
-| M3.3 | map (1) | Covered |
-| M4.1 | moving (2), units (1) | Covered |
+| M3.2 | map (1), scouting (1), scouting-steps (1) | Covered |
+| M3.3 | map (1), undiscovered (4) | Covered |
+| M4.1 | moving (2), scouting-steps (1), units (1) | Covered |
 | M4.2 | moving (2) | Covered |
 | M4.3 | combat (2), moving (5) | Covered |
 | M4.4 | techs (2) | Covered |
@@ -100,11 +100,11 @@ it by hand.
 | TB4.5 | foraging (2), settlements (2), techs (3), turns (2) | Covered |
 | TB5.1 | tribe (1) | Covered |
 | TB5.2 | tribe (1) | Covered |
-| TB5.3 | actions (1), tribe (4) | Covered |
-| TB5.4 | tribe (3) | Covered |
+| TB5.3 | actions (1), board-help (2), tribe (4) | Covered |
+| TB5.4 | board-help (1), tribe (3) | Covered |
 | TB5.5 | scoring (2), tribe (2) | Covered |
 | TB6.1 | tribe (1) | Covered |
-| TB6.2 | actions (1), settlements (1), tribe (1) | Covered |
+| TB6.2 | actions (1), board-help (1), settlements (1), tribe (1) | Covered |
 | TB6.3 | tribe (1) | Covered |
 | TB7.1 | ages (1), techs (1), traditions (3), upkeep (2) | Covered |
 | TB7.2 | upkeep (1) | Covered |
@@ -134,11 +134,11 @@ it by hand.
 | U4.5 | techs (1) | Covered |
 | U5.1 | meeting (1), units (6) | Covered |
 | U5.2 | units (2) | Covered |
-| U6.1 | scouting (4) | Covered |
-| U6.2 | scouting (5) | Covered |
-| U6.3 | scouting (2) | Covered |
-| U6.4 | techs (1) | Covered |
-| U6.5 | scouting (1) | Covered |
+| U6.1 | scouting (4), scouting-steps (1) | Covered |
+| U6.2 | scouting (5), scouting-steps (12) | Covered |
+| U6.3 | scouting (2), scouting-steps (4) | Covered |
+| U6.4 | scouting-steps (2), techs (1) | Covered |
+| U6.5 | scouting (1), scouting-steps (1) | Covered |
 | U7.1 | actions (1), units (1) | Covered |
 | U7.2 | units (3) | Covered |
 | U7.3 | units (2) | Covered |
@@ -226,7 +226,7 @@ it by hand.
 | D3.1 | discovery (2) | Covered |
 | D3.2 | discovery (2), techs (1) | Covered |
 | D3.3 | discovery (1) | Covered |
-| D4.1 | actions (1), discovery (6) | Covered |
+| D4.1 | actions (1), board-help (2), discovery (6) | Covered |
 | D5.1 | scoring (1), turns (5) | Covered |
 | D5.2 | actions (1), discovery (6) | Covered |
 | D5.3 | discovery (1) | Covered |
@@ -234,13 +234,13 @@ it by hand.
 | D6.1 | ages (1), discovery (6) | Covered |
 | D6.2 | ages (1), discovery (2) | Covered |
 | D6.3 | discovery (5) | Covered |
-| D7.1 | discovery (2), techs (6) | Covered |
+| D7.1 | board-help (1), discovery (2), scouting-steps (1), techs (6) | Covered |
 | D7.2 | settlement-techs (3), techs (5) | Covered |
 | D7.3 | discovery (2), settlement-techs (1) | Covered |
 | D7.4 | techs (3) | Covered |
 | D7.5 | ages (1), discovery (3), techs (2) | Covered |
 | D7.6 | techs (2) | Covered |
-| D7.7 | techs (2) | Covered |
+| D7.7 | board-help (2), techs (2) | Covered |
 | D7.8 | settlement-techs (1) | Covered |
 | D7.9 | techs (2) | Covered |
 | D7.10 | techs (1) | Covered |
@@ -248,7 +248,7 @@ it by hand.
 | D7.12 | techs (1) | Covered |
 | D7.13 | techs (1) | Covered |
 | D7.14 | techs (2) | Covered |
-| D7.15 | ages (1), techs (3) | Covered |
+| D7.15 | ages (1), board-help (1), techs (3) | Covered |
 | D7.16 | settlement-techs (1), techs (3) | Covered |
 | D7.17 | settlement-techs (4) | Covered |
 | D7.18 | techs (5) | Covered |
@@ -342,8 +342,8 @@ it by hand.
 | Rule | Scenarios | Status |
 |---|---|---|
 | V1.1 | visibility (1) | Covered |
-| V1.2 | first-path (1), settlements (1), visibility (1) | Covered |
-| V2.1 | map (1) | Covered |
+| V1.2 | first-path (1), scouting-steps (1), settlements (1), visibility (1) | Covered |
+| V2.1 | board-help (1), map (1), undiscovered (1) | Covered |
 | V2.2 | visibility (1) | Covered |
 | V2.3 | visibility (1) | Covered |
 
@@ -360,7 +360,7 @@ it by hand.
 | TL1.7 | time (1) | Covered |
 | TL2.1 | combat (2), time (3) | Covered |
 | TL2.2 | time (8) | Covered |
-| TL3.1 | time (4) | Covered |
+| TL3.1 | scouting-steps (1), time (4) | Covered |
 | TL3.2 | time (4) | Covered |
 | TL3.3 | time (6) | Covered |
 | TL4.1 | time (1) | Covered |
@@ -443,6 +443,7 @@ it by hand.
 | RM8.5 | messages (3) | Covered |
 | RM8.6 | connections (1) | Covered |
 | RM8.7 | after-the-match (1), chat (1) | Covered |
+| RM8.8 | undiscovered (2) | Covered |
 | RM9.1 | maintenance (2) | Covered |
 | RM9.2 | maintenance (7) | Covered |
 | RM9.3 | maintenance (1) | Covered |
@@ -503,9 +504,9 @@ it by hand.
 | UI2.3 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design, the time with the phase 10 review. *(approved by the owner, 2026-12-11)* |
 | UI2.4 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design, the away marks and time banks with the phase 10 review. *(approved by the owner, 2026-12-11)* |
 | UI2.5 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
-| UI2.6 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
+| UI2.6 | board-help (5) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.7 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
-| UI2.8 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
+| UI2.8 | board-help (2) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.9 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.10 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design, the chat with the phase 12 review, the close vote and leaving with the phase 13 review. *(approved by the owner, 2026-12-11)* |
 | UI3.1 | screens (9) | Covered |
@@ -513,8 +514,8 @@ it by hand.
 
 ## Summary
 
-- Rules: 391
-- Scenarios: 817
+- Rules: 392
+- Scenarios: 846
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none

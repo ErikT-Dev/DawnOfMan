@@ -146,6 +146,17 @@ scenarios:
       - "A tech that can be mastered twice gives its effect each time"
       - "A tech that can be mastered twice cannot be mastered a third time"
       - "A tech with a Master again effect gives its second effect when mastered again"
+  board-help:
+    phase: "16"
+    names:
+      - "The view gives the full price of stealing each card"
+      - "A card with a discovered tech has no price"
+      - "The view says which experience boxes the player can use now"
+      - "With too little experience and Influence the view offers no board action"
+      - "The view lists the discovered tiles that give more because of a tech"
+      - "Bonuses for the same kind of tile are one line"
+      - "A connected bonus counts only the types of discovered hexes"
+      - "A connected bonus counts once its neighbour is discovered"
   chat:
     phase: "12"
     names:
@@ -570,6 +581,26 @@ scenarios:
       - "A player without Food cannot scout"
       - "The morning refills Action and Influence to their counts"
       - { name: "A Human that has moved is told it has no move left when it scouts towards a hex it cannot enter", phase: "07" }
+  scouting-steps:
+    phase: "16"
+    names:
+      - "The first hex opens at once and scouting is paid for then"
+      - "Every player sees a hex the moment scouting opens it"
+      - "The second hex is next to the unit and need not be next to the first one"
+      - "A second hex that is not next to the unit is refused"
+      - "A hex scouting has already opened cannot be opened again"
+      - "A scouting that has opened both its hexes opens no third one"
+      - "Scouting cannot be finished while a hex next to the unit can still be opened"
+      - "With one face-down hex next to the unit scouting goes straight on to its last step"
+      - "The unit may stay where it is after scouting"
+      - "The scouting unit can move only onto a hex it has just opened"
+      - "The scouting unit cannot move onto an opened hex it may not enter"
+      - "Another unit cannot move before the scouting is finished"
+      - "The turn cannot be ended before the scouting is finished"
+      - "When the time runs out halfway the opened hex stays open and the unit stays where it is"
+      - "A tech that adds a hex to scouting opens one more hex next to the unit"
+      - "With such a tech a scouting cannot be finished after two hexes"
+      - "A hex cannot be opened without a scouting"
   screens:
     phase: "08"
     names:
@@ -862,6 +893,13 @@ scenarios:
       - "The unit to lose cannot be chosen by another player"
       - "Counts that change in a turn take effect from the next morning"
       - "The new count is refilled from the next morning"
+  undiscovered:
+    phase: "16"
+    names:
+      - "Players see a face-down hex only when it is next to a face-up one"
+      - "Opening a hex shows the hexes around it"
+      - "An action on undiscovered land out of sight is refused as undiscovered"
+      - "An action on open sea out of sight gets the same answer as undiscovered land"
   units:
     phase: "05"
     names:
@@ -965,6 +1003,7 @@ invariants:
   - { id: state-version-moves-only-when-seen, phase: "02" }
   - { id: time-bank-within-bounds, phase: "10" }
   - { id: saved-state-loads, phase: "02" }
+  - { id: views-hide-the-shoreline, phase: "16" }
 budgets:
   - { id: rows-written-per-action, phase: "02" }
   - { id: alarm-writes-per-turn, phase: "10" }
@@ -984,3 +1023,7 @@ budgets:
   - { id: emails-per-day, phase: "11" }
   - { id: simulated-match-ends, phase: "07" }
   - { id: check-time, phase: "01" }
+  - { id: home-pictures, phase: "16" }
+  - { id: match-pictures, phase: "16" }
+  - { id: tech-picture-small, phase: "16" }
+  - { id: tech-picture-large, phase: "16" }

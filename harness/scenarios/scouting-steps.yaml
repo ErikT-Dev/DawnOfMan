@@ -1,0 +1,292 @@
+- name: The first hex opens at once and scouting is paid for then
+  covers: [U6.1, U6.2, U6.5]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,-1", hex: 23 }
+      - { at: "1,0", hex: 12, face_down: true }
+      - { at: "1,-1", hex: 19, face_down: true }
+      - { at: "2,-1", hex: 13, face_down: true }
+      - { at: "-1,1", hex: 9, face_down: true }
+      - { at: "5,0", hex: 4 }
+    tribes: &units
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+      "2": &other
+        units:
+          - { kind: Human, at: "5,0" }
+  when:
+    - { action: start_scouting, unit: "0,0", at: "1,0" }
+  then:
+    hexes:
+      - { at: "1,0", face_down: false }
+      - { at: "1,-1", face_down: true }
+    tribes:
+      "1":
+        food: 2
+        action: 1
+        influence: 0
+        craft: 1
+        units:
+          - { kind: Human, at: "0,0", moves_used: 1 }
+    view:
+      "1":
+        scouting: { unit: "0,0", opened: ["1,0"], can_uncover: ["1,-1", "-1,1"], can_enter: [] }
+
+- name: Every player sees a hex the moment scouting opens it
+  covers: [U6.2, M3.2, V1.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: start_scouting, unit: "0,0", at: "1,0" }
+  then:
+    view:
+      "2":
+        hexes:
+          - { at: "1,0", face_down: false, land: Meadows, forage: Food }
+          - { at: "1,-1", face_down: true, land: hidden, forage: hidden }
+
+- name: The second hex is next to the unit and need not be next to the first one
+  covers: [U6.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: start_scouting, unit: "0,0", at: "1,-1" }
+    - { action: uncover, at: "-1,1" }
+  then:
+    hexes:
+      - { at: "1,-1", face_down: false }
+      - { at: "-1,1", face_down: false }
+    tribes:
+      "1":
+        food: 2
+        action: 1
+        influence: 0
+        craft: 1
+    view:
+      "1":
+        scouting: { unit: "0,0", opened: ["1,-1", "-1,1"], can_uncover: [], can_enter: ["1,-1", "-1,1"] }
+
+- name: A second hex that is not next to the unit is refused
+  covers: [U6.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: start_scouting, unit: "0,0", at: "1,0" }
+    - { action: uncover, at: "2,-1" }
+  then:
+    rejected: not_neighbouring
+    hexes:
+      - { at: "2,-1", face_down: true }
+
+- name: A hex scouting has already opened cannot be opened again
+  covers: [U6.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: start_scouting, unit: "0,0", at: "1,0" }
+    - { action: uncover, at: "1,0" }
+  then:
+    rejected: not_face_down
+
+- name: A scouting that has opened both its hexes opens no third one
+  covers: [U6.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: start_scouting, unit: "0,0", at: "1,0" }
+    - { action: uncover, at: "1,-1" }
+    - { action: uncover, at: "-1,1" }
+  then:
+    rejected: invalid_choice
+    hexes:
+      - { at: "-1,1", face_down: true }
+
+- name: Scouting cannot be finished while a hex next to the unit can still be opened
+  covers: [U6.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: start_scouting, unit: "0,0", at: "1,0" }
+    - { action: finish_scouting }
+  then:
+    rejected: invalid_choice
+
+- name: With one face-down hex next to the unit scouting goes straight on to its last step
+  covers: [U6.2, U6.3]
+  given:
+    hexes: &one
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 12, face_down: true }
+      - { at: "2,0", hex: 13, face_down: true }
+      - { at: "5,0", hex: 23 }
+    tribes: *units
+  when:
+    - { action: start_scouting, unit: "0,0", at: "1,0" }
+    - { action: finish_scouting, move_to: "1,0" }
+  then:
+    hexes:
+      - { at: "1,0", face_down: false }
+      - { at: "2,0", face_down: true }
+    tribes:
+      "1":
+        craft: 1
+        units:
+          - { kind: Human, at: "1,0" }
+
+- name: The unit may stay where it is after scouting
+  covers: [U6.3]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: start_scouting, unit: "0,0", at: "1,0" }
+    - { action: uncover, at: "1,-1" }
+    - { action: finish_scouting }
+  then:
+    tribes:
+      "1":
+        action: 1
+        units:
+          - { kind: Human, at: "0,0", moves_used: 1 }
+    view:
+      "1":
+        scouting: none
+
+- name: The scouting unit can move only onto a hex it has just opened
+  covers: [U6.3]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: start_scouting, unit: "0,0", at: "1,0" }
+    - { action: uncover, at: "1,-1" }
+    - { action: finish_scouting, move_to: "0,-1" }
+  then:
+    rejected: invalid_choice
+
+- name: The scouting unit cannot move onto an opened hex it may not enter
+  covers: [U6.3, M4.1]
+  given:
+    hexes:
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 79, face_down: true }
+      - { at: "1,-1", hex: 19, face_down: true }
+      - { at: "5,0", hex: 23 }
+    tribes: *units
+  when:
+    - { action: start_scouting, unit: "0,0", at: "1,0" }
+    - { action: uncover, at: "1,-1" }
+    - { action: finish_scouting, move_to: "1,0" }
+  then:
+    rejected: cannot_enter
+    view:
+      "1":
+        scouting: { unit: "0,0", opened: ["1,0", "1,-1"], can_uncover: [], can_enter: ["1,-1"] }
+
+- name: Another unit cannot move before the scouting is finished
+  covers: [U6.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: start_scouting, unit: "0,0", at: "1,0" }
+    - { action: move, from: "-1,0", to: "0,-1" }
+  then:
+    rejected: choice_waiting
+
+- name: The turn cannot be ended before the scouting is finished
+  covers: [U6.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: start_scouting, unit: "0,0", at: "1,0" }
+    - { action: end_turn }
+  then:
+    rejected: choice_waiting
+
+- name: When the time runs out halfway the opened hex stays open and the unit stays where it is
+  covers: [U6.2, TL3.1]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: start_scouting, unit: "0,0", at: "1,0" }
+    - { action: wait, seconds: 300 }
+  then:
+    turn: 2
+    log: [time_out]
+    hexes:
+      - { at: "1,0", face_down: false }
+      - { at: "1,-1", face_down: true }
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+    view:
+      "2":
+        scouting: none
+
+- name: A tech that adds a hex to scouting opens one more hex next to the unit
+  covers: [U6.4, D7.1]
+  given:
+    hexes: *map
+    tribes:
+      "1": &scoutingTech
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        cards:
+          - { card: 6, discovered: [Scouting] }
+      "2": *other
+  when:
+    - { action: start_scouting, unit: "0,0", at: "1,0" }
+    - { action: uncover, at: "1,-1" }
+    - { action: uncover, at: "-1,1" }
+    - { action: finish_scouting }
+  then:
+    hexes:
+      - { at: "1,0", face_down: false }
+      - { at: "1,-1", face_down: false }
+      - { at: "-1,1", face_down: false }
+      - { at: "2,-1", face_down: true }
+    tribes:
+      "1":
+        food: 3
+        craft: 1
+
+- name: With such a tech a scouting cannot be finished after two hexes
+  covers: [U6.4]
+  given:
+    hexes: *map
+    tribes:
+      "1": *scoutingTech
+      "2": *other
+  when:
+    - { action: start_scouting, unit: "0,0", at: "1,0" }
+    - { action: uncover, at: "1,-1" }
+    - { action: finish_scouting }
+  then:
+    rejected: invalid_choice
+
+- name: A hex cannot be opened without a scouting
+  covers: [U6.2]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: uncover, at: "1,0" }
+  then:
+    rejected: nothing_to_choose

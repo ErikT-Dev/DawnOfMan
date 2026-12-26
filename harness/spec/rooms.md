@@ -133,6 +133,8 @@
 - **RM8.7** On one connection, a mute or an unmute less than 2 seconds after the last accepted one,
   and a rematch question less than 2 seconds after the last one it asked, are refused with
   `too_fast`.
+- **RM8.8** An action aimed at a place out of the player's sight (M3.3) is refused with
+  `hex_face_down`, whether an undiscovered hex or open sea lies there.
 
 ## 9. Maintenance
 

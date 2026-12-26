@@ -119,3 +119,27 @@
   unit: minutes, locally
   measured: the check's own timer
   why: Every phase must meet it (kit/process/plan.md).
+- id: home-pictures
+  name: The pictures the lobby loads
+  limit: 300
+  unit: KB, the largest of the 3 home backgrounds plus the hide's picture and edge
+  measured: harness project check, summing the files
+  why: One visit loads one background, and the lobby must open quickly.
+- id: match-pictures
+  name: The pictures a match loads when it opens
+  limit: 700
+  unit: KB, the drawn sea, the slate and its edge, the event icons and every picture file the map's fog, animals and storms use
+  measured: harness project check, summing the files
+  why: They load beside the models of game-assets, and a match must open within seconds.
+- id: tech-picture-small
+  name: The largest small tech picture, the one shown on a card
+  limit: 10
+  unit: KB
+  measured: harness project check, the largest of the 456 files
+  why: The Discoveries window shows up to about 30 at once.
+- id: tech-picture-large
+  name: The largest large tech picture
+  limit: 100
+  unit: KB
+  measured: harness project check, the largest of the 456 files
+  why: It loads when a player points at a tech and must show at once; all 456 together stay under 50 MB in the repository and in every deploy.

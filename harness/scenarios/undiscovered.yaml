@@ -1,0 +1,67 @@
+- name: Players see a face-down hex only when it is next to a face-up one
+  covers: [M3.3, V2.1]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 12, face_down: true }
+      - { at: "2,0", hex: 19, face_down: true }
+      - { at: "3,0", hex: 13, face_down: true }
+      - { at: "8,0", hex: 23 }
+    tribes: &units
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [hex exhaustion]
+        resources: { Opportunity: 4 }
+      "2":
+        units:
+          - { kind: Human, at: "8,0" }
+  then:
+    view:
+      "1":
+        hexes:
+          - { at: "1,0", shown: true, face_down: true, land: hidden, forage: hidden }
+          - { at: "2,0", shown: false }
+          - { at: "3,0", shown: false }
+      "2":
+        hexes:
+          - { at: "1,0", shown: true, face_down: true, land: hidden, forage: hidden }
+          - { at: "2,0", shown: false }
+          - { at: "3,0", shown: false }
+
+- name: Opening a hex shows the hexes around it
+  covers: [M3.3]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: start_scouting, unit: "0,0", at: "1,0" }
+  then:
+    view:
+      "2":
+        hexes:
+          - { at: "1,0", shown: true, face_down: false }
+          - { at: "2,0", shown: true, face_down: true, land: hidden, forage: hidden }
+          - { at: "3,0", shown: false }
+
+- name: An action on undiscovered land out of sight is refused as undiscovered
+  covers: [RM8.8, M3.3]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: exhaust, at: "3,0" }
+  then:
+    rejected: hex_face_down
+
+- name: An action on open sea out of sight gets the same answer as undiscovered land
+  covers: [RM8.8, M3.3]
+  given:
+    hexes: *map
+    tribes: *units
+  when:
+    - { action: exhaust, at: "4,0" }
+  then:
+    rejected: hex_face_down

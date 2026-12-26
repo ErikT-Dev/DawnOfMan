@@ -19,12 +19,12 @@
         units:
           - { kind: Human, at: "5,0" }
   when:
-    - { action: scout, unit: "0,0", reveal: ["1,0", "2,-1"] }
+    - { action: scout, unit: "0,0", reveal: ["1,0", "1,-1"] }
   then:
     hexes:
       - { at: "1,0", face_down: false }
-      - { at: "2,-1", face_down: false }
-      - { at: "1,-1", face_down: true }
+      - { at: "1,-1", face_down: false }
+      - { at: "2,-1", face_down: true }
     tribes:
       "1":
         food: 2

@@ -1,0 +1,153 @@
+- name: The view gives the full price of stealing each card
+  covers: [UI2.8, D4.1]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,-1", hex: 10 }
+      - { at: "1,-1", hex: 52, face_down: true }
+      - { at: "1,0", hex: 40 }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1":
+        units: &two
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+        cards:
+          - { card: 5 }
+        unspent_influence: 1
+  then:
+    view:
+      "1":
+        steal_prices: { "5": 4 }
+      "2":
+        steal_prices: {}
+
+- name: A card with a discovered tech has no price
+  covers: [UI2.8, D4.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+      "2":
+        units:
+          - { kind: Human, at: "5,0" }
+        cards:
+          - { card: 2, discovered: [Throwing] }
+  then:
+    view:
+      "1":
+        steal_prices: {}
+
+- name: The view says which experience boxes the player can use now
+  covers: [UI2.6, TB5.3, TB5.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        experience: 7
+        marked_boxes: [1]
+        influence: 1
+      "2": &other
+        units:
+          - { kind: Human, at: "5,0" }
+  then:
+    view:
+      "1":
+        board_actions: { boxes: [3, 5], clear_marks: true, influence_to_craft: true }
+
+- name: With too little experience and Influence the view offers no board action
+  covers: [UI2.6, TB5.3, TB6.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        experience: 2
+        marked_boxes: [1]
+        influence: 0
+      "2": *other
+  then:
+    view:
+      "1":
+        board_actions: { boxes: [], clear_marks: false, influence_to_craft: false }
+
+- name: The view lists the discovered tiles that give more because of a tech
+  covers: [UI2.6, D7.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 3, discovered: [Greens Eating] }
+          - { card: 10, discovered: [Nut Eating] }
+      "2": *other
+  then:
+    view:
+      "1":
+        tile_bonuses:
+          - { hexes: Leafy Greens, gain: { Food: 1 }, at: ["0,-1"], from: [Greens Eating] }
+          - { hexes: Nuts, gain: { Food: 1 }, at: ["1,0"], from: [Nut Eating] }
+
+- name: Bonuses for the same kind of tile are one line
+  covers: [UI2.6, D7.15]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 136, discovered: [Food Producing] }
+          - { card: 146, discovered: [Dairy Products] }
+      "2": *other
+  then:
+    view:
+      "1":
+        tile_bonuses:
+          - { hexes: Food, gain: { Food: 2 }, at: ["0,0", "-1,0", "0,-1", "1,0", "5,0"], from: [Food Producing, Dairy Products] }
+
+- name: A connected bonus counts only the types of discovered hexes
+  covers: [V2.1, D7.7]
+  given:
+    hexes:
+      - { at: "0,0", hex: 34 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 32, face_down: true }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 37, discovered: [Water Sense] }
+      "2": *other
+  then:
+    view:
+      "1":
+        tile_bonuses:
+          - { hexes: Health, near: Waterbody, gain: { Health: 1 }, at: [], from: [Water Sense] }
+
+- name: A connected bonus counts once its neighbour is discovered
+  covers: [UI2.6, D7.7]
+  given:
+    hexes:
+      - { at: "0,0", hex: 34 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 32 }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1":
+        units: *two
+        cards:
+          - { card: 37, discovered: [Water Sense] }
+      "2": *other
+  then:
+    view:
+      "1":
+        tile_bonuses:
+          - { hexes: Health, near: Waterbody, gain: { Health: 1 }, at: ["0,0"], from: [Water Sense] }
