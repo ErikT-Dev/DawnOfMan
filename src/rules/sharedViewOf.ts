@@ -6,6 +6,7 @@ import { clockViewOf } from "./clockViewOf";
 import type { GameState } from "./GameState";
 import { hasTribeLeft } from "./hasTribeLeft";
 import { hexViewOf } from "./hexViewOf";
+import { isHexInSight } from "./isHexInSight";
 import type { MapHex } from "./MapHex";
 import { seasonOf } from "./seasonOf";
 import type { SharedView } from "./SharedView";
@@ -16,6 +17,7 @@ function hexViewsInPlaceOrder(
   events: ReadonlyArray<EventCard>,
 ): ReadonlyArray<HexView> {
   return hexes
+    .filter((hex) => hex.isFaceUp || isHexInSight(hexes, hex.at))
     .map((hex) => ({ hex, axial: axialOf(hex.at) }))
     .sort(({ axial: [firstQ, firstR] }, { axial: [secondQ, secondR] }) =>
       firstQ === secondQ ? firstR - secondR : firstQ - secondQ,

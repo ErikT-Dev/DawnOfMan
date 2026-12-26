@@ -7,6 +7,7 @@ export const MEASURED_INVARIANTS = [
   "rejected-steps-change-nothing",
   "replay-is-exact",
   "views-hide-hidden-information",
+  "views-hide-the-shoreline",
   "views-show-open-information",
   "state-version-moves-only-when-seen",
   "saved-state-loads",

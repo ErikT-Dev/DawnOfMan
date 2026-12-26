@@ -24,6 +24,7 @@ function viewHexForThen(hex: HexView): Readonly<Record<string, unknown>> {
   return hex.kind === "face_up"
     ? {
         at: hex.at,
+        shown: true,
         face_down: false,
         hex: hex.hex,
         land: hex.land,
@@ -31,7 +32,14 @@ function viewHexForThen(hex: HexView): Readonly<Record<string, unknown>> {
         exhausted_by: hex.exhaustedBy ?? "none",
         recovered: hex.isRecovered,
       }
-    : { at: hex.at, face_down: true, hex: "hidden", land: "hidden", forage: "hidden" };
+    : {
+        at: hex.at,
+        shown: true,
+        face_down: true,
+        hex: "hidden",
+        land: "hidden",
+        forage: "hidden",
+      };
 }
 
 function plainViewValues(view: PlayerView): Readonly<Record<string, unknown>> {
@@ -61,7 +69,7 @@ function viewFieldForThen(
     case "tribes":
       return tribesForThen(shownTribesOf(view, now), expected);
     case "hexes":
-      return hexesForThen(view.hexes, expected, viewHexForThen);
+      return hexesForThen(view.hexes, expected, viewHexForThen, (at) => ({ at, shown: false }));
     case "decks":
       return decksForThen(view.decksLeft, expected);
     case "steal_prices":

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { NO_TILE_CHOICES } from "../shared/NO_TILE_CHOICES";
 import { createMatch } from "./createMatch";
 import { createStateFromGiven } from "./createStateFromGiven";
+import { hexDistance } from "./hexDistance";
 import { sharedViewOf } from "./sharedViewOf";
 import { viewFor } from "./viewFor";
 
@@ -283,7 +284,7 @@ describe("viewFor", () => {
     expect(text).not.toMatch(/"(?:decks|eventDeck|seed)"/u);
   });
 
-  it("lists the hexes by place so their order tells nothing about the face-down hexes", () => {
+  it("lists only the hexes in sight, by place, so their order tells nothing about the face-down hexes", () => {
     [1, 2, 3].forEach((seed) => {
       const { state } = createMatch(2, seed, 0);
       const shown = viewFor(state, 1, 0).hexes;
@@ -298,7 +299,13 @@ describe("viewFor", () => {
         .filter((hex) => hex.kind === "face_down")
         .map(({ at }) => numberAt.get(at) ?? 0);
       expect(isByPlace).toBe(true);
-      expect(shown.map(({ at }) => at).sort()).toEqual(state.hexes.map(({ at }) => at).sort());
+      expect(shown.map(({ at }) => at).sort()).toEqual(
+        state.hexes
+          .filter(({ at }) => state.hexes.some((other) => other.isFaceUp && hexDistance(other.at, at) <= 1))
+          .map(({ at }) => at)
+          .sort(),
+      );
+      expect(shown.length).toBeLessThan(state.hexes.length);
       expect(faceDownNumbers).not.toEqual([...faceDownNumbers].sort((first, second) => first - second));
     });
   });

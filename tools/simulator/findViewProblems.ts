@@ -6,6 +6,7 @@ import { eventSpotsOf } from "../../src/rules/eventSpotsOf.ts";
 import { gatheringOptionsOf } from "../../src/rules/gatheringOptionsOf.ts";
 import { hasFoodTypeTech } from "../../src/rules/hasFoodTypeTech.ts";
 import { hexEffectOf } from "../../src/rules/hexEffectOf.ts";
+import { isHexInSight } from "../../src/rules/isHexInSight.ts";
 import { hexForagedBy } from "../../src/rules/hexForagedBy.ts";
 import { isPlentyChoiceHex } from "../../src/rules/isPlentyChoiceHex.ts";
 import { learningsOf } from "../../src/rules/learningsOf.ts";
@@ -37,9 +38,9 @@ type SeatlessParts = {
 
 function seatlessPartsOf(room: RoomMatch): SeatlessParts {
   return {
-    hexesInPlaceOrder: [...room.state.hexes].sort((first, second) =>
-      comparePlaces(first.at, second.at),
-    ),
+    hexesInPlaceOrder: room.state.hexes
+      .filter(({ at }) => isHexInSight(room.state.hexes, at))
+      .sort((first, second) => comparePlaces(first.at, second.at)),
     tribes: room.state.tribes.map(tribeViewOf),
   };
 }

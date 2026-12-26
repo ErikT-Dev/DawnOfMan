@@ -8,6 +8,7 @@ import { domesticationBonusOf } from "./domesticationBonusOf";
 import { findOwnUnit } from "./findOwnUnit";
 import type { GameState } from "./GameState";
 import { hexDistance } from "./hexDistance";
+import { isFaceDownAt } from "./isFaceDownAt";
 import { isUnlocked } from "./isUnlocked";
 import { payHexCost } from "./payHexCost";
 import type { Tribe } from "./Tribe";
@@ -33,6 +34,9 @@ function findDomesticationRejection(
   }
   if (hexDistance(action.unit, action.at) > range) {
     return "not_neighbouring";
+  }
+  if (isFaceDownAt(state, action.at)) {
+    return "hex_face_down";
   }
   const hex = state.hexes.find((candidate) => candidate.at === action.at);
   return hex?.extra === DOMESTICATION_EXTRAS[action.kind] ? undefined : "invalid_choice";

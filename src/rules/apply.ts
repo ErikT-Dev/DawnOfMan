@@ -30,6 +30,7 @@ import { exhaustHex } from "./exhaustHex";
 import { forageHex } from "./forageHex";
 import type { GameState } from "./GameState";
 import { huntOnHex } from "./huntOnHex";
+import { isHexInSight } from "./isHexInSight";
 import { isOutOfTime } from "./isOutOfTime";
 import { choiceDeadlineOf } from "./choiceDeadlineOf";
 import { leaveMatch } from "./leaveMatch";
@@ -37,6 +38,7 @@ import { masterTarget } from "./masterTarget";
 import { moveUnit } from "./moveUnit";
 import { payForTech } from "./payForTech";
 import type { GameAction } from "./GameAction";
+import { placesNamedIn } from "./placesNamedIn";
 import type { PlayerAction } from "./PlayerAction";
 import { receiveSpiritGuidance } from "./receiveSpiritGuidance";
 import { recoverHex } from "./recoverHex";
@@ -196,6 +198,9 @@ function applyActionOrAnswer(state: GameState, action: PlayerAction): Result<Gam
   const choice = state.waitingChoice;
   if (action.by !== (choice === null ? state.turn : choice.by)) {
     return { ok: false, error: "not_your_turn" };
+  }
+  if (placesNamedIn(action).some((place) => !isHexInSight(state.hexes, place))) {
+    return { ok: false, error: "hex_face_down" };
   }
   if (choice === null) {
     return state.scouting === null || isScoutingIntent(action)

@@ -1,9 +1,11 @@
 import { comparePlaces } from "../../src/rules/comparePlaces.ts";
 import type { ServerMessage } from "../../src/shared/ServerMessage.ts";
+import { findShorelineLeaks } from "./findShorelineLeaks.ts";
 import type { HiddenFromSeat } from "./HiddenFromSeat.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
 
 const ID = "views-hide-hidden-information";
+const SHORELINE_ID = "views-hide-the-shoreline";
 const ORDER_START_LENGTH = 3;
 
 function faceDownHexesShown(message: ServerMessage, hidden: HiddenFromSeat): ReadonlyArray<string> {
@@ -77,8 +79,11 @@ export function findLeaks(
     ...faceDownHexesShown(message, hidden),
     ...deckCardsShown(message, text, hidden),
   ];
-  return leaks.map((leak) => ({
-    id: ID,
+  return [
+    ...leaks.map((leak) => ({ id: ID, leak })),
+    ...findShorelineLeaks(message, hidden.state).map((leak) => ({ id: SHORELINE_ID, leak })),
+  ].map(({ id, leak }) => ({
+    id,
     problem: `a ${message.type} message to seat ${String(hidden.seat)} holds ${leak}`,
   }));
 }

@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
-import { hexNeighbours } from "../src/client/hexNeighbours";
 import { createMatch } from "../src/rules/createMatch";
+import type { GameState } from "../src/rules/GameState";
+import { hexViewOf } from "../src/rules/hexViewOf";
 import { viewFor } from "../src/rules/viewFor";
 import type { PlayerView } from "../src/shared/PlayerView";
 import { checkScreen } from "./checkScreen";
@@ -17,13 +18,8 @@ import { test } from "./test";
 const ISLAND_SEED = 11;
 const PIXELS_ON_EDGES_BETWEEN_MODELS = 20;
 
-function withoutLandOutOfSight(view: PlayerView): PlayerView {
-  const discovered = view.hexes.filter((hex) => hex.kind === "face_up").map((hex) => hex.at);
-  const hexes = view.hexes.filter(
-    (hex) =>
-      hex.kind === "face_up" || hexNeighbours(hex.at).some((next) => discovered.includes(next)),
-  );
-  return { ...view, hexes };
+function withLandOutOfSight(view: PlayerView, state: GameState): PlayerView {
+  return { ...view, hexes: state.hexes.map((hex) => hexViewOf(hex, state.events)) };
 }
 
 test("the fog looks the same wherever undiscovered land out of sight lies", async ({
@@ -36,10 +32,11 @@ test("the fog looks the same wherever undiscovered land out of sight lies", asyn
   const bob = playerOn(await secondWindow(browser, page, baseURL ?? ""), "Bob");
   await startMatch(ann, bob);
   const { state } = createMatch(2, ISLAND_SEED, Date.now());
-  const view = viewFor(partlyDiscovered(islandMatch(state)), state.turn, 0);
-  const inSight = withoutLandOutOfSight(view);
-  expect(inSight.hexes.length).toBeLessThan(view.hexes.length);
-  await showMadeUpView(ann.page, view);
+  const discovered = partlyDiscovered(islandMatch(state));
+  const inSight = viewFor(discovered, state.turn, 0);
+  const whole = withLandOutOfSight(inSight, discovered);
+  expect(inSight.hexes.length).toBeLessThan(whole.hexes.length);
+  await showMadeUpView(ann.page, whole);
   await showMadeUpView(bob.page, inSight);
   const wholeView = await steadyMapPicture(ann.page);
   await checkScreen(ann.page, testInfo, "undiscovered-map");
