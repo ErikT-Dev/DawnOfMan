@@ -4,6 +4,7 @@ import type { PlayerView } from "../shared/PlayerView";
 import type { Resource } from "../shared/Resource";
 import { TRADE_GAINS } from "../shared/TRADE_GAINS";
 import styles from "./GameScreen.module.css";
+import { StatText } from "./icons/StatText";
 import { playerName } from "./playerName";
 import { tradeIntent } from "./tradeIntent";
 import { TradeRewardPicks } from "./TradeRewardPicks";
@@ -38,7 +39,8 @@ export function TradeChoices({ view, players, makeRoom, onSend }: Props): ReactE
                   onSend(tradeIntent(tribe.seat, gain, taken, makeRoom));
                 }}
               >
-                Trade with {playerName(players, tribe.seat)} for {gain}
+                Trade with {playerName(players, tribe.seat)} for{" "}
+                <StatText text={gain} tone="own-light" />
               </button>
             </li>
           )),

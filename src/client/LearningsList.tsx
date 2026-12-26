@@ -1,5 +1,6 @@
 import { useId, type ReactElement } from "react";
 import type { Learnings } from "../shared/Learnings";
+import { StatText } from "./icons/StatText";
 import { learningGroupsOf } from "./learningGroupsOf";
 import stats from "./StatsPanel.module.css";
 
@@ -24,10 +25,14 @@ export function LearningsList({ learnings }: Props): ReactElement | null {
           <dl className={stats["learningLines"]} aria-label={group.name}>
             {group.lines.map((line, index) => (
               <div key={`${String(index)}-${line.what}`} className={stats["learningLine"]}>
-                <dt>{line.what}</dt>
+                <dt>
+                  <StatText text={line.what} tone="own-light" />
+                </dt>
                 <dd>
-                  {line.gain === "" ? null : <span>{line.gain}</span>}
-                  <span className={stats["learningSource"]}>{line.from}</span>
+                  {line.gain === "" ? null : <StatText text={line.gain} tone="own-light" />}
+                  <span className={stats["learningSource"]}>
+                    <StatText text={line.from} tone="own-light" />
+                  </span>
                 </dd>
               </div>
             ))}

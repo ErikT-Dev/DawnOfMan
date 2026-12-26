@@ -37,6 +37,19 @@ describe("StatText", () => {
     ]);
   });
 
+  it("takes no part of a tech's name for a stat, and no action in general", () => {
+    expect(iconsIn("From Storing Food, Idea of Deity")).toEqual([
+      ["From ", null],
+      ["Storing Food", null],
+      [", ", null],
+      ["Idea of Deity", null],
+    ]);
+    expect(iconsIn("units of the kind that action needs")).toEqual([
+      ["units of the kind that action needs", null],
+    ]);
+    expect(iconsIn("-1 Action")).toEqual([["-1 Action", "Action"]]);
+  });
+
   it("keeps the words as they are and hides its icons from screen readers", () => {
     const { container } = render(<StatText text="Pay 3 Victory points" tone="own-light" />);
     expect(container.textContent).toBe("Pay 3 Victory points");

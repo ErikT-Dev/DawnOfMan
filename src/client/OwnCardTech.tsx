@@ -1,11 +1,11 @@
 import type { ReactElement } from "react";
 import type { CardTech } from "../shared/CardTech";
 import type { HeldCard } from "../shared/HeldCard";
-import { cardText } from "./cardText";
 import styles from "./DiscoveriesWindow.module.css";
 import { discoverOptionsOf } from "./discoverOptionsOf";
 import { DiscoveryCardTech } from "./DiscoveryCardTech";
 import { heldTechNotes } from "./heldTechNotes";
+import { StatText } from "./icons/StatText";
 import { TechChoice } from "./TechChoice";
 import type { TechPicks } from "./TechPicks";
 
@@ -43,8 +43,18 @@ export function OwnCardTech(props: Props): ReactElement {
       </b>
     );
   return (
-    <DiscoveryCardTech card={held.card} tech={tech} isDiscovered={isDiscovered} heading={heading}>
-      {notes.length === 0 ? null : <em>{notes.join(", ")}</em>}
+    <DiscoveryCardTech
+      card={held.card}
+      tech={tech}
+      tone="own-light"
+      isDiscovered={isDiscovered}
+      heading={heading}
+    >
+      {notes.length === 0 ? null : (
+        <em>
+          <StatText text={notes.join(", ")} tone="own-light" />
+        </em>
+      )}
       {canPick && chosen !== undefined ? (
         <TechChoice
           tech={tech.name}
@@ -53,7 +63,6 @@ export function OwnCardTech(props: Props): ReactElement {
           onChoose={(option) => {
             picks.choose(tech.name, option);
           }}
-          optionText={cardText}
         />
       ) : null}
     </DiscoveryCardTech>

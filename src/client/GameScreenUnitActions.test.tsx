@@ -16,6 +16,7 @@ import { pressButton } from "./testing/pressButton";
 import { pressInList } from "./testing/pressInList";
 import { tileButtonNames } from "./testing/tileButtonNames";
 import { withTileChoices } from "./testing/withTileChoices";
+import { pressChoice } from "./testing/pressChoice";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
 
@@ -88,8 +89,7 @@ describe("GameScreen unit actions", () => {
     fireEvent.click(screen.getByRole("button", { name: "Forage the land" }));
     expect(screen.getByRole("status").textContent).toBe("Foraging the hex.");
     selectUnitOnForest();
-    const giveUp = screen.getByRole("combobox", { name: "Give up when foraging fills the pool" });
-    fireEvent.change(giveUp, { target: { value: "Culture" } });
+    pressChoice("Give up when foraging fills the pool", "Culture");
     fireEvent.click(screen.getByRole("button", { name: "Forage the land" }));
     selectUnitOnForest();
     fireEvent.click(screen.getByRole("button", { name: "Hunt on this hex" }));

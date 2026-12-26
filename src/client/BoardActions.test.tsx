@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { sampleView } from "../hosts/testing/sampleView";
@@ -14,6 +14,8 @@ import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
 import { withEveryBoardAction } from "./testing/withEveryBoardAction";
+import { choicesIn } from "./testing/choicesIn";
+import { pressChoice } from "./testing/pressChoice";
 
 const NOTHING_PAYABLE: PayableBoardActions = {
   boxes: [],
@@ -76,7 +78,7 @@ describe("the board actions", () => {
       "5 experience: +1 Strength": "faded",
       "10 experience: Upkeep −1, +1 victory point": "faded",
     });
-    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.queryByRole("group", { name: "Resources are full. Give up" })).toBeNull();
   });
 
   it("ticks a used box and offers to use all again", () => {
@@ -96,14 +98,10 @@ describe("the board actions", () => {
 
   it("asks for a resource to give up only when the resources are full", () => {
     const rooms = openWithView(viewWith({ resourceLimit: 4 }, { boxes: [1, 3, 5] }));
-    const giveUp = screen.getByRole("combobox", { name: "Resources are full. Give up" });
-    expect(
-      within(giveUp)
-        .getAllByRole("option")
-        .map((option) => option.textContent),
-    ).toEqual(["Nothing", "Opportunity", "Culture", "Production"]);
+    const giveUp = "Resources are full. Give up";
+    expect(choicesIn(giveUp)).toEqual(["Nothing", "Opportunity", "Culture", "Production"]);
     pressButton("5 experience: +1 Strength");
-    fireEvent.change(giveUp, { target: { value: "Culture" } });
+    pressChoice(giveUp, "Culture");
     pressButton("3 experience: +1 Production");
     const [first, second] = rooms.room.sentMessages();
     expect(first).toEqual(expect.objectContaining({ type: "spend_experience", box: 5 }));

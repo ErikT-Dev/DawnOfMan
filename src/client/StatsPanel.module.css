@@ -386,9 +386,3 @@
   justify-content: space-between;
   font-size: var(--font-size-small);
 }
-
-.giveUp select {
-  min-height: 28px;
-  padding: 2px var(--space-small);
-  font-size: var(--font-size-small);
-}

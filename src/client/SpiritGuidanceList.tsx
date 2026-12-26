@@ -6,6 +6,7 @@ import { SPIRIT_GUIDANCES } from "../shared/SPIRIT_GUIDANCES";
 import type { TribeView } from "../shared/TribeView";
 import dialog from "./GameDialog.module.css";
 import { hexEffectText } from "./hexEffectText";
+import { StatText } from "./icons/StatText";
 import styles from "./TraditionsWindow.module.css";
 
 type Props = {
@@ -18,7 +19,9 @@ export function SpiritGuidanceList({ tribe, canAct, onSend }: Props): ReactEleme
   const received = SPIRIT_GUIDANCES.filter((number) => tribe.spiritGuidance.includes(number));
   return (
     <section className={styles["column"]}>
-      <h3 className={dialog["label"]}>Spirit guidance · upkeep level -1 each</h3>
+      <h3 className={dialog["label"]}>
+        <StatText text={"Spirit guidance · upkeep level -1 each"} tone="own-light" />
+      </h3>
       <ul className={styles["spiritGuidances"]} aria-label="Spirit guidances">
         {SPIRIT_GUIDANCES.map((number) => {
           const price = hexEffectText(SPIRIT_GUIDANCE_PRICES[number]);
@@ -34,15 +37,17 @@ export function SpiritGuidanceList({ tribe, canAct, onSend }: Props): ReactEleme
                 }}
               >
                 <span>{number}</span>
-                <span className={styles["price"]}>{price}</span>
+                <span className={styles["price"]}>
+                  <StatText text={price} tone="own-light" />
+                </span>
               </button>
             </li>
           );
         })}
       </ul>
       <p className={dialog["note"]}>
-        Each also costs {hexEffectText(SPIRIT_GUIDANCE_COST)}. Received:{" "}
-        {received.length === 0 ? "none" : received.join(", ")}.
+        Each also costs <StatText text={hexEffectText(SPIRIT_GUIDANCE_COST)} tone="own-light" />.
+        Received: {received.length === 0 ? "none" : received.join(", ")}.
       </p>
     </section>
   );

@@ -50,6 +50,10 @@ function buttonNames(listName: string): ReadonlyArray<string> {
     .map((button) => button.textContent);
 }
 
+function hasNotice(notice: string): boolean {
+  return [...document.querySelectorAll("p")].some(({ textContent }) => textContent === notice);
+}
+
 describe("GameScreen waiting choices", () => {
   it("asks the player to choose a unit to lose and sends the unit chosen", () => {
     const rooms = openWithView(withEveryBoardAction(viewWithChoice({ kind: "lose_unit", by: 1 })));
@@ -89,9 +93,7 @@ describe("GameScreen waiting choices", () => {
 
   it("tells the other players whose choice waits without offering it to them", () => {
     const rooms = openWithView({ ...viewWithChoice({ kind: "lose_unit", by: 2 }), turn: 2 });
-    expect(
-      screen.getByText("Bob's Health reached 0: Bob is choosing a unit to lose."),
-    ).toBeDefined();
+    expect(hasNotice("Bob's Health reached 0: Bob is choosing a unit to lose.")).toBe(true);
     expect(tileButtonNames()).toEqual([]);
     deliverView(rooms, {
       ...viewWithChoice({ kind: "make_room", by: 2, resource: "Idea" }),
@@ -99,10 +101,8 @@ describe("GameScreen waiting choices", () => {
       turn: 2,
     });
     expect(
-      screen.getByText(
-        "Bob's pool is full: Bob is choosing whether to give up a resource for the Idea.",
-      ),
-    ).toBeDefined();
+      hasNotice("Bob's pool is full: Bob is choosing whether to give up a resource for the Idea."),
+    ).toBe(true);
     expect(screen.queryByRole("list", { name: "Resources to give up" })).toBeNull();
   });
   it("asks the attacked player in another player's turn to choose an escape and sends the path", () => {
@@ -129,9 +129,7 @@ describe("GameScreen waiting choices", () => {
 
   it("tells the attacker that the attacked player chooses the escape without offering it", () => {
     openWithView(viewWithChoice({ kind: "escape", by: 2, at: "1,0", paths: [["2,0", "3,0"]] }));
-    expect(
-      screen.getByText("Bob's unit was attacked: Bob is choosing where it escapes to."),
-    ).toBeDefined();
+    expect(hasNotice("Bob's unit was attacked: Bob is choosing where it escapes to.")).toBe(true);
     expect(tileButtonNames()).toEqual([]);
   });
 });

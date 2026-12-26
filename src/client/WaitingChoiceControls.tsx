@@ -6,6 +6,7 @@ import { ChoiceTimeLeft } from "./ChoiceTimeLeft";
 import controls from "./controls.module.css";
 import styles from "./GameScreen.module.css";
 import { heldResources } from "./heldResources";
+import { StatText } from "./icons/StatText";
 import type { IntentButton } from "./IntentButton";
 import { IntentButtonList } from "./IntentButtonList";
 
@@ -64,8 +65,12 @@ export function WaitingChoiceControls(props: Props): ReactElement {
   const { clock } = view;
   return (
     <div className={styles["controls"]}>
-      <h3 className={styles["panelHeading"]}>{heading}</h3>
-      <p className={controls["label"]}>{explanation}</p>
+      <h3 className={styles["panelHeading"]}>
+        <StatText text={heading} tone="own-light" />
+      </h3>
+      <p className={controls["label"]}>
+        <StatText text={explanation} tone="own-light" />
+      </p>
       {clock?.kind === "choice" && clock.seat === view.seat ? (
         <ChoiceTimeLeft clock={clock} clockOffsetMs={clockOffsetMs} />
       ) : null}

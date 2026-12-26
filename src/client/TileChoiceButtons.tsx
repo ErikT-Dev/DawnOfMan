@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactElement, type RefObject } from "react";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
+import { StatText } from "./icons/StatText";
 import styles from "./TileButtons.module.css";
 import { tileLabelStyle } from "./tileLabelStyle";
 import { tileName } from "./tileName";
@@ -66,7 +67,7 @@ export function TileChoiceButtons(props: Props): ReactElement {
                 }
               }}
             >
-              {isMark ? null : text}
+              {isMark || text === null ? null : <StatText text={text} tone="own-dark" />}
             </button>
           </li>
         );

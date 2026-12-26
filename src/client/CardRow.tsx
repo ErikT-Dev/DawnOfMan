@@ -7,6 +7,7 @@ import { TAKE_CARD_COST } from "../shared/TAKE_CARD_COST";
 import styles from "./DiscoveriesWindow.module.css";
 import dialog from "./GameDialog.module.css";
 import { hexEffectText } from "./hexEffectText";
+import { StatText } from "./icons/StatText";
 import { isFreeToAct } from "./isFreeToAct";
 import { ownGiveUp } from "./ownGiveUp";
 import { OwnGiveUpChoice } from "./OwnGiveUpChoice";
@@ -39,7 +40,10 @@ export function CardRow({ view, onSend }: Props): ReactElement {
           </div>
         ) : null}
         <p className={dialog["note"]}>
-          Take a card: {TAKE_PRICE} · steal: {STEAL_PRICE}, 1 more per unspent
+          <StatText
+            text={`Take a card: ${TAKE_PRICE} · steal: ${STEAL_PRICE}, 1 more per unspent`}
+            tone="own-light"
+          />
         </p>
       </div>
       <ul className={styles["cards"]} aria-label="Card row">

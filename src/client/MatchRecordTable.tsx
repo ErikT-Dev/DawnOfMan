@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import type { MatchRecordView } from "../shared/MatchRecordView";
+import { StatText } from "./icons/StatText";
 import { MATCH_RECORD_ROWS } from "./MATCH_RECORD_ROWS";
 import styles from "./MatchHistories.module.css";
 import { RecordedPlayerName } from "./RecordedPlayerName";
@@ -30,7 +31,9 @@ export function MatchRecordTable({ players }: Props): ReactElement {
           </tr>
           {group.rows.map(({ name, valueOf }) => (
             <tr key={name}>
-              <th scope="row">{name}</th>
+              <th scope="row">
+                <StatText text={name} tone="own-light" />
+              </th>
               {players.map((player) => (
                 <td key={player.seat}>{valueOf(player)}</td>
               ))}

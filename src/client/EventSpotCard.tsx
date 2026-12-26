@@ -4,6 +4,7 @@ import type { EventSpot } from "../shared/EventSpot";
 import { EVENT_PICTURES } from "./EVENT_PICTURES";
 import { eventSpotColourToken } from "./eventSpotColourToken";
 import styles from "./GameScreen.module.css";
+import { StatText } from "./icons/StatText";
 
 type Props = {
   readonly spot: EventSpot;
@@ -23,7 +24,9 @@ export function EventSpotCard({ spot, card }: Props): ReactElement {
       <img className={styles["eventPicture"]} src={EVENT_PICTURES[spot]} alt="" />
       <span className={styles["eventText"]}>
         <span className={styles["eventSpotName"]}>{spot}</span>
-        <span className={styles["eventCard"]}>{card}</span>
+        <span className={styles["eventCard"]}>
+          <StatText text={card} tone="own-light" />
+        </span>
       </span>
     </li>
   );

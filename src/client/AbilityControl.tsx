@@ -7,6 +7,7 @@ import { abilityIntent } from "./abilityIntent";
 import { cardText } from "./cardText";
 import controls from "./controls.module.css";
 import styles from "./GameScreen.module.css";
+import { StatText } from "./icons/StatText";
 import { TechChoice } from "./TechChoice";
 import type { TileAction } from "./TileAction";
 
@@ -47,16 +48,10 @@ export function AbilityControl({
   return (
     <li className={styles["controls"]}>
       <span className={styles["tech"]}>
-        {ability.tech}: {cardText(ability.text)}
+        <StatText text={`${ability.tech}: ${cardText(ability.text)}`} tone="own-light" />
       </span>
       {chosen === null || isUsedOnATile ? null : (
-        <TechChoice
-          tech={ability.tech}
-          options={options}
-          chosen={chosen}
-          onChoose={setPicked}
-          optionText={(option) => cardText(option)}
-        />
+        <TechChoice tech={ability.tech} options={options} chosen={chosen} onChoose={setPicked} />
       )}
       <button
         type="button"

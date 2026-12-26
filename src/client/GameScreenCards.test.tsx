@@ -13,6 +13,8 @@ import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openDiscoveries } from "./testing/openDiscoveries";
 import { openGameScreen } from "./testing/openGameScreen";
+import { choicesIn } from "./testing/choicesIn";
+import { pressChoice } from "./testing/pressChoice";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
 
@@ -128,13 +130,11 @@ describe("GameScreen discovery cards", () => {
     expect(buttonNames("Cards held")).toEqual([]);
     fireEvent.click(within(discover).getByRole("checkbox", { name: "Fire" }));
     fireEvent.click(within(discover).getByRole("checkbox", { name: "Fire Cult" }));
-    const choice = within(discover).getByRole("combobox", { name: "Choice for Fire" });
-    expect(
-      within(choice)
-        .getAllByRole("option")
-        .map((option) => option.textContent),
-    ).toEqual(["Health +1 Health", "Opportunity +1 Opportunity"]);
-    fireEvent.change(choice, { target: { value: "Opportunity +1 Opportunity" } });
+    expect(choicesIn("Choice for Fire")).toEqual([
+      "Health +1 Health",
+      "Opportunity +1 Opportunity",
+    ]);
+    pressChoice("Choice for Fire", "Opportunity +1 Opportunity");
     fireEvent.click(within(discover).getByRole("button", { name: "Discover 2 techs, card 25" }));
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({

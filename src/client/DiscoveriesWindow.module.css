@@ -21,17 +21,6 @@
   align-items: center;
 }
 
-.giveUp select,
-.techText select {
-  min-height: 32px;
-  padding: 2px var(--space-small);
-  font-size: var(--font-size-small);
-}
-
-.techText select {
-  width: 100%;
-}
-
 .cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

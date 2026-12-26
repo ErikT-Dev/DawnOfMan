@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import styles from "./GameScreen.module.css";
+import { StatText } from "./icons/StatText";
 import type { TileAction } from "./TileAction";
 import type { TileActionButton } from "./TileActionButton";
 
@@ -27,7 +28,7 @@ export function TileActionList({ buttons, onChooseTile }: Props): ReactElement |
                 onChooseTile(action);
               }}
             >
-              {name}
+              <StatText text={name} tone="own-light" />
             </button>
           </li>
         ))}

@@ -1,8 +1,6 @@
 import type { WaitingChoice } from "../shared/WaitingChoice";
-import { playerName } from "./playerName";
 
-export function waitingChoiceNotice(choice: WaitingChoice, players: ReadonlyArray<string>): string {
-  const name = playerName(players, choice.by);
+export function waitingChoiceText(choice: WaitingChoice, name: string): string {
   switch (choice.kind) {
     case "make_room":
       return `${name}'s pool is full: ${name} is choosing whether to give up a resource for the ${choice.resource}.`;

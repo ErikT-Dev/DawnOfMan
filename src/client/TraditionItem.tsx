@@ -5,6 +5,7 @@ import type { Tradition } from "../shared/Tradition";
 import { TRADITION_TIMES } from "../shared/TRADITION_TIMES";
 import type { TribeView } from "../shared/TribeView";
 import dialog from "./GameDialog.module.css";
+import { StatText } from "./icons/StatText";
 import type { TileAction } from "./TileAction";
 import { traditionText } from "./traditionText";
 import styles from "./TraditionsWindow.module.css";
@@ -27,7 +28,9 @@ export function TraditionItem(props: Props): ReactElement {
     <li className={styles["tradition"]}>
       <div className={styles["traditionText"]}>
         <h4 className={styles["traditionName"]}>{tradition}</h4>
-        <span className={dialog["note"]}>{traditionText(tradition)}</span>
+        <span className={dialog["note"]}>
+          <StatText text={traditionText(tradition)} tone="own-light" />
+        </span>
         {isHomeTerrain && tribe.homeTerrain !== null ? (
           <span className={dialog["note"]}>Home terrain: {tribe.homeTerrain}</span>
         ) : null}

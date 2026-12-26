@@ -1,10 +1,9 @@
 import type { ReactElement } from "react";
 import type { PlayerView } from "../shared/PlayerView";
 import type { GameChoices } from "./GameChoices";
-import styles from "./GameScreen.module.css";
 import { UnitControls } from "./UnitControls";
 import { WaitingChoiceControls } from "./WaitingChoiceControls";
-import { waitingChoiceNotice } from "./waitingChoiceNotice";
+import { WaitingChoiceNotice } from "./WaitingChoiceNotice";
 
 type Props = {
   readonly view: PlayerView;
@@ -27,9 +26,7 @@ export function TurnControls({ view, players, choices, clockOffsetMs }: Props): 
   }
   return (
     <>
-      {choice === null ? null : (
-        <p className={styles["notice"]}>{waitingChoiceNotice(choice, players)}</p>
-      )}
+      {choice === null ? null : <WaitingChoiceNotice choice={choice} players={players} />}
       <UnitControls view={view} choices={choices} />
     </>
   );

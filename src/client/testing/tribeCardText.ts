@@ -17,6 +17,9 @@ export function tribeCardText(card: HTMLElement): string {
     .getAllByRole("term")
     .map((term, index) => `${termText(term)} ${definitions[index]?.textContent ?? ""}`)
     .join(", ");
-  const line = within(card).getByText(/ units? · /u).textContent;
+  const line =
+    within(card)
+      .getByText(/ units? · /u)
+      .closest("p")?.textContent ?? "";
   return [name, status, counts, line].join(" · ");
 }

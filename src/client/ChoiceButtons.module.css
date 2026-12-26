@@ -1,0 +1,33 @@
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-tiny);
+}
+
+.option {
+  min-width: 24px;
+  min-height: 28px;
+  padding: 2px var(--space-small);
+  border: 1px solid var(--colour-button-border);
+  border-radius: var(--radius-control);
+  background: var(--colour-button);
+  color: var(--colour-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  text-align: left;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: var(--colour-button-hover);
+}
+
+.option[aria-pressed="true"] {
+  border-color: var(--colour-heading);
+  background: var(--colour-chosen-line);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--colour-heading);
+  outline-offset: 2px;
+}

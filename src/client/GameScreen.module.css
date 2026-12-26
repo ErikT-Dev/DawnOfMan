@@ -411,10 +411,6 @@
   color: var(--colour-text);
 }
 
-.tribeCount abbr {
-  text-decoration: none;
-}
-
 .tribeLine {
   margin: 0;
   font-size: var(--font-size-label);

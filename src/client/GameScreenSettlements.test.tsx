@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { sampleView } from "../hosts/testing/sampleView";
 import type { HexView } from "../shared/HexView";
@@ -12,6 +12,7 @@ import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
 import { pressInList } from "./testing/pressInList";
 import { withTileChoices } from "./testing/withTileChoices";
+import { pressChoice } from "./testing/pressChoice";
 
 const TILE_ACTIONS = "Choose a tile for";
 const FOREST_UNIT = "Human in Forest";
@@ -52,12 +53,6 @@ function chooseTile(actionName: string, label: string, button: string): void {
   pressInList(TILE_ACTIONS, actionName);
   pressButton(label);
   pressButton(button);
-}
-
-function choosePlenty(choice: string): void {
-  fireEvent.change(screen.getByRole("combobox", { name: "Plenty's choice" }), {
-    target: { value: choice },
-  });
 }
 
 function hexBoardText(): string {
@@ -143,10 +138,10 @@ describe("GameScreen settlements, domestication and events", () => {
     );
     const rooms = openWithView(withTileChoices(view, { units: { "0,0": { attack: ["1,0"] } } }));
     selectUnit(FOREST_UNIT);
-    choosePlenty("Culture");
+    pressChoice("Plenty's choice", "Culture");
     pressInList("Unit actions", "Forage the land");
     selectUnit(FOREST_UNIT);
-    choosePlenty("Health");
+    pressChoice("Plenty's choice", "Health");
     chooseTile(
       "Attack and take the settlement",
       "Attack here: City in Meadows",
@@ -157,7 +152,7 @@ describe("GameScreen settlements, domestication and events", () => {
     expect(attack).toEqual(expect.objectContaining({ type: "attack", choice: "Health" }));
     deliverView(rooms, viewWith({}, {}, ["0,0"]));
     selectUnit(FOREST_UNIT);
-    expect(screen.queryByRole("combobox", { name: "Plenty's choice" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "Plenty's choice" })).toBeNull();
     pressInList("Unit actions", "Forage the land");
     expect(rooms.room.sentMessages().at(-1)).not.toHaveProperty("choice");
   });
@@ -194,7 +189,7 @@ describe("GameScreen settlements, domestication and events", () => {
         ],
       }),
     );
-    expect(screen.queryByRole("combobox", { name: "Choice for Permanent Home" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "Choice for Permanent Home" })).toBeNull();
     pressInList("Abilities", "Use Permanent Home");
     pressButton("Use this: Human and settlement in Meadows");
     pressButton("Use: Human and settlement in Meadows");

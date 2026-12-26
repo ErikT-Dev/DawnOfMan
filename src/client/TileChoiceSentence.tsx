@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { StatText } from "./icons/StatText";
 import type { TileChoosing } from "./TileChoosing";
 
 type Props = {
@@ -13,9 +14,14 @@ export function TileChoiceSentence({ tileChoosing, className }: Props): ReactEle
   }
   return (
     <p className={className} role="status" aria-label="Choosing a tile">
-      {picked === null
-        ? choice.sentence
-        : `Click “${picked.action}” on the tile, or choose another glowing tile.`}
+      <StatText
+        tone="own-light"
+        text={
+          picked === null
+            ? choice.sentence
+            : `Click “${picked.action}” on the tile, or choose another glowing tile.`
+        }
+      />
     </p>
   );
 }

@@ -144,8 +144,8 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
     const tribes = within(screen.getByRole("list", { name: "Tribes" }))
       .getAllByRole("listitem")
       .map(tribeCardText);
-    expect(tribes[0]).toContain("VP 7, Age 0 · 2 units · 0 settlements · 3 end points");
-    expect(tribes[1]).toContain("VP 4, Age 0 · 0 units · 0 settlements · 1 end point");
+    expect(tribes[0]).toContain("Victory points 7, Age 0 · 2 units · 0 settlements · 3 end points");
+    expect(tribes[1]).toContain("Victory points 4, Age 0 · 0 units · 0 settlements · 1 end point");
     const tracks = within(screen.getByRole("region", { name: "Your board" })).getByLabelText(
       "Points",
     );

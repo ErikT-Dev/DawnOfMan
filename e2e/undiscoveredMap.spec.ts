@@ -1,4 +1,4 @@
-import { expect } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { createMatch } from "../src/rules/createMatch";
 import type { GameState } from "../src/rules/GameState";
 import { hexViewOf } from "../src/rules/hexViewOf";
@@ -24,6 +24,13 @@ function withLandOutOfSight(view: PlayerView, state: GameState): PlayerView {
   return { ...view, hexes: state.hexes.map((hex) => hexViewOf(hex, state.events)) };
 }
 
+function panelsBesideTheMap(page: Page): ReadonlyArray<Locator> {
+  return [
+    page.getByRole("list", { name: "Event spots" }),
+    page.getByRole("region", { name: "Your board" }).locator(".."),
+  ];
+}
+
 test("the fog looks the same wherever undiscovered land out of sight lies", async ({
   page,
   browser,
@@ -45,8 +52,8 @@ test("the fog looks the same wherever undiscovered land out of sight lies", asyn
   await checkScreen(ann.page, testInfo, "undiscovered-map");
   await hideDrawnSea(ann.page);
   await hideDrawnSea(bob.page);
-  const wholeView = await steadyMapPicture(ann.page);
-  const viewInSight = await steadyMapPicture(bob.page);
+  const wholeView = await steadyMapPicture(ann.page, panelsBesideTheMap(ann.page));
+  const viewInSight = await steadyMapPicture(bob.page, panelsBesideTheMap(bob.page));
   expect(await differingPixels(ann.page, wholeView, viewInSight)).toBeLessThan(
     PIXELS_ON_EDGES_BETWEEN_MODELS,
   );
