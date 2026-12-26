@@ -89,21 +89,23 @@ describe("GameScreen discovery cards", () => {
     expect(buttonNames("Cards held")).toEqual([]);
   });
 
-  it("steals from another tribe only a card with no tech discovered", () => {
-    const rooms = openWithView(
-      viewWithTribes(
-        {},
-        {
-          cards: [
-            { card: 7, discovered: [], mastered: [], chosen: {} },
-            { card: 4, discovered: ["Animal Matter"], mastered: [], chosen: {} },
-          ],
-        },
-      ),
+  it("steals from another tribe only a card with a price, which its button shows in full", () => {
+    const view = viewWithTribes(
+      {},
+      {
+        cards: [
+          { card: 7, discovered: [], mastered: [], chosen: {} },
+          { card: 4, discovered: ["Animal Matter"], mastered: [], chosen: {} },
+        ],
+      },
     );
+    const rooms = openWithView({
+      ...view,
+      own: { ...view.own, stealPrices: [{ card: 7, influence: 4 }] },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Bob's board" }));
-    expect(buttonNames("Cards held")).toEqual(["Steal card 7"]);
-    fireEvent.click(screen.getByRole("button", { name: "Steal card 7" }));
+    expect(buttonNames("Cards held")).toEqual(["Steal: 4 Influence, card 7"]);
+    fireEvent.click(screen.getByRole("button", { name: "Steal: 4 Influence, card 7" }));
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "steal_card", card: 7 }),
     ]);

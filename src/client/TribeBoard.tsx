@@ -62,8 +62,18 @@ export function TribeBoard({ view, seat, players, onSend }: Props): ReactElement
         <LearningsList learnings={view.own.learnings} />
       ) : (
         <>
-          <HeldCards label="Cards held" cards={tribe.cards} onSteal={canPlayCards ? steal : null} />
-          <HeldCards label="Complete cards" cards={tribe.complete} onSteal={null} />
+          <HeldCards
+            label="Cards held"
+            cards={tribe.cards}
+            stealPrices={canPlayCards ? view.own.stealPrices : []}
+            onSteal={steal}
+          />
+          <HeldCards
+            label="Complete cards"
+            cards={tribe.complete}
+            stealPrices={[]}
+            onSteal={steal}
+          />
         </>
       )}
       {canPlayCards && isOwnBoard ? (

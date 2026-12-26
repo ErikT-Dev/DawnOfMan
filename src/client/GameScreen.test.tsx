@@ -68,7 +68,7 @@ describe("GameScreen", () => {
     deliverView(rooms, sampleView(1));
     const board = screen.getByRole("region", { name: "Your board" });
     expect(within(board).getByLabelText("Tracks").textContent).toBe(
-      "Victory points0End points0Food4 of 6Health7 of 8Action2 of 2Influence1 of 1Influence unspent0" +
+      "Victory points0End points0Food4 of 6Health7 of 8Action2 of 2Influence1 of 1" +
         "Strength0Strength in effect0Hex upgradesNoneUpkeep level0Upkeep costNothing" +
         "Experience1Marked boxesNoneCraft2Exhaustion counters3 in supplyAge0" +
         "Mastered agesNoneHolding places0 of 3 usedHome terrainNot chosenUnlockedNothing yet" +

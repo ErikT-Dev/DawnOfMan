@@ -173,15 +173,20 @@ describe("GameScreen abilities, payments and later choices", () => {
   });
 
   it("takes and steals a card giving up the resource chosen when the bonus fills the pool", () => {
-    const rooms = openWithView(
-      viewWithTribes({}, { cards: [{ card: 7, discovered: [], mastered: [], chosen: {} }] }),
+    const view = viewWithTribes(
+      {},
+      { cards: [{ card: 7, discovered: [], mastered: [], chosen: {} }] },
     );
+    const rooms = openWithView({
+      ...view,
+      own: { ...view.own, stealPrices: [{ card: 7, influence: 3 }] },
+    });
     openDiscoveries();
     choose("Give up when a card's bonus fills the pool", "Opportunity");
     fireEvent.click(screen.getByRole("button", { name: "Take · -1 Influence, card 4" }));
     fireEvent.click(screen.getByRole("button", { name: "Bob's board" }));
     choose("Give up when a stolen card's bonus fills the pool", "Production");
-    fireEvent.click(screen.getByRole("button", { name: "Steal card 7" }));
+    fireEvent.click(screen.getByRole("button", { name: "Steal: 3 Influence, card 7" }));
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "take_card", card: 4, makeRoom: "Opportunity" }),
       expect.objectContaining({ type: "steal_card", card: 7, makeRoom: "Production" }),

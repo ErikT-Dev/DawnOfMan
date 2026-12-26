@@ -1,16 +1,18 @@
 import type { ReactElement } from "react";
 import type { HeldCard } from "../shared/HeldCard";
+import type { StealPrice } from "../shared/StealPrice";
 import { CardTechList } from "./CardTechList";
-import controls from "./controls.module.css";
 import styles from "./GameScreen.module.css";
+import { StealButton } from "./StealButton";
 
 type Props = {
   readonly label: string;
   readonly cards: ReadonlyArray<HeldCard>;
-  readonly onSteal: ((card: number) => void) | null;
+  readonly stealPrices: ReadonlyArray<StealPrice>;
+  readonly onSteal: (card: number) => void;
 };
 
-export function HeldCards({ label, cards, onSteal }: Props): ReactElement {
+export function HeldCards({ label, cards, stealPrices, onSteal }: Props): ReactElement {
   return (
     <>
       <h4 className={styles["panelHeading"]}>{label}</h4>
@@ -20,17 +22,11 @@ export function HeldCards({ label, cards, onSteal }: Props): ReactElement {
           <li key={held.card} className={styles["card"]}>
             <h5 className={styles["cardHeading"]}>Card {held.card}</h5>
             <CardTechList held={held} />
-            {onSteal !== null && held.discovered.length === 0 ? (
-              <button
-                type="button"
-                className={controls["button"]}
-                onClick={() => {
-                  onSteal(held.card);
-                }}
-              >
-                Steal card {held.card}
-              </button>
-            ) : null}
+            {stealPrices
+              .filter(({ card }) => card === held.card)
+              .map((price) => (
+                <StealButton key={price.card} price={price} onSteal={onSteal} />
+              ))}
           </li>
         ))}
       </ul>

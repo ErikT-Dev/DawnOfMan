@@ -57,7 +57,6 @@ export function tribeBoardRows(tribe: TribeView): ReadonlyArray<TrackRow> {
     meter("Health", tribe.health, tribe.healthLimit),
     tile("Action", ofLimit(tribe.action, tribe.actionCount), "Action"),
     tile("Influence", ofLimit(tribe.influence, tribe.influenceCount), "Influence"),
-    tile("Influence unspent", tribe.unspentInfluence),
     tile("Strength", tribe.strength, "Strength"),
     tile("Strength in effect", tribe.strengthInEffect),
     tile("Hex upgrades", upgradesText(tribe)),
