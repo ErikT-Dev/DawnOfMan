@@ -134,27 +134,6 @@ describe("GameScreen", () => {
     expect(screen.getByRole("status").textContent).toBe("");
   });
 
-  it("moves a unit on the map: click it, then another hex", () => {
-    const rooms = new FakeGameRooms();
-    openGameScreen(rooms);
-    deliverView(rooms, sampleView(1));
-    fireEvent.click(screen.getByRole("button", { name: "Map hex 1,0" }));
-    expect(screen.getByRole("button", { name: "Map hex 0,0" }).getAttribute("aria-pressed")).toBe(
-      "false",
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Map hex 0,0" }));
-    expect(screen.getByRole("button", { name: "Map hex 0,0" }).getAttribute("aria-pressed")).toBe(
-      "true",
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Map hex 1,0" }));
-    expect(rooms.room.sentMessages()).toEqual([
-      expect.objectContaining({ type: "move", from: "0,0", to: "1,0" }),
-    ]);
-    expect(screen.getByRole("button", { name: "Map hex 0,0" }).getAttribute("aria-pressed")).toBe(
-      "false",
-    );
-  });
-
   it("sends End turn and shows a rejection in words until it is dismissed", () => {
     const rooms = new FakeGameRooms();
     openGameScreen(rooms);

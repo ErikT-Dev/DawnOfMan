@@ -38,9 +38,8 @@ type Props = {
   readonly chat: ReactNode;
 };
 
-function shownHex(view: PlayerView, choices: GameChoices): GameChoices["selected"] {
-  const isChoosing = view.winners !== null || view.waitingChoice?.by === view.seat;
-  return isChoosing || choices.scoutStep !== null ? null : choices.selected;
+function shownHex(choices: GameChoices): GameChoices["selected"] {
+  return choices.scoutStep === null ? choices.selected : null;
 }
 
 export function GameBoard(props: Props): ReactElement {
@@ -73,7 +72,7 @@ export function GameBoard(props: Props): ReactElement {
           matchPlayers={room.matchPlayers}
           shownSeat={shownSeat}
           onShowBoard={showTribe}
-          hexAt={shownHex(view, choices)}
+          hexAt={shownHex(choices)}
           hexPictureRef={setHexPicture}
           onSend={choices.send}
         />

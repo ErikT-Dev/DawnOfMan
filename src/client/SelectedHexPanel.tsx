@@ -44,6 +44,11 @@ function settlementRows(
   return [["Settlement", `${owner} ${found.settlement.level}`]];
 }
 
+function canUseUnitOn(view: PlayerView, at: HexKey): boolean {
+  const isAskedToChoose = view.waitingChoice?.by === view.seat;
+  return view.winners === null && !isAskedToChoose && myUnits(view).some((unit) => unit.at === at);
+}
+
 export function SelectedHexPanel(props: Props): ReactElement | null {
   const { view, at, players, pictureRef, onSend } = props;
   const headingId = useId();
@@ -76,7 +81,7 @@ export function SelectedHexPanel(props: Props): ReactElement | null {
         ))}
       </dl>
       <HexUnitList view={view} at={at} players={players} />
-      {myUnits(view).some((unit) => unit.at === at) ? (
+      {canUseUnitOn(view, at) ? (
         <UnitActions view={view} at={at} players={players} onSend={onSend} />
       ) : null}
     </aside>
