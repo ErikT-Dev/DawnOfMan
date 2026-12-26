@@ -189,7 +189,9 @@ disagree, this file wins.
   - Victory points (a star), end points (a gate of standing stones), age (a moon), upkeep (a camp
     fire), experience (a bone) and craft (a flint blade) have an icon too.
   - Wherever the game screen names a stat, food type or extra type, its icon stands right before
-    the name. A place with room for only the icon has the name as its tooltip.
+    the name. A place with room for only the icon has the name as its tooltip. The name of a tech
+    is written without icons, also when a stat is part of it ("Storing Food"). A choice between
+    stats is a row of buttons with their icons.
 - **UI2.10** The game menu holds the rules, signing up for a guest user (AC1.3), the account
   settings, the vote to close the match (SV1) and leaving the match (SV4). The place under the
   tribes panel shows one of three things at a time: "Find on the map", the room chat, or the
