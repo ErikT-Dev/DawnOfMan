@@ -453,6 +453,15 @@ Settled while building item 13 (Q169).
   lightest or darkest patch. Option: a check by eye.
 - Protected (WF-04), `tools/harness/MATCH_PICTURES.ts`: the slate and its edge count in `match-pictures`. Option: none. Shows up in the harness report.
 
+Settled while building item 14 (Q170; the item is not finished).
+
+- Q170.1: the account and match history screens are hide also when opened over a match, as are the messages in place of the whole site (update,
+  maintenance, larger screen). Option: slate over a match. Shows up when such a screen is opened during a match.
+- Q170.2: the privacy notice, the test room page and the maintenance page have the hide and the picture too. Option: only the screens of the note.
+- Q170.3: the waiting room's chat has a little more margin, for the laced edge. Option: a thinner edge.
+- Protected (WF-04), `tools/harness/runProjectChecks.ts`, `HOME_PICTURES.ts`, `measureHomePictures.ts` and its test, `kilobytesOf.ts`,
+  `measureMatchPictures.ts`: `home-pictures` is measured, and both picture budgets share one sum. Option: none. Shows up in the harness report.
+
 ## Waiting for the owner
 
 - [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -737,6 +746,18 @@ come when what they need is there; then 15, 16, 17.1 to 17.12, 18. The owner wan
     more than once, so a rule beside it that sets the same property can lose. `textsOnSlate.ts` finds slate by its picture's folder.
 - [ ] **14 Home screen** [before] (large). UI3.1, Q151.16. Replaces the `?background=` picker, committed as the owner left it (`SiteScreens.tsx`,
   `SiteScreens.module.css`). Starts measuring `home-pictures`. The rules page keeps its own look.
+  - Stopped (2026-12-27): done so far: the 3 backgrounds, one per visit (`homePictureOfVisit.ts`, `HomeScenery.tsx`); the picker is gone; the hide
+    (`Hide.module.css`, class `hide`) on every screen before a match, its chat, notices and the question to leave a saved game; `hide_panels.mjs`
+    draws only the hide, and draws the same two pictures, now in `public/hide-panels/`; `home-pictures` is measured; `expectReadableOnPanels` in
+    `checkScreen` measures text on slate and on hide. Passed: types, lint, knip, the affected unit tests, and the browser tests `firstPage`, `privacyNotice`,
+    `savedGames` and `homePictures`, before `homePictures.spec.ts` was changed to log in and show saved games and `joinARoomThatIsNotThere.ts` was split off.
+  - Next: run the browser tests `homePictures`, `savedGames`, `waitingRoom`, `chat`, `accountScreens`, `accountSettings`, `matchHistories`, `maintenance`,
+    `testRoom`, `humanCheck`, `dailyLimits`, `firstPath`, `endOfMatch`, `closeVoteAndLeaving`; look at their pictures and compare the lobby with the example page
+    on all 3 backgrounds (only the lobby on 2 of them was looked at, not beside the example); check the notice in a match, now slate, and a message on
+    its own; see whether "Reconnecting" in the waiting room (`RoomConnectionNotice.tsx`), which stands on the picture without a panel, can be read; run the full `npm run check`.
+  - Time of `npm run check` before the item's changes: 4.85 minutes, passed, with files being read beside it; `npm run harness` tests 2.2 of them,
+    server and client tests 2.0. Under the budget of 5, so nothing was made faster. Time it again at the end; over 5, find the step that grew.
+  - Uncommitted changes: no.
 
 ### The tech pictures
 

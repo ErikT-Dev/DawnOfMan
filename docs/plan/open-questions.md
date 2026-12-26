@@ -6310,3 +6310,15 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   4. **The pictures** `slate.webp` and `slate-edge.webp` moved from `art/rock-panels/` to `public/rock-panels/`, so there is one copy of each. Option:
      a second copy in `art/`. Easy to undo.
 - **Where:** `src/client/Slate.module.css`, `src/client/styles/designTokens.css`, `e2e/expectReadableOnSlate.ts`.
+
+## Q170. Settled while the home screen was built (phase 16, item 14)
+
+- **From:** the builder of item 14 (2026-12-27); the item is not finished.
+- **Questions and solutions:**
+  1. **Site screens over a match.** The account and match history screens are hide also when they are opened over a match, as the note names those
+     screens. So are the messages in place of the whole site: update, maintenance and larger screen. Option: slate over a match. Easy to undo.
+  2. **Pages of their own.** The privacy notice, the test room page and the maintenance page have the hide and the picture of the visit too, as UI3.1
+     says every screen before a match. The rules page keeps its own look. Option: only the screens the note names. Easy to undo.
+  3. **Room for the edge.** The waiting room's chat has a wider margin, so that the laced edge does not touch its text. Option: a thinner
+     edge. Easy to undo.
+- **Where:** `src/client/Hide.module.css`, `src/client/HomeScenery.tsx`, `src/client/homePictureOfVisit.ts`, `e2e/expectReadableOnPanels.ts`.
