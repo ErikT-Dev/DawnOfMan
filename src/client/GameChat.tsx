@@ -45,6 +45,7 @@ export function GameChat({ chat, players, isOpen, onOpen, onClose }: Props): Rea
         <RoomChat
           chat={chat}
           players={players}
+          surface="slate"
           closeButton={
             <button
               type="button"

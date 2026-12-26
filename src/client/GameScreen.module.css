@@ -52,15 +52,15 @@
     100% - 4 * var(--layout-edge) - var(--layout-side-panel-width) - var(--layout-stats-panel-width)
   );
   margin: 0 auto;
-  padding: 10px 18px;
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
-  background: var(--colour-panel);
-  box-shadow: var(--shadow-panel);
+  padding: 3px 11px;
   color: var(--colour-text);
   font-size: var(--font-size-lead);
   text-align: center;
   pointer-events: none;
+}
+
+.tileSentence {
+  composes: slab from "./Slate.module.css";
 }
 
 .tileSentence > p {
@@ -73,6 +73,10 @@
 }
 
 .topBar {
+  composes: slab from "./Slate.module.css";
+
+  --slate-edge-height: 1px;
+
   position: absolute;
   top: var(--layout-edge);
   right: var(--layout-edge);
@@ -82,11 +86,7 @@
   align-items: center;
   gap: var(--space-large);
   height: var(--layout-top-bar-height);
-  padding: 0 var(--space-medium);
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
-  background: var(--colour-panel);
-  box-shadow: var(--shadow-panel);
+  padding: 0 9px;
 }
 
 .turnStatus {
@@ -240,18 +240,16 @@
 }
 
 .tribesPanel {
+  composes: slab from "./Slate.module.css";
+
   box-sizing: border-box;
   display: flex;
   flex: 0 1 auto;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
   min-height: 0;
   overflow-y: auto;
-  padding: 14px;
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
-  background: var(--colour-panel);
-  box-shadow: var(--shadow-panel);
+  padding: 4px 7px 7px;
 }
 
 .panelTitle {
@@ -264,6 +262,8 @@
 }
 
 .panel {
+  composes: slab from "./Slate.module.css";
+
   position: absolute;
   top: calc(2 * var(--layout-edge) + var(--layout-top-bar-height));
   right: var(--layout-edge);
@@ -274,11 +274,7 @@
   gap: var(--space-medium);
   width: var(--layout-stats-panel-width);
   overflow-y: auto;
-  padding: var(--space-medium);
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
-  background: var(--colour-panel);
-  box-shadow: var(--shadow-panel);
+  padding: 9px;
 }
 
 .panel:focus-visible {
@@ -535,6 +531,8 @@
 }
 
 .hexPanel {
+  composes: slab from "./Slate.module.css";
+
   box-sizing: border-box;
   display: flex;
   flex: 1 1 0;
@@ -542,11 +540,7 @@
   gap: var(--space-small);
   min-height: 50%;
   overflow-y: auto;
-  padding: 14px;
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
-  background: var(--colour-panel);
-  box-shadow: var(--shadow-panel);
+  padding: 7px;
 }
 
 .selectedLabel {
@@ -608,6 +602,10 @@
 }
 
 .bottomBar {
+  composes: slab from "./Slate.module.css";
+
+  --slate-edge-height: 1px;
+
   position: absolute;
   right: calc(2 * var(--layout-edge) + var(--layout-stats-panel-width));
   bottom: var(--layout-edge);
@@ -617,11 +615,7 @@
   align-items: center;
   gap: var(--space-medium);
   height: var(--layout-bottom-bar-height);
-  padding: 0 var(--space-medium);
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
-  background: var(--colour-panel);
-  box-shadow: var(--shadow-panel);
+  padding: 0 9px;
 }
 
 .barActions {

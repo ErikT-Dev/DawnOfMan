@@ -156,7 +156,7 @@
   padding: 3px 10px;
   border: 1px solid var(--colour-border);
   border-radius: 14px;
-  background: var(--colour-surface);
+  background: var(--colour-button-quiet);
   color: var(--colour-text);
   font-family: var(--font-body);
   font-size: var(--font-size-small);
@@ -245,7 +245,7 @@
   padding: var(--space-tiny) var(--space-small) var(--space-tiny) 5px;
   border: 1px solid var(--colour-border);
   border-radius: var(--radius-control);
-  background: var(--colour-surface-sunken);
+  background: var(--colour-button-quiet);
   color: var(--colour-text);
   font-family: var(--font-body);
   font-size: var(--font-size-emphasis);

@@ -68,7 +68,12 @@ export function SiteScreen(props: Props): ReactElement {
           onChangeSize={(size) => void steps.changeSize(room.code, size)}
           chat={
             gameStore === null ? null : (
-              <RoomChat chat={gameStore.chat} players={room.players} closeButton={null} />
+              <RoomChat
+                chat={gameStore.chat}
+                players={room.players}
+                surface="plain"
+                closeButton={null}
+              />
             )
           }
         />

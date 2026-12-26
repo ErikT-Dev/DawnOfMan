@@ -41,6 +41,7 @@
 .paper {
   background: var(--colour-paper-card);
   color: var(--colour-paper-text);
+  text-shadow: none;
 }
 
 .held {

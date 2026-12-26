@@ -4,6 +4,15 @@
   flex-direction: column;
   gap: var(--space-small);
   height: 100%;
+}
+
+.slate {
+  composes: slab from "./Slate.module.css";
+
+  padding: 7px;
+}
+
+.plain {
   padding: 14px;
   border: 1px solid var(--colour-border);
   border-radius: var(--radius-panel);

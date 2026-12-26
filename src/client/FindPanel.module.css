@@ -1,15 +1,13 @@
 .panel {
+  composes: slab from "./Slate.module.css";
+
   box-sizing: border-box;
   display: flex;
   flex: none;
   flex-direction: column;
   gap: var(--space-tiny);
   max-height: 54%;
-  padding: 10px 14px 14px;
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
-  background: var(--colour-panel);
-  box-shadow: var(--shadow-panel);
+  padding: 3px 7px 7px;
 }
 
 .header,
@@ -51,8 +49,8 @@
 .groups {
   flex: 0 1 auto;
   min-height: 0;
-  margin: 0 -8px 0 -4px;
-  padding: 0 8px 6px 4px;
+  margin: 0 -7px 0 -4px;
+  padding: 0 7px 6px 4px;
   overflow-y: auto;
 }
 
@@ -79,7 +77,7 @@
   padding: 0;
   border: 2px solid var(--colour-border);
   border-radius: 9px;
-  background: var(--colour-surface-sunken);
+  background: var(--colour-button-quiet);
   cursor: pointer;
 }
 
@@ -109,7 +107,7 @@
 }
 
 .onPaper[data-is-empty="true"][aria-pressed="false"] {
-  background: color-mix(in srgb, var(--colour-paper) 45%, var(--colour-surface-sunken));
+  background: color-mix(in srgb, var(--colour-paper) 45%, var(--colour-button-quiet));
 }
 
 .icon[data-is-empty="true"][aria-pressed="false"] > .drawing {

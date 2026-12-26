@@ -1,0 +1,14 @@
+.slab {
+  --colour-surface: var(--colour-carved);
+  --colour-surface-sunken: var(--colour-carved-deep);
+  --colour-divider: var(--colour-slate-divider);
+
+  border-color: transparent;
+  border-style: solid;
+  border-width: var(--slate-edge-height, var(--slate-edge-width)) var(--slate-edge-width);
+  border-image: var(--slate-edge);
+  border-radius: var(--radius-panel);
+  background: var(--slate);
+  box-shadow: var(--shadow-panel);
+  text-shadow: var(--shadow-text-on-slate);
+}

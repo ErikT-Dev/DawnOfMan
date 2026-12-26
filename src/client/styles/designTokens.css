@@ -6,6 +6,11 @@
   --colour-panel: rgba(28, 23, 18, 0.94);
   --colour-surface: #2b231a;
   --colour-surface-sunken: #241d16;
+  --colour-slate: #242527;
+  --colour-slate-divider: rgba(150, 122, 88, 0.35);
+  --colour-carved: rgba(16, 11, 7, 0.42);
+  --colour-carved-deep: rgba(12, 8, 5, 0.5);
+  --colour-button-quiet: #2b231a;
   --colour-overlay: rgba(10, 8, 6, 0.6);
   --colour-border: #5b4a35;
   --colour-divider: #3a2f23;
@@ -144,6 +149,11 @@
   --radius-chip: 12px;
   --radius-window: 14px;
   --shadow-panel: 0 6px 24px rgba(0, 0, 0, 0.35);
+  --shadow-text-on-slate: 0 1px 2px rgba(0, 0, 0, 0.85);
+  --slate: url("/rock-panels/slate.webp") 0 0 / 560px var(--colour-slate);
+  --slate-carved: linear-gradient(var(--colour-carved) 0 0), var(--slate);
+  --slate-edge: url("/rock-panels/slate-edge.webp") 40 / 20px / 4px round;
+  --slate-edge-width: 8px;
   --shadow-board: 0 4px 12px rgba(0, 0, 0, 0.55);
   --layout-edge: 16px;
   --layout-top-bar-height: 64px;

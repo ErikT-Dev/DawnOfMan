@@ -8,6 +8,8 @@
 }
 
 .dialog {
+  composes: slab from "./Slate.module.css";
+
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -15,22 +17,18 @@
   max-width: calc(100% - 2 * var(--layout-edge));
   max-height: calc(100% - 2 * var(--layout-edge));
   overflow-y: auto;
-  padding: var(--space-large);
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-window);
-  background: var(--colour-panel);
-  box-shadow: var(--shadow-panel);
+  padding: 25px;
   color: var(--colour-text);
 }
 
 .wide {
   width: 1120px;
-  padding: 24px;
+  padding: 17px;
 }
 
 .medium {
   width: 1040px;
-  padding: 24px;
+  padding: 17px;
 }
 
 .narrow {
@@ -108,7 +106,7 @@
 
 .messages:has(p, button) {
   padding: var(--space-small) 0;
-  background: var(--colour-ground);
+  background: var(--slate);
 }
 
 .messages:not(:has(p, button)) {
