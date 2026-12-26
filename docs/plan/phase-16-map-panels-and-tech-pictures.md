@@ -387,6 +387,14 @@ Settled while building item 8 (Q163).
 - Protected (WF-04), `tools/simulator/findViewProblems.ts`: the simulator no longer expects the domestication range in a view, which nothing reads
   any more. Option: keep sending it. Shows up nowhere.
 
+Settled while building item 9 (Q164).
+
+- Q164.1 (spec UI2.2): pointing at a unit or settlement lights up its tile from the bottom bar and from the stats panel, other tribes' boards
+  included, in the pale colour of a selection. Option: only the bottom bar. Shows up on the map.
+- Q164.2 (spec UI2.2): during a scouting a click on such a name only brings the tile into view. Option: it does nothing. Shows up while scouting.
+- Q164.3: the word "hex" stays in the older texts ("That hex is too far"), as in the rulebook; it holds no number. Option: "tile" everywhere.
+  Shows up in messages.
+
 ## Waiting for the owner
 
 - [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -609,9 +617,18 @@ come when what they need is there; then 15, 16, 17.1 to 17.12, 18. The owner wan
     `scoutAndMove.ts` / `moveIfPossible.ts` in the browser tests. The new texts say "tile"; the older ones still say "hex".
   - For later items, 11: the panel's `UnitActions.tsx` has the one list `TileActionList.tsx`; abilities on a unit or settlement have no drop-down now. 12: the
     tile's panel is hidden while `choices.isChoosingForAction`; Find must not take its place then. 13: `TileChoiceCard.tsx` is a panel (`.tileSentence`).
-- [ ] **9 Names of tiles** [after, through 7.2] (small). UI2.2. `hexName.ts`, `hexNameAt.ts` and their users (`placeName`, `placeText`, `unitText`,
+- [x] **9 Names of tiles** [after, through 7.2] (small). UI2.2. `hexName.ts`, `hexNameAt.ts` and their users (`placeName`, `placeText`, `unitText`,
   `settlementText`, `hexBoardText`, `MATCH_RECORD_ROWS.ts`). Not earlier: today's scouting lists would hold several tiles all named
   "undiscovered tile". Many browser tests find panels by `Hex <number>`; names now repeat (TE-07).
+  - Done (2026-12-26). `hexName.ts` and `hexNameAt.ts` are gone; `tileName.ts` names a tile and `pieceText.ts` a piece ("Village in Meadows"). `PieceButton.tsx`
+    is a unit or settlement in a list, `useListedTile.ts` keeps which one is pointed at or shown. The server's messages, the match record and the chat
+    held no tile. `checkScreen.ts` now searches every screen it pictures, so a new screen is covered as soon as its test calls it; `tileNames.spec.ts`
+    goes through the game screen's lists, choices and windows. Two planted names were caught: a coordinate in a tooltip and "Hex 26" in a name.
+  - A keyboard choice moved the map twice when a tile out of view was brought in; `useMapCamera.ts` now moves it once.
+  - Item 8's tests: `actOnMap` and `tribeBoards` (with `loseFirstUnit.ts`) pass at 1920×1080.
+  - For later items, 11: `UnitRow` and the settlements should use `PieceButton` with the `tileList` that `TribeBoard` already gets. At 1280×720 the bottom bar
+    still cuts off its second row. 12: the pale light of `pointed` in `MapScene.tsx` may lie on a tile Find highlights. Browser tests: names repeat,
+    so use `ownUnitOn.ts` (place and name) and `selectedTilePanel.ts`.
 
 ### The panels
 

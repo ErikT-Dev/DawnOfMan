@@ -6215,3 +6215,21 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      a tile that glows picks it and does not open its panel. After the answer is sent they go dark; when it is refused they glow again. Easy to undo.
 - **Where:** `src/client/tileActionChoiceOf.ts`, `waitingTileChoiceOf.ts`, `unitTileActionsOf.ts`, `useTileAction.ts`, `TileChoiceCard.tsx`,
   `src/client/map/useTilesInView.ts`, `harness/spec/screens.md` (UI2.2).
+
+## Q164. Settled while the names of tiles were built (phase 16, item 9)
+
+- **From:** the builder of item 9 (2026-12-26).
+- **Questions and solutions:**
+  1. **Which lists light up.** The bottom bar's "Your units" and "Your settlements", and the units and settlements in the stats panel, other
+     tribes' boards included. Reaching a name with the keyboard lights its tile up too. The light is the pale one of a selection, so it is not
+     taken for a gold tile to choose. Option: only the bottom bar. Easy to undo.
+  2. **During a scouting** a click on a name only brings its tile into view, since nothing else can be selected until the scouting is over
+     (U6.2). Option: the click does nothing. Easy to undo.
+  3. **The word "hex"** stays in the texts that had it ("That hex is too far", "Hex upgrades"): it is the rulebook's word, and holds no number or
+     coordinate. The map's own texts say "tile". Option: "tile" everywhere on the screens. Easy to undo.
+  4. **What the browser test reads.** Every screen that a browser test takes a picture of is also searched for tile numbers and coordinates, in
+     texts, tooltips, accessible names and fields. It cannot read what is drawn on the map itself; the text beside the map that describes each
+     board is read. One text is let through: the rules page's figure of an escape, whose "hex 1" and "hex 2" are places in the figure.
+     There is no replay screen; a replay is only a debug export from the server, with coordinates in it, that no player sees. Easy to undo.
+- **Where:** `src/client/tileName.ts`, `pieceText.ts`, `PieceButton.tsx`, `useListedTile.ts`, `e2e/tileNames.spec.ts`, `e2e/checkScreen.ts`,
+  `e2e/tileNumbersIn.ts`, `harness/spec/screens.md` (UI2.2).
