@@ -394,6 +394,16 @@ Settled while building item 9 (Q164).
 - Q164.2 (spec UI2.2): during a scouting a click on such a name only brings the tile into view. Option: it does nothing. Shows up while scouting.
 - Q164.3: the word "hex" stays in the older texts ("That hex is too far"), as in the rulebook; it holds no number. Option: "tile" everywhere.
   Shows up in messages.
+- Q164.4: the browser test that looks for tile numbers reads every screen the browser tests take a picture of: texts, tooltips, names for screen readers
+  and fields. It cannot read what is drawn on the map itself, only the text beside the map that describes each board. One text is let through: "hex 1"
+  and "hex 2" in the rules page's figure of an escape. Option: reword the figure and let nothing through. Shows up on the rules page.
+
+Settled while building item 10.1 (Q165).
+
+- Q165.1: the six new stat icons have a darker shade of their colour on light paper, such as a discovery card. Option: the text's dark colour. Shows up on
+  the cards, once item 10.2 puts the icons there.
+- Q165.2: the land "Mountain Belt" gets no Mountain icon in a text; the example page gave it one. Option: as on the example page. Shows up once item 10.2
+  puts icons in the texts.
 
 ## Waiting for the owner
 
@@ -632,9 +642,17 @@ come when what they need is there; then 15, 16, 17.1 to 17.12, 18. The owner wan
 
 ### The panels
 
-- [ ] **10.1 Icons: the drawings** [before] (large). UI2.9; `colourIcons.ts`, `StatText.tsx`. The 11 full-colour icons, the 6 new stat icons, the
+- [x] **10.1 Icons: the drawings** [before] (large). UI2.9; `colourIcons.ts`, `StatText.tsx`. The 11 full-colour icons, the 6 new stat icons, the
   gain icons in colour on a dark badge on the boards, and one component for an icon with its stat. None of these is on the rulebook page. The Health
   bar's own token (`--colour-meter-health`, to become `#e2702f`) is free too. The colours of the Health and Strength icons came with 1.1.
+  - Done (2026-12-26). The drawings are the approved ones, unchanged, as files in `src/client/icons/`; `GameIcon` and the boards both read them. On a board
+    the working icon has its own colour on a dark badge, and the food or extra type fills its round one. The rulebook page is made of none of this
+    (checked with `npm run rulebook`: same `index.html`), so it was not published.
+  - For later items, 10.2, 11 and 12: `<StatText text tone />` writes a text with the icon before every stat in it, amount included ("2 Food");
+    `STAT_WORDS.ts` lists the words. It is used so far only for the rows of `BoardTracks.tsx` that had an icon already. It takes "age", "craft" and "action" for
+    stats wherever they stand as a word, so give it texts about stats, not chat or player names. For an icon alone use `GameIcon`; the six new names
+    ("Victory points", "End points", "Age", "Upkeep", "Experience", "Craft") work there too. Use the tone `own-dark` on paper. The 11 full-colour
+    icons ignore the tone.
 - [ ] **10.2 Icons: before every stat** [before] (large). UI2.9, point 13. After 8, 11 and 12, so each place is done once. Drop-downs that name a
   stat become rows of buttons: `GiveUpChoice`, `PlentyChoiceField`, `TechChoice`.
 - [ ] **11 Stats panel, board actions and bottom bar** [before] (large). UI1.3, UI2.6, UI2.7; `boardGroups.ts`, `ResourceRow.tsx`, `UnitRow.tsx`,

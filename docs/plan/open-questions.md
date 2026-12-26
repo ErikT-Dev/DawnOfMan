@@ -6233,3 +6233,14 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      There is no replay screen; a replay is only a debug export from the server, with coordinates in it, that no player sees. Easy to undo.
 - **Where:** `src/client/tileName.ts`, `pieceText.ts`, `PieceButton.tsx`, `useListedTile.ts`, `e2e/tileNames.spec.ts`, `e2e/checkScreen.ts`,
   `e2e/tileNumbersIn.ts`, `harness/spec/screens.md` (UI2.2).
+
+## Q165. Settled while the icons were drawn (phase 16, item 10.1)
+
+- **From:** the builder of item 10.1 (2026-12-26).
+- **Questions and solutions:**
+  1. **The new stat icons on paper.** The approved drawings give victory points, end points, age, upkeep, experience and craft one light colour each, for
+     the dark panels. On the light paper of a discovery card they could not be seen, so each has a darker shade of the same colour there, as every
+     resource has, at least 4.5:1 against the card. Option: the text's own dark colour. Easy to undo.
+  2. **"Mountain Belt"** is a land, not the extra type Mountain, so it gets no Mountain icon in a text. The example page gave it one. Option: as on the
+     example page. Easy to undo.
+- **Where:** `src/client/styles/designTokens.css` (`--colour-stat-*`), `src/client/icons/iconColourToken.ts`, `STAT_WORDS.ts`.
