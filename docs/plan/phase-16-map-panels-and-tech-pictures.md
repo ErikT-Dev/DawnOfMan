@@ -406,7 +406,8 @@ Weekly usage at the start: 24 %.
 
 | Job | Minutes | Tokens | Tool calls | Result |
 |---|---|---|---|---|
-| Planner | | | | done |
+| Planner | 18 | 355,300 | 54 | done |
+| Starter | 15 | 230,936 | 34 | done |
 
 ## Report
 
