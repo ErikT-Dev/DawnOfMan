@@ -11,8 +11,8 @@ things first, and a cave painting for each of the 456 techs.
 
 ## Covers
 
-- `units.md`: U6.1–U6.5. `map.md`: M3.1–M3.3. `visibility.md`: V2.1. Their new wording is under
-  Waiting for the owner until the rulebook page may be published.
+- `units.md`: U6.1–U6.5. `map.md`: M3.1–M3.3. `visibility.md`: V2.1. Their new wording is in
+  the spec and on the rulebook page since item 1.1.
 - `rooms.md`: RM8.8 (new).
 - `screens.md`: UI1.3, UI2.1–UI2.10, UI3.1.
 - Without a rule change: D4.1 (the price of stealing is shown), TB5 and TB6.2 (what can be paid for
@@ -294,18 +294,18 @@ Settled while building item 4 (Q155).
 
 Written by the starter (2026-12-26).
 
-**The go-ahead to publish the rulebook page is still open** (Waiting for the owner). Until it comes: do not publish, and
-leave everything the page is made of as it is, or `npm run harness:check` fails: the spec files named in
-`RULEBOOK_SECTIONS.ts`, `harness/spec/data/`, `docs/rulebook/art/`, `docs/design/map/`, `tools/rulebook/page/`, the 15 drawings
-`human`, `warrior`, `leader` and the 12 of `RESOURCE_NAMES.ts` in `src/client/icons/`, and the tokens `--colour-resource-*`,
-`--font-heading` and `--font-body` in `designTokens.css`. Everything else in the client is free, new tokens and icons included.
+**The rulebook page may be published again during this phase** (the owner, 2026-12-26) with the new rules, icons and tech pictures; no file
+is off limits any more. The page is made of the spec files named in `RULEBOOK_SECTIONS.ts`, `harness/spec/data/`, `docs/rulebook/art/`,
+`docs/design/map/`, `tools/rulebook/page/`, the 15 drawings `human`, `warrior`, `leader` and the 12 of `RESOURCE_NAMES.ts` in
+`src/client/icons/`, and the tokens `--colour-resource-*`, `--font-heading` and `--font-body` in `designTokens.css`. An item that changes one of them
+publishes the page itself, or `npm run harness:check` fails: `npm run rulebook`; compare the live page's version and hashes (`list_files`)
+with `docs/rulebook/published.json`, and stop when someone changed it; publish `dist/rulebook/index.html` and any changed pictures to that
+artifact only; check the live hashes and record them with the version.
 
-**Marks:** [before] can be built before the answer; [after] needs it, itself or through an item it builds on.
+**Marks:** [before] could be built before the go-ahead; [after] needed it. It is given, so only the order and "What needs what" count now.
 
-**Order.** Before the answer: 3.1, 3.2, 4, 5, 6, 7.1, 8, 10.1, 11, 12, 10.2, 13, 14. After it: 1.1, 1.2, 1.3, 2, 7.2, 9, then 15, 16,
-17.1 to 17.12, 18. When the answer comes earlier, go to 1.1 as soon as the running item is done and take 1.1 to 2 in a row, then return
-to the first open item; 7.2 and 9 come when what they need is there. If it has not come after 14, only 15, 16 and 17 are left that
-could go on. The owner wants the pictures after the game changes (point 18), so ask before starting them early.
+**Order.** Done: 3.1, 3.2, 4, 1.1. Next 1.2, 1.3 and 2 in a row, then the first open item of 5, 6, 7.1, 8, 10.1, 11, 12, 10.2, 13, 14; 7.2 and 9
+come when what they need is there; then 15, 16, 17.1 to 17.12, 18. The owner wants the pictures after the game changes (point 18).
 
 **What needs what** (checked in the code):
 - 1.1 → 1.2 → 1.3 → 2. Item 2 needs 1.3: today's scouting opens a second hex next to the first, which the new view would no
@@ -330,10 +330,13 @@ could go on. The owner wants the pictures after the game changes (point 18), so 
 
 ### The rules and the server
 
-- [ ] **1.1 The new wording and the page** [after] (small). The 7 texts under Waiting for the owner go into `units.md`, `map.md` and
+- [x] **1.1 The new wording and the page** [after] (small). The 7 texts under Waiting for the owner go into `units.md`, `map.md` and
   `visibility.md`, word for word, in a `HARNESS:` commit. In the same publication: Health orange (`#ff8540`, dark `#ad4a08`) and Strength
   red (`#f0625a`, dark `#a82a24`) in the four tokens `--colour-resource-health`, `-health-dark`, `-strength`, `-strength-dark`, so the page
   is published once for items 1 and 10 (Q152.2). Then the steps under Waiting for the owner. Check these colours in the stats panel (axe).
+  - Done (2026-12-26), version 1798300996-7027; only `index.html` changed, the pictures stayed. Axe passes on both tribes' boards at all three sizes.
+  - For later items: until 1.2, 1.3 and 2 are built the spec says more than the engine does. 10.1: the Health bar is still red
+    (`--colour-meter-health` is `#d0533f`) beside its orange icon. The screenshots in `harness/screens/` are left to the finisher.
 - [ ] **1.2 Scouting in steps: engine, messages, save** [after] (large). U6.1 to U6.5, `scouting-steps.yaml`. `start_scouting`, `uncover` and
   `finish_scouting` beside today's `scout`, which goes in 1.3. A field of its own in `GameState` (unit, hexes opened), not a
   `waitingChoice`: that one has its own clock (`hasOwnClock`) and `timeOutTurn.ts` throws on a kind it does not know. While it is set,
@@ -419,7 +422,7 @@ could go on. The owner wants the pictures after the game changes (point 18), so 
 
 - [ ] **10.1 Icons: the drawings** [before] (large). UI2.9; `colourIcons.ts`, `StatText.tsx`. The 11 full-colour icons, the 6 new stat icons, the
   gain icons in colour on a dark badge on the boards, and one component for an icon with its stat. None of these is on the rulebook page. The Health
-  bar's own token (`--colour-meter-health`, `#e2702f`) is free too. The colours of the Health and Strength icons wait for 1.1.
+  bar's own token (`--colour-meter-health`, to become `#e2702f`) is free too. The colours of the Health and Strength icons came with 1.1.
 - [ ] **10.2 Icons: before every stat** [before] (large). UI2.9, point 13. After 8, 11 and 12, so each place is done once. Drop-downs that name a
   stat become rows of buttons: `GiveUpChoice`, `PlentyChoiceField`, `TechChoice`.
 - [ ] **11 Stats panel, board actions and bottom bar** [before] (large). UI1.3, UI2.6, UI2.7; `boardGroups.ts`, `ResourceRow.tsx`, `UnitRow.tsx`,
