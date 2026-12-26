@@ -276,6 +276,33 @@ Settled while building item 1.2 (Q156).
   of a scouting and check what the view says of it; `tools/simulator/intentStep.ts` and `findViewProblems.ts`: the simulator knows the new
   steps and expects the scouting in every view. Option: none. Shows up nowhere.
 
+Settled while building item 1.3 (Q157).
+
+- Q157.1: a bot moves onto a hex it has just turned up only when its own hex gives no Food. Option: at random. Shows up only in the
+  simulated matches.
+- Q157.2: the browser tests look up a first hex the unit can enter before they scout. Option: pick blindly, which fails in some matches.
+  Shows up nowhere.
+- Q157.3, protected (WF-04), `tools/simulator/SIMULATION_COUNTS.ts` and `playSimulation.ts`: the matches simulated at the end of a phase play 400
+  steps instead of 200, since a scouting now takes three and they no longer got as far as a trade. Option: leave them, and the end of the
+  phase fails for lack of a trade. Shows up in the harness report.
+- Protected (WF-04), `harness/required.yaml`: the five old scenarios that contradict the new rules leave the list, with their replacements
+  already on it (the table under Required scenarios):
+  - "The second hex must be next to the first one", now "The second hex is next to the unit and need not be next to the first one" and "A second
+    hex that is not next to the unit is refused".
+  - "The scouting unit cannot move onto a turned-up hex that is not next to it", now "The scouting unit can move only onto a hex it has just
+    opened".
+  - "Scouting turns up only as many hexes as lie face down next to the first", now "With one face-down hex next to the unit scouting goes
+    straight on to its last step".
+  - "Scouting must turn up a second hex when one is next to the first", now "Scouting cannot be finished while a hex next to the unit can still
+    be opened".
+  - "Scouting 1 hex more turns up one more hex next to those already turned up", now "A tech that adds a hex to scouting opens one more hex next
+    to the unit".
+  - Option: none, since they say what the old rules said. Shows up in the harness report.
+- Protected (WF-04), `tools/harness/GAME_STEP_ACTIONS.ts`, `clientMessageForStep.ts`, `startGameSession.ts`, `playMatchStep.ts` and the new `SentStep.ts`
+  and `sentStepsOf.ts`: the scenario step `scout` sends the new messages in turn and stops at the first refusal. Option: none. Shows up nowhere.
+- Protected (WF-04), `tools/simulator/intentStep.ts` and `simulateMatch.test.ts`: the old message goes, and two tests that need a match with an escape
+  or a closing in it take another seed (57 → 47, 3 → 11), since the bots now play differently. Option: none. Shows up nowhere.
+
 ## Waiting for the owner
 
 - [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -364,11 +391,18 @@ come when what they need is there; then 15, 16, 17.1 to 17.12, 18. The owner wan
     `createHuman.test.ts` and `tribeTracks.test.ts` scout the old way. A bot or the simulator must finish a scouting it began: until
     then even `end_turn` is refused, which is the bots' fallback (`makeBotActions.ts`). REASON_TEXTS `invalid_choice` still describes the old scouting.
   - For item 2: `findUncoverRejection.ts` answers for both `start_scouting` and `uncover`; RM8.8 goes there, before the distance.
-- [ ] **1.3 Scouting in steps: everything that scouts** [after] (large). The harness's `scout` step sends the new messages in turn
+- [x] **1.3 Scouting in steps: everything that scouts** [after] (large). The harness's `scout` step sends the new messages in turn
   (`clientMessageForStep.ts`), the bots (`scoutIntents.ts`, `scoutsForFood.ts`, `answerWaitingChoice.ts`) and the simulator use them, `scout` goes.
   The 5 scenarios marked "item 1" under Required scenarios leave, with their names in `required.yaml`. On the screen the smallest change
   that works (`ScoutControls.tsx`, `nextScoutStep.ts`, `e2e/scoutAndMove.ts`), or 7.2 straight away when 7.1 is done. Look at
   `awake-seconds-per-action`.
+  - Done (2026-12-26). The old message is gone everywhere. On the screen `nextScoutStep.ts` reads the view's `scouting`; after the first hex there is no
+    Cancel and no End turn. `awake-seconds-per-action` is 9.79 of 10, measured as before with the new steps (9.47 with the old message): each step of a
+    scouting counts as an action, and an action adds at most 10 seconds, so the steps cost no more per action. What lies above that comes from
+    refused messages and time-outs. The phase-end simulation plays 400 steps per match (Q157.3).
+  - For later items, 2: the bots start a scouting and open hexes only next to a unit, so they need nothing out of sight; the session's matches change with
+    every change to the bots or the view, so look at `awake-seconds-per-action` again. 7.2: `ScoutControls.tsx`, `ScoutStep.ts`, `nextScoutStep.ts` and
+    `scoutIntentFor.ts` are what is left of the lists; `e2e/scoutAndMove.ts` uses their names ("Turn up first", "Turn up another", "Move onto").
 - [ ] **2 The hidden shoreline** [after] (large). M3.1, M3.3, V2.1, RM8.8, `undiscovered.yaml`. One filter in `sharedViewOf.ts`, the same for
   every player. `isHexConnectedTo.ts` counts face-up hexes only (Q151.9); it also serves attack, hunting and forage bonuses. RM8.8 for every
   action that names a hex: out of sight is checked first and gives `hex_face_down`. Today `exhaustHex.ts` and `findLandEntryRejection.ts`

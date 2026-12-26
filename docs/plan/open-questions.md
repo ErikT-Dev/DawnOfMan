@@ -6090,3 +6090,19 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      sent for scouting only; the older refusals stay as they are (WF-07). Option: use them for TL2 as well. Easy to undo.
 - **Where:** `harness/spec/rooms.md` (RM7.2), `harness/scenarios/daily-limits.yaml`, `harness/required.yaml`,
   `src/server/handleActionMessage.ts`, `src/rules/applyScoutingAction.ts`, `src/shared/REASON_CODES.ts`.
+
+## Q157. Settled while everything that scouts took the new steps (phase 16, item 1.3)
+
+- **From:** the builder of item 1.3 (2026-12-26).
+- **Questions and solutions:**
+  1. **How a bot ends a scouting.** The old message named the move before the hexes were known. Now a bot stays when its own hex gives
+     Food; otherwise it moves onto a turned-up hex that gives Food, or else onto any it can enter. Option: choose at random. Easy to undo.
+  2. **How the browser tests scout.** A scouting can no longer be tried again after a refusal, since the first hex is paid for at once, and
+     both hexes can be ones the unit cannot enter. The tests now read the match from the replay export and pick a first hex the unit can
+     enter. Option: pick blindly, which fails in some matches (TE-07). Easy to undo.
+  3. **Longer matches at the end of a phase.** The simulator plays each of the 40 matches per player count for 200 steps. A scouting now takes
+     3 of them, so the matches get less far, and the phase-end check found no trade in the matches that start with every part unlocked (2
+     before). At the end of a phase each match now plays 400 steps, which gives 25 trades; the ordinary check keeps its 200. Option: let the bots
+     trade on purpose, which changes how all simulated matches go. Easy to undo.
+- **Where:** `src/bots/nextScoutingStep.ts`, `src/bots/scoutsForFood.ts`, `e2e/scoutAndMove.ts`,
+  `tools/simulator/SIMULATION_COUNTS.ts`, `tools/simulator/playSimulation.ts`.
