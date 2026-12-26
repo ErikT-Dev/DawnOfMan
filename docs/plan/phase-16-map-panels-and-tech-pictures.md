@@ -266,7 +266,7 @@ Settled while building item 4 (Q155).
 
 ## Waiting for the owner
 
-- [ ] **The go-ahead to publish the rulebook page again** (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
+- [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
   rules (item 1), the new icons (item 10) and the tech pictures (item 18). Guests from outside can open the page, so Claude does not
   publish it without the owner's word. The check fails as soon as the spec and the published page differ, so the rules below are
   decided (Q151) but not yet in the spec. **Needed before item 1 is built;** Progress marks the items that can go on without it. Step for the
@@ -464,6 +464,7 @@ Weekly usage at the start: 24 %.
 | Planner | 18 | 355,300 | 54 | done |
 | Starter | 15 | 230,936 | 34 | done |
 | Builder 3.1 | 14 | 188,849 | 26 | done |
+| Builder 3.2 | 42 | 227,427 | 46 | done; slow while drive C: was busy |
 
 ## Report
 
