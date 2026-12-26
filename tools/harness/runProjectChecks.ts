@@ -6,6 +6,8 @@ import { MODELS_FOLDER } from "../check/MODELS_FOLDER.ts";
 import { measureSimulation } from "../simulator/measureSimulation.ts";
 import type { PlayedSimulation } from "../simulator/PlayedSimulation.ts";
 import { measureGameAssets } from "./measureGameAssets.ts";
+import { MATCH_PICTURES } from "./MATCH_PICTURES.ts";
+import { measureMatchPictures } from "./measureMatchPictures.ts";
 import { picturesSection } from "./picturesSection.ts";
 import { readCheckMeasurements } from "./readCheckMeasurements.ts";
 import { SCREENS_FOLDER } from "./SCREENS_FOLDER.ts";
@@ -20,6 +22,7 @@ export async function runProjectChecks(
     measurements: [
       ...readCheckMeasurements(CHECK_MEASUREMENTS_FILE),
       ...measureGameAssets(MODELS_FOLDER),
+      measureMatchPictures(MATCH_PICTURES),
       ...simulation.measurements,
     ],
     problems: simulation.problems,
