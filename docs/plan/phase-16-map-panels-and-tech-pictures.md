@@ -369,6 +369,24 @@ Settled while building item 7.2 (Q162).
 - Protected (WF-04), `tools/simulator/findViewProblems.ts`: the simulator expects the number of tiles a scouting uncovers in every view. Option:
   none. Shows up nowhere.
 
+Settled while building item 8 (Q163).
+
+- Q163.1 (spec UI2.2): the tile's panel lists the actions that need another tile under "Choose a tile for", each only while a tile can be chosen
+  for it. Option: always there, and faded. Shows up in the tile's panel.
+- Q163.2 (spec UI2.2): while choosing, the tile's panel is closed; "Cancel", Escape or another tile ends the choice. Option: the panel stays open.
+  Shows up on the map.
+- Q163.3: creating a Human asks for the second parent first, then the new Human's tile; the first question is skipped with one possible parent.
+  Option: always both. Shows up when creating.
+- Q163.4: attacking a settlement has two buttons, "Attack and take" and "Attack and destroy the settlement". Option: one button, and the question
+  afterwards. Shows up in the tile's panel.
+- Q163.5: exhausting and recovering offer the tiles around all the player's units, not only the selected one. Option: only the selected one. Shows
+  up on the map.
+- Q163.6 (spec UI2.2): the unit to lose, and the unit or settlement an ability is used with, are chosen on the map too. Option: lists. Shows up on
+  the map.
+- Q163.7: a choice that waits (the unit to lose, an escape) has no "Cancel" and keeps glowing until it is answered. Option: none. Shows up on the map.
+- Protected (WF-04), `tools/simulator/findViewProblems.ts`: the simulator no longer expects the domestication range in a view, which nothing reads
+  any more. Option: keep sending it. Shows up nowhere.
+
 ## Waiting for the owner
 
 - [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -581,9 +599,16 @@ come when what they need is there; then 15, 16, 17.1 to 17.12, 18. The owner wan
   - For later items, 12: hide Find's highlight while `choices.scouting` is not null; Find is not built yet, so nothing does this now. The Chat button lies over
     the empty corner of the steps at 1280×720 until 12 moves it. 13: the steps are a panel (`ScoutingSteps.module.css`).
   - For later items, 9: "Scouting.", "Uncovering the hex." and the refusals still say "hex"; the scouting card names a tile by its land only, as on the test page.
-- [ ] **8 Choosing on the map: everything else** [before] (large; two builders if needed: own actions, then the helper, home terrain and
+- [x] **8 Choosing on the map: everything else** [before] (large; two builders if needed: own actions, then the helper, home terrain and
   escaping). UI2.2, Q151.8. `AttackChoices`, `CreateChoices`, `HelperChoice`, `DomesticationChoices`, `ExhaustionChoices`, `WaitingChoiceControls`,
   `AbilityControl`, `TraditionsWindow`. Escaping has its own clock (TL2.2) in another player's turn.
+  - Done (2026-12-26), all of it by one builder. A button starts a `TileAction`; `tileActionChoiceOf.ts` makes its `TileChoice` from the view's lists and
+    `useTileAction.ts` holds it. `waitingTileChoiceOf.ts` does the same for an escape and the unit to lose. A tile now has a `step`: send an intent, or go
+    on to the next choice. `useTilesInView.ts` (was `useScoutedTilesInView.ts`) moves the map for all of them. `domesticationRange` is out of the view.
+  - For later items, 9: `placeName.ts` is gone, nothing used it any more. `hexNameAt.ts` is left in the panel's title, `unitText`, `settlementText` and
+    `scoutAndMove.ts` / `moveIfPossible.ts` in the browser tests. The new texts say "tile"; the older ones still say "hex".
+  - For later items, 11: the panel's `UnitActions.tsx` has the one list `TileActionList.tsx`; abilities on a unit or settlement have no drop-down now. 12: the
+    tile's panel is hidden while `choices.isChoosingForAction`; Find must not take its place then. 13: `TileChoiceCard.tsx` is a panel (`.tileSentence`).
 - [ ] **9 Names of tiles** [after, through 7.2] (small). UI2.2. `hexName.ts`, `hexNameAt.ts` and their users (`placeName`, `placeText`, `unitText`,
   `settlementText`, `hexBoardText`, `MATCH_RECORD_ROWS.ts`). Not earlier: today's scouting lists would hold several tiles all named
   "undiscovered tile". Many browser tests find panels by `Hex <number>`; names now repeat (TE-07).
