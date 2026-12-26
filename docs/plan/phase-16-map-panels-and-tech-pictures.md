@@ -444,6 +444,15 @@ Settled while building item 10.2 (Q168).
 - Q168.4: a username with a stat in it gets no icon. Option: none. Shows up in the messages.
 - Q168.5: every browser test that takes a picture of the game screen fails when a stat has no icon there. Option: a check by eye.
 
+Settled while building item 13 (Q169).
+
+- Q169.1: lists of buttons inside a panel (units, settlements, tile bonuses, Find's icons) keep one flat colour; the example page let the rock show
+  through them. Option: as on the example page. Shows up in the stats panel and in Find.
+- Q169.2: the stone edge takes the place of the empty margin inside each panel. Option: larger panels. Shows up on the whole game screen.
+- Q169.3: every browser test that takes a picture of the game screen fails when a text on slate has a contrast under 4.5 to 1 on the slate's
+  lightest or darkest patch. Option: a check by eye.
+- Protected (WF-04), `tools/harness/MATCH_PICTURES.ts`: the slate and its edge count in `match-pictures`. Option: none. Shows up in the harness report.
+
 ## Waiting for the owner
 
 - [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -719,7 +728,13 @@ come when what they need is there; then 15, 16, 17.1 to 17.12, 18. The owner wan
   - The full check took 4.15 of its 5 minutes, so item 11's 4.7 was load on the machine.
   - For later items, 10.2: the tribes panel still says "VP" and "Age"; Find is done. 13: the new panel is `.panel` in `FindPanel.module.css`, the chat's is
     `.chat` in `RoomChat.module.css` (also in the waiting room, which gets hide in 14); an edge takes room in the narrow column at 1280×720.
-- [ ] **13 Slate** [before] (small). UI2.1, FE-11. Counts in `match-pictures`.
+- [x] **13 Slate** [before] (small). UI2.1, FE-11. Counts in `match-pictures`.
+  - Done (2026-12-27). `Slate.module.css` holds the one class `slab`; each panel takes it with `composes`, and it makes the boxes inside look carved.
+    `expectReadableOnSlate` in `checkScreen` measures every text on slate. Compared with the `panels` page, run on the sources from the start of the phase.
+  - The two pictures moved from `art/rock-panels/` to `public/rock-panels/`.
+  - For later items, 14: `RoomChat` takes `surface`: `slate` in a match, `plain` in the waiting room; make `plain` the hide. Hide can be a class like `slab`, with
+    its own `--colour-surface`, `--colour-surface-sunken` and `--colour-divider`. A shared panel sets its frame through that class only: Vite may write the class
+    more than once, so a rule beside it that sets the same property can lose. `textsOnSlate.ts` finds slate by its picture's folder.
 - [ ] **14 Home screen** [before] (large). UI3.1, Q151.16. Replaces the `?background=` picker, committed as the owner left it (`SiteScreens.tsx`,
   `SiteScreens.module.css`). Starts measuring `home-pictures`. The rules page keeps its own look.
 

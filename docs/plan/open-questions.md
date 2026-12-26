@@ -6296,3 +6296,17 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   4. **Usernames** with a stat in them ("Food") get no icon. Easy to undo.
   5. **The check.** Every browser test that takes a picture of the game screen also fails when a stat is written without its icon. It leaves out what
      only screen readers read. Option: a check by eye. Easy to undo.
+
+## Q169. Settled while the panels became slate (phase 16, item 13)
+
+- **From:** the builder of item 13 (2026-12-27).
+- **Questions and solutions:**
+  1. **Lists of buttons inside a panel** (units, settlements, tile bonuses, Find's icons) keep one flat colour of their own. On the example page the
+     rock shows through them, but the note says buttons stay plain. Option: let the rock show through. Easy to undo.
+  2. **Room for the edge.** The stone edge takes the place of the empty margin inside each panel, so text starts where it did. In the tribes panel the
+     title stands a little higher, so that at 1280x720 the same part of a tribe shows as before. Option: larger panels. Easy to undo.
+  3. **The check.** Every browser test that takes a picture of the game screen also fails when a text on slate has a contrast under 4.5 to 1 on the
+     slate's lightest or darkest patch, a patch being about the size of a letter. Switched-off buttons are left out. Option: a check by eye. Easy to undo.
+  4. **The pictures** `slate.webp` and `slate-edge.webp` moved from `art/rock-panels/` to `public/rock-panels/`, so there is one copy of each. Option:
+     a second copy in `art/`. Easy to undo.
+- **Where:** `src/client/Slate.module.css`, `src/client/styles/designTokens.css`, `e2e/expectReadableOnSlate.ts`.
