@@ -303,6 +303,21 @@ Settled while building item 1.3 (Q157).
 - Protected (WF-04), `tools/simulator/intentStep.ts` and `simulateMatch.test.ts`: the old message goes, and two tests that need a match with an escape
   or a closing in it take another seed (57 → 47, 3 → 11), since the bots now play differently. Option: none. Shows up nowhere.
 
+Settled while building item 2 (Q158).
+
+- Q158.1 (spec RM8.8): an action that names a place out of sight gets "that hex is face down" before any other answer but "not your turn", also when the
+  player lacks the unlocked part or a choice waits. Option: only after those answers. Shows up only to someone who sends made-up messages.
+- Q158.2 (spec M3.1): undiscovered Waterbody no longer counts for the tech "All Waterbody count as trade range". Option: count it, which tells the
+  player where it lies. Shows up when trading with that tech.
+- Protected (WF-04), `harness/required.yaml`: "Every player sees where the face-down hexes lie but nothing else about them" leaves the list; in its place is
+  "Players see a face-down hex only when it is next to a face-up one" (the table under Required scenarios). Option: none, since it says what the
+  old rule said. Shows up in the harness report.
+- Protected (WF-04), `tools/simulator/`: `findLeaks.ts`, `findOutcomeProblems.ts`, `findViewProblems.ts`, `MEASURED_INVARIANTS.ts` and the new `findShorelineLeaks.ts` and
+  `findOutOfSightAnswers.ts` measure the invariant `views-hide-the-shoreline`, tested in the new `shorelineChecks.test.ts`. Option: none.
+  Shows up in the harness report.
+- Protected (WF-04), `tools/harness/hexesForThen.ts` and `viewsForThen.ts`: the scenarios can check whether a view holds a hex at all (`shown`). Option: none.
+  Shows up nowhere.
+
 ## Waiting for the owner
 
 - [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -400,16 +415,29 @@ come when what they need is there; then 15, 16, 17.1 to 17.12, 18. The owner wan
     Cancel and no End turn. `awake-seconds-per-action` is 9.79 of 10, measured as before with the new steps (9.47 with the old message): each step of a
     scouting counts as an action, and an action adds at most 10 seconds, so the steps cost no more per action. What lies above that comes from
     refused messages and time-outs. The phase-end simulation plays 400 steps per match (Q157.3).
+  - Simulator: in the phase-end matches with every part unlocked attacks are rare (1 in 39 matches), and the phase-end check fails when there is none
+    (`tallyShortfalls.ts`). Look there first when a change to the bots or the view makes it fail.
   - For later items, 2: the bots start a scouting and open hexes only next to a unit, so they need nothing out of sight; the session's matches change with
     every change to the bots or the view, so look at `awake-seconds-per-action` again. 7.2: `ScoutControls.tsx`, `ScoutStep.ts`, `nextScoutStep.ts` and
     `scoutIntentFor.ts` are what is left of the lists; `e2e/scoutAndMove.ts` uses their names ("Turn up first", "Turn up another", "Move onto").
-- [ ] **2 The hidden shoreline** [after] (large). M3.1, M3.3, V2.1, RM8.8, `undiscovered.yaml`. One filter in `sharedViewOf.ts`, the same for
+- [x] **2 The hidden shoreline** [after] (large). M3.1, M3.3, V2.1, RM8.8, `undiscovered.yaml`. One filter in `sharedViewOf.ts`, the same for
   every player. `isHexConnectedTo.ts` counts face-up hexes only (Q151.9); it also serves attack, hunting and forage bonuses. RM8.8 for every
   action that names a hex: out of sight is checked first and gives `hex_face_down`. Today `exhaustHex.ts` and `findLandEntryRejection.ts`
   answer differently for a hex that is not there; look at each `state.hexes.find` in `src/rules/` and at 1.2's messages. Open sea next to a
   face-up hex is in sight and keeps its answer. `hexes` with `shown` in `viewsForThen.ts`. The invariant `views-hide-the-shoreline`, `findLeaks.ts`,
   `expectNoHiddenGameInformation.ts`. Bots: `movesTowardUnexplored.ts` looks only at neighbours and still works. The map scenario marked
   "item 2" leaves.
+  - Done (2026-12-26). `sharedViewOf.ts` leaves out every face-down hex that is not next to a face-up one (`isHexInSight.ts`). `apply.ts` answers `hex_face_down` for every
+    action that names a place out of sight (`placesNamedIn.ts`), right after "not your turn" and before anything else (Q158.1). Three leaks closed: "connected" bonuses
+    (`isHexConnectedTo.ts`); domesticating a face-down hex next to the unit, which the game accepted when its type fitted (a failing test showed it); and
+    "All Waterbody count as trade range", which counted undiscovered Waterbody (Q158.2). All of `undiscovered.yaml` and `board-help.yaml` pass.
+  - Also checked: state versions move only when a player's own view changes, so nothing out of sight moves them; messages other than views name no place; the
+    escape paths and the tiles that can be chosen hold face-up hexes only; the replay export needs the site's secret and never reaches a player.
+  - The checks: `findShorelineLeaks.ts` (every message in the simulator and in `expectNoLeaks`) and `findOutOfSightAnswers.ts` (after every simulated step, 5 actions
+    aimed at undiscovered land and at open sea out of sight). `awake-seconds-per-action` is still 9.79 of 10: the bots never used what they no longer see.
+    `server-cpu-per-action` is 3.3 of 10 ms.
+  - For later items: a face-down hex in the view is always next to a face-up one, so a click in the fog can hit an `UndiscoveredTile` only there; deeper in the fog a
+    click does nothing, over land and sea alike. An action the screen sends must not name a place that is not in the view. 7.2: the same holds for its steps.
 - [x] **3.1 Prices, board actions and tile bonuses in the view** [before] (large). `board-help.yaml`; D4.1, TB5, TB6.2, D7, UI2.6, UI2.8.
   `steal_prices` (`stealCard.ts` holds the sum: one source), `board_actions` (`spendExperience.ts`), `tile_bonuses` (`techForageGainsOf.ts`,
   `namedTechEffectsOf`, `learningsOf` for the texts) in `OwnView`, with their fields in `viewsForThen.ts`. The steal button shows its price and "Influence

@@ -6106,3 +6106,18 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      trade on purpose, which changes how all simulated matches go. Easy to undo.
 - **Where:** `src/bots/nextScoutingStep.ts`, `src/bots/scoutsForFood.ts`, `e2e/scoutAndMove.ts`,
   `tools/simulator/SIMULATION_COUNTS.ts`, `tools/simulator/playSimulation.ts`.
+
+## Q158. Settled while the shoreline was hidden (phase 16, item 2)
+
+- **From:** the builder of item 2 (2026-12-26).
+- **Questions and solutions:**
+  1. **When the answer of RM8.8 comes.** Actions check several things in their own order, and some of those orders answered differently over
+     land and over sea. One check now stands before all of them, right after "not your turn", for every place an action names, the
+     player's own units included. An action that names a place out of sight gets `hex_face_down` also when a choice waits or a scouting is under way.
+     Option: a check in each action, which the next new action can forget. Easy to undo.
+  2. **Trade range over Waterbody.** "All Waterbody count as trade range" also counted undiscovered Waterbody, so a trade that was
+     accepted or refused told what lay there. M3.1 says a face-down hex counts as no type for any rule, so it no longer counts. Easy to undo.
+  3. **Domesticating a face-down hex.** With "Domestication range +1" the game accepted a face-down hex when its type fitted and refused it otherwise.
+     M3.1 says nothing can be done on it: always `hex_face_down`. Easy to undo.
+- **Where:** `src/rules/apply.ts`, `src/rules/placesNamedIn.ts`, `src/rules/isHexInSight.ts`, `src/rules/isInTradeRange.ts`, `src/rules/domesticate.ts`,
+  `src/rules/isHexConnectedTo.ts`, `src/rules/sharedViewOf.ts`, `tools/simulator/findOutOfSightAnswers.ts`, `tools/simulator/findShorelineLeaks.ts`.
