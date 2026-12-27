@@ -1,20 +1,32 @@
-import { stagAt, bison } from "../background.mjs";
 import { person } from "../figures.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
-  hand,
   dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
   pigment,
   shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BLOOD,
+  BONE,
+  CHALK,
+  CLAY,
   COAL,
   CREAM,
-  strokes,
-  fineLines,
-} from "../paint.mjs";
-import { line, limb, limbs, placed } from "../shapes.mjs";
+  EARTH,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+} from "../palette.mjs";
+import { farHerd, patch, ripples } from "../patches.mjs";
+import { limb, limbs, line, placed } from "../shapes.mjs";
+import { fish } from "../small_parts.mjs";
 
 const barbedHeadAndLine = () => {
   const spine = [
@@ -105,121 +117,126 @@ const barbedHeadAndLine = () => {
 
 const wadingSpearer = () => {
   const wader = person({
-    size: 1.12,
+    size: 1.22,
     skin: "#2a140c",
     light: "#8a4a2c",
-    pelt: "#a4391e",
+    pelt: OCHRE,
     hair: "bun",
-    hip: [244, 206],
-    chest: [264, 116],
-    head: [300, 66],
+    hip: [244, 214],
+    chest: [266, 116],
+    head: [304, 62],
     turn: 24,
     arms: [
       [
-        [322, 96],
-        [364, 56],
+        [328, 94],
+        [372, 50],
       ],
       [
-        [312, 152],
-        [364, 140],
+        [316, 154],
+        [372, 140],
       ],
     ],
     legs: [
       [
-        [316, 214],
-        [282, 278],
-        [314, 292],
+        [322, 220],
+        [286, 288],
+        [320, 302],
       ],
       [
-        [242, 280],
-        [236, 372],
-        [262, 380],
+        [240, 290],
+        [234, 384],
+        [262, 392],
       ],
     ],
     skirt: 0.5,
   });
-  const fish = (x, y, size, turn, colour, flip = 1) =>
-    placed(
-      x,
-      y,
-      size,
-      turn,
-      fill("M-44 0C-26-24 14-26 40-4L64-22C60-8 60 8 64 22L40 4C14 26-26 24-44 0Z", colour) +
-        stroke("M-22-12Q-14 0-22 12M-4-10V10M10-8V8", 3.4, CREAM) +
-        dots([[-31, -3]], 3.6, CREAM),
-      flip,
-    );
   const reed = (x, top, lean) =>
     limb(
       [
-        [x, 408, 9],
-        [x + lean * 0.4, (408 + top) / 2, 8],
+        [x, 330, 10],
+        [x + lean * 0.4, (330 + top) / 2, 8],
         [x + lean, top, 5],
       ],
-      "#5a3a1c",
+      EARTH,
     ) +
     limb(
       [
-        [x + lean, top + 6, 13],
-        [x + lean * 1.1, top - 34, 13],
+        [x + lean, top + 8, 16],
+        [x + lean * 1.1, top - 34, 15],
       ],
-      "#3a1a10",
+      SOOT,
     );
   return (
-    spray(300, 160, 240, 200, "#e0b07a", 0.7) +
-    `<g opacity=".7">${fineLines(stagAt(66, 60, 0.24, "#8a5a40") + bison(520, 56, 0.6, "#8a5a40", "#3a1f14", -1))}</g>` +
-    hand(140, 118, 0.6, -10, "#a4391e") +
+    spray(300, 160, 260, 200, "#e0b07a", 0.6) +
+    farHerd([
+      ["stag", 70, 62, 0.26],
+      ["stag", 128, 72, 0.18],
+      ["bison", 524, 58, 0.62, -1],
+    ]) +
+    hand(166, 120, 0.6, -10, RED_OCHRE) +
     pigment(
-      fill("M0 316C80 306 150 326 230 316S400 306 470 318 560 312 600 316V408H0Z", "#7c8488") +
-        fish(430, 372, 0.95, -6, "#a4391e") +
-        fish(120, 366, 0.9, 5, "#a4391e", -1) +
-        fish(520, 346, 0.7, 4, "#5a1f10") +
+      [
+        [30, 196, 14],
+        [62, 236, -10],
+        [92, 180, 10],
+        [530, 214, 8],
+        [562, 172, -12],
+        [588, 220, -8],
+      ]
+        .map((given) => reed(...given))
+        .join("") +
+        patch(
+          "M0 312C80 302 150 322 230 312S400 302 470 314 560 308 600 312V408H0Z",
+          "#6a2c16",
+          spray(300, 306, 340, 40, CLAY, 0.8) + spray(300, 412, 340, 70, COAL, 0.8),
+        ) +
         wader.paint +
+        ripples(
+          [
+            [-10, 328, 7, 11],
+            [286, 328, 12, 11],
+          ],
+          7,
+          CREAM,
+        ) +
+        fish(436, 366, 1.05, 186, CREAM, SOOT) +
+        fish(116, 366, 0.95, 5, OCHRE, SOOT) +
+        fish(546, 384, 0.6, 184, RUST, CREAM) +
+        fish(24, 388, 0.55, 8, RUST, CREAM) +
         limb(
           [
-            [364, 4, 11],
-            [364, 180, 12],
-            [364, 330, 12],
+            [372, 2, 12],
+            [372, 180, 13],
+            [372, 330, 12],
           ],
-          "#6a2412",
+          BLOOD,
         ) +
-        fill("M352 322 376 322 372 352 364 384 356 352Z", COAL) +
+        fill("M372 392 354 334 372 344 390 334Z", CHALK) +
         limbs(
           [
             [
-              [344, 60, 14],
-              [362, 52, 17],
-              [378, 58, 13],
+              [350, 56, 16],
+              [370, 46, 19],
+              [388, 52, 14],
             ],
             [
-              [346, 146, 15],
-              [364, 138, 18],
-              [380, 144, 13],
+              [352, 146, 17],
+              [372, 137, 20],
+              [390, 143, 14],
             ],
           ],
           "#2a140c",
-        ) +
-        [
-          [34, 214, 14],
-          [62, 246, -10],
-          [84, 196, 10],
-          [560, 190, -12],
-          [584, 230, -8],
-        ]
-          .map((given) => reed(...given))
-          .join(""),
+        ),
     ) +
     fineLines(
       wader.lines +
-        stroke(
-          "M200 330Q236 344 276 330M190 344Q236 362 288 344M334 334Q364 346 396 334M324 350Q364 366 408 350",
-          4.5,
-          CREAM,
-        ) +
-        stroke(
-          "M20 330Q50 322 80 330T140 330M440 332Q470 324 500 332T570 330M150 396Q180 388 210 396T270 396M300 400Q330 392 360 400",
-          4,
-          "#e8e0d0",
+        ripples([[180, 392, 5, 9]], 5, BONE) +
+        stroke("M196 344Q236 362 284 344M334 344Q372 362 412 344", 5, CREAM) +
+        stroke("M365 30H379M365 78H379M365 88H379M365 176H379M365 186H379M365 196H379", 5, CREAM) +
+        dots(
+          Array.from({ length: 11 }, (unused, k) => [420 + k * 15, 128 + (k % 2) * 10]),
+          3.4,
+          BLOOD,
         ),
     )
   );

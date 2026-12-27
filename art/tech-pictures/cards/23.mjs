@@ -1,20 +1,7 @@
 import { ground, stagAt } from "../background.mjs";
 import { grip } from "../figures.mjs";
-import {
-  H,
-  stroke,
-  fill,
-  spray,
-  oval,
-  hand,
-  dots,
-  pigment,
-  shaded,
-  COAL,
-  CREAM,
-  BLOOD,
-  fineLines,
-} from "../paint.mjs";
+import { H, dots, fill, fineLines, hand, oval, pigment, shaded, spray, stroke } from "../paint.mjs";
+import { BLOOD, COAL, CREAM, OCHRE } from "../palette.mjs";
 import { limb, limbs, placed } from "../shapes.mjs";
 
 const longTube = () => {
@@ -173,7 +160,7 @@ const longTube = () => {
 };
 
 const frogOverPoints = () => {
-  const GOLD = "#e8b02c";
+  const GOLD = OCHRE;
   const count = 9;
   const fan = Array.from({ length: count }, (unused, k) => {
     const angle = -62 + (124 * k) / (count - 1);
@@ -264,7 +251,7 @@ const frogOverPoints = () => {
             "M300 26C332 26 350 44 350 66 366 100 368 150 344 178 322 196 278 196 256 178 232 150 234 100 250 66 250 44 268 26 300 26Z",
             GOLD,
           ),
-          spray(270, 80, 60, 60, "#fbe28a", 0.8) + spray(330, 170, 70, 40, "#a4501e", 0.8),
+          spray(270, 80, 60, 60, "#efe3c8", 0.5) + spray(330, 170, 70, 40, "#7c3a1c", 0.8),
         ) +
         oval(264, 46, 15, 15, GOLD) +
         oval(336, 46, 15, 15, GOLD) +
@@ -310,7 +297,7 @@ const frogOverPoints = () => {
             return k % 2 === 1
               ? fill(
                   `M${300 + Math.sin(angle) * 252} ${408 - Math.cos(angle) * 252}l-5 -12 5 -12 5 12Z`,
-                  "#8ab04a",
+                  CREAM,
                 )
               : "";
           })

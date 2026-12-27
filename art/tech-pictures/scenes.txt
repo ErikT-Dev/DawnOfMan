@@ -43,7 +43,7 @@ card | tech | rock | layout | main shape | around it
 14 | Awe of Nature | warm sandstone | high | a waterfall plunging over a cliff above one small person | mist, an eagle, rock shelves
 15 | Social Image | red clay | left | a proud profile with four tall plumes in the bound hair | onlookers pointing, shells
 15 | Sharing Food | pale limestone | centre | many hands reaching to one torn haunch of meat | crumbs, a dog's nose
-15 | Fruit Eating | dark rock | scatter | a split fig full of seeds beside two whole ones | wasps, a fruit bat, leaves
+15 | Fruit Eating | dark rock | scatter | a split fig full of seeds beside two whole ones | wasps, fig leaves on a branch, small people reaching up
 16 | Gathering | yellow sandstone | left | a woman with a sling bag stooping among tall stalks | baskets, children, bees
 16 | Container | dark rock | centre | a curved ostrich shell cup brimming with seeds | scratched lines, spilled grains
 16 | Plant Matter | pale limestone | row | a leaf, a root, a reed, a bark strip and a flower laid side by side | a line of dots, a far herd
@@ -63,12 +63,12 @@ card | tech | rock | layout | main shape | around it
 21 | Spearfishing | pale limestone | tall | a wader with one leg raised aiming straight down | fish between the reeds, ripples
 21 | Seafood Eating | red clay | scatter | a crab with open claws on a heap of shells | a fire, mussels, a gull
 22 | Herbal Remedy | yellow sandstone | pair | a healer laying leaves on a sick man's chest | bundles of herbs, a steaming bowl
-22 | Learning Plants | dark rock | close | a poppy, a thistle and a fern with their roots shown | a finger tracing a stem
+22 | Learning Plants | dark rock | close | a poppy, a thistle and a fern with their roots shown | a pointing hand, pebbles in the soil
 22 | Mushroom Eating | warm sandstone | centre | one great mushroom with gills under its cap | small ones in a ring, a deer mouse
 23 | Blowpipe | red clay | wide | a hunter's cheeks puffed behind a very long tube | a dart, a monkey in a branch
 23 | Poison Tips | dark rock | high | a frog over a fan of darkened points | drops, a skull sign
 23 | Herbal Mixture | pale limestone | low | a stone mortar with a pestle and falling petals | small pots, seeds, hands
-24 | Handaxe | warm sandstone | centre | a teardrop hand axe with every flake scar shown | its small brothers around it
+24 | Handaxe | warm sandstone | centre | a teardrop hand axe with every flake scar shown | its small brothers around it, a far herd
 24 | Knapping | yellow sandstone | left | a hunched knapper striking a core on his knee | flakes spraying in an arc
 24 | Hammerstone | dark rock | right | a round pitted cobble in a gripping fist | star of cracks, broken pieces
 25 | Fire Control | warm sandstone | pair | a man lifting a torch beside a campfire in stones | bison, sparks, two villagers, handprint
@@ -79,13 +79,13 @@ card | tech | rock | layout | main shape | around it
 26 | Grief | pale limestone | right | a cloaked mourner bent over a body in a stone ring | flowers, gifts, a row of mourners
 27 | Solar Calendar | yellow sandstone | high | a great sun with rays falling through a notched ridge | a post and its shadow, watchers
 27 | Lunar Calendar | dark rock | row | seven moons from thin sickle to full | notches under each, an owl
-27 | Astrology | pale limestone | scatter | a bull's outline joined from bright stars | a pointing stargazer, a comet
+27 | Astrology | pale limestone | scatter | a striding bull with stars at its joints in a black sky | a pointing stargazer, small stars
 28 | Mythology | red clay | left | a giant with a bison head holding up the sky | tiny people between his feet
 28 | Symbols | yellow sandstone | close | a wall of zigzags, ladders, crosses and nested ovals | one painter's hand
 28 | Art | warm sandstone | right | a painter on a scaffold brushing a horse | colour bowls, lamp, blown dots
 29 | Medicine Man | pale limestone | left | a man in a long bird mask shaking a rattle | a patient, smoke, claws
 29 | Shamanism | warm sandstone | centre | a dancer with antlers, owl eyes and a horse tail | drums, small spirits
-29 | Psychedelics | dark rock | close | a face dissolving into spirals and grids | cactus buttons, eyes
+29 | Psychedelics | dark rock | close | a face with spiral eyes, half of it crumbling into dots | cactus buttons, a spiral, grains flying off
 30 | Passage Rites | red clay | tall | a youth stepping through a gate of tusks | elders on both sides, cut hair
 30 | Culture Identity | pale limestone | ring | five differently painted faces around one shared sign | beads, feather marks
 30 | Rituals | yellow sandstone | low | a row of kneeling people pouring from horns | a smoking bowl, bones laid crosswise
@@ -96,26 +96,26 @@ card | tech | rock | layout | main shape | around it
 32 | Club | pale limestone | diagonal | a thick knotted club with a fist round its grip | bark curls, a dented skull
 32 | Weapons | dark rock | close | spear, dagger, axe and throwing stick crossed as a star | binding cords, chips
 33 | Drying Food | yellow sandstone | high | strips of meat hanging on a long rack | thin smoke, a scarecrow, flies
-33 | Preservative | red clay | centre | a joint of meat half buried in pale crystals | a sealed pouch, smoke wisps
+33 | Preservative | red clay | centre | a joint of meat half buried in a heap of pale salt | a hand strewing salt, a far herd
 33 | Storage Pit | pale limestone | low | a deep pit in cross section packed with grain and roots | a lid of slabs, a climbing man
-34 | War Paintings | red clay | close | a fierce face with three broad stripes and bared teeth | fingers smearing colour
+34 | War Paintings | red clay | close | a fierce face with three broad stripes and bared teeth | a hand smearing colour
 34 | Cave Paintings | pale limestone | wide | a herd of bulls overlapping along a wall | lamps, a tiny painter
 34 | Paint | yellow sandstone | scatter | four shell bowls of red, black, white and yellow paint | brushes, crushed lumps, smears
 35 | Stonehead | yellow sandstone | tall | a mace with a pierced round stone head | drill, sand, a spare head
 35 | Hafting | dark rock | close | a blade being lashed to a split handle | sinew, a lump of glue, teeth pulling cord
-35 | Fiber | red clay | diagonal | a twisting rope unravelling into thin strands | bark strips, a rolling palm
+35 | Fiber | red clay | diagonal | a twisting rope unravelling into thin strands | a kneeling maker rolling a cord, a far herd
 36 | Honey | pale limestone | high | a honey hunter on a vine beside a hanging comb | swarming bees, a smoke bundle
-36 | Wound Closure | warm sandstone | wide | a forearm with a long cut held by ant jaws | thorns, a bowl, a drop
+36 | Wound Closure | warm sandstone | wide | a forearm with a long cut held by ant jaws | thorns, a steaming bowl, more ants
 36 | Insect Eating | dark rock | centre | a giant beetle grub on a stick | ants, a termite mound
 37 | Adornment | red clay | tall | a woman with a towering headdress of feathers and cones | earrings, painted dots
 37 | Shiny Things | dark rock | scatter | a heap of glittering crystals and one mother of pearl shell | a magpie, rays
-37 | Water Sense | yellow sandstone | low | a figure with ear pressed to a dry riverbed | hidden water under the line, elephants
+37 | Water Sense | yellow sandstone | low | a figure lying with one ear on a dry riverbed | hidden water under the line, elephants
 38 | Music | warm sandstone | row | three players with rattle, scraper and horn | notes as dots, swaying listeners
 38 | Flute | dark rock | diagonal | a player with a long bird bone flute full of finger holes | breath lines, small vultures
-38 | Singing | pale limestone | centre | three open-mouthed heads leaning together | waves above, a wolf far off
+38 | Singing | pale limestone | centre | three open-mouthed heads leaning together | waves above, a stag far off
 39 | Body Modification | dark rock | centre | a back covered with raised scar patterns | bone needle, bowl of ash
 39 | Talisman | warm sandstone | high | a claw pendant swinging on a cord | a guarding eye, dots of light
-39 | Jewelry | pale limestone | ring | a necklace of shells, teeth and beads laid in a loop | a drill, loose beads
+39 | Jewelry | pale limestone | ring | a necklace of shells, teeth and beads laid in a loop | a hide beneath, a drill, loose beads
 40 | Earthenware | yellow sandstone | row | three plain round bowls stacked to dry | thumb marks, a wet hand
 40 | Bone Clay Cast | pale limestone | diagonal | a broken shin wrapped in clay and splints | a helper's hands, a crutch
 40 | Clay | red clay | low | bare feet treading a slab of wet clay | a riverbank, lumps, water jar
@@ -125,17 +125,17 @@ card | tech | rock | layout | main shape | around it
 42 | Fire Hardening | red clay | diagonal | a wooden point turning in glowing embers | steam, a row of blackened tips
 42 | Roasting | pale limestone | centre | a whole boar on a spit over coals | dripping fat, a turning boy
 42 | Cooking Food | dark rock | low | a bubbling skin pot hung from three poles | hot stones, a ladle, vegetables
-43 | Sewing | warm sandstone | close | a needle pulling thread through two hide edges | neat stitches, thimble finger
+43 | Sewing | warm sandstone | close | a needle pulling thread through two hide edges | neat stitches, a finger and thumb, a far herd
 43 | Awl | pale limestone | tall | a pointed awl boring a hole from above | holes in a row, a curl of hide
 43 | Bone Tools | dark rock | row | needle, hook, spoon and scraper cut from bone | a split thigh bone, shavings
-44 | Glazing | dark rock | right | a jug with shining drips running down its shoulder | dipping tub, sparks of light
+44 | Glazing | dark rock | right | a jug with pale glaze running down its shoulder | a dipping tub, rays of light
 44 | Pot Decorations | yellow sandstone | close | the belly of a jar with bands of birds and waves | a fine brush, cord marks
 44 | Pottery | red clay | centre | a potter coiling clay ropes into a tall urn | finished pots, slip bowl
 45 | Fish Settlement | pale limestone | wide | houses on stilts over a lake | nets drying, fish below, canoes
 45 | Bait | warm sandstone | diagonal | a worm curled on a thorn with a big mouth coming | bubbles, a line up
 45 | Fishing Hook | dark rock | tall | a single curved bone hook with a barb | a line, small fish circling
 46 | Spearthrower | yellow sandstone | left | a thrower with a long lever arm behind the shoulder | a flexing dart, a leaping ibex
-46 | Adze | red clay | diagonal | an adze with a crosswise blade hollowing a trunk | curled shavings
+46 | Adze | red clay | diagonal | an adze with a crosswise blade hollowing a trunk | curled shavings, two gripping hands
 46 | Woodworking | pale limestone | low | a carver astride a log with a wedge and mallet | planks, pegs, a carved bowl
 47 | Tomahawk | dark rock | scatter | a throwing hatchet tumbling through the air in three turns | a target post, feathers
 47 | Axe | yellow sandstone | right | a woodcutter swinging at a notched trunk | chips, a falling crown, stumps

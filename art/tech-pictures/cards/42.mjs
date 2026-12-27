@@ -1,20 +1,25 @@
 import { person } from "../figures.mjs";
-import { flame, stone } from "../fire_and_stones.mjs";
-import { tufts } from "../fur.mjs";
+import { blaze, flame, stone } from "../fire_and_stones.mjs";
+import { fur, tufts } from "../fur.mjs";
+import { dots, fill, fineLines, hand, oval, pigment, shaded, spray, stroke } from "../paint.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
-  hand,
-  dots,
-  pigment,
-  shaded,
+  BLOOD,
+  BONE,
+  BRIGHT,
+  CHALK,
+  CLAY,
   COAL,
   CREAM,
-  fineLines,
-} from "../paint.mjs";
-import { limb, limbs, placed, around } from "../shapes.mjs";
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { farHerd, grass, patch } from "../patches.mjs";
+import { limb, limbs, placed, within } from "../shapes.mjs";
+import { coals } from "../workshop_parts.mjs";
 
 const glowingPoint = () => {
   const coals = [
@@ -36,39 +41,35 @@ const glowingPoint = () => {
   ];
   const tip =
     fill("M312 222 334 276 476 370 500 366 486 344 342 228Z", "#17100c") +
-    fill("M424 296 406 318 478 366 496 364 484 346Z", "#f0641c") +
-    fill("M456 322 444 340 480 364 496 364 484 346Z", "#fbe08a");
+    fill("M424 296 406 318 478 366 496 364 484 346Z", RUST) +
+    fill("M456 322 444 340 480 364 496 364 484 346Z", STRAW);
   const small = (x, y) =>
     limb(
       [
         [x, y, 15],
         [x, y + 74, 14],
       ],
-      "#d8963a",
+      OCHRE,
     ) + fill(`M${x - 8} ${y + 4}L${x} ${y - 46}L${x + 8} ${y + 4}Z`, "#17100c");
   return (
-    spray(410, 320, 270, 170, "#f0862c", 0.95) +
+    spray(410, 320, 270, 170, "#d8904c", 0.8) +
     spray(120, 100, 200, 130, "#d8a060", 0.35) +
     hand(54, 330, 0.6, -10, "#d8a060") +
     hand(128, 356, 0.5, 8, "#d8a060") +
     pigment(
-      fill("M150 408C190 344 300 316 410 314S590 344 610 408Z", "#a42a16") +
-        fill("M220 408C260 356 340 336 410 334S550 360 580 408Z", "#e8702a") +
+      fill("M150 408C190 344 300 316 410 314S590 344 610 408Z", BLOOD) +
+        fill("M220 408C260 356 340 336 410 334S550 360 580 408Z", RUST) +
         coals
           .slice(0, 5)
           .map(([x, y, size], k) =>
-            stone(x, y, size * 0.78, size * 0.52, k % 2 === 0 ? "#1c100c" : "#3a140c", "#c8401c"),
+            stone(x, y, size * 0.78, size * 0.52, k % 2 === 0 ? "#1c100c" : "#3a140c", RED_OCHRE),
           )
           .join("") +
-        limb(
-          shaft.map(([x, y, width]) => [x, y, width + 9]),
-          "#1c0c08",
-        ) +
         shaded(limb(shaft, "#e0a048"), spray(100, 90, 200, 22, "#f8dc98", 0.8)) +
         coals
           .slice(5)
           .map(([x, y, size], k) =>
-            stone(x, y, size * 0.78, size * 0.5, k % 2 === 0 ? "#1c100c" : "#3a140c", "#c8401c"),
+            stone(x, y, size * 0.78, size * 0.5, k % 2 === 0 ? "#1c100c" : "#3a140c", RED_OCHRE),
           )
           .join("") +
         [
@@ -79,7 +80,7 @@ const glowingPoint = () => {
           [590, 396, 20],
           [160, 404, 20],
         ]
-          .map(([x, y, size]) => stone(x, y, size, size * 0.7, "#2a100a", "#e8602a"))
+          .map(([x, y, size]) => stone(x, y, size, size * 0.7, "#2a100a", RUST))
           .join("") +
         tip +
         [360, 412, 464, 516, 568].map((x) => small(x, 74)).join("") +
@@ -97,7 +98,7 @@ const glowingPoint = () => {
         dots(
           tufts(4, 26, 280, 190, 300, 130, 0, 0).map(([x, y]) => [x, y]),
           3.6,
-          "#fbd070",
+          STRAW,
         ) +
         `<g opacity=".75">${stroke("M400 268C384 244 416 230 400 204M446 290C430 262 464 246 446 216M492 306C476 280 508 264 492 236", 7, "#f4e4c8")}</g>`,
     )
@@ -269,93 +270,113 @@ const boarOnSpit = () => {
 };
 
 const bubblingPot = () => {
+  const pole = (points, colour) => limb(points, colour);
+  const pot = "M170 168C146 256 196 346 300 350S454 256 430 168C390 190 210 190 170 168Z";
   const bubble = (x, y, size) =>
-    oval(x, y, size, size, "#e8a848") +
-    oval(x - size * 0.25, y - size * 0.3, size * 0.4, size * 0.35, "#fbeec0");
-  const turnip = (x, y, turn, colour) =>
+    patch(
+      `M${x - size} ${y}C${x - size} ${y - size * 1.3} ${x + size} ${y - size * 1.3} ${x + size} ${y} ${x + size} ${y + size * 1.2} ${x - size} ${y + size * 1.2} ${x - size} ${y}Z`,
+      STRAW,
+      spray(x - size * 0.3, y - size * 0.4, size, size, CHALK, 0.9),
+    );
+  const root = (x, y, turn, colour) =>
     placed(
       x,
       y,
-      0.8,
+      0.95,
       turn,
-      fill("M-20-16C-30 6-10 22 0 42 10 22 30 6 20-16 8-26-8-26-20-16Z", colour) +
-        stroke("M-6-20-16-44M0-22V-48M6-20 16-44", 7, "#8a9a3c"),
+      fill("M-20-16C-30 6-10 22 0 46 10 22 30 6 20-16 8-26-8-26-20-16Z", colour) +
+        stroke("M-6-20-16-46M0-22V-50M6-20 16-46", 7, COAL),
     );
   return (
-    spray(300, 260, 320, 180, "#d88a40", 0.85) +
-    hand(50, 60, 0.56, -10, "#c2562f") +
-    hand(552, 60, 0.56, 10, "#c2562f") +
+    spray(300, 280, 320, 170, "#b8703a", 0.75) +
+    farHerd(
+      [
+        ["stag", 128, 56, 0.24],
+        ["bison", 494, 60, 0.6, -1],
+      ],
+      CLAY,
+      0.55,
+    ) +
+    hand(46, 60, 0.54, -10, RUST) +
+    hand(556, 62, 0.54, 10, RUST) +
     pigment(
-      limb(
+      pole(
         [
-          [130, 404, 20],
-          [226, 180, 17],
-          [312, 14, 14],
+          [306, 398, 18],
+          [300, 180, 15],
+          [294, 8, 12],
         ],
-        "#e0a860",
+        HIDE,
       ) +
-        limb(
+        blaze(232, 400, 0.84) +
+        blaze(300, 406, 1.02) +
+        blaze(370, 400, 0.84) +
+        pole(
           [
-            [306, 398, 16],
-            [300, 180, 14],
-            [294, 14, 12],
+            [108, 404, 24],
+            [214, 180, 19],
+            [312, 8, 15],
           ],
-          "#a8703a",
+          OCHRE,
         ) +
-        limb(
+        pole(
           [
-            [470, 404, 20],
-            [374, 180, 17],
-            [286, 14, 14],
+            [492, 404, 24],
+            [386, 180, 19],
+            [286, 8, 15],
           ],
-          "#e0a860",
+          OCHRE,
         ) +
-        stroke("M298 44 214 176M298 44 386 176", 6, CREAM) +
-        flame(238, 396, 0.62, "#a42a16", "#e8702a", "#f8dc88") +
-        flame(300, 400, 0.72, "#a42a16", "#e8702a", "#f8dc88") +
-        flame(364, 396, 0.62, "#a42a16", "#e8702a", "#f8dc88") +
-        shaded(
-          fill("M188 170C168 250 210 336 300 340S432 250 412 170Z", "#7a3014"),
-          spray(236, 230, 60, 80, "#d8784a", 0.95) + spray(390, 300, 80, 80, "#2a0c06", 0.85),
+        stroke("M300 44 192 176M300 44 408 176", 7, CREAM) +
+        patch(
+          pot,
+          "#4a1f12",
+          spray(226, 230, 80, 80, HIDE, 0.95) + spray(400, 320, 100, 80, COAL, 0.9),
         ) +
-        oval(300, 170, 116, 32, "#3a140a") +
-        oval(300, 172, 102, 24, "#c87a24") +
-        bubble(240, 162, 15) +
-        bubble(278, 176, 13) +
-        bubble(318, 160, 17) +
-        bubble(358, 174, 13) +
-        bubble(296, 142, 10) +
-        bubble(344, 134, 8) +
-        bubble(262, 130, 7) +
+        oval(300, 170, 130, 33, SOOT) +
+        oval(300, 172, 114, 24, BRIGHT) +
+        bubble(232, 164, 16) +
+        bubble(276, 174, 13) +
+        bubble(322, 160, 18) +
+        bubble(366, 172, 13) +
+        bubble(296, 138, 11) +
+        bubble(250, 124, 8) +
         limb(
           [
-            [364, 168, 18],
-            [420, 112, 12],
-            [470, 58, 12],
+            [362, 168, 20],
+            [424, 112, 13],
+            [480, 58, 12],
           ],
           CREAM,
         ) +
         [
-          [190, 392, 26],
-          [254, 398, 24],
-          [344, 398, 26],
-          [410, 392, 26],
+          [168, 392, 30],
+          [262, 402, 24],
+          [344, 402, 24],
+          [432, 392, 30],
         ]
           .map(([x, y, size], k) =>
-            stone(x, y, size, size * 0.62, k % 2 === 0 ? "#8c2a17" : "#5a4a44", "#f08a48"),
+            stone(
+              x,
+              y,
+              size,
+              size * 0.62,
+              k % 2 === 0 ? BLOOD : COAL,
+              k % 2 === 0 ? RUST : "#7a6656",
+            ),
           )
           .join("") +
-        turnip(52, 366, -24, "#d8603a") +
-        turnip(98, 356, 12, "#f0e2c8") +
-        turnip(514, 356, -10, "#f0e2c8") +
-        turnip(558, 366, 20, "#d8603a"),
+        root(40, 356, -24, RED_OCHRE) +
+        root(84, 350, 12, CREAM) +
+        root(526, 350, -10, CREAM) +
+        root(568, 358, 20, RED_OCHRE),
     ) +
     fineLines(
-      stroke("M196 214C236 236 364 236 406 214", 4.4, CREAM) +
-        dots(around(11, 300, 190, 104, 54, 0.3, 2.95), 4.6, "#e8b040") +
-        stroke("M280 40 316 48M280 50 316 58", 5, "#8c2a17") +
-        stroke("M186 172 200 190M206 178 220 196M398 178 384 196M416 172 402 190", 4, CREAM) +
-        `<g opacity=".65">${stroke("M216 118C200 92 232 78 216 48M384 100C368 76 400 60 384 34", 7, "#f4e4c8")}</g>`,
+      within(fill(pot, COAL), fur(6, 60, 160, 200, 280, 150, 3, 17, 3.4, [COAL, CLAY])) +
+        stroke("M178 200C230 224 370 224 422 200M182 214C236 238 364 238 418 214", 5, CREAM) +
+        stroke("M280 34 318 42M280 46 318 54", 6, BLOOD) +
+        `<g opacity=".75">${stroke("M216 114C200 88 232 74 216 44M392 104C376 80 408 64 392 34", 8, BONE)}</g>` +
+        grass(5, 402, SOOT),
     )
   );
 };

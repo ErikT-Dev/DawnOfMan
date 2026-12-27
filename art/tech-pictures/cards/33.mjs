@@ -3,20 +3,33 @@ import { person } from "../figures.mjs";
 import { flame, stone } from "../fire_and_stones.mjs";
 import { tufts } from "../fur.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
-  hand,
+  chance,
   dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
   pigment,
   shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BLOOD,
+  BONE,
+  CHALK,
+  CLAY,
   COAL,
   CREAM,
-  strokes,
-  fineLines,
-} from "../paint.mjs";
-import { limb, placed } from "../shapes.mjs";
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bandsOn, bulk, farHerd, patch } from "../patches.mjs";
+import { limb, limbs, placed } from "../shapes.mjs";
 
 const meatRack = () => {
   const strip = (x, long, k) =>
@@ -110,90 +123,111 @@ const meatRack = () => {
 };
 
 const saltedJoint = () => {
-  const crystal = (x, y, size, turn) =>
-    placed(
-      x,
-      y,
-      size,
-      turn,
-      fill("M0-26 24-12 24 14 0 28-24 14-24-12Z", "#fbf6ea") +
-        fill("M0 0 24-12 24 14 0 28Z", "#c8bcae") +
-        fill("M0 0-24-12-24 14 0 28Z", "#e4d8c8"),
+  const roll = chance(23);
+  const lumps = Array.from({ length: 46 }, () => {
+    const x = 30 + roll() * 540;
+    const top = 300 + ((x - 290) / 290) ** 2 * 84;
+    return [x, top + 6 + roll() * (400 - top), 12 + roll() * 16, roll()];
+  });
+  const lump = ([x, y, r, tone]) =>
+    fill(
+      `M${x - r} ${y + r * 0.4}L${x - r * 0.5} ${y - r * 0.8} ${x + r * 0.6} ${y - r * 0.7} ${x + r} ${y + r * 0.2} ${x + r * 0.2} ${y + r * 0.8}Z`,
+      tone < 0.45 ? BONE : tone < 0.75 ? CHALK : "#b8a68c",
     );
-  const heap = [
-    [70, 372, 1.1, 8],
-    [130, 346, 1.2, -14],
-    [196, 324, 1.1, 20],
-    [180, 380, 1.3, 4],
-    [262, 344, 1.2, -8],
-    [250, 392, 1.2, 14],
-    [330, 330, 1.25, 10],
-    [322, 384, 1.35, -12],
-    [396, 346, 1.2, 24],
-    [394, 394, 1.2, 0],
-    [460, 350, 1.2, -10],
-    [468, 392, 1.1, 14],
-    [528, 374, 1.1, 6],
+  const arm = [
+    [
+      [-30, -10, 70],
+      [50, 34, 52],
+      [116, 66, 40],
+    ],
+    [
+      [116, 62, 40],
+      [140, 84, 36],
+      [148, 104, 20],
+    ],
   ];
+  const fingers = [
+    [
+      [124, 84, 17],
+      [122, 112, 15],
+      [130, 130, 11],
+    ],
+    [
+      [142, 88, 17],
+      [146, 118, 15],
+      [148, 136, 11],
+    ],
+    [
+      [152, 78, 17],
+      [168, 104, 15],
+      [164, 126, 11],
+    ],
+  ];
+  const grains = Array.from({ length: 70 }, () => {
+    const fall = roll();
+    return [150 + (roll() - 0.45) * (30 + fall * 190), 140 + fall * 150];
+  });
   return (
-    spray(300, 190, 300, 190, "#e8a050", 0.55) +
-    hand(50, 60, 0.56, -10, "#d8a060") +
-    hand(546, 70, 0.56, 10, "#d8a060") +
+    spray(310, 210, 300, 190, "#c2662f", 0.6) +
+    farHerd(
+      [
+        ["bison", 548, 170, 0.56, -1],
+        ["bison", 480, 146, 0.4, -1],
+      ],
+      CLAY,
+      0.55,
+    ) +
+    hand(50, 236, 0.56, -10, STRAW) +
     pigment(
       limb(
         [
-          [372, 130, 34],
-          [440, 82, 27],
-          [484, 52, 30],
+          [390, 130, 40],
+          [452, 82, 30],
+          [494, 50, 32],
         ],
         CREAM,
       ) +
-        oval(496, 38, 19, 17, CREAM) +
-        oval(506, 62, 19, 16, CREAM) +
-        shaded(
-          fill(
-            "M128 262C116 182 176 108 262 98 332 88 398 104 410 142 420 180 396 218 380 270L360 360H150Z",
-            "#2a0c08",
-          ) +
-            fill(
-              "M142 262C132 190 184 122 264 111 330 102 386 116 396 146 404 180 382 216 368 266L350 360H160Z",
-              "#d8683c",
-            ),
-          spray(230, 150, 110, 70, "#f8b080", 0.9) + spray(360, 250, 80, 110, "#7a1c10", 0.8),
+        oval(506, 34, 21, 19, CREAM) +
+        oval(518, 62, 21, 18, CREAM) +
+        patch(
+          "M168 264C160 186 206 118 290 104 356 94 416 110 426 148 434 186 412 222 396 270L380 360H180Z",
+          "#6a2212",
+          spray(270, 140, 110, 56, RUST, 0.95) + spray(400, 270, 70, 100, COAL, 0.8),
         ) +
-        oval(212, 232, 58, 66, "#f4dcc0") +
-        oval(212, 234, 44, 52, "#a42a16") +
-        oval(208, 236, 16, 18, CREAM) +
-        oval(208, 236, 8, 9, "#5a1a10") +
-        fill(
-          "M0 408C40 360 90 340 150 322S260 300 330 304 460 324 520 348 580 380 600 408Z",
-          "#e8dccb",
+        oval(246, 236, 62, 70, CREAM) +
+        patch(
+          "M246 180C282 180 294 210 292 240 290 272 272 294 246 294 218 294 202 270 202 238 202 206 216 180 246 180Z",
+          RED_OCHRE,
+          spray(246, 260, 50, 40, SOOT, 0.7),
         ) +
-        heap.map((one) => crystal(...one)).join("") +
-        placed(
-          86,
-          236,
-          0.9,
-          -8,
-          fill(
-            "M-34 44C-46 4-24-20-10-26L-18-46H18L10-26C28-16 46 6 34 44 14 54-16 54-34 44Z",
-            "#17100c",
-          ) + stroke("M-14-26H14", 8, "#e0a848"),
-        ),
+        oval(244, 236, 19, 21, CREAM) +
+        oval(244, 236, 9, 10, SOOT) +
+        patch(
+          "M0 408C40 366 90 346 150 324S250 300 330 300 460 322 520 348 580 380 600 408Z",
+          CREAM,
+          spray(300, 410, 330, 50, CLAY, 0.7),
+        ) +
+        lumps.map(lump).join("") +
+        bulk(arm, COAL, { light: "#5a2f1a", shade: COAL }) +
+        limbs(fingers, COAL),
     ) +
     fineLines(
-      stroke(
-        "M286 130C330 122 356 128 372 142M300 152C332 146 350 152 362 164M316 176C338 172 350 178 356 188",
-        5,
-        "#f8d0a8",
-      ) +
-        dots(
-          tufts(8, 34, 120, 196, 350, 110, 0, 0).map(([x, y]) => [x, y]),
-          3.2,
-          "#fbf6ea",
+      stroke("M318 124C356 116 388 122 402 138M334 146C362 140 384 146 394 158", 6, CLAY) +
+        strokes(tufts(6, 24, 316, 160, 84, 110, -5, 14), 3.4, COAL) +
+        dots(grains, 4, CHALK) +
+        bandsOn(
+          [
+            [40, 28, 2.05, 24],
+            [56, 37, 2.05, 23],
+            [72, 45, 2.05, 21],
+          ],
+          6,
         ) +
-        stroke("M66 236H106M62 252H110", 4, CREAM) +
-        `<g opacity=".6">${stroke("M92 176C76 150 108 132 92 104S104 66 92 44M530 300C514 270 546 250 530 220S544 170 530 146", 5, CREAM)}</g>`,
+        dots(
+          Array.from({ length: 10 }, (unused, k) => [300 + k * 15, 30 + (k % 2) * 10]),
+          3.4,
+          STRAW,
+        ),
     )
   );
 };
@@ -211,7 +245,7 @@ const grainPit = () => {
     size: 0.74,
     skin: "#5a1f10",
     light: "#c2562f",
-    pelt: "#e0a848",
+    pelt: OCHRE,
     hair: "short",
     look: 1,
     hip: [412, 168],
@@ -252,20 +286,22 @@ const grainPit = () => {
         shaded(
           fill(
             "M138 268C200 252 260 274 330 262S440 258 468 266C486 330 480 392 300 392S110 372 138 268Z",
-            "#d8963a",
+            OCHRE,
           ),
-          spray(200, 280, 100, 40, "#f8d880", 0.9) + spray(400, 380, 120, 50, "#8c4a1a", 0.8),
+          spray(200, 280, 100, 40, "#efe3c8", 0.9) + spray(400, 380, 120, 50, "#8c4a1a", 0.8),
         ) +
         roots
-          .map(([x, y, turn]) =>
+          .map(([x, y, turn], k) =>
             placed(
               x,
               y,
               0.86,
               turn,
-              fill("M-14-40C-42-22-26 24 0 60 26 24 42-22 14-40Z", "#4a140a") +
-                fill("M-10-34C-34-20-20 20 0 50 20 20 34-20 10-34Z", "#c8502a") +
-                stroke("M-4-34-12-54M4-34 10-56", 6, "#5a5a20"),
+              patch(
+                "M-12-38C-40-22-26 24 0 58 26 24 40-22 12-38Z",
+                BLOOD,
+                spray(0, 0, 40, 60, k % 2 === 0 ? RUST : SOOT, 0.95),
+              ) + stroke("M-4-34-12-56M4-34 10-58", 7, COAL),
             ),
           )
           .join("") +
@@ -326,7 +362,7 @@ const grainPit = () => {
           5,
           "#8a5a3c",
         ) +
-        strokes(tufts(9, 40, 230, 112, 360, 4, 1, -14), 3, "#6a7a2c"),
+        strokes(tufts(9, 40, 230, 112, 360, 4, 1, -14), 3, SOOT),
     )
   );
 };

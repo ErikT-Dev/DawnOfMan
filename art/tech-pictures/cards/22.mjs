@@ -1,21 +1,35 @@
-import { ground, stagAt, bison } from "../background.mjs";
+import { bison, ground, stagAt } from "../background.mjs";
 import { person, turned } from "../figures.mjs";
 import { tufts } from "../fur.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
-  hand,
   dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
   pigment,
   shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BLOOD,
+  BONE,
+  BRIGHT,
+  CHALK,
+  CLAY,
   COAL,
   CREAM,
-  strokes,
-  fineLines,
-} from "../paint.mjs";
-import { limb, limbs, placed, around } from "../shapes.mjs";
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bandsOn, bulk, farHerd, patch } from "../patches.mjs";
+import { around, limb, limbs, placed } from "../shapes.mjs";
 
 const healerAndSick = () => {
   const sick = turned(
@@ -99,7 +113,7 @@ const healerAndSick = () => {
       size,
       turn,
       fill("M-40 0C-20-26 18-26 42 0 18 26-20 26-40 0Z", colour) +
-        stroke("M-50 0H34M-14 0-6-13M-14 0-6 13M6 0 14-11M6 0 14 11", 4, "#e8d8a0"),
+        stroke("M-50 0H34M-14 0-6-13M-14 0-6 13M6 0 14-11M6 0 14 11", 4, CREAM),
     );
   const bundle = (x, colour) =>
     limbs(
@@ -127,16 +141,16 @@ const healerAndSick = () => {
     hand(48, 90, 0.58, -10, "#93301b") +
     pigment(
       stroke("M346 42C400 36 500 46 592 38", 9, "#4a2414") +
-        bundle(384, "#5a4a1c") +
+        bundle(384, SOOT) +
         bundle(442, "#8c3a1a") +
-        bundle(500, "#5a4a1c") +
+        bundle(500, SOOT) +
         bundle(558, "#8c3a1a") +
         ground(396, "#5a2a18") +
         fill("M176 352C290 340 480 344 584 352L588 384C460 392 280 392 172 384Z", "#5a2414") +
         sick.paint +
-        leaf(394, 296, 1, -14, "#4a4a1c") +
-        leaf(436, 292, 0.95, 12, "#6a5a20") +
-        leaf(416, 274, 0.9, 0, "#4a4a1c") +
+        leaf(394, 296, 1, -14, SOOT) +
+        leaf(436, 292, 0.95, 12, "#5a2f1a") +
+        leaf(416, 274, 0.9, 0, SOOT) +
         healer.paint +
         placed(
           -394,
@@ -144,7 +158,7 @@ const healerAndSick = () => {
           1,
           0,
           fill("M430 214 516 214C514 246 498 260 473 260 448 260 432 246 430 214Z", COAL) +
-            oval(473, 214, 43, 9, "#8c9a50"),
+            oval(473, 214, 43, 9, OCHRE),
         ),
     ) +
     fineLines(
@@ -168,181 +182,184 @@ const healerAndSick = () => {
 };
 
 const rootsShown = () => {
-  const root = (x, spread, deep, colour) =>
+  const root = (x, spread, deep) =>
     limbs(
       [
         [
-          [x, 246, 15],
-          [x + 3, 246 + deep * 0.5, 10],
+          [x, 246, 18],
+          [x + 3, 246 + deep * 0.5, 12],
           [x - 4, 246 + deep, 4],
         ],
         [
-          [x, 256, 11],
-          [x - spread * 0.6, 292, 8],
-          [x - spread, 340, 3],
+          [x, 256, 13],
+          [x - spread * 0.6, 292, 9],
+          [x - spread, 344, 4],
         ],
         [
-          [x, 256, 11],
-          [x + spread * 0.6, 296, 8],
-          [x + spread, 346, 3],
+          [x, 256, 13],
+          [x + spread * 0.6, 296, 9],
+          [x + spread, 350, 4],
         ],
         [
-          [x, 252, 9],
-          [x - spread * 0.9, 270, 6],
-          [x - spread * 1.3, 284, 3],
+          [x, 252, 11],
+          [x - spread * 0.9, 270, 7],
+          [x - spread * 1.4, 288, 4],
         ],
         [
-          [x, 252, 9],
-          [x + spread * 0.9, 268, 6],
-          [x + spread * 1.3, 288, 3],
+          [x, 252, 11],
+          [x + spread * 0.9, 268, 7],
+          [x + spread * 1.4, 292, 4],
         ],
       ],
-      colour,
+      CREAM,
     );
-  const petals = around(5, 116, 92, 32, 27, -1.57)
-    .map(([x, y]) => oval(x, y, 34, 29, "#c8321c"))
+  const petals = around(5, 88, 88, 34, 29, -1.57)
+    .map(([x, y]) => oval(x, y, 36, 32, RED_OCHRE))
     .join("");
   const frond = (side) =>
-    Array.from({ length: 9 }, (unused, k) => {
-      const y = 218 - k * 21;
-      const x = 440 + Math.sin(k * 0.22) * 14;
-      const long = 66 - k * 6;
+    Array.from({ length: 8 }, (unused, k) => {
+      const y = 220 - k * 24;
+      const x = 372 + Math.sin(k * 0.22) * 14;
+      const long = 62 - k * 5;
       return [
-        [x, y, 12],
-        [x + side * long * 0.6, y - 16, 13],
-        [x + side * long, y - 14, 5],
+        [x, y, 13],
+        [x + side * long * 0.6, y - 17, 15],
+        [x + side * long, y - 15, 6],
       ];
     });
-  const crown = Array.from({ length: 13 }, (unused, k) => {
-    const angle = -Math.PI * (0.12 + (0.76 * k) / 12);
+  const crown = Array.from({ length: 11 }, (unused, k) => {
+    const angle = -Math.PI * (0.14 + (0.72 * k) / 10);
     return [
-      [300, 116, 8],
-      [300 + Math.cos(angle) * 58, 116 + Math.sin(angle) * 74, 7],
+      [238, 122, 9],
+      [238 + Math.cos(angle) * 60, 122 + Math.sin(angle) * 92, 9],
     ];
   });
-  const curled = [
+  const palm = [
     [
-      [566, 196, 24],
-      [534, 206, 22],
-      [542, 222, 18],
+      [640, 214, 74],
+      [584, 178, 56],
+      [546, 156, 58],
     ],
     [
-      [570, 218, 24],
-      [540, 228, 22],
-      [550, 242, 18],
+      [540, 140, 25],
+      [494, 134, 22],
+      [446, 146, 14],
     ],
   ];
-  const finger =
-    limbs(
-      [
-        [
-          [660, 250, 92],
-          [610, 220, 70],
-          [580, 200, 62],
-        ],
-        [
-          [570, 178, 27],
-          [526, 172, 23],
-          [474, 178, 15],
-        ],
-        [
-          [580, 178, 26],
-          [560, 148, 21],
-          [534, 134, 15],
-        ],
-      ],
-      "#c2562f",
-    ) +
-    curled
-      .map(
-        (bent) =>
-          limb(
-            bent.map(([x, y, width]) => [x, y, width + 6]),
-            "#3a140a",
-          ) + limb(bent, "#c2562f"),
-      )
-      .join("");
+  const curled = [
+    [
+      [548, 162, 26],
+      [506, 172, 23],
+      [514, 190, 18],
+    ],
+    [
+      [560, 182, 24],
+      [526, 196, 21],
+      [536, 212, 16],
+    ],
+    [
+      [548, 136, 24],
+      [530, 104, 20],
+      [506, 88, 14],
+    ],
+  ];
   return (
-    spray(300, 130, 330, 160, "#c9a06a", 0.6) +
-    hand(44, 206, 0.5, -8, "#c2562f") +
+    spray(280, 130, 330, 160, "#b8864e", 0.6) +
+    farHerd([["stag", 566, 50, 0.22, -1]], CLAY, 0.5) +
+    hand(556, 336, 0.54, 8, RUST) +
     pigment(
-      fill("M0 240C120 232 240 248 360 238S540 246 600 240V408H0Z", "#2c1a12") +
-        root(118, 44, 130, "#e8d0a0") +
-        root(300, 48, 142, "#e8d0a0") +
-        root(440, 46, 128, "#e8d0a0") +
-        limb(
-          [
-            [118, 248, 12],
-            [112, 170, 11],
-            [116, 108, 11],
-          ],
-          "#a8a050",
-        ) +
+      patch(
+        "M0 240C120 232 240 248 360 238S540 246 600 240V408H0Z",
+        "#4a1f12",
+        spray(300, 240, 340, 40, HIDE, 0.9) + spray(300, 408, 340, 90, COAL, 0.9),
+      ) +
+        root(90, 44, 134) +
+        root(238, 48, 146) +
+        root(372, 44, 132) +
         limbs(
           [
             [
-              [116, 212, 13],
-              [82, 196, 20],
-              [52, 168, 5],
+              [90, 250, 14],
+              [82, 170, 12],
+              [88, 108, 12],
             ],
             [
-              [114, 196, 13],
-              [146, 178, 20],
-              [178, 150, 5],
+              [88, 218, 14],
+              [54, 200, 24],
+              [22, 168, 6],
+            ],
+            [
+              [86, 200, 14],
+              [122, 182, 24],
+              [156, 152, 6],
             ],
           ],
-          "#a8a050",
+          CLAY,
         ) +
         petals +
-        oval(116, 92, 19, 17, COAL) +
+        oval(88, 90, 20, 18, COAL) +
+        limbs(crown, CHALK) +
         limb(
           [
-            [300, 248, 15],
-            [300, 180, 14],
-            [300, 130, 14],
+            [238, 250, 17],
+            [238, 180, 15],
+            [238, 130, 15],
           ],
-          "#c8b878",
+          BONE,
         ) +
-        limbs(crown, "#b85a9a") +
-        shaded(oval(300, 134, 37, 33, "#8a9a5a"), spray(300, 150, 30, 24, "#3a4020", 0.8)) +
+        patch(
+          "M200 134C204 106 272 106 276 134 278 160 262 176 238 176 214 176 198 160 200 134Z",
+          BRIGHT,
+          spray(250, 164, 34, 24, SOOT, 0.7),
+        ) +
         fill(
-          "M296 226C268 220 252 226 226 198 238 200 240 192 238 180 258 190 264 184 268 172 278 194 294 200 298 212ZM304 210C332 206 348 210 374 182 362 184 360 176 362 164 342 174 336 168 332 156 322 178 306 184 302 196Z",
-          "#c8b878",
+          "M234 230C206 224 190 230 164 202 176 204 178 196 176 184 196 194 202 188 206 176 216 198 232 204 236 216ZM242 214C270 210 286 214 312 186 300 188 298 180 300 168 280 178 274 172 270 160 260 182 244 188 240 200Z",
+          BONE,
         ) +
         limb(
           [
-            [440, 248, 12],
-            [444, 140, 10],
-            [456, 38, 6],
+            [372, 250, 14],
+            [376, 140, 12],
+            [388, 34, 7],
           ],
-          "#d8a83c",
+          OCHRE,
         ) +
-        limbs([...frond(-1), ...frond(1)], "#d8a83c") +
-        finger,
+        limbs([...frond(-1), ...frond(1)], OCHRE) +
+        limbs(curled, "#6a2412") +
+        bulk(palm, RED_OCHRE, { light: RUST, shade: HIDE }),
     ) +
     fineLines(
-      dots(around(9, 116, 92, 11, 10), 2.6, "#e8b04c") +
+      dots(around(9, 88, 90, 12, 11), 3, OCHRE) +
         stroke(
-          "M276 126 324 126M272 138 328 138M278 150 322 150M288 112 284 160M312 112 316 160",
-          3,
-          "#e8e0b0",
+          "M212 130 264 162M212 154 250 172M226 116 272 146M264 130 212 162M250 116 204 146",
+          3.6,
+          SOOT,
         ) +
-        stroke("M596 180 588 244M612 186 604 250", 5.5, CREAM) +
+        bandsOn(
+          [
+            [592, 184, 2.1, 26],
+            [606, 193, 2.1, 28],
+            [578, 175, 2.1, 25],
+          ],
+          6,
+        ) +
         dots(
           [
-            [60, 300],
-            [196, 278],
-            [206, 352],
-            [392, 330],
-            [400, 280],
-            [560, 356],
+            [30, 310],
+            [160, 280],
+            [164, 356],
+            [306, 336],
+            [304, 280],
+            [440, 356],
             [36, 366],
-            [250, 384],
+            [200, 384],
+            [470, 296],
+            [506, 372],
           ],
-          5,
-          "#8a6a4c",
+          5.5,
+          CLAY,
         ) +
-        strokes(tufts(9, 40, 10, 240, 480, 6, 1, -12), 2.8, "#a8a050"),
+        strokes(tufts(9, 50, 10, 240, 580, 6, 1, -13), 3.2, STRAW),
     )
   );
 };
@@ -361,7 +378,7 @@ const greatMushroom = () => {
         ],
         CREAM,
       ) +
-        fill("M-34-32C-30-66 30-66 34-32 14-24-14-24-34-32Z", "#8c2a17") +
+        fill("M-34-32C-30-66 30-66 34-32 14-24-14-24-34-32Z", RED_OCHRE) +
         dots(
           [
             [-14, -44],
@@ -390,10 +407,10 @@ const greatMushroom = () => {
     ) +
     stroke("M476 380 472 392M504 380 506 392", 6, "#4a2414");
   return (
-    spray(300, 190, 300, 210, "#f0c088", 0.75) +
+    spray(300, 190, 300, 210, "#e8c27a", 0.6) +
     `<g opacity=".7">${fineLines(stagAt(60, 200, 0.24, "#6a2c18") + bison(546, 210, 0.5, "#6a2c18", "#2a140c", -1))}</g>` +
-    hand(52, 62, 0.58, -10, "#8c2a17") +
-    hand(552, 66, 0.56, 10, "#8c2a17") +
+    hand(52, 62, 0.58, -10, RED_OCHRE) +
+    hand(552, 66, 0.56, 10, RED_OCHRE) +
     pigment(
       ground(394, "#4a1e12") +
         shaded(
@@ -412,9 +429,9 @@ const greatMushroom = () => {
         shaded(
           fill(
             "M78 178C84 78 190 22 300 22S516 78 522 178C470 158 390 150 300 150S130 158 78 178Z",
-            "#a42a16",
+            BLOOD,
           ),
-          spray(230, 60, 160, 60, "#e8703a", 0.8) + spray(300, 170, 240, 40, "#4a0f08", 0.7),
+          spray(230, 60, 160, 60, "#b8502c", 0.6) + spray(300, 170, 240, 40, "#4a0f08", 0.7),
         ) +
         stroke(gills, 7, "#6a3018") +
         fill(

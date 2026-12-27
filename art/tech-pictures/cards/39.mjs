@@ -1,19 +1,9 @@
 import { rope, scallop } from "../crafts.mjs";
 import { tufts } from "../fur.mjs";
-import {
-  stroke,
-  fill,
-  spray,
-  oval,
-  hand,
-  dots,
-  pigment,
-  shaded,
-  COAL,
-  CREAM,
-  fineLines,
-} from "../paint.mjs";
-import { limb, limbs, placed, around } from "../shapes.mjs";
+import { dots, fill, fineLines, hand, oval, pigment, shaded, spray, stroke } from "../paint.mjs";
+import { BONE, CLAY, COAL, CREAM, EARTH, HIDE, OCHRE, RED_OCHRE, STRAW } from "../palette.mjs";
+import { patch } from "../patches.mjs";
+import { around, limb, limbs, placed } from "../shapes.mjs";
 
 const scarredBack = () => {
   const both = (points) => [...points, ...points.map(([x, y]) => [600 - x, y])];
@@ -201,20 +191,22 @@ const necklace = () => {
         y,
         1.45,
         turn,
-        fill("M-13-14C-4-20 6-20 13-14 15 14 8 40-6 62-10 40-16 14-13-14Z", "#3a1a10") +
-          fill("M-9-11C-3-15 4-15 9-11 11 14 5 34-5 52-8 34-12 14-9-11Z", "#fbf4e2"),
+        fill("M-9-11C-3-15 4-15 9-11 11 14 5 34-5 52-8 34-12 14-9-11Z", "#fbf4e2"),
       );
     if (k % 4 === 2) return placed(x, y, 1.4, turn, scallopFor.paint);
-    return oval(x, y, 21, 21, k % 8 === 1 || k % 8 === 7 ? "#c02c14" : "#e09a1c");
+    return oval(x, y, 21, 21, k % 8 === 1 || k % 8 === 7 ? RED_OCHRE : OCHRE);
   };
-  const scallopFor = scallop(0, 10, 0.27, 180, "#8c4a30");
+  const scallopFor = scallop(0, 10, 0.27, 180, CLAY);
   const big = scallop(300, 326, 0.72, 180, "#c2562f", "#fbe8c8");
   return (
-    spray(300, 200, 300, 200, "#e8b070", 0.6) +
-    hand(300, 170, 0.9, 0, "#8c2a17") +
     pigment(
-      stroke(`M${loop.map(([x, y]) => `${x.toFixed(0)} ${y.toFixed(0)}`).join("L")}`, 8, COAL) +
-        stroke("M382 42C420 10 440 26 470 8M218 42C190 14 160 30 134 10", 8, COAL) +
+      patch(
+        "M40 34C90 14 140 40 200 14 260 24 330 4 390 18 450 6 520 34 566 20 590 60 566 110 588 170 570 230 594 290 570 350 590 390 540 402 480 386 430 402 360 392 290 404 220 390 160 404 90 388 40 402 12 370 34 310 10 250 30 190 14 130 34 80 40 34Z",
+        EARTH,
+        spray(300, 170, 220, 150, HIDE, 0.9) + spray(300, 404, 330, 60, COAL, 0.7),
+      ) +
+        stroke(`M${loop.map(([x, y]) => `${x.toFixed(0)} ${y.toFixed(0)}`).join("L")}`, 8, STRAW) +
+        stroke("M382 42C420 10 440 26 470 8M218 42C190 14 160 30 134 10", 8, STRAW) +
         loop
           .map((at, k) => (Math.hypot(at[0] - 300, at[1] - 330) < 66 ? "" : piece(at, k)))
           .join("") +
@@ -230,17 +222,17 @@ const necklace = () => {
               [300, 168, 12],
               [300, 200, 8],
             ],
-            "#5a2a18",
+            CLAY,
           ) +
-            fill("M291 196H309L300 222Z", COAL) +
-            stroke("M250 142C262 112 338 112 350 142", 8, "#5a2a18") +
-            oval(300, 98, 17, 9, "#6a5a50"),
+            fill("M291 196H309L300 222Z", CREAM) +
+            stroke("M250 142C262 112 338 112 350 142", 8, CLAY) +
+            oval(300, 98, 17, 9, BONE),
         ) +
         [
-          [500, 350, "#c02c14"],
+          [500, 350, RED_OCHRE],
           [536, 368, "#17100c"],
-          [566, 344, "#e09a1c"],
-          [468, 376, "#e09a1c"],
+          [566, 344, OCHRE],
+          [468, 376, OCHRE],
         ]
           .map(([x, y, colour]) => oval(x, y, 14, 14, colour))
           .join(""),
@@ -262,7 +254,8 @@ const necklace = () => {
           COAL,
         ) +
         dots([[536, 368]], 4.4, CREAM) +
-        stroke("M24 332H124", 3, COAL) +
+        hand(300, 172, 0.9, 0, OCHRE) +
+        stroke("M24 332H124", 3, CREAM) +
         dots(
           loop.filter((unused, k) => k % 4 === 0),
           3,

@@ -1,23 +1,33 @@
-import { ground, stagAt, bison, villager } from "../background.mjs";
-import { painted, lined } from "../figures.mjs";
+import { bison, ground, stagAt, villager } from "../background.mjs";
+import { face, lined, painted } from "../figures.mjs";
 import { tufts } from "../fur.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
   chance,
-  hand,
   dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
   pigment,
   shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BLOOD,
+  CLAY,
   COAL,
   CREAM,
-  BLOOD,
-  strokes,
-  fineLines,
-} from "../paint.mjs";
-import { line, limb, limbs, placed, around } from "../shapes.mjs";
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { grass, patch } from "../patches.mjs";
+import { around, limb, limbs, line, placed } from "../shapes.mjs";
 
 const featheredProfile = () => {
   const SKIN = "#21120c";
@@ -154,9 +164,9 @@ const sharedHaunch = () => {
   const meat = shaded(
     fill(
       "M206 176C240 120 330 104 392 144 436 178 436 240 392 270 340 304 250 296 216 256 196 232 194 200 206 176Z",
-      "#a42c18",
+      BLOOD,
     ),
-    spray(290, 150, 110, 50, "#e07850", 0.9) + spray(340, 280, 110, 40, "#4a0e06", 0.8),
+    spray(290, 150, 110, 50, "#b8502c", 0.9) + spray(340, 280, 110, 40, "#4a0e06", 0.8),
   );
   const bone =
     limb(
@@ -169,11 +179,6 @@ const sharedHaunch = () => {
     ) +
     oval(106, 258, 17, 16, "#f6ecd4") +
     oval(114, 284, 17, 16, "#f6ecd4");
-  const outline = stroke(
-    "M122 254 200 226M126 284 214 254M92 252C92 238 110 236 122 250M100 284C98 304 124 308 128 288",
-    5,
-    "#5a2f1a",
-  );
   const reaching = (from, wrist, tip, colour, size = 1) => {
     const angle = Math.atan2(tip[1] - wrist[1], tip[0] - wrist[0]);
     const ahead = (turn, reach) => [
@@ -206,23 +211,22 @@ const sharedHaunch = () => {
   };
   const hands =
     reaching([60, -30], [160, 96], [230, 160], COAL) +
-    reaching([330, -50], [318, 48], [312, 130], "#b8502a", 0.95) +
+    reaching([330, -50], [318, 48], [312, 130], HIDE, 0.95) +
     reaching([580, -20], [476, 92], [400, 160], "#5a2a18") +
-    reaching([640, 280], [510, 246], [420, 224], "#c8743e") +
+    reaching([640, 280], [510, 246], [420, 224], CLAY) +
     reaching([540, 440], [436, 346], [370, 270], COAL) +
     reaching([290, 460], [292, 362], [296, 270], "#7a2e1a", 0.95) +
-    reaching([50, 440], [150, 352], [230, 268], "#b8502a", 0.9);
+    reaching([50, 440], [150, 352], [230, 268], HIDE, 0.9);
   return (
-    spray(310, 210, 250, 170, "#c9862e", 0.75) +
+    spray(310, 210, 250, 170, "#b8743e", 0.6) +
     `<g opacity=".7">${fineLines(bison(66, 186, 0.52, "#9a5a3a", "#2a1a12") + stagAt(560, 170, 0.18, "#9a5a3a", -1))}</g>` +
     pigment(bone + meat + hands) +
     fineLines(
-      outline +
-        stroke(
-          "M240 190Q270 170 300 178M262 216Q300 196 346 206M300 248Q340 238 372 218M344 168Q370 174 384 192",
-          5,
-          "#f0b48a",
-        ) +
+      stroke(
+        "M240 190Q270 170 300 178M262 216Q300 196 346 206M300 248Q340 238 372 218M344 168Q370 174 384 192",
+        5,
+        "#d8a07c",
+      ) +
         stroke(
           "M92-6 62 22M108 14 78 42M124 34 94 62M534 8 562 34M518 26 546 52M588 236 580 288M566 230 558 282M512 408 542 378M498 392 526 362M90 424 62 394M106 408 78 378M268 412 316 412M268 396 316 396",
           5.5,
@@ -241,7 +245,7 @@ const sharedHaunch = () => {
             [180, 178],
           ],
           6,
-          "#a42c18",
+          BLOOD,
         ),
     )
   );
@@ -249,102 +253,109 @@ const sharedHaunch = () => {
 
 const openFig = () => {
   const roll = chance(19);
-  const SKIN = "#7a2e3a";
   const figShape =
     "M0-128C14-118 18-96 32-76 70-40 104 6 96 56 86 104 44 124 0 124-44 124-86 104-96 56-104 6-70-40-32-76-18-96-14-118 0-128Z";
-  const whole = (x, y, size, turn) => ({
-    paint: placed(
-      x,
-      y,
-      size,
-      turn,
-      shaded(
-        fill(figShape, SKIN),
-        spray(-40, 10, 50, 80, "#d8785a", 0.95) + spray(60, 80, 60, 70, "#2a0c10", 0.9),
-      ) +
-        limb(
-          [
-            [0, -120, 15],
-            [8, -152, 11],
-          ],
-          "#c98a2e",
-        ),
-    ),
+  const whole = (x, y, size, turn, colour, light) => ({
+    paint: placed(x, y, size, turn, patch(figShape, colour, spray(-30, 0, 60, 90, light, 0.8))),
     lines: placed(
       x,
       y,
       size,
       turn,
-      stroke(
-        "M-8-104C-40-50-62 20-44 104M4-104C6-40 4 40 4 112M14-100C46-46 66 20 50 100",
-        4.5,
-        "#e8a878",
-      ) + stroke("M-14 118 0 110 14 118", 5, "#2a0c10"),
+      stroke("M-10-96C-42-46-62 20-42 100M4-98C6-40 4 40 4 108M16-92C46-42 64 20 48 98", 6, CLAY),
     ),
   });
-  const wholes = [whole(486, 128, 0.72, 24), whole(500, 306, 0.66, -18)];
-  const seeds = Array.from({ length: 58 }, () => {
+  const wholes = [
+    whole(424, 176, 0.72, 8, BLOOD, RUST),
+    whole(536, 206, 0.76, -10, SOOT, "#7c3a1c"),
+  ];
+  const seeds = Array.from({ length: 64 }, () => {
     const angle = roll() * Math.PI * 2;
-    const reach = 0.34 + Math.sqrt(roll()) * 0.62;
-    return [58 * reach * Math.cos(angle), 34 + 56 * reach * Math.sin(angle)];
+    const reach = 0.36 + Math.sqrt(roll()) * 0.6;
+    return [58 * reach * Math.cos(angle), 34 + 54 * reach * Math.sin(angle), 4.6, 3.4];
   });
-  const half = placed(
-    218,
-    218,
-    1.42,
-    -8,
-    shaded(fill(figShape, SKIN), spray(-60, 40, 60, 90, "#c8604a", 0.7)) +
-      `<g transform="translate(0 4) scale(.88)">${fill(figShape, "#f3e3bc")}</g>` +
-      shaded(oval(0, 34, 66, 64, "#c23c2a"), spray(0, 34, 40, 38, "#5a1010", 0.9)) +
-      fill("M0-40C10-26 14-10 0 2-14-10-10-26 0-40Z", "#d87a4a"),
-  );
+  const openHalf = (art) => placed(204, 226, 1.36, -10, art);
+  const leaf = (x, y, size, turn, colour) =>
+    placed(
+      x,
+      y,
+      size,
+      turn,
+      fill(
+        "M0 0C-16-20-52-14-60-40-40-44-30-46-26-54-44-72-46-100-26-116-14-104-10-94-6-84-4-108 2-128 14-138 24-122 22-104 18-86 30-96 44-98 58-90 54-70 38-56 24-50 34-44 48-40 56-26 42-8 16-16 0 0Z",
+        colour,
+      ) + stroke("M0 0 6-100M4-44-30-32M5-52 34-32M6-66-22-88M6-68 36-76", 4, CREAM),
+    );
   const wasp = (x, y, turn) =>
     placed(
       x,
       y,
-      1,
+      1.1,
       turn,
-      oval(-9, -12, 6, 13, CREAM, 'transform="rotate(-24 -9 -12)"') +
-        oval(9, -12, 6, 13, CREAM, 'transform="rotate(24 9 -12)"') +
-        oval(0, 6, 8, 15, "#e0a848") +
-        stroke("M-7 0H7M-7 8H7M-5 15H5", 3.6, COAL) +
+      oval(-10, -8, 6, 14, CREAM, 'transform="rotate(-34 -10 -8)"') +
+        oval(10, -8, 6, 14, CREAM, 'transform="rotate(34 10 -8)"') +
+        oval(0, 6, 8, 16, OCHRE) +
+        stroke("M-6 2H6M-6 11H6", 4, COAL) +
         oval(0, -13, 6, 6, COAL),
     );
-  const bat = fill(
-    "M352 52C340 32 316 26 296 40 304 44 306 52 304 60 314 56 322 60 324 68 334 62 344 64 350 74L356 86 362 74C368 64 378 62 388 68 390 60 398 56 408 60 406 52 408 44 416 40 396 26 372 32 360 52L360 40 356 46 352 40Z",
-    "#17100c",
-  );
+  const eater = (x, look) =>
+    villager(x, 362, 1.15, CLAY, CREAM, look, stroke("M-7-30-13-16-9-4M9-30 20-44 26-62", 5, CLAY));
   return (
-    spray(230, 220, 270, 220, "#c9862e", 0.75) +
-    spray(480, 210, 170, 190, "#a4602c", 0.6) +
-    `<g opacity=".6">${fineLines(bison(66, 50, 0.56, "#c07a44", "#2a1710") + stagAt(560, 44, 0.18, "#c9a67a", -1))}</g>` +
-    hand(44, 330, 0.56, -10, "#c2562f") +
+    spray(220, 220, 260, 220, "#b8743e", 0.7) +
+    spray(480, 190, 170, 170, "#a4602c", 0.55) +
+    hand(46, 350, 0.56, -10, RUST) +
+    `<g opacity=".85">${fineLines(eater(424, 1) + eater(486, -1) + eater(556, -1))}</g>` +
     pigment(
-      placed(402, 392, 0.9, 76, fill("M0 0C-34-14-44-62 0-96 44-62 34-14 0 0Z", "#c98a2e")) +
-        placed(70, 150, 0.9, -40, fill("M0 0C-34-14-44-62 0-96 44-62 34-14 0 0Z", "#c98a2e")) +
+      limbs(
+        [
+          [
+            [620, 24, 30],
+            [500, 48, 24],
+            [380, 40, 16],
+            [270, 26, 9],
+          ],
+          [
+            [430, 44, 10],
+            [426, 92, 9],
+          ],
+          [
+            [528, 40, 10],
+            [526, 118, 9],
+          ],
+        ],
+        COAL,
+      ) +
+        leaf(330, 40, 0.86, 150, CLAY) +
+        leaf(592, 60, 0.72, 196, RUST) +
         painted(wholes) +
-        half +
-        bat,
+        openHalf(
+          patch(figShape, BLOOD, spray(60, 90, 80, 60, COAL, 0.8)) +
+            placed(-3, 0, 0.83, 0, patch(figShape, CREAM, spray(0, 110, 90, 40, CLAY, 0.6))) +
+            patch(
+              "M0-40C30-30 62 0 64 40 62 78 30 96 0 96-32 96-62 78-64 40-60 0-28-30 0-40Z",
+              RED_OCHRE,
+              spray(0, 36, 40, 44, SOOT, 0.9),
+            ),
+        ),
     ) +
     fineLines(
       lined(wholes) +
-        placed(
-          218,
-          218,
-          1.42,
-          -8,
-          seeds.map(([x, y]) => oval(x, y, 3.6, 2.8, "#f0c860")).join("") +
-            stroke("M0 6V20M0 20-8 34M0 20 8 34", 3, "#f3e3bc") +
+        openHalf(
+          seeds.map((seed) => oval(...seed, STRAW)).join("") +
             strokes(
-              around(28, 0, 34, 60, 58).map(([x, y]) => [x, y, x * 0.14, (y - 34) * 0.14]),
-              3,
-              "#e8a070",
+              around(26, 0, 32, 60, 62).map(([x, y]) => [x, y, x * 0.15, (y - 32) * 0.15]),
+              4,
+              RUST,
             ),
         ) +
-        wasp(374, 196, 40) +
-        wasp(388, 292, -30) +
-        wasp(80, 240, 70) +
-        stroke("M402 392 486 414M70 150 14 82", 4, "#4a2010"),
+        wasp(50, 74, 60) +
+        wasp(356, 300, -30) +
+        grass(6, 398, STRAW) +
+        dots(
+          Array.from({ length: 9 }, (unused, k) => [66 + k * 15, 26 + (k % 2) * 9]),
+          3.4,
+          RUST,
+        ),
     )
   );
 };

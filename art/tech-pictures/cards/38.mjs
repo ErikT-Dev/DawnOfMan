@@ -1,19 +1,33 @@
 import { ground } from "../background.mjs";
-import { face, person, painted, lined } from "../figures.mjs";
+import { face, lined, painted, person } from "../figures.mjs";
+import { tufts } from "../fur.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
-  hand,
   dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
   pigment,
   shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BLOOD,
+  BONE,
+  CHALK,
   COAL,
   CREAM,
-  fineLines,
-} from "../paint.mjs";
-import { limb, placed, around } from "../shapes.mjs";
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { farHerd, patch, ripples } from "../patches.mjs";
+import { around, limb, placed } from "../shapes.mjs";
 
 const threePlayers = () => {
   const legsAt = (x, look) => [
@@ -235,20 +249,12 @@ const boneFlute = () => {
       turn,
       limb(
         [
-          [-6, 52, 32],
-          [0, 14, 28],
-          [4, -14, 24],
+          [-6, 52, 24],
+          [0, 14, 21],
+          [4, -14, 17],
         ],
-        "#1c0a06",
-      ) +
-        limb(
-          [
-            [-6, 52, 24],
-            [0, 14, 21],
-            [4, -14, 17],
-          ],
-          "#c8602e",
-        ),
+        RUST,
+      ),
     );
   return (
     spray(270, 210, 320, 210, "#c98a4e", 0.8) +
@@ -271,10 +277,6 @@ const boneFlute = () => {
             [396, 354, 42],
           ],
           "#8c3418",
-        ) +
-        limb(
-          pipe.map(([x, y, width]) => [x, y, width + 10]),
-          "#1c0a06",
         ) +
         shaded(limb(pipe, "#f0e4c8"), spray(360, 300, 200, 20, "#c89a5c", 0.6)) +
         oval(480, 372, 13, 17, "#5a3a20") +
@@ -299,7 +301,7 @@ const boneFlute = () => {
         stroke(
           "M508 336C540 306 508 276 540 246S520 190 552 160M478 316C508 286 474 254 506 224S486 168 518 138M448 288C476 258 442 228 472 198S454 146 484 116",
           7,
-          "#e8b040",
+          OCHRE,
         ) +
         dots(
           [
@@ -309,7 +311,7 @@ const boneFlute = () => {
             [566, 206],
           ],
           6,
-          "#7ab8c8",
+          CREAM,
         ) +
         [
           [376, 74, 1],
@@ -331,70 +333,98 @@ const boneFlute = () => {
 };
 
 const singersTogether = () => {
-  const mouth =
-    fill("M40 6 6 15 12 27 36 32Z", "#3a0a06") + fill("M22 12 34 9 32 16 23 17Z", CREAM);
-  const left = face({
-    at: [104, 236],
-    size: 2.1,
-    turn: -24,
-    skin: "#8c2a17",
-    light: "#e08a50",
+  const throwBack = ({ at, size, turn, look, skin, light, hair, mouth }) => {
+    const singer = face({ at, size, turn, look, skin, light, hair });
+    return {
+      paint:
+        singer.paint +
+        placed(
+          ...at,
+          size,
+          turn,
+          fill("M34 11 7 16 11 29 31 30Z", mouth) + fill("M20 14 31 12 30 18 21 19Z", CREAM),
+          look,
+        ),
+      lines: singer.lines.replace(/<path d="M17 23 27 21"[^>]*>/, ""),
+    };
+  };
+  const robe = (outline, colour, light) => patch(outline, colour, light);
+  const left = throwBack({
+    at: [128, 224],
+    size: 2.35,
+    turn: -34,
+    look: 1,
+    skin: "#2a140c",
+    light: "#8a4526",
     hair: "long",
+    mouth: BLOOD,
   });
-  const right = face({
-    at: [496, 236],
-    size: 2.1,
-    turn: 24,
+  const right = throwBack({
+    at: [472, 224],
+    size: 2.35,
+    turn: 34,
     look: -1,
-    skin: "#8c2a17",
-    light: "#e08a50",
+    skin: "#7c2c17",
+    light: RUST,
     hair: "short",
+    mouth: COAL,
   });
   const middle = face({
-    at: [300, 230],
-    size: 2.6,
+    at: [300, 244],
+    size: 2.3,
     isFront: true,
-    skin: "#d8843f",
-    light: "#f8c888",
+    skin: OCHRE,
+    light: STRAW,
     hair: "bun",
+    mark: BLOOD,
   });
-  const wolf = fill(
-    "M-34 30C-32 4-16-6-8-22L-2-44 6-34 16-48 8-22C14-4 14 14 12 30ZM-34 28-50 20-46 32Z",
-    "#6a5a50",
-  );
-  const wave = (y, width, colour) =>
-    stroke(
-      `M${300 - width} ${y}Q${300 - width * 0.75} ${y - 26} ${300 - width * 0.5} ${y}T300 ${y}T${300 + width * 0.5} ${y}T${300 + width} ${y}`,
-      8,
-      colour,
-    );
+  const robes = [
+    ["M-10 420C-6 330 50 296 116 300 180 306 214 350 224 420Z", CREAM, BONE],
+    ["M610 420C606 330 550 296 484 300 420 306 386 350 376 420Z", CREAM, BONE],
+    ["M176 420C190 346 240 320 300 320S410 346 424 420Z", RED_OCHRE, RUST],
+  ];
   return (
-    spray(300, 230, 320, 200, "#e8b070", 0.75) +
-    `<g opacity=".8">${fineLines(placed(64, 110, 1, 0, wolf) + stroke("M20 142C50 134 90 134 120 144", 5, "#6a5a50"))}</g>` +
-    hand(548, 90, 0.56, 10, "#8c2a17") +
+    spray(300, 230, 320, 200, "#d8a878", 0.7) +
+    hand(48, 60, 0.56, -10, BLOOD) +
+    hand(552, 60, 0.56, 10, BLOOD) +
+    farHerd([["stag", 120, 70, 0.22]], HIDE, 0.55) +
     pigment(
-      fill(
-        "M-10 408C0 330 60 300 120 306L220 408ZM610 408C600 330 540 300 480 306L380 408Z",
-        "#5a1f10",
+      ripples(
+        [
+          [148, 34, 12, 26],
+          [180, 72, 9, 26],
+          [216, 110, 6, 26],
+        ],
+        11,
+        BLOOD,
       ) +
-        fill("M190 408C200 350 250 330 300 330S400 350 410 408Z", "#a4391e") +
         left.paint +
         right.paint +
-        placed(104, 236, 2.1, -24, mouth) +
-        placed(496, 236, 2.1, 24, mouth, -1) +
+        robes
+          .map(([outline, colour, light]) =>
+            robe(outline, colour, spray(300, 330, 330, 30, light, 0.6)),
+          )
+          .join("") +
         middle.paint +
-        oval(300, 288, 24, 27, "#3a0a06") +
-        fill("M282 270H318L314 280H286Z", CREAM) +
-        oval(300, 306, 13, 7, "#c8402a"),
+        oval(300, 300, 25, 29, COAL) +
+        fill("M282 280H318L313 291H287Z", CHALK) +
+        oval(300, 318, 14, 8, BLOOD),
     ) +
     fineLines(
-      left.lines.replace(/<path d="M17 23 27 21"[^>]*>/, "") +
-        right.lines.replace(/<path d="M17 23 27 21"[^>]*>/, "") +
+      left.lines +
+        right.lines +
         middle.lines.replace("M-7 22Q0 25 7 22", "") +
-        wave(94, 150, "#8c2a17") +
-        wave(62, 120, "#c98a2e") +
-        wave(32, 90, "#8c2a17") +
-        dots(around(9, 300, 346, 60, 22, 0.2, 3), 6, CREAM),
+        strokes(tufts(3, 34, 10, 330, 170, 70, 0, 20), 4, SOOT) +
+        strokes(tufts(13, 34, 420, 330, 170, 70, 0, 20), 4, SOOT) +
+        strokes(tufts(23, 22, 220, 370, 160, 40, 0, 16), 3.4, SOOT) +
+        dots(around(9, 300, 340, 66, 26, 0.2, 3), 7, CREAM) +
+        dots(
+          Array.from({ length: 13 }, (unused, k) => [156 + k * 24, 140 - (k % 2) * 8]).filter(
+            ([x]) => x < 236 || x > 366,
+          ),
+          4.4,
+          SOOT,
+        ),
     )
   );
 };

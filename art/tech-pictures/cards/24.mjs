@@ -1,123 +1,118 @@
-import { ground, stagAt, bison } from "../background.mjs";
+import { bison, ground, stagAt } from "../background.mjs";
 import { person } from "../figures.mjs";
 import { stone } from "../fire_and_stones.mjs";
 import { tufts } from "../fur.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
-  hand,
   dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
   pigment,
   shaded,
-  COAL,
-  CREAM,
-  BLOOD,
+  spray,
+  stroke,
   strokes,
-  fineLines,
 } from "../paint.mjs";
-import { limb, limbs, within, placed, around } from "../shapes.mjs";
+import { BLOOD, BONE, COAL, CREAM, HIDE, RUST, SOOT, STRAW } from "../palette.mjs";
+import { farHerd, grass, patch } from "../patches.mjs";
+import { around, limb, limbs, placed, within } from "../shapes.mjs";
 
-const teardrop =
-  "M300 22C340 70 420 190 424 270 426 344 370 392 300 392S174 344 176 270C180 190 260 70 300 22Z";
 const flakedAxe = () => {
-  const TONES = ["#8a7a6c", "#3a302a", "#6a5a50", "#2a211c", "#9a8a7a", "#4a3e36"];
-  const sides = [-1, 1].flatMap((side) =>
+  const DROP =
+    "M300 18C344 66 428 190 432 272 434 348 374 396 300 396S166 348 168 272C172 190 256 66 300 18Z";
+  const scars = [
+    ["M300 20C318 60 326 120 306 176 280 160 262 110 270 66Z", "#8a7a6c"],
+    ["M300 20C330 50 366 104 384 146 356 160 322 130 312 96Z", "#4a3e36"],
+    ["M268 66C268 110 280 160 252 186 226 180 212 164 218 142 230 112 248 84 268 66Z", "#2a211c"],
     [
-      [8, 66, 30, 66],
-      [40, 112, 44, 50],
-      [74, 172, 56, 42],
-      [104, 232, 62, 46],
-      [116, 296, 70, 44],
-      [92, 350, 72, 42],
-    ].map(([x, y, rx, ry], k) => {
-      const turn = side * (24 - k * 9);
-      return {
-        at: [300 + side * x, y + (side === 1 ? 16 : 0), rx, ry, turn],
-        colour: TONES[(k * 2 + (side === 1 ? 1 : 0)) % 6],
-        side,
-      };
-    }),
-  );
-  const scar = ({ at: [x, y, rx, ry, turn], colour }) =>
-    placed(x, y, 1, turn, oval(0, 0, rx + 4, ry + 4, COAL) + oval(0, 0, rx, ry, colour));
-  const ripples = ({ at: [x, y, rx, ry, turn], side }) =>
-    placed(
-      x,
-      y,
-      1,
-      turn,
-      stroke(
-        [0.35, 0.68]
-          .map(
-            (part) =>
-              `M${side * rx * -part} ${-ry * 0.56}Q${side * rx * (-part - 0.28)} 0 ${side * rx * -part} ${ry * 0.56}`,
-          )
-          .join(""),
-        3,
-        "#d8c8b4",
-      ),
-    );
+      "M388 150C410 186 426 222 430 256 396 262 352 230 336 186 350 164 368 152 388 150Z",
+      "#9a8a7a",
+    ],
+    [
+      "M212 154C224 186 244 210 236 244 210 262 184 256 170 250 174 218 190 186 212 154Z",
+      "#6a5a50",
+    ],
+    [
+      "M308 178C340 194 356 232 340 276 310 296 268 280 254 246 254 212 280 184 308 178Z",
+      "#3a302a",
+    ],
+    [
+      "M432 268C434 312 412 346 384 366 350 352 338 312 352 274 380 256 410 256 432 268Z",
+      "#4a3e36",
+    ],
+    [
+      "M168 262C190 264 222 262 240 276 252 312 240 346 214 366 184 344 168 312 168 262Z",
+      "#8a7a6c",
+    ],
+    [
+      "M256 276C290 290 326 292 344 304 346 340 330 366 304 376 268 372 246 344 248 310Z",
+      "#6a5a50",
+    ],
+  ];
   const brother = (x, y, size, turn, dark, light) =>
     placed(
       x,
       y,
       size,
       turn,
-      shaded(
-        fill("M0-52C16-30 38 0 38 22 36 46 18 52 0 52S-36 46-38 22C-38 0-16-30 0-52Z", dark),
+      patch(
+        "M0-52C16-30 38 0 38 22 36 46 18 52 0 52S-36 46-38 22C-38 0-16-30 0-52Z",
+        dark,
         spray(-14, 6, 24, 40, light, 0.9),
-      ) + stroke("M0-46-6-10-24 4M-6-10 14 14 4 48M14 14 34 8M-6-10 10-24", 4, "#e8c8a0"),
+      ) +
+        strokes(
+          [
+            [-14, -14, 8, 26],
+            [8, -8, 10, 22],
+            [-6, 18, 12, 22],
+          ],
+          5,
+          STRAW,
+        ),
     );
+  const drop = fill(DROP, "#5a4c42");
   return (
-    spray(300, 220, 260, 230, "#f4c890", 0.85) +
-    hand(52, 58, 0.56, -10, "#8c2a17") +
-    hand(550, 58, 0.56, 10, "#8c2a17") +
+    spray(300, 220, 280, 230, "#f0c890", 0.8) +
+    farHerd([
+      ["bison", 70, 56, 0.56],
+      ["stag", 540, 60, 0.24, -1],
+    ]) +
+    hand(150, 74, 0.5, -10, BLOOD) +
+    hand(456, 74, 0.5, 10, BLOOD) +
     pigment(
-      fill(teardrop, "#17100c") +
+      drop +
         within(
-          fill(teardrop, "#000"),
-          fill(teardrop, "#5a4c42") +
-            [
-              [306, 120, 34, 60, 6],
-              [326, 330, 60, 56, -20],
-              [278, 300, 52, 62, 24],
-              [318, 236, 46, 58, -14],
-              [286, 186, 42, 58, 14],
-            ]
-              .map((at, k) =>
-                scar({ at, colour: ["#6a5a50", "#8a7a6c", "#4a3e36", "#9a8a7a", "#5e5046"][k] }),
-              )
-              .join("") +
-            sides.toReversed().map(scar).join("") +
-            fill(
-              "M150 350C200 336 230 366 270 352 310 340 350 372 440 344L430 410H170Z",
-              "#d8b888",
-            ),
+          drop,
+          scars.map(([outline, colour]) => patch(outline, colour, "")).join("") +
+            spray(200, 210, 60, 150, CREAM, 0.35) +
+            spray(420, 330, 90, 120, COAL, 0.6) +
+            fill("M150 368C200 352 240 380 290 368S390 372 450 352V410H150Z", BONE),
         ) +
-        brother(86, 170, 0.92, -12, "#4a1e12", "#a4562c") +
-        brother(76, 316, 0.98, 8, "#17100c", "#7a6656") +
-        brother(516, 170, 0.92, 12, "#17100c", "#7a6656") +
-        brother(526, 316, 0.98, -8, "#4a1e12", "#a4562c"),
+        brother(76, 176, 1, -12, BLOOD, RUST) +
+        brother(80, 318, 1.06, 8, COAL, "#7a6656") +
+        brother(522, 176, 1, 12, COAL, "#7a6656") +
+        brother(520, 318, 1.06, -8, BLOOD, RUST),
     ) +
     fineLines(
-      within(
-        fill(teardrop, "#000"),
-        sides.map(ripples).join("") +
-          dots(
-            [
-              [214, 372],
-              [246, 382],
-              [284, 372],
-              [318, 384],
-              [352, 376],
-              [380, 366],
-            ],
-            4,
-            "#8a5a34",
-          ),
-      ) + stroke(teardrop, 5, "#17100c"),
+      stroke(
+        "M286 74Q276 112 292 142M298 82Q290 112 302 136M334 82Q344 106 362 122M242 112Q236 140 246 160M368 186Q384 214 408 228M358 200Q372 224 392 240M194 206Q206 220 206 238M288 208Q272 226 278 250M306 208Q292 228 300 256M366 300Q362 324 378 342M384 294Q380 320 394 336M200 288Q190 312 206 334M218 290Q210 314 222 334M276 306Q264 326 280 346M298 308Q288 330 302 350",
+        4,
+        BONE,
+      ) +
+        dots(
+          [
+            [214, 384],
+            [246, 388],
+            [284, 380],
+            [318, 390],
+            [352, 384],
+            [384, 372],
+          ],
+          4.4,
+          HIDE,
+        ) +
+        grass(5, 402, SOOT),
     )
   );
 };

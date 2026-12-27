@@ -1,20 +1,34 @@
 import { scallop } from "../crafts.mjs";
-import { face, person } from "../figures.mjs";
+import { face } from "../figures.mjs";
+import { fur, tufts } from "../fur.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
-  hand,
   dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
   pigment,
   shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BLOOD,
+  BONE,
+  CHALK,
+  CLAY,
   COAL,
   CREAM,
-  strokes,
-  fineLines,
-} from "../paint.mjs";
-import { limb, limbs, placed, around } from "../shapes.mjs";
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bandsOn, bulk, patch, ripples } from "../patches.mjs";
+import { around, limb, limbs, placed, within } from "../shapes.mjs";
 
 const headdress = () => {
   const woman = face({
@@ -163,10 +177,10 @@ const glitteringHeap = () => {
         fill("M-26 60V-34L0-76-6-24V60Z", light) +
         fill("M-6 60V-24L0-76 12-28V60Z", middle),
     );
-  const blue = ["#e4f4f4", "#7ab8c8", "#2f6a80"];
-  const violet = ["#f0dcf0", "#b080b8", "#5e3a6e"];
-  const clear = ["#ffffff", "#d8d4cc", "#8a8480"];
-  const pearl = scallop(408, 262, 1.12, 14, "#f4dce0", "#8a9ab0");
+  const blue = [CHALK, STRAW, CLAY];
+  const violet = [OCHRE, RUST, BLOOD];
+  const clear = [CHALK, BONE, "#8a7a6c"];
+  const pearl = scallop(408, 262, 1.12, 14, CREAM, CLAY);
   return (
     spray(280, 210, 320, 200, "#d8a860", 0.6) +
     hand(50, 350, 0.5, -10, "#c2562f") +
@@ -183,11 +197,11 @@ const glitteringHeap = () => {
         pearl.paint +
         shaded(
           oval(408, 252, 56, 48, "#fbf2ea"),
-          spray(388, 236, 40, 26, "#ffffff", 0.9) +
-            spray(436, 262, 40, 40, "#a8d0d4", 0.9) +
-            spray(390, 282, 40, 24, "#e8a8c0", 0.9),
+          spray(388, 236, 40, 26, CHALK, 0.9) +
+            spray(436, 262, 40, 40, "#b8743e", 0.7) +
+            spray(390, 282, 40, 24, "#c2562f", 0.6),
         ) +
-        oval(424, 270, 11, 11, "#ffffff") +
+        oval(424, 270, 11, 11, CHALK) +
         fill(
           "M464 118C470 82 500 70 520 84L546 92 522 100C520 130 500 150 474 156L404 188 394 176 448 144Z",
           COAL,
@@ -198,7 +212,7 @@ const glitteringHeap = () => {
     fineLines(
       pearl.lines +
         dots([[512, 92]], 3.4, CREAM) +
-        stroke("M470 122C462 136 446 146 430 154", 4, "#7ab8c8") +
+        stroke("M470 122C462 136 446 146 430 154", 4, CREAM) +
         strokes(
           around(15, 256, 220, 168, 180, Math.PI * 1.04, Math.PI * 1.98).map(([x, y]) => [
             x,
@@ -207,7 +221,7 @@ const glitteringHeap = () => {
             (y - 220) * 0.13,
           ]),
           5,
-          "#f4dc90",
+          STRAW,
         ) +
         [
           [352, 60],
@@ -217,10 +231,7 @@ const glitteringHeap = () => {
           [318, 210],
         ]
           .map(([x, y]) =>
-            fill(
-              `M${x} ${y - 15}L${x + 4} ${y - 4} ${x + 15} ${y} ${x + 4} ${y + 4} ${x} ${y + 15} ${x - 4} ${y + 4} ${x - 15} ${y} ${x - 4} ${y - 4}Z`,
-              "#ffffff",
-            ),
+            fill(`M${x} ${y - 14}L${x + 9} ${y} ${x} ${y + 14} ${x - 9} ${y}Z`, CHALK),
           )
           .join(""),
     )
@@ -228,40 +239,54 @@ const glitteringHeap = () => {
 };
 
 const hiddenWater = () => {
-  const listener = person({
-    size: 1.12,
-    skin: "#5a1f10",
-    light: "#c2562f",
-    pelt: "#17100c",
+  const body = [
+    [
+      [126, 186, 78],
+      [206, 178, 78],
+      [292, 206, 74],
+    ],
+    [
+      [296, 208, 42],
+      [352, 224, 38],
+    ],
+    [
+      [122, 190, 74],
+      [204, 238, 44],
+      [96, 256, 26],
+      [52, 254, 18],
+    ],
+    [
+      [286, 214, 40],
+      [326, 256, 26],
+      [376, 262, 17],
+    ],
+  ];
+  const farArm = [
+    [
+      [300, 194, 32],
+      [370, 156, 24],
+      [434, 176, 18],
+    ],
+    [
+      [434, 176, 16],
+      [446, 198, 11],
+    ],
+  ];
+  const cloth = limb(
+    [
+      [104, 190, 84],
+      [172, 182, 84],
+    ],
+    RED_OCHRE,
+  );
+  const head = face({
+    at: [404, 222],
+    size: 1.55,
+    turn: 84,
+    isFront: true,
+    skin: "#4a2010",
+    light: "#a4562c",
     hair: "bun",
-    turn: 82,
-    look: 1,
-    hip: [208, 172],
-    chest: [328, 206],
-    head: [398, 236],
-    arms: [
-      [
-        [372, 190],
-        [440, 252],
-      ],
-      [
-        [326, 262],
-        [380, 262],
-      ],
-    ],
-    legs: [
-      [
-        [236, 252],
-        [142, 256],
-        [116, 260],
-      ],
-      [
-        [214, 258],
-        [116, 262],
-        [88, 264],
-      ],
-    ],
-    skirt: 0.7,
   });
   const elephant = (x, y, size) =>
     placed(
@@ -271,53 +296,99 @@ const hiddenWater = () => {
       0,
       fill(
         "M-40-10C-40-34 10-40 26-26 44-34 58-18 54-2L58 26 50 28 44 6C38 14 28 14 24 8L24 34H10V12H-18V34H-34V8Z",
-        "#8a5a3c",
+        HIDE,
       ) + stroke("M44 6 58 10", 4, CREAM),
     );
   return (
-    spray(320, 110, 320, 120, "#f8e8b8", 0.75) +
-    `<g opacity=".85">${fineLines(elephant(480, 116, 0.95) + elephant(560, 124, 0.62) + elephant(400, 122, 0.55))}</g>` +
-    hand(52, 56, 0.56, -10, "#8c2a17") +
-    hand(124, 46, 0.48, 6, "#8c2a17") +
+    spray(320, 110, 320, 130, "#f0d8a0", 0.65) +
+    `<g opacity=".75">${fineLines(elephant(500, 70, 1) + elephant(424, 80, 0.6) + elephant(574, 84, 0.46))}</g>` +
+    hand(52, 56, 0.56, -10, BLOOD) +
     pigment(
-      fill("M0 268C120 262 200 274 320 268S520 264 600 270V408H0Z", "#8a4a24") +
-        fill("M0 344C60 318 120 330 180 340S300 322 380 330 520 346 600 322V408H0Z", "#1c4a6a") +
-        fill("M0 372C80 350 140 376 220 366S380 352 460 368 560 362 600 356V408H0Z", "#4a98b4") +
+      patch(
+        "M0 266C120 260 200 272 320 266S520 262 600 268V408H0Z",
+        CLAY,
+        spray(300, 266, 330, 22, STRAW, 0.8),
+      ) +
+        patch(
+          "M0 330C60 316 120 330 180 334S300 318 380 326 520 338 600 322V408H0Z",
+          "#5a1f12",
+          spray(300, 410, 330, 60, COAL, 0.9),
+        ) +
         limbs(
           [
             [
-              [420, 336, 26],
-              [424, 306, 13],
-              [420, 284, 5],
+              [420, 334, 34],
+              [416, 306, 16],
+              [410, 282, 5],
             ],
             [
-              [330, 334, 18],
-              [334, 312, 8],
-              [330, 298, 4],
+              [366, 334, 22],
+              [370, 312, 9],
+              [368, 298, 4],
             ],
             [
-              [500, 338, 18],
-              [498, 314, 8],
-              [502, 300, 4],
+              [474, 334, 22],
+              [468, 314, 9],
+              [470, 300, 4],
             ],
           ],
-          "#1c4a6a",
+          "#5a1f12",
         ) +
-        listener.paint,
+        ripples(
+          [
+            [-10, 350, 23, 10],
+            [-24, 374, 24, 10],
+            [-10, 396, 23, 10],
+          ],
+          7,
+          CREAM,
+        ) +
+        limbs(farArm, "#4a2010") +
+        bulk(body, COAL, { light: "#6a3018", shade: COAL }) +
+        cloth +
+        head.paint,
     ) +
     fineLines(
-      listener.lines +
-        stroke(
-          "M20 270 46 296 30 326M46 296 92 304 110 286M92 304 104 326M160 280 180 304 230 300 246 276M230 300 250 322M560 272 548 300 580 318M548 300 520 292M290 280 296 302 282 318",
-          4.4,
-          "#3a1a0c",
+      head.lines +
+        within(cloth, fur(5, 40, 50, 130, 180, 110, -11, 5, 3.4, [COAL, OCHRE])) +
+        bandsOn(
+          [
+            [236, 184, 1.8, 28],
+            [252, 188, 1.8, 28],
+            [268, 194, 1.8, 28],
+            [140, 250, 1.5, 13],
+            [124, 253, 1.5, 13],
+            [392, 162, 1.8, 9],
+            [404, 166, 1.8, 9],
+          ],
+          5.4,
+        ) +
+        dots(
+          [
+            [352, 200],
+            [346, 212],
+            [344, 225],
+            [348, 238],
+          ],
+          5,
+          CREAM,
         ) +
         stroke(
-          "M24 356Q44 346 64 356T104 356M150 384Q170 374 190 384T230 384M300 352Q320 342 340 352T380 352M440 390Q460 380 480 390T520 390M520 352Q536 344 552 352",
-          4,
-          "#d8f0f0",
+          "M20 272 46 292 30 318M46 292 92 302 110 284M160 280 180 302 230 298 246 278M230 298 250 316M560 272 548 296 580 314M548 296 520 290M290 282 296 300 282 316",
+          5,
+          SOOT,
         ) +
-        stroke("M396 288Q418 300 440 288M384 302Q418 320 452 302", 4.4, CREAM),
+        stroke(
+          "M484 214Q500 234 490 256M508 202Q530 230 516 258M532 190Q562 226 544 262",
+          6,
+          BLOOD,
+        ) +
+        dots(
+          Array.from({ length: 11 }, (unused, k) => [120 + k * 15, 40 + (k % 2) * 10]),
+          3.4,
+          BLOOD,
+        ) +
+        strokes(tufts(9, 26, 10, 266, 580, 5, 2, -11), 3, HIDE),
     )
   );
 };

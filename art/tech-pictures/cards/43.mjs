@@ -1,121 +1,143 @@
 import { grip } from "../figures.mjs";
 import { tufts } from "../fur.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
-  hand,
   dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
   pigment,
   shaded,
-  CREAM,
+  spray,
+  stroke,
   strokes,
-  fineLines,
 } from "../paint.mjs";
-import { limb, placed } from "../shapes.mjs";
+import {
+  BLOOD,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bandsOn, bulk, farHerd, patch } from "../patches.mjs";
+import { limb, limbs, placed } from "../shapes.mjs";
 
 const needleAndHides = () => {
-  const seam = Array.from({ length: 7 }, (unused, k) => 46 + k * 48);
+  const seam = Array.from({ length: 7 }, (unused, k) => 40 + k * 50);
+  const hold = [
+    [
+      [650, 14, 84],
+      [592, 44, 62],
+      [560, 66, 54],
+    ],
+    [
+      [556, 50, 32],
+      [528, 78, 28],
+      [510, 108, 20],
+    ],
+  ];
+  const under = [
+    [
+      [590, 80, 50],
+      [586, 122, 32],
+      [546, 146, 22],
+    ],
+    [
+      [610, 84, 46],
+      [604, 148, 28],
+      [574, 172, 19],
+    ],
+  ];
   return (
-    spray(300, 204, 320, 200, "#f4d8a0", 0.5) +
     pigment(
-      shaded(
-        fill(
-          "M-10 -10H610V196C560 188 520 204 460 194 380 184 320 204 240 194 160 186 80 204 -10 192Z",
-          "#5a2412",
-        ),
-        spray(200, 60, 260, 90, "#a4562c", 0.9),
+      patch(
+        "M-10 -10H610V198C560 188 520 204 460 194 380 184 320 204 240 194 160 186 80 204 -10 192Z",
+        "#4a1f12",
+        spray(200, 60, 280, 90, HIDE, 0.95) + spray(560, 180, 160, 90, COAL, 0.6),
       ) +
-        shaded(
-          fill(
-            "M-10 420H610V214C560 208 520 222 460 214 380 206 320 224 240 214 160 206 80 224 -10 212Z",
-            "#e8b860",
-          ),
-          spray(240, 330, 280, 90, "#fbe4a4", 0.9),
-        ) +
-        stroke("M0 204C80 212 160 196 240 204S380 196 460 204 560 198 600 204", 9, "#17100c") +
-        seam
-          .map((x) =>
-            limb(
-              [
-                [x - 10, 156, 13],
-                [x + 10, 252, 13],
-              ],
-              "#f8f0dc",
-            ),
-          )
-          .join("") +
-        limb(
-          [
-            [344, 252, 9],
-            [400, 330, 10],
-            [500, 372, 10],
-            [560, 300, 9],
-            [520, 214, 9],
-          ],
-          "#c02c14",
+        patch(
+          "M-10 420H610V216C560 208 520 222 460 214 380 206 320 224 240 214 160 206 80 224 -10 212Z",
+          OCHRE,
+          spray(240, 330, 300, 90, STRAW, 0.9) + spray(560, 400, 160, 90, HIDE, 0.6),
         ) +
         limb(
           [
-            [352, 330, 8],
-            [450, 206, 25],
-            [532, 106, 29],
-          ].map(([x, y, width]) => [x, y, width + 10]),
-          "#2a120a",
+            [340, 256, 11],
+            [392, 340, 12],
+            [500, 380, 12],
+            [570, 310, 11],
+            [530, 216, 11],
+            [524, 130, 9],
+          ],
+          RED_OCHRE,
         ) +
+        limbs(
+          seam.map((x) => [
+            [x - 10, 152, 15],
+            [x + 10, 256, 15],
+          ]),
+          CREAM,
+        ) +
+        limbs(under, HIDE) +
         limb(
           [
-            [352, 330, 5],
-            [450, 206, 23],
-            [532, 106, 28],
+            [360, 330, 6],
+            [452, 206, 26],
+            [530, 100, 31],
           ],
-          "#f8f0dc",
+          CHALK,
         ) +
-        placed(518, 122, 1, 39, oval(0, 0, 6, 17, "#2a120a")) +
-        [
-          [
-            [650, 30, 66],
-            [584, 60, 50],
-            [530, 84, 34],
-          ],
-          [
-            [650, 150, 60],
-            [596, 146, 46],
-            [544, 128, 32],
-          ],
-        ]
-          .map(
-            (points) =>
-              limb(
-                points.map(([x, y, width]) => [x, y, width + 8]),
-                "#1c0a06",
-              ) + limb(points, "#c8602e"),
-          )
-          .join(""),
+        placed(518, 116, 1, 39, oval(0, 0, 6, 17, SOOT)) +
+        bulk(hold, RUST, { light: "#e0a070", shade: BLOOD }),
+    ) +
+    hand(70, 60, 0.6, -10, STRAW) +
+    farHerd(
+      [
+        ["stag", 170, 62, 0.24],
+        ["stag", 232, 70, 0.18],
+        ["bison", 380, 62, 0.6],
+      ],
+      CLAY,
+      0.6,
     ) +
     fineLines(
-      stroke("M520 116C540 160 532 190 520 216", 7, "#c02c14") +
-        dots(
-          seam.flatMap((x) => [
-            [x - 10, 154],
-            [x + 10, 254],
-          ]),
-          5,
-          "#17100c",
-        ) +
+      dots(
+        seam.flatMap((x) => [
+          [x - 11, 146],
+          [x + 11, 262],
+        ]),
+        7,
+        COAL,
+      ) +
         dots(
           [
-            [382, 156],
-            [402, 256],
+            [382, 148],
+            [404, 262],
+          ],
+          7,
+          COAL,
+        ) +
+        strokes(tufts(4, 60, 10, 6, 500, 118, 3, 15), 3.4, COAL) +
+        strokes(tufts(14, 44, 10, 284, 560, 110, 3, 14), 3.4, HIDE) +
+        stroke("M424 252 492 162M442 252 480 200", 3.4, CLAY) +
+        bandsOn(
+          [
+            [600, 38, 1.1, 32],
+            [586, 46, 1.1, 30],
           ],
           6,
-          "#17100c",
         ) +
-        strokes(tufts(4, 60, 10, 10, 480, 120, 3, 13), 3, "#2a0f08") +
-        strokes(tufts(14, 34, 10, 280, 330, 110, 3, 12), 2.8, "#a4702c") +
-        stroke("M548 74C556 66 556 78 550 84M556 132C566 128 564 140 556 140", 3.4, CREAM) +
-        stroke("M424 246 500 150", 3, "#b89468"),
+        dots(
+          Array.from({ length: 12 }, (unused, k) => [60 + k * 15, 356 + (k % 2) * 10]),
+          4,
+          BLOOD,
+        ),
     )
   );
 };

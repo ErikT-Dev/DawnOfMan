@@ -1,20 +1,20 @@
-import { rope } from "../crafts.mjs";
-import { face, grip } from "../figures.mjs";
+import { face, grip, person } from "../figures.mjs";
 import { tufts } from "../fur.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
-  hand,
   dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
   pigment,
   shaded,
-  CREAM,
+  spray,
+  stroke,
   strokes,
-  fineLines,
 } from "../paint.mjs";
-import { limb, placed } from "../shapes.mjs";
+import { CLAY, COAL, CREAM, OCHRE, SOOT, STRAW } from "../palette.mjs";
+import { farHerd, grass } from "../patches.mjs";
+import { limb, limbs, placed } from "../shapes.mjs";
 
 const stoneMace = () => {
   const shaft = [
@@ -184,86 +184,125 @@ const lashedBlade = () => {
 };
 
 const unravellingRope = () => {
-  const cord = rope(
-    [
-      [-20, 420],
-      [90, 336],
-      [200, 258],
-      [318, 190],
-    ],
-    62,
-    "#e8c890",
-    "#6a3418",
-    2,
-  );
+  const thick = [
+    [-30, 424, 92],
+    [90, 336, 90],
+    [200, 254, 84],
+    [300, 188, 62],
+  ];
+  const twists = Array.from({ length: 9 }, (unused, k) => {
+    const x = -30 + k * 42;
+    const y = 418 - k * 31;
+    return [
+      [x - 34, y - 18, 8],
+      [x + 6, y - 6, 26],
+      [x + 34, y + 36, 8],
+    ];
+  });
   const ends = [
-    [380, 26],
-    [446, 30],
-    [506, 48],
-    [556, 80],
-    [584, 122],
-    [590, 168],
-    [572, 214],
-    [530, 250],
+    [360, 20],
+    [424, 22],
+    [486, 36],
+    [544, 60],
+    [582, 104],
+    [592, 158],
+    [576, 212],
+    [534, 252],
     [470, 270],
   ];
   const strands = ends.map(([x, y], k) => [
-    [270 + k * 1.5, 204 + k * 4, 17],
-    [352 + (x - 352) * 0.3, 172 + (y - 172) * 0.24, 11],
-    [352 + (x - 352) * 0.72, 172 + (y - 172) * 0.86, 8],
+    [270 + k * 2, 202 + k * 4, 22],
+    [346 + (x - 346) * 0.3, 168 + (y - 168) * 0.22 + (k % 2) * 6, 15],
+    [346 + (x - 346) * 0.72, 168 + (y - 168) * 0.88, 11],
     [x, y, 5],
   ]);
+  const maker = person({
+    size: 0.86,
+    skin: COAL,
+    light: "#6a3018",
+    pelt: OCHRE,
+    hair: "bun",
+    look: -1,
+    hip: [478, 346],
+    chest: [462, 280],
+    head: [442, 232],
+    arms: [
+      [
+        [424, 300],
+        [384, 270],
+      ],
+      [
+        [416, 322],
+        [372, 334],
+      ],
+    ],
+    legs: [
+      [
+        [410, 356],
+        [420, 388],
+        [396, 392],
+      ],
+      [
+        [428, 376],
+        [492, 390],
+        [520, 390],
+      ],
+    ],
+  });
+  const body = limb(thick, OCHRE);
   return (
-    spray(300, 210, 320, 210, "#e8a050", 0.4) +
-    hand(70, 64, 0.62, -10, "#d8a060") +
-    hand(150, 48, 0.5, 8, "#d8a060") +
+    spray(300, 210, 320, 210, "#c2662f", 0.55) +
+    hand(60, 60, 0.6, -10, STRAW) +
+    hand(140, 46, 0.5, 8, STRAW) +
+    farHerd(
+      [
+        ["bison", 84, 176, 0.56],
+        ["bison", 160, 148, 0.4],
+      ],
+      CLAY,
+      0.55,
+    ) +
     pigment(
-      strands.map((points, k) => limb(points, ["#f4e4b8", "#d8963a", "#efe3c8"][k % 3])).join("") +
+      strands.map((points, k) => limb(points, [CREAM, OCHRE, STRAW][k % 3])).join("") +
+        shaded(
+          body,
+          limbs(twists, CREAM) +
+            spray(120, 400, 200, 60, SOOT, 0.6) +
+            spray(300, 250, 60, 40, SOOT, 0.5),
+        ) +
         limb(
           [
-            [-20, 420, 76],
-            [90, 336, 76],
-            [200, 258, 74],
-            [306, 197, 60],
+            [262, 172, 15],
+            [292, 200, 17],
+            [312, 236, 14],
           ],
-          "#17100c",
+          COAL,
         ) +
-        cord.paint +
-        [
-          [386, 372, -12],
-          [454, 356, 8],
-          [520, 366, -6],
-        ]
-          .map(([x, y, turn], k) =>
-            placed(
-              x,
-              y,
-              1,
-              turn,
-              fill("M-16-46 14-50 18 40-12 46Z", ["#d8963a", "#5a2a18", "#e8c890"][k]),
-            ),
-          )
-          .join(""),
+        limb(
+          [
+            [374, 334, 9],
+            [330, 352, 10],
+            [272, 378, 8],
+            [210, 392, 6],
+          ],
+          CREAM,
+        ) +
+        maker.paint,
     ) +
     fineLines(
-      cord.lines +
-        stroke("M288 170C304 184 318 204 324 226M278 178C294 190 308 210 314 232", 6, "#17100c") +
-        stroke(
-          "M380 336 384 406M390 332 396 404M450 320 460 392M462 318 470 390M512 330 516 402M524 328 530 400",
-          2.8,
-          "#17100c",
+      maker.lines +
+        strokes(tufts(6, 26, 390, 40, 170, 130, 16, -8), 3.2, STRAW) +
+        strokes(
+          Array.from({ length: 9 }, (unused, k) => [362 - k * 17, 334 + k * 6, 6, 12]),
+          3,
+          SOOT,
         ) +
-        strokes(tufts(6, 24, 400, 40, 180, 220, 16, -8), 2.6, "#f4e4b8") +
         dots(
-          [
-            [40, 200],
-            [60, 186],
-            [82, 176],
-            [106, 168],
-          ],
-          5,
-          "#e0a848",
-        ),
+          Array.from({ length: 9 }, (unused, k) => [212 + k * 14, 28 + (k % 2) * 10]),
+          3.6,
+          STRAW,
+        ) +
+        grass(8, 402, SOOT),
     )
   );
 };

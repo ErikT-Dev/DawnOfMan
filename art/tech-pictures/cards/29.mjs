@@ -1,21 +1,22 @@
-import { ground, stagAt, bison } from "../background.mjs";
+import { bison, ground, stagAt } from "../background.mjs";
 import { person, turned } from "../figures.mjs";
 import {
   H,
-  stroke,
-  fill,
-  spray,
-  oval,
-  hand,
+  chance,
   dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
   pigment,
   shaded,
-  COAL,
-  CREAM,
+  spray,
+  stroke,
   strokes,
-  fineLines,
 } from "../paint.mjs";
-import { line, limb, limbs, placed, around } from "../shapes.mjs";
+import { BLOOD, CLAY, COAL, CREAM, HIDE, OCHRE, RED_OCHRE, RUST } from "../palette.mjs";
+import { patch } from "../patches.mjs";
+import { around, limb, limbs, line, placed } from "../shapes.mjs";
 
 const birdMask = () => {
   const healer = person({
@@ -336,6 +337,7 @@ const antleredDancer = () => {
 };
 
 const dissolvingFace = () => {
+  const roll = chance(31);
   const spiral = (x, y, r, turn, way = 1) =>
     line(
       Array.from({ length: 30 }, (unused, k) => [
@@ -343,98 +345,74 @@ const dissolvingFace = () => {
         y + (Math.sin(turn + k * 0.52) * (r * k)) / 29,
       ]),
     );
-  const face =
-    "M300 26C392 26 432 92 426 178 420 270 366 356 300 372 234 356 180 270 174 178 168 92 208 26 300 26Z";
-  const grid = (x, y, turn, colour) =>
-    placed(
-      x,
-      y,
-      1,
-      turn,
-      stroke(
-        "M-48-36H48M-48-12H48M-48 12H48M-48 36H48M-48-36V36M-24-36V36M0-36V36M24-36V36M48-36V36",
-        7,
-        colour,
-      ),
-    );
-  const button = (x, y) =>
-    shaded(oval(x, y, 33, 27, "#6a8a5a"), spray(x - 8, y - 10, 28, 20, "#c8d8a0", 0.8)) +
-    [0, 1, 2, 3, 4, 5]
-      .map((k) =>
-        stroke(
-          `M${x} ${y}L${x + Math.cos(k * 1.05) * 27} ${y + Math.sin(k * 1.05) * 21}`,
-          6.5,
-          "#2a3a24",
-        ),
-      )
-      .join("") +
-    oval(x, y, 9, 8, "#e8a0b8");
-  const eyeSign = (x, y, size) =>
+  const crumbled = Array.from({ length: 190 }, () => {
+    const out = roll();
+    const level = roll() * 2 - 1;
+    const x = 296 + out ** 0.8 * 250;
+    const y = 200 + level * (172 - out * 40);
+    return { x, y, r: 17 - out * 13, k: Math.floor(roll() * 4) };
+  }).filter(({ x, y }) => Math.hypot((x - 400) / 60, (y - 156) / 56) > 1);
+  const button = (x, y, size) =>
     placed(
       x,
       y,
       size,
       0,
-      fill("M-34 0C-16-22 16-22 34 0 16 22-16 22-34 0Z", CREAM) + oval(0, 0, 12, 13, "#8c2a17"),
+      around(7, 0, 0, 24, 20)
+        .map(([petalX, petalY]) => oval(petalX, petalY, 13, 12, OCHRE))
+        .join("") +
+        oval(0, 0, 17, 14, HIDE) +
+        dots([[0, 0]], 7, CREAM),
     );
+  const half =
+    "M306 22C214 18 156 88 160 178 166 270 228 356 306 386L318 340 296 300 322 262 300 226 316 186 292 150 318 110 298 70Z";
   return (
-    spray(300, 200, 300, 220, "#b8502a", 0.6) +
-    spray(300, 200, 170, 180, "#e8a03c", 0.5) +
+    spray(250, 200, 260, 220, "#b8743e", 0.6) +
+    hand(48, 340, 0.56, -10, RUST) +
     pigment(
-      shaded(
-        fill(face, "#e07a2c"),
-        spray(240, 120, 100, 100, "#f8d070", 0.85) + spray(380, 280, 110, 120, "#a02a4a", 0.9),
-      ) +
-        stroke(spiral(246, 164, 46, 0.4) + spiral(354, 164, 46, 2.7, -1), 9, "#2a100c") +
-        stroke(spiral(300, 72, 36, 1.2), 8, "#7a1c3a") +
-        fill("M246 288C270 264 330 264 354 288 332 326 268 326 246 288Z", "#2a100c") +
-        grid(86, 116, -12, "#4a9a94") +
-        grid(516, 116, 12, "#4a9a94") +
-        stroke(spiral(82, 256, 54, 0) + spiral(518, 256, 54, 3.14, -1), 10, "#e8b04c") +
-        [
-          [182, 280],
-          [160, 306],
-          [196, 316],
-          [150, 338],
-          [420, 280],
-          [442, 306],
-          [406, 318],
-          [452, 338],
-          [176, 60],
-          [424, 60],
-          [150, 194],
-          [450, 194],
-        ]
-          .map(([x, y], k) =>
-            fill(
-              `M${x - 12} ${y - 10}H${x + 12}V${y + 10}H${x - 12}Z`,
-              ["#e07a2c", "#c8503a", "#e8b04c"][k % 3],
-            ),
-          )
-          .join("") +
-        button(74, 366) +
-        button(526, 366) +
-        button(150, 382) +
-        button(450, 382) +
-        eyeSign(66, 38, 0.95) +
-        eyeSign(534, 38, 0.95),
+      crumbled
+        .map(({ x, y, r, k }) => oval(x, y, r, r * 0.86, [RUST, RED_OCHRE, OCHRE, RUST][k]))
+        .join("") +
+        patch(
+          half,
+          RUST,
+          spray(200, 290, 80, 120, BLOOD, 0.9) + spray(250, 90, 80, 60, CLAY, 0.9),
+        ) +
+        stroke(spiral(236, 158, 56, 0.4), 11, COAL) +
+        stroke(spiral(404, 158, 58, 2.7, -1), 11, CREAM) +
+        limb(
+          [
+            [310, 170, 12],
+            [330, 236, 22],
+            [298, 250, 14],
+          ],
+          BLOOD,
+        ) +
+        patch(
+          "M226 292C260 272 330 276 372 296 346 332 266 334 226 292Z",
+          COAL,
+          spray(300, 306, 50, 16, BLOOD, 0.8),
+        ) +
+        stroke(spiral(76, 92, 44, 0), 9, OCHRE) +
+        button(80, 226, 1.1) +
+        button(528, 356, 1.1) +
+        button(456, 376, 0.8) +
+        button(132, 366, 0.8),
     ) +
     fineLines(
-      stroke("M262 292 338 292M280 284V302M300 282V306M320 284V302", 4.5, CREAM) +
-        stroke("M300 186C292 214 286 230 290 240 296 248 306 248 312 240", 6, "#7a1c1a") +
-        stroke(
-          "M200 220 214 232 200 246 214 260 204 272M400 220 386 232 400 246 386 260 396 272",
+      stroke("M248 294V304M270 288V304M292 286V304M314 287V304M336 290V304", 7, CREAM) +
+        strokes(
+          [0, 1, 2, 3].map((k) => [184 + k * 6, 226 + k * 14, 30, 7]),
           6,
           CREAM,
         ) +
-        dots(around(16, 300, 196, 148, 186, 3.4, 6.05), 5, CREAM) +
+        dots(around(11, 306, 200, 168, 194, 3.3, 4.7), 6, CREAM) +
+        dots(around(8, 270, 74, 40, 26), 5, COAL) +
+        stroke("M510 60 560 48M520 90 580 84M500 32 540 14", 6, OCHRE) +
         dots(
-          [
-            [66, 38],
-            [534, 38],
-          ],
-          5,
-          COAL,
+          crumbled.filter((unused, k) => k % 9 === 0).map(({ x, y }) => [x + 20, y - 8]),
+          4,
+          CREAM,
         ),
     )
   );
