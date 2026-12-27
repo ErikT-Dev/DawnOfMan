@@ -868,7 +868,13 @@ After the game changes (point 18). None of them needs 1 or 2.
       round them all: the quickest way to a clear animal or hand (`Dog`, `Taming`).
     - A bare body from the front soon reads as a face: no closed circles on the chest and no curved line under them (`Statuette`). A wolf needs a thick neck, short ears and short legs, or it is a deer (`Spirit Guide`).
     - A small bright figure on dark rock is lost at 60 pixels; a dark one on a large yellow disc is seen (`Joy`).
-  - [ ] 17.7: 81 to 92
+  - [x] 17.7: 81 to 92
+    - Done (2026-12-27): 36 new pictures, each looked at large and all 276 side by side; the most alike new pair (Comb and Cat, 0.79) is told apart by eye. `npm run check`: 4.24 minutes.
+    - `art/tech-pictures/field_parts.mjs` is new: `ear(x, y, size, turn, colour, { rows, bristle, fat, step, rim })` an ear of grain standing on its lowest kernel, and `sheep(x, y, size, look, { wool, skin, curl })`
+      a curly sheep about 230 wide; both `{ paint, lines }`.
+    - The likeness figure misses pictures of the same subject on the same rock: Hide Tent beside Wood Hut had to become a white tent. Compare by eye with every earlier picture of the subject.
+    - A smooth half-round tree crown looks like a mushroom: build it from overlapping circles (`Forest Gardening`). Bristles or straws on many overlapping ears turn to noise: only the front row has them (`Domestic Wheat`).
+    - Yellow things on yellow sandstone need a strong dark `spray` behind them (`Straw Material`).
   - [ ] 17.8: 93 to 104
   - [ ] 17.9: 105 to 116
   - [ ] 17.10: 117 to 128
