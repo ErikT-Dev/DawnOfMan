@@ -1,6 +1,6 @@
 # Phase 16: Map, panels and tech pictures
 
-Status: ready to deploy
+Status: done
 
 ## Goal
 
@@ -192,112 +192,112 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 Settled while planning (Q151). **Hard to undo** first.
 
-- Q151.1 (**hard to undo**): the way a match is saved changes, because a scouting can be halfway. Running matches and saved
+- approved (2026-12-28). Q151.1 (**hard to undo**): the way a match is saved changes, because a scouting can be halfway. Running matches and saved
   games from before the deploy close and cannot be continued; accounts and match histories stay. Option: keep them, with replays
   of those matches no longer exact. Shows up once, at the deploy.
-- Q151.3: each click of a scouting is sent and saved on its own, so a scouting counts as 3 of the 2,000 actions a day. Option: count
+- approved (2026-12-28). Q151.3: each click of a scouting is sent and saved on its own, so a scouting counts as 3 of the 2,000 actions a day. Option: count
   it as one. Shows up nowhere in normal play.
-- Q151.4 (spec U6.2): while a scouting is under way nothing else can be done, ending the turn included. Option: allow other actions
+- approved (2026-12-28). Q151.4 (spec U6.2): while a scouting is under way nothing else can be done, ending the turn included. Option: allow other actions
   in between. Shows up when a player tries.
-- Q151.5 (spec U6.5): the craft and what techs give for scouting come with the first tile, and the last step always shows, also when
+- approved (2026-12-28). Q151.5 (spec U6.5): the craft and what techs give for scouting come with the first tile, and the last step always shows, also when
   the unit can enter neither tile. Option: give them at the end. Shows up in the stats panel.
-- Q151.7 (spec RM8.8, new): an action aimed into the fog is refused in the same words over land and over sea. Option: none that keeps the
+- approved (2026-12-28). Q151.7 (spec RM8.8, new): an action aimed into the fog is refused in the same words over land and over sea. Option: none that keeps the
   shoreline hidden. Shows up only to someone who sends made-up messages.
-- Q151.8 (spec UI2.2): attacking and recovering a tile are chosen on the map too, as the note asks for "every choice of a tile".
+- approved (2026-12-28). Q151.8 (spec UI2.2): attacking and recovering a tile are chosen on the map too, as the note asks for "every choice of a tile".
   An escaping unit's player clicks the tile where it ends up; where several ways lead there the game takes the first free one.
   Option: click every tile of the way. Shows up on the game screen.
-- Q151.20 (spec UI2.2): the last step of a scouting needs a click on the tile and one on its button, as your point 6 says ("only uncovering
+- approved (2026-12-28). Q151.20 (spec UI2.2): the last step of a scouting needs a click on the tile and one on its button, as your point 6 says ("only uncovering
   is a single click"); on the test page one click moves the unit. Option: one click. Shows up in every scouting.
-- Q151.9 (spec M3.1): a bonus such as "connected to Waterbody" counts only discovered tiles. Today an undiscovered neighbour counts, and the green
+- approved (2026-12-28). Q151.9 (spec M3.1): a bonus such as "connected to Waterbody" counts only discovered tiles. Today an undiscovered neighbour counts, and the green
   number on a tile gives away what lies next to it. Option: count it when foraging but hide the number. Shows up on tiles at the edge of the fog.
-- Q151.10 (spec UI2.2): the starting view has the same zoom in every match, centred on the player's own two tiles. Point 4 asks for one view
+- approved (2026-12-28). Q151.10 (spec UI2.2): the starting view has the same zoom in every match, centred on the player's own two tiles. Point 4 asks for one view
   for every match, point 10 for a view of the player's own units; their distance from the centre is the same in every match, so the view gives nothing away.
   Option: start in the middle of the fog. Shows up when a match opens.
-- Q151.11: the new screen rules are written into the existing rules of `screens.md`, whose way of checking you approved. Option: new rule
+- approved (2026-12-28). Q151.11: the new screen rules are written into the existing rules of `screens.md`, whose way of checking you approved. Option: new rule
   numbers, each with its own approval. Shows up in the spec.
-- Q151.12, protected (WF-04), `harness/required.yaml`: 29 new scenarios, 1 invariant and 4 budgets of this phase. **Six names leave the list**
+- approved (2026-12-28). Q151.12, protected (WF-04), `harness/required.yaml`: 29 new scenarios, 1 invariant and 4 budgets of this phase. **Six names leave the list**
   when their replacements are built (the table under Required scenarios). Option: none, since the new rules contradict them.
-- Q151.14: four new budgets: 300 KB of pictures for the home screen, 700 KB for a match, 10 KB for a small and 100 KB for a large tech picture. Option:
+- approved (2026-12-28). Q151.14: four new budgets: 300 KB of pictures for the home screen, 700 KB for a match, 10 KB for a small and 100 KB for a large tech picture. Option:
   larger pictures, which load more slowly. Shows up in the harness report.
-- Q151.15: the pictures are drawn in a first batch of 24 and 12 batches of 36. Option: smaller batches, which take longer. Shows up in the
+- approved (2026-12-28). Q151.15: the pictures are drawn in a first batch of 24 and 12 batches of 36. Option: smaller batches, which take longer. Shows up in the
   order of the work.
-- Q151.16: a visit to the home screen lasts as long as its browser tab; a reload keeps the picture. Option: a new picture at every reload. Shows up on
+- approved (2026-12-28). Q151.16: a visit to the home screen lasts as long as its browser tab; a reload keeps the picture. Option: a new picture at every reload. Shows up on
   the home screen.
-- Q151.17: clicking a line of "Your tile bonuses" replaces what was chosen in Find, and choosing in Find replaces the line. Option: light up both.
+- approved (2026-12-28). Q151.17: clicking a line of "Your tile bonuses" replaces what was chosen in Find, and choosing in Find replaces the line. Option: light up both.
   Shows up on the map.
 
-- Q151.2: the version of the messages goes from 14 to 15 once for the whole phase. Option: once per item. Shows up at the deploy: open pages
+- approved (2026-12-28). Q151.2: the version of the messages goes from 14 to 15 once for the whole phase. Option: once per item. Shows up at the deploy: open pages
   ask to be reloaded.
-- Q151.6: M3.3 and U6.2 keep their numbers with their new wording. Option: retire them for new numbers. Shows up on the rulebook page.
-- Q151.13: the new rule texts waited for your go-ahead to publish the rulebook page. Option: change the spec before the page. Shows up nowhere any
+- approved (2026-12-28). Q151.6: M3.3 and U6.2 keep their numbers with their new wording. Option: retire them for new numbers. Shows up on the rulebook page.
+- approved (2026-12-28). Q151.13: the new rule texts waited for your go-ahead to publish the rulebook page. Option: change the spec before the page. Shows up nowhere any
   more: you gave it on 2026-12-26.
-- Q151.18: the new card pictures move from phase 15 to this phase, and phase 15 waits for 16. Option: leave them in 15. Shows up in the plan.
-- Q151.19: the test pages lay in a folder outside the repository, and item 18 deleted them. Option: keep them. Shows up nowhere.
+- approved (2026-12-28). Q151.18: the new card pictures move from phase 15 to this phase, and phase 15 waits for 16. Option: leave them in 15. Shows up in the plan.
+- approved (2026-12-28). Q151.19: the test pages lay in a folder outside the repository, and item 18 deleted them. Option: keep them. Shows up nowhere.
 
 Settled at the start of the phase (Q152).
 
-- Q152.2: of the new icons only the colours of Health and Strength are on the rulebook page. They are published together with the new rules,
+- approved (2026-12-28). Q152.2: of the new icons only the colours of Health and Strength are on the rulebook page. They are published together with the new rules,
   so the page is published twice in this phase, not three times. Option: publish the colours on their own. Shows up on the rulebook page.
-- Q152.1: the version of the messages rises with the first item that changes one, since the order of the items follows your answer about
+- approved (2026-12-28). Q152.1: the version of the messages rises with the first item that changes one, since the order of the items follows your answer about
   the rulebook page. Option: wait for item 1. Shows up nowhere.
-- Q152.3, protected (WF-04), `tsconfig.json`: `art` is added, so the drawn animals are checked like all other code. Option: leave the folder
+- approved (2026-12-28). Q152.3, protected (WF-04), `tsconfig.json`: `art` is added, so the drawn animals are checked like all other code. Option: leave the folder
   out of the check. Shows up nowhere; item 6 takes it out again.
-- Q152.4, protected (WF-04), `tools/harness/readBudgetLimits.test.ts`: the test expects 22 budgets instead of 18, since this phase added four
+- approved (2026-12-28). Q152.4, protected (WF-04), `tools/harness/readBudgetLimits.test.ts`: the test expects 22 budgets instead of 18, since this phase added four
   (Q151.14). Option: none. Shows up nowhere.
 
 Settled while building item 3.1 (Q153).
 
-- Q153.1: the board actions the view offers are those the player has the Experience or Influence for, also outside their turn. Option:
+- approved (2026-12-28). Q153.1: the board actions the view offers are those the player has the Experience or Influence for, also outside their turn. Option:
   none outside their turn. Shows up in the stats panel.
-- Q153.4: a screen reader hears the card's number after the price on the steal button. Option: the price alone. Shows up on another
+- approved (2026-12-28). Q153.4: a screen reader hears the card's number after the price on the steal button. Option: the price alone. Shows up on another
   tribe's board.
-- Q153.2 and Q153.3, protected (WF-04), `tools/harness/viewsForThen.ts` and the new `stealPricesForThen.ts` and `tileBonusesForThen.ts`: the
+- approved (2026-12-28). Q153.2 and Q153.3, protected (WF-04), `tools/harness/viewsForThen.ts` and the new `stealPricesForThen.ts` and `tileBonusesForThen.ts`: the
   scenarios can check the three new parts of the view; the order of a bonus line's tiles does not count, and a price that a scenario does
   not name fails it. Option: none. Shows up nowhere.
-- Protected (WF-04), `tools/simulator/findViewProblems.ts`: the simulator expects the three new parts in every view. Option: none. Shows up
+- approved (2026-12-28). Protected (WF-04), `tools/simulator/findViewProblems.ts`: the simulator expects the three new parts in every view. Option: none. Shows up
   nowhere.
 
 Settled while building item 3.2 (Q154).
 
-- Q154.1: a tile can be chosen only when the game would accept the action at that moment, its cost included; outside the player's turn no tile
+- approved (2026-12-28). Q154.1: a tile can be chosen only when the game would accept the action at that moment, its cost included; outside the player's turn no tile
   can. Option: also show tiles the player cannot pay for, or in other players' turns. Shows up in which tiles glow (items 7.1 and 8).
-- Q154.2: where several ways lead an escaping unit to the same tile, the server picks the first free one and the screen gets only the tile.
+- approved (2026-12-28). Q154.2: where several ways lead an escaping unit to the same tile, the server picks the first free one and the screen gets only the tile.
   Option: the screen picks the way. Shows up nowhere.
-- Protected (WF-04), `tools/simulator/findViewProblems.ts`: the simulator expects the tiles that can be chosen in every view. Option: none. Shows
+- approved (2026-12-28). Protected (WF-04), `tools/simulator/findViewProblems.ts`: the simulator expects the tiles that can be chosen in every view. Option: none. Shows
   up nowhere.
 
 Settled while building item 4 (Q155).
 
-- Q155.1: the fog covers every hex within 7 of the middle of the map, as on the test page. In about 1 match of 1,000 the island reaches its
+- approved (2026-12-28). Q155.1: the fog covers every hex within 7 of the middle of the map, as on the test page. In about 1 match of 1,000 the island reaches its
   edge, and the water next to such a tile shows outside the fog once the tile is discovered. Option: a fog one ring larger. Shows up on the map.
-- Q155.2: the fog's swirls are drawn once when a match opens and then stand still. Option: a picture file, which has to be loaded. Shows up on the map.
-- Q155.3: the sea picture is 251 KB instead of 389 KB, with no visible difference. Option: the first file. Shows up behind the map.
-- Q155.4: the screen is dark blue instead of beige until the sea picture has loaded. Option: beige. Shows up for a moment when a match opens.
-- Protected (WF-04), `tools/harness/runProjectChecks.ts` and the new `measureMatchPictures.ts` and `MATCH_PICTURES.ts`: the budget
+- approved (2026-12-28). Q155.2: the fog's swirls are drawn once when a match opens and then stand still. Option: a picture file, which has to be loaded. Shows up on the map.
+- approved (2026-12-28). Q155.3: the sea picture is 251 KB instead of 389 KB, with no visible difference. Option: the first file. Shows up behind the map.
+- approved (2026-12-28). Q155.4: the screen is dark blue instead of beige until the sea picture has loaded. Option: beige. Shows up for a moment when a match opens.
+- approved (2026-12-28). Protected (WF-04), `tools/harness/runProjectChecks.ts` and the new `measureMatchPictures.ts` and `MATCH_PICTURES.ts`: the budget
   `match-pictures` is measured. Option: none. Shows up in the harness report.
 
 Settled while building item 1.2 (Q156).
 
-- Q156.1 (spec RM7.2): a player who reaches the 2,000 actions of a day during a scouting can still finish it; those steps count. Option: wait
+- approved (2026-12-28). Q156.1 (spec RM7.2): a player who reaches the 2,000 actions of a day during a scouting can still finish it; those steps count. Option: wait
   until the turn's time runs out. Shows up only to a player at the daily limit.
-- Q156.2: "finish the scouting first" and "no scouting is under way" are refusals of their own; the older choices keep their old answer.
+- approved (2026-12-28). Q156.2: "finish the scouting first" and "no scouting is under way" are refusals of their own; the older choices keep their old answer.
   Option: the same two answers there. Shows up when a player tries something else during a scouting.
-- Protected (WF-04), `harness/required.yaml`: one new scenario, "A scouting under way can be finished at the daily limit". Option: none. Shows
+- approved (2026-12-28). Protected (WF-04), `harness/required.yaml`: one new scenario, "A scouting under way can be finished at the daily limit". Option: none. Shows
   up in the harness report.
-- Protected (WF-04), `tools/harness/clientMessageForStep.ts`, `viewsForThen.ts` and the new `scoutingForThen.ts`: the scenarios can take the steps
+- approved (2026-12-28). Protected (WF-04), `tools/harness/clientMessageForStep.ts`, `viewsForThen.ts` and the new `scoutingForThen.ts`: the scenarios can take the steps
   of a scouting and check what the view says of it; `tools/simulator/intentStep.ts` and `findViewProblems.ts`: the simulator knows the new
   steps and expects the scouting in every view. Option: none. Shows up nowhere.
 
 Settled while building item 1.3 (Q157).
 
-- Q157.1: a bot moves onto a hex it has just turned up only when its own hex gives no Food. Option: at random. Shows up only in the
+- approved (2026-12-28). Q157.1: a bot moves onto a hex it has just turned up only when its own hex gives no Food. Option: at random. Shows up only in the
   simulated matches.
-- Q157.2: the browser tests look up a first hex the unit can enter before they scout. Option: pick blindly, which fails in some matches.
+- approved (2026-12-28). Q157.2: the browser tests look up a first hex the unit can enter before they scout. Option: pick blindly, which fails in some matches.
   Shows up nowhere.
-- Q157.3, protected (WF-04), `tools/simulator/SIMULATION_COUNTS.ts` and `playSimulation.ts`: the matches simulated at the end of a phase play 400
+- approved (2026-12-28). Q157.3, protected (WF-04), `tools/simulator/SIMULATION_COUNTS.ts` and `playSimulation.ts`: the matches simulated at the end of a phase play 400
   steps instead of 200, since a scouting now takes three and they no longer got as far as a trade. Option: leave them, and the end of the
   phase fails for lack of a trade. Shows up in the harness report.
-- Protected (WF-04), `harness/required.yaml`: the five old scenarios that contradict the new rules leave the list, with their replacements
+- approved (2026-12-28). Protected (WF-04), `harness/required.yaml`: the five old scenarios that contradict the new rules leave the list, with their replacements
   already on it (the table under Required scenarios):
   - "The second hex must be next to the first one", now "The second hex is next to the unit and need not be next to the first one" and "A second
     hex that is not next to the unit is refused".
@@ -310,238 +310,238 @@ Settled while building item 1.3 (Q157).
   - "Scouting 1 hex more turns up one more hex next to those already turned up", now "A tech that adds a hex to scouting opens one more hex next
     to the unit".
   - Option: none, since they say what the old rules said. Shows up in the harness report.
-- Protected (WF-04), `tools/harness/GAME_STEP_ACTIONS.ts`, `clientMessageForStep.ts`, `startGameSession.ts`, `playMatchStep.ts` and the new `SentStep.ts`
+- approved (2026-12-28). Protected (WF-04), `tools/harness/GAME_STEP_ACTIONS.ts`, `clientMessageForStep.ts`, `startGameSession.ts`, `playMatchStep.ts` and the new `SentStep.ts`
   and `sentStepsOf.ts`: the scenario step `scout` sends the new messages in turn and stops at the first refusal. Option: none. Shows up nowhere.
-- Protected (WF-04), `tools/simulator/intentStep.ts` and `simulateMatch.test.ts`: the old message goes, and two tests that need a match with an escape
+- approved (2026-12-28). Protected (WF-04), `tools/simulator/intentStep.ts` and `simulateMatch.test.ts`: the old message goes, and two tests that need a match with an escape
   or a closing in it take another seed (57 → 47, 3 → 11), since the bots now play differently. Option: none. Shows up nowhere.
 
 Settled while building item 2 (Q158).
 
-- Q158.1 (spec RM8.8): an action that names a place out of sight gets "that hex is face down" before any other answer but "not your turn", also when the
+- approved (2026-12-28). Q158.1 (spec RM8.8): an action that names a place out of sight gets "that hex is face down" before any other answer but "not your turn", also when the
   player lacks the unlocked part or a choice waits. Option: only after those answers. Shows up only to someone who sends made-up messages.
-- Q158.2 (spec M3.1): undiscovered Waterbody no longer counts for the tech "All Waterbody count as trade range". Option: count it, which tells the
+- approved (2026-12-28). Q158.2 (spec M3.1): undiscovered Waterbody no longer counts for the tech "All Waterbody count as trade range". Option: count it, which tells the
   player where it lies. Shows up when trading with that tech.
-- Q158.3 (spec M3.1), **a rule that works differently now**: an undiscovered tile can never be domesticated. Until now a tribe with "Domestication range +1"
+- approved (2026-12-28). Q158.3 (spec M3.1), **a rule that works differently now**: an undiscovered tile can never be domesticated. Until now a tribe with "Domestication range +1"
   could domesticate one whose type fitted, without having seen it. Option: keep allowing it, which tells the player what lies there. Shows
   up when domesticating with that tech.
-- Protected (WF-04), `harness/required.yaml`: "Every player sees where the face-down hexes lie but nothing else about them" leaves the list; in its place is
+- approved (2026-12-28). Protected (WF-04), `harness/required.yaml`: "Every player sees where the face-down hexes lie but nothing else about them" leaves the list; in its place is
   "Players see a face-down hex only when it is next to a face-up one" (the table under Required scenarios). Option: none, since it says what the
   old rule said. Shows up in the harness report.
-- Protected (WF-04), `tools/simulator/`: `findLeaks.ts`, `findOutcomeProblems.ts`, `findViewProblems.ts`, `MEASURED_INVARIANTS.ts` and the new `findShorelineLeaks.ts` and
+- approved (2026-12-28). Protected (WF-04), `tools/simulator/`: `findLeaks.ts`, `findOutcomeProblems.ts`, `findViewProblems.ts`, `MEASURED_INVARIANTS.ts` and the new `findShorelineLeaks.ts` and
   `findOutOfSightAnswers.ts` measure the invariant `views-hide-the-shoreline`, tested in the new `shorelineChecks.test.ts`. Option: none.
   Shows up in the harness report.
-- Protected (WF-04), `tools/harness/hexesForThen.ts` and `viewsForThen.ts`: the scenarios can check whether a view holds a hex at all (`shown`). Option: none.
+- approved (2026-12-28). Protected (WF-04), `tools/harness/hexesForThen.ts` and `viewsForThen.ts`: the scenarios can check whether a view holds a hex at all (`shown`). Option: none.
   Shows up nowhere.
 
 Settled while building item 5 (Q159).
 
-- Q159.1: a match opens at 1.8 times the view of the whole fog, about the nearest at which both start tiles fit on every screen. Option: nearer, on
+- approved (2026-12-28). Q159.1: a match opens at 1.8 times the view of the whole fog, about the nearest at which both start tiles fit on every screen. Option: nearer, on
   one of the two. Shows up when a match opens.
-- Q159.2: zooming out stops at the whole fog and centres it. Option: a little further out, as before. Shows up on the map.
-- Q159.3: clicking a tile the selected unit cannot move to opens its panel instead of trying the move. Option: try it and show why not. Shows
+- approved (2026-12-28). Q159.2: zooming out stops at the whole fog and centres it. Option: a little further out, as before. Shows up on the map.
+- approved (2026-12-28). Q159.3: clicking a tile the selected unit cannot move to opens its panel instead of trying the move. Option: try it and show why not. Shows
   up on the map.
-- Q159.4: a tile's panel also opens after the match and while the player has a choice to make, without actions. Option: closed then. Shows up on
+- approved (2026-12-28). Q159.4: a tile's panel also opens after the match and while the player has a choice to make, without actions. Option: closed then. Shows up on
   the game screen.
-- Q159.5: the arrow keys move the map also when a panel has the focus; Page Up and Page Down scroll it. Option: the panel scrolls. Shows up when
+- approved (2026-12-28). Q159.5: the arrow keys move the map also when a panel has the focus; Page Up and Page Down scroll it. Option: the panel scrolls. Shows up when
   playing by keyboard.
 
 Settled while building item 6 (Q160).
 
-- Q160.1: a tile with a storm and another event has no glow, only the storm; its bottom border shows both colours. Option: the other event's
+- approved (2026-12-28). Q160.1: a tile with a storm and another event has no glow, only the storm; its bottom border shows both colours. Option: the other event's
   glow inside the storm. Shows up on the map.
-- Q160.2: a tile with Easy going and Plenty shows the animals and, smaller between them, the baskets, with both glows. Option: only one of the
+- approved (2026-12-28). Q160.2: a tile with Easy going and Plenty shows the animals and, smaller between them, the baskets, with both glows. Option: only one of the
   two. Shows up on the map.
-- Q160.3: a tile's exhaustion counter stays visible on a storm, and the deer or the big basket steps back for it. Option: they cover it. Shows
+- approved (2026-12-28). Q160.3: a tile's exhaustion counter stays visible on a storm, and the deer or the big basket steps back for it. Option: they cover it. Shows
   up on the map.
-- Q160.4 and Q160.5: storm and glow stay inside the selection's outline, and the coloured bottom border lies just under the board, so that the
+- approved (2026-12-28). Q160.4 and Q160.5: storm and glow stay inside the selection's outline, and the coloured bottom border lies just under the board, so that the
   board's own borders stay whole. Option: over the board's lowest strip, as on the test page. Shows up on the map.
-- Protected (WF-04), `tsconfig.json`: `art` is out again, as planned (Q152.3); the animals are in `src/client/map/events/` now. Option: none. Shows
+- approved (2026-12-28). Protected (WF-04), `tsconfig.json`: `art` is out again, as planned (Q152.3); the animals are in `src/client/map/events/` now. Option: none. Shows
   up nowhere.
-- Protected (WF-04), `tools/harness/MATCH_PICTURES.ts`: the three event icons count in `match-pictures`. Option: none. Shows up in the harness report.
+- approved (2026-12-28). Protected (WF-04), `tools/harness/MATCH_PICTURES.ts`: the three event icons count in `match-pictures`. Option: none. Shows up in the harness report.
 
 Settled while building item 7.1 (Q161).
 
-- Q161.1: a glowing tile says "Move here"; the button that takes its place says "Move". Option: "Move" on both. Shows up on the map.
-- Q161.2 (spec UI2.2): zoomed far out a glowing tile has a gold mark in place of its label. Option: labels that overlap. Shows up on the map.
-- Q161.3: selecting a unit with the keyboard goes straight to its first glowing tile. Option: tab there past every panel. Shows up when playing
+- approved (2026-12-28). Q161.1: a glowing tile says "Move here"; the button that takes its place says "Move". Option: "Move" on both. Shows up on the map.
+- approved (2026-12-28). Q161.2 (spec UI2.2): zoomed far out a glowing tile has a gold mark in place of its label. Option: labels that overlap. Shows up on the map.
+- approved (2026-12-28). Q161.3: selecting a unit with the keyboard goes straight to its first glowing tile. Option: tab there past every panel. Shows up when playing
   by keyboard.
-- Q161.4 (spec UI2.2): a button that shows only when Tab reaches it steps through the discovered tiles, so every panel opens without a mouse. Option:
+- approved (2026-12-28). Q161.4 (spec UI2.2): a button that shows only when Tab reaches it steps through the discovered tiles, so every panel opens without a mouse. Option:
   every tile is always a stop for Tab. Shows up when playing by keyboard.
-- Q161.5: a click on a panel also takes the button away; dragging and zooming do not. Option: only clicks on the map. Shows up on the map.
-- Q161.6: a unit that can move nowhere has no glowing tile and no text about it. Option: a sentence that it cannot move now. Shows up when such a
+- approved (2026-12-28). Q161.5: a click on a panel also takes the button away; dragging and zooming do not. Option: only clicks on the map. Shows up on the map.
+- approved (2026-12-28). Q161.6: a unit that can move nowhere has no glowing tile and no text about it. Option: a sentence that it cannot move now. Shows up when such a
   unit is selected.
 
 Settled while building item 7.2 (Q162).
 
-- Q162.1: the reason a tile is closed comes from the server and reads "Sea: closed", "Mountain Belt: closed", "Storm: closed" or "No straight
+- approved (2026-12-28). Q162.1: the reason a tile is closed comes from the server and reads "Sea: closed", "Mountain Belt: closed", "Storm: closed" or "No straight
   crossing" (M4.3). Option: only "closed". Shows up in the last step of a scouting.
-- Q162.2 (spec UI2.2): before the first tile is uncovered, "Cancel" beside the sentence or Escape ends the scouting; other clicks on the map do
+- approved (2026-12-28). Q162.2 (spec UI2.2): before the first tile is uncovered, "Cancel" beside the sentence or Escape ends the scouting; other clicks on the map do
   nothing. Option: any click elsewhere cancels. Shows up in the first step.
-- Q162.3 (spec UI2.2): the map moves when a scouting begins, if the steps at the top would cover the tiles to choose. Option: the player drags the
+- approved (2026-12-28). Q162.3 (spec UI2.2): the map moves when a scouting begins, if the steps at the top would cover the tiles to choose. Option: the player drags the
   map. Shows up on small screens.
-- Q162.4 (spec UI2.2): while scouting the bottom bar shows only the scouting unit, and "Scout" shows only when the player can act. Option: the
+- approved (2026-12-28). Q162.4 (spec UI2.2): while scouting the bottom bar shows only the scouting unit, and "Scout" shows only when the player can act. Option: the
   whole bar, with buttons that do nothing. Shows up in the bottom bar.
-- Protected (WF-04), `tools/simulator/findViewProblems.ts`: the simulator expects the number of tiles a scouting uncovers in every view. Option:
+- approved (2026-12-28). Protected (WF-04), `tools/simulator/findViewProblems.ts`: the simulator expects the number of tiles a scouting uncovers in every view. Option:
   none. Shows up nowhere.
 
 Settled while building item 8 (Q163).
 
-- Q163.1 (spec UI2.2): the tile's panel lists the actions that need another tile under "Choose a tile for", each only while a tile can be chosen
+- approved (2026-12-28). Q163.1 (spec UI2.2): the tile's panel lists the actions that need another tile under "Choose a tile for", each only while a tile can be chosen
   for it. Option: always there, and faded. Shows up in the tile's panel.
-- Q163.2 (spec UI2.2): while choosing, the tile's panel is closed; "Cancel", Escape or another tile ends the choice. Option: the panel stays open.
+- approved (2026-12-28). Q163.2 (spec UI2.2): while choosing, the tile's panel is closed; "Cancel", Escape or another tile ends the choice. Option: the panel stays open.
   Shows up on the map.
-- Q163.3: creating a Human asks for the second parent first, then the new Human's tile; the first question is skipped with one possible parent.
+- approved (2026-12-28). Q163.3: creating a Human asks for the second parent first, then the new Human's tile; the first question is skipped with one possible parent.
   Option: always both. Shows up when creating.
-- Q163.4: attacking a settlement has two buttons, "Attack and take" and "Attack and destroy the settlement". Option: one button, and the question
+- approved (2026-12-28). Q163.4: attacking a settlement has two buttons, "Attack and take" and "Attack and destroy the settlement". Option: one button, and the question
   afterwards. Shows up in the tile's panel.
-- Q163.5: exhausting and recovering offer the tiles around all the player's units, not only the selected one. Option: only the selected one. Shows
+- approved (2026-12-28). Q163.5: exhausting and recovering offer the tiles around all the player's units, not only the selected one. Option: only the selected one. Shows
   up on the map.
-- Q163.6 (spec UI2.2): the unit to lose, and the unit or settlement an ability is used with, are chosen on the map too. Option: lists. Shows up on
+- approved (2026-12-28). Q163.6 (spec UI2.2): the unit to lose, and the unit or settlement an ability is used with, are chosen on the map too. Option: lists. Shows up on
   the map.
-- Q163.7: a choice that waits (the unit to lose, an escape) has no "Cancel" and keeps glowing until it is answered. Option: none. Shows up on the map.
-- Protected (WF-04), `tools/simulator/findViewProblems.ts`: the simulator no longer expects the domestication range in a view, which nothing reads
+- approved (2026-12-28). Q163.7: a choice that waits (the unit to lose, an escape) has no "Cancel" and keeps glowing until it is answered. Option: none. Shows up on the map.
+- approved (2026-12-28). Protected (WF-04), `tools/simulator/findViewProblems.ts`: the simulator no longer expects the domestication range in a view, which nothing reads
   any more. Option: keep sending it. Shows up nowhere.
 
 Settled while building item 9 (Q164).
 
-- Q164.1 (spec UI2.2): pointing at a unit or settlement lights up its tile from the bottom bar and from the stats panel, other tribes' boards
+- approved (2026-12-28). Q164.1 (spec UI2.2): pointing at a unit or settlement lights up its tile from the bottom bar and from the stats panel, other tribes' boards
   included, in the pale colour of a selection. Option: only the bottom bar. Shows up on the map.
-- Q164.2 (spec UI2.2): during a scouting a click on such a name only brings the tile into view. Option: it does nothing. Shows up while scouting.
-- Q164.3: the word "hex" stays in the older texts ("That hex is too far"), as in the rulebook; it holds no number. Option: "tile" everywhere.
+- approved (2026-12-28). Q164.2 (spec UI2.2): during a scouting a click on such a name only brings the tile into view. Option: it does nothing. Shows up while scouting.
+- approved (2026-12-28). Q164.3: the word "hex" stays in the older texts ("That hex is too far"), as in the rulebook; it holds no number. Option: "tile" everywhere.
   Shows up in messages.
-- Q164.4: the browser test that looks for tile numbers reads every screen the browser tests take a picture of: texts, tooltips, names for screen readers
+- approved (2026-12-28). Q164.4: the browser test that looks for tile numbers reads every screen the browser tests take a picture of: texts, tooltips, names for screen readers
   and fields. It cannot read what is drawn on the map itself, only the text beside the map that describes each board. One text is let through: "hex 1"
   and "hex 2" in the rules page's figure of an escape. Option: reword the figure and let nothing through. Shows up on the rules page.
 
 Settled while building item 10.1 (Q165).
 
-- Q165.1: the six new stat icons have a darker shade of their colour on light paper, such as a discovery card. Option: the text's dark colour. Shows up on
+- approved (2026-12-28). Q165.1: the six new stat icons have a darker shade of their colour on light paper, such as a discovery card. Option: the text's dark colour. Shows up on
   the cards, once item 10.2 puts the icons there.
-- Q165.2: the land "Mountain Belt" gets no Mountain icon in a text; the example page gave it one. Option: as on the example page. Shows up once item 10.2
+- approved (2026-12-28). Q165.2: the land "Mountain Belt" gets no Mountain icon in a text; the example page gave it one. Option: as on the example page. Shows up once item 10.2
   puts icons in the texts.
 
 Settled while building item 11 (Q166).
 
-- Q166.1 (spec UI2.6): the board actions can also be clicked outside your turn; the server then answers "It is not your turn". Option: fade them
+- approved (2026-12-28). Q166.1 (spec UI2.6): the board actions can also be clicked outside your turn; the server then answers "It is not your turn". Option: fade them
   outside your turn. Shows up on your own board while another player plays.
-- Q166.2: a line of Your tile bonuses whose tiles are not on the map yet ("0 tiles") is faded and cannot be clicked. Option: leave the line out.
+- approved (2026-12-28). Q166.2: a line of Your tile bonuses whose tiles are not on the map yet ("0 tiles") is faded and cannot be clicked. Option: leave the line out.
   Shows up under Your tile bonuses.
-- Q166.3 (spec UI2.10): a lit line stays lit while you look at another tribe's board. Option: put it out. Shows up on the map.
-- Q166.4: the selected tile's panel also leaves out "Forage type None" and "Foraging gives Nothing". Option: keep them. Shows up on a tile without
+- approved (2026-12-28). Q166.3 (spec UI2.10): a lit line stays lit while you look at another tribe's board. Option: put it out. Shows up on the map.
+- approved (2026-12-28). Q166.4: the selected tile's panel also leaves out "Forage type None" and "Foraging gives Nothing". Option: keep them. Shows up on a tile without
   foraging, such as a Mountain Belt.
-- Q166.5: lost settlements and domesticated herds and grains are lines near the end of the board. Option: lists of their own. Shows up on every board.
-- Q166.6: below 1600 pixels wide the bottom bar is 104 pixels high instead of 88, "Selected" stands above Scout, and the units may take two
+- approved (2026-12-28). Q166.5: lost settlements and domesticated herds and grains are lines near the end of the board. Option: lists of their own. Shows up on every board.
+- approved (2026-12-28). Q166.6: below 1600 pixels wide the bottom bar is 104 pixels high instead of 88, "Selected" stands above Scout, and the units may take two
   lines, so that everything fits. Option: keep the height and scroll. Shows up at 1280x720.
-- Q166.7: a board action has a colon after its cost ("1 Influence: +1 craft"); the example page had none. Option: no colon. Shows up on your board.
-- Protected (WF-04), `tools/simulator/findTribeProblems.ts`: one import follows the experience limit to `src/shared/`, since the client shows it
+- approved (2026-12-28). Q166.7: a board action has a colon after its cost ("1 Influence: +1 craft"); the example page had none. Option: no colon. Shows up on your board.
+- approved (2026-12-28). Protected (WF-04), `tools/simulator/findTribeProblems.ts`: one import follows the experience limit to `src/shared/`, since the client shows it
   too. Option: none. Shows up nowhere.
 
 Settled while building item 12 (Q167).
 
-- Q167.1 (spec UI2.10): in Find, what a tile gives is what foraging gives you now, your techs included, as its board shows. Option: only what is
+- approved (2026-12-28). Q167.1 (spec UI2.10): in Find, what a tile gives is what foraging gives you now, your techs included, as its board shows. Option: only what is
   printed on the tile. Shows up in the counts and on the map.
-- Q167.2 (spec UI2.10): a unit or settlement chosen in the bottom bar or the stats panel also shows its tile's panel in place of the chat or Find;
+- approved (2026-12-28). Q167.2 (spec UI2.10): a unit or settlement chosen in the bottom bar or the stats panel also shows its tile's panel in place of the chat or Find;
   choosing a tile whose panel is hidden brings the panel back. Option: only a click on the map does so. Shows up under the tribes panel.
-- Q167.3: during a scouting, and while a tile is chosen for an action, the tile's panel is hidden and nothing takes its place. Option: show Find.
+- approved (2026-12-28). Q167.3: during a scouting, and while a tile is chosen for an action, the tile's panel is hidden and nothing takes its place. Option: show Find.
   Shows up under the tribes panel.
-- Q167.4 (spec UI2.10): with a unit selected a search stays on the map. The tiles that can be chosen glow gold undarkened, matching or not; a matching
+- approved (2026-12-28). Q167.4 (spec UI2.10): with a unit selected a search stays on the map. The tiles that can be chosen glow gold undarkened, matching or not; a matching
   one has the search's bright edge around its glow. Option: hide the search then too. Shows up on the map.
-- Q167.5: below 1600 pixels wide Find's icons scroll inside its panel, and the open chat takes three quarters of the column, so that messages fit
+- approved (2026-12-28). Q167.5: below 1600 pixels wide Find's icons scroll inside its panel, and the open chat takes three quarters of the column, so that messages fit
   with 4 players. Option: half for each. Shows up at 1280x720.
 
 Settled while building item 10.2 (Q168).
 
-- Q168.1 (spec UI2.9): the name of a tech gets no icon, also when a stat is part of it ("Storing Food"); the tech's text does. Option: an icon inside
+- approved (2026-12-28). Q168.1 (spec UI2.9): the name of a tech gets no icon, also when a stat is part of it ("Storing Food"); the tech's text does. Option: an icon inside
   the name. Shows up on the cards, in Learnings and in Abilities.
-- Q168.2 (spec UI2.9): every drop-down on the game screen is a row of buttons, also the choice of a tech for Gathering, which names no stat. Option:
+- approved (2026-12-28). Q168.2 (spec UI2.9): every drop-down on the game screen is a row of buttons, also the choice of a tech for Gathering, which names no stat. Option:
   keep a drop-down there. Shows up in the tile's panel, the stats panel and Discoveries.
-- Q168.3: the match record has its icons in the match and on the match history pages, as it is the same table. Option: only in the match.
-- Q168.4: a username with a stat in it gets no icon. Option: none. Shows up in the messages.
-- Q168.5: every browser test that takes a picture of the game screen fails when a stat has no icon there. Option: a check by eye.
+- approved (2026-12-28). Q168.3: the match record has its icons in the match and on the match history pages, as it is the same table. Option: only in the match.
+- approved (2026-12-28). Q168.4: a username with a stat in it gets no icon. Option: none. Shows up in the messages.
+- approved (2026-12-28). Q168.5: every browser test that takes a picture of the game screen fails when a stat has no icon there. Option: a check by eye.
 
 Settled while building item 13 (Q169).
 
-- Q169.1: lists of buttons inside a panel (units, settlements, tile bonuses, Find's icons) keep one flat colour; the example page let the rock show
+- approved (2026-12-28). Q169.1: lists of buttons inside a panel (units, settlements, tile bonuses, Find's icons) keep one flat colour; the example page let the rock show
   through them. Option: as on the example page. Shows up in the stats panel and in Find.
-- Q169.2: the stone edge takes the place of the empty margin inside each panel. Option: larger panels. Shows up on the whole game screen.
-- Q169.3: every browser test that takes a picture of the game screen fails when a text on slate has a contrast under 4.5 to 1 on the slate's
+- approved (2026-12-28). Q169.2: the stone edge takes the place of the empty margin inside each panel. Option: larger panels. Shows up on the whole game screen.
+- approved (2026-12-28). Q169.3: every browser test that takes a picture of the game screen fails when a text on slate has a contrast under 4.5 to 1 on the slate's
   lightest or darkest patch. Option: a check by eye.
-- Q169.4: the two slate pictures are only in `public/rock-panels/`, no longer in `art/`. Option: a copy in both. Shows up nowhere.
-- Protected (WF-04), `tools/harness/MATCH_PICTURES.ts`: the slate and its edge count in `match-pictures`. Option: none. Shows up in the harness report.
+- approved (2026-12-28). Q169.4: the two slate pictures are only in `public/rock-panels/`, no longer in `art/`. Option: a copy in both. Shows up nowhere.
+- approved (2026-12-28). Protected (WF-04), `tools/harness/MATCH_PICTURES.ts`: the slate and its edge count in `match-pictures`. Option: none. Shows up in the harness report.
 
 Settled while building item 14 (Q170).
 
-- Q170.1: the account and match history screens are hide also when opened over a match, as are the messages in place of the whole site (update,
+- approved (2026-12-28). Q170.1: the account and match history screens are hide also when opened over a match, as are the messages in place of the whole site (update,
   maintenance, larger screen). Option: slate over a match. Shows up when such a screen is opened during a match.
-- Q170.2: the privacy notice, the test room page and the maintenance page have the hide and the picture too. Option: only the screens of the note.
-- Q170.3: the waiting room's chat has a little more margin, for the laced edge. Option: a thinner edge.
-- Q170.4: "The connection was lost. Reconnecting." in the waiting room stands on a hide panel of its own, like the other notices; it stood on the bare
+- approved (2026-12-28). Q170.2: the privacy notice, the test room page and the maintenance page have the hide and the picture too. Option: only the screens of the note.
+- approved (2026-12-28). Q170.3: the waiting room's chat has a little more margin, for the laced edge. Option: a thinner edge.
+- approved (2026-12-28). Q170.4: "The connection was lost. Reconnecting." in the waiting room stands on a hide panel of its own, like the other notices; it stood on the bare
   picture. Option: text with a shadow on the picture. Shows up when the connection drops in a waiting room.
-- Protected (WF-04), `tools/harness/runProjectChecks.ts`, `HOME_PICTURES.ts`, `measureHomePictures.ts` and its test, `kilobytesOf.ts`,
+- approved (2026-12-28). Protected (WF-04), `tools/harness/runProjectChecks.ts`, `HOME_PICTURES.ts`, `measureHomePictures.ts` and its test, `kilobytesOf.ts`,
   `measureMatchPictures.ts`: `home-pictures` is measured, and both picture budgets share one sum. Option: none. Shows up in the harness report.
 
 Settled while building item 15 (Q171).
 
-- Q171.1: the two new kinds of rock are red clay and yellow sandstone, as the note suggests. Option: other rocks. Shows up in the tech pictures.
-- Q171.2: the scene of every tech is chosen by Claude, one line each in `art/tech-pictures/scenes.txt`. Option: the owner chooses them. Shows up in every
+- approved (2026-12-28). Q171.1: the two new kinds of rock are red clay and yellow sandstone, as the note suggests. Option: other rocks. Shows up in the tech pictures.
+- approved (2026-12-28). Q171.2: the scene of every tech is chosen by Claude, one line each in `art/tech-pictures/scenes.txt`. Option: the owner chooses them. Shows up in every
   tech picture; the first batch is shown to you before the rest are drawn.
-- Q171.3: the large picture stands beside the tech, on the side with most room, up to 640 pixels wide, and goes when the pointer leaves. Each small
+- approved (2026-12-28). Q171.3: the large picture stands beside the tech, on the side with most room, up to 640 pixels wide, and goes when the pointer leaves. Each small
   picture is a stop for the Tab key. Option: always in the middle of the screen. Shows up in Discoveries.
-- Q171.4: while the pictures were being painted, a list told the game which techs had one. Option: ask the server for each. Shows up nowhere any more:
+- approved (2026-12-28). Q171.4: while the pictures were being painted, a list told the game which techs had one. Option: ask the server for each. Shows up nowhere any more:
   the list went with the placeholders in item 18.
-- Protected (WF-04), `tools/harness/runProjectChecks.ts`, `measureTechPictures.ts` and its test: `tech-picture-small` and `tech-picture-large` are
+- approved (2026-12-28). Protected (WF-04), `tools/harness/runProjectChecks.ts`, `measureTechPictures.ts` and its test: `tech-picture-small` and `tech-picture-large` are
   measured. Option: none. Shows up in the harness report.
 
 Settled while building item 16 (Q172).
 
-- Q172.1: Prey Respect is painted on yellow sandstone, not on pale limestone as first planned, so that it cannot be mixed up with Grief. Option: keep
+- approved (2026-12-28). Q172.1: Prey Respect is painted on yellow sandstone, not on pale limestone as first planned, so that it cannot be mixed up with Grief. Option: keep
   limestone with another scene. Shows up on card 12.
 
 Settled while building item 18 (Q173).
 
-- Q173.1: the rules page shows the small tech pictures only, 200 pixels wide, each fetched when it comes into view. Option: the large ones too, 40 MB
+- approved (2026-12-28). Q173.1: the rules page shows the small tech pictures only, 200 pixels wide, each fetched when it comes into view. Option: the large ones too, 40 MB
   more in the page. Shows up on the claude.ai page and on the site at `/rules/`.
-- Q173.2: the sentence above the cards says "with a picture for each tech" instead of "with the pictures printed on them". Option: the old sentence, no
+- approved (2026-12-28). Q173.2: the sentence above the cards says "with a picture for each tech" instead of "with the pictures printed on them". Option: the old sentence, no
   longer true. Shows up on both rules pages.
-- Q173.3: the site's own rules page uses the tech pictures the game already serves. Option: a second copy of them. Shows up nowhere.
-- Protected (WF-04), `tools/rulebook/` (`RULEBOOK_PATHS.ts`, `expectedRulebookFiles.ts`, `checkPublishedRulebook.ts`, `gameDataScript.ts`,
+- approved (2026-12-28). Q173.3: the site's own rules page uses the tech pictures the game already serves. Option: a second copy of them. Shows up nowhere.
+- approved (2026-12-28). Protected (WF-04), `tools/rulebook/` (`RULEBOOK_PATHS.ts`, `expectedRulebookFiles.ts`, `checkPublishedRulebook.ts`, `gameDataScript.ts`,
   `renderGameDataSections.ts`, `writeRulesPageToSite.ts`, the new `withSiteTechPictures.ts`, `page/cards.js`, `page/style.css` and 3 tests): the page and
   its check use `public/tech-pictures/small/` instead of `docs/rulebook/art/`, and a new test wants a picture for each of the 456 techs. Option: none.
   Shows up on both rules pages.
 
 Settled while fixing the review's findings (Q174).
 
-- Q174.1: "Scout" shows, and its tiles glow, only when the unit can scout at that moment: not tapped, a move left, and Food, Action and Influence to
+- approved (2026-12-28). Q174.1: "Scout" shows, and its tiles glow, only when the unit can scout at that moment: not tapped, a move left, and Food, Action and Influence to
   pay for it. Option: always next to the fog, and a refusal after the click. Shows up in the bottom bar.
-- Q174.2, protected (WF-04), `.github/workflows/check.yml`: the browser tests at 2560x1440 run in two jobs of 38 tests each, since one job took 19.0 of its 20
+- approved (2026-12-28). Q174.2, protected (WF-04), `.github/workflows/check.yml`: the browser tests at 2560x1440 run in two jobs of 38 tests each, since one job took 19.0 of its 20
   minutes. Option: a longer limit. Shows up in GitHub's check.
-- Q174.3, protected (WF-04), `kit.json`: `tools/tech-pictures/` is protected too, since the picture budgets read a file there. Option: leave it out.
+- approved (2026-12-28). Q174.3, protected (WF-04), `kit.json`: `tools/tech-pictures/` is protected too, since the picture budgets read a file there. Option: leave it out.
   Shows up nowhere.
 
 Settled while the ground for finding F4 was made (Q175).
 
-- Q175.1: which colours count as cave paint is measured from the first batch: no small picture may have more than 0.1 % of its area in other colours. Option:
+- approved (2026-12-28). Q175.1: which colours count as cave paint is measured from the first batch: no small picture may have more than 0.1 % of its area in other colours. Option:
   a list of allowed paints only, which light and glow on top could still break. Shows up in `npm run check`.
-- Q175.2: 329 of the later pictures are to be redrawn, 20 of them only in their colours; 95 stay as they are. Which ones was decided by eye, beside the first
+- approved (2026-12-28). Q175.2: 329 of the later pictures are to be redrawn, 20 of them only in their colours; 95 stay as they are. Which ones was decided by eye, beside the first
   batch. Option: redraw only those the colour check finds (257). Shows up in the game.
-- Q175.3: Alphabet has a new scene, a carver cutting rows of marks into a tall white stone, so that it holds no letters. Option: another scene. Shows up on its card.
-- Q175.4: `sharp` 0.35.5, a development tool that reads the pictures for the check. It was already installed as part of the Workers tests and adds nothing to the
+- approved (2026-12-28). Q175.3: Alphabet has a new scene, a carver cutting rows of marks into a tall white stone, so that it holds no letters. Option: another scene. Shows up on its card.
+- approved (2026-12-28). Q175.4: `sharp` 0.35.5, a development tool that reads the pictures for the check. It was already installed as part of the Workers tests and adds nothing to the
   game's download. Option: a browser that reads them, slower and not on hand in every check. Shows up nowhere.
-- Protected (WF-04), `tools/tech-pictures/` (`isCavePaint.ts`, `otherColoursIn.ts`, `techPictureColours.test.ts`): the colour check of Q175.1. It allows no exception
+- approved (2026-12-28). Protected (WF-04), `tools/tech-pictures/` (`isCavePaint.ts`, `otherColoursIn.ts`, `techPictureColours.test.ts`): the colour check of Q175.1. It allows no exception
   for any of the 456 pictures; the list of pictures still to repaint, which it had while F4 was built, is gone. Option: none. Shows up in `npm run check`.
-- Q175.5: Symbols (28) shows single cave signs, such as rings, a ladder and a grid, as its subject, though the note wants no writing. They stay, since they are
+- approved (2026-12-28). Q175.5: Symbols (28) shows single cave signs, such as rings, a ladder and a grid, as its subject, though the note wants no writing. They stay, since they are
   the tech itself. Option: another scene, without signs. Shows up on its card.
-- Q175.6: in Body Language (7) the folded arms are told apart by tone, one paler than the other before a browner chest, and the drops in Earthenware (40) are chalk
+- approved (2026-12-28). Q175.6: in Body Language (7) the folded arms are told apart by tone, one paler than the other before a browner chest, and the drops in Earthenware (40) are chalk
   instead of blue-grey. Option: arms that run into the chest, and the blue-grey drops. Shows up on the two cards.
 
 Settled while the screenshots were made smaller, finding F3 (Q176).
 
-- Q176.1: the browser tests save their screenshots as WebP at quality 70 instead of PNG, so the folder is 57 MB instead of 637 MB (147 MB before this
+- approved (2026-12-28). Q176.1: the browser tests save their screenshots as WebP at quality 70 instead of PNG, so the folder is 57 MB instead of 637 MB (147 MB before this
   phase). The model previews stay PNG. Option: quality 80, about a quarter larger. Shows up in `harness/screens/`.
-- Protected (WF-04), `tools/harness/picturesSection.ts` and its test: the harness report also shows WebP pictures, or the island screenshots would be missing
+- approved (2026-12-28). Protected (WF-04), `tools/harness/picturesSection.ts` and its test: the harness report also shows WebP pictures, or the island screenshots would be missing
   from it. Option: none. Shows up in the report's section "Models and the island".
 
-- Protected (WF-04), the new checks of the tech pictures and the match pictures: `tools/tech-pictures/` (`readTechScenes.ts`, `TechScene.ts`,
+- approved (2026-12-28). Protected (WF-04), the new checks of the tech pictures and the match pictures: `tools/tech-pictures/` (`readTechScenes.ts`, `TechScene.ts`,
   `TECH_PICTURES_FOLDER.ts`, `techPictures.test.ts`, `techScenes.test.ts`) checks that every tech has its own picture and scene, and
   `tools/harness/measureMatchPictures.test.ts` checks the budget `match-pictures`. Option: none. Shows up in `npm run check`.
 
@@ -1281,3 +1281,10 @@ The review found the work ready after fixes; 16 of the note's 18 points were met
 Before the push: the full check passed in 4.46 minutes (budget 5), and the long end-of-phase run passed. The result of GitHub's check is in
 the run for the pushed commit. A chat test ("a chat of hundreds of messages") failed once on this computer earlier and then passed 6 times
 in a row; the cause is not known.
+
+**Deployed** (2026-12-28): merge 3f3821f, Deploy run 52179603932 green. The live site serves the new bundle; the home
+screen (another background at the next visit), the log-in, sign-up, forgotten-password, privacy and rules pages open
+without errors, the rules page shows all 456 tech pictures, and the sea, event and sample tech pictures are served.
+Not tried on the live site: a match (fog, scouting on the map), the waiting room and the large tech picture in
+Discoveries, since creating a room asks for the human check, which automated browsers are not to get past. "What to
+try after the deploy" above is for a person. Point 18 of the note is met with this deploy.
