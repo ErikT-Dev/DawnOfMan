@@ -1015,6 +1015,7 @@ Weekly usage at the start: 24 %.
 | Finisher | 38 | 135,375 | 45 | done; F1 and F2 found |
 | Phase reviewer | 15 | 147,407 | 87 | F4 to F8 |
 | Fixer F1, F2, F5 to F8 | 15 | 220,169 | 25 | done |
+| Fixer F4, ground and sample | 17 | 259,597 | 48 | partial; waits for the owner to answer on the pictures |
 
 #### Finisher (2026-12-27)
 
