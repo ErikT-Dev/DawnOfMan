@@ -1083,10 +1083,14 @@ note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
       a glow all round, which looks like an outline. Black arms with chalk bands and pale handles show best on red clay.
     - `C:/Temp/claude/s/512382133815/scratchpad/f41/go.sh <new functions file or -> <sheet.png> <cards> -- <techs>` puts new drawing functions into the card files,
       sets their imports, draws the cards and makes a sheet with each picture large and at 60 pixels.
-  - [ ] **F4.2** Cards 47 to 63, 39 pictures: 47 Tomahawk, Axe, Warclub; 48 Flakes; 49 Clothing, Wearing Furs, Skinning; 50 Sling*, Stone Knife, Stone
+  - [x] **F4.2** Cards 47 to 63, 39 pictures: 47 Tomahawk, Axe, Warclub; 48 Flakes; 49 Clothing, Wearing Furs, Skinning; 50 Sling*, Stone Knife, Stone
     Blade; 51 Food Chopping, Chopping Tool, Volcanic Rock; 52 Colour in Rites*, Ochre, Hematite Mine; 53 Melee Assault, Ambush; 54 Organizing, Big
     Game Hunting*; 55 Ivory, Tactics; 56 Shaman Drum, Percussions; 57 Drying Leather; 58 Chiefdom*, Chief; 59 Trance*; 60 Hierarchy*, Tribe*; 61
     Footwear, Buckskin Clothing, Raw Hide Plaster; 62 Smoking Leather, Greasing Leather, Scraping Skins; 63 Trading, Silent Barter, Value System.
+    - Done (2026-12-27), with a clear open hand in Learning Plants. For the next parts: `patches.mjs` now has `fist` (a closed hand on an arm, its fingers set
+      apart by tone; draw the held thing before it) and `mirrored` (a limb and its mirror image); `openHand` in `figures.mjs` has no outlines either, but `grip`
+      does. Two pale hides or two pairs of hands near each other are told apart by a change of layout. No arrows, plus or equals signs: they read as writing.
+    - The helper scripts of F4.1 are in `C:/Temp/claude/s/512382133815/scratchpad/f42/` too, with `all.mjs <sheet.png>` for all 456 at 60 pixels.
   - [ ] **F4.3** Cards 64 to 76, 34 pictures: 64 Water Rituals, Oar, Logboat; 65 Fishing Net, Trapping; 66 Hiding Scent, Washing; 67 Portable Water*,
     Gourd Container, Rain Collecting; 68 Raft, Log Bridge, Water Crossing; 69 Cave Settling, Rock Shelters, Life on Ground; 70 Child Toys, Totem,
     Statuette; 71 Animism; 72 Scaffolding, Support Column, Copper Mine; 73 Amusement, Sense of Humor, Joy; 74 Fish Trap, Woven Basket, Tree Bark
