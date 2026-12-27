@@ -1,6 +1,6 @@
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
-import { faceDownNeighbours } from "../src/client/faceDownNeighbours";
 import { pieceText } from "../src/client/pieceText";
+import { unitTilesAt } from "../src/client/unitTilesAt";
 import { findEntryRejection } from "../src/rules/findEntryRejection";
 import type { GameState } from "../src/rules/GameState";
 import type { PlayerCount } from "../src/rules/PlayerCount";
@@ -38,7 +38,7 @@ function plannedScouting(state: GameState): ScoutingPlan {
   const tribe = seatTribeOf(state, state.turn);
   const before = viewFor(state, tribe.seat, FIRST_VERSION);
   const [plan] = tribe.units.flatMap(({ at: unit, kind }, listedAt) => {
-    const fog = faceDownNeighbours(before, unit);
+    const fog = unitTilesAt(before, unit)?.scout ?? [];
     return fog.flatMap((at, place) => {
       const opened = withHexesFaceUp(state, [at]);
       return findEntryRejection(opened, { tribe, from: unit, to: at }) === undefined
@@ -58,7 +58,7 @@ function plannedScouting(state: GameState): ScoutingPlan {
     });
   });
   if (plan === undefined) {
-    throw new Error("no unit stands next to a face-down hex it can enter");
+    throw new Error("no unit can scout a face-down hex it can enter");
   }
   return plan;
 }

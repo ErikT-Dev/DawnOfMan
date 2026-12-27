@@ -201,6 +201,7 @@ describe("viewFor", () => {
           {
             unit: "0,0",
             move: [],
+            scout: ["1,0"],
             attack: [],
             create: [],
             buildHelpers: [],

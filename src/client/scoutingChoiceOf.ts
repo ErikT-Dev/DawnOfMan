@@ -3,14 +3,13 @@ import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import type { ScoutingView } from "../shared/ScoutingView";
 import { closedTileText } from "./closedTileText";
-import { faceDownNeighbours } from "./faceDownNeighbours";
 import { goldTile } from "./goldTile";
-import { isFreeToAct } from "./isFreeToAct";
 import { landAt } from "./landAt";
 import { myUnits } from "./myUnits";
 import type { ScoutingChoice } from "./ScoutingChoice";
 import { scoutingStepsOf } from "./scoutingStepsOf";
 import type { TileToChoose } from "./TileToChoose";
+import { unitTilesAt } from "./unitTilesAt";
 
 function uncoverTile(
   at: HexKey,
@@ -49,8 +48,11 @@ function sentenceOf(view: PlayerView, scouting: ScoutingView, unitName: string):
   return `${found}Your ${unitName} cannot enter ${tiles} now, so click “Stay here”.`;
 }
 
-function startChoice(view: PlayerView, unit: HexKey, unitName: string): ScoutingChoice {
-  const fog = faceDownNeighbours(view, unit);
+function startChoice(view: PlayerView, unit: HexKey, unitName: string): ScoutingChoice | null {
+  const fog = unitTilesAt(view, unit)?.scout ?? [];
+  if (fog.length === 0) {
+    return null;
+  }
   return {
     unit,
     steps: scoutingStepsOf(0, Math.min(fog.length, view.own.hexesPerScouting)),
@@ -90,8 +92,7 @@ export function scoutingChoiceOf(
   if (unit === undefined) {
     return null;
   }
-  if (scouting !== null) {
-    return goOnChoice(view, scouting, unit.kind);
-  }
-  return isFreeToAct(view) ? startChoice(view, unit.at, unit.kind) : null;
+  return scouting === null
+    ? startChoice(view, unit.at, unit.kind)
+    : goOnChoice(view, scouting, unit.kind);
 }

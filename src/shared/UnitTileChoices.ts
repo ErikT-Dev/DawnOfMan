@@ -6,6 +6,7 @@ import type { RebuildHelpers } from "./RebuildHelpers";
 export type UnitTileChoices = {
   readonly unit: HexKey;
   readonly move: ReadonlyArray<HexKey>;
+  readonly scout: ReadonlyArray<HexKey>;
   readonly attack: ReadonlyArray<HexKey>;
   readonly create: ReadonlyArray<CreateTiles>;
   readonly buildHelpers: ReadonlyArray<HexKey>;

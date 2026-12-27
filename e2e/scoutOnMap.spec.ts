@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { faceDownNeighbours } from "../src/client/faceDownNeighbours";
+import { unitTilesAt } from "../src/client/unitTilesAt";
 import { apply } from "../src/rules/apply";
 import { createMatch } from "../src/rules/createMatch";
 import type { GameState } from "../src/rules/GameState";
@@ -43,7 +43,7 @@ function scoutingWithAStorm(): ScoutingViews {
   const { state } = createMatch(2, ISLAND_SEED, Date.now());
   const seat = state.turn;
   const [found] = seatTribeOf(state, seat).units.flatMap(({ at: unit }) => {
-    const fog = faceDownNeighbours(viewFor(state, seat, 0), unit);
+    const fog = unitTilesAt(viewFor(state, seat, 0), unit)?.scout ?? [];
     const pairs = fog.flatMap((at) =>
       fog.filter((other) => other !== at).map((stormy) => ({ at, stormy })),
     );

@@ -10,6 +10,7 @@ type SomeTileChoices = Partial<Omit<TileChoices, "units">> & {
 
 const NO_UNIT_CHOICES: Omit<UnitTileChoices, "unit"> = {
   move: [],
+  scout: [],
   attack: [],
   create: [],
   buildHelpers: [],

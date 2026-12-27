@@ -15,6 +15,7 @@ import { hexDistance } from "./hexDistance";
 import { hexNeighbours } from "./hexNeighbours";
 import { moveUnit } from "./moveUnit";
 import { prepareAttack } from "./prepareAttack";
+import { startScouting } from "./startScouting";
 import type { Tribe } from "./Tribe";
 
 function canAttack(state: GameState, by: Seat, from: HexKey, to: HexKey): boolean {
@@ -68,6 +69,7 @@ export function unitTileChoicesOf(
   return {
     unit,
     move: neighbours.filter((to) => moveUnit(state, { type: "move", by, from: unit, to }).ok),
+    scout: neighbours.filter((at) => startScouting(state, { type: "start_scouting", by, unit, at }).ok),
     attack: neighbours.filter((to) => canAttack(state, by, unit, to)),
     create: partners.flatMap((partner) => createTilesOf(state, by, unit, partner)),
     buildHelpers: partners.filter(

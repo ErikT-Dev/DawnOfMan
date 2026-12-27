@@ -10,6 +10,7 @@ export const TILE_CHOICES_SCHEMA = v.object({
     v.object({
       unit: HEX_KEY_SCHEMA,
       move: HEX_KEYS_SCHEMA,
+      scout: HEX_KEYS_SCHEMA,
       attack: HEX_KEYS_SCHEMA,
       create: v.array(v.object({ partner: HEX_KEY_SCHEMA, at: HEX_KEYS_SCHEMA })),
       buildHelpers: HEX_KEYS_SCHEMA,

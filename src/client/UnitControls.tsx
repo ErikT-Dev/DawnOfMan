@@ -2,14 +2,13 @@ import type { ReactElement } from "react";
 import type { PlayerView } from "../shared/PlayerView";
 import controls from "./controls.module.css";
 import styles from "./GameScreen.module.css";
-import { faceDownNeighbours } from "./faceDownNeighbours";
 import type { GameChoices } from "./GameChoices";
-import { isFreeToAct } from "./isFreeToAct";
 import { mySettlements } from "./mySettlements";
 import { myUnits } from "./myUnits";
 import { PieceRow } from "./PieceRow";
 import { SelectedUnitSummary } from "./SelectedUnitSummary";
 import { settlementText } from "./settlementText";
+import { unitTilesAt } from "./unitTilesAt";
 import { unitText } from "./unitText";
 
 type Props = {
@@ -22,11 +21,7 @@ export function UnitControls({ view, choices }: Props): ReactElement {
   if (scouting !== null) {
     return <SelectedUnitSummary view={view} selected={selected} />;
   }
-  const canScout =
-    isFreeToAct(view) &&
-    myUnits(view).some((unit) => unit.at === selected) &&
-    selected !== null &&
-    faceDownNeighbours(view, selected).length > 0;
+  const canScout = selected !== null && (unitTilesAt(view, selected)?.scout.length ?? 0) > 0;
   return (
     <div className={styles["unitControls"]}>
       <div className={styles["selection"]}>

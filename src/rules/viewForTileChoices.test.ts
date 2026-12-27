@@ -8,6 +8,7 @@ import { createStateFromGiven } from "./createStateFromGiven";
 import type { GameState } from "./GameState";
 import type { GivenHex } from "./GivenHex";
 import type { GivenTribe } from "./GivenTribe";
+import { MOVES_PER_TURN } from "./MOVES_PER_TURN";
 import { viewFor } from "./viewFor";
 
 const MAP: ReadonlyArray<GivenHex> = [
@@ -80,9 +81,10 @@ function sorted(places: ReadonlyArray<HexKey> = []): ReadonlyArray<HexKey> {
 }
 
 function placesOffered(choices: UnitTileChoices): ReadonlyArray<unknown> {
-  const { move, attack, create, buildHelpers, upgradeHelpers, rebuild, domesticate } = choices;
+  const { move, scout, attack, create, buildHelpers, upgradeHelpers, rebuild, domesticate } = choices;
   return [
     ...move,
+    ...scout,
     ...attack,
     ...create,
     ...buildHelpers,
@@ -126,7 +128,42 @@ describe("the tiles the view says can be chosen", () => {
     ] as const;
     expect(pairs.map(([listed]) => sorted(listed))).toEqual(pairs.map(([, accepted]) => accepted));
     expect(pairs.map(([, accepted]) => accepted.length > 0)).toEqual(pairs.map(() => true));
-    expect(JSON.stringify(choicesIn(state))).not.toContain("1,-1");
+    const withoutScouting = choicesIn(state).units.map((choices) => ({ ...choices, scout: [] }));
+    expect(JSON.stringify({ ...choicesIn(state), units: withoutScouting })).not.toContain("1,-1");
+  });
+
+  it("lists for scouting exactly the undiscovered tiles the match lets each unit uncover", () => {
+    const state = stateWith(RICH);
+    for (const unit of ["0,0", "1,0", "-1,0"] as const) {
+      const accepted = MAP.map(({ at }) => at).filter((at) =>
+        isAccepted(state, { type: "start_scouting", unit, at }),
+      );
+      expect(choicesOfUnit(state, unit)?.scout).toEqual(accepted);
+    }
+    expect(choicesOfUnit(state, "0,0")?.scout).toEqual(["1,-1"]);
+    expect(choicesOfUnit(state, "-1,0")?.scout).toEqual([]);
+  });
+
+  it("offers no scouting to a tapped unit, one without a move left or a tribe that cannot pay", () => {
+    const tapped = stateWith({ ...RICH, units: [{ at: "0,0", isTapped: true }] });
+    const poor = stateWith({ ...RICH, influence: 0 });
+    const fresh = stateWith(RICH);
+    const moved: GameState = {
+      ...fresh,
+      tribes: fresh.tribes.map((tribe) => ({
+        ...tribe,
+        units: tribe.units.map((unit) => ({ ...unit, movesUsed: MOVES_PER_TURN[unit.kind] })),
+      })),
+    };
+    const refusals = [tapped, moved, poor].map((state) =>
+      apply(state, { type: "start_scouting", unit: "0,0", at: "1,-1", by: 1, receivedAt: 0 }),
+    );
+    expect(refusals).toEqual(
+      ["unit_tapped", "no_move_left", "cannot_pay"].map((error) => ({ ok: false, error })),
+    );
+    for (const state of [tapped, moved, poor]) {
+      expect(choicesOfUnit(state, "0,0")?.scout).toEqual([]);
+    }
   });
 
   it("offers a neighbouring enemy only to a Warrior strong enough to attack it", () => {

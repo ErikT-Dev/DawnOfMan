@@ -7,12 +7,14 @@ import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { ScoutingView } from "../shared/ScoutingView";
+import { hexNeighbours } from "./hexNeighbours";
 import { REASON_TEXTS } from "./REASON_TEXTS";
 import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
 import { pressInList } from "./testing/pressInList";
+import { withTileChoices } from "./testing/withTileChoices";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
 const UNIT = "Human in Forest";
@@ -21,11 +23,19 @@ const FIRST_SENTENCE = "Click one of the glowing tiles next to your Human.";
 
 function viewWithFog(faceDown: ReadonlyArray<HexKey>, hexesPerScouting = 2): PlayerView {
   const view = sampleView(1);
-  return {
-    ...view,
-    hexes: [...view.hexes, ...faceDown.map((at) => ({ kind: "face_down" as const, at }))],
-    own: { ...view.own, hexesPerScouting },
-  };
+  const scout = hexNeighbours("0,0").filter((at) => faceDown.includes(at));
+  return withTileChoices(
+    {
+      ...view,
+      hexes: [...view.hexes, ...faceDown.map((at) => ({ kind: "face_down" as const, at }))],
+      own: { ...view.own, hexesPerScouting },
+    },
+    { units: { "0,0": { scout } } },
+  );
+}
+
+function viewWithFogButNoScouting(change: Partial<PlayerView> = {}): PlayerView {
+  return withTileChoices({ ...viewWithFog(["-1,0"]), ...change }, {});
 }
 
 function underWay(scouting: Partial<ScoutingView>, hexesPerScouting = 2): PlayerView {
@@ -197,6 +207,18 @@ describe("scouting on the game screen", () => {
     expect(rooms.room.sentMessages()).toEqual([]);
   });
 
+  it("offers Scout next to the fog only while the view says the unit can scout", () => {
+    const rooms = openWithView(viewWithFogButNoScouting());
+    pressInList("Your units", UNIT);
+    expect(screen.queryByRole("button", { name: "Scout" })).toBeNull();
+    deliverView(rooms, viewWithFog(["-1,0"]));
+    pressButton("Scout");
+    expect(tileButtons()).toEqual([UNCOVER]);
+    deliverView(rooms, viewWithFogButNoScouting());
+    expect(screen.queryByRole("region", { name: "Scouting" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Scout" })).toBeNull();
+  });
+
   it("says in words why a scouting is refused and lets the player try again", () => {
     const rooms = openWithView(viewWithFog(["-1,0"]));
     pressInList("Your units", UNIT);
@@ -211,7 +233,7 @@ describe("scouting on the game screen", () => {
     const rooms = openWithView(viewWithFog(["-1,0"]));
     pressInList("Your units", UNIT);
     pressButton("Scout");
-    deliverView(rooms, { ...viewWithFog(["-1,0"]), turn: 2 });
+    deliverView(rooms, viewWithFogButNoScouting({ turn: 2 }));
     expect(screen.queryByRole("region", { name: "Scouting" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Scout" })).toBeNull();
     deliverView(rooms, viewWithFog(["-1,0"]));

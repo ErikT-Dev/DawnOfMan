@@ -76,6 +76,7 @@ const VIEW = {
         {
           unit: "0,0",
           move: ["1,0"],
+          scout: ["-1,0"],
           attack: ["0,1"],
           create: [{ partner: "1,-1", at: ["1,0"] }],
           buildHelpers: ["1,-1"],
