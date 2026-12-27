@@ -811,6 +811,7 @@ Weekly usage at the start: 24 %.
 | Builder 10.2 | 32 | 290,342 | 70 | done |
 | Builder 13 | 24 | 228,175 | 47 | done |
 | Builder 14 | 15 | 238,194 | 41 | stopped by the owner; checks left |
+| Builder 14, rest | 51 | 185,810 | 61 | done |
 
 ## Report
 
