@@ -1,8 +1,10 @@
 .screen {
+  --game-map-right: calc(2 * var(--layout-edge) + var(--layout-stats-panel-width));
+
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: var(--colour-map-ground);
+  background: var(--colour-map-ground) url("/backgrounds/map-sea.webp") center / cover;
 }
 
 .map {
@@ -19,15 +21,11 @@
 .mapRoom {
   position: absolute;
   top: calc(2 * var(--layout-edge) + var(--layout-top-bar-height));
-  right: calc(2 * var(--layout-edge) + var(--layout-stats-panel-width));
+  right: var(--game-map-right);
   bottom: calc(2 * var(--layout-edge) + var(--layout-bottom-bar-height));
   left: calc(2 * var(--layout-edge) + var(--layout-side-panel-width));
   visibility: hidden;
   pointer-events: none;
-}
-
-.withChat .mapRoom {
-  right: calc(3 * var(--layout-edge) + var(--layout-stats-panel-width) + var(--layout-chat-width));
 }
 
 .hud {
@@ -40,7 +38,45 @@
   pointer-events: auto;
 }
 
+.hud > .tileSentence {
+  position: absolute;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  top: calc(2 * var(--layout-edge) + var(--layout-top-bar-height));
+  right: var(--game-map-right);
+  left: calc(2 * var(--layout-edge) + var(--layout-side-panel-width));
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: calc(
+    100% - 4 * var(--layout-edge) - var(--layout-side-panel-width) - var(--layout-stats-panel-width)
+  );
+  margin: 0 auto;
+  padding: 3px 11px;
+  color: var(--colour-text);
+  font-size: var(--font-size-lead);
+  text-align: center;
+  pointer-events: none;
+}
+
+.tileSentence {
+  composes: slab from "./Slate.module.css";
+}
+
+.tileSentence > p {
+  margin: 0;
+}
+
+.tileSentence > button {
+  flex: none;
+  pointer-events: auto;
+}
+
 .topBar {
+  composes: slab from "./Slate.module.css";
+
+  --slate-edge-height: 1px;
+
   position: absolute;
   top: var(--layout-edge);
   right: var(--layout-edge);
@@ -50,11 +86,7 @@
   align-items: center;
   gap: var(--space-large);
   height: var(--layout-top-bar-height);
-  padding: 0 var(--space-medium);
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
-  background: var(--colour-panel);
-  box-shadow: var(--shadow-panel);
+  padding: 0 9px;
 }
 
 .turnStatus {
@@ -156,23 +188,19 @@
   align-items: center;
   gap: var(--space-small);
   min-width: 0;
-  padding: 6px var(--space-small);
+  padding: 2px var(--space-small) 6px 6px;
   border: 1px solid var(--colour-border);
   border-radius: var(--radius-control);
-  background: var(--colour-surface);
+  background:
+    linear-gradient(90deg, var(--event-dark), var(--event-light), var(--event-dark)) bottom / 100%
+      4px no-repeat,
+    var(--colour-surface);
 }
 
-.eventIcon {
-  display: flex;
+.eventPicture {
   flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  color: var(--colour-ground);
-  font-size: 13px;
-  stroke-width: 2.4;
+  width: 46px;
+  height: 46px;
 }
 
 .eventText {
@@ -212,18 +240,16 @@
 }
 
 .tribesPanel {
+  composes: slab from "./Slate.module.css";
+
   box-sizing: border-box;
   display: flex;
   flex: 0 1 auto;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
   min-height: 0;
   overflow-y: auto;
-  padding: 14px;
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
-  background: var(--colour-panel);
-  box-shadow: var(--shadow-panel);
+  padding: 4px 7px 7px;
 }
 
 .panelTitle {
@@ -236,6 +262,8 @@
 }
 
 .panel {
+  composes: slab from "./Slate.module.css";
+
   position: absolute;
   top: calc(2 * var(--layout-edge) + var(--layout-top-bar-height));
   right: var(--layout-edge);
@@ -246,11 +274,7 @@
   gap: var(--space-medium);
   width: var(--layout-stats-panel-width);
   overflow-y: auto;
-  padding: var(--space-medium);
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
-  background: var(--colour-panel);
-  box-shadow: var(--shadow-panel);
+  padding: 9px;
 }
 
 .panel:focus-visible {
@@ -383,10 +407,6 @@
   color: var(--colour-text);
 }
 
-.tribeCount abbr {
-  text-decoration: none;
-}
-
 .tribeLine {
   margin: 0;
   font-size: var(--font-size-label);
@@ -511,6 +531,8 @@
 }
 
 .hexPanel {
+  composes: slab from "./Slate.module.css";
+
   box-sizing: border-box;
   display: flex;
   flex: 1 1 0;
@@ -518,11 +540,7 @@
   gap: var(--space-small);
   min-height: 50%;
   overflow-y: auto;
-  padding: 14px;
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
-  background: var(--colour-panel);
-  box-shadow: var(--shadow-panel);
+  padding: 7px;
 }
 
 .selectedLabel {
@@ -584,6 +602,10 @@
 }
 
 .bottomBar {
+  composes: slab from "./Slate.module.css";
+
+  --slate-edge-height: 1px;
+
   position: absolute;
   right: calc(2 * var(--layout-edge) + var(--layout-stats-panel-width));
   bottom: var(--layout-edge);
@@ -593,11 +615,7 @@
   align-items: center;
   gap: var(--space-medium);
   height: var(--layout-bottom-bar-height);
-  padding: 0 var(--space-medium);
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
-  background: var(--colour-panel);
-  box-shadow: var(--shadow-panel);
+  padding: 0 9px;
 }
 
 .barActions {
@@ -618,8 +636,7 @@
   min-width: 0;
 }
 
-.barActions .controls,
-.unitChoices {
+.barActions .controls {
   display: flex;
   flex: 1;
   flex-flow: row wrap;
@@ -631,17 +648,51 @@
   overflow-y: auto;
 }
 
+.selection {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-medium);
+}
+
+.selection:empty {
+  display: none;
+}
+
+.selection > button {
+  min-height: 44px;
+  padding: 0 var(--space-medium);
+  font-size: var(--font-size-body);
+}
+
+.pieceRows {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: safe center;
+  gap: var(--space-tiny);
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.pieceRow {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: var(--space-small);
+}
+
 .barActions .choices {
   flex-flow: row wrap;
   gap: var(--space-tiny);
 }
 
 .barActions .choice,
-.barActions .controls > button,
-.unitChoices > button {
+.barActions .controls > button {
   width: auto;
-  min-height: 30px;
-  padding: 2px 10px;
+  min-height: 26px;
+  padding: 1px 10px;
   font-size: var(--font-size-small);
   white-space: nowrap;
 }
@@ -695,13 +746,36 @@
 }
 
 @media (width < 1920px) {
-  .bottomBar {
+  .bottomBar,
+  .unitControls {
     gap: var(--space-small);
   }
 
   .barButton,
   .endTurn {
-    padding: 0 var(--space-medium);
+    padding: 0 12px;
+  }
+
+  .selection {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    width: 120px;
+  }
+
+  .selection > .selectedSummary {
+    width: auto;
+    font-size: var(--font-size-small);
+  }
+
+  .selection > button {
+    min-height: 28px;
+    padding: 0 12px;
+  }
+
+  .barActions .choice {
+    min-height: 24px;
+    padding: 0 7px;
   }
 }
 

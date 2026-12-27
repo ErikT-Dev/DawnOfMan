@@ -1,7 +1,9 @@
 import { expect, type Page } from "@playwright/test";
 import { EVENT_SPOT_NAMES } from "../src/shared/EVENT_SPOT_NAMES";
+import type { ListedUnit } from "./ListedUnit";
+import { ownUnitOn } from "./ownUnitOn";
 
-const UNIT_LAND = /, (?<land>[^,]+)$/u;
+const UNIT_LAND = / in (?<land>[^,]+)/u;
 
 function unitList(page: Page): ReturnType<Page["getByRole"]> {
   return page.getByRole("list", { name: "Your units", exact: true });
@@ -29,20 +31,21 @@ async function expectedSpots(page: Page, unit: string): Promise<ReadonlyArray<st
   });
 }
 
-async function eventHexUnit(page: Page): Promise<string | null> {
-  let found: string | null = null;
-  const units = await unitList(page).getByRole("button").allInnerTexts();
-  for (const unit of units) {
-    await unitList(page).getByRole("button", { name: unit, exact: true }).click();
+async function eventHexUnit(page: Page): Promise<ListedUnit | null> {
+  let found: ListedUnit | null = null;
+  const names = await unitList(page).getByRole("button").allInnerTexts();
+  for (const [place, name] of names.entries()) {
+    const unit = { place, name };
+    await ownUnitOn(page, unit).click();
     await expect(page.getByLabel("Hex board")).toBeVisible();
     const shown = (await boardRows(page))
       .filter(([name]) => name === "Event")
       .map(([, text]) => text.split(":")[0] ?? "");
-    expect(shown).toEqual(await expectedSpots(page, unit));
+    expect(shown).toEqual(await expectedSpots(page, name));
     found ??= shown.length > 0 ? unit : null;
   }
-  if (found !== null && found !== units.at(-1)) {
-    await unitList(page).getByRole("button", { name: found, exact: true }).click();
+  if (found !== null && found.place !== names.length - 1) {
+    await ownUnitOn(page, found).click();
   }
   return found;
 }

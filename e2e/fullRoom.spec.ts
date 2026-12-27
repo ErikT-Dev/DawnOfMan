@@ -93,7 +93,7 @@ test("four players fill a room, chat and play, one of them on in a second tab", 
   });
 
   await test.step("the players take their turns of the first round", async () => {
-    await scoutAndMove(first.page);
+    await scoutAndMove(first.page, { request, code, players: 4 });
     await endTurn(first, second);
     await endTurn(second, third);
     await endTurn(third, fourth);

@@ -41,7 +41,7 @@ it by hand.
 | M2.3 | foraging (1), meeting (2), settlement-techs (1), settlements (1), units (2) | Covered |
 | M3.1 | foraging (1), map (1) | Covered |
 | M3.2 | map (1), scouting (1), scouting-steps (1) | Covered |
-| M3.3 | map (1), undiscovered (4) | Covered |
+| M3.3 | undiscovered (4) | Covered |
 | M4.1 | moving (2), scouting-steps (1), units (1) | Covered |
 | M4.2 | moving (2) | Covered |
 | M4.3 | combat (2), moving (5) | Covered |
@@ -135,9 +135,9 @@ it by hand.
 | U5.1 | meeting (1), units (6) | Covered |
 | U5.2 | units (2) | Covered |
 | U6.1 | scouting (4), scouting-steps (1) | Covered |
-| U6.2 | scouting (5), scouting-steps (12) | Covered |
-| U6.3 | scouting (2), scouting-steps (4) | Covered |
-| U6.4 | scouting-steps (2), techs (1) | Covered |
+| U6.2 | daily-limits (1), scouting (2), scouting-steps (12) | Covered |
+| U6.3 | scouting (1), scouting-steps (4) | Covered |
+| U6.4 | scouting-steps (2) | Covered |
 | U6.5 | scouting (1), scouting-steps (1) | Covered |
 | U7.1 | actions (1), units (1) | Covered |
 | U7.2 | units (3) | Covered |
@@ -234,7 +234,7 @@ it by hand.
 | D6.1 | ages (1), discovery (6) | Covered |
 | D6.2 | ages (1), discovery (2) | Covered |
 | D6.3 | discovery (5) | Covered |
-| D7.1 | board-help (1), discovery (2), scouting-steps (1), techs (6) | Covered |
+| D7.1 | board-help (1), discovery (2), scouting-steps (1), techs (5) | Covered |
 | D7.2 | settlement-techs (3), techs (5) | Covered |
 | D7.3 | discovery (2), settlement-techs (1) | Covered |
 | D7.4 | techs (3) | Covered |
@@ -343,7 +343,7 @@ it by hand.
 |---|---|---|
 | V1.1 | visibility (1) | Covered |
 | V1.2 | first-path (1), scouting-steps (1), settlements (1), visibility (1) | Covered |
-| V2.1 | board-help (1), map (1), undiscovered (1) | Covered |
+| V2.1 | board-help (1), undiscovered (1) | Covered |
 | V2.2 | visibility (1) | Covered |
 | V2.3 | visibility (1) | Covered |
 
@@ -432,7 +432,7 @@ it by hand.
 | RM6.1 | replays (1) | Covered |
 | RM6.2 | replays (3) | Covered |
 | RM7.1 | daily-limits (3) | Covered |
-| RM7.2 | daily-limits (10) | Covered |
+| RM7.2 | daily-limits (11) | Covered |
 | RM7.3 | daily-limits (7), saved-games (1) | Covered |
 | RM7.4 | daily-limits (4), saved-games (1) | Covered |
 | RM7.5 | daily-limits (5) | Covered |
@@ -515,7 +515,7 @@ it by hand.
 ## Summary
 
 - Rules: 392
-- Scenarios: 846
+- Scenarios: 841
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none

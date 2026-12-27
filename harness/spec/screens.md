@@ -89,25 +89,34 @@ disagree, this file wins.
     ring of water tiles show only next to discovered tiles. Around the fog is a drawn prehistoric
     sea; it fills the screen and stays still while the map moves and zooms over it.
   - **Choosing a tile.** Every choice of a tile is made on the map: where to move, scout, attack,
-    escape, create, build with a helper, domesticate, exhaust or recover, and the home terrain. The
-    tiles that can be chosen glow gold with a short label, and one sentence at the top of the
-    screen says what to do. Clicking one puts a button on it named after the action ("Move",
-    "Create", "Adopt"); only that button takes the action. Clicking another glowing tile moves the
-    button, and clicking elsewhere or Escape takes it away. The tiles can be stepped through and
-    chosen with the keyboard too. Selecting one of their own units shows the player where it can
-    move.
+    escape, create, build with a helper, domesticate, exhaust or recover, the home terrain, the
+    unit to lose, and the unit or settlement an ability is used with. The tiles that can be chosen
+    glow gold with a short label, and one sentence at the top of the screen says what to do.
+    Clicking one puts a button on it named after the action ("Move", "Create", "Adopt"); only that
+    button takes the action. Clicking another glowing tile moves the button, and clicking
+    elsewhere or Escape takes it away. The tiles can be stepped through and chosen with the
+    keyboard too. Selecting one of their own units shows the player where it can move. An action
+    that needs another tile shows its button only while a tile can be chosen for it. That button
+    makes the tiles glow and closes the tile's panel; "Cancel", Escape or another tile ends the
+    choice, and nothing is paid until the button on the tile is clicked. The map moves when the
+    tiles to choose are out of view. Zoomed far out, a tile has a small gold mark in place of its
+    label.
   - **Scouting** shows its steps at the top of the screen: uncover a tile, uncover a second one
     (one more for each "Scouting +1 hex"), move or stay (U6.2 to U6.4). The current step is
     highlighted, finished ones are ticked, and a sentence says what was found and what to do. The
     tiles glow gold with "Uncover", "Move here" and "Stay here". One click uncovers a tile; moving
     or staying is taken with the button on the tile, like every other choice. An opened tile the
-    unit cannot enter says why. After the last step the steps close.
+    unit cannot enter says why. After the last step the steps close. Until the first tile is
+    uncovered, "Cancel" or Escape ends the scouting. The map moves when the steps would cover the
+    tiles to choose. The bottom bar shows only the scouting unit until the scouting is over.
   - **Clicking a tile** that is not glowing opens its panel (UI2.5) when it is discovered, whoever
-    stands on it. An undiscovered tile opens nothing.
+    stands on it. An undiscovered tile opens nothing. With the keyboard, the button "Step through the
+    discovered tiles", which shows only when Tab reaches it, does the same.
   - **Names of tiles.** No text, button, tooltip, message or name for a screen reader holds a
     tile's number or coordinate. A tile is named by what is on it ("Human in Shrublands", "Village
     in Meadows", "Meadows with nuts"), or "undiscovered tile". Pointing at a unit or settlement in
-    a list lights up its tile, and clicking it selects it and brings it into view.
+    a list lights up its tile, and clicking it selects it and brings it into view. During a scouting
+    a click only brings it into view.
   - Every hex with a player's piece has its board coloured in that player's colour, with an icon
     badge for each piece: a standing figure for a [Human], a beast's head for a [Warrior], a
     feathered war bonnet for a [Leader], and a tent for a settlement. Icons always stay upright.
@@ -180,7 +189,9 @@ disagree, this file wins.
   - Victory points (a star), end points (a gate of standing stones), age (a moon), upkeep (a camp
     fire), experience (a bone) and craft (a flint blade) have an icon too.
   - Wherever the game screen names a stat, food type or extra type, its icon stands right before
-    the name. A place with room for only the icon has the name as its tooltip.
+    the name. A place with room for only the icon has the name as its tooltip. The name of a tech
+    is written without icons, also when a stat is part of it ("Storing Food"). A choice between
+    stats is a row of buttons with their icons.
 - **UI2.10** The game menu holds the rules, signing up for a guest user (AC1.3), the account
   settings, the vote to close the match (SV1) and leaving the match (SV4). The place under the
   tribes panel shows one of three things at a time: "Find on the map", the room chat, or the
@@ -195,8 +206,9 @@ disagree, this file wins.
     foraging gives ("What it gives", side benefits included, costs not) and for the Action,
     Influence and Strength hexes ("Upgrades"). Each has its name and the number of discovered tiles
     that have it, and is faded at 0. Choosing icons gives the tiles that have any of them a bright
-    gold edge and darkens the other discovered tiles. A line says what is looked for and how many
-    tiles match, and "Clear" ends it. The search goes on while the panel is hidden, and is not
+    gold edge and darkens the other discovered tiles, except those that can be chosen (UI2.2): they
+    glow as without a search, inside the bright edge when they match. A line says what is looked
+    for and how many tiles match, and "Clear" ends it. The search goes on while the panel is hidden, and is not
     drawn while the player scouts. Undiscovered tiles are never lit or counted.
 
 ## 3. Other screens

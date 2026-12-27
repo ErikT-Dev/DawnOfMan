@@ -50,6 +50,8 @@ export const REASON_CODES = [
   "chat_limit_reached",
   "cannot_mute",
   "not_your_turn",
+  "choice_waiting",
+  "nothing_to_choose",
   "cannot_pay",
   "no_such_unit",
   "unit_tapped",

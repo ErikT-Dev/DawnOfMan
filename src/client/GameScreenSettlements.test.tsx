@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { sampleView } from "../hosts/testing/sampleView";
 import type { HexView } from "../shared/HexView";
@@ -9,9 +9,13 @@ import { EVENT_SPOT_TEXTS } from "./EVENT_SPOT_TEXTS";
 import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
+import { pressButton } from "./testing/pressButton";
+import { pressInList } from "./testing/pressInList";
+import { withTileChoices } from "./testing/withTileChoices";
+import { pressChoice } from "./testing/pressChoice";
 
-const FOREST_UNIT = "Human on Hex 2, Forest";
-const MEADOWS_UNIT = "Human on Hex 12, Meadows";
+const TILE_ACTIONS = "Choose a tile for";
+const FOREST_UNIT = "Human in Forest";
 
 function openWithView(view: PlayerView): FakeGameRooms {
   const rooms = new FakeGameRooms();
@@ -35,10 +39,6 @@ function withHexes(view: PlayerView, change: (hex: HexView) => HexView): PlayerV
   return { ...view, hexes: view.hexes.map(change) };
 }
 
-function withDomesticationRange(view: PlayerView, domesticationRange: number): PlayerView {
-  return { ...view, own: { ...view.own, domesticationRange } };
-}
-
 function buttonNames(listName: string): ReadonlyArray<string> {
   return within(screen.getByRole("list", { name: listName }))
     .getAllByRole("button")
@@ -46,21 +46,13 @@ function buttonNames(listName: string): ReadonlyArray<string> {
 }
 
 function selectUnit(name: string): void {
-  fireEvent.click(
-    within(screen.getByRole("list", { name: "Your units" })).getByRole("button", { name }),
-  );
+  pressInList("Your units", name);
 }
 
-function clickInList(listName: string, buttonName: string): void {
-  fireEvent.click(
-    within(screen.getByRole("list", { name: listName })).getByRole("button", { name: buttonName }),
-  );
-}
-
-function choosePlenty(choice: string): void {
-  fireEvent.change(screen.getByRole("combobox", { name: "Plenty's choice" }), {
-    target: { value: choice },
-  });
+function chooseTile(actionName: string, label: string, button: string): void {
+  pressInList(TILE_ACTIONS, actionName);
+  pressButton(label);
+  pressButton(button);
 }
 
 function hexBoardText(): string {
@@ -68,99 +60,70 @@ function hexBoardText(): string {
 }
 
 describe("GameScreen settlements, domestication and events", () => {
-  it("builds a settlement and rebuilds a lost level with the Human on a neighbouring hex", () => {
-    const rooms = openWithView(viewWith({ lostSettlements: ["village"] }));
-    selectUnit(FOREST_UNIT);
-    expect(buttonNames("Settlement")).toEqual(["Build a settlement", "Rebuild a village"]);
-    expect(screen.getByRole("combobox", { name: "Second Human" }).textContent).toBe(
-      "Human on Hex 12, Meadows",
+  it("builds a settlement and rebuilds a lost level with the Human chosen on the map", () => {
+    const rooms = openWithView(
+      withTileChoices(viewWith({ lostSettlements: ["village"] }), {
+        units: {
+          "0,0": { buildHelpers: ["1,0"], rebuild: [{ level: "village", helpers: ["1,0"] }] },
+        },
+      }),
     );
-    clickInList("Settlement", "Build a settlement");
     selectUnit(FOREST_UNIT);
-    clickInList("Settlement", "Rebuild a village");
+    expect(buttonNames(TILE_ACTIONS)).toEqual(["Build a settlement", "Rebuild a village"]);
+    chooseTile("Build a settlement", "Helper: Human in Meadows", "Build: Human in Meadows");
+    selectUnit(FOREST_UNIT);
+    chooseTile("Rebuild a village", "Helper: Human in Meadows", "Rebuild: Human in Meadows");
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "build", at: "0,0", helper: "1,0" }),
       expect.objectContaining({ type: "rebuild", at: "0,0", helper: "1,0", level: "village" }),
     ]);
   });
 
-  it("upgrades the tribe's own settlement and offers nothing to build on a city or another tribe's settlement", () => {
-    const rooms = openWithView(viewWith({ settlements: [{ level: "village", at: "0,0" }] }));
+  it("upgrades the tribe's own settlement with the Human chosen on the map", () => {
+    const rooms = openWithView(
+      withTileChoices(viewWith({ settlements: [{ level: "village", at: "0,0" }] }), {
+        units: { "0,0": { upgradeHelpers: ["1,0"] } },
+      }),
+    );
     selectUnit(FOREST_UNIT);
-    expect(buttonNames("Settlement")).toEqual(["Upgrade to a city"]);
+    expect(buttonNames(TILE_ACTIONS)).toEqual(["Upgrade to a city"]);
     expect(hexBoardText()).toContain("SettlementYour village");
-    clickInList("Settlement", "Upgrade to a city");
+    chooseTile("Upgrade to a city", "Helper: Human in Meadows", "Upgrade: Human in Meadows");
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "upgrade", at: "0,0", helper: "1,0" }),
     ]);
-    deliverView(rooms, viewWith({ settlements: [{ level: "city", at: "0,0" }] }));
-    selectUnit(MEADOWS_UNIT);
-    expect(screen.getByRole("list", { name: "Settlement" })).toBeDefined();
-    selectUnit(FOREST_UNIT);
-    expect(screen.queryByRole("list", { name: "Settlement" })).toBeNull();
   });
 
-  it("offers no settlement controls to a Human without another Human next to it", () => {
-    openWithView(viewWith({}, {}, ["0,0"]));
-    selectUnit(FOREST_UNIT);
-    expect(screen.queryByRole("list", { name: "Settlement" })).toBeNull();
-  });
-
-  it("offers no domestication before the tribe has unlocked it", () => {
-    openWithView(viewWith({}, {}, ["0,0"]));
-    selectUnit(FOREST_UNIT);
-    expect(screen.queryByRole("list", { name: "Domesticate" })).toBeNull();
-  });
-
-  it("domesticates on a neighbouring hex of the kind's type within the tribe's domestication range, once for each kind", () => {
+  it("domesticates on the tile chosen, with a button for each kind that has one", () => {
     const rooms = openWithView(
-      withDomesticationRange(viewWith({ unlocked: ["domestication"] }, {}, ["0,0"]), 1),
+      withTileChoices(viewWith({}, {}, ["0,0"]), {
+        units: { "0,0": { domesticate: [{ kind: "grains", at: ["1,0"] }] } },
+      }),
     );
     selectUnit(FOREST_UNIT);
-    expect(buttonNames("Domesticate")).toEqual(["Domesticate grains on Hex 12, Meadows"]);
-    clickInList("Domesticate", "Domesticate grains on Hex 12, Meadows");
+    expect(buttonNames(TILE_ACTIONS)).toEqual(["Domesticate grains"]);
+    chooseTile(
+      "Domesticate grains",
+      "Grains: Meadows with grains",
+      "Domesticate: Meadows with grains",
+    );
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "domesticate", kind: "grains", unit: "0,0", at: "1,0" }),
     ]);
-    deliverView(
-      rooms,
-      withDomesticationRange(
-        viewWith(
-          { unlocked: ["domestication"], domesticated: [{ kind: "grains", at: "1,0" }] },
-          {},
-          ["0,0"],
-        ),
-        1,
-      ),
-    );
-    selectUnit(FOREST_UNIT);
-    expect(screen.queryByRole("list", { name: "Domesticate" })).toBeNull();
-  });
-
-  it("offers no domestication on a neighbouring hex to a tribe without a domestication range", () => {
-    openWithView(viewWith({ unlocked: ["domestication"] }, {}, ["0,0"]));
-    selectUnit(FOREST_UNIT);
-    expect(screen.queryByRole("list", { name: "Domesticate" })).toBeNull();
-  });
-
-  it("offers domestication on the Human's own hex of the kind's type without a domestication range", () => {
-    openWithView(viewWith({ unlocked: ["domestication"] }, {}, ["1,0"]));
-    selectUnit(MEADOWS_UNIT);
-    expect(buttonNames("Domesticate")).toEqual(["Domesticate grains on Hex 12, Meadows"]);
   });
 
   it("attacks another tribe's settlement to take it or destroy it", () => {
-    const rooms = openWithView(
-      viewWith({}, { settlements: [{ level: "settlement", at: "1,0" }] }, ["0,0"]),
-    );
+    const view = viewWith({}, { settlements: [{ level: "settlement", at: "1,0" }] }, ["0,0"]);
+    const rooms = openWithView(withTileChoices(view, { units: { "0,0": { attack: ["1,0"] } } }));
     selectUnit(FOREST_UNIT);
-    expect(buttonNames("Attack")).toEqual([
-      "Attack Hex 12, Meadows and take the settlement",
-      "Attack Hex 12, Meadows and destroy the settlement",
+    expect(buttonNames(TILE_ACTIONS)).toEqual([
+      "Attack and take the settlement",
+      "Attack and destroy the settlement",
     ]);
-    clickInList("Attack", "Attack Hex 12, Meadows and take the settlement");
+    const label = "Attack here: Settlement in Meadows";
+    chooseTile("Attack and take the settlement", label, "Take: Settlement in Meadows");
     selectUnit(FOREST_UNIT);
-    clickInList("Attack", "Attack Hex 12, Meadows and destroy the settlement");
+    chooseTile("Attack and destroy the settlement", label, "Destroy: Settlement in Meadows");
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "attack", from: "0,0", to: "1,0", settlement: "take" }),
       expect.objectContaining({ type: "attack", from: "0,0", to: "1,0", settlement: "destroy" }),
@@ -173,20 +136,24 @@ describe("GameScreen settlements, domestication and events", () => {
       (hex) =>
         hex.kind === "face_up" ? { ...hex, eventSpots: ["Plenty"], needsPlentyChoice: true } : hex,
     );
-    const rooms = openWithView(view);
+    const rooms = openWithView(withTileChoices(view, { units: { "0,0": { attack: ["1,0"] } } }));
     selectUnit(FOREST_UNIT);
-    choosePlenty("Culture");
-    clickInList("Unit actions", "Forage the land");
+    pressChoice("Plenty's choice", "Culture");
+    pressInList("Unit actions", "Forage the land");
     selectUnit(FOREST_UNIT);
-    choosePlenty("Health");
-    clickInList("Attack", "Attack Hex 12, Meadows and take the settlement");
+    pressChoice("Plenty's choice", "Health");
+    chooseTile(
+      "Attack and take the settlement",
+      "Attack here: City in Meadows",
+      "Take: City in Meadows",
+    );
     const [forage, attack] = rooms.room.sentMessages();
     expect(forage).toEqual(expect.objectContaining({ type: "forage", choice: "Culture" }));
     expect(attack).toEqual(expect.objectContaining({ type: "attack", choice: "Health" }));
     deliverView(rooms, viewWith({}, {}, ["0,0"]));
     selectUnit(FOREST_UNIT);
-    expect(screen.queryByRole("combobox", { name: "Plenty's choice" })).toBeNull();
-    clickInList("Unit actions", "Forage the land");
+    expect(screen.queryByRole("group", { name: "Plenty's choice" })).toBeNull();
+    pressInList("Unit actions", "Forage the land");
     expect(rooms.room.sentMessages().at(-1)).not.toHaveProperty("choice");
   });
 
@@ -222,10 +189,10 @@ describe("GameScreen settlements, domestication and events", () => {
         ],
       }),
     );
-    fireEvent.change(screen.getByRole("combobox", { name: "Choice for Permanent Home" }), {
-      target: { value: "1,0" },
-    });
-    clickInList("Abilities", "Use Permanent Home");
+    expect(screen.queryByRole("group", { name: "Choice for Permanent Home" })).toBeNull();
+    pressInList("Abilities", "Use Permanent Home");
+    pressButton("Use this: Human and settlement in Meadows");
+    pressButton("Use: Human and settlement in Meadows");
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "use_ability", tech: "Permanent Home", at: "1,0" }),
     ]);
@@ -241,11 +208,10 @@ describe("GameScreen settlements, domestication and events", () => {
     );
     const board = screen.getByRole("region", { name: "Your board" });
     expect(within(board).getByRole("list", { name: "Settlements" }).textContent).toBe(
-      "village on Hex 12, Meadows",
+      "Village in Meadows",
     );
-    expect(within(board).getByRole("list", { name: "Lost settlements" }).textContent).toBe(
-      "settlement",
+    expect(within(board).getByLabelText("Supplies and gains").textContent).toContain(
+      "Lost settlementssettlementDomesticatedanimals",
     );
-    expect(within(board).getByRole("list", { name: "Domesticated" }).textContent).toBe("animals");
   });
 });

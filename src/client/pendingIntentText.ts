@@ -2,7 +2,9 @@ import type { GameIntent } from "../shared/GameIntent";
 
 const PENDING_INTENT_TEXTS: Readonly<Record<GameIntent["type"], string>> = {
   move: "Moving the unit.",
-  scout: "Scouting.",
+  start_scouting: "Scouting.",
+  uncover: "Uncovering the hex.",
+  finish_scouting: "Finishing the scouting.",
   create: "Creating a Human.",
   train: "Training the unit.",
   forage: "Foraging the hex.",
@@ -26,7 +28,7 @@ const PENDING_INTENT_TEXTS: Readonly<Record<GameIntent["type"], string>> = {
   choose_later: "Making the choice.",
   influence_to_craft: "Turning Influence into craft.",
   spend_experience: "Spending experience.",
-  clear_marks: "Clearing the marks.",
+  clear_marks: "Making the experience boxes usable again.",
   make_room: "Making room.",
   lose_unit: "Choosing the unit to lose.",
   escape: "Escaping.",

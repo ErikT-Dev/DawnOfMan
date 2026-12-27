@@ -30,11 +30,13 @@
 ## 3. Unexplored hexes
 
 - **M3.1** Hexes start face down. A face-down hex is unexplored: no unit can enter it and
-  nothing can be done on it.
+  nothing can be done on it. It counts as no type for any rule: "connected to Waterbody" looks
+  only at face-up hexes.
 - **M3.2** A hex is turned face up by scouting (U6) and then stays face up for the rest of the
   game, for every player.
-- **M3.3** Every player sees where every face-down hex lies, so the outline of the island is
-  known from the beginning of the game, but nothing else about a face-down hex.
+- **M3.3** Every player sees a face-down hex only when it is next to a face-up one, and sees of
+  it only that it is there. Everything further away is hidden, land and open sea alike, so the
+  outline of the island is discovered hex by hex.
 
 ## 4. Hexes that are hard to cross
 

@@ -15,6 +15,7 @@
     "tools/simulator/",
     "tools/rulebook/",
     "tools/stand-ins/",
+    "tools/tech-pictures/",
     "e2e/MAINTENANCE_SERVER.ts",
     "e2e/SCALED_CLOCK_SERVER.ts",
     "e2e/separateServer.ts",

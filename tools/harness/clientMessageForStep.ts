@@ -3,14 +3,16 @@ import type { AtOnlyIntentType } from "../../src/shared/AtOnlyIntentType.ts";
 import { CARD_INTENT_TYPES } from "../../src/shared/CARD_INTENT_TYPES.ts";
 import type { CardIntentType } from "../../src/shared/CardIntentType.ts";
 import { PROTOCOL_VERSION } from "../../src/shared/PROTOCOL_VERSION.ts";
+import { SCOUTING_INTENT_TYPES } from "../../src/shared/SCOUTING_INTENT_TYPES.ts";
+import type { ScoutingIntentType } from "../../src/shared/ScoutingIntentType.ts";
 import { SETTLEMENT_INTENT_TYPES } from "../../src/shared/SETTLEMENT_INTENT_TYPES.ts";
 import type { SettlementIntentType } from "../../src/shared/SettlementIntentType.ts";
 import { TRADITION_INTENT_TYPES } from "../../src/shared/TRADITION_INTENT_TYPES.ts";
 import type { TraditionIntentType } from "../../src/shared/TraditionIntentType.ts";
 import { TYPE_ONLY_INTENT_TYPES } from "../../src/shared/TYPE_ONLY_INTENT_TYPES.ts";
 import type { TypeOnlyIntentType } from "../../src/shared/TypeOnlyIntentType.ts";
-import type { GameStep } from "./GameStep.ts";
 import type { MessageSender } from "./MessageSender.ts";
+import type { SentStep } from "./SentStep.ts";
 
 const PROTOCOL_VERSIONS = {
   current: PROTOCOL_VERSION,
@@ -18,48 +20,57 @@ const PROTOCOL_VERSIONS = {
   unknown: PROTOCOL_VERSION + 1000,
 } as const;
 
-function isAtOnlyStep(action: GameStep["action"]): action is AtOnlyIntentType {
+function isAtOnlyStep(action: SentStep["action"]): action is AtOnlyIntentType {
   return AT_ONLY_INTENT_TYPES.some((type) => type === action);
 }
 
-function isTypeOnlyStep(action: GameStep["action"]): action is TypeOnlyIntentType {
+function isTypeOnlyStep(action: SentStep["action"]): action is TypeOnlyIntentType {
   return TYPE_ONLY_INTENT_TYPES.some((type) => type === action);
 }
 
-function isCardStep(action: GameStep["action"]): action is CardIntentType {
+function isCardStep(action: SentStep["action"]): action is CardIntentType {
   return CARD_INTENT_TYPES.some((type) => type === action);
 }
 
-function isSettlementStep(action: GameStep["action"]): action is SettlementIntentType {
+function isSettlementStep(action: SentStep["action"]): action is SettlementIntentType {
   return SETTLEMENT_INTENT_TYPES.some((type) => type === action);
 }
 
-function isTraditionStep(action: GameStep["action"]): action is TraditionIntentType {
+function isTraditionStep(action: SentStep["action"]): action is TraditionIntentType {
   return TRADITION_INTENT_TYPES.some((type) => type === action);
 }
 
-function isHexStep(
-  action: GameStep["action"],
-): action is AtOnlyIntentType | SettlementIntentType | TraditionIntentType {
-  return isAtOnlyStep(action) || isSettlementStep(action) || isTraditionStep(action);
+function isScoutingStep(action: SentStep["action"]): action is ScoutingIntentType {
+  return SCOUTING_INTENT_TYPES.some((type) => type === action);
 }
 
-function isChoiceStep(action: GameStep["action"]): action is "make_room" | "escape" {
+function isHexStep(
+  action: SentStep["action"],
+): action is AtOnlyIntentType | ScoutingIntentType | SettlementIntentType | TraditionIntentType {
+  return (
+    isAtOnlyStep(action) ||
+    isScoutingStep(action) ||
+    isSettlementStep(action) ||
+    isTraditionStep(action)
+  );
+}
+
+function isChoiceStep(action: SentStep["action"]): action is "make_room" | "escape" {
   return action === "make_room" || action === "escape";
 }
 
-function choiceFieldsOf(step: GameStep): Readonly<Record<string, unknown>> {
+function choiceFieldsOf(step: SentStep): Readonly<Record<string, unknown>> {
   return step.action === "escape" ? { path: step.path } : { makeRoom: step.make_room };
 }
 
-function masterTargetOf(step: GameStep): Readonly<Record<string, unknown>> {
+function masterTargetOf(step: SentStep): Readonly<Record<string, unknown>> {
   if (step.tech !== undefined) {
     return { kind: "tech", tech: step.tech };
   }
   return step.age === undefined ? { kind: "card", card: step.card } : { kind: "age", age: step.age };
 }
 
-function cardFieldsOf(step: GameStep, action: CardIntentType): Readonly<Record<string, unknown>> {
+function cardFieldsOf(step: SentStep, action: CardIntentType): Readonly<Record<string, unknown>> {
   switch (action) {
     case "master":
       return { target: masterTargetOf(step) };
@@ -83,7 +94,7 @@ function cardFieldsOf(step: GameStep, action: CardIntentType): Readonly<Record<s
   }
 }
 
-function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<string, unknown>> {
+function actionFieldsOf(step: SentStep, sender: MessageSender): Readonly<Record<string, unknown>> {
   const stateVersion =
     step.state_version === "old" ? sender.stateVersion - 1 : sender.stateVersion;
   const envelope = { actionId: sender.actionId, stateVersion };
@@ -96,6 +107,7 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
       level: step.level,
       kind: step.kind,
       unit: step.unit,
+      moveTo: step.move_to,
       tradition: step.tradition,
       number: step.number,
     };
@@ -112,8 +124,6 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
   switch (action) {
     case "move":
       return { ...envelope, from: step.from, to: step.to };
-    case "scout":
-      return { ...envelope, unit: step.unit, reveal: step.reveal, moveTo: step.move_to };
     case "create":
       return { ...envelope, parents: step.parents, at: step.at };
     case "attack":
@@ -142,7 +152,7 @@ function actionFieldsOf(step: GameStep, sender: MessageSender): Readonly<Record<
   }
 }
 
-export function clientMessageForStep(step: GameStep, sender: MessageSender): string {
+export function clientMessageForStep(step: SentStep, sender: MessageSender): string {
   if (step.raw !== undefined) {
     return step.raw;
   }

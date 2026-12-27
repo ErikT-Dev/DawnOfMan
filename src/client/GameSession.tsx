@@ -47,6 +47,7 @@ export function GameSession({ store, room, onReload, ...game }: Props): ReactEle
       players={room.matchPlayers.map(({ username }) => username)}
       playerIcons={room.matchPlayers.map(({ icon }) => icon)}
       isChatOpen={isChatOpen}
+      onCloseChat={closeChat}
       chat={
         <GameChat
           chat={store.chat}

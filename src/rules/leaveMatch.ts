@@ -22,7 +22,7 @@ function withTurnOrMatchEnded(state: GameState): GameState {
   if (stillIn.length <= 1) {
     return { ...state, winners: stillIn };
   }
-  return stillIn.includes(state.turn) ? state : passTurn({ ...state, endOfTurnStepsLeft: null });
+  return stillIn.includes(state.turn) ? state : passTurn({ ...state, scouting: null, endOfTurnStepsLeft: null });
 }
 
 function withNothingWaiting(state: GameState): GameState {
@@ -31,6 +31,7 @@ function withNothingWaiting(state: GameState): GameState {
     waitingChoice: null,
     queuedChoices: [],
     attackAwaitingEscape: null,
+    scouting: null,
     endOfTurnStepsLeft: null,
     choiceClockStartedAt: null,
     choiceClockUsedMs: 0,

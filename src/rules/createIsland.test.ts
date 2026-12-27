@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { HexKey } from "../shared/HexKey";
+import { FARTHEST_ISLAND_REACH } from "../shared/FARTHEST_ISLAND_REACH";
 import type { LandType } from "../shared/LandType";
 import { createIsland } from "./createIsland";
 import { createSeededRng } from "./createSeededRng";
@@ -231,6 +232,15 @@ function failuresOf(check: (island: Island) => ReadonlyArray<string>): ReadonlyA
 describe("createIsland", () => {
   it("lays all 84 hexes on different places around the centre", () => {
     expect(failuresOf(laidProblems)).toEqual([]);
+  });
+
+  it("keeps every island within the reach that the fog covers", () => {
+    const failures = failuresOf((island) =>
+      island
+        .filter(({ at }) => hexDistance(CENTRE, at) > FARTHEST_ISLAND_REACH)
+        .map(({ at }) => `${at} lies outside the fog`),
+    );
+    expect(failures).toEqual([]);
   });
 
   it("turns the start hexes face up and leaves every other hex face down", () => {

@@ -16,7 +16,14 @@ export function openRoomChat(names: ReadonlyArray<string> = ["Ann", "Bob"]): Ope
   const rooms = new FakeGameRooms();
   const store = new GameStore(rooms.parts.openGameHost("ABCDEF", ANN_TOKEN));
   rooms.room.open();
-  render(<RoomChat chat={store.chat} players={chatPlayersNamed(names)} closeButton={null} />);
+  render(
+    <RoomChat
+      chat={store.chat}
+      players={chatPlayersNamed(names)}
+      surface="slate"
+      closeButton={null}
+    />,
+  );
   return {
     rooms,
     store,

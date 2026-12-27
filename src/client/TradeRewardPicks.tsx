@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import type { Resource } from "../shared/Resource";
 import styles from "./GameScreen.module.css";
+import { StatText } from "./icons/StatText";
 
 type Props = {
   readonly offered: ReadonlyArray<Resource>;
@@ -28,7 +29,7 @@ export function TradeRewardPicks({ offered, taken, onChange }: Props): ReactElem
               );
             }}
           />
-          Take {resource}
+          <StatText text={`Take ${resource}`} tone="own-light" />
         </label>
       ))}
     </fieldset>

@@ -1,8 +1,10 @@
 import type { ReactElement, ReactNode } from "react";
 import { GameDialog } from "./GameDialog";
+import type { PanelSurface } from "./PanelSurface";
 import site from "./site.module.css";
 
 type Props = {
+  readonly surface: PanelSurface;
   readonly isSending: boolean;
   readonly onLeave: () => void;
   readonly onClose: () => void;
@@ -10,9 +12,9 @@ type Props = {
 };
 
 export function LeaveMatchQuestion(props: Props): ReactElement {
-  const { isSending, onLeave, onClose, children } = props;
+  const { surface, isSending, onLeave, onClose, children } = props;
   return (
-    <GameDialog title="Leave this match?" size="narrow" onClose={onClose}>
+    <GameDialog title="Leave this match?" size="narrow" surface={surface} onClose={onClose}>
       <p className={site["text"]}>
         You leave it for good: you cannot come back and cannot win. The other players can go on
         without you; if only one is left, that player wins.

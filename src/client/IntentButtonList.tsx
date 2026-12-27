@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import type { GameIntent } from "../shared/GameIntent";
 import styles from "./GameScreen.module.css";
+import { StatText } from "./icons/StatText";
 import type { IntentButton } from "./IntentButton";
 
 type Props = {
@@ -21,7 +22,7 @@ export function IntentButtonList({ label, buttons, onSend }: Props): ReactElemen
               onSend(intent);
             }}
           >
-            {name}
+            <StatText text={name} tone="own-light" />
           </button>
         </li>
       ))}

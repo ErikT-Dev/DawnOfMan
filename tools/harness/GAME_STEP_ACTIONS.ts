@@ -12,6 +12,8 @@ const ROOM_MESSAGE_TYPES: ReadonlyArray<ClientMessageType> = [
   "answer_rematch",
 ] satisfies ReadonlyArray<RoomMessageType>;
 
-export const GAME_STEP_ACTIONS = CLIENT_MESSAGE_TYPES.filter(
+const GAME_MESSAGE_TYPES = CLIENT_MESSAGE_TYPES.filter(
   (type): type is Exclude<ClientMessageType, RoomMessageType> => !ROOM_MESSAGE_TYPES.includes(type),
 );
+
+export const GAME_STEP_ACTIONS = [...GAME_MESSAGE_TYPES, "scout"] as const;

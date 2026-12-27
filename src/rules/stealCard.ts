@@ -4,15 +4,16 @@ import { changeTribe } from "./changeTribe";
 import type { GameState } from "./GameState";
 import { holdingPlacesOf } from "./holdingPlacesOf";
 import { receiveDiscoveryCard } from "./receiveDiscoveryCard";
-import { STEAL_CARD_COST } from "../shared/STEAL_CARD_COST";
+import { stealableCardsOf } from "./stealableCardsOf";
 import type { StealCardAction } from "./StealCardAction";
+import { stealPriceOf } from "./stealPriceOf";
 import type { Tribe } from "./Tribe";
 
 function findOwner(state: GameState, action: StealCardAction): Tribe | undefined {
   return state.tribes.find(
     (tribe) =>
       tribe.seat !== action.by &&
-      tribe.cards.some(({ card, discovered }) => card === action.card && discovered.length === 0),
+      stealableCardsOf(tribe).some(({ card }) => card === action.card),
   );
 }
 
@@ -24,7 +25,7 @@ function stealingTribe(
   if (thief.cards.length >= holdingPlacesOf(thief)) {
     return { ok: false, error: "holding_places_full" };
   }
-  const cost = STEAL_CARD_COST.influence + owner.unspentInfluence;
+  const cost = stealPriceOf(owner);
   if (thief.influence < cost) {
     return { ok: false, error: "cannot_pay" };
   }

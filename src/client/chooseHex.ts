@@ -1,18 +1,20 @@
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import type { HexChoice } from "./HexChoice";
-import { isSelectableHex } from "./isSelectableHex";
-import { myUnits } from "./myUnits";
+import { isDiscoveredHex } from "./isDiscoveredHex";
+import type { TileChoosing } from "./TileChoosing";
 
-export function chooseHex(view: PlayerView, selected: HexKey | null, at: HexKey): HexChoice {
+type Choosing = Pick<TileChoosing, "choice" | "picked"> & {
+  readonly view: PlayerView;
+  readonly selected: HexKey | null;
+};
+
+export function chooseHex({ view, selected, choice, picked }: Choosing, at: HexKey): HexChoice {
+  if (choice?.tiles.some((tile) => tile.at === at) === true) {
+    return { kind: "pick", at };
+  }
   if (selected === at) {
-    return { kind: "clear" };
+    return picked === null ? { kind: "select", at: null } : { kind: "let_go" };
   }
-  if (isSelectableHex(view, at)) {
-    return { kind: "select", at };
-  }
-  if (selected === null || !myUnits(view).some((unit) => unit.at === selected)) {
-    return { kind: "clear" };
-  }
-  return { kind: "move", intent: { type: "move", from: selected, to: at } };
+  return isDiscoveredHex(view, at) ? { kind: "select", at } : { kind: "let_go" };
 }

@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import type { ConnectionStatus } from "../shared/ConnectionStatus";
 import { connectionNoticeText } from "./connectionNoticeText";
 import styles from "./GameScreen.module.css";
+import { StatText } from "./icons/StatText";
 import type { PendingAction } from "./PendingAction";
 import { pendingIntentText } from "./pendingIntentText";
 
@@ -19,7 +20,7 @@ export function GameNotices({ connection, pending }: Props): ReactElement {
     <div role="status" className={styles["status"]}>
       {notices.map((notice, index) => (
         <p key={`${index}-${notice}`} className={styles["notice"]}>
-          {notice}
+          <StatText text={notice} tone="own-light" />
         </p>
       ))}
     </div>

@@ -4,11 +4,6 @@ import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import type { PlentyChoice } from "../shared/PlentyChoice";
 import type { Resource } from "../shared/Resource";
-import { AttackChoices } from "./AttackChoices";
-import { attackTargets } from "./attackTargets";
-import { CreateChoices } from "./CreateChoices";
-import { DomesticationChoices } from "./DomesticationChoices";
-import { ExhaustionChoices } from "./ExhaustionChoices";
 import { forageOptionFields } from "./forageOptionFields";
 import styles from "./GameScreen.module.css";
 import { GiveUpChoice } from "./GiveUpChoice";
@@ -17,26 +12,30 @@ import type { IntentButton } from "./IntentButton";
 import { IntentButtonList } from "./IntentButtonList";
 import { needsPlentyChoice } from "./needsPlentyChoice";
 import { PlentyChoiceField } from "./PlentyChoiceField";
-import { SettlementChoices } from "./SettlementChoices";
+import type { TileAction } from "./TileAction";
+import { TileActionList } from "./TileActionList";
 import { TradeChoices } from "./TradeChoices";
+import { unitTileActionsOf } from "./unitTileActionsOf";
+import { unitTilesAt } from "./unitTilesAt";
 
 type Props = {
   readonly view: PlayerView;
   readonly at: HexKey;
   readonly players: ReadonlyArray<string>;
   readonly onSend: (intent: GameIntent) => void;
+  readonly onChooseTile: (action: TileAction) => void;
 };
 
 const FIRST_PLENTY_CHOICE: PlentyChoice = "Food";
 
-export function UnitActions({ view, at, players, onSend }: Props): ReactElement {
+export function UnitActions({ view, at, players, onSend, onChooseTile }: Props): ReactElement {
   const [chosenGiveUp, setChosenGiveUp] = useState<Resource | null>(null);
   const [plentyChoice, setPlentyChoice] = useState<PlentyChoice>(FIRST_PLENTY_CHOICE);
   const tribe = view.tribes.find((candidate) => candidate.seat === view.seat);
   const held = tribe === undefined ? [] : heldResources(tribe);
   const giveUp = held.find((resource) => resource === chosenGiveUp) ?? null;
   const options = { makeRoom: giveUp, plentyChoice };
-  const needsPlentyField = [at, ...attackTargets(view, at)].some((place) =>
+  const needsPlentyField = [at, ...(unitTilesAt(view, at)?.attack ?? [])].some((place) =>
     needsPlentyChoice(view, place),
   );
   const unitIntents: ReadonlyArray<IntentButton> = [
@@ -60,11 +59,7 @@ export function UnitActions({ view, at, players, onSend }: Props): ReactElement 
         <PlentyChoiceField chosen={plentyChoice} onChoose={setPlentyChoice} />
       ) : null}
       <IntentButtonList label="Unit actions" buttons={unitIntents} onSend={onSend} />
-      <AttackChoices view={view} from={at} options={options} onSend={onSend} />
-      <SettlementChoices key={`settlement-${at}`} view={view} at={at} onSend={onSend} />
-      <DomesticationChoices view={view} at={at} onSend={onSend} />
-      <ExhaustionChoices view={view} at={at} onSend={onSend} />
-      <CreateChoices key={at} view={view} parent={at} onSend={onSend} />
+      <TileActionList buttons={unitTileActionsOf(view, at, options)} onChooseTile={onChooseTile} />
       <TradeChoices view={view} players={players} makeRoom={giveUp} onSend={onSend} />
     </>
   );

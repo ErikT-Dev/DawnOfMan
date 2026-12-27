@@ -2,6 +2,7 @@ import type { AtOnlyIntentType } from "../shared/AtOnlyIntentType";
 import type { CardIntentType } from "../shared/CardIntentType";
 import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
 import { isCardIntent } from "../shared/isCardIntent";
+import { isScoutingIntent } from "../shared/isScoutingIntent";
 import { isSettlementIntent } from "../shared/isSettlementIntent";
 import { isTraditionIntent } from "../shared/isTraditionIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
@@ -13,6 +14,7 @@ import { adoptTradition } from "./adoptTradition";
 import { answerEscape } from "./answerEscape";
 import { answerLoseUnit } from "./answerLoseUnit";
 import { answerMakeRoom } from "./answerMakeRoom";
+import { applyScoutingAction } from "./applyScoutingAction";
 import { attackUnit } from "./attackUnit";
 import { buildSettlement } from "./buildSettlement";
 import { chooseLater } from "./chooseLater";
@@ -28,6 +30,7 @@ import { exhaustHex } from "./exhaustHex";
 import { forageHex } from "./forageHex";
 import type { GameState } from "./GameState";
 import { huntOnHex } from "./huntOnHex";
+import { isHexInSight } from "./isHexInSight";
 import { isOutOfTime } from "./isOutOfTime";
 import { choiceDeadlineOf } from "./choiceDeadlineOf";
 import { leaveMatch } from "./leaveMatch";
@@ -35,10 +38,10 @@ import { masterTarget } from "./masterTarget";
 import { moveUnit } from "./moveUnit";
 import { payForTech } from "./payForTech";
 import type { GameAction } from "./GameAction";
+import { placesNamedIn } from "./placesNamedIn";
 import type { PlayerAction } from "./PlayerAction";
 import { receiveSpiritGuidance } from "./receiveSpiritGuidance";
 import { recoverHex } from "./recoverHex";
-import { scoutHexes } from "./scoutHexes";
 import { shareUnlockedPartsOfMeetingTribes } from "./shareUnlockedPartsOfMeetingTribes";
 import { spendExperience } from "./spendExperience";
 import { stealCard } from "./stealCard";
@@ -166,11 +169,12 @@ function applyAction(state: GameState, action: PlayerAction): Result<GameState, 
   if (isChoiceAnswer(action)) {
     return { ok: false, error: "invalid_choice" };
   }
+  if (isScoutingIntent(action)) {
+    return applyScoutingAction(state, action);
+  }
   switch (action.type) {
     case "move":
       return moveUnit(state, action);
-    case "scout":
-      return scoutHexes(state, action);
     case "create":
       return createHuman(state, action);
     case "forage":
@@ -195,8 +199,13 @@ function applyActionOrAnswer(state: GameState, action: PlayerAction): Result<Gam
   if (action.by !== (choice === null ? state.turn : choice.by)) {
     return { ok: false, error: "not_your_turn" };
   }
+  if (placesNamedIn(action).some((place) => !isHexInSight(state.hexes, place))) {
+    return { ok: false, error: "hex_face_down" };
+  }
   if (choice === null) {
-    return applyAction(state, action);
+    return state.scouting === null || isScoutingIntent(action)
+      ? applyAction(state, action)
+      : { ok: false, error: "choice_waiting" };
   }
   const answered = applyWhileChoiceWaits(state, choice, action);
   return answered.ok ? { ok: true, value: withNextQueuedChoice(answered.value) } : answered;

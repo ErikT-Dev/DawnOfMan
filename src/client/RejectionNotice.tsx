@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactElement } from "react";
 import controls from "./controls.module.css";
 import styles from "./GameScreen.module.css";
+import { StatText } from "./icons/StatText";
 import { rejectionText } from "./rejectionText";
 import type { ShownRejection } from "./ShownRejection";
 
@@ -20,7 +21,7 @@ export function RejectionNotice({ rejection, onDismiss }: Props): ReactElement |
   return (
     <div ref={notice} className={styles["rejection"]}>
       <p role="alert" className={styles["notice"]}>
-        {rejectionText(rejection)}
+        <StatText text={rejectionText(rejection)} tone="own-light" />
       </p>
       <button type="button" className={controls["button"]} onClick={onDismiss}>
         Dismiss

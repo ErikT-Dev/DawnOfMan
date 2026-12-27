@@ -6011,3 +6011,401 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   `harness/scenarios/scouting-steps.yaml`, `undiscovered.yaml`, `board-help.yaml`, `scouting.yaml`, `harness/invariants.yaml`,
   `harness/budgets.yaml`, `harness/required.yaml`, `docs/plan/phase-16-map-panels-and-tech-pictures.md`, `phase-15-readiness.md`,
   `decisions.md` (D15).
+
+## Q152. Settled at the start of phase 16
+
+- **From:** the starter of phase 16 (2026-12-26), checking the order of the items against the code.
+- **Questions and solutions:**
+  1. **Where the protocol rises.** Q151.2 puts 14 to 15 in item 1. The items that can go on before the owner's answer about the
+     rulebook page come first, and item 3 changes the view. The version rises once, with the first item that changes a message.
+     Easy to undo.
+  2. **What of the icons is on the rulebook page.** The phase file said that all new icons are. The page holds only the unit and
+     resource drawings, which keep their shapes, and their colours: of item 10 only the new colours of Health and Strength change it.
+     They move to item 1.1 and are published together with the new rules, so the page is published twice in this phase (1.1 and
+     18), not three times. The rest of item 10 does not wait. Easy to undo.
+  3. **The owner's prepared files and the check.** `art/tile-animals/animalDrawings.ts` belonged to no TypeScript project, which ESLint
+     refuses. `art` is added to `tsconfig.json`, so the file is checked in full. Option: ignore `art/` in ESLint, which checks less.
+     Item 6 moves the drawings into the game and takes `art` out again. Easy to undo.
+  4. **The number of budgets.** `readBudgetLimits.test.ts` counted 18 budgets; the four new ones (Q151.14) make 22. The test's number is
+     brought in line with `budgets.yaml`. Easy to undo.
+- **Where:** `docs/plan/phase-16-map-panels-and-tech-pictures.md` (Progress), `tsconfig.json`, `tools/harness/readBudgetLimits.test.ts`.
+
+## Q153. Settled while prices, board actions and tile bonuses went into the view (phase 16, item 3.1)
+
+- **From:** the builder of item 3.1 (2026-12-26).
+- **Questions and solutions:**
+  1. **What "can be paid for now" means.** `board_actions` looks only at Experience, marked boxes and Influence, by the same tests as the
+     actions themselves. It says nothing about whose turn it is, which the screen knows already, nor about full resources, since the
+     player can then give one up. Option: also empty outside the player's turn. Easy to undo.
+  2. **The order of the tiles in a bonus line.** The view lists them by their place on the map, like all its hexes, so that the order
+     says nothing. The scenarios list the same tiles in another order; the harness compares them without looking at the order.
+     Option: the order of the saved state. Easy to undo.
+  3. **An empty list of prices in a scenario.** `steal_prices: {}` would have passed whatever the view held, since the harness compares only
+     the fields a scenario names. The harness now fails when the view prices a card that the scenario does not name. Easy to undo.
+  4. **The steal button's name.** It shows "Steal: 4 Influence"; for a screen reader and the tests it is "Steal: 4 Influence, card 7", as the
+     button that takes a card already does, since two cards can cost the same. Easy to undo.
+- **Where:** `src/rules/ownViewOf.ts`, `src/client/StealButton.tsx`, `tools/harness/viewsForThen.ts`, `stealPricesForThen.ts`,
+  `tileBonusesForThen.ts`, `tools/simulator/findViewProblems.ts`.
+
+## Q154. Settled while the tiles that can be chosen went into the view (phase 16, item 3.2)
+
+- **From:** the builder of item 3.2 (2026-12-26).
+- **Questions and solutions:**
+  1. **What "can be chosen" means.** A tile is listed when the engine would accept the action at that moment: the rules, the cost and the
+     strength, tried on the engine's own functions, so there is no second set of rules (FE-02). An attack is listed also when it still needs
+     another choice ("take" or "destroy", Plenty's). Outside the player's turn, while a choice waits and when the match is over or closed, the
+     lists are empty. `board_actions` (Q153.1) stays filled outside the turn, since it answers only "can be paid for". Option: list tiles
+     whatever the cost and let the server refuse. Easy to undo.
+  2. **Escaping.** `waitingChoice.paths` stays as it is; the view adds each last tile once, with the first free path to it (Q151.8), so the
+     screen does not pick the path. Easy to undo.
+- **Where:** `src/rules/tileChoicesOf.ts`, `unitTileChoicesOf.ts`, `escapeTilesOf.ts`, `prepareAttack.ts`, `src/shared/TileChoices.ts`,
+  `tools/simulator/findViewProblems.ts`.
+
+## Q155. Settled while the sea, the fog and the shore were drawn (phase 16, item 4)
+
+- **From:** the builder of item 4 (2026-12-26).
+- **Questions and solutions:**
+  1. **The fog's fixed shape.** It is the test page's: every hex within 7 of the middle of the map, 169 in all. The setup never lays a hex
+     further out, and both now use one number (`FARTHEST_ISLAND_REACH`); a test over 1,000 seeds for 2, 3 and 4 players checks it. An
+     island reaches 7 in about 1 match of 1,000; the water next to such a hex then lies outside the fog, and shows only once
+     that hex is discovered. Option: one ring more, which makes everything smaller when zoomed out. Easy to undo.
+  2. **A still picture without a file.** The swirls are drawn once by the graphics card when a match opens and then stay as they are, so
+     there is no picture to load. Option: a picture file, which counts in `match-pictures`. Easy to undo.
+  3. **The sea picture.** `map-sea.webp` is made again from `drawn_sea.mjs` in the same size with stronger compression: 251 KB instead of
+     389 KB, with no difference seen side by side. Option: the first file. Easy to undo.
+  4. **The colour under the sea picture.** Until the picture has loaded, the screen is the sea's dark blue instead of beige. Easy to undo.
+- **Where:** `src/client/map/FOG_HEXES.ts`, `Fog.tsx`, `useFogSwirls.ts`, `discoveredSeaOf.ts`, `src/shared/FARTHEST_ISLAND_REACH.ts`,
+  `public/backgrounds/map-sea.webp`, `src/client/styles/designTokens.css`, `tools/harness/measureMatchPictures.ts`.
+
+## Q156. Settled while scouting in steps went into the engine (phase 16, item 1.2)
+
+- **From:** the builder of item 1.2 (2026-12-26).
+- **Questions and solutions:**
+  1. **The daily limit during a scouting (RM7.2).** A player whose 2,000th action starts a scouting could neither finish it (over the
+     limit) nor end the turn (Q151.4), and would have to wait for the time-out. `uncover` and `finish_scouting` are now accepted
+     at the limit and count, as making room is. RM7.2 says so, with a new scenario in `daily-limits.yaml`. Option: let the turn's time
+     run out. Easy to undo.
+  2. **Two reason codes that were only on paper.** `choice_waiting` and `nothing_to_choose` stand in HARNESS.md, but the game never
+     sent them: another action while a choice of TL2 waits, or an answer without a choice, is refused with `invalid_choice`. They are now
+     sent for scouting only; the older refusals stay as they are (WF-07). Option: use them for TL2 as well. Easy to undo.
+- **Where:** `harness/spec/rooms.md` (RM7.2), `harness/scenarios/daily-limits.yaml`, `harness/required.yaml`,
+  `src/server/handleActionMessage.ts`, `src/rules/applyScoutingAction.ts`, `src/shared/REASON_CODES.ts`.
+
+## Q157. Settled while everything that scouts took the new steps (phase 16, item 1.3)
+
+- **From:** the builder of item 1.3 (2026-12-26).
+- **Questions and solutions:**
+  1. **How a bot ends a scouting.** The old message named the move before the hexes were known. Now a bot stays when its own hex gives
+     Food; otherwise it moves onto a turned-up hex that gives Food, or else onto any it can enter. Option: choose at random. Easy to undo.
+  2. **How the browser tests scout.** A scouting can no longer be tried again after a refusal, since the first hex is paid for at once, and
+     both hexes can be ones the unit cannot enter. The tests now read the match from the replay export and pick a first hex the unit can
+     enter. Option: pick blindly, which fails in some matches (TE-07). Easy to undo.
+  3. **Longer matches at the end of a phase.** The simulator plays each of the 40 matches per player count for 200 steps. A scouting now takes
+     3 of them, so the matches get less far, and the phase-end check found no trade in the matches that start with every part unlocked (2
+     before). At the end of a phase each match now plays 400 steps, which gives 25 trades; the ordinary check keeps its 200. Option: let the bots
+     trade on purpose, which changes how all simulated matches go. Easy to undo.
+- **Where:** `src/bots/nextScoutingStep.ts`, `src/bots/scoutsForFood.ts`, `e2e/scoutAndMove.ts`,
+  `tools/simulator/SIMULATION_COUNTS.ts`, `tools/simulator/playSimulation.ts`.
+
+## Q158. Settled while the shoreline was hidden (phase 16, item 2)
+
+- **From:** the builder of item 2 (2026-12-26).
+- **Questions and solutions:**
+  1. **When the answer of RM8.8 comes.** Actions check several things in their own order, and some of those orders answered differently over
+     land and over sea. One check now stands before all of them, right after "not your turn", for every place an action names, the
+     player's own units included. An action that names a place out of sight gets `hex_face_down` also when a choice waits or a scouting is under way.
+     Option: a check in each action, which the next new action can forget. Easy to undo.
+  2. **Trade range over Waterbody.** "All Waterbody count as trade range" also counted undiscovered Waterbody, so a trade that was
+     accepted or refused told what lay there. M3.1 says a face-down hex counts as no type for any rule, so it no longer counts. Easy to undo.
+  3. **Domesticating a face-down hex.** With "Domestication range +1" the game accepted a face-down hex when its type fitted and refused it otherwise.
+     M3.1 says nothing can be done on it: always `hex_face_down`. Easy to undo.
+- **Where:** `src/rules/apply.ts`, `src/rules/placesNamedIn.ts`, `src/rules/isHexInSight.ts`, `src/rules/isInTradeRange.ts`, `src/rules/domesticate.ts`,
+  `src/rules/isHexConnectedTo.ts`, `src/rules/sharedViewOf.ts`, `tools/simulator/findOutOfSightAnswers.ts`, `tools/simulator/findShorelineLeaks.ts`.
+
+## Q159. Settled while the view and clicking were built (phase 16, item 5)
+
+- **From:** the builder of item 5 (2026-12-26).
+- **Questions and solutions:**
+  1. **How near the map opens.** Always 1.8 times the view of the whole fog: about the nearest at which two start tiles, 7 apart, fit on every
+     screen whichever way they lie. A page opened again later in a match is centred on the player's pieces and the discovered tiles next to
+     them, and zooms out when they lie further apart. Until the player moves the map, it stays centred when the chat opens. Option: zoom in
+     on one of the two tiles, nearer. Easy to undo.
+  2. **Zooming out.** It stops at the whole fog and centres it, so a player who lost the map finds it with −, now that the button for the
+     whole island is gone. It went a little further out before. Option: keep that. Easy to undo.
+  3. **A tile the selected unit cannot move to** opens its panel, as UI2.2 says for every tile that is not to be chosen; until now the move was
+     sent and refused. The list "Move to" still tries it and says why, until item 7.1. A click in the fog does nothing. Easy to undo.
+  4. **Tiles open at any time.** The panel also opens after the match and while the player has a choice to make, then without the unit's actions.
+     Only during a scouting do clicks on the map belong to the scouting. Option: closed then, as before. Easy to undo.
+  5. **Arrow keys and panels.** The arrow keys move the map also when a panel has the focus; Page Up, Page Down, Home and End
+     scroll it. UI2.2 excepts only typing, lists and open windows. Easy to undo.
+- **Where:** `src/client/map/openingCameraOf.ts`, `openingHexesOf.ts`, `zoomCamera.ts`, `usePanByArrowKeys.ts`, `src/client/chooseHex.ts`,
+  `src/client/GameBoard.tsx`, `src/client/SelectedHexPanel.tsx`.
+
+## Q160. Settled while the event tiles were built (phase 16, item 6)
+
+- **From:** the builder of item 6 (2026-12-26).
+- **Questions and solutions:**
+  1. **A storm with another event has no glow.** The note says such a tile "shows only the storm", and also that Easy going and Plenty tiles
+     glow. The storm wins: no glow, animals or baskets; the bottom border of the board shows both colours. Option: the glow of the
+     other event inside the storm. Easy to undo.
+  2. **Easy going and Plenty on one tile.** The test page never shows this and would draw the baskets over the animals. The game shows both,
+     smaller baskets between the animals, and both glows, one inside the other. Option: only one of the two. Easy to undo.
+  3. **An exhaustion counter on an event tile.** It stays visible on top of the storm, and the deer or the big basket on its side steps back
+     behind it. The test page has no counters. Option: the animals and baskets cover it. Easy to undo.
+  4. **The selected tile.** The storm and the glow stay inside the wide selection outline, as they do inside a settlement's outline. Easy to undo.
+  5. **The coloured bottom border lies just under the board,** so that the board's own frame, the green border of a food type tech and the
+     selection stay whole. On the test page it covers the lowest strip of the board. Easy to undo.
+- **Where:** `src/client/map/events/`, `src/client/map/eventBorderSvg.ts`, `src/client/map/ExhaustionCounterMarker.tsx`.
+
+## Q161. Settled while choosing on the map was built (phase 16, item 7.1)
+
+- **From:** the builder of item 7.1 (2026-12-26).
+- **Questions and solutions:**
+  1. **The label and the button.** A glowing tile says "Move here", the words of the test page; once it is clicked, the orange button "Move" stands in its
+     place. Option: "Move" on both. Easy to undo.
+  2. **Zoomed far out** a tile is too small for its label. It then has a gold mark of 24 by 24 pixels, and the button still has its text.
+     Option: labels that overlap. Easy to undo.
+  3. **Where the keyboard goes.** Selecting a unit with the keyboard puts the focus on its first glowing tile; Tab goes on to the next one, Enter
+     picks it, and Enter again takes the action. The map moves when the tile lies outside its room. Option: the player tabs there from the bottom
+     bar, past every panel. Easy to undo.
+  4. **Any discovered tile by keyboard (FE-06).** A tile without an own piece opened by mouse only. A button that shows only when Tab reaches it, "Step
+     through the discovered tiles", lets Tab go from tile to tile and Enter open the panel; Escape ends it. UI2.2 says so now. Option: every
+     tile is always a stop for Tab, up to 60 before the panels. Easy to undo.
+  5. **"Clicking anywhere else".** A click on another tile, the fog, the sea or any panel takes the button away; dragging the map, + and − do not, so
+     that the player can look around first. Easy to undo.
+  6. **A unit that can move nowhere** has no glowing tile and no sentence. The old list offered every neighbour and the game then said why not. The view
+     does not hold the reason (Q154.1). Option: a sentence such as "Your Human cannot move now". Easy to undo.
+- **Where:** `src/client/TileChoiceButtons.tsx`, `TileStepButtons.tsx`, `TileChoiceSentence.tsx`, `useTileChoosing.ts`, `moveChoiceOf.ts`, `chooseHex.ts`,
+  `src/client/map/TileGlow.tsx`, `MapTileButtons.tsx`, `harness/spec/screens.md` (UI2.2).
+
+## Q162. Settled while scouting on the map was built (phase 16, item 7.2)
+
+- **From:** the builder of item 7.2 (2026-12-26).
+- **Questions and solutions:**
+  1. **Why a tile is closed.** The test page worked it out in the browser, which FE-02 forbids, and did not know M4.3. The view now says it for each
+     opened tile (`land`, `storm`, `straight_crossing`), from the same function that refuses the move, and also how many tiles a scouting uncovers, for
+     the number of steps. The protocol version stays 15, which has not been deployed yet (Q152.1). Option: only "closed". Easy to undo.
+  2. **Cancelling.** The cost is paid with the first tile, so until then the scouting can be left with "Cancel" or Escape. A click on another tile does
+     nothing, as Q159.4 has it. A refused first tile leaves the first step open. Option: any click elsewhere cancels. Easy to undo.
+  3. **Tiles under the steps.** At 1280×720 the steps covered tiles to choose. The map now moves just enough when a scouting begins, or when the page is
+     opened during one. Zoomed in so far that they do not fit, the unit is centred. Option: the player drags the map. Easy to undo.
+  4. **The bottom bar while scouting** shows only the scouting unit, since nothing else can be done. "Scout" shows only when the player can act; it
+     showed in other players' turns too and was then refused. Option: the whole bar. Easy to undo.
+- **Where:** `src/client/scoutingChoiceOf.ts`, `useScouting.ts`, `ScoutingSteps.tsx`, `UnitControls.tsx`, `src/client/map/useScoutedTilesInView.ts`,
+  `src/rules/closedTileReasonOf.ts`, `scoutingViewOf.ts`, `harness/spec/screens.md` (UI2.2).
+
+## Q163. Settled while the other choices on the map were built (phase 16, item 8)
+
+- **From:** the builder of item 8 (2026-12-26).
+- **Questions and solutions:**
+  1. **Where an action starts.** The tile's panel has one list, "Choose a tile for", with a button for each action that needs another tile. A
+     button shows only while the view lists a tile for it, so an action that cannot be paid for is not there (Q154.1), as with moving (Q161.6).
+     Option: always there, and faded. Easy to undo.
+  2. **While choosing** the tile's panel is closed and the glowing tiles are those of the action, not of moving. "Cancel" beside the sentence or
+     Escape goes back to the unit; a click on another discovered tile opens that tile. Option: the panel stays open. Easy to undo.
+  3. **Creating** takes two choices on the map: the second parent, then the tile of the new Human. The first is skipped when only one unit can be the
+     second parent. A single helper of a build is still chosen on the map, since the button on its tile is what takes the action. Easy to undo.
+  4. **Attacking a settlement** has two buttons in the panel, to take it and to destroy it, and the button on the tile says "Take" or "Destroy".
+     Option: one button, and the question afterwards. Easy to undo.
+  5. **Exhausting and recovering** offer every tile connected to any of the player's units, as the rules allow; the old lists held only the tiles
+     around the selected unit. Easy to undo.
+  6. **Choices the spec did not name.** The unit to lose, and the unit or settlement an ability is used with, were lists of tiles too. They are now
+     chosen on the map, and UI2.2 names them: two Humans in Shrublands cannot be told apart in a list. Option: keep the lists. Easy to undo.
+  7. **A choice that waits** (the unit to lose, an escape) has no "Cancel", and its tiles stay glowing while the player looks at other tiles. A click on
+     a tile that glows picks it and does not open its panel. After the answer is sent they go dark; when it is refused they glow again. Easy to undo.
+- **Where:** `src/client/tileActionChoiceOf.ts`, `waitingTileChoiceOf.ts`, `unitTileActionsOf.ts`, `useTileAction.ts`, `TileChoiceCard.tsx`,
+  `src/client/map/useTilesInView.ts`, `harness/spec/screens.md` (UI2.2).
+
+## Q164. Settled while the names of tiles were built (phase 16, item 9)
+
+- **From:** the builder of item 9 (2026-12-26).
+- **Questions and solutions:**
+  1. **Which lists light up.** The bottom bar's "Your units" and "Your settlements", and the units and settlements in the stats panel, other
+     tribes' boards included. Reaching a name with the keyboard lights its tile up too. The light is the pale one of a selection, so it is not
+     taken for a gold tile to choose. Option: only the bottom bar. Easy to undo.
+  2. **During a scouting** a click on a name only brings its tile into view, since nothing else can be selected until the scouting is over
+     (U6.2). Option: the click does nothing. Easy to undo.
+  3. **The word "hex"** stays in the texts that had it ("That hex is too far", "Hex upgrades"): it is the rulebook's word, and holds no number or
+     coordinate. The map's own texts say "tile". Option: "tile" everywhere on the screens. Easy to undo.
+  4. **What the browser test reads.** Every screen that a browser test takes a picture of is also searched for tile numbers and coordinates, in
+     texts, tooltips, accessible names and fields. It cannot read what is drawn on the map itself; the text beside the map that describes each
+     board is read. One text is let through: the rules page's figure of an escape, whose "hex 1" and "hex 2" are places in the figure.
+     There is no replay screen; a replay is only a debug export from the server, with coordinates in it, that no player sees. Easy to undo.
+- **Where:** `src/client/tileName.ts`, `pieceText.ts`, `PieceButton.tsx`, `useListedTile.ts`, `e2e/tileNames.spec.ts`, `e2e/checkScreen.ts`,
+  `e2e/tileNumbersIn.ts`, `harness/spec/screens.md` (UI2.2).
+
+## Q165. Settled while the icons were drawn (phase 16, item 10.1)
+
+- **From:** the builder of item 10.1 (2026-12-26).
+- **Questions and solutions:**
+  1. **The new stat icons on paper.** The approved drawings give victory points, end points, age, upkeep, experience and craft one light colour each, for
+     the dark panels. On the light paper of a discovery card they could not be seen, so each has a darker shade of the same colour there, as every
+     resource has, at least 4.5:1 against the card. Option: the text's own dark colour. Easy to undo.
+  2. **"Mountain Belt"** is a land, not the extra type Mountain, so it gets no Mountain icon in a text. The example page gave it one. Option: as on the
+     example page. Easy to undo.
+- **Where:** `src/client/styles/designTokens.css` (`--colour-stat-*`), `src/client/icons/iconColourToken.ts`, `STAT_WORDS.ts`.
+
+## Q166. Settled while the stats panel, board actions and bottom bar were built (phase 16, item 11)
+
+- **From:** the builder of item 11 (2026-12-26).
+- **Questions and solutions:**
+  1. **Board actions outside your turn** (UI2.6 names only what can be paid for). They look the same and can be clicked; the server refuses with "It is
+     not your turn", as Q153.1 settled for the view. Option: fade them outside your turn. Easy to undo.
+  2. **A tile bonus with no tile on the map** shows "0 tiles", faded, and cannot be clicked. Option: leave the line out, which would hide what a
+     tech is good for. Easy to undo.
+  3. **A lit line and another tribe's board.** The tiles stay lit until the line is clicked again. Option: put them out. Easy to undo.
+  4. **Empty lines of the selected tile.** UI2.6 names "Exhaustion: None"; "Forage type None" and "Foraging gives Nothing" go the same way. Option:
+     keep them. Easy to undo.
+  5. **Lost settlements and domesticated** are lines of the last group, since UI2.6 gives them no place of their own. Option: lists. Easy to undo.
+  6. **The bottom bar at 1280x720.** Four units with a selection and Scout do not fit in one line there. Below 1600 pixels wide the bar is 104 pixels
+     high instead of 88, "Selected" stands above Scout, and the units may take two lines. Option: scroll inside the bar. Easy to undo.
+  7. **A colon after the cost** of a board action, as UI2.6 writes it, so that screen readers read exactly what is shown. Option: no colon, as on the
+     example page. Easy to undo.
+- **Where:** `src/client/TribeBoard.tsx` and the components it uses, `src/client/UnitControls.tsx`, `src/client/styles/designTokens.css`.
+
+## Q167. Settled while the place under the tribes was built (phase 16, item 12)
+
+- **From:** the builder of item 12 (2026-12-26).
+- **Questions and solutions:**
+  1. **What a tile gives, in Find** (UI2.10 says "what foraging gives"). It is what foraging gives the player now, the same numbers as on the tile's
+     board, so a tile that gives Food only because of a tech counts as Food. Option: only what is printed on the tile. Easy to undo.
+  2. **Selecting from a list.** A unit or settlement chosen in the bottom bar or the stats panel shows its tile's panel in place of the chat or Find, as
+     a click on the map does. A second click on a tile whose panel is hidden brings the panel back instead of ending the selection. Option: only a click
+     on the map does so. Easy to undo.
+  3. **While a tile is chosen for an action, or during a scouting,** the tile's panel is hidden and nothing takes its place; Find and Chat stay as
+     buttons. Option: show Find. Easy to undo.
+  4. **A search while a unit is selected** stays on the map, as UI2.10 hides it only while scouting. The tiles that can be chosen
+     are never darkened: they glow gold as without a search, as points 6 and 10 of the note say, and one that matches also has the search's bright
+     edge around its glow. This holds for every choice of a tile. Corrected with item 10.2; item 12 had darkened them. Option: hide the search then
+     too. Easy to undo.
+  5. **Heights on a small screen.** Below 1600 pixels wide Find's icons scroll between its title and its result line, and the open chat takes three
+     quarters of the column, so that messages still fit with 4 players; the tribes panel scrolls in what is left. Option: half for each. Easy to undo.
+- **Where:** `src/client/SharedPlace.tsx`, `usePlaceUnderTribes.ts`, `FindPanel.tsx`, `tilesWithAnyOf.ts`.
+
+## Q168. Settled while an icon was put before every stat (phase 16, item 10.2)
+
+- **From:** the builder of item 10.2 (2026-12-27).
+- **Questions and solutions:**
+  1. **Tech names with a stat in them** (15, such as "Storing Food" and "Idea of Deity"). They are names, so they get no icon; the tech's text does.
+     UI2.9 says so now. Option: an icon inside the name. Easy to undo.
+  2. **Which drop-downs become buttons.** All three on the game screen: what to give up, Plenty's choice, and the choice for a tech. The last also
+     when it offers techs instead of stats (Gathering), so that a choice always looks the same. "Nothing" is a button too. The number of players of a
+     new room stays a drop-down: it names no stat. Option: keep a drop-down for Gathering. Easy to undo.
+  3. **The match record** is the same table in its window over the game and on the match history pages, so its icons show on both. Option: only in the
+     game. Easy to undo.
+  4. **Usernames** with a stat in them ("Food") get no icon. Easy to undo.
+  5. **The check.** Every browser test that takes a picture of the game screen also fails when a stat is written without its icon. It leaves out what
+     only screen readers read. Option: a check by eye. Easy to undo.
+
+## Q169. Settled while the panels became slate (phase 16, item 13)
+
+- **From:** the builder of item 13 (2026-12-27).
+- **Questions and solutions:**
+  1. **Lists of buttons inside a panel** (units, settlements, tile bonuses, Find's icons) keep one flat colour of their own. On the example page the
+     rock shows through them, but the note says buttons stay plain. Option: let the rock show through. Easy to undo.
+  2. **Room for the edge.** The stone edge takes the place of the empty margin inside each panel, so text starts where it did. In the tribes panel the
+     title stands a little higher, so that at 1280x720 the same part of a tribe shows as before. Option: larger panels. Easy to undo.
+  3. **The check.** Every browser test that takes a picture of the game screen also fails when a text on slate has a contrast under 4.5 to 1 on the
+     slate's lightest or darkest patch, a patch being about the size of a letter. Switched-off buttons are left out. Option: a check by eye. Easy to undo.
+  4. **The pictures** `slate.webp` and `slate-edge.webp` moved from `art/rock-panels/` to `public/rock-panels/`, so there is one copy of each. Option:
+     a second copy in `art/`. Easy to undo.
+- **Where:** `src/client/Slate.module.css`, `src/client/styles/designTokens.css`, `e2e/expectReadableOnSlate.ts`.
+
+## Q170. Settled while the home screen was built (phase 16, item 14)
+
+- **From:** the builders of item 14 (2026-12-27).
+- **Questions and solutions:**
+  1. **Site screens over a match.** The account and match history screens are hide also when they are opened over a match, as the note names those
+     screens. So are the messages in place of the whole site: update, maintenance and larger screen. Option: slate over a match. Easy to undo.
+  2. **Pages of their own.** The privacy notice, the test room page and the maintenance page have the hide and the picture of the visit too, as UI3.1
+     says every screen before a match. The rules page keeps its own look. Option: only the screens the note names. Easy to undo.
+  3. **Room for the edge.** The waiting room's chat has a wider margin, so that the laced edge does not touch its text. Option: a thinner
+     edge. Easy to undo.
+  4. **"Reconnecting" in the waiting room.** The text stood on the bare picture. It has a hide panel of its own now, like the other notices, and notices
+     have a little more margin at the sides. Option: text with a shadow on the picture. Easy to undo.
+- **Where:** `src/client/Hide.module.css`, `src/client/HomeScenery.tsx`, `src/client/homePictureOfVisit.ts`, `e2e/expectReadableOnPanels.ts`,
+  `src/client/RoomConnectionNotice.tsx`.
+
+## Q171. Settled while the ground for the tech pictures was built (phase 16, item 15)
+
+- **From:** the builder of item 15 (2026-12-27).
+- **Questions and solutions:**
+  1. **The kinds of rock.** The note names three and suggests two more. All five are used: warm sandstone, dark rock, pale limestone, red clay and
+     yellow sandstone. Option: other rocks. Easy to undo until the pictures are drawn.
+  2. **The scenes.** The note leaves the scenes open. `art/tech-pictures/scenes.txt` gives every tech a main shape of its own, a layout and a rock; a test
+     refuses a main shape that is there twice, in whatever word order, but cannot see whether two look alike. For that `side_by_side.mjs` shows
+     all pictures at card size and the 24 pairs most alike. Option: the owner chooses the scenes. Easy to undo.
+  3. **The large picture.** It stands beside the tech on the side with most room, at most 640 pixels wide, over the window, and never takes a click. One
+     shows at a time. For the keyboard each small picture is a button named "Picture of <tech>". Option: in the middle of the screen, or opened by a click.
+     Easy to undo.
+  4. **Which techs have a painting.** The game reads it from `src/client/paintedTechs.json`, which the drawing tool writes and a test compares with the
+     files. It leaves with the placeholders in item 18. Option: ask the server and fall back when it has none, a lost request each time. Easy to undo.
+- **Where:** `art/tech-pictures/`, `tools/tech-pictures/`, `public/tech-pictures/`, `src/client/LargePictures.tsx`, `src/client/CardPicture.tsx`,
+  `tools/harness/measureTechPictures.ts`.
+
+## Q172. Settled while the first batch of tech pictures was drawn (phase 16, item 16)
+
+- **From:** the builder of item 16 (2026-12-27).
+- **Questions and solutions:**
+  1. **The rock of Prey Respect.** The list had it on pale limestone, as Grief, and both have a kneeling figure beside a lying body. It is on yellow
+     sandstone now; the 3 techs of card 12 still have 3 kinds of rock. Option: keep limestone with another scene. Easy to undo.
+- **Where:** `art/tech-pictures/scenes.txt`, `art/tech-pictures/cards/12.mjs`.
+
+## Q173. Settled while the placeholders were removed (phase 16, item 18)
+
+- **From:** the builder of item 18 (2026-12-27).
+- **Questions and solutions:**
+  1. **The size on the rules page.** The page shows a picture 96 pixels wide, so the small ones (200 pixels, 4 MB for all 456) are enough. Each is fetched
+     when it comes into view. The large ones would add 40 MB, and with them the page would pass the 512 files claude.ai allows. Easy to undo.
+  2. **The sentence above the cards** said the pictures are "printed on them", which was true of the old ones. It says "with a picture for each tech"
+     now. Easy to undo.
+  3. **The site's own rules page** takes the pictures from `/tech-pictures/`, where the game has them, instead of a second copy. Easy to undo.
+- **Where:** `tools/rulebook/`, `docs/rulebook/published.json`, `src/client/CardPicture.tsx`, `src/client/techPictureUrl.ts`,
+  `tools/tech-pictures/techPictures.test.ts`, `e2e/CARD_IN_ROW.ts`.
+
+## Q174. Settled while the review's findings were fixed (phase 16)
+
+- **From:** the fixer of findings F1, F2 and F5 to F8 (2026-12-27).
+- **Questions and solutions:**
+  1. **When a unit can scout.** The screen offered "Scout" next to any fog, also to a tapped unit, one without a move left or a tribe that could not pay. The
+     view now lists for each unit the tiles a scouting can begin with, tried on the engine's own `startScouting.ts` as Q154.1 does for the other
+     actions, and the button and the gold tiles follow that list. The protocol stays 15, which is not live yet. Option: the refusal after the
+     click. Easy to undo.
+  2. **The browser tests at 2560x1440** took 19.0 of 20 minutes. Playwright's `--shard` divides them over two jobs of 38 tests; no list of files has to be
+     kept, so a new test cannot be left out. Option: a longer limit, or a list of files per job. Easy to undo.
+  3. **`tools/tech-pictures/` in `protectedPaths`** (WF-20): the budget check reads `TECH_PICTURES_FOLDER.ts` there. Easy to undo.
+- **Where:** `src/shared/UnitTileChoices.ts`, `src/rules/unitTileChoicesOf.ts`, `src/client/UnitControls.tsx`, `src/client/scoutingChoiceOf.ts`,
+  `src/client/useScouting.ts`, `.github/workflows/check.yml`, `kit.json`.
+
+## Q175. Settled while the ground for redrawing the tech pictures was made (phase 16, finding F4)
+
+- **From:** the fixer of finding F4, its first step (2026-12-27).
+- **Questions and solutions:**
+  1. **What counts as cave paint.** The colours of the 24 pictures of the first batch were measured by hue and strength. Reds and yellows may be as strong as
+     the strongest there; green, blue and purple only as weak as the greys there. At most 0.1 % of a small picture may lie outside; the first batch has at most
+     0.04 %. Option: a list of allowed paints in the drawings, which misses what light and glow make of them. Easy to undo.
+  2. **Which pictures are redrawn.** 329: all that fail the colour check, and by eye those with dark outlines, writing or a cartoon look, among them all from card
+     81 on. For 20 only the colours change. 95 later pictures stay. Option: only the 257 that fail the check. Easy to undo.
+  3. **Alphabet without letters.** A kneeling carver cuts rows of strokes, dots and bows into a tall white stone. Option: marks pressed in clay, which Writing and
+     Clay Tablet already have. Easy to undo.
+  4. **`sharp` 0.35.5** (development only, released 2026-09-27) reads the WebP files for the check. Miniflare already installs this version, so nothing new is
+     downloaded; 0 KB in the client bundle. Without it a browser would have to read them, as the drawing tool does. Easy to undo.
+  5. **Symbols shows signs.** Its picture (card 28) is a wall of single cave signs, though the note wants no writing. They stay, since signs are what the tech is
+     about and they spell nothing. Option: another scene without signs. Easy to undo.
+  6. **Tone in place of the last edges.** In Body Language (7) the folded arms lost their dark edge and ran into the chest of the same colour, so one arm is paler than
+     the other and the chest behind them browner. The drops in Earthenware (40) were blue-grey, too small for the check to count, and are chalk. Option: arms that
+     run into the chest, and the old drops. Easy to undo.
+- **Where:** `tools/tech-pictures/`, `art/tech-pictures/palette.mjs`, `art/tech-pictures/patches.mjs`, `art/tech-pictures/scenes.txt`, `package.json`.
+
+## Q176. Settled while the browser screenshots were made smaller (phase 16, finding F3)
+
+- **From:** the fixer of finding F3 (2026-12-27).
+- **Questions and solutions:**
+  1. **The form of the screenshots.** As PNG a full retake is 637 MB, since the slate, the hide and the paintings compress badly, and git keeps every version for good.
+     The browser tests save them as lossy WebP at quality 70, which Playwright writes itself, so no dependency is needed. The whole folder is 57 MB, where the PNG
+     files of the earlier phases took 147 MB; small text reads as in the PNG beside it. Options: quality 80, about a quarter larger with no difference seen; only one
+     screen size. Easy to undo.
+  2. **What stays PNG.** The 44 model previews in `harness/screens/models/`, which Blender writes and phase 16 did not change, and the pictures that tests compare
+     with each other, which are never saved. Easy to undo.
+  3. **The harness report** takes both forms in its section "Models and the island" (`tools/harness/picturesSection.ts`, protected). Easy to undo.
+- **Where:** `e2e/screenshot.ts`, `e2e/firstPage.spec.ts`, `harness/screens/`, `tools/harness/picturesSection.ts` and its test.

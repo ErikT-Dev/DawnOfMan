@@ -34,6 +34,15 @@ describe("the logged action schema", () => {
     expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);
   });
 
+  it("reads the logged steps of a scouting", () => {
+    const steps = [
+      { type: "start_scouting", unit: "0,0", at: "1,0", by: 1, receivedAt: 0 },
+      { type: "uncover", at: "1,-1", by: 1, receivedAt: 0 },
+      { type: "finish_scouting", moveTo: "1,0", by: 1, receivedAt: 0 },
+    ];
+    expect(steps.map((step) => v.parse(GAME_ACTION_SCHEMA, step))).toEqual(steps);
+  });
+
   it("reads a logged escape", () => {
     const action = { type: "escape", path: ["2,0", "3,0"], by: 2, receivedAt: 0 };
     expect(v.parse(GAME_ACTION_SCHEMA, action)).toEqual(action);

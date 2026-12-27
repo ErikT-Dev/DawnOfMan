@@ -56,6 +56,7 @@ export function SavedGameList(props: Props): ReactElement | null {
       {asked === undefined ? null : (
         <div className={styles["questionLayer"]}>
           <LeaveMatchQuestion
+            surface="hide"
             isSending={isSending}
             onLeave={() => {
               setAskedCode(null);

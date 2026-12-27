@@ -14,6 +14,9 @@ import { LeaveEndedRoom } from "./LeaveEndedRoom";
 import { hasLeftMatch } from "./hasLeftMatch";
 import { LeftMatch } from "./LeftMatch";
 import { Rematch } from "./Rematch";
+import type { TileAction } from "./TileAction";
+import type { TileBonusChoice } from "./TileBonusChoice";
+import type { TileList } from "./TileList";
 import { TribeBoard } from "./TribeBoard";
 
 type Props = {
@@ -29,13 +32,16 @@ type Props = {
   readonly vote: ReactNode;
   readonly messages: ReactNode;
   readonly matchRecord: ReactNode;
+  readonly tileList: TileList;
+  readonly tileBonusChoice: TileBonusChoice;
   readonly onSend: (intent: GameIntent) => void;
+  readonly onChooseTile: (action: TileAction | null) => void;
   readonly onOpenWindow: (window: GameWindow) => void;
 };
 
 export function GameSidePanel(props: Props): ReactElement {
   const { store, view, state, room, players, playerIcons, shownSeat, isWindowOpen } = props;
-  const { steps, vote, matchRecord, onSend, onOpenWindow } = props;
+  const { steps, vote, matchRecord, onSend, onChooseTile, onOpenWindow } = props;
   const messages = isWindowOpen ? null : props.messages;
   return (
     <aside className={styles["panel"]} aria-label="Tribes and actions" tabIndex={0}>
@@ -63,7 +69,15 @@ export function GameSidePanel(props: Props): ReactElement {
           ) : null}
         </EndOfMatch>
       )}
-      <TribeBoard view={view} seat={shownSeat} players={players} onSend={onSend} />
+      <TribeBoard
+        view={view}
+        seat={shownSeat}
+        players={players}
+        tileList={props.tileList}
+        tileBonusChoice={props.tileBonusChoice}
+        onSend={onSend}
+        onChooseTile={onChooseTile}
+      />
       {view.winners === null ? messages : null}
     </aside>
   );

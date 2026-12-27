@@ -1,0 +1,457 @@
+card | tech | rock | layout | main shape | around it
+1 | Learning | pale limestone | pair | a big hand guiding a child's hand over a flake | stone chips, two pairs of knees, dots
+1 | Scanning Nature | yellow sandstone | high | a wide open eye with a herd in its pupil | far hills, birds, tufts of grass
+1 | Curiosity | dark rock | low | a crouching child poking a tortoise with a stick | paw prints, a beetle, grass
+2 | Throwing | warm sandstone | diagonal | a man leaning far back to hurl a rock | stones in the air, a fleeing hyena
+2 | Picking Up Items | pale limestone | low | a bent-over woman lifting a shell from the ground | pebbles, feathers, a small pile
+2 | Hand Using | red clay | close | one huge open hand with every finger joint painted | small hands along the edge
+3 | Greens Eating | yellow sandstone | centre | a face biting into a big ribbed leaf | leaf scraps, snails
+3 | Migration | dark rock | diagonal | a long line of walkers climbing over a ridge | bundles, a setting sun, bird flock
+3 | Walking Upright | warm sandstone | row | four figures rising step by step from all fours to standing | a spear, a hide skirt, a far herd
+4 | Animal Matter | red clay | centre | a rib cage standing open like a hut | horns, hooves, teeth, a hide
+4 | Carrion Eating | pale limestone | high | a vulture with spread wings over a carcass | people with stones waiting, flies
+4 | Egg Eating | dark rock | centre | a nest with three giant speckled eggs | a reaching hand, an angry ostrich far off
+5 | Rain Cover | dark rock | high | a huge leaf held overhead by a crouching pair | slanting rain, puddle rings
+5 | Making Nests | warm sandstone | tall | a sleeper curled in a nest of branches in a forked tree | a leopard below, moon
+5 | Berry Eating | red clay | scatter | a drooping branch heavy with berry clusters | stained fingers, a small bird
+6 | Tracking | yellow sandstone | diagonal | a trail of large hoof prints with a finger on one | a tiny bison at its end
+6 | Learning Animals | pale limestone | wide | a horse drawn half as skeleton and half as fur | small watchers, dots along the bones
+6 | Scouting | warm sandstone | tall | a lone figure on a rock spire shading the eyes | valleys, far smoke, herds
+7 | Different Sounds | warm sandstone | left | a head in profile with waves streaming from the open mouth | an owl and a frog answering
+7 | Body Language | dark rock | row | three figures with arms up, crossed and spread | hand signs between them
+7 | Mating Call | pale limestone | centre | a bellowing stag with head thrown back | breath clouds, a hind far off
+8 | Group | red clay | ring | eight people sitting close in a circle seen from above | footprints leading in
+8 | Sociality | yellow sandstone | pair | two seated figures, one combing the other's back with fingers | children playing, birds
+8 | Parental Care | dark rock | centre | a mother with a baby held against her shoulder | a doll, soft dots around them
+9 | Digging | red clay | low | two arms scooping earth out of a deep hole | thrown clods, an earthworm
+9 | Tubers Eating | pale limestone | high | three fat roots hanging below their leaves | soil line, a mole, a digging stick
+9 | Eating Earth | yellow sandstone | left | a kneeling figure lifting a palm of clay to the lips | a parrot at a clay bank
+10 | Storing Food | warm sandstone | row | shelves of bundles, gourds and hanging strips in a rock niche | a mouse, a watcher
+10 | Using Tools | dark rock | diagonal | a fist striking a bone open with a cobble | splinters, marrow, a waiting child
+10 | Nut Eating | yellow sandstone | centre | a cracked walnut showing its two halves | shells, a squirrel, small nuts
+11 | Eating Legumes | dark rock | diagonal | a long split pod with six round peas | vines and curling tendrils
+11 | Nomadic Life | yellow sandstone | wide | a family walking with poles and packs on their backs | dog far behind, old camp smoke
+11 | Wide Diet | red clay | ring | a wheel of fish, root, egg, fruit, snail and meat | a tiny person at the hub
+12 | Prey Respect | yellow sandstone | low | a hunter kneeling with a hand on a fallen elk's brow | a sprig in its mouth, spear laid down, a waiting herd
+12 | Persistence Hunt | warm sandstone | wide | a lean runner behind an exhausted antelope | low sun, sweat drops, long shadows
+12 | Hunting | dark rock | right | a mammoth ringed by raised spears | tiny hunters, a pit, birds
+13 | Wood Hut | yellow sandstone | centre | a hut of leaning logs with a dark doorway | chips, an axe, smoke
+13 | Building | red clay | tall | two builders raising a tall forked post with ropes | post holes, bundles of poles
+13 | Permanent Home | pale limestone | wide | a long low house with a worn path to its door | old and new handprints on the wall
+14 | The Unknown | dark rock | centre | a black cave mouth with two glints inside | a tiny figure with a torch at the edge
+14 | Nature Worship | yellow sandstone | tall | a giant old tree with people bowing at its roots | ribbons, bones, birds in the crown
+14 | Awe of Nature | warm sandstone | high | a waterfall plunging over a cliff above one small person | mist, an eagle, rock shelves
+15 | Social Image | red clay | left | a proud profile with four tall plumes in the bound hair | onlookers pointing, shells
+15 | Sharing Food | pale limestone | centre | many hands reaching to one torn haunch of meat | crumbs, a dog's nose
+15 | Fruit Eating | dark rock | scatter | a split fig full of seeds beside two whole ones | wasps, fig leaves on a branch, small people reaching up
+16 | Gathering | yellow sandstone | left | a woman with a sling bag stooping among tall stalks | baskets, children, bees
+16 | Container | dark rock | centre | a curved ostrich shell cup brimming with seeds | scratched lines, spilled grains
+16 | Plant Matter | pale limestone | row | a leaf, a root, a reed, a bark strip and a flower laid side by side | a line of dots, a far herd
+17 | Planning | warm sandstone | close | a hunt laid out with pebbles and sticks on the ground | pointing arms at the edges
+17 | Reasoning | pale limestone | right | a seated thinker with chin on fist before a snare | dotted line from eye to loop
+17 | Counting | dark rock | diagonal | a long bone cut with rows of notches | a hand with a flake, pebbles in heaps
+18 | Oral Lore | red clay | right | an old teller with raised hands above listening children | a dotted stream of small animals
+18 | Myths | warm sandstone | ring | a serpent biting its tail around sun and people | stars, waves
+18 | Mysticism | pale limestone | tall | a floating figure with crossed legs and a halo of dots | spirals, candles of fat
+19 | Elder Consult | yellow sandstone | pair | a white-haired elder on a stool facing a kneeling youth | a staff, a shared bowl
+19 | Egalitarianism | warm sandstone | row | a chain of equal figures holding hands | one line above and below them
+19 | Morality | dark rock | centre | a hand held flat between a raised club and a crouching figure | shades of light and dark
+20 | Spear | pale limestone | diagonal | a long spear with a leaf point crossing the whole wall | binding cord, small hunters
+20 | Sharpening | dark rock | close | two hands drawing a point over a grooved stone | dust, finished points in a row
+20 | Making Tools | yellow sandstone | low | a cross-legged maker among a fan of finished tools | chips flying, an apprentice
+21 | Harpoon | warm sandstone | high | a barbed bone head with a coiled line | a seal's shadow, bubbles
+21 | Spearfishing | pale limestone | tall | a wader with one leg raised aiming straight down | fish between the reeds, ripples
+21 | Seafood Eating | red clay | scatter | a crab with open claws on a heap of shells | a fire, mussels, a gull
+22 | Herbal Remedy | yellow sandstone | pair | a healer laying leaves on a sick man's chest | bundles of herbs, a steaming bowl
+22 | Learning Plants | dark rock | close | a poppy, a thistle and a fern with their roots shown | an open hand reaching for them, pebbles in the soil
+22 | Mushroom Eating | warm sandstone | centre | one great mushroom with gills under its cap | small ones in a ring, a deer mouse
+23 | Blowpipe | red clay | wide | a hunter's cheeks puffed behind a very long tube | a dart, a monkey in a branch
+23 | Poison Tips | dark rock | high | a frog over a fan of darkened points | drops, a skull sign
+23 | Herbal Mixture | pale limestone | low | a stone mortar with a pestle and falling petals | small pots, seeds, hands
+24 | Handaxe | warm sandstone | centre | a teardrop hand axe with every flake scar shown | its small brothers around it, a far herd
+24 | Knapping | yellow sandstone | left | a hunched knapper striking a core on his knee | flakes spraying in an arc
+24 | Hammerstone | dark rock | right | a round pitted cobble in a gripping fist | star of cracks, broken pieces
+25 | Fire Control | warm sandstone | pair | a man lifting a torch beside a campfire in stones | bison, sparks, two villagers, handprint
+25 | Fire Cult | dark rock | ring | dancers with joined arms around a pillar of flame | horned masks, bones, sparks
+25 | Fire | pale limestone | diagonal | a burning tree split by a lightning strike | fleeing deer, smoke, embers
+26 | Spirit World | dark rock | right | a white spirit stag above a rust shaman with raised arms | moon, stars, handprints
+26 | Afterlife | red clay | high | a bird with a human head flying up out of a grave | a path of dots, ancestors waiting
+26 | Grief | pale limestone | right | a cloaked mourner bent over a body in a stone ring | flowers, gifts, a row of mourners
+27 | Solar Calendar | yellow sandstone | high | a great sun with rays falling through a notched ridge | a post and its shadow, watchers
+27 | Lunar Calendar | dark rock | row | seven moons from thin sickle to full | notches under each, an owl
+27 | Astrology | pale limestone | scatter | a striding bull with stars at its joints in a black sky | a pointing stargazer, small stars
+28 | Mythology | red clay | left | a giant with a bison head holding up the sky | tiny people between his feet
+28 | Symbols | yellow sandstone | close | a wall of zigzags, ladders, crosses and nested ovals | one painter's hand
+28 | Art | warm sandstone | right | a painter on a scaffold brushing a horse | colour bowls, lamp, blown dots
+29 | Medicine Man | pale limestone | left | a man in a long bird mask shaking a rattle | a patient, smoke, claws
+29 | Shamanism | warm sandstone | centre | a dancer with antlers, owl eyes and a horse tail | drums, small spirits
+29 | Psychedelics | dark rock | close | a face with spiral eyes, half of it crumbling into dots | cactus buttons, a spiral, grains flying off
+30 | Passage Rites | red clay | tall | a youth stepping through a gate of tusks | elders on both sides, cut hair
+30 | Culture Identity | pale limestone | ring | five differently painted faces around one shared sign | beads, feather marks
+30 | Rituals | yellow sandstone | low | a row of kneeling people pouring from horns | a smoking bowl, bones laid crosswise
+31 | Stone Circle | dark rock | ring | standing stones in a circle seen from above | long shadows, a procession
+31 | Tomb | warm sandstone | centre | a mound cut open to show a chamber with a skeleton | grave goods, a slab door
+31 | Burial Rites | yellow sandstone | wide | four bearers carrying a wrapped body on poles | wailing women, ochre dust
+32 | Warriors | warm sandstone | row | three painted fighters with legs braced | scars, small foes, spears far off
+32 | Club | pale limestone | diagonal | a thick knotted club with a fist round its grip | bark curls, a dented skull
+32 | Weapons | dark rock | close | spear, dagger, axe and throwing stick crossed as a star | binding cords, chips
+33 | Drying Food | yellow sandstone | high | strips of meat hanging on a long rack | thin smoke, a scarecrow, flies
+33 | Preservative | red clay | centre | a joint of meat half buried in a heap of pale salt | a hand strewing salt, a far herd
+33 | Storage Pit | pale limestone | low | a deep pit in cross section packed with grain and roots | a lid of slabs, a climbing man
+34 | War Paintings | red clay | close | a fierce face with three broad stripes and bared teeth | a hand smearing colour
+34 | Cave Paintings | pale limestone | wide | a herd of bulls overlapping along a wall | lamps, a tiny painter
+34 | Paint | yellow sandstone | scatter | four shell bowls of red, black, white and yellow paint | brushes, crushed lumps, smears
+35 | Stonehead | yellow sandstone | tall | a mace with a pierced round stone head | drill, sand, a spare head
+35 | Hafting | dark rock | close | a blade being lashed to a split handle | sinew, a lump of glue, teeth pulling cord
+35 | Fiber | red clay | diagonal | a twisting rope unravelling into thin strands | a kneeling maker rolling a cord, a far herd
+36 | Honey | pale limestone | high | a honey hunter on a vine beside a hanging comb | swarming bees, a smoke bundle
+36 | Wound Closure | warm sandstone | wide | a forearm with a long cut held by ant jaws | thorns, a steaming bowl, more ants
+36 | Insect Eating | dark rock | centre | a giant beetle grub on a stick | ants, a termite mound
+37 | Adornment | red clay | tall | a woman with a towering headdress of feathers and cones | earrings, painted dots
+37 | Shiny Things | dark rock | scatter | a heap of glittering crystals and one mother of pearl shell | a magpie, rays
+37 | Water Sense | yellow sandstone | low | a figure lying with one ear on a dry riverbed | hidden water under the line, elephants
+38 | Music | warm sandstone | row | three players with rattle, scraper and horn | notes as dots, swaying listeners
+38 | Flute | dark rock | diagonal | a player with a long bird bone flute full of finger holes | breath lines, small vultures
+38 | Singing | pale limestone | centre | three open-mouthed heads leaning together | waves above, a stag far off
+39 | Body Modification | dark rock | centre | a back covered with raised scar patterns | bone needle, bowl of ash
+39 | Talisman | warm sandstone | high | a claw pendant swinging on a cord | a guarding eye, dots of light
+39 | Jewelry | pale limestone | ring | a necklace of shells, teeth and beads laid in a loop | a hide beneath, a drill, loose beads
+40 | Earthenware | yellow sandstone | row | three plain round bowls stacked to dry | thumb marks, a wet hand
+40 | Bone Clay Cast | pale limestone | diagonal | a broken shin wrapped in clay and splints | a helper's hands, a crutch
+40 | Clay | red clay | low | bare feet treading a slab of wet clay | a riverbank, lumps, water jar
+41 | Weaving | yellow sandstone | tall | an upright loom with a half-made cloth and hanging weights | a shuttle, a weaver's hands
+41 | Comb | dark rock | centre | a bone comb with long teeth and a carved animal on top | hair strands, a braid
+41 | Spinning Fiber | warm sandstone | right | a spinner with a whirling drop spindle | a cloud of fleece, thread line
+42 | Fire Hardening | red clay | diagonal | a wooden point turning in glowing embers | steam, a row of blackened tips
+42 | Roasting | pale limestone | centre | a whole boar on a spit over coals | dripping fat, a turning boy
+42 | Cooking Food | dark rock | low | a bubbling skin pot hung from three poles | hot stones, a ladle, vegetables
+43 | Sewing | warm sandstone | close | a needle pulling thread through two hide edges | neat stitches, a finger and thumb, a far herd
+43 | Awl | pale limestone | tall | a pointed awl boring a hole from above | holes in a row, a curl of hide
+43 | Bone Tools | dark rock | row | needle, hook, spoon and scraper cut from bone | a split thigh bone, shavings
+44 | Glazing | dark rock | right | a jug with pale glaze running down its shoulder | a dipping tub, rays of light
+44 | Pot Decorations | yellow sandstone | close | the belly of a jar with bands of birds and waves | a fine brush, cord marks
+44 | Pottery | red clay | centre | a potter coiling clay ropes into a tall urn | finished pots, slip bowl
+45 | Fish Settlement | pale limestone | wide | houses on stilts over a lake | nets drying, fish below, canoes
+45 | Bait | warm sandstone | diagonal | a worm curled on a thorn with a big mouth coming | bubbles, a line up
+45 | Fishing Hook | dark rock | tall | a single curved bone hook with a barb | a line, small fish circling
+46 | Spearthrower | yellow sandstone | left | a thrower with a long lever arm behind the shoulder | a flexing dart, a leaping ibex
+46 | Adze | red clay | diagonal | an adze with a crosswise blade hollowing a trunk | curled shavings, two gripping hands
+46 | Woodworking | pale limestone | low | a carver astride a log with a wedge and mallet | planks, pegs, a carved bowl
+47 | Tomahawk | dark rock | scatter | a throwing hatchet tumbling through the air in three turns | a target post, feathers
+47 | Axe | yellow sandstone | right | a woodcutter swinging at a notched trunk | chips, a falling crown, stumps
+47 | Warclub | warm sandstone | centre | a curved club with a spiked ball head | a cracked shield behind it, a tally of feathers
+48 | Flint Mine | pale limestone | tall | a narrow shaft with a ladder and a digger at the bottom | flint nodules, baskets on ropes
+48 | Mining | red clay | right | a miner on his side hacking at a low rock face | lamp, rubble, props
+48 | Flakes | yellow sandstone | scatter | long dark flakes flying off a stone core under a hammerstone | the striking hand, a far herd
+49 | Clothing | warm sandstone | centre | a sleeved tunic spread out with fringe and belt | beads, zigzag bands, handprints
+49 | Wearing Furs | pale limestone | left | a figure bundled in a wolf pelt with its head as hood | snow dots, breath
+49 | Skinning | red clay | wide | a deer hide being peeled from the legs down | a hand with a flint knife, hanging hooves
+50 | Sling | warm sandstone | ring | a slinger whirling a strap in a wide circle | a flying pebble, round stones
+50 | Stone Knife | dark rock | centre | a leaf-shaped dagger with a wrapped grip | a sheath with cords, a far herd
+50 | Stone Blade | red clay | row | five long parallel blades struck from one core | the core, a pressure tool
+51 | Food Chopping | yellow sandstone | low | a tall stone chopper in a fist cutting a big red root | a row of slices on the board, a far herd
+51 | Chopping Tool | pale limestone | right | a cobble with a jagged edge biting into a branch | splinters, bark
+51 | Volcanic Rock | dark rock | tall | an erupting volcano throwing out stones | burning stones with tails, running people
+52 | Colour in Rites | warm sandstone | left | a priestess pouring red powder over a newborn's feet | spirals, clouds of dust
+52 | Ochre | yellow sandstone | centre | a cross-hatched lump of ochre | a grinding slab, red fingertips
+52 | Hematite Mine | red clay | high | a cave roof with a dark red seam and reaching miners | ladders, stained bodies
+53 | Melee Assault | red clay | pair | two fighters grappling chest to chest | dust, a dropped spear
+53 | Ambush | dark rock | low | faces peering out of tall grass | a path with an unaware walker
+53 | Catching Animals | yellow sandstone | diagonal | a loop of rope closing round a leaping goat | a running catcher, pegs
+54 | Organizing | pale limestone | ring | a leader in the middle of four paths with people walking away on them | spears, bundles, a ring of pebbles
+54 | Group Hunting | warm sandstone | wide | a half circle of hunters driving a boar into a corner | beaters, dogs' shadows
+54 | Big Game Hunting | dark rock | left | a woolly rhinoceros charging with spears in its side | a thrown hunter, snow
+55 | Ivory | dark rock | pair | two huge curved tusks crossing | a carved figurine between them, horses, beads
+55 | Over Cliff Run | yellow sandstone | right | horses tumbling over a cliff edge | torches behind, bones below
+55 | Tactics | pale limestone | diagonal | two red curves of spearmen closing like jaws | a trapped band with raised arms
+56 | Shaman Drum | red clay | centre | a flat round drum painted with a sun and a reindeer | a beater, shaking lines
+56 | Percussions | warm sandstone | row | a hollow log, two sticks and a pair of clappers | striking hands
+56 | Rhythm | pale limestone | scatter | a trail of stamping feet in a steady pattern | dots loud and soft
+57 | Tannery | red clay | wide | hides soaking in round vats side by side | workers with poles, a dripping skin
+57 | Oak Bark Tanning | yellow sandstone | tall | an oak trunk being stripped of its bark | acorns, a dark tub, rolls of bark
+57 | Drying Leather | dark rock | centre | a hide stretched by cords in a square frame | wind lines, lashings, far bison
+58 | Chiefdom | warm sandstone | high | one large seated ruler above four small villages | paths joining them, gifts
+58 | Chief | dark rock | centre | a chief's face under a bison horn headdress | cloak clasp, two guards
+58 | Leadership | yellow sandstone | left | a figure on a rock pointing the way for a crowd | raised arms, a far mountain
+59 | Trance | pale limestone | tall | a dancer bent backwards with blood from the nose | swimming fish, dots of light
+59 | Dance Rituals | red clay | row | masked dancers with bird beaks in step | bells of nuts, a fire's glow
+59 | Dance | warm sandstone | pair | a leaping man and a whirling woman | flying hair, clapping hands
+60 | Tribal Identity | red clay | centre | a painted hide banner with a bear sign | people touching it, poles
+60 | Hierarchy | pale limestone | tall | a pyramid of people standing on each other's shoulders | one feather at the top
+60 | Tribe | yellow sandstone | wide | a camp with many hearths and one long crowd | children, dogs, elders
+61 | Footwear | yellow sandstone | pair | a pair of stitched moccasins | snow tracks, laces, dry grass
+61 | Buckskin Clothing | warm sandstone | left | a woman in a long fringed dress | quill work, a deer looking back
+61 | Raw Hide Plaster | dark rock | diagonal | a man's bent arm in a stiff rawhide sleeve | knots, a sling of cord
+62 | Smoking Leather | pale limestone | centre | a cone of hides over a smouldering pit | thick smoke curls, pine cones
+62 | Greasing Leather | red clay | low | two flat hands rubbing fat into a spread skin | a bowl of fat, shine marks
+62 | Scraping Skins | yellow sandstone | diagonal | a kneeling woman pushing a scraper down a pegged hide | hair clumps
+63 | Trading | dark rock | pair | two outstretched arms swapping a fish for an axe | bundles, watching faces
+63 | Silent Barter | warm sandstone | wide | goods left alone on a beach between two hidden groups | footprints, a boat
+63 | Value System | pale limestone | row | one bead beside two pelts beside many shells | balance of stones, hands
+64 | Water Rituals | red clay | low | people waist-deep holding bowls to the sun | ripples, floating flowers
+64 | Oar | yellow sandstone | diagonal | a broad paddle with a painted blade | drips, swirls, a heron
+64 | Logboat | dark rock | wide | a dugout canoe with two paddlers seen from the side | fish, chalk dashes of water
+65 | Fishing Net | warm sandstone | high | a net dropping open over a shoal | stone weights, two small fish
+65 | Net | pale limestone | close | a hare struggling in mesh that fills the wall | knots, stakes
+65 | Trapping | red clay | centre | a deadfall slab propped on a stick over a marten | bait on a stick, tracks
+66 | Hiding Scent | yellow sandstone | left | a hunter smearing mud over his face and chest | a sniffing deer, wind lines
+66 | Washing | dark rock | tall | a kneeling woman bowing her long hair under poured water | drops, a red bowl
+66 | Swimming | warm sandstone | wide | a swimmer stretched flat with one arm forward | waves, fish below, a far herd
+67 | Portable Water | pale limestone | diagonal | a walker drinking from a gut bag | a dry plain, vultures
+67 | Gourd Container | red clay | centre | a bottle gourd with a narrow waist and carved bands | vine, stopper
+67 | Rain Collecting | dark rock | low | big shells and skins set out under a storm cloud | streaks of rain, a dancing child
+68 | Raft | yellow sandstone | wide | a raft of tied trunks with a poling man | goats aboard, wavelets
+68 | Log Bridge | warm sandstone | high | a fallen trunk over a gorge with a crossing figure | white water, vines
+68 | Water Crossing | red clay | diagonal | a chain of people wading with loads on their heads | a crocodile, an ochre river
+69 | Cave Settling | dark rock | wide | a family round a hearth inside a cave seen in section | stalactites, a bear leaving
+69 | Rock Shelters | pale limestone | high | an overhanging cliff with lean-to screens beneath | a dark doorway, two people
+69 | Life on Ground | yellow sandstone | low | people sleeping in a row under the open sky | an empty tree, stars, a guard
+70 | Child Toys | red clay | scatter | a small wheeled bear, a spinning disc and a doll | a pull string, stripes
+70 | Totem | warm sandstone | tall | a carved pole of raven, bear and fish | people looking up, ropes
+70 | Statuette | pale limestone | centre | a round-bodied stone woman without a face | grooves, a carver's hand
+71 | Hunting Rituals | dark rock | left | hunters dancing before a painted bison pierced with darts | torches, blood marks
+71 | Animism | yellow sandstone | scatter | a rock, a tree and a river each with a face | small offerings, waves
+71 | Spirit Guide | red clay | right | a ghostly wolf walking ahead of a wanderer | paw prints of light, mist
+72 | Scaffolding | yellow sandstone | tall | a lattice of poles against a high wall with climbers | buckets, knots
+72 | Support Column | pale limestone | centre | a thick pillar bearing a stone roof on its head | a child looking up, a carved fox, cracks
+72 | Copper Mine | warm sandstone | low | a sloping tunnel with veined walls and basket carriers | fire against the rock, a pick
+73 | Amusement | yellow sandstone | left | a man balancing a pot on his nose | laughing children, a dancing dog
+73 | Sense of Humor | red clay | pair | a hunter fleeing from a tiny bird | two laughing people, a dropped spear
+73 | Joy | dark rock | high | a child tossed up in the air by two arms | an ochre sun, rays, spread fingers
+74 | Fish Trap | pale limestone | diagonal | a long funnel of woven sticks with fish swimming in | a weir, reeds
+74 | Woven Basket | yellow sandstone | centre | a wide basket with a zigzag weave and two handles | loose reeds, a hand
+74 | Tree Bark Basket | dark rock | right | a folded bark pail stitched at the corner | a birch trunk, berries, cord
+75 | Blessing Rituals | warm sandstone | high | two open hands raining dots on bowed heads | yellow and white grain
+75 | Animal Sacrifice | dark rock | centre | a garlanded ram on a stone slab | a raised knife, a bowl, a hooded priest
+75 | Idea of Deity | pale limestone | tall | a vast shining figure rising above clouds | tiny kneeling people, rays
+76 | Stone Pickaxe | red clay | diagonal | a heavy stone pick stuck in a cliff | cracks, falling blocks
+76 | Antler Pickaxe | pale limestone | centre | a single antler with one long worn tine | chalk rubble, a shed-antler deer
+76 | Crushing Tool | warm sandstone | low | a rounded rock rolling over ore in a trough | dust, two strong arms
+77 | Hunting Dog | yellow sandstone | wide | a hound in full stretch at the heels of a hare | a whistling hunter
+77 | Dog | warm sandstone | centre | a sitting dog with pricked ears and curled tail | a bone, a dark hand on its neck, far deer
+77 | Taming | dark rock | pair | a hand offering meat to a crouching wolf | eyes in the dark, a fire
+78 | Silver Mine | dark rock | high | white veins branching through a black vault | a hammering miner, buckets
+78 | Gold Mine | red clay | low | a man panning in a stream beneath a yellow seam | grains in the pan, a full bucket
+78 | Luxury Resources | yellow sandstone | scatter | a leopard skin, an ostrich plume and amber lumps | a dark cloth, an insect in the amber
+79 | Gold Ornaments | pale limestone | centre | a broad yellow collar with sun discs | disc earrings
+79 | Metal Working | dark rock | right | a smith beating a glowing sheet on a stone | tongs, sparks, a bellows boy
+79 | Gold Nuggets | warm sandstone | scatter | three knobbly nuggets in an open palm | river pebbles, glints
+80 | Copper Jewelry | red clay | ring | a spiral arm ring wound seven times | two long pins, a pale cloth
+80 | Copper Weapons | yellow sandstone | pair | a flat dagger and a broad spearhead side by side | a stone mould
+80 | Copper Tools | dark rock | row | a chisel, a saw and a flat axe standing upright | wood dust, a workbench
+81 | Domestic Grain | warm sandstone | tall | one tall ear of grain with long bristles | a field in rows, sparrows
+81 | Planting | pale limestone | low | a hand dropping seeds into a furrow | sprouts, a bird scarer
+81 | Forest Gardening | red clay | scatter | fruit trees with roots and vines layered beneath | a pruning woman, bees, a berry bush
+82 | Mobile Home | dark rock | diagonal | a hut carried along on the shoulders of its family | tracks on a slope, far deer
+82 | Hide Tent | yellow sandstone | centre | a pointed tent with crossing poles and an open flap | painted animals on the skins
+82 | Hide Boat | pale limestone | wide | a round skin boat with ribs showing | one paddler, seals, a lashed frame
+83 | Home Decoration | warm sandstone | high | garlands, horns and painted discs along a doorway | a woman on a stool
+83 | Hearth | red clay | centre | a square clay hearth glowing inside a room | a cat, a cooking pot
+83 | Water Carrying | dark rock | left | a woman with a jar on her head and one at the hip | a path from the river
+84 | Home Culture | pale limestone | wide | a cut-open house with people cooking, weaving and sleeping | shelves, shrine
+84 | Straw Material | yellow sandstone | centre | a tied sheaf of straw standing like a skirt | a mat, a straw hat
+84 | Mud Hut | red clay | right | a round hut with a domed roof being smoothed by hands | mud buckets, a goat
+85 | Shield | warm sandstone | tall | a long oval shield with a painted eye | stuck arrows, a peeking warrior
+85 | Mask | dark rock | centre | a carved mask with hollow eyes and grass beard | holding strings, a dancer
+85 | War Chanting | red clay | row | a rank of shouting mouths with raised spears | stamping feet, dust
+86 | Shared Ceremony | yellow sandstone | ring | two tribes in half circles sharing one long table stone | different paints, one cup
+86 | Diplomacy | pale limestone | pair | two chiefs touching foreheads | a broken spear, exchanged belts
+86 | Territory Claim | warm sandstone | high | a row of skull-topped posts along a ridge | a boundary river, a warning hand
+87 | Masonry | yellow sandstone | diagonal | a mason fitting an odd block into a stone wall | plumb line, chisels
+87 | Mortar | dark rock | low | a trowel spreading paste over a course | a mixing trough, lime dust
+87 | Bricks | red clay | close | rows of drying bricks running to the horizon | a mould, straw, a cat's paw print
+88 | Collective Raising | warm sandstone | ring | several women sitting with toddlers passing between them | a ring of dots, handprints
+88 | Different Skills | pale limestone | scatter | four people each at a craft, back to back | pot, bow, loom, herbs
+88 | Gender Division | dark rock | pair | a woman and a man hand in hand with different loads | half dark, half light
+89 | Sulfur Pesticide | yellow sandstone | left | a masked man blowing powder over vines | dying beetles, a smoking pan
+89 | Cat | dark rock | right | a cat arching its back on a grain jar | a mouse tail, glowing eyes
+89 | Pest Control | pale limestone | diagonal | locusts swept away by a big broom of twigs | stripped stalks, a far deer
+90 | Farming | red clay | wide | a patchwork of fields with workers bending in line | hoes, a rising sun, a far herd
+90 | Domestic Wheat | dark rock | close | a sea of full wheat ears bowing one way | a hidden quail, a sickle moon
+90 | Plant Breeding | warm sandstone | row | three ears growing from thin to fat | dotted trails between them, seed pouches
+91 | Linen Cloth | dark rock | diagonal | a long pale cloth with a red border billowing on a line | pegs, folded stacks, far deer
+91 | Linen Making | yellow sandstone | right | a woman beating flax bundles over a block | soaking stems, combed fibres
+91 | Domestic Flax | warm sandstone | tall | slender flax stems with small five-petal flowers | a seed pod, a bee
+92 | Woolen Clothing | red clay | centre | a thick patterned cloak with a round collar | a bone pin, a child peeping out from inside
+92 | Wool | pale limestone | scatter | shears lying in a cloud of cut fleece on a striped rug | a carding comb, a bald ewe
+92 | Sheep | dark rock | row | three curly sheep nose to tail | a lamb, a shepherd's crook
+93 | Poultry | warm sandstone | left | a rooster with a great arched tail | hens, chicks, eggs in straw
+93 | Pig | red clay | wide | a sow lying down with a row of piglets | mud, a trough
+93 | Animal Breeding | yellow sandstone | pair | a small wild ox facing a stout tame one | a calf between them, a rope
+94 | Horse | pale limestone | diagonal | a rearing horse with an upright mane | flying clods, a herd far off
+94 | Pastoralism | warm sandstone | wide | a flock streaming between hills behind one herder | tents, a flute
+94 | Animal Husbandry | dark rock | ring | a round pen full of beasts with a gatekeeper | hay, water trough
+95 | Animal Milk | yellow sandstone | low | hands milking an udder into a bowl | squirting lines, a licking kid
+95 | Cattle | red clay | left | a long-horned cow seen from the front | egrets, a red collar
+95 | Goat | pale limestone | tall | a goat standing on its hind legs to browse a bush | twisted horns, a kid
+96 | Beer | red clay | ring | friends sipping through long straws from one big jar | foam, a zigzag band
+96 | Malting Grain | dark rock | low | a man raking sprouting grain across a floor | steam, sacks
+96 | Domestic Barley | yellow sandstone | scatter | barley ears with fan-like beards spread like a fan on a dark cloth | a full measure, a partridge
+97 | Animal Skins | dark rock | high | pelts of lynx, bear and fox hung in a line | tails, pegs, a trader
+97 | Cannibalism | warm sandstone | low | a cut long bone and a cracked skullcap by a dark hearth | a turned-away figure
+97 | Warrior Culture | pale limestone | tall | a boy being handed a spear taller than himself | scarred elders, trophies
+98 | Leather Armor | warm sandstone | centre | a chest guard of overlapping leather plates | straps, a glancing arrow
+98 | Leather Clothes | yellow sandstone | row | trousers, a cap and a vest hung on pegs | a belt, a bone button
+98 | Skin Bag | dark rock | left | a bulging shoulder bag with a drawstring | a flask, roots peeping out
+99 | Hoe | red clay | right | a farmer with a raised hoe over hard ground | clods, a shade tree
+99 | Sickle | pale limestone | ring | a curved sickle with small flint teeth | cut stalks falling, a reaping arm
+99 | Digging Stick | yellow sandstone | tall | an upright pointed stick with a stone weight on it | an onion prised out, a foot
+100 | Fertility Rites | dark rock | centre | a pregnant woman with sprouts growing from her hands | dancers, sown seeds
+100 | Animal Labor | red clay | left | a yoked ox straining against a load | harness, a driver, dust
+100 | Plough | warm sandstone | diagonal | a wooden plough cutting a curling furrow | worms, crows behind it
+101 | Archery | yellow sandstone | pair | an archer at full draw facing a straw target | three hits, a finger guard
+101 | Feather Ends | dark rock | close | the feathered tail of an arrow | a goose wing, thread, glue pot
+101 | Bow and Arrow | pale limestone | centre | a strung bow with one arrow laid across | a quiver, a coiled string
+102 | Dry Walling | warm sandstone | wide | a field wall of loose stones winding over a dark hill | a kneeling waller with the next stone, two sheep, a lizard
+102 | Quarry | pale limestone | high | great stone steps cut into a hillside | wedges, a lever, a tiny crew
+102 | Carving Tool | dark rock | diagonal | a chisel cutting a spiral into a pale slab | the carver's fist, chips
+103 | Cart | yellow sandstone | right | a two-wheeled cart piled with sacks | a donkey, ruts
+103 | Sled | dark rock | low | a sled with curved runners drawn over snow | a strapped load, pulling dogs
+103 | Roller Logs | red clay | wide | a giant block moving on rolling logs | hauling ropes, a guide on top
+104 | Band | warm sandstone | row | a small family hand in hand before a huge low sun | a baby on a back, one pack, long shadows
+104 | Language | dark rock | pair | two faces with a stag, a bird and a fish passing between them | a warm breath from mouth to mouth, a hand
+104 | Words | yellow sandstone | left | a teacher pointing at the sun while a child's mouth is round | small suns coming from the child's mouth
+105 | Chariot | pale limestone | wide | a chariot with a driver and an archer behind galloping horses | dust, reins
+105 | Spoke | red clay | centre | a six-spoked wheel | a broken solid disc, a wheelwright's hand
+105 | Potters Wheel | yellow sandstone | low | hands shaping a spinning bowl on a turntable | ringed lines, a kicking foot
+106 | Street Paving | pale limestone | close | a street of fitted paving stones with a gutter down the middle | a kneeling paver, dark doorways
+106 | Shovel | red clay | tall | a long-handled shovel standing in a heap | a tired worker leaning on a stick
+106 | Roads | dark rock | diagonal | a straight pale road crossing hills to a gate | milestones, tiny carts, black firs
+107 | Smoke Signals | warm sandstone | tall | three puffs of smoke rising from a hilltop blanket | an answering smoke far off
+107 | Pipe | dark rock | right | a long stone pipe with a smoking bowl | hanging feathers, crumbled leaf
+107 | Smoking Food | yellow sandstone | centre | split fish hung in a smoky hut | smouldering chips, a peeking boy
+108 | Pastry | yellow sandstone | scatter | a plaited cake, a honey roll and a filled turnover | a reaching hand, bees
+108 | Bread | dark rock | centre | a domed loaf with four cuts and a torn side | a peel, a broken piece, steam
+108 | Flour | warm sandstone | low | a woman kneeling at a saddle stone grinding | white dust, a sieve
+109 | Monuments | red clay | tall | a line of colossal stone heads on a hill | haulers, a low sun
+109 | Altar | pale limestone | low | a stepped altar with a bowl of flame | lying offerings, two horn posts
+109 | Sacred Place | dark rock | ring | a pool ringed by hanging ribbons and lamps | a barefoot visitor, a white snake
+110 | Property | warm sandstone | centre | a fenced plot with a house and a pointing owner | a marker stone, a fruit tree
+110 | Caste System | pale limestone | high | four stacked bands of people from crowned to bent | a dividing line of rope
+110 | Labor Division | yellow sandstone | row | a chain of workers passing one pot along | clay to kiln to shelf
+111 | Cotton Cloth | dark rock | scatter | open cotton bolls with threads leading into a cloth | picking fingers
+111 | Blanket | red clay | low | a sleeping couple under one striped blanket | a moon, bare feet
+111 | Seasonal Life | pale limestone | centre | one tree across four strips: snow, blossom, dark leaves and falling leaves | a tent on the snow and one on the fallen leaves
+112 | Arsenic Bronze | red clay | high | a crucible with a skull in its poisonous fumes and a coughing smelter | pale ore, a dead bird
+112 | Metal Fusion | dark rock | pair | two streams of molten metal joining into one | two ladles, sparks
+112 | Smelting | yellow sandstone | tall | a clay furnace shaft with fire at its foot | foot bellows, slag
+113 | Heavy Shield | pale limestone | row | a wall of locked rectangular shields | spear tips above, boots below
+113 | Iron Weapons | dark rock | scatter | a halberd, a javelin and a dagger thrust in the earth | a crow before the sun, rust
+113 | Sword | warm sandstone | tall | a single broad sword standing point down | a wrapped pommel, a kneeling fighter
+114 | Meteoric Iron | dark rock | diagonal | a burning stone falling from the sky with a long tail | a glowing crater, fleeing people
+114 | Smithy | red clay | wide | a workshop front with tools hung in rows | a waiting horse, a glowing doorway
+114 | Forge | pale limestone | centre | a bed of coals fanned by two bellows with a blade heating in it | sparks
+115 | Bronze Armor | yellow sandstone | centre | a bronze breastplate, a crested helmet and leg guards on a dark hanging | two warriors, rivets
+115 | Bronze Weapons | red clay | high | an axe, a sword and a spear standing in a leather bucket | two warriors looking up
+115 | Bronze Jewelry | dark rock | scatter | two joined wire spirals and a crescent neck plate | a mirror, a hair pin
+116 | Bronze Tools | warm sandstone | low | a sickle blade, a razor and tweezers laid on dark cloth | a polishing hand
+116 | Bronze | pale limestone | right | a stream of bright metal poured into an axe mould | a hooded caster, cooling ingots
+116 | Tin | dark rock | centre | a pale star-shaped ingot on dark gravel | a trader with scales, pebbles
+117 | Iron Tools | yellow sandstone | pair | a hammer and tongs crossed over a ploughshare | a farmer, filings
+117 | Iron | red clay | centre | a rough spongy lump of iron glowing at its heart | flying sparks, three hammers
+117 | Iron Ore Mine | warm sandstone | right | a hillside gash with red water and loaded donkeys | timber frames, a miner
+118 | Sailboat | dark rock | left | a ship with a square sun sail and a high curved bow | a steersman, dolphins
+118 | Shipyard | pale limestone | wide | the bare ribs of a hull on wooden stocks | a pitch pot, three builders
+118 | Sail | yellow sandstone | high | a huge striped sail swollen with wind | ropes, a climbing sailor, gulls
+119 | Local Pastures | yellow sandstone | wide | a big spotted cow grazing on a fenced hill | a second cow, flowers
+119 | Dog Herding | red clay | diagonal | a low running dog turning a bunch of sheep | a whistling herder
+119 | Herding | dark rock | tall | a herder leaning on a long staff on one leg between two humped cattle | a gourd
+120 | Irrigation | pale limestone | close | branching ditches spreading like a tree over fields | a sluice, two diggers, a heron
+120 | Watering | warm sandstone | wide | a man tipping two buckets from a shoulder yoke | seedlings
+120 | Water Well | dark rock | centre | a stone well under a roof with a bucket on a roller | a woman at the crank, a child
+121 | Writing | yellow sandstone | right | a hand pressing a reed into a slab of wet clay | a ring of dents, a holding hand
+121 | Symbol System | dark rock | ring | five pebbles painted with a sun, a fish, a snail, a bird and a stag round a handprint | a ring of dots
+121 | Administration | pale limestone | high | an official at a table on a platform receiving a queue of bearers | jars, a seal, a basket
+122 | Market | warm sandstone | wide | three stalls with striped awnings and a crowd | fruit, fish, jars
+122 | Grain Receipt | red clay | left | an open clay ball with tokens beside a heap of grain | a handover
+122 | Granary | yellow sandstone | tall | a tall red granary on stone feet with a ladder | a climbing man, a foiled rat
+123 | Metal Money | dark rock | row | three copper bars shaped like stretched hides | carriers with small bars, a full sack
+123 | Obsidian Money | pale limestone | ring | black obsidian blades laid in a star on a round red cloth | a paying hand
+123 | Currency | red clay | high | strings of pierced shells hanging from a pole | a buyer, a pig on a rope
+124 | Water System | warm sandstone | wide | an arched aqueduct striding across a valley | a falling stream, a basin, a mason
+124 | Cellars | dark rock | low | a vaulted cellar with big jars side by side | a stair, a lamp
+124 | Wine | red clay | pair | a two-handled wine jar beside a bunch of dark grapes | vine leaves, a drinker
+125 | Palisade | pale limestone | row | a fence of sharpened stakes | a gate with a lookout, a torn cloak
+125 | Village | dark rock | ring | round houses gathered around one square | a well, smoke, a gate
+125 | Hunting Camp | warm sandstone | low | a lean-to with a deer hung on a tripod | a fire, spears, a sleeping dog
+126 | Stretcher | red clay | wide | two runners carrying a wounded man on a litter | a dropped shield
+126 | Household | yellow sandstone | centre | three generations seated inside one doorway | a pig, a basket
+126 | Cooking Items | pale limestone | scatter | a pot on a stand, a ladle, a strainer and a griddle | onions, steam
+127 | Treasury | warm sandstone | centre | an open chest heaped with gold | two guards with spears, cups
+127 | Economic Power | dark rock | left | a crowned man seated on a heap of full sacks | kneeling traders, a tiny ship
+127 | Metal Coins | pale limestone | pair | two big coins with an owl and a bull | small coins, a striking hammer
+128 | Trade Routes | yellow sandstone | wide | three roads fanning into one white town | camels, porters, a ship
+128 | Merchant Bank | dark rock | right | a banker with a balance behind tall stacks of coins | a striped table, weights
+128 | Merchant | red clay | left | a trader leading a camel packed with rolled carpets | a bell, a saddle cloth
+129 | City State | pale limestone | high | a walled city on a hill with towers | fields below, a road, a banner
+129 | Palace | red clay | wide | a long palace front with columns and stairs | guards, palms on the roof, a sun
+129 | Monarchy | dark rock | centre | a crowned ruler in a white cloak between two lions | kneeling nobles, a far herd
+130 | Terror Power | dark rock | tall | a giant horned shadow with a raised fist over cowering people | burning huts, sparks
+130 | Warfare | warm sandstone | wide | two armies clashing under a rain of arrows | plumes, shields, a fallen man
+130 | Soldiers | yellow sandstone | row | a column of identical marching men with helmets | spears, dust, far deer
+131 | Alphabet | warm sandstone | pair | a kneeling carver cutting rows of marks into a tall white stone | a hammerstone, chips
+131 | Mathematics | pale limestone | centre | a triangle with squares of pebbles on its sides | a knotted cord, a hand with a pebble
+131 | Library | dark rock | row | shelves stacked with tied rolls | a reader with an open roll, a lamp
+132 | Strategic Point | red clay | high | a fort on a crag above a narrow pass | a tiny army below, an eagle
+132 | Stone Wall | yellow sandstone | wide | a massive wall with battlements and a barred gate | watchers, a ladder thrown down
+132 | Watch Tower | warm sandstone | tall | a slender dark tower with a fire basket on top | a horn blower, a creeping foe
+133 | Dentistry | dark rock | close | a face with a wide open mouth and a drill at one tooth | a bow string, a beard
+133 | Trauma Healing | pale limestone | left | a healer pulling an arrow from a warrior's thigh | a bowl, a bandage
+133 | Trepanning | red clay | centre | a skull from the side with a neat round hole | a scraper, the cut disc, pale wisps
+134 | Priesthood | yellow sandstone | row | robed priests in line carrying a shrine on a pole | a small altar
+134 | Incense | dark rock | tall | a swinging burner with a rope of perfumed smoke | resin tears, a bowed head
+134 | Cleansing Space | warm sandstone | low | a woman sweeping a temple floor with a big broom | dust, fleeing shadows
+135 | Horse Messenger | red clay | diagonal | a rider on a galloping white horse holding up a tied roll | dust, a far deer
+135 | Cavalry | pale limestone | row | a line of horsemen with lowered lances | trampled grass, a horn
+135 | Horseback Riding | yellow sandstone | centre | a bareback rider clinging to a trotting horse | a rope bridle, laughing friends
+136 | Craftsmanship | dark rock | close | two skilled hands inlaying a box with a shell flower | fine tools, shell pieces
+136 | Material Gather | warm sandstone | left | a man bent under a bundle of wood, reeds and stone | an axe in a stump
+136 | Food Producing | yellow sandstone | high | a horn of plenty pouring loaves, fish and grain | fruit, a far herd
+137 | Bronze Sculpture | pale limestone | tall | a cast man standing on a plinth with one arm out | admirers
+137 | Metal Casting | red clay | diagonal | the two halves of a mould opened on a new axe head | a founder with tongs, sand
+137 | Hammer | dark rock | diagonal | a square hammer coming down on an anvil | sparks, a wooden stump
+138 | Fertilizer | warm sandstone | right | a man forking dung from a heap onto a field | a cow's rear, flies, thick sprouts
+138 | Altering Land | pale limestone | wide | a hillside cut into planted terraces | diggers, stumps
+138 | Slash-and-Burn | dark rock | diagonal | a line of fire eating through a felled forest | stumps, ash, a torch bearer
+139 | Court | yellow sandstone | ring | white-haired judges in a half ring around an accused man | a guard with a staff
+139 | Clay Tablet | red clay | centre | a pillow-shaped tablet with a band of animals pressed by a rolled seal | a dark hand, lumps of clay
+139 | Code of Laws | pale limestone | tall | a rounded black pillar with a god handing a rod to a king | kneeling people at its foot
+140 | Strategies | warm sandstone | close | a game board with carved armies facing each other | a hovering hand
+140 | Mapping | yellow sandstone | centre | a dark hide painted with a river, hills and a lake | stone weights, a pacing man
+140 | Parchment | dark rock | right | a skin stretched in a hoop and scraped thin | a curved knife, two rolls
+141 | Entertainment | red clay | high | an acrobat vaulting over the back of a charging black bull | a full stand of watchers, a catcher
+141 | Festivals | warm sandstone | ring | a tall maypole with six dancers holding long ribbons | a flower wreath, trodden ground, dots
+141 | Polytheism | dark rock | row | five gods with animal heads seated in a row | thrones, bowing worshippers, a small flame
+142 | Stoneware | pale limestone | pair | two tall grey bottles with incised shoulders | handles, a stopper, two grey cups
+142 | Kiln | red clay | centre | a domed kiln cut open, with rows of pots above its fires | a finished pot, a wood pile, smoke
+142 | Pit-Kiln | yellow sandstone | low | pots in a dug pit under burning brush | a potter with a pole, sherds
+143 | Slave Market | dark rock | high | three captives roped neck to neck on a platform above bidders | a raised hand with gold
+143 | Slavery | yellow sandstone | diagonal | a bent man dragging a block uphill by a rope over his shoulder | an overseer's shadow with a whip
+143 | War Capture | warm sandstone | left | a crested victor holding a kneeling captive by the hair | bound hands, piled shields, a spear
+144 | Culinary Art | pale limestone | centre | a roast swan with its neck and tail set on a great dish | berries, a hanging cloth, a cook
+144 | Luxury | red clay | wide | a noble reclining on a couch with a horn cup | a feather fan, a tame cheetah
+144 | Aristocracy | dark rock | tall | a haughty lady with a very high wig and a long train | two bearers, a falcon, a crown
+145 | Heroism | warm sandstone | left | a hero wrestling an upright lion | a torn cloak, claws
+145 | Literature | yellow sandstone | close | an unrolled scroll with a ship, a sea serpent and a hero painted on it | rollers, a sun, a reed pen
+145 | Philosophy | pale limestone | pair | a white-bearded sage and a pupil seated between two columns | a drawing in the sand, a zigzag beam
+146 | Cheese | yellow sandstone | centre | a great wheel of cheese with a wedge cut out | a cut piece, a grey mouse
+146 | Yogurt | dark rock | low | a heaped spoonful dripping into a full red bowl | a hanging skin bag, berries
+146 | Dairy Products | red clay | row | a woman churning beside a butter mound and a milk jug | a goat on a ledge
+147 | Religious Leader | pale limestone | right | a high priest in a tall white hat holding out a sun staff | raised hands of the crowd
+147 | Religious Power | dark rock | left | a giant stone idol with fire in its mouth before a kneeling king | tribute, a crown
+147 | Human Sacrifice | red clay | tall | a steep stepped pyramid with a white figure led to the top | drums, a black sun
+148 | Salting Leather | warm sandstone | wide | a red hide spread flat with a man scattering salt | a heap and a sack of salt
+148 | Salting Food | pale limestone | row | a barrel cut open, with rows of fish between layers of salt | a packing hand, two hams
+148 | Salt Mine | dark rock | centre | a miner in a white salt chamber with two carved pillars | hanging salt, a salt sledge, a lamp
+149 | Torch | dark rock | tall | one burning torch held upright by a fist | moths, a painted bison and stag
+149 | Bow Drill | yellow sandstone | diagonal | two hands and a small bow spinning a stick on a fireboard | a thread of smoke, tinder
+149 | Bonfire | red clay | centre | tall flames on a square stack of crossed logs | dancers with raised arms, sparks
+150 | Lighthouse | pale limestone | tall | a pale stepped tower whose beam cuts a wedge out of the night | a dark cape, a guided ship
+150 | Sea Trade | dark rock | wide | three broad ships side by side loaded with jars | gulls, a sea serpent
+150 | River Routes | yellow sandstone | diagonal | three rafts poled down a wide red river between villages | reeds, jars and a sack
+151 | Temple | yellow sandstone | centre | a columned front with a high red gable and a golden god inside | steps, fire bowls, doves
+151 | Engineering | pale limestone | right | a crane lifting a stone, driven by a man in a treadwheel | a pulley, a wall, a mason
+151 | Architecture | red clay | high | a dome half bricked and half bare ribs over an arched ring wall | a scaffold, builders
+152 | Water Birth | warm sandstone | low | a mother in a red pool lifting her newborn from the water | a midwife, ripples, stones
+152 | Infection Remedy | dark rock | left | a swollen foot under a poultice of mouldy bread | maggots, a hot blade
+152 | Cleaning Wounds | pale limestone | diagonal | water poured from a shell over a gashed knee | drops, herbs in a bowl

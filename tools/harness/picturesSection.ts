@@ -5,13 +5,14 @@ import type { ReportSection } from "../../kit/tools/harness-runner/ReportSection
 
 const MODELS = "models";
 const ISLAND = "island.spec.ts";
+const PICTURE_ENDING = /\.(?:png|webp)$/u;
 const PICTURE_WIDTH = 240;
 const SCREENSHOT_WIDTH = 480;
 
 function picturesIn(folder: string): ReadonlyArray<string> {
   return existsSync(folder)
     ? readdirSync(folder)
-        .filter((file) => file.endsWith(".png"))
+        .filter((file) => PICTURE_ENDING.test(file))
         .sort()
     : [];
 }
@@ -26,7 +27,7 @@ function galleryOf(folder: string, reportFolder: string, width: number): string 
     return "<p>None yet.</p>";
   }
   const link = relative(reportFolder, folder).replaceAll("\\", "/");
-  return `<div>${pictures.map((file) => figureOf(`${link}/${file}`, file.replace(/\.png$/u, ""), width)).join("")}</div>`;
+  return `<div>${pictures.map((file) => figureOf(`${link}/${file}`, file.replace(PICTURE_ENDING, ""), width)).join("")}</div>`;
 }
 
 export function picturesSection(screensFolder: string, reportFolder: string): ReportSection {

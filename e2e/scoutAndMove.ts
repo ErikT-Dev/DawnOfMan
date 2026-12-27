@@ -1,137 +1,88 @@
-import { expect, type Page } from "@playwright/test";
-import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
+import { expect, type APIRequestContext, type Page } from "@playwright/test";
+import { pieceText } from "../src/client/pieceText";
+import { unitTilesAt } from "../src/client/unitTilesAt";
+import { findEntryRejection } from "../src/rules/findEntryRejection";
+import type { GameState } from "../src/rules/GameState";
+import type { PlayerCount } from "../src/rules/PlayerCount";
+import { seatTribeOf } from "../src/rules/seatTribeOf";
+import { viewFor } from "../src/rules/viewFor";
+import { withHexesFaceUp } from "../src/rules/withHexesFaceUp";
 import type { HexKey } from "../src/shared/HexKey";
+import { readRoomState } from "./readRoomState";
+import type { ListedUnit } from "./ListedUnit";
+import { ownUnitOn } from "./ownUnitOn";
+import { tilesToChoose } from "./tilesToChoose";
 
-const STAY = "Stay where it is";
-const MOST_NEIGHBOURS = 6;
-const MOST_TURNED_UP = 2;
-const UNIT_ON = /^Human on (?<hex>.+)$/u;
-const FACE_DOWN_AT = /^Face-down hex (?<q>-?\d+),(?<r>-?\d+)$/u;
+const FIRST_VERSION = 0;
+
+type ScoutingMatch = {
+  readonly request: APIRequestContext;
+  readonly code: string;
+  readonly players: PlayerCount;
+};
 
 type ScoutedMove = {
   readonly turnedUp: ReadonlyArray<HexKey>;
-  readonly movedFrom: string;
-  readonly movedTo: string;
+  readonly movedTo: ListedUnit;
 };
 
-type ScoutChoice = {
-  readonly unit: string;
-  readonly firstIndex: number;
-  readonly moveIndex: number;
+type ScoutingPlan = {
+  readonly from: ListedUnit;
+  readonly fogTiles: number;
+  readonly first: { readonly at: HexKey; readonly place: number };
+  readonly second: HexKey | undefined;
+  readonly to: ListedUnit;
 };
 
-type ScoutOutcome =
-  | { readonly kind: "moved"; readonly scouted: ScoutedMove }
-  | { readonly kind: "rejected" }
-  | { readonly kind: "no_choice" };
-
-async function choiceNames(page: Page, list: string): Promise<ReadonlyArray<string>> {
-  return page.getByRole("list", { name: list, exact: true }).getByRole("button").allInnerTexts();
-}
-
-async function choose(page: Page, list: string, name: string): Promise<void> {
-  await page
-    .getByRole("list", { name: list, exact: true })
-    .getByRole("button", { name, exact: true })
-    .click();
-}
-
-function hexKeyOf(name: string): HexKey {
-  const groups = FACE_DOWN_AT.exec(name)?.groups;
-  expect(groups).toBeDefined();
-  return `${Number(groups?.["q"])},${Number(groups?.["r"])}`;
-}
-
-async function turnUpSecond(page: Page, firsts: ReadonlyArray<string>): Promise<string | null> {
-  const second = page.getByRole("list", { name: "Turn up second", exact: true });
-  await expect(second.or(page.getByRole("list", { name: "Move onto", exact: true }))).toBeVisible();
-  if (!(await second.isVisible())) {
-    return null;
+function plannedScouting(state: GameState): ScoutingPlan {
+  const tribe = seatTribeOf(state, state.turn);
+  const before = viewFor(state, tribe.seat, FIRST_VERSION);
+  const [plan] = tribe.units.flatMap(({ at: unit, kind }, listedAt) => {
+    const fog = unitTilesAt(before, unit)?.scout ?? [];
+    return fog.flatMap((at, place) => {
+      const opened = withHexesFaceUp(state, [at]);
+      return findEntryRejection(opened, { tribe, from: unit, to: at }) === undefined
+        ? [
+            {
+              from: { place: listedAt, name: pieceText(before, kind, unit) },
+              fogTiles: fog.length,
+              first: { at, place },
+              second: fog.find((other) => other !== at),
+              to: {
+                place: listedAt,
+                name: pieceText(viewFor(opened, tribe.seat, FIRST_VERSION), kind, at),
+              },
+            },
+          ]
+        : [];
+    });
+  });
+  if (plan === undefined) {
+    throw new Error("no unit can scout a face-down hex it can enter");
   }
-  const seconds = await choiceNames(page, "Turn up second");
-  const pick = seconds.find((name) => firsts.includes(name)) ?? seconds[0] ?? "";
-  await choose(page, "Turn up second", pick);
-  return pick;
+  return plan;
 }
 
-async function waitForOutcome(page: Page, unit: string): Promise<"moved" | "rejected"> {
-  async function outcome(): Promise<"moved" | "rejected" | "pending"> {
-    if ((await page.getByRole("alert").count()) > 0) {
-      return "rejected";
-    }
-    const units = await choiceNames(page, "Your units");
-    return units.includes(unit) ? "pending" : "moved";
-  }
-  await expect.poll(outcome).not.toBe("pending");
-  return (await outcome()) === "moved" ? "moved" : "rejected";
-}
-
-async function movedUnitHex(page: Page, before: ReadonlyArray<string>): Promise<string> {
-  const after = await choiceNames(page, "Your units");
-  const moved = after.find((name) => !before.includes(name)) ?? "";
-  const hex = UNIT_ON.exec(moved)?.groups?.["hex"];
-  expect(hex).toBeDefined();
-  return hex ?? "";
-}
-
-async function dismissRejection(page: Page): Promise<void> {
-  await expect(page.getByRole("alert")).toHaveText(REASON_TEXTS.cannot_enter);
-  await page.getByRole("button", { name: "Dismiss" }).click();
-  await expect(page.getByRole("alert")).toHaveCount(0);
-}
-
-async function stopScouting(page: Page, unit: string): Promise<void> {
-  await page.getByRole("button", { name: "Cancel scouting" }).click();
-  await choose(page, "Your units", unit);
-}
-
-async function tryScout(page: Page, choice: ScoutChoice): Promise<ScoutOutcome> {
-  const before = await choiceNames(page, "Your units");
-  await choose(page, "Your units", choice.unit);
+export async function scoutAndMove(
+  page: Page,
+  { request, code, players }: ScoutingMatch,
+): Promise<ScoutedMove> {
+  const { state } = await readRoomState(request, code, players);
+  const { from, fogTiles, first, second, to } = plannedScouting(state);
+  const currentStep = page.getByRole("list", { name: "Steps" }).locator("[aria-current=step]");
+  const tiles = tilesToChoose(page);
+  await ownUnitOn(page, from).click();
   await page.getByRole("button", { name: "Scout", exact: true }).click();
-  const firsts = await choiceNames(page, "Turn up first");
-  const first = firsts[choice.firstIndex];
-  if (first === undefined) {
-    await stopScouting(page, choice.unit);
-    return { kind: "no_choice" };
+  await expect(tiles).toHaveCount(fogTiles);
+  await tiles.nth(first.place).click();
+  if (second !== undefined) {
+    await expect(currentStep).toHaveText(/Uncover a second tile$/u);
+    await tiles.first().click();
   }
-  await choose(page, "Turn up first", first);
-  const second = await turnUpSecond(page, firsts);
-  const targets = (await choiceNames(page, "Move onto")).filter((name) => name !== STAY);
-  const target = targets[choice.moveIndex];
-  if (target === undefined) {
-    await stopScouting(page, choice.unit);
-    return { kind: "no_choice" };
-  }
-  await choose(page, "Move onto", target);
-  if ((await waitForOutcome(page, choice.unit)) === "rejected") {
-    await dismissRejection(page);
-    return { kind: "rejected" };
-  }
-  const turnedUp = [first, ...(second === null ? [] : [second])].map(hexKeyOf);
-  const movedFrom = UNIT_ON.exec(choice.unit)?.groups?.["hex"] ?? "";
-  const movedTo = await movedUnitHex(page, before);
-  return { kind: "moved", scouted: { turnedUp, movedFrom, movedTo } };
-}
-
-async function scoutWith(page: Page, unit: string): Promise<ScoutedMove | null> {
-  for (let firstIndex = 0; firstIndex < MOST_NEIGHBOURS; firstIndex += 1) {
-    for (let moveIndex = 0; moveIndex < MOST_TURNED_UP; moveIndex += 1) {
-      const outcome = await tryScout(page, { unit, firstIndex, moveIndex });
-      if (outcome.kind === "moved") {
-        return outcome.scouted;
-      }
-    }
-  }
-  return null;
-}
-
-export async function scoutAndMove(page: Page): Promise<ScoutedMove> {
-  for (const unit of await choiceNames(page, "Your units")) {
-    const scouted = await scoutWith(page, unit);
-    if (scouted !== null) {
-      return scouted;
-    }
-  }
-  throw new Error("no scout with a move was accepted for any unit");
+  await expect(currentStep).toHaveText(/Move or stay$/u);
+  await tiles.first().click();
+  await expect(tiles.first()).toHaveText("Move");
+  await tiles.first().click();
+  await expect(ownUnitOn(page, to)).toBeVisible();
+  return { turnedUp: second === undefined ? [first.at] : [first.at, second], movedTo: to };
 }

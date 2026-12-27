@@ -97,6 +97,41 @@
               units:
                 - { kind: Human, at: "3,0" }
 
+- name: A scouting under way can be finished at the daily limit
+  covers: [RM7.2, U6.2]
+  given:
+    accounts:
+      - { name: Ann, actions_today: 1999 }
+      - { name: Bob }
+    rooms:
+      - code: ABCDEF
+        size: 2
+        players: [Ann, Bob]
+        state: running
+        match:
+          hexes:
+            - { at: "0,0", hex: 2 }
+            - { at: "-1,0", hex: 16 }
+            - { at: "1,0", hex: 12, face_down: true }
+            - { at: "1,-1", hex: 19, face_down: true }
+            - { at: "3,0", hex: 4 }
+            - { at: "4,0", hex: 23 }
+          tribes: *units
+  when:
+    - { action: start_scouting, as: Ann, unit: "0,0", at: "1,0" }
+    - { action: uncover, as: Ann, at: "1,-1" }
+    - { action: finish_scouting, as: Ann, move_to: "1,-1" }
+  then:
+    accounts:
+      - { name: Ann, actions_today: 2002 }
+    rooms:
+      - code: ABCDEF
+        match:
+          tribes:
+            "1":
+              units:
+                - { kind: Human, at: "1,-1" }
+
 - name: A time-out does not count toward the actions of the day
   covers: [RM7.2]
   given:

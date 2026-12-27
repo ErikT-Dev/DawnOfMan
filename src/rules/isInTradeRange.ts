@@ -13,7 +13,9 @@ function humanPlacesOf(tribe: Tribe): ReadonlyArray<HexKey> {
 }
 
 function isConnectedToWaterbody(state: GameState, at: HexKey): boolean {
-  return state.hexes.some((hex) => hex.extra === "Waterbody" && hexDistance(hex.at, at) <= 1);
+  return state.hexes.some(
+    (hex) => hex.isFaceUp && hex.extra === "Waterbody" && hexDistance(hex.at, at) <= 1,
+  );
 }
 
 function easyGoingRangeAt(state: GameState, at: HexKey): number {

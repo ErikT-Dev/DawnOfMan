@@ -5,11 +5,13 @@ import { createHumanCheckSettingsReader } from "../hosts/createHumanCheckSetting
 import { createSitePost } from "../hosts/createSitePost";
 import { openRemoteGameHost } from "../hosts/openRemoteGameHost";
 import { App } from "./App";
+import { browserFindPanelMemory } from "./browserFindPanelMemory";
 import { browserSessionTokenStore } from "./browserSessionTokenStore";
 import { createTurnstileWidgetOpener } from "./createTurnstileWidgetOpener";
 import { HumanCheck } from "./HumanCheck";
 import { HumanCheckDesk } from "./HumanCheckDesk";
 import { SiteStore } from "./SiteStore";
+import { showHomePicture } from "./showHomePicture";
 import "./loadSiteStyles";
 
 const LazyGameMap = lazy(async () => {
@@ -32,11 +34,16 @@ function mountApp(): void {
     askHumanCheck: humanCheckDesk.ask,
     followSiteLists: createBrowserSiteListsFollower(),
   });
+  const gameParts = {
+    openGameHost: openRemoteGameHost,
+    GameMap: LazyGameMap,
+    findPanelMemory: browserFindPanelMemory(window.localStorage),
+  };
   createRoot(rootElement).render(
     <StrictMode>
       <App
         siteStore={siteStore}
-        gameParts={{ openGameHost: openRemoteGameHost, GameMap: LazyGameMap }}
+        gameParts={gameParts}
         humanCheck={<HumanCheck desk={humanCheckDesk} openWidget={openHumanCheckWidget} />}
         onReload={() => {
           window.location.reload();
@@ -46,4 +53,5 @@ function mountApp(): void {
   );
 }
 
+showHomePicture();
 mountApp();

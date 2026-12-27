@@ -1,24 +1,30 @@
 import { isDeepStrictEqual } from "node:util";
 import { clockViewOf } from "../../src/rules/clockViewOf.ts";
 import { comparePlaces } from "../../src/rules/comparePlaces.ts";
-import { domesticationBonusOf } from "../../src/rules/domesticationBonusOf.ts";
 import { eventSpotsOf } from "../../src/rules/eventSpotsOf.ts";
 import { gatheringOptionsOf } from "../../src/rules/gatheringOptionsOf.ts";
 import { hasFoodTypeTech } from "../../src/rules/hasFoodTypeTech.ts";
 import { hexEffectOf } from "../../src/rules/hexEffectOf.ts";
+import { isHexInSight } from "../../src/rules/isHexInSight.ts";
 import { hexForagedBy } from "../../src/rules/hexForagedBy.ts";
 import { isPlentyChoiceHex } from "../../src/rules/isPlentyChoiceHex.ts";
 import { learningsOf } from "../../src/rules/learningsOf.ts";
 import { namedTechEffectsOf } from "../../src/rules/namedTechEffectsOf.ts";
 import { ownForageEffectOf } from "../../src/rules/ownForageEffectOf.ts";
+import { payableBoardActionsOf } from "../../src/rules/payableBoardActionsOf.ts";
+import { scoutedHexCountOf } from "../../src/rules/scoutedHexCountOf.ts";
+import { scoutingViewOf } from "../../src/rules/scoutingViewOf.ts";
 import { seasonOf } from "../../src/rules/seasonOf.ts";
+import { stealPricesFor } from "../../src/rules/stealPricesFor.ts";
+import { tileBonusesOf } from "../../src/rules/tileBonusesOf.ts";
+import { tileChoicesOf } from "../../src/rules/tileChoicesOf.ts";
 import { tribeViewOf } from "../../src/rules/tribeViewOf.ts";
 import type { MapHex } from "../../src/rules/MapHex.ts";
 import type { Tribe } from "../../src/rules/Tribe.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import type { TribeView } from "../../src/shared/TribeView.ts";
 import type { OwnView } from "../../src/shared/OwnView.ts";
-import { NO_LEARNINGS } from "../../src/shared/NO_LEARNINGS.ts";
+import { NO_OWN_VIEW } from "../../src/shared/NO_OWN_VIEW.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
@@ -32,29 +38,37 @@ type SeatlessParts = {
 
 function seatlessPartsOf(room: RoomMatch): SeatlessParts {
   return {
-    hexesInPlaceOrder: [...room.state.hexes].sort((first, second) =>
-      comparePlaces(first.at, second.at),
-    ),
+    hexesInPlaceOrder: room.state.hexes
+      .filter(({ at }) => isHexInSight(room.state.hexes, at))
+      .sort((first, second) => comparePlaces(first.at, second.at)),
     tribes: room.state.tribes.map(tribeViewOf),
   };
 }
 
 function ownInformation(room: RoomMatch, parts: SeatlessParts, viewer: Tribe | undefined): OwnView {
   if (viewer === undefined) {
-    return { domesticationRange: 0, hexes: [], learnings: NO_LEARNINGS };
+    return NO_OWN_VIEW;
   }
   const named = namedTechEffectsOf(viewer);
   const effects = named.map(({ effect }) => effect);
+  const discoveredHexes = parts.hexesInPlaceOrder.filter(({ isFaceUp }) => isFaceUp);
   return {
-    domesticationRange: domesticationBonusOf(viewer).range,
-    hexes: parts.hexesInPlaceOrder
-      .filter(({ isFaceUp }) => isFaceUp)
-      .map((mapHex) => ({
-        at: mapHex.at,
-        effect: ownForageEffectOf(viewer, mapHex, room.state.hexes, effects),
-        hasFoodTypeTech: hasFoodTypeTech(effects, mapHex),
-      })),
+    hexes: discoveredHexes.map((mapHex) => ({
+      at: mapHex.at,
+      effect: ownForageEffectOf(viewer, mapHex, room.state.hexes, effects),
+      hasFoodTypeTech: hasFoodTypeTech(effects, mapHex),
+    })),
     learnings: learningsOf(viewer, named),
+    stealPrices: stealPricesFor(viewer.seat, room.state.tribes),
+    boardActions: payableBoardActionsOf(viewer),
+    tileBonuses: tileBonusesOf(viewer, named, discoveredHexes, room.state.hexes),
+    tileChoices: tileChoicesOf(
+      room.state,
+      viewer,
+      discoveredHexes.map(({ at }) => at),
+    ),
+    hexesPerScouting: scoutedHexCountOf(viewer),
+    scouting: scoutingViewOf(room.state, viewer),
   };
 }
 

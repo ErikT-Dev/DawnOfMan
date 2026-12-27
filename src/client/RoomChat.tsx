@@ -5,6 +5,7 @@ import { ChatMessages } from "./ChatMessages";
 import { ChatPlayers } from "./ChatPlayers";
 import type { ChatStore } from "./ChatStore";
 import { ownChatIdIn } from "./ownChatIdIn";
+import type { PanelSurface } from "./PanelSurface";
 import styles from "./RoomChat.module.css";
 import site from "./site.module.css";
 import { useChatState } from "./useChatState";
@@ -12,10 +13,11 @@ import { useChatState } from "./useChatState";
 type Props = {
   readonly chat: ChatStore;
   readonly players: ReadonlyArray<RoomPlayerView>;
+  readonly surface: PanelSurface;
   readonly closeButton: ReactNode;
 };
 
-export function RoomChat({ chat, players, closeButton }: Props): ReactElement {
+export function RoomChat({ chat, players, surface, closeButton }: Props): ReactElement {
   const state = useChatState(chat);
   const { messages, muted, newestArrival } = state;
   const headingId = useId();
@@ -23,7 +25,10 @@ export function RoomChat({ chat, players, closeButton }: Props): ReactElement {
     chat.markRead();
   }, [chat, messages]);
   return (
-    <section className={styles["chat"]} aria-labelledby={headingId}>
+    <section
+      className={`${styles["chat"] ?? ""} ${styles[surface] ?? ""}`}
+      aria-labelledby={headingId}
+    >
       <div className={site["header"]}>
         <h2 id={headingId} className={site["subtitle"]}>
           Chat

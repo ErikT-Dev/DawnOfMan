@@ -5,6 +5,9 @@ import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { TribeView } from "../../src/shared/TribeView.ts";
 import { decksForThen } from "./decksForThen.ts";
 import { hexesForThen } from "./hexesForThen.ts";
+import { scoutingForThen } from "./scoutingForThen.ts";
+import { stealPricesForThen } from "./stealPricesForThen.ts";
+import { tileBonusesForThen } from "./tileBonusesForThen.ts";
 import { tribesForThen } from "./tribesForThen.ts";
 
 const MS_PER_SECOND = 1000;
@@ -21,6 +24,7 @@ function viewHexForThen(hex: HexView): Readonly<Record<string, unknown>> {
   return hex.kind === "face_up"
     ? {
         at: hex.at,
+        shown: true,
         face_down: false,
         hex: hex.hex,
         land: hex.land,
@@ -28,7 +32,14 @@ function viewHexForThen(hex: HexView): Readonly<Record<string, unknown>> {
         exhausted_by: hex.exhaustedBy ?? "none",
         recovered: hex.isRecovered,
       }
-    : { at: hex.at, face_down: true, hex: "hidden", land: "hidden", forage: "hidden" };
+    : {
+        at: hex.at,
+        shown: true,
+        face_down: true,
+        hex: "hidden",
+        land: "hidden",
+        forage: "hidden",
+      };
 }
 
 function plainViewValues(view: PlayerView): Readonly<Record<string, unknown>> {
@@ -40,6 +51,11 @@ function plainViewValues(view: PlayerView): Readonly<Record<string, unknown>> {
     events: view.events,
     deck_in_play: view.deckInPlay,
     cards_taken: view.cardsTaken,
+    board_actions: {
+      boxes: view.own.boardActions.boxes,
+      clear_marks: view.own.boardActions.clearMarks,
+      influence_to_craft: view.own.boardActions.influenceToCraft,
+    },
   };
 }
 
@@ -53,9 +69,15 @@ function viewFieldForThen(
     case "tribes":
       return tribesForThen(shownTribesOf(view, now), expected);
     case "hexes":
-      return hexesForThen(view.hexes, expected, viewHexForThen);
+      return hexesForThen(view.hexes, expected, viewHexForThen, (at) => ({ at, shown: false }));
     case "decks":
       return decksForThen(view.decksLeft, expected);
+    case "steal_prices":
+      return stealPricesForThen(view.own.stealPrices, expected);
+    case "tile_bonuses":
+      return tileBonusesForThen(view.own.tileBonuses, expected);
+    case "scouting":
+      return scoutingForThen(view.own.scouting, expected);
     case "event_deck":
       return "eventDeck" in view ? view : "hidden";
     case "seed":

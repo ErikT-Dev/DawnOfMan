@@ -15,12 +15,22 @@ describe("parseClientMessage", () => {
     expect(parse(move)).toEqual({ ok: true, value: move });
   });
 
-  it("reads a scout with and without a move onto a turned-up hex", () => {
-    const scouts = [
-      { ...ACTION_ENVELOPE, type: "scout", unit: "0,0", reveal: ["1,0", "2,-1"] },
-      { ...ACTION_ENVELOPE, type: "scout", unit: "0,0", reveal: ["1,0"], moveTo: "1,0" },
+  it("reads the steps of a scouting and rejects one without its hex as malformed", () => {
+    const steps = [
+      { ...ACTION_ENVELOPE, type: "start_scouting", unit: "0,0", at: "1,0" },
+      { ...ACTION_ENVELOPE, type: "uncover", at: "1,-1" },
+      { ...ACTION_ENVELOPE, type: "finish_scouting", moveTo: "1,0" },
+      { ...ACTION_ENVELOPE, type: "finish_scouting" },
     ];
-    expect(scouts.map(parse)).toEqual(scouts.map((value) => ({ ok: true, value })));
+    const outOfShape = [
+      { ...ACTION_ENVELOPE, type: "start_scouting", unit: "0,0" },
+      { ...ACTION_ENVELOPE, type: "uncover", at: "here" },
+      { ...ACTION_ENVELOPE, type: "finish_scouting", moveTo: null },
+    ];
+    expect(steps.map(parse)).toEqual(steps.map((value) => ({ ok: true, value })));
+    expect(outOfShape.map(parse)).toEqual(
+      outOfShape.map(() => ({ ok: false, error: "malformed_message" })),
+    );
   });
 
   it("reads a create and a train", () => {
@@ -207,13 +217,9 @@ describe("parseClientMessage", () => {
     ]);
   });
 
-  it("rejects a scout that turns up no hex or too many hexes as malformed", () => {
-    const scout = { ...ACTION_ENVELOPE, type: "scout", unit: "0,0" };
-    const tooMany = ["1,0", "2,0", "3,0", "4,0", "5,0", "6,0", "7,0"];
-    expect([parse({ ...scout, reveal: [] }), parse({ ...scout, reveal: tooMany })]).toEqual([
-      { ok: false, error: "malformed_message" },
-      { ok: false, error: "malformed_message" },
-    ]);
+  it("rejects a whole scouting in one message, as older pages sent it, as unknown", () => {
+    const scout = { ...ACTION_ENVELOPE, type: "scout", unit: "0,0", reveal: ["1,0"] };
+    expect(parse(scout)).toEqual({ ok: false, error: "unknown_action" });
   });
 
   it("reads the actions on the tribe's tracks", () => {

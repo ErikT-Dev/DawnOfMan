@@ -1,11 +1,14 @@
 import type { MapCamera } from "./MapCamera";
 import type { ScreenOffset } from "./ScreenOffset";
+import { WHOLE_FOG_CAMERA } from "./WHOLE_FOG_CAMERA";
 
-const LEAST_ZOOM = 0.7;
 const MOST_ZOOM = 4;
 
 export function zoomCamera(camera: MapCamera, factor: number, focus: ScreenOffset): MapCamera {
-  const zoom = Math.min(MOST_ZOOM, Math.max(LEAST_ZOOM, camera.zoom * factor));
+  const zoom = Math.min(MOST_ZOOM, camera.zoom * factor);
+  if (zoom <= WHOLE_FOG_CAMERA.zoom) {
+    return WHOLE_FOG_CAMERA;
+  }
   const applied = zoom / camera.zoom;
   return {
     zoom,

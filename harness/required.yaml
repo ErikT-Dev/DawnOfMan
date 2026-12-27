@@ -250,6 +250,7 @@ scenarios:
       - "A player who has taken 2000 actions today cannot take another"
       - "Ending the turn is still accepted at the daily limit and counts"
       - "A choice outside the actions is still accepted at the daily limit"
+      - { name: "A scouting under way can be finished at the daily limit", phase: "16" }
       - "A time-out does not count toward the actions of the day"
       - "A player at the daily action limit cannot join a room"
       - "A player at the daily action limit cannot continue a saved game"
@@ -424,7 +425,6 @@ scenarios:
       - "A unit cannot move to a hex that is not its neighbour"
       - "The open sea around the island can never be entered"
       - "A hex turned face up by scouting stays face up for every player"
-      - "Every player sees where the face-down hexes lie but nothing else about them"
   meeting:
     phase: "05"
     names:
@@ -572,11 +572,7 @@ scenarios:
     names:
       - "Scouting turns up 2 hexes, costs Food, Action and Influence, and gives 1 craft"
       - "The scouting unit may move onto a hex it turned up at no extra cost"
-      - "The scouting unit cannot move onto a turned-up hex that is not next to it"
       - "Scouting uses one of the unit's moves"
-      - "The second hex must be next to the first one"
-      - "Scouting turns up only as many hexes as lie face down next to the first"
-      - "Scouting must turn up a second hex when one is next to the first"
       - "A hex already face up cannot be scouted"
       - "A player without Food cannot scout"
       - "The morning refills Action and Influence to their counts"
@@ -698,7 +694,6 @@ scenarios:
       - "An extra type bonus adds to hexes of that extra type"
       - "A Hunting bonus adds to every hunt"
       - "A Scouting bonus is given every time the tribe scouts"
-      - "Scouting 1 hex more turns up one more hex next to those already turned up"
       - "An ability is taken by paying what it shows"
       - "An ability can be used as many times a turn as its limit"
       - "An ability cannot be used beyond its limit in a turn"

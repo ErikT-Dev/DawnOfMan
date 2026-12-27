@@ -42,7 +42,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        screen: ["1280x720", "1920x1080", "2560x1440"]
+        screen: ["1280x720", "1920x1080"]
+        part: ["1/1"]
+        include:
+          - screen: "2560x1440"
+            part: "1/2"
+          - screen: "2560x1440"
+            part: "2/2"
     permissions:
       contents: read
     env:
@@ -68,14 +74,14 @@ jobs:
         run: echo "SITE_SECRET=$(openssl rand -hex 32)" > .dev.vars
 
       - name: Browser tests
-        run: npm run e2e -- --project=${{ matrix.screen }} --reporter=list
+        run: npm run e2e -- --project=${{ matrix.screen }} --shard=${{ matrix.part }} --reporter=list
 
       - name: Keep the failure traces
         if: failure()
         uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
-          name: test-results-${{ matrix.screen }}
+          name: test-results-${{ matrix.screen }}-${{ strategy.job-index }}
           path: test-results/
           if-no-files-found: ignore
           retention-days: 1

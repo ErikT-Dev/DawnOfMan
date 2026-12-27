@@ -208,3 +208,11 @@ Give `exact: true` for a name that ends in a number.
 **Why:** a test took the last round of an old match for the first round of a new one and went on before
 the new match had started.
 **Enforced by:** judgment.
+
+### A busy temp drive fails the timed tests (`core`)
+Local test databases and servers write to the system's temp folder. When timed scenarios fail or server tests time out, also on the commit
+before the change, compare the disks' write times. If the temp folder's drive is the slow one, run the same check with `TEMP` and `TMP`
+set, for that command only, to an ignored folder on another drive, and delete the folder afterwards. The check itself stays unchanged.
+**Why:** five runs failed on code that was right, with the processor half idle; the temp folder's drive was saturated, and the same check
+passed at once with the temp folder on the other drive.
+**Enforced by:** judgment.

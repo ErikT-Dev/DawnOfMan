@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { sampleView } from "../../hosts/testing/sampleView";
+import type { EventSpot } from "../../shared/EventSpot";
 import type { FaceUpHexView } from "../../shared/FaceUpHexView";
 import type { PlayerView } from "../../shared/PlayerView";
 import { sampleTribe } from "../../shared/testing/sampleTribe";
@@ -173,6 +174,20 @@ describe("hexBoardsOf", () => {
     expect(meadows === undefined ? null : hexBoardSvg(meadows).match(borders)).toHaveLength(1);
   });
 
+  it("draws a bottom border with the colour of every event under the board", () => {
+    const view = viewWithImprovedForest();
+    const [forest] = hexBoardsOf(view, null);
+    const shades = /<linearGradient /gu;
+    function shadesWith(eventSpots: ReadonlyArray<EventSpot>): number {
+      return forest === undefined
+        ? 0
+        : [...hexBoardSvg({ ...forest, eventSpots }).matchAll(shades)].length;
+    }
+    expect(shadesWith([])).toBe(0);
+    expect(shadesWith(["Plenty"])).toBe(1);
+    expect(shadesWith(["Inhospitable", "Easy going"])).toBe(2);
+  });
+
   it("draws a tapped badge with a dashed ring", () => {
     expect(pieceBadgeSvg({ piece: "Warrior", isTapped: true }, 2)).toContain("stroke-dasharray");
     expect(pieceBadgeSvg({ piece: "Warrior", isTapped: false }, 2)).not.toContain(
@@ -189,9 +204,9 @@ describe("hexBoardsOf", () => {
         .getAllByRole("listitem")
         .map((item) => item.textContent),
     ).toEqual([
-      "Hex 2, Forest: Mushrooms, forage Food; foraging gives +4 Food (improved), -1 Culture; " +
+      "Human and settlement in Forest: Mushrooms, forage Food; foraging gives +4 Food (improved), -1 Culture; " +
         "you have a tech for its food type; blue Settlement; blue Human; selected",
-      "Hex 12, Meadows: Grains, forage Food; foraging gives +3 Food; red Warrior, tapped",
+      "Warrior in Meadows: Grains, forage Food; foraging gives +3 Food; red Warrior, tapped",
     ]);
   });
 });

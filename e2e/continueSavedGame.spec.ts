@@ -12,6 +12,7 @@ import { expectNoLeaks } from "./expectNoLeaks";
 import { freshWindow } from "./freshWindow";
 import { latestViewIn } from "./latestViewIn";
 import { leaveMatch } from "./leaveMatch";
+import { ownUnitOn } from "./ownUnitOn";
 import { scoutAndMove } from "./scoutAndMove";
 import { startMatchOfThree } from "./startMatchOfThree";
 import { test } from "./test";
@@ -77,7 +78,7 @@ test("a match closed by vote goes on in fresh windows from the same turn and clo
   test.setTimeout(TEST_TIME_MS);
   const { code, inOrder } = await startMatchOfThree({ browser, page, baseURL });
   const [first, second, third] = inOrder;
-  const { movedTo } = await scoutAndMove(first.page);
+  const { movedTo } = await scoutAndMove(first.page, { request, code, players: 3 });
 
   const closing =
     await test.step("everyone sees the vote, and the last yes closes it", async () => {
@@ -127,7 +128,7 @@ test("a match closed by vote goes on in fresh windows from the same turn and clo
     const seenAt = Date.now();
     await expect(one.page.getByText("Your turn")).toBeVisible();
     await expect(two.page.getByText(`${one.username}'s turn`)).toBeVisible();
-    await expect(one.page.getByRole("button", { name: `Human on ${movedTo}` })).toBeVisible();
+    await expect(ownUnitOn(one.page, movedTo)).toBeVisible();
 
     const view = latestViewIn(one.traffic);
     const timeLeft = timeLeftAt(closing) + FIRST_ROUND_FREE_TIME_MS;
@@ -182,7 +183,7 @@ test("the others play on without a player who leaves, until the last one wins", 
     await expect(tribe.getByText("Left", { exact: true })).toBeVisible();
   }
 
-  await scoutAndMove(third.page);
+  await scoutAndMove(third.page, { request, code, players: 3 });
   await endTurn(third, first);
   await expect(first.page.getByRole("heading", { name: "Round 2", exact: true })).toBeVisible();
   await endTurnLosingAUnitIfAsked(first, third);

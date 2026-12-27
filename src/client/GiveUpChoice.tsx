@@ -1,6 +1,6 @@
-import { useId, type ReactElement } from "react";
+import type { ReactElement } from "react";
 import type { Resource } from "../shared/Resource";
-import controls from "./controls.module.css";
+import { ChoiceButtons } from "./ChoiceButtons";
 
 type Props = {
   readonly label: string;
@@ -9,30 +9,17 @@ type Props = {
   readonly onChoose: (giveUp: Resource | null) => void;
 };
 
-const NOTHING_TO_GIVE_UP = "";
+const NOTHING_TO_GIVE_UP = "Nothing";
 
 export function GiveUpChoice({ label, held, giveUp, onChoose }: Props): ReactElement {
-  const selectId = useId();
   return (
-    <div className={controls["field"]}>
-      <label htmlFor={selectId} className={controls["label"]}>
-        {label}
-      </label>
-      <select
-        id={selectId}
-        className={controls["input"]}
-        value={giveUp ?? NOTHING_TO_GIVE_UP}
-        onChange={(event) => {
-          onChoose(held.find((resource) => resource === event.target.value) ?? null);
-        }}
-      >
-        <option value={NOTHING_TO_GIVE_UP}>Nothing</option>
-        {held.map((resource) => (
-          <option key={resource} value={resource}>
-            {resource}
-          </option>
-        ))}
-      </select>
-    </div>
+    <ChoiceButtons
+      label={label}
+      options={[NOTHING_TO_GIVE_UP, ...held]}
+      chosen={giveUp ?? NOTHING_TO_GIVE_UP}
+      onChoose={(option) => {
+        onChoose(option === NOTHING_TO_GIVE_UP ? null : option);
+      }}
+    />
   );
 }

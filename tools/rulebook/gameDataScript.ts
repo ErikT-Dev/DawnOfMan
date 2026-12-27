@@ -1,3 +1,4 @@
+import { techFileName } from "../../src/shared/techFileName.ts";
 import type { DiscoveryCard } from "./DiscoveryCard.ts";
 import type { Hex } from "./Hex.ts";
 import { renderInline } from "./renderInline.ts";
@@ -22,7 +23,11 @@ function cardForPage(card: DiscoveryCard): Readonly<Record<string, unknown>> {
     no: card.card,
     age: card.age,
     rel: card.related,
-    techs: card.techs.map((tech) => ({ n: tech.name, e: renderInline(tech.effect, NO_LINKS) })),
+    techs: card.techs.map((tech) => ({
+      n: tech.name,
+      e: renderInline(tech.effect, NO_LINKS),
+      p: techFileName(tech.name),
+    })),
     unlocks: card.unlocks,
     text: searchText.toLowerCase(),
   };

@@ -6,7 +6,7 @@ export const RULEBOOK_PATHS = {
   iconFolder: "src/client/icons",
   designTokens: "src/client/styles/designTokens.css",
   fontFolder: "node_modules/@fontsource",
-  artFolder: "docs/rulebook/art",
+  techPictureFolder: "public/tech-pictures/small",
   designFolder: "docs/design/map",
   published: "docs/rulebook/published.json",
   output: "dist/rulebook/index.html",

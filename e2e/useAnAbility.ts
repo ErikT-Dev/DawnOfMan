@@ -5,11 +5,13 @@ import { discoverTechs } from "./discoverTechs";
 import { ownBoard } from "./ownBoard";
 import { rowCardTechs } from "./rowCardTechs";
 import { takeCard } from "./takeCard";
+import { tilesToChoose } from "./tilesToChoose";
 
+const ANSWER_TIME_MS = 10_000;
 const FOOD_TRACK = /Food\s*(?<food>\d+) of/u;
 
 async function foodOf(page: Page): Promise<number> {
-  const tracks = (await ownBoard(page).getByLabel("Tracks").textContent()) ?? "";
+  const tracks = (await ownBoard(page).getByLabel("Food and Health").textContent()) ?? "";
   return Number(FOOD_TRACK.exec(tracks)?.groups?.["food"] ?? "-1");
 }
 
@@ -27,5 +29,15 @@ export async function useAnAbility(
   await expect(use).toBeVisible();
   const foodBefore = await foodOf(page);
   await use.click();
+  const human = tilesToChoose(page).first();
+  await expect(async () => {
+    expect((await human.isVisible()) || (await foodOf(page)) > foodBefore).toBe(true);
+  }).toPass({ timeout: ANSWER_TIME_MS });
+  if (await human.isVisible()) {
+    await human.click();
+    await tilesToChoose(page)
+      .and(page.getByRole("button", { name: /^Use: / }))
+      .click();
+  }
   await expect.poll(async () => foodOf(page)).toBeGreaterThan(foodBefore);
 }

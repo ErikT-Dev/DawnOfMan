@@ -12,13 +12,13 @@ it("shows every model preview and island screenshot linked from the report folde
   writeFileSync(join(screens, "models", "village.png"), "");
   writeFileSync(join(screens, "models", "city.png"), "");
   writeFileSync(join(screens, "models", "notes.txt"), "");
-  writeFileSync(join(screens, "island.spec.ts", "island-whole-1280x720.png"), "");
+  writeFileSync(join(screens, "island.spec.ts", "island-whole-1280x720.webp"), "");
   const { html } = picturesSection(screens, report);
   expect(html.match(/<img /gu)).toHaveLength(3);
   expect(html.indexOf('src="screens/models/city.png"')).toBeLessThan(
     html.indexOf('src="screens/models/village.png"'),
   );
-  expect(html).toContain('src="screens/island.spec.ts/island-whole-1280x720.png"');
+  expect(html).toContain('src="screens/island.spec.ts/island-whole-1280x720.webp"');
   expect(html).not.toContain("notes.txt");
 });
 

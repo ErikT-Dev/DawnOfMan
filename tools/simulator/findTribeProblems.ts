@@ -1,5 +1,5 @@
 import { CRAFT_PER_EXPERIENCE } from "../../src/rules/CRAFT_PER_EXPERIENCE.ts";
-import { EXPERIENCE_LIMIT } from "../../src/rules/EXPERIENCE_LIMIT.ts";
+import { EXPERIENCE_LIMIT } from "../../src/shared/EXPERIENCE_LIMIT.ts";
 import { foodLimitOf } from "../../src/rules/foodLimitOf.ts";
 import { healthLimitOf } from "../../src/rules/healthLimitOf.ts";
 import { resourceLimitOf } from "../../src/rules/resourceLimitOf.ts";

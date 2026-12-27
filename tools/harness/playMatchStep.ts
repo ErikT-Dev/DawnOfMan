@@ -8,10 +8,14 @@ import { readRoomRows } from "./readRoomRows.ts";
 import { readSavedMatch } from "./readSavedMatch.ts";
 import { replyAfter } from "./replyAfter.ts";
 import type { RoomConnection } from "./RoomConnection.ts";
+import type { SentStep } from "./SentStep.ts";
+import { sentStepsOf } from "./sentStepsOf.ts";
 import type { SiteBindings } from "./SiteBindings.ts";
 import type { SiteContext } from "./SiteContext.ts";
 
 type MatchStep = { readonly as: string; readonly tab: number; readonly step: GameStep };
+
+type SentMatchStep = Omit<MatchStep, "step"> & { readonly step: SentStep };
 
 type PlayerInMatch = { readonly roomId: string; readonly account: string };
 
@@ -50,9 +54,9 @@ async function isConnected(
   return (await env.ROOMS.getByName(roomId).connectedAccounts()).includes(account);
 }
 
-export async function playMatchStep(
+async function sendMatchStep(
   context: SiteContext,
-  { as: name, tab, step }: MatchStep,
+  { as: name, tab, step }: SentMatchStep,
 ): Promise<string> {
   const account = accountNamed(context, name);
   const { connection, token } = account;
@@ -68,6 +72,20 @@ export async function playMatchStep(
   const reply = await replyAfter(connection, sentAt, `the reply to ${step.action} of ${name}`);
   if (reply !== "accepted" && !(await isConnected(context, player))) {
     await forgetConnection(context, account, connection);
+  }
+  return reply;
+}
+
+export async function playMatchStep(
+  context: SiteContext,
+  { step, ...player }: MatchStep,
+): Promise<string> {
+  let reply = "accepted";
+  for (const sent of sentStepsOf(step)) {
+    reply = await sendMatchStep(context, { ...player, step: sent });
+    if (reply !== "accepted") {
+      return reply;
+    }
   }
   return reply;
 }

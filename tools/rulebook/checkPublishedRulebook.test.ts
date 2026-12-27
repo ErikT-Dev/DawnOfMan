@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkPublishedRulebook } from "./checkPublishedRulebook.ts";
 
-const EXPECTED = { "index.html": "aaa", "art/c1.jpg": "bbb" };
+const EXPECTED = { "index.html": "aaa", "tech-pictures/small/fire.webp": "bbb" };
 
 function publishedWith(files: Readonly<Record<string, string>>) {
   return { slug: "slug", url: "url", version: "1", files };
@@ -29,8 +29,11 @@ describe("the published rulebook check", () => {
   it("reports pictures missing from or left over on the published page", () => {
     const problems = checkPublishedRulebook(
       EXPECTED,
-      publishedWith({ "index.html": "aaa", "art/c2.jpg": "ccc" }),
+      publishedWith({ "index.html": "aaa", "tech-pictures/small/grief.webp": "ccc" }),
     );
-    expect(problems.map((problem) => problem.where)).toEqual(["art/c1.jpg", "art/c2.jpg"]);
+    expect(problems.map((problem) => problem.where)).toEqual([
+      "tech-pictures/small/fire.webp",
+      "tech-pictures/small/grief.webp",
+    ]);
   });
 });

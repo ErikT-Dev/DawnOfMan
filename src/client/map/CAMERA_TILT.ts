@@ -1,0 +1,3 @@
+import { CAMERA_POSITION } from "./CAMERA_POSITION";
+
+export const CAMERA_TILT = Math.atan2(CAMERA_POSITION[2], CAMERA_POSITION[1]);

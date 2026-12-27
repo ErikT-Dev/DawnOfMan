@@ -6,6 +6,8 @@ import { TRADITIONS } from "../shared/TRADITIONS";
 import type { TribeView } from "../shared/TribeView";
 import dialog from "./GameDialog.module.css";
 import { hexEffectText } from "./hexEffectText";
+import { StatText } from "./icons/StatText";
+import type { TileAction } from "./TileAction";
 import { TraditionItem } from "./TraditionItem";
 import styles from "./TraditionsWindow.module.css";
 
@@ -14,13 +16,17 @@ type Props = {
   readonly tribe: TribeView;
   readonly canAct: boolean;
   readonly onSend: (intent: GameIntent) => void;
+  readonly onChooseTile: (action: TileAction) => void;
 };
 
 export function TraditionList(props: Props): ReactElement {
   return (
     <section className={styles["column"]}>
       <h3 className={dialog["label"]}>
-        Traditions · {hexEffectText(TRADITION_COST)}, upkeep level +1
+        <StatText
+          text={`Traditions · ${hexEffectText(TRADITION_COST)}, upkeep level +1`}
+          tone="own-light"
+        />
       </h3>
       <ul className={styles["traditions"]} aria-label="Traditions">
         {TRADITIONS.map((tradition) => (

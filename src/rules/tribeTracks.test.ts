@@ -55,7 +55,7 @@ describe("the actions on the tribe's tracks", () => {
 
   it("turns 5 craft from scouting into 1 experience", () => {
     const state = stateWith({ craft: 4, experience: 2 });
-    const scouted = applied(state, { type: "scout", unit: "0,0", reveal: ["-1,1"], by: 1, receivedAt: 0 });
+    const scouted = applied(state, { type: "start_scouting", unit: "0,0", at: "-1,1", by: 1, receivedAt: 0 });
     expect(scouted.tribes[0]).toMatchObject({ craft: 0, experience: 3 });
   });
 

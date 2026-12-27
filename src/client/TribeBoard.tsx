@@ -1,32 +1,43 @@
-import { useId, useState, type ReactElement } from "react";
+import { useId, type ReactElement } from "react";
 import type { GameIntent } from "../shared/GameIntent";
 import type { PlayerView } from "../shared/PlayerView";
-import type { Resource } from "../shared/Resource";
 import type { Seat } from "../shared/Seat";
 import { AbilityControls } from "./AbilityControls";
 import { BoardActions } from "./BoardActions";
-import { BoardTracks } from "./BoardTracks";
 import styles from "./GameScreen.module.css";
-import { HeldCards } from "./HeldCards";
 import { isFreeToAct } from "./isFreeToAct";
 import { isStillPlaying } from "./isStillPlaying";
 import { LearningsList } from "./LearningsList";
-import { ownGiveUp } from "./ownGiveUp";
-import { OwnGiveUpChoice } from "./OwnGiveUpChoice";
 import { playerName } from "./playerName";
+import { pointBoxesOf } from "./pointBoxesOf";
+import { ResourceRow } from "./ResourceRow";
+import { StealableCards } from "./StealableCards";
 import stats from "./StatsPanel.module.css";
-import { TribeHoldings } from "./TribeHoldings";
+import type { TileAction } from "./TileAction";
+import type { TileBonusChoice } from "./TileBonusChoice";
+import { TileBonusList } from "./TileBonusList";
+import type { TileList } from "./TileList";
+import { TrackBoxes } from "./TrackBoxes";
+import { trackBoxesOf } from "./trackBoxesOf";
+import { TrackLines } from "./TrackLines";
+import { trackLinesOf } from "./trackLinesOf";
+import { TrackMeters } from "./TrackMeters";
+import { trackMetersOf } from "./trackMetersOf";
+import { TribePieces } from "./TribePieces";
 
 type Props = {
   readonly view: PlayerView;
   readonly seat: Seat;
   readonly players: ReadonlyArray<string>;
+  readonly tileList: TileList;
+  readonly tileBonusChoice: TileBonusChoice;
   readonly onSend: (intent: GameIntent) => void;
+  readonly onChooseTile: (action: TileAction | null) => void;
 };
 
-export function TribeBoard({ view, seat, players, onSend }: Props): ReactElement | null {
+export function TribeBoard(props: Props): ReactElement | null {
+  const { view, seat, players, tileList, tileBonusChoice, onSend, onChooseTile } = props;
   const headingId = useId();
-  const [chosenGiveUp, setChosenGiveUp] = useState<Resource | null>(null);
   const tribe = view.tribes.find((candidate) => candidate.seat === seat);
   if (tribe === undefined) {
     return null;
@@ -34,42 +45,36 @@ export function TribeBoard({ view, seat, players, onSend }: Props): ReactElement
   const isOwnBoard = seat === view.seat;
   const canActOnBoard = isOwnBoard && isStillPlaying(view) && view.waitingChoice?.by !== view.seat;
   const canPlayCards = isFreeToAct(view);
-  const stealGiveUp = ownGiveUp(view, chosenGiveUp);
-  function steal(card: number): void {
-    onSend(
-      stealGiveUp === null
-        ? { type: "steal_card", card }
-        : { type: "steal_card", card, makeRoom: stealGiveUp },
-    );
-  }
   const title = isOwnBoard ? "Your board" : `${playerName(players, seat)}'s board`;
   return (
     <section className={stats["board"]} aria-labelledby={headingId}>
       <h3 id={headingId} className={styles["panelHeading"]}>
         {title}
       </h3>
-      <BoardTracks tribe={tribe} />
-      {canPlayCards && !isOwnBoard ? (
-        <OwnGiveUpChoice
-          view={view}
-          label="Give up when a stolen card's bonus fills the pool"
-          giveUp={stealGiveUp}
-          onChoose={setChosenGiveUp}
+      <TrackBoxes label="Points" boxes={pointBoxesOf(tribe)} />
+      <TrackMeters meters={trackMetersOf(tribe)} />
+      <ResourceRow tribe={tribe} />
+      <TrackBoxes label="Tracks" boxes={trackBoxesOf(tribe)} />
+      <TribePieces view={view} tribe={tribe} tileList={tileList} />
+      {isOwnBoard ? (
+        <TileBonusList
+          bonuses={view.own.tileBonuses}
+          homeTerrain={tribe.homeTerrain}
+          choice={tileBonusChoice}
         />
       ) : null}
-      <TribeHoldings view={view} tribe={tribe} />
+      {canActOnBoard ? (
+        <BoardActions tribe={tribe} payable={view.own.boardActions} onSend={onSend} />
+      ) : null}
+      <TrackLines lines={trackLinesOf(tribe)} />
       {isOwnBoard ? (
         <LearningsList learnings={view.own.learnings} />
       ) : (
-        <>
-          <HeldCards label="Cards held" cards={tribe.cards} onSteal={canPlayCards ? steal : null} />
-          <HeldCards label="Complete cards" cards={tribe.complete} onSteal={null} />
-        </>
+        <StealableCards view={view} tribe={tribe} canSteal={canPlayCards} onSend={onSend} />
       )}
       {canPlayCards && isOwnBoard ? (
-        <AbilityControls view={view} tribe={tribe} onSend={onSend} />
+        <AbilityControls view={view} tribe={tribe} onSend={onSend} onChooseTile={onChooseTile} />
       ) : null}
-      {canActOnBoard ? <BoardActions tribe={tribe} onSend={onSend} /> : null}
     </section>
   );
 }

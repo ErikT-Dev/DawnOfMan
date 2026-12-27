@@ -12,7 +12,8 @@ export const UNIT_ON_EVENT_HEX: MatchMoment<true> = {
     const isOnEventHex = state.hexes.some(
       (hex) => places.includes(hex.at) && eventSpotsOf(state.events, hex).length > 0,
     );
-    return state.waitingChoice === null && isEachUnitNamedOnce && isOnEventHex ? true : null;
+    const isTurnFree = state.waitingChoice === null && state.scouting === null;
+    return isTurnFree && isEachUnitNamedOnce && isOnEventHex ? true : null;
   },
   staysPossible: () => true,
   mostSteps: MOST_BOT_STEPS,

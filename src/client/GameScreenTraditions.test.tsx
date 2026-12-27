@@ -8,7 +8,10 @@ import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openDiscoveries } from "./testing/openDiscoveries";
 import { openGameScreen } from "./testing/openGameScreen";
+import { pressButton } from "./testing/pressButton";
 import { tribeCardText } from "./testing/tribeCardText";
+import { withEveryBoardAction } from "./testing/withEveryBoardAction";
+import { withTileChoices } from "./testing/withTileChoices";
 
 function openWithView(view: PlayerView): FakeGameRooms {
   const rooms = new FakeGameRooms();
@@ -67,16 +70,14 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
     expect(window.textContent).not.toContain("Home terrain:");
   });
 
-  it("adopts a tradition, and chooses the home terrain on a hex of the player's Human", () => {
-    const rooms = openWithView(
-      viewWith({
-        traditions: { ...sampleTribe(1, []).traditions, "Healthier life": 1 },
-      }),
-    );
+  it("adopts a tradition, and chooses the home terrain on the map with the window closed", () => {
+    const view = viewWith({
+      traditions: { ...sampleTribe(1, []).traditions, "Healthier life": 1 },
+    });
+    const rooms = openWithView(withTileChoices(view, { homeTerrain: ["0,0", "1,0"] }));
     const window = openTraditions();
     expect(buttonStates(window, "Traditions")).toEqual({
-      "Adopt on Hex 2, Forest": "offered",
-      "Adopt on Hex 12, Meadows": "offered",
+      "Adopt Choose home terrain": "offered",
       "Adopt Better storage": "offered",
       "Adopt More resources": "offered",
       "Adopt Healthier life": "greyed out",
@@ -84,8 +85,11 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
       "Adopt Free exhaustion": "offered",
       "Adopt Free recovery": "offered",
     });
-    fireEvent.click(within(window).getByRole("button", { name: "Adopt Better storage" }));
-    fireEvent.click(within(window).getByRole("button", { name: "Adopt on Hex 12, Meadows" }));
+    pressButton("Adopt Better storage");
+    pressButton("Adopt Choose home terrain");
+    expect(screen.queryByRole("dialog", { name: "Traditions" })).toBeNull();
+    pressButton("Home here: Human in Meadows");
+    pressButton("Adopt: Human in Meadows");
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "adopt_tradition", tradition: "Better storage" }),
       expect.objectContaining({
@@ -95,6 +99,14 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
       }),
     ]);
     expect(rooms.room.sentMessages()[0]).not.toHaveProperty("at");
+  });
+
+  it("greys out the home terrain while no tile can be chosen for it", () => {
+    openWithView(viewWith({}));
+    expect(buttonStates(openTraditions(), "Traditions")).toMatchObject({
+      "Adopt Choose home terrain": "greyed out",
+      "Adopt Better storage": "offered",
+    });
   });
 
   it("shows the spirit guidances' prices and receives one not yet received", () => {
@@ -132,16 +144,16 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
     const tribes = within(screen.getByRole("list", { name: "Tribes" }))
       .getAllByRole("listitem")
       .map(tribeCardText);
-    expect(tribes[0]).toContain("VP 7, Age 0 · 2 units · 0 settlements · 3 end points");
-    expect(tribes[1]).toContain("VP 4, Age 0 · 0 units · 0 settlements · 1 end point");
+    expect(tribes[0]).toContain("Victory points 7, Age 0 · 2 units · 0 settlements · 3 end points");
+    expect(tribes[1]).toContain("Victory points 4, Age 0 · 0 units · 0 settlements · 1 end point");
     const tracks = within(screen.getByRole("region", { name: "Your board" })).getByLabelText(
-      "Tracks",
+      "Points",
     );
     expect(tracks.textContent).toContain("End points3");
   });
 
   it("names the winner at the end of the match and removes the game controls", () => {
-    openWithView({ ...viewWith({}), winners: [2] });
+    openWithView({ ...withEveryBoardAction(viewWith({})), winners: [2] });
     const notice = screen.getByRole("region", { name: "The match is over" });
     expect(notice.textContent).toContain("The winner is Bob.");
     expect(screen.queryByRole("button", { name: "End turn" })).toBeNull();
@@ -151,7 +163,7 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
     for (const take of screen.getAllByRole("button", { name: /^Take /u })) {
       expect(take.matches(":disabled")).toBe(true);
     }
-    expect(screen.queryByRole("button", { name: "Turn 1 Influence into craft" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "1 Influence: +1 craft" })).toBeNull();
     const window = openTraditions();
     expect(Object.values(buttonStates(window, "Traditions"))).not.toContain("offered");
   });

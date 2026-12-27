@@ -1,4 +1,5 @@
 .page {
+  isolation: isolate;
   box-sizing: border-box;
   min-height: 100vh;
   display: flex;
@@ -9,6 +10,8 @@
 }
 
 .message {
+  composes: hide from "./Hide.module.css";
+
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -16,10 +19,6 @@
   gap: var(--space-medium);
   max-width: 32em;
   padding: var(--space-large);
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-window);
-  background: var(--colour-panel);
-  box-shadow: var(--shadow-panel);
   text-align: center;
 }
 

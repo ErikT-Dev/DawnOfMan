@@ -21,7 +21,9 @@ export function timeOutTurn(state: GameState, action: TimeOutAction): GameState 
   if (deadline === null || action.by !== state.turn || action.receivedAt < deadline) {
     throw new Error(`seat ${String(action.by)} has no turn that timed out`);
   }
-  const ended = endTurn(endTurnClock(withoutLostGain(state), deadline));
+  const ended = endTurn(
+    endTurnClock({ ...withoutLostGain(state), scouting: null }, deadline),
+  );
   const timedOut = { ...ended, timedOutSeats: [...ended.timedOutSeats, action.by] };
   return withClocksSettled(state, timedOut, deadline);
 }

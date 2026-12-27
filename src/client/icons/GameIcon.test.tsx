@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { EXTRA_TYPES } from "../../shared/EXTRA_TYPES";
 import { GAME_ICON_NAMES } from "./GAME_ICON_NAMES";
 import { GameIcon } from "./GameIcon";
 import { iconFileName } from "./iconFileName";
@@ -50,6 +51,14 @@ describe("GameIcon", () => {
     render(<GameIcon name="Food" label="Food in the text colour" tone="current" />);
     expect(screen.getByRole("img", { name: "Warrior" }).style.color).toBe("");
     expect(screen.getByRole("img", { name: "Food in the text colour" }).style.color).toBe("");
+  });
+
+  it.each(EXTRA_TYPES)("draws %s in full colour with a dark outline, on any ground", (name) => {
+    render(<GameIcon name={name} label={name} tone="own-light" />);
+    const icon = screen.getByRole("img", { name });
+    expect(icon.style.color).toBe("");
+    expect(icon.innerHTML).toContain('stroke="#2a1a10"');
+    expect(icon.innerHTML).not.toContain("currentColor");
   });
 
   it("keeps exactly one drawing file for every icon", () => {

@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { NO_TILE_CHOICES } from "../shared/NO_TILE_CHOICES";
 import { createMatch } from "./createMatch";
 import { createStateFromGiven } from "./createStateFromGiven";
+import { hexDistance } from "./hexDistance";
 import { sharedViewOf } from "./sharedViewOf";
 import { viewFor } from "./viewFor";
 
+const NOT_SCOUTING = { hexesPerScouting: 2, scouting: null } as const;
 const STATE = createStateFromGiven({
   round: 2,
   turn: 2,
@@ -172,25 +175,50 @@ describe("viewFor", () => {
       },
     });
     expect(viewFor(state, 1, 0).own).toEqual({
-      domesticationRange: 0,
       hexes: [
         { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
         { at: "3,0", effect: { Food: 4 }, hasFoodTypeTech: true },
       ],
       learnings: {
-        foraging: [{ hexes: "Berries", connectedTo: null, gain: { Food: 1 }, from: ["Berry Eating"] }],
         bonuses: [],
         lasting: [],
       },
+      stealPrices: [],
+      boardActions: { boxes: [], clearMarks: false, influenceToCraft: true },
+      tileBonuses: [
+        {
+          hexes: "Berries",
+          connectedTo: null,
+          gain: { Food: 1 },
+          at: ["3,0"],
+          from: ["Berry Eating"],
+        },
+      ],
+      tileChoices: {
+        ...NO_TILE_CHOICES,
+ homeTerrain: ["0,0"],
+        units: [
+          {
+            unit: "0,0",
+            move: [],
+            scout: ["1,0"],
+            attack: [],
+            create: [],
+            buildHelpers: [],
+            upgradeHelpers: [],
+            rebuild: [],
+            domesticate: [],
+          },
+        ],
+      },
+      ...NOT_SCOUTING,
     });
     expect(viewFor(state, 2, 0).own).toEqual({
-      domesticationRange: 1,
       hexes: [
         { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
         { at: "3,0", effect: { Food: 3 }, hasFoodTypeTech: false },
       ],
       learnings: {
-        foraging: [],
         bonuses: [
           {
             text: "Domestication range +1 and domestication costs 1 Production less",
@@ -199,6 +227,11 @@ describe("viewFor", () => {
         ],
         lasting: [],
       },
+      stealPrices: [],
+      boardActions: { boxes: [], clearMarks: false, influenceToCraft: true },
+      tileBonuses: [],
+      tileChoices: NO_TILE_CHOICES,
+      ...NOT_SCOUTING,
     });
   });
 
@@ -249,7 +282,7 @@ describe("viewFor", () => {
     expect(text).not.toMatch(/"(?:decks|eventDeck|seed)"/u);
   });
 
-  it("lists the hexes by place so their order tells nothing about the face-down hexes", () => {
+  it("lists only the hexes in sight, by place, so their order tells nothing about the face-down hexes", () => {
     [1, 2, 3].forEach((seed) => {
       const { state } = createMatch(2, seed, 0);
       const shown = viewFor(state, 1, 0).hexes;
@@ -264,7 +297,13 @@ describe("viewFor", () => {
         .filter((hex) => hex.kind === "face_down")
         .map(({ at }) => numberAt.get(at) ?? 0);
       expect(isByPlace).toBe(true);
-      expect(shown.map(({ at }) => at).sort()).toEqual(state.hexes.map(({ at }) => at).sort());
+      expect(shown.map(({ at }) => at).sort()).toEqual(
+        state.hexes
+          .filter(({ at }) => state.hexes.some((other) => other.isFaceUp && hexDistance(other.at, at) <= 1))
+          .map(({ at }) => at)
+          .sort(),
+      );
+      expect(shown.length).toBeLessThan(state.hexes.length);
       expect(faceDownNumbers).not.toEqual([...faceDownNumbers].sort((first, second) => first - second));
     });
   });

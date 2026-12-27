@@ -4,6 +4,7 @@ import styles from "./DiscoveriesWindow.module.css";
 import { DiscoveryCard } from "./DiscoveryCard";
 import { DiscoveryCardTech } from "./DiscoveryCardTech";
 import dialog from "./GameDialog.module.css";
+import { StatText } from "./icons/StatText";
 
 type Props = {
   readonly card: number;
@@ -22,7 +23,7 @@ export function RowCard({ card, price, canTake, onTake }: Props): ReactElement {
       disabled={!canTake}
       onClick={onTake}
     >
-      {takeText}
+      <StatText text={takeText} tone="own-light" />
     </button>
   );
   return (
@@ -30,8 +31,8 @@ export function RowCard({ card, price, canTake, onTake }: Props): ReactElement {
       {cardTechsOf(card).map((tech) => (
         <DiscoveryCardTech
           key={tech.name}
-          card={card}
           tech={tech}
+          tone="own-dark"
           isDiscovered={false}
           heading={<b>{tech.name}</b>}
         >

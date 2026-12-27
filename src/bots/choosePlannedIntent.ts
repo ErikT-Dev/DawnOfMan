@@ -38,12 +38,7 @@ function movesOffInhospitableHexes(view: PlayerView, tribe: TribeView): Readonly
 }
 
 function scoutsOffInhospitableHexes(view: PlayerView, tribe: TribeView): ReadonlyArray<GameIntent> {
-  return scoutIntents(view, tribe).filter(
-    (intent) =>
-      intent.type === "scout" &&
-      intent.moveTo !== undefined &&
-      isInhospitableHex(view, intent.unit),
-  );
+  return scoutIntents(view, tribe).filter(({ unit }) => isInhospitableHex(view, unit));
 }
 
 function isOnOneCard(tribe: TribeView, techs: ReadonlyArray<string>): boolean {

@@ -3,11 +3,8 @@ import * as v from "valibot";
 import { describe, expect, it, vi } from "vitest";
 import { sampleView } from "../hosts/testing/sampleView";
 import { ACTION_ID_SCHEMA } from "../shared/ACTION_ID_SCHEMA";
-import type { HexKey } from "../shared/HexKey";
-import type { PlayerView } from "../shared/PlayerView";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import { sampleTribe } from "../shared/testing/sampleTribe";
-import { REASON_TEXTS } from "./REASON_TEXTS";
 import { ANN_TOKEN } from "./testing/FakeSite";
 import { deliverView } from "./testing/deliverView";
 import { FakeGameRooms } from "./testing/FakeGameRooms";
@@ -16,20 +13,6 @@ import { openGameScreen } from "./testing/openGameScreen";
 import { tribeCardText } from "./testing/tribeCardText";
 
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
-
-function scoutingView(faceDown: ReadonlyArray<HexKey>): PlayerView {
-  const view = sampleView(1);
-  return {
-    ...view,
-    hexes: [...view.hexes, ...faceDown.map((at) => ({ kind: "face_down" as const, at }))],
-  };
-}
-
-function buttonNames(listName: string): ReadonlyArray<string> {
-  return within(screen.getByRole("list", { name: listName }))
-    .getAllByRole("button")
-    .map((button) => button.textContent);
-}
 
 describe("GameScreen", () => {
   it("opens the room's connection with the player's token and says it is connecting", () => {
@@ -53,10 +36,10 @@ describe("GameScreen", () => {
         .getAllByRole("listitem")
         .map(tribeCardText),
     ).toEqual([
-      "Ann (you) · blue · Playing · Influence 1, Strength 0, VP 0, Age 0 · 1 unit · 0 settlements · 0 end points · Time bank 15:00",
-      "Bob · red · Waiting · Influence 3, Strength 4, VP 2, Age 1 · 0 units · 0 settlements · 0 end points · Time bank 15:00",
+      "Ann (you) · blue · Playing · Influence 1, Strength 0, Victory points 0, Age 0 · 1 unit · 0 settlements · 0 end points · Time bank 15:00",
+      "Bob · red · Waiting · Influence 3, Strength 4, Victory points 2, Age 1 · 0 units · 0 settlements · 0 end points · Time bank 15:00",
     ]);
-    expect(screen.getByRole("button", { name: "Human on Hex 2, Forest" })).toBeDefined();
+    expect(screen.getByRole("list", { name: "Your units" }).textContent).toBe("Human in Forest");
     deliverView(rooms, { ...sampleView(2), round: 2, season: "winter", turn: 2 });
     expect(screen.getByText("Winter")).toBeDefined();
     expect(screen.getByText("Bob's turn")).toBeDefined();
@@ -67,17 +50,18 @@ describe("GameScreen", () => {
     openGameScreen(rooms);
     deliverView(rooms, sampleView(1));
     const board = screen.getByRole("region", { name: "Your board" });
-    expect(within(board).getByLabelText("Tracks").textContent).toBe(
-      "Victory points0End points0Food4 of 6Health7 of 8Action2 of 2Influence1 of 1Influence unspent0" +
-        "Strength0Strength in effect0Hex upgradesNoneUpkeep level0Upkeep costNothing" +
-        "Experience1Marked boxesNoneCraft2Exhaustion counters3 in supplyAge0" +
-        "Mastered agesNoneHolding places0 of 3 usedHome terrainNot chosenUnlockedNothing yet" +
-        "TraditionsNoneSpirit guidanceNone",
-    );
+    expect(
+      ["Points", "Food and Health", "Tracks", "Supplies and gains"].map(
+        (label) => within(board).getByLabelText(label).textContent,
+      ),
+    ).toEqual([
+      "Victory points0Age0End points0",
+      "Food4 of 6Health7 of 8",
+      "Action2 of 2Influence1 of 1Strength0Strength in effect0Upkeep level0Experience1Craft2",
+      "Exhaustion counters3 in supplyHolding places0 of 3 used",
+    ]);
     expect(within(board).getByRole("heading", { name: "Resources 4 of 6" })).toBeDefined();
-    expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe(
-      "Human on Hex 2, Forest",
-    );
+    expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe("Human in Forest");
     expect(screen.queryByRole("list", { name: "Card row" })).toBeNull();
     openDiscoveries();
     expect(screen.getByRole("list", { name: "Cards held" }).textContent).toBe(
@@ -115,125 +99,18 @@ describe("GameScreen", () => {
     const board = screen.getByRole("region", { name: "Bob's board" });
     const tracks = within(board).getByLabelText("Tracks").textContent;
     expect(tracks).toContain("Upkeep level7Upkeep cost3 Food");
-    expect(tracks).toContain("Marked boxes1, 5");
-    expect(tracks).toContain("Home terrainMeadowsUnlockedvillage");
+    expect(tracks).not.toContain("Marked boxes");
+    expect(within(board).getByLabelText("Supplies and gains").textContent).toContain(
+      "Home terrainMeadowsUnlockedvillage",
+    );
     expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe(
-      "Human on Hex 12, Meadows, tapped",
+      "Human in Meadows, tapped",
     );
     expect(within(board).getByRole("list", { name: "Card 7 techs" }).textContent).toContain(
       "Different Sounds, discovered: Culture +1 Culture",
     );
     fireEvent.click(screen.getByRole("button", { name: "Your board" }));
     expect(screen.getByRole("region", { name: "Your board" })).toBeDefined();
-  });
-
-  it("moves a unit by keyboard: select it, then a neighbouring hex", () => {
-    const rooms = new FakeGameRooms();
-    openGameScreen(rooms);
-    deliverView(rooms, sampleView(1));
-    expect(screen.queryByRole("list", { name: "Move to" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Human on Hex 2, Forest" }));
-    expect(
-      screen.getByRole("button", { name: "Human on Hex 2, Forest" }).getAttribute("aria-pressed"),
-    ).toBe("true");
-    fireEvent.click(screen.getByRole("button", { name: "Hex 12, Meadows" }));
-    expect(rooms.room.sentMessages()).toEqual([
-      expect.objectContaining({ type: "move", from: "0,0", to: "1,0", stateVersion: 1 }),
-    ]);
-    expect(screen.getByRole("status").textContent).toBe("Moving the unit.");
-    act(() => {
-      rooms.room.deliver({
-        type: "accepted",
-        protocolVersion: PROTOCOL_VERSION,
-        actionId: FIRST_ACTION,
-      });
-    });
-    expect(screen.getByRole("status").textContent).toBe("");
-  });
-
-  it("moves a unit on the map: click it, then another hex", () => {
-    const rooms = new FakeGameRooms();
-    openGameScreen(rooms);
-    deliverView(rooms, sampleView(1));
-    fireEvent.click(screen.getByRole("button", { name: "Map hex 1,0" }));
-    expect(screen.getByRole("button", { name: "Map hex 0,0" }).getAttribute("aria-pressed")).toBe(
-      "false",
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Map hex 0,0" }));
-    expect(screen.getByRole("button", { name: "Map hex 0,0" }).getAttribute("aria-pressed")).toBe(
-      "true",
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Map hex 1,0" }));
-    expect(rooms.room.sentMessages()).toEqual([
-      expect.objectContaining({ type: "move", from: "0,0", to: "1,0" }),
-    ]);
-    expect(screen.getByRole("button", { name: "Map hex 0,0" }).getAttribute("aria-pressed")).toBe(
-      "false",
-    );
-  });
-
-  it("scouts by keyboard: the unit, a first and a second face-down hex, then a move onto one", () => {
-    const rooms = new FakeGameRooms();
-    openGameScreen(rooms);
-    deliverView(rooms, scoutingView(["0,-1", "-1,0", "-2,0"]));
-    fireEvent.click(screen.getByRole("button", { name: "Human on Hex 2, Forest" }));
-    fireEvent.click(screen.getByRole("button", { name: "Scout" }));
-    expect(buttonNames("Turn up first")).toEqual(["Face-down hex 0,-1", "Face-down hex -1,0"]);
-    fireEvent.click(screen.getByRole("button", { name: "Face-down hex -1,0" }));
-    expect(buttonNames("Turn up second")).toEqual(["Face-down hex 0,-1", "Face-down hex -2,0"]);
-    fireEvent.click(screen.getByRole("button", { name: "Face-down hex -2,0" }));
-    expect(buttonNames("Move onto")).toEqual(["Face-down hex -1,0", "Stay where it is"]);
-    fireEvent.click(screen.getByRole("button", { name: "Face-down hex -1,0" }));
-    expect(rooms.room.sentMessages()).toEqual([
-      expect.objectContaining({
-        type: "scout",
-        unit: "0,0",
-        reveal: ["-1,0", "-2,0"],
-        moveTo: "-1,0",
-      }),
-    ]);
-    expect(screen.getByRole("status").textContent).toBe("Scouting.");
-    expect(screen.queryByRole("list", { name: "Move onto" })).toBeNull();
-  });
-
-  it("scouts on the map, turns up one hex when no other lies face down next to it, and stays", () => {
-    const rooms = new FakeGameRooms();
-    openGameScreen(rooms);
-    deliverView(rooms, scoutingView(["-1,0"]));
-    fireEvent.click(screen.getByRole("button", { name: "Map hex 0,0" }));
-    fireEvent.click(screen.getByRole("button", { name: "Scout" }));
-    fireEvent.click(screen.getByRole("button", { name: "Map hex 1,0" }));
-    expect(buttonNames("Turn up first")).toEqual(["Face-down hex -1,0"]);
-    fireEvent.click(screen.getByRole("button", { name: "Map hex -1,0" }));
-    expect(screen.getByText("Turning up Face-down hex -1,0.")).toBeDefined();
-    fireEvent.click(screen.getByRole("button", { name: "Stay where it is" }));
-    const [sent] = rooms.room.sentMessages();
-    expect(sent).toEqual(expect.objectContaining({ type: "scout", unit: "0,0", reveal: ["-1,0"] }));
-    expect(sent).not.toHaveProperty("moveTo");
-  });
-
-  it("offers Scout only next to a face-down hex, cancels it, and shows a refused scout in words", () => {
-    const rooms = new FakeGameRooms();
-    openGameScreen(rooms);
-    deliverView(rooms, sampleView(1));
-    fireEvent.click(screen.getByRole("button", { name: "Human on Hex 2, Forest" }));
-    expect(screen.queryByRole("button", { name: "Scout" })).toBeNull();
-    deliverView(rooms, scoutingView(["-1,0"]));
-    fireEvent.click(screen.getByRole("button", { name: "Scout" }));
-    fireEvent.click(screen.getByRole("button", { name: "Cancel scouting" }));
-    expect(screen.getByRole("list", { name: "Move to" })).toBeDefined();
-    fireEvent.click(screen.getByRole("button", { name: "Scout" }));
-    fireEvent.click(screen.getByRole("button", { name: "Face-down hex -1,0" }));
-    fireEvent.click(screen.getByRole("button", { name: "Face-down hex -1,0" }));
-    act(() => {
-      rooms.room.deliver({
-        type: "rejected",
-        protocolVersion: PROTOCOL_VERSION,
-        actionId: FIRST_ACTION,
-        reason: "cannot_pay",
-      });
-    });
-    expect(screen.getByRole("alert").textContent).toBe(REASON_TEXTS.cannot_pay);
   });
 
   it("sends End turn and shows a rejection in words until it is dismissed", () => {

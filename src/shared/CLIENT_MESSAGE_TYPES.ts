@@ -1,6 +1,8 @@
 export const CLIENT_MESSAGE_TYPES = [
   "move",
-  "scout",
+  "start_scouting",
+  "uncover",
+  "finish_scouting",
   "create",
   "train",
   "forage",

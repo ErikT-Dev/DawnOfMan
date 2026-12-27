@@ -1,0 +1,3 @@
+import { EVENT_RENDER_ORDERS } from "./events/EVENT_RENDER_ORDERS";
+
+export const TILE_GLOW_RENDER_ORDER = EVENT_RENDER_ORDERS.stormClouds + 0.01;

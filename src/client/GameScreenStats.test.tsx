@@ -9,17 +9,6 @@ import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openGameScreen } from "./testing/openGameScreen";
 
 const LEARNINGS: Learnings = {
-  foraging: [
-    { hexes: "Skill", connectedTo: null, gain: { Skill: 2 }, from: ["Walking Upright", "Digging"] },
-    { hexes: "Leafy Greens", connectedTo: null, gain: { Food: 1 }, from: ["Greens Eating"] },
-    { hexes: "Berries", connectedTo: null, gain: { Food: 1 }, from: ["Berry Eating"] },
-    {
-      hexes: "Culture",
-      connectedTo: "Your home terrain",
-      gain: { Culture: 3 },
-      from: ["Stone Circle", "Stone Circle"],
-    },
-  ],
   bonuses: [{ text: "Scouting +1 Food", from: ["Migration"] }],
   lasting: [
     { kind: "unlocked", part: "trade", from: { kind: "age", age: 1 } },
@@ -68,11 +57,6 @@ describe("the stats panel", () => {
     const resources = within(board).getByRole("list", { name: "Resources" });
     expect(within(resources).getByRole("img", { name: "Skill" })).toBeDefined();
     const learnings = within(board).getByRole("region", { name: "Learnings" });
-    expect(lineTexts(learnings, "Foraging")).toEqual([
-      "Skill: +2 SkillFrom Walking Upright, Digging",
-      "Leafy Greens, Berries: +1 FoodFrom Greens Eating, Berry Eating",
-      "Culture, connected to Your home terrain: +3 CultureFrom Stone Circle (twice)",
-    ]);
     expect(lineTexts(learnings, "Abilities and bonuses")).toEqual([
       "Scouting +1 Food: From Migration",
     ]);
@@ -88,11 +72,10 @@ describe("the stats panel", () => {
     expect(within(other).queryByRole("region", { name: "Learnings" })).toBeNull();
   });
 
-  it("says when the tribe has learned nothing for good yet", () => {
+  it("leaves the Learnings out until the tribe has learned something for good", () => {
     const rooms = new FakeGameRooms();
     openGameScreen(rooms);
     deliverView(rooms, sampleView(1));
-    const learnings = screen.getByRole("region", { name: "Learnings" });
-    expect(learnings.textContent).toBe("LearningsNothing learned for good yet.");
+    expect(screen.queryByRole("region", { name: "Learnings" })).toBeNull();
   });
 });

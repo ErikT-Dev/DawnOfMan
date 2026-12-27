@@ -59,6 +59,8 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   chat_limit_reached: "You have sent 100 messages in this room and can send no more here.",
   cannot_mute: "You can mute only another player in this room.",
   not_your_turn: "It is not your turn.",
+  choice_waiting: "Finish the scouting you have begun first.",
+  nothing_to_choose: "There is no scouting under way.",
   cannot_pay: "Your tribe does not hold enough to pay that cost.",
   no_such_unit: "None of your units of the kind that action needs stands there.",
   unit_tapped: "That unit is tapped until your next turn.",
@@ -84,9 +86,8 @@ export const REASON_TEXTS: Readonly<Record<ReasonCode, string>> = {
   no_enemy_there: "No unit of another tribe stands on that hex.",
   strength_too_low: "A unit can attack only a unit whose Strength is lower than its own.",
   invalid_choice:
-    "That is not one of the choices open: answer a choice of yours that waits first; scouting turns up a hex next to the unit, then one next to that hex, and the unit moves only onto a hex it turned up; an escape takes one of the offered paths; recovering needs a hex with an exhaustion counter; a trade is with another tribe in the match, for resources your tribe's techs give in trade, each once; a discovery names 2 different techs, or the only one left, with one printed option for each Choose one tech; an ability, purchase or later choice is for a tech of your tribe whose ability, purchase or Gathering is in effect, with one of its printed gains when it offers a choice; a tap ability taps a unit of the kind its tech names; and Gathering copies one of the techs it offers.",
-  box_marked:
-    "That experience box is marked until the marks are cleared, and clearing them needs a marked box.",
+    "That is not one of the choices open: answer a choice of yours that waits first; scouting ends only when it has turned up every hex it can, and the unit moves only onto a hex it has just turned up; an escape takes one of the offered paths; recovering needs a hex with an exhaustion counter; a trade is with another tribe in the match, for resources your tribe's techs give in trade, each once; a discovery names 2 different techs, or the only one left, with one printed option for each Choose one tech; an ability, purchase or later choice is for a tech of your tribe whose ability, purchase or Gathering is in effect, with one of its printed gains when it offers a choice; a tap ability taps a unit of the kind its tech names; and Gathering copies one of the techs it offers.",
+  box_marked: "That experience box is used until you use all again, and that needs a used box.",
   pool_full: "Your pool is full. Choose a resource your tribe holds to give up and make room.",
   card_not_available:
     "That card cannot be taken: a card is taken from the card row, and stolen only from another tribe while none of its techs is discovered.",

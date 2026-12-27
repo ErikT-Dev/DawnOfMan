@@ -1,11 +1,12 @@
 import { useMemo, type ReactElement } from "react";
 import type { HexKey } from "../../shared/HexKey";
-import type { HexView } from "../../shared/HexView";
+import type { FaceUpHexView } from "../../shared/FaceUpHexView";
 import type { Seat } from "../../shared/Seat";
 import { hexCentre } from "../hexCentre";
 import { playerColourToken } from "../playerColourToken";
 import { readDesignToken } from "../readDesignToken";
-import { EventSpotOutline } from "./EventSpotOutline";
+import { clearRimOf } from "./events/clearRimOf";
+import { EventScenery } from "./events/EventScenery";
 import { ExhaustionCounterMarker } from "./ExhaustionCounterMarker";
 import type { HexBoard } from "./HexBoard";
 import { HexBoardWithBadges } from "./HexBoardWithBadges";
@@ -15,7 +16,7 @@ import { TileShape } from "./TileShape";
 import { TILE_TOP } from "./TILE_TOP";
 
 type Props = {
-  readonly hex: HexView;
+  readonly hex: FaceUpHexView;
   readonly model: MapModel | null;
   readonly board: HexBoard | null;
   readonly settledBy: Seat | null;
@@ -24,7 +25,6 @@ type Props = {
 };
 
 const TILE_RADIUS = 0.94;
-const OUTLINE_GAP = 0.12;
 const SETTLEMENT_OUTLINE_WIDTH = 0.08;
 const SELECTION_WIDTH = 0.2;
 
@@ -72,19 +72,18 @@ export function HexTile({
           colour={selectedColour}
         />
       ) : null}
-      {hex.kind === "face_up"
-        ? hex.eventSpots.map((spot, index) => (
-            <EventSpotOutline
-              key={spot}
-              spot={spot}
-              radius={TILE_RADIUS - OUTLINE_GAP * (index + 1)}
-              height={TILE_TOP + 0.02}
-            />
-          ))
-        : null}
-      {hex.kind === "face_up" && hex.exhaustedBy !== null ? (
+      <EventScenery
+        spots={hex.eventSpots}
+        tile={{
+          at: hex.at,
+          isOccupied: board !== null && board.occupant !== null,
+          isExhausted: hex.exhaustedBy !== null,
+          clearRim: clearRimOf(settledBy !== null, isSelected),
+        }}
+      />
+      {hex.exhaustedBy === null ? null : (
         <ExhaustionCounterMarker seat={hex.exhaustedBy} height={TILE_TOP + 0.04} />
-      ) : null}
+      )}
       {board === null ? null : (
         <HexBoardWithBadges board={board} height={TILE_TOP + 0.01} onChoose={onChoose} />
       )}

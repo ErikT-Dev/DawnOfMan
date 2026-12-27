@@ -1,63 +1,79 @@
-import { useState } from "react";
 import type { GameIntent } from "../shared/GameIntent";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
-import { chooseHex } from "./chooseHex";
-import { chooseScoutHex } from "./chooseScoutHex";
 import type { GameChoices } from "./GameChoices";
 import type { GameStore } from "./GameStore";
-import { isSelectableHex } from "./isSelectableHex";
-import { myUnits } from "./myUnits";
-import type { ScoutPlan } from "./ScoutPlan";
+import { hexClicksOf } from "./hexClicksOf";
+import { moveChoiceOf } from "./moveChoiceOf";
+import type { PendingAction } from "./PendingAction";
+import { tilesInViewOf } from "./tilesInViewOf";
+import type { TileAction } from "./TileAction";
+import type { TileCover } from "./TileCover";
+import type { TileStep } from "./TileStep";
+import { useEscapeKey } from "./useEscapeKey";
+import { useListedTile } from "./useListedTile";
+import { useScouting } from "./useScouting";
+import { useSelectedHex } from "./useSelectedHex";
+import { useTileAction } from "./useTileAction";
+import { useTileChoosing } from "./useTileChoosing";
+import { waitingTileChoiceOf } from "./waitingTileChoiceOf";
 
-export function useGameChoices(store: GameStore, view: PlayerView): GameChoices {
-  const [chosen, setChosen] = useState<HexKey | null>(null);
-  const [scouting, setScouting] = useState<ScoutPlan | null>(null);
-  const units = myUnits(view);
-  const selected = chosen !== null && isSelectableHex(view, chosen) ? chosen : null;
-  const selectedUnit = units.some((unit) => unit.at === selected) ? selected : null;
-  const scoutPlan =
-    scouting !== null && units.some((unit) => unit.at === scouting.unit) ? scouting : null;
+export function useGameChoices(
+  store: GameStore,
+  view: PlayerView,
+  pending: ReadonlyArray<PendingAction>,
+  cover: TileCover,
+): GameChoices {
+  const { selected, selectedUnit, setSelected, openTile } = useSelectedHex(view, cover);
+  const { scouting, scoutFrom } = useScouting(view, pending);
+  const tileAction = useTileAction(view);
+  const isChoosingForAction = tileAction.choice !== null;
+  const asked = waitingTileChoiceOf(view, pending) ?? tileAction.choice;
   function send(intent: GameIntent): void {
     store.sendIntent(intent);
-    setChosen(null);
-    setScouting(null);
-  }
-  function chooseScoutingHex(plan: ScoutPlan, at: HexKey): void {
-    const choice = chooseScoutHex(view, plan, at);
-    if (choice?.kind === "send") {
-      send(choice.intent);
-    } else if (choice?.kind === "plan") {
-      setScouting(choice.plan);
+    if (intent.type !== "start_scouting") {
+      setSelected(null);
+      scoutFrom(null);
+      tileAction.start(null);
     }
   }
-  function chooseMapHex(at: HexKey): void {
-    if (scoutPlan !== null) {
-      chooseScoutingHex(scoutPlan, at);
-      return;
+  function takeStep(step: TileStep): void {
+    if (step.kind === "send") {
+      send(step.intent);
+    } else {
+      tileAction.start(step.action);
     }
-    const choice = chooseHex(view, selected, at);
-    if (choice.kind === "move") {
-      send(choice.intent);
-      return;
-    }
-    setChosen(choice.kind === "select" ? choice.at : null);
   }
+  const choice = scouting?.choice ?? asked ?? moveChoiceOf(view, selectedUnit);
+  const tileChoosing = useTileChoosing(choice, takeStep);
+  function chooseTileFor(action: TileAction | null): void {
+    tileChoosing.letGo();
+    tileAction.start(action);
+  }
+  useEscapeKey(isChoosingForAction ? chooseTileFor.bind(null, null) : null);
+  function select(at: HexKey | null): void {
+    chooseTileFor(null);
+    openTile(at);
+  }
+  const listed = useListedTile(view, tilesInViewOf(scouting, asked));
+  const clicked = { view, selected, scouting, isChoosingForAction, tileChoosing };
+  const { chooseHex, selectListed } = hexClicksOf({ ...clicked, select, show: listed.show });
+  const shownAsSelected = scouting?.unit ?? selected;
   return {
-    selected,
-    scoutPlan,
-    chooseHex: chooseMapHex,
+    selected: shownAsSelected,
+    scouting,
+    isChoosingForAction,
+    tileChoosing,
+    tilesInView: listed.tilesInView,
+    pointed: listed.pointed,
+    chooseHex,
+    tileList: { selected: shownAsSelected, onPoint: listed.point, onSelect: selectListed },
     send,
     startScout: () => {
-      setScouting(selectedUnit === null ? null : { unit: selectedUnit, reveal: [] });
+      chooseTileFor(null);
+      scoutFrom(selectedUnit);
     },
-    stayAfterScout: () => {
-      if (scoutPlan !== null) {
-        send({ type: "scout", unit: scoutPlan.unit, reveal: scoutPlan.reveal });
-      }
-    },
-    cancelScout: () => {
-      setScouting(null);
-    },
+    cancelScout: scoutFrom.bind(null, null),
+    chooseTileFor,
   };
 }

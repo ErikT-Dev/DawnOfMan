@@ -1,4 +1,4 @@
-import { NO_LEARNINGS } from "../../shared/NO_LEARNINGS";
+import { NO_OWN_VIEW } from "../../shared/NO_OWN_VIEW";
 import type { PlayerView } from "../../shared/PlayerView";
 import { sampleCardsView } from "../../shared/testing/sampleCardsView";
 import { sampleTribe } from "../../shared/testing/sampleTribe";
@@ -42,12 +42,11 @@ export function sampleView(stateVersion: number): PlayerView {
     ...sampleCardsView(),
     waitingChoice: null,
     own: {
-      domesticationRange: 0,
+      ...NO_OWN_VIEW,
       hexes: [
         { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
         { at: "1,0", effect: { Food: 3 }, hasFoodTypeTech: false },
       ],
-      learnings: NO_LEARNINGS,
     },
   };
 }

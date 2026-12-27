@@ -4,6 +4,7 @@ import type { WaitingChoice } from "../shared/WaitingChoice";
 import type { AttackAwaitingEscape } from "./AttackAwaitingEscape";
 import type { EndOfTurnStep } from "./EndOfTurnStep";
 import type { MapHex } from "./MapHex";
+import type { Scouting } from "./Scouting";
 import type { Tribe } from "./Tribe";
 import type { TurnClock } from "./TurnClock";
 
@@ -24,6 +25,7 @@ export type GameState = {
   readonly waitingChoice: WaitingChoice | null;
   readonly queuedChoices: ReadonlyArray<WaitingChoice>;
   readonly attackAwaitingEscape: AttackAwaitingEscape | null;
+  readonly scouting: Scouting | null;
   readonly endOfTurnStepsLeft: ReadonlyArray<EndOfTurnStep> | null;
   readonly winners: ReadonlyArray<Seat> | null;
   readonly turnClock: TurnClock;

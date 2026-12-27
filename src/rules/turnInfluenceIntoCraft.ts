@@ -1,5 +1,6 @@
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
+import { canTurnInfluenceIntoCraft } from "./canTurnInfluenceIntoCraft";
 import { changeTribe } from "./changeTribe";
 import { gainCraft } from "./gainCraft";
 import type { GameState } from "./GameState";
@@ -11,11 +12,11 @@ export function turnInfluenceIntoCraft(
   action: InfluenceToCraftAction,
 ): Result<GameState, ReasonCode> {
   return changeTribe(state, action.by, (tribe) =>
-    tribe.influence < INFLUENCE_TO_CRAFT_COST
-      ? { ok: false, error: "cannot_pay" }
-      : {
+    canTurnInfluenceIntoCraft(tribe)
+      ? {
           ok: true,
           value: gainCraft({ ...tribe, influence: tribe.influence - INFLUENCE_TO_CRAFT_COST }, 1),
-        },
+        }
+      : { ok: false, error: "cannot_pay" },
   );
 }

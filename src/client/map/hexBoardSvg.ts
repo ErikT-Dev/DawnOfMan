@@ -1,13 +1,14 @@
+import type { GameIconName } from "../icons/GameIconName";
 import { iconColourToken } from "../icons/iconColourToken";
 import { playerColourToken } from "../playerColourToken";
 import { readDesignToken } from "../readDesignToken";
 import { signedAmount } from "../signedAmount";
+import { BOARD_HEIGHT, BOARD_WIDTH } from "./BOARD_SIZE";
 import type { BoardAmount } from "./BoardAmount";
+import { eventBorderSvg } from "./eventBorderSvg";
+import { heightOfBoard } from "./heightOfBoard";
 import type { HexBoard } from "./HexBoard";
 import { iconSvgGroup } from "./iconSvgGroup";
-
-export const BOARD_WIDTH = 200;
-export const BOARD_HEIGHT = 120;
 
 const EDGE = 5;
 const MIDDLE = BOARD_HEIGHT / 2;
@@ -19,6 +20,10 @@ const AMOUNT_FONT_SIZE = 26;
 const DIGIT_WIDTH = 15;
 const ITEM_GAP = 10;
 const FONT = "font-family=\"'Alegreya Sans', 'Segoe UI', Arial, sans-serif\" font-weight=\"700\"";
+
+function ownIconColour(name: GameIconName): string {
+  return readDesignToken(iconColourToken(name, "own-light") ?? "--colour-icon");
+}
 
 function frames(board: HexBoard): string {
   const paper = readDesignToken("--colour-paper");
@@ -32,11 +37,16 @@ function frames(board: HexBoard): string {
   const working =
     board.working === null
       ? ""
-      : iconSvgGroup(board.working, { centreX: 138, centreY: FRAME_Y, size: 26, colour: ink });
+      : iconSvgGroup(board.working, {
+          centreX: 138,
+          centreY: FRAME_Y,
+          size: 28,
+          colour: ownIconColour(board.working),
+        });
   return [
     `<circle cx="62" cy="${String(FRAME_Y)}" r="${String(FRAME_RADIUS)}" fill="${paper}" stroke="${ink}" stroke-width="2"/>`,
-    iconSvgGroup(board.extra, { centreX: 62, centreY: FRAME_Y, size: 28, colour: ink }),
-    `<polygon points="${hexagon}" fill="${paper}" stroke="${ink}" stroke-width="2"/>`,
+    iconSvgGroup(board.extra, { centreX: 62, centreY: FRAME_Y, size: 38, colour: ink }),
+    `<polygon points="${hexagon}" fill="${ink}" stroke="${ink}" stroke-width="2"/>`,
     working,
   ].join("");
 }
@@ -49,7 +59,6 @@ function amountItem(item: BoardAmount, left: number): string {
   const text = signedAmount(item.amount);
   const width = amountWidth(item);
   const discX = left + DISC_RADIUS;
-  const iconColour = readDesignToken(iconColourToken(item.name, "own-light") ?? "--colour-icon");
   const highlight = item.isImproved
     ? `<rect x="${String(left - 4)}" y="${String(AMOUNT_Y - 19)}" width="${String(width + 8)}" height="38" rx="7" fill="${readDesignToken("--colour-improved")}" stroke="${readDesignToken("--colour-improved-border")}" stroke-width="2.5"/>`
     : "";
@@ -59,7 +68,12 @@ function amountItem(item: BoardAmount, left: number): string {
   return [
     highlight,
     `<circle cx="${String(discX)}" cy="${String(AMOUNT_Y)}" r="${String(DISC_RADIUS)}" fill="${readDesignToken("--colour-ground")}"/>`,
-    iconSvgGroup(item.name, { centreX: discX, centreY: AMOUNT_Y, size: 20, colour: iconColour }),
+    iconSvgGroup(item.name, {
+      centreX: discX,
+      centreY: AMOUNT_Y,
+      size: 20,
+      colour: ownIconColour(item.name),
+    }),
     `<text x="${String(left + 2 * DISC_RADIUS + 4)}" y="${String(AMOUNT_Y + 9)}" font-size="${String(AMOUNT_FONT_SIZE)}" ${FONT} fill="${textColour}">${text}</text>`,
   ].join("");
 }
@@ -103,17 +117,25 @@ function borderRect({ colour, inset, width }: BoardBorder): string {
   return `<rect x="${String(inset)}" y="${String(inset)}" width="${String(BOARD_WIDTH - 2 * inset)}" height="${String(BOARD_HEIGHT - 2 * inset)}" rx="10" fill="none" stroke="${colour}" stroke-width="${String(width)}"/>`;
 }
 
-export function hexBoardSvg(board: HexBoard): string {
+function boardOnly(board: HexBoard): string {
   const top = board.occupant === null ? "--colour-paper-card" : playerColourToken(board.occupant);
   const inner = `x="${String(EDGE)}" y="${String(EDGE)}" width="${String(BOARD_WIDTH - 2 * EDGE)}" height="${String(BOARD_HEIGHT - 2 * EDGE)}" rx="10"`;
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${String(BOARD_WIDTH * 2)}" height="${String(BOARD_HEIGHT * 2)}" viewBox="0 0 ${String(BOARD_WIDTH)} ${String(BOARD_HEIGHT)}">`,
     `<clipPath id="board"><rect ${inner}/></clipPath>`,
     `<g clip-path="url(#board)"><rect width="${String(BOARD_WIDTH)}" height="${String(MIDDLE)}" fill="${readDesignToken(top)}"/>`,
     `<rect y="${String(MIDDLE)}" width="${String(BOARD_WIDTH)}" height="${String(MIDDLE)}" fill="${readDesignToken("--colour-board-yield")}"/></g>`,
     frames(board),
     amounts(board),
     ...bordersOf(board).map(borderRect),
+  ].join("");
+}
+
+export function hexBoardSvg(board: HexBoard): string {
+  const height = heightOfBoard(board);
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${String(BOARD_WIDTH * 2)}" height="${String(height * 2)}" viewBox="0 0 ${String(BOARD_WIDTH)} ${String(height)}">`,
+    eventBorderSvg(board.eventSpots),
+    boardOnly(board),
     "</svg>",
   ].join("");
 }

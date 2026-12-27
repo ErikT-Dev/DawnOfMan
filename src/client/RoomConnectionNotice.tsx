@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { connectionNoticeText } from "./connectionNoticeText";
 import type { GameStore } from "./GameStore";
 import { ReloadRequest } from "./ReloadRequest";
-import site from "./site.module.css";
+import styles from "./SiteScreens.module.css";
 import { useGameStoreState } from "./useGameStoreState";
 
 type Props = {
@@ -16,7 +16,7 @@ export function RoomConnectionNotice({ store, onReload }: Props): ReactElement |
     return <ReloadRequest onReload={onReload} />;
   }
   return connection === "reconnecting" ? (
-    <p className={site["text"]} role="status">
+    <p className={styles["notice"]} role="status">
       {connectionNoticeText(connection)}
     </p>
   ) : null;

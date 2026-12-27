@@ -9,6 +9,7 @@ export class FakeGameRooms {
   readonly room = new FakeRoomConnections();
   readonly openedRoomCodes: Array<string> = [];
   private actionCount = 0;
+  private isFindPanelClosed = false;
 
   readonly parts: GameScreenParts = {
     openGameHost: (roomCode, token) => {
@@ -25,5 +26,11 @@ export class FakeGameRooms {
       });
     },
     GameMap: StubGameMap,
+    findPanelMemory: {
+      isClosed: () => this.isFindPanelClosed,
+      keepClosed: (isClosed) => {
+        this.isFindPanelClosed = isClosed;
+      },
+    },
   };
 }

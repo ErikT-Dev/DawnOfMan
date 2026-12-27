@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { NO_LEARNINGS } from "../shared/NO_LEARNINGS";
+import type { HexKey } from "../shared/HexKey";
+import { NO_OWN_VIEW } from "../shared/NO_OWN_VIEW";
 import type { PlayerView } from "../shared/PlayerView";
+import type { ScoutingView } from "../shared/ScoutingView";
 import { chooseRandomIntent } from "./chooseRandomIntent";
 import { sampleCardsView } from "../shared/testing/sampleCardsView";
 import { sampleTribe } from "../shared/testing/sampleTribe";
@@ -55,13 +57,23 @@ const VIEW: PlayerView = {
   tribes: [sampleTribe(1, ["0,0"]), sampleTribe(2, ["5,5"])],
   ...sampleCardsView(),
   waitingChoice: null,
-  own: { domesticationRange: 0, hexes: [], learnings: NO_LEARNINGS },
+  own: NO_OWN_VIEW,
 };
 
 const UNEXPLORED: PlayerView = {
   ...VIEW,
   hexes: VIEW.hexes.map((hex) => (hex.at === "1,0" ? { kind: "face_down", at: hex.at } : hex)),
 };
+
+function scoutingFrom(unit: HexKey, scouting: Partial<ScoutingView>): PlayerView {
+  return {
+    ...VIEW,
+    own: {
+      ...NO_OWN_VIEW,
+      scouting: { unit, opened: [], canUncover: [], canEnter: [], cannotEnter: [], ...scouting },
+    },
+  };
+}
 
 function randomOf(values: ReadonlyArray<number>): () => number {
   let index = 0;
@@ -126,25 +138,35 @@ describe("chooseRandomIntent", () => {
     expect(chooseRandomIntent(done, randomOf([0.5, 0.5]))).toEqual({ type: "end_turn" });
   });
 
-  it("scouts from a unit next to a face-down hex and moves onto it", () => {
+  it("starts a scouting from a unit next to a face-down hex", () => {
     expect(chooseRandomIntent(UNEXPLORED, randomOf([0.5, 0.9, 0.75, 0]))).toEqual({
-      type: "scout",
+      type: "start_scouting",
       unit: "0,0",
-      reveal: ["1,0"],
-      moveTo: "1,0",
+      at: "1,0",
     });
   });
 
-  it("turns up a second face-down hex next to the first one and may stay", () => {
-    const deeper: PlayerView = {
-      ...UNEXPLORED,
-      hexes: [...UNEXPLORED.hexes, { kind: "face_down", at: "2,0" }],
-    };
-    expect(chooseRandomIntent(deeper, randomOf([0.5, 0.9, 0.75, 0.9]))).toEqual({
-      type: "scout",
-      unit: "0,0",
-      reveal: ["1,0", "2,0"],
+  it("turns up another hex while its scouting can still open one", () => {
+    const halfway = scoutingFrom("0,0", { opened: ["0,1"], canUncover: ["1,0"] });
+    expect(chooseRandomIntent(halfway, randomOf([0.05]))).toEqual({ type: "uncover", at: "1,0" });
+  });
+
+  it("ends a scouting on an opened hex with food when its own hex gives none", () => {
+    const opened: ReadonlyArray<HexKey> = ["0,0", "5,5"];
+    const last = scoutingFrom("1,0", { opened, canEnter: opened });
+    expect(chooseRandomIntent(last, randomOf([0.9]))).toEqual({
+      type: "finish_scouting",
+      moveTo: "5,5",
     });
+  });
+
+  it("ends a scouting where the unit stands when its hex gives food or it can enter none", () => {
+    const fed = scoutingFrom("0,0", { opened: ["1,0"], canEnter: ["1,0"] });
+    const stuck = scoutingFrom("1,0", { opened: ["0,0"] });
+    expect([fed, stuck].map((view) => chooseRandomIntent(view, randomOf([0.05])))).toEqual([
+      { type: "finish_scouting" },
+      { type: "finish_scouting" },
+    ]);
   });
 
   it("gives up one of its held resources when a gain waits for room in its pool", () => {

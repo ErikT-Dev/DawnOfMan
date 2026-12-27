@@ -1,0 +1,59 @@
+.buttons,
+.withChat {
+  display: flex;
+  gap: var(--space-small);
+}
+
+.buttons {
+  display: grid;
+  flex: none;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+.withChat {
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: calc(50% + 44px);
+}
+
+.open {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-small);
+  min-height: 36px;
+  padding: 0 var(--space-small);
+  border: 1px solid var(--colour-button-border);
+  border-radius: var(--radius-control);
+  background: var(--colour-button);
+  color: var(--colour-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  cursor: pointer;
+}
+
+.withChat > .open {
+  flex: none;
+}
+
+.open:hover {
+  background: var(--colour-button-hover);
+}
+
+.open:focus-visible {
+  outline: 2px solid var(--colour-heading);
+  outline-offset: 2px;
+}
+
+.searching {
+  border-color: var(--colour-tile-choice);
+  color: var(--colour-tile-choice);
+}
+
+@media (width < 1600px) {
+  .withChat {
+    min-height: 75%;
+  }
+}

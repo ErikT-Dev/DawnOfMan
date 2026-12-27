@@ -2,6 +2,8 @@ import { evictDurableObject, runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
+import { hexNeighbours } from "../rules/hexNeighbours";
+import { isFaceDownAt } from "../rules/isFaceDownAt";
 import { PROTOCOL_VERSION } from "../shared/PROTOCOL_VERSION";
 import type { Seat } from "../shared/Seat";
 import type { SessionToken } from "../shared/SessionToken";
@@ -15,6 +17,7 @@ import { saveAcceptedAction } from "./saveAcceptedAction";
 import { SESSION_TOKEN_SCHEMA } from "./SESSION_TOKEN_SCHEMA";
 import { startRoomMatch } from "./startRoomMatch";
 import { roomOfReply } from "./testing/roomOfReply";
+import { savedStateOf } from "./testing/savedStateOf";
 import { sendAs } from "./testing/sendAs";
 import { startedMatch } from "./testing/startedMatch";
 import { withoutServerTime } from "./testing/withoutServerTime";
@@ -149,6 +152,27 @@ describe("Room", () => {
     expect(withoutServerTime(viewAfter)).toEqual(withoutServerTime(viewBefore));
     expect(resent).toMatchObject({ type: "accepted", actionId: "a1" });
     expect(await replayOf("evicted")).toMatchObject({ actionLog: [{ actionId: "a1" }] });
+  });
+
+  it("goes on with a scouting after the room is evicted halfway", async () => {
+    const seats = await startMatch("scouting-evicted");
+    const first = await connect("scouting-evicted", seats[1]);
+    const { game: started } = await savedStateOf("scouting-evicted");
+    const unit = started.tribes[0]?.units[0]?.at ?? "0,0";
+    const [at] = hexNeighbours(unit).filter((place) => isFaceDownAt(started, place));
+    await first.next();
+    first.send({ type: "start_scouting", unit, at, actionId: "s1", stateVersion: 1 });
+    expect(await first.next()).toMatchObject({ type: "accepted", actionId: "s1" });
+    const viewBefore = await first.next();
+
+    await evictDurableObject(env.ROOMS.getByName("scouting-evicted"));
+    first.send({ type: "resync" });
+    const viewAfter = await first.next();
+    first.send({ type: "end_turn", actionId: "s2", stateVersion: 2 });
+
+    expect(viewBefore).toMatchObject({ view: { own: { scouting: { unit, opened: [at] } } } });
+    expect(withoutServerTime(viewAfter)).toEqual(withoutServerTime(viewBefore));
+    expect(await first.next()).toMatchObject({ type: "rejected", reason: "choice_waiting" });
   });
 
   it("checks a rejected action again when it is resent after the room is evicted", async () => {

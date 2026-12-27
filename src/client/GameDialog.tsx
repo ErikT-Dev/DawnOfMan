@@ -1,15 +1,23 @@
 import { useId, useRef, type ReactElement, type ReactNode } from "react";
 import styles from "./GameDialog.module.css";
+import type { PanelSurface } from "./PanelSurface";
 import { useDialogFocus } from "./useDialogFocus";
 
 type Props = {
   readonly title: string;
   readonly size: "wide" | "medium" | "narrow";
+  readonly surface?: PanelSurface;
   readonly onClose: () => void;
   readonly children: ReactNode;
 };
 
-export function GameDialog({ title, size, onClose, children }: Props): ReactElement {
+export function GameDialog({
+  title,
+  size,
+  surface = "slate",
+  onClose,
+  children,
+}: Props): ReactElement {
   const headingId = useId();
   const dialog = useRef<HTMLDivElement>(null);
   useDialogFocus(dialog, onClose);
@@ -17,7 +25,7 @@ export function GameDialog({ title, size, onClose, children }: Props): ReactElem
     <div className={styles["overlay"]}>
       <div
         ref={dialog}
-        className={`${styles["dialog"] ?? ""} ${styles[size] ?? ""}`}
+        className={`${styles["dialog"] ?? ""} ${styles[size] ?? ""} ${styles[surface] ?? ""}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}

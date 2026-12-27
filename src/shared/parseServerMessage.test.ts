@@ -43,13 +43,11 @@ const VIEW = {
   ...sampleCardsView(),
   waitingChoice: { kind: "make_room", by: 2, resource: "Idea" },
   own: {
-    domesticationRange: 1,
     hexes: [
       { at: "0,0", effect: { Food: 4 }, hasFoodTypeTech: true },
       { at: "1,0", effect: { Food: 3, Health: -1 }, hasFoodTypeTech: false },
     ],
     learnings: {
-      foraging: [{ hexes: "Skill", connectedTo: null, gain: { Skill: 2 }, from: ["Digging"] }],
       bonuses: [{ text: "Scouting +1 Food", from: ["Migration"] }],
       lasting: [
         { kind: "unlocked", part: "trade", from: { kind: "met_tribe" } },
@@ -61,6 +59,44 @@ const VIEW = {
         },
         { kind: "domestication", domestication: "animals" },
       ],
+    },
+    stealPrices: [{ card: 5, influence: 4 }],
+    boardActions: { boxes: [3, 5], clearMarks: true, influenceToCraft: false },
+    tileBonuses: [
+      {
+        hexes: "Health",
+        connectedTo: "Waterbody",
+        gain: { Health: 1 },
+        at: ["0,0"],
+        from: ["Water Sense"],
+      },
+    ],
+    tileChoices: {
+      units: [
+        {
+          unit: "0,0",
+          move: ["1,0"],
+          scout: ["-1,0"],
+          attack: ["0,1"],
+          create: [{ partner: "1,-1", at: ["1,0"] }],
+          buildHelpers: ["1,-1"],
+          upgradeHelpers: [],
+          rebuild: [{ level: "village", helpers: ["1,-1"] }],
+          domesticate: [{ kind: "animals", at: ["0,0"] }],
+        },
+      ],
+      exhaust: ["0,0"],
+      recover: ["1,0"],
+      homeTerrain: ["0,0"],
+      escape: [{ at: "2,0", path: ["1,0", "2,0"] }],
+    },
+    hexesPerScouting: 2,
+    scouting: {
+      unit: "0,0",
+      opened: ["1,0"],
+      canUncover: ["2,0"],
+      canEnter: [],
+      cannotEnter: [{ at: "1,0", why: "storm" }],
     },
   },
 };
@@ -109,11 +145,11 @@ describe("parseServerMessage", () => {
     );
   });
 
-  it("rejects a view without the viewer's own part or with a negative domestication range as malformed", () => {
+  it("rejects a view without the viewer's own part or with a negative number of hexes per scouting as malformed", () => {
     const { own, ...withoutOwn } = VIEW;
-    const negativeRange = { ...VIEW, own: { ...own, domesticationRange: -1 } };
+    const negativeCount = { ...VIEW, own: { ...own, hexesPerScouting: -1 } };
     expect(
-      [withoutOwn, negativeRange].map((view) =>
+      [withoutOwn, negativeCount].map((view) =>
         parse({ type: "view", protocolVersion: PROTOCOL_VERSION, serverTime: 0, view }),
       ),
     ).toEqual([
@@ -142,6 +178,26 @@ describe("parseServerMessage", () => {
       { ok: false, error: "malformed_message" },
     ]);
     expect(bonuses).toHaveLength(1);
+  });
+
+  it("rejects a view with a price, a board action, a tile bonus or a scouting out of shape as malformed", () => {
+    const { own } = VIEW;
+    const outOfShape = [
+      { stealPrices: [{ card: 5, influence: -1 }] },
+      { boardActions: { ...own.boardActions, boxes: [2] } },
+      { tileBonuses: own.tileBonuses.map((bonus) => ({ ...bonus, at: ["here"] })) },
+      { tileChoices: { ...own.tileChoices, exhaust: ["here"] } },
+      { scouting: { ...own.scouting, opened: ["here"] } },
+    ];
+    expect(
+      outOfShape.map((change) =>
+        parse({
+          type: "view",
+          protocolVersion: PROTOCOL_VERSION,
+          view: { ...VIEW, own: { ...own, ...change } },
+        }),
+      ),
+    ).toEqual(outOfShape.map(() => ({ ok: false, error: "malformed_message" })));
   });
 
   it("rejects a rejection with an unknown reason as malformed", () => {

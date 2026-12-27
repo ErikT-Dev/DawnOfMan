@@ -6,6 +6,7 @@ import { CompleteCards } from "./CompleteCards";
 import { GameDialog } from "./GameDialog";
 import dialog from "./GameDialog.module.css";
 import { isFreeToAct } from "./isFreeToAct";
+import { LargePictures } from "./LargePictures";
 import { MasterControls } from "./MasterControls";
 import { OwnCards } from "./OwnCards";
 
@@ -21,19 +22,21 @@ export function DiscoveriesWindow({ view, onSend, onClose, children }: Props): R
   const canAct = isFreeToAct(view);
   return (
     <GameDialog title="Discoveries" size="wide" onClose={onClose}>
-      <CardRow view={view} onSend={onSend} />
-      {tribe === undefined ? null : (
-        <>
-          <OwnCards
-            tribe={tribe}
-            gatheringOptions={view.gatheringOptions}
-            canAct={canAct}
-            onSend={onSend}
-          />
-          {canAct ? <MasterControls tribe={tribe} onSend={onSend} /> : null}
-          <CompleteCards complete={tribe.complete} />
-        </>
-      )}
+      <LargePictures>
+        <CardRow view={view} onSend={onSend} />
+        {tribe === undefined ? null : (
+          <>
+            <OwnCards
+              tribe={tribe}
+              gatheringOptions={view.gatheringOptions}
+              canAct={canAct}
+              onSend={onSend}
+            />
+            {canAct ? <MasterControls tribe={tribe} onSend={onSend} /> : null}
+            <CompleteCards complete={tribe.complete} />
+          </>
+        )}
+      </LargePictures>
       <div className={dialog["messages"]}>{children}</div>
     </GameDialog>
   );

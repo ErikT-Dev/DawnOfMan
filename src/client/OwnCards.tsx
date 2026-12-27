@@ -10,6 +10,7 @@ import { DiscoverButton } from "./DiscoverButton";
 import { DiscoveryCard } from "./DiscoveryCard";
 import dialog from "./GameDialog.module.css";
 import { hexEffectText } from "./hexEffectText";
+import { StatText } from "./icons/StatText";
 import { OwnCardTech } from "./OwnCardTech";
 import { techsText } from "./techsText";
 import { techsToDiscover } from "./techsToDiscover";
@@ -23,6 +24,10 @@ type Props = {
 };
 
 const DISCOVER_PRICE = hexEffectText({ Idea: -DISCOVER_COST.idea, Action: -DISCOVER_COST.action });
+
+function discoverNote(ideas: number): string {
+  return `You hold ${String(ideas)} Idea · Discover: ${DISCOVER_PRICE}, ${String(TECHS_PER_DISCOVERY)} techs`;
+}
 
 export function OwnCards({ tribe, gatheringOptions, canAct, onSend }: Props): ReactElement {
   const picks = useTechPicks(tribe, gatheringOptions);
@@ -44,7 +49,7 @@ export function OwnCards({ tribe, gatheringOptions, canAct, onSend }: Props): Re
           Your cards · {cards.length} of {holdingPlaces} holding places
         </h3>
         <p className={dialog["note"]}>
-          You hold {resources.Idea} Idea · Discover: {DISCOVER_PRICE}, {TECHS_PER_DISCOVERY} techs
+          <StatText text={discoverNote(resources.Idea)} tone="own-light" />
         </p>
       </div>
       <ul className={styles["cards"]} aria-label="Cards held">

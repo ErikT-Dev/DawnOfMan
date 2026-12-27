@@ -1,0 +1,14 @@
+export const COAL = "#17100c";
+export const SOOT = "#3a1c12";
+export const EARTH = "#5a2f1a";
+export const HIDE = "#7c3a1c";
+export const BLOOD = "#8c2a17";
+export const RED_OCHRE = "#a4341a";
+export const RUST = "#c2562f";
+export const CLAY = "#b8743e";
+export const BRIGHT = "#c98a2e";
+export const OCHRE = "#d8a04c";
+export const STRAW = "#e8c27a";
+export const BONE = "#d8c49c";
+export const CREAM = "#efe3c8";
+export const CHALK = "#f6ead0";

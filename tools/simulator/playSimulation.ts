@@ -13,12 +13,15 @@ function randomMatchOptions(isPhaseEnd: boolean): ReadonlyArray<SimulationOption
   const perCount = isPhaseEnd
     ? SIMULATION_COUNTS.phaseEndMatchesPerPlayerCount
     : SIMULATION_COUNTS.matchesPerPlayerCount;
+  const maxSteps = isPhaseEnd
+    ? SIMULATION_COUNTS.phaseEndStepsPerMatch
+    : SIMULATION_COUNTS.stepsPerMatch;
   return PLAYER_COUNTS.flatMap((players, countIndex) =>
     [...Array(perCount).keys()].map((index) => ({
       seed: countIndex * perCount + index + 1,
       players,
       start: SIMULATED_STARTS[index % SIMULATED_STARTS.length] ?? "dealt",
-      maxSteps: SIMULATION_COUNTS.stepsPerMatch,
+      maxSteps,
       maxRounds: Number.POSITIVE_INFINITY,
       acceptedActions: Number.POSITIVE_INFINITY,
       hostileShare: SIMULATION_COUNTS.hostileShare,

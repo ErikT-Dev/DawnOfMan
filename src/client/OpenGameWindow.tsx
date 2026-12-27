@@ -10,6 +10,7 @@ import { isStillPlaying } from "./isStillPlaying";
 import { LeaveMatchQuestion } from "./LeaveMatchQuestion";
 import { MatchMenuItems } from "./MatchMenuItems";
 import { MatchRecordWindow } from "./MatchRecordWindow";
+import type { TileAction } from "./TileAction";
 import { TraditionsWindow } from "./TraditionsWindow";
 
 type Props = {
@@ -20,6 +21,7 @@ type Props = {
   readonly steps: GameRoomSteps;
   readonly matchRecord: ReactNode;
   readonly onSend: (intent: GameIntent) => void;
+  readonly onChooseTile: (action: TileAction) => void;
   readonly onOpen: (window: GameWindow) => void;
   readonly onClose: () => void;
   readonly children: ReactNode;
@@ -37,11 +39,7 @@ export function OpenGameWindow(props: Props): ReactElement | null {
         </DiscoveriesWindow>
       );
     case "traditions":
-      return (
-        <TraditionsWindow view={view} onSend={onSend} onClose={onClose}>
-          {children}
-        </TraditionsWindow>
-      );
+      return <TraditionsWindow {...props}>{children}</TraditionsWindow>;
     case "menu":
       return (
         <GameMenu
@@ -69,6 +67,7 @@ export function OpenGameWindow(props: Props): ReactElement | null {
     case "leave_match":
       return (
         <LeaveMatchQuestion
+          surface="slate"
           isSending={steps.isSending}
           onLeave={() => {
             onClose();

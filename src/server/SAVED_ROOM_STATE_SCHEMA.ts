@@ -49,6 +49,7 @@ const GAME_STATE_SCHEMA = v.object({
   waitingChoice: WAITING_CHOICE_SCHEMA,
   queuedChoices: v.array(v.nonNullable(WAITING_CHOICE_SCHEMA)),
   attackAwaitingEscape: v.nullable(ATTACK_AWAITING_ESCAPE_SCHEMA),
+  scouting: v.nullable(v.object({ unit: HEX_KEY_SCHEMA, opened: v.array(HEX_KEY_SCHEMA) })),
   endOfTurnStepsLeft: v.nullable(v.array(v.picklist(END_OF_TURN_STEP_NAMES))),
   winners: v.nullable(v.array(SEAT_SCHEMA)),
   turnClock: v.object({ usedMs: COUNT_SCHEMA, runningSince: v.nullable(COUNT_SCHEMA) }),

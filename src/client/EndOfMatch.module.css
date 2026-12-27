@@ -12,7 +12,7 @@
 
 .vote {
   position: sticky;
-  bottom: calc(-1 * var(--space-large));
+  bottom: -25px;
   display: flex;
   flex: none;
   flex-direction: column;
@@ -20,7 +20,7 @@
   padding: var(--space-medium);
   border: 1px solid var(--colour-button-primary-border);
   border-radius: var(--radius-panel);
-  background: var(--colour-surface);
+  background: var(--slate-carved);
   box-shadow: var(--shadow-board);
 }
 
@@ -74,7 +74,9 @@
 
 .asked {
   position: sticky;
-  bottom: calc(-1 * var(--space-large));
+  bottom: -25px;
+  border-radius: var(--radius-control);
+  background: var(--slate);
 }
 
 .end > [role="status"]:empty {

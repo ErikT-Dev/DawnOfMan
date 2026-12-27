@@ -12,20 +12,24 @@ type Props = {
   readonly selected: HexKey | null;
 };
 
-function selectedText(view: PlayerView, selected: HexKey | null): string {
+function selectedText(view: PlayerView, selected: HexKey | null): string | null {
   const unit = myUnits(view).find((candidate) => candidate.at === selected);
   if (unit !== undefined) {
     return unitText(view, unit);
   }
   const settlement = mySettlements(view).find((candidate) => candidate.at === selected);
-  return settlement === undefined ? "Nothing" : settlementText(view, settlement);
+  return settlement === undefined ? null : settlementText(view, settlement);
 }
 
-export function SelectedUnitSummary({ view, selected }: Props): ReactElement {
+export function SelectedUnitSummary({ view, selected }: Props): ReactElement | null {
+  const text = selectedText(view, selected);
+  if (text === null) {
+    return null;
+  }
   return (
     <p className={styles["selectedSummary"]}>
       <span className={styles["selectedLabel"]}>Selected</span>
-      <span className={styles["selectedName"]}>{selectedText(view, selected)}</span>
+      <span className={styles["selectedName"]}>{text}</span>
     </p>
   );
 }

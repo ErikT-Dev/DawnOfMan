@@ -79,18 +79,3 @@
         hexes:
           - { at: "1,0", land: Meadows, forage: Food }
           - { at: "1,-1", land: Shrublands, forage: Culture }
-
-- name: Every player sees where the face-down hexes lie but nothing else about them
-  covers: [M3.3, V2.1]
-  given:
-    hexes: *map
-    tribes: *units
-  then:
-    view:
-      "1":
-        hexes:
-          - { at: "1,0", face_down: true, land: hidden, forage: hidden }
-          - { at: "0,1", face_down: true, land: hidden, forage: hidden }
-      "2":
-        hexes:
-          - { at: "1,0", face_down: true, land: hidden, forage: hidden }

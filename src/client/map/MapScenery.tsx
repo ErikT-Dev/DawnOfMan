@@ -3,9 +3,9 @@ import type { HexView } from "../../shared/HexView";
 import { hexCentre } from "../hexCentre";
 import { CoastPieces } from "./CoastPieces";
 import { coastPiecesOf } from "./coastPiecesOf";
+import { discoveredSeaOf } from "./discoveredSeaOf";
 import type { MapModels } from "./MapModels";
 import { ModelMeshes } from "./ModelMeshes";
-import { scenerySeaOf } from "./scenerySeaOf";
 import { seaModelNameOf } from "./seaModelNameOf";
 
 type Props = {
@@ -14,7 +14,7 @@ type Props = {
 };
 
 export function MapScenery({ hexes, models }: Props): ReactElement {
-  const sea = useMemo(() => scenerySeaOf(hexes), [hexes]);
+  const sea = useMemo(() => discoveredSeaOf(hexes), [hexes]);
   const coast = useMemo(() => coastPiecesOf(hexes), [hexes]);
   return (
     <>

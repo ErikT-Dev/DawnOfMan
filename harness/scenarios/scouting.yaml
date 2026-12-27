@@ -48,18 +48,6 @@
         units:
           - { kind: Human, at: "1,-1" }
 
-- name: The scouting unit cannot move onto a turned-up hex that is not next to it
-  covers: [U6.3]
-  given:
-    hexes: *map
-    tribes: *units
-  when:
-    - { action: scout, unit: "0,0", reveal: ["1,0", "2,-1"], move_to: "2,-1" }
-  then:
-    rejected: not_neighbouring
-    hexes:
-      - { at: "1,0", face_down: true }
-
 - name: Scouting uses one of the unit's moves
   covers: [U6.1, U4.2]
   given:
@@ -70,44 +58,6 @@
     - { action: move, from: "0,0", to: "0,1" }
   then:
     rejected: no_move_left
-
-- name: The second hex must be next to the first one
-  covers: [U6.2]
-  given:
-    hexes: *map
-    tribes: *units
-  when:
-    - { action: scout, unit: "0,0", reveal: ["1,-1", "0,1"] }
-  then:
-    rejected: invalid_choice
-
-- name: Scouting turns up only as many hexes as lie face down next to the first
-  covers: [U6.2]
-  given:
-    hexes:
-      - { at: "0,0", hex: 2 }
-      - { at: "-1,0", hex: 16 }
-      - { at: "1,0", hex: 12, face_down: true }
-      - { at: "5,0", hex: 23 }
-    tribes: *units
-  when:
-    - { action: scout, unit: "0,0", reveal: ["1,0"] }
-  then:
-    hexes:
-      - { at: "1,0", face_down: false }
-    tribes:
-      "1":
-        craft: 1
-
-- name: Scouting must turn up a second hex when one is next to the first
-  covers: [U6.2]
-  given:
-    hexes: *map
-    tribes: *units
-  when:
-    - { action: scout, unit: "0,0", reveal: ["1,0"] }
-  then:
-    rejected: invalid_choice
 
 - name: A hex already face up cannot be scouted
   covers: [U6.2]

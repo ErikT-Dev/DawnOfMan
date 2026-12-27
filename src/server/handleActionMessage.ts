@@ -8,11 +8,13 @@ import type { ConquestChoice } from "../shared/ConquestChoice";
 import type { GameIntent } from "../shared/GameIntent";
 import { isAtOnlyIntent } from "../shared/isAtOnlyIntent";
 import { isCardIntent } from "../shared/isCardIntent";
+import { isScoutingIntent } from "../shared/isScoutingIntent";
 import { isSettlementIntent } from "../shared/isSettlementIntent";
 import { isTraditionIntent } from "../shared/isTraditionIntent";
 import { isTypeOnlyIntent } from "../shared/isTypeOnlyIntent";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Resource } from "../shared/Resource";
+import type { ScoutingIntentType } from "../shared/ScoutingIntentType";
 import type { Seat } from "../shared/Seat";
 import type { SettlementIntentType } from "../shared/SettlementIntentType";
 import type { TraditionIntentType } from "../shared/TraditionIntentType";
@@ -25,6 +27,7 @@ import { rejectedMessage } from "./rejectedMessage";
 import type { RoomMatch } from "./RoomMatch";
 import type { RoomMessageOutcome } from "./RoomMessageOutcome";
 import type { RoomPlayer } from "./RoomPlayer";
+import { scoutingIntentOf } from "./scoutingIntentOf";
 import { withActionCounted } from "./withActionCounted";
 
 const ACCEPTED_AT_THE_LIMIT: ReadonlyArray<ActionMessage["type"]> = [
@@ -32,6 +35,8 @@ const ACCEPTED_AT_THE_LIMIT: ReadonlyArray<ActionMessage["type"]> = [
   "make_room",
   "lose_unit",
   "escape",
+  "uncover",
+  "finish_scouting",
 ];
 
 function earlierReply(room: RoomMatch, seat: Seat, actionId: ActionId): ServerMessage | undefined {
@@ -132,6 +137,7 @@ type GroupedMessage = Extract<
       | AtOnlyIntentType
       | TypeOnlyIntentType
       | CardIntentType
+      | ScoutingIntentType
       | SettlementIntentType
       | TraditionIntentType;
   }
@@ -142,6 +148,7 @@ function isGroupedMessage(message: ActionMessage): message is GroupedMessage {
     isAtOnlyIntent(message) ||
     isTypeOnlyIntent(message) ||
     isCardIntent(message) ||
+    isScoutingIntent(message) ||
     isSettlementIntent(message) ||
     isTraditionIntent(message)
   );
@@ -157,6 +164,9 @@ function groupedIntentOf(message: GroupedMessage): GameIntent {
   if (isCardIntent(message)) {
     return cardIntentOf(message);
   }
+  if (isScoutingIntent(message)) {
+    return scoutingIntentOf(message);
+  }
   if (isTraditionIntent(message)) {
     return traditionIntentOf(message);
   }
@@ -170,13 +180,6 @@ function intentOf(message: ActionMessage): GameIntent {
   switch (message.type) {
     case "move":
       return { type: "move", from: message.from, to: message.to };
-    case "scout":
-      return {
-        type: "scout",
-        unit: message.unit,
-        reveal: [...message.reveal],
-        ...(message.moveTo === undefined ? {} : { moveTo: message.moveTo }),
-      };
     case "create":
       return { type: "create", parents: message.parents, at: message.at };
     case "attack":
