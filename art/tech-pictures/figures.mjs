@@ -178,63 +178,6 @@ const armBands = ([elbowX, elbowY], [wristX, wristY], colour) =>
     colour,
   );
 
-export const grip = ({
-  at: [x, y],
-  size = 1,
-  turn = 0,
-  flip = 1,
-  skin,
-  light = "#e08a50",
-  rim = "#2a0f08",
-  mark = CREAM,
-  elbow = [-230, 50],
-}) => {
-  const knuckles = [-33, -11, 11, 33];
-  const finger = (level, width, colour) =>
-    limb(
-      [
-        [-14, level, width],
-        [16, level - 2, width],
-        [31, level + 3, width - 3],
-      ],
-      colour,
-    );
-  const thumb = (extra, colour) =>
-    limb(
-      [
-        [-34, -30, 26 + extra],
-        [-8, -52, 22 + extra],
-        [22, -56, 17 + extra],
-      ],
-      colour,
-    );
-  return turned(
-    {
-      paint:
-        shaded(
-          limb(
-            [
-              [...elbow, 74],
-              [elbow[0] * 0.55, elbow[1] * 0.5, 62],
-              [-46, 2, 48],
-            ],
-            skin,
-          ) + oval(-28, 0, 32, 46, skin),
-          spray(-40, -10, 60, 60, light, 0.6),
-        ) +
-        thumb(6, rim) +
-        thumb(0, skin) +
-        knuckles.map((level) => finger(level, 27, rim) + finger(level, 20, skin)).join(""),
-      lines: armBands(elbow, [-46, 2], mark),
-    },
-    x,
-    y,
-    size,
-    turn,
-    flip,
-  );
-};
-
 export const openHand = ({
   at: [x, y],
   size = 1,

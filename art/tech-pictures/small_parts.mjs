@@ -1,9 +1,6 @@
 import { COAL, CREAM, dots, fill, shaded, stroke } from "./paint.mjs";
 import { limb, limbs, placed } from "./shapes.mjs";
 
-export const inked = (outline, colour, light = "", width = 7, rim = COAL) =>
-  shaded(fill(outline, colour, `stroke="${rim}" stroke-width="${width}"`), light);
-
 export const fish = (x, y, size, turn, colour, marks = CREAM, flip = 1) =>
   placed(
     x,
