@@ -128,6 +128,24 @@
   background-size: 100% 300%;
 }
 
+.painting {
+  flex: none;
+  width: 60px;
+  aspect-ratio: 200 / 136;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  cursor: zoom-in;
+}
+
+.painting img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .menu {
   display: flex;
   flex-direction: column;

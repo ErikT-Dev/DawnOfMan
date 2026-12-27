@@ -47,7 +47,8 @@ function buttonNames(listName: string): ReadonlyArray<string> {
   return within(screen.getByRole("list", { name: listName }))
     .queryAllByRole("button")
     .filter((button) => !button.matches(":disabled"))
-    .map((button) => button.getAttribute("aria-label") ?? button.textContent);
+    .map((button) => button.getAttribute("aria-label") ?? button.textContent)
+    .filter((name) => !name.startsWith("Picture of "));
 }
 
 describe("GameScreen discovery cards", () => {

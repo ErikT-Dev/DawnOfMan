@@ -1,0 +1,8 @@
+.large {
+  position: fixed;
+  aspect-ratio: 200 / 136;
+  border-radius: var(--radius-panel);
+  background-size: cover;
+  box-shadow: var(--shadow-panel);
+  pointer-events: none;
+}
