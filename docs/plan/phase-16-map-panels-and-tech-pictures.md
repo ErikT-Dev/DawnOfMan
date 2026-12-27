@@ -1092,10 +1092,15 @@ note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
       apart by tone; draw the held thing before it) and `mirrored` (a limb and its mirror image); `openHand` in `figures.mjs` has no outlines either, but `grip`
       does. Two pale hides or two pairs of hands near each other are told apart by a change of layout. No arrows, plus or equals signs: they read as writing.
     - The helper scripts of F4.1 are in `C:/Temp/claude/s/512382133815/scratchpad/f42/` too, with `all.mjs <sheet.png>` for all 456 at 60 pixels.
-  - [ ] **F4.3** Cards 64 to 76, 34 pictures: 64 Water Rituals, Oar, Logboat; 65 Fishing Net, Trapping; 66 Hiding Scent, Washing; 67 Portable Water*,
+  - [x] **F4.3** Cards 64 to 76, 34 pictures: 64 Water Rituals, Oar, Logboat; 65 Fishing Net, Trapping; 66 Hiding Scent, Washing; 67 Portable Water*,
     Gourd Container, Rain Collecting; 68 Raft, Log Bridge, Water Crossing; 69 Cave Settling, Rock Shelters, Life on Ground; 70 Child Toys, Totem,
     Statuette; 71 Animism; 72 Scaffolding, Support Column, Copper Mine; 73 Amusement, Sense of Humor, Joy; 74 Fish Trap, Woven Basket, Tree Bark
     Basket; 75 Animal Sacrifice, Idea of Deity; 76 Stone Pickaxe, Antler Pickaxe, Crushing Tool.
+    - Done (2026-12-27). Water is painted differently in each scene: a pale pool with rings, dark water with swirls, loose chalk dashes, ochre with brown streaks,
+      dark red with scales, a chalk fall. For the next parts: broken upright chalk strips read as letters, so a waterfall is one pale patch with thin brown lines; a
+      round crown on a trunk reads as a mushroom, so a tree gets separate clumps and forked branches. Check that heads stay inside the picture (a standing `inPose`
+      at size 0.9 needs its hip at y 170 or lower). `person` puts the necklace under the head also when the head is turned down: mask it, as in Washing.
+    - `C:/Temp/claude/s/512382133815/scratchpad/f43/` has the helper scripts too; `sub` in `e1.py` replaces code in a drawing whatever its line breaks.
   - [ ] **F4.4** Cards 77 to 89, 38 pictures: 77 Dog, Taming; 78 Silver Mine, Gold Mine, Luxury Resources; 79 Gold Ornaments, Metal Working, Gold
     Nuggets; 80 Copper Jewelry, Copper Weapons, Copper Tools; 81 Domestic Grain, Planting, Forest Gardening; 82 Mobile Home, Hide Tent, Hide Boat; 83
     Home Decoration, Hearth, Water Carrying; 84 Home Culture, Straw Material, Mud Hut; 85 Shield, Mask, War Chanting; 86 Shared Ceremony, Diplomacy,
