@@ -1,6 +1,7 @@
 import { chromium } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { techFileName } from "../../src/shared/techFileName.ts";
+import { otherColoursIn } from "../../tools/tech-pictures/otherColoursIn.ts";
 import { readTechScenes } from "../../tools/tech-pictures/readTechScenes.ts";
 import { TECH_PICTURES_FOLDER } from "../../tools/tech-pictures/TECH_PICTURES_FOLDER.ts";
 import { DEFS, H, W } from "./paint.mjs";
@@ -41,6 +42,8 @@ const drawTech = async (page, { tech, rock }, { seed, draw }) => {
     writeFileSync(`${TECH_PICTURES_FOLDER}/${size}/${techFileName(tech)}.webp`, bytes);
     console.log(`${tech}, ${size}: ${bytes.length} bytes at quality ${quality.toFixed(2)}`);
   }
+  const others = await otherColoursIn(`${TECH_PICTURES_FOLDER}/small/${techFileName(tech)}.webp`);
+  console.log(`${tech}: ${others.toFixed(2)} % in other colours than cave paint (at most 0.10)`);
 };
 
 const cards = process.argv.slice(2).map(Number);

@@ -1,3 +1,4 @@
+export { BLOOD, BRIGHT, COAL, CREAM } from "./palette.mjs";
 export const W = 600;
 export const H = 408;
 export const stroke = (d, width, colour) =>
@@ -30,15 +31,11 @@ export const hand = (x, y, s, turn, colour, flip = 1) => {
 export const dots = (points, r, colour) =>
   points.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${colour}"/>`).join("");
 export const pigment = (art) => `<g filter="url(#powder)">${art}</g>`;
-export const BRIGHT = "#c98a2e";
 let shades = 0;
 export const shaded = (art, paint) => {
   shades += 1;
   return `${art}<defs><mask id="sh${shades}" style="mask-type:alpha">${art}</mask></defs><g mask="url(#sh${shades})">${paint}</g>`;
 };
-export const COAL = "#17100c";
-export const CREAM = "#efe3c8";
-export const BLOOD = "#8c2a17";
 export const strokes = (list, width, colour) =>
   stroke(list.map(([x, y, dx, dy]) => `M${x} ${y}l${dx} ${dy}`).join(""), width, colour);
 export const faded = (art, opacity) => `<g opacity="${opacity}">${pigment(art)}</g>`;

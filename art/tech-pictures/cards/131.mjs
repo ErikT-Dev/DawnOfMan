@@ -1,50 +1,136 @@
+import { ground } from "../background.mjs";
 import { pointsAlong } from "../crafts.mjs";
-import { stroke, fill, spray, oval, dots, pigment, COAL, fineLines } from "../paint.mjs";
-import { limb, placed } from "../shapes.mjs";
+import { person } from "../figures.mjs";
+import { stroke, fill, spray, oval, hand, dots, pigment, strokes, fineLines } from "../paint.mjs";
+import { COAL, SOOT, EARTH, BLOOD, OCHRE, CREAM, CHALK } from "../palette.mjs";
+import { patch, grass, farHerd } from "../patches.mjs";
+import { limb } from "../shapes.mjs";
 import { inked } from "../small_parts.mjs";
-import { bar, box } from "../workshop_parts.mjs";
 import { townsman } from "../trade_parts.mjs";
+import { bar, box } from "../workshop_parts.mjs";
 
-const bigLetters = () => {
-  const signs = [
-    [120, 92, "M44-42-40 0 44 42M10-46V46"],
-    [240, 92, "M-26 46V-44C40-50 40 4-24 0"],
-    [360, 92, "M-30-42H32L-26 46"],
-    [480, 92, "M-34-40-17 40 0-10 17 40 34-40"],
-    [120, 216, "M-36 0a36 36 0 1 0 72 0a36 36 0 1 0-72 0ZM0 0V1"],
-    [240, 216, "M-36-38 36 38M36-38-36 38"],
-    [360, 216, "M14-44C-34-44-34 0 2 0 40 0 36 46-20 44"],
-    [120, 334, "M-28-40V40M28-40V40M-28 0H28"],
-    [240, 334, "M0 44V-42M-38-20 0-44 38-20"],
-  ];
-  const carved = (width, colour, shift) =>
-    signs.map(([x, y, d]) => placed(x + shift, y + shift, 1, 0, stroke(d, width, colour))).join("");
-  const child = townsman(436, 398, 0.98, -1, {
-    robe: "#e8a02c",
-    trim: "#d8301c",
-    hair: "bun",
+const marksInStone = () => {
+  const stone =
+    "M392 40C416 14 500 8 540 34 562 70 560 180 566 260 570 320 574 370 570 398L364 400C366 340 372 270 376 200 380 130 376 76 392 40Z";
+  const carver = person({
+    size: 1.08,
+    seed: 12,
+    skin: "#1c100b",
+    light: "#a4522c",
+    shade: COAL,
+    pelt: OCHRE,
+    hair: "long",
+    hip: [142, 262],
+    chest: [172, 184],
+    head: [204, 116],
+    legs: [
+      [
+        [214, 268],
+        [206, 350],
+        [240, 360],
+      ],
+      [
+        [160, 356],
+        [84, 372],
+        [54, 360],
+      ],
+    ],
     arms: [
       [
-        [34, -146],
-        [70, -178],
+        [246, 214],
+        [312, 198],
+      ],
+      [
+        [104, 142],
+        [118, 62],
       ],
     ],
   });
+  const strokesIn = (x, y, turns) => turns.map((dx, k) => [x + k * 17, y, dx, 26]);
+  const cups = (x, y, count) => Array.from({ length: count }, (unused, k) => [x + k * 17, y]);
+  const moons = (x, y, count) =>
+    Array.from({ length: count }, (unused, k) => `M${x + k * 30} ${y}q11 20 22 0`).join("");
   return (
-    spray(300, 200, 310, 210, "#ffd8a8", 0.4) +
+    spray(180, 200, 230, 210, "#e8ac70", 0.8) +
+    farHerd([
+      ["stag", 40, 92, 0.24],
+      ["bison", 292, 52, 0.55, -1],
+    ]) +
+    hand(40, 214, 0.5, -10, BLOOD) +
     pigment(
-      inked(
-        "M44 420V44Q48 14 90 12H510Q552 14 556 44V420Z",
-        "#3c5c70",
-        spray(220, 120, 240, 150, "#90b8c8", 0.6),
-        12,
-      ) +
-        carved(22, "#14242e", 4) +
-        carved(14, "#fbf0d0", 0) +
-        fill("M-10 392H612V420H-10Z", "#6a3018") +
-        child.paint,
+      ground(394, EARTH) +
+        `<g filter="url(#melt)" opacity=".6">${fill(stone, SOOT, `stroke="${SOOT}" stroke-width="18"`)}</g>` +
+        patch(
+          stone,
+          "#e6d6b6",
+          spray(420, 60, 90, 120, CHALK, 0.9) +
+            spray(560, 260, 60, 220, "#8a6040", 0.85) +
+            spray(470, 410, 130, 50, "#8a6040", 0.8),
+        ) +
+        carver.paint +
+        patch(
+          "M92 54C94 30 124 20 144 32 158 44 154 68 138 76 116 80 96 74 92 54Z",
+          "#8a7a68",
+          spray(116, 38, 26, 18, CREAM, 0.9),
+        ) +
+        limb(
+          [
+            [300, 204, 13],
+            [336, 192, 12],
+            [380, 178, 6],
+          ],
+          CHALK,
+        ),
     ) +
-    fineLines(child.lines)
+    fineLines(
+      carver.lines +
+        strokes(
+          [
+            ...strokesIn(414, 52, [2, -2, 3]),
+            ...strokesIn(492, 50, [-9, -9]),
+            ...strokesIn(406, 164, [1, -2]),
+            ...strokesIn(478, 214, [2, -3, 2, -1]),
+            ...strokesIn(404, 274, [-9, -8, -10]),
+            ...strokesIn(404, 330, [2, -1, 2, 0]),
+          ],
+          6.5,
+          BLOOD,
+        ) +
+        dots(
+          [
+            ...cups(414, 108, 4),
+            ...cups(414, 236, 3),
+            ...cups(480, 290, 4),
+            [512, 58],
+            [529, 72],
+            [490, 334],
+            [507, 350],
+            [524, 334],
+            [541, 350],
+          ],
+          5.6,
+          SOOT,
+        ) +
+        stroke(moons(488, 104, 2) + moons(456, 168, 3), 6, BLOOD) +
+        dots(
+          [
+            [366, 160],
+            [352, 146],
+            [372, 138],
+            [344, 168],
+            [360, 206],
+            [346, 222],
+            [356, 246],
+            [334, 262],
+            [350, 284],
+          ],
+          4,
+          CHALK,
+        ) +
+        stroke("M330 158 316 146M338 144 330 128M326 178 308 172", 3.6, CHALK) +
+        fill("M296 394 312 380 326 394ZM336 396 346 384 358 396Z", CHALK) +
+        grass(9, 398, EARTH),
+    )
   );
 };
 
@@ -164,7 +250,7 @@ const scrollShelves = () => {
 };
 
 export const TECHS = {
-  Alphabet: { seed: 392, draw: bigLetters },
+  Alphabet: { seed: 392, draw: marksInStone },
   Mathematics: { seed: 393, draw: pebbleSquares },
   Library: { seed: 394, draw: scrollShelves },
 };

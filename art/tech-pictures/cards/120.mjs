@@ -1,128 +1,176 @@
 import { rope } from "../crafts.mjs";
 import { face } from "../figures.mjs";
-import { stroke, fill, spray, oval, dots, pigment, COAL, fineLines } from "../paint.mjs";
-import { placed, around } from "../shapes.mjs";
-import { rimmed, rimmedLimbs, inked } from "../small_parts.mjs";
+import { stroke, fill, spray, oval, hand, dots, pigment, shaded, fineLines } from "../paint.mjs";
+import {
+  COAL,
+  SOOT,
+  HIDE,
+  BLOOD,
+  RUST,
+  CLAY,
+  BRIGHT,
+  OCHRE,
+  STRAW,
+  BONE,
+  CREAM,
+} from "../palette.mjs";
+import { patch, ripples, planted } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
-import { bar, box } from "../workshop_parts.mjs";
+import { shape, limbs, within, placed, around } from "../shapes.mjs";
+import { rimmed, inked, posed, STANDING } from "../small_parts.mjs";
 
 const ditches = () => {
-  const field = (x, y, w, h, turn, green, dark) =>
-    placed(
-      x,
-      y,
-      1,
-      turn,
-      box(
-        -w / 2,
-        -h / 2,
-        w,
-        h,
-        green,
-        stroke(
-          Array.from(
-            { length: 12 },
-            (unused, k) => `M${-w / 2 + 12 + k * 24} ${-h / 2}V${h / 2}`,
-          ).join(""),
-          7,
-          dark,
-        ),
-        7,
-      ),
-    );
-  const channels = [
+  const plots = [
     [
-      [300, 420, 58],
-      [300, 300, 48],
-      [300, 180, 34],
-      [300, -10, 26],
+      [14, 14],
+      [84, 12],
+      [74, 78],
+      [80, 134],
+      [44, 128],
+      [14, 108],
     ],
     [
-      [300, 314, 34],
-      [210, 262, 26],
-      [110, 240, 22],
-      [-20, 236, 18],
+      [118, 14],
+      [276, 12],
+      [280, 90],
+      [274, 180],
+      [214, 146],
+      [116, 142],
+      [104, 92],
     ],
     [
-      [300, 314, 34],
-      [390, 262, 26],
-      [490, 240, 22],
-      [620, 236, 18],
+      [14, 164],
+      [108, 192],
+      [206, 196],
+      [274, 238],
+      [272, 300],
+      [212, 262],
+      [120, 272],
+      [14, 254],
     ],
     [
-      [300, 186, 28],
-      [220, 130, 22],
-      [140, 116, 18],
-      [-20, 112, 15],
+      [14, 306],
+      [120, 326],
+      [194, 318],
+      [168, 354],
+      [164, 396],
+      [14, 398],
     ],
     [
-      [300, 186, 28],
-      [380, 130, 22],
-      [460, 116, 18],
-      [620, 112, 15],
-    ],
-    [
-      [186, 256, 20],
-      [160, 320, 17],
-      [150, 420, 14],
-    ],
-    [
-      [414, 256, 20],
-      [440, 320, 17],
-      [450, 420, 14],
+      [218, 334],
+      [240, 324],
+      [268, 350],
+      [270, 398],
+      [206, 398],
     ],
   ];
+  const paints = [
+    [OCHRE, RUST, BRIGHT, BLOOD, OCHRE],
+    [BLOOD, OCHRE, STRAW, RUST, BRIGHT],
+  ];
+  const seeds = [COAL, CREAM, SOOT, STRAW, BLOOD];
+  const sides = paints.flatMap((colours, side) =>
+    plots.map((points, k) => ({
+      area: shape(points.map(([x, y]) => [side === 0 ? x : 600 - x, y + side * (k % 2) * 5])),
+      colour: colours[k],
+      green: seeds[(k + side) % seeds.length] === colours[k] ? COAL : seeds[(k + side) % 5],
+      seed: 31 + k * 7 + side * 50,
+    })),
+  );
+  const half = [
+    [
+      [300, 338, 34],
+      [222, 292, 28],
+      [118, 300, 21],
+      [-14, 280, 14],
+    ],
+    [
+      [299, 226, 30],
+      [212, 172, 24],
+      [108, 166, 17],
+      [-14, 134, 11],
+    ],
+    [
+      [220, 292, 20],
+      [190, 346, 14],
+      [184, 424, 9],
+    ],
+    [
+      [112, 166, 15],
+      [90, 84, 12],
+      [100, -14, 7],
+    ],
+  ];
+  const branches = [
+    [
+      [300, 424, 46],
+      [302, 330, 42],
+      [297, 246, 36],
+      [303, 160, 27],
+      [299, 60, 18],
+      [301, -14, 13],
+    ],
+    ...half,
+    ...half.map((points) => points.map(([x, y, width]) => [600 - x, y, width])),
+  ];
+  const digger = (x, y, size, look, skin, pelt) =>
+    posed({
+      at: [x, y],
+      size,
+      look,
+      skin,
+      pelt,
+      chest: [14, -26],
+      head: [28, -42],
+      legs: STANDING.legs,
+      arms: [
+        [
+          [30, -14],
+          [36, 6],
+        ],
+        [
+          [24, -8],
+          [40, 0],
+        ],
+      ],
+    }) +
+    stroke(
+      `M${x + 24 * look * size} ${y - 30 * size}L${x + 48 * look * size} ${y + 38 * size}`,
+      6,
+      SOOT,
+    );
   return (
+    spray(300, 200, 330, 220, "#f3e6cc", 0.6) +
     pigment(
-      fill("M-10-10H610V420H-10Z", "#8a5a34") +
-        field(120, 40, 268, 96, 0, "#7aa83c", "#4a7a24") +
-        field(470, 40, 268, 96, 0, "#c8a838", "#8a7020") +
-        field(100, 178, 280, 86, 0, "#d0b040", "#8a7020") +
-        field(500, 178, 280, 86, 0, "#7aa83c", "#4a7a24") +
-        field(58, 334, 150, 140, 0, "#7aa83c", "#4a7a24") +
-        field(218, 352, 92, 110, 0, "#c8a838", "#8a7020") +
-        field(382, 352, 92, 110, 0, "#7aa83c", "#4a7a24") +
-        field(542, 334, 150, 140, 0, "#d0b040", "#8a7020") +
-        rimmedLimbs(channels, "#2c8cb0", "#2a160c", 13) +
-        box(252, 330, 96, 30, "#d89a50", "", 9) +
-        bar(262, 376, 262, 306, 13, "#a86a30") +
-        bar(338, 376, 338, 306, 13, "#a86a30") +
-        rimmed(
-          [
-            [494, 262, 7],
-            [496, 300, 6],
-          ],
-          "#2a160c",
-          COAL,
-          2,
-        ) +
-        rimmedLimbs(
-          [
-            [
-              [470, 262, 30],
-              [500, 250, 34],
-              [524, 240, 22],
-            ],
-            [
-              [524, 238, 14],
-              [540, 206, 12],
-              [524, 178, 12],
-              [528, 158, 16],
-            ],
-          ],
-          "#f4f0e4",
-          COAL,
-          8,
-        ) +
-        bar(538, 156, 566, 162, 6, "#e8902c", 5),
+      patch("M4 6H596V402H4Z", HIDE, spray(300, 200, 330, 230, CLAY, 0.5)) +
+        sides
+          .map(({ area, colour }) => patch(area, colour, spray(300, 200, 330, 230, CREAM, 0.28)))
+          .join("") +
+        shaded(limbs(branches, CREAM), spray(300, 210, 60, 260, BONE, 0.9)),
     ) +
     fineLines(
-      stroke(
-        "M292 396Q300 386 308 396M290 280Q300 270 310 280M294 230Q300 222 306 230M296 140V110M298 70V40M230 268 200 256M160 240 120 234M80 232H40M370 268 400 256M440 240 474 234M556 230H590M250 146 220 128M160 114H120M80 108H40M350 146 380 128M440 114H480M520 108H560M158 340V372M442 340V372",
-        5,
-        "#c0ecf4",
-      ) + oval(530, 156, 2.5, 2.5, COAL),
-    )
+      sides
+        .map(({ area, green, seed }) => planted(fill(area, COAL), seed, 260, [green], [2, -12]))
+        .join("") +
+        within(
+          limbs(branches, COAL),
+          ripples(
+            Array.from({ length: 34 }, (unused, k) => [(k % 2) * 20 - 14, 8 + k * 12, 23, 8]),
+            2,
+            CLAY,
+          ),
+        ) +
+        stroke("M264 398 264 344M336 398 336 344", 10, COAL) +
+        stroke("M262 362 338 360M262 376 338 375", 8, BLOOD),
+    ) +
+    pigment(digger(150, 230, 1.15, 1, COAL, CREAM) + digger(196, 84, 1.15, -1, COAL, STRAW)) +
+    fineLines(
+      stroke("M476 240C484 222 470 206 480 192 486 184 494 186 496 190L514 194", 6, COAL) +
+        fill("M440 250C448 232 474 228 484 240 484 256 462 264 440 262L424 268Z", COAL) +
+        stroke("M462 260 460 288M472 258 474 286", 3.4, COAL),
+    ) +
+    hand(48, 62, 0.5, -10, CREAM) +
+    hand(552, 356, 0.5, 12, BLOOD)
   );
 };
 

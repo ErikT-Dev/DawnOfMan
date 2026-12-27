@@ -1,8 +1,10 @@
 import { stagAt } from "../background.mjs";
 import { face, person } from "../figures.mjs";
 import { fur } from "../fur.mjs";
-import { stroke, fill, spray, oval, dots, pigment, shaded, COAL, fineLines } from "../paint.mjs";
-import { shape, limb, limbs, placed, around } from "../shapes.mjs";
+import { stroke, fill, spray, oval, hand, dots, pigment, shaded, fineLines } from "../paint.mjs";
+import { COAL, SOOT, HIDE, BLOOD, RUST, OCHRE, BONE, CREAM, CHALK } from "../palette.mjs";
+import { patch, bulk, softly, ripples, farHerd, bandsOn } from "../patches.mjs";
+import { shape, limb, limbs, within, placed, around } from "../shapes.mjs";
 import { rimmed, fish } from "../small_parts.mjs";
 
 const mudOnTheSkin = () => {
@@ -295,102 +297,148 @@ const waterOverHair = () => {
 };
 
 const flatSwimmer = () => {
-  const skin = "#e08a48";
-  const swimmer = face({
-    at: [394, 186],
+  const SKIN = "#1f120c";
+  const back = [
+    [
+      [246, 214, 50],
+      [160, 246, 38],
+      [92, 272, 22],
+      [50, 290, 13],
+    ],
+    [
+      [366, 214, 32],
+      [348, 278, 25],
+      [296, 314, 17],
+    ],
+  ];
+  const front = [
+    [
+      [240, 212, 56],
+      [310, 200, 58],
+      [376, 192, 58],
+    ],
+    [
+      [376, 188, 34],
+      [404, 176, 32],
+    ],
+    [
+      [240, 206, 52],
+      [152, 204, 38],
+      [72, 186, 21],
+      [28, 176, 12],
+    ],
+    [
+      [386, 186, 34],
+      [472, 176, 27],
+      [548, 196, 18],
+      [574, 204, 9],
+    ],
+  ];
+  const head = face({
+    at: [432, 146],
     size: 1.12,
-    look: 1,
     turn: 8,
-    skin,
-    light: "#fbd0a0",
+    skin: "#2a150d",
+    light: "#a4522c",
     hair: "bun",
-    mark: "#8c2a17",
   });
+  const cloth = limb(
+    [
+      [204, 208, 62],
+      [276, 206, 66],
+    ],
+    OCHRE,
+  );
   return (
-    spray(300, 60, 320, 120, "#fbdca0", 0.8) +
+    spray(300, 120, 330, 120, "#f0c48a", 0.75) +
+    farHerd([
+      ["bison", 70, 62, 0.62],
+      ["bison", 148, 74, 0.46],
+      ["stag", 540, 70, 0.24, -1],
+    ]) +
+    hand(300, 64, 0.5, 8, BLOOD) +
     pigment(
-      oval(90, 62, 34, 32, "#c2401c") +
-        fill(
-          "M-10 168C40 152 80 184 130 168S230 184 280 168 380 184 430 168 530 184 612 164V420H-10Z",
-          "#1f6a70",
-        ) +
-        fill("M-10 330C100 316 200 344 320 330S520 344 612 326V420H-10Z", "#174e58") +
-        limbs(
+      patch(
+        "M0 214C60 198 110 220 170 212S290 200 350 214 470 226 600 206L600 408 0 408Z",
+        "#6a2c16",
+        spray(300, 212, 340, 40, "#d89a62", 0.95) + spray(300, 408, 340, 110, "#2a120a", 0.9),
+      ) +
+        ripples(
           [
-            [
-              [356, 216, 36],
-              [320, 280, 28],
-              [262, 318, 20],
-            ],
-            [
-              [190, 232, 44],
-              [110, 232, 32],
-              [40, 212, 18],
-              [16, 200, 12],
-            ],
-            [
-              [190, 240, 42],
-              [116, 268, 30],
-              [48, 288, 17],
-              [22, 300, 11],
-            ],
+            [-20, 236, 6, 12],
+            [390, 236, 8, 12],
+            [372, 262, 9, 12],
           ],
-          skin,
+          7.5,
+          CREAM,
         ) +
-        shaded(
-          limb(
-            [
-              [190, 236, 60],
-              [270, 228, 58],
-              [350, 212, 58],
-              [376, 200, 34],
-            ],
-            skin,
-          ),
-          spray(270, 206, 130, 20, "#fbd0a0", 0.8),
-        ) +
-        limb(
+        bulk(back, "#4a2010", { light: "#8a4526" }) +
+        softly(front, "#d89a62") +
+        bulk(front, SKIN, { light: "#7a3a20", shade: COAL }) +
+        cloth +
+        head.paint +
+        ripples([[96, 240, 7, 12]], 7.5, CREAM) +
+        ripples(
           [
-            [176, 236, 60],
-            [222, 234, 62],
+            [-20, 312, 9, 11],
+            [330, 312, 10, 11],
+            [-10, 340, 21, 11],
           ],
-          "#f4e8cc",
+          6.5,
+          BONE,
         ) +
-        rimmed(
-          [
-            [356, 206, 36],
-            [440, 168, 29],
-            [520, 184, 21],
-            [562, 200, 15],
-          ],
-          skin,
-          "#174e58",
-          8,
-        ) +
-        swimmer.paint +
-        fish(150, 366, 1, 4, "#e8b050", COAL) +
-        fish(330, 376, 1, -6, "#c2401c") +
-        fish(500, 356, 1, 6, "#e8b050", COAL, -1),
+        fish(110, 372, 0.72, -6, OCHRE, SOOT) +
+        fish(236, 384, 0.6, 5, CREAM, BLOOD) +
+        fish(372, 374, 0.78, -4, RUST, CREAM) +
+        fish(510, 370, 0.66, 8, OCHRE, SOOT),
     ) +
     fineLines(
-      swimmer.lines +
-        stroke("M470 168 474 190M486 170 488 194", 5, "#8c2a17") +
-        stroke("M290 208V250M306 206V248M322 204V244", 5, "#f8f0dc") +
-        fur(4, 20, 154, 214, 80, 40, 9, 2, 3.4, ["#8a5426"]) +
-        stroke(
-          "M440 250C464 238 480 264 506 252M530 280C550 270 566 292 586 282M210 306C190 296 176 318 156 308M400 300C424 288 440 314 466 302",
-          7,
-          "#d8ecdc",
+      head.lines +
+        within(cloth, fur(5, 40, 160, 170, 140, 74, -11, 2, 2.4, [SOOT, HIDE])) +
+        bandsOn(
+          [
+            [318, 199, 1.7, 21],
+            [332, 198, 1.7, 21],
+            [346, 196, 1.7, 21],
+            [456, 177, 1.5, 11],
+            [470, 176, 1.5, 11],
+            [130, 199, 1.8, 14],
+            [116, 196, 1.8, 13],
+            [340, 286, 0.5, 9],
+            [332, 294, 0.6, 9],
+          ],
+          4.4,
         ) +
-        stroke("M560 172 576 150M580 188 598 172M544 164 548 140", 7, "#f8f4e8") +
         dots(
           [
-            [442, 214],
-            [456, 228],
-            [446, 238],
+            [396, 162],
+            [402, 172],
+            [404, 183],
+            [400, 194],
           ],
-          6,
-          "#d8ecdc",
+          4,
+          CREAM,
+        ) +
+        dots(
+          [
+            [578, 172],
+            [588, 184],
+            [562, 162],
+            [586, 212],
+            [20, 150],
+            [36, 158],
+            [12, 196],
+            [496, 158],
+            [484, 214],
+            [500, 220],
+          ],
+          3.8,
+          CHALK,
+        ) +
+        dots(
+          Array.from({ length: 11 }, (unused, k) => [218 + k * 15, 24 + (k % 2) * 11]),
+          3.2,
+          BLOOD,
         ),
     )
   );

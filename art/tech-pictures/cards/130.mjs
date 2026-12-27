@@ -1,10 +1,14 @@
 import { hut } from "../camp_parts.mjs";
+import { painted, lined } from "../figures.mjs";
 import { blaze } from "../fire_and_stones.mjs";
-import { stroke, fill, spray, oval, pigment, COAL, strokes, fineLines } from "../paint.mjs";
-import { limb, placed } from "../shapes.mjs";
+import { tufts, fur } from "../fur.mjs";
+import { stroke, fill, spray, oval, dots, pigment, strokes, fineLines } from "../paint.mjs";
+import { COAL, SOOT, HIDE, BLOOD, RED_OCHRE, CREAM } from "../palette.mjs";
+import { patch, bulk, softly, grass, farHerd, bandsOn } from "../patches.mjs";
+import { helmet, fighter, roundShield, spearAt } from "../realm_parts.mjs";
+import { limb, limbs, within, placed } from "../shapes.mjs";
 import { rimmed, inked } from "../small_parts.mjs";
 import { bar } from "../workshop_parts.mjs";
-import { helmet, fighter, roundShield, spearAt } from "../realm_parts.mjs";
 
 const giantShadow = () => {
   const cowering = (x, look, colour) =>
@@ -156,31 +160,131 @@ const clash = () => {
 };
 
 const marchingColumn = () => {
-  const men = [0, 1, 2, 3, 4].map((k) =>
-    fighter(64 + k * 118, 384, 1.24, 1, {
-      tunic: "#8a1c1c",
-      trim: "#f0c040",
-      skin: "#a85a30",
-      hair: "short",
-      cap: helmet("#d8dce0", "#d8301c"),
-      held: spearAt(34, -30, 34, -252, "#e8eef4", "#5a2c14"),
-      arms: [
-        [
-          [18, -106],
-          [36, -112],
-        ],
+  const farSide = [
+    [
+      [0, -150, 38],
+      [-26, -78, 27],
+      [-50, -16, 18],
+      [-34, -4, 12],
+    ],
+    [
+      [4, -222, 24],
+      [34, -190, 19],
+      [48, -214, 14],
+    ],
+  ];
+  const nearSide = [
+    [
+      [0, -150, 44],
+      [4, -190, 46],
+      [6, -224, 52],
+    ],
+    [
+      [8, -230, 22],
+      [12, -252, 22],
+    ],
+    [
+      [2, -150, 42],
+      [34, -86, 30],
+      [28, -18, 20],
+      [54, -8, 12],
+    ],
+  ];
+  const marcher = (x, k) => {
+    const kilt = limb(
+      [
+        [-2, -158, 50],
+        [6, -128, 54],
       ],
-      shield: roundShield(0, -106, 34, "#1c6a80", "#f8e4b0"),
-    }),
-  );
+      k % 2 === 0 ? CREAM : "#c2562f",
+    );
+    return {
+      paint: placed(
+        x,
+        386,
+        1,
+        0,
+        stroke("M22-40 62-366", 7.5, "#6a2e16") +
+          fill("M62-386 74-352 62-342 52-354Z", CREAM) +
+          limbs(farSide, "#5e2814") +
+          softly(nearSide, "#ecc67a", 10) +
+          bulk(nearSide, "#1c100b", { light: "#6a3018", shade: COAL }) +
+          kilt +
+          fill(
+            "M-10-290C4-302 30-298 32-280L42-266 34-262 32-252C20-244 0-246-8-256-18-268-18-282-10-290Z",
+            "#3a1a0e",
+          ) +
+          fill("M-20-262C-26-306 2-322 24-308 32-302 36-292 36-284L10-280-4-254Z", CREAM) +
+          limb(
+            [
+              [26, -314, 11],
+              [0, -326, 19],
+              [-26, -306, 18],
+              [-36, -268, 9],
+            ],
+            RED_OCHRE,
+          ) +
+          patch(
+            "M-46-190C-48-226-22-240 4-238 32-236 46-214 44-188 42-160 22-144-4-146-30-148-44-164-46-190Z",
+            BLOOD,
+            spray(-10, -224, 40, 26, "#c2562f", 0.9) + spray(4, -150, 44, 24, SOOT, 0.8),
+          ),
+      ),
+      lines: placed(
+        x,
+        386,
+        1,
+        0,
+        stroke("M-10-306-14-268M0-312-2-280M12-312 12-282M24-308 24-284", 2.8, HIDE) +
+          strokes(tufts(k + 4, 12, -34, -326, 56, 34, -5, -12), 2.6, SOOT) +
+          oval(24, -274, 4.6, 3.6, CREAM) +
+          dots([[25, -274]], 2.4, COAL) +
+          stroke("M28-258 35-259", 2.6, "#e8b088") +
+          within(kilt, fur(k + 2, 26, -36, -176, 76, 70, 0, 12, 2.6, [SOOT, HIDE])) +
+          stroke(
+            "M-30-190C-30-214-10-226 6-222 26-218 32-200 28-184 22-164 0-158-14-166-28-176-22-200-6-204 10-206 14-190 6-184",
+            5.4,
+            CREAM,
+          ) +
+          bandsOn(
+            [
+              [33, -62, 0.1, 10],
+              [32, -50, 0.1, 10],
+              [-38, -48, 0.3, 8],
+              [-42, -38, 0.3, 8],
+            ],
+            4.2,
+          ),
+      ),
+    };
+  };
+  const column = [54, 172, 290, 408, 526].map(marcher);
   return (
-    spray(300, 220, 330, 200, "#fff4d0", 0.8) +
-    pigment(fill("M-10 376H612V420H-10Z", "#8a5a2c")) +
-    men.map(({ paint, lines }) => pigment(paint) + fineLines(lines)).join("") +
+    spray(300, 210, 340, 200, "#f3d894", 0.7) +
+    farHerd(
+      [
+        ["stag", 118, 40, 0.16],
+        ["stag", 236, 40, 0.16],
+        ["stag", 354, 40, 0.16],
+      ],
+      HIDE,
+      0.5,
+    ) +
     pigment(
-      [20, 140, 262, 380, 500, 590]
-        .map((x, k) => oval(x, 396, 34, 10 + (k % 2) * 4, "#e8c88c"))
-        .join(""),
+      patch(
+        "M0 384C160 376 420 388 600 380L600 408 0 408Z",
+        "#8a4a26",
+        spray(300, 410, 330, 20, SOOT, 0.8),
+      ) + painted(column),
+    ) +
+    fineLines(
+      lined(column) +
+        grass(6, 402, SOOT) +
+        dots(
+          Array.from({ length: 16 }, (unused, k) => [20 + k * 37, 398 + (k % 2) * 5]),
+          3.2,
+          CREAM,
+        ),
     )
   );
 };

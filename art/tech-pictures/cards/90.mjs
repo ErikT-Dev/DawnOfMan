@@ -1,155 +1,191 @@
-import { painted, lined } from "../figures.mjs";
-import { H, stroke, fill, spray, oval, dots, pigment, CREAM, fineLines } from "../paint.mjs";
-import { line, limb, within, placed } from "../shapes.mjs";
-import { inked, posed } from "../small_parts.mjs";
 import { ear } from "../field_parts.mjs";
+import { face, painted, lined } from "../figures.mjs";
+import { fur } from "../fur.mjs";
+import { stroke, fill, spray, hand, dots, pigment, fineLines } from "../paint.mjs";
+import { COAL, SOOT, HIDE, BLOOD, RUST, BRIGHT, OCHRE, STRAW, CREAM, CHALK } from "../palette.mjs";
+import { patch, bulk, softly, grass, farHerd, bandsOn } from "../patches.mjs";
+import { line, limb, limbs, within, placed } from "../shapes.mjs";
+import { inked } from "../small_parts.mjs";
 
 const patchworkFields = () => {
-  const field = (points, colour, rows, rowColour) => {
-    const outline = `M${points.map((point) => point.join(" ")).join("L")}Z`;
-    return inked(
-      outline,
-      colour,
-      within(fill(outline, "#000"), stroke(rows, 6, rowColour)),
-      9,
-      "#2a100a",
+  const plots = [
+    {
+      area: "M10 150C60 140 110 142 150 146L132 204C90 206 40 208 8 212Z",
+      colour: OCHRE,
+      rows: SOOT,
+    },
+    {
+      area: "M168 146C220 138 270 140 300 142L302 200C250 204 200 204 150 204Z",
+      colour: "#2a120c",
+      rows: STRAW,
+    },
+    {
+      area: "M318 142C370 140 410 142 440 148L464 204C410 200 360 204 320 200Z",
+      colour: CREAM,
+      rows: BLOOD,
+    },
+    {
+      area: "M458 150C510 146 560 150 592 158L592 212C550 206 510 208 482 206Z",
+      colour: OCHRE,
+      rows: SOOT,
+    },
+    { area: "M8 226C60 220 110 220 160 222L132 282 8 286Z", colour: BRIGHT, rows: HIDE },
+    { area: "M178 220C250 214 330 218 400 218L408 280 152 282Z", colour: STRAW, rows: HIDE },
+    { area: "M418 218C480 216 540 220 592 226L592 288 426 282Z", colour: BRIGHT, rows: HIDE },
+  ];
+  const furrows = (area, rows, k) =>
+    within(
+      fill(area, COAL),
+      stroke(
+        Array.from(
+          { length: 26 },
+          (unused, at) =>
+            `M${at * 26 - 40 + (k % 2) * 9} ${k % 2 === 0 ? 136 : 296}l${k % 2 === 0 ? 34 : 14} ${k % 2 === 0 ? 156 : -170}`,
+        ).join(""),
+        3.6,
+        rows,
+      ),
     );
-  };
-  const slanted = (from, to, step, lean, top, bottom) =>
-    Array.from(
-      { length: Math.ceil((to - from) / step) },
-      (unused, k) => `M${from + k * step} ${top}L${from + k * step + lean} ${bottom}`,
-    ).join("");
-  const level = (left, right, from, to, step) =>
-    Array.from(
-      { length: Math.ceil((to - from) / step) },
-      (unused, k) => `M${left} ${from + k * step}H${right}`,
-    ).join("");
-  const worker = (x, y, skin, pelt) =>
-    posed({
-      at: [x, y],
-      size: 1.25,
-      skin,
-      pelt,
-      chest: [26, -16],
-      head: [46, -12],
-      legs: [
-        [
-          [-4, 18],
-          [-8, 40],
-        ],
-        [
-          [8, 18],
-          [8, 40],
-        ],
-      ],
-      arms: [
-        [
-          [34, 4],
-          [42, 24],
-        ],
-      ],
-    }) +
-    limb(
+  const bent = [
+    [
+      [-12, -88, 40],
+      [28, -118, 40],
+      [66, -106, 38],
+    ],
+    [
+      [-12, -86, 34],
+      [-24, -44, 24],
+      [-20, 0, 16],
+      [4, 4, 10],
+    ],
+    [
+      [68, -106, 20],
+      [86, -98, 20],
+    ],
+  ];
+  const farLimbs = [
+    [
+      [-8, -86, 32],
+      [16, -46, 22],
+      [14, 0, 15],
+      [38, 4, 10],
+    ],
+    [
+      [62, -98, 20],
+      [66, -58, 15],
+      [92, -34, 11],
+    ],
+  ];
+  const nearArm = [
+    [
+      [70, -98, 21],
+      [92, -64, 16],
+      [106, -26, 12],
+    ],
+  ];
+  const worker = (x, y, size, pelt) => {
+    const head = face({
+      at: [100, -92],
+      size: 0.62,
+      turn: 24,
+      skin: "#24120b",
+      light: "#8a4526",
+      hair: "bun",
+    });
+    const cloth = limb(
       [
-        [x + 66, y - 6, 7],
-        [x + 48, y + 44, 7],
+        [-16, -76, 46],
+        [6, -102, 48],
       ],
-      "#f4e8cc",
+      pelt,
     );
+    return {
+      paint: placed(
+        x,
+        y,
+        size,
+        0,
+        stroke("M58-84 128 2", 7, "#6a2e16") +
+          fill("M118-8 136 4 126 22 106 12Z", CREAM) +
+          limbs(farLimbs, "#4a2010") +
+          softly(bent, "#f0cf8a", 10) +
+          bulk(bent, "#1c100b", { light: "#6a3018", shade: COAL }) +
+          cloth +
+          head.paint +
+          limbs(nearArm, "#1c100b"),
+      ),
+      lines: placed(
+        x,
+        y,
+        size,
+        0,
+        head.lines +
+          within(cloth, fur(6, 26, -46, -130, 80, 80, -3, 11, 2.4, [SOOT, HIDE])) +
+          bandsOn(
+            [
+              [34, -117, 1.4, 14],
+              [44, -115, 1.5, 14],
+              [54, -111, 1.6, 14],
+              [-23, -28, 0.1, 8],
+              [-22, -18, 0.1, 8],
+              [96, -52, 0.5, 6],
+            ],
+            4,
+          ),
+      ),
+    };
+  };
+  const row = [
+    worker(70, 380, 1.12, CREAM),
+    worker(256, 384, 1.12, RUST),
+    worker(442, 380, 1.12, CREAM),
+  ];
   return (
-    spray(300, 90, 330, 130, "#f0a040", 0.9) +
+    spray(300, 90, 260, 110, "#e09a50", 0.8) +
+    farHerd(
+      [
+        ["bison", 66, 100, 0.55],
+        ["stag", 548, 92, 0.24, -1],
+        ["stag", 500, 100, 0.18, -1],
+      ],
+      "#d89a5a",
+      0.6,
+    ) +
+    hand(70, 40, 0.48, -8, OCHRE) +
     pigment(
-      oval(300, 104, 66, 66, "#f8d060") +
-        stroke("M300 8V26M236 24 246 42M364 24 354 42M190 66 208 76M410 66 392 76", 10, "#f8d060") +
-        field(
-          [
-            [-20, 130],
-            [150, 112],
-            [130, 210],
-            [-20, 226],
-          ],
-          "#8c9a2c",
-          slanted(-20, 170, 24, -16, 100, 240),
-          "#4e6a1c",
-        ) +
-        field(
-          [
-            [150, 112],
-            [330, 106],
-            [340, 200],
-            [130, 210],
-          ],
-          "#f0b838",
-          level(120, 350, 122, 210, 16),
-          "#b87420",
-        ) +
-        field(
-          [
-            [330, 106],
-            [480, 110],
-            [520, 192],
-            [340, 200],
-          ],
-          "#a4562c",
-          slanted(320, 520, 22, 26, 100, 210),
-          "#5a2410",
-        ) +
-        field(
-          [
-            [480, 110],
-            [620, 124],
-            [620, 186],
-            [520, 192],
-          ],
-          "#c8b048",
-          level(470, 620, 126, 200, 15),
-          "#7a8a24",
-        ) +
-        field(
-          [
-            [-20, 240],
-            [214, 222],
-            [180, 420],
-            [-20, 420],
-          ],
-          "#f0c860",
-          level(-20, 220, 252, 420, 24),
-          "#c2802c",
-        ) +
-        field(
-          [
-            [232, 220],
-            [612, 204],
-            [620, 420],
-            [200, 420],
-          ],
-          "#6e8a2c",
-          slanted(200, 640, 36, -30, 196, 420),
-          "#a8b848",
-        ) +
+      patch(
+        "M232 130C232 84 262 56 300 56S368 84 368 130Z",
+        CHALK,
+        spray(300, 132, 80, 44, OCHRE, 0.9),
+      ) +
         stroke(
-          "M-10 233C60 230 140 224 222 215S420 200 612 196M222 215C210 290 200 350 190 420",
-          13,
-          "#3a9a98",
+          "M222 98 196 84M240 62 222 38M276 42 268 16M322 42 330 14M358 62 378 38M378 98 404 84",
+          7,
+          STRAW,
         ) +
-        worker(300, 300, "#17100c", "#f4e8cc") +
-        worker(406, 290, "#c2401c", "#17100c") +
-        worker(512, 280, "#17100c", "#f0c040"),
+        plots
+          .map(({ area, colour }) => patch(area, colour, spray(300, 130, 330, 60, CREAM, 0.3)))
+          .join("") +
+        patch(
+          "M8 304C120 292 420 296 594 302L594 398 8 400Z",
+          OCHRE,
+          spray(300, 300, 330, 40, STRAW, 0.9) + spray(300, 410, 330, 50, HIDE, 0.8),
+        ),
     ) +
     fineLines(
-      dots(
-        [
-          [40, 280],
-          [90, 310],
-          [50, 350],
-          [130, 280],
-          [120, 350],
-          [80, 390],
-        ],
-        7,
-        "#8c4a1c",
-      ) + stroke("M60 230 80 228M300 210 320 209M480 201 500 200", 5, "#d8f0e8"),
+      plots.map(({ area, rows }, k) => furrows(area, rows, k)).join("") +
+        grass(12, 330, HIDE) +
+        grass(17, 352, SOOT) +
+        grass(23, 396, SOOT),
+    ) +
+    pigment(painted(row)) +
+    fineLines(
+      lined(row) +
+        dots(
+          Array.from({ length: 13 }, (unused, k) => [210 + k * 30, 388 + (k % 2) * 8]),
+          3.4,
+          CREAM,
+        ),
     )
   );
 };

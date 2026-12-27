@@ -1,9 +1,13 @@
+import { ground } from "../background.mjs";
 import { face, painted, lined } from "../figures.mjs";
-import { stroke, fill, spray, oval, pigment, COAL, fineLines } from "../paint.mjs";
-import { placed, around } from "../shapes.mjs";
-import { rimmed, inked } from "../small_parts.mjs";
-import { bar, box, puffs } from "../workshop_parts.mjs";
+import { tufts } from "../fur.mjs";
+import { stroke, fill, spray, oval, hand, dots, pigment, strokes, fineLines } from "../paint.mjs";
+import { COAL, SOOT, BLOOD, RUST, OCHRE, STRAW, CREAM, CHALK } from "../palette.mjs";
+import { patch, bulk, softly, grass, farHerd } from "../patches.mjs";
 import { helmet, fighter, battlements, spearAt } from "../realm_parts.mjs";
+import { limb, limbs, within, placed } from "../shapes.mjs";
+import { inked } from "../small_parts.mjs";
+import { bar, box } from "../workshop_parts.mjs";
 
 const cityOnHill = () => {
   const home = (x, y, w, h, roof) =>
@@ -108,125 +112,221 @@ const longFront = () => {
 };
 
 const lionThrone = () => {
-  const lion = (x, look) =>
-    placed(
-      x,
+  const lion = [
+    [
+      [286, 268, 88],
+      [214, 258, 92],
+      [166, 244, 88],
+    ],
+    [
+      [160, 236, 80],
+      [130, 214, 66],
+    ],
+    [
+      [134, 212, 62],
+      [104, 222, 44],
+      [86, 232, 32],
+    ],
+    [
+      [176, 280, 46],
+      [164, 330, 32],
+      [160, 372, 26],
+      [136, 384, 20],
+    ],
+    [
+      [222, 286, 46],
+      [222, 334, 30],
+      [222, 374, 24],
+      [200, 384, 19],
+    ],
+  ];
+  const side = (flip) => ({
+    paint: placed(
+      flip === 1 ? 0 : 600,
       0,
       1,
       0,
-      inked("M-30 236H34V392H-30Z", "#d89428", "", 9) +
-        rimmed(
+      softly(lion, "#1c100b", 12) +
+        limb(
           [
-            [6, 372, 34],
-            [34, 388, 24],
+            [200, 288, 40],
+            [198, 340, 26],
+            [192, 380, 20],
           ],
-          "#f0b838",
+          "#7a4a20",
         ) +
-        puffs(
-          around(9, 4, 228, 36, 36).map(([atX, atY]) => [atX, atY, 17]),
-          "#a8501c",
-        ) +
-        oval(8, 228, 35, 34, COAL) +
-        oval(8, 228, 30, 29, "#f8c850") +
-        oval(26, 240, 19, 15, "#fbe8a8"),
-      look,
-    );
-  const lionFace = (x, look) =>
-    placed(
-      x,
+        bulk(lion, OCHRE, {
+          light: STRAW,
+          shade: "#8a4a1e",
+          more: spray(170, 220, 44, 70, "#8a3a18", 0.95),
+        }) +
+        fill("M132 184C128 168 138 158 150 166 158 172 156 186 148 192Z", "#8a3a18"),
+      flip,
+    ),
+    lines: placed(
+      flip === 1 ? 0 : 600,
       0,
       1,
       0,
-      oval(14, 220, 5, 5, COAL) +
-        fill("M28 230H44L38 240Z", COAL) +
-        stroke("M36 240V248M20 250Q30 256 42 248", 4, COAL),
-      look,
-    );
-  const ruler = face({
-    at: [300, 116],
-    size: 1.5,
-    isFront: true,
-    skin: "#b86a38",
-    light: "#f8b880",
-    hair: "long",
-    mark: "#d8301c",
+      strokes(tufts(3, 44, 140, 186, 56, 96, 9, 16), 3.4, "#5e2410") +
+        strokes(tufts(8, 20, 144, 190, 50, 90, 8, 15), 3, STRAW) +
+        strokes(tufts(12, 9, 200, 232, 14, 46, 9, 3), 2.4, "#8a4a1e") +
+        oval(112, 210, 6, 4.4, CREAM) +
+        dots([[110, 211]], 3, COAL) +
+        fill("M70 224C76 218 86 220 88 226L78 234Z", COAL) +
+        stroke("M76 238C86 246 98 246 106 240", 3.4, SOOT) +
+        stroke("M92 236 74 246M96 240 80 252", 2, CREAM) +
+        stroke("M130 380 130 388M140 380 140 390M196 380 196 388M206 380 206 390", 3, SOOT),
+      flip,
+    ),
   });
-  const noble = (x, look, robe) =>
+  const lions = [side(1), side(-1)];
+  const cloak =
+    "M262 150C282 140 318 140 338 150 368 168 380 220 392 280 400 320 404 352 398 372L360 362 330 378 300 364 268 378 240 362 202 372C196 350 200 320 208 280 220 220 232 168 262 150Z";
+  const head = face({
+    at: [300, 106],
+    size: 1.22,
+    isFront: true,
+    skin: "#a4482a",
+    light: "#e08a50",
+    hair: "long",
+  });
+  const spike = (x, toX, toY) =>
+    limb(
+      [
+        [x, 72, 15],
+        [(x + toX) / 2, (72 + toY) / 2 + 4, 11],
+        [toX, toY, 5],
+      ],
+      CHALK,
+    );
+  const bower = (x, look, skin, pelt) =>
     placed(
       x,
       384,
-      1.05,
+      0.95,
       0,
-      inked(
-        "M-62 6C-66-34-40-66-6-62 20-58 30-40 24-22L40 8Z",
-        robe,
-        spray(-20, -40, 30, 20, "#fff0c0", 0.5),
-        9,
-      ) +
-        rimmed(
+      limbs(
+        [
           [
-            [12, -40, 18],
-            [40, -14, 15],
-            [58, 0, 13],
+            [-22, -20, 30],
+            [6, -34, 30],
+            [26, -20, 24],
           ],
-          "#c87a48",
-        ) +
-        oval(32, -48, 21, 20, COAL) +
-        oval(38, -42, 15, 15, "#c87a48"),
+          [
+            [-22, -16, 24],
+            [4, 0, 16],
+            [-30, 6, 12],
+          ],
+          [
+            [22, -20, 13],
+            [42, -8, 10],
+            [58, 4, 8],
+          ],
+        ],
+        skin,
+      ) +
+        `<circle cx="42" cy="-20" r="12" fill="${skin}"/>` +
+        fill("M50-30C40-40 24-34 26-20 26-12 34-10 38-14 42-20 48-24 50-30Z", COAL) +
+        limb(
+          [
+            [-24, -20, 32],
+            [-8, -30, 32],
+          ],
+          pelt,
+        ),
       look,
     );
   return (
-    spray(300, 190, 280, 210, "#f0a030", 0.85) +
-    pigment(
-      inked(
-        "M196 392V70Q200 16 300 10 400 16 404 70V392Z",
-        "#c8861c",
-        spray(300, 80, 100, 80, "#fff0a0", 0.6),
-        11,
-      ) +
-        inked("M216 392V84Q222 36 300 32 378 36 384 84V392Z", "#8a1c24", "", 7) +
-        ruler.paint +
-        inked(
-          "M226 400C214 320 216 210 250 178Q300 158 350 178C384 210 386 320 374 400Z",
-          "#5a2a8a",
-          spray(290, 230, 60, 70, "#c890f0", 0.7) + fill("M284 168H316L324 404H276Z", "#f0b838"),
-          10,
-        ) +
-        inked("M240 196Q300 236 360 196L352 172Q300 198 248 172Z", "#fbf4e0", "", 8) +
-        inked(
-          "M252 88 244 28 276 54 300 14 324 54 356 28 348 88Q300 74 252 88Z",
-          "#ffd040",
-          spray(290, 50, 40, 20, "#fffbd0", 0.9),
-          9,
-        ) +
-        [
-          [274, 72],
-          [300, 68],
-          [326, 72],
-        ]
-          .map(([x, y], k) => oval(x, y, 7, 7, ["#2c8ad0", "#d8301c", "#2c8ad0"][k]))
-          .join("") +
-        lion(196, -1) +
-        lion(404, 1) +
-        rimmed(
-          [
-            [240, 206, 34],
-            [214, 254, 28],
-            [196, 208, 20],
-          ].slice(0, 2),
-          "#5a2a8a",
-        ) +
-        rimmed(
-          [
-            [360, 206, 34],
-            [386, 254, 28],
-          ],
-          "#5a2a8a",
-        ) +
-        noble(84, 1, "#2c8a90") +
-        noble(516, -1, "#c8401c"),
+    spray(300, 170, 250, 220, "#d8944a", 0.8) +
+    farHerd(
+      [
+        ["bison", 76, 66, 0.62],
+        ["bison", 520, 66, 0.62, -1],
+        ["stag", 150, 92, 0.2],
+        ["stag", 452, 92, 0.2, -1],
+      ],
+      "#b87a4a",
+      0.6,
     ) +
-    fineLines(ruler.lines + lionFace(196, -1) + lionFace(404, 1))
+    hand(40, 146, 0.46, -10, RUST) +
+    hand(562, 146, 0.46, 10, RUST) +
+    pigment(
+      ground(394, "#8a6238") +
+        painted(lions) +
+        `<g filter="url(#melt)" opacity=".8">${fill(cloak, SOOT, 'stroke="#3a1c12" stroke-width="14"')}</g>` +
+        patch(
+          cloak,
+          CREAM,
+          spray(300, 380, 120, 70, "#a4744a", 0.8) + spray(300, 250, 34, 130, "#a4744a", 0.7),
+        ) +
+        patch(
+          "M276 166 324 166 334 366 300 358 266 368Z",
+          BLOOD,
+          spray(300, 200, 30, 80, RUST, 0.8),
+        ) +
+        head.paint +
+        [
+          [262, 236, 26],
+          [280, 268, 14],
+          [300, 300, 4],
+          [320, 332, 14],
+          [338, 364, 26],
+        ]
+          .map((ray) => spike(...ray))
+          .join("") +
+        limb(
+          [
+            [256, 80, 18],
+            [300, 66, 20],
+            [344, 80, 18],
+          ],
+          OCHRE,
+        ) +
+        bower(58, 1, "#c2562f", CREAM) +
+        bower(542, -1, "#c2562f", STRAW),
+    ) +
+    fineLines(
+      lined(lions) +
+        head.lines +
+        within(
+          fill(cloak, COAL),
+          strokes(
+            tufts(21, 34, 212, 170, 180, 190, 0, 15).filter(([x]) => x < 262 || x > 338),
+            5,
+            SOOT,
+          ),
+        ) +
+        dots(
+          [
+            [272, 158],
+            [280, 168],
+            [291, 174],
+            [303, 175],
+            [314, 172],
+            [323, 165],
+            [330, 156],
+          ],
+          5,
+          CHALK,
+        ) +
+        dots(
+          [
+            [272, 76],
+            [290, 70],
+            [310, 70],
+            [328, 76],
+          ],
+          4,
+          BLOOD,
+        ) +
+        stroke(
+          "M284 204 300 214 316 204M282 236 300 246 318 236M280 268 300 278 320 268M278 300 300 310 322 300",
+          4,
+          OCHRE,
+        ) +
+        grass(5, 400, "#c9a26a"),
+    )
   );
 };
 

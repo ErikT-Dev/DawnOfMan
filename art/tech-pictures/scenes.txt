@@ -196,7 +196,7 @@ card | tech | rock | layout | main shape | around it
 65 | Trapping | red clay | centre | a deadfall slab propped on a stick over a marten | bait, a cord, tracks
 66 | Hiding Scent | yellow sandstone | left | a hunter smearing mud over his face and chest | a sniffing deer, wind lines
 66 | Washing | dark rock | tall | a woman pouring water over her long hair | drops, a stone tub
-66 | Swimming | warm sandstone | wide | a swimmer stretched flat with one arm forward | waves, fish below
+66 | Swimming | warm sandstone | wide | a swimmer stretched flat with one arm forward | waves, fish below, a far herd
 67 | Portable Water | pale limestone | diagonal | a walker drinking from a gut bag | a dry plain, vultures
 67 | Gourd Container | red clay | centre | a bottle gourd with a narrow waist and carved bands | vine, stopper
 67 | Rain Collecting | dark rock | low | big shells and skins set out under a storm cloud | streaks of rain, a dancing child
@@ -266,7 +266,7 @@ card | tech | rock | layout | main shape | around it
 89 | Sulfur Pesticide | yellow sandstone | left | a masked man blowing powder over vines | dying beetles, a smoking pan
 89 | Cat | dark rock | right | a cat arching its back on a grain jar | a mouse tail, glowing eyes
 89 | Pest Control | pale limestone | diagonal | locusts swept away by a big broom of twigs | a beaten drum, stripped stalks
-90 | Farming | red clay | wide | a patchwork of fields with workers bending in line | ditches, a rising sun
+90 | Farming | red clay | wide | a patchwork of fields with workers bending in line | hoes, a rising sun, a far herd
 90 | Domestic Wheat | dark rock | close | a sea of full wheat ears bowing one way | a hidden quail, a sickle moon
 90 | Plant Breeding | warm sandstone | row | three ears growing from thin to fat | arrows, seed pouches
 91 | Linen Cloth | dark rock | diagonal | a long pale cloth billowing on a line | pegs, folded stacks
@@ -353,10 +353,10 @@ card | tech | rock | layout | main shape | around it
 118 | Sailboat | dark rock | left | a ship with a square sail and a high curved bow | steering oar, dolphins
 118 | Shipyard | pale limestone | wide | the bare ribs of a hull on wooden stocks | planks, pitch pots, carpenters
 118 | Sail | yellow sandstone | high | a huge striped sail swollen with wind | ropes, a climbing sailor, gulls
-119 | Local Pastures | yellow sandstone | wide | grazing cows on fenced hill meadows | a stile, flowers, a haystack
+119 | Local Pastures | yellow sandstone | wide | a big spotted cow grazing on a fenced hill | a second cow, flowers
 119 | Dog Herding | red clay | diagonal | a low running dog turning a bunch of sheep | a whistle, a gate
 119 | Herding | dark rock | tall | a herder leaning on a long staff on one leg | zebu horns, a gourd
-120 | Irrigation | pale limestone | close | branching ditches spreading like a tree over fields | a sluice board, a heron
+120 | Irrigation | pale limestone | close | branching ditches spreading like a tree over fields | a sluice, two diggers, a heron
 120 | Watering | warm sandstone | diagonal | a man tipping two buckets from a shoulder yoke | wet seedlings, footprints
 120 | Water Well | dark rock | centre | a deep round well with a rope and a bucket | faces looking down, a glint
 121 | Writing | yellow sandstone | right | a scribe's hand pressing a reed into a tablet | rows of wedge marks, a lamp
@@ -385,11 +385,11 @@ card | tech | rock | layout | main shape | around it
 128 | Merchant | red clay | left | a fat-packed trader leading a camel | carpets, bells, a small dog
 129 | City State | pale limestone | high | a walled city on a hill with towers | fields below, a banner
 129 | Palace | red clay | wide | a long palace front with columns and stairs | guards, a garden, peacocks
-129 | Monarchy | dark rock | centre | a crowned ruler on a lion throne | kneeling nobles, a fan bearer
+129 | Monarchy | dark rock | centre | a crowned ruler in a white cloak between two lions | kneeling nobles, a far herd
 130 | Terror Power | dark rock | tall | a giant shadow with a raised fist over cowering people | burning huts, a gallows bird
 130 | Warfare | warm sandstone | wide | two armies clashing under a rain of arrows | fallen men, standards
-130 | Soldiers | yellow sandstone | row | a column of identical marching men with helmets | a drummer, dust
-131 | Alphabet | warm sandstone | scatter | big carved strokes, hooks and circles on a stele | a chisel, a tracing child
+130 | Soldiers | yellow sandstone | row | a column of identical marching men with helmets | spears, dust, far deer
+131 | Alphabet | warm sandstone | pair | a kneeling carver cutting rows of marks into a tall white stone | a hammerstone, chips
 131 | Mathematics | pale limestone | centre | a triangle with squares of pebbles on its sides | a knotted cord, a compass
 131 | Library | dark rock | row | shelves with rolled scrolls end on | a ladder, a reader's lamp
 132 | Strategic Point | red clay | high | a fort on a crag above a narrow pass | a tiny army below, an eagle
@@ -429,7 +429,7 @@ card | tech | rock | layout | main shape | around it
 143 | Slavery | yellow sandstone | diagonal | a bent man dragging a block by a rope over his shoulder | an overseer's shadow
 143 | War Capture | warm sandstone | left | a victor holding a kneeling enemy by the hair | bound hands, piled shields
 144 | Culinary Art | pale limestone | centre | a roast swan served on a great dish | berries, a proud cook
-144 | Luxury | red clay | wide | a noble reclining on a couch with a goblet | a fan, cushions, a tame cheetah
+144 | Luxury | red clay | wide | a noble reclining on a couch with a horn cup | a feather fan, a tame cheetah
 144 | Aristocracy | dark rock | tall | a haughty lady with a very high wig and a train | bearers, a falcon
 145 | Heroism | warm sandstone | left | a hero wrestling a lion upright | a torn cloak
 145 | Literature | yellow sandstone | close | an unrolled scroll with small scenes along it | a voyage, a monster, a reed pen
