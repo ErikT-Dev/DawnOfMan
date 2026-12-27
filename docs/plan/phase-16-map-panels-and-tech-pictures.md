@@ -841,7 +841,13 @@ After the game changes (point 18). None of them needs 1 or 2.
       right, `elbow` moves the arm only), `openHand` a raised palm with its forearm, `turned` places a whole figure turned or smaller (a lying person: 90 with `flip` -1).
     - A mask over a `person` also has to cover the face in `lines` (`Medicine Man`). Arms raised in front of the head hide the face: put both hands behind it (`Burial Rites`).
     - A star picture needs a dark sky patch and its shape filled faintly, or the animal is not seen (`Astrology`). Curved marks on a crab or fruit soon look like a smile.
-  - [ ] 17.3: 33 to 44
+  - [x] 17.3: 33 to 44
+    - Done (2026-12-27): 36 new pictures, each looked at large and all 132 side by side; the most alike pairs (Insect Eating and Comb, Eating Legumes and Fiber, 0.80) are told apart by eye. `npm run check`: 4.56 minutes.
+    - `art/tech-pictures/crafts.mjs` is new: `rope(points, width, colour, dark)` a twisted cord and `scallop(x, y, size, turn, colour, dark)` a shell, both `{ paint, lines }`; `pointsAlong` gives points on a curve.
+      `figures.mjs` is nearly full (300 lines): put new shared parts in `crafts.mjs` or a new file.
+    - A hand or tool in front of something: paint each limb first about 7 wider in near-black, then in its colour (`Weaving`, `Bone Clay Cast`).
+    - Embers need more dark coal than glow, or they look like a dish of food (`Fire Hardening`). An open mouth in profile is a dark wedge past the lips, with the heads apart (`Singing`).
+    - `GameScreenCards.test.tsx` showed the placeholders of card 42; it now checks the three paintings. No test covers a placeholder in the game any more; item 18 deletes them.
   - [ ] 17.4: 45 to 56
   - [ ] 17.5: 57 to 68
   - [ ] 17.6: 69 to 80
