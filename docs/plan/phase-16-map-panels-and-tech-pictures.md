@@ -531,6 +531,8 @@ Settled while the ground for finding F4 was made (Q175).
   for any of the 456 pictures; the list of pictures still to repaint, which it had while F4 was built, is gone. Option: none. Shows up in `npm run check`.
 - Q175.5: Symbols (28) shows single cave signs, such as rings, a ladder and a grid, as its subject, though the note wants no writing. They stay, since they are
   the tech itself. Option: another scene, without signs. Shows up on its card.
+- Q175.6: in Body Language (7) the folded arms are told apart by tone, one paler than the other before a browner chest, and the drops in Earthenware (40) are chalk
+  instead of blue-grey. Option: arms that run into the chest, and the blue-grey drops. Shows up on the two cards.
 
 ## Waiting for the owner
 
@@ -1059,7 +1061,7 @@ After the fixes of F1, F2 and F5 to F8 `npm run check` passed in 4.41 minutes, a
 Phase reviewer (2026-12-27, at `d234a7f`): ready after fixes. The shoreline, the tests, the protected files and the placeholders gave no findings; 16 of the
 note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
 
-- [ ] **F4** (blocker) Tech pictures after the first batch break point 7 of the note: "No outlines", "No blue, green, purple or bright orange", "No writing or
+- [x] **F4** (blocker) Tech pictures after the first batch break point 7 of the note: "No outlines", "No blue, green, purple or bright orange", "No writing or
   numbers", "as if the same hand painted it". Clearly blue, green or purple pixels cover over 1% of 145 small pictures, over 3% of 106 and over 8% of 63; none
   of the first 24 is above 0.3%. It starts at card 27 and is densest from card 61. Thick dark outlines from about card 69 (`inked`, `rimmed`, `rimmedLimbs`
   in `small_parts.mjs`, used in 82, 66 and 55 card files). Letters in Alphabet, signs in Writing, Clay Tablet and Symbol System. The owner's "yes good as
@@ -1178,7 +1180,14 @@ note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
       only these 15 and Using Tools (10) changed, which lost its one small dark stroke and now matches its code.
     - Seen in the code and by eye, not on the list and left as they are: a dark edge of their own round the fingers in Hammerstone (24), the hand in Earthenware (40)
       and the bare trunk in Oak Bark Tanning (57); a thin brown one round the folded arms in Body Language (7). All four are corrected before the page is published (card 7 is not in the first batch).
-    - `C:/Temp/claude/s/512382133815/scratchpad/f4-10.png` is the sheet. F4 stays open until the rulebook page is published.
+    - `C:/Temp/claude/s/512382133815/scratchpad/f4-10.png` is the sheet. It was the last part before the page.
+  - Fixed (2026-12-27): 329 pictures redrawn in 9 parts after the 8 of the sample, and 23 that stay were corrected: Hunting Rituals, Net, Hunting Dog, Using Tools, the 15 of
+    F4.10 and the last four. 96 pictures are as they were. The colour check holds for all 456.
+    - The last four: the fingers in Hammerstone and Earthenware and the bare trunk in Oak Bark Tanning have light and shade in place of a dark edge; so have the folded arms in
+      Body Language, one paler than the other, before a browner chest. The drops in Earthenware were blue-grey and are chalk (Q175.6). `C:/Temp/claude/s/512382133815/scratchpad/f4-11.png` is the sheet.
+    - The full `npm run check` is green in every step (4.51 minutes).
+    - The rulebook page on claude.ai is version 1798405095-5323: 360 small pictures replaced in 3 calls, everything else as it was. The live hashes of all 461 files match
+      `published.json`. Who can see it was not changed.
 - [x] **F5** "Scout" and its gold tiles show when the game will refuse a scouting (FE-02, UI2.2, Q154.1): `canScout` in `UnitControls.tsx`, `scoutingChoiceOf.ts`
   (line 53) and `faceDownNeighbours.ts` ignore `unit_tapped`, `no_move_left` and `cannot_pay` of `startScouting.ts`. Seen with a tapped Warrior. Add a `scout`
   list per unit to `tileChoices` (`UnitTileChoices.ts`) from the engine's own rejections, use it in the client, test the three cases. Protocol 15 stays, as it is

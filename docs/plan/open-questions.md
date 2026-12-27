@@ -6392,4 +6392,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      downloaded; 0 KB in the client bundle. Without it a browser would have to read them, as the drawing tool does. Easy to undo.
   5. **Symbols shows signs.** Its picture (card 28) is a wall of single cave signs, though the note wants no writing. They stay, since signs are what the tech is
      about and they spell nothing. Option: another scene without signs. Easy to undo.
+  6. **Tone in place of the last edges.** In Body Language (7) the folded arms lost their dark edge and ran into the chest of the same colour, so one arm is paler than
+     the other and the chest behind them browner. The drops in Earthenware (40) were blue-grey, too small for the check to count, and are chalk. Option: arms that
+     run into the chest, and the old drops. Easy to undo.
 - **Where:** `tools/tech-pictures/`, `art/tech-pictures/palette.mjs`, `art/tech-pictures/patches.mjs`, `art/tech-pictures/scenes.txt`, `package.json`.
