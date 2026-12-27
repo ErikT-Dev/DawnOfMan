@@ -826,7 +826,15 @@ After the game changes (point 18). None of them needs 1 or 2.
     - Handprints and herds go where the main shape leaves room; look for ones that lie over it.
     - Draw a card, look at it large, correct it once or twice: most pictures needed one correction. Two or three cards fit in one look (2 columns, 700 pixels each).
 - [ ] **17 The other 144 cards** [before, but see Order; needs the owner's look at 16] (12 large parts). Cards:
-  - [ ] 17.1: 6 to 11, 13 to 18
+  - [x] 17.1: 6 to 11, 13 to 18
+    - Done (2026-12-27): 36 new pictures, each looked at large and all 60 side by side; the most alike pair (Egg Eating and Container, 0.76) is told apart by eye. `npm run check`: 4.77 minutes.
+    - `art/tech-pictures/figures.mjs` is new and saves most of the work on people: `person({ size, skin, light, shade, pelt, mark, hair, look, isFront, hip, chest,
+      head, arms, legs })` paints a whole figure from its joints, `face` a head alone. Both give `{ paint, lines }`: `paint` (or `painted([...])`) goes in `pigment`,
+      `lines` (or `lined([...])`) in `fineLines`. `arms` are `[elbow, hand]`, `legs` `[knee, ankle, toe]`, the far one first.
+    - Size 1 is a sitting or crouching figure about 260 high; a standing one of 240 to 280 needs 0.8 to 1, or it looks squat.
+    - Hands that hold something need a dark rim round each finger (`Digging`), and so do arms crossed over a body of the same colour (`Body Language`).
+    - People seen from above read best as a cloak with a round black head and dark legs (`Group`).
+    - An outline of stones or dots reads only on a solid dark patch (`Planning`). Feathers on a head: a few loose plumes, not a war bonnet (`Social Image`).
   - [ ] 17.2: 19 to 24, 27 to 32
   - [ ] 17.3: 33 to 44
   - [ ] 17.4: 45 to 56
