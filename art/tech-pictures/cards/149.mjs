@@ -1,19 +1,34 @@
-import { aurochs } from "../background.mjs";
-import { grip } from "../figures.mjs";
+import { lined, painted } from "../figures.mjs";
 import { blaze } from "../fire_and_stones.mjs";
-import { stroke, fill, spray, oval, pigment, COAL, fineLines } from "../paint.mjs";
-import { limb, placed } from "../shapes.mjs";
-import { rimmedLimbs, inked, posed, RUNNING, STANDING } from "../small_parts.mjs";
-import { bar, sparks } from "../workshop_parts.mjs";
+import { dots, fineLines, hand, oval, pigment, shaded, spray, stroke, strokes } from "../paint.mjs";
+import {
+  BLOOD,
+  BONE,
+  BRIGHT,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { farHerd, fist, patch, softly } from "../patches.mjs";
+import { inPose } from "../poses.mjs";
+import { limb, limbs, placed } from "../shapes.mjs";
 
-const heldTorch = () => {
-  const fist = grip({
-    at: [340, 336],
-    size: 1.02,
-    skin: "#b8622c",
-    light: "#ffc070",
-    elbow: [260, 74],
-    flip: 1,
+const torchInTheCave = () => {
+  const holder = fist({
+    at: [322, 316],
+    size: 1.04,
+    flip: -1,
+    skin: RUST,
+    light: STRAW,
+    shade: BLOOD,
+    elbow: [-260, 84],
   });
   const moth = (x, y, turn) =>
     placed(
@@ -21,168 +36,328 @@ const heldTorch = () => {
       y,
       1,
       turn,
-      fill(
-        "M0 0C-10-24-34-22-30-4-28 10-10 10 0 2 10 10 28 10 30-4 34-22 10-24 0 0Z",
-        "#f4e4c0",
-        `stroke="${COAL}" stroke-width="5"`,
-      ) + stroke("M0-6V12", 6, COAL),
+      patch(
+        "M0 2C-10-20-36-26-34-4-32 12-10 14 0 6 10 14 32 12 34-4 36-26 10-20 0 2Z",
+        CREAM,
+        spray(-16, -8, 14, 10, CHALK, 1) + spray(18, 0, 14, 12, CLAY, 1),
+      ) +
+        limb(
+          [
+            [0, -8, 7],
+            [0, 14, 6],
+          ],
+          SOOT,
+        ),
     );
   return (
-    spray(320, 130, 330, 230, "#ffb040", 1) +
-    `<g opacity=".85">${pigment(aurochs(110, 150, 1.7, "#7a2410") + aurochs(96, 262, 1.4, COAL))}</g>` +
-    pigment(
-      bar(340, 190, 340, 420, 32, "#8a5028", 12) +
-        inked(
-          "M302 136H378L368 226H312Z",
-          "#e8d4a8",
-          stroke("M296 156 384 174M300 184 380 202M306 210 376 224", 8, "#8a6a3a"),
-          11,
-        ) +
-        blaze(340, 160, 1.5) +
-        fist.paint +
-        moth(466, 96, 24) +
-        moth(214, 62, -30) +
-        moth(508, 190, -14),
-    ) +
-    fineLines(fist.lines + sparks(4, 20, 340, 76, 130, 70))
-  );
-};
-
-const spinningStick = () => {
-  const skin = "#8a3c1c";
-  const bowLine = "M96 254C150 330 420 330 524 190";
-  return (
-    spray(310, 230, 320, 200, "#fff0c0", 0.8) +
+    spray(322, 130, 330, 230, "#c98a2e", 1) +
+    hand(556, 60, 0.6, 14, STRAW) +
+    hand(50, 366, 0.56, -10, OCHRE) +
+    farHerd([["stag", 118, 236, 0.5]], COAL, 0.7) +
+    farHerd([["bison", 116, 92, 1.3]], BLOOD, 0.8) +
     pigment(
       limb(
         [
-          [352, 330, 14],
-          [386, 290, 20],
-          [362, 240, 26],
-          [404, 180, 32],
-          [384, 110, 40],
-          [428, 40, 48],
+          [322, 200, 32],
+          [322, 430, 28],
         ],
-        "#7a726c",
+        HIDE,
       ) +
-        inked(
-          "M120 352 470 340 496 376 134 394Z",
-          "#d89c50",
-          stroke("M150 368 460 356", 5, "#8a5428"),
-          12,
+        spray(314, 300, 10, 120, CLAY, 1) +
+        patch(
+          "M286 146H358L348 236H296Z",
+          BONE,
+          spray(306, 180, 24, 40, CHALK, 1) + spray(350, 220, 26, 40, CLAY, 1),
         ) +
-        [196, 250, 392].map((x) => oval(x, 354, 15, 7, COAL)).join("") +
-        spray(322, 346, 60, 34, "#ff6a14", 1) +
-        bar(326, 96, 322, 340, 22, "#a8541c", 11) +
-        stroke(bowLine, 31, COAL) +
-        stroke(bowLine, 19, "#c8742c") +
-        stroke("M100 254 520 196", 15, COAL) +
-        stroke("M100 254 520 196", 7, "#fff4d8") +
-        [214, 226, 238]
-          .map(
-            (y) =>
-              stroke(`M310 ${y + 5}L340 ${y - 5}`, 12, COAL) +
-              stroke(`M310 ${y + 5}L340 ${y - 5}`, 7, "#fff4d8"),
-          )
-          .join("") +
-        inked("M284 72H370L360 104H294Z", "#8a929c", "", 10) +
-        rimmedLimbs(
-          [
-            [
-              [122, -20, 62],
-              [210, 18, 50],
-              [300, 52, 48],
-            ],
-            ...[0, 1, 2, 3].map((k) => [
-              [296 + k * 17, 44 + k * 3, 19],
-              [310 + k * 18, 62 + k * 2, 18],
-              [306 + k * 17, 88, 14],
-            ]),
-            [
-              [600, 130, 58],
-              [560, 160, 48],
-              [530, 190, 46],
-            ],
-          ],
-          skin,
-        ) +
-        rimmedLimbs(
-          [0, 1, 2, 3].map((k) => [
-            [548 - k * 7, 168 + k * 16, 18],
-            [512 - k * 7, 174 + k * 15, 16],
-          ]),
-          skin,
-        ) +
-        placed(
-          60,
-          366,
-          1,
-          0,
-          stroke(
-            "M-40 20C-30-20 10-30 40 10M-30 26C-10-10 20-20 50 22M-44 4C-10 0 20 10 46 30M-20-14C0 10 20 20 30 34",
-            8,
-            "#7a4a1c",
-          ),
-        ),
+        blaze(296, 158, 0.84) +
+        blaze(352, 158, 0.8) +
+        blaze(322, 166, 1.42) +
+        holder.paint +
+        moth(448, 78, 24) +
+        moth(214, 52, -24) +
+        moth(490, 180, -12),
     ) +
-    fineLines(sparks(3, 18, 322, 344, 60, 22, "#ff8a1c", Math.PI, Math.PI * 2))
+    fineLines(
+      holder.lines +
+        stroke("M290 174 354 190M292 196 350 212M294 216 348 230", 6, HIDE) +
+        dots(
+          [
+            [268, 40],
+            [380, 34],
+            [404, 110],
+            [246, 120],
+            [416, 60],
+            [262, 84],
+            [390, 146],
+          ],
+          5,
+          STRAW,
+        ),
+    )
   );
 };
 
-const toweringFire = () => {
-  const trunks = [
-    [90, 392, 326, 120],
-    [510, 392, 274, 120],
-    [160, 398, 318, 130],
-    [440, 398, 282, 130],
-    [236, 402, 306, 140],
-    [364, 402, 294, 140],
-  ];
-  const reveller = (x, y, size, look, up) =>
-    posed({
+const bowAndSpindle = () => {
+  const presser = fist({
+    at: [250, 62],
+    size: 0.92,
+    turn: 24,
+    skin: COAL,
+    light: HIDE,
+    elbow: [-230, -30],
+  });
+  const puller = fist({
+    at: [496, 170],
+    size: 0.94,
+    flip: -1,
+    turn: -28,
+    skin: COAL,
+    light: HIDE,
+    elbow: [-200, -40],
+  });
+  return (
+    spray(280, 220, 320, 200, "#f6dc9a", 0.8) +
+    hand(44, 180, 0.5, -10, BLOOD) +
+    farHerd([["stag", 392, 62, 0.24, -1]]) +
+    softly(
+      [
+        [
+          [286, 326, 10],
+          [330, 270, 18],
+          [312, 210, 22],
+          [350, 150, 26],
+          [334, 90, 30],
+          [374, 20, 34],
+        ],
+      ],
+      CHALK,
+      2,
+    ) +
+    pigment(
+      patch("M-10 384C150 376 440 376 610 386V420H-10Z", HIDE) +
+        patch(
+          "M76 336 450 326 476 366 90 378Z",
+          BLOOD,
+          spray(230, 336, 160, 14, RUST, 1) + spray(340, 374, 180, 18, SOOT, 0.9),
+        ) +
+        [150, 200, 366, 410].map((x) => oval(x, 344, 15, 7, COAL)).join("") +
+        shaded(
+          oval(258, 342, 40, 12, COAL),
+          spray(258, 340, 34, 12, BRIGHT, 1) + spray(258, 340, 16, 7, CHALK, 1),
+        ) +
+        shaded(
+          limb(
+            [
+              [250, 86, 25],
+              [258, 326, 23],
+              [258, 344, 13],
+            ],
+            HIDE,
+          ),
+          spray(248, 210, 8, 130, CLAY, 1),
+        ) +
+        limb(
+          [
+            [66, 234, 16],
+            [150, 296, 21],
+            [270, 312, 23],
+            [400, 266, 21],
+            [496, 172, 17],
+          ],
+          RUST,
+        ) +
+        limb(
+          [
+            [70, 234, 9],
+            [498, 176, 9],
+          ],
+          CREAM,
+        ) +
+        limbs(
+          [
+            [
+              [238, 200, 8],
+              [272, 212, 8],
+            ],
+            [
+              [238, 214, 8],
+              [274, 224, 8],
+            ],
+            [
+              [240, 188, 8],
+              [270, 198, 8],
+            ],
+          ],
+          CREAM,
+        ) +
+        patch(
+          "M206 84C222 72 286 72 300 86 296 106 276 112 252 112S210 106 206 84Z",
+          "#8d8073",
+          spray(232, 84, 30, 14, CHALK, 1),
+        ) +
+        presser.paint +
+        puller.paint,
+    ) +
+    fineLines(
+      presser.lines +
+        puller.lines +
+        strokes(
+          [
+            [120, 268, 8, 14],
+            [150, 284, 6, 15],
+            [180, 294, 4, 16],
+            [330, 290, 6, 15],
+            [360, 278, 8, 14],
+            [390, 262, 8, 14],
+          ],
+          6,
+          STRAW,
+        ) +
+        dots(
+          [
+            [222, 322],
+            [294, 320],
+            [210, 306],
+            [306, 304],
+            [236, 304],
+            [282, 298],
+          ],
+          5,
+          RED_OCHRE,
+        ) +
+        oval(540, 368, 42, 18, SOOT) +
+        strokes(
+          [
+            [506, 366, 16, -10],
+            [526, 360, 18, -6],
+            [550, 356, 16, 8],
+            [514, 376, 20, 4],
+            [540, 372, 20, -4],
+            [558, 372, 14, 6],
+          ],
+          4,
+          STRAW,
+        ),
+    )
+  );
+};
+
+const fireOnStackedLogs = () => {
+  const row = (y, half, colour) =>
+    shaded(
+      limb(
+        [
+          [300 - half, y, 31],
+          [300 + half, y, 31],
+        ],
+        colour,
+      ),
+      spray(300, y - 10, half, 10, RUST, 1),
+    );
+  const ends = (y, half) =>
+    [-half * 0.76, -half * 0.26, half * 0.26, half * 0.76]
+      .map(
+        (dx) =>
+          shaded(oval(300 + dx, y, 20, 17, OCHRE), spray(294 + dx, y - 5, 16, 11, CHALK, 1)) +
+          oval(300 + dx, y, 7, 6, HIDE),
+      )
+      .join("");
+  const reveller = (x, y, size, look, skin, pelt, pose) =>
+    inPose(pose, {
       at: [x, y],
       size,
       look,
-      skin: "#140a08",
-      pelt: "#140a08",
-      ...(up ? RUNNING : STANDING),
+      skin,
+      light: skin === COAL ? HIDE : CHALK,
+      shade: SOOT,
+      pelt,
+      hair: "long",
       arms: [
         [
-          [16, -44],
-          [22, -64],
+          [-20, -104],
+          [-34, -150],
         ],
         [
-          [-14, -44],
-          [-18, -62],
+          [34, -106],
+          [54, -150],
         ],
       ],
     });
+  const people = [
+    reveller(56, 308, 0.56, 1, COAL, CREAM, "running"),
+    reveller(132, 326, 0.44, 1, STRAW, BLOOD, "standing"),
+    reveller(544, 308, 0.56, -1, COAL, CREAM, "running"),
+    reveller(470, 326, 0.44, -1, STRAW, BLOOD, "standing"),
+  ];
   return (
-    spray(300, 190, 400, 260, "#ff9a24", 1) +
+    spray(300, 160, 400, 260, "#c98a2e", 1) +
     pigment(
-      blaze(300, 372, 2.5) +
-        blaze(196, 384, 1.7) +
-        blaze(404, 384, 1.7) +
-        blaze(300, 300, 2.3) +
-        trunks.map(([x, y, toX, toY]) => bar(x, y, toX, toY, 21, "#6a3414", 9)).join("") +
-        blaze(250, 392, 1.15) +
-        blaze(352, 392, 1.15) +
-        blaze(300, 398, 1.35) +
-        [
-          [36, 352, 0.92, 1, true],
-          [96, 366, 0.8, -1, false],
-          [508, 366, 0.8, 1, false],
-          [566, 352, 0.92, -1, true],
-        ]
-          .map((one) => reveller(...one))
-          .join(""),
+      patch("M-10 378C150 366 440 368 610 380V420H-10Z", SOOT) +
+        blaze(216, 250, 1.3) +
+        blaze(384, 250, 1.3) +
+        blaze(300, 252, 1.96) +
+        blaze(256, 256, 1.1) +
+        blaze(346, 256, 1.1) +
+        ends(250, 92) +
+        row(278, 104, SOOT) +
+        ends(308, 104) +
+        row(338, 116, SOOT) +
+        ends(368, 116) +
+        painted(people),
     ) +
-    fineLines(sparks(17, 60, 300, 150, 290, 150, "#ffe070"))
+    fineLines(
+      lined(people) +
+        dots(
+          [
+            [140, 60],
+            [180, 110],
+            [120, 140],
+            [220, 40],
+            [90, 90],
+            [460, 60],
+            [420, 110],
+            [480, 140],
+            [380, 40],
+            [510, 90],
+            [60, 40],
+            [540, 40],
+            [160, 180],
+            [440, 180],
+            [250, 20],
+            [350, 18],
+            [40, 130],
+            [560, 150],
+          ],
+          5,
+          STRAW,
+        ) +
+        strokes(
+          [
+            [200, 74, 4, -14],
+            [402, 74, -4, -14],
+            [110, 110, -6, -12],
+            [492, 108, 6, -12],
+          ],
+          5,
+          CREAM,
+        ) +
+        dots(
+          [
+            [60, 398],
+            [180, 396],
+            [300, 402],
+            [420, 396],
+            [540, 398],
+          ],
+          5,
+          BLOOD,
+        ),
+    )
   );
 };
 
 export const TECHS = {
-  Torch: { seed: 444, draw: heldTorch },
-  "Bow Drill": { seed: 445, draw: spinningStick },
-  Bonfire: { seed: 446, draw: toweringFire },
+  Torch: { seed: 444, draw: torchInTheCave },
+  "Bow Drill": { seed: 445, draw: bowAndSpindle },
+  Bonfire: { seed: 446, draw: fireOnStackedLogs },
 };

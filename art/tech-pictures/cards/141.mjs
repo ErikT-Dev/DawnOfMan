@@ -1,288 +1,550 @@
-import { face } from "../figures.mjs";
+import { face, lined, painted } from "../figures.mjs";
+import { blaze } from "../fire_and_stones.mjs";
+import { dots, fineLines, hand, oval, pigment, shaded, spray, stroke, strokes } from "../paint.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
-  dots,
-  pigment,
+  BLOOD,
+  BONE,
+  BRIGHT,
+  CHALK,
+  CLAY,
   COAL,
   CREAM,
-  strokes,
-  fineLines,
-} from "../paint.mjs";
-import { placed, around } from "../shapes.mjs";
-import { rimmedLimbs, inked } from "../small_parts.mjs";
-import { ox } from "../beasts.mjs";
-import { bar, box, puffs } from "../workshop_parts.mjs";
-import { townsman } from "../trade_parts.mjs";
-import { fighter } from "../realm_parts.mjs";
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bulk, farHerd, hairs, patch } from "../patches.mjs";
+import { inPose } from "../poses.mjs";
+import { around, limb, limbs, placed } from "../shapes.mjs";
 
-const BULL = { coat: "#f6ecd6", light: "#ffffff", shade: "#c8a888", horn: "#ffe9a8", reach: 1.35 };
-
-const bullLeap = () => {
-  const bull = ox(290, 296, 1.12, 1, {
-    ...BULL,
-    patches:
-      oval(-40, -40, 38, 26, "#2a1c18") +
-      oval(40, 4, 30, 24, "#2a1c18") +
-      oval(-96, 0, 18, 22, "#2a1c18"),
+const overTheChargingBull = () => {
+  const bull = [
+    [
+      [178, 256, 92],
+      [270, 252, 104],
+      [372, 246, 122],
+    ],
+    [
+      [384, 226, 96],
+      [448, 236, 62],
+      [508, 276, 34],
+    ],
+    [
+      [382, 286, 46],
+      [446, 322, 23],
+      [500, 338, 15],
+    ],
+    [
+      [176, 276, 52],
+      [122, 326, 24],
+      [66, 336, 15],
+    ],
+  ];
+  const farLegs = [
+    [
+      [350, 288, 44],
+      [392, 346, 22],
+      [438, 366, 14],
+    ],
+    [
+      [206, 284, 46],
+      [170, 346, 22],
+      [122, 366, 14],
+    ],
+  ];
+  const leaper = [
+    [
+      [262, 200, 14],
+      [252, 166, 19],
+      [268, 136, 27],
+    ],
+    [
+      [288, 202, 14],
+      [284, 168, 19],
+      [276, 136, 27],
+    ],
+    [
+      [272, 134, 46],
+      [290, 102, 40],
+      [326, 86, 44],
+    ],
+    [
+      [326, 86, 38],
+      [384, 82, 27],
+      [430, 118, 17],
+      [446, 122, 12],
+    ],
+    [
+      [326, 86, 38],
+      [376, 106, 27],
+      [408, 150, 17],
+      [424, 156, 12],
+    ],
+  ];
+  const head = face({
+    at: [246, 146],
+    size: 0.74,
+    turn: 196,
+    look: -1,
+    skin: STRAW,
+    light: CHALK,
+    hair: "short",
+    mark: BLOOD,
+    eye: CHALK,
   });
-  const skin = "#d8843c";
-  const catcher = fighter(64, 398, 0.86, 1, {
-    tunic: "#2c8ab0",
-    skin: "#8a4420",
+  const catcher = inPose("standing", {
+    at: [54, 246],
+    size: 0.62,
+    skin: RED_OCHRE,
+    light: STRAW,
+    shade: BLOOD,
+    pelt: CREAM,
+    hair: "bun",
     arms: [
       [
-        [38, -168],
-        [62, -206],
+        [30, -96],
+        [54, -140],
       ],
       [
-        [34, -128],
-        [76, -154],
+        [42, -84],
+        [78, -120],
       ],
     ],
   });
-  const flyer = face({
-    at: [262, 146],
-    size: 0.72,
-    turn: 158,
-    look: -1,
-    skin,
-    light: "#f8c080",
-    hair: "short",
-  });
-  const heads = Array.from({ length: 15 }, (unused, k) => [20 + k * 40, 14 + (k % 2) * 6]);
-  const shirts = ["#d8a030", "#2c8ab0", "#e8dcc0", "#5a8a34"];
+  const watcher = (x, k) =>
+    patch(
+      `M${x - 24} 62C${x - 22} 34 ${x + 22} 34 ${x + 24} 62Z`,
+      [CREAM, OCHRE, BLOOD, BONE][k % 4],
+    ) +
+    oval(x, 24, 13, 15, [CLAY, COAL, RUST][k % 3]) +
+    patch(
+      `M${x - 15} 22C${x - 16} 0 ${x + 16} 0 ${x + 15} 22 ${x + 6} 12 ${x - 6} 12 ${x - 15} 22Z`,
+      COAL,
+    );
   return (
-    spray(300, 190, 280, 170, "#ffd890", 0.9) +
+    spray(320, 180, 300, 180, "#c98a2e", 0.7) +
+    hand(548, 116, 0.46, 10, OCHRE) +
     pigment(
-      heads
-        .map(
-          ([x, y], k) =>
-            oval(x, y + 30, 19, 20, COAL) +
-            oval(x, y + 30, 15, 17, shirts[k % 4]) +
-            oval(x, y, 13, 14, COAL) +
-            oval(x, y + 3, 9, 9, "#a85a30"),
-        )
-        .join("") +
-        box(-10, 42, 620, 14, "#c89050", "", 7) +
-        bull.paint +
-        rimmedLimbs(
+      patch("M-10-10H610V66H-10Z", SOOT) +
+        Array.from({ length: 12 }, (unused, k) => watcher(26 + k * 50, k)).join("") +
+        limb(
+          [
+            [-10, 66, 18],
+            [300, 63, 18],
+            [610, 67, 18],
+          ],
+          OCHRE,
+        ) +
+        patch(
+          "M-10 366C150 354 440 356 610 368V420H-10Z",
+          OCHRE,
+          spray(300, 370, 300, 20, STRAW, 0.9),
+        ) +
+        limbs(farLegs, EARTH) +
+        limb(
+          [
+            [140, 236, 13],
+            [92, 208, 9],
+            [54, 226, 14],
+          ],
+          COAL,
+        ) +
+        catcher.paint +
+        bulk(bull, COAL, { light: HIDE, shade: "#0e0806" }) +
+        limbs(
           [
             [
-              [306, 134, 25],
-              [276, 172, 18],
-              [272, 214, 15],
+              [440, 206, 22],
+              [458, 168, 17],
+              [506, 152, 7],
             ],
             [
-              [306, 134, 25],
-              [330, 172, 18],
-              [326, 216, 15],
-            ],
-            [
-              [302, 138, 40],
-              [304, 112, 34],
-              [326, 90, 38],
-            ],
-            [
-              [326, 88, 32],
-              [376, 82, 24],
-              [424, 104, 16],
-              [446, 118, 10],
-            ],
-            [
-              [326, 92, 32],
-              [366, 116, 24],
-              [398, 158, 16],
-              [416, 168, 10],
+              [468, 212, 22],
+              [510, 196, 17],
+              [548, 172, 7],
             ],
           ],
-          skin,
-          COAL,
-          11,
+          CREAM,
         ) +
-        bar(316, 104, 336, 88, 38, "#f0c030", 8) +
-        flyer.paint +
-        catcher.paint,
+        limb(
+          [
+            [426, 212, 20],
+            [398, 200, 9],
+          ],
+          HIDE,
+        ) +
+        oval(514, 280, 15, 13, CLAY) +
+        bulk(leaper, STRAW, { light: CHALK, shade: CLAY }) +
+        patch(
+          "M298 84C312 60 344 60 356 70L352 108C334 116 312 114 298 84Z",
+          BLOOD,
+          spray(320, 76, 24, 20, RUST, 1),
+        ) +
+        head.paint,
     ) +
     fineLines(
-      bull.lines +
-        flyer.lines +
-        catcher.lines +
-        stroke("M236 76C180 96 146 140 136 204M240 100C204 116 184 138 172 166", 5, "#fff0c8") +
-        stroke("M0 402H600", 5, "#f0c890"),
+      catcher.lines +
+        head.lines +
+        oval(462, 236, 6, 5, CREAM) +
+        hairs(
+          [
+            [
+              [330, 230, 120],
+              [400, 250, 110],
+            ],
+          ],
+          6,
+          46,
+          [-6, 15],
+          [HIDE, SOOT],
+        ) +
+        dots(
+          [
+            [206, 240],
+            [226, 262],
+            [200, 276],
+            [236, 286],
+            [256, 258],
+            [180, 258],
+          ],
+          7,
+          CREAM,
+        ) +
+        stroke("M170 162C176 108 208 84 246 82", 6, CREAM) +
+        stroke("M150 156C158 100 192 68 238 64", 5, STRAW) +
+        strokes(
+          [
+            [30, 386, 40, 2],
+            [180, 392, 60, 0],
+            [330, 384, 46, 3],
+            [480, 392, 50, -2],
+          ],
+          5,
+          HIDE,
+        ),
     )
   );
 };
 
-const maypole = () => {
-  const colours = ["#d8301c", "#2c8ab0", "#f0b820", "#4c9a3c", "#8a3a9a", "#f4ecd8"];
-  const spots = [
-    [130, 330, 0.58, 1],
-    [212, 312, 0.5, 1],
-    [470, 330, 0.58, -1],
-    [60, 398, 0.72, 1],
-    [540, 398, 0.72, -1],
-    [396, 402, 0.76, -1],
-  ];
-  const dancers = spots.map(([x, y, size, look], k) =>
-    townsman(x, y, size, look, {
-      robe: colours[(k + 1) % 5],
-      hair: k % 2 ? "bun" : "short",
+const ribbonDance = () => {
+  const dancers = [
+    [300, 236, 0.4, 1, COAL, CREAM],
+    [150, 246, 0.46, 1, RED_OCHRE, CREAM],
+    [450, 246, 0.46, -1, RED_OCHRE, CREAM],
+    [66, 296, 0.56, 1, COAL, OCHRE],
+    [534, 296, 0.56, -1, COAL, OCHRE],
+    [196, 316, 0.6, 1, COAL, BLOOD],
+    [404, 316, 0.6, -1, COAL, BLOOD],
+  ].slice(1);
+  const ribbons = [CREAM, BLOOD, BRIGHT, CREAM, COAL, BRIGHT];
+  const heldAt = ([x, y, size, look]) => [x + 52 * size * look, y - 152 * size];
+  const people = dancers.map(([x, y, size, look, skin, pelt], k) =>
+    inPose("standing", {
+      at: [x, y],
+      size,
+      look,
+      skin,
+      light: skin === COAL ? HIDE : STRAW,
+      pelt,
+      hair: ["bun", "long", "short"][k % 3],
       arms: [
         [
-          [34, -148],
-          [50, -186],
+          [-26, -52],
+          [-46, -18],
+        ],
+        [
+          [36, -108],
+          [52, -150],
         ],
       ],
     }),
   );
-  const ribbon = ([x, y, size, look], k, width, colour) => {
-    const [toX, toY] = [x + 50 * size * look, y - 190 * size];
-    return stroke(
-      `M300 58Q${(300 + toX) / 2 + (toX - 300) * 0.18} ${70 + k * 6} ${toX} ${toY}`,
-      width,
-      colour,
+  const ribbon = ([x, y], k) =>
+    limb(
+      [
+        [300, 44, 13],
+        [300 + (x - 300) * 0.55, 60 + (y - 60) * 0.32, 13],
+        [x, y, 11],
+      ],
+      ribbons[k],
     );
-  };
+  const petals = around(9, 300, 42, 62, 24);
   return (
-    spray(300, 160, 300, 210, "#fff0c8", 0.95) +
+    spray(300, 200, 320, 200, "#f0c080", 0.8) +
+    hand(44, 44, 0.46, -10, BLOOD) +
+    farHerd([
+      ["stag", 548, 52, 0.24, -1],
+      ["stag", 108, 60, 0.2],
+    ]) +
     pigment(
-      spots.map((spot, k) => ribbon(spot, k, 19, COAL) + ribbon(spot, k, 11, colours[k])).join("") +
+      patch(
+        "M-10 372C20 280 130 256 300 254 470 256 580 280 610 372V420H-10Z",
+        HIDE,
+        spray(300, 320, 260, 60, CLAY, 0.9),
+      ) +
         dancers
-          .slice(0, 3)
-          .map(({ paint }) => paint)
+          .slice(0, 2)
+          .map((one, k) => ribbon(heldAt(one), k))
           .join("") +
-        bar(300, 50, 300, 392, 20, "#f4ecd8", 12) +
-        colours
-          .slice(0, 4)
-          .map((colour, k) => stroke(`M290 ${94 + k * 22}L310 ${82 + k * 22}`, 9, colour))
-          .join("") +
-        puffs(
-          around(11, 300, 40, 46, 17).map(([x, y]) => [x, y, 11]),
-          "#4c9a3c",
+        painted(people.slice(0, 2)) +
+        shaded(
+          limb(
+            [
+              [300, 34, 26],
+              [300, 378, 30],
+            ],
+            CREAM,
+          ),
+          spray(292, 200, 14, 180, CHALK, 1) + spray(316, 220, 12, 190, CLAY, 0.9),
         ) +
-        dots(around(6, 300, 40, 46, 17), 8, "#f8e060") +
-        dots(around(6, 300, 40, 46, 17, 0.55, 6.83), 8, "#e8403c") +
         dancers
-          .slice(3)
-          .map(({ paint }) => paint)
+          .slice(2)
+          .map((one, k) => ribbon(heldAt(one), k + 2))
+          .join("") +
+        painted(people.slice(2)) +
+        shaded(oval(300, 42, 62, 26, SOOT)) +
+        petals
+          .map(([x, y], k) =>
+            shaded(
+              oval(x, y, 18, 15, [RED_OCHRE, CREAM, BRIGHT][k % 3]),
+              spray(x - 5, y - 5, 14, 10, [RUST, CHALK, STRAW][k % 3], 1),
+            ),
+          )
           .join(""),
     ) +
-    fineLines(dancers.map(({ lines }) => lines).join(""))
+    fineLines(
+      lined(people) +
+        dots(petals, 4, HIDE) +
+        strokes(
+          [
+            [288, 100, 24, 16],
+            [288, 146, 24, 16],
+            [287, 192, 26, 16],
+            [287, 238, 26, 16],
+            [286, 284, 28, 16],
+            [286, 330, 28, 16],
+          ],
+          9,
+          BLOOD,
+        ) +
+        dots(
+          [
+            [250, 376],
+            [350, 380],
+            [120, 392],
+            [480, 390],
+            [300, 396],
+            [226, 278],
+            [374, 278],
+            [40, 372],
+            [560, 374],
+          ],
+          6,
+          OCHRE,
+        ),
+    )
   );
 };
 
-const HEADS = [
-  () =>
-    inked(
-      "M-26 26C-34-20-22-40 2-40 22-40 32-26 34-14L50 4 34 6C28 16 24 18 24 28Z",
-      "#8a5a34",
-      spray(0, 0, 20, 30, "#f0d0a0", 0.9),
-      7,
-    ) +
-    fill("M34-14 52 4 34 8 26-2Z", "#f0c030") +
-    oval(14, -12, 8, 7, CREAM) +
-    oval(16, -12, 4, 4, COAL) +
-    stroke("M14-4 10 16", 5, COAL),
-  () =>
-    inked(
-      "M-24 28C-30 0-26-18-22-30L-24-76-4-38 6-74 16-30 56-8 54 6 26 10C22 16 22 20 22 28Z",
-      "#3a3a44",
-      spray(4, -20, 30, 24, "#8a90a8", 0.9),
-      7,
-      "#e8d0a0",
-    ) + oval(12, -18, 6, 5, "#f8d860"),
-  () =>
-    stroke("M-26-24C-60-34-58-66-44-78M26-24C60-34 58-66 44-78", 19, COAL) +
-    stroke("M-26-24C-60-34-58-66-44-78M26-24C60-34 58-66 44-78", 11, "#f4e8c8") +
-    oval(0, -62, 27, 27, COAL) +
-    oval(0, -62, 21, 21, "#e8401c") +
-    inked(
-      "M-28-34H28C30-8 20 6 18 26 8 34-8 34-18 26-20 6-30-8-28-34Z",
-      "#f4ecdc",
-      spray(0, 0, 24, 30, "#ffffff", 0.6),
-      7,
-    ) +
-    oval(-14, -14, 5, 6, COAL) +
-    oval(14, -14, 5, 6, COAL) +
-    oval(0, 20, 14, 8, "#d88a78"),
-  () =>
-    puffs(
-      around(10, 0, -10, 34, 34).map(([x, y]) => [x, y, 14]),
-      "#a8501c",
-    ) +
-    oval(0, -8, 27, 28, "#f0b850") +
-    oval(-11, -14, 5, 5, COAL) +
-    oval(11, -14, 5, 5, COAL) +
-    fill("M-7-4H7L0 6Z", COAL) +
-    stroke("M0 4Q-6 14-14 8M0 4Q6 14 14 8", 4, COAL),
-  () =>
-    inked(
-      "M24 28C32 0 28-34 4-40-10-44-22-30-28-24L-66-12-66 6-24 8C-20 14-22 20-22 28Z",
-      "#4c9a4c",
-      spray(0, -20, 30, 24, "#a8e088", 0.9),
-      7,
-    ) +
-    stroke("M-62-2 -24 0", 4, COAL) +
-    strokes(
-      [0, 1, 2, 3].map((k) => [-58 + k * 10, -1, 4, 8]),
-      4,
+const fiveGodsOnThrones = () => {
+  const falcon =
+    patch(
+      "M-26 34C-34-4-26-36 2-38 26-38 32-20 30-8L32 12C22 22 22 28 24 34Z",
       CREAM,
+      spray(-16, -30, 30, 26, HIDE, 1) + spray(-24, 20, 22, 30, HIDE, 1),
     ) +
-    oval(-10, -24, 7, 6, "#f8e060") +
-    oval(-11, -24, 3, 5, COAL),
-];
-const fiveGods = () => {
-  const robes = ["#2c8ab0", "#d8a030", "#c83020", "#5a8a34", "#8a3a8a"];
-  const god = (k) => {
-    const x = 72 + k * 114;
-    return placed(
-      x,
-      0,
-      1,
-      0,
-      box(-50, 150, 100, 200, "#c8943c", spray(0, 180, 50, 60, "#ffe8a0", 0.8), 9) +
-        inked("M-38 168C-28 156 28 156 38 168L36 256H-36Z", "#a85a30", "", 8) +
-        inked("M-40 232H40L44 340H-44Z", robes[k], spray(0, 260, 30, 40, "#ffffff", 0.35), 8) +
-        stroke("M-38 316H38", 9, "#f8e0a0") +
-        rimmedLimbs(
-          [-1, 1].map((side) => [
-            [side * 34, 176, 18],
-            [side * 40, 216, 16],
-            [side * 24, 246, 15],
-          ]),
-          "#a85a30",
-        ) +
-        oval(-20, 346, 17, 9, COAL) +
-        oval(20, 346, 17, 9, COAL) +
-        stroke("M-30 166Q0 196 30 166", 13, "#f8d860") +
-        placed(0, 126, 1.12, 0, HEADS[k]()),
+    patch("M24-14C48-14 58 6 48 24 42 12 34 12 24 12Z", BRIGHT) +
+    oval(12, -10, 7, 6, STRAW) +
+    oval(13, -10, 3.6, 3.6, COAL) +
+    stroke("M10 0Q8 12 0 18", 5, COAL);
+  const jackal =
+    patch(
+      "M-22 34C-30 4-26-16-20-26L-20-70-2-36 10-68 14-26 58-2 54 10 20 14 22 34Z",
+      COAL,
+      spray(10, -14, 30, 20, HIDE, 1),
+    ) +
+    oval(12, -10, 6, 4.6, STRAW) +
+    limb(
+      [
+        [-12, -52, 7],
+        [-10, -34, 7],
+      ],
+      RUST,
+    );
+  const cow =
+    limbs(
+      [
+        [
+          [-20, -22, 14],
+          [-42, -46, 12],
+          [-32, -78, 6],
+        ],
+        [
+          [20, -22, 14],
+          [42, -46, 12],
+          [32, -78, 6],
+        ],
+      ],
+      STRAW,
+    ) +
+    shaded(oval(0, -58, 24, 23, RED_OCHRE), spray(-6, -64, 18, 16, RUST, 1)) +
+    limbs(
+      [
+        [
+          [-20, -14, 15],
+          [-44, -6, 9],
+        ],
+        [
+          [20, -14, 15],
+          [44, -6, 9],
+        ],
+      ],
+      CLAY,
+    ) +
+    patch(
+      "M-24-24C-10-32 10-32 24-24 26 0 18 18 16 34 8 44-8 44-16 34-18 18-26 0-24-24Z",
+      CREAM,
+      spray(-4, -14, 20, 24, CHALK, 1),
+    ) +
+    oval(0, 31, 14, 9, CLAY) +
+    dots(
+      [
+        [-11, -6],
+        [11, -6],
+      ],
+      4,
+      COAL,
+    );
+  const lion =
+    around(11, 0, -4, 32, 32)
+      .map(([x, y]) => oval(x, y, 15, 15, EARTH))
+      .join("") +
+    shaded(oval(0, 0, 27, 28, OCHRE), spray(-6, -10, 24, 20, STRAW, 1)) +
+    oval(-9, 13, 10, 8, CREAM) +
+    oval(9, 13, 10, 8, CREAM) +
+    patch("M-8 2H8L0 11Z", COAL) +
+    dots(
+      [
+        [-11, -6],
+        [11, -6],
+      ],
+      4,
+      COAL,
+    );
+  const crocodile =
+    patch(
+      "M-28 34C-36 4-30-24-8-30 6-36 16-28 20-20L62-12C72-6 72 12 60 16L20 20 24 34Z",
+      STRAW,
+      spray(-20, 0, 34, 40, CLAY, 1) + spray(0, 30, 44, 18, HIDE, 1),
+    ) +
+    oval(6, -18, 7, 6, CHALK) +
+    oval(7, -18, 3.4, 3.6, COAL) +
+    stroke("M22 6 30 -1 36 7 43 0 49 7 56 0 62 6", 4.6, BLOOD) +
+    dots(
+      [
+        [-14, -14],
+        [-18, 0],
+        [-14, 16],
+        [0, 4],
+      ],
+      3.6,
+      HIDE,
+    );
+  const gods = [
+    [falcon, CREAM, BLOOD, RUST],
+    [jackal, BRIGHT, BLOOD, CLAY],
+    [cow, BLOOD, OCHRE, RUST],
+    [lion, CREAM, BLOOD, HIDE],
+    [crocodile, SOOT, OCHRE, RUST],
+  ];
+  const god = ([head, robe, throne, skin], k) => {
+    const x = 66 + k * 117;
+    return (
+      patch(
+        `M${x - 54} 116C${x - 40} 100 ${x + 40} 100 ${x + 54} 116L${x + 52} 342H${x - 52}Z`,
+        throne,
+        spray(x - 16, 150, 40, 70, CLAY, 0.8) + spray(x, 340, 70, 60, SOOT, 0.9),
+      ) +
+      patch(
+        `M${x - 30} 152C${x - 14} 140 ${x + 14} 140 ${x + 30} 152L${x + 36} 336H${x - 36}Z`,
+        robe,
+        spray(x - 10, 250, 26, 60, robe === SOOT ? HIDE : CHALK, 0.8) +
+          spray(x + 24, 320, 34, 50, SOOT, 0.6),
+      ) +
+      bulk(
+        [
+          [
+            [x - 28, 158, 24],
+            [x - 40, 200, 20],
+            [x - 22, 234, 16],
+          ],
+          [
+            [x + 28, 158, 24],
+            [x + 40, 200, 20],
+            [x + 22, 234, 16],
+          ],
+        ],
+        skin,
+        { light: STRAW, shade: SOOT },
+      ) +
+      placed(x, 108, 0.94, 0, head)
     );
   };
-  const bowed = (x, look) =>
-    placed(
-      x,
-      392,
-      1,
-      0,
-      inked("M-34 10C-36-20-6-26 14-8L36 0 34 10Z", "#f0e0c0", "", 6) + oval(24, 0, 11, 10, COAL),
-      look,
-    );
   return (
-    spray(300, 170, 380, 230, "#f0b050", 0.9) +
+    spray(300, 160, 330, 170, "#a4683a", 0.6) +
     pigment(
-      box(-10, 352, 620, 18, "#8a6a4a", "", 8) +
-        [0, 1, 2, 3, 4].map(god).join("") +
-        [60, 170, 280].map((x) => bowed(x, 1)).join("") +
-        [390, 500].map((x) => bowed(x, -1)).join(""),
+      patch("M-10 336H610V420H-10Z", HIDE, spray(300, 340, 300, 16, CLAY, 1)) +
+        gods.map(god).join("") +
+        [50, 130, 210, 390, 470, 550]
+          .map(
+            (x, k) =>
+              limb(
+                [
+                  [x - 16, 392, 22],
+                  [x + 2, 380, 22],
+                  [x + 18, 392, 13],
+                ],
+                k % 2 === 0 ? COAL : CREAM,
+              ) + oval(x + 21, 392, 8, 8, COAL),
+          )
+          .join("") +
+        limb(
+          [
+            [280, 392, 12],
+            [320, 392, 12],
+          ],
+          BRIGHT,
+        ) +
+        blaze(300, 390, 0.3),
+    ) +
+    fineLines(
+      gods
+        .map((unused, k) => {
+          const x = 66 + k * 117;
+          return (
+            dots(
+              [-20, -10, 0, 10, 20].map((step) => [x + step, 158 - Math.abs(step) * 0.36 + 6]),
+              4.6,
+              k === 0 || k === 3 ? BLOOD : CREAM,
+            ) +
+            stroke(
+              `M${x - 34} 310 ${x - 22} 300 ${x - 11} 310 ${x} 300 ${x + 11} 310 ${x + 22} 300 ${x + 34} 310`,
+              5,
+              k === 0 || k === 3 ? BLOOD : STRAW,
+            )
+          );
+        })
+        .join(""),
     )
   );
 };
 
 export const TECHS = {
-  Entertainment: { seed: 420, draw: bullLeap },
-  Festivals: { seed: 421, draw: maypole },
-  Polytheism: { seed: 422, draw: fiveGods },
+  Entertainment: { seed: 420, draw: overTheChargingBull },
+  Festivals: { seed: 421, draw: ribbonDance },
+  Polytheism: { seed: 422, draw: fiveGodsOnThrones },
 };

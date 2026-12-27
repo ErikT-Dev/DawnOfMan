@@ -1,248 +1,456 @@
+import { lined, painted } from "../figures.mjs";
 import { blaze } from "../fire_and_stones.mjs";
-import { stroke, fill, spray, oval, dots, pigment, COAL, fineLines } from "../paint.mjs";
-import { limb, placed } from "../shapes.mjs";
-import { rimmedLimbs, inked, posed, STANDING } from "../small_parts.mjs";
-import { bar, box } from "../workshop_parts.mjs";
-import { jar, sack, sea } from "../trade_parts.mjs";
+import { dots, fineLines, hand, oval, pigment, shaded, spray, stroke, strokes } from "../paint.mjs";
+import {
+  BLOOD,
+  BRIGHT,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bulk, farHerd, patch, ripples } from "../patches.mjs";
+import { inPose } from "../poses.mjs";
+import { around, limb, limbs, placed } from "../shapes.mjs";
 
-const beamOverSea = () => {
-  const water = sea(292, "#2c7ab0", "#d8f0f8");
-  const tier = (half, y, h, colour) =>
-    box(
-      190 - half,
-      y,
-      half * 2,
-      h,
-      colour,
-      spray(190 - half * 0.4, y + h * 0.4, half * 0.6, h * 0.7, "#ffffff", 0.9) +
-        stroke(
-          `M${190 - half} ${y + h / 3}h${half * 2}M${190 - half} ${y + (h * 2) / 3}h${half * 2}`,
-          5,
-          "#b89a70",
-        ),
-      11,
+const lightOnTheCape = () => {
+  const window = (x, y, size = 1) =>
+    patch(
+      `M${x - 9 * size} ${y + 16 * size}V${y}C${x - 9 * size} ${y - 14 * size} ${x + 9 * size} ${y - 14 * size} ${x + 9 * size} ${y}V${y + 16 * size}Z`,
+      SOOT,
+    );
+  const storey = (x, y, half, tall) =>
+    patch(
+      `M${x - half} ${y}H${x + half}V${y + tall}H${x - half}Z`,
+      CREAM,
+      spray(x - half * 0.5, y + tall * 0.4, half * 0.8, tall * 0.8, CHALK, 1) +
+        spray(x + half, y + tall * 0.7, half * 0.8, tall, CLAY, 0.9),
+    ) +
+    limb(
+      [
+        [x - half - 6, y, 13],
+        [x + half + 6, y, 13],
+      ],
+      OCHRE,
     );
   return (
     pigment(
-      fill("M-10-10H612V300H-10Z", "#2a3050") +
-        fill("M196 62 620-34V178Z", "#ffe88a") +
-        spray(200, 62, 150, 110, "#fff4b0", 1) +
+      patch("M-10-10H610V24L172 86 610 214V300H-10Z", COAL, spray(120, 100, 200, 190, HIDE, 0.8)) +
+        patch(
+          "M-10 286C150 276 440 278 610 288V420H-10Z",
+          BLOOD,
+          spray(460, 300, 200, 30, RUST, 0.8) + spray(300, 410, 330, 50, SOOT, 0.9),
+        ) +
+        patch(
+          "M-10 420V356C40 334 90 326 160 326 240 326 282 356 310 420Z",
+          SOOT,
+          spray(120, 340, 120, 24, HIDE, 1),
+        ) +
+        storey(156, 252, 78, 84) +
+        storey(156, 176, 54, 74) +
+        storey(156, 122, 34, 54) +
+        limbs(
+          [
+            [
+              [128, 118, 9],
+              [130, 64, 9],
+            ],
+            [
+              [184, 118, 9],
+              [182, 64, 9],
+            ],
+          ],
+          OCHRE,
+        ) +
+        blaze(156, 116, 0.52) +
+        patch("M116 66 156 22 196 66Z", RED_OCHRE, spray(144, 48, 26, 18, RUST, 1)) +
+        window(156, 202) +
+        window(156, 142, 0.8) +
+        patch("M136 336V296C138 272 174 272 176 296V336Z", SOOT) +
+        patch(
+          "M394 280C430 292 520 292 560 276 552 310 526 322 480 322S408 314 394 280Z",
+          OCHRE,
+          spray(440, 292, 60, 18, STRAW, 1),
+        ) +
+        limb(
+          [
+            [482, 288, 8],
+            [480, 176, 7],
+          ],
+          HIDE,
+        ) +
+        patch(
+          "M488 178C534 200 546 236 536 264L488 270Z",
+          RED_OCHRE,
+          spray(504, 210, 24, 34, RUST, 1),
+        ) +
+        patch("M474 188 420 264 474 268Z", CREAM),
+    ) +
+    hand(562, 118, 0.5, 10, BLOOD) +
+    farHerd([["stag", 440, 104, 0.24, -1]], HIDE, 0.45) +
+    fineLines(
+      ripples(
+        [
+          [330, 346, 8, 8],
+          [360, 376, 7, 8],
+          [330, 402, 9, 7],
+          [12, 312, 2, 7],
+          [268, 316, 3, 7],
+          [566, 316, 2, 7],
+        ],
+        6,
+        CREAM,
+      ) +
         dots(
           [
             [40, 40],
-            [84, 110],
-            [30, 180],
-            [560, 220],
-            [500, 246],
-            [330, 226],
+            [84, 90],
+            [30, 150],
+            [70, 220],
+            [260, 24],
+            [340, 20],
+            [300, 180],
+            [360, 230],
+            [250, 220],
             [420, 200],
+            [560, 240],
+            [440, 16],
           ],
-          4,
-          "#f4ecd8",
+          4.6,
+          CREAM,
         ) +
-        water.paint +
-        inked(
-          "M430 262H566C560 300 540 316 520 318H468C448 314 434 296 430 262Z",
-          "#a8541c",
-          "",
-          9,
+        dots(
+          [
+            [110, 262],
+            [202, 262],
+            [120, 186],
+            [192, 186],
+          ],
+          4.6,
+          HIDE,
         ) +
-        bar(500, 258, 500, 150, 8, "#7a4a24", 7) +
-        inked("M506 158C560 170 566 226 508 246Z", "#d8301c", "", 8) +
-        inked("M492 166C462 180 456 226 490 246Z", "#f4ecd8", "", 8) +
-        inked(
-          "M-20 412C10 340 60 322 110 320H280C330 326 360 356 384 412Z",
-          "#6a5a4e",
-          spray(150, 340, 120, 40, "#c8b8a8", 0.9),
-          12,
-        ) +
-        tier(84, 256, 76, "#e8d4ac") +
-        tier(62, 182, 74, "#f0e0bc") +
-        tier(42, 112, 70, "#f8ecd0") +
-        inked("M172 332V300C172 278 208 278 208 300V332Z", "#4a2414", "", 7) +
-        [214, 142].map((y) => box(182, y, 16, 24, "#4a2414", "", 5)).join("") +
-        box(136, 98, 108, 14, "#c8843c", "", 8) +
-        [150, 230].map((x) => bar(x, 94, x, 34, 9, "#e8d4ac", 7)).join("") +
-        blaze(190, 96, 0.62) +
-        inked("M130 36 190-4 250 36Z", "#c8401c", "", 9),
-    ) +
-    fineLines(water.lines + stroke("M20 372Q60 352 96 372M300 388Q340 368 380 390", 7, "#ffffff"))
+        strokes(
+          [
+            [410, 306, 18, 4],
+            [500, 308, 18, -2],
+          ],
+          5,
+          HIDE,
+        ),
+    )
   );
 };
 
-const jarFleet = () => {
-  const water = sea(300, "#145a6a", "#8ae0e0");
-  const ship = (x, y, size, sail, mark) =>
+const jarsOverTheSea = () => {
+  const jar = (x, y, size, colour) =>
     placed(
       x,
       y,
       size,
       0,
-      bar(0, 0, 0, -196, 12, "#8a5028") +
-        inked(
-          "M-84-184H84C100-136 98-96 82-62H-82C-66-96-66-136-84-184Z",
-          sail,
-          spray(-10, -130, 60, 50, "#ffffff", 0.35) + mark,
-          11,
-        ) +
-        bar(-92, -186, 92, -186, 10, "#d8a060") +
-        [-84, -42, 0, 42, 84]
-          .map((atX, k) => jar(atX, -14, 0.44, k % 2 ? "#e8a040" : "#d8642c", "#ffe0a0"))
-          .join("") +
-        inked(
-          "M-150-26C-140 6-120 12-100 10H100C130 10 146-10 156-40L172-34C168 30 130 62 84 66H-84C-130 60-160 30-164-20Z",
-          "#a85a24",
-          spray(-30, 10, 110, 30, "#f0b060", 0.8) + stroke("M-150 32H150", 8, "#f4e0b0"),
-          12,
+      stroke("M-12-46C-38-46-34-18-24-14M12-46C38-46 34-18 24-14", 7, colour) +
+        patch(
+          "M-13-58H13L11-40C36-26 32 16 14 40H-14C-32 16-36-26-11-40Z",
+          colour,
+          spray(-10, -16, 22, 34, CHALK, 0.9) + spray(20, 24, 24, 30, SOOT, 0.7),
         ),
     );
-  return (
-    spray(300, 120, 340, 190, "#ff9a3c", 1) +
-    pigment(
-      water.paint +
-        ship(96, 268, 0.62, "#e8dcc0", stroke("M-86-150H90M-76-112H94", 15, "#2c7ab0")) +
-        ship(500, 262, 0.62, "#d8a030", stroke("M-30-122H30M0-152V-92", 15, "#7a1c0c")) +
-        ship(
-          296,
-          318,
-          1.12,
-          "#7a2a9a",
-          oval(6, -122, 30, 30, "#f8d850") + oval(6, -122, 16, 16, "#7a2a9a"),
+  const small = (x, look, sail, light, mark) =>
+    placed(
+      x,
+      226,
+      1,
+      0,
+      limb(
+        [
+          [0, 0, 8],
+          [0, -138, 7],
+        ],
+        HIDE,
+      ) +
+        limb(
+          [
+            [-62, -132, 9],
+            [62, -132, 9],
+          ],
+          OCHRE,
         ) +
-        rimmedLimbs(
+        patch(
+          "M-58-128H58C70-94 68-64 56-34H-56C-68-64-70-94-58-128Z",
+          sail,
+          spray(-20, -100, 50, 40, light, 1) + spray(40, -40, 40, 40, SOOT, 0.6),
+        ) +
+        limbs(
           [
             [
-              [548, 404, 22],
-              [540, 366, 22],
-              [562, 346, 20],
-              [584, 356, 13],
+              [-60, -98, 11],
+              [60, -98, 11],
+            ],
+            [
+              [-62, -64, 11],
+              [62, -64, 11],
             ],
           ],
-          "#4c9a4c",
+          mark,
+        ) +
+        [-48, -16, 16, 48].map((dx, k) => jar(dx, -8, 0.5, k % 2 === 0 ? RUST : STRAW)).join("") +
+        patch(
+          "M-108-22C-80 4 80 4 108-22 104 26 74 48 0 48S-104 26-108-22Z",
+          CLAY,
+          spray(-30, 4, 70, 18, STRAW, 1),
+        ),
+      look,
+    );
+  return (
+    spray(300, 110, 330, 160, "#a4683a", 0.8) +
+    hand(560, 40, 0.42, 10, OCHRE) +
+    farHerd([["stag", 40, 44, 0.2]], CLAY, 0.5) +
+    pigment(
+      patch(
+        "M-10 232C150 222 440 224 610 234V420H-10Z",
+        EARTH,
+        spray(300, 250, 320, 30, HIDE, 1) + spray(300, 410, 330, 60, COAL, 0.9),
+      ) +
+        small(104, 1, CREAM, CHALK, BLOOD) +
+        small(496, -1, OCHRE, CHALK, HIDE) +
+        limb(
+          [
+            [300, 300, 13],
+            [300, 14, 11],
+          ],
+          HIDE,
+        ) +
+        limb(
+          [
+            [172, 34, 14],
+            [428, 34, 14],
+          ],
+          OCHRE,
+        ) +
+        patch(
+          "M184 42H416C442 100 440 160 414 212H186C160 160 158 100 184 42Z",
+          BLOOD,
+          spray(250, 90, 100, 70, RUST, 1) + spray(380, 200, 80, 60, SOOT, 0.8),
+        ) +
+        dots(around(12, 300, 108, 54, 50), 8, CREAM) +
+        shaded(oval(300, 108, 30, 28, BRIGHT), spray(292, 100, 22, 18, CHALK, 1)) +
+        [168, 234, 300, 366, 432]
+          .map((x, k) => jar(x, 280, 1, [CLAY, CREAM, RUST, CREAM, CLAY][k]))
+          .join("") +
+        patch(
+          "M66 248C74 262 90 288 112 296 200 312 400 312 488 296 510 288 526 262 534 248 548 330 470 378 300 378S52 330 66 248Z",
+          BRIGHT,
+          spray(220, 316, 150, 24, CHALK, 0.9) + spray(400, 372, 180, 40, HIDE, 0.9),
+        ) +
+        bulk(
+          [
+            [
+              [546, 420, 22],
+              [556, 366, 20],
+              [574, 350, 19],
+              [592, 362, 13],
+            ],
+          ],
+          RED_OCHRE,
+          { light: STRAW, shade: BLOOD },
         ),
     ) +
     fineLines(
-      water.lines +
-        oval(562, 344, 4, 4, "#fff") +
-        stroke(
-          "M178 40q14-16 28 0q14-16 28 0M400 62q12-14 24 0q12-14 24 0M440 24q10-12 20 0q10-12 20 0",
+      stroke("M126 318Q300 350 474 318", 8, BLOOD) +
+        dots(
+          [
+            [150, 340],
+            [200, 350],
+            [250, 355],
+            [300, 357],
+            [350, 355],
+            [400, 350],
+            [450, 340],
+          ],
           6,
-          "#fff4e0",
+          HIDE,
         ) +
-        stroke("M120 390Q300 410 470 390", 7, "#d8f8f8"),
+        ripples(
+          [
+            [-6, 292, 3, 7],
+            [10, 338, 2, 7],
+            [6, 386, 6, 8],
+            [200, 392, 9, 8],
+            [470, 390, 3, 7],
+            [520, 300, 4, 7],
+          ],
+          6,
+          CREAM,
+        ) +
+        dots([[575, 350]], 3.4, CREAM) +
+        stroke("M118 28q12-12 22 0 10-12 22 0M452 22q10-10 18 0 8-10 18 0", 5, CREAM) +
+        stroke(
+          "M190 196 214 184 238 196 262 184 286 196 310 184 334 196 358 184 382 196 408 184",
+          6,
+          OCHRE,
+        ),
     )
   );
 };
 
-const windingRiver = () => {
-  const course = [
-    [-30, 60, 66],
-    [90, 84, 74],
-    [170, 164, 82],
-    [300, 178, 88],
-    [360, 262, 96],
-    [480, 312, 108],
-    [630, 390, 124],
-  ];
-  const raft = (x, y, size, turn, cargo) =>
+const raftsDownTheRiver = () => {
+  const home = (x, y, size, roof) =>
     placed(
       x,
       y,
       size,
-      turn,
-      [0, 1, 2, 3].map((k) => bar(-50, -8 + k * 12, 50, -8 + k * 12, 9, "#c8843c", 5)).join("") +
-        cargo +
-        posed({
-          at: [-34, -30],
-          size: 1,
-          skin: "#6a2e18",
-          pelt: "#f4ecd8",
-          ...STANDING,
-          arms: [
-            [
-              [12, -30],
-              [22, -18],
-            ],
-            [
-              [14, -22],
-              [22, -6],
-            ],
-          ],
-        }) +
-        bar(-14, -80, -4, 34, 5, "#8a5028", 4),
+      0,
+      patch(
+        "M-24 0H24V40H-24Z",
+        CREAM,
+        spray(-8, 10, 24, 24, CHALK, 1) + spray(24, 36, 20, 24, CLAY, 0.8),
+      ) +
+        patch("M-36 4 0-34 36 4Z", roof, spray(-10, -14, 20, 14, RUST, 1)) +
+        patch("M-7 40V22H8V40Z", SOOT),
     );
-  const town = (x, y, roofs) =>
-    roofs
-      .map(([dx, dy, size, roof]) =>
-        placed(
-          x + dx,
-          y + dy,
-          size,
-          0,
-          box(-26, -20, 52, 40, "#f8ecd0", "", 8) +
-            inked("M-38-18 0-56 38-18Z", roof, "", 8) +
-            box(-7, 0, 14, 20, "#5a2c14", "", 3),
+  const raft = (x, y, size, load) => {
+    const man = inPose("standing", {
+      at: [x - 26 * size, y - 62 * size],
+      size: 0.44 * size,
+      skin: COAL,
+      light: HIDE,
+      pelt: CREAM,
+      hair: "short",
+      arms: [
+        [
+          [34, -80],
+          [62, -100],
+        ],
+        [
+          [36, -40],
+          [66, -40],
+        ],
+      ],
+    });
+    return {
+      paint:
+        limbs(
+          [-16, -4, 8].map((dy) => [
+            [x - 64 * size, y + dy * size, 14 * size],
+            [x + 64 * size, y + (dy + 4) * size, 14 * size],
+          ]),
+          BRIGHT,
+        ) +
+        spray(x, y - 18 * size, 60 * size, 8 * size, CHALK, 0.9) +
+        man.paint +
+        limb(
+          [
+            [x + 4 * size, y - 118 * size, 6],
+            [x - 2 * size, y + 34 * size, 6],
+          ],
+          EARTH,
+        ) +
+        placed(x + 36 * size, y - 34 * size, size, 0, load),
+      lines:
+        man.lines +
+        strokes(
+          [
+            [x - 44 * size, y - 20 * size, 2, 32 * size],
+            [x + 46 * size, y - 18 * size, 2, 32 * size],
+          ],
+          5,
+          HIDE,
         ),
-      )
-      .join("");
+    };
+  };
+  const jar = patch(
+    "M-12-34H12L10-20C30-8 28 14 14 22H-14C-28 14-30-8-10-20Z",
+    CREAM,
+    spray(-8, -6, 18, 20, CHALK, 1) + spray(16, 14, 18, 18, CLAY, 0.8),
+  );
+  const bag = patch(
+    "M-10-26C-16-36-14-40-10-40H12C16-40 16-36 10-26 32-16 32 10 26 22H-26C-32 10-32-16-10-26Z",
+    OCHRE,
+    spray(-8, -8, 20, 18, CHALK, 1),
+  );
+  const rafts = [raft(134, 132, 0.72, jar), raft(300, 236, 0.92, bag), raft(478, 366, 1.12, jar)];
   const reeds = (x, y) =>
-    [-18, -6, 6, 18]
-      .map(
-        (dx, k) =>
-          stroke(
-            `M${x + dx} ${y}Q${x + dx - 4} ${y - 30} ${x + dx + 4} ${y - 54 - (k % 2) * 12}`,
-            7,
-            "#3a7a2c",
-          ) + oval(x + dx + 4, y - 58 - (k % 2) * 12, 5, 11, "#6a3414"),
-      )
-      .join("");
+    limbs(
+      [-16, 0, 15].map((dx) => [
+        [x + dx, y, 5],
+        [x + dx * 1.3, y - 58, 5],
+      ]),
+      HIDE,
+    ) +
+    limbs(
+      [-16, 0, 15].map((dx) => [
+        [x + dx * 1.26, y - 50, 12],
+        [x + dx * 1.34, y - 72, 11],
+      ]),
+      SOOT,
+    );
   return (
+    spray(300, 200, 330, 190, "#f6dc9a", 0.6) +
+    hand(566, 40, 0.42, 10, BLOOD) +
+    farHerd([
+      ["stag", 330, 40, 0.24, -1],
+      ["bison", 60, 246, 0.5],
+    ]) +
     pigment(
-      fill("M-10-10H612V420H-10Z", "#8ab04c") +
-        spray(440, 100, 260, 140, "#e8e08a", 0.9) +
-        spray(120, 330, 260, 140, "#e8d07a", 0.9) +
-        limb(
-          course.map(([x, y, width]) => [x, y, width + 34]),
-          "#e8c880",
-        ) +
-        limb(
-          course.map(([x, y, width]) => [x, y, width + 10]),
-          COAL,
-        ) +
-        limb(course, "#2c8ac8") +
-        town(376, 84, [
-          [-60, 8, 0.9, "#c8401c"],
-          [62, 6, 0.9, "#c8401c"],
-          [0, 0, 1.2, "#d8641c"],
-        ]) +
-        town(116, 320, [
-          [-64, 6, 0.95, "#7a3a9a"],
-          [66, 10, 0.95, "#7a3a9a"],
-          [0, 6, 1.25, "#9a4ab0"],
-        ]) +
-        town(536, 214, [
-          [-24, 0, 0.9, "#2c6a9a"],
-          [34, 6, 0.9, "#2c6a9a"],
-        ]) +
-        reeds(26, 220) +
-        reeds(300, 396) +
-        reeds(566, 96) +
-        raft(116, 112, 0.84, 34, jar(20, -20, 0.36, "#d8642c", "#ffe0a0")) +
-        raft(318, 206, 0.96, 30, box(4, -40, 34, 32, "#e8b84c", "", 6)) +
-        raft(494, 330, 1.12, 22, sack(20, -20, 0.5, "#f4e4c0", "#ffffff")),
+      patch(
+        "M-10 26C60 30 90 60 130 82 190 112 260 112 320 156 370 194 380 236 450 266 510 290 570 300 610 324V420H390C370 380 330 366 270 340 190 306 190 262 140 222 90 186 40 176-10 172Z",
+        BLOOD,
+        spray(260, 200, 160, 50, RUST, 0.9) + spray(500, 400, 160, 50, SOOT, 0.8),
+      ) +
+        home(410, 108, 0.86, BLOOD) +
+        home(470, 90, 1.1, HIDE) +
+        home(532, 112, 0.9, BLOOD) +
+        home(50, 322, 0.9, HIDE) +
+        home(112, 336, 1.12, BLOOD) +
+        home(178, 356, 0.86, HIDE) +
+        home(548, 214, 0.76, BLOOD) +
+        home(500, 212, 0.7, HIDE) +
+        reeds(236, 90) +
+        reeds(20, 240) +
+        painted(rafts),
     ) +
     fineLines(
-      stroke(
-        "M20 62q16 8 30 6M196 176q18-6 34 0M250 160q14 4 26 0M396 290q14 10 28 12M400 250q8 14 18 18M560 372q14 10 26 14M184 196q12 8 24 6",
-        6,
-        "#d8f4ff",
-      ),
+      lined(rafts) +
+        ripples(
+          [
+            [10, 60, 2, 6],
+            [8, 146, 3, 6],
+            [176, 176, 2, 6],
+            [220, 288, 4, 7],
+            [370, 260, 2, 6],
+            [540, 334, 2, 6],
+            [400, 398, 3, 6],
+            [20, 100, 2, 6],
+            [230, 148, 2, 6],
+          ],
+          6,
+          CREAM,
+        ) +
+        dots(
+          [
+            [270, 392],
+            [310, 398],
+            [230, 398],
+            [420, 200],
+            [390, 170],
+            [572, 290],
+          ],
+          5,
+          HIDE,
+        ),
     )
   );
 };
 
 export const TECHS = {
-  Lighthouse: { seed: 447, draw: beamOverSea },
-  "Sea Trade": { seed: 448, draw: jarFleet },
-  "River Routes": { seed: 449, draw: windingRiver },
+  Lighthouse: { seed: 447, draw: lightOnTheCape },
+  "Sea Trade": { seed: 448, draw: jarsOverTheSea },
+  "River Routes": { seed: 449, draw: raftsDownTheRiver },
 };

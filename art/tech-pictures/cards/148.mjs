@@ -1,234 +1,442 @@
-import { hide } from "../camp_parts.mjs";
 import { blaze } from "../fire_and_stones.mjs";
-import { tufts } from "../fur.mjs";
-import { H, stroke, fill, spray, oval, dots, pigment, COAL, fineLines } from "../paint.mjs";
-import { within, placed } from "../shapes.mjs";
-import { rimmedLimbs, inked, fish } from "../small_parts.mjs";
-import { bar, box } from "../workshop_parts.mjs";
-import { townsman, sack } from "../trade_parts.mjs";
-import { fighter } from "../realm_parts.mjs";
+import { chance, dots, fineLines, hand, oval, pigment, spray, stroke, strokes } from "../paint.mjs";
+import {
+  BLOOD,
+  BONE,
+  BRIGHT,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bulk, farHerd, fist, patch } from "../patches.mjs";
+import { inPose } from "../poses.mjs";
+import { limb, limbs, placed, within } from "../shapes.mjs";
 
-const saltedHide = () => {
-  const salter = townsman(480, 330, 1.2, -1, {
-    robe: "#2c7a9a",
-    skin: "#8a4420",
+const saltOnTheHide = () => {
+  const man = inPose("standing", {
+    at: [492, 236],
+    size: 1.02,
+    look: -1,
+    skin: COAL,
+    light: HIDE,
+    pelt: OCHRE,
+    hair: "short",
+    chest: [24, -78],
+    head: [48, -138],
+    arms: [
+      [
+        [42, -20],
+        [76, 6],
+      ],
+      [
+        [84, -70],
+        [140, -64],
+      ],
+    ],
+  });
+  const next = chance(29);
+  const grains = Array.from({ length: 120 }, () => [60 + next() * 340, 246 + next() * 104]);
+  const falling = Array.from({ length: 34 }, () => {
+    const drop = next();
+    return [340 - drop * 46 + (next() - 0.5) * (20 + drop * 90), 182 + drop * 80];
+  });
+  const pelt = patch(
+    "M20 214C44 208 62 226 86 234 160 222 300 222 366 234 390 224 410 208 432 214 440 236 412 256 404 274 412 300 414 322 442 350 436 374 404 370 380 360 300 372 160 372 82 360 58 372 30 378 18 356 26 328 50 316 54 294 38 292 10 296 2 288 14 278 38 280 52 270 44 250 14 236 20 214Z",
+    BLOOD,
+    spray(200, 260, 180, 40, RUST, 1) + spray(240, 370, 220, 50, SOOT, 0.9),
+  );
+  return (
+    spray(240, 160, 300, 170, "#f0c080", 0.8) +
+    hand(44, 48, 0.5, -10, BLOOD) +
+    farHerd([
+      ["stag", 150, 68, 0.26],
+      ["bison", 252, 70, 0.6],
+    ]) +
+    pigment(
+      patch("M-10 316C150 302 440 306 610 318V420H-10Z", HIDE) +
+        pelt +
+        patch(
+          "M206 306C216 282 256 266 290 262 330 268 366 284 372 308 330 322 250 322 206 306Z",
+          CREAM,
+          spray(270, 276, 60, 20, CHALK, 1) + spray(330, 312, 60, 16, CLAY, 0.6),
+        ) +
+        man.paint +
+        placed(
+          558,
+          346,
+          0.98,
+          0,
+          patch(
+            "M-14-50C-24-64-30-72-24-78H26C30-72 24-64 14-50 46-40 60-8 54 34H-54C-60-8-46-40-14-50Z",
+            BONE,
+            spray(-18, -20, 40, 36, CHALK, 1) + spray(24, 34, 60, 26, HIDE, 0.8),
+          ) +
+            oval(0, -78, 24, 8, CHALK) +
+            limb(
+              [
+                [-15, -52, 9],
+                [15, -52, 9],
+              ],
+              BLOOD,
+            ),
+        ),
+    ) +
+    fineLines(
+      man.lines +
+        within(pelt, dots(grains, 4.4, CHALK)) +
+        dots(falling, 4.8, CHALK) +
+        dots(
+          [
+            [40, 396],
+            [140, 394],
+            [260, 398],
+            [380, 396],
+            [480, 398],
+          ],
+          5,
+          OCHRE,
+        ),
+    )
+  );
+};
+
+const barrelOfFishAndSalt = () => {
+  const fish = (x, y, look, colour, light) =>
+    placed(
+      x,
+      y,
+      0.88,
+      0,
+      bulk(
+        [
+          [
+            [-52, 0, 9],
+            [-16, 0, 40],
+            [22, 0, 40],
+            [50, 2, 17],
+          ],
+          [
+            [-48, 0, 9],
+            [-68, -18, 10],
+          ],
+          [
+            [-48, 0, 9],
+            [-68, 18, 10],
+          ],
+        ],
+        colour,
+        { light, shade: SOOT },
+      ) +
+        stroke("M24-15Q14 0 24 15M2-10Q-6 0 2 10M-16-9Q-24 0-16 9", 4.4, CREAM) +
+        oval(38, -5, 4.4, 4.4, CHALK),
+      look,
+    );
+  const layer = (y, look, colour, light) =>
+    [118, 214, 310].map((x) => fish(x + (look < 0 ? 12 : -8), y, look, colour, light)).join("");
+  const packer = fist({
+    at: [238, 62],
+    size: 0.9,
+    turn: 24,
+    skin: COAL,
+    light: HIDE,
+    elbow: [-240, -10],
+  });
+  const ham = (x, y, size) =>
+    placed(
+      x,
+      y,
+      size,
+      0,
+      limb(
+        [
+          [0, -112, 7],
+          [0, -66, 8],
+        ],
+        HIDE,
+      ) +
+        limb(
+          [
+            [0, -70, 17],
+            [0, -44, 20],
+          ],
+          CREAM,
+        ) +
+        patch(
+          "M-14-54H14C26-22 52 8 48 48 40 84-40 84-48 48-52 8-26-22-14-54Z",
+          RED_OCHRE,
+          spray(-16, 6, 30, 44, RUST, 1) + spray(26, 60, 44, 30, SOOT, 0.8),
+        ) +
+        limb(
+          [
+            [-38, 48, 13],
+            [0, 58, 13],
+            [38, 48, 13],
+          ],
+          CREAM,
+        ),
+    );
+  return (
+    spray(300, 160, 320, 180, "#f0dcae", 0.5) +
+    hand(566, 34, 0.42, 10, BLOOD) +
+    farHerd([
+      ["stag", 366, 58, 0.24, -1],
+      ["stag", 34, 150, 0.2],
+    ]) +
+    pigment(
+      patch("M-10 374C150 364 440 366 610 376V420H-10Z", BLOOD) +
+        patch(
+          "M62 116H374C396 200 396 300 374 392H62C40 300 40 200 62 116Z",
+          HIDE,
+          spray(90, 220, 50, 140, CLAY, 1) + spray(376, 300, 50, 130, SOOT, 1),
+        ) +
+        patch(
+          "M80 122H356C368 200 368 296 356 380H80C68 296 68 200 80 122Z",
+          CREAM,
+          spray(180, 150, 140, 40, CHALK, 1),
+        ) +
+        layer(168, 1, SOOT, CLAY) +
+        layer(230, -1, RED_OCHRE, STRAW) +
+        layer(292, 1, SOOT, CLAY) +
+        layer(352, -1, RED_OCHRE, STRAW) +
+        limb(
+          [
+            [44, 194, 15],
+            [80, 196, 15],
+          ],
+          BRIGHT,
+        ) +
+        limb(
+          [
+            [356, 196, 15],
+            [392, 194, 15],
+          ],
+          BRIGHT,
+        ) +
+        limb(
+          [
+            [44, 316, 15],
+            [78, 318, 15],
+          ],
+          BRIGHT,
+        ) +
+        limb(
+          [
+            [358, 318, 15],
+            [392, 316, 15],
+          ],
+          BRIGHT,
+        ) +
+        limb(
+          [
+            [410, 74, 15],
+            [510, 64, 15],
+            [610, 70, 15],
+          ],
+          HIDE,
+        ) +
+        ham(464, 186, 1) +
+        ham(556, 214, 1.14) +
+        packer.paint +
+        patch("M196 122C206 96 230 84 256 88 282 92 296 106 300 122Z", CHALK),
+    ) +
+    fineLines(
+      packer.lines +
+        dots(
+          [
+            [210, 86],
+            [222, 76],
+            [290, 84],
+            [300, 100],
+            [196, 104],
+            [312, 112],
+            [276, 74],
+          ],
+          5,
+          CREAM,
+        ) +
+        dots(
+          [
+            [430, 390],
+            [490, 392],
+            [550, 390],
+            [586, 396],
+            [20, 396],
+          ],
+          5,
+          OCHRE,
+        ),
+    )
+  );
+};
+
+const saltChamber = () => {
+  const miner = inPose("standing", {
+    at: [324, 270],
+    size: 0.82,
+    skin: COAL,
+    light: HIDE,
+    pelt: OCHRE,
     hair: "short",
     arms: [
       [
-        [36, -96],
-        [62, -76],
+        [22, -100],
+        [34, -150],
       ],
       [
-        [54, -138],
-        [104, -146],
+        [40, -92],
+        [56, -140],
       ],
     ],
   });
-  const grains = tufts(12, 190, 80, 236, 380, 140, 0, 0).map(([x, y]) => [x, y]);
-  return (
-    spray(260, 280, 320, 170, "#fff0c8", 0.8) +
-    pigment(
-      salter.paint +
-        `<g transform="translate(266 312) scale(2.05 .82) rotate(90)">${hide(0, 0, 1, 0, "#a8481c", `stroke="${COAL}" stroke-width="7"`)}</g>` +
-        spray(250, 312, 190, 54, "#e88a50", 0.8) +
-        spray(300, 300, 110, 34, "#ffffff", 0.9) +
-        sack(556, 350, 0.86, "#f4ecd8", "#ffffff") +
-        oval(556, 304, 24, 9, "#ffffff"),
-    ) +
-    fineLines(
-      salter.lines +
-        dots(grains.slice(0, 95), 4.4, "#ffffff") +
-        dots(grains.slice(95), 3, "#fff4e4") +
-        dots(
-          tufts(8, 60, 300, 172, 66, 120, 0, 0).map(([x, y]) => [x, y]),
-          4.2,
-          "#ffffff",
-        ),
-    )
-  );
-};
-
-const fishBarrel = () => {
-  const body = "M70 120H350C376 200 376 310 350 388H70C44 310 44 200 70 120Z";
-  const layer = (y, turn) =>
-    [104, 212, 318]
-      .map((x, k) =>
-        fish(
-          x + turn * 10,
-          y,
-          1.02,
-          k % 2 ? 4 : -4,
-          turn > 0 ? "#3a6a8a" : "#4a7a78",
-          "#e8f0f0",
-          turn,
-        ),
-      )
-      .join("");
-  const salt = (y) =>
-    fill(`M40 ${y}q20 -9 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V${y + 22}H40Z`, "#ffffff");
-  return (
-    spray(220, 250, 250, 190, "#c8b89a", 0.8) +
-    pigment(
-      inked(body, "#8a4e24", "", 14) +
-        within(
-          fill("M94 136H326C346 206 346 304 326 372H94C74 304 74 206 94 136Z", COAL),
-          fill("M40 120H380V390H40Z", "#c8dce4") +
-            [176, 238, 300, 362].map((y, k) => salt(y - 38) + layer(y, k % 2 ? -1 : 1)).join(""),
-        ) +
-        stroke("M94 136H326C346 206 346 304 326 372H94C74 304 74 206 94 136Z", 8, COAL) +
-        stroke("M58 178H92M58 326H92M328 178H364M328 326H364", 15, "#5a5f68") +
-        placed(
-          240,
-          62,
-          1,
-          0,
-          rimmedLimbs(
-            [
-              [
-                [190, -52, 58],
-                [90, -34, 48],
-                [30, -4, 50],
-              ],
-              ...[-1, 0, 1, 2].map((k) => [
-                [24 + k * 10, 8, 18],
-                [2 + k * 15, 34, 15],
-                [4 + k * 14, 56, 11],
-              ]),
-            ],
-            "#b8683a",
-          ),
-        ) +
-        stroke("M420 20C470 40 540 40 596 14", 11, "#8a5a2c") +
-        [
-          [450, 34, -4, 1],
-          [540, 34, 5, 1.1],
-        ]
-          .map(([x, y, turn, size]) =>
-            placed(
-              x,
-              y,
-              size,
-              turn,
-              bar(0, 0, 0, 70, 7, "#e8d0a0", 6) +
-                bar(0, 60, 0, 92, 15, "#f4ead4") +
-                inked(
-                  "M-12 88H12C22 130 56 170 44 226 30 262-30 262-44 226-56 170-22 130-12 88Z",
-                  "#c84a34",
-                  spray(-14, 180, 24, 50, "#ffb09a", 1) +
-                    stroke("M-48 206Q0 240 48 206", 12, "#f8e8d8"),
-                  11,
-                ),
-            ),
-          )
-          .join(""),
-    ) +
-    fineLines(
-      dots(
-        tufts(5, 60, 250, 92, 56, 50, 0, 0).map(([x, y]) => [x, y]),
-        4,
-        "#ffffff",
-      ) +
-        dots(
-          tufts(9, 60, 250, 96, 56, 40, 0, 0).map(([x, y]) => [x, y]),
-          2.4,
-          "#8a98a0",
-        ),
-    )
-  );
-};
-
-const whiteChamber = () => {
   const pillar = (x, w) =>
-    inked(
-      `M${x - w} 60 ${x - w * 0.55} 104V318L${x - w} 366H${x + w}L${x + w * 0.55} 318V104L${x + w} 60Z`,
-      "#dcecf4",
-      spray(x - w * 0.3, 200, w * 0.5, 150, "#ffffff", 1) +
-        stroke(
-          `M${x - w} 130 ${x + w} 158M${x - w} 190 ${x + w} 218M${x - w} 250 ${x + w} 278`,
-          8,
-          "#8ab0c8",
-        ),
-      10,
+    patch(
+      `M${x - w * 1.5} 84C${x - w * 0.8} 110 ${x - w * 0.7} 130 ${x - w * 0.7} 160V300C${x - w * 0.7} 330 ${x - w} 350 ${x - w * 1.5} 370H${x + w * 1.5}C${x + w} 350 ${x + w * 0.7} 330 ${x + w * 0.7} 300V160C${x + w * 0.7} 130 ${x + w * 0.8} 110 ${x + w * 1.5} 84Z`,
+      CREAM,
+      spray(x - w * 0.4, 220, w * 0.7, 150, CHALK, 1) + spray(x + w, 240, w * 0.8, 170, CLAY, 0.8),
     );
-  const miner = fighter(330, 372, 0.92, -1, {
-    tunic: "#c8541c",
-    skin: "#8a4420",
-    held: placed(
-      66,
-      -176,
-      1,
-      30,
-      bar(0, 54, 0, -30, 9, "#8a5028", 7) + inked("M-40-22Q0-46 40-22L0-28Z", "#5a5f68", "", 7),
-    ),
-    arms: [
-      [
-        [34, -112],
-        [44, -136],
-      ],
-      [
-        [40, -124],
-        [58, -160],
-      ],
-    ],
-  });
-  const glints = tufts(21, 26, 60, 50, 480, 250, 0, 0);
+  const block = (x, y, w) =>
+    patch(
+      `M${x} ${y}H${x + w}V${y + 34}H${x}Z`,
+      CREAM,
+      spray(x + w * 0.3, y + 6, w * 0.6, 20, CHALK, 1) +
+        spray(x + w, y + 34, w * 0.6, 22, CLAY, 0.8),
+    );
   return (
+    spray(300, 200, 320, 200, "#a4683a", 0.5) +
+    hand(38, 40, 0.42, -10, OCHRE) +
+    hand(562, 40, 0.42, 10, OCHRE, -1) +
     pigment(
-      inked(
-        "M30 372C16 230 40 120 130 66 220 20 390 16 470 64 566 120 588 230 570 372Z",
-        "#a8c8d8",
-        spray(300, 160, 230, 140, "#ffffff", 1),
-        16,
+      patch(
+        "M40 384C10 240 90 50 300 40 510 50 590 240 560 384Z",
+        "#a89c8c",
+        spray(300, 200, 170, 150, STRAW, 0.8) + spray(300, 60, 240, 50, "#5c5149", 1),
       ) +
-        [
-          [150, 66],
-          [214, 48],
-          [276, 40],
-          [340, 40],
-          [402, 50],
-          [456, 70],
-        ]
-          .map(([x, y], k) =>
-            inked(
-              `M${x - 17} ${y - 14}H${x + 17}L${x} ${y + 34 + (k % 2) * 18}Z`,
-              "#ffffff",
-              "",
-              6,
-              "#6a90a8",
-            ),
-          )
-          .join("") +
-        fill("M26 362C180 344 420 344 574 362V396H26Z", "#e8f4f8") +
-        pillar(120, 42) +
-        pillar(476, 42) +
-        inked(
-          "M216 366 226 250 262 208 306 236 320 366Z",
-          "#ffffff",
-          fill("M262 208 270 290 320 366 306 236Z", "#9abccc"),
-          9,
+        limbs(
+          [
+            [182, 74, 116],
+            [232, 58, 122],
+            [284, 52, 98],
+            [338, 52, 126],
+            [390, 58, 104],
+            [432, 80, 112],
+          ].map(([x, y, end]) => [
+            [x, y, 28],
+            [x, (y + end) / 2, 16],
+            [x, end, 4],
+          ]),
+          CHALK,
+        ) +
+        pillar(118, 28) +
+        pillar(484, 28) +
+        patch(
+          "M20 366C150 352 450 352 582 368V420H20Z",
+          CREAM,
+          spray(260, 366, 200, 20, CHALK, 1) + spray(300, 414, 300, 30, HIDE, 0.8),
+        ) +
+        patch(
+          "M392 366C384 300 398 240 424 196 440 214 452 180 466 214 462 260 470 320 468 366Z",
+          CHALK,
+          spray(462, 320, 40, 70, CLAY, 0.8),
+        ) +
+        limb(
+          [
+            [348, 212, 10],
+            [392, 126, 10],
+          ],
+          HIDE,
+        ) +
+        limb(
+          [
+            [348, 128, 7],
+            [390, 122, 17],
+            [428, 158, 7],
+          ],
+          SOOT,
         ) +
         miner.paint +
-        bar(372, 384, 548, 384, 11, "#8a5028") +
-        box(396, 326, 52, 48, "#ffffff", spray(430, 360, 24, 24, "#8ab0c8", 0.9), 8) +
-        box(456, 330, 50, 44, "#f0f8fc", spray(490, 360, 24, 24, "#8ab0c8", 0.9), 8) +
-        box(428, 286, 48, 42, "#ffffff", "", 8) +
-        spray(200, 330, 90, 80, "#ffc040", 1) +
-        inked("M172 372H222L212 350H182Z", "#c8641c", "", 7) +
-        blaze(198, 350, 0.38),
+        block(168, 306, 44) +
+        block(154, 338, 50) +
+        block(208, 338, 50) +
+        limb(
+          [
+            [136, 378, 13],
+            [262, 378, 13],
+            [284, 364, 9],
+          ],
+          HIDE,
+        ) +
+        limb(
+          [
+            [214, 40, 5],
+            [214, 150, 5],
+          ],
+          SOOT,
+        ) +
+        patch("M192 156H238C236 176 226 184 215 184S194 176 192 156Z", BLOOD) +
+        blaze(215, 160, 0.36),
     ) +
     fineLines(
       miner.lines +
-        stroke(
-          glints.map(([x, y]) => `M${x - 8} ${y}h16M${x} ${y - 8}v16`).join(""),
-          3.6,
-          "#ffffff",
+        strokes(
+          [
+            [100, 150, 36, 18],
+            [100, 200, 36, 18],
+            [100, 250, 36, 18],
+            [466, 150, 36, 18],
+            [466, 200, 36, 18],
+            [466, 250, 36, 18],
+          ],
+          6,
+          CLAY,
+        ) +
+        dots(
+          [
+            [400, 180],
+            [384, 206],
+            [396, 230],
+            [412, 150],
+            [440, 160],
+            [376, 180],
+            [380, 250],
+          ],
+          5,
+          CHALK,
+        ) +
+        dots(
+          [
+            [300, 398],
+            [360, 392],
+            [420, 398],
+            [100, 398],
+            [500, 396],
+            [200, 400],
+          ],
+          5,
+          HIDE,
+        ) +
+        strokes(
+          [
+            [20, 200, 10, -26],
+            [36, 140, 14, -22],
+            [572, 200, -10, -26],
+            [556, 140, -14, -22],
+          ],
+          6,
+          HIDE,
         ),
     )
   );
 };
 
 export const TECHS = {
-  "Salting Leather": { seed: 441, draw: saltedHide },
-  "Salting Food": { seed: 442, draw: fishBarrel },
-  "Salt Mine": { seed: 443, draw: whiteChamber },
+  "Salting Leather": { seed: 441, draw: saltOnTheHide },
+  "Salting Food": { seed: 442, draw: barrelOfFishAndSalt },
+  "Salt Mine": { seed: 443, draw: saltChamber },
 };
