@@ -518,6 +518,18 @@ Settled while fixing the review's findings (Q174).
 - Q174.3, protected (WF-04), `kit.json`: `tools/tech-pictures/` is protected too, since the picture budgets read a file there. Option: leave it out.
   Shows up nowhere.
 
+Settled while the ground for finding F4 was made (Q175).
+
+- Q175.1: which colours count as cave paint is measured from the first batch: no small picture may have more than 0.1 % of its area in other colours. Option:
+  a list of allowed paints only, which light and glow on top could still break. Shows up in `npm run check`.
+- Q175.2: 329 of the later pictures are to be redrawn, 20 of them only in their colours; 95 stay as they are. Which ones was decided by eye, beside the first
+  batch. Option: redraw only those the colour check finds (257). Shows up in the game.
+- Q175.3: Alphabet has a new scene, a carver cutting rows of marks into a tall white stone, so that it holds no letters. Option: another scene. Shows up on its card.
+- Q175.4: `sharp` 0.35.5, a development tool that reads the pictures for the check. It was already installed as part of the Workers tests and adds nothing to the
+  game's download. Option: a browser that reads them, slower and not on hand in every check. Shows up nowhere.
+- Protected (WF-04), `tools/tech-pictures/` (`isCavePaint.ts`, `otherColoursIn.ts`, `techPictureColours.test.ts`, `pictures-to-repaint.txt`): the colour check of
+  Q175.1, with the names of the 257 pictures that still break it. That list only gets shorter, and goes when F4 is done. Option: none. Shows up nowhere.
+
 ## Waiting for the owner
 
 - [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -1039,6 +1051,63 @@ note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
   of the first 24 is above 0.3%. It starts at card 27 and is densest from card 61. Thick dark outlines from about card 69 (`inked`, `rimmed`, `rimmedLimbs`
   in `small_parts.mjs`, used in 82, 66 and 55 card files). Letters in Alphabet, signs in Writing, Clay Tablet and Symbol System. The owner's "yes good as
   is" was about the first batch only. The coordinator looked at a sheet of 12 and agrees.
+  - Ground and sample done (2026-12-27): Swimming, Irrigation, Local Pastures, Farming, Monarchy, Luxury, Alphabet and Soldiers are redrawn. `techPictureColours.test.ts`
+    measures every small picture (about 1 second in all): a colour stronger than any in the first batch, or any clear green, blue or purple, may cover at most
+    0.1 % (the first batch: at most 0.04 %). `tools/tech-pictures/pictures-to-repaint.txt` names the 257 pictures over it, in the order of `scenes.txt`; the test
+    fails when a picture is over it and not named, and when one is named and no longer over it. The last fixer deletes the list and lets the test want none.
+  - `npm run check` fails at `harness:check` alone, on the 8 new pictures that the published rulebook page does not have yet; the steps after it (tests, sizes) were
+    run by themselves and pass. All steps together take about 4.5 minutes.
+  - The owner has been asked whether to redraw all of the pictures below and has not answered yet: do not start F4.1 before that.
+  - **How to redraw a picture.**
+    1. The check sees colours only. Outlines, writing and a cartoon look are judged by eye, beside the first batch.
+    2. Take the paints from `art/tech-pictures/palette.mjs`; a tint of your own only for light, shade and skin, in the same earth colours. Water is chalk waves on dark
+       red or a pale stream on brown earth, leaves are brown, black or ochre, metal is grey, ochre or chalk.
+    3. Do not use `inked`, `rimmed`, `rimmedLimbs`, `bar`, `box` or the ready parts with a dark edge (`ox`, `goat`, `steed`, `sheep`, `townsman`, `fighter`, `helmet`, `hut`,
+       ...). Use `art/tech-pictures/patches.mjs`: `bulk` (a body from limbs, light above and shaded below), `patch` (a filled shape with light), `softly` (a soft lighter
+       glow behind a figure that stands before its own tone, never a dark one), `hairs`, `bandsOn`, `ripples`, `planted`, `grass`, `farHerd`. `person` and `face`
+       have no outlines.
+    4. One or two big shapes in one strong tone, far limbs in a lighter brown than near ones; then white bands, fur strokes, a handprint, dots and a faint herd.
+    5. `node art/tech-pictures/draw.mjs <cards>` prints each picture's share of other colours. A picture that passes leaves `pictures-to-repaint.txt`. The other techs
+       of the card come out byte for byte as they were.
+    6. The rulebook page shows the small pictures: it is published again once, at the end of F4, and until then `harness:check` says it is out of date.
+  - **To redraw: 329 pictures**, in 9 parts. A `*` marks the 20 whose drawing is good and whose colours alone have to change.
+  - [ ] **F4.1** Cards 15 to 46, 36 pictures: 15 Sharing Food*, Fruit Eating; 21 Spearfishing; 22 Herbal Remedy*, Learning Plants, Mushroom Eating*;
+    23 Poison Tips*; 24 Handaxe; 27 Solar Calendar*, Astrology; 29 Psychedelics; 33 Preservative, Storage Pit*; 34 War Paintings, Cave Paintings,
+    Paint*; 35 Fiber; 36 Honey*, Wound Closure, Insect Eating; 37 Shiny Things, Water Sense; 38 Flute*, Singing; 39 Jewelry*; 40 Bone Clay Cast, Clay;
+    42 Fire Hardening*, Cooking Food; 43 Sewing; 44 Glazing; 45 Fish Settlement, Bait, Fishing Hook; 46 Spearthrower*, Adze.
+  - [ ] **F4.2** Cards 47 to 63, 39 pictures: 47 Tomahawk, Axe, Warclub; 48 Flakes; 49 Clothing, Wearing Furs, Skinning; 50 Sling*, Stone Knife, Stone
+    Blade; 51 Food Chopping, Chopping Tool, Volcanic Rock; 52 Colour in Rites*, Ochre, Hematite Mine; 53 Melee Assault, Ambush; 54 Organizing, Big
+    Game Hunting*; 55 Ivory, Tactics; 56 Shaman Drum, Percussions; 57 Drying Leather; 58 Chiefdom*, Chief; 59 Trance*; 60 Hierarchy*, Tribe*; 61
+    Footwear, Buckskin Clothing, Raw Hide Plaster; 62 Smoking Leather, Greasing Leather, Scraping Skins; 63 Trading, Silent Barter, Value System.
+  - [ ] **F4.3** Cards 64 to 76, 34 pictures: 64 Water Rituals, Oar, Logboat; 65 Fishing Net, Trapping; 66 Hiding Scent, Washing; 67 Portable Water*,
+    Gourd Container, Rain Collecting; 68 Raft, Log Bridge, Water Crossing; 69 Cave Settling, Rock Shelters, Life on Ground; 70 Child Toys, Totem,
+    Statuette; 71 Animism; 72 Scaffolding, Support Column, Copper Mine; 73 Amusement, Sense of Humor, Joy; 74 Fish Trap, Woven Basket, Tree Bark
+    Basket; 75 Animal Sacrifice, Idea of Deity; 76 Stone Pickaxe, Antler Pickaxe, Crushing Tool.
+  - [ ] **F4.4** Cards 77 to 89, 38 pictures: 77 Dog, Taming; 78 Silver Mine, Gold Mine, Luxury Resources; 79 Gold Ornaments, Metal Working, Gold
+    Nuggets; 80 Copper Jewelry, Copper Weapons, Copper Tools; 81 Domestic Grain, Planting, Forest Gardening; 82 Mobile Home, Hide Tent, Hide Boat; 83
+    Home Decoration, Hearth, Water Carrying; 84 Home Culture, Straw Material, Mud Hut; 85 Shield, Mask, War Chanting; 86 Shared Ceremony, Diplomacy,
+    Territory Claim; 87 Masonry, Mortar, Bricks; 88 Collective Raising, Different Skills, Gender Division; 89 Sulfur Pesticide, Cat, Pest Control.
+  - [ ] **F4.5** Cards 90 to 101, 35 pictures: 90 Domestic Wheat, Plant Breeding; 91 Linen Cloth, Linen Making, Domestic Flax; 92 Woolen Clothing,
+    Wool, Sheep; 93 Poultry, Pig, Animal Breeding; 94 Horse, Pastoralism, Animal Husbandry; 95 Animal Milk, Cattle, Goat; 96 Beer, Malting Grain,
+    Domestic Barley; 97 Animal Skins, Cannibalism, Warrior Culture; 98 Leather Armor, Leather Clothes, Skin Bag; 99 Hoe, Sickle, Digging Stick; 100
+    Fertility Rites, Animal Labor, Plough; 101 Archery, Feather Ends, Bow and Arrow.
+  - [ ] **F4.6** Cards 102 to 114, 39 pictures: 102 Dry Walling, Quarry, Carving Tool; 103 Cart, Sled, Roller Logs; 104 Band, Language, Words; 105
+    Chariot, Spoke, Potters Wheel; 106 Street Paving, Shovel, Roads; 107 Smoke Signals, Pipe, Smoking Food; 108 Pastry, Bread, Flour; 109 Monuments,
+    Altar, Sacred Place; 110 Property, Caste System, Labor Division; 111 Cotton Cloth, Blanket, Seasonal Life; 112 Arsenic Bronze, Metal Fusion,
+    Smelting; 113 Heavy Shield, Iron Weapons, Sword; 114 Meteoric Iron, Smithy, Forge.
+  - [ ] **F4.7** Cards 115 to 126, 34 pictures: 115 Bronze Armor, Bronze Weapons, Bronze Jewelry; 116 Bronze Tools, Bronze, Tin; 117 Iron Tools, Iron,
+    Iron Ore Mine; 118 Sailboat, Shipyard, Sail; 119 Dog Herding, Herding; 120 Watering, Water Well; 121 Writing, Symbol System, Administration; 122
+    Market, Grain Receipt, Granary; 123 Metal Money, Obsidian Money, Currency; 124 Water System, Cellars, Wine; 125 Palisade, Village, Hunting Camp;
+    126 Stretcher, Household, Cooking Items.
+  - [ ] **F4.8** Cards 127 to 140, 39 pictures: 127 Treasury, Economic Power, Metal Coins; 128 Trade Routes, Merchant Bank, Merchant; 129 City State,
+    Palace; 130 Terror Power, Warfare; 131 Mathematics, Library; 132 Strategic Point, Stone Wall, Watch Tower; 133 Dentistry, Trauma Healing,
+    Trepanning; 134 Priesthood, Incense, Cleansing Space; 135 Horse Messenger, Cavalry, Horseback Riding; 136 Craftsmanship, Material Gather, Food
+    Producing; 137 Bronze Sculpture, Metal Casting, Hammer; 138 Fertilizer, Altering Land, Slash-and-Burn; 139 Court, Clay Tablet, Code of Laws; 140
+    Strategies, Mapping, Parchment.
+  - [ ] **F4.9** Cards 141 to 152, 35 pictures: 141 Entertainment, Festivals, Polytheism; 142 Stoneware, Kiln, Pit-Kiln; 143 Slave Market, Slavery,
+    War Capture; 144 Culinary Art, Aristocracy; 145 Heroism, Literature, Philosophy; 146 Cheese, Yogurt, Dairy Products; 147 Religious Leader,
+    Religious Power, Human Sacrifice; 148 Salting Leather, Salting Food, Salt Mine; 149 Torch, Bow Drill, Bonfire; 150 Lighthouse, Sea Trade, River
+    Routes; 151 Temple, Engineering, Architecture; 152 Water Birth, Infection Remedy, Cleaning Wounds.
 - [x] **F5** "Scout" and its gold tiles show when the game will refuse a scouting (FE-02, UI2.2, Q154.1): `canScout` in `UnitControls.tsx`, `scoutingChoiceOf.ts`
   (line 53) and `faceDownNeighbours.ts` ignore `unit_tapped`, `no_move_left` and `cannot_pay` of `startScouting.ts`. Seen with a tapped Warrior. Add a `scout`
   list per unit to `tileChoices` (`UnitTileChoices.ts`) from the engine's own rejections, use it in the client, test the three cases. Protocol 15 stays, as it is

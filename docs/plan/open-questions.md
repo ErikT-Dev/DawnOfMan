@@ -6376,3 +6376,18 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   3. **`tools/tech-pictures/` in `protectedPaths`** (WF-20): the budget check reads `TECH_PICTURES_FOLDER.ts` there. Easy to undo.
 - **Where:** `src/shared/UnitTileChoices.ts`, `src/rules/unitTileChoicesOf.ts`, `src/client/UnitControls.tsx`, `src/client/scoutingChoiceOf.ts`,
   `src/client/useScouting.ts`, `.github/workflows/check.yml`, `kit.json`.
+
+## Q175. Settled while the ground for redrawing the tech pictures was made (phase 16, finding F4)
+
+- **From:** the fixer of finding F4, its first step (2026-12-27).
+- **Questions and solutions:**
+  1. **What counts as cave paint.** The colours of the 24 pictures of the first batch were measured by hue and strength. Reds and yellows may be as strong as
+     the strongest there; green, blue and purple only as weak as the greys there. At most 0.1 % of a small picture may lie outside; the first batch has at most
+     0.04 %. Option: a list of allowed paints in the drawings, which misses what light and glow make of them. Easy to undo.
+  2. **Which pictures are redrawn.** 329: all that fail the colour check, and by eye those with dark outlines, writing or a cartoon look, among them all from card
+     81 on. For 20 only the colours change. 95 later pictures stay. Option: only the 257 that fail the check. Easy to undo.
+  3. **Alphabet without letters.** A kneeling carver cuts rows of strokes, dots and bows into a tall white stone. Option: marks pressed in clay, which Writing and
+     Clay Tablet already have. Easy to undo.
+  4. **`sharp` 0.35.5** (development only, released 2026-09-27) reads the WebP files for the check. Miniflare already installs this version, so nothing new is
+     downloaded; 0 KB in the client bundle. Without it a browser would have to read them, as the drawing tool does. Easy to undo.
+- **Where:** `tools/tech-pictures/`, `art/tech-pictures/palette.mjs`, `art/tech-pictures/patches.mjs`, `art/tech-pictures/scenes.txt`, `package.json`.
