@@ -1002,6 +1002,7 @@ Weekly usage at the start: 24 %.
 | Builder 18 | 19 | 257,394 | 35 | done; rulebook page published |
 | Finisher | 38 | 135,375 | 45 | done; F1 and F2 found |
 | Phase reviewer | 15 | 147,407 | 87 | F4 to F8 |
+| Fixer F1, F2, F5 to F8 | 15 | 220,169 | 25 | done |
 
 #### Finisher (2026-12-27)
 
