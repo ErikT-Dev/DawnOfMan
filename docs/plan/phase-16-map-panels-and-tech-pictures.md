@@ -1114,10 +1114,14 @@ note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
       ribs: make the arm wide. Black open mouths look like snouts: paint them red with one chalk line of teeth. Copper is `RUST` with `STRAW` light and `BLOOD` shade,
       gold is `BRIGHT` with `CHALK` or `STRAW` light, stone and iron are grey (`#8d8073`).
     - `C:/Temp/claude/s/512382133815/scratchpad/f44/` has the helper scripts too; its `put.py` also replaces drawings written without braces.
-  - [ ] **F4.5** Cards 90 to 101, 35 pictures: 90 Domestic Wheat, Plant Breeding; 91 Linen Cloth, Linen Making, Domestic Flax; 92 Woolen Clothing,
+  - [x] **F4.5** Cards 90 to 101, 35 pictures: 90 Domestic Wheat, Plant Breeding; 91 Linen Cloth, Linen Making, Domestic Flax; 92 Woolen Clothing,
     Wool, Sheep; 93 Poultry, Pig, Animal Breeding; 94 Horse, Pastoralism, Animal Husbandry; 95 Animal Milk, Cattle, Goat; 96 Beer, Malting Grain,
     Domestic Barley; 97 Animal Skins, Cannibalism, Warrior Culture; 98 Leather Armor, Leather Clothes, Skin Bag; 99 Hoe, Sickle, Digging Stick; 100
     Fertility Rites, Animal Labor, Plough; 101 Archery, Feather Ends, Bow and Arrow.
+    - Done (2026-12-27), with the hare of Hunting Dog (77). For the next parts: `art/tech-pictures/flock.mjs` has `woolly` (a small sheep) and `grazer` (a small ox or
+      goat), both without outlines, for herds and backgrounds. An even dark patch round a pale thing looks like an outline: let the dark cloth run out of the picture or
+      give it another shape. Steam is `softly` outside `pigment`. Rows of small ears are too faint at 60 pixels: draw a few large ones.
+    - `C:/Temp/claude/s/512382133815/scratchpad/f45/` has the helper scripts too; `sub` in `s.py` replaces code anywhere in a card file and says when it did not find it.
   - [ ] **F4.6** Cards 102 to 114, 39 pictures: 102 Dry Walling, Quarry, Carving Tool; 103 Cart, Sled, Roller Logs; 104 Band, Language, Words; 105
     Chariot, Spoke, Potters Wheel; 106 Street Paving, Shovel, Roads; 107 Smoke Signals, Pipe, Smoking Food; 108 Pastry, Bread, Flour; 109 Monuments,
     Altar, Sacred Place; 110 Property, Caste System, Labor Division; 111 Cotton Cloth, Blanket, Seasonal Life; 112 Arsenic Bronze, Metal Fusion,
