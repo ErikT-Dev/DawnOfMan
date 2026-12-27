@@ -1073,10 +1073,15 @@ note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
        of the card come out byte for byte as they were.
     6. The rulebook page shows the small pictures: it is published again once, at the end of F4, and until then `harness:check` says it is out of date.
   - **To redraw: 329 pictures**, in 9 parts. A `*` marks the 20 whose drawing is good and whose colours alone have to change.
-  - [ ] **F4.1** Cards 15 to 46, 36 pictures: 15 Sharing Food*, Fruit Eating; 21 Spearfishing; 22 Herbal Remedy*, Learning Plants, Mushroom Eating*;
+  - [x] **F4.1** Cards 15 to 46, 36 pictures: 15 Sharing Food*, Fruit Eating; 21 Spearfishing; 22 Herbal Remedy*, Learning Plants, Mushroom Eating*;
     23 Poison Tips*; 24 Handaxe; 27 Solar Calendar*, Astrology; 29 Psychedelics; 33 Preservative, Storage Pit*; 34 War Paintings, Cave Paintings,
     Paint*; 35 Fiber; 36 Honey*, Wound Closure, Insect Eating; 37 Shiny Things, Water Sense; 38 Flute*, Singing; 39 Jewelry*; 40 Bone Clay Cast, Clay;
     42 Fire Hardening*, Cooking Food; 43 Sewing; 44 Glazing; 45 Fish Settlement, Bait, Fishing Hook; 46 Spearthrower*, Adze.
+    - Done (2026-12-27). For the next parts: many `*` pictures also have a dark edge (a wider dark `limb` under a lighter one, a `stroke=` on a `fill`, a rim
+      colour): take it away too. A pale thing on pale rock needs a dark patch under it (Jewelry lies on a hide), and a dark figure on dark rock a lighter skin, never
+      a glow all round, which looks like an outline. Black arms with chalk bands and pale handles show best on red clay.
+    - `C:/Temp/claude/s/512382133815/scratchpad/f41/go.sh <new functions file or -> <sheet.png> <cards> -- <techs>` puts new drawing functions into the card files,
+      sets their imports, draws the cards and makes a sheet with each picture large and at 60 pixels.
   - [ ] **F4.2** Cards 47 to 63, 39 pictures: 47 Tomahawk, Axe, Warclub; 48 Flakes; 49 Clothing, Wearing Furs, Skinning; 50 Sling*, Stone Knife, Stone
     Blade; 51 Food Chopping, Chopping Tool, Volcanic Rock; 52 Colour in Rites*, Ochre, Hematite Mine; 53 Melee Assault, Ambush; 54 Organizing, Big
     Game Hunting*; 55 Ivory, Tactics; 56 Shaman Drum, Percussions; 57 Drying Leather; 58 Chiefdom*, Chief; 59 Trance*; 60 Hierarchy*, Tribe*; 61
