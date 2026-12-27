@@ -887,7 +887,12 @@ After the game changes (point 18). None of them needs 1 or 2.
     - `art/tech-pictures/workshop_parts.mjs` is new: `bar(x, y, toX, toY, width, colour)` a straight rod with a dark edge and `box(x, y, w, h, colour, light)` a block, the two quickest parts for tools and buildings;
       `puffs(circles, colour)` a cloud, tree crown or cotton boll; `wheel(x, y, r, spokes, { wood, light })`, `molten(points)` glowing metal, `sparks`, `coals`, `bellows`. `steed` takes `near` and `far` legs (`Chariot` gallops).
     - A fish hung up needs a head with an eye and a clear tail, or it is a leaf (`Smoking Food`). Yellow `spray` over black coal turns green: use orange (`Forge`).
-  - [ ] 17.10: 117 to 128
+  - [x] 17.10: 117 to 128
+    - Done (2026-12-27): 36 new pictures, each looked at large and all 384 side by side; the most alike new pair (Comb and Symbol System, 0.84) is told apart by eye. `npm run check`: 4.53 minutes.
+    - `art/tech-pictures/trade_parts.mjs` is new: `townsman(x, y, size, look, { robe, trim, cap, arms, ... })` a robed person standing on `x, y`, about 230 high at size 1, for crowds, guards, priests and traders;
+      `camel` (like `ox`), both `{ paint, lines }`; `sea(y, water, crest)` waves down to the lower edge, also `{ paint, lines }`; `jar` a two-handled jar, `coin`, `scales` and `sack`.
+    - A figure behind a table or gate: its `lines` go in a `fineLines` of their own before the `pigment` of the table, or its belt is painted over the wood (`Administration`, `Merchant Bank`).
+    - `camel` and `scales` lose their thin lines below about size 0.55. A yellow running dog is a fox: a dog is black and white with a light edge (`Dog Herding`).
   - [ ] 17.11: 129 to 140
   - [ ] 17.12: 141 to 152
 - [ ] **18 The end of the placeholders** [after] (small). Publishes the page. `RULEBOOK_PATHS.ts`, `expectedRulebookFiles.ts` (reads `.jpg` only) and
