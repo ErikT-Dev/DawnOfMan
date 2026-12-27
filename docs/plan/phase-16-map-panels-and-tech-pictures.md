@@ -527,8 +527,8 @@ Settled while the ground for finding F4 was made (Q175).
 - Q175.3: Alphabet has a new scene, a carver cutting rows of marks into a tall white stone, so that it holds no letters. Option: another scene. Shows up on its card.
 - Q175.4: `sharp` 0.35.5, a development tool that reads the pictures for the check. It was already installed as part of the Workers tests and adds nothing to the
   game's download. Option: a browser that reads them, slower and not on hand in every check. Shows up nowhere.
-- Protected (WF-04), `tools/tech-pictures/` (`isCavePaint.ts`, `otherColoursIn.ts`, `techPictureColours.test.ts`, `pictures-to-repaint.txt`): the colour check of
-  Q175.1, with the names of the 257 pictures that still break it. That list only gets shorter, and goes when F4 is done. Option: none. Shows up nowhere.
+- Protected (WF-04), `tools/tech-pictures/` (`isCavePaint.ts`, `otherColoursIn.ts`, `techPictureColours.test.ts`): the colour check of Q175.1. It allows no exception
+  for any of the 456 pictures; the list of pictures still to repaint, which it had while F4 was built, is gone. Option: none. Shows up in `npm run check`.
 
 ## Waiting for the owner
 
@@ -1154,10 +1154,19 @@ note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
       an outline: let the gate fill the opening. Dark blobs with two points on top look like cats. `lines` of a figure behind a table show through it: clip them with
       `within`, as in Merchant Bank. `flock.mjs` now has `camel`; `gallopingHorse` is in card 135.
     - `C:/Temp/claude/s/512382133815/scratchpad/f48/` has the helper scripts too; its `put.py` also finds the drawings of `flock.mjs`.
-  - [ ] **F4.9** Cards 141 to 152, 35 pictures: 141 Entertainment, Festivals, Polytheism; 142 Stoneware, Kiln, Pit-Kiln; 143 Slave Market, Slavery,
+  - [x] **F4.9** Cards 141 to 152, 35 pictures: 141 Entertainment, Festivals, Polytheism; 142 Stoneware, Kiln, Pit-Kiln; 143 Slave Market, Slavery,
     War Capture; 144 Culinary Art, Aristocracy; 145 Heroism, Literature, Philosophy; 146 Cheese, Yogurt, Dairy Products; 147 Religious Leader,
     Religious Power, Human Sacrifice; 148 Salting Leather, Salting Food, Salt Mine; 149 Torch, Bow Drill, Bonfire; 150 Lighthouse, Sea Trade, River
     Routes; 151 Temple, Engineering, Architecture; 152 Water Birth, Infection Remedy, Cleaning Wounds.
+    - Done (2026-12-27). Lighthouse is a pale tower whose beam is bare rock between two patches of night, Temple has a high red gable and a golden god, Kiln is cut
+      open, Bonfire is a square stack of logs. The colour check allows no exception any more, and `pictures-to-repaint.txt` is gone.
+    - The old parts with outlines that no card used are gone: `beasts.mjs`, `field_parts.mjs`, `realm_parts.mjs`, `trade_parts.mjs` and `workshop_parts.mjs`, `rimmed` and
+      `rimmedLimbs` in `small_parts.mjs`, and imports that no drawing used. All 456 pictures were drawn again afterwards: 455 came out byte for
+      byte the same. Using Tools (10) misses one small dark stroke when it is drawn again, also with the code from before this part; its approved file is kept.
+    - Pictures outside the 329 that still have a part with a dark edge, left as they are: `grip` (dark lines between the fingers) in Sharpening (20), Blowpipe and Herbal
+      Mixture (23), Symbols (28), Club (32), Hafting (35) and Awl (43); `inked` (the cloaks) in Blessing Rituals (75). By eye also a dark edge of their own in Tribal
+      Identity (60, the banner), Woodworking (46, the chisel), Catching Animals (53, the noose) and Pot Decorations (44, the pot).
+    - `C:/Temp/claude/s/512382133815/scratchpad/f4-9.png` is the sheet. The rulebook page is still to be published.
 - [x] **F5** "Scout" and its gold tiles show when the game will refuse a scouting (FE-02, UI2.2, Q154.1): `canScout` in `UnitControls.tsx`, `scoutingChoiceOf.ts`
   (line 53) and `faceDownNeighbours.ts` ignore `unit_tapped`, `no_move_left` and `cannot_pay` of `startScouting.ts`. Seen with a tapped Warrior. Add a `scout`
   list per unit to `tileChoices` (`UnitTileChoices.ts`) from the engine's own rejections, use it in the client, test the three cases. Protocol 15 stays, as it is
