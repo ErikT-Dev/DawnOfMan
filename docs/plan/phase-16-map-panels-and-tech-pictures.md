@@ -1024,6 +1024,7 @@ Weekly usage at the start: 24 %.
 | Fixer F4.6 | 22 | 270,525 | 43 | done; the coordinator looked at the sheet |
 | Fixer F4.7 | 17 | 277,288 | 41 | done; the coordinator looked at the sheet |
 | Fixer F4.8 | 18 | 245,193 | 34 | done; the coordinator looked at the sheet |
+| Fixer F4.9 | 31 | 309,349 | 57 | done; the coordinator looked at the sheet and at the 95 kept pictures again |
 
 #### Finisher (2026-12-27)
 
@@ -1167,6 +1168,8 @@ note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
       Mixture (23), Symbols (28), Club (32), Hafting (35) and Awl (43); `inked` (the cloaks) in Blessing Rituals (75). By eye also a dark edge of their own in Tribal
       Identity (60, the banner), Woodworking (46, the chisel), Catching Animals (53, the noose) and Pot Decorations (44, the pot).
     - `C:/Temp/claude/s/512382133815/scratchpad/f4-9.png` is the sheet. The rulebook page is still to be published.
+  - [ ] **F4.10** Thin dark edges in pictures that otherwise stay; the scenes do not change: Sharpening, Blowpipe, Herbal Mixture, Symbols, Club, Hafting, Awl,
+    Blessing Rituals, Woodworking, Pot Decorations, Catching Animals, Tribal Identity, Dance Rituals (masks), Digging and Weaving (hands).
 - [x] **F5** "Scout" and its gold tiles show when the game will refuse a scouting (FE-02, UI2.2, Q154.1): `canScout` in `UnitControls.tsx`, `scoutingChoiceOf.ts`
   (line 53) and `faceDownNeighbours.ts` ignore `unit_tapped`, `no_move_left` and `cannot_pay` of `startScouting.ts`. Seen with a tapped Warrior. Add a `scout`
   list per unit to `tileChoices` (`UnitTileChoices.ts`) from the engine's own rejections, use it in the client, test the three cases. Protocol 15 stays, as it is
