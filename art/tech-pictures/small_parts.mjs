@@ -1,4 +1,4 @@
-import { COAL, CREAM, dots, fill, stroke } from "./paint.mjs";
+import { COAL, CREAM, dots, fill, shaded, stroke } from "./paint.mjs";
 import { limb, limbs, placed } from "./shapes.mjs";
 
 export const rimmed = (points, colour, rim = "#1c0a06", extra = 8) =>
@@ -6,6 +6,15 @@ export const rimmed = (points, colour, rim = "#1c0a06", extra = 8) =>
     points.map(([x, y, width]) => [x, y, width + extra]),
     rim,
   ) + limb(points, colour);
+
+export const rimmedLimbs = (list, colour, rim = "#1c0a06", extra = 8) =>
+  limbs(
+    list.map((points) => points.map(([x, y, width]) => [x, y, width + extra])),
+    rim,
+  ) + limbs(list, colour);
+
+export const inked = (outline, colour, light = "", width = 7, rim = COAL) =>
+  shaded(fill(outline, colour, `stroke="${rim}" stroke-width="${width}"`), light);
 
 export const fish = (x, y, size, turn, colour, marks = CREAM, flip = 1) =>
   placed(

@@ -203,41 +203,41 @@ card | tech | rock | layout | main shape | around it
 68 | Raft | yellow sandstone | wide | a raft of tied trunks with a poling man | goats aboard, wavelets
 68 | Log Bridge | warm sandstone | high | a fallen trunk over a gorge with a crossing figure | white water, vines
 68 | Water Crossing | red clay | diagonal | a chain of people wading with loads on their heads | a crocodile's eyes
-69 | Cave Settling | dark rock | wide | a family round a hearth inside a cave seen in section | stalactites, beds, a bear leaving
-69 | Rock Shelters | pale limestone | high | an overhanging cliff with lean-to screens beneath | ladders, smoke stains
+69 | Cave Settling | dark rock | wide | a family round a hearth inside a cave seen in section | stalactites, a bear leaving
+69 | Rock Shelters | pale limestone | high | an overhanging cliff with lean-to screens beneath | a dark doorway, two people
 69 | Life on Ground | yellow sandstone | low | people sleeping in a row under the open sky | an empty tree, stars, a guard
-70 | Child Toys | red clay | scatter | a small wheeled bear, a spinning disc and a doll | a crawling child
+70 | Child Toys | red clay | scatter | a small wheeled bear, a spinning disc and a doll | a pull string, stripes
 70 | Totem | warm sandstone | tall | a carved pole of raven, bear and fish | people looking up, ropes
 70 | Statuette | pale limestone | centre | a round-bodied stone woman without a face | grooves, a carver's hand
-71 | Hunting Rituals | dark rock | left | hunters dancing before a painted bison pierced with darts | a bear skull, torches
-71 | Animism | yellow sandstone | scatter | a rock, a tree and a river each with a face | small offerings
+71 | Hunting Rituals | dark rock | left | hunters dancing before a painted bison pierced with darts | torches, blood marks
+71 | Animism | yellow sandstone | scatter | a rock, a tree and a river each with a face | small offerings, waves
 71 | Spirit Guide | red clay | right | a ghostly wolf walking ahead of a wanderer | paw prints of light, mist
 72 | Scaffolding | yellow sandstone | tall | a lattice of poles against a high wall with climbers | buckets, knots
-72 | Support Column | pale limestone | centre | a thick pillar bearing a stone roof on its head | a leaning child, cracks
-72 | Copper Mine | warm sandstone | low | a sloping tunnel with veined walls and basket carriers | fire against the rock, picks
+72 | Support Column | pale limestone | centre | a thick pillar bearing a stone roof on its head | a child looking up, a carved fox, cracks
+72 | Copper Mine | warm sandstone | low | a sloping tunnel with veined walls and basket carriers | fire against the rock, a pick
 73 | Amusement | yellow sandstone | left | a man balancing a pot on his nose | laughing children, a tumbling dog
-73 | Sense of Humor | red clay | pair | a hunter fleeing from a tiny bird | people doubled up with laughter
-73 | Joy | dark rock | high | a child tossed up in the air by two arms | stars, spread fingers
+73 | Sense of Humor | red clay | pair | a hunter fleeing from a tiny bird | two laughing people, a dropped spear
+73 | Joy | dark rock | high | a child tossed up in the air by two arms | a yellow disc, stars, spread fingers
 74 | Fish Trap | pale limestone | diagonal | a long funnel of woven sticks with fish swimming in | a weir, reeds
-74 | Woven Basket | yellow sandstone | centre | a wide basket with a zigzag weave and two handles | loose reeds, weaving fingers
+74 | Woven Basket | yellow sandstone | centre | a wide basket with a zigzag weave and two handles | loose reeds, a hand
 74 | Tree Bark Basket | dark rock | right | a folded bark pail stitched at the corner | a birch trunk, berries, cord
-75 | Blessing Rituals | warm sandstone | high | two open hands raining dots on bowed heads | grain, a baby, branches
-75 | Animal Sacrifice | dark rock | centre | a garlanded ram on a stone slab | a knife, bowls, a hooded priest
+75 | Blessing Rituals | warm sandstone | high | two open hands raining dots on bowed heads | yellow and white grain
+75 | Animal Sacrifice | dark rock | centre | a garlanded ram on a stone slab | a raised knife, a bowl, a hooded priest
 75 | Idea of Deity | pale limestone | tall | a vast shining figure rising above clouds | tiny kneeling people, rays
 76 | Stone Pickaxe | red clay | diagonal | a heavy stone pick stuck in a cliff | cracks, falling blocks
 76 | Antler Pickaxe | pale limestone | centre | a single antler with one long worn tine | chalk rubble, a shed-antler deer
-76 | Crushing Tool | warm sandstone | low | a rounded rock rolling over ore in a trough | dust, sweating arms
+76 | Crushing Tool | warm sandstone | low | a rounded rock rolling over ore in a trough | dust, two strong arms
 77 | Hunting Dog | yellow sandstone | wide | a hound in full stretch at the heels of a hare | a whistling hunter
 77 | Dog | warm sandstone | centre | a sitting dog with pricked ears and curled tail | a bone, a resting hand
 77 | Taming | dark rock | pair | a hand offering meat to a crouching wolf | eyes in the dark, a fire
 78 | Silver Mine | dark rock | high | white veins branching through a black vault | a hammering miner, buckets
-78 | Gold Mine | red clay | low | a man panning in a stream beneath a yellow seam | grains in the pan, sluice
-78 | Luxury Resources | yellow sandstone | scatter | a leopard skin, an ostrich plume and amber lumps | a guarded chest, shells
-79 | Gold Ornaments | pale limestone | centre | a broad yellow collar with sun discs | earrings, a bowed neck
+78 | Gold Mine | red clay | low | a man panning in a stream beneath a yellow seam | grains in the pan, a full bucket
+78 | Luxury Resources | yellow sandstone | scatter | a leopard skin, an ostrich plume and amber lumps | shells, an insect in the amber
+79 | Gold Ornaments | pale limestone | centre | a broad yellow collar with sun discs | disc earrings
 79 | Metal Working | dark rock | right | a smith beating a glowing sheet on a stone | tongs, sparks, a bellows boy
 79 | Gold Nuggets | warm sandstone | scatter | three knobbly nuggets in an open palm | river pebbles, glints
-80 | Copper Jewelry | red clay | ring | a spiral arm ring wound seven times | pins, a slim wrist
-80 | Copper Weapons | yellow sandstone | pair | a flat dagger and a broad spearhead side by side | a mould, a helmet's shadow
+80 | Copper Jewelry | red clay | ring | a spiral arm ring wound seven times | two long pins, a slim wrist
+80 | Copper Weapons | yellow sandstone | pair | a flat dagger and a broad spearhead side by side | a stone mould
 80 | Copper Tools | dark rock | row | a chisel, a saw and a flat axe standing upright | wood dust, a workbench
 81 | Domestic Grain | warm sandstone | tall | one tall ear of grain with long bristles | a field in rows, sparrows
 81 | Planting | pale limestone | low | a hand dropping seeds into a furrow | sprouts, a bird scarer
