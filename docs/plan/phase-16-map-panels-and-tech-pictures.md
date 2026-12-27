@@ -1019,6 +1019,7 @@ Weekly usage at the start: 24 %.
 | Fixer F4.1 | 18 | 282,269 | 38 | done; the coordinator looked at the sheet |
 | Fixer F4.2 | 16 | 244,876 | 38 | done; the coordinator looked at the sheet |
 | Fixer F4.3 | 15 | 249,665 | 33 | done; the coordinator looked at the sheet |
+| Fixer F4.4 | 17 | 267,252 | 38 | done; the coordinator looked at the sheet |
 
 #### Finisher (2026-12-27)
 
