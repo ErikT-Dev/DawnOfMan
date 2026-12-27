@@ -1,249 +1,406 @@
-import { hide } from "../camp_parts.mjs";
-import { grip } from "../figures.mjs";
-import { stone } from "../fire_and_stones.mjs";
-import { tufts } from "../fur.mjs";
-import { H, stroke, fill, spray, oval, pigment, COAL, strokes, fineLines } from "../paint.mjs";
-import { shape, limb, placed, around } from "../shapes.mjs";
-import { inked } from "../small_parts.mjs";
-import { bar, box } from "../workshop_parts.mjs";
-import { townsman } from "../trade_parts.mjs";
+import { aurochs } from "../background.mjs";
+import {
+  H,
+  dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
+  pigment,
+  shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BLOOD,
+  BONE,
+  BRIGHT,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bulk, farHerd, fist, patch, ripples } from "../patches.mjs";
+import { inPose } from "../poses.mjs";
+import { around, limb, limbs, line, placed, shape } from "../shapes.mjs";
 
-const warGame = () => {
+const armiesOnTheBoard = () => {
+  const rows = 5;
+  const columns = 7;
   const corner = (column, row) => {
-    const part = row / 6;
-    const half = 178 + part * 112;
-    return [300 - half + (column / 8) * half * 2, 150 + part * part * 60 + part * 170];
+    const y = 128 + row * 36 + row * row * 3.4;
+    const half = 178 + (y - 128) * 0.44;
+    return [300 - half + (column / columns) * half * 2, y];
   };
-  const squares = Array.from({ length: 48 }, (unused, k) => [k % 8, Math.floor(k / 8)])
-    .filter(([column, row]) => (column + row) % 2 === 0)
-    .map(([column, row]) => [
+  const squares = Array.from({ length: rows * columns }, (unused, k) => {
+    const [column, row] = [k % columns, Math.floor(k / columns)];
+    const [a, b, c, d] = [
       corner(column, row),
       corner(column + 1, row),
       corner(column + 1, row + 1),
       corner(column, row + 1),
-    ])
-    .map((corners) => fill(`M${corners.map((spot) => spot.join(" ")).join("L")}Z`, "#8a3c1c"))
-    .join("");
-  const edge = [corner(0, 0), corner(8, 0), corner(8, 6), corner(0, 6)]
-    .map((spot) => spot.join(" "))
-    .join("L");
-  const piece = (x, y, size, colour, light) =>
-    placed(
+    ];
+    return fill(
+      `M${a.join(" ")}L${b.join(" ")}L${c.join(" ")}L${d.join(" ")}Z`,
+      k % 2 === 0 ? BLOOD : OCHRE,
+    );
+  }).join("");
+  const piece = (column, row, colour, light, trim) => {
+    const [x, y] = corner(column + 0.5, row + 0.72);
+    const size = 0.62 + row * 0.1;
+    return placed(
       x,
       y,
       size,
       0,
-      inked(
-        "M-24 4C-24-8-14-12-12-26L-9-50H9L12-26C14-12 24-8 24 4 10 12-10 12-24 4Z",
+      bulk(
+        [
+          [
+            [0, 0, 44],
+            [0, -26, 30],
+            [0, -52, 25],
+          ],
+          [
+            [0, -68, 33],
+            [0, -72, 32],
+          ],
+        ],
         colour,
-        spray(-5, -30, 8, 24, light, 0.9),
-        8,
+        { light, shade: SOOT },
       ) +
-        oval(0, -60, 19, 19, COAL) +
-        oval(0, -60, 14, 14, colour) +
-        inked("M-16-66C-14-88 14-88 16-66Z", light, "", 6),
+        limb(
+          [
+            [-12, -48, 7],
+            [12, -48, 7],
+          ],
+          trim,
+        ) +
+        shaded(oval(0, -20, 11, 12, trim)),
     );
-  const front = (row, offset) =>
-    [0, 1, 2, 3, 4, 5, 6, 7].map((column) => {
-      const [x, y] = corner(column + 0.5, row + 0.6);
-      return [x + offset, y];
-    });
-  const mover = grip({
-    at: [330, 92],
-    size: 0.8,
-    turn: -18,
+  };
+  const player = fist({
+    at: [330, 84],
+    size: 0.84,
     flip: -1,
-    skin: "#7a3a20",
-    elbow: [-260, 30],
+    turn: -26,
+    skin: COAL,
+    light: HIDE,
+    shade: COAL,
+    elbow: [-240, 0],
   });
+  const board = `M${corner(0, 0).join(" ")}L${corner(columns, 0).join(" ")}L${corner(columns, rows).join(" ")}L${corner(0, rows).join(" ")}Z`;
   return (
-    spray(300, 220, 310, 200, "#ffe0a8", 0.7) +
+    spray(300, 90, 300, 110, "#f0c080", 0.7) +
+    hand(48, 48, 0.5, -10, BLOOD) +
+    farHerd([
+      ["stag", 130, 70, 0.26],
+      ["stag", 188, 60, 0.2],
+    ]) +
     pigment(
-      fill(`M${edge}Z`, COAL, `stroke="${COAL}" stroke-width="34" stroke-linejoin="round"`) +
-        fill(`M${edge}Z`, "#f0c880", `stroke="#c88a40" stroke-width="18" stroke-linejoin="round"`) +
-        squares +
-        front(0, 0)
-          .map(([x, y]) => piece(x, y, 0.62, "#2c4a7a", "#a8d0f0"))
-          .join("") +
-        front(1.1, 0)
-          .filter((unused, k) => k % 3 === 1)
-          .map(([x, y]) => piece(x, y, 0.7, "#2c4a7a", "#a8d0f0"))
-          .join("") +
-        front(3.9, 0)
-          .filter((unused, k) => k % 3 === 0)
-          .map(([x, y]) => piece(x, y, 0.94, "#fbf0d8", "#ffffff"))
-          .join("") +
-        front(5, 0)
-          .map(([x, y]) => piece(x, y, 1.05, "#fbf0d8", "#ffffff"))
-          .join("") +
-        piece(322, 176, 1.05, "#fbf0d8", "#ffffff") +
-        mover.paint,
+      patch("M84 118H516L596 420H4Z", HIDE) +
+        shaded(
+          `${fill(board, OCHRE)}${squares}`,
+          spray(240, 160, 190, 60, CHALK, 0.4) + spray(320, 400, 260, 50, SOOT, 0.6),
+        ) +
+        [0, 1, 2, 4, 5, 6].map((column) => piece(column, 0, COAL, HIDE, RUST)).join("") +
+        piece(1, 1, COAL, HIDE, RUST) +
+        piece(5, 1, COAL, HIDE, RUST) +
+        placed(
+          330,
+          172,
+          0.86,
+          8,
+          bulk(
+            [
+              [
+                [0, 0, 44],
+                [0, -26, 30],
+                [0, -52, 25],
+              ],
+              [
+                [0, -68, 33],
+                [0, -72, 32],
+              ],
+            ],
+            CREAM,
+            { light: CHALK, shade: CLAY },
+          ),
+        ) +
+        player.paint +
+        piece(2, 3, CREAM, CHALK, RED_OCHRE) +
+        [0, 1, 2, 3, 4, 5, 6].map((column) => piece(column, 4, CREAM, CHALK, RED_OCHRE)).join(""),
     ) +
-    fineLines(mover.lines)
+    fineLines(
+      player.lines +
+        dots(
+          [
+            [40, 250],
+            [28, 300],
+            [60, 200],
+            [560, 250],
+            [572, 300],
+            [542, 200],
+          ],
+          5,
+          BLOOD,
+        ),
+    )
   );
 };
 
-const hideMap = () => {
-  const hill = (x, y, size) =>
+const landOnAHide = () => {
+  const hill = (x, y, size, colour, light) =>
     placed(
       x,
       y,
       size,
       0,
-      inked("M-34 16Q-26-30 0-32T34 16Z", "#6a9a3c", spray(-8, -14, 14, 14, "#d8f090", 0.8), 7),
+      patch(
+        "M-46 22C-34-14-16-34 0-36 18-34 34-12 46 22Z",
+        colour,
+        spray(-10, -24, 30, 26, light, 1),
+      ),
     );
-  const river = (points, width, colour) =>
-    limb(
-      points.map(([x, y, part]) => [x, y, part * width]),
-      colour,
-    );
-  const main = [
-    [150, 116, 0.7],
-    [220, 176, 0.9],
-    [300, 180, 1],
-    [360, 240, 1.1],
-    [450, 300, 1.3],
-  ];
-  const branch = [
-    [330, 88, 0.6],
-    [340, 130, 0.7],
-    [304, 180, 0.8],
-  ];
-  const walker = townsman(546, 398, 0.86, -1, {
-    robe: "#2c5a8a",
-    trim: "#fbe0a0",
+  const home = (x, y) =>
+    patch(`M${x - 13} ${y}H${x + 13}V${y + 18}H${x - 13}Z`, CREAM) +
+    patch(`M${x - 20} ${y + 2}L${x} ${y - 18}L${x + 20} ${y + 2}Z`, RED_OCHRE);
+  const wood = (x, y) =>
+    [
+      [0, 0],
+      [18, 6],
+      [-16, 8],
+      [4, 16],
+    ]
+      .map(([dx, dy]) =>
+        shaded(oval(x + dx, y + dy, 13, 11, COAL), spray(x + dx - 4, y + dy - 5, 9, 7, CLAY, 0.8)),
+      )
+      .join("");
+  const walker = inPose("standing", {
+    at: [552, 286],
+    size: 0.66,
+    look: -1,
+    skin: COAL,
+    light: HIDE,
+    pelt: BLOOD,
     hair: "short",
     arms: [
       [
-        [30, -122],
-        [66, -136],
+        [-24, -44],
+        [-40, -10],
+      ],
+      [
+        [38, -70],
+        [80, -76],
       ],
     ],
   });
   return (
-    spray(280, 210, 310, 210, "#6a3a14", 0.75) +
+    spray(280, 200, 320, 200, "#f0dcae", 0.5) +
+    hand(560, 48, 0.5, 10, BLOOD) +
+    farHerd([["stag", 566, 128, 0.22, -1]]) +
     pigment(
-      hide(282, 206, 1.98, 78, COAL, `stroke="${COAL}" stroke-width="8"`) +
-        hide(282, 206, 1.98, 78, "#f4d0a0") +
-        spray(290, 200, 200, 120, "#fffaf0", 0.8) +
-        river(main, 24, "#14486a") +
-        river(branch, 24, "#14486a") +
-        river(main, 14, "#48a8d8") +
-        river(branch, 14, "#48a8d8") +
+      patch(
+        "M30 30C52 14 76 22 90 46 160 66 220 40 262 34 276 14 300 14 312 34 360 40 410 62 456 44 474 20 498 26 504 50 498 84 470 96 462 122 470 180 470 240 460 292 476 318 506 328 506 362 498 390 470 388 452 366 400 344 330 358 280 362 220 362 150 344 96 368 78 392 46 390 40 362 42 330 70 318 80 292 66 240 66 180 82 122 74 96 36 78 30 30Z",
+        EARTH,
+        spray(200, 100, 200, 90, HIDE, 1) + spray(380, 320, 150, 70, COAL, 0.7),
+      ) +
+        limb(
+          [
+            [146, 122, 9],
+            [176, 160, 15],
+            [160, 206, 19],
+            [214, 238, 21],
+            [274, 214, 23],
+            [322, 246, 27],
+            [364, 292, 38],
+          ],
+          CREAM,
+        ) +
+        patch(
+          "M330 284C366 262 430 268 452 292 450 322 430 340 392 340 350 340 322 318 330 284Z",
+          CREAM,
+          spray(380, 286, 50, 24, CHALK, 1),
+        ) +
+        hill(196, 104, 0.94, OCHRE, STRAW) +
+        hill(116, 116, 1.06, CLAY, STRAW) +
+        hill(264, 116, 0.8, BRIGHT, CHALK) +
+        wood(394, 112) +
+        wood(430, 146) +
+        wood(120, 300) +
+        home(228, 296) +
+        home(268, 306) +
+        home(362, 190) +
+        home(120, 226) +
+        patch("M372 304C390 316 412 316 428 302 424 326 380 328 372 304Z", RED_OCHRE) +
+        limb(
+          [
+            [400, 304, 5],
+            [400, 280, 5],
+          ],
+          RED_OCHRE,
+        ) +
         [
-          [178, 216, 1],
-          [226, 236, 1.15],
-          [172, 262, 1.1],
-          [420, 156, 1],
-          [466, 178, 1.1],
-          [418, 206, 0.9],
+          [58, 52],
+          [480, 60],
+          [68, 364],
+          [478, 360],
         ]
-          .map((spot) => hill(...spot))
-          .join("") +
-        [
-          [260, 118],
-          [290, 262],
-          [380, 124],
-        ]
-          .map(
-            ([x, y]) =>
-              box(x - 12, y - 6, 24, 19, "#fbf0d8", "", 6) +
-              inked(`M${x - 18} ${y - 6} ${x} ${y - 25} ${x + 18} ${y - 6}Z`, "#d8301c", "", 6),
+          .map(([x, y]) =>
+            shaded(oval(x, y, 21, 17, "#8d8073"), spray(x - 6, y - 7, 18, 13, CHALK, 1)),
           )
           .join("") +
-        stroke("M336 284 364 312M364 284 336 312", 11, "#d8301c") +
-        stone(66, 92, 27, 22, "#4a4440", "#c8c0b8") +
-        stone(86, 336, 28, 23, "#4a4440", "#c8c0b8") +
-        stone(502, 84, 27, 22, "#4a4440", "#c8c0b8") +
         walker.paint,
     ) +
-    fineLines(walker.lines)
+    fineLines(
+      walker.lines +
+        aurochs(330, 146, 0.46, STRAW) +
+        aurochs(302, 176, 0.38, STRAW) +
+        dots(
+          [
+            [250, 280],
+            [270, 262],
+            [300, 282],
+            [336, 228],
+            [346, 214],
+            [180, 260],
+            [152, 246],
+          ],
+          4,
+          OCHRE,
+        ) +
+        ripples(
+          [
+            [346, 298, 1, 5],
+            [410, 328, 1, 5],
+          ],
+          4,
+          CLAY,
+        ) +
+        strokes(
+          [
+            [522, 392, 20, -2],
+            [570, 394, 20, -2],
+          ],
+          5,
+          HIDE,
+        ),
+    )
   );
 };
 
-const scrapedSkin = () => {
-  const [x, y] = [370, 200];
-  const ties = around(14, x, y, 168, 168);
+const skinInTheHoop = () => {
+  const scraper = fist({
+    at: [218, 262],
+    size: 0.86,
+    turn: -22,
+    skin: RUST,
+    light: STRAW,
+    shade: BLOOD,
+    elbow: [-240, 50],
+  });
+  const ties = around(12, 376, 202, 1, 1, 0.13, 0.13 + Math.PI * 2);
   const skin = shape(
-    around(28, x, y, 1, 1).map(([atX, atY], k) => [
-      x + (atX - x) * (k % 2 === 0 ? 138 : 120),
-      y + (atY - y) * (k % 2 === 0 ? 138 : 120),
-    ]),
+    around(24, 376, 202, 1, 1, 0.13, 0.13 + Math.PI * 2).map(([x, y], k) => {
+      const reach = k % 2 === 0 ? 150 : 122;
+      return [376 + (x - 376) * reach, 202 + (y - 202) * reach];
+    }),
   );
-  const ring = (width, colour) =>
-    stroke(`M${x - 172} ${y}a172 172 0 1 1 344 0a172 172 0 1 1-344 0Z`, width, colour);
-  const holder = grip({ at: [192, 304], size: 0.88, turn: 56, skin: "#a85a30", elbow: [-170, 90] });
-  return (
-    spray(x, y, 270, 220, "#e8a050", 0.75) +
-    pigment(
-      strokes(
-        ties.map(([toX, toY]) => [
-          x + (toX - x) * 0.78,
-          y + (toY - y) * 0.78,
-          (toX - x) * 0.22,
-          (toY - y) * 0.22,
-        ]),
-        8,
-        "#f0c878",
+  const roll = (x, y, turn, colour) =>
+    placed(
+      x,
+      y,
+      1,
+      turn,
+      limb(
+        [
+          [-52, 0, 35],
+          [48, 0, 35],
+        ],
+        colour,
       ) +
-        ring(34, COAL) +
-        ring(22, "#a8602c") +
-        ring(6, "#e8a868") +
-        ties
-          .map(([atX, atY]) =>
-            bar(
-              x + (atX - x) * 0.95,
-              y + (atY - y) * 0.95,
-              x + (atX - x) * 1.09,
-              y + (atY - y) * 1.09,
-              9,
-              "#f0c878",
-              6,
-            ),
-          )
-          .join("") +
-        inked(
-          skin,
-          "#fff8e4",
-          fill(
-            `M${x - 150} ${y + 40}C${x - 40} ${y - 10} ${x + 40} ${y + 80} ${x + 150} ${y + 20}V${y + 160}H${x - 150}Z`,
-            "#d8a878",
-          ) + spray(x - 20, y - 60, 90, 60, "#ffffff", 0.9),
-          9,
-        ) +
-        strokes(tufts(8, 22, x - 84, y + 60, 170, 56, 6, 14), 6, "#8a5028") +
-        placed(
-          322,
-          232,
-          1.45,
-          14,
-          inked(
-            "M-70-24C-40 34 40 34 70-24 40 2-40 2-70-24Z",
-            "#b8c8d8",
-            spray(0, 10, 50, 10, "#ffffff", 0.8),
-            9,
-          ),
-        ) +
-        bar(300, 252, 196, 300, 19, "#6a3418") +
-        holder.paint +
-        placed(
-          84,
-          88,
-          1,
-          -20,
-          bar(-52, 0, 52, 0, 46, "#fff4d8", 10) +
-            oval(54, 0, 15, 25, COAL) +
-            oval(54, 0, 10, 19, "#d8b888") +
-            oval(54, 0, 4, 9, "#6a4020") +
-            bar(-8, -20, -8, 20, 8, "#d8301c", 0),
+        spray(-10, -10, 60, 12, CHALK, 1) +
+        shaded(oval(52, 0, 10, 17, HIDE)) +
+        limb(
+          [
+            [-4, -14, 9],
+            [-4, 14, 9],
+          ],
+          BLOOD,
         ),
+    );
+  return (
+    spray(376, 200, 260, 210, "#a4683a", 0.6) +
+    hand(46, 48, 0.5, -10, OCHRE) +
+    farHerd([["stag", 130, 60, 0.24]], CLAY, 0.6) +
+    pigment(
+      patch("M-10 386C150 378 440 380 610 388V420H-10Z", SOOT) +
+        shaded(
+          stroke(`${line([...around(24, 376, 202, 182, 180), [558, 202]])}`, 25, HIDE),
+          spray(300, 60, 200, 90, CLAY, 1) + spray(480, 360, 160, 80, SOOT, 0.8),
+        ) +
+        limbs(
+          ties.map(([x, y]) => [
+            [376 + (x - 376) * 140, 202 + (y - 202) * 140, 7],
+            [376 + (x - 376) * 190, 202 + (y - 202) * 188, 9],
+          ]),
+          OCHRE,
+        ) +
+        patch(
+          skin,
+          CREAM,
+          spray(420, 140, 120, 100, CHALK, 1) + spray(320, 300, 100, 60, CLAY, 0.95),
+        ) +
+        patch(
+          "M246 236C290 280 370 286 420 236 414 296 372 326 324 322 282 316 254 284 246 236Z",
+          "#8d8073",
+          spray(330, 306, 70, 20, CHALK, 1) + spray(270, 250, 40, 20, SOOT, 0.7),
+        ) +
+        scraper.paint +
+        roll(96, 130, -12, BONE) +
+        roll(108, 180, 6, CREAM),
     ) +
-    fineLines(holder.lines)
+    fineLines(
+      scraper.lines +
+        strokes(
+          [
+            [300, 344, 10, 14],
+            [330, 350, 6, 16],
+            [360, 346, 0, 18],
+            [388, 338, -4, 16],
+            [280, 372, 12, 8],
+            [320, 382, 12, 4],
+          ],
+          5,
+          STRAW,
+        ) +
+        strokes(
+          [
+            [400, 90, 20, 6],
+            [440, 120, 18, 10],
+            [360, 100, 20, 0],
+          ],
+          4,
+          STRAW,
+        ) +
+        dots(
+          ties.map(([x, y]) => [376 + (x - 376) * 134, 202 + (y - 202) * 132]),
+          4.6,
+          HIDE,
+        ),
+    )
   );
 };
 
 export const TECHS = {
-  Strategies: { seed: 419, draw: warGame },
-  Mapping: { seed: 420, draw: hideMap },
-  Parchment: { seed: 421, draw: scrapedSkin },
+  Strategies: { seed: 419, draw: armiesOnTheBoard },
+  Mapping: { seed: 420, draw: landOnAHide },
+  Parchment: { seed: 421, draw: skinInTheHoop },
 };

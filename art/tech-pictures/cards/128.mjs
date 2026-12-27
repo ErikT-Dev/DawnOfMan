@@ -1,293 +1,381 @@
-import { pointsAlong } from "../crafts.mjs";
-import { stroke, fill, spray, oval, dots, pigment, COAL, fineLines } from "../paint.mjs";
-import { placed } from "../shapes.mjs";
-import { rimmedLimbs, inked } from "../small_parts.mjs";
-import { bar, box } from "../workshop_parts.mjs";
-import { townsman, scales, camel } from "../trade_parts.mjs";
+import { lined, painted } from "../figures.mjs";
+import { camel } from "../flock.mjs";
+import {
+  H,
+  dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
+  pigment,
+  shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BLOOD,
+  BONE,
+  BRIGHT,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { farHerd, patch, ripples } from "../patches.mjs";
+import { inPose } from "../poses.mjs";
+import { limb, within } from "../shapes.mjs";
 
-const GOLD = "#f0b838";
-const pathWeb = () => {
-  const town = (x, y, size, roof) =>
-    placed(
-      x,
-      y,
+const threeRoadsToTown = () => {
+  const porter = (x, y, size, pelt) =>
+    inPose("standing", {
+      at: [x, y],
       size,
-      0,
-      [
-        [-34, 0],
-        [34, 0],
-        [0, -20],
-      ]
-        .map(
-          ([dx, dy]) =>
-            box(dx - 20, dy - 14, 40, 36, "#fbf0d8", "", 8) +
-            inked(`M${dx - 28} ${dy - 12} ${dx} ${dy - 44} ${dx + 28} ${dy - 12}Z`, roof, "", 8),
-        )
-        .join(""),
-    );
-  const paths = [
-    [
-      [300, 214],
-      [220, 150],
-      [120, 84],
-    ],
-    [
-      [300, 214],
-      [370, 130],
-      [480, 76],
-    ],
-    [
-      [300, 214],
-      [200, 250],
-      [92, 318],
-    ],
-    [
-      [300, 214],
-      [400, 240],
-      [500, 320],
-    ],
-    [
-      [120, 84],
-      [290, 40],
-      [480, 76],
-    ],
-    [
-      [120, 84],
-      [60, 200],
-      [92, 318],
-    ],
-    [
-      [92, 318],
-      [290, 380],
-      [500, 320],
-    ],
-    [
-      [480, 76],
-      [548, 200],
-      [500, 320],
-    ],
-  ];
-  const steps = paths.flatMap((path) => pointsAlong(path));
-  const beast = camel(300, 306, 0.56, 1, { coat: "#f0dcb0", light: "#ffffff", shade: "#c8a468" });
-  return (
-    pigment(
-      inked(
-        "M14 20C200 6 400 10 588 18L590 390C400 402 200 398 12 392Z",
-        "#f8e4b4",
-        spray(300, 200, 280, 180, "#fffaf0", 0.6) +
-          fill("M430 420C420 350 470 380 520 366 570 350 560 270 620 250V420Z", "#2c8cb0"),
-        11,
-      ) +
+      skin: COAL,
+      light: HIDE,
+      pelt,
+      hair: "short",
+      arms: [
         [
-          [186, 152],
-          [150, 170],
-          [222, 174],
-        ]
-          .map(([x, y]) =>
-            inked(
-              `M${x - 34} ${y + 30} ${x} ${y - 28} ${x + 34} ${y + 30}Z`,
-              "#8a5a3c",
-              fill(`M${x - 14} ${y - 4} ${x} ${y - 30} ${x + 14} ${y - 4}Z`, "#ffffff"),
-              7,
-            ),
-          )
-          .join("") +
-        dots(steps, 8.5, COAL) +
-        dots(steps, 5.5, "#e8301c") +
-        town(120, 76, 0.86, "#2c8a90") +
-        town(480, 70, 0.86, "#d8901c") +
-        town(92, 324, 0.86, "#7a3a80") +
-        town(486, 306, 0.86, "#4a8a38") +
-        town(300, 212, 1.3, "#d8301c") +
-        beast.paint +
-        inked("M276 262H316V292H276Z", "#2c8a90", "", 6) +
-        placed(
-          556,
-          346,
-          0.5,
-          0,
-          bar(0, 20, 0, -58, 8, "#8a5028", 6) +
-            inked("M-34-50H34Q46-22 34 6H-34Q-24-22-34-50Z", "#ffffff", "", 10) +
-            inked("M-62 14C-40 24 40 24 62 10 54 46 30 50 0 50S-54 46-62 14Z", "#a8481c", "", 10),
-        ),
-    ) + fineLines(beast.lines)
-  );
-};
-
-const countingTable = () => {
-  const banker = townsman(330, 352, 1.36, -1, {
-    robe: "#1c5a68",
-    trim: GOLD,
-    skin: "#a85a30",
-    light: "#f8b880",
-    hair: "short",
-    cap: inked("M-34-200C-30-246 40-250 40-204 20-214-14-214-34-200Z", "#d8301c", "", 8),
-    arms: [
-      [
-        [36, -104],
-        [76, -98],
+          [20, -110],
+          [10, -170],
+        ],
+        [
+          [34, -110],
+          [26, -172],
+        ],
       ],
-      [
-        [34, -90],
-        [84, -78],
-      ],
-    ],
-  });
-  const debtor = townsman(66, 392, 0.98, 1, {
-    robe: "#a87a50",
-    trim: "#6a4020",
-    skin: "#a85a30",
-    light: "#f8b880",
-    hair: "long",
-    arms: [
-      [
-        [26, -96],
-        [42, -74],
-      ],
-      [
-        [24, -90],
-        [48, -66],
-      ],
-    ],
-  });
-  const stack = (x, y, count) =>
-    Array.from(
-      { length: count },
-      (unused, k) =>
-        oval(x, y - k * 13, 31, 13, COAL) +
-        oval(x, y - k * 13 - 2, 26, 9, k === count - 1 ? "#fbe08c" : GOLD),
-    ).join("");
+    });
+  const porters = [
+    porter(66, 212, 0.4, CREAM),
+    porter(150, 208, 0.38, OCHRE),
+    porter(230, 206, 0.35, CREAM),
+  ];
+  const pack = (x, y, r, colour) =>
+    shaded(oval(x, y, r, r * 0.7, colour), spray(x - 5, y - 6, r, r * 0.6, CHALK, 0.9));
+  const house = (x, y, w, h) =>
+    patch(
+      `M${x} ${y}H${x + w}V${y + h}H${x}Z`,
+      CREAM,
+      spray(x + w * 0.3, y + 10, w * 0.6, h * 0.6, CHALK, 1) +
+        spray(x + w, y + h, w * 0.5, h * 0.6, CLAY, 0.8),
+    );
   return (
-    spray(330, 160, 280, 190, "#f0a840", 0.85) +
+    spray(450, 200, 200, 190, "#f0dcae", 0.5) +
+    farHerd([["stag", 300, 30, 0.2]]) +
+    hand(36, 40, 0.4, -10, BLOOD) +
     pigment(
-      box(
-        462,
-        20,
-        126,
-        150,
-        "#7a4420",
-        stroke("M462 52H588M462 84H588M462 116H588M462 146H588", 7, "#3a1a0c"),
-        11,
-      ) + banker.paint,
-    ) +
-    fineLines(banker.lines) +
-    pigment(
-      fill("M-10 386H612V420H-10Z", "#2a1810") +
-        debtor.paint +
-        box(154, 268, 440, 36, "#a8602c", spray(360, 276, 200, 14, "#ffc890", 0.7), 11) +
-        box(
-          182,
-          304,
-          384,
-          94,
-          "#6a2c16",
-          stroke("M280 304V400M376 304V400M472 304V400", 7, "#3a120a"),
-          11,
+      patch(
+        "M-10 66C140 60 300 90 430 172L420 206C300 136 140 150-10 146Z",
+        HIDE,
+        spray(120, 80, 200, 40, CLAY, 0.8),
+      ) +
+        patch(
+          "M-10 184C140 172 290 184 420 204V232C290 236 140 262-10 262Z",
+          RED_OCHRE,
+          spray(120, 196, 200, 30, RUST, 1),
         ) +
-        scales(470, 266, 0.86, "#f0d070", -10) +
-        stack(204, 262, 3) +
-        stack(268, 262, 6) +
-        stack(332, 262, 2) +
-        stack(236, 268, 1),
+        patch(
+          "M-10 306C140 310 310 282 430 226L444 262C330 340 160 412-10 410Z",
+          COAL,
+          spray(120, 340, 200, 60, EARTH, 0.9),
+        ) +
+        camel(70, 78, 0.44, 1, CREAM, { light: CHALK, shade: CLAY, far: CLAY, load: BLOOD }) +
+        camel(184, 86, 0.4, 1, BONE, { light: CHALK, shade: CLAY, far: CLAY, load: COAL }) +
+        camel(286, 114, 0.33, 1, CREAM, { light: CHALK, shade: CLAY, far: CLAY, load: BLOOD }) +
+        painted(porters) +
+        pack(74, 138, 21, STRAW) +
+        pack(158, 138, 19, CREAM) +
+        pack(238, 141, 18, STRAW) +
+        patch(
+          "M70 350C110 370 200 366 250 332 244 366 214 386 160 390 110 392 80 380 70 350Z",
+          OCHRE,
+          spray(130, 360, 70, 20, STRAW, 1),
+        ) +
+        limb(
+          [
+            [158, 362, 8],
+            [156, 262, 7],
+          ],
+          HIDE,
+        ) +
+        patch(
+          "M162 266C214 280 226 312 214 340L162 350Z",
+          CREAM,
+          spray(180, 290, 34, 40, CHALK, 1) + spray(214, 330, 30, 30, CLAY, 0.8),
+        ) +
+        patch("M150 276 104 344 150 348Z", RUST) +
+        house(434, 150, 44, 110) +
+        house(470, 186, 120, 104) +
+        house(520, 116, 56, 150) +
+        patch("M428 156C432 116 480 116 484 156Z", RED_OCHRE, spray(446, 130, 26, 20, RUST, 1)) +
+        patch("M508 122 548 62 588 122Z", BLOOD, spray(534, 96, 28, 24, RUST, 1)) +
+        patch("M462 192 530 150 600 192Z", HIDE, spray(510, 170, 40, 20, CLAY, 1)) +
+        patch("M494 292V240C500 220 532 220 538 240V292Z", COAL),
     ) +
     fineLines(
-      debtor.lines +
+      lined(porters) +
+        ripples(
+          [
+            [16, 326, 2, 7],
+            [260, 336, 3, 7],
+            [340, 298, 3, 6],
+            [30, 394, 6, 7],
+          ],
+          5,
+          CREAM,
+        ) +
         dots(
           [
-            [232, 350],
-            [328, 350],
-            [424, 350],
-            [518, 350],
+            [454, 184],
+            [454, 208],
+            [548, 140],
+            [558, 208],
+            [480, 210],
           ],
-          7,
-          GOLD,
+          5.5,
+          SOOT,
+        ) +
+        stroke("M440 304q30 12 60 2t60 4 40-4", 5, HIDE) +
+        dots(
+          [
+            [452, 340],
+            [500, 352],
+            [550, 338],
+            [580, 360],
+            [470, 380],
+          ],
+          5,
+          BLOOD,
         ),
     )
   );
 };
 
-const traderAndCamel = () => {
-  const trader = townsman(92, 398, 1.12, -1, {
-    robe: "#2c8a90",
-    trim: "#fbe0a0",
-    skin: "#e0a060",
-    light: "#fff0c8",
+const bankersBalance = () => {
+  const banker = inPose("front", {
+    at: [330, 292],
+    size: 1.12,
+    skin: RED_OCHRE,
+    light: STRAW,
+    shade: BLOOD,
+    pelt: CREAM,
     hair: "short",
-    cap: inked("M-34-198C-36-244 44-248 42-200 20-212-12-212-34-198Z", "#fbf2dc", "", 8),
     arms: [
       [
-        [-34, -110],
-        [-62, -122],
+        [-62, -36],
+        [-110, -18],
       ],
       [
-        [36, -106],
-        [66, -138],
+        [66, -60],
+        [118, -112],
       ],
     ],
   });
-  const beast = camel(382, 236, 1.24, -1, { coat: "#f0d098", light: "#fffaf0", shade: "#b88448" });
-  const rug = (x, y, colour, mark) =>
-    bar(x - 62, y, x + 62, y, 34, colour, 9) +
-    oval(x + 64, y, 17, 20, COAL) +
-    oval(x + 64, y, 12, 15, mark) +
-    stroke(
-      `M${x - 40} ${y - 15}V${y + 15}M${x - 22} ${y - 15}V${y + 15}M${x + 20} ${y - 15}V${y + 15}M${x + 38} ${y - 15}V${y + 15}`,
-      6,
-      mark,
+  const coins = (x, count) =>
+    Array.from({ length: count }, (unused, k) =>
+      shaded(
+        oval(x + (k % 3) * 2 - 2, 276 - k * 17, 42, 13, k % 2 === 0 ? BRIGHT : STRAW),
+        spray(x - 14, 270 - k * 17, 36, 9, CHALK, 0.9) +
+          spray(x + 22, 282 - k * 17, 30, 9, HIDE, 0.7),
+      ),
+    ).join("");
+  const pan = (x, y) =>
+    patch(
+      `M${x - 44} ${y}H${x + 44}C${x + 34} ${y + 26} ${x - 34} ${y + 26} ${x - 44} ${y}Z`,
+      BRIGHT,
+      spray(x - 14, y + 4, 34, 14, CHALK, 1),
     );
-  const dog = [
-    [
-      [-34, 0, 26],
-      [0, 0, 28],
-      [28, -2, 28],
-    ],
-    [
-      [-34, 6, 13],
-      [-36, 34, 9],
-    ],
-    [
-      [26, 6, 13],
-      [26, 34, 9],
-    ],
-    [
-      [34, -10, 22],
-      [52, -20, 18],
-      [64, -14, 11],
-    ],
-    [
-      [-44, -4, 9],
-      [-58, -22, 7],
-    ],
-  ];
   return (
-    spray(360, 200, 290, 200, "#e88a4c", 0.55) +
-    pigment(
-      fill("M-10 386H612V420H-10Z", "#4a1a10") +
-        beast.paint +
-        inked(
-          "M316 170H462L474 290H304Z",
-          "#d8301c",
-          stroke("M300 262H480M300 278H480", 7, "#fbe08c") +
-            spray(380, 200, 60, 40, "#ff9a70", 0.6),
-          10,
-        ) +
-        rug(390, 176, "#7a3a90", "#fbe08c") +
-        rug(384, 136, "#2c7ab0", "#fbf2dc") +
-        rug(392, 96, "#d8a02c", "#8a2a14") +
-        bar(340, 78, 330, 196, 7, "#fbf2dc", 5) +
-        bar(442, 78, 452, 196, 7, "#fbf2dc", 5) +
-        trader.paint +
-        stroke("M160 256Q160 200 172 156", 11, "#fbf2dc") +
-        inked("M236 236C222 240 222 262 216 270H258C252 262 252 240 236 236Z", GOLD, "", 8) +
-        oval(237, 276, 6, 6, COAL) +
-        placed(222, 366, 0.72, 0, rimmedLimbs(dog, "#fbf2dc", COAL, 9), -1),
+    spray(330, 150, 260, 170, "#c98a2e", 0.45) +
+    hand(560, 48, 0.46, 10, OCHRE) +
+    farHerd(
+      [
+        ["stag", 60, 50, 0.24],
+        ["stag", 160, 46, 0.2],
+      ],
+      CLAY,
+      0.6,
     ) +
-    fineLines(beast.lines + trader.lines + oval(186, 352, 3, 3, COAL))
+    pigment(
+      banker.paint +
+        patch(
+          "M282 112C282 66 378 66 378 112 366 100 294 100 282 112Z",
+          CREAM,
+          spray(316, 84, 30, 20, CHALK, 1),
+        ) +
+        patch(
+          "M-10 284C150 276 440 276 610 286V420H-10Z",
+          BLOOD,
+          spray(200, 290, 260, 30, RUST, 1) + spray(320, 410, 330, 60, SOOT, 0.9),
+        ) +
+        coins(58, 11) +
+        coins(150, 7) +
+        coins(236, 3) +
+        limb(
+          [
+            [400, 178, 11],
+            [464, 162, 16],
+            [530, 152, 11],
+          ],
+          STRAW,
+        ) +
+        pan(404, 256) +
+        pan(530, 222) +
+        shaded(oval(512, 210, 16, 13, "#8d8073"), spray(508, 204, 12, 9, CHALK, 1)) +
+        shaded(oval(544, 208, 18, 15, "#8d8073"), spray(540, 202, 13, 10, CHALK, 1)) +
+        shaded(oval(404, 244, 17, 13, RUST)),
+    ) +
+    fineLines(
+      within(fill("M0 0H600V282H0Z", COAL), banker.lines) +
+        stroke("M402 180 368 254M402 180 442 254M530 154 494 220M530 154 566 220", 4, STRAW) +
+        stroke(
+          "M40 330 70 356 100 330 130 356 160 330 190 356 220 330 250 356 280 330 310 356 340 330 370 356 400 330 430 356 460 330 490 356 520 330 550 356 580 330",
+          7,
+          OCHRE,
+        ) +
+        dots(
+          [
+            [70, 334],
+            [130, 334],
+            [190, 334],
+            [250, 334],
+            [310, 334],
+            [370, 334],
+            [430, 334],
+            [490, 334],
+            [550, 334],
+          ],
+          5,
+          CREAM,
+        ) +
+        dots(
+          [
+            [300, 98],
+            [330, 92],
+            [360, 98],
+          ],
+          4.5,
+          BLOOD,
+        ),
+    )
+  );
+};
+
+const loadedCamel = () => {
+  const trader = inPose("standing", {
+    at: [96, 256],
+    size: 0.88,
+    look: -1,
+    skin: COAL,
+    light: HIDE,
+    pelt: OCHRE,
+    hair: "short",
+    arms: [
+      [
+        [24, -44],
+        [60, -60],
+      ],
+      [
+        [-30, -46],
+        [-62, -66],
+      ],
+    ],
+  });
+  const roll = (y, colour, light, stripe) =>
+    limb(
+      [
+        [316, y, 44],
+        [462, y, 44],
+      ],
+      colour,
+    ) +
+    spray(360, y - 12, 90, 14, light, 0.9) +
+    [340, 372, 404, 436]
+      .map((x) =>
+        limb(
+          [
+            [x, y - 18, 8],
+            [x, y + 18, 8],
+          ],
+          stripe,
+        ),
+      )
+      .join("");
+  return (
+    spray(390, 200, 260, 190, "#c2562f", 0.6) +
+    hand(562, 44, 0.48, 10, OCHRE) +
+    farHerd(
+      [
+        ["stag", 46, 60, 0.24],
+        ["stag", 112, 52, 0.2],
+      ],
+      CLAY,
+      0.6,
+    ) +
+    pigment(
+      patch("M-10 378C150 368 440 370 610 380V420H-10Z", SOOT) +
+        camel(388, 226, 1.28, -1, CREAM, { light: CHALK, shade: CLAY, far: CLAY }) +
+        patch("M314 150H470L484 262H300Z", COAL, spray(360, 176, 80, 50, HIDE, 1)) +
+        roll(144, OCHRE, CHALK, BLOOD) +
+        roll(102, HIDE, CLAY, CREAM) +
+        roll(60, BONE, CHALK, COAL) +
+        trader.paint +
+        patch(
+          "M46 118C42 74 108 66 116 112 96 98 66 100 46 118Z",
+          CREAM,
+          spray(76, 88, 26, 18, CHALK, 1),
+        ) +
+        patch(
+          "M250 196C266 196 270 214 274 230H234C238 214 236 196 250 196Z",
+          BRIGHT,
+          spray(246, 206, 14, 14, CHALK, 1),
+        ),
+    ) +
+    fineLines(
+      trader.lines +
+        stroke("M150 198C170 196 176 150 190 128", 5, OCHRE) +
+        stroke(
+          "M308 236 326 220 344 236 362 220 380 236 398 220 416 236 434 220 452 236 474 222",
+          7,
+          CREAM,
+        ) +
+        strokes(
+          [
+            [312, 264, -3, 18],
+            [340, 264, 0, 18],
+            [370, 264, 0, 18],
+            [400, 264, 0, 18],
+            [430, 264, 0, 18],
+            [460, 264, 2, 18],
+          ],
+          6,
+          OCHRE,
+        ) +
+        dots([[250, 236]], 5, COAL) +
+        dots(
+          [
+            [30, 398],
+            [180, 392],
+            [290, 400],
+            [520, 394],
+          ],
+          5,
+          CLAY,
+        ),
+    )
   );
 };
 
 export const TECHS = {
-  "Trade Routes": { seed: 383, draw: pathWeb },
-  "Merchant Bank": { seed: 384, draw: countingTable },
-  Merchant: { seed: 385, draw: traderAndCamel },
+  "Trade Routes": { seed: 383, draw: threeRoadsToTown },
+  "Merchant Bank": { seed: 384, draw: bankersBalance },
+  Merchant: { seed: 385, draw: loadedCamel },
 };

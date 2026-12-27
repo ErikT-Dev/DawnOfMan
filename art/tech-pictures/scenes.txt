@@ -377,48 +377,48 @@ card | tech | rock | layout | main shape | around it
 126 | Stretcher | red clay | wide | two runners carrying a wounded man on a litter | a dropped shield
 126 | Household | yellow sandstone | centre | three generations seated inside one doorway | a pig, a basket
 126 | Cooking Items | pale limestone | scatter | a pot on a stand, a ladle, a strainer and a griddle | onions, steam
-127 | Treasury | warm sandstone | centre | an open chest spilling cups and rings | two guards, a heavy lid
-127 | Economic Power | dark rock | left | a rich man seated on a heap of full sacks | bowing traders, tiny ships
-127 | Metal Coins | pale limestone | scatter | round stamped coins with an owl and a bull | a die, a striking hammer
-128 | Trade Routes | yellow sandstone | close | a web of dotted paths joining far towns | camels, ships, passes
-128 | Merchant Bank | dark rock | right | a counting table with a balance and stacked coins | a shutter, a waiting debtor
-128 | Merchant | red clay | left | a fat-packed trader leading a camel | carpets, bells, a small dog
-129 | City State | pale limestone | high | a walled city on a hill with towers | fields below, a banner
-129 | Palace | red clay | wide | a long palace front with columns and stairs | guards, a garden, peacocks
+127 | Treasury | warm sandstone | centre | an open chest heaped with gold | two guards with spears, cups
+127 | Economic Power | dark rock | left | a crowned man seated on a heap of full sacks | kneeling traders, a tiny ship
+127 | Metal Coins | pale limestone | pair | two big coins with an owl and a bull | small coins, a striking hammer
+128 | Trade Routes | yellow sandstone | wide | three roads fanning into one white town | camels, porters, a ship
+128 | Merchant Bank | dark rock | right | a banker with a balance behind tall stacks of coins | a striped table, weights
+128 | Merchant | red clay | left | a trader leading a camel packed with rolled carpets | a bell, a saddle cloth
+129 | City State | pale limestone | high | a walled city on a hill with towers | fields below, a road, a banner
+129 | Palace | red clay | wide | a long palace front with columns and stairs | guards, palms on the roof, a sun
 129 | Monarchy | dark rock | centre | a crowned ruler in a white cloak between two lions | kneeling nobles, a far herd
-130 | Terror Power | dark rock | tall | a giant shadow with a raised fist over cowering people | burning huts, a gallows bird
-130 | Warfare | warm sandstone | wide | two armies clashing under a rain of arrows | fallen men, standards
+130 | Terror Power | dark rock | tall | a giant horned shadow with a raised fist over cowering people | burning huts, sparks
+130 | Warfare | warm sandstone | wide | two armies clashing under a rain of arrows | plumes, shields, a fallen man
 130 | Soldiers | yellow sandstone | row | a column of identical marching men with helmets | spears, dust, far deer
 131 | Alphabet | warm sandstone | pair | a kneeling carver cutting rows of marks into a tall white stone | a hammerstone, chips
-131 | Mathematics | pale limestone | centre | a triangle with squares of pebbles on its sides | a knotted cord, a compass
-131 | Library | dark rock | row | shelves with rolled scrolls end on | a ladder, a reader's lamp
+131 | Mathematics | pale limestone | centre | a triangle with squares of pebbles on its sides | a knotted cord, a hand with a pebble
+131 | Library | dark rock | row | shelves stacked with tied rolls | a reader with an open roll, a lamp
 132 | Strategic Point | red clay | high | a fort on a crag above a narrow pass | a tiny army below, an eagle
-132 | Stone Wall | yellow sandstone | wide | a massive wall with battlements and a barred gate | ladders thrown down
-132 | Watch Tower | warm sandstone | tall | a slender tower with a fire basket on top | a horn blower, a creeping foe
-133 | Dentistry | dark rock | close | a wide open mouth with a drill at one tooth | a bow string, a held head
-133 | Trauma Healing | pale limestone | left | a healer pulling an arrow from a warrior's thigh | clenched teeth, bandage
-133 | Trepanning | red clay | centre | a skull with a neat round hole | a scraper, the cut disc, spirits escaping
-134 | Priesthood | yellow sandstone | row | robed priests with shaved heads walking in line | a carried shrine, chimes
+132 | Stone Wall | yellow sandstone | wide | a massive wall with battlements and a barred gate | watchers, a ladder thrown down
+132 | Watch Tower | warm sandstone | tall | a slender dark tower with a fire basket on top | a horn blower, a creeping foe
+133 | Dentistry | dark rock | close | a face with a wide open mouth and a drill at one tooth | a bow string, a beard
+133 | Trauma Healing | pale limestone | left | a healer pulling an arrow from a warrior's thigh | a bowl, a bandage
+133 | Trepanning | red clay | centre | a skull from the side with a neat round hole | a scraper, the cut disc, pale wisps
+134 | Priesthood | yellow sandstone | row | robed priests in line carrying a shrine on a pole | a small altar
 134 | Incense | dark rock | tall | a swinging burner with a rope of perfumed smoke | resin tears, a bowed head
-134 | Cleansing Space | warm sandstone | low | a woman sweeping a temple floor with a branch | sprinkled water, fleeing shadows
-135 | Horse Messenger | red clay | diagonal | a rider handing a sealed roll to another at the gallop | a relay post
+134 | Cleansing Space | warm sandstone | low | a woman sweeping a temple floor with a big broom | dust, fleeing shadows
+135 | Horse Messenger | red clay | diagonal | a rider on a galloping white horse holding up a tied roll | dust, a far deer
 135 | Cavalry | pale limestone | row | a line of horsemen with lowered lances | trampled grass, a horn
 135 | Horseback Riding | yellow sandstone | centre | a bareback rider clinging to a trotting horse | a rope bridle, laughing friends
-136 | Craftsmanship | dark rock | close | two skilled hands inlaying a small box | fine tools, shell pieces
-136 | Material Gather | warm sandstone | left | a man bent under a bundle of wood, reeds and stone | a sledge, a stump
-136 | Food Producing | yellow sandstone | high | a horn of plenty pouring loaves, fish and grain | mill, oven, fields
-137 | Bronze Sculpture | pale limestone | tall | a cast man standing on a plinth with one arm out | admirers, broken mould
-137 | Metal Casting | red clay | low | a two-part mould opened to show a new axe head | a pouring ladle, sand
-137 | Hammer | dark rock | diagonal | a square hammer coming down on an anvil | ringing lines, scale
+136 | Craftsmanship | dark rock | close | two skilled hands inlaying a box with a shell flower | fine tools, shell pieces
+136 | Material Gather | warm sandstone | left | a man bent under a bundle of wood, reeds and stone | an axe in a stump
+136 | Food Producing | yellow sandstone | high | a horn of plenty pouring loaves, fish and grain | fruit, a far herd
+137 | Bronze Sculpture | pale limestone | tall | a cast man standing on a plinth with one arm out | admirers
+137 | Metal Casting | red clay | diagonal | the two halves of a mould opened on a new axe head | a founder with tongs, sand
+137 | Hammer | dark rock | diagonal | a square hammer coming down on an anvil | sparks, a wooden stump
 138 | Fertilizer | warm sandstone | right | a man forking dung from a heap onto a field | a cow's rear, flies, thick sprouts
-138 | Altering Land | pale limestone | wide | terraces cut into a slope like stairs | a felled wood, a moved stream
+138 | Altering Land | pale limestone | wide | a hillside cut into planted terraces | diggers, stumps
 138 | Slash-and-Burn | dark rock | diagonal | a line of fire eating through a felled forest | stumps, ash, a torch bearer
-139 | Court | yellow sandstone | ring | judges in a half ring around an accused man | a guard, a witness, a staff
-139 | Clay Tablet | red clay | centre | a pillow-shaped tablet with pressed marks | its envelope, a thumb print
-139 | Code of Laws | pale limestone | tall | a rounded black pillar with a god handing a rod to a king | readers at its foot
+139 | Court | yellow sandstone | ring | white-haired judges in a half ring around an accused man | a guard with a staff
+139 | Clay Tablet | red clay | centre | a pillow-shaped tablet with a band of animals pressed by a rolled seal | a dark hand, lumps of clay
+139 | Code of Laws | pale limestone | tall | a rounded black pillar with a god handing a rod to a king | kneeling people at its foot
 140 | Strategies | warm sandstone | close | a game board with carved armies facing each other | a hovering hand
-140 | Mapping | yellow sandstone | diagonal | a map of rivers and hills on an unrolled hide | weights, a pacing man
-140 | Parchment | dark rock | right | a skin stretched in a hoop and scraped thin | a curved knife, a roll
+140 | Mapping | yellow sandstone | centre | a dark hide painted with a river, hills and a lake | stone weights, a pacing man
+140 | Parchment | dark rock | right | a skin stretched in a hoop and scraped thin | a curved knife, two rolls
 141 | Entertainment | red clay | high | acrobats leaping over a bull's back | a cheering stand, a catcher
 141 | Festivals | warm sandstone | ring | a maypole with dancers winding long ribbons | a flower wreath, bright robes
 141 | Polytheism | dark rock | row | five gods with animal heads seated in a row | thrones, small worshippers

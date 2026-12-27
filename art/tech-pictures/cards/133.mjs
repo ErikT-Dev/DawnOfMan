@@ -1,271 +1,372 @@
-import { stroke, fill, spray, oval, pigment, COAL, strokes, fineLines } from "../paint.mjs";
-import { limb, limbs, placed } from "../shapes.mjs";
-import { rimmedLimbs, inked } from "../small_parts.mjs";
+import { tufts } from "../fur.mjs";
+import { dots, fineLines, hand, oval, pigment, shaded, spray, stroke, strokes } from "../paint.mjs";
+import {
+  BLOOD,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { farHerd, fist, patch, softly } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
-import { bar } from "../workshop_parts.mjs";
+import { limb, limbs, placed } from "../shapes.mjs";
 
-const drilledTooth = () => {
-  const tooth = (x, y, w, h, up, colour = "#fffaf0") => {
-    const tip = y + (up ? -h : h);
-    return inked(
-      `M${x - w / 2} ${y}C${x - w / 2} ${(y + tip) / 2} ${x - w / 2} ${tip} ${x - w / 4} ${tip}Q${x} ${tip + (up ? 7 : -7)} ${x + w / 4} ${tip}C${x + w / 2} ${tip} ${x + w / 2} ${(y + tip) / 2} ${x + w / 2} ${y}Z`,
-      colour,
-      "",
-      7,
-    );
-  };
-  const xs = [-3, -2, -1, 0, 1, 2, 3];
-  const drill = (art) => placed(362, 288, 1, 28, art);
-  return (
-    spray(290, 210, 310, 220, "#e89050", 0.85) +
-    pigment(
-      inked(
-        "M30 204C80 90 190 30 250 62Q276 76 302 62C370 30 470 90 524 204 470 330 390 392 278 392S90 330 30 204Z",
-        "#c8402c",
-        spray(190, 80, 130, 40, "#ff9a80", 0.8) + spray(280, 372, 150, 26, "#ff9a80", 0.7),
-        12,
-      ) +
-        inked(
-          "M84 206C130 126 210 104 278 108S430 126 472 206C430 300 360 346 278 346S130 300 84 206Z",
-          "#3a0c10",
-          "",
-          8,
-        ) +
-        inked(
-          "M166 322C180 250 240 236 278 256 316 236 376 250 390 322 350 350 206 350 166 322Z",
-          "#e86a70",
-          stroke("M278 264V320", 6, "#a83440"),
-          7,
-        ) +
-        xs
-          .map((k) => tooth(278 + k * 46, 112 + k * k * 5.5, 45, 66 - Math.abs(k) * 5, false))
-          .join("") +
-        xs
-          .map((k) =>
-            tooth(
-              278 + k * 43,
-              346 - k * k * 6,
-              42,
-              58 - Math.abs(k) * 4,
-              true,
-              k === 2 ? "#e8c878" : undefined,
-            ),
-          )
-          .join("") +
-        oval(364, 276, 13, 12, "#2a120a") +
-        drill(
-          bar(0, -18, 0, -300, 17, "#d8a04c") +
-            inked("M-10-34H10L0 0Z", "#a8b4c0", "", 6) +
-            bar(-130, -160, 130, -160, 10, "#8a5028") +
-            stroke("M-130-160Q0-110 130-160", 5, "#fbf0d8") +
-            inked("M-24-190H24V-170H-24Z", "#8a5028", "", 6),
-        ),
-    ) +
-    pigment(
-      drill(
-        rimmedLimbs(
-          [
-            [
-              [230, -190, 50],
-              [150, -176, 40],
-              [112, -160, 34],
-            ],
-            [
-              [112, -172, 14],
-              [92, -156, 12],
-            ],
-            [
-              [118, -146, 14],
-              [96, -140, 12],
-            ],
-          ],
-          "#a85a30",
-        ),
+const toothUnderTheDrill = () => {
+  const tooth = (x, y, turn, colour = CREAM) =>
+    placed(
+      x,
+      y,
+      1,
+      turn,
+      patch(
+        "M-21-32C-10-38 10-38 21-32 24-8 20 18 14 30 6 36-6 36-14 30-20 18-24-8-21-32Z",
+        colour,
+        spray(-6, -14, 20, 26, CHALK, 1) + spray(8, 30, 22, 16, CLAY, 0.7),
       ),
-    )
-  );
-};
-
-const pulledArrow = () => {
-  const warrior = inPose("sitting", {
-    at: [470, 268],
-    size: 1.12,
-    look: -1,
-    skin: "#a8502c",
-    light: "#f0a070",
-    pelt: "#2c6a80",
-    hair: "short",
-    legs: [
-      [
-        [84, -4],
-        [92, 88],
-        [116, 96],
-      ],
-      [
-        [100, -20],
-        [110, 86],
-        [140, 96],
-      ],
-    ],
-    arms: [
-      [
-        [-34, -40],
-        [-46, 20],
-      ],
-      [
-        [-36, -34],
-        [-52, 30],
-      ],
-    ],
-  });
-  const healer = inPose("kneeling", {
-    at: [92, 304],
-    size: 1.06,
-    look: 1,
-    skin: "#5a2814",
-    light: "#c87a48",
-    pelt: "#e8a02c",
-    hair: "bun",
-    arms: [
-      [
-        [60, -38],
-        [142, -88],
-      ],
-      [
-        [66, -18],
-        [164, -76],
-      ],
-    ],
+    );
+  const driller = fist({
+    at: [472, 92],
+    size: 0.78,
+    flip: -1,
+    turn: 26,
+    skin: COAL,
+    light: EARTH,
+    shade: COAL,
+    elbow: [-230, -30],
   });
   return (
-    spray(300, 210, 310, 200, "#fff4dc", 0.8) +
+    spray(280, 200, 330, 220, "#a4683a", 0.5) +
     pigment(
-      fill("M-10 374H612V420H-10Z", "#a8845c") +
-        inked("M410 306H570V382H410Z", "#8a7a68", spray(470, 320, 60, 24, "#e0d4c0", 0.8), 9) +
-        warrior.paint,
-    ) +
-    fineLines(warrior.lines) +
-    pigment(
-      bar(196, 196, 366, 254, 11, "#f0b848", 9) +
-        inked("M168 158 212 180 230 204 214 212 170 206 186 192Z", "#d8301c", "", 7) +
-        oval(376, 258, 19, 15, "#c8141c") +
+      patch(
+        "M20-10H560C584 90 574 240 520 320 480 380 420 410 380 430H190C130 400 70 360 44 290 8 200 0 90 20-10Z",
+        CLAY,
+        spray(200, 80, 190, 120, STRAW, 0.9) + spray(480, 330, 160, 130, HIDE, 0.9),
+      ) +
+        patch(
+          "M226-10C218 26 206 44 212 62 236 80 262 66 286 74 312 66 338 80 360 62 366 44 352 26 346-10Z",
+          RUST,
+          spray(270, 30, 50, 50, STRAW, 0.8),
+        ) +
         limbs(
           [
             [
-              [372, 262, 14],
-              [362, 290, 12],
-              [366, 322, 8],
+              [244, 62, 17],
+              [262, 66, 15],
             ],
             [
-              [386, 266, 12],
-              [388, 292, 10],
-              [386, 306, 7],
+              [312, 66, 15],
+              [330, 62, 17],
             ],
           ],
-          "#c8141c",
+          COAL,
         ) +
-        healer.paint,
+        patch(
+          "M62 206C110 126 212 102 284 122 356 102 458 126 510 206 470 316 380 366 284 366S100 316 62 206Z",
+          BLOOD,
+          spray(200, 140, 160, 40, RUST, 1) + spray(284, 350, 160, 30, RUST, 0.9),
+        ) +
+        patch(
+          "M100 208C150 158 226 142 284 154 342 142 420 158 472 208 430 296 360 330 284 330S140 296 100 208Z",
+          COAL,
+        ) +
+        patch(
+          "M196 304C206 262 262 262 284 276 306 262 362 262 372 304 340 332 226 332 196 304Z",
+          RED_OCHRE,
+          spray(260, 282, 60, 20, RUST, 1),
+        ) +
+        tooth(156, 196, 10) +
+        tooth(204, 184, 5) +
+        tooth(256, 182, 0) +
+        tooth(310, 182, 0) +
+        tooth(362, 184, -5) +
+        tooth(412, 196, -10) +
+        tooth(178, 284, 200) +
+        tooth(228, 304, 188) +
+        tooth(342, 304, 172) +
+        tooth(392, 286, 158, OCHRE) +
+        shaded(oval(396, 262, 10, 8, SOOT)) +
+        limb(
+          [
+            [498, 28, 17],
+            [400, 252, 11],
+          ],
+          OCHRE,
+        ) +
+        limb(
+          [
+            [438, 40, 13],
+            [386, 128, 13],
+            [420, 214, 13],
+          ],
+          HIDE,
+        ) +
+        driller.paint,
     ) +
-    fineLines(healer.lines) +
-    pigment(
-      inked(
-        "M222 366C220 338 300 338 298 366 296 392 224 392 222 366Z",
-        "#d87a3c",
-        oval(260, 352, 28, 8, "#5ab0c0"),
-        8,
-      ) +
-        inked(
-          "M318 386 316 356H352V386Z",
-          "#fbf4e4",
-          stroke("M318 366H352M318 376H352", 4, "#b0a088"),
-          7,
+    fineLines(
+      driller.lines +
+        stroke("M438 42 470 96 422 212", 4, CREAM) +
+        strokes(
+          [
+            [376, 236, -14, -10],
+            [420, 250, 16, -4],
+            [380, 256, -16, 4],
+          ],
+          5,
+          CREAM,
         ) +
         strokes(
           [
-            [378, 84, -30, -18],
-            [380, 112, -36, 0],
-            [390, 58, -20, -28],
+            [42, 130, 34, 10],
+            [36, 160, 34, 8],
+            [516, 270, 28, 10],
+            [506, 296, 28, 10],
           ],
-          9,
-          "#c8301c",
+          7,
+          CREAM,
+        ) +
+        strokes(tufts(12, 60, 150, 372, 270, 40, 2, 20), 4, SOOT) +
+        strokes(tufts(14, 26, 180, 88, 60, 14, -8, 12), 4, SOOT) +
+        strokes(tufts(15, 26, 330, 88, 60, 14, 8, 12), 4, SOOT),
+    )
+  );
+};
+
+const arrowOutOfTheThigh = () => {
+  const healer = inPose("kneeling", {
+    at: [128, 296],
+    size: 1.08,
+    skin: COAL,
+    light: HIDE,
+    pelt: OCHRE,
+    hair: "bun",
+    arms: [
+      [
+        [60, -62],
+        [118, -62],
+      ],
+      [
+        [56, -46],
+        [112, -44],
+      ],
+    ],
+  });
+  const warrior = inPose("sitting", {
+    at: [462, 224],
+    size: 1.12,
+    look: -1,
+    skin: RED_OCHRE,
+    light: STRAW,
+    shade: BLOOD,
+    pelt: CREAM,
+    hair: "short",
+    head: [-6, -132],
+    legs: [
+      [
+        [66, 0],
+        [72, 84],
+        [98, 96],
+      ],
+      [
+        [52, 8],
+        [48, 106],
+        [74, 118],
+      ],
+    ],
+    arms: [
+      [
+        [-36, -40],
+        [-62, 6],
+      ],
+      [
+        [-24, -44],
+        [-54, 0],
+      ],
+    ],
+  });
+  return (
+    spray(300, 190, 300, 190, "#f0dcae", 0.5) +
+    hand(44, 46, 0.52, -10, BLOOD) +
+    farHerd([
+      ["stag", 560, 60, 0.24, -1],
+      ["bison", 270, 50, 0.55],
+    ]) +
+    pigment(
+      patch("M-10 376C150 366 440 368 610 378V420H-10Z", HIDE) +
+        patch(
+          "M432 254C470 238 560 238 588 256 604 300 600 350 590 384H440C424 340 424 290 432 254Z",
+          "#5d5248",
+          spray(480, 256, 60, 34, "#a89c8c", 1) + spray(560, 380, 90, 60, COAL, 0.8),
+        ) +
+        warrior.paint +
+        limb(
+          [
+            [214, 226, 10],
+            [394, 250, 10],
+          ],
+          OCHRE,
+        ) +
+        patch(
+          "M176 206 214 214 226 228 212 238 172 240 186 224Z",
+          CREAM,
+          spray(190, 214, 20, 10, CHALK, 1),
+        ) +
+        shaded(oval(392, 252, 26, 21, BLOOD)) +
+        limb(
+          [
+            [390, 266, 10],
+            [396, 300, 8],
+            [392, 330, 9],
+          ],
+          BLOOD,
+        ) +
+        healer.paint +
+        patch(
+          "M264 334H350C346 366 332 384 306 384S268 366 264 334Z",
+          BLOOD,
+          spray(288, 346, 34, 24, RUST, 1),
+        ) +
+        oval(307, 335, 40, 9, CREAM) +
+        shaded(oval(378, 384, 24, 13, CREAM), spray(370, 378, 20, 10, CHALK, 1)),
+    ) +
+    fineLines(
+      healer.lines +
+        warrior.lines +
+        strokes(
+          [
+            [400, 66, -22, -14],
+            [392, 90, -28, -2],
+            [402, 42, -12, -20],
+          ],
+          7,
+          RED_OCHRE,
+        ) +
+        stroke("M274 354 288 364 302 354 316 364 330 354 340 362", 5, OCHRE) +
+        stroke("M366 384Q378 376 390 384", 4, CLAY) +
+        dots(
+          [
+            [212, 392],
+            [244, 388],
+            [30, 392],
+            [60, 388],
+          ],
+          5,
+          SOOT,
         ),
     )
   );
 };
 
-const holedSkull = () => {
-  const wisp = (points, size) =>
-    limb(points, "#8ad0d8") +
-    placed(
-      points[points.length - 1][0],
-      points[points.length - 1][1],
-      size,
-      0,
-      oval(0, 0, 25, 27, "#c8f0f0") +
-        oval(-8, -4, 5, 7, "#1c4a58") +
-        oval(9, -4, 5, 7, "#1c4a58") +
-        oval(1, 12, 5, 7, "#1c4a58"),
-    );
+const openedSkull = () => {
+  const scraper = fist({
+    at: [482, 286],
+    size: 0.8,
+    flip: -1,
+    turn: 30,
+    skin: COAL,
+    light: EARTH,
+    shade: COAL,
+    elbow: [-230, 30],
+  });
+  const wisp = (points, width) =>
+    softly([points.map(([x, y], k) => [x, y, width - k * 5])], CHALK, 8);
   return (
-    spray(300, 190, 290, 210, "#f0a060", 0.7) +
+    spray(240, 190, 300, 210, "#c2562f", 0.6) +
+    hand(44, 46, 0.5, -10, OCHRE) +
+    farHerd([["stag", 70, 330, 0.26]], CLAY, 0.6) +
     pigment(
-      inked(
-        "M168 190C150 80 220 26 312 26S474 80 456 190C452 226 436 236 430 258 426 280 404 288 386 290L382 366C360 392 264 392 242 366L238 290C220 288 198 280 194 258 188 236 172 226 168 190Z",
-        "#fbf0d4",
-        spray(300, 90, 130, 70, "#ffffff", 0.9),
-        12,
+      patch(
+        "M112 184C104 78 206 30 306 44 404 58 446 128 436 204 430 248 400 272 366 284 340 292 322 300 312 316L296 336C300 356 286 372 262 376L164 384C146 382 142 366 148 352L150 336 132 332C124 326 124 316 132 310L120 296C104 290 100 280 108 270L126 240C120 226 112 206 112 184Z",
+        CREAM,
+        spray(230, 100, 160, 90, CHALK, 1) +
+          spray(400, 250, 90, 60, CLAY, 0.8) +
+          spray(220, 380, 120, 40, CLAY, 0.8),
       ) +
-        oval(246, 212, 40, 37, "#2a120c") +
-        oval(378, 212, 40, 37, "#2a120c") +
-        fill("M312 238 290 280H334Z", "#2a120c") +
-        stroke(
-          "M250 330H374M266 308V354M289 306V358M312 306V360M335 306V358M358 308V354",
-          7,
-          "#5a3420",
-        ) +
-        oval(384, 110, 41, 36, "#c08a50") +
-        oval(384, 110, 31, 27, "#240c08") +
-        stroke("M196 130 214 118 230 128 248 114", 5, "#a87a4c") +
-        wisp(
+        shaded(oval(168, 220, 34, 32, COAL), spray(176, 230, 20, 18, EARTH, 0.9)) +
+        patch("M112 278C122 262 134 262 142 284 134 294 120 290 112 278Z", COAL) +
+        limb(
           [
-            [386, 108, 14],
-            [420, 60, 24],
-            [470, 76, 30],
-            [516, 50, 38],
+            [230, 262, 11],
+            [282, 248, 14],
+            [320, 262, 10],
           ],
-          1.1,
+          CLAY,
         ) +
-        wisp(
+        shaded(oval(316, 122, 46, 42, HIDE)) +
+        shaded(oval(316, 124, 36, 33, COAL)) +
+        patch("M400 250 356 164 426 214 444 262Z", "#8d8073", spray(388, 196, 22, 30, CHALK, 1)) +
+        scraper.paint +
+        shaded(
+          oval(520, 372, 40, 20, CREAM),
+          spray(506, 362, 32, 14, CHALK, 1) + spray(534, 386, 36, 12, CLAY, 0.9),
+        ),
+    ) +
+    wisp(
+      [
+        [318, 118],
+        [340, 78],
+        [388, 66],
+        [420, 30],
+        [474, 26],
+      ],
+      30,
+    ) +
+    wisp(
+      [
+        [318, 112],
+        [312, 66],
+        [340, 34],
+        [326, 4],
+      ],
+      24,
+    ) +
+    fineLines(
+      scraper.lines +
+        stroke("M150 334 262 324", 5, SOOT) +
+        strokes(
           [
-            [380, 106, 12],
-            [390, 50, 18],
-            [420, 28, 22],
+            [166, 318, 0, 30],
+            [188, 316, 0, 30],
+            [210, 314, 0, 30],
+            [232, 312, 0, 30],
+            [254, 310, 0, 28],
           ],
-          0.7,
+          4,
+          SOOT,
         ) +
-        oval(96, 318, 39, 35, COAL) +
-        oval(96, 318, 33, 29, "#fbf0d4") +
-        stroke("M78 310 94 318 110 308", 5, "#a87a4c") +
-        placed(
-          524,
-          300,
-          1.1,
-          16,
-          inked(
-            "M-18-10C-24-60-10-100 0-116 10-100 24-60 18-10Z",
-            "#4a5460",
-            spray(-6, -60, 10, 40, "#c0d0e0", 0.8),
-            8,
-          ) +
-            bar(0, 0, 0, 76, 24, "#d89448") +
-            stroke("M-12 8H12M-12 20H12M-12 32H12", 5, "#5a2c14"),
+        strokes(
+          [
+            [262, 96, -12, -8],
+            [266, 136, -14, 4],
+            [362, 142, 12, 6],
+          ],
+          5,
+          BLOOD,
+        ) +
+        dots(
+          [
+            [40, 200],
+            [56, 226],
+            [38, 252],
+            [560, 160],
+            [572, 190],
+            [470, 390],
+          ],
+          5,
+          OCHRE,
         ),
     )
   );
 };
 
 export const TECHS = {
-  Dentistry: { seed: 398, draw: drilledTooth },
-  "Trauma Healing": { seed: 399, draw: pulledArrow },
-  Trepanning: { seed: 400, draw: holedSkull },
+  Dentistry: { seed: 398, draw: toothUnderTheDrill },
+  "Trauma Healing": { seed: 399, draw: arrowOutOfTheThigh },
+  Trepanning: { seed: 400, draw: openedSkull },
 };

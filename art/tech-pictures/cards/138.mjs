@@ -1,287 +1,450 @@
+import { lined, painted } from "../figures.mjs";
 import { blaze } from "../fire_and_stones.mjs";
-import { tufts } from "../fur.mjs";
-import { stroke, fill, spray, oval, pigment, COAL, strokes, fineLines } from "../paint.mjs";
-import { limb, placed } from "../shapes.mjs";
-import { rimmed, inked } from "../small_parts.mjs";
-import { bar, box, puffs, sparks } from "../workshop_parts.mjs";
-import { fighter } from "../realm_parts.mjs";
+import { grazer } from "../flock.mjs";
+import { dots, fineLines, hand, oval, pigment, shaded, spray, stroke, strokes } from "../paint.mjs";
+import {
+  BLOOD,
+  BRIGHT,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { farHerd, patch } from "../patches.mjs";
+import { inPose } from "../poses.mjs";
+import { limb, limbs, placed } from "../shapes.mjs";
 
-const dungForked = () => {
-  const farmer = fighter(350, 388, 1.2, 1, {
-    tunic: "#d8a02c",
-    trim: "#8a3c14",
-    skin: "#7a3a20",
+const forkAndHeap = () => {
+  const farmer = inPose("standing", {
+    at: [338, 246],
+    size: 0.96,
+    skin: COAL,
+    light: HIDE,
+    pelt: CREAM,
     hair: "short",
-    held:
-      bar(-62, -84, 96, -168, 9, "#f0c890", 7) +
-      puffs(
-        [
-          [126, -224, 20],
-          [154, -214, 22],
-          [138, -240, 16],
-        ],
-        "#5a3418",
-      ) +
-      stroke("M78-196 114-140M80-194 122-228M96-168 148-202M112-142 166-176", 15, COAL) +
-      stroke("M78-196 114-140M80-194 122-228M96-168 148-202M112-142 166-176", 7, "#c8d4e0"),
     arms: [
       [
-        [-34, -104],
-        [-16, -108],
+        [44, -58],
+        [90, -70],
       ],
       [
-        [30, -112],
-        [54, -146],
+        [4, -36],
+        [38, -20],
       ],
     ],
   });
-  const heap = [
-    [40, 350, 50],
-    [104, 352, 52],
-    [168, 352, 50],
-    [226, 366, 38],
-    [66, 300, 46],
-    [128, 296, 48],
-    [186, 316, 36],
-    [96, 252, 40],
-    [142, 252, 30],
-  ];
-  const sprout = (x, size) =>
+  const sprout = (x, y, size) =>
     placed(
       x,
-      392,
+      y,
       size,
       0,
-      bar(0, 0, 0, -56, 9, "#4a8a24", 7) +
-        inked("M0-26C-10-56-34-60-50-52-44-30-22-18 0-26Z", "#7ac83c", "", 7) +
-        inked("M0-42C8-76 34-80 52-70 46-48 22-34 0-42Z", "#7ac83c", "", 7),
+      limb(
+        [
+          [0, 0, 8],
+          [2, -26, 7],
+          [0, -52, 6],
+        ],
+        EARTH,
+      ) +
+        limbs(
+          [
+            [
+              [0, -22, 7],
+              [-16, -36, 16],
+              [-32, -40, 5],
+            ],
+            [
+              [0, -30, 7],
+              [17, -46, 16],
+              [34, -48, 5],
+            ],
+            [
+              [0, -50, 7],
+              [-5, -66, 14],
+              [2, -82, 4],
+            ],
+          ],
+          SOOT,
+        ),
     );
   return (
-    spray(320, 200, 300, 200, "#ffe0a0", 0.8) +
+    spray(420, 140, 240, 170, "#f0c080", 0.8) +
+    hand(302, 40, 0.46, 0, BLOOD) +
+    farHerd([["stag", 230, 62, 0.22]]) +
     pigment(
-      inked(
-        "M-20 172C10 92 92 86 122 140L118 236H92L88 200 40 206 36 262H8L-20 220Z",
-        "#fbf0d8",
-        oval(36, 146, 28, 22, "#5a2c14") + oval(92, 184, 18, 14, "#5a2c14"),
-        10,
-      ) +
-        rimmed(
-          [
-            [112, 128, 10],
-            [140, 160, 10],
-            [136, 204, 17],
-          ],
-          "#fbf0d8",
+      patch("M-10 374C150 362 440 366 610 376V420H-10Z", BLOOD) +
+        grazer(108, 152, 1.5, -1, CREAM, {
+          light: CHALK,
+          shade: CLAY,
+          far: CLAY,
+          spot: HIDE,
+          horns: SOOT,
+        }) +
+        patch(
+          "M-10 392C6 330 30 296 62 282 70 250 108 236 134 248 170 244 190 268 196 292 232 312 254 350 262 392Z",
+          SOOT,
+          spray(100, 270, 90, 50, HIDE, 1) + spray(170, 330, 70, 40, HIDE, 0.8),
         ) +
-        fill("M-10 384H612V420H-10Z", "#4a2412") +
-        puffs(heap, "#5a3418") +
-        heap
-          .map(([x, y, r]) => spray(x - r * 0.3, y - r * 0.4, r * 0.6, r * 0.4, "#c88a50", 0.8))
-          .join("") +
-        strokes(tufts(5, 26, 30, 262, 180, 110, 20, -8), 6, "#e8b858"),
+        limb(
+          [
+            [336, 268, 10],
+            [494, 140, 10],
+          ],
+          OCHRE,
+        ) +
+        limbs(
+          [
+            [
+              [482, 122, 9],
+              [510, 156, 9],
+            ],
+            [
+              [482, 122, 8],
+              [520, 92, 6],
+            ],
+            [
+              [496, 138, 8],
+              [534, 108, 6],
+            ],
+            [
+              [510, 156, 8],
+              [548, 126, 6],
+            ],
+          ],
+          "#8d8073",
+        ) +
+        shaded(
+          limbs(
+            [
+              [
+                [500, 96, 38],
+                [532, 96, 44],
+                [548, 120, 32],
+              ],
+            ],
+            SOOT,
+          ),
+          spray(518, 82, 34, 20, HIDE, 1),
+        ) +
+        farmer.paint +
+        sprout(446, 382, 0.74) +
+        sprout(504, 384, 0.92) +
+        sprout(564, 384, 1.1),
     ) +
-    pigment(farmer.paint) +
-    fineLines(farmer.lines) +
-    pigment(
-      sprout(452, 0.8) +
-        sprout(520, 1.05) +
-        sprout(578, 0.9) +
+    fineLines(
+      farmer.lines +
+        strokes(
+          [
+            [60, 320, 22, -8],
+            [100, 300, 20, 8],
+            [130, 340, 24, -6],
+            [70, 360, 22, 6],
+            [170, 320, 18, 10],
+            [190, 364, 24, -4],
+            [110, 276, 18, -4],
+            [30, 366, 18, 6],
+          ],
+          5,
+          OCHRE,
+        ) +
         [
-          [156, 214],
-          [196, 246],
-          [60, 226],
-          [212, 196],
-          [176, 176],
+          [210, 236],
+          [236, 258],
+          [198, 212],
+          [250, 226],
         ]
           .map(
             ([x, y]) =>
-              oval(x, y, 6, 5, COAL) +
-              oval(x - 5, y - 6, 6, 3, "#ffffff") +
-              oval(x + 5, y - 6, 6, 3, "#ffffff"),
+              oval(x, y, 5, 4, COAL) +
+              strokes(
+                [
+                  [x - 2, y - 3, -6, -7],
+                  [x + 2, y - 3, 6, -7],
+                ],
+                3,
+                CREAM,
+              ),
           )
-          .join(""),
+          .join("") +
+        dots(
+          [
+            [560, 160],
+            [540, 176],
+            [576, 188],
+          ],
+          5,
+          SOOT,
+        ) +
+        stroke("M60 262q-10-14 0-26t0-24M160 236q-10-14 0-26", 5, CREAM),
     )
   );
 };
 
-const terracedSlope = () => {
-  const steps = [0, 1, 2, 3, 4];
-  const terrace = (k) => {
-    const [left, right, top] = [-20, 190 + k * 92, 88 + k * 62];
-    const wall = `M${left} ${top + 24}Q${right * 0.6} ${top + 40} ${right} ${top + 18}V${top + 72}Q${right * 0.6} ${top + 94} ${left} ${top + 78}Z`;
-    const field = `M${left} ${top - 8}Q${right * 0.6} ${top + 4} ${right} ${top + 18}Q${right * 0.6} ${top + 42} ${left} ${top + 26}Z`;
-    const blocks = Array.from(
-      { length: Math.ceil(right / 38) },
-      (unused, j) => `M${j * 38 + (k % 2) * 16} ${top + 34}v44`,
-    ).join("");
-    return (
-      inked(
-        wall,
-        "#b07a48",
-        spray(right * 0.5, top + 50, right * 0.5, 24, "#f0c890", 0.6) +
-          stroke(
-            `${blocks}M${left} ${top + 56}Q${right * 0.6} ${top + 70} ${right} ${top + 46}`,
-            5,
-            "#5a3418",
-          ),
-        9,
-      ) + inked(field, k % 2 === 0 ? "#78b838" : "#e8c83c", "", 9)
-    );
-  };
-  const plants = steps.flatMap((k) =>
-    Array.from({ length: 3 + k * 2 }, (unused, j) => [
-      26 + j * 46,
-      108 + k * 62 + Math.min(14, j * 3),
-      0,
-      -20,
-    ]),
-  );
-  const digger = fighter(540, 300, 0.62, -1, {
-    tunic: "#d8301c",
-    skin: "#7a3a20",
-    hair: "short",
-    held:
-      bar(-10, -84, 84, -190, 9, "#8a5028", 7) +
-      inked("M70-196 96-210 116-168 96-158Z", "#5a6470", "", 7),
-    arms: [
-      [
-        [30, -114],
-        [32, -134],
-      ],
-    ],
-  });
-  return (
-    spray(330, 190, 300, 200, "#fff8e0", 0.8) +
-    pigment(
-      inked("M-20 420V60Q40 34 110 50C240 110 380 250 620 330V420Z", "#8a5c34", "", 11) +
-        steps.map(terrace).join("") +
-        strokes(plants, 8, "#2c6a24") +
-        limb(
-          [
-            [420, -10, 46],
-            [400, 60, 42],
-            [450, 120, 44],
-            [560, 150, 46],
-            [620, 180, 50],
-          ],
-          "#1c5a78",
-        ) +
-        limb(
-          [
-            [420, -10, 32],
-            [400, 60, 30],
-            [450, 120, 32],
-            [560, 150, 34],
-            [620, 180, 38],
-          ],
-          "#48b0d0",
-        ) +
+const ringedHill = () => {
+  const steps = [
+    [610, 330, OCHRE, STRAW, SOOT],
+    [520, 274, HIDE, CLAY, STRAW],
+    [430, 220, BRIGHT, STRAW, SOOT],
+    [342, 168, BLOOD, RUST, STRAW],
+    [254, 118, OCHRE, CHALK, SOOT],
+    [166, 70, HIDE, CLAY, STRAW],
+  ];
+  const digger = (x, y, look, pelt) =>
+    inPose("standing", {
+      at: [x, y],
+      size: 0.42,
+      look,
+      skin: COAL,
+      light: HIDE,
+      pelt,
+      hair: "short",
+      chest: [24, -72],
+      head: [56, -128],
+      arms: [
         [
-          [270, 96],
-          [320, 128],
+          [60, -40],
+          [84, -8],
+        ],
+        [
+          [50, -30],
+          [76, 2],
+        ],
+      ],
+    });
+  const diggers = [
+    digger(100, 246, 1, OCHRE),
+    digger(474, 304, -1, CREAM),
+    digger(296, 132, -1, CREAM),
+  ];
+  const tool = (x, y, look) =>
+    limb(
+      [
+        [x + look * 6, y - 26, 6],
+        [x + look * 54, y + 40, 6],
+      ],
+      HIDE,
+    ) +
+    limb(
+      [
+        [x + look * 54, y + 42, 11],
+        [x + look * 40, y + 54, 7],
+      ],
+      "#6d6157",
+    );
+  const plants = (wide, top, colour) =>
+    strokes(
+      Array.from({ length: Math.round(wide / 28) }, (unused, k) => {
+        const across = -0.86 + (1.72 * k) / (Math.round(wide / 28) - 1);
+        return [
+          90 + across * wide * 0.76,
+          440 - (440 - top) * Math.sqrt(1 - across * across * 0.94) + 23,
+          0,
+          -11,
+        ];
+      }),
+      6,
+      colour,
+    );
+  return (
+    spray(480, 90, 200, 130, "#f0dcae", 0.7) +
+    hand(560, 50, 0.5, 10, BLOOD) +
+    farHerd([["stag", 446, 60, 0.24, -1]]) +
+    pigment(
+      steps
+        .map(([wide, top, colour, light]) => {
+          const half = wide * 0.84;
+          const hill = (drop) =>
+            `M${90 - half} ${440 + drop}C${90 - half} ${top + drop + 20} ${90 - half * 0.56} ${top + drop} 90 ${top + drop}S${90 + half} ${top + drop + 20} ${90 + half} ${440 + drop}Z`;
+          return {
+            top,
+            art:
+              patch(hill(0), CREAM, spray(130, top + 4, half, 20, CHALK, 1)) +
+              patch(hill(11), colour, spray(130, top + 20, half * 0.8, 30, light, 1)),
+          };
+        })
+        .sort((a, b) => a.top - b.top)
+        .map(({ art }) => art)
+        .join("") +
+        [
+          [430, 130, 1],
+          [512, 176, 1.2],
+          [566, 118, 0.9],
         ]
-          .map(
-            ([x, y]) =>
-              box(x - 13, y - 26, 26, 36, "#a8602c", "", 7) +
-              oval(x, y - 26, 17, 8, COAL) +
-              oval(x, y - 26, 12, 5, "#f8d8a0"),
+          .map(([x, y, size]) =>
+            placed(
+              x,
+              y,
+              size,
+              0,
+              patch("M-18-22H18L26 22H-26Z", HIDE, spray(-8, 0, 16, 24, CLAY, 1)) +
+                shaded(oval(0, -22, 19, 8, STRAW)),
+            ),
           )
           .join("") +
-        digger.paint,
+        painted(diggers) +
+        tool(100, 232, 1) +
+        tool(474, 290, -1) +
+        tool(296, 118, -1),
     ) +
-    fineLines(digger.lines + stroke("M414 20Q408 50 424 84M470 122Q510 140 550 144", 5, "#ffffff"))
+    fineLines(
+      lined(diggers) + steps.map(([wide, top, , , mark]) => plants(wide, top, mark)).join(""),
+    )
   );
 };
 
-const forestFire = () => {
-  const tree = (x, y, size) =>
+const fireThroughTheTrees = () => {
+  const tree = (x, y, size, colour, light) =>
     placed(
       x,
       y,
       size,
       0,
-      bar(0, 0, 0, -50, 17, "#8a5028") +
-        puffs(
+      limbs(
+        [
           [
-            [-28, -74, 28],
-            [28, -74, 28],
-            [0, -104, 32],
-            [0, -70, 28],
+            [0, 60, 17],
+            [2, 10, 14],
+            [-20, -22, 9],
           ],
-          "#4a9a34",
-        ) +
-        spray(-12, -106, 26, 20, "#c8f080", 0.8),
+          [
+            [2, 14, 11],
+            [24, -20, 8],
+          ],
+        ],
+        SOOT,
+      ) +
+        [
+          [-28, -26, 27],
+          [2, -46, 31],
+          [31, -24, 26],
+          [2, -16, 24],
+        ]
+          .map(([dx, dy, r]) =>
+            shaded(
+              oval(dx, dy, r, r * 0.86, colour),
+              spray(dx - 8, dy - 10, r, r * 0.8, light, 0.9),
+            ),
+          )
+          .join(""),
     );
-  const stump = (x, y, size) =>
-    placed(
-      x,
-      y,
-      size,
-      0,
-      inked(
-        "M-22 0-16-44-4-34 4-50 14-36 18 0Z",
-        "#3a3230",
-        stroke("M-6-26V-6M6-30V-8", 5, "#ff6a1c"),
-        9,
-      ),
+  const trunk = (x, y, h) =>
+    patch(
+      `M${x - 15} ${y}L${x - 11} ${y - h}L${x - 3} ${y - h + 12}L${x + 4} ${y - h - 8}L${x + 12} ${y - h + 6}L${x + 15} ${y}Z`,
+      "#6d6157",
+      spray(x - 4, y - h * 0.5, 9, h * 0.5, RED_OCHRE, 1),
     );
-  const fires = [
-    [560, 128, 0.8],
-    [494, 170, 0.95],
-    [424, 212, 1.05],
-    [346, 254, 1.15],
-    [262, 300, 1.25],
-    [172, 346, 1.35],
-    [74, 392, 1.4],
-  ];
-  const bearer = fighter(470, 396, 0.88, -1, {
-    tunic: "#f0c890",
-    trim: "#8a3c14",
-    skin: "#a85a30",
-    hair: "short",
-    held: bar(44, -120, 78, -180, 11, "#8a5028", 7) + placed(80, -184, 0.6, 14, blaze(0, 0, 1)),
+  const burner = inPose("standing", {
+    at: [474, 296],
+    size: 0.62,
+    look: -1,
+    skin: STRAW,
+    light: CHALK,
+    pelt: BLOOD,
+    hair: "bun",
     arms: [
       [
-        [26, -108],
-        [46, -124],
+        [24, -40],
+        [40, -10],
+      ],
+      [
+        [40, -70],
+        [78, -92],
       ],
     ],
   });
   return (
-    spray(300, 230, 330, 200, "#ff8a2c", 1) +
     pigment(
-      inked("M-20 420V380L620 110V420Z", "#8a8078", spray(420, 340, 200, 80, "#c8c0b8", 0.6), 4) +
+      patch(
+        "M-10-10H610V60C480 120 330 200 210 300 160 344 120 390 100 420H-10Z",
+        HIDE,
+        spray(180, 100, 260, 130, CLAY, 0.8),
+      ) +
+        tree(62, 78, 1, OCHRE, STRAW) +
+        tree(164, 62, 1.05, CLAY, STRAW) +
+        tree(270, 58, 1, BRIGHT, STRAW) +
+        tree(376, 48, 0.92, CLAY, STRAW) +
+        tree(112, 172, 1.1, BRIGHT, STRAW) +
+        tree(220, 150, 1.05, OCHRE, STRAW) +
+        tree(40, 270, 1.15, CLAY, STRAW) +
+        patch(
+          "M610 80C480 140 340 214 230 310 180 354 140 390 124 420H610Z",
+          COAL,
+          spray(420, 300, 200, 90, EARTH, 0.7),
+        ) +
         [
-          [60, 150, 1],
-          [150, 120, 1],
-          [246, 128, 1],
-          [340, 110, 0.9],
-          [430, 92, 0.8],
-          [100, 244, 1.1],
-          [204, 222, 1.05],
-          [306, 190, 0.95],
-          [20, 262, 1],
+          [78, 418, 1.02],
+          [140, 372, 1],
+          [204, 320, 0.98],
+          [272, 268, 0.94],
+          [340, 224, 0.88],
+          [406, 186, 0.8],
+          [468, 152, 0.72],
+          [526, 122, 0.64],
+          [580, 94, 0.56],
         ]
-          .map((spot) => tree(...spot))
+          .map(([x, y, size]) => blaze(x, y, size))
           .join("") +
-        fires.map((spot) => blaze(...spot)).join("") +
-        [
-          [562, 218, 0.8],
-          [390, 306, 0.95],
-          [270, 384, 1.1],
-          [560, 330, 1.1],
-          [370, 396, 1.05],
-        ]
-          .map((spot) => stump(...spot))
-          .join("") +
-        bearer.paint,
+        trunk(286, 386, 48) +
+        trunk(362, 336, 42) +
+        trunk(378, 400, 52) +
+        trunk(556, 250, 38) +
+        trunk(566, 384, 54) +
+        trunk(452, 238, 34) +
+        burner.paint +
+        limb(
+          [
+            [438, 252, 8],
+            [410, 222, 9],
+          ],
+          OCHRE,
+        ),
     ) +
-    fineLines(bearer.lines + sparks(5, 26, 300, 170, 290, 120))
+    fineLines(
+      burner.lines +
+        dots(
+          [
+            [300, 170],
+            [240, 214],
+            [360, 130],
+            [180, 250],
+            [420, 100],
+            [480, 70],
+            [540, 44],
+            [330, 300],
+            [240, 372],
+            [430, 300],
+            [520, 200],
+            [320, 350],
+            [500, 390],
+            [430, 370],
+          ],
+          5,
+          STRAW,
+        ) +
+        strokes(
+          [
+            [250, 400, 30, -4],
+            [410, 350, 26, 4],
+            [500, 210, 26, -6],
+            [520, 330, 24, 6],
+          ],
+          5,
+          "#6d6157",
+        ),
+    )
   );
 };
 
 export const TECHS = {
-  Fertilizer: { seed: 413, draw: dungForked },
-  "Altering Land": { seed: 414, draw: terracedSlope },
-  "Slash-and-Burn": { seed: 415, draw: forestFire },
+  Fertilizer: { seed: 413, draw: forkAndHeap },
+  "Altering Land": { seed: 414, draw: ringedHill },
+  "Slash-and-Burn": { seed: 415, draw: fireThroughTheTrees },
 };

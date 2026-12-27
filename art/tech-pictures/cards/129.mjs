@@ -1,113 +1,354 @@
-import { ground } from "../background.mjs";
-import { face, painted, lined } from "../figures.mjs";
+import { aurochs, ground } from "../background.mjs";
+import { face, lined, painted } from "../figures.mjs";
 import { tufts } from "../fur.mjs";
-import { stroke, fill, spray, oval, hand, dots, pigment, strokes, fineLines } from "../paint.mjs";
-import { COAL, SOOT, BLOOD, RUST, OCHRE, STRAW, CREAM, CHALK } from "../palette.mjs";
-import { patch, bulk, softly, grass, farHerd } from "../patches.mjs";
-import { helmet, fighter, battlements, spearAt } from "../realm_parts.mjs";
-import { limb, limbs, within, placed } from "../shapes.mjs";
-import { inked } from "../small_parts.mjs";
-import { bar, box } from "../workshop_parts.mjs";
+import {
+  H,
+  dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
+  pigment,
+  shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BLOOD,
+  BONE,
+  BRIGHT,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bulk, farHerd, grass, patch, softly } from "../patches.mjs";
+import { inPose } from "../poses.mjs";
+import { around, limb, limbs, placed, within } from "../shapes.mjs";
 
-const cityOnHill = () => {
-  const home = (x, y, w, h, roof) =>
-    box(x, y, w, h, "#fbf0d8", fill(`M${x + w / 2 - 6} ${y + 12}h12v18h-12Z`, COAL), 8) +
-    inked(`M${x - 8} ${y}L${x + w / 2} ${y - 32}L${x + w + 8} ${y}Z`, roof, "", 8);
-  const tower = (x, y, h) =>
-    battlements(x, y, 62, h, 3, "#e8a850", "#fff0c0", "#a86428") +
-    fill(`M${x + 24} ${y + 66}v-14q7-12 14 0v14Z`, COAL);
-  const field = (d, colour) => inked(d, colour, "", 7);
+const cityOnTheMound = () => {
+  const tower = (x, y, w, h, colour, light) =>
+    patch(
+      `M${x - w / 2} ${y}H${x - w / 6}V${y + 12}H${x + w / 6}V${y}H${x + w / 2}V${y + h}H${x - w / 2}Z`,
+      colour,
+      spray(x - w * 0.25, y + h * 0.3, w * 0.5, h * 0.5, light, 1) +
+        spray(x + w * 0.4, y + h, w * 0.6, h * 0.5, SOOT, 0.7),
+    );
+  const home = (x, y, wall, roof) =>
+    patch(
+      `M${x - 24} ${y}H${x + 24}V${y + 60}H${x - 24}Z`,
+      wall,
+      spray(x - 8, y + 10, 24, 30, CHALK, 0.9),
+    ) +
+    patch(
+      `M${x - 34} ${y + 4} ${x} ${y - 32} ${x + 34} ${y + 4}Z`,
+      roof,
+      spray(x - 8, y - 14, 20, 14, RUST, 0.8),
+    ) +
+    oval(x, y + 24, 7, 9, COAL);
   return (
-    spray(300, 130, 300, 170, "#fff6dc", 0.8) +
+    spray(300, 120, 300, 150, "#f0dcae", 0.6) +
+    hand(48, 48, 0.5, -10, BLOOD) +
+    farHerd([
+      ["stag", 548, 62, 0.24, -1],
+      ["bison", 60, 180, 0.5],
+    ]) +
     pigment(
-      inked(
-        "M-20 420C20 330 90 262 170 240H430C510 262 580 330 620 420Z",
-        "#6a9a3c",
-        spray(240, 290, 200, 60, "#d0e080", 0.7),
-        10,
+      patch(
+        "M-10 420C40 330 90 262 150 248H450C520 262 560 330 610 420Z",
+        HIDE,
+        spray(220, 280, 160, 60, CLAY, 1) + spray(440, 400, 200, 60, SOOT, 0.8),
       ) +
-        field("M-20 420C-6 372 20 350 40 330L160 352 130 420Z", "#f0c040") +
-        field("M160 352 300 358 300 420H130Z", "#a8c850") +
-        field("M300 358 452 350 480 420H300Z", "#f0c040") +
-        field("M452 350 560 328 620 420H480Z", "#a8c850") +
-        bar(300, 96, 300, 10, 8, "#8a5028", 6) +
-        inked("M304 10 380 22 352 36 380 52 304 58Z", "#d8301c", "", 7) +
-        home(176, 122, 56, 60, "#c8401c") +
-        home(376, 118, 56, 60, "#2c7a9a") +
-        home(238, 96, 54, 70, "#2c7a9a") +
-        home(312, 92, 60, 70, "#c8401c") +
-        battlements(130, 156, 340, 104, 10, "#f0bc6a", "#fff4d0", "#b87434") +
-        tower(98, 96, 172) +
-        tower(440, 96, 172) +
-        tower(210, 128, 136) +
-        tower(328, 128, 136) +
-        inked(
-          "M274 262V214Q300 176 326 214V262Z",
-          "#4a2410",
-          stroke("M287 190V262M313 190V262M274 226H326", 5, "#d8a04c"),
-          9,
+        limb(
+          [
+            [300, 38, 7],
+            [300, 6, 6],
+          ],
+          SOOT,
+        ) +
+        patch("M302 4C326 14 340 0 364 8L356 32C338 26 322 38 302 30Z", RED_OCHRE) +
+        tower(300, 38, 74, 150, STRAW, CHALK) +
+        home(222, 112, CREAM, BLOOD) +
+        home(378, 112, CREAM, RED_OCHRE) +
+        home(172, 150, BONE, RED_OCHRE) +
+        home(428, 150, BONE, BLOOD) +
+        home(262, 154, BONE, HIDE) +
+        home(342, 154, CREAM, BLOOD) +
+        patch(
+          "M116 196H140V208H164V196H188V208H212V196H236V208H364V196H388V208H412V196H436V208H460V196H484V286H116Z",
+          OCHRE,
+          spray(200, 210, 110, 40, CHALK, 0.8) + spray(400, 290, 130, 40, HIDE, 0.9),
+        ) +
+        tower(110, 160, 66, 136, CLAY, STRAW) +
+        tower(490, 160, 66, 136, CLAY, STRAW) +
+        tower(246, 184, 48, 112, CLAY, STRAW) +
+        tower(354, 184, 48, 112, CLAY, STRAW) +
+        patch("M272 292V240C278 212 322 212 328 240V292Z", COAL) +
+        patch(
+          "M276 290H324C330 330 352 370 384 420H252C276 370 280 330 276 290Z",
+          STRAW,
+          spray(300, 320, 50, 60, CHALK, 0.8),
+        ) +
+        limbs(
+          [
+            [
+              [60, 342, 17],
+              [160, 326, 15],
+              [252, 326, 11],
+            ],
+            [
+              [20, 388, 19],
+              [130, 372, 18],
+              [240, 372, 13],
+            ],
+          ],
+          BRIGHT,
+        ) +
+        limbs(
+          [
+            [
+              [350, 326, 11],
+              [440, 326, 15],
+              [540, 342, 17],
+            ],
+            [
+              [378, 372, 13],
+              [470, 372, 18],
+              [582, 388, 19],
+            ],
+          ],
+          BLOOD,
         ),
+    ) +
+    fineLines(
+      dots(
+        [
+          [300, 78],
+          [284, 106],
+          [316, 106],
+          [110, 204],
+          [490, 204],
+          [246, 222],
+          [354, 222],
+        ],
+        6,
+        SOOT,
+      ) +
+        strokes(
+          [
+            [60, 338, 0, -12],
+            [96, 332, 0, -12],
+            [132, 326, 0, -12],
+            [168, 322, 0, -12],
+            [204, 320, 0, -12],
+            [390, 320, 0, -12],
+            [426, 322, 0, -12],
+            [462, 324, 0, -12],
+            [498, 330, 0, -12],
+            [534, 336, 0, -12],
+          ],
+          5,
+          SOOT,
+        ) +
+        dots(
+          [
+            [140, 230],
+            [172, 244],
+            [204, 228],
+            [398, 228],
+            [430, 244],
+            [460, 230],
+          ],
+          4.5,
+          HIDE,
+        ) +
+        aurochs(300, 356, 0.42, HIDE),
     )
   );
 };
 
-const longFront = () => {
+const palaceWithRoofGarden = () => {
   const column = (x) =>
-    inked(
-      `M${x - 15} 140H${x + 15}L${x + 18} 292H${x - 18}Z`,
-      "#fbf0d8",
-      stroke(`M${x - 5} 146V290M${x + 6} 146V290`, 4, "#c8a878"),
-      8,
+    patch(
+      `M${x - 15} 176H${x + 15}L${x + 12} 292H${x - 12}Z`,
+      CREAM,
+      spray(x - 6, 220, 10, 70, CHALK, 1) + spray(x + 14, 240, 10, 70, CLAY, 0.9),
     ) +
-    inked(`M${x - 30} 118H${x + 30}L${x + 16} 144H${x - 16}Z`, "#2c8aa0", "", 8) +
-    box(x - 26, 286, 52, 16, "#f0b838", "", 7);
+    limb(
+      [
+        [x - 17, 172, 15],
+        [x + 17, 172, 15],
+      ],
+      BRIGHT,
+    ) +
+    limb(
+      [
+        [x - 16, 296, 13],
+        [x + 16, 296, 13],
+      ],
+      CLAY,
+    );
+  const palm = (x, y, size) =>
+    placed(
+      x,
+      y,
+      size,
+      0,
+      limb(
+        [
+          [0, 0, 13],
+          [3, -34, 10],
+          [0, -66, 9],
+        ],
+        CLAY,
+      ) +
+        limbs(
+          [-2.9, -2.3, -1.57, -0.85, -0.25].map((turn) => [
+            [0, -66, 9],
+            [Math.cos(turn) * 28, -72 + Math.sin(turn) * 26, 11],
+            [Math.cos(turn) * 48, -54 + Math.sin(turn) * 22, 4],
+          ]),
+          COAL,
+        ),
+    );
   const guard = (x, look) =>
-    fighter(x, 392, 0.62, look, {
-      tunic: "#2c8aa0",
-      trim: "#f0b838",
-      skin: "#e0a060",
+    inPose("standing", {
+      at: [x, 334],
+      size: 0.44,
+      look,
+      skin: COAL,
+      light: HIDE,
+      pelt: OCHRE,
       hair: "short",
-      cap: helmet("#f0b838", "#fbf0d8"),
-      held: spearAt(48, 0, 48, -240),
       arms: [
         [
-          [26, -108],
-          [48, -118],
+          [10, -40],
+          [30, -20],
+        ],
+        [
+          [30, -56],
+          [48, -80],
         ],
       ],
     });
-  const guards = [guard(46, 1), guard(554, -1)];
+  const guards = [guard(66, 1), guard(534, -1)];
   return (
-    spray(300, 200, 330, 190, "#f0a860", 0.55) +
+    spray(300, 90, 320, 130, "#c2562f", 0.7) +
+    hand(36, 40, 0.4, -10, OCHRE) +
+    hand(564, 40, 0.4, 10, OCHRE, -1) +
     pigment(
-      box(34, 116, 532, 190, "#4a1c28", "", 10) +
-        inked(
-          "M250 306V188Q300 134 350 188V306Z",
-          "#f8c050",
-          spray(300, 250, 50, 60, "#fff4c0", 0.9),
-          9,
+      palm(110, 110, 0.86) +
+        palm(180, 112, 0.7) +
+        palm(420, 112, 0.7) +
+        palm(490, 110, 0.86) +
+        patch(
+          "M216 58H384V170H216Z",
+          OCHRE,
+          spray(260, 80, 80, 50, CHALK, 0.9) + spray(370, 160, 60, 50, HIDE, 0.7),
         ) +
-        [70, 146, 222, 378, 454, 530].map(column).join("") +
-        box(14, 82, 572, 38, "#f0b838", stroke("M14 101H586", 12, "#d8401c"), 10) +
-        inked(
-          "M120 82 300 14 480 82Z",
-          "#fbf0d8",
-          oval(300, 58, 22, 20, "#f0b838") +
-            stroke("M262 60Q222 36 184 64M338 60Q378 36 416 64", 9, "#2c8aa0"),
-          10,
+        limb(
+          [
+            [208, 54, 18],
+            [392, 54, 18],
+          ],
+          CREAM,
         ) +
-        [0, 1, 2, 3]
-          .map((k) => box(196 - k * 32, 302 + k * 24, 208 + k * 64, 25, "#f8e4c0", "", 8))
+        shaded(oval(300, 98, 27, 26, RED_OCHRE), spray(292, 90, 20, 18, RUST, 1)) +
+        patch("M26 164H574V304H26Z", COAL) +
+        limb(
+          [
+            [24, 124, 30],
+            [576, 124, 30],
+          ],
+          STRAW,
+        ) +
+        limb(
+          [
+            [20, 154, 24],
+            [580, 154, 24],
+          ],
+          BRIGHT,
+        ) +
+        [54, 116, 178, 422, 484, 546].map(column).join("") +
+        patch(
+          "M238 306V214C246 172 354 172 362 214V306Z",
+          BRIGHT,
+          spray(280, 214, 50, 50, CHALK, 1) + spray(340, 300, 50, 40, HIDE, 0.8),
+        ) +
+        [
+          [4, 304, 596, BONE],
+          [-10, 332, 610, CLAY],
+          [-10, 360, 610, BONE],
+          [-10, 388, 610, CLAY],
+        ]
+          .map(([x, y, end, colour]) =>
+            patch(
+              `M${x} ${y}H${end}V${y + 30}H${x}Z`,
+              colour,
+              spray(300, y + 4, 280, 12, CHALK, 0.7),
+            ),
+          )
           .join("") +
-        inked(
-          "M272 302H328L352 400H248Z",
-          "#d8301c",
-          stroke("M284 302 264 400M316 302 336 400", 5, "#f0b838"),
-          7,
-        ) +
+        patch("M262 304H338L372 420H228Z", BLOOD, spray(290, 330, 50, 60, RUST, 0.9)) +
         painted(guards),
     ) +
-    fineLines(lined(guards))
+    fineLines(
+      lined(guards) +
+        strokes(
+          around(10, 300, 98, 1, 1).map(([x, y]) => [
+            300 + (x - 300) * 33,
+            98 + (y - 98) * 32,
+            (x - 300) * 11,
+            (y - 98) * 11,
+          ]),
+          5,
+          BLOOD,
+        ) +
+        strokes(
+          [
+            [87, 278, 0, -110],
+            [513, 278, 0, -110],
+          ].map(([x]) => [x, 372, 0, -118]),
+          5,
+          CREAM,
+        ) +
+        stroke(
+          "M50 128 70 118 90 128 110 118 130 128 150 118 170 128 190 118M410 128 430 118 450 128 470 118 490 128 510 118 530 128 550 118",
+          5,
+          BLOOD,
+        ) +
+        dots(
+          [
+            [270, 232],
+            [300, 226],
+            [330, 232],
+            [270, 262],
+            [330, 262],
+            [300, 256],
+          ],
+          5,
+          HIDE,
+        ) +
+        dots(
+          [
+            [256, 400],
+            [262, 370],
+            [270, 340],
+            [344, 400],
+            [338, 370],
+            [330, 340],
+          ],
+          5,
+          OCHRE,
+        ),
+    )
   );
 };
 
@@ -331,7 +572,7 @@ const lionThrone = () => {
 };
 
 export const TECHS = {
-  "City State": { seed: 386, draw: cityOnHill },
-  Palace: { seed: 387, draw: longFront },
+  "City State": { seed: 386, draw: cityOnTheMound },
+  Palace: { seed: 387, draw: palaceWithRoofGarden },
   Monarchy: { seed: 388, draw: lionThrone },
 };

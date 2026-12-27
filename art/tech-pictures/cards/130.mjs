@@ -1,161 +1,327 @@
-import { hut } from "../camp_parts.mjs";
-import { painted, lined } from "../figures.mjs";
+import { lined, painted } from "../figures.mjs";
 import { blaze } from "../fire_and_stones.mjs";
-import { tufts, fur } from "../fur.mjs";
-import { stroke, fill, spray, oval, dots, pigment, strokes, fineLines } from "../paint.mjs";
-import { COAL, SOOT, HIDE, BLOOD, RED_OCHRE, CREAM } from "../palette.mjs";
-import { patch, bulk, softly, grass, farHerd, bandsOn } from "../patches.mjs";
-import { helmet, fighter, roundShield, spearAt } from "../realm_parts.mjs";
-import { limb, limbs, within, placed } from "../shapes.mjs";
-import { rimmed, inked } from "../small_parts.mjs";
-import { bar } from "../workshop_parts.mjs";
+import { fur, tufts } from "../fur.mjs";
+import { dots, fill, fineLines, oval, pigment, shaded, spray, stroke, strokes } from "../paint.mjs";
+import {
+  BLOOD,
+  BRIGHT,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bandsOn, bulk, farHerd, grass, patch, softly } from "../patches.mjs";
+import { inPose } from "../poses.mjs";
+import { fighter } from "../realm_parts.mjs";
+import { around, limb, limbs, placed, within } from "../shapes.mjs";
 
-const giantShadow = () => {
-  const cowering = (x, look, colour) =>
+const shadowOverThePeople = () => {
+  const cowering = (x, y, look, skin, pelt) =>
+    inPose("kneeling", {
+      at: [x, y],
+      size: 0.62,
+      look,
+      skin,
+      light: CHALK,
+      shade: HIDE,
+      pelt,
+      hair: look === 1 ? "bun" : "short",
+      chest: [44, -44],
+      head: [82, -78],
+      arms: [
+        [
+          [96, -40],
+          [104, -108],
+        ],
+        [
+          [92, -50],
+          [86, -122],
+        ],
+      ],
+    });
+  const crowd = [
+    cowering(42, 344, 1, STRAW, RED_OCHRE),
+    cowering(132, 352, 1, CLAY, CREAM),
+    cowering(558, 344, -1, STRAW, CREAM),
+    cowering(468, 352, -1, CLAY, RED_OCHRE),
+  ];
+  const burning = (x, y, size) =>
     placed(
       x,
-      392,
-      0.92,
+      y,
+      size,
       0,
-      inked("M-44 6C-52-34-30-66 2-64 26-62 32-34 30-20L38 8Z", colour, "", 9) +
-        oval(24, -58, 22, 21, COAL) +
-        oval(30, -52, 15, 15, "#d8905a") +
-        rimmed(
-          [
-            [-2, -46, 16],
-            [26, -86, 14],
-            [48, -66, 12],
-          ],
-          "#d8905a",
-          COAL,
-          7,
-        ),
-      look,
+      patch("M-46 40-34-24 0-60 34-24 46 40Z", COAL, spray(0, 20, 30, 40, RUST, 0.9)) +
+        blaze(0, -36, 0.62),
     );
-  const fist =
-    limb(
-      [
-        [366, 170, 84],
-        [452, 150, 62],
-        [462, 84, 50],
-      ],
-      COAL,
-    ) + oval(462, 58, 45, 42, COAL);
   return (
-    spray(300, 190, 330, 260, "#ff7a1c", 1) +
-    spray(300, 130, 240, 180, "#ffd040", 0.95) +
     pigment(
-      fill("M206 420C214 330 184 230 204 172Q300 120 396 172C416 230 386 330 394 420Z", COAL) +
+      patch(
+        "M-10 26C140-6 460-4 610 30V330H-10Z",
+        BLOOD,
+        spray(300, 150, 300, 190, RUST, 1) + spray(300, 90, 170, 110, BRIGHT, 0.7),
+      ) +
+        patch("M-10 322C150 310 440 312 610 324V420H-10Z", SOOT) +
+        burning(66, 252, 1) +
+        burning(538, 246, 1) +
         limb(
           [
-            [220, 178, 84],
-            [128, 226, 64],
-            [132, 314, 50],
+            [204, 190, 74],
+            [152, 246, 58],
+            [186, 314, 44],
+            [202, 344, 40],
           ],
           COAL,
         ) +
-        fist +
-        oval(300, 86, 52, 60, COAL) +
-        strokes(
+        limb(
           [
-            [262, 60, -26, -10],
-            [272, 42, -20, -24],
-            [290, 32, -8, -26],
-            [312, 32, 10, -26],
-            [330, 44, 22, -22],
-            [340, 62, 26, -8],
+            [384, 176, 76],
+            [462, 172, 60],
+            [470, 104, 50],
+            [462, 70, 46],
           ],
-          15,
           COAL,
         ) +
-        fill("M264 84 292 96 290 106 268 102ZM336 84 308 96 310 106 332 102Z", "#ff4a1c") +
-        fill("M272 124Q300 112 328 124L320 134 310 124 300 134 290 124 280 134Z", "#ff4a1c"),
+        patch(
+          "M182 172C214 138 256 142 272 128H324C344 142 392 134 414 160 414 230 392 300 404 420H194C208 310 186 240 182 172Z",
+          COAL,
+          spray(300, 250, 90, 90, EARTH, 0.8),
+        ) +
+        shaded(oval(298, 90, 48, 54, COAL)) +
+        limbs(
+          [
+            [
+              [262, 58, 24],
+              [230, 32, 13],
+              [222, 4, 6],
+            ],
+            [
+              [334, 58, 24],
+              [366, 32, 13],
+              [374, 4, 6],
+            ],
+          ],
+          COAL,
+        ) +
+        limbs(
+          [
+            [
+              [438, 60, 23],
+              [440, 36, 21],
+            ],
+            [
+              [458, 56, 23],
+              [460, 30, 21],
+            ],
+            [
+              [478, 58, 23],
+              [482, 34, 20],
+            ],
+            [
+              [436, 78, 22],
+              [492, 74, 24],
+            ],
+          ],
+          COAL,
+        ) +
+        patch("M264 78 292 92 266 98Z", BRIGHT, spray(276, 88, 14, 10, CHALK, 1)) +
+        patch("M334 78 306 92 332 98Z", BRIGHT, spray(322, 88, 14, 10, CHALK, 1)) +
+        patch("M270 118C290 108 308 108 328 118 316 134 282 134 270 118Z", RED_OCHRE) +
+        painted(crowd),
     ) +
     fineLines(
-      stroke("M430 44Q462 30 494 46M436 64V82M454 64V86M472 64V84M488 62V78", 6, "#ff9a3c"),
-    ) +
-    pigment(
-      hut(52, 330, 1.25, "#5a2814", "#c86a30") +
-        hut(556, 330, 1.25, "#5a2814", "#c86a30") +
-        blaze(48, 288, 0.95) +
-        blaze(560, 288, 0.95) +
-        cowering(130, 1, "#fbf0d8") +
-        cowering(224, 1, "#e8b840") +
-        cowering(384, -1, "#58b0b8") +
-        cowering(478, -1, "#fbf0d8"),
+      lined(crowd) +
+        stroke("M276 119 284 125 292 118 300 125 308 118 316 125 322 119", 4, CREAM) +
+        strokes(
+          [
+            [438, 50, 12, 2],
+            [460, 46, 12, 2],
+          ],
+          4,
+          HIDE,
+        ) +
+        dots(
+          [
+            [60, 130],
+            [104, 90],
+            [140, 150],
+            [510, 60],
+            [546, 120],
+            [566, 80],
+            [30, 80],
+            [180, 40],
+          ],
+          4.6,
+          STRAW,
+        ) +
+        strokes(
+          [
+            [230, 186, 26, 12],
+            [230, 204, 26, 12],
+            [370, 186, -26, 12],
+            [370, 204, -26, 12],
+          ],
+          6,
+          BLOOD,
+        ),
     )
   );
 };
 
-const RED_SIDE = {
-  tunic: "#d8301c",
-  trim: "#fbe0a0",
-  skin: "#7a3a20",
-  hair: "short",
-  cap: helmet("#f0b838", "#fbf0d8"),
-};
-const BLUE_SIDE = {
-  tunic: "#2c6ab0",
-  trim: "#fbf0d8",
-  skin: "#e0a060",
-  hair: "short",
-  cap: helmet("#b8c4d0", "#1c2c50"),
-};
-const clash = () => {
-  const thrust = (colours, shieldColour, boss) => ({
-    ...colours,
-    held: spearAt(-46, -84, 96, -186),
-    arms: [
-      [
-        [16, -110],
-        [34, -142],
+const twoArmiesClash = () => {
+  const fighter = (x, y, look, skin, light, pelt, plume, disc, ring) => {
+    const at = ([dx, dy]) => [x + dx * look * 0.78, y + dy * 0.78];
+    const man = inPose("running", {
+      at: [x, y],
+      size: 0.78,
+      look,
+      skin,
+      light,
+      pelt,
+      hair: "short",
+      arms: [
+        [
+          [70, -80],
+          [104, -112],
+        ],
+        [
+          [56, -46],
+          [84, -40],
+        ],
       ],
-    ],
-    shield: roundShield(8, -88, 33, shieldColour, boss),
-  });
-  const red = thrust(RED_SIDE, "#fbf0d8", "#d8301c");
-  const blue = thrust(BLUE_SIDE, "#f0c040", "#2c6ab0");
-  const armies = [
-    fighter(62, 356, 0.86, 1, red),
-    fighter(538, 356, 0.86, -1, blue),
-    fighter(136, 372, 0.92, 1, red),
-    fighter(464, 372, 0.92, -1, blue),
-    fighter(216, 392, 1, 1, red),
-    fighter(384, 392, 1, -1, blue),
+    });
+    const [handX, handY] = at([104, -112]);
+    const [headX, headY] = at([56, -134]);
+    const [shieldX, shieldY] = at([72, -36]);
+    return {
+      paint:
+        limb(
+          [
+            [handX - look * 92, handY - 14, 11],
+            [handX + look * 78, handY + 12, 11],
+          ],
+          HIDE,
+        ) +
+        patch(
+          `M${handX + look * 70} ${handY - 4}L${handX + look * 114} ${handY + 17}L${handX + look * 66} ${handY + 28}Z`,
+          "#8d8073",
+          spray(handX + look * 80, handY + 6, 16, 8, CHALK, 1),
+        ) +
+        man.paint +
+        limb(
+          [
+            [headX + look * 14, headY - 28, 13],
+            [headX - look * 10, headY - 36, 20],
+            [headX - look * 32, headY - 16, 15],
+            [headX - look * 38, headY + 10, 8],
+          ],
+          plume,
+        ) +
+        shaded(
+          oval(shieldX, shieldY, 33, 37, disc),
+          spray(shieldX - 10, shieldY - 14, 28, 26, light, 0.7),
+        ),
+      lines:
+        man.lines +
+        oval(shieldX, shieldY, 9, 10, ring) +
+        dots(around(9, shieldX, shieldY, 23, 26), 3.6, ring),
+    };
+  };
+  const left = [
+    fighter(24, 266, 1, COAL, HIDE, CREAM, OCHRE, RED_OCHRE, CREAM),
+    fighter(100, 258, 1, COAL, HIDE, OCHRE, CREAM, BLOOD, CREAM),
+    fighter(178, 266, 1, COAL, HIDE, CREAM, OCHRE, RED_OCHRE, CREAM),
   ];
-  const arrow = (x, y, turn, colour) =>
+  const right = [
+    fighter(576, 266, -1, STRAW, CHALK, BLOOD, COAL, CREAM, BLOOD),
+    fighter(500, 258, -1, STRAW, CHALK, COAL, BLOOD, CHALK, COAL),
+    fighter(422, 266, -1, STRAW, CHALK, BLOOD, COAL, CREAM, BLOOD),
+  ];
+  const armies = [...left, ...right];
+  const shaft = (x, y, turn) =>
     placed(
       x,
       y,
-      1.35,
+      1,
       turn,
-      bar(-40, 0, 30, 0, 5, "#fbf0d8", 6) +
-        fill("M26-10 50 0 26 10Z", COAL) +
-        fill("M-48-10-30 0-48 10-34 10-20 0-34-10Z", colour, `stroke="${COAL}" stroke-width="3"`),
-    );
-  const banner = (x, colour, mark) =>
-    bar(x, 250, x, 24, 9, "#5a2c14", 6) +
-    inked(`M${x - 34} 30H${x + 34}V112L${x} 92 ${x - 34} 112Z`, colour, mark, 8);
-  return (
-    spray(300, 200, 320, 200, "#ffe0a8", 0.7) +
-    pigment(
-      banner(40, "#d8301c", oval(40, 62, 15, 15, "#fbe0a0")) +
-        banner(560, "#2c6ab0", fill("M560 44 576 72H544Z", "#fbf0d8")) +
+      limb(
         [
-          [140, 46, 24, "#d8301c"],
-          [228, 34, 14, "#d8301c"],
-          [196, 92, 28, "#d8301c"],
-          [276, 82, 30, "#d8301c"],
-          [454, 44, 156, "#2c6ab0"],
-          [366, 32, 166, "#2c6ab0"],
-          [410, 92, 152, "#2c6ab0"],
-          [336, 110, 150, "#2c6ab0"],
-        ]
-          .map((args) => arrow(...args))
-          .join("") +
-        fill("M-10 384H612V420H-10Z", "#5a2c18"),
+          [-38, 0, 9],
+          [36, 0, 9],
+        ],
+        BLOOD,
+      ) +
+        patch("M28-13 58 0 28 13Z", COAL) +
+        patch("M-56-13H-26L-18 0-26 13H-56L-46 0Z", CREAM),
+    );
+  return (
+    spray(300, 90, 320, 110, "#f0c080", 0.6) +
+    pigment(
+      patch(
+        "M-10 358C150 346 440 348 610 360V420H-10Z",
+        BLOOD,
+        spray(300, 370, 300, 30, HIDE, 0.8),
+      ) +
+        shaft(150, 42, 24) +
+        shaft(236, 72, 28) +
+        shaft(92, 84, 22) +
+        shaft(270, 28, 20) +
+        shaft(356, 50, 156) +
+        shaft(440, 34, 158) +
+        shaft(504, 80, 154) +
+        shaft(396, 92, 150) +
+        painted(armies) +
+        limb(
+          [
+            [250, 392, 22],
+            [300, 388, 26],
+            [340, 392, 20],
+          ],
+          COAL,
+        ) +
+        shaded(oval(366, 390, 15, 14, COAL)),
     ) +
-    armies.map(({ paint, lines }) => pigment(paint) + fineLines(lines)).join("")
+    fineLines(
+      lined(armies) +
+        strokes(
+          [
+            [288, 158, -10, -22],
+            [300, 152, 0, -26],
+            [312, 158, 10, -22],
+            [280, 172, -20, -8],
+            [320, 172, 20, -8],
+          ],
+          6,
+          CREAM,
+        ) +
+        strokes(
+          [
+            [274, 380, 4, 18],
+            [288, 378, 4, 18],
+          ],
+          4,
+          CREAM,
+        ) +
+        dots(
+          [
+            [60, 386],
+            [140, 392],
+            [200, 384],
+            [430, 392],
+            [510, 386],
+            [560, 396],
+          ],
+          5,
+          OCHRE,
+        ),
+    )
   );
 };
 
@@ -290,7 +456,7 @@ const marchingColumn = () => {
 };
 
 export const TECHS = {
-  "Terror Power": { seed: 389, draw: giantShadow },
-  Warfare: { seed: 390, draw: clash },
+  "Terror Power": { seed: 389, draw: shadowOverThePeople },
+  Warfare: { seed: 390, draw: twoArmiesClash },
   Soldiers: { seed: 391, draw: marchingColumn },
 };
