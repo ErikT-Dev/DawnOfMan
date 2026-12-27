@@ -1123,10 +1123,15 @@ note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
       goat), both without outlines, for herds and backgrounds. An even dark patch round a pale thing looks like an outline: let the dark cloth run out of the picture or
       give it another shape. Steam is `softly` outside `pigment`. Rows of small ears are too faint at 60 pixels: draw a few large ones.
     - `C:/Temp/claude/s/512382133815/scratchpad/f45/` has the helper scripts too; `sub` in `s.py` replaces code anywhere in a card file and says when it did not find it.
-  - [ ] **F4.6** Cards 102 to 114, 39 pictures: 102 Dry Walling, Quarry, Carving Tool; 103 Cart, Sled, Roller Logs; 104 Band, Language, Words; 105
+  - [x] **F4.6** Cards 102 to 114, 39 pictures: 102 Dry Walling, Quarry, Carving Tool; 103 Cart, Sled, Roller Logs; 104 Band, Language, Words; 105
     Chariot, Spoke, Potters Wheel; 106 Street Paving, Shovel, Roads; 107 Smoke Signals, Pipe, Smoking Food; 108 Pastry, Bread, Flour; 109 Monuments,
     Altar, Sacred Place; 110 Property, Caste System, Labor Division; 111 Cotton Cloth, Blanket, Seasonal Life; 112 Arsenic Bronze, Metal Fusion,
     Smelting; 113 Heavy Shield, Iron Weapons, Sword; 114 Meteoric Iron, Smithy, Forge.
+    - Done (2026-12-27). For the next parts: `around` ends a full turn after 0, not after its start angle: give it the end too, or wheel spokes stand unevenly.
+      Tools hung in a row read as letters (a hammer as T, an axe as P): hang them head down and slanted. Bands of flame are blended inside one patch with the `melt`
+      filter, or they look like coloured outlines. Things lying on pale limestone need a dark slope or ground behind them. A small standing `inPose` needs its hip
+      168 times its size below the top edge.
+    - `C:/Temp/claude/s/512382133815/scratchpad/f46/` has the helper scripts too, unchanged.
   - [ ] **F4.7** Cards 115 to 126, 34 pictures: 115 Bronze Armor, Bronze Weapons, Bronze Jewelry; 116 Bronze Tools, Bronze, Tin; 117 Iron Tools, Iron,
     Iron Ore Mine; 118 Sailboat, Shipyard, Sail; 119 Dog Herding, Herding; 120 Watering, Water Well; 121 Writing, Symbol System, Administration; 122
     Market, Grain Receipt, Granary; 123 Metal Money, Obsidian Money, Currency; 124 Water System, Cellars, Wine; 125 Palisade, Village, Hunting Camp;
