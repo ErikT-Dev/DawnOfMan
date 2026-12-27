@@ -1104,10 +1104,15 @@ note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
     - `C:/Temp/claude/s/512382133815/scratchpad/f43/` has the helper scripts too; `sub` in `e1.py` replaces code in a drawing whatever its line breaks.
   - The coordinator looked at all 95 later pictures that stay (2026-12-27): two break the rules and are corrected with F4.4: Hunting Rituals (71, dark outlines
     round the bison) and Net (65, pinkish ears, old parts with an edge).
-  - [ ] **F4.4** Cards 77 to 89, 38 pictures: 77 Dog, Taming; 78 Silver Mine, Gold Mine, Luxury Resources; 79 Gold Ornaments, Metal Working, Gold
+  - [x] **F4.4** Cards 77 to 89, 38 pictures: 77 Dog, Taming; 78 Silver Mine, Gold Mine, Luxury Resources; 79 Gold Ornaments, Metal Working, Gold
     Nuggets; 80 Copper Jewelry, Copper Weapons, Copper Tools; 81 Domestic Grain, Planting, Forest Gardening; 82 Mobile Home, Hide Tent, Hide Boat; 83
     Home Decoration, Hearth, Water Carrying; 84 Home Culture, Straw Material, Mud Hut; 85 Shield, Mask, War Chanting; 86 Shared Ceremony, Diplomacy,
     Territory Claim; 87 Masonry, Mortar, Bricks; 88 Collective Raising, Different Skills, Gender Division; 89 Sulfur Pesticide, Cat, Pest Control.
+    - Done (2026-12-27), with Hunting Rituals and Net. For the next parts: short bent cracks on blocks and stones read as signs, so stone gets dots or one long crack.
+      A big head needs a neck of `bulk` under it (`face` draws none). A pale sheaf or feather on yellow rock lies on a dark cloth. Rings round a thin arm look like
+      ribs: make the arm wide. Black open mouths look like snouts: paint them red with one chalk line of teeth. Copper is `RUST` with `STRAW` light and `BLOOD` shade,
+      gold is `BRIGHT` with `CHALK` or `STRAW` light, stone and iron are grey (`#8d8073`).
+    - `C:/Temp/claude/s/512382133815/scratchpad/f44/` has the helper scripts too; its `put.py` also replaces drawings written without braces.
   - [ ] **F4.5** Cards 90 to 101, 35 pictures: 90 Domestic Wheat, Plant Breeding; 91 Linen Cloth, Linen Making, Domestic Flax; 92 Woolen Clothing,
     Wool, Sheep; 93 Poultry, Pig, Animal Breeding; 94 Horse, Pastoralism, Animal Husbandry; 95 Animal Milk, Cattle, Goat; 96 Beer, Malting Grain,
     Domestic Barley; 97 Animal Skins, Cannibalism, Warrior Culture; 98 Leather Armor, Leather Clothes, Skin Bag; 99 Hoe, Sickle, Digging Stick; 100
