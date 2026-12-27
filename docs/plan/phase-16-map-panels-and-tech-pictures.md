@@ -529,6 +529,8 @@ Settled while the ground for finding F4 was made (Q175).
   game's download. Option: a browser that reads them, slower and not on hand in every check. Shows up nowhere.
 - Protected (WF-04), `tools/tech-pictures/` (`isCavePaint.ts`, `otherColoursIn.ts`, `techPictureColours.test.ts`): the colour check of Q175.1. It allows no exception
   for any of the 456 pictures; the list of pictures still to repaint, which it had while F4 was built, is gone. Option: none. Shows up in `npm run check`.
+- Q175.5: Symbols (28) shows single cave signs, such as rings, a ladder and a grid, as its subject, though the note wants no writing. They stay, since they are
+  the tech itself. Option: another scene, without signs. Shows up on its card.
 
 ## Waiting for the owner
 
@@ -1168,8 +1170,14 @@ note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
       Mixture (23), Symbols (28), Club (32), Hafting (35) and Awl (43); `inked` (the cloaks) in Blessing Rituals (75). By eye also a dark edge of their own in Tribal
       Identity (60, the banner), Woodworking (46, the chisel), Catching Animals (53, the noose) and Pot Decorations (44, the pot).
     - `C:/Temp/claude/s/512382133815/scratchpad/f4-9.png` is the sheet. The rulebook page is still to be published.
-  - [ ] **F4.10** Thin dark edges in pictures that otherwise stay; the scenes do not change: Sharpening, Blowpipe, Herbal Mixture, Symbols, Club, Hafting, Awl,
+  - [x] **F4.10** Thin dark edges in pictures that otherwise stay; the scenes do not change: Sharpening, Blowpipe, Herbal Mixture, Symbols, Club, Hafting, Awl,
     Blessing Rituals, Woodworking, Pot Decorations, Catching Animals, Tribal Identity, Dance Rituals (masks), Digging and Weaving (hands).
+    - Done (2026-12-27). Hands are `fist` or `bulk`; the awl and the chisel have a light and a darker side; the pit in Digging is wider, so that it is no rim round
+      the arms; the chisel's cut in Woodworking lies beside it. Symbols keeps its signs (Q175.5). `grip` and `inked` are gone. All 456 pictures were drawn again:
+      only these 15 and Using Tools (10) changed, which lost its one small dark stroke and now matches its code.
+    - Seen in the code and by eye, not on the list and left as they are: a dark edge of their own round the fingers in Hammerstone (24), the hand in Earthenware (40)
+      and the bare trunk in Oak Bark Tanning (57); a thin brown one round the folded arms in Body Language (7), which is in the approved first batch.
+    - `C:/Temp/claude/s/512382133815/scratchpad/f4-10.png` is the sheet. F4 stays open until the rulebook page is published.
 - [x] **F5** "Scout" and its gold tiles show when the game will refuse a scouting (FE-02, UI2.2, Q154.1): `canScout` in `UnitControls.tsx`, `scoutingChoiceOf.ts`
   (line 53) and `faceDownNeighbours.ts` ignore `unit_tapped`, `no_move_left` and `cannot_pay` of `startScouting.ts`. Seen with a tapped Warrior. Add a `scout`
   list per unit to `tileChoices` (`UnitTileChoices.ts`) from the engine's own rejections, use it in the client, test the three cases. Protocol 15 stays, as it is

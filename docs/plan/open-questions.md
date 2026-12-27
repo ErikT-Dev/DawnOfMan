@@ -6390,4 +6390,6 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      Clay Tablet already have. Easy to undo.
   4. **`sharp` 0.35.5** (development only, released 2026-09-27) reads the WebP files for the check. Miniflare already installs this version, so nothing new is
      downloaded; 0 KB in the client bundle. Without it a browser would have to read them, as the drawing tool does. Easy to undo.
+  5. **Symbols shows signs.** Its picture (card 28) is a wall of single cave signs, though the note wants no writing. They stay, since signs are what the tech is
+     about and they spell nothing. Option: another scene without signs. Easy to undo.
 - **Where:** `tools/tech-pictures/`, `art/tech-pictures/palette.mjs`, `art/tech-pictures/patches.mjs`, `art/tech-pictures/scenes.txt`, `package.json`.
