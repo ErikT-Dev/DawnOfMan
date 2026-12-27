@@ -16,6 +16,7 @@ import {
   strokes,
   fineLines,
 } from "../paint.mjs";
+import { bulk, patch } from "../patches.mjs";
 import { limb, limbs, within, placed, around } from "../shapes.mjs";
 
 const callingFace = () => {
@@ -171,17 +172,21 @@ const talkingBodies = () => {
     arms: [],
     legs: frontLegs(300, 276, 20),
   });
-  const foldedArm = (side) => {
+  const foldedArm = (side, colour) => {
     const joints = [
       [300 + side * 30, 192, 28],
       [300 + side * 40, 224, 27],
-      [300 + side * 22, 246, 25],
-      [300 - side * 26, 208, 18],
+      [300 + side * 20, 244, 21],
+      [300 - side * 28, 206, 15],
     ];
-    const rim = joints.map(([x, y, width]) => [x, y, width + 9]);
-    return limb(rim, "#4a2010") + limb(joints, "#e8d2a4");
+    return bulk([joints], colour, { light: "#fff2d0", shade: "#a4683a" });
   };
-  const crossed = foldedArm(1) + foldedArm(-1);
+  const shadedChest = patch(
+    "M272 186C286 172 314 172 328 186L330 254H270Z",
+    "#a4683a",
+    spray(300, 180, 40, 26, "#e8d2a4", 0.9),
+  );
+  const crossed = foldedArm(1, "#c8965c") + foldedArm(-1, "#f2dfb4");
   const welcoming = person({
     isFront: true,
     size: 0.95,
@@ -215,13 +220,14 @@ const talkingBodies = () => {
     hand(200, 206, 0.62, -8, "#d8973a") +
     hand(400, 262, 0.62, 10, "#c2562f") +
     hand(204, 330, 0.5, 14, "#e8d2a4") +
-    pigment(ground(394, "#a87a4a") + painted(people) + crossed) +
+    pigment(ground(394, "#a87a4a") + painted(people) + shadedChest) +
     fineLines(
       lined(people) +
-        stroke("M298 214 288 230M308 222 298 238", 4, BLOOD) +
         stroke("M66 66 62 50M104 80 104 62M142 66 146 50", 5, CREAM) +
         strokes(tufts(9, 50, 10, 390, 580, 10, 1, -14), 2.6, "#d8a04c"),
-    )
+    ) +
+    pigment(crossed) +
+    fineLines(stroke("M286 226 296 241M299 216 309 231", 4, BLOOD))
   );
 };
 

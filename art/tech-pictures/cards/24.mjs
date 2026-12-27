@@ -15,7 +15,7 @@ import {
   strokes,
 } from "../paint.mjs";
 import { BLOOD, BONE, COAL, CREAM, HIDE, RUST, SOOT, STRAW } from "../palette.mjs";
-import { farHerd, grass, patch } from "../patches.mjs";
+import { bulk, farHerd, grass, patch } from "../patches.mjs";
 import { around, limb, limbs, placed, within } from "../shapes.mjs";
 
 const flakedAxe = () => {
@@ -230,11 +230,7 @@ const grippedCobble = () => {
     const long = 96 + (k % 3) * 34;
     return `M214 300L${214 + dx * long * 0.5 - dy * 14} ${300 + dy * long * 0.42 + dx * 12}L${214 + dx * long} ${300 + dy * long * 0.8}`;
   });
-  const finger = (points) =>
-    limb(
-      points.map(([x, y, width]) => [x, y, width + 7]),
-      "#2a0f08",
-    ) + limb(points, "#c2562f");
+  const finger = (points) => bulk([points], RUST, { light: "#e08a58", shade: BLOOD });
   return (
     spray(240, 280, 300, 190, "#d89048", 0.8) +
     `<g opacity=".65">${fineLines(bison(70, 60, 0.6, "#c08a5a", "#2a1a12") + stagAt(150, 62, 0.22, "#c9a67a"))}</g>` +

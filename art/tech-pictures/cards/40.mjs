@@ -61,15 +61,7 @@ const dryingBowls = () => {
         bowl(300, 140, 0.94, "#b04a24", "#f0a070") +
         bowl(158, 306, 1.08, "#9a3c1c", "#e08a58") +
         bowl(442, 306, 1.08, "#b04a24", "#f0a070") +
-        reach
-          .map((points) =>
-            limb(
-              points.map(([x, y, width]) => [x, y, width + 7]),
-              "#1c0a06",
-            ),
-          )
-          .join("") +
-        limbs(reach, "#6a2814") +
+        reach.map((points) => bulk([points], "#6a2814", { light: "#a4562c" })).join("") +
         oval(406, 104, 9, 7, "#d8c8b8"),
     ) +
     fineLines(
@@ -84,7 +76,7 @@ const dryingBowls = () => {
             [400, 168],
           ],
           4,
-          "#5a7a88",
+          CHALK,
         ) +
         stroke("M286 372C296 366 306 366 314 372", 3, CREAM),
     )
