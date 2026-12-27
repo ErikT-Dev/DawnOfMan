@@ -972,6 +972,7 @@ Weekly usage at the start: 24 %.
 | Builder 17.11 | 15 | 206,687 | 27 | done |
 | Builder 17.12 | 33 | 217,119 | 44 | done; three checks over 5 minutes while Chrome was busy |
 | Builder 18 | 19 | 257,394 | 35 | done; rulebook page published |
+| Finisher | 38 | 135,375 | 45 | done; F1 and F2 found |
 
 #### Finisher (2026-12-27)
 
@@ -990,6 +991,8 @@ Findings:
   in "Your units", and "Human in Shrublands" matched 2 buttons. Depends on the random setup; the same loop is on master.
 - [ ] **F2** The browser job at 2560x1440 took 19.0 of its 20 minutes, above the 18 at which "Effects on formats and budgets" says to split it over
   two jobs in this phase (`.github/workflows/check.yml`, protected).
+- [ ] **F3** The retaken screenshots grow `harness/screens/` by about 490 MB, for good once merged. The coordinator took that commit (f460009, never
+  pushed) off the branch. After the other fixes: retake them in a much smaller form and record how.
 
 ## Report
 
