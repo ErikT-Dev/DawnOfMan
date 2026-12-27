@@ -226,6 +226,14 @@ Settled while planning (Q151). **Hard to undo** first.
 - Q151.17: clicking a line of "Your tile bonuses" replaces what was chosen in Find, and choosing in Find replaces the line. Option: light up both.
   Shows up on the map.
 
+- Q151.2: the version of the messages goes from 14 to 15 once for the whole phase. Option: once per item. Shows up at the deploy: open pages
+  ask to be reloaded.
+- Q151.6: M3.3 and U6.2 keep their numbers with their new wording. Option: retire them for new numbers. Shows up on the rulebook page.
+- Q151.13: the new rule texts waited for your go-ahead to publish the rulebook page. Option: change the spec before the page. Shows up nowhere any
+  more: you gave it on 2026-12-26.
+- Q151.18: the new card pictures move from phase 15 to this phase, and phase 15 waits for 16. Option: leave them in 15. Shows up in the plan.
+- Q151.19: the test pages lay in a folder outside the repository, and item 18 deleted them. Option: keep them. Shows up nowhere.
+
 Settled at the start of the phase (Q152).
 
 - Q152.2: of the new icons only the colours of Health and Strength are on the rulebook page. They are published together with the new rules,
@@ -253,6 +261,8 @@ Settled while building item 3.2 (Q154).
 
 - Q154.1: a tile can be chosen only when the game would accept the action at that moment, its cost included; outside the player's turn no tile
   can. Option: also show tiles the player cannot pay for, or in other players' turns. Shows up in which tiles glow (items 7.1 and 8).
+- Q154.2: where several ways lead an escaping unit to the same tile, the server picks the first free one and the screen gets only the tile.
+  Option: the screen picks the way. Shows up nowhere.
 - Protected (WF-04), `tools/simulator/findViewProblems.ts`: the simulator expects the tiles that can be chosen in every view. Option: none. Shows
   up nowhere.
 
@@ -260,7 +270,9 @@ Settled while building item 4 (Q155).
 
 - Q155.1: the fog covers every hex within 7 of the middle of the map, as on the test page. In about 1 match of 1,000 the island reaches its
   edge, and the water next to such a tile shows outside the fog once the tile is discovered. Option: a fog one ring larger. Shows up on the map.
+- Q155.2: the fog's swirls are drawn once when a match opens and then stand still. Option: a picture file, which has to be loaded. Shows up on the map.
 - Q155.3: the sea picture is 251 KB instead of 389 KB, with no visible difference. Option: the first file. Shows up behind the map.
+- Q155.4: the screen is dark blue instead of beige until the sea picture has loaded. Option: beige. Shows up for a moment when a match opens.
 - Protected (WF-04), `tools/harness/runProjectChecks.ts` and the new `measureMatchPictures.ts` and `MATCH_PICTURES.ts`: the budget
   `match-pictures` is measured. Option: none. Shows up in the harness report.
 
@@ -309,6 +321,9 @@ Settled while building item 2 (Q158).
   player lacks the unlocked part or a choice waits. Option: only after those answers. Shows up only to someone who sends made-up messages.
 - Q158.2 (spec M3.1): undiscovered Waterbody no longer counts for the tech "All Waterbody count as trade range". Option: count it, which tells the
   player where it lies. Shows up when trading with that tech.
+- Q158.3 (spec M3.1), **a rule that works differently now**: an undiscovered tile can never be domesticated. Until now a tribe with "Domestication range +1"
+  could domesticate one whose type fitted, without having seen it. Option: keep allowing it, which tells the player what lies there. Shows
+  up when domesticating with that tech.
 - Protected (WF-04), `harness/required.yaml`: "Every player sees where the face-down hexes lie but nothing else about them" leaves the list; in its place is
   "Players see a face-down hex only when it is next to a face-up one" (the table under Required scenarios). Option: none, since it says what the
   old rule said. Shows up in the harness report.
@@ -451,6 +466,7 @@ Settled while building item 13 (Q169).
 - Q169.2: the stone edge takes the place of the empty margin inside each panel. Option: larger panels. Shows up on the whole game screen.
 - Q169.3: every browser test that takes a picture of the game screen fails when a text on slate has a contrast under 4.5 to 1 on the slate's
   lightest or darkest patch. Option: a check by eye.
+- Q169.4: the two slate pictures are only in `public/rock-panels/`, no longer in `art/`. Option: a copy in both. Shows up nowhere.
 - Protected (WF-04), `tools/harness/MATCH_PICTURES.ts`: the slate and its edge count in `match-pictures`. Option: none. Shows up in the harness report.
 
 Settled while building item 14 (Q170).
@@ -471,6 +487,8 @@ Settled while building item 15 (Q171).
   tech picture; the first batch is shown to you before the rest are drawn.
 - Q171.3: the large picture stands beside the tech, on the side with most room, up to 640 pixels wide, and goes when the pointer leaves. Each small
   picture is a stop for the Tab key. Option: always in the middle of the screen. Shows up in Discoveries.
+- Q171.4: while the pictures were being painted, a list told the game which techs had one. Option: ask the server for each. Shows up nowhere any more:
+  the list went with the placeholders in item 18.
 - Protected (WF-04), `tools/harness/runProjectChecks.ts`, `measureTechPictures.ts` and its test: `tech-picture-small` and `tech-picture-large` are
   measured. Option: none. Shows up in the harness report.
 
@@ -485,10 +503,20 @@ Settled while building item 18 (Q173).
   more in the page. Shows up on the claude.ai page and on the site at `/rules/`.
 - Q173.2: the sentence above the cards says "with a picture for each tech" instead of "with the pictures printed on them". Option: the old sentence, no
   longer true. Shows up on both rules pages.
+- Q173.3: the site's own rules page uses the tech pictures the game already serves. Option: a second copy of them. Shows up nowhere.
 - Protected (WF-04), `tools/rulebook/` (`RULEBOOK_PATHS.ts`, `expectedRulebookFiles.ts`, `checkPublishedRulebook.ts`, `gameDataScript.ts`,
   `renderGameDataSections.ts`, `writeRulesPageToSite.ts`, the new `withSiteTechPictures.ts`, `page/cards.js`, `page/style.css` and 3 tests): the page and
   its check use `public/tech-pictures/small/` instead of `docs/rulebook/art/`, and a new test wants a picture for each of the 456 techs. Option: none.
   Shows up on both rules pages.
+
+Settled while fixing the review's findings (Q174).
+
+- Q174.1: "Scout" shows, and its tiles glow, only when the unit can scout at that moment: not tapped, a move left, and Food, Action and Influence to
+  pay for it. Option: always next to the fog, and a refusal after the click. Shows up in the bottom bar.
+- Q174.2, protected (WF-04), `.github/workflows/check.yml`: the browser tests at 2560x1440 run in two jobs of 38 tests each, since one job took 19.0 of its 20
+  minutes. Option: a longer limit. Shows up in GitHub's check.
+- Q174.3, protected (WF-04), `kit.json`: `tools/tech-pictures/` is protected too, since the picture budgets read a file there. Option: leave it out.
+  Shows up nowhere.
 
 ## Waiting for the owner
 
@@ -987,13 +1015,20 @@ Weekly usage at the start: 24 %.
 
 Findings:
 
-- [ ] **F1** `e2e/eventSpots.spec.ts` "a player sees each event spot's effect on the hexes of its type" fails when two of the player's units have the
+- [x] **F1** `e2e/eventSpots.spec.ts` "a player sees each event spot's effect on the hexes of its type" fails when two of the player's units have the
   same name (TE-07): `eventHexUnit` in `e2e/eventSpotsOnHexes.ts` (line 36, and line 47 too) clicks `getByRole("button", { name: unit, exact: true })`
   in "Your units", and "Human in Shrublands" matched 2 buttons. Depends on the random setup; the same loop is on master.
-- [ ] **F2** The browser job at 2560x1440 took 19.0 of its 20 minutes, above the 18 at which "Effects on formats and budgets" says to split it over
+  - Fixed (2026-12-27): it goes through the list by place and name (`ownUnitOn.ts`) and still checks every unit. `unitActions.spec.ts` made the same mistake and
+    is fixed the same way; the phase's other browser tests pick by place or on a map of their own.
+- [x] **F2** The browser job at 2560x1440 took 19.0 of its 20 minutes, above the 18 at which "Effects on formats and budgets" says to split it over
   two jobs in this phase (`.github/workflows/check.yml`, protected).
+  - Fixed (2026-12-27): two jobs with Playwright's `--shard`, 38 tests each, together the same 76 as before. By the times of run 52131715539 they take about 9
+    and 11 minutes, the setup included. The Deploy workflow looks only at the conclusion of the whole Check run, so the jobs' names do not matter to it.
+  - For the releaser: 1920x1080 is still one job and took 17.8 minutes in that run.
 - [ ] **F3** The retaken screenshots grow `harness/screens/` by about 490 MB, for good once merged. The coordinator took that commit (f460009, never
   pushed) off the branch. After the other fixes: retake them in a much smaller form and record how.
+
+After the fixes of F1, F2 and F5 to F8 `npm run check` passed in 4.41 minutes, and so did the browser tests of the screens they touch.
 
 Phase reviewer (2026-12-27, at `d234a7f`): ready after fixes. The shoreline, the tests, the protected files and the placeholders gave no findings; 16 of the
 note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
@@ -1003,15 +1038,20 @@ note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
   of the first 24 is above 0.3%. It starts at card 27 and is densest from card 61. Thick dark outlines from about card 69 (`inked`, `rimmed`, `rimmedLimbs`
   in `small_parts.mjs`, used in 82, 66 and 55 card files). Letters in Alphabet, signs in Writing, Clay Tablet and Symbol System. The owner's "yes good as
   is" was about the first batch only. The coordinator looked at a sheet of 12 and agrees.
-- [ ] **F5** "Scout" and its gold tiles show when the game will refuse a scouting (FE-02, UI2.2, Q154.1): `canScout` in `UnitControls.tsx`, `scoutingChoiceOf.ts`
+- [x] **F5** "Scout" and its gold tiles show when the game will refuse a scouting (FE-02, UI2.2, Q154.1): `canScout` in `UnitControls.tsx`, `scoutingChoiceOf.ts`
   (line 53) and `faceDownNeighbours.ts` ignore `unit_tapped`, `no_move_left` and `cannot_pay` of `startScouting.ts`. Seen with a tapped Warrior. Add a `scout`
   list per unit to `tileChoices` (`UnitTileChoices.ts`) from the engine's own rejections, use it in the client, test the three cases. Protocol 15 stays, as it is
   not live. `abilityPlacesOf.ts` does the same in a small way since before this phase; it can wait.
-- [ ] **F6** Decisions in `open-questions.md` without a line under For the owner's approval: Q158.3 (domesticating a face-down hex is now always refused: a
+  - Fixed (2026-12-27): `tileChoices.units[].scout`, made by trying `startScouting.ts` on each neighbour; the button and the gold tiles come from it alone
+    (Q174.1), and `faceDownNeighbours.ts` is gone. Tests cover the three refusals and the button. `abilityPlacesOf.ts` is left as it is.
+- [x] **F6** Decisions in `open-questions.md` without a line under For the owner's approval: Q158.3 (domesticating a face-down hex is now always refused: a
   changed rule), Q151.2, Q151.6, Q151.13, Q151.18, Q151.19, Q154.2, Q155.2, Q155.4, Q169.4, Q171.4 (out of date since item 18) and Q173.3.
-- [ ] **F7** `tools/tech-pictures/` is not in `kit.json` `protectedPaths`, though the picture budgets read its `TECH_PICTURES_FOLDER.ts` (WF-20). Add it, with a line for
+  - Fixed (2026-12-27): a line for each of the 12.
+- [x] **F7** `tools/tech-pictures/` is not in `kit.json` `protectedPaths`, though the picture budgets read its `TECH_PICTURES_FOLDER.ts` (WF-20). Add it, with a line for
   the owner's approval.
-- [ ] **F8** `decisions.md` (D2, line 24) still says the pictures of `docs/rulebook/art/` may be used; say that phase 16 replaced them.
+  - Fixed (2026-12-27).
+- [x] **F8** `decisions.md` (D2, line 24) still says the pictures of `docs/rulebook/art/` may be used; say that phase 16 replaced them.
+  - Fixed (2026-12-27).
 
 ## Report
 

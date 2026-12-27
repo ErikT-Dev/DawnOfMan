@@ -27,6 +27,8 @@ None.
 - **Decision:** the pictures on the discovery cards (`docs/rulebook/art/`) may be used while the
   game is built, but every one of them is recreated before the game is released.
 - **Why:** they are not free to use.
+- **Since phase 16 (2026-12-27):** the paintings of D15 have replaced them. `docs/rulebook/art/` is no longer in the
+  repository, and nothing uses its pictures any more.
 
 ### D3. Land types are terrain; food and extra types are icons
 

@@ -6362,3 +6362,17 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   3. **The site's own rules page** takes the pictures from `/tech-pictures/`, where the game has them, instead of a second copy. Easy to undo.
 - **Where:** `tools/rulebook/`, `docs/rulebook/published.json`, `src/client/CardPicture.tsx`, `src/client/techPictureUrl.ts`,
   `tools/tech-pictures/techPictures.test.ts`, `e2e/CARD_IN_ROW.ts`.
+
+## Q174. Settled while the review's findings were fixed (phase 16)
+
+- **From:** the fixer of findings F1, F2 and F5 to F8 (2026-12-27).
+- **Questions and solutions:**
+  1. **When a unit can scout.** The screen offered "Scout" next to any fog, also to a tapped unit, one without a move left or a tribe that could not pay. The
+     view now lists for each unit the tiles a scouting can begin with, tried on the engine's own `startScouting.ts` as Q154.1 does for the other
+     actions, and the button and the gold tiles follow that list. The protocol stays 15, which is not live yet. Option: the refusal after the
+     click. Easy to undo.
+  2. **The browser tests at 2560x1440** took 19.0 of 20 minutes. Playwright's `--shard` divides them over two jobs of 38 tests; no list of files has to be
+     kept, so a new test cannot be left out. Option: a longer limit, or a list of files per job. Easy to undo.
+  3. **`tools/tech-pictures/` in `protectedPaths`** (WF-20): the budget check reads `TECH_PICTURES_FOLDER.ts` there. Easy to undo.
+- **Where:** `src/shared/UnitTileChoices.ts`, `src/rules/unitTileChoicesOf.ts`, `src/client/UnitControls.tsx`, `src/client/scoutingChoiceOf.ts`,
+  `src/client/useScouting.ts`, `.github/workflows/check.yml`, `kit.json`.
