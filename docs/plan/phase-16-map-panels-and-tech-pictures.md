@@ -1143,11 +1143,16 @@ note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
       another figure show through it: clip them with `within`, as in Palisade. `put.py` keeps an old top-level helper when a new drawing has a local one of the same
       name: remove it by hand.
     - `C:/Temp/claude/s/512382133815/scratchpad/f47/` has the helper scripts too, unchanged.
-  - [ ] **F4.8** Cards 127 to 140, 39 pictures: 127 Treasury, Economic Power, Metal Coins; 128 Trade Routes, Merchant Bank, Merchant; 129 City State,
+  - [x] **F4.8** Cards 127 to 140, 39 pictures: 127 Treasury, Economic Power, Metal Coins; 128 Trade Routes, Merchant Bank, Merchant; 129 City State,
     Palace; 130 Terror Power, Warfare; 131 Mathematics, Library; 132 Strategic Point, Stone Wall, Watch Tower; 133 Dentistry, Trauma Healing,
     Trepanning; 134 Priesthood, Incense, Cleansing Space; 135 Horse Messenger, Cavalry, Horseback Riding; 136 Craftsmanship, Material Gather, Food
     Producing; 137 Bronze Sculpture, Metal Casting, Hammer; 138 Fertilizer, Altering Land, Slash-and-Burn; 139 Court, Clay Tablet, Code of Laws; 140
     Strategies, Mapping, Parchment.
+    - Done (2026-12-27). For the next parts: Watch Tower (132) is a dark tower with a fire on top, so Lighthouse gets a pale tower, sea and another layout; Palace (129)
+      has columns, a flat roof and a red stair, so Temple needs another front. Red and white bands make any tower a lighthouse. A dark arch behind a gate looks like
+      an outline: let the gate fill the opening. Dark blobs with two points on top look like cats. `lines` of a figure behind a table show through it: clip them with
+      `within`, as in Merchant Bank. `flock.mjs` now has `camel`; `gallopingHorse` is in card 135.
+    - `C:/Temp/claude/s/512382133815/scratchpad/f48/` has the helper scripts too; its `put.py` also finds the drawings of `flock.mjs`.
   - [ ] **F4.9** Cards 141 to 152, 35 pictures: 141 Entertainment, Festivals, Polytheism; 142 Stoneware, Kiln, Pit-Kiln; 143 Slave Market, Slavery,
     War Capture; 144 Culinary Art, Aristocracy; 145 Heroism, Literature, Philosophy; 146 Cheese, Yogurt, Dairy Products; 147 Religious Leader,
     Religious Power, Human Sacrifice; 148 Salting Leather, Salting Food, Salt Mine; 149 Torch, Bow Drill, Bonfire; 150 Lighthouse, Sea Trade, River
