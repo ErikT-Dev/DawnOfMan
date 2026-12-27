@@ -1018,6 +1018,7 @@ Weekly usage at the start: 24 %.
 | Fixer F4, ground and sample | 17 | 259,597 | 48 | partial; the owner then said yes to all 329 |
 | Fixer F4.1 | 18 | 282,269 | 38 | done; the coordinator looked at the sheet |
 | Fixer F4.2 | 16 | 244,876 | 38 | done; the coordinator looked at the sheet |
+| Fixer F4.3 | 15 | 249,665 | 33 | done; the coordinator looked at the sheet |
 
 #### Finisher (2026-12-27)
 
@@ -1101,6 +1102,8 @@ note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
       round crown on a trunk reads as a mushroom, so a tree gets separate clumps and forked branches. Check that heads stay inside the picture (a standing `inPose`
       at size 0.9 needs its hip at y 170 or lower). `person` puts the necklace under the head also when the head is turned down: mask it, as in Washing.
     - `C:/Temp/claude/s/512382133815/scratchpad/f43/` has the helper scripts too; `sub` in `e1.py` replaces code in a drawing whatever its line breaks.
+  - The coordinator looked at all 95 later pictures that stay (2026-12-27): two break the rules and are corrected with F4.4: Hunting Rituals (71, dark outlines
+    round the bison) and Net (65, pinkish ears, old parts with an edge).
   - [ ] **F4.4** Cards 77 to 89, 38 pictures: 77 Dog, Taming; 78 Silver Mine, Gold Mine, Luxury Resources; 79 Gold Ornaments, Metal Working, Gold
     Nuggets; 80 Copper Jewelry, Copper Weapons, Copper Tools; 81 Domestic Grain, Planting, Forest Gardening; 82 Mobile Home, Hide Tent, Hide Boat; 83
     Home Decoration, Hearth, Water Carrying; 84 Home Culture, Straw Material, Mud Hut; 85 Shield, Mask, War Chanting; 86 Shared Ceremony, Diplomacy,
