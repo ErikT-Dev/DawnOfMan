@@ -1,54 +1,77 @@
 import { ground } from "../background.mjs";
-import { painted, lined, openHand } from "../figures.mjs";
-import { stroke, fill, spray, oval, dots, pigment, COAL, CREAM, fineLines } from "../paint.mjs";
-import { limb, placed, around } from "../shapes.mjs";
-import { rimmedLimbs, inked } from "../small_parts.mjs";
+import { lined, openHand, painted } from "../figures.mjs";
+import {
+  dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
+  pigment,
+  shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BLOOD,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bulk, farHerd, patch } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
-
-const LAUGH = (x, y, s) =>
-  oval(x, y, 7 * s, 9 * s, "#2a0806") + oval(x, y - 4 * s, 5 * s, 2.4 * s, CREAM);
+import { around, limb, placed } from "../shapes.mjs";
 
 const potOnTheNose = () => {
   const man = inPose("standing", {
-    at: [168, 286],
-    size: 0.84,
-    skin: "#7a2414",
-    light: "#e08a50",
-    pelt: "#f4e8cc",
+    at: [172, 284],
+    size: 0.92,
+    skin: COAL,
+    light: HIDE,
+    pelt: RED_OCHRE,
     hair: "bun",
+    mark: CHALK,
     chest: [4, -80],
-    head: [8, -146],
+    head: [8, -140],
     turn: -62,
     arms: [
       [
         [-52, -84],
-        [-96, -118],
+        [-100, -118],
       ],
       [
         [54, -72],
-        [104, -92],
+        [108, -92],
       ],
     ],
     legs: [
       [
         [-26, 62],
-        [-34, 128],
-        [-10, 136],
+        [-34, 122],
+        [-10, 130],
       ],
       [
         [30, 56],
-        [26, 126],
-        [54, 134],
+        [26, 122],
+        [54, 130],
       ],
     ],
   });
-  const child = (x, y, look, skin, pelt) =>
+  const child = (x, y, skin, pelt) =>
     inPose("sitting", {
       at: [x, y],
-      size: 0.66,
-      look,
+      size: 0.78,
+      look: -1,
       skin,
-      light: "#f0a468",
+      light: STRAW,
       pelt,
       hair: "short",
       arms: [
@@ -62,80 +85,106 @@ const potOnTheNose = () => {
         ],
       ],
     });
-  const children = [
-    child(544, 200, -1, "#8c2a17", "#1f6a70"),
-    child(522, 344, -1, "#7a2414", "#c2401c"),
-  ];
+  const children = [child(552, 164, BLOOD, CREAM), child(530, 350, RUST, COAL)];
   const dog = [
     [
-      [-38, 0, 34],
-      [0, -10, 36],
-      [34, 0, 34],
+      [0, 40, 40],
+      [4, 0, 36],
+      [0, -34, 34],
     ],
     [
-      [38, 2, 26],
-      [58, 24, 26],
+      [0, -40, 28],
+      [8, -66, 34],
     ],
     [
-      [58, 26, 24],
-      [84, 30, 12],
+      [12, -66, 28],
+      [44, -60, 13],
     ],
     [
-      [-34, -6, 15],
-      [-44, -44, 9],
+      [-6, -78, 13],
+      [-12, -98, 6],
     ],
     [
-      [-18, -10, 15],
-      [-14, -50, 9],
+      [-12, 44, 24],
+      [-22, 74, 15],
+      [-6, 92, 12],
     ],
     [
-      [20, -8, 14],
-      [14, -48, 9],
+      [12, 44, 24],
+      [20, 74, 15],
+      [36, 92, 12],
     ],
     [
-      [36, -6, 14],
-      [44, -44, 9],
+      [10, -24, 15],
+      [40, -14, 12],
+      [48, -34, 10],
     ],
     [
-      [-48, 4, 12],
-      [-72, 24, 6],
+      [4, -18, 15],
+      [32, 6, 12],
+      [48, -8, 10],
     ],
     [
-      [50, 34, 12],
-      [40, 52, 8],
+      [-14, 50, 13],
+      [-46, 44, 10],
+      [-56, 18, 6],
     ],
   ];
   return (
-    spray(210, 160, 260, 180, "#fbecc0", 0.75) +
+    spray(230, 170, 300, 190, "#f8e4a8", 0.6) +
+    hand(48, 56, 0.58, -10, BLOOD) +
+    farHerd([
+      ["bison", 350, 90, 0.44],
+      ["bison", 410, 110, 0.34],
+    ]) +
     pigment(
       man.paint +
         placed(
-          201,
-          133,
-          1.08,
+          209,
+          122,
+          1.12,
           5,
-          inked(
-            "M-22 0C-56-16-62-54-30-72L-34-88H34L30-72C62-54 56-16 22 0Z",
-            "#c2401c",
-            spray(-20, -46, 26, 30, "#f0a050", 0.8),
-            7,
-          ) + stroke("M-44-40-30-52-16-40 0-52 16-40 30-52 44-40", 6, "#f4e8cc"),
+          patch(
+            "M-22 0C-58-16-64-54-30-72L-36-90H36L30-72C64-54 58-16 22 0Z",
+            RED_OCHRE,
+            spray(-24, -46, 30, 34, RUST, 0.95) + spray(30, -10, 40, 30, SOOT, 0.7),
+          ),
         ) +
         painted(children) +
-        placed(372, 330, 0.95, 0, rimmedLimbs(dog, "#f4e8cc", COAL, 9)) +
-        ground(400, "#5a2814"),
+        placed(362, 292, 1.12, 0, bulk(dog, SOOT, { light: HIDE, shade: COAL })) +
+        ground(402, EARTH),
     ) +
     fineLines(
       man.lines +
-        lined(children) +
-        LAUGH(544 - 28, 200 - 71, 0.8) +
-        LAUGH(522 - 28, 344 - 71, 0.8) +
-        dots([[431, 352]], 4, COAL) +
-        oval(456, 361, 6, 5, COAL) +
-        stroke(
-          "M318 252C340 236 372 232 396 244M424 262 436 276M282 74C296 86 298 108 286 122M122 74C108 86 108 106 118 120M470 110 456 96M464 130 446 126M452 252 438 240M446 270 428 268",
+        placed(
+          209,
+          122,
+          1.12,
           5,
-          "#7a2414",
+          stroke("M-46-40-31-54-16-40 0-54 16-40 31-54 46-40", 7, CREAM) +
+            dots(
+              [
+                [-24, -22],
+                [0, -18],
+                [24, -22],
+              ],
+              5,
+              CREAM,
+            ),
+        ) +
+        lined(children) +
+        [
+          [523, 71],
+          [501, 257],
+        ]
+          .map(([x, y]) => oval(x, y, 7, 8, COAL))
+          .join("") +
+        dots([[378, 216]], 4, CREAM) +
+        stroke("M346 250H380M348 262H382", 6, CREAM) +
+        stroke(
+          "M318 398C330 390 330 390 340 398M298 62C314 76 316 102 302 118M122 62C106 76 104 100 116 116M474 84 456 72M470 106 450 104M452 256 436 246M448 276 428 276",
+          6,
+          BLOOD,
         ),
     )
   );
@@ -143,13 +192,14 @@ const potOnTheNose = () => {
 
 const chasedByABird = () => {
   const hunter = inPose("running", {
-    at: [212, 250],
-    size: 1.08,
+    at: [212, 246],
+    size: 1.12,
     look: -1,
     skin: COAL,
-    light: "#8a4a2a",
-    pelt: "#e8b040",
+    light: HIDE,
+    pelt: OCHRE,
     hair: "long",
+    mark: CHALK,
     turn: -6,
     arms: [
       [
@@ -162,18 +212,19 @@ const chasedByABird = () => {
       ],
     ],
   });
-  const mocker = (x, y, look, skin, pelt) =>
+  const mocker = (x, look, pelt) =>
     inPose("sitting", {
-      at: [x, y],
-      size: 0.62,
+      at: [x, 334],
+      size: 0.68,
       look,
-      skin,
-      light: "#f8c890",
+      skin: STRAW,
+      light: CHALK,
       pelt,
       hair: "bun",
       chest: [24, -64],
       head: [54, -108],
       turn: 20,
+      mark: BLOOD,
       arms: [
         [
           [40, -24],
@@ -185,133 +236,166 @@ const chasedByABird = () => {
         ],
       ],
     });
-  const mockers = [
-    mocker(410, 338, 1, "#e8a060", "#17100c"),
-    mocker(566, 338, -1, "#e8a060", "#f4e8cc"),
-  ];
+  const mockers = [mocker(404, 1, COAL), mocker(566, -1, CREAM)];
   const bird =
     "M-34 2C-20-22 8-26 20-14 24-28 44-28 46-14L62-8 46-3C42 18 12 28-10 18L-46 24-34 10-52 4Z";
   return (
-    spray(260, 180, 320, 200, "#e08a50", 0.55) +
+    spray(260, 180, 320, 200, "#c2662f", 0.5) +
+    hand(48, 50, 0.54, -10, STRAW) +
+    farHerd(
+      [
+        ["stag", 540, 60, 0.26, -1],
+        ["stag", 484, 44, 0.2, -1],
+      ],
+      CLAY,
+      0.6,
+    ) +
     pigment(
       hunter.paint +
         placed(
           398,
           116,
-          1,
+          1.45,
           6,
-          inked(bird, "#f8c840", spray(0, 10, 30, 14, "#fff0c0", 0.8), 6),
+          fill("M42-22 72-10 42-2Z", OCHRE) +
+            patch(bird, CHALK, spray(-10, 20, 40, 16, OCHRE, 0.9)) +
+            stroke("M6 18V34M-6 18V32", 4, OCHRE) +
+            fill("M-26-2C-8-18 14-8 12 8-6 16-22 12-26-2Z", HIDE),
           -1,
         ) +
         painted(mockers) +
         limb(
           [
-            [30, 392, 8],
-            [250, 376, 8],
+            [30, 394, 10],
+            [250, 380, 10],
           ],
-          "#e8b050",
+          STRAW,
         ) +
-        fill("M30 380-14 396 32 402Z", "#f4e8cc") +
-        ground(404, "#f0dcb0"),
+        fill("M32 380-16 398 34 406Z", CREAM) +
+        ground(406, SOOT),
     ) +
     fineLines(
       hunter.lines +
         lined(mockers) +
-        dots([[364, 104]], 5, COAL) +
-        stroke(
-          "M388 128C402 146 424 142 434 122M326 92 304 82M322 118H296M330 142 310 154M470 100 500 92M474 122H508M468 142 498 152",
-          6,
-          "#f8e0b0",
+        dots([[350, 97]], 5, COAL) +
+        strokes(
+          [
+            [316, 82, -22, -10],
+            [308, 114, -26, 0],
+            [318, 142, -20, 12],
+            [474, 100, 28, -8],
+            [478, 126, 32, 0],
+            [470, 148, 28, 10],
+          ],
+          7,
+          CREAM,
         ) +
-        LAUGH(410 + 42, 338 - 50, 0.7) +
-        LAUGH(566 - 42, 338 - 50, 0.7) +
         [
-          [64, 60],
-          [40, 96],
-          [186, 44],
+          [446, 270],
+          [524, 270],
         ]
-          .map(([x, y]) =>
-            fill(
-              `M${x} ${y - 16}C${x + 14} ${y + 8} ${x - 14} ${y + 8} ${x} ${y - 16}Z`,
-              "#a8dcd8",
-            ),
-          )
+          .map(([x, y]) => oval(x, y, 6, 7, COAL))
           .join("") +
-        stroke("M462 226 456 208M486 222V202M510 226 518 208", 6, "#f8c840"),
+        strokes(
+          [
+            [64, 88, -6, 18],
+            [40, 128, -6, 18],
+            [100, 52, -4, 16],
+          ],
+          8,
+          CHALK,
+        ) +
+        strokes(
+          [
+            [462, 220, -6, -18],
+            [486, 214, 0, -20],
+            [510, 220, 8, -18],
+          ],
+          7,
+          OCHRE,
+        ),
     )
   );
 };
 
 const tossedChild = () => {
   const child = inPose("front", {
-    at: [300, 200],
-    size: 1,
-    skin: "#6a2414",
-    light: "#c86a34",
-    pelt: "#c2401c",
+    at: [300, 220],
+    size: 1.06,
+    skin: COAL,
+    light: HIDE,
+    pelt: RED_OCHRE,
     hair: "short",
+    mark: CHALK,
     arms: [
       [
         [-52, -98],
-        [-96, -134],
+        [-98, -134],
       ],
       [
         [52, -98],
-        [96, -134],
+        [98, -134],
       ],
     ],
     legs: [
       [
         [-54, 22],
-        [-92, 66],
-        [-112, 70],
+        [-92, 62],
+        [-116, 64],
       ],
       [
         [54, 22],
-        [92, 66],
-        [112, 70],
+        [92, 62],
+        [116, 64],
       ],
     ],
   });
   const hands = [
-    openHand({ at: [140, 384], size: 1.05, turn: 16, flip: -1, skin: "#a4461e", light: "#e8925c" }),
-    openHand({ at: [460, 384], size: 1.05, turn: -16, skin: "#a4461e", light: "#e8925c" }),
+    openHand({ at: [132, 384], size: 1.08, turn: 16, flip: -1, skin: RUST, light: STRAW }),
+    openHand({ at: [468, 384], size: 1.08, turn: -16, skin: RUST, light: STRAW }),
   ];
-  const star = ([x, y, r]) =>
-    fill(
-      `M${around(10, x, y, 1, 1, -Math.PI / 2, Math.PI * 1.5)
-        .map((unused, k) => {
-          const angle = -Math.PI / 2 + (k * Math.PI) / 5;
-          const reach = k % 2 ? r * 0.45 : r;
-          return `${x + Math.cos(angle) * reach} ${y + Math.sin(angle) * reach}`;
-        })
-        .join("L")}Z`,
-      "#f8d878",
-    );
   return (
-    spray(300, 140, 290, 210, "#f0a840", 0.85) +
-    spray(300, 130, 150, 120, "#fff0c0", 0.7) +
+    spray(300, 150, 310, 210, "#b8864e", 0.7) +
+    farHerd(
+      [
+        ["stag", 56, 90, 0.24],
+        ["stag", 546, 90, 0.24, -1],
+      ],
+      CLAY,
+      0.6,
+    ) +
     pigment(
-      oval(300, 176, 186, 172, "#f0b840") +
-        spray(300, 160, 180, 160, "#fff0b0", 0.8) +
+      shaded(
+        oval(300, 180, 186, 172, OCHRE),
+        spray(270, 130, 140, 120, STRAW, 0.95) + spray(330, 340, 180, 60, HIDE, 0.8),
+      ) +
         painted(hands) +
         child.paint +
-        [
-          [70, 70, 24],
-          [534, 70, 24],
-          [40, 160, 17],
-          [562, 160, 17],
-          [120, 28, 15],
-          [484, 28, 15],
-        ]
-          .map(star)
-          .join(""),
+        strokes(
+          around(14, 300, 180, 208, 194, Math.PI * 0.88, Math.PI * 2.12).map(([x, y]) => [
+            x,
+            y,
+            (x - 300) * 0.14,
+            (y - 180) * 0.14,
+          ]),
+          10,
+          OCHRE,
+        ),
     ) +
     fineLines(
       lined(hands) +
         child.lines +
-        fill("M287 64C295 69 305 69 313 64 311 82 289 82 287 64Z", "#e0482c") +
-        stroke("M262 312 256 336M300 306V338M338 312 344 336", 7, "#a4281a"),
+        fill("M284 86C294 92 306 92 316 86 314 106 286 106 284 86Z", BLOOD) +
+        dots(around(16, 300, 180, 160, 146), 5, BLOOD) +
+        strokes(
+          [
+            [262, 312, -6, 26],
+            [300, 306, 0, 30],
+            [338, 312, 6, 26],
+          ],
+          8,
+          BLOOD,
+        ),
     )
   );
 };

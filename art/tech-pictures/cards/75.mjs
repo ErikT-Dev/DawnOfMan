@@ -1,8 +1,24 @@
 import { ground } from "../background.mjs";
-import { face, painted, lined, openHand } from "../figures.mjs";
-import { stroke, fill, spray, oval, dots, pigment, COAL, fineLines } from "../paint.mjs";
-import { limb, within, around } from "../shapes.mjs";
-import { rimmed, rimmedLimbs, inked, posed } from "../small_parts.mjs";
+import { face, lined, openHand, painted } from "../figures.mjs";
+import { dots, fineLines, hand, oval, pigment, shaded, spray, stroke, strokes } from "../paint.mjs";
+import {
+  BLOOD,
+  BONE,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bulk, mirrored, patch } from "../patches.mjs";
+import { around, limb, limbs } from "../shapes.mjs";
+import { inked, posed } from "../small_parts.mjs";
 
 const rainOfBlessing = () => {
   const skin = "#f0c890";
@@ -72,261 +88,314 @@ const rainOfBlessing = () => {
 };
 
 const ramOnTheSlab = () => {
-  const curls = around(18, 312, 200, 132, 58);
-  const flowers = [
-    [196, 232],
-    [214, 214],
-    [226, 192],
-    [230, 168],
-    [184, 246],
-    [206, 252],
-  ];
   const priest = face({
-    at: [512, 118],
-    size: 1,
+    at: [500, 116],
+    size: 1.5,
     look: -1,
-    skin: "#7a2414",
-    light: "#e08a50",
+    skin: RUST,
+    light: STRAW,
     hair: "short",
+    mark: CHALK,
   });
+  const fleece = [
+    [
+      [176, 186, 84],
+      [260, 172, 110],
+      [350, 178, 104],
+      [396, 200, 70],
+    ],
+  ];
+  const flower = ([x, y], k) =>
+    around(6, x, y, 12, 12)
+      .map(([px, py]) => oval(px, py, 8, 8, k % 2 ? RED_OCHRE : OCHRE))
+      .join("") + oval(x, y, 7, 7, k % 2 ? CREAM : COAL);
+  const garland = [
+    [232, 116],
+    [250, 142],
+    [256, 172],
+    [250, 202],
+    [234, 228],
+  ];
   return (
-    spray(270, 190, 290, 180, "#d8803c", 0.8) +
+    spray(270, 180, 310, 200, "#b8864e", 0.75) +
+    hand(48, 56, 0.58, -10, OCHRE) +
     pigment(
-      inked(
-        "M400 420C420 300 430 190 470 150 480 60 548 52 566 120 600 180 606 300 614 420Z",
-        "#8c2a17",
-        spray(520, 260, 50, 120, "#d8602c", 0.7),
-        7,
+      patch(
+        "M420 420C400 300 420 200 446 140 450 60 500 30 548 50 600 80 620 200 612 420Z",
+        BLOOD,
+        spray(470, 260, 50, 150, RED_OCHRE, 0.9) + spray(590, 260, 60, 200, COAL, 0.85),
       ) +
-        oval(516, 116, 34, 42, "#17100c") +
+        patch(
+          "M446 142C444 76 490 50 532 66 560 86 556 130 540 166 500 184 470 176 446 142Z",
+          COAL,
+        ) +
         priest.paint +
-        rimmedLimbs(
+        limbs(
           [
             [
-              [238, 246, 26],
-              [196, 282, 20],
-              [246, 290, 15],
+              [196, 220, 24],
+              [150, 238, 18],
+              [112, 236, 13],
             ],
             [
-              [386, 240, 30],
-              [430, 280, 20],
-              [378, 292, 15],
+              [372, 220, 26],
+              [410, 238, 18],
+              [440, 236, 13],
             ],
           ],
-          "#17100c",
-          "#f4ecdc",
-          5,
+          SOOT,
         ) +
-        curls.map(([x, y]) => oval(x, y, 29, 27, COAL)).join("") +
-        curls.map(([x, y]) => oval(x, y, 23, 21, "#f8f0dc")).join("") +
-        oval(312, 200, 124, 54, "#f8f0dc") +
-        spray(330, 240, 120, 40, "#b09878", 0.8) +
-        rimmedLimbs(
+        bulk(fleece, CREAM, { light: CHALK, shade: HIDE }) +
+        bulk(
           [
             [
-              [222, 190, 62],
-              [176, 146, 48],
-              [150, 142, 46],
+              [210, 160, 70],
+              [150, 120, 66],
+              [92, 150, 42],
+              [68, 166, 32],
             ],
           ],
-          "#f8f0dc",
-          COAL,
-          10,
+          HIDE,
+          { light: CLAY, shade: SOOT },
         ) +
-        rimmed(
+        limb(
           [
-            [160, 134, 46],
-            [128, 160, 34],
-            [100, 180, 24],
+            [150, 92, 28],
+            [192, 72, 27],
+            [222, 108, 24],
+            [202, 150, 20],
+            [166, 146, 15],
+            [164, 120, 9],
           ],
-          "#3a2018",
-          COAL,
-          6,
+          OCHRE,
         ) +
-        rimmed(
+        garland.map(flower).join("") +
+        patch(
+          "M60 244C200 236 340 238 452 246L446 292C320 300 180 300 66 290Z",
+          BONE,
+          spray(240, 300, 220, 26, SOOT, 0.8),
+        ) +
+        patch(
+          "M100 292H166V412H92ZM346 292H414L422 412H350Z",
+          HIDE,
+          spray(130, 400, 50, 60, SOOT, 0.8) + spray(390, 400, 50, 60, SOOT, 0.8),
+        ) +
+        patch(
+          "M202 338H314C308 372 286 384 258 384S208 372 202 338Z",
+          OCHRE,
+          spray(290, 366, 40, 30, HIDE, 0.8),
+        ) +
+        oval(258, 338, 56, 11, BLOOD) +
+        limbs(
           [
-            [166, 108, 28],
-            [214, 82, 26],
-            [246, 118, 23],
-            [226, 158, 18],
-            [190, 154, 12],
-            [186, 132, 7],
+            [
+              [250, 292, 7],
+              [252, 330, 6],
+            ],
+            [
+              [270, 292, 6],
+              [270, 318, 5],
+            ],
           ],
-          "#e8b050",
-          COAL,
-          7,
+          RED_OCHRE,
         ) +
-        flowers
-          .map(
-            ([x, y], k) =>
-              around(6, x, y, 11, 11)
-                .map(([px, py]) => oval(px, py, 8, 8, k % 2 ? "#f0b030" : "#c2281c"))
-                .join("") + oval(x, y, 6, 6, "#fff8e8"),
-          )
-          .join("") +
-        rimmed(
+        bulk(
           [
-            [474, 226, 38],
-            [430, 180, 30],
-            [412, 130, 22],
+            [
+              [500, 250, 50],
+              [430, 210, 38],
+              [404, 134, 28],
+            ],
           ],
-          "#7a2414",
-          COAL,
-          8,
+          RUST,
+          { light: STRAW, shade: BLOOD },
         ) +
-        inked("M396 128 424 130 412 40 402 24 394 44Z", "#d8d4cc", "", 5) +
-        inked("M52 292H454L440 346H66Z", "#8a8078", spray(180, 306, 170, 24, "#e0d8cc", 0.8), 8) +
-        inked("M96 346H160V412H96ZM346 346H410V412H346Z", "#6a6058", "", 7) +
-        inked("M200 366H300C298 392 280 404 250 404S202 392 200 366Z", "#c86a34", "", 6) +
-        oval(250, 366, 48, 11, "#8c1410"),
+        patch("M390 128C384 80 394 36 410 10 426 50 428 92 420 130Z", CHALK) +
+        limb(
+          [
+            [384, 128, 13],
+            [426, 130, 13],
+          ],
+          COAL,
+        ),
     ) +
     fineLines(
       priest.lines +
-        oval(136, 150, 6, 5, "#f8e070") +
-        dots([[135, 150]], 2.6, COAL) +
-        stroke("M178 102 184 118M206 88 208 106M232 100 222 114M240 132 224 132", 4, "#8c4a1c") +
-        stroke("M80 318H130M200 322H260M330 316H400", 4, "#4a423c"),
+        oval(112, 130, 10, 7, CREAM) +
+        dots([[110, 130]], 4.4, COAL) +
+        dots([[60, 160]], 4, COAL) +
+        stroke(
+          "M160 80 170 96M190 60 194 80M218 84 204 96M226 116 210 114M210 146 198 134",
+          5,
+          HIDE,
+        ) +
+        stroke(
+          "M250 146q12-14 24 0t24 0M310 144q12-14 24 0t24 0M262 186q12-14 24 0t24 0M330 186q12-14 24 0t24 0M242 214q12-14 24 0t24 0M306 214q12-14 24 0t24 0",
+          5,
+          CLAY,
+        ) +
+        strokes(
+          [
+            [86, 266, 40, 0],
+            [150, 272, 50, 0],
+            [240, 264, 60, 0],
+            [340, 272, 60, 0],
+          ],
+          5,
+          HIDE,
+        ) +
+        stroke("M466 196 492 214 520 200 546 216 574 202", 6, STRAW) +
+        dots(
+          [
+            [448, 224],
+            [438, 216],
+            [440, 236],
+          ],
+          4,
+          CHALK,
+        ),
     )
   );
 };
 
 const giantAboveClouds = () => {
-  const gold = "#f0b83c";
-  const cloud = (list, colour) => list.map(([x, y, r]) => oval(x, y, r, r * 0.68, colour)).join("");
-  const puffs = [
-    [20, 296, 58],
-    [96, 284, 54],
-    [170, 300, 58],
-    [244, 288, 50],
-    [320, 300, 60],
-    [396, 286, 54],
-    [470, 300, 58],
-    [548, 288, 54],
-    [600, 304, 50],
-  ];
-  const worshipper = (x, look, colour) =>
+  const sky =
+    "M14 10C200-2 400-2 586 10 594 100 590 190 584 262 400 280 200 280 16 262 10 180 8 100 14 10Z";
+  const arms = mirrored([
+    [250, 176, 66],
+    [172, 212, 52],
+    [104, 170, 38],
+    [70, 120, 28],
+  ]);
+  const digits = [
+    [
+      [66, 118, 14],
+      [40, 96, 10],
+    ],
+    [
+      [68, 112, 14],
+      [60, 78, 10],
+    ],
+    [
+      [78, 112, 14],
+      [86, 80, 10],
+    ],
+    [
+      [84, 126, 14],
+      [110, 106, 10],
+    ],
+  ].flatMap((points) => mirrored(points));
+  const kneeling = (x, look, skin, pelt) =>
     posed({
-      at: [x, 376],
+      at: [x, 372],
       size: 0.95,
       look,
-      skin: colour,
-      pelt: colour,
-      chest: [14, -20],
-      head: [30, -28],
-      arms: [
-        [
-          [30, -30],
-          [42, -44],
-        ],
-      ],
+      skin,
+      pelt,
+      chest: [16, -20],
+      head: [30, -34],
       legs: [
         [
-          [14, 10],
-          [-10, 16],
+          [14, 14],
+          [-10, 22],
+        ],
+      ],
+      arms: [
+        [
+          [34, -36],
+          [46, -56],
+        ],
+        [
+          [30, -14],
+          [46, -30],
         ],
       ],
     });
   return (
     pigment(
-      fill("M-10-10H612V300H-10Z", "#1c2c44") +
-        spray(300, 120, 280, 190, "#f8c860", 0.95) +
-        Array.from({ length: 17 }, (unused, k) => {
-          const angle = Math.PI + (k * Math.PI) / 16;
-          const far = k % 2 ? 130 : 172;
-          return limb(
-            [
-              [300 + Math.cos(angle) * 72, 88 + Math.sin(angle) * 62, 12],
-              [300 + Math.cos(angle) * far, 88 + Math.sin(angle) * far * 0.8, 5],
-            ],
-            "#f8dc80",
-          );
-        }).join("") +
-        within(
-          fill("M-10-10H612V300H-10Z", "#000"),
-          rimmedLimbs(
-            [
-              [
-                [300, 300, 190],
-                [300, 210, 150],
-                [300, 176, 132],
-              ],
-              [
-                [300, 170, 50],
-                [300, 120, 50],
-              ],
-              [
-                [248, 178, 56],
-                [146, 214, 46],
-                [66, 156, 34],
-              ],
-              [
-                [352, 178, 56],
-                [454, 214, 46],
-                [534, 156, 34],
-              ],
-            ],
-            gold,
-            "#5a2410",
-            10,
-          ),
+      patch(sky, COAL, spray(300, 140, 260, 150, EARTH, 0.95)) +
+        strokes(
+          around(19, 300, 84, 72, 74, Math.PI * 0.94, Math.PI * 2.06).map(([x, y], k) => [
+            x,
+            y,
+            (x - 300) * (k % 2 ? 0.75 : 1.25),
+            (y - 84) * (k % 2 ? 0.4 : 0.55),
+          ]),
+          11,
+          OCHRE,
         ) +
-        spray(300, 210, 90, 90, "#fff4c8", 0.8) +
-        oval(300, 88, 53, 59, "#5a2410") +
-        oval(300, 88, 47, 53, "#fff0b8") +
-        rimmedLimbs(
+        limbs(digits, OCHRE) +
+        bulk(
           [
+            ...arms,
             [
-              [66, 156, 15],
-              [40, 122, 11],
-            ],
-            [
-              [66, 156, 15],
-              [64, 112, 11],
-            ],
-            [
-              [66, 156, 15],
-              [90, 120, 11],
-            ],
-            [
-              [534, 156, 15],
-              [560, 122, 11],
-            ],
-            [
-              [534, 156, 15],
-              [536, 112, 11],
-            ],
-            [
-              [534, 156, 15],
-              [510, 120, 11],
+              [300, 150, 60],
+              [300, 190, 150],
+              [300, 236, 150],
             ],
           ],
-          gold,
-          "#5a2410",
-          5,
+          OCHRE,
+          { light: STRAW, shade: HIDE },
         ) +
-        cloud(
-          puffs.map(([x, y, r]) => [x, y, r + 7]),
-          "#3a4a60",
-        ) +
-        cloud(puffs, "#f8f0e0") +
-        cloud(
-          puffs.map(([x, y, r]) => [x + 8, y + 14, r * 0.7]),
-          "#b8c4cc",
-        ) +
-        [70, 140, 210]
-          .map((x, k) => worshipper(x, 1, ["#17100c", "#7a2414", "#17100c"][k]))
+        shaded(oval(300, 84, 50, 60, CHALK), spray(320, 120, 40, 40, OCHRE, 0.7)) +
+        [
+          [20, 278, 70, 36],
+          [112, 262, 76, 38],
+          [214, 274, 78, 40],
+          [318, 264, 80, 40],
+          [420, 274, 78, 38],
+          [512, 262, 70, 38],
+          [588, 280, 60, 34],
+        ]
+          .map(([x, y, rx, ry]) =>
+            shaded(
+              oval(x, y, rx, ry, CREAM),
+              spray(x, y + ry, rx, ry * 0.8, CLAY, 0.85) +
+                spray(x - 10, y - ry * 0.5, rx * 0.7, ry * 0.5, CHALK, 0.95),
+            ),
+          )
           .join("") +
-        [530, 460, 390]
-          .map((x, k) => worshipper(x, -1, ["#17100c", "#7a2414", "#17100c"][k]))
-          .join("") +
-        ground(400, "#5a2814"),
+        [
+          kneeling(66, 1, COAL, RED_OCHRE),
+          kneeling(142, 1, BLOOD, COAL),
+          kneeling(216, 1, COAL, OCHRE),
+          kneeling(534, -1, COAL, RED_OCHRE),
+          kneeling(458, -1, BLOOD, COAL),
+          kneeling(384, -1, COAL, OCHRE),
+        ].join("") +
+        ground(402, EARTH),
     ) +
     fineLines(
-      stroke("M284 84C288 80 294 80 298 84M308 84C312 80 318 80 322 84", 4, "#a4562c") +
-        around(12, 300, 214, 30, 30)
-          .map(([x, y]) => stroke(`M300 214L${x} ${y}`, 4, "#c2401c"))
-          .join("") +
-        dots([[300, 214]], 12, "#c2401c"),
+      stroke("M276 80Q284 70 292 80M308 80Q316 70 324 80", 5, BLOOD) +
+        strokes(
+          around(12, 300, 200, 18, 18).map(([x, y]) => [x, y, (x - 300) * 0.9, (y - 200) * 0.9]),
+          7,
+          BLOOD,
+        ) +
+        dots([[300, 200]], 11, BLOOD) +
+        dots(
+          [
+            [44, 40],
+            [100, 30],
+            [160, 60],
+            [150, 120],
+            [30, 200],
+            [560, 44],
+            [500, 30],
+            [444, 62],
+            [452, 120],
+            [570, 200],
+            [200, 30],
+            [400, 30],
+          ],
+          4.6,
+          CHALK,
+        ) +
+        strokes(
+          arms.flatMap(([, [x, y]]) => [-12, 4, 20].map((shift) => [x + shift - 4, y - 20, 6, 42])),
+          6,
+          RED_OCHRE,
+        ),
     )
   );
 };

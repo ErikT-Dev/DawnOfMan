@@ -1,10 +1,37 @@
-import { painted, lined } from "../figures.mjs";
+import { ground } from "../background.mjs";
+import { lined, painted } from "../figures.mjs";
 import { blaze } from "../fire_and_stones.mjs";
 import { fur } from "../fur.mjs";
-import { stroke, fill, spray, oval, dots, pigment, shaded, COAL, fineLines } from "../paint.mjs";
-import { shape, limb, limbs, placed, around } from "../shapes.mjs";
-import { rimmedLimbs, inked } from "../small_parts.mjs";
+import {
+  dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
+  pigment,
+  shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BLOOD,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bulk, farHerd, patch, ripples } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
+import { around, limb, limbs, placed, shape, within } from "../shapes.mjs";
+import { inked, rimmedLimbs } from "../small_parts.mjs";
 
 const dancersAtTheBison = () => {
   const dancer = (x, y, look, skin, pelt, size) => ({
@@ -180,115 +207,146 @@ const dancersAtTheBison = () => {
 };
 
 const facesInThings = () => {
-  const look = (x, y, s, colour, light) =>
-    placed(
+  const clump = (x, y, wide, tall, colour, light) =>
+    shaded(
+      oval(x, y, wide, tall, colour),
+      spray(x - wide * 0.3, y - tall * 0.4, wide * 0.8, tall * 0.7, light, 0.85) +
+        spray(x + 10, y + tall, wide, tall * 0.7, COAL, 0.7),
+    );
+  const crown = [
+    [202, 112, 58, 34],
+    [396, 112, 58, 34],
+    [236, 58, 60, 38],
+    [366, 58, 60, 38],
+    [300, 32, 66, 38],
+    [300, 88, 48, 26],
+  ];
+  const river =
+    "M610 6C560 30 480 20 452 60 430 104 500 122 508 160 512 200 440 214 430 264 424 320 474 350 440 420H610Z";
+  const looks = (x, y, size, mouth) => ({
+    paint: placed(x, y, size, 0, oval(-32, 0, 21, 14, CHALK) + oval(32, 0, 21, 14, CHALK)),
+    lines: placed(
       x,
       y,
-      s,
+      size,
       0,
-      oval(-24, 0, 14, 10, light) +
-        oval(24, 0, 14, 10, light) +
-        dots(
-          [
-            [-22, 1],
-            [26, 1],
-          ],
-          7,
-          colour,
-        ) +
-        stroke(
-          "M0 6 -6 26 6 28M-20 46Q0 58 20 46M-40-18Q-24-28-10-18M10-18Q24-28 40-18",
-          6,
-          colour,
-        ),
-    );
-  const river =
-    "M618 150C560 176 470 168 434 214 400 262 480 292 456 338 446 372 410 392 396 420H612Z";
-  return (
-    spray(300, 200, 310, 200, "#fbecc0", 0.6) +
-    pigment(
-      inked(river, "#1f6a70", spray(530, 270, 80, 90, "#6ac0c0", 0.7), 7) +
-        inked(
-          shape([
-            [26, 384],
-            [22, 300],
-            [62, 230],
-            [124, 218],
-            [172, 262],
-            [188, 330],
-            [178, 388],
-            [100, 396],
-          ]),
-          "#7a7068",
-          spray(74, 270, 60, 60, "#e0d8cc", 0.85),
-          8,
-        ) +
-        limbs(
-          [
-            [
-              [290, 400, 100],
-              [294, 330, 78],
-              [290, 220, 74],
-              [296, 160, 60],
-            ],
-            [
-              [276, 180, 38],
-              [220, 130, 22],
-              [170, 116, 10],
-            ],
-            [
-              [310, 180, 36],
-              [360, 120, 22],
-              [410, 104, 10],
-            ],
-            [
-              [294, 170, 36],
-              [290, 90, 20],
-            ],
-          ],
-          "#5a2410",
-        ) +
+      dots(
         [
-          [170, 100, 52, 34],
-          [226, 60, 60, 40],
-          [300, 44, 66, 40],
-          [372, 64, 60, 40],
-          [420, 104, 46, 32],
-          [290, 100, 60, 30],
-        ]
-          .map(([x, y, rx, ry]) =>
-            inked(
-              shape(
-                around(11, x, y, rx, ry).map(([px, py], k) => [
-                  px + (k % 2 ? 6 : -6),
-                  py + (k % 2 ? 5 : -5),
-                ]),
-              ),
-              "#5a6a2a",
-              spray(x - 10, y - 14, rx, ry, "#a8a848", 0.7),
-              5,
-            ),
+          [-30, 1],
+          [30, 1],
+        ],
+        8,
+        COAL,
+      ) + mouth,
+    ),
+  });
+  const faces = [
+    looks(108, 268, 1.05, stroke("M-58-24-14-20M58-24 14-20M-34 58H34", 8, CREAM)),
+    looks(300, 218, 0.8, stroke("M-30 60Q0 84 30 60M0 14V38", 8, CREAM)),
+    looks(528, 262, 0.95, stroke("M-28 48Q0 70 28 48", 8, CREAM)),
+  ];
+  return (
+    spray(300, 220, 320, 190, "#f8e4a8", 0.55) +
+    hand(48, 60, 0.58, -10, BLOOD) +
+    farHerd([["bison", 106, 140, 0.36]]) +
+    pigment(
+      patch(
+        "M14 412C6 330 20 236 66 200 110 176 162 200 186 250 210 300 206 370 202 412Z",
+        SOOT,
+        spray(80, 230, 70, 50, CLAY, 0.75) + spray(170, 380, 70, 70, COAL, 0.9),
+      ) +
+        patch(
+          river,
+          HIDE,
+          spray(560, 40, 90, 50, CLAY, 0.8) + spray(500, 420, 120, 80, SOOT, 0.9),
+        ) +
+        bulk(
+          [
+            [
+              [300, 180, 80],
+              [300, 240, 88],
+              [300, 330, 84],
+              [300, 400, 130],
+            ],
+            [
+              [284, 190, 34],
+              [244, 142, 24],
+              [206, 120, 14],
+            ],
+            [
+              [316, 190, 34],
+              [356, 142, 24],
+              [394, 120, 14],
+            ],
+            [
+              [300, 180, 34],
+              [300, 100, 20],
+            ],
+          ],
+          RED_OCHRE,
+          { light: RUST, shade: SOOT },
+        ) +
+        crown
+          .map(([x, y, wide, tall], k) =>
+            clump(x, y, wide, tall, k % 2 ? COAL : SOOT, k % 2 ? HIDE : CLAY),
           )
-          .join(""),
+          .join("") +
+        faces.map(({ paint }) => paint).join("") +
+        ground(404, EARTH),
     ) +
     fineLines(
-      look(104, 290, 1.15, COAL, "#f8f0dc") +
-        look(292, 226, 0.95, COAL, "#f8e0a8") +
-        look(526, 252, 1.15, COAL, "#f8f0dc") +
-        stroke(
-          "M452 352C480 340 500 364 530 350S570 360 600 346M430 392C470 378 500 402 540 388S580 396 604 386M500 184C530 172 560 190 596 176",
-          6,
-          "#c8e8e0",
+      crown
+        .map(([x, y, wide, tall], k) =>
+          dots(around(7, x, y, wide * 0.62, tall * 0.55, k), 5, k % 2 ? OCHRE : CREAM),
+        )
+        .join("") +
+        faces.map(({ lines }) => lines).join("") +
+        within(
+          fill(river, COAL),
+          ripples(
+            [
+              [446, 50, 7],
+              [450, 84, 6],
+              [470, 132, 6],
+              [480, 172, 5],
+              [420, 346, 8],
+              [430, 378, 8],
+            ],
+            7,
+            CREAM,
+          ),
         ) +
-        stroke("M262 330C268 350 262 374 254 392M322 320C318 350 326 372 330 392", 5, "#2a0f08") +
+        placed(
+          566,
+          208,
+          0.5,
+          -20,
+          fill("M-44 0C-24-22 14-24 40 0 14 24-24 22-44 0ZM-36 0-66-20-58 0-66 20Z", STRAW),
+        ) +
+        stroke(
+          "M266 330C270 350 264 372 256 392M336 330C332 350 338 372 346 392M300 310V344",
+          5,
+          SOOT,
+        ) +
+        strokes(
+          [
+            [40, 340, 24, 10],
+            [150, 232, 20, 14],
+            [64, 226, 22, -10],
+          ],
+          5,
+          CLAY,
+        ) +
         dots(
           [
-            [208, 396],
-            [222, 392],
-            [214, 384],
+            [226, 390],
+            [240, 382],
+            [240, 396],
+            [386, 392],
+            [374, 384],
           ],
           7,
-          "#a4281a",
+          BLOOD,
         ),
     )
   );

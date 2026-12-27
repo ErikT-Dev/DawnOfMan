@@ -190,19 +190,19 @@ card | tech | rock | layout | main shape | around it
 63 | Value System | pale limestone | row | one bead beside two pelts beside many shells | balance of stones, hands
 64 | Water Rituals | red clay | low | people waist-deep holding bowls to the sun | ripples, floating flowers
 64 | Oar | yellow sandstone | diagonal | a broad paddle with a painted blade | drips, swirls, a heron
-64 | Logboat | dark rock | wide | a dugout canoe with two paddlers seen from the side | fish, a glowing hollow
-65 | Fishing Net | warm sandstone | high | a net dropping open over a shoal | stone weights, floats, a fisher
+64 | Logboat | dark rock | wide | a dugout canoe with two paddlers seen from the side | fish, chalk dashes of water
+65 | Fishing Net | warm sandstone | high | a net dropping open over a shoal | stone weights, two small fish
 65 | Net | pale limestone | close | a hare struggling in mesh that fills the wall | knots, stakes
-65 | Trapping | red clay | centre | a deadfall slab propped on a stick over a marten | bait, a cord, tracks
+65 | Trapping | red clay | centre | a deadfall slab propped on a stick over a marten | bait on a stick, tracks
 66 | Hiding Scent | yellow sandstone | left | a hunter smearing mud over his face and chest | a sniffing deer, wind lines
-66 | Washing | dark rock | tall | a woman pouring water over her long hair | drops, a stone tub
+66 | Washing | dark rock | tall | a kneeling woman bowing her long hair under poured water | drops, a red bowl
 66 | Swimming | warm sandstone | wide | a swimmer stretched flat with one arm forward | waves, fish below, a far herd
 67 | Portable Water | pale limestone | diagonal | a walker drinking from a gut bag | a dry plain, vultures
 67 | Gourd Container | red clay | centre | a bottle gourd with a narrow waist and carved bands | vine, stopper
 67 | Rain Collecting | dark rock | low | big shells and skins set out under a storm cloud | streaks of rain, a dancing child
 68 | Raft | yellow sandstone | wide | a raft of tied trunks with a poling man | goats aboard, wavelets
 68 | Log Bridge | warm sandstone | high | a fallen trunk over a gorge with a crossing figure | white water, vines
-68 | Water Crossing | red clay | diagonal | a chain of people wading with loads on their heads | a crocodile's eyes
+68 | Water Crossing | red clay | diagonal | a chain of people wading with loads on their heads | a crocodile, an ochre river
 69 | Cave Settling | dark rock | wide | a family round a hearth inside a cave seen in section | stalactites, a bear leaving
 69 | Rock Shelters | pale limestone | high | an overhanging cliff with lean-to screens beneath | a dark doorway, two people
 69 | Life on Ground | yellow sandstone | low | people sleeping in a row under the open sky | an empty tree, stars, a guard
@@ -215,9 +215,9 @@ card | tech | rock | layout | main shape | around it
 72 | Scaffolding | yellow sandstone | tall | a lattice of poles against a high wall with climbers | buckets, knots
 72 | Support Column | pale limestone | centre | a thick pillar bearing a stone roof on its head | a child looking up, a carved fox, cracks
 72 | Copper Mine | warm sandstone | low | a sloping tunnel with veined walls and basket carriers | fire against the rock, a pick
-73 | Amusement | yellow sandstone | left | a man balancing a pot on his nose | laughing children, a tumbling dog
+73 | Amusement | yellow sandstone | left | a man balancing a pot on his nose | laughing children, a dancing dog
 73 | Sense of Humor | red clay | pair | a hunter fleeing from a tiny bird | two laughing people, a dropped spear
-73 | Joy | dark rock | high | a child tossed up in the air by two arms | a yellow disc, stars, spread fingers
+73 | Joy | dark rock | high | a child tossed up in the air by two arms | an ochre sun, rays, spread fingers
 74 | Fish Trap | pale limestone | diagonal | a long funnel of woven sticks with fish swimming in | a weir, reeds
 74 | Woven Basket | yellow sandstone | centre | a wide basket with a zigzag weave and two handles | loose reeds, a hand
 74 | Tree Bark Basket | dark rock | right | a folded bark pail stitched at the corner | a birch trunk, berries, cord
