@@ -881,7 +881,12 @@ After the game changes (point 18). None of them needs 1 or 2.
       middle of the body; at size 1 an ox reaches about 175 to its nose and 105 down to its feet. `patches` paints spots inside the coat, `reach` sets an ox's horns.
     - A wall of ovals along a curve looks like a scaly snake: use blocks with gaps, a stone's width apart (`Dry Walling`). A flask with a loop at its neck looks like a small person (`Skin Bag`).
     - `inPose` arms raised to a tool overhead need the elbows well in front of the face (90 or more from the hip), or they cover it (`Hoe`). A round belly goes in a second `pigment` after the figure's `lines` (`Fertility Rites`).
-  - [ ] 17.9: 105 to 116
+  - [x] 17.9: 105 to 116
+    - Done (2026-12-27): 36 new pictures, each looked at large and all 348 side by side; the most alike new pair (Comb and Bread, 0.83) is told apart by eye. `npm run check`: 4.52 minutes.
+      Three scene lines changed: Seasonal Life is one tree with four crowns, because Different Skills already is a circle in four parts on the same rock; Arsenic Bronze has a skull in its fumes, Bronze Armor a crested helmet.
+    - `art/tech-pictures/workshop_parts.mjs` is new: `bar(x, y, toX, toY, width, colour)` a straight rod with a dark edge and `box(x, y, w, h, colour, light)` a block, the two quickest parts for tools and buildings;
+      `puffs(circles, colour)` a cloud, tree crown or cotton boll; `wheel(x, y, r, spokes, { wood, light })`, `molten(points)` glowing metal, `sparks`, `coals`, `bellows`. `steed` takes `near` and `far` legs (`Chariot` gallops).
+    - A fish hung up needs a head with an eye and a clear tail, or it is a leaf (`Smoking Food`). Yellow `spray` over black coal turns green: use orange (`Forge`).
   - [ ] 17.10: 117 to 128
   - [ ] 17.11: 129 to 140
   - [ ] 17.12: 141 to 152
