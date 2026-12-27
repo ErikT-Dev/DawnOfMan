@@ -1017,6 +1017,7 @@ Weekly usage at the start: 24 %.
 | Fixer F1, F2, F5 to F8 | 15 | 220,169 | 25 | done |
 | Fixer F4, ground and sample | 17 | 259,597 | 48 | partial; the owner then said yes to all 329 |
 | Fixer F4.1 | 18 | 282,269 | 38 | done; the coordinator looked at the sheet |
+| Fixer F4.2 | 16 | 244,876 | 38 | done; the coordinator looked at the sheet |
 
 #### Finisher (2026-12-27)
 
