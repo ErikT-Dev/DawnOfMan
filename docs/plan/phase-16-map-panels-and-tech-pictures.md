@@ -971,6 +971,7 @@ Weekly usage at the start: 24 %.
 | Builder 17.10 | 15 | 208,395 | 29 | done |
 | Builder 17.11 | 15 | 206,687 | 27 | done |
 | Builder 17.12 | 33 | 217,119 | 44 | done; three checks over 5 minutes while Chrome was busy |
+| Builder 18 | 19 | 257,394 | 35 | done; rulebook page published |
 
 ## Report
 
