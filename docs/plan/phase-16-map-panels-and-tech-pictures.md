@@ -854,7 +854,12 @@ After the game changes (point 18). None of them needs 1 or 2.
       `rimmed(points, colour, rim, extra)` a limb with a dark edge (hands, tools, tusks); `fish(x, y, size, turn, colour, marks, flip)`.
     - Two curved lines or arrows facing each other read as an eye or lips at 60 pixels (`Tactics`), a dark ball with one spike as a bird's head (`Warclub`), streams of lava from one point as a person (`Volcanic Rock`).
     - Toes and other small round parts go in `fineLines`, or `pigment` melts them together (`Rhythm`). Falling animals must not touch one another (`Over Cliff Run`).
-  - [ ] 17.5: 57 to 68
+  - [x] 17.5: 57 to 68
+    - Done (2026-12-27): 36 new pictures, each looked at large and all 204 side by side; the most alike new pair (Container and Gourd Container, 0.84) is told apart by eye. `npm run check`: 4.25 minutes.
+    - `art/tech-pictures/camp_parts.mjs` is new: `hide(x, y, size, turn, colour, more)` a stretched animal skin, `hut(x, y, size, colour, light)` a pointed tent, `vat(x, y, size, clay, light, liquid)` a round tub.
+      `crafts.mjs` has `mesh(area, step, width, colour)`, a net inside an area; under about 50 between the cords it hides what is behind it (`Fishing Net`).
+    - A black face from the front with a light necklace looks like a toothy grin: give front faces a brown or ochre skin (`Water Rituals`, `Chiefdom`). Mud or paint beside a mouth looks like a moustache (`Hiding Scent`).
+    - A body bent backwards needs its feet under it and its arms away from the ground, or it crawls (`Trance`). A row of people needs plain rock behind their heads and no fire at their feet (`Tribe`).
   - [ ] 17.6: 69 to 80
   - [ ] 17.7: 81 to 92
   - [ ] 17.8: 93 to 104
