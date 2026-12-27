@@ -1133,10 +1133,15 @@ note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
       filter, or they look like coloured outlines. Things lying on pale limestone need a dark slope or ground behind them. A small standing `inPose` needs its hip
       168 times its size below the top edge.
     - `C:/Temp/claude/s/512382133815/scratchpad/f46/` has the helper scripts too, unchanged.
-  - [ ] **F4.7** Cards 115 to 126, 34 pictures: 115 Bronze Armor, Bronze Weapons, Bronze Jewelry; 116 Bronze Tools, Bronze, Tin; 117 Iron Tools, Iron,
+  - [x] **F4.7** Cards 115 to 126, 34 pictures: 115 Bronze Armor, Bronze Weapons, Bronze Jewelry; 116 Bronze Tools, Bronze, Tin; 117 Iron Tools, Iron,
     Iron Ore Mine; 118 Sailboat, Shipyard, Sail; 119 Dog Herding, Herding; 120 Watering, Water Well; 121 Writing, Symbol System, Administration; 122
     Market, Grain Receipt, Granary; 123 Metal Money, Obsidian Money, Currency; 124 Water System, Cellars, Wine; 125 Palisade, Village, Hunting Camp;
     126 Stretcher, Household, Cooking Items.
+    - Done (2026-12-27). For the next parts: a cobweb, a tent with a door and small Y-shaped sprouts read as letters, a ring of dots as a zero and one upright slit in a
+      round thing as a one. Two round lights or two curved lines on a breastplate look like breasts: use one light and a zigzag. `lines` of a figure behind a wall or
+      another figure show through it: clip them with `within`, as in Palisade. `put.py` keeps an old top-level helper when a new drawing has a local one of the same
+      name: remove it by hand.
+    - `C:/Temp/claude/s/512382133815/scratchpad/f47/` has the helper scripts too, unchanged.
   - [ ] **F4.8** Cards 127 to 140, 39 pictures: 127 Treasury, Economic Power, Metal Coins; 128 Trade Routes, Merchant Bank, Merchant; 129 City State,
     Palace; 130 Terror Power, Warfare; 131 Mathematics, Library; 132 Strategic Point, Stone Wall, Watch Tower; 133 Dentistry, Trauma Healing,
     Trepanning; 134 Priesthood, Incense, Cleansing Space; 135 Horse Messenger, Cavalry, Horseback Riding; 136 Craftsmanship, Material Gather, Food
