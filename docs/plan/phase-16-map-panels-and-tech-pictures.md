@@ -875,7 +875,12 @@ After the game changes (point 18). None of them needs 1 or 2.
     - The likeness figure misses pictures of the same subject on the same rock: Hide Tent beside Wood Hut had to become a white tent. Compare by eye with every earlier picture of the subject.
     - A smooth half-round tree crown looks like a mushroom: build it from overlapping circles (`Forest Gardening`). Bristles or straws on many overlapping ears turn to noise: only the front row has them (`Domestic Wheat`).
     - Yellow things on yellow sandstone need a strong dark `spray` behind them (`Straw Material`).
-  - [ ] 17.8: 93 to 104
+  - [x] 17.8: 93 to 104
+    - Done (2026-12-27): 36 new pictures, each looked at large and all 312 side by side; the most alike new pair (Gourd Container and Beer, 0.86) is told apart by eye. `npm run check`: 4.43 minutes (a run just before took 5.15, every step 20% slower, nothing else failing).
+    - `art/tech-pictures/beasts.mjs` is new: `ox`, `goat` and `steed` (a horse, or a donkey with `long: 34`), each `(x, y, size, look, { coat, light, shade, ... })` giving `{ paint, lines }`. `x, y` is the
+      middle of the body; at size 1 an ox reaches about 175 to its nose and 105 down to its feet. `patches` paints spots inside the coat, `reach` sets an ox's horns.
+    - A wall of ovals along a curve looks like a scaly snake: use blocks with gaps, a stone's width apart (`Dry Walling`). A flask with a loop at its neck looks like a small person (`Skin Bag`).
+    - `inPose` arms raised to a tool overhead need the elbows well in front of the face (90 or more from the hip), or they cover it (`Hoe`). A round belly goes in a second `pigment` after the figure's `lines` (`Fertility Rites`).
   - [ ] 17.9: 105 to 116
   - [ ] 17.10: 117 to 128
   - [ ] 17.11: 129 to 140
