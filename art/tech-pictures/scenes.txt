@@ -419,39 +419,39 @@ card | tech | rock | layout | main shape | around it
 140 | Strategies | warm sandstone | close | a game board with carved armies facing each other | a hovering hand
 140 | Mapping | yellow sandstone | diagonal | a map of rivers and hills on an unrolled hide | weights, a pacing man
 140 | Parchment | dark rock | right | a skin stretched in a hoop and scraped thin | a curved knife, a roll
-141 | Entertainment | red clay | high | acrobats leaping over a bull's back | a cheering stand, a juggler
-141 | Festivals | warm sandstone | ring | a maypole with dancers winding long ribbons | drums, food, lanterns
-141 | Polytheism | dark rock | row | five gods with animal heads seated in a row | offerings, small worshippers
-142 | Stoneware | pale limestone | pair | two tall grey bottles with incised shoulders | a ringing tap, a stopper
+141 | Entertainment | red clay | high | acrobats leaping over a bull's back | a cheering stand, a catcher
+141 | Festivals | warm sandstone | ring | a maypole with dancers winding long ribbons | a flower wreath, bright robes
+141 | Polytheism | dark rock | row | five gods with animal heads seated in a row | thrones, small worshippers
+142 | Stoneware | pale limestone | pair | two tall grey bottles with incised shoulders | handles, a stopper
 142 | Kiln | red clay | centre | a domed kiln with a glowing stoke hole | stacked pots, wood pile
 142 | Pit-Kiln | yellow sandstone | low | pots under burning brush in a shallow pit | a stirring pole, sherds
 143 | Slave Market | dark rock | high | roped captives on a platform above bidders | a pointing buyer, coins
 143 | Slavery | yellow sandstone | diagonal | a bent man dragging a block by a rope over his shoulder | an overseer's shadow
 143 | War Capture | warm sandstone | left | a victor holding a kneeling enemy by the hair | bound hands, piled shields
-144 | Culinary Art | pale limestone | centre | a roast swan served on a great dish | spices, a proud cook
+144 | Culinary Art | pale limestone | centre | a roast swan served on a great dish | berries, a proud cook
 144 | Luxury | red clay | wide | a noble reclining on a couch with a goblet | a fan, cushions, a tame cheetah
 144 | Aristocracy | dark rock | tall | a haughty lady with a very high wig and a train | bearers, a falcon
-145 | Heroism | warm sandstone | left | a hero wrestling a lion upright | a torn cloak, watching gods
+145 | Heroism | warm sandstone | left | a hero wrestling a lion upright | a torn cloak
 145 | Literature | yellow sandstone | close | an unrolled scroll with small scenes along it | a voyage, a monster, a reed pen
 145 | Philosophy | pale limestone | pair | a bearded sage disputing with a pupil under an arch | a circle in the sand
-146 | Cheese | yellow sandstone | centre | a wheel of cheese with one wedge cut out | a draining cloth, a mouse
+146 | Cheese | yellow sandstone | centre | a wheel of cheese with one wedge cut out | a cut piece, a mouse
 146 | Yogurt | dark rock | low | a thick white spoonful over a clay cup | a skin bag swinging, a berry
 146 | Dairy Products | red clay | row | a churn, a butter lump and a milk jug | a churning girl, a calf
-147 | Religious Leader | pale limestone | right | a high priest lifting a sun staff above the crowd | robes, smoke, raised hands
-147 | Religious Power | dark rock | left | a giant idol with a king kneeling before it | heaps of tribute, priests
+147 | Religious Leader | pale limestone | right | a high priest lifting a sun staff above the crowd | robes, raised hands
+147 | Religious Power | dark rock | left | a giant idol with a king kneeling before it | tribute, a crown
 147 | Human Sacrifice | red clay | tall | a steep stepped pyramid with one figure led to the top | drums, a dark sun
-148 | Salting Leather | warm sandstone | wide | a hide spread flat with a man scattering salt | folded skins, a scoop
+148 | Salting Leather | warm sandstone | wide | a hide spread flat with a man scattering salt | a sack of salt
 148 | Salting Food | pale limestone | row | a barrel of fish layered with salt | a packing hand, a string of hams
 148 | Salt Mine | dark rock | centre | a glittering white chamber with carved pillars | a salt sledge, a lamp
 149 | Torch | dark rock | tall | one burning torch held upright by a fist | moths, a lit patch of paintings
 149 | Bow Drill | yellow sandstone | diagonal | a small bow spinning a stick on a fireboard | a thread of smoke, tinder
 149 | Bonfire | red clay | centre | a towering bonfire of stacked trunks | tiny people around it, flying sparks
 150 | Lighthouse | pale limestone | tall | a stepped lighthouse with a beam over the sea | rocks, a guided ship
-150 | Sea Trade | dark rock | wide | a fleet of broad ships loaded with jars | a harbour, gulls, a sea monster
-150 | River Routes | yellow sandstone | diagonal | a winding river with rafts between towns | reeds, a towing path, a hippo
+150 | Sea Trade | dark rock | wide | a fleet of broad ships loaded with jars | gulls, a sea monster
+150 | River Routes | yellow sandstone | diagonal | a winding river with rafts between towns | reeds, jars and sacks
 151 | Temple | yellow sandstone | centre | a temple front with a triangular gable | steps, a smoking bowl, doves
-151 | Engineering | pale limestone | right | a wooden crane lifting a stone with a treadmill | pulleys, a plan in the sand
-151 | Architecture | red clay | high | a dome half built over ring walls | a model, an arch frame, builders
+151 | Engineering | pale limestone | right | a wooden crane lifting a stone with a treadmill | a pulley, a wall
+151 | Architecture | red clay | high | a dome half built over ring walls | a scaffold, builders
 152 | Water Birth | warm sandstone | low | a mother in a pool lifting her newborn from the water | a midwife, ripples
 152 | Infection Remedy | dark rock | left | a swollen foot under a poultice of mouldy bread | maggots, a hot blade
-152 | Cleaning Wounds | pale limestone | diagonal | water poured from a shell over a gashed knee | a cloth, boiled herbs
+152 | Cleaning Wounds | pale limestone | diagonal | water poured from a shell over a gashed knee | drops, herbs in a bowl
