@@ -7,7 +7,7 @@ card | tech | rock | layout | main shape | around it
 2 | Hand Using | red clay | close | one huge open hand with every finger joint painted | small hands along the edge
 3 | Greens Eating | yellow sandstone | centre | a face biting into a big ribbed leaf | leaf scraps, snails
 3 | Migration | dark rock | diagonal | a long line of walkers climbing over a ridge | bundles, a setting sun, bird flock
-3 | Walking Upright | warm sandstone | row | four figures rising step by step from all fours to standing | footprints below them
+3 | Walking Upright | warm sandstone | row | four figures rising step by step from all fours to standing | a spear, a hide skirt, a far herd
 4 | Animal Matter | red clay | centre | a rib cage standing open like a hut | horns, hooves, teeth, a hide
 4 | Carrion Eating | pale limestone | high | a vulture with spread wings over a carcass | people with stones waiting, flies
 4 | Egg Eating | dark rock | centre | a nest with three giant speckled eggs | a reaching hand, an angry ostrich far off
@@ -32,7 +32,7 @@ card | tech | rock | layout | main shape | around it
 11 | Eating Legumes | dark rock | diagonal | a long split pod with six round peas | vines and curling tendrils
 11 | Nomadic Life | yellow sandstone | wide | a family walking with poles and packs on their backs | dog far behind, old camp smoke
 11 | Wide Diet | red clay | ring | a wheel of fish, root, egg, fruit, snail and meat | a tiny person at the hub
-12 | Prey Respect | pale limestone | low | a hunter kneeling with a hand on a fallen elk's brow | a sprig in its mouth, spear laid down
+12 | Prey Respect | yellow sandstone | low | a hunter kneeling with a hand on a fallen elk's brow | a sprig in its mouth, spear laid down, a waiting herd
 12 | Persistence Hunt | warm sandstone | wide | a lean runner behind an exhausted antelope | low sun, sweat drops, long shadows
 12 | Hunting | dark rock | right | a mammoth ringed by raised spears | tiny hunters, a pit, birds
 13 | Wood Hut | yellow sandstone | centre | a hut of leaning logs with a dark doorway | chips, an axe, smoke
