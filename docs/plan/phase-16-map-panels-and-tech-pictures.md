@@ -835,7 +835,12 @@ After the game changes (point 18). None of them needs 1 or 2.
     - Hands that hold something need a dark rim round each finger (`Digging`), and so do arms crossed over a body of the same colour (`Body Language`).
     - People seen from above read best as a cloak with a round black head and dark legs (`Group`).
     - An outline of stones or dots reads only on a solid dark patch (`Planning`). Feathers on a head: a few loose plumes, not a war bonnet (`Social Image`).
-  - [ ] 17.2: 19 to 24, 27 to 32
+  - [x] 17.2: 19 to 24, 27 to 32
+    - Done (2026-12-27): 36 new pictures, each looked at large and all 96 side by side; no new pair measures above 0.75 (Harpoon and Learning Plants), and none is mixed up by eye. `npm run check`: 4.21 minutes.
+    - `figures.mjs` has three more parts: `grip` is a big fist round something that runs up and down through `at` (`turn` tilts both, `flip` -1 brings the arm from the
+      right, `elbow` moves the arm only), `openHand` a raised palm with its forearm, `turned` places a whole figure turned or smaller (a lying person: 90 with `flip` -1).
+    - A mask over a `person` also has to cover the face in `lines` (`Medicine Man`). Arms raised in front of the head hide the face: put both hands behind it (`Burial Rites`).
+    - A star picture needs a dark sky patch and its shape filled faintly, or the animal is not seen (`Astrology`). Curved marks on a crab or fruit soon look like a smile.
   - [ ] 17.3: 33 to 44
   - [ ] 17.4: 45 to 56
   - [ ] 17.5: 57 to 68
