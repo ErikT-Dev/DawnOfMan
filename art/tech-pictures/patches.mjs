@@ -1,4 +1,5 @@
 import { bison, stagAt } from "./background.mjs";
+import { turned } from "./figures.mjs";
 import { fur, tufts } from "./fur.mjs";
 import { fill, fineLines, shaded, spray, stroke, strokes } from "./paint.mjs";
 import { COAL, CREAM, HIDE, SOOT } from "./palette.mjs";
@@ -75,3 +76,59 @@ export const bandsOn = (list, width, colour = CREAM) =>
     width,
     colour,
   );
+
+export const mirrored = (points, middle = 300) => [
+  points,
+  points.map(([x, y, width]) => [middle * 2 - x, y, width]),
+];
+
+export const fist = ({ at: [x, y], size = 1, turn = 0, flip = 1, skin, elbow, ...paints }) => {
+  const { light, shade = SOOT, mark = CREAM } = paints;
+  const [elbowX, elbowY] = elbow ?? [-230, 50];
+  const finger = (points) => bulk([points], skin, { light, shade });
+  const across = Math.atan2(elbowY, elbowX) + Math.PI / 2;
+  return turned(
+    {
+      paint:
+        bulk(
+          [
+            [
+              [elbowX, elbowY, 74],
+              [elbowX * 0.55, elbowY * 0.5, 62],
+              [-46, 2, 50],
+            ],
+            [
+              [-32, -20, 50],
+              [-30, 22, 50],
+            ],
+          ],
+          skin,
+          { light, shade },
+        ) +
+        [33, 11, -11, -33]
+          .map((level) =>
+            finger([
+              [-12, level, 23],
+              [16, level - 2, 23],
+              [32, level + 3, 19],
+            ]),
+          )
+          .join("") +
+        finger([
+          [-36, -34, 28],
+          [-8, -56, 23],
+          [20, -60, 17],
+        ]),
+      lines: bandsOn(
+        [0.4, 0.5, 0.6].map((part) => [elbowX * part, elbowY * part * 0.95, across, 23]),
+        6,
+        mark,
+      ),
+    },
+    x,
+    y,
+    size,
+    turn,
+    flip,
+  );
+};

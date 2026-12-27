@@ -1,10 +1,12 @@
 import { ground } from "../background.mjs";
 import { hut } from "../camp_parts.mjs";
-import { person, painted, lined } from "../figures.mjs";
+import { lined, painted, person } from "../figures.mjs";
 import { blaze } from "../fire_and_stones.mjs";
-import { stroke, fill, spray, oval, pigment, shaded, COAL, strokes, fineLines } from "../paint.mjs";
-import { shape, limb, limbs, placed } from "../shapes.mjs";
-import { posed, STANDING } from "../small_parts.mjs";
+import { fill, fineLines, hand, oval, pigment, shaded, spray, stroke, strokes } from "../paint.mjs";
+import { BLOOD, COAL, SOOT } from "../palette.mjs";
+import { farHerd } from "../patches.mjs";
+import { limb, limbs, placed, shape } from "../shapes.mjs";
+import { STANDING, posed } from "../small_parts.mjs";
 
 const bearPawBanner = () => {
   const bearer = (x, look, skin, pelt) =>
@@ -164,22 +166,28 @@ const peoplePyramid = () => {
     ],
   ];
   return (
-    spray(300, 210, 250, 220, "#f0b868", 0.8) +
+    spray(300, 210, 250, 220, "#d8a878", 0.8) +
+    hand(48, 60, 0.56, -10, BLOOD) +
+    hand(552, 60, 0.56, 10, BLOOD) +
+    farHerd([
+      ["stag", 60, 200, 0.26],
+      ["stag", 540, 200, 0.26, -1],
+    ]) +
     pigment(
       ground(396, "#5a2814") +
         [150, 250, 350, 450]
-          .map((x, k) => figure(x, 330, COAL, k % 2 ? "#e8a030" : "#c2401c", hold))
+          .map((x, k) => figure(x, 330, COAL, k % 2 ? "#d8a04c" : "#a4341a", hold))
           .join("") +
         [200, 300, 400].map((x) => figure(x, 241, "#8c2a17", "#f8f0dc", hold)).join("") +
-        [250, 350].map((x) => figure(x, 164, "#c86a24", "#17100c", spread)).join("") +
-        figure(300, 98, COAL, "#c2401c", raised) +
+        [250, 350].map((x) => figure(x, 164, "#b8743e", "#17100c", spread)).join("") +
+        figure(300, 98, COAL, "#a4341a", raised) +
         limb(
           [
             [306, 20, 7],
             [314, 8, 11],
             [326, -4, 6],
           ],
-          "#c2401c",
+          "#a4341a",
         ),
     )
   );
@@ -193,7 +201,7 @@ const longCamp = () => {
       ...STANDING,
       look: k < 6 ? 1 : -1,
       skin: ["#17100c", "#7a2414", "#17100c", "#5a2410"][k % 4],
-      pelt: ["#c2401c", "#f8f0dc", "#1f6a70"][k % 3],
+      pelt: ["#a4341a", "#f8f0dc", "#7c3a1c"][k % 3],
       hair: k % 6 === 5 ? "#f8f0dc" : COAL,
       arms: [
         [
@@ -250,7 +258,7 @@ const longCamp = () => {
       look,
     );
   return (
-    spray(300, 330, 330, 110, "#f08a30", 0.75) +
+    spray(300, 330, 330, 110, "#c2562f", 0.75) +
     pigment(
       [
         [60, 1.7],
@@ -261,6 +269,14 @@ const longCamp = () => {
       ]
         .map(([x, size]) => hut(x, 190, size, "#7a2f16", "#d87a3c"))
         .join("") +
+        limb(
+          [
+            [-10, 344, 14],
+            [300, 338, 14],
+            [610, 344, 14],
+          ],
+          SOOT,
+        ) +
         crowd.join("") +
         [70, 190, 310, 430, 545]
           .map(

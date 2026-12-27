@@ -1,29 +1,43 @@
 import { ground } from "../background.mjs";
-import { face, person, painted, lined } from "../figures.mjs";
+import { goat } from "../beasts.mjs";
+import { face, lined, painted, person } from "../figures.mjs";
 import { tufts } from "../fur.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
-  hand,
+  chance,
   dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
   pigment,
   shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BRIGHT,
+  CHALK,
+  CLAY,
   COAL,
   CREAM,
-  strokes,
-  fineLines,
-} from "../paint.mjs";
-import { limb, limbs } from "../shapes.mjs";
-import { rimmed, posed, STANDING } from "../small_parts.mjs";
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { farHerd } from "../patches.mjs";
+import { limb, limbs, placed } from "../shapes.mjs";
+import { STANDING, posed } from "../small_parts.mjs";
 
 const grapplers = () => {
   const dark = person({
     size: 1.02,
     skin: "#17100c",
     light: "#7a4a30",
-    pelt: "#e8b040",
+    pelt: "#d8a04c",
     hair: "bun",
     look: 1,
     hip: [186, 246],
@@ -57,7 +71,7 @@ const grapplers = () => {
     skin: "#f0dcb0",
     light: "#fffaf0",
     shade: "#a8703c",
-    pelt: "#1f5a60",
+    pelt: "#17100c",
     mark: "#a4281a",
     hair: "long",
     look: -1,
@@ -90,20 +104,27 @@ const grapplers = () => {
   const puff = (x, y, rx, ry) => oval(x, y, rx, ry, "#d8a878");
   return (
     spray(300, 190, 310, 200, "#e8a050", 0.75) +
+    hand(52, 60, 0.58, -10, STRAW) +
+    farHerd(
+      [
+        ["bison", 540, 80, 0.5, -1],
+        ["bison", 474, 60, 0.38, -1],
+      ],
+      CLAY,
+      0.55,
+    ) +
     pigment(
       ground(394, "#17100c") +
         `<g opacity=".7">${puff(60, 372, 46, 18) + puff(104, 388, 40, 14) + puff(546, 374, 46, 18) + puff(496, 390, 40, 13) + puff(300, 390, 50, 12)}</g>` +
         dark.paint +
         pale.paint +
-        rimmed(
+        limb(
           [
             [236, 180, 30],
             [288, 224, 24],
             [350, 228, 18],
           ],
-          "#17100c",
-          "#e8a050",
-          6,
+          COAL,
         ) +
         limb(
           [
@@ -125,98 +146,129 @@ const grapplers = () => {
 };
 
 const facesInGrass = () => {
-  const watcher = (x, y, size, skin, light, mark, turn) =>
-    face({
+  const lurker = (x, y, size, skin) => {
+    const looks = face({
       at: [x, y],
       size,
-      turn,
       isFront: true,
-      hair: "short",
       skin,
-      light,
-      mark,
-      eye: "#fffaf0",
+      light: RUST,
+      hair: "short",
+      mark: CHALK,
     });
-  const faces = [
-    watcher(118, 256, 1.55, "#a4401c", "#f0a060", CREAM, -4),
-    watcher(306, 276, 1.75, "#c86a30", "#fbc880", "#17100c", 0),
-    watcher(492, 254, 1.55, "#a4401c", "#f0a060", CREAM, 5),
+    return {
+      paint: looks.paint,
+      lines: looks.lines + placed(x, y, size, 0, stroke("M-20-10H20", 6, COAL)),
+    };
+  };
+  const lurkers = [
+    lurker(120, 262, 1.75, CLAY),
+    lurker(304, 284, 2, RED_OCHRE),
+    lurker(486, 260, 1.75, CLAY),
   ];
-  const blades = (seed, count, low, high, width, colours) =>
-    tufts(seed, count, -10, 380, 620, 40, 24, 0)
-      .map(([x, y, lean], k) => {
-        const tall = low + ((k * 37) % 100) * 0.01 * (high - low);
-        const way = k % 2 ? 1 : -1;
-        return limb(
-          [
-            [x, y + 10, width],
-            [x + way * lean * 0.3, y - tall * 0.5, width * 0.8],
-            [x + way * lean * 1.6, y - tall, 3],
-          ],
-          colours[k % colours.length],
-        );
-      })
-      .join("");
+  const next = chance(23);
+  const blades = (count, low, tall, colour) =>
+    limbs(
+      Array.from({ length: count }, (unused, k) => {
+        const x = (k + next()) * (620 / count) - 10;
+        const lean = (next() - 0.5) * 60;
+        const top = low - tall * (0.7 + next() * 0.5);
+        return [
+          [x, 420, 17],
+          [x + lean * 0.3, (420 + top) / 2, 14],
+          [x + lean, top, 3],
+        ];
+      }),
+      colour,
+    );
   return (
-    spray(300, 120, 320, 130, "#d8a058", 0.75) +
+    spray(300, 110, 330, 120, "#b8864e", 0.6) +
+    farHerd(
+      [
+        ["stag", 92, 44, 0.26],
+        ["stag", 148, 54, 0.2],
+        ["bison", 236, 44, 0.42],
+      ],
+      CLAY,
+      0.55,
+    ) +
     pigment(
       limb(
         [
-          [-10, 112, 12],
-          [200, 98, 14],
-          [420, 104, 14],
-          [610, 88, 12],
+          [-10, 116, 16],
+          [180, 104, 20],
+          [400, 112, 20],
+          [610, 98, 16],
         ],
-        "#e8c890",
+        CLAY,
       ) +
-        posed({
-          at: [430, 62],
-          size: 1,
-          ...STANDING,
-          look: -1,
-          skin: "#f0c080",
-          pelt: "#c2401c",
-          arms: [
+        blades(24, 380, 250, SOOT) +
+        blades(18, 380, 220, HIDE) +
+        limbs(
+          [
             [
-              [16, -16],
-              [26, -22],
+              [36, 420, 11],
+              [58, 150, 11],
             ],
             [
-              [-4, -18],
-              [-14, -10],
+              [214, 420, 11],
+              [204, 150, 11],
+            ],
+            [
+              [574, 420, 11],
+              [552, 150, 11],
+            ],
+          ],
+          BRIGHT,
+        ) +
+        [
+          [58, 150],
+          [204, 150],
+          [552, 150],
+        ]
+          .map(([x, y]) => fill(`M${x - 14} ${y}L${x} ${y - 46}L${x + 14} ${y}Z`, CHALK))
+          .join("") +
+        painted(lurkers) +
+        blades(26, 420, 104, OCHRE) +
+        blades(20, 420, 74, COAL) +
+        blades(16, 420, 56, BRIGHT) +
+        posed({
+          at: [420, 66],
+          size: 1.1,
+          ...STANDING,
+          skin: CREAM,
+          pelt: RED_OCHRE,
+          arms: [
+            [
+              [12, -38],
+              [20, -52],
+            ],
+            [
+              [-10, -38],
+              [-6, -54],
             ],
           ],
         }) +
-        blades(5, 40, 180, 270, 13, ["#3a3416", "#2a2410"]) +
-        painted(faces) +
-        blades(11, 58, 80, 136, 14, ["#a88c30", "#6a6420", "#d0ac48"]) +
-        [38, 210, 398, 566]
-          .map((x, k) =>
-            limb(
-              [
-                [x, 420, 15],
-                [x + (k % 2 ? 8 : -6), 260, 13],
-                [x + (k % 2 ? 26 : -18), 130, 4],
-              ],
-              "#d0ac48",
-            ),
-          )
-          .join(""),
+        limb(
+          [
+            [376, 8, 8],
+            [470, 6, 8],
+          ],
+          STRAW,
+        ),
     ) +
     fineLines(
-      lined(faces) +
-        stroke("M376 32 470 20", 6, CREAM) +
-        stroke("M500 84C516 82 532 86 546 82", 4, "#e8c890") +
+      lined(lurkers) +
         dots(
           [
-            [90, 84],
-            [130, 80],
-            [170, 76],
-            [210, 78],
-            [250, 74],
+            [368, 124],
+            [340, 118],
+            [312, 124],
+            [284, 116],
+            [256, 122],
           ],
-          4.4,
-          "#17100c",
+          5,
+          SOOT,
         ),
     )
   );

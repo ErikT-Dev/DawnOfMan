@@ -1,59 +1,61 @@
+import { hide } from "../camp_parts.mjs";
 import { person } from "../figures.mjs";
 import { tufts } from "../fur.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
   dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
   pigment,
   shaded,
-  COAL,
-  CREAM,
+  spray,
+  stroke,
   strokes,
-  fineLines,
 } from "../paint.mjs";
-import { limb, limbs, placed } from "../shapes.mjs";
-import { posed, RUNNING } from "../small_parts.mjs";
+import { BLOOD, BRIGHT, CLAY, COAL, CREAM, HIDE, RED_OCHRE, RUST } from "../palette.mjs";
+import { farHerd, mirrored } from "../patches.mjs";
+import { around, limb, limbs, placed } from "../shapes.mjs";
+import { RUNNING, posed } from "../small_parts.mjs";
 
 const fourWays = () => {
   const leader = person({
-    size: 0.86,
+    size: 1.05,
     skin: "#7a2614",
     light: "#d8784a",
-    pelt: "#e8b050",
+    pelt: "#d8a04c",
     hair: "bun",
     isFront: true,
-    hip: [300, 246],
-    chest: [300, 176],
-    head: [300, 120],
+    hip: [300, 252],
+    chest: [300, 168],
+    head: [300, 100],
     arms: [
       [
-        [244, 172],
-        [204, 136],
+        [232, 162],
+        [182, 116],
       ],
       [
-        [356, 172],
-        [396, 136],
+        [368, 162],
+        [418, 116],
       ],
     ],
     legs: [
       [
-        [284, 290],
-        [280, 330],
-        [264, 338],
+        [282, 306],
+        [278, 352],
+        [258, 362],
       ],
       [
-        [316, 290],
-        [320, 330],
-        [336, 338],
+        [318, 306],
+        [322, 352],
+        [342, 362],
       ],
     ],
   });
   const walker = (x, y, look, pelt, load) =>
     posed({
       at: [x, y],
-      size: 0.92,
+      size: 1.12,
       look,
       skin: COAL,
       pelt,
@@ -73,92 +75,57 @@ const fourWays = () => {
           [24, -24],
         ],
       ],
-    }) + (load ? placed(x - look * 17, y - 30, 1, 0, oval(0, 0, 13, 17, load)) : "");
-  const arrow = (points, tip, turn, colour) =>
-    limb(
-      points.map(([x, y]) => [x, y, 13]),
-      colour,
-    ) + placed(tip[0], tip[1], 1, turn, fill("M-14-24 24 0-14 24-6 0Z", colour));
+    }) +
+    (load === "spear"
+      ? limb(
+          [
+            [x + look * 27, y - 74, 6],
+            [x + look * 27, y + 40, 6],
+          ],
+          HIDE,
+        )
+      : shaded(
+          oval(x - look * 20, y - 34, 15, 20, BRIGHT),
+          spray(x - look * 20, y - 14, 18, 14, HIDE, 0.8),
+        ));
   const groups = [
-    [-1, 96, "#c2401c"],
-    [1, 96, "#1f6a70"],
-    [-1, 296, "#d8902c"],
-    [1, 296, "#8c2a17"],
+    [-1, 84, "spear", CREAM],
+    [1, 84, "bundle", RED_OCHRE],
+    [-1, 326, "bundle", RED_OCHRE],
+    [1, 326, "spear", CREAM],
+  ];
+  const paths = [
+    ...mirrored([
+      [262, 300, 34],
+      [200, 176, 44],
+      [120, 132, 48],
+      [-20, 120, 62],
+    ]),
+    ...mirrored([
+      [262, 340, 34],
+      [190, 366, 42],
+      [100, 374, 48],
+      [-20, 378, 60],
+    ]),
   ];
   return (
-    spray(300, 200, 220, 200, "#f4cc90", 0.95) +
+    spray(300, 200, 240, 200, "#d8a878", 0.7) +
+    hand(300, 34, 0.5, 0, BLOOD) +
+    farHerd([
+      ["stag", 60, 226, 0.24, -1],
+      ["stag", 548, 226, 0.24],
+    ]) +
     pigment(
-      `<ellipse cx="300" cy="346" rx="66" ry="17" fill="none" stroke="#5a2414" stroke-width="9" stroke-dasharray="4 17" stroke-linecap="round"/>` +
-        arrow(
-          [
-            [232, 108],
-            [190, 40],
-            [70, 26],
-          ],
-          [44, 26],
-          180,
-          "#c2401c",
-        ) +
-        arrow(
-          [
-            [368, 108],
-            [410, 40],
-            [530, 26],
-          ],
-          [556, 26],
-          0,
-          "#1f6a70",
-        ) +
-        arrow(
-          [
-            [240, 300],
-            [200, 368],
-            [70, 380],
-          ],
-          [44, 380],
-          180,
-          "#d8902c",
-        ) +
-        arrow(
-          [
-            [360, 300],
-            [400, 368],
-            [530, 380],
-          ],
-          [556, 380],
-          0,
-          "#8c2a17",
-        ) +
+      `<g opacity=".85">${limbs(paths, CLAY)}</g>` +
+        shaded(oval(300, 354, 112, 34, BLOOD), spray(300, 336, 90, 20, RUST, 0.8)) +
         groups
-          .map(([look, y, colour], k) =>
-            [66, 124, 178]
-              .map((away, n) =>
-                walker(
-                  300 + look * (away + 78),
-                  y + 16,
-                  look,
-                  colour,
-                  k > 1 && n !== 1 ? "#a4602c" : "",
-                ),
-              )
-              .join(""),
+          .map(([look, y, load, pelt]) =>
+            [128, 194, 260].map((away) => walker(300 + look * away, y, look, pelt, load)).join(""),
           )
           .join("") +
         leader.paint,
     ) +
-    fineLines(
-      leader.lines +
-        groups
-          .slice(0, 2)
-          .map(([look], k) =>
-            [66, 124, 178]
-              .map((away) =>
-                stroke(`M${300 + look * (away + 102)} ${132}V${50}`, 5, k ? "#8c2a17" : "#5a2414"),
-              )
-              .join(""),
-          )
-          .join(""),
-    )
+    fineLines(leader.lines + dots(around(16, 300, 356, 92, 22), 5, CREAM))
   );
 };
 
@@ -327,14 +294,14 @@ const woollyRhino = () => {
           [0, -118, 9],
         ],
         "#e8b860",
-      ) + fill("M-10-6H10L0 18Z", "#d8301c"),
+      ) + fill("M-10-6H10L0 18Z", "#a4341a"),
     );
   return (
-    spray(300, 200, 330, 210, "#a8bcc4", 0.85) +
+    spray(300, 200, 330, 210, "#b08c68", 0.85) +
     pigment(
       shaded(
-        fill("M-10 366C120 350 260 362 400 354S560 352 610 360V420H-10Z", "#e8eef0"),
-        spray(300, 408, 330, 30, "#8ca4b0", 0.8),
+        fill("M-10 366C120 350 260 362 400 354S560 352 610 360V420H-10Z", "#efe3c8"),
+        spray(300, 408, 330, 30, "#b8743e", 0.8),
       ) +
         limbs(
           [
@@ -398,32 +365,16 @@ const woollyRhino = () => {
         ) +
         limb(
           [
-            [90, 286, 48],
-            [56, 226, 34],
-            [58, 158, 8],
-          ],
-          "#1c1210",
-        ) +
-        limb(
-          [
-            [90, 286, 38],
-            [57, 226, 24],
+            [90, 286, 46],
+            [57, 226, 31],
             [59, 168, 4],
           ],
           "#f4ead0",
         ) +
         limb(
           [
-            [154, 236, 40],
-            [134, 190, 26],
-            [140, 152, 6],
-          ],
-          "#1c1210",
-        ) +
-        limb(
-          [
-            [154, 236, 31],
-            [135, 190, 17],
+            [154, 236, 38],
+            [135, 190, 23],
             [140, 160, 3],
           ],
           "#f4ead0",
@@ -439,8 +390,8 @@ const woollyRhino = () => {
           posed({
             at: [0, 0],
             size: 1.14,
-            skin: "#e88a4c",
-            pelt: "#c2301c",
+            skin: "#d8a04c",
+            pelt: "#a4341a",
             arms: [
               [
                 [18, -44],
@@ -471,9 +422,9 @@ const woollyRhino = () => {
         dots([[186, 262]], 8, "#f8e8c0") +
         dots([[184, 263]], 4, COAL) +
         stroke("M70 316 98 318", 4, COAL) +
-        stroke("M330 134 326 164M404 146 396 176", 6, "#d8301c") +
-        dots(tufts(33, 60, 6, 6, 588, 340, 0, 0), 4.6, "#fffaf4") +
-        stroke("M20 344C40 330 54 336 66 346M560 330C576 320 590 326 598 334", 5, "#fffaf4"),
+        stroke("M330 134 326 164M404 146 396 176", 6, "#a4341a") +
+        dots(tufts(33, 60, 6, 6, 588, 340, 0, 0), 4.6, "#f6ead0") +
+        stroke("M20 344C40 330 54 336 66 346M560 330C576 320 590 326 598 334", 5, "#f6ead0"),
     )
   );
 };

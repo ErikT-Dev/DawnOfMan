@@ -63,7 +63,7 @@ card | tech | rock | layout | main shape | around it
 21 | Spearfishing | pale limestone | tall | a wader with one leg raised aiming straight down | fish between the reeds, ripples
 21 | Seafood Eating | red clay | scatter | a crab with open claws on a heap of shells | a fire, mussels, a gull
 22 | Herbal Remedy | yellow sandstone | pair | a healer laying leaves on a sick man's chest | bundles of herbs, a steaming bowl
-22 | Learning Plants | dark rock | close | a poppy, a thistle and a fern with their roots shown | a pointing hand, pebbles in the soil
+22 | Learning Plants | dark rock | close | a poppy, a thistle and a fern with their roots shown | an open hand reaching for them, pebbles in the soil
 22 | Mushroom Eating | warm sandstone | centre | one great mushroom with gills under its cap | small ones in a ring, a deer mouse
 23 | Blowpipe | red clay | wide | a hunter's cheeks puffed behind a very long tube | a dart, a monkey in a branch
 23 | Poison Tips | dark rock | high | a frog over a fan of darkened points | drops, a skull sign
@@ -139,37 +139,37 @@ card | tech | rock | layout | main shape | around it
 46 | Woodworking | pale limestone | low | a carver astride a log with a wedge and mallet | planks, pegs, a carved bowl
 47 | Tomahawk | dark rock | scatter | a throwing hatchet tumbling through the air in three turns | a target post, feathers
 47 | Axe | yellow sandstone | right | a woodcutter swinging at a notched trunk | chips, a falling crown, stumps
-47 | Warclub | warm sandstone | centre | a curved club with a spiked ball head | tally of feathers, cracked shield
+47 | Warclub | warm sandstone | centre | a curved club with a spiked ball head | a cracked shield behind it, a tally of feathers
 48 | Flint Mine | pale limestone | tall | a narrow shaft with a ladder and a digger at the bottom | flint nodules, baskets on ropes
 48 | Mining | red clay | right | a miner on his side hacking at a low rock face | lamp, rubble, props
-48 | Flakes | yellow sandstone | scatter | a burst of thin sharp flakes around a stone core | one flake cutting a leaf
-49 | Clothing | warm sandstone | centre | a sleeved tunic spread out with fringe and belt | leggings, toggles
+48 | Flakes | yellow sandstone | scatter | long dark flakes flying off a stone core under a hammerstone | the striking hand, a far herd
+49 | Clothing | warm sandstone | centre | a sleeved tunic spread out with fringe and belt | beads, zigzag bands, handprints
 49 | Wearing Furs | pale limestone | left | a figure bundled in a wolf pelt with its head as hood | snow dots, breath
-49 | Skinning | red clay | wide | a deer hide being peeled from the legs up | a flint knife, hanging hooves
+49 | Skinning | red clay | wide | a deer hide being peeled from the legs down | a hand with a flint knife, hanging hooves
 50 | Sling | warm sandstone | ring | a slinger whirling a strap in a wide circle | a flying pebble, round stones
-50 | Stone Knife | dark rock | centre | a leaf-shaped dagger with a wrapped grip | a sheath, cut cords
+50 | Stone Knife | dark rock | centre | a leaf-shaped dagger with a wrapped grip | a sheath with cords, a far herd
 50 | Stone Blade | red clay | row | five long parallel blades struck from one core | the core, a pressure tool
-51 | Food Chopping | yellow sandstone | low | a board with sliced roots under a chopping hand | a pile of cubes, a hungry dog
+51 | Food Chopping | yellow sandstone | low | a tall stone chopper in a fist cutting a big red root | a row of slices on the board, a far herd
 51 | Chopping Tool | pale limestone | right | a cobble with a jagged edge biting into a branch | splinters, bark
-51 | Volcanic Rock | dark rock | tall | an erupting volcano throwing out stones | black glass shards, running people
+51 | Volcanic Rock | dark rock | tall | an erupting volcano throwing out stones | burning stones with tails, running people
 52 | Colour in Rites | warm sandstone | left | a priestess pouring red powder over a newborn's feet | spirals, clouds of dust
 52 | Ochre | yellow sandstone | centre | a cross-hatched lump of ochre | a grinding slab, red fingertips
 52 | Hematite Mine | red clay | high | a cave roof with a dark red seam and reaching miners | ladders, stained bodies
 53 | Melee Assault | red clay | pair | two fighters grappling chest to chest | dust, a dropped spear
 53 | Ambush | dark rock | low | faces peering out of tall grass | a path with an unaware walker
 53 | Catching Animals | yellow sandstone | diagonal | a loop of rope closing round a leaping goat | a running catcher, pegs
-54 | Organizing | pale limestone | ring | a leader in the middle with arrows of people going four ways | pebbles, bundles
+54 | Organizing | pale limestone | ring | a leader in the middle of four paths with people walking away on them | spears, bundles, a ring of pebbles
 54 | Group Hunting | warm sandstone | wide | a half circle of hunters driving a boar into a corner | beaters, dogs' shadows
 54 | Big Game Hunting | dark rock | left | a woolly rhinoceros charging with spears in its side | a thrown hunter, snow
-55 | Ivory | dark rock | pair | two huge curved tusks crossing | a carver, small figurines
+55 | Ivory | dark rock | pair | two huge curved tusks crossing | a carved figurine between them, horses, beads
 55 | Over Cliff Run | yellow sandstone | right | horses tumbling over a cliff edge | torches behind, bones below
-55 | Tactics | pale limestone | diagonal | two lines of small people closing like jaws | a trapped band with raised arms
+55 | Tactics | pale limestone | diagonal | two red curves of spearmen closing like jaws | a trapped band with raised arms
 56 | Shaman Drum | red clay | centre | a flat round drum painted with a sun and a reindeer | a beater, shaking lines
 56 | Percussions | warm sandstone | row | a hollow log, two sticks and a pair of clappers | striking hands
 56 | Rhythm | pale limestone | scatter | a trail of stamping feet in a steady pattern | dots loud and soft
 57 | Tannery | red clay | wide | hides soaking in round vats side by side | workers with poles, a dripping skin
 57 | Oak Bark Tanning | yellow sandstone | tall | an oak trunk being stripped of its bark | acorns, a dark tub, rolls of bark
-57 | Drying Leather | dark rock | centre | a hide stretched by cords in a square frame | wind lines, pegs
+57 | Drying Leather | dark rock | centre | a hide stretched by cords in a square frame | wind lines, lashings, far bison
 58 | Chiefdom | warm sandstone | high | one large seated ruler above four small villages | paths joining them, gifts
 58 | Chief | dark rock | centre | a chief's face under a bison horn headdress | cloak clasp, two guards
 58 | Leadership | yellow sandstone | left | a figure on a rock pointing the way for a crowd | raised arms, a far mountain
@@ -181,9 +181,9 @@ card | tech | rock | layout | main shape | around it
 60 | Tribe | yellow sandstone | wide | a camp with many hearths and one long crowd | children, dogs, elders
 61 | Footwear | yellow sandstone | pair | a pair of stitched moccasins | snow tracks, laces, dry grass
 61 | Buckskin Clothing | warm sandstone | left | a woman in a long fringed dress | quill work, a deer looking back
-61 | Raw Hide Plaster | dark rock | diagonal | a bent arm in a stiff rawhide sleeve | knots, a sling of cord
+61 | Raw Hide Plaster | dark rock | diagonal | a man's bent arm in a stiff rawhide sleeve | knots, a sling of cord
 62 | Smoking Leather | pale limestone | centre | a cone of hides over a smouldering pit | thick smoke curls, pine cones
-62 | Greasing Leather | red clay | low | two fists rubbing fat into a rolled skin | a bowl of brains, shine marks
+62 | Greasing Leather | red clay | low | two flat hands rubbing fat into a spread skin | a bowl of fat, shine marks
 62 | Scraping Skins | yellow sandstone | diagonal | a kneeling woman pushing a scraper down a pegged hide | hair clumps
 63 | Trading | dark rock | pair | two outstretched arms swapping a fish for an axe | bundles, watching faces
 63 | Silent Barter | warm sandstone | wide | goods left alone on a beach between two hidden groups | footprints, a boat

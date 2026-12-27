@@ -1,92 +1,117 @@
 import { ground, stagAt } from "../background.mjs";
 import { face, person } from "../figures.mjs";
-import { stroke, fill, spray, oval, dots, pigment, shaded, strokes, fineLines } from "../paint.mjs";
-import { shape, limb, within, placed } from "../shapes.mjs";
-import { rimmed } from "../small_parts.mjs";
+import { fur } from "../fur.mjs";
+import {
+  dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
+  pigment,
+  shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BLOOD,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bulk, farHerd, grass, patch } from "../patches.mjs";
+import { limb, limbs, placed, within } from "../shapes.mjs";
 
 const stitchedMoccasins = () => {
-  const shoe = (x, y, size, colour, light) =>
+  const sole =
+    "M-150-98C-100-112-40-112 2-100L10-50C70-34 140-8 178 34 196 60 190 84 172 92H-142C-164 40-162-40-150-98Z";
+  const shoe = (x, y, size, [colour, light, tongue]) =>
     placed(
       x,
       y,
       size,
       0,
-      shaded(
-        fill(
-          "M-120-84C-90-92-50-92-28-84-24-50 0-30 50-16 110-6 150 14 152 46 152 66 130 72 100 72H-100C-128 72-134 40-130 4-128-30-124-60-120-84Z",
-          colour,
-          `stroke="#2a0f08" stroke-width="7"`,
-        ),
-        spray(20, 0, 130, 50, light, 0.75) + spray(0, 74, 160, 22, "#2a0f08", 0.8),
+      patch(
+        sole,
+        colour,
+        spray(-60, -60, 130, 50, light, 0.8) + spray(20, 100, 220, 36, COAL, 0.8),
       ) +
-        fill(
-          "M-134-96C-100-108-50-108-14-94L-22-54-40-64-52-48-68-62-82-46-98-60-112-46-130-58Z",
-          "#f8f0dc",
-          `stroke="#2a0f08" stroke-width="6"`,
+        patch(
+          "M2-52C70-36 136-10 168 32 120 40 40 16-8-14Z",
+          tongue,
+          spray(140, 30, 60, 30, CLAY, 0.8),
         ) +
-        shaded(
-          fill("M-14-28C30-14 100-2 122 24 80 34 20 18-14-28Z", "#f0c060"),
-          spray(20, 0, 60, 20, "#fff4d0", 0.6),
+        patch(
+          "M-160-146C-100-158-40-156 14-146L16-84-6-102-26-82-48-104-70-82-92-104-114-82-136-104-154-84Z",
+          CREAM,
+          spray(-70, -90, 100, 24, CLAY, 0.7),
         ),
     );
-  const seams = (x, y, size) =>
+  const stitches = (x, y, size) =>
     placed(
       x,
       y,
       size,
       0,
       strokes(
-        Array.from({ length: 15 }, (unused, k) => [-112 + k * 17, 46, 0, 17]),
-        5,
-        "#f8f0dc",
+        Array.from({ length: 13 }, (unused, k) => [-132 + k * 23, 56, 0, 24]),
+        7,
+        CREAM,
       ) +
         dots(
           [
-            [14, -8],
-            [38, 2],
-            [62, 9],
-            [88, 16],
+            [30, -30],
+            [62, -18],
+            [94, -4],
+            [126, 14],
           ],
-          6,
-          "#a4281a",
+          8,
+          BLOOD,
         ) +
         dots(
           [
-            [-100, 6],
-            [-76, 6],
-            [-52, 6],
-            [-88, 24],
-            [-64, 24],
+            [-116, -34],
+            [-88, -34],
+            [-60, -34],
+            [-102, -12],
+            [-74, -12],
           ],
-          6,
-          "#1f6a70",
+          7,
+          CREAM,
         ) +
-        stroke("M-126-78C-90-86-50-86-20-76", 5, "#a4281a") +
-        stroke("M-30-74C-4-92 14-90 24-70M-30-74C-10-64-2-54 0-40", 6, "#17100c"),
+        stroke("M-150-124H8", 6, RED_OCHRE) +
+        stroke("M4-88C30-116 52-112 66-92M4-88C34-90 44-76 50-60", 6, COAL),
     );
-  const track = (x, y, turn) =>
-    placed(x, y, 0.6, turn, fill("M-14 40C-26 10-22-40 2-42 24-40 22 4 12 40Z", "#7a4420"));
   return (
-    spray(300, 220, 310, 190, "#fbecc0", 0.75) +
+    spray(300, 210, 320, 190, "#f8e4a8", 0.6) +
+    hand(548, 60, 0.58, 10, BLOOD) +
+    farHerd([
+      ["bison", 440, 60, 0.48, -1],
+      ["bison", 500, 130, 0.38, -1],
+    ]) +
+    pigment(ground(398, EARTH) + shoe(176, 140, 0.92, [SOOT, HIDE, CLAY])) +
+    fineLines(stitches(176, 140, 0.92)) +
     pigment(
-      `<g opacity=".7">${track(430, 60, 70) + track(500, 96, 70) + track(556, 50, 70) + track(356, 86, 70)}</g>` +
-        ground(388, "#8a5426") +
-        shoe(238, 136, 1.12, "#7a2414", "#d8703c") +
-        shoe(338, 290, 1.24, "#a4401c", "#f0985c") +
-        [16, 40, 62, 90]
-          .map((x, k) =>
-            limb(
-              [
-                [x, 408, 9],
-                [x + 4, 340, 8],
-                [x + (k % 2 ? 24 : -8), 270 + k * 8, 3],
-              ],
-              "#8a5426",
-            ),
+      shoe(404, 308, 0.98, [RED_OCHRE, RUST, STRAW]) +
+        [
+          [60, 330],
+          [96, 366],
+          [40, 384],
+        ]
+          .map(([x, y]) =>
+            placed(x, y, 0.7, 24, oval(0, 0, 12, 20, CLAY) + oval(0, 28, 9, 11, CLAY)),
           )
           .join(""),
     ) +
-    fineLines(seams(238, 136, 1.12) + seams(338, 290, 1.24))
+    fineLines(stitches(404, 308, 0.98) + grass(5, 404, SOOT))
   );
 };
 
@@ -133,7 +158,10 @@ const fringedDress = () => {
       dy,
     ]);
   return (
-    spray(210, 210, 250, 210, "#f8cc90", 0.75) +
+    spray(210, 210, 250, 210, "#e8b880", 0.75) +
+    hand(548, 56, 0.56, 10, BLOOD) +
+    hand(48, 336, 0.56, -10, BLOOD) +
+    farHerd([["stag", 56, 60, 0.24]]) +
     pigment(
       ground(394, "#5a1c10") +
         stagAt(470, 246, 0.86, "#7a2414") +
@@ -141,10 +169,9 @@ const fringedDress = () => {
         shaded(
           fill(
             "M152 116C176 132 204 132 228 116L292 176 268 210 236 186C238 240 254 290 270 340H110C126 290 142 240 144 186L112 210 88 176Z",
-            "#e8b468",
-            `stroke="#3a140a" stroke-width="6"`,
+            "#e8c27a",
           ),
-          spray(190, 210, 40, 120, "#fff0c8", 0.8) + spray(190, 344, 100, 26, "#a4501c", 0.7),
+          spray(190, 210, 40, 120, "#f6ead0", 0.8) + spray(190, 344, 100, 26, "#7c3a1c", 0.75),
         ) +
         strokes(
           [
@@ -162,7 +189,7 @@ const fringedDress = () => {
         woman.lines,
       ) +
         stroke("M138 168 154 184 170 168 186 184 202 168 218 184 234 168", 8, "#a4281a") +
-        stroke("M146 200H234", 6, "#1f6a70") +
+        stroke("M146 200H234", 6, "#17100c") +
         stroke("M144 250H238M134 292H248", 6, "#17100c") +
         dots(
           [
@@ -185,97 +212,160 @@ const fringedDress = () => {
             [252, 318],
           ],
           6,
-          "#1f6a70",
+          "#17100c",
         ) +
-        dots([[190, 140]], 9, "#1f6a70"),
+        dots([[190, 140]], 9, "#17100c"),
     )
   );
 };
 
 const stiffSleeve = () => {
-  const patient = face({
-    at: [196, 92],
-    size: 1.75,
-    look: 1,
-    skin: "#a4481c",
-    light: "#f0985c",
+  const head = face({
+    at: [216, 104],
+    size: 2.05,
+    skin: RUST,
+    light: STRAW,
     hair: "long",
-    hairColour: "#120a08",
-    mark: "#f8f0dc",
+    mark: CHALK,
   });
   const cast = [
-    [196, 330, 92],
-    [262, 356, 96],
-    [336, 326, 86],
-    [436, 262, 70],
+    [
+      [190, 246, 84],
+      [224, 336, 96],
+      [262, 348, 88],
+      [350, 306, 82],
+      [430, 262, 68],
+    ],
+  ];
+  const palm = [
+    [
+      [436, 260, 48],
+      [474, 240, 54],
+    ],
+    [
+      [474, 222, 22],
+      [510, 206, 21],
+      [530, 216, 16],
+    ],
+    [
+      [482, 238, 22],
+      [520, 226, 21],
+      [540, 236, 16],
+    ],
+    [
+      [486, 256, 21],
+      [520, 248, 19],
+      [536, 256, 15],
+    ],
+    [
+      [456, 222, 22],
+      [462, 192, 19],
+      [474, 176, 13],
+    ],
   ];
   return (
-    spray(290, 210, 310, 210, "#d8803c", 0.8) +
+    spray(320, 220, 310, 200, "#b8864e", 0.65) +
+    hand(48, 56, 0.56, -10, OCHRE) +
+    farHerd(
+      [
+        ["stag", 400, 60, 0.28, -1],
+        ["stag", 470, 74, 0.22, -1],
+        ["bison", 540, 350, 0.5, -1],
+      ],
+      CLAY,
+      0.5,
+    ) +
     pigment(
-      shaded(
-        fill(
-          shape([
-            [60, 420],
-            [66, 270],
-            [104, 186],
-            [176, 150],
-            [246, 176],
-            [286, 260],
-            [296, 420],
-          ]),
-          "#a4481c",
-        ),
-        spray(210, 220, 80, 90, "#f0985c", 0.6) + spray(80, 340, 60, 110, "#3a140a", 0.8),
+      bulk(
+        [
+          [
+            [184, 172, 74],
+            [176, 214, 120],
+            [166, 300, 170],
+            [160, 430, 180],
+          ],
+        ],
+        HIDE,
+        { light: RUST, shade: SOOT },
       ) +
-        patient.paint +
-        stroke("M226 160C300 200 360 240 392 288", 13, "#17100c") +
-        stroke("M226 160C300 200 360 240 392 288", 7, "#e8c070") +
-        stroke("M104 190C100 250 130 300 200 330", 13, "#17100c") +
-        stroke("M104 190C100 250 130 300 200 330", 7, "#e8c070") +
-        rimmed(
+        limb(
           [
-            [132, 214, 70],
-            [150, 280, 66],
-            [196, 330, 64],
+            [60, 400, 60],
+            [160, 390, 90],
+            [262, 408, 60],
           ],
-          "#a4481c",
-          "#2a0f08",
-          9,
+          BLOOD,
         ) +
-        rimmed(
+        head.paint +
+        limb(
           [
-            [430, 266, 52],
-            [488, 226, 46],
+            [178, 190, 13],
+            [300, 236, 13],
+            [402, 292, 13],
           ],
-          "#a4481c",
-          "#2a0f08",
-          9,
+          OCHRE,
         ) +
-        oval(508, 206, 40, 36, "#a4481c", `stroke="#2a0f08" stroke-width="6"`) +
-        shaded(
-          limb(
-            cast.map(([x, y, w]) => [x, y, w + 9]),
-            "#17100c",
-          ) + limb(cast, "#f4e8cc"),
-          spray(300, 390, 170, 40, "#a8703c", 0.85),
+        bulk(palm, RUST, { light: STRAW, shade: HIDE }) +
+        bulk(cast, CREAM, { light: CHALK, shade: CLAY }) +
+        limbs(
+          [
+            [
+              [194, 312, 14],
+              [272, 286, 14],
+            ],
+            [
+              [262, 394, 14],
+              [252, 302, 14],
+            ],
+            [
+              [334, 356, 14],
+              [306, 280, 14],
+            ],
+            [
+              [400, 318, 14],
+              [372, 252, 14],
+            ],
+          ],
+          EARTH,
         ),
     ) +
     fineLines(
-      patient.lines +
-        stroke("M488 180 506 206M508 172 526 200M528 176 540 202", 6, "#2a0f08") +
-        [
-          [250, 316, 256, 396],
-          [306, 294, 338, 366],
-          [366, 262, 402, 326],
-        ]
-          .map(
-            ([x, y, toX, toY]) =>
-              stroke(`M${x} ${y}L${toX} ${toY}`, 15, "#17100c") +
-              stroke(`M${x} ${y}L${toX} ${toY}`, 9, "#a4401c") +
-              stroke(`M${x} ${y}l-14-18M${x} ${y}l12-20`, 7, "#e08a50"),
-          )
-          .join("") +
-        stroke("M526 116 542 92M556 144 580 128M562 186 590 184", 7, "#f0dcb0"),
+      head.lines +
+        dots(
+          Array.from({ length: 8 }, (unused, k) => [
+            128 + k * 17,
+            176 + Math.sin((k * Math.PI) / 7) * 26,
+          ]),
+          7,
+          CHALK,
+        ) +
+        stroke(
+          "M250 302 238 284M252 302 264 282M306 280 294 264M308 280 318 262M372 252 360 236M374 252 384 234",
+          6,
+          EARTH,
+        ) +
+        within(
+          limb(
+            [
+              [60, 400, 60],
+              [160, 390, 90],
+              [262, 408, 60],
+            ],
+            COAL,
+          ),
+          fur(4, 40, 40, 350, 240, 60, 0, 16, 3.4, [COAL, CLAY]),
+        ) +
+        stroke("M554 190 578 170M562 222 592 214M552 160 562 138", 7, CREAM) +
+        dots(
+          [
+            [420, 370],
+            [444, 378],
+            [468, 370],
+            [492, 378],
+          ],
+          5,
+          OCHRE,
+        ),
     )
   );
 };

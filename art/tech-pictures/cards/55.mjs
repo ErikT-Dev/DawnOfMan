@@ -1,122 +1,169 @@
 import { flame } from "../fire_and_stones.mjs";
+import { dots, fill, fineLines, hand, oval, pigment, shaded, spray, stroke } from "../paint.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
-  hand,
-  dots,
-  pigment,
-  shaded,
+  BLOOD,
+  BONE,
+  BRIGHT,
+  CHALK,
+  CLAY,
   COAL,
   CREAM,
-  fineLines,
-} from "../paint.mjs";
-import { limb, limbs, placed } from "../shapes.mjs";
-import { posed, RUNNING, STANDING } from "../small_parts.mjs";
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bandsOn, bulk, mirrored } from "../patches.mjs";
+import { around, limb, limbs, placed } from "../shapes.mjs";
+import { RUNNING, STANDING, posed } from "../small_parts.mjs";
 
 const crossedTusks = () => {
   const tusk = [
-    [70, 380, 62],
-    [190, 356, 60],
-    [330, 276, 52],
-    [430, 160, 38],
-    [444, 64, 22],
-    [404, 14, 6],
+    [84, 388, 70],
+    [210, 330, 64],
+    [330, 232, 54],
+    [408, 124, 40],
+    [420, 48, 24],
+    [394, 6, 6],
   ];
-  const other = tusk.map(([x, y, width]) => [600 - x, y, width]);
-  const paintTusk = (points, glowX) =>
-    limb(
-      points.map(([x, y, width]) => [x, y, width + 11]),
-      "#1c100c",
-    ) +
-    shaded(
-      limb(points, "#f4e8cc"),
-      spray(glowX, 330, 190, 60, "#b07c44", 0.75) + spray(300, 230, 90, 60, "#fffaf0", 0.7),
-    );
-  const goddess = (x, y, size) =>
+  const [near, far] = mirrored(tusk);
+  const horse = (x, y, look) =>
     placed(
       x,
       y,
-      size,
+      1,
       0,
-      shaded(
-        oval(0, -44, 13, 15, "#f0dcb0") +
-          oval(0, -12, 25, 20, "#f0dcb0") +
-          oval(0, 16, 30, 24, "#f0dcb0") +
-          fill("M-22 24H22L8 66H-8Z", "#f0dcb0"),
-        spray(16, 10, 16, 50, "#a8703c", 0.8),
-      ) + stroke("M0 34V60M-10-6Q0 6 10-6", 3.4, "#5a2c14"),
+      limbs(
+        [
+          [
+            [-34, 0, 30],
+            [0, 2, 28],
+            [28, -4, 30],
+          ],
+          [
+            [30, -8, 22],
+            [48, -34, 16],
+          ],
+          [
+            [48, -36, 16],
+            [68, -26, 10],
+          ],
+          [
+            [-38, 4, 13],
+            [-42, 34, 8],
+          ],
+          [
+            [-26, 6, 12],
+            [-24, 36, 8],
+          ],
+          [
+            [24, 4, 12],
+            [22, 36, 8],
+          ],
+          [
+            [34, 2, 12],
+            [38, 34, 8],
+          ],
+          [
+            [-48, -4, 7],
+            [-60, 18, 5],
+          ],
+        ],
+        CLAY,
+      ),
+      look,
     );
   return (
-    spray(300, 200, 310, 210, "#c2602c", 0.65) +
-    hand(48, 60, 0.58, -10, "#d8a04c") +
-    hand(552, 60, 0.58, 10, "#d8a04c") +
+    spray(300, 190, 300, 210, "#b8864e", 0.65) +
+    hand(48, 56, 0.58, -10, OCHRE) +
+    hand(552, 56, 0.58, 10, OCHRE) +
     pigment(
-      paintTusk(other, 470) +
-        paintTusk(tusk, 130) +
-        goddess(300, 124, 1.15) +
-        [
-          [88, 226, 1],
-          [512, 226, -1],
-        ]
-          .map(([x, y, look]) =>
-            placed(
-              x,
-              y,
-              1,
-              0,
-              limbs(
-                [
-                  [
-                    [-34, -4, 26],
-                    [0, -8, 25],
-                    [30, -6, 25],
-                  ],
-                  [
-                    [30, -10, 19],
-                    [44, -34, 14],
-                    [58, -30, 9],
-                  ],
-                  [
-                    [-36, 4, 12],
-                    [-38, 34, 8],
-                  ],
-                  [
-                    [-22, 4, 12],
-                    [-20, 34, 8],
-                  ],
-                  [
-                    [24, 4, 12],
-                    [22, 34, 8],
-                  ],
-                  [
-                    [36, 2, 12],
-                    [40, 34, 8],
-                  ],
-                ],
-                "#f0dcb0",
-              ),
-              look,
-            ),
+      horse(74, 190, 1) +
+        horse(526, 190, -1) +
+        bulk([far], BONE, { light: STRAW, shade: SOOT }) +
+        bulk([near], CREAM, { light: CHALK, shade: CLAY }) +
+        bulk(
+          [
+            [
+              [300, 34, 34],
+              [300, 48, 34],
+            ],
+            [
+              [300, 70, 24],
+              [300, 96, 56],
+              [300, 124, 50],
+            ],
+            [
+              [284, 104, 30],
+              [286, 116, 32],
+            ],
+            [
+              [316, 104, 30],
+              [314, 116, 32],
+            ],
+            [
+              [300, 130, 56],
+              [300, 158, 78],
+              [300, 182, 62],
+            ],
+            [
+              [288, 186, 32],
+              [294, 214, 24],
+              [298, 238, 12],
+            ],
+            [
+              [312, 186, 32],
+              [306, 214, 24],
+              [302, 238, 12],
+            ],
+          ],
+          RUST,
+          { light: OCHRE, shade: BLOOD },
+        ) +
+        [252, 276, 300, 324, 348]
+          .map((x, k) =>
+            shaded(oval(x, 384 - (k % 2) * 8, 10, 13, STRAW), spray(x, 394, 12, 10, HIDE, 0.8)),
           )
           .join(""),
     ) +
     fineLines(
-      stroke("M96 356 104 394M116 352 124 392M136 348 146 386", 6, "#8c2a17") +
-        stroke("M504 356 496 394M484 352 476 392M464 348 454 386", 6, "#8c2a17") +
+      bandsOn(
+        [
+          [120, 374, 1.1, 26],
+          [140, 366, 1.1, 26],
+          [160, 357, 1.1, 26],
+          [480, 374, 2.04, 26],
+          [460, 366, 2.04, 26],
+          [440, 357, 2.04, 26],
+        ],
+        7,
+        RED_OCHRE,
+      ) +
         dots(
           [
-            [200, 352],
-            [232, 338],
-            [262, 322],
-            [400, 352],
-            [368, 338],
+            [212, 322],
+            [234, 310],
+            [388, 322],
+            [366, 310],
           ],
           6,
-          "#8c2a17",
+          BLOOD,
         ) +
-        stroke("M400 200 424 214M410 182 434 194M200 200 176 214M190 182 166 194", 5, "#8c2a17"),
+        stroke("M290 30H310M288 40H312M290 50H310M282 126Q300 136 318 126M300 178V232", 4, SOOT) +
+        dots(
+          [
+            [80, 260],
+            [106, 268],
+            [132, 262],
+            [468, 262],
+            [494, 268],
+            [520, 260],
+          ],
+          5,
+          OCHRE,
+        ),
     )
   );
 };
@@ -255,57 +302,75 @@ const horsesFalling = () => {
 };
 
 const closingJaws = () => {
-  const warrior = (x, y, turn, pelt) =>
-    placed(
-      x,
-      y,
-      1.3,
-      turn,
+  const places = [-0.84, -0.67, -0.5, -0.33, -0.16].map((part) => part * Math.PI);
+  const at = (angle, rx, ry) => [300 + Math.cos(angle) * rx, 214 + Math.sin(angle) * ry];
+  const lines = [...places, ...places.map((angle) => -angle)];
+  const jaw = (side) =>
+    Array.from({ length: 9 }, (unused, k) => [
+      ...at(side * Math.PI * (0.92 - k * 0.105), 252, 160),
+      20 + 54 * Math.sin((k * Math.PI) / 8),
+    ]);
+  const warrior = (angle) => {
+    const [x, y] = at(angle, 246, 146);
+    const [tipX, tipY] = at(angle, 122, 72);
+    return (
+      limb(
+        [
+          [x, y - 14, 8],
+          [tipX, tipY - 4, 8],
+        ],
+        SOOT,
+      ) +
+      placed(
+        tipX,
+        tipY - 4,
+        1,
+        (Math.atan2(204 - tipY, 300 - tipX) * 180) / Math.PI,
+        fill("M-6-12 30 0-6 12Z", RED_OCHRE),
+      ) +
       posed({
-        at: [0, 0],
-        ...RUNNING,
-        skin: "#7a2414",
-        pelt,
+        at: [x, y],
+        size: 1.12,
+        ...STANDING,
+        look: x < 300 ? 1 : -1,
+        skin: COAL,
+        pelt: CREAM,
         arms: [
           [
-            [18, -20],
-            [26, -26],
+            [14, -22],
+            [26, -16],
+          ],
+          [
+            [-8, -16],
+            [10, -12],
           ],
         ],
-      }) +
-        stroke("M-14-26 48-26", 5.5, "#2a120a") +
-        fill("M44-35 66-26 44-17Z", "#c2301c"),
+      })
     );
-  const upper = [
-    [52, 146, -26],
-    [150, 106, -16],
-    [262, 84, 0],
-    [374, 96, 16],
-    [474, 140, 34],
-  ];
-  const lower = upper.map(([x, y, turn]) => [x, 440 - y, -turn]);
+  };
   const trapped = [
-    [282, 214],
-    [326, 196],
-    [372, 212],
-    [306, 250],
-    [350, 252],
+    [262, 214],
+    [300, 200],
+    [338, 214],
+    [280, 240],
+    [322, 240],
   ];
   return (
-    spray(330, 214, 190, 110, "#f0b060", 0.95) +
+    spray(300, 210, 170, 100, "#d8a878", 0.8) +
+    hand(44, 48, 0.5, -10, BLOOD) +
+    hand(556, 362, 0.5, 10, BLOOD) +
     pigment(
-      [...upper, ...lower]
-        .map(([x, y, turn], k) => warrior(x, y, turn, k % 2 ? CREAM : "#e8b050"))
-        .join("") +
+      limbs([jaw(1), jaw(-1)], RED_OCHRE) +
+        lines.map(warrior).join("") +
         trapped
           .map(([x, y], k) =>
             posed({
               at: [x, y],
-              size: 0.9,
+              size: 0.95,
               ...STANDING,
               look: k % 2 ? 1 : -1,
-              skin: COAL,
-              pelt: "#1f6a70",
+              skin: BRIGHT,
+              pelt: SOOT,
               arms: [
                 [
                   [14, -40],
@@ -319,7 +384,8 @@ const closingJaws = () => {
             }),
           )
           .join(""),
-    )
+    ) +
+    fineLines(dots(around(26, 300, 214, 104, 66), 3.6, BLOOD))
   );
 };
 

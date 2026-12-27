@@ -2,19 +2,20 @@ import { person } from "../figures.mjs";
 import { flame } from "../fire_and_stones.mjs";
 import { tufts } from "../fur.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
   dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
   pigment,
   shaded,
-  COAL,
-  CREAM,
+  spray,
+  stroke,
   strokes,
-  fineLines,
 } from "../paint.mjs";
-import { limb, limbs, placed, around } from "../shapes.mjs";
+import { BLOOD, BONE, CHALK, CLAY, COAL, CREAM, HIDE, RED_OCHRE, RUST, SOOT } from "../palette.mjs";
+import { farHerd, fist, patch } from "../patches.mjs";
+import { limb, limbs, placed } from "../shapes.mjs";
 
 const chalkShaft = () => {
   const nodule = (x, y, size, turn) =>
@@ -280,62 +281,73 @@ const miner = () => {
 };
 
 const flakeBurst = () => {
-  const flake = (x, y, turn, long, wide) =>
+  const flake = (x, y, size, turn) =>
     placed(
       x,
       y,
-      1,
+      size,
       turn,
-      shaded(
-        fill(
-          `M0 ${-long}C${wide} ${-long * 0.4} ${wide} ${long * 0.5} ${wide * 0.4} ${long * 0.8}L${-wide * 0.5} ${long * 0.7}C${-wide} ${long * 0.2} ${-wide * 0.7} ${-long * 0.5} 0 ${-long}Z`,
-          "#3c4448",
-          `stroke="${COAL}" stroke-width="5"`,
-        ),
-        spray(-wide * 0.3, 0, wide * 0.7, long, "#dce8ea", 0.85),
-      ) + stroke(`M0 ${-long * 0.7}L${wide * 0.1} ${long * 0.6}`, 3, COAL),
+      patch(
+        "M0 16C22-12 66-26 134-4 104 22 44 36 0 16Z",
+        COAL,
+        spray(70, -16, 70, 20, "#c8b8a0", 0.95),
+      ),
     );
-  const ring = around(9, 292, 200, 200, 146, -1.35, Math.PI * 2 - 1.35);
+  const flying = [
+    [326, 186, 1, -62],
+    [352, 208, 1.2, -36],
+    [372, 240, 1.3, -12],
+    [366, 282, 1.2, 12],
+    [338, 316, 1.05, 34],
+    [456, 96, 0.72, -48],
+    [508, 330, 0.6, 26],
+  ];
+  const knapper = fist({
+    at: [132, 92],
+    size: 0.92,
+    turn: 34,
+    skin: HIDE,
+    light: RUST,
+    shade: SOOT,
+    mark: CREAM,
+    elbow: [-230, 20],
+  });
   return (
-    spray(296, 200, 320, 210, "#fbecc0", 0.7) +
+    spray(300, 220, 320, 190, "#f8e4a8", 0.6) +
+    hand(52, 338, 0.58, -10, BLOOD) +
+    farHerd([
+      ["bison", 520, 44, 0.5, -1],
+      ["bison", 440, 40, 0.38, -1],
+    ]) +
     pigment(
-      ring
-        .map(([x, y], k) => {
-          const turn = (Math.atan2(y - 200, x - 292) * 180) / Math.PI + 90;
-          return flake(x, y, turn, 50 + (k % 3) * 8, 21 + (k % 2) * 6);
-        })
-        .join("") +
+      patch(
+        "M150 402C170 378 260 366 330 372S470 384 486 402V420H150Z",
+        HIDE,
+        spray(310, 372, 170, 20, CLAY, 0.7),
+      ) +
+        patch(
+          "M176 220C210 176 288 168 324 206 356 244 350 306 318 344 282 384 214 380 184 340 154 304 152 256 176 220Z",
+          SOOT,
+          spray(230, 210, 90, 50, "#a89a88", 0.85) + spray(290, 360, 90, 60, COAL, 0.95),
+        ) +
+        flying.map((where) => flake(...where)).join("") +
         shaded(
-          fill(
-            "M222 170 256 130 318 122 362 156 372 214 340 262 282 276 232 246 212 206Z",
-            "#2a2e30",
-          ),
-          spray(268, 160, 50, 40, "#aebcc0", 0.9) + spray(330, 230, 40, 40, "#6a787c", 0.8),
-        ),
+          oval(174, 148, 60, 46, "#a89a88"),
+          spray(160, 124, 50, 30, CHALK, 0.8) + spray(190, 190, 60, 26, SOOT, 0.8),
+        ) +
+        knapper.paint,
     ) +
     fineLines(
-      stroke(
-        "M256 130 286 184 222 170M286 184 362 156M286 184 300 236 232 246M300 236 372 214M300 236 282 276",
-        4.6,
-        "#f0f4ec",
-      ) +
-        around(18, 292, 200, 104, 98)
-          .map(([x, y], k) =>
-            k % 2
-              ? stroke(`M${x} ${y}L${292 + (x - 292) * 1.2} ${200 + (y - 200) * 1.2}`, 6, "#b8301a")
-              : "",
-          )
-          .join("") +
-        [
-          [40, 60],
-          [76, 34],
-          [560, 356],
-          [530, 384],
-          [36, 340],
-          [566, 60],
-        ]
-          .map(([x, y], k) => placed(x, y, 0.9, k * 50, fill("M0-15 9 4-4 12Z", "#3c4448")))
-          .join(""),
+      knapper.lines +
+        stroke(
+          "M212 212C226 262 222 310 206 352M256 194C268 250 268 320 252 372M300 206C304 254 304 310 290 356",
+          5,
+          BONE,
+        ) +
+        stroke("M212 212 256 194 300 206", 4, BONE) +
+        stroke("M262 158 288 128M286 172 320 148M240 150 246 116", 7, RED_OCHRE) +
+        strokes(tufts(6, 16, 360, 350, 190, 40, 9, 5), 5, COAL) +
+        dots(tufts(9, 20, 330, 110, 230, 230, 0, 0), 3.4, SOOT),
     )
   );
 };

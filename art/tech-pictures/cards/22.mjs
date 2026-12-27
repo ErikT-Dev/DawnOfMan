@@ -1,5 +1,5 @@
 import { bison, ground, stagAt } from "../background.mjs";
-import { person, turned } from "../figures.mjs";
+import { openHand, person, turned } from "../figures.mjs";
 import { tufts } from "../fur.mjs";
 import {
   dots,
@@ -28,7 +28,7 @@ import {
   SOOT,
   STRAW,
 } from "../palette.mjs";
-import { bandsOn, bulk, farHerd, patch } from "../patches.mjs";
+import { farHerd, patch } from "../patches.mjs";
 import { around, limb, limbs, placed } from "../shapes.mjs";
 
 const healerAndSick = () => {
@@ -234,35 +234,15 @@ const rootsShown = () => {
       [238 + Math.cos(angle) * 60, 122 + Math.sin(angle) * 92, 9],
     ];
   });
-  const palm = [
-    [
-      [640, 214, 74],
-      [584, 178, 56],
-      [546, 156, 58],
-    ],
-    [
-      [540, 140, 25],
-      [494, 134, 22],
-      [446, 146, 14],
-    ],
-  ];
-  const curled = [
-    [
-      [548, 162, 26],
-      [506, 172, 23],
-      [514, 190, 18],
-    ],
-    [
-      [560, 182, 24],
-      [526, 196, 21],
-      [536, 212, 16],
-    ],
-    [
-      [548, 136, 24],
-      [530, 104, 20],
-      [506, 88, 14],
-    ],
-  ];
+  const reaching = openHand({
+    at: [560, 158],
+    size: 0.68,
+    turn: -84,
+    skin: RUST,
+    light: STRAW,
+    mark: COAL,
+    long: 120,
+  });
   return (
     spray(280, 130, 330, 160, "#b8864e", 0.6) +
     farHerd([["stag", 566, 50, 0.22, -1]], CLAY, 0.5) +
@@ -325,8 +305,7 @@ const rootsShown = () => {
           OCHRE,
         ) +
         limbs([...frond(-1), ...frond(1)], OCHRE) +
-        limbs(curled, "#6a2412") +
-        bulk(palm, RED_OCHRE, { light: RUST, shade: HIDE }),
+        reaching.paint,
     ) +
     fineLines(
       dots(around(9, 88, 90, 12, 11), 3, OCHRE) +
@@ -335,14 +314,7 @@ const rootsShown = () => {
           3.6,
           SOOT,
         ) +
-        bandsOn(
-          [
-            [592, 184, 2.1, 26],
-            [606, 193, 2.1, 28],
-            [578, 175, 2.1, 25],
-          ],
-          6,
-        ) +
+        reaching.lines +
         dots(
           [
             [30, 310],

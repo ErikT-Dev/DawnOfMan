@@ -1,7 +1,9 @@
 import { ground } from "../background.mjs";
-import { person, painted } from "../figures.mjs";
-import { stroke, fill, spray, dots, pigment, shaded, COAL, fineLines } from "../paint.mjs";
-import { limbs, within, placed, around } from "../shapes.mjs";
+import { painted, person } from "../figures.mjs";
+import { dots, fill, fineLines, hand, pigment, shaded, spray, stroke } from "../paint.mjs";
+import { BLOOD, COAL } from "../palette.mjs";
+import { farHerd } from "../patches.mjs";
+import { around, limbs, placed, within } from "../shapes.mjs";
 import { fish } from "../small_parts.mjs";
 
 const bentBackwards = () => {
@@ -9,7 +11,7 @@ const bentBackwards = () => {
     size: 1.04,
     skin: "#17100c",
     light: "#8c4a24",
-    pelt: "#c2401c",
+    pelt: "#a4341a",
     mark: "#f8f0dc",
     look: 1,
     turn: -72,
@@ -41,21 +43,26 @@ const bentBackwards = () => {
     ],
   });
   return (
-    spray(280, 190, 290, 200, "#f0b060", 0.6) +
+    spray(280, 190, 290, 200, "#d8a878", 0.6) +
+    hand(548, 330, 0.56, 10, BLOOD) +
+    farHerd([
+      ["bison", 60, 60, 0.5],
+      ["bison", 96, 110, 0.38],
+    ]) +
     pigment(
       ground(384, "#8c2a17") +
         dancer.paint +
-        fish(506, 90, 0.9, -28, "#1f6a70") +
-        fish(424, 128, 0.7, -20, "#1f6a70") +
-        fish(544, 184, 0.75, -48, "#1f6a70") +
-        fish(70, 320, 0.8, 14, "#1f6a70"),
+        fish(506, 90, 0.9, -28, "#c2562f") +
+        fish(424, 128, 0.7, -20, "#c2562f") +
+        fish(544, 184, 0.75, -48, "#c2562f") +
+        fish(70, 320, 0.8, 14, "#c2562f"),
     ) +
     fineLines(
       dancer.lines +
         stroke(
           "M226 106C228 84 222 64 206 48M230 108C240 90 240 76 236 58M222 106C212 92 196 82 176 78",
           8,
-          "#c2201c",
+          "#a4341a",
         ) +
         dots(
           [
@@ -66,10 +73,10 @@ const bentBackwards = () => {
             [144, 100],
           ],
           6,
-          "#c2201c",
+          "#a4341a",
         ) +
         around(18, 300, 210, 236, 176, Math.PI * 1.45, Math.PI * 2.1)
-          .map(([x, y], k) => dots([[x, y]], k % 2 ? 4 : 7, k % 2 ? "#8c2a17" : "#d8801c"))
+          .map(([x, y], k) => dots([[x, y]], k % 2 ? 4 : 7, k % 2 ? "#8c2a17" : "#c98a2e"))
           .join("") +
         dots(
           [
@@ -80,7 +87,7 @@ const bentBackwards = () => {
             [500, 320],
           ],
           6,
-          "#d8801c",
+          "#c98a2e",
         ),
     )
   );

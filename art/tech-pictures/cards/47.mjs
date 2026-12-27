@@ -1,109 +1,109 @@
 import { ground } from "../background.mjs";
 import { person } from "../figures.mjs";
+import { dots, fill, fineLines, hand, oval, pigment, shaded, spray, stroke } from "../paint.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
-  hand,
-  dots,
-  pigment,
-  shaded,
+  BLOOD,
+  BONE,
+  BRIGHT,
+  CHALK,
+  CLAY,
   COAL,
   CREAM,
-  fineLines,
-} from "../paint.mjs";
-import { limb, limbs, placed, around } from "../shapes.mjs";
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bandsOn, bulk, farHerd, grass, patch } from "../patches.mjs";
+import { around, limb, limbs, placed } from "../shapes.mjs";
 
 const tumblingHatchets = () => {
+  const plume = (x, turn, colour) =>
+    placed(x, 146, 1, turn, fill("M0-6C-18 14-16 48 0 78 14 48 16 14 0-6Z", colour));
   const hatchet = (x, y, size, turn) =>
     placed(
       x,
       y,
       size,
       turn,
-      limb(
-        [
-          [0, 104, 30],
-          [4, 0, 26],
-          [0, -80, 28],
-        ],
-        COAL,
-      ) +
+      plume(-2, 26, CHALK) +
+        plume(4, -18, RED_OCHRE) +
         limb(
           [
-            [0, 104, 20],
-            [4, 0, 16],
-            [0, -80, 18],
+            [0, 152, 22],
+            [4, 40, 20],
+            [0, -84, 24],
           ],
-          "#e0a040",
+          BRIGHT,
         ) +
-        shaded(
-          fill(
-            "M-40-78C-20-70 20-74 50-92 74-70 76-34 58-10 36-32 0-42-40-42Z",
-            "#a8b4b4",
-            `stroke="${COAL}" stroke-width="7"`,
-          ),
-          spray(54, -50, 24, 50, "#f4faf6", 0.95),
+        patch(
+          "M-34-84C0-88 36-96 76-122 104-74 104-20 72 26 38-6 0-22-34-26Z",
+          "#a89a88",
+          spray(92, -50, 44, 90, CHALK, 0.98) + spray(-24, -50, 50, 50, SOOT, 0.7),
         ) +
         limbs(
           [
             [
-              [-16, -78, 9],
-              [18, -38, 9],
+              [-18, -90, 10],
+              [22, -18, 10],
             ],
             [
-              [18, -78, 9],
-              [-16, -38, 9],
+              [-18, -20, 10],
+              [22, -92, 10],
             ],
           ],
-          "#c2401c",
-        ) +
-        limbs(
-          [
-            [
-              [0, 100, 7],
-              [-26, 128, 17],
-              [-40, 154, 5],
-            ],
-            [
-              [0, 100, 7],
-              [2, 134, 17],
-              [-4, 162, 5],
-            ],
-          ],
-          "#d8582c",
+          RED_OCHRE,
         ),
     );
   return (
-    spray(260, 200, 320, 200, "#d89858", 0.65) +
+    spray(280, 200, 300, 200, "#b8864e", 0.6) +
+    hand(48, 56, 0.56, -10, OCHRE) +
+    farHerd(
+      [
+        ["bison", 96, 356, 0.5],
+        ["bison", 176, 372, 0.4],
+      ],
+      CLAY,
+      0.5,
+    ) +
     pigment(
-      ground(394, "#17100c") +
-        shaded(
-          fill("M506 60 526 40H566L586 60 582 396H510Z", "#7a3a1c"),
-          spray(520, 200, 26, 190, "#d88a48", 0.8),
+      grass(5, 402, SOOT) +
+        patch(
+          "M506 40C530 28 570 30 592 42L598 420H500Z",
+          HIDE,
+          spray(520, 200, 30, 220, CLAY, 0.8) + spray(600, 220, 40, 240, COAL, 0.8),
         ) +
-        oval(546, 132, 34, 40, CREAM) +
-        oval(546, 132, 22, 27, "#b8301a") +
-        oval(546, 132, 9, 11, CREAM) +
-        hatchet(84, 280, 0.86, -52) +
-        hatchet(212, 130, 0.84, 24) +
-        hatchet(410, 204, 0.84, 122),
+        oval(548, 128, 40, 46, CHALK) +
+        oval(548, 128, 26, 30, BLOOD) +
+        oval(548, 128, 11, 13, CHALK) +
+        `<g opacity=".8">${hatchet(92, 236, 0.5, -96) + hatchet(172, 92, 0.58, -38)}</g>` +
+        hatchet(334, 196, 1.12, 38),
     ) +
     fineLines(
-      stroke("M96 196C108 176 122 158 142 142M300 60C324 60 348 68 370 82", 7, "#f4e4c0") +
-        stroke("M70 178C84 154 100 134 124 116M306 34C336 34 366 44 392 62", 4, "#e8a050") +
-        stroke("M528 230V300M546 220V330M562 240V290", 4, "#2a120a") +
+      stroke(
+        "M534 210C528 260 540 300 532 380M560 200C566 250 556 320 566 396M584 90C580 150 588 210 584 260",
+        5,
+        COAL,
+      ) +
+        stroke(
+          "M58 168C66 142 82 120 104 102M78 178C84 158 96 142 110 130M236 48C262 40 286 40 312 46M244 68C262 62 280 62 298 66",
+          6,
+          CREAM,
+        ) +
+        stroke("M440 84 476 96M452 62 482 76", 6, RUST) +
         dots(
           [
-            [198, 350],
-            [226, 362],
-            [254, 350],
-            [282, 362],
-            [310, 350],
+            [250, 380],
+            [276, 386],
+            [302, 380],
+            [328, 386],
+            [354, 380],
           ],
           5,
-          "#d8a04c",
+          OCHRE,
         ),
     )
   );
@@ -145,6 +145,10 @@ const woodcutter = () => {
   return (
     spray(280, 200, 320, 200, "#f8e4a8", 0.6) +
     hand(50, 60, 0.58, -10, "#8c2a17") +
+    farHerd([
+      ["stag", 86, 176, 0.24],
+      ["stag", 40, 200, 0.18],
+    ]) +
     pigment(
       ground(392, "#6a3414") +
         shaded(
@@ -165,11 +169,10 @@ const woodcutter = () => {
         ) +
         shaded(
           fill(
-            "M368 160 420 154C424 180 434 210 452 232 420 244 390 242 366 230 376 208 376 182 368 160Z",
-            "#7e8c90",
-            `stroke="${COAL}" stroke-width="7"`,
+            "M350 140 426 132C434 176 448 208 472 236 430 256 380 256 344 238 362 208 362 176 350 140Z",
+            "#a89a88",
           ),
-          spray(420, 230, 40, 20, "#f0f8f4", 0.9),
+          spray(420, 240, 60, 34, CHALK, 0.95) + spray(366, 170, 40, 50, SOOT, 0.7),
         ) +
         limbs(
           [
@@ -212,88 +215,77 @@ const woodcutter = () => {
 };
 
 const ballClub = () => {
-  const feather = (x, y, turn, colour) =>
-    placed(
-      x,
-      y,
-      1,
-      turn,
-      fill("M0 0C-15 20-15 62 0 92 15 62 15 20 0 0Z", colour) + stroke("M0-22V80", 4, COAL),
-    );
-  const handle = [
-    [110, 372, 34],
-    [214, 330, 38],
-    [310, 256, 42],
-    [372, 178, 44],
-    [406, 118, 46],
+  const spikes = around(9, 420, 100, 88, 88, 0.2).map(([x, y]) => {
+    const [dx, dy] = [(x - 420) / 88, (y - 100) / 88];
+    return [
+      [420 + dx * 44, 100 + dy * 44, 34],
+      [420 + dx * 70, 100 + dy * 70, 18],
+      [x + dx * 8, y + dy * 8, 4],
+    ];
+  });
+  const club = [
+    [
+      [96, 392, 40],
+      [220, 282, 38],
+      [350, 164, 56],
+    ],
+    [
+      [416, 104, 116],
+      [424, 96, 116],
+    ],
   ];
+  const quill = (x, y, turn, colour) =>
+    placed(x, y, 1, turn, fill("M0 0C-15 20-13 50 0 76 13 50 15 20 0 0Z", colour));
   return (
-    spray(300, 200, 310, 210, "#f0c088", 0.65) +
+    spray(280, 210, 310, 200, "#e8b880", 0.55) +
+    hand(546, 212, 0.58, 10, BLOOD) +
+    farHerd([
+      ["stag", 58, 60, 0.24],
+      ["stag", 112, 46, 0.18],
+    ]) +
     pigment(
       shaded(
-        oval(262, 206, 172, 168, "#f0e2c0", `stroke="#5a1c0e" stroke-width="13"`),
-        spray(200, 130, 130, 100, "#fffaf0", 0.8) + spray(350, 320, 130, 90, "#a8703c", 0.8),
+        oval(262, 212, 186, 180, BONE),
+        spray(200, 130, 170, 130, CHALK, 0.95) + spray(300, 400, 220, 90, HIDE, 0.8),
       ) +
-        oval(262, 206, 118, 115, "none", `stroke="#b8301a" stroke-width="12"`) +
-        limb(
-          handle.map(([x, y, width]) => [x, y, width + 14]),
-          "#f0e2c0",
-        ) +
-        oval(424, 106, 70, 68, "#f0e2c0") +
-        [-100, -50, 0, 50, 100]
-          .map((turn) =>
-            placed(
-              424,
-              106,
-              1,
-              turn + 28,
-              fill("M-14-54H14L0-98Z", "#f8f0dc", `stroke="#1c100c" stroke-width="7"`),
-            ),
-          )
-          .join("") +
-        limb(handle, "#1c100c") +
-        shaded(oval(424, 106, 60, 58, "#1c100c"), spray(404, 84, 34, 30, "#a8886c", 0.9)) +
-        limbs(
-          [
-            [
-              [146, 340, 9],
-              [160, 374, 9],
-            ],
-            [
-              [164, 332, 9],
-              [178, 366, 9],
-            ],
-            [
-              [182, 324, 9],
-              [196, 358, 9],
-            ],
-          ],
-          "#d8402c",
-        ) +
-        feather(74, 270, 24, "#b8301a") +
-        feather(102, 262, 4, "#f8f0dc") +
-        feather(130, 262, -14, "#b8301a"),
+        `<ellipse cx="262" cy="212" rx="136" ry="130" fill="none" stroke="${RED_OCHRE}" stroke-width="24"/>` +
+        limbs(spikes, CHALK) +
+        quill(70, 330, 34, RED_OCHRE) +
+        quill(100, 338, 12, CHALK) +
+        quill(128, 330, -12, COAL) +
+        bulk(club, COAL, { light: EARTH, shade: COAL }) +
+        quill(480, 306, 0, BLOOD) +
+        quill(512, 300, 0, CHALK) +
+        quill(544, 306, 0, BLOOD) +
+        quill(576, 300, 0, COAL),
     ) +
     fineLines(
-      stroke(
-        "M120 118 160 158 142 186 190 214 180 246M160 158 200 150 214 176M190 214 224 204",
-        7,
-        "#2a0f08",
-      ) +
-        stroke("M262 278 288 312M280 262 308 296M298 246 328 278", 5, "#e8b050") +
-        dots(around(8, 424, 106, 30, 29), 5, "#e8b050") +
-        [0, 1, 2, 3, 4]
-          .map((k) =>
-            placed(
-              470 + k * 24,
-              330,
-              0.55,
-              0,
-              fill("M0 0C-13 20-13 62 0 92 13 62 13 20 0 0Z", k % 2 ? "#f4e8cc" : "#7a2414") +
-                stroke("M0-16V80", 4, COAL),
-            ),
-          )
-          .join(""),
+      dots([...around(8, 420, 100, 34, 34), [420, 100]], 6.4, STRAW) +
+        bandsOn(
+          [
+            [142, 352, 0.9, 24],
+            [156, 340, 0.9, 24],
+            [170, 328, 0.9, 24],
+            [258, 248, 0.86, 22],
+            [272, 235, 0.86, 22],
+          ],
+          8,
+          OCHRE,
+        ) +
+        stroke("M116 116 168 142 176 188 150 226M168 142 212 128M176 188 210 204", 6, SOOT) +
+        stroke("M482 372H580", 5, SOOT) +
+        dots(
+          [
+            [262, 70],
+            [220, 78],
+            [180, 98],
+            [344, 350],
+            [304, 364],
+            [262, 368],
+          ],
+          6,
+          BLOOD,
+        ),
     )
   );
 };

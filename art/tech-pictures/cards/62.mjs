@@ -1,184 +1,221 @@
-import { person, painted, lined, grip } from "../figures.mjs";
+import { openHand, person } from "../figures.mjs";
+import { stone } from "../fire_and_stones.mjs";
 import { fur } from "../fur.mjs";
-import { stroke, fill, spray, oval, dots, pigment, shaded, fineLines } from "../paint.mjs";
-import { shape, limb, limbs, placed } from "../shapes.mjs";
-import { rimmed } from "../small_parts.mjs";
+import {
+  dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
+  pigment,
+  shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BLOOD,
+  BONE,
+  BRIGHT,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { farHerd, patch } from "../patches.mjs";
+import { limb, limbs, placed, shape, within } from "../shapes.mjs";
+import { puffs } from "../workshop_parts.mjs";
 
 const smokedCone = () => {
-  const puffs = (list, colour) => list.map(([x, y, r]) => oval(x, y, r, r * 0.8, colour)).join("");
+  const puffs = [
+    [300, 74, 70, 44],
+    [230, 44, 80, 42],
+    [372, 40, 84, 42],
+    [160, 24, 74, 34],
+    [450, 20, 80, 34],
+    [300, 16, 90, 36],
+  ];
   const cone =
-    "M282 96H318L428 316 396 304 372 322 344 306 316 324 288 306 260 324 232 306 204 322 172 312Z";
+    "M262 104C286 96 314 96 338 104 366 190 402 270 444 338L416 330 390 350 360 332 330 354 300 334 270 354 240 332 210 350 184 330 156 338C198 270 234 190 262 104Z";
   return (
-    spray(300, 350, 260, 80, "#f08a30", 0.95) +
+    spray(300, 250, 260, 170, "#d8a878", 0.75) +
+    hand(48, 336, 0.56, -10, BLOOD) +
+    farHerd([
+      ["stag", 72, 170, 0.28],
+      ["stag", 128, 186, 0.22],
+      ["bison", 530, 180, 0.52, -1],
+    ]) +
     pigment(
-      puffs(
-        [
-          [300, 58, 34],
-          [262, 32, 38],
-          [334, 26, 42],
-          [390, 44, 36],
-          [436, 24, 34],
-          [212, 20, 32],
-          [480, 48, 26],
-          [170, 40, 22],
-        ],
-        "#6a625c",
-      ) +
-        puffs(
-          [
-            [290, 48, 18],
-            [326, 18, 22],
-            [392, 36, 18],
-            [252, 24, 18],
-          ],
-          "#a8a098",
+      `<g opacity=".88">${puffs.map(([x, y, rx, ry]) => shaded(oval(x, y, rx, ry, "#5c4a3e"), spray(x - 10, y - 12, rx * 0.8, ry * 0.8, BONE, 0.6))).join("")}</g>` +
+        patch(
+          "M130 372C200 344 400 344 470 372 440 404 160 404 130 372Z",
+          COAL,
+          spray(300, 356, 130, 26, RED_OCHRE, 0.95),
         ) +
+        [
+          [200, 374],
+          [250, 386],
+          [306, 380],
+          [362, 388],
+          [412, 374],
+        ]
+          .map(([x, y]) => stone(x, y, 21, 13, BLOOD, RUST))
+          .join("") +
         limbs(
           [
             [
-              [330, 60, 9],
-              [168, 380, 11],
+              [272, 110, 12],
+              [250, 66, 9],
             ],
             [
-              [270, 60, 9],
-              [432, 380, 11],
+              [300, 104, 12],
+              [304, 56, 9],
             ],
             [
-              [300, 52, 9],
-              [300, 330, 10],
+              [328, 110, 12],
+              [352, 68, 9],
             ],
           ],
-          "#3a180e",
+          SOOT,
         ) +
-        fill("M150 372C200 344 400 344 450 372 430 402 170 402 150 372Z", "#17100c") +
-        fill("M186 372C230 356 370 356 414 372 380 388 220 388 186 372Z", "#c2401c") +
-        dots(
-          [
-            [230, 370],
-            [270, 376],
-            [306, 368],
-            [344, 376],
-            [376, 370],
-          ],
-          8,
-          "#f8c040",
-        ) +
-        shaded(
-          fill(cone, "#c8782c", `stroke="#2a120a" stroke-width="7"`),
-          spray(250, 230, 50, 120, "#f8d08c", 0.85) + spray(390, 290, 60, 90, "#6a2410", 0.8),
+        patch(
+          cone,
+          BRIGHT,
+          spray(250, 220, 60, 130, STRAW, 0.9) +
+            spray(400, 300, 70, 130, HIDE, 0.95) +
+            spray(300, 350, 170, 40, SOOT, 0.75) +
+            spray(300, 104, 60, 40, SOOT, 0.7),
         ) +
         [
-          [70, 366, -20],
-          [112, 384, 16],
-          [506, 376, 14],
-          [548, 360, -16],
+          [92, 360, -16],
+          [62, 384, 20],
+          [512, 356, 14],
+          [546, 382, -18],
         ]
           .map(([x, y, turn]) =>
-            placed(x, y, 1, turn, fill("M0-30C22-20 24 10 0 24-24 10-22-20 0-30Z", "#5a2814")),
+            placed(
+              x,
+              y,
+              1,
+              turn,
+              shaded(oval(0, 0, 19, 26, HIDE), spray(-6, -10, 14, 16, CLAY, 0.8)),
+            ),
           )
           .join(""),
     ) +
     fineLines(
-      stroke(
-        "M300 98C296 170 304 240 298 302M262 150C240 200 226 250 216 300M340 150C362 200 376 250 388 296",
-        5,
-        "#2a120a",
-      ) +
-        [130, 160, 190, 220, 250, 280]
-          .map((y) => stroke(`M290 ${y}L308 ${y + 8}`, 5, "#f8e8c0"))
-          .join("") +
-        [
-          [70, 366],
-          [112, 384],
-          [506, 376],
-          [548, 360],
-        ]
-          .map(([x, y]) =>
-            stroke(
-              `M${x - 14} ${y - 10}Q${x} ${y} ${x + 14} ${y - 10}M${x - 16} ${y + 2}Q${x} ${y + 12} ${x + 16} ${y + 2}`,
-              3.6,
-              "#d8a060",
-            ),
-          )
-          .join("") +
-        stroke(
-          "M196 34C178 48 196 62 210 50M420 46C440 58 452 42 440 32M352 40C362 54 378 46 372 34",
-          5,
-          "#2f2a27",
+      stroke("M300 108C296 180 304 260 300 330", 5, SOOT) +
+        strokes(
+          [126, 156, 186, 216, 246, 276, 306].map((y) => [288, y + 4, 24, -8]),
+          6,
+          CREAM,
         ) +
-        stroke("M96 250C84 236 100 222 90 206M504 250C516 236 500 222 510 206", 8, "#8a8078"),
+        within(
+          fill(cone, COAL),
+          fur(6, 34, 170, 130, 110, 200, -5, 16, 3, [HIDE]) +
+            fur(12, 34, 320, 130, 110, 200, 5, 16, 3, [HIDE]),
+        ) +
+        `<g opacity=".85">${stroke("M196 58C176 30 216 14 226 36 230 50 212 54 210 44M330 70C312 38 356 22 364 48 366 62 346 64 346 54M436 48C420 22 456 8 466 30 468 44 450 46 450 38M268 44C254 22 284 8 292 26", 6, CREAM)}</g>` +
+        [
+          [92, 360, -16],
+          [62, 384, 20],
+          [512, 356, 14],
+          [546, 382, -18],
+        ]
+          .map(([x, y, turn]) =>
+            placed(x, y, 1, turn, stroke("M-14-8 0-2 14-8M-16 4 0 10 16 4", 4, COAL)),
+          )
+          .join(""),
     )
   );
 };
 
-const fistsOnRoll = () => {
-  const fist = (x, flip) =>
-    grip({
-      at: [x, 218],
-      size: 0.98,
-      turn: flip * 90,
-      flip,
-      skin: "#17100c",
-      light: "#8c4a24",
-      rim: "#e8a860",
-      elbow: [-240, 40],
-    });
-  const fists = [fist(218, 1), fist(382, -1)];
+const handsOnSkin = () => {
+  const left = openHand({
+    at: [206, 286],
+    size: 1.12,
+    turn: 14,
+    flip: -1,
+    skin: COAL,
+    light: EARTH,
+    long: 170,
+  });
+  const right = openHand({
+    at: [394, 286],
+    size: 1.12,
+    turn: -14,
+    skin: COAL,
+    light: EARTH,
+    long: 170,
+  });
+  const skin =
+    "M64 60C110 78 150 60 190 72 260 88 350 86 410 72 452 60 490 78 538 60 558 90 528 128 526 170 528 230 552 280 546 322 500 330 470 306 430 316 340 336 260 336 170 316 130 306 100 330 54 322 48 280 72 230 74 170 72 128 42 90 64 60Z";
   return (
-    spray(300, 220, 310, 170, "#d8803c", 0.75) +
+    spray(300, 200, 330, 200, "#c2662f", 0.5) +
+    hand(44, 366, 0.54, -10, STRAW) +
+    hand(558, 366, 0.54, 10, STRAW) +
+    farHerd(
+      [
+        ["stag", 60, 30, 0.18],
+        ["stag", 540, 30, 0.18, -1],
+      ],
+      CLAY,
+      0.6,
+    ) +
     pigment(
-      shaded(
-        fill(
-          "M56 176C180 164 420 164 544 176 560 206 560 244 544 268 420 280 180 280 56 268 40 244 40 206 56 176Z",
-          "#f4e8cc",
-          `stroke="#17100c" stroke-width="7"`,
-        ),
-        spray(300, 272, 270, 34, "#a8703c", 0.9),
+      patch(
+        skin,
+        CREAM,
+        spray(300, 320, 280, 50, CLAY, 0.85) +
+          spray(70, 200, 40, 170, CLAY, 0.75) +
+          spray(534, 200, 40, 170, CLAY, 0.75),
       ) +
-        oval(546, 222, 24, 46, "#d8a860", `stroke="#17100c" stroke-width="6"`) +
-        painted(fists) +
-        shaded(
-          fill("M206 318H394C392 372 352 398 300 398S208 372 206 318Z", "#17100c"),
-          spray(250, 340, 40, 40, "#8c4a24", 0.8),
+        limb(
+          [
+            [150, 176, 26],
+            [230, 120, 46],
+            [320, 128, 54],
+            [400, 116, 44],
+            [452, 172, 24],
+          ],
+          OCHRE,
         ) +
-        shaded(
-          fill(
-            shape([
-              [214, 318],
-              [226, 288],
-              [262, 276],
-              [300, 284],
-              [338, 276],
-              [374, 288],
-              [386, 318],
-              [300, 332],
-            ]),
-            "#f0a890",
-          ),
-          spray(270, 288, 60, 22, "#fff0dc", 0.8),
-        ),
+        patch(
+          "M228 14C260 6 340 6 372 14 370 56 344 84 300 86 256 84 230 56 228 14Z",
+          SOOT,
+          spray(270, 40, 40, 40, HIDE, 0.95),
+        ) +
+        shaded(oval(300, 16, 74, 20, STRAW), spray(284, 10, 40, 12, CHALK, 0.95)) +
+        left.paint +
+        right.paint,
     ) +
     fineLines(
-      lined(fists) +
-        stroke("M546 196C562 206 562 238 548 246 536 240 536 214 546 210", 5, "#17100c") +
-        stroke(
-          "M300 284V324M242 290C254 302 236 308 250 318M274 288C262 300 286 306 274 320M328 288C340 300 314 306 328 320M358 292C346 302 366 308 354 318",
-          5,
-          "#a4442c",
-        ) +
-        stroke("M84 160 76 138M116 156 112 132M484 156 488 132M516 160 524 138", 8, "#fffaf0") +
-        stroke("M80 200C110 194 130 194 150 196M452 196C480 194 500 196 512 200", 6, "#fffdf6") +
+      left.lines +
+        right.lines +
+        stroke("M250 112C280 100 320 104 346 116M262 136C290 126 316 130 336 140", 6, CHALK) +
+        stroke("M96 118 122 112M100 138 126 132M478 112 504 118M474 132 500 138", 6, OCHRE) +
         dots(
           [
-            [92, 326],
-            [128, 352],
-            [80, 372],
-            [508, 326],
-            [472, 352],
-            [520, 372],
+            [118, 236],
+            [134, 252],
+            [112, 262],
+            [482, 236],
+            [466, 252],
+            [488, 262],
           ],
-          8,
-          "#e8b040",
+          5,
+          CLAY,
+        ) +
+        within(
+          fill(skin, COAL),
+          stroke("M52 90C72 130 78 220 58 310M548 90C528 130 522 220 542 310", 5, HIDE),
         ),
     )
   );
@@ -229,7 +266,12 @@ const scraperOnHide = () => {
     [370, 402],
   ];
   return (
-    spray(300, 220, 310, 200, "#fbecc0", 0.7) +
+    spray(300, 220, 310, 200, "#f8e4a8", 0.7) +
+    hand(552, 56, 0.56, 10, BLOOD) +
+    farHerd([
+      ["bison", 330, 50, 0.46, -1],
+      ["bison", 396, 60, 0.36, -1],
+    ]) +
     pigment(
       shaded(
         fill(
@@ -260,7 +302,6 @@ const scraperOnHide = () => {
             [390, 158],
           ]),
           "#8c4a24",
-          `stroke="#17100c" stroke-width="7"`,
         ),
         fill(
           shape([
@@ -274,7 +315,7 @@ const scraperOnHide = () => {
             [262, 340],
           ]),
           "#f8ecd0",
-        ) + spray(400, 300, 110, 60, "#f0b890", 0.6),
+        ) + spray(400, 300, 110, 60, "#d8a878", 0.6),
       ) +
         pegs
           .map(([x, y]) =>
@@ -288,15 +329,15 @@ const scraperOnHide = () => {
           )
           .join("") +
         woman.paint +
-        rimmed(
+        limb(
           [
             [280, 214, 17],
             [322, 252, 18],
             [348, 276, 17],
           ],
-          "#e8b050",
+          HIDE,
         ) +
-        fill("M330 290 368 254 388 296 356 318Z", "#4a5a64", `stroke="#17100c" stroke-width="6"`),
+        fill("M322 292 368 246 398 298 356 330Z", "#5c4230"),
     ) +
     fineLines(
       woman.lines +
@@ -312,6 +353,6 @@ const scraperOnHide = () => {
 
 export const TECHS = {
   "Smoking Leather": { seed: 181, draw: smokedCone },
-  "Greasing Leather": { seed: 182, draw: fistsOnRoll },
+  "Greasing Leather": { seed: 182, draw: handsOnSkin },
   "Scraping Skins": { seed: 183, draw: scraperOnHide },
 };

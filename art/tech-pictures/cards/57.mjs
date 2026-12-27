@@ -1,9 +1,11 @@
 import { ground } from "../background.mjs";
 import { hide, vat } from "../camp_parts.mjs";
-import { person, painted, lined } from "../figures.mjs";
-import { stroke, fill, spray, dots, pigment, shaded, COAL, fineLines } from "../paint.mjs";
-import { shape, limb, within, placed } from "../shapes.mjs";
-import { rimmed } from "../small_parts.mjs";
+import { lined, painted, person } from "../figures.mjs";
+import { fur } from "../fur.mjs";
+import { dots, fill, fineLines, hand, pigment, shaded, spray, stroke } from "../paint.mjs";
+import { BONE, BRIGHT, CHALK, CLAY, COAL, CREAM, HIDE, OCHRE, SOOT, STRAW } from "../palette.mjs";
+import { bandsOn, bulk, farHerd, grass, patch } from "../patches.mjs";
+import { limb, limbs, placed, shape, within } from "../shapes.mjs";
 
 const vatsOfHides = () => {
   const worker = (x, look, skin, pelt) =>
@@ -217,81 +219,120 @@ const barkPeeledOff = () => {
 };
 
 const stretchedHide = () => {
-  const pegs = [
-    [-88, -96],
-    [-30, -92],
-    [30, -92],
-    [88, -96],
-    [92, -30],
-    [88, 34],
-    [98, 94],
-    [30, 96],
-    [-30, 96],
-    [-98, 94],
-    [-88, 34],
-    [-92, -30],
+  const skin =
+    "M236 74C256 92 344 92 364 74 392 62 422 60 436 84 420 122 396 160 396 206S420 290 442 324C430 350 396 350 366 338 340 332 320 346 300 372 280 346 260 332 234 338 204 350 170 350 158 324 180 290 204 252 204 206S180 122 164 84C178 60 208 62 236 74Z";
+  const cords = [
+    [178, 82, 122, 46],
+    [422, 82, 478, 46],
+    [168, 324, 122, 356],
+    [432, 324, 478, 356],
+    [206, 206, 124, 206],
+    [394, 206, 476, 206],
+    [186, 132, 124, 128],
+    [414, 132, 476, 128],
+    [186, 276, 124, 284],
+    [414, 276, 476, 284],
+    [300, 86, 300, 34],
+    [300, 366, 300, 384],
   ];
-  const cords = pegs.map(([x, y]) => {
-    const far = Math.abs(x) > 80 ? [Math.sign(x) * 172, y * 1.1] : [x * 1.2, Math.sign(y) * 164];
-    return `M${300 + x * 1.18} ${204 + y * 1.2}L${300 + far[0]} ${204 + far[1]}`;
-  });
   return (
-    spray(300, 200, 300, 210, "#c8702c", 0.75) +
+    spray(300, 200, 260, 200, "#b8864e", 0.65) +
+    hand(48, 56, 0.56, -10, OCHRE) +
+    hand(552, 56, 0.56, 10, OCHRE) +
+    farHerd(
+      [
+        ["bison", 58, 344, 0.46],
+        ["bison", 546, 344, 0.46, -1],
+      ],
+      CLAY,
+      0.5,
+    ) +
     pigment(
-      stroke(cords.join(""), 10, "#e8c070") +
-        shaded(
-          hide(300, 200, 1.36, 0, "#f0dcb0", `stroke="#17100c" stroke-width="5"`),
-          spray(300, 190, 60, 130, "#fffaf0", 0.9) +
-            spray(190, 300, 90, 80, "#a8622c", 0.8) +
-            spray(410, 300, 90, 80, "#a8622c", 0.8) +
-            spray(300, 60, 120, 40, "#a8622c", 0.7),
+      grass(5, 404, SOOT) +
+        bulk(
+          [
+            [
+              [116, -6, 24],
+              [112, 200, 26],
+              [106, 420, 30],
+            ],
+            [
+              [484, -6, 24],
+              [488, 200, 26],
+              [494, 420, 30],
+            ],
+          ],
+          BRIGHT,
+          { light: STRAW, shade: SOOT },
         ) +
-        [
+        bulk(
           [
-            [124, 6, 17],
-            [128, 402, 19],
+            [
+              [72, 32, 22],
+              [300, 26, 24],
+              [528, 32, 22],
+            ],
           ],
+          BRIGHT,
+          { light: STRAW, shade: HIDE },
+        ) +
+        bulk(
           [
-            [476, 6, 17],
-            [472, 402, 19],
+            [
+              [72, 384, 22],
+              [300, 388, 24],
+              [528, 384, 22],
+            ],
           ],
-          [
-            [96, 32, 16],
-            [504, 36, 16],
-          ],
-          [
-            [96, 374, 16],
-            [504, 372, 16],
-          ],
-        ]
-          .map((points) => rimmed(points, "#a4562c", "#17100c", 7))
-          .join(""),
+          BRIGHT,
+          { light: STRAW, shade: HIDE },
+        ) +
+        limbs(
+          cords.map(([fromX, fromY, toX, toY]) => [
+            [fromX, fromY, 8],
+            [toX, toY, 8],
+          ]),
+          CREAM,
+        ) +
+        patch(
+          skin,
+          CREAM,
+          spray(300, 200, 90, 120, CHALK, 0.9) +
+            spray(180, 90, 70, 50, CLAY, 0.85) +
+            spray(420, 90, 70, 50, CLAY, 0.85) +
+            spray(180, 330, 70, 50, CLAY, 0.85) +
+            spray(420, 330, 70, 50, CLAY, 0.85) +
+            spray(300, 360, 50, 40, HIDE, 0.8),
+        ),
     ) +
     fineLines(
-      [
-        [125, 33],
-        [475, 35],
-        [128, 374],
-        [472, 372],
-      ]
-        .map(([x, y]) =>
-          stroke(
-            `M${x - 14} ${y - 14}L${x + 14} ${y + 14}M${x + 14} ${y - 14}L${x - 14} ${y + 14}`,
-            6,
-            "#f0dcb0",
-          ),
-        )
-        .join("") +
-        stroke("M300 100V290M286 130V260M314 130V260", 3.4, "#c89a5c") +
-        stroke(
-          "M18 120C40 108 56 130 82 116M14 200C40 188 56 210 84 196M20 280C40 268 58 290 84 276",
-          6,
-          "#d8b070",
+      bandsOn(
+        [
+          [112, 32, 0.8],
+          [488, 32, 0.8],
+        ].flatMap(([x, y, turn]) => [
+          [x, y, turn, 22],
+          [x, y, -turn, 22],
+          [x, 386, turn, 22],
+          [x, 386, -turn, 22],
+        ]),
+        7,
+        CHALK,
+      ) +
+        within(
+          fill(skin, COAL),
+          fur(6, 16, 180, 70, 60, 270, -4, 9, 3, [HIDE]) +
+            fur(9, 16, 366, 70, 60, 270, 4, 9, 3, [HIDE]),
         ) +
         stroke(
-          "M520 120C544 108 560 130 586 116M516 200C544 188 560 210 588 196M518 280C544 268 560 290 586 276",
+          "M288 130C284 190 286 250 292 300M300 120V310M312 130C316 190 314 250 308 300",
+          4,
+          CLAY,
+        ) +
+        stroke(
+          "M12 150C30 142 46 158 78 148M8 206C30 198 50 214 84 204M12 262C34 254 50 270 78 260M522 150C540 142 556 158 588 148M516 206C540 198 560 214 592 204M522 262C544 254 560 270 588 260",
           6,
-          "#d8b070",
+          BONE,
         ),
     )
   );
