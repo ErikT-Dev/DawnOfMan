@@ -1,439 +1,384 @@
-import { stagAt } from "../background.mjs";
-import { painted, lined } from "../figures.mjs";
-import { stroke, fill, spray, oval, dots, pigment, COAL, CREAM, fineLines } from "../paint.mjs";
-import { limb, limbs, placed } from "../shapes.mjs";
-import { rimmed, rimmedLimbs, inked } from "../small_parts.mjs";
+import { ground, stagAt } from "../background.mjs";
+import { lined, painted } from "../figures.mjs";
+import { dots, fineLines, hand, oval, pigment, shaded, spray, stroke } from "../paint.mjs";
+import {
+  BLOOD,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bandsOn, bulk, farHerd, patch } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
+import { around, limb, limbs, placed, within } from "../shapes.mjs";
+import { wheel } from "../workshop_parts.mjs";
 
 const toddlersPassed = () => {
-  const toddler = (x, y, size, look, skin, pelt, isWalking) =>
-    placed(
-      x,
-      y,
+  const mother = (x, y, look, size, skin, light, pelt, hair) =>
+    inPose("sitting", {
+      at: [x, y],
       size,
-      0,
-      rimmedLimbs(
-        [
-          [
-            [0, 0, 34],
-            [0, -26, 32],
-          ],
-          [[-8, 6, 16], isWalking ? [-20, 30, 13] : [-14, 28, 13]],
-          [[8, 6, 16], isWalking ? [16, 32, 13] : [14, 28, 13]],
-          [
-            [-10, -24, 13],
-            [-32, -40, 10],
-          ],
-          [
-            [10, -24, 13],
-            [34, -38, 10],
-          ],
-        ],
-        skin,
-        COAL,
-        6,
-      ) +
-        limb(
-          [
-            [0, 0, 36],
-            [0, 8, 38],
-          ],
-          pelt,
-        ) +
-        oval(2, -62, 28, 28, COAL) +
-        oval(4, -58, 21, 21, skin) +
-        dots(
-          [
-            [2, -60],
-            [15, -60],
-          ],
-          3.6,
-          COAL,
-        ) +
-        stroke("M4-49Q9-45 14-49", 3.4, COAL),
       look,
-    );
-  const woman = (x, y, size, look, skin, light, pelt, arms, hair) =>
-    inPose("sitting", { at: [x, y], size, look, skin, light, pelt, hair, arms });
-  const women = [
-    woman(
-      200,
-      118,
-      0.62,
-      -1,
-      "#17100c",
-      "#8c4a2c",
-      "#f4e8cc",
-      [
+      skin,
+      light,
+      pelt,
+      hair,
+      arms: [
         [
-          [-40, -30],
-          [-60, -60],
+          [52, -72],
+          [98, -70],
         ],
         [
-          [40, -40],
-          [84, -30],
+          [46, -38],
+          [94, -42],
         ],
       ],
-      "bun",
-    ),
-    woman(
-      400,
-      118,
-      0.62,
-      1,
-      "#7a2414",
-      "#e08a50",
-      "#17100c",
-      [
+    });
+  const child = (x, y, size, skin, light, pelt) =>
+    inPose("front", {
+      at: [x, y],
+      size,
+      skin,
+      light,
+      pelt,
+      hair: "short",
+      chest: [0, -52],
+      head: [0, -106],
+      arms: [
         [
-          [-40, -30],
-          [-60, -60],
+          [-46, -74],
+          [-74, -104],
         ],
         [
-          [40, -40],
-          [84, -30],
-        ],
-      ],
-      "long",
-    ),
-    woman(
-      90,
-      296,
-      0.98,
-      1,
-      "#7a2414",
-      "#e08a50",
-      "#1f6a70",
-      [
-        [
-          [60, -84],
-          [108, -76],
-        ],
-        [
-          [62, -46],
-          [112, -42],
+          [46, -74],
+          [74, -104],
         ],
       ],
-      "long",
-    ),
-    woman(
-      510,
-      296,
-      0.98,
-      -1,
-      "#17100c",
-      "#8c4a2c",
-      "#f0c040",
-      [
+      legs: [
         [
-          [60, -84],
-          [108, -76],
+          [-24, 34],
+          [-28, 62],
+          [-44, 66],
         ],
         [
-          [62, -46],
-          [112, -42],
+          [24, 34],
+          [28, 62],
+          [44, 66],
         ],
       ],
-      "bun",
-    ),
+    });
+  const mothers = [
+    mother(208, 138, -1, 0.72, CLAY, STRAW, COAL, "bun"),
+    mother(392, 138, 1, 0.72, BLOOD, RUST, CREAM, "long"),
+    mother(76, 322, 1, 1.02, BLOOD, RUST, COAL, "long"),
+    mother(524, 322, -1, 1.02, COAL, HIDE, CREAM, "bun"),
+  ];
+  const children = [
+    child(300, 124, 0.52, COAL, HIDE, OCHRE),
+    child(212, 306, 0.6, COAL, HIDE, CREAM),
+    child(388, 306, 0.6, CLAY, STRAW, BLOOD),
+    child(300, 366, 0.56, HIDE, CLAY, CREAM),
   ];
   return (
-    spray(300, 220, 300, 200, "#f8c888", 0.7) +
-    pigment(
-      painted(women) +
-        toddler(300, 128, 0.7, 1, "#e8a860", "#a4281a", false) +
-        toddler(226, 268, 0.95, -1, "#e8a860", "#f4e8cc", false) +
-        toddler(374, 268, 0.95, 1, "#c2703c", "#a4281a", false) +
-        toddler(300, 356, 0.95, 1, "#e8c890", "#4e7a34", true),
-    ) +
+    spray(300, 210, 310, 200, "#e8b888", 0.7) +
+    hand(48, 50, 0.54, -10, BLOOD) +
+    hand(552, 50, 0.54, 10, BLOOD) +
+    farHerd([
+      ["stag", 50, 150, 0.2],
+      ["stag", 550, 150, 0.2, -1],
+    ]) +
+    pigment(painted(mothers) + painted(children) + ground(402, EARTH)) +
     fineLines(
-      lined(women) +
-        stroke(
-          "M262 338C250 330 246 318 246 306M340 338C352 330 356 318 356 306M240 312 246 304 254 311M348 311 356 304 362 312",
+      lined(mothers) +
+        lined(children) +
+        dots(
+          around(26, 300, 226, 112, 48, 0.3, Math.PI * 2 + 0.3).filter(
+            ([x]) => Math.abs(x - 300) < 98,
+          ),
           5,
-          "#a4281a",
+          CREAM,
         ),
     )
   );
 };
 
 const fourCrafts = () => {
-  const quarter = (from, colour) => {
-    const at = (angle) => `${300 + Math.cos(angle) * 282} ${204 + Math.sin(angle) * 196}`;
-    return fill(
-      `M300 204L${at(from)}A282 196 0 0 1 ${at(from + Math.PI / 2)}Z`,
-      colour,
-      `stroke="${COAL}" stroke-width="9"`,
-    );
-  };
-  const worker = (x, y, look, skin, light, pelt, arms, hair) =>
-    inPose("sitting", { at: [x, y], size: 0.7, look, skin, light, pelt, arms, hair });
+  const wheel = oval(300, 204, 284, 192, COAL);
+  const crafter = (x, y, look, skin, light, pelt, hair, arms) =>
+    inPose("sitting", { at: [x, y], size: 0.7, look, skin, light, pelt, hair, arms });
+  const reach = [
+    [
+      [48, -68],
+      [88, -60],
+    ],
+    [
+      [44, -36],
+      [86, -32],
+    ],
+  ];
   const people = [
-    worker(
-      252,
-      148,
-      -1,
-      "#8c2a17",
-      "#e08a50",
-      "#17100c",
+    crafter(228, 142, -1, COAL, HIDE, CREAM, "bun", reach),
+    crafter(366, 142, 1, RUST, STRAW, CREAM, "short", [
       [
-        [
-          [50, -60],
-          [98, -40],
-        ],
-        [
-          [56, -34],
-          [98, -10],
-        ],
+        [60, -82],
+        [116, -82],
       ],
-      "bun",
-    ),
-    worker(
-      348,
-      148,
-      1,
-      "#17100c",
-      "#8c4a2c",
-      "#a4281a",
       [
-        [
-          [50, -84],
-          [104, -72],
-        ],
-        [
-          [-6, -52],
-          [44, -70],
-        ],
+        [28, -98],
+        [60, -84],
       ],
-      "short",
-    ),
-    worker(
-      252,
-      330,
-      -1,
-      "#17100c",
-      "#8c4a2c",
-      "#f4e8cc",
-      [
-        [
-          [50, -70],
-          [96, -60],
-        ],
-        [
-          [56, -34],
-          [98, -14],
-        ],
-      ],
-      "long",
-    ),
-    worker(
-      348,
-      330,
-      1,
-      "#8c2a17",
-      "#e08a50",
-      "#f0c040",
-      [
-        [
-          [50, -60],
-          [94, -34],
-        ],
-        [
-          [56, -34],
-          [90, -6],
-        ],
-      ],
-      "short",
-    ),
+    ]),
+    crafter(238, 328, -1, OCHRE, STRAW, CREAM, "long", reach),
+    crafter(362, 328, 1, BLOOD, RUST, COAL, "bun", reach),
   ];
   return (
+    spray(300, 200, 330, 210, "#d8b088", 0.5) +
     pigment(
-      quarter(Math.PI, "#e8a838") +
-        quarter(-Math.PI / 2, "#5a9a94") +
-        quarter(Math.PI / 2, "#d8683c") +
-        quarter(0, "#a8b45c") +
-        painted(people) +
-        inked(
-          "M126 92H168L162 108C186 118 188 148 164 160H130C106 148 108 118 132 108Z",
-          "#c2401c",
-          spray(136, 124, 16, 18, "#f8b080", 0.8),
-          6,
+      within(
+        wheel,
+        patch("M0 0H294V200H0Z", OCHRE, spray(180, 90, 130, 80, STRAW, 0.8)) +
+          patch("M306 0H610V200H306Z", SOOT, spray(430, 80, 120, 70, HIDE, 0.8)) +
+          patch("M0 210H294V420H0Z", BLOOD, spray(170, 290, 130, 70, RED_OCHRE, 0.9)) +
+          patch("M306 210H610V420H306Z", CREAM, spray(430, 400, 160, 60, CLAY, 0.7)),
+      ) +
+        patch(
+          "M118 72H156L150 86C182 98 180 146 156 160H118C94 146 92 98 124 86Z",
+          RED_OCHRE,
+          spray(122, 110, 26, 30, RUST, 0.95),
         ) +
-        inked("M108 166H186V178H108Z", "#5a2814", "", 5) +
-        rimmed(
+        limb(
           [
-            [424, 40, 8],
-            [452, 66, 10],
-            [456, 100, 11],
-            [446, 134, 10],
-            [416, 156, 8],
+            [96, 172, 16],
+            [178, 172, 16],
           ],
-          "#8c4a1c",
-          COAL,
-          6,
+          HIDE,
         ) +
-        rimmedLimbs(
+        limb(
           [
-            [
-              [128, 244, 9],
-              [128, 372, 9],
-            ],
-            [
-              [180, 244, 9],
-              [180, 372, 9],
-            ],
-            [
-              [116, 252, 9],
-              [192, 252, 9],
-            ],
+            [448, 28, 8],
+            [482, 56, 12],
+            [492, 88, 13],
+            [482, 122, 12],
+            [448, 148, 8],
           ],
-          "#5a2814",
-          COAL,
-          5,
+          OCHRE,
         ) +
-        fill("M134 260H174V340H134Z", "#f4e8cc") +
-        inked("M396 322H460C460 350 450 362 428 362S396 350 396 322Z", "#e8dcc8", "", 6) +
-        rimmed(
+        limb(
           [
-            [432, 330, 11],
-            [416, 292, 11],
+            [400, 86, 6],
+            [520, 84, 6],
           ],
-          "#8c5a2c",
-          COAL,
-          5,
+          CREAM,
         ) +
+        patch("M514 70 546 84 514 98Z", CHALK, "") +
         limbs(
           [
             [
-              [500, 330, 6],
-              [496, 270, 5],
+              [96, 236, 13],
+              [100, 372, 14],
             ],
             [
-              [500, 306, 5],
-              [520, 284, 13],
-              [530, 268, 4],
+              [172, 236, 13],
+              [170, 376, 14],
             ],
             [
-              [500, 312, 5],
-              [480, 292, 13],
-              [470, 276, 4],
+              [84, 244, 13],
+              [184, 244, 13],
             ],
           ],
-          "#2e4a1c",
-        ),
+          SOOT,
+        ) +
+        patch("M112 256H160V348H112Z", CHALK, "") +
+        patch(
+          "M420 316H492C490 344 480 362 456 362S422 344 420 316Z",
+          HIDE,
+          spray(440, 326, 20, 20, CLAY, 0.9),
+        ) +
+        limb(
+          [
+            [436, 270, 11],
+            [456, 318, 13],
+          ],
+          SOOT,
+        ) +
+        limb(
+          [
+            [526, 360, 7],
+            [528, 270, 6],
+          ],
+          HIDE,
+        ) +
+        [
+          [512, 300, -40],
+          [544, 292, 40],
+          [512, 330, -40],
+          [544, 322, 40],
+          [528, 262, 0],
+        ]
+          .map(([x, y, turn]) => placed(x, y, 1, turn, oval(0, 0, 8, 17, SOOT)))
+          .join("") +
+        painted(people),
     ) +
     fineLines(
       lined(people) +
-        stroke("M424 40 386 100 416 156M380 100H470", 4, CREAM) +
-        fill("M468 90 490 100 468 110Z", CREAM) +
-        stroke("M116 128 128 138 140 128 152 138 164 128 176 138", 5, CREAM) +
-        stroke("M136 274H172M136 290H172M136 306H172M136 322H172", 5, "#a4281a"),
+        stroke("M108 126 122 112 136 126 150 112 164 126", 6, CREAM) +
+        stroke("M448 28 420 86 448 148", 4, CREAM) +
+        stroke("M114 274H158M114 292H158M114 310H158M114 328H158", 6, BLOOD) +
+        dots(
+          [
+            [52, 40],
+            [548, 40],
+            [52, 370],
+            [548, 370],
+          ],
+          9,
+          BLOOD,
+        ) +
+        dots(around(5, 456, 312, 24, 6), 4, COAL),
     )
   );
 };
 
 const joinedAtShoulder = () => {
   const woman = inPose("front", {
-    at: [206, 252],
-    size: 1.04,
-    skin: "#a4401c",
-    light: "#f0a868",
-    pelt: "#f0c040",
+    at: [204, 262],
+    size: 0.98,
+    skin: RUST,
+    light: STRAW,
+    pelt: CREAM,
     hair: "long",
-    skirt: 1.15,
+    skirt: 0.95,
     arms: [
       [
-        [-60, -30],
-        [-14, -10],
+        [-58, -50],
+        [-70, 4],
       ],
       [
-        [70, -58],
-        [92, -52],
+        [56, -46],
+        [92, -14],
       ],
     ],
   });
   const man = inPose("front", {
-    at: [396, 252],
-    size: 1.04,
-    skin: "#e8a860",
-    light: "#fbe0a8",
-    mark: "#a4281a",
-    eye: "#fff",
-    pelt: "#17100c",
+    at: [394, 262],
+    size: 0.98,
+    skin: COAL,
+    light: HIDE,
+    pelt: RED_OCHRE,
     hair: "short",
     arms: [
       [
-        [-70, -58],
-        [-92, -52],
+        [-56, -46],
+        [-94, -14],
       ],
       [
-        [62, -40],
+        [56, -60],
         [92, -84],
       ],
     ],
   });
   return (
-    fill("M-10-10H300V420H-10Z", "#120c0a", `opacity=".6"`) +
-    spray(210, 200, 170, 220, "#a4562c", 0.7) +
-    spray(430, 200, 260, 280, "#f0b850", 0.95) +
+    farHerd([["stag", 60, 80, 0.24]], CLAY, 0.6) +
     pigment(
-      woman.paint +
-        man.paint +
-        inked("M96 246H188C190 290 176 306 142 306S94 290 96 246Z", "#c2905c", "", 7) +
-        [
-          [112, 238],
-          [134, 232],
-          [156, 233],
-          [174, 240],
-          [144, 220],
-          [124, 222],
-        ]
-          .map(
-            ([x, y], k) =>
-              oval(x, y, 13, 12, COAL) + oval(x, y, 9, 8, k % 2 ? "#e0402c" : "#8cb040"),
-          )
-          .join("") +
-        rimmed(
+      patch(
+        "M298-10H610V420H298C310 340 290 260 304 180 292 100 308 60 298-10Z",
+        OCHRE,
+        spray(420, 170, 150, 170, STRAW, 0.95) + spray(600, 300, 90, 200, HIDE, 0.6),
+      ) +
+        patch("M-10 384C100 376 200 384 300 380V420H-10Z", SOOT, "") +
+        patch("M300 380C400 376 500 384 610 380V420H300Z", HIDE, "") +
+        limb(
           [
-            [494, 410, 11],
-            [490, 40, 10],
+            [92, 262, 12],
+            [104, 216, 11],
+            [140, 206, 12],
+            [170, 220, 11],
+            [182, 262, 12],
           ],
-          "#5a2814",
-          COAL,
-          6,
+          OCHRE,
         ) +
-        inked("M490-8 512 34 490 62 468 34Z", "#d8d4cc", "", 6) +
-        stagAt(546, 330, 0.36, "#5a2814") +
-        rimmedLimbs(
+        [
+          [104, 254],
+          [124, 246],
+          [146, 246],
+          [166, 254],
+          [134, 236],
+        ]
+          .map(([x, y]) => oval(x, y, 14, 13, RED_OCHRE))
+          .join("") +
+        patch(
+          "M80 258H192C190 300 176 326 160 332H112C96 326 82 300 80 258Z",
+          CLAY,
+          spray(108, 276, 34, 26, STRAW, 0.9) + spray(166, 326, 50, 24, HIDE, 0.9),
+        ) +
+        limb(
+          [
+            [490, 90, 14],
+            [484, 240, 14],
+            [488, 396, 14],
+          ],
+          HIDE,
+        ) +
+        patch("M491 14 516 64 491 98 466 64Z", COAL, spray(482, 54, 16, 24, CLAY, 0.9)) +
+        woman.paint +
+        man.paint +
+        bulk(
           [
             [
-              [40, 330, 40],
-              [40, 366, 46],
-            ],
-            [
-              [40, 296, 34],
-              [41, 298, 34],
+              [46, 330, 32],
+              [46, 360, 42],
+              [48, 384, 28],
             ],
           ],
-          "#e8a860",
-          COAL,
-          7,
-        ),
+          CREAM,
+          { light: CHALK, shade: CLAY },
+        ) +
+        shaded(oval(46, 306, 18, 19, HIDE), "") +
+        placed(548, 330, 0.36, 0, stagAt(0, 0, 1, BLOOD, -1)),
     ) +
     fineLines(
       woman.lines +
         man.lines +
-        stroke("M100 262H186M102 278H182", 5, "#5a2814") +
+        stroke("M84 278Q136 292 188 278M90 302Q136 316 182 302", 6, BLOOD) +
+        stroke("M30 346 62 354M28 364 64 372", 5, BLOOD) +
         dots(
           [
-            [33, 297],
-            [48, 297],
+            [41, 304],
+            [52, 304],
           ],
-          3.4,
+          3,
           COAL,
         ) +
-        stroke("M22 340H58M20 356H62M20 372H62", 5, "#a4281a") +
-        stroke("M300 0V60M300 330V408", 7, CREAM),
+        bandsOn(
+          [
+            [486, 130, 0, 9],
+            [485, 146, 0, 9],
+          ],
+          6,
+          CREAM,
+        ) +
+        shaded(oval(44, 200, 17, 17, CREAM), oval(52, 194, 15, 15, SOOT)) +
+        dots(
+          [
+            [90, 130],
+            [36, 250],
+            [120, 60],
+            [70, 150],
+            [250, 50],
+            [30, 130],
+          ],
+          4,
+          CREAM,
+        ) +
+        dots(around(10, 556, 60, 26, 26), 5, BLOOD) +
+        oval(556, 60, 15, 15, RED_OCHRE),
     )
   );
 };

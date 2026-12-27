@@ -16,6 +16,7 @@ import {
 } from "../paint.mjs";
 import {
   BLOOD,
+  BONE,
   CHALK,
   CLAY,
   COAL,
@@ -28,19 +29,18 @@ import {
   SOOT,
   STRAW,
 } from "../palette.mjs";
-import { bulk, farHerd, patch, ripples } from "../patches.mjs";
+import { bulk, farHerd, hairs, patch, ripples } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
-import { around, limb, limbs, placed, shape, within } from "../shapes.mjs";
-import { inked, rimmedLimbs } from "../small_parts.mjs";
+import { around, limb, limbs, placed, within } from "../shapes.mjs";
 
 const dancersAtTheBison = () => {
-  const dancer = (x, y, look, skin, pelt, size) => ({
+  const dancer = (x, y, skin, pelt) => ({
     ...inPose("running", {
       at: [x, y],
-      size,
-      look,
+      size: 0.66,
+      look: -1,
       skin,
-      light: "#e08a50",
+      light: STRAW,
       pelt,
       hair: "long",
       chest: [14, -78],
@@ -68,114 +68,112 @@ const dancersAtTheBison = () => {
         ],
       ],
     }),
-    torch: [x + 84 * look * size, y - 156 * size],
+    torch: [x - 55, y - 103],
   });
-  const dancers = [
-    dancer(484, 150, -1, "#c86a34", "#f4e8cc", 0.62),
-    dancer(528, 326, -1, "#e08a48", "#8c2a17", 0.62),
+  const dancers = [dancer(496, 142, RUST, CREAM), dancer(528, 322, CLAY, BLOOD)];
+  const rump = [
+    [
+      [86, 206, 104],
+      [160, 192, 122],
+      [230, 190, 150],
+    ],
   ];
-  const body = shape([
-    [34, 216],
-    [56, 160],
-    [118, 142],
-    [172, 92],
-    [230, 72],
-    [282, 96],
-    [312, 150],
-    [300, 236],
-    [262, 272],
-    [200, 262],
-    [120, 250],
-    [58, 262],
-  ]);
-  const mane = shape([
-    [176, 92],
-    [230, 66],
-    [284, 92],
-    [330, 136],
-    [378, 176],
-    [398, 232],
-    [386, 262],
-    [356, 268],
-    [334, 312],
-    [308, 290],
-    [286, 318],
-    [262, 276],
-    [226, 290],
-    [218, 230],
-    [184, 180],
-  ]);
+  const mane = [
+    [
+      [214, 150, 120],
+      [262, 158, 176],
+      [300, 190, 150],
+    ],
+    [
+      [300, 190, 140],
+      [346, 220, 104],
+      [366, 252, 66],
+    ],
+    [
+      [330, 270, 60],
+      [326, 306, 34],
+      [318, 334, 10],
+    ],
+  ];
+  const darts = [
+    [150, 176, -34],
+    [196, 150, -14],
+    [250, 156, 12],
+    [102, 206, -48],
+  ];
   return (
-    spray(210, 180, 250, 200, "#c8783c", 0.8) +
+    spray(210, 180, 280, 210, "#c2662f", 0.65) +
     pigment(
       limbs(
         [
           [
-            [72, 236, 40],
-            [64, 300, 22],
-            [72, 356, 16],
+            [112, 240, 40],
+            [118, 306, 24],
+            [112, 366, 18],
           ],
           [
-            [112, 246, 34],
-            [116, 302, 20],
-            [110, 352, 15],
-          ],
-          [
-            [256, 250, 34],
-            [252, 308, 20],
-            [258, 356, 16],
-          ],
-          [
-            [298, 250, 32],
-            [306, 306, 19],
-            [300, 350, 15],
-          ],
-          [
-            [46, 190, 12],
-            [24, 226, 9],
-            [30, 270, 14],
+            [262, 250, 38],
+            [258, 316, 22],
+            [264, 368, 17],
           ],
         ],
-        "#f0dcb0",
+        CLAY,
       ) +
-        inked(body, "#f0dcb0", spray(110, 250, 100, 30, "#a4562c", 0.8), 8) +
-        inked(mane, "#7a2414", spray(270, 120, 70, 50, "#c8603c", 0.7), 6) +
-        rimmedLimbs(
+        limb(
           [
+            [46, 184, 14],
+            [22, 226, 11],
+            [28, 276, 17],
+          ],
+          BONE,
+        ) +
+        bulk(
+          [
+            ...rump,
             [
-              [318, 142, 20],
-              [310, 104, 15],
-              [338, 78, 6],
+              [72, 232, 50],
+              [62, 306, 26],
+              [70, 370, 19],
             ],
             [
-              [356, 164, 19],
-              [394, 144, 14],
-              [396, 104, 6],
+              [296, 260, 40],
+              [306, 318, 23],
+              [300, 368, 18],
             ],
           ],
-          "#f0dcb0",
-          COAL,
-          6,
+          CREAM,
+          { light: CHALK, shade: HIDE },
+        ) +
+        bulk(mane, BLOOD, { light: RUST, shade: SOOT }) +
+        limbs(
+          [
+            [
+              [316, 138, 24],
+              [306, 98, 18],
+              [336, 66, 6],
+            ],
+            [
+              [362, 166, 23],
+              [402, 144, 17],
+              [406, 98, 6],
+            ],
+          ],
+          CHALK,
         ) +
         dancers
           .map(
             ({ torch: [x, y] }) =>
               limb(
                 [
-                  [x + 8, y + 46, 9],
-                  [x - 4, y - 14, 11],
+                  [x + 8, y + 40, 10],
+                  [x - 4, y - 12, 12],
                 ],
-                "#e8b050",
-              ) + blaze(x - 5, y - 4, 0.42),
+                OCHRE,
+              ) + blaze(x - 5, y - 6, 0.44),
           )
           .join("") +
         painted(dancers) +
-        [
-          [150, 176, -34],
-          [196, 150, -14],
-          [246, 172, 12],
-          [106, 206, -48],
-        ]
+        darts
           .map(([x, y, turn]) =>
             placed(
               x,
@@ -184,24 +182,47 @@ const dancersAtTheBison = () => {
               turn,
               limb(
                 [
-                  [0, 0, 8],
-                  [0, -120, 7],
+                  [0, 0, 9],
+                  [0, -112, 8],
                 ],
                 COAL,
               ) +
-                fill("M-15-98 0-116 15-98V-136L0-118-15-136Z", "#c2401c") +
-                oval(0, 2, 12, 9, "#a4281a"),
+                oval(0, 2, 15, 11, RED_OCHRE) +
+                limbs(
+                  [
+                    [
+                      [0, -96, 9],
+                      [-13, -116, 12],
+                    ],
+                    [
+                      [0, -96, 9],
+                      [13, -116, 12],
+                    ],
+                  ],
+                  OCHRE,
+                ),
             ),
           )
-          .join(""),
+          .join("") +
+        ground(398, EARTH),
     ) +
     fineLines(
       lined(dancers) +
-        fur(6, 40, 200, 100, 90, 130, 4, 18, 4, ["#2a0f08", "#c8703c"]) +
-        oval(350, 200, 9, 7, "#f0dcb0") +
-        dots([[352, 200]], 5, COAL) +
-        oval(384, 244, 6, 8, COAL) +
-        stroke("M150 184V214M196 158V194M246 180V206", 6, "#a4281a"),
+        hairs(mane, 6, 70, [5, 18], [COAL, CLAY]) +
+        hairs(rump, 9, 22, [-10, 8], [HIDE, CLAY]) +
+        oval(346, 204, 9, 7, CREAM) +
+        dots([[349, 204]], 5, COAL) +
+        oval(376, 254, 6, 8, COAL) +
+        stroke("M150 188V220M196 164V198M250 170V200M102 216V244", 7, RED_OCHRE) +
+        dots(
+          [
+            [448, 384],
+            [468, 392],
+            [430, 396],
+          ],
+          5,
+          RUST,
+        ),
     )
   );
 };

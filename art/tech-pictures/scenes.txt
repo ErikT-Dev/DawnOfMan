@@ -228,21 +228,21 @@ card | tech | rock | layout | main shape | around it
 76 | Antler Pickaxe | pale limestone | centre | a single antler with one long worn tine | chalk rubble, a shed-antler deer
 76 | Crushing Tool | warm sandstone | low | a rounded rock rolling over ore in a trough | dust, two strong arms
 77 | Hunting Dog | yellow sandstone | wide | a hound in full stretch at the heels of a hare | a whistling hunter
-77 | Dog | warm sandstone | centre | a sitting dog with pricked ears and curled tail | a bone, a resting hand
+77 | Dog | warm sandstone | centre | a sitting dog with pricked ears and curled tail | a bone, a dark hand on its neck, far deer
 77 | Taming | dark rock | pair | a hand offering meat to a crouching wolf | eyes in the dark, a fire
 78 | Silver Mine | dark rock | high | white veins branching through a black vault | a hammering miner, buckets
 78 | Gold Mine | red clay | low | a man panning in a stream beneath a yellow seam | grains in the pan, a full bucket
-78 | Luxury Resources | yellow sandstone | scatter | a leopard skin, an ostrich plume and amber lumps | shells, an insect in the amber
+78 | Luxury Resources | yellow sandstone | scatter | a leopard skin, an ostrich plume and amber lumps | a dark cloth, an insect in the amber
 79 | Gold Ornaments | pale limestone | centre | a broad yellow collar with sun discs | disc earrings
 79 | Metal Working | dark rock | right | a smith beating a glowing sheet on a stone | tongs, sparks, a bellows boy
 79 | Gold Nuggets | warm sandstone | scatter | three knobbly nuggets in an open palm | river pebbles, glints
-80 | Copper Jewelry | red clay | ring | a spiral arm ring wound seven times | two long pins, a slim wrist
+80 | Copper Jewelry | red clay | ring | a spiral arm ring wound seven times | two long pins, a pale cloth
 80 | Copper Weapons | yellow sandstone | pair | a flat dagger and a broad spearhead side by side | a stone mould
 80 | Copper Tools | dark rock | row | a chisel, a saw and a flat axe standing upright | wood dust, a workbench
 81 | Domestic Grain | warm sandstone | tall | one tall ear of grain with long bristles | a field in rows, sparrows
 81 | Planting | pale limestone | low | a hand dropping seeds into a furrow | sprouts, a bird scarer
-81 | Forest Gardening | red clay | scatter | fruit trees with roots and vines layered beneath | a pruning woman, bees
-82 | Mobile Home | dark rock | diagonal | a hut carried along on the shoulders of its family | dust, a slope
+81 | Forest Gardening | red clay | scatter | fruit trees with roots and vines layered beneath | a pruning woman, bees, a berry bush
+82 | Mobile Home | dark rock | diagonal | a hut carried along on the shoulders of its family | tracks on a slope, far deer
 82 | Hide Tent | yellow sandstone | centre | a pointed tent with crossing poles and an open flap | painted animals on the skins
 82 | Hide Boat | pale limestone | wide | a round skin boat with ribs showing | one paddler, seals, a lashed frame
 83 | Home Decoration | warm sandstone | high | garlands, horns and painted discs along a doorway | a woman on a stool
@@ -260,12 +260,12 @@ card | tech | rock | layout | main shape | around it
 87 | Masonry | yellow sandstone | diagonal | a mason fitting an odd block into a stone wall | plumb line, chisels
 87 | Mortar | dark rock | low | a trowel spreading paste over a course | a mixing trough, lime dust
 87 | Bricks | red clay | close | rows of drying bricks running to the horizon | a mould, straw, a cat's paw print
-88 | Collective Raising | warm sandstone | ring | several women sitting with toddlers passing between them | arrows from one to the next
+88 | Collective Raising | warm sandstone | ring | several women sitting with toddlers passing between them | a ring of dots, handprints
 88 | Different Skills | pale limestone | scatter | four people each at a craft, back to back | pot, bow, loom, herbs
 88 | Gender Division | dark rock | pair | a woman and a man hand in hand with different loads | half dark, half light
 89 | Sulfur Pesticide | yellow sandstone | left | a masked man blowing powder over vines | dying beetles, a smoking pan
 89 | Cat | dark rock | right | a cat arching its back on a grain jar | a mouse tail, glowing eyes
-89 | Pest Control | pale limestone | diagonal | locusts swept away by a big broom of twigs | a beaten drum, stripped stalks
+89 | Pest Control | pale limestone | diagonal | locusts swept away by a big broom of twigs | stripped stalks, a far deer
 90 | Farming | red clay | wide | a patchwork of fields with workers bending in line | hoes, a rising sun, a far herd
 90 | Domestic Wheat | dark rock | close | a sea of full wheat ears bowing one way | a hidden quail, a sickle moon
 90 | Plant Breeding | warm sandstone | row | three ears growing from thin to fat | arrows, seed pouches
