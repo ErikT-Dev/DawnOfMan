@@ -248,17 +248,17 @@ describe("GameScreen discovery cards", () => {
     openDiscoveries();
     const window = screen.getByRole("dialog", { name: "Discoveries" });
     const held = within(window).getByRole("list", { name: "Card 42 techs" });
-    const pictures = within(held)
-      .getAllByRole("img")
-      .filter((picture) => picture.textContent === "");
-    expect(pictures.map((picture) => picture.getAttribute("aria-label"))).toEqual([
-      "Fire Hardening",
-      "Roasting",
-      "Cooking Food",
+    const pictures = within(held).getAllByRole("button", { name: /^Picture of / });
+    expect(
+      pictures.map((picture) => [
+        picture.getAttribute("aria-label"),
+        within(picture).getByRole("presentation").getAttribute("src"),
+      ]),
+    ).toEqual([
+      ["Picture of Fire Hardening", "/tech-pictures/small/fire-hardening.webp"],
+      ["Picture of Roasting", "/tech-pictures/small/roasting.webp"],
+      ["Picture of Cooking Food", "/tech-pictures/small/cooking-food.webp"],
     ]);
-    expect(pictures.every((picture) => picture.style.backgroundImage.includes("art/c42.jpg"))).toBe(
-      true,
-    );
     expect(held.textContent).toBe(
       "Fire HardeningMaster: Skill +1 Skill" +
         "✓ RoastingIncrease Food limit by 3" +

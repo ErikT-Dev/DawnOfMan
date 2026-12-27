@@ -106,12 +106,12 @@ card | tech | rock | layout | main shape | around it
 35 | Fiber | red clay | diagonal | a twisting rope unravelling into thin strands | bark strips, a rolling palm
 36 | Honey | pale limestone | high | a honey hunter on a vine beside a hanging comb | swarming bees, a smoke bundle
 36 | Wound Closure | warm sandstone | wide | a forearm with a long cut held by ant jaws | thorns, a bowl, a drop
-36 | Insect Eating | dark rock | centre | a giant beetle grub on a stick | ants, a termite mound, a grin
+36 | Insect Eating | dark rock | centre | a giant beetle grub on a stick | ants, a termite mound
 37 | Adornment | red clay | tall | a woman with a towering headdress of feathers and cones | earrings, painted dots
 37 | Shiny Things | dark rock | scatter | a heap of glittering crystals and one mother of pearl shell | a magpie, rays
 37 | Water Sense | yellow sandstone | low | a figure with ear pressed to a dry riverbed | hidden water under the line, elephants
 38 | Music | warm sandstone | row | three players with rattle, scraper and horn | notes as dots, swaying listeners
-38 | Flute | dark rock | diagonal | a long bird bone flute with finger holes | breath lines, small vultures
+38 | Flute | dark rock | diagonal | a player with a long bird bone flute full of finger holes | breath lines, small vultures
 38 | Singing | pale limestone | centre | three open-mouthed heads leaning together | waves above, a wolf far off
 39 | Body Modification | dark rock | centre | a back covered with raised scar patterns | bone needle, bowl of ash
 39 | Talisman | warm sandstone | high | a claw pendant swinging on a cord | a guarding eye, dots of light
