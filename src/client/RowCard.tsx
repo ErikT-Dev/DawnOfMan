@@ -31,7 +31,6 @@ export function RowCard({ card, price, canTake, onTake }: Props): ReactElement {
       {cardTechsOf(card).map((tech) => (
         <DiscoveryCardTech
           key={tech.name}
-          card={card}
           tech={tech}
           tone="own-dark"
           isDiscovered={false}

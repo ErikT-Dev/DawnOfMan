@@ -43,13 +43,7 @@ export function OwnCardTech(props: Props): ReactElement {
       </b>
     );
   return (
-    <DiscoveryCardTech
-      card={held.card}
-      tech={tech}
-      tone="own-light"
-      isDiscovered={isDiscovered}
-      heading={heading}
-    >
+    <DiscoveryCardTech tech={tech} tone="own-light" isDiscovered={isDiscovered} heading={heading}>
       {notes.length === 0 ? null : (
         <em>
           <StatText text={notes.join(", ")} tone="own-light" />

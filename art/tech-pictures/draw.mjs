@@ -1,6 +1,5 @@
 import { chromium } from "@playwright/test";
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
-import { format, resolveConfig } from "prettier";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { techFileName } from "../../src/shared/techFileName.ts";
 import { readTechScenes } from "../../tools/tech-pictures/readTechScenes.ts";
 import { TECH_PICTURES_FOLDER } from "../../tools/tech-pictures/TECH_PICTURES_FOLDER.ts";
@@ -11,7 +10,6 @@ const SIZES = [
   { size: "large", width: 1050, height: 714, mostBytes: 100_000 },
   { size: "small", width: 200, height: 136, mostBytes: 10_000 },
 ];
-const PAINTED_TECHS_FILE = "src/client/paintedTechs.json";
 
 const asWebp = async ({ png, width, height, mostBytes }) => {
   const picture = new Image();
@@ -66,13 +64,3 @@ for (const card of cards) {
   }
 }
 await browser.close();
-const painted = readdirSync(`${TECH_PICTURES_FOLDER}/small`)
-  .map((file) => file.replace(".webp", ""))
-  .sort();
-writeFileSync(
-  PAINTED_TECHS_FILE,
-  await format(JSON.stringify(painted), {
-    ...(await resolveConfig(PAINTED_TECHS_FILE)),
-    parser: "json",
-  }),
-);

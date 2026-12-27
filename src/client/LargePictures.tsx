@@ -11,22 +11,21 @@ type Props = {
 
 export function LargePictures({ children }: Props): ReactElement {
   const [shown, setShown] = useState<LargePicture | null>(null);
-  const url = shown === null ? null : techPictureUrl(shown.tech, "large");
   return (
     <ShowLargePictureContext value={setShown}>
       {children}
-      {shown === null || url === null ? null : (
+      {shown === null ? null : (
         <img
           key={shown.tech}
           className={styles["large"]}
-          src={url}
+          src={techPictureUrl(shown.tech, "large")}
           alt={`${shown.tech}, shown large`}
           style={{
             ...largePicturePlace(shown.beside, {
               width: window.innerWidth,
               height: window.innerHeight,
             }),
-            backgroundImage: `url("${techPictureUrl(shown.tech, "small") ?? ""}")`,
+            backgroundImage: `url("${techPictureUrl(shown.tech, "small")}")`,
           }}
         />
       )}

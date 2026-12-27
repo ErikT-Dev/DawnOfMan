@@ -119,15 +119,6 @@
   margin-top: calc(-1 * var(--space-medium));
 }
 
-.picture {
-  flex: none;
-  width: 60px;
-  aspect-ratio: 200 / 136;
-  border-radius: var(--radius-small);
-  background-repeat: no-repeat;
-  background-size: 100% 300%;
-}
-
 .painting {
   flex: none;
   width: 60px;

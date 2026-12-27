@@ -3,7 +3,7 @@ import { checkScreen } from "./checkScreen";
 import { discoveriesWindow } from "./discoveriesWindow";
 import { matchAt } from "./matchAt";
 import { openDiscoveries } from "./openDiscoveries";
-import { PAINTED_CARD_IN_ROW } from "./PAINTED_CARD_IN_ROW";
+import { CARD_IN_ROW } from "./CARD_IN_ROW";
 import { test } from "./test";
 
 const TEST_TIME_MS = 180_000;
@@ -15,7 +15,7 @@ test("pointing at a tech or reaching it with the keyboard shows its picture larg
   request,
 }, testInfo) => {
   test.setTimeout(TEST_TIME_MS);
-  const match = await matchAt({ browser, page, baseURL, request }, PAINTED_CARD_IN_ROW);
+  const match = await matchAt({ browser, page, baseURL, request }, CARD_IN_ROW);
   const loaded: Array<string> = [];
   match.page.on("request", (sent) => {
     if (sent.url().includes("/tech-pictures/large/")) {
