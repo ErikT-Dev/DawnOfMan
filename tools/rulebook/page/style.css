@@ -403,9 +403,7 @@ input[type="search"] {
 }
 .art {
   width: 96px;
-  aspect-ratio: 200/136;
-  background-size: 100% 300%;
-  background-repeat: no-repeat;
+  height: auto;
   border-radius: 4px;
 }
 :root[data-theme="dark"] .art {

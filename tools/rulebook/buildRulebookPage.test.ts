@@ -1,6 +1,8 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { collectDefinedRules } from "../../kit/tools/harness-check/collectDefinedRules.ts";
 import { buildRulebookPage } from "./buildRulebookPage.ts";
+import { RULEBOOK_PATHS } from "./RULEBOOK_PATHS.ts";
 import { readSpecSections } from "./readSpecSections.ts";
 
 const page = buildRulebookPage();
@@ -39,6 +41,15 @@ describe("the rulebook page", () => {
     for (const file of ["island.jpg", "terrains.jpg", "units.jpg", "settlements.jpg"]) {
       expect(page).toContain(`<img src="design/${file}"`);
     }
+  });
+
+  it("shows a picture of its own for every tech", () => {
+    const pictures = [...page.matchAll(/"p":"([a-z-]+)"/gu)].map(([, picture]) => picture ?? "");
+    expect(new Set(pictures).size).toBe(456);
+    const missing = pictures.filter(
+      (picture) => !existsSync(`${RULEBOOK_PATHS.techPictureFolder}/${picture}.webp`),
+    );
+    expect(missing).toEqual([]);
   });
 
   it("draws the icons and text with the game's own icons and font, loading nothing from elsewhere", () => {
