@@ -20,26 +20,16 @@ import { limb, limbs, placed } from "../shapes.mjs";
 const sweetsOnBoard = () => {
   const plait = Array.from({ length: 10 }, (unused, k) => {
     const [x, y, slope] = [76 + k * 25, k % 2 === 0 ? 84 : 118, k % 2 === 0 ? 1 : -1];
-    return (
-      limb(
+    return bulk(
+      [
         [
-          [x - 26, y - slope * 18, 20],
-          [x, y, 46],
-          [x + 26, y + slope * 18, 20],
+          [x - 25, y - slope * 17, 12],
+          [x, y, 36],
+          [x + 25, y + slope * 17, 12],
         ],
-        EARTH,
-      ) +
-      bulk(
-        [
-          [
-            [x - 25, y - slope * 17, 12],
-            [x, y, 36],
-            [x + 25, y + slope * 17, 12],
-          ],
-        ],
-        k % 2 === 0 ? OCHRE : BRIGHT,
-        { light: STRAW, shade: HIDE },
-      )
+      ],
+      k % 2 === 0 ? OCHRE : CLAY,
+      { light: k % 2 === 0 ? CHALK : OCHRE, shade: HIDE },
     );
   }).join("");
   const swirl = Array.from({ length: 40 }, (unused, k) => [
