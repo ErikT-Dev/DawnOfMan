@@ -28,7 +28,7 @@ The note is the brief for every item: read its point in full. The working exampl
 `design/sketches/tmp-map-styles/` (moved there from the main folder; gitignored). To see them, run
 `npx vite --config design/sketches/tmp-map-styles/vite.config.mjs` in the main folder and open
 `http://127.0.0.1:5199/design/sketches/tmp-map-styles/` (also `panels/`, `home/`, `scouting/`,
-`techs/`; `home/` shows its lists only with `npm run dev` running). Copy their look and rebuild it
+`techs/`; `home/` shows its lists only with `npm run dev` running; item 18 deleted the folder at the end). Copy their look and rebuild it
 by the project's rules; none of their code goes in as it is.
 
 **First step of the phase, before the branch does anything else:** the starter commits the owner's
@@ -479,6 +479,17 @@ Settled while building item 16 (Q172).
 - Q172.1: Prey Respect is painted on yellow sandstone, not on pale limestone as first planned, so that it cannot be mixed up with Grief. Option: keep
   limestone with another scene. Shows up on card 12.
 
+Settled while building item 18 (Q173).
+
+- Q173.1: the rules page shows the small tech pictures only, 200 pixels wide, each fetched when it comes into view. Option: the large ones too, 40 MB
+  more in the page. Shows up on the claude.ai page and on the site at `/rules/`.
+- Q173.2: the sentence above the cards says "with a picture for each tech" instead of "with the pictures printed on them". Option: the old sentence, no
+  longer true. Shows up on both rules pages.
+- Protected (WF-04), `tools/rulebook/` (`RULEBOOK_PATHS.ts`, `expectedRulebookFiles.ts`, `checkPublishedRulebook.ts`, `gameDataScript.ts`,
+  `renderGameDataSections.ts`, `writeRulesPageToSite.ts`, the new `withSiteTechPictures.ts`, `page/cards.js`, `page/style.css` and 3 tests): the page and
+  its check use `public/tech-pictures/small/` instead of `docs/rulebook/art/`, and a new test wants a picture for each of the 456 techs. Option: none.
+  Shows up on both rules pages.
+
 ## Waiting for the owner
 
 - [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -510,7 +521,7 @@ Settled while building item 16 (Q172).
 Written by the starter (2026-12-26).
 
 **The rulebook page may be published again during this phase** (the owner, 2026-12-26) with the new rules, icons and tech pictures; no file
-is off limits any more. The page is made of the spec files named in `RULEBOOK_SECTIONS.ts`, `harness/spec/data/`, `docs/rulebook/art/`,
+is off limits any more. The page is made of the spec files named in `RULEBOOK_SECTIONS.ts`, `harness/spec/data/`, `public/tech-pictures/small/`,
 `docs/design/map/`, `tools/rulebook/page/`, the 15 drawings `human`, `warrior`, `leader` and the 12 of `RESOURCE_NAMES.ts` in
 `src/client/icons/`, and the tokens `--colour-resource-*`, `--font-heading` and `--font-body` in `designTokens.css`. An item that changes one of them
 publishes the page itself, or `npm run harness:check` fails: `npm run rulebook`; compare the live page's version and hashes (`list_files`)
@@ -534,7 +545,7 @@ come when what they need is there; then 15, 16, 17.1 to 17.12, 18. The owner wan
 - **`PROTOCOL_VERSION`** goes to 15 once, with the first item that changes a message: 3.1 in this order (AR-10, Q152.1). Later items
   leave it. **`SAVE_SCHEMA_VERSION`** goes to 9 in 1.2.
 - The scenarios of this phase are run and reported in the ordinary check but do not fail it; read the harness report for yours.
-- The example pages are in `design/sketches/tmp-map-styles/` ("Builds" says how to open them). Copy the look, not the code.
+- The example pages were in `design/sketches/tmp-map-styles/`, deleted by item 18 ("Builds" says how to open them). Copy the look, not the code.
 - `tools/harness/`, `tools/simulator/` and `harness/required.yaml` are protected (WF-04): one line each under For the owner's approval.
 - At or near the size limit (TS-12): `SiteStore.ts`, `LiveMatch.ts`, `RoomRowFollower.ts`, `Room.ts`, `handleActionMessage.ts`. Put new work
   beside them.
@@ -907,8 +918,14 @@ After the game changes (point 18). None of them needs 1 or 2.
       the new pictures: a busy browser tab took about one of the 4 cores, and the check passed once the browser was closed. Item 18 and the finisher: close the browser before a timed check.
     - Two knots or spots beside each other on a round shape look like angry eyes (`Infection Remedy`), a sun with a face like a smiley (`Religious Leader`). `person` in light skin is lost on
       warm sandstone: draw it with `rimmedLimbs` (`War Capture`).
-- [ ] **18 The end of the placeholders** [after] (small). Publishes the page. `RULEBOOK_PATHS.ts`, `expectedRulebookFiles.ts` (reads `.jpg` only) and
+- [x] **18 The end of the placeholders** [after] (small). Publishes the page. `RULEBOOK_PATHS.ts`, `expectedRulebookFiles.ts` (reads `.jpg` only) and
   `writeRulesPageToSite.ts` read `docs/rulebook/art/`; `tools/rulebook/` is protected.
+  - Done (2026-12-27): `docs/rulebook/art/`, `cardPictureUrl.ts`, `paintedTechs.json` and the example pages are gone; `techPictures.test.ts` wants both sizes
+    of every tech and nothing else. The page on claude.ai is version 1798385257-9342, with 456 small pictures (4 MB in all) and no old one; its live hashes
+    are in `published.json`. `/rules/` on the site uses the pictures the game already serves, so nothing is deployed twice.
+  - `npm run check`: 4.41 minutes. The browser tests of the large picture, the click targets and `/rules/` passed at the 3 sizes.
+  - For later items: a version on claude.ai holds at most 512 files and one call changes at most 256, removals included; the page has 461 now, so
+    changing all pictures at once takes several calls, and the page itself goes in the last one. The game's browser test is `e2e/techPictures.spec.ts`.
 
 ### Finish
 

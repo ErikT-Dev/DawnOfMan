@@ -6350,3 +6350,15 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   1. **The rock of Prey Respect.** The list had it on pale limestone, as Grief, and both have a kneeling figure beside a lying body. It is on yellow
      sandstone now; the 3 techs of card 12 still have 3 kinds of rock. Option: keep limestone with another scene. Easy to undo.
 - **Where:** `art/tech-pictures/scenes.txt`, `art/tech-pictures/cards/12.mjs`.
+
+## Q173. Settled while the placeholders were removed (phase 16, item 18)
+
+- **From:** the builder of item 18 (2026-12-27).
+- **Questions and solutions:**
+  1. **The size on the rules page.** The page shows a picture 96 pixels wide, so the small ones (200 pixels, 4 MB for all 456) are enough. Each is fetched
+     when it comes into view. The large ones would add 40 MB, and with them the page would pass the 512 files claude.ai allows. Easy to undo.
+  2. **The sentence above the cards** said the pictures are "printed on them", which was true of the old ones. It says "with a picture for each tech"
+     now. Easy to undo.
+  3. **The site's own rules page** takes the pictures from `/tech-pictures/`, where the game has them, instead of a second copy. Easy to undo.
+- **Where:** `tools/rulebook/`, `docs/rulebook/published.json`, `src/client/CardPicture.tsx`, `src/client/techPictureUrl.ts`,
+  `tools/tech-pictures/techPictures.test.ts`, `e2e/CARD_IN_ROW.ts`.
