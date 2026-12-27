@@ -5,6 +5,7 @@ import { hasVerticalScrolling } from "./hasVerticalScrolling";
 import { joinRoom } from "./joinRoom";
 import { playerOn } from "./playerOn";
 import { restartRoomOf } from "./restartRoomOf";
+import { ROOM_CONNECTION } from "./ROOM_CONNECTION";
 import { secondWindow } from "./secondWindow";
 import { test } from "./test";
 
@@ -71,4 +72,16 @@ test("the owner changes the size, the start is asked, and who declines is told w
   await expect(page.getByText("Waiting for 1 more player.")).toBeVisible();
   await page.getByRole("button", { name: "Leave room" }).click();
   await expect(page.getByRole("heading", { name: "Lobby" })).toBeVisible();
+});
+
+test("a waiting player is told on a panel of its own that the connection was lost", async ({
+  page,
+}, testInfo) => {
+  await createRoom(playerOn(page, "Ann"));
+  await page.routeWebSocket(ROOM_CONNECTION, (socket) => {
+    void socket.close();
+  });
+  await page.reload();
+  await expect(page.getByRole("status")).toHaveText("The connection was lost. Reconnecting.");
+  await checkAccountScreen(page, testInfo, "waiting-room-reconnecting");
 });

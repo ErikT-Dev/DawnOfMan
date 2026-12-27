@@ -110,7 +110,7 @@
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: var(--space-medium) 20px;
+  padding: var(--space-medium) var(--space-large);
   font-size: var(--font-size-lead);
 }
 
