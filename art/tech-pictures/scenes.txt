@@ -282,9 +282,9 @@ card | tech | rock | layout | main shape | around it
 94 | Pastoralism | warm sandstone | wide | a flock streaming between hills behind one herder | tents, a flute
 94 | Animal Husbandry | dark rock | ring | a round pen full of beasts with a gatekeeper | hay, water trough
 95 | Animal Milk | yellow sandstone | low | hands milking an udder into a bowl | squirting lines, a licking kid
-95 | Cattle | red clay | left | a long-horned cow seen from the front | egrets, a neck bell
+95 | Cattle | red clay | left | a long-horned cow seen from the front | egrets, a red collar
 95 | Goat | pale limestone | tall | a goat standing on its hind legs to browse a bush | twisted horns, a kid
-96 | Beer | red clay | ring | friends sipping through long straws from one big jar | foam, a tipsy dancer
+96 | Beer | red clay | ring | friends sipping through long straws from one big jar | foam, a zigzag band
 96 | Malting Grain | dark rock | low | a man raking sprouting grain across a floor | steam, sacks
 96 | Domestic Barley | yellow sandstone | scatter | barley ears with fan-like beards crossed in a bunch | a full measure, a partridge
 97 | Animal Skins | dark rock | high | pelts of lynx, bear and fox hung in a line | tails, pegs, a trader
@@ -307,7 +307,7 @@ card | tech | rock | layout | main shape | around it
 102 | Carving Tool | dark rock | diagonal | a chisel cutting a spiral into a slab | mallet, chips
 103 | Cart | yellow sandstone | right | a two-wheeled cart piled with sacks | a donkey, ruts
 103 | Sled | dark rock | low | a sled with curved runners drawn over snow | a strapped load, pulling dogs
-103 | Roller Logs | red clay | wide | a giant block moving on rolling logs | hauling ropes, a man wetting the way
+103 | Roller Logs | red clay | wide | a giant block moving on rolling logs | hauling ropes, a guide on top
 104 | Band | warm sandstone | row | a small family in single file with linked shadows | a baby on a back, one pack
 104 | Language | dark rock | pair | two faces in profile with signs passing between them | a bird, a fish, a hand
 104 | Words | yellow sandstone | left | a teacher pointing at the sun while a child's mouth is round | floating shapes
