@@ -887,6 +887,7 @@ Weekly usage at the start: 24 %.
 | Builder 15 | 23 | 231,530 | 40 | done |
 | Builder 16 | 20 | 245,300 | 43 | done; the owner approved the pictures |
 | Builder 17.1 | 18 | 218,320 | 32 | done |
+| Builder 17.2 | 17 | 206,177 | 29 | done |
 
 ## Report
 
