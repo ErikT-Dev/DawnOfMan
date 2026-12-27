@@ -1,5 +1,5 @@
-import { CREAM, fill, strokes } from "./paint.mjs";
-import { limb, limbs, line, placed } from "./shapes.mjs";
+import { CREAM, fill, stroke, strokes } from "./paint.mjs";
+import { limb, limbs, line, placed, within } from "./shapes.mjs";
 
 export const pointsAlong = (points) =>
   line(points)
@@ -64,3 +64,16 @@ export const scallop = (x, y, size, turn, colour = CREAM, dark = "#a8784a") => {
     ),
   };
 };
+
+export const mesh = (area, step, width, colour, bow = 0) =>
+  within(
+    area,
+    stroke(
+      Array.from({ length: Math.ceil(1100 / step) }, (unused, k) => {
+        const x = k * step - 450;
+        return `M${x} -10Q${x + 210 + bow} 200 ${x + 420} 420M${x + 420} -10Q${x + 210 - bow} 200 ${x} 420`;
+      }).join(""),
+      width,
+      colour,
+    ),
+  );
