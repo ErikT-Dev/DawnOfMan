@@ -242,11 +242,11 @@ card | tech | rock | layout | main shape | around it
 81 | Domestic Grain | warm sandstone | tall | one tall ear of grain with long bristles | a field in rows, sparrows
 81 | Planting | pale limestone | low | a hand dropping seeds into a furrow | sprouts, a bird scarer
 81 | Forest Gardening | red clay | scatter | fruit trees with roots and vines layered beneath | a pruning woman, bees
-82 | Mobile Home | dark rock | diagonal | a hut carried along on the shoulders of its family | a dragged pole, dust
+82 | Mobile Home | dark rock | diagonal | a hut carried along on the shoulders of its family | dust, a slope
 82 | Hide Tent | yellow sandstone | centre | a pointed tent with crossing poles and an open flap | painted animals on the skins
 82 | Hide Boat | pale limestone | wide | a round skin boat with ribs showing | one paddler, seals, a lashed frame
 83 | Home Decoration | warm sandstone | high | garlands, horns and painted discs along a doorway | a woman on a stool
-83 | Hearth | red clay | centre | a square clay hearth glowing inside a room | a cat, a cooking pot, a sleeping child
+83 | Hearth | red clay | centre | a square clay hearth glowing inside a room | a cat, a cooking pot
 83 | Water Carrying | dark rock | left | a woman with a jar on her head and one at the hip | a path from the river
 84 | Home Culture | pale limestone | wide | a cut-open house with people cooking, weaving and sleeping | shelves, shrine
 84 | Straw Material | yellow sandstone | centre | a tied sheaf of straw standing like a skirt | a mat, a straw hat
@@ -260,15 +260,15 @@ card | tech | rock | layout | main shape | around it
 87 | Masonry | yellow sandstone | diagonal | a mason fitting an odd block into a stone wall | plumb line, chisels
 87 | Mortar | dark rock | low | a trowel spreading paste over a course | a mixing trough, lime dust
 87 | Bricks | red clay | close | rows of drying bricks running to the horizon | a mould, straw, a cat's paw print
-88 | Collective Raising | warm sandstone | ring | several women sitting with toddlers passing between them | a cradle, beads
+88 | Collective Raising | warm sandstone | ring | several women sitting with toddlers passing between them | arrows from one to the next
 88 | Different Skills | pale limestone | scatter | four people each at a craft, back to back | pot, bow, loom, herbs
-88 | Gender Division | dark rock | pair | a woman and a man joined at the shoulder with different loads | half dark, half light
+88 | Gender Division | dark rock | pair | a woman and a man hand in hand with different loads | half dark, half light
 89 | Sulfur Pesticide | yellow sandstone | left | a masked man blowing powder over vines | dying beetles, a smoking pan
 89 | Cat | dark rock | right | a cat arching its back on a grain jar | a mouse tail, glowing eyes
 89 | Pest Control | pale limestone | diagonal | locusts swept away by a big broom of twigs | a beaten drum, stripped stalks
 90 | Farming | red clay | wide | a patchwork of fields with workers bending in line | ditches, a rising sun
 90 | Domestic Wheat | dark rock | close | a sea of full wheat ears bowing one way | a hidden quail, a sickle moon
-90 | Plant Breeding | warm sandstone | row | three ears growing from thin to fat | choosing fingers, seed pouches
+90 | Plant Breeding | warm sandstone | row | three ears growing from thin to fat | arrows, seed pouches
 91 | Linen Cloth | dark rock | diagonal | a long pale cloth billowing on a line | pegs, folded stacks
 91 | Linen Making | yellow sandstone | right | a woman beating flax bundles over a block | soaking stems, combed fibres
 91 | Domestic Flax | warm sandstone | tall | slender flax stems with small five-petal flowers | a seed pod, a bee
