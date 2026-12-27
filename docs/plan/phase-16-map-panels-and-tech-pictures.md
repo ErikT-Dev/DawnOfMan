@@ -848,7 +848,12 @@ After the game changes (point 18). None of them needs 1 or 2.
     - A hand or tool in front of something: paint each limb first about 7 wider in near-black, then in its colour (`Weaving`, `Bone Clay Cast`).
     - Embers need more dark coal than glow, or they look like a dish of food (`Fire Hardening`). An open mouth in profile is a dark wedge past the lips, with the heads apart (`Singing`).
     - `GameScreenCards.test.tsx` showed the placeholders of card 42; it now checks the three paintings. No test covers a placeholder in the game any more; item 18 deletes them.
-  - [ ] 17.4: 45 to 56
+  - [x] 17.4: 45 to 56
+    - Done (2026-12-27): 36 new pictures, each looked at large and all 168 side by side; the most alike new pair (Migration and Volcanic Rock, 0.77) is told apart by eye. `npm run check`: 4.26 minutes.
+    - `art/tech-pictures/small_parts.mjs` is new: `posed({ at, size, turn, look, skin, pelt, arms, legs, ... })` a small person about 100 high from its joints, with `RUNNING` and `STANDING` to spread into it;
+      `rimmed(points, colour, rim, extra)` a limb with a dark edge (hands, tools, tusks); `fish(x, y, size, turn, colour, marks, flip)`.
+    - Two curved lines or arrows facing each other read as an eye or lips at 60 pixels (`Tactics`), a dark ball with one spike as a bird's head (`Warclub`), streams of lava from one point as a person (`Volcanic Rock`).
+    - Toes and other small round parts go in `fineLines`, or `pigment` melts them together (`Rhythm`). Falling animals must not touch one another (`Over Cliff Run`).
   - [ ] 17.5: 57 to 68
   - [ ] 17.6: 69 to 80
   - [ ] 17.7: 81 to 92
