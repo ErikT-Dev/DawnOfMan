@@ -1,6 +1,6 @@
 # Phase 16: Map, panels and tech pictures
 
-Status: waiting for the owner (a look at the first batch of tech pictures)
+Status: in progress
 
 ## Goal
 
@@ -501,7 +501,7 @@ Settled while building item 16 (Q172).
   - U6.4, in place of the old text: "Each "Scouting +1 hex" tech turns up 1 more face-down hex next to the unit, chosen after the second."
   - U6.5, at the end: "The craft, and what techs give for scouting, come with the first hex."
   - V2.1, at the end: "A face-down hex with no face-up neighbour is hidden altogether (M3.3)."
-- [ ] **A look at the first batch of tech pictures** (item 16), before the other 432 are drawn. Not needed until item 16 is done; Claude sends a
+- [x] **A look at the first batch of tech pictures** (done by the owner 2026-12-27, "yes good as is, do the rest") (item 16), before the other 432 are drawn. Not needed until item 16 is done; Claude sends a
   notification with the pictures, large and at card size. Step for the owner: say "the pictures are good", or what to change. Check: the
   owner says so.
 
@@ -872,7 +872,7 @@ Weekly usage at the start: 24 %.
 | Builder 14 | 15 | 238,194 | 41 | stopped by the owner; checks left |
 | Builder 14, rest | 51 | 185,810 | 61 | done |
 | Builder 15 | 23 | 231,530 | 40 | done |
-| Builder 16 | 20 | 245,300 | 43 | done; waiting for the owner to look at the pictures |
+| Builder 16 | 20 | 245,300 | 43 | done; the owner approved the pictures |
 
 ## Report
 
