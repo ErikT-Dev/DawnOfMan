@@ -1,200 +1,436 @@
-import { painted, lined } from "../figures.mjs";
-import { stroke, fill, spray, oval, dots, pigment, COAL, fineLines } from "../paint.mjs";
-import { limb, within, placed } from "../shapes.mjs";
-import { rimmedLimbs, inked } from "../small_parts.mjs";
-import { steed } from "../beasts.mjs";
-import { bar, box, puffs, sparks } from "../workshop_parts.mjs";
+import { dots, fineLines, hand, oval, pigment, shaded, spray, stroke, strokes } from "../paint.mjs";
+import {
+  BLOOD,
+  BONE,
+  BRIGHT,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bulk, farHerd, patch } from "../patches.mjs";
+import { inPose } from "../poses.mjs";
+import { around, limb, limbs, placed, shape } from "../shapes.mjs";
 
-const WOOD = "#c88a48";
-const hammer = (x, y, size, turn, metal, long = 200) =>
-  placed(
-    x,
-    y,
-    size,
-    turn,
-    bar(20, 0, long, 0, 20, WOOD) +
-      box(-32, -58, 60, 116, metal, spray(-14, -26, 20, 40, "#f0f8ff", 0.8), 9),
-  );
-
-const toolsOverShare = () =>
-  spray(300, 215, 300, 220, "#3a1c0c", 0.95) +
-  pigment(
-    inked(
-      "M178 126C240 104 360 104 422 126L394 270 300 398 206 270Z",
-      "#66717e",
-      spray(250, 200, 70, 90, "#eef6ff", 0.85) + spray(360, 300, 60, 70, "#1c2028", 0.8),
-      12,
-    ) +
-      rimmedLimbs(
+const ironOverTheShare = () => {
+  const iron = "#a89c8c";
+  const jaw = (look) =>
+    placed(
+      0,
+      0,
+      1,
+      0,
+      bulk(
         [
           [
-            [96, 292, 16],
-            [250, 214, 17],
-            [330, 152, 22],
-            [396, 74, 17],
-            [452, 56, 13],
-          ],
-          [
-            [152, 356, 16],
-            [262, 236, 17],
-            [330, 152, 22],
-            [436, 126, 17],
-            [470, 80, 13],
+            [-22, 196, 14],
+            [-16, 60, 16],
+            [6, -20, 22],
+            [44, -84, 22],
+            [14, -170, 13],
           ],
         ],
-        "#98a4b0",
-        COAL,
-        10,
-      ) +
-      oval(330, 152, 9, 9, COAL) +
-      hammer(158, 78, 1.12, 40, "#8a96a4", 340),
-  ) +
-  fineLines(
-    stroke("M300 250V360M240 262 282 330M360 262 318 330", 5, "#d8e4f0") +
-      stroke(
-        "M60 200 84 218M40 236 66 246M530 236 556 226M520 280 548 292M536 332 566 330",
-        8,
-        "#2a1a14",
-      ) +
-      dots(
-        [
-          [470, 380],
-          [500, 366],
-          [520, 388],
-          [110, 388],
-          [80, 374],
-          [140, 378],
-          [450, 356],
-        ],
-        5,
-        "#5a6470",
+        iron,
+        { light: CHALK, shade: "#5d5248" },
       ),
-  );
-
-const bloom = () => {
-  const lump = [
-    [300, 220, 96],
-    [220, 200, 52],
-    [240, 270, 56],
-    [330, 290, 54],
-    [384, 240, 54],
-    [372, 172, 50],
-    [290, 140, 52],
-    [196, 246, 36],
-    [404, 292, 30],
-  ];
-  const pits = [
-    [210, 190, 17, 12],
-    [246, 140, 13, 10],
-    [330, 128, 15, 10],
-    [398, 180, 15, 13],
-    [404, 246, 17, 12],
-    [350, 314, 18, 11],
-    [268, 312, 18, 12],
-    [212, 266, 15, 13],
-    [330, 180, 10, 8],
-    [256, 190, 11, 9],
-  ];
+      look,
+    );
+  const farmer = inPose("standing", {
+    at: [548, 304],
+    size: 0.56,
+    look: -1,
+    skin: COAL,
+    light: HIDE,
+    pelt: BLOOD,
+    hair: "short",
+    arms: [
+      [
+        [10, -40],
+        [30, -8],
+      ],
+      [
+        [34, -60],
+        [66, -78],
+      ],
+    ],
+  });
   return (
-    spray(300, 220, 270, 200, "#ff8a28", 0.75) +
+    spray(300, 200, 320, 190, "#f0dcae", 0.45) +
+    hand(46, 48, 0.52, -10, BLOOD) +
+    farHerd([
+      ["stag", 548, 72, 0.26, -1],
+      ["bison", 60, 330, 0.55],
+    ]) +
     pigment(
-      hammer(112, 92, 0.95, 212, "#8a96a4", 200) +
-        hammer(490, 92, 0.95, -32, "#8a96a4", 200) +
-        hammer(512, 318, 0.95, 24, "#8a96a4", 200) +
-        puffs(lump, "#4c4a54", COAL, 10) +
-        within(
-          puffs(lump, COAL, COAL, 0),
-          spray(300, 226, 130, 100, "#ff5a14", 1) +
-            spray(300, 226, 90, 66, "#ffe070", 1) +
-            spray(230, 150, 70, 40, "#b8c0cc", 0.7),
+      patch(
+        "M176 104C250 82 350 82 424 104 428 220 384 326 300 412 216 326 172 220 176 104Z",
+        "#4a3f38",
+        spray(230, 150, 80, 90, "#8d8073", 1) + spray(360, 300, 80, 100, COAL, 0.7),
+      ) +
+        placed(300, 214, 1, 48, jaw(1) + jaw(-1)) +
+        placed(
+          300,
+          214,
+          1,
+          -46,
+          limb(
+            [
+              [0, 188, 24],
+              [0, -150, 22],
+            ],
+            RED_OCHRE,
+          ) +
+            limb(
+              [
+                [-6, 180, 7],
+                [-6, -120, 7],
+              ],
+              RUST,
+            ) +
+            patch(
+              "M-68-212C-20-204 20-204 68-212L64-122C20-130-20-130-64-122Z",
+              iron,
+              spray(-30, -196, 50, 34, CHALK, 1) + spray(30, -124, 60, 26, "#5d5248", 1),
+            ),
         ) +
-        pits.map(([x, y, rx, ry]) => oval(x, y, rx, ry, "#17100c")).join("") +
-        pits.map(([x, y, rx, ry]) => oval(x + 2, y + 2, rx * 0.5, ry * 0.5, "#ff6a1c")).join(""),
+        farmer.paint,
     ) +
     fineLines(
-      stroke("M262 214 290 226 276 250M312 200 330 222 352 214M300 262 322 252", 6, "#fff4c0") +
-        sparks(9, 34, 300, 220, 250, 190, "#ffd860"),
+      farmer.lines +
+        dots([[300, 214]], 8, OCHRE) +
+        stroke("M300 398 300 330M270 356 254 330M330 356 346 330", 5, BONE) +
+        strokes(
+          [
+            [60, 200, 34, 10],
+            [96, 236, 30, -14],
+            [70, 260, 36, 4],
+            [120, 282, 26, 18],
+          ],
+          7,
+          SOOT,
+        ) +
+        dots(
+          [
+            [140, 380],
+            [170, 390],
+            [200, 376],
+            [420, 384],
+            [450, 394],
+            [400, 366],
+            [482, 380],
+          ],
+          5,
+          SOOT,
+        ) +
+        dots(
+          Array.from({ length: 7 }, (unused, k) => [210 + k * 30, 28 + (k % 2) * 8]),
+          5,
+          BLOOD,
+        ),
     )
   );
 };
 
-const redWaterMine = () => {
-  const loaded = (x, y, size, coat) => {
-    const donkey = steed(x, y, size, -1, { coat, light: "#d8dce0", shade: "#3c3a40", long: 34 });
-    const load = placed(
+const glowingBloom = () => {
+  const lump = shape(
+    around(16, 292, 214, 1, 1).map(([x, y], k) => {
+      const r = [128, 134, 118, 136, 140, 116, 128, 138, 122, 112, 134, 142, 126, 134, 114, 130][k];
+      return [292 + (x - 292) * r * 1.12, 214 + (y - 214) * r];
+    }),
+  );
+  const hammer = (x, y, turn) =>
+    placed(
+      x,
+      y,
+      1,
+      turn,
+      limb(
+        [
+          [0, 0, 20],
+          [0, -230, 20],
+        ],
+        OCHRE,
+      ) +
+        patch(
+          "M-54-26H54L48 40H-48Z",
+          "#8d8073",
+          spray(-20, -20, 44, 24, CHALK, 1) + spray(10, 42, 50, 20, COAL, 0.8),
+        ),
+    );
+  return (
+    spray(292, 214, 320, 220, "#c2562f", 0.8) +
+    hand(44, 364, 0.5, -10, OCHRE) +
+    pigment(
+      patch(
+        lump,
+        SOOT,
+        spray(292, 214, 170, 150, RED_OCHRE, 1) +
+          spray(292, 214, 110, 96, BRIGHT, 1) +
+          spray(286, 208, 62, 54, CHALK, 1),
+      ) +
+        [
+          [196, 150, 15],
+          [388, 158, 17],
+          [184, 262, 17],
+          [400, 268, 14],
+          [262, 318, 15],
+          [338, 314, 18],
+          [292, 104, 15],
+        ]
+          .map(([x, y, r]) =>
+            shaded(oval(x, y, r, r * 0.8, COAL), spray(x + 3, y + 5, r, r * 0.6, RUST, 0.9)),
+          )
+          .join("") +
+        hammer(112, 88, -52) +
+        hammer(486, 82, 50) +
+        hammer(506, 316, 124),
+    ) +
+    fineLines(
+      strokes(
+        [
+          [150, 60, 14, -22],
+          [176, 54, 4, -26],
+          [430, 46, -8, -24],
+          [450, 366, 0, 26],
+          [420, 356, -14, 22],
+          [96, 200, -34, -4],
+          [92, 232, -34, 8],
+          [104, 264, -30, 18],
+          [228, 58, -4, -28],
+          [340, 60, 6, -28],
+          [470, 204, 32, -6],
+          [252, 372, -8, 24],
+          [320, 374, 6, 24],
+          [170, 348, -20, 20],
+        ],
+        7,
+        STRAW,
+      ) +
+        dots(
+          [
+            [60, 170],
+            [48, 270],
+            [120, 320],
+            [200, 30],
+            [290, 24],
+            [386, 26],
+            [530, 200],
+            [560, 180],
+            [220, 392],
+            [360, 388],
+            [60, 214],
+          ],
+          5,
+          CREAM,
+        ),
+    )
+  );
+};
+
+const redWaterHill = () => {
+  const donkey = (x, y, size, colour, light) =>
+    placed(
       x,
       y,
       size,
       0,
-      oval(8, -62, 62, 26, COAL) +
-        oval(8, -64, 54, 20, "#c8381c") +
-        inked("M-52-56H68L56 14H-40Z", "#e0b468", "", 9) +
-        stroke("M-46-32H62M-42-8H58", 6, "#7a4a1c"),
-    );
-    return { paint: donkey.paint + load, lines: donkey.lines };
-  };
-  const team = [loaded(236, 196, 0.62, "#8a8890"), loaded(120, 246, 0.86, "#77757e")];
-  return (
-    spray(140, 130, 240, 150, "#f8d8a0", 0.7) +
-    pigment(
-      inked(
-        "M210 420C240 300 300 250 330 170 370 70 450 20 620 10V420Z",
-        "#6a2a16",
-        spray(400, 130, 120, 100, "#d87038", 0.7),
-        10,
+      limbs(
+        [
+          [
+            [-46, 10, 26],
+            [-42, 92, 13],
+          ],
+          [
+            [34, 10, 26],
+            [36, 92, 13],
+          ],
+        ],
+        EARTH,
       ) +
-        fill("M-10 336C120 326 220 330 300 344V420H-10Z", "#4a2214") +
-        painted(team) +
         limb(
           [
-            [470, 280, 70],
-            [410, 326, 70],
-            [270, 372, 62],
-            [60, 392, 56],
+            [70, 0, 8],
+            [86, 50, 12],
+          ],
+          SOOT,
+        ) +
+        bulk(
+          [
+            [
+              [56, -8, 62],
+              [0, 0, 62],
+              [-50, -10, 60],
+            ],
+            [
+              [-54, -18, 48],
+              [-86, -64, 36],
+            ],
+            [
+              [-84, -70, 38],
+              [-112, -48, 25],
+              [-126, -36, 22],
+            ],
+            [
+              [-58, 10, 28],
+              [-58, 96, 13],
+            ],
+            [
+              [58, 8, 32],
+              [56, 96, 13],
+            ],
+          ],
+          colour,
+          { light, shade: COAL },
+        ) +
+        limbs(
+          [
+            [
+              [-78, -86, 13],
+              [-72, -128, 7],
+            ],
+            [
+              [-92, -86, 13],
+              [-98, -126, 7],
+            ],
+          ],
+          colour,
+        ) +
+        limb(
+          [
+            [-66, -88, 14],
+            [-38, -40, 14],
           ],
           COAL,
         ) +
-        limb(
-          [
-            [470, 280, 56],
-            [410, 326, 56],
-            [270, 372, 48],
-            [40, 392, 42],
-          ],
-          "#e0301a",
+        patch("M-36-46H46L38 22H-26Z", OCHRE, spray(0, -40, 50, 30, STRAW, 1)) +
+        shaded(oval(5, -50, 38, 17, RED_OCHRE), spray(-4, -58, 26, 10, RUST, 1)) +
+        stroke("M-32-24H42M-29-2H40", 5, HIDE) +
+        oval(-98, -70, 5, 4, CREAM),
+    );
+  const miner = inPose("standing", {
+    at: [386, 296],
+    size: 0.54,
+    look: -1,
+    skin: OCHRE,
+    light: CHALK,
+    pelt: CREAM,
+    hair: "short",
+    arms: [
+      [
+        [24, -40],
+        [60, -40],
+      ],
+      [
+        [20, -30],
+        [54, -28],
+      ],
+    ],
+  });
+  return (
+    spray(130, 100, 240, 150, "#f0c080", 0.7) +
+    hand(46, 48, 0.52, -10, BLOOD) +
+    farHerd([
+      ["stag", 150, 62, 0.26],
+      ["stag", 208, 74, 0.2],
+    ]) +
+    pigment(
+      patch(
+        "M250 420C280 280 330 120 420 60 490 14 560 6 610 4V420Z",
+        BLOOD,
+        spray(440, 80, 140, 80, RUST, 0.9) + spray(520, 400, 200, 110, SOOT, 0.9),
+      ) +
+        patch("M-10 344C120 336 300 340 610 350V420H-10Z", SOOT) +
+        patch("M404 344C402 250 408 150 416 130H554C562 160 566 250 566 344Z", COAL) +
+        patch(
+          "M404 420C380 384 440 350 456 310 476 284 508 284 520 310 540 350 560 380 548 420Z",
+          RED_OCHRE,
+          spray(488, 330, 50, 60, RUST, 1),
         ) +
-        fill("M384 306V150L416 118H530L562 150V306Z", "#120a08") +
-        bar(392, 306, 404, 134, 24, "#d8a058") +
-        bar(554, 306, 542, 134, 24, "#d8a058") +
-        bar(376, 128, 570, 128, 28, "#d8a058") +
-        fill("M428 306H524C510 270 440 270 428 306Z", "#e0301a"),
+        patch(
+          "M-10 408C120 378 300 396 420 366L560 420H-10Z",
+          RED_OCHRE,
+          spray(240, 392, 220, 20, RUST, 1),
+        ) +
+        limbs(
+          [
+            [
+              [404, 346, 26],
+              [412, 130, 26],
+            ],
+            [
+              [566, 346, 26],
+              [558, 130, 26],
+            ],
+            [
+              [384, 118, 28],
+              [586, 114, 28],
+            ],
+          ],
+          CREAM,
+        ) +
+        limbs(
+          [
+            [
+              [410, 340, 8],
+              [418, 140, 8],
+            ],
+            [
+              [572, 340, 8],
+              [564, 140, 8],
+            ],
+            [
+              [390, 126, 8],
+              [582, 122, 8],
+            ],
+          ],
+          CLAY,
+        ) +
+        donkey(286, 262, 0.8, HIDE, CLAY) +
+        donkey(132, 256, 0.98, COAL, HIDE) +
+        miner.paint,
     ) +
     fineLines(
-      lined(team) +
+      miner.lines +
         stroke(
-          "M440 312Q400 340 350 350M300 362Q240 380 170 384M120 390H60M470 296 484 276",
+          "M60 396q20-8 40 0t40-2M250 396q20-8 40-2M440 396q16-10 32 0t32 0M470 340q14-8 28 0",
           5,
-          "#ffb890",
+          CREAM,
         ) +
-        stroke("M400 160 396 200M548 160 552 210M420 128H480", 4, "#7a4a1c") +
         dots(
           [
-            [340, 230],
-            [320, 270],
-            [580, 220],
-            [590, 270],
-            [440, 70],
-            [510, 60],
+            [360, 180],
+            [380, 120],
+            [440, 78],
+            [500, 52],
+            [560, 66],
+            [350, 240],
+            [590, 200],
           ],
-          7,
-          "#e8683c",
+          6,
+          OCHRE,
+        ) +
+        strokes(
+          [
+            [430, 90, 14, -14],
+            [520, 84, 16, -10],
+            [360, 210, 8, -20],
+          ],
+          5,
+          SOOT,
         ),
     )
   );
 };
 
 export const TECHS = {
-  "Iron Tools": { seed: 350, draw: toolsOverShare },
-  Iron: { seed: 351, draw: bloom },
-  "Iron Ore Mine": { seed: 352, draw: redWaterMine },
+  "Iron Tools": { seed: 350, draw: ironOverTheShare },
+  Iron: { seed: 351, draw: glowingBloom },
+  "Iron Ore Mine": { seed: 352, draw: redWaterHill },
 };

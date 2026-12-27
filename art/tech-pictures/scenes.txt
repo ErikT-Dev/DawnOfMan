@@ -341,42 +341,42 @@ card | tech | rock | layout | main shape | around it
 114 | Meteoric Iron | dark rock | diagonal | a burning stone falling from the sky with a long tail | a glowing crater, fleeing people
 114 | Smithy | red clay | wide | a workshop front with tools hung in rows | a waiting horse, a glowing doorway
 114 | Forge | pale limestone | centre | a bed of coals fanned by two bellows with a blade heating in it | sparks
-115 | Bronze Armor | yellow sandstone | centre | a shaped breastplate under a crested helmet with leg guards beneath | rivets
-115 | Bronze Weapons | red clay | diagonal | a socketed axe crossed over a rippled rapier | a scabbard, casting seams
-115 | Bronze Jewelry | dark rock | scatter | a spiral brooch and a crescent neck plate | hair pins, a mirror
-116 | Bronze Tools | warm sandstone | low | a sickle blade, a razor and tweezers laid on cloth | a polishing hand
-116 | Bronze | pale limestone | right | a stream of bright metal poured into a mould | a hooded caster, cooling ingots
-116 | Tin | dark rock | centre | a pale star-shaped ingot on dark gravel | a trader's scale, stream pebbles
-117 | Iron Tools | yellow sandstone | pair | a hammer and tongs crossed over a ploughshare | nails, filings
-117 | Iron | red clay | centre | a rough spongy lump of iron glowing at its heart | flying slag, three hammers
-117 | Iron Ore Mine | warm sandstone | right | a hillside gash with red water and loaded donkeys | timber frames, pits
-118 | Sailboat | dark rock | left | a ship with a square sail and a high curved bow | steering oar, dolphins
-118 | Shipyard | pale limestone | wide | the bare ribs of a hull on wooden stocks | planks, pitch pots, carpenters
+115 | Bronze Armor | yellow sandstone | centre | a bronze breastplate, a crested helmet and leg guards on a dark hanging | two warriors, rivets
+115 | Bronze Weapons | red clay | high | an axe, a sword and a spear standing in a leather bucket | two warriors looking up
+115 | Bronze Jewelry | dark rock | scatter | two joined wire spirals and a crescent neck plate | a mirror, a hair pin
+116 | Bronze Tools | warm sandstone | low | a sickle blade, a razor and tweezers laid on dark cloth | a polishing hand
+116 | Bronze | pale limestone | right | a stream of bright metal poured into an axe mould | a hooded caster, cooling ingots
+116 | Tin | dark rock | centre | a pale star-shaped ingot on dark gravel | a trader with scales, pebbles
+117 | Iron Tools | yellow sandstone | pair | a hammer and tongs crossed over a ploughshare | a farmer, filings
+117 | Iron | red clay | centre | a rough spongy lump of iron glowing at its heart | flying sparks, three hammers
+117 | Iron Ore Mine | warm sandstone | right | a hillside gash with red water and loaded donkeys | timber frames, a miner
+118 | Sailboat | dark rock | left | a ship with a square sun sail and a high curved bow | a steersman, dolphins
+118 | Shipyard | pale limestone | wide | the bare ribs of a hull on wooden stocks | a pitch pot, three builders
 118 | Sail | yellow sandstone | high | a huge striped sail swollen with wind | ropes, a climbing sailor, gulls
 119 | Local Pastures | yellow sandstone | wide | a big spotted cow grazing on a fenced hill | a second cow, flowers
-119 | Dog Herding | red clay | diagonal | a low running dog turning a bunch of sheep | a whistle, a gate
-119 | Herding | dark rock | tall | a herder leaning on a long staff on one leg | zebu horns, a gourd
+119 | Dog Herding | red clay | diagonal | a low running dog turning a bunch of sheep | a whistling herder
+119 | Herding | dark rock | tall | a herder leaning on a long staff on one leg between two humped cattle | a gourd
 120 | Irrigation | pale limestone | close | branching ditches spreading like a tree over fields | a sluice, two diggers, a heron
-120 | Watering | warm sandstone | diagonal | a man tipping two buckets from a shoulder yoke | wet seedlings, footprints
-120 | Water Well | dark rock | centre | a deep round well with a rope and a bucket | faces looking down, a glint
-121 | Writing | yellow sandstone | right | a scribe's hand pressing a reed into a tablet | rows of wedge marks, a lamp
-121 | Symbol System | dark rock | ring | a disc filled with a spiral of small picture signs | fish, bird, house, man
-121 | Administration | pale limestone | high | an official at a table with a queue of bearers | seals, stacked jars, a guard
-122 | Market | warm sandstone | wide | stalls with awnings and a jostling crowd | baskets, a monkey, scales
-122 | Grain Receipt | red clay | left | a clay ball with tokens beside a heap of grain | a seal, a handover
-122 | Granary | yellow sandstone | tall | a round granary on stone feet with a ladder | a climbing man, a foiled rat
-123 | Metal Money | dark rock | row | flat metal bars shaped like small hides | a scale pan, tied bundles
-123 | Obsidian Money | pale limestone | scatter | black shining obsidian blades laid out for payment | a counting hand
+120 | Watering | warm sandstone | wide | a man tipping two buckets from a shoulder yoke | seedlings
+120 | Water Well | dark rock | centre | a stone well under a roof with a bucket on a roller | a woman at the crank, a child
+121 | Writing | yellow sandstone | right | a hand pressing a reed into a slab of wet clay | a ring of dents, a holding hand
+121 | Symbol System | dark rock | ring | five pebbles painted with a sun, a fish, a snail, a bird and a stag round a handprint | a ring of dots
+121 | Administration | pale limestone | high | an official at a table on a platform receiving a queue of bearers | jars, a seal, a basket
+122 | Market | warm sandstone | wide | three stalls with striped awnings and a crowd | fruit, fish, jars
+122 | Grain Receipt | red clay | left | an open clay ball with tokens beside a heap of grain | a handover
+122 | Granary | yellow sandstone | tall | a tall red granary on stone feet with a ladder | a climbing man, a foiled rat
+123 | Metal Money | dark rock | row | three copper bars shaped like stretched hides | carriers with small bars, a full sack
+123 | Obsidian Money | pale limestone | ring | black obsidian blades laid in a star on a round red cloth | a paying hand
 123 | Currency | red clay | high | strings of pierced shells hanging from a pole | a buyer, a pig on a rope
-124 | Water System | warm sandstone | wide | an arched aqueduct striding across a valley | a fountain, a mason
-124 | Cellars | dark rock | low | a vaulted cellar with jars sunk in the floor | a stair, a lamp, cobwebs
-124 | Wine | red clay | centre | a two-handled wine jar wreathed with grapes | treading feet, a cup
-125 | Palisade | pale limestone | row | a fence of sharpened stakes | a gate, a lookout, a torn cloak
+124 | Water System | warm sandstone | wide | an arched aqueduct striding across a valley | a falling stream, a basin, a mason
+124 | Cellars | dark rock | low | a vaulted cellar with big jars side by side | a stair, a lamp
+124 | Wine | red clay | pair | a two-handled wine jar beside a bunch of dark grapes | vine leaves, a drinker
+125 | Palisade | pale limestone | row | a fence of sharpened stakes | a gate with a lookout, a torn cloak
 125 | Village | dark rock | ring | round houses gathered around one square | a well, smoke, a gate
-125 | Hunting Camp | warm sandstone | low | a lean-to with game hung on a tripod | a fire, spears stacked, a sleeping dog
-126 | Stretcher | red clay | wide | two runners carrying a wounded man on a litter | a dropped shield, a healer
-126 | Household | yellow sandstone | centre | three generations seated inside one doorway | a loom, a pig, a cradle
-126 | Cooking Items | pale limestone | scatter | a ladle, a griddle, a strainer and a pot stand | onions, soot
+125 | Hunting Camp | warm sandstone | low | a lean-to with a deer hung on a tripod | a fire, spears, a sleeping dog
+126 | Stretcher | red clay | wide | two runners carrying a wounded man on a litter | a dropped shield
+126 | Household | yellow sandstone | centre | three generations seated inside one doorway | a pig, a basket
+126 | Cooking Items | pale limestone | scatter | a pot on a stand, a ladle, a strainer and a griddle | onions, steam
 127 | Treasury | warm sandstone | centre | an open chest spilling cups and rings | two guards, a heavy lid
 127 | Economic Power | dark rock | left | a rich man seated on a heap of full sacks | bowing traders, tiny ships
 127 | Metal Coins | pale limestone | scatter | round stamped coins with an owl and a bull | a die, a striking hammer

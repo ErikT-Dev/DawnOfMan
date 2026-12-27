@@ -1,277 +1,443 @@
-import { painted, lined } from "../figures.mjs";
-import { H, stroke, fill, spray, oval, dots, pigment, COAL, CREAM, fineLines } from "../paint.mjs";
-import { placed } from "../shapes.mjs";
-import { inked, posed } from "../small_parts.mjs";
-import { bar, box, puffs } from "../workshop_parts.mjs";
-import { townsman, jar, scales } from "../trade_parts.mjs";
+import { face, lined, painted, person } from "../figures.mjs";
+import {
+  H,
+  dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
+  pigment,
+  shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BLOOD,
+  BONE,
+  BRIGHT,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bulk, farHerd, grass, patch } from "../patches.mjs";
+import { inPose } from "../poses.mjs";
+import { around, limb, limbs, placed, within } from "../shapes.mjs";
+import { fish } from "../small_parts.mjs";
 
-const awnings = () => {
-  const stall = (x, y, w, colour, goods) => {
-    const step = w / 6;
-    const cloth = Array.from({ length: 6 }, (unused, k) =>
-      inked(
-        `M${x + 14 + (k * (w - 28)) / 6} ${y}H${x + 14 + ((k + 1) * (w - 28)) / 6}L${x + (k + 1) * step} ${y + 62}Q${x + (k + 0.5) * step} ${y + 86} ${x + k * step} ${y + 62}Z`,
-        k % 2 === 0 ? colour : "#fbf0d8",
-        "",
-        7,
+const stallsAndCrowd = () => {
+  const stall = (x, y, w, [one, two], goods) => {
+    const awning = `M${x} ${y}H${x + w}L${x + w + 12} ${y + 74}Q${x + w - 6} ${y + 92} ${x + w * 0.8} ${y + 76}T${x + w * 0.6} ${y + 78}T${x + w * 0.4} ${y + 78}T${x + w * 0.2} ${y + 78}T${x - 12} ${y + 74}Z`;
+    const stripes = Array.from({ length: 7 }, (unused, k) =>
+      stroke(
+        `M${x + (w / 6) * k} ${y - 10}L${x - 10 + ((w + 20) / 6) * k} ${y + 100}`,
+        w / 6 + 2,
+        k % 2 === 0 ? one : two,
       ),
     ).join("");
     return (
-      bar(x + 14, y + 40, x + 14, 330, 11, "#8a5028") +
-      bar(x + w - 14, y + 40, x + w - 14, 330, 11, "#8a5028") +
-      fill(`M${x + 14} ${y + 50}H${x + w - 14}V300H${x + 14}Z`, "#3a1a10") +
-      cloth +
+      patch(
+        `M${x + 2} ${y + 40}H${x + w - 2}V270H${x + 2}Z`,
+        COAL,
+        spray(x + w / 2, 180, w * 0.6, 60, EARTH, 0.9),
+      ) +
       goods +
-      box(x + 4, 262, w - 8, 66, "#b86a30", stroke(`M${x + 4} 294H${x + w - 4}`, 6, "#6a3414"), 9)
+      patch(
+        `M${x - 8} 226H${x + w + 8}V312H${x - 8}Z`,
+        HIDE,
+        spray(x + w * 0.4, 232, w * 0.6, 24, CLAY, 1),
+      ) +
+      within(
+        fill(awning, COAL),
+        stripes +
+          spray(x + w * 0.3, y + 10, w * 0.5, 40, CHALK, 0.4) +
+          spray(x + w * 0.6, y + 90, w * 0.6, 26, COAL, 0.6),
+      )
     );
   };
-  const heap = (x, y, colour, r = 13) =>
-    puffs(
-      [
-        [x - 24, y, r],
-        [x, y, r],
-        [x + 24, y, r],
-        [x - 12, y - 18, r],
-        [x + 12, y - 18, r],
-        [x, y - 36, r],
-      ],
+  const heap = (x, colour, light) =>
+    [
+      [-34, 214],
+      [-11, 216],
+      [12, 215],
+      [35, 214],
+      [-22, 194],
+      [1, 195],
+      [24, 194],
+      [-10, 175],
+      [13, 175],
+    ]
+      .map(([dx, y]) =>
+        shaded(oval(x + dx, y, 14, 13, colour), spray(x + dx - 4, y - 5, 11, 9, light, 1)),
+      )
+      .join("");
+  const pot = (x, colour, light) =>
+    patch(
+      `M${x - 11} 162H${x + 11}L${x + 9} 174C${x + 28} 186 ${x + 26} 214 ${x + 12} 228H${x - 12}C${x - 26} 214 ${x - 28} 186 ${x - 9} 174Z`,
       colour,
-      COAL,
-      4,
+      spray(x - 6, 184, 18, 20, light, 1),
     );
+  const fish = [262, 300, 338]
+    .map((x) =>
+      limbs(
+        [
+          [
+            [x, 128, 8],
+            [x, 152, 21],
+            [x, 178, 17],
+            [x, 196, 6],
+          ],
+          [
+            [x, 194, 6],
+            [x - 10, 208, 9],
+          ],
+          [
+            [x, 194, 6],
+            [x + 10, 208, 9],
+          ],
+        ],
+        "#a89c8c",
+      ),
+    )
+    .join("");
   const buyers = [
-    [60, 0.86, 1, "#2c7a80", "long"],
-    [168, 0.8, 1, "#f0b838", "bun"],
-    [262, 0.86, -1, "#8a2a50", "short"],
-    [372, 0.82, 1, "#fbf0d8", "long"],
-    [460, 0.86, -1, "#c8301c", "bun"],
-    [552, 0.84, -1, "#4a7a38", "short"],
-  ].map(([x, size, look, robe, hair]) =>
-    townsman(x, 470, size, look, { robe, hair, skin: "#7a3a1c", light: "#f0a868" }),
-  );
+    [44, 1, COAL, CREAM, "bun"],
+    [142, 1, RUST, OCHRE, "long"],
+    [242, -1, COAL, RED_OCHRE, "short"],
+    [352, 1, OCHRE, SOOT, "short"],
+    [452, -1, COAL, OCHRE, "bun"],
+    [552, -1, RUST, CREAM, "long"],
+  ].map(([x, look, skin, robe, hair]) => ({
+    body: bulk(
+      [
+        [
+          [x - 30, 424, 62],
+          [x - 8 * look, 382, 62],
+          [x + 30, 424, 62],
+        ],
+        [
+          [x - 6 * look, 372, 30],
+          [x - 4 * look, 346, 26],
+        ],
+      ],
+      robe,
+      { light: robe === SOOT ? CLAY : CHALK, shade: HIDE },
+    ),
+    ...face({ at: [x, 324], size: 0.94, look, skin, light: skin === COAL ? HIDE : STRAW, hair }),
+  }));
   return (
-    spray(300, 120, 320, 160, "#fbe4b8", 0.8) +
+    spray(300, 40, 320, 100, "#f0c080", 0.7) +
     pigment(
-      stall(8, 66, 186, "#d8301c", heap(66, 244, "#e8902c") + heap(142, 244, "#7ab03c")) +
+      patch("M-10 300H610V420H-10Z", CLAY) +
+        stall(22, 54, 160, [RED_OCHRE, CREAM], heap(102, OCHRE, CHALK)) +
         stall(
-          406,
-          66,
-          186,
-          "#2c7a80",
-          jar(454, 222, 0.42, "#d86a34", "#ffc898") +
-            jar(500, 222, 0.42, "#f0d8a0", "#ffffff") +
-            jar(546, 222, 0.42, "#d86a34", "#ffc898"),
+          418,
+          54,
+          160,
+          [SOOT, OCHRE],
+          pot(450, RUST, STRAW) + pot(500, CREAM, CHALK) + pot(550, BRIGHT, STRAW),
         ) +
-        stall(200, 34, 200, "#f0b030", scales(300, 246, 0.72, "#f0d070", 14)) +
+        stall(218, 20, 164, [CREAM, HIDE], fish) +
+        buyers.map(({ body }) => body).join("") +
         painted(buyers),
     ) +
-    fineLines(lined(buyers))
-  );
-};
-
-const sealedCount = () => {
-  const token = (x, y, kind, size = 1) =>
-    placed(
-      x,
-      y,
-      size,
-      0,
-      [
-        inked("M0-26 22 18Q0 28-22 18Z", "#c8502c", "", 8),
-        oval(0, 0, 25, 25, COAL) + oval(0, 0, 19, 19, "#3a8a90"),
-        inked("M-26-12H26V14H-26Z", "#f0b838", "", 8),
-      ][kind],
-    );
-  const pile = [
-    [340, 372],
-    [384, 372],
-    [428, 372],
-    [472, 372],
-    [516, 372],
-    [560, 372],
-    [600, 372],
-    [362, 340],
-    [406, 340],
-    [450, 340],
-    [494, 340],
-    [538, 340],
-    [582, 340],
-    [390, 308],
-    [432, 308],
-    [474, 308],
-    [516, 308],
-    [558, 308],
-    [420, 276],
-    [462, 276],
-    [504, 276],
-    [546, 276],
-    [446, 244],
-    [486, 244],
-    [524, 244],
-    [470, 212],
-    [504, 212],
-    [488, 184],
-  ];
-  return (
-    spray(210, 200, 260, 220, "#f0a050", 0.55) +
-    pigment(
-      fill("M310 404C360 300 440 170 488 156 540 170 590 270 640 404Z", COAL) +
-        pile
-          .map(([x, y], k) =>
-            placed(
-              x,
-              y,
-              1.15,
-              (k * 53) % 180,
-              inked(
-                "M-22 0Q0-19 22 0 0 19-22 0Z",
-                ["#f8d060", "#f0b838", "#fbe08c"][k % 3],
-                "",
-                6,
-                "#6a3a10",
-              ) + stroke("M-10 0H10", 4, "#8a5414"),
-            ),
-          )
-          .join("") +
-        inked(
-          "M188 44C292 44 352 120 352 212S284 376 188 376 24 304 24 212 84 44 188 44Z",
-          "#f0dcb8",
-          spray(120, 110, 100, 80, "#ffffff", 0.9) + spray(270, 310, 100, 80, "#8a5a34", 0.6),
-          13,
-        ) +
-        inked(
-          "M104 172 132 134 178 144 214 116 262 140 288 188 272 240 288 280 236 306 190 294 142 312 108 274 116 226Z",
-          "#4a2414",
-          "",
-          9,
-        ) +
-        token(160, 196, 0) +
-        token(222, 178, 1) +
-        token(246, 232, 2) +
-        token(158, 256, 1) +
-        token(212, 264, 0),
-    ) +
     fineLines(
-      [
-        [88, 104],
-        [150, 76],
-        [220, 74],
-        [290, 104],
-      ]
-        .map(([x, y], k) =>
-          placed(
-            x,
-            y,
-            1,
-            k * 22 - 34,
-            [
-              stroke("M-14 8Q0-22 14 8", 6, "#a85a28"),
-              stroke("M0-14V14M-14 0H14M-9-9 9 9M9-9-9 9", 5, "#a85a28"),
-              stroke("M-20-6-10 6 0-6 10 6 20-6", 6, "#a85a28"),
-              stroke("M-12-10 12 10M-12 10 12-10", 6, "#a85a28"),
-            ][k],
-          ),
-        )
-        .join("") + stroke("M60 250Q66 300 104 336M316 250Q306 310 262 344", 5, "#a87a50"),
-    )
-  );
-};
-
-const raisedGranary = () => {
-  const climber = posed({
-    at: [448, 262],
-    size: 1.5,
-    look: -1,
-    chest: [8, -28],
-    head: [14, -48],
-    arms: [
-      [
-        [20, -44],
-        [26, -62],
-      ],
-      [
-        [20, -26],
-        [30, -38],
-      ],
-    ],
-    legs: [
-      [
-        [18, 6],
-        [16, 28],
-      ],
-      [
-        [2, 20],
-        [12, 42],
-      ],
-    ],
-    skin: "#8a3c1c",
-    pelt: "#d8301c",
-  });
-  return (
-    spray(280, 210, 320, 220, "#5a3018", 0.75) +
-    pigment(
-      fill("M-10 384C140 372 460 374 612 384V420H-10Z", "#5a3418") +
-        [156, 238, 320, 402]
-          .map(
-            (x) =>
-              inked(`M${x - 13} 392 ${x - 9} 340H${x + 9}L${x + 13} 392Z`, "#a8a4a0", "", 9) +
-              inked(`M${x - 32} 340Q${x} 306 ${x + 32} 340Z`, "#c8c4bc", "", 9),
-          )
-          .join("") +
-        box(120, 296, 318, 22, "#a86a34", "", 9) +
-        inked(
-          "M142 296C126 240 130 180 146 146H412C428 180 432 240 416 296Z",
-          "#fbf0d8",
-          spray(350, 220, 80, 100, "#c89868", 0.6) +
+      lined(buyers) +
+        [22, 218, 418]
+          .map((x) =>
             stroke(
-              "M130 262 158 238 186 262 214 238 242 262 270 238 298 262 326 238 354 262 382 238 410 262 438 238",
-              12,
-              "#c8381c",
+              `M${x + 10} 250 ${x + 30} 264 ${x + 50} 250 ${x + 70} 264 ${x + 90} 250 ${x + 110} 264 ${x + 130} 250 ${x + 150} 264`,
+              5,
+              OCHRE,
             ),
-          11,
-        ) +
-        inked("M248 226V168H312V226Z", "#3a1a10", "", 9) +
-        fill("M250 224C262 196 298 196 310 224Z", "#f8c840") +
-        inked(
-          "M88 156C160 110 240 60 278 10 316 60 396 110 470 156 380 182 180 182 88 156Z",
-          "#e0a83c",
-          spray(220, 90, 80, 50, "#fff0b0", 0.8),
-          12,
-        ) +
-        stroke(
-          "M278 24 160 152M278 24 220 164M278 24V168M278 24 336 164M278 24 398 152",
-          6,
-          "#8a5414",
-        ) +
-        bar(398, 392, 480, 116, 11, "#f0d090", 7) +
-        bar(446, 398, 528, 122, 11, "#f0d090", 7) +
-        [0.08, 0.24, 0.4, 0.56, 0.72, 0.88]
-          .map((t) =>
-            bar(398 + 82 * t, 392 - 276 * t, 446 + 82 * t, 398 - 276 * t, 8, "#f0d090", 6),
           )
           .join("") +
-        placed(44, 0, 1, 0, climber) +
-        inked("M40 378C44 350 86 344 104 366L118 374 104 382H44Z", "#6a6468", "", 8) +
-        stroke("M42 376Q14 380 10 352", 7, COAL),
-    ) +
-    fineLines(
-      oval(100, 368, 3, 3, CREAM) +
-        oval(82, 352, 7, 7, "#d8a0a0") +
+        buyers
+          .map((unused, k) =>
+            dots(
+              [-20, -7, 7, 20].map((dx) => [44 + k * 101 + dx, 396]),
+              4,
+              k === 3 ? OCHRE : BLOOD,
+            ),
+          )
+          .join("") +
         dots(
           [
-            [230, 360],
-            [250, 372],
-            [284, 366],
+            [200, 130],
+            [200, 170],
+            [398, 130],
+            [398, 170],
+            [12, 180],
+            [590, 180],
           ],
           5,
-          "#f8d060",
+          BLOOD,
         ),
     )
   );
 };
 
+const tokensAndGrain = () => {
+  const grain = Array.from({ length: 62 }, (unused, k) => {
+    const y = 176 + Math.sqrt(k / 62) * 214;
+    const half = (y - 150) * 0.62;
+    return [448 + (((k * 0.618) % 1) * 2 - 1) * half, y, (k * 47) % 180];
+  });
+  const token = (x, y, colour, light) =>
+    shaded(oval(x, y, 23, 21, colour), spray(x - 7, y - 8, 18, 14, light, 1));
+  const cone = (x, y, colour) =>
+    patch(
+      `M${x} ${y - 28}C${x + 12} ${y - 8} ${x + 24} ${y + 8} ${x + 25} ${y + 18} ${x + 10} ${y + 27} ${x - 10} ${y + 27} ${x - 25} ${y + 18} ${x - 24} ${y + 8} ${x - 12} ${y - 8} ${x} ${y - 28}Z`,
+      colour,
+      spray(x - 8, y + 2, 14, 20, CHALK, 0.9),
+    );
+  const pair = [
+    inPose("standing", {
+      at: [420, 80],
+      size: 0.42,
+      skin: COAL,
+      light: HIDE,
+      pelt: OCHRE,
+      hair: "short",
+      arms: [
+        [
+          [34, -60],
+          [70, -66],
+        ],
+        [
+          [36, -50],
+          [70, -54],
+        ],
+      ],
+    }),
+    inPose("standing", {
+      at: [502, 80],
+      size: 0.42,
+      look: -1,
+      skin: COAL,
+      light: HIDE,
+      pelt: CREAM,
+      hair: "bun",
+      arms: [
+        [
+          [34, -60],
+          [66, -66],
+        ],
+        [
+          [36, -50],
+          [66, -54],
+        ],
+      ],
+    }),
+  ];
+  return (
+    spray(180, 200, 240, 200, "#c2562f", 0.6) +
+    hand(570, 46, 0.5, 8, OCHRE) +
+    farHerd([["stag", 330, 60, 0.24]], CLAY, 0.6) +
+    pigment(
+      patch("M-10 384C150 376 440 378 610 386V420H-10Z", SOOT) +
+        patch(
+          "M22 212C20 104 98 36 186 38 284 42 344 116 340 214 334 316 264 382 178 380 86 376 26 306 22 212Z",
+          CREAM,
+          spray(120, 110, 130, 100, CHALK, 1) + spray(230, 370, 170, 90, CLAY, 1),
+        ) +
+        patch(
+          "M84 212C70 160 108 130 130 110 170 124 196 92 232 108 246 140 292 158 284 208 294 254 252 274 238 308 200 296 170 324 134 306 122 276 80 262 84 212Z",
+          COAL,
+          spray(184, 210, 100, 90, EARTH, 0.9),
+        ) +
+        cone(142, 172, RED_OCHRE) +
+        token(204, 152, OCHRE, CHALK) +
+        token(248, 200, RUST, STRAW) +
+        token(128, 236, BONE, CHALK) +
+        cone(224, 258, BRIGHT) +
+        token(172, 266, RED_OCHRE, RUST) +
+        token(188, 210, STRAW, CHALK) +
+        patch(
+          "M448 150C486 200 540 300 596 392H300C356 310 410 206 448 150Z",
+          BRIGHT,
+          spray(420, 230, 70, 90, STRAW, 0.9) + spray(480, 400, 180, 60, HIDE, 1),
+        ) +
+        painted(pair) +
+        shaded(oval(461, 52, 13, 12, CREAM), spray(458, 48, 10, 8, CHALK, 1)),
+    ) +
+    fineLines(
+      lined(pair) +
+        grain
+          .map(([x, y, turn], k) =>
+            placed(
+              x,
+              y,
+              1,
+              turn,
+              oval(0, 0, 10, 5, k % 3 === 0 ? HIDE : k % 3 === 1 ? CREAM : STRAW),
+            ),
+          )
+          .join("") +
+        dots(around(26, 182, 210, 138, 150), 4.4, CLAY) +
+        dots(
+          [
+            [318, 396],
+            [280, 392],
+            [250, 400],
+            [350, 402],
+          ],
+          5,
+          STRAW,
+        ),
+    )
+  );
+};
+
+const towerOfGrain = () => {
+  const climber = person({
+    hip: [470, 236],
+    chest: [462, 178],
+    head: [446, 134],
+    size: 0.72,
+    look: -1,
+    skin: COAL,
+    light: HIDE,
+    pelt: CREAM,
+    hair: "short",
+    arms: [
+      [
+        [434, 178],
+        [424, 140],
+      ],
+      [
+        [442, 192],
+        [430, 164],
+      ],
+    ],
+    legs: [
+      [
+        [440, 254],
+        [456, 292],
+        [440, 298],
+      ],
+      [
+        [452, 270],
+        [470, 318],
+        [452, 322],
+      ],
+    ],
+  });
+  return (
+    spray(300, 190, 260, 200, "#fbecc0", 0.6) +
+    hand(48, 50, 0.52, -10, BLOOD) +
+    farHerd([
+      ["stag", 96, 160, 0.26],
+      ["bison", 540, 60, 0.55],
+    ]) +
+    pigment(
+      patch("M-10 380C150 372 440 374 610 382V420H-10Z", EARTH) +
+        patch("M196 326H400V382H190Z", COAL) +
+        [204, 266, 330, 392]
+          .map(
+            (x) =>
+              patch(
+                `M${x - 13} 394L${x - 8} 338H${x + 8}L${x + 13} 394Z`,
+                "#8d8073",
+                spray(x - 5, 350, 10, 34, CHALK, 1),
+              ) + shaded(oval(x, 336, 27, 10, "#a89c8c"), spray(x - 6, 332, 20, 8, CHALK, 1)),
+          )
+          .join("") +
+        patch(
+          "M206 130H390C410 190 412 260 400 322H196C184 260 186 190 206 130Z",
+          RED_OCHRE,
+          spray(250, 190, 60, 110, RUST, 1) + spray(390, 250, 50, 110, SOOT, 0.8),
+        ) +
+        patch(
+          "M156 148C196 90 250 30 298-4 346 30 400 90 440 148 350 166 246 166 156 148Z",
+          SOOT,
+          spray(260, 70, 80, 70, CLAY, 1),
+        ) +
+        patch("M264 190H332V240H264Z", COAL) +
+        shaded(oval(298, 240, 36, 17, OCHRE), spray(290, 232, 28, 12, CHALK, 1)) +
+        limb(
+          [
+            [182, 322, 20],
+            [414, 322, 20],
+          ],
+          HIDE,
+        ) +
+        limbs(
+          [
+            [
+              [420, 118, 13],
+              [498, 392, 14],
+            ],
+            [
+              [456, 104, 13],
+              [540, 388, 14],
+            ],
+          ],
+          CLAY,
+        ) +
+        strokes(
+          Array.from({ length: 8 }, (unused, k) => [428 + k * 9.6, 146 + k * 31, 38, -6]),
+          10,
+          STRAW,
+        ) +
+        climber.paint +
+        bulk(
+          [
+            [
+              [84, 380, 18],
+              [112, 370, 34],
+              [144, 376, 22],
+              [160, 382, 9],
+            ],
+            [
+              [84, 380, 8],
+              [50, 376, 5],
+              [24, 386, 4],
+            ],
+          ],
+          COAL,
+          { light: HIDE },
+        ) +
+        oval(136, 360, 7, 7, HIDE),
+    ) +
+    fineLines(
+      climber.lines +
+        stroke("M298 6 212 146M298 6 254 152M298 6V154M298 6 342 152M298 6 384 146", 6, OCHRE) +
+        stroke("M200 176Q300 190 398 176M194 270Q300 286 404 270", 7, CREAM) +
+        stroke(
+          "M196 296 214 284 232 300 250 288 268 302 286 290 304 302 322 290 340 302 358 288 376 300 394 286",
+          6,
+          OCHRE,
+        ) +
+        dots(
+          [
+            [298, 262],
+            [286, 276],
+            [310, 280],
+            [220, 354],
+            [246, 366],
+            [292, 360],
+            [350, 366],
+          ],
+          5,
+          STRAW,
+        ) +
+        oval(150, 372, 3.4, 3, CREAM) +
+        grass(6, 392, OCHRE),
+    )
+  );
+};
+
 export const TECHS = {
-  Market: { seed: 365, draw: awnings },
-  "Grain Receipt": { seed: 366, draw: sealedCount },
-  Granary: { seed: 367, draw: raisedGranary },
+  Market: { seed: 365, draw: stallsAndCrowd },
+  "Grain Receipt": { seed: 366, draw: tokensAndGrain },
+  Granary: { seed: 367, draw: towerOfGrain },
 };

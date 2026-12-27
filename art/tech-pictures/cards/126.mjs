@@ -1,324 +1,527 @@
-import { face, painted, lined, turned } from "../figures.mjs";
-import { flame } from "../fire_and_stones.mjs";
-import { stroke, fill, spray, oval, dots, pigment, COAL, CREAM, fineLines } from "../paint.mjs";
-import { limb, placed } from "../shapes.mjs";
-import { rimmed, rimmedLimbs, inked } from "../small_parts.mjs";
+import { face, lined, painted, turned } from "../figures.mjs";
+import { blaze } from "../fire_and_stones.mjs";
+import { dots, fineLines, hand, oval, pigment, shaded, spray, stroke, strokes } from "../paint.mjs";
+import {
+  BLOOD,
+  BONE,
+  BRIGHT,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bandsOn, bulk, farHerd, patch, softly } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
-import { bar } from "../workshop_parts.mjs";
+import { around, limb, limbs, placed } from "../shapes.mjs";
 
-const GOLD = "#f0b838";
-
-const litterRun = () => {
-  const runner = (x, robe) =>
+const runnersWithLitter = () => {
+  const team = [
     inPose("running", {
-      at: [x, 228],
-      size: 0.98,
-      skin: "#e8a860",
-      light: "#fff0c8",
-      shade: "#8a4a20",
+      at: [100, 222],
+      skin: COAL,
+      light: HIDE,
       hair: "short",
-      pelt: robe,
-      mark: "#8a2a14",
-      arms:
-        x < 300
-          ? [
-              [
-                [36, -20],
-                [84, 6],
-              ],
-              [
-                [30, -14],
-                [78, 14],
-              ],
-            ]
-          : [
-              [
-                [-6, -24],
-                [-50, 4],
-              ],
-              [
-                [4, -14],
-                [-46, 14],
-              ],
-            ],
-    });
-  const team = [runner(92, "#fbf2dc"), runner(462, "#2c8a90")];
+      pelt: OCHRE,
+      arms: [
+        [
+          [36, -20],
+          [80, 14],
+        ],
+        [
+          [30, -14],
+          [70, 18],
+        ],
+      ],
+    }),
+    inPose("running", {
+      at: [470, 222],
+      skin: COAL,
+      light: HIDE,
+      hair: "bun",
+      pelt: CREAM,
+      arms: [
+        [
+          [-10, -24],
+          [-54, 14],
+        ],
+        [
+          [0, -14],
+          [-46, 18],
+        ],
+      ],
+    }),
+  ];
   const wounded = turned(
-    face({ at: [0, 0], size: 0.9, skin: "#c87840", light: "#f8c890", hair: "short" }),
-    246,
-    192,
+    face({ at: [0, 0], size: 0.98, skin: RUST, light: STRAW, hair: "short" }),
+    234,
+    184,
     1,
-    -78,
+    -80,
   );
   return (
-    spray(300, 220, 330, 170, "#f0a060", 0.5) +
+    spray(300, 200, 330, 180, "#c2562f", 0.65) +
+    hand(330, 50, 0.52, 0, OCHRE) +
+    farHerd(
+      [
+        ["stag", 254, 72, 0.24],
+        ["stag", 408, 72, 0.24, -1],
+      ],
+      CLAY,
+      0.6,
+    ) +
     pigment(
-      fill("M-10 350C140 340 460 340 612 350V420H-10Z", "#4a1a10") +
+      patch("M-10 336C140 326 460 326 612 336V420H-10Z", SOOT, spray(300, 336, 320, 22, HIDE, 1)) +
+        limb(
+          [
+            [118, 230, 12],
+            [472, 230, 12],
+          ],
+          HIDE,
+        ) +
         painted(team) +
-        bar(130, 226, 456, 226, 12, "#8a5028") +
-        limb(
+        limbs(
           [
-            [246, 196, 40],
-            [300, 198, 50],
-            [350, 200, 44],
-            [396, 202, 34],
+            [
+              [272, 206, 17],
+              [282, 256, 15],
+              [298, 288, 12],
+            ],
+            [
+              [298, 288, 9],
+              [304, 302, 7],
+            ],
           ],
-          COAL,
-        ) +
-        limb(
-          [
-            [250, 196, 32],
-            [300, 198, 42],
-            [350, 200, 36],
-            [392, 202, 26],
-          ],
-          "#c87840",
-        ) +
-        inked(
-          "M290 172C330 164 370 176 410 188V220H286Z",
-          "#fbf2dc",
-          stroke("M306 168V222M330 168V222", 9, "#d8301c"),
-          8,
+          RUST,
         ) +
         wounded.paint +
-        rimmed(
-          [
-            [276, 206, 15],
-            [282, 240, 14],
-            [290, 266, 12],
-          ],
-          "#c87840",
-          COAL,
-          7,
+        patch(
+          "M262 172C300 150 360 162 398 176 416 184 424 200 424 224H258C254 204 254 186 262 172Z",
+          CREAM,
+          spray(310, 166, 90, 30, CHALK, 1) + spray(360, 224, 110, 24, CLAY, 0.9),
         ) +
-        inked("M176 214H430L410 246H196Z", "#e8c890", "", 9) +
-        bar(120, 238, 466, 238, 12, "#e0a050") +
+        shaded(oval(318, 190, 23, 15, RED_OCHRE), spray(314, 188, 14, 9, BLOOD, 1)) +
+        patch(
+          "M188 214H438C430 238 410 250 390 252H230C210 250 194 238 188 214Z",
+          BRIGHT,
+          spray(270, 218, 110, 14, STRAW, 1) + spray(330, 252, 130, 18, HIDE, 1),
+        ) +
+        limb(
+          [
+            [124, 240, 13],
+            [476, 240, 13],
+          ],
+          STRAW,
+        ) +
         placed(
-          540,
-          368,
-          0.62,
-          -14,
-          oval(0, 0, 66, 44, COAL) +
-            oval(0, 0, 57, 36, "#2c8a90") +
-            stroke("M-44 0H44M0-26V26", 13, "#fbf2dc") +
-            oval(0, 0, 15, 11, GOLD),
+          300,
+          372,
+          1,
+          -8,
+          shaded(oval(0, 0, 64, 26, RED_OCHRE), spray(-16, -10, 50, 18, RUST, 1)) +
+            oval(0, -2, 17, 8, CREAM),
         ),
     ) +
     fineLines(
       lined(team) +
         wounded.lines +
-        stroke("M20 130H-10M40 170H4M30 210H0M250 330H220M300 344H262", 7, "#fbe0b0") +
-        stroke("M238 172Q250 162 264 164", 8, "#fbf2dc") +
-        dots([[256, 168]], 5, "#d8301c"),
+        strokes(
+          [
+            [212, 160, 14, -4],
+            [212, 168, 16, -4],
+          ],
+          8,
+          CREAM,
+        ) +
+        dots([[222, 162]], 5, BLOOD) +
+        stroke("M344 160Q352 192 346 212M374 166Q382 192 378 212", 6, BLOOD) +
+        strokes(
+          [
+            [36, 110, -36, 0],
+            [24, 140, -34, 0],
+            [30, 300, -40, 4],
+          ],
+          6,
+          CREAM,
+        ) +
+        dots(
+          [
+            [300, 312],
+            [304, 326],
+            [296, 338],
+          ],
+          4.4,
+          BLOOD,
+        ) +
+        dots(
+          [
+            [60, 372],
+            [120, 384],
+            [200, 374],
+            [400, 386],
+            [470, 372],
+            [550, 382],
+          ],
+          5,
+          CLAY,
+        ) +
+        dots(around(10, 300, 372, 48, 19), 3.6, OCHRE),
     )
   );
 };
 
-const doorwayFamily = () => {
-  const seated = (x, y, size, robe, skin, hair, hairColour = COAL) => {
-    const head = face({
-      at: [0, -118],
-      size: 1.02,
-      isFront: true,
-      skin,
-      light: "#f0a868",
-      hair,
-      hairColour,
-    });
+const threeGenerations = () => {
+  const seated = (x, y, size, robe, robeLight, skin, light, hair, hairColour = COAL) => {
+    const head = face({ at: [0, -122], size: 1.06, isFront: true, skin, light, hair, hairColour });
     return {
       paint: placed(
         x,
         y,
         size,
         0,
-        inked(
-          "M-32-86C-62-70-70-30-92 6 60 18-60 18 92 6 70-30 62-70 32-86 10-94-10-94-32-86Z",
-          robe,
-          spray(-10, -50, 40, 40, "#ffffff", 0.35),
-          9,
+        limb(
+          [
+            [0, -100, 28],
+            [0, -80, 34],
+          ],
+          skin,
         ) +
-          rimmedLimbs(
+          patch(
+            "M-30-90C-60-78-78-30-98 16-50 30 50 30 98 16 78-30 60-78 30-90 12-78-12-78-30-90Z",
+            robe,
+            spray(-26, -56, 60, 50, robeLight, 1) + spray(0, 26, 110, 34, SOOT, 0.7),
+          ) +
+          limbs(
             [
               [
-                [-50, -50, 18],
-                [-44, -18, 17],
-                [-10, -10, 14],
+                [-62, -34, 25],
+                [-34, -8, 22],
+                [-4, -4, 17],
               ],
               [
-                [50, -50, 18],
-                [44, -18, 17],
-                [10, -10, 14],
+                [62, -34, 25],
+                [34, -8, 22],
+                [4, -4, 17],
               ],
             ],
-            robe,
+            skin,
           ) +
-          oval(0, -8, 17, 11, COAL) +
-          oval(0, -8, 12, 7, skin) +
           head.paint,
       ),
-      lines: placed(x, y, size, 0, head.lines + stroke("M-26-80Q0-60 26-80", 6, CREAM)),
+      lines: placed(
+        x,
+        y,
+        size,
+        0,
+        head.lines +
+          dots(
+            [
+              [-22, -78],
+              [-11, -72],
+              [0, -70],
+              [11, -72],
+              [22, -78],
+            ],
+            4.6,
+            CREAM,
+          ) +
+          bandsOn(
+            [
+              [-40, -16, 2.2, 10],
+              [40, -16, 0.95, 10],
+            ],
+            5,
+            CREAM,
+          ) +
+          (y < 300 ? "" : stroke("M-84 10Q0 28 84 10", 5, robe === CREAM ? BLOOD : OCHRE)),
+      ),
     };
   };
   const family = [
-    seated(302, 256, 1, "#5a4a7a", "#8a4a28", "bun", "#e8e4dc"),
-    seated(198, 342, 1.02, "#c8381c", "#8a4020", "short"),
-    seated(404, 342, 1.02, "#2c8a90", "#9a5028", "long"),
-    seated(302, 382, 0.74, "#f0b838", "#a85c30", "short"),
+    seated(300, 244, 1, BLOOD, RUST, OCHRE, CHALK, "bun", CREAM),
+    seated(196, 330, 1.02, CREAM, CHALK, HIDE, CLAY, "short"),
+    seated(404, 330, 1.02, BRIGHT, STRAW, RUST, STRAW, "long"),
+    seated(300, 378, 0.66, RED_OCHRE, RUST, OCHRE, CHALK, "short"),
+  ];
+  const pig = [
+    [
+      [522, 356, 36],
+      [552, 354, 40],
+      [580, 358, 34],
+    ],
+    [
+      [524, 358, 26],
+      [502, 364, 20],
+      [492, 368, 13],
+    ],
+    [
+      [528, 368, 11],
+      [528, 392, 8],
+    ],
+    [
+      [576, 370, 11],
+      [576, 392, 8],
+    ],
   ];
   return (
-    spray(300, 200, 330, 230, "#5a3018", 0.6) +
+    spray(300, 200, 330, 200, "#fbecc0", 0.5) +
+    farHerd([
+      ["stag", 40, 200, 0.22],
+      ["stag", 562, 200, 0.22, -1],
+    ]) +
     pigment(
-      fill("M-10 366H612V420H-10Z", "#6a3a1c") +
-        inked("M54 112H546V396H54Z", "#fbecc8", spray(90, 180, 60, 120, "#ffffff", 0.7), 12) +
-        inked(
-          "M14 118 104 26H496L586 118Z",
-          "#a8481c",
-          spray(260, 60, 200, 30, "#f0a060", 0.7),
-          12,
+      patch("M-10 386C150 378 440 380 610 388V420H-10Z", EARTH) +
+        patch(
+          "M76 90H524V400H76Z",
+          BONE,
+          spray(130, 160, 90, 110, CHALK, 1) + spray(480, 360, 80, 90, CLAY, 0.9),
         ) +
-        stroke(
-          "M120 40 84 110M200 40 180 110M300 40V110M400 40 420 110M480 40 516 110",
-          7,
-          "#5a1c0c",
+        patch(
+          "M104 400V160C110 118 490 118 496 160V400Z",
+          COAL,
+          spray(300, 210, 170, 120, EARTH, 1),
         ) +
-        inked("M102 396V150H498V396Z", "#2a120a", spray(300, 240, 180, 120, "#f08a30", 0.95), 11) +
+        patch(
+          "M20 100C60 60 90 26 116-8H484C510 26 540 60 580 100 400 86 200 86 20 100Z",
+          HIDE,
+          spray(230, 20, 200, 40, CLAY, 1),
+        ) +
         painted(family) +
-        placed(
-          48,
-          372,
-          0.6,
-          0,
-          rimmedLimbs(
-            [
-              [
-                [-50, -8, 60],
-                [0, -8, 68],
-                [42, -10, 56],
-              ],
-              [
-                [-50, 10, 24],
-                [-50, 44, 17],
-              ],
-              [
-                [38, 10, 24],
-                [38, 44, 17],
-              ],
-              [
-                [54, -12, 42],
-                [82, -2, 28],
-              ],
-            ],
-            "#f0908c",
-            COAL,
-            11,
-          ),
+        bulk(pig, CLAY, { light: STRAW, shade: HIDE }) +
+        limb(
+          [
+            [518, 340, 10],
+            [510, 350, 5],
+          ],
+          HIDE,
         ) +
-        placed(
-          548,
-          366,
-          0.8,
-          0,
-          stroke("M-46 22Q0 48 46 22", 10, COAL) +
-            inked("M-46-14H46L34 26H-34Z", "#d89a48", "", 8) +
-            inked("M-40-14C-30-34 24-36 40-14Z", "#fbf2dc", "", 7) +
-            oval(-24, -22, 12, 11, "#a85c30"),
-        ),
+        patch("M8 340H66L58 392H16Z", BLOOD, spray(26, 346, 30, 26, RUST, 1)) +
+        [22, 38, 54]
+          .map((x) => shaded(oval(x, 336, 12, 11, CREAM), spray(x - 3, 332, 9, 7, CHALK, 1)))
+          .join(""),
     ) +
     fineLines(
       lined(family) +
-        oval(100, 368, 3, 3, COAL) +
-        stroke("M66 150H92M66 200H92M66 250H92M508 150H534M508 200H534M508 250H534", 6, "#c8501c"),
+        stroke(
+          "M130 20 100 80M190 14 172 78M250 12 242 76M350 12 358 76M410 14 428 78M470 20 500 80",
+          6,
+          OCHRE,
+        ) +
+        dots(
+          [
+            [90, 150],
+            [90, 190],
+            [90, 230],
+            [90, 270],
+            [90, 310],
+            [510, 150],
+            [510, 190],
+            [510, 230],
+            [510, 270],
+            [510, 310],
+          ],
+          6,
+          RED_OCHRE,
+        ) +
+        dots([[508, 360]], 3, COAL) +
+        stroke("M12 360Q36 370 62 360", 5, OCHRE) +
+        stroke("M596 350q10-6 8 6", 4, CLAY),
     )
   );
 };
 
-const kitchenSet = () =>
-  spray(300, 200, 330, 220, "#fff4dc", 0.7) +
+const pansAroundThePot = () =>
+  spray(150, 240, 200, 180, "#d08a50", 0.55) +
+  hand(562, 52, 0.52, 8, BLOOD) +
+  farHerd([
+    ["stag", 250, 60, 0.24],
+    ["stag", 296, 72, 0.18],
+  ]) +
   pigment(
-    placed(
-      166,
-      210,
-      1.04,
-      0,
-      bar(-70, 60, -104, 176, 17, "#4a505c") +
-        bar(70, 60, 104, 176, 17, "#4a505c") +
-        bar(0, 70, 0, 168, 17, "#4a505c") +
-        inked(
-          "M-86-40C-116 0-110 70-60 92H60C110 70 116 0 86-40Z",
-          "#b8482c",
-          spray(-40, 10, 40, 50, "#ffc090", 0.9),
-          11,
-        ) +
-        stroke("M-98 20Q-50 38 0 38T98 20", 9, "#fbe4b0") +
-        oval(0, -42, 94, 24, COAL) +
-        oval(0, -42, 80, 15, "#e8a83c") +
-        bar(-108, 66, 108, 66, 16, "#4a505c") +
-        flame(0, 178, 0.56, "#d8301c", "#f8a02c", "#fff0b0"),
-    ) +
-      bar(500, 26, 382, 132, 17, "#a8602c") +
-      inked(
-        "M396 104C424 134 414 172 380 180 344 186 316 160 322 128 346 140 376 130 396 104Z",
-        "#d88a40",
-        spray(356, 150, 26, 16, "#ffe8b8", 0.9),
-        10,
-      ) +
-      oval(486, 194, 78, 62, COAL) +
-      oval(486, 194, 68, 52, "#c8602c") +
-      spray(460, 174, 40, 30, "#ffd0a0", 0.8) +
-      bar(556, 160, 592, 134, 15, "#c8602c") +
-      dots(
+    patch("M-10 390C150 382 440 384 610 392V420H-10Z", EARTH) +
+      limbs(
         [
-          [446, 194],
-          [474, 166],
-          [474, 194],
-          [474, 222],
-          [502, 166],
-          [502, 194],
-          [502, 222],
-          [530, 194],
-          [448, 170],
-          [448, 218],
-          [526, 172],
-          [526, 216],
+          [
+            [70, 270, 18],
+            [48, 396, 14],
+          ],
+          [
+            [230, 270, 18],
+            [252, 396, 14],
+          ],
         ],
-        7,
+        SOOT,
+      ) +
+      patch(
+        "M46 150H254C274 210 256 270 204 290H96C44 270 26 210 46 150Z",
+        RED_OCHRE,
+        spray(100, 180, 80, 70, RUST, 1) + spray(170, 294, 120, 50, SOOT, 0.9),
+      ) +
+      shaded(oval(150, 150, 108, 23, OCHRE), spray(130, 146, 70, 14, CHALK, 1)) +
+      limb(
+        [
+          [40, 274, 15],
+          [260, 274, 15],
+        ],
         COAL,
       ) +
-      oval(426, 336, 130, 42, COAL) +
-      oval(426, 330, 120, 33, "#3a3a44") +
-      spray(390, 320, 60, 16, "#a8b0c0", 0.7) +
-      bar(550, 330, 604, 322, 17, "#3a3a44") +
       [
-        [380, 330],
-        [436, 322],
-        [480, 338],
+        [104, 150],
+        [150, 156],
+        [190, 146],
       ]
-        .map(([x, y]) => oval(x, y, 25, 10, COAL) + oval(x, y - 2, 20, 7, "#f0c878"))
+        .map(([x, y]) => oval(x, y, 13, 8, HIDE))
+        .join("") +
+      limb(
+        [
+          [356, 118, 15],
+          [420, 62, 15],
+          [484, 0, 17],
+        ],
+        HIDE,
+      ) +
+      patch(
+        "M290 90C310 104 344 134 374 146 366 180 330 190 306 172 282 152 278 116 290 90Z",
+        CLAY,
+        spray(306, 128, 26, 34, STRAW, 1) + spray(346, 180, 40, 20, HIDE, 0.9),
+      ) +
+      limb(
+        [
+          [500, 176, 19],
+          [612, 136, 20],
+        ],
+        HIDE,
+      ) +
+      shaded(
+        oval(440, 200, 76, 58, BRIGHT),
+        spray(416, 176, 60, 40, CHALK, 1) + spray(466, 252, 80, 34, HIDE, 1),
+      ) +
+      [
+        [400, 184],
+        [430, 172],
+        [462, 172],
+        [488, 188],
+        [396, 212],
+        [428, 204],
+        [460, 206],
+        [488, 218],
+        [418, 234],
+        [452, 238],
+      ]
+        .map(([x, y]) => oval(x, y, 8, 7, COAL))
+        .join("") +
+      limb(
+        [
+          [520, 334, 21],
+          [614, 318, 22],
+        ],
+        COAL,
+      ) +
+      shaded(oval(420, 340, 130, 40, COAL), spray(390, 326, 100, 22, "#8d8073", 0.9)) +
+      [
+        [366, 332, 28, 11],
+        [430, 344, 30, 12],
+        [476, 328, 24, 10],
+      ]
+        .map(([x, y, rx, ry]) =>
+          shaded(oval(x, y, rx, ry, OCHRE), spray(x - 6, y - 4, rx, ry * 0.8, CHALK, 1)),
+        )
         .join("") +
       [
-        [40, 40],
-        [92, 60],
+        [38, 48, 1],
+        [86, 66, 0.86],
       ]
-        .map(([x, y]) =>
-          inked(
-            `M${x} ${y - 30}C${x + 4} ${y - 14} ${x + 26} ${y - 10} ${x + 24} ${y + 10} ${x + 20} ${y + 30} ${x - 20} ${y + 30} ${x - 24} ${y + 10} ${x - 26} ${y - 10} ${x - 4} ${y - 14} ${x} ${y - 30}Z`,
-            "#a83a6a",
-            spray(x - 8, y, 10, 14, "#ffc8e0", 0.9),
-            7,
+        .map(([x, y, size]) =>
+          placed(
+            x,
+            y,
+            size,
+            10,
+            limb(
+              [
+                [0, -14, 9],
+                [4, -44, 5],
+              ],
+              HIDE,
+            ) +
+              patch(
+                "M0-26C12-14 30-6 30 10 28 28 12 32 0 32S-28 28-30 10C-30-6-12-14 0-26Z",
+                BLOOD,
+                spray(-8, 2, 18, 20, STRAW, 0.9),
+              ),
           ),
         )
         .join(""),
   ) +
+  blaze(150, 396, 0.76) +
+  `<g opacity=".8">${softly(
+    [
+      [
+        [126, 122, 8],
+        [116, 98, 11],
+        [130, 72, 14],
+      ],
+      [
+        [176, 120, 8],
+        [188, 94, 11],
+        [174, 66, 14],
+      ],
+    ],
+    "#6d6157",
+    2,
+  )}</g>` +
   fineLines(
-    stroke(
-      "M130 130Q116 112 130 94T130 58M180 126Q166 108 180 90T180 54M226 130Q212 112 226 94T226 62",
-      6,
-      "#6a5a50",
-    ),
+    stroke("M40 212Q150 236 260 212", 8, CREAM) +
+      stroke("M62 246 84 232 106 250 128 236 150 254 172 236 194 250 216 232 238 246", 6, OCHRE) +
+      strokes(
+        [
+          [400, 74, 12, 12],
+          [414, 62, 12, 12],
+          [428, 50, 12, 12],
+        ],
+        5,
+        OCHRE,
+      ) +
+      strokes(
+        [
+          [540, 154, 6, 18],
+          [558, 148, 6, 18],
+        ],
+        5,
+        OCHRE,
+      ) +
+      stroke("M28 40Q36 56 32 72M46 40Q44 56 46 70", 3, CREAM) +
+      dots(
+        [
+          [300, 260],
+          [320, 276],
+          [280, 278],
+          [560, 250],
+          [576, 270],
+          [548, 274],
+        ],
+        5,
+        BLOOD,
+      ) +
+      strokes(
+        [
+          [290, 402, 40, 0],
+          [380, 400, 60, 2],
+          [500, 402, 50, -2],
+        ],
+        5,
+        CLAY,
+      ),
   );
 
 export const TECHS = {
-  Stretcher: { seed: 377, draw: litterRun },
-  Household: { seed: 378, draw: doorwayFamily },
-  "Cooking Items": { seed: 379, draw: kitchenSet },
+  Stretcher: { seed: 377, draw: runnersWithLitter },
+  Household: { seed: 378, draw: threeGenerations },
+  "Cooking Items": { seed: 379, draw: pansAroundThePot },
 };

@@ -1,23 +1,37 @@
-import { sheep } from "../field_parts.mjs";
-import { person, painted, lined } from "../figures.mjs";
+import { person } from "../figures.mjs";
+import { grazer, woolly } from "../flock.mjs";
 import { tufts } from "../fur.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
-  hand,
   dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
   pigment,
   shaded,
+  spray,
+  stroke,
   strokes,
-  fineLines,
 } from "../paint.mjs";
-import { COAL, SOOT, EARTH, HIDE, BLOOD, STRAW, CREAM, CHALK } from "../palette.mjs";
-import { patch, softly, hairs, grass, farHerd } from "../patches.mjs";
-import { limb, limbs, within, placed } from "../shapes.mjs";
-import { rimmed, rimmedLimbs, inked } from "../small_parts.mjs";
-import { bar } from "../workshop_parts.mjs";
+import {
+  BLOOD,
+  BONE,
+  BRIGHT,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bulk, farHerd, grass, hairs, patch, softly } from "../patches.mjs";
+import { inPose } from "../poses.mjs";
+import { limb, limbs, placed, within } from "../shapes.mjs";
 
 const cowMeadow = () => {
   const cow = [
@@ -220,239 +234,347 @@ const cowMeadow = () => {
   );
 };
 
-const sheepDog = () => {
-  const look = { wool: "#fbf2dc", skin: "#3a2018", curl: "#a88860" };
-  const bunch = [
-    sheep(286, 82, 0.66, 1, look),
-    sheep(436, 92, 0.74, 1, look),
-    sheep(480, 210, 0.92, 1, look),
-  ];
-  const coat = [
+const crouchingDog = () => {
+  const trunk = [
     [
-      [96, 286, 50],
-      [170, 286, 56],
-      [236, 268, 58],
+      [112, 300, 56],
+      [180, 286, 62],
+      [252, 284, 60],
     ],
     [
-      [92, 290, 44],
-      [56, 330, 20],
-      [20, 372, 15],
+      [250, 280, 50],
+      [300, 256, 42],
     ],
     [
-      [236, 280, 38],
-      [282, 326, 19],
-      [330, 350, 15],
+      [298, 252, 44],
+      [334, 262, 25],
+      [352, 268, 17],
     ],
     [
-      [246, 262, 48],
-      [286, 236, 36],
-      [304, 224, 44],
+      [118, 304, 46],
+      [78, 332, 24],
+      [52, 372, 15],
+      [78, 380, 12],
     ],
     [
-      [308, 226, 34],
-      [344, 238, 20],
-      [354, 242, 17],
-    ],
-    [
-      [78, 278, 20],
-      [40, 262, 22],
-      [8, 276, 8],
+      [256, 296, 36],
+      [306, 338, 19],
+      [346, 366, 14],
+      [360, 368, 11],
     ],
   ];
+  const herder = inPose("standing", {
+    at: [66, 110],
+    size: 0.52,
+    skin: COAL,
+    light: HIDE,
+    pelt: CREAM,
+    hair: "bun",
+    arms: [
+      [
+        [-22, -40],
+        [-6, -8],
+      ],
+      [
+        [44, -92],
+        [40, -138],
+      ],
+    ],
+  });
   return (
-    spray(200, 290, 260, 130, "#f0a050", 0.5) +
+    spray(300, 120, 330, 160, "#c2562f", 0.6) +
+    hand(174, 48, 0.46, -10, OCHRE) +
     pigment(
-      fill("M-10 384C200 372 400 378 612 330V420H-10Z", "#4a1a10") +
-        painted(bunch) +
-        rimmedLimbs(
+      patch(
+        "M-10 200C120 206 250 200 340 170 450 130 540 70 610 40V420H-10Z",
+        OCHRE,
+        spray(240, 220, 260, 60, STRAW, 0.9) + spray(420, 420, 330, 80, HIDE, 0.9),
+      ) +
+        woolly(378, 96, 0.8, 1, CREAM) +
+        woolly(506, 70, 0.8, 1, CLAY, { light: STRAW, shade: SOOT, curl: SOOT }) +
+        woolly(440, 168, 0.95, 1, CREAM) +
+        woolly(560, 162, 0.95, 1, CREAM) +
+        woolly(488, 270, 1.18, 1, CREAM) +
+        limbs(
           [
             [
-              [110, 296, 34],
-              [130, 340, 18],
-              [104, 376, 14],
+              [96, 306, 36],
+              [116, 344, 20],
+              [104, 380, 13],
+              [124, 384, 11],
             ],
             [
-              [222, 286, 32],
-              [220, 338, 17],
-              [252, 368, 14],
+              [232, 300, 30],
+              [246, 346, 17],
+              [276, 376, 12],
             ],
           ],
-          "#6a5a54",
-          "#fbe8c8",
-          8,
+          HIDE,
         ) +
-        rimmedLimbs(coat, "#2a2224", "#fbe8c8", 11) +
+        limb(
+          [
+            [92, 292, 18],
+            [50, 268, 23],
+            [22, 284, 10],
+          ],
+          COAL,
+        ) +
+        bulk(trunk, COAL, { light: "#6b4a38", shade: COAL }) +
         within(
-          limbs(coat, COAL),
-          oval(258, 288, 34, 26, "#fffaf0") +
-            oval(348, 246, 30, 13, "#fffaf0") +
-            oval(14, 274, 18, 14, "#fffaf0") +
-            oval(26, 368, 14, 14, "#fffaf0") +
-            oval(326, 352, 14, 12, "#fffaf0") +
-            spray(170, 262, 90, 16, "#a8a0b0", 0.6),
+          limbs(trunk, COAL),
+          oval(272, 288, 20, 44, CREAM) +
+            limb(
+              [
+                [322, 236, 9],
+                [342, 274, 22],
+              ],
+              CREAM,
+            ) +
+            oval(352, 368, 18, 9, CREAM) +
+            oval(66, 378, 20, 9, CREAM),
         ) +
-        inked(
-          "M296 208C276 200 258 214 258 240 274 246 290 236 300 222Z",
-          "#2a2224",
-          "",
-          6,
-          "#fbe8c8",
+        oval(24, 284, 9, 8, CREAM) +
+        limbs(
+          [
+            [
+              [288, 240, 17],
+              [270, 218, 12],
+              [258, 226, 6],
+            ],
+            [
+              [304, 236, 16],
+              [300, 210, 7],
+            ],
+          ],
+          COAL,
         ) +
-        oval(360, 236, 9, 8, COAL),
+        herder.paint,
     ) +
     fineLines(
-      lined(bunch) +
-        oval(318, 224, 6, 5, "#fffaf0") +
-        oval(320, 224, 3, 3, COAL) +
-        stroke("M336 252 352 252", 4, COAL) +
-        stroke(
-          "M20 330-6 330M40 300 12 304M150 390 110 396M380 330 410 316M396 350 430 338",
+      herder.lines +
+        oval(316, 250, 5, 4, STRAW) +
+        dots([[354, 266]], 4.5, COAL) +
+        strokes(
+          [
+            [14, 330, -20, 0],
+            [36, 350, -34, 2],
+            [8, 316, -14, 0],
+            [150, 356, -26, 2],
+            [200, 360, -24, 2],
+          ],
           6,
-          "#fbe0b0",
+          HIDE,
+        ) +
+        strokes(
+          [
+            [104, 40, 14, -6],
+            [106, 52, 18, 2],
+            [102, 28, 10, -12],
+          ],
+          5,
+          CREAM,
+        ) +
+        grass(9, 392, HIDE),
+    )
+  );
+};
+
+const herderAndZebu = () => {
+  const zebu = (look, x, colour, light) =>
+    placed(
+      x,
+      262,
+      1.04,
+      0,
+      limbs(
+        [
+          [
+            [-78, 20, 40],
+            [-74, 112, 17],
+          ],
+          [
+            [36, 20, 38],
+            [34, 112, 17],
+          ],
+        ],
+        CLAY,
+      ) +
+        bulk(
+          [
+            [
+              [-96, 4, 88],
+              [-20, 6, 90],
+              [44, 0, 88],
+            ],
+            [
+              [18, -38, 46],
+              [34, -56, 34],
+            ],
+            [
+              [50, -8, 64],
+              [88, -30, 46],
+            ],
+            [
+              [88, -36, 42],
+              [118, -12, 28],
+              [130, 2, 24],
+            ],
+            [
+              [-100, 20, 46],
+              [-104, 112, 18],
+            ],
+            [
+              [56, 18, 44],
+              [60, 112, 18],
+            ],
+          ],
+          colour,
+          { light, shade: HIDE },
+        ) +
+        limbs(
+          [
+            [
+              [78, -54, 13],
+              [54, -92, 14],
+              [70, -146, 6],
+            ],
+            [
+              [96, -54, 13],
+              [124, -90, 14],
+              [112, -146, 6],
+            ],
+          ],
+          BONE,
+        ) +
+        limb(
+          [
+            [74, -36, 15],
+            [48, -28, 8],
+          ],
+          CLAY,
+        ) +
+        oval(98, -32, 5, 4.4, COAL) +
+        dots([[130, 0]], 3.4, SOOT),
+      look,
+    );
+  const herder = person({
+    hip: [296, 236],
+    chest: [300, 152],
+    head: [316, 84],
+    size: 1.08,
+    skin: COAL,
+    light: HIDE,
+    pelt: BLOOD,
+    hair: "bun",
+    arms: [
+      [
+        [338, 182],
+        [374, 150],
+      ],
+      [
+        [334, 196],
+        [372, 188],
+      ],
+    ],
+    legs: [
+      [
+        [350, 270],
+        [308, 308],
+        [330, 318],
+      ],
+      [
+        [300, 304],
+        [296, 372],
+        [324, 382],
+      ],
+    ],
+  });
+  return (
+    spray(300, 160, 260, 200, "#d08a50", 0.85) +
+    hand(44, 46, 0.52, -10, OCHRE) +
+    farHerd(
+      [
+        ["stag", 146, 52, 0.24],
+        ["stag", 480, 50, 0.24, -1],
+      ],
+      CLAY,
+      0.6,
+    ) +
+    pigment(
+      patch("M-10 366C150 356 440 358 610 368V420H-10Z", SOOT) +
+        zebu(1, 92, CREAM, CHALK) +
+        zebu(-1, 528, CLAY, STRAW) +
+        patch(
+          "M286 132C252 150 236 220 238 290 254 300 270 300 282 296 300 250 306 190 306 140Z",
+          RED_OCHRE,
+          spray(260, 180, 30, 70, RUST, 1),
+        ) +
+        limb(
+          [
+            [380, 14, 11],
+            [376, 390, 12],
+          ],
+          STRAW,
+        ) +
+        herder.paint +
+        shaded(oval(262, 262, 17, 23, BRIGHT), spray(256, 254, 13, 14, CHALK, 1)) +
+        limb(
+          [
+            [262, 240, 9],
+            [264, 230, 9],
+          ],
+          HIDE,
+        ),
+    ) +
+    fineLines(
+      herder.lines +
+        strokes(
+          [
+            [372, 60, 16, 4],
+            [372, 74, 16, 4],
+            [371, 88, 16, 4],
+          ],
+          5,
+          BLOOD,
+        ) +
+        dots(
+          [
+            [30, 386],
+            [120, 394],
+            [210, 388],
+            [420, 392],
+            [500, 388],
+            [570, 394],
+          ],
+          5,
+          CLAY,
+        ) +
+        strokes(
+          [
+            [20, 230, 14, 6],
+            [60, 220, 14, 6],
+            [40, 262, 14, 6],
+            [90, 250, 14, 6],
+          ],
+          4,
+          CLAY,
+        ) +
+        strokes(
+          [
+            [560, 230, -14, 6],
+            [530, 222, -14, 6],
+            [584, 260, -14, 6],
+            [540, 256, -14, 6],
+          ],
+          4,
+          HIDE,
         ),
     )
   );
 };
 
-const oneLeggedHerder = () => {
-  const zebu = (x, y, size, look) =>
-    placed(
-      x,
-      y,
-      size,
-      0,
-      rimmedLimbs(
-        [
-          [
-            [-70, -8, 60],
-            [0, -4, 66],
-            [54, -10, 60],
-          ],
-          [
-            [-74, 6, 30],
-            [-72, 92, 15],
-          ],
-          [
-            [-46, 6, 26],
-            [-44, 92, 14],
-          ],
-          [
-            [40, 6, 26],
-            [40, 92, 14],
-          ],
-          [
-            [62, 6, 26],
-            [66, 92, 15],
-          ],
-          [
-            [60, -14, 46],
-            [96, -44, 32],
-            [118, -28, 24],
-          ],
-          [
-            [30, -34, 34],
-            [36, -54, 26],
-          ],
-        ],
-        "#f0dcb8",
-        COAL,
-        9,
-      ) +
-        rimmed(
-          [
-            [94, -56, 12],
-            [70, -90, 11],
-            [80, -140, 5],
-          ],
-          "#fffaf0",
-          COAL,
-          7,
-        ) +
-        rimmed(
-          [
-            [98, -56, 12],
-            [126, -86, 11],
-            [122, -140, 5],
-          ],
-          "#fffaf0",
-          COAL,
-          7,
-        ) +
-        oval(106, -42, 5, 5, COAL),
-      look,
-    );
-  const herder = person({
-    size: 1,
-    skin: "#8a3c1c",
-    light: "#f09050",
-    hair: "short",
-    pelt: "#d8281c",
-    mark: "#fff0c8",
-    hip: [292, 214],
-    chest: [296, 136],
-    head: [310, 76],
-    arms: [
-      [
-        [340, 150],
-        [372, 118],
-      ],
-      [
-        [336, 176],
-        [372, 146],
-      ],
-    ],
-    legs: [
-      [
-        [288, 290],
-        [288, 370],
-        [312, 382],
-      ],
-      [
-        [352, 252],
-        [306, 300],
-        [300, 320],
-      ],
-    ],
-  });
-  return (
-    spray(300, 170, 330, 230, "#f0a03c", 0.98) +
-    pigment(
-      fill("M-10 366C140 350 460 352 612 366V420H-10Z", "#2c1a10") +
-        zebu(110, 268, 0.94, 1) +
-        zebu(516, 268, 0.94, -1) +
-        fill(
-          "M270 116C240 150 232 230 236 290L292 268 312 120Z",
-          "#d8281c",
-          `stroke="${COAL}" stroke-width="8"`,
-        ) +
-        herder.paint +
-        bar(376, 390, 376, 18, 9, "#f0d090", 7) +
-        rimmed(
-          [
-            [364, 118, 17],
-            [390, 118, 15],
-          ],
-          "#8a3c1c",
-          COAL,
-          5,
-        ) +
-        rimmed(
-          [
-            [364, 148, 17],
-            [390, 146, 15],
-          ],
-          "#8a3c1c",
-          COAL,
-          5,
-        ) +
-        inked("M246 224C232 236 228 262 246 270S274 250 264 232L260 214H250Z", "#f0b838", "", 7),
-    ) +
-    fineLines(herder.lines)
-  );
-};
-
 export const TECHS = {
   "Local Pastures": { seed: 356, draw: cowMeadow },
-  "Dog Herding": { seed: 357, draw: sheepDog },
-  Herding: { seed: 358, draw: oneLeggedHerder },
+  "Dog Herding": { seed: 357, draw: crouchingDog },
+  Herding: { seed: 358, draw: herderAndZebu },
 };

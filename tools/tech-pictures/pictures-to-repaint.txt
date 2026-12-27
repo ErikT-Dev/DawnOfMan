@@ -1,32 +1,3 @@
-Bronze Armor
-Bronze Jewelry
-Bronze Tools
-Bronze
-Tin
-Iron Tools
-Iron
-Iron Ore Mine
-Sailboat
-Shipyard
-Sail
-Herding
-Watering
-Water Well
-Administration
-Market
-Grain Receipt
-Granary
-Metal Money
-Obsidian Money
-Currency
-Water System
-Wine
-Palisade
-Village
-Hunting Camp
-Stretcher
-Household
-Cooking Items
 Treasury
 Economic Power
 Metal Coins

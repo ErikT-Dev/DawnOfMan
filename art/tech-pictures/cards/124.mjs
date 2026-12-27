@@ -1,285 +1,421 @@
-import { flame } from "../fire_and_stones.mjs";
-import { stroke, fill, spray, oval, dots, pigment, COAL, fineLines } from "../paint.mjs";
-import { limb, placed, around } from "../shapes.mjs";
-import { rimmed, inked, posed, STANDING } from "../small_parts.mjs";
-import { box, puffs } from "../workshop_parts.mjs";
-import { jar } from "../trade_parts.mjs";
+import { blaze } from "../fire_and_stones.mjs";
+import {
+  H,
+  dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
+  pigment,
+  shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BLOOD,
+  BONE,
+  BRIGHT,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  HIDE,
+  OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bulk, farHerd, grass, patch, ripples } from "../patches.mjs";
+import { inPose } from "../poses.mjs";
+import { around, limb, limbs, placed } from "../shapes.mjs";
 
-const aqueduct = () => {
-  const stoneWork = "#f4e2bc";
-  const arch = (x, base, w, top) =>
-    fill(`M${x - w} ${base}V${top + w}A${w} ${w} 0 0 1 ${x + w} ${top + w}V${base}Z`, COAL) +
-    fill(
-      `M${x - w + 6} ${base}V${top + w}A${w - 6} ${w - 6} 0 0 1 ${x + w - 6} ${top + w}V${base}Z`,
-      "#8cc4d8",
-    );
+const archesOverTheValley = () => {
+  const arch = (x, y, half, tall) =>
+    `M${x - half} ${y}V${y - tall + half}C${x - half} ${y - tall - half * 0.3} ${x + half} ${y - tall - half * 0.3} ${x + half} ${y - tall + half}V${y}Z`;
+  const holes =
+    [66, 206, 346].map((x) => arch(x, 372, 48, 158)).join("") +
+    [32, 102, 172, 242, 312, 382].map((x) => arch(x, 168, 23, 70)).join("");
+  const mason = inPose("standing", {
+    at: [556, 292],
+    size: 0.62,
+    look: -1,
+    skin: COAL,
+    light: HIDE,
+    pelt: OCHRE,
+    hair: "bun",
+    arms: [
+      [
+        [30, -50],
+        [62, -30],
+      ],
+      [
+        [34, -40],
+        [64, -18],
+      ],
+    ],
+  });
   return (
-    fill("M0 0H600V300H0Z", "#8cc4d8", 'opacity=".9" filter="url(#melt)"') +
+    spray(300, 220, 330, 190, "#f0c080", 0.6) +
+    hand(560, 44, 0.52, 8, BLOOD) +
+    farHerd([
+      ["stag", 206, 290, 0.2],
+      ["bison", 66, 318, 0.42],
+    ]) +
     pigment(
-      box(
-        -20,
-        62,
-        528,
-        320,
-        stoneWork,
-        spray(160, 120, 200, 90, "#ffffff", 0.7) + spray(420, 280, 120, 120, "#b08858", 0.6),
-        12,
+      patch(
+        "M-10 336C60 316 110 340 200 330S360 316 430 336 560 330 610 336V420H-10Z",
+        HIDE,
+        spray(300, 330, 320, 26, CLAY, 0.8),
       ) +
-        [40, 118, 196, 274, 352, 430].map((x) => arch(x, 176, 27, 108)).join("") +
-        box(-20, 172, 528, 20, "#d8b880", "", 8) +
-        [70, 226, 382].map((x) => arch(x, 400, 60, 214)).join("") +
-        limb(
-          [
-            [-20, 58, 24],
-            [508, 58, 24],
-          ],
-          COAL,
+        shaded(
+          fill(`M-10 58H424V376H-10Z${holes}`, CREAM, 'fill-rule="evenodd"'),
+          spray(120, 90, 220, 70, CHALK, 1) + spray(300, 380, 330, 90, CLAY, 0.9),
         ) +
         limb(
           [
-            [-20, 56, 15],
-            [508, 56, 15],
+            [-10, 182, 17],
+            [430, 182, 17],
           ],
-          "#2c8cc0",
+          CLAY,
         ) +
-        rimmed(
+        limb(
           [
-            [506, 58, 18],
-            [546, 84, 22],
-            [552, 180, 26],
-            [552, 324, 32],
+            [-10, 56, 26],
+            [440, 56, 26],
           ],
-          "#2c8cc0",
-          COAL,
-          9,
+          HIDE,
         ) +
-        fill(
-          "M-10 362C60 330 120 350 160 372 240 340 300 350 330 374 400 350 440 366 470 384H612V420H-10Z",
-          "#6a9a3c",
-          `stroke="${COAL}" stroke-width="8"`,
+        patch(
+          "M-10 36H420C466 36 482 62 480 100V346H436V110C436 78 430 66 410 64H-10Z",
+          CHALK,
+          spray(300, 60, 300, 12, CLAY, 0.5) + spray(476, 220, 16, 140, CLAY, 0.7),
         ) +
-        inked("M482 330H612V388H500Z", "#d8b880", "", 10) +
-        oval(552, 330, 62, 14, "#5ac0e0") +
-        posed({
-          at: [430, 352],
-          size: 0.9,
-          look: 1,
-          ...STANDING,
-          arms: [
-            [
-              [16, -18],
-              [30, -26],
-            ],
-          ],
-          skin: "#6a2c16",
-          pelt: "#c8301c",
-        }),
+        patch("M392 336H532L518 398H406Z", BLOOD, spray(430, 346, 70, 30, RUST, 1)) +
+        shaded(oval(462, 338, 72, 17, CHALK), spray(480, 346, 50, 8, CLAY, 0.8)) +
+        mason.paint,
     ) +
     fineLines(
-      stroke(
-        "M20 92H60M100 92H150M200 92H240M300 92H340M400 92H450M140 230H156M296 250H312M452 230H480M452 280H490M452 320H470M140 290H156M300 310H314",
-        5,
-        "#a87e4c",
-      ) +
-        stroke("M546 100V160M558 190V250M546 270V316M30 56H80M180 56H240M340 56H390", 5, "#d0f0fc"),
+      mason.lines +
+        ripples(
+          [
+            [10, 50, 5],
+            [180, 49, 5],
+            [340, 50, 2],
+          ],
+          5,
+          CLAY,
+        ) +
+        stroke("M450 120Q446 220 452 320M466 110Q470 220 464 324", 5, CLAY) +
+        dots(
+          [
+            [20, 206],
+            [136, 210],
+            [276, 206],
+            [400, 212],
+            [136, 260],
+            [276, 270],
+            [404, 270],
+            [136, 330],
+            [276, 326],
+          ],
+          5,
+          CLAY,
+        ) +
+        stroke("M414 370 430 356 446 370 462 356 478 370 494 356 510 370", 5, OCHRE) +
+        dots(
+          [
+            [430, 312],
+            [492, 308],
+            [504, 322],
+            [418, 322],
+          ],
+          5,
+          CHALK,
+        ) +
+        grass(5, 392, OCHRE),
     )
   );
 };
 
-const vaultedCellar = () => {
-  const vault = (x, y, w, h) =>
-    `M${x - w} ${y + h}V${y}C${x - w} ${y - w * 0.9} ${x + w} ${y - w * 0.9} ${x + w} ${y}V${y + h}Z`;
-  const sunk = (x, y, size, colour) =>
-    oval(x, y + 46 * size, 96 * size, 30 * size, "#0c0808") +
+const jarsUnderTheVault = () => {
+  const jarAt = (x, y, size, colour, light) =>
     placed(
       x,
       y,
       size,
       0,
-      inked(
-        "M-34-104H34L30-84C84-62 92 10 78 48 40 66-40 66-78 48-92 10-84-62-30-84Z",
+      patch(
+        "M-34-104H34L28-78C84-56 104-10 96 44 88 84 60 100 40 104H-40C-60 100-88 84-96 44-104-10-84-56-28-78Z",
         colour,
-        spray(-30, -30, 34, 54, "#ffd8a0", 0.95) + spray(56, 20, 30, 60, "#3a1008", 0.7),
-        10,
+        spray(-36, -30, 70, 70, light, 1) + spray(40, 96, 110, 70, COAL, 0.8),
       ) +
-        oval(0, -104, 40, 13, COAL) +
-        inked("M-34-108Q0-136 34-108 0-94-34-108Z", "#f0dcb0", "", 7),
+        bulk(
+          [
+            [
+              [-34, -104, 19],
+              [0, -110, 24],
+              [34, -104, 19],
+            ],
+          ],
+          CREAM,
+          { light: CHALK, shade: CLAY },
+        ),
     );
   return (
+    spray(300, 120, 320, 180, "#a4683a", 0.5) +
     pigment(
-      fill(vault(300, 210, 290, 230), COAL) +
-        fill(vault(300, 214, 274, 230), "#8a5a3c") +
-        fill(vault(300, 214, 232, 230), COAL) +
-        fill(vault(300, 216, 220, 230), "#6a4028") +
-        fill(vault(300, 218, 178, 230), COAL) +
-        fill(vault(300, 220, 168, 230), "#4a2a1c") +
-        fill(vault(300, 222, 130, 170), "#1c100c") +
-        spray(300, 170, 200, 130, "#ffb040", 0.95) +
-        fill(
-          "M-10 330C160 306 440 306 612 330V420H-10Z",
-          "#b0804c",
-          `stroke="${COAL}" stroke-width="9"`,
+      patch(
+        "M20 420V240C20 96 140 10 292 10S566 96 566 240V420Z",
+        HIDE,
+        spray(290, 40, 260, 80, CLAY, 1),
+      ) +
+        patch(
+          "M58 420V250C58 122 160 48 292 48S528 122 528 250V420Z",
+          COAL,
+          spray(292, 150, 200, 130, BRIGHT, 0.9),
         ) +
-        [0, 1, 2, 3, 4]
-          .map((k) => box(470 + k * 26, 296 - k * 34, 150, 38, "#a89880", "", 8))
+        [
+          [430, 380, 200],
+          [448, 344, 190],
+          [466, 308, 180],
+          [484, 272, 170],
+        ]
+          .map(([x, y, w], k) =>
+            patch(
+              `M${x} ${y - 22}H${x + w}V${y + 40}H${x}Z`,
+              k % 2 === 0 ? BONE : CREAM,
+              spray(x + 40, y - 18, 100, 14, CHALK, 1) + spray(x + 60, y + 20, 120, 14, HIDE, 0.9),
+            ),
+          )
           .join("") +
-        sunk(196, 272, 0.62, "#c8602c") +
-        sunk(330, 268, 0.6, "#d87a38") +
-        sunk(100, 326, 1.02, "#d86a30") +
-        sunk(272, 338, 1.08, "#e8843c") +
-        sunk(438, 332, 1, "#d86a30") +
-        stroke("M300 44V96", 7, "#d8b070") +
-        inked("M270 100H330C328 124 272 124 270 100Z", "#d8b070", "", 8) +
-        flame(300, 102, 0.42, "#e8501c", "#f8b030", "#fff4c0"),
+        jarAt(206, 262, 0.62, HIDE, CLAY) +
+        jarAt(362, 262, 0.62, HIDE, CLAY) +
+        jarAt(108, 316, 0.86, RUST, STRAW) +
+        jarAt(420, 322, 0.84, RUST, STRAW) +
+        jarAt(268, 320, 0.98, OCHRE, CHALK) +
+        patch("M-10 392C120 384 420 384 610 394V420H-10Z", SOOT) +
+        patch("M262 122H322C318 140 306 146 292 146S266 140 262 122Z", CREAM),
     ) +
+    blaze(292, 122, 0.42) +
     fineLines(
-      around(15, 300, 214, 254, 208, Math.PI, Math.PI * 2)
-        .map(([x, y]) =>
-          stroke(`M${x} ${y}L${300 + (x - 300) * 1.075} ${214 + (y - 214) * 1.075}`, 6, "#2a140c"),
-        )
-        .join("") +
-        stroke(
-          "M52 336Q100 350 148 336M220 350Q272 364 324 350M392 342Q438 354 484 342",
+      stroke("M282 48 266 122M302 48 318 122", 4, CLAY) +
+        strokes(
+          around(13, 292, 240, 252, 210, Math.PI * 1.04, Math.PI * 2).map(([x, y]) => [
+            x,
+            y,
+            (x - 292) * 0.07,
+            (y - 240) * 0.07,
+          ]),
           6,
-          "#6a2410",
+          SOOT,
         ) +
-        stroke("M8 8 70 60M8 50 50 40M40 8 34 46M20 24 58 20", 3.5, "#d8d0c4"),
+        stroke("M36 316Q108 336 180 316M350 322Q420 342 490 322", 6, CREAM) +
+        stroke(
+          "M178 322 200 338 222 324 244 342 266 328 288 342 310 326 332 338 358 322",
+          7,
+          BLOOD,
+        ) +
+        dots(
+          [
+            [214, 290],
+            [240, 294],
+            [268, 296],
+            [296, 294],
+            [322, 290],
+          ],
+          5,
+          BLOOD,
+        ) +
+        dots(
+          [
+            [40, 402],
+            [160, 398],
+            [360, 402],
+            [500, 400],
+          ],
+          5,
+          CLAY,
+        ) +
+        dots(
+          [
+            [36, 40],
+            [60, 30],
+            [44, 66],
+            [546, 36],
+            [566, 62],
+          ],
+          5,
+          OCHRE,
+        ),
     )
   );
 };
 
-const grapeJar = () => {
-  const cluster = (x, y, look) =>
-    puffs(
-      [
-        [0, 0],
-        [28, -2],
-        [56, 2],
-        [84, -2],
-        [12, 26],
-        [42, 26],
-        [70, 26],
-        [26, 52],
-        [56, 52],
-        [40, 78],
-      ].map(([dx, dy]) => [x + dx * look, y + dy, 17]),
-      "#7a3ca0",
-      COAL,
-      5,
-    );
-  const shine = (x, y, look) =>
-    dots(
-      [
-        [0, 0],
-        [28, -2],
-        [56, 2],
-        [84, -2],
-        [12, 26],
-        [42, 26],
-        [70, 26],
-        [26, 52],
-        [56, 52],
-        [40, 78],
-      ].map(([dx, dy]) => [x + dx * look - 5, y + dy - 6]),
-      4.5,
-      "#e0b8f8",
-    );
-  const leaf = (x, y, size, turn) =>
+const jarBesideGrapes = () => {
+  const berries = [
+    [-72, 0],
+    [-36, -6],
+    [0, 0],
+    [36, -6],
+    [72, 0],
+    [-54, 30],
+    [-18, 28],
+    [18, 30],
+    [54, 28],
+    [-38, 60],
+    [0, 60],
+    [36, 60],
+    [-20, 92],
+    [18, 92],
+    [0, 124],
+  ];
+  const leaf = (x, y, size, turn, colour) =>
     placed(
       x,
       y,
       size,
       turn,
-      inked(
-        "M0 34C-14 22-40 30-44 8-52-8-34-18-26-14-26-36-8-40 0-50 8-40 26-36 26-14 34-18 52-8 44 8 40 30 14 22 0 34Z",
-        "#7ab03c",
-        stroke("M0 34V-36M0 14-28 2M0 14 28 2", 5, "#3a6a1c"),
-        8,
-      ),
+      patch(
+        "M0 44C-14 30-34 40-50 28-40 14-56-2-60-18-40-16-34-34-26-50-14-40-6-44 0-60 6-44 14-40 26-50 34-34 40-16 60-18 56-2 40 14 50 28 34 40 14 30 0 44Z",
+        colour,
+        spray(-14, -14, 40, 36, STRAW, 0.8),
+      ) + stroke("M0 40V-34M0 12-30-12M0 12 30-12", 5, HIDE),
     );
+  const drinker = inPose("sitting", {
+    at: [540, 336],
+    size: 0.56,
+    look: -1,
+    skin: COAL,
+    light: HIDE,
+    pelt: OCHRE,
+    hair: "bun",
+    arms: [
+      [
+        [34, -58],
+        [52, -104],
+      ],
+      [
+        [44, -50],
+        [62, -96],
+      ],
+    ],
+  });
   return (
-    spray(300, 200, 280, 220, "#2a0610", 0.75) +
+    spray(180, 200, 240, 200, "#c2562f", 0.6) +
+    hand(46, 48, 0.52, -10, OCHRE) +
     pigment(
-      stroke(
-        "M196 74C130 40 70 60 20 110M404 74C470 40 530 60 580 110M196 74C250 20 350 20 404 74",
-        17,
-        COAL,
-      ) +
-        stroke(
-          "M196 74C130 40 70 60 20 110M404 74C470 40 530 60 580 110M196 74C250 20 350 20 404 74",
-          8,
-          "#a87038",
-        ) +
-        jar(
-          300,
-          220,
-          1.72,
-          "#fbecc8",
-          "#ffffff",
-          box(-80, -30, 160, 46, "#5a1c4a", "", 6) + stroke("M-70 40H70M-70 52H70", 5, "#a8401c"),
-        ) +
-        cluster(150, 140, -1) +
-        cluster(450, 140, 1) +
-        leaf(182, 84, 1.1, -30) +
-        leaf(418, 84, 1.1, 30) +
-        leaf(60, 92, 0.9, 20) +
-        leaf(540, 92, 0.9, -20) +
-        inked(
-          "M462 304H560C558 346 536 352 520 354V378H544V390H478V378H502V354C486 352 464 346 462 304Z",
-          "#e8b048",
-          spray(488, 320, 20, 24, "#fff4c8", 0.9),
-          9,
-        ) +
-        oval(511, 304, 48, 11, COAL) +
-        oval(511, 305, 40, 7, "#a81c50") +
-        rimmed(
+      patch("M-10 384C150 376 440 378 610 386V420H-10Z", SOOT) +
+        bulk(
           [
-            [118, 300, 30],
-            [112, 340, 24],
-            [106, 366, 24],
-            [140, 376, 18],
+            [
+              [270, 18, 15],
+              [380, 34, 19],
+              [480, 22, 17],
+              [610, 40, 15],
+            ],
           ],
-          "#e0a060",
-          COAL,
-          8,
+          HIDE,
+          { light: CLAY, shade: SOOT },
         ) +
-        rimmed(
+        limb(
           [
-            [62, 290, 30],
-            [54, 326, 24],
-            [48, 352, 24],
-            [82, 362, 18],
+            [404, 34, 13],
+            [400, 100, 11],
           ],
-          "#c87a40",
-          COAL,
-          8,
+          HIDE,
         ) +
-        puffs(
+        leaf(498, 88, 1.1, 14, BRIGHT) +
+        leaf(310, 74, 0.94, -16, OCHRE) +
+        berries
+          .map(([x, y], k) =>
+            shaded(
+              oval(398 + x * 1.12, 120 + y * 1.2, 27, 26, k % 3 === 1 ? SOOT : COAL),
+              spray(390 + x * 1.12, 110 + y * 1.2, 17, 15, k % 3 === 1 ? RUST : "#8d8073", 1),
+            ),
+          )
+          .join("") +
+        limbs(
           [
-            [24, 384, 12],
-            [50, 388, 12],
-            [78, 384, 12],
-            [104, 392, 12],
-            [132, 396, 12],
-            [160, 390, 12],
+            [
+              [132, 84, 17],
+              [84, 92, 17],
+              [78, 146, 17],
+              [104, 178, 15],
+            ],
+            [
+              [208, 84, 17],
+              [256, 92, 17],
+              [262, 146, 17],
+              [236, 178, 15],
+            ],
           ],
-          "#7a3ca0",
-          COAL,
-          4,
+          CREAM,
+        ) +
+        patch(
+          "M130 48H210L200 116C262 148 270 210 250 264 234 318 204 356 194 392H146C136 356 106 318 90 264 70 210 78 148 140 116Z",
+          CREAM,
+          spray(130, 180, 60, 110, CHALK, 1) + spray(240, 280, 60, 140, CLAY, 1),
+        ) +
+        bulk(
+          [
+            [
+              [124, 48, 18],
+              [170, 42, 22],
+              [216, 48, 18],
+            ],
+          ],
+          CLAY,
+          { light: STRAW, shade: HIDE },
+        ) +
+        drinker.paint +
+        patch(
+          "M478 256H518C520 274 512 284 502 286V298H494V286C484 284 476 274 478 256Z",
+          BRIGHT,
+          spray(488, 262, 14, 14, CHALK, 1),
         ),
     ) +
     fineLines(
-      shine(150, 140, -1) +
-        shine(450, 140, 1) +
-        around(5, 300, 206, 1, 1)
-          .map((unused, k) => stroke(`M${212 + k * 35} 206q9-20 18 0t18 0`, 5, "#f0c0e0"))
-          .join(""),
+      drinker.lines +
+        stroke("M84 200Q170 216 256 200M94 278Q170 294 246 278", 8, BLOOD) +
+        dots(
+          Array.from({ length: 6 }, (unused, k) => [105 + k * 26, 226 - Math.abs(k - 2.5)]),
+          7,
+          COAL,
+        ) +
+        dots(
+          Array.from({ length: 5 }, (unused, k) => [118 + k * 26, 244]),
+          7,
+          COAL,
+        ) +
+        dots(
+          [
+            [132, 260],
+            [158, 262],
+            [184, 262],
+            [210, 260],
+          ],
+          6,
+          COAL,
+        ) +
+        stroke("M560 40q20 10 10 26t10 22", 4, HIDE) +
+        dots(
+          [
+            [300, 394],
+            [340, 398],
+            [400, 394],
+            [450, 398],
+            [60, 396],
+          ],
+          6,
+          CLAY,
+        ),
     )
   );
 };
 
 export const TECHS = {
-  "Water System": { seed: 371, draw: aqueduct },
-  Cellars: { seed: 372, draw: vaultedCellar },
-  Wine: { seed: 373, draw: grapeJar },
+  "Water System": { seed: 371, draw: archesOverTheValley },
+  Cellars: { seed: 372, draw: jarsUnderTheVault },
+  Wine: { seed: 373, draw: jarBesideGrapes },
 };
