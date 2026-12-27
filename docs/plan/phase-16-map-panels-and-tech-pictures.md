@@ -1043,6 +1043,7 @@ Weekly usage at the start: 24 %.
 | Fixer F4.10 | 24 | 170,485 | 35 | done; the coordinator looked at the sheet |
 | Fixer F4, last edges and rulebook page | 11 | 183,321 | 37 | done; page published |
 | Fixer F3 | 35 | 132,276 | 39 | done; screenshots are WebP, 57 MB |
+| Releaser | 28 | 121,411 | 28 | done; GitHub run 52176668385 green |
 
 #### Finisher (2026-12-27)
 
