@@ -1,6 +1,6 @@
 # Phase 16: Map, panels and tech pictures
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -540,6 +540,10 @@ Settled while the screenshots were made smaller, finding F3 (Q176).
   phase). The model previews stay PNG. Option: quality 80, about a quarter larger. Shows up in `harness/screens/`.
 - Protected (WF-04), `tools/harness/picturesSection.ts` and its test: the harness report also shows WebP pictures, or the island screenshots would be missing
   from it. Option: none. Shows up in the report's section "Models and the island".
+
+- Protected (WF-04), the new checks of the tech pictures and the match pictures: `tools/tech-pictures/` (`readTechScenes.ts`, `TechScene.ts`,
+  `TECH_PICTURES_FOLDER.ts`, `techPictures.test.ts`, `techScenes.test.ts`) checks that every tech has its own picture and scene, and
+  `tools/harness/measureMatchPictures.test.ts` checks the budget `match-pictures`. Option: none. Shows up in `npm run check`.
 
 ## Waiting for the owner
 
@@ -1217,4 +1221,62 @@ note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
 
 ## Report
 
-Written by the releaser.
+Written by the releaser (2026-12-27).
+
+### What was built
+
+- **The shore is discovered.** You see a face-down tile only next to a face-up one, so the outline of the island appears tile by tile.
+- **Scouting in steps.** Uncover one tile, then another, then move your unit onto one of them or stay.
+- **Everything is chosen on the map.** Moving, scouting, attacking, creating, building and the rest: the possible tiles glow and you click
+  one. No screen lists tiles by number; a tile is named by what is on it.
+- **A new look.** Sea, fog and shore on the map, drawn storms, animals and baskets on event tiles, painted icons, slate panels in a
+  match and pale hide on the screens before it, with 3 background pictures.
+- **Clearer panels.** The stats panel shows the most important things first, board actions say what they give, an icon stands before
+  every stat, and Find, the chat, the selected tile and "Your tile bonuses" share one place.
+- **A cave painting for each of the 456 techs**, small on the card and large when you point at it. The old card pictures are gone.
+
+### What to try after the deploy
+
+Open the home screen twice (another picture at a new visit). Start a match: it opens near your own tribe, with fog around it. Scout, move,
+create and build by clicking tiles. Use Find and the chat under the tribes panel, and click a line of "Your tile bonuses". Point at a tech
+to see its painting large.
+
+**Matches and saved games from before the deploy close and cannot be continued.** Accounts and match histories stay. Open pages ask to be
+reloaded.
+
+### Differences from the plan
+
+- The tech pictures of parts 17.1 to 17.12 first came out against your style rules: outlines, blue, green and purple, and some letters.
+  337 pictures were redrawn and 23 others corrected, and a new check fails when a picture uses colours outside the cave paints. The check
+  sees colours only; outlines and writing were judged by eye. Symbols keeps its cave signs, since they are the tech itself (Q175.5).
+- The screenshots of the browser tests are saved in a smaller picture format (WebP): the folder is 57 MB, instead of 637 MB in the old
+  format (147 MB before this phase).
+- The browser tests of the largest screen size run in two jobs, since one job came too close to its time limit.
+- Point 18 of your note (the order of the work) ends only with the deploy.
+
+### Decisions
+
+All are under **For the owner's approval** above, the protected changes included. One is **hard to undo**: the way a match is saved changes
+(Q151.1), which is why running matches close. One rule works differently in a way you might notice: a tile you have not discovered can no
+longer be domesticated (Q158.3).
+
+### The review
+
+The review found the work ready after fixes; 16 of the note's 18 points were met.
+
+| Finding | What it was | What happened |
+|---|---|---|
+| F1 | A browser test failed when two units had the same name. | Fixed. |
+| F2 | A browser job took 19 of its 20 minutes. | Split in two jobs. |
+| F3 | The new screenshots made the repository about 490 MB larger. | Retaken as WebP. |
+| F4 | Many tech pictures broke your style rules. | 337 redrawn, 23 corrected, colour check added. |
+| F5 | "Scout" showed when the game would refuse it. | Fixed. |
+| F6 | 12 decisions had no line for your approval. | Added. |
+| F7 | The folder of the picture checks was not protected. | Protected. |
+| F8 | An old decision still allowed the old card pictures. | Corrected. |
+
+### Checks
+
+Before the push: the full check passed in 4.46 minutes (budget 5), and the long end-of-phase run passed. The result of GitHub's check is in
+the run for the pushed commit. A chat test ("a chat of hundreds of messages") failed once on this computer earlier and then passed 6 times
+in a row; the cause is not known.
