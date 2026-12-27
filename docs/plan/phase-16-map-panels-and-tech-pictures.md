@@ -1,6 +1,6 @@
 # Phase 16: Map, panels and tech pictures
 
-Status: in progress
+Status: waiting for the owner (a look at the first batch of tech pictures)
 
 ## Goal
 
@@ -872,6 +872,7 @@ Weekly usage at the start: 24 %.
 | Builder 14 | 15 | 238,194 | 41 | stopped by the owner; checks left |
 | Builder 14, rest | 51 | 185,810 | 61 | done |
 | Builder 15 | 23 | 231,530 | 40 | done |
+| Builder 16 | 20 | 245,300 | 43 | done; waiting for the owner to look at the pictures |
 
 ## Report
 
