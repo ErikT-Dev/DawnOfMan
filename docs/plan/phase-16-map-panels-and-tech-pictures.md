@@ -534,6 +534,13 @@ Settled while the ground for finding F4 was made (Q175).
 - Q175.6: in Body Language (7) the folded arms are told apart by tone, one paler than the other before a browner chest, and the drops in Earthenware (40) are chalk
   instead of blue-grey. Option: arms that run into the chest, and the blue-grey drops. Shows up on the two cards.
 
+Settled while the screenshots were made smaller, finding F3 (Q176).
+
+- Q176.1: the browser tests save their screenshots as WebP at quality 70 instead of PNG, so the folder is 57 MB instead of 637 MB (147 MB before this
+  phase). The model previews stay PNG. Option: quality 80, about a quarter larger. Shows up in `harness/screens/`.
+- Protected (WF-04), `tools/harness/picturesSection.ts` and its test: the harness report also shows WebP pictures, or the island screenshots would be missing
+  from it. Option: none. Shows up in the report's section "Models and the island".
+
 ## Waiting for the owner
 
 - [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -1054,8 +1061,11 @@ Findings:
   - Fixed (2026-12-27): two jobs with Playwright's `--shard`, 38 tests each, together the same 76 as before. By the times of run 52131715539 they take about 9
     and 11 minutes, the setup included. The Deploy workflow looks only at the conclusion of the whole Check run, so the jobs' names do not matter to it.
   - For the releaser: 1920x1080 is still one job and took 17.8 minutes in that run.
-- [ ] **F3** The retaken screenshots grow `harness/screens/` by about 490 MB, for good once merged. The coordinator took that commit (f460009, never
+- [x] **F3** The retaken screenshots grow `harness/screens/` by about 490 MB, for good once merged. The coordinator took that commit (f460009, never
   pushed) off the branch. After the other fixes: retake them in a much smaller form and record how.
+  - Fixed (2026-12-27): retaken as WebP at quality 70 (Q176). `harness/screens/` goes from 147 MB to 57 MB, against 637 MB as PNG; the old PNG screenshots go in the
+    same commit, and the 44 model previews stay PNG. The 33 spec files that take them and the one of the larger screen message passed with two workers: 204 tests, 25.7 minutes.
+    Looked at 1280x720: the game screen, the Discoveries window with a large picture and with a mastered card, the lobby and the waiting room look right.
 
 After the fixes of F1, F2 and F5 to F8 `npm run check` passed in 4.41 minutes, and so did the browser tests of the screens they touch.
 

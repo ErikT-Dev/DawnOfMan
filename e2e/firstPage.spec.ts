@@ -6,6 +6,7 @@ import {
   TOO_NARROW_SCREEN,
 } from "./expectOnlyLargerScreenMessage";
 import { hasHorizontalScrolling } from "./hasHorizontalScrolling";
+import { screenshot } from "./screenshot";
 import { test } from "./test";
 
 async function expectNoAccessibilityViolations(page: Page): Promise<void> {
@@ -19,7 +20,7 @@ test("shows the game name as its heading at a desktop size", async ({ page }, te
   await expect(page.getByText(LARGER_SCREEN_TEXT)).toHaveCount(0);
   expect(await hasHorizontalScrolling(page)).toBe(false);
   await expectNoAccessibilityViolations(page);
-  await page.screenshot({ path: testInfo.snapshotPath("first-page.png") });
+  await screenshot(page, testInfo, "first-page");
 });
 
 test("fills in a username that a new player can use as it is", async ({ page }) => {

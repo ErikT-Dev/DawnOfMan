@@ -6396,3 +6396,16 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      the other and the chest behind them browner. The drops in Earthenware (40) were blue-grey, too small for the check to count, and are chalk. Option: arms that
      run into the chest, and the old drops. Easy to undo.
 - **Where:** `tools/tech-pictures/`, `art/tech-pictures/palette.mjs`, `art/tech-pictures/patches.mjs`, `art/tech-pictures/scenes.txt`, `package.json`.
+
+## Q176. Settled while the browser screenshots were made smaller (phase 16, finding F3)
+
+- **From:** the fixer of finding F3 (2026-12-27).
+- **Questions and solutions:**
+  1. **The form of the screenshots.** As PNG a full retake is 637 MB, since the slate, the hide and the paintings compress badly, and git keeps every version for good.
+     The browser tests save them as lossy WebP at quality 70, which Playwright writes itself, so no dependency is needed. The whole folder is 57 MB, where the PNG
+     files of the earlier phases took 147 MB; small text reads as in the PNG beside it. Options: quality 80, about a quarter larger with no difference seen; only one
+     screen size. Easy to undo.
+  2. **What stays PNG.** The 44 model previews in `harness/screens/models/`, which Blender writes and phase 16 did not change, and the pictures that tests compare
+     with each other, which are never saved. Easy to undo.
+  3. **The harness report** takes both forms in its section "Models and the island" (`tools/harness/picturesSection.ts`, protected). Easy to undo.
+- **Where:** `e2e/screenshot.ts`, `e2e/firstPage.spec.ts`, `harness/screens/`, `tools/harness/picturesSection.ts` and its test.
