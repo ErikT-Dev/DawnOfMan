@@ -165,3 +165,129 @@ export const person = ({ size = 1, hip, chest, head, arms = [], legs = [], ...lo
 const joined = (figures, part) => figures.map((figure) => figure[part]).join("");
 export const painted = (figures) => joined(figures, "paint");
 export const lined = (figures) => joined(figures, "lines");
+
+export const turned = ({ paint, lines }, x, y, size, turn, flip = 1) => ({
+  paint: placed(x, y, size, turn, paint, flip),
+  lines: placed(x, y, size, turn, lines, flip),
+});
+
+const armBands = ([elbowX, elbowY], [wristX, wristY], colour) =>
+  strokes(
+    [0.42, 0.54, 0.66].map((part) => band([wristX, wristY], [elbowX, elbowY], part, 20)),
+    6,
+    colour,
+  );
+
+export const grip = ({
+  at: [x, y],
+  size = 1,
+  turn = 0,
+  flip = 1,
+  skin,
+  light = "#e08a50",
+  rim = "#2a0f08",
+  mark = CREAM,
+  elbow = [-230, 50],
+}) => {
+  const knuckles = [-33, -11, 11, 33];
+  const finger = (level, width, colour) =>
+    limb(
+      [
+        [-14, level, width],
+        [16, level - 2, width],
+        [31, level + 3, width - 3],
+      ],
+      colour,
+    );
+  const thumb = (extra, colour) =>
+    limb(
+      [
+        [-34, -30, 26 + extra],
+        [-8, -52, 22 + extra],
+        [22, -56, 17 + extra],
+      ],
+      colour,
+    );
+  return turned(
+    {
+      paint:
+        shaded(
+          limb(
+            [
+              [...elbow, 74],
+              [elbow[0] * 0.55, elbow[1] * 0.5, 62],
+              [-46, 2, 48],
+            ],
+            skin,
+          ) + oval(-28, 0, 32, 46, skin),
+          spray(-40, -10, 60, 60, light, 0.6),
+        ) +
+        thumb(6, rim) +
+        thumb(0, skin) +
+        knuckles.map((level) => finger(level, 27, rim) + finger(level, 20, skin)).join(""),
+      lines: armBands(elbow, [-46, 2], mark),
+    },
+    x,
+    y,
+    size,
+    turn,
+    flip,
+  );
+};
+
+export const openHand = ({
+  at: [x, y],
+  size = 1,
+  turn = 0,
+  flip = 1,
+  skin,
+  light = "#e08a50",
+  mark = CREAM,
+  long = 220,
+}) =>
+  turned(
+    {
+      paint: shaded(
+        limb(
+          [
+            [0, long, 72],
+            [0, long / 2, 58],
+            [0, -6, 50],
+          ],
+          skin,
+        ) +
+          fill("M-27 0-37-46-34-84 34-88 38-46 26 0Z", skin) +
+          [
+            [-26, -76, -42, -140, 19],
+            [-9, -80, -14, -162, 20],
+            [10, -80, 14, -158, 20],
+            [27, -78, 40, -132, 17],
+          ]
+            .map(([fromX, fromY, toX, toY, width]) =>
+              limb(
+                [
+                  [fromX, fromY, width + 2],
+                  [toX, toY, width - 4],
+                ],
+                skin,
+              ),
+            )
+            .join("") +
+          limb(
+            [
+              [-20, -22, 32],
+              [-54, -48, 24],
+              [-74, -84, 16],
+            ],
+            skin,
+          ),
+        spray(0, -50, 60, 70, light, 0.6),
+      ),
+      lines: armBands([0, long], [0, 0], mark),
+    },
+    x,
+    y,
+    size,
+    turn,
+    flip,
+  );
