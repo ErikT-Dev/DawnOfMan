@@ -1,18 +1,8 @@
 import { ground, stagAt } from "../background.mjs";
-import { person, painted, lined, grip } from "../figures.mjs";
-import {
-  stroke,
-  fill,
-  spray,
-  oval,
-  hand,
-  pigment,
-  shaded,
-  COAL,
-  CREAM,
-  strokes,
-  fineLines,
-} from "../paint.mjs";
+import { lined, painted, person } from "../figures.mjs";
+import { fill, fineLines, hand, oval, pigment, shaded, spray, stroke, strokes } from "../paint.mjs";
+import { COAL, CREAM } from "../palette.mjs";
+import { fist } from "../patches.mjs";
 import { limb, placed } from "../shapes.mjs";
 
 const threeFighters = () => {
@@ -124,14 +114,13 @@ const knottedClub = () => {
     [268, 98, 22],
     [244, 192, 21],
   ];
-  const fist = grip({
+  const holding = fist({
     at: [446, 292],
     size: 1.22,
     turn: -50,
     flip: -1,
     skin: "#c8602e",
     light: "#f0a870",
-    rim: "#3a140a",
     mark: CREAM,
     elbow: [-230, 20],
   });
@@ -146,7 +135,7 @@ const knottedClub = () => {
         club + knots.map(([x, y, r]) => oval(x, y, r, r * 0.92, wood)).join(""),
         spray(130, 40, 110, 60, "#c8783c", 0.8) + spray(220, 190, 130, 50, "#200c06", 0.9),
       ) +
-        fist.paint +
+        holding.paint +
         shaded(
           oval(122, 304, 62, 54, "#3a2a22") + fill("M92 334H154L148 382H100Z", "#3a2a22"),
           spray(100, 280, 40, 36, "#9a8674", 0.9),
@@ -157,7 +146,7 @@ const knottedClub = () => {
         curl(356, 372, 60, 0.9),
     ) +
     fineLines(
-      fist.lines +
+      holding.lines +
         knots
           .map(
             ([x, y, r]) =>

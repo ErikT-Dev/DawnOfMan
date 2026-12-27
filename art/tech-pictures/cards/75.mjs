@@ -18,7 +18,7 @@ import {
 } from "../palette.mjs";
 import { bulk, mirrored, patch } from "../patches.mjs";
 import { around, limb, limbs } from "../shapes.mjs";
-import { inked, posed } from "../small_parts.mjs";
+import { posed } from "../small_parts.mjs";
 
 const rainOfBlessing = () => {
   const skin = "#f0c890";
@@ -62,11 +62,10 @@ const rainOfBlessing = () => {
     pigment(
       heads
         .map(({ x, cloak }) =>
-          inked(
+          patch(
             `M${x - 84} 420C${x - 84} 366 ${x - 40} 338 ${x} 338S${x + 84} 366 ${x + 84} 420Z`,
             cloak,
             spray(x, 360, 50, 30, "#e8a050", 0.4),
-            5,
           ),
         )
         .join("") +

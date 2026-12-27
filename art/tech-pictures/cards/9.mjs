@@ -1,23 +1,22 @@
-import { ground, stagAt, bison, villager } from "../background.mjs";
-import { person, painted, lined } from "../figures.mjs";
+import { bison, ground, stagAt, villager } from "../background.mjs";
+import { lined, painted, person } from "../figures.mjs";
 import { stone } from "../fire_and_stones.mjs";
 import { tufts } from "../fur.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
   chance,
-  hand,
   dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
   pigment,
   shaded,
-  COAL,
-  CREAM,
-  BLOOD,
+  spray,
+  stroke,
   strokes,
-  fineLines,
 } from "../paint.mjs";
+import { BLOOD, BONE, CHALK, COAL, CREAM, HIDE } from "../palette.mjs";
+import { bulk } from "../patches.mjs";
 import { limb, limbs, placed } from "../shapes.mjs";
 
 const scoopedEarth = () => {
@@ -27,7 +26,7 @@ const scoopedEarth = () => {
     "#d8a04c",
   );
   const hole = fill(
-    "M168 172C176 250 160 330 214 372 262 398 350 396 396 366 440 326 428 240 436 172 380 186 230 186 168 172Z",
+    "M128 172C132 250 122 336 186 380 250 408 370 406 424 376 484 330 470 240 478 172 400 186 220 186 128 172Z",
     COAL,
   );
   const pebbles = Array.from({ length: 34 }, () => [next() * 600, 212 + next() * 190]).filter(
@@ -78,12 +77,7 @@ const scoopedEarth = () => {
       [304 + side * (56 - k * 5), 272 + k * 25, 24],
       [304 + side * (17 - k), 266 + k * 24, 17],
     ];
-    return (
-      limb(
-        joints.map(([x, y, width]) => [x, y, width + 8]),
-        "#4a2010",
-      ) + limb(joints, "#f6ecd4")
-    );
+    return bulk([joints], BONE, { light: CHALK, shade: HIDE });
   };
   const hands = [3, 2, 1, 0].map((k) => finger(-1, k) + finger(1, k)).join("");
   const clods = [

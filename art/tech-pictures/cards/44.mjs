@@ -1,6 +1,7 @@
 import { ground } from "../background.mjs";
 import { person } from "../figures.mjs";
 import {
+  H,
   dots,
   fill,
   fineLines,
@@ -24,7 +25,7 @@ import {
   SOOT,
   STRAW,
 } from "../palette.mjs";
-import { farHerd, grass, patch } from "../patches.mjs";
+import { bulk, farHerd, grass, patch } from "../patches.mjs";
 import { around, limb, placed, within } from "../shapes.mjs";
 
 const shiningJug = () => {
@@ -156,10 +157,17 @@ const paintedBelly = () => {
   return (
     spray(300, 200, 330, 220, "#f8e8b8", 0.6) +
     pigment(
-      fill(jar, "#a43c1c", `stroke="#3a1008" stroke-width="10"`) +
+      fill(jar, "#a43c1c") +
         within(
           fill(jar, COAL),
-          wide + bird(110, 186, 1) + bird(236, 206, 1) + bird(362, 206, 1) + wave(262),
+          wide +
+            bird(110, 186, 1) +
+            bird(236, 206, 1) +
+            bird(362, 206, 1) +
+            wave(262) +
+            spray(20, 260, 90, 220, SOOT, 0.9) +
+            spray(580, 260, 90, 220, SOOT, 0.9) +
+            spray(300, 430, 300, 60, SOOT, 0.8),
         ) +
         limb(
           [
@@ -182,13 +190,7 @@ const paintedBelly = () => {
             [556, 138, 23],
           ],
         ]
-          .map(
-            (points) =>
-              limb(
-                points.map(([x, y, width]) => [x, y, width + 7]),
-                "#1c0a06",
-              ) + limb(points, "#8c3418"),
-          )
+          .map((points) => bulk([points], "#8c3418", { light: RUST }))
           .join(""),
     ) +
     fineLines(

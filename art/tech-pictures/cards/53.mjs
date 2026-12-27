@@ -420,7 +420,7 @@ const snaredGoat = () => {
           ],
           "#f8f0dc",
         ) +
-        `<ellipse cx="478" cy="138" rx="78" ry="30" transform="rotate(28 478 138)" fill="none" stroke="#3a160c" stroke-width="17"/><ellipse cx="478" cy="138" rx="78" ry="30" transform="rotate(28 478 138)" fill="none" stroke="#f8f0dc" stroke-width="10"/>`,
+        `<ellipse cx="478" cy="138" rx="78" ry="30" transform="rotate(28 478 138)" fill="none" stroke="#f8f0dc" stroke-width="10"/>`,
     ) +
     fineLines(
       catcher.lines +

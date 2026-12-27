@@ -1,19 +1,9 @@
 import { ground } from "../background.mjs";
 import { person } from "../figures.mjs";
-import {
-  stroke,
-  fill,
-  spray,
-  oval,
-  hand,
-  dots,
-  pigment,
-  shaded,
-  COAL,
-  CREAM,
-  fineLines,
-} from "../paint.mjs";
-import { limb, placed, around } from "../shapes.mjs";
+import { dots, fill, fineLines, hand, oval, pigment, shaded, spray, stroke } from "../paint.mjs";
+import { CLAY, COAL, CREAM, HIDE } from "../palette.mjs";
+import { bulk } from "../patches.mjs";
+import { around, limb, placed } from "../shapes.mjs";
 
 const uprightLoom = () => {
   const warps = Array.from({ length: 17 }, (unused, k) => 172 + k * 16);
@@ -37,28 +27,22 @@ const uprightLoom = () => {
           [-34, 14, 40],
         ],
         [
-          [-34, 4, 20],
-          [-4, -6, 17],
-          [20, -8, 12],
+          [-40, 2, 22],
+          [-4, -16, 17],
+          [34, -22, 13],
         ],
         [
-          [-30, 16, 20],
-          [2, 8, 17],
-          [28, 6, 12],
+          [-36, 16, 22],
+          [4, 6, 17],
+          [44, 2, 13],
         ],
         [
-          [-34, 28, 19],
-          [-4, 24, 16],
-          [20, 22, 11],
+          [-40, 30, 21],
+          [0, 29, 16],
+          [36, 27, 12],
         ],
       ]
-        .map(
-          (points) =>
-            limb(
-              points.map(([px, py, width]) => [px, py, width + 7]),
-              "#1c0a06",
-            ) + limb(points, "#7a2e16"),
-        )
+        .map((points) => bulk([points], HIDE, { light: CLAY }))
         .join(""),
       flip,
     );
@@ -139,7 +123,6 @@ const uprightLoom = () => {
           4,
           "#e04a24",
         ) +
-        stroke("M168 52V216M432 52V216", 3, "#4a2010") +
         dots(
           warps.filter((unused, k) => k % 2 === 0).map((x) => [x, 362]),
           3,

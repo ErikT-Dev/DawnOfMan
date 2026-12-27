@@ -13,7 +13,18 @@ import {
   stroke,
   strokes,
 } from "../paint.mjs";
-import { CHALK, CLAY, COAL, CREAM, EARTH, HIDE, OCHRE, RED_OCHRE, STRAW } from "../palette.mjs";
+import {
+  BONE,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  STRAW,
+} from "../palette.mjs";
 import { bandsOn, bulk, farHerd, patch } from "../patches.mjs";
 import { limb, limbs, placed } from "../shapes.mjs";
 
@@ -342,8 +353,7 @@ const carverOnLog = () => {
           spray(280, 262, 260, 26, "#e8a860", 0.9) + spray(300, 376, 280, 34, "#3a140a", 0.9),
         ) +
         oval(540, 308, 32, 59, "#f0d090") +
-        fill("M378 244 420 244 402 316Z", "#2a0f08") +
-        stroke("M402 312C420 316 470 308 510 314", 8, "#2a0f08") +
+        fill("M396 247 474 244C462 284 436 312 402 318Z", "#4a1e10") +
         carver.paint +
         limb(
           [
@@ -360,10 +370,10 @@ const carverOnLog = () => {
           ],
           "#4a1e10",
         ) +
-        fill(
-          "M378 176H420L412 236 400 280 386 236Z",
-          "#efe3c8",
-          `stroke="#2a0f08" stroke-width="7"`,
+        patch(
+          "M372 174H426L417 238 401 290 383 238Z",
+          BONE,
+          fill("M404 174H430L420 238 401 290 402 236Z", HIDE) + spray(384, 190, 18, 50, CHALK, 0.9),
         ) +
         fill("M30 240 60 214 74 230 40 258Z", "#e0b468") +
         shaded(

@@ -1,20 +1,10 @@
-import { stagAt, bison, villager } from "../background.mjs";
-import { person, grip } from "../figures.mjs";
+import { bison, stagAt, villager } from "../background.mjs";
+import { person } from "../figures.mjs";
 import { stone } from "../fire_and_stones.mjs";
 import { tufts } from "../fur.mjs";
-import {
-  stroke,
-  fill,
-  spray,
-  hand,
-  dots,
-  pigment,
-  shaded,
-  COAL,
-  CREAM,
-  strokes,
-  fineLines,
-} from "../paint.mjs";
+import { dots, fill, fineLines, hand, pigment, shaded, spray, stroke, strokes } from "../paint.mjs";
+import { COAL, CREAM } from "../palette.mjs";
+import { fist } from "../patches.mjs";
 import { limb, limbs, placed } from "../shapes.mjs";
 
 const leafSpear = () => {
@@ -112,7 +102,7 @@ const leafSpear = () => {
 };
 
 const grindingPoint = () => {
-  const held = grip({
+  const held = fist({
     at: [176, 142],
     size: 1.05,
     turn: 24,
@@ -120,7 +110,7 @@ const grindingPoint = () => {
     light: "#f0a870",
     elbow: [-250, -20],
   });
-  const pressing = grip({
+  const pressing = fist({
     at: [352, 238],
     size: 0.98,
     turn: 24,

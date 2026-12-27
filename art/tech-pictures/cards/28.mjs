@@ -1,20 +1,21 @@
-import { smallPerson, ground, stagAt } from "../background.mjs";
-import { person, grip } from "../figures.mjs";
+import { ground, smallPerson, stagAt } from "../background.mjs";
+import { person } from "../figures.mjs";
 import { fur } from "../fur.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
-  hand,
+  H,
   dots,
-  pigment,
-  COAL,
-  CREAM,
-  strokes,
+  fill,
   fineLines,
+  hand,
+  oval,
+  pigment,
+  spray,
+  stroke,
+  strokes,
 } from "../paint.mjs";
-import { line, limb, limbs, placed } from "../shapes.mjs";
+import { CLAY, COAL, CREAM } from "../palette.mjs";
+import { fist } from "../patches.mjs";
+import { limb, limbs, line, placed } from "../shapes.mjs";
 
 const skyBearer = () => {
   const SKIN = "#17100c";
@@ -170,13 +171,13 @@ const wallOfSigns = () => {
       )
       .join("");
   const at = (x, y, d, colour, width = 11) => placed(x, y, 1, 0, stroke(d, width, colour));
-  const painter = grip({
+  const painter = fist({
     at: [500, 300],
     size: 0.76,
     turn: 210,
     flip: 1,
     skin: "#8c3a1e",
-    light: "#d8784a",
+    light: CLAY,
     elbow: [-240, -30],
   });
   return (

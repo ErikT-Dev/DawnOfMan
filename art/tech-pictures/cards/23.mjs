@@ -1,7 +1,7 @@
 import { ground, stagAt } from "../background.mjs";
-import { grip } from "../figures.mjs";
-import { dots, fill, fineLines, hand, oval, pigment, shaded, spray, stroke } from "../paint.mjs";
+import { H, dots, fill, fineLines, hand, oval, pigment, shaded, spray, stroke } from "../paint.mjs";
 import { BLOOD, COAL, CREAM, OCHRE } from "../palette.mjs";
+import { fist } from "../patches.mjs";
 import { limb, limbs, placed } from "../shapes.mjs";
 
 const longTube = () => {
@@ -18,13 +18,12 @@ const longTube = () => {
     "M222 128C200 44 110 20 50 60-10 110-14 220-20 330L-20 420 30 420C62 360 70 300 62 240 82 226 84 200 76 180 94 146 140 128 222 128Z",
     COAL,
   );
-  const fist = grip({
+  const holding = fist({
     at: [350, 214],
     size: 0.82,
     turn: -90,
     skin: SKIN,
     light: "#fbe6ac",
-    rim: "#4a1a0c",
     mark: "#8c2a17",
     elbow: [-250, -130],
   });
@@ -108,7 +107,7 @@ const longTube = () => {
           ],
           COAL,
         ) +
-        fist.paint +
+        holding.paint +
         limbs(
           [
             [
@@ -154,7 +153,7 @@ const longTube = () => {
           8,
           CREAM,
         ) +
-        fist.lines,
+        holding.lines,
     )
   );
 };
@@ -327,7 +326,7 @@ const mortarAndPetals = () => {
     [66, 164, 20, "#c8782a"],
     [256, 24, 0, "#c8782a"],
   ];
-  const fist = grip({
+  const holding = fist({
     at: [424, 118],
     size: 0.96,
     turn: 34,
@@ -366,7 +365,7 @@ const mortarAndPetals = () => {
           ),
           spray(190, 270, 70, 80, "#a89684", 0.8),
         ) +
-        fist.paint +
+        holding.paint +
         petals.map((given) => petal(...given)).join("") +
         petal(210, 226, 80, "#a4281a", 0.9) +
         petal(262, 230, 95, "#c8782a", 0.9) +
@@ -376,7 +375,7 @@ const mortarAndPetals = () => {
         pot(556, 366, 0.8, "#4a2414", "#c8782a"),
     ) +
     fineLines(
-      fist.lines +
+      holding.lines +
         stroke(
           "M150 274 166 290 182 274 198 290 214 274 230 290 246 274 262 290 278 274 294 290 310 274 326 290 342 274 358 290 374 274 388 288",
           5,

@@ -1,8 +1,8 @@
 import { ground } from "../background.mjs";
 import { painted, person } from "../figures.mjs";
 import { dots, fill, fineLines, hand, pigment, shaded, spray, stroke } from "../paint.mjs";
-import { BLOOD, COAL } from "../palette.mjs";
-import { farHerd } from "../patches.mjs";
+import { BLOOD, CLAY, COAL, HIDE } from "../palette.mjs";
+import { farHerd, patch } from "../patches.mjs";
 import { around, limbs, placed, within } from "../shapes.mjs";
 import { fish } from "../small_parts.mjs";
 
@@ -155,9 +155,12 @@ const birdMaskDancers = () => {
         ],
         "#f4e8cc",
       ) +
-        fill("M-34 4C-36-44 28-48 36-10L100 14 34 26C10 44-30 40-34 4Z", "#17100c") +
-        fill("M-28 4C-28-36 24-40 30-8L30 20C8 34-26 32-28 4Z", "#f4e8cc") +
-        fill("M28-10 92 13 30 20Z", "#e8a030"),
+        patch(
+          "M-31 4C-32-40 26-44 33-9L33 23C9 38-28 36-31 4Z",
+          "#f4e8cc",
+          spray(-26, 26, 34, 26, CLAY, 0.8),
+        ) +
+        patch("M30-12 97 13 32 23Z", "#e8a030", spray(50, 24, 44, 12, HIDE, 0.9)),
     );
     const bells = dots(
       [

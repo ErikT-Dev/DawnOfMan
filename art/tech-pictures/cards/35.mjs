@@ -1,4 +1,4 @@
-import { face, grip, person } from "../figures.mjs";
+import { face, person } from "../figures.mjs";
 import { tufts } from "../fur.mjs";
 import {
   dots,
@@ -13,7 +13,7 @@ import {
   strokes,
 } from "../paint.mjs";
 import { CLAY, COAL, CREAM, OCHRE, SOOT, STRAW } from "../palette.mjs";
-import { farHerd, grass } from "../patches.mjs";
+import { farHerd, fist, grass } from "../patches.mjs";
 import { limb, limbs, placed } from "../shapes.mjs";
 
 const stoneMace = () => {
@@ -97,7 +97,7 @@ const lashedBlade = () => {
     hair: "long",
   });
   const wraps = Array.from({ length: 6 }, (unused, k) => k);
-  const fist = grip({
+  const holding = fist({
     at: [330, 344],
     size: 0.92,
     turn: 20,
@@ -159,11 +159,11 @@ const lashedBlade = () => {
           )
           .join("") +
         stroke("M302 172C330 190 360 190 398 182", 8, "#f4e8cc") +
-        fist.paint,
+        holding.paint,
     ) +
     fineLines(
       puller.lines +
-        fist.lines +
+        holding.lines +
         stroke("M206 122 304 232M300 122 212 232", 6, "#8c2a17") +
         stroke(
           "M56 122 86 136M44 156 80 164M42 192 78 192M50 228 82 218M94 116 114 146M96 236 118 210",

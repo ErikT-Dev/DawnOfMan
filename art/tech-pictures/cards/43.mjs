@@ -1,4 +1,3 @@
-import { grip } from "../figures.mjs";
 import { tufts } from "../fur.mjs";
 import {
   dots,
@@ -25,7 +24,7 @@ import {
   SOOT,
   STRAW,
 } from "../palette.mjs";
-import { bandsOn, bulk, farHerd, patch } from "../patches.mjs";
+import { bandsOn, bulk, farHerd, fist, patch } from "../patches.mjs";
 import { limb, limbs, placed } from "../shapes.mjs";
 
 const needleAndHides = () => {
@@ -143,7 +142,7 @@ const needleAndHides = () => {
 };
 
 const boringAwl = () => {
-  const fist = grip({
+  const holding = fist({
     at: [300, 108],
     size: 1.15,
     skin: "#8c3418",
@@ -163,28 +162,23 @@ const boringAwl = () => {
         spray(200, 320, 220, 30, "#f8d090", 0.9) + spray(320, 400, 300, 40, "#6a2c10", 0.9),
       ) +
         fill("M270 312C280 298 324 298 334 312 324 326 282 326 270 312Z", "#17100c") +
-        fill("M282 130H320L310 250 302 318 294 250Z", "#2a1a14") +
-        fill("M288 130H314L306 246 302 306 297 246Z", "#f4ead4") +
-        limb(
-          [
-            [300, 152, 42],
-            [300, 90, 50],
-            [300, 24, 60],
-          ],
-          "#17100c",
+        patch(
+          "M274 130H328L316 250 302 320 290 250Z",
+          CHALK,
+          fill("M308 130H332L320 250 302 320 305 240Z", CLAY),
         ) +
         shaded(
           limb(
             [
-              [300, 152, 32],
-              [300, 90, 40],
-              [300, 26, 50],
+              [300, 152, 38],
+              [300, 90, 46],
+              [300, 26, 56],
             ],
             "#c8963c",
           ),
-          spray(290, 20, 24, 60, "#f8e0a0", 0.9),
+          spray(286, 14, 26, 60, "#f8e0a0", 0.9) + spray(330, 30, 22, 70, HIDE, 0.8),
         ) +
-        fist.paint +
+        holding.paint +
         [92, 148, 204, 404, 460, 516]
           .map((x, k) => oval(x, 330 + Math.abs(k - 2.5) * 2, 13, 8, "#17100c"))
           .join("") +
@@ -200,7 +194,7 @@ const boringAwl = () => {
         ),
     ) +
     fineLines(
-      fist.lines +
+      holding.lines +
         stroke("M280 156H320M282 166H318", 5, "#8c2a17") +
         stroke(
           "M352 216C378 236 376 262 350 274M350 274 354 256M350 274 368 274M252 216C228 236 230 262 254 274M254 274 250 256M254 274 236 274",
