@@ -1,6 +1,6 @@
 import { aurochs, ground } from "../background.mjs";
 import { person } from "../figures.mjs";
-import { blaze, stone } from "../fire_and_stones.mjs";
+import { blaze } from "../fire_and_stones.mjs";
 import {
   dots,
   fill,

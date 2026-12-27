@@ -4,7 +4,6 @@ import { fur } from "../fur.mjs";
 import {
   dots,
   faded,
-  fill,
   fineLines,
   hand,
   oval,

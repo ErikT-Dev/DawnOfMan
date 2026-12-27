@@ -3,7 +3,6 @@ import { face, person, painted, lined } from "../figures.mjs";
 import { flame } from "../fire_and_stones.mjs";
 import { tufts } from "../fur.mjs";
 import {
-  H,
   stroke,
   fill,
   spray,

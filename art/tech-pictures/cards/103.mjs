@@ -19,7 +19,6 @@ import {
 import { bandsOn, bulk, farHerd, hairs, patch } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
 import { around, limb, limbs, placed } from "../shapes.mjs";
-import { sack } from "../trade_parts.mjs";
 
 const cartOfSacks = () => {
   const donkey = [

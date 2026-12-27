@@ -1,5 +1,4 @@
 import { ground } from "../background.mjs";
-import { face } from "../figures.mjs";
 import { stone } from "../fire_and_stones.mjs";
 import { dots, fineLines, hand, oval, pigment, shaded, spray, stroke, strokes } from "../paint.mjs";
 import {
@@ -20,66 +19,6 @@ import {
 import { bulk, farHerd, patch, softly } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
 import { around, limb, limbs, placed, within } from "../shapes.mjs";
-import { rimmed, rimmedLimbs } from "../small_parts.mjs";
-
-const pelt = (
-  x,
-  y,
-  size,
-  { coat, rim, fat = 1, tail, tip = coat, ear: earSize = 14 },
-  more = "",
-) => {
-  const parts = [
-    [
-      [0, 50, 72 * fat],
-      [0, 120, 90 * fat],
-      [0, 190, 84 * fat],
-      [0, 220, 60 * fat],
-    ],
-    [
-      [-20, 70, 34 * fat],
-      [-62, 62, 26 * fat],
-      [-88, 82, 22 * fat],
-    ],
-    [
-      [20, 70, 34 * fat],
-      [62, 62, 26 * fat],
-      [88, 82, 22 * fat],
-    ],
-    [
-      [-20, 200, 38 * fat],
-      [-58, 236, 28 * fat],
-      [-72, 272, 22 * fat],
-    ],
-    [
-      [20, 200, 38 * fat],
-      [58, 236, 28 * fat],
-      [72, 272, 22 * fat],
-    ],
-    [
-      [0, 34, 50],
-      [0, 8, 52],
-    ],
-    [
-      [-20, -8, earSize],
-      [-27, -28, earSize * 0.6],
-    ],
-    [
-      [20, -8, earSize],
-      [27, -28, earSize * 0.6],
-    ],
-  ];
-  return placed(
-    x,
-    y,
-    size,
-    0,
-    rimmed(tail, coat, rim, 9) +
-      rimmed(tail.slice(-2), tip, rim, 9) +
-      rimmedLimbs(parts, coat, rim, 9) +
-      within(limbs(parts, COAL), more),
-  );
-};
 
 const peltsInALine = () => {
   const skin = (x, size, colour, light, more) => {

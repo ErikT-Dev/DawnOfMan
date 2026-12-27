@@ -1,17 +1,6 @@
 import { aurochs, stagAt } from "../background.mjs";
 import { face, lined, painted } from "../figures.mjs";
-import {
-  H,
-  dots,
-  fineLines,
-  hand,
-  oval,
-  pigment,
-  shaded,
-  spray,
-  stroke,
-  strokes,
-} from "../paint.mjs";
+import { dots, fineLines, hand, oval, pigment, shaded, spray, stroke, strokes } from "../paint.mjs";
 import {
   BLOOD,
   BONE,

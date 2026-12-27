@@ -28,7 +28,6 @@ import {
 import { bulk, farHerd, fist, hairs, mirrored, patch } from "../patches.mjs";
 import { around, limb, limbs, placed, within } from "../shapes.mjs";
 import { STANDING, posed } from "../small_parts.mjs";
-import { wheel } from "../workshop_parts.mjs";
 
 const toysOnTheFloor = () => {
   const wheel = (x, y) =>

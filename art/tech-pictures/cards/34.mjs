@@ -1,6 +1,6 @@
 import { villager } from "../background.mjs";
 import { scallop } from "../crafts.mjs";
-import { face, lined, painted } from "../figures.mjs";
+import { lined, painted } from "../figures.mjs";
 import { blaze } from "../fire_and_stones.mjs";
 import { tufts } from "../fur.mjs";
 import {

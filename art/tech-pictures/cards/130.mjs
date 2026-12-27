@@ -19,7 +19,6 @@ import {
 } from "../palette.mjs";
 import { bandsOn, bulk, farHerd, grass, patch, softly } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
-import { fighter } from "../realm_parts.mjs";
 import { around, limb, limbs, placed, within } from "../shapes.mjs";
 
 const shadowOverThePeople = () => {

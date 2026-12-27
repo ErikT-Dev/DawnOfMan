@@ -1,4 +1,3 @@
-import { ear } from "../field_parts.mjs";
 import { dots, fineLines, hand, oval, pigment, shaded, spray, stroke, strokes } from "../paint.mjs";
 import {
   BLOOD,

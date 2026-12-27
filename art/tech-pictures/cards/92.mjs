@@ -18,7 +18,6 @@ import {
 } from "../palette.mjs";
 import { bulk, farHerd, grass, patch } from "../patches.mjs";
 import { limb, limbs, placed, within } from "../shapes.mjs";
-import { puffs } from "../workshop_parts.mjs";
 
 const patternedCloak = () => {
   const cloak = "M206 118C130 140 64 260 42 420H558C536 260 470 140 394 118 350 96 250 96 206 118Z";

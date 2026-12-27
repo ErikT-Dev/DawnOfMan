@@ -1,7 +1,6 @@
 import { bison, ground, stagAt } from "../background.mjs";
 import { person, turned } from "../figures.mjs";
 import {
-  H,
   chance,
   dots,
   fill,

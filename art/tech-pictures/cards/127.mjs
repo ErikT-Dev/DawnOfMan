@@ -18,7 +18,6 @@ import {
 import { farHerd, patch, ripples } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
 import { around, limb, limbs, placed } from "../shapes.mjs";
-import { sack } from "../trade_parts.mjs";
 
 const chestOfGold = () => {
   const guard = (x, look, pelt) =>

@@ -1,5 +1,5 @@
 import { bison, ground, stagAt, villager } from "../background.mjs";
-import { face, lined, painted } from "../figures.mjs";
+import { lined, painted } from "../figures.mjs";
 import { tufts } from "../fur.mjs";
 import {
   chance,

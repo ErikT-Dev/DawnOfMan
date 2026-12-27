@@ -21,7 +21,7 @@ const directionOf = ([fromX, fromY], [toX, toY]) => {
   return [(toX - fromX) / length, (toY - fromY) / length];
 };
 
-export const band = (from, to, part, half) => {
+const band = (from, to, part, half) => {
   const [x, y] = along(from, to, part);
   const [dx, dy] = directionOf(from, to);
   return [x + dy * half, y - dx * half, -dy * half * 2, dx * half * 2];

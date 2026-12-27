@@ -1,6 +1,6 @@
 import { ground, stagAt } from "../background.mjs";
 import { grip } from "../figures.mjs";
-import { H, dots, fill, fineLines, hand, oval, pigment, shaded, spray, stroke } from "../paint.mjs";
+import { dots, fill, fineLines, hand, oval, pigment, shaded, spray, stroke } from "../paint.mjs";
 import { BLOOD, COAL, CREAM, OCHRE } from "../palette.mjs";
 import { limb, limbs, placed } from "../shapes.mjs";
 

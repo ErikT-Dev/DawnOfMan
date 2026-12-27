@@ -1,4 +1,3 @@
-import { hide } from "../camp_parts.mjs";
 import { person } from "../figures.mjs";
 import { tufts } from "../fur.mjs";
 import {

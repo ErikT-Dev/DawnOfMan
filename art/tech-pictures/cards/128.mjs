@@ -1,7 +1,6 @@
 import { lined, painted } from "../figures.mjs";
 import { camel } from "../flock.mjs";
 import {
-  H,
   dots,
   fill,
   fineLines,

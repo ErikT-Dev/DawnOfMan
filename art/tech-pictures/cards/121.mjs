@@ -20,7 +20,6 @@ import {
 import { bulk, farHerd, fist, patch } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
 import { around, limb, limbs, line, placed } from "../shapes.mjs";
-import { fish } from "../small_parts.mjs";
 
 const reedInWetClay = () => {
   const dent = ([x, y], k) =>

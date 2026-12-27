@@ -18,7 +18,6 @@ import {
 import { bulk, farHerd, patch, ripples } from "../patches.mjs";
 import { limb, limbs, placed, within } from "../shapes.mjs";
 import { fish, posed } from "../small_parts.mjs";
-import { scales } from "../trade_parts.mjs";
 
 const stiltHouses = () => {
   const house = (x, y, size, wall, light, roof) => {

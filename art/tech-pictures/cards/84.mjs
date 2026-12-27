@@ -1,5 +1,4 @@
 import { ground } from "../background.mjs";
-import { goat } from "../beasts.mjs";
 import { blaze } from "../fire_and_stones.mjs";
 import {
   dots,

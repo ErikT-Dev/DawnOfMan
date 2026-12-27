@@ -1,18 +1,7 @@
 import { ground } from "../background.mjs";
 import { lined, painted } from "../figures.mjs";
 import { woolly } from "../flock.mjs";
-import {
-  H,
-  dots,
-  fineLines,
-  hand,
-  oval,
-  pigment,
-  shaded,
-  spray,
-  stroke,
-  strokes,
-} from "../paint.mjs";
+import { dots, fineLines, hand, oval, pigment, shaded, spray, stroke, strokes } from "../paint.mjs";
 import {
   BLOOD,
   BONE,

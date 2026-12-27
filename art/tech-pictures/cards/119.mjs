@@ -1,5 +1,5 @@
 import { person } from "../figures.mjs";
-import { grazer, woolly } from "../flock.mjs";
+import { woolly } from "../flock.mjs";
 import { tufts } from "../fur.mjs";
 import {
   dots,

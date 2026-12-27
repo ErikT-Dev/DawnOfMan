@@ -19,7 +19,6 @@ import {
 } from "../palette.mjs";
 import { farHerd, grass, patch } from "../patches.mjs";
 import { limb, limbs, placed, within } from "../shapes.mjs";
-import { coals } from "../workshop_parts.mjs";
 
 const glowingPoint = () => {
   const coals = [

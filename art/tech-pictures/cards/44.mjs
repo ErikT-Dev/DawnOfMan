@@ -1,7 +1,6 @@
 import { ground } from "../background.mjs";
 import { person } from "../figures.mjs";
 import {
-  H,
   dots,
   fill,
   fineLines,
@@ -27,7 +26,6 @@ import {
 } from "../palette.mjs";
 import { farHerd, grass, patch } from "../patches.mjs";
 import { around, limb, placed, within } from "../shapes.mjs";
-import { jar } from "../trade_parts.mjs";
 
 const shiningJug = () => {
   const body =

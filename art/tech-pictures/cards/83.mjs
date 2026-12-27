@@ -31,7 +31,6 @@ import { bulk, farHerd, patch, ripples } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
 import { limb, limbs, placed, within } from "../shapes.mjs";
 import { STANDING, posed } from "../small_parts.mjs";
-import { jar } from "../trade_parts.mjs";
 
 const decoratedDoorway = () => {
   const woman = inPose("standing", {

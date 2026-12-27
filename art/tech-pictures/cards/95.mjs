@@ -1,5 +1,4 @@
 import { ground } from "../background.mjs";
-import { goat } from "../beasts.mjs";
 import { dots, fineLines, hand, oval, pigment, shaded, spray, stroke, strokes } from "../paint.mjs";
 import {
   BLOOD,

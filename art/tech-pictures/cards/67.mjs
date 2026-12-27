@@ -31,7 +31,6 @@ import {
 import { farHerd, mirrored, patch } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
 import { limbs, placed, shape, within } from "../shapes.mjs";
-import { puffs } from "../workshop_parts.mjs";
 
 const drinkingWalker = () => {
   const walker = person({

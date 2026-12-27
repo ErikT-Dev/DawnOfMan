@@ -30,7 +30,6 @@ import {
 import { bulk, farHerd, fist, patch } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
 import { limb, limbs, placed, within } from "../shapes.mjs";
-import { jar } from "../trade_parts.mjs";
 
 const blownPowder = () => {
   const man = inPose("standing", {

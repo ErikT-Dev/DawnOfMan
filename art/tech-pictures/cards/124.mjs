@@ -1,6 +1,5 @@
 import { blaze } from "../fire_and_stones.mjs";
 import {
-  H,
   dots,
   fill,
   fineLines,

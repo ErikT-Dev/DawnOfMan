@@ -1,4 +1,3 @@
-import { ear } from "../field_parts.mjs";
 import { lined, painted } from "../figures.mjs";
 import {
   chance,
@@ -32,7 +31,6 @@ import {
 import { bulk, farHerd, patch, softly } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
 import { limb, limbs, placed, within } from "../shapes.mjs";
-import { jar } from "../trade_parts.mjs";
 
 const strawsInTheJar = () => {
   const jar =

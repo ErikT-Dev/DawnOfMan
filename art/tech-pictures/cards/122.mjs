@@ -1,6 +1,5 @@
 import { face, lined, painted, person } from "../figures.mjs";
 import {
-  H,
   dots,
   fill,
   fineLines,
@@ -31,7 +30,6 @@ import {
 import { bulk, farHerd, grass, patch } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
 import { around, limb, limbs, placed, within } from "../shapes.mjs";
-import { fish } from "../small_parts.mjs";
 
 const stallsAndCrowd = () => {
   const stall = (x, y, w, [one, two], goods) => {

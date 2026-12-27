@@ -2,7 +2,6 @@ import { aurochs, ground } from "../background.mjs";
 import { face, lined, painted } from "../figures.mjs";
 import { tufts } from "../fur.mjs";
 import {
-  H,
   dots,
   fill,
   fineLines,

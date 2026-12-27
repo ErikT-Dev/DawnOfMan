@@ -1,15 +1,4 @@
-import {
-  H,
-  dots,
-  fill,
-  fineLines,
-  hand,
-  oval,
-  pigment,
-  spray,
-  stroke,
-  strokes,
-} from "../paint.mjs";
+import { dots, fill, fineLines, hand, oval, pigment, spray, stroke, strokes } from "../paint.mjs";
 import {
   BLOOD,
   BONE,

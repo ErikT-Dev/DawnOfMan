@@ -18,7 +18,6 @@ import {
 import { bandsOn, bulk, farHerd, patch } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
 import { around, limb, limbs, placed, within } from "../shapes.mjs";
-import { wheel } from "../workshop_parts.mjs";
 
 const toddlersPassed = () => {
   const mother = (x, y, look, size, skin, light, pelt, hair) =>

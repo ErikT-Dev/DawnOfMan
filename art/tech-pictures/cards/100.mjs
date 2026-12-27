@@ -1,4 +1,3 @@
-import { ox } from "../beasts.mjs";
 import { face, lined, painted } from "../figures.mjs";
 import { dots, fineLines, hand, oval, pigment, shaded, spray, stroke, strokes } from "../paint.mjs";
 import {

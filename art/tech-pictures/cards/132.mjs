@@ -2,7 +2,7 @@ import { smallPerson } from "../background.mjs";
 import { face, lined, painted } from "../figures.mjs";
 import { blaze } from "../fire_and_stones.mjs";
 import { tufts } from "../fur.mjs";
-import { H, dots, fineLines, hand, oval, pigment, shaded, spray, strokes } from "../paint.mjs";
+import { dots, fineLines, hand, oval, pigment, shaded, spray, strokes } from "../paint.mjs";
 import {
   BLOOD,
   BONE,

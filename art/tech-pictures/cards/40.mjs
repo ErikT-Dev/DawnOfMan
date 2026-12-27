@@ -14,7 +14,6 @@ import {
 import { BLOOD, BONE, CHALK, CLAY, COAL, CREAM, HIDE, OCHRE, SOOT, STRAW } from "../palette.mjs";
 import { bandsOn, bulk, farHerd, grass, patch, ripples } from "../patches.mjs";
 import { around, limb, limbs, placed, within } from "../shapes.mjs";
-import { jar } from "../trade_parts.mjs";
 
 const dryingBowls = () => {
   const bowl = (x, y, size, colour, light) =>

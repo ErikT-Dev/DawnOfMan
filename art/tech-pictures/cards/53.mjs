@@ -1,5 +1,4 @@
 import { ground } from "../background.mjs";
-import { goat } from "../beasts.mjs";
 import { face, lined, painted, person } from "../figures.mjs";
 import { tufts } from "../fur.mjs";
 import {

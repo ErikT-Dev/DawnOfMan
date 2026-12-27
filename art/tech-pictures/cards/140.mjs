@@ -1,6 +1,5 @@
 import { aurochs } from "../background.mjs";
 import {
-  H,
   dots,
   fill,
   fineLines,

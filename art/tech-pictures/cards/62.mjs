@@ -31,7 +31,6 @@ import {
 } from "../palette.mjs";
 import { farHerd, patch } from "../patches.mjs";
 import { limb, limbs, placed, shape, within } from "../shapes.mjs";
-import { puffs } from "../workshop_parts.mjs";
 
 const smokedCone = () => {
   const puffs = [

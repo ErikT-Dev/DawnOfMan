@@ -18,7 +18,6 @@ import {
 } from "../palette.mjs";
 import { bulk, farHerd, patch } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
-import { rider } from "../realm_parts.mjs";
 import { limb, limbs, placed } from "../shapes.mjs";
 
 const gallopingHorse = (x, y, size, look, turn, colours) => {

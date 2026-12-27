@@ -2,7 +2,6 @@ import { smallPerson, ground, stagAt } from "../background.mjs";
 import { person, grip } from "../figures.mjs";
 import { fur } from "../fur.mjs";
 import {
-  H,
   stroke,
   fill,
   spray,

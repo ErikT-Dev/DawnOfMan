@@ -1,4 +1,3 @@
-import { ear } from "../field_parts.mjs";
 import {
   dots,
   fill,
@@ -29,7 +28,6 @@ import {
 import { bulk, farHerd, fist, patch } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
 import { limb, limbs, placed } from "../shapes.mjs";
-import { fish } from "../small_parts.mjs";
 
 const boxOfShell = () => {
   const left = fist({
