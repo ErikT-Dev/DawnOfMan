@@ -1015,7 +1015,7 @@ Weekly usage at the start: 24 %.
 | Finisher | 38 | 135,375 | 45 | done; F1 and F2 found |
 | Phase reviewer | 15 | 147,407 | 87 | F4 to F8 |
 | Fixer F1, F2, F5 to F8 | 15 | 220,169 | 25 | done |
-| Fixer F4, ground and sample | 17 | 259,597 | 48 | partial; waits for the owner to answer on the pictures |
+| Fixer F4, ground and sample | 17 | 259,597 | 48 | partial; the owner then said yes to all 329 |
 
 #### Finisher (2026-12-27)
 
@@ -1058,7 +1058,8 @@ note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
     fails when a picture is over it and not named, and when one is named and no longer over it. The last fixer deletes the list and lets the test want none.
   - `npm run check` fails at `harness:check` alone, on the 8 new pictures that the published rulebook page does not have yet; the steps after it (tests, sizes) were
     run by themselves and pass. All steps together take about 4.5 minutes.
-  - The owner has been asked whether to redraw all of the pictures below and has not answered yet: do not start F4.1 before that.
+  - The owner saw the sample, 16 failed and 16 good pictures and said on 2026-12-27: "Yes redraw the 329". The coordinator looks at a sheet of every part
+    beside the first batch before the next part starts.
   - **How to redraw a picture.**
     1. The check sees colours only. Outlines, writing and a cartoon look are judged by eye, beside the first batch.
     2. Take the paints from `art/tech-pictures/palette.mjs`; a tint of your own only for light, shade and skin, in the same earth colours. Water is chalk waves on dark
