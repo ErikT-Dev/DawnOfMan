@@ -825,7 +825,7 @@ After the game changes (point 18). None of them needs 1 or 2.
     - A brown that is nearly black turns green on yellow sandstone, and dark ochre leaves turn olive: use a redder brown (`#2e160e`, `#a4562c`).
     - Handprints and herds go where the main shape leaves room; look for ones that lie over it.
     - Draw a card, look at it large, correct it once or twice: most pictures needed one correction. Two or three cards fit in one look (2 columns, 700 pixels each).
-- [ ] **17 The other 144 cards** [before, but see Order; needs the owner's look at 16] (12 large parts). Cards:
+- [x] **17 The other 144 cards** [before, but see Order; needs the owner's look at 16] (12 large parts). Cards:
   - [x] 17.1: 6 to 11, 13 to 18
     - Done (2026-12-27): 36 new pictures, each looked at large and all 60 side by side; the most alike pair (Egg Eating and Container, 0.76) is told apart by eye. `npm run check`: 4.77 minutes.
     - `art/tech-pictures/figures.mjs` is new and saves most of the work on people: `person({ size, skin, light, shade, pelt, mark, hair, look, isFront, hip, chest,
@@ -899,7 +899,14 @@ After the game changes (point 18). None of them needs 1 or 2.
       `rider(x, y, size, look, horse, { robe, arms, bend, held, cap })` a `steed` with someone on it (`...GALLOP` in `horse` makes it run, `long: 10` gives it a horse's ears); `helmet`, `roundShield`, `spearAt`, and `battlements` for walls and towers.
     - A shaved head: `hairColour` like the skin, and a `cap` with a dark line only along its outer edge, or it looks like a helmet (`Priesthood`). Three riders in a row fill the wall; four hide one another (`Cavalry`).
     - A giant in black needs a waist, arms clear of its body and no pointed ears, or it is a cat (`Terror Power`).
-  - [ ] 17.12: 141 to 152
+  - [x] 17.12: 141 to 152
+    - Done (2026-12-27): 36 new pictures, each looked at large and all 456 side by side. All 456 techs have both sizes, with no file too many. The most alike pairs of the whole set
+      (Comb and Clay Tablet, Symbol System and Clay Tablet, 0.87) and the most alike new one (Container and Entertainment, 0.80) are told apart by eye. No earlier picture changed.
+      In `scenes.txt` 15 of the small surroundings were brought in line with what is painted; no main shape changed.
+    - `npm run check`: 4.47 minutes. Three runs before it went over the 5 minutes (5.24, 5.34, 5.34) with nothing else failing; the last of them was the commit before this item, so it was not
+      the new pictures: a busy browser tab took about one of the 4 cores, and the check passed once the browser was closed. Item 18 and the finisher: close the browser before a timed check.
+    - Two knots or spots beside each other on a round shape look like angry eyes (`Infection Remedy`), a sun with a face like a smiley (`Religious Leader`). `person` in light skin is lost on
+      warm sandstone: draw it with `rimmedLimbs` (`War Capture`).
 - [ ] **18 The end of the placeholders** [after] (small). Publishes the page. `RULEBOOK_PATHS.ts`, `expectedRulebookFiles.ts` (reads `.jpg` only) and
   `writeRulesPageToSite.ts` read `docs/rulebook/art/`; `tools/rulebook/` is protected.
 
