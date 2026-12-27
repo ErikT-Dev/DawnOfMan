@@ -860,7 +860,14 @@ After the game changes (point 18). None of them needs 1 or 2.
       `crafts.mjs` has `mesh(area, step, width, colour)`, a net inside an area; under about 50 between the cords it hides what is behind it (`Fishing Net`).
     - A black face from the front with a light necklace looks like a toothy grin: give front faces a brown or ochre skin (`Water Rituals`, `Chiefdom`). Mud or paint beside a mouth looks like a moustache (`Hiding Scent`).
     - A body bent backwards needs its feet under it and its arms away from the ground, or it crawls (`Trance`). A row of people needs plain rock behind their heads and no fire at their feet (`Tribe`).
-  - [ ] 17.6: 69 to 80
+  - [x] 17.6: 69 to 80
+    - Done (2026-12-27): 36 new pictures, each looked at large and all 240 side by side; the most alike new pair (Drying Leather and Animal Sacrifice, 0.81) is told apart by eye. `npm run check`: 4.36 minutes.
+    - `art/tech-pictures/poses.mjs` is new: `inPose("sitting" | "standing" | "front" | "running" | "kneeling", { at, size, look, arms, ...looks })` is a whole `person` in a ready pose; joints are given
+      from the hip as if at size 1, looking right, and `chest`, `head` or `legs` can be replaced. The feet are about 140 x size below `at`, the top of the head about 180 x size above it.
+      `small_parts.mjs` has `inked(outline, colour, light, width, rim)`, a filled outline with a dark edge and light on it, and `rimmedLimbs(list, colour, rim, extra)`, several limbs with one edge
+      round them all: the quickest way to a clear animal or hand (`Dog`, `Taming`).
+    - A bare body from the front soon reads as a face: no closed circles on the chest and no curved line under them (`Statuette`). A wolf needs a thick neck, short ears and short legs, or it is a deer (`Spirit Guide`).
+    - A small bright figure on dark rock is lost at 60 pixels; a dark one on a large yellow disc is seen (`Joy`).
   - [ ] 17.7: 81 to 92
   - [ ] 17.8: 93 to 104
   - [ ] 17.9: 105 to 116
