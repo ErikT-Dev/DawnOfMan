@@ -474,6 +474,11 @@ Settled while building item 15 (Q171).
 - Protected (WF-04), `tools/harness/runProjectChecks.ts`, `measureTechPictures.ts` and its test: `tech-picture-small` and `tech-picture-large` are
   measured. Option: none. Shows up in the harness report.
 
+Settled while building item 16 (Q172).
+
+- Q172.1: Prey Respect is painted on yellow sandstone, not on pale limestone as first planned, so that it cannot be mixed up with Grief. Option: keep
+  limestone with another scene. Shows up on card 12.
+
 ## Waiting for the owner
 
 - [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -802,7 +807,24 @@ After the game changes (point 18). None of them needs 1 or 2.
   - For later items: a tech without a painting keeps its placeholder, so cards 25 and 26 show both until item 16. Item 18 also deletes
     `cardPictureUrl.ts`, the second half of `CardPicture.tsx`, `paintedTechs.json` and its test's use of it. No browser test covers the large picture yet, as the
     card row of a match is random; from item 16 on, or at the latest in 18, one can (keyboard and pointer, `Picture of <tech>`).
-- [ ] **16 The first batch** [before, but see Order] (large): cards 1 to 5, 12, 25 and 26. Then the owner looks (Waiting for the owner).
+- [x] **16 The first batch** [before, but see Order] (large): cards 1 to 5, 12, 25 and 26. Then the owner looks (Waiting for the owner).
+  - Done (2026-12-27): 21 new pictures beside the 3 approved ones, each looked at large and all side by side at 60 pixels wide; the most alike pair measures
+    0.66 and is not mixed up by eye. Prey Respect moved from pale limestone to yellow sandstone, because Grief has a kneeling figure on limestone too.
+    `e2e/techPictures.spec.ts` covers the large picture by pointing and by keyboard.
+  - `npm run check` passed in 4.32 minutes (`TEMP` and `TMP` on D:). Item 18 also changes `e2e/PAINTED_CARD_IN_ROW.ts`, which reads `paintedTechs.json`.
+  - **What items 17.1 to 17.12 need to know about drawing:**
+    - `art/tech-pictures/shapes.mjs` is new: `limb([[x, y, width], ...], colour)` paints an arm, leg, trunk, branch or horn that gets thinner along a curve, `limbs`
+      several at once, `shape` and `line` a smooth closed or open curve through points, `within(area, paint)` keeps fur or stripes inside a shape, `placed` moves,
+      turns and scales a part, `around` gives points on an oval. A person or animal is quickest as 5 to 12 limbs and a head path in profile.
+    - The main scene fills most of the 600 x 408, in one strong tone against the rock: black, cream or ochre-yellow on red clay; black, dark red or brown on
+      limestone and yellow sandstone; black or cream on warm sandstone; cream, yellow or light rust (`#c2562f`) on dark rock. Black shows on dark rock only
+      in front of a strong `spray` of ochre light (Migration, Fire Cult).
+    - `pigment` eats thin paint: lines under about 6 wide break up or vanish there. Rain, spears and lashes need 7 or more; finer lines go in `fineLines`.
+    - Two figures of one colour melt together, and so does an arm in front of its own body: give each its own tone, or part them with a lighter `spray`.
+    - Long, thick fur strokes over a whole animal make it a hedgehog: keep them short and few, and let legs, neck and head stand clear of the body.
+    - A brown that is nearly black turns green on yellow sandstone, and dark ochre leaves turn olive: use a redder brown (`#2e160e`, `#a4562c`).
+    - Handprints and herds go where the main shape leaves room; look for ones that lie over it.
+    - Draw a card, look at it large, correct it once or twice: most pictures needed one correction. Two or three cards fit in one look (2 columns, 700 pixels each).
 - [ ] **17 The other 144 cards** [before, but see Order; needs the owner's look at 16] (12 large parts). Cards:
   - [ ] 17.1: 6 to 11, 13 to 18
   - [ ] 17.2: 19 to 24, 27 to 32

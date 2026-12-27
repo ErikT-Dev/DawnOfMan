@@ -6342,3 +6342,11 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      files. It leaves with the placeholders in item 18. Option: ask the server and fall back when it has none, a lost request each time. Easy to undo.
 - **Where:** `art/tech-pictures/`, `tools/tech-pictures/`, `public/tech-pictures/`, `src/client/LargePictures.tsx`, `src/client/CardPicture.tsx`,
   `tools/harness/measureTechPictures.ts`.
+
+## Q172. Settled while the first batch of tech pictures was drawn (phase 16, item 16)
+
+- **From:** the builder of item 16 (2026-12-27).
+- **Questions and solutions:**
+  1. **The rock of Prey Respect.** The list had it on pale limestone, as Grief, and both have a kneeling figure beside a lying body. It is on yellow
+     sandstone now; the 3 techs of card 12 still have 3 kinds of rock. Option: keep limestone with another scene. Easy to undo.
+- **Where:** `art/tech-pictures/scenes.txt`, `art/tech-pictures/cards/12.mjs`.
