@@ -139,7 +139,7 @@ card | tech | rock | layout | main shape | around it
 46 | Woodworking | pale limestone | low | a carver astride a log with a wedge and mallet | planks, pegs, a carved bowl
 47 | Tomahawk | dark rock | scatter | a throwing hatchet tumbling through the air in three turns | a target post, feathers
 47 | Axe | yellow sandstone | right | a woodcutter swinging at a notched trunk | chips, a falling crown, stumps
-47 | Warclub | warm sandstone | centre | a curved club with a ball head and a spike | tally of feathers, cracked shield
+47 | Warclub | warm sandstone | centre | a curved club with a spiked ball head | tally of feathers, cracked shield
 48 | Flint Mine | pale limestone | tall | a narrow shaft with a ladder and a digger at the bottom | flint nodules, baskets on ropes
 48 | Mining | red clay | right | a miner on his side hacking at a low rock face | lamp, rubble, props
 48 | Flakes | yellow sandstone | scatter | a burst of thin sharp flakes around a stone core | one flake cutting a leaf
@@ -163,10 +163,10 @@ card | tech | rock | layout | main shape | around it
 54 | Big Game Hunting | dark rock | left | a woolly rhinoceros charging with spears in its side | a thrown hunter, snow
 55 | Ivory | dark rock | pair | two huge curved tusks crossing | a carver, small figurines
 55 | Over Cliff Run | yellow sandstone | right | horses tumbling over a cliff edge | torches behind, bones below
-55 | Tactics | pale limestone | diagonal | two lines of small people closing like jaws | a trapped band, arrows of dots
+55 | Tactics | pale limestone | diagonal | two lines of small people closing like jaws | a trapped band with raised arms
 56 | Shaman Drum | red clay | centre | a flat round drum painted with a sun and a reindeer | a beater, shaking lines
 56 | Percussions | warm sandstone | row | a hollow log, two sticks and a pair of clappers | striking hands
-56 | Rhythm | pale limestone | scatter | a trail of stamping feet in a steady pattern | dots loud and soft, ankle shells
+56 | Rhythm | pale limestone | scatter | a trail of stamping feet in a steady pattern | dots loud and soft
 57 | Tannery | red clay | wide | hides soaking in round vats side by side | workers with poles, a dripping skin
 57 | Oak Bark Tanning | yellow sandstone | tall | an oak trunk being stripped of its bark | acorns, a dark tub, rolls of bark
 57 | Drying Leather | dark rock | centre | a hide stretched by cords in a square frame | wind lines, pegs
