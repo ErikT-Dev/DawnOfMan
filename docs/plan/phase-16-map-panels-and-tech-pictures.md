@@ -1027,6 +1027,7 @@ Weekly usage at the start: 24 %.
 | Fixer F4.7 | 17 | 277,288 | 41 | done; the coordinator looked at the sheet |
 | Fixer F4.8 | 18 | 245,193 | 34 | done; the coordinator looked at the sheet |
 | Fixer F4.9 | 31 | 309,349 | 57 | done; the coordinator looked at the sheet and at the 95 kept pictures again |
+| Fixer F4.10 | 24 | 170,485 | 35 | done; the coordinator looked at the sheet |
 
 #### Finisher (2026-12-27)
 
@@ -1176,7 +1177,7 @@ note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
       the arms; the chisel's cut in Woodworking lies beside it. Symbols keeps its signs (Q175.5). `grip` and `inked` are gone. All 456 pictures were drawn again:
       only these 15 and Using Tools (10) changed, which lost its one small dark stroke and now matches its code.
     - Seen in the code and by eye, not on the list and left as they are: a dark edge of their own round the fingers in Hammerstone (24), the hand in Earthenware (40)
-      and the bare trunk in Oak Bark Tanning (57); a thin brown one round the folded arms in Body Language (7), which is in the approved first batch.
+      and the bare trunk in Oak Bark Tanning (57); a thin brown one round the folded arms in Body Language (7). All four are corrected before the page is published (card 7 is not in the first batch).
     - `C:/Temp/claude/s/512382133815/scratchpad/f4-10.png` is the sheet. F4 stays open until the rulebook page is published.
 - [x] **F5** "Scout" and its gold tiles show when the game will refuse a scouting (FE-02, UI2.2, Q154.1): `canScout` in `UnitControls.tsx`, `scoutingChoiceOf.ts`
   (line 53) and `faceDownNeighbours.ts` ignore `unit_tapped`, `no_move_left` and `cannot_pay` of `startScouting.ts`. Seen with a tapped Warrior. Add a `scout`
