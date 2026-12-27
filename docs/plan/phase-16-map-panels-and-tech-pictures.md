@@ -973,6 +973,7 @@ Weekly usage at the start: 24 %.
 | Builder 17.12 | 33 | 217,119 | 44 | done; three checks over 5 minutes while Chrome was busy |
 | Builder 18 | 19 | 257,394 | 35 | done; rulebook page published |
 | Finisher | 38 | 135,375 | 45 | done; F1 and F2 found |
+| Phase reviewer | 15 | 147,407 | 87 | F4 to F8 |
 
 #### Finisher (2026-12-27)
 
@@ -993,6 +994,24 @@ Findings:
   two jobs in this phase (`.github/workflows/check.yml`, protected).
 - [ ] **F3** The retaken screenshots grow `harness/screens/` by about 490 MB, for good once merged. The coordinator took that commit (f460009, never
   pushed) off the branch. After the other fixes: retake them in a much smaller form and record how.
+
+Phase reviewer (2026-12-27, at `d234a7f`): ready after fixes. The shoreline, the tests, the protected files and the placeholders gave no findings; 16 of the
+note's 18 points are met, point 7 is not (F4) and point 18 waits for the deploy.
+
+- [ ] **F4** (blocker) Tech pictures after the first batch break point 7 of the note: "No outlines", "No blue, green, purple or bright orange", "No writing or
+  numbers", "as if the same hand painted it". Clearly blue, green or purple pixels cover over 1% of 145 small pictures, over 3% of 106 and over 8% of 63; none
+  of the first 24 is above 0.3%. It starts at card 27 and is densest from card 61. Thick dark outlines from about card 69 (`inked`, `rimmed`, `rimmedLimbs`
+  in `small_parts.mjs`, used in 82, 66 and 55 card files). Letters in Alphabet, signs in Writing, Clay Tablet and Symbol System. The owner's "yes good as
+  is" was about the first batch only. The coordinator looked at a sheet of 12 and agrees.
+- [ ] **F5** "Scout" and its gold tiles show when the game will refuse a scouting (FE-02, UI2.2, Q154.1): `canScout` in `UnitControls.tsx`, `scoutingChoiceOf.ts`
+  (line 53) and `faceDownNeighbours.ts` ignore `unit_tapped`, `no_move_left` and `cannot_pay` of `startScouting.ts`. Seen with a tapped Warrior. Add a `scout`
+  list per unit to `tileChoices` (`UnitTileChoices.ts`) from the engine's own rejections, use it in the client, test the three cases. Protocol 15 stays, as it is
+  not live. `abilityPlacesOf.ts` does the same in a small way since before this phase; it can wait.
+- [ ] **F6** Decisions in `open-questions.md` without a line under For the owner's approval: Q158.3 (domesticating a face-down hex is now always refused: a
+  changed rule), Q151.2, Q151.6, Q151.13, Q151.18, Q151.19, Q154.2, Q155.2, Q155.4, Q169.4, Q171.4 (out of date since item 18) and Q173.3.
+- [ ] **F7** `tools/tech-pictures/` is not in `kit.json` `protectedPaths`, though the picture budgets read its `TECH_PICTURES_FOLDER.ts` (WF-20). Add it, with a line for
+  the owner's approval.
+- [ ] **F8** `decisions.md` (D2, line 24) still says the pictures of `docs/rulebook/art/` may be used; say that phase 16 replaced them.
 
 ## Report
 
