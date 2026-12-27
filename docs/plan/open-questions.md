@@ -6325,3 +6325,20 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      have a little more margin at the sides. Option: text with a shadow on the picture. Easy to undo.
 - **Where:** `src/client/Hide.module.css`, `src/client/HomeScenery.tsx`, `src/client/homePictureOfVisit.ts`, `e2e/expectReadableOnPanels.ts`,
   `src/client/RoomConnectionNotice.tsx`.
+
+## Q171. Settled while the ground for the tech pictures was built (phase 16, item 15)
+
+- **From:** the builder of item 15 (2026-12-27).
+- **Questions and solutions:**
+  1. **The kinds of rock.** The note names three and suggests two more. All five are used: warm sandstone, dark rock, pale limestone, red clay and
+     yellow sandstone. Option: other rocks. Easy to undo until the pictures are drawn.
+  2. **The scenes.** The note leaves the scenes open. `art/tech-pictures/scenes.txt` gives every tech a main shape of its own, a layout and a rock; a test
+     refuses a main shape that is there twice, in whatever word order, but cannot see whether two look alike. For that `side_by_side.mjs` shows
+     all pictures at card size and the 24 pairs most alike. Option: the owner chooses the scenes. Easy to undo.
+  3. **The large picture.** It stands beside the tech on the side with most room, at most 640 pixels wide, over the window, and never takes a click. One
+     shows at a time. For the keyboard each small picture is a button named "Picture of <tech>". Option: in the middle of the screen, or opened by a click.
+     Easy to undo.
+  4. **Which techs have a painting.** The game reads it from `src/client/paintedTechs.json`, which the drawing tool writes and a test compares with the
+     files. It leaves with the placeholders in item 18. Option: ask the server and fall back when it has none, a lost request each time. Easy to undo.
+- **Where:** `art/tech-pictures/`, `tools/tech-pictures/`, `public/tech-pictures/`, `src/client/LargePictures.tsx`, `src/client/CardPicture.tsx`,
+  `tools/harness/measureTechPictures.ts`.

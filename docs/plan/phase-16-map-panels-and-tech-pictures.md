@@ -464,6 +464,16 @@ Settled while building item 14 (Q170).
 - Protected (WF-04), `tools/harness/runProjectChecks.ts`, `HOME_PICTURES.ts`, `measureHomePictures.ts` and its test, `kilobytesOf.ts`,
   `measureMatchPictures.ts`: `home-pictures` is measured, and both picture budgets share one sum. Option: none. Shows up in the harness report.
 
+Settled while building item 15 (Q171).
+
+- Q171.1: the two new kinds of rock are red clay and yellow sandstone, as the note suggests. Option: other rocks. Shows up in the tech pictures.
+- Q171.2: the scene of every tech is chosen by Claude, one line each in `art/tech-pictures/scenes.txt`. Option: the owner chooses them. Shows up in every
+  tech picture; the first batch is shown to you before the rest are drawn.
+- Q171.3: the large picture stands beside the tech, on the side with most room, up to 640 pixels wide, and goes when the pointer leaves. Each small
+  picture is a stop for the Tab key. Option: always in the middle of the screen. Shows up in Discoveries.
+- Protected (WF-04), `tools/harness/runProjectChecks.ts`, `measureTechPictures.ts` and its test: `tech-picture-small` and `tech-picture-large` are
+  measured. Option: none. Shows up in the harness report.
+
 ## Waiting for the owner
 
 - [x] **The go-ahead to publish the rulebook page again** (given by the owner 2026-12-26, "Yes publish", for the whole phase) (claude.ai, "Dawn of Man rules"), for this whole phase: with the new
@@ -763,8 +773,35 @@ come when what they need is there; then 15, 16, 17.1 to 17.12, 18. The owner wan
 
 After the game changes (point 18). None of them needs 1 or 2.
 
-- [ ] **15 The ground for 456 pictures** [before, but see Order] (large). UI2.8, Q151.14. `cardPictureUrl.ts` serves the placeholder per card. Starts
+- [x] **15 The ground for 456 pictures** [before, but see Order] (large). UI2.8, Q151.14. `cardPictureUrl.ts` serves the placeholder per card. Starts
   measuring `tech-picture-small` and `tech-picture-large`.
+  - Done (2026-12-27): `art/tech-pictures/scenes.txt` holds a scene for each of the 456 techs, checked by `tools/tech-pictures/techScenes.test.ts`;
+    `tech_pictures.mjs` is split up and gives the 3 approved pictures as they were (they differ from the approved files only by the compression); the
+    window shows a tech's painting small and, on pointing or keyboard focus, large beside it; both budgets are measured (10 and 92 KB now).
+  - **How to add a card (items 16 and 17).** Everything runs in the main folder.
+    1. Read the card's 3 lines in `art/tech-pictures/scenes.txt`: `card | tech | rock | layout | main shape | around it`. The main shape is large and must
+       alone tell the tech apart at 60 pixels; "around it" is small or faint. A better idea while drawing: change the line first. The test wants 3 kinds of
+       rock on a card, no main shape twice, and a layout from its list.
+    2. Write `art/tech-pictures/cards/<card>.mjs`, like `cards/25.mjs`. It exports `TECHS`: for each tech, by its exact name, `{ seed, draw }`. `draw` returns
+       the SVG of the paint only, on 600 x 408; the rock comes from `scenes.txt`, and another `seed` gives other cracks. A file may hold only some of the
+       card's techs for a while. Build it up as the approved ones are: `spray` for soft light on the rock, faint background in `<g opacity=".6">` with
+       `fineLines`, the main scene in `pigment`, then hair, jewellery and paint on top in `fineLines`.
+    3. The parts: `paint.mjs` (`stroke`, `fill`, `oval`, `dots`, `strokes`, `spray`, `shaded`, `pigment`, `fineLines`, `hand`, the colours `COAL`, `CREAM`,
+       `BLOOD`, `BRIGHT`), `fur.mjs` (`fur`, `tufts`), `fire_and_stones.mjs` (`flame`, `blaze`, `stone`), `background.mjs` (`bison`, `stagAt`, `aurochs`,
+       `villager`, `smallPerson`, `barbed`, `ground`: only ever small and faint; the main shape is drawn new for its tech). The rocks are in `rock.mjs`.
+       On red clay, red and brown paint hardly shows: use black, white and yellow for the main shape. On limestone, white hardly shows.
+    4. `node art/tech-pictures/draw.mjs 1 2 3` draws those cards (about 2 seconds a picture) and writes both sizes, `public/tech-pictures/large/` (1050 x 714) and
+       `small/` (200 x 136), at the best quality that fits 100 and 10 KB, and the list `src/client/paintedTechs.json`, from which the game knows which techs
+       have a painting. Never edit that list. Look at every large picture.
+    5. `node art/tech-pictures/side_by_side.mjs <scratchpad>/all.png` puts all pictures so far side by side at 60 pixels wide, and under them the 24 pairs
+       that are most alike, which it also prints with their likeness (1 is the same). Look at the picture, and redraw any two that can be mixed up.
+    6. `npx prettier --write art/tech-pictures`, `npx vitest run --project engine tools/tech-pictures`, then commit the card files, the pictures and the list
+       together.
+  - `npm run check` passed in 4.91 minutes with a browser open (`TEMP` and `TMP` on D:); a run just before took 5.22, nothing else failing. The new tests
+    take about 1 second alone.
+  - For later items: a tech without a painting keeps its placeholder, so cards 25 and 26 show both until item 16. Item 18 also deletes
+    `cardPictureUrl.ts`, the second half of `CardPicture.tsx`, `paintedTechs.json` and its test's use of it. No browser test covers the large picture yet, as the
+    card row of a match is random; from item 16 on, or at the latest in 18, one can (keyboard and pointer, `Picture of <tech>`).
 - [ ] **16 The first batch** [before, but see Order] (large): cards 1 to 5, 12, 25 and 26. Then the owner looks (Waiting for the owner).
 - [ ] **17 The other 144 cards** [before, but see Order; needs the owner's look at 16] (12 large parts). Cards:
   - [ ] 17.1: 6 to 11, 13 to 18
