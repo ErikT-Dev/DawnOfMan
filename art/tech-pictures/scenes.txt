@@ -302,45 +302,45 @@ card | tech | rock | layout | main shape | around it
 101 | Archery | yellow sandstone | pair | an archer at full draw facing a straw target | three hits, a finger guard
 101 | Feather Ends | dark rock | close | the feathered tail of an arrow | a goose wing, thread, glue pot
 101 | Bow and Arrow | pale limestone | centre | a strung bow with one arrow laid across | a quiver, a coiled string
-102 | Dry Walling | warm sandstone | wide | a field wall of loose stones winding over a hill | a lizard, a gap being closed
-102 | Quarry | pale limestone | high | great stone steps cut into a hillside | wedges, sledges, a tiny crew
-102 | Carving Tool | dark rock | diagonal | a chisel cutting a spiral into a slab | mallet, chips
+102 | Dry Walling | warm sandstone | wide | a field wall of loose stones winding over a dark hill | a kneeling waller with the next stone, two sheep, a lizard
+102 | Quarry | pale limestone | high | great stone steps cut into a hillside | wedges, a lever, a tiny crew
+102 | Carving Tool | dark rock | diagonal | a chisel cutting a spiral into a pale slab | the carver's fist, chips
 103 | Cart | yellow sandstone | right | a two-wheeled cart piled with sacks | a donkey, ruts
 103 | Sled | dark rock | low | a sled with curved runners drawn over snow | a strapped load, pulling dogs
 103 | Roller Logs | red clay | wide | a giant block moving on rolling logs | hauling ropes, a guide on top
-104 | Band | warm sandstone | row | a small family in single file with linked shadows | a baby on a back, one pack
-104 | Language | dark rock | pair | two faces in profile with signs passing between them | a bird, a fish, a hand
-104 | Words | yellow sandstone | left | a teacher pointing at the sun while a child's mouth is round | floating shapes
-105 | Chariot | pale limestone | wide | a chariot with a driver and an archer behind galloping horses | dust, fallen foes
+104 | Band | warm sandstone | row | a small family hand in hand before a huge low sun | a baby on a back, one pack, long shadows
+104 | Language | dark rock | pair | two faces with a stag, a bird and a fish passing between them | a warm breath from mouth to mouth, a hand
+104 | Words | yellow sandstone | left | a teacher pointing at the sun while a child's mouth is round | small suns coming from the child's mouth
+105 | Chariot | pale limestone | wide | a chariot with a driver and an archer behind galloping horses | dust, reins
 105 | Spoke | red clay | centre | a six-spoked wheel | a broken solid disc, a wheelwright's hand
 105 | Potters Wheel | yellow sandstone | low | hands shaping a spinning bowl on a turntable | ringed lines, a kicking foot
-106 | Street Paving | pale limestone | close | fitted paving stones with a gutter between them | a kneeling paver, sandals
-106 | Shovel | red clay | tall | a long-handled shovel standing in a heap | a ditch, a tired worker
-106 | Roads | dark rock | diagonal | a straight pale road crossing hills to a gate | milestones, tiny carts
+106 | Street Paving | pale limestone | close | a street of fitted paving stones with a gutter down the middle | a kneeling paver, dark doorways
+106 | Shovel | red clay | tall | a long-handled shovel standing in a heap | a tired worker leaning on a stick
+106 | Roads | dark rock | diagonal | a straight pale road crossing hills to a gate | milestones, tiny carts, black firs
 107 | Smoke Signals | warm sandstone | tall | three puffs of smoke rising from a hilltop blanket | an answering smoke far off
-107 | Pipe | dark rock | right | a long stone pipe with a glowing bowl | curling smoke, crumbled leaf
+107 | Pipe | dark rock | right | a long stone pipe with a smoking bowl | hanging feathers, crumbled leaf
 107 | Smoking Food | yellow sandstone | centre | split fish hung in a smoky hut | smouldering chips, a peeking boy
-108 | Pastry | yellow sandstone | scatter | a plaited cake, a honey roll and a filled turnover | a sticky child, bees
-108 | Bread | dark rock | centre | a round loaf scored with a cross | a peel, a broken piece, steam
+108 | Pastry | yellow sandstone | scatter | a plaited cake, a honey roll and a filled turnover | a reaching hand, bees
+108 | Bread | dark rock | centre | a domed loaf with four cuts and a torn side | a peel, a broken piece, steam
 108 | Flour | warm sandstone | low | a woman kneeling at a saddle stone grinding | white dust, a sieve
-109 | Monuments | red clay | tall | a line of colossal stone heads on a hill | haulers, long shadows
+109 | Monuments | red clay | tall | a line of colossal stone heads on a hill | haulers, a low sun
 109 | Altar | pale limestone | low | a stepped altar with a bowl of flame | lying offerings, two horn posts
 109 | Sacred Place | dark rock | ring | a pool ringed by hanging ribbons and lamps | a barefoot visitor, a white snake
-110 | Property | warm sandstone | centre | a fenced plot with a house and a pointing owner | marker stones, a locked box
+110 | Property | warm sandstone | centre | a fenced plot with a house and a pointing owner | a marker stone, a fruit tree
 110 | Caste System | pale limestone | high | four stacked bands of people from crowned to bent | a dividing line of rope
 110 | Labor Division | yellow sandstone | row | a chain of workers passing one pot along | clay to kiln to shelf
 111 | Cotton Cloth | dark rock | scatter | open cotton bolls with threads leading into a cloth | picking fingers
-111 | Blanket | red clay | low | a sleeping couple under one striped blanket | cold moon, warm feet
-111 | Seasonal Life | pale limestone | centre | a great tree with one crown of snow, blossom, green leaves and falling leaves | a camp on the snow and one on the fallen leaves
+111 | Blanket | red clay | low | a sleeping couple under one striped blanket | a moon, bare feet
+111 | Seasonal Life | pale limestone | centre | one tree across four strips: snow, blossom, dark leaves and falling leaves | a tent on the snow and one on the fallen leaves
 112 | Arsenic Bronze | red clay | high | a crucible with a skull in its poisonous fumes and a coughing smelter | pale ore, a dead bird
 112 | Metal Fusion | dark rock | pair | two streams of molten metal joining into one | two ladles, sparks
 112 | Smelting | yellow sandstone | tall | a clay furnace shaft with fire at its foot | foot bellows, slag
 113 | Heavy Shield | pale limestone | row | a wall of locked rectangular shields | spear tips above, boots below
-113 | Iron Weapons | dark rock | scatter | a halberd, a javelin and a dagger thrust in the earth | a crow, rust streaks
+113 | Iron Weapons | dark rock | scatter | a halberd, a javelin and a dagger thrust in the earth | a crow before the sun, rust
 113 | Sword | warm sandstone | tall | a single broad sword standing point down | a wrapped pommel, a kneeling fighter
-114 | Meteoric Iron | dark rock | diagonal | a burning stone falling from the sky with a long tail | a crater, fleeing people
+114 | Meteoric Iron | dark rock | diagonal | a burning stone falling from the sky with a long tail | a glowing crater, fleeing people
 114 | Smithy | red clay | wide | a workshop front with tools hung in rows | a waiting horse, a glowing doorway
-114 | Forge | pale limestone | centre | a bed of coals fanned by two bellows | a blade heating, a leather apron
+114 | Forge | pale limestone | centre | a bed of coals fanned by two bellows with a blade heating in it | sparks
 115 | Bronze Armor | yellow sandstone | centre | a shaped breastplate under a crested helmet with leg guards beneath | rivets
 115 | Bronze Weapons | red clay | diagonal | a socketed axe crossed over a rippled rapier | a scabbard, casting seams
 115 | Bronze Jewelry | dark rock | scatter | a spiral brooch and a crescent neck plate | hair pins, a mirror

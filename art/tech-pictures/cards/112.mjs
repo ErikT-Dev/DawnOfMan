@@ -1,269 +1,429 @@
-import { flame } from "../fire_and_stones.mjs";
-import { stroke, fill, spray, oval, pigment, COAL, strokes, fineLines } from "../paint.mjs";
-import { limb, placed } from "../shapes.mjs";
-import { inked } from "../small_parts.mjs";
+import { blaze } from "../fire_and_stones.mjs";
+import {
+  dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
+  pigment,
+  shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BLOOD,
+  BRIGHT,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bulk, farHerd, patch, softly } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
-import { bar, puffs, molten, sparks, coals } from "../workshop_parts.mjs";
+import { limb, limbs, placed } from "../shapes.mjs";
 
-const poisonFumes = () => {
+const skullInFumes = () => {
   const smelter = inPose("standing", {
-    at: [478, 246],
-    size: 0.92,
+    at: [476, 262],
+    size: 1.04,
     look: -1,
-    skin: "#17100c",
-    light: "#8a4a2c",
-    pelt: "#e8b040",
+    skin: COAL,
+    light: HIDE,
+    pelt: CREAM,
     hair: "short",
-    chest: [30, -70],
-    head: [66, -120],
+    chest: [26, -72],
+    head: [58, -122],
     arms: [
       [
-        [60, -20],
-        [64, -84],
+        [50, -30],
+        [66, -84],
       ],
       [
         [4, -20],
-        [22, 14],
+        [34, 6],
       ],
     ],
   });
+  const cloud = [
+    [116, 92, 62, 50],
+    [176, 48, 74, 50],
+    [254, 52, 70, 50],
+    [312, 100, 60, 52],
+    [288, 164, 62, 44],
+    [136, 160, 60, 44],
+    [214, 120, 100, 84],
+    [212, 206, 46, 30],
+  ];
   return (
-    spray(210, 130, 240, 170, "#2a2408", 0.8) +
+    spray(214, 150, 280, 200, "#c2662f", 0.7) +
+    hand(560, 50, 0.52, 8, OCHRE) +
+    farHerd([["stag", 470, 54, 0.24, -1]], CLAY, 0.6) +
     pigment(
-      fill("M-10 382H612V420H-10Z", "#2a0c08") +
-        puffs(
-          [
-            [120, 120, 50],
-            [180, 70, 56],
-            [252, 64, 56],
-            [312, 112, 50],
-            [292, 164, 44],
-            [150, 172, 44],
-            [218, 130, 74],
-            [216, 200, 38],
-            [96, 52, 24],
-            [340, 48, 26],
-          ],
-          "#a8b838",
-          "#3a4010",
-          9,
+      patch("M-10 376C150 368 440 370 610 378V420H-10Z", SOOT) +
+        shaded(
+          cloud.map(([x, y, rx, ry]) => oval(x, y, rx, ry, BRIGHT)).join(""),
+          spray(170, 60, 150, 70, STRAW, 0.9) + spray(210, 220, 190, 60, HIDE, 0.95),
         ) +
-        spray(180, 80, 90, 50, "#e8f08c", 0.9) +
-        fill(
-          "M150 122C146 74 184 50 218 50S290 74 286 122C286 142 272 150 262 154V178H174V154C164 150 150 142 150 122Z",
-          "#f0f0b8",
+        patch(
+          "M214 40C268 40 294 74 290 112 288 134 274 144 262 148L258 186H170L166 148C154 144 140 134 138 112 134 74 160 40 214 40Z",
+          CREAM,
+          spray(196, 70, 70, 50, CHALK, 1),
         ) +
-        oval(190, 120, 20, 22, "#3a4010") +
-        oval(246, 120, 20, 22, "#3a4010") +
-        fill("M218 136 228 156H208Z", "#3a4010") +
-        stroke("M196 162V178M218 162V178M240 162V178", 6, "#3a4010") +
-        coals(12, 38, 100, 354, 236, 26, 15) +
-        inked(
-          "M130 238H306L282 330C264 350 172 350 154 330Z",
-          "#8a7060",
-          spray(180, 280, 40, 50, "#e8c8a8", 0.8),
-          11,
+        oval(182, 112, 22, 23, COAL) +
+        oval(246, 112, 22, 23, COAL) +
+        fill("M214 128 224 150H204Z", COAL) +
+        patch(
+          "M116 238C200 230 240 230 318 238 312 300 296 336 282 352H150C134 336 120 300 116 238Z",
+          "#6d6157",
+          spray(156, 270, 60, 60, CHALK, 0.7) + spray(230, 356, 120, 36, COAL, 0.9),
         ) +
-        oval(218, 240, 90, 24, COAL) +
-        oval(218, 240, 78, 16, "#f8902c") +
-        oval(218, 240, 52, 9, "#fff0a8") +
-        smelter.paint,
+        shaded(oval(216, 238, 101, 17, RED_OCHRE), spray(216, 236, 70, 11, STRAW, 1)) +
+        Array.from({ length: 13 }, (unused, k) =>
+          shaded(
+            oval(108 + k * 18, 368 + (k % 3) * 7, 16, 12, [COAL, BLOOD, SOOT, RED_OCHRE][k % 4]),
+            spray(104 + k * 18, 362 + (k % 3) * 7, 14, 8, k % 4 === 3 ? STRAW : RUST, 0.7),
+          ),
+        ).join("") +
+        smelter.paint +
+        [
+          [34, 372, 26, 18],
+          [62, 386, 24, 15],
+          [24, 394, 22, 14],
+        ]
+          .map(([x, y, rx, ry]) =>
+            shaded(oval(x, y, rx, ry, "#8d8073"), spray(x - 6, y - 8, rx, ry, CHALK, 0.9)),
+          )
+          .join("") +
+        placed(
+          546,
+          392,
+          0.86,
+          180,
+          limb(
+            [
+              [-34, 0, 8],
+              [0, 0, 28],
+              [30, 4, 18],
+            ],
+            CREAM,
+          ) +
+            limb(
+              [
+                [4, 6, 14],
+                [-24, 20, 6],
+              ],
+              CLAY,
+            ) +
+            limbs(
+              [
+                [
+                  [4, 10, 4],
+                  [10, 34, 4],
+                ],
+                [
+                  [-6, 10, 4],
+                  [-4, 34, 4],
+                ],
+              ],
+              OCHRE,
+            ),
+        ),
     ) +
     fineLines(
       smelter.lines +
+        stroke("M192 160V184M206 162V186M222 162V186M236 160V184", 5, COAL) +
         strokes(
           [
-            [384, 122, -16, -4],
-            [382, 136, -18, 2],
-            [386, 150, -15, 8],
+            [396, 142, -26, -8],
+            [394, 158, -30, 2],
+            [398, 172, -24, 12],
           ],
           6,
-          "#f0f0b8",
+          CREAM,
         ) +
-        placed(
-          556,
-          374,
-          1,
-          0,
-          fill(
-            "M-34 0C-24-20 10-20 26-4L42-2 26 4C10 14-20 12-34 0Z",
-            "#e8e0d0",
-            `stroke="${COAL}" stroke-width="4"`,
-          ) + stroke("M-6 8-4-24M6 8 10-22M16-4 24 4M24-4 16 4", 4, COAL),
+        dots(
+          [
+            [96, 60],
+            [330, 60],
+            [110, 176],
+            [330, 160],
+            [250, 200],
+            [340, 128],
+          ],
+          5,
+          BLOOD,
         ) +
-        [
-          [36, 366],
-          [66, 372],
-          [48, 346],
-        ]
-          .map(([x, y]) => oval(x, y, 20, 15, COAL) + oval(x, y, 16, 11, "#c8d0b0"))
-          .join(""),
+        stroke("M124 268Q216 284 310 268", 5, CREAM),
     )
   );
 };
 
-const joiningStreams = () => {
-  const ladle = (look, metal, core) =>
+const streamsBecomeOne = () => {
+  const ladle = (look) =>
     placed(
       300,
       0,
       1,
       0,
-      bar(-300, 40, -196, 66, 20, "#8a5a30") +
-        inked(
-          "M-216 34C-220 92-196 124-160 122-122 118-104 92-98 62Z",
-          "#7a7470",
-          spray(-180, 80, 40, 30, "#d8d0c8", 0.8),
-          11,
-        ) +
+      limb(
+        [
+          [-160, 74, 22],
+          [-230, 46, 20],
+          [-330, 20, 20],
+        ],
+        HIDE,
+      ) +
         limb(
           [
-            [-200, 48, 12],
-            [-108, 66, 15],
+            [-160, 69, 7],
+            [-320, 15, 7],
           ],
-          metal,
+          CLAY,
         ) +
-        limb(
-          [
-            [-196, 48, 5],
-            [-112, 66, 6],
-          ],
-          core,
+        patch(
+          "M-206 62H-88C-90 108-116 134-148 134S-204 108-206 62Z",
+          "#6d6157",
+          spray(-160, 80, 40, 40, CHALK, 0.8) + spray(-140, 140, 60, 24, COAL, 0.8),
         ),
       look,
     );
-  const pour = (look, colours) =>
+  const pour = (look, colour, light) =>
     placed(
       300,
       0,
       1,
       0,
-      molten(
+      bulk(
         [
-          [-106, 66, 24],
-          [-74, 82, 27],
-          [-40, 140, 28],
-          [-10, 214, 30],
-          [0, 260, 34],
+          [
+            [-196, 64, 14],
+            [-120, 62, 22],
+            [-84, 74, 30],
+            [-52, 124, 34],
+            [-22, 184, 36],
+            [-12, 226, 34],
+          ],
         ],
-        ...colours,
+        colour,
+        { light, shade: colour },
       ),
       look,
     );
   return (
-    spray(300, 230, 260, 210, "#c8641c", 0.9) +
+    spray(300, 230, 280, 210, "#a4341a", 0.75) +
+    hand(44, 360, 0.5, -10, OCHRE) +
+    farHerd([["stag", 300, 54, 0.24]], CLAY, 0.6) +
     pigment(
-      pour(1, ["#8a1c0c", "#e8501c", "#ffb060"]) +
-        pour(-1, ["#5a6a78", "#c0d4e0", "#ffffff"]) +
-        molten(
+      ladle(1) +
+        ladle(-1) +
+        pour(1, RED_OCHRE, RUST) +
+        pour(-1, "#a89c8c", CHALK) +
+        bulk(
           [
-            [300, 226, 46],
-            [300, 280, 48],
-            [300, 330, 60],
+            [
+              [300, 214, 54],
+              [300, 260, 50],
+              [300, 318, 56],
+            ],
           ],
-          "#a84c0c",
-          "#f8b830",
-          "#fffbd8",
+          BRIGHT,
+          { light: STRAW, shade: BRIGHT },
         ) +
-        ladle(1, "#e8501c", "#ffb060") +
-        ladle(-1, "#c0d4e0", "#ffffff") +
-        inked("M130 318H470L436 396H164Z", "#5a4a42", spray(220, 350, 70, 40, "#b8a090", 0.7), 12) +
-        oval(300, 322, 150, 25, COAL) +
-        oval(300, 322, 138, 18, "#f8b830") +
-        oval(300, 322, 90, 10, "#fffbd8"),
+        limb(
+          [
+            [300, 226, 16],
+            [300, 312, 18],
+          ],
+          CHALK,
+        ) +
+        patch(
+          "M136 306H464C458 352 442 382 424 400H176C158 382 142 352 136 306Z",
+          SOOT,
+          spray(210, 340, 90, 40, HIDE, 1),
+        ) +
+        shaded(oval(300, 308, 160, 24, BRIGHT), spray(300, 306, 130, 18, CHALK, 1)),
     ) +
     fineLines(
-      sparks(21, 34, 300, 250, 220, 130, "#ffd860", -Math.PI, 0) +
-        stroke("M184 356 200 340 216 356 232 340M368 356 384 340 400 356 416 340", 6, "#e8c8a0"),
+      strokes(
+        [
+          [212, 200, -26, -22],
+          [196, 226, -32, -10],
+          [204, 254, -34, 4],
+          [230, 178, -16, -26],
+          [388, 200, 26, -22],
+          [404, 226, 32, -10],
+          [396, 254, 34, 4],
+          [370, 178, 16, -26],
+        ],
+        7,
+        OCHRE,
+      ) +
+        dots(
+          [
+            [140, 180],
+            [120, 220],
+            [150, 276],
+            [460, 180],
+            [480, 220],
+            [450, 276],
+            [176, 156],
+            [424, 156],
+            [96, 250],
+            [504, 250],
+          ],
+          5.4,
+          STRAW,
+        ) +
+        stroke(
+          "M172 356 192 338 212 356 232 338 252 356 272 338 292 356 312 338 332 356 352 338 372 356 392 338 412 356 428 342",
+          6,
+          CREAM,
+        ),
     )
   );
 };
 
-const furnaceShaft = () => {
-  const worker = inPose("standing", {
-    at: [500, 236],
-    size: 0.86,
+const furnaceAndTreader = () => {
+  const treader = inPose("standing", {
+    at: [474, 240],
+    size: 1,
     look: -1,
-    skin: "#3a160e",
-    light: "#b06838",
-    pelt: "#1f7a78",
-    hair: "short",
-    legs: [
-      [
-        [22, 50],
-        [50, 96],
-        [76, 100],
-      ],
-      [
-        [10, 66],
-        [6, 146],
-        [30, 154],
-      ],
-    ],
+    skin: COAL,
+    light: HIDE,
+    pelt: BLOOD,
+    hair: "bun",
     arms: [
       [
-        [40, -50],
-        [58, -90],
+        [36, -40],
+        [70, -58],
       ],
       [
-        [-30, -40],
-        [-8, -8],
+        [30, -30],
+        [60, -14],
+      ],
+    ],
+    legs: [
+      [
+        [-10, 62],
+        [-16, 122],
+        [8, 134],
+      ],
+      [
+        [46, 30],
+        [40, 88],
+        [66, 92],
       ],
     ],
   });
   return (
-    spray(230, 70, 160, 120, "#e8602c", 0.9) +
-    spray(230, 330, 260, 120, "#7a2c10", 0.8) +
-    pigment(
-      fill("M-10 372H612V420H-10Z", "#5a2c14") +
-        flame(236, 92, 0.86, "#a8301a", "#f0842c", "#ffe89a") +
-        inked(
-          "M176 74H296C300 170 330 280 362 386H110C142 280 172 170 176 74Z",
-          "#c87a48",
-          spray(196, 180, 50, 170, "#f8d0a0", 0.9) + spray(320, 320, 60, 120, "#5a2410", 0.8),
-          13,
-        ) +
-        oval(236, 76, 62, 15, COAL) +
-        oval(236, 78, 48, 8, "#f8a02c") +
-        fill("M176 388C172 316 196 282 236 280S300 316 296 388Z", COAL) +
-        flame(236, 388, 0.8, "#c8401c", "#f8962c", "#fff0a8") +
-        molten([
-          [206, 378, 20],
-          [150, 386, 24],
-          [84, 384, 30],
-          [48, 392, 22],
-        ]) +
-        bar(330, 358, 392, 364, 15, "#8a7a70") +
-        inked(
-          "M384 384C376 344 410 326 452 334 480 340 486 366 480 386Z",
-          "#a4401c",
-          spray(420, 344, 30, 14, "#f0a070", 0.8),
-          9,
-        ) +
-        worker.paint,
-    ) +
-    fineLines(
-      worker.lines +
-        stroke(
-          "M186 140Q236 152 288 140M172 210Q236 226 302 210M154 270 172 274M304 276 326 270",
-          6,
-          "#7a3418",
-        ) +
-        stroke("M400 350 408 382M430 340 434 382M458 344 458 382", 5, COAL) +
-        sparks(8, 12, 236, 40, 110, 60, "#f8d060", -3, -0.2) +
+    spray(230, 160, 250, 200, "#fbecc0", 0.7) +
+    softly(
+      [
         [
-          [30, 352, 18],
-          [62, 344, 14],
-          [20, 330, 11],
+          [214, 40, 30],
+          [260, 14, 40],
+          [340, 20, 44],
+          [420, -6, 50],
+        ],
+      ],
+      SOOT,
+      10,
+    ) +
+    hand(44, 48, 0.5, -10, BLOOD) +
+    farHerd([["stag", 556, 80, 0.26, -1]]) +
+    pigment(
+      patch("M-10 372C150 364 440 366 610 374V420H-10Z", HIDE) +
+        patch(
+          "M142 92C190 84 246 84 290 92 304 190 330 290 350 384H82C104 290 130 190 142 92Z",
+          RED_OCHRE,
+          spray(170, 180, 70, 150, RUST, 1) + spray(320, 280, 80, 150, SOOT, 0.75),
+        ) +
+        shaded(oval(216, 92, 74, 17, SOOT), spray(216, 90, 50, 12, BRIGHT, 1)) +
+        patch(
+          "M158 384C156 312 178 278 212 278S268 312 266 384Z",
+          COAL,
+          spray(212, 380, 60, 60, BLOOD, 1),
+        ) +
+        treader.paint +
+        patch(
+          "M382 382C388 344 410 330 440 330 470 330 488 350 490 382Z",
+          EARTH,
+          spray(420, 340, 50, 24, CLAY, 1),
+        ) +
+        limb(
+          [
+            [330, 372, 17],
+            [392, 368, 24],
+          ],
+          "#6d6157",
+        ) +
+        bulk(
+          [
+            [
+              [206, 388, 22],
+              [120, 392, 26],
+              [54, 396, 22],
+            ],
+          ],
+          BRIGHT,
+          { light: CHALK, shade: BRIGHT },
+        ) +
+        [
+          [34, 352, 24, 18],
+          [66, 362, 20, 14],
+          [26, 372, 18, 12],
         ]
-          .map(([x, y, r]) => oval(x, y, r + 3, r, COAL) + oval(x, y, r - 1, r - 4, "#5a5050"))
+          .map(([x, y, rx, ry]) =>
+            shaded(oval(x, y, rx, ry, COAL), spray(x - 6, y - 8, rx, ry, HIDE, 0.9)),
+          )
           .join(""),
+    ) +
+    blaze(216, 92, 0.72) +
+    blaze(212, 384, 0.72) +
+    fineLines(
+      treader.lines +
+        stroke(
+          "M134 146Q216 162 300 146M124 204Q216 222 312 204M112 262Q136 270 160 268M268 268Q300 268 324 260",
+          6,
+          CREAM,
+        ) +
+        stroke("M404 344 408 378M428 334 432 378M452 334 454 378M474 346 474 378", 5, OCHRE) +
+        dots(
+          [
+            [160, 176],
+            [190, 182],
+            [220, 184],
+            [250, 181],
+            [278, 176],
+          ],
+          6,
+          OCHRE,
+        ) +
+        dots(
+          [
+            [180, 40],
+            [262, 50],
+            [166, 60],
+            [276, 30],
+            [190, 14],
+          ],
+          4.4,
+          BLOOD,
+        ),
     )
   );
 };
 
 export const TECHS = {
-  "Arsenic Bronze": { seed: 331, draw: poisonFumes },
-  "Metal Fusion": { seed: 332, draw: joiningStreams },
-  Smelting: { seed: 333, draw: furnaceShaft },
+  "Arsenic Bronze": { seed: 331, draw: skullInFumes },
+  "Metal Fusion": { seed: 332, draw: streamsBecomeOne },
+  Smelting: { seed: 333, draw: furnaceAndTreader },
 };

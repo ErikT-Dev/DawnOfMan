@@ -1,76 +1,158 @@
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
   dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
   pigment,
+  shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BLOOD,
+  BRIGHT,
+  CHALK,
+  CLAY,
   COAL,
   CREAM,
-  strokes,
-  fineLines,
-} from "../paint.mjs";
-import { placed, around } from "../shapes.mjs";
-import { rimmed, rimmedLimbs, inked } from "../small_parts.mjs";
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bandsOn, bulk, farHerd, fist, patch } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
-import { steed } from "../beasts.mjs";
-import { bar, wheel } from "../workshop_parts.mjs";
+import { around, limb, limbs, line, placed } from "../shapes.mjs";
 
-const GALLOP = {
-  near: [
-    [
-      [-76, -4, 48],
-      [-124, 30, 22],
-      [-172, 66, 14],
-    ],
-    [
-      [50, 0, 36],
-      [104, 22, 19],
-      [152, 2, 14],
-    ],
-  ],
-  far: [
-    [
-      [-60, 6, 34],
-      [-92, 60, 18],
-      [-140, 96, 13],
-    ],
-    [
-      [44, 6, 30],
-      [92, 56, 17],
-      [134, 70, 13],
-    ],
-  ],
-};
-
-const warChariot = () => {
-  const horse = (x, y, coat, light, shade) =>
-    steed(x, y, 0.98, 1, { coat, light, shade, mane: "#17100c", ...GALLOP });
-  const far = horse(424, 170, "#f0e0c0", "#fffaf0", "#b89870");
-  const near = horse(378, 212, "#a43a1c", "#e88048", "#5a1c10");
-  const looks = { light: "#d88850", size: 0.62 };
+const chariotAtGallop = () => {
+  const horse = (x, y, coat, light, far, mane) => {
+    const body = [
+      [
+        [-92, 4, 72],
+        [-20, 2, 62],
+        [52, -8, 70],
+      ],
+      [
+        [60, -18, 60],
+        [106, -66, 42],
+        [122, -84, 36],
+      ],
+      [
+        [118, -86, 42],
+        [148, -58, 36],
+        [168, -34, 34],
+        [172, -28, 31],
+      ],
+      [
+        [-98, 10, 58],
+        [-138, 42, 26],
+        [-176, 40, 16],
+        [-196, 62, 11],
+      ],
+      [
+        [62, 8, 46],
+        [112, 34, 23],
+        [152, 26, 15],
+        [164, 48, 11],
+      ],
+    ];
+    return placed(
+      x,
+      y,
+      1,
+      -4,
+      limbs(
+        [
+          [
+            [-80, 14, 46],
+            [-104, 62, 22],
+            [-146, 74, 14],
+          ],
+          [
+            [56, 10, 38],
+            [104, 50, 19],
+            [92, 82, 12],
+          ],
+        ],
+        far,
+      ) +
+        limb(
+          [
+            [-120, -16, 24],
+            [-166, -38, 24],
+            [-204, -24, 8],
+          ],
+          mane,
+        ) +
+        bulk(body, coat, { light }) +
+        limb(
+          [
+            [126, -108, 12],
+            [102, -98, 22],
+            [70, -58, 28],
+            [34, -30, 12],
+          ],
+          mane,
+        ) +
+        limbs(
+          [
+            [
+              [112, -98, 13],
+              [108, -117, 5],
+            ],
+            [
+              [125, -98, 12],
+              [127, -116, 5],
+            ],
+          ],
+          coat,
+        ) +
+        limb(
+          [
+            [160, -28, 5],
+            [172, -26, 5],
+          ],
+          COAL,
+        ) +
+        oval(134, -80, 5, 4.4, CREAM) +
+        dots([[136, -80]], 2.6, COAL) +
+        bandsOn(
+          [
+            [-20, 0, 1.4, 18],
+            [-4, 0, 1.4, 18],
+            [12, 0, 1.4, 18],
+          ],
+          5,
+          coat === COAL ? CREAM : OCHRE,
+        ),
+    );
+  };
+  const looks = { size: 0.62, skin: COAL, light: HIDE };
   const driver = inPose("standing", {
     ...looks,
-    at: [176, 196],
-    skin: "#8c3a1c",
-    pelt: "#e8b040",
+    at: [172, 196],
+    pelt: OCHRE,
     hair: "short",
     arms: [
       [
         [44, -60],
-        [88, -46],
+        [92, -46],
       ],
       [
         [40, -48],
-        [92, -34],
+        [96, -32],
       ],
     ],
   });
   const archer = inPose("standing", {
     ...looks,
-    at: [98, 190],
-    skin: "#3a160e",
-    pelt: "#c8281a",
+    at: [84, 190],
+    pelt: CREAM,
     hair: "bun",
     arms: [
       [
@@ -84,214 +166,262 @@ const warChariot = () => {
     ],
   });
   return (
-    spray(300, 330, 330, 90, "#a86a38", 0.7) +
-    spray(40, 330, 120, 90, "#8a5a34", 0.6) +
+    spray(300, 330, 330, 80, CLAY, 0.6) +
+    hand(40, 40, 0.46, -10, BLOOD) +
+    farHerd([["stag", 280, 60, 0.24]]) +
     pigment(
-      stroke("M-10 384C160 374 420 390 612 380", 16, "#6a3c20") +
-        far.paint +
-        bar(150, 280, 380, 214, 11, "#5a2c14") +
-        near.paint +
+      patch("M-10 376C160 366 420 380 610 372V420H-10Z", HIDE) +
+        horse(392, 164, HIDE, CLAY, EARTH, SOOT) +
+        limb(
+          [
+            [170, 284, 13],
+            [290, 262, 12],
+            [420, 236, 11],
+          ],
+          SOOT,
+        ) +
+        horse(366, 240, RED_OCHRE, RUST, BLOOD, COAL) +
         archer.paint +
         driver.paint +
-        rimmed(
+        limb(
           [
-            [158, 66, 5],
-            [178, 92, 10],
-            [180, 128, 12],
-            [178, 164, 10],
-            [158, 190, 5],
+            [144, 62, 6],
+            [168, 92, 10],
+            [172, 130, 11],
+            [168, 166, 10],
+            [144, 196, 6],
           ],
-          "#e0a040",
-          COAL,
-          6,
+          RED_OCHRE,
         ) +
-        inked(
-          "M44 206C100 196 170 200 226 188 236 230 226 266 206 286H66C48 262 42 234 44 206Z",
-          "#e0a030",
-          spray(110, 220, 60, 30, "#fff0b8", 0.9),
-          10,
+        patch(
+          "M30 204C90 194 160 198 224 186 232 230 222 266 202 288H56C36 262 28 234 30 204Z",
+          BRIGHT,
+          spray(100, 214, 80, 34, STRAW, 1) + spray(130, 290, 110, 34, HIDE, 0.9),
         ) +
-        wheel(128, 306, 70, 6, { wood: "#a4401c", light: "#f4c060", from: 0.3 }),
+        stroke(`${line([...around(16, 118, 310, 62, 62), [180, 310]])}`, 17, SOOT) +
+        limbs(
+          around(6, 118, 310, 56, 56, 0.3, 0.3 + Math.PI * 2).map(([x, y]) => [
+            [118, 310, 12],
+            [x, y, 9],
+          ]),
+          SOOT,
+        ) +
+        oval(118, 310, 15, 15, RUST),
     ) +
     fineLines(
-      far.lines +
-        near.lines +
-        archer.lines +
+      archer.lines +
         driver.lines +
-        stroke("M232 168C330 150 420 140 524 172M236 178C330 174 400 180 486 206", 5, "#2a120a") +
-        stroke("M158 66 108 128 158 190", 3.5, "#fbf0d8") +
-        stroke("M100 128H214", 5, COAL) +
-        fill("M212 118 232 128 212 138Z", "#4a5a68") +
-        stroke("M62 236 84 222 106 236 128 222 150 236 172 222 194 236 214 220", 7, "#a4201a") +
-        stroke("M14 300Q30 286 26 270M4 344Q22 332 34 340M30 372H4", 6, "#7a4a28"),
+        stroke("M232 172C320 176 420 186 516 198M232 178C340 170 440 140 566 122", 4, SOOT) +
+        stroke("M144 62 92 129 144 196", 3.4, HIDE) +
+        stroke("M88 129H210", 5, COAL) +
+        fill("M206 118 230 129 206 140Z", "#5d5248") +
+        stroke("M48 236 70 222 92 236 114 222 136 236 158 222 180 236 202 220", 7, BLOOD) +
+        strokes(
+          [
+            [20, 286, -18, -8],
+            [30, 350, -30, 4],
+            [34, 328, -34, -4],
+            [250, 354, 30, -6],
+            [330, 350, 34, 4],
+            [440, 344, 30, -4],
+          ],
+          6,
+          HIDE,
+        ) +
+        dots(
+          [
+            [230, 340],
+            [290, 336],
+            [380, 356],
+            [480, 350],
+            [16, 316],
+          ],
+          5,
+          CLAY,
+        ),
     )
   );
 };
 
-const sixSpokes = () =>
-  spray(300, 204, 320, 220, "#2a0c08", 0.6) +
-  pigment(
-    placed(
-      66,
-      324,
-      1,
-      -14,
-      inked(
-        "M-74 0C-74-44-40-74 0-74L-14-30 12-4-10 30 0 74C-44 72-74 42-74 0Z",
-        "#8a5a30",
-        spray(-40, -20, 40, 50, "#d8a060", 0.8),
-        9,
-      ) + stroke("M-60-34 -10-50M-68 8 0 4M-52 46 -10 40", 5, "#3a1c10"),
-    ) +
-      wheel(306, 204, 178, 6, {
-        wood: "#f0c878",
-        light: "#a4501c",
-        hub: "#17100c",
-        from: Math.PI / 2,
-      }) +
-      rimmedLimbs(
-        [
-          [
-            [640, 330, 62],
-            [560, 306, 50],
-            [506, 276, 42],
-          ],
-        ],
-        "#4a1a10",
-        COAL,
-        9,
-      ) +
-      [
-        [-20, -30],
-        [-4, -36],
-        [12, -34],
-        [26, -24],
-      ]
-        .map(([dx, dy]) =>
-          bar(500 + dx * 0.4, 272 + dy * 0.5, 470 + dx * 0.9, 262 + dy, 15, "#4a1a10", 7),
-        )
-        .join(""),
-  ) +
-  fineLines(
-    around(6, 306, 204, 164, 164, 0)
-      .map(([x, y]) => dots([[x, y]], 6, "#17100c"))
-      .join("") + stroke("M556 330 566 284M572 336 582 290", 6, CREAM),
-  );
-
-const spinningBowl = () => {
-  const palm = (look) => {
-    const skin = look > 0 ? "#5a1f12" : "#7a2c16";
-    return placed(
-      300 - look * 100,
-      150,
-      1,
-      0,
-      rimmed(
-        [
-          [-240, 60, 70],
-          [-120, 26, 58],
-          [-36, 0, 50],
-        ],
-        skin,
-        COAL,
-        9,
-      ) +
-        [
-          [-34, 30, -62],
-          [-12, 40, -42],
-          [8, 42, -20],
-          [28, 36, 2],
-        ]
-          .map(([y, reach, tip]) =>
-            rimmed(
-              [
-                [-44, y * 0.8, 24],
-                [reach * 0.3, y - 10, 20],
-                [reach * 0.7, tip + 8, 15],
-              ],
-              skin,
-              COAL,
-              7,
-            ),
-          )
-          .join(""),
-      look,
-    );
-  };
+const sixSpokedWheel = () => {
+  const [x, y] = [270, 204];
+  const maker = fist({
+    at: [452, 232],
+    size: 1.02,
+    turn: 8,
+    flip: -1,
+    skin: COAL,
+    light: HIDE,
+    elbow: [-230, 60],
+  });
   return (
-    spray(300, 220, 330, 200, "#7a3c14", 0.7) +
+    spray(270, 204, 300, 220, "#c2662f", 0.7) +
+    farHerd(
+      [
+        ["stag", 540, 60, 0.26, -1],
+        ["stag", 490, 70, 0.2, -1],
+      ],
+      CLAY,
+      0.6,
+    ) +
+    hand(40, 46, 0.52, -10, OCHRE) +
     pigment(
-      bar(300, 290, 300, 372, 34, "#6a3418") +
-        oval(300, 378, 190, 30, COAL) +
-        oval(300, 374, 180, 23, "#8a6a50") +
-        oval(300, 296, 216, 42, COAL) +
-        oval(300, 288, 206, 35, "#a88868") +
-        oval(300, 286, 170, 25, "#c8aa84") +
-        inked(
-          "M178 104C184 190 214 262 254 288H346C386 262 416 190 422 104Z",
-          "#c8502a",
-          spray(262, 160, 60, 110, "#f8b078", 0.95),
-          10,
+      patch("M-10 384C150 376 440 378 610 386V420H-10Z", SOOT) +
+        patch(
+          "M590 398C586 340 550 312 508 318L526 344 504 358 520 398Z",
+          HIDE,
+          spray(540, 330, 50, 30, CLAY, 1),
         ) +
-        oval(300, 104, 126, 34, COAL) +
-        oval(300, 104, 116, 26, "#e88a58") +
-        oval(300, 110, 98, 18, "#5a1c10") +
-        palm(1) +
-        palm(-1) +
-        rimmed(
-          [
-            [640, 250, 54],
-            [566, 330, 38],
-            [540, 362, 32],
-            [480, 372, 28],
-            [452, 374, 22],
-          ],
-          "#5a1f12",
-          COAL,
-          8,
-        ),
+        limbs(
+          around(6, x, y, 150, 150, Math.PI / 6, (Math.PI * 13) / 6).map(([toX, toY]) => [
+            [x, y, 32],
+            [(x + toX) / 2, (y + toY) / 2, 25],
+            [toX, toY, 32],
+          ]),
+          OCHRE,
+        ) +
+        limbs(
+          around(6, x, y, 146, 146, Math.PI / 6, (Math.PI * 13) / 6).map(([toX, toY]) => [
+            [x - 3, y - 4, 10],
+            [toX - 3, toY - 4, 8],
+          ]),
+          STRAW,
+        ) +
+        shaded(
+          stroke(line([...around(24, x, y, 158, 158), [x + 158, y]]), 40, CREAM),
+          spray(x - 60, y - 120, 200, 90, CHALK, 1) + spray(x + 60, y + 170, 220, 60, CLAY, 0.9),
+        ) +
+        shaded(oval(x, y, 40, 40, RED_OCHRE), spray(x - 10, y - 14, 34, 30, RUST, 1)) +
+        oval(x, y, 15, 15, COAL) +
+        maker.paint,
     ) +
     fineLines(
-      stroke(
-        "M214 196Q300 224 386 196M226 226Q300 252 374 226M242 254Q300 276 358 254",
-        6,
-        "#7a2412",
-      ) +
-        stroke("M128 306Q180 326 250 330M472 306Q440 322 390 328", 6, "#fbf0d8") +
-        stroke("M150 52Q200 26 260 24M450 52Q400 26 340 24", 8, "#7a2c16") +
+      maker.lines +
+        stroke(line([...around(24, x, y, 158, 158), [x + 158, y]]), 5, RED_OCHRE) +
+        dots(around(6, x, y, 158, 158, Math.PI / 6, (Math.PI * 13) / 6), 8, HIDE) +
+        dots(around(8, x, y, 27, 27), 3.4, CREAM) +
         strokes(
           [
-            [436, 362, 0, 9],
-            [446, 360, 0, 9],
-            [456, 358, 0, 9],
+            [470, 120, 16, -18],
+            [452, 104, 8, -22],
+            [486, 140, 22, -10],
+          ],
+          6,
+          CREAM,
+        ) +
+        stroke("M536 340 566 370M526 362 552 388", 5, SOOT),
+    )
+  );
+};
+
+const bowlOnTheWheel = () => {
+  const palm = (look) =>
+    placed(
+      300 - look * 118,
+      196,
+      1,
+      0,
+      bulk(
+        [
+          [
+            [-250, 70, 84],
+            [-120, 26, 66],
+            [-50, 4, 58],
+          ],
+          [
+            [-46, -16, 50],
+            [-20, 26, 50],
+          ],
+        ],
+        COAL,
+        { light: HIDE },
+      ) +
+        [
+          [-30, -58, 24],
+          [-12, -30, 38],
+          [10, -6, 46],
+          [32, 20, 40],
+        ]
+          .map(([from, to, reach]) =>
+            bulk(
+              [
+                [
+                  [-40, from * 0.8, 26],
+                  [reach * 0.4, (from + to) / 2, 23],
+                  [reach, to, 16],
+                ],
+              ],
+              COAL,
+              { light: HIDE, shade: COAL },
+            ),
+          )
+          .join("") +
+        bandsOn(
+          [
+            [-110, 24, 1.3, 27],
+            [-128, 28, 1.3, 27],
+            [-146, 32, 1.3, 27],
+          ],
+          7,
+          CREAM,
+        ),
+      look,
+    );
+  return (
+    spray(300, 160, 300, 190, "#fbecc0", 0.75) +
+    hand(48, 46, 0.52, -10, BLOOD) +
+    farHerd([["stag", 536, 50, 0.24, -1]]) +
+    pigment(
+      patch("M-10 392H610V420H-10Z", HIDE) +
+        limb(
+          [
+            [300, 300, 44],
+            [300, 390, 50],
+          ],
+          HIDE,
+        ) +
+        shaded(oval(300, 386, 180, 22, SOOT), spray(300, 372, 150, 12, HIDE, 1)) +
+        shaded(oval(300, 304, 238, 42, SOOT), spray(300, 290, 220, 26, HIDE, 1)) +
+        oval(300, 294, 176, 24, EARTH) +
+        patch(
+          "M176 92C178 180 216 256 252 292 280 302 320 302 348 292 384 256 422 180 424 92Z",
+          RED_OCHRE,
+          spray(250, 140, 80, 110, RUST, 1) + spray(300, 306, 150, 50, SOOT, 0.8),
+        ) +
+        shaded(oval(300, 92, 125, 31, RUST), spray(270, 80, 80, 20, STRAW, 0.8)) +
+        oval(300, 98, 100, 19, SOOT) +
+        palm(1) +
+        palm(-1),
+    ) +
+    fineLines(
+      stroke("M232 222Q300 246 368 222M222 200Q300 226 378 200M252 268Q300 282 348 268", 6, CREAM) +
+        stroke("M104 314Q180 336 262 338M496 314Q440 330 370 337", 6, OCHRE) +
+        stroke("M142 60Q190 26 256 20M458 60Q410 26 344 20M170 46Q200 34 220 34", 7, HIDE) +
+        dots(
+          [
+            [196, 390],
+            [400, 392],
+            [452, 388],
           ],
           5,
-          COAL,
+          CLAY,
         ) +
-        strokes(
+        dots(
           [
-            [580, 286, 24, 16],
-            [570, 300, 24, 16],
+            [126, 286],
+            [160, 278],
+            [440, 278],
+            [476, 288],
           ],
           6,
-          CREAM,
-        ) +
-        strokes(
-          [
-            [70, 170, 8, 38],
-            [94, 164, 8, 38],
-            [530, 170, -8, 38],
-            [506, 164, -8, 38],
-          ],
-          6,
-          CREAM,
+          RUST,
         ),
     )
   );
 };
 
 export const TECHS = {
-  Chariot: { seed: 310, draw: warChariot },
-  Spoke: { seed: 311, draw: sixSpokes },
-  "Potters Wheel": { seed: 312, draw: spinningBowl },
+  Chariot: { seed: 310, draw: chariotAtGallop },
+  Spoke: { seed: 311, draw: sixSpokedWheel },
+  "Potters Wheel": { seed: 312, draw: bowlOnTheWheel },
 };
