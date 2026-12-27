@@ -41,12 +41,12 @@ card | tech | rock | layout | main shape | around it
 14 | The Unknown | dark rock | centre | a black cave mouth with two glints inside | a tiny figure with a torch at the edge
 14 | Nature Worship | yellow sandstone | tall | a giant old tree with people bowing at its roots | ribbons, bones, birds in the crown
 14 | Awe of Nature | warm sandstone | high | a waterfall plunging over a cliff above one small person | mist, an eagle, rock shelves
-15 | Social Image | red clay | left | a proud profile with a crest of tall feathers | onlookers pointing, shells
+15 | Social Image | red clay | left | a proud profile with four tall plumes in the bound hair | onlookers pointing, shells
 15 | Sharing Food | pale limestone | centre | many hands reaching to one torn haunch of meat | crumbs, a dog's nose
 15 | Fruit Eating | dark rock | scatter | a split fig full of seeds beside two whole ones | wasps, a fruit bat, leaves
 16 | Gathering | yellow sandstone | left | a woman with a sling bag stooping among tall stalks | baskets, children, bees
 16 | Container | dark rock | centre | a curved ostrich shell cup brimming with seeds | scratched lines, spilled grains
-16 | Plant Matter | pale limestone | row | a leaf, a root, a reed, a bark strip and a flower laid side by side | sorting hands
+16 | Plant Matter | pale limestone | row | a leaf, a root, a reed, a bark strip and a flower laid side by side | a line of dots, a far herd
 17 | Planning | warm sandstone | close | a hunt laid out with pebbles and sticks on the ground | pointing arms at the edges
 17 | Reasoning | pale limestone | right | a seated thinker with chin on fist before a snare | dotted line from eye to loop
 17 | Counting | dark rock | diagonal | a long bone cut with rows of notches | a hand with a flake, pebbles in heaps
