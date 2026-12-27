@@ -6313,7 +6313,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 
 ## Q170. Settled while the home screen was built (phase 16, item 14)
 
-- **From:** the builder of item 14 (2026-12-27); the item is not finished.
+- **From:** the builders of item 14 (2026-12-27).
 - **Questions and solutions:**
   1. **Site screens over a match.** The account and match history screens are hide also when they are opened over a match, as the note names those
      screens. So are the messages in place of the whole site: update, maintenance and larger screen. Option: slate over a match. Easy to undo.
@@ -6321,4 +6321,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      says every screen before a match. The rules page keeps its own look. Option: only the screens the note names. Easy to undo.
   3. **Room for the edge.** The waiting room's chat has a wider margin, so that the laced edge does not touch its text. Option: a thinner
      edge. Easy to undo.
-- **Where:** `src/client/Hide.module.css`, `src/client/HomeScenery.tsx`, `src/client/homePictureOfVisit.ts`, `e2e/expectReadableOnPanels.ts`.
+  4. **"Reconnecting" in the waiting room.** The text stood on the bare picture. It has a hide panel of its own now, like the other notices, and notices
+     have a little more margin at the sides. Option: text with a shadow on the picture. Easy to undo.
+- **Where:** `src/client/Hide.module.css`, `src/client/HomeScenery.tsx`, `src/client/homePictureOfVisit.ts`, `e2e/expectReadableOnPanels.ts`,
+  `src/client/RoomConnectionNotice.tsx`.
