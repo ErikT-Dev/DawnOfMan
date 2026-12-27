@@ -984,7 +984,7 @@ After the game changes (point 18). None of them needs 1 or 2.
 
 ### Finish
 
-Weekly usage at the start: 24 %.
+Weekly usage at the start: 24 %. At the end: 63 % shown. This week allows twice the usual usage, so the 39 points count as 78 in the statistics, doubled as in phases 09 and 11 to 14.
 
 #### Helper log
 
@@ -1044,6 +1044,8 @@ Weekly usage at the start: 24 %.
 | Fixer F4, last edges and rulebook page | 11 | 183,321 | 37 | done; page published |
 | Fixer F3 | 35 | 132,276 | 39 | done; screenshots are WebP, 57 MB |
 | Releaser | 28 | 121,411 | 28 | done; GitHub run 52176668385 green |
+| Deployer | 1 | 81,136 | 7 | blocked by the permission check; the coordinator merged and pushed after the owner's second yes |
+| Deployer, live check | 3 | 123,094 | 25 | done; no match checked live (human check) |
 
 #### Finisher (2026-12-27)
 

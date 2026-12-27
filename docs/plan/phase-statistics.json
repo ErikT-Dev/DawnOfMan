@@ -167,5 +167,18 @@
     "lastActivity": 1798230581140,
     "weeklyUsageAtStart": 0,
     "weeklyUsageAtEnd": 36
+  },
+  {
+    "phase": "16",
+    "name": "Map, panels and tech pictures",
+    "activeMinutes": 1224,
+    "helpers": 54,
+    "tokens": 270375687,
+    "cacheReadTokens": 252824898,
+    "outputTokens": 2840414,
+    "tokensByModel": { "opus": 264673493, "sonnet": 5702194 },
+    "lastActivity": 1798409645627,
+    "weeklyUsageAtStart": 48,
+    "weeklyUsageAtEnd": 126
   }
 ]
