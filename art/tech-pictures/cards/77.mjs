@@ -29,10 +29,10 @@ import {
   STRAW,
 } from "../palette.mjs";
 import { bulk, farHerd, fist, hairs, patch } from "../patches.mjs";
+import { inPose } from "../poses.mjs";
 import { limb, limbs, within } from "../shapes.mjs";
-import { STANDING, posed, rimmedLimbs } from "../small_parts.mjs";
 
-const houndAndHare = () => {
+const houndAfterHare = () => {
   const hound = [
     [
       [146, 176, 60],
@@ -85,89 +85,95 @@ const houndAndHare = () => {
       [34, 126, 6],
     ],
   ];
-  const hare = [
+  const farLimbs = [
     [
-      [478, 262, 44],
-      [518, 246, 46],
-      [544, 236, 32],
-    ],
-    [
-      [552, 224, 34],
-      [574, 226, 20],
-    ],
-    [
-      [548, 210, 13],
-      [524, 176, 12],
+      [548, 210, 14],
+      [524, 176, 13],
       [512, 162, 5],
     ],
     [
-      [556, 208, 13],
-      [542, 168, 12],
+      [474, 268, 34],
+      [446, 298, 15],
+      [424, 296, 10],
+    ],
+    [
+      [540, 252, 18],
+      [574, 266, 11],
+      [594, 262, 8],
+    ],
+  ];
+  const hare = [
+    [
+      [478, 262, 46],
+      [518, 246, 48],
+      [544, 236, 34],
+    ],
+    [
+      [552, 224, 36],
+      [574, 226, 21],
+    ],
+    [
+      [556, 208, 14],
+      [542, 168, 13],
       [534, 152, 5],
     ],
     [
-      [474, 268, 34],
-      [446, 298, 14],
-      [424, 296, 9],
+      [486, 276, 32],
+      [470, 312, 14],
+      [446, 318, 10],
     ],
     [
-      [486, 276, 30],
-      [470, 312, 13],
-      [446, 318, 9],
-    ],
-    [
-      [540, 252, 17],
-      [574, 266, 10],
-      [594, 262, 7],
-    ],
-    [
-      [532, 256, 17],
-      [560, 280, 10],
-      [582, 284, 7],
+      [532, 256, 18],
+      [560, 280, 11],
+      [582, 284, 8],
     ],
   ];
-  const whistler = posed({
-    at: [226, 346],
-    size: 1.18,
-    skin: "#7a2414",
-    pelt: "#17100c",
-    ...STANDING,
+  const whistler = inPose("standing", {
+    at: [214, 340],
+    size: 0.44,
+    skin: BLOOD,
+    light: RUST,
+    pelt: COAL,
+    hair: "short",
     arms: [
       [
-        [20, -36],
-        [16, -50],
+        [50, -96],
+        [50, -136],
       ],
       [
-        [-12, -16],
-        [-10, -2],
+        [30, -40],
+        [44, -4],
       ],
     ],
   });
   return (
     spray(280, 180, 320, 170, "#fbecc0", 0.75) +
     pigment(
-      rimmedLimbs(hare, "#a4461e", COAL, 6) +
-        oval(456, 252, 11, 10, "#fffaf0") +
-        limbs(hound, COAL) +
+      limbs(farLimbs, EARTH) +
+        bulk(hare, HIDE, { light: CLAY, shade: SOOT }) +
+        oval(456, 252, 12, 11, CHALK) +
         shaded(
           limbs(hound, COAL),
-          spray(300, 214, 60, 26, "#c8703c", 0.95) +
-            spray(432, 134, 40, 16, "#c8703c", 0.9) +
-            spray(404, 222, 60, 18, "#c8703c", 0.7),
+          spray(300, 214, 60, 26, CLAY, 0.95) +
+            spray(432, 134, 40, 16, CLAY, 0.9) +
+            spray(404, 222, 60, 18, CLAY, 0.7),
         ) +
-        whistler +
-        ground(398, "#5a2814"),
+        whistler.paint +
+        ground(406, EARTH),
     ) +
     fineLines(
-      oval(396, 108, 6, 5, "#f8e070") +
+      whistler.lines +
+        hairs(hare.slice(0, 1), 4, 26, [-8, 5], [SOOT, OCHRE]) +
+        oval(396, 108, 6, 5, STRAW) +
         dots([[397, 108]], 2.6, COAL) +
         stroke("M418 134 446 138", 4, CREAM) +
-        stroke("M344 124 372 150", 9, "#c2401c") +
-        dots([[564, 222]], 3.6, COAL) +
+        stroke("M344 124 372 150", 9, RED_OCHRE) +
+        oval(564, 222, 5, 4, CREAM) +
+        dots([[565, 222]], 2.8, COAL) +
         stroke(
-          "M256 288 280 280M256 300H284M254 312 278 322M30 170H90M12 190H60M180 236H240M420 180 450 176M560 312 590 316M4 316H50",
+          "M250 268 274 258M254 282H282M250 296 274 304M30 170H90M12 190H60M180 236H240M420 180 450 176M560 312 590 316M4 316H50",
           6,
-          "#8c4a1c",
+          HIDE,
         ),
     )
   );
@@ -460,7 +466,7 @@ const meatForTheWolf = () => {
 };
 
 export const TECHS = {
-  "Hunting Dog": { seed: 226, draw: houndAndHare },
+  "Hunting Dog": { seed: 226, draw: houndAfterHare },
   Dog: { seed: 227, draw: sittingDog },
   Taming: { seed: 228, draw: meatForTheWolf },
 };

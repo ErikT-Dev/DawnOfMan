@@ -1,328 +1,435 @@
-import { hut } from "../camp_parts.mjs";
-import { pointsAlong } from "../crafts.mjs";
-import { painted, lined } from "../figures.mjs";
-import { tufts } from "../fur.mjs";
+import { ground } from "../background.mjs";
+import { grazer, woolly } from "../flock.mjs";
 import {
-  stroke,
-  fill,
-  spray,
-  oval,
   dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
   pigment,
   shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BLOOD,
+  BRIGHT,
+  CHALK,
+  CLAY,
   COAL,
   CREAM,
-  strokes,
-  faded,
-  fineLines,
-} from "../paint.mjs";
-import { limbs, around } from "../shapes.mjs";
-import { rimmed, rimmedLimbs } from "../small_parts.mjs";
+  EARTH,
+  HIDE,
+  OCHRE,
+  RED_OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bandsOn, bulk, farHerd, hairs, patch } from "../patches.mjs";
 import { inPose } from "../poses.mjs";
-import { sheep } from "../field_parts.mjs";
-import { ox, goat, steed } from "../beasts.mjs";
+import { around, limb, limbs, placed } from "../shapes.mjs";
 
-const rearingHorse = () => {
-  const body = [
+const rearingStallion = () => {
+  const horse = [
     [
-      [196, 262, 96],
-      [250, 214, 100],
-      [318, 160, 104],
+      [186, 262, 118],
+      [246, 212, 116],
+      [318, 160, 112],
     ],
     [
-      [186, 280, 78],
-      [226, 330, 38],
-      [178, 352, 24],
-      [170, 392, 20],
+      [318, 154, 96],
+      [360, 100, 72],
+      [392, 60, 54],
     ],
     [
-      [318, 160, 96],
-      [364, 100, 64],
-      [386, 62, 50],
+      [388, 58, 54],
+      [432, 84, 40],
+      [464, 108, 30],
     ],
     [
-      [384, 62, 50],
-      [422, 84, 40],
-      [446, 112, 32],
+      [190, 280, 96],
+      [244, 312, 42],
+      [222, 356, 24],
+      [234, 392, 20],
+      [252, 396, 16],
     ],
     [
-      [366, 44, 15],
-      [364, 22, 14],
-      [372, 8, 5],
-    ],
-    [
-      [340, 188, 52],
-      [414, 186, 28],
-      [424, 238, 20],
-      [408, 262, 18],
+      [344, 186, 52],
+      [420, 180, 30],
+      [436, 232, 19],
+      [420, 254, 15],
     ],
   ];
-  const mane = pointsAlong([
-    [286, 98],
-    [318, 62],
-    [348, 28],
-  ]);
+  const far = [
+    [
+      [160, 280, 76],
+      [176, 330, 36],
+      [142, 364, 22],
+      [152, 394, 18],
+    ],
+    [
+      [336, 158, 46],
+      [412, 128, 26],
+      [452, 160, 17],
+      [444, 184, 14],
+    ],
+  ];
+  const mane = [
+    [
+      [404, 24, 18],
+      [356, 40, 40],
+      [316, 92, 40],
+      [286, 142, 20],
+    ],
+  ];
   return (
-    spray(280, 220, 290, 220, "#d8a868", 0.7) +
-    faded(
-      [0, 1, 2, 3]
-        .map(
-          (k) =>
-            steed(470 + k * 34, 330 + (k % 2) * 16, 0.17, 1, {
-              coat: "#4a2a1c",
-              light: "#4a2a1c",
-              shade: "#4a2a1c",
-            }).paint,
-        )
-        .join(""),
-      0.85,
-    ) +
+    spray(290, 210, 280, 200, "#d8b088", 0.6) +
+    hand(48, 50, 0.56, -10, BLOOD) +
+    farHerd([["stag", 130, 70, 0.26]]) +
     pigment(
-      rimmed(
-        [
-          [152, 246, 30],
-          [92, 232, 40],
-          [54, 290, 34],
-          [50, 350, 8],
-        ],
-        "#17100c",
-        "#17100c",
-        0,
-      ) +
-        rimmedLimbs(
+      limbs(far, HIDE) +
+        bulk(
           [
             [
-              [204, 286, 62],
-              [278, 326, 34],
-              [244, 360, 22],
-              [250, 394, 19],
-            ],
-            [
-              [334, 170, 46],
-              [392, 134, 26],
-              [446, 160, 19],
-              [448, 184, 17],
+              [140, 244, 34],
+              [78, 230, 40],
+              [44, 296, 34],
+              [30, 360, 8],
             ],
           ],
-          "#8c4418",
           COAL,
-          9,
+          { light: HIDE },
         ) +
-        shaded(
-          rimmedLimbs(body, "#d0802c", COAL, 11),
-          spray(330, 140, 90, 70, "#f8d088", 0.9) + spray(190, 330, 80, 70, "#5a240c", 0.9),
+        bulk(mane, COAL, { light: HIDE }) +
+        limb(
+          [
+            [386, 38, 20],
+            [392, 6, 6],
+          ],
+          RED_OCHRE,
+        ) +
+        bulk(horse, RED_OCHRE, { light: RUST, shade: SOOT }) +
+        limb(
+          [
+            [402, 40, 22],
+            [414, 8, 6],
+          ],
+          BLOOD,
         ) +
         limbs(
           [
             [
-              [178, 352, 22],
-              [170, 392, 20],
+              [224, 354, 25],
+              [234, 390, 21],
+              [252, 396, 17],
             ],
             [
-              [423, 236, 20],
-              [408, 262, 18],
+              [437, 230, 20],
+              [420, 254, 16],
             ],
           ],
           COAL,
         ) +
-        strokes(
-          mane.filter((unused, k) => k % 2 === 0).map(([x, y]) => [x + 16, y + 14, -34, -25]),
-          15,
+        limb(
+          [
+            [396, 26, 15],
+            [420, 48, 13],
+            [430, 62, 6],
+          ],
           COAL,
-        ),
+        ) +
+        ground(402, EARTH) +
+        [
+          [92, 378],
+          [120, 352],
+          [296, 376],
+          [320, 346],
+          [276, 350],
+          [344, 384],
+        ]
+          .map(([x, y]) => oval(x, y, 12, 9, EARTH))
+          .join("") +
+        [
+          [470, 356, 0.5],
+          [530, 344, 0.44],
+          [566, 366, 0.4],
+        ]
+          .map(([x, y, size]) =>
+            placed(
+              x,
+              y,
+              size,
+              0,
+              limbs(
+                [
+                  [
+                    [-44, 0, 34],
+                    [30, -6, 36],
+                  ],
+                  [
+                    [28, -10, 26],
+                    [58, -46, 18],
+                    [84, -34, 11],
+                  ],
+                  [
+                    [-46, 8, 16],
+                    [-78, 46, 7],
+                  ],
+                  [
+                    [-36, 8, 16],
+                    [-10, 48, 7],
+                  ],
+                  [
+                    [30, 8, 14],
+                    [64, 40, 7],
+                  ],
+                  [
+                    [24, 8, 14],
+                    [2, 44, 7],
+                  ],
+                  [
+                    [-58, -6, 9],
+                    [-92, 2, 6],
+                  ],
+                ],
+                HIDE,
+              ),
+            ),
+          )
+          .join(""),
     ) +
     fineLines(
-      oval(402, 66, 8, 7, CREAM) +
-        oval(404, 66, 4, 4, COAL) +
-        oval(452, 110, 4, 5, COAL) +
-        stroke("M436 130 454 126", 5, COAL) +
-        stroke("M452 86Q474 80 484 90M462 102Q484 100 494 110", 5, "#8c4418") +
-        strokes(
-          mane.filter((unused, k) => k % 3 === 0).map(([x, y]) => [x + 4, y + 4, -18, -13]),
-          4,
-          "#e8a850",
-        ) +
+      hairs(horse.slice(0, 2), 7, 60, [-9, 10], [SOOT, OCHRE]) +
+        oval(414, 70, 8, 7, CREAM) +
+        dots([[416, 70]], 4.6, COAL) +
+        dots([[468, 104]], 4, COAL) +
+        stroke("M446 124Q458 122 466 116", 4, COAL) +
+        bandsOn([[210, 210, -0.6, 0.1]], 1, CREAM) +
+        stroke("M250 176 290 254M270 164 310 240M290 152 330 226", 6, CREAM) +
+        stroke("M340 40 366 62M318 72 346 92M300 104 326 122", 4, CLAY) +
         dots(
           [
-            [110, 384],
-            [84, 366],
-            [300, 392],
-            [324, 372],
-            [130, 356],
-            [60, 392],
-            [352, 390],
+            [500, 60],
+            [524, 52],
+            [548, 60],
           ],
-          8,
-          "#5a2c18",
-        ) +
-        stroke("M20 398H400", 6, "#5a2c18"),
+          5,
+          BLOOD,
+        ),
     )
   );
 };
 
-const flockOnTheMove = () => {
-  const path = [
-    [306, 128, 0.17],
-    [326, 142, 0.18],
-    [298, 154, 0.2],
-    [334, 166, 0.22],
-    [286, 178, 0.24],
-    [328, 196, 0.26],
-    [380, 206, 0.27],
-    [290, 216, 0.28],
-    [350, 232, 0.31],
-    [412, 246, 0.33],
-    [310, 262, 0.35],
-    [470, 282, 0.37],
-    [386, 288, 0.38],
-    [296, 318, 0.42],
-    [452, 338, 0.45],
-    [366, 354, 0.47],
-    [540, 350, 0.46],
-  ];
-  const beasts = path.map(([x, y, size], k) =>
-    k % 4 === 2
-      ? goat(x, y, size * 1.15, -1, { coat: "#2a1510", light: "#8c5030", shade: "#17100c" })
-      : sheep(x, y, size, -1, {
-          wool: k % 5 === 3 ? "#b0683a" : "#f8f0dc",
-          skin: "#2a1510",
-          curl: "#a88464",
-        }),
-  );
+const flockBetweenHills = () => {
   const herder = inPose("standing", {
-    at: [104, 250],
-    size: 0.98,
-    look: 1,
-    skin: "#7a2c18",
-    light: "#d07040",
-    pelt: "#e8b040",
+    at: [98, 268],
+    size: 1.16,
+    skin: COAL,
+    light: HIDE,
+    pelt: CREAM,
     arms: [
       [
-        [26, -30],
-        [60, -44],
+        [40, -40],
+        [62, -70],
       ],
       [
-        [-10, -30],
-        [30, -20],
+        [34, -30],
+        [62, -46],
       ],
     ],
   });
-  return (
-    pigment(
-      fill("M-10 110H612V-10H-10Z", "#e0a050") +
-        oval(312, 74, 34, 34, "#fbe08c") +
-        fill("M-10 60C100 40 220 90 290 128 230 190 210 280 160 420H-10Z", "#5a6a28") +
-        fill("M612 40C500 40 390 90 326 128 420 190 540 240 612 290Z", "#3a5428") +
-        fill("M290 126H326C420 190 540 240 612 290V420H150C210 280 230 190 290 126Z", "#d89850"),
-    ) +
-    pigment(
-      hut(470, 104, 0.62, "#f0dcb0", "#fff") +
-        hut(540, 116, 0.72, "#f0dcb0", "#fff") +
-        painted(beasts) +
-        herder.paint +
-        rimmed(
+  const flock = Array.from({ length: 9 }, (unused, row) => {
+    const near = row / 8;
+    return Array.from({ length: row < 3 ? 2 : 3 }, (none, k) => [
+      330 + near * 60 + (k - (row < 3 ? 0.5 : 1)) * (24 + near * 96) + (row % 2) * near * 40,
+      150 + near ** 1.5 * 214,
+      0.2 + near * 0.5,
+      (row * 2 + k) % 5,
+    ]);
+  }).flat();
+  const coats = [
+    [CREAM, {}],
+    [CREAM, {}],
+    [HIDE, { light: CLAY, shade: SOOT, curl: SOOT }],
+    [CREAM, {}],
+    [COAL, { light: HIDE, shade: COAL, curl: CLAY }],
+  ];
+  const tent = (x, y, size) =>
+    placed(
+      x,
+      y,
+      size,
+      0,
+      patch("M0-46 34 24H-34Z", CREAM, spray(14, 10, 26, 30, CLAY, 0.8)) +
+        fill("M0-14 10 24H-10Z", COAL) +
+        strokes(
           [
-            [166, 104, 12],
-            [162, 206, 11],
-            [160, 396, 10],
+            [0, -44, -8, -16],
+            [0, -44, 8, -16],
           ],
-          "#e0b070",
-          COAL,
-          6,
-        ) +
-        rimmed(
-          [
-            [166, 106, 12],
-            [178, 84, 12],
-            [194, 94, 9],
-          ],
-          "#e0b070",
-          COAL,
-          6,
+          4,
+          CREAM,
         ),
+    );
+  return (
+    spray(330, 80, 280, 120, "#f0c080", 0.8) +
+    pigment(
+      shaded(oval(330, 112, 42, 40, CREAM), spray(330, 90, 40, 30, CHALK, 1)) +
+        patch(
+          "M-10 90C80 60 220 90 320 150 270 240 220 330 200 420H-10Z",
+          BLOOD,
+          spray(120, 90, 200, 50, RUST, 0.8) + spray(80, 400, 200, 110, SOOT, 0.8),
+        ) +
+        patch(
+          "M340 150C420 80 520 60 610 80V420C520 300 420 220 340 150Z",
+          SOOT,
+          spray(520, 90, 160, 40, HIDE, 0.9),
+        ) +
+        patch(
+          "M320 148 344 148C430 220 540 310 610 410V420H190C220 330 270 240 320 148Z",
+          BRIGHT,
+          spray(400, 300, 170, 130, STRAW, 0.7),
+        ) +
+        flock
+          .map(([x, y, size, kind]) => woolly(x, y, size, kind % 2 === 0 ? 1 : -1, ...coats[kind]))
+          .join("") +
+        tent(466, 104, 0.8) +
+        tent(540, 110, 1.05) +
+        limb(
+          [
+            [166, 420, 11],
+            [168, 240, 11],
+            [172, 150, 11],
+            [190, 130, 10],
+            [206, 146, 9],
+          ],
+          OCHRE,
+        ) +
+        herder.paint,
     ) +
     fineLines(
-      lined(beasts) + herder.lines + strokes(tufts(5, 26, 6, 150, 190, 230, 2, -14), 4, "#9aa848"),
+      herder.lines +
+        farHerd([
+          ["stag", 250, 60, 0.24],
+          ["stag", 210, 66, 0.18],
+        ]) +
+        strokes(
+          [
+            [40, 120, 2, -14],
+            [220, 150, 2, -14],
+            [232, 200, 2, -14],
+            [30, 220, 2, -14],
+            [200, 280, 2, -14],
+            [20, 330, 2, -14],
+            [560, 220, 2, -14],
+            [580, 300, 2, -14],
+            [520, 200, 2, -14],
+          ],
+          4,
+          OCHRE,
+        ) +
+        hand(44, 50, 0.5, -10, BLOOD),
     )
   );
 };
 
-const roundPen = () => {
-  const ring = around(26, 300, 214, 250, 150, Math.PI * 0.62, Math.PI * 2.38);
-  const post = ([x, y]) =>
-    rimmed(
+const penOfBeasts = () => {
+  const post = ([x, y], k) =>
+    limb(
       [
-        [x, y + 14, 15],
-        [x, y - 36, 13],
+        [x, y + 30, 24],
+        [x + (k % 3) - 1, y - 28, 19],
       ],
-      "#b0703a",
-      COAL,
-      7,
+      k % 2 === 0 ? CLAY : STRAW,
     );
-  const back = ring.filter(([, y]) => y < 214);
-  const front = ring.filter(([, y]) => y >= 214);
-  const rail = (points, lift) => `M${points.map(([x, y]) => `${x} ${y - lift}`).join("L")}`;
-  const left = front.filter(([x]) => x < 300);
-  const right = front.filter(([x]) => x >= 300);
-  const beasts = [
-    ox(212, 138, 0.58, 1, { coat: "#a4401c", light: "#e89050", shade: "#5a2010", reach: 1 }),
-    sheep(404, 144, 0.48, -1, { wool: "#fbf4e2", skin: "#2a1510", curl: "#a88464" }),
-    goat(150, 238, 0.62, 1, { coat: "#17100c", light: "#6a4430", shade: "#17100c" }),
-    ox(430, 238, 0.58, -1, {
-      coat: "#fbf0d8",
-      light: "#f8e0b0",
-      shade: "#c8a070",
-      reach: 0.8,
-      patches: oval(0, -10, 40, 40, "#8c3a18"),
-    }),
-    sheep(306, 214, 0.42, 1, { wool: "#fbf4e2", skin: "#2a1510", curl: "#a88464" }),
-  ];
+  const back = around(13, 300, 196, 254, 130, Math.PI * 1.02, Math.PI * 2.05);
+  const front = around(14, 300, 214, 262, 146, Math.PI * 0.02, Math.PI).filter(
+    ([x]) => Math.abs(x - 300) > 64,
+  );
   const keeper = inPose("front", {
-    at: [300, 342],
-    size: 0.45,
-    skin: "#c2562f",
-    light: "#f0a060",
-    pelt: "#1f7a78",
+    at: [300, 338],
+    size: 0.5,
+    skin: COAL,
+    light: HIDE,
+    pelt: BLOOD,
     hair: "short",
     arms: [
       [
-        [-52, -60],
-        [-96, -64],
+        [-54, -62],
+        [-104, -50],
       ],
       [
-        [52, -60],
-        [96, -64],
+        [54, -62],
+        [104, -50],
       ],
     ],
   });
   return (
-    spray(300, 214, 320, 210, "#c98a2e", 0.8) +
+    spray(300, 210, 330, 220, "#a8683c", 0.7) +
+    hand(44, 46, 0.52, -10, OCHRE) +
+    farHerd([["stag", 548, 48, 0.24, -1]], CLAY, 0.6) +
     pigment(
-      oval(300, 214, 246, 146, "#e8b848") +
-        stroke(rail(back, 18), 9, "#8c4a1c") +
-        stroke(rail(back, 0), 9, "#8c4a1c") +
+      patch(
+        "M46 214C50 96 180 66 300 66S550 96 554 214 430 360 300 360 50 330 46 214Z",
+        BRIGHT,
+        spray(300, 170, 230, 110, STRAW, 0.9) + spray(300, 370, 250, 60, HIDE, 0.8),
+      ) +
+        limb(
+          [...around(12, 300, 200, 256, 134, Math.PI, Math.PI * 2), [556, 200]].map(([x, y]) => [
+            x,
+            y,
+            10,
+          ]),
+          HIDE,
+        ) +
         back.map(post).join("") +
-        painted(beasts) +
-        [left, right]
-          .map(
-            (side) =>
-              stroke(rail(side, 18), 16, COAL) +
-              stroke(rail(side, 0), 16, COAL) +
-              stroke(rail(side, 18), 9, "#d8904c") +
-              stroke(rail(side, 0), 9, "#d8904c"),
-          )
-          .join("") +
+        grazer(214, 148, 0.92, 1, BLOOD, { light: RUST }) +
+        woolly(394, 154, 0.8, -1, CREAM) +
+        grazer(148, 246, 0.72, 1, COAL, { light: HIDE, far: SOOT }) +
+        woolly(286, 222, 0.66, 1, CREAM) +
+        grazer(436, 254, 0.96, -1, CREAM, {
+          light: CHALK,
+          shade: CLAY,
+          far: CLAY,
+          horns: HIDE,
+          spot: RED_OCHRE,
+        }) +
+        patch("M330 88H420L408 112H342Z", HIDE, spray(360, 92, 40, 14, CLAY, 0.8)) +
+        limb(
+          around(5, 300, 218, 262, 146, Math.PI * 0.62, Math.PI * 1.02).map(([x, y]) => [x, y, 15]),
+          CLAY,
+        ) +
+        limb(
+          around(5, 300, 218, 262, 146, Math.PI * 0.02, Math.PI * 0.4).map(([x, y]) => [x, y, 15]),
+          CLAY,
+        ) +
         front.map(post).join("") +
         keeper.paint,
     ) +
     fineLines(
-      lined(beasts) + keeper.lines + strokes(tufts(8, 40, 110, 130, 380, 170, 14, 5), 3, "#a87420"),
+      keeper.lines +
+        stroke("M344 90H408", 5, CREAM) +
+        strokes(
+          [
+            [110, 180, 22, -5],
+            [330, 200, 24, 4],
+            [220, 300, 24, -4],
+            [500, 180, 18, 6],
+            [360, 310, 24, 4],
+            [300, 110, 20, -4],
+            [140, 310, 20, 5],
+          ],
+          4,
+          HIDE,
+        ),
     )
   );
 };
 
 export const TECHS = {
-  Horse: { seed: 277, draw: rearingHorse },
-  Pastoralism: { seed: 278, draw: flockOnTheMove },
-  "Animal Husbandry": { seed: 279, draw: roundPen },
+  Horse: { seed: 277, draw: rearingStallion },
+  Pastoralism: { seed: 278, draw: flockBetweenHills },
+  "Animal Husbandry": { seed: 279, draw: penOfBeasts },
 };

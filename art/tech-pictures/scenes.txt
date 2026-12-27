@@ -268,12 +268,12 @@ card | tech | rock | layout | main shape | around it
 89 | Pest Control | pale limestone | diagonal | locusts swept away by a big broom of twigs | stripped stalks, a far deer
 90 | Farming | red clay | wide | a patchwork of fields with workers bending in line | hoes, a rising sun, a far herd
 90 | Domestic Wheat | dark rock | close | a sea of full wheat ears bowing one way | a hidden quail, a sickle moon
-90 | Plant Breeding | warm sandstone | row | three ears growing from thin to fat | arrows, seed pouches
-91 | Linen Cloth | dark rock | diagonal | a long pale cloth billowing on a line | pegs, folded stacks
+90 | Plant Breeding | warm sandstone | row | three ears growing from thin to fat | dotted trails between them, seed pouches
+91 | Linen Cloth | dark rock | diagonal | a long pale cloth with a red border billowing on a line | pegs, folded stacks, far deer
 91 | Linen Making | yellow sandstone | right | a woman beating flax bundles over a block | soaking stems, combed fibres
 91 | Domestic Flax | warm sandstone | tall | slender flax stems with small five-petal flowers | a seed pod, a bee
-92 | Woolen Clothing | red clay | centre | a thick patterned cloak with a round collar | a pin, a shivering child
-92 | Wool | pale limestone | scatter | shears lying in a cloud of cut fleece | carding combs, a bald ewe
+92 | Woolen Clothing | red clay | centre | a thick patterned cloak with a round collar | a bone pin, a child peeping out from inside
+92 | Wool | pale limestone | scatter | shears lying in a cloud of cut fleece on a striped rug | a carding comb, a bald ewe
 92 | Sheep | dark rock | row | three curly sheep nose to tail | a lamb, a shepherd's crook
 93 | Poultry | warm sandstone | left | a rooster with a great arched tail | hens, chicks, eggs in straw
 93 | Pig | red clay | wide | a sow lying down with a row of piglets | mud, a trough
@@ -286,7 +286,7 @@ card | tech | rock | layout | main shape | around it
 95 | Goat | pale limestone | tall | a goat standing on its hind legs to browse a bush | twisted horns, a kid
 96 | Beer | red clay | ring | friends sipping through long straws from one big jar | foam, a zigzag band
 96 | Malting Grain | dark rock | low | a man raking sprouting grain across a floor | steam, sacks
-96 | Domestic Barley | yellow sandstone | scatter | barley ears with fan-like beards crossed in a bunch | a full measure, a partridge
+96 | Domestic Barley | yellow sandstone | scatter | barley ears with fan-like beards spread like a fan on a dark cloth | a full measure, a partridge
 97 | Animal Skins | dark rock | high | pelts of lynx, bear and fox hung in a line | tails, pegs, a trader
 97 | Cannibalism | warm sandstone | low | a cut long bone and a cracked skullcap by a dark hearth | a turned-away figure
 97 | Warrior Culture | pale limestone | tall | a boy being handed a spear taller than himself | scarred elders, trophies

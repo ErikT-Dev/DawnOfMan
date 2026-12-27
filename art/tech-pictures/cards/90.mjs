@@ -1,11 +1,33 @@
-import { ear } from "../field_parts.mjs";
-import { face, painted, lined } from "../figures.mjs";
+import { face, lined, painted } from "../figures.mjs";
 import { fur } from "../fur.mjs";
-import { stroke, fill, spray, hand, dots, pigment, fineLines } from "../paint.mjs";
-import { COAL, SOOT, HIDE, BLOOD, RUST, BRIGHT, OCHRE, STRAW, CREAM, CHALK } from "../palette.mjs";
-import { patch, bulk, softly, grass, farHerd, bandsOn } from "../patches.mjs";
-import { line, limb, limbs, within, placed } from "../shapes.mjs";
-import { inked } from "../small_parts.mjs";
+import {
+  dots,
+  fill,
+  fineLines,
+  hand,
+  oval,
+  pigment,
+  shaded,
+  spray,
+  stroke,
+  strokes,
+} from "../paint.mjs";
+import {
+  BLOOD,
+  BONE,
+  BRIGHT,
+  CHALK,
+  CLAY,
+  COAL,
+  CREAM,
+  HIDE,
+  OCHRE,
+  RUST,
+  SOOT,
+  STRAW,
+} from "../palette.mjs";
+import { bandsOn, bulk, farHerd, grass, patch, softly } from "../patches.mjs";
+import { limb, limbs, placed, within } from "../shapes.mjs";
 
 const patchworkFields = () => {
   const plots = [
@@ -190,57 +212,120 @@ const patchworkFields = () => {
   );
 };
 
-const seaOfWheat = () => {
-  const stalk = (x, y, size, turn, colour, bristle) => {
-    const angle = (turn * Math.PI) / 180;
-    const grain = ear(x, y, size, turn, colour, { rows: 6, bristle, rim: "#2a140a" });
-    const stem = line([
-      [x, y],
-      [x - Math.sin(angle) * 40, y + Math.cos(angle) * 20 + 20],
-      [x - 60 * size, y + 150],
-      [x - 66 * size, y + 330],
-    ]);
-    return { paint: stroke(stem, 9 * size, colour) + grain.paint, lines: grain.lines };
+const wheatEar = (x, y, size, turn, rows, [dark, light], beard) => {
+  const grain = (side, k) => {
+    const [gx, gy] = [side * 13, -k * 23];
+    return shaded(
+      oval(
+        gx,
+        gy,
+        11,
+        18,
+        k % 2 === 0 ? dark : light,
+        `transform="rotate(${side * 28} ${gx} ${gy})"`,
+      ),
+      spray(gx + 3, gy - 9, 15, 12, CHALK, 0.55) + spray(gx - side * 8, gy + 13, 14, 12, HIDE, 0.8),
+    );
   };
-  const rows = [
-    { y: 208, size: 0.7, colour: "#8c5a20", count: 7, shift: -30, bristle: 0 },
-    { y: 286, size: 0.95, colour: "#c88a30", count: 5, shift: -70, bristle: 0 },
-    { y: 392, size: 1.3, colour: "#f4c448", count: 4, shift: -60, bristle: 64 },
-  ];
-  const layers = rows.map(({ y, size, colour, count, shift, bristle }, row) =>
-    Array.from({ length: count }, (unused, k) =>
-      stalk(
-        shift + (k * 620) / (count - 0.5),
-        y + Math.sin(k * 1.9 + row) * 14,
-        size,
-        48 + Math.sin(k * 2.3) * 8,
-        colour,
-        bristle,
-      ),
-    ),
-  );
-  return (
-    spray(300, 330, 340, 200, "#8c5a1c", 0.8) +
-    pigment(
-      fill(
-        "M92 10C46 22 32 76 72 104 98 120 130 112 142 90 110 98 78 76 78 50 78 32 84 18 92 10Z",
-        "#f8eccc",
-      ),
+  const levels = Array.from({ length: rows }, (unused, k) => k);
+  return placed(
+    x,
+    y,
+    size,
+    turn,
+    strokes(
+      levels.flatMap((k) => [-1, 1].map((side) => [side * 20, -k * 23 - 10, side * 26, -52])),
+      3.4,
+      beard,
     ) +
-    layers.map((layer) => pigment(painted(layer)) + fineLines(lined(layer))).join("") +
+      levels.map((k) => grain(-1, k) + grain(1, k)).join("") +
+      oval(0, -rows * 23, 10, 19, light),
+  );
+};
+
+const seaOfWheat = () => {
+  const row = (places, size, rows, colours, stem) =>
+    places
+      .map(([x, y, turn]) => {
+        const angle = (turn * Math.PI) / 180;
+        return (
+          limb(
+            [
+              [x - 70, 430, 9 * size],
+              [x - 34, y + 60, 8 * size],
+              [x - 14 * Math.sin(angle), y + 14 * Math.cos(angle), 7 * size],
+            ],
+            stem,
+          ) + wheatEar(x, y, size, turn, rows, colours, stem)
+        );
+      })
+      .join("");
+  return (
+    spray(300, 300, 380, 200, "#c2662f", 0.7) +
+    farHerd(
+      [
+        ["stag", 340, 40, 0.24],
+        ["stag", 392, 50, 0.18],
+      ],
+      CLAY,
+      0.6,
+    ) +
     pigment(
-      inked(
-        "M452 408C440 370 470 344 508 346 524 330 552 334 556 352L574 358 556 366C556 400 530 414 500 414Z",
-        "#8c4a24",
-        spray(490, 380, 40, 30, "#e0a868", 0.8),
-        7,
-      ),
+      patch("M92 18C44 30 38 96 92 112 66 84 66 46 92 18Z", CHALK) +
+        row(
+          [
+            [40, 210, 50],
+            [150, 190, 52],
+            [262, 204, 48],
+            [372, 186, 52],
+            [484, 200, 50],
+          ],
+          0.86,
+          5,
+          [HIDE, CLAY],
+          CLAY,
+        ) +
+        spray(300, 350, 420, 100, SOOT, 0.95) +
+        row(
+          [
+            [-10, 336, 52],
+            [172, 322, 54],
+            [354, 312, 54],
+          ],
+          1.66,
+          5,
+          [OCHRE, CREAM],
+          BRIGHT,
+        ) +
+        shaded(
+          oval(520, 384, 62, 40, SOOT) + oval(466, 352, 24, 21, SOOT),
+          spray(520, 356, 60, 24, HIDE, 1),
+        ) +
+        fill("M446 350 426 358 446 364Z", OCHRE),
     ) +
     fineLines(
-      dots([[542, 352]], 5, CREAM) +
-        stroke(
-          "M536 340C540 326 552 324 558 330M470 372 486 380M484 362 500 372M476 392 494 396",
+      oval(462, 348, 6, 5, CREAM) +
+        dots([[461, 348]], 3, COAL) +
+        stroke("M476 336Q492 346 488 366", 5, CREAM) +
+        strokes(
+          [
+            [506, 362, 20, 6],
+            [534, 362, 20, 8],
+            [516, 382, 20, 6],
+            [546, 384, 18, 8],
+          ],
           5,
+          BONE,
+        ) +
+        dots(
+          [
+            [190, 60],
+            [240, 30],
+            [470, 30],
+            [540, 70],
+            [150, 40],
+          ],
+          3,
           CREAM,
         ),
     )
@@ -248,69 +333,83 @@ const seaOfWheat = () => {
 };
 
 const thinToFat = () => {
-  const thin = ear(118, 268, 0.72, 0, "#c2a03c", { rows: 5, bristle: 50, fat: 0.62, step: 24 });
-  const middle = ear(286, 292, 0.95, 0, "#e0a030", { rows: 6, bristle: 60, fat: 0.95 });
-  const fat = ear(480, 316, 1.06, 0, "#f8cc40", { rows: 6, bristle: 50, fat: 1.7, step: 38 });
-  const pouch = (x, size) =>
+  const pouch = (x, size, seeds) =>
     placed(
       x,
-      366,
+      350,
       size,
       0,
-      inked(
-        "M-14-32H14L10-20C36-10 40 26 20 34H-20C-40 26-36-10-10-20Z",
-        "#8c4a24",
-        spray(-10, 4, 20, 24, "#e0a060", 0.7),
-        6,
-      ) + stroke("M-12-20H12", 6, "#f4e8cc"),
+      patch(
+        "M-14-40C-10-30-12-24-20-16-52 6-46 46 0 46S52 6 20-16C12-24 10-30 16-40Z",
+        HIDE,
+        spray(-14, 4, 30, 30, CLAY, 0.9),
+      ) +
+        limb(
+          [
+            [-15, -25, 9],
+            [15, -25, 9],
+          ],
+          BLOOD,
+        ) +
+        dots(seeds, 7, STRAW),
+    );
+  const stem = (x, y, width) =>
+    limb(
+      [
+        [x, 400, width],
+        [x + 3, y + 40, width],
+        [x, y, width],
+      ],
+      SOOT,
     );
   return (
-    spray(440, 200, 220, 220, "#5a2410", 0.6) +
+    spray(430, 180, 260, 220, "#e0a878", 0.7) +
+    hand(48, 56, 0.6, -10, BLOOD) +
+    farHerd([
+      ["stag", 150, 60, 0.3],
+      ["bison", 232, 82, 0.4],
+    ]) +
     pigment(
-      stroke("M118 264V396M286 288V396", 9, "#8c8a34") +
-        stroke("M480 312V396", 15, "#8c8a34") +
-        thin.paint +
-        middle.paint +
-        fat.paint +
-        stroke("M-10 396H612", 14, "#4a1c0e") +
-        pouch(52, 0.8) +
-        pouch(202, 1) +
-        pouch(380, 1.25) +
-        inked("M152 206H206V188L236 218 206 248V230H152Z", "#f4e8cc", "", 6) +
-        inked("M340 206H380V188L410 218 380 248V230H340Z", "#f4e8cc", "", 6),
+      patch(
+        "M-10 372C140 358 440 366 610 374V420H-10Z",
+        SOOT,
+        spray(300, 376, 300, 16, HIDE, 0.9),
+      ) +
+        stem(92, 262, 6) +
+        stem(250, 262, 10) +
+        stem(456, 286, 18) +
+        wheatEar(92, 256, 0.56, 0, 3, [BRIGHT, OCHRE], SOOT) +
+        wheatEar(250, 250, 0.94, 0, 5, [OCHRE, STRAW], SOOT) +
+        wheatEar(456, 280, 1.72, 0, 6, [STRAW, CREAM], SOOT) +
+        pouch(160, 0.62, [[0, 18]]) +
+        pouch(330, 0.9, [
+          [-12, 16],
+          [12, 20],
+          [0, 32],
+        ]) +
+        pouch(552, 1.05, [
+          [-18, 8],
+          [4, 4],
+          [22, 14],
+          [-8, 26],
+          [14, 32],
+        ]),
     ) +
     fineLines(
-      thin.lines +
-        middle.lines +
-        fat.lines +
-        dots(
-          [
-            [46, 372],
-            [58, 372],
-          ],
-          4,
-          "#f8cc40",
-        ) +
-        dots(
-          [
-            [194, 372],
-            [210, 372],
-            [202, 384],
-          ],
-          5,
-          "#f8cc40",
-        ) +
-        dots(
-          [
-            [366, 372],
-            [384, 370],
-            [398, 376],
-            [374, 388],
-            [390, 390],
-          ],
-          6.5,
-          "#f8cc40",
-        ),
+      dots(
+        [
+          [126, 214],
+          [148, 202],
+          [170, 194],
+          [192, 188],
+          [306, 150],
+          [326, 138],
+          [346, 130],
+          [366, 124],
+        ],
+        5,
+        CREAM,
+      ) + grass(5, 372, COAL),
     )
   );
 };
