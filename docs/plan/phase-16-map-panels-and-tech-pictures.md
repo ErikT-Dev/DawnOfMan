@@ -893,7 +893,12 @@ After the game changes (point 18). None of them needs 1 or 2.
       `camel` (like `ox`), both `{ paint, lines }`; `sea(y, water, crest)` waves down to the lower edge, also `{ paint, lines }`; `jar` a two-handled jar, `coin`, `scales` and `sack`.
     - A figure behind a table or gate: its `lines` go in a `fineLines` of their own before the `pigment` of the table, or its belt is painted over the wood (`Administration`, `Merchant Bank`).
     - `camel` and `scales` lose their thin lines below about size 0.55. A yellow running dog is a fox: a dog is black and white with a light edge (`Dog Herding`).
-  - [ ] 17.11: 129 to 140
+  - [x] 17.11: 129 to 140
+    - Done (2026-12-27): 36 new pictures, each looked at large and all 420 side by side; the most alike new pair (Comb and Clay Tablet, 0.87) is told apart by eye. `npm run check`: 4.58 minutes.
+    - `art/tech-pictures/realm_parts.mjs` is new: `fighter(x, y, size, look, { tunic, trim, skin, arms, held, shield, cap, legs })` a person in a short tunic with bare legs, standing on `x, y` like `townsman`, for soldiers and workers;
+      `rider(x, y, size, look, horse, { robe, arms, bend, held, cap })` a `steed` with someone on it (`...GALLOP` in `horse` makes it run, `long: 10` gives it a horse's ears); `helmet`, `roundShield`, `spearAt`, and `battlements` for walls and towers.
+    - A shaved head: `hairColour` like the skin, and a `cap` with a dark line only along its outer edge, or it looks like a helmet (`Priesthood`). Three riders in a row fill the wall; four hide one another (`Cavalry`).
+    - A giant in black needs a waist, arms clear of its body and no pointed ears, or it is a cat (`Terror Power`).
   - [ ] 17.12: 141 to 152
 - [ ] **18 The end of the placeholders** [after] (small). Publishes the page. `RULEBOOK_PATHS.ts`, `expectedRulebookFiles.ts` (reads `.jpg` only) and
   `writeRulesPageToSite.ts` read `docs/rulebook/art/`; `tools/rulebook/` is protected.
