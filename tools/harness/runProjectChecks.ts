@@ -10,6 +10,8 @@ import { MATCH_PICTURES } from "./MATCH_PICTURES.ts";
 import { measureMatchPictures } from "./measureMatchPictures.ts";
 import { HOME_PICTURES } from "./HOME_PICTURES.ts";
 import { measureHomePictures } from "./measureHomePictures.ts";
+import { measureTechPictures } from "./measureTechPictures.ts";
+import { TECH_PICTURES_FOLDER } from "../tech-pictures/TECH_PICTURES_FOLDER.ts";
 import { picturesSection } from "./picturesSection.ts";
 import { readCheckMeasurements } from "./readCheckMeasurements.ts";
 import { SCREENS_FOLDER } from "./SCREENS_FOLDER.ts";
@@ -26,6 +28,7 @@ export async function runProjectChecks(
       ...measureGameAssets(MODELS_FOLDER),
       measureMatchPictures(MATCH_PICTURES),
       measureHomePictures(HOME_PICTURES),
+      ...measureTechPictures(TECH_PICTURES_FOLDER),
       ...simulation.measurements,
     ],
     problems: simulation.problems,
