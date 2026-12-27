@@ -973,6 +973,24 @@ Weekly usage at the start: 24 %.
 | Builder 17.12 | 33 | 217,119 | 44 | done; three checks over 5 minutes while Chrome was busy |
 | Builder 18 | 19 | 257,394 | 35 | done; rulebook page published |
 
+#### Finisher (2026-12-27)
+
+- `required.yaml` carries phase 16 for every entry the phase builds; `docs/enforcement.md` already names the new picture budgets and tests.
+- Local: `npm run check` passed in 4.36 minutes and `npm run harness:phase-end` passed, both with `TEMP` and `TMP` in `node_modules/.cache/`.
+- GitHub run 52131715539 (on `d201f1e`): **failed**. `check` passed (8.5 minutes); browser tests 1280x720 passed (13.7), 2560x1440 passed (19.0),
+  1920x1080 failed (17.8; 75 passed, 1 failed, F1). Not rerun: it is a wrong result, not a time-out.
+- `chat.spec.ts` "a chat of hundreds of messages" passed on GitHub and locally at the three sizes.
+- Screenshots: 35 spec files, 198 tests passed locally with two workers (23.9 minutes). `harness/screens/` grows from 147 MB to 637 MB.
+- The discovered Sea tile with a Plenty event shows its baskets on the water. This follows M1.5 (Sea hexes are Waterbody) and UI2.2: not a finding.
+
+Findings:
+
+- [ ] **F1** `e2e/eventSpots.spec.ts` "a player sees each event spot's effect on the hexes of its type" fails when two of the player's units have the
+  same name (TE-07): `eventHexUnit` in `e2e/eventSpotsOnHexes.ts` (line 36, and line 47 too) clicks `getByRole("button", { name: unit, exact: true })`
+  in "Your units", and "Human in Shrublands" matched 2 buttons. Depends on the random setup; the same loop is on master.
+- [ ] **F2** The browser job at 2560x1440 took 19.0 of its 20 minutes, above the 18 at which "Effects on formats and budgets" says to split it over
+  two jobs in this phase (`.github/workflows/check.yml`, protected).
+
 ## Report
 
 Written by the releaser.
