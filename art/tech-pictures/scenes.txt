@@ -331,8 +331,8 @@ card | tech | rock | layout | main shape | around it
 110 | Labor Division | yellow sandstone | row | a chain of workers passing one pot along | clay to kiln to shelf
 111 | Cotton Cloth | dark rock | scatter | open cotton bolls with threads leading into a cloth | picking fingers
 111 | Blanket | red clay | low | a sleeping couple under one striped blanket | cold moon, warm feet
-111 | Seasonal Life | pale limestone | ring | a circle divided into snow, blossom, sun and falling leaves | a camp in each part
-112 | Arsenic Bronze | red clay | high | a crucible with poisonous fumes and a coughing smelter | pale ore, a dead bird
+111 | Seasonal Life | pale limestone | centre | a great tree with one crown of snow, blossom, green leaves and falling leaves | a camp on the snow and one on the fallen leaves
+112 | Arsenic Bronze | red clay | high | a crucible with a skull in its poisonous fumes and a coughing smelter | pale ore, a dead bird
 112 | Metal Fusion | dark rock | pair | two streams of molten metal joining into one | two ladles, sparks
 112 | Smelting | yellow sandstone | tall | a clay furnace shaft with fire at its foot | foot bellows, slag
 113 | Heavy Shield | pale limestone | row | a wall of locked rectangular shields | spear tips above, boots below
@@ -341,7 +341,7 @@ card | tech | rock | layout | main shape | around it
 114 | Meteoric Iron | dark rock | diagonal | a burning stone falling from the sky with a long tail | a crater, fleeing people
 114 | Smithy | red clay | wide | a workshop front with tools hung in rows | a waiting horse, a glowing doorway
 114 | Forge | pale limestone | centre | a bed of coals fanned by two bellows | a blade heating, a leather apron
-115 | Bronze Armor | yellow sandstone | centre | a shaped breastplate with leg guards beneath | rivets, a crested shadow
+115 | Bronze Armor | yellow sandstone | centre | a shaped breastplate under a crested helmet with leg guards beneath | rivets
 115 | Bronze Weapons | red clay | diagonal | a socketed axe crossed over a rippled rapier | a scabbard, casting seams
 115 | Bronze Jewelry | dark rock | scatter | a spiral brooch and a crescent neck plate | hair pins, a mirror
 116 | Bronze Tools | warm sandstone | low | a sickle blade, a razor and tweezers laid on cloth | a polishing hand

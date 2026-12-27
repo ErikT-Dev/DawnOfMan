@@ -177,30 +177,40 @@ export const goat = (x, y, size, look, colours) => {
   );
 };
 
+const STEED_LEGS = {
+  near: [
+    [
+      [-76, -4, 48],
+      [-86, 50, 20],
+      [-82, 106, 17],
+    ],
+    [
+      [44, 4, 36],
+      [38, 52, 18],
+      [40, 106, 17],
+    ],
+  ],
+  far: [
+    [
+      [-56, 6, 30],
+      [-46, 52, 17],
+      [-50, 106, 15],
+    ],
+    [
+      [52, 6, 28],
+      [64, 52, 16],
+      [62, 106, 15],
+    ],
+  ],
+};
 export const steed = (x, y, size, look, colours) => {
-  const { shade, mane = COAL, long = 24 } = colours;
+  const { shade, mane = COAL, long = 24, near = STEED_LEGS.near, far = STEED_LEGS.far } = colours;
   return beast(
     x,
     y,
     size,
     look,
-    rimmedLimbs(
-      [
-        [
-          [-56, 6, 30],
-          [-46, 52, 17],
-          [-50, 106, 15],
-        ],
-        [
-          [52, 6, 28],
-          [64, 52, 16],
-          [62, 106, 15],
-        ],
-      ],
-      shade,
-      COAL,
-      8,
-    ) +
+    rimmedLimbs(far, shade, COAL, 8) +
       rimmed(
         [
           [-94, -34, 14],
@@ -218,16 +228,7 @@ export const steed = (x, y, size, look, colours) => {
             [-10, -14, 70],
             [54, -24, 74],
           ],
-          [
-            [-76, -4, 48],
-            [-86, 50, 20],
-            [-82, 106, 17],
-          ],
-          [
-            [44, 4, 36],
-            [38, 52, 18],
-            [40, 106, 17],
-          ],
+          ...near,
           [
             [58, -36, 60],
             [92, -84, 42],
