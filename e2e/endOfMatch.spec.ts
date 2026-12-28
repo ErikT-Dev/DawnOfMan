@@ -4,6 +4,7 @@ import { accountIdFor } from "../src/shared/testing/accountIdFor";
 import { checkAccountScreen } from "./checkAccountScreen";
 import { endMatchOn } from "./endMatchOn";
 import { MADE_UP_RECORD } from "./MADE_UP_RECORD";
+import { ownBoard } from "./ownBoard";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
 import { showMadeUpHistory } from "./showMadeUpHistory";
@@ -42,6 +43,7 @@ test("the end of a match shows the winners, asks for a rematch and lets the play
   const showRoom = await endMatchOn(page, [1]);
   const end = page.getByRole("region", { name: "The match is over" });
   await expect(end).toContainText("The winner is");
+  await expect(ownBoard(page).getByLabel("Points")).toHaveText(/^Victory points\d+Age\d+$/u);
   await checkAccountScreen(page, testInfo, "one-winner");
   await page.getByRole("button", { name: "Ask for a rematch" }).click();
   await expect(end.getByRole("alert")).toContainText("A rematch needs an ended match");

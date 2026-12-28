@@ -13,6 +13,12 @@ import { test } from "./test";
 
 const PIXELS_OF_LIT_TILES = 5_000;
 const PIXELS_OF_THE_LINE_ITSELF = 1_000;
+const TWO_DIGIT_COUNTS = {
+  influenceCount: 10,
+  strength: 12,
+  victoryPoints: 23,
+  endPoints: 14,
+} as const;
 const PARTS_IN_ORDER = [
   "Points",
   "Food and Health",
@@ -37,6 +43,20 @@ function partOf(page: Page, name: string): Locator {
     .getByRole("region", { name, exact: true })
     .or(board.getByLabel(name, { exact: true }))
     .first();
+}
+
+async function expectCountsInside(card: Locator): Promise<void> {
+  const box = await card.boundingBox();
+  let end = { x: 0, y: 0 };
+  for (const count of await card.getByRole("definition").all()) {
+    const place = await count.boundingBox();
+    if (box === null || place === null) {
+      throw new Error("a tribe's count is not shown");
+    }
+    expect(place.x + place.width).toBeLessThanOrEqual(box.x + box.width);
+    expect(place.y > end.y || place.x >= end.x).toBe(true);
+    end = { x: place.x + place.width, y: place.y };
+  }
 }
 
 async function expectBarRowsWhole(page: Page): Promise<void> {
@@ -67,7 +87,11 @@ test("the stats panel puts the most important first, lights up a bonus's tiles, 
   test.setTimeout(120_000);
   await startMatchOfTwo(browser, page, baseURL);
   const state = islandWithBonuses();
-  const view: PlayerView = viewFor(state, state.turn, 0);
+  const seen = viewFor(state, state.turn, 0);
+  const view: PlayerView = {
+    ...seen,
+    tribes: seen.tribes.map((tribe) => ({ ...tribe, ...TWO_DIGIT_COUNTS })),
+  };
   await showMadeUpView(page, view);
 
   await test.step("the parts stand in the order of UI2.6, with nothing empty", async () => {
@@ -76,6 +100,16 @@ test("the stats panel puts the most important first, lights up a bonus's tiles, 
     expect(tops).toEqual([...tops].sort((one, other) => one - other));
     await expect(ownBoard(page)).not.toContainText(/None|Nothing|Not chosen/u);
     expect(await clickTargetsUnder24Pixels(page)).toEqual([]);
+  });
+  await test.step("victory points show the end points in brackets and fit, on the board and in the list of tribes", async () => {
+    await expect(partOf(page, "Points")).toHaveText("Victory points23 (+14)Age0");
+    const cards = page.getByRole("list", { name: "Tribes", exact: true }).getByRole("listitem");
+    await expect(cards).toHaveCount(view.tribes.length);
+    for (const card of await cards.all()) {
+      const points = card.getByRole("definition").filter({ hasText: "23 (+14)" });
+      await expect(points).toHaveCount(1);
+      await expectCountsInside(card);
+    }
   });
   await test.step("both rows of the bottom bar are whole, with and without a selection", async () => {
     await expectBarRowsWhole(page);

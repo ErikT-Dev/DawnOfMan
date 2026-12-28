@@ -6,8 +6,10 @@ import { StatText } from "./icons/StatText";
 import { tribeCardLine } from "./tribeCardLine";
 import { TribeCardHeader } from "./TribeCardHeader";
 import { TribeTimeBank } from "./TribeTimeBank";
+import { victoryPointsText } from "./victoryPointsText";
 
 type Props = ComponentProps<typeof TribeCardHeader> & {
+  readonly isMatchOver: boolean;
   readonly clock: ClockView | null;
   readonly clockOffsetMs: number;
 };
@@ -18,11 +20,11 @@ function tribeClass(isOwn: boolean, hasLeft: boolean): string {
 }
 
 export function TribeCard(props: Props): ReactElement {
-  const { tribe, clock, clockOffsetMs, isOwn } = props;
+  const { tribe, isMatchOver, clock, clockOffsetMs, isOwn } = props;
   const counts = [
     ["Influence", tribe.influenceCount],
     ["Strength", tribe.strength],
-    ["Victory points", tribe.victoryPoints],
+    ["Victory points", victoryPointsText(tribe, isMatchOver)],
     ["Age", tribe.age],
   ] as const;
   return (
