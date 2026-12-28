@@ -17,7 +17,7 @@ export function forageHex(state: GameState, action: ForageAction): Result<GameSt
   if (found.value.tribe.settlements.some(({ level, at }) => level === "city" && at === action.at)) {
     return { ok: false, error: "cannot_forage" };
   }
-  const foraged = forageHexForTribe(state, action.by, action.at, action);
+  const foraged = forageHexForTribe(state, action.by, action.at, action, "paid_in_health");
   if (!foraged.ok) {
     return foraged;
   }

@@ -14,7 +14,13 @@ import { woundTribesOfAttack } from "./woundTribesOfAttack";
 const FORAGE_SKIPPED_BY: ReadonlyArray<ReasonCode> = ["cannot_forage", "cannot_pay"];
 
 function findForageRefusal(state: GameState, attack: AttackAction): ReasonCode | undefined {
-  const foraged = forageHexForTribe(moveAttacker(state, attack), attack.by, attack.to, attack);
+  const foraged = forageHexForTribe(
+    moveAttacker(state, attack),
+    attack.by,
+    attack.to,
+    attack,
+    "cannot_pay",
+  );
   return foraged.ok || FORAGE_SKIPPED_BY.includes(foraged.error) ? undefined : foraged.error;
 }
 

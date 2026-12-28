@@ -1,6 +1,5 @@
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
-import { applyHealthAtZero } from "./applyHealthAtZero";
 import { changeTribe } from "./changeTribe";
 import type { GameState } from "./GameState";
 import { payHexCost } from "./payHexCost";
@@ -23,6 +22,5 @@ export function receiveSpiritGuidance(
   state: GameState,
   action: ReceiveSpiritGuidanceAction,
 ): Result<GameState, ReasonCode> {
-  const received = changeTribe(state, action.by, (tribe) => receivingTribe(tribe, action));
-  return received.ok ? { ok: true, value: applyHealthAtZero(received.value, action.by) } : received;
+  return changeTribe(state, action.by, (tribe) => receivingTribe(tribe, action));
 }

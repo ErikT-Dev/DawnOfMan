@@ -96,9 +96,8 @@ describe("building, upgrading and rebuilding settlements", () => {
     ).toEqual({ ok: false, error: "piece_in_use" });
   });
 
-  it("waits for a unit to be lost when the build costs the last Health", () => {
-    const built = build(stateWith({ ...BUILDER, health: 1 }));
-    expect(built.ok && built.value.waitingChoice).toEqual({ kind: "lose_unit", by: 1 });
+  it("refuses a build that costs the last Health", () => {
+    expect(build(stateWith({ ...BUILDER, health: 1 }))).toEqual({ ok: false, error: "cannot_pay" });
   });
 
   it("raises the upkeep level by 1 for every settlement after the first", () => {

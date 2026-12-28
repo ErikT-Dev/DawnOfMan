@@ -117,7 +117,7 @@ describe("the escape choice", () => {
     });
   });
 
-  it("lets both tribes choose a unit to lose when the attacker's forage also takes its Health to 0", () => {
+  it("lets both tribes choose a unit to lose when Throwing also takes the attacker's Health to 0", () => {
     const state = createStateFromGiven({
       hexes: [
         { at: "-1,0", hex: 16 },
@@ -128,8 +128,12 @@ describe("the escape choice", () => {
         { at: "6,0", hex: 20 },
       ],
       tribes: {
-        1: { ...ATTACKERS, food: 6, health: 2 },
-        2: { ...DEFENDERS, health: 1 },
+        1: { ...ATTACKERS, health: 1 },
+        2: {
+          ...DEFENDERS,
+          health: 1,
+          cards: [{ card: 2, discovered: ["Throwing"], mastered: [], chosen: {} }],
+        },
       },
     });
     const attacked = applied(state, { type: "attack", by: 1, receivedAt: 0, from: "0,0", to: "1,0" });

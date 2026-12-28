@@ -1,1 +1,3 @@
-export const SCOUT_COST = { food: 1, action: 1, influence: 1 } as const;
+import type { HexEffect } from "../shared/HexEffect";
+
+export const SCOUT_COST: HexEffect = { Food: -1, Action: -1, Influence: -1 };
