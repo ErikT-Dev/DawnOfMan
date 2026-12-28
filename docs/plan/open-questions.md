@@ -6546,3 +6546,12 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      undo.
   8. **`npm run deploy` stays**, because the kit's rules name it, and "Deploying" says never to use it. Option: remove it, or make it refuse. Easy to undo.
 - **Where:** `tools/release/`; `.github/workflows/deploy.yml`, `site-secret.yml`; "Deploying" in `docs/plan/README.md`.
+
+## Q184. The browser tests at 1280x720 and 1920x1080 in two jobs each (phase 17, finding F11)
+
+- **From:** the fixer of findings F9 to F11 (2026-12-28).
+- **Question:** the job for 1920x1080 was cut off at its 20 minutes on a runner that was 1.67 times as slow as the one before; the job for 1280x720 had taken 16.5 minutes
+  on an ordinary one.
+- **Solution:** every size runs in two jobs with Playwright's `--shard`, as 2560x1440 does since Q174.2. The tests and the limit stay the same. Each extra job costs about 2
+  minutes to set up. Options: a longer limit, which hides tests that get slower; running the job again by hand each time. Easy to undo.
+- **Where:** `.github/workflows/check.yml`.

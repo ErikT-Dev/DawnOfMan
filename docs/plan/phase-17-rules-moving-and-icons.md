@@ -160,6 +160,8 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - `harness/required.yaml`: the 3 scenarios above leave; the 55 new ones and the new check on payments come in, all for phase 17.
 - `.github/workflows/deploy.yml`: its last job opens the site after a deploy that succeeded. Its first job decides with the release's own tool whether the code was already
   checked, and runs the check when GitHub gives no answer; before, no answer counted as "checked". Only a change to screenshots alone is no longer checked again.
+- `.github/workflows/check.yml`: the browser tests at 1280x720 and 1920x1080 run in two jobs each, as at 2560x1440. On a slow computer at GitHub one job for all of them was cut
+  off at its 20 minutes. Same tests, same limit; about 4 more minutes of GitHub's time per check. Option: a longer limit. (Q184)
 - `.github/workflows/site-secret.yml` (new): tries GitHub's copy of the secret.
 - `kit.json`: protects the new folder `tools/release/`, so later changes to it also come to you.
 - `tools/release/` (new): the release described above, with its tests.
@@ -385,14 +387,29 @@ Fixer of F1, F3, F4, F7 and F8 (2026-12-28): `npm run check` passed in 4.4 minut
 Releaser (2026-12-28): the branch check on `2ed0e4f` failed, run 52351758680 ("Site secret" 52351758711 passed). Jobs: check passed (7.4 min); browser tests 2560x1440
 2/2 passed (9.8), 2560x1440 1/2 failed (11.3), 1280x720 failed (15.5), 1920x1080 cancelled at its 20-minute limit. Nothing was rerun. The phase is back to in progress.
 
-- [ ] **F9** (must fix) `e2e/scoutAndMove.ts` picks the last step by the button's visible text (`filter({ hasText: lastStep })`). On a zoomed-out map a glowing tile is a gold
+- [x] **F9** (must fix) `e2e/scoutAndMove.ts` picks the last step by the button's visible text (`filter({ hasText: lastStep })`). On a zoomed-out map a glowing tile is a gold
   mark without text (`TileChoiceButtons.tsx`), so no button matches and the test runs out of its 180 seconds. Seen in `firstPath.spec.ts` at 1280x720; the trace shows the
   product working. It depends on the random island. Fix: pick the button by its accessible name, which starts with "Move here" or "Stay here" also on a mark. The helper's
   text filter came with item 6.
-- [ ] **F10** `e2e/continueSavedGame.spec.ts:145` at 2560x1440: for 5 seconds the clock shown never matched the time worked out from the last view (within 1 second). This
+  - fixed: the helper picks the button by its accessible name. `loseFirstUnit.ts` also waited for text on a glowing tile and now reads the name. `firstPath.spec.ts` zooms the
+    second player's map all the way out first: at 1280x720 the tiles are then marks without text, where the old filter found 0 buttons. At the two larger sizes the
+    smallest map still shows the text. The other tests that read a tile's text use a fixed island and check the text itself, so they stay.
+- [x] **F10** `e2e/continueSavedGame.spec.ts:145` at 2560x1440: for 5 seconds the clock shown never matched the time worked out from the last view (within 1 second). This
   phase changes neither the test nor, as far as seen, the clock. Cause not known.
-- [ ] **F11** The job `browser-tests (1920x1080)` was cut off at 20 minutes with 74 of 77 tests passed and none failed (12.6 minutes on `071ed78`). Probably a slow runner;
+  - fixed, a fault in the test; the game's clock was right. By the trace, the browser was busy and answered the first question after 3.9 seconds: it read "7:24", right when asked
+    (444.1 seconds left), but the test compared it with the time at which the answer came (440.2 left). The second answer, "7:19", was right too, but came 3 ms after
+    the 5 seconds. The test now reads the text and the time in the browser in one step; the 1 second and the 5 seconds are unchanged. With the clock made 3 seconds wrong
+    on purpose, it fails.
+- [x] **F11** The job `browser-tests (1920x1080)` was cut off at 20 minutes with 74 of 77 tests passed and none failed (12.6 minutes on `071ed78`). Probably a slow runner;
   if it happens again, split the size in two jobs as 2560x1440 is (a protected file).
+  - fixed: a slow runner, and a job without room for one. The 74 tests that finished took 1.67 times as long as on `071ed78`, also those that open one still page, while the
+    other three jobs of the same run took 0.84 to 1.20 times as long. This phase added one test per size (9 to 15 seconds) and made no group of tests slower at all
+    sizes. A slow runner would cut off 1280x720 too (16.5 minutes on `071ed78`), so both sizes now run in two jobs, as 2560x1440 does (Q184).
+  - No common cause: F9 came from the random island; a busy or slow runner brought out F10 and F11.
+
+Fixer of F9 to F11 (2026-12-28): `npm run check` passed in 4.6 minutes. Browser tests passed locally: `firstPath.spec.ts` 6 times at 1280x720 and once at each larger size,
+`continueSavedGame.spec.ts` at all three, `tribeBoards.spec.ts` at 1280x720, `fullRoom.spec.ts` and `rematch.spec.ts` at 1280x720 and 2560x1440. Only tests and the
+workflow changed, so no picture is retaken.
 
 #### Helper log
 
