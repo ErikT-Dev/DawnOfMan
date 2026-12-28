@@ -40,6 +40,7 @@ None.
 
 ### D4. The original font is not used
 
+- **Replaced by D16.**
 - **Decided by:** the owner (2026-12-07).
 - **Decision:** the original board game's font (APREHISTORY) is not used in the game. A new font
   is chosen with the game's look. The rulebook page keeps it until then, like the icons (D1).
@@ -187,3 +188,12 @@ None.
   - D12: the order of the stats panel, the place under the tribes panel and the slate panels
     replace those parts of the approved design.
 - **Why:** the owner worked the look out on test pages and approved it there.
+
+### D16. The original font is used after all
+
+- **Decided by:** the owner (2026-12-28), in the note `2026.12.28 - ready.txt`, point 7.
+- **Decision:** headings and main buttons use the original board game's font (APREHISTORY), larger
+  and with thicker strokes. Small text and numbers keep Alegreya Sans. The owner made the font and
+  holds its copyright. It replaces D4; the game changes when the note is built.
+- **Why:** the new cave-painting look suits the hand-painted letters, which the earlier style did
+  not.
