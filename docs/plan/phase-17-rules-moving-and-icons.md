@@ -1,6 +1,6 @@
 # Phase 17: Rules, moving and icons
 
-Status: ready to deploy
+Status: in progress
 
 ## Goal
 
@@ -381,6 +381,18 @@ Fixer of F1, F3, F4, F7 and F8 (2026-12-28): `npm run check` passed in 4.4 minut
 1280x720; those of F1 and F3 also at the two larger sizes. 64 pictures at 1280x720 are retaken; the larger sizes look as before.
 
 - For the releaser: these fixes are code, so the branch needs a new passed Check. Nothing here needs the rulebook page published again.
+
+Releaser (2026-12-28): the branch check on `2ed0e4f` failed, run 52351758680 ("Site secret" 52351758711 passed). Jobs: check passed (7.4 min); browser tests 2560x1440
+2/2 passed (9.8), 2560x1440 1/2 failed (11.3), 1280x720 failed (15.5), 1920x1080 cancelled at its 20-minute limit. Nothing was rerun. The phase is back to in progress.
+
+- [ ] **F9** (must fix) `e2e/scoutAndMove.ts` picks the last step by the button's visible text (`filter({ hasText: lastStep })`). On a zoomed-out map a glowing tile is a gold
+  mark without text (`TileChoiceButtons.tsx`), so no button matches and the test runs out of its 180 seconds. Seen in `firstPath.spec.ts` at 1280x720; the trace shows the
+  product working. It depends on the random island. Fix: pick the button by its accessible name, which starts with "Move here" or "Stay here" also on a mark. The helper's
+  text filter came with item 6.
+- [ ] **F10** `e2e/continueSavedGame.spec.ts:145` at 2560x1440: for 5 seconds the clock shown never matched the time worked out from the last view (within 1 second). This
+  phase changes neither the test nor, as far as seen, the clock. Cause not known.
+- [ ] **F11** The job `browser-tests (1920x1080)` was cut off at 20 minutes with 74 of 77 tests passed and none failed (12.6 minutes on `071ed78`). Probably a slow runner;
+  if it happens again, split the size in two jobs as 2560x1440 is (a protected file).
 
 #### Helper log
 
