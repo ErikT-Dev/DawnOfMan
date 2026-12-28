@@ -49,7 +49,7 @@ The Status column is the one source of truth for each phase's status (`kit/proce
 | 13 | [Saved games and leaving](phase-13-saved-games-and-leaving.md) | 4 Time limits and the site | 12 | done |
 | 14 | [Match history, daily limits and maintenance](phase-14-match-history-daily-limits-and-maintenance.md) | 4 Time limits and the site | 13 | done |
 | 16 | [Map, panels and tech pictures](phase-16-map-panels-and-tech-pictures.md) | 3 The look | 14 | done            |
-| 17 | [Rules, moving and icons](phase-17-rules-moving-and-icons.md) | 3 The look | 16 | approved |
+| 17 | [Rules, moving and icons](phase-17-rules-moving-and-icons.md) | 3 The look | 16 | ready to deploy |
 | 18 | [The new look](phase-18-the-new-look.md) | 3 The look | 17 | approved |
 | 19 | [Readiness](phase-19-readiness.md) | 5 Release | 14, 16, 18 | approved |
 
@@ -92,6 +92,32 @@ Settled in Q21:
    dependency-cruiser, the layer `tsconfig` files in `typecheck` and ESLint, the browser-test
    jobs in the workflows, and the harness runner.
 
+## Deploying
+
+For the deployer of every phase. It is step 3 of "Merging a phase" in `kit/process/release.md` as this project does it (Q178, Q183).
+
+1. Merge into master as `release.md` says, and do not push.
+2. `npm run release`, in the foreground with a timeout of 600000 ms. It checks everything it can without touching the site, switches maintenance on, closes and
+   saves the running matches, and pushes master. Never use `git push` for a merge that deploys; for a push that starts no deploy, `git push` alone.
+   Never deploy with `npm run deploy` or `npx wrangler deploy` either: they put the code live from this computer with the site open, in the middle of running
+   matches, and apply no database migrations.
+3. Find the run with `gh run list --workflow Deploy --commit "$(git rev-parse HEAD)"` and watch it to its end. If there is none after two minutes:
+   `gh workflow run deploy.yml --ref master`. Its last job, `reopen-the-site`, switches maintenance off.
+4. Check that the whole run succeeded, that job included, and that `<live address>/site/status` says `"isUnderMaintenance":false`. Then make the live check.
+
+When it does not go that way:
+
+| What happened | What to do |
+|---|---|
+| "Nothing was released, and the site was left as it is" | Solve what it names and run it again. |
+| It says that no Check run has passed with exactly this code | Something other than `docs/`, `harness/screens/` or the approval file differs from every checked commit, or the branch's run has not passed yet. Wait for that run. If the merge itself has other code (master had changed, or a fix or revert was made on master), check it first: `git push origin HEAD:refs/heads/check-master`, and `gh workflow run check.yml --ref check-master` if that starts no run. When it has passed: `git push origin --delete check-master` and release again. |
+| It names GitHub's copy of the secret | Untried: rerun the branch's "Site secret" run (`gh run rerun <id>`), or `gh workflow run site-secret.yml` once it is on master. Missing or wrong: the owner stores it again with `test -s .env.site-secret && gh secret set SITE_SECRET < .env.site-secret`; then rerun. |
+| "The release stopped" and "Maintenance is off" | Nothing was pushed and the site is open. Solve the cause and run it again. A room that does not close is a fault to look into (`npx wrangler tail`): stop with result **blocked**. |
+| "MAINTENANCE IS STILL ON", or the command was cut off | See whether master arrived on GitHub. If it did not: `npm run maintenance:off`. If it did, the Deploy run switches it off. |
+| The Deploy run failed or was cancelled before the deploy finished | Maintenance stays on, on purpose. Fix the cause and release again, or rerun the run. Switching it off without a deploy that succeeded is the owner's decision. |
+| Only `reopen-the-site` failed or was cancelled | The new version is live: `npm run maintenance:off`. |
+| The live site is so broken that the release cannot read it | `git push` alone; the last job then makes sure that maintenance is off. |
+
 ## Things only the owner can do, and when
 
 - **Phase 01:** the Cloudflare API token and account id as GitHub secrets for the Deploy
@@ -104,6 +130,6 @@ Settled in Q21:
   tech pictures before the rest are drawn.
 - **Phases 17 and 18:** the go-ahead to publish the rulebook page again.
 - **Phase 18:** a look at the trial of the painted map before the rest is made.
-- **Phases 17 and 18:** the owner switches maintenance on just before each deploy and off after the
-  live check.
+- **Phase 17:** the live site's secret stored once, as a GitHub secret (done 2026-12-28) and in a local gitignored file, so
+  that every deploy from then on switches maintenance on and off by itself (Q178).
 - **Phase 19:** the decision to make version 1 public.

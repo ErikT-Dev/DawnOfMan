@@ -17,7 +17,6 @@ import { viewWithMoves } from "./testing/viewWithMoves";
 const FIRST_ACTION = v.parse(ACTION_ID_SCHEMA, "action-1");
 const TO_MEADOWS = "Move here: Meadows with grains";
 const TO_TAIGA = "Move here: Human in Taiga";
-const MOVE_TO_MEADOWS = "Move: Meadows with grains";
 
 function openWithView(view: PlayerView): FakeGameRooms {
   const rooms = new FakeGameRooms();
@@ -37,15 +36,11 @@ function sentence(): string {
 }
 
 describe("choosing a tile on the map", () => {
-  it("moves a unit in three steps: the unit, a glowing tile, the button on it", () => {
+  it("moves a unit with one click on a glowing tile", () => {
     const rooms = openWithUnitSelected(["1,0", "2,0"]);
     expect(sentence()).toBe("Click a glowing tile to move your Human there.");
     expect(tileButtonNames()).toEqual([TO_MEADOWS, TO_TAIGA]);
     pressButton("Map hex 1,0");
-    expect(tileButtonNames()).toEqual([MOVE_TO_MEADOWS, TO_TAIGA]);
-    expect(sentence()).toBe("Click “Move” on the tile, or choose another glowing tile.");
-    expect(rooms.room.sentMessages()).toEqual([]);
-    pressButton(MOVE_TO_MEADOWS);
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "move", from: "0,0", to: "1,0" }),
     ]);
@@ -61,43 +56,22 @@ describe("choosing a tile on the map", () => {
     expect(screen.getByRole("status").textContent).toBe("");
   });
 
-  it("puts the button on another glowing tile when that one is clicked", () => {
+  it("moves a unit with one click on the label of a glowing tile", () => {
     const rooms = openWithUnitSelected(["1,0", "2,0"]);
-    pressButton(TO_MEADOWS);
     pressButton(TO_TAIGA);
-    expect(tileButtonNames()).toEqual([TO_MEADOWS, "Move: Human in Taiga"]);
-    expect(rooms.room.sentMessages()).toEqual([]);
-  });
-
-  it("takes the button away on Escape, on the unit's own tile, in the fog and on a panel", () => {
-    const rooms = openWithUnitSelected(["1,0"]);
-    const ways = [
-      () => fireEvent.keyDown(document.body, { key: "Escape" }),
-      () => {
-        pressButton("Map hex 0,0");
-      },
-      () => {
-        pressButton("Map hex 0,1");
-      },
-      () => fireEvent.click(screen.getByRole("region", { name: "Tribes" })),
-    ];
-    for (const letGo of ways) {
-      pressButton(TO_MEADOWS);
-      expect(tileButtonNames()).toEqual([MOVE_TO_MEADOWS]);
-      letGo();
-      expect(tileButtonNames()).toEqual([TO_MEADOWS]);
-    }
-    expect(rooms.room.sentMessages()).toEqual([]);
+    expect(rooms.room.sentMessages()).toEqual([
+      expect.objectContaining({ type: "move", from: "0,0", to: "2,0" }),
+    ]);
   });
 
   it("opens the panel of a tile that does not glow, and the tiles stop glowing", () => {
-    openWithUnitSelected(["1,0"]);
-    pressButton(TO_MEADOWS);
+    const rooms = openWithUnitSelected(["1,0"]);
     pressButton("Map hex 2,0");
     expect(screen.getByRole("region", { name: "Human in Taiga" })).toBeDefined();
     expect(tileButtonNames()).toEqual([]);
     pressButton("Map hex 0,0");
     expect(tileButtonNames()).toEqual([TO_MEADOWS]);
+    expect(rooms.room.sentMessages()).toEqual([]);
   });
 
   it("moves onto the player's own settlement, which its list still selects", () => {
@@ -113,7 +87,6 @@ describe("choosing a tile on the map", () => {
     expect(tileButtonNames()).toEqual([]);
     pressButton("Map hex 0,0");
     pressButton("Map hex 1,0");
-    pressButton("Move: Village in Meadows");
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({ type: "move", from: "0,0", to: "1,0" }),
     ]);
@@ -132,9 +105,6 @@ describe("choosing a tile on the map", () => {
     fireEvent.click(unit);
     const first = screen.getByRole("button", { name: TO_MEADOWS });
     expect(first.matches(":focus")).toBe(true);
-    fireEvent.click(first);
-    const move = screen.getByRole("button", { name: MOVE_TO_MEADOWS });
-    expect(move.matches(":focus")).toBe(true);
   });
 
   it("steps through the other discovered tiles and opens their panels by keyboard", () => {

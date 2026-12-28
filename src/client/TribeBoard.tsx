@@ -51,7 +51,7 @@ export function TribeBoard(props: Props): ReactElement | null {
       <h3 id={headingId} className={styles["panelHeading"]}>
         {title}
       </h3>
-      <TrackBoxes label="Points" boxes={pointBoxesOf(tribe)} />
+      <TrackBoxes label="Points" boxes={pointBoxesOf(tribe, view.winners !== null)} />
       <TrackMeters meters={trackMetersOf(tribe)} />
       <ResourceRow tribe={tribe} />
       <TrackBoxes label="Tracks" boxes={trackBoxesOf(tribe)} />

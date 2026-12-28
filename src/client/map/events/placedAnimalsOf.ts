@@ -20,20 +20,16 @@ const SIDE = 0.62;
 const FRONT_OF_THE_TILE = 0.42;
 const STEP_BACK = 0.22;
 const BESIDE_THE_BOARD_SCALE = 0.8;
-const AROUND_BASKETS = 0.58;
 
 function besideTheBoard(
   { deer, small, bird }: AnimalGroup,
   isExhausted: boolean,
-  hasBaskets: boolean,
 ): ReadonlyArray<PlacedAnimal> {
-  const crowding = [isExhausted, hasBaskets].filter(Boolean).length;
-  const deerZ = FRONT_OF_THE_TILE - crowding * STEP_BACK;
-  const smallZ = FRONT_OF_THE_TILE - (hasBaskets ? STEP_BACK : 0);
+  const deerZ = FRONT_OF_THE_TILE - (isExhausted ? STEP_BACK : 0);
   const places = [
-    { animal: bird.animal, spot: { x: SIDE, z: smallZ - 0.3 }, facing: "left" },
+    { animal: bird.animal, spot: { x: SIDE, z: FRONT_OF_THE_TILE - 0.3 }, facing: "left" },
     { animal: deer.animal, spot: { x: -SIDE, z: deerZ }, facing: "right" },
-    { animal: small.animal, spot: { x: SIDE, z: smallZ }, facing: "left" },
+    { animal: small.animal, spot: { x: SIDE, z: FRONT_OF_THE_TILE }, facing: "left" },
   ] as const;
   return places.map((placed) => ({
     ...placed,
@@ -44,18 +40,14 @@ function besideTheBoard(
 export function placedAnimalsOf(
   group: AnimalGroup,
   { isOccupied, isExhausted }: EventTile,
-  hasBaskets: boolean,
 ): ReadonlyArray<PlacedAnimal> {
   if (isOccupied) {
-    return besideTheBoard(group, isExhausted, hasBaskets);
+    return besideTheBoard(group, isExhausted);
   }
   const { deer, small, bird } = group;
-  function acrossOf(x: number): number {
-    return hasBaskets ? Math.sign(x) * AROUND_BASKETS : x;
-  }
   return [
-    { ...bird, spot: { x: bird.x, z: hasBaskets ? -0.68 : -0.56 } },
-    { ...deer, spot: { x: acrossOf(deer.x), z: -0.34 } },
-    { ...small, spot: { x: acrossOf(small.x), z: -0.35 } },
+    { ...bird, spot: { x: bird.x, z: -0.56 } },
+    { ...deer, spot: { x: deer.x, z: -0.34 } },
+    { ...small, spot: { x: small.x, z: -0.35 } },
   ].map(({ animal, spot, facing }) => ({ animal, spot, facing, scale: UNIT_SIZES[animal] }));
 }

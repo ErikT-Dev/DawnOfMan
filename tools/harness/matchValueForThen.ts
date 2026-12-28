@@ -26,6 +26,7 @@ function stateValuesForThen(state: GameState): Readonly<Record<string, unknown>>
   return {
     round: state.round,
     turn: state.turn,
+    face_up_hexes: state.hexes.filter((hex) => hex.isFaceUp).length,
     pending: pendingForThen(state.waitingChoice),
     deck_in_play: state.deckInPlay,
     cards_taken: state.cardsTaken,

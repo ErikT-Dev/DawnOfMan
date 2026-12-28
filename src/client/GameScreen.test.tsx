@@ -36,8 +36,8 @@ describe("GameScreen", () => {
         .getAllByRole("listitem")
         .map(tribeCardText),
     ).toEqual([
-      "Ann (you) · blue · Playing · Influence 1, Strength 0, Victory points 0, Age 0 · 1 unit · 0 settlements · 0 end points · Time bank 15:00",
-      "Bob · red · Waiting · Influence 3, Strength 4, Victory points 2, Age 1 · 0 units · 0 settlements · 0 end points · Time bank 15:00",
+      "Ann (you) · blue · Playing · Influence 1, Strength 0, Victory points 0 (+0), Age 0 · 1 unit · 0 settlements · Time bank 15:00",
+      "Bob · red · Waiting · Influence 3, Strength 4, Victory points 2 (+0), Age 1 · 0 units · 0 settlements · Time bank 15:00",
     ]);
     expect(screen.getByRole("list", { name: "Your units" }).textContent).toBe("Human in Forest");
     deliverView(rooms, { ...sampleView(2), round: 2, season: "winter", turn: 2 });
@@ -55,7 +55,7 @@ describe("GameScreen", () => {
         (label) => within(board).getByLabelText(label).textContent,
       ),
     ).toEqual([
-      "Victory points0Age0End points0",
+      "Victory points0 (+0)Age0",
       "Food4 of 6Health7 of 8",
       "Action2 of 2Influence1 of 1Strength0Strength in effect0Upkeep level0Experience1Craft2",
       "Exhaustion counters3 in supplyHolding places0 of 3 used",

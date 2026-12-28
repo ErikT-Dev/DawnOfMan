@@ -9,8 +9,9 @@ import type { TribeView } from "../shared/TribeView";
 import { canPayKeepingHealth } from "./canPayKeepingHealth";
 import { faceUpHexAt } from "./faceUpHexAt";
 import { forageBonusesOf } from "./forageBonusesOf";
+import { isHungry } from "./isHungry";
 import { isReadyToAct } from "./isReadyToAct";
-import { isShortOfFood } from "./isShortOfFood";
+import { missingFoodFor } from "./missingFoodFor";
 import { spareResources } from "./spareResources";
 import { withPlentyChoice } from "./withPlentyChoice";
 
@@ -22,7 +23,7 @@ function canForage(hex: FaceUpHexView): boolean {
     hex.forage !== "None" &&
     hex.exhaustedBy === null &&
     !hex.isRecovered &&
-    !hex.eventSpots.includes("Inhospitable")
+    hex.eventSpot !== "Inhospitable"
   );
 }
 
@@ -64,7 +65,14 @@ function roomForGains(tribe: TribeView, hex: FaceUpHexView): RoomForGains {
 
 function keepsFoodForFeeding(tribe: TribeView, hex: FaceUpHexView): boolean {
   const foodCost = Math.min(0, hex.effect.Food ?? 0);
-  return foodCost === 0 || !isShortOfFood({ ...tribe, food: tribe.food + foodCost });
+  const healthCost = Math.min(0, hex.effect.Health ?? 0);
+  const missingFood = missingFoodFor(tribe, foodCost);
+  const paid = {
+    ...tribe,
+    food: tribe.food + foodCost + missingFood,
+    health: tribe.health + healthCost - missingFood,
+  };
+  return foodCost === 0 || !isHungry(paid);
 }
 
 function withBonuses(tribe: TribeView, hex: FaceUpHexView): FaceUpHexView {

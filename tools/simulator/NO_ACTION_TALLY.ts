@@ -6,6 +6,7 @@ export const NO_ACTION_TALLY: ActionTally = {
   trades: 0,
   settlementsBuilt: 0,
   traditionsAdopted: 0,
+  healthPaidForFood: 0,
   playersLeft: 0,
   closeVotesCalled: 0,
   closeVotesRunOut: 0,

@@ -99,8 +99,10 @@ None yet.
 
 - **A look at the trial** (item 1), before the rest of the map is painted.
 - **Publishing the rulebook page again** (item 17): the go-ahead, when the page is ready.
-- **Maintenance:** just before the deploy, switch maintenance on at `/maintenance/` with the site's
-  secret. After the deploy, look at the live site in the same browser, then switch it off.
+
+Maintenance needs nothing from the owner: `npm run release` switches it on, and the Deploy workflow
+switches it off when the deploy succeeds (phase 17, item 10; Q178). The deployer follows "Deploying" in
+`docs/plan/README.md`.
 
 ## Progress
 

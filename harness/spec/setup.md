@@ -22,8 +22,17 @@
   - a player's two start hexes are 7 hexes apart;
   - a start hex is at least 3 hexes from every start hex of the other players;
   - the start is the same for every player: the distances from a player's two start hexes to
-    all the other players' start hexes are the same list of numbers for every player.
+    all the other players' start hexes are the same list of numbers for every player;
+  - at least one neighbour of every start hex is neither Mountain Belt nor Sea.
 - **S2.5** The start hexes are turned face up, and 1 [Human] of their player is placed on each.
+- **S2.6** Once the event cards lie in their spots (S4.3), 1 more hex is turned face up next to each
+  of these [Human], so 4 hexes are face up for each player. It is picked at random from the
+  neighbours that [Human] could move onto in its first turn: not Mountain Belt or Sea, not an
+  Inhospitable hex (E1.4), and not another Mountain or Waterbody hex when the [Human] stands on one
+  (M4.3). If it could move onto none of them, the hex is picked from all its neighbours that are
+  not Mountain Belt or Sea.
+- **S2.7** The hexes of S2.6 cost the player nothing and give nothing: they do not count as
+  scouting (U6).
 
 ## 3. A tribe's starting values
 

@@ -72,15 +72,17 @@ export function HexTile({
           colour={selectedColour}
         />
       ) : null}
-      <EventScenery
-        spots={hex.eventSpots}
-        tile={{
-          at: hex.at,
-          isOccupied: board !== null && board.occupant !== null,
-          isExhausted: hex.exhaustedBy !== null,
-          clearRim: clearRimOf(settledBy !== null, isSelected),
-        }}
-      />
+      {hex.eventSpot === null ? null : (
+        <EventScenery
+          spot={hex.eventSpot}
+          tile={{
+            at: hex.at,
+            isOccupied: board !== null && board.occupant !== null,
+            isExhausted: hex.exhaustedBy !== null,
+            clearRim: clearRimOf(settledBy !== null, isSelected),
+          }}
+        />
+      )}
       {hex.exhaustedBy === null ? null : (
         <ExhaustionCounterMarker seat={hex.exhaustedBy} height={TILE_TOP + 0.04} />
       )}

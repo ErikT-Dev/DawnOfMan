@@ -382,8 +382,9 @@
 }
 
 .tribeCounts {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   gap: var(--space-tiny);
   margin: 0;
   font-size: var(--font-size-small);
@@ -392,6 +393,7 @@
 
 .tribeCount {
   display: flex;
+  white-space: nowrap;
   align-items: center;
   gap: 2px;
 }
@@ -814,6 +816,21 @@
 }
 
 @media (width < 1920px) {
+  .tribe,
+  .ownTribe {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .tribeCounts {
+    font-size: var(--font-size-label);
+  }
+
+  .tribeCount svg {
+    width: 1.25em;
+    height: 1.25em;
+  }
+
   .tribeHeader {
     flex-wrap: wrap;
   }

@@ -15,6 +15,7 @@ import { leaveMatch } from "./leaveMatch";
 import { ownUnitOn } from "./ownUnitOn";
 import { scoutAndMove } from "./scoutAndMove";
 import { startMatchOfThree } from "./startMatchOfThree";
+import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
 import { turnEndsIn } from "./turnEndsIn";
 import type { WatchedPlayer } from "./WatchedPlayer";
@@ -120,7 +121,7 @@ test("a match closed by vote goes on in fresh windows from the same turn and clo
   await test.step("everyone accepts, and the same turn goes on with its clock", async () => {
     const [one, two, three] = fresh;
     await two.page.getByRole("button", { name: "Accept" }).click();
-    await expect(one.page.getByRole("list", { name: "Players" })).toContainText(
+    await expect(one.page.getByRole("list", { name: /^Players \(/u })).toContainText(
       `${two.username}Accepted`,
     );
     const askedAt = Date.now();
@@ -136,11 +137,16 @@ test("a match closed by vote goes on in fresh windows from the same turn and clo
     expect(timeLeftAt({ view, at: seenAt })).toBeLessThanOrEqual(timeLeft);
     expect(view.tribes).toEqual(closing.view.tribes);
     expect(view.hexes).toEqual(closing.view.hexes);
+    for (const { page: window } of fresh) {
+      await steadyMapPicture(window);
+    }
     await expect
       .poll(async () => {
-        const shown = await turnEndsIn(one.page).textContent();
-        const now = Date.now();
-        return [now, now - 1000].some((at) => clockText(timeLeftAt({ view, at })) === shown);
+        const { shown, readAt } = await turnEndsIn(one.page).evaluate((time) => ({
+          shown: time.textContent,
+          readAt: Date.now(),
+        }));
+        return [readAt, readAt - 1000].some((at) => clockText(timeLeftAt({ view, at })) === shown);
       })
       .toBe(true);
     await endTurn(one, two);

@@ -24,7 +24,7 @@ const VIEW: PlayerView = {
       effect: { Food: 3 },
       exhaustedBy: null,
       isRecovered: false,
-      eventSpots: [],
+      eventSpot: null,
       needsPlentyChoice: false,
     },
     {
@@ -37,7 +37,7 @@ const VIEW: PlayerView = {
       effect: { Skill: 1 },
       exhaustedBy: null,
       isRecovered: false,
-      eventSpots: [],
+      eventSpot: null,
       needsPlentyChoice: false,
     },
     {
@@ -50,7 +50,7 @@ const VIEW: PlayerView = {
       effect: { Food: 3 },
       exhaustedBy: null,
       isRecovered: false,
-      eventSpots: [],
+      eventSpot: null,
       needsPlentyChoice: false,
     },
   ],

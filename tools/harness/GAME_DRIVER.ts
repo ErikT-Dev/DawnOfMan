@@ -30,6 +30,7 @@ export const GAME_DRIVER: ScenarioDriver = {
     "pending",
     "tribes",
     "hexes",
+    "face_up_hexes",
     "view",
     "deck_in_play",
     "cards_taken",

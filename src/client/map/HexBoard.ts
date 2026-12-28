@@ -15,5 +15,5 @@ export type HexBoard = {
   readonly badges: ReadonlyArray<PieceBadge>;
   readonly hasFoodTypeTech: boolean;
   readonly isHighlighted: boolean;
-  readonly eventSpots: ReadonlyArray<EventSpot>;
+  readonly eventSpot: EventSpot | null;
 };

@@ -4,6 +4,7 @@ import { createMatch } from "./createMatch";
 import { createStateFromGiven } from "./createStateFromGiven";
 import { hexDistance } from "./hexDistance";
 import { sharedViewOf } from "./sharedViewOf";
+import { START_FOOD_PRICES } from "./testing/START_FOOD_PRICES";
 import { viewFor } from "./viewFor";
 
 const NOT_SCOUTING = { hexesPerScouting: 2, scouting: null } as const;
@@ -103,13 +104,13 @@ describe("viewFor", () => {
 
   it("shows face-up hexes with their number, land, forage and extra type and printed effect and face-down hexes only by place", () => {
     expect(viewFor(STATE, 2, 0).hexes).toEqual([
-      { kind: "face_up", at: "0,0", hex: 2, land: "Forest", forage: "Food", extra: "Mushrooms", effect: { Food: 3 }, exhaustedBy: null, isRecovered: false, eventSpots: [], needsPlentyChoice: false },
+      { kind: "face_up", at: "0,0", hex: 2, land: "Forest", forage: "Food", extra: "Mushrooms", effect: { Food: 3 }, exhaustedBy: null, isRecovered: false, eventSpot: null, needsPlentyChoice: false },
       { kind: "face_down", at: "1,0" },
-      { kind: "face_up", at: "3,0", hex: 4, land: "Wetlands", forage: "Food", extra: "Berries", effect: { Food: 3 }, exhaustedBy: null, isRecovered: false, eventSpots: ["Easy going"], needsPlentyChoice: false },
+      { kind: "face_up", at: "3,0", hex: 4, land: "Wetlands", forage: "Food", extra: "Berries", effect: { Food: 3 }, exhaustedBy: null, isRecovered: false, eventSpot: "Easy going", needsPlentyChoice: false },
     ]);
   });
 
-  it("names on each face-up hex the event spots of its type and whether foraging it needs Plenty's choice", () => {
+  it("names on each face-up hex the one event that happens on it and whether foraging it needs Plenty's choice", () => {
     const state = createStateFromGiven({
       hexes: [
         { at: "0,0", hex: 2 },
@@ -121,12 +122,12 @@ describe("viewFor", () => {
     });
     expect(
       viewFor(state, 1, 0).hexes.map((hex) =>
-        hex.kind === "face_up" ? [hex.at, hex.eventSpots, hex.needsPlentyChoice] : [],
+        hex.kind === "face_up" ? [hex.at, hex.eventSpot, hex.needsPlentyChoice] : [],
       ),
     ).toEqual([
-      ["0,0", ["Inhospitable"], false],
-      ["1,0", ["Plenty"], true],
-      ["2,0", ["Easy going", "Plenty"], false],
+      ["0,0", "Inhospitable", false],
+      ["1,0", "Plenty", true],
+      ["2,0", "Easy going", false],
     ]);
   });
 
@@ -175,6 +176,7 @@ describe("viewFor", () => {
       },
     });
     expect(viewFor(state, 1, 0).own).toEqual({
+      foodPrices: START_FOOD_PRICES,
       hexes: [
         { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
         { at: "3,0", effect: { Food: 4 }, hasFoodTypeTech: true },
@@ -214,6 +216,7 @@ describe("viewFor", () => {
       ...NOT_SCOUTING,
     });
     expect(viewFor(state, 2, 0).own).toEqual({
+      foodPrices: START_FOOD_PRICES,
       hexes: [
         { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
         { at: "3,0", effect: { Food: 3 }, hasFoodTypeTech: false },

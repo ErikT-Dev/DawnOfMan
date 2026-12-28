@@ -55,15 +55,13 @@ describe("foraging a hex", () => {
     expect(forage(state, "1,0", "Skill")).toEqual({ ok: false, error: "pool_full" });
   });
 
-  it("lets a Health cost take Health to 0, which becomes 6 with a unit to lose", () => {
+  it("refuses a Health cost that would take the last Health", () => {
     const state = stateWith({
       units: [{ at: "0,1" }, { at: "0,0" }],
       resources: { Skill: 2, Morale: 2 },
       health: 1,
     });
-    const result = forage(state, "0,1");
-    expect(result.ok && result.value.tribes[0]?.health).toBe(6);
-    expect(result.ok && result.value.waitingChoice).toEqual({ kind: "lose_unit", by: 1 });
+    expect(forage(state, "0,1")).toEqual({ ok: false, error: "cannot_pay" });
   });
 
   it("raises the board Strength at once and the Strength in effect from the next morning", () => {

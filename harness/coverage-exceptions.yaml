@@ -12,11 +12,11 @@
   approved: "2026-12-11"
 - rule: S2.4
   kind: instead
-  how: The island test checks, for every seed and 2, 3 and 4 players, every distance condition on the start hexes.
+  how: The island test checks, for every seed and 2, 3 and 4 players, every distance condition on the start hexes, and that each has a neighbour that is neither Mountain Belt nor Sea.
   approved: "2026-12-11"
 - rule: S2.5
   kind: instead
-  how: The island test checks, for every seed, that the start hexes are face up with 1 Human of their player on each; the invariant units-on-face-up-hexes checks it in every simulated match.
+  how: The island test checks, for every seed, that the start hexes are face up with 1 Human of their player on each, and that 1 more hex is face up next to each Human, as S2.6 allows; the invariant units-on-face-up-hexes checks it in every simulated match.
   approved: "2026-12-11"
 - rule: S4.3
   kind: instead

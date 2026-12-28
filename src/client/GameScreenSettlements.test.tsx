@@ -134,7 +134,7 @@ describe("GameScreen settlements, domestication and events", () => {
     const view = withHexes(
       viewWith({}, { units: [], settlements: [{ level: "city", at: "1,0" }] }, ["0,0"]),
       (hex) =>
-        hex.kind === "face_up" ? { ...hex, eventSpots: ["Plenty"], needsPlentyChoice: true } : hex,
+        hex.kind === "face_up" ? { ...hex, eventSpot: "Plenty", needsPlentyChoice: true } : hex,
     );
     const rooms = openWithView(withTileChoices(view, { units: { "0,0": { attack: ["1,0"] } } }));
     selectUnit(FOREST_UNIT);
@@ -157,19 +157,15 @@ describe("GameScreen settlements, domestication and events", () => {
     expect(rooms.room.sentMessages().at(-1)).not.toHaveProperty("choice");
   });
 
-  it("shows each event spot's effect and the settlement on the selected hex", () => {
+  it("shows its event's effect and the settlement on the selected hex", () => {
     const view = withHexes(
       viewWith({}, { settlements: [{ level: "city", at: "0,0" }] }, ["0,0"]),
       (hex) =>
-        hex.kind === "face_up" && hex.at === "0,0"
-          ? { ...hex, eventSpots: ["Inhospitable", "Easy going"] }
-          : hex,
+        hex.kind === "face_up" && hex.at === "0,0" ? { ...hex, eventSpot: "Inhospitable" } : hex,
     );
     openWithView(view);
     selectUnit(FOREST_UNIT);
-    expect(hexBoardText()).toContain(
-      `SettlementBob's cityEvent${EVENT_SPOT_TEXTS.Inhospitable}Event${EVENT_SPOT_TEXTS["Easy going"]}`,
-    );
+    expect(hexBoardText()).toContain(`SettlementBob's cityEvent${EVENT_SPOT_TEXTS.Inhospitable}`);
   });
 
   it("uses Permanent Home on a settlement hex the player chooses", () => {

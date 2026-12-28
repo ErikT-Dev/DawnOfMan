@@ -1,10 +1,11 @@
 import { HEX_EFFECT_NAMES } from "../shared/HEX_EFFECT_NAMES";
-import { heldAmountOf } from "../shared/heldAmountOf";
 import type { HexEffect } from "../shared/HexEffect";
 import type { HexEffectName } from "../shared/HexEffectName";
 import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import { loseHealth } from "./loseHealth";
+import type { MissingFoodRule } from "./MissingFoodRule";
+import { realPriceOf } from "./realPriceOf";
 import type { Tribe } from "./Tribe";
 
 function paid(tribe: Tribe, name: HexEffectName, amount: number): Tribe {
@@ -30,13 +31,20 @@ function paid(tribe: Tribe, name: HexEffectName, amount: number): Tribe {
   }
 }
 
-export function payHexCost(tribe: Tribe, effect: HexEffect): Result<Tribe, ReasonCode> {
-  const costs = HEX_EFFECT_NAMES.filter((name) => (effect[name] ?? 0) < 0);
-  if (costs.some((name) => heldAmountOf(tribe, name) < -(effect[name] ?? 0))) {
+export function payHexCost(
+  tribe: Tribe,
+  effect: HexEffect,
+  missingFoodRule: MissingFoodRule = "paid_in_health",
+): Result<Tribe, ReasonCode> {
+  const price = realPriceOf(tribe, effect, missingFoodRule);
+  if (price === undefined) {
     return { ok: false, error: "cannot_pay" };
   }
   return {
     ok: true,
-    value: costs.reduce((paying, name) => paid(paying, name, -(effect[name] ?? 0)), tribe),
+    value: HEX_EFFECT_NAMES.reduce(
+      (paying, name) => paid(paying, name, -(price[name] ?? 0)),
+      tribe,
+    ),
   };
 }

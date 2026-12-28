@@ -21,7 +21,7 @@ const VIEW = {
       effect: { Food: 3 },
       exhaustedBy: null,
       isRecovered: false,
-      eventSpots: [],
+      eventSpot: null,
       needsPlentyChoice: false,
     },
     {
@@ -34,7 +34,7 @@ const VIEW = {
       effect: { Food: 3, Health: -1 },
       exhaustedBy: null,
       isRecovered: false,
-      eventSpots: [],
+      eventSpot: null,
       needsPlentyChoice: false,
     },
     { kind: "face_down", at: "2,0" },
@@ -61,6 +61,17 @@ const VIEW = {
       ],
     },
     stealPrices: [{ card: 5, influence: 4 }],
+    foodPrices: [
+      { action: { type: "scout" }, food: 0, health: 1, missingFood: 1 },
+      { action: { type: "forage", at: "0,0" }, food: 6, health: 2, missingFood: 0 },
+      {
+        action: { type: "receive_spirit_guidance", number: 4 },
+        food: 3,
+        health: 6,
+        missingFood: 6,
+      },
+      { action: { type: "use_ability", tech: "Cheese" }, food: 1, health: 1, missingFood: 1 },
+    ],
     boardActions: { boxes: [3, 5], clearMarks: true, influenceToCraft: false },
     tileBonuses: [
       {
@@ -184,6 +195,7 @@ describe("parseServerMessage", () => {
     const { own } = VIEW;
     const outOfShape = [
       { stealPrices: [{ card: 5, influence: -1 }] },
+      { foodPrices: own.foodPrices.map((price) => ({ ...price, health: -1 })) },
       { boardActions: { ...own.boardActions, boxes: [2] } },
       { tileBonuses: own.tileBonuses.map((bonus) => ({ ...bonus, at: ["here"] })) },
       { tileChoices: { ...own.tileChoices, exhaust: ["here"] } },

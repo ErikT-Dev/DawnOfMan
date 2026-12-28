@@ -1,4 +1,4 @@
-import { eventSpotsOf } from "../src/rules/eventSpotsOf";
+import { eventSpotOf } from "../src/rules/eventSpotOf";
 import type { MatchMoment } from "./MatchMoment";
 
 const MOST_BOT_STEPS = 600;
@@ -10,7 +10,7 @@ export const UNIT_ON_EVENT_HEX: MatchMoment<true> = {
     const isEachUnitNamedOnce =
       new Set(places).size === places.length && units.every(({ isTapped }) => !isTapped);
     const isOnEventHex = state.hexes.some(
-      (hex) => places.includes(hex.at) && eventSpotsOf(state.events, hex).length > 0,
+      (hex) => places.includes(hex.at) && eventSpotOf(state.events, hex) !== null,
     );
     const isTurnFree = state.waitingChoice === null && state.scouting === null;
     return isTurnFree && isEachUnitNamedOnce && isOnEventHex ? true : null;

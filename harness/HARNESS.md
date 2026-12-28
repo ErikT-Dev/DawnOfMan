@@ -80,7 +80,7 @@ given: they follow from what the tribe holds.
 | `seed` | The random seed of the match. | 1 |
 | `round` | The round number; odd rounds are summer, even ones winter (T1.2). | 1 |
 | `turn` | The seat whose turn it is. | 1 |
-| `hexes` | The whole map: a list of hexes, each with `at`, `hex` and optionally `face_down`, `exhausted_by` and `recovered`. | The island made from `seed` (S2), with the start hexes and start units |
+| `hexes` | The whole map: a list of hexes, each with `at`, `hex` and optionally `face_down`, `exhausted_by` and `recovered`. | The island made from `seed` (S2), with the start hexes, the start units and the hexes opened next to them (S2.6), where only an Inhospitable card of `events` counts |
 | `tribes` | Per seat (`"1"` to `"4"`), what that tribe holds: the fields of "A tribe in `given`". | The starting values of S3.1; no units when `hexes` is given |
 | `card_row` | The card numbers in the card row, first place first. | The top 3 of the age 0 deck |
 | `decks` | Per age (`"0"` to `"6"`), the card numbers of that deck, top first. | The cards of that age not used elsewhere, shuffled by `seed` |
@@ -107,6 +107,7 @@ given: they follow from what the tribe holds.
 | `exhausted_by` | The seat whose exhaustion counter is on it (W4). | none |
 | `recovered` | Whether it was recovered this turn (W4.4). | `false` |
 | `land`, `forage` | In `then` and `view` only: its land type and forage type, or `hidden`. | |
+| `event` | In `view` only: the one event that happens on it (E1.7), as `Inhospitable`, `Easy going` or `Plenty`, or `none`. | |
 
 **A tribe in `given`** (and in `then`, where the computed values below can be checked too):
 
@@ -242,11 +243,12 @@ settlements are compared by position, so only the ones written are checked.
 | `card_row`, `decks`, `deck_in_play`, `cards_taken`, `discards` | As in `given`; `decks` may give only the number of cards left per age as `left`. |
 | `events`, `event_deck` | As in `given`. |
 | `round`, `turn` | The round and the seat whose turn it is. |
+| `face_up_hexes` | How many hexes of the map are face up. |
 | `pending` | The choice waiting, or `none`. |
 | `game_over` | Whether the match has ended. |
 | `winners` | The seats that won. |
 | `view` | Per seat, what that player's view holds, with the fields of `then`; a value hidden from them is `hidden` (V, MP-02). |
-| `view` fields of their own | `shown` on a hex: whether the view holds it at all (M3.3). `scouting`: the scouting under way, with `unit`, `opened`, `can_uncover` and `can_enter`, or `none` (U6.2, U6.3). `steal_prices`: per card number, the Influence that stealing it costs this player (D4.1). `board_actions`: what the player can pay for now, as `boxes`, `clear_marks` and `influence_to_craft` (TB5, TB6.2). `tile_bonuses`: the lines of "Your tile bonuses", each with `hexes`, `near`, `gain`, `at` and `from` (UI2.6). |
+| `view` fields of their own | `shown` on a hex: whether the view holds it at all (M3.3). `scouting`: the scouting under way, with `unit`, `opened`, `can_uncover` and `can_enter`, or `none` (U6.2, U6.3). `steal_prices`: per card number, the Influence that stealing it costs this player (D4.1). `board_actions`: what the player can pay for now, as `boxes`, `clear_marks` and `influence_to_craft` (TB5, TB6.2). `tile_bonuses`: the lines of "Your tile bonuses", each with `hexes`, `near`, `gain`, `at` and `from` (UI2.6). `prices`: what the actions that cost Food would cost this player now (A1.6), each with `action`, `at`, `number` or `tech`, `food` and `health`, both as amounts paid; only the ones written are checked (UI2.11). |
 | `log` | Entries the match's action log must hold, such as `time_out` (TL3.3); on the site, the log of the last replay record exported (RM6.1). |
 | `accounts` | Accounts, with the fields of "An account in `given`", and `exists`. |
 | `rooms` | Rooms, with the fields of "A room in `given`", and `exists`. |
@@ -429,7 +431,7 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 | `not_your_turn` | It is another player's turn, or another player's choice is waiting. |
 | `choice_waiting` | A choice outside the actions must be made first (TL2), or a scouting is not finished (U6.2). |
 | `nothing_to_choose` | No such choice is waiting. |
-| `cannot_pay` | The cost cannot be paid in full (A1.5). |
+| `cannot_pay` | The cost cannot be paid in full (A1.5), or paying it would leave less than 1 Health (A1.7). |
 | `no_such_unit` | No unit of the player stands there, or not of the kind the action needs. |
 | `unit_tapped` | The unit is tapped (U3.2). |
 | `unit_just_created` | The unit was created this turn (U5.2). |

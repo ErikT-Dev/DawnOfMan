@@ -14,7 +14,7 @@ export function finishAttack(state: GameState, awaiting: AttackAwaitingEscape): 
     { ...state, waitingChoice: null, attackAwaitingEscape: null },
     attack,
   );
-  const foraged = forageHexForTribe(moved, attack.by, attack.to, attack);
+  const foraged = forageHexForTribe(moved, attack.by, attack.to, attack, "cannot_pay");
   const attacked = conquerSettlement(
     updateTribe(foraged.ok ? foraged.value : moved, attack.by, (tribe) =>
       gainAttackBonuses(tapUnit(tribe, attack.to), state.hexes, attack.from),
@@ -24,7 +24,6 @@ export function finishAttack(state: GameState, awaiting: AttackAwaitingEscape): 
   const choicesDue = [
     unitLossOf(attacked, awaiting.attackedSeat, awaiting.isUnitLossDue),
     unitLossOf(attacked, attack.by, awaiting.isAttackerUnitLossDue),
-    attacked.waitingChoice,
   ].filter((choice) => choice !== null);
   const [firstChoice = null, ...laterChoices] = choicesDue;
   return {

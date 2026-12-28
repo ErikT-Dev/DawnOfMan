@@ -13,7 +13,7 @@ function isForageTarget(view: PlayerView, at: HexKey, forage: ForageType): boole
     hex.forage === forage &&
     hex.exhaustedBy === null &&
     !hex.isRecovered &&
-    !hex.eventSpots.includes("Inhospitable")
+    hex.eventSpot !== "Inhospitable"
   );
 }
 

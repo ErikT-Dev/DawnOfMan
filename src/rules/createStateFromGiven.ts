@@ -1,5 +1,5 @@
 import { cardsFromGiven } from "./cardsFromGiven";
-import { createMatchSetup } from "./createMatchSetup";
+import { dealMatch } from "./dealMatch";
 import { EXHAUSTION_COUNTERS } from "./EXHAUSTION_COUNTERS";
 import type { GameState } from "./GameState";
 import type { GivenHex } from "./GivenHex";
@@ -8,6 +8,7 @@ import type { GivenTribe } from "./GivenTribe";
 import { HEXES } from "./HEXES";
 import { influenceCountOf } from "./influenceCountOf";
 import type { MapHex } from "./MapHex";
+import { openHexesAtStart } from "./openHexesAtStart";
 import type { Tribe } from "./Tribe";
 import { tribeFromGiven } from "./tribeFromGiven";
 
@@ -69,11 +70,11 @@ function clocksFromGiven({
 }
 
 export function createStateFromGiven(given: GivenMatch): GameState {
-  const start = createMatchSetup(
+  const { state: start, openingSeed } = dealMatch(
     given.players ?? 2,
     given.seed ?? DEFAULT_SEED,
     GIVEN_TURN_STARTED_AT,
-  ).state;
+  );
   const givenTribes = given.tribes ?? {};
   const isMapGiven = given.hexes !== undefined;
   checkSeatsInMatch(start, [
@@ -84,7 +85,10 @@ export function createStateFromGiven(given: GivenMatch): GameState {
   const heldTribes = start.tribes.map((tribe) =>
     tribeFromGiven(tribe, givenTribes[tribe.seat] ?? {}, isMapGiven),
   );
-  const hexes = given.hexes?.map(mapHexFrom) ?? start.hexes;
+  const cards = cardsFromGiven(start, given, heldTribes);
+  const hexes =
+    given.hexes?.map(mapHexFrom) ??
+    openHexesAtStart({ ...start, events: cards.events }, openingSeed).hexes;
   const round = given.round ?? 1;
   const turn = given.turn ?? 1;
   const tribes = heldTribes.map((tribe) =>
@@ -95,7 +99,7 @@ export function createStateFromGiven(given: GivenMatch): GameState {
     turn,
     hexes,
     tribes,
-    ...cardsFromGiven(start, given, tribes),
+    ...cards,
     queuedChoices: [],
     attackAwaitingEscape: null,
     scouting: null,

@@ -35,7 +35,7 @@ function hexAt(at: HexKey, forage: FaceUpHexView["forage"]): FaceUpHexView {
     effect: effects[forage] ?? {},
     exhaustedBy: null,
     isRecovered: false,
-    eventSpots: [],
+    eventSpot: null,
     needsPlentyChoice: false,
   };
 }
@@ -113,7 +113,7 @@ describe("chooseBotIntent", () => {
 
   it("leaves a hex the events make Inhospitable", () => {
     const view = viewWith(
-      [{ ...hexAt("0,0", "Food"), eventSpots: ["Inhospitable"] }, hexAt("1,0", "Food")],
+      [{ ...hexAt("0,0", "Food"), eventSpot: "Inhospitable" }, hexAt("1,0", "Food")],
       ownTribe(["0,0"], { food: 0 }),
     );
     expect(chooseBotIntent(view, alwaysFirst)).toEqual({ type: "move", from: "0,0", to: "1,0" });

@@ -139,6 +139,12 @@ definitions:
         type: string
       forage:
         type: string
+      event:
+        enum:
+          - Inhospitable
+          - Easy going
+          - Plenty
+          - none
     required:
       - at
   unit:
@@ -720,6 +726,8 @@ definitions:
     properties:
       rejected:
         type: string
+      face_up_hexes:
+        type: integer
       tribes:
         type: object
         additionalProperties: false

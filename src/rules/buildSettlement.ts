@@ -3,7 +3,6 @@ import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import type { Settlement } from "../shared/Settlement";
 import type { SettlementLevel } from "../shared/SettlementLevel";
-import { applyHealthAtZero } from "./applyHealthAtZero";
 import { BUILD_COST } from "../shared/BUILD_COST";
 import { changeTribe } from "./changeTribe";
 import { eventGainsOf } from "./eventGainsOf";
@@ -146,6 +145,5 @@ export function buildSettlement(
   state: GameState,
   action: SettlementAction,
 ): Result<GameState, ReasonCode> {
-  const built = changeTribe(state, action.by, (tribe) => builtTribe(state, tribe, action));
-  return built.ok ? { ok: true, value: applyHealthAtZero(built.value, action.by) } : built;
+  return changeTribe(state, action.by, (tribe) => builtTribe(state, tribe, action));
 }

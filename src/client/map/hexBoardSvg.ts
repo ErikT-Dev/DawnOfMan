@@ -134,7 +134,7 @@ export function hexBoardSvg(board: HexBoard): string {
   const height = heightOfBoard(board);
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${String(BOARD_WIDTH * 2)}" height="${String(height * 2)}" viewBox="0 0 ${String(BOARD_WIDTH)} ${String(height)}">`,
-    eventBorderSvg(board.eventSpots),
+    eventBorderSvg(board.eventSpot),
     boardOnly(board),
     "</svg>",
   ].join("");

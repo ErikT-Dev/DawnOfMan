@@ -1,20 +1,27 @@
 import { expect, type Page } from "@playwright/test";
 import { EVENT_SPOT_TEXTS } from "../src/client/EVENT_SPOT_TEXTS";
 import { REASON_TEXTS } from "../src/client/REASON_TEXTS";
+import { viewFor } from "../src/rules/viewFor";
+import type { PlayerView } from "../src/shared/PlayerView";
 import { checkScreen } from "./checkScreen";
+import { closeGameWindow } from "./closeGameWindow";
 import { endTurn } from "./endTurn";
 import { inTurnOrder } from "./inTurnOrder";
+import { islandWithMissingFood } from "./islandWithMissingFood";
 import type { ListedUnit } from "./ListedUnit";
+import { ownBoard } from "./ownBoard";
 import { ownUnitOn } from "./ownUnitOn";
 import type { Player } from "./Player";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
+import { showMadeUpView } from "./showMadeUpView";
 import { startMatch } from "./startMatch";
+import { startMatchOfTwo } from "./startMatchOfTwo";
 import { test } from "./test";
 
 const FORAGING_GIVES = /Foraging gives(?<effect>.*?)(?:Exhaustion|Settlement|Event|$)/u;
 const COST = /-\d+ (?<resource>\w+)/gu;
-const COST_A_NEW_TRIBE_CAN_PAY = "Health";
+const COSTS_A_NEW_TRIBE_CAN_PAY = ["Food", "Health"];
 const INHOSPITABLE = EVENT_SPOT_TEXTS.Inhospitable;
 
 type Forager = {
@@ -35,8 +42,8 @@ async function isForageableByANewTribe(page: Page): Promise<boolean> {
   const effect = FORAGING_GIVES.exec(text)?.groups?.["effect"] ?? "";
   return (
     !text.includes(INHOSPITABLE) &&
-    [...effect.matchAll(COST)].every(
-      (cost) => cost.groups?.["resource"] === COST_A_NEW_TRIBE_CAN_PAY,
+    [...effect.matchAll(COST)].every((cost) =>
+      COSTS_A_NEW_TRIBE_CAN_PAY.includes(cost.groups?.["resource"] ?? ""),
     )
   );
 }
@@ -74,6 +81,11 @@ async function forageAndSeeTheRefusal(player: Player): Promise<void> {
   await expect(player.page.getByRole("alert")).toHaveText(REASON_TEXTS.cannot_pay);
 }
 
+function viewOfThePlayerWithFood(food: number): PlayerView {
+  const island = islandWithMissingFood(food);
+  return viewFor(island, island.turn, 0);
+}
+
 test("a player forages the land a unit stands on and sees the unit tapped", async ({
   page,
   browser,
@@ -101,5 +113,45 @@ test("a player forages the land a unit stands on and sees the unit tapped", asyn
     }
     await forageAndSeeTheRefusal(second);
     await checkScreen(second.page, testInfo, "forage-refused");
+  });
+});
+
+test("a player short of Food sees on each button what they would pay in Food and Health", async ({
+  page,
+  browser,
+  baseURL,
+}, testInfo) => {
+  test.setTimeout(120_000);
+  await startMatchOfTwo(browser, page, baseURL);
+  const forage = page.getByRole("button", {
+    name: "Forage the land: -1 Food -7 Health",
+    exact: true,
+  });
+  const ability = ownBoard(page).getByRole("button", {
+    name: "Use Cheese: -1 Food -1 Health",
+    exact: true,
+  });
+
+  await test.step("with 1 Food, Health pays the rest", async () => {
+    await showMadeUpView(page, viewOfThePlayerWithFood(1));
+    await unitList(page).getByRole("button").first().click();
+    await expect(page.getByRole("button", { name: "Scout", exact: true })).toBeVisible();
+    await forage.scrollIntoViewIfNeeded();
+    await ability.scrollIntoViewIfNeeded();
+    await checkScreen(page, testInfo, "missing-food");
+  });
+  await test.step("the Traditions window shows it on spirit guidance 4", async () => {
+    await page.getByRole("button", { name: "Traditions", exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: "Receive spirit guidance 4, -1 Food -8 Health" }),
+    ).toBeVisible();
+    await checkScreen(page, testInfo, "missing-food-traditions");
+    await closeGameWindow(page);
+  });
+  await test.step("without Food, scouting costs Health", async () => {
+    await showMadeUpView(page, viewOfThePlayerWithFood(0));
+    await unitList(page).getByRole("button").first().click();
+    await expect(page.getByRole("button", { name: "Scout: -1 Health", exact: true })).toBeVisible();
+    await checkScreen(page, testInfo, "missing-food-scouting");
   });
 });

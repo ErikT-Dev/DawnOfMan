@@ -6409,3 +6409,149 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      with each other, which are never saved. Easy to undo.
   3. **The harness report** takes both forms in its section "Models and the island" (`tools/harness/picturesSection.ts`, protected). Easy to undo.
 - **Where:** `e2e/screenshot.ts`, `e2e/firstPage.spec.ts`, `harness/screens/`, `tools/harness/picturesSection.ts` and its test.
+
+## Q177. Settled at the start of phase 17 and while its new wording was written (item 1)
+
+- **From:** the starter and the builder of item 1 (2026-12-28).
+- **Questions and solutions:**
+  1. **A start hex without a neighbour to open.** Point 19 opens a tile next to each starting unit, never Mountain Belt or Sea. In 3,000 islands each, 32 of
+     12,000 start hexes with 2 players and 424 of 42,000 with 3 and 4 have no other neighbour; such a Human also cannot move until the sea can be crossed. The
+     island is drawn again until every start hex has one (S2.4). Options: open no tile there, or one farther away. Easy to undo.
+  2. **The spec before the rulebook page.** The check compares the spec with the published page, and publishing needs the owner's word. The spec changes now, as the
+     phase asks, so the check fails on that one line until the page is published. Option: the wording waits in the phase file, as in Q151.13; the scenarios
+     would then contradict the spec. Easy to undo.
+  3. **End points of 0.** They are shown too: "3 (+0)", so the number always means the same. Option: no brackets at 0. SC1.4. Easy to undo.
+  4. **The board of a hex keeps the hex's own price** ("-6 Food -2 Health"); what this player would pay stands on the button. Option: the real price on the
+     board, which would change with every Food gained. UI2.11. Easy to undo.
+  5. **When a button shows a price.** Only when Health would pay for missing Food. The other action buttons still name the action without its cost (Q111.1). Option:
+     every action that costs Food or Health. UI2.11. Easy to undo.
+  6. **One rule for all prices.** A1.6 and A1.7 hold for every cost, so also for a tech's ability: Cheese (-2 Food) can take Health, and Farming (-1 Health) needs 2.
+     TD2.3 is gone and its id is not used again; TD2.4 says what follows for spirit guidance 3. Option: the same words in each rule. Easy to undo.
+  7. **Leaving a hex that is Inhospitable and Easy going** costs an Action like any other move, since Easy going does nothing there (E1.7). It was free before.
+     Follows from point 3 of the note.
+  8. **The last choice at the start.** When a unit could move onto none of its neighbours, any neighbour but Mountain Belt and Sea is opened, also an
+     Inhospitable one, as point 19 says (S2.6).
+  9. **Scenarios** (WF-05). Three leave, with their names in `required.yaml`, because they say the opposite of the new rules: "A player without Food cannot scout",
+     "A price in Health can take Health to 0, and the tribe then loses a unit of its choice" and "The choice of a unit to lose waits after a Health price takes
+     Health to 0". Two in `time.yaml` ("While the player whose turn it is makes their own choice their turn clock stops" and the one after it) needed a player at 0
+     Health in their own turn; it now comes from attacking a tribe with Throwing, and what they expect is unchanged. 55 are new, with `phase: "17"`: 12 in
+     `events.yaml`, 11 in `setup.yaml` and 32 in `payments.yaml`.
+  10. **New in the format:** `event` on a hex of `view`, `face_up_hexes`, and `prices` in `view`. A match made from a seed alone opens its extra hexes for the
+      `events` the scenario gives, not for the cards that were dealt, or a scenario could not test the Inhospitable case.
+  11. **The invariant `payments-leave-health`** says that a payment leaves at least 1 Health and takes Health for Food only when no Food is left.
+  12. **Exceptions for S2.4 and S2.5** (`coverage-exceptions.yaml`) name the new parts of the island test. Their dates of approval are the old ones; the new words are
+      approved with this phase.
+- **Where:** `harness/spec/`, `harness/scenarios/`, `harness/HARNESS.md`, `harness/scenario-format.yaml`, `harness/required.yaml`, `harness/invariants.yaml`,
+  `harness/coverage-exceptions.yaml`; the code in items 2 to 7 of phase 17.
+
+## Q178. Maintenance switches by itself at every deploy (phase 17, item 10)
+
+- **From:** the owner (2026-12-28), who asked for the automatic switch in phase 17. It replaces the line in the introduction of the note of 2026-12-28 that has the
+  owner switch maintenance by hand for each phase; the note itself is not changed.
+- **What:** the kit's release process (`kit/process/release.md`, "Deploying while people may be using the site"), with these differences:
+  1. **Running matches are closed and saved** (RM9.2) and the release goes on, saying how many. The kit stops with "In progress, can't deploy". Players continue
+     their saved games afterwards (RM9.4). Easy to undo.
+  2. **The addresses are the project's own**, `/site/maintenance` in place of `/api/maintenance` (Q150.22). Easy to undo.
+- **The owner's choice:** the site reopens as soon as the deploy job succeeds, before the live check. Option: after the live check. If the deploy fails or is cancelled,
+  maintenance stays on.
+- **The secret** is in `.env.site-secret` (already ignored by git) and in the GitHub secret `SITE_SECRET`, both stored by the owner.
+- **Where:** Builds and Progress item 10 of phase 17; `docs/plan/README.md`; `docs/plan/phase-18-the-new-look.md`.
+
+## Q179. The city scenario of "one event per tile" left out a bonus (phase 17, item 2)
+
+- **From:** the builder of item 2 (2026-12-28).
+- **Question:** "A city on a hex named by the Easy going and Plenty cards forages no extra Food" started with 2 Food and expected 0. A city's own hex also gives the
+  settlement's +1 Food (ST3.1, M2.3), as "A city forages its own hex at the end of its owner's turn and still gives the village's craft" already shows. So 2 Food ends at 1,
+  with or without the extra Food of Plenty, because the Food limit is 6.
+- **Solution:** the scenario starts with 1 Food. Without the extra Food it ends at 0, with it at 1, so it now tests the rule (WF-05). The spec is unchanged. Option: expect
+  1 Food and keep the start, which would pass with the old rule too. Easy to undo.
+- **Where:** `harness/scenarios/events.yaml`.
+
+## Q180. Matches from before the deploy, and the extra hexes at the start (phase 17, item 3)
+
+- **From:** the builder of item 3 (2026-12-28).
+- **Questions and solutions:**
+  1. **Matches and saved games from before the deploy go on** (AR-09, MP-07). `SAVE_SCHEMA_VERSION` stays 9: the saved state keeps its shape, and a match goes on from
+     that state, never from its seed. It keeps the hexes it has open and follows the new rules from its next action. What is lost: the replay of such a match, kept only
+     to look into faults. The same seed now opens more hexes and can give another island, so its log no longer leads to the match that was played. A match that began
+     before the deploy and goes on after it cannot be replayed by either version. Option: version 10, which closes every running match and every saved game for good;
+     phase 16 did that because the state and the actions changed shape (Q151.1). Easy to undo before the deploy; a raise could not be undone after it. A later item of
+     this phase that changes the shape of the saved state has to settle this again.
+  2. **How the hexes are drawn.** The number that decides them is drawn from the seed after everything else, so the turn order, the cards and nearly every island
+     stay as they were for a seed; only an island with a start hex shut in by Mountain Belt and Sea is another one. Easy to undo.
+  3. **Three seeds in the simulator's own tests** (`simulateMatch.test.ts`) are others: the matches play out differently, and the old seeds no longer reach a
+     leaving while closed, a choice that runs out of time and an escape. What the tests expect is unchanged. Easy to undo.
+  4. **The browser tests' scouting helper** (`e2e/scoutAndMove.ts`) lets the unit stay when none of the hexes it can turn up can be entered. With one neighbour already
+     open, that is so for 43 of 10,500 tribes with 3 and 4 players (1 before), and real rooms have random islands. Option: scout from fixed seeds. Easy to undo.
+- **Where:** `src/rules/openHexesAtStart.ts`, `dealMatch.ts`, `createMatchSetup.ts`, `createIsland.ts`, `createStateFromGiven.ts`; `tools/simulator/simulateMatch.test.ts`.
+
+## Q181. How the bots pay Health for missing Food, and what the simulator checks (phase 17, item 5)
+
+- **From:** the builder of item 5 (2026-12-28).
+- **Questions and solutions:**
+  1. **When a bot pays Health for Food.** For every price, as for prices in Health before: only when at least 4 Health is left. It forages a Birth hex only when it
+     has Health left for feeding its units too. Option: pay down to 1 Health, after which the end of the turn takes units. Bots play only in tests. Easy to undo.
+  2. **What `payments-leave-health` compares.** After scouting, foraging, a spirit guidance, an ability, building, upgrading and rebuilding: the tribe has at least 1
+     Health, and it lost no more Health than the action's own price in Health plus the Food it was short of. An attack is left out: its price has no Food or
+     Health, and the Health it takes is lost, not paid. Easy to undo.
+  3. **The simulator must have seen it.** The run fails when no simulated match paid Health for missing Food, as it does for attacks and trades. Easy to undo.
+  4. **Four scenarios of item 3 never ran.** The game driver did not list the field `face_up_hexes`, so the 4 scenarios that use it were reported as "cannot run yet",
+     which the ordinary check does not fail on. The field is listed now and they pass.
+  5. **The price a player was shown** (added by the fixer of review finding F8, 2026-12-28). After every accepted action that has a price in the player's view, the simulator
+     takes that price off, adds the Food and Health the action gives, and compares the result with the tribe. It is part of `views-show-open-information`. Option: only
+     foraging, as `foodPricesOf.test.ts` does. Easy to undo.
+- **Where:** `src/bots/`, `tools/simulator/`, `tools/harness/GAME_DRIVER.ts`.
+
+## Q182. A double click on the last tile to uncover, and the tribes panel's counts (phase 17, items 6 and 7)
+
+- **From:** the builder of items 6, 8 and 9 (2026-12-28).
+- **Questions and solutions:**
+  1. **A double click could move a unit.** When the server's answer to the last "Uncover" came between the two clicks of a double click, the second click fell on
+     "Move here" or "Stay here", and a move cannot be taken back. A tile taken with one click now ignores the second click of a double click, by the browser's own
+     count of clicks, on the tile and on its label. The keyboard and separate clicks work at once. A click on the same spot within the computer's double-click time
+     (usually half a second) counts as the second one. Option: wait a moment before "Move here" can be clicked, which would slow every player down. UI2.2 says it.
+     Easy to undo.
+     **A held key** (added by the fixer of review finding F3, 2026-12-28) did the same: the first glowing tile gets the keyboard focus, and Enter or Space still held down from
+     the step before pressed it. A glowing tile now ignores the repeats of a held key, for every choice of a tile. A new press acts at once, also a long one. UI2.2 says it.
+  2. **The four counts in the tribes panel have no equal columns any more** (item 7), because "23 (+14)" does not fit in a quarter of the panel at 1280 wide. Since the fix of
+     review finding F1 (2026-12-28), the numbers, their icons and the margins of the tribes' boxes are a little smaller on screens under 1920 wide, and all four stay on one
+     line, also "23 (+14)" beside a scroll bar. Option: the old size, with age on a second line that "Find on the map" hides. Easy to undo.
+- **Where:** `harness/spec/screens.md` UI2.2; `src/client/useTileChoosing.ts`, `useRepeatedClick.ts`, `TileChoiceButtons.tsx`; the tribes panel.
+
+## Q183. What a release does when something goes wrong (phase 17, item 10)
+
+- **From:** the builder of item 10 (2026-12-28).
+- **Questions and solutions:**
+  1. **Maintenance was already on when the release began.** An earlier deploy failed, and the site may hold a changed database with the old code. A release that then
+     stops leaves it on and says so; it switches off only what it switched on itself. Option: always switch off. Easy to undo.
+  2. **`git push` fails.** The release asks GitHub which commit master is at. Not arrived: it switches maintenance off. Arrived: it goes on. No answer: maintenance
+     stays on, since a deploy may be running, and the command to switch it off is named. Option: switch off. Easy to undo.
+  3. **GitHub's copy of the secret.** GitHub never shows a secret's value, so only a workflow can try it. The workflow "Site secret" reads `/site/maintenance` with it at
+     every branch push that starts the branch check, and changes nothing. The release refuses unless the newest such run succeeded and is newer than the stored
+     secret. It works before the workflow is on master, because a push to a branch runs that branch's own workflow files. What it cannot see: a live secret that was
+     changed after that run; then the deploy's last job fails and names `npm run maintenance:off`. Options: a job in the branch check, which would fail that check
+     whenever the live site is down; a check in the Deploy workflow, when maintenance is already on. Easy to undo.
+  4. **What else it refuses on:** another branch than master, changes outside `docs/` that are not committed, a push that GitHub would refuse, and protected
+     files the owner has not approved, since the Deploy workflow would refuse them with the site already closed. Easy to undo.
+  5. **A room that does not close.** As on the page `/maintenance/`, 3 requests that close nothing end it. The release switches off and pushes nothing. A request without an
+     answer is sent up to 5 times, 3 seconds apart.
+- **Added by the fixer of review findings F2, F5 and F6 (2026-12-28):**
+  6. **Which code counts as tested.** The release and the Deploy workflow now ask the same tool (`findPassedCheck.ts`). A commit counts when its Check run passed and
+     nothing differs from it except the paths the branch check skips: `docs/`, `harness/screens/` and the approval file. It looks through the last 50 commits; a test
+     keeps the list equal to the one in `check.yml` and `site-secret.yml`. Without such a commit the release refuses before it touches the site, also for a fix or a
+     revert made on master, which is then checked on a branch first. When GitHub does not answer, the workflow runs the check; the old step took that for "tested".
+     Option: let the check run during the deploy, with the site closed for its 8 minutes or more. Easy to undo.
+  7. **A push that arrives late.** This refines 2. After a failed `git push` the release asks GitHub 7 times in half a minute. The last answer decides, and the release
+     goes on as soon as the push has arrived. Option: keep maintenance on after every failed push, which would leave the site closed after an ordinary refusal. Easy to
+     undo.
+  8. **`npm run deploy` stays**, because the kit's rules name it, and "Deploying" says never to use it. Option: remove it, or make it refuse. Easy to undo.
+- **Where:** `tools/release/`; `.github/workflows/deploy.yml`, `site-secret.yml`; "Deploying" in `docs/plan/README.md`.
+
+## Q184. The browser tests at 1280x720 and 1920x1080 in two jobs each (phase 17, finding F11)
+
+- **From:** the fixer of findings F9 to F11 (2026-12-28).
+- **Question:** the job for 1920x1080 was cut off at its 20 minutes on a runner that was 1.67 times as slow as the one before; the job for 1280x720 had taken 16.5 minutes
+  on an ordinary one.
+- **Solution:** every size runs in two jobs with Playwright's `--shard`, as 2560x1440 does since Q174.2. The tests and the limit stay the same. Each extra job costs about 2
+  minutes to set up. Options: a longer limit, which hides tests that get slower; running the job again by hand each time. Easy to undo.
+- **Where:** `.github/workflows/check.yml`.

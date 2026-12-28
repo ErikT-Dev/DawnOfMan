@@ -1,18 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { createMatchSetup } from "./createMatchSetup";
 import { createStateFromGiven } from "./createStateFromGiven";
+import { dealMatch } from "./dealMatch";
+import type { GameState } from "./GameState";
+import { openHexesAtStart } from "./openHexesAtStart";
+import type { PlayerCount } from "./PlayerCount";
+
+function setupWithCalmEvents(players: PlayerCount, seed: number): GameState {
+  const { state, openingSeed } = dealMatch(players, seed, 0);
+  const { events, eventDeck } = createStateFromGiven({ players, seed });
+  return openHexesAtStart({ ...state, events, eventDeck }, openingSeed);
+}
 
 describe("createStateFromGiven", () => {
   it("makes the starting setup of 2 players when nothing is given", () => {
-    const setup = createMatchSetup(2, 1, 0).state;
-    const state = createStateFromGiven({});
-    expect({ ...state, events: setup.events, eventDeck: setup.eventDeck }).toEqual(setup);
+    expect(createStateFromGiven({})).toEqual(setupWithCalmEvents(2, 1));
   });
 
   it("makes the starting setup of the given seed", () => {
-    const setup = createMatchSetup(3, 9, 0).state;
-    const state = createStateFromGiven({ players: 3, seed: 9 });
-    expect({ ...state, events: setup.events, eventDeck: setup.eventDeck }).toEqual(setup);
+    expect(createStateFromGiven({ players: 3, seed: 9 })).toEqual(setupWithCalmEvents(3, 9));
   });
 
   it("puts 3 Empty event cards in the spots when no events are given", () => {

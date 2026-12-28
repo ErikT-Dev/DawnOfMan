@@ -1,7 +1,8 @@
-import { useEffect, useRef, type ReactElement, type RefObject } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactElement, type RefObject } from "react";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import { StatText } from "./icons/StatText";
+import { isDiscoveredHex } from "./isDiscoveredHex";
 import styles from "./TileButtons.module.css";
 import { tileLabelStyle } from "./tileLabelStyle";
 import { tileName } from "./tileName";
@@ -20,6 +21,7 @@ type Props = {
 };
 
 const SMALLEST_RADIUS_WITH_TEXT = 40;
+const PRESSING_KEYS: ReadonlyArray<string> = ["Enter", " "];
 const KEYBOARD_FOCUS = "button:focus-visible";
 
 function lookOf({ tone }: TileToChoose, isPicked: boolean, isMark: boolean): string {
@@ -27,6 +29,12 @@ function lookOf({ tone }: TileToChoose, isPicked: boolean, isMark: boolean): str
   return [look, isPicked ? "" : tone, isMark ? "mark" : ""]
     .map((name) => styles[name] ?? "")
     .join(" ");
+}
+
+function ignoreHeldKey(event: KeyboardEvent): void {
+  if (event.repeat && PRESSING_KEYS.includes(event.key)) {
+    event.preventDefault();
+  }
 }
 
 export function TileChoiceButtons(props: Props): ReactElement {
@@ -54,11 +62,12 @@ export function TileChoiceButtons(props: Props): ReactElement {
               ref={index === 0 ? firstTile : null}
               type="button"
               className={lookOf(tile, isPicked, isMark)}
-              style={tileLabelStyle(place, action === null ? "middle" : "above_board")}
+              style={tileLabelStyle(place, isDiscoveredHex(view, at) ? "above_board" : "middle")}
               aria-label={`${text ?? label}: ${tileName(view, at)}`}
               onFocus={() => {
                 onFocusTile(at);
               }}
+              onKeyDown={ignoreHeldKey}
               onClick={() => {
                 if (isPicked) {
                   take();

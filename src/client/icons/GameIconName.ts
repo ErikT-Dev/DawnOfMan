@@ -14,7 +14,6 @@ export type GameIconName =
   | ExtraType
   | "Experimenting"
   | "Victory points"
-  | "End points"
   | "Age"
   | "Upkeep"
   | "Experience"

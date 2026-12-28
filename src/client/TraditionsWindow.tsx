@@ -37,7 +37,7 @@ export function TraditionsWindow(props: Props): ReactElement | null {
             onChooseTile(action);
           }}
         />
-        <SpiritGuidanceList tribe={tribe} canAct={canAct} onSend={onSend} />
+        <SpiritGuidanceList view={view} tribe={tribe} canAct={canAct} onSend={onSend} />
       </div>
       <div className={dialog["messages"]}>{children}</div>
     </GameDialog>

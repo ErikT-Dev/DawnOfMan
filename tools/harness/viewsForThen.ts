@@ -4,6 +4,7 @@ import { liveTimeBankMsOf } from "../../src/shared/liveTimeBankMsOf.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { TribeView } from "../../src/shared/TribeView.ts";
 import { decksForThen } from "./decksForThen.ts";
+import { foodPricesForThen } from "./foodPricesForThen.ts";
 import { hexesForThen } from "./hexesForThen.ts";
 import { scoutingForThen } from "./scoutingForThen.ts";
 import { stealPricesForThen } from "./stealPricesForThen.ts";
@@ -31,6 +32,7 @@ function viewHexForThen(hex: HexView): Readonly<Record<string, unknown>> {
         forage: hex.forage,
         exhausted_by: hex.exhaustedBy ?? "none",
         recovered: hex.isRecovered,
+        event: hex.eventSpot ?? "none",
       }
     : {
         at: hex.at,
@@ -39,6 +41,7 @@ function viewHexForThen(hex: HexView): Readonly<Record<string, unknown>> {
         hex: "hidden",
         land: "hidden",
         forage: "hidden",
+        event: "hidden",
       };
 }
 
@@ -74,6 +77,8 @@ function viewFieldForThen(
       return decksForThen(view.decksLeft, expected);
     case "steal_prices":
       return stealPricesForThen(view.own.stealPrices, expected);
+    case "prices":
+      return foodPricesForThen(view.own.foodPrices, expected);
     case "tile_bonuses":
       return tileBonusesForThen(view.own.tileBonuses, expected);
     case "scouting":

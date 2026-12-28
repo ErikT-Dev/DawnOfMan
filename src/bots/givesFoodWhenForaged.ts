@@ -9,6 +9,6 @@ export function givesFoodWhenForaged(view: PlayerView, at: HexKey): boolean {
     (hex.effect.Food ?? 0) > 0 &&
     hex.exhaustedBy === null &&
     !hex.isRecovered &&
-    !hex.eventSpots.includes("Inhospitable")
+    hex.eventSpot !== "Inhospitable"
   );
 }

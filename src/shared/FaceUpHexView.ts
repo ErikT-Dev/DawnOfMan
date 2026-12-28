@@ -16,6 +16,6 @@ export type FaceUpHexView = {
   readonly effect: HexEffect;
   readonly exhaustedBy: Seat | null;
   readonly isRecovered: boolean;
-  readonly eventSpots: ReadonlyArray<EventSpot>;
+  readonly eventSpot: EventSpot | null;
   readonly needsPlentyChoice: boolean;
 };

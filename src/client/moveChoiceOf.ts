@@ -15,7 +15,7 @@ export function moveChoiceOf(view: PlayerView, from: HexKey | null): TileChoice 
     id: `move ${unit.at}`,
     sentence: `Click a glowing tile to move your ${unit.kind} there.`,
     tiles: places.map((to) =>
-      goldTile(to, { label: "Move here", action: "Move" }, { type: "move", from: unit.at, to }),
+      goldTile(to, { label: "Move here", action: null }, { type: "move", from: unit.at, to }),
     ),
     closedTiles: [],
   };

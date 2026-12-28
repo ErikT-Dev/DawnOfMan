@@ -9,9 +9,10 @@ import { FakeGameRooms } from "./testing/FakeGameRooms";
 import { openDiscoveries } from "./testing/openDiscoveries";
 import { openGameScreen } from "./testing/openGameScreen";
 import { pressButton } from "./testing/pressButton";
-import { tribeCardText } from "./testing/tribeCardText";
 import { withEveryBoardAction } from "./testing/withEveryBoardAction";
 import { withTileChoices } from "./testing/withTileChoices";
+
+const VICTORY_POINTS_PLACE = 2;
 
 function openWithView(view: PlayerView): FakeGameRooms {
   const rooms = new FakeGameRooms();
@@ -47,6 +48,16 @@ function itemTexts(window: HTMLElement, listName: string): ReadonlyArray<string>
   return within(within(window).getByRole("list", { name: listName }))
     .getAllByRole("listitem")
     .map((item) => item.textContent);
+}
+
+function victoryPointsInTribes(): ReadonlyArray<string | null | undefined> {
+  return within(screen.getByRole("list", { name: "Tribes" }))
+    .getAllByRole("listitem")
+    .map((card) => within(card).getAllByRole("definition")[VICTORY_POINTS_PLACE]?.textContent);
+}
+
+function pointsOnBoard(name: string): string {
+  return within(screen.getByRole("region", { name })).getByLabelText("Points").textContent;
 }
 
 describe("GameScreen traditions, spirit guidance, points and the end", () => {
@@ -139,17 +150,23 @@ describe("GameScreen traditions, spirit guidance, points and the end", () => {
     }
   });
 
-  it("shows every tribe's victory points and end points as they stand", () => {
-    openWithView(viewWith({ victoryPoints: 7, endPoints: 3 }, { victoryPoints: 4, endPoints: 1 }));
-    const tribes = within(screen.getByRole("list", { name: "Tribes" }))
-      .getAllByRole("listitem")
-      .map(tribeCardText);
-    expect(tribes[0]).toContain("Victory points 7, Age 0 · 2 units · 0 settlements · 3 end points");
-    expect(tribes[1]).toContain("Victory points 4, Age 0 · 0 units · 0 settlements · 1 end point");
-    const tracks = within(screen.getByRole("region", { name: "Your board" })).getByLabelText(
-      "Points",
-    );
-    expect(tracks.textContent).toContain("End points3");
+  it("shows every tribe's victory points with the end points as they stand in brackets", () => {
+    openWithView(viewWith({ victoryPoints: 7, endPoints: 3 }, { victoryPoints: 4, endPoints: 0 }));
+    expect(victoryPointsInTribes()).toEqual(["7 (+3)", "4 (+0)"]);
+    expect(pointsOnBoard("Your board")).toBe("Victory points7 (+3)Age0");
+    pressButton("Bob's board");
+    expect(pointsOnBoard("Bob's board")).toBe("Victory points4 (+0)Age0");
+  });
+
+  it("shows only the total of the points when the match is over", () => {
+    openWithView({
+      ...viewWith({ victoryPoints: 7, endPoints: 3 }, { victoryPoints: 4, endPoints: 9 }),
+      winners: [2],
+    });
+    expect(victoryPointsInTribes()).toEqual(["10", "13"]);
+    expect(pointsOnBoard("Your board")).toBe("Victory points10Age0");
+    pressButton("Bob's board");
+    expect(pointsOnBoard("Bob's board")).toBe("Victory points13Age0");
   });
 
   it("names the winner at the end of the match and removes the game controls", () => {

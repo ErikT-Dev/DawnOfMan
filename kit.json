@@ -13,6 +13,7 @@
     "tools/harness/",
     "tools/harness-check/",
     "tools/simulator/",
+    "tools/release/",
     "tools/rulebook/",
     "tools/stand-ins/",
     "tools/tech-pictures/",

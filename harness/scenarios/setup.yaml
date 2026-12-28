@@ -72,3 +72,108 @@
       "4": { left: 22 }
       "5": { left: 22 }
       "6": { left: 21 }
+
+- name: At the start of a match of 2 players 4 hexes are face up for each player
+  covers: [S2.5, S2.6, M3.2]
+  given:
+    players: 2
+    seed: 7
+  then:
+    face_up_hexes: 8
+
+- name: At the start of a match of 3 players 4 hexes are face up for each player
+  covers: [S2.5, S2.6]
+  given:
+    players: 3
+    seed: 8
+  then:
+    face_up_hexes: 12
+
+- name: At the start of a match of 4 players 4 hexes are face up for each player
+  covers: [S2.5, S2.6]
+  given:
+    players: 4
+    seed: 9
+  then:
+    face_up_hexes: 16
+
+- name: The extra open hexes cost nothing, give nothing and use no move
+  covers: [S2.7]
+  given:
+    seed: 26
+  then:
+    tribes:
+      "2":
+        food: 3
+        action: 2
+        influence: 1
+        craft: 0
+        units:
+          - { kind: Human, at: "-3,5", moves_used: 0 }
+
+- name: Mountain Belt and Sea are never opened at the start
+  covers: [S2.6]
+  given:
+    seed: 26
+  then:
+    hexes:
+      - { at: "-4,5", face_down: false }
+      - { at: "-2,5", face_down: true }
+      - { at: "-2,4", face_down: true }
+      - { at: "-3,4", face_down: true }
+
+- name: Every player sees a hex opened at the start
+  covers: [S2.6, M3.2, V1.2]
+  given:
+    seed: 26
+  then:
+    view:
+      "1":
+        hexes:
+          - { at: "-4,5", face_down: false, land: Highlands, forage: Food }
+
+- name: Next to a Human that starts on a Mountain hex no other Mountain hex is opened
+  covers: [S2.6, M4.3]
+  given:
+    seed: 7
+  then:
+    hexes:
+      - { at: "1,4", face_down: false }
+      - { at: "3,2", face_down: true }
+
+- name: A hex that is Inhospitable at the start is not opened
+  covers: [S2.6, E1.4]
+  given:
+    seed: 6
+    events: [Mountain, Empty, Empty]
+  then:
+    hexes:
+      - { at: "4,-4", face_down: false }
+      - { at: "4,-5", face_down: true }
+
+- name: When every hex next to a Human is Inhospitable one of them is opened all the same
+  covers: [S2.6]
+  given:
+    seed: 13
+    events: [Nuts, Empty, Empty]
+  then:
+    hexes:
+      - { at: "-4,0", face_down: false }
+      - { at: "-4,-1", face_down: true }
+      - { at: "-5,1", face_down: true }
+
+- name: When a Human on Waterbody has only a Mountain hex next to it that hex is opened
+  covers: [S2.6, M4.3]
+  given:
+    seed: 409
+  then:
+    hexes:
+      - { at: "0,4", face_down: false }
+
+- name: No Human starts with only Mountain Belt and Sea around it
+  covers: [S2.4, S2.6]
+  given:
+    players: 3
+    seed: 2
+  then:
+    face_up_hexes: 12

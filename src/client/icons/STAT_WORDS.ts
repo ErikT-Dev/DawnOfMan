@@ -14,7 +14,6 @@ const NAMES_AS_WRITTEN = [
 
 export const STAT_WORDS: ReadonlyArray<StatWord> = [
   { pattern: "victory points?", icon: "Victory points" },
-  { pattern: "end points?", icon: "End points" },
   { pattern: "upkeep(?: level| cost)?", icon: "Upkeep" },
   { pattern: "(?:mastered ages|age)", icon: "Age" },
   { pattern: "experience", icon: "Experience" },

@@ -357,3 +357,202 @@
       "1":
         food: 3
         action: 1
+
+- name: A hex named by the Inhospitable and Easy going cards cannot be entered
+  covers: [E1.7, E1.4]
+  given:
+    hexes: *map
+    events: [Meadows, Grains, Empty]
+    tribes: *pair
+  when:
+    - { action: move, from: "0,0", to: "1,0" }
+  then:
+    rejected: cannot_enter
+
+- name: Leaving a hex named by the Inhospitable and Easy going cards is not free
+  covers: [E1.7, E1.5]
+  given:
+    hexes: *map
+    events: [Meadows, Grains, Empty]
+    tribes: *standing
+  when:
+    - { action: move, from: "1,0", to: "1,-1" }
+  then:
+    tribes:
+      "1":
+        action: 1
+        units:
+          - { kind: Human, at: "1,-1", moves_used: 1 }
+
+- name: A unit on a hex named by the Inhospitable and Easy going cards costs 2 Health and gives no Food at the end of the turn
+  covers: [E1.7, E1.4, E1.5, T5.7]
+  given:
+    hexes: *map
+    events: [Meadows, Grains, Empty]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 6
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        food: 6
+  when:
+    - { action: end_turn }
+  then:
+    tribes:
+      "1":
+        food: 2
+        health: 6
+
+- name: A hex named by the Inhospitable and Easy going cards gives no trade range
+  covers: [E1.7, E1.5, TR1.3]
+  given:
+    hexes: *map
+    events: [Meadows, Grains, Empty]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [trade]
+      "2":
+        units:
+          - { kind: Human, at: "3,0" }
+          - { kind: Human, at: "6,0" }
+  when:
+    - { action: trade, with: 2, gain: Food }
+  then:
+    rejected: out_of_trade_range
+
+- name: A hex named by the Inhospitable and Plenty cards cannot be foraged
+  covers: [E1.7, E1.4]
+  given:
+    hexes: *map
+    events: [Meadows, Empty, Grains]
+    tribes: *standing
+  when:
+    - { action: forage, at: "1,0" }
+  then:
+    rejected: cannot_forage
+
+- name: A hex named by the Inhospitable and Plenty cards cannot be hunted on
+  covers: [E1.7, E1.4]
+  given:
+    hexes: *map
+    events: [Meadows, Empty, Grains]
+    tribes: *standing
+  when:
+    - { action: hunt, at: "1,0" }
+  then:
+    rejected: cannot_hunt
+
+- name: The first move onto a hex named by the Easy going and Plenty cards is free
+  covers: [E1.7, E1.5]
+  given:
+    hexes: *map
+    events: [Empty, Meadows, Grains]
+    tribes: *pair
+  when:
+    - { action: move, from: "0,0", to: "1,0" }
+  then:
+    tribes:
+      "1":
+        action: 2
+        units:
+          - { kind: Human, at: "1,0", moves_used: 0 }
+
+- name: Foraging a food hex named by the Easy going and Plenty cards gives no extra Food
+  covers: [E1.7, E1.6]
+  given:
+    hexes: *map
+    events: [Empty, Meadows, Grains]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 0
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+  when:
+    - { action: forage, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        food: 3
+
+- name: Foraging a Production hex named by the Easy going and Plenty cards asks for no choice and gives nothing extra
+  covers: [E1.7, E1.6]
+  given:
+    hexes: *map
+    events: [Empty, Meadows, Berries]
+    tribes: *producers
+  when:
+    - { action: forage, at: "0,-1" }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 3 }
+        health: 7
+        food: 3
+
+- name: Hunting on a hex named by the Easy going and Plenty cards gives no extra Food
+  covers: [E1.7, E1.6]
+  given:
+    hexes: *map
+    events: [Empty, Meadows, Grains]
+    tribes: *standing
+  when:
+    - { action: hunt, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        food: 4
+        action: 1
+
+- name: A city on a hex named by the Easy going and Plenty cards forages no extra Food
+  covers: [E1.7, E1.6, ST3.3]
+  given:
+    hexes: *map
+    events: [Empty, Meadows, Grains]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,0" }
+        settlements:
+          - { level: city, at: "1,0" }
+        food: 1
+      "2":
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        food: 6
+  when:
+    - { action: end_turn }
+  then:
+    tribes:
+      "1":
+        food: 0
+        health: 8
+
+- name: Every player sees all 3 event cards and only the one event that happens on each hex
+  covers: [E1.7, UI2.2, V1.2]
+  given:
+    hexes: *map
+    events: [Jungle, Meadows, Nuts]
+    tribes: *pair
+  then:
+    view:
+      "2":
+        events: [Jungle, Meadows, Nuts]
+        hexes:
+          - { at: "-1,1", event: Inhospitable }
+          - { at: "7,0", event: Easy going }
+          - { at: "1,-1", event: Plenty }
+          - { at: "0,0", event: none }

@@ -8,14 +8,13 @@ import { placedBasketsOf } from "./placedBasketsOf";
 
 type Props = {
   readonly tile: EventTile;
-  readonly hasAnimals: boolean;
 };
 
 const SMALL_BASKET_SEED = 2;
 
-export function Baskets({ tile, hasAnimals }: Props): ReactElement {
+export function Baskets({ tile }: Props): ReactElement {
   const { seed, big, small } = eventVersionAt(tile.at, BASKET_VERSIONS);
-  const places = placedBasketsOf(tile, hasAnimals);
+  const places = placedBasketsOf(tile);
   const renderOrder = tile.isOccupied
     ? EVENT_RENDER_ORDERS.inFrontOfPieces
     : EVENT_RENDER_ORDERS.behindPieces;

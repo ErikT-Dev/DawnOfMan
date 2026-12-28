@@ -24,8 +24,10 @@
 
 - **TB3.1** Health starts at 8 and cannot go above the Health limit, which starts at 8. The
   Health limit rises by 2 with the tradition Healthier life (TD1.2).
-- **TB3.2** A tribe loses Health when it is short of Food or upkeep, when it is attacked, and to
-  some costs and events.
+- **TB3.2** A tribe loses Health when it is short of Food or upkeep at the end of its turn, when it
+  is attacked, and to some techs and events. Health that is lost can reach 0. A tribe also pays
+  Health, as part of some costs and for missing Food (A1.6); paying leaves it at least 1 Health
+  (A1.7).
 - **TB3.3** When Health reaches 0, the tribe loses a unit of its choice and its Health becomes 6.
   If it would be its last unit, it keeps it and its Health becomes 6.
 - **TB3.4** Losing a unit can leave a tribe outside the unit limits of U2 (more [Warrior] than

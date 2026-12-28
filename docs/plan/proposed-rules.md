@@ -216,3 +216,10 @@ set, for that command only, to an ignored folder on another drive, and delete th
 **Why:** five runs failed on code that was right, with the processor half idle; the temp folder's drive was saturated, and the same check
 passed at once with the temp folder on the other drive.
 **Enforced by:** judgment.
+
+### A job after a skipped job needs `!cancelled()` in its condition (`module: cloudflare`)
+In a GitHub workflow, a job whose `if` names no status function runs only when no job before it, also further back, was skipped. The Deploy workflow skips `check`
+when the branch already passed it, so the job that switches maintenance off needs `if: "!cancelled() && needs.deploy.result == 'success'"`. The release process should
+give that form in place of `if: needs.deploy.result == 'success'`.
+**Why:** as the release process writes it, the job is skipped at every normal deploy and the site stays closed.
+**Enforced by:** a test that reads the workflow.

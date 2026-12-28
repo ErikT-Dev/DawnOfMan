@@ -25,7 +25,7 @@ export function forageCityHex(tribe: Tribe, state: Pick<GameState, "hexes" | "ev
     hex,
     isPlentyChoiceHex(state.events, hex) ? CITY_PLENTY_CHOICE : undefined,
   );
-  const paid = payHexCost(tribe, effect);
+  const paid = payHexCost(tribe, effect, "cannot_pay");
   return paid.ok && plentyGain.ok
     ? gainWhatFits(paid.value, [
         effect,

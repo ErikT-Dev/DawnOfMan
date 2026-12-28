@@ -32,7 +32,7 @@ const HEX_VIEW_SCHEMA = v.variant("kind", [
     effect: HEX_EFFECT_SCHEMA,
     exhaustedBy: v.nullable(v.picklist(SEATS)),
     isRecovered: v.boolean(),
-    eventSpots: v.array(v.picklist(EVENT_SPOT_NAMES)),
+    eventSpot: v.nullable(v.picklist(EVENT_SPOT_NAMES)),
     needsPlentyChoice: v.boolean(),
   }),
   v.object({ kind: v.literal("face_down"), at: HEX_KEY_SCHEMA }),

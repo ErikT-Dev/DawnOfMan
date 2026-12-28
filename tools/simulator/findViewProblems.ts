@@ -1,7 +1,8 @@
 import { isDeepStrictEqual } from "node:util";
 import { clockViewOf } from "../../src/rules/clockViewOf.ts";
 import { comparePlaces } from "../../src/rules/comparePlaces.ts";
-import { eventSpotsOf } from "../../src/rules/eventSpotsOf.ts";
+import { eventSpotOf } from "../../src/rules/eventSpotOf.ts";
+import { foodPricesOf } from "../../src/rules/foodPricesOf.ts";
 import { gatheringOptionsOf } from "../../src/rules/gatheringOptionsOf.ts";
 import { hasFoodTypeTech } from "../../src/rules/hasFoodTypeTech.ts";
 import { hexEffectOf } from "../../src/rules/hexEffectOf.ts";
@@ -60,6 +61,7 @@ function ownInformation(room: RoomMatch, parts: SeatlessParts, viewer: Tribe | u
     })),
     learnings: learningsOf(viewer, named),
     stealPrices: stealPricesFor(viewer.seat, room.state.tribes),
+    foodPrices: foodPricesOf(room.state, viewer, named),
     boardActions: payableBoardActionsOf(viewer),
     tileBonuses: tileBonusesOf(viewer, named, discoveredHexes, room.state.hexes),
     tileChoices: tileChoicesOf(
@@ -100,7 +102,7 @@ function openInformation(
             effect: hexEffectOf(hex),
             exhaustedBy,
             isRecovered,
-            eventSpots: eventSpotsOf(state.events, mapHex),
+            eventSpot: eventSpotOf(state.events, mapHex),
             needsPlentyChoice: isPlentyChoiceHex(state.events, foraged),
           }
         : { kind: "face_down", at };

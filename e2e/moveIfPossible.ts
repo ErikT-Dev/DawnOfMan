@@ -21,7 +21,5 @@ export async function moveIfPossible({ page, traffic }: MovingPlayer): Promise<v
   await expect(tilesToChoose(page)).toHaveCount(mover.move.length);
   await expect(tilesToChoose(page).first()).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(tilesToChoose(page).first()).toHaveText("Move");
-  await page.keyboard.press("Enter");
   await expect.poll(() => myUnits(latestViewIn(traffic))[place]?.at).toBe(to);
 }

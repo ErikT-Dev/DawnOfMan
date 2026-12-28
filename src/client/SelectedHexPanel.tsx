@@ -77,7 +77,7 @@ export function SelectedHexPanel(props: Props): ReactElement | null {
     ["Foraging gives", gainsValue(ownEffect)],
     ["Exhaustion", exhaustionText(hex, players)],
     ...settlementRows(view, at, players),
-    ...hex.eventSpots.map((spot): BoardRow => ["Event", statValue(EVENT_SPOT_TEXTS[spot])]),
+    ["Event", hex.eventSpot === null ? null : statValue(EVENT_SPOT_TEXTS[hex.eventSpot])],
   ];
   return (
     <aside role="region" className={styles["hexPanel"]} aria-labelledby={headingId} tabIndex={0}>

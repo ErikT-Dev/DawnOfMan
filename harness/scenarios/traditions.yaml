@@ -403,43 +403,8 @@
   then:
     rejected: cannot_pay
 
-- name: A price in Health can take Health to 0, and the tribe then loses a unit of its choice
-  covers: [TD2.3, TB3.3]
-  given:
-    hexes: *map
-    events: *calm
-    tribes:
-      "1":
-        units: *pair
-      "2": *other
-  when:
-    - { action: receive_spirit_guidance, number: 3 }
-    - { action: lose_unit, at: "-1,0" }
-  then:
-    pending: none
-    tribes:
-      "1":
-        spirit_guidance: [3]
-        health: 6
-        units:
-          - { kind: Human, at: "0,0" }
-
-- name: The choice of a unit to lose waits after a Health price takes Health to 0
-  covers: [TD2.3, TB3.3]
-  given:
-    hexes: *map
-    events: *calm
-    tribes:
-      "1":
-        units: *pair
-      "2": *other
-  when:
-    - { action: receive_spirit_guidance, number: 3 }
-  then:
-    pending: { kind: lose_unit, by: 1 }
-
 - name: A price in Health above the tribe's Health cannot be paid
-  covers: [TD2.3, A1.5]
+  covers: [TD2.4, A1.5]
   given:
     hexes: *map
     events: *calm

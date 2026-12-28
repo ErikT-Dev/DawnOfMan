@@ -42,13 +42,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        screen: ["1280x720", "1920x1080"]
-        part: ["1/1"]
-        include:
-          - screen: "2560x1440"
-            part: "1/2"
-          - screen: "2560x1440"
-            part: "2/2"
+        screen: ["1280x720", "1920x1080", "2560x1440"]
+        part: ["1/2", "2/2"]
     permissions:
       contents: read
     env:

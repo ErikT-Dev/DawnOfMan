@@ -76,6 +76,8 @@ Written by the starter.
 
 Written by the starter.
 
+**For the deployer:** follow "Deploying" in `docs/plan/README.md`.
+
 ## Report
 
 Written by the releaser.

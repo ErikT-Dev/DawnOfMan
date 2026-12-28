@@ -30,6 +30,19 @@ async function loadedEventPictures(page: Page): Promise<number> {
   return areLoaded.filter(Boolean).length;
 }
 
+async function expectCountsOnOneLine(page: Page): Promise<void> {
+  const tribe = page.getByRole("list", { name: "Tribes" }).getByRole("listitem").first();
+  await expect(page.getByRole("region", { name: "Find on the map" })).toBeVisible();
+  await expect(tribe).toContainText(/\d \(\+10\)/u);
+  const lines: (number | undefined)[] = [];
+  for (const name of ["Influence", "Strength", "Victory points", "Age"]) {
+    const icon = tribe.getByRole("img", { name, exact: true });
+    await expect(icon).toBeInViewport({ ratio: 1 });
+    lines.push((await icon.boundingBox())?.y);
+  }
+  expect(new Set(lines).size).toBe(1);
+}
+
 test("a player sees each event spot's effect on the hexes of its type", async ({
   page,
   browser,
@@ -64,5 +77,6 @@ test("event tiles show their storms, animals and baskets", async ({
   await expect.poll(() => loadedEventPictures(page)).toBe(EVENT_SPOT_NAMES.length);
   await steadyMapPicture(page);
   expect(drawingErrors).toEqual([]);
+  await expectCountsOnOneLine(page);
   await checkScreen(page, testInfo, "event-tiles");
 });

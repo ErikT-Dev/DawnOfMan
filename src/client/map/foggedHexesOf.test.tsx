@@ -16,7 +16,7 @@ const DISCOVERED: HexView = {
   effect: {},
   exhaustedBy: null,
   isRecovered: false,
-  eventSpots: [],
+  eventSpot: null,
   needsPlentyChoice: false,
 };
 

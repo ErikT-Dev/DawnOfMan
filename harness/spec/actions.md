@@ -38,6 +38,11 @@
 
 - **A1.5** A cost must be paid in full when the action is taken; an action the player cannot
   pay for cannot be taken.
+- **A1.6** When a cost has Food in it and the player has too little, they pay all the Food they have
+  and 1 Health for each Food that is missing. With 3 Food, a cost of 5 Food is paid with 3 Food and
+  2 Health. Food always goes first; the player does not choose the split.
+- **A1.7** Paying a cost leaves the player at least 1 Health, whether the Health is part of the
+  price or pays for missing Food. If less would be left, they cannot pay.
 
 ## 2. Master
 

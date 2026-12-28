@@ -16,7 +16,7 @@ function faceUp(at: HexKey, land: LandType): FaceUpHexView {
     effect: { Food: 2 },
     exhaustedBy: null,
     isRecovered: false,
-    eventSpots: [],
+    eventSpot: null,
     needsPlentyChoice: false,
   };
 }

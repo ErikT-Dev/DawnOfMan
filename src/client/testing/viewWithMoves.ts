@@ -15,7 +15,7 @@ const TAIGA_WITH_PLENTY: FaceUpHexView = {
   effect: { Food: 2 },
   exhaustedBy: null,
   isRecovered: false,
-  eventSpots: ["Plenty"],
+  eventSpot: "Plenty",
   needsPlentyChoice: false,
 };
 

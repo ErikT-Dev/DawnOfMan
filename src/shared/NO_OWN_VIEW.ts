@@ -6,6 +6,7 @@ export const NO_OWN_VIEW: OwnView = {
   hexes: [],
   learnings: NO_LEARNINGS,
   stealPrices: [],
+  foodPrices: [],
   boardActions: { boxes: [], clearMarks: false, influenceToCraft: false },
   tileBonuses: [],
   tileChoices: NO_TILE_CHOICES,
