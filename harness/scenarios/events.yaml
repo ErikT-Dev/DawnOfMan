@@ -527,7 +527,7 @@
           - { kind: Human, at: "-1,0" }
         settlements:
           - { level: city, at: "1,0" }
-        food: 2
+        food: 1
       "2":
         units:
           - { kind: Human, at: "6,0" }
