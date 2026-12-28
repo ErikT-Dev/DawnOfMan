@@ -287,6 +287,7 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
 | Builder 4.1 | 10 | 163,179 | 25 | done |
 | Builder 4.2 and 5 | 44 | 302,971 | 70 | done |
 | Builder 6 and 7 | 36 | 232,226 | 51 | done |
+| Builder 8 and 9 | 13 | 203,621 | 44 | done |
 
 ## Report
 
