@@ -6593,4 +6593,6 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   13. **Readiness and the font.** Phase 19 said that no original font is served. The painted font is made from the owner's own (D16), so that line has an exception now.
   14. **What the owner has not seen drawn.** The note says that the small things that are not drawn yet are shown to the owner before they go live. The finisher makes one page of
       pictures of them, and it is shown together with the question for approval. Option: a list in words.
+  15. **The selected tile's large picture (UI2.5) is drawn in the map's own tilt,** so its tile is 186 px wide in place of 256, at the same height. The paintings are made for that one tilt; in the
+      old, wider picture they would be stretched. Option: paintings made again for the panel, twice the files. Easy to undo.
 - **Where:** `harness/spec/screens.md`, `harness/spec/accounts.md`, `harness/coverage-exceptions.yaml`, `docs/stack.md`, D17, `docs/plan/phase-19-readiness.md`; the code in phase 18.

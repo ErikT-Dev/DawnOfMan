@@ -108,6 +108,7 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
   today's font for all of them. Shows up in headings and on buttons. (Q185.7)
 - **When a match ends with nobody left, there is no picture of a city**, because there is no winner. Option: an empty land. Shows up at the end of a match. (Q185.8)
 - **The privacy notice says that the animal pictures were changed**, because their licence asks for it. Option: no line. Shows up on the privacy page. (Q185.9)
+- **The large picture of the selected tile is narrower**: the tile has the same shape as on the map, because the paintings are made for that one angle. Option: a second set of paintings for a wider picture. Shows up in the panel of a selected tile. (Q185.15)
 - **The rules page gets 4 new pictures**, of the painted map, in place of the 4 of the old 3D map, which your note does not name. Option: keep the old ones. Shows up on the rules page. (Q185.12)
 
 **What players do not notice**
@@ -196,7 +197,7 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
   - **The fog's edge has no painting.** It is a shape over the tiles and belongs in `FOG_SHADER.ts` (1.2). The approved one is in the last lines of `olive-island.cjs`, from `if (df < 100)`: `tongue`, `t` and `tight` make the small, uneven parts over the land.
   - Only looked at as pictures put together outside the game; nothing in the game shows them yet.
   - The full check was green in 4.58 of its 5 minutes, with `TEMP` and `TMP` in `node_modules/.cache/` on D:. No test was added, only one changed.
-- [ ] **1.2 The trial in the game** [then the owner looks] (large). UI2.2.
+- [x] **1.2 The trial in the game** [then the owner looks] (large). UI2.2.
   - **First, before anything changes,** measure today's map on a build of master, with all 84 tiles open, at 1280x720 and 2560x1440: the time per drawn frame while dragging and while zooming, the same way each time, with the
     script kept for the finisher (exit criterion "not slower"). Write the figures here.
   - The three lands, the Human, the settlement, the board and the fog's edge become paintings; all other lands stay as they are. `HexTile.tsx`, `TileShape.tsx`, `PieceMarker.tsx`, `HexBoardPlane.tsx`, `tileModelNameOf.ts`,
@@ -205,6 +206,32 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
   - Clicking must still hit the tile and not the see-through part of a painting. `drawHexPicture.ts` and `SelectedHexDrawing.tsx` draw the panel's large picture (UI2.5) from the same scene.
   - Write here: download size, time per frame beside today's, sharpness at every zoom, and how overlapping looks. Make pictures near, at the start and far out at 1920x1080 for the owner, in a folder of the scratchpad named here.
   - End with the item under Waiting for the owner. The owner's answer goes under this item, word for word.
+  - **Built (2026-12-29); the owner's look is still open.** Forest, Highlands, Wetlands, the standing Human, the settlement, the boards and the fog's edge are paintings, on the map and, but for the fog, in the panel's large picture; everything else is as it was.
+    A picture that does not load leaves the 3D model in its place, and the console names it. The code is in `src/client/map/paintings/`.
+  - **Pictures for the owner** (1920x1080): `C:\Temp\claude\s\134916115932\scratchpad\trial-pictures\near.png`, `start.png` and `far.png` there, and `later-in-a-match.png`. The start has two players' first tiles, chosen so that all five are painted lands.
+  - **Time per drawn frame,** all 84 tiles open, today's map beside the painted one, measured straight after each other on a quiet machine (NVIDIA GT 1030). Each figure is the middle run of 3, in ms: the middle frame, and in brackets the time that 95 % of the frames stay under.
+
+    | Screen | View | Movement | Today's map | Painted map |
+    |---|---|---|---|---|
+    | 1280x720 | whole map | dragging | 16.7 (32.9) | 16.8 (33.6) |
+    | 1280x720 | whole map | zooming | 18.6 (34.0) | 17.8 (32.7) |
+    | 1280x720 | near | dragging | 20.0 (35.8) | 19.3 (35.1) |
+    | 1280x720 | near | zooming | 19.8 (35.1) | 18.9 (35.3) |
+    | 2560x1440 | whole map | dragging | 25.5 (40.4) | 27.0 (40.8) |
+    | 2560x1440 | whole map | zooming | 31.7 (53.2) | 31.4 (48.9) |
+    | 2560x1440 | near | dragging | 47.4 (61.1) | 36.0 (56.0) |
+    | 2560x1440 | near | zooming | 41.0 (59.0) | 35.2 (54.1) |
+
+    No slower beyond the spread between runs: single runs differ by up to 19 ms near and 8 ms on the whole map. The one slower figure, dragging the whole map at 2560x1440, was 1 ms faster and 1 ms slower in two earlier pairs, taken before the last change to the drawing order.
+  - **To measure again (the finisher):** `npx playwright test --config map-speed.config.ts`, with nothing else running and nothing on 8787; about 4.5 minutes. The script is `e2e/map-speed/`. On a busy machine the figures are up to three times as high and the 2560x1440 test runs into its
+    5 minutes: measure again when it is quiet. For "before", build commit `7ba303d` (its map is master's) and measure it in the same hour.
+  - **Download:** the 25 paintings are 461 KB, on top of the 3D models (2.8 MB), which stay until item 7; `game-assets` 3.28 of 8 MB. The map's code grew by 2 KB to 275 KB compressed; `game-screen-code` 445 of 600 KB, `initial-download` 157 of 200 KB.
+  - **Sharpness:** looked at far out (a tile about 95 px wide) and zoomed in fully (about 385 px) at 2560x1440, and in between at 1920x1080: sharp in all, so 512 px is enough. The amounts on a board with a piece cannot be read far out, as today.
+  - **Overlapping:** tents, spears, reeds and trees stand over the tile above without a cut or a gap; a board lies over the piece's feet. Painted and 3D tiles side by side look mixed, and a silver or green event edge crosses the painted settlement; both go with items 2 to 5.
+  - **A fault found and mended:** two neighbours in one row had the same place in the drawing order, so their edges depended on which picture loaded first, and `e2e/undiscoveredMap.spec.ts` failed. Now every tile has its own place (`tileOrderOf.ts`).
+  - **Checks:** full check green in 4.56 minutes. Browser tests, run locally: 9 spec files of the map at 1280x720, and `undiscoveredMap`, `island` and `mapView` also at the two larger sizes. All pass on the committed code. The new screenshots are not committed (the finisher's).
+  - **For later items:** clicks go to an unseen hex under each painting and an unseen rectangle over each board, never to the painting. A new land is a name in `PAINTED_LANDS.ts`, and the number of versions is `LAND_PAINTING_VERSIONS.ts`. A new layer keeps to `PAINTING_RENDER_ORDERS.ts` plus `tileOrderOf`. The fog's edge reads two
+    masks, the fog and the discovered land; over water it is looser than over land (3.2). The picture in the panel is now drawn in the map's own tilt, so its tile is narrower (Q185.15).
 - [ ] **2 The lands** (large). Waits for the owner's look. All 10 land types in the colours of `approved-land-colours.png`, about 6 versions each, Sea included.
   - `eventVersionAt.ts` already chooses versions so that neighbours differ (3 groups of neighbours times 2); use it for the lands in place of `variantNameOf.ts`. Test over a whole island that no two neighbours of one land share a picture.
   - Trees, rocks and peaks stay inside their tile (`within` in `olive-island.cjs`). The panel's large picture (UI2.5) shows the painted tile.
