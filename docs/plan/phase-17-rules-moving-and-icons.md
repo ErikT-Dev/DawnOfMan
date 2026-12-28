@@ -358,6 +358,7 @@ four counts on one line for ordinary values such as "0 (+10)", and let only long
 | Builder 10 | 16 | 192,455 | 24 | done |
 | Finisher | 42 | 147,605 | 50 | done, 1 finding |
 | Phase reviewer | 4 | 275,575 | 47 | done, 7 findings |
+| Fixer F2, F5, F6 | 13 | 142,086 | 19 | done |
 
 ## Report
 
