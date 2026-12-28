@@ -5,6 +5,7 @@ import type { GameAction } from "../../src/rules/GameAction.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
 import type { Tribe } from "../../src/rules/Tribe.ts";
 import { findPaymentProblems } from "./findPaymentProblems.ts";
+import { findShownPriceProblems } from "./findShownPriceProblems.ts";
 import { NO_ACTION_TALLY } from "./NO_ACTION_TALLY.ts";
 import { tallyAcceptedAction } from "./tallyAcceptedAction.ts";
 
@@ -88,6 +89,32 @@ describe("the simulator's check of payments", () => {
 
   it("leaves out Health lost at the end of a turn", () => {
     expect(problemsOf("endTurn", STATE, { health: 0 })).toEqual([]);
+  });
+
+  it("finds an action that did not take the price the view showed", () => {
+    for (const name of ["scout", "forage", "cheese"]) {
+      const action = actionNamed(name);
+      const applied = apply(STATE, action);
+      expect(
+        applied.ok ? findShownPriceProblems(STATE, applied.value, action) : applied.error,
+      ).toEqual([]);
+    }
+    const [problem] = findShownPriceProblems(STATE, STATE, actionNamed("cheese"));
+    expect(problem?.problem).toBe(
+      "seat 1 saw a price of 1 Food and 1 Health, which leaves 0 and 7, not 1 and 8 (use_ability)",
+    );
+  });
+
+  it("counts Food gained by scouting apart from the price", () => {
+    const before = withOwnTribe({
+      cards: [{ card: 3, discovered: ["Migration"], mastered: [], chosen: {} }],
+    });
+    const scout = actionNamed("scout");
+    const applied = apply(before, scout);
+    expect(
+      applied.ok ? findShownPriceProblems(before, applied.value, scout) : applied.error,
+    ).toEqual([]);
+    expect(findShownPriceProblems(before, withOwnTribe({ food: 0 }), scout)).toHaveLength(1);
   });
 
   it("counts the actions that took Health for missing Food", () => {

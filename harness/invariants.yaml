@@ -88,8 +88,8 @@
   check: Every view and every message to a player holds no face-down hex's types, no deck order and no seed.
 - id: views-show-open-information
   name: Every player's view holds the open information
-  rules: [V1.1, V1.2]
-  check: Every player's view matches the state for every tribe's board, the shared board, face-up hexes, units, settlements, counters, the card row, the discards and the event cards.
+  rules: [V1.1, V1.2, UI2.11]
+  check: Every player's view matches the state for every tribe's board, the shared board, face-up hexes, units, settlements, counters, the card row, the discards and the event cards. An action the view showed a price for in Food and Health takes exactly that price.
 - id: state-version-moves-only-when-seen
   name: A player's state version changes only with what they can see
   rules: [RM8.4]
