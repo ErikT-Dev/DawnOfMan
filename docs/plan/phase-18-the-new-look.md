@@ -120,7 +120,8 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 
 **Protected files** (WF-04; the changed files are listed by `npm run protected`)
 
-None yet.
+- **`tools/harness/measureGameAssets.ts` with its test, `runProjectChecks.ts` and the new `MAP_PAINTINGS_FOLDER.ts`:** the budget `game-assets` counts the new paintings in `public/map/` as well as the 3D models, so nothing new is left out
+  of it. The limit stays 8 MB. (Q185.10, item 1.1)
 
 ## Waiting for the owner
 
@@ -167,11 +168,34 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
 
 ### The map
 
-- [ ] **1.1 The trial's paintings** (large). Point 4 and 5.
+- [x] **1.1 The trial's paintings** (large). Point 4 and 5.
   - The generator in `art/map/`: the parts of `olive-island.cjs` for three lands in two versions each (take Forest, Highlands and Wetlands: tall trees, crags and pools), a Human, a settlement and one light hide board. Split it so that
     the other lands and pieces can be added later. It must be able to paint one tile alone with transparent edges, not only a whole island.
   - The files in `public/map/` as WebP. `APPROVED.md` measured 15 to 22 KB a tile at 512 px and quality 60. Try other sizes too: a tile is large when zoomed in at 2560x1440.
   - Measure `game-assets` over `public/models/` and `public/map/` together until item 7 (Q185.10).
+  - **Done (2026-12-28).** 25 files in `public/map/`, 461 KB together: `forest-`, `highlands-` and `wetlands-` `1` and `2` (19 to 27 KB each), the same six with `-clear` (15 to 24 KB), and `human-`, `settlement-` (34 KB) and `board-`
+    `blue`, `red`, `purple` and `yellow`, with `board.webp` for a tile without a tribe (8 to 9 KB each). `game-assets` with the models: 3.28 MB of 8. The average ground colours of the three lands are within 3 of 255 of `approved-land-colours.png`.
+  - **More than the item asked:** `-clear` is the same tile without what stands in its middle, because the approved pictures have no trees or crags under a settlement; it is also meant for event tiles, pens and fields. The Human, the settlement and
+    the board are in all 4 colours, because a match has at least 2 tribes.
+  - **To paint again:** `node art/map/paint_map.mjs` for all (about half a minute, the same bytes each time), or with the starts of names, as in `node art/map/paint_map.mjs forest human-red`. `--out <folder>`, `--size <width of a tile picture>` and `--quality` are for trying
+    out. A new land is one file in `art/map/lands/` and a line in `LANDS.mjs`; a new piece is one in `pieces/` and a line in `PAINTINGS.mjs`; the number of versions is `VERSIONS` there.
+  - **Size chosen: 512 px at quality 75.** Forest 1 at 384, 512 and 768 px, quality 60: 13, 19 and 32 KB. A tile is at most about 400 px wide in a match (2560x1440, zoomed in fully, by calculation), and there 512 px looks the same as 768. A screen with more pixels than that
+    would need 768. At 512 px, 10 lands in 6 versions with their `-clear` ones are about 2.5 MB by estimate.
+  - **For 1.2, sizes:** the painter's unit is 1/320 of a tile's width, so 1 unit of the scene is 184.75 of them (320 / √3). All paintings are made for the camera's tilt, so their planes face the camera. In units, from `art/map/paint/frames.mjs`:
+
+    | Painting | Pixels | Width x height | Its point on the map, from the left and the top |
+    |---|---|---|---|
+    | tile, settlement | 512 x 576 | 336 x 378 (1.819 x 2.046 in the scene) | the tile's middle: 168, 212 |
+    | human | 171 x 289 | 112 x 189 (0.606 x 1.023) | the feet: 48, 170 |
+    | board | 354 x 232 | 232 x 152, the board itself 200 x 120 as in `BOARD_SIZE.ts` | the board's middle: 116, 76 |
+
+    In the approved pictures the Human's feet are 14 to the left of and 26 below the tile's middle, and on a settled tile 104 to the left and 66 below, at 0.84 of the size. The top of a board is 36 above the middle (211 wide), and with a piece on the tile 27 below it (150 wide).
+  - **For 1.2, drawing:** every tile has the same uneven outline, whose opposite sides fit into each other (`art/map/paint/tile_edge.mjs`), so any two tiles join, and the shore of 3.1 can follow it. Measured on 12 tiles put together: no gap at 404 px a tile; at 40 px the lines between tiles are up to 40 % see-through in places, so keep something dark under them. Reeds and tent poles stand out above the tile: draw row by row from the back,
+    without the depth test. The settlement has the tribe's rough outline and its trodden earth in the picture, so `HexRing` is not needed under it; it goes on a `-clear` tile. The board has the light and the dark spot behind its two icons and the middle line; icons, numbers and the green of a better
+    amount are still drawn over it. Use mipmaps: far out a tile is about 40 px wide.
+  - **The fog's edge has no painting.** It is a shape over the tiles and belongs in `FOG_SHADER.ts` (1.2). The approved one is in the last lines of `olive-island.cjs`, from `if (df < 100)`: `tongue`, `t` and `tight` make the small, uneven parts over the land.
+  - Only looked at as pictures put together outside the game; nothing in the game shows them yet.
+  - The full check was green in 4.58 of its 5 minutes, with `TEMP` and `TMP` in `node_modules/.cache/` on D:. No test was added, only one changed.
 - [ ] **1.2 The trial in the game** [then the owner looks] (large). UI2.2.
   - **First, before anything changes,** measure today's map on a build of master, with all 84 tiles open, at 1280x720 and 2560x1440: the time per drawn frame while dragging and while zooming, the same way each time, with the
     script kept for the finisher (exit criterion "not slower"). Write the figures here.
