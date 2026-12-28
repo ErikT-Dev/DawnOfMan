@@ -19,8 +19,10 @@ it by hand.
 | S2.1 | – | Checked another way: An engine test builds the island from 1,000 seeds and checks that every one uses all 84 hexes around a centre, in one piece with no gaps, about as wide as tall, surrounded by open sea, with every hex face down. *(approved by the owner, 2026-12-11)* |
 | S2.2 | – | Checked another way: The island test checks, for every seed, that each land type is split into 2 to 4 pockets of 1 to 5 neighbouring hexes and that no two pockets of one land type touch. *(approved by the owner, 2026-12-11)* |
 | S2.3 | – | Checked another way: The island test checks, for every seed, that the 2 Mountain Belt hexes are neighbours away from the open sea and each Sea hex touches the open sea. *(approved by the owner, 2026-12-11)* |
-| S2.4 | – | Checked another way: The island test checks, for every seed and 2, 3 and 4 players, every distance condition on the start hexes. *(approved by the owner, 2026-12-11)* |
-| S2.5 | – | Checked another way: The island test checks, for every seed, that the start hexes are face up with 1 Human of their player on each; the invariant units-on-face-up-hexes checks it in every simulated match. *(approved by the owner, 2026-12-11)* |
+| S2.4 | setup (1) | Checked another way: The island test checks, for every seed and 2, 3 and 4 players, every distance condition on the start hexes, and that each has a neighbour that is neither Mountain Belt nor Sea. *(approved by the owner, 2026-12-11)* |
+| S2.5 | setup (3) | Checked another way: The island test checks, for every seed, that the start hexes are face up with 1 Human of their player on each, and that 1 more hex is face up next to each Human, as S2.6 allows; the invariant units-on-face-up-hexes checks it in every simulated match. *(approved by the owner, 2026-12-11)* |
+| S2.6 | setup (10) | Covered |
+| S2.7 | setup (1) | Covered |
 | S3.1 | setup (1) | Covered |
 | S4.1 | setup (1) | Covered |
 | S4.2 | setup (1) | Covered |
@@ -40,11 +42,11 @@ it by hand.
 | M2.2 | events (1) | Covered |
 | M2.3 | foraging (1), meeting (2), settlement-techs (1), settlements (1), units (2) | Covered |
 | M3.1 | foraging (1), map (1) | Covered |
-| M3.2 | map (1), scouting (1), scouting-steps (1) | Covered |
+| M3.2 | map (1), scouting (1), scouting-steps (1), setup (2) | Covered |
 | M3.3 | undiscovered (4) | Covered |
 | M4.1 | moving (2), scouting-steps (1), units (1) | Covered |
 | M4.2 | moving (2) | Covered |
-| M4.3 | combat (2), moving (5) | Covered |
+| M4.3 | combat (2), moving (5), setup (2) | Covered |
 | M4.4 | techs (2) | Covered |
 | M4.5 | events (1) | Covered |
 | M5.1 | traditions (2) | Covered |
@@ -322,7 +324,7 @@ it by hand.
 | E1.1 | events (1) | Covered |
 | E1.2 | events (4) | Covered |
 | E1.3 | events (2) | Covered |
-| E1.4 | events (10) | Covered |
+| E1.4 | events (10), setup (1) | Covered |
 | E1.5 | events (8) | Covered |
 | E1.6 | events (9) | Covered |
 | E1.7 | events (12) | Covered |
@@ -343,7 +345,7 @@ it by hand.
 | Rule | Scenarios | Status |
 |---|---|---|
 | V1.1 | visibility (1) | Covered |
-| V1.2 | events (1), first-path (1), scouting-steps (1), settlements (1), visibility (1) | Covered |
+| V1.2 | events (1), first-path (1), scouting-steps (1), settlements (1), setup (1), visibility (1) | Covered |
 | V2.1 | board-help (1), undiscovered (1) | Covered |
 | V2.2 | visibility (1) | Covered |
 | V2.3 | visibility (1) | Covered |
@@ -515,8 +517,8 @@ it by hand.
 
 ## Summary
 
-- Rules: 393
-- Scenarios: 853
+- Rules: 395
+- Scenarios: 864
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none

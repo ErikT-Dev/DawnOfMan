@@ -80,7 +80,7 @@ given: they follow from what the tribe holds.
 | `seed` | The random seed of the match. | 1 |
 | `round` | The round number; odd rounds are summer, even ones winter (T1.2). | 1 |
 | `turn` | The seat whose turn it is. | 1 |
-| `hexes` | The whole map: a list of hexes, each with `at`, `hex` and optionally `face_down`, `exhausted_by` and `recovered`. | The island made from `seed` (S2), with the start hexes and start units |
+| `hexes` | The whole map: a list of hexes, each with `at`, `hex` and optionally `face_down`, `exhausted_by` and `recovered`. | The island made from `seed` (S2), with the start hexes, the start units and the hexes opened next to them (S2.6), where only an Inhospitable card of `events` counts |
 | `tribes` | Per seat (`"1"` to `"4"`), what that tribe holds: the fields of "A tribe in `given`". | The starting values of S3.1; no units when `hexes` is given |
 | `card_row` | The card numbers in the card row, first place first. | The top 3 of the age 0 deck |
 | `decks` | Per age (`"0"` to `"6"`), the card numbers of that deck, top first. | The cards of that age not used elsewhere, shuffled by `seed` |
@@ -243,6 +243,7 @@ settlements are compared by position, so only the ones written are checked.
 | `card_row`, `decks`, `deck_in_play`, `cards_taken`, `discards` | As in `given`; `decks` may give only the number of cards left per age as `left`. |
 | `events`, `event_deck` | As in `given`. |
 | `round`, `turn` | The round and the seat whose turn it is. |
+| `face_up_hexes` | How many hexes of the map are face up. |
 | `pending` | The choice waiting, or `none`. |
 | `game_over` | Whether the match has ended. |
 | `winners` | The seats that won. |

@@ -726,6 +726,8 @@ definitions:
     properties:
       rejected:
         type: string
+      face_up_hexes:
+        type: integer
       tribes:
         type: object
         additionalProperties: false

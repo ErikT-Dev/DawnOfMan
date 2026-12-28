@@ -698,6 +698,17 @@ scenarios:
       - "A new match can have 4 players"
       - "Turns follow the same order in every round"
       - "The age 0 deck is in play with its top 3 cards in the card row"
+      - { name: "At the start of a match of 2 players 4 hexes are face up for each player", phase: "17" }
+      - { name: "At the start of a match of 3 players 4 hexes are face up for each player", phase: "17" }
+      - { name: "At the start of a match of 4 players 4 hexes are face up for each player", phase: "17" }
+      - { name: "The extra open hexes cost nothing, give nothing and use no move", phase: "17" }
+      - { name: "Mountain Belt and Sea are never opened at the start", phase: "17" }
+      - { name: "Every player sees a hex opened at the start", phase: "17" }
+      - { name: "Next to a Human that starts on a Mountain hex no other Mountain hex is opened", phase: "17" }
+      - { name: "A hex that is Inhospitable at the start is not opened", phase: "17" }
+      - { name: "When every hex next to a Human is Inhospitable one of them is opened all the same", phase: "17" }
+      - { name: "When a Human on Waterbody has only a Mountain hex next to it that hex is opened", phase: "17" }
+      - { name: "No Human starts with only Mountain Belt and Sea around it", phase: "17" }
   techs:
     phase: "06"
     names:
