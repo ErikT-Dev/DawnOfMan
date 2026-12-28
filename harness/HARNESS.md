@@ -107,6 +107,7 @@ given: they follow from what the tribe holds.
 | `exhausted_by` | The seat whose exhaustion counter is on it (W4). | none |
 | `recovered` | Whether it was recovered this turn (W4.4). | `false` |
 | `land`, `forage` | In `then` and `view` only: its land type and forage type, or `hidden`. | |
+| `event` | In `view` only: the one event that happens on it (E1.7), as `Inhospitable`, `Easy going` or `Plenty`, or `none`. | |
 
 **A tribe in `given`** (and in `then`, where the computed values below can be checked too):
 

@@ -69,7 +69,7 @@ it by hand.
 | T5.4 | settlements (2) | Covered |
 | T5.5 | turns (2), upkeep (2) | Covered |
 | T5.6 | turns (1) | Covered |
-| T5.7 | events (2) | Covered |
+| T5.7 | events (3) | Covered |
 | T5.9 | discovery (1), turns (1) | Covered |
 | T5.10 | first-path (1), turns (1) | Covered |
 | T5.11 | turns (2) | Covered |
@@ -195,7 +195,7 @@ it by hand.
 |---|---|---|
 | TR1.1 | trade (2) | Covered |
 | TR1.2 | trade (3) | Covered |
-| TR1.3 | events (1), techs (1), traditions (1) | Covered |
+| TR1.3 | events (2), techs (1), traditions (1) | Covered |
 | TR1.4 | actions (1), trade (5) | Covered |
 | TR1.5 | actions (1), techs (2), trade (2) | Covered |
 | TR1.6 | trade (1) | Covered |
@@ -294,7 +294,7 @@ it by hand.
 | ST2.5 | settlements (2) | Covered |
 | ST3.1 | settlement-techs (1), settlements (4) | Covered |
 | ST3.2 | settlements (3) | Covered |
-| ST3.3 | settlement-techs (1), settlements (2) | Covered |
+| ST3.3 | events (1), settlement-techs (1), settlements (2) | Covered |
 | ST3.4 | settlements (1) | Covered |
 | ST3.5 | settlements (1) | Covered |
 | ST4.1 | settlements (4) | Covered |
@@ -322,9 +322,10 @@ it by hand.
 | E1.1 | events (1) | Covered |
 | E1.2 | events (4) | Covered |
 | E1.3 | events (2) | Covered |
-| E1.4 | events (6) | Covered |
-| E1.5 | events (4) | Covered |
-| E1.6 | events (5) | Covered |
+| E1.4 | events (10) | Covered |
+| E1.5 | events (8) | Covered |
+| E1.6 | events (9) | Covered |
+| E1.7 | events (12) | Covered |
 | E2.1 | events (1) | Covered |
 
 ## Victory points
@@ -342,7 +343,7 @@ it by hand.
 | Rule | Scenarios | Status |
 |---|---|---|
 | V1.1 | visibility (1) | Covered |
-| V1.2 | first-path (1), scouting-steps (1), settlements (1), visibility (1) | Covered |
+| V1.2 | events (1), first-path (1), scouting-steps (1), settlements (1), visibility (1) | Covered |
 | V2.1 | board-help (1), undiscovered (1) | Covered |
 | V2.2 | visibility (1) | Covered |
 | V2.3 | visibility (1) | Covered |
@@ -500,7 +501,7 @@ it by hand.
 | UI1.3 | – | Checked another way: Browser screenshots of the game screen at the three sizes check the scaling, the panels and the whole top and bottom bars. *(approved by the owner, 2026-12-11)* |
 | UI1.4 | – | Checked another way: A browser test measures every clickable element at 1280x720 and checks it is at least 24x24 pixels. *(approved by the owner, 2026-12-11)* |
 | UI2.1 | – | Checked another way: The phase 08 review compares the game screen with the approved design side by side; every difference is listed in screens.md or fixed. *(approved by the owner, 2026-12-11)* |
-| UI2.2 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
+| UI2.2 | events (1) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.3 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design, the time with the phase 10 review. *(approved by the owner, 2026-12-11)* |
 | UI2.4 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design, the away marks and time banks with the phase 10 review. *(approved by the owner, 2026-12-11)* |
 | UI2.5 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
@@ -514,8 +515,8 @@ it by hand.
 
 ## Summary
 
-- Rules: 392
-- Scenarios: 841
+- Rules: 393
+- Scenarios: 853
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none

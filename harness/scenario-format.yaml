@@ -139,6 +139,12 @@ definitions:
         type: string
       forage:
         type: string
+      event:
+        enum:
+          - Inhospitable
+          - Easy going
+          - Plenty
+          - none
     required:
       - at
   unit:
