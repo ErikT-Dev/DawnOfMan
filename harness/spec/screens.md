@@ -45,7 +45,6 @@ disagree, this file wins.
   - The top bar's menu button reads "Menu" (Q103.4, Q111.1).
   - The top bar shows the time as three labelled times, "Turn ends in", "Free time" and "Time
     bank" (Q129.1, Q150.31).
-  - Each tribe's line in the tribes panel also counts its end points (Q111.1).
   - The map zooms in up to 4 times the view of the whole fog (Q100.1). It has two buttons, + and
     −, one above the other in its bottom right corner (UI2.2).
   - The design has no room chat (UI2.10). It opens in the place under the tribes panel.
@@ -92,20 +91,23 @@ disagree, this file wins.
     escape, create, build with a helper, domesticate, exhaust or recover, the home terrain, the
     unit to lose, and the unit or settlement an ability is used with. The tiles that can be chosen
     glow gold with a short label, and one sentence at the top of the screen says what to do.
-    Clicking one puts a button on it named after the action ("Move", "Create", "Adopt"); only that
+    **Moving takes one click:** a click on a tile with "Move here" or "Stay here", or Enter on it
+    with the keyboard, takes it at once, also when zoomed far out. Dragging the map never moves a
+    unit, also when the drag starts or ends on a glowing tile. For every other choice, clicking a
+    tile puts a button on it named after the action ("Attack", "Create", "Adopt"); only that
     button takes the action. Clicking another glowing tile moves the button, and clicking
     elsewhere or Escape takes it away. The tiles can be stepped through and chosen with the
     keyboard too. Selecting one of their own units shows the player where it can move. An action
     that needs another tile shows its button only while a tile can be chosen for it. That button
     makes the tiles glow and closes the tile's panel; "Cancel", Escape or another tile ends the
-    choice, and nothing is paid until the button on the tile is clicked. The map moves when the
+    choice, and nothing is paid until the action is taken. The map moves when the
     tiles to choose are out of view. Zoomed far out, a tile has a small gold mark in place of its
     label.
   - **Scouting** shows its steps at the top of the screen: uncover a tile, uncover a second one
     (one more for each "Scouting +1 hex"), move or stay (U6.2 to U6.4). The current step is
     highlighted, finished ones are ticked, and a sentence says what was found and what to do. The
-    tiles glow gold with "Uncover", "Move here" and "Stay here". One click uncovers a tile; moving
-    or staying is taken with the button on the tile, like every other choice. An opened tile the
+    tiles glow gold with "Uncover", "Move here" and "Stay here". One click uncovers a tile, moves
+    the unit or lets it stay. An opened tile the
     unit cannot enter says why. After the last step the steps close. Until the first tile is
     uncovered, "Cancel" or Escape ends the scouting. The map moves when the steps would cover the
     tiles to choose. The bottom bar shows only the scouting unit until the scouting is over.
@@ -126,15 +128,15 @@ disagree, this file wins.
     number on a hex board shows what foraging the hex gives the player now: with their techs,
     their Leader's and settlements' Food bonus and their upgrades' higher costs. A number better
     for the player than the printed one shows in green.
-  - **Event tiles** are still pictures, in 6 versions that differ between neighbours. An
-    Inhospitable tile lies under a violet thunderstorm with rain and lightning. An Easy going tile
-    has a drawn deer, a small bird and a badger, fox or rabbit; tiles next to each other never have
-    the same small animal. A Plenty tile has a big and a small reed basket, empty or with herbs and
-    berries. The board, pieces and coloured outlines stay visible on top, and animals and baskets
-    stand beside the board. The board of an event tile has a bottom border in the event's colour:
-    stormy violet, misty silver, mossy green; both colours with two events. Easy going and Plenty
-    tiles also have a soft glow in that colour inside the tribe's own outline. A tile with a storm
-    and another event shows the storm without animals or baskets.
+  - **Event tiles** show the one event that happens on them (E1.7). They are still pictures, in 6
+    versions that differ between neighbours. An Inhospitable tile lies under a violet thunderstorm
+    with rain and lightning. An Easy going tile has a drawn deer, a small bird and a badger, fox
+    or rabbit; tiles next to each other never have the same small animal. A Plenty tile has a big
+    and a small reed basket, empty or with herbs and berries. The board, pieces and coloured
+    outlines stay visible on top, and animals and baskets stand beside the board. The board of an
+    event tile has a bottom border in the event's colour: stormy violet, misty silver, mossy
+    green. Easy going and Plenty tiles also have a soft glow in that colour inside the tribe's own
+    outline.
   - Every hex with a settlement is outlined in its tribe's colour.
   - Every hex with a domestication shows the tribe's pen of animals or field of grain in its
     colour (ST6.1). Its board counts as holding the tribe's piece, with no badge for the
@@ -143,7 +145,8 @@ disagree, this file wins.
   their event cards, the time left in the current turn, and the player's free time and time
   bank (TL1).
 - **UI2.4** **The tribes panel** lists every tribe: its player and colour, whether they are away
-  or have left, their Influence and Strength, victory points, age and time bank.
+  or have left, their Influence and Strength, victory points with the end points in brackets
+  (SC1.4), age and time bank.
 - **UI2.5** **The selected hex panel** opens for any discovered tile. It shows a large picture of
   the selected hex, cut to its outline, with a large copy of its board: its food or extra type, its forage type, and what
   foraging it gives the player, improved amounts in green (UI2.2). Below it are what the tile's
@@ -152,7 +155,7 @@ disagree, this file wins.
 - **UI2.6** **The stats panel** shows the player's own tribe, or another tribe the player chooses
   in the tribes panel, in this order. A line with nothing to show is hidden until it has something;
   a 0 stays.
-  1. Victory points, age and end points, side by side.
+  1. Victory points, with the end points in brackets (SC1.4), and age, half the row each.
   2. The Food and Health bars, against their limits.
   3. The resources in one row, with how many are held and how many fit ("Resources 2 of 6").
   4. Boxes for Action and Influence, Strength and Strength in effect, the upkeep level and cost,
@@ -186,8 +189,10 @@ disagree, this file wins.
   - The event spots carry cave paintings on small round stones in the colours of UI2.2: a storm
     cloud with lightning (Inhospitable), a deer with a rabbit and a bird (Easy going) and two
     baskets (Plenty).
-  - Victory points (a star), end points (a gate of standing stones), age (a moon), upkeep (a camp
-    fire), experience (a bone) and craft (a flint blade) have an icon too.
+  - Culture is a gate of three standing stones, in Culture's purple.
+  - Victory points (a stepped pyramid with a blazing sun on top), age (a moon), upkeep (a camp
+    fire), experience (a bone) and craft (a fish hook with a curled top and a barbed point) have an
+    icon too. Victory points have a colour of their own.
   - Wherever the game screen names a stat, food type or extra type, its icon stands right before
     the name. A place with room for only the icon has the name as its tooltip. The name of a tech
     is written without icons, also when a stat is part of it ("Storing Food"). A choice between

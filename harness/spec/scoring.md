@@ -17,6 +17,7 @@
   - +1 for every 3 in the Influence count;
   - +1 for every 4 Strength.
 - **SC1.3** A village is worth 1 + 2 = 3 points and a city 1 + 3 = 4.
-- **SC1.4** The points of SC1.2 are also shown during the game, as they stand at that moment.
+- **SC1.4** During the game the points of SC1.2 are shown in brackets after the victory points, as
+  they stand at that moment: "3 (+5)". When the match is over, only the total is shown: "8".
 - **SC1.5** An Idea that is lost because the tribe already holds one, or because its pool is full,
   scores nothing (TB1.2, TB1.3).
