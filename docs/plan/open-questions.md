@@ -6409,3 +6409,14 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      with each other, which are never saved. Easy to undo.
   3. **The harness report** takes both forms in its section "Models and the island" (`tools/harness/picturesSection.ts`, protected). Easy to undo.
 - **Where:** `e2e/screenshot.ts`, `e2e/firstPage.spec.ts`, `harness/screens/`, `tools/harness/picturesSection.ts` and its test.
+
+## Q177. Settled at the start of phase 17 and while its new wording was written (item 1)
+
+- **From:** the starter and the builder of item 1 (2026-12-28).
+- **Questions and solutions:**
+  1. **A start hex without a neighbour to open.** Point 19 opens a tile next to each starting unit, never Mountain Belt or Sea. In 3,000 islands each, 32 of
+     12,000 start hexes with 2 players and 424 of 42,000 with 3 and 4 have no other neighbour; such a Human also cannot move until the sea can be crossed. The
+     island is drawn again until every start hex has one (S2.4). Options: open no tile there, or one farther away. Easy to undo.
+  2. **The spec before the rulebook page.** The check compares the spec with the published page, and publishing needs the owner's word. The spec changes now, as the
+     phase asks, so the check fails on that one line until the page is published. Option: the wording waits in the phase file, as in Q151.13; the scenarios
+     would then contradict the spec. Easy to undo.

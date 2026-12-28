@@ -1,6 +1,6 @@
 # Phase 17: Rules, moving and icons
 
-Status: approved
+Status: in progress
 
 ## Goal
 
@@ -13,7 +13,7 @@ victory points and Craft have new icons.
 Points 3 and 14 to 20 of the note. Rules whose wording changes, spec first (WF-03):
 
 - One event per tile (3): `events.md` E1.4 to E1.6, and UI2.2.
-- The start (19): `setup.md` S2.5, and what `map.md` M3.2 says turns a hex face up.
+- The start (19): `setup.md` S2.4 to S2.7, and what `map.md` M3.2 says turns a hex face up.
 - Food and Health (20): `tribe.md` TB3.2, `traditions.md` TD2.3, `actions.md` A1, `units.md` U6.1,
   `working.md` W1.2, W1.4 and W1.5, `turns.md` T5.13.
 - Moving (17): `screens.md` UI2.2.
@@ -76,11 +76,18 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## For the owner's approval
 
-None yet.
+- Q177.1: with 3 and 4 players, every neighbour of 1 in 100 start hexes is Mountain Belt, Sea or open sea. No tile can be opened there, and today such a Human can
+  not move at all. The island is now drawn again until every start hex has a neighbour a unit can stand on, so each player always gets 4 open tiles.
+  Options: open no tile there, or open one somewhere else. Shows up in who starts where; `setup.md` S2.4. Easy to undo.
+- Q177.2: the spec gets the new wording at once, so `npm run harness:check` says that the published rulebook page is out of date until item 9 publishes it.
+  Option: keep the wording in the phase file until then, as in phase 16. Shows up nowhere in the game. Easy to undo.
 
 ## Waiting for the owner
 
-- **Publishing the rulebook page again** (item 9): the go-ahead, when the page is ready.
+- [ ] **Publishing the rulebook page again** (claude.ai, "Dawn of Man rules"), for this whole phase: with the new rules (item 1) and the new icons (item 8).
+  Guests can open the page, so Claude does not publish it without the owner's word. **Best given now:** from item 1 on, `npm run check` fails at
+  `harness:check`, on the one line "the published page does not match the spec", until the page is published. The owner: say "publish the rulebook page
+  during phase 17". Claude then does the steps of item 9. Check: `npm run harness:check` passes with the new spec and `docs/rulebook/published.json`.
 - **Maintenance:** just before the deploy, open `/maintenance/` on the live site, enter the site's
   secret and switch maintenance on. After the live check, switch it off. The coordinator asks for each
   step; the deployer checks `GET /api/site-status` before it goes on.
@@ -88,7 +95,66 @@ None yet.
 
 ## Progress
 
-Written by the starter.
+Weekly usage at the start: 7 % (shown in a 2x week)
+
+Written by the starter (2026-12-28).
+
+**Order:** 1, 2, 3, 4.1, 4.2, 5, 6, 7, 8, 9. Only these depend on each other: 1 before all; 4.1 before 4.2 and 5; 3 before 5; 8 before 9. Two small jobs that
+fit one helper: 3 and 5, 6 and 7, 8 and 9.
+
+**For every builder:** read Q177 (`open-questions.md`) and the points of the note first.
+- **The check.** Until the rulebook page is published, `npm run check` fails at `harness:check` on one line, "the published page does not match the spec", and
+  stops there, before the tests and sizes. Any other line is a real problem. Run `npm run test` and `npm run size` on their own too, and say so in the report.
+- **Time of the check.** On 2026-12-28, with only plan texts changed, `npm run check` took 5.38 minutes once, over its limit of 5, and 4.64 on an idle machine.
+  The first item that adds many tests (2 or 4.1) makes room for them, without raising the limit or testing less. Look at the disk of the temp folder first
+  (phase 16's notes: `TEMP` and `TMP` in `node_modules/.cache/` on D:).
+- **`PROTOCOL_VERSION`** goes to 16 once, with the first item that changes a view (2 in this order); later items leave it. **`SAVE_SCHEMA_VERSION`** (9) goes
+  up only when the saved state changes, or by item 3's answer below.
+- The scenarios of this phase carry `phase: "17"`: the ordinary check runs and reports them but does not fail on them. Read the harness report for yours.
+- `tools/harness/`, `tools/simulator/`, `tools/rulebook/` and `harness/required.yaml` are protected (WF-04): one line each under For the owner's approval.
+- The sketches exist only in the main folder; copy the look, not the code.
+
+- [ ] **1 The new wording** (small). Points 3, 14 to 20. Spec, contradicting scenarios, new scenarios, `required.yaml`, `scenario-format.yaml`, `HARNESS.md`.
+- [ ] **2 One event per tile** (large). E1.2, E1.4 to E1.7, UI2.2, UI2.5; `events.yaml`. One function gives a hex's event, or none, by the order of
+  `EVENT_SPOT_NAMES`; `eventSpotsOf.ts` and `isEventSpotHex.ts` are the only places that compare cards with a hex, so ranking there reaches entering
+  (`closedTileReasonOf.ts`), foraging (`isHexForageable.ts`, `plentyGainOf.ts`, `isPlentyChoiceHex.ts`), hunting, `moveUnit.ts`, `isInTradeRange.ts` and the end of
+  the turn. In the view, `FaceUpHexView.eventSpots` (a list) becomes one event or null; the bots read it (`forageIntents.ts`, `isInhospitableHex.ts`, …). Client:
+  `eventSceneOf.ts`, `eventBorderSvg.ts` and `heightOfBoard.ts` lose the case of two events. `eventSpots.spec.ts` and `eventSpotsOnHexes.ts` in `e2e/`.
+  Harness: `event` on a hex of `view` (`viewsForThen.ts`).
+- [ ] **3 More open tiles at the start** (small). S2.4 to S2.7, M3.2; `setup.yaml`. In `createMatchSetup.ts`, after `dealCards`. Entering is `closedTileReasonOf.ts`,
+  so item 2 comes first. S2.4 (Q177.1): one more reason to try again in the loop of `createIsland.ts`. 1,000 seeds for 2, 3 and 4 players in the island test,
+  which the exception for S2.5 in `coverage-exceptions.yaml` names. Harness: `face_up_hexes`; `createStateFromGiven.ts` opens the tiles for the events of
+  `given`, not for the dealt ones (HARNESS.md, `hexes`).
+  - To settle: a replay starts again from the seed (`replayMatch.ts`, `exportRoomReplay.ts`), and the same seed now gives another start. Without a new
+    `SAVE_SCHEMA_VERSION` a match saved before the deploy goes on, but its replay no longer matches; with one, such a room closes itself (AR-09). The owner is
+    told before the deploy which it is. Tests and browser tests that count face-up hexes or scout from a start hex may need another hex.
+- [ ] **4.1 Health pays for missing Food: the rules** (large). A1.5 to A1.7, TB3.2, TD2.4, U6.1, W1.2, W1.4, W1.5, T5.13; `payments.yaml`. All prices go through
+  `payHexCost.ts`, except scouting (`canPayForScouting.ts`, `tribeAfterScoutingPaid.ts`), which joins it. `forageHexForTribe.ts` serves both a unit's foraging and the
+  attack's (`finishAttack.ts`), so it needs to know which; `forageCityHex.ts` is the city's. `payFood.ts` is Food lost at the end of the turn and stays: it may
+  reach 0. After this no payment takes Health to 0, so `applyHealthAtZero` goes from `receiveSpiritGuidance.ts`, `buildSettlement.ts`, `useAbility.ts` and foraging.
+- [ ] **4.2 Health pays for missing Food: the view and the screen** (small). UI2.11; the scenarios of `payments.yaml` that read `prices`. The view gives the real price
+  of each action that costs Food, from the one place of 4.1. Buttons: Scout, Forage the land, spirit guidance 4 (`SpiritGuidanceList.tsx`), abilities
+  (`AbilityControl.tsx`). The board keeps the tile's own price (Q177.4). Harness: `prices` (`viewsForThen.ts`).
+- [ ] **5 The bots and the simulator** (small). The invariant `payments-leave-health` is in `invariants.yaml`. `canPayKeepingHealth.ts`, `scoutIntents.ts`,
+  `forageIntents.ts`, `neededForage.ts`. Watch `simulated-match-ends` and `awake-seconds-per-action` (9.79 of 10 when phase 16 last noted it, and it moves with the bots).
+- [ ] **6 Moving with one click** (small). Point 17; UI2.2. A `TileToChoose` with `action: null` is already taken with one click, as "Uncover" is: `moveChoiceOf.ts`
+  and `scoutingChoiceOf.ts` give null, and `useTileChoosing.ts` does the rest. Check a drag that starts or ends on a glowing tile or its label, the small gold
+  mark zoomed out, and Enter. Browser helpers that click twice: `tilesToChoose.ts`, `scoutAndMove.ts`, `moveIfPossible.ts`.
+- [ ] **7 Victory points as "3 (+5)"** (small). Point 14; SC1.4, UI2.4, UI2.6. `pointBoxesOf.ts`, `tribeCardLine.ts` and the tribes panel. The view has both numbers; the
+  total after the match is their sum (`winnersOf.ts`, `totalPointsOf.ts`).
+- [ ] **8 The three icons** (small). Points 15, 16 and 18; UI2.9. `brush-*.svg` in `design/sketches/dark-map/`, one colour (`currentColor`) in the 24 by 24 box like those
+  in `src/client/icons/`. `end-points.svg` goes, with its name in `GAME_ICON_NAMES.ts`. `APPROVED.md` there says how much room the stats boxes leave above an
+  icon. Culture is on the rulebook page.
+- [ ] **9 The rulebook page** (small). `npm run rulebook`; compare the live page's version and hashes (`list_files`) with `docs/rulebook/published.json`, and stop when
+  someone changed it; publish `dist/rulebook/index.html` and any changed picture to that artifact only; check the live hashes and record them with the version.
+  Needs the go-ahead under Waiting for the owner. Look at the start figure (`startFigure.ts`): S2.6 opens 2 more hexes.
+
+### Finish
+
+#### Helper log
+
+| Job | Minutes | Tokens | Tool calls | Result |
+|---|---|---|---|---|
 
 ## Report
 
