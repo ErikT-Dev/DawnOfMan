@@ -160,7 +160,8 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
 - **Colours and sizes** go into `designTokens.css` (FE-08). Pictures: WebP, with sharp, which is in the project.
 - **Contrast:** `e2e/expectReadableOnPanels.ts` finds text by the picture it lies on (`PANEL_PICTURES`). Every new surface that carries text goes on that list. Text on a button counts too. Over a scenery, judge by eye (FE-11).
 - **Budgets:** `initial-download` 200 KB, `game-screen-code` 600 KB, `game-assets` 8 MB, `home-pictures` 300 KB, `match-pictures` 700 KB. Look at the harness report after your item and write the figure into your note.
-- **Time of the check:** 4.3 to 4.4 of its 5 minutes in phase 17, with `TEMP` and `TMP` in `node_modules/.cache/` on D:.
+- **Time of the check:** little room is left of its 5 minutes. On 2026-12-28, with only texts changed and `TEMP` and `TMP` in `node_modules/.cache/` on D:, three runs gave: one test of `simulateMatch.test.ts` over its
+  5 seconds (it passes alone), everything passed but in 5.17 minutes, and green in 4.66. The first item that adds many tests makes room, without raising a limit or testing less.
 - `tools/check/`, `tools/harness/`, `tools/rulebook/`, `package.json`'s check scripts and the check configs are protected (WF-04): one line each under For the owner's approval.
 - Browser tests locally: only the spec files of your screen, `--workers=2`, nothing listening on 8787 first (CF-06). The finisher commits the screenshots.
 
