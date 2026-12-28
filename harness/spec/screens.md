@@ -21,7 +21,9 @@ disagree, this file wins.
 ## 2. The game screen
 
 - **UI2.1** The approved design of the game screen is the "Dawn of Man game screen" design
-  (decisions D11, D12). **Differences from the design.** Where this file wins over the design:
+  (decisions D11, D12). It gives the layout and the parts. The look of every screen comes from the
+  owner's approved pictures of 2026-12-28 (decision D17). **Differences from the design.** Where
+  this file wins over the design:
   - The rules open from the game menu (UI2.10); the top bar has no Rules link of its own
     (Q103.4).
   - Each Learning says where it came from on a line below it, not in a tooltip (UI2.6, Q102.3).
@@ -50,7 +52,10 @@ disagree, this file wins.
   - The design has no room chat (UI2.10). It opens in the place under the tribes panel.
   - The design has no end of the match (UI3.1). The game screen stays, with the map, the boards and
     the chat. A card at the top of the stats panel shows the winners, the players in the room and
-    those who left it, the rematch (RM4.3) and "Leave room". A rematch question also shows inside
+    those who left it, the rematch (RM4.3) and "Leave room". At its top is a painted city with a
+    Leader and Warriors in the winner's colour, also when the winner has no city in the match.
+    Winners who share the win have a city each, side by side. When nobody is left, there is no such
+    picture. A rematch question also shows inside
     an open window (Discoveries, Traditions, the menu). The top bar says that the match is over,
     and the tribes panel marks the winners (Q148.29). A button "Match record" on the card opens the
     record of the match (HI1) in a window over the game screen, when the match has one (Q150.29).
@@ -76,17 +81,33 @@ disagree, this file wins.
   - The numbers on the map's hex boards are in the system's sans-serif font (Q99.1).
   - The stats panel has the order of UI2.6, and no word in it is cut at any screen size.
   - In a match every panel and window is a slab of dark slate with a chipped edge, not
-    see-through. The boxes in it are a little darker, and the buttons plain. The map's undiscovered
-    part, its event tiles and the icons are those of UI2.2 and UI2.9.
+    see-through. The boxes in it are dark, sooty patches with worn edges, and the tribe whose turn
+    it is has a rough golden line around it. The map's undiscovered part, its event tiles and the
+    icons are those of UI2.2 and UI2.9.
+  - On the whole site, buttons are pieces of dark tanned hide with uneven edges, and the most
+    important button of a place, such as "End turn", is bright ochre. Text fields have worn edges.
+    A button looks different under the mouse, pressed, with the keyboard focus and when it cannot be
+    used.
+  - On the whole site, the title, headings and the words on buttons are in the hand-painted font of
+    the original board game (D16). All other text keeps the plain font: labels, descriptions,
+    costs and amounts, chat and usernames, and buttons that name a unit, a settlement or a tile. A
+    number that is part of a heading is painted with it ("Round 14"). A character the painted font
+    does not have still shows, in another font.
 - **UI2.2** **The map** fills the screen behind the panels. The player zooms in and out with the
   + and − buttons and the mouse wheel, and moves it by dragging or with the arrow keys, except
   while typing, choosing from a list or in an open window. A match opens zoomed in on the player's
   own units and settlements and the discovered tiles around them, near enough to read the boards.
   Zoomed out, the whole fog fits.
   - **What is undiscovered** is dark, swirling fog with faint tile lines, over land and sea alike
-    (M3.3). The fog has the same shape and size in every match and is a still picture. Shore and one
-    ring of water tiles show only next to discovered tiles. Around the fog is a drawn prehistoric
-    sea; it fills the screen and stays still while the map moves and zooms over it.
+    (M3.3). The fog has the same shape and size in every match and is a still picture. It covers
+    small, uneven parts of the edges of the discovered tiles, so the border of the discovered land is
+    not a straight line. Shore and one ring of water tiles show only next to discovered tiles. Around
+    the fog is a cave wall in dark blue with faded paintings of sea animals; it fills the screen and
+    stays still while the map moves and zooms over it.
+  - **The map is painted.** Tiles, shore, water, units, settlements and domestications are still
+    paintings in the style of cave art. Every land has its own colours, so that it is told from the
+    others also when zoomed out. Tiles of one land differ a little, and two neighbours of the same
+    land never show the same picture. Trees and rocks stay inside their own tile.
   - **Choosing a tile.** Every choice of a tile is made on the map: where to move, scout, attack,
     escape, create, build with a helper, domesticate, exhaust or recover, the home terrain, the
     unit to lose, and the unit or settlement an ability is used with. The tiles that can be chosen
@@ -124,8 +145,13 @@ disagree, this file wins.
   - Every hex with a player's piece has its board coloured in that player's colour, with an icon
     badge for each piece: a standing figure for a [Human], a beast's head for a [Warrior], a
     feathered war bonnet for a [Leader], and a tent for a settlement. Icons always stay upright.
-  - A tapped unit's badge is dark, with a dashed ring and the icon in the player's colour.
-  - During the player's own turn, their selected unit or settlement is strongly highlighted.
+  - A tapped unit sits on the ground. Its badge is dark, with a dashed ring and the icon in the
+    player's colour.
+  - During the player's own turn, their selected unit or settlement is strongly highlighted, and
+    its board has a pale border.
+  - The land of an exhausted hex is grey and cracked; the pieces on it keep their colours. Its
+    exhaustion counter is a stone in the colour of the tribe that exhausted it, with a bare tree, at
+    the top left corner of the board.
   - A hex whose food type the player has a tech for has a green border around its board. Every
     number on a hex board shows what foraging the hex gives the player now: with their techs,
     their Leader's and settlements' Food bonus and their upgrades' higher costs. A number better
@@ -137,8 +163,8 @@ disagree, this file wins.
     and a small reed basket, empty or with herbs and berries. The board, pieces and coloured
     outlines stay visible on top, and animals and baskets stand beside the board. The board of an
     event tile has a bottom border in the event's colour: stormy violet, misty silver, mossy
-    green. Easy going and Plenty tiles also have a soft glow in that colour inside the tribe's own
-    outline.
+    green. Easy going and Plenty tiles also have an edge in that colour inside the tribe's own
+    outline, easy to notice.
   - Every hex with a settlement is outlined in its tribe's colour.
   - Every hex with a domestication shows the tribe's pen of animals or field of grain in its
     colour (ST6.1). Its board counts as holding the tribe's piece, with no badge for the
@@ -188,9 +214,9 @@ disagree, this file wins.
 - **UI2.9** Every resource has its own icon, drawn on the board game's motifs, in its own colour;
   Health is orange and Strength is red. The 11 food and extra types have full-colour icons with a
   dark outline.
-  - The event spots carry cave paintings on small round stones in the colours of UI2.2: a storm
-    cloud with lightning (Inhospitable), a deer with a rabbit and a bird (Easy going) and two
-    baskets (Plenty).
+  - The event spots carry cave paintings in a worn ring in the colours of UI2.2, showing the same
+    lightning (Inhospitable), stag (Easy going) and basket (Plenty) as the map.
+  - The players' icons (AC2.5) look painted on stone, with rough edges.
   - Culture is a gate of three standing stones, in Culture's purple.
   - Victory points (a stepped pyramid with a blazing sun on top), age (a moon), upkeep (a camp
     fire), experience (a bone) and craft (a fish hook with a curled top and a barbed point) have an
@@ -227,16 +253,16 @@ disagree, this file wins.
 - **UI3.1** The site also has:
   - **the lobby:** creating a room, the public rooms, joining with a code, the player's saved
     games (SV2.1), the players online (AC3) and the player's own username and icon. Behind it and
-    every other screen before a match is one of 3 pictures: a night camp, a sunrise hunt or a
-    painted cave. The first visit shows the sunrise hunt and each later one a random picture other
-    than the last; it stays the same during the visit. The panels of these screens are pale,
-    stretched hide with dark text;
+    every other screen before a match is one picture, always the same: a cave wall lit by fire,
+    with painted animals. The panels of these screens are dark smoked hide with uneven edges and
+    light text. The site's name is painted in ochre, with a painted tent beside it;
   - **the waiting room**, also for continuing a saved game (SV3);
   - **the end-of-match screen**, with the match record (HI1) and the rematch (RM4.3);
   - **match histories and match records** (HI2);
   - **the account screens:** signup, login, forgotten password, account settings, and the
     privacy notice (AC4);
-  - **the rules page**, made from the rule files of this spec;
+  - **the rules page**, made from the rule files of this spec: under the lobby's cave wall, dark
+    text on pale hide. It looks the same on every computer, also one set to dark mode;
   - **the maintenance message** (RM9) and the message for a screen that is too small (UI1.2).
-- **UI3.2** The site's browser tab shows the site's icon, a tent drawn in the game screen's icon
-  style (D11, D14), as an SVG with a PNG fallback.
+- **UI3.2** The site's browser tab shows the site's icon, the painted tent that stands beside the
+  site's name (UI3.1), as an SVG with a PNG fallback.

@@ -92,7 +92,7 @@
   approved: "2026-12-11"
 - rule: UI2.1
   kind: instead
-  how: The phase 08 review compares the game screen with the approved design side by side; every difference is listed in screens.md or fixed.
+  how: The phase 08 review compares the game screen with the approved design side by side; every difference is listed in screens.md or fixed. The phase 18 review compares every screen with the owner's approved pictures of 2026-12-28.
   approved: "2026-12-11"
 - rule: UI2.2
   kind: instead

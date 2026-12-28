@@ -101,6 +101,8 @@
   (animals from game-icons.net, CC BY 3.0, with the folder's licence file), drawn in a picture
   colour on a background colour. The two colours are any colours whose contrast with each other
   is at least 3:1. A new account gets a random picture and random colours that pass the check.
+  The site shows the chosen colours slightly earthier, but never so much that their contrast falls
+  under 3:1; the account keeps the colours as chosen.
   The icon shows with the username in matches, the lobby, match records and match histories.
 - **AC2.6** **Changing the icon:** any player can change their icon, at most 10 times in any
   24 hours. A change is checked in this order: the picture is in the folder (`unknown_icon`), the
@@ -140,6 +142,7 @@
     address; Dawn of Man does not store it. Cloudflare keeps request logs for at most 3 days.
     The email service sends the emails and sees your address.
   - **Picture credits:** the player icon pictures are by the artists of game-icons.net, under
-    Creative Commons Attribution 3.0, as the folder's licence file lists them.
+    Creative Commons Attribution 3.0, as the folder's licence file lists them. They are shown with
+    rough edges and in other colours.
   - **Your choices:** see and change your username, icon and email address in account settings,
     and delete your account there (AC1.15). For anything else, write to the contact address.
