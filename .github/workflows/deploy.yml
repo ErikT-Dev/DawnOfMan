@@ -136,3 +136,26 @@ jobs:
           done
           echo "The live page at $LIVE_URL still does not serve $built_script after a minute"
           exit 1
+
+  reopen-the-site:
+    needs: deploy
+    if: "!cancelled() && needs.deploy.result == 'success'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Switch maintenance off
+        env:
+          SITE_SECRET: ${{ secrets.SITE_SECRET }}
+        run: npm run maintenance:off

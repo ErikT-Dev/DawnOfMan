@@ -33,6 +33,9 @@
     "stand-ins": "node tools/stand-ins/standInServicesTool.ts",
     "e2e": "playwright test",
     "deploy": "node kit/tools/protection/verifyProtectedTool.ts --required && npm run check && wrangler deploy",
+    "release": "node kit/tools/protection/verifyProtectedTool.ts --required && node tools/release/releaseTool.ts",
+    "maintenance:off": "node tools/release/maintenanceOffTool.ts",
+    "site-secret:check": "node tools/release/siteSecretTool.ts",
     "phase-statistics": "node kit/tools/phase-statistics/phaseStatisticsTool.ts"
   },
   "devDependencies": {
