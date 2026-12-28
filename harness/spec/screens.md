@@ -94,9 +94,10 @@ disagree, this file wins.
     **Moving takes one click:** a click on a tile with "Move here" or "Stay here", or Enter on it
     with the keyboard, takes it at once, also when zoomed far out. Dragging the map never moves a
     unit, also when the drag starts or ends on a glowing tile. The second click of a double click
-    never moves a unit, so a double click on the last tile to uncover only uncovers it. For every
-    other choice, clicking a tile puts a button on it named after the action ("Attack", "Create",
-    "Adopt"); only that button takes the action. Clicking another glowing tile moves the button,
+    never moves a unit, so a double click on the last tile to uncover only uncovers it. Enter or
+    Space still held down from before does nothing on a glowing tile; a new press acts at once. For
+    every other choice, clicking a tile puts a button on it named after the action ("Attack",
+    "Create", "Adopt"); only that button takes the action. Clicking another glowing tile moves the button,
     and clicking elsewhere or Escape takes it away. The tiles can be stepped through and chosen with the
     keyboard too. Selecting one of their own units shows the player where it can move. An action
     that needs another tile shows its button only while a tile can be chosen for it. That button
