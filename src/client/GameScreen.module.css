@@ -816,6 +816,21 @@
 }
 
 @media (width < 1920px) {
+  .tribe,
+  .ownTribe {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .tribeCounts {
+    font-size: var(--font-size-label);
+  }
+
+  .tribeCount svg {
+    width: 1.25em;
+    height: 1.25em;
+  }
+
   .tribeHeader {
     flex-wrap: wrap;
   }
