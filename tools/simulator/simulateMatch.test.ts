@@ -23,7 +23,7 @@ const OPTIONS = {
   shouldCheckInvariants: true,
 } as const;
 
-const SEED_OF_A_CLOSED_LEAVING = 11;
+const SEED_OF_A_CLOSED_LEAVING = 4;
 const SEED_OF_A_QUICK_CLOSING = 10;
 const TWO_MATCHES_TIMEOUT_MS = 30_000;
 
@@ -89,7 +89,7 @@ describe("simulateMatch", () => {
   });
 
   it("lets turns and choices run out of time with every invariant holding", () => {
-    const match = simulateMatch({ ...OPTIONS, seed: 7 });
+    const match = simulateMatch({ ...OPTIONS, seed: 66 });
     const { turnTimeOuts, choiceTimeOuts, alarmRuns } = match.timeTally;
     expect(match.failures).toEqual([]);
     expect([turnTimeOuts > 0, choiceTimeOuts > 0, alarmRuns]).toEqual([
@@ -100,7 +100,7 @@ describe("simulateMatch", () => {
   });
 
   it("saves and loads a match while an attack waits for its escape", () => {
-    const match = simulateMatch({ ...OPTIONS, seed: 47, maxSteps: 200, hostileShare: 0.2 });
+    const match = simulateMatch({ ...OPTIONS, seed: 13, maxSteps: 200, hostileShare: 0.2 });
     expect([match.failures, match.tally.escapes > 0]).toEqual([[], true]);
   });
 

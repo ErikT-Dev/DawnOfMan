@@ -32,33 +32,31 @@ type ScoutingPlan = {
   readonly first: { readonly at: HexKey; readonly place: number };
   readonly second: HexKey | undefined;
   readonly to: ListedUnit;
+  readonly lastStep: "Move" | "Stay";
 };
 
 function plannedScouting(state: GameState): ScoutingPlan {
   const tribe = seatTribeOf(state, state.turn);
   const before = viewFor(state, tribe.seat, FIRST_VERSION);
-  const [plan] = tribe.units.flatMap(({ at: unit, kind }, listedAt) => {
+  const plans = tribe.units.flatMap(({ at: unit, kind }, listedAt) => {
     const fog = unitTilesAt(before, unit)?.scout ?? [];
-    return fog.flatMap((at, place) => {
+    return fog.map((at, place): ScoutingPlan => {
       const opened = withHexesFaceUp(state, [at]);
-      return findEntryRejection(opened, { tribe, from: unit, to: at }) === undefined
-        ? [
-            {
-              from: { place: listedAt, name: pieceText(before, kind, unit) },
-              fogTiles: fog.length,
-              first: { at, place },
-              second: fog.find((other) => other !== at),
-              to: {
-                place: listedAt,
-                name: pieceText(viewFor(opened, tribe.seat, FIRST_VERSION), kind, at),
-              },
-            },
-          ]
-        : [];
+      const isEntered = findEntryRejection(opened, { tribe, from: unit, to: at }) === undefined;
+      const view = viewFor(opened, tribe.seat, FIRST_VERSION);
+      return {
+        from: { place: listedAt, name: pieceText(before, kind, unit) },
+        fogTiles: fog.length,
+        first: { at, place },
+        second: fog.find((other) => other !== at),
+        to: { place: listedAt, name: pieceText(view, kind, isEntered ? at : unit) },
+        lastStep: isEntered ? "Move" : "Stay",
+      };
     });
   });
+  const plan = plans.find(({ lastStep }) => lastStep === "Move") ?? plans[0];
   if (plan === undefined) {
-    throw new Error("no unit can scout a face-down hex it can enter");
+    throw new Error("no unit has a face-down hex next to it");
   }
   return plan;
 }
@@ -68,7 +66,7 @@ export async function scoutAndMove(
   { request, code, players }: ScoutingMatch,
 ): Promise<ScoutedMove> {
   const { state } = await readRoomState(request, code, players);
-  const { from, fogTiles, first, second, to } = plannedScouting(state);
+  const { from, fogTiles, first, second, to, lastStep } = plannedScouting(state);
   const currentStep = page.getByRole("list", { name: "Steps" }).locator("[aria-current=step]");
   const tiles = tilesToChoose(page);
   await ownUnitOn(page, from).click();
@@ -81,7 +79,7 @@ export async function scoutAndMove(
   }
   await expect(currentStep).toHaveText(/Move or stay$/u);
   await tiles.first().click();
-  await expect(tiles.first()).toHaveText("Move");
+  await expect(tiles.first()).toHaveText(lastStep);
   await tiles.first().click();
   await expect(ownUnitOn(page, to)).toBeVisible();
   return { turnedUp: second === undefined ? [first.at] : [first.at, second], movedTo: to };

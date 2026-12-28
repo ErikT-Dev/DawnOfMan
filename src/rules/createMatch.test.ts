@@ -45,15 +45,15 @@ describe("createMatch", () => {
   });
 
   it.each(PLAYER_COUNTS)(
-    "puts a Human of its player on every face-up hex and every other hex face down for %i players",
+    "puts 2 Humans of every player on face-up hexes and opens 1 more next to each for %i players",
     (players) => {
       const failures = Array.from({ length: 200 }, (entry, seed) => seed).filter((seed) => {
         const { hexes, tribes } = createMatch(players, seed, 0).state;
         const faceUp = hexes.filter((hex) => hex.isFaceUp).map((hex) => hex.at);
         const unitPlaces = tribes.flatMap((tribe) => tribe.units.map((unit) => unit.at));
         return (
-          faceUp.length !== 2 * players ||
-          unitPlaces.length !== faceUp.length ||
+          faceUp.length !== 4 * players ||
+          unitPlaces.length !== 2 * players ||
           !unitPlaces.every((at) => faceUp.includes(at))
         );
       });

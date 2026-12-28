@@ -62,6 +62,14 @@ function placeMountainAndSea(
   ];
 }
 
+function hasNeighbourToOpen(
+  start: HexKey,
+  shape: ReadonlyArray<HexKey>,
+  mountainAndSea: ReadonlyArray<HexKey>,
+): boolean {
+  return hexNeighbours(start).some((next) => shape.includes(next) && !mountainAndSea.includes(next));
+}
+
 function placeLands(
   starts: ReadonlyArray<HexKey>,
   rng: Rng,
@@ -72,6 +80,9 @@ function placeLands(
     return undefined;
   }
   const taken = mountainAndSea.map(({ at }) => at);
+  if (!starts.every((start) => hasNeighbourToOpen(start, shape, taken))) {
+    return undefined;
+  }
   const pockets = placeLandPockets(
     shape.filter((at) => !taken.includes(at)),
     POCKET_HEX_COUNTS,

@@ -3,12 +3,17 @@ import type { HexKey } from "../shared/HexKey";
 import { FARTHEST_ISLAND_REACH } from "../shared/FARTHEST_ISLAND_REACH";
 import type { LandType } from "../shared/LandType";
 import { createIsland } from "./createIsland";
+import { createMatchSetup } from "./createMatchSetup";
 import { createSeededRng } from "./createSeededRng";
+import type { GameState } from "./GameState";
 import { HEXES } from "./HEXES";
 import type { Island as MadeIsland } from "./Island";
+import { LANDS_NO_UNIT_ENTERS } from "./LANDS_NO_UNIT_ENTERS";
 import type { MapHex } from "./MapHex";
+import { openHexProblems } from "./testing/openHexProblems";
 import { PLAYER_COUNTS } from "./PLAYER_COUNTS";
 import type { PlayerCount } from "./PlayerCount";
+import type { StartHexes } from "./StartHexes";
 
 type Island = ReadonlyArray<MapHex>;
 
@@ -188,6 +193,11 @@ function othersOf(made: MadeIsland, seat: number): ReadonlyArray<HexKey> {
   return made.startHexes.filter((hexes) => hexes !== made.startHexes[seat]).flat();
 }
 
+function hasUsableNeighbour(island: Island, at: HexKey): boolean {
+  const around = neighboursOf(at);
+  return island.some((hex) => around.includes(hex.at) && !LANDS_NO_UNIT_ENTERS.includes(hex.land));
+}
+
 function startProblems(made: MadeIsland, players: PlayerCount): ReadonlyArray<string> {
   const lands = new Map(made.hexes.map((hex) => [hex.at, hex.land]));
   const sameStart = made.startHexes.map(([near, far], seat) => {
@@ -209,6 +219,9 @@ function startProblems(made: MadeIsland, players: PlayerCount): ReadonlyArray<st
       others.every((at) => hexDistance(near, at) >= 3 && hexDistance(far, at) >= 3)
         ? ""
         : `${player} within 2 of another player`,
+      [near, far].every((at) => hasUsableNeighbour(made.hexes, at))
+        ? ""
+        : `${player} starts with only Mountain Belt and Sea around it`,
     ];
   });
   return [
@@ -218,8 +231,15 @@ function startProblems(made: MadeIsland, players: PlayerCount): ReadonlyArray<st
   ].filter((problem) => problem !== "");
 }
 
+function startHexesIn(state: GameState): ReadonlyArray<StartHexes> {
+  return state.tribes.map(({ units: [near, far] }) => [near?.at ?? CENTRE, far?.at ?? CENTRE]);
+}
+
 const MADE = PLAYER_COUNTS.flatMap((players) =>
-  SEEDS.map((seed) => ({ seed, players, made: createIsland(players, createSeededRng(seed)) })),
+  SEEDS.map((seed) => {
+    const { state } = createMatchSetup(players, seed, 0);
+    return { seed, players, state, made: { hexes: state.hexes, startHexes: startHexesIn(state) } };
+  }),
 );
 const ISLANDS = MADE.map(({ seed, players, made }) => ({ seed, players, island: made.hexes }));
 
@@ -243,11 +263,12 @@ describe("createIsland", () => {
     expect(failures).toEqual([]);
   });
 
-  it("turns the start hexes face up and leaves every other hex face down", () => {
-    const failures = MADE.filter(({ made }) => {
-      const starts = made.startHexes.flat();
-      return made.hexes.some((hex) => hex.isFaceUp !== starts.includes(hex.at));
-    }).map(({ seed, players }) => `${String(players)} players, seed ${String(seed)}`);
+  it("turns the start hexes face up and 1 hex next to each that its Human could enter", () => {
+    const failures = MADE.flatMap(({ seed, players, state }) =>
+      openHexProblems(state).map(
+        (problem) => `${String(players)} players, seed ${String(seed)}: ${problem}`,
+      ),
+    );
     expect(failures).toEqual([]);
   });
 
