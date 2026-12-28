@@ -5,6 +5,7 @@ import { CHECK_MEASUREMENTS_FILE } from "../check/CHECK_MEASUREMENTS_FILE.ts";
 import { MODELS_FOLDER } from "../check/MODELS_FOLDER.ts";
 import { measureSimulation } from "../simulator/measureSimulation.ts";
 import type { PlayedSimulation } from "../simulator/PlayedSimulation.ts";
+import { MAP_PAINTINGS_FOLDER } from "./MAP_PAINTINGS_FOLDER.ts";
 import { measureGameAssets } from "./measureGameAssets.ts";
 import { MATCH_PICTURES } from "./MATCH_PICTURES.ts";
 import { measureMatchPictures } from "./measureMatchPictures.ts";
@@ -25,7 +26,7 @@ export async function runProjectChecks(
     invariants: simulation.invariants,
     measurements: [
       ...readCheckMeasurements(CHECK_MEASUREMENTS_FILE),
-      ...measureGameAssets(MODELS_FOLDER),
+      ...measureGameAssets([MODELS_FOLDER, MAP_PAINTINGS_FOLDER]),
       measureMatchPictures(MATCH_PICTURES),
       measureHomePictures(HOME_PICTURES),
       ...measureTechPictures(TECH_PICTURES_FOLDER),
