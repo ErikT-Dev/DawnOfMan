@@ -65,13 +65,13 @@ event on a tile that two events name. See "3 (+5)" and the new icons.
 
 ## Known gaps
 
-The new look of the map (18) and of everything around it (19).
+The new look of the map and of everything around it (18).
 
 ## Exit criteria
 
 Everything in `kit/process/plan.md` "What every phase must meet", and:
 
-- The note keeps its name `- ready` after this deploy: phase 19 finishes it.
+- The note keeps its name `- ready` after this deploy: phase 18 finishes it.
 - Every rule in the note's points 3, 19 and 20 has a scenario for each case it names.
 
 ## For the owner's approval

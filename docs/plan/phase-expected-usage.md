@@ -40,9 +40,8 @@ the weekly usage of 02 and 03 was not noted.
 | 14 Match history, daily limits and maintenance | 12-18 %               | 2.0-3.0 M           | 3-4 h                | 36 % (18 % shown in a 2× week, doubled) | 9.0 M | 10.0 h |
 | 16 Map, panels and tech pictures               | 60-95 %               | 15-24 M             | 20-32 h              | 78 % (39 % shown in a 2× week, doubled) | 17.6 M | 20.4 h |
 | 17 Rules, moving and icons                     | 25-40 %               | 6-9 M               | 7-11 h               |                     |                   |  |
-| 18 The painted map                             | 30-50 %               | 7-12 M              | 8-14 h               |                     |                   |  |
-| 19 Everything around the map                   | 35-55 %               | 8-13 M              | 9-15 h               |                     |                   |  |
-| 20 Readiness                                   | 8-14 %                | 1.4-2.4 M           | 2-4 h                |                     |                   |  |
+| 18 The new look                                | 60-100 %              | 14-24 M             | 16-28 h              |                     |                   |  |
+| 19 Readiness                                   | 8-14 %                | 1.4-2.4 M           | 2-4 h                |                     |                   |  |
 
 ## Why each phase is expected to take what it does
 
@@ -66,10 +65,10 @@ the weekly usage of 02 and 03 was not noted.
 - **16** (written 2026-12-26, from phases 11 to 14, where 1 M new tokens was about 4 %): the largest
   phase so far. Two rule changes through the engine, server and simulator, nearly every part of the
   game screen, and 456 pictures drawn one by one in 13 batches.
-- **17** (written 2026-12-28, like 18 and 19, from phases 12 to 16, where 1 M new tokens was about
+- **17** (written 2026-12-28, like 18, from phases 12 to 16, where 1 M new tokens was about
   4 %): three rule changes through the engine, server, bots and simulator, and small screen changes.
 - **18:** the map drawn in a new way. The pictures are approved and their generators exist, but how
   flat paintings behave in the game is not known until the trial, so it is the least certain.
-- **19:** every screen of the site gets a new look, with screenshots at three sizes.
-- **20** (15 until 2026-12-28): every check required, the awake-time check on the live site and a clean start at save
+  Every other screen gets the new look too, with screenshots at three sizes.
+- **19** (15 until 2026-12-28): every check required, the awake-time check on the live site and a clean start at save
   version 1. Lowered on 2026-12-26, when the card pictures moved to 16.

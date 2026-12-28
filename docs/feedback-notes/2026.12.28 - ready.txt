@@ -12,16 +12,15 @@ How to read this note
 
 Order (agreed with the owner)
 
-   - The note is built in three phases, before phase 20 (Readiness):
-        Phase 17: rules, moving and icons     points 3 and 14 to 20
-        Phase 18: the map                     points 2, 4 and 5
-        Phase 19: everything around the map   points 1 and 6 to 13
-   - Phase 18 starts with a small trial in the real game. The owner looks at it before the rest of
-     the map is painted.
-   - Maintenance: the owner switches it on just before phase 17 goes live and off after the check.
-     It is switched on again before phase 18 goes live and stays on until phase 19 is live and
-     checked.
-   - The note is marked deployed only after phase 19.
+   - The note is built in two phases, before phase 19 (Readiness):
+        Phase 17: rules, moving and icons   points 3 and 14 to 20
+        Phase 18: the new look              points 1, 2 and 4 to 13
+   - Phase 18 starts with a small trial of the map in the real game. The owner looks at it before
+     the rest of the map is painted.
+   - The new look goes live all at once. Until then players see the old look.
+   - Maintenance: for each phase, the owner switches it on just before the phase goes live and off
+     after the check.
+   - The note is marked deployed only after phase 18.
 
 
 1. Home screen: one cave painting as the background (see design)
