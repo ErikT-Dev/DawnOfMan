@@ -114,6 +114,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   work. Option: close them all for good. Shows up in the list of saved games. Easy to undo before the deploy.
 - Protected (WF-04), item 3: `tools/harness/matchValueForThen.ts` reads the new field `face_up_hexes`; `tools/simulator/simulateMatch.test.ts` has 3 other seeds,
   because the matches play out differently now (Q180.3). What it expects is unchanged.
+- Protected (WF-04), item 4.2: `tools/harness/viewsForThen.ts` and the new `foodPricesForThen.ts` read the new field `prices`;
+  `tools/simulator/findViewProblems.ts` compares the new prices in the view.
 
 ## Waiting for the owner
 
@@ -194,9 +196,16 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
   - For later items: 4.2: `realPriceOf(tribe, cost, "paid_in_health")` gives the price to show, in negative amounts and without the zeros; it is undefined when the tribe
     cannot pay. The costs are `SCOUT_COST`, `forageEffectOf(tribe, hexForagedBy(tribe, hex))`, `SPIRIT_GUIDANCE_PRICES` with `SPIRIT_GUIDANCE_COST`, and an ability's `cost`.
     The view already offers the tiles to scout without Food. 5: the bots still never scout without Food or forage a Birth hex they lack the Food for.
-- [ ] **4.2 Health pays for missing Food: the view and the screen** (small). UI2.11; the scenarios of `payments.yaml` that read `prices`. The view gives the real price
+- [x] **4.2 Health pays for missing Food: the view and the screen** (small). UI2.11; the scenarios of `payments.yaml` that read `prices`. The view gives the real price
   of each action that costs Food, from the one place of 4.1. Buttons: Scout, Forage the land, spirit guidance 4 (`SpiritGuidanceList.tsx`), abilities
   (`AbilityControl.tsx`). The board keeps the tile's own price (Q177.4). Harness: `prices` (`viewsForThen.ts`).
+  - Done (2026-12-28). `own.foodPrices` in the view (`foodPricesOf.ts`) gives each action that costs Food its price in Food and Health and how much Food is missing; the
+    buttons show it only when Food is missing: "Scout: -1 Health", "Forage the land: -3 Food -5 Health". The last 3 scenarios of `payments.yaml` pass. `PROTOCOL_VERSION`
+    stays 16 (15 is live) and the saved state is unchanged.
+  - An action the tribe cannot pay has no price in the view; its button then looks as before and is refused with the reason.
+  - `e2e/unitActions.spec.ts` counts a Birth tile as one a new tribe can forage (3 Food and 5 Health), and shows the prices on a made-up island. Its screenshots were
+    not committed (the finisher retakes them). The full check took 4.44 minutes.
+  - For later items: 6: the "Scout" button's name can end in a price, so the browser helpers find it with `/^Scout\b/u`.
 - [ ] **5 The bots and the simulator** (small). The invariant `payments-leave-health` is in `invariants.yaml`. `canPayKeepingHealth.ts`, `scoutIntents.ts`,
   `forageIntents.ts`, `neededForage.ts`. Watch `simulated-match-ends` and `awake-seconds-per-action` (9.79 of 10 when phase 16 last noted it, and it moves with the bots).
 - [ ] **6 Moving with one click** (small). Point 17; UI2.2. A `TileToChoose` with `action: null` is already taken with one click, as "Uncover" is: `moveChoiceOf.ts`
