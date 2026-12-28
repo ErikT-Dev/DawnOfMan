@@ -321,6 +321,7 @@ Findings:
 | Builder 6 and 7 | 36 | 232,226 | 51 | done |
 | Builder 8 and 9 | 13 | 203,621 | 44 | done |
 | Builder 10 | 16 | 192,455 | 24 | done |
+| Finisher | 42 | 147,605 | 50 | done, 1 finding |
 
 ## Report
 
