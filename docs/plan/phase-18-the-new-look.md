@@ -248,6 +248,7 @@ For the finisher, besides `phase-helpers.md`:
 
 | Job | Minutes | Tokens | Tool calls | Result |
 |---|---|---|---|---|
+| Starter | 19 | 250,455 | 44 | done |
 
 ## Report
 
