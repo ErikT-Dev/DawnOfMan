@@ -1,7 +1,12 @@
-import { isInsideTile } from "./tile_edge.mjs";
+import { highestInsideTile, isInsideTile, widestInsideTile } from "./tile_edge.mjs";
 
 const REACH = 150;
 const TRIES_FOR_EACH = 60;
+const EDGE_MARGIN = 6;
+const CRAG_HALF_WIDTH = 0.57;
+const CRAG_FOOT = 0.13;
+const PEAK_ASIDE = 0.12;
+const PEAK_HEIGHT = 1.08;
 
 export const scatter = (random, { count, gap, margin, fits = () => true }) => {
   const spots = [];
@@ -16,9 +21,22 @@ export const scatter = (random, { count, gap, margin, fits = () => true }) => {
   return spots;
 };
 
-export const topStaysInside = (height) => (x, y) => isInsideTile(x, y - height, 12);
+export const treeStaysInside =
+  ({ height, halfWidth, widestAt }) =>
+  (x, y) =>
+    isInsideTile(x, y - height, 12) &&
+    isInsideTile(Math.abs(x) + halfWidth, y - height * widestAt, EDGE_MARGIN);
 
-export const isInClearing = ({ x, y }) => Math.abs(x) < 128 && y > -88 && y < 74;
+export const keptInside = (place) => {
+  const halfWidth = place.width * CRAG_HALF_WIDTH;
+  const side = Math.sign(place.x);
+  const farthest = widestInsideTile(place.y + place.height * CRAG_FOOT, EDGE_MARGIN) - halfWidth;
+  const x = side * Math.min(Math.abs(place.x), Math.max(0, farthest));
+  const highest = place.y + highestInsideTile(Math.abs(x) + place.width * PEAK_ASIDE, EDGE_MARGIN);
+  return { ...place, x, height: Math.min(place.height, highest / PEAK_HEIGHT) };
+};
+
+export const isInClearing = ({ x, y }) => Math.abs(x) < 108 && y > -88 && y < 74;
 
 export const varied = (random, isMirrored, places) => {
   const side = isMirrored ? -1 : 1;

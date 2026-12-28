@@ -19,7 +19,7 @@ const withPatches = (rgb, patches, x, y) =>
       );
 
 export const landGround =
-  ({ dark, light: pale, patches }) =>
+  ({ dark, light: pale, patches, isMottled = false }) =>
   (place) => {
     const { x, y, noiseX, noiseY, grain, middle, light, pool, poolAbove } = place;
     const outside = distanceOutsideTile(x, y);
@@ -29,7 +29,8 @@ export const landGround =
     }
     const broad = layeredNoise(noiseX / 150 + 30, noiseY / 120 + 60, 4);
     const tone = clamp((middle - 0.3) * 1.5 + (broad - 0.45) * 0.9);
-    const soil = withPatches(mix(dark, pale, tone), patches, noiseX, noiseY);
+    const shades = isMottled ? 0.86 + 0.3 * middle : 1;
+    const soil = scaled(withPatches(mix(dark, pale, tone), patches, noiseX, noiseY), shades);
     const water = mix(DEEP_POOL, POOL, poolAbove * clamp(0.35 + middle));
     const roughness = light * (0.8 + 0.4 * grain);
     const brightness = roughness * (1 - pool) + pool * (0.92 + 0.1 * light);

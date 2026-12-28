@@ -1,14 +1,14 @@
+import { LAND_TYPES } from "../../../shared/LAND_TYPES";
 import { SEATS } from "../../../shared/SEATS";
 import { landSlugOf } from "../../landSlugOf";
 import { boardPaintingNameOf } from "./boardPaintingNameOf";
 import { LAND_PAINTING_VERSIONS } from "./LAND_PAINTING_VERSIONS";
 import type { NamedPainting } from "./NamedPainting";
-import { PAINTED_LANDS } from "./PAINTED_LANDS";
 import { PAINTING_FRAMES } from "./PAINTING_FRAMES";
 import { piecePaintingNameOf } from "./piecePaintingNameOf";
 
-const LANDS = PAINTED_LANDS.flatMap((land) =>
-  Array.from(Array(LAND_PAINTING_VERSIONS).keys(), (index) => `${landSlugOf(land)}-${index + 1}`),
+const LANDS = LAND_TYPES.flatMap((land) =>
+  LAND_PAINTING_VERSIONS.map((version) => `${landSlugOf(land)}-${String(version)}`),
 );
 
 export const MAP_PAINTINGS: ReadonlyArray<NamedPainting> = [

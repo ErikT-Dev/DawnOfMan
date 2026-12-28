@@ -23,14 +23,17 @@ const chalked = ({ rgb, alpha }, grain, light) => ({
   alpha: grain < 0.27 ? alpha * smoothStep(0.17, 0.27, grain) * 0.45 + alpha * 0.55 : alpha,
 });
 
-const lit = (rgb, fire) =>
+const lit = (rgb, fire, warmth) =>
   rgb.map(
     (value, index) =>
       (value * (1 + fire * FIRELIGHT.stronger[index]) + fire * FIRELIGHT.added[index]) *
-      WARMTH[index],
+      warmth[index],
   );
 
-export const finishPainting = (brush, { offset, groundAt = () => NOTHING, shadowReach }) => {
+export const finishPainting = (
+  brush,
+  { offset, groundAt = () => NOTHING, shadowReach, warmth = WARMTH },
+) => {
   const { frame, layers } = brush;
   const { width, scale, centreX, centreY } = frame;
   const lightAt = createLight(frame, offset);
@@ -57,6 +60,6 @@ export const finishPainting = (brush, { offset, groundAt = () => NOTHING, shadow
     const dark = (shade[index] / 255) * shadowReach(place);
     const thing = chalked(thingAt(column, row), place.grain, place.light);
     const painted = over(thing, underShadow(ground, dark));
-    return { rgb: lit(painted.rgb, glow[index] / 255), alpha: painted.alpha };
+    return { rgb: lit(painted.rgb, glow[index] / 255, warmth), alpha: painted.alpha };
   });
 };

@@ -1,4 +1,4 @@
-import { scatter, topStaysInside } from "../paint/scatter.mjs";
+import { scatter, treeStaysInside } from "../paint/scatter.mjs";
 import { oak, specks, tuft } from "./plants.mjs";
 
 const TALLEST_OAK = 72;
@@ -6,8 +6,12 @@ const GRASS = [102, 98, 48];
 const FALLEN_LEAVES = [134, 78, 36];
 
 const oaks = (random) => {
-  const fitsBelowTheEdge = topStaysInside(TALLEST_OAK - 10);
-  const fits = (x, y) => (y < -4 || Math.abs(x) > 110) && fitsBelowTheEdge(x, y);
+  const fitsBelowTheEdge = treeStaysInside({
+    height: TALLEST_OAK - 5,
+    halfWidth: TALLEST_OAK * 0.42,
+    widestAt: 0.7,
+  });
+  const fits = (x, y) => (y < -4 || Math.abs(x) > 104) && fitsBelowTheEdge(x, y);
   return scatter(random, { count: 17, gap: 33, margin: 24, fits }).map((spot) => ({
     y: spot.y,
     spot,
@@ -47,5 +51,4 @@ const leaves = (random) =>
 export const forest = {
   ground: { dark: [44, 42, 25], light: [80, 70, 38], patches: null },
   thingsOf: (random) => [...oaks(random), ...grass(random), ...leaves(random)],
-  poolsOf: () => [],
 };

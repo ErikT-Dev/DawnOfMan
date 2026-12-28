@@ -5,6 +5,7 @@ import { chromium } from "@playwright/test";
 import sharp from "sharp";
 import { BOARD_FRAME, HUMAN_FRAME, TILE_FRAME } from "./paint/frames.mjs";
 
+const PAINTERS = 3;
 const ORIGIN = "http://paint.localhost";
 const FOLDER = fileURLToPath(new URL(".", import.meta.url));
 
@@ -27,17 +28,35 @@ const frameOf = (name) => {
 };
 
 const browser = await chromium.launch();
-const page = await browser.newPage();
-page.on("pageerror", (error) => console.error(error.message));
-await page.route(`${ORIGIN}/**`, (route) => {
-  const { pathname } = new URL(route.request().url());
-  return pathname === "/"
-    ? route.fulfill({ contentType: "text/html", body: "<!doctype html>" })
-    : route.fulfill({ path: `${FOLDER}${pathname.slice(1)}`, contentType: "text/javascript" });
-});
-await page.goto(ORIGIN);
 
-const allNames = await page.evaluate(async () => {
+const openPainter = async () => {
+  const page = await browser.newPage();
+  page.on("pageerror", (error) => console.error(error.message));
+  await page.route(`${ORIGIN}/**`, (route) => {
+    const { pathname } = new URL(route.request().url());
+    return pathname === "/"
+      ? route.fulfill({ contentType: "text/html", body: "<!doctype html>" })
+      : route.fulfill({ path: `${FOLDER}${pathname.slice(1)}`, contentType: "text/javascript" });
+  });
+  await page.goto(ORIGIN);
+  return page;
+};
+
+const paint = async (page, name) => {
+  const url = await page.evaluate(async (wanted) => {
+    const { PAINTINGS } = await import("/PAINTINGS.mjs");
+    return PAINTINGS[wanted]();
+  }, name);
+  const bytes = await sharp(Buffer.from(url.split(",")[1], "base64"))
+    .resize({ width: Math.round(frameOf(name).width * pixelsPerUnit) })
+    .webp({ quality, alphaQuality: 50, effort: 6 })
+    .toBuffer();
+  writeFileSync(`${values.out}/${name}.webp`, bytes);
+  console.log(`${name}: ${bytes.length} bytes`);
+};
+
+const painters = await Promise.all(Array.from({ length: PAINTERS }, openPainter));
+const allNames = await painters[0].evaluate(async () => {
   const { PAINTINGS } = await import("/PAINTINGS.mjs");
   return Object.keys(PAINTINGS);
 });
@@ -49,16 +68,12 @@ if (names.length === 0) {
   throw new Error(`no painting has such a name; the names are ${allNames.join(", ")}`);
 }
 mkdirSync(values.out, { recursive: true });
-for (const name of names) {
-  const url = await page.evaluate(async (wanted) => {
-    const { PAINTINGS } = await import("/PAINTINGS.mjs");
-    return PAINTINGS[wanted]();
-  }, name);
-  const bytes = await sharp(Buffer.from(url.split(",")[1], "base64"))
-    .resize({ width: Math.round(frameOf(name).width * pixelsPerUnit) })
-    .webp({ quality, alphaQuality: 50, effort: 6 })
-    .toBuffer();
-  writeFileSync(`${values.out}/${name}.webp`, bytes);
-  console.log(`${name}: ${bytes.length} bytes`);
-}
+const waiting = [...names];
+await Promise.all(
+  painters.map(async (page) => {
+    while (waiting.length > 0) {
+      await paint(page, waiting.shift());
+    }
+  }),
+);
 await browser.close();

@@ -2,11 +2,10 @@ import { describe, expect, it } from "vitest";
 import type { FaceUpHexView } from "../../../shared/FaceUpHexView";
 import type { HexKey } from "../../../shared/HexKey";
 import { LAND_TYPES } from "../../../shared/LAND_TYPES";
+import { hexNeighbours } from "../../hexNeighbours";
+import { FOG_HEXES } from "../FOG_HEXES";
 import { landPaintingNameOf } from "./landPaintingNameOf";
 import { MAP_PAINTINGS } from "./MAP_PAINTINGS";
-import { PAINTED_LANDS } from "./PAINTED_LANDS";
-
-const PLACES: ReadonlyArray<HexKey> = ["0,0", "1,0", "2,-1", "-3,2", "4,1", "-2,-2", "0,5", "3,3"];
 
 const FOREST: FaceUpHexView = {
   kind: "face_up",
@@ -23,16 +22,24 @@ const FOREST: FaceUpHexView = {
 };
 
 describe("landPaintingNameOf", () => {
-  it("names a loaded painting for every painted land and none for the other lands", () => {
-    const loaded = MAP_PAINTINGS.map(({ name }) => name);
-    for (const land of LAND_TYPES) {
-      const names = PLACES.flatMap((at) =>
+  it("uses every loaded painting of every land, and no other", () => {
+    const loaded = MAP_PAINTINGS.filter(({ layer }) => layer === "land").map(({ name }) => name);
+    const used = LAND_TYPES.flatMap((land) =>
+      FOG_HEXES.flatMap((at) =>
         [true, false].map((isTaken) => landPaintingNameOf({ ...FOREST, at, land }, isTaken)),
-      );
-      const isPainted = PAINTED_LANDS.includes(land);
-      expect(names.every((name) => name !== null && loaded.includes(name))).toBe(isPainted);
-      expect(names.every((name) => name === null)).toBe(!isPainted);
+      ),
+    );
+    expect(new Set(used)).toEqual(new Set(loaded));
+  });
+
+  it("never gives two neighbours of one land the same picture, with or without a piece", () => {
+    function versionAt(at: HexKey, isTaken: boolean): string | undefined {
+      return landPaintingNameOf({ ...FOREST, at }, isTaken)?.replace("-clear", "");
     }
+    const alike = FOG_HEXES.flatMap((at) =>
+      hexNeighbours(at).filter((next) => versionAt(at, false) === versionAt(next, true)),
+    );
+    expect(alike).toEqual([]);
   });
 
   it("clears the middle of the tile for a piece or an event", () => {

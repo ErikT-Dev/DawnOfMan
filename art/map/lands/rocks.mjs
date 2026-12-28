@@ -1,7 +1,9 @@
 import { closed, colour, SOOT } from "../paint/brush.mjs";
 
 const RIDGE_LIGHT = [184, 164, 134];
+const SNOW = [206, 210, 208];
 const SLOPE_STEPS = 11;
+const SNOW_STROKES = 190;
 
 const outlineOf = (random, { x, y, width, height }) => {
   const peak = random.between(0.38, 0.56);
@@ -68,6 +70,25 @@ const cracks = (brush, random, { x, y, width, height }) => {
   }
 };
 
+const snow = (brush, random, [topX, topY], { width, height }) => {
+  for (let index = 0; index < SNOW_STROKES; index++) {
+    const down = random.next();
+    const across = random.between(-1, 1) * (0.05 + down * 0.25);
+    const x = topX + across * width;
+    const y = topY + down * 0.4 * height;
+    if (down <= 0.55 + 0.45 * Math.abs(Math.sin(across * 30))) {
+      brush.line(
+        [
+          [x, y],
+          [x + random.between(-3, 3), y + random.between(5, 13)],
+        ],
+        random.between(2.5, 5),
+        colour(SNOW, (across < 0.02 ? 1.05 : 0.68) * random.between(0.88, 1.1)),
+      );
+    }
+  }
+};
+
 export const crag = (brush, random, place) => {
   const { x, y, width, rgb } = place;
   brush.shadow(x, y, width * 0.7, width * 0.16, 0.8);
@@ -82,6 +103,9 @@ export const crag = (brush, random, place) => {
   brush.within(outline, () => {
     hatch(brush, random, place, ridge);
     cracks(brush, random, place);
+    if (place.isSnowy === true) {
+      snow(brush, random, slope[top], place);
+    }
   });
   brush.line(slope.slice(1, top + 2), 2, colour(RIDGE_LIGHT, 1, 0.6));
 };

@@ -12,7 +12,7 @@ import { human } from "./pieces/human.mjs";
 import { settlement } from "./pieces/settlement.mjs";
 import { TRIBES } from "./pieces/TRIBES.mjs";
 
-const VERSIONS = [1, 2];
+const VERSIONS = [1, 2, 3, 4, 5, 6];
 const HUMAN_SIZE = 1.2;
 const LAND_NAMES = Object.keys(LANDS);
 
@@ -32,7 +32,8 @@ const paintLand = (name, version, isCleared) => {
   const seed = 100 * (LAND_NAMES.indexOf(name) + 1) + version;
   const look = { isCleared, isMirrored: version % 2 === 0 };
   const brush = createBrush(TILE_FRAME);
-  land.poolsOf(createRandom(seed), look).forEach((pool) => paintPool(brush, pool));
+  const pools = land.poolsOf?.(createRandom(seed), look) ?? [];
+  pools.forEach((pool) => paintPool(brush, pool));
   land
     .thingsOf(createRandom(seed), look)
     .filter(({ spot, leavesTheClearing }) => {
@@ -41,9 +42,10 @@ const paintLand = (name, version, isCleared) => {
     .sort((first, second) => first.y - second.y)
     .forEach(({ draw }) => draw(brush));
   return finishPainting(brush, {
-    offset: { x: seed * 7.3, y: seed * 3.1 },
-    groundAt: landGround(land.ground),
+    offset: { x: seed * 97.3, y: seed * 61.1 },
+    groundAt: land.groundAt ?? landGround(land.ground),
     shadowReach: onlyOnTheTile,
+    warmth: land.warmth,
   });
 };
 

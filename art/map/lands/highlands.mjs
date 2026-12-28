@@ -1,4 +1,4 @@
-import { scatter, varied } from "../paint/scatter.mjs";
+import { keptInside, scatter, varied } from "../paint/scatter.mjs";
 import { specks, tuft } from "./plants.mjs";
 import { boulder, crag } from "./rocks.mjs";
 
@@ -22,17 +22,15 @@ const CRAGS_AROUND_A_CLEARING = [
 ];
 
 const crags = (random, { isCleared, isMirrored }) =>
-  varied(random, isMirrored, isCleared ? CRAGS_AROUND_A_CLEARING : CRAGS).map((place) => ({
-    y: place.y,
-    spot: place,
-    draw: (brush) =>
-      crag(brush, place.random, {
-        ...place,
-        width: place.width * 0.86,
-        height: place.height * 0.72,
-        rgb: CRAG_ROCK,
-      }),
-  }));
+  varied(random, isMirrored, isCleared ? CRAGS_AROUND_A_CLEARING : CRAGS)
+    .map((place) =>
+      keptInside({ ...place, width: place.width * 0.86, height: place.height * 0.72 }),
+    )
+    .map((place) => ({
+      y: place.y,
+      spot: place,
+      draw: (brush) => crag(brush, place.random, { ...place, rgb: CRAG_ROCK }),
+    }));
 
 const heather = (random) =>
   scatter(random, {
@@ -97,5 +95,4 @@ export const highlands = {
       ...grass(forPlants),
     ];
   },
-  poolsOf: () => [],
 };

@@ -29,9 +29,14 @@ export const distanceOutsideTile = (x, y) => {
   return Math.max(distance, -60);
 };
 
-export const isInsideTile = (x, y, margin) => {
-  const across = Math.abs(x);
-  const down = Math.abs(y) / SQUASH;
+export const widestInsideTile = (y, margin) => {
   const reach = HALF_WIDTH - margin;
-  return across < reach && across / 2 + (down * Math.sqrt(3)) / 2 < reach;
+  return Math.min(reach, 2 * reach - (Math.abs(y) / SQUASH) * Math.sqrt(3));
 };
+
+export const highestInsideTile = (x, margin) => {
+  const reach = HALF_WIDTH - margin;
+  return Math.abs(x) < reach ? ((2 * reach - Math.abs(x)) * SQUASH) / Math.sqrt(3) : 0;
+};
+
+export const isInsideTile = (x, y, margin) => Math.abs(x) < widestInsideTile(y, margin);
