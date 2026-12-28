@@ -410,6 +410,7 @@ Releaser (2026-12-28): the branch check on `2ed0e4f` failed, run 52351758680 ("S
 | Phase reviewer | 4 | 275,575 | 47 | done, 7 findings |
 | Fixer F2, F5, F6 | 13 | 142,086 | 19 | done |
 | Fixer F1, F3, F4, F7, F8 | 26 | 230,711 | 46 | done |
+| Releaser | 27 | 136,453 | 44 | partial, the branch check failed |
 
 ## Report
 
