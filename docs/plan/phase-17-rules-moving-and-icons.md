@@ -397,6 +397,7 @@ Fixer of F1, F3, F4, F7 and F8 (2026-12-28): `npm run check` passed in 4.4 minut
 | Finisher | 42 | 147,605 | 50 | done, 1 finding |
 | Phase reviewer | 4 | 275,575 | 47 | done, 7 findings |
 | Fixer F2, F5, F6 | 13 | 142,086 | 19 | done |
+| Fixer F1, F3, F4, F7, F8 | 26 | 230,711 | 46 | done |
 
 ## Report
 
