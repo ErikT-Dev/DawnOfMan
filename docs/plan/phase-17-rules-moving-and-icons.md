@@ -119,10 +119,10 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 - [x] **Publishing the rulebook page again** (claude.ai, "Dawn of Man rules"), for this whole phase. The owner agreed on 2026-12-28 to both: now with the new
   rules, and again after item 8 with the new icons. The first is done (version 1798465436-bb18); the second is item 9.
-- [ ] **The live site's secret, stored once** (item 10; only the local file is still open), so that a deploy can switch maintenance by itself. Needed before the deploy, not before building. It is
+- [x] **The live site's secret, stored once** (item 10; both copies stored 2026-12-28), so that a deploy can switch maintenance by itself. Needed before the deploy, not before building. It is
   the value of the Worker secret `SITE_SECRET`, from your password manager; the one in `.dev.vars` is for the local site and may differ. Claude never sees it.
   - [x] **The GitHub secret `SITE_SECRET`** (stored by the owner, 2026-12-28; `gh secret list` names it). The value has not been checked against the live site.
-  - [ ] **The local file `.env.site-secret`**, with the same value. In a Git Bash window of your own (not Claude Code's `!` prompt, since step 2 asks for the
+  - [x] **The local file `.env.site-secret`** (stored by the owner, 2026-12-28; the live site accepted it on a read of `/site/maintenance`), with the same value. In a Git Bash window of your own (not Claude Code's `!` prompt, since step 2 asks for the
     value):
     1. `cd "/d/03. Code/DawnOfMan"`
     2. `read -rsp "Site secret: " s && test -n "$s" && printf '%s' "$s" > .env.site-secret; unset s`, paste the value (nothing shows) and press Enter. This makes the
@@ -226,6 +226,7 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
 |---|---|---|---|---|
 | Starter and builder 1 | 18 | 354,042 | 58 | done |
 | Builder 2 | 20 | 195,775 | 42 | done |
+| Builder 3 | 33 | 205,692 | 41 | done |
 
 ## Report
 
