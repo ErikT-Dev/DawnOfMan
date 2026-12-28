@@ -121,6 +121,10 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Protected (WF-04), item 5: `tools/simulator/` checks the invariant `payments-leave-health` (`findPaymentProblems.ts`, `paidCostOf.ts`), counts the payments in Health
   for Food, and `simulateMatch.test.ts` has 1 other seed, because the bots play differently; what it expects is unchanged. `tools/harness/GAME_DRIVER.ts` lists
   `face_up_hexes`, without which 4 scenarios of item 3 never ran.
+- Q182.1: the second click of a double click never moves a unit or lets it stay, so a double click on the last tile to uncover only uncovers it. Option: a short wait
+  before "Move here" can be clicked. Shows up on the map while scouting; UI2.2. Easy to undo.
+- Q182.2: the four counts in the tribes panel have no equal columns any more, and age goes to a second line when the numbers are long. Option: smaller numbers in equal
+  columns. Shows up in the tribes panel. Easy to undo.
 
 ## Waiting for the owner
 
@@ -230,8 +234,9 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
   - Nothing differs. The full check took 4.36 minutes. The only scenario that names UI2.2 (one event per tile, in `events.yaml`) runs and passes; the clicks are checked by the
     browser tests, as `coverage-exceptions.yaml` says. The "Stay" path of `scoutAndMove.ts` was tried in 3 real rooms by making it choose that path once.
   - For later items: `sentIntents.ts` in `e2e/` gives what a page really sent. A double click on the last tile to uncover can also move the unit, when the answer comes
-    between the two clicks; the note does not speak of it, so nothing was built against it. The picture `tile-chosen` is gone; other new screenshots were not
-    committed (the finisher retakes them).
+    between the two clicks (fixed, below). The picture `tile-chosen` is gone; other new screenshots were not committed (the finisher retakes them).
+  - Follow-up (2026-12-28): the double click did move the unit, shown by a test in `GameScreenScouting.test.tsx`. `useTileChoosing.ts` now ignores the second click of a
+    double click on a tile taken with one click (`useRepeatedClick.ts`, Q182.1). `scoutOnMap.spec.ts` shows it on the tile and on its label in a real browser.
 - [x] **7 Victory points as "3 (+5)"** (small). Point 14; SC1.4, UI2.4, UI2.6. `pointBoxesOf.ts`, `tribeCardLine.ts` and the tribes panel. The view has both numbers; the
   total after the match is their sum (`winnersOf.ts`, `totalPointsOf.ts`).
   - Done (2026-12-28). `victoryPointsText.ts` gives "3 (+5)", or only the total once the view has winners, to the stats board (own and another tribe's) and the tribes
