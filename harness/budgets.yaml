@@ -122,7 +122,7 @@
 - id: home-pictures
   name: The pictures the lobby loads
   limit: 300
-  unit: KB, the largest of the 3 home backgrounds plus the hide's picture and edge
+  unit: KB, the largest of the 3 home backgrounds plus the hide's picture and edge and the painted font
   measured: harness project check, summing the files
   why: One visit loads one background, and the lobby must open quickly.
 - id: match-pictures

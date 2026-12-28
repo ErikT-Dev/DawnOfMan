@@ -12,11 +12,12 @@ function pictureOf(name: string, bytes: number): string {
   return file;
 }
 
-it("counts the largest background with the hide and its edge", () => {
+it("counts the largest background with the hide, its edge and the painted font", () => {
   const backgrounds = [pictureOf("dawn.webp", 100_000), pictureOf("cave.webp", 150_000)];
   const panel = [pictureOf("hide.webp", 50_000), pictureOf("edge.webp", 36_000)];
-  expect(measureHomePictures({ backgrounds, panel })).toEqual({
+  const font = pictureOf("painted.woff2", 12_000);
+  expect(measureHomePictures({ backgrounds, panel, font })).toEqual({
     budget: "home-pictures",
-    value: 236,
+    value: 248,
   });
 });
