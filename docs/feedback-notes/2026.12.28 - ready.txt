@@ -1,0 +1,304 @@
+How to read this note
+
+   - Where a picture and the text differ, the text wins.
+   - Where two pictures differ, the newest wins: approved-whole-screen.png for the whole game screen
+     and approved-land-colours.png for the lands. The numbers, names and texts in the pictures are
+     only examples.
+   - Points 3, 19 and 20 change the rules, 17 changes how a unit is moved, and 14 changes which
+     numbers are shown. All other points change only the look.
+   - A few small things are not drawn, such as the pale "Stay here" label, other versions of the
+     storm, the animals and the baskets, and the look of a button when the mouse is over it. They
+     are drawn while building, in the same style, and the owner sees them before they go live.
+
+Order (agreed with the owner)
+
+   - The note is built in three phases, before phase 15 (Readiness):
+        Phase 17: rules, moving and icons     points 3 and 14 to 20
+        Phase 18: the map                     points 2, 4 and 5
+        Phase 19: everything around the map   points 1 and 6 to 13
+   - Phase 18 starts with a small trial in the real game. The owner looks at it before the rest of
+     the map is painted.
+   - Maintenance: the owner switches it on just before phase 17 goes live and off after the check.
+     It is switched on again before phase 18 goes live and stays on until phase 19 is live and
+     checked.
+   - The note is marked deployed only after phase 19.
+
+
+1. Home screen: one cave painting as the background (see design)
+
+Replace the 3 background pictures on the home screen (the lobby) with one new picture:
+   - design/sketches/dark-backgrounds/approved-lobby.png
+
+The picture is a dark brown cave wall lit by fire, in the style of the real cave paintings of
+Altamira. The animals are filled with colour, not outlined, and their shapes are a bit distorted.
+There are no hand prints.
+   - One picture is enough: it is always the same one. The random choice, one per visit, goes away.
+   - The Night camp, Sunrise hunt and Painted cave pictures are removed.
+   - All the screens that show the home screen's background today show this picture.
+
+
+2. Game screen: new background behind the map (see design)
+
+Replace the drawn prehistoric sea around the map with a new picture in the same cave painting style:
+   - design/sketches/dark-backgrounds/approved-game.png
+
+The picture is a cracked cave wall, dark blue overall.
+   - The wall is not one tone: it has slightly darker and brighter areas.
+   - It does not distract from the game: only a few animals, in faded colours, with soft cracks and
+     few waves.
+   - No animal appears on both the left and the right of the screen. On the left are the whale, the
+     octopus and the fish; on the right are the sea serpent, the turtle and the stingray.
+   - As today, the picture stays still and fills the screen; the map moves and zooms over it.
+
+
+3. RULE CHANGE: only one event per tile
+
+   - Only one event can happen on a tile.
+   - The events are ranked:
+        1. Inhospitable
+        2. Easy going
+        3. Plenty
+   - If several events name a type the tile has, only the one with the smallest number happens
+     there. The others do nothing on that tile.
+   - The bar at the top still shows all 3 events.
+   - The map shows only the event that happens: its picture on the tile and its one colour under
+     the info board. The boards with two colours go away.
+
+
+4. Map: new painted look for the tiles, fog and sea (see design)
+
+Redraw the map in the same dark, prehistoric style as the new backgrounds:
+   - design/sketches/dark-map/approved-land-and-events.png
+   - design/sketches/dark-map/approved-tile-variations.png
+   - design/sketches/dark-map/approved-land-colours.png (the final colours of the lands)
+   - design/sketches/dark-map/approved-whole-map.png (zoomed out)
+
+   - The lands' colours are the ones in approved-land-colours.png, not those in the older pictures.
+     Each land is easy to tell from the others, also zoomed out.
+   - Trees stay inside their own tile, so every tile's edge can be seen.
+   - The painted pictures replace the 3D tiles, trees, units and settlements.
+   - All 10 land types, the shore and the sea are painted as in the pictures.
+   - Tiles of the same land vary slightly: the trees, rocks, peaks and pools stand in different
+     places and sizes. Two tiles of the same land next to each other are never the same picture.
+   - The fog stands out less than the discovered tiles. It covers only small, uneven parts of their
+     edges, so the border of the discovered land is not a straight line.
+   - The info boards are pieces of light hide with a dark border. The badges are painted pebbles.
+   - Inhospitable is a violet storm. Easy going has animals and a silver edge. Plenty has baskets
+     and a green edge. The silver and the green are easy to notice.
+
+
+5. Map: units, settlements and markers in the same look (see design)
+
+   - design/sketches/dark-map/approved-units-and-settlements.png
+   - design/sketches/dark-map/approved-moving-and-exhausted.png
+   - design/sketches/dark-map/approved-scouting.png
+
+   - Human, Warrior, Leader, settlement, village, city, animal pen and grain field are painted as in
+     the pictures, in each tribe's colour.
+   - A tapped unit sits on the ground, and its badge is dark with a dashed ring.
+   - Tiles that can be chosen have a torch-like golden edge and a painted gold label. The clicked
+     tile is brighter, and its button is orange with a pale border. Moving has no such button
+     (point 17), although approved-moving-and-exhausted.png shows one.
+   - The board of the selected unit has a pale border.
+   - The land of an exhausted tile turns grey and cracked. Units on it keep their colours. The
+     exhaustion counter is a stone in the tribe's colour with a bare tree, at the top left corner
+     of the board.
+
+
+6. Buttons and boxes that are not clean rectangles (see design)
+
+   - design/sketches/dark-map/approved-whole-screen.png (the whole game screen, with the new icons)
+   - design/sketches/dark-map/approved-whole-screen-close.png (the side panels, enlarged)
+
+   - Buttons are pieces of dark tanned hide with uneven edges. "End turn" is the same hide in bright
+     ochre.
+   - The boxes inside the panels are dark, sooty patches with worn edges. The tribe whose turn it is
+     has a rough golden line around it.
+   - In the boxes on the stats board there is clear space between the painted edge and the icon.
+   - The Find icons sit on small, uneven chips. Food and Health are brush strokes of paint.
+   - The players' pictures and colour squares get rough edges too.
+   - The same style goes on every button and box in the game: lobby, windows and chat too.
+   - The layout and the texts stay as they are, except for what points 9, 11 and 14 change.
+
+
+7. Font: the original board game's font (see design)
+
+   - design/sketches/dark-map/approved-whole-screen.png
+
+   - Headings and main buttons use APREHISTORY, the original board game's font, larger and with
+     thicker strokes, as in the picture. We made the font and hold the copyright.
+   - Small text, numbers, costs, descriptions, chat and user names keep today's font. So do the small
+     buttons that name a unit or a settlement, such as "Human in Taiga".
+   - The font has no brackets, quotation marks, question marks or accented letters. A heading or
+     button that needs one must still show it.
+   - This replaces decision D4, which said the original font is not used.
+
+
+8. Lobby and the other screens outside a match (see design)
+
+   - design/sketches/dark-map/approved-lobby-panels.png
+
+   - The panels are dark smoked hide with uneven edges, in place of the bright sandy hide.
+   - The title is painted in ochre in the original font, with a painted tent beside it.
+   - The buttons, boxes and text fields have worn edges, as in point 6.
+   - Every other screen outside a match looks the same way: the waiting room, log-in, account, saved
+     games, match history, privacy and maintenance screens.
+
+
+9. Discoveries and Traditions windows (see design)
+
+   - design/sketches/dark-map/approved-discoveries.png
+   - design/sketches/dark-map/approved-traditions.png
+
+   - The cards to take are pieces of light hide, like the info boards on the map. The cards the
+     player holds are dark, worn boxes. A free holding place is a faint, broken outline.
+   - The text is easy to read: the light hide is smooth and even behind it and rough only near the
+     edges. The rough part fades into the smooth part slowly and unevenly, not like a frame.
+   - The dark boxes behind text are solid enough that the lines in the stone do not show through.
+   - The technology pictures are larger, with uneven edges. The tick box looks hand-drawn.
+   - Titles and buttons use the original font. Costs and descriptions keep the plain font.
+
+
+10. Event pictures in the top bar and the players' animal pictures (see design)
+
+   - design/sketches/dark-map/approved-event-pictures.png
+   - design/sketches/dark-map/approved-player-pictures.png
+
+   - The event pictures show the same lightning, stag and basket as the map, in a worn ring in the
+     event's colour.
+   - The 32 animals keep their shapes, but look painted on stone, with rough edges.
+   - Players still choose any two colours. The game shows them slightly earthier. When that would
+     bring the two colours too close together, it tones them down less.
+
+
+11. The box at the end of a match (see design)
+
+   - design/sketches/dark-map/approved-end-of-match.png (today's box and the new one side by side)
+
+   - The box has a worn golden edge, the original font and the new buttons.
+   - New: at the top is a painted picture of a city with a Leader and Warriors, in the winner's
+     colour.
+   - When players share the win, there is one city for each winner, side by side, each in its
+     player's colour.
+   - The picture shows a city for every winner, also for one who has no city in the match.
+   - The question about a rematch sits in a dark, worn box.
+
+
+12. The icon in the browser tab (see design)
+
+   - design/sketches/dark-map/approved-tab-icon.png
+
+   - It is the same painted tent as beside the title.
+
+
+13. The rules page (see design)
+
+   - design/sketches/dark-map/approved-rules-top.png
+   - design/sketches/dark-map/approved-rules-text.png
+   - design/sketches/dark-map/approved-rules-cards.png
+
+   - The top is the home screen's cave wall, with the painted title. The menu is dark stone.
+   - The rules are dark text on pale hide. Headings use the original font, the text keeps the plain
+     font.
+   - The cards are the same light hide as in point 9.
+   - The page has this one look for everyone. The dark version, which today comes on by itself on
+     computers set to dark mode, goes away.
+
+
+14. Victory points and end points shown together
+
+   - Show the end points in brackets after the victory points, on the stats board (the player's
+     own and another tribe's) and in the list of tribes:
+        Victory points: 3 (+5)
+   - The number in brackets is what will be added at the end of the match, as it stands now.
+   - When the match is over, only the final total is shown, for example "Victory points: 8".
+   - The separate end points number and its icon go away in both places. On the stats board,
+     victory points and age then share the first row, half each.
+   - The match record stays as it is: it already shows the total and where the points came from.
+   - The scoring rules stay the same.
+
+
+15. New icon for Culture (see design)
+
+   - design/sketches/dark-map/approved-new-icons.png (the column "New")
+
+   - Culture gets the gate of standing stones, redrawn after the original game's own sign: three
+     rounded stones with an uneven brush line and a few dots of shading. The clean, flat gate that
+     end points have today is not used.
+   - It keeps Culture's purple colour.
+   - It replaces the old Culture icon everywhere: the board, the map, the cards, the windows and the
+     rules page. The approved pictures of the map and the windows still show the old one.
+
+
+16. New icon for victory points (see design)
+
+   - design/sketches/dark-map/approved-new-icons.png (the column "New")
+
+   - Victory points get the original game's pyramid, with its staircase and the blazing sun on top,
+     in place of the star. It is drawn with the same uneven brush line.
+   - It has the victory points' own colour, not Culture's purple.
+   - It replaces the star everywhere.
+
+
+17. Moving takes one click
+
+   - Once a unit is selected, the tiles it can move to glow gold with "Move here", as today. One
+     click on such a tile moves the unit at once. The second button, "Move", goes away.
+   - The same goes for the last step of scouting: one click on "Move here" or "Stay here".
+   - Zoomed far out, where a tile has only a small gold mark, one click on the tile moves the unit too.
+   - With the keyboard, Enter on a glowing tile moves the unit at once.
+   - Dragging the map never moves a unit, also when the drag starts or ends on a glowing tile.
+   - The other choices on the map keep their second click: attack, escape, create, build,
+     domesticate, exhaust, recover, home terrain, the unit to lose and abilities.
+
+
+18. New icon for Craft (see design)
+
+   - design/sketches/dark-map/craft-owner-drawing.png (the owner's drawing)
+   - design/sketches/dark-map/approved-new-icons.png (redrawn as an icon, the column "New")
+
+   - Craft gets a fish hook with a curled top and a barbed point, in an uneven brush line, in
+     place of the flint blade.
+   - It keeps Craft's grey-blue colour.
+   - It replaces the old Craft icon everywhere.
+   - All the other icons stay as they are, apart from the pictures in point 10.
+
+
+19. RULE CHANGE: more of the map is open at the start
+
+   - When a match starts, 1 extra tile is turned face up next to each starting unit, besides the
+     tile the unit stands on. Each player has 2 starting Humans, so 4 tiles are open for each
+     player instead of 2.
+   - The tile is chosen at random from the tiles that unit could move to on its first turn. It is
+     never Mountain Belt or Sea, and a unit that starts on a mountain or water tile does not get
+     another mountain or water tile. A tile that is Inhospitable at the start is not chosen either.
+   - Only if no such tile is next to the unit, any other tile next to it is chosen, but still never
+     Mountain Belt or Sea.
+   - It costs nothing and gives nothing: it does not count as scouting.
+   - Like every face-up tile, all players see it.
+
+
+20. RULE CHANGE: Health pays for missing Food
+
+   - Whenever something costs Food and the player has too little, they pay all the Food they have and
+     1 Health for each Food that is missing. Example: a cost of 5 Food with 3 Food held is paid with
+     3 Food and 2 Health.
+   - The player never chooses the split: Food always goes first, all of it, and Health only covers
+     what is missing.
+   - This is already the rule at the end of the turn (feeding the units). It now holds for every
+     action that costs Food too: scouting (1 Food), foraging a Birth tile (6 Food and 2 Health),
+     spirit guidance 4 (9 Food) and techs that cost Food.
+   - Paying can never take Health below 1. This holds for every price in Health, not only for missing
+     Food: building, upgrading and rebuilding a settlement, foraging a tile that costs Health, and
+     spirit guidances 1, 2 and 3 (4, 6 and 8 Health). If too little Health would be left, the player
+     cannot take the action.
+        - This replaces the rule that a spirit guidance can take Health to 0 (TD2.3).
+        - Spirit guidance 3 costs 8 Health, so it needs at least 9 Health, which a tribe can only have
+          with the tradition Healthier life.
+   - Health that is lost, not paid, can still reach 0, and the player then loses a unit as today:
+     attacks, Inhospitable tiles, and too little Food or upkeep at the end of the turn.
+   - When Health would be paid for missing Food, the game shows it before the player clicks, for
+     example "-3 Food -2 Health".
+   - Two kinds of foraging happen by themselves: the one that comes with an attack, and a city's own
+     at the end of the turn. They never use Health for missing Food. If the tribe has too little
+     Food, or the tile's own Health price would leave less than 1 Health, the tile is not foraged.
