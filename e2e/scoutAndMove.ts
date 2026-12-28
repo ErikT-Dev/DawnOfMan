@@ -78,7 +78,10 @@ export async function scoutAndMove(
     await tiles.first().click();
   }
   await expect(currentStep).toHaveText(/Move or stay$/u);
-  await tiles.filter({ hasText: lastStep }).first().click();
+  await tiles
+    .and(page.getByRole("button", { name: new RegExp(`^${lastStep}: `, "u") }))
+    .first()
+    .click();
   await expect(ownUnitOn(page, to)).toBeVisible();
   return { turnedUp: second === undefined ? [first.at] : [first.at, second], movedTo: to };
 }

@@ -13,6 +13,7 @@ import { restartRoomOf } from "./restartRoomOf";
 import { scoutAndMove } from "./scoutAndMove";
 import { screenshot } from "./screenshot";
 import { secondWindow } from "./secondWindow";
+import { showWholeFog } from "./showWholeFog";
 import { test } from "./test";
 import { tilesToChoose } from "./tilesToChoose";
 import { visitRequests } from "./visitRequests";
@@ -132,10 +133,11 @@ test("two players play the first path through refresh and room restart", async (
     await expect(ownUnitOn(firstToPlay.page, movedTo)).toBeVisible();
     await endTurn(firstToPlay, secondToPlay);
   });
-  await test.step("the second player refreshes, scouts, moves and ends the round", async () => {
+  await test.step("the second player refreshes, zooms out, scouts, moves and ends the round", async () => {
     await secondToPlay.page.reload();
     await expect(secondToPlay.page.getByRole("heading", { name: "Round 1" })).toBeVisible();
     await expect(secondToPlay.page.getByText("Your turn")).toBeVisible();
+    await showWholeFog(secondToPlay.page);
     const scouted = await scoutAndMove(secondToPlay.page, match);
     await expect.poll(() => areFaceUp(firstToPlay.traffic, scouted.turnedUp)).toBe(true);
     await endTurn(secondToPlay, firstToPlay);
