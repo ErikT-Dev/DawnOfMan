@@ -6484,3 +6484,17 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   4. **The browser tests' scouting helper** (`e2e/scoutAndMove.ts`) lets the unit stay when none of the hexes it can turn up can be entered. With one neighbour already
      open, that is so for 43 of 10,500 tribes with 3 and 4 players (1 before), and real rooms have random islands. Option: scout from fixed seeds. Easy to undo.
 - **Where:** `src/rules/openHexesAtStart.ts`, `dealMatch.ts`, `createMatchSetup.ts`, `createIsland.ts`, `createStateFromGiven.ts`; `tools/simulator/simulateMatch.test.ts`.
+
+## Q181. How the bots pay Health for missing Food, and what the simulator checks (phase 17, item 5)
+
+- **From:** the builder of item 5 (2026-12-28).
+- **Questions and solutions:**
+  1. **When a bot pays Health for Food.** For every price, as for prices in Health before: only when at least 4 Health is left. It forages a Birth hex only when it
+     has Health left for feeding its units too. Option: pay down to 1 Health, after which the end of the turn takes units. Bots play only in tests. Easy to undo.
+  2. **What `payments-leave-health` compares.** After scouting, foraging, a spirit guidance, an ability, building, upgrading and rebuilding: the tribe has at least 1
+     Health, and it lost no more Health than the action's own price in Health plus the Food it was short of. An attack is left out: its price has no Food or
+     Health, and the Health it takes is lost, not paid. Easy to undo.
+  3. **The simulator must have seen it.** The run fails when no simulated match paid Health for missing Food, as it does for attacks and trades. Easy to undo.
+  4. **Four scenarios of item 3 never ran.** The game driver did not list the field `face_up_hexes`, so the 4 scenarios that use it were reported as "cannot run yet",
+     which the ordinary check does not fail on. The field is listed now and they pass.
+- **Where:** `src/bots/`, `tools/simulator/`, `tools/harness/GAME_DRIVER.ts`.

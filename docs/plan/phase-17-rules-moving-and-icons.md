@@ -116,6 +116,11 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   because the matches play out differently now (Q180.3). What it expects is unchanged.
 - Protected (WF-04), item 4.2: `tools/harness/viewsForThen.ts` and the new `foodPricesForThen.ts` read the new field `prices`;
   `tools/simulator/findViewProblems.ts` compares the new prices in the view.
+- Q181 (harness): the bots pay Health for missing Food while 4 Health is left, and the simulator fails when no match did. Option: bots that pay down to 1 Health.
+  Shows up only in the harness report. Easy to undo.
+- Protected (WF-04), item 5: `tools/simulator/` checks the invariant `payments-leave-health` (`findPaymentProblems.ts`, `paidCostOf.ts`), counts the payments in Health
+  for Food, and `simulateMatch.test.ts` has 1 other seed, because the bots play differently; what it expects is unchanged. `tools/harness/GAME_DRIVER.ts` lists
+  `face_up_hexes`, without which 4 scenarios of item 3 never ran.
 
 ## Waiting for the owner
 
@@ -206,8 +211,16 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
   - `e2e/unitActions.spec.ts` counts a Birth tile as one a new tribe can forage (3 Food and 5 Health), and shows the prices on a made-up island. Its screenshots were
     not committed (the finisher retakes them). The full check took 4.44 minutes.
   - For later items: 6: the "Scout" button's name can end in a price, so the browser helpers find it with `/^Scout\b/u`.
-- [ ] **5 The bots and the simulator** (small). The invariant `payments-leave-health` is in `invariants.yaml`. `canPayKeepingHealth.ts`, `scoutIntents.ts`,
+- [x] **5 The bots and the simulator** (small). The invariant `payments-leave-health` is in `invariants.yaml`. `canPayKeepingHealth.ts`, `scoutIntents.ts`,
   `forageIntents.ts`, `neededForage.ts`. Watch `simulated-match-ends` and `awake-seconds-per-action` (9.79 of 10 when phase 16 last noted it, and it moves with the bots).
+  - Done (2026-12-28). The bots scout, receive spirit guidance 4, use abilities and forage with Health for missing Food while 4 Health is left (Q181.1). The simulator
+    checks `payments-leave-health` after every such action and fails when no match paid Health for Food; `harness:phase-end` counted 129 such payments and no
+    violation. The longest simulated match took 201 rounds (263 of 400 at the phase end); `awake-seconds-per-action` is 9.48 of 10. The full check took 4.43 minutes.
+  - Differs: `SCOUT_COST` moved to `src/shared/`, since the bots cannot import the rules. One seed in `simulateMatch.test.ts` is another (66 to 54); what it expects
+    is unchanged.
+  - Found: 4 scenarios of item 3 (`face_up_hexes`) had never run, and only `harness:phase-end` fails on that. The game driver lists the field now and they pass (Q181.4).
+  - For later items: a new field in the scenario format also goes into `GAME_DRIVER.ts` or `SITE_DRIVER.ts`; look for "cannot run yet" in the harness report. The
+    ordinary run's bots build only 2 settlements in all its matches; a change to the bots that brings it to 0 fails the harness.
 - [ ] **6 Moving with one click** (small). Point 17; UI2.2. A `TileToChoose` with `action: null` is already taken with one click, as "Uncover" is: `moveChoiceOf.ts`
   and `scoutingChoiceOf.ts` give null, and `useTileChoosing.ts` does the rest. Check a drag that starts or ends on a glowing tile or its label, the small gold
   mark zoomed out, and Enter. Browser helpers that click twice: `tilesToChoose.ts`, `scoutAndMove.ts`, `moveIfPossible.ts`.
