@@ -6497,6 +6497,9 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   3. **The simulator must have seen it.** The run fails when no simulated match paid Health for missing Food, as it does for attacks and trades. Easy to undo.
   4. **Four scenarios of item 3 never ran.** The game driver did not list the field `face_up_hexes`, so the 4 scenarios that use it were reported as "cannot run yet",
      which the ordinary check does not fail on. The field is listed now and they pass.
+  5. **The price a player was shown** (added by the fixer of review finding F8, 2026-12-28). After every accepted action that has a price in the player's view, the simulator
+     takes that price off, adds the Food and Health the action gives, and compares the result with the tribe. It is part of `views-show-open-information`. Option: only
+     foraging, as `foodPricesOf.test.ts` does. Easy to undo.
 - **Where:** `src/bots/`, `tools/simulator/`, `tools/harness/GAME_DRIVER.ts`.
 
 ## Q182. A double click on the last tile to uncover, and the tribes panel's counts (phase 17, items 6 and 7)
@@ -6508,9 +6511,12 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      count of clicks, on the tile and on its label. The keyboard and separate clicks work at once. A click on the same spot within the computer's double-click time
      (usually half a second) counts as the second one. Option: wait a moment before "Move here" can be clicked, which would slow every player down. UI2.2 says it.
      Easy to undo.
-  2. **The four counts in the tribes panel have no equal columns any more** (item 7), because "23 (+14)" does not fit in a quarter of the panel at 1280 wide. With long
-     numbers age goes to a second line. Option: smaller numbers in equal columns. Easy to undo.
-- **Where:** `harness/spec/screens.md` UI2.2; `src/client/useTileChoosing.ts`, `useRepeatedClick.ts`; the tribes panel.
+     **A held key** (added by the fixer of review finding F3, 2026-12-28) did the same: the first glowing tile gets the keyboard focus, and Enter or Space still held down from
+     the step before pressed it. A glowing tile now ignores the repeats of a held key, for every choice of a tile. A new press acts at once, also a long one. UI2.2 says it.
+  2. **The four counts in the tribes panel have no equal columns any more** (item 7), because "23 (+14)" does not fit in a quarter of the panel at 1280 wide. Since the fix of
+     review finding F1 (2026-12-28), the numbers, their icons and the margins of the tribes' boxes are a little smaller on screens under 1920 wide, and all four stay on one
+     line, also "23 (+14)" beside a scroll bar. Option: the old size, with age on a second line that "Find on the map" hides. Easy to undo.
+- **Where:** `harness/spec/screens.md` UI2.2; `src/client/useTileChoosing.ts`, `useRepeatedClick.ts`, `TileChoiceButtons.tsx`; the tribes panel.
 
 ## Q183. What a release does when something goes wrong (phase 17, item 10)
 

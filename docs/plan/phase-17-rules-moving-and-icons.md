@@ -87,60 +87,85 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## For the owner's approval
 
-- Q177.3 to Q177.5: end points of 0 show as "(+0)"; a button shows its price only when Health pays for missing Food; the board of a tile keeps the tile's own
-  price. Options: no brackets at 0; prices on every button; the real price on the board. Shows up on the stats board, the tribes list and the buttons. Easy to undo.
-- Q177.6: the rule about paying holds for techs too: Cheese (-2 Food) can take Health, and Farming (-1 Health) needs at least 2 Health. Option: only the prices the
-  note names. Shows up on those abilities. Easy to undo.
-- Q177.7: moving off a tile that is both Inhospitable and Easy going costs an Action; it was free. Follows from point 3 of the note.
-- Q177.9 (harness): 3 scenarios that say the opposite of the new rules leave, with their names in `required.yaml`; 2 in `time.yaml` reach 0 Health in another way; 55
-  are new. Shows up in the harness report.
-- Q177.10 to Q177.12 (harness): 3 new fields in the scenario format, the invariant `payments-leave-health`, and new words in the exceptions for S2.4 and S2.5.
-- Protected (WF-04), `harness/required.yaml`: the names above, the new file `payments` and the new invariant, all with phase 17.
-- Q178: the deploy switches maintenance on and off by itself (added by the owner 2026-12-28). Running matches are closed and saved instead of stopping the
-  release, and the site reopens when the deploy succeeds, before the live check. Shows up at every deploy. Easy to undo.
-- Q183.1: when a release stops and maintenance was already on before it (an earlier deploy failed), it stays on. Option: switch it off, which could open a site with
-  a changed database and old code. Shows up in what `npm run release` says. Easy to undo.
-- Q183.2: when `git push` fails and GitHub does not say whether it arrived, maintenance stays on and the command says so. Option: switch it off while a deploy may be
-  running. Easy to undo.
-- Q183.3: a new workflow "Site secret" tries GitHub's copy of the secret at every branch push that starts the branch check, by reading `/site/maintenance`. A release
-  refuses until that succeeded after the secret was stored. Option: find a wrong secret only when the deploy cannot reopen the site. Shows up on GitHub. Easy to undo.
-- Q183.4: a release also refuses when changes outside `docs/` are not committed, and it runs only with the owner's approval of protected files. Easy to undo.
-- Protected (WF-04), item 10: `.github/workflows/deploy.yml` has a last job, `reopen-the-site`, that switches maintenance off after a deploy that succeeded;
-  `.github/workflows/site-secret.yml` is new (Q183.3); `kit.json` protects `tools/release/`, the new tools. `package.json` has the new commands `release`,
-  `maintenance:off` and `site-secret:check`; no command of the check changed.
-- Q183.6: a release refuses, with the site still open, when GitHub's check has not passed on exactly the code that would go live. Only documents, screenshots and the
-  approval file may differ. Option: let the check run during the deploy, with the site closed. Shows up in what `npm run release` says. Easy to undo.
-- Q183.7: after a failed `git push` the release waits up to half a minute for it to arrive after all, before it opens the site again. Option: keep the site closed
-  after every failed push. Easy to undo.
-- Q183.8: the command `npm run deploy`, which deploys with the site open, stays, with a warning in the plan's README. Option: remove it. Easy to undo.
-- Protected (WF-04), findings F2 and F6: in `.github/workflows/deploy.yml` the first job, which decides whether the code was already checked, now uses the release's own
-  tool. It ignores screenshots, looks back 50 commits instead of 5, and runs the check when GitHub gives no answer (before, no answer counted as "checked").
-  `tools/release/` has that tool and the wait after a failed push. No check is left out that ran before, except for changes to screenshots alone.
-- Q177.1: with 3 and 4 players, every neighbour of 1 in 100 start hexes is Mountain Belt, Sea or open sea. No tile can be opened there, and today such a Human can
-  not move at all. The island is now drawn again until every start hex has a neighbour a unit can stand on, so each player always gets 4 open tiles.
-  Options: open no tile there, or open one somewhere else. Shows up in who starts where; `setup.md` S2.4. Easy to undo.
-- Q177.2: the spec gets the new wording at once, so `npm run harness:check` says that the published rulebook page is out of date until item 9 publishes it.
-  Option: keep the wording in the phase file until then, as in phase 16. Shows up nowhere in the game. Easy to undo.
+Nothing here is hard to undo unless its line says so. The numbers in brackets point to `docs/plan/open-questions.md`.
 
-- Q179 (harness): the scenario of a city on an Easy going and Plenty tile starts with 1 Food instead of 2, because it left out the settlement's own +1 Food.
-  Option: keep the start and expect 1 Food, which would not test the rule. Shows up in the harness report. Easy to undo.
-- Protected (WF-04), item 2: `tools/harness/viewsForThen.ts` reads the new field `event` of a hex; `tools/simulator/findViewProblems.ts` compares the one event of a
-  hex in place of the list.
-- Q180.1: matches and saved games from before the deploy go on, from the map they have, with the new rules. Only their replays, kept to look into faults, no longer
-  work. Option: close them all for good. Shows up in the list of saved games. Easy to undo before the deploy.
-- Protected (WF-04), item 3: `tools/harness/matchValueForThen.ts` reads the new field `face_up_hexes`; `tools/simulator/simulateMatch.test.ts` has 3 other seeds,
-  because the matches play out differently now (Q180.3). What it expects is unchanged.
-- Protected (WF-04), item 4.2: `tools/harness/viewsForThen.ts` and the new `foodPricesForThen.ts` read the new field `prices`;
-  `tools/simulator/findViewProblems.ts` compares the new prices in the view.
-- Q181 (harness): the bots pay Health for missing Food while 4 Health is left, and the simulator fails when no match did. Option: bots that pay down to 1 Health.
-  Shows up only in the harness report. Easy to undo.
-- Protected (WF-04), item 5: `tools/simulator/` checks the invariant `payments-leave-health` (`findPaymentProblems.ts`, `paidCostOf.ts`), counts the payments in Health
-  for Food, and `simulateMatch.test.ts` has 1 other seed, because the bots play differently; what it expects is unchanged. `tools/harness/GAME_DRIVER.ts` lists
-  `face_up_hexes`, without which 4 scenarios of item 3 never ran.
-- Q182.1: the second click of a double click never moves a unit or lets it stay, so a double click on the last tile to uncover only uncovers it. Option: a short wait
-  before "Move here" can be clicked. Shows up on the map while scouting; UI2.2. Easy to undo.
-- Q182.2: the four counts in the tribes panel have no equal columns any more, and age goes to a second line when the numbers are long. Option: smaller numbers in equal
-  columns. Shows up in the tribes panel. Easy to undo.
+**What players notice**
+
+- **Every player always gets 4 open tiles.** With 3 and 4 players, about 1 in 100 start tiles had only Mountain Belt and Sea around it, so nothing could be opened and that
+  Human could not move. The island is now drawn again until this does not happen. Options: open no tile there, or one farther away. Shows up at the start of a match. (Q177.1)
+- **When a unit could move onto none of the tiles next to it at the start, one is opened anyway**, also an Inhospitable one, but never Mountain Belt or Sea. This is how
+  your note's point 19 was read. Shows up at the start of a match. (Q177.8)
+- **The extra open tiles are drawn last**, after the turn order and the cards, so those stay as they were. Option: draw them earlier, which would change every island.
+  Players see nothing of it. (Q180.2)
+- **End points of 0 are shown too**, as "3 (+0)", so the number always means the same. Option: no brackets at 0. Shows up on the stats board and in the tribes panel. (Q177.3)
+- **A tile's board keeps the tile's own price**, and what you would really pay stands on the button. Option: the real price on the board, which would change with every Food
+  you gain. Shows up on the map. (Q177.4)
+- **A button shows a price only when Health pays for missing Food**, as in "Scout: -1 Health". Option: a price on every button that costs Food or Health. Shows up on the
+  buttons for scouting, foraging, spirit guidance and abilities. (Q177.5)
+- **The new rule for paying holds for techs too**, so there is one rule: Cheese (-2 Food) can take Health, and Farming (-1 Health) needs at least 2 Health. Option: only the
+  prices your note names. Shows up when those abilities are used. (Q177.6)
+- **Moving off a tile that is both Inhospitable and Easy going costs an Action**; it was free. It follows from one event per tile, because Easy going does nothing there.
+  Shows up when moving. (Q177.7)
+- **A double click or a held key never moves a unit by accident.** The second click of a double click is ignored, and so is Enter or Space still held down from before. A new
+  click or press works at once. Option: a short wait before "Move here" can be clicked, which slows everyone down. Shows up on the glowing tiles. (Q182.1)
+- **On screens narrower than 1920 pixels the numbers and icons in the tribes panel are a little smaller**, so that influence, strength, points and age stay on one line. Option:
+  the old size, with age on a second line that is out of sight while "Find on the map" is open. Shows up in the tribes panel. (Q182.2)
+- **Matches and saved games from before the deploy go on**, with the tiles they have open and the new rules. They can no longer be played back from the beginning to look into a
+  fault. Option: close them all for good. Shows up in the list of saved games. Easy to undo only before the deploy. (Q180.1)
+
+**How the site is deployed**
+
+- **The deploy closes the site and opens it again by itself** (you asked for this on 2026-12-28). It closes and saves running matches, and their players can continue them
+  afterwards. Option: do not deploy while a match is running. Shows up at every deploy. (Q178.1)
+- **The switch uses the address the site already has**, `/site/maintenance`. Option: the address the kit suggests. Shows up nowhere. (Q178.2)
+- **If the site was already closed when a release began, it stays closed when that release stops**, because an earlier deploy went wrong. Option: open it, perhaps with old code
+  on a changed database. Shows up in what the release says. (Q183.1)
+- **If nobody can tell whether the new version reached GitHub, the site stays closed**, and the release names the command that opens it. Option: open it while a deploy may be
+  running. Shows up in what the release says. (Q183.2)
+- **After a push that failed, the release waits up to half a minute** for it to arrive after all, before it opens the site. Option: keep the site closed after every failed push.
+  Shows up in what the release says. (Q183.7)
+- **GitHub tries its copy of the site's secret** at every push of a branch that is checked, and a release refuses until that has worked. It only reads. Option: find a wrong
+  secret when the site cannot be opened again. Shows up on GitHub as "Site secret". (Q183.3)
+- **A release also refuses, with the site still open,** when it is not on the main branch, when work is not committed, when GitHub would refuse the push, or when you have not
+  approved the protected files. Option: find out after the site has closed. Shows up in what the release says. (Q183.4)
+- **A release refuses when GitHub's check has not passed on the code that would go live**; only documents, screenshots and the approval file may differ. Option: run the check
+  while the site is closed, for 8 minutes or more. Shows up in what the release says. (Q183.6)
+- **If a match does not close after 3 tries, the release gives up**, opens the site and deploys nothing. A request without an answer is sent up to 5 times. Option: go on and
+  cut the match off. Shows up in what the release says. (Q183.5)
+- **The old command `npm run deploy` stays**, with a warning never to use it, because the kit's rules name it. Option: remove it. Shows up nowhere. (Q183.8)
+
+**What the checks test** (shows up only in the harness report)
+
+- **3 scenarios leave, because they say the opposite of your new rules** (Q177.9): "A player without Food cannot scout", "A price in Health can take Health to 0, and the tribe
+  then loses a unit of its choice" and "The choice of a unit to lose waits after a Health price takes Health to 0". Option: none; they would fail.
+- **55 new scenarios** test the new rules, and 2 about the turn clock bring a tribe to 0 Health by an attack, since paying no longer can. What those 2 expect is unchanged.
+  Option: fewer cases than your note names. (Q177.9)
+- **The scenario format has 3 new fields**: a tile's event, the open tiles and the prices. Option: leave these untested. (Q177.10)
+- **A new check on every simulated match**: a payment leaves at least 1 Health and takes Health only for Food that is missing. Scouting, foraging, spirit guidance, abilities
+  and building are checked; an attack is not, because the Health it takes is lost, not paid. Option: check only the scenarios. (Q177.11, Q181.2)
+- **The simulated matches also compare the price a player was shown with what the action took.** Option: compare only foraging, as before. (Q181.5)
+- **The written reasons why the island test covers S2.4 and S2.5 are longer**, since that test now also checks the open tiles. Option: scenarios in place of the test. (Q177.12)
+- **The spec got the new rules before the rulebook page did**, so one check was red until the page was published. Both have the same text now. Option: hold the text back. (Q177.2)
+- **The city scenario for an Easy going and Plenty tile starts with 1 Food instead of 2**, because it had left out the +1 Food of a settlement. Option: keep 2, which would pass
+  with the old rule too. (Q179)
+- **The bots pay Health for Food only while at least 4 Health is left.** Bots play only in tests. Option: down to 1 Health, and they would lose units. (Q181.1)
+- **The check fails when no simulated match paid Health for Food**, so the rule is really tried. Option: do not count it. (Q181.3)
+- **4 scenarios about the open tiles were skipped unseen and now run and pass**, after a missing word was added to a list. Option: none. (Q181.4)
+- **3 simulated test matches use other random numbers**, because matches play out differently now. What they expect is unchanged. Option: none; the old ones no longer reach the
+  moment they test. (Q180.3)
+- **In the browser tests a scouting unit stays where it is when it can enter none of the tiles it found.** Option: always the same island. (Q180.4)
+
+**Protected files** (WF-04; the changed files are listed by `npm run protected`)
+
+- `harness/required.yaml`: the 3 scenarios above leave; the 55 new ones and the new check on payments come in, all for phase 17.
+- `.github/workflows/deploy.yml`: its last job opens the site after a deploy that succeeded. Its first job decides with the release's own tool whether the code was already
+  checked, and runs the check when GitHub gives no answer; before, no answer counted as "checked". Only a change to screenshots alone is no longer checked again.
+- `.github/workflows/site-secret.yml` (new): tries GitHub's copy of the secret.
+- `kit.json`: protects the new folder `tools/release/`, so later changes to it also come to you.
+- `tools/release/` (new): the release described above, with its tests.
+- `tools/harness/`, 4 files (`viewsForThen.ts`, `matchValueForThen.ts`, `GAME_DRIVER.ts` and the new `foodPricesForThen.ts`): read the 3 new fields of the scenarios.
+- `tools/simulator/`, 16 files: check the payments and the shown prices, count the payments in Health and name them in the report, compare a tile's one event in place of a list,
+  and use the 3 other random numbers.
 
 ## Waiting for the owner
 
@@ -158,7 +183,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
     Claude checks, without showing the value: `test -s .env.site-secret` and `git check-ignore .env.site-secret` succeed.
 - **Told to the owner before the deploy** (nothing to do): matches and saved games from before the deploy can still be continued (Q180.1). They keep the tiles they
   have open, get no extra ones, and follow the new rules from the next action on. Only new matches start with 4 open tiles per player. If something goes wrong in an
-  older match, it can no longer be played back from its beginning to find the fault.
+  older match, it can no longer be played back from its beginning to find the fault. One rare case: a match saved in the middle of an attack on a tile that was both Easy going
+  and Plenty finishes that attack, but the attacker gets nothing from the tile.
 
 ## Progress
 
@@ -313,9 +339,11 @@ Finisher (2026-12-28).
 
 Findings:
 
-- [ ] **F1** At 1280x720 a tribe's age can be out of sight in the tribes panel: once the points read like "0 (+10)", age goes to a second line (Q182.2), and
+- [x] **F1** At 1280x720 a tribe's age can be out of sight in the tribes panel: once the points read like "0 (+10)", age goes to a second line (Q182.2), and
   with "Find on the map" open the panel is too short to show it (`harness/screens/eventSpots.spec.ts/event-tiles-1280x720.webp`; half cut in
   `unitActions.spec.ts/missing-food-1280x720.webp`). Before this phase the four counts were in one row. The list scrolls, so nothing is lost.
+  - fixed: below 1920 wide the counts, their icons and the boxes' margins are a little smaller (Q182.2). Measured at 1280x720 with the browser's scroll bar and "Find on the
+    map" open: even "23 (+14)" with strength 12 stays on one line in full. `eventSpots.spec.ts` checks "0 (+10)".
 
 Phase review (2026-12-28, on `cd4cb28`): ready after fixes. No rule error found; every point of the note this phase builds is met. F1 judged "should fix": keep the
 four counts on one line for ordinary values such as "0 (+10)", and let only long ones like "23 (+14)" wrap.
@@ -328,21 +356,31 @@ four counts on one line for ordinary values such as "0 (+10)", and let only long
     real list of runs and a clone as shallow as GitHub's: it finds `071ed78`, where the old step found nothing; one more commit with code makes it "not tested".
     Only GitHub can run the workflow itself.
   - For the releaser: these fixes are code, so the branch needs a new passed Check before the release; the pictures, documents and approval after it do not.
-- [ ] **F3** (should fix) A held Enter key can move a unit by accident: the first glowing tile gets the focus, and the repeated key presses it with click count 0, which
+- [x] **F3** (should fix) A held Enter key can move a unit by accident: the first glowing tile gets the focus, and the repeated key presses it with click count 0, which
   the double-click guard lets through (`src/client/useRepeatedClick.ts` line 7, `TileChoiceButtons.tsx` lines 37 to 43). Fix: ignore a click from a repeated
   keydown, with a test; a separate Enter still moves at once.
-- [ ] **F4** (should fix) "For the owner's approval" is not complete: the 3 scenarios that left `required.yaml` are not named (Q177.9: "A player without Food cannot
+  - fixed: shown first in a real browser (`scoutOnMap.spec.ts`), where both Enter and Space did move the unit. A glowing tile now ignores the repeats of a held key, so one
+    press also no longer chooses a tile and takes its action ("Attack") in one go. A new press acts at once (Q182.1, UI2.2). The rulebook page does not show UI2.2.
+- [x] **F4** (should fix) "For the owner's approval" is not complete: the 3 scenarios that left `required.yaml` are not named (Q177.9: "A player without Food cannot
   scout", "A price in Health can take Health to 0, and the tribe then loses a unit of its choice", "The choice of a unit to lose waits after a Health price takes
   Health to 0"); no line for Q177.8, Q180.2, Q180.4, Q181.2 and Q183.5; the line of Q177.2 is out of date.
+  - fixed: the list is written again, one plain line for each point of Q177 to Q183, and compared with the list of `npm run protected`.
 - [x] **F5** (note) `npm run deploy` still deploys with the site open. Fix: "Deploying" in the README says it is not used for a phase, or the script goes, on the record.
   - fixed: "Deploying" says never to use it, nor `npx wrangler deploy` (Q183.8).
 - [x] **F6** (note) When `git push` is cut off after GitHub has everything but before master moves (`tools/release/pushMaster.ts` lines 9 to 18, `runCommand.ts`), the
   release says that nothing was pushed and opens the site. Fix: wait and ask again, or treat it as unknown.
   - fixed: it asks again for half a minute, and says "unknown" when the last question gets no answer (Q183.7).
-- [ ] **F7** (note) A match saved while an attack waits for the escape, on a tile that was both Easy going and Plenty with a Plenty choice made, finishes without
+- [x] **F7** (note) A match saved while an attack waits for the escape, on a tile that was both Easy going and Plenty with a Plenty choice made, finishes without
   foraging and says nothing (`src/rules/finishAttack.ts` line 17). Nothing breaks. At most a sentence in what the owner is told.
-- [ ] **F8** (note) Only foraging is compared directly with the price the view showed (`foodPricesOf.test.ts`, `tools/simulator/findViewProblems.ts` line 64,
+  - answered: a sentence under "Told to the owner before the deploy". The code stays, since it can happen only once, in a match saved before the deploy.
+- [x] **F8** (note) Only foraging is compared directly with the price the view showed (`foodPricesOf.test.ts`, `tools/simulator/findViewProblems.ts` line 64,
   `findPaymentProblems.ts`). Fix: the simulator compares the shown price with the Food and Health the action really took.
+  - fixed: `findShownPriceProblems.ts` compares them after every action that has a price in the view (Q181.5). `harness:phase-end` found no difference in all its matches.
+
+Fixer of F1, F3, F4, F7 and F8 (2026-12-28): `npm run check` passed in 4.4 minutes and `harness:phase-end` passed. The 40 browser tests that take pictures of a match passed at
+1280x720; those of F1 and F3 also at the two larger sizes. 64 pictures at 1280x720 are retaken; the larger sizes look as before.
+
+- For the releaser: these fixes are code, so the branch needs a new passed Check. Nothing here needs the rulebook page published again.
 
 #### Helper log
 
