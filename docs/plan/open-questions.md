@@ -6596,3 +6596,17 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   15. **The selected tile's large picture (UI2.5) is drawn in the map's own tilt,** so its tile is 186 px wide in place of 256, at the same height. The paintings are made for that one tilt; in the
       old, wider picture they would be stretched. Option: paintings made again for the panel, twice the files. Easy to undo.
 - **Where:** `harness/spec/screens.md`, `harness/spec/accounts.md`, `harness/coverage-exceptions.yaml`, `docs/stack.md`, D17, `docs/plan/phase-19-readiness.md`; the code in phase 18.
+
+## Q186. Making and checking the painted font (phase 18, item 8)
+
+- **From:** the builder of item 8 (2026-12-29).
+- **Questions and solutions:**
+  1. **The font tool runs outside the project** (WF-09). `art/font/painted_font.py` needs fontTools 4.69.1 (2026-11-25), brotli 1.2.1 (2026-10-22) and skia-pathops 0.9.2 (2026-02-16), Python packages that read, thicken and
+     pack a font. They are pinned in `art/font/requirements.txt` and installed in a folder outside the project (`art/font/README.md`), so nothing is added to `package.json`, and nothing to the client but the font file itself, 12 KB.
+     Option: a development dependency on npm, which every install and check would carry for a file made once. Easy to undo.
+  2. **The marks drawn in the same hand** are `? ( ) ' / · ✓ −` and the long dash `–` of the rules page. The test finds these in our headings and buttons (the dash in the rules page's text). An exclamation mark, curly quotes, `&` and `%`
+     are not used there, so they are not drawn. The test fails when a new text needs one; then it is drawn, or the text changes. Nothing is on a list of characters meant to fall back. Easy to undo.
+  3. **The size and thickness are in the font file:** 1.36 times as large, the strokes 3.2 % of the original letter's size thicker, as 0.75 px is at the size of a panel's title. The size tokens stay as they are, also for a
+     character that falls back. Option: larger sizes and a stroke in CSS on every heading. Easy to undo.
+  4. **The budget `home-pictures` counts the font from this item on,** not from 12.1, so that no file is left out of it. Its text says so; its limit stays 300 KB. Item 12.1 still changes the rest of the text (Q185.10).
+- **Where:** `art/font/`, `public/fonts/`, `src/client/styles/paintedFont.css`, `tools/check/headingAndButtonTexts.ts`, `harness/budgets.yaml`.

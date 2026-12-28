@@ -119,10 +119,15 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **The reason why the design rule needs no scenario is longer**: the phase's review compares every screen with your approved pictures. Option: the old words. (Q185.11)
 - **Phase 19 allows the painted font on the site.** It said that no original font may be there, from before you decided to use it. Option: none. (Q185.13)
 
+- **The font was made with a tool that is not part of the project** (3 free Python packages, run once). The game gets only the finished file, 12 KB. Option: a tool installed with the project. (Q186.1)
+- **The words of the budget for the home screen's pictures name the font now**; its limit stays. Option: count it from item 12.1 on. (Q186.4)
+
 **Protected files** (WF-04; the changed files are listed by `npm run protected`)
 
 - **`tools/harness/measureGameAssets.ts` with its test, `runProjectChecks.ts` and the new `MAP_PAINTINGS_FOLDER.ts`:** the budget `game-assets` counts the new paintings in `public/map/` as well as the 3D models, so nothing new is left out
   of it. The limit stays 8 MB. (Q185.10, item 1.1)
+- **`tools/harness/HOME_PICTURES.ts` and `measureHomePictures.ts` with its test:** the budget `home-pictures` counts the painted font too. The limit stays 300 KB. (Q186.4, item 8)
+- **New in `tools/check/`: `headingAndButtonTexts.ts` with its test, `indexClientSources.ts`, `ClientSources.ts` and `charactersOfFontFace.ts`:** a test that every heading and button text uses only characters the painted font draws. (Q186.2, item 8)
 
 ## Waiting for the owner
 
@@ -256,10 +261,22 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
 
 ### Everything around the map
 
-- [ ] **8 The font** (small). Point 7; Q185.6 and Q185.7. One WOFF2 file with thicker strokes, 1.36 times today's heading size with a 0.75 px stroke in the approved picture. The font draws only A-Z, a-z, 0-9 and `+ , - . :`; its other characters are empty, so limit
+- [x] **8 The font** (small). Point 7; Q185.6 and Q185.7. One WOFF2 file with thicker strokes, 1.36 times today's heading size with a 0.75 px stroke in the approved picture. The font draws only A-Z, a-z, 0-9 and `+ , - . :`; its other characters are empty, so limit
   it with `unicode-range`. Draw the marks that our own headings and buttons use.
   - Python has no fontTools on this computer. A tool for making the font is a development dependency (WF-09), or runs once outside the project with its steps in `art/`.
   - A test lists every fixed heading and button text and fails on a character that is neither in the font nor meant to fall back. Its size counts in `home-pictures`, not in `initial-download` (size-limit counts scripts and styles).
+  - **Done (2026-12-29).** `public/fonts/painted-hand.woff2` (12.2 KB) and its style rule `src/client/styles/paintedFont.css`, both written by `art/font/painted_font.py` (steps in its README; Q186). `home-pictures` is 251 KB of 300, `initial-download` 157 KB of 200, `game-screen-code` 445 KB of 600. The full check was green in 4.54 of its 5 minutes, with `TEMP` and `TMP` in `node_modules/.cache/`; the new test takes 0.6 seconds.
+    All headings that used Alegreya SC are painted now, with the season, the groups of the match record and the names of cards ("Card 11"); the names of players in headings are plain (`.username` in `GameScreen.module.css`, `.owner .ownerName`).
+    The words of buttons are not painted yet: 9.1 brings the buttons to one place first and paints them there.
+  - **Differs from the item:** the extra size is in the font file, not in the size tokens, and the file has no empty characters, so `unicode-range` lists exactly what it draws.
+  - **For later items, using it:** `font-family: var(--font-painted)`, with today's font size and no stroke, larger size or letter spacing of its own. It is one weight and is never made bold by the browser. The line's height is as before, and the capitals stand in its middle, so the
+    paddings of the sketches (4 px more above, 2 less below) are not needed. A text is about 10 to 20 % wider than in Alegreya SC, most of it in the wide spaces. `--font-heading` (Alegreya SC) stays as the fallback and for the rules page; `--letter-spacing-heading` is gone.
+  - **For 9.1:** put `--font-painted` on the words of a button and `--font-body` on counts, costs, amounts and usernames in it (UI2.1), and on buttons that name a unit, a settlement or a tile. The font's test already reads every button's text.
+  - **For new headings and buttons:** `tools/check/headingAndButtonTexts.test.ts` reads every `h1` to `h6`, `legend`, `button` and `a`, also through properties, constants and functions. Write an apostrophe as `{"'s board"}`, not `&apos;`. A text with a mark the font lacks fails: draw it in `art/font/marks.py`
+    or change the text. The font has `? ( ) ' / · ✓ −` and `–` besides its own.
+  - **For 10.2 and 11:** headings that look like small labels stay plain ("Card row", "Your cards", "Complete cards", "Learnings" groups, "Resources", "Who can join"); 11.1 and 11.2 compare them with their approved pictures.
+  - **For 15:** at 1280x720 "The match is over" takes two lines in its card.
+  - **For 17.1:** the rules page builds its fonts itself (`readPageAssets.ts`), so it needs the font file and rule there. The test does not read its headings; today they need only the apostrophe and the `–` of "2–4", which the font has.
 - [ ] **9.1 Buttons** (large). Point 6; UI2.1. Hide with uneven edges at any size, bright ochre for the main one, and mouse over, pressed, not available and keyboard focus. `controls.module.css`, `ChoiceButtons.module.css`, `site.module.css` and the buttons in the other modules: bring
   them to one place first. `border-image` is how the slate does it (`--slate-edge`). A list button that names a unit or settlement is small and plain. Targets of 24 px (`e2e/clickTargets.spec.ts`).
 - [ ] **9.2 Boxes, panels and fields** (large). Dark sooty patches, the rough golden line, worn text fields, selects, radio buttons and the hand-drawn tick box; the dark smoked hide panel for the site in place of the pale one (`Hide.module.css`, `Slate.module.css`, `public/hide-panels/`).
