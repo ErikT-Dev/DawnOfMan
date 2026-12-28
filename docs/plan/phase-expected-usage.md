@@ -42,7 +42,7 @@ the weekly usage of 02 and 03 was not noted.
 | 17 Rules, moving and icons                     | 25-40 %               | 6-9 M               | 7-11 h               |                     |                   |  |
 | 18 The painted map                             | 30-50 %               | 7-12 M              | 8-14 h               |                     |                   |  |
 | 19 Everything around the map                   | 35-55 %               | 8-13 M              | 9-15 h               |                     |                   |  |
-| 15 Readiness                                   | 8-14 %                | 1.4-2.4 M           | 2-4 h                |                     |                   |  |
+| 20 Readiness                                   | 8-14 %                | 1.4-2.4 M           | 2-4 h                |                     |                   |  |
 
 ## Why each phase is expected to take what it does
 
@@ -71,5 +71,5 @@ the weekly usage of 02 and 03 was not noted.
 - **18:** the map drawn in a new way. The pictures are approved and their generators exist, but how
   flat paintings behave in the game is not known until the trial, so it is the least certain.
 - **19:** every screen of the site gets a new look, with screenshots at three sizes.
-- **15:** every check required, the awake-time check on the live site and a clean start at save
+- **20** (15 until 2026-12-28): every check required, the awake-time check on the live site and a clean start at save
   version 1. Lowered on 2026-12-26, when the card pictures moved to 16.

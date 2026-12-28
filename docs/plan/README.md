@@ -25,7 +25,7 @@ Build version 1 as defined by `harness/spec/`, until it passes the harness as de
 4. **Time limits and the site** (10–14): time limits, accounts, rooms and chat, saved games and
    leaving, match history, daily limits and maintenance, each built straight into the approved
    game screen and the game's look.
-5. **Release** (15): everything the game needs before it is public.
+5. **Release** (20): everything the game needs before it is public.
 
 ## Phases
 
@@ -52,10 +52,12 @@ The Status column is the one source of truth for each phase's status (`kit/proce
 | 17 | [Rules, moving and icons](phase-17-rules-moving-and-icons.md) | 3 The look | 16 | approved |
 | 18 | [The painted map](phase-18-painted-map.md) | 3 The look | 17 | approved |
 | 19 | [Everything around the map](phase-19-everything-around-the-map.md) | 3 The look | 18 | approved |
-| 15 | [Readiness](phase-15-readiness.md) | 5 Release | 14, 16, 19 | approved |
+| 20 | [Readiness](phase-20-readiness.md) | 5 Release | 14, 16, 19 | approved |
 
 Phases run one after another;
-a fix phase for feedback notes takes the next free number and comes before 15, which stays last.
+a fix phase for feedback notes takes the next free number and comes before Readiness, which stays
+last and is numbered again when needed. Readiness was phase 15 until 2026-12-28, when the owner had
+it renamed to 20; number 15 is not used again, and "phase 15" in older notes means Readiness.
 On 2026-12-21 the owner moved the look (game screen and 3D art) to straight after phase 07, and
 the phases after 07 were numbered again in their new order (Q93): the old 13 and 14 became 08
 and 09, the old 08 to 12 became 10 to 14.
@@ -105,4 +107,4 @@ Settled in Q21:
 - **Phase 18:** a look at the trial of the painted map before the rest is made.
 - **Phases 17 to 19:** the owner switches maintenance on and off: around the deploy of 17, on before
   18 goes live, off once 19 is live and checked.
-- **Phase 15:** the decision to make version 1 public.
+- **Phase 20:** the decision to make version 1 public.
