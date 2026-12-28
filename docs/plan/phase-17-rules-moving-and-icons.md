@@ -309,6 +309,27 @@ Findings:
   with "Find on the map" open the panel is too short to show it (`harness/screens/eventSpots.spec.ts/event-tiles-1280x720.webp`; half cut in
   `unitActions.spec.ts/missing-food-1280x720.webp`). Before this phase the four counts were in one row. The list scrolls, so nothing is lost.
 
+Phase review (2026-12-28, on `cd4cb28`): ready after fixes. No rule error found; every point of the note this phase builds is met. F1 judged "should fix": keep the
+four counts on one line for ordinary values such as "0 (+10)", and let only long ones like "23 (+14)" wrap.
+
+- [ ] **F2** (must fix) The Deploy workflow will not count this branch as tested, so the full check runs while the site is closed. `.github/workflows/deploy.yml`, job
+  `tested`, looks back at most 5 commits and stops at the first that differs outside `docs/` and the approval file; the screenshots commit `c4b0df7` changed only
+  `harness/screens/`, which `check.yml` ignores, so it has no Check run. If that check then fails once, the site stays closed. Fix: leave `harness/screens` out of
+  the comparison and look back further; `npm run release` refuses when no passed Check covers the code; a README step under "Deploying".
+- [ ] **F3** (should fix) A held Enter key can move a unit by accident: the first glowing tile gets the focus, and the repeated key presses it with click count 0, which
+  the double-click guard lets through (`src/client/useRepeatedClick.ts` line 7, `TileChoiceButtons.tsx` lines 37 to 43). Fix: ignore a click from a repeated
+  keydown, with a test; a separate Enter still moves at once.
+- [ ] **F4** (should fix) "For the owner's approval" is not complete: the 3 scenarios that left `required.yaml` are not named (Q177.9: "A player without Food cannot
+  scout", "A price in Health can take Health to 0, and the tribe then loses a unit of its choice", "The choice of a unit to lose waits after a Health price takes
+  Health to 0"); no line for Q177.8, Q180.2, Q180.4, Q181.2 and Q183.5; the line of Q177.2 is out of date.
+- [ ] **F5** (note) `npm run deploy` still deploys with the site open. Fix: "Deploying" in the README says it is not used for a phase, or the script goes, on the record.
+- [ ] **F6** (note) When `git push` is cut off after GitHub has everything but before master moves (`tools/release/pushMaster.ts` lines 9 to 18, `runCommand.ts`), the
+  release says that nothing was pushed and opens the site. Fix: wait and ask again, or treat it as unknown.
+- [ ] **F7** (note) A match saved while an attack waits for the escape, on a tile that was both Easy going and Plenty with a Plenty choice made, finishes without
+  foraging and says nothing (`src/rules/finishAttack.ts` line 17). Nothing breaks. At most a sentence in what the owner is told.
+- [ ] **F8** (note) Only foraging is compared directly with the price the view showed (`foodPricesOf.test.ts`, `tools/simulator/findViewProblems.ts` line 64,
+  `findPaymentProblems.ts`). Fix: the simulator compares the shown price with the Food and Health the action really took.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -322,6 +343,7 @@ Findings:
 | Builder 8 and 9 | 13 | 203,621 | 44 | done |
 | Builder 10 | 16 | 192,455 | 24 | done |
 | Finisher | 42 | 147,605 | 50 | done, 1 finding |
+| Phase reviewer | 4 | 275,575 | 47 | done, 7 findings |
 
 ## Report
 
