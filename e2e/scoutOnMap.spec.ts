@@ -127,7 +127,20 @@ test("a player scouts on the map in three steps", async ({ page, browser, baseUR
       await page.mouse.up({ clickCount: 2 });
       await expect(tiles).toHaveText(["Move here", "Stay here"]);
     }
-    await tiles.last().click();
+    for (const key of ["Enter", "Space"]) {
+      await page.evaluate(() => {
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
+      });
+      await page.keyboard.down(key);
+      await tiles.first().focus();
+      await page.keyboard.down(key);
+      await page.keyboard.up(key);
+      await expect(tiles).toHaveText(["Move here", "Stay here"]);
+    }
+    expect(finished()).toEqual([]);
+    await tiles.last().press("Enter");
     await expect.poll(() => finished().map(({ moveTo }) => moveTo)).toEqual([undefined]);
     await page.reload();
     await expect(tiles).toHaveText(["Move here", "Stay here"]);

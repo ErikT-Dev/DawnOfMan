@@ -150,6 +150,21 @@ describe("scouting on the game screen", () => {
     },
   );
 
+  it.each([
+    { canEnter: ["1,0"], tile: "Move here: Meadows with grains" },
+    { canEnter: [], tile: "Stay here: Human in Forest" },
+  ] as const)("takes no last step with a key held down on $tile", ({ canEnter, tile }) => {
+    const rooms = openWithView(underWay({ opened: ["1,0"], canEnter }));
+    const last = screen.getByRole("button", { name: tile });
+    for (const key of ["Enter", " "]) {
+      expect(fireEvent.keyDown(last, { key, repeat: true })).toBe(false);
+      expect(fireEvent.keyDown(last, { key })).toBe(true);
+    }
+    expect(fireEvent.keyDown(last, { key: "Tab", repeat: true })).toBe(true);
+    fireEvent.click(last, { detail: 0 });
+    expect(lastSent(rooms)).toMatchObject({ type: "finish_scouting" });
+  });
+
   it("says why an uncovered tile is closed and lets the unit stay with one click", () => {
     const rooms = openWithView(
       underWay({ opened: ["1,0"], cannotEnter: [{ at: "1,0", why: "land" }] }),

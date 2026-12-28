@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactElement, type RefObject } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactElement, type RefObject } from "react";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import { StatText } from "./icons/StatText";
@@ -21,6 +21,7 @@ type Props = {
 };
 
 const SMALLEST_RADIUS_WITH_TEXT = 40;
+const PRESSING_KEYS: ReadonlyArray<string> = ["Enter", " "];
 const KEYBOARD_FOCUS = "button:focus-visible";
 
 function lookOf({ tone }: TileToChoose, isPicked: boolean, isMark: boolean): string {
@@ -28,6 +29,12 @@ function lookOf({ tone }: TileToChoose, isPicked: boolean, isMark: boolean): str
   return [look, isPicked ? "" : tone, isMark ? "mark" : ""]
     .map((name) => styles[name] ?? "")
     .join(" ");
+}
+
+function ignoreHeldKey(event: KeyboardEvent): void {
+  if (event.repeat && PRESSING_KEYS.includes(event.key)) {
+    event.preventDefault();
+  }
 }
 
 export function TileChoiceButtons(props: Props): ReactElement {
@@ -60,6 +67,7 @@ export function TileChoiceButtons(props: Props): ReactElement {
               onFocus={() => {
                 onFocusTile(at);
               }}
+              onKeyDown={ignoreHeldKey}
               onClick={() => {
                 if (isPicked) {
                   take();
