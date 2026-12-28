@@ -6498,3 +6498,16 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   4. **Four scenarios of item 3 never ran.** The game driver did not list the field `face_up_hexes`, so the 4 scenarios that use it were reported as "cannot run yet",
      which the ordinary check does not fail on. The field is listed now and they pass.
 - **Where:** `src/bots/`, `tools/simulator/`, `tools/harness/GAME_DRIVER.ts`.
+
+## Q182. A double click on the last tile to uncover, and the tribes panel's counts (phase 17, items 6 and 7)
+
+- **From:** the builder of items 6, 8 and 9 (2026-12-28).
+- **Questions and solutions:**
+  1. **A double click could move a unit.** When the server's answer to the last "Uncover" came between the two clicks of a double click, the second click fell on
+     "Move here" or "Stay here", and a move cannot be taken back. A tile taken with one click now ignores the second click of a double click, by the browser's own
+     count of clicks, on the tile and on its label. The keyboard and separate clicks work at once. A click on the same spot within the computer's double-click time
+     (usually half a second) counts as the second one. Option: wait a moment before "Move here" can be clicked, which would slow every player down. UI2.2 says it.
+     Easy to undo.
+  2. **The four counts in the tribes panel have no equal columns any more** (item 7), because "23 (+14)" does not fit in a quarter of the panel at 1280 wide. With long
+     numbers age goes to a second line. Option: smaller numbers in equal columns. Easy to undo.
+- **Where:** `harness/spec/screens.md` UI2.2; `src/client/useTileChoosing.ts`, `useRepeatedClick.ts`; the tribes panel.
