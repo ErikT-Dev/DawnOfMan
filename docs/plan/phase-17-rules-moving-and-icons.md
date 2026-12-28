@@ -234,6 +234,7 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
 | Starter and builder 1 | 18 | 354,042 | 58 | done |
 | Builder 2 | 20 | 195,775 | 42 | done |
 | Builder 3 | 33 | 205,692 | 41 | done |
+| Builder 4.1 | 10 | 163,179 | 25 | done |
 
 ## Report
 
