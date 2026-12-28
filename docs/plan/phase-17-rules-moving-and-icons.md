@@ -1,6 +1,6 @@
 # Phase 17: Rules, moving and icons
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -401,4 +401,54 @@ Fixer of F1, F3, F4, F7 and F8 (2026-12-28): `npm run check` passed in 4.4 minut
 
 ## Report
 
-Written by the releaser.
+Written by the releaser (2026-12-28).
+
+### What was built
+
+- **One event per tile.** A tile that two event cards name now has only one of the two events.
+- **More open tiles at the start.** Every player begins with 4 open tiles.
+- **Health pays for missing Food.** When you lack Food for an action, Health covers the rest, and the button shows what you pay before you click. Paying never takes your
+  last Health.
+- **Moving with one click.** "Move here" and "Stay here" act at once. A double click or a held key does not move a unit by accident.
+- **Victory points as "3 (+5)"**: what you have, and what the end of the match will add. After the match, only the total.
+- **New icons** for Culture, victory points and Craft, also on the rulebook page, which is published with the new rules.
+- **The deploy closes and opens the site by itself** (your request of 2026-12-28).
+
+### What to try after the deploy
+
+Start a new match: each player has 4 open tiles. Move with one click. Scout with no Food and see Health pay. Look for a tile that two events name and see only one. See
+"3 (+5)" and the new icons.
+
+**Matches and saved games from before the deploy can still be continued.** They keep the tiles they have open and follow the new rules from the next action on.
+
+### Differences from the plan
+
+- The automatic maintenance switch was added to this phase while it was being planned.
+- On screens narrower than 1920 pixels the numbers and icons in the tribes panel are a little smaller, so that the four counts stay on one line.
+- Points 3 and 14 to 20 of your note are built. The note stays as it is, since phase 18 finishes it.
+
+### Not yet tried for real
+
+`npm run release` as a whole, against the live site, and the changed Deploy workflow run for the first time at this phase's deploy. The release was tried from start to end
+on a local copy of the site, and GitHub's copy of the secret was shown to open the live site. If the deploy goes wrong after the site has closed, the site stays closed
+until it is put right.
+
+### Decisions
+
+All are under **For the owner's approval** above, the protected changes included. None is **hard to undo**; the one about older matches is easy to undo only before the
+deploy (Q180.1).
+
+### The review
+
+The review found no rule error and judged the work ready after fixes.
+
+| Finding | What it was | What happened |
+|---|---|---|
+| F1 | At 1280 wide a tribe's age could be out of sight. | Fixed. |
+| F2 | The full check would have run while the site was closed. | Fixed. |
+| F3 | A held key could move a unit by accident. | Fixed. |
+| F4 | The list for your approval was not complete. | Fixed. |
+| F5 | The old command `npm run deploy` deploys with the site open. | Documented as never to be used. |
+| F6 | A cut-off push could open the site too early. | Fixed. |
+| F7 | A rare old match finishes an attack with no food from the tile. | Told to you above; the code stays. |
+| F8 | Only foraging was compared with the price shown. | Fixed: every shown price is compared. |
