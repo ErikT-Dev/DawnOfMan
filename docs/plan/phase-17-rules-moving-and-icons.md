@@ -1,6 +1,6 @@
 # Phase 17: Rules, moving and icons
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -416,7 +416,7 @@ Branch check on `dbc291a`, run 52360241703, **failed**; "Site secret" 5236024165
 
 - [x] **F12** The same line as F10 failed again at 2560x1440: the fix of F10 was not enough. The trace shows no wrong clock: the browser did not answer at all for 5.4 seconds
   after the new windows opened, probably because three windows draw their first map at once on 2 processors, so the 5 seconds ran out during the first question.
-  - fixed, not yet checked on GitHub: the test waits until the maps of the three windows stand still (`steadyMapPicture.ts`) and only then starts its 5 seconds. A freeze of
+  - fixed: the test waits until the maps of the three windows stand still (`steadyMapPicture.ts`) and only then starts its 5 seconds. A freeze of
     9 seconds put in on purpose gives GitHub's message without the fix and passes with it; a clock 3 seconds wrong still fails.
   - Also fixed: the test looked for the list "Players", which for a moment also matched two lists of the lobby; it failed so once locally. It now asks for "Players (".
   - No sign that this phase makes a match open slower: at 2560x1440 the test took no longer on `071ed78` than in phase 16.
@@ -443,7 +443,7 @@ Branch check on `dbc291a`, run 52360241703, **failed**; "Site secret" 5236024165
 
 ## Report
 
-Written by the releaser (2026-12-28).
+Written by the releaser (2026-12-28), and brought up to date after findings F9 to F12.
 
 ### What was built
 
@@ -462,6 +462,15 @@ Start a new match: each player has 4 open tiles. Move with one click. Scout with
 "3 (+5)" and the new icons.
 
 **Matches and saved games from before the deploy can still be continued.** They keep the tiles they have open and follow the new rules from the next action on.
+
+### The checks
+
+- The full check on this computer passed on the final code (4.4 minutes), and the long run of simulated matches passed on the same game code.
+- GitHub checked the branch twice after the review, and both times one or more browser tests failed (F9 to F12). Each time the fault was in the tests or in a slow
+  computer at GitHub, not in the game.
+- The browser tests now run in two parts for each of the three screen sizes (before, only the largest size did). A slow computer at GitHub had cut one of them off at its
+  20 minutes. The tests and the time limit are the same; each check uses about 4 more minutes of GitHub's time (Q184).
+- The last fix (F12) is checked on GitHub with the version that carries this report. You are asked to approve only if that check passes.
 
 ### Differences from the plan
 
@@ -494,3 +503,12 @@ The review found no rule error and judged the work ready after fixes.
 | F6 | A cut-off push could open the site too early. | Fixed. |
 | F7 | A rare old match finishes an attack with no food from the tile. | Told to you above; the code stays. |
 | F8 | Only foraging was compared with the price shown. | Fixed: every shown price is compared. |
+
+GitHub's checks after the review found four more, none of them a fault in the game:
+
+| Finding | What it was | What happened |
+|---|---|---|
+| F9 | A browser test could not find a move button on a zoomed-out map, on some islands. | Fixed in the test. |
+| F10 | A test of the turn clock read the clock and the time at two different moments. | Fixed in the test. |
+| F11 | A slow computer at GitHub cut one part of the browser tests off at 20 minutes. | That part and one other now run in two halves. |
+| F12 | The same clock test gave up while three new windows were still drawing their maps. | Fixed in the test: it waits for the maps first. |
