@@ -138,9 +138,11 @@ test("a match closed by vote goes on in fresh windows from the same turn and clo
     expect(view.hexes).toEqual(closing.view.hexes);
     await expect
       .poll(async () => {
-        const shown = await turnEndsIn(one.page).textContent();
-        const now = Date.now();
-        return [now, now - 1000].some((at) => clockText(timeLeftAt({ view, at })) === shown);
+        const { shown, readAt } = await turnEndsIn(one.page).evaluate((time) => ({
+          shown: time.textContent,
+          readAt: Date.now(),
+        }));
+        return [readAt, readAt - 1000].some((at) => clockText(timeLeftAt({ view, at })) === shown);
       })
       .toBe(true);
     await endTurn(one, two);
