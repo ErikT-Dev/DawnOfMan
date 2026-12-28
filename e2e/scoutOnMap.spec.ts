@@ -11,6 +11,7 @@ import type { HexKey } from "../src/shared/HexKey";
 import type { PlayerView } from "../src/shared/PlayerView";
 import { checkScreen } from "./checkScreen";
 import { clickTargetsUnder24Pixels } from "./clickTargetsUnder24Pixels";
+import { sentIntents } from "./sentIntents";
 import { showMadeUpView } from "./showMadeUpView";
 import { startMatchOfTwo } from "./startMatchOfTwo";
 import { steadyMapPicture } from "./steadyMapPicture";
@@ -80,6 +81,7 @@ test("a player scouts on the map in three steps", async ({ page, browser, baseUR
   await startMatchOfTwo(browser, page, baseURL);
   const { before, halfway, lastStep } = scoutingWithAStorm();
   const tiles = tilesToChoose(page);
+  const finished = sentIntents(page, "finish_scouting");
 
   await test.step("the tiles in the fog next to the unit glow", async () => {
     await showMadeUpView(page, before);
@@ -107,7 +109,7 @@ test("a player scouts on the map in three steps", async ({ page, browser, baseUR
     await steadyMapPicture(page);
     await checkScreen(page, testInfo, "scouting-second-tile");
   });
-  await test.step("the unit moves or stays, and the stormy tile says why it is closed", async () => {
+  await test.step("one click lets the unit move or stay, and the stormy tile says why it is closed", async () => {
     await showMadeUpView(page, lastStep);
     await expect(tiles).toHaveText(["Move here", "Stay here"]);
     await expect(page.getByRole("list", { name: "Tiles that cannot be entered" })).toHaveText(
@@ -118,6 +120,12 @@ test("a player scouts on the map in three steps", async ({ page, browser, baseUR
     await steadyMapPicture(page);
     await checkScreen(page, testInfo, "scouting-last-step");
     await tiles.last().click();
-    await expect(tiles.last()).toHaveText("Stay");
+    await expect.poll(() => finished().map(({ moveTo }) => moveTo)).toEqual([undefined]);
+    await page.reload();
+    await expect(tiles).toHaveText(["Move here", "Stay here"]);
+    await tiles.first().click();
+    await expect
+      .poll(() => finished().map(({ moveTo }) => moveTo))
+      .toEqual([undefined, lastStep.own.scouting?.canEnter[0]]);
   });
 });

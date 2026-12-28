@@ -32,7 +32,7 @@ type ScoutingPlan = {
   readonly first: { readonly at: HexKey; readonly place: number };
   readonly second: HexKey | undefined;
   readonly to: ListedUnit;
-  readonly lastStep: "Move" | "Stay";
+  readonly lastStep: "Move here" | "Stay here";
 };
 
 function plannedScouting(state: GameState): ScoutingPlan {
@@ -50,11 +50,11 @@ function plannedScouting(state: GameState): ScoutingPlan {
         first: { at, place },
         second: fog.find((other) => other !== at),
         to: { place: listedAt, name: pieceText(view, kind, isEntered ? at : unit) },
-        lastStep: isEntered ? "Move" : "Stay",
+        lastStep: isEntered ? "Move here" : "Stay here",
       };
     });
   });
-  const plan = plans.find(({ lastStep }) => lastStep === "Move") ?? plans[0];
+  const plan = plans.find(({ lastStep }) => lastStep === "Move here") ?? plans[0];
   if (plan === undefined) {
     throw new Error("no unit has a face-down hex next to it");
   }
@@ -78,9 +78,7 @@ export async function scoutAndMove(
     await tiles.first().click();
   }
   await expect(currentStep).toHaveText(/Move or stay$/u);
-  await tiles.first().click();
-  await expect(tiles.first()).toHaveText(lastStep);
-  await tiles.first().click();
+  await tiles.filter({ hasText: lastStep }).first().click();
   await expect(ownUnitOn(page, to)).toBeVisible();
   return { turnedUp: second === undefined ? [first.at] : [first.at, second], movedTo: to };
 }

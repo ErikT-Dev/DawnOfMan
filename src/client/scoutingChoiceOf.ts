@@ -23,12 +23,12 @@ function tilesOf({ unit, canUncover, canEnter }: ScoutingView): ReadonlyArray<Ti
     return canUncover.map((at) => uncoverTile(at, { type: "uncover", at }));
   }
   const moves = canEnter.map((at) =>
-    goldTile(at, { label: "Move here", action: "Move" }, { type: "finish_scouting", moveTo: at }),
+    goldTile(at, { label: "Move here", action: null }, { type: "finish_scouting", moveTo: at }),
   );
   const stay: TileToChoose = {
     at: unit,
     label: "Stay here",
-    action: "Stay",
+    action: null,
     tone: "pale",
     step: { kind: "send", intent: { type: "finish_scouting" } },
   };

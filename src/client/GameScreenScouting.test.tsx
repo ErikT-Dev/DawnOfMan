@@ -114,7 +114,7 @@ describe("scouting on the game screen", () => {
     expect(lastSent(rooms)).toMatchObject({ type: "uncover", at: "0,-1" });
   });
 
-  it("moves onto an uncovered tile or stays, each with the button on the tile", () => {
+  it("moves onto an uncovered tile with one click", () => {
     const rooms = openWithView(underWay({ opened: ["0,-1", "1,0"], canEnter: ["1,0"] }));
     expect(steps()).toEqual([
       "Uncover a tile, done",
@@ -124,16 +124,14 @@ describe("scouting on the game screen", () => {
     expect(sentence()).toBe(
       "You found Meadows. Click a tile you uncovered to move there, or stay where you are.",
     );
+    expect(tileButtons()).toEqual(["Move here: Meadows with grains", "Stay here: Human in Forest"]);
     pressButton("Map hex 1,0");
-    expect(rooms.room.sentMessages()).toEqual([]);
-    expect(tileButtons()).toEqual(["Move: Meadows with grains", "Stay here: Human in Forest"]);
-    pressButton("Move: Meadows with grains");
     expect(lastSent(rooms)).toMatchObject({ type: "finish_scouting", moveTo: "1,0" });
     deliverView(rooms, sampleView(1));
     expect(screen.queryByRole("region", { name: "Scouting" })).toBeNull();
   });
 
-  it("says why an uncovered tile is closed and lets the unit stay", () => {
+  it("says why an uncovered tile is closed and lets the unit stay with one click", () => {
     const rooms = openWithView(
       underWay({ opened: ["1,0"], cannotEnter: [{ at: "1,0", why: "land" }] }),
     );
@@ -155,7 +153,6 @@ describe("scouting on the game screen", () => {
     );
     expect(closed.textContent).toBe("Storm: closedNo straight crossing");
     pressButton("Stay here: Human in Forest");
-    pressButton("Stay: Human in Forest");
     expect(lastSent(rooms)).toMatchObject({ type: "finish_scouting" });
     expect(lastSent(rooms)).not.toHaveProperty("moveTo");
   });

@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactElement, type RefObject } from "react";
 import type { HexKey } from "../shared/HexKey";
 import type { PlayerView } from "../shared/PlayerView";
 import { StatText } from "./icons/StatText";
+import { isDiscoveredHex } from "./isDiscoveredHex";
 import styles from "./TileButtons.module.css";
 import { tileLabelStyle } from "./tileLabelStyle";
 import { tileName } from "./tileName";
@@ -54,7 +55,7 @@ export function TileChoiceButtons(props: Props): ReactElement {
               ref={index === 0 ? firstTile : null}
               type="button"
               className={lookOf(tile, isPicked, isMark)}
-              style={tileLabelStyle(place, action === null ? "middle" : "above_board")}
+              style={tileLabelStyle(place, isDiscoveredHex(view, at) ? "above_board" : "middle")}
               aria-label={`${text ?? label}: ${tileName(view, at)}`}
               onFocus={() => {
                 onFocusTile(at);
