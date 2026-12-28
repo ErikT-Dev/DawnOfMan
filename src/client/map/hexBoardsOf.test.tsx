@@ -1,10 +1,10 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { sampleView } from "../../hosts/testing/sampleView";
-import type { EventSpot } from "../../shared/EventSpot";
 import type { FaceUpHexView } from "../../shared/FaceUpHexView";
 import type { PlayerView } from "../../shared/PlayerView";
 import { sampleTribe } from "../../shared/testing/sampleTribe";
+import { eventBorderSvg } from "./eventBorderSvg";
 import { hexBoardsOf } from "./hexBoardsOf";
 import { hexBoardSvg } from "./hexBoardSvg";
 import { MapBoardList } from "./MapBoardList";
@@ -171,21 +171,13 @@ describe("hexBoardsOf", () => {
       selectedForest === undefined ? null : hexBoardSvg(selectedForest).match(borders),
     ).toHaveLength(2);
     expect(forest === undefined ? null : hexBoardSvg(forest).match(borders)).toHaveLength(1);
-    expect(meadows === undefined ? null : hexBoardSvg(meadows).match(borders)).toHaveLength(1);
+    expect(meadows === undefined ? "" : hexBoardSvg(meadows)).not.toMatch(borders);
   });
 
-  it("draws a bottom border with the colour of its event under the board", () => {
-    const view = viewWithImprovedForest();
-    const [forest] = hexBoardsOf(view, null);
-    const shades = /<linearGradient /gu;
-    function shadesWith(eventSpot: EventSpot | null): number {
-      return forest === undefined
-        ? 0
-        : [...hexBoardSvg({ ...forest, eventSpot }).matchAll(shades)].length;
-    }
-    expect(shadesWith(null)).toBe(0);
-    expect(shadesWith("Plenty")).toBe(1);
-    expect(shadesWith("Inhospitable")).toBe(1);
+  it("draws a bottom border under the board for every kind of event", () => {
+    const [plenty, inhospitable] = (["Plenty", "Inhospitable"] as const).map(eventBorderSvg);
+    expect(plenty?.match(/<linearGradient /gu)).toHaveLength(1);
+    expect(inhospitable?.match(/<linearGradient /gu)).toHaveLength(1);
   });
 
   it("draws a tapped badge with a dashed ring", () => {

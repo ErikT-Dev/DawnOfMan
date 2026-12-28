@@ -1,0 +1,1 @@
+export const LAND_PAINTING_VERSIONS = 2;

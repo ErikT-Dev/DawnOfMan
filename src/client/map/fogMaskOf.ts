@@ -1,32 +1,62 @@
+import type { HexKey } from "../../shared/HexKey";
+import { hexCentre } from "../hexCentre";
+import { hexNeighbours } from "../hexNeighbours";
 import { FOG_AREA } from "./FOG_AREA";
+import { FOG_MASK_REACH } from "./FOG_MASK_REACH";
 import { FOG_MASK_SIZE } from "./FOG_MASK_SIZE";
 import { hexAtPoint } from "./hexAtPoint";
 
+type Dot = { readonly x: number; readonly z: number; readonly at: HexKey };
+
+type Surroundings = {
+  readonly isCovered: boolean;
+  readonly acrossTheEdge: ReadonlyArray<readonly [number, number]>;
+};
+
 const FULL = 255;
-const SOFT_EDGE: ReadonlyArray<number> = [-2, -1, 0, 1, 2];
-const SOFTENINGS = [1, FOG_MASK_SIZE, 1, FOG_MASK_SIZE] as const;
+const HALF_HEX_WIDTH = Math.sqrt(3) / 2;
 
 function pointOf(place: number, length: number): number {
   return ((place + 0.5) / FOG_MASK_SIZE - 0.5) * length;
 }
 
-const HEX_PER_DOT = Array.from(Array(FOG_MASK_SIZE ** 2).keys(), (index) =>
-  hexAtPoint(
-    pointOf(index % FOG_MASK_SIZE, FOG_AREA.width),
-    pointOf(Math.floor(index / FOG_MASK_SIZE), FOG_AREA.height),
-  ),
-);
+const DOTS: ReadonlyArray<Dot> = Array.from(Array(FOG_MASK_SIZE ** 2).keys(), (index) => {
+  const x = pointOf(index % FOG_MASK_SIZE, FOG_AREA.width);
+  const z = pointOf(Math.floor(index / FOG_MASK_SIZE), FOG_AREA.height);
+  return { x, z, at: hexAtPoint(x, z) };
+});
 
-function softened(dots: Uint8Array<ArrayBuffer>, step: number): Uint8Array<ArrayBuffer> {
-  return Uint8Array.from(
-    dots.keys(),
-    (index) =>
-      SOFT_EDGE.reduce((sum, away) => sum + (dots[index + away * step] ?? 0), 0) / SOFT_EDGE.length,
-  );
+const DOT_HEXES = [...new Set(DOTS.map(({ at }) => at))];
+
+function distanceOutsideHex(x: number, z: number): number {
+  const across = Math.abs(x);
+  const down = Math.abs(z);
+  return Math.max(across, across / 2 + down * HALF_HEX_WIDTH) - HALF_HEX_WIDTH;
 }
 
-export function fogMaskOf(fogged: ReadonlyArray<string>): Uint8Array<ArrayBuffer> {
-  const isFogged = new Set<string>(fogged);
-  const sharp = Uint8Array.from(HEX_PER_DOT, (at) => (isFogged.has(at) ? FULL : 0));
-  return SOFTENINGS.reduce<Uint8Array<ArrayBuffer>>(softened, sharp);
+export function fogMaskOf(covered: ReadonlyArray<string>): Uint8Array<ArrayBuffer> {
+  const isCovered = new Set<string>(covered);
+  const surroundings = new Map<HexKey, Surroundings>(
+    DOT_HEXES.map((at) => [
+      at,
+      {
+        isCovered: isCovered.has(at),
+        acrossTheEdge: hexNeighbours(at)
+          .filter((neighbour) => isCovered.has(neighbour) !== isCovered.has(at))
+          .map(hexCentre),
+      },
+    ]),
+  );
+  return Uint8Array.from(DOTS, ({ x, z, at }) => {
+    const around = surroundings.get(at);
+    if (around === undefined) {
+      return 0;
+    }
+    const toTheEdge = around.acrossTheEdge.reduce(
+      (nearest, [hexX, hexZ]) => Math.min(nearest, distanceOutsideHex(x - hexX, z - hexZ)),
+      FOG_MASK_REACH,
+    );
+    const inside = around.isCovered ? toTheEdge : -toTheEdge;
+    return Math.round(FULL * (0.5 + inside / (2 * FOG_MASK_REACH)));
+  });
 }

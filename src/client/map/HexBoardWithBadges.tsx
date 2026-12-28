@@ -3,10 +3,12 @@ import type { HexKey } from "../../shared/HexKey";
 import type { HexBoard } from "./HexBoard";
 import { BOARD_HEIGHT, BOARD_WIDTH } from "./BOARD_SIZE";
 import { HexBoardPlane } from "./HexBoardPlane";
+import type { MapModelPart } from "./MapModelPart";
 import { PieceBadgeSprite } from "./PieceBadgeSprite";
 
 type Props = {
   readonly board: HexBoard;
+  readonly painting: MapModelPart | null;
   readonly height: number;
   readonly onChoose: (at: HexKey) => void;
 };
@@ -18,7 +20,7 @@ const BADGE_SIZE = 0.3;
 const BADGE_STEP = 0.32;
 const BADGE_LIFT = 0.06;
 
-export function HexBoardWithBadges({ board, height, onChoose }: Props): ReactElement {
+export function HexBoardWithBadges({ board, painting, height, onChoose }: Props): ReactElement {
   const { width, frontEdge } = board.occupant === null ? LARGE_BOARD : SMALL_BOARD;
   const depth = (width * BOARD_HEIGHT) / BOARD_WIDTH;
   const backY = height + depth * Math.sin(BOARD_TILT) + BADGE_LIFT;
@@ -28,6 +30,7 @@ export function HexBoardWithBadges({ board, height, onChoose }: Props): ReactEle
     <>
       <HexBoardPlane
         board={board}
+        painting={painting}
         frontEdge={frontEdge}
         width={width}
         height={height}

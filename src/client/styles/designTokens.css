@@ -1,6 +1,7 @@
 :root {
   --colour-ground: #1c1712;
   --colour-map-ground: #1f2d38;
+  --colour-painted-tile-base: #100d0b;
   --colour-map-sky: #c9b48f;
   --colour-map-sun: #ffe5c4;
   --colour-surface: #2b231a;

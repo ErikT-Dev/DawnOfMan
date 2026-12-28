@@ -1,3 +1,4 @@
+import type { MapArt } from "./MapArt";
 import type { ReactElement } from "react";
 import type { HexKey } from "../../shared/HexKey";
 import type { HexView } from "../../shared/HexView";
@@ -10,19 +11,19 @@ import type { HexBoard } from "./HexBoard";
 import { HexTile } from "./HexTile";
 import type { MapModel } from "./MapModel";
 import type { MapModels } from "./MapModels";
+import { landPaintingAt } from "./paintings/landPaintingAt";
 import { MapPieces } from "./MapPieces";
 import { MapScenery } from "./MapScenery";
 import { TileGlow } from "./TileGlow";
 import { tileModelNameOf } from "./tileModelNameOf";
 import { UndiscoveredTile } from "./UndiscoveredTile";
 
-type Props = {
+type Props = MapArt & {
   readonly view: PlayerView;
   readonly selected: HexKey | null;
   readonly pointed: HexKey | null;
   readonly foundTiles: ReadonlyArray<HexKey> | null;
   readonly boards: ReadonlyArray<HexBoard>;
-  readonly models: MapModels | null;
   readonly tileChoosing: TileChoosing;
   readonly onChoose: (at: HexKey) => void;
 };
@@ -32,7 +33,8 @@ function tileModelOf(models: MapModels | null, hex: HexView): MapModel | null {
 }
 
 export function MapScene(props: Props): ReactElement {
-  const { view, selected, pointed, foundTiles, boards, models, tileChoosing, onChoose } = props;
+  const { view, selected, pointed, foundTiles, boards, models, paintings } = props;
+  const { tileChoosing, onChoose } = props;
   const { choice, picked } = tileChoosing;
   const choosable = choice?.tiles ?? [];
   function hasEdge(at: HexKey): boolean {
@@ -47,8 +49,10 @@ export function MapScene(props: Props): ReactElement {
             key={hex.at}
             hex={hex}
             model={tileModelOf(models, hex)}
+            painting={landPaintingAt(paintings, view, hex)}
+            paintings={paintings}
             board={boards.find((board) => board.at === hex.at) ?? null}
-            settledBy={settlementOnHex(view, hex.at)?.seat ?? null}
+            settled={settlementOnHex(view, hex.at)}
             isSelected={hex.at === selected}
             onChoose={onChoose}
           />
@@ -69,7 +73,7 @@ export function MapScene(props: Props): ReactElement {
       {pointed === null ? null : (
         <TileGlow at={pointed} tone="pale" isInsideEdge={hasEdge(pointed)} isPicked />
       )}
-      <MapPieces view={view} models={models} onChoose={onChoose} />
+      <MapPieces view={view} models={models} paintings={paintings} onChoose={onChoose} />
       <FoundTiles hexes={view.hexes} found={foundTiles} choosable={choosable.map(({ at }) => at)} />
     </>
   );

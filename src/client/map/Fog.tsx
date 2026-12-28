@@ -1,8 +1,10 @@
 import { useMemo, type ReactElement } from "react";
 import { Vector2, type ShaderMaterialParameters } from "three";
 import type { HexView } from "../../shared/HexView";
+import { discoveredLandOf } from "./discoveredLandOf";
 import { FOG_AREA } from "./FOG_AREA";
 import { FOG_SHADER } from "./FOG_SHADER";
+import { foggedHexesOf } from "./foggedHexesOf";
 import { OVERLAY_BLENDING } from "./OVERLAY_BLENDING";
 import { TILE_TOP } from "./TILE_TOP";
 import { useFogMask } from "./useFogMask";
@@ -22,7 +24,10 @@ const MATERIAL: ShaderMaterialParameters = {
 
 export function Fog({ hexes }: Props): ReactElement {
   const swirls = useFogSwirls();
-  const mask = useFogMask(hexes);
+  const fogged = useMemo(() => foggedHexesOf(hexes), [hexes]);
+  const land = useMemo(() => discoveredLandOf(hexes), [hexes]);
+  const mask = useFogMask(fogged);
+  const landMask = useFogMask(land);
   const material = useMemo<[ShaderMaterialParameters]>(
     () => [
       {
@@ -31,10 +36,11 @@ export function Fog({ hexes }: Props): ReactElement {
           area: { value: new Vector2(FOG_AREA.width, FOG_AREA.height) },
           swirls: { value: swirls },
           mask: { value: mask },
+          landMask: { value: landMask },
         },
       },
     ],
-    [swirls, mask],
+    [swirls, mask, landMask],
   );
   return (
     <mesh

@@ -582,8 +582,8 @@
   bottom: 2%;
   left: 50%;
   width: 60%;
+  background-size: 100% 100%;
   transform: translateX(-50%);
-  filter: drop-shadow(var(--shadow-board));
 }
 
 .hexUnits {
