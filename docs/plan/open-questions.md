@@ -6456,3 +6456,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   maintenance stays on.
 - **The secret** is in `.env.site-secret` (already ignored by git) and in the GitHub secret `SITE_SECRET`, both stored by the owner.
 - **Where:** Builds and Progress item 10 of phase 17; `docs/plan/README.md`; `docs/plan/phase-18-the-new-look.md`.
+
+## Q179. The city scenario of "one event per tile" left out a bonus (phase 17, item 2)
+
+- **From:** the builder of item 2 (2026-12-28).
+- **Question:** "A city on a hex named by the Easy going and Plenty cards forages no extra Food" started with 2 Food and expected 0. A city's own hex also gives the
+  settlement's +1 Food (ST3.1, M2.3), as "A city forages its own hex at the end of its owner's turn and still gives the village's craft" already shows. So 2 Food ends at 1,
+  with or without the extra Food of Plenty, because the Food limit is 6.
+- **Solution:** the scenario starts with 1 Food. Without the extra Food it ends at 0, with it at 1, so it now tests the rule (WF-05). The spec is unchanged. Option: expect
+  1 Food and keep the start, which would pass with the old rule too. Easy to undo.
+- **Where:** `harness/scenarios/events.yaml`.

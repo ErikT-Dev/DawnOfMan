@@ -106,6 +106,11 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Q177.2: the spec gets the new wording at once, so `npm run harness:check` says that the published rulebook page is out of date until item 9 publishes it.
   Option: keep the wording in the phase file until then, as in phase 16. Shows up nowhere in the game. Easy to undo.
 
+- Q179 (harness): the scenario of a city on an Easy going and Plenty tile starts with 1 Food instead of 2, because it left out the settlement's own +1 Food.
+  Option: keep the start and expect 1 Food, which would not test the rule. Shows up in the harness report. Easy to undo.
+- Protected (WF-04), item 2: `tools/harness/viewsForThen.ts` reads the new field `event` of a hex; `tools/simulator/findViewProblems.ts` compares the one event of a
+  hex in place of the list.
+
 ## Waiting for the owner
 
 - [x] **Publishing the rulebook page again** (claude.ai, "Dawn of Man rules"), for this whole phase. The owner agreed on 2026-12-28 to both: now with the new
@@ -149,12 +154,18 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
   - For later items: 3: the setup scenarios use seeds on which only one hex can be opened, so any way of drawing it passes, as long as the island and the cards are
     dealt from the seed as today. 4.1: scenario 25 and 28 of `payments.yaml` show that an attack and a city take a tribe to 0 Health today. 5: "unit to lose" in the
     player's own actions now comes only from attacking a tribe with Throwing, so the simulator meets it less often (`tallyShortfalls.ts`).
-- [ ] **2 One event per tile** (large). E1.2, E1.4 to E1.7, UI2.2, UI2.5; `events.yaml`. One function gives a hex's event, or none, by the order of
+- [x] **2 One event per tile** (large). E1.2, E1.4 to E1.7, UI2.2, UI2.5; `events.yaml`. One function gives a hex's event, or none, by the order of
   `EVENT_SPOT_NAMES`; `eventSpotsOf.ts` and `isEventSpotHex.ts` are the only places that compare cards with a hex, so ranking there reaches entering
   (`closedTileReasonOf.ts`), foraging (`isHexForageable.ts`, `plentyGainOf.ts`, `isPlentyChoiceHex.ts`), hunting, `moveUnit.ts`, `isInTradeRange.ts` and the end of
   the turn. In the view, `FaceUpHexView.eventSpots` (a list) becomes one event or null; the bots read it (`forageIntents.ts`, `isInhospitableHex.ts`, …). Client:
   `eventSceneOf.ts`, `eventBorderSvg.ts` and `heightOfBoard.ts` lose the case of two events. `eventSpots.spec.ts` and `eventSpotsOnHexes.ts` in `e2e/`.
   Harness: `event` on a hex of `view` (`viewsForThen.ts`).
+  - Done (2026-12-28). `eventSpotOf.ts` (was `eventSpotsOf.ts`) gives a hex's one event or null, and `isEventSpotHex.ts` asks it, so every rule follows the ranking.
+    `FaceUpHexView.eventSpot` replaces `eventSpots`; `PROTOCOL_VERSION` is 16. All 12 new scenarios of `events.yaml` pass (one corrected, Q179).
+  - Differs: `eventSceneOf.ts`, `EventScene.ts` and their test are gone, since `EventScenery.tsx` now only picks one picture for one event; the places for animals and baskets
+    together are gone too.
+  - For later items: `npm run check` took 4.9 of its 5 minutes (`TEMP` on C:), and this item added no tests, so it made no room. Item 4.1, or any earlier item that adds
+    many tests, makes it. The browser tests of `eventSpots.spec.ts` pass; its screenshots were not committed (the finisher retakes them).
 - [ ] **3 More open tiles at the start** (small). S2.4 to S2.7, M3.2; `setup.yaml`. In `createMatchSetup.ts`, after `dealCards`. Entering is `closedTileReasonOf.ts`,
   so item 2 comes first. S2.4 (Q177.1): one more reason to try again in the loop of `createIsland.ts`. 1,000 seeds for 2, 3 and 4 players in the island test,
   which the exception for S2.5 in `coverage-exceptions.yaml` names. Harness: `face_up_hexes`; `createStateFromGiven.ts` opens the tiles for the events of
