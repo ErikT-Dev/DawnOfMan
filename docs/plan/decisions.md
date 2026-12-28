@@ -32,6 +32,7 @@ None.
 
 ### D3. Land types are terrain; food and extra types are icons
 
+- **Partly replaced by D17.**
 - **Decided by:** the owner (2026-12-07).
 - **Decision:** a hex's 3D tile shows its land type through its terrain. Its food or extra type
   is shown as an icon on the tile, not as a 3D prop, so players can tell every hex apart at a
@@ -60,6 +61,7 @@ None.
 
 ### D6. A hex's information is on a tilted board at the front of the tile
 
+- **Partly replaced by D17.**
 - **Decided by:** the owner (2026-12-08). Replaces D5.
 - **Decision:** hex tiles are large (about twice the size first drawn), because each carries a
   lot of information. A board lies at the front of every hex except Sea and Mountain Belt,
@@ -75,6 +77,7 @@ None.
 
 ### D7. The look of each land type
 
+- **Partly replaced by D17.**
 - **Decided by:** the owner (2026-12-08).
 - **Decision:** every hex is a low-poly tile covered in its land type's props, built as in
   `docs/design/map/terrains.jpg`: Forest (broad-leaved trees), Jungle (tall trees with high
@@ -87,6 +90,7 @@ None.
 
 ### D8. Units are groups of figures without bases
 
+- **Partly replaced by D17.**
 - **Decided by:** the owner (2026-12-08).
 - **Decision:** units stand directly on the terrain, with no base, in their tribe's colour
   (red, blue, purple, white). A Human is one figure carrying a basket of food with a visible
@@ -100,6 +104,7 @@ None.
 
 ### D9. Settlements and domestication
 
+- **Partly replaced by D17.**
 - **Decided by:** the owner (2026-12-08).
 - **Decision:** a settlement is a camp of two tents, a fire, a drying rack and a pennant; a
   village is five huts, a totem and a palisade; a city is a longhouse, huts, standing stones, a
@@ -124,6 +129,7 @@ None.
 
 ### D11. Player pieces are marked on the map, with icons on the original motifs
 
+- **Partly replaced by D17.**
 - **Decided by:** the owner (2026-12-10), while designing the game screen.
 - **Decision:** every hex with a player's piece has its board coloured in that player's colour,
   and each piece has an icon badge on the board: a standing figure for a [Human], a snarling
@@ -146,6 +152,7 @@ None.
 
 ### D12. The game screen is approved; other screens are designed while building
 
+- **Partly replaced by D17.**
 - **Decided by:** the owner (2026-12-10).
 - **Decision:** the game screen design (claude.ai artifact "Dawn of Man game screen",
   https://claude.ai/artifact/2ctjeQdBk21fncj8fQ4oqm) is approved as the starting point. No other
@@ -166,6 +173,7 @@ None.
 
 ### D14. The site's tab icon is a tent, from phase 03
 
+- **Partly replaced by D17.**
 - **Decided by:** the owner (2026-12-12), after phase 02 went live without a tab icon.
 - **Decision:** the site gets a browser tab icon in phase 03: a new vector drawing of the
   settlement's tent (the settlement badge's motif, D11; the camp's tents, D9), in the game
@@ -177,6 +185,7 @@ None.
 
 ### D15. The second round of the look, and a hidden shoreline
 
+- **Partly replaced by D17.**
 - **Decided by:** the owner (2026-12-26), in the note `docs/feedback-notes/2026.12.26 - ready.txt`.
 - **Decision:** everything the note calls finished, approved, chosen or confirmed is the owner's own
   decision, and so is its point 18: all 18 points are one phase (16), the game changes first, then
@@ -197,3 +206,25 @@ None.
   holds its copyright. It replaces D4; the game changes when the note is built.
 - **Why:** the new cave-painting look suits the hand-painted letters, which the earlier style did
   not.
+
+### D17. The whole site looks like cave paintings
+
+- **Decided by:** the owner (2026-12-28), in the note `2026.12.28 - ready.txt`, points 1, 2 and 4 to 13, with the
+  approved pictures in `design/sketches/`. Built in phase 18. The details are in Q185.
+- **Decision:** the map is painted in flat pictures, over a dark blue cave wall; every button, box, panel and window
+  looks like hide, soot or stone with worn edges; the lobby stands before one cave painting. It changes earlier decisions:
+  - D3: the land shows in a painted tile, not a 3D one, and the style is the cave paintings', not "earthy, warm".
+    Food and extra types stay icons.
+  - D6: the board is a piece of light hide with a dark border, and its frames are painted pebbles. Its place and what
+    it shows stay.
+  - D7: the colours are those of `approved-land-colours.png`, and trees stay inside their tile. What grows on each land
+    stays.
+  - D8: units are paintings. A tapped unit sits on the ground, not on stones. Which figures a unit has stays.
+  - D9: settlements, pens and fields are paintings with the same parts.
+  - D11: the badges and the event icons are painted anew, and the edge of an event tile replaces its glow. The
+    colours, the motifs and what is marked stay.
+  - D12: the design's layout stays; its look goes. The note also gives the look of the screens Claude designed.
+  - D14: the tab icon is the painted tent.
+  - D15: the pale hide, the plain buttons and the 3 home pictures go. The slate panels in a match, the tech pictures and
+    the hidden shoreline stay.
+- **Why:** the owner worked the look out on pictures and approved it there.

@@ -1,6 +1,6 @@
 # Phase 18: The new look
 
-Status: approved
+Status: in progress
 
 ## Goal
 
@@ -11,8 +11,8 @@ and rules page (`docs/feedback-notes/2026.12.28 - ready.txt`).
 ## Covers
 
 Points 1, 2 and 4 to 13 of the note: `screens.md` UI1, UI2.2 to UI2.10 and UI3.1. No rule of the game
-changes. Decision D16 (the original font). Decisions D6 to D9 and D11 are replaced where the note
-differs; record that in `decisions.md`.
+changes. Decision D16 (the original font) and D17, which says what the note replaces of D3, D6 to D9, D11, D12,
+D14 and D15. `accounts.md` AC2.5 and AC4.1 (the shown colours of a player's icon, and its credit).
 
 ## Builds
 
@@ -93,20 +93,160 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## For the owner's approval
 
+Nothing here is hard to undo unless its line says so. The numbers in brackets point to `docs/plan/open-questions.md`.
+
+**What players notice**
+
+- **Nothing on the map moves by itself.** The water moves today; in the approved pictures it is still, and a still map is also faster. Option: moving water. Shows up on the map. (Q185.3)
+- **Undiscovered water stays under the fog**, although some approved pictures show open sea there, because open sea would give the shoreline away. Option: as in the pictures. Shows up on the
+  map. (Q185.4)
+- **Event tiles show what they show today**, in the new style: a deer with a bird and a small animal, a big and a small basket, in 6 versions. Option: only the animals in the pictures. Shows up
+  on the map. (Q185.5)
+- **The painted font is on the title, headings and the words of buttons.** Counts, costs, amounts and usernames stay plain; a number in a heading, as in "Round 14", is painted. Option: plain
+  numbers everywhere. Shows up on every screen. (Q185.6)
+- **Marks the font does not have**, such as a question mark, are drawn in the same hand where our own headings and buttons use them; any other character shows in the font of today's headings. Option:
+  today's font for all of them. Shows up in headings and on buttons. (Q185.7)
+- **When a match ends with nobody left, there is no picture of a city**, because there is no winner. Option: an empty land. Shows up at the end of a match. (Q185.8)
+- **The privacy notice says that the animal pictures were changed**, because their licence asks for it. Option: no line. Shows up on the privacy page. (Q185.9)
+- **The rules page gets 4 new pictures**, of the painted map, in place of the 4 of the old 3D map, which your note does not name. Option: keep the old ones. Shows up on the rules page. (Q185.12)
+
+**What players do not notice**
+
+- **The map is still drawn with the 3D library**, now with flat pictures, so choosing tiles, the camera and the fog are kept. Option: a new map from the ground up, with a smaller download. (Q185.2)
+- **The spec has the new look from the start of the phase**, and decision D17 lists what your note replaces. Option: each part when it is built. (Q185.1)
+- **The words of 3 budgets change, their limits do not**: the map's paintings, the home screen's pictures and the match's pictures. Option: none; the old words name files that go. (Q185.10)
+- **The reason why the design rule needs no scenario is longer**: the phase's review compares every screen with your approved pictures. Option: the old words. (Q185.11)
+- **Phase 19 allows the painted font on the site.** It said that no original font may be there, from before you decided to use it. Option: none. (Q185.13)
+
+**Protected files** (WF-04; the changed files are listed by `npm run protected`)
+
 None yet.
 
 ## Waiting for the owner
 
-- **A look at the trial** (item 1), before the rest of the map is painted.
-- **Publishing the rulebook page again** (item 17): the go-ahead, when the page is ready.
+- [ ] **A look at the trial of the map** (item 1), before items 2 to 7. Needed when 1.2 is done; items 8 to 17.1 go on meanwhile.
+  - What: does the painted map look right in the real game, near and far, while moving and zooming?
+  - Steps: the coordinator starts the game on this computer from the phase branch and gives the owner the pictures, the measured figures and the address `http://localhost:8787`. The owner opens it, creates a
+    room, joins it in a second (private) window, starts the match, and moves and zooms the map. Then the owner says "go on", or what to change.
+  - Check: the owner says so.
+- [ ] **Publishing the rulebook page again** (item 17.2; claude.ai, "Dawn of Man rules"): the go-ahead. It can be given at any time, also now for the whole phase, as in phase 17. Until the page is published,
+  `npm run check` fails at `harness:check` from the moment the page changes.
+  - Steps: the owner says yes.
+  - Check: the owner says so.
+- **To look at with the approval before the deploy** (nothing to do now): one page of pictures of the small things that were not drawn in the approved pictures (Finish, step 1).
 
-Maintenance needs nothing from the owner: `npm run release` switches it on, and the Deploy workflow
+No secret, key, account or dashboard setting is needed. Maintenance needs nothing from the owner: `npm run release` switches it on, and the Deploy workflow
 switches it off when the deploy succeeds (phase 17, item 10; Q178). The deployer follows "Deploying" in
 `docs/plan/README.md`.
 
 ## Progress
 
-Written by the starter.
+Written by the starter (2026-12-28).
+
+**Order:** 1.1, 1.2, then the owner's look. Meanwhile, without waiting for it: 8, 9.1, 9.2, 14, 12.1, 12.2, 16, 13.1, 13.2, 10.1, 10.2, 11.1, 11.2, 15, 17.1. As soon as the owner has said "go on", and after the
+item then running: 2, 3.1, 3.2, 4.1, 4.2, 5.1, 5.2, 6.1, 6.2, 7. Last: 17.2.
+
+What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of the units, settlements and tent into `art/`); 8 before 9; 9 before 10, 11, 12.2, 13, 15 and 17.1; 12.1 before 17.1; 12.2 before 16 and 13;
+11.1 before 17.1 (the light hide of the cards); 2 before 3 to 7; 14 before 5.2 (the same lightning, stag and basket); 7 after 2 to 6; 17.2 after 6 and 17.1. Two small jobs that fit one helper: 14 and 16 after 12.2, 7 and 17.2.
+
+**For every builder:**
+- Read the point of the note, its introduction, the part of `APPROVED.md` and Q185 first; then look at the approved pictures of your item only.
+- **The sketches** exist only in the main folder and are gitignored: read them, never change, move or delete them. Nothing goes in as it is: the parts that are used are written anew in `art/`, in small files,
+  without comments, as `art/tech-pictures/` and `art/event-icons/` are. Where two generators differ, the newest counts: `olive-island.cjs` for the lands, `final-boards.cjs` for the boards.
+- **The spec has the new wording already** (Q185.1). When something turns out otherwise, change the spec first, in a `HARNESS:` commit.
+- **Views and rules do not change.** `exhaustedBy`, `eventSpot`, the winners and the players' icons are all in the view.
+- **The rulebook page** (`npm run harness:check` compares it with the published one) is made from `--font-heading`, `--font-body` and the `--colour-resource-*` and `--colour-stat-*` tokens of `designTokens.css`, the icons in
+  `src/client/icons/`, `docs/design/map/` and `tools/rulebook/`. Leave these as they are until item 17; give new things a new name, such as a token of its own for the painted font.
+- **Colours and sizes** go into `designTokens.css` (FE-08). Pictures: WebP, with sharp, which is in the project.
+- **Contrast:** `e2e/expectReadableOnPanels.ts` finds text by the picture it lies on (`PANEL_PICTURES`). Every new surface that carries text goes on that list. Text on a button counts too. Over a scenery, judge by eye (FE-11).
+- **Budgets:** `initial-download` 200 KB, `game-screen-code` 600 KB, `game-assets` 8 MB, `home-pictures` 300 KB, `match-pictures` 700 KB. Look at the harness report after your item and write the figure into your note.
+- **Time of the check:** 4.3 to 4.4 of its 5 minutes in phase 17, with `TEMP` and `TMP` in `node_modules/.cache/` on D:.
+- `tools/check/`, `tools/harness/`, `tools/rulebook/`, `package.json`'s check scripts and the check configs are protected (WF-04): one line each under For the owner's approval.
+- Browser tests locally: only the spec files of your screen, `--workers=2`, nothing listening on 8787 first (CF-06). The finisher commits the screenshots.
+
+### The map
+
+- [ ] **1.1 The trial's paintings** (large). Point 4 and 5.
+  - The generator in `art/map/`: the parts of `olive-island.cjs` for three lands in two versions each (take Forest, Highlands and Wetlands: tall trees, crags and pools), a Human, a settlement and one light hide board. Split it so that
+    the other lands and pieces can be added later. It must be able to paint one tile alone with transparent edges, not only a whole island.
+  - The files in `public/map/` as WebP. `APPROVED.md` measured 15 to 22 KB a tile at 512 px and quality 60. Try other sizes too: a tile is large when zoomed in at 2560x1440.
+  - Measure `game-assets` over `public/models/` and `public/map/` together until item 7 (Q185.10).
+- [ ] **1.2 The trial in the game** [then the owner looks] (large). UI2.2.
+  - **First, before anything changes,** measure today's map on a build of master, with all 84 tiles open, at 1280x720 and 2560x1440: the time per drawn frame while dragging and while zooming, the same way each time, with the
+    script kept for the finisher (exit criterion "not slower"). Write the figures here.
+  - The three lands, the Human, the settlement, the board and the fog's edge become paintings; all other lands stay as they are. `HexTile.tsx`, `TileShape.tsx`, `PieceMarker.tsx`, `HexBoardPlane.tsx`, `tileModelNameOf.ts`,
+    `useMapModels.ts` and `Fog.tsx` with `FOG_SHADER.ts` are where. The camera has one fixed tilt (`CAMERA_TILT.ts`) and never turns, so a painting made for that tilt can stand upright to it. Rows further back are drawn
+    first, so that tall things overlap the tile above.
+  - Clicking must still hit the tile and not the see-through part of a painting. `drawHexPicture.ts` and `SelectedHexDrawing.tsx` draw the panel's large picture (UI2.5) from the same scene.
+  - Write here: download size, time per frame beside today's, sharpness at every zoom, and how overlapping looks. Make pictures near, at the start and far out at 1920x1080 for the owner, in a folder of the scratchpad named here.
+  - End with the item under Waiting for the owner. The owner's answer goes under this item, word for word.
+- [ ] **2 The lands** (large). Waits for the owner's look. All 10 land types in the colours of `approved-land-colours.png`, about 6 versions each, Sea included.
+  - `eventVersionAt.ts` already chooses versions so that neighbours differ (3 groups of neighbours times 2); use it for the lands in place of `variantNameOf.ts`. Test over a whole island that no two neighbours of one land share a picture.
+  - Trees, rocks and peaks stay inside their tile (`within` in `olive-island.cjs`). The panel's large picture (UI2.5) shows the painted tile.
+- [ ] **3.1 Shore and water** (large). Waits for the look. The ring of water, the Sea hexes and the shore along every coastal edge (`coastPiecesOf.ts`, `discoveredSeaOf.ts`, `seaModelNameOf.ts`). Still pictures: `WaterClock.tsx`, `MovingWaterMaterial.ts`
+  and what serves only them go (Q185.3). The invariant `views-hide-the-shoreline` and M3.3: nothing of an undiscovered shore shows.
+- [ ] **3.2 Fog and background** (large). Point 2. The fog's uneven edge over the discovered tiles (`FOG_SHADER.ts`, `fogMaskOf.ts`, `drawFogSwirls.ts`); the same shape and size in every match, and undiscovered water stays under it (Q185.4). It must not hide a board, a piece or
+  a label.
+  - `approved-game.png` as WebP, 2560x1440 (56 KB at quality 55), from the scene `sea` of `approved-generator.cjs`, moved to `art/`. It replaces `public/backgrounds/map-sea.webp`; `art/blender/drawn_sea.mjs` goes. `--colour-map-ground` becomes its middle
+    colour. `MATCH_PICTURES.ts`, the text of `match-pictures` (Q185.10), `e2e/hideDrawnSea.ts`, `e2e/undiscoveredMap.spec.ts`.
+- [ ] **4.1 Units** (large). Waits for the look. Human, Warrior and Leader, standing and tapped, in 4 tribe colours (`unitModelNameOf.ts`). One painting with a separate layer for the tribe's colour is smaller than 4 paintings; the approved picture decides.
+  A tapped unit sits on the ground (UI2.2). Units on and beside a settlement: `piecePlaceOf.ts`.
+- [ ] **4.2 Settlements, pens and fields** (large). Settlement, village, city, pen and field in 4 colours; the outline of a settled hex; a conquered settlement or domestication takes the new tribe's colour. Not drawn yet: a unit on a pen or a field.
+- [ ] **5.1 Boards and badges** (large). Waits for the look. `hexBoardSvg.ts`, `pieceBadgeSvg.ts`, `heightOfBoard.ts`; UI2.2 and UI2.5. Light hide with a dark border, pebbles for badges, the tribe's colour at the top, the event's bottom border, the green border
+  and numbers for techs. The numbers keep the system font (UI2.1). Not drawn yet: the green border of a food type tech. A board with four amounts must stay readable at match size.
+- [ ] **5.2 Event tiles** (large). `src/client/map/events/`. Storm, animals and baskets as paintings in 6 versions (UI2.2; two neighbours never have the same small animal), silver and green edges in place of the glow. Take the lightning, stag and
+  basket of item 14. Check a purple tribe on the violet storm, and a "Move here" label over an event picture. `e2e/eventSpots.spec.ts`.
+- [ ] **6.1 Choosing on the map** (large). Waits for the look. `TileGlow.tsx`, `TileButtons.module.css`, `TileStepButtons.tsx`, `ClosedTileLabels.tsx`, `goldTile.ts`, `FoundTile.tsx`: golden torch edge, painted gold label, brighter clicked tile with an orange button, the selected
+  unit, the small gold mark, and the edges and shade of Find. Moving has no second button (UI2.2). Not drawn yet: the pale "Stay here", the dark label of a closed tile, the gold mark.
+- [ ] **6.2 Exhausted land** (small). Grey and cracked, pieces in colour, also with an event or a settlement on it; the counter at the top left of the board (`ExhaustionCounterMarker.tsx`), beside badges.
+- [ ] **7 What is no longer used** (small). After 2 to 6. `public/models/`, `MODEL_FILES.ts` and every model file of `src/client/map/`, `npm run models` with its two files and `gltf-validator` (WF-09, and protected: the check leaves because
+  there is nothing left to check), the model scripts of `art/blender/` and their README, `harness/screens/models/`. `game-assets` measures only `public/map/` (Q185.10). `docs/enforcement.md`, `docs/stack.md`. `docs/design/map/` stays until 17.2.
+
+### Everything around the map
+
+- [ ] **8 The font** (small). Point 7; Q185.6 and Q185.7. One WOFF2 file with thicker strokes, 1.36 times today's heading size with a 0.75 px stroke in the approved picture. The font draws only A-Z, a-z, 0-9 and `+ , - . :`; its other characters are empty, so limit
+  it with `unicode-range`. Draw the marks that our own headings and buttons use.
+  - Python has no fontTools on this computer. A tool for making the font is a development dependency (WF-09), or runs once outside the project with its steps in `art/`.
+  - A test lists every fixed heading and button text and fails on a character that is neither in the font nor meant to fall back. Its size counts in `home-pictures`, not in `initial-download` (size-limit counts scripts and styles).
+- [ ] **9.1 Buttons** (large). Point 6; UI2.1. Hide with uneven edges at any size, bright ochre for the main one, and mouse over, pressed, not available and keyboard focus. `controls.module.css`, `ChoiceButtons.module.css`, `site.module.css` and the buttons in the other modules: bring
+  them to one place first. `border-image` is how the slate does it (`--slate-edge`). A list button that names a unit or settlement is small and plain. Targets of 24 px (`e2e/clickTargets.spec.ts`).
+- [ ] **9.2 Boxes, panels and fields** (large). Dark sooty patches, the rough golden line, worn text fields, selects, radio buttons and the hand-drawn tick box; the dark smoked hide panel for the site in place of the pale one (`Hide.module.css`, `Slate.module.css`, `public/hide-panels/`).
+  The slate stays in a match.
+- [ ] **10.1 Top bar, tribes and bottom bar** (large). `approved-whole-screen.png` and its close-up. `GameScreen.module.css` (849 lines). UI1.3: at 1280x720 a tribe's age stays on one line (Q182.2) and both rows of the bottom bar fit, with the painted font too.
+- [ ] **10.2 Stats board, Find, chat and the tile's panel** (large). `StatsPanel`, `FindPanel`, `RoomChat`, `SharedPlace`, `ScoutingSteps`, `EndOfMatch`'s place excepted (15). Boxes: about 12 px free above the icon and 10 below. Food and Health as brush strokes. Chips for Find. No word cut at any size (UI2.1).
+- [ ] **11.1 Discoveries** (large). Point 9, `approved-discoveries.png`. Light hide, calm in the middle (`paint-page.js`, kinds `card` and `pale`), solid dark boxes behind text (`solid`), larger tech pictures with uneven edges, broken outline for a free place, tick box.
+- [ ] **11.2 Traditions, match record, menu and questions** (large). `approved-traditions.png`; `GameDialog`, `TraditionsWindow`, the match record in a window, leaving, close vote, and the choices that open in a window.
+- [ ] **12.1 The home picture** (small). Point 1. `approved-lobby.png` as WebP (185 KB at quality 55), from the scene `hunt` in tone `warm` of the same generator as 3.2. The 3 old pictures, `HOME_PICTURES.ts`, `HomePicture.ts`, `homePictureOfVisit.ts` with its test, `showHomePicture.ts` and
+  the scripts `background_*.py`, `backgrounds.py` and `cave_paintings.mjs` go when nothing else uses them; the stored key `dawn-of-man.home-picture` is no longer read. `e2e/homePictures.spec.ts`: the same picture on every screen and every visit, and every screen readable on it. `tools/harness/HOME_PICTURES.ts` with its
+  measuring and the text of `home-pictures` (Q185.10).
+- [ ] **12.2 The lobby** (large). Point 8, `approved-lobby-panels.png`. Panels, painted title in ochre, the painted tent (from the settlement of 1.1; alone in `tab-icon.png`), lists and fields. The title stays readable over the picture.
+- [ ] **13.1 Waiting room and account screens** (large). Waiting room with its chat, sign up, log in, forgotten password, account settings, the icon's choice, the human check.
+- [ ] **13.2 The other screens** (large). Saved games, match history and match record as pages, privacy, maintenance, test room, notices, and the message for a small screen. `privacy/`, `maintenance/` and `test-room/` are pages of their own. Also opened over a match (Q170.1). The
+  privacy notice's credit gets the line of AC4.1.
+- [ ] **14 Event pictures and players' pictures** (small). Point 10; UI2.3, UI2.9, AC2.5. `public/event-icons/` from `art/event-icons/`, in a worn ring; `small-pictures.cjs` in the sketches. `PlayerIconImage.tsx`: rough edges and earthier colours, drawn over the unchanged SVG files, because
+  `tools/check/playerIconPictures.test.ts` allows one shape a file. One pure function tones both colours and tones less when the contrast would fall under 3 to 1 (`contrastBetween.ts`); test it over many random pairs. The account keeps the chosen colours.
+- [ ] **15 The end of a match** (small). Point 11; UI2.1. `EndOfMatch.tsx`. The city with a Leader and Warriors in 4 colours (`winner-scene.png`, `winner-strip.png`), one for each winner, up to 4 side by side; none when nobody is left. At 1280x720 with a rematch question and with 4 winners.
+- [ ] **16 The tab icon** (small). Point 12; UI3.2. `public/favicon.svg` and `.png` from the tent of 12.2, seen at 16 and 32 px on a light and a dark tab. `e2e/firstPage.spec.ts`. `art/blender/tent_icon.py` goes.
+- [ ] **17.1 The rules page's look** (large). Point 13. `tools/rulebook/page/style.css`, `readPageAssets.ts`, `renderPageHeader.ts`. The home picture on top, dark stone menu, dark text on pale hide, light hide cards; `light-dark()` and the dark version go. Two flaws to fix: the search text too close to the field's
+  edge, and the dash in "2-4". The published page is one file with files beside it (`expectedRulebookFiles.ts`, `checkPublishedRulebook.ts`): put the pictures beside it, not into it. It fails `harness:check` until 17.2, so when the go-ahead is ticked under
+  Waiting for the owner, publish it now too; otherwise commit with that one failure named.
+- [ ] **17.2 The rulebook page, made again** (small) [needs the owner's go-ahead]. After 6 and 17.1. New pictures of the painted map in place of the 4 in `docs/design/map/` (Q185.12; `buildRulebookPage.ts` names them), then `npm run rulebook`, publish, and record the version and hashes in
+  `docs/rulebook/published.json`, as phase 17's item 9 did.
+
+### Finish
+
+Weekly usage at the start: 16 % (shown in a 2x week; the end figure of phase 17)
+
+For the finisher, besides `phase-helpers.md`:
+1. One page of pictures of what was not drawn in the approved pictures, for the owner to see before the deploy (Q185.14): the pale "Stay here", the label of a closed tile, the gold mark when zoomed far out, the green border of a food type tech, a unit on a pen and on a field, the
+   versions of the storm, animals and baskets, a button under the mouse, pressed, with keyboard focus and not available, a shared win, the marks added to the font, the tab icon at 16 and 32 px, and the 4 new pictures of the rules page. Its path goes into the report.
+2. The time per frame, measured as in item 1.2, beside the figures from before the phase.
+3. Every screen beside its approved picture, and every point of the note (1, 2, 4 to 13) ticked off here.
+
+#### Helper log
+
+| Job | Minutes | Tokens | Tool calls | Result |
+|---|---|---|---|---|
 
 ## Report
 

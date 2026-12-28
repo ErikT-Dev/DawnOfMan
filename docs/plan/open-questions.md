@@ -6555,3 +6555,42 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Solution:** every size runs in two jobs with Playwright's `--shard`, as 2560x1440 does since Q174.2. The tests and the limit stay the same. Each extra job costs about 2
   minutes to set up. Options: a longer limit, which hides tests that get slower; running the job again by hand each time. Easy to undo.
 - **Where:** `.github/workflows/check.yml`.
+
+## Q185. Settled at the start of phase 18
+
+- **From:** the starter (2026-12-28), from the owner's note `2026.12.28 - ready.txt`, `APPROVED.md` in both sketch folders, `screens.md`, D1 to D16 and `docs/stack.md`.
+- **Questions and solutions:**
+  1. **What the note replaces.** Decision D17 lists it for D3, D6 to D9, D11, D12, D14 and D15; everything it does not name stays. The spec has the new wording from the start:
+     `screens.md` UI2.1, UI2.2, UI2.9, UI3.1 and UI3.2, `accounts.md` AC2.5 and AC4.1. No rule of the game changes, no message or view changes shape, and nothing
+     in the saved state, so `PROTOCOL_VERSION` and `SAVE_SCHEMA_VERSION` stay. These two files are not on the rulebook page. Option: each item writes its own part.
+     Easy to undo.
+  2. **The map stays in Three.js,** which draws the paintings as flat pictures. Choosing tiles, camera, fog and boards are kept. Option: a plain 2D canvas, a smaller download but a new
+     map from the ground up. `docs/stack.md` says it. Easy to undo until item 7.
+  3. **Nothing on the map moves by itself.** The water moves today; the approved pictures are still, and the spec never asked for moving water. A still map is drawn only when
+     something changes, so it is also faster. Option: moving water over the painting. UI2.2. Easy to undo.
+  4. **Water that is not discovered stays under the fog,** although some approved pictures show open sea far from the discovered tiles: UI2.2 and M3.3 hide it, and the note's
+     text says nothing else. Option: open sea, which would give the shoreline away.
+  5. **What an event tile shows** stays as UI2.2 has it: 6 versions, a deer with a bird and a small animal, a big and a small basket. Only the style and the edges change.
+     Option: only the animals in the pictures. Easy to undo.
+  6. **Which texts get the painted font.** The title, headings and the words on buttons. A number in a heading is painted, as "Round 14" is in the approved picture; a count, a cost or an amount
+     on a button is plain, as in "Discoveries 1/3". Usernames are always plain, also in a heading or on a button. Small capitals above a value ("Victory points") are labels and stay
+     plain. Option: plain numbers everywhere. UI2.1. Easy to undo.
+  7. **Characters the font does not have.** The marks our own headings and buttons use are drawn in the same hand when the web font is made. Anything else falls back to Alegreya SC, which
+     stays in the site for that. Option: everything missing falls back, which mixes two styles in one heading. Easy to undo.
+  8. **The end of a match.** One city for each winner, as the note says; when nobody is left there is no winner and no picture. Option: an empty land. UI2.1. Easy to undo.
+  9. **The players' colours.** The shown colours never fall under the contrast of 3 to 1 that AC2.5 asks of the chosen ones, also in the preview where a player chooses them. The licence of the
+     animal pictures asks to say that they were changed, so the privacy notice says it (AC4.1). Option: no line. Easy to undo.
+  10. **Budgets.** No limit changes. Two texts name the old look and are changed by the item that changes the files, each with its measuring code and in its own `HARNESS:` commit:
+      `game-assets` becomes "The map's paintings in public/map/", summing every file there (item 7; until then both folders count); `home-pictures` becomes "the home background plus the
+      panels' pictures, the font and the painted tent" (item 12.1). The text of `match-pictures` names the drawn sea, the slate and the animals and storms; it becomes "the cave wall, the panel, button and
+      box pictures, the event icons and the fog's pictures" (item 3.2), and what lies in `public/map/` counts only in `game-assets`.
+  11. **Scenarios and checks that name the old look.** No scenario names it, and `required.yaml` stays as it is. What does, in the checks: `tools/harness/HOME_PICTURES.ts`,
+      `MATCH_PICTURES.ts` and `measureGameAssets.ts`; `npm run models` with `tools/check/validateModelsTool.ts` and `modelProblems.ts` (they go with the models in item 7, since there is nothing
+      left to check); `tools/rulebook/` (item 17); in `e2e/`, `homePictures.spec.ts`, `expectReadableOnPanels.ts`, `hideDrawnSea.ts` and `undiscoveredMap.spec.ts`; `docs/enforcement.md`.
+      The exception for UI2.1 names the phase 18 review too; its date is the old one, and the new words are approved with this phase.
+  12. **The rules page shows 4 pictures of the old 3D map** (`docs/design/map/`: the island, lands, units and settlements), which the note does not name. They are replaced by pictures of the painted map
+      with the same content. Option: keep them, and the page shows a map that no longer exists. Easy to undo.
+  13. **Readiness and the font.** Phase 19 said that no original font is served. The painted font is made from the owner's own (D16), so that line has an exception now.
+  14. **What the owner has not seen drawn.** The note says that the small things that are not drawn yet are shown to the owner before they go live. The finisher makes one page of
+      pictures of them, and it is shown together with the question for approval. Option: a list in words.
+- **Where:** `harness/spec/screens.md`, `harness/spec/accounts.md`, `harness/coverage-exceptions.yaml`, `docs/stack.md`, D17, `docs/plan/phase-19-readiness.md`; the code in phase 18.

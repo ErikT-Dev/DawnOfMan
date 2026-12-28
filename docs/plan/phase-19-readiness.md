@@ -4,7 +4,7 @@ Status: approved
 
 ## Goal
 
-Version 1 is ready to be made public: nothing of the original board game's art is left, every
+Version 1 is ready to be made public: nothing of the original board game's art is left but its font (D16), every
 scenario, invariant and budget is required and passes, the live room's awake time is checked
 against Cloudflare's own figures, and the stored data starts clean at save version 1.
 
@@ -61,8 +61,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 - `npm run harness:phase-end` passes with every phase done, and `npm run harness:check` reports
   nothing missing from `required.yaml`.
-- No file from `docs/original-board-game/` or `docs/rulebook/art/`, and no original icon or
-  font, is served by the live site.
+- No file from `docs/original-board-game/` or `docs/rulebook/art/`, and no original icon, is
+  served by the live site. The painted font made from the owner's own (D16) may be.
 
 ## For the owner's approval
 
