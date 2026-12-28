@@ -22,7 +22,7 @@ function canForage(hex: FaceUpHexView): boolean {
     hex.forage !== "None" &&
     hex.exhaustedBy === null &&
     !hex.isRecovered &&
-    !hex.eventSpots.includes("Inhospitable")
+    hex.eventSpot !== "Inhospitable"
   );
 }
 

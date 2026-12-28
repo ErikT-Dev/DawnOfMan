@@ -1,6 +1,6 @@
 import type { EventCard } from "../shared/EventCard";
 import type { HexView } from "../shared/HexView";
-import { eventSpotsOf } from "./eventSpotsOf";
+import { eventSpotOf } from "./eventSpotOf";
 import { hexEffectOf } from "./hexEffectOf";
 import { hexForagedBy } from "./hexForagedBy";
 import { isPlentyChoiceHex } from "./isPlentyChoiceHex";
@@ -27,7 +27,7 @@ export function hexViewOf(
     effect: hexEffectOf(hex.hex),
     exhaustedBy: hex.exhaustedBy,
     isRecovered: hex.isRecovered,
-    eventSpots: eventSpotsOf(events, hex),
+    eventSpot: eventSpotOf(events, hex),
     needsPlentyChoice: isPlentyChoiceHex(events, hexForagedBy(forager, hex)),
   };
 }

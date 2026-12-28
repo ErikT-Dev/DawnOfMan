@@ -50,7 +50,7 @@ function boardOf(view: PlayerView, hex: FaceUpHexView, selected: HexKey | null):
     badges: badgesOn(view, hex.at),
     hasFoodTypeTech: own?.hasFoodTypeTech ?? false,
     isHighlighted: view.turn === view.seat && hex.at === selected && pieceOwner === view.seat,
-    eventSpots: hex.eventSpots,
+    eventSpot: hex.eventSpot,
   };
 }
 

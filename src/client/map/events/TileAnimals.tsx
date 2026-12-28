@@ -8,14 +8,13 @@ import { placedAnimalsOf } from "./placedAnimalsOf";
 
 type Props = {
   readonly tile: EventTile;
-  readonly hasBaskets: boolean;
 };
 
-export function TileAnimals({ tile, hasBaskets }: Props): ReactElement {
+export function TileAnimals({ tile }: Props): ReactElement {
   const group = eventVersionAt(tile.at, ANIMAL_VERSIONS);
   return (
     <>
-      {placedAnimalsOf(group, tile, hasBaskets).map((placed) => (
+      {placedAnimalsOf(group, tile).map((placed) => (
         <AnimalPicture
           key={placed.animal}
           placed={placed}

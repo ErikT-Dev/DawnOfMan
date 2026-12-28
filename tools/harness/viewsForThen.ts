@@ -31,6 +31,7 @@ function viewHexForThen(hex: HexView): Readonly<Record<string, unknown>> {
         forage: hex.forage,
         exhausted_by: hex.exhaustedBy ?? "none",
         recovered: hex.isRecovered,
+        event: hex.eventSpot ?? "none",
       }
     : {
         at: hex.at,
@@ -39,6 +40,7 @@ function viewHexForThen(hex: HexView): Readonly<Record<string, unknown>> {
         hex: "hidden",
         land: "hidden",
         forage: "hidden",
+        event: "hidden",
       };
 }
 

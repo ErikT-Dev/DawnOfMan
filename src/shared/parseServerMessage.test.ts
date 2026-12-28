@@ -21,7 +21,7 @@ const VIEW = {
       effect: { Food: 3 },
       exhaustedBy: null,
       isRecovered: false,
-      eventSpots: [],
+      eventSpot: null,
       needsPlentyChoice: false,
     },
     {
@@ -34,7 +34,7 @@ const VIEW = {
       effect: { Food: 3, Health: -1 },
       exhaustedBy: null,
       isRecovered: false,
-      eventSpots: [],
+      eventSpot: null,
       needsPlentyChoice: false,
     },
     { kind: "face_down", at: "2,0" },

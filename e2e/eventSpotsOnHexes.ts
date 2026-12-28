@@ -16,7 +16,7 @@ async function boardRows(page: Page): Promise<ReadonlyArray<readonly [string, st
   return terms.map((term, index) => [term, definitions[index] ?? ""] as const);
 }
 
-async function expectedSpots(page: Page, unit: string): Promise<ReadonlyArray<string>> {
+async function expectedEvents(page: Page, unit: string): Promise<ReadonlyArray<string>> {
   const spots = await page
     .getByRole("list", { name: "Event spots" })
     .getByRole("listitem")
@@ -25,10 +25,11 @@ async function expectedSpots(page: Page, unit: string): Promise<ReadonlyArray<st
   const rows = await boardRows(page);
   const extra = rows.find(([name]) => name === "Food or extra type")?.[1];
   const land = UNIT_LAND.exec(unit)?.groups?.["land"];
-  return EVENT_SPOT_NAMES.filter((spot) => {
+  const event = EVENT_SPOT_NAMES.find((spot) => {
     const card = cards[EVENT_SPOT_NAMES.indexOf(spot)];
     return card !== undefined && (card === land || card === extra);
   });
+  return event === undefined ? [] : [event];
 }
 
 async function eventHexUnit(page: Page): Promise<ListedUnit | null> {
@@ -41,7 +42,7 @@ async function eventHexUnit(page: Page): Promise<ListedUnit | null> {
     const shown = (await boardRows(page))
       .filter(([name]) => name === "Event")
       .map(([, text]) => text.split(":")[0] ?? "");
-    expect(shown).toEqual(await expectedSpots(page, name));
+    expect(shown).toEqual(await expectedEvents(page, name));
     found ??= shown.length > 0 ? unit : null;
   }
   if (found !== null && found.place !== names.length - 1) {

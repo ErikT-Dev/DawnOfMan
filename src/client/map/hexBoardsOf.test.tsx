@@ -20,7 +20,7 @@ const SEA: FaceUpHexView = {
   effect: { Food: 2 },
   exhaustedBy: null,
   isRecovered: false,
-  eventSpots: [],
+  eventSpot: null,
   needsPlentyChoice: false,
 };
 
@@ -174,18 +174,18 @@ describe("hexBoardsOf", () => {
     expect(meadows === undefined ? null : hexBoardSvg(meadows).match(borders)).toHaveLength(1);
   });
 
-  it("draws a bottom border with the colour of every event under the board", () => {
+  it("draws a bottom border with the colour of its event under the board", () => {
     const view = viewWithImprovedForest();
     const [forest] = hexBoardsOf(view, null);
     const shades = /<linearGradient /gu;
-    function shadesWith(eventSpots: ReadonlyArray<EventSpot>): number {
+    function shadesWith(eventSpot: EventSpot | null): number {
       return forest === undefined
         ? 0
-        : [...hexBoardSvg({ ...forest, eventSpots }).matchAll(shades)].length;
+        : [...hexBoardSvg({ ...forest, eventSpot }).matchAll(shades)].length;
     }
-    expect(shadesWith([])).toBe(0);
-    expect(shadesWith(["Plenty"])).toBe(1);
-    expect(shadesWith(["Inhospitable", "Easy going"])).toBe(2);
+    expect(shadesWith(null)).toBe(0);
+    expect(shadesWith("Plenty")).toBe(1);
+    expect(shadesWith("Inhospitable")).toBe(1);
   });
 
   it("draws a tapped badge with a dashed ring", () => {

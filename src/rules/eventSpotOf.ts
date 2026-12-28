@@ -1,12 +1,16 @@
 import type { EventCard } from "../shared/EventCard";
 import { EVENT_SPOT_NAMES } from "../shared/EVENT_SPOT_NAMES";
 import type { EventSpot } from "../shared/EventSpot";
-import { isEventSpotHex } from "./isEventSpotHex";
 import type { MapHex } from "./MapHex";
 
-export function eventSpotsOf(
+export function eventSpotOf(
   events: ReadonlyArray<EventCard>,
   hex: Pick<MapHex, "land" | "extra">,
-): ReadonlyArray<EventSpot> {
-  return EVENT_SPOT_NAMES.filter((spot) => isEventSpotHex(events, spot, hex));
+): EventSpot | null {
+  return (
+    EVENT_SPOT_NAMES.find((spot) => {
+      const card = events[EVENT_SPOT_NAMES.indexOf(spot)];
+      return card !== undefined && card !== "Empty" && (hex.land === card || hex.extra === card);
+    }) ?? null
+  );
 }

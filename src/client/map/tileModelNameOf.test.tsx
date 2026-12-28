@@ -25,7 +25,7 @@ function hexOf(land: LandType, at: HexKey): FaceUpHexView {
     effect: { Food: 2 },
     exhaustedBy: null,
     isRecovered: false,
-    eventSpots: [],
+    eventSpot: null,
     needsPlentyChoice: false,
   };
 }

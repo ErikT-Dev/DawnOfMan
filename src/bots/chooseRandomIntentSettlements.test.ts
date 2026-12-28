@@ -40,7 +40,7 @@ function hexAt(at: HexKey, overrides: Partial<FaceUpHexView> = {}): FaceUpHexVie
     effect: { Food: 3 },
     exhaustedBy: null,
     isRecovered: false,
-    eventSpots: [],
+    eventSpot: null,
     needsPlentyChoice: false,
     ...overrides,
   };
