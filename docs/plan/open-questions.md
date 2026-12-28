@@ -6466,3 +6466,21 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Solution:** the scenario starts with 1 Food. Without the extra Food it ends at 0, with it at 1, so it now tests the rule (WF-05). The spec is unchanged. Option: expect
   1 Food and keep the start, which would pass with the old rule too. Easy to undo.
 - **Where:** `harness/scenarios/events.yaml`.
+
+## Q180. Matches from before the deploy, and the extra hexes at the start (phase 17, item 3)
+
+- **From:** the builder of item 3 (2026-12-28).
+- **Questions and solutions:**
+  1. **Matches and saved games from before the deploy go on** (AR-09, MP-07). `SAVE_SCHEMA_VERSION` stays 9: the saved state keeps its shape, and a match goes on from
+     that state, never from its seed. It keeps the hexes it has open and follows the new rules from its next action. What is lost: the replay of such a match, kept only
+     to look into faults. The same seed now opens more hexes and can give another island, so its log no longer leads to the match that was played. A match that began
+     before the deploy and goes on after it cannot be replayed by either version. Option: version 10, which closes every running match and every saved game for good;
+     phase 16 did that because the state and the actions changed shape (Q151.1). Easy to undo before the deploy; a raise could not be undone after it. A later item of
+     this phase that changes the shape of the saved state has to settle this again.
+  2. **How the hexes are drawn.** The number that decides them is drawn from the seed after everything else, so the turn order, the cards and nearly every island
+     stay as they were for a seed; only an island with a start hex shut in by Mountain Belt and Sea is another one. Easy to undo.
+  3. **Three seeds in the simulator's own tests** (`simulateMatch.test.ts`) are others: the matches play out differently, and the old seeds no longer reach a
+     leaving while closed, a choice that runs out of time and an escape. What the tests expect is unchanged. Easy to undo.
+  4. **The browser tests' scouting helper** (`e2e/scoutAndMove.ts`) lets the unit stay when none of the hexes it can turn up can be entered. With one neighbour already
+     open, that is so for 43 of 10,500 tribes with 3 and 4 players (1 before), and real rooms have random islands. Option: scout from fixed seeds. Easy to undo.
+- **Where:** `src/rules/openHexesAtStart.ts`, `dealMatch.ts`, `createMatchSetup.ts`, `createIsland.ts`, `createStateFromGiven.ts`; `tools/simulator/simulateMatch.test.ts`.

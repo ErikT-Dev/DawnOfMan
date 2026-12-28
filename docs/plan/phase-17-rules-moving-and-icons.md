@@ -110,6 +110,10 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   Option: keep the start and expect 1 Food, which would not test the rule. Shows up in the harness report. Easy to undo.
 - Protected (WF-04), item 2: `tools/harness/viewsForThen.ts` reads the new field `event` of a hex; `tools/simulator/findViewProblems.ts` compares the one event of a
   hex in place of the list.
+- Q180.1: matches and saved games from before the deploy go on, from the map they have, with the new rules. Only their replays, kept to look into faults, no longer
+  work. Option: close them all for good. Shows up in the list of saved games. Easy to undo before the deploy.
+- Protected (WF-04), item 3: `tools/harness/matchValueForThen.ts` reads the new field `face_up_hexes`; `tools/simulator/simulateMatch.test.ts` has 3 other seeds,
+  because the matches play out differently now (Q180.3). What it expects is unchanged.
 
 ## Waiting for the owner
 
@@ -125,7 +129,9 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
        file; git ignores it.
 
     Claude checks, without showing the value: `test -s .env.site-secret` and `git check-ignore .env.site-secret` succeed.
-- **Told to the owner before the deploy:** whether older saved games can still be continued.
+- **Told to the owner before the deploy** (nothing to do): matches and saved games from before the deploy can still be continued (Q180.1). They keep the tiles they
+  have open, get no extra ones, and follow the new rules from the next action on. Only new matches start with 4 open tiles per player. If something goes wrong in an
+  older match, it can no longer be played back from its beginning to find the fault.
 
 ## Progress
 
@@ -166,13 +172,17 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
     together are gone too.
   - For later items: `npm run check` took 4.9 of its 5 minutes (`TEMP` on C:), and this item added no tests, so it made no room. Item 4.1, or any earlier item that adds
     many tests, makes it. The browser tests of `eventSpots.spec.ts` pass; its screenshots were not committed (the finisher retakes them).
-- [ ] **3 More open tiles at the start** (small). S2.4 to S2.7, M3.2; `setup.yaml`. In `createMatchSetup.ts`, after `dealCards`. Entering is `closedTileReasonOf.ts`,
+- [x] **3 More open tiles at the start** (small). S2.4 to S2.7, M3.2; `setup.yaml`. In `createMatchSetup.ts`, after `dealCards`. Entering is `closedTileReasonOf.ts`,
   so item 2 comes first. S2.4 (Q177.1): one more reason to try again in the loop of `createIsland.ts`. 1,000 seeds for 2, 3 and 4 players in the island test,
   which the exception for S2.5 in `coverage-exceptions.yaml` names. Harness: `face_up_hexes`; `createStateFromGiven.ts` opens the tiles for the events of
   `given`, not for the dealt ones (HARNESS.md, `hexes`).
-  - To settle: a replay starts again from the seed (`replayMatch.ts`, `exportRoomReplay.ts`), and the same seed now gives another start. Without a new
-    `SAVE_SCHEMA_VERSION` a match saved before the deploy goes on, but its replay no longer matches; with one, such a room closes itself (AR-09). The owner is
-    told before the deploy which it is. Tests and browser tests that count face-up hexes or scout from a start hex may need another hex.
+  - Done (2026-12-28). All 11 new scenarios of `setup.yaml` pass. `dealMatch.ts` makes the island, tribes and cards; `openHexesAtStart.ts` opens the 4 hexes per player
+    for the events in the spots. The island test makes whole matches from 1,000 seeds for 2, 3 and 4 players and checks both start hexes and opened hexes.
+    `SAVE_SCHEMA_VERSION` stays 9: older matches and saved games go on (Q180.1).
+  - Differs: nothing in the rules. The full check took 4.33 minutes.
+  - For later items: a browser test that needs a unit to enter a hex it scouts can meet a real room where none can be entered; `scoutAndMove.ts` then lets it stay
+    (Q180.4), and item 6 changes its clicks. A later change to the shape of the saved state reopens Q180.1 and what the owner is told. Item 5: a change to the bots
+    can again need other seeds in `simulateMatch.test.ts`. The browser tests' new screenshots were not committed (the finisher retakes them).
 - [ ] **4.1 Health pays for missing Food: the rules** (large). A1.5 to A1.7, TB3.2, TD2.4, U6.1, W1.2, W1.4, W1.5, T5.13; `payments.yaml`. All prices go through
   `payHexCost.ts`, except scouting (`canPayForScouting.ts`, `tribeAfterScoutingPaid.ts`), which joins it. `forageHexForTribe.ts` serves both a unit's foraging and the
   attack's (`finishAttack.ts`), so it needs to know which; `forageCityHex.ts` is the city's. `payFood.ts` is Food lost at the end of the turn and stays: it may
