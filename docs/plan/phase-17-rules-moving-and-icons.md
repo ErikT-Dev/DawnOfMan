@@ -66,8 +66,8 @@ adds many makes room for them, without raising the limit or testing less.
 
 ## Required scenarios
 
-The new scenarios of item 1, added to `harness/required.yaml` with `phase: "17"` by the starter or
-item 1, and the invariant of item 5.
+`payments.yaml` (32), 12 new ones in `events.yaml` and 11 in `setup.yaml`, all with `phase: "17"` in
+`harness/required.yaml`, and the invariant `payments-leave-health` (item 5).
 
 ## What the owner can try
 
@@ -87,6 +87,15 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## For the owner's approval
 
+- Q177.3 to Q177.5: end points of 0 show as "(+0)"; a button shows its price only when Health pays for missing Food; the board of a tile keeps the tile's own
+  price. Options: no brackets at 0; prices on every button; the real price on the board. Shows up on the stats board, the tribes list and the buttons. Easy to undo.
+- Q177.6: the rule about paying holds for techs too: Cheese (-2 Food) can take Health, and Farming (-1 Health) needs at least 2 Health. Option: only the prices the
+  note names. Shows up on those abilities. Easy to undo.
+- Q177.7: moving off a tile that is both Inhospitable and Easy going costs an Action; it was free. Follows from point 3 of the note.
+- Q177.9 (harness): 3 scenarios that say the opposite of the new rules leave, with their names in `required.yaml`; 2 in `time.yaml` reach 0 Health in another way; 55
+  are new. Shows up in the harness report.
+- Q177.10 to Q177.12 (harness): 3 new fields in the scenario format, the invariant `payments-leave-health`, and new words in the exceptions for S2.4 and S2.5.
+- Protected (WF-04), `harness/required.yaml`: the names above, the new file `payments` and the new invariant, all with phase 17.
 - Q178: the deploy switches maintenance on and off by itself (added by the owner 2026-12-28). Running matches are closed and saved instead of stopping the
   release, and the site reopens when the deploy succeeds, before the live check. Shows up at every deploy. Easy to undo.
 - Protected (WF-04), planned for item 10: the last job of `.github/workflows/deploy.yml`, and any change to `package.json` or `kit.json` (`release` and the
@@ -136,7 +145,12 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
 - `tools/harness/`, `tools/simulator/`, `tools/rulebook/` and `harness/required.yaml` are protected (WF-04): one line each under For the owner's approval.
 - The sketches exist only in the main folder; copy the look, not the code.
 
-- [ ] **1 The new wording** (small). Points 3, 14 to 20. Spec, contradicting scenarios, new scenarios, `required.yaml`, `scenario-format.yaml`, `HARNESS.md`.
+- [x] **1 The new wording** (small). Points 3, 14 to 20. Spec, contradicting scenarios, new scenarios, `required.yaml`, `scenario-format.yaml`, `HARNESS.md`.
+  - Done (2026-12-28). New rules: E1.7, S2.6, S2.7, A1.6, A1.7, TD2.4, UI2.11; TD2.3 is gone. 55 new scenarios. Those that fail today do so because the rule is not
+    built or its field is not read yet; the others already pass, as guards.
+  - For later items: 3: the setup scenarios use seeds on which only one hex can be opened, so any way of drawing it passes, as long as the island and the cards are
+    dealt from the seed as today. 4.1: scenario 25 and 28 of `payments.yaml` show that an attack and a city take a tribe to 0 Health today. 5: "unit to lose" in the
+    player's own actions now comes only from attacking a tribe with Throwing, so the simulator meets it less often (`tallyShortfalls.ts`).
 - [ ] **2 One event per tile** (large). E1.2, E1.4 to E1.7, UI2.2, UI2.5; `events.yaml`. One function gives a hex's event, or none, by the order of
   `EVENT_SPOT_NAMES`; `eventSpotsOf.ts` and `isEventSpotHex.ts` are the only places that compare cards with a hex, so ranking there reaches entering
   (`closedTileReasonOf.ts`), foraging (`isHexForageable.ts`, `plentyGainOf.ts`, `isPlentyChoiceHex.ts`), hunting, `moveUnit.ts`, `isInTradeRange.ts` and the end of

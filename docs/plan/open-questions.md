@@ -6420,6 +6420,29 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   2. **The spec before the rulebook page.** The check compares the spec with the published page, and publishing needs the owner's word. The spec changes now, as the
      phase asks, so the check fails on that one line until the page is published. Option: the wording waits in the phase file, as in Q151.13; the scenarios
      would then contradict the spec. Easy to undo.
+  3. **End points of 0.** They are shown too: "3 (+0)", so the number always means the same. Option: no brackets at 0. SC1.4. Easy to undo.
+  4. **The board of a hex keeps the hex's own price** ("-6 Food -2 Health"); what this player would pay stands on the button. Option: the real price on the
+     board, which would change with every Food gained. UI2.11. Easy to undo.
+  5. **When a button shows a price.** Only when Health would pay for missing Food. The other action buttons still name the action without its cost (Q111.1). Option:
+     every action that costs Food or Health. UI2.11. Easy to undo.
+  6. **One rule for all prices.** A1.6 and A1.7 hold for every cost, so also for a tech's ability: Cheese (-2 Food) can take Health, and Farming (-1 Health) needs 2.
+     TD2.3 is gone and its id is not used again; TD2.4 says what follows for spirit guidance 3. Option: the same words in each rule. Easy to undo.
+  7. **Leaving a hex that is Inhospitable and Easy going** costs an Action like any other move, since Easy going does nothing there (E1.7). It was free before.
+     Follows from point 3 of the note.
+  8. **The last choice at the start.** When a unit could move onto none of its neighbours, any neighbour but Mountain Belt and Sea is opened, also an
+     Inhospitable one, as point 19 says (S2.6).
+  9. **Scenarios** (WF-05). Three leave, with their names in `required.yaml`, because they say the opposite of the new rules: "A player without Food cannot scout",
+     "A price in Health can take Health to 0, and the tribe then loses a unit of its choice" and "The choice of a unit to lose waits after a Health price takes
+     Health to 0". Two in `time.yaml` ("While the player whose turn it is makes their own choice their turn clock stops" and the one after it) needed a player at 0
+     Health in their own turn; it now comes from attacking a tribe with Throwing, and what they expect is unchanged. 55 are new, with `phase: "17"`: 12 in
+     `events.yaml`, 11 in `setup.yaml` and 32 in `payments.yaml`.
+  10. **New in the format:** `event` on a hex of `view`, `face_up_hexes`, and `prices` in `view`. A match made from a seed alone opens its extra hexes for the
+      `events` the scenario gives, not for the cards that were dealt, or a scenario could not test the Inhospitable case.
+  11. **The invariant `payments-leave-health`** says that a payment leaves at least 1 Health and takes Health for Food only when no Food is left.
+  12. **Exceptions for S2.4 and S2.5** (`coverage-exceptions.yaml`) name the new parts of the island test. Their dates of approval are the old ones; the new words are
+      approved with this phase.
+- **Where:** `harness/spec/`, `harness/scenarios/`, `harness/HARNESS.md`, `harness/scenario-format.yaml`, `harness/required.yaml`, `harness/invariants.yaml`,
+  `harness/coverage-exceptions.yaml`; the code in items 2 to 7 of phase 17.
 
 ## Q178. Maintenance switches by itself at every deploy (phase 17, item 10)
 
