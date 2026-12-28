@@ -108,10 +108,8 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## Waiting for the owner
 
-- [ ] **Publishing the rulebook page again** (claude.ai, "Dawn of Man rules"), for this whole phase: with the new rules (item 1) and the new icons (item 8).
-  Guests can open the page, so Claude does not publish it without the owner's word. **Best given now:** from item 1 on, `npm run check` fails at
-  `harness:check`, on the one line "the published page does not match the spec", until the page is published. The owner: say "publish the rulebook page
-  during phase 17". Claude then does the steps of item 9. Check: `npm run harness:check` passes with the new spec and `docs/rulebook/published.json`.
+- [x] **Publishing the rulebook page again** (claude.ai, "Dawn of Man rules"), for this whole phase. The owner agreed on 2026-12-28 to both: now with the new
+  rules, and again after item 8 with the new icons. The first is done (version 1798465436-bb18); the second is item 9.
 - [ ] **The live site's secret, stored once** (item 10; only the local file is still open), so that a deploy can switch maintenance by itself. Needed before the deploy, not before building. It is
   the value of the Worker secret `SITE_SECRET`, from your password manager; the one in `.dev.vars` is for the local site and may differ. Claude never sees it.
   - [x] **The GitHub secret `SITE_SECRET`** (stored by the owner, 2026-12-28; `gh secret list` names it). The value has not been checked against the live site.
@@ -134,8 +132,8 @@ Written by the starter (2026-12-28).
 fit one helper: 3 and 5, 6 and 7, 8 and 9.
 
 **For every builder:** read Q177 (`open-questions.md`) and the points of the note first.
-- **The check.** Until the rulebook page is published, `npm run check` fails at `harness:check` on one line, "the published page does not match the spec", and
-  stops there, before the tests and sizes. Any other line is a real problem. Run `npm run test` and `npm run size` on their own too, and say so in the report.
+- **The check.** The rulebook page was published with the new rules on 2026-12-28, so `npm run check` is green again. Item 8 changes the page's icons, and it then
+  fails at `harness:check` on the published page until item 9 publishes it; any other line is a real problem.
 - **Time of the check.** On 2026-12-28, with only plan texts changed, `npm run check` took 5.38 minutes once, over its limit of 5, and 4.64 on an idle machine.
   The first item that adds many tests (2 or 4.1) makes room for them, without raising the limit or testing less. Look at the disk of the temp folder first
   (phase 16's notes: `TEMP` and `TMP` in `node_modules/.cache/` on D:).
@@ -183,7 +181,7 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
   icon. Culture is on the rulebook page.
 - [ ] **9 The rulebook page** (small). `npm run rulebook`; compare the live page's version and hashes (`list_files`) with `docs/rulebook/published.json`, and stop when
   someone changed it; publish `dist/rulebook/index.html` and any changed picture to that artifact only; check the live hashes and record them with the version.
-  Needs the go-ahead under Waiting for the owner. Look at the start figure (`startFigure.ts`): S2.6 opens 2 more hexes.
+  The owner has agreed (Waiting for the owner). The page already has the new rules (2026-12-28); this publishes it again with the new icons. Look at the start figure (`startFigure.ts`): S2.6 opens 2 more hexes.
 
 - [ ] **10 The automatic maintenance switch** (large). Builds item 10, Q178, RM9.1 to RM9.4, `kit/process/release.md`. The server's side exists: `GET` and `POST
   /site/maintenance` (`answerMaintenanceRequest.ts`; `MaintenanceState`: `isUnderMaintenance`, `inProgress`, `testMatchesInProgress`, `openRooms`), secret in
