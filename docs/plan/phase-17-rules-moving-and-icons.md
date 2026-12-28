@@ -129,7 +129,7 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 ## Waiting for the owner
 
 - [x] **Publishing the rulebook page again** (claude.ai, "Dawn of Man rules"), for this whole phase. The owner agreed on 2026-12-28 to both: now with the new
-  rules, and again after item 8 with the new icons. The first is done (version 1798465436-bb18); the second is item 9.
+  rules, and again after item 8 with the new icons. The first is done (version 1798465436-bb18); the second is done too (item 9, version 1798473767-d696).
 - [x] **The live site's secret, stored once** (item 10; both copies stored 2026-12-28), so that a deploy can switch maintenance by itself. Needed before the deploy, not before building. It is
   the value of the Worker secret `SITE_SECRET`, from your password manager; the one in `.dev.vars` is for the local site and may differ. Claude never sees it.
   - [x] **The GitHub secret `SITE_SECRET`** (stored by the owner, 2026-12-28; `gh secret list` names it). The value has not been checked against the live site.
@@ -155,7 +155,7 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
 
 **For every builder:** read Q177 (`open-questions.md`) and the points of the note first.
 - **The check.** The rulebook page was published with the new rules on 2026-12-28, so `npm run check` is green again. Item 8 changes the page's icons, and it then
-  fails at `harness:check` on the published page until item 9 publishes it; any other line is a real problem.
+  failed at `harness:check` until item 9 published it; since then every line is a real problem.
 - **Time of the check.** On 2026-12-28, with only plan texts changed, `npm run check` took 5.38 minutes once, over its limit of 5, and 4.64 on an idle machine.
   The first item that adds many tests (2 or 4.1) makes room for them, without raising the limit or testing less. Look at the disk of the temp folder first
   (phase 16's notes: `TEMP` and `TMP` in `node_modules/.cache/` on D:).
@@ -246,12 +246,20 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
     when the numbers are that long.
   - For later items: 8: nothing on the game screen shows the end points icon any more; it is left in `GAME_ICON_NAMES.ts`, `GameIconName.ts`, `STAT_WORDS.ts`,
     `iconColourToken.ts`, its colour token and `StatText.test.tsx`.
-- [ ] **8 The three icons** (small). Points 15, 16 and 18; UI2.9. `brush-*.svg` in `design/sketches/dark-map/`, one colour (`currentColor`) in the 24 by 24 box like those
+- [x] **8 The three icons** (small). Points 15, 16 and 18; UI2.9. `brush-*.svg` in `design/sketches/dark-map/`, one colour (`currentColor`) in the 24 by 24 box like those
   in `src/client/icons/`. `end-points.svg` goes, with its name in `GAME_ICON_NAMES.ts`. `APPROVED.md` there says how much room the stats boxes leave above an
   icon. Culture is on the rulebook page.
-- [ ] **9 The rulebook page** (small). `npm run rulebook`; compare the live page's version and hashes (`list_files`) with `docs/rulebook/published.json`, and stop when
+  - Done (2026-12-28). The three approved drawings are the icons now, in the colours the stats had. The end points icon, its name and its colours are gone. Looked at in a
+    browser at 1280x720 on the stats board, the tribes panel, the map, the Traditions window and the rules page (light and dark). The game code is 443 of 600 kB.
+  - For later items: the room above an icon in the stats boxes (`APPROVED.md`) belongs to the painted edge of phase 18; today's boxes have enough. New screenshots were
+    not committed (the finisher retakes them).
+- [x] **9 The rulebook page** (small). `npm run rulebook`; compare the live page's version and hashes (`list_files`) with `docs/rulebook/published.json`, and stop when
   someone changed it; publish `dist/rulebook/index.html` and any changed picture to that artifact only; check the live hashes and record them with the version.
   The owner has agreed (Waiting for the owner). The page already has the new rules (2026-12-28); this publishes it again with the new icons. Look at the start figure (`startFigure.ts`): S2.6 opens 2 more hexes.
+  - Done (2026-12-28). The live page was still the recorded version 1798465436-bb18 with the recorded hashes, and the new page differs from it only in the Culture icon. The
+    same artifact is now at version 1798473767-d696, its sharing untouched; all 461 live hashes match `published.json`. The full check took 4.34 minutes.
+  - The start figure shows only the start hexes, as its caption says, and that is still true, so it stays.
+  - For later items: a later change to the rules text or to an icon on the page needs another publication, which the owner's agreement covers only for this phase.
 
 - [ ] **10 The automatic maintenance switch** (large). Builds item 10, Q178, RM9.1 to RM9.4, `kit/process/release.md`. The server's side exists: `GET` and `POST
   /site/maintenance` (`answerMaintenanceRequest.ts`; `MaintenanceState`: `isUnderMaintenance`, `inProgress`, `testMatchesInProgress`, `openRooms`), secret in
