@@ -4,12 +4,14 @@ import type { TileChoice } from "./TileChoice";
 import type { TileChoosing } from "./TileChoosing";
 import type { TileStep } from "./TileStep";
 import { useEscapeKey } from "./useEscapeKey";
+import { useRepeatedClick } from "./useRepeatedClick";
 
 export function useTileChoosing(
   choice: TileChoice | null,
   takeStep: (step: TileStep) => void,
 ): TileChoosing {
   const [chosen, setChosen] = useState<PickedTile | null>(null);
+  const isRepeatedClick = useRepeatedClick();
   const picked =
     choice?.id === chosen?.choiceId
       ? (choice?.tiles.find((tile) => tile.at === chosen?.at) ?? null)
@@ -24,7 +26,9 @@ export function useTileChoosing(
     pick: (at) => {
       const tile = choice?.tiles.find((candidate) => candidate.at === at);
       if (tile?.action === null) {
-        takeStep(tile.step);
+        if (!isRepeatedClick.current) {
+          takeStep(tile.step);
+        }
       } else {
         setChosen(choice === null ? null : { choiceId: choice.id, at });
       }

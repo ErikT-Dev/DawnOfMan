@@ -3,17 +3,19 @@ import { viewFor } from "../src/rules/viewFor";
 import type { PlayerView } from "../src/shared/PlayerView";
 import { checkScreen } from "./checkScreen";
 import { clickTargetsUnder24Pixels } from "./clickTargetsUnder24Pixels";
+import { middleOf } from "./middleOf";
 import { partlyDiscoveredIsland } from "./partlyDiscoveredIsland";
+import type { ScreenPlace } from "./ScreenPlace";
 import { sentIntents } from "./sentIntents";
 import { showMadeUpView } from "./showMadeUpView";
 import { showWholeFog } from "./showWholeFog";
 import { startMatchOfTwo } from "./startMatchOfTwo";
 import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
+import { tileBelow } from "./tileBelow";
 import { tilesToChoose } from "./tilesToChoose";
 
 const DRAG_BY = { x: -40, y: 30 } as const;
-const LABEL_HEIGHTS_TO_THE_BOARD = 1.6;
 
 function viewWithTilesToChoose(): PlayerView {
   const shown = partlyDiscoveredIsland();
@@ -23,22 +25,6 @@ function viewWithTilesToChoose(): PlayerView {
 
 function firstUnit(page: Page): Locator {
   return page.getByRole("list", { name: "Your units", exact: true }).getByRole("button").first();
-}
-
-type ScreenPlace = { readonly x: number; readonly y: number };
-
-async function middleOf(label: Locator): Promise<ScreenPlace> {
-  const box = await label.boundingBox();
-  if (box === null) {
-    throw new Error("the tile has no label");
-  }
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-}
-
-async function tileBelow(label: Locator): Promise<ScreenPlace> {
-  const box = await label.boundingBox();
-  const { x, y } = await middleOf(label);
-  return { x, y: y + (box?.height ?? 0) * LABEL_HEIGHTS_TO_THE_BOARD };
 }
 
 async function dragMapFrom(page: Page, { x, y }: ScreenPlace): Promise<void> {

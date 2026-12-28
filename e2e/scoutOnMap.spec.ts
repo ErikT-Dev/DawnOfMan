@@ -11,11 +11,13 @@ import type { HexKey } from "../src/shared/HexKey";
 import type { PlayerView } from "../src/shared/PlayerView";
 import { checkScreen } from "./checkScreen";
 import { clickTargetsUnder24Pixels } from "./clickTargetsUnder24Pixels";
+import { middleOf } from "./middleOf";
 import { sentIntents } from "./sentIntents";
 import { showMadeUpView } from "./showMadeUpView";
 import { startMatchOfTwo } from "./startMatchOfTwo";
 import { steadyMapPicture } from "./steadyMapPicture";
 import { test } from "./test";
+import { tileBelow } from "./tileBelow";
 import { tilesToChoose } from "./tilesToChoose";
 import { tilesToChooseUnder } from "./tilesToChooseUnder";
 
@@ -119,6 +121,12 @@ test("a player scouts on the map in three steps", async ({ page, browser, baseUR
     expect(await clickTargetsUnder24Pixels(page)).toEqual([]);
     await steadyMapPicture(page);
     await checkScreen(page, testInfo, "scouting-last-step");
+    for (const { x, y } of [await middleOf(tiles.first()), await tileBelow(tiles.first())]) {
+      await page.mouse.move(x, y);
+      await page.mouse.down({ clickCount: 2 });
+      await page.mouse.up({ clickCount: 2 });
+      await expect(tiles).toHaveText(["Move here", "Stay here"]);
+    }
     await tiles.last().click();
     await expect.poll(() => finished().map(({ moveTo }) => moveTo)).toEqual([undefined]);
     await page.reload();

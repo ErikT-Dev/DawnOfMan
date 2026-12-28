@@ -131,6 +131,25 @@ describe("scouting on the game screen", () => {
     expect(screen.queryByRole("region", { name: "Scouting" })).toBeNull();
   });
 
+  it.each([
+    { canEnter: ["1,0"], tile: "Map hex 1,0" },
+    { canEnter: ["1,0"], tile: "Move here: Meadows with grains" },
+    { canEnter: [], tile: "Stay here: Human in Forest" },
+  ] as const)(
+    "takes no last step with the second click of a double click on $tile",
+    ({ canEnter, tile }) => {
+      const rooms = openWithView(underWay({ canUncover: ["0,-1"] }));
+      fireEvent.click(screen.getByRole("button", { name: UNCOVER }), { detail: 1 });
+      answerFirstAction(rooms, null);
+      deliverView(rooms, underWay({ opened: ["1,0"], canEnter }));
+      const last = screen.getByRole("button", { name: tile });
+      fireEvent.click(last, { detail: 2 });
+      expect(rooms.room.sentMessages()).toEqual([expect.objectContaining({ type: "uncover" })]);
+      fireEvent.click(last, { detail: 1 });
+      expect(lastSent(rooms)).toMatchObject({ type: "finish_scouting" });
+    },
+  );
+
   it("says why an uncovered tile is closed and lets the unit stay with one click", () => {
     const rooms = openWithView(
       underWay({ opened: ["1,0"], cannotEnter: [{ at: "1,0", why: "land" }] }),
