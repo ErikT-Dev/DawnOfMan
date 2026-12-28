@@ -411,6 +411,17 @@ Fixer of F9 to F11 (2026-12-28): `npm run check` passed in 4.6 minutes. Browser 
 `continueSavedGame.spec.ts` at all three, `tribeBoards.spec.ts` at 1280x720, `fullRoom.spec.ts` and `rematch.spec.ts` at 1280x720 and 2560x1440. Only tests and the
 workflow changed, so no picture is retaken.
 
+Branch check on `dbc291a`, run 52360241703, **failed**; "Site secret" 52360241657 passed. Minutes: check 10.6; browser tests 1280x720 8.5 and 9.9, 1920x1080 9.9 and 9.3,
+2560x1440 2/2 12.3, all passed; 2560x1440 1/2 failed (11.3), 40 of its 41 tests passed. Nothing was rerun, since the cause was found.
+
+- [x] **F12** The same line as F10 failed again at 2560x1440: the fix of F10 was not enough. The trace shows no wrong clock: the browser did not answer at all for 5.4 seconds
+  after the new windows opened, probably because three windows draw their first map at once on 2 processors, so the 5 seconds ran out during the first question.
+  - fixed, not yet checked on GitHub: the test waits until the maps of the three windows stand still (`steadyMapPicture.ts`) and only then starts its 5 seconds. A freeze of
+    9 seconds put in on purpose gives GitHub's message without the fix and passes with it; a clock 3 seconds wrong still fails.
+  - Also fixed: the test looked for the list "Players", which for a moment also matched two lists of the lobby; it failed so once locally. It now asks for "Players (".
+  - No sign that this phase makes a match open slower: at 2560x1440 the test took no longer on `071ed78` than in phase 16.
+  - For the releaser: the branch needs one more push and a passed Check.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
