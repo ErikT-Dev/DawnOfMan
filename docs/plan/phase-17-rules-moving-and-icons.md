@@ -108,6 +108,14 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Protected (WF-04), item 10: `.github/workflows/deploy.yml` has a last job, `reopen-the-site`, that switches maintenance off after a deploy that succeeded;
   `.github/workflows/site-secret.yml` is new (Q183.3); `kit.json` protects `tools/release/`, the new tools. `package.json` has the new commands `release`,
   `maintenance:off` and `site-secret:check`; no command of the check changed.
+- Q183.6: a release refuses, with the site still open, when GitHub's check has not passed on exactly the code that would go live. Only documents, screenshots and the
+  approval file may differ. Option: let the check run during the deploy, with the site closed. Shows up in what `npm run release` says. Easy to undo.
+- Q183.7: after a failed `git push` the release waits up to half a minute for it to arrive after all, before it opens the site again. Option: keep the site closed
+  after every failed push. Easy to undo.
+- Q183.8: the command `npm run deploy`, which deploys with the site open, stays, with a warning in the plan's README. Option: remove it. Easy to undo.
+- Protected (WF-04), findings F2 and F6: in `.github/workflows/deploy.yml` the first job, which decides whether the code was already checked, now uses the release's own
+  tool. It ignores screenshots, looks back 50 commits instead of 5, and runs the check when GitHub gives no answer (before, no answer counted as "checked").
+  `tools/release/` has that tool and the wait after a failed push. No check is left out that ran before, except for changes to screenshots alone.
 - Q177.1: with 3 and 4 players, every neighbour of 1 in 100 start hexes is Mountain Belt, Sea or open sea. No tile can be opened there, and today such a Human can
   not move at all. The island is now drawn again until every start hex has a neighbour a unit can stand on, so each player always gets 4 open tiles.
   Options: open no tile there, or open one somewhere else. Shows up in who starts where; `setup.md` S2.4. Easy to undo.
@@ -312,19 +320,25 @@ Findings:
 Phase review (2026-12-28, on `cd4cb28`): ready after fixes. No rule error found; every point of the note this phase builds is met. F1 judged "should fix": keep the
 four counts on one line for ordinary values such as "0 (+10)", and let only long ones like "23 (+14)" wrap.
 
-- [ ] **F2** (must fix) The Deploy workflow will not count this branch as tested, so the full check runs while the site is closed. `.github/workflows/deploy.yml`, job
+- [x] **F2** (must fix) The Deploy workflow will not count this branch as tested, so the full check runs while the site is closed. `.github/workflows/deploy.yml`, job
   `tested`, looks back at most 5 commits and stops at the first that differs outside `docs/` and the approval file; the screenshots commit `c4b0df7` changed only
   `harness/screens/`, which `check.yml` ignores, so it has no Check run. If that check then fails once, the site stays closed. Fix: leave `harness/screens` out of
   the comparison and look back further; `npm run release` refuses when no passed Check covers the code; a README step under "Deploying".
+  - fixed: the release and the workflow use one tool, `tools/release/findPassedCheck.ts` (Q183.6). Tried on a trial merge of this branch into master, with GitHub's
+    real list of runs and a clone as shallow as GitHub's: it finds `071ed78`, where the old step found nothing; one more commit with code makes it "not tested".
+    Only GitHub can run the workflow itself.
+  - For the releaser: these fixes are code, so the branch needs a new passed Check before the release; the pictures, documents and approval after it do not.
 - [ ] **F3** (should fix) A held Enter key can move a unit by accident: the first glowing tile gets the focus, and the repeated key presses it with click count 0, which
   the double-click guard lets through (`src/client/useRepeatedClick.ts` line 7, `TileChoiceButtons.tsx` lines 37 to 43). Fix: ignore a click from a repeated
   keydown, with a test; a separate Enter still moves at once.
 - [ ] **F4** (should fix) "For the owner's approval" is not complete: the 3 scenarios that left `required.yaml` are not named (Q177.9: "A player without Food cannot
   scout", "A price in Health can take Health to 0, and the tribe then loses a unit of its choice", "The choice of a unit to lose waits after a Health price takes
   Health to 0"); no line for Q177.8, Q180.2, Q180.4, Q181.2 and Q183.5; the line of Q177.2 is out of date.
-- [ ] **F5** (note) `npm run deploy` still deploys with the site open. Fix: "Deploying" in the README says it is not used for a phase, or the script goes, on the record.
-- [ ] **F6** (note) When `git push` is cut off after GitHub has everything but before master moves (`tools/release/pushMaster.ts` lines 9 to 18, `runCommand.ts`), the
+- [x] **F5** (note) `npm run deploy` still deploys with the site open. Fix: "Deploying" in the README says it is not used for a phase, or the script goes, on the record.
+  - fixed: "Deploying" says never to use it, nor `npx wrangler deploy` (Q183.8).
+- [x] **F6** (note) When `git push` is cut off after GitHub has everything but before master moves (`tools/release/pushMaster.ts` lines 9 to 18, `runCommand.ts`), the
   release says that nothing was pushed and opens the site. Fix: wait and ask again, or treat it as unknown.
+  - fixed: it asks again for half a minute, and says "unknown" when the last question gets no answer (Q183.7).
 - [ ] **F7** (note) A match saved while an attack waits for the escape, on a tile that was both Easy going and Plenty with a Plenty choice made, finishes without
   foraging and says nothing (`src/rules/finishAttack.ts` line 17). Nothing breaks. At most a sentence in what the owner is told.
 - [ ] **F8** (note) Only foraging is compared directly with the price the view showed (`foodPricesOf.test.ts`, `tools/simulator/findViewProblems.ts` line 64,

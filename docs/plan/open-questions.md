@@ -6529,4 +6529,14 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      files the owner has not approved, since the Deploy workflow would refuse them with the site already closed. Easy to undo.
   5. **A room that does not close.** As on the page `/maintenance/`, 3 requests that close nothing end it. The release switches off and pushes nothing. A request without an
      answer is sent up to 5 times, 3 seconds apart.
+- **Added by the fixer of review findings F2, F5 and F6 (2026-12-28):**
+  6. **Which code counts as tested.** The release and the Deploy workflow now ask the same tool (`findPassedCheck.ts`). A commit counts when its Check run passed and
+     nothing differs from it except the paths the branch check skips: `docs/`, `harness/screens/` and the approval file. It looks through the last 50 commits; a test
+     keeps the list equal to the one in `check.yml` and `site-secret.yml`. Without such a commit the release refuses before it touches the site, also for a fix or a
+     revert made on master, which is then checked on a branch first. When GitHub does not answer, the workflow runs the check; the old step took that for "tested".
+     Option: let the check run during the deploy, with the site closed for its 8 minutes or more. Easy to undo.
+  7. **A push that arrives late.** This refines 2. After a failed `git push` the release asks GitHub 7 times in half a minute. The last answer decides, and the release
+     goes on as soon as the push has arrived. Option: keep maintenance on after every failed push, which would leave the site closed after an ordinary refusal. Easy to
+     undo.
+  8. **`npm run deploy` stays**, because the kit's rules name it, and "Deploying" says never to use it. Option: remove it, or make it refuse. Easy to undo.
 - **Where:** `tools/release/`; `.github/workflows/deploy.yml`, `site-secret.yml`; "Deploying" in `docs/plan/README.md`.
