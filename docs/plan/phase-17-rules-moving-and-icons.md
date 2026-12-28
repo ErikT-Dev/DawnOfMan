@@ -440,6 +440,7 @@ Branch check on `dbc291a`, run 52360241703, **failed**; "Site secret" 5236024165
 | Fixer F1, F3, F4, F7, F8 | 26 | 230,711 | 46 | done |
 | Releaser | 27 | 136,453 | 44 | partial, the branch check failed |
 | Fixer F9 to F12 | 59 | 206,391 | 52 | partial, one browser test failed on GitHub again |
+| Releaser, second round | 16 | 92,137 | 22 | done, ready to deploy |
 
 ## Report
 
