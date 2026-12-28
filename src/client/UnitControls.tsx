@@ -3,6 +3,7 @@ import type { PlayerView } from "../shared/PlayerView";
 import controls from "./controls.module.css";
 import styles from "./GameScreen.module.css";
 import type { GameChoices } from "./GameChoices";
+import { StatText } from "./icons/StatText";
 import { mySettlements } from "./mySettlements";
 import { myUnits } from "./myUnits";
 import { PieceRow } from "./PieceRow";
@@ -10,6 +11,7 @@ import { SelectedUnitSummary } from "./SelectedUnitSummary";
 import { settlementText } from "./settlementText";
 import { unitTilesAt } from "./unitTilesAt";
 import { unitText } from "./unitText";
+import { withMissingFoodPrice } from "./withMissingFoodPrice";
 
 type Props = {
   readonly view: PlayerView;
@@ -28,7 +30,10 @@ export function UnitControls({ view, choices }: Props): ReactElement {
         <SelectedUnitSummary view={view} selected={selected} />
         {canScout ? (
           <button type="button" className={controls["button"]} onClick={startScout}>
-            Scout
+            <StatText
+              text={withMissingFoodPrice(view, "Scout", { type: "scout" })}
+              tone="own-light"
+            />
           </button>
         ) : null}
       </div>

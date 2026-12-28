@@ -70,7 +70,7 @@ export async function scoutAndMove(
   const currentStep = page.getByRole("list", { name: "Steps" }).locator("[aria-current=step]");
   const tiles = tilesToChoose(page);
   await ownUnitOn(page, from).click();
-  await page.getByRole("button", { name: "Scout", exact: true }).click();
+  await page.getByRole("button", { name: /^Scout\b/u }).click();
   await expect(tiles).toHaveCount(fogTiles);
   await tiles.nth(first.place).click();
   if (second !== undefined) {

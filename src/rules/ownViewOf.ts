@@ -1,6 +1,7 @@
 import type { HexView } from "../shared/HexView";
 import { NO_OWN_VIEW } from "../shared/NO_OWN_VIEW";
 import type { OwnView } from "../shared/OwnView";
+import { foodPricesOf } from "./foodPricesOf";
 import type { GameState } from "./GameState";
 import { hasFoodTypeTech } from "./hasFoodTypeTech";
 import { learningsOf } from "./learningsOf";
@@ -37,6 +38,7 @@ export function ownViewOf(
     })),
     learnings: learningsOf(viewer, named),
     stealPrices: stealPricesFor(viewer.seat, state.tribes),
+    foodPrices: foodPricesOf(state, viewer, named),
     boardActions: payableBoardActionsOf(viewer),
     tileBonuses: tileBonusesOf(viewer, named, discoveredHexes, state.hexes),
     tileChoices: tileChoicesOf(

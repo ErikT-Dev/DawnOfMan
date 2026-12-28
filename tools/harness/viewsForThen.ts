@@ -4,6 +4,7 @@ import { liveTimeBankMsOf } from "../../src/shared/liveTimeBankMsOf.ts";
 import type { PlayerView } from "../../src/shared/PlayerView.ts";
 import type { TribeView } from "../../src/shared/TribeView.ts";
 import { decksForThen } from "./decksForThen.ts";
+import { foodPricesForThen } from "./foodPricesForThen.ts";
 import { hexesForThen } from "./hexesForThen.ts";
 import { scoutingForThen } from "./scoutingForThen.ts";
 import { stealPricesForThen } from "./stealPricesForThen.ts";
@@ -76,6 +77,8 @@ function viewFieldForThen(
       return decksForThen(view.decksLeft, expected);
     case "steal_prices":
       return stealPricesForThen(view.own.stealPrices, expected);
+    case "prices":
+      return foodPricesForThen(view.own.foodPrices, expected);
     case "tile_bonuses":
       return tileBonusesForThen(view.own.tileBonuses, expected);
     case "scouting":

@@ -4,6 +4,7 @@ import { createMatch } from "./createMatch";
 import { createStateFromGiven } from "./createStateFromGiven";
 import { hexDistance } from "./hexDistance";
 import { sharedViewOf } from "./sharedViewOf";
+import { START_FOOD_PRICES } from "./testing/START_FOOD_PRICES";
 import { viewFor } from "./viewFor";
 
 const NOT_SCOUTING = { hexesPerScouting: 2, scouting: null } as const;
@@ -175,6 +176,7 @@ describe("viewFor", () => {
       },
     });
     expect(viewFor(state, 1, 0).own).toEqual({
+      foodPrices: START_FOOD_PRICES,
       hexes: [
         { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
         { at: "3,0", effect: { Food: 4 }, hasFoodTypeTech: true },
@@ -214,6 +216,7 @@ describe("viewFor", () => {
       ...NOT_SCOUTING,
     });
     expect(viewFor(state, 2, 0).own).toEqual({
+      foodPrices: START_FOOD_PRICES,
       hexes: [
         { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
         { at: "3,0", effect: { Food: 3 }, hasFoodTypeTech: false },

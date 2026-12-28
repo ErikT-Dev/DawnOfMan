@@ -59,6 +59,7 @@ export function AbilityControls({ view, tribe, onSend, onChooseTile }: Props): R
         {open.map(({ ability, options }) => (
           <AbilityControl
             key={`${ability.kind}-${ability.tech}`}
+            view={view}
             tribe={tribe}
             ability={ability}
             options={options}

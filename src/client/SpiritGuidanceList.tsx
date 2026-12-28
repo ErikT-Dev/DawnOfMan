@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import type { GameIntent } from "../shared/GameIntent";
+import type { PlayerView } from "../shared/PlayerView";
 import { SPIRIT_GUIDANCE_COST } from "../shared/SPIRIT_GUIDANCE_COST";
 import { SPIRIT_GUIDANCE_PRICES } from "../shared/SPIRIT_GUIDANCE_PRICES";
 import { SPIRIT_GUIDANCES } from "../shared/SPIRIT_GUIDANCES";
@@ -7,15 +8,17 @@ import type { TribeView } from "../shared/TribeView";
 import dialog from "./GameDialog.module.css";
 import { hexEffectText } from "./hexEffectText";
 import { StatText } from "./icons/StatText";
+import { missingFoodPriceOf } from "./missingFoodPriceOf";
 import styles from "./TraditionsWindow.module.css";
 
 type Props = {
+  readonly view: PlayerView;
   readonly tribe: TribeView;
   readonly canAct: boolean;
   readonly onSend: (intent: GameIntent) => void;
 };
 
-export function SpiritGuidanceList({ tribe, canAct, onSend }: Props): ReactElement {
+export function SpiritGuidanceList({ view, tribe, canAct, onSend }: Props): ReactElement {
   const received = SPIRIT_GUIDANCES.filter((number) => tribe.spiritGuidance.includes(number));
   return (
     <section className={styles["column"]}>
@@ -24,7 +27,9 @@ export function SpiritGuidanceList({ tribe, canAct, onSend }: Props): ReactEleme
       </h3>
       <ul className={styles["spiritGuidances"]} aria-label="Spirit guidances">
         {SPIRIT_GUIDANCES.map((number) => {
-          const price = hexEffectText(SPIRIT_GUIDANCE_PRICES[number]);
+          const price =
+            missingFoodPriceOf(view, { type: "receive_spirit_guidance", number }) ??
+            hexEffectText(SPIRIT_GUIDANCE_PRICES[number]);
           return (
             <li key={number}>
               <button

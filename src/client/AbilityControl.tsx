@@ -1,6 +1,7 @@
 import { useState, type ReactElement } from "react";
 import type { AbilityView } from "../shared/AbilityView";
 import type { GameIntent } from "../shared/GameIntent";
+import type { PlayerView } from "../shared/PlayerView";
 import type { Resource } from "../shared/Resource";
 import type { TribeView } from "../shared/TribeView";
 import { abilityIntent } from "./abilityIntent";
@@ -10,8 +11,10 @@ import styles from "./GameScreen.module.css";
 import { StatText } from "./icons/StatText";
 import { TechChoice } from "./TechChoice";
 import type { TileAction } from "./TileAction";
+import { withMissingFoodPrice } from "./withMissingFoodPrice";
 
 type Props = {
+  readonly view: PlayerView;
   readonly tribe: TribeView;
   readonly ability: AbilityView;
   readonly options: ReadonlyArray<string>;
@@ -20,13 +23,17 @@ type Props = {
   readonly onChooseTile: (action: TileAction) => void;
 };
 
-function buttonText(ability: AbilityView): string {
+function buttonText(view: PlayerView, ability: AbilityView): string {
   switch (ability.kind) {
     case "purchase":
       return `Pay for ${ability.tech}`;
     case "later_choice":
       return `Choose for ${ability.tech}`;
     case "ability":
+      return withMissingFoodPrice(view, `Use ${ability.tech}`, {
+        type: "use_ability",
+        tech: ability.tech,
+      });
     case "tap":
     case "draw":
     case "settlement_hex":
@@ -35,6 +42,7 @@ function buttonText(ability: AbilityView): string {
 }
 
 export function AbilityControl({
+  view,
   tribe,
   ability,
   options,
@@ -64,7 +72,7 @@ export function AbilityControl({
           }
         }}
       >
-        {buttonText(ability)}
+        <StatText text={buttonText(view, ability)} tone="own-light" />
       </button>
     </li>
   );

@@ -17,6 +17,7 @@ import { TileActionList } from "./TileActionList";
 import { TradeChoices } from "./TradeChoices";
 import { unitTileActionsOf } from "./unitTileActionsOf";
 import { unitTilesAt } from "./unitTilesAt";
+import { withMissingFoodPrice } from "./withMissingFoodPrice";
 
 type Props = {
   readonly view: PlayerView;
@@ -40,7 +41,7 @@ export function UnitActions({ view, at, players, onSend, onChooseTile }: Props):
   );
   const unitIntents: ReadonlyArray<IntentButton> = [
     {
-      name: "Forage the land",
+      name: withMissingFoodPrice(view, "Forage the land", { type: "forage", at }),
       intent: { type: "forage", at, ...forageOptionFields(view, at, options) },
     },
     { name: "Hunt on this hex", intent: { type: "hunt", at } },

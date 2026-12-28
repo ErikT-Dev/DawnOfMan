@@ -2,6 +2,7 @@ import type { ReasonCode } from "../shared/ReasonCode";
 import type { Result } from "../shared/Result";
 import { findActingUnit } from "./findActingUnit";
 import type { ForageAction } from "./ForageAction";
+import { findForagerRejection } from "./findForagerRejection";
 import { forageHexForTribe } from "./forageHexForTribe";
 import type { GameState } from "./GameState";
 import { tapUnit } from "./tapUnit";
@@ -11,11 +12,9 @@ export function forageHex(state: GameState, action: ForageAction): Result<GameSt
   if (!found.ok) {
     return found;
   }
-  if (found.value.unit.kind === "Warrior") {
-    return { ok: false, error: "no_such_unit" };
-  }
-  if (found.value.tribe.settlements.some(({ level, at }) => level === "city" && at === action.at)) {
-    return { ok: false, error: "cannot_forage" };
+  const foragerRejection = findForagerRejection(found.value);
+  if (foragerRejection !== undefined) {
+    return { ok: false, error: foragerRejection };
   }
   const foraged = forageHexForTribe(state, action.by, action.at, action, "paid_in_health");
   if (!foraged.ok) {
