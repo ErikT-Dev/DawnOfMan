@@ -183,10 +183,17 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
   - For later items: a browser test that needs a unit to enter a hex it scouts can meet a real room where none can be entered; `scoutAndMove.ts` then lets it stay
     (Q180.4), and item 6 changes its clicks. A later change to the shape of the saved state reopens Q180.1 and what the owner is told. Item 5: a change to the bots
     can again need other seeds in `simulateMatch.test.ts`. The browser tests' new screenshots were not committed (the finisher retakes them).
-- [ ] **4.1 Health pays for missing Food: the rules** (large). A1.5 to A1.7, TB3.2, TD2.4, U6.1, W1.2, W1.4, W1.5, T5.13; `payments.yaml`. All prices go through
+- [x] **4.1 Health pays for missing Food: the rules** (large). A1.5 to A1.7, TB3.2, TD2.4, U6.1, W1.2, W1.4, W1.5, T5.13; `payments.yaml`. All prices go through
   `payHexCost.ts`, except scouting (`canPayForScouting.ts`, `tribeAfterScoutingPaid.ts`), which joins it. `forageHexForTribe.ts` serves both a unit's foraging and the
   attack's (`finishAttack.ts`), so it needs to know which; `forageCityHex.ts` is the city's. `payFood.ts` is Food lost at the end of the turn and stays: it may
   reach 0. After this no payment takes Health to 0, so `applyHealthAtZero` goes from `receiveSpiritGuidance.ts`, `buildSettlement.ts`, `useAbility.ts` and foraging.
+  - Done (2026-12-28). `realPriceOf.ts` works out what a tribe really pays (the Food and Health split, or nothing when it cannot pay), and `payHexCost.ts` takes it off, for
+    every action, scouting included. An attack's and a city's foraging pass `"cannot_pay"` for missing Food. The first 29 scenarios of `payments.yaml` pass; the last 3
+    read `prices` and are item 4.2's. The saved state, the views and the spec did not change, so nothing was published.
+  - 3 engine tests expected a price to take Health to 0. Two now expect `cannot_pay`; the third, two tribes losing a unit after one attack, gets there with Throwing.
+  - For later items: 4.2: `realPriceOf(tribe, cost, "paid_in_health")` gives the price to show, in negative amounts and without the zeros; it is undefined when the tribe
+    cannot pay. The costs are `SCOUT_COST`, `forageEffectOf(tribe, hexForagedBy(tribe, hex))`, `SPIRIT_GUIDANCE_PRICES` with `SPIRIT_GUIDANCE_COST`, and an ability's `cost`.
+    The view already offers the tiles to scout without Food. 5: the bots still never scout without Food or forage a Birth hex they lack the Food for.
 - [ ] **4.2 Health pays for missing Food: the view and the screen** (small). UI2.11; the scenarios of `payments.yaml` that read `prices`. The view gives the real price
   of each action that costs Food, from the one place of 4.1. Buttons: Scout, Forage the land, spirit guidance 4 (`SpiritGuidanceList.tsx`), abilities
   (`AbilityControl.tsx`). The board keeps the tile's own price (Q177.4). Harness: `prices` (`viewsForThen.ts`).
