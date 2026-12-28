@@ -45,6 +45,17 @@ Nothing in the sketch folders goes in as it is: rebuild it by the project's rule
 8. **The three icons** (small), from `brush-culture.svg`, `brush-victory-points.svg` and
    `brush-craft.svg`, everywhere an icon shows, the rules page included. The end points icon goes.
 9. **The rulebook page** (small) is made again from the spec.
+10. **The automatic maintenance switch** (large; added by the owner 2026-12-28), as `kit/process/release.md`, "Deploying while
+    people may be using the site", with the differences of Q178.
+    - `npm run release` reads from `/site/maintenance` how much is running, switches maintenance on, repeats the request until
+      `openRooms` is 0, says how many matches it closed, and pushes master.
+    - If it stops after switching on and before the push, it switches off again. If that fails too, it says "MAINTENANCE IS STILL ON"
+      with the command to switch it off.
+    - It refuses when nothing unpushed would start a deploy, and while a Deploy run is unfinished.
+    - The Deploy workflow's last job switches maintenance off as soon as the deploy job succeeded. If anything fails or is
+      cancelled, maintenance stays on.
+    - The site's secret comes from an environment variable or a gitignored one-line file locally, and from a GitHub secret in the
+      workflow. It is never printed.
 
 Raise `PROTOCOL_VERSION` when a message or view changes shape (AR-10), and `SAVE_SCHEMA_VERSION` when
 the saved state does (AR-09).
@@ -76,6 +87,10 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## For the owner's approval
 
+- Q178: the deploy switches maintenance on and off by itself (added by the owner 2026-12-28). Running matches are closed and saved instead of stopping the
+  release, and the site reopens when the deploy succeeds, before the live check. Shows up at every deploy. Easy to undo.
+- Protected (WF-04), planned for item 10: the last job of `.github/workflows/deploy.yml`, and any change to `package.json` or `kit.json` (`release` and the
+  protection of its tool). The builder writes here what really changed.
 - Q177.1: with 3 and 4 players, every neighbour of 1 in 100 start hexes is Mountain Belt, Sea or open sea. No tile can be opened there, and today such a Human can
   not move at all. The island is now drawn again until every start hex has a neighbour a unit can stand on, so each player always gets 4 open tiles.
   Options: open no tile there, or open one somewhere else. Shows up in who starts where; `setup.md` S2.4. Easy to undo.
@@ -88,9 +103,16 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   Guests can open the page, so Claude does not publish it without the owner's word. **Best given now:** from item 1 on, `npm run check` fails at
   `harness:check`, on the one line "the published page does not match the spec", until the page is published. The owner: say "publish the rulebook page
   during phase 17". Claude then does the steps of item 9. Check: `npm run harness:check` passes with the new spec and `docs/rulebook/published.json`.
-- **Maintenance:** just before the deploy, open `/maintenance/` on the live site, enter the site's
-  secret and switch maintenance on. After the live check, switch it off. The coordinator asks for each
-  step; the deployer checks `GET /api/site-status` before it goes on.
+- [ ] **The live site's secret, stored once** (item 10), so that a deploy can switch maintenance by itself. Needed before the deploy, not before building. It is
+  the value of the Worker secret `SITE_SECRET`, from your password manager; the one in `.dev.vars` is for the local site and may differ. Claude never sees it.
+  In a Git Bash window of your own (not Claude Code's `!` prompt, since step 2 asks for the value):
+  1. `cd "/d/03. Code/DawnOfMan"`
+  2. `read -rsp "Site secret: " s && test -n "$s" && printf '%s' "$s" > .env.site-secret; unset s`, paste the value (nothing shows) and press Enter. This makes the
+     local file; git ignores it.
+  3. `test -s .env.site-secret && gh secret set SITE_SECRET < .env.site-secret` stores the same value as a GitHub secret, and does nothing when the file is
+     missing or empty.
+
+  Claude checks, without showing the value: `gh secret list` names `SITE_SECRET`; `test -s .env.site-secret` and `git check-ignore .env.site-secret` succeed.
 - **Told to the owner before the deploy:** whether older saved games can still be continued.
 
 ## Progress
@@ -99,7 +121,7 @@ Weekly usage at the start: 7 % (shown in a 2x week)
 
 Written by the starter (2026-12-28).
 
-**Order:** 1, 2, 3, 4.1, 4.2, 5, 6, 7, 8, 9. Only these depend on each other: 1 before all; 4.1 before 4.2 and 5; 3 before 5; 8 before 9. Two small jobs that
+**Order:** 1, 2, 3, 4.1, 4.2, 5, 6, 7, 8, 9, 10. Only these depend on each other: 1 before all; 4.1 before 4.2 and 5; 3 before 5; 8 before 9. 10 depends on nothing. Two small jobs that
 fit one helper: 3 and 5, 6 and 7, 8 and 9.
 
 **For every builder:** read Q177 (`open-questions.md`) and the points of the note first.
@@ -148,6 +170,18 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
 - [ ] **9 The rulebook page** (small). `npm run rulebook`; compare the live page's version and hashes (`list_files`) with `docs/rulebook/published.json`, and stop when
   someone changed it; publish `dist/rulebook/index.html` and any changed picture to that artifact only; check the live hashes and record them with the version.
   Needs the go-ahead under Waiting for the owner. Look at the start figure (`startFigure.ts`): S2.6 opens 2 more hexes.
+
+- [ ] **10 The automatic maintenance switch** (large). Builds item 10, Q178, RM9.1 to RM9.4, `kit/process/release.md`. The server's side exists: `GET` and `POST
+  /site/maintenance` (`answerMaintenanceRequest.ts`; `MaintenanceState`: `isUnderMaintenance`, `inProgress`, `testMatchesInProgress`, `openRooms`), secret in
+  `Authorization: Bearer`; without it the answer is 404. Each `POST` closes at most 20 rooms. `switchMaintenanceOn.ts` in the client has the loop and stops after 3
+  steps that close nothing: a release that cannot reach 0 must stop too, and switch off. The live address is `liveUrl` in `kit.json`.
+  - The local file is `.env.site-secret`, already ignored by `.env.*`; the GitHub secret is `SITE_SECRET`. `.dev.vars` also holds a `SITE_SECRET`, for the local
+    site: never read the live one from there.
+  - What starts a deploy: `paths-ignore` in `deploy.yml`; read it from there, so the two cannot drift apart. The push needs master checked out and merged.
+  - The last job: `needs: deploy`, `if: needs.deploy.result == 'success'`. It must fail visibly when the site does not say that maintenance is off.
+  - Tests with a stand-in for the site, git and `gh`: every way it can stop, and that no output holds the secret. Never try it on the live site while building.
+  - The new tool grades nothing but closes the live site: put its folder in `protectedPaths` with a line for the approval.
+  - For the deployer: `npm run release` in place of `git push` (release.md, step 3), then the live check with the site open.
 
 ### Finish
 

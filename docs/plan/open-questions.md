@@ -6420,3 +6420,16 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   2. **The spec before the rulebook page.** The check compares the spec with the published page, and publishing needs the owner's word. The spec changes now, as the
      phase asks, so the check fails on that one line until the page is published. Option: the wording waits in the phase file, as in Q151.13; the scenarios
      would then contradict the spec. Easy to undo.
+
+## Q178. Maintenance switches by itself at every deploy (phase 17, item 10)
+
+- **From:** the owner (2026-12-28), who asked for the automatic switch in phase 17. It replaces the line in the introduction of the note of 2026-12-28 that has the
+  owner switch maintenance by hand for each phase; the note itself is not changed.
+- **What:** the kit's release process (`kit/process/release.md`, "Deploying while people may be using the site"), with these differences:
+  1. **Running matches are closed and saved** (RM9.2) and the release goes on, saying how many. The kit stops with "In progress, can't deploy". Players continue
+     their saved games afterwards (RM9.4). Easy to undo.
+  2. **The addresses are the project's own**, `/site/maintenance` in place of `/api/maintenance` (Q150.22). Easy to undo.
+- **The owner's choice:** the site reopens as soon as the deploy job succeeds, before the live check. Option: after the live check. If the deploy fails or is cancelled,
+  maintenance stays on.
+- **The secret** is in `.env.site-secret` (already ignored by git) and in the GitHub secret `SITE_SECRET`, both stored by the owner.
+- **Where:** Builds and Progress item 10 of phase 17; `docs/plan/README.md`; `docs/plan/phase-18-the-new-look.md`.
