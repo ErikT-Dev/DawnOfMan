@@ -119,15 +119,34 @@ describe("findGitHubProblem", () => {
 });
 
 describe("pushMaster", () => {
-  function outcomeWith(answers: Answers): string {
-    return pushMaster(runnerWith({ "git rev-parse": "abc\n", ...answers }), () => undefined);
+  const ARRIVED = { "git push": null, "git ls-remote": "abc\tmaster" };
+  const NOT_THERE = { "git push": null, "git ls-remote": "old\tmaster" };
+  const NO_ANSWER = { "git push": null, "git ls-remote": null };
+
+  async function outcomeWith(atFirst: Answers, afterAPause: Answers = atFirst): Promise<string> {
+    let answers = atFirst;
+    return pushMaster(
+      (command, parameters) =>
+        runnerWith({ "git rev-parse": "abc\n", ...answers })(command, parameters),
+      () => undefined,
+      async () => {
+        answers = afterAPause;
+        return Promise.resolve();
+      },
+    );
   }
 
-  it("asks GitHub what arrived when git push fails", () => {
-    expect(outcomeWith({})).toBe("pushed");
-    expect(outcomeWith({ "git push": null, "git ls-remote": "abc\tmaster" })).toBe("pushed");
-    expect(outcomeWith({ "git push": null, "git ls-remote": "old\tmaster" })).toBe("not_pushed");
-    expect(outcomeWith({ "git push": null, "git ls-remote": null })).toBe("unknown");
+  it("asks GitHub what arrived when git push fails", async () => {
+    expect(await outcomeWith({})).toBe("pushed");
+    expect(await outcomeWith(ARRIVED)).toBe("pushed");
+    expect(await outcomeWith(NOT_THERE)).toBe("not_pushed");
+    expect(await outcomeWith(NO_ANSWER)).toBe("unknown");
+  });
+
+  it("notices a push that arrives a moment after git push failed", async () => {
+    expect(await outcomeWith(NOT_THERE, ARRIVED)).toBe("pushed");
+    expect(await outcomeWith(NO_ANSWER, ARRIVED)).toBe("pushed");
+    expect(await outcomeWith(NOT_THERE, NO_ANSWER)).toBe("unknown");
   });
 });
 

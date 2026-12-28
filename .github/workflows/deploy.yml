@@ -26,25 +26,18 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 10
+          fetch-depth: 60
+          filter: blob:none
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
 
       - name: Find a passed Check run of the same code
         id: find
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          already_tested=false
-          if branch_head=$(git rev-parse --verify --quiet HEAD^2); then
-            for commit in $(git rev-list --max-count=5 "$branch_head"); do
-              git diff --quiet "$commit" HEAD -- . ":(exclude)kit-approved.json" ":(exclude)docs" || break
-              if [ "$(gh run list --workflow Check --commit "$commit" --json conclusion --jq "map(select(.conclusion == \"success\")) | length")" != "0" ]; then
-                already_tested=true
-                break
-              fi
-            done
-          fi
-          echo "Merged code already passed Check: $already_tested"
-          echo "already-tested=$already_tested" >> "$GITHUB_OUTPUT"
+        run: node tools/release/alreadyTestedTool.ts
 
   check:
     needs: tested

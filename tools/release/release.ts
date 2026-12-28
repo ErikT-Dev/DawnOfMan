@@ -100,7 +100,7 @@ export async function release(host: ReleaseHost): Promise<boolean> {
     return stopRelease(host, closing, wasUnderMaintenance);
   }
   say(`Closed ${matchesText(before.value)}. Saved games can be continued after the deploy.`);
-  const outcome = push();
+  const outcome = await push();
   return outcome === "not_pushed"
     ? stopRelease(host, "git push failed.", wasUnderMaintenance)
     : reportPush(say, outcome);

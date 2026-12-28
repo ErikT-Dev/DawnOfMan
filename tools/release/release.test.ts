@@ -67,9 +67,9 @@ async function releaseWhen({
           : { ok: false, error: failure },
       );
     },
-    push: () => {
+    push: async () => {
       done.push("push");
-      return pushOutcome;
+      return Promise.resolve(pushOutcome);
     },
     isStopRequested: () => done.length >= stopAfterRequests,
   });

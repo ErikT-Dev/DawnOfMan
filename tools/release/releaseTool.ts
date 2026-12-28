@@ -1,9 +1,11 @@
 import { registerHooks } from "node:module";
+import { setTimeout as pause } from "node:timers/promises";
 import { resolveExtensionlessImports } from "../simulator/resolveExtensionlessImports.ts";
 
 registerHooks({ resolve: resolveExtensionlessImports });
 
 const { connectToLiveSite } = await import("./connectToLiveSite.ts");
+const { findCheckProblem } = await import("./findCheckProblem.ts");
 const { findGitHubProblem } = await import("./findGitHubProblem.ts");
 const { findPushProblem } = await import("./findPushProblem.ts");
 const { pushMaster } = await import("./pushMaster.ts");
@@ -24,9 +26,12 @@ if (site.ok) {
   const isReleased = await release({
     say: console.log,
     findProblem: () =>
-      findPushProblem(runCommand, readDeployIgnoredPaths()) ?? findGitHubProblem(runCommand),
+      findPushProblem(runCommand, readDeployIgnoredPaths()) ??
+      findCheckProblem(runCommand) ??
+      findGitHubProblem(runCommand),
     askSite: site.value,
-    push: () => pushMaster(runCommand, console.log),
+    push: async () =>
+      pushMaster(runCommand, console.log, async (milliseconds) => pause(milliseconds)),
     isStopRequested: () => isStopRequested,
   });
   process.exitCode = isReleased ? 0 : 1;
