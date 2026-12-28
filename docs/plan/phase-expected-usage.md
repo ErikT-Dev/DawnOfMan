@@ -39,7 +39,7 @@ the weekly usage of 02 and 03 was not noted.
 | 13 Saved games and leaving                     | 12-18 %               | 2.0-3.0 M           | 3-4 h                | 22 % (11 % shown in a 2× week, doubled) | 5.4 M | 6.2 h |
 | 14 Match history, daily limits and maintenance | 12-18 %               | 2.0-3.0 M           | 3-4 h                | 36 % (18 % shown in a 2× week, doubled) | 9.0 M | 10.0 h |
 | 16 Map, panels and tech pictures               | 60-95 %               | 15-24 M             | 20-32 h              | 78 % (39 % shown in a 2× week, doubled) | 17.6 M | 20.4 h |
-| 17 Rules, moving and icons                     | 25-40 %               | 6-9 M               | 7-11 h               |                     |                   |  |
+| 17 Rules, moving and icons                     | 25-40 %               | 6-9 M               | 7-11 h               | 18 % (9 % shown in a 2× week, doubled) | 4.4 M | 6.5 h |
 | 18 The new look                                | 60-100 %              | 14-24 M             | 16-28 h              |                     |                   |  |
 | 19 Readiness                                   | 8-14 %                | 1.4-2.4 M           | 2-4 h                |                     |                   |  |
 

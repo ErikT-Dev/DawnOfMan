@@ -180,5 +180,18 @@
     "lastActivity": 1798409645627,
     "weeklyUsageAtStart": 48,
     "weeklyUsageAtEnd": 126
+  },
+  {
+    "phase": "17",
+    "name": "Rules, moving and icons",
+    "activeMinutes": 391,
+    "helpers": 16,
+    "tokens": 74135333,
+    "cacheReadTokens": 69769051,
+    "outputTokens": 501369,
+    "tokensByModel": { "opus": 64081305, "sonnet": 10054028 },
+    "lastActivity": 1798486921023,
+    "weeklyUsageAtStart": 14,
+    "weeklyUsageAtEnd": 32
   }
 ]

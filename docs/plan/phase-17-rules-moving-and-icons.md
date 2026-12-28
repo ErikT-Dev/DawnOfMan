@@ -190,7 +190,7 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 
 ## Progress
 
-Weekly usage at the start: 7 % (shown in a 2x week)
+Weekly usage at the start: 7 % (shown in a 2x week) At the end: 16 % shown. This week allows twice the usual usage, so the 9 points count as 18 in the statistics (14 → 32).
 
 Written by the starter (2026-12-28).
 
@@ -441,6 +441,7 @@ Branch check on `dbc291a`, run 52360241703, **failed**; "Site secret" 5236024165
 | Releaser | 27 | 136,453 | 44 | partial, the branch check failed |
 | Fixer F9 to F12 | 59 | 206,391 | 52 | partial, one browser test failed on GitHub again |
 | Releaser, second round | 16 | 92,137 | 22 | done, ready to deploy |
+| Deployer | 6 | 113,142 | 23 | done, phase deployed |
 
 ## Report
 
