@@ -6511,3 +6511,22 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   2. **The four counts in the tribes panel have no equal columns any more** (item 7), because "23 (+14)" does not fit in a quarter of the panel at 1280 wide. With long
      numbers age goes to a second line. Option: smaller numbers in equal columns. Easy to undo.
 - **Where:** `harness/spec/screens.md` UI2.2; `src/client/useTileChoosing.ts`, `useRepeatedClick.ts`; the tribes panel.
+
+## Q183. What a release does when something goes wrong (phase 17, item 10)
+
+- **From:** the builder of item 10 (2026-12-28).
+- **Questions and solutions:**
+  1. **Maintenance was already on when the release began.** An earlier deploy failed, and the site may hold a changed database with the old code. A release that then
+     stops leaves it on and says so; it switches off only what it switched on itself. Option: always switch off. Easy to undo.
+  2. **`git push` fails.** The release asks GitHub which commit master is at. Not arrived: it switches maintenance off. Arrived: it goes on. No answer: maintenance
+     stays on, since a deploy may be running, and the command to switch it off is named. Option: switch off. Easy to undo.
+  3. **GitHub's copy of the secret.** GitHub never shows a secret's value, so only a workflow can try it. The workflow "Site secret" reads `/site/maintenance` with it at
+     every branch push that starts the branch check, and changes nothing. The release refuses unless the newest such run succeeded and is newer than the stored
+     secret. It works before the workflow is on master, because a push to a branch runs that branch's own workflow files. What it cannot see: a live secret that was
+     changed after that run; then the deploy's last job fails and names `npm run maintenance:off`. Options: a job in the branch check, which would fail that check
+     whenever the live site is down; a check in the Deploy workflow, when maintenance is already on. Easy to undo.
+  4. **What else it refuses on:** another branch than master, changes outside `docs/` that are not committed, a push that GitHub would refuse, and protected
+     files the owner has not approved, since the Deploy workflow would refuse them with the site already closed. Easy to undo.
+  5. **A room that does not close.** As on the page `/maintenance/`, 3 requests that close nothing end it. The release switches off and pushes nothing. A request without an
+     answer is sent up to 5 times, 3 seconds apart.
+- **Where:** `tools/release/`; `.github/workflows/deploy.yml`, `site-secret.yml`; "Deploying" in `docs/plan/README.md`.

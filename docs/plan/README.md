@@ -92,6 +92,29 @@ Settled in Q21:
    dependency-cruiser, the layer `tsconfig` files in `typecheck` and ESLint, the browser-test
    jobs in the workflows, and the harness runner.
 
+## Deploying
+
+For the deployer of every phase. It is step 3 of "Merging a phase" in `kit/process/release.md` as this project does it (Q178, Q183).
+
+1. Merge into master as `release.md` says, and do not push.
+2. `npm run release`, in the foreground with a timeout of 600000 ms. It checks everything it can without touching the site, switches maintenance on, closes and
+   saves the running matches, and pushes master. Never use `git push` for a merge that deploys; for a push that starts no deploy, `git push` alone.
+3. Find the run with `gh run list --workflow Deploy --commit "$(git rev-parse HEAD)"` and watch it to its end. If there is none after two minutes:
+   `gh workflow run deploy.yml --ref master`. Its last job, `reopen-the-site`, switches maintenance off.
+4. Check that the whole run succeeded, that job included, and that `<live address>/site/status` says `"isUnderMaintenance":false`. Then make the live check.
+
+When it does not go that way:
+
+| What happened | What to do |
+|---|---|
+| "Nothing was released, and the site was left as it is" | Solve what it names and run it again. |
+| It names GitHub's copy of the secret | Untried: rerun the branch's "Site secret" run (`gh run rerun <id>`), or `gh workflow run site-secret.yml` once it is on master. Missing or wrong: the owner stores it again with `test -s .env.site-secret && gh secret set SITE_SECRET < .env.site-secret`; then rerun. |
+| "The release stopped" and "Maintenance is off" | Nothing was pushed and the site is open. Solve the cause and run it again. A room that does not close is a fault to look into (`npx wrangler tail`): stop with result **blocked**. |
+| "MAINTENANCE IS STILL ON", or the command was cut off | See whether master arrived on GitHub. If it did not: `npm run maintenance:off`. If it did, the Deploy run switches it off. |
+| The Deploy run failed or was cancelled before the deploy finished | Maintenance stays on, on purpose. Fix the cause and release again, or rerun the run. Switching it off without a deploy that succeeded is the owner's decision. |
+| Only `reopen-the-site` failed or was cancelled | The new version is live: `npm run maintenance:off`. |
+| The live site is so broken that the release cannot read it | `git push` alone; the last job then makes sure that maintenance is off. |
+
 ## Things only the owner can do, and when
 
 - **Phase 01:** the Cloudflare API token and account id as GitHub secrets for the Deploy

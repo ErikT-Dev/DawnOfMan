@@ -101,7 +101,8 @@ None yet.
 - **Publishing the rulebook page again** (item 17): the go-ahead, when the page is ready.
 
 Maintenance needs nothing from the owner: `npm run release` switches it on, and the Deploy workflow
-switches it off when the deploy succeeds (phase 17, item 10; Q178).
+switches it off when the deploy succeeds (phase 17, item 10; Q178). The deployer follows "Deploying" in
+`docs/plan/README.md`.
 
 ## Progress
 

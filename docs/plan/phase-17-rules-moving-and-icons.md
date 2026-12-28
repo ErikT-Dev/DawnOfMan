@@ -98,8 +98,16 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 - Protected (WF-04), `harness/required.yaml`: the names above, the new file `payments` and the new invariant, all with phase 17.
 - Q178: the deploy switches maintenance on and off by itself (added by the owner 2026-12-28). Running matches are closed and saved instead of stopping the
   release, and the site reopens when the deploy succeeds, before the live check. Shows up at every deploy. Easy to undo.
-- Protected (WF-04), planned for item 10: the last job of `.github/workflows/deploy.yml`, and any change to `package.json` or `kit.json` (`release` and the
-  protection of its tool). The builder writes here what really changed.
+- Q183.1: when a release stops and maintenance was already on before it (an earlier deploy failed), it stays on. Option: switch it off, which could open a site with
+  a changed database and old code. Shows up in what `npm run release` says. Easy to undo.
+- Q183.2: when `git push` fails and GitHub does not say whether it arrived, maintenance stays on and the command says so. Option: switch it off while a deploy may be
+  running. Easy to undo.
+- Q183.3: a new workflow "Site secret" tries GitHub's copy of the secret at every branch push that starts the branch check, by reading `/site/maintenance`. A release
+  refuses until that succeeded after the secret was stored. Option: find a wrong secret only when the deploy cannot reopen the site. Shows up on GitHub. Easy to undo.
+- Q183.4: a release also refuses when changes outside `docs/` are not committed, and it runs only with the owner's approval of protected files. Easy to undo.
+- Protected (WF-04), item 10: `.github/workflows/deploy.yml` has a last job, `reopen-the-site`, that switches maintenance off after a deploy that succeeded;
+  `.github/workflows/site-secret.yml` is new (Q183.3); `kit.json` protects `tools/release/`, the new tools. `package.json` has the new commands `release`,
+  `maintenance:off` and `site-secret:check`; no command of the check changed.
 - Q177.1: with 3 and 4 players, every neighbour of 1 in 100 start hexes is Mountain Belt, Sea or open sea. No tile can be opened there, and today such a Human can
   not move at all. The island is now drawn again until every start hex has a neighbour a unit can stand on, so each player always gets 4 open tiles.
   Options: open no tile there, or open one somewhere else. Shows up in who starts where; `setup.md` S2.4. Easy to undo.
@@ -261,7 +269,7 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
   - The start figure shows only the start hexes, as its caption says, and that is still true, so it stays.
   - For later items: a later change to the rules text or to an icon on the page needs another publication, which the owner's agreement covers only for this phase.
 
-- [ ] **10 The automatic maintenance switch** (large). Builds item 10, Q178, RM9.1 to RM9.4, `kit/process/release.md`. The server's side exists: `GET` and `POST
+- [x] **10 The automatic maintenance switch** (large). Builds item 10, Q178, RM9.1 to RM9.4, `kit/process/release.md`. The server's side exists: `GET` and `POST
   /site/maintenance` (`answerMaintenanceRequest.ts`; `MaintenanceState`: `isUnderMaintenance`, `inProgress`, `testMatchesInProgress`, `openRooms`), secret in
   `Authorization: Bearer`; without it the answer is 404. Each `POST` closes at most 20 rooms. `switchMaintenanceOn.ts` in the client has the loop and stops after 3
   steps that close nothing: a release that cannot reach 0 must stop too, and switch off. The live address is `liveUrl` in `kit.json`.
@@ -273,7 +281,14 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
   - The last job: `needs: deploy`, `if: needs.deploy.result == 'success'`. It must fail visibly when the site does not say that maintenance is off.
   - Tests with a stand-in for the site, git and `gh`: every way it can stop, and that no output holds the secret. Never try it on the live site while building.
   - The new tool grades nothing but closes the live site: put its folder in `protectedPaths` with a line for the approval.
-  - For the deployer: `npm run release` in place of `git push` (release.md, step 3), then the live check with the site open.
+  - **For the deployer:** follow "Deploying" in `docs/plan/README.md`: `npm run release` in place of `git push`, then the live check with the site open.
+  - Done (2026-12-28), `tools/release/`. Tried from start to end on a local server with 25 open rooms and a local git remote: a push that fails (the site opened again),
+    a push that arrives, a second release with nothing to push, and switching off. A read of the live site accepted the local secret. Not tried: the two workflows,
+    which only GitHub can run. The full check took 4.35 minutes.
+  - Differs from the kit: the last job's condition is `!cancelled() && needs.deploy.result == 'success'`. Without `!cancelled()` GitHub skips it whenever `check` was
+    skipped, which is so at every normal deploy, and the site would stay closed.
+  - **For the finisher and the releaser:** the push also starts the run "Site secret". It must succeed too, or the release refuses. This works on the first
+    release, because GitHub runs a branch's own workflow files on a push to that branch.
 
 ### Finish
 
