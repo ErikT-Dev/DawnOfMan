@@ -1,6 +1,6 @@
 # Phase 17: Rules, moving and icons
 
-Status: ready to deploy
+Status: done
 
 ## Goal
 
@@ -91,82 +91,82 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 
 **What players notice**
 
-- **Every player always gets 4 open tiles.** With 3 and 4 players, about 1 in 100 start tiles had only Mountain Belt and Sea around it, so nothing could be opened and that
+- approved (2026-12-28). **Every player always gets 4 open tiles.** With 3 and 4 players, about 1 in 100 start tiles had only Mountain Belt and Sea around it, so nothing could be opened and that
   Human could not move. The island is now drawn again until this does not happen. Options: open no tile there, or one farther away. Shows up at the start of a match. (Q177.1)
-- **When a unit could move onto none of the tiles next to it at the start, one is opened anyway**, also an Inhospitable one, but never Mountain Belt or Sea. This is how
+- approved (2026-12-28). **When a unit could move onto none of the tiles next to it at the start, one is opened anyway**, also an Inhospitable one, but never Mountain Belt or Sea. This is how
   your note's point 19 was read. Shows up at the start of a match. (Q177.8)
-- **The extra open tiles are drawn last**, after the turn order and the cards, so those stay as they were. Option: draw them earlier, which would change every island.
+- approved (2026-12-28). **The extra open tiles are drawn last**, after the turn order and the cards, so those stay as they were. Option: draw them earlier, which would change every island.
   Players see nothing of it. (Q180.2)
-- **End points of 0 are shown too**, as "3 (+0)", so the number always means the same. Option: no brackets at 0. Shows up on the stats board and in the tribes panel. (Q177.3)
-- **A tile's board keeps the tile's own price**, and what you would really pay stands on the button. Option: the real price on the board, which would change with every Food
+- approved (2026-12-28). **End points of 0 are shown too**, as "3 (+0)", so the number always means the same. Option: no brackets at 0. Shows up on the stats board and in the tribes panel. (Q177.3)
+- approved (2026-12-28). **A tile's board keeps the tile's own price**, and what you would really pay stands on the button. Option: the real price on the board, which would change with every Food
   you gain. Shows up on the map. (Q177.4)
-- **A button shows a price only when Health pays for missing Food**, as in "Scout: -1 Health". Option: a price on every button that costs Food or Health. Shows up on the
+- approved (2026-12-28). **A button shows a price only when Health pays for missing Food**, as in "Scout: -1 Health". Option: a price on every button that costs Food or Health. Shows up on the
   buttons for scouting, foraging, spirit guidance and abilities. (Q177.5)
-- **The new rule for paying holds for techs too**, so there is one rule: Cheese (-2 Food) can take Health, and Farming (-1 Health) needs at least 2 Health. Option: only the
+- approved (2026-12-28). **The new rule for paying holds for techs too**, so there is one rule: Cheese (-2 Food) can take Health, and Farming (-1 Health) needs at least 2 Health. Option: only the
   prices your note names. Shows up when those abilities are used. (Q177.6)
-- **Moving off a tile that is both Inhospitable and Easy going costs an Action**; it was free. It follows from one event per tile, because Easy going does nothing there.
+- approved (2026-12-28). **Moving off a tile that is both Inhospitable and Easy going costs an Action**; it was free. It follows from one event per tile, because Easy going does nothing there.
   Shows up when moving. (Q177.7)
-- **A double click or a held key never moves a unit by accident.** The second click of a double click is ignored, and so is Enter or Space still held down from before. A new
+- approved (2026-12-28). **A double click or a held key never moves a unit by accident.** The second click of a double click is ignored, and so is Enter or Space still held down from before. A new
   click or press works at once. Option: a short wait before "Move here" can be clicked, which slows everyone down. Shows up on the glowing tiles. (Q182.1)
-- **On screens narrower than 1920 pixels the numbers and icons in the tribes panel are a little smaller**, so that influence, strength, points and age stay on one line. Option:
+- approved (2026-12-28). **On screens narrower than 1920 pixels the numbers and icons in the tribes panel are a little smaller**, so that influence, strength, points and age stay on one line. Option:
   the old size, with age on a second line that is out of sight while "Find on the map" is open. Shows up in the tribes panel. (Q182.2)
-- **Matches and saved games from before the deploy go on**, with the tiles they have open and the new rules. They can no longer be played back from the beginning to look into a
+- approved (2026-12-28). **Matches and saved games from before the deploy go on**, with the tiles they have open and the new rules. They can no longer be played back from the beginning to look into a
   fault. Option: close them all for good. Shows up in the list of saved games. Easy to undo only before the deploy. (Q180.1)
 
 **How the site is deployed**
 
-- **The deploy closes the site and opens it again by itself** (you asked for this on 2026-12-28). It closes and saves running matches, and their players can continue them
+- approved (2026-12-28). **The deploy closes the site and opens it again by itself** (you asked for this on 2026-12-28). It closes and saves running matches, and their players can continue them
   afterwards. Option: do not deploy while a match is running. Shows up at every deploy. (Q178.1)
-- **The switch uses the address the site already has**, `/site/maintenance`. Option: the address the kit suggests. Shows up nowhere. (Q178.2)
-- **If the site was already closed when a release began, it stays closed when that release stops**, because an earlier deploy went wrong. Option: open it, perhaps with old code
+- approved (2026-12-28). **The switch uses the address the site already has**, `/site/maintenance`. Option: the address the kit suggests. Shows up nowhere. (Q178.2)
+- approved (2026-12-28). **If the site was already closed when a release began, it stays closed when that release stops**, because an earlier deploy went wrong. Option: open it, perhaps with old code
   on a changed database. Shows up in what the release says. (Q183.1)
-- **If nobody can tell whether the new version reached GitHub, the site stays closed**, and the release names the command that opens it. Option: open it while a deploy may be
+- approved (2026-12-28). **If nobody can tell whether the new version reached GitHub, the site stays closed**, and the release names the command that opens it. Option: open it while a deploy may be
   running. Shows up in what the release says. (Q183.2)
-- **After a push that failed, the release waits up to half a minute** for it to arrive after all, before it opens the site. Option: keep the site closed after every failed push.
+- approved (2026-12-28). **After a push that failed, the release waits up to half a minute** for it to arrive after all, before it opens the site. Option: keep the site closed after every failed push.
   Shows up in what the release says. (Q183.7)
-- **GitHub tries its copy of the site's secret** at every push of a branch that is checked, and a release refuses until that has worked. It only reads. Option: find a wrong
+- approved (2026-12-28). **GitHub tries its copy of the site's secret** at every push of a branch that is checked, and a release refuses until that has worked. It only reads. Option: find a wrong
   secret when the site cannot be opened again. Shows up on GitHub as "Site secret". (Q183.3)
-- **A release also refuses, with the site still open,** when it is not on the main branch, when work is not committed, when GitHub would refuse the push, or when you have not
+- approved (2026-12-28). **A release also refuses, with the site still open,** when it is not on the main branch, when work is not committed, when GitHub would refuse the push, or when you have not
   approved the protected files. Option: find out after the site has closed. Shows up in what the release says. (Q183.4)
-- **A release refuses when GitHub's check has not passed on the code that would go live**; only documents, screenshots and the approval file may differ. Option: run the check
+- approved (2026-12-28). **A release refuses when GitHub's check has not passed on the code that would go live**; only documents, screenshots and the approval file may differ. Option: run the check
   while the site is closed, for 8 minutes or more. Shows up in what the release says. (Q183.6)
-- **If a match does not close after 3 tries, the release gives up**, opens the site and deploys nothing. A request without an answer is sent up to 5 times. Option: go on and
+- approved (2026-12-28). **If a match does not close after 3 tries, the release gives up**, opens the site and deploys nothing. A request without an answer is sent up to 5 times. Option: go on and
   cut the match off. Shows up in what the release says. (Q183.5)
-- **The old command `npm run deploy` stays**, with a warning never to use it, because the kit's rules name it. Option: remove it. Shows up nowhere. (Q183.8)
+- approved (2026-12-28). **The old command `npm run deploy` stays**, with a warning never to use it, because the kit's rules name it. Option: remove it. Shows up nowhere. (Q183.8)
 
 **What the checks test** (shows up only in the harness report)
 
-- **3 scenarios leave, because they say the opposite of your new rules** (Q177.9): "A player without Food cannot scout", "A price in Health can take Health to 0, and the tribe
+- approved (2026-12-28). **3 scenarios leave, because they say the opposite of your new rules** (Q177.9): "A player without Food cannot scout", "A price in Health can take Health to 0, and the tribe
   then loses a unit of its choice" and "The choice of a unit to lose waits after a Health price takes Health to 0". Option: none; they would fail.
-- **55 new scenarios** test the new rules, and 2 about the turn clock bring a tribe to 0 Health by an attack, since paying no longer can. What those 2 expect is unchanged.
+- approved (2026-12-28). **55 new scenarios** test the new rules, and 2 about the turn clock bring a tribe to 0 Health by an attack, since paying no longer can. What those 2 expect is unchanged.
   Option: fewer cases than your note names. (Q177.9)
-- **The scenario format has 3 new fields**: a tile's event, the open tiles and the prices. Option: leave these untested. (Q177.10)
-- **A new check on every simulated match**: a payment leaves at least 1 Health and takes Health only for Food that is missing. Scouting, foraging, spirit guidance, abilities
+- approved (2026-12-28). **The scenario format has 3 new fields**: a tile's event, the open tiles and the prices. Option: leave these untested. (Q177.10)
+- approved (2026-12-28). **A new check on every simulated match**: a payment leaves at least 1 Health and takes Health only for Food that is missing. Scouting, foraging, spirit guidance, abilities
   and building are checked; an attack is not, because the Health it takes is lost, not paid. Option: check only the scenarios. (Q177.11, Q181.2)
-- **The simulated matches also compare the price a player was shown with what the action took.** Option: compare only foraging, as before. (Q181.5)
-- **The written reasons why the island test covers S2.4 and S2.5 are longer**, since that test now also checks the open tiles. Option: scenarios in place of the test. (Q177.12)
-- **The spec got the new rules before the rulebook page did**, so one check was red until the page was published. Both have the same text now. Option: hold the text back. (Q177.2)
-- **The city scenario for an Easy going and Plenty tile starts with 1 Food instead of 2**, because it had left out the +1 Food of a settlement. Option: keep 2, which would pass
+- approved (2026-12-28). **The simulated matches also compare the price a player was shown with what the action took.** Option: compare only foraging, as before. (Q181.5)
+- approved (2026-12-28). **The written reasons why the island test covers S2.4 and S2.5 are longer**, since that test now also checks the open tiles. Option: scenarios in place of the test. (Q177.12)
+- approved (2026-12-28). **The spec got the new rules before the rulebook page did**, so one check was red until the page was published. Both have the same text now. Option: hold the text back. (Q177.2)
+- approved (2026-12-28). **The city scenario for an Easy going and Plenty tile starts with 1 Food instead of 2**, because it had left out the +1 Food of a settlement. Option: keep 2, which would pass
   with the old rule too. (Q179)
-- **The bots pay Health for Food only while at least 4 Health is left.** Bots play only in tests. Option: down to 1 Health, and they would lose units. (Q181.1)
-- **The check fails when no simulated match paid Health for Food**, so the rule is really tried. Option: do not count it. (Q181.3)
-- **4 scenarios about the open tiles were skipped unseen and now run and pass**, after a missing word was added to a list. Option: none. (Q181.4)
-- **3 simulated test matches use other random numbers**, because matches play out differently now. What they expect is unchanged. Option: none; the old ones no longer reach the
+- approved (2026-12-28). **The bots pay Health for Food only while at least 4 Health is left.** Bots play only in tests. Option: down to 1 Health, and they would lose units. (Q181.1)
+- approved (2026-12-28). **The check fails when no simulated match paid Health for Food**, so the rule is really tried. Option: do not count it. (Q181.3)
+- approved (2026-12-28). **4 scenarios about the open tiles were skipped unseen and now run and pass**, after a missing word was added to a list. Option: none. (Q181.4)
+- approved (2026-12-28). **3 simulated test matches use other random numbers**, because matches play out differently now. What they expect is unchanged. Option: none; the old ones no longer reach the
   moment they test. (Q180.3)
-- **In the browser tests a scouting unit stays where it is when it can enter none of the tiles it found.** Option: always the same island. (Q180.4)
+- approved (2026-12-28). **In the browser tests a scouting unit stays where it is when it can enter none of the tiles it found.** Option: always the same island. (Q180.4)
 
 **Protected files** (WF-04; the changed files are listed by `npm run protected`)
 
-- `harness/required.yaml`: the 3 scenarios above leave; the 55 new ones and the new check on payments come in, all for phase 17.
-- `.github/workflows/deploy.yml`: its last job opens the site after a deploy that succeeded. Its first job decides with the release's own tool whether the code was already
+- approved (2026-12-28). `harness/required.yaml`: the 3 scenarios above leave; the 55 new ones and the new check on payments come in, all for phase 17.
+- approved (2026-12-28). `.github/workflows/deploy.yml`: its last job opens the site after a deploy that succeeded. Its first job decides with the release's own tool whether the code was already
   checked, and runs the check when GitHub gives no answer; before, no answer counted as "checked". Only a change to screenshots alone is no longer checked again.
-- `.github/workflows/check.yml`: the browser tests at 1280x720 and 1920x1080 run in two jobs each, as at 2560x1440. On a slow computer at GitHub one job for all of them was cut
+- approved (2026-12-28). `.github/workflows/check.yml`: the browser tests at 1280x720 and 1920x1080 run in two jobs each, as at 2560x1440. On a slow computer at GitHub one job for all of them was cut
   off at its 20 minutes. Same tests, same limit; about 4 more minutes of GitHub's time per check. Option: a longer limit. (Q184)
-- `.github/workflows/site-secret.yml` (new): tries GitHub's copy of the secret.
-- `kit.json`: protects the new folder `tools/release/`, so later changes to it also come to you.
-- `tools/release/` (new): the release described above, with its tests.
-- `tools/harness/`, 4 files (`viewsForThen.ts`, `matchValueForThen.ts`, `GAME_DRIVER.ts` and the new `foodPricesForThen.ts`): read the 3 new fields of the scenarios.
-- `tools/simulator/`, 16 files: check the payments and the shown prices, count the payments in Health and name them in the report, compare a tile's one event in place of a list,
+- approved (2026-12-28). `.github/workflows/site-secret.yml` (new): tries GitHub's copy of the secret.
+- approved (2026-12-28). `kit.json`: protects the new folder `tools/release/`, so later changes to it also come to you.
+- approved (2026-12-28). `tools/release/` (new): the release described above, with its tests.
+- approved (2026-12-28). `tools/harness/`, 4 files (`viewsForThen.ts`, `matchValueForThen.ts`, `GAME_DRIVER.ts` and the new `foodPricesForThen.ts`): read the 3 new fields of the scenarios.
+- approved (2026-12-28). `tools/simulator/`, 16 files: check the payments and the shown prices, count the payments in Health and name them in the report, compare a tile's one event in place of a list,
   and use the 3 other random numbers.
 
 ## Waiting for the owner
@@ -445,6 +445,11 @@ Branch check on `dbc291a`, run 52360241703, **failed**; "Site secret" 5236024165
 ## Report
 
 Written by the releaser (2026-12-28), and brought up to date after findings F9 to F12.
+
+**Deployed** (2026-12-28): merge `20f35fc`, Deploy run 52370204925 (all jobs succeeded; `check` skipped, the code had passed on `f0db13d`), Worker version
+`c863cee5-fd3f-4491-8c97-8b8c5fddce88`, no database migration. The release closed 3 running matches and 0 test matches; the site was closed for about 3.5 minutes.
+Live check: the site is open, the new bundle is served, the home, rules, sign-up, log-in and forgotten-password pages load without errors, and the rules page shows the new
+Culture icon. Not tried: creating a room or playing a match (the human check keeps automated browsers out), and continuing a closed match.
 
 ### What was built
 
