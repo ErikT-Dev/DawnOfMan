@@ -221,11 +221,26 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
   - Found: 4 scenarios of item 3 (`face_up_hexes`) had never run, and only `harness:phase-end` fails on that. The game driver lists the field now and they pass (Q181.4).
   - For later items: a new field in the scenario format also goes into `GAME_DRIVER.ts` or `SITE_DRIVER.ts`; look for "cannot run yet" in the harness report. The
     ordinary run's bots build only 2 settlements in all its matches; a change to the bots that brings it to 0 fails the harness.
-- [ ] **6 Moving with one click** (small). Point 17; UI2.2. A `TileToChoose` with `action: null` is already taken with one click, as "Uncover" is: `moveChoiceOf.ts`
+- [x] **6 Moving with one click** (small). Point 17; UI2.2. A `TileToChoose` with `action: null` is already taken with one click, as "Uncover" is: `moveChoiceOf.ts`
   and `scoutingChoiceOf.ts` give null, and `useTileChoosing.ts` does the rest. Check a drag that starts or ends on a glowing tile or its label, the small gold
   mark zoomed out, and Enter. Browser helpers that click twice: `tilesToChoose.ts`, `scoutAndMove.ts`, `moveIfPossible.ts`.
-- [ ] **7 Victory points as "3 (+5)"** (small). Point 14; SC1.4, UI2.4, UI2.6. `pointBoxesOf.ts`, `tribeCardLine.ts` and the tribes panel. The view has both numbers; the
+  - Done (2026-12-28). `moveChoiceOf.ts` and `scoutingChoiceOf.ts` give no second button, so one click or Enter sends the move or the stay. A label now stands above
+    the board on every discovered tile (`TileChoiceButtons.tsx`), where it was. `chooseOnMap.spec.ts` shows it at all 3 sizes with the mouse, Enter, the small gold
+    mark zoomed out, and two drags from a glowing tile and its label that move nothing; `scoutOnMap.spec.ts` sends "Stay here" and "Move here" with one click.
+  - Nothing differs. The full check took 4.36 minutes. The only scenario that names UI2.2 (one event per tile, in `events.yaml`) runs and passes; the clicks are checked by the
+    browser tests, as `coverage-exceptions.yaml` says. The "Stay" path of `scoutAndMove.ts` was tried in 3 real rooms by making it choose that path once.
+  - For later items: `sentIntents.ts` in `e2e/` gives what a page really sent. A double click on the last tile to uncover can also move the unit, when the answer comes
+    between the two clicks; the note does not speak of it, so nothing was built against it. The picture `tile-chosen` is gone; other new screenshots were not
+    committed (the finisher retakes them).
+- [x] **7 Victory points as "3 (+5)"** (small). Point 14; SC1.4, UI2.4, UI2.6. `pointBoxesOf.ts`, `tribeCardLine.ts` and the tribes panel. The view has both numbers; the
   total after the match is their sum (`winnersOf.ts`, `totalPointsOf.ts`).
+  - Done (2026-12-28). `victoryPointsText.ts` gives "3 (+5)", or only the total once the view has winners, to the stats board (own and another tribe's) and the tribes
+    panel. Victory points and age share the board's first row. The scenarios of SC1.2 and SC1.4 in `scoring.yaml` run and pass.
+  - The full check took 4.44 minutes.
+  - Differs: the four counts in the tribes panel no longer have equal columns, since "23 (+14)" does not fit in a quarter of it at 1280 wide; age goes to a second line
+    when the numbers are that long.
+  - For later items: 8: nothing on the game screen shows the end points icon any more; it is left in `GAME_ICON_NAMES.ts`, `GameIconName.ts`, `STAT_WORDS.ts`,
+    `iconColourToken.ts`, its colour token and `StatText.test.tsx`.
 - [ ] **8 The three icons** (small). Points 15, 16 and 18; UI2.9. `brush-*.svg` in `design/sketches/dark-map/`, one colour (`currentColor`) in the 24 by 24 box like those
   in `src/client/icons/`. `end-points.svg` goes, with its name in `GAME_ICON_NAMES.ts`. `APPROVED.md` there says how much room the stats boxes leave above an
   icon. Culture is on the rulebook page.
