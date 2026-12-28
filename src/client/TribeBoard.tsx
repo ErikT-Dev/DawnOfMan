@@ -45,11 +45,17 @@ export function TribeBoard(props: Props): ReactElement | null {
   const isOwnBoard = seat === view.seat;
   const canActOnBoard = isOwnBoard && isStillPlaying(view) && view.waitingChoice?.by !== view.seat;
   const canPlayCards = isFreeToAct(view);
-  const title = isOwnBoard ? "Your board" : `${playerName(players, seat)}'s board`;
   return (
     <section className={stats["board"]} aria-labelledby={headingId}>
       <h3 id={headingId} className={styles["panelHeading"]}>
-        {title}
+        {isOwnBoard ? (
+          "Your board"
+        ) : (
+          <>
+            <span className={styles["username"]}>{playerName(players, seat)}</span>
+            {"'s board"}
+          </>
+        )}
       </h3>
       <TrackBoxes label="Points" boxes={pointBoxesOf(tribe, view.winners !== null)} />
       <TrackMeters meters={trackMetersOf(tribe)} />

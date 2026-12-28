@@ -51,7 +51,7 @@
 .title {
   margin: 0;
   color: var(--colour-heading);
-  font-family: var(--font-heading);
+  font-family: var(--font-painted);
   font-size: var(--font-size-title-large);
 }
 

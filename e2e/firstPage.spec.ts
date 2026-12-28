@@ -23,6 +23,22 @@ test("shows the game name as its heading at a desktop size", async ({ page }, te
   await screenshot(page, testInfo, "first-page");
 });
 
+test("draws the title in the painted font", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS(
+    "font-family",
+    /^"Painted Hand"/u,
+  );
+  function isLoaded(): Promise<boolean> {
+    return page.evaluate(() =>
+      [...document.fonts].some(
+        (font) => font.family.includes("Painted Hand") && font.status === "loaded",
+      ),
+    );
+  }
+  await expect.poll(isLoaded).toBe(true);
+});
+
 test("fills in a username that a new player can use as it is", async ({ page }) => {
   await page.goto("/");
   const field = page.getByRole("textbox", { name: "Username" });

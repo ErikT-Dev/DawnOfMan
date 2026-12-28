@@ -181,7 +181,7 @@
 
 .label {
   margin: var(--space-small) 0 0;
-  font-family: var(--font-heading);
+  font-family: var(--font-painted);
   font-size: var(--font-size-body);
   color: var(--colour-text-muted);
 }

@@ -106,10 +106,9 @@
 .round,
 .season {
   margin: 0;
-  font-family: var(--font-heading);
+  font-family: var(--font-painted);
   font-size: var(--font-size-title);
   font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-heading);
   color: var(--colour-heading);
 }
 
@@ -254,10 +253,9 @@
 
 .panelTitle {
   margin: 0;
-  font-family: var(--font-heading);
+  font-family: var(--font-painted);
   font-size: var(--font-size-title-small);
   font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-heading);
   color: var(--colour-heading);
 }
 
@@ -450,9 +448,13 @@
 
 .panelHeading {
   margin: var(--space-small) 0 0;
-  font-family: var(--font-heading);
+  font-family: var(--font-painted);
   font-size: var(--font-size-body);
   color: var(--colour-text-muted);
+}
+
+.username {
+  font-family: var(--font-body);
 }
 
 .choice {

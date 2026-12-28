@@ -57,9 +57,8 @@
 
 .cardName {
   margin: 0;
-  font-family: var(--font-heading);
+  font-family: var(--font-painted);
   font-size: var(--font-size-body);
-  letter-spacing: var(--letter-spacing-heading);
   color: var(--colour-heading);
 }
 

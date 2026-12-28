@@ -130,6 +130,7 @@
   --colour-stat-craft: #bcd0d2;
   --colour-stat-craft-dark: #3d6266;
   --font-heading: "Alegreya SC", Georgia, "Times New Roman", serif;
+  --font-painted: "Painted Hand", var(--font-heading);
   --font-body: "Alegreya Sans", "Segoe UI", Arial, sans-serif;
   --font-weight-body: 400;
   --font-weight-medium: 500;
@@ -148,7 +149,6 @@
   --font-size-amount: 22px;
   --font-size-title-large: 26px;
   --font-size-heading: 48px;
-  --letter-spacing-heading: 0.04em;
   --letter-spacing-label: 0.08em;
   --space-tiny: 4px;
   --space-small: 8px;

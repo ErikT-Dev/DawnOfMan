@@ -85,10 +85,9 @@
   align-items: center;
   gap: var(--space-medium);
   margin: 0;
-  font-family: var(--font-heading);
+  font-family: var(--font-painted);
   font-size: var(--font-size-heading);
   font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-heading);
   color: var(--colour-heading);
   text-shadow: var(--shadow-title-on-picture);
 }
