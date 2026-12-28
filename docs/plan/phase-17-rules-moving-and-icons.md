@@ -205,6 +205,7 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
 
 | Job | Minutes | Tokens | Tool calls | Result |
 |---|---|---|---|---|
+| Starter and builder 1 | 18 | 354,042 | 58 | done |
 
 ## Report
 
