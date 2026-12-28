@@ -1,6 +1,7 @@
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import type { RoomMessageOutcome } from "../../src/server/RoomMessageOutcome.ts";
 import { findOutOfSightAnswers } from "./findOutOfSightAnswers.ts";
+import { findPaymentProblems } from "./findPaymentProblems.ts";
 import { findStateProblems } from "./findStateProblems.ts";
 import { findStepProblems } from "./findStepProblems.ts";
 import { findStepSaveProblems } from "./findStepSaveProblems.ts";
@@ -29,6 +30,11 @@ export function findOutcomeProblems(
     ...findOutOfSightAnswers(outcome.room.state, run.now, run.stepLog.length),
     ...findStepProblems(before, outcome.room, outcome.accepted !== null),
     ...findViewProblems(outcome.room, run.heldViews),
-    ...(outcome.accepted === null ? [] : checkStepSave(run, outcome.room)),
+    ...(outcome.accepted === null
+      ? []
+      : [
+          ...findPaymentProblems(before.state, outcome.room.state, outcome.accepted.action),
+          ...checkStepSave(run, outcome.room),
+        ]),
   ];
 }

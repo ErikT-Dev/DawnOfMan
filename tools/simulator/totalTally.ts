@@ -10,6 +10,7 @@ export function totalTally(played: ReadonlyArray<PlayedMatch>): ActionTally {
       trades: total.trades + match.tally.trades,
       settlementsBuilt: total.settlementsBuilt + match.tally.settlementsBuilt,
       traditionsAdopted: total.traditionsAdopted + match.tally.traditionsAdopted,
+      healthPaidForFood: total.healthPaidForFood + match.tally.healthPaidForFood,
       playersLeft: total.playersLeft + match.tally.playersLeft,
       closeVotesCalled: total.closeVotesCalled + match.tally.closeVotesCalled,
       closeVotesRunOut: total.closeVotesRunOut + match.tally.closeVotesRunOut,

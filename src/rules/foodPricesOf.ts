@@ -9,7 +9,7 @@ import { hexForagedBy } from "./hexForagedBy";
 import { isHexForageable } from "./isHexForageable";
 import type { NamedTechEffect } from "./NamedTechEffect";
 import { realPriceOf } from "./realPriceOf";
-import { SCOUT_COST } from "./SCOUT_COST";
+import { SCOUT_COST } from "../shared/SCOUT_COST";
 import { spiritGuidanceCostOf } from "./spiritGuidanceCostOf";
 import type { Tribe } from "./Tribe";
 

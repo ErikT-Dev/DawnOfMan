@@ -2,6 +2,7 @@ import type { GameAction } from "../../src/rules/GameAction.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
 import type { HexKey } from "../../src/shared/HexKey.ts";
 import type { ActionTally } from "./ActionTally.ts";
+import { paidCostOf } from "./paidCostOf.ts";
 
 type StepStates = {
   readonly before: GameState;
@@ -14,11 +15,7 @@ function hasAttackedUnitEscaped({ before, after }: StepStates, at: HexKey): bool
   return unitsAfter !== undefined && unitsAfter === attacked?.units.length;
 }
 
-export function tallyAcceptedAction(
-  tally: ActionTally,
-  action: GameAction,
-  states: StepStates,
-): ActionTally {
+function withPlayedAction(tally: ActionTally, action: GameAction, states: StepStates): ActionTally {
   if (action.type === "trade") {
     return { ...tally, trades: tally.trades + 1 };
   }
@@ -47,4 +44,14 @@ export function tallyAcceptedAction(
   }
   const escaped = hasAttackedUnitEscaped(states, action.to) ? 1 : 0;
   return { ...tally, attacks: tally.attacks + 1, escapes: tally.escapes + escaped };
+}
+
+export function tallyAcceptedAction(
+  tally: ActionTally,
+  action: GameAction,
+  states: StepStates,
+): ActionTally {
+  const isHealthPaid = (paidCostOf(states.before, action)?.missingFood ?? 0) > 0;
+  const played = withPlayedAction(tally, action, states);
+  return isHealthPaid ? { ...played, healthPaidForFood: played.healthPaidForFood + 1 } : played;
 }

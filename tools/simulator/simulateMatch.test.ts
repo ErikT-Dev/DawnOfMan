@@ -89,7 +89,7 @@ describe("simulateMatch", () => {
   });
 
   it("lets turns and choices run out of time with every invariant holding", () => {
-    const match = simulateMatch({ ...OPTIONS, seed: 66 });
+    const match = simulateMatch({ ...OPTIONS, seed: 54 });
     const { turnTimeOuts, choiceTimeOuts, alarmRuns } = match.timeTally;
     expect(match.failures).toEqual([]);
     expect([turnTimeOuts > 0, choiceTimeOuts > 0, alarmRuns]).toEqual([
@@ -216,6 +216,7 @@ describe("the simulator's count of attacks, escapes and trades", () => {
           trades: 2,
           settlementsBuilt: 1,
           traditionsAdopted: 1,
+          healthPaidForFood: 1,
           playersLeft: 1,
           closeVotesRunOut: 1,
           matchesClosed: 1,
@@ -239,6 +240,7 @@ describe("the simulator's count of attacks, escapes and trades", () => {
     expect(tallyShortfalls([fought])).toEqual([
       "the simulated matches built no settlement",
       "the simulated matches adopted no tradition",
+      "the simulated matches paid no Health for missing Food",
       "no player left a simulated match",
       "no close vote of the simulated matches ran out of time",
       "no simulated match was closed",

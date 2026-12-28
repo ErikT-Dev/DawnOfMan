@@ -5,7 +5,7 @@ import { findUncoverRejection } from "./findUncoverRejection";
 import type { GameState } from "./GameState";
 import { MOVES_PER_TURN } from "./MOVES_PER_TURN";
 import { payHexCost } from "./payHexCost";
-import { SCOUT_COST } from "./SCOUT_COST";
+import { SCOUT_COST } from "../shared/SCOUT_COST";
 import type { ScoutingAction } from "./ScoutingAction";
 import { tribeAfterScoutingPaid } from "./tribeAfterScoutingPaid";
 import { withHexesFaceUp } from "./withHexesFaceUp";

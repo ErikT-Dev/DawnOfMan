@@ -18,6 +18,7 @@ export const MEASURED_INVARIANTS = [
   "pool-within-limit",
   "tracks-within-bounds",
   "counts-not-negative",
+  "payments-leave-health",
   "exhaustion-counters-conserved",
   "age-matches-complete-cards",
   "one-piece-per-level",

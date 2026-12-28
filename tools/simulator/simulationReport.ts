@@ -46,6 +46,7 @@ function endTallyOf(toEnd: ReadonlyArray<PlayedMatch>, all: ReadonlyArray<Played
   const {
     settlementsBuilt,
     traditionsAdopted,
+    healthPaidForFood,
     playersLeft,
     closeVotesCalled,
     closeVotesRunOut,
@@ -53,7 +54,7 @@ function endTallyOf(toEnd: ReadonlyArray<PlayedMatch>, all: ReadonlyArray<Played
     matchesContinued,
     playersLeftWhileClosed,
   } = totalTally(all);
-  return `<p>${String(ended.length)} of the ${String(toEnd.length)} matches played from the dealt start to their end ended, the longest after ${String(mostRounds)} rounds. Over all matches the bots built ${String(settlementsBuilt)} settlements and adopted ${String(traditionsAdopted)} traditions, and ${String(playersLeft)} players left their match, ${String(playersLeftWhileClosed)} of them while it was closed. They called ${String(closeVotesCalled)} close votes, of which ${String(closeVotesRunOut)} ran out of time; ${String(matchesClosed)} times a match was closed and ${String(matchesContinued)} times it was continued.</p>`;
+  return `<p>${String(ended.length)} of the ${String(toEnd.length)} matches played from the dealt start to their end ended, the longest after ${String(mostRounds)} rounds. Over all matches the bots built ${String(settlementsBuilt)} settlements and adopted ${String(traditionsAdopted)} traditions, ${String(healthPaidForFood)} times an action took Health for missing Food, and ${String(playersLeft)} players left their match, ${String(playersLeftWhileClosed)} of them while it was closed. They called ${String(closeVotesCalled)} close votes, of which ${String(closeVotesRunOut)} ran out of time; ${String(matchesClosed)} times a match was closed and ${String(matchesContinued)} times it was continued.</p>`;
 }
 
 function timeTallyOf(played: ReadonlyArray<PlayedMatch>, session: PlayedMatch): string {
