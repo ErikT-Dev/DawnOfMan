@@ -104,6 +104,6 @@ Settled in Q21:
   tech pictures before the rest are drawn.
 - **Phases 17 and 18:** the go-ahead to publish the rulebook page again.
 - **Phase 18:** a look at the trial of the painted map before the rest is made.
-- **Phase 17:** the live site's secret stored once, as a GitHub secret and in a local gitignored file, so
+- **Phase 17:** the live site's secret stored once, as a GitHub secret (done 2026-12-28) and in a local gitignored file, so
   that every deploy from then on switches maintenance on and off by itself (Q178).
 - **Phase 19:** the decision to make version 1 public.

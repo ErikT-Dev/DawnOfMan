@@ -54,8 +54,8 @@ Nothing in the sketch folders goes in as it is: rebuild it by the project's rule
     - It refuses when nothing unpushed would start a deploy, and while a Deploy run is unfinished.
     - The Deploy workflow's last job switches maintenance off as soon as the deploy job succeeded. If anything fails or is
       cancelled, maintenance stays on.
-    - The site's secret comes from an environment variable or a gitignored one-line file locally, and from a GitHub secret in the
-      workflow. It is never printed.
+    - The site's secret comes from an environment variable or a gitignored one-line file locally, and from the GitHub secret `SITE_SECRET` in
+      the workflow. It is never printed.
 
 Raise `PROTOCOL_VERSION` when a message or view changes shape (AR-10), and `SAVE_SCHEMA_VERSION` when
 the saved state does (AR-09).
@@ -103,16 +103,16 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
   Guests can open the page, so Claude does not publish it without the owner's word. **Best given now:** from item 1 on, `npm run check` fails at
   `harness:check`, on the one line "the published page does not match the spec", until the page is published. The owner: say "publish the rulebook page
   during phase 17". Claude then does the steps of item 9. Check: `npm run harness:check` passes with the new spec and `docs/rulebook/published.json`.
-- [ ] **The live site's secret, stored once** (item 10), so that a deploy can switch maintenance by itself. Needed before the deploy, not before building. It is
+- [ ] **The live site's secret, stored once** (item 10; only the local file is still open), so that a deploy can switch maintenance by itself. Needed before the deploy, not before building. It is
   the value of the Worker secret `SITE_SECRET`, from your password manager; the one in `.dev.vars` is for the local site and may differ. Claude never sees it.
-  In a Git Bash window of your own (not Claude Code's `!` prompt, since step 2 asks for the value):
-  1. `cd "/d/03. Code/DawnOfMan"`
-  2. `read -rsp "Site secret: " s && test -n "$s" && printf '%s' "$s" > .env.site-secret; unset s`, paste the value (nothing shows) and press Enter. This makes the
-     local file; git ignores it.
-  3. `test -s .env.site-secret && gh secret set SITE_SECRET < .env.site-secret` stores the same value as a GitHub secret, and does nothing when the file is
-     missing or empty.
+  - [x] **The GitHub secret `SITE_SECRET`** (stored by the owner, 2026-12-28; `gh secret list` names it). The value has not been checked against the live site.
+  - [ ] **The local file `.env.site-secret`**, with the same value. In a Git Bash window of your own (not Claude Code's `!` prompt, since step 2 asks for the
+    value):
+    1. `cd "/d/03. Code/DawnOfMan"`
+    2. `read -rsp "Site secret: " s && test -n "$s" && printf '%s' "$s" > .env.site-secret; unset s`, paste the value (nothing shows) and press Enter. This makes the
+       file; git ignores it.
 
-  Claude checks, without showing the value: `gh secret list` names `SITE_SECRET`; `test -s .env.site-secret` and `git check-ignore .env.site-secret` succeed.
+    Claude checks, without showing the value: `test -s .env.site-secret` and `git check-ignore .env.site-secret` succeed.
 - **Told to the owner before the deploy:** whether older saved games can still be continued.
 
 ## Progress
@@ -177,6 +177,8 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
   steps that close nothing: a release that cannot reach 0 must stop too, and switch off. The live address is `liveUrl` in `kit.json`.
   - The local file is `.env.site-secret`, already ignored by `.env.*`; the GitHub secret is `SITE_SECRET`. `.dev.vars` also holds a `SITE_SECRET`, for the local
     site: never read the live one from there.
+  - Nobody has checked yet that the GitHub secret has the live site's value. A wrong one shows only in the workflow's last job, as a 404, with maintenance left
+    on. Plan a check before the first release switches anything on.
   - What starts a deploy: `paths-ignore` in `deploy.yml`; read it from there, so the two cannot drift apart. The push needs master checked out and merged.
   - The last job: `needs: deploy`, `if: needs.deploy.result == 'success'`. It must fail visibly when the site does not say that maintenance is off.
   - Tests with a stand-in for the site, git and `gh`: every way it can stop, and that no output holds the secret. Never try it on the live site while building.
