@@ -131,11 +131,11 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 
 ## Waiting for the owner
 
-- [ ] **A look at the trial of the map** (item 1), before items 2 to 7. Needed when 1.2 is done; items 8 to 17.1 go on meanwhile.
+- [x] **A look at the trial of the map** (item 1), before items 2 to 7. Needed when 1.2 is done; items 8 to 17.1 go on meanwhile.
   - What: does the painted map look right in the real game, near and far, while moving and zooming?
   - Steps: the coordinator starts the game on this computer from the phase branch and gives the owner the pictures, the measured figures and the address `http://localhost:8787`. The owner opens it, creates a
     room, joins it in a second (private) window, starts the match, and moves and zooms the map. Then the owner says "go on", or what to change.
-  - Check: the owner says so.
+  - Check: the owner says so. Done 2026-12-29: the owner has looked; items 2 to 7 go on.
 - [ ] **Publishing the rulebook page again** (item 17.2; claude.ai, "Dawn of Man rules"): the go-ahead. It can be given at any time, also now for the whole phase, as in phase 17. Until the page is published,
   `npm run check` fails at `harness:check` from the moment the page changes.
   - Steps: the owner says yes.
@@ -237,6 +237,7 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
   - **Checks:** full check green in 4.56 minutes. Browser tests, run locally: 9 spec files of the map at 1280x720, and `undiscoveredMap`, `island` and `mapView` also at the two larger sizes. All pass on the committed code. The new screenshots are not committed (the finisher's).
   - **For later items:** clicks go to an unseen hex under each painting and an unseen rectangle over each board, never to the painting. A new land is a name in `PAINTED_LANDS.ts`, and the number of versions is `LAND_PAINTING_VERSIONS.ts`. A new layer keeps to `PAINTING_RENDER_ORDERS.ts` plus `tileOrderOf`. The fog's edge reads two
     masks, the fog and the discovered land; over water it is looser than over land (3.2). The picture in the panel is now drawn in the map's own tilt, so its tile is narrower (Q185.15).
+  - **The owner's answer (2026-12-29):** "Seems correct so far - parts are still old 3D art of course". Taken as "go on": items 2 to 7 start.
 - [ ] **2 The lands** (large). Waits for the owner's look. All 10 land types in the colours of `approved-land-colours.png`, about 6 versions each, Sea included.
   - `eventVersionAt.ts` already chooses versions so that neighbours differ (3 groups of neighbours times 2); use it for the lands in place of `variantNameOf.ts`. Test over a whole island that no two neighbours of one land share a picture.
   - Trees, rocks and peaks stay inside their tile (`within` in `olive-island.cjs`). The panel's large picture (UI2.5) shows the painted tile.
@@ -319,6 +320,7 @@ For the finisher, besides `phase-helpers.md`:
 | Starter | 19 | 250,455 | 44 | done |
 | Builder 1.1 | 15 | 258,731 | 42 | done |
 | Builder 1.2 (rest, after a stop) | 33 | 215,148 | 45 | done |
+| Builder 8 | 15 | 256,882 | 42 | done |
 
 ## Report
 
