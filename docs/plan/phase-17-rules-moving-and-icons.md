@@ -292,6 +292,23 @@ fit one helper: 3 and 5, 6 and 7, 8 and 9.
 
 ### Finish
 
+Finisher (2026-12-28).
+
+- `required.yaml` carries phase 17 for the new scenarios and the invariant `payments-leave-health`; `docs/enforcement.md` already names the release tool.
+- Local: `npm run check` passed in 4.34 minutes and `npm run harness:phase-end` passed, both with `TEMP` and `TMP` in `node_modules/.cache/`. 893 of 893
+  scenarios pass, none "cannot run". `simulated-match-ends` 263 of 400 rounds; `awake-seconds-per-action` 9.48 of 10, as at item 5.
+- GitHub, on `071ed78`: "Check" run 52338051037 passed (check 8.4 minutes; browser tests 1280x720 16.5, 1920x1080 12.6, 2560x1440 11.4 and 9.4). "Site secret"
+  run 52338051192 passed, so GitHub's copy of the secret opens the live site.
+- Screenshots: the 201 tests of the spec files that take them passed locally in 4 parts. 201 pictures committed (the screens of a match, the match records and the
+  rules page, 9 of them new); the lobby, account and waiting room pictures differed only by names and times and stay. `harness/screens/` is 58 MB.
+- Looked at 1280x720: the event tiles, the tribes panel, the new icons, the move button, the prices in Health and the rules page. One finding, F1.
+
+Findings:
+
+- [ ] **F1** At 1280x720 a tribe's age can be out of sight in the tribes panel: once the points read like "0 (+10)", age goes to a second line (Q182.2), and
+  with "Find on the map" open the panel is too short to show it (`harness/screens/eventSpots.spec.ts/event-tiles-1280x720.webp`; half cut in
+  `unitActions.spec.ts/missing-food-1280x720.webp`). Before this phase the four counts were in one row. The list scrolls, so nothing is lost.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
