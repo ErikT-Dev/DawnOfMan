@@ -15,7 +15,6 @@ export const GAME_ICON_NAMES: ReadonlyArray<GameIconName> = [
   ...EXTRA_TYPES,
   "Experimenting",
   "Victory points",
-  "End points",
   "Age",
   "Upkeep",
   "Experience",

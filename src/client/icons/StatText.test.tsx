@@ -19,7 +19,7 @@ describe("StatText", () => {
 
   it("knows a stat in small letters, in the plural and by its longer names", () => {
     expect(iconsIn("1 victory point")).toEqual([["1 victory point", "Victory points"]]);
-    expect(iconsIn("End points")).toEqual([["End points", "End points"]]);
+    expect(iconsIn("End points")).toEqual([["End points", null]]);
     expect(iconsIn("Upkeep level")).toEqual([["Upkeep level", "Upkeep"]]);
     expect(iconsIn("Mastered ages")).toEqual([["Mastered ages", "Age"]]);
     expect(iconsIn("2 Ideas")).toEqual([["2 Ideas", "Idea"]]);
