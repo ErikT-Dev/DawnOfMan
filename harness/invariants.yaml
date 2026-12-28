@@ -106,3 +106,7 @@
   name: No player's view tells where undiscovered land lies
   rules: [M3.3, V2.1]
   check: Every view and every message to a player holds a face-down hex only when it is next to a face-up one, and an action aimed at a place outside the view is refused in the same way whether a face-down hex or open sea lies there.
+- id: payments-leave-health
+  name: Paying a cost never takes Health below 1
+  rules: [A1.6, A1.7]
+  check: After an accepted action that costs Food or Health, the tribe that paid has at least 1 Health, and it paid Health for Food only when it had no Food left. Health lost in an attack or at the end of a turn does not count.

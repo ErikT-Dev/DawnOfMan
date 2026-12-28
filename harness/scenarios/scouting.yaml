@@ -69,31 +69,6 @@
   then:
     rejected: not_face_down
 
-- name: A player without Food cannot scout
-  covers: [U6.1, A1.5]
-  given:
-    hexes: *map
-    tribes:
-      "1":
-        units:
-          - { kind: Human, at: "0,0" }
-          - { kind: Human, at: "-1,0" }
-        food: 0
-      "2":
-        units:
-          - { kind: Human, at: "5,0" }
-  when:
-    - { action: scout, unit: "0,0", reveal: ["1,0", "1,-1"] }
-  then:
-    rejected: cannot_pay
-    tribes:
-      "1":
-        food: 0
-        action: 2
-        influence: 1
-    hexes:
-      - { at: "1,0", face_down: true }
-
 - name: The morning refills Action and Influence to their counts
   covers: [T3.2]
   given:

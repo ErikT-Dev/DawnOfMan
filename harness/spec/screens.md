@@ -38,7 +38,7 @@ disagree, this file wins.
     settlements to select ("Your units", "Your settlements") and Scout (Q101.1, Q109.1). An
     action that needs another tile then has it chosen on the map (UI2.2, Q151.8).
   - Action buttons name the action without a cost line below it (Q111.1), apart from the board
-    actions (UI2.6) and stealing a card (UI2.8).
+    actions (UI2.6), stealing a card (UI2.8) and Health that pays for missing Food (UI2.11).
   - The bottom bar's "Selected" summary is one line: the piece, its hex, and whether it is tapped
     or new (Q111.1). With nothing selected it is not there.
   - The Traditions button carries no count (Q111.1).
@@ -215,6 +215,10 @@ disagree, this file wins.
     glow as without a search, inside the bright edge when they match. A line says what is looked
     for and how many tiles match, and "Clear" ends it. The search goes on while the panel is hidden, and is not
     drawn while the player scouts. Undiscovered tiles are never lit or counted.
+- **UI2.11** When an action would pay Health for missing Food (A1.6), its button shows, before the
+  click, what the player would pay in Food and Health: "-3 Food -2 Health". This holds for scouting,
+  Forage the land, spirit guidance 4 and techs that cost Food. The board of a hex keeps the hex's
+  own price.
 
 ## 3. Other screens
 

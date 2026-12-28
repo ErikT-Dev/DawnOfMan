@@ -6,14 +6,16 @@
   hex it stands on. It costs no Action, and the unit is tapped (U3). The player chooses which
   units forage and in what order, so a resource gained on one hex can pay for the next.
 - **W1.2** Foraging a hex gives what its effect shows with a plus and costs what it shows with a
-  minus. If the player cannot pay the cost, the hex cannot be foraged (A1.5). Where the effect
-  offers a choice, such as on a Plenty hex (E1.6), the player makes it when the hex is foraged.
+  minus. Health pays for missing Food (A1.6). If the player cannot pay the cost, the hex cannot be
+  foraged (A1.5, A1.7). Where the effect offers a choice, such as on a Plenty hex (E1.6), the
+  player makes it when the hex is foraged.
 - **W1.3** Techs add to what a forage type gives: "Health +1 Health" means a Health hex gives
   1 Health more when foraged.
 - **W1.4** A [Warrior] or [Leader] that attacks forages the hex it attacked, as part of the attack
-  (C2.6). If the tribe cannot pay the cost, the hex is not foraged.
+  (C2.6). This foraging never uses Health for missing Food: if the tribe has too little Food, or
+  cannot pay the rest of the cost, the hex is not foraged.
 - **W1.5** A city forages its own hex at the end of each of its owner's turns, without a unit
-  (ST3.3).
+  (ST3.3). As in W1.4, it never uses Health for missing Food.
 - **W1.6** Exhausted hexes, Inhospitable hexes (E1.4), Mountain Belt and Sea are never foraged.
 
 ## 2. Forage types

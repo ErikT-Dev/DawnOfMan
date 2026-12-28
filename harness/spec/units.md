@@ -49,6 +49,7 @@
 ## 6. Scouting
 
 - **U6.1** Scouting costs -1 Food -1 Action -1 Influence and uses one of the unit's moves.
+  A player without Food pays 1 Health instead (A1.6).
 - **U6.2** The player chooses one of their units and a face-down hex next to it. The cost is
   paid, the hex is turned face up and the player sees it. Then they choose a second face-down
   hex next to the unit, which is turned face up too. When no face-down hex is left next to the

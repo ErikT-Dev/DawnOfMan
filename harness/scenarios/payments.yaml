@@ -1,0 +1,628 @@
+- name: Scouting without Food costs 1 Health instead
+  covers: [A1.6, U6.1]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 11 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,1", hex: 13 }
+      - { at: "1,-1", hex: 12, face_down: true }
+      - { at: "0,-1", hex: 19, face_down: true }
+      - { at: "6,0", hex: 63 }
+      - { at: "7,0", hex: 61 }
+    tribes:
+      "1":
+        units: &pair
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "1,0" }
+        food: 0
+      "2": &other
+        units:
+          - { kind: Human, at: "6,0" }
+          - { kind: Human, at: "7,0" }
+        food: 6
+  when:
+    - { action: scout, unit: "0,0", reveal: ["1,-1", "0,-1"] }
+  then:
+    tribes:
+      "1":
+        food: 0
+        health: 7
+        action: 1
+        influence: 0
+        craft: 1
+
+- name: Scouting without Food can leave 1 Health
+  covers: [A1.7, U6.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        food: 0
+        health: 2
+      "2": *other
+  when:
+    - { action: scout, unit: "0,0", reveal: ["1,-1", "0,-1"] }
+  then:
+    tribes:
+      "1":
+        health: 1
+
+- name: Scouting without Food is refused when it would leave no Health
+  covers: [A1.7, U6.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        food: 0
+        health: 1
+      "2": *other
+  when:
+    - { action: scout, unit: "0,0", reveal: ["1,-1", "0,-1"] }
+  then:
+    rejected: cannot_pay
+
+- name: A Birth hex takes all the Food held and 1 Health for each Food missing
+  covers: [A1.6, W1.2, W2.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        food: 4
+        resources: {}
+      "2": *other
+  when:
+    - { action: forage, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        food: 0
+        health: 4
+        resources: { Birth: 1 }
+
+- name: Foraging a Birth hex with too little Food can leave 1 Health
+  covers: [A1.6, A1.7, W1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        food: 1
+        resources: {}
+      "2": *other
+  when:
+    - { action: forage, at: "1,0" }
+  then:
+    tribes:
+      "1":
+        food: 0
+        health: 1
+        resources: { Birth: 1 }
+
+- name: Foraging a Birth hex is refused when its Food and Health together would leave no Health
+  covers: [A1.6, A1.7, W1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        food: 0
+      "2": *other
+  when:
+    - { action: forage, at: "1,0" }
+  then:
+    rejected: cannot_pay
+
+- name: Foraging a Birth hex with enough Food is refused when its Health price would leave no Health
+  covers: [A1.7, W1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        food: 6
+        health: 2
+      "2": *other
+  when:
+    - { action: forage, at: "1,0" }
+  then:
+    rejected: cannot_pay
+
+- name: Foraging a Production hex can leave 1 Health
+  covers: [A1.7, W1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,1" }
+          - { kind: Human, at: "0,0" }
+        resources: { Skill: 2, Morale: 2 }
+        health: 2
+      "2": *other
+  when:
+    - { action: forage, at: "0,1" }
+  then:
+    tribes:
+      "1":
+        health: 1
+        resources: { Production: 2 }
+
+- name: Foraging a Production hex is refused when it would leave no Health
+  covers: [A1.7, W1.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,1" }
+          - { kind: Human, at: "0,0" }
+        resources: { Skill: 2, Morale: 2 }
+        health: 1
+      "2": *other
+  when:
+    - { action: forage, at: "0,1" }
+  then:
+    rejected: cannot_pay
+
+- name: Spirit guidance 4 is paid with 3 Food and 6 Health
+  covers: [A1.6, TD2.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        food: 3
+      "2": *other
+  when:
+    - { action: receive_spirit_guidance, number: 4 }
+  then:
+    tribes:
+      "1":
+        spirit_guidance: [4]
+        food: 0
+        health: 2
+
+- name: Spirit guidance 4 is refused when the missing Food would leave no Health
+  covers: [A1.6, A1.7, TD2.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        food: 1
+      "2": *other
+  when:
+    - { action: receive_spirit_guidance, number: 4 }
+  then:
+    rejected: cannot_pay
+
+- name: Spirit guidance 1 can leave 1 Health
+  covers: [A1.7, TD2.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        health: 5
+      "2": *other
+  when:
+    - { action: receive_spirit_guidance, number: 1 }
+  then:
+    tribes:
+      "1":
+        spirit_guidance: [1]
+        health: 1
+
+- name: Spirit guidance 1 is refused when it would leave no Health
+  covers: [A1.7, TD2.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        health: 4
+      "2": *other
+  when:
+    - { action: receive_spirit_guidance, number: 1 }
+  then:
+    rejected: cannot_pay
+
+- name: Spirit guidance 2 is refused when it would leave no Health
+  covers: [A1.7, TD2.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        health: 6
+      "2": *other
+  when:
+    - { action: receive_spirit_guidance, number: 2 }
+  then:
+    rejected: cannot_pay
+
+- name: Spirit guidance 3 is refused with 8 Health
+  covers: [A1.7, TD2.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        health: 8
+      "2": *other
+  when:
+    - { action: receive_spirit_guidance, number: 3 }
+  then:
+    rejected: cannot_pay
+
+- name: With Healthier life and 9 Health a tribe can receive spirit guidance 3
+  covers: [A1.7, TD2.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        traditions: { Healthier life: 1 }
+        health: 9
+      "2": *other
+  when:
+    - { action: receive_spirit_guidance, number: 3 }
+  then:
+    tribes:
+      "1":
+        spirit_guidance: [3]
+        health: 1
+
+- name: A tech that costs Food takes Health for the Food that is missing
+  covers: [A1.6, D7.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        cards:
+          - { card: 146, discovered: [Cheese] }
+        food: 1
+      "2": *other
+  when:
+    - { action: use_ability, tech: Cheese }
+  then:
+    tribes:
+      "1":
+        food: 0
+        health: 7
+        resources: { Production: 1, Morale: 1 }
+
+- name: A tech that costs Food is refused when the missing Food would leave no Health
+  covers: [A1.7, D7.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        cards:
+          - { card: 146, discovered: [Cheese] }
+        food: 0
+        health: 2
+      "2": *other
+  when:
+    - { action: use_ability, tech: Cheese }
+  then:
+    rejected: cannot_pay
+
+- name: A tech that costs Health is refused when it would leave no Health
+  covers: [A1.7, D7.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        cards:
+          - { card: 90, discovered: [Farming] }
+        health: 1
+      "2": *other
+  when:
+    - { action: use_ability, tech: Farming }
+  then:
+    rejected: cannot_pay
+
+- name: Building a settlement can leave 1 Health
+  covers: [A1.7, ST1.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [settlement]
+        influence: 2
+        resources: { Production: 1, Culture: 4 }
+        health: 2
+      "2": *other
+  when:
+    - { action: build, at: "0,0", helper: "-1,0" }
+  then:
+    tribes:
+      "1":
+        settlements:
+          - { level: settlement, at: "0,0" }
+        health: 1
+
+- name: Building a settlement is refused when it would leave no Health
+  covers: [A1.7, ST1.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [settlement]
+        influence: 2
+        resources: { Production: 1, Culture: 4 }
+        health: 1
+      "2": *other
+  when:
+    - { action: build, at: "0,0", helper: "-1,0" }
+  then:
+    rejected: cannot_pay
+
+- name: Upgrading a settlement is refused when it would leave no Health
+  covers: [A1.7, ST2.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        settlements:
+          - { level: settlement, at: "0,0" }
+        unlocked: [settlement, village]
+        influence: 2
+        resources: { Production: 1, Culture: 4 }
+        health: 1
+      "2": *other
+  when:
+    - { action: upgrade, at: "0,0", helper: "-1,0" }
+  then:
+    rejected: cannot_pay
+
+- name: Rebuilding a settlement is refused when it would leave no Health
+  covers: [A1.7, ST5.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        lost_settlements: [settlement]
+        unlocked: [settlement]
+        influence: 2
+        resources: { Production: 1, Culture: 4 }
+        health: 1
+      "2": *other
+  when:
+    - { action: rebuild, at: "0,0", helper: "-1,0", level: settlement }
+  then:
+    rejected: cannot_pay
+
+- name: An attacker with too little Food for the attacked hex does not forage it and pays no Health
+  covers: [W1.4, C2.6]
+  given:
+    hexes:
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 11 }
+      - { at: "2,0", hex: 7 }
+      - { at: "3,0", hex: 23 }
+      - { at: "6,0", hex: 20 }
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [Warrior]
+        strength: 1
+        resources: { Opportunity: 1, Skill: 1, Morale: 1 }
+        food: 5
+      "2": &attacked
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "6,0" }
+  when:
+    - { action: attack, from: "0,0", to: "1,0" }
+  then:
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "1,0", tapped: true }
+        food: 5
+        health: 8
+        resources: {}
+
+- name: An attacker does not forage the attacked hex when its Health price would leave no Health
+  covers: [W1.4, A1.7]
+  given:
+    hexes:
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 11 }
+      - { at: "2,0", hex: 7 }
+      - { at: "3,0", hex: 23 }
+      - { at: "6,0", hex: 20 }
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [Warrior]
+        strength: 1
+        resources: { Opportunity: 1, Skill: 1, Morale: 1 }
+        food: 6
+        health: 2
+      "2": *attacked
+  when:
+    - { action: attack, from: "0,0", to: "1,0" }
+  then:
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "1,0", tapped: true }
+        food: 6
+        health: 2
+        resources: {}
+
+- name: An attacker that can pay for the attacked hex forages it
+  covers: [W1.4, A1.7]
+  given:
+    hexes:
+      - { at: "-1,0", hex: 16 }
+      - { at: "0,0", hex: 2 }
+      - { at: "1,0", hex: 11 }
+      - { at: "2,0", hex: 7 }
+      - { at: "3,0", hex: 23 }
+      - { at: "6,0", hex: 20 }
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        unlocked: [Warrior]
+        strength: 1
+        resources: { Opportunity: 1, Skill: 1, Morale: 1 }
+        food: 6
+        health: 3
+      "2": *attacked
+  when:
+    - { action: attack, from: "0,0", to: "1,0" }
+  then:
+    tribes:
+      "1":
+        units:
+          - { kind: Warrior, at: "1,0", tapped: true }
+        food: 0
+        health: 1
+        resources: { Birth: 1 }
+
+- name: A city with too little Food for its hex does not forage it and pays no Health
+  covers: [W1.5, ST3.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,0" }
+        settlements:
+          - { level: city, at: "0,0" }
+        cards:
+          - { card: 13, discovered: [Permanent Home] }
+        food: 5
+      "2": *other
+  when:
+    - { action: use_ability, tech: Permanent Home, at: "0,0" }
+    - { action: end_turn }
+  then:
+    tribes:
+      "1":
+        food: 0
+        health: 8
+        resources: { Production: 1 }
+
+- name: A city does not forage its hex when the Health price would leave no Health
+  covers: [W1.5, A1.7]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "-1,0" }
+        settlements:
+          - { level: city, at: "0,0" }
+        cards:
+          - { card: 13, discovered: [Permanent Home] }
+        food: 6
+        health: 2
+      "2": *other
+  when:
+    - { action: use_ability, tech: Permanent Home, at: "0,0" }
+    - { action: end_turn }
+  then:
+    tribes:
+      "1":
+        food: 1
+        health: 2
+        resources: { Production: 1 }
+
+- name: Health lost for missing Food at the end of the turn can still reach 0
+  covers: [T5.13, TB3.2, TB3.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        food: 3
+        health: 1
+      "2": *other
+  when:
+    - { action: end_turn }
+  then:
+    pending: { kind: lose_unit, by: 1 }
+    tribes:
+      "1":
+        health: 6
+
+- name: The view gives the Food and Health that scouting, foraging and a tech would cost now
+  covers: [UI2.11, A1.6]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        cards:
+          - { card: 146, discovered: [Cheese] }
+        food: 1
+      "2": *other
+  then:
+    view:
+      "1":
+        prices:
+          - { action: scout, food: 1, health: 0 }
+          - { action: forage, at: "1,0", food: 1, health: 7 }
+          - { action: use_ability, tech: Cheese, food: 1, health: 1 }
+
+- name: The view gives the Food and Health that spirit guidance 4 would cost now
+  covers: [UI2.11, A1.6]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        food: 3
+      "2": *other
+  then:
+    view:
+      "1":
+        prices:
+          - { action: receive_spirit_guidance, number: 4, food: 3, health: 6 }
+
+- name: Without Food the view gives the price of scouting in Health
+  covers: [UI2.11, A1.6]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        food: 0
+      "2": *other
+  then:
+    view:
+      "1":
+        prices:
+          - { action: scout, food: 0, health: 1 }

@@ -477,6 +477,41 @@ scenarios:
       - "A unit leaves a Waterbody hex onto a hex that is neither Waterbody nor Mountain"
       - "On Sea a unit cannot move straight to another Waterbody hex"
       - "A Waterbody hex can be entered from a hex that is neither Waterbody nor Mountain"
+  payments:
+    phase: "17"
+    names:
+      - "Scouting without Food costs 1 Health instead"
+      - "Scouting without Food can leave 1 Health"
+      - "Scouting without Food is refused when it would leave no Health"
+      - "A Birth hex takes all the Food held and 1 Health for each Food missing"
+      - "Foraging a Birth hex with too little Food can leave 1 Health"
+      - "Foraging a Birth hex is refused when its Food and Health together would leave no Health"
+      - "Foraging a Birth hex with enough Food is refused when its Health price would leave no Health"
+      - "Foraging a Production hex can leave 1 Health"
+      - "Foraging a Production hex is refused when it would leave no Health"
+      - "Spirit guidance 4 is paid with 3 Food and 6 Health"
+      - "Spirit guidance 4 is refused when the missing Food would leave no Health"
+      - "Spirit guidance 1 can leave 1 Health"
+      - "Spirit guidance 1 is refused when it would leave no Health"
+      - "Spirit guidance 2 is refused when it would leave no Health"
+      - "Spirit guidance 3 is refused with 8 Health"
+      - "With Healthier life and 9 Health a tribe can receive spirit guidance 3"
+      - "A tech that costs Food takes Health for the Food that is missing"
+      - "A tech that costs Food is refused when the missing Food would leave no Health"
+      - "A tech that costs Health is refused when it would leave no Health"
+      - "Building a settlement can leave 1 Health"
+      - "Building a settlement is refused when it would leave no Health"
+      - "Upgrading a settlement is refused when it would leave no Health"
+      - "Rebuilding a settlement is refused when it would leave no Health"
+      - "An attacker with too little Food for the attacked hex does not forage it and pays no Health"
+      - "An attacker does not forage the attacked hex when its Health price would leave no Health"
+      - "An attacker that can pay for the attacked hex forages it"
+      - "A city with too little Food for its hex does not forage it and pays no Health"
+      - "A city does not forage its hex when the Health price would leave no Health"
+      - "Health lost for missing Food at the end of the turn can still reach 0"
+      - "The view gives the Food and Health that scouting, foraging and a tech would cost now"
+      - "The view gives the Food and Health that spirit guidance 4 would cost now"
+      - "Without Food the view gives the price of scouting in Health"
   players-online:
     phase: "11"
     names:
@@ -586,7 +621,6 @@ scenarios:
       - "The scouting unit may move onto a hex it turned up at no extra cost"
       - "Scouting uses one of the unit's moves"
       - "A hex already face up cannot be scouted"
-      - "A player without Food cannot scout"
       - "The morning refills Action and Influence to their counts"
       - { name: "A Human that has moved is told it has no move left when it scouts towards a hex it cannot enter", phase: "07" }
   scouting-steps:
@@ -863,8 +897,6 @@ scenarios:
       - "A spirit guidance can be paid in Food"
       - "Each spirit guidance can be received once"
       - "A spirit guidance needs its whole price"
-      - "A price in Health can take Health to 0, and the tribe then loses a unit of its choice"
-      - "The choice of a unit to lose waits after a Health price takes Health to 0"
       - "A price in Health above the tribe's Health cannot be paid"
   tribe:
     phase: "04"
@@ -1022,6 +1054,7 @@ invariants:
   - { id: time-bank-within-bounds, phase: "10" }
   - { id: saved-state-loads, phase: "02" }
   - { id: views-hide-the-shoreline, phase: "16" }
+  - { id: payments-leave-health, phase: "17" }
 budgets:
   - { id: rows-written-per-action, phase: "02" }
   - { id: alarm-writes-per-turn, phase: "10" }

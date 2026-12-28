@@ -52,7 +52,8 @@
 - **T5.12** Counts that changed during the turn, Strength included, take effect from the
   player's next morning (TB4.5).
 - **T5.13** When Food is to be paid in these steps and the player has too little, they pay what
-  they have and lose 1 Health for each Food they are short.
+  they have and lose 1 Health for each Food they are short. This Health is lost, not paid (A1.7),
+  so it can reach 0.
 
 ## 6. The end of the game
 

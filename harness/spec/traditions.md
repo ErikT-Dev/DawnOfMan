@@ -36,4 +36,5 @@
   | 10 | -2 Birth |
   | 11 | -1 Production |
 
-- **TD2.3** A price in Health can take Health to 0; TB3.3 then applies.
+- **TD2.4** Paying a price leaves at least 1 Health (A1.7), so spirit guidance 3 needs at least 9
+  Health, which a tribe can only have with the tradition Healthier life.

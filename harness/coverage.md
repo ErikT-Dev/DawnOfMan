@@ -76,7 +76,7 @@ it by hand.
 | T5.10 | first-path (1), turns (1) | Covered |
 | T5.11 | turns (2) | Covered |
 | T5.12 | turns (1) | Covered |
-| T5.13 | turns (1) | Covered |
+| T5.13 | payments (1), turns (1) | Covered |
 | T6.1 | scoring (2) | Covered |
 | T6.2 | scoring (3) | Covered |
 
@@ -92,8 +92,8 @@ it by hand.
 | TB2.2 | turns (1) | Covered |
 | TB2.3 | traditions (2) | Covered |
 | TB3.1 | traditions (1) | Covered |
-| TB3.2 | turns (1) | Covered |
-| TB3.3 | traditions (2), turns (4) | Covered |
+| TB3.2 | payments (1), turns (1) | Covered |
+| TB3.3 | payments (1), turns (4) | Covered |
 | TB3.4 | units (1) | Covered |
 | TB4.1 | turns (1) | Covered |
 | TB4.2 | tribe (1), units (1) | Covered |
@@ -136,7 +136,7 @@ it by hand.
 | U4.5 | techs (1) | Covered |
 | U5.1 | meeting (1), units (6) | Covered |
 | U5.2 | units (2) | Covered |
-| U6.1 | scouting (4), scouting-steps (1) | Covered |
+| U6.1 | payments (3), scouting (3), scouting-steps (1) | Covered |
 | U6.2 | daily-limits (1), scouting (2), scouting-steps (12) | Covered |
 | U6.3 | scouting (1), scouting-steps (4) | Covered |
 | U6.4 | scouting-steps (2) | Covered |
@@ -150,12 +150,12 @@ it by hand.
 | Rule | Scenarios | Status |
 |---|---|---|
 | W1.1 | actions (1), foraging (3) | Covered |
-| W1.2 | events (1), foraging (3) | Covered |
+| W1.2 | events (1), foraging (3), payments (6) | Covered |
 | W1.3 | techs (1) | Covered |
-| W1.4 | combat (2) | Covered |
-| W1.5 | settlements (1) | Covered |
+| W1.4 | combat (2), payments (3) | Covered |
+| W1.5 | payments (2), settlements (1) | Covered |
 | W1.6 | events (2), foraging (2) | Covered |
-| W2.1 | foraging (12) | Covered |
+| W2.1 | foraging (12), payments (1) | Covered |
 | W3.1 | foraging (4) | Covered |
 | W3.2 | foraging (3) | Covered |
 | W3.3 | foraging (4) | Covered |
@@ -176,7 +176,7 @@ it by hand.
 | C2.3 | combat (1), settlements (1) | Covered |
 | C2.4 | actions (1), combat (2) | Covered |
 | C2.5 | combat (1), techs (1) | Covered |
-| C2.6 | combat (3), settlements (1) | Covered |
+| C2.6 | combat (3), payments (1), settlements (1) | Covered |
 | C2.7 | combat (1), settlement-techs (1), techs (1) | Covered |
 | C3.1 | combat (1), meeting (1) | Covered |
 | C3.2 | combat (4) | Covered |
@@ -237,7 +237,7 @@ it by hand.
 | D6.2 | ages (1), discovery (2) | Covered |
 | D6.3 | discovery (5) | Covered |
 | D7.1 | board-help (1), discovery (2), scouting-steps (1), techs (5) | Covered |
-| D7.2 | settlement-techs (3), techs (5) | Covered |
+| D7.2 | payments (3), settlement-techs (3), techs (5) | Covered |
 | D7.3 | discovery (2), settlement-techs (1) | Covered |
 | D7.4 | techs (3) | Covered |
 | D7.5 | ages (1), discovery (3), techs (2) | Covered |
@@ -267,7 +267,7 @@ it by hand.
 | D7.29 | settlement-techs (2), techs (1) | Covered |
 | D7.30 | settlement-techs (2) | Covered |
 | D7.31 | techs (1) | Covered |
-| D7.32 | techs (12) | Covered |
+| D7.32 | techs (12), time (1) | Covered |
 
 ## Actions
 
@@ -277,7 +277,9 @@ it by hand.
 | A1.2 | turns (1) | Covered |
 | A1.3 | turns (2) | Covered |
 | A1.4 | actions (14), combat (1), discovery (3), foraging (1), settlements (6), trade (1), traditions (2), units (1) | Covered |
-| A1.5 | ages (1), combat (2), discovery (3), foraging (2), moving (1), scouting (1), settlement-techs (1), settlements (2), trade (1), traditions (3), tribe (1), turns (1), units (1) | Covered |
+| A1.5 | ages (1), combat (2), discovery (3), foraging (2), moving (1), settlement-techs (1), settlements (2), trade (1), traditions (3), tribe (1), turns (1), units (1) | Covered |
+| A1.6 | payments (10) | Covered |
+| A1.7 | payments (22) | Covered |
 | A2.1 | ages (2), discovery (3) | Covered |
 | A2.2 | actions (1), ages (2), discovery (2), techs (1) | Covered |
 | A2.3 | ages (7) | Covered |
@@ -288,20 +290,20 @@ it by hand.
 |---|---|---|
 | ST1.1 | settlements (6) | Covered |
 | ST1.2 | settlements (3) | Covered |
-| ST1.3 | settlements (2) | Covered |
+| ST1.3 | payments (2), settlements (2) | Covered |
 | ST2.1 | settlements (4) | Covered |
-| ST2.2 | settlements (2) | Covered |
+| ST2.2 | payments (1), settlements (2) | Covered |
 | ST2.3 | settlements (2) | Covered |
 | ST2.4 | settlements (1) | Covered |
 | ST2.5 | settlements (2) | Covered |
 | ST3.1 | settlement-techs (1), settlements (4) | Covered |
 | ST3.2 | settlements (3) | Covered |
-| ST3.3 | events (1), settlement-techs (1), settlements (2) | Covered |
+| ST3.3 | events (1), payments (1), settlement-techs (1), settlements (2) | Covered |
 | ST3.4 | settlements (1) | Covered |
 | ST3.5 | settlements (1) | Covered |
 | ST4.1 | settlements (4) | Covered |
 | ST4.2 | settlements (3) | Covered |
-| ST5.1 | settlements (3) | Covered |
+| ST5.1 | payments (1), settlements (3) | Covered |
 | ST6.1 | settlements (5) | Covered |
 | ST6.2 | settlements (2) | Covered |
 | ST6.3 | settlements (3) | Covered |
@@ -314,8 +316,8 @@ it by hand.
 | TD1.1 | traditions (1) | Covered |
 | TD1.2 | traditions (13) | Covered |
 | TD2.1 | traditions (3) | Covered |
-| TD2.2 | traditions (3) | Covered |
-| TD2.3 | time (1), traditions (3) | Covered |
+| TD2.2 | payments (2), traditions (3) | Covered |
+| TD2.4 | payments (5), traditions (1) | Covered |
 
 ## Events
 
@@ -512,13 +514,14 @@ it by hand.
 | UI2.8 | board-help (2) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.9 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.10 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design, the chat with the phase 12 review, the close vote and leaving with the phase 13 review. *(approved by the owner, 2026-12-11)* |
+| UI2.11 | payments (3) | Covered |
 | UI3.1 | screens (9) | Covered |
 | UI3.2 | – | Checked another way: A browser test checks that the page links the SVG icon and the PNG fallback and that both load; the owner confirms the drawing, shown at tab size and larger, with the phase's approval. *(approved by the owner, 2026-12-12)* |
 
 ## Summary
 
-- Rules: 395
-- Scenarios: 864
+- Rules: 398
+- Scenarios: 893
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none
