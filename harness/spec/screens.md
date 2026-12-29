@@ -176,7 +176,8 @@ disagree, this file wins.
   or have left, their Influence and Strength, victory points with the end points in brackets
   (SC1.4), age and time bank.
 - **UI2.5** **The selected hex panel** opens for any discovered tile. It shows a large picture of
-  the selected hex, cut to its outline, with a large copy of its board: its food or extra type, its forage type, and what
+  the selected hex, cut to its outline, with its pieces, the event that happens there (UI2.2) and a
+  large copy of its board: its food or extra type, its forage type, and what
   foraging it gives the player, improved amounts in green (UI2.2). Below it are what the tile's
   event does, the units on the hex and buttons for the actions that can be taken there, such as
   Forage the land.
