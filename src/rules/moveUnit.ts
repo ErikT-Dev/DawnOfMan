@@ -50,8 +50,9 @@ function isEasyGoingMove(state: GameState, tribe: Tribe, unit: Unit, move: MoveA
 
 function isSettlementMove(tribe: Tribe, move: MoveAction): boolean {
   return (
-    techEffectsOf(tribe).some((effect) => effect.kind === "free_settlement_moves") &&
-    tribe.settlements.some((settlement) => settlement.at === move.from || settlement.at === move.to)
+    tribe.settlements.some(
+      (settlement) => settlement.at === move.from || settlement.at === move.to,
+    ) && techEffectsOf(tribe).some((effect) => effect.kind === "free_settlement_moves")
   );
 }
 
