@@ -10,6 +10,7 @@ export const SEA_TONE = {
     umber: [84, 108, 126],
     red: [112, 52, 33],
     coal: [7, 10, 16],
+    chalk: [142, 142, 130],
   },
   paintStrength: 0.5,
   patchiness: 0.6,

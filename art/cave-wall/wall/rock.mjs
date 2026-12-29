@@ -52,6 +52,9 @@ export const rockColourAt = (x, y, { rock, patchiness }) => {
   const [dark, middle, light] = rock;
   const share = 2 * clamp((layeredNoise(x / 210 + 33, y / 170 + 12, 5) - 0.3) * 2.2);
   const colour = share < 1 ? mix(dark, middle, share) : mix(middle, light, share - 1);
+  if (patchiness === 0) {
+    return colour;
+  }
   const patches = patchesAt(x, y, patchiness);
   return colour.map((value, index) => value * patches[index]);
 };

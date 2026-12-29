@@ -7,7 +7,6 @@ import { HomeScenery } from "./HomeScenery";
 import { LargeScreenPage } from "./LargeScreenPage";
 import { MaintenancePanel } from "./MaintenancePanel";
 import type { MaintenanceRequests } from "./MaintenanceRequests";
-import { showHomePicture } from "./showHomePicture";
 import "./loadSiteStyles";
 
 async function fetchSite(...[url, init]: Parameters<MaintenanceFetch>): Promise<Response> {
@@ -34,5 +33,4 @@ function mountMaintenancePage(): void {
   );
 }
 
-showHomePicture();
 mountMaintenancePage();

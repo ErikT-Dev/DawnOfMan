@@ -6,18 +6,21 @@ import { measureHomePictures } from "./measureHomePictures.ts";
 
 const FOLDER = mkdtempSync(join(tmpdir(), "home-pictures-"));
 
-function pictureOf(name: string, bytes: number): string {
+function fileOf(name: string, bytes: number): string {
   const file = join(FOLDER, name);
   writeFileSync(file, new Uint8Array(bytes));
   return file;
 }
 
-it("counts the largest background with the hide, its edge and the painted font", () => {
-  const backgrounds = [pictureOf("dawn.webp", 100_000), pictureOf("cave.webp", 150_000)];
-  const panel = [pictureOf("hide.webp", 50_000), pictureOf("edge.webp", 36_000)];
-  const font = pictureOf("painted.woff2", 12_000);
-  expect(measureHomePictures({ backgrounds, panel, font })).toEqual({
-    budget: "home-pictures",
-    value: 248,
-  });
+it("sums the cave wall, the hide and the painted font in kilobytes", () => {
+  const files = [
+    fileOf("wall.webp", 150_000),
+    fileOf("hide.webp", 50_000),
+    fileOf("painted.woff2", 12_400),
+  ];
+  expect(measureHomePictures(files)).toEqual({ budget: "home-pictures", value: 212 });
+});
+
+it("fails when a picture of the lobby is missing", () => {
+  expect(() => measureHomePictures([join(FOLDER, "missing.webp")])).toThrow("ENOENT");
 });

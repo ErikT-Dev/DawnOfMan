@@ -4,13 +4,14 @@ const STEPS_OF_A_LIMB = 14;
 const MIDDLE = [50, 32];
 
 export const createPlacing = (random, { x, y, size, isMirrored = false }, look) => {
-  const { bend = 0, turn = 0, longer = 1, taller = 1, swell = 0 } = look;
+  const { bend = 0, turn = 0, longer = 1, taller = 1, swell = 0, lean = 0 } = look;
   const waveAcross = random() * 6;
   const waveDown = random() * 6;
   return ([across, down]) => {
     const swollen = 1 + (down < 62 ? swell * Math.exp(-(((across - 58) / 26) ** 2)) : 0);
     let u = (across - MIDDLE[0]) * longer + 2.4 * Math.sin(down * 0.11 + waveAcross);
     let v = (down - MIDDLE[1]) * taller * swollen + 2.4 * Math.sin(across * 0.09 + waveDown);
+    u += lean * v;
     if (bend !== 0) {
       const radius = 50 / bend;
       const angle = u / radius;
@@ -30,7 +31,7 @@ export const trace = (sheet, points) => {
   points.forEach(([x, y], index) => (index === 0 ? sheet.moveTo(x, y) : sheet.lineTo(x, y)));
 };
 
-const fillLimb = (sheet, joints, placeOf, size) => {
+export const fillLimb = (sheet, joints, placeOf, size) => {
   const last = joints.length - 1;
   for (let step = 0; step < last * STEPS_OF_A_LIMB; step++) {
     const joint = Math.floor(step / STEPS_OF_A_LIMB);

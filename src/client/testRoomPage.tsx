@@ -7,7 +7,6 @@ import { HomeScenery } from "./HomeScenery";
 import { LargeScreenPage } from "./LargeScreenPage";
 import { PageOutsideMaintenance } from "./PageOutsideMaintenance";
 import { TestRoomPanel } from "./TestRoomPanel";
-import { showHomePicture } from "./showHomePicture";
 import "./loadSiteStyles";
 
 function mountTestRoomPage(): void {
@@ -39,5 +38,4 @@ function mountTestRoomPage(): void {
   );
 }
 
-showHomePicture();
 mountTestRoomPage();
