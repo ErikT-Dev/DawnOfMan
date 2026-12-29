@@ -11,7 +11,6 @@ import type { HexBoard } from "./HexBoard";
 import { HexBoardWithBadges } from "./HexBoardWithBadges";
 import { HexOutlines } from "./HexOutlines";
 import type { MapModelPart } from "./MapModelPart";
-import { boardPaintingNameOf } from "./paintings/boardPaintingNameOf";
 import type { MapPaintings } from "./paintings/MapPaintings";
 import { PaintedTile } from "./paintings/PaintedTile";
 import { PaintedTileBase } from "./paintings/PaintedTileBase";
@@ -74,7 +73,7 @@ export function HexTile(props: Props): ReactElement {
         {board === null ? null : (
           <HexBoardWithBadges
             board={board}
-            painting={paintings?.[boardPaintingNameOf(board.occupant)] ?? null}
+            paintings={paintings}
             height={TILE_TOP + 0.01}
             onChoose={onChoose}
           />

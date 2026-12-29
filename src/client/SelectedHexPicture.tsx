@@ -1,17 +1,19 @@
 import type { ReactElement, Ref } from "react";
 import type { FaceUpHexView } from "../shared/FaceUpHexView";
 import type { PlayerView } from "../shared/PlayerView";
+import { domesticationOnHex } from "./domesticationOnHex";
 import styles from "./GameScreen.module.css";
 import { HEX_PICTURE } from "./HEX_PICTURE";
 import { hexColourToken } from "./hexColourToken";
-import { eventBorderSvg } from "./map/eventBorderSvg";
 import type { HexBoard } from "./map/HexBoard";
 import { hexBoardsOf } from "./map/hexBoardsOf";
 import { hexBoardSvg } from "./map/hexBoardSvg";
 import { hexBoardText } from "./map/hexBoardText";
-import { boardPaintingNameOf } from "./map/paintings/boardPaintingNameOf";
+import { boardLayersOf } from "./map/paintings/boardLayersOf";
 import { paintingFileOf } from "./map/paintings/paintingFileOf";
 import { svgDataUrl } from "./map/svgDataUrl";
+import { settlementOnHex } from "./settlementOnHex";
+import { unitOnHex } from "./unitOnHex";
 
 type Props = {
   readonly view: PlayerView;
@@ -37,12 +39,22 @@ const CUT_TO_OUTLINE = `polygon(${CORNERS.map(
   ([x, y]) => `${((100 * x) / width).toFixed(2)}% ${((100 * y) / height).toFixed(2)}%`,
 ).join(", ")})`;
 
-function boardLayersOf({ occupant, eventSpot }: HexBoard): string {
-  const files = [
-    paintingFileOf(boardPaintingNameOf(occupant)),
-    ...(eventSpot === null ? [] : [svgDataUrl(eventBorderSvg(eventSpot))]),
-  ];
-  return files.map((file) => `url("${file}")`).join(", ");
+function boardBackgroundOf(board: HexBoard): string {
+  return boardLayersOf(board)
+    .map((name) => `url("${paintingFileOf(name)}")`)
+    .reverse()
+    .join(", ");
+}
+
+function boardClassOf(view: PlayerView, { at, occupant }: HexBoard): string {
+  const isUnitBesideAnotherPiece =
+    unitOnHex(view, at) !== null &&
+    (settlementOnHex(view, at) !== null || domesticationOnHex(view, at) !== null);
+  return [
+    styles["largeBoard"],
+    ...(occupant === null ? [] : [styles["boardUnderPiece"]]),
+    ...(isUnitBesideAnotherPiece ? [styles["boardBesideUnit"]] : []),
+  ].join(" ");
 }
 
 export function SelectedHexPicture({ view, hex, drawingRef }: Props): ReactElement {
@@ -64,9 +76,9 @@ export function SelectedHexPicture({ view, hex, drawingRef }: Props): ReactEleme
       </svg>
       {board === undefined ? null : (
         <img
-          className={styles["largeBoard"]}
+          className={boardClassOf(view, board)}
           src={svgDataUrl(hexBoardSvg(board))}
-          style={{ backgroundImage: boardLayersOf(board) }}
+          style={{ backgroundImage: boardBackgroundOf(board) }}
           alt={hexBoardText(view, board)}
         />
       )}

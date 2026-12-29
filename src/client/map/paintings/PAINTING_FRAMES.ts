@@ -4,4 +4,5 @@ export const PAINTING_FRAMES = {
   group: { width: 200, height: 190, pointX: 102, pointY: 168 },
   flag: { width: 64, height: 120, pointX: 12, pointY: 108 },
   board: { width: 232, height: 152, pointX: 116, pointY: 76 },
+  badge: { width: 72, height: 72, pointX: 34, pointY: 33 },
 } as const;

@@ -3,7 +3,14 @@ import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 import { openPainter } from "../open_painter.mjs";
-import { BOARD_FRAME, FLAG_FRAME, GROUP_FRAME, HUMAN_FRAME, TILE_FRAME } from "./paint/frames.mjs";
+import {
+  BADGE_FRAME,
+  BOARD_FRAME,
+  FLAG_FRAME,
+  GROUP_FRAME,
+  HUMAN_FRAME,
+  TILE_FRAME,
+} from "./paint/frames.mjs";
 
 const PAINTERS = 3;
 const QUALITY = 75;
@@ -26,6 +33,7 @@ const qualityOf = (name) => {
 };
 
 const FRAMES_OF_PIECES = {
+  badge: BADGE_FRAME,
   board: BOARD_FRAME,
   flag: FLAG_FRAME,
   human: HUMAN_FRAME,

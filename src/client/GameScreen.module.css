@@ -588,6 +588,14 @@
   transform: translateX(-50%);
 }
 
+.boardUnderPiece {
+  width: 48%;
+}
+
+.boardBesideUnit {
+  left: 65.5%;
+}
+
 .hexUnits {
   display: flex;
   flex-wrap: wrap;

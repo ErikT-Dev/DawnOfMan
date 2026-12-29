@@ -3,7 +3,14 @@ import { finishPainting } from "./finish/finish_painting.mjs";
 import { coverOf, landGround } from "./finish/land_ground.mjs";
 import { LANDS } from "./lands/LANDS.mjs";
 import { createBrush } from "./paint/brush.mjs";
-import { BOARD_FRAME, FLAG_FRAME, GROUP_FRAME, HUMAN_FRAME, TILE_FRAME } from "./paint/frames.mjs";
+import {
+  BADGE_FRAME,
+  BOARD_FRAME,
+  FLAG_FRAME,
+  GROUP_FRAME,
+  HUMAN_FRAME,
+  TILE_FRAME,
+} from "./paint/frames.mjs";
 import { createRandom } from "./paint/random.mjs";
 import { isInClearing } from "./paint/scatter.mjs";
 import { drawThings } from "./paint/things.mjs";
@@ -12,10 +19,13 @@ import { paintPerson } from "./people/person.mjs";
 import { SITTING, STANDING } from "./people/POSES.mjs";
 import { UNIT_GROUPS } from "./people/UNIT_GROUPS.mjs";
 import { paintBoard } from "./pieces/board.mjs";
+import { BOARD_EDGES, paintBoardEdge } from "./pieces/board_edge.mjs";
 import { city } from "./pieces/city.mjs";
+import { EVENT_STRIPS, paintEventStrip } from "./pieces/event_strip.mjs";
 import { field } from "./pieces/field.mjs";
 import { flag } from "./pieces/flag.mjs";
 import { human } from "./pieces/human.mjs";
+import { paintPebble } from "./pieces/pebble.mjs";
 import { pen } from "./pieces/pen.mjs";
 import { settlement } from "./pieces/settlement.mjs";
 import { TRIBES } from "./pieces/TRIBES.mjs";
@@ -183,13 +193,30 @@ const paintedPieces = Object.entries(TRIBES).flatMap(([colourName, tribe]) => [
   ]),
   [`flag-${colourName}`, () => paintFlag(tribe)],
   [`board-${colourName}`, () => paintBoard(BOARD_FRAME, createRandom(61), tribe.board)],
+  [`badge-${colourName}`, () => paintPebble(BADGE_FRAME, createRandom(91), tribe.board, false)],
+  [
+    `badge-tapped-${colourName}`,
+    () => paintPebble(BADGE_FRAME, createRandom(91), tribe.board, true),
+  ],
 ]);
+
+const paintedBoardParts = [
+  ...Object.entries(EVENT_STRIPS).map(([name, stripColour]) => [
+    `board-event-${name}`,
+    () => paintEventStrip(BOARD_FRAME, createRandom(61), stripColour),
+  ]),
+  ...Object.entries(BOARD_EDGES).map(([name, bands]) => [
+    `board-edge-${name}`,
+    () => paintBoardEdge(BOARD_FRAME, createRandom(61), bands),
+  ]),
+];
 
 export const PAINTINGS = Object.fromEntries([
   ...paintedLands,
   ...paintedFronts,
   ...paintedShores,
   ...paintedPieces,
+  ...paintedBoardParts,
   ["pen", () => paintDomestication(pen)],
   ["field", () => paintDomestication(field)],
   ["board", () => paintBoard(BOARD_FRAME, createRandom(61), null)],

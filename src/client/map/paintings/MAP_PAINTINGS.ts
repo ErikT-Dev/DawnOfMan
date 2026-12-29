@@ -10,6 +10,9 @@ import { landSlugOf } from "../../landSlugOf";
 import { COAST_LAYERS } from "../COAST_LAYERS";
 import { DOMESTICATION_MODEL_NAMES } from "../DOMESTICATION_MODEL_NAMES";
 import { TILE_SIDES } from "../TILE_SIDES";
+import { badgePaintingNameOf } from "./badgePaintingNameOf";
+import { BOARD_EDGE_PAINTINGS } from "./BOARD_EDGE_PAINTINGS";
+import { BOARD_EVENT_PAINTINGS } from "./BOARD_EVENT_PAINTINGS";
 import { boardPaintingNameOf } from "./boardPaintingNameOf";
 import { COAST_PAINTING_VERSIONS } from "./COAST_PAINTING_VERSIONS";
 import { coastPaintingNameOf } from "./coastPaintingNameOf";
@@ -76,7 +79,14 @@ export const MAP_PAINTINGS: ReadonlyArray<NamedPainting> = [
     wholePainting(piecePaintingNameOf("flag", seat), PAINTING_FRAMES.flag, "piece"),
     ...UNIT_KINDS.flatMap((kind) => unitPaintings(kind, seat)),
   ]),
-  ...[null, ...SEATS].map((occupant) =>
-    wholePainting(boardPaintingNameOf(occupant), PAINTING_FRAMES.board, "board"),
+  ...[
+    ...[null, ...SEATS].map(boardPaintingNameOf),
+    ...Object.values(BOARD_EVENT_PAINTINGS),
+    ...Object.values(BOARD_EDGE_PAINTINGS),
+  ].map((name) => wholePainting(name, PAINTING_FRAMES.board, "board")),
+  ...SEATS.flatMap((seat) =>
+    [false, true].map((isTapped) =>
+      wholePainting(badgePaintingNameOf(isTapped, seat), PAINTING_FRAMES.badge, "board"),
+    ),
   ),
 ];
