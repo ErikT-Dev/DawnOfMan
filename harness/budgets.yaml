@@ -128,7 +128,7 @@
 - id: match-pictures
   name: The pictures a match loads when it opens
   limit: 700
-  unit: KB, the drawn sea, the slate and its edge, the event icons and every picture file the map's fog, animals and storms use
+  unit: KB, the cave wall, the panel, button and box pictures, the event icons and the fog's pictures
   measured: harness project check, summing the files
   why: They load beside the models of game-assets, and a match must open within seconds.
 - id: tech-picture-small
