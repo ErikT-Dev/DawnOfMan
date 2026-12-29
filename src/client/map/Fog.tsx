@@ -6,6 +6,7 @@ import { FOG_AREA } from "./FOG_AREA";
 import { FOG_SHADER } from "./FOG_SHADER";
 import { foggedHexesOf } from "./foggedHexesOf";
 import { OVERLAY_BLENDING } from "./OVERLAY_BLENDING";
+import { PAINTING_RENDER_ORDERS } from "./paintings/PAINTING_RENDER_ORDERS";
 import { TILE_TOP } from "./TILE_TOP";
 import { useFogMask } from "./useFogMask";
 import { useFogSwirls } from "./useFogSwirls";
@@ -15,7 +16,6 @@ type Props = {
 };
 
 const FOG_HEIGHT = TILE_TOP + 0.03;
-const FOG_RENDER_ORDER = 0.2;
 const MATERIAL: ShaderMaterialParameters = {
   vertexShader: FOG_SHADER.vertex,
   fragmentShader: FOG_SHADER.fog,
@@ -46,7 +46,7 @@ export function Fog({ hexes }: Props): ReactElement {
     <mesh
       position={[0, FOG_HEIGHT, 0]}
       rotation={[-Math.PI / 2, 0, 0]}
-      renderOrder={FOG_RENDER_ORDER}
+      renderOrder={PAINTING_RENDER_ORDERS.fog}
     >
       <planeGeometry args={[FOG_AREA.width, FOG_AREA.height]} />
       <shaderMaterial args={material} />

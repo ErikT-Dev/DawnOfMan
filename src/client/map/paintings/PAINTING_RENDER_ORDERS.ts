@@ -5,6 +5,7 @@ export const PAINTING_RENDER_ORDERS = {
   land: 0.08,
   beach: 0.08001,
   frontOfLand: 0.08002,
-  settlement: 0.14,
-  outline: 0.21,
+  fog: 0.2,
+  settlement: 0.215,
+  outline: 0.23,
 } as const;

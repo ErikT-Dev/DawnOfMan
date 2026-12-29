@@ -17,14 +17,15 @@ it("draws the tiles row by row from the back, and each row from the left", () =>
   );
 });
 
-it("draws all water before the shore, the shore before the lands and the lands before the settlements", () => {
-  const { sea, shallows, shore, land, frontOfLand, settlement } = PAINTING_RENDER_ORDERS;
+it("draws all water before the shore, the shore before the lands, the lands before the fog and the fog before the settlements", () => {
+  const { sea, shallows, shore, land, frontOfLand, fog, settlement } = PAINTING_RENDER_ORDERS;
   const orders = FOG_HEXES.map(tileOrderOf);
   const layers = [
     [sea, sea],
     [shallows, shallows],
     [shore, shore],
     [land, frontOfLand],
+    [fog, fog],
     [settlement, settlement],
   ] as const;
   const ends = layers.map(([, last]) => last + Math.max(...orders));
