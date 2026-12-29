@@ -15,6 +15,7 @@ import { humanCheckField } from "./humanCheckField.ts";
 import { keepAccount } from "./keepAccount.ts";
 import { postAs } from "./postAs.ts";
 import { queryRows } from "./queryRows.ts";
+import { queryRowsTogether } from "./queryRowsTogether.ts";
 import { runSiteStep } from "./runSiteStep.ts";
 import { seedChat } from "./seedChat.ts";
 import { seedChatOfDay } from "./seedChatOfDay.ts";
@@ -126,7 +127,6 @@ async function seedEndedRoom(context: SiteContext, room: GivenRoom): Promise<voi
     const reply = await postAs(context, name, "leave_room", { code });
     expectAnswer(describeSiteReply(reply), "site_view", `${name} leaving ${code}`);
   }
-  await setMatchEndToNow(context.server, code);
 }
 
 async function seedRoomOnSite(
@@ -156,6 +156,9 @@ async function checkSavedGames(
   { server }: SiteContext,
   { name, saved_games: codes }: GivenAccount,
 ): Promise<void> {
+  if (codes.length === 0) {
+    return;
+  }
   const saved = await savedGamesOf(server, name);
   const missing = codes.filter((code) => !saved.includes(code));
   if (missing.length > 0) {
@@ -207,8 +210,10 @@ export async function seedSiteGiven(
   for (const room of savedRoomsFirst) {
     await seedRoom(context, room, { dayEndsAt, actionsOf });
   }
-  await queryRows(context.server, "DELETE FROM match_starts");
-  await queryRows(context.server, "DELETE FROM day_actions");
+  await queryRowsTogether(
+    context.server,
+    ["match_starts", "day_actions"].map((table) => ({ query: `DELETE FROM ${table}`, values: [] })),
+  );
   await seedChatOfDay(context.server, today.chat_messages, dayEndsAt);
   await seedMatchStarts(context.server, today.matches_started, null, dayEndsAt);
   for (const account of accounts) {
@@ -223,5 +228,8 @@ export async function seedSiteGiven(
   }
   if (isUnderMaintenance) {
     await queryRows(context.server, SWITCH_MAINTENANCE_ON, Date.now());
+  }
+  for (const { code } of rooms.filter(({ state }) => state === "ended")) {
+    await setMatchEndToNow(context.server, code);
   }
 }

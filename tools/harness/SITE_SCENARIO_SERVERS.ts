@@ -1,7 +1,7 @@
 import { availableParallelism } from "node:os";
 
-const MOST_SERVERS = 3;
-const CORES_PER_SERVER = 2;
+const MOST_SERVERS = 5;
+const CORES_PER_SERVER = 1.5;
 
 export const SITE_SCENARIO_SERVERS = Math.max(
   1,

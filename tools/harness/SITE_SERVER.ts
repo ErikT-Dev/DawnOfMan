@@ -8,6 +8,7 @@ import { queryRowsTogether } from "./queryRowsTogether.ts";
 import { SITE_SECRET } from "./SITE_SECRET.ts";
 import { SITE_TABS } from "./SITE_TABS.ts";
 import { siteTableNames } from "./siteTableNames.ts";
+import { siteTimeColumns } from "./siteTimeColumns.ts";
 
 type Running = {
   readonly server: TestHarness;
@@ -35,6 +36,7 @@ async function startedServer(): Promise<TestHarness> {
   });
   await server.listen();
   await server.getWorker().applyD1Migrations("DB");
+  await siteTimeColumns(server);
   running = { server, standIns, releasePorts };
   return server;
 }
