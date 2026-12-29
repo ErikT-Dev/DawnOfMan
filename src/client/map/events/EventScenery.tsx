@@ -1,27 +1,32 @@
 import type { ReactElement } from "react";
 import type { EventSpot } from "../../../shared/EventSpot";
-import { Baskets } from "./Baskets";
-import { EventGlow } from "./EventGlow";
-import type { EventTile } from "./EventTile";
-import { Storm } from "./Storm";
-import { TileAnimals } from "./TileAnimals";
-import { stableHashOf } from "../stableHashOf";
+import type { HexKey } from "../../../shared/HexKey";
+import type { MapPaintings } from "../paintings/MapPaintings";
+import type { EventRoom } from "./EventRoom";
+import { EventPainting } from "./EventPainting";
+import { eventLayersOf } from "./eventLayersOf";
 
 type Props = {
+  readonly at: HexKey;
   readonly spot: EventSpot;
-  readonly tile: EventTile;
+  readonly room: EventRoom;
+  readonly isSettled: boolean;
+  readonly isSelected: boolean;
+  readonly paintings: MapPaintings | null;
 };
 
-const GLOW_SEEDS = 10;
-
-export function EventScenery({ spot, tile }: Props): ReactElement {
-  if (spot === "Inhospitable") {
-    return <Storm tile={tile} />;
-  }
+export function EventScenery({ paintings, ...event }: Props): ReactElement {
   return (
     <>
-      <EventGlow spot={spot} rim={tile.clearRim} seed={stableHashOf(tile.at) % GLOW_SEEDS} />
-      {spot === "Plenty" ? <Baskets tile={tile} /> : <TileAnimals tile={tile} />}
+      {eventLayersOf(event).map(({ layerOrder, ...part }) => (
+        <EventPainting
+          key={part.painting}
+          at={event.at}
+          part={part}
+          paintings={paintings}
+          layerOrder={layerOrder}
+        />
+      ))}
     </>
   );
 }

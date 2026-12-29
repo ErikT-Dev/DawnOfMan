@@ -4,8 +4,6 @@ import type { HexKey } from "../../shared/HexKey";
 import type { Seat } from "../../shared/Seat";
 import type { Settlement } from "../../shared/Settlement";
 import { hexCentre } from "../hexCentre";
-import { clearRimOf } from "./events/clearRimOf";
-import { EventScenery } from "./events/EventScenery";
 import { ExhaustionCounterMarker } from "./ExhaustionCounterMarker";
 import type { HexBoard } from "./HexBoard";
 import { HexBoardWithBadges } from "./HexBoardWithBadges";
@@ -43,12 +41,6 @@ function drawnOutlineOf(paintings: MapPaintings | null, settled: SettledBy | nul
 export function HexTile(props: Props): ReactElement {
   const { hex, painting, paintings, board, settled, isSelected, onChoose } = props;
   const [x, z] = hexCentre(hex.at);
-  const eventTile = {
-    at: hex.at,
-    isOccupied: board !== null && board.occupant !== null,
-    isExhausted: hex.exhaustedBy !== null,
-    clearRim: clearRimOf(settled !== null, isSelected),
-  };
   return (
     <>
       {painting === null ? null : <PaintedTile at={hex.at} land={hex.land} painting={painting} />}
@@ -66,7 +58,6 @@ export function HexTile(props: Props): ReactElement {
           settledBy={drawnOutlineOf(paintings, settled)}
           isSelected={isSelected}
         />
-        {hex.eventSpot === null ? null : <EventScenery spot={hex.eventSpot} tile={eventTile} />}
         {hex.exhaustedBy === null ? null : (
           <ExhaustionCounterMarker seat={hex.exhaustedBy} height={TILE_TOP + 0.04} />
         )}

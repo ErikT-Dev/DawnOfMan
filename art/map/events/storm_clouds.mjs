@@ -92,14 +92,15 @@ export const stormClouds = (brush, random) => {
   puffsOf(random).forEach((place) => puff(brush, random, place));
 };
 
-export const rain = (brush, random) => {
+export const rain = (brush, random, isMirrored) => {
+  const side = isMirrored ? -1 : 1;
   for (let index = 0; index < RAIN_STREAKS; index++) {
     const x = random.between(-165, 190);
     const y = random.between(-62, 128);
     const length = random.between(18, 40);
     const streak = [
-      [x, y],
-      [x - length * 0.32, y + length],
+      [side * x, y],
+      [side * (x - length * 0.32), y + length],
     ];
     brush.line(streak, random.between(1.3, 2.6), colour(RAIN, 1, random.between(0.4, 0.8)));
   }

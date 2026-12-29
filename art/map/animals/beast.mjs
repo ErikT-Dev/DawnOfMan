@@ -4,10 +4,10 @@ import { BEASTS } from "./BEASTS.mjs";
 const STEPS_ON_A_LIMB = 14;
 const STEPS_ON_A_CURVE = 10;
 const HAIRS = 90;
+const PALE = [226, 216, 192];
 
-const curveThrough = (points) => {
-  const at = (index) => points[(index + points.length) % points.length];
-  return points.flatMap((_, index) =>
+const curveBetween = (points, at) =>
+  points.flatMap((_, index) =>
     Array.from({ length: STEPS_ON_A_CURVE }, (__, step) => {
       const t = step / STEPS_ON_A_CURVE;
       return [0, 1].map((axis) => {
@@ -22,10 +22,18 @@ const curveThrough = (points) => {
       });
     }),
   );
+
+const closedCurve = (points) =>
+  curveBetween(points, (index) => points[(index + points.length) % points.length]);
+
+const openCurve = (points) => {
+  const last = points.length - 1;
+  const at = (index) => points[Math.max(0, Math.min(last, index))];
+  return [...curveBetween(points.slice(0, last), at), points[last]];
 };
 
 export const beast = (brush, random, { kind, x, y, size, isMirrored, rgb }) => {
-  const { body, limbs, patches, creases = [], eye, feet } = BEASTS[kind];
+  const { body, limbs, patches, creases = [], stripes = [], eye, feet } = BEASTS[kind];
   const side = isMirrored ? -1 : 1;
   const placed = ([across, down]) => [x + side * (across - 50) * size, y + (down - 30) * size];
   const limb = (path, extra, style) => {
@@ -40,7 +48,7 @@ export const beast = (brush, random, { kind, x, y, size, isMirrored, rgb }) => {
     }
   };
   brush.shadow(x, y + feet * size, 40 * size, 9 * size, 0.85);
-  const outline = curveThrough(body.map(placed));
+  const outline = closedCurve(body.map(placed));
   brush.line(closed(outline), 4.6, colour(SOOT));
   limbs.forEach((path) => limb(path, 2, colour(SOOT)));
   limbs.forEach((path) => limb(path, 0, colour(rgb, 0.86)));
@@ -61,7 +69,10 @@ export const beast = (brush, random, { kind, x, y, size, isMirrored, rgb }) => {
     }
   });
   const creaseWidth = Math.max(1, 1.6 * size);
-  creases.forEach((path) => brush.line(path.map(placed), creaseWidth, colour(SOOT, 1, 0.7)));
+  creases.forEach((path) =>
+    brush.line(openCurve(path.map(placed)), creaseWidth, colour(SOOT, 1, 0.7)),
+  );
+  stripes.forEach((path) => brush.line(openCurve(path.map(placed)), 7 * size, colour(PALE)));
   const pupil = Math.max(1.3, 2 * size);
   brush.dab(...placed(eye), { long: pupil, short: pupil }, colour(SOOT));
 };

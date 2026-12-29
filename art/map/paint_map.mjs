@@ -6,6 +6,7 @@ import { openPainter } from "../open_painter.mjs";
 import {
   BADGE_FRAME,
   BOARD_FRAME,
+  EVENT_FRAME,
   FLAG_FRAME,
   GROUP_FRAME,
   HUMAN_FRAME,
@@ -14,7 +15,9 @@ import {
 
 const PAINTERS = 3;
 const QUALITY = 75;
-const QUALITY_OF_FRONTS = 60;
+const QUALITY_OF_SMALL_PARTS = 60;
+const QUALITY_OF_ALPHA = 50;
+const QUALITY_OF_SOFT_ALPHA = 90;
 const FOLDER = new URL(".", import.meta.url);
 
 const { values, positionals } = parseArgs({
@@ -28,7 +31,7 @@ const { values, positionals } = parseArgs({
 const pixelsPerUnit = Number(values.size) / TILE_FRAME.width;
 
 const qualityOf = (name) => {
-  const usual = name.endsWith("-front") ? QUALITY_OF_FRONTS : QUALITY;
+  const usual = /-(?:front|sky)$/u.test(name) ? QUALITY_OF_SMALL_PARTS : QUALITY;
   return Number(values.quality ?? usual);
 };
 
@@ -39,9 +42,20 @@ const FRAMES_OF_PIECES = {
   human: HUMAN_FRAME,
   warrior: GROUP_FRAME,
   leader: GROUP_FRAME,
+  deer: EVENT_FRAME,
+  fox: EVENT_FRAME,
+  rabbit: EVENT_FRAME,
+  badger: EVENT_FRAME,
+  bird: EVENT_FRAME,
+  basket: EVENT_FRAME,
 };
 
 const frameOf = (name) => FRAMES_OF_PIECES[name.split("-")[0]] ?? TILE_FRAME;
+
+const qualityOfAlpha = (name) =>
+  name.startsWith("event-edge") || frameOf(name) === EVENT_FRAME
+    ? QUALITY_OF_SOFT_ALPHA
+    : QUALITY_OF_ALPHA;
 
 const browser = await chromium.launch();
 
@@ -52,7 +66,7 @@ const paint = async (page, name) => {
   }, name);
   const bytes = await sharp(Buffer.from(url.split(",")[1], "base64"))
     .resize({ width: Math.round(frameOf(name).width * pixelsPerUnit) })
-    .webp({ quality: qualityOf(name), alphaQuality: 50, effort: 6 })
+    .webp({ quality: qualityOf(name), alphaQuality: qualityOfAlpha(name), effort: 6 })
     .toBuffer();
   writeFileSync(`${values.out}/${name}.webp`, bytes);
   console.log(`${name}: ${bytes.length} bytes`);

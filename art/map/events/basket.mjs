@@ -34,7 +34,7 @@ const weave = (brush, random, { x, y, width }, height, depth) => {
   }
 };
 
-const heapedFruit = (brush, random, { x, width }, top) => {
+const herbs = (brush, random, { x, width }, top) => {
   for (let index = 0; index < 7; index++) {
     tuft(brush, random, {
       x: x + random.between(-0.3, 0.3) * width,
@@ -44,6 +44,9 @@ const heapedFruit = (brush, random, { x, width }, top) => {
       rgb: LEAF,
     });
   }
+};
+
+const berries = (brush, random, { x, width }, top) => {
   for (let index = 0; index < 12; index++) {
     const berryX = x + random.between(-0.32, 0.32) * width;
     const berryY = top + random.between(-5, 4);
@@ -64,8 +67,16 @@ const fewBerries = (brush, random, { x, width }, top) => {
   }
 };
 
+export const FILLINGS = {
+  empty: [],
+  herbs: [herbs],
+  berries: [berries],
+  "few-berries": [fewBerries],
+  both: [herbs, berries],
+};
+
 export const basket = (brush, random, place) => {
-  const { x, y, width, isFull } = place;
+  const { x, y, width, filling } = place;
   const height = width * 0.62;
   const depth = width * 0.19;
   const top = y - height;
@@ -77,5 +88,5 @@ export const basket = (brush, random, place) => {
   brush.dab(x, top, { long: width * 0.53, short: depth + 2 }, colour(SOOT));
   brush.dab(x, top, { long: width * 0.5, short: depth }, colour(BRIM));
   brush.dab(x, top + 1, { long: width * 0.42, short: depth * 0.72 }, colour(INSIDE));
-  (isFull ? heapedFruit : fewBerries)(brush, random, place, top);
+  FILLINGS[filling].forEach((fill) => fill(brush, random, place, top));
 };

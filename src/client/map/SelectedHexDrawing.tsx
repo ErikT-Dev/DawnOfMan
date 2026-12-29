@@ -6,6 +6,7 @@ import type { HexKey } from "../../shared/HexKey";
 import type { PlayerView } from "../../shared/PlayerView";
 import { hexCentre } from "../hexCentre";
 import { coastPiecesOf } from "./coastPiecesOf";
+import { MapEvents } from "./events/MapEvents";
 import { drawHexPicture } from "./drawHexPicture";
 import { hexPictureCamera } from "./hexPictureCamera";
 import { MapLights } from "./MapLights";
@@ -62,6 +63,7 @@ export function SelectedHexDrawing(props: Props): ReactElement {
             );
           })}
           <PaintedCoast view={hexView} pieces={coast} paintings={paintings} />
+          <MapEvents view={hexView} paintings={paintings} selected={null} />
           <MapPieces view={hexView} models={models} paintings={paintings} onChoose={null} />
         </>,
         scene,

@@ -12,8 +12,8 @@ import { drawThings } from "../map/paint/things.mjs";
 
 const SCALE = 3;
 const STAG = { kind: "stag", x: -56, y: -62, size: 0.76, isMirrored: false, rgb: [156, 84, 44] };
-const FULL_BASKET = { x: 6, y: -44, width: 74, isFull: true };
-const SMALL_BASKET = { x: 66, y: -38, width: 42, isFull: false };
+const FULL_BASKET = { x: 6, y: -44, width: 74, filling: "both" };
+const SMALL_BASKET = { x: 66, y: -38, width: 42, filling: "few-berries" };
 
 const frameAround = (x, y, size) => ({
   width: size,
@@ -42,8 +42,8 @@ const paintStorm = () => {
   const brush = createBrush(frameAround(0, -74, 210));
   const random = createRandom(7);
   stormClouds(brush, random);
-  rain(brush, random);
-  lightning(brush, { isMirrored: false });
+  rain(brush, random, false);
+  lightning(brush, { shape: 0, x: 0, isMirrored: false });
   return finishPainting(brush, { offset: { x: 700, y: 400 }, shadowReach: () => 0 });
 };
 

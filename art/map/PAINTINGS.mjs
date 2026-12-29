@@ -1,3 +1,4 @@
+import { EVENT_PAINTINGS } from "./events/paint_event.mjs";
 import { campGround } from "./finish/camp_ground.mjs";
 import { finishPainting } from "./finish/finish_painting.mjs";
 import { coverOf, landGround } from "./finish/land_ground.mjs";
@@ -215,6 +216,7 @@ export const PAINTINGS = Object.fromEntries([
   ...paintedShores,
   ...paintedPieces,
   ...paintedBoardParts,
+  ...EVENT_PAINTINGS,
   ["pen", () => paintDomestication(pen)],
   ["field", () => paintDomestication(field)],
   ["board", () => paintBoard(BOARD_FRAME, createRandom(61), null)],

@@ -1,12 +1,2 @@
 export type MapAnimal =
-  | "deer-alert"
-  | "deer-graze"
-  | "badger-walk"
-  | "badger-sniff"
-  | "fox-walk"
-  | "fox-sniff"
-  | "rabbit-sit"
-  | "rabbit-nibble"
-  | "bird-stand"
-  | "bird-sing"
-  | "bird-fly";
+  "deer" | "deer-grazing" | "badger" | "fox" | "rabbit" | "bird" | "bird-flying";

@@ -9,6 +9,7 @@ import type { UnitKind } from "../../../shared/UnitKind";
 import { landSlugOf } from "../../landSlugOf";
 import { COAST_LAYERS } from "../COAST_LAYERS";
 import { DOMESTICATION_MODEL_NAMES } from "../DOMESTICATION_MODEL_NAMES";
+import { EVENT_PAINTINGS } from "../events/EVENT_PAINTINGS";
 import { TILE_SIDES } from "../TILE_SIDES";
 import { badgePaintingNameOf } from "./badgePaintingNameOf";
 import { BOARD_EDGE_PAINTINGS } from "./BOARD_EDGE_PAINTINGS";
@@ -69,6 +70,8 @@ export const MAP_PAINTINGS: ReadonlyArray<NamedPainting> = [
     wholePainting(frontPaintingNameOf(name), PAINTING_FRAMES.tile, "coast"),
   ]),
   ...COASTS,
+  ...EVENT_PAINTINGS.onTheTile.map((name) => wholePainting(name, PAINTING_FRAMES.tile, "event")),
+  ...EVENT_PAINTINGS.standing.map((name) => wholePainting(name, PAINTING_FRAMES.event, "event")),
   ...DOMESTICATIONS.map((kind) =>
     wholePainting(DOMESTICATION_MODEL_NAMES[kind], PAINTING_FRAMES.tile, "piece"),
   ),

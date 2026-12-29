@@ -1,1 +1,1 @@
-export type PaintingLayer = "land" | "coast" | "piece" | "board";
+export type PaintingLayer = "land" | "coast" | "piece" | "event" | "board";

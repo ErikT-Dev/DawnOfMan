@@ -1,3 +1,3 @@
-import { EVENT_RENDER_ORDERS } from "./events/EVENT_RENDER_ORDERS";
+import { PAINTING_RENDER_ORDERS } from "./paintings/PAINTING_RENDER_ORDERS";
 
-export const TILE_GLOW_RENDER_ORDER = EVENT_RENDER_ORDERS.stormClouds + 0.02;
+export const TILE_GLOW_RENDER_ORDER = PAINTING_RENDER_ORDERS.outline + 0.005;

@@ -1,7 +1,11 @@
+import { GRAZING_STAG } from "./GRAZING_STAG.mjs";
+import { SMALL_ANIMALS } from "./SMALL_ANIMALS.mjs";
 import { STAG } from "./STAG.mjs";
 
 export const BEASTS = {
+  ...SMALL_ANIMALS,
   stag: STAG,
+  "grazing-stag": GRAZING_STAG,
   cow: {
     body: [
       [2, 30],

@@ -8,3 +8,4 @@ export const GROUP_FRAME = { width: 200, height: 190, centreX: 102, centreY: 168
 export const BOARD_FRAME = { width: 232, height: 152, centreX: 116, centreY: 76, scale: 3 };
 export const FLAG_FRAME = { width: 64, height: 120, centreX: 12, centreY: 108, scale: 3 };
 export const BADGE_FRAME = { width: 72, height: 72, centreX: 34, centreY: 33, scale: 3 };
+export const EVENT_FRAME = { width: 140, height: 126, centreX: 62, centreY: 108, scale: 3 };

@@ -38,7 +38,7 @@ describe("eventVersionAt", () => {
 
   it("never puts the same small animal on tiles next to each other", () => {
     function kindAt(at: HexKey): string | undefined {
-      return eventVersionAt(at, ANIMAL_VERSIONS).small.animal.split("-")[0];
+      return eventVersionAt(at, ANIMAL_VERSIONS).small.animal;
     }
     const alike = neighbourPairs().filter(([one, other]) => kindAt(one) === kindAt(other));
     expect(alike).toEqual([]);

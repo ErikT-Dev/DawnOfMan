@@ -13,11 +13,13 @@ type Props = {
   readonly painting: MapModelPart;
   readonly place: PaintedPlace;
   readonly layerOrder: number;
+  readonly isMirrored?: boolean;
 };
 
 const HEIGHT = TILE_TOP + 0.002;
 
-export function PaintedPicture({ at, painting, place, layerOrder }: Props): ReactElement {
+export function PaintedPicture(props: Props): ReactElement {
+  const { at, painting, place, layerOrder, isMirrored = false } = props;
   const [x, z] = hexCentre(at);
   const { right, down, size } = place;
   return (
@@ -30,7 +32,7 @@ export function PaintedPicture({ at, painting, place, layerOrder }: Props): Reac
         HEIGHT,
         z + (down * PAINTER_UNIT) / Math.cos(CAMERA_TILT),
       ]}
-      scale={size}
+      scale={[isMirrored ? -size : size, size, size]}
       renderOrder={layerOrder + tileOrderOf(at)}
     />
   );

@@ -4,6 +4,7 @@ import type { HexKey } from "../../shared/HexKey";
 import type { PlayerView } from "../../shared/PlayerView";
 import { settlementOnHex } from "../settlementOnHex";
 import type { TileChoosing } from "../TileChoosing";
+import { MapEvents } from "./events/MapEvents";
 import { Fog } from "./Fog";
 import { FoundTiles } from "./FoundTiles";
 import type { HexBoard } from "./HexBoard";
@@ -51,6 +52,7 @@ function WholeMapScene(props: Props): ReactElement {
           <UndiscoveredTile key={hex.at} at={hex.at} onChoose={onChoose} />
         ),
       )}
+      <MapEvents view={view} paintings={paintings} selected={selected} />
       <Fog hexes={view.hexes} />
       {choosable.map(({ at, tone }) => (
         <TileGlow

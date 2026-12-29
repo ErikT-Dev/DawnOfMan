@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { readHexKey } from "../../readHexKey";
-import { EVENT_RENDER_ORDERS } from "../events/EVENT_RENDER_ORDERS";
+import { PIECE_RENDER_ORDER } from "../PIECE_RENDER_ORDER";
 import { FOG_HEXES } from "../FOG_HEXES";
 import { TILE_GLOW_RENDER_ORDER } from "../TILE_GLOW_RENDER_ORDER";
 import { PAINTING_RENDER_ORDERS } from "./PAINTING_RENDER_ORDERS";
@@ -19,14 +19,17 @@ it("draws the tiles row by row from the back, and each row from the left", () =>
   );
 });
 
-it("draws all water before the shore, the shore before the lands, the lands before the fog and the fog before the settlements", () => {
-  const { sea, shallows, shore, land, frontOfLand, fog, settlement } = PAINTING_RENDER_ORDERS;
+it("draws all water before the shore, the shore before the lands, the lands before the storms, the storms and the edges of events before the fog and the fog before the settlements", () => {
+  const { sea, shallows, shore, land, frontOfLand, storm, eventEdge, fog, settlement } =
+    PAINTING_RENDER_ORDERS;
   const orders = FOG_HEXES.map(tileOrderOf);
   const layers = [
     [sea, sea],
     [shallows, shallows],
     [shore, shore],
     [land, frontOfLand],
+    [storm, storm],
+    [eventEdge, eventEdge],
     [fog, fog],
     [settlement, settlement],
   ] as const;
@@ -44,15 +47,26 @@ it("draws a tile's beach and what stands before it straight after the tile", () 
   );
 });
 
-it("draws settlements, pens and fields over an event's storm and under the outlines and the glow of a tile to choose", () => {
+it("draws settlements, pens and fields under the outlines and the glow of a tile to choose", () => {
   const { settlement, domestication, flags, outline } = PAINTING_RENDER_ORDERS;
   const orders = FOG_HEXES.map(tileOrderOf);
-  expect(settlement + Math.min(...orders)).toBeGreaterThan(EVENT_RENDER_ORDERS.stormClouds);
   expect(Math.max(...flags) + Math.max(...orders)).toBeLessThan(outline);
   expect(outline).toBeLessThan(TILE_GLOW_RENDER_ORDER);
   expect([settlement, domestication, ...flags]).toEqual(
     [...flags, domestication, settlement].sort((one, other) => one - other),
   );
+});
+
+it("draws animals and baskets over the outlines and the glow, or under a crowded tile's pen, and units over them all", () => {
+  const { settlement, eventUnderPieces, domestication, eventBesidePieces, stormSky } =
+    PAINTING_RENDER_ORDERS;
+  const orders = FOG_HEXES.map(tileOrderOf);
+  const [first, last] = [Math.min(...orders), Math.max(...orders)];
+  expect(Math.min(...eventUnderPieces)).toBeGreaterThan(settlement);
+  expect(Math.max(...eventUnderPieces)).toBeLessThan(domestication);
+  expect(Math.min(...eventBesidePieces) + first).toBeGreaterThan(TILE_GLOW_RENDER_ORDER);
+  expect(Math.max(...eventBesidePieces) + last).toBeLessThan(PIECE_RENDER_ORDER + first);
+  expect(stormSky + last).toBeLessThan(PIECE_RENDER_ORDER + first);
 });
 
 it("draws a tile's pen or field and its flags before the next tile's settlement", () => {
