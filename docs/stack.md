@@ -83,7 +83,6 @@ Open questions for the spec: what happens when a match resumes and not all playe
 3. **Terrain tiles** have about 6 versions per land type, chosen so that neighbours differ. The
    client lays the tiles out on the map and draws what changes during play: fog of war, borders and
    highlights for selection and movement. Nothing on the map is animated.
-4. Until phase 18 the map was made of 3D models, built in Blender and exported as glTF (`.glb`).
 
 ## Testing
 
@@ -107,7 +106,6 @@ The tools used to build, check and deploy the game:
 | size-limit, secretlint | Client download budget; no secrets in the repo. |
 | GitHub Actions | Running the full check on every push and deploying from master. |
 | sharp | Turning the drawings of `art/` into WebP files. |
-| Blender and the glTF Validator | The 3D models, until phase 18 removes them. |
 
 ## Not chosen, and why
 

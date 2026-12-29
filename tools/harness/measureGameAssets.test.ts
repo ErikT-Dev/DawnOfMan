@@ -7,7 +7,7 @@ import { measureGameAssets } from "./measureGameAssets.ts";
 it("sums every file in all the folders in megabytes", () => {
   const folder = mkdtempSync(join(tmpdir(), "game-assets-"));
   mkdirSync(join(folder, "textures"));
-  writeFileSync(join(folder, "tiles.glb"), new Uint8Array(1_500_000));
+  writeFileSync(join(folder, "whole-map.webp"), new Uint8Array(1_500_000));
   writeFileSync(join(folder, "textures", "sand.png"), new Uint8Array(250_000));
   const paintings = mkdtempSync(join(tmpdir(), "game-assets-"));
   writeFileSync(join(paintings, "forest-1.webp"), new Uint8Array(500_000));
@@ -15,7 +15,7 @@ it("sums every file in all the folders in megabytes", () => {
 });
 
 it("measures nothing in a missing folder as zero", () => {
-  expect(measureGameAssets([join(tmpdir(), "no-such-models-folder")])).toEqual([
+  expect(measureGameAssets([join(tmpdir(), "no-such-paintings-folder")])).toEqual([
     { budget: "game-assets", value: 0 },
   ]);
 });

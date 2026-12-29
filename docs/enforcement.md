@@ -26,7 +26,6 @@ review checks them at the end of every phase.
 | Account route tests (`src/server/*.test.ts`) and `accounts.yaml` | account steps with a missing, forged, expired or another account's token and malformed input get an exact answer and change nothing they should not; no token, password or address reaches anyone but its owner (AC-03, AC-04) | in check |
 | Check timer (`tools/check/checkTool.ts`) | a local `npm run check` within the `check-time` budget | in check |
 | size-limit (`.size-limit.js`) | the `initial-download` budget (FE-09) | in check |
-| glTF Validator (`npm run models`) | every model in `public/models/` is valid glTF (the harness's project checks measure the `game-assets` budget) | in check |
 | Playwright with axe (`e2e/`) | the pages at 1280×720, 1920×1080 and 2560×1440, no horizontal scrolling, accessibility (FE-05, FE-06) | GitHub Check workflow; `npm run e2e` locally |
 | GitHub Check workflow (`.github/workflows/check.yml`) | `npm run check` as a phase-end run and the browser tests on every branch push | on push |
 | Deploy workflow (`.github/workflows/deploy.yml`) | protected files approved, checks passed, D1 migrations applied before `wrangler deploy`, the live page serves the new bundle (CF-08, D1-01) | on push to master |
@@ -35,7 +34,7 @@ review checks them at the end of every phase.
 | Rulebook check (`tools/rulebook/`, run by the harness check) | the published rulebook page and its tech pictures match the spec and the repository (`docs/rulebook/published.json`) | in check |
 | Tech picture tests (`tools/tech-pictures/`, `tools/rulebook/buildRulebookPage.test.ts`) | every tech has a small and a large picture and no picture is left over; a small picture holds no other colours than cave paint; no main scene twice, 3 kinds of rock on a card; the rules page shows a picture for every tech | in check |
 | Painted font test (`tools/check/headingAndButtonTexts.test.ts`) | every fixed text of a heading or button uses only characters that the painted font draws (UI2.1) | in check |
-| Picture budgets (`tools/harness/`, run by the harness) | the `home-pictures`, `match-pictures`, `tech-picture-small` and `tech-picture-large` budgets | in check |
+| Picture budgets (`tools/harness/`, run by the harness) | the `game-assets`, `home-pictures`, `match-pictures`, `tech-picture-small` and `tech-picture-large` budgets | in check |
 | Screen checks (`e2e/checkScreen.ts`) | on every screen the browser tests check: no tile number or coordinate, amounts with their icons, text on slate and hide with a contrast of at least 4.5 to 1 (FE-11) | GitHub Check workflow; `npm run e2e` locally |
 | Protected files (`kit/tools/protection/`, `kit-approved.json`) | every change to a protected file is approved by the owner before deploy (WF-04) | listed in check; required before merge and deploy |
 | Claude Code hooks (`kit/tools/hooks/`) | deny generated output and writes to `kit-approved.json`; ask the owner before an approval; lint the edited file; `npm run check` before stopping | active |

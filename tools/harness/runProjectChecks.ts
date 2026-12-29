@@ -2,7 +2,6 @@ import { dirname } from "node:path";
 import { HARNESS_PATHS } from "../../kit/tools/harness-check/HARNESS_PATHS.ts";
 import type { ProjectResults } from "../../kit/tools/harness-runner/ProjectResults.ts";
 import { CHECK_MEASUREMENTS_FILE } from "../check/CHECK_MEASUREMENTS_FILE.ts";
-import { MODELS_FOLDER } from "../check/MODELS_FOLDER.ts";
 import { measureSimulation } from "../simulator/measureSimulation.ts";
 import type { PlayedSimulation } from "../simulator/PlayedSimulation.ts";
 import { MAP_PAINTINGS_FOLDER } from "./MAP_PAINTINGS_FOLDER.ts";
@@ -26,7 +25,7 @@ export async function runProjectChecks(
     invariants: simulation.invariants,
     measurements: [
       ...readCheckMeasurements(CHECK_MEASUREMENTS_FILE),
-      ...measureGameAssets([MODELS_FOLDER, MAP_PAINTINGS_FOLDER]),
+      ...measureGameAssets([MAP_PAINTINGS_FOLDER]),
       measureMatchPictures(MATCH_PICTURES),
       measureHomePictures(HOME_PICTURES),
       ...measureTechPictures(TECH_PICTURES_FOLDER),
