@@ -6716,3 +6716,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   5. **The panel's large picture (UI2.5) shows the grey and cracked land without the stone,** as it shows no badges; the line "Exhaustion" below it says whose counter it is. Option: the stone there too. Easy to undo.
   6. **Keyboard focus on a label or a mark** is a pale line with a dark band on both sides, in the label's own round shape. Before, it was a pale rectangle that could hardly be seen on bright land. Easy to undo.
 - **Where:** `src/client/map/paintings/EXHAUSTED_SHADER.ts`, `src/client/map/ExhaustionCounterOnBoard.tsx`, `src/client/TileButtons.module.css`.
+
+## Q196. The 3D models leave (phase 18, item 7)
+
+- **From:** the builder of item 7 (2026-12-29).
+- **Questions and solutions:**
+  1. **A piece whose painting does not load** was drawn as its 3D model. It is now a plain cone in the tribe's colour, the mark that already stood there until the models had loaded; a tile stays a plain hex in its land's colour. Option: nothing at all, which would hide a unit from the player. Easy to undo.
+  2. **The dependency `gltf-validator` is removed** (WF-09), with the check `npm run models`: it checked only the files in `public/models/`, and there are none left. It was a development tool, so the download does not change. Option: keep a check with nothing to check. Easy to undo.
+  3. **The harness report's gallery** "Models and the island" becomes "The island" and shows only the island's screenshots. Easy to undo.
+  4. **The budget `game-assets`** measures only `public/map/`, as decided in Q185.10, and its name and description in `harness/budgets.yaml` say so. The limit stays 8 MB. Easy to undo.
+- **Where:** `src/client/map/PieceMarker.tsx`, `package.json`, `tools/check/`, `tools/harness/`, `harness/budgets.yaml`.

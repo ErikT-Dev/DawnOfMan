@@ -155,6 +155,8 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **The words of the budget for the home screen's pictures name the font now**; its limit stays. Option: count it from item 12.1 on. (Q186.4)
 - **The glowing edges are computed while playing, not painted**, so they are sharp at every zoom and nothing is downloaded. Option: a painting for each. (Q194.5)
 - **The grey and the cracks of an exhausted tile are computed while playing** from its normal painting, so nothing is downloaded. Option: a second painting of each, about 2 MB. (Q195.1)
+- **When the painting of a unit or a settlement does not load, a plain cone in the tribe's colour stands there**, now that the 3D models are gone. Option: nothing, which would hide it. (Q196.1)
+- **The tool `gltf-validator` is removed**: it only checked the files of the 3D models. (Q196.2)
 - **The check that text can be read covers the 4 painted labels too.** Option: only by eye. (Q194.6)
 - **The spec says that the large picture of the selected tile shows its pieces and its event** (UI2.5), as built in item 5.2. Option: none. (Q193.2)
 
@@ -166,6 +168,10 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **New in `tools/check/`: `headingAndButtonTexts.ts` with its test, `indexClientSources.ts`, `ClientSources.ts` and `charactersOfFontFace.ts`:** a test that every heading and button text uses only characters the painted font draws. (Q186.2, item 8)
 - **`tools/harness/MATCH_PICTURES.ts` and the test of `measureMatchPictures.ts`:** the budget `match-pictures` counts the new cave wall in place of the drawn sea. The limit stays 700 KB. (Q185.10, item 3.2)
 - **`tools/check/modelProblems.test.ts`:** the test of the 3D models' check reads the units' file, because the tiles' file is gone. It checks the same. (Q190.5, item 4.2)
+- **`package.json` and `tools/check/` without `validateModelsTool.ts`, `modelProblems.ts` with its test, `MODELS_FOLDER.ts` and `gltf-validator.d.ts`:** the step `npm run models` leaves the check, because the 3D models it checked are deleted. The
+  line above about `modelProblems.test.ts` falls away with it. (Q196.2, item 7)
+- **`tools/harness/runProjectChecks.ts` and the test of `measureGameAssets.ts`:** the budget `game-assets` counts only the paintings in `public/map/`. The limit stays 8 MB. (Q185.10, Q196.4, item 7)
+- **`tools/harness/picturesSection.ts` with its test:** the report shows the island's screenshots and no longer the pictures of the models. (Q196.3, item 7)
 
 ## Waiting for the owner
 
@@ -406,8 +412,15 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
   - **For the finisher:** the figures "before the phase" are these; to measure `7ba303d` again, copy `e2e/map-speed/` and `map-speed.config.ts` into a worktree of it, run `npm run db:migrate:local` there first, and see that nothing is left on 8787. The whole measurement takes about 12 minutes.
   - **Checks:** full check green in 4.65 minutes. `actOnMap`, `chooseOnMap`, `scoutOnMap`, `sharedPlace`, `island`, `mapView`, `eventSpots`, `undiscoveredMap` and `clickTargets` pass at their sizes (36 tests, local); `island` at 2560x1440 first failed because the map's list was not there within 5 seconds, as once in 3.2, and passed when run alone. `game-screen-code` 442 of 600 KB. The new screenshots are not committed (the finisher's).
   - **For later items:** **10.2:** the outline around the panel's large picture is still a clean line. **17.2:** the new pictures of the rules page can show an exhausted tile.
-- [ ] **7 What is no longer used** (small). After 2 to 6. `public/models/`, `MODEL_FILES.ts` and every model file of `src/client/map/`, `npm run models` with its two files and `gltf-validator` (WF-09, and protected: the check leaves because
+- [x] **7 What is no longer used** (small). After 2 to 6. `public/models/`, `MODEL_FILES.ts` and every model file of `src/client/map/`, `npm run models` with its two files and `gltf-validator` (WF-09, and protected: the check leaves because
   there is nothing left to check), the model scripts of `art/blender/` and their README, `harness/screens/models/`. `game-assets` measures only `public/map/` (Q185.10). `docs/enforcement.md`, `docs/stack.md`. `docs/design/map/` stays until 17.2.
+  - **Done (2026-12-29).** All of the above is deleted. `MapModelPart` is now `paintings/MapPainting.ts`, `DOMESTICATION_MODEL_NAMES` is `paintings/DOMESTICATION_PAINTINGS.ts`, and `unitModelNameOf` is part of `unitPaintingNameOf.ts`. `MapArt` and `useMapArt` are gone: the map uses `useMapPaintings`.
+  - **What stays:** `PieceMarker.tsx` with `piecePlaceOf.ts`, for a piece whose painting has not loaded, and `MapLights.tsx` with its two tokens, because that cone and the plain tile of `TileShape.tsx` are lit. The design scripts in `art/blender/` stay: `docs/design/map/`, the tab icon and the home backgrounds are made with them.
+  - **Looked at in the game** at 1920x1080: the island with every land, unit, settlement, pen and field looks as before and asks for no model file; with the paintings of the Human, the Warrior, the settlements, the pen and the field blocked, cones in the tribe's colour stand in their places.
+  - **Download:** 2.8 MB less. `game-assets` 5.4 of 8 MB, now all paintings.
+  - **Checks:** full check green in 4.95 minutes, the third run: the first stopped at `roomRejections.test.ts` and the second at `simulateMatch.test.ts` (below), and nothing but the plan's texts changed in between. `harness:check` and `unused` are green in it. `island` passes at 1920x1080 (local). `game-screen-code` 428 of 600 KB (442 before), `initial-download` 158 of 200 KB.
+  - **For the finisher:** two tests have little time to spare. `simulateMatch.test.ts` ("an attack waits for its escape", 1.3 seconds alone, 2.2 to 2.5 alone with coverage) took 4.9 to 5.5 seconds of its 5 in four runs of all engine tests with coverage, three of them over, also on a quiet computer; it was over its time
+    before this phase's work too (see "Time of the check"). `roomRejections.test.ts` ("closes in a waiting room too") got 27 of 30 answers within its 1 second once and passed in the next 10 runs, 7 of them under load; the cause is not known. Neither the engine nor the server was changed in 6.2 or 7. They need room without a raised limit or less testing.
 
 ### Everything around the map
 
