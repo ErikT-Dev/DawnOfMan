@@ -252,8 +252,33 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
   - **Differs:** smaller peaks on Mountain Belt, and `-clear` pictures for Mountain Belt and Sea (Q187).
   - **For later items:** `node art/map/paint_map.mjs` paints 3 pictures at a time; the lands take about 1.5 minutes. `-clear` keeps trees and rocks only at the sides, outside 108 of the painter's units from the middle. **3.1:** a Sea tile is open water without a shore or shallows, at the height of the land, so today's 3D shore
     is hidden along it; its water is `art/map/finish/sea_ground.mjs`. The ring still has the 3D water and looks lighter. **5.2:** the lands' versions use `eventVersionAt` too.
-- [ ] **3.1 Shore and water** (large). Waits for the look. The ring of water, the Sea hexes and the shore along every coastal edge (`coastPiecesOf.ts`, `discoveredSeaOf.ts`, `seaModelNameOf.ts`). Still pictures: `WaterClock.tsx`, `MovingWaterMaterial.ts`
+- [x] **3.1 Shore and water** (large). Waits for the look. The ring of water, the Sea hexes and the shore along every coastal edge (`coastPiecesOf.ts`, `discoveredSeaOf.ts`, `seaModelNameOf.ts`). Still pictures: `WaterClock.tsx`, `MovingWaterMaterial.ts`
   and what serves only them go (Q185.3). The invariant `views-hide-the-shoreline` and M3.3: nothing of an undiscovered shore shows.
+  - **Done (2026-12-29).** The ring of water is the painted Sea, so both have one colour. Along every coastal edge lie three paintings, cut to their tile: `shallows-` and `shore-` (cliff, rocks, seaweed) in the water, named after the side where the land is, and
+    `beach-` on the land; 6 sides in 3 versions, 54 files. `coastPiecesOf.ts` chooses them, and only beside a discovered Sea hex or the outside of the island. What stands near a land tile's edge (trees, reeds, rocks) is drawn once more over its beach from a
+    `-front` picture, 108 files, or the sand would cut it off. Nothing on the map moves by itself any more.
+  - **Looked at in the game** at 1920x1080: far, near, partly discovered, inland water, and the panel's large picture for two coastal lands and a Sea hex. The panel shows the tile's own beach, or a Sea tile's own shore, and nothing outside its outline.
+  - **The speed measurement was wrong and is mended.** The moving water drew extra frames, which the script in `e2e/map-speed/` counted, so the figures under 1.2 are too low for both maps and cannot be compared with these; without the moving water the script also
+    hung at the end of the zoom. It now asks for reduced motion, which stops the old water too, and never zooms past the end. Measured the same way within an hour and a half, middle frame of 3 runs, in ms (95 % of the frames stay under the figure in brackets):
+
+    | Screen | View | Movement | Before the phase (`7ba303d`) | After item 2 | Now |
+    |---|---|---|---|---|---|
+    | 1280x720 | whole map | dragging | 23.4 (31.2) | 23.0 (31.5) | 18.6 (26.5) |
+    | 1280x720 | whole map | zooming | 25.6 (35.2) | 25.3 (33.2) | 20.2 (27.9) |
+    | 1280x720 | near | dragging | 26.5 (34.1) | 26.8 (34.6) | 21.6 (29.3) |
+    | 1280x720 | near | zooming | 25.7 (34.4) | 24.5 (33.4) | 19.9 (27.5) |
+    | 2560x1440 | whole map | dragging | 31.2 (39.5) | 32.1 (40.6) | 26.8 (34.2) |
+    | 2560x1440 | whole map | zooming | 36.9 (47.6) | 38.5 (50.0) | 34.0 (46.8) |
+    | 2560x1440 | near | dragging | 42.3 (50.9) | 43.0 (50.1) | 40.0 (47.4) |
+    | 2560x1440 | near | zooming | 37.3 (47.8) | 39.2 (50.8) | 33.6 (46.5) |
+
+    The coast alone cost 2 to 7 ms a frame. That is more than won back because the scene is no longer built anew at every step of a drag or zoom (`MapScene` keeps what it drew until something other than the camera changes): keep every property that `GameMap.tsx` gives it the same while only the camera moves.
+  - **The finisher** measures `7ba303d` again with the mended `e2e/map-speed/` and `map-speed.config.ts` copied into it.
+  - **Download:** 162 new files, 1.57 MB. `game-assets` is 7.0 of 8 MB until item 7 takes the 3D models (2.8 MB) away, so **items 4 and 5 have about 1 MB**; if that is not enough, take `tiles.glb` (2.4 MB, only the reserve for a painting that does not load) away before them. `game-screen-code` 445 of 600 KB, `initial-download` 157 of 200 KB.
+  - **Checks:** full check green in 4.62 minutes. `island`, `mapView`, `eventSpots`, `actOnMap` and `undiscoveredMap` pass at all three sizes (local). `undiscoveredMap` first failed: two paintings on one water hex had the same place in the drawing order, so their order depended on which loaded first; now each side has its own place (`coastOrderOf.ts`), and the
+    test passed twice at every size. The new screenshots are not committed (the finisher's).
+  - **For later items:** `PAINTING_RENDER_ORDERS.ts` has the new layers, and `tileOrderOf` takes smaller steps. A painting can be cut to a smaller outline (`NamedPainting`), so that see-through parts are not drawn. **3.2:** the fog still uses its looser edge over water. **5.2:** the silver, green and storm edges of today's events cover the beach; every painting in one layer needs a place of its own in the drawing order. **7:** `tiles.glb` still
+    holds the old shore, sea and coast models, used only when a painting does not load.
 - [ ] **3.2 Fog and background** (large). Point 2. The fog's uneven edge over the discovered tiles (`FOG_SHADER.ts`, `fogMaskOf.ts`, `drawFogSwirls.ts`); the same shape and size in every match, and undiscovered water stays under it (Q185.4). It must not hide a board, a piece or
   a label.
   - `approved-game.png` as WebP, 2560x1440 (56 KB at quality 55), from the scene `sea` of `approved-generator.cjs`, moved to `art/`. It replaces `public/backgrounds/map-sea.webp`; `art/blender/drawn_sea.mjs` goes. `--colour-map-ground` becomes its middle
