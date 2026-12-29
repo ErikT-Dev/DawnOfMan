@@ -561,7 +561,7 @@ For the finisher, besides `phase-helpers.md`:
 | Builder 9.1 (part) | not known | not known | not known | cut off with the session; its work was kept |
 | Builder 9.1 (rest) | 22 | 205,745 | 48 | done |
 | Builder 9.2 | 21 | 230,852 | 52 | done |
-| Builder 12.1 | not known | not known | not known | done |
+| Builder 12.1 | 17 | 233,550 | 41 | done |
 
 ## Report
 
