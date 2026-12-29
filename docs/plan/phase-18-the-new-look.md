@@ -440,6 +440,10 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
   - **For 10.2 and 11:** headings that look like small labels stay plain ("Card row", "Your cards", "Complete cards", "Learnings" groups, "Resources", "Who can join"); 11.1 and 11.2 compare them with their approved pictures.
   - **For 15:** at 1280x720 "The match is over" takes two lines in its card.
   - **For 17.1:** the rules page builds its fonts itself (`readPageAssets.ts`), so it needs the font file and rule there. The test does not read its headings; today they need only the apostrophe and the `–` of "2–4", which the font has.
+- [ ] **Room in the check** (small, extra). Before 9.1. `npm run check` took 4.95 of its 5 minutes after item 7; `simulateMatch.test.ts` takes 4.9 to 5.5 s of its 5 in full runs, and `roomRejections.test.ts` once gave 27 of 30 answers within its 1 s, cause not known (it may be a real fault).
+  Make them faster at the cause: no raised limit, no fewer games, samples, cases or assertions, no less coverage. Aim: about 4.5 minutes or less, shown by 3 full runs in a row.
+  - **Stopped (2026-12-29)** by the coordinator when the 9 minutes were up, without a report: done so far: an unfinished start that bundles the source for the tests, not checked; next: read it, then finish or redo it; uncommitted changes: yes (`vitest.config.ts`, and new in
+    `tools/check/`: `bundleSource.ts`, `bundledSourcePlugin.ts`, `sourceFilesIn.ts`). `vitest.config.ts` and `tools/check/` are protected: list them if they stay, and make sure that coverage still counts the same source files.
 - [ ] **9.1 Buttons** (large). Point 6; UI2.1. Hide with uneven edges at any size, bright ochre for the main one, and mouse over, pressed, not available and keyboard focus. `controls.module.css`, `ChoiceButtons.module.css`, `site.module.css` and the buttons in the other modules: bring
   them to one place first. `border-image` is how the slate does it (`--slate-edge`). A list button that names a unit or settlement is small and plain. Targets of 24 px (`e2e/clickTargets.spec.ts`).
 - [ ] **9.2 Boxes, panels and fields** (large). Dark sooty patches, the rough golden line, worn text fields, selects, radio buttons and the hand-drawn tick box; the dark smoked hide panel for the site in place of the pale one (`Hide.module.css`, `Slate.module.css`, `public/hide-panels/`).
@@ -501,6 +505,7 @@ For the finisher, besides `phase-helpers.md`:
 | Builder 5.2 | 23 | 314,739 | 54 | done |
 | Builder 6.1 | 36 | 310,458 | 61 | done |
 | Builder 6.2 and 7 | 138 | 171,354 | 157 | done |
+| Builder, room in the check | not known | not known | not known | stopped by the owner |
 
 ## Report
 
