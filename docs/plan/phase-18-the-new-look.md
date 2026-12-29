@@ -500,6 +500,7 @@ For the finisher, besides `phase-helpers.md`:
 | Builder 14 | 18 | 220,626 | 43 | done |
 | Builder 5.2 | 23 | 314,739 | 54 | done |
 | Builder 6.1 | 36 | 310,458 | 61 | done |
+| Builder 6.2 and 7 | 138 | 171,354 | 157 | done |
 
 ## Report
 
