@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-type MapMovement = "dragging" | "zooming";
+type MapMovement = "dragging" | "zooming in and out" | "zooming out and in";
 
 const FRAMES = 240;
 
@@ -31,7 +31,8 @@ export async function frameTimesWhile(
           pointer("pointermove", 120 * Math.sin(angle), 90 * Math.sin(2 * angle));
           return;
         }
-        const deltaY = Math.floor(frame / 4) % 2 === 0 ? -100 : 100;
+        const isBackAgain = Math.floor((frame - 1) / 4) % 2 === 1;
+        const deltaY = isBackAgain === (kind === "zooming in and out") ? 100 : -100;
         const at = { clientX: middle.x, clientY: middle.y };
         canvas.dispatchEvent(new WheelEvent("wheel", { bubbles: true, deltaY, ...at }));
       }

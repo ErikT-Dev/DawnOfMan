@@ -30,8 +30,12 @@ async function graphicsCardOf(page: Page): Promise<string> {
   });
 }
 
-async function report(page: Page, zoom: string): Promise<void> {
-  for (const movement of ["dragging", "zooming"] as const) {
+async function report(
+  page: Page,
+  zoom: string,
+  zooming: "zooming in and out" | "zooming out and in",
+): Promise<void> {
+  for (const movement of ["dragging", zooming] as const) {
     await frameTimesWhile(page, movement);
     for (let run = 1; run <= RUNS; run += 1) {
       const times = await frameTimesWhile(page, movement);
@@ -44,6 +48,7 @@ async function report(page: Page, zoom: string): Promise<void> {
 
 test("the time per drawn frame with every tile open", async ({ page, browser, baseURL }) => {
   test.setTimeout(300_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const ann = playerOn(page, "Ann");
   const bob = playerOn(await secondWindow(browser, page, baseURL ?? ""), "Bob");
   await startMatch(ann, bob);
@@ -55,10 +60,10 @@ test("the time per drawn frame with every tile open", async ({ page, browser, ba
   await showWholeFog(page);
   await page.waitForTimeout(SETTLING_MS);
   console.info(`${test.info().project.name}, ${await graphicsCardOf(page)}`);
-  await report(page, "whole map");
+  await report(page, "whole map", "zooming in and out");
   for (let step = 0; step < NEAR_ZOOM_STEPS; step += 1) {
     await mapViewButtons(page).getByRole("button", { name: "Zoom in" }).click();
   }
   await page.waitForTimeout(SETTLING_MS);
-  await report(page, "near");
+  await report(page, "near", "zooming out and in");
 });
