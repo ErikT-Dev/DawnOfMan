@@ -8,10 +8,10 @@
   "scripts": {
     "typegen": "wrangler types",
     "typecheck": "npm run typegen && npm run types",
-    "types": "tsc -p tsconfig.engine.json && tsc -p tsconfig.json && tsc -p tsconfig.server.json && tsc -p tsconfig.client.json",
+    "types": "tsc -p tsconfig.engine.json --incremental --tsBuildInfoFile node_modules/.cache/types/tsconfig.engine.tsbuildinfo && tsc -p tsconfig.json --incremental --tsBuildInfoFile node_modules/.cache/types/tsconfig.tsbuildinfo && tsc -p tsconfig.server.json --incremental --tsBuildInfoFile node_modules/.cache/types/tsconfig.server.tsbuildinfo && tsc -p tsconfig.client.json --incremental --tsBuildInfoFile node_modules/.cache/types/tsconfig.client.tsbuildinfo",
     "lint": "npm run lint:code && npm run lint:format",
     "lint:code": "eslint .",
-    "lint:format": "prettier --check .",
+    "lint:format": "prettier --check --cache --cache-strategy content .",
     "arch": "depcruise src",
     "format": "prettier --write .",
     "unused": "knip",
