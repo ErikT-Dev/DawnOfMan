@@ -12,7 +12,7 @@ import {
   TILE_FRAME,
 } from "./paint/frames.mjs";
 import { createRandom } from "./paint/random.mjs";
-import { isInClearing } from "./paint/scatter.mjs";
+import { withFreeClearing } from "./paint/scatter.mjs";
 import { drawThings } from "./paint/things.mjs";
 import { distanceOutsideTile, SIDES } from "./paint/tile_edge.mjs";
 import { paintPerson } from "./people/person.mjs";
@@ -63,10 +63,8 @@ const drawLand = (name, version, isCleared) => {
   const brush = createBrush(TILE_FRAME);
   const pools = land.poolsOf?.(createRandom(seed), look) ?? [];
   pools.forEach((pool) => paintPool(brush, pool));
-  const things = land.thingsOf(createRandom(seed), look).filter(({ spot, leavesTheClearing }) => {
-    return !(isCleared && leavesTheClearing === true && isInClearing(spot));
-  });
-  drawThings(brush, things);
+  const things = land.thingsOf(createRandom(seed), look);
+  drawThings(brush, isCleared ? withFreeClearing(things) : things);
   return { land, brush, offset: offsetOf(seed) };
 };
 

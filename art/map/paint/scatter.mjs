@@ -38,6 +38,9 @@ export const keptInside = (place) => {
 
 export const isInClearing = ({ x, y }) => Math.abs(x) < 108 && y > -88 && y < 74;
 
+export const withFreeClearing = (things) =>
+  things.filter(({ spot, leavesTheClearing }) => leavesTheClearing !== true || !isInClearing(spot));
+
 export const varied = (random, isMirrored, places) => {
   const side = isMirrored ? -1 : 1;
   return places.map(([x, y, width, height]) => ({

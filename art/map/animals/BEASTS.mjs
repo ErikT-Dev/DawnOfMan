@@ -1,4 +1,7 @@
+import { STAG } from "./STAG.mjs";
+
 export const BEASTS = {
+  stag: STAG,
   cow: {
     body: [
       [2, 30],

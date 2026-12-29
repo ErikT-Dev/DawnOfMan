@@ -25,7 +25,7 @@ const curveThrough = (points) => {
 };
 
 export const beast = (brush, random, { kind, x, y, size, isMirrored, rgb }) => {
-  const { body, limbs, patches, eye, feet } = BEASTS[kind];
+  const { body, limbs, patches, creases = [], eye, feet } = BEASTS[kind];
   const side = isMirrored ? -1 : 1;
   const placed = ([across, down]) => [x + side * (across - 50) * size, y + (down - 30) * size];
   const limb = (path, extra, style) => {
@@ -60,6 +60,8 @@ export const beast = (brush, random, { kind, x, y, size, isMirrored, rgb }) => {
       brush.dab(...placed([across, down]), spot, colour(SOOT, 1, 0.4));
     }
   });
+  const creaseWidth = Math.max(1, 1.6 * size);
+  creases.forEach((path) => brush.line(path.map(placed), creaseWidth, colour(SOOT, 1, 0.7)));
   const pupil = Math.max(1.3, 2 * size);
   brush.dab(...placed(eye), { long: pupil, short: pupil }, colour(SOOT));
 };

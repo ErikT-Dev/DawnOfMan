@@ -198,8 +198,9 @@
 
 .eventPicture {
   flex: none;
-  width: 46px;
-  height: 46px;
+  width: 54px;
+  height: 54px;
+  margin: -4px;
 }
 
 .eventText {
