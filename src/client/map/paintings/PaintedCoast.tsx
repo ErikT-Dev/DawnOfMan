@@ -7,6 +7,7 @@ import { landPaintingAt } from "./landPaintingAt";
 import type { MapPaintings } from "./MapPaintings";
 import { PAINTED_PLACES } from "./PAINTED_PLACES";
 import { PaintedPicture } from "./PaintedPicture";
+import { paintingNameOnHex } from "./paintingNameOnHex";
 import { PAINTING_RENDER_ORDERS } from "./PAINTING_RENDER_ORDERS";
 
 type Props = {
@@ -25,7 +26,8 @@ export function PaintedCoast({ view, pieces, paintings }: Props): ReactElement {
     <>
       {pieces.map((piece) => {
         const { at, painting } = piece;
-        const picture = paintings?.[painting];
+        const hex = view.hexes.find((candidate) => candidate.at === at);
+        const picture = paintings?.[paintingNameOnHex(hex, painting)];
         return picture === undefined ? null : (
           <PaintedPicture
             key={`${at} ${painting}`}

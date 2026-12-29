@@ -7,6 +7,7 @@ import { frontPaintingNameOf } from "./frontPaintingNameOf";
 import { landPaintingNameOf } from "./landPaintingNameOf";
 import type { LandPaintingPart } from "./LandPaintingPart";
 import type { MapPaintings } from "./MapPaintings";
+import { paintingNameOnHex } from "./paintingNameOnHex";
 
 export function landPaintingAt(
   paintings: MapPaintings | null,
@@ -20,5 +21,6 @@ export function landPaintingAt(
   if (name === null) {
     return null;
   }
-  return paintings?.[part === "whole" ? name : frontPaintingNameOf(name)] ?? null;
+  const picture = part === "whole" ? name : frontPaintingNameOf(name);
+  return paintings?.[paintingNameOnHex(hex, picture)] ?? null;
 }

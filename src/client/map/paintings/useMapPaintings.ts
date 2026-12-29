@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
 import { ImageLoader } from "three";
 import type { MapModelPart } from "../MapModelPart";
+import { exhaustedPaintingNameOf } from "./exhaustedPaintingNameOf";
 import { MAP_PAINTINGS } from "./MAP_PAINTINGS";
 import type { MapPaintings } from "./MapPaintings";
 import type { NamedPainting } from "./NamedPainting";
 import { paintingFileOf } from "./paintingFileOf";
 import { paintingGeometry } from "./paintingGeometry";
 import { paintingMaterial } from "./paintingMaterial";
+import type { PaintingLayer } from "./PaintingLayer";
 import { PaintingTexture } from "./PaintingTexture";
+
+const LAYERS_OF_THE_LAND: ReadonlyArray<PaintingLayer> = ["land", "coast"];
 
 async function loadPainting(
   loader: ImageLoader,
@@ -16,12 +20,17 @@ async function loadPainting(
   const file = paintingFileOf(name);
   try {
     const picture = new PaintingTexture(await loader.loadAsync(file));
-    return [
-      [
-        name,
-        { geometry: paintingGeometry(frame, outline), material: paintingMaterial(picture, layer) },
-      ],
-    ];
+    const geometry = paintingGeometry(frame, outline);
+    const painting = [name, { geometry, material: paintingMaterial(picture, layer) }] as const;
+    return LAYERS_OF_THE_LAND.includes(layer)
+      ? [
+          painting,
+          [
+            exhaustedPaintingNameOf(name),
+            { geometry, material: paintingMaterial(picture, layer, name) },
+          ],
+        ]
+      : [painting];
   } catch {
     console.error(`The map painting ${file} did not load.`);
     return [];

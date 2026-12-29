@@ -4,9 +4,8 @@ import type { HexKey } from "../../shared/HexKey";
 import type { Seat } from "../../shared/Seat";
 import type { Settlement } from "../../shared/Settlement";
 import { hexCentre } from "../hexCentre";
-import { ExhaustionCounterMarker } from "./ExhaustionCounterMarker";
 import type { HexBoard } from "./HexBoard";
-import { HexBoardWithBadges } from "./HexBoardWithBadges";
+import { HexBoardWithStones } from "./HexBoardWithStones";
 import type { MapModelPart } from "./MapModelPart";
 import type { MapPaintings } from "./paintings/MapPaintings";
 import { PaintedTile } from "./paintings/PaintedTile";
@@ -56,17 +55,14 @@ export function HexTile(props: Props): ReactElement {
         {outlinedFor === null ? null : (
           <SettlementOutline radius={TILE_RADIUS} seat={outlinedFor} />
         )}
-        {hex.exhaustedBy === null ? null : (
-          <ExhaustionCounterMarker seat={hex.exhaustedBy} height={TILE_TOP + 0.04} />
-        )}
-        {board === null ? null : (
-          <HexBoardWithBadges
-            board={board}
-            paintings={paintings}
-            height={TILE_TOP + 0.01}
-            onChoose={onChoose}
-          />
-        )}
+        <HexBoardWithStones
+          at={hex.at}
+          board={board}
+          exhaustedBy={hex.exhaustedBy}
+          paintings={paintings}
+          height={TILE_TOP + 0.01}
+          onChoose={onChoose}
+        />
       </group>
     </>
   );

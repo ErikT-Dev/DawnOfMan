@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { hexCentre } from "../../hexCentre";
 import { hexPictureCamera } from "../hexPictureCamera";
 import { TILE_TOP } from "../TILE_TOP";
+import { exhaustedPaintingNameOf } from "./exhaustedPaintingNameOf";
 import { MAP_PAINTINGS } from "./MAP_PAINTINGS";
 import { outlineOfFrame } from "./outlineOfFrame";
 import { PAINTING_FRAMES } from "./PAINTING_FRAMES";
@@ -33,8 +34,12 @@ it("names a painting that fails to load and keeps the others", async () => {
     expect(result.current).not.toBeNull();
   });
   expect(logged).toHaveBeenCalledExactlyOnceWith(`The map painting ${MISSING} did not load.`);
-  expect(result.current?.["forest-1"]).toBeUndefined();
-  expect(Object.keys(result.current ?? {})).toHaveLength(MAP_PAINTINGS.length - 1);
+  const missing = MAP_PAINTINGS.filter(({ name }) => result.current?.[name] === undefined);
+  expect(missing.map(({ name }) => name)).toEqual(["forest-1"]);
+  const greyed = MAP_PAINTINGS.filter(
+    ({ name }) => result.current?.[exhaustedPaintingNameOf(name)] !== undefined,
+  );
+  expect(new Set(greyed.map(({ layer }) => layer))).toEqual(new Set(["land", "coast"]));
 });
 
 it("lays a tile's painting over exactly its hex, seen from the camera", () => {
