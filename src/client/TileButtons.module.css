@@ -11,14 +11,17 @@
 .label,
 .action,
 .closed {
+  --label-colour: var(--colour-tile-choice);
+  --label-painting: url("/map/label-gold.webp");
+
   position: absolute;
   box-sizing: border-box;
   min-width: 24px;
   min-height: 24px;
-  padding: 0.15em 0.75em 0.25em;
-  border: 2px solid var(--colour-ground);
-  border-radius: 2em;
-  background: var(--colour-tile-choice);
+  padding: 0.17em 0.75em;
+  border: 0 solid transparent;
+  border-image: var(--label-painting) 0 20.83% fill / 0 1.43em / 0.4em stretch;
+  background: var(--label-colour) content-box;
   color: var(--colour-ground);
   font-family: var(--font-body);
   font-weight: var(--font-weight-bold);
@@ -31,23 +34,35 @@
 
 .label:hover,
 .action:hover {
-  background: var(--colour-selection);
+  filter: brightness(1.12);
+}
+
+.label:active,
+.action:active {
+  filter: brightness(0.88);
 }
 
 .action {
+  --label-colour: var(--colour-button-primary);
+  --label-painting: url("/map/label-action.webp");
+
   z-index: 1;
   min-height: 32px;
-  border-color: var(--colour-selection);
-  background: var(--colour-button-primary);
-  box-shadow: var(--shadow-board);
+  padding: 0.3em 1em;
+  font-family: var(--font-painted);
 }
 
 .pale {
-  background: var(--colour-selection);
+  --label-colour: var(--colour-selection);
+  --label-painting: url("/map/label-pale.webp");
 }
 
 .closed {
-  background: var(--colour-tile-closed);
+  --label-colour: var(--colour-tile-closed);
+  --label-painting: url("/map/label-closed.webp");
+
+  display: grid;
+  align-items: center;
   color: var(--colour-text);
   cursor: default;
   pointer-events: none;
@@ -57,6 +72,19 @@
   width: 24px;
   height: 24px;
   padding: 0;
+  border-image: none;
+  background: none;
+}
+
+.mark::before {
+  position: absolute;
+  inset: -5px;
+  background: url("/map/mark-gold.webp") center / contain no-repeat;
+  content: "";
+}
+
+.pale.mark::before {
+  background-image: url("/map/mark-pale.webp");
 }
 
 .label:focus-visible,

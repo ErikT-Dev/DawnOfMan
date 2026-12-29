@@ -63,7 +63,7 @@ export function SelectedHexDrawing(props: Props): ReactElement {
             );
           })}
           <PaintedCoast view={hexView} pieces={coast} paintings={paintings} />
-          <MapEvents view={hexView} paintings={paintings} selected={null} />
+          <MapEvents view={hexView} paintings={paintings} />
           <MapPieces view={hexView} models={models} paintings={paintings} onChoose={null} />
         </>,
         scene,

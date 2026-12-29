@@ -49,6 +49,10 @@
   --colour-selection: #fff3c4;
   --colour-selection-fill: #fff6d8;
   --colour-tile-choice: #ffd45e;
+  --colour-torch-line: #ffd67a;
+  --colour-torch-line-picked: #ffeaa2;
+  --colour-torch-light: #bd6a13;
+  --colour-pale-light: #9c8a66;
   --colour-found-glow: #ffb52e;
   --colour-found-edge: #fff0a8;
   --colour-not-found: #14110f;

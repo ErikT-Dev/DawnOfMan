@@ -3,6 +3,7 @@ import { campGround } from "./finish/camp_ground.mjs";
 import { finishPainting } from "./finish/finish_painting.mjs";
 import { coverOf, landGround } from "./finish/land_ground.mjs";
 import { LANDS } from "./lands/LANDS.mjs";
+import { tileShade } from "./finish/tile_shade.mjs";
 import { createBrush } from "./paint/brush.mjs";
 import {
   BADGE_FRAME,
@@ -10,6 +11,7 @@ import {
   FLAG_FRAME,
   GROUP_FRAME,
   HUMAN_FRAME,
+  LABEL_FRAME,
   TILE_FRAME,
 } from "./paint/frames.mjs";
 import { createRandom } from "./paint/random.mjs";
@@ -26,6 +28,7 @@ import { EVENT_STRIPS, paintEventStrip } from "./pieces/event_strip.mjs";
 import { field } from "./pieces/field.mjs";
 import { flag } from "./pieces/flag.mjs";
 import { human } from "./pieces/human.mjs";
+import { LABELS, paintLabel } from "./pieces/label.mjs";
 import { paintPebble } from "./pieces/pebble.mjs";
 import { pen } from "./pieces/pen.mjs";
 import { settlement } from "./pieces/settlement.mjs";
@@ -210,6 +213,24 @@ const paintedBoardParts = [
   ]),
 ];
 
+const paintTileShade = () =>
+  finishPainting(createBrush(TILE_FRAME), {
+    offset: offsetOf(0),
+    groundAt: tileShade,
+    shadowReach: () => 0,
+    warmth: NO_WARMTH,
+  });
+
+const paintedLabels = Object.entries(LABELS).map(([name, look]) => [
+  `label-${name}`,
+  () => paintLabel(LABEL_FRAME, createRandom(61), look),
+]);
+
+const paintedMarks = ["gold", "pale"].map((name) => [
+  `mark-${name}`,
+  () => paintPebble(BADGE_FRAME, createRandom(91), LABELS[name].paint, false),
+]);
+
 export const PAINTINGS = Object.fromEntries([
   ...paintedLands,
   ...paintedFronts,
@@ -217,6 +238,9 @@ export const PAINTINGS = Object.fromEntries([
   ...paintedPieces,
   ...paintedBoardParts,
   ...EVENT_PAINTINGS,
+  ...paintedLabels,
+  ...paintedMarks,
+  ["tile-shade", paintTileShade],
   ["pen", () => paintDomestication(pen)],
   ["field", () => paintDomestication(field)],
   ["board", () => paintBoard(BOARD_FRAME, createRandom(61), null)],

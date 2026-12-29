@@ -27,6 +27,7 @@ import type { PaintingFrame } from "./PaintingFrame";
 import type { PaintingLayer } from "./PaintingLayer";
 import { PAINTING_FRAMES } from "./PAINTING_FRAMES";
 import { piecePaintingNameOf } from "./piecePaintingNameOf";
+import { TILE_SHADE_PAINTING } from "./TILE_SHADE_PAINTING";
 import { unitPaintingNameOf } from "./unitPaintingNameOf";
 
 function paintingsOfLand(land: LandType): ReadonlyArray<string> {
@@ -72,6 +73,7 @@ export const MAP_PAINTINGS: ReadonlyArray<NamedPainting> = [
   ...COASTS,
   ...EVENT_PAINTINGS.onTheTile.map((name) => wholePainting(name, PAINTING_FRAMES.tile, "event")),
   ...EVENT_PAINTINGS.standing.map((name) => wholePainting(name, PAINTING_FRAMES.event, "event")),
+  wholePainting(TILE_SHADE_PAINTING, PAINTING_FRAMES.tile, "piece"),
   ...DOMESTICATIONS.map((kind) =>
     wholePainting(DOMESTICATION_MODEL_NAMES[kind], PAINTING_FRAMES.tile, "piece"),
   ),

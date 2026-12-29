@@ -11,7 +11,6 @@ type Props = {
   readonly spot: EventSpot;
   readonly room: EventRoom;
   readonly isSettled: boolean;
-  readonly isSelected: boolean;
   readonly paintings: MapPaintings | null;
 };
 

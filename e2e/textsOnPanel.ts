@@ -23,8 +23,9 @@ export async function textsOnPanel(page: Page, picture: string): Promise<Readonl
           return [];
         }
         opacity *= Number(style.opacity);
-        if (style.backgroundImage.includes("-panels/")) {
-          if (!style.backgroundImage.includes(address)) {
+        const pictures = `${style.backgroundImage} ${style.borderImageSource}`;
+        if (pictures.includes("-panels/") || pictures.includes("/label-")) {
+          if (!pictures.includes(address)) {
             return [];
           }
           const colour = colourOf(getComputedStyle(holder).color, opacity);

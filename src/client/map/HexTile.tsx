@@ -7,12 +7,12 @@ import { hexCentre } from "../hexCentre";
 import { ExhaustionCounterMarker } from "./ExhaustionCounterMarker";
 import type { HexBoard } from "./HexBoard";
 import { HexBoardWithBadges } from "./HexBoardWithBadges";
-import { HexOutlines } from "./HexOutlines";
 import type { MapModelPart } from "./MapModelPart";
 import type { MapPaintings } from "./paintings/MapPaintings";
 import { PaintedTile } from "./paintings/PaintedTile";
 import { PaintedTileBase } from "./paintings/PaintedTileBase";
 import { settlementPaintingOf } from "./paintings/settlementPaintingOf";
+import { SettlementOutline } from "./SettlementOutline";
 import { TileShape } from "./TileShape";
 import { TILE_TOP } from "./TILE_TOP";
 
@@ -24,7 +24,6 @@ type Props = {
   readonly paintings: MapPaintings | null;
   readonly board: HexBoard | null;
   readonly settled: SettledBy | null;
-  readonly isSelected: boolean;
   readonly onChoose: (at: HexKey) => void;
 };
 
@@ -39,8 +38,9 @@ function drawnOutlineOf(paintings: MapPaintings | null, settled: SettledBy | nul
 }
 
 export function HexTile(props: Props): ReactElement {
-  const { hex, painting, paintings, board, settled, isSelected, onChoose } = props;
+  const { hex, painting, paintings, board, settled, onChoose } = props;
   const [x, z] = hexCentre(hex.at);
+  const outlinedFor = drawnOutlineOf(paintings, settled);
   return (
     <>
       {painting === null ? null : <PaintedTile at={hex.at} land={hex.land} painting={painting} />}
@@ -53,11 +53,9 @@ export function HexTile(props: Props): ReactElement {
         >
           {painting === null ? <TileShape hex={hex} radius={TILE_RADIUS} /> : <PaintedTileBase />}
         </group>
-        <HexOutlines
-          radius={TILE_RADIUS}
-          settledBy={drawnOutlineOf(paintings, settled)}
-          isSelected={isSelected}
-        />
+        {outlinedFor === null ? null : (
+          <SettlementOutline radius={TILE_RADIUS} seat={outlinedFor} />
+        )}
         {hex.exhaustedBy === null ? null : (
           <ExhaustionCounterMarker seat={hex.exhaustedBy} height={TILE_TOP + 0.04} />
         )}

@@ -10,6 +10,7 @@ import {
   FLAG_FRAME,
   GROUP_FRAME,
   HUMAN_FRAME,
+  LABEL_FRAME,
   TILE_FRAME,
 } from "./paint/frames.mjs";
 
@@ -40,6 +41,8 @@ const FRAMES_OF_PIECES = {
   board: BOARD_FRAME,
   flag: FLAG_FRAME,
   human: HUMAN_FRAME,
+  label: LABEL_FRAME,
+  mark: BADGE_FRAME,
   warrior: GROUP_FRAME,
   leader: GROUP_FRAME,
   deer: EVENT_FRAME,
@@ -53,7 +56,7 @@ const FRAMES_OF_PIECES = {
 const frameOf = (name) => FRAMES_OF_PIECES[name.split("-")[0]] ?? TILE_FRAME;
 
 const qualityOfAlpha = (name) =>
-  name.startsWith("event-edge") || frameOf(name) === EVENT_FRAME
+  /^(?:event-edge|label)/u.test(name) || frameOf(name) === EVENT_FRAME
     ? QUALITY_OF_SOFT_ALPHA
     : QUALITY_OF_ALPHA;
 

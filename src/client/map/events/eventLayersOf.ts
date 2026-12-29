@@ -20,7 +20,6 @@ type EventOnTile = {
   readonly spot: EventSpot;
   readonly room: EventRoom;
   readonly isSettled: boolean;
-  readonly isSelected: boolean;
 };
 
 type EventLayer = PlacedEventPart & { readonly layerOrder: number };
@@ -36,7 +35,7 @@ function standingOn({ at, spot, room }: EventOnTile): ReadonlyArray<PlacedEventP
 }
 
 export function eventLayersOf(event: EventOnTile): ReadonlyArray<EventLayer> {
-  const { at, spot, room, isSettled, isSelected } = event;
+  const { at, spot, room, isSettled } = event;
   const { storm, eventEdge, eventUnderPieces, eventBesidePieces, stormSky } =
     PAINTING_RENDER_ORDERS;
   if (spot === "Inhospitable") {
@@ -51,6 +50,6 @@ export function eventLayersOf(event: EventOnTile): ReadonlyArray<EventLayer> {
     ...part,
     layerOrder: orders[index] ?? orders[0],
   }));
-  const edgePlace = eventEdgePlaceOf(isSettled, isSelected);
+  const edgePlace = eventEdgePlaceOf(isSettled);
   return [layerOf(EVENT_EDGE_PAINTINGS[spot], edgePlace, eventEdge), ...standing];
 }

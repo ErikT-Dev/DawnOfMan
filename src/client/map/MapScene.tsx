@@ -12,7 +12,7 @@ import { HexTile } from "./HexTile";
 import { landPaintingAt } from "./paintings/landPaintingAt";
 import { MapPieces } from "./MapPieces";
 import { MapScenery } from "./MapScenery";
-import { TileGlow } from "./TileGlow";
+import { TileGlows } from "./TileGlows";
 import { UndiscoveredTile } from "./UndiscoveredTile";
 
 type Props = MapArt & {
@@ -28,11 +28,7 @@ type Props = MapArt & {
 function WholeMapScene(props: Props): ReactElement {
   const { view, selected, pointed, foundTiles, boards, models, paintings } = props;
   const { tileChoosing, onChoose } = props;
-  const { choice, picked } = tileChoosing;
-  const choosable = choice?.tiles ?? [];
-  function hasEdge(at: HexKey): boolean {
-    return settlementOnHex(view, at) !== null || foundTiles?.includes(at) === true;
-  }
+  const choosable = tileChoosing.choice?.tiles ?? [];
   return (
     <>
       <MapScenery view={view} paintings={paintings} />
@@ -45,29 +41,28 @@ function WholeMapScene(props: Props): ReactElement {
             paintings={paintings}
             board={boards.find((board) => board.at === hex.at) ?? null}
             settled={settlementOnHex(view, hex.at)}
-            isSelected={hex.at === selected}
             onChoose={onChoose}
           />
         ) : (
           <UndiscoveredTile key={hex.at} at={hex.at} onChoose={onChoose} />
         ),
       )}
-      <MapEvents view={view} paintings={paintings} selected={selected} />
+      <MapEvents view={view} paintings={paintings} />
       <Fog hexes={view.hexes} />
-      {choosable.map(({ at, tone }) => (
-        <TileGlow
-          key={at}
-          at={at}
-          tone={tone}
-          isInsideEdge={hasEdge(at)}
-          isPicked={at === picked?.at}
-        />
-      ))}
-      {pointed === null ? null : (
-        <TileGlow at={pointed} tone="pale" isInsideEdge={hasEdge(pointed)} isPicked />
-      )}
+      <TileGlows
+        view={view}
+        selected={selected}
+        pointed={pointed}
+        foundTiles={foundTiles}
+        tileChoosing={tileChoosing}
+      />
       <MapPieces view={view} models={models} paintings={paintings} onChoose={onChoose} />
-      <FoundTiles hexes={view.hexes} found={foundTiles} choosable={choosable.map(({ at }) => at)} />
+      <FoundTiles
+        hexes={view.hexes}
+        found={foundTiles}
+        choosable={choosable.map(({ at }) => at)}
+        paintings={paintings}
+      />
     </>
   );
 }

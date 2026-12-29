@@ -1,50 +1,36 @@
 import { useMemo, type ReactElement } from "react";
 import type { HexKey } from "../../shared/HexKey";
 import { hexCentre } from "../hexCentre";
-import { readDesignToken } from "../readDesignToken";
-import type { TileToChoose } from "../TileToChoose";
+import { tileOrderOf } from "./paintings/tileOrderOf";
 import { TILE_TOP } from "./TILE_TOP";
-import { TILE_GLOW_RENDER_ORDER } from "./TILE_GLOW_RENDER_ORDER";
-import { overlayMaterial } from "./overlayMaterial";
+import { TORCH_LOOKS } from "./TORCH_LOOKS";
+import { torchMaterial } from "./torchMaterial";
 
 type Props = {
   readonly at: HexKey;
-  readonly tone: TileToChoose["tone"];
-  readonly isInsideEdge: boolean;
-  readonly isPicked: boolean;
+  readonly look: keyof typeof TORCH_LOOKS;
+  readonly edgesOutside: number;
+  readonly layerOrder: number;
 };
 
-const TONE_TOKENS = { gold: "--colour-tile-choice", pale: "--colour-selection" } as const;
-const RIM = 0.95;
-const RIM_INSIDE_EDGE = 0.86;
-const RING_WIDTH = 0.1;
-const PICKED_RING_WIDTH = 0.16;
-const FILL_OPACITY = 0.2;
-const PICKED_FILL_OPACITY = 0.34;
+const EDGE_WIDTH = 16;
 const HEIGHT = TILE_TOP + 0.05;
-const POINT_UP = Math.PI / 2;
+const SIZE = [2.08, 2.4] as const;
 
-export function TileGlow({ at, tone, isInsideEdge, isPicked }: Props): ReactElement {
+export function TileGlow({ at, look, edgesOutside, layerOrder }: Props): ReactElement {
   const [x, z] = hexCentre(at);
-  const rim = isInsideEdge ? RIM_INSIDE_EDGE : RIM;
-  const inside = rim - (isPicked ? PICKED_RING_WIDTH : RING_WIDTH);
-  const materials = useMemo(() => {
-    const colour = readDesignToken(TONE_TOKENS[tone]);
-    return {
-      ring: overlayMaterial(colour, 1),
-      fill: overlayMaterial(colour, isPicked ? PICKED_FILL_OPACITY : FILL_OPACITY),
-    };
-  }, [isPicked, tone]);
+  const material = useMemo(
+    () => torchMaterial(TORCH_LOOKS[look], { centre: [x, z], inset: edgesOutside * EDGE_WIDTH }),
+    [look, x, z, edgesOutside],
+  );
   return (
-    <group position={[x, HEIGHT, z]} rotation={[-Math.PI / 2, 0, 0]}>
-      <mesh renderOrder={TILE_GLOW_RENDER_ORDER}>
-        <circleGeometry args={[inside, 6, POINT_UP]} />
-        <meshBasicMaterial args={materials.fill} />
-      </mesh>
-      <mesh renderOrder={TILE_GLOW_RENDER_ORDER}>
-        <ringGeometry args={[inside, rim, 6, 1, POINT_UP]} />
-        <meshBasicMaterial args={materials.ring} />
-      </mesh>
-    </group>
+    <mesh
+      position={[x, HEIGHT, z]}
+      rotation={[-Math.PI / 2, 0, 0]}
+      renderOrder={layerOrder + tileOrderOf(at)}
+    >
+      <planeGeometry args={[...SIZE]} />
+      <shaderMaterial args={material} />
+    </mesh>
   );
 }

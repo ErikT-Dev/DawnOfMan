@@ -14,7 +14,7 @@ const ROOMS: ReadonlyArray<EventRoom> = [
   "right side",
   "none",
 ];
-const ALONE = { room: "whole tile", isSettled: false, isSelected: false } as const;
+const ALONE = { room: "whole tile", isSettled: false } as const;
 const HALF_A_SMALL_BOARD = 75;
 
 function lookOf(spot: (typeof EVENT_SPOT_NAMES)[number], at: HexKey): string {
@@ -67,12 +67,10 @@ describe("eventLayersOf", () => {
     }
   });
 
-  it("draws the edge inside a settlement's outline, and inside the selection's", () => {
-    const [whole, settled, selected] = [
-      ALONE,
-      { ...ALONE, isSettled: true },
-      { ...ALONE, isSettled: true, isSelected: true },
-    ].map((tile) => eventLayersOf({ ...tile, at: "0,0", spot: "Plenty" })[0]?.place.size ?? 0);
-    expect([whole, settled, selected]).toEqual([1, 0.91, 0.76]);
+  it("draws the edge inside a settlement's outline", () => {
+    const [whole, settled] = [ALONE, { ...ALONE, isSettled: true }].map(
+      (tile) => eventLayersOf({ ...tile, at: "0,0", spot: "Plenty" })[0]?.place.size ?? 0,
+    );
+    expect([whole, settled]).toEqual([1, 0.91]);
   });
 });
