@@ -6,6 +6,7 @@ const QUOTED_PLACE = /"(-?\d+,-?\d+)"/gu;
 
 export function findShorelineLeaks(
   message: ServerMessage,
+  text: string,
   state: GameState,
 ): ReadonlyArray<string> {
   if (message.type.startsWith("chat")) {
@@ -16,7 +17,7 @@ export function findShorelineLeaks(
       ? message.view.hexes.filter(({ kind }) => kind === "face_up").map(({ at }) => at)
       : state.hexes.filter(({ isFaceUp }) => isFaceUp).map(({ at }) => at);
   const inSight = new Set<string>([...faceUpPlaces, ...faceUpPlaces.flatMap(hexNeighbours)]);
-  const named = [...JSON.stringify(message).matchAll(QUOTED_PLACE)].flatMap(([, at]) => at ?? []);
+  const named = [...text.matchAll(QUOTED_PLACE)].flatMap(([, at]) => at ?? []);
   return [...new Set(named)]
     .filter((at) => !inSight.has(at))
     .map((at) => `the place ${at}, which is out of sight`);

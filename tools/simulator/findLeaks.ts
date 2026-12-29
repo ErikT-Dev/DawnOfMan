@@ -81,7 +81,7 @@ export function findLeaks(
   ];
   return [
     ...leaks.map((leak) => ({ id: ID, leak })),
-    ...findShorelineLeaks(message, hidden.state).map((leak) => ({ id: SHORELINE_ID, leak })),
+    ...findShorelineLeaks(message, text, hidden.state).map((leak) => ({ id: SHORELINE_ID, leak })),
   ].map(({ id, leak }) => ({
     id,
     problem: `a ${message.type} message to seat ${String(hidden.seat)} holds ${leak}`,

@@ -4,45 +4,51 @@ import type { PlayedMatch } from "./PlayedMatch.ts";
 import type { SimulatedMatch } from "./SimulatedMatch.ts";
 import type { SimulationOptions } from "./SimulationOptions.ts";
 
-function simulateOnWorker(
-  chunk: ReadonlyArray<SimulationOptions>,
-): Promise<ReadonlyArray<SimulatedMatch>> {
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL("./simulationWorker.ts", import.meta.url), {
-      workerData: chunk,
-    });
-    worker.once("message", (matches: ReadonlyArray<SimulatedMatch>) => {
-      resolve(matches);
-    });
-    worker.once("error", reject);
-    worker.once("exit", (code) => {
-      reject(new Error(`a simulation worker exited with code ${String(code)}`));
-    });
-  });
-}
+const THREADS_PER_WORKER = 2;
 
-function matchAt(
-  results: ReadonlyArray<ReadonlyArray<SimulatedMatch>>,
-  index: number,
-  workerCount: number,
-): SimulatedMatch {
-  const match = results[index % workerCount]?.[Math.floor(index / workerCount)];
-  if (match === undefined) {
-    throw new Error(`a simulation worker returned no match for entry ${String(index)}`);
-  }
-  return match;
+function simulateOn(worker: Worker, options: SimulationOptions): Promise<SimulatedMatch> {
+  return new Promise((resolve, reject) => {
+    function stopListening(): void {
+      worker.off("message", finish);
+      worker.off("error", fail);
+      worker.off("exit", failOnExit);
+    }
+    function finish(match: SimulatedMatch): void {
+      stopListening();
+      resolve(match);
+    }
+    function fail(error: unknown): void {
+      stopListening();
+      reject(error instanceof Error ? error : new Error(String(error)));
+    }
+    function failOnExit(code: number): void {
+      fail(new Error(`a simulation worker exited with code ${String(code)}`));
+    }
+    worker.on("message", finish);
+    worker.on("error", fail);
+    worker.on("exit", failOnExit);
+    worker.postMessage(options);
+  });
 }
 
 export async function simulateInParallel(
   optionsList: ReadonlyArray<SimulationOptions>,
 ): Promise<ReadonlyArray<PlayedMatch>> {
-  const workerCount = Math.max(1, Math.min(availableParallelism(), optionsList.length));
-  const chunks = [...Array(workerCount).keys()].map((worker) =>
-    optionsList.filter((options, index) => index % workerCount === worker),
-  );
-  const results = await Promise.all(chunks.map(simulateOnWorker));
-  return optionsList.map((options, index) => ({
-    options,
-    match: matchAt(results, index, workerCount),
-  }));
+  const waiting = optionsList.entries();
+  const played: Array<PlayedMatch> = [];
+
+  async function playWaiting(): Promise<void> {
+    const worker = new Worker(new URL("./simulationWorker.ts", import.meta.url));
+    try {
+      for (const [index, options] of waiting) {
+        played[index] = { options, match: await simulateOn(worker, options) };
+      }
+    } finally {
+      await worker.terminate();
+    }
+  }
+
+  const workerCount = Math.max(1, Math.floor(availableParallelism() / THREADS_PER_WORKER));
+  await Promise.all(Array.from({ length: workerCount }, playWaiting));
+  return played;
 }
