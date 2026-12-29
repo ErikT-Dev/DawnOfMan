@@ -6690,3 +6690,17 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      baskets with herbs, berries, both or nothing. All birds are ochre, as in the pictures; before, they had 3 colours. Option: only other places for the same animals. Easy to undo.
   4. **The fog covers small parts of a storm and of the silver and green edges,** as in the approved pictures and as on every other tile. Before, they lay over the fog. Option: over the fog. Easy to undo.
 - **Where:** `art/map/events/`, `art/map/animals/`, `src/client/map/events/`, `src/client/map/SelectedHexDrawing.tsx`, `public/map/`.
+
+## Q194. Choosing on the map, painted (phase 18, item 6.1)
+
+- **From:** the builder of item 6.1 (2026-12-29).
+- **Questions and solutions:**
+  1. **What a selected tile looks like.** The approved pictures show only the pale border of the board. UI2.2 asks for a strong highlight, and any discovered tile can be selected. It has a rough pale edge with a soft light, thinner than before, inside
+     the tribe's outline and inside the silver or green edge of an event, so that all of them show. Nothing lies over the middle of the tile. A tile pointed at in a list has the same edge, wider and brighter. Option: only the border of the board. Easy to undo.
+  2. **The words on the orange button of a clicked tile are in the painted font,** as UI2.1 asks for the words on buttons. The approved picture shows them in the plain font, as it was drawn before the font was chosen for buttons. The gold and pale labels keep the plain
+     font, because they name what a tile is for. Option: the plain font on both. Easy to undo.
+  3. **What was not drawn:** "Stay here" is a pale label and a pale edge; a closed tile has a dark brown label with light text; the mark when zoomed far out is a gold pebble. Under the mouse a label is brighter, pressed it is darker. Easy to undo.
+  4. **Find.** A tile that matches has a rough, bright edge, wider and paler than the gold of a tile to choose. The other tiles are darkened by a painting in the tile's own outline; their boards stay bright, as before. Easy to undo.
+  5. **The glowing edges are computed on the graphics card,** as the fog is, so nothing is downloaded, they are sharp at every zoom, and they add light to the painting below. Option: a painting for each edge. Easy to undo.
+  6. **The check that text can be read covers the four painted labels too,** in the middle of each label, where the text is. Easy to undo.
+- **Where:** `src/client/map/TORCH_SHADER.ts`, `src/client/map/TORCH_LOOKS.ts`, `src/client/TileButtons.module.css`, `art/map/pieces/label.mjs`, `public/map/`, `e2e/expectReadableOnPanels.ts`.
