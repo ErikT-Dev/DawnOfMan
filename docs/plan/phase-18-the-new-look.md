@@ -136,10 +136,10 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
   - Steps: the coordinator starts the game on this computer from the phase branch and gives the owner the pictures, the measured figures and the address `http://localhost:8787`. The owner opens it, creates a
     room, joins it in a second (private) window, starts the match, and moves and zooms the map. Then the owner says "go on", or what to change.
   - Check: the owner says so. Done 2026-12-29: the owner has looked; items 2 to 7 go on.
-- [ ] **Publishing the rulebook page again** (item 17.2; claude.ai, "Dawn of Man rules"): the go-ahead. It can be given at any time, also now for the whole phase, as in phase 17. Until the page is published,
+- [x] **Publishing the rulebook page again** (item 17.2; claude.ai, "Dawn of Man rules"): the go-ahead. It can be given at any time, also now for the whole phase, as in phase 17. Until the page is published,
   `npm run check` fails at `harness:check` from the moment the page changes.
   - Steps: the owner says yes.
-  - Check: the owner says so.
+  - Check: the owner says so. Done 2026-12-29: "yes, publish it when it's finished". So it is published once, when 17.2 is finished and its checks pass, without asking again; not after 17.1, whose commit names the one failure of `harness:check`.
 - **To look at with the approval before the deploy** (nothing to do now): one page of pictures of the small things that were not drawn in the approved pictures (Finish, step 1).
 
 No secret, key, account or dashboard setting is needed. Maintenance needs nothing from the owner: `npm run release` switches it on, and the Deploy workflow
