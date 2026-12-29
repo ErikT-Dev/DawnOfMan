@@ -7,7 +7,7 @@ for (let index = 0; index < table.length; index++) {
   table[index] = state / 4294967296;
 }
 
-const valueAt = (x, y) => {
+export const noiseAt = (x, y) => {
   const column = Math.floor(x);
   const row = Math.floor(y);
   let u = x - column;
@@ -23,11 +23,18 @@ const valueAt = (x, y) => {
   return above * (1 - v) + below * v;
 };
 
+const SECOND_RANDOM = 9973;
+
+export const randomInCell = (column, row) => {
+  const cell = (column & 255) + SIZE * (row & 255);
+  return [table[cell], table[(cell + SECOND_RANDOM) % table.length]];
+};
+
 export const layeredNoise = (x, y, octaves) => {
   let strength = 0.5;
   let total = 0;
   for (let octave = 0; octave < octaves; octave++) {
-    total += strength * valueAt(x, y);
+    total += strength * noiseAt(x, y);
     x = x * 2.03 + 17.3;
     y = y * 2.03 + 9.1;
     strength *= 0.52;

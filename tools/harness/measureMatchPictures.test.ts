@@ -7,11 +7,11 @@ import { measureMatchPictures } from "./measureMatchPictures.ts";
 const FOLDER = mkdtempSync(join(tmpdir(), "match-pictures-"));
 
 it("sums the pictures of a match in kilobytes", () => {
-  const sea = join(FOLDER, "sea.webp");
+  const wall = join(FOLDER, "wall.webp");
   const slate = join(FOLDER, "slate.webp");
-  writeFileSync(sea, new Uint8Array(250_000));
+  writeFileSync(wall, new Uint8Array(250_000));
   writeFileSync(slate, new Uint8Array(50_400));
-  expect(measureMatchPictures([sea, slate])).toEqual({ budget: "match-pictures", value: 300 });
+  expect(measureMatchPictures([wall, slate])).toEqual({ budget: "match-pictures", value: 300 });
 });
 
 it("fails when a picture of a match is missing", () => {

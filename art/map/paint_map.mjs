@@ -1,15 +1,14 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
+import { openPainter } from "../open_painter.mjs";
 import { BOARD_FRAME, HUMAN_FRAME, TILE_FRAME } from "./paint/frames.mjs";
 
 const PAINTERS = 3;
 const QUALITY = 75;
 const QUALITY_OF_FRONTS = 60;
-const ORIGIN = "http://paint.localhost";
-const FOLDER = fileURLToPath(new URL(".", import.meta.url));
+const FOLDER = new URL(".", import.meta.url);
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -35,19 +34,6 @@ const frameOf = (name) => {
 
 const browser = await chromium.launch();
 
-const openPainter = async () => {
-  const page = await browser.newPage();
-  page.on("pageerror", (error) => console.error(error.message));
-  await page.route(`${ORIGIN}/**`, (route) => {
-    const { pathname } = new URL(route.request().url());
-    return pathname === "/"
-      ? route.fulfill({ contentType: "text/html", body: "<!doctype html>" })
-      : route.fulfill({ path: `${FOLDER}${pathname.slice(1)}`, contentType: "text/javascript" });
-  });
-  await page.goto(ORIGIN);
-  return page;
-};
-
 const paint = async (page, name) => {
   const url = await page.evaluate(async (wanted) => {
     const { PAINTINGS } = await import("/PAINTINGS.mjs");
@@ -61,7 +47,9 @@ const paint = async (page, name) => {
   console.log(`${name}: ${bytes.length} bytes`);
 };
 
-const painters = await Promise.all(Array.from({ length: PAINTERS }, openPainter));
+const painters = await Promise.all(
+  Array.from({ length: PAINTERS }, () => openPainter(browser, FOLDER)),
+);
 const allNames = await painters[0].evaluate(async () => {
   const { PAINTINGS } = await import("/PAINTINGS.mjs");
   return Object.keys(PAINTINGS);
