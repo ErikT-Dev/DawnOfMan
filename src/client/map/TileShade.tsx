@@ -3,7 +3,7 @@ import type { HexKey } from "../../shared/HexKey";
 import { hexCentre } from "../hexCentre";
 import { readDesignToken } from "../readDesignToken";
 import { FOUND_TILE_RENDER_ORDERS } from "./FOUND_TILE_RENDER_ORDERS";
-import type { MapModelPart } from "./MapModelPart";
+import type { MapPainting } from "./paintings/MapPainting";
 import { overlayMaterial } from "./overlayMaterial";
 import { PAINTED_PLACES } from "./paintings/PAINTED_PLACES";
 import { PaintedPicture } from "./paintings/PaintedPicture";
@@ -11,7 +11,7 @@ import { TILE_TOP } from "./TILE_TOP";
 
 type Props = {
   readonly at: HexKey;
-  readonly painting: MapModelPart | null;
+  readonly painting: MapPainting | null;
 };
 
 const PLAIN_OPACITY = 0.62;

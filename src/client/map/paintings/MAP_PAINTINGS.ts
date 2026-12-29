@@ -8,7 +8,6 @@ import { UNIT_KINDS } from "../../../shared/UNIT_KINDS";
 import type { UnitKind } from "../../../shared/UnitKind";
 import { landSlugOf } from "../../landSlugOf";
 import { COAST_LAYERS } from "../COAST_LAYERS";
-import { DOMESTICATION_MODEL_NAMES } from "../DOMESTICATION_MODEL_NAMES";
 import { EVENT_PAINTINGS } from "../events/EVENT_PAINTINGS";
 import { TILE_SIDES } from "../TILE_SIDES";
 import { badgePaintingNameOf } from "./badgePaintingNameOf";
@@ -18,6 +17,7 @@ import { boardPaintingNameOf } from "./boardPaintingNameOf";
 import { COAST_PAINTING_VERSIONS } from "./COAST_PAINTING_VERSIONS";
 import { coastPaintingNameOf } from "./coastPaintingNameOf";
 import { coastOutlineOf } from "./coastOutlineOf";
+import { DOMESTICATION_PAINTINGS } from "./DOMESTICATION_PAINTINGS";
 import { frontPaintingNameOf } from "./frontPaintingNameOf";
 import { LAND_PAINTING_VERSIONS } from "./LAND_PAINTING_VERSIONS";
 import type { NamedPainting } from "./NamedPainting";
@@ -75,7 +75,7 @@ export const MAP_PAINTINGS: ReadonlyArray<NamedPainting> = [
   ...EVENT_PAINTINGS.standing.map((name) => wholePainting(name, PAINTING_FRAMES.event, "event")),
   wholePainting(TILE_SHADE_PAINTING, PAINTING_FRAMES.tile, "piece"),
   ...DOMESTICATIONS.map((kind) =>
-    wholePainting(DOMESTICATION_MODEL_NAMES[kind], PAINTING_FRAMES.tile, "piece"),
+    wholePainting(DOMESTICATION_PAINTINGS[kind], PAINTING_FRAMES.tile, "piece"),
   ),
   ...SEATS.flatMap((seat) => [
     ...SETTLEMENT_LEVELS.map((level) =>

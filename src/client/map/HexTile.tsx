@@ -6,7 +6,7 @@ import type { Settlement } from "../../shared/Settlement";
 import { hexCentre } from "../hexCentre";
 import type { HexBoard } from "./HexBoard";
 import { HexBoardWithStones } from "./HexBoardWithStones";
-import type { MapModelPart } from "./MapModelPart";
+import type { MapPainting } from "./paintings/MapPainting";
 import type { MapPaintings } from "./paintings/MapPaintings";
 import { PaintedTile } from "./paintings/PaintedTile";
 import { PaintedTileBase } from "./paintings/PaintedTileBase";
@@ -19,7 +19,7 @@ type SettledBy = { readonly seat: Seat; readonly settlement: Settlement };
 
 type Props = {
   readonly hex: FaceUpHexView;
-  readonly painting: MapModelPart | null;
+  readonly painting: MapPainting | null;
   readonly paintings: MapPaintings | null;
   readonly board: HexBoard | null;
   readonly settled: SettledBy | null;

@@ -1,4 +1,3 @@
-import type { MapArt } from "./MapArt";
 import { createPortal, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type ReactElement } from "react";
 import { Scene } from "three";
@@ -11,13 +10,15 @@ import { drawHexPicture } from "./drawHexPicture";
 import { hexPictureCamera } from "./hexPictureCamera";
 import { MapLights } from "./MapLights";
 import { landPaintingAt } from "./paintings/landPaintingAt";
+import type { MapPaintings } from "./paintings/MapPaintings";
 import { PaintedCoast } from "./paintings/PaintedCoast";
 import { PaintedTile } from "./paintings/PaintedTile";
 import { MapPieces } from "./MapPieces";
 import { TileShape } from "./TileShape";
 import { viewOfOneHex } from "./viewOfOneHex";
 
-type Props = MapArt & {
+type Props = {
+  readonly paintings: MapPaintings | null;
   readonly view: PlayerView;
   readonly at: HexKey;
   readonly picture: HTMLCanvasElement;
@@ -27,7 +28,7 @@ type Props = MapArt & {
 const TILE_RADIUS = 0.985;
 
 export function SelectedHexDrawing(props: Props): ReactElement {
-  const { view, at, models, paintings, picture, screenScale } = props;
+  const { view, at, paintings, picture, screenScale } = props;
   const invalidate = useThree((three) => three.invalidate);
   const isOutdated = useRef(true);
   const scene = useMemo(() => new Scene(), []);
@@ -39,7 +40,7 @@ export function SelectedHexDrawing(props: Props): ReactElement {
   useEffect(() => {
     isOutdated.current = true;
     invalidate();
-  }, [picture, at, hexView, coast, models, paintings, screenScale, invalidate]);
+  }, [picture, at, hexView, coast, paintings, screenScale, invalidate]);
   useFrame(({ gl }) => {
     if (isOutdated.current) {
       isOutdated.current = false;
@@ -64,7 +65,7 @@ export function SelectedHexDrawing(props: Props): ReactElement {
           })}
           <PaintedCoast view={hexView} pieces={coast} paintings={paintings} />
           <MapEvents view={hexView} paintings={paintings} />
-          <MapPieces view={hexView} models={models} paintings={paintings} onChoose={null} />
+          <MapPieces view={hexView} paintings={paintings} onChoose={null} />
         </>,
         scene,
       )}

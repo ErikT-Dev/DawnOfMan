@@ -1,3 +1,3 @@
-import type { MapModelPart } from "../MapModelPart";
+import type { MapPainting } from "./MapPainting";
 
-export type MapPaintings = Readonly<Partial<Record<string, MapModelPart>>>;
+export type MapPaintings = Readonly<Partial<Record<string, MapPainting>>>;

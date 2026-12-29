@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import type { HexKey } from "../../../shared/HexKey";
 import { hexCentre } from "../../hexCentre";
-import type { MapModelPart } from "../MapModelPart";
+import type { MapPainting } from "./MapPainting";
 import { TILE_TOP } from "../TILE_TOP";
 import { PAINTER_UNIT } from "./PAINTER_UNIT";
 import { CAMERA_TILT } from "../CAMERA_TILT";
@@ -10,7 +10,7 @@ import { tileOrderOf } from "./tileOrderOf";
 
 type Props = {
   readonly at: HexKey;
-  readonly painting: MapModelPart;
+  readonly painting: MapPainting;
   readonly place: PaintedPlace;
   readonly layerOrder: number;
   readonly isMirrored?: boolean;

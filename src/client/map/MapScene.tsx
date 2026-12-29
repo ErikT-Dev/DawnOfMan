@@ -1,4 +1,3 @@
-import type { MapArt } from "./MapArt";
 import { memo, type ReactElement } from "react";
 import type { HexKey } from "../../shared/HexKey";
 import type { PlayerView } from "../../shared/PlayerView";
@@ -10,12 +9,14 @@ import { FoundTiles } from "./FoundTiles";
 import type { HexBoard } from "./HexBoard";
 import { HexTile } from "./HexTile";
 import { landPaintingAt } from "./paintings/landPaintingAt";
+import type { MapPaintings } from "./paintings/MapPaintings";
 import { MapPieces } from "./MapPieces";
 import { MapScenery } from "./MapScenery";
 import { TileGlows } from "./TileGlows";
 import { UndiscoveredTile } from "./UndiscoveredTile";
 
-type Props = MapArt & {
+type Props = {
+  readonly paintings: MapPaintings | null;
   readonly view: PlayerView;
   readonly selected: HexKey | null;
   readonly pointed: HexKey | null;
@@ -26,7 +27,7 @@ type Props = MapArt & {
 };
 
 function WholeMapScene(props: Props): ReactElement {
-  const { view, selected, pointed, foundTiles, boards, models, paintings } = props;
+  const { view, selected, pointed, foundTiles, boards, paintings } = props;
   const { tileChoosing, onChoose } = props;
   const choosable = tileChoosing.choice?.tiles ?? [];
   return (
@@ -56,7 +57,7 @@ function WholeMapScene(props: Props): ReactElement {
         foundTiles={foundTiles}
         tileChoosing={tileChoosing}
       />
-      <MapPieces view={view} models={models} paintings={paintings} onChoose={onChoose} />
+      <MapPieces view={view} paintings={paintings} onChoose={onChoose} />
       <FoundTiles
         hexes={view.hexes}
         found={foundTiles}

@@ -1,6 +1,6 @@
 import type { BufferGeometry, Material } from "three";
 
-export type MapModelPart = {
+export type MapPainting = {
   readonly geometry: BufferGeometry;
   readonly material: Material;
 };

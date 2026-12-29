@@ -1,4 +1,3 @@
-import type { MapArt } from "./MapArt";
 import type { ReactElement } from "react";
 import type { HexKey } from "../../shared/HexKey";
 import type { PlayerView } from "../../shared/PlayerView";
@@ -7,12 +6,14 @@ import { settlementOnHex } from "../settlementOnHex";
 import { unitOnHex } from "../unitOnHex";
 import { DomesticationPiece } from "./DomesticationPiece";
 import type { HexPiece } from "./HexPiece";
+import type { MapPaintings } from "./paintings/MapPaintings";
 import { PiecesOverTiles } from "./PiecesOverTiles";
 import { piecePlaceOf } from "./piecePlaceOf";
 import { SettlementPiece } from "./SettlementPiece";
 import { UnitPiece } from "./UnitPiece";
 
-type Props = MapArt & {
+type Props = {
+  readonly paintings: MapPaintings | null;
   readonly view: PlayerView;
   readonly onChoose: ((at: HexKey) => void) | null;
 };
@@ -44,7 +45,7 @@ function domesticationRank(view: PlayerView, seat: Seat, at: HexKey): number {
     .filter((tribe) => tribe.domesticated.some((domesticated) => domesticated.at === at)).length;
 }
 
-export function MapPieces({ view, models, paintings, onChoose }: Props): ReactElement {
+export function MapPieces({ view, paintings, onChoose }: Props): ReactElement {
   return (
     <>
       <PiecesOverTiles />
@@ -55,7 +56,6 @@ export function MapPieces({ view, models, paintings, onChoose }: Props): ReactEl
             seat={tribe.seat}
             settlement={settlement}
             place={placeOf(view, "settlement", settlement.at)}
-            models={models}
             paintings={paintings}
             onChoose={onChoose}
           />
@@ -75,7 +75,6 @@ export function MapPieces({ view, models, paintings, onChoose }: Props): ReactEl
               domesticated.at,
               domesticationRank(view, tribe.seat, domesticated.at),
             )}
-            models={models}
             paintings={paintings}
             onChoose={onChoose}
           />
@@ -89,7 +88,6 @@ export function MapPieces({ view, models, paintings, onChoose }: Props): ReactEl
             unit={unit}
             isAlone={piecesOnHex(view, unit.at).length === 1}
             place={placeOf(view, "unit", unit.at)}
-            models={models}
             paintings={paintings}
             onChoose={onChoose}
           />

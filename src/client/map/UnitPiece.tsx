@@ -1,22 +1,19 @@
 import type { ReactElement } from "react";
 import type { UnitView } from "../../shared/UnitView";
-import type { MapArt } from "./MapArt";
 import { PIECE_RENDER_ORDER } from "./PIECE_RENDER_ORDER";
 import { PieceMarker } from "./PieceMarker";
 import type { PieceOfTribe } from "./PieceOfTribe";
 import { PaintedPicture } from "./paintings/PaintedPicture";
 import { unitPaintingOf } from "./paintings/unitPaintingOf";
 import { unitPlaceOf } from "./paintings/unitPlaceOf";
-import { unitModelNameOf } from "./unitModelNameOf";
 
-type Props = PieceOfTribe &
-  MapArt & {
-    readonly unit: UnitView;
-    readonly isAlone: boolean;
-  };
+type Props = PieceOfTribe & {
+  readonly unit: UnitView;
+  readonly isAlone: boolean;
+};
 
 export function UnitPiece(props: Props): ReactElement {
-  const { seat, unit, isAlone, place, models, paintings, onChoose } = props;
+  const { seat, unit, isAlone, place, paintings, onChoose } = props;
   const painting = unitPaintingOf(paintings, seat, unit);
   if (painting !== null) {
     return (
@@ -30,13 +27,5 @@ export function UnitPiece(props: Props): ReactElement {
       </group>
     );
   }
-  return (
-    <PieceMarker
-      seat={seat}
-      at={unit.at}
-      place={place}
-      model={models?.[unitModelNameOf(unit)] ?? null}
-      onChoose={onChoose}
-    />
-  );
+  return <PieceMarker seat={seat} at={unit.at} place={place} onChoose={onChoose} />;
 }

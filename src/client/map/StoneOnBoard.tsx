@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import type { HexKey } from "../../shared/HexKey";
 import { BOARD_RENDER_ORDER } from "./BOARD_RENDER_ORDER";
 import { PaintingPlane } from "./PaintingPlane";
-import type { MapModelPart } from "./MapModelPart";
+import type { MapPainting } from "./paintings/MapPainting";
 import { PAINTER_UNIT } from "./paintings/PAINTER_UNIT";
 import { PAINTING_FRAMES } from "./paintings/PAINTING_FRAMES";
 import { PlainPlane } from "./PlainPlane";
@@ -11,7 +11,7 @@ import { UNSEEN_MATERIAL } from "./UNSEEN_MATERIAL";
 
 type Props = {
   readonly at: HexKey;
-  readonly painting: MapModelPart | null;
+  readonly painting: MapPainting | null;
   readonly plainColourToken: string;
   readonly icon: string;
   readonly place: readonly [number, number];

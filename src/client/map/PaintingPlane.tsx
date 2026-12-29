@@ -1,8 +1,8 @@
 import type { ReactElement } from "react";
-import type { MapModelPart } from "./MapModelPart";
+import type { MapPainting } from "./paintings/MapPainting";
 
 type Props = {
-  readonly painting: MapModelPart | null;
+  readonly painting: MapPainting | null;
   readonly size: readonly [number, number];
   readonly renderOrder: number;
 };

@@ -12,8 +12,8 @@ import { MapBoardList } from "./MapBoardList";
 import { MapLights } from "./MapLights";
 import { MapScene } from "./MapScene";
 import { MapTileButtons } from "./MapTileButtons";
+import { useMapPaintings } from "./paintings/useMapPaintings";
 import { SelectedHexDrawing } from "./SelectedHexDrawing";
-import { useMapArt } from "./useMapArt";
 import { useMapCamera } from "./useMapCamera";
 import { useMapRoom } from "./useMapRoom";
 import { useUnlessDragged } from "./useUnlessDragged";
@@ -35,7 +35,7 @@ export function GameMap(props: Props): ReactElement {
   const openingCamera = useOpeningCamera(view, CAMERA_TILT, room);
   const camera = useMapCamera(room?.offset ?? WHOLE_AREA, openingCamera);
   usePanByArrowKeys(camera);
-  const art = useMapArt();
+  const paintings = useMapPaintings();
   const chooseHexUnlessDragged = useUnlessDragged(camera, onChooseHex);
   return (
     <>
@@ -55,7 +55,7 @@ export function GameMap(props: Props): ReactElement {
                 pointed={props.pointed}
                 foundTiles={props.foundTiles}
                 boards={boards}
-                {...art}
+                paintings={paintings}
                 onChoose={chooseHexUnlessDragged}
               />
             </FitScene>
@@ -63,7 +63,7 @@ export function GameMap(props: Props): ReactElement {
               <SelectedHexDrawing
                 view={view}
                 at={selected}
-                {...art}
+                paintings={paintings}
                 picture={selectedHexPicture}
                 screenScale={scale}
               />

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ImageLoader } from "three";
-import type { MapModelPart } from "../MapModelPart";
+import type { MapPainting } from "./MapPainting";
 import { exhaustedPaintingNameOf } from "./exhaustedPaintingNameOf";
 import { MAP_PAINTINGS } from "./MAP_PAINTINGS";
 import type { MapPaintings } from "./MapPaintings";
@@ -16,7 +16,7 @@ const LAYERS_OF_THE_LAND: ReadonlyArray<PaintingLayer> = ["land", "coast"];
 async function loadPainting(
   loader: ImageLoader,
   { name, frame, outline, layer }: NamedPainting,
-): Promise<ReadonlyArray<readonly [string, MapModelPart]>> {
+): Promise<ReadonlyArray<readonly [string, MapPainting]>> {
   const file = paintingFileOf(name);
   try {
     const picture = new PaintingTexture(await loader.loadAsync(file));
