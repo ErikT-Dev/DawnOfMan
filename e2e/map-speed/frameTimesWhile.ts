@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
-
-type MapMovement = "dragging" | "zooming in and out" | "zooming out and in";
+import type { MapMovement } from "./MapMovement";
 
 const FRAMES = 240;
 
