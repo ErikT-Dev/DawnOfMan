@@ -6654,3 +6654,15 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   5. **The 3D tiles go now, not in item 7** (2.4 MB), so that item 5 has room in `game-assets`. They showed only when a painting did not load; such a tile now shows in its land's plain colour, with its board.
      Option: keep them until item 7. Easy to undo.
 - **Where:** `art/map/pieces/`, `art/map/animals/`, `src/client/map/DomesticationPiece.tsx`, `src/client/map/paintings/`, `public/map/`, `public/models/`.
+
+## Q191. The painted boards and badges (phase 18, item 5.1)
+
+- **From:** the builder of item 5.1 (2026-12-29).
+- **Questions and solutions:**
+  1. **A board with four amounts shows them in two rows of two,** about 40 % larger than four in one row. The approved pictures show at most three. Option: one row, as today, too small to read at match size. Easy to undo.
+  2. **The green border for a food type tech** is not in the approved pictures. It is a rough band of bright green inside the dark border, on all four sides, so that it is told from the mossy green strip under the board of a Plenty
+     tile. On the board of the selected unit it lies inside the pale border. Option: a green spot behind the food type only. Easy to undo.
+  3. **In the panel's large picture (UI2.5), the board of a tile with a piece is smaller, and it moves to the right when a unit stands beside a settlement, a pen or a field.** Before, it covered half of a tapped Warrior or Leader there.
+     A tile without a piece keeps the large board. Option: the same large board everywhere, over the unit. Easy to undo.
+  4. **A board or badge whose painting does not load is a plain box** in the tribe's colour (cream without a tribe), so that its numbers can still be read. Option: numbers and icons straight on the land. Easy to undo.
+- **Where:** `art/map/pieces/`, `src/client/map/`, `src/client/SelectedHexPicture.tsx`, `public/map/`.
