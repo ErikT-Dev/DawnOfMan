@@ -123,6 +123,7 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **Phase 19 allows the painted font on the site.** It said that no original font may be there, from before you decided to use it. Option: none. (Q185.13)
 
 - **The font was made with a tool that is not part of the project** (3 free Python packages, run once). The game gets only the finished file, 12 KB. Option: a tool installed with the project. (Q186.1)
+- **The wall behind the map is painted at 1920x1080 and enlarged on larger screens**, as in your approved picture. Option: painted at the full size, a larger file with a finer grain. (Q188.2)
 - **The words of the budget for the home screen's pictures name the font now**; its limit stays. Option: count it from item 12.1 on. (Q186.4)
 
 **Protected files** (WF-04; the changed files are listed by `npm run protected`)
@@ -374,6 +375,7 @@ For the finisher, besides `phase-helpers.md`:
 | Builder 2 (part) | 14 | 245,699 | 35 | stopped by the owner |
 | Builder 2 (rest) | 13 | 128,249 | 20 | done |
 | Builder 3.1 | 80 | 301,376 | 80 | done |
+| Builder 3.2 | 68 | 302,725 | 79 | done |
 
 ## Report
 
