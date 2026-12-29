@@ -111,6 +111,7 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **The large picture of the selected tile is narrower**: the tile has the same shape as on the map, because the paintings are made for that one angle. Option: a second set of paintings for a wider picture. Shows up in the panel of a selected tile. (Q185.15)
 - **The peaks of Mountain Belt are a little smaller than in your picture**, because there they reached over the tile above, and the spec keeps trees and rocks inside their own tile. Option: peaks as in the picture. Shows up on the map. (Q187.1)
 - **On a Mountain Belt or Sea tile with an event, the middle is free of peaks or fish**, as trees make room on the other lands. Option: the event drawn over them. Shows up on the map. (Q187.2)
+- **The fog never covers a settlement:** its tents and its tribe's outline lie over the fog's edge, which covers only the land around them. Option: the fog over the outline and the tips of the tents. Shows up on the map. (Q188.1)
 - **The rules page gets 4 new pictures**, of the painted map, in place of the 4 of the old 3D map, which your note does not name. Option: keep the old ones. Shows up on the rules page. (Q185.12)
 
 **What players do not notice**
@@ -130,6 +131,7 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
   of it. The limit stays 8 MB. (Q185.10, item 1.1)
 - **`tools/harness/HOME_PICTURES.ts` and `measureHomePictures.ts` with its test:** the budget `home-pictures` counts the painted font too. The limit stays 300 KB. (Q186.4, item 8)
 - **New in `tools/check/`: `headingAndButtonTexts.ts` with its test, `indexClientSources.ts`, `ClientSources.ts` and `charactersOfFontFace.ts`:** a test that every heading and button text uses only characters the painted font draws. (Q186.2, item 8)
+- **`tools/harness/MATCH_PICTURES.ts` and the test of `measureMatchPictures.ts`:** the budget `match-pictures` counts the new cave wall in place of the drawn sea. The limit stays 700 KB. (Q185.10, item 3.2)
 
 ## Waiting for the owner
 
@@ -279,10 +281,22 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
     test passed twice at every size. The new screenshots are not committed (the finisher's).
   - **For later items:** `PAINTING_RENDER_ORDERS.ts` has the new layers, and `tileOrderOf` takes smaller steps. A painting can be cut to a smaller outline (`NamedPainting`), so that see-through parts are not drawn. **3.2:** the fog still uses its looser edge over water. **5.2:** the silver, green and storm edges of today's events cover the beach; every painting in one layer needs a place of its own in the drawing order. **7:** `tiles.glb` still
     holds the old shore, sea and coast models, used only when a painting does not load.
-- [ ] **3.2 Fog and background** (large). Point 2. The fog's uneven edge over the discovered tiles (`FOG_SHADER.ts`, `fogMaskOf.ts`, `drawFogSwirls.ts`); the same shape and size in every match, and undiscovered water stays under it (Q185.4). It must not hide a board, a piece or
+- [x] **3.2 Fog and background** (large). Point 2. The fog's uneven edge over the discovered tiles (`FOG_SHADER.ts`, `fogMaskOf.ts`, `drawFogSwirls.ts`); the same shape and size in every match, and undiscovered water stays under it (Q185.4). It must not hide a board, a piece or
   a label.
   - `approved-game.png` as WebP, 2560x1440 (56 KB at quality 55), from the scene `sea` of `approved-generator.cjs`, moved to `art/`. It replaces `public/backgrounds/map-sea.webp`; `art/blender/drawn_sea.mjs` goes. `--colour-map-ground` becomes its middle
     colour. `MATCH_PICTURES.ts`, the text of `match-pictures` (Q185.10), `e2e/hideDrawnSea.ts`, `e2e/undiscoveredMap.spec.ts`.
+  - **Done (2026-12-29).** The cave wall is `public/backgrounds/match-wall.webp`, 56 KB (the old sea was 251), painted by `node art/cave-wall/paint_cave_wall.mjs sea` in about 10 seconds; it looks the same as `approved-game.png`. `--colour-map-ground` is its
+    average colour. `e2e/hideDrawnSea.ts` is now `hideCaveWall.ts`.
+  - **The fog** has the brush strokes and ink lines of the approved pictures in place of soft clouds, computed on the graphics card, so there is no picture to load. Its edges had their final shape since 1.2, over land and over water; they stay. **A fault mended:** the fog cut off
+    the tips of a settlement's tents and parts of its outline; now it lies under settlements (Q188.1), and `tileOrderOf.test.tsx` checks the order.
+  - **Looked at in the game** at 1920x1080 (whole map, half way and near, partly discovered, and with only the tiles of the pieces discovered) and at 2560x1440 (whole map), beside the approved pictures.
+  - **Speed,** on a quiet computer, the middle frame of the middle run of 3, in ms, in the order of the table under 3.1 (its last column in brackets): at 1280x720 18.0 (18.6), 19.2 (20.2), 21.0 (21.6), 19.3 (19.9); at 2560x1440 29.2 (26.8), 34.2 (34.0), 38.8 (40.0), 34.2 (33.6). So it is as fast as after 3.1, but
+    for 2 ms while dragging the whole map at 2560x1440, and still faster than before the phase. The fog skips the parts where nothing of it shows.
+  - **Checks:** full check green in 4.82 minutes on a quiet computer. While the computer was busy with other programs, every step passed but it took 5.08 to 5.48 minutes, and the commit before this item took 5.15 in the same hour. `match-pictures` 144 of 700 KB, `game-screen-code` 445 of 600 KB, `initial-download` 157 of 200 KB. `undiscoveredMap`, `island` and `mapView` pass at all three sizes (local); `island` at 2560x1440 first failed because the map's list was not there within 5 seconds on the busy computer, and passed when run alone. The new screenshots are not committed (the finisher's).
+  - **For 12.1:** add `scenes/hunt.mjs` to `SCENES.mjs`, a `wall/WARM_TONE.mjs` with every field of `SEA_TONE.mjs` (the sketch leaves out those that are 1 or 0: `paintStrength`, `relief` and `crackDepth` are 1, `patchiness` is 0, and its five lights are the default list in `approved-generator.cjs`), a line in
+    `WALLS.mjs`, and the land animals beside `SEA_ANIMALS.mjs`. Left out here because the sea does not use them, to be added to `paint_animal.mjs` from the sketch: hair, bristles, worn patches, mane, tusks, `lean`, a tone and a shade pigment for each animal, the pigments `soot` and `chalk` (chalk only for
+    tusks), the hunters and the dots. Take the random numbers in the sketch's order, or the picture differs from the approved one.
+  - **For 4.2 and 5.2:** what stands on a tile is drawn after `PAINTING_RENDER_ORDERS.fog`, or the fog covers it.
 - [ ] **4.1 Units** (large). Waits for the look. Human, Warrior and Leader, standing and tapped, in 4 tribe colours (`unitModelNameOf.ts`). One painting with a separate layer for the tribe's colour is smaller than 4 paintings; the approved picture decides.
   A tapped unit sits on the ground (UI2.2). Units on and beside a settlement: `piecePlaceOf.ts`.
 - [ ] **4.2 Settlements, pens and fields** (large). Settlement, village, city, pen and field in 4 colours; the outline of a settled hex; a conquered settlement or domestication takes the new tribe's colour. Not drawn yet: a unit on a pen or a field.

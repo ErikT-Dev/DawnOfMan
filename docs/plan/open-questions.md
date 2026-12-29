@@ -6620,3 +6620,12 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   2. **Mountain Belt and Sea have a second set of pictures with a free middle too,** like the lands that can be settled, because an event for Mountain or Waterbody happens on them and its animals or storm need the place. Option: the event
      drawn over the peaks and the fish. 12 more files. Easy to undo.
 - **Where:** `art/map/lands/mountain_belt.mjs`, `art/map/lands/sea.mjs`, `public/map/`.
+
+## Q188. The fog's edge and the cave wall (phase 18, item 3.2)
+
+- **From:** the builder of item 3.2 (2026-12-29).
+- **Questions and solutions:**
+  1. **What the fog's edge may cover.** UI2.2 lets it cover small parts of the edges of the discovered tiles, and does not say what happens to a settlement there, whose tents and outline reach the edge. The fog lies over the
+     land and under everything that stands on it, so a settlement stays whole, as units and boards do. Option: the fog over them, which cut off the tips of the tents and parts of the tribe's outline. Easy to undo.
+  2. **The cave wall is painted at 1920x1080 and enlarged to 2560x1440,** as the approved picture was measured. Option: painted at the full size, a larger file with a finer grain than the approved one. Easy to undo.
+- **Where:** `src/client/map/paintings/PAINTING_RENDER_ORDERS.ts`, `src/client/map/FOG_SHADER.ts`, `art/cave-wall/`, `public/backgrounds/match-wall.webp`.
