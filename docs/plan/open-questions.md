@@ -6666,3 +6666,14 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      A tile without a piece keeps the large board. Option: the same large board everywhere, over the unit. Easy to undo.
   4. **A board or badge whose painting does not load is a plain box** in the tribe's colour (cream without a tribe), so that its numbers can still be read. Option: numbers and icons straight on the land. Easy to undo.
 - **Where:** `art/map/pieces/`, `src/client/map/`, `src/client/SelectedHexPicture.tsx`, `public/map/`.
+
+## Q192. The event pictures and the players' pictures (phase 18, item 14)
+
+- **From:** the builder of item 14 (2026-12-29).
+- **Questions and solutions:**
+  1. **What the contrast of 3 to 1 is measured on.** AC2.5 asks it of the shown colours. The toned colours always keep it; the light and shade of the stone lies over both and is not counted, as grain is not in any other painting. For a
+     pair chosen exactly at the limit, the average of the finished picture measures 2.8 to 3.0 to 1. Option: no light and shade on such pairs, so that they look flat beside the others. Easy to undo.
+  2. **The rough edges and the stone are drawn by the browser** over the unchanged animal files, so any two colours work and nothing more is downloaded. Option: 32 redrawn animal files with rough edges. Easy to undo.
+  3. **The licence file of the animal pictures names the change too,** in the sentence that already said what was changed, because their licence asks for it. The privacy notice says it from item 13.2 on (Q185.9). Option: only the privacy
+     notice. Easy to undo.
+- **Where:** `src/client/shownIconColours.ts`, `src/client/StoneFilter.tsx`, `src/client/PlayerIconImage.tsx`, `public/player-icons/LICENCE.txt`.
