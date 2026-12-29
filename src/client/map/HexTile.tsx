@@ -54,7 +54,7 @@ export function HexTile(props: Props): ReactElement {
   };
   return (
     <>
-      {painting === null ? null : <PaintedTile at={hex.at} painting={painting} />}
+      {painting === null ? null : <PaintedTile at={hex.at} land={hex.land} painting={painting} />}
       <group position={[x, 0, z]}>
         <group
           onClick={(event) => {

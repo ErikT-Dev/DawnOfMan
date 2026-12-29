@@ -11,13 +11,16 @@ import { PaintingTexture } from "./PaintingTexture";
 
 async function loadPainting(
   loader: ImageLoader,
-  { name, frame, layer }: NamedPainting,
+  { name, frame, outline, layer }: NamedPainting,
 ): Promise<ReadonlyArray<readonly [string, MapModelPart]>> {
   const file = paintingFileOf(name);
   try {
     const picture = new PaintingTexture(await loader.loadAsync(file));
     return [
-      [name, { geometry: paintingGeometry(frame), material: paintingMaterial(picture, layer) }],
+      [
+        name,
+        { geometry: paintingGeometry(frame, outline), material: paintingMaterial(picture, layer) },
+      ],
     ];
   } catch {
     console.error(`The map painting ${file} did not load.`);

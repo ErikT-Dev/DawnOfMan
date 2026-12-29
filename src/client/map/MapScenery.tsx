@@ -1,33 +1,37 @@
 import { useMemo, type ReactElement } from "react";
-import type { HexView } from "../../shared/HexView";
+import type { PlayerView } from "../../shared/PlayerView";
 import { hexCentre } from "../hexCentre";
-import { CoastPieces } from "./CoastPieces";
 import { coastPiecesOf } from "./coastPiecesOf";
 import { discoveredSeaOf } from "./discoveredSeaOf";
-import type { MapModels } from "./MapModels";
-import { ModelMeshes } from "./ModelMeshes";
-import { seaModelNameOf } from "./seaModelNameOf";
+import type { MapPaintings } from "./paintings/MapPaintings";
+import { PaintedCoast } from "./paintings/PaintedCoast";
+import { PaintedTile } from "./paintings/PaintedTile";
+import { PaintedTileBase } from "./paintings/PaintedTileBase";
+import { tilePaintingNameOf } from "./paintings/tilePaintingNameOf";
 
 type Props = {
-  readonly hexes: ReadonlyArray<HexView>;
-  readonly models: MapModels;
+  readonly view: PlayerView;
+  readonly paintings: MapPaintings | null;
 };
 
-export function MapScenery({ hexes, models }: Props): ReactElement {
-  const sea = useMemo(() => discoveredSeaOf(hexes), [hexes]);
-  const coast = useMemo(() => coastPiecesOf(hexes), [hexes]);
+export function MapScenery({ view, paintings }: Props): ReactElement {
+  const sea = useMemo(() => discoveredSeaOf(view.hexes), [view.hexes]);
+  const coast = useMemo(() => coastPiecesOf(view.hexes), [view.hexes]);
   return (
     <>
       {sea.map((at) => {
-        const model = models[seaModelNameOf(at)];
         const [x, z] = hexCentre(at);
-        return model === undefined ? null : (
-          <group key={at} position={[x, 0, z]}>
-            <ModelMeshes model={model} tribeColour={null} />
+        const painting = paintings?.[tilePaintingNameOf(at, "Sea")];
+        return (
+          <group key={at}>
+            <group position={[x, 0, z]}>
+              <PaintedTileBase />
+            </group>
+            {painting === undefined ? null : <PaintedTile at={at} land="Sea" painting={painting} />}
           </group>
         );
       })}
-      <CoastPieces pieces={coast} models={models} />
+      <PaintedCoast view={view} pieces={coast} paintings={paintings} />
     </>
   );
 }

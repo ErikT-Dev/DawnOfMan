@@ -32,7 +32,7 @@ const lit = (rgb, fire, warmth) =>
 
 export const finishPainting = (
   brush,
-  { offset, groundAt = () => NOTHING, shadowReach, warmth = WARMTH },
+  { offset, groundAt = () => NOTHING, shadowReach, thingReach = () => 1, warmth = WARMTH },
 ) => {
   const { frame, layers } = brush;
   const { width, scale, centreX, centreY } = frame;
@@ -59,7 +59,8 @@ export const finishPainting = (
     const ground = groundAt(place);
     const dark = (shade[index] / 255) * shadowReach(place);
     const thing = chalked(thingAt(column, row), place.grain, place.light);
-    const painted = over(thing, underShadow(ground, dark));
+    const kept = { rgb: thing.rgb, alpha: thing.alpha * thingReach(place) };
+    const painted = over(kept, underShadow(ground, dark));
     return { rgb: lit(painted.rgb, glow[index] / 255, warmth), alpha: painted.alpha };
   });
 };

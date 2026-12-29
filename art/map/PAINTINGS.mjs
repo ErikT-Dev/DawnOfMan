@@ -6,14 +6,20 @@ import { createBrush } from "./paint/brush.mjs";
 import { BOARD_FRAME, HUMAN_FRAME, TILE_FRAME } from "./paint/frames.mjs";
 import { createRandom } from "./paint/random.mjs";
 import { isInClearing } from "./paint/scatter.mjs";
-import { distanceOutsideTile } from "./paint/tile_edge.mjs";
+import { distanceOutsideTile, SIDES } from "./paint/tile_edge.mjs";
 import { paintBoard } from "./pieces/board.mjs";
 import { human } from "./pieces/human.mjs";
 import { settlement } from "./pieces/settlement.mjs";
 import { TRIBES } from "./pieces/TRIBES.mjs";
+import { beachGround, beachThings, besideTheBeach } from "./shore/beach.mjs";
+import { cliffGround, hasCliff } from "./shore/cliff.mjs";
+import { shallowsGround } from "./shore/shallows.mjs";
+import { shoreThings } from "./shore/shore_things.mjs";
 
 const VERSIONS = [1, 2, 3, 4, 5, 6];
+const SHORE_VERSIONS = [1, 2, 3];
 const HUMAN_SIZE = 1.2;
+const NO_WARMTH = [1, 1, 1];
 const LAND_NAMES = Object.keys(LANDS);
 
 const paintPool = (brush, { x, y, width, height }) => {
@@ -27,25 +33,75 @@ const paintPool = (brush, { x, y, width, height }) => {
 
 const onlyOnTheTile = ({ x, y }) => coverOf(distanceOutsideTile(x, y));
 
-const paintLand = (name, version, isCleared) => {
+const offsetOf = (seed) => ({ x: seed * 97.3, y: seed * 61.1 });
+
+const drawThings = (brush, things) =>
+  things.sort((first, second) => first.y - second.y).forEach(({ draw }) => draw(brush));
+
+const drawLand = (name, version, isCleared) => {
   const land = LANDS[name];
   const seed = 100 * (LAND_NAMES.indexOf(name) + 1) + version;
   const look = { isCleared, isMirrored: version % 2 === 0 };
   const brush = createBrush(TILE_FRAME);
   const pools = land.poolsOf?.(createRandom(seed), look) ?? [];
   pools.forEach((pool) => paintPool(brush, pool));
-  land
-    .thingsOf(createRandom(seed), look)
-    .filter(({ spot, leavesTheClearing }) => {
-      return !(isCleared && leavesTheClearing === true && isInClearing(spot));
-    })
-    .sort((first, second) => first.y - second.y)
-    .forEach(({ draw }) => draw(brush));
+  const things = land.thingsOf(createRandom(seed), look).filter(({ spot, leavesTheClearing }) => {
+    return !(isCleared && leavesTheClearing === true && isInClearing(spot));
+  });
+  drawThings(brush, things);
+  return { land, brush, offset: offsetOf(seed) };
+};
+
+const paintLand = (name, version, isCleared) => {
+  const { land, brush, offset } = drawLand(name, version, isCleared);
   return finishPainting(brush, {
-    offset: { x: seed * 97.3, y: seed * 61.1 },
+    offset,
     groundAt: land.groundAt ?? landGround(land.ground),
     shadowReach: onlyOnTheTile,
     warmth: land.warmth,
+  });
+};
+
+const paintFrontOfLand = (name, version, isCleared) => {
+  const { land, brush, offset } = drawLand(name, version, isCleared);
+  return finishPainting(brush, {
+    offset,
+    shadowReach: () => 0,
+    thingReach: besideTheBeach,
+    warmth: land.warmth,
+  });
+};
+
+const seedOfShore = (side, version) => 2000 + 10 * side + version;
+
+const paintShallows = (side, version) =>
+  finishPainting(createBrush(TILE_FRAME), {
+    offset: offsetOf(seedOfShore(side, version)),
+    groundAt: shallowsGround(side),
+    shadowReach: () => 0,
+    warmth: NO_WARMTH,
+  });
+
+const paintShore = (side, version) => {
+  const seed = seedOfShore(side, version);
+  const brush = createBrush(TILE_FRAME);
+  drawThings(brush, shoreThings(createRandom(seed), side, version !== 1));
+  return finishPainting(brush, {
+    offset: offsetOf(seed),
+    groundAt: hasCliff(side) ? cliffGround(side) : undefined,
+    shadowReach: () => 0,
+    warmth: NO_WARMTH,
+  });
+};
+
+const paintBeach = (side, version) => {
+  const seed = seedOfShore(side, version);
+  const brush = createBrush(TILE_FRAME);
+  beachThings(brush, createRandom(seed), side);
+  return finishPainting(brush, {
+    offset: offsetOf(seed),
+    groundAt: beachGround(side),
+    shadowReach: () => 0,
   });
 };
 
@@ -72,6 +128,21 @@ const paintedLands = LAND_NAMES.flatMap((name) =>
   ]),
 );
 
+const paintedFronts = LAND_NAMES.filter((name) => name !== "sea").flatMap((name) =>
+  VERSIONS.flatMap((version) => [
+    [`${name}-${version}-front`, () => paintFrontOfLand(name, version, false)],
+    [`${name}-${version}-clear-front`, () => paintFrontOfLand(name, version, true)],
+  ]),
+);
+
+const paintedShores = SIDES.flatMap((sideName, side) =>
+  SHORE_VERSIONS.flatMap((version) => [
+    [`shallows-${sideName}-${version}`, () => paintShallows(side, version)],
+    [`shore-${sideName}-${version}`, () => paintShore(side, version)],
+    [`beach-${sideName}-${version}`, () => paintBeach(side, version)],
+  ]),
+);
+
 const paintedPieces = Object.entries(TRIBES).flatMap(([colourName, tribe]) => [
   [`human-${colourName}`, () => paintHuman(tribe)],
   [`settlement-${colourName}`, () => paintSettlement(tribe)],
@@ -80,6 +151,8 @@ const paintedPieces = Object.entries(TRIBES).flatMap(([colourName, tribe]) => [
 
 export const PAINTINGS = Object.fromEntries([
   ...paintedLands,
+  ...paintedFronts,
+  ...paintedShores,
   ...paintedPieces,
   ["board", () => paintBoard(BOARD_FRAME, createRandom(61), null)],
 ]);

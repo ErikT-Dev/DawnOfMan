@@ -1,5 +1,5 @@
 import type { MapArt } from "./MapArt";
-import type { ReactElement } from "react";
+import { memo, type ReactElement } from "react";
 import type { HexKey } from "../../shared/HexKey";
 import type { HexView } from "../../shared/HexView";
 import type { PlayerView } from "../../shared/PlayerView";
@@ -32,7 +32,7 @@ function tileModelOf(models: MapModels | null, hex: HexView): MapModel | null {
   return models === null ? null : (models[tileModelNameOf(hex)] ?? null);
 }
 
-export function MapScene(props: Props): ReactElement {
+function WholeMapScene(props: Props): ReactElement {
   const { view, selected, pointed, foundTiles, boards, models, paintings } = props;
   const { tileChoosing, onChoose } = props;
   const { choice, picked } = tileChoosing;
@@ -42,7 +42,7 @@ export function MapScene(props: Props): ReactElement {
   }
   return (
     <>
-      {models === null ? null : <MapScenery hexes={view.hexes} models={models} />}
+      <MapScenery view={view} paintings={paintings} />
       {view.hexes.map((hex) =>
         hex.kind === "face_up" ? (
           <HexTile
@@ -78,3 +78,5 @@ export function MapScene(props: Props): ReactElement {
     </>
   );
 }
+
+export const MapScene = memo(WholeMapScene);

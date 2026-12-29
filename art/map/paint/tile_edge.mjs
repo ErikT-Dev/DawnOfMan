@@ -7,6 +7,8 @@ const EDGES = [0, 1, 2, 3, 4, 5].map((index) => {
   return { index, across: Math.cos(angle), down: Math.sin(angle) };
 });
 
+export const SIDES = ["east", "south-east", "south-west", "west", "north-west", "north-east"];
+
 const bulgeOfFirstHalf = (index, along) => {
   const taper = smoothStep(HALF_EDGE, HALF_EDGE - 22, Math.abs(along));
   const wave = layeredNoise(along / 40 + 40 + 31 * index, 7.3 + 13 * index, 4) - 0.47;
@@ -27,6 +29,31 @@ export const distanceOutsideTile = (x, y) => {
     distance = Math.max(distance, out - bulgeOf(index, flatY * across - x * down));
   }
   return Math.max(distance, -60);
+};
+
+const fromMiddleOfSide = (index, x, y) => {
+  const { across, down } = EDGES[index];
+  const flatY = y / SQUASH;
+  const along = flatY * across - x * down;
+  return { along, inside: HALF_WIDTH + bulgeOf(index, along) - x * across - flatY * down };
+};
+
+export const distanceFromSide = (index, x, y) => {
+  const { along, inside } = fromMiddleOfSide(index, x, y);
+  return Math.hypot(Math.max(0, inside), Math.max(0, Math.abs(along) - HALF_EDGE));
+};
+
+export const distanceFromOtherSides = (index, x, y) =>
+  Math.min(
+    ...EDGES.filter((edge) => edge.index !== index).map(
+      (edge) => fromMiddleOfSide(edge.index, x, y).inside,
+    ),
+  );
+
+export const placeBySide = (index, along, inside) => {
+  const { across, down } = EDGES[index];
+  const out = HALF_WIDTH - inside;
+  return { x: across * out - down * along, y: (down * out + across * along) * SQUASH };
 };
 
 export const widestInsideTile = (y, margin) => {

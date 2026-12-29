@@ -6,6 +6,7 @@ import { hexCentre } from "../../hexCentre";
 import { hexPictureCamera } from "../hexPictureCamera";
 import { TILE_TOP } from "../TILE_TOP";
 import { MAP_PAINTINGS } from "./MAP_PAINTINGS";
+import { outlineOfFrame } from "./outlineOfFrame";
 import { PAINTING_FRAMES } from "./PAINTING_FRAMES";
 import { paintingFileOf } from "./paintingFileOf";
 import { paintingGeometry } from "./paintingGeometry";
@@ -41,7 +42,10 @@ it("lays a tile's painting over exactly its hex, seen from the camera", () => {
   const [x, z] = hexCentre("2,-1");
   const camera = hexPictureCamera("2,-1");
   camera.updateMatrixWorld();
-  const geometry = paintingGeometry(PAINTING_FRAMES.tile).translate(x, TILE_TOP, z);
+  const geometry = paintingGeometry(
+    PAINTING_FRAMES.tile,
+    outlineOfFrame(PAINTING_FRAMES.tile),
+  ).translate(x, TILE_TOP, z);
   geometry.computeBoundingBox();
   const { min, max } = geometry.boundingBox ?? { min: new Vector3(), max: new Vector3() };
   const leftTop = new Vector3(min.x, TILE_TOP, min.z).project(camera);

@@ -16,7 +16,7 @@ export function paintingMaterial(picture: Texture, layer: PaintingLayer): Shader
     blending: CustomBlending,
     blendSrc: OneFactor,
     blendDst: OneMinusSrcAlphaFactor,
-    depthTest: layer === "land",
+    depthTest: layer === "land" || layer === "coast",
     depthWrite: false,
     transparent: layer === "board",
   });

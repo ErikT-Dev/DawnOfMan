@@ -3,7 +3,11 @@ import type { FaceUpHexView } from "../../shared/FaceUpHexView";
 import type { HexKey } from "../../shared/HexKey";
 import type { HexView } from "../../shared/HexView";
 import type { LandType } from "../../shared/LandType";
+import type { CoastLayer } from "./CoastLayer";
 import { coastPiecesOf } from "./coastPiecesOf";
+import { coastOrderOf } from "./paintings/coastOrderOf";
+import { MAP_PAINTINGS } from "./paintings/MAP_PAINTINGS";
+import { tileOrderOf } from "./paintings/tileOrderOf";
 
 function faceUp(at: HexKey, land: LandType): FaceUpHexView {
   return {
@@ -31,28 +35,47 @@ const ISLAND: ReadonlyArray<HexView> = [
   faceUp("0,1", "Highlands"),
 ];
 
-function sidesOf(at: HexKey): ReadonlyArray<HexKey> {
+function paintingsAt(at: HexKey, layer: CoastLayer): ReadonlyArray<string> {
   return coastPiecesOf(ISLAND)
-    .filter((piece) => piece.at === at)
-    .map((piece) => piece.towards);
+    .filter((piece) => piece.at === at && piece.layer === layer)
+    .map(({ painting }) => painting.replace(/-\d$/u, ""));
 }
 
 describe("coastPiecesOf", () => {
-  it("lays a shore on a land hex's edges facing a face-up Sea hex only, among island hexes", () => {
-    expect(sidesOf("0,0")).toEqual(["1,0"]);
+  it("lays a beach on a land hex only along its sides to a face-up Sea hex", () => {
+    expect(paintingsAt("0,0", "beach")).toEqual(["beach-east"]);
   });
 
-  it("lays a shore on a land hex's edges facing the outside of the island", () => {
-    expect(sidesOf("0,-1")).toEqual(["1,-2", "0,-2", "-1,-1"]);
+  it("lays a beach on a land hex along its sides to the outside of the island", () => {
+    expect(paintingsAt("0,-1", "beach")).toEqual([
+      "beach-north-east",
+      "beach-north-west",
+      "beach-west",
+    ]);
   });
 
-  it("lays no shore on a Sea hex or a face-down hex", () => {
-    expect([...sidesOf("1,0"), ...sidesOf("1,-1")]).toEqual([]);
+  it("lays shallows and a shore in the water, along the side where the land is", () => {
+    expect(paintingsAt("1,0", "shallows")).toEqual(["shallows-west", "shallows-south-west"]);
+    expect(paintingsAt("1,0", "shore")).toEqual(["shore-west", "shore-south-west"]);
   });
 
-  it("picks one of the three coast pieces for every edge, the same on every call", () => {
-    const models = coastPiecesOf(ISLAND).map((piece) => piece.model);
-    expect(models.every((model) => ["coast-1", "coast-2", "coast-3"].includes(model))).toBe(true);
-    expect(coastPiecesOf(ISLAND).map((piece) => piece.model)).toEqual(models);
+  it("lays nothing on or beside a face-down hex for its sake", () => {
+    expect(coastPiecesOf(ISLAND).filter(({ at }) => at === "1,-1")).toEqual([]);
+    expect(paintingsAt("0,0", "beach")).not.toContain("beach-north-east");
+    expect(coastPiecesOf([{ kind: "face_down", at: "0,0" }])).toEqual([]);
+  });
+
+  it("gives every painting its own place in the drawing order", () => {
+    const orders = coastPiecesOf(ISLAND).map(
+      (piece) => coastOrderOf(piece) + tileOrderOf(piece.at),
+    );
+    expect(new Set(orders).size).toBe(orders.length);
+  });
+
+  it("uses only loaded paintings, and the same ones on every call", () => {
+    const loaded = MAP_PAINTINGS.map(({ name }) => name);
+    const used = coastPiecesOf(ISLAND).map(({ painting }) => painting);
+    expect(used.filter((name) => !loaded.includes(name))).toEqual([]);
+    expect(coastPiecesOf(ISLAND).map(({ painting }) => painting)).toEqual(used);
   });
 });

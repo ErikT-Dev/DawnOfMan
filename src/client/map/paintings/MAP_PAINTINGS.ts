@@ -1,35 +1,62 @@
 import { LAND_TYPES } from "../../../shared/LAND_TYPES";
+import type { LandType } from "../../../shared/LandType";
 import { SEATS } from "../../../shared/SEATS";
 import { landSlugOf } from "../../landSlugOf";
+import { COAST_LAYERS } from "../COAST_LAYERS";
+import { TILE_SIDES } from "../TILE_SIDES";
 import { boardPaintingNameOf } from "./boardPaintingNameOf";
+import { COAST_PAINTING_VERSIONS } from "./COAST_PAINTING_VERSIONS";
+import { coastPaintingNameOf } from "./coastPaintingNameOf";
+import { coastOutlineOf } from "./coastOutlineOf";
+import { frontPaintingNameOf } from "./frontPaintingNameOf";
 import { LAND_PAINTING_VERSIONS } from "./LAND_PAINTING_VERSIONS";
 import type { NamedPainting } from "./NamedPainting";
+import { OUTLINE_OF_SEA } from "./OUTLINE_OF_SEA";
+import { outlineOfFrame } from "./outlineOfFrame";
+import type { PaintingFrame } from "./PaintingFrame";
+import type { PaintingLayer } from "./PaintingLayer";
 import { PAINTING_FRAMES } from "./PAINTING_FRAMES";
 import { piecePaintingNameOf } from "./piecePaintingNameOf";
 
-const LANDS = LAND_TYPES.flatMap((land) =>
-  LAND_PAINTING_VERSIONS.map((version) => `${landSlugOf(land)}-${String(version)}`),
+function paintingsOfLand(land: LandType): ReadonlyArray<string> {
+  return LAND_PAINTING_VERSIONS.flatMap((version) => {
+    const name = `${landSlugOf(land)}-${String(version)}`;
+    return [name, `${name}-clear`];
+  });
+}
+
+function wholePainting(name: string, frame: PaintingFrame, layer: PaintingLayer): NamedPainting {
+  return { name, frame, outline: outlineOfFrame(frame), layer };
+}
+
+const LANDS = LAND_TYPES.filter((land) => land !== "Sea").flatMap(paintingsOfLand);
+
+const COASTS = COAST_LAYERS.flatMap((layer) =>
+  TILE_SIDES.flatMap((side) =>
+    COAST_PAINTING_VERSIONS.map((version) => ({
+      name: coastPaintingNameOf(layer, side, version),
+      frame: PAINTING_FRAMES.tile,
+      outline: coastOutlineOf(layer, side),
+      layer: "coast" as const,
+    })),
+  ),
 );
 
 export const MAP_PAINTINGS: ReadonlyArray<NamedPainting> = [
-  ...LANDS.flatMap((name) => [name, `${name}-clear`]).map((name) => ({
-    name,
-    frame: PAINTING_FRAMES.tile,
-    layer: "land" as const,
+  ...paintingsOfLand("Sea").map((name) => ({
+    ...wholePainting(name, PAINTING_FRAMES.tile, "land"),
+    outline: OUTLINE_OF_SEA,
   })),
-  ...SEATS.map((seat) => ({
-    name: piecePaintingNameOf("settlement", seat),
-    frame: PAINTING_FRAMES.tile,
-    layer: "piece" as const,
-  })),
-  ...SEATS.map((seat) => ({
-    name: piecePaintingNameOf("human", seat),
-    frame: PAINTING_FRAMES.human,
-    layer: "piece" as const,
-  })),
-  ...[null, ...SEATS].map((occupant) => ({
-    name: boardPaintingNameOf(occupant),
-    frame: PAINTING_FRAMES.board,
-    layer: "board" as const,
-  })),
+  ...LANDS.flatMap((name) => [
+    wholePainting(name, PAINTING_FRAMES.tile, "land"),
+    wholePainting(frontPaintingNameOf(name), PAINTING_FRAMES.tile, "coast"),
+  ]),
+  ...COASTS,
+  ...SEATS.flatMap((seat) => [
+    wholePainting(piecePaintingNameOf("settlement", seat), PAINTING_FRAMES.tile, "piece"),
+    wholePainting(piecePaintingNameOf("human", seat), PAINTING_FRAMES.human, "piece"),
+  ]),
+  ...[null, ...SEATS].map((occupant) =>
+    wholePainting(boardPaintingNameOf(occupant), PAINTING_FRAMES.board, "board"),
+  ),
 ];

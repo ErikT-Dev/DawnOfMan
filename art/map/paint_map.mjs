@@ -6,6 +6,8 @@ import sharp from "sharp";
 import { BOARD_FRAME, HUMAN_FRAME, TILE_FRAME } from "./paint/frames.mjs";
 
 const PAINTERS = 3;
+const QUALITY = 75;
+const QUALITY_OF_FRONTS = 60;
 const ORIGIN = "http://paint.localhost";
 const FOLDER = fileURLToPath(new URL(".", import.meta.url));
 
@@ -14,11 +16,15 @@ const { values, positionals } = parseArgs({
   options: {
     out: { type: "string", default: "public/map" },
     size: { type: "string", default: "512" },
-    quality: { type: "string", default: "75" },
+    quality: { type: "string" },
   },
 });
 const pixelsPerUnit = Number(values.size) / TILE_FRAME.width;
-const quality = Number(values.quality);
+
+const qualityOf = (name) => {
+  const usual = name.endsWith("-front") ? QUALITY_OF_FRONTS : QUALITY;
+  return Number(values.quality ?? usual);
+};
 
 const frameOf = (name) => {
   if (name.startsWith("board")) {
@@ -49,7 +55,7 @@ const paint = async (page, name) => {
   }, name);
   const bytes = await sharp(Buffer.from(url.split(",")[1], "base64"))
     .resize({ width: Math.round(frameOf(name).width * pixelsPerUnit) })
-    .webp({ quality, alphaQuality: 50, effort: 6 })
+    .webp({ quality: qualityOf(name), alphaQuality: 50, effort: 6 })
     .toBuffer();
   writeFileSync(`${values.out}/${name}.webp`, bytes);
   console.log(`${name}: ${bytes.length} bytes`);

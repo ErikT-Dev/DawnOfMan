@@ -5,12 +5,12 @@ import { Scene } from "three";
 import type { HexKey } from "../../shared/HexKey";
 import type { PlayerView } from "../../shared/PlayerView";
 import { hexCentre } from "../hexCentre";
-import { CoastPieces } from "./CoastPieces";
 import { coastPiecesOf } from "./coastPiecesOf";
 import { drawHexPicture } from "./drawHexPicture";
 import { hexPictureCamera } from "./hexPictureCamera";
 import { MapLights } from "./MapLights";
 import { landPaintingAt } from "./paintings/landPaintingAt";
+import { PaintedCoast } from "./paintings/PaintedCoast";
 import { PaintedTile } from "./paintings/PaintedTile";
 import { MapPieces } from "./MapPieces";
 import { tileModelNameOf } from "./tileModelNameOf";
@@ -33,7 +33,7 @@ export function SelectedHexDrawing(props: Props): ReactElement {
   const scene = useMemo(() => new Scene(), []);
   const hexView = useMemo(() => viewOfOneHex(view, at), [view, at]);
   const coast = useMemo(
-    () => coastPiecesOf(view.hexes).filter((piece) => piece.at === at || piece.towards === at),
+    () => coastPiecesOf(view.hexes).filter((piece) => piece.at === at),
     [view.hexes, at],
   );
   useEffect(() => {
@@ -54,7 +54,7 @@ export function SelectedHexDrawing(props: Props): ReactElement {
           <MapLights />
           {hexView.hexes.map((hex) => {
             const painting = landPaintingAt(paintings, hexView, hex);
-            return painting === null ? (
+            return painting === null || hex.kind !== "face_up" ? (
               <group key={hex.at} position={[x, 0, z]}>
                 <TileShape
                   hex={hex}
@@ -63,10 +63,10 @@ export function SelectedHexDrawing(props: Props): ReactElement {
                 />
               </group>
             ) : (
-              <PaintedTile key={hex.at} at={hex.at} painting={painting} />
+              <PaintedTile key={hex.at} at={hex.at} land={hex.land} painting={painting} />
             );
           })}
-          {models === null ? null : <CoastPieces pieces={coast} models={models} />}
+          <PaintedCoast view={hexView} pieces={coast} paintings={paintings} />
           <MapPieces view={hexView} models={models} paintings={paintings} onChoose={null} />
         </>,
         scene,

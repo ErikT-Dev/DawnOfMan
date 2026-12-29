@@ -1,13 +1,24 @@
-import { PlaneGeometry } from "three";
+import { BufferGeometry, Float32BufferAttribute } from "three";
 import { CAMERA_TILT } from "../CAMERA_TILT";
 import { PAINTER_UNIT } from "./PAINTER_UNIT";
 import type { PaintingFrame } from "./PaintingFrame";
+import type { PaintingOutline } from "./PaintingOutline";
 
 const UNIT_DOWN = PAINTER_UNIT / Math.cos(CAMERA_TILT);
 
-export function paintingGeometry(frame: PaintingFrame): PlaneGeometry {
+function trianglesFromTheFirstCorner(corners: number): number[] {
+  return Array.from({ length: corners - 2 }, (...[, index]) => [0, index + 1, index + 2]).flat();
+}
+
+export function paintingGeometry(frame: PaintingFrame, outline: PaintingOutline): BufferGeometry {
   const { width, height, pointX, pointY } = frame;
-  return new PlaneGeometry(width * PAINTER_UNIT, height * UNIT_DOWN)
-    .rotateX(-Math.PI / 2)
-    .translate((width / 2 - pointX) * PAINTER_UNIT, 0, (height / 2 - pointY) * UNIT_DOWN);
+  const places = outline.flatMap(([right, down]) => [right * PAINTER_UNIT, 0, down * UNIT_DOWN]);
+  const pictures = outline.flatMap(([right, down]) => [
+    (right + pointX) / width,
+    1 - (down + pointY) / height,
+  ]);
+  return new BufferGeometry()
+    .setAttribute("position", new Float32BufferAttribute(places, 3))
+    .setAttribute("uv", new Float32BufferAttribute(pictures, 2))
+    .setIndex(trianglesFromTheFirstCorner(outline.length));
 }

@@ -1,5 +1,5 @@
 import { Canvas } from "@react-three/fiber";
-import type { ReactElement } from "react";
+import { useMemo, type ReactElement } from "react";
 import type { GameMapProps } from "../GameMapProps";
 import styles from "../GameScreen.module.css";
 import { CAMERA_POSITION } from "./CAMERA_POSITION";
@@ -16,9 +16,9 @@ import { SelectedHexDrawing } from "./SelectedHexDrawing";
 import { useMapArt } from "./useMapArt";
 import { useMapCamera } from "./useMapCamera";
 import { useMapRoom } from "./useMapRoom";
+import { useUnlessDragged } from "./useUnlessDragged";
 import { useOpeningCamera } from "./useOpeningCamera";
 import { usePanByArrowKeys } from "./usePanByArrowKeys";
-import { WaterClock } from "./WaterClock";
 import { useScreenScale } from "../useScreenScale";
 
 type Props = GameMapProps;
@@ -29,14 +29,14 @@ const WHOLE_AREA = { x: 0, y: 0 } as const;
 export function GameMap(props: Props): ReactElement {
   const { view, selected, selectedHexPicture, tileChoosing, onChooseHex } = props;
   const tiles = { view, selected, tileChoosing };
-  const boards = hexBoardsOf(view, selected);
+  const boards = useMemo(() => hexBoardsOf(view, selected), [view, selected]);
   const { room, roomRef, areaRef } = useMapRoom();
   const scale = useScreenScale();
   const openingCamera = useOpeningCamera(view, CAMERA_TILT, room);
   const camera = useMapCamera(room?.offset ?? WHOLE_AREA, openingCamera);
   usePanByArrowKeys(camera);
   const art = useMapArt();
-  const chooseHexUnlessDragged = camera.unlessDragged(onChooseHex);
+  const chooseHexUnlessDragged = useUnlessDragged(camera, onChooseHex);
   return (
     <>
       <div className={styles["canvas"]} {...camera.pointerHandlers}>
@@ -49,7 +49,6 @@ export function GameMap(props: Props): ReactElement {
             onPointerMissed={camera.unlessDragged(tileChoosing.letGo)}
           >
             <MapLights />
-            <WaterClock />
             <FitScene hexes={FOG_HEXES} tilt={CAMERA_TILT} camera={camera.camera} room={room}>
               <MapScene
                 {...tiles}

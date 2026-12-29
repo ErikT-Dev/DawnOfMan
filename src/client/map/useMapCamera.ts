@@ -1,4 +1,4 @@
-import { useRef, useState, type RefObject, type WheelEvent } from "react";
+import { useCallback, useRef, useState, type RefObject, type WheelEvent } from "react";
 import type { MapCamera } from "./MapCamera";
 import type { MapCameraControl } from "./MapCameraControl";
 import type { MapPointerHandlers } from "./MapPointerHandlers";
@@ -91,6 +91,14 @@ export function useMapCamera(roomCentre: ScreenOffset, openingCamera: MapCamera)
   const camera = movedCamera ?? openingCamera;
   const dragStart = useRef<DragStart | null>(null);
   const hasDragged = useRef(false);
+  const unlessDragged = useCallback<MapCameraControl["unlessDragged"]>(
+    (action) => (value) => {
+      if (!hasDragged.current) {
+        action(value);
+      }
+    },
+    [],
+  );
   function changeCamera(change: (current: MapCamera) => MapCamera): void {
     setMovedCamera((current) => change(current ?? openingCamera));
   }
@@ -121,11 +129,7 @@ export function useMapCamera(roomCentre: ScreenOffset, openingCamera: MapCamera)
         setMovedCamera(panCamera(camera, x, y));
       }
     },
-    unlessDragged: (action) => (value) => {
-      if (!hasDragged.current) {
-        action(value);
-      }
-    },
+    unlessDragged,
     pointerHandlers: pointerHandlersOf({ camera, roomCentre, changeCamera, dragStart, hasDragged }),
   };
 }
