@@ -522,6 +522,7 @@ For the finisher, besides `phase-helpers.md`:
 | Builder 6.1 | 36 | 310,458 | 61 | done |
 | Builder 6.2 and 7 | 138 | 171,354 | 157 | done |
 | Builder, room in the check | not known | not known | not known | stopped by the owner |
+| Builder, room in the check (rest) | 127 | 306,416 | 106 | done |
 
 ## Report
 
