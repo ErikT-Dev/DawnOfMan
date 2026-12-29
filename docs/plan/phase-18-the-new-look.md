@@ -157,6 +157,10 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **The grey and the cracks of an exhausted tile are computed while playing** from its normal painting, so nothing is downloaded. Option: a second painting of each, about 2 MB. (Q195.1)
 - **When the painting of a unit or a settlement does not load, a plain cone in the tribe's colour stands there**, now that the 3D models are gone. Option: nothing, which would hide it. (Q196.1)
 - **The tool `gltf-validator` is removed**: it only checked the files of the 3D models. (Q196.2)
+- **Buttons that offer a resource or an effect keep the plain font,** as those that name a unit do, because the same words are plain everywhere else. The spec (UI2.1) now says so. Option: painted. Shows up on the boards and in the windows. (Q198.1)
+- **How a button changes, which your pictures do not show:** brighter under the mouse, darker when pressed, a pale line around it with the keyboard, dark with grey words when it cannot be used, and a rough golden line when it is chosen. Option: other looks. Shows up on every screen. (Q198.2)
+- **The check that text can be read covers the buttons too,** and leaves out text that is fully see-through. Option: only by eye. (Q198.4)
+- **The text of the budget `home-pictures` names the button pictures.** Its limit stays 300 KB. (Q198.5)
 - **The check that text can be read covers the 4 painted labels too.** Option: only by eye. (Q194.6)
 - **The spec says that the large picture of the selected tile shows its pieces and its event** (UI2.5), as built in item 5.2. Option: none. (Q193.2)
 
@@ -179,6 +183,7 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **`tools/harness/SITE_SERVER.ts` and `seedSiteGiven.ts`:** the site driver looks up the time columns when a server starts, sets a match's end last, and leaves out requests that change nothing. (Q197.4, room in the check)
 - **`tools/harness/SITE_SCENARIO_SERVERS.ts`, `tools/simulator/simulateInParallel.ts` and `simulationWorker.ts`:** 5 local servers for the site scenarios instead of 3, and the simulated matches one by one on half of the threads. The same scenarios and matches. (Q197.5, room in the check)
 - **`tools/simulator/findLeaks.ts` and `findShorelineLeaks.ts`:** each message is written out as text once instead of twice. The same checks. (room in the check)
+- **`tools/harness/HOME_PICTURES.ts` and `MATCH_PICTURES.ts`:** the budgets `home-pictures` and `match-pictures` count the button pictures too. The limits stay 300 and 700 KB. (Q198.5, item 9.1)
 
 ## Waiting for the owner
 
@@ -460,8 +465,15 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
       assertions are the same.
   - **For later items:** a client test file no longer starts with a fresh browser page or fresh modules: put back what a test changes on `window` (address and storage are done for you). A site scenario with a `wait` takes at least 1 second.
   - **Known, left as it is:** the first site scenario after a tab was closed by maintenance waits about 10 seconds for that tab's close, on one of the 5 servers.
-- [ ] **9.1 Buttons** (large). Point 6; UI2.1. Hide with uneven edges at any size, bright ochre for the main one, and mouse over, pressed, not available and keyboard focus. `controls.module.css`, `ChoiceButtons.module.css`, `site.module.css` and the buttons in the other modules: bring
+- [x] **9.1 Buttons** (large). Point 6; UI2.1. Hide with uneven edges at any size, bright ochre for the main one, and mouse over, pressed, not available and keyboard focus. `controls.module.css`, `ChoiceButtons.module.css`, `site.module.css` and the buttons in the other modules: bring
   them to one place first. `border-image` is how the slate does it (`--slate-edge`). A list button that names a unit or settlement is small and plain. Targets of 24 px (`e2e/clickTargets.spec.ts`).
+  - **Done (2026-12-30),** by two builders; the first was cut off and its work was checked and finished. Every button is made in `src/client/Buttons.module.css`: `hide` (painted words), `plain` (plain font), `main` (ochre) and `chosen`, with all their states; `figures` is the plain font
+    for a count, an amount or a username inside a painted button. The other modules keep only size and place and take the look with `composes`. `ButtonText.tsx` paints the words and leaves everything from the first amount on plain. The pictures (24 KB) come from `node art/button-panels/paint_button_panels.mjs`, the same bytes each time (Q198).
+  - **Checks:** full check green in 3.55 minutes. `home-pictures` 275 of 300 KB, `match-pictures` 171 of 700, `initial-download` 159 of 200, `game-screen-code` 429 of 600. Browser tests, local: 37 tests of 20 spec files at 1280x720, and `discoveryCards`, `firstPath` and `statsPanel` at the two larger sizes, all pass.
+    The states were looked at in the lobby: at rest, under the mouse, pressed, with the keyboard focus and not available. The new screenshots are not committed (the finisher's).
+  - **For later items:** a new button takes `composes: hide` (or `plain`, `main`) and no colours, border or states of its own. A small one sets `--button-edge-width: var(--button-edge-width-small)`. The styles are in a CSS layer, so a module's own rule always wins over them. `home-pictures` has 25 KB left until 12.1 takes the old backgrounds out.
+  - **For 9.2:** still in the old look because they are not buttons: the choice "Private / Public" (`RoomAccessField`), the colour fields and animal pictures (`AccountSettings`), text fields, selects and tick boxes. They are the last users of `--colour-button`, `--colour-button-hover` and `--colour-button-border`, besides borders.
+  - **For 10.2:** the chips of Find keep their old look. In "Your tile bonuses" at 1280x720 "Leafy Greens" takes two lines and is tight in its button.
 - [ ] **9.2 Boxes, panels and fields** (large). Dark sooty patches, the rough golden line, worn text fields, selects, radio buttons and the hand-drawn tick box; the dark smoked hide panel for the site in place of the pale one (`Hide.module.css`, `Slate.module.css`, `public/hide-panels/`).
   The slate stays in a match.
 - [ ] **10.1 Top bar, tribes and bottom bar** (large). `approved-whole-screen.png` and its close-up. `GameScreen.module.css` (849 lines). UI1.3: at 1280x720 a tribe's age stays on one line (Q182.2) and both rows of the bottom bar fit, with the painted font too.
