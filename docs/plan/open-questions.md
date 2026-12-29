@@ -6640,3 +6640,17 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      Option: the layer, with fewer files. Easy to undo.
   3. **A Human beside a settlement stands a little further to the left than in the trial,** by 12 of the 320 parts of a tile's width, as in the approved picture. Option: as in the trial. Easy to undo.
 - **Where:** `art/map/people/`, `src/client/map/paintings/PAINTED_PLACES.ts`, `public/map/`.
+
+## Q190. The painted settlements, pens and fields (phase 18, item 4.2)
+
+- **From:** the builder of item 4.2 (2026-12-29).
+- **Questions and solutions:**
+  1. **Several tribes on one hex.** Two tribes can have a pen on the same Herds hex, or a field on the same Grains hex. The approved picture shows one tribe. One pen or field is drawn, with a flag for each tribe. Option: a small pen
+     for each tribe, too small to read. Easy to undo.
+  2. **A pen or field on a hex with a settlement** is drawn small, at the front right, beside the board, with a small flag. The approved picture does not show this case. Option: only the board says it. Easy to undo.
+  3. **An event never hides a settlement, a pen or a field.** The clouds of a storm would cover them, and UI2.2 says that the pieces stay visible on top. So they are drawn over the clouds, with the rain and the lightning over them.
+     Option: under the clouds. Easy to undo.
+  4. **The pen and the field have one painting each, and the flag has one for every tribe's colour,** because only the flag has the tribe's colour. Option: 8 paintings of pens and fields. Easy to undo.
+  5. **The 3D tiles go now, not in item 7** (2.4 MB), so that item 5 has room in `game-assets`. They showed only when a painting did not load; such a tile now shows in its land's plain colour, with its board.
+     Option: keep them until item 7. Easy to undo.
+- **Where:** `art/map/pieces/`, `art/map/animals/`, `src/client/map/DomesticationPiece.tsx`, `src/client/map/paintings/`, `public/map/`, `public/models/`.

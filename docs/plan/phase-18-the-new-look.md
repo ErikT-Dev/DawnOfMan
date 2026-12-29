@@ -114,6 +114,9 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **The fog never covers a settlement:** its tents and its tribe's outline lie over the fog's edge, which covers only the land around them. Option: the fog over the outline and the tips of the tents. Shows up on the map. (Q188.1)
 - **Warriors and a Leader beside a settlement, a pen or a field are a little smaller than a Human there**, because they are two or three people and would reach over the next tile. Your picture shows only a Human there. Option: the same size, over the tile's edge. Shows up on the map. (Q189.1)
 - **A Human beside a settlement stands a little further to the left than in the trial you looked at**, as in your approved picture. Option: as in the trial. Shows up on the map. (Q189.3)
+- **When several tribes have a pen or a field on one tile, there is one pen or field with a flag for each tribe.** Your picture shows only one tribe. Option: a small pen for each. Shows up on the map. (Q190.1)
+- **A pen or field on a tile with a settlement is small, at the front right.** Your picture does not show this. Option: not drawn, only the board says it. Shows up on the map. (Q190.2)
+- **A storm lies under a settlement, a pen or a field**, with its rain and lightning over them, so that they stay visible. Option: the clouds over them. Shows up on the map. (Q190.3)
 - **The rules page gets 4 new pictures**, of the painted map, in place of the 4 of the old 3D map, which your note does not name. Option: keep the old ones. Shows up on the rules page. (Q185.12)
 
 **What players do not notice**
@@ -127,6 +130,8 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **The font was made with a tool that is not part of the project** (3 free Python packages, run once). The game gets only the finished file, 12 KB. Option: a tool installed with the project. (Q186.1)
 - **The wall behind the map is painted at 1920x1080 and enlarged on larger screens**, as in your approved picture. Option: painted at the full size, a larger file with a finer grain. (Q188.2)
 - **Every unit has its own painting in each tribe's colour**, 0.26 MB for the 20 new ones. Option: one painting with the colour as a separate layer, fewer files but more to draw. (Q189.2)
+- **Only the flag of a pen or a field has a painting in each tribe's colour**; the pen and the field have one each. Option: 8 paintings. (Q190.4)
+- **The old 3D tiles are gone already**, to make room for the events' paintings. A tile whose painting does not load shows in its plain colour. Option: with the other 3D models, at the end. (Q190.5)
 - **The words of the budget for the home screen's pictures name the font now**; its limit stays. Option: count it from item 12.1 on. (Q186.4)
 
 **Protected files** (WF-04; the changed files are listed by `npm run protected`)
@@ -136,6 +141,7 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **`tools/harness/HOME_PICTURES.ts` and `measureHomePictures.ts` with its test:** the budget `home-pictures` counts the painted font too. The limit stays 300 KB. (Q186.4, item 8)
 - **New in `tools/check/`: `headingAndButtonTexts.ts` with its test, `indexClientSources.ts`, `ClientSources.ts` and `charactersOfFontFace.ts`:** a test that every heading and button text uses only characters the painted font draws. (Q186.2, item 8)
 - **`tools/harness/MATCH_PICTURES.ts` and the test of `measureMatchPictures.ts`:** the budget `match-pictures` counts the new cave wall in place of the drawn sea. The limit stays 700 KB. (Q185.10, item 3.2)
+- **`tools/check/modelProblems.test.ts`:** the test of the 3D models' check reads the units' file, because the tiles' file is gone. It checks the same. (Q190.5, item 4.2)
 
 ## Waiting for the owner
 
@@ -309,7 +315,17 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
   - **Beside another piece** (`PAINTED_PLACES.ts`): Warriors and Leader at 0.72 so that they stay inside their tile (Q189.1), the Human 12 units further to the left (Q189.3). The board covers a foot of the one on the right.
   - **Checks:** full check green in 4.76 minutes. `island`, `actOnMap`, `eventSpots`, `undiscoveredMap` and `mapView` pass at all three sizes (21 tests, local). `game-screen-code` 446 of 600 KB, `initial-download` 157 of 200 KB. The map's speed was not measured (the finisher's). The new screenshots are not committed (the finisher's).
   - **For later items:** paintings and models together are 7.23 MB, so **4.2 and 5 have about 0.75 MB** of `game-assets`; `tiles.glb` (2.4 MB) can go first (3.1). **7:** `unitModelNameOf.ts` also names the paintings, so rename it instead of deleting it; `piecePlaceOf.ts` places only 3D models now. **15:** the people for the end of a match are `paintPerson` in `art/map/people/person.mjs`.
-- [ ] **4.2 Settlements, pens and fields** (large). Settlement, village, city, pen and field in 4 colours; the outline of a settled hex; a conquered settlement or domestication takes the new tribe's colour. Not drawn yet: a unit on a pen or a field.
+- [x] **4.2 Settlements, pens and fields** (large). Settlement, village, city, pen and field in 4 colours; the outline of a settled hex; a conquered settlement or domestication takes the new tribe's colour. Not drawn yet: a unit on a pen or a field.
+  - **Done (2026-12-29).** Village and city in 4 colours, the pen, the field and a flag in 4 colours: 14 new files in `public/map/`, 0.38 MB. They look as in the approved picture. The settlement's files are unchanged. A piece's colour comes from the tribe that has it in the view, so a conquered
+    settlement changes colour by itself; the outline is part of its painting. Drawings: `art/map/pieces/` and `art/map/animals/` (`beast.mjs` draws the cow and the goat).
+  - **Not in the approved picture:** a unit stands at the left of a pen or field, as beside a settlement; one pen or field with a flag for each tribe (Q190.1); a small pen or field beside a settlement (Q190.2), where a pen on dark land is hard to read far out.
+  - **A fault mended:** a storm covered the settlement, pen or field on its tile. Now they are drawn over the clouds, under the outline of the selected tile and the glow of a tile to choose (Q190.3); `tileOrderOf.test.tsx` checks it.
+  - **`tiles.glb` is gone** with the code that chose its models (Q190.5). `game-assets` is 5.21 of 8 MB, so **item 5 has about 2.7 MB**. A tile whose painting does not load shows in its plain colour; this was not looked at in the game.
+  - **Looked at in the game** at 1920x1080, whole map and near: all levels in all 4 colours, pens and fields alone, with units, with two flags, beside settlements and on event tiles; purple and yellow units on the map and in the panel's large picture (UI2.5), with nothing wrong in them.
+  - **Checks:** full check green in 4.83 minutes. `island`, `actOnMap`, `eventSpots`, `undiscoveredMap` and `mapView` pass at all three sizes (21 tests, local). `game-screen-code` 446 of 600 KB, `initial-download` 157 of 200 KB. The map's speed was not measured (the finisher's). The new screenshots are not committed (the finisher's).
+  - **For later items:** **5.1:** in the panel's large picture the board covers half of a tapped Warrior or Leader beside a settlement, because the board is much larger there than on the map. **5.2:** the lightning crosses a settlement on a storm tile; beasts for the events can go into `art/map/animals/BEASTS.mjs`; keep the clouds under
+    `PAINTING_RENDER_ORDERS.settlement`. **6.1:** the ring of the selected tile covers a settlement's outline and the edges of its huts, and pointing at it in the list pales it. **7:** `tile_models.py`, its line in `build.py` and the README, and the tiles in `harness/screens/models/` are still there; `DOMESTICATION_MODEL_NAMES.ts` also names the paintings, so
+    rename it; `settlements.glb` and `units.glb` show only when a painting does not load. **15:** the city for the end of a match is `city` in `art/map/pieces/city.mjs`.
 - [ ] **5.1 Boards and badges** (large). Waits for the look. `hexBoardSvg.ts`, `pieceBadgeSvg.ts`, `heightOfBoard.ts`; UI2.2 and UI2.5. Light hide with a dark border, pebbles for badges, the tribe's colour at the top, the event's bottom border, the green border
   and numbers for techs. The numbers keep the system font (UI2.1). Not drawn yet: the green border of a food type tech. A board with four amounts must stay readable at match size.
 - [ ] **5.2 Event tiles** (large). `src/client/map/events/`. Storm, animals and baskets as paintings in 6 versions (UI2.2; two neighbours never have the same small animal), silver and green edges in place of the glow. Take the lightning, stag and
