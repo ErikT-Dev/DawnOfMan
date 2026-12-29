@@ -6726,3 +6726,16 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   3. **The harness report's gallery** "Models and the island" becomes "The island" and shows only the island's screenshots. Easy to undo.
   4. **The budget `game-assets`** measures only `public/map/`, as decided in Q185.10, and its name and description in `harness/budgets.yaml` say so. The limit stays 8 MB. Easy to undo.
 - **Where:** `src/client/map/PieceMarker.tsx`, `package.json`, `tools/check/`, `tools/harness/`, `harness/budgets.yaml`.
+
+## Q197. Room in the check (phase 18, extra item)
+
+- **From:** the builder of "Room in the check" (2026-12-29).
+- **Questions and solutions:**
+  1. **The engine's and the client's test files share their workers** (`isolate: false`). Building a browser page for each of the 86 client files was most of their time: 37 seconds, now 13. The pretend browser is then shared too, so after every test its address and storage are emptied; without that, tests failed in some
+     orders. Six shuffled runs of the client tests and two of the engine tests, all in one worker, pass. Coverage is the same to the hundredth. Option: a fresh worker for each file, about 30 seconds slower. Easy to undo.
+  2. **The server tests load the source as one bundle** instead of about a thousand files for each test file: 67 seconds instead of 81. A fault planted in the server still fails them. Coverage is counted in the engine tests only, which do not use the bundle. Option: without it. Easy to undo.
+  3. **`tsc` and Prettier keep their own caches** in `node_modules/.cache/` (GitHub starts without them). Both look at the content of files, so a planted fault is still found. ESLint gets none: its cache misses faults that come from another file's types. Without the caches a check takes about 20 seconds more computing. Option: no caches. Easy to undo.
+  4. **A `wait` in a site scenario lasts what the scenario says.** The driver moved the clocks by the whole time and then took 0.4 to 0.5 seconds more to connect everyone again, and over 1 second under load, so "59 seconds" became more than a minute. It now moves the clocks one second less and lets its own work fill that second. No scenario,
+     limit or expected answer changed. Option: as it was, failing under load. Easy to undo.
+  5. **The simulator hands out its matches one by one, on half of the computer's threads,** and the site scenarios use 5 local servers instead of 3 on 8 threads (still 2 on GitHub). The same matches with the same seeds give the same results. Easy to undo.
+- **Where:** `vitest.config.ts`, `package.json`, `tools/check/`, `tools/harness/`, `tools/simulator/`, `src/client/testing/`.
