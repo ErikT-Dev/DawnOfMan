@@ -6752,3 +6752,15 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   4. **The check that text can be read covers the two button pictures,** and leaves out text that is fully see-through, such as the button for stepping through the tiles before the keyboard reaches it. Nobody sees that text. Option: count it, against a ground it is not shown on. Easy to undo.
   5. **The budget `home-pictures` counts the button pictures,** 24 KB, and its text says so; `match-pictures` counts them too, and its text named them already. The limits stay 300 and 700 KB. Item 12.1 still changes the rest of the text (Q185.10). Easy to undo.
 - **Where:** `src/client/Buttons.module.css`, `src/client/ButtonText.tsx`, `art/button-panels/`, `public/button-panels/`, `harness/spec/screens.md`, `harness/budgets.yaml`, `tools/harness/`, `e2e/`.
+
+## Q199. Boxes, panels and fields (phase 18, item 9.2)
+
+- **From:** the builder of item 9.2 (2026-12-30).
+- **Questions and solutions:**
+  1. **What the rough golden line marks outside a match.** UI2.1 gives it to the tribe whose turn it is. Outside a match it marks what is chosen (Private or Public, the player's picture) and what asks for attention: a refusal or notice, the question before a match starts, a saved game that waits
+     for the player and the question to leave one. A waiting saved game had a green line; its green words "Waiting for you" stay. Option: a green line of its own. Easy to undo.
+  2. **How a field, a choice and a tick box change,** which no approved picture shows: a little lighter under the mouse, and the site's golden outline with the keyboard focus. A chosen ring and a ticked box turn golden. Option: other looks. Easy to undo.
+  3. **A list to choose from keeps an arrow,** drawn in the same hand. The approved picture of the lobby shows none, but without it the field looks like one to type in. Option: no arrow. Easy to undo.
+  4. **The old pale hide is gone from the site,** with its script `art/hide-panels/hide_panels.mjs`; the smoked hide has the same file names. The light hide of the cards and the rules page is another one (items 11.1 and 17.1). Easy to undo.
+  5. **The budgets `home-pictures` and `match-pictures` count the box pictures.** The text of `home-pictures` says so; the text of `match-pictures` named them already. The limits stay 300 and 700 KB. Easy to undo.
+- **Where:** `src/client/Boxes.module.css`, `src/client/Hide.module.css`, `art/boxes/`, `art/button-panels/`, `public/box-edges/`, `public/hide-panels/`, `harness/budgets.yaml`, `tools/harness/`.
