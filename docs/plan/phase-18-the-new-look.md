@@ -385,6 +385,7 @@ For the finisher, besides `phase-helpers.md`:
 | Builder 2 (rest) | 13 | 128,249 | 20 | done |
 | Builder 3.1 | 80 | 301,376 | 80 | done |
 | Builder 3.2 | 68 | 302,725 | 79 | done |
+| Builder 4.1 | 17 | 212,857 | 35 | done |
 
 ## Report
 
