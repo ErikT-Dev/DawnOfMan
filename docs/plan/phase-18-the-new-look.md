@@ -441,6 +441,7 @@ For the finisher, besides `phase-helpers.md`:
 | Builder 4.2 | 29 | 295,154 | 51 | done |
 | Builder 5.1 | 26 | 268,849 | 63 | done |
 | Builder 14 | 18 | 220,626 | 43 | done |
+| Builder 5.2 | 23 | 314,739 | 54 | done |
 
 ## Report
 
