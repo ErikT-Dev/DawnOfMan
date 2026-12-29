@@ -1,15 +1,31 @@
 .icon {
-  box-sizing: border-box;
+  position: relative;
   display: inline-flex;
   flex: none;
+}
+
+.filter {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.stone {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
   padding: 2px;
-  border: 1px solid var(--colour-border);
+  border: 1px solid var(--colour-icon-edge);
   border-radius: var(--radius-control);
+  box-shadow: inset 0 0 2px 1px var(--colour-icon-edge);
 }
 
 .small {
   width: 24px;
   height: 24px;
+}
+
+.small .stone {
   padding: 1px;
   border-radius: var(--radius-meter);
 }
@@ -22,7 +38,11 @@
 .large {
   width: 88px;
   height: 88px;
+}
+
+.large .stone {
   padding: 6px;
+  border-width: 2px;
   border-radius: var(--radius-window);
 }
 

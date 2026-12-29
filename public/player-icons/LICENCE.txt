@@ -4,7 +4,8 @@ Attribution 3.0 Unported licence, CC BY 3.0:
 https://creativecommons.org/licenses/by/3.0/
 
 Changed for Dawn of Man: the black background was removed, and each picture is
-shown in colours that its player chooses.
+shown in colours that its player chooses, slightly toned down, with rough edges
+as if it were painted on stone.
 
 Icons made by Caro Asercion:
 badger, boar, deer, hedgehog, heron, hyena-head
