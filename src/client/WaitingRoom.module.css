@@ -28,37 +28,15 @@
 }
 
 .size {
+  composes: hide from "./Buttons.module.css";
+
   min-height: var(--control-min-height);
   padding: 0 var(--space-medium);
-  border: 1px solid var(--colour-button-border);
-  border-radius: var(--radius-control);
-  background: var(--colour-button);
-  color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-emphasis);
-  cursor: pointer;
-}
-
-.size:hover:enabled {
-  background: var(--colour-button-hover);
-}
-
-.size[aria-pressed="true"] {
-  border-color: var(--colour-heading);
-  color: var(--colour-heading);
-  font-weight: var(--font-weight-bold);
 }
 
 .size:disabled {
-  border-color: var(--colour-divider);
-  background: none;
-  color: var(--colour-text-muted);
   cursor: not-allowed;
-}
-
-.size:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
 }
 
 .code {

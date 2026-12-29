@@ -91,42 +91,24 @@
   gap: var(--space-small);
   min-height: var(--control-min-height);
   padding: 0 var(--space-large);
-  border: 1px solid var(--colour-button-border);
-  border-radius: var(--radius-control);
-  background: var(--colour-button);
-  color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-emphasis);
-  text-decoration: none;
-  cursor: pointer;
 }
 
 .primaryButton {
+  composes: main from "./Buttons.module.css";
+
   align-self: flex-start;
-  border-color: var(--colour-button-primary-border);
-  background: var(--colour-button-primary);
-  color: var(--colour-button-primary-text);
-  font-weight: var(--font-weight-bold);
 }
 
-.link:hover {
-  background: var(--colour-button-hover);
-}
-
-.primaryButton:hover {
-  background: var(--colour-button-primary-hover);
+.link {
+  composes: hide from "./Buttons.module.css";
 }
 
 .primaryButton:disabled {
-  border-color: var(--colour-button-border);
-  background: var(--colour-button);
-  color: var(--colour-text-muted);
   cursor: progress;
 }
 
-.input:focus-visible,
-.primaryButton:focus-visible,
-.link:focus-visible {
+.input:focus-visible {
   outline: 2px solid var(--colour-heading);
   outline-offset: 2px;
 }

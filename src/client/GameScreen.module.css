@@ -334,30 +334,14 @@
 }
 
 .tribeBoard {
+  composes: hide from "./Buttons.module.css";
+
+  --button-edge-width: var(--button-edge-width-small);
+
   flex: none;
   min-height: 24px;
   padding: 0 var(--space-small);
-  border: 1px solid var(--colour-button-border);
-  border-radius: var(--radius-meter);
-  background: var(--colour-button);
-  color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-small);
-  cursor: pointer;
-}
-
-.tribeBoard:hover {
-  background: var(--colour-button-hover);
-}
-
-.tribeBoard[aria-pressed="true"] {
-  border-color: var(--colour-heading);
-  color: var(--colour-heading);
-}
-
-.tribeBoard:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
 }
 
 .playing,
@@ -459,28 +443,23 @@
 }
 
 .choice {
+  composes: hide from "./Buttons.module.css";
+}
+
+.pieceChoice {
+  composes: plain from "./Buttons.module.css";
+}
+
+.choice,
+.pieceChoice {
+  --button-edge-width: var(--button-edge-width-small);
+
   box-sizing: border-box;
   width: 100%;
   min-height: 32px;
   padding: var(--space-small);
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
-  background: var(--colour-ground);
-  color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-body);
   text-align: left;
-  cursor: pointer;
-}
-
-.choice[aria-pressed="true"] {
-  border-color: var(--colour-heading);
-  color: var(--colour-heading);
-}
-
-.choice:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
 }
 
 .status {
@@ -702,10 +681,12 @@
 }
 
 .barActions .choice,
+.barActions .pieceChoice,
 .barActions .controls > button {
   width: auto;
   min-height: 26px;
   padding: 1px 10px;
+  --button-edge-width: var(--button-edge-width-small);
   font-size: var(--font-size-small);
   white-space: nowrap;
 }
@@ -749,13 +730,7 @@
   gap: var(--space-small);
   min-height: 56px;
   padding: 0 var(--space-large);
-  border: 1px solid var(--colour-button-border);
-  border-radius: var(--radius-control);
-  background: var(--colour-button);
-  color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-body);
-  cursor: pointer;
 }
 
 @media (width < 1920px) {
@@ -786,39 +761,26 @@
     padding: 0 12px;
   }
 
-  .barActions .choice {
+  .barActions .choice,
+  .barActions .pieceChoice {
     min-height: 24px;
     padding: 0 7px;
   }
 }
 
-.barButton:hover {
-  background: var(--colour-button-hover);
-}
-
-.barButton[aria-expanded="true"] {
-  border-color: var(--colour-heading);
-  color: var(--colour-heading);
+.barButton {
+  composes: hide from "./Buttons.module.css";
 }
 
 .endTurn {
-  border-color: var(--colour-button-primary-border);
-  background: var(--colour-button-primary);
-  color: var(--colour-button-primary-text);
+  composes: main from "./Buttons.module.css";
+
   font-size: var(--font-size-emphasis);
 }
 
-.endTurn:hover {
-  background: var(--colour-button-primary-hover);
-}
-
-.barButton:focus-visible,
-.endTurn:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
-}
-
 .barCount {
+  composes: figures from "./Buttons.module.css";
+
   padding: 1px var(--space-small);
   border-radius: var(--radius-chip);
   background: var(--colour-surface-sunken);

@@ -8,6 +8,8 @@ const LEAST_CONTRAST = 4.5;
 const PANEL_PICTURES = [
   { picture: "/rock-panels/slate.webp", kind: "panel" },
   { picture: "/hide-panels/hide.webp", kind: "panel" },
+  { picture: "/button-panels/hide.webp", kind: "panel" },
+  { picture: "/button-panels/ochre.webp", kind: "panel" },
   { picture: "/map/label-gold.webp", kind: "label" },
   { picture: "/map/label-pale.webp", kind: "label" },
   { picture: "/map/label-closed.webp", kind: "label" },

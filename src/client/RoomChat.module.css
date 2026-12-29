@@ -48,25 +48,17 @@
 }
 
 .mute {
+  composes: hide from "./Buttons.module.css";
+
+  --button-edge-width: var(--button-edge-width-small);
+
   min-width: 64px;
   min-height: 26px;
   padding: 0 var(--space-small);
-  border: 1px solid var(--colour-button-border);
-  border-radius: var(--radius-control);
-  background: var(--colour-button);
-  color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-small);
-  cursor: pointer;
 }
 
-.mute:hover {
-  background: var(--colour-button-hover);
-}
-
-.mute:focus-visible,
-.messages:focus-visible,
-.newest:focus-visible {
+.messages:focus-visible {
   outline: 2px solid var(--colour-heading);
   outline-offset: 2px;
 }
@@ -147,20 +139,17 @@
 }
 
 .newest {
+  composes: hide from "./Buttons.module.css";
+
+  --button-edge-width: var(--button-edge-width-small);
+
   position: absolute;
   bottom: var(--space-small);
   left: 50%;
   min-height: 28px;
   padding: 0 var(--space-medium);
-  border: 1px solid var(--colour-button-primary-border);
-  border-radius: var(--radius-chip);
-  background: var(--colour-button);
-  box-shadow: var(--shadow-board);
-  color: var(--colour-heading);
-  font-family: var(--font-body);
   font-size: var(--font-size-small);
   white-space: nowrap;
-  cursor: pointer;
   transform: translateX(-50%);
 }
 

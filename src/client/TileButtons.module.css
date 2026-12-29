@@ -36,12 +36,12 @@
 
 .label:hover,
 .action:hover {
-  filter: brightness(1.12);
+  filter: var(--button-under-mouse);
 }
 
 .label:active,
 .action:active {
-  filter: brightness(0.88);
+  filter: var(--button-pressed);
 }
 
 .action {
@@ -115,25 +115,17 @@
 }
 
 .stepper {
+  composes: hide from "./Buttons.module.css";
+
   position: absolute;
   bottom: calc(2 * var(--layout-edge) + var(--layout-bottom-bar-height));
   left: calc(2 * var(--layout-edge) + var(--layout-side-panel-width));
   min-height: 44px;
   padding: 0 var(--space-medium);
-  border: 1px solid var(--colour-button-border);
-  border-radius: var(--radius-control);
-  background: var(--colour-button);
-  color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-body);
 }
 
 .stepper:not(:focus-visible) {
   opacity: 0;
   pointer-events: none;
-}
-
-.stepper:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
 }

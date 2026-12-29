@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { ROOM_SIZES } from "../shared/ROOM_SIZES";
 import type { RoomSize } from "../shared/RoomSize";
+import buttons from "./Buttons.module.css";
 import site from "./site.module.css";
 import styles from "./WaitingRoom.module.css";
 
@@ -28,7 +29,7 @@ export function RoomSizeControl({ size, playerCount, onChange }: Props): ReactEl
               onChange(option);
             }}
           >
-            {option} players
+            <span className={buttons["figures"]}>{option}</span> players
           </button>
         ))}
       </div>

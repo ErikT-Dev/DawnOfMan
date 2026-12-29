@@ -19,7 +19,7 @@ export async function textsOnPanel(page: Page, picture: string): Promise<Readonl
       let opacity = 1;
       for (let part: Element | null = holder; part !== null; part = part.parentElement) {
         const style = getComputedStyle(part);
-        if (style.clipPath === "inset(50%)") {
+        if (style.clipPath === "inset(50%)" || style.opacity === "0") {
           return [];
         }
         opacity *= Number(style.opacity);

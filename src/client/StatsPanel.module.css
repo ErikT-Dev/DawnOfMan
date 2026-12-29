@@ -152,25 +152,13 @@
 }
 
 .piece {
+  composes: plain from "./Buttons.module.css";
+
+  --button-edge-width: var(--button-edge-width-small);
+
   min-height: 26px;
   padding: 3px 10px;
-  border: 1px solid var(--colour-border);
-  border-radius: 14px;
-  background: var(--colour-button-quiet);
-  color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-small);
-  cursor: pointer;
-}
-
-.piece:hover,
-.piece[aria-pressed="true"] {
-  border-color: var(--colour-heading);
-}
-
-.piece:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
 }
 
 .learnings {
@@ -235,6 +223,8 @@
 }
 
 .bonus {
+  composes: plain from "./Buttons.module.css";
+
   box-sizing: border-box;
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr) auto auto;
@@ -243,39 +233,14 @@
   width: 100%;
   min-height: 36px;
   padding: var(--space-tiny) var(--space-small) var(--space-tiny) 5px;
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-control);
-  background: var(--colour-button-quiet);
-  color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-emphasis);
   font-weight: var(--font-weight-medium);
   line-height: 1.1;
   text-align: left;
-  cursor: pointer;
-}
-
-.bonus:hover:enabled {
-  border-color: var(--colour-heading);
-}
-
-.bonus[aria-pressed="true"] {
-  border-color: var(--colour-tile-choice);
-  background: var(--colour-chosen-line);
 }
 
 .bonus[aria-pressed="true"] :is(small, .bonusCount) {
   color: var(--colour-text);
-}
-
-.bonus:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
-}
-
-.bonus:disabled {
-  opacity: 0.62;
-  cursor: default;
 }
 
 .tileKind,
@@ -330,6 +295,8 @@
 }
 
 .boardAction {
+  composes: plain from "./Buttons.module.css";
+
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -339,14 +306,8 @@
   width: 100%;
   min-height: 46px;
   padding: 2px var(--space-small);
-  border: 1px solid var(--colour-button-border);
-  border-radius: var(--radius-control);
-  background: var(--colour-button);
-  color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-small);
   line-height: 1.15;
-  cursor: pointer;
 }
 
 .wideAction {
@@ -360,20 +321,6 @@
 
 .actionGain {
   font-weight: var(--font-weight-bold);
-}
-
-.boardAction:hover:enabled {
-  background: var(--colour-button-hover);
-}
-
-.boardAction:disabled {
-  opacity: 0.62;
-  cursor: default;
-}
-
-.boardAction:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
 }
 
 .giveUp {

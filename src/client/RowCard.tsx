@@ -1,10 +1,10 @@
 import type { ReactElement } from "react";
 import { cardTechsOf } from "../shared/cardTechsOf";
+import { ButtonText } from "./ButtonText";
 import styles from "./DiscoveriesWindow.module.css";
 import { DiscoveryCard } from "./DiscoveryCard";
 import { DiscoveryCardTech } from "./DiscoveryCardTech";
 import dialog from "./GameDialog.module.css";
-import { StatText } from "./icons/StatText";
 
 type Props = {
   readonly card: number;
@@ -23,7 +23,7 @@ export function RowCard({ card, price, canTake, onTake }: Props): ReactElement {
       disabled={!canTake}
       onClick={onTake}
     >
-      <StatText text={takeText} tone="own-light" />
+      <ButtonText text={takeText} />
     </button>
   );
   return (

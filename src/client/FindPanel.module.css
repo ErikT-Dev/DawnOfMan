@@ -24,23 +24,16 @@
 }
 
 .button {
+  composes: hide from "./Buttons.module.css";
+
+  --button-edge-width: var(--button-edge-width-small);
+
   flex: none;
   min-height: 28px;
   padding: 0 10px;
-  border: 1px solid var(--colour-button-border);
-  border-radius: var(--radius-control);
-  background: var(--colour-button);
-  color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-detail);
-  cursor: pointer;
 }
 
-.button:hover {
-  background: var(--colour-button-hover);
-}
-
-.button:focus-visible,
 .icon:focus-visible {
   outline: 2px solid var(--colour-heading);
   outline-offset: 2px;

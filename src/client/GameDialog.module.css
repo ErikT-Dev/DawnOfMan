@@ -72,34 +72,15 @@
 }
 
 .button {
+  composes: hide from "./Buttons.module.css";
+
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   gap: var(--space-small);
   min-height: var(--control-min-height);
   padding: 0 var(--space-medium);
-  border: 1px solid var(--colour-button-border);
-  border-radius: var(--radius-control);
-  background: var(--colour-button);
-  color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-body);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-}
-
-.button:not(:disabled):hover {
-  background: var(--colour-button-hover);
-}
-
-.button:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.button:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
 }
 
 .messages {
@@ -153,32 +134,13 @@
 }
 
 .menuLink {
+  composes: hide from "./Buttons.module.css";
+
   box-sizing: border-box;
   width: 100%;
   display: flex;
   align-items: center;
   min-height: 44px;
   padding: 0 var(--space-medium);
-  border: 1px solid var(--colour-button-border);
-  border-radius: var(--radius-control);
-  background: var(--colour-button);
-  color: var(--colour-text);
-  font-family: var(--font-body);
   font-size: var(--font-size-emphasis);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.menuLink:disabled {
-  color: var(--colour-text-muted);
-  cursor: default;
-}
-
-.menuLink:not(:disabled):hover {
-  background: var(--colour-button-hover);
-}
-
-.menuLink:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
 }

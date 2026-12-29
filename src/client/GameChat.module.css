@@ -23,6 +23,8 @@
 }
 
 .unread {
+  composes: figures from "./Buttons.module.css";
+
   padding: 1px var(--space-small);
   border-radius: var(--radius-chip);
   background: var(--colour-button-primary);

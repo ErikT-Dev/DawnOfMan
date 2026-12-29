@@ -124,10 +124,6 @@
   margin-top: auto;
 }
 
-.paper .cardAction:disabled {
-  opacity: 0.75;
-}
-
 .freePlace {
   display: flex;
   align-items: center;

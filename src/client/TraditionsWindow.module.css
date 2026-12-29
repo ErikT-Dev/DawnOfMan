@@ -66,6 +66,8 @@
 }
 
 .spiritGuidance {
+  composes: figures from "./Buttons.module.css";
+
   justify-content: space-between;
   width: 100%;
 }

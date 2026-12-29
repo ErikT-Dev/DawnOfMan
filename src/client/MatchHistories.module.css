@@ -97,7 +97,6 @@
 }
 
 .more:disabled {
-  color: var(--colour-text-muted);
   cursor: progress;
 }
 

@@ -4,6 +4,7 @@ import type { GameIntent } from "../shared/GameIntent";
 import type { PlayerView } from "../shared/PlayerView";
 import type { Resource } from "../shared/Resource";
 import type { TribeView } from "../shared/TribeView";
+import { ButtonText } from "./ButtonText";
 import { abilityIntent } from "./abilityIntent";
 import { cardText } from "./cardText";
 import controls from "./controls.module.css";
@@ -72,7 +73,7 @@ export function AbilityControl({
           }
         }}
       >
-        <StatText text={buttonText(view, ability)} tone="own-light" />
+        <ButtonText text={buttonText(view, ability)} />
       </button>
     </li>
   );

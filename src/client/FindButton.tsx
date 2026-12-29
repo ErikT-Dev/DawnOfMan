@@ -1,4 +1,5 @@
 import type { ReactElement, Ref } from "react";
+import buttons from "./Buttons.module.css";
 import styles from "./SharedPlace.module.css";
 
 type Props = {
@@ -18,7 +19,7 @@ export function FindButton({ wantedCount, focusRef, onOpen }: Props): ReactEleme
       aria-expanded={false}
       onClick={onOpen}
     >
-      {isSearching ? `Find (${String(wantedCount)})` : "Find"}
+      Find {isSearching ? <span className={buttons["figures"]}>({wantedCount})</span> : null}
     </button>
   );
 }
