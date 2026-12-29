@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { sampleView } from "../hosts/testing/sampleView";
 import type { PlayerView } from "../shared/PlayerView";
@@ -154,12 +154,15 @@ describe("GameScreen selected hex panel and bottom bar", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("offers a guest to sign up in the game menu, which closes the menu", () => {
+  it("offers a guest to sign up in the game menu, which closes the menu", async () => {
     openWithView(sampleView(1));
     fireEvent.click(screen.getByRole("button", { name: "Menu" }));
     const link = screen.getByRole("link", { name: "Sign up" });
     expect(link.getAttribute("href")).toBe("#sign-up");
     fireEvent.click(link);
     expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => {
+      expect(window.location.hash).toBe("#sign-up");
+    });
   });
 });
