@@ -165,6 +165,7 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **How a field, a choice and a tick box change, which your pictures do not show:** a little lighter under the mouse, a golden outline with the keyboard, golden when chosen or ticked. Option: other looks. (Q199.2)
 - **The list for the number of players keeps a small arrow,** which the approved picture of the lobby does not show; without it, it looks like a field to type in. Option: no arrow. (Q199.3)
 - **The text of the budget `home-pictures` names the box pictures too.** Its limit stays 300 KB. (Q199.5)
+- **The text of the budget `home-pictures` names the one cave wall in place of the 3 old pictures.** Its limit stays 300 KB. (Q185.10, Q200)
 - **The check that text can be read covers the 4 painted labels too.** Option: only by eye. (Q194.6)
 - **The spec says that the large picture of the selected tile shows its pieces and its event** (UI2.5), as built in item 5.2. Option: none. (Q193.2)
 
@@ -189,6 +190,7 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **`tools/simulator/findLeaks.ts` and `findShorelineLeaks.ts`:** each message is written out as text once instead of twice. The same checks. (room in the check)
 - **`tools/harness/HOME_PICTURES.ts` and `MATCH_PICTURES.ts`:** the budgets `home-pictures` and `match-pictures` count the button pictures too. The limits stay 300 and 700 KB. (Q198.5, item 9.1)
 - **The same two files again:** they count the pictures of the boxes, fields and tick boxes too. The limits stay 300 and 700 KB. (Q199.5, item 9.2)
+- **`tools/harness/HOME_PICTURES.ts` and `measureHomePictures.ts` with its test:** the budget `home-pictures` counts the one cave wall in place of the largest of the 3 old pictures. The limit stays 300 KB. (Q185.10, Q200, item 12.1)
 
 ## Waiting for the owner
 
@@ -492,9 +494,18 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
 - [ ] **10.2 Stats board, Find, chat and the tile's panel** (large). `StatsPanel`, `FindPanel`, `RoomChat`, `SharedPlace`, `ScoutingSteps`, `EndOfMatch`'s place excepted (15). Boxes: about 12 px free above the icon and 10 below. Food and Health as brush strokes. Chips for Find. No word cut at any size (UI2.1).
 - [ ] **11.1 Discoveries** (large). Point 9, `approved-discoveries.png`. Light hide, calm in the middle (`paint-page.js`, kinds `card` and `pale`), solid dark boxes behind text (`solid`), larger tech pictures with uneven edges, broken outline for a free place, tick box.
 - [ ] **11.2 Traditions, match record, menu and questions** (large). `approved-traditions.png`; `GameDialog`, `TraditionsWindow`, the match record in a window, leaving, close vote, and the choices that open in a window.
-- [ ] **12.1 The home picture** (small). Point 1. `approved-lobby.png` as WebP (185 KB at quality 55), from the scene `hunt` in tone `warm` of the same generator as 3.2. The 3 old pictures, `HOME_PICTURES.ts`, `HomePicture.ts`, `homePictureOfVisit.ts` with its test, `showHomePicture.ts` and
+- [x] **12.1 The home picture** (small). Point 1. `approved-lobby.png` as WebP (185 KB at quality 55), from the scene `hunt` in tone `warm` of the same generator as 3.2. The 3 old pictures, `HOME_PICTURES.ts`, `HomePicture.ts`, `homePictureOfVisit.ts` with its test, `showHomePicture.ts` and
   the scripts `background_*.py`, `backgrounds.py` and `cave_paintings.mjs` go when nothing else uses them; the stored key `dawn-of-man.home-picture` is no longer read. `e2e/homePictures.spec.ts`: the same picture on every screen and every visit, and every screen readable on it. `tools/harness/HOME_PICTURES.ts` with its
   measuring and the text of `home-pictures` (Q185.10).
+  - **Done (2026-12-30).** The cave wall is `public/backgrounds/home-wall.webp`, 184 KB, painted by `node art/cave-wall/paint_cave_wall.mjs hunt` in about 13 seconds; it looks the same as `approved-lobby.png`. `HomeScenery.module.css` names it, so no script chooses a picture any more. The match's wall still comes out of the
+    same script byte for byte. Each animal has a file of its own in `art/cave-wall/animals/`. Everything the item names is removed; the 4 `background_*.py` had no other user.
+  - **Differs from the note of 3.2:** a `patchiness` of 0 still shifted the colour of the rock, so `rock.mjs` leaves the patches out then; the pigment `soot` is not there, because the scene paints nothing with it.
+  - **Checks:** full check green in 3.89 minutes. `home-pictures` 244 of 300 KB, `match-pictures` 182 of 700, `initial-download` 159 of 200, `game-screen-code` 430 of 600. Browser tests, local, all pass: `homePictures` at all three sizes, and 10 spec files of the site's screens at 1280x720 (23 tests).
+    Looked at: lobby at 1280x720 and 2560x1440, waiting room, sign up, privacy, maintenance and test room. Only the site's title lies straight on the wall, and it is easy to read.
+  - **For 12.2:** `home-pictures` has 56 KB left. When the painted tent is a picture of its own, add it to `tools/harness/HOME_PICTURES.ts` and to the budget's text (Q200).
+  - **A fault mended on the way:** the first full check failed in `SiteScreens.test.tsx`, not from this item. The last test of `GameScreenSelectedHex.test.tsx` clicks "Sign up", and the test browser follows a link a moment later, after the cleanup; since the test files share workers (Q197) the next file could then open on the sign-up page (2 of 4 tries). That test now waits for the address (0 of 8).
+  - **For later items:** a test that clicks a link waits for what the link opens, or for the address, before it ends.
+  - **For the finisher:** the new screenshots are not committed. The 9 old ones `harness/screens/homePictures.spec.ts/lobby-on-camp-*`, `-cave-1280x720`, `-cave-1920x1080`, `-cave-2560x1440` and `-dawn-*` belong to a test that is gone: delete them when the new `lobby-on-cave-wall-*` are committed.
 - [ ] **12.2 The lobby** (large). Point 8, `approved-lobby-panels.png`. Panels, painted title in ochre, the painted tent (from the settlement of 1.1; alone in `tab-icon.png`), lists and fields. The title stays readable over the picture.
 - [ ] **13.1 Waiting room and account screens** (large). Waiting room with its chat, sign up, log in, forgotten password, account settings, the icon's choice, the human check.
 - [ ] **13.2 The other screens** (large). Saved games, match history and match record as pages, privacy, maintenance, test room, notices, and the message for a small screen. `privacy/`, `maintenance/` and `test-room/` are pages of their own. Also opened over a match (Q170.1). The

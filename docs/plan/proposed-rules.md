@@ -223,3 +223,10 @@ when the branch already passed it, so the job that switches maintenance off need
 give that form in place of `if: needs.deploy.result == 'success'`.
 **Why:** as the release process writes it, the job is skipped at every normal deploy and the site stays closed.
 **Enforced by:** a test that reads the workflow.
+
+### A test that clicks a link waits for the new address (`module: desktop-web`)
+jsdom follows a clicked link in a later task. A component test that clicks a link waits for what the link opens, or for
+`window.location`, before it ends.
+**Why:** where test files share a worker, the address changed after the cleanup, and now and then the next file's first test opened on the
+wrong page. It looked like a time-out.
+**Enforced by:** judgment.

@@ -6764,3 +6764,10 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   4. **The old pale hide is gone from the site,** with its script `art/hide-panels/hide_panels.mjs`; the smoked hide has the same file names. The light hide of the cards and the rules page is another one (items 11.1 and 17.1). Easy to undo.
   5. **The budgets `home-pictures` and `match-pictures` count the box pictures.** The text of `home-pictures` says so; the text of `match-pictures` named them already. The limits stay 300 and 700 KB. Easy to undo.
 - **Where:** `src/client/Boxes.module.css`, `src/client/Hide.module.css`, `art/boxes/`, `art/button-panels/`, `public/box-edges/`, `public/hide-panels/`, `harness/budgets.yaml`, `tools/harness/`.
+
+## Q200. The words of the budget for the home picture (phase 18, item 12.1)
+
+- **From:** the builder of item 12.1 (2026-12-30).
+- **Question:** Q185.10 has the text of `home-pictures` name the painted tent too, but the tent is made in item 12.2.
+- **Solution:** the text names what is counted now: the cave wall, the panel, button and box pictures and the painted font. Item 12.2 adds the tent, if it is a picture of its own. The limit stays 300 KB. Option: name the tent already, before anything counts it. Easy to undo.
+- **Where:** `harness/budgets.yaml`, `tools/harness/HOME_PICTURES.ts`.
