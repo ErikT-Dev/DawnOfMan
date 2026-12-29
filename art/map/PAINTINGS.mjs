@@ -3,10 +3,13 @@ import { finishPainting } from "./finish/finish_painting.mjs";
 import { coverOf, landGround } from "./finish/land_ground.mjs";
 import { LANDS } from "./lands/LANDS.mjs";
 import { createBrush } from "./paint/brush.mjs";
-import { BOARD_FRAME, HUMAN_FRAME, TILE_FRAME } from "./paint/frames.mjs";
+import { BOARD_FRAME, GROUP_FRAME, HUMAN_FRAME, TILE_FRAME } from "./paint/frames.mjs";
 import { createRandom } from "./paint/random.mjs";
 import { isInClearing } from "./paint/scatter.mjs";
 import { distanceOutsideTile, SIDES } from "./paint/tile_edge.mjs";
+import { paintPerson } from "./people/person.mjs";
+import { SITTING, STANDING } from "./people/POSES.mjs";
+import { UNIT_GROUPS } from "./people/UNIT_GROUPS.mjs";
 import { paintBoard } from "./pieces/board.mjs";
 import { human } from "./pieces/human.mjs";
 import { settlement } from "./pieces/settlement.mjs";
@@ -111,6 +114,13 @@ const paintHuman = (tribe) => {
   return finishPainting(brush, { offset: { x: 900, y: 300 }, shadowReach: () => 1 });
 };
 
+const paintUnit = (unit, pose, tribe) => {
+  const brush = createBrush(unit === "human" ? HUMAN_FRAME : GROUP_FRAME);
+  const random = createRandom(41);
+  UNIT_GROUPS[unit].forEach((person) => paintPerson(brush, random, { ...person, pose, tribe }));
+  return finishPainting(brush, { offset: { x: 900, y: 300 }, shadowReach: () => 1 });
+};
+
 const paintSettlement = (tribe) => {
   const brush = createBrush(TILE_FRAME);
   settlement(brush, createRandom(51), tribe);
@@ -145,6 +155,11 @@ const paintedShores = SIDES.flatMap((sideName, side) =>
 
 const paintedPieces = Object.entries(TRIBES).flatMap(([colourName, tribe]) => [
   [`human-${colourName}`, () => paintHuman(tribe)],
+  [`human-tapped-${colourName}`, () => paintUnit("human", SITTING, tribe)],
+  ...["warrior", "leader"].flatMap((unit) => [
+    [`${unit}-${colourName}`, () => paintUnit(unit, STANDING, tribe)],
+    [`${unit}-tapped-${colourName}`, () => paintUnit(unit, SITTING, tribe)],
+  ]),
   [`settlement-${colourName}`, () => paintSettlement(tribe)],
   [`board-${colourName}`, () => paintBoard(BOARD_FRAME, createRandom(61), tribe.board)],
 ]);

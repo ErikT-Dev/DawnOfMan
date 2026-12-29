@@ -4,4 +4,5 @@ export const HALF_WIDTH = TILE_WIDTH / 2;
 
 export const TILE_FRAME = { width: 336, height: 378, centreX: 168, centreY: 212, scale: 3 };
 export const HUMAN_FRAME = { width: 112, height: 189, centreX: 48, centreY: 170, scale: 3 };
+export const GROUP_FRAME = { width: 200, height: 190, centreX: 102, centreY: 168, scale: 3 };
 export const BOARD_FRAME = { width: 232, height: 152, centreX: 116, centreY: 76, scale: 3 };

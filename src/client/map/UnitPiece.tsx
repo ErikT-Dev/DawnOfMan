@@ -4,9 +4,9 @@ import type { MapArt } from "./MapArt";
 import { PIECE_RENDER_ORDER } from "./PIECE_RENDER_ORDER";
 import { PieceMarker } from "./PieceMarker";
 import type { PieceOfTribe } from "./PieceOfTribe";
-import { PAINTED_PLACES } from "./paintings/PAINTED_PLACES";
 import { PaintedPicture } from "./paintings/PaintedPicture";
 import { unitPaintingOf } from "./paintings/unitPaintingOf";
+import { unitPlaceOf } from "./paintings/unitPlaceOf";
 import { unitModelNameOf } from "./unitModelNameOf";
 
 type Props = PieceOfTribe &
@@ -24,7 +24,7 @@ export function UnitPiece(props: Props): ReactElement {
         <PaintedPicture
           at={unit.at}
           painting={painting}
-          place={isAlone ? PAINTED_PLACES.humanAlone : PAINTED_PLACES.humanBesideAnotherPiece}
+          place={unitPlaceOf(unit.kind, isAlone)}
           layerOrder={PIECE_RENDER_ORDER}
         />
       </group>

@@ -1,4 +1,5 @@
 import { closed, colour, SOOT } from "../paint/brush.mjs";
+import { createFigure } from "./figure.mjs";
 
 const SKIN = [138, 66, 38];
 const BONE = [214, 200, 170];
@@ -98,26 +99,6 @@ const KNEE_STRAP = [
   [12, -26],
   [8, -25],
 ];
-const STEPS = 16;
-
-const createFigure = (brush, size) => {
-  const placed = (points) => points.map(([x, y]) => [x * size, y * size]);
-  const limb = (path, extra, style) => {
-    for (let joint = 0; joint < path.length - 1; joint++) {
-      for (let step = 0; step <= STEPS; step++) {
-        const [x, y, thickness] = path[joint].map(
-          (value, axis) => value + ((path[joint + 1][axis] - value) * step) / STEPS,
-        );
-        const radius = (thickness / 2 + extra) * size;
-        brush.dab(x * size, y * size, { long: radius, short: radius }, style);
-      }
-    }
-  };
-  const line = (points, width, style) => brush.line(placed(points), width * size, style);
-  const fill = (points, style) => brush.fill(placed(points), style);
-  return { limb, line, fill };
-};
-
 const silhouette = (figure, style, { limb, spear, cloak }) => {
   for (const path of [...LIMBS.map((part) => part.path), REACHING_ARM]) {
     figure.limb(path, limb, style);
@@ -138,7 +119,7 @@ const furOnCloak = (figure, random) => {
 };
 
 export const human = (brush, random, { cloth }, size) => {
-  const figure = createFigure(brush, size);
+  const figure = createFigure(brush, { x: 0, y: 0, size });
   brush.shadow(3, 0, 21 * size, 5 * size, 0.95);
   silhouette(figure, colour(BONE), { limb: 4.6, spear: 9.6, cloak: 9.4 });
   silhouette(figure, colour(SOOT), { limb: 2.1, spear: 5.4, cloak: 4.4 });

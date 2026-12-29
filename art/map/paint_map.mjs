@@ -3,7 +3,7 @@ import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 import { openPainter } from "../open_painter.mjs";
-import { BOARD_FRAME, HUMAN_FRAME, TILE_FRAME } from "./paint/frames.mjs";
+import { BOARD_FRAME, GROUP_FRAME, HUMAN_FRAME, TILE_FRAME } from "./paint/frames.mjs";
 
 const PAINTERS = 3;
 const QUALITY = 75;
@@ -25,12 +25,14 @@ const qualityOf = (name) => {
   return Number(values.quality ?? usual);
 };
 
-const frameOf = (name) => {
-  if (name.startsWith("board")) {
-    return BOARD_FRAME;
-  }
-  return name.startsWith("human") ? HUMAN_FRAME : TILE_FRAME;
+const FRAMES_OF_PIECES = {
+  board: BOARD_FRAME,
+  human: HUMAN_FRAME,
+  warrior: GROUP_FRAME,
+  leader: GROUP_FRAME,
 };
+
+const frameOf = (name) => FRAMES_OF_PIECES[name.split("-")[0]] ?? TILE_FRAME;
 
 const browser = await chromium.launch();
 

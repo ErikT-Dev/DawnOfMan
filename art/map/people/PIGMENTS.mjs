@@ -1,0 +1,18 @@
+export const PIGMENTS = {
+  skin: [138, 66, 38],
+  bone: [214, 200, 170],
+  hair: [44, 28, 20],
+  hide: [112, 78, 48],
+  hideStrands: [134, 96, 60],
+  paleBand: [232, 220, 190],
+  necklace: [222, 208, 176],
+  spearWood: [156, 116, 74],
+  handleWood: [134, 94, 58],
+  flint: [204, 194, 172],
+  stone: [146, 140, 130],
+  stoneSpots: [150, 142, 130],
+  strap: [206, 190, 158],
+  pelt: [104, 94, 84],
+  peltStrands: [122, 110, 98],
+  shoulderFur: [112, 100, 88],
+};

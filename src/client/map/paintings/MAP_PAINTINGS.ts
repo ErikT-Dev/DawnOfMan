@@ -1,6 +1,9 @@
 import { LAND_TYPES } from "../../../shared/LAND_TYPES";
 import type { LandType } from "../../../shared/LandType";
+import type { Seat } from "../../../shared/Seat";
 import { SEATS } from "../../../shared/SEATS";
+import { UNIT_KINDS } from "../../../shared/UNIT_KINDS";
+import type { UnitKind } from "../../../shared/UnitKind";
 import { landSlugOf } from "../../landSlugOf";
 import { COAST_LAYERS } from "../COAST_LAYERS";
 import { TILE_SIDES } from "../TILE_SIDES";
@@ -17,6 +20,7 @@ import type { PaintingFrame } from "./PaintingFrame";
 import type { PaintingLayer } from "./PaintingLayer";
 import { PAINTING_FRAMES } from "./PAINTING_FRAMES";
 import { piecePaintingNameOf } from "./piecePaintingNameOf";
+import { unitPaintingNameOf } from "./unitPaintingNameOf";
 
 function paintingsOfLand(land: LandType): ReadonlyArray<string> {
   return LAND_PAINTING_VERSIONS.flatMap((version) => {
@@ -27,6 +31,13 @@ function paintingsOfLand(land: LandType): ReadonlyArray<string> {
 
 function wholePainting(name: string, frame: PaintingFrame, layer: PaintingLayer): NamedPainting {
   return { name, frame, outline: outlineOfFrame(frame), layer };
+}
+
+function unitPaintings(kind: UnitKind, seat: Seat): ReadonlyArray<NamedPainting> {
+  const frame = kind === "Human" ? PAINTING_FRAMES.human : PAINTING_FRAMES.group;
+  return [false, true].map((isTapped) =>
+    wholePainting(unitPaintingNameOf({ kind, isTapped }, seat), frame, "piece"),
+  );
 }
 
 const LANDS = LAND_TYPES.filter((land) => land !== "Sea").flatMap(paintingsOfLand);
@@ -54,7 +65,7 @@ export const MAP_PAINTINGS: ReadonlyArray<NamedPainting> = [
   ...COASTS,
   ...SEATS.flatMap((seat) => [
     wholePainting(piecePaintingNameOf("settlement", seat), PAINTING_FRAMES.tile, "piece"),
-    wholePainting(piecePaintingNameOf("human", seat), PAINTING_FRAMES.human, "piece"),
+    ...UNIT_KINDS.flatMap((kind) => unitPaintings(kind, seat)),
   ]),
   ...[null, ...SEATS].map((occupant) =>
     wholePainting(boardPaintingNameOf(occupant), PAINTING_FRAMES.board, "board"),
