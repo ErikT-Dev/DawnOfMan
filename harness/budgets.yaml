@@ -122,9 +122,9 @@
 - id: home-pictures
   name: The pictures the lobby loads
   limit: 300
-  unit: KB, the largest of the 3 home backgrounds plus the pictures of the hide, the buttons and the boxes and the painted font
+  unit: KB, the cave wall, the panel, button and box pictures and the painted font
   measured: harness project check, summing the files
-  why: One visit loads one background, and the lobby must open quickly.
+  why: The first screen loads them, and the lobby must open quickly.
 - id: match-pictures
   name: The pictures a match loads when it opens
   limit: 700
