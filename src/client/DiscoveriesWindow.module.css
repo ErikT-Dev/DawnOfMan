@@ -110,15 +110,6 @@
   cursor: pointer;
 }
 
-.techPick input {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  margin: 0;
-  accent-color: var(--colour-button-primary);
-  color-scheme: dark;
-}
-
 .cardAction {
   justify-content: center;
   margin-top: auto;

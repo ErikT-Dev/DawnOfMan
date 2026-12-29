@@ -12,36 +12,17 @@
 }
 
 .choice {
+  composes: box from "./Boxes.module.css";
+
+  --box-edge-width: var(--box-edge-width-small);
+
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 0 var(--space-small);
   align-content: start;
   align-items: center;
-  padding: var(--space-small);
-  border: 1px solid var(--colour-button-border);
-  border-radius: var(--radius-control);
-  background: var(--colour-surface-sunken);
+  padding: 10px 12px;
   cursor: pointer;
-}
-
-.choice:hover {
-  background: var(--colour-button-hover);
-}
-
-.choice:has(:checked) {
-  border-color: var(--colour-heading);
-  background: var(--colour-button);
-}
-
-.choice:has(:focus-visible) {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
-}
-
-.choice input {
-  margin: 0;
-  outline: none;
-  accent-color: var(--colour-heading);
 }
 
 .name {

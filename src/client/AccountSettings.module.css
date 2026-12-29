@@ -54,20 +54,13 @@
   gap: var(--space-tiny);
 }
 
-.colour input {
-  box-sizing: border-box;
+.colourField {
+  composes: field from "./Boxes.module.css";
+
   width: 96px;
   height: var(--control-min-height);
-  padding: var(--space-tiny);
-  border: 1px solid var(--colour-button-border);
-  border-radius: var(--radius-control);
-  background: var(--colour-surface-sunken);
+  padding: 6px;
   cursor: pointer;
-}
-
-.colour input:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
 }
 
 .pictures {
@@ -85,28 +78,16 @@
 }
 
 .picture {
+  composes: box from "./Boxes.module.css";
+
+  --box-edge-width: var(--box-edge-width-small);
+
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 46px;
-  border: 2px solid transparent;
-  border-radius: var(--radius-panel);
-  background: var(--colour-surface);
   cursor: pointer;
-}
-
-.picture:hover {
-  background: var(--colour-button-hover);
-}
-
-.picture:has(input:checked) {
-  border-color: var(--colour-heading);
-}
-
-.picture:has(input:focus-visible) {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
 }
 
 .picture input {

@@ -10,4 +10,8 @@ export const MATCH_PICTURES: ReadonlyArray<string> = [
   "public/button-panels/hide-edge.webp",
   "public/button-panels/ochre-edge.webp",
   "public/button-panels/chosen-edge.webp",
+  "public/box-edges/soot.webp",
+  "public/box-edges/gold.webp",
+  "public/box-edges/tick-box.svg",
+  "public/box-edges/tick-box-ticked.svg",
 ];

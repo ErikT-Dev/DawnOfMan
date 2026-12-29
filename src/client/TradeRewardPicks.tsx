@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import type { Resource } from "../shared/Resource";
+import boxes from "./Boxes.module.css";
 import styles from "./GameScreen.module.css";
 import { StatText } from "./icons/StatText";
 
@@ -19,6 +20,7 @@ export function TradeRewardPicks({ offered, taken, onChange }: Props): ReactElem
       {offered.map((resource) => (
         <label key={resource} className={styles["techPick"]}>
           <input
+            className={boxes["tick"]}
             type="checkbox"
             checked={taken.includes(resource)}
             onChange={() => {

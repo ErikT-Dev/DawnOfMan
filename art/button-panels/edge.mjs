@@ -9,10 +9,31 @@ const WAVE = 8;
 
 export const EDGE = { width: MIDDLE.width + 2 * SLICE, height: MIDDLE.height + 2 * SLICE };
 
-export const EDGES = {
-  hide: { ink: [20, 12, 8], line: null, glint: [196, 150, 98] },
-  ochre: { ink: [40, 22, 9], line: null, glint: [255, 226, 156] },
-  chosen: { ink: [20, 12, 8], line: [244, 190, 88], glint: [196, 150, 98] },
+const BUTTON_BAND = { ink: [12, 7], line: [6, 8, 14, 17] };
+
+export const BUTTON_EDGES = {
+  hide: { ink: [20, 12, 8], line: null, glint: [196, 150, 98], band: BUTTON_BAND },
+  ochre: { ink: [40, 22, 9], line: null, glint: [255, 226, 156], band: BUTTON_BAND },
+  chosen: {
+    ink: [20, 12, 8],
+    line: [244, 190, 88],
+    glint: [196, 150, 98],
+    band: BUTTON_BAND,
+  },
+};
+
+const BOX_BAND = { ink: [11, 7], line: [6, 8, 13, 16] };
+
+export const BOX_EDGES = {
+  soot: { ink: [15, 11, 8], line: [104, 86, 62], glint: null, band: BOX_BAND },
+  gold: { ink: [15, 11, 8], line: [244, 190, 88], glint: null, band: BOX_BAND },
+};
+
+export const PANEL_EDGE = {
+  ink: [22, 16, 11],
+  line: [142, 122, 96],
+  glint: [176, 154, 124],
+  band: { ink: [5, 2], line: [2, 4, 5, 9] },
 };
 
 const noiseAt = createTiledNoise(MIDDLE);
@@ -38,7 +59,7 @@ const over = (above, below) => {
   return { rgb: mix(below.rgb, above.rgb, share), alpha };
 };
 
-export const edgeColourAt = ({ ink, line, glint }) => {
+export const edgeColourAt = ({ ink, line, glint, band }) => {
   return (x, y) => {
     const inside = insideAt(x, y);
     const grain = noiseAt(x, y, { across: 45, down: 27, octaves: 2, seed: 90 });
@@ -46,13 +67,16 @@ export const edgeColourAt = ({ ink, line, glint }) => {
       reliefAt(x + 1, y) - reliefAt(x - 1, y) + 1.6 * (reliefAt(x, y + 1) - reliefAt(x, y - 1));
     const fade = smoothStep(34, 14, inside);
     const light =
-      slope > 0
-        ? { rgb: glint, alpha: clamp(slope * 0.42) * fade * (0.45 + 0.7 * grain) }
-        : { rgb: [0, 0, 0], alpha: clamp(-slope * 0.5) * fade };
+      glint === null
+        ? { rgb: ink, alpha: 0 }
+        : slope > 0
+          ? { rgb: glint, alpha: clamp(slope * 0.42) * fade * (0.45 + 0.7 * grain) }
+          : { rgb: [0, 0, 0], alpha: clamp(-slope * 0.5) * fade };
     const rough = inside + 5 * (grain - 0.5);
-    const border = { rgb: scaled(ink, 0.7 + 0.6 * grain), alpha: smoothStep(12, 7, rough) };
+    const border = { rgb: scaled(ink, 0.7 + 0.6 * grain), alpha: smoothStep(...band.ink, rough) };
     const strokes = smoothStep(0.24, 0.42, grain);
-    const stroke = smoothStep(6, 8, rough) * smoothStep(17, 14, rough) * strokes;
+    const [start, full, thinner, end] = band.line;
+    const stroke = smoothStep(start, full, rough) * smoothStep(end, thinner, rough) * strokes;
     const drawn = over(border, light);
     const withLine =
       line === null ? drawn : over({ rgb: scaled(line, 0.75 + 0.5 * grain), alpha: stroke }, drawn);

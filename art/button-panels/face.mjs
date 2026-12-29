@@ -3,10 +3,12 @@ import { createTiledNoise } from "./tiled_noise.mjs";
 
 export const FACE = { width: 480, height: 240 };
 
-export const FACES = {
+export const BUTTON_FACES = {
   hide: { deep: [52, 35, 22], light: [84, 57, 35], worn: [106, 76, 48] },
   ochre: { deep: [208, 136, 50], light: [234, 166, 70], worn: [246, 200, 116] },
 };
+
+export const PANEL_FACE = { deep: [48, 40, 33], light: [70, 59, 48], worn: [80, 68, 55] };
 
 const noiseAt = createTiledNoise(FACE);
 

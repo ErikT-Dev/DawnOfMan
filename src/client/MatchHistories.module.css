@@ -36,14 +36,13 @@
 }
 
 .entry {
+  composes: box from "./Boxes.module.css";
+
   display: grid;
   grid-template-columns: 170px 180px 1fr auto;
   gap: var(--space-medium);
   align-items: start;
   padding: var(--space-small) var(--space-small) var(--space-small) var(--space-medium);
-  border: 1px solid var(--colour-divider);
-  border-radius: var(--radius-control);
-  background: var(--colour-surface-sunken);
 }
 
 .entry > a {

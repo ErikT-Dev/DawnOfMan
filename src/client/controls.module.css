@@ -8,25 +8,8 @@
   color: var(--colour-text-muted);
 }
 
-.input {
-  box-sizing: border-box;
-  min-height: 36px;
-  padding: var(--space-small) var(--space-medium);
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
-  background: var(--colour-ground);
-  color: var(--colour-text);
-  font-family: var(--font-body);
-  font-size: var(--font-size-emphasis);
-}
-
 .button:disabled {
   cursor: progress;
-}
-
-.input:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
 }
 
 .button {

@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import type { CardTech } from "../shared/CardTech";
 import type { HeldCard } from "../shared/HeldCard";
+import boxes from "./Boxes.module.css";
 import styles from "./DiscoveriesWindow.module.css";
 import { discoverOptionsOf } from "./discoverOptionsOf";
 import { DiscoveryCardTech } from "./DiscoveryCardTech";
@@ -26,6 +27,7 @@ export function OwnCardTech(props: Props): ReactElement {
     canPick && !isDiscovered ? (
       <label className={styles["techPick"]}>
         <input
+          className={boxes["tick"]}
           type="checkbox"
           checked={picks.picked.includes(tech.name)}
           onChange={() => {
