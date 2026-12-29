@@ -536,7 +536,7 @@ For the finisher, besides `phase-helpers.md`:
 | Builder, room in the check | not known | not known | not known | stopped by the owner |
 | Builder, room in the check (rest) | 127 | 306,416 | 106 | done |
 | Builder 9.1 (part) | not known | not known | not known | cut off with the session; its work was kept |
-| Builder 9.1 (rest) | not known | not known | not known | done |
+| Builder 9.1 (rest) | 22 | 205,745 | 48 | done |
 
 ## Report
 
