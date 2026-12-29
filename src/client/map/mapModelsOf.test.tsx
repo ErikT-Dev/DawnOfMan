@@ -12,12 +12,10 @@ function bytesOf(path: string): ArrayBuffer {
 }
 
 describe("mapModelsOf", () => {
-  it("finds the Meadows tile in the exported tiles as one flat-shaded painted part", async () => {
-    const loaded = await new GLTFLoader().parseAsync(bytesOf("public/models/tiles.glb"), "");
-    const meadows = mapModelsOf([loaded.scene])["meadows-1"];
-    expect(meadows).toHaveLength(1);
-    const material = meadows?.[0]?.material;
-    expect(material?.name).toBe("palette");
+  it("finds the tapped Human in the exported units with a flat-shaded painted part", async () => {
+    const loaded = await new GLTFLoader().parseAsync(bytesOf("public/models/units.glb"), "");
+    const human = mapModelsOf([loaded.scene])["human-tapped"];
+    const material = human?.find((part) => part.material.name === "palette")?.material;
     expect(material).toBeInstanceOf(MeshStandardMaterial);
     expect(material instanceof MeshStandardMaterial && material.vertexColors).toBe(true);
     expect(material instanceof MeshStandardMaterial && material.flatShading).toBe(true);

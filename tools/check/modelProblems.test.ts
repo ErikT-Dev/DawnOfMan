@@ -4,9 +4,9 @@ import { expect, it } from "vitest";
 import { MODELS_FOLDER } from "./MODELS_FOLDER.ts";
 import { modelProblems } from "./modelProblems.ts";
 
-it("finds no problem in the exported tiles", async () => {
-  const bytes = new Uint8Array(readFileSync(join(MODELS_FOLDER, "tiles.glb")));
-  expect(await modelProblems("tiles.glb", bytes)).toEqual([]);
+it("finds no problem in the exported units", async () => {
+  const bytes = new Uint8Array(readFileSync(join(MODELS_FOLDER, "units.glb")));
+  expect(await modelProblems("units.glb", bytes)).toEqual([]);
 });
 
 it("reports a file that is not a glTF model", async () => {

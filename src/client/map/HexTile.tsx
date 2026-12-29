@@ -10,7 +10,6 @@ import { ExhaustionCounterMarker } from "./ExhaustionCounterMarker";
 import type { HexBoard } from "./HexBoard";
 import { HexBoardWithBadges } from "./HexBoardWithBadges";
 import { HexOutlines } from "./HexOutlines";
-import type { MapModel } from "./MapModel";
 import type { MapModelPart } from "./MapModelPart";
 import { boardPaintingNameOf } from "./paintings/boardPaintingNameOf";
 import type { MapPaintings } from "./paintings/MapPaintings";
@@ -24,7 +23,6 @@ type SettledBy = { readonly seat: Seat; readonly settlement: Settlement };
 
 type Props = {
   readonly hex: FaceUpHexView;
-  readonly model: MapModel | null;
   readonly painting: MapModelPart | null;
   readonly paintings: MapPaintings | null;
   readonly board: HexBoard | null;
@@ -44,7 +42,7 @@ function drawnOutlineOf(paintings: MapPaintings | null, settled: SettledBy | nul
 }
 
 export function HexTile(props: Props): ReactElement {
-  const { hex, model, painting, paintings, board, settled, isSelected, onChoose } = props;
+  const { hex, painting, paintings, board, settled, isSelected, onChoose } = props;
   const [x, z] = hexCentre(hex.at);
   const eventTile = {
     at: hex.at,
@@ -62,11 +60,7 @@ export function HexTile(props: Props): ReactElement {
             onChoose(hex.at);
           }}
         >
-          {painting === null ? (
-            <TileShape hex={hex} model={model} radius={TILE_RADIUS} />
-          ) : (
-            <PaintedTileBase />
-          )}
+          {painting === null ? <TileShape hex={hex} radius={TILE_RADIUS} /> : <PaintedTileBase />}
         </group>
         <HexOutlines
           radius={TILE_RADIUS}

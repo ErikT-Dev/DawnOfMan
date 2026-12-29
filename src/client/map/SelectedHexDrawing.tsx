@@ -13,7 +13,6 @@ import { landPaintingAt } from "./paintings/landPaintingAt";
 import { PaintedCoast } from "./paintings/PaintedCoast";
 import { PaintedTile } from "./paintings/PaintedTile";
 import { MapPieces } from "./MapPieces";
-import { tileModelNameOf } from "./tileModelNameOf";
 import { TileShape } from "./TileShape";
 import { viewOfOneHex } from "./viewOfOneHex";
 
@@ -56,11 +55,7 @@ export function SelectedHexDrawing(props: Props): ReactElement {
             const painting = landPaintingAt(paintings, hexView, hex);
             return painting === null || hex.kind !== "face_up" ? (
               <group key={hex.at} position={[x, 0, z]}>
-                <TileShape
-                  hex={hex}
-                  model={models?.[tileModelNameOf(hex)] ?? null}
-                  radius={TILE_RADIUS}
-                />
+                <TileShape hex={hex} radius={TILE_RADIUS} />
               </group>
             ) : (
               <PaintedTile key={hex.at} at={hex.at} land={hex.land} painting={painting} />

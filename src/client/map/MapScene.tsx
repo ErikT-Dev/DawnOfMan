@@ -1,7 +1,6 @@
 import type { MapArt } from "./MapArt";
 import { memo, type ReactElement } from "react";
 import type { HexKey } from "../../shared/HexKey";
-import type { HexView } from "../../shared/HexView";
 import type { PlayerView } from "../../shared/PlayerView";
 import { settlementOnHex } from "../settlementOnHex";
 import type { TileChoosing } from "../TileChoosing";
@@ -9,13 +8,10 @@ import { Fog } from "./Fog";
 import { FoundTiles } from "./FoundTiles";
 import type { HexBoard } from "./HexBoard";
 import { HexTile } from "./HexTile";
-import type { MapModel } from "./MapModel";
-import type { MapModels } from "./MapModels";
 import { landPaintingAt } from "./paintings/landPaintingAt";
 import { MapPieces } from "./MapPieces";
 import { MapScenery } from "./MapScenery";
 import { TileGlow } from "./TileGlow";
-import { tileModelNameOf } from "./tileModelNameOf";
 import { UndiscoveredTile } from "./UndiscoveredTile";
 
 type Props = MapArt & {
@@ -27,10 +23,6 @@ type Props = MapArt & {
   readonly tileChoosing: TileChoosing;
   readonly onChoose: (at: HexKey) => void;
 };
-
-function tileModelOf(models: MapModels | null, hex: HexView): MapModel | null {
-  return models === null ? null : (models[tileModelNameOf(hex)] ?? null);
-}
 
 function WholeMapScene(props: Props): ReactElement {
   const { view, selected, pointed, foundTiles, boards, models, paintings } = props;
@@ -48,7 +40,6 @@ function WholeMapScene(props: Props): ReactElement {
           <HexTile
             key={hex.at}
             hex={hex}
-            model={tileModelOf(models, hex)}
             painting={landPaintingAt(paintings, view, hex)}
             paintings={paintings}
             board={boards.find((board) => board.at === hex.at) ?? null}
