@@ -90,9 +90,9 @@ disagree, this file wins.
     used.
   - On the whole site, the title, headings and the words on buttons are in the hand-painted font of
     the original board game (D16). All other text keeps the plain font: labels, descriptions,
-    costs and amounts, chat and usernames, and buttons that name a unit, a settlement or a tile. A
-    number that is part of a heading is painted with it ("Round 14"). A character the painted font
-    does not have still shows, in another font.
+    costs and amounts, chat and usernames, and buttons that name a unit, a settlement or a tile, or
+    that offer a resource or an effect to choose. A number that is part of a heading is painted with
+    it ("Round 14"). A character the painted font does not have still shows, in another font.
 - **UI2.2** **The map** fills the screen behind the panels. The player zooms in and out with the
   + and − buttons and the mouse wheel, and moves it by dragging or with the arrow keys, except
   while typing, choosing from a list or in an open window. A match opens zoomed in on the player's

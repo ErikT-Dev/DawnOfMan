@@ -6739,3 +6739,16 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      limit or expected answer changed. Option: as it was, failing under load. Easy to undo.
   5. **The simulator hands out its matches one by one, on half of the computer's threads,** and the site scenarios use 5 local servers instead of 3 on 8 threads (still 2 on GitHub). The same matches with the same seeds give the same results. Easy to undo.
 - **Where:** `vitest.config.ts`, `package.json`, `tools/check/`, `tools/harness/`, `tools/simulator/`, `src/client/testing/`.
+
+## Q198. The buttons (phase 18, item 9.1)
+
+- **From:** the builders of item 9.1 (2026-12-30).
+- **Questions and solutions:**
+  1. **Which buttons are plain.** UI2.1 paints the words on buttons and names the exceptions: a unit, a settlement, a tile, costs and amounts. A choice between resources or effects ("Production", "+1 Skill"), a tile bonus and a board action say what something costs or gives, and the same words are
+     plain everywhere else. They keep the plain font, on the same hide, and UI2.1 now says so. On a button with both, the words are painted and everything from the first amount on is plain ("Take", then "-1 Influence"). Option: painted there too. Easy to undo.
+  2. **How a button changes,** which no approved picture shows: brighter under the mouse; darker and without its shadow when pressed; a pale line with a dark band around it with the keyboard focus; dark, with grey words, when it cannot be used, also an ochre one. A chosen or opened
+     button has a rough golden line and golden words. Option: other looks. Easy to undo.
+  3. **The buttons outside a match are the same dark hide,** also on the pale panels that item 9.2 replaces. Option: pale buttons until then. Easy to undo.
+  4. **The check that text can be read covers the two button pictures,** and leaves out text that is fully see-through, such as the button for stepping through the tiles before the keyboard reaches it. Nobody sees that text. Option: count it, against a ground it is not shown on. Easy to undo.
+  5. **The budget `home-pictures` counts the button pictures,** 24 KB, and its text says so; `match-pictures` counts them too, and its text named them already. The limits stay 300 and 700 KB. Item 12.1 still changes the rest of the text (Q185.10). Easy to undo.
+- **Where:** `src/client/Buttons.module.css`, `src/client/ButtonText.tsx`, `art/button-panels/`, `public/button-panels/`, `harness/spec/screens.md`, `harness/budgets.yaml`, `tools/harness/`, `e2e/`.
