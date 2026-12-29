@@ -6610,3 +6610,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      character that falls back. Option: larger sizes and a stroke in CSS on every heading. Easy to undo.
   4. **The budget `home-pictures` counts the font from this item on,** not from 12.1, so that no file is left out of it. Its text says so; its limit stays 300 KB. Item 12.1 still changes the rest of the text (Q185.10).
 - **Where:** `art/font/`, `public/fonts/`, `src/client/styles/paintedFont.css`, `tools/check/headingAndButtonTexts.ts`, `harness/budgets.yaml`.
+
+## Q187. Painting all the lands (phase 18, item 2)
+
+- **From:** the builders of item 2 (2026-12-29).
+- **Questions and solutions:**
+  1. **The peaks of Mountain Belt are a little smaller than in the approved picture.** There they reach over the tile above, and UI2.2 says that rocks stay inside their own tile; the spec wins. Option: peaks as in the picture,
+     with an exception in UI2.2. Easy to undo.
+  2. **Mountain Belt and Sea have a second set of pictures with a free middle too,** like the lands that can be settled, because an event for Mountain or Waterbody happens on them and its animals or storm need the place. Option: the event
+     drawn over the peaks and the fish. 12 more files. Easy to undo.
+- **Where:** `art/map/lands/mountain_belt.mjs`, `art/map/lands/sea.mjs`, `public/map/`.
