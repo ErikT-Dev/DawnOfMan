@@ -21,9 +21,8 @@ type NoisyTab = {
 };
 
 async function openTab(room: string, account = ANN): Promise<NoisyTab> {
-  const { webSocket: socket } = await env.ROOMS.getByName(room).fetch(
-    roomConnectionRequest(account, TOKEN),
-  );
+  const stub = env.ROOMS.getByName(room);
+  const { webSocket: socket } = await stub.fetch(roomConnectionRequest(account, TOKEN));
   if (socket === null) {
     throw new Error("the room did not open a connection");
   }
@@ -36,6 +35,7 @@ async function openTab(room: string, account = ANN): Promise<NoisyTab> {
     closeCodes.push(event.code);
   });
   socket.accept();
+  await runInDurableObject(stub, async (instance, state) => state.storage.sync());
   return {
     received,
     closeCodes,
