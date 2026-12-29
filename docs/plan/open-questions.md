@@ -6629,3 +6629,14 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      land and under everything that stands on it, so a settlement stays whole, as units and boards do. Option: the fog over them, which cut off the tips of the tents and parts of the tribe's outline. Easy to undo.
   2. **The cave wall is painted at 1920x1080 and enlarged to 2560x1440,** as the approved picture was measured. Option: painted at the full size, a larger file with a finer grain than the approved one. Easy to undo.
 - **Where:** `src/client/map/paintings/PAINTING_RENDER_ORDERS.ts`, `src/client/map/FOG_SHADER.ts`, `art/cave-wall/`, `public/backgrounds/match-wall.webp`.
+
+## Q189. The painted units (phase 18, item 4.1)
+
+- **From:** the builder of item 4.1 (2026-12-29).
+- **Questions and solutions:**
+  1. **Warriors and a Leader beside a settlement, a pen or a field.** The approved picture shows only a Human there, at 0.84 of its size. Two or three people at that size reach over the tile to the left, so they stand there at 0.72.
+     Option: 0.84 for them too, over the edge of the tile. Easy to undo.
+  2. **Each unit has a painting for every tribe's colour,** in place of one painting with a separate layer for the colour. The 20 new files are 0.26 MB together, and a layer would be drawn as a second picture for every unit.
+     Option: the layer, with fewer files. Easy to undo.
+  3. **A Human beside a settlement stands a little further to the left than in the trial,** by 12 of the 320 parts of a tile's width, as in the approved picture. Option: as in the trial. Easy to undo.
+- **Where:** `art/map/people/`, `src/client/map/paintings/PAINTED_PLACES.ts`, `public/map/`.

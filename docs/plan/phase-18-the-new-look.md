@@ -112,6 +112,8 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **The peaks of Mountain Belt are a little smaller than in your picture**, because there they reached over the tile above, and the spec keeps trees and rocks inside their own tile. Option: peaks as in the picture. Shows up on the map. (Q187.1)
 - **On a Mountain Belt or Sea tile with an event, the middle is free of peaks or fish**, as trees make room on the other lands. Option: the event drawn over them. Shows up on the map. (Q187.2)
 - **The fog never covers a settlement:** its tents and its tribe's outline lie over the fog's edge, which covers only the land around them. Option: the fog over the outline and the tips of the tents. Shows up on the map. (Q188.1)
+- **Warriors and a Leader beside a settlement, a pen or a field are a little smaller than a Human there**, because they are two or three people and would reach over the next tile. Your picture shows only a Human there. Option: the same size, over the tile's edge. Shows up on the map. (Q189.1)
+- **A Human beside a settlement stands a little further to the left than in the trial you looked at**, as in your approved picture. Option: as in the trial. Shows up on the map. (Q189.3)
 - **The rules page gets 4 new pictures**, of the painted map, in place of the 4 of the old 3D map, which your note does not name. Option: keep the old ones. Shows up on the rules page. (Q185.12)
 
 **What players do not notice**
@@ -124,6 +126,7 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 
 - **The font was made with a tool that is not part of the project** (3 free Python packages, run once). The game gets only the finished file, 12 KB. Option: a tool installed with the project. (Q186.1)
 - **The wall behind the map is painted at 1920x1080 and enlarged on larger screens**, as in your approved picture. Option: painted at the full size, a larger file with a finer grain. (Q188.2)
+- **Every unit has its own painting in each tribe's colour**, 0.26 MB for the 20 new ones. Option: one painting with the colour as a separate layer, fewer files but more to draw. (Q189.2)
 - **The words of the budget for the home screen's pictures name the font now**; its limit stays. Option: count it from item 12.1 on. (Q186.4)
 
 **Protected files** (WF-04; the changed files are listed by `npm run protected`)
@@ -298,8 +301,14 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
     `WALLS.mjs`, and the land animals beside `SEA_ANIMALS.mjs`. Left out here because the sea does not use them, to be added to `paint_animal.mjs` from the sketch: hair, bristles, worn patches, mane, tusks, `lean`, a tone and a shade pigment for each animal, the pigments `soot` and `chalk` (chalk only for
     tusks), the hunters and the dots. Take the random numbers in the sketch's order, or the picture differs from the approved one.
   - **For 4.2 and 5.2:** what stands on a tile is drawn after `PAINTING_RENDER_ORDERS.fog`, or the fog covers it.
-- [ ] **4.1 Units** (large). Waits for the look. Human, Warrior and Leader, standing and tapped, in 4 tribe colours (`unitModelNameOf.ts`). One painting with a separate layer for the tribe's colour is smaller than 4 paintings; the approved picture decides.
+- [x] **4.1 Units** (large). Waits for the look. Human, Warrior and Leader, standing and tapped, in 4 tribe colours (`unitModelNameOf.ts`). One painting with a separate layer for the tribe's colour is smaller than 4 paintings; the approved picture decides.
   A tapped unit sits on the ground (UI2.2). Units on and beside a settlement: `piecePlaceOf.ts`.
+  - **Done (2026-12-29).** The tapped Human, and the Warrior and Leader standing and tapped, are painted in 4 colours: 20 files in `public/map/`, 0.26 MB. As in the approved picture, a Warrior is a pair and a Leader stands between two others. The standing Human's files are unchanged.
+    One painting for each colour, not a layer (Q189.2). `art/map/people/`: `POSES.mjs` holds the standing and the sitting pose, `UNIT_GROUPS.mjs` who stands where.
+  - **Looked at in the game** at 1920x1080, half way and near: every unit in blue and red, alone, on event tiles, beside a settlement, and Warriors beside a pen. Purple and yellow only as pictures outside the game. A unit in the panel's large picture was not looked at.
+  - **Beside another piece** (`PAINTED_PLACES.ts`): Warriors and Leader at 0.72 so that they stay inside their tile (Q189.1), the Human 12 units further to the left (Q189.3). The board covers a foot of the one on the right.
+  - **Checks:** full check green in 4.76 minutes. `island`, `actOnMap`, `eventSpots`, `undiscoveredMap` and `mapView` pass at all three sizes (21 tests, local). `game-screen-code` 446 of 600 KB, `initial-download` 157 of 200 KB. The map's speed was not measured (the finisher's). The new screenshots are not committed (the finisher's).
+  - **For later items:** paintings and models together are 7.23 MB, so **4.2 and 5 have about 0.75 MB** of `game-assets`; `tiles.glb` (2.4 MB) can go first (3.1). **7:** `unitModelNameOf.ts` also names the paintings, so rename it instead of deleting it; `piecePlaceOf.ts` places only 3D models now. **15:** the people for the end of a match are `paintPerson` in `art/map/people/person.mjs`.
 - [ ] **4.2 Settlements, pens and fields** (large). Settlement, village, city, pen and field in 4 colours; the outline of a settled hex; a conquered settlement or domestication takes the new tribe's colour. Not drawn yet: a unit on a pen or a field.
 - [ ] **5.1 Boards and badges** (large). Waits for the look. `hexBoardSvg.ts`, `pieceBadgeSvg.ts`, `heightOfBoard.ts`; UI2.2 and UI2.5. Light hide with a dark border, pebbles for badges, the tribe's colour at the top, the event's bottom border, the green border
   and numbers for techs. The numbers keep the system font (UI2.1). Not drawn yet: the green border of a food type tech. A board with four amounts must stay readable at match size.
