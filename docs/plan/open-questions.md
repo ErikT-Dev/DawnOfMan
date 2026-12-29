@@ -6677,3 +6677,16 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   3. **The licence file of the animal pictures names the change too,** in the sentence that already said what was changed, because their licence asks for it. The privacy notice says it from item 13.2 on (Q185.9). Option: only the privacy
      notice. Easy to undo.
 - **Where:** `src/client/shownIconColours.ts`, `src/client/StoneFilter.tsx`, `src/client/PlayerIconImage.tsx`, `public/player-icons/LICENCE.txt`.
+
+## Q193. The painted event tiles (phase 18, item 5.2)
+
+- **From:** the builder of item 5.2 (2026-12-29).
+- **Questions and solutions:**
+  1. **Animals and baskets on a tile with pieces.** The approved pictures show them only on a tile without a piece. Beside a single piece they stand smaller, left and right of the board, as before. Where a unit stands beside a settlement, a pen or a
+     field, all of them are on the right, and where a settlement has a pen or a field, all are on the left, so that they do not cover it. With all three on one tile they are partly behind the pen or field. Option: no animals or baskets there. Easy to undo.
+  2. **The large picture of the selected tile (UI2.5) shows the event too:** the storm, the animals or baskets and the coloured edge. Before, it showed the land without them, and since item 2 with an empty middle. The board covers some of
+     them there. Option: without the event, as before. Easy to undo.
+  3. **What differs between the 6 versions.** The approved pictures have one deer and one bird. The versions also have a grazing deer and a flying bird, drawn in the same style, 3 shapes of lightning and their mirror images, and
+     baskets with herbs, berries, both or nothing. All birds are ochre, as in the pictures; before, they had 3 colours. Option: only other places for the same animals. Easy to undo.
+  4. **The fog covers small parts of a storm and of the silver and green edges,** as in the approved pictures and as on every other tile. Before, they lay over the fog. Option: over the fog. Easy to undo.
+- **Where:** `art/map/events/`, `art/map/animals/`, `src/client/map/events/`, `src/client/map/SelectedHexDrawing.tsx`, `public/map/`.
