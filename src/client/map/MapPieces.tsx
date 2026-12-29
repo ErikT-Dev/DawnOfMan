@@ -5,9 +5,8 @@ import type { PlayerView } from "../../shared/PlayerView";
 import type { Seat } from "../../shared/Seat";
 import { settlementOnHex } from "../settlementOnHex";
 import { unitOnHex } from "../unitOnHex";
-import { DOMESTICATION_MODEL_NAMES } from "./DOMESTICATION_MODEL_NAMES";
+import { DomesticationPiece } from "./DomesticationPiece";
 import type { HexPiece } from "./HexPiece";
-import { PieceMarker } from "./PieceMarker";
 import { PiecesOverTiles } from "./PiecesOverTiles";
 import { piecePlaceOf } from "./piecePlaceOf";
 import { SettlementPiece } from "./SettlementPiece";
@@ -64,17 +63,20 @@ export function MapPieces({ view, models, paintings, onChoose }: Props): ReactEl
       )}
       {view.tribes.flatMap((tribe) =>
         tribe.domesticated.map((domesticated) => (
-          <PieceMarker
+          <DomesticationPiece
             key={`${tribe.seat} ${domesticated.kind}`}
             seat={tribe.seat}
-            at={domesticated.at}
+            domesticated={domesticated}
+            rank={domesticationRank(view, tribe.seat, domesticated.at)}
+            isBesideASettlement={settlementOnHex(view, domesticated.at) !== null}
             place={placeOf(
               view,
               "domestication",
               domesticated.at,
               domesticationRank(view, tribe.seat, domesticated.at),
             )}
-            model={models?.[DOMESTICATION_MODEL_NAMES[domesticated.kind]] ?? null}
+            models={models}
+            paintings={paintings}
             onChoose={onChoose}
           />
         )),

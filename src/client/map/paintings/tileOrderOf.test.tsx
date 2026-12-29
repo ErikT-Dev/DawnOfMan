@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
 import { readHexKey } from "../../readHexKey";
+import { EVENT_RENDER_ORDERS } from "../events/EVENT_RENDER_ORDERS";
 import { FOG_HEXES } from "../FOG_HEXES";
+import { TILE_GLOW_RENDER_ORDER } from "../TILE_GLOW_RENDER_ORDER";
 import { PAINTING_RENDER_ORDERS } from "./PAINTING_RENDER_ORDERS";
 import { tileOrderOf } from "./tileOrderOf";
 
@@ -40,4 +42,21 @@ it("draws a tile's beach and what stands before it straight after the tile", () 
   expect([land, beach, frontOfLand, nextTile]).toEqual(
     [nextTile, frontOfLand, beach, land].sort((one, other) => one - other),
   );
+});
+
+it("draws settlements, pens and fields over an event's storm and under the outlines and the glow of a tile to choose", () => {
+  const { settlement, domestication, flags, outline } = PAINTING_RENDER_ORDERS;
+  const orders = FOG_HEXES.map(tileOrderOf);
+  expect(settlement + Math.min(...orders)).toBeGreaterThan(EVENT_RENDER_ORDERS.stormClouds);
+  expect(Math.max(...flags) + Math.max(...orders)).toBeLessThan(outline);
+  expect(outline).toBeLessThan(TILE_GLOW_RENDER_ORDER);
+  expect([settlement, domestication, ...flags]).toEqual(
+    [...flags, domestication, settlement].sort((one, other) => one - other),
+  );
+});
+
+it("draws a tile's pen or field and its flags before the next tile's settlement", () => {
+  const { settlement, flags } = PAINTING_RENDER_ORDERS;
+  const nextSettlement = settlement + tileOrderOf("1,0") - tileOrderOf("0,0");
+  expect(Math.max(...flags)).toBeLessThan(nextSettlement);
 });

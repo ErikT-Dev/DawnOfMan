@@ -1,11 +1,14 @@
+import { DOMESTICATIONS } from "../../../shared/DOMESTICATIONS";
 import { LAND_TYPES } from "../../../shared/LAND_TYPES";
 import type { LandType } from "../../../shared/LandType";
 import type { Seat } from "../../../shared/Seat";
 import { SEATS } from "../../../shared/SEATS";
+import { SETTLEMENT_LEVELS } from "../../../shared/SETTLEMENT_LEVELS";
 import { UNIT_KINDS } from "../../../shared/UNIT_KINDS";
 import type { UnitKind } from "../../../shared/UnitKind";
 import { landSlugOf } from "../../landSlugOf";
 import { COAST_LAYERS } from "../COAST_LAYERS";
+import { DOMESTICATION_MODEL_NAMES } from "../DOMESTICATION_MODEL_NAMES";
 import { TILE_SIDES } from "../TILE_SIDES";
 import { boardPaintingNameOf } from "./boardPaintingNameOf";
 import { COAST_PAINTING_VERSIONS } from "./COAST_PAINTING_VERSIONS";
@@ -63,8 +66,14 @@ export const MAP_PAINTINGS: ReadonlyArray<NamedPainting> = [
     wholePainting(frontPaintingNameOf(name), PAINTING_FRAMES.tile, "coast"),
   ]),
   ...COASTS,
+  ...DOMESTICATIONS.map((kind) =>
+    wholePainting(DOMESTICATION_MODEL_NAMES[kind], PAINTING_FRAMES.tile, "piece"),
+  ),
   ...SEATS.flatMap((seat) => [
-    wholePainting(piecePaintingNameOf("settlement", seat), PAINTING_FRAMES.tile, "piece"),
+    ...SETTLEMENT_LEVELS.map((level) =>
+      wholePainting(piecePaintingNameOf(level, seat), PAINTING_FRAMES.tile, "piece"),
+    ),
+    wholePainting(piecePaintingNameOf("flag", seat), PAINTING_FRAMES.flag, "piece"),
     ...UNIT_KINDS.flatMap((kind) => unitPaintings(kind, seat)),
   ]),
   ...[null, ...SEATS].map((occupant) =>

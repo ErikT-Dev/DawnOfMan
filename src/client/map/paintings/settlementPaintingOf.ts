@@ -9,7 +9,5 @@ export function settlementPaintingOf(
   seat: Seat,
   { level }: Settlement,
 ): MapModelPart | null {
-  return level === "settlement"
-    ? (paintings?.[piecePaintingNameOf("settlement", seat)] ?? null)
-    : null;
+  return paintings?.[piecePaintingNameOf(level, seat)] ?? null;
 }

@@ -3,17 +3,23 @@ import { finishPainting } from "./finish/finish_painting.mjs";
 import { coverOf, landGround } from "./finish/land_ground.mjs";
 import { LANDS } from "./lands/LANDS.mjs";
 import { createBrush } from "./paint/brush.mjs";
-import { BOARD_FRAME, GROUP_FRAME, HUMAN_FRAME, TILE_FRAME } from "./paint/frames.mjs";
+import { BOARD_FRAME, FLAG_FRAME, GROUP_FRAME, HUMAN_FRAME, TILE_FRAME } from "./paint/frames.mjs";
 import { createRandom } from "./paint/random.mjs";
 import { isInClearing } from "./paint/scatter.mjs";
+import { drawThings } from "./paint/things.mjs";
 import { distanceOutsideTile, SIDES } from "./paint/tile_edge.mjs";
 import { paintPerson } from "./people/person.mjs";
 import { SITTING, STANDING } from "./people/POSES.mjs";
 import { UNIT_GROUPS } from "./people/UNIT_GROUPS.mjs";
 import { paintBoard } from "./pieces/board.mjs";
+import { city } from "./pieces/city.mjs";
+import { field } from "./pieces/field.mjs";
+import { flag } from "./pieces/flag.mjs";
 import { human } from "./pieces/human.mjs";
+import { pen } from "./pieces/pen.mjs";
 import { settlement } from "./pieces/settlement.mjs";
 import { TRIBES } from "./pieces/TRIBES.mjs";
+import { village } from "./pieces/village.mjs";
 import { beachGround, beachThings, besideTheBeach } from "./shore/beach.mjs";
 import { cliffGround, hasCliff } from "./shore/cliff.mjs";
 import { shallowsGround } from "./shore/shallows.mjs";
@@ -23,6 +29,8 @@ const VERSIONS = [1, 2, 3, 4, 5, 6];
 const SHORE_VERSIONS = [1, 2, 3];
 const HUMAN_SIZE = 1.2;
 const NO_WARMTH = [1, 1, 1];
+const FLAG_HEIGHT = 96;
+const LEVELS = { settlement, village, city };
 const LAND_NAMES = Object.keys(LANDS);
 
 const paintPool = (brush, { x, y, width, height }) => {
@@ -37,9 +45,6 @@ const paintPool = (brush, { x, y, width, height }) => {
 const onlyOnTheTile = ({ x, y }) => coverOf(distanceOutsideTile(x, y));
 
 const offsetOf = (seed) => ({ x: seed * 97.3, y: seed * 61.1 });
-
-const drawThings = (brush, things) =>
-  things.sort((first, second) => first.y - second.y).forEach(({ draw }) => draw(brush));
 
 const drawLand = (name, version, isCleared) => {
   const land = LANDS[name];
@@ -121,14 +126,26 @@ const paintUnit = (unit, pose, tribe) => {
   return finishPainting(brush, { offset: { x: 900, y: 300 }, shadowReach: () => 1 });
 };
 
-const paintSettlement = (tribe) => {
+const paintSettlement = (level, tribe) => {
   const brush = createBrush(TILE_FRAME);
-  settlement(brush, createRandom(51), tribe);
+  drawThings(brush, LEVELS[level](createRandom(51), tribe));
   return finishPainting(brush, {
     offset: { x: 1500, y: 700 },
     groundAt: campGround(tribe.edge),
     shadowReach: onlyOnTheTile,
   });
+};
+
+const paintDomestication = (thingsOf) => {
+  const brush = createBrush(TILE_FRAME);
+  drawThings(brush, thingsOf(createRandom(71)));
+  return finishPainting(brush, { offset: { x: 1500, y: 700 }, shadowReach: onlyOnTheTile });
+};
+
+const paintFlag = (tribe) => {
+  const brush = createBrush(FLAG_FRAME);
+  flag(brush, createRandom(81), { x: 0, y: 0, height: FLAG_HEIGHT }, tribe);
+  return finishPainting(brush, { offset: { x: 900, y: 300 }, shadowReach: () => 1 });
 };
 
 const paintedLands = LAND_NAMES.flatMap((name) =>
@@ -160,7 +177,11 @@ const paintedPieces = Object.entries(TRIBES).flatMap(([colourName, tribe]) => [
     [`${unit}-${colourName}`, () => paintUnit(unit, STANDING, tribe)],
     [`${unit}-tapped-${colourName}`, () => paintUnit(unit, SITTING, tribe)],
   ]),
-  [`settlement-${colourName}`, () => paintSettlement(tribe)],
+  ...Object.keys(LEVELS).map((level) => [
+    `${level}-${colourName}`,
+    () => paintSettlement(level, tribe),
+  ]),
+  [`flag-${colourName}`, () => paintFlag(tribe)],
   [`board-${colourName}`, () => paintBoard(BOARD_FRAME, createRandom(61), tribe.board)],
 ]);
 
@@ -169,5 +190,7 @@ export const PAINTINGS = Object.fromEntries([
   ...paintedFronts,
   ...paintedShores,
   ...paintedPieces,
+  ["pen", () => paintDomestication(pen)],
+  ["field", () => paintDomestication(field)],
   ["board", () => paintBoard(BOARD_FRAME, createRandom(61), null)],
 ]);
