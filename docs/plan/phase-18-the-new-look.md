@@ -129,6 +129,11 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **The word on the orange button of a clicked tile is in the painted font**, like the words of other buttons; your picture shows it in the plain font. The gold labels stay plain. Option: plain on both. Shows up on the map. (Q194.2)
 - **"Stay here" is a pale label, a closed tile has a dark brown one, and far out the mark is a gold pebble.** Your pictures do not show these. Under the mouse a label is brighter, pressed it is darker. Shows up on the map. (Q194.3)
 - **Find shows its tiles with a rough, bright edge** and darkens the others up to their own uneven outline; their boards stay bright, as today. Shows up on the map. (Q194.4)
+- **On an exhausted tile, the event keeps its colours too**, not only the pieces: the storm, the animals or the baskets. Option: grey as well. Shows up on the map. (Q195.2)
+- **A mountain or sea tile has no board, so its exhaustion stone lies where the corner of a board would be**, and exhausted sea is grey and cracked too. Your pictures do not show this. Option: the stone in the middle. Shows up on the map. (Q195.3)
+- **On the yellow tribe's exhaustion stone the tree is dark**, like the icons on its badges, because a pale tree can hardly be seen on yellow. Option: pale on all stones. Shows up on the map. (Q195.4)
+- **The large picture of the selected tile shows the grey land without the stone**; the line "Exhaustion" below it says whose counter it is. Option: the stone there too. Shows up in the panel of a selected tile. (Q195.5)
+- **A label reached with the keyboard has a pale ring with dark edges in its own round shape**; before, a thin rectangle. Shows up on the map. (Q195.6)
 - **The rules page gets 4 new pictures**, of the painted map, in place of the 4 of the old 3D map, which your note does not name. Option: keep the old ones. Shows up on the rules page. (Q185.12)
 
 **What players do not notice**
@@ -149,6 +154,7 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **The licence file of the animal pictures says that they are toned down and have rough edges.** Option: only the privacy notice says it. (Q192.3)
 - **The words of the budget for the home screen's pictures name the font now**; its limit stays. Option: count it from item 12.1 on. (Q186.4)
 - **The glowing edges are computed while playing, not painted**, so they are sharp at every zoom and nothing is downloaded. Option: a painting for each. (Q194.5)
+- **The grey and the cracks of an exhausted tile are computed while playing** from its normal painting, so nothing is downloaded. Option: a second painting of each, about 2 MB. (Q195.1)
 - **The check that text can be read covers the 4 painted labels too.** Option: only by eye. (Q194.6)
 - **The spec says that the large picture of the selected tile shows its pieces and its event** (UI2.5), as built in item 5.2. Option: none. (Q193.2)
 
@@ -375,7 +381,31 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
   - **Checks:** full check green in 4.70 minutes. `actOnMap`, `chooseOnMap`, `scoutOnMap`, `sharedPlace`, `island`, `mapView`, `eventSpots`, `undiscoveredMap` and `tileNames` pass at all three sizes, `clickTargets` at 1280x720 and 2560x1440 (local). After the first four and `clickTargets` only the stretching of the labels changed (no more seam);
     `scoutOnMap` passed again with it. `game-screen-code` 440 of 600 KB, `initial-download` 158 of 200 KB. The map's speed was not measured (the finisher's), and `e2e/map-speed/` has no glowing tiles. The new screenshots are not committed (the finisher's).
   - **For later items:** **9.1:** the orange button on a tile has its own painting and the painted font already; its mouse over and pressed looks are `filter: brightness` in `TileButtons.module.css`, to bring in line with the others. **10.2:** the outline around the panel's large picture is still a clean line (`GameScreen.module.css`). **6.2:** a label covers the top of a tile's piece; check it beside the new counter.
-- [ ] **6.2 Exhausted land** (small). Grey and cracked, pieces in colour, also with an event or a settlement on it; the counter at the top left of the board (`ExhaustionCounterMarker.tsx`), beside badges.
+- [x] **6.2 Exhausted land** (small). Grey and cracked, pieces in colour, also with an event or a settlement on it; the counter at the top left of the board (`ExhaustionCounterMarker.tsx`), beside badges.
+  - **Done (2026-12-29).** The land, its beach and what stands on it are drawn grey and cracked by a shader (`EXHAUSTED_SHADER.ts`) from the same paintings: `useMapPaintings.ts` keeps an `-exhausted` one of every land and coast painting, and `paintingNameOnHex.ts` chooses. No new file is downloaded. The counter is the pebble of the
+    badges with the bare tree of the approved picture (`ExhaustionCounterOnBoard.tsx`); `HexBoardWithStones.tsx` places the board, the badges and the counter.
+  - **Looked at in the game** at 1920x1080 (whole map, half way and near), with half of all tiles exhausted: every land, Sea and Mountain Belt, the 4 colours of the stone, all three events, a unit, a pen and a field, the shore, and "Move here" above the stone; in the panel's large picture only an exhausted tile under a storm. Exhausted land under a settlement cannot
+    happen (W4.2, W4.3) and was not looked at.
+  - **What 6.1 did not see:** a pressed label is darker, and the pale mark is a pale pebble; both are right. **Mended:** the keyboard focus was a pale rectangle, hard to see on bright land, now a pale ring with dark edges in the label's shape; a mark whose painting does not load was invisible, now it is a plain dot. A label whose
+    painting does not load can be read on its plain colour.
+  - **Speed with 30 glowing tiles:** the glow costs about 2 ms a frame, but the labels were painted anew at every step, 17 ms at 2560x1440, and that was slower than before the phase. **Mended:** each label has a layer of its own (`will-change` in `TileButtons.module.css`). `e2e/map-speed/` now measures without and with 30 tiles to choose, in turn on the
+    same page. Middle frame of the middle run of 3, in ms:
+
+    | Screen | View | Movement | Before the phase (`7ba303d`), none / 30 to choose | Before the mending, none / 30 | Now, none / 30 |
+    |---|---|---|---|---|---|
+    | 1280x720 | whole map | dragging | 22.8 / 25.6 | 17.6 / 22.5 | 17.3 / 21.7 |
+    | 1280x720 | whole map | zooming | 24.9 / 27.7 | 18.9 / 26.4 | 19.0 / 24.9 |
+    | 1280x720 | near | dragging | 26.2 / 28.7 | 21.0 / 28.6 | 20.8 / 25.7 |
+    | 1280x720 | near | zooming | 24.9 / 28.1 | 18.4 / 25.6 | 18.3 / 24.4 |
+    | 2560x1440 | whole map | dragging | 29.5 / 40.2 | 26.8 / 46.2 | 28.2 / 32.6 |
+    | 2560x1440 | whole map | zooming | 35.8 / 53.2 | 33.9 / 59.7 | 34.2 / 40.7 |
+    | 2560x1440 | near | dragging | 41.0 / 58.2 | 39.0 / 65.8 | 38.5 / 44.8 |
+    | 2560x1440 | near | zooming | 36.3 / 53.2 | 34.0 / 60.0 | 32.9 / 39.2 |
+
+    So the middle frame is faster than before the phase everywhere. The slowest 5 % of the frames with 30 tiles at 2560x1440 are over 61 to 73 ms now, except for 43 to 51 while dragging the whole map; before the phase they were over 44 to 63. The 2560x1440 column "Before the mending" was measured with a slightly cheaper glow that was not kept, because it changed nothing. A video was playing on the computer at times, so disturbed runs were measured again.
+  - **For the finisher:** the figures "before the phase" are these; to measure `7ba303d` again, copy `e2e/map-speed/` and `map-speed.config.ts` into a worktree of it, run `npm run db:migrate:local` there first, and see that nothing is left on 8787. The whole measurement takes about 12 minutes.
+  - **Checks:** full check green in 4.65 minutes. `actOnMap`, `chooseOnMap`, `scoutOnMap`, `sharedPlace`, `island`, `mapView`, `eventSpots`, `undiscoveredMap` and `clickTargets` pass at their sizes (36 tests, local); `island` at 2560x1440 first failed because the map's list was not there within 5 seconds, as once in 3.2, and passed when run alone. `game-screen-code` 442 of 600 KB. The new screenshots are not committed (the finisher's).
+  - **For later items:** **10.2:** the outline around the panel's large picture is still a clean line. **17.2:** the new pictures of the rules page can show an exhausted tile.
 - [ ] **7 What is no longer used** (small). After 2 to 6. `public/models/`, `MODEL_FILES.ts` and every model file of `src/client/map/`, `npm run models` with its two files and `gltf-validator` (WF-09, and protected: the check leaves because
   there is nothing left to check), the model scripts of `art/blender/` and their README, `harness/screens/models/`. `game-assets` measures only `public/map/` (Q185.10). `docs/enforcement.md`, `docs/stack.md`. `docs/design/map/` stays until 17.2.
 

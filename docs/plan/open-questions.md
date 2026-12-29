@@ -6704,3 +6704,15 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   5. **The glowing edges are computed on the graphics card,** as the fog is, so nothing is downloaded, they are sharp at every zoom, and they add light to the painting below. Option: a painting for each edge. Easy to undo.
   6. **The check that text can be read covers the four painted labels too,** in the middle of each label, where the text is. Easy to undo.
 - **Where:** `src/client/map/TORCH_SHADER.ts`, `src/client/map/TORCH_LOOKS.ts`, `src/client/TileButtons.module.css`, `art/map/pieces/label.mjs`, `public/map/`, `e2e/expectReadableOnPanels.ts`.
+
+## Q195. Exhausted land, and the labels that 6.1 did not see (phase 18, item 6.2)
+
+- **From:** the builder of item 6.2 (2026-12-29).
+- **Questions and solutions:**
+  1. **The grey and the cracks are computed on the graphics card** from the same painting of the land, so nothing is downloaded and any land, version and beach can be exhausted. Option: a second painting of each, about 2 MB. Easy to undo.
+  2. **What stays in colour on an exhausted hex.** UI2.2 names the pieces. The event stays in colour too: the storm, the animals or baskets and the coloured edge, because it still happens there. Option: grey as well. Easy to undo.
+  3. **A Mountain Belt or Sea hex can be exhausted, but has no board** for the stone to lie on. The stone lies where the top left corner of a board would be. An exhausted Sea hex is grey and cracked with its shore. Option: in the middle of the hex. Easy to undo.
+  4. **On the yellow tribe's stone the tree is dark,** as the icons on its badges are, because a pale tree can hardly be seen on yellow. The approved pictures show only a blue and a red stone. Option: pale on all four. Easy to undo.
+  5. **The panel's large picture (UI2.5) shows the grey and cracked land without the stone,** as it shows no badges; the line "Exhaustion" below it says whose counter it is. Option: the stone there too. Easy to undo.
+  6. **Keyboard focus on a label or a mark** is a pale line with a dark band on both sides, in the label's own round shape. Before, it was a pale rectangle that could hardly be seen on bright land. Easy to undo.
+- **Where:** `src/client/map/paintings/EXHAUSTED_SHADER.ts`, `src/client/map/ExhaustionCounterOnBoard.tsx`, `src/client/TileButtons.module.css`.
