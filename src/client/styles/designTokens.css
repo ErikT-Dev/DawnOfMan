@@ -10,6 +10,7 @@
   --colour-slate-divider: rgba(150, 122, 88, 0.35);
   --colour-carved: rgba(16, 11, 7, 0.42);
   --colour-carved-deep: rgba(12, 8, 5, 0.5);
+  --colour-title-edge: #140b05;
   --colour-hide: #3b3129;
   --colour-hide-text-muted: #d3c5a8;
   --colour-hide-border: #947d5e;
@@ -153,6 +154,8 @@
   --font-size-amount: 22px;
   --font-size-title-large: 26px;
   --font-size-heading: 48px;
+  --font-size-site-title: 60px;
+  --font-size-site-title-small: 38px;
   --letter-spacing-label: 0.08em;
   --space-tiny: 4px;
   --space-small: 8px;
@@ -170,6 +173,8 @@
   --shadow-text-on-slate: 0 1px 2px rgba(0, 0, 0, 0.85);
   --shadow-title-on-picture:
     0 4px 12px rgba(0, 0, 0, 0.55), 0 0 28px var(--colour-ground), 0 0 10px var(--colour-ground);
+  --shadow-around-title: drop-shadow(0 0 1px var(--colour-title-edge))
+    drop-shadow(0 0 2px var(--colour-title-edge)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.8));
   --hide: url("/hide-panels/hide.webp") 0 0 / 600px var(--colour-hide);
   --hide-edge: url("/hide-panels/hide-edge.webp") 36 / 24px / 7px round;
   --slate: url("/rock-panels/slate.webp") 0 0 / 560px var(--colour-slate);

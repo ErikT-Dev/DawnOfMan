@@ -17,15 +17,6 @@
   inset: 0;
 }
 
-.match > .heading {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .matchNotice {
   composes: slab from "./Slate.module.css";
 
@@ -80,23 +71,6 @@
   padding: var(--space-large) calc((100% - 960px) / 2);
 }
 
-.heading {
-  display: flex;
-  align-items: center;
-  gap: var(--space-medium);
-  margin: 0;
-  font-family: var(--font-painted);
-  font-size: var(--font-size-heading);
-  font-weight: var(--font-weight-bold);
-  color: var(--colour-heading);
-  text-shadow: var(--shadow-title-on-picture);
-}
-
-.heading svg {
-  width: 1.1em;
-  height: 1.1em;
-}
-
 .opening {
   margin: 0;
   font-size: var(--font-size-lead);
@@ -120,9 +94,5 @@
 
   .fullHeight {
     height: calc(100vh - 2 * var(--space-medium));
-  }
-
-  .site > .heading {
-    font-size: 32px;
   }
 }

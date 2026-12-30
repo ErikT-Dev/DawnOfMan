@@ -36,6 +36,13 @@ test("every screen before a match shows the same cave wall, on every visit", asy
   expect(await backgroundsOf(nextVisit, "/")).toEqual(["home-wall"]);
 });
 
+test("the painted tent stands beside the site's name", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const tent = page.getByRole("heading", { level: 1, name: "Dawn of Man" }).locator("img");
+  await expect(tent).toBeVisible();
+  expect(await tent.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+});
+
 test("the lobby is easy to read on the cave wall", async ({ page }, testInfo) => {
   await showSavedGames(page, MADE_UP_SAVED_GAMES);
   await page.goto("/");

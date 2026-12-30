@@ -1,0 +1,39 @@
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  margin: 0;
+  font-family: var(--font-painted);
+  font-size: var(--font-size-site-title);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  filter: var(--shadow-around-title);
+}
+
+.tent {
+  width: 1.3em;
+  height: 1.21em;
+}
+
+.name {
+  padding: 0 0.1em;
+  background: url("/button-panels/ochre.webp") 0 0 / 240px var(--colour-button-primary);
+  background-clip: text;
+  color: transparent;
+}
+
+@media (height < 800px) {
+  .title {
+    font-size: var(--font-size-site-title-small);
+  }
+}
