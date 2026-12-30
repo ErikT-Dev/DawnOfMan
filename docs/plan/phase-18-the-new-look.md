@@ -185,6 +185,11 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **The names of the groups in a match record are golden,** like other headings; they were white. Shows up on its page and in the window of a match. Option: white. (Q205.2)
 - **The message for a small screen has the painted tent** in place of a plain icon. Option: no picture. (Q205.3)
 - **The privacy notice, the maintenance page and the test room still show no site title,** as before. Option: the title with the tent there too. (Q205.4)
+- **Only the tribe whose turn it is has the golden line in the tribes panel;** the player's own tribe no longer has one of its own, and nobody has it when the match is over. Option: the winners get it then. (Q206.1)
+- **A tribe that has left has a broken, worn line around it,** like a free place. Option: a dark box. (Q206.2)
+- **The stripe in the event's colour below each event in the top bar is back,** as a brush stroke in the approved colours; it was missing since item 5.1. Option: the duller colours of before. (Q206.3)
+- **The event pictures in the top bar are 48 px in place of 54,** so that they fit inside the box's edge. Option: 54 px, over the edge. (Q206.4)
+- **"Your units" and "Your settlements" in the bottom bar are golden.** Option: the muted colour of before. (Q206.5)
 - **The check that text can be read covers the 4 painted labels too.** Option: only by eye. (Q194.6)
 - **The spec says that the large picture of the selected tile shows its pieces and its event** (UI2.5), as built in item 5.2. Option: none. (Q193.2)
 
@@ -212,6 +217,7 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **`tools/harness/HOME_PICTURES.ts` and `measureHomePictures.ts` with its test:** the budget `home-pictures` counts the one cave wall in place of the largest of the 3 old pictures. The limit stays 300 KB. (Q185.10, Q200, item 12.1)
 - **`tools/harness/HOME_PICTURES.ts` again:** the budget `home-pictures` counts the painted tent too. The limit stays 300 KB. (Q201.5, item 12.2)
 - **`tools/harness/HOME_PICTURES.ts` once more:** the budget `home-pictures` counts the broken line of a free place too. The limit stays 300 KB. (Q204.6, item 13.1)
+- **`tools/harness/MATCH_PICTURES.ts` again:** the budget `match-pictures` counts the broken line of a tribe that has left too. The limit stays 700 KB. (Q206.6, item 10.1)
 
 ## Waiting for the owner
 
@@ -511,7 +517,15 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
     Looked at: lobby, account, waiting room, chat, match record, maintenance and test room. Not looked at in the game: a tick box in Discoveries. The new screenshots are not committed (the finisher's).
   - **For later items:** a new box takes `composes: box` (with `marked` for the golden line) and only size and place of its own; `--box-edge-width` is 14 px, a small one sets `var(--box-edge-width-small)`. The edge is painted over the padding, so keep at least 10 px of it. A box that scrolls needs a real `border-width` (6 px in `RoomChat`), or its text runs over the edge.
     The patch is a `background-color`, and the folder is `box-edges`, not `...-panels`: so `expectReadableOnPanels` counts the patch as a layer on the panel's picture. **11.1, 17.1:** the light hide is not in `public/hide-panels/`. **11.2:** `MatchRecord` no longer needs to know its panel. **10.2:** in the match's chat at 1280x720 the field for a message is narrow.
-- [ ] **10.1 Top bar, tribes and bottom bar** (large). `approved-whole-screen.png` and its close-up. `GameScreen.module.css` (849 lines). UI1.3: at 1280x720 a tribe's age stays on one line (Q182.2) and both rows of the bottom bar fit, with the painted font too.
+- [x] **10.1 Top bar, tribes and bottom bar** (large). `approved-whole-screen.png` and its close-up. `GameScreen.module.css` (849 lines). UI1.3: at 1280x720 a tribe's age stays on one line (Q182.2) and both rows of the bottom bar fit, with the painted font too.
+  - **Done (2026-12-30).** Each tribe stands in a dark worn box, with the golden line around the one whose turn it is and a broken line around one that has left; the colour squares have rough edges. The event spots are worn boxes with a painted stripe in the event's colour, which had been missing since item 5.1.
+    The bottom bar was already right from 8 and 9.1; only its two headings are golden now (Q206). At 1280x720 a tribe's age stays on one line, also beside "23 (+14)", both rows of the bottom bar are whole, and the longest event names fit in the top bar; `statsPanel` checks all three.
+  - **Checks:** full check green in 3.64 minutes. `match-pictures` 185 of 700 KB, `initial-download` 160 of 200, `game-screen-code` 431 of 600. Browser tests, local, after the last visual change, all pass: `eventSpots`, `statsPanel`, `closeVoteAndLeaving`, `sharedPlace`, `tribeBoards` and `scoutOnMap` at all three sizes,
+    and `clickTargets`, `firstPath`, `everyoneAway`, `endOfMatch` and `turnTimeOut` at 1280x720. Three tests failed at 2560x1440 while a second run was started beside the first and removed its files; alone they pass. The new screenshots are not committed (the finisher's).
+  - **For 10.2:** `composes: box` on the slate looks as approved without more; under 1920 px wide use `--box-edge-width: var(--box-edge-width-small)`. `clip-path: var(--brush-stroke)` in `designTokens.css` makes a bar a brush stroke, for Food and Health too; it was tried on a bar 6 px high and up to 170 px long, so look at it on the longer ones.
+    `--rough-swatch` with a `border-radius` of a third of the size gives a small rough patch, perhaps for the chips of Find. Still in the old look in `GameScreen.module.css`: `.card` (also used by Discoveries and scouting), `.rejection`, `.hexUnit` and `.hexPicture`. On the board, "Your board" and the headings below it ("Units") are muted; in the
+    approved picture "Your board" is golden and "Units" is muted.
+  - **For the finisher:** a screenshot of a match can show plain coloured tiles while the map's paintings are still loading; take it again.
 - [ ] **10.2 Stats board, Find, chat and the tile's panel** (large). `StatsPanel`, `FindPanel`, `RoomChat`, `SharedPlace`, `ScoutingSteps`, `EndOfMatch`'s place excepted (15). Boxes: about 12 px free above the icon and 10 below. Food and Health as brush strokes. Chips for Find. No word cut at any size (UI2.1).
 - [ ] **11.1 Discoveries** (large). Point 9, `approved-discoveries.png`. Light hide, calm in the middle (`paint-page.js`, kinds `card` and `pale`), solid dark boxes behind text (`solid`), larger tech pictures with uneven edges, broken outline for a free place, tick box.
 - [ ] **11.2 Traditions, match record, menu and questions** (large). `approved-traditions.png`; `GameDialog`, `TraditionsWindow`, the match record in a window, leaving, close vote, and the choices that open in a window.

@@ -6821,3 +6821,15 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   3. **The message for a small screen has the painted tent,** in place of the plain icon of a settlement. Option: no picture. Easy to undo.
   4. **The privacy notice, the maintenance page and the test room still show no site title,** as before the phase. Option: the title with the tent there too. Easy to undo.
 - **Where:** `src/client/SiteScreens.module.css`, `src/client/Hide.module.css`, `src/client/MatchHistories.module.css`, `src/client/LargeScreenPage.tsx`, `src/client/App.module.css`, `src/client/PrivacyNotice.tsx`.
+
+## Q206. The top bar, the tribes and the bottom bar (phase 18, item 10.1)
+
+- **From:** the builder of item 10.1 (2026-12-30).
+- **Questions and solutions:**
+  1. **The golden line is around the tribe whose turn it is** (UI2.1), also when that player is away. Before, the player's own tribe had a golden border all the time; now "(you)" behind the name tells which one is theirs, as in the approved picture. When the match is over, no tribe has the line; the winners are marked "Winner". Option: the line around the winners then. Easy to undo.
+  2. **A tribe that has left has the broken, worn line** of a free place (Q204.1), in place of a dashed one. Option: a dark box like the others. Easy to undo.
+  3. **The stripe in the event's colour below each event spot is back.** It had been missing since item 5.1, which took out two colours that the stripe still used. It is a brush stroke now, and its violet and green are those of the approved picture, a little brighter than before. Option: the duller colours. Easy to undo.
+  4. **The event pictures are 48 px in place of 54,** so that their rings stay inside the box's edge. In the approved picture they are about 40 px. Option: 54 px, with the ring over the edge. Easy to undo.
+  5. **"Your units" and "Your settlements" in the bottom bar are golden,** as in the approved picture. Option: the muted colour of before. Easy to undo.
+  6. **The budget `match-pictures` counts the picture of the broken line,** 4 KB. The limit stays 700 KB. Easy to undo.
+- **Where:** `src/client/GameScreen.module.css`, `src/client/TribeCard.tsx`, `src/client/TribesList.tsx`, `src/client/EventSpotCard.tsx`, `src/client/styles/designTokens.css`, `tools/harness/MATCH_PICTURES.ts`.
