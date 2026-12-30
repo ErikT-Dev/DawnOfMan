@@ -203,11 +203,23 @@ figure,
   border-image: var(--hide) 64 fill / var(--edge, 64px) / 6px round;
   color: var(--ink);
 }
-:is(.legend li, .card, .tile):nth-child(3n + 2) {
+:is(.legend li, .tile):nth-child(3n + 2) {
   --hide: url("hide-panels/pale-card-2.webp");
 }
-:is(.legend li, .card, .tile):nth-child(3n) {
+:is(.legend li, .tile):nth-child(3n) {
   --hide: url("hide-panels/pale-card-3.webp");
+}
+.card {
+  --hide: url("hide-panels/light-hide.webp");
+}
+.card:nth-child(3n + 2) {
+  --hide: url("hide-panels/light-hide-2.webp");
+}
+.card:nth-child(3n) {
+  --hide: url("hide-panels/light-hide-3.webp");
+}
+.card .ic {
+  filter: brightness(0.72);
 }
 .legend li,
 .box,
@@ -220,6 +232,11 @@ figure,
 .tile {
   --soft: #3f2a18;
   --ochre: #642a05;
+}
+.card {
+  --soft: #2e1c0e;
+  --ochre: #4a1c02;
+  --line: #8a6a40;
 }
 .ic {
   display: inline-block;
