@@ -193,5 +193,18 @@
     "lastActivity": 1798486921023,
     "weeklyUsageAtStart": 14,
     "weeklyUsageAtEnd": 32
+  },
+  {
+    "phase": "18",
+    "name": "The new look",
+    "activeMinutes": 1325,
+    "helpers": 38,
+    "tokens": 260352044,
+    "cacheReadTokens": 241146034,
+    "outputTokens": 1488966,
+    "tokensByModel": { "opus": 235864969, "sonnet": 24487075 },
+    "lastActivity": 1798647870401,
+    "weeklyUsageAtStart": 32,
+    "weeklyUsageAtEnd": 102
   }
 ]

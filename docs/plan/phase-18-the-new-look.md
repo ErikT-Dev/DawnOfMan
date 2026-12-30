@@ -686,7 +686,7 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
 
 ### Finish
 
-Weekly usage at the start: 16 % (shown in a 2x week; the end figure of phase 17)
+Weekly usage at the start: 16 % (shown in a 2x week; the end figure of phase 17) At the end: 51 % shown. This week allows twice the usual usage, so the 35 points count as 70 in the statistics (32 → 102).
 
 For the finisher, besides `phase-helpers.md`:
 1. One page of pictures of what was not drawn in the approved pictures, for the owner to see before the deploy (Q185.14): the pale "Stay here", the label of a closed tile, the gold mark when zoomed far out, the green border of a food type tech, a unit on a pen and on a field, the
@@ -811,6 +811,7 @@ pictures' size, the event's stripe, the hide and boxes, the 4 pictures of the ru
 | Fixer F1 to F3, R7, R8 | 71 | 247,923 | 82 | done |
 | Fixer R1 to R6 and the approval list | 7 | 167,070 | 22 | done |
 | Releaser | 25 | 103,057 | 19 | done; ready to deploy |
+| Deployer | 14 | 108,301 | 25 | done; no match seen live (human check) |
 
 ## Report
 
