@@ -6859,3 +6859,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   6. **The budget `match-pictures` counts the 3 pictures of the light hide.** The limit stays 700 KB. Easy to undo.
   7. **The check that text can be read covers the light hide too,** without its outermost edge, where no text stands. Option: only by eye. Easy to undo.
 - **Where:** `art/boxes/light_hide.mjs`, `public/hide-panels/`, `src/client/DiscoveriesWindow.module.css`, `src/client/Hide.module.css`, `src/client/GameDialog.module.css`, `src/client/LargePictures.tsx`, `src/client/largePicturePlace.ts`, `src/client/styles/designTokens.css`, `tools/harness/MATCH_PICTURES.ts`, `e2e/expectReadableOnPanels.ts`.
+
+## Q209. Traditions, the match record, the menu and leaving (phase 18, item 11.2)
+
+- **From:** the builder of item 11.2 (2026-12-30).
+- **Questions and solutions:**
+  1. **Longer texts in a window of a match stand in a solid dark box:** the whole match record, what "Close match" does (in the menu) and the question before leaving. No approved picture shows them; the note asks that the lines in the stone do not show behind text (point 9). Option: straight on the slate, as before. Easy to undo.
+  2. **When spirit guidance 4 is paid partly in Health, its price stands on two lines at the right edge of its button.** The approved picture shows only prices of one line. Option: a smaller font on one line. Easy to undo.
+  3. **Nothing shows any more below a message that sticks to the bottom of Discoveries or Traditions** (a refused action, a vote, a rematch question). Before, the text under it stuck out in a strip of 17 px at the window's edge. Option: none, it was a fault. Easy to undo.
+  4. **The number of unread messages on the Chat button stands on a small rough patch of ochre,** in place of a smooth, rounded one. Option: rounded. Easy to undo.
+- **Where:** `src/client/GameDialog.module.css`, `src/client/TraditionsWindow.module.css`, `src/client/MatchRecordWindow.tsx`, `src/client/MatchMenuItems.tsx`, `src/client/LeaveMatchQuestion.tsx`, `src/client/GameChat.module.css`.
