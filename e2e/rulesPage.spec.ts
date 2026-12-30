@@ -1,6 +1,9 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import { checkScreen } from "./checkScreen";
+import { expectAccessible } from "./expectAccessible";
+import { expectNoTileNumbers } from "./expectNoTileNumbers";
 import { expectReadableOnPanels } from "./expectReadableOnPanels";
+import { expectStatsWithIcons } from "./expectStatsWithIcons";
+import { hasHorizontalScrolling } from "./hasHorizontalScrolling";
 import { playerOn } from "./playerOn";
 import { screenshot } from "./screenshot";
 import { secondWindow } from "./secondWindow";
@@ -24,23 +27,38 @@ async function openRulesPageInNewTab(rulesLink: Locator): Promise<Page> {
   return rules;
 }
 
-test("the lobby opens the rules page in a new tab", async ({ page }, testInfo) => {
-  test.setTimeout(120_000);
+test("the lobby opens the rules page in a new tab", async ({ page }) => {
   await page.goto("/");
   const rules = await openRulesPageInNewTab(
     page.getByRole("region", { name: "Lobby" }).getByRole("link", { name: "Rules" }),
   );
-  await rules.evaluate(() => {
-    window.scrollTo(0, 0);
-  });
-  await checkScreen(rules, testInfo, "rules-page");
-  await rules.getByRole("searchbox", { name: "Search tech names and effects" }).fill("fire");
-  await rules.getByRole("button", { name: "Age 1", exact: true }).click();
-  await expect(rules.getByText("2 cards", { exact: true })).toBeVisible();
-  await rules.getByRole("article").last().scrollIntoViewIfNeeded();
-  await expectReadableOnPanels(rules);
-  await screenshot(rules, testInfo, "rules-page-cards");
   await rules.close();
+});
+
+test("the rules page fits the screen and is accessible", async ({ page }, testInfo) => {
+  await page.goto("/rules/");
+  await expect(page.getByRole("heading", { level: 1, name: "Dawn of Man" })).toBeVisible();
+  expect(await hasHorizontalScrolling(page)).toBe(false);
+  await expectNoTileNumbers(page);
+  await expectStatsWithIcons(page);
+  await expectAccessible(page);
+  await screenshot(page, testInfo, "rules-page");
+});
+
+test("every text of the rules page can be read on its ground", async ({ page }) => {
+  await page.goto("/rules/");
+  await expect(page.getByRole("heading", { level: 1, name: "Dawn of Man" })).toBeVisible();
+  await expectReadableOnPanels(page);
+});
+
+test("the rules page shows the cards of an age that a search finds", async ({ page }, testInfo) => {
+  await page.goto("/rules/");
+  await page.getByRole("searchbox", { name: "Search tech names and effects" }).fill("fire");
+  await page.getByRole("button", { name: "Age 1", exact: true }).click();
+  await expect(page.getByText("2 cards", { exact: true })).toBeVisible();
+  await page.getByRole("article").last().scrollIntoViewIfNeeded();
+  await expectReadableOnPanels(page);
+  await screenshot(page, testInfo, "rules-page-cards");
 });
 
 test("the game menu opens the rules page in a new tab", async ({ page, browser, baseURL }) => {
