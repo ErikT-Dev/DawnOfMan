@@ -7019,3 +7019,10 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Question.** The screens marked a discovery on a held card "Discovered" or "Not discovered". Q213.2 says that a discovery is learned, and only names the action, its button and the scenarios' words as unchanged.
 - **Solution.** The marks and the messages say "learned"; the button stays "Discover", and tiles are still "discovered". Easy to undo. Option: keep "Discovered" on the cards.
 - **Where:** `src/client/OwnCardTech.tsx`, `heldTechText.ts`, `REASON_TEXTS.ts`.
+
+## Q220. The words of the renamed scenarios (phase 19, item 3.2)
+
+- **From:** the builder of item 3.2 (2026-12-30).
+- **Question.** With "tech" replaced word for word, names read "A discovered discovery is in effect at once" and "discovers 1 discovery".
+- **Solution.** About a discovery the names say "learn" and "learned", as the spec does (D5). The action `discover` and the field `discovered` stay (Q213.2). Only the names change, not what a scenario tests. Easy to undo. Option: word for word.
+- **Where:** `harness/scenarios/`, `harness/required.yaml`, `harness/HARNESS.md`.

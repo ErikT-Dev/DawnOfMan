@@ -155,6 +155,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **Names inside the code, picture files and two budget names keep "tech"**, because no player sees them. Option: rename about 200 files more. Shows up nowhere in the game. (Q213.4)
 - **3 scenarios leave** because they say the opposite of point 1, and many others get new names because of point 2. Option: none; they would fail. Shows up in the harness report. (Q213.5)
 - **Two scenario files and two budgets lose "tech" from their names.** Option: keep them. Shows up in the harness report. (Q214.9)
+- **Renamed scenarios say "learned" where they said "discovered"** about a discovery. Option: "A discovered discovery is in effect at once". Shows up in the harness report. (Q220)
 
 **Greyed out buttons**
 
@@ -222,6 +223,8 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - `harness/required.yaml`: the 3 scenarios that contradict point 1 leave, and "Discovering costs 1 Idea and 1 Action and discovers 2 techs" now ends in "1 tech". (item 2.1)
 - `tools/simulator/simulateMatch.test.ts` and `createMemoryRoomStorage.test.ts`: two other seeds, because the matches play out differently, and a test that the log of an older match still loads. (item 2.1, Q217.3)
 - `tools/check/textsNamingTechs.ts` and its test (new): the check fails when a text of the site says "tech". (item 3.1)
+- `harness/required.yaml`: the scenarios named "tech" are renamed and 2 groups follow their files' new names. All 1,046 entries are still there, each with its phase. (item 3.2)
+- `tools/harness/` and `tools/simulator/`: they read the scenarios' new fields `discoveries` and `discovery`, and the code `discovery_not_held`. (item 3.2)
 
 ## Waiting for the owner
 
@@ -299,8 +302,11 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
   - **Done (2026-12-30).** Every text and every name for screen readers says "discovery"; what a card in the Discoveries window or on a board marked "discovered" is now "learned" (Q219). `tools/check/textsNamingTechs.test.ts` reads the texts of `src/client/` and
     `src/shared/`. In the browser tests `checkScreen` looks for the word on every screen it checks, and `tileNames.spec.ts` and `rulesPage.spec.ts` look in the open windows and on the rules page.
   - **For 3.2:** `REASON_TEXTS.ts` has the new text, still under the key `tech_not_held`. The test lets names through that only code reads: file names, keys with `_` or a capital inside, kinds and message literals.
-- [ ] **3.2 "Discovery" in the harness** (large). 52 lines of `required.yaml`, 8 scenario files, the fields and `discovery_not_held` (`REASON_CODES.ts`), the driver, `coverage-exceptions.yaml`, the names of 2 budgets, the 2 file names (Q214.9). Each renamed entry keeps its
+- [x] **3.2 "Discovery" in the harness** (large). 52 lines of `required.yaml`, 8 scenario files, the fields and `discovery_not_held` (`REASON_CODES.ts`), the driver, `coverage-exceptions.yaml`, the names of 2 budgets, the 2 file names (Q214.9). Each renamed entry keeps its
   phase. A script does the bulk; read the result, since "discover 1 discovery" reads badly (Q213.2). Every earlier scenario passes.
+  - **Done (2026-12-30).** Names, files, fields and the reason code say "discovery"; the word "tech" is left in `harness/` only in the ids `tech-picture-small` and `tech-picture-large` (Q213.4). `required.yaml` has 1,046 entries before and after, with the
+    same number in each phase. `npm run check` is green.
+  - **For 8.1:** the entries of `why_not` name their discovery in the field `discovery`, while the view's own actions call it `tech`; `foodPricesForThen.ts` shows how the driver translates it.
 
 ### What the view says
 
