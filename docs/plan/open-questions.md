@@ -6874,8 +6874,8 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 
 - **From:** the builder of item 17.1 (2026-12-30).
 - **Questions and solutions:**
-  1. **The cards, the hexes, the icons and the figures stand on a paler light hide than the cards in Discoveries.** The note says "the same light hide as in point 9", but the approved pictures of the rules page show it paler. It is the same hide, painted by the same script with the same edges, in the colours of
-     the approved pictures, on which the coloured icons are easier to see. Option: the darker hide of Discoveries. Easy to undo.
+  1. **The cards stand on the light hide of Discoveries; the icons, the hexes and the figures stand on a paler one** (corrected in item 17.2: the cards were on the paler hide first). The note says that the cards are "the same light hide as in point 9", and its text wins over the approved picture, which shows them
+     paler. The text does not name the icons, the figures and the hexes. The approved picture shows the icons on pale hide, so they keep it, and the other two follow them. On the cards the icons and the smaller texts are darker, so that they can be read on the darker hide. Option: the hide of Discoveries for all of them. Easy to undo.
   2. **The buttons and the search field have straighter sides than in the approved picture,** where they are almost round: they use the edge of the site's buttons, in pale colours. A chosen button is dark hide, as in the picture. Option: rounder ones, with a new edge. Easy to undo.
   3. **Names of techs and lands are painted; the kind of forage on a hex, such as "Skill", is bold in the plain font,** because it is small. Option: painted too. Easy to undo.
   4. **The pictures of the techs have uneven edges,** as in Discoveries; in the approved picture of the rules page their edges are nearly straight. Option: straight edges. Easy to undo.
@@ -6884,3 +6884,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   7. **The page's pictures lie beside it, and its fonts stay inside it,** the painted one too (17 KB in the page), as the other fonts already did. On the site the page uses the same picture files as the game. The bold Alegreya SC, which nothing on the page used, is gone from it. Option: the font beside it too. Easy to undo.
   8. **A test finds a painted text on the page with a character that the painted font does not draw,** as on the site (Q186.2). Option: only by eye. Easy to undo.
 - **Where:** `tools/rulebook/`, `art/boxes/light_hide.mjs`, `art/boxes/pale_hide.mjs`, `art/button-panels/edge.mjs`, `public/hide-panels/`, `public/button-panels/pale-edge.webp`, `e2e/rulesPage.spec.ts`, `e2e/expectReadableOnPanels.ts`.
+
+## Q211. The rules page's pictures, and its update on claude.ai (phase 18, item 17.2)
+
+- **From:** the builder of item 17.2 (2026-12-30).
+- **Questions and solutions:**
+  1. **The 4 pictures of the rules page are taken from the game itself,** with made-up matches: an island with all 84 hexes discovered and no events, and small islands with a painted name below each for the lands, the units and the settlements. Option: a drawing made only for the page. Easy to undo.
+  2. **The picture of the units shows three tribe colours, one for each kind of unit,** each standing and tapped. The old one also showed the Warrior in all four colours. The text below it now describes the painted units. Option: a row with all four colours. Easy to undo.
+  3. **The scripts that drew the old 3D pictures (`art/blender/`) are deleted,** since nothing is made with them any more. The new pictures are made with `npx playwright test -c rules-pictures.config.ts`; no check runs it. Option: keep them; they stay in git's history. Easy to undo.
+  4. **The browser test of the rules page is four tests in place of one,** so that each keeps the normal limit of 30 seconds; item 17.1 had raised the limit of one to 120. They check the same things. Option: one test with a longer limit. Easy to undo.
+- **Where:** `docs/design/map/`, `e2e/rules-pictures/`, `rules-pictures.config.ts`, `tools/rulebook/buildRulebookPage.ts`, `docs/rulebook/published.json`, `e2e/rulesPage.spec.ts`, `e2e/expectAccessible.ts`, `e2e/checkScreen.ts`.

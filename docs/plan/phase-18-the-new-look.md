@@ -207,7 +207,9 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **When spirit guidance 4 is paid partly in Health, its price takes two lines at the right edge of its button.** Shows up in Traditions when a tribe is short of Food. Option: a smaller font on one line. (Q209.2)
 - **Text no longer sticks out below a message at the bottom of Discoveries or Traditions,** such as a refused action or a vote. That was a fault. (Q209.3)
 - **The number of unread messages on the Chat button stands on a small rough patch,** in place of a rounded one. Option: rounded. (Q209.4)
-- **The cards, hexes, icons and figures on the rules page stand on a paler hide than the cards in Discoveries,** as in your pictures of the page; the note says "the same light hide". Option: the darker hide of Discoveries. (Q210.1)
+- **The cards on the rules page have the light hide of Discoveries, as your note says; the icons, hexes and figures stand on a paler hide,** as the icons do in your picture. Icons and small texts on the cards are a little darker, so that they can be read. Option: the hide of Discoveries for all of them. (Q210.1)
+- **The 4 pictures on the rules page are taken from the game itself,** with a painted name below each land, unit and settlement. Option: drawings made only for the page. (Q211.1)
+- **The picture of the units shows three tribe colours, one for each kind of unit,** and its text describes the painted units. Option: a row with all four colours. (Q211.2)
 - **The buttons and the search field on the rules page have straighter sides than in your picture,** like the site's other buttons. Option: almost round ones. (Q210.2)
 - **On the rules page the names of techs and lands are painted, and the kind of forage on a hex is bold in the plain font.** Option: painted too. (Q210.3)
 - **The pictures of the techs on the rules page have uneven edges,** as in Discoveries; in your picture they are nearly straight. Option: straight edges. (Q210.4)
@@ -216,6 +218,8 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **The rules page's pictures lie beside it, and its fonts stay inside it.** Nothing to see. Option: the painted font beside it too. (Q210.7)
 - **The spec says that the card of a tribe that has left has a broken, worn line,** in place of "dashed" (UI2.1), as built in item 10.1. Option: none. (Q206.2)
 - **The check that text can be read covers the pale hide of the rules page too.** Option: only by eye. (Q210)
+- **The browser test of the rules page is four tests in place of one,** each within the normal time limit; they check the same things. Option: one test with a longer limit. (Q211.4)
+- **The scripts that drew the old 3D pictures of the map are deleted.** Option: keep them. (Q211.3)
 - **The check that text can be read covers the 4 painted labels too.** Option: only by eye. (Q194.6)
 - **The spec says that the large picture of the selected tile shows its pieces and its event** (UI2.5), as built in item 5.2. Option: none. (Q193.2)
 
@@ -246,8 +250,9 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **`tools/harness/MATCH_PICTURES.ts` again:** the budget `match-pictures` counts the broken line of a tribe that has left too. The limit stays 700 KB. (Q206.6, item 10.1)
 - **`tools/harness/MATCH_PICTURES.ts` once more:** the budget `match-pictures` counts the light hide of the cards too. The limit stays 700 KB. (Q208.6, item 11.1)
 - **`tools/rulebook/`:** the rules page has its new look: `page/style.css`, `page/cards.js`, `readPageAssets.ts`, `renderPageHeader.ts`, `RULEBOOK_PATHS.ts` and the two messages with their tests (`withLargerScreenMessage.ts`, `withMaintenanceMessage.ts`, new: `siteMessageStyle.ts`). (Q210, item 17.1)
-- **`tools/rulebook/` again, new `PAGE_PICTURES.ts`, with `expectedRulebookFiles.ts` and `checkPublishedRulebook.ts`:** the check of the published page now compares the 11 pictures of its look too. `withSiteTechPictures.ts` is now `withSitePictures.ts`, for these pictures too. (Q210.7, item 17.1)
+- **`tools/rulebook/` again, new `PAGE_PICTURES.ts`, with `expectedRulebookFiles.ts` and `checkPublishedRulebook.ts`:** the check of the published page now compares the 14 pictures of its look too (11 in item 17.1, the 3 of the cards' hide in 17.2). `withSiteTechPictures.ts` is now `withSitePictures.ts`, for these pictures too. (Q210.7, item 17.1)
 - **`tools/rulebook/buildRulebookPage.test.ts`:** new tests that every picture of the look is published beside the page, that the page has no dark version, and that the painted font draws every painted text. (Q210.8, item 17.1)
+- **`tools/rulebook/page/style.css` and `buildRulebookPage.ts` again:** the cards have the hide of Discoveries, and the text and description of the units' picture are new. (Q210.1, Q211.2, item 17.2)
 
 ## Waiting for the owner
 
@@ -260,6 +265,10 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
   `npm run check` fails at `harness:check` from the moment the page changes.
   - Steps: the owner says yes.
   - Check: the owner says so. Done 2026-12-29: "yes, publish it when it's finished". So it is published once, when 17.2 is finished and its checks pass, without asking again; not after 17.1, whose commit names the one failure of `harness:check`.
+- [ ] **A look at the rules page on claude.ai** (item 17.2), which Claude could not open. Nothing waits for it.
+  - What: does the page show its pictures, above all the cave wall at the top, the pale hide behind the text and the hide of the cards?
+  - Steps: open https://claude.ai/artifact/C3ajXJTmhAjnh292wPRuNa, look at the top, then choose "All discovery cards" in the menu.
+  - Check: the owner says so.
 - **To look at with the approval before the deploy** (nothing to do now): one page of pictures of the small things that were not drawn in the approved pictures (Finish, step 1).
 
 No secret, key, account or dashboard setting is needed. Maintenance needs nothing from the owner: `npm run release` switches it on, and the Deploy workflow
@@ -646,17 +655,24 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
 - [x] **17.1 The rules page's look** (large). Point 13. `tools/rulebook/page/style.css`, `readPageAssets.ts`, `renderPageHeader.ts`. The home picture on top, dark stone menu, dark text on pale hide, light hide cards; `light-dark()` and the dark version go. Two flaws to fix: the search text too close to the field's
   edge, and the dash in "2-4". The published page is one file with files beside it (`expectedRulebookFiles.ts`, `checkPublishedRulebook.ts`): put the pictures beside it, not into it. It fails `harness:check` until 17.2, so when the go-ahead is ticked under
   Waiting for the owner, publish it now too; otherwise commit with that one failure named.
-  - **Done (2026-12-30), but not published:** the owner's go-ahead is for one publishing, after 17.2. The top is the lobby's cave wall with the painted title and the tent, the menu is slate, and the rules are dark text on pale hide with painted headings. Cards, hexes, icons and figures stand on pale hide with uneven edges (Q210).
+  - **Done (2026-12-30), but not published:** the owner's go-ahead is for one publishing, after 17.2. The top is the lobby's cave wall with the painted title and the tent, the menu is slate, and the rules are dark text on pale hide with painted headings. Cards, hexes, icons and figures stand on pale hide with uneven edges (Q210); since 17.2 the cards have the hide of Discoveries (Q210.1).
     The dark version is gone, and both flaws are fixed: the search text stands 20 px from the edge, and the dash of "2–4" is the one drawn for the font, at the right height. Five new pictures (33 KB): `pale-hide.webp` and 3 `pale-card*.webp` from `node art/boxes/paint_boxes.mjs`, and `pale-edge.webp` from `node art/button-panels/paint_button_panels.mjs`.
   - **Also changed:** the messages for a small screen and for maintenance on the rules page, which would have stood on the pale hide in the old style.
   - **Checks:** the full check fails at `harness:check`, only because the published page is the old one (12 lines, all for `docs/rulebook/published.json`); it stops there, so `npm run test` and `npm run size` were run on their own. Every other step passes. `initial-download` 161 of 200 KB, `game-screen-code` 432 of 600; the lobby and a match load none of the new pictures.
     Browser tests, local, all pass at all three sizes: `rulesPage`, `largerScreenMessage` and `maintenance`. Looked at, at all three sizes on a computer set to dark mode: the page with the menu, the search and the 3 figures in use; and at 420 px wide, as the page on claude.ai can be read on a phone. The new screenshots are not committed (the finisher's).
-  - **For the finisher:** the test "the lobby opens the rules page in a new tab" takes about 30 seconds on this computer, 12 of them axe, as before the item; it has 120 seconds now, because it also looks at the cards after a search.
+  - **For the finisher:** the test "the lobby opens the rules page in a new tab" takes about 30 seconds on this computer, 12 of them axe, as before the item; 17.1 gave it 120 seconds; 17.2 took that out again and split the test (Q211.4).
   - **For 17.2:** (1) make the 4 pictures in `docs/design/map/` from the painted map. Keep their file names, or change them in `buildRulebookPage.ts`, its test and `e2e/rulesPage.spec.ts`. The texts beside them in `buildRulebookPage.ts` still describe the 3D pieces, such as "A tapped unit sits on stones": compare each with the new picture.
     A picture is shown 760 px wide on light hide, with corners rounded by `figure.picture img` in `page/style.css`. `art/blender/` and its README go when nothing else needs them (see item 7). (2) `npm run rulebook`; compare the live version and hashes with `docs/rulebook/published.json` first and stop when someone changed the page. (3) Publish to that artifact only, once: `index.html`, the 4 pictures as
     `design/…`, and the 11 files of `tools/rulebook/PAGE_PICTURES.ts` from `public/`, under the same paths (`hide-panels/pale-hide.webp`). The tech pictures have not changed. (4) Look at the live page: that claude.ai shows pictures named in a page's styles was not tried; from a plain folder with the same files they all load. (5) Record the version and all hashes; then the full check is green again.
-- [ ] **17.2 The rulebook page, made again** (small) [needs the owner's go-ahead]. After 6 and 17.1. New pictures of the painted map in place of the 4 in `docs/design/map/` (Q185.12; `buildRulebookPage.ts` names them), then `npm run rulebook`, publish, and record the version and hashes in
+- [x] **17.2 The rulebook page, made again** (small) [needs the owner's go-ahead]. After 6 and 17.1. New pictures of the painted map in place of the 4 in `docs/design/map/` (Q185.12; `buildRulebookPage.ts` names them), then `npm run rulebook`, publish, and record the version and hashes in
   `docs/rulebook/published.json`, as phase 17's item 9 did.
+  - **Done (2026-12-30).** The 4 pictures are of the painted map, made by `npx playwright test -c rules-pictures.config.ts` (`e2e/rules-pictures/`, Q211). `art/blender/` is deleted. The page on claude.ai was updated once, as version `1798632627-7c1a`; before that it was unchanged since the recorded version, and
+    `read` stays `owner`. The server says that people from outside the organization have been invited to the page; that was not changed.
+  - **Not looked at: the live page.** This computer's tools have no browser that is signed in to claude.ai; a plain one stops at its security check. The server's list shows all 475 files with the same hashes as here, and the same files show every picture when opened from a folder. Whether claude.ai shows the pictures
+    named in the page's styles (the cave wall, the hide, the stone) is therefore still open. The owner can see it at a glance at https://claude.ai/artifact/C3ajXJTmhAjnh292wPRuNa.
+  - **Both corrections to 17.1 are made** (Q210.1, Q211.4). The longest test of the rules page now takes about 14 seconds.
+  - **Seen on the way, not changed:** with every tile open, on an island that reaches far out, the sea tiles at the edge of the fog end in a hard black line against the cave wall (seen with 84 open hexes, seed 11, at the lower right). The picture uses an island without it (seed 221).
+  - **Checks:** full check green in 3.72 minutes, `harness:check` included. `initial-download` 161 of 200 KB, `game-screen-code` 432 of 600. Browser tests, local, after the last visual change, all 24 pass at all three sizes: `rulesPage`, `largerScreenMessage` and `maintenance`. Looked at, from a folder, on a computer set to dark mode at 1920x1080: the top, the 4 pictures and the cards. The new screenshots are not committed (the finisher's).
 
 ### Finish
 
