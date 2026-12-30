@@ -228,3 +228,13 @@ None.
   - D15: the pale hide, the plain buttons and the 3 home pictures go. The slate panels in a match, the tech pictures and
     the hidden shoreline stay.
 - **Why:** the owner worked the look out on pictures and approved it there.
+
+### D18. A turn that goes by itself, and windows that explain
+
+- **Decided by:** the owner (2026-12-30), in the note `2026.12.30 - ready.txt`, with approved sketches for points 3, 5, 6,
+  7, 8 and 10 in `design/sketches/`. Built in phase 19; the gaps are settled in Q213.
+- **Decision:** one Idea teaches one discovery, and "tech" is called "discovery". It changes parts of D12:
+  - The units and settlements are one ordered list, "Your tribe", in place of two rows.
+  - Actions that cannot be taken stay in their place in grey and say why, in place of disappearing.
+  - "Upkeep (level X)" under Health replaces the boxes for the upkeep level and cost.
+- **Why:** the owner played on the live site. The owner knows that point 1 makes progress slower, and wants it.

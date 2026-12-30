@@ -6911,3 +6911,38 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      heading of two lines in Find, which take room from the map and the list. Easy to undo.
   3. **The pale outline of the large picture of the selected tile is rough,** like the outline of the tile on the map (R7). Option: the clean line. Easy to undo.
 - **Where:** `src/client/map/SeaEnd.tsx`, `src/client/map/outermostSeaOf.ts`, `src/client/map/FOG_SHADER.ts`, `src/client/map/paintings/PaintedTileBase.tsx`, `src/client/GameScreen.module.css`, `src/client/FindPanel.module.css`, `src/client/SelectedHexPicture.tsx`.
+
+## Q213. Settled while phase 19 was planned
+
+- **From:** the planner of phase 19 (2026-12-30), from the owner's note `2026.12.30 - ready.txt`, its approved sketches and the spec.
+- **Questions and solutions.** Easy to undo unless it says otherwise:
+  1. **Matches from before the deploy** (AR-09). The order of the tribe (point 6) is new in the saved state, so `SAVE_SCHEMA_VERSION` goes from 9 to 10. A migration from 9 to 10 gives every tribe its starting
+     order: units first, then settlements. Discover actions in an older log name 2 discoveries: the log must still load, but such a match can no longer be replayed, as in Q180.1. Option: no migration, which closes every running
+     match and saved game for good, as phase 16 did; allowed until version 1 is public, but the owner chose in phase 17 to let them go on. **Hard to undo:** the version before this phase closes a match saved as version 10.
+  2. **The verb.** "Discover a discovery" reads badly. The note says "learns", so a discovery is learned; the action, its button and the scenarios' `discover` and `discovered` stay.
+  3. **"No discovery is ever learned for free"** against D7.26 (Gathering). Gathering gives the effect of a bonus another player has, not the discovery itself, and it had to be learned first. It stays. Nothing else in the spec
+     teaches a discovery without the action. D7.27 draws a card, which teaches nothing.
+  4. **How far the word goes.** The note names screens, rules page, rulebook, spec and cards. The scenarios are the owner's view of the product, so they and their fields change too. Names in the code, `public/tech-pictures/` and the
+     budget ids `tech-picture-small` and `tech-picture-large` are seen by no player and stay (WF-07).
+  5. **Scenarios.** Three say the opposite of point 1 and leave the required list; others change their names with point 2. The spec and scenarios are written by item 1 on the phase's branch, as in phases 17 and 18, and not on master
+     now: the rulebook page and the live rules page are made from the spec, and would show rules that the live game does not have.
+  6. **Which reason a grey button gives.** One short sentence, the first that holds: not your turn, a scouting or choice to finish first, the unit is new, tapped or has moved, locked, a limit reached, no tile or target, the price. For the
+     price it names what is missing. Option: all reasons.
+  7. **"All of a unit's options".** The actions its kind can take at some time in the game (U1), locked ones included. Actions a kind never takes are not there. The spec's lines that hide a button until it can be used go (UI2.2, UI2.6 part 7).
+  8. **"Every other button in a match".** Every button that takes an action of the game, the close vote included (SV1.4). The daily limit (RM7) is not a rule of the game and is not in the view, so its message stays.
+  9. **The map's buttons.** Only the Scout button scouts, since the click pays at once and cannot be taken back. Double clicks and held keys are ignored as for moving (Q182.1), above all because the next unit is selected right after a Forage.
+     The buttons hide during any other choice of a tile, and where labels show no word. The mark of point 7 and the Hunt button have nearly the same place; they never meet, since nobody hunts on an Inhospitable tile.
+  10. **Where the order is kept.** On the server, in the tribe: it must survive a refresh and a saved game, and a registered user plays from any browser (AC1.1). It changes with the action that adds or loses a piece, so that costs no extra row; the
+     player's own change is one accepted action and one row. It is in the action log, so replays stay exact, and it raises only that player's state version (MP-04). Option: the browser's storage, which costs nothing but is lost on another computer.
+  11. **"Can do nothing more".** The view says for each unit whether an action it takes itself is legal now: move, scout, forage, hunt, attack, create, train, build, domesticate, exhaust, recover, trade, or an ability that taps or moves it.
+     The next unit is the next in line that can do something, so untapped units that cannot act are passed over.
+  12. **The selection made by the game and the chat.** UI2.10 lets a selected tile's panel take the chat's place. For a selection the player did not make, an open chat stays, and the keyboard focus never moves out of a text field or an open window.
+  13. **The board's own lists** of units and settlements (UI2.6 part 5) are the same for every tribe, and another tribe's order is hidden, so they get no numbers.
+  14. **"Move (free)"** shows only for the free move of Easy going (E1.5). The note says that only events colour the label. The last step of a scouting costs nothing for any tile (U6.3), so nothing is better there.
+  15. **"+1" and limits.** It follows E1.6 alone. The boards' numbers ignore the Food and resource limits too (UI2.2).
+  16. **When the forecast is made.** At any time, for every tribe, from what it has now. Outside the tribe's own turn the past-tense effects (T4.1) of its last turn are over and do not count; its city does. It uses only open information (V1.1). A tribe that has left,
+     and a finished match, have none.
+  17. **What the stripes show when Health reaches 0.** The approved picture shows all Health striped with "-8", although the sum was 9. Health then becomes 6 (TB3.3) and later steps take from that; a unit lost before the feeding is not fed (T5.11). The stripes show the present
+     Health as lost, and the engine follows the steps of T5 to know whether 0 is reached. The button's total counts all units, as the note says. Gains after the upkeep are not taken off.
+  18. **The map's limit** holds for the opening view and after a change of the window's size too, or the map could stand where it cannot be dragged. The fog is the same large hexagon in every match (`FOG_HEXES`), so the limit gives nothing away.
+- **Where:** `docs/plan/phase-19-discoveries-map-buttons-and-upkeep.md`, D18; the spec and the code in phase 19. Readiness is phase 20 from now on.

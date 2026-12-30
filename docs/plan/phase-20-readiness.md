@@ -1,4 +1,4 @@
-# Phase 19: Readiness
+# Phase 20: Readiness
 
 Status: approved
 
@@ -16,7 +16,7 @@ No new rule. This phase checks that every rule in the spec is built and covered 
 ## Builds
 
 1. A last look at the rulebook page and the rules page: they match the spec, and show the game's
-   own icons, font and tech pictures (D1, D4; the pictures are made in 16). Anything changed is
+   own icons, font and discovery pictures (D1, D16; the pictures are made in 16). Anything changed is
    published again and recorded in `docs/rulebook/published.json`.
 2. The live check of a room's awake time against Cloudflare's figures (DO-08, Q20). If the
    estimate of `awake-seconds-per-action` does not hold, the cost is laid out for the owner with

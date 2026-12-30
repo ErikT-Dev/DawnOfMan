@@ -41,7 +41,8 @@ the weekly usage of 02 and 03 was not noted.
 | 16 Map, panels and tech pictures               | 60-95 %               | 15-24 M             | 20-32 h              | 78 % (39 % shown in a 2× week, doubled) | 17.6 M | 20.4 h |
 | 17 Rules, moving and icons                     | 25-40 %               | 6-9 M               | 7-11 h               | 18 % (9 % shown in a 2× week, doubled) | 4.4 M | 6.5 h |
 | 18 The new look                                | 60-100 %              | 14-24 M             | 16-28 h              | 70 % (35 % shown in a 2× week, doubled) | 19.2 M | 22.1 h |
-| 19 Readiness                                   | 8-14 %                | 1.4-2.4 M           | 2-4 h                |                     |                   |  |
+| 19 Discoveries, map buttons and upkeep         | 40-65 %               | 10-16 M             | 11-18 h              |                     |                   |  |
+| 20 Readiness                                   | 8-14 %                | 1.4-2.4 M           | 2-4 h                |                     |                   |  |
 
 ## Why each phase is expected to take what it does
 
@@ -70,5 +71,9 @@ the weekly usage of 02 and 03 was not noted.
 - **18:** the map drawn in a new way. The pictures are approved and their generators exist, but how
   flat paintings behave in the game is not known until the trial, so it is the least certain.
   Every other screen gets the new look too, with screenshots at three sizes.
-- **19** (15 until 2026-12-28): every check required, the awake-time check on the live site and a clean start at save
+- **19** (written 2026-12-30, from phases 16 to 18, where 1 M new tokens was about 4 %): twice the
+  size of 17. One small rule change and a word changed everywhere, a new part of the saved state, three new parts of the
+  view that the simulator checks, and most of the game screen. The sketches are approved, so little is tried
+  out. Least certain: how much longer the simulated matches get, and the reasons on every button.
+- **20** (15 until 2026-12-28, 19 until 2026-12-30): every check required, the awake-time check on the live site and a clean start at save
   version 1. Lowered on 2026-12-26, when the card pictures moved to 16.

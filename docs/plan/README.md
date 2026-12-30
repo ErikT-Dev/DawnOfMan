@@ -18,14 +18,15 @@ Build version 1 as defined by `harness/spec/`, until it passes the harness as de
    creates a room, a second player joins, and a unit moves.
 2. **The rules** (03–07): the whole board game in the engine, group by group, each playable on
    the live site with plain controls on a placeholder map.
-3. **The look** (08–09, 16–18): the approved game screen with its icons, then the 3D tiles, units and
+3. **The look** (08–09, 16–19): the approved game screen with its icons, then the 3D tiles, units and
    settlements made in Blender; after milestone 4, the owner's notes of 2026-12-26: a hidden
    shoreline, tiles chosen on the map, new panels and icons, and a picture for every tech; then
-   the owner's note of 2026-12-28: three rule changes and a cave-painting look for the whole site.
+   the owner's note of 2026-12-28: three rule changes and a cave-painting look for the whole site;
+   then the owner's note of 2026-12-30: one discovery for one Idea, and a turn that is easier to play.
 4. **Time limits and the site** (10–14): time limits, accounts, rooms and chat, saved games and
    leaving, match history, daily limits and maintenance, each built straight into the approved
    game screen and the game's look.
-5. **Release** (19): everything the game needs before it is public.
+5. **Release** (20): everything the game needs before it is public.
 
 ## Phases
 
@@ -51,12 +52,14 @@ The Status column is the one source of truth for each phase's status (`kit/proce
 | 16 | [Map, panels and tech pictures](phase-16-map-panels-and-tech-pictures.md) | 3 The look | 14 | done            |
 | 17 | [Rules, moving and icons](phase-17-rules-moving-and-icons.md) | 3 The look | 16 | done |
 | 18 | [The new look](phase-18-the-new-look.md) | 3 The look | 17 | done |
-| 19 | [Readiness](phase-19-readiness.md) | 5 Release | 14, 16, 18 | approved |
+| 19 | [Discoveries, map buttons and upkeep](phase-19-discoveries-map-buttons-and-upkeep.md) | 3 The look | 18 | approved |
+| 20 | [Readiness](phase-20-readiness.md) | 5 Release | 14, 16, 18, 19 | approved |
 
 Phases run one after another;
 a fix phase for feedback notes takes the next free number and comes before Readiness, which stays
 last and is numbered again when needed. Readiness was phase 15 until 2026-12-28, when the owner had
 it renumbered to come last; number 15 is not used again, and "phase 15" in older notes means Readiness.
+It was phase 19 from then until 2026-12-30, so "phase 19" in notes from those days means Readiness too.
 On 2026-12-21 the owner moved the look (game screen and 3D art) to straight after phase 07, and
 the phases after 07 were numbered again in their new order (Q93): the old 13 and 14 became 08
 and 09, the old 08 to 12 became 10 to 14.
@@ -128,8 +131,8 @@ When it does not go that way:
   Turnstile site (AC1.12) itself (Q132.2).
 - **Phase 16:** the go-ahead to publish the rulebook page again, and a look at the first batch of
   tech pictures before the rest are drawn.
-- **Phases 17 and 18:** the go-ahead to publish the rulebook page again.
+- **Phases 17 to 19:** the go-ahead to publish the rulebook page again.
 - **Phase 18:** a look at the trial of the painted map before the rest is made.
 - **Phase 17:** the live site's secret stored once, as a GitHub secret (done 2026-12-28) and in a local gitignored file, so
   that every deploy from then on switches maintenance on and off by itself (Q178).
-- **Phase 19:** the decision to make version 1 public.
+- **Phase 20:** the decision to make version 1 public.
