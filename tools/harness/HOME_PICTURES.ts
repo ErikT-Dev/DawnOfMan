@@ -1,5 +1,6 @@
 export const HOME_PICTURES = [
   "public/backgrounds/home-wall.webp",
+  "public/painted-tent.svg",
   "public/hide-panels/hide.webp",
   "public/hide-panels/hide-edge.webp",
   "public/button-panels/hide.webp",

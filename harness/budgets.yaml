@@ -122,7 +122,7 @@
 - id: home-pictures
   name: The pictures the lobby loads
   limit: 300
-  unit: KB, the cave wall, the panel, button and box pictures and the painted font
+  unit: KB, the cave wall, the painted tent, the panel, button and box pictures and the painted font
   measured: harness project check, summing the files
   why: The first screen loads them, and the lobby must open quickly.
 - id: match-pictures
