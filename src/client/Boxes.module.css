@@ -18,6 +18,12 @@
     --box-edge: url("/box-edges/gold.webp");
   }
 
+  .free {
+    border: 0 solid transparent;
+    border-image: url("/box-edges/free.webp") 24 / var(--box-edge-width) /
+      calc(var(--box-edge-width) / 4) round;
+  }
+
   .field {
     background-color: var(--colour-soot-deep);
     color: var(--colour-text);

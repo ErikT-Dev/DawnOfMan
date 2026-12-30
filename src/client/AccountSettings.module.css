@@ -19,6 +19,11 @@
   flex: none;
 }
 
+.setting > a,
+.actions > * {
+  padding-inline: var(--space-medium);
+}
+
 .value {
   display: flex;
   flex-direction: column;
@@ -61,6 +66,20 @@
   height: var(--control-min-height);
   padding: 6px;
   cursor: pointer;
+}
+
+.colourField::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.colourField::-webkit-color-swatch {
+  border: 0;
+  clip-path: var(--rough-swatch);
+}
+
+.colourField::-moz-color-swatch {
+  border: 0;
+  clip-path: var(--rough-swatch);
 }
 
 .pictures {

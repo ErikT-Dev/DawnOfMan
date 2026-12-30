@@ -83,11 +83,6 @@
   overflow-y: auto;
 }
 
-.online:focus-visible {
-  outline: 2px solid var(--colour-heading);
-  outline-offset: 2px;
-}
-
 .onlinePlayers {
   display: flex;
   flex-direction: column;

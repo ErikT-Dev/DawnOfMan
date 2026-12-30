@@ -13,3 +13,8 @@
   color: var(--colour-text);
   text-shadow: var(--shadow-text-on-slate);
 }
+
+.hide:focus-visible {
+  outline: 2px solid transparent;
+  border-image: var(--hide-edge-focused);
+}

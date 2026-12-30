@@ -177,6 +177,27 @@
     drop-shadow(0 0 2px var(--colour-title-edge)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.8));
   --hide: url("/hide-panels/hide.webp") 0 0 / 600px var(--colour-hide);
   --hide-edge: url("/hide-panels/hide-edge.webp") 36 / 24px / 7px round;
+  --hide-edge-focused: url("/box-edges/gold.webp") 24 / 14px / 4px round;
+  --rough-swatch: polygon(
+    1% 9%,
+    14% 2%,
+    31% 7%,
+    48% 1%,
+    66% 6%,
+    83% 0%,
+    98% 8%,
+    100% 34%,
+    97% 61%,
+    99% 90%,
+    85% 98%,
+    69% 93%,
+    52% 100%,
+    34% 95%,
+    17% 99%,
+    2% 92%,
+    3% 65%,
+    0% 38%
+  );
   --slate: url("/rock-panels/slate.webp") 0 0 / 560px var(--colour-slate);
   --slate-carved: linear-gradient(var(--colour-carved) 0 0), var(--slate);
   --slate-edge: url("/rock-panels/slate-edge.webp") 40 / 20px / 4px round;

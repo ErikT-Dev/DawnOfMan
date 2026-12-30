@@ -23,10 +23,21 @@ export const BUTTON_EDGES = {
 };
 
 const BOX_BAND = { ink: [11, 7], line: [6, 8, 13, 16] };
+const FREE_BAND = { ink: null, line: [4, 6, 9, 12] };
+const WORN_LINE = { across: 45, down: 27, seed: 90, gap: [0.24, 0.42] };
+const BROKEN_LINE = { across: 7, down: 4, seed: 31, gap: [0.46, 0.56] };
+const NOTHING = { rgb: [0, 0, 0], alpha: 0 };
 
 export const BOX_EDGES = {
   soot: { ink: [15, 11, 8], line: [104, 86, 62], glint: null, band: BOX_BAND },
   gold: { ink: [15, 11, 8], line: [244, 190, 88], glint: null, band: BOX_BAND },
+  free: {
+    ink: [15, 11, 8],
+    line: [150, 122, 88],
+    glint: null,
+    band: FREE_BAND,
+    strokes: BROKEN_LINE,
+  },
 };
 
 export const PANEL_EDGE = {
@@ -59,7 +70,7 @@ const over = (above, below) => {
   return { rgb: mix(below.rgb, above.rgb, share), alpha };
 };
 
-export const edgeColourAt = ({ ink, line, glint, band }) => {
+export const edgeColourAt = ({ ink, line, glint, band, strokes = WORN_LINE }) => {
   return (x, y) => {
     const inside = insideAt(x, y);
     const grain = noiseAt(x, y, { across: 45, down: 27, octaves: 2, seed: 90 });
@@ -73,10 +84,14 @@ export const edgeColourAt = ({ ink, line, glint, band }) => {
           ? { rgb: glint, alpha: clamp(slope * 0.42) * fade * (0.45 + 0.7 * grain) }
           : { rgb: [0, 0, 0], alpha: clamp(-slope * 0.5) * fade };
     const rough = inside + 5 * (grain - 0.5);
-    const border = { rgb: scaled(ink, 0.7 + 0.6 * grain), alpha: smoothStep(...band.ink, rough) };
-    const strokes = smoothStep(0.24, 0.42, grain);
+    const border =
+      band.ink === null
+        ? NOTHING
+        : { rgb: scaled(ink, 0.7 + 0.6 * grain), alpha: smoothStep(...band.ink, rough) };
+    const { across, down, seed, gap } = strokes;
+    const drawnThere = smoothStep(...gap, noiseAt(x, y, { across, down, octaves: 2, seed }));
     const [start, full, thinner, end] = band.line;
-    const stroke = smoothStep(start, full, rough) * smoothStep(end, thinner, rough) * strokes;
+    const stroke = smoothStep(start, full, rough) * smoothStep(end, thinner, rough) * drawnThere;
     const drawn = over(border, light);
     const withLine =
       line === null ? drawn : over({ rgb: scaled(line, 0.75 + 0.5 * grain), alpha: stroke }, drawn);

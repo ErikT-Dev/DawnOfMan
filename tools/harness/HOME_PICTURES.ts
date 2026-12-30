@@ -10,6 +10,7 @@ export const HOME_PICTURES = [
   "public/button-panels/chosen-edge.webp",
   "public/box-edges/soot.webp",
   "public/box-edges/gold.webp",
+  "public/box-edges/free.webp",
   "public/box-edges/tick-box.svg",
   "public/box-edges/tick-box-ticked.svg",
   "public/box-edges/ring.svg",

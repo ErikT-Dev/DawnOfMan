@@ -6799,3 +6799,15 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   3. **On screens narrower than 1600 px the card is tighter:** a smaller title on one line and less space around things. Without it, "Leave room" was out of sight at 1280x720 when a rematch was refused. Option: the same spaces as on a large screen. Easy to undo.
   4. **The card "You left the match" has the same worn golden edge,** because it is the same box. Option: a dark edge. Easy to undo.
 - **Where:** `src/client/WinnerPictures.tsx`, `src/client/EndOfMatch.module.css`, `art/winner-pictures/`, `public/map/winner-*.webp`, `e2e/endOfMatch.spec.ts`.
+
+## Q204. The waiting room and the account screens (phase 18, item 13.1)
+
+- **From:** the builder of item 13.1 (2026-12-30).
+- **Questions and solutions:** no approved picture shows these screens; they follow the approved lobby.
+  1. **A free place in the waiting room has a broken, worn line around it,** like the free holding places in `approved-discoveries.png`, in place of a dashed one. Option: a sooty box like a player's. Easy to undo.
+  2. **A panel that has the keyboard focus has the worn golden edge,** in place of a clean golden frame around it. It shows when a screen is opened by keyboard. Option: the clean frame. Easy to undo.
+  3. **"Owner" and "Accepted" stand in small sooty patches with worn edges.** "Accepted" keeps its green words, without the green line. Option: a green edge, one more picture. Easy to undo.
+  4. **The two colours to choose for a player's picture have rough edges and are shown exactly as chosen,** while the picture beside them shows the toned colours (AC2.5). Option: toned there too, so that the field would not show the colour that was picked. Easy to undo.
+  5. **The buttons in the account settings are a little narrower,** because the painted font is wider and an email address no longer fitted on one line beside them at 1280x720. Option: the same width as elsewhere. Easy to undo.
+  6. **The budget `home-pictures` counts the picture of the broken line,** 4 KB, with the other box pictures. The limit stays 300 KB. Easy to undo.
+- **Where:** `src/client/Boxes.module.css`, `src/client/Hide.module.css`, `src/client/WaitingRoom.module.css`, `src/client/AccountSettings.module.css`, `art/button-panels/edge.mjs`, `public/box-edges/free.webp`, `tools/harness/HOME_PICTURES.ts`.
