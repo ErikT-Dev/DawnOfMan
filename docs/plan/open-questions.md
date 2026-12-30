@@ -7037,3 +7037,16 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   4. **Attacking a settlement has a reason of its own**, one for "take" and "destroy" together, since both cost the same. It is in the view only beside another tribe's settlement (UI2.5). Attack without a settlement keeps its own reason.
   5. **Domesticate has one reason**, that of the kind that comes nearest; kinds already domesticated do not count unless both are.
 - **Where:** `src/rules/actionChecksOf.ts` and the files it uses, `src/shared/ActionChecks.ts`.
+
+## Q222. The reasons for the tribe's actions and the close vote (phase 19, item 4.2)
+
+- **From:** the builder of item 4.2 (2026-12-30).
+- **Questions and solutions.** All easy to undo.
+  1. **"Use all boxes again" with no used box** has no target. The engine answers `box_marked`, whose sentence says that a box is used, which would be untrue. Option: the engine's code.
+  2. **A box that costs too much** says how much experience it needs ("Needs 5 Experience"), like every other price. Option: only that it cannot be paid.
+  3. **An ability that taps a unit** says "tapped" when every unit of its kind is tapped, and "no target" when the tribe has none. An ability that needs a settlement has no target without one, and drawing a card has none when the deck is empty. Option: `invalid_choice`, as the
+     engine answers, which tells the player nothing.
+  4. **The close vote's field** (Q214.7) is the round in which the player last called a vote, `calledCloseVoteInRound`, seen only by that player. `closeVoteRefusalOf` compares it with the round of the match. Option: the reason itself; the server would then have to send the room's view
+     again at every new round.
+  5. **The simulator checks the offers of the player whose turn it is after every 4th step**, not after every step, to keep `check-time` low. Option: every step.
+- **Where:** `src/rules/actionChecksOf.ts` and the files it uses, `src/shared/ActionChecks.ts`, `src/shared/closeVoteRefusalOf.ts`, `tools/simulator/findOfferedActionProblems.ts`; a new scenario in `unavailable-actions.yaml`.

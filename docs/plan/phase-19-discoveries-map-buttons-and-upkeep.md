@@ -170,6 +170,8 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **"Needs 4 Influence" names what the player must have**, not how much more. Option: "Needs 1 more". Shows up in the short sentence at a grey button. (Q216.3)
 - **While another player chooses an escape in your turn**, your buttons say that this choice comes first, not that it is not your turn. Option: the other. (Q216.4)
 - **Beside an enemy that is too strong, Attack says so**, not "no target". Option: "no target". Shows up in the short sentence at the grey button. (Q221.1)
+- **"Use all boxes again" says that there is nothing to use it on** while no box is used, and a box that is too expensive says how much experience it needs. Option: the engine's sentence about a used box. Shows up on "Your board". (Q222.1, Q222.2)
+- **An ability that taps a unit says "tapped" when all units of that kind are tapped.** Option: "no target". Shows up in the short sentence at the grey button. (Q222.3)
 - **Upgrade and Rebuild say "locked" until a settlement level they could give is unlocked**, and only then that there is nothing to upgrade or rebuild. Option: always the second. (Q221.2, Q221.3)
 
 **The map's buttons**
@@ -228,6 +230,9 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - `harness/required.yaml`: the scenarios named "tech" are renamed and 2 groups follow their files' new names. All 1,046 entries are still there, each with its phase. (item 3.2)
 - `tools/harness/` and `tools/simulator/`: they read the scenarios' new fields `discoveries` and `discovery`, and the code `discovery_not_held`. (item 3.2)
 - `tools/harness/` (`viewsForThen.ts`, `whyNotForThen.ts` new) and `tools/simulator/findViewProblems.ts`: they read what the view now says about a unit's actions. (item 4.1)
+- `harness/required.yaml`: 1 new scenario of `unavailable-actions.yaml`, about missing experience, with phase 19. (item 4.2)
+- `tools/harness/` (`whyNotForThen.ts`, `SITE_DRIVER.ts`, `readSiteThen.ts`, `deliveredForThen.ts`; new `whyNoCloseVoteForThen.ts`, `receiveEverythingSent.ts`): they read the reasons for the tribe's actions and the close vote. (item 4.2)
+- `tools/simulator/` (`findOfferedActionProblems.ts` and the 4 files it uses, new; `findOutcomeProblems.ts`, `MEASURED_INVARIANTS.ts`, `findViewProblems.ts`): the new invariant that what is offered is accepted and what is greyed out is refused. (item 4.2)
 
 ## Waiting for the owner
 
@@ -324,8 +329,15 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
     a one-off run compared `actionChecks` with `tileChoices` in every match the simulator plays and found no difference.
   - **For 5.2:** `actionChecks.units` is in the order of the tribe's units; it must become the player's order.
   - **For 8.1:** `attack_settlement` is there only beside another tribe's settlement and holds for both "take" and "destroy". `rebuild` has a `level`, or `null` when nothing is lost. After the match, and for a player who left, `units` is empty.
-- [ ] **4.2 Why not: everything else** (large). End turn, cards (take, steal, discover, master), traditions, spirit guidance, experience, craft, trade, abilities, purchases, choose later, and the close vote in the room's view (Q214.7; `CloseVotes.ts` knows it). `payableBoardActionsOf.ts`
-  joins the same way. The invariant `offered-actions-are-legal`: what is offered is accepted, what is refused in the view is refused by the engine. Measure `server-cpu-per-action`.
+- [x] **4.2 Why not: everything else** (large). End turn, cards (take, steal, discover, master), traditions, spirit guidance, experience, craft, trade, abilities, purchases, choose later, and the close vote in the room's view (Q214.7; `CloseVotes.ts` knows it). `payableBoardActionsOf.ts`
+  joins the same way. The invariant `offered-actions-are-legal`: what is offered is accepted, what what is refused in the view is refused by the engine. Measure `server-cpu-per-action`.
+  - **Done (2026-12-30).** `own.actionChecks` also holds `endTurn`, `takeCards`, `stealCards`, `discover`, `master`, `traditions`, `spiritGuidances`, `influenceToCraft`, `experienceBoxes`, `clearMarks`, `trades` (one for each other tribe) and `abilities` (one for each entry of the
+    tribe's `abilities`, with purchases and choices made later). `needs` can name `Experience`. Every scenario of `unavailable-actions.yaml` passes, with one added about experience (Q222).
+  - **The invariant** `offered-actions-are-legal` is in `tools/simulator/findOfferedActionProblems.ts`: it tries every action on the engine. It holds in the matches of the ordinary run and in the 120 of the
+    phase-end counts, and in 120 others checked after every step. `server-cpu-per-action` 4.7 of 10 ms (4.55 before), `check-time` 4.1 of 5 minutes (3.84 before).
+  - **For 8.1, 8.2:** `own.boardActions` (`payableBoardActionsOf.ts`) is still there, because the board uses it; it ignores whose turn it is. When the board's buttons use `actionChecks`, it can go, together with the driver's `board_actions`. `discover` and `master` are one check for the
+    tribe, since all discoveries and masterings cost the same: a card with nothing left to learn needs its own look at the card. The close vote's reason is `closeVoteRefusalOf(room, view.round)`.
+  - **For 5.2, 6.2:** the simulator checks the offers after every 4th step (`STEPS_PER_OFFER_CHECK`).
 - [ ] **5.1 The order in the saved state** (large). Point 6; `tribe-order.yaml`, V2.4. Units have no id today: they are known by their tile, and a settlement can share its tile with a unit. A number on each `Unit` and `Settlement` in the state would survive moving, training and escaping by
   itself, because the transitions copy the piece; a list of tiles would have to follow every one of them. `tribeViewOf.ts` must then leave it out for everyone: `UnitView` and `Settlement` are shared types.
   - `SAVE_SCHEMA_VERSION` 10 and the migration from 9: today `isSaveOutdated.ts` closes every other version (`Room.ts`, lines 45 and 231). Versions before 9 still close. The migration writes the new state and `schema_version` together, once, for running
