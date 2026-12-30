@@ -165,6 +165,10 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **Rare variants show only when they mean something**: "take" and "destroy" only beside an enemy settlement, "Rebuild" once in grey when nothing is lost. Option: all of them in grey, up to 5 buttons more. (Q214.6)
 - **"Give up" on the board shows only when the resources are full**, as today, because it is a choice and not an action. Option: always there, in grey. (Q215.2)
 
+- **Of several tiles, the one that comes nearest to being possible gives the reason**: with a free tile beside the unit but no Action, "Needs 1 Action", not "No tile to move to". Option: the first tile. (Q216.2)
+- **"Needs 4 Influence" names what the player must have**, not how much more. Option: "Needs 1 more". Shows up in the short sentence at a grey button. (Q216.3)
+- **While another player chooses an escape in your turn**, your buttons say that this choice comes first, not that it is not your turn. Option: the other. (Q216.4)
+
 **The map's buttons**
 
 - **Only the Scout button scouts, not a click elsewhere on its tile**, because a scouting costs Food, Action and Influence. Option: the whole tile, as with Move. (Q213.9)
@@ -191,6 +195,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 
 - **In another player's turn, the stripes count from what the tribe has now, as if its turn ended now.** What a tribe earned by moves and hunts of a turn that is over
   is not counted again. Option: no stripes then. (Q213.16)
+- **Food from a city pays first**, so the Food bar shows as lost only what is gone of the Food the tribe has now: with 2 Food, 4 from the city and 5 to pay, 1. Option: all 5, although the city gives most of it. (Q216.1)
 - **When Health would reach 0, all of it is striped**, with "You will lose a unit", or without those words for a last unit. Health becomes 6 after that. Option: show the 6. (Q213.17)
 - **Stripes show only what is lost.** Food that Easy going gives after upkeep is not taken off. Option: take it off. (Q213.17)
 - **After the match, and for a tribe that has left, there are no stripes.** Option: keep them. (Q213.16)
@@ -204,6 +209,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 `docs/rulebook/published.json`. The helper that changes one writes its line here.
 
 - `tools/rulebook/` (`readCards.ts`, `renderGameDataSections.ts`, `page/cards.js`): the rules page reads the cards' new key `discoveries:` and says "discovery" in its own texts. (item 1.1)
+- `harness/required.yaml`: 8 new scenarios of `discovery.yaml`, the 4 new scenario files and 3 new invariants, all with phase 19. (item 1.2)
 
 ## Waiting for the owner
 
@@ -248,9 +254,19 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
   - **The page on claude.ai was updated once** (1 of 3), as version `1798654630-97c9`: only `index.html` changed. Before that its version and all 475 hashes were as recorded; afterwards the server lists the same 475 files with the hashes in `published.json`. `read` stays `owner`. The live page itself was not looked at.
   - **Checks:** `npm run check` fails only at `harness:check`, only for 2 gaps, V2.4 and UI2.12, which have no scenario yet; every other step passes. Browser test `rulesPage` passes at all three sizes (local). The engine, screens and scenarios still follow the old rules (2 discoveries at once).
   - **For 1.2:** `tribe-order.yaml` covers V2.4 and `unavailable-actions.yaml` covers UI2.12; then `harness:check` is green again. **A change to a rule file that the page shows** (all but overview, screens, accounts, rooms and history) makes the published page differ, and 2 updates are left.
-- [ ] **1.2 The scenarios** (large). "Required scenarios" above, with `scenario-format.yaml`, `HARNESS.md`, the 3 new invariants in `invariants.yaml` and `required.yaml`. V2.4 needs a scenario, or `harness:check` reports a gap.
+- [x] **1.2 The scenarios** (large). "Required scenarios" above, with `scenario-format.yaml`, `HARNESS.md`, the 3 new invariants in `invariants.yaml` and `required.yaml`. V2.4 needs a scenario, or `harness:check` reports a gap.
   - **The present scenarios that learn 2 at once belong to done phases, so they must pass in every run.** Leave their steps as they are here; item 2.1 changes them in the commit that changes the engine. The 3 that leave go in 2.1 too.
   - New fields to define: per action the reason it is not possible; the order; whether a unit can act; the forecast; free moves and what Plenty adds. Write them so that a scenario reads as a sentence, and note them here for 4 to 7.
+  - **Done (2026-12-30).** 8 scenarios added to `discovery.yaml`; new: `unavailable-actions.yaml`, `tribe-order.yaml`, `end-of-turn-forecast.yaml`, `event-hints.yaml`; 3 invariants. `harness:check` has no problems. Where the engine of today can already play a
+    scenario's steps, its numbers were compared with it. Nothing in `tools/harness/` changed: each item adds the fields it needs to the driver.
+  - **The fields** are explained in `HARNESS.md` ("What a view says about the player's buttons and turn"). They name what a scenario checks, not how the view must be shaped.
+  - **For 2.1:** the 8 new scenarios of `discovery.yaml` name one discovery, still in the field `techs`. The 3 that leave are still there and required, since the engine follows the old rule.
+  - **For 3.2:** the new scenarios also use the fields `techs` and `tech`.
+  - **For 4.1, 4.2:** `why_not` (with `reason` and `needs`), `can_act`, `can_scout`; on the site `why_no_close_vote`. `no_target`, `none` and `not_offered` are no rejection codes. The engine's own order of checks differs from UI2.12: building names "locked" before "tapped",
+    scouting names the tile before the used move. A tapped unit can be trained (U7.3), so "tapped" is no reason there.
+  - **For 5.1, 5.2:** the step `change_order` with `order`, and `order` of a tribe (`hidden` in another player's view), as "Human at 0,0". Every refused order gives `invalid_choice`. One scenario is a site scenario, for the saved game.
+  - **For 6.1, 6.2:** `upkeep` and `would_lose` of a tribe in a view. The scenario of a tribe that has left needs `left` in `given`, which the game driver does not take yet.
+  - **For 7:** `free_moves`, `plenty_adds`, `on_inhospitable`.
 - [ ] **2.1 One Idea, one discovery: engine, bots, simulator** (large). D5.2, A1.4; `discovery.yaml`. `discoverTechs.ts` (exactly 1, Q214.1), `TECHS_PER_DISCOVERY.ts`, `src/bots/discoverIntents.ts` and `withDiscoverChoices.ts`, `PROTOCOL_VERSION` to 17.
   - Then measure `simulated-match-ends`, `saved-match-size` and `check-time`, also with the phase-end counts of `SIMULATION_COUNTS.ts`, and write the figures here and under Waiting for the owner. Too long: better bots first (which card, which discovery, when to gain an Idea).
   - A test that a stored log with a Discover of 2 still loads.

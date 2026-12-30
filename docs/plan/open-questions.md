@@ -6980,3 +6980,16 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   2. **"Give up" on the board stays hidden until the resources are full.** It is a choice that goes with another button, not an action, so it is not greyed out. Option: always there, in grey.
   3. **A conquered settlement goes to the end of its new tribe's list,** like a new one (UI2.7). Option: none in the note.
 - **Where:** `harness/spec/screens.md`, UI2.6, UI2.7 and UI2.12.
+
+## Q216. Settled while the scenarios of phase 19 were written (item 1.2)
+
+- **From:** the builder of item 1.2 (2026-12-30).
+- **Questions and solutions.** All easy to undo.
+  1. **The Food bar when a city brings in Food.** The note says that this Food "is counted first", and also that the stripes show "what the upkeep cost takes, up to all the Food the player has". The city's Food pays first, so the stripes show only what is gone of the Food the
+     tribe has now. UI2.6 says so. Option: the whole price, at most all the Food, which would show Food as lost that is still there afterwards.
+  2. **An action with several possible tiles or targets** gives the reason of the one that comes nearest to being possible, in the order of UI2.12. Option: the first target, or "no tile" whenever one tile is not possible.
+  3. **"With what is missing"** (UI2.12) names each part of the price the player has too little of, with the amount they must have: "Needs 4 Influence". Health is 1 more than the price, since 1 must be left (A1.7). Food is named when Health cannot pay for what is missing
+     (A1.6). Option: only the difference.
+  4. **Another player's choice in the player's own turn** (an escape, C3) gives "a choice must be finished first", although the engine answers `not_your_turn`. It is the player's turn, so the other sentence would be untrue. Option: "not your turn".
+  5. **An order that is refused** (UI2.7), with a piece missing, named twice or not the player's own, always gets `invalid_choice`. Option: a code for each case.
+- **Where:** `harness/HARNESS.md`, UI2.6, `unavailable-actions.yaml`, `end-of-turn-forecast.yaml`, `tribe-order.yaml`.
