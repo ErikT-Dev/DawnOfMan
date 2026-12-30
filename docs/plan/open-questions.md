@@ -6811,3 +6811,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   5. **The buttons in the account settings are a little narrower,** because the painted font is wider and an email address no longer fitted on one line beside them at 1280x720. Option: the same width as elsewhere. Easy to undo.
   6. **The budget `home-pictures` counts the picture of the broken line,** 4 KB, with the other box pictures. The limit stays 300 KB. Easy to undo.
 - **Where:** `src/client/Boxes.module.css`, `src/client/Hide.module.css`, `src/client/WaitingRoom.module.css`, `src/client/AccountSettings.module.css`, `art/button-panels/edge.mjs`, `public/box-edges/free.webp`, `tools/harness/HOME_PICTURES.ts`.
+
+## Q205. The other screens outside a match (phase 18, item 13.2)
+
+- **From:** the builder of item 13.2 (2026-12-30).
+- **Questions and solutions:** no approved picture shows these screens; they follow the approved lobby.
+  1. **A notice above the lobby or the waiting room has the worn golden edge,** such as "The connection was lost" or why the player is no longer in a room, because it asks for attention (Q199.1). In a match the same notice stays on slate with its grey edge, because there gold marks the tribe whose turn it is (UI2.1). Option: the panels' plain edge. Easy to undo.
+  2. **The names of the groups in a match record are golden,** like all other headings on these panels; they were white. This shows on the page and in the window of a match. Option: white. Easy to undo.
+  3. **The message for a small screen has the painted tent,** in place of the plain icon of a settlement. Option: no picture. Easy to undo.
+  4. **The privacy notice, the maintenance page and the test room still show no site title,** as before the phase. Option: the title with the tent there too. Easy to undo.
+- **Where:** `src/client/SiteScreens.module.css`, `src/client/Hide.module.css`, `src/client/MatchHistories.module.css`, `src/client/LargeScreenPage.tsx`, `src/client/App.module.css`, `src/client/PrivacyNotice.tsx`.

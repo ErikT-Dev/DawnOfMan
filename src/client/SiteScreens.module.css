@@ -80,6 +80,8 @@
 .notice {
   composes: hide from "./Hide.module.css";
 
+  --panel-edge: var(--hide-edge-golden);
+
   box-sizing: border-box;
   width: 100%;
   margin: 0;

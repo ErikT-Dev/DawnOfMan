@@ -177,7 +177,7 @@
     drop-shadow(0 0 2px var(--colour-title-edge)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.8));
   --hide: url("/hide-panels/hide.webp") 0 0 / 600px var(--colour-hide);
   --hide-edge: url("/hide-panels/hide-edge.webp") 36 / 24px / 7px round;
-  --hide-edge-focused: url("/box-edges/gold.webp") 24 / 14px / 4px round;
+  --hide-edge-golden: url("/box-edges/gold.webp") 24 / 14px / 4px round;
   --rough-swatch: polygon(
     1% 9%,
     14% 2%,

@@ -6,7 +6,7 @@
   --colour-text-muted: var(--colour-hide-text-muted);
 
   border: 1px solid transparent;
-  border-image: var(--hide-edge);
+  border-image: var(--panel-edge, var(--hide-edge));
   border-radius: var(--radius-window);
   background: var(--hide);
   box-shadow: var(--shadow-panel);
@@ -16,5 +16,5 @@
 
 .hide:focus-visible {
   outline: 2px solid transparent;
-  border-image: var(--hide-edge-focused);
+  border-image: var(--hide-edge-golden);
 }

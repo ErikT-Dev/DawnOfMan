@@ -22,10 +22,10 @@
   text-align: center;
 }
 
-.messageIcon {
-  font-size: var(--font-size-title-large);
-  line-height: 1;
-  color: var(--colour-heading);
+.messageTent {
+  width: 75px;
+  height: 70px;
+  filter: var(--shadow-around-title);
 }
 
 .messageHeading {

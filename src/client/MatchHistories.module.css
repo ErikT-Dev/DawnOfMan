@@ -165,6 +165,7 @@
 .record .groupName {
   padding-top: var(--space-medium);
   border-bottom-color: var(--colour-border);
+  color: var(--colour-heading);
   font-family: var(--font-painted);
   font-size: var(--font-size-lead);
 }
