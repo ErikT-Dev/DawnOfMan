@@ -731,6 +731,21 @@ frames at 2560x1440 near reach 54 to 114 ms; other runs of the same code on a bu
   (received `["DIV \"Find on the mapClose\" by 5"]`, expected `[]`).
 - **F3** GitHub, 1280x720: `e2e/statsPanel.spec.ts:107`, step "both rows of the bottom bar are whole, with and without a selection": the list's lower edge is at 713 px, expected at most 704.
 
+Findings of the phase review (2026-12-30): ready after fixes; no rule, view, message or save shape changed, and no check got weaker unrecorded.
+
+- **F1, cause (from the code, no fix tested):** `src/client/map/paintings/PaintedTileBase.tsx` draws a solid, almost black cylinder 0.18 high under every tile, and `MapScenery.tsx` puts one under water too. Its side walls show where the water reaches the end of the fog. A flat hex without walls, at least
+  for water; the water's hard edge against the cave wall then fades out, or is recorded.
+- **F2 and F3, likely cause (not proven):** no room to spare at 1280x720: `.header` in `FindPanel.module.css`, and the buttons in `.pieceRow` in `GameScreen.module.css`, which do not wrap inside. Text a few pixels wider on Linux is enough. Give real slack; do not loosen the tests.
+- **R1** (should fix) UI2.1 (`harness/spec/screens.md`, last bullet) says the words on buttons are painted, but the tile labels ("Move here", "Stay here", "Uncover"; Q194.2) and "All ages" and "Age 0" to "Age 6" on the rules page are plain, as in the approved pictures. Add both to the exceptions in
+  UI2.1 (`HARNESS:`), and the age buttons to Q210 with an approval line.
+- **R2** (should fix) `harness/budgets.yaml`, `match-pictures`, names "the fog's pictures", which do not exist (item 3.2). Remove the words, and correct Q185.10.
+- **R3** (should fix) The faster engine code (`eecc58dd`: `effectTextsOfTech.ts`, `hexNeighbours.ts`, `moveUnit.ts`, `resolveBrackets.ts`, `sumOfHexEffects.ts`; same behaviour) and the changed test `src/server/roomRejections.test.ts` are only in the Progress notes. Add both to Q197, with an approval line each.
+- **R4** (should fix) The protected `tools/rulebook/writeRulesPageToSite.ts` is not named under For the owner's approval. Add it to the second `tools/rulebook/` line.
+- **R5** (suggestion) No approval line for Q186.3 (the font's larger size and thicker strokes are inside the file) and Q199.4 (the old pale hide is gone). Add them, and mark Q198.3 as overtaken by 9.2.
+- **R6** (suggestion) AC2.5 does not say that its 3 to 1 holds for the two colours, before the stone's light and shade (Q192.1). Add it.
+- **R7** (suggestion) The outline of the selected tile's large picture (`.hexShape` in `GameScreen.module.css`) is still a clean line beside worn ones. Give it a rough edge, or record that it stays, with an approval line.
+- **R8** (suggestion) `--colour-board-yield` and `--colour-improved-border` in `designTokens.css` lost their last user in this phase. Delete them.
+
 #### Helper log
 
 | Job | Minutes | Tokens | Tool calls | Result |
@@ -767,6 +782,7 @@ frames at 2560x1440 near reach 54 to 114 ms; other runs of the same code on a bu
 | Builder 17.1 | 22 | 283,814 | 57 | done; two corrections go with 17.2 |
 | Builder 17.2, with two corrections to 17.1 | 30 | 323,496 | 78 | done |
 | Finisher | 108 | 268,349 | 215 | done; 3 findings |
+| Phase reviewer | 7 | 340,433 | 53 | done; 8 findings |
 
 ## Report
 
