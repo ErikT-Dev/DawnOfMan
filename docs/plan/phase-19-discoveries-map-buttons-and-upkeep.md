@@ -239,6 +239,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - `harness/required.yaml`: 1 new scenario of `tribe-order.yaml`, about a player whose time ran out, with phase 19. (item 5.2)
 - `tools/harness/` (`GAME_STEP_SCHEMA.ts`, `MessageSender.ts`, `clientMessageForStep.ts`, `tribesForThen.ts`, the 4 files that call them, `pieceForThen.ts` new): they send and read the order of a tribe. (item 5.2)
 - `tools/simulator/`: players change their order now and then, also wrongly (`reorderStep.ts`, `playMessageStep.ts` and `stepContextOf.ts` new, split from `simulateMatch.ts`); the new invariant `order-holds-every-piece`, and no view shows another player's order (`findOrderProblems.ts`, `findOrderLeaks.ts`, `findShownOrderProblems.ts`). (item 5.2)
+- `tools/harness/` (`tribesForThen.ts`; new `upkeepForThen.ts`, `countsAboveZero.ts`): they read the parts of the upkeep level and the total. (item 6.1)
 
 ## Waiting for the owner
 
@@ -361,7 +362,11 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
     their order, a quarter of the times wrongly; the matches that measure budgets do not. `simulated-match-ends` 276 of 400 and `server-cpu-per-action` 4.51 of 10 ms, `check-time` 4.11 of 5 minutes.
   - **For 10.2:** send `order` as all `id`s of `own.pieces`, each once. A present order sent again is accepted and counts as an action, so do not send it after a drag that changes nothing. A change made while another player acts can be refused as `stale_state`, like any other action.
   - **For 11.1, 11.2:** follow a unit by the `id` in `own.pieces`; `actionChecks.units[]` names it by its tile, in the player's order.
-- [ ] **6.1 The parts of the upkeep level and the total** (small). Point 8. `upkeepLevelOf.ts` adds the parts up already; the view gives each with its amount, the sum before and after the bounds of TB7.2, and units' Food plus the level's cost. For every tribe, from open information only.
+- [x] **6.1 The parts of the upkeep level and the total** (small). Point 8. `upkeepLevelOf.ts` adds the parts up already; the view gives each with its amount, the sum before and after the bounds of TB7.2, and units' Food plus the level's cost. For every tribe, from open information only.
+  - **Done (2026-12-31).** Every tribe in every view has `upkeep`: `parts` (one for each line of TB7.1, in its order, with `has` and `adds`), `partsAddUpTo` (before the bounds of TB7.2), `foodForUnits` and `total`. The level after the bounds and its cost stay in `upkeepLevel` and `upkeepCost`.
+    `upkeepLevelOf.ts` adds up the same parts (`upkeepPartsOf.ts`), so the window and the rules cannot differ. The 5 scenarios of `end-of-turn-forecast.yaml` about `upkeep` pass.
+  - **For 6.2:** a new field of `TribeView` that is not saved must be left out in `Tribe.ts` and in `src/server/TRIBE_SCHEMA.ts`, and `viewFor.test.ts` lists every field. `would_lose` is read in `tools/harness/tribesForThen.ts`, as `upkeepForThen.ts` does for `upkeep`.
+  - **For 15.2:** the names of the parts are in `UPKEEP_PART_NAMES.ts`; the window writes its own texts for them. How much each one counts for (such as "+2 for every unit beyond the first 2") is not in the view, only what it adds now.
 - [ ] **6.2 The forecast** (large). `end-of-turn-forecast.yaml`; Q213.16 and 17. `continueEndOfTurn.ts` runs the steps; use the same functions on a copy, without `passTurn`, and go on when a unit would be lost. In another player's turn the past-tense effects are left out, the city is not.
   The invariant `forecast-matches-the-end-of-turn`.
 - [ ] **7 What an event changes for a unit** (small). Point 7; `event-hints.yaml`. `isEasyGoingMove` in `moveUnit.ts`, `plentyGainOf.ts`, `isEventSpotHex.ts`. Q213.14 and 15.
