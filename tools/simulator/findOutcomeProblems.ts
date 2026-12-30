@@ -1,6 +1,7 @@
 import type { GameState } from "../../src/rules/GameState.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import type { RoomMessageOutcome } from "../../src/server/RoomMessageOutcome.ts";
+import { findForecastProblems } from "./findForecastProblems.ts";
 import { findOfferedActionProblems } from "./findOfferedActionProblems.ts";
 import { findOutOfSightAnswers } from "./findOutOfSightAnswers.ts";
 import { findPaymentProblems } from "./findPaymentProblems.ts";
@@ -48,6 +49,7 @@ export function findOutcomeProblems(
     ...(outcome.accepted === null
       ? []
       : [
+          ...findForecastProblems(before.state, outcome.room.state, outcome.accepted.action),
           ...findPaymentProblems(before.state, outcome.room.state, outcome.accepted.action),
           ...findShownPriceProblems(before.state, outcome.room.state, outcome.accepted.action),
           ...checkStepSave(run, outcome.room),

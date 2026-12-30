@@ -11,6 +11,7 @@ export const MEASURED_INVARIANTS = [
   "views-hide-the-shoreline",
   "views-show-open-information",
   "offered-actions-are-legal",
+  "forecast-matches-the-end-of-turn",
   "state-version-moves-only-when-seen",
   "saved-state-loads",
   "discovery-cards-conserved",

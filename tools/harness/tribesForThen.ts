@@ -4,6 +4,7 @@ import type { Seat } from "../../src/shared/Seat.ts";
 import type { TribeView } from "../../src/shared/TribeView.ts";
 import { countsAboveZero } from "./countsAboveZero.ts";
 import { pieceForThen } from "./pieceForThen.ts";
+import { endOfTurnLossForThen } from "./endOfTurnLossForThen.ts";
 import { upkeepForThen } from "./upkeepForThen.ts";
 
 const MS_PER_SECOND = 1000;
@@ -55,6 +56,7 @@ function tribeValuesForThen(tribe: TribeView): Readonly<Record<string, unknown>>
     spirit_guidance: tribe.spiritGuidance,
     time_bank: tribe.timeBankMs / MS_PER_SECOND,
     left: tribe.hasLeft,
+    would_lose: endOfTurnLossForThen(tribe),
   };
 }
 
