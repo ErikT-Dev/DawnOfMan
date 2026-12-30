@@ -163,6 +163,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **A unit shows the actions its kind can ever take**, locked ones in grey. A Warrior has no Forage button and a Human no Attack button. Option: every action on every unit. Shows up in the tile's panel. (Q213.7)
 - **Buttons that are no action of the game stay as they are**: menu, chat, Find, zoom, Close, Cancel. The site's 2,000 actions a day still answer with a message. Option: none. (Q213.8)
 - **Rare variants show only when they mean something**: "take" and "destroy" only beside an enemy settlement, "Rebuild" once in grey when nothing is lost. Option: all of them in grey, up to 5 buttons more. (Q214.6)
+- **"Give up" on the board shows only when the resources are full**, as today, because it is a choice and not an action. Option: always there, in grey. (Q215.2)
 
 **The map's buttons**
 
@@ -202,6 +203,8 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 **Protected files** (WF-04), expected: `harness/required.yaml`, `tools/harness/`, `tools/simulator/`, `tools/rulebook/` and
 `docs/rulebook/published.json`. The helper that changes one writes its line here.
 
+- `tools/rulebook/` (`readCards.ts`, `renderGameDataSections.ts`, `page/cards.js`): the rules page reads the cards' new key `discoveries:` and says "discovery" in its own texts. (item 1.1)
+
 ## Waiting for the owner
 
 - [x] (2026-12-30, the owner said yes, up to 3 times in this phase) **Publishing the rulebook page again** (claude.ai, "Dawn of Man rules"), for this whole phase: with the new rule and words after item 1,
@@ -236,10 +239,15 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
 
 ### The rules and the word
 
-- [ ] **1.1 The spec, and the rulebook page** (large). All points; the table under Covers, Q213 and Q214. Every spec file, `data/cards.yaml` (key `techs:`, read by `tools/rulebook/readCards.ts`), `glossary.md`.
+- [x] **1.1 The spec, and the rulebook page** (large). All points; the table under Covers, Q213 and Q214. Every spec file, `data/cards.yaml` (key `techs:`, read by `tools/rulebook/readCards.ts`), `glossary.md`.
   - Retire no id that still has a rule. Write UI2.1's lists anew where they contradict the note: two rows, "Move here", ticked techs on two cards, the board's boxes for upkeep. UI2.2 and UI2.6 part 7 lose what hides or fades a button. New: V2.4 (the order).
   - The rulebook page's own texts in `tools/rulebook/` too (Q214.10). Make it with `npm run rulebook`. **Publish only when the coordinator says that the owner agreed**: compare the live page's version and hashes (`list_files`) with `docs/rulebook/published.json`
     first, and stop when they differ. Phase 18, item 17.2 and Q211 say how it was done.
+  - **Done (2026-12-30).** No spec file says "tech" any more. New rules: V2.4 (the order is seen only by its player) and UI2.12 (greyed out buttons and the order of their reasons, Q215.1). The order and the turn's flow are in UI2.7, the Events window in UI2.3, upkeep in UI2.6 part 2, the map's limit, the map's
+    buttons and the event hints in UI2.2. `data/cards.yaml` has the key `discoveries:`; its two readers follow it.
+  - **The page on claude.ai was updated once** (1 of 3), as version `1798654630-97c9`: only `index.html` changed. Before that its version and all 475 hashes were as recorded; afterwards the server lists the same 475 files with the hashes in `published.json`. `read` stays `owner`. The live page itself was not looked at.
+  - **Checks:** `npm run check` fails only at `harness:check`, only for 2 gaps, V2.4 and UI2.12, which have no scenario yet; every other step passes. Browser test `rulesPage` passes at all three sizes (local). The engine, screens and scenarios still follow the old rules (2 discoveries at once).
+  - **For 1.2:** `tribe-order.yaml` covers V2.4 and `unavailable-actions.yaml` covers UI2.12; then `harness:check` is green again. **A change to a rule file that the page shows** (all but overview, screens, accounts, rooms and history) makes the published page differ, and 2 updates are left.
 - [ ] **1.2 The scenarios** (large). "Required scenarios" above, with `scenario-format.yaml`, `HARNESS.md`, the 3 new invariants in `invariants.yaml` and `required.yaml`. V2.4 needs a scenario, or `harness:check` reports a gap.
   - **The present scenarios that learn 2 at once belong to done phases, so they must pass in every run.** Leave their steps as they are here; item 2.1 changes them in the commit that changes the engine. The 3 that leave go in 2.1 too.
   - New fields to define: per action the reason it is not possible; the order; whether a unit can act; the forecast; free moves and what Plenty adds. Write them so that a scenario reads as a sentence, and note them here for 4 to 7.

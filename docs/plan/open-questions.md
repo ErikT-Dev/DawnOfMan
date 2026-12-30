@@ -6971,3 +6971,12 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      the harness report. The keys `techs:` in `data/cards.yaml` change with the spec. Renamed scenarios keep the phase they had in `harness/required.yaml` (TE-04).
   10. **The rulebook page is published once for items 1 and 3.** Its own texts (`tools/rulebook/`) change together with the spec in item 1.1. Item 3 then changes nothing on it.
 - **Where:** `docs/plan/phase-19-discoveries-map-buttons-and-upkeep.md`, Progress; the spec in item 1.1, the code in the items named there.
+
+## Q215. Settled while the spec of phase 19 was written (item 1.1)
+
+- **From:** the builder of item 1.1 (2026-12-30).
+- **Questions and solutions.** All easy to undo.
+  1. **Greyed out buttons are a rule of their own, UI2.12,** with the order of the reasons (Q213.6), because they hold for the whole match. UI2.2, UI2.5 and UI2.6 point to it. Option: repeat it in each of those rules.
+  2. **"Give up" on the board stays hidden until the resources are full.** It is a choice that goes with another button, not an action, so it is not greyed out. Option: always there, in grey.
+  3. **A conquered settlement goes to the end of its new tribe's list,** like a new one (UI2.7). Option: none in the note.
+- **Where:** `harness/spec/screens.md`, UI2.6, UI2.7 and UI2.12.
