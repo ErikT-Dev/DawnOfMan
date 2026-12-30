@@ -5,6 +5,7 @@ import { checkAccountScreen } from "./checkAccountScreen";
 import { endMatchOn } from "./endMatchOn";
 import { MADE_UP_RECORD } from "./MADE_UP_RECORD";
 import { ownBoard } from "./ownBoard";
+import { partsWiderThanTheirPlace } from "./partsWiderThanTheirPlace";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
 import { showMadeUpHistory } from "./showMadeUpHistory";
@@ -97,6 +98,7 @@ test("the record of an ended match opens in a window over the match", async ({
   await page.getByRole("button", { name: "Match record" }).click();
   const window = page.getByRole("dialog", { name: "Match record" });
   await expect(window.getByRole("columnheader")).toHaveCount(4);
+  expect(await partsWiderThanTheirPlace(window)).toEqual([]);
   await checkAccountScreen(page, testInfo, "match-record");
   await window.getByRole("link").first().click();
   await expect(page.getByRole("region", { name: "Match history" })).toBeVisible();

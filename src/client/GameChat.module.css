@@ -26,8 +26,8 @@
   composes: figures from "./Buttons.module.css";
 
   padding: 1px var(--space-small);
-  border-radius: var(--radius-chip);
   background: var(--colour-button-primary);
+  clip-path: var(--rough-swatch);
   color: var(--colour-button-primary-text);
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-bold);

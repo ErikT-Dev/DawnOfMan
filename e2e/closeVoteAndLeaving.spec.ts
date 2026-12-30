@@ -8,6 +8,7 @@ import { checkAccountScreen } from "./checkAccountScreen";
 import { closeVoteOn } from "./closeVoteOn";
 import { endOfMatchOn } from "./endOfMatchOn";
 import { openMenu } from "./openMenu";
+import { partsWiderThanTheirPlace } from "./partsWiderThanTheirPlace";
 import { playerOn } from "./playerOn";
 import { secondWindow } from "./secondWindow";
 import { startMatch } from "./startMatch";
@@ -56,6 +57,7 @@ test("players vote on closing the match, and leaving it makes the last one win",
   await startMatch(ann, bob);
 
   await openMenu(page);
+  expect(await partsWiderThanTheirPlace(page.getByRole("dialog"))).toEqual([]);
   await checkAccountScreen(page, testInfo, "game-menu");
   await page.getByRole("button", { name: "Close match" }).click();
   const annsVote = closeVoteOn(page);
