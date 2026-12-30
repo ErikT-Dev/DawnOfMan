@@ -29,11 +29,18 @@ function rejectionOf(state: GameState, action: GameAction): string | undefined {
 }
 
 describe("discovering techs", () => {
-  it("refuses a single tech while two or more are left to discover", () => {
+  it("discovers a single tech while two or more are left to discover", () => {
+    const applied = apply(stateWith({ action: 2, cards: [held(1)] }), {
+      type: "discover", by: 1, receivedAt: 0, techs: ["Learning"],
+    });
+    const tribe = applied.ok ? applied.value.tribes.find(({ seat }) => seat === 1) : undefined;
+    expect([tribe?.cards, tribe?.resources.Idea, tribe?.action]).toEqual([[held(1, ["Learning"])], 0, 1]);
+  });
+
+  it("refuses two techs, also when each could be discovered alone", () => {
     const state = stateWith({ cards: [held(1)] });
-    expect(rejectionOf(state, { type: "discover", by: 1, receivedAt: 0, techs: ["Learning"] })).toBe(
-      "invalid_choice",
-    );
+    const techs = ["Learning", "Curiosity"];
+    expect(rejectionOf(state, { type: "discover", by: 1, receivedAt: 0, techs })).toBe("invalid_choice");
   });
 
   it("refuses the same tech named twice", () => {
@@ -53,7 +60,7 @@ describe("discovering techs", () => {
     const action: GameAction = {
       type: "discover",
       by: 1, receivedAt: 0,
-      techs: ["Shamanism", "Medicine Man"],
+      techs: ["Shamanism"],
       choices: { Shamanism: "Health +1 Health" },
     };
     expect(rejectionOf(state, action)).toBe("invalid_choice");
@@ -64,7 +71,7 @@ describe("discovering techs", () => {
     const action: GameAction = {
       type: "discover",
       by: 1, receivedAt: 0,
-      techs: ["Learning", "Curiosity"],
+      techs: ["Learning"],
       choices: { Learning: "Culture +1 Culture" },
     };
     expect(rejectionOf(state, action)).toBe("invalid_choice");
@@ -75,7 +82,7 @@ describe("discovering techs", () => {
     const action: GameAction = {
       type: "discover",
       by: 1, receivedAt: 0,
-      techs: ["Medicine Man", "Psychedelics"],
+      techs: ["Psychedelics"],
       choices: { Psychedelics: "Health +1 Health", Shamanism: "Culture +1 Culture" },
     };
     expect(rejectionOf(state, action)).toBe("invalid_choice");
@@ -83,14 +90,14 @@ describe("discovering techs", () => {
 
   it("refuses a discovery without an Action left", () => {
     const state = stateWith({ action: 0, cards: [held(1)] });
-    expect(rejectionOf(state, { type: "discover", by: 1, receivedAt: 0, techs: ["Learning", "Curiosity"] })).toBe(
+    expect(rejectionOf(state, { type: "discover", by: 1, receivedAt: 0, techs: ["Learning"] })).toBe(
       "cannot_pay",
     );
   });
 
   it("adds a part already unlocked only once", () => {
     const state = stateWith({ unlocked: ["trade"], cards: [held(17)] });
-    const applied = apply(state, { type: "discover", by: 1, receivedAt: 0, techs: ["Counting", "Planning"] });
+    const applied = apply(state, { type: "discover", by: 1, receivedAt: 0, techs: ["Counting"] });
     const tribe = applied.ok ? applied.value.tribes.find(({ seat }) => seat === 1) : undefined;
     expect(tribe?.unlocked).toEqual(["trade"]);
   });

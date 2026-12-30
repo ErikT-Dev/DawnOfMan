@@ -11,14 +11,18 @@ function totalOf(costs: ReadonlyArray<HexEffect>, name: HexEffectName): number {
   return costs.reduce((total, cost) => total + (cost[name] ?? 0), 0);
 }
 
-export function canPayKeepingHealth(tribe: TribeView, costs: ReadonlyArray<HexEffect>): boolean {
+export function canPayKeepingHealth(
+  tribe: TribeView,
+  costs: ReadonlyArray<HexEffect>,
+  healthKept = HEALTH_KEPT,
+): boolean {
   const missingFood = missingFoodFor(tribe, totalOf(costs, "Food"));
   return HEX_EFFECT_NAMES.every((name) => {
     if (name === "Food") {
       return true;
     }
     const amount = totalOf(costs, name) - (name === "Health" ? missingFood : 0);
-    const lowest = name === "Health" ? HEALTH_KEPT : 0;
+    const lowest = name === "Health" ? healthKept : 0;
     return amount >= 0 || heldAmountOf(tribe, name) + amount >= lowest;
   });
 }

@@ -41,9 +41,7 @@ function findDiscoverRejection(
   if (action.techs.some((tech) => !techsLeft.some(({ name }) => name === tech))) {
     return "tech_not_held";
   }
-  const isCountRight =
-    named.length === action.techs.length &&
-    named.length === Math.min(TECHS_PER_DISCOVERY, techsLeft.length);
+  const isCountRight = action.techs.length === TECHS_PER_DISCOVERY;
   const hasOnlyNamedChoices = Object.keys(choices).every((tech) => action.techs.includes(tech));
   if (!isCountRight || !hasOnlyNamedChoices || !named.every((tech) => isChoiceValid(tech, choices, gatheringOptions))) {
     return "invalid_choice";

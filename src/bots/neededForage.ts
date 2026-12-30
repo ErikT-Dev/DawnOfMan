@@ -1,13 +1,16 @@
 import { FOOD_PER_UNIT } from "../shared/FOOD_PER_UNIT";
 import type { ForageType } from "../shared/ForageType";
 import type { TribeView } from "../shared/TribeView";
-import { isHungry } from "./isHungry";
+import { hasOnlyLastUnit } from "./hasOnlyLastUnit";
+import { mustFeedFirst } from "./mustFeedFirst";
 import { PRODUCTION_FORAGE_NEEDS } from "./PRODUCTION_FORAGE_NEEDS";
 
 const PRODUCTION_KEPT = 2;
 const BIRTH_FORAGE_FOOD = 6;
+const PARENTS = 2;
 const HUMANS_WANTED = 3;
 const HEALTH_LOW = 4;
+const HEALTH_LOW_WITH_LAST_UNIT = 1;
 
 function productionStep(tribe: TribeView): ForageType {
   const { Skill, Morale, Opportunity, Culture } = tribe.resources;
@@ -23,6 +26,7 @@ function productionStep(tribe: TribeView): ForageType {
 function wantsBirth(tribe: TribeView): boolean {
   const humans = tribe.units.filter((unit) => unit.kind === "Human").length;
   return (
+    humans >= PARENTS &&
     humans < HUMANS_WANTED &&
     tribe.resources.Birth < tribe.units.length &&
     tribe.food >= BIRTH_FORAGE_FOOD + tribe.units.length * FOOD_PER_UNIT
@@ -30,10 +34,10 @@ function wantsBirth(tribe: TribeView): boolean {
 }
 
 export function neededForage(tribe: TribeView): ForageType {
-  if (isHungry(tribe)) {
+  if (mustFeedFirst(tribe)) {
     return "Food";
   }
-  if (tribe.health <= HEALTH_LOW) {
+  if (tribe.health <= (hasOnlyLastUnit(tribe) ? HEALTH_LOW_WITH_LAST_UNIT : HEALTH_LOW)) {
     return "Health";
   }
   if (tribe.resources.Production < PRODUCTION_KEPT && tribe.cards.length > 0) {

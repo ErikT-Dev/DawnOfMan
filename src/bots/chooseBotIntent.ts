@@ -1,6 +1,8 @@
 import type { GameIntent } from "../shared/GameIntent";
 import type { PlayerView } from "../shared/PlayerView";
+import { RESOURCES } from "../shared/RESOURCES";
 import type { TribeView } from "../shared/TribeView";
+import { bestToGiveUp } from "./bestToGiveUp";
 import { choosePlannedIntent } from "./choosePlannedIntent";
 import { chooseRandomIntent } from "./chooseRandomIntent";
 import { unitToLose } from "./unitToLose";
@@ -14,10 +16,14 @@ function fallbackIntent(view: PlayerView, random: () => number): GameIntent {
 }
 
 function plannedAnswer(view: PlayerView, tribe: TribeView): GameIntent | undefined {
-  if (view.waitingChoice?.kind !== "lose_unit") {
-    return undefined;
+  if (view.waitingChoice?.kind === "make_room") {
+    const makeRoom = bestToGiveUp(
+      tribe,
+      RESOURCES.filter((resource) => tribe.resources[resource] > 0),
+    );
+    return makeRoom === undefined ? undefined : { type: "make_room", makeRoom };
   }
-  const at = unitToLose(tribe);
+  const at = view.waitingChoice?.kind === "lose_unit" ? unitToLose(tribe) : undefined;
   return at === undefined ? undefined : { type: "lose_unit", at };
 }
 

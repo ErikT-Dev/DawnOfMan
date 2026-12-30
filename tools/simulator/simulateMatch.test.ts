@@ -89,7 +89,7 @@ describe("simulateMatch", () => {
   });
 
   it("lets turns and choices run out of time with every invariant holding", () => {
-    const match = simulateMatch({ ...OPTIONS, seed: 54 });
+    const match = simulateMatch({ ...OPTIONS, seed: 6 });
     const { turnTimeOuts, choiceTimeOuts, alarmRuns } = match.timeTally;
     expect(match.failures).toEqual([]);
     expect([turnTimeOuts > 0, choiceTimeOuts > 0, alarmRuns]).toEqual([
@@ -100,7 +100,7 @@ describe("simulateMatch", () => {
   });
 
   it("saves and loads a match while an attack waits for its escape", () => {
-    const match = simulateMatch({ ...OPTIONS, seed: 13, maxSteps: 200, hostileShare: 0.2 });
+    const match = simulateMatch({ ...OPTIONS, seed: 50, maxSteps: 200, hostileShare: 0.2 });
     expect([match.failures, match.tally.escapes > 0]).toEqual([[], true]);
   });
 

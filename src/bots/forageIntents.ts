@@ -6,14 +6,17 @@ import type { PlayerView } from "../shared/PlayerView";
 import type { Resource } from "../shared/Resource";
 import { RESOURCES } from "../shared/RESOURCES";
 import type { TribeView } from "../shared/TribeView";
+import { bestToGiveUp } from "./bestToGiveUp";
 import { canPayKeepingHealth } from "./canPayKeepingHealth";
 import { faceUpHexAt } from "./faceUpHexAt";
 import { forageBonusesOf } from "./forageBonusesOf";
+import { hasOnlyLastUnit } from "./hasOnlyLastUnit";
 import { isHungry } from "./isHungry";
 import { isReadyToAct } from "./isReadyToAct";
 import { missingFoodFor } from "./missingFoodFor";
-import { spareResources } from "./spareResources";
 import { withPlentyChoice } from "./withPlentyChoice";
+
+const LEAST_HEALTH_LEFT = 1;
 
 type RoomForGains =
   { readonly isPossible: false } | { readonly isPossible: true; readonly makeRoom?: Resource };
@@ -31,14 +34,6 @@ function heldAfterPaying(tribe: TribeView, hex: FaceUpHexView, resource: Resourc
   return tribe.resources[resource] + Math.min(0, hex.effect[resource] ?? 0);
 }
 
-function isBetterToGiveUp(tribe: TribeView, resource: Resource, than: Resource): boolean {
-  const spare = spareResources(tribe);
-  if (spare[resource] !== spare[than]) {
-    return spare[resource] > spare[than];
-  }
-  return tribe.resources[resource] > tribe.resources[than];
-}
-
 function roomForGains(tribe: TribeView, hex: FaceUpHexView): RoomForGains {
   const gained = RESOURCES.filter((resource) => (hex.effect[resource] ?? 0) > 0);
   const gains = gained.reduce((total, resource) => total + (hex.effect[resource] ?? 0), 0);
@@ -50,12 +45,11 @@ function roomForGains(tribe: TribeView, hex: FaceUpHexView): RoomForGains {
   if (gained.length === 0 || excess <= 0) {
     return { isPossible: true };
   }
-  const makeRoom = RESOURCES.filter(
-    (resource) => !gained.includes(resource) && heldAfterPaying(tribe, hex, resource) >= excess,
-  ).reduce<Resource | undefined>(
-    (best, resource) =>
-      best === undefined || isBetterToGiveUp(tribe, resource, best) ? resource : best,
-    undefined,
+  const makeRoom = bestToGiveUp(
+    tribe,
+    RESOURCES.filter(
+      (resource) => !gained.includes(resource) && heldAfterPaying(tribe, hex, resource) >= excess,
+    ),
   );
   if (makeRoom !== undefined) {
     return { isPossible: true, makeRoom };
@@ -86,10 +80,14 @@ function withBonuses(tribe: TribeView, hex: FaceUpHexView): FaceUpHexView {
   return { ...hex, effect };
 }
 
+function healthKeptWhenForaging(tribe: TribeView, hex: FaceUpHexView): number | undefined {
+  return hasOnlyLastUnit(tribe) && hex.forage === "Production" ? LEAST_HEALTH_LEFT : undefined;
+}
+
 function forageAt(tribe: TribeView, hex: FaceUpHexView): ReadonlyArray<GameIntent> {
   if (
     !canForage(hex) ||
-    !canPayKeepingHealth(tribe, [hex.effect]) ||
+    !canPayKeepingHealth(tribe, [hex.effect], healthKeptWhenForaging(tribe, hex)) ||
     !keepsFoodForFeeding(tribe, hex)
   ) {
     return [];

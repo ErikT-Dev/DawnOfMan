@@ -121,7 +121,7 @@ describe("choosing Gathering's copy", () => {
       { resources: { Idea: 1 }, cards: [held(16, [])] },
       { cards: [held(5, ["Berry Eating"])] },
     );
-    const intent = { type: "discover", techs: ["Gathering", "Container"], by: 1, receivedAt: 0 } as const;
+    const intent = { type: "discover", techs: ["Gathering"], by: 1, receivedAt: 0 } as const;
     expect(outcomeOf(state, intent)).toBe("invalid_choice");
   });
 });
