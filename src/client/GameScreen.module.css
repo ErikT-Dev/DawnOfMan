@@ -857,3 +857,27 @@
     margin-left: auto;
   }
 }
+
+@media (width < 1600px) {
+  .barActions .pieceChoice {
+    padding: 0 5px;
+  }
+
+  .pieceRow {
+    gap: var(--space-tiny);
+  }
+
+  .barButton,
+  .endTurn {
+    gap: var(--space-tiny);
+    padding: 0 var(--space-small);
+  }
+
+  .barCount {
+    padding: 1px var(--space-tiny);
+  }
+
+  .selection {
+    width: 112px;
+  }
+}

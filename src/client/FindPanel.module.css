@@ -174,7 +174,13 @@
     gap: var(--space-tiny);
   }
 
+  .header,
+  .result {
+    margin-right: -4px;
+  }
+
   .button {
-    padding: 0 6px;
+    padding: 0 var(--space-tiny);
+    font-size: var(--font-size-small);
   }
 }
