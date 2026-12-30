@@ -205,11 +205,17 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **The limit also holds when a match opens and when the window changes size.** Option: only for what the note names. (Q213.18)
 - **Towards the 6 corners of the map up to about 15 % of the outside can show**, because with 10 % the outermost tile stays partly under a panel. Option: a strict 10 %. (Q214.8)
 
+**The simulator**
+
+- **The bots that play the test matches play better**, so that a match still ends well within 400 rounds; no limit is raised. Option: leave them as they were, and a match between 2 bots takes up to 531 rounds. Shows up nowhere in the game. (Q217.1)
+
 **Protected files** (WF-04), expected: `harness/required.yaml`, `tools/harness/`, `tools/simulator/`, `tools/rulebook/` and
 `docs/rulebook/published.json`. The helper that changes one writes its line here.
 
 - `tools/rulebook/` (`readCards.ts`, `renderGameDataSections.ts`, `page/cards.js`): the rules page reads the cards' new key `discoveries:` and says "discovery" in its own texts. (item 1.1)
 - `harness/required.yaml`: 8 new scenarios of `discovery.yaml`, the 4 new scenario files and 3 new invariants, all with phase 19. (item 1.2)
+- `harness/required.yaml`: the 3 scenarios that contradict point 1 leave, and "Discovering costs 1 Idea and 1 Action and discovers 2 techs" now ends in "1 tech". (item 2.1)
+- `tools/simulator/simulateMatch.test.ts` and `createMemoryRoomStorage.test.ts`: two other seeds, because the matches play out differently, and a test that the log of an older match still loads. (item 2.1, Q217.3)
 
 ## Waiting for the owner
 
@@ -217,7 +223,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
   and after 17 if it changed again. Until each time it is published, `npm run check` fails at `harness:check`.
   - Steps: the owner says yes. It can be said at any time.
   - Check: the owner says so.
-- [ ] **Only if it comes to that: the limit of 400 rounds for a simulated match** (`simulated-match-ends`, item 2). Point 1 makes matches longer. If the bots cannot
+- [x] (2026-12-30, not needed: 281 of 400 rounds at the phase-end counts, with better bots) **Only if it comes to that: the limit of 400 rounds for a simulated match** (`simulated-match-ends`, item 2). Point 1 makes matches longer. If the bots cannot
   finish within 400 rounds even when they play better, the choice is the owner's: a higher limit, or something else in the rules. Claude does not raise it.
   - Steps: none now. Item 2 measures it and writes the figure here.
   - Check: the harness report shows the figure under its limit, or the owner has chosen.
@@ -267,9 +273,17 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
   - **For 5.1, 5.2:** the step `change_order` with `order`, and `order` of a tribe (`hidden` in another player's view), as "Human at 0,0". Every refused order gives `invalid_choice`. One scenario is a site scenario, for the saved game.
   - **For 6.1, 6.2:** `upkeep` and `would_lose` of a tribe in a view. The scenario of a tribe that has left needs `left` in `given`, which the game driver does not take yet.
   - **For 7:** `free_moves`, `plenty_adds`, `on_inhospitable`.
-- [ ] **2.1 One Idea, one discovery: engine, bots, simulator** (large). D5.2, A1.4; `discovery.yaml`. `discoverTechs.ts` (exactly 1, Q214.1), `TECHS_PER_DISCOVERY.ts`, `src/bots/discoverIntents.ts` and `withDiscoverChoices.ts`, `PROTOCOL_VERSION` to 17.
+- [x] **2.1 One Idea, one discovery: engine, bots, simulator** (large). D5.2, A1.4; `discovery.yaml`. `discoverTechs.ts` (exactly 1, Q214.1), `TECHS_PER_DISCOVERY.ts`, `src/bots/discoverIntents.ts` and `withDiscoverChoices.ts`, `PROTOCOL_VERSION` to 17.
   - Then measure `simulated-match-ends`, `saved-match-size` and `check-time`, also with the phase-end counts of `SIMULATION_COUNTS.ts`, and write the figures here and under Waiting for the owner. Too long: better bots first (which card, which discovery, when to gain an Idea).
   - A test that a stored log with a Discover of 2 still loads.
+  - **Done (2026-12-30).** The engine takes exactly 1 discovery (`TECHS_PER_DISCOVERY` is 1) and answers every other number with `invalid_choice`, after `tech_not_held` for one that is not held. `PROTOCOL_VERSION` is 17. All scenarios of `discovery.yaml` pass.
+  - **Measured.** With the bots only adapted to the new rule, matches took up to 531 rounds at seeds 1 to 5 (2 players), over the limit. With better bots (Q217): **`simulated-match-ends` 276 of 400, and 281 at the phase-end counts**; `saved-match-size` 0.24 of 1 MB
+    (0.26); `check-time` 3.75 of 5 minutes; `awake-seconds-per-action` 9.41 of 10; `server-cpu-per-action` 3.13 of 10 ms.
+  - **How safe the figure is:** the summer Ideas alone need about 300 rounds with 2 players, so it cannot fall much further. Of 40 other matches with 2 players, 39 ended within 385 rounds and one took 437. A later item that changes how the bots or the simulator play gives other
+    matches, and now and then one can pass 400. Then improve the bots again: the slow matches are those where a tribe has 1 unit left and too little Production.
+  - `harness:phase-end` fails only for the scenarios and invariants of items 4 to 7.
+  - **For 2.2:** the window still lets 2 be ticked, and the server refuses that now; its note reads "1 techs". `e2e/discoverTechs.ts`, `takeAMasterCard.ts` and `useAnAbility.ts` still learn 2 at once, so their browser tests fail until 2.2. A browser test that needs 2 discoveries needs a
+    second summer round.
 - [ ] **2.2 The Discoveries window** (small). UI2.1, UI2.8. One choice in place of ticks: `useTechPicks.ts`, `TechPicks.ts`, `TechChoice.tsx`, `DiscoverButton.tsx`, `OwnCards.tsx`; `e2e/discoverTechs.ts`, `discoveryCards.spec.ts`.
 - [ ] **3.1 "Discovery" on every screen** (large). Point 2. `REASON_TEXTS.ts`, the windows, `boardActions`, tooltips ("you have a tech for its food type"), "Card 4 techs", names for screen readers, `e2e/`. The test: no text of `src/client/` that can be shown
   holds the word, over the string literals and JSX texts, and one browser test over the open windows.

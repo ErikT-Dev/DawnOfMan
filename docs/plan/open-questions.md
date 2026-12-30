@@ -6993,3 +6993,13 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   4. **Another player's choice in the player's own turn** (an escape, C3) gives "a choice must be finished first", although the engine answers `not_your_turn`. It is the player's turn, so the other sentence would be untrue. Option: "not your turn".
   5. **An order that is refused** (UI2.7), with a piece missing, named twice or not the player's own, always gets `invalid_choice`. Option: a code for each case.
 - **Where:** `harness/HARNESS.md`, UI2.6, `unavailable-actions.yaml`, `end-of-turn-forecast.yaml`, `tribe-order.yaml`.
+
+## Q217. How the bots play with one discovery for each Idea (phase 19, item 2.1)
+
+- **From:** the builder of item 2.1 (2026-12-30).
+- **Questions and solutions.** Bots play only in tests. All easy to undo.
+  1. **Matches between bots took too long.** One Idea now teaches half as much, and 2 bots needed up to 531 rounds. The limit of 400 stays. The bots now learn on the card with the fewest discoveries left, gain Ideas on Experimenting hexes when they hold enough
+     Production, give up what they need least for the Idea of a summer morning (before, at random, also the Idea itself), and look for undiscovered land when what they need is not on the map. Option: a higher limit, which is the owner's choice.
+  2. **A tribe's last unit** cannot be lost (TB3.3), so its bot works for Production before Food, and pays for it down to 1 Health. Before, such a tribe foraged Food for hundreds of rounds. Option: feed it first, as before.
+  3. **Two seeds in the simulator's own tests** are others, as in Q180.3: the old ones no longer reach a choice that runs out of time and an escape. What the tests expect is unchanged.
+- **Where:** `src/bots/`, `tools/simulator/simulateMatch.test.ts`.
