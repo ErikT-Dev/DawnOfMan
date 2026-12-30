@@ -1,5 +1,7 @@
+import type { GameState } from "../../src/rules/GameState.ts";
 import type { RoomMatch } from "../../src/server/RoomMatch.ts";
 import type { RoomMessageOutcome } from "../../src/server/RoomMessageOutcome.ts";
+import { findOfferedActionProblems } from "./findOfferedActionProblems.ts";
 import { findOutOfSightAnswers } from "./findOutOfSightAnswers.ts";
 import { findPaymentProblems } from "./findPaymentProblems.ts";
 import { findShownPriceProblems } from "./findShownPriceProblems.ts";
@@ -10,10 +12,19 @@ import { findViewProblems } from "./findViewProblems.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
 import type { SimulationRun } from "./SimulationRun.ts";
 
+const STEPS_PER_OFFER_CHECK = 4;
+
 function checkStepSave(run: SimulationRun, room: RoomMatch): ReadonlyArray<InvariantFinding> {
   const { findings, replay } = findStepSaveProblems(run.storage.sql, room, run.replay);
   run.replay = replay;
   return findings;
+}
+
+function checkOffers(run: SimulationRun, state: GameState): ReadonlyArray<InvariantFinding> {
+  const view = run.heldViews.get(state.turn);
+  return view === undefined || run.stepLog.length % STEPS_PER_OFFER_CHECK !== 0
+    ? []
+    : findOfferedActionProblems(state, view, run.now);
 }
 
 export function findOutcomeProblems(
@@ -31,6 +42,7 @@ export function findOutcomeProblems(
     ...findOutOfSightAnswers(outcome.room.state, run.now, run.stepLog.length),
     ...findStepProblems(before, outcome.room, outcome.accepted !== null),
     ...findViewProblems(outcome.room, run.heldViews),
+    ...checkOffers(run, outcome.room.state),
     ...(outcome.accepted === null
       ? []
       : [

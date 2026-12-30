@@ -9,6 +9,7 @@ export const MEASURED_INVARIANTS = [
   "views-hide-hidden-information",
   "views-hide-the-shoreline",
   "views-show-open-information",
+  "offered-actions-are-legal",
   "state-version-moves-only-when-seen",
   "saved-state-loads",
   "discovery-cards-conserved",
