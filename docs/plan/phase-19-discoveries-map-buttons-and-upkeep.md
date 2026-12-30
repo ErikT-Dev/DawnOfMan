@@ -174,6 +174,10 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **"Use all boxes again" says that there is nothing to use it on** while no box is used, and a box that is too expensive says how much experience it needs. Option: the engine's sentence about a used box. Shows up on "Your board". (Q222.1, Q222.2)
 - **An ability that taps a unit says "tapped" when all units of that kind are tapped.** Option: "no target". Shows up in the short sentence at the grey button. (Q222.3)
 - **Upgrade and Rebuild say "locked" until a settlement level they could give is unlocked**, and only then that there is nothing to upgrade or rebuild. Option: always the second. (Q221.2, Q221.3)
+- **While the game asks you for a choice, it stands in the bottom bar in place of your units and Scout**, as before; the tile's buttons and End turn stay, in grey. Option: Scout in grey beside it. (Q227.1)
+- **End turn works after you press Scout and before you uncover the first tile**, because nothing has been paid yet. Option: grey until you cancel. (Q227.2)
+- **"Domesticate" is one grey button while no tile is in reach**, and one button for animals and one for grains when there is. Option: always both. (Q227.3)
+- **A trade with more resources than your Influence pays for still gets a message** instead of a grey button. Option: a price for every selection. (Q227.5)
 
 **The map's buttons**
 
@@ -247,6 +251,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - `tools/simulator/` (`findForecastProblems.ts` and its test, new; `findOutcomeProblems.ts`, `MEASURED_INVARIANTS.ts`, `findViewProblems.ts`): the new invariant that the end of a turn takes what the view said. (item 6.2)
 - `harness/required.yaml`: 1 new scenario of `event-hints.yaml`, about the finished match, with phase 19. (item 7)
 - `tools/harness/viewsForThen.ts` and `tools/simulator/findViewProblems.ts`: they read what the view now says about the events on a unit's tile. (item 7)
+- `tools/check/headingAndButtonTexts.ts`: the check that the painted font has every letter of the buttons also reads the buttons that can be greyed out, which are a part of their own now (`ActionButton`). (item 8.1)
 
 ## Waiting for the owner
 
@@ -390,8 +395,15 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
 
 ### The screen
 
-- [ ] **8.1 The grey button, and a unit's buttons** (large). Point 4; UI2.2, UI2.5, UI2.7. One part with `aria-disabled` (not `disabled`, which cannot be reached), the reason in a tooltip and as its description. The look for "cannot be used" exists (phase 18, item 9). Used for `UnitActions.tsx`,
+- [x] **8.1 The grey button, and a unit's buttons** (large). Point 4; UI2.2, UI2.5, UI2.7. One part with `aria-disabled` (not `disabled`, which cannot be reached), the reason in a tooltip and as its description. The look for "cannot be used" exists (phase 18, item 9). Used for `UnitActions.tsx`,
   `unitTileActionsOf.ts` (which leaves buttons out today), `TradeChoices.tsx`, Scout and End turn (`BottomBar.tsx`, `UnitControls.tsx`), by Q214.6. `useDialogFocus.ts` steps over `disabled` only, so it needs no change.
+  - **Done (2026-12-31).** `ActionButton.tsx` is the one button: `whyNot` is the sentence, or `null` when the action can be taken. The sentence stands above the button (below it near the top edge) while it is pointed at or has the focus. Forage, Hunt, Train, the tile actions, trades, Scout and End turn
+    take their state from `own.actionChecks`. While the player has a choice to make, the tile's panel now shows its buttons in grey. A new browser test, `greyedOutButtons.spec.ts`, and those of the screens touched pass locally at all three sizes. `textsOnPanel.ts` now counts the shade
+    of a grey button when it measures contrast; without it every grey text seemed too faint (3.0 in place of at least 4.5). `game-screen-code` 434 of 600 KB, `initial-download` 163 of 200 KB, `check-time` 4.3 of 5 minutes.
+  - **For 8.2:** use `ActionButton` with `whyNotText(check, texts)`; `SHORT_REASON_TEXTS.ts` has the general sentences, `ownTexts` those of one action (as `TRADE_REASONS`). A sentence missing there falls back to the long text of `REASON_TEXTS.ts`, so give `card_not_available`, `holding_places_full`,
+    `box_marked`, `nothing_to_master` and `vote_limit` a short one. In tests, `sampleView` and `withTileChoices` fill the checks of units, trades and End turn; `withActionsRefused` and `whyNotOf` help. The other checks of `sampleView` still say `game_over`.
+  - **For 10.1:** `UnitControls.tsx` hides the two lists during a scouting, as before, and keeps Scout there in grey.
+  - **For 11.1, 12.1:** End turn can be pressed while a scouting is only being chosen (Q227.2).
 - [ ] **8.2 Every other button in a match** (large). `BoardActionButton.tsx`, `RowCard.tsx`, `StealButton.tsx`, `DiscoverButton.tsx`, `MasterControls.tsx`, `TraditionItem.tsx`, `SpiritGuidanceList.tsx`, `AbilityControl.tsx`, `CloseVoteQuestion.tsx`, `MatchMenuItems.tsx`; `isFreeToAct.ts` hides some today.
   A button that waits for the server's answer may stay `disabled`.
 - [ ] **9.1 The limit of the map** (large). Point 9; UI2.2, Q213.18, Q214.8. One pure function from camera and room to the allowed camera, used for dragging, arrow keys and zooming (`useMapCamera.ts`, `zoomCamera.ts`). The camera's room is the part between the panels (`useMapRoom.ts`), the map is
