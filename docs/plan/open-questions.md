@@ -6583,7 +6583,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   10. **Budgets.** No limit changes. Two texts name the old look and are changed by the item that changes the files, each with its measuring code and in its own `HARNESS:` commit:
       `game-assets` becomes "The map's paintings in public/map/", summing every file there (item 7; until then both folders count); `home-pictures` becomes "the home background plus the
       panels' pictures, the font and the painted tent" (item 12.1). The text of `match-pictures` names the drawn sea, the slate and the animals and storms; it becomes "the cave wall, the panel, button and
-      box pictures, the event icons and the fog's pictures" (item 3.2), and what lies in `public/map/` counts only in `game-assets`.
+      box pictures and the event icons" (item 3.2; the fog has no pictures of its own, which finding R2 of the review corrected), and what lies in `public/map/` counts only in `game-assets`.
   11. **Scenarios and checks that name the old look.** No scenario names it, and `required.yaml` stays as it is. What does, in the checks: `tools/harness/HOME_PICTURES.ts`,
       `MATCH_PICTURES.ts` and `measureGameAssets.ts`; `npm run models` with `tools/check/validateModelsTool.ts` and `modelProblems.ts` (they go with the models in item 7, since there is nothing
       left to check); `tools/rulebook/` (item 17); in `e2e/`, `homePictures.spec.ts`, `expectReadableOnPanels.ts`, `hideDrawnSea.ts` and `undiscoveredMap.spec.ts`; `docs/enforcement.md`.
@@ -6672,7 +6672,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **From:** the builder of item 14 (2026-12-29).
 - **Questions and solutions:**
   1. **What the contrast of 3 to 1 is measured on.** AC2.5 asks it of the shown colours. The toned colours always keep it; the light and shade of the stone lies over both and is not counted, as grain is not in any other painting. For a
-     pair chosen exactly at the limit, the average of the finished picture measures 2.8 to 3.0 to 1. Option: no light and shade on such pairs, so that they look flat beside the others. Easy to undo.
+     pair chosen exactly at the limit, the average of the finished picture measures 2.8 to 3.0 to 1. Option: no light and shade on such pairs, so that they look flat beside the others. AC2.5 says so since the review (R6). Easy to undo.
   2. **The rough edges and the stone are drawn by the browser** over the unchanged animal files, so any two colours work and nothing more is downloaded. Option: 32 redrawn animal files with rough edges. Easy to undo.
   3. **The licence file of the animal pictures names the change too,** in the sentence that already said what was changed, because their licence asks for it. The privacy notice says it from item 13.2 on (Q185.9). Option: only the privacy
      notice. Easy to undo.
@@ -6698,7 +6698,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   1. **What a selected tile looks like.** The approved pictures show only the pale border of the board. UI2.2 asks for a strong highlight, and any discovered tile can be selected. It has a rough pale edge with a soft light, thinner than before, inside
      the tribe's outline and inside the silver or green edge of an event, so that all of them show. Nothing lies over the middle of the tile. A tile pointed at in a list has the same edge, wider and brighter. Option: only the border of the board. Easy to undo.
   2. **The words on the orange button of a clicked tile are in the painted font,** as UI2.1 asks for the words on buttons. The approved picture shows them in the plain font, as it was drawn before the font was chosen for buttons. The gold and pale labels keep the plain
-     font, because they name what a tile is for. Option: the plain font on both. Easy to undo.
+     font, because they name what a tile is for; UI2.1 names them as an exception since the review (R1). Option: the plain font on both. Easy to undo.
   3. **What was not drawn:** "Stay here" is a pale label and a pale edge; a closed tile has a dark brown label with light text; the mark when zoomed far out is a gold pebble. Under the mouse a label is brighter, pressed it is darker. Easy to undo.
   4. **Find.** A tile that matches has a rough, bright edge, wider and paler than the gold of a tile to choose. The other tiles are darkened by a painting in the tile's own outline; their boards stay bright, as before. Easy to undo.
   5. **The glowing edges are computed on the graphics card,** as the fog is, so nothing is downloaded, they are sharp at every zoom, and they add light to the painting below. Option: a painting for each edge. Easy to undo.
@@ -6738,7 +6738,11 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   4. **A `wait` in a site scenario lasts what the scenario says.** The driver moved the clocks by the whole time and then took 0.4 to 0.5 seconds more to connect everyone again, and over 1 second under load, so "59 seconds" became more than a minute. It now moves the clocks one second less and lets its own work fill that second. No scenario,
      limit or expected answer changed. Option: as it was, failing under load. Easy to undo.
   5. **The simulator hands out its matches one by one, on half of the computer's threads,** and the site scenarios use 5 local servers instead of 3 on 8 threads (still 2 on GitHub). The same matches with the same seeds give the same results. Easy to undo.
-- **Where:** `vitest.config.ts`, `package.json`, `tools/check/`, `tools/harness/`, `tools/simulator/`, `src/client/testing/`.
+  6. **The rules engine reads the text of each card once,** at the start, and adds up the effects on a hex with less work (`effectTextsOfTech.ts`, `hexNeighbours.ts`, `moveUnit.ts`, `resolveBrackets.ts`, `sumOfHexEffects.ts`). No rule changes: the simulated matches give the same results with 17 % less computing.
+     Option: the engine as it was, and a slower check. Easy to undo.
+  7. **The test that a room answers every refused message** (`src/server/roomRejections.test.ts`) waits until the room has saved its earlier write before it sends its messages. On a busy disk the answers came late, but all of them came. Its limit and what it checks stay. Option: as it was, failing now and then on a busy computer. Easy to undo.
+  8. **The leak checks of the simulator write each message out as text once,** not twice (`findLeaks.ts`, `findShorelineLeaks.ts`). They check the same. Option: as it was, slower. Easy to undo.
+- **Where:** `vitest.config.ts`, `package.json`, `tools/check/`, `tools/harness/`, `tools/simulator/`, `src/client/testing/`, `src/rules/`, `src/server/roomRejections.test.ts`.
 
 ## Q198. The buttons (phase 18, item 9.1)
 
@@ -6748,7 +6752,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      plain everywhere else. They keep the plain font, on the same hide, and UI2.1 now says so. On a button with both, the words are painted and everything from the first amount on is plain ("Take", then "-1 Influence"). Option: painted there too. Easy to undo.
   2. **How a button changes,** which no approved picture shows: brighter under the mouse; darker and without its shadow when pressed; a pale line with a dark band around it with the keyboard focus; dark, with grey words, when it cannot be used, also an ochre one. A chosen or opened
      button has a rough golden line and golden words. Option: other looks. Easy to undo.
-  3. **The buttons outside a match are the same dark hide,** also on the pale panels that item 9.2 replaces. Option: pale buttons until then. Easy to undo.
+  3. **The buttons outside a match are the same dark hide,** also on the pale panels that item 9.2 replaces. Option: pale buttons until then. Overtaken by item 9.2, which replaced those panels (Q199.4), so nothing is left to approve.
   4. **The check that text can be read covers the two button pictures,** and leaves out text that is fully see-through, such as the button for stepping through the tiles before the keyboard reaches it. Nobody sees that text. Option: count it, against a ground it is not shown on. Easy to undo.
   5. **The budget `home-pictures` counts the button pictures,** 24 KB, and its text says so; `match-pictures` counts them too, and its text named them already. The limits stay 300 and 700 KB. Item 12.1 still changes the rest of the text (Q185.10). Easy to undo.
 - **Where:** `src/client/Buttons.module.css`, `src/client/ButtonText.tsx`, `art/button-panels/`, `public/button-panels/`, `harness/spec/screens.md`, `harness/budgets.yaml`, `tools/harness/`, `e2e/`.
@@ -6761,7 +6765,7 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      for the player and the question to leave one. A waiting saved game had a green line; its green words "Waiting for you" stay. Option: a green line of its own. Easy to undo.
   2. **How a field, a choice and a tick box change,** which no approved picture shows: a little lighter under the mouse, and the site's golden outline with the keyboard focus. A chosen ring and a ticked box turn golden. Option: other looks. Easy to undo.
   3. **A list to choose from keeps an arrow,** drawn in the same hand. The approved picture of the lobby shows none, but without it the field looks like one to type in. Option: no arrow. Easy to undo.
-  4. **The old pale hide is gone from the site,** with its script `art/hide-panels/hide_panels.mjs`; the smoked hide has the same file names. The light hide of the cards and the rules page is another one (items 11.1 and 17.1). Easy to undo.
+  4. **The old pale hide is gone from the site,** with its script `art/hide-panels/hide_panels.mjs`; the smoked hide has the same file names. The light hide of the cards and the rules page is another one (items 11.1 and 17.1). Option: keep the files, which nothing uses. Easy to undo.
   5. **The budgets `home-pictures` and `match-pictures` count the box pictures.** The text of `home-pictures` says so; the text of `match-pictures` named them already. The limits stay 300 and 700 KB. Easy to undo.
 - **Where:** `src/client/Boxes.module.css`, `src/client/Hide.module.css`, `art/boxes/`, `art/button-panels/`, `public/box-edges/`, `public/hide-panels/`, `harness/budgets.yaml`, `tools/harness/`.
 
@@ -6883,6 +6887,8 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   6. **The colours of players 2, 3 and 4 in the figure of the start hexes are lighter,** so that the numbers on them are easier to read; the attacker in the figure of an escape has the same blue. Option: the darker colours of before. Easy to undo.
   7. **The page's pictures lie beside it, and its fonts stay inside it,** the painted one too (17 KB in the page), as the other fonts already did. On the site the page uses the same picture files as the game. The bold Alegreya SC, which nothing on the page used, is gone from it. Option: the font beside it too. Easy to undo.
   8. **A test finds a painted text on the page with a character that the painted font does not draw,** as on the site (Q186.2). Option: only by eye. Easy to undo.
+  9. **The buttons "All ages" and "Age 0" to "Age 6" above the cards are in the plain font,** as in the approved picture, although UI2.1 paints the words on buttons. UI2.1 names them as an exception since the review (R1). Option: painted. Easy to undo.
+  10. **The check that text can be read covers the pale hide too** (`e2e/expectReadableOnPanels.ts`). Option: only by eye. Easy to undo.
 - **Where:** `tools/rulebook/`, `art/boxes/light_hide.mjs`, `art/boxes/pale_hide.mjs`, `art/button-panels/edge.mjs`, `public/hide-panels/`, `public/button-panels/pale-edge.webp`, `e2e/rulesPage.spec.ts`, `e2e/expectReadableOnPanels.ts`.
 
 ## Q211. The rules page's pictures, and its update on claude.ai (phase 18, item 17.2)

@@ -93,169 +93,176 @@ Everything in `kit/process/plan.md` "What every phase must meet", and:
 
 ## For the owner's approval
 
-Nothing here is hard to undo unless its line says so. The numbers in brackets point to `docs/plan/open-questions.md`.
+No decision here is hard to undo. "Today" is the site as it is live now. "Your pictures" are the pictures you approved for this phase. The numbers in brackets point to `docs/plan/open-questions.md`.
 
-**What players notice**
+### What players notice
 
-- **Nothing on the map moves by itself.** The water moves today; in the approved pictures it is still, and a still map is also faster. Option: moving water. Shows up on the map. (Q185.3)
-- **Undiscovered water stays under the fog**, although some approved pictures show open sea there, because open sea would give the shoreline away. Option: as in the pictures. Shows up on the
-  map. (Q185.4)
-- **Event tiles show what they show today**, in the new style: a deer with a bird and a small animal, a big and a small basket, in 6 versions. Option: only the animals in the pictures. Shows up
-  on the map. (Q185.5)
-- **The painted font is on the title, headings and the words of buttons.** Counts, costs, amounts and usernames stay plain; a number in a heading, as in "Round 14", is painted. Option: plain
-  numbers everywhere. Shows up on every screen. (Q185.6)
-- **Marks the font does not have**, such as a question mark, are drawn in the same hand where our own headings and buttons use them; any other character shows in the font of today's headings. Option:
-  today's font for all of them. Shows up in headings and on buttons. (Q185.7)
-- **When a match ends with nobody left, there is no picture of a city**, because there is no winner. Option: an empty land. Shows up at the end of a match. (Q185.8)
+**On the map** (every line here shows up on the map)
+
+- **Nothing on the map moves by itself.** Today the water moves; in your pictures it is still, and a still map is also faster. Option: moving water. (Q185.3)
+- **Undiscovered water stays under the fog**, although some of your pictures show open sea there, because open sea would give the shoreline away. Option: as in the pictures. (Q185.4)
+- **Where the sea reaches the end of the fog, the water fades out unevenly into the cave wall.** None of your pictures shows this place. Option: more fog around it. (Q212.1)
+- **The peaks of Mountain Belt are a little smaller than in your picture**, because there they reached over the tile above, and the spec keeps trees and rocks inside their own tile. Option: peaks as in the picture. (Q187.1)
+- **On a Mountain Belt or Sea tile with an event, the middle is free of peaks or fish**, as trees make room on the other lands. Option: the event drawn over them. (Q187.2)
+- **The fog never covers a settlement:** its tents and its tribe's outline lie over the fog's edge, which covers only the land around them. Option: the fog over the outline and the tips of the tents. (Q188.1)
+- **A Human beside a settlement stands a little further to the left than in the trial you looked at**, as in your picture. Option: as in the trial. (Q189.3)
+- **Warriors and a Leader beside a settlement, a pen or a field are a little smaller than a Human there**, because they are two or three people and would reach over the next tile. Your picture shows only a Human there. Option: the same size, over the tile's edge. (Q189.1)
+- **When several tribes have a pen or a field on one tile, there is one pen or field with a flag for each tribe.** Your picture shows only one tribe. Option: a small pen for each. (Q190.1)
+- **A pen or field on a tile with a settlement is small, at the front right.** Your picture does not show this. Option: not drawn, only the board says it. (Q190.2)
+- **A board with four amounts shows them in two rows of two**, larger than in one row. Your pictures show at most three. Option: one row, as today, with very small numbers. Shows up in the panel of a selected tile too. (Q191.1)
+- **The green border for a food type you have a tech for** is a rough band of bright green around the board, which your pictures do not show. On the selected unit's board it lies inside the pale border. Option: a green spot behind the food type. (Q191.2)
+- **Event tiles show the same things as today**, in the new style: a deer with a bird and a small animal, a big and a small basket, in 6 versions. Option: only the animals in your pictures. (Q185.5)
+- **The 6 versions also have a grazing deer, a flying bird, 3 shapes of lightning and different baskets**, in the style of your pictures; all birds are ochre. Option: the one deer and bird of the pictures, only in other places. (Q193.3)
+- **Animals and baskets on a tile with a piece stand smaller beside its board**, all on one side when the other side is taken, so that they do not cover the pieces. Your pictures do not show this. Option: none on such tiles. (Q193.1)
+- **A storm lies under a settlement, a pen or a field**, with its rain and lightning over them, so that they stay visible. Option: the clouds over them. (Q190.3)
+- **The fog covers small parts of a storm and of the silver and green edges**, as in your pictures. Today they lie over the fog. Option: over the fog. (Q193.4)
+- **The selected tile has a thinner, rough pale edge with a soft light**, inside the tribe's outline and the silver or green edge of an event, so that all of them show. Your pictures show only the pale border of the board. A tile pointed at in a list has the same edge, brighter. Option: only the border of the board. (Q194.1)
+- **The words on the orange button of a clicked tile are in the painted font**, like the words of other buttons; your picture shows them in the plain font. The labels on the tiles, such as "Move here", stay plain, as in your pictures, and the spec (UI2.1) says so. Option: plain on both. (Q194.2)
+- **"Stay here" is a pale label, a closed tile has a dark brown one, and far out the mark of a tile to choose is a gold pebble.** Your pictures do not show these. Under the mouse a label is brighter, pressed it is darker. Option: other looks. (Q194.3)
+- **A label reached with the keyboard has a pale ring with dark edges in its own round shape.** Option: the thin pale rectangle of before, hard to see on bright land. (Q195.6)
+- **Find shows its tiles with a rough, bright edge** and darkens the others up to their own uneven outline; their boards stay bright, as today. Option: other looks. (Q194.4)
+- **On an exhausted tile, the event keeps its colours**, as the pieces do: the storm, the animals or the baskets. Option: grey as well. (Q195.2)
+- **A mountain or sea tile has no board, so its exhaustion stone lies where the corner of a board would be**, and exhausted sea is grey and cracked too. Your pictures do not show this. Option: the stone in the middle. (Q195.3)
+- **On the yellow tribe's exhaustion stone the tree is dark**, like the icons on its badges, because a pale tree can hardly be seen on yellow. Option: pale on all stones. (Q195.4)
+
+**In the large picture of the selected tile** (every line here shows up in the panel of a selected tile)
+
+- **The picture is narrower**: the tile has the same shape as on the map, because the paintings are made for that one angle. Option: a second set of paintings for a wider picture. (Q185.15)
+- **The board is smaller when a piece is there**, and further to the right when a unit stands beside a settlement, a pen or a field, so that it does not cover the unit. Option: one large board everywhere. (Q191.3)
+- **The picture shows the event too**: the storm, or the animals or baskets with the coloured edge. Today it does not. The spec (UI2.5) now says that the picture shows the tile's pieces and its event. Option: the land without the event. (Q193.2)
+- **An exhausted tile is grey there, without the stone**; the line "Exhaustion" below it says whose counter it is. Option: the stone there too. (Q195.5)
+- **The pale outline of the picture is rough**, like the one on the map. Option: a clean line. (Q212.3)
+
+**Font, buttons, boxes and players' pictures** (these show up on the whole site, unless the line says where)
+
+- **The painted font is on the title, headings and the words of buttons.** Counts, costs, amounts and usernames stay plain; a number in a heading, as in "Round 14", is painted. Option: plain numbers everywhere. (Q185.6)
+- **Marks the font does not have**, such as a question mark, are drawn in the same hand where our own headings and buttons use them; any other character shows in the font of today's headings. Option: today's font for all of them. (Q185.7)
+- **The painted letters are about a third larger than the same text size gives today, with thicker strokes.** Both are built into the font file. Option: larger sizes and a drawn outline set for every heading by itself. (Q186.3)
+- **Buttons that offer a resource or an effect keep the plain font**, as those that name a unit do, because the same words are plain everywhere else. The spec (UI2.1) now says so. Option: painted. Shows up on the boards and in the windows of a match. (Q198.1)
+- **How a button changes, which your pictures do not show:** brighter under the mouse, darker when pressed, a pale line around it with the keyboard, dark with grey words when it cannot be used, and a rough golden line when it is chosen. Option: other looks. (Q198.2)
+- **How a field, a choice and a tick box change, which your pictures do not show:** a little lighter under the mouse, a golden outline with the keyboard, golden when chosen or ticked. Option: other looks. (Q199.2)
+- **The dark hide and the sooty boxes are a little browner and lighter**, as in your picture of the lobby. Option: greyer, as they were first made. The hide shows up outside a match, the boxes in a match too. (Q201.3)
+- **A player's two colours can look a little closer together than 3 to 1 when they were chosen right at that limit**, because the stone's light and shade lies over them; the toned colours themselves never go under it, and the spec (AC2.5) now says that this is what counts. Option: such pictures without light and shade. Shows up wherever a player's picture is. (Q192.1)
+- **The tab icon is exactly the tent beside the title**, without the soft dark rim and the slightly brighter colours of its picture. Option: a second drawing with both. Shows up on the browser's tab. (Q202)
+
+**Outside a match**
+
+- **The site's title is 38 px high on a screen of 1280x720**, 60 px on larger ones as in your picture, so that the lobby still fits. Option: 60 px everywhere. Shows up above the lobby and the other screens. (Q201.2)
+- **The rough golden line marks what is chosen and what asks for attention:** Private or Public, the player's picture, a refusal, the question before a match starts, and a saved game that waits for the player, which has a green line today. Option: a green line for that game. Shows up in the lobby, the waiting room and the account screens. (Q199.1)
+- **The list for the number of players keeps a small arrow**, which your picture of the lobby does not show; without it, it looks like a field to type in. Option: no arrow. Shows up in the lobby. (Q199.3)
+- **A free place in the waiting room has a broken, worn line around it**, as in your picture of Discoveries. Option: a dark box like a player's. (Q204.1)
+- **"Owner" and "Accepted" in the waiting room stand in small dark patches with worn edges.** Option: a green edge for "Accepted". (Q204.3)
+- **A notice above the lobby or the waiting room has the worn golden edge**, such as "The connection was lost". In a match it stays on slate. Option: the panels' plain edge. (Q205.1)
+- **A panel that has the keyboard focus has the worn golden edge.** Option: a clean golden frame around it. Shows up on the account screens, the human check and the list of players online. (Q204.2)
+- **Where a player chooses the colours of their picture, the two colours are shown exactly as chosen, with rough edges;** the picture beside them has the toned colours. Option: toned there too. Shows up in the account settings. (Q204.4)
+- **The buttons in the account settings are a little narrower**, so that an email address fits beside them. Option: as wide as elsewhere. (Q204.5)
+- **The names of the groups in a match record are golden**, like other headings; today they are white. Option: white. Shows up on the record's page and in its window in a match. (Q205.2)
 - **The privacy notice says that the animal pictures were changed**, because their licence asks for it. Option: no line. Shows up on the privacy page. (Q185.9)
-- **The large picture of the selected tile is narrower**: the tile has the same shape as on the map, because the paintings are made for that one angle. Option: a second set of paintings for a wider picture. Shows up in the panel of a selected tile. (Q185.15)
-- **The peaks of Mountain Belt are a little smaller than in your picture**, because there they reached over the tile above, and the spec keeps trees and rocks inside their own tile. Option: peaks as in the picture. Shows up on the map. (Q187.1)
-- **On a Mountain Belt or Sea tile with an event, the middle is free of peaks or fish**, as trees make room on the other lands. Option: the event drawn over them. Shows up on the map. (Q187.2)
-- **The fog never covers a settlement:** its tents and its tribe's outline lie over the fog's edge, which covers only the land around them. Option: the fog over the outline and the tips of the tents. Shows up on the map. (Q188.1)
-- **Warriors and a Leader beside a settlement, a pen or a field are a little smaller than a Human there**, because they are two or three people and would reach over the next tile. Your picture shows only a Human there. Option: the same size, over the tile's edge. Shows up on the map. (Q189.1)
-- **A Human beside a settlement stands a little further to the left than in the trial you looked at**, as in your approved picture. Option: as in the trial. Shows up on the map. (Q189.3)
-- **When several tribes have a pen or a field on one tile, there is one pen or field with a flag for each tribe.** Your picture shows only one tribe. Option: a small pen for each. Shows up on the map. (Q190.1)
-- **A pen or field on a tile with a settlement is small, at the front right.** Your picture does not show this. Option: not drawn, only the board says it. Shows up on the map. (Q190.2)
-- **A storm lies under a settlement, a pen or a field**, with its rain and lightning over them, so that they stay visible. Option: the clouds over them. Shows up on the map. (Q190.3)
-- **A board with four amounts shows them in two rows of two**, larger than in one row. Your pictures show at most three. Option: one row, as today, with very small numbers. Shows up on the map and in the panel of a selected tile. (Q191.1)
-- **The green border for a food type you have a tech for** is a rough band of bright green around the board, which your pictures do not show. On the selected unit's board it lies inside the pale border. Option: a green spot behind the food type. Shows up on the map. (Q191.2)
-- **In the large picture of the selected tile, the board is smaller when a piece is there**, and further to the right when a unit stands beside a settlement, a pen or a field, so that it does not cover the unit. Option: one large board everywhere. Shows up in the panel of a selected tile. (Q191.3)
-- **A player's two colours can look a little closer together than 3 to 1 when they were chosen right at that limit**, because the stone's light and shade lies over them; the toned colours themselves never go under it. Option: such pictures without light and shade. Shows up wherever a player's picture is. (Q192.1)
-- **Animals and baskets on a tile with a piece stand smaller beside its board**, all on one side when the other side is taken, so that they do not cover the pieces. Your pictures do not show this. Option: none on such tiles. Shows up on the map. (Q193.1)
-- **The large picture of the selected tile shows the event too**: the storm, or the animals or baskets with the coloured edge. Today it does not. Option: the land without the event. Shows up in the panel of a selected tile. (Q193.2)
-- **The versions of the event tiles also have a grazing deer and a flying bird**, 3 shapes of lightning and different baskets, in the style of your pictures; all birds are ochre. Option: only the animals of the pictures, in other places. Shows up on the map. (Q193.3)
-- **The fog covers small parts of a storm and of the silver and green edges**, as in your pictures. Today they lie over the fog. Option: over the fog. Shows up on the map. (Q193.4)
-- **The selected tile has a thinner, rough pale edge with a soft light**, inside the tribe's outline and the silver or green edge of an event, so that all of them show. Your pictures show only the pale border of the board. A tile pointed at in a list has the same edge, brighter. Option: only the border of the board. Shows up on the map. (Q194.1)
-- **The word on the orange button of a clicked tile is in the painted font**, like the words of other buttons; your picture shows it in the plain font. The gold labels stay plain. Option: plain on both. Shows up on the map. (Q194.2)
-- **"Stay here" is a pale label, a closed tile has a dark brown one, and far out the mark is a gold pebble.** Your pictures do not show these. Under the mouse a label is brighter, pressed it is darker. Shows up on the map. (Q194.3)
-- **Find shows its tiles with a rough, bright edge** and darkens the others up to their own uneven outline; their boards stay bright, as today. Shows up on the map. (Q194.4)
-- **On an exhausted tile, the event keeps its colours too**, not only the pieces: the storm, the animals or the baskets. Option: grey as well. Shows up on the map. (Q195.2)
-- **A mountain or sea tile has no board, so its exhaustion stone lies where the corner of a board would be**, and exhausted sea is grey and cracked too. Your pictures do not show this. Option: the stone in the middle. Shows up on the map. (Q195.3)
-- **On the yellow tribe's exhaustion stone the tree is dark**, like the icons on its badges, because a pale tree can hardly be seen on yellow. Option: pale on all stones. Shows up on the map. (Q195.4)
-- **The large picture of the selected tile shows the grey land without the stone**; the line "Exhaustion" below it says whose counter it is. Option: the stone there too. Shows up in the panel of a selected tile. (Q195.5)
-- **A label reached with the keyboard has a pale ring with dark edges in its own round shape**; before, a thin rectangle. Shows up on the map. (Q195.6)
-- **The rules page gets 4 new pictures**, of the painted map, in place of the 4 of the old 3D map, which your note does not name. Option: keep the old ones. Shows up on the rules page. (Q185.12)
-- **Where the sea reaches the end of the fog, the water fades out unevenly into the cave wall.** No approved picture shows this place, which had a hard black line. Option: more fog around it. Shows up on the map, on islands that reach far out. (Q212.1)
-- **At 1280x720 the buttons of the bottom bar and "Close" and "Clear" in Find are a little narrower,** so that every row still fits when a computer draws the text a little wider. Option: more lines there, with less room for the map and the list. (Q212.2)
-- **The outline of the large picture of the selected tile is rough,** like the one on the map. Option: the clean line. Shows up in the panel of a selected tile. (Q212.3)
+- **The message for a small screen has the painted tent** in place of a plain icon. Option: no picture. Shows up in a window that is too narrow. (Q205.3)
+- **The privacy notice, the maintenance page and the test room still show no site title**, as today. Option: the title with the tent there too. (Q205.4)
 
-**What players do not notice**
+**In a match, around the map**
 
+- **Only the tribe whose turn it is has the golden line in the tribes panel;** the player's own tribe no longer has one of its own, and nobody has it when the match is over. Option: the winners get it then. (Q206.1)
+- **A tribe that has left has a broken, worn line around it** in the tribes panel, like a free place; the spec (UI2.1) says so in place of "dashed". Option: a dark box. (Q206.2)
+- **The stripe in the event's colour below each event in the top bar is a brush stroke**, in the slightly brighter colours of your picture. Option: today's duller colours. (Q206.3)
+- **The event pictures in the top bar are 48 px**, 2 px larger than today, so that they fit inside the box's edge. Option: 54 px, over the edge. (Q206.4)
+- **"Your units" and "Your settlements" in the bottom bar are golden.** Option: today's muted colour. (Q206.5)
+- **At 1280x720 the buttons of the bottom bar and "Close" and "Clear" in Find are a little narrower**, so that every row still fits when a computer draws the text a little wider. Option: more lines there, with less room for the map and the list. (Q212.2)
+- **"Your board" on the stats board is golden, and the headings below it stay muted**, as in your picture. Option: all golden. (Q207.1)
+- **"Card 10" above a card on another tribe's board is in the painted font**, like other headings. Option: plain. (Q207.7)
+- **On screens narrower than 1920 px the number of tiles in "Your tile bonuses" stands below what the bonus gives**, so that "Leafy Greens" stays on one line. Option: a smaller font. Shows up on the stats board. (Q207.5)
+- **On screens narrower than 1920 px the boxes on the stats board have 10 px clear above the icon and 8 below**, in place of 12 and 10, so that no word is cut. Option: 12 and 10 everywhere, and more scrolling. (Q207.6)
+- **The step of a scouting that comes next has the rough golden line and a brown ground, and the numbers stand on small rough patches.** None of your pictures shows it. Option: no brown ground. Shows up at the top of the screen while scouting. (Q207.2)
+- **The vote to close the match and a refused action have the rough golden line**, as notices have outside a match. Option: a plain dark box. Shows up at the top of the stats board and in an open window. (Q207.3)
+- **A chosen chip in Find is ochre with a golden edge and a glow, and its edge turns golden under the mouse.** Option: the look of a chosen button. (Q207.4)
+- **The number of unread messages on the Chat button stands on a small rough patch**, in place of a rounded one. Option: rounded. (Q209.4)
+
+**In the windows of a match**
+
+- **The 3 cards to take in Discoveries each have a different uneven edge**, as in your picture. Option: the same edge three times. (Q208.1)
+- **The large picture of a tech has uneven edges too**, like the small one on its card. Option: smooth, as today. Shows up when pointing at a tech. (Q208.2)
+- **On screens larger than 1920x1080 the large picture of a tech no longer runs off the screen.** Option: none, it was a fault from before the phase. Shows up when pointing at a tech. (Q208.3)
+- **Discoveries has the same large pictures and text on a small screen**, so at 1280x720 a player scrolls down to their own cards. Option: smaller pictures and text there. (Q208.4)
+- **The line around a free holding place in Discoveries is fainter than around a free place in the waiting room**, as in your picture. Option: the same line. (Q208.5)
+- **When spirit guidance 4 is paid partly in Health, its price takes two lines at the right edge of its button.** Option: a smaller font on one line. Shows up in Traditions when a tribe is short of Food. (Q209.2)
+- **Text no longer sticks out below a message at the bottom of Discoveries or Traditions**, such as a refused action or a vote. Option: none, it was a fault. (Q209.3)
+- **The match record, what "Close match" does and the question before leaving stand in solid dark boxes**, so that no lines of the stone run behind the text. None of your pictures shows them. Option: straight on the slate. Shows up in those windows and in the menu. (Q209.1)
+
+**At the end of a match** (every line here shows up on the card at the end)
+
+- **When a match ends with nobody left, there is no picture of a city**, because there is no winner. Option: an empty land. (Q185.8)
+- **Players who share a win each have a squarer picture**, with the Leader and Warriors in front of the city, so that 2 to 4 fit side by side. Option: the wide picture made very small. (Q203.1)
+- **The pictures are put together from the map's paintings**, so the land around the city differs a little from your picture (no coast). Option: painted by themselves. (Q203.2)
+- **On screens narrower than 1600 px the card is tighter**, with a smaller title, so that "Leave room" stays in sight. Option: the same as on a large screen. (Q203.3)
+- **The card "You left the match" has the same worn golden edge.** Option: a dark edge. (Q203.4)
+
+**On the rules page** (every line here shows up on that page)
+
+- **The page has 4 new pictures of the painted map, taken from the game itself**, with a painted name below each land, unit and settlement. They replace the 4 of the old 3D map, which your note does not name. Options: keep the old ones, or drawings made only for the page. (Q185.12, Q211.1)
+- **The picture of the units shows three tribe colours, one for each kind of unit**, and its text describes the painted units. Option: a row with all four colours. (Q211.2)
+- **The cards have the light hide of Discoveries, as your note says; the icons, hexes and figures stand on a paler hide**, as the icons do in your picture. Icons and small texts on the cards are a little darker, so that they can be read. Option: the hide of Discoveries for all of them. (Q210.1)
+- **The buttons and the search field have straighter sides than in your picture**, like the site's other buttons. Option: almost round ones. (Q210.2)
+- **The buttons "All ages" and "Age 0" to "Age 6" above the cards are in the plain font**, as in your picture, although the words on other buttons are painted. The spec (UI2.1) now says so. Option: painted. (Q210.9)
+- **The names of techs and lands are painted, and the kind of forage on a hex is bold in the plain font.** Option: painted too. (Q210.3)
+- **The pictures of the techs have uneven edges**, as in Discoveries; in your picture they are nearly straight. Option: straight edges. (Q210.4)
+- **The message for a small screen and the maintenance message look like those of the other pages.** None of your pictures shows them. Option: plain text on pale hide. (Q210.5)
+- **Players 2, 3 and 4 have lighter colours in the figure of the start hexes**, so that their numbers are easier to read, and so has the attacker in the figure of an escape. Option: today's darker colours. (Q210.6)
+
+### What players do not notice
+
+**How it is made** (nothing of this shows on the site, unless the line says so)
+
+- **The spec has the new look from the start of the phase**, and decision D17 lists what your note replaces. Option: each part when it is built. Shows up in the spec. (Q185.1)
 - **The map is still drawn with the 3D library**, now with flat pictures, so choosing tiles, the camera and the fog are kept. Option: a new map from the ground up, with a smaller download. (Q185.2)
-- **The spec has the new look from the start of the phase**, and decision D17 lists what your note replaces. Option: each part when it is built. (Q185.1)
-- **The words of 3 budgets change, their limits do not**: the map's paintings, the home screen's pictures and the match's pictures. Option: none; the old words name files that go. (Q185.10)
-- **The reason why the design rule needs no scenario is longer**: the phase's review compares every screen with your approved pictures. Option: the old words. (Q185.11)
-- **Phase 19 allows the painted font on the site.** It said that no original font may be there, from before you decided to use it. Option: none. (Q185.13)
-
+- **The small things that your pictures do not show are on one page of pictures**, which you see together with this list. Option: only described in words. The page is `design/sketches/not-drawn-phase-18/index.html`. (Q185.14)
+- **Phase 19 allows the painted font on the site.** It said that no original font may be there, from before you decided to use it. Option: none. Shows up in the plan of phase 19. (Q185.13)
 - **The font was made with a tool that is not part of the project** (3 free Python packages, run once). The game gets only the finished file, 12 KB. Option: a tool installed with the project. (Q186.1)
-- **The wall behind the map is painted at 1920x1080 and enlarged on larger screens**, as in your approved picture. Option: painted at the full size, a larger file with a finer grain. (Q188.2)
+- **The wall behind the map is painted at 1920x1080 and enlarged on larger screens**, as in your picture. Option: painted at the full size, a larger file with a finer grain. Shows up behind the map on a screen larger than 1920x1080. (Q188.2)
 - **Every unit has its own painting in each tribe's colour**, 0.26 MB for the 20 new ones. Option: one painting with the colour as a separate layer, fewer files but more to draw. (Q189.2)
 - **Only the flag of a pen or a field has a painting in each tribe's colour**; the pen and the field have one each. Option: 8 paintings. (Q190.4)
-- **The old 3D tiles are gone already**, to make room for the events' paintings. A tile whose painting does not load shows in its plain colour. Option: with the other 3D models, at the end. (Q190.5)
-- **A board or badge whose painting does not load is a plain box in the tribe's colour**, so its numbers can still be read. Option: the numbers straight on the land. (Q191.4)
-- **The rough edges and the stone of the players' pictures are drawn by the browser** over the unchanged animal files, so nothing more is downloaded. Option: 32 redrawn files. (Q192.2)
-- **The licence file of the animal pictures says that they are toned down and have rough edges.** Option: only the privacy notice says it. (Q192.3)
-- **The words of the budget for the home screen's pictures name the font now**; its limit stays. Option: count it from item 12.1 on. (Q186.4)
-- **The glowing edges are computed while playing, not painted**, so they are sharp at every zoom and nothing is downloaded. Option: a painting for each. (Q194.5)
+- **The glowing edges of tiles are computed while playing, not painted**, so they are sharp at every zoom and nothing is downloaded. Option: a painting for each. (Q194.5)
 - **The grey and the cracks of an exhausted tile are computed while playing** from its normal painting, so nothing is downloaded. Option: a second painting of each, about 2 MB. (Q195.1)
-- **When the painting of a unit or a settlement does not load, a plain cone in the tribe's colour stands there**, now that the 3D models are gone. Option: nothing, which would hide it. (Q196.1)
-- **The tool `gltf-validator` is removed**: it only checked the files of the 3D models. (Q196.2)
-- **Buttons that offer a resource or an effect keep the plain font,** as those that name a unit do, because the same words are plain everywhere else. The spec (UI2.1) now says so. Option: painted. Shows up on the boards and in the windows. (Q198.1)
-- **How a button changes, which your pictures do not show:** brighter under the mouse, darker when pressed, a pale line around it with the keyboard, dark with grey words when it cannot be used, and a rough golden line when it is chosen. Option: other looks. Shows up on every screen. (Q198.2)
-- **The check that text can be read covers the buttons too,** and leaves out text that is fully see-through. Option: only by eye. (Q198.4)
-- **The text of the budget `home-pictures` names the button pictures.** Its limit stays 300 KB. (Q198.5)
-- **Outside a match the rough golden line marks what is chosen and what asks for attention:** Private or Public, the player's picture, a refusal, the question before a match starts, and a saved game that waits for the player, which had a green line. Option: a green line for that game. Shows up in the lobby, the waiting room and the account screens. (Q199.1)
-- **How a field, a choice and a tick box change, which your pictures do not show:** a little lighter under the mouse, a golden outline with the keyboard, golden when chosen or ticked. Option: other looks. (Q199.2)
-- **The list for the number of players keeps a small arrow,** which the approved picture of the lobby does not show; without it, it looks like a field to type in. Option: no arrow. (Q199.3)
-- **The text of the budget `home-pictures` names the box pictures too.** Its limit stays 300 KB. (Q199.5)
-- **The text of the budget `home-pictures` names the one cave wall in place of the 3 old pictures.** Its limit stays 300 KB. (Q185.10, Q200)
-- **The site's title is 38 px high on a screen of 1280x720**, 60 px on larger ones as in your picture, so that the lobby still fits. Option: 60 px everywhere. Shows up above the lobby. (Q201.2)
+- **The rough edges and the stone of the players' pictures are drawn by the browser** over the unchanged animal files, so nothing more is downloaded. Option: 32 redrawn files. (Q192.2)
+- **The licence file of the animal pictures says that they are toned down and have rough edges.** Option: only the privacy notice says it. Shows up in the file beside the pictures. (Q192.3)
 - **The tent beside the title is a drawn file**, so that the tab icon can be the very same drawing. Option: a painted picture. (Q201.1)
-- **The dark hide and the sooty boxes of the site are a little browner and lighter**, as in your picture of the lobby. Option: greyer, as they were first made. Shows up on every screen outside a match and in the match's chat. (Q201.3)
-- **The check that text can be read does not count the ochre inside the title's letters as their background.** The title on the wall is judged by eye. Option: a title in one plain colour. (Q201.4)
-- **The text of the budget `home-pictures` names the painted tent.** Its limit stays 300 KB. (Q201.5)
-- **The tab icon is exactly the tent beside the title,** without the soft dark rim and the slightly brighter colours of its approved picture. Option: a second drawing with both. (Q202)
-- **Players who share a win each have a squarer picture,** with the Leader and Warriors in front of the city, so that 2 to 4 fit side by side. Option: the wide picture made very small. (Q203.1)
-- **The pictures of the end of a match are put together from the map's paintings,** so the land around the city differs a little from the approved picture (no coast). They count in the budget `game-assets`. Option: painted by themselves. (Q203.2)
-- **On screens narrower than 1600 px the card at the end of a match is tighter,** with a smaller title, so that "Leave room" stays in sight. Option: the same as on a large screen. (Q203.3)
-- **The card "You left the match" has the same worn golden edge.** Option: a dark edge. (Q203.4)
-- **A free place in the waiting room has a broken, worn line around it,** as in your picture of Discoveries. Option: a dark box like a player's. (Q204.1)
-- **A panel that has the keyboard focus has the worn golden edge.** Shows up on the account screens, the human check and the list of players online. Option: a clean golden frame around it. (Q204.2)
-- **"Owner" and "Accepted" in the waiting room stand in small dark patches with worn edges.** Option: a green edge for "Accepted". (Q204.3)
-- **Where a player chooses the colours of their picture, the two colours are shown exactly as chosen, with rough edges;** the picture beside them has the toned colours. Option: toned there too. (Q204.4)
-- **The buttons in the account settings are a little narrower,** so that an email address fits beside them. Option: as wide as elsewhere. (Q204.5)
-- **A notice above the lobby or the waiting room has the worn golden edge,** such as "The connection was lost". In a match it stays on slate. Option: the panels' plain edge. (Q205.1)
-- **The names of the groups in a match record are golden,** like other headings; they were white. Shows up on its page and in the window of a match. Option: white. (Q205.2)
-- **The message for a small screen has the painted tent** in place of a plain icon. Option: no picture. (Q205.3)
-- **The privacy notice, the maintenance page and the test room still show no site title,** as before. Option: the title with the tent there too. (Q205.4)
-- **Only the tribe whose turn it is has the golden line in the tribes panel;** the player's own tribe no longer has one of its own, and nobody has it when the match is over. Option: the winners get it then. (Q206.1)
-- **A tribe that has left has a broken, worn line around it,** like a free place. Option: a dark box. (Q206.2)
-- **The stripe in the event's colour below each event in the top bar is back,** as a brush stroke in the approved colours; it was missing since item 5.1. Option: the duller colours of before. (Q206.3)
-- **The event pictures in the top bar are 48 px in place of 54,** so that they fit inside the box's edge. Option: 54 px, over the edge. (Q206.4)
-- **"Your units" and "Your settlements" in the bottom bar are golden.** Option: the muted colour of before. (Q206.5)
-- **"Your board" is golden, and the headings below it stay muted,** as in the approved picture. Option: all golden. (Q207.1)
-- **The step of a scouting that comes next has the rough golden line and a brown ground, and the numbers stand on small rough patches.** No approved picture shows it. Option: a dark box like the others. (Q207.2)
-- **The vote to close the match and a refused action have the rough golden line,** as notices have outside a match. Option: a plain dark box. (Q207.3)
-- **A chosen chip in Find is ochre with a golden edge and a glow, and its edge turns golden under the mouse.** Option: the look of a chosen button. (Q207.4)
-- **On screens narrower than 1920 px the number of tiles in "Your tile bonuses" stands below what the bonus gives,** so that "Leafy Greens" stays on one line. Option: beside it, and the name on two lines. (Q207.5)
-- **On screens narrower than 1920 px the boxes on the stats board have 10 px clear above the icon and 8 below,** in place of 12 and 10, so that no word is cut. Option: 12 and 10 everywhere, and more scrolling. (Q207.6)
-- **"Card 10" above a card on another tribe's board is in the painted font,** like other headings. Option: plain. (Q207.7)
-- **The 3 cards to take each have a different uneven edge,** as in your picture of Discoveries. Option: the same edge three times. (Q208.1)
-- **The large picture of a tech has uneven edges too,** like the small one on its card. Option: smooth, as before. Shows up when pointing at a tech. (Q208.2)
-- **On screens larger than 1920x1080 the large picture of a tech no longer runs off the screen.** That was a fault from before the phase. (Q208.3)
-- **Discoveries has the same large pictures and text on a small screen,** so at 1280x720 a player scrolls down to their own cards. Option: smaller pictures and text there. (Q208.4)
-- **The line around a free holding place is fainter than around a free place in the waiting room,** as in your picture. Option: the same line. (Q208.5)
-- **The check that text can be read covers the light hide of the cards too.** Option: only by eye. (Q208.7)
-- **The match record, what "Close match" does and the question before leaving stand in solid dark boxes** in a match, so that no lines of the stone run behind the text. No approved picture shows them. Option: straight on the slate, as before. (Q209.1)
-- **When spirit guidance 4 is paid partly in Health, its price takes two lines at the right edge of its button.** Shows up in Traditions when a tribe is short of Food. Option: a smaller font on one line. (Q209.2)
-- **Text no longer sticks out below a message at the bottom of Discoveries or Traditions,** such as a refused action or a vote. That was a fault. (Q209.3)
-- **The number of unread messages on the Chat button stands on a small rough patch,** in place of a rounded one. Option: rounded. (Q209.4)
-- **The cards on the rules page have the light hide of Discoveries, as your note says; the icons, hexes and figures stand on a paler hide,** as the icons do in your picture. Icons and small texts on the cards are a little darker, so that they can be read. Option: the hide of Discoveries for all of them. (Q210.1)
-- **The 4 pictures on the rules page are taken from the game itself,** with a painted name below each land, unit and settlement. Option: drawings made only for the page. (Q211.1)
-- **The picture of the units shows three tribe colours, one for each kind of unit,** and its text describes the painted units. Option: a row with all four colours. (Q211.2)
-- **The buttons and the search field on the rules page have straighter sides than in your picture,** like the site's other buttons. Option: almost round ones. (Q210.2)
-- **On the rules page the names of techs and lands are painted, and the kind of forage on a hex is bold in the plain font.** Option: painted too. (Q210.3)
-- **The pictures of the techs on the rules page have uneven edges,** as in Discoveries; in your picture they are nearly straight. Option: straight edges. (Q210.4)
-- **The message for a small screen and the maintenance message on the rules page look like those of the other pages.** No approved picture shows them. Option: plain text on pale hide. (Q210.5)
-- **Players 2, 3 and 4 have lighter colours in the figure of the start hexes on the rules page,** so that their numbers are easier to read, and so has the attacker in the figure of an escape. Option: the darker colours of before. (Q210.6)
-- **The rules page's pictures lie beside it, and its fonts stay inside it.** Nothing to see. Option: the painted font beside it too. (Q210.7)
-- **The spec says that the card of a tribe that has left has a broken, worn line,** in place of "dashed" (UI2.1), as built in item 10.1. Option: none. (Q206.2)
-- **The check that text can be read covers the pale hide of the rules page too.** Option: only by eye. (Q210)
-- **The browser test of the rules page is four tests in place of one,** each within the normal time limit; they check the same things. Option: one test with a longer limit. (Q211.4)
+- **The 3D models are gone.** When a painting does not load, a tile shows in its plain colour, and a plain cone in the tribe's colour stands for a unit or a settlement. Option: nothing there, which would hide the unit. Shows up on the map, only when a download fails. (Q190.5, Q196.1)
+- **A board or badge whose painting does not load is a plain box in the tribe's colour**, so its numbers can still be read. Option: the numbers straight on the land. Shows up on the map, only when a download fails. (Q191.4)
+- **The files of the old pale hide are deleted**; the dark hide has taken its place, and the light hide of the cards and the rules page is a new one. Option: keep files that nothing uses. (Q199.4)
 - **The scripts that drew the old 3D pictures of the map are deleted.** Option: keep them. (Q211.3)
-- **The check that text can be read covers the 4 painted labels too.** Option: only by eye. (Q194.6)
-- **The spec says that the large picture of the selected tile shows its pieces and its event** (UI2.5), as built in item 5.2. Option: none. (Q193.2)
+- **The rules page's pictures lie beside it, and its fonts stay inside it.** Option: the painted font beside it too. (Q210.7)
+- **The rules engine reads the text of each card once and adds up the effects on a tile with less work**, so that the check has room. No rule changes: the simulated matches give the same results. Option: the engine as it was, and a slower check. (Q197.6)
 
-**Protected files** (WF-04; the changed files are listed by `npm run protected`)
+**Checks and budgets** (nothing of this shows on the site)
 
-- **`tools/harness/measureGameAssets.ts` with its test, `runProjectChecks.ts` and the new `MAP_PAINTINGS_FOLDER.ts`:** the budget `game-assets` counts the new paintings in `public/map/` as well as the 3D models, so nothing new is left out
-  of it. The limit stays 8 MB. (Q185.10, item 1.1)
-- **`tools/harness/HOME_PICTURES.ts` and `measureHomePictures.ts` with its test:** the budget `home-pictures` counts the painted font too. The limit stays 300 KB. (Q186.4, item 8)
-- **New in `tools/check/`: `headingAndButtonTexts.ts` with its test, `indexClientSources.ts`, `ClientSources.ts` and `charactersOfFontFace.ts`:** a test that every heading and button text uses only characters the painted font draws. (Q186.2, item 8)
-- **`tools/harness/MATCH_PICTURES.ts` and the test of `measureMatchPictures.ts`:** the budget `match-pictures` counts the new cave wall in place of the drawn sea. The limit stays 700 KB. (Q185.10, item 3.2)
-- **`tools/check/modelProblems.test.ts`:** the test of the 3D models' check reads the units' file, because the tiles' file is gone. It checks the same. (Q190.5, item 4.2)
-- **`package.json` and `tools/check/` without `validateModelsTool.ts`, `modelProblems.ts` with its test, `MODELS_FOLDER.ts` and `gltf-validator.d.ts`:** the step `npm run models` leaves the check, because the 3D models it checked are deleted. The
-  line above about `modelProblems.test.ts` falls away with it. (Q196.2, item 7)
-- **`tools/harness/runProjectChecks.ts` and the test of `measureGameAssets.ts`:** the budget `game-assets` counts only the paintings in `public/map/`. The limit stays 8 MB. (Q185.10, Q196.4, item 7)
-- **`tools/harness/picturesSection.ts` with its test:** the report shows the island's screenshots and no longer the pictures of the models. (Q196.3, item 7)
-- **`vitest.config.ts`:** the engine's and the client's test files share their workers, and the server tests load the source as one bundle, because loading was most of their time. Every test still runs, and coverage counts the same files. (Q197.1, Q197.2, room in the check)
-- **New in `tools/check/`: `bundleSource.ts`, `bundledSourcePlugin.ts` and `sourceFilesIn.ts`:** they make that bundle. (Q197.2, room in the check)
-- **`package.json`:** `npm run types` and `npm run lint:format` keep the tools' own caches, because most files do not change between two checks. (Q197.3, room in the check)
-- **`tools/harness/waitOnSite.ts` and `moveSiteTimesBack.ts`:** a `wait` in a scenario lasts as long as the scenario says, also on a busy computer. (Q197.4, room in the check)
-- **`tools/harness/SITE_SERVER.ts` and `seedSiteGiven.ts`:** the site driver looks up the time columns when a server starts, sets a match's end last, and leaves out requests that change nothing. (Q197.4, room in the check)
-- **`tools/harness/SITE_SCENARIO_SERVERS.ts`, `tools/simulator/simulateInParallel.ts` and `simulationWorker.ts`:** 5 local servers for the site scenarios instead of 3, and the simulated matches one by one on half of the threads. The same scenarios and matches. (Q197.5, room in the check)
-- **`tools/simulator/findLeaks.ts` and `findShorelineLeaks.ts`:** each message is written out as text once instead of twice. The same checks. (room in the check)
-- **`tools/harness/HOME_PICTURES.ts` and `MATCH_PICTURES.ts`:** the budgets `home-pictures` and `match-pictures` count the button pictures too. The limits stay 300 and 700 KB. (Q198.5, item 9.1)
-- **The same two files again:** they count the pictures of the boxes, fields and tick boxes too. The limits stay 300 and 700 KB. (Q199.5, item 9.2)
-- **`tools/harness/HOME_PICTURES.ts` and `measureHomePictures.ts` with its test:** the budget `home-pictures` counts the one cave wall in place of the largest of the 3 old pictures. The limit stays 300 KB. (Q185.10, Q200, item 12.1)
-- **`tools/harness/HOME_PICTURES.ts` again:** the budget `home-pictures` counts the painted tent too. The limit stays 300 KB. (Q201.5, item 12.2)
-- **`tools/harness/HOME_PICTURES.ts` once more:** the budget `home-pictures` counts the broken line of a free place too. The limit stays 300 KB. (Q204.6, item 13.1)
-- **`tools/harness/MATCH_PICTURES.ts` again:** the budget `match-pictures` counts the broken line of a tribe that has left too. The limit stays 700 KB. (Q206.6, item 10.1)
-- **`tools/harness/MATCH_PICTURES.ts` once more:** the budget `match-pictures` counts the light hide of the cards too. The limit stays 700 KB. (Q208.6, item 11.1)
-- **`tools/rulebook/`:** the rules page has its new look: `page/style.css`, `page/cards.js`, `readPageAssets.ts`, `renderPageHeader.ts`, `RULEBOOK_PATHS.ts` and the two messages with their tests (`withLargerScreenMessage.ts`, `withMaintenanceMessage.ts`, new: `siteMessageStyle.ts`). (Q210, item 17.1)
-- **`tools/rulebook/` again, new `PAGE_PICTURES.ts`, with `expectedRulebookFiles.ts` and `checkPublishedRulebook.ts`:** the check of the published page now compares the 14 pictures of its look too (11 in item 17.1, the 3 of the cards' hide in 17.2). `withSiteTechPictures.ts` is now `withSitePictures.ts`, for these pictures too. (Q210.7, item 17.1)
-- **`tools/rulebook/buildRulebookPage.test.ts`:** new tests that every picture of the look is published beside the page, that the page has no dark version, and that the painted font draws every painted text. (Q210.8, item 17.1)
-- **`tools/rulebook/page/style.css` and `buildRulebookPage.ts` again:** the cards have the hide of Discoveries, and the text and description of the units' picture are new. (Q210.1, Q211.2, item 17.2)
+- **The words of 3 budgets name the new pictures; their limits do not change.** `game-assets` (8 MB) is the map's paintings. `home-pictures` (300 KB) is the lobby's cave wall, the tent, the pictures of panels, buttons and boxes, and the painted font. `match-pictures` (700 KB) is the match's cave wall, the pictures of panels, buttons and boxes, and the event icons. Option: the old words, which name files that are gone. Shows up in the harness report. (Q185.10, Q186.4, Q196.4, Q198.5, Q199.5, Q200, Q201.5, Q204.6, Q206.6, Q208.6)
+- **The reason why the design rule needs no scenario is longer**: the phase's review compares every screen with your pictures. Option: the old words. Shows up in the list of rules without a scenario. (Q185.11)
+- **The check that text can be read also covers the new grounds:** the labels on the map (Q194.6), the buttons (Q198.4), the light hide of the cards (Q208.7) and the pale hide of the rules page (Q210.10). It leaves out text that is fully see-through, because nobody sees it. Option: only by eye. Shows up in the browser tests.
+- **That check does not count the ochre inside the title's letters as their background.** The title on the wall is judged by eye. Option: a title in one plain colour. Shows up in the browser tests. (Q201.4)
+- **The tool `gltf-validator` is removed**: it only checked the files of the 3D models. Option: keep a check with nothing to check. (Q196.2)
+- **The browser test of the rules page is four tests in place of one**, each within the normal time limit; they check the same things. Option: one test with a longer limit. (Q211.4)
+- **The test that a room answers every refused message waits until the room has saved before it sends its messages**, because a busy disk made the answers late. It checks the same, with the same limit. Option: as it was, failing now and then on a busy computer. (Q197.7)
+
+### Protected files
+
+These files decide what the checks measure, so changing them needs your approval (WF-04). `npm run protected` lists every one of them. No limit was raised, and everything that still exists is tested as before. They show up only in the checks and the harness report, and those in `tools/rulebook/` on the rules page.
+
+- **`package.json`:** the step `npm run models` leaves the check, because the 3D models it checked are deleted; with it go `tools/check/validateModelsTool.ts`, `modelProblems.ts` with its test, `MODELS_FOLDER.ts` and `gltf-validator.d.ts`. Option: a check with nothing to check. (Q196.2)
+- **`package.json` again:** `npm run types` and `npm run lint:format` keep the tools' own caches, because most files do not change between two checks. Option: no caches, and about 26 seconds more for these two steps. (Q197.3)
+- **`vitest.config.ts`:** the engine's and the client's test files share their workers, and the server tests load the source as one bundle, because loading was most of their time. Every test still runs, and coverage counts the same files. Option: each file loaded by itself, slower. (Q197.1, Q197.2)
+- **New in `tools/check/`: `bundleSource.ts`, `bundledSourcePlugin.ts` and `sourceFilesIn.ts`:** they make that bundle. Option: as in the line above. (Q197.2)
+- **New in `tools/check/`: `headingAndButtonTexts.ts` with its test, `indexClientSources.ts`, `ClientSources.ts` and `charactersOfFontFace.ts`:** a test that every heading and button text uses only characters the painted font draws. Option: only by eye. (Q186.2)
+- **`tools/harness/measureGameAssets.ts` with its test, `runProjectChecks.ts` and the new `MAP_PAINTINGS_FOLDER.ts`:** the budget `game-assets` counts the paintings in `public/map/` in place of the 3D models. The limit stays 8 MB. Option: none, the models are gone. (Q185.10, Q196.4)
+- **`tools/harness/HOME_PICTURES.ts` and `measureHomePictures.ts` with its test:** the budget `home-pictures` counts the one cave wall in place of the largest of the 3 old pictures, and also the painted font, the tent and the pictures of buttons, boxes and the broken line. The limit stays 300 KB. Option: leave the new files out, and the budget says too little. (Q185.10, Q186.4, Q198.5, Q199.5, Q200, Q201.5, Q204.6)
+- **`tools/harness/MATCH_PICTURES.ts` and the test `measureMatchPictures.test.ts`:** the budget `match-pictures` counts the new cave wall in place of the drawn sea, and also the pictures of buttons, boxes, the broken line and the light hide of the cards. The limit stays 700 KB. Option: leave the new files out, and the budget says too little. (Q185.10, Q198.5, Q199.5, Q206.6, Q208.6)
+- **`tools/harness/picturesSection.ts` with its test:** the harness report shows the island's screenshots and no longer the pictures of the 3D models. Option: none, the models are gone. (Q196.3)
+- **`tools/harness/waitOnSite.ts` and `moveSiteTimesBack.ts`:** a `wait` in a scenario lasts as long as the scenario says, also on a busy computer. Option: as it was, failing under load. (Q197.4)
+- **`tools/harness/SITE_SERVER.ts` and `seedSiteGiven.ts`:** the tool that plays the site's scenarios looks up the time columns when a server starts, sets a match's end last, and leaves out requests that change nothing. Option: as it was, slower. (Q197.4)
+- **`tools/harness/SITE_SCENARIO_SERVERS.ts`, `tools/simulator/simulateInParallel.ts` and `simulationWorker.ts`:** 5 local servers for the site's scenarios in place of 3, and the simulated matches one by one on half of the computer's threads. The same scenarios and matches. Option: as it was, slower. (Q197.5)
+- **`tools/simulator/findLeaks.ts` and `findShorelineLeaks.ts`:** each message is written out as text once in place of twice. The same checks for hidden information. Option: as it was, slower. (Q197.8)
+- **`tools/rulebook/`, the look of the rules page:** `page/style.css`, `page/cards.js`, `buildRulebookPage.ts`, `readPageAssets.ts`, `renderPageHeader.ts`, `RULEBOOK_PATHS.ts`, and the two messages with their tests (`withLargerScreenMessage.ts`, `withMaintenanceMessage.ts`, new: `siteMessageStyle.ts`). Option: the old look. (Q210, Q211.2)
+- **`tools/rulebook/`, the pictures of the rules page:** the new `PAGE_PICTURES.ts` lists the 14 pictures of its look, and `expectedRulebookFiles.ts` and `checkPublishedRulebook.ts` compare them with the published page too. `withSiteTechPictures.ts` with its test is now `withSitePictures.ts`, for these pictures too, and `writeRulesPageToSite.ts`, which puts the page on the site, uses it. Option: the pictures inside the page. (Q210.7)
+- **`tools/rulebook/buildRulebookPage.test.ts`:** new tests that every picture of the look is published beside the page, that the page has no dark version, and that the painted font draws every painted text. Option: only by eye. (Q210.8)
 
 ## Waiting for the owner
 
@@ -745,15 +752,24 @@ Findings of the phase review (2026-12-30): ready after fixes; no rule, view, mes
     Proof: GitHub run 52777028734 (`6c3d43ee`), all 7 jobs pass. The full check is green locally too, in 4.07 minutes.
 - **R1** (should fix) UI2.1 (`harness/spec/screens.md`, last bullet) says the words on buttons are painted, but the tile labels ("Move here", "Stay here", "Uncover"; Q194.2) and "All ages" and "Age 0" to "Age 6" on the rules page are plain, as in the approved pictures. Add both to the exceptions in
   UI2.1 (`HARNESS:`), and the age buttons to Q210 with an approval line.
+  - **R1 fixed**: UI2.1 names the labels on the map's tiles and the age buttons of the rules page as exceptions; the age buttons are Q210.9, with an approval line.
 - **R2** (should fix) `harness/budgets.yaml`, `match-pictures`, names "the fog's pictures", which do not exist (item 3.2). Remove the words, and correct Q185.10.
+  - **R2 fixed**: the words are gone from the budget, and Q185.10 is corrected.
 - **R3** (should fix) The faster engine code (`eecc58dd`: `effectTextsOfTech.ts`, `hexNeighbours.ts`, `moveUnit.ts`, `resolveBrackets.ts`, `sumOfHexEffects.ts`; same behaviour) and the changed test `src/server/roomRejections.test.ts` are only in the Progress notes. Add both to Q197, with an approval line each.
+  - **R3 fixed**: Q197.6 and Q197.7, with an approval line each. The leak checks' change, which had no entry either, is Q197.8.
 - **R4** (should fix) The protected `tools/rulebook/writeRulesPageToSite.ts` is not named under For the owner's approval. Add it to the second `tools/rulebook/` line.
+  - **R4 fixed**: named with the pictures of the rules page under Protected files.
 - **R5** (suggestion) No approval line for Q186.3 (the font's larger size and thicker strokes are inside the file) and Q199.4 (the old pale hide is gone). Add them, and mark Q198.3 as overtaken by 9.2.
+  - **R5 fixed**: approval lines for Q186.3 and Q199.4; Q198.3 is marked as overtaken.
 - **R6** (suggestion) AC2.5 does not say that its 3 to 1 holds for the two colours, before the stone's light and shade (Q192.1). Add it.
+  - **R6 fixed**: AC2.5 says that the 3 to 1 is that of the two colours, before the stone's light and shade.
 - **R7** (suggestion) The outline of the selected tile's large picture (`.hexShape` in `GameScreen.module.css`) is still a clean line beside worn ones. Give it a rough edge, or record that it stays, with an approval line.
   - **R7 fixed**: the outline is rough (Q212.3).
 - **R8** (suggestion) `--colour-board-yield` and `--colour-improved-border` in `designTokens.css` lost their last user in this phase. Delete them.
   - **R8 fixed**: both are deleted.
+
+**The section For the owner's approval was read as a whole and written again** (2026-12-30), without changing a decision: grouped by the place where a player sees it, every line with its other option and where it shows up. Lines that a later item had overtaken say what is there now (the 3D models, the event
+pictures' size, the event's stripe, the hide and boxes, the 4 pictures of the rules page), and the lines about one budget or one check are one line. Q185.14, Q210.10 and Q197.8 had no line or no entry of their own.
 
 #### Helper log
 
