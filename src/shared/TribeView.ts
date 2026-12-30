@@ -16,6 +16,7 @@ import type { SettlementLevel } from "./SettlementLevel";
 import type { UnitView } from "./UnitView";
 import type { Upgrades } from "./Upgrades";
 import type { UpkeepCost } from "./UpkeepCost";
+import type { UpkeepSum } from "./UpkeepSum";
 
 export type TribeView = {
   readonly seat: Seat;
@@ -36,6 +37,7 @@ export type TribeView = {
   readonly upgrades: Upgrades;
   readonly upkeepLevel: number;
   readonly upkeepCost: UpkeepCost;
+  readonly upkeep: UpkeepSum;
   readonly experience: number;
   readonly markedBoxes: ReadonlyArray<ExperienceBox>;
   readonly craft: number;

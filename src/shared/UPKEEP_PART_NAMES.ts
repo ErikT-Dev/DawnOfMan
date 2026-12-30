@@ -1,0 +1,17 @@
+export const UPKEEP_PART_NAMES = [
+  "units beyond the first 2",
+  "Warrior",
+  "Leader",
+  "first settlement",
+  "further settlements",
+  "village",
+  "city",
+  "Strength",
+  "traditions",
+  "the tradition Trade range",
+  "ages",
+  "domestications",
+  "spirit guidances",
+  "the experience box 10",
+  "discoveries",
+] as const;

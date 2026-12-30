@@ -13,6 +13,7 @@ import type { Tribe } from "./Tribe";
 import { upkeepCostOf } from "./upkeepCostOf";
 import { tradeResourcesOf } from "./tradeResourcesOf";
 import { upkeepLevelOf } from "./upkeepLevelOf";
+import { upkeepSumOf } from "./upkeepSumOf";
 
 function heldCardViewOf({ card, discovered, mastered, chosen }: HeldCard): HeldCard {
   return { card, discovered: [...discovered], mastered: [...mastered], chosen: { ...chosen } };
@@ -46,6 +47,7 @@ export function tribeViewOf(tribe: Tribe): TribeView {
     upgrades: { ...tribe.upgrades },
     upkeepLevel: upkeepLevelOf(tribe, effects),
     upkeepCost: upkeepCostOf(tribe, effects),
+    upkeep: upkeepSumOf(tribe, effects),
     experience: tribe.experience,
     markedBoxes: [...tribe.markedBoxes],
     craft: tribe.craft,

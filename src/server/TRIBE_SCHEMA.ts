@@ -30,6 +30,7 @@ export const TRIBE_SCHEMA: v.GenericSchema<unknown, Tribe> = v.object({
     "endPoints",
     "upkeepLevel",
     "upkeepCost",
+    "upkeep",
     "holdingPlaces",
     "abilities",
     "tradeResources",

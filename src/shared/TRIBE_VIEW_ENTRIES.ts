@@ -12,9 +12,15 @@ import { SETTLEMENT_LEVELS } from "./SETTLEMENT_LEVELS";
 import { TRADITIONS_SCHEMA } from "./TRADITIONS_SCHEMA";
 import { SPIRIT_GUIDANCES } from "./SPIRIT_GUIDANCES";
 import { UNIT_KINDS } from "./UNIT_KINDS";
+import { UPKEEP_PART_NAMES } from "./UPKEEP_PART_NAMES";
 
 const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
 const LEVEL_SCHEMA = v.pipe(v.number(), v.integer());
+const UPKEEP_COST_SCHEMA = v.object({
+  Food: COUNT_SCHEMA,
+  Culture: COUNT_SCHEMA,
+  Opportunity: COUNT_SCHEMA,
+});
 const HELD_CARD_SCHEMA = v.object({
   card: COUNT_SCHEMA,
   discovered: v.array(v.string()),
@@ -56,7 +62,15 @@ export const TRIBE_VIEW_ENTRIES = {
   strengthInEffect: COUNT_SCHEMA,
   upgrades: v.object({ Influence: COUNT_SCHEMA, Strength: COUNT_SCHEMA, Action: COUNT_SCHEMA }),
   upkeepLevel: LEVEL_SCHEMA,
-  upkeepCost: v.object({ Food: COUNT_SCHEMA, Culture: COUNT_SCHEMA, Opportunity: COUNT_SCHEMA }),
+  upkeepCost: UPKEEP_COST_SCHEMA,
+  upkeep: v.object({
+    parts: v.array(
+      v.object({ part: v.picklist(UPKEEP_PART_NAMES), has: COUNT_SCHEMA, adds: LEVEL_SCHEMA }),
+    ),
+    partsAddUpTo: LEVEL_SCHEMA,
+    foodForUnits: COUNT_SCHEMA,
+    total: UPKEEP_COST_SCHEMA,
+  }),
   experience: COUNT_SCHEMA,
   markedBoxes: v.array(v.picklist(EXPERIENCE_BOXES)),
   craft: COUNT_SCHEMA,

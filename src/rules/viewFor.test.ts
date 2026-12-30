@@ -5,6 +5,7 @@ import { createStateFromGiven } from "./createStateFromGiven";
 import { hexDistance } from "./hexDistance";
 import { sharedViewOf } from "./sharedViewOf";
 import { START_FOOD_PRICES } from "./testing/START_FOOD_PRICES";
+import { upkeepPartsOf } from "./upkeepPartsOf";
 import { viewFor } from "./viewFor";
 
 const NOT_SCOUTING = { hexesPerScouting: 2, scouting: null } as const;
@@ -61,6 +62,10 @@ describe("viewFor", () => {
       { Food: 0, Culture: 0, Opportunity: 0 },
       { Food: 1, Culture: 0, Opportunity: 0 },
     ];
+    const upkeepTotals = [
+      { Food: 2, Culture: 0, Opportunity: 0 },
+      { Food: 3, Culture: 0, Opportunity: 0 },
+    ];
     const abilities = [
       [],
       [
@@ -83,6 +88,12 @@ describe("viewFor", () => {
       endPoints: endPoints[index],
       upkeepLevel: upkeepLevels[index],
       upkeepCost: upkeepCosts[index],
+      upkeep: {
+        parts: upkeepPartsOf(tribe),
+        partsAddUpTo: upkeepLevels[index],
+        foodForUnits: 2,
+        total: upkeepTotals[index],
+      },
       holdingPlaces: 3,
       abilities: abilities[index],
       tradeResources: [],
