@@ -6833,3 +6833,16 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   5. **"Your units" and "Your settlements" in the bottom bar are golden,** as in the approved picture. Option: the muted colour of before. Easy to undo.
   6. **The budget `match-pictures` counts the picture of the broken line,** 4 KB. The limit stays 700 KB. Easy to undo.
 - **Where:** `src/client/GameScreen.module.css`, `src/client/TribeCard.tsx`, `src/client/TribesList.tsx`, `src/client/EventSpotCard.tsx`, `src/client/styles/designTokens.css`, `tools/harness/MATCH_PICTURES.ts`.
+
+## Q207. The stats board, Find, the chat and the tile's panel (phase 18, item 10.2)
+
+- **From:** the builder of item 10.2 (2026-12-30).
+- **Questions and solutions:**
+  1. **"Your board" is golden, and the headings below it stay muted,** as in the approved picture. Another tribe's "Bob's board" is golden too. Option: all golden. Easy to undo.
+  2. **The steps of a scouting,** which no approved picture shows, are dark worn boxes. The one that comes next has the rough golden line and a brown ground, and the numbers stand on small rough patches in place of circles. Option: no brown ground. Easy to undo.
+  3. **The vote to close the match and a refused action have the rough golden line,** which marks what asks for attention (Q199.1). The box of a refused action is as tall as before, because "Leave room" is only partly in sight below it at 1280x720. Option: a plain dark box. Easy to undo.
+  4. **How a chip of Find changes,** which no approved picture shows: its edge turns golden under the mouse, and a chosen one is ochre with a golden edge and a glow, as before. Option: the look of a chosen button. Easy to undo.
+  5. **On screens narrower than 1920 px the number of tiles of a bonus stands below what it gives.** Beside it, "Leafy Greens" took two lines and "on or next to Waterbody" ran over its place. Option: a smaller font. Easy to undo.
+  6. **On screens narrower than 1920 px the boxes have 10 px clear above the icon and 8 below,** in place of the approved 12 and 10, which are kept from 1920 px on. Their edge is thinner there too. Option: 12 and 10 everywhere, and more to scroll. Easy to undo.
+  7. **The name of a card on another tribe's board ("Card 10") is painted,** because UI2.1 paints headings and the Discoveries window does it already. Option: plain. Easy to undo.
+- **Where:** `src/client/StatsPanel.module.css`, `src/client/FindPanel.module.css`, `src/client/ScoutingSteps.module.css`, `src/client/EndOfMatch.module.css`, `src/client/RoomChat.module.css`, `src/client/GameScreen.module.css`, `src/client/TribeBoard.tsx`, `src/client/styles/designTokens.css`.

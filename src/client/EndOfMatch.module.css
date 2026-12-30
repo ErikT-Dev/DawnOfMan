@@ -29,6 +29,8 @@
 }
 
 .vote {
+  composes: box marked from "./Boxes.module.css";
+
   position: sticky;
   bottom: -25px;
   display: flex;
@@ -36,8 +38,6 @@
   flex-direction: column;
   gap: var(--space-small);
   padding: var(--space-medium);
-  border: 1px solid var(--colour-button-primary-border);
-  border-radius: var(--radius-panel);
   background: var(--slate-carved);
   box-shadow: var(--shadow-board);
 }

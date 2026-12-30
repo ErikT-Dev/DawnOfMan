@@ -6,6 +6,7 @@ import { clickTargetsUnder24Pixels } from "./clickTargetsUnder24Pixels";
 import { differingPixels } from "./differingPixels";
 import { islandWithBonuses } from "./islandWithBonuses";
 import { ownBoard } from "./ownBoard";
+import { partsWiderThanTheirPlace } from "./partsWiderThanTheirPlace";
 import { showMadeUpView } from "./showMadeUpView";
 import { startMatchOfTwo } from "./startMatchOfTwo";
 import { steadyMapPicture } from "./steadyMapPicture";
@@ -19,6 +20,7 @@ const TWO_DIGIT_COUNTS = {
   victoryPoints: 23,
   endPoints: 14,
 } as const;
+const CLEAR_ABOVE_AN_ICON_PX = 9;
 const WIDEST_EVENT_CARDS = ["Leafy Greens", "Waterbody", "Shrublands"] as const;
 const PARTS_IN_ORDER = [
   "Points",
@@ -44,6 +46,23 @@ function partOf(page: Page, name: string): Locator {
     .getByRole("region", { name, exact: true })
     .or(board.getByLabel(name, { exact: true }))
     .first();
+}
+
+async function expectClearSpaceAboveIcons(page: Page): Promise<void> {
+  const boxes = [
+    ...(await partOf(page, "Points").getByRole("term").all()),
+    ...(await partOf(page, "Tracks").getByRole("term").all()),
+    ...(await partOf(page, "Resources").getByRole("listitem").all()),
+  ];
+  expect(boxes.length).toBeGreaterThan(0);
+  for (const part of boxes) {
+    const clear = await part.evaluate((held) => {
+      const box = held.tagName === "LI" ? held : held.parentElement;
+      const icon = held.querySelector("svg");
+      return (icon?.getBoundingClientRect().top ?? 0) - (box?.getBoundingClientRect().top ?? 0);
+    });
+    expect(clear).toBeGreaterThanOrEqual(CLEAR_ABOVE_AN_ICON_PX);
+  }
 }
 
 async function expectCountsInside(card: Locator): Promise<void> {
@@ -126,6 +145,10 @@ test("the stats panel puts the most important first, lights up a bonus's tiles, 
       await expect(points).toHaveCount(1);
       await expectCountsInside(card);
     }
+  });
+  await test.step("no word on the board is cut, and the icons are clear of the edges of their boxes", async () => {
+    expect(await partsWiderThanTheirPlace(ownBoard(page))).toEqual([]);
+    await expectClearSpaceAboveIcons(page);
   });
   await test.step("the longest event names fit in the top bar", async () => {
     await expectEventSpotsBesideTheClock(page);

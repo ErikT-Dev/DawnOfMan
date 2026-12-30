@@ -212,3 +212,13 @@
   align-self: stretch;
   padding: 0 var(--space-medium);
 }
+
+@media (width < 1600px) {
+  .slate .draft {
+    padding: 8px 10px;
+  }
+
+  .slate .send {
+    padding: 0 10px;
+  }
+}

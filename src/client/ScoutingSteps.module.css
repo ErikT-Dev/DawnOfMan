@@ -45,14 +45,15 @@
 }
 
 .step {
+  composes: box from "./Boxes.module.css";
+
+  --box-edge-width: var(--box-edge-width-small);
+
   display: flex;
   flex: 1;
   align-items: center;
   gap: var(--space-small);
-  padding: 6px 10px;
-  border: 2px solid var(--colour-border);
-  border-radius: var(--radius-panel);
-  background: var(--colour-surface);
+  padding: 8px 12px;
   color: var(--colour-text-muted);
   font-size: var(--font-size-emphasis);
   line-height: 1.15;
@@ -64,15 +65,16 @@
   place-items: center;
   width: 26px;
   height: 26px;
-  border-radius: 50%;
   background: var(--colour-border);
+  clip-path: var(--rough-swatch);
   color: var(--colour-text);
   font-weight: var(--font-weight-bold);
   text-shadow: none;
 }
 
 .now {
-  border-color: var(--colour-tile-choice);
+  composes: marked from "./Boxes.module.css";
+
   background: var(--colour-step-now);
   color: var(--colour-selection);
   font-weight: var(--font-weight-bold);

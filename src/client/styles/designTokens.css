@@ -18,7 +18,7 @@
   --colour-soot: rgba(14, 10, 7, 0.46);
   --colour-soot-deep: rgba(10, 7, 5, 0.78);
   --colour-soot-under-mouse: rgba(62, 45, 28, 0.6);
-  --colour-button-quiet: #2b231a;
+  --colour-chip: #2b231a;
   --colour-overlay: rgba(10, 8, 6, 0.6);
   --colour-border: #5b4a35;
   --colour-divider: #3a2f23;
@@ -164,7 +164,6 @@
   --control-min-height: 44px;
   --radius-small: 3px;
   --radius-meter: 5px;
-  --radius-board: 6px;
   --radius-control: 8px;
   --radius-panel: 10px;
   --radius-chip: 12px;
@@ -218,6 +217,42 @@
     33% 74%,
     17% 94%,
     3% 78%
+  );
+  --brush-stroke-long: polygon(
+    0% 50%,
+    0.6% 18%,
+    3% 24%,
+    7% 8%,
+    12% 20%,
+    18% 4%,
+    25% 18%,
+    31% 6%,
+    38% 16%,
+    46% 0%,
+    53% 16%,
+    61% 5%,
+    68% 20%,
+    76% 6%,
+    83% 17%,
+    91% 4%,
+    97% 20%,
+    99.6% 14%,
+    100% 52%,
+    99.3% 88%,
+    95% 80%,
+    88% 96%,
+    81% 82%,
+    73% 98%,
+    65% 84%,
+    57% 95%,
+    49% 82%,
+    41% 100%,
+    33% 84%,
+    26% 97%,
+    19% 81%,
+    12% 95%,
+    5% 80%,
+    1% 92%
   );
   --slate: url("/rock-panels/slate.webp") 0 0 / 560px var(--colour-slate);
   --slate-carved: linear-gradient(var(--colour-carved) 0 0), var(--slate);

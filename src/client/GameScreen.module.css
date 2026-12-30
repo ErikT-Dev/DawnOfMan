@@ -487,18 +487,24 @@
 }
 
 .rejection {
+  composes: box marked from "./Boxes.module.css";
+
+  --box-edge-width: var(--box-edge-width-small);
+
   display: flex;
   flex-direction: column;
   gap: var(--space-small);
-  padding: var(--space-small);
-  border: 1px solid var(--colour-heading);
-  border-radius: var(--radius-panel);
+  padding: 9px;
 }
 
 .card {
-  padding: 2px var(--space-small);
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-panel);
+  composes: box from "./Boxes.module.css";
+
+  padding: 10px 12px;
+}
+
+.card + .card {
+  margin-top: 6px;
 }
 
 .stat {
@@ -518,6 +524,7 @@
 
 .cardHeading {
   margin: 0;
+  font-family: var(--font-painted);
   font-size: var(--font-size-body);
   color: var(--colour-heading);
 }
@@ -549,11 +556,11 @@
 }
 
 .hexPicture {
+  composes: box from "./Boxes.module.css";
+
   position: relative;
   flex: none;
   aspect-ratio: 272 / 200;
-  border-radius: var(--radius-control);
-  background: var(--colour-surface-sunken);
   overflow: hidden;
 }
 
@@ -599,10 +606,11 @@
 }
 
 .hexUnit {
-  padding: 3px 10px;
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-chip);
-  background: var(--colour-surface-sunken);
+  composes: box from "./Boxes.module.css";
+
+  --box-edge-width: var(--box-edge-width-small);
+
+  padding: 4px 10px;
   font-size: var(--font-size-small);
 }
 

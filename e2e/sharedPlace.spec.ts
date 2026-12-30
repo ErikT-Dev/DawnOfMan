@@ -4,6 +4,7 @@ import { changeMatchOn } from "./changeMatchOn";
 import { checkAccountScreen } from "./checkAccountScreen";
 import { differingPixels } from "./differingPixels";
 import { islandWithBonuses } from "./islandWithBonuses";
+import { partsWiderThanTheirPlace } from "./partsWiderThanTheirPlace";
 import { selectedTilePanel } from "./selectedTilePanel";
 import { showMadeUpView } from "./showMadeUpView";
 import { startMatchOfTwo } from "./startMatchOfTwo";
@@ -88,6 +89,10 @@ test("Find, the chat and the selected tile share the place under the tribes", as
     await expect(findPanel(page).getByRole("button", { name: "Clear" })).toBeInViewport({
       ratio: 1,
     });
+    for (const name of ["Close Find on the map", "Clear"]) {
+      const row = findPanel(page).getByRole("button", { name }).locator("..");
+      expect(await partsWiderThanTheirPlace(row)).toEqual([]);
+    }
     await checkAccountScreen(page, testInfo, "find-on-the-map");
     await page.getByRole("button", { name: "Chat", exact: true }).click();
     await expect(findPanel(page)).toHaveCount(0);
@@ -95,6 +100,7 @@ test("Find, the chat and the selected tile share the place under the tribes", as
     expect(
       await differingPixels(page, lit, await steadyMapPicture(page, [leftColumn(page)])),
     ).toBeLessThan(width * height * SHARE_OF_PANEL_SHADOWS);
+    expect(await partsWiderThanTheirPlace(chatPanel(page))).toEqual([]);
     await checkAccountScreen(page, testInfo, "chat-during-a-search");
   });
   await test.step("a selected tile takes the place of the chat, and Find comes back after it", async () => {
@@ -102,6 +108,7 @@ test("Find, the chat and the selected tile share the place under the tribes", as
     await unit.first().click();
     await expect(chatPanel(page)).toHaveCount(0);
     await expectWithinTheColumn(page, selectedTilePanel(page));
+    expect(await partsWiderThanTheirPlace(selectedTilePanel(page))).toEqual([]);
     await checkAccountScreen(page, testInfo, "tile-during-a-search");
     await page.getByRole("button", { name: /^Find \(/ }).click();
     await findPanel(page)

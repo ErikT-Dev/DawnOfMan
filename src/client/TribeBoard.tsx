@@ -47,7 +47,7 @@ export function TribeBoard(props: Props): ReactElement | null {
   const canPlayCards = isFreeToAct(view);
   return (
     <section className={stats["board"]} aria-labelledby={headingId}>
-      <h3 id={headingId} className={styles["panelHeading"]}>
+      <h3 id={headingId} className={styles["panelTitle"]}>
         {isOwnBoard ? (
           "Your board"
         ) : (

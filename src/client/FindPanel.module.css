@@ -61,31 +61,58 @@
 }
 
 .icon {
+  --chip: var(--colour-chip);
+  --chip-edge: var(--colour-border);
+
   position: relative;
-  box-sizing: border-box;
+  isolation: isolate;
   display: grid;
   place-items: center;
   width: 30px;
   height: 30px;
   padding: 0;
-  border: 2px solid var(--colour-border);
+  border: 0;
   border-radius: 9px;
-  background: var(--colour-button-quiet);
+  background: none;
   cursor: pointer;
 }
 
-.icon:hover {
-  border-color: var(--colour-heading);
+.icon::before,
+.icon::after {
+  position: absolute;
+  z-index: -1;
+  background: var(--chip-edge);
+  clip-path: var(--rough-swatch);
+  content: "";
+}
+
+.icon::before {
+  inset: 0;
+}
+
+.icon::after {
+  inset: 2px;
+  background: var(--chip);
 }
 
 .onPaper {
-  background: var(--colour-paper);
+  --chip: var(--colour-paper);
+  --chip-edge: var(--colour-paper-border);
+}
+
+.icon:hover {
+  --chip-edge: var(--colour-heading);
+}
+
+.icon:active {
+  filter: var(--button-pressed);
 }
 
 .icon[aria-pressed="true"] {
-  border-color: var(--colour-tile-choice);
-  background: var(--colour-chosen-line);
-  box-shadow: 0 0 10px var(--colour-tile-choice);
+  --chip: var(--colour-chosen-line);
+  --chip-edge: var(--colour-tile-choice);
+
+  filter: drop-shadow(0 0 4px var(--colour-tile-choice));
 }
 
 .drawing,
@@ -95,12 +122,12 @@
   height: 22px;
 }
 
-.icon[data-is-empty="true"][aria-pressed="false"] {
-  border-color: var(--colour-divider);
+.icon[data-is-empty="true"][aria-pressed="false"]:not(:hover) {
+  --chip-edge: var(--colour-divider);
 }
 
 .onPaper[data-is-empty="true"][aria-pressed="false"] {
-  background: color-mix(in srgb, var(--colour-paper) 45%, var(--colour-button-quiet));
+  --chip: color-mix(in srgb, var(--colour-paper) 45%, var(--colour-chip));
 }
 
 .icon[data-is-empty="true"][aria-pressed="false"] > .drawing {
@@ -138,12 +165,16 @@
 
 @media (width < 1600px) {
   .header h2 {
-    font-size: var(--font-size-body);
+    font-size: var(--font-size-detail);
     letter-spacing: 0;
     white-space: nowrap;
   }
 
+  .header {
+    gap: var(--space-tiny);
+  }
+
   .button {
-    padding: 0 var(--space-small);
+    padding: 0 6px;
   }
 }
