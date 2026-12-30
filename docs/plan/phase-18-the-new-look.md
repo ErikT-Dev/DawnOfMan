@@ -197,6 +197,12 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **On screens narrower than 1920 px the number of tiles in "Your tile bonuses" stands below what the bonus gives,** so that "Leafy Greens" stays on one line. Option: beside it, and the name on two lines. (Q207.5)
 - **On screens narrower than 1920 px the boxes on the stats board have 10 px clear above the icon and 8 below,** in place of 12 and 10, so that no word is cut. Option: 12 and 10 everywhere, and more scrolling. (Q207.6)
 - **"Card 10" above a card on another tribe's board is in the painted font,** like other headings. Option: plain. (Q207.7)
+- **The 3 cards to take each have a different uneven edge,** as in your picture of Discoveries. Option: the same edge three times. (Q208.1)
+- **The large picture of a tech has uneven edges too,** like the small one on its card. Option: smooth, as before. Shows up when pointing at a tech. (Q208.2)
+- **On screens larger than 1920x1080 the large picture of a tech no longer runs off the screen.** That was a fault from before the phase. (Q208.3)
+- **Discoveries has the same large pictures and text on a small screen,** so at 1280x720 a player scrolls down to their own cards. Option: smaller pictures and text there. (Q208.4)
+- **The line around a free holding place is fainter than around a free place in the waiting room,** as in your picture. Option: the same line. (Q208.5)
+- **The check that text can be read covers the light hide of the cards too.** Option: only by eye. (Q208.7)
 - **The check that text can be read covers the 4 painted labels too.** Option: only by eye. (Q194.6)
 - **The spec says that the large picture of the selected tile shows its pieces and its event** (UI2.5), as built in item 5.2. Option: none. (Q193.2)
 
@@ -225,6 +231,7 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **`tools/harness/HOME_PICTURES.ts` again:** the budget `home-pictures` counts the painted tent too. The limit stays 300 KB. (Q201.5, item 12.2)
 - **`tools/harness/HOME_PICTURES.ts` once more:** the budget `home-pictures` counts the broken line of a free place too. The limit stays 300 KB. (Q204.6, item 13.1)
 - **`tools/harness/MATCH_PICTURES.ts` again:** the budget `match-pictures` counts the broken line of a tribe that has left too. The limit stays 700 KB. (Q206.6, item 10.1)
+- **`tools/harness/MATCH_PICTURES.ts` once more:** the budget `match-pictures` counts the light hide of the cards too. The limit stays 700 KB. (Q208.6, item 11.1)
 
 ## Waiting for the owner
 
@@ -543,7 +550,16 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
     layers so that its count can stick out. The Give up buttons and tick boxes need nothing more.
   - **For 11.1 and 11.2:** `--brush-stroke-long` in `designTokens.css` is for a bar of 200 px and longer, `--brush-stroke` for a short one. A box that sticks to its place over other text needs a ground of its own (`background: var(--slate)`), as `.vote` and `.asked` in `EndOfMatch.module.css` have. `partsWiderThanTheirPlace(locator)` checks a window for cut words; it also reports what sticks out on purpose.
   - **For 11.2:** the vote is done and was looked at in a window too. The box of a refused action is done, but was looked at in the stats panel only.
-- [ ] **11.1 Discoveries** (large). Point 9, `approved-discoveries.png`. Light hide, calm in the middle (`paint-page.js`, kinds `card` and `pale`), solid dark boxes behind text (`solid`), larger tech pictures with uneven edges, broken outline for a free place, tick box.
+- [x] **11.1 Discoveries** (large). Point 9, `approved-discoveries.png`. Light hide, calm in the middle (`paint-page.js`, kinds `card` and `pale`), solid dark boxes behind text (`solid`), larger tech pictures with uneven edges, broken outline for a free place, tick box.
+  - **Done (2026-12-30).** The cards to take are pieces of light hide, calm in the middle and rough only near their uneven edges; the cards held are dark boxes that hide the lines of the slate, and a free holding place has a faint, broken line. The pictures of the techs are 76 px wide in place of 60, with uneven edges,
+    and the text beside them is 15 px in place of 13. The tick box was done in 9.2. The light hide is 3 pictures (20 KB) from `node art/boxes/paint_boxes.mjs`, drawn by `light_hide.mjs` (Q208).
+  - **Mended on the way:** on screens larger than 1920x1080 the large picture of a tech ran off the screen for most cards, also before the phase. A new test in `discoveryCards.spec.ts` shows the cards with the longest texts and finds cut words and a large picture that is not whole on the screen.
+  - **Checks:** full check green in 4.66 minutes (3.75 at item 10.2; the cause was not looked into). `match-pictures` 205 of 700 KB, `initial-download` 161 of 200, `game-screen-code` 432 of 600. Browser tests, local, after the last visual change, all pass: `discoveryCards` and `techPictures` at all three sizes, `clickTargets` and `closeVoteAndLeaving` at 1280x720.
+    Looked at: the window at all three sizes beside the approved picture, with long texts, a choice, mastering and the large picture. Not looked at: a list of complete cards. The new screenshots are not committed (the finisher's).
+  - **For 11.2:** a dark box that hides the lines of the slate, for a tradition: `composes: box` with `background-color: var(--colour-soot-solid)`, as `.held` in `DiscoveriesWindow.module.css`; the padding there is 22 px. `showMadeUpView` with a changed view (as in `e2e/viewWithCards.ts`) shows a window with any contents without playing to it,
+    and `partsWiderThanTheirPlace` checks it. `GameDialog` itself was not changed; only `.painting` in its styles, which Discoveries alone uses.
+  - **For 17.1:** the light hide is `.light` in `Hide.module.css`: `border-image: url("/hide-panels/light-hide.webp") 64 fill / 64px / 6px round`, with `light-hide-2.webp` and `-3` for the neighbours, text in `--colour-text-on-light-hide` and headings in `--colour-heading-on-light-hide`. One picture is ground and edge together and fits any size; a box less than about 140 px high needs
+    a smaller width than 64 px, or a thin seam shows across it. Keep about 22 px of padding. The pale hide of the page (`pale` in `paint-page.js`) is not painted yet: give `lightHideColourAt(seed, colours)` its three colours. `clip-path: var(--rough-picture)` with `filter: var(--shadow-around-picture)` on the element around it gives a tech's picture its uneven, dark edge.
 - [ ] **11.2 Traditions, match record, menu and questions** (large). `approved-traditions.png`; `GameDialog`, `TraditionsWindow`, the match record in a window, leaving, close vote, and the choices that open in a window.
 - [x] **12.1 The home picture** (small). Point 1. `approved-lobby.png` as WebP (185 KB at quality 55), from the scene `hunt` in tone `warm` of the same generator as 3.2. The 3 old pictures, `HOME_PICTURES.ts`, `HomePicture.ts`, `homePictureOfVisit.ts` with its test, `showHomePicture.ts` and
   the scripts `background_*.py`, `backgrounds.py` and `cave_paintings.mjs` go when nothing else uses them; the stored key `dawn-of-man.home-picture` is no longer read. `e2e/homePictures.spec.ts`: the same picture on every screen and every visit, and every screen readable on it. `tools/harness/HOME_PICTURES.ts` with its
