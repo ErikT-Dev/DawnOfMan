@@ -204,15 +204,14 @@ describe("GameScreen abilities, payments and later choices", () => {
     });
     openDiscoveries();
     const discover = screen.getByRole("list", { name: "Cards held" });
-    fireEvent.click(within(discover).getByRole("checkbox", { name: "Gathering" }));
-    fireEvent.click(within(discover).getByRole("checkbox", { name: "Container" }));
+    fireEvent.click(within(discover).getByRole("radio", { name: "Gathering" }));
     expect(choicesIn("Choice for Gathering")).toEqual(["Berry Eating", "Root Eating"]);
     pressChoice("Choice for Gathering", "Root Eating");
-    fireEvent.click(within(discover).getByRole("button", { name: "Discover 2 techs, card 16" }));
+    fireEvent.click(within(discover).getByRole("button", { name: "Discover, card 16" }));
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({
         type: "discover",
-        techs: ["Gathering", "Container"],
+        techs: ["Gathering"],
         choices: { Gathering: "Root Eating" },
       }),
     ]);
@@ -223,10 +222,9 @@ describe("GameScreen abilities, payments and later choices", () => {
       viewWithTribes({ cards: [{ card: 16, discovered: [], mastered: [], chosen: {} }] }),
     );
     openDiscoveries();
-    fireEvent.click(screen.getByRole("checkbox", { name: "Gathering" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Gathering" }));
     expect(screen.queryByRole("group", { name: "Choice for Gathering" })).toBeNull();
-    fireEvent.click(screen.getByRole("checkbox", { name: "Container" }));
-    fireEvent.click(screen.getByRole("button", { name: "Discover 2 techs, card 16" }));
+    fireEvent.click(screen.getByRole("button", { name: "Discover, card 16" }));
     expect(rooms.room.sentMessages()[0]).not.toHaveProperty("choices");
   });
 

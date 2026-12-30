@@ -21,7 +21,7 @@ const PENDING_INTENT_TEXTS: Readonly<Record<GameIntent["type"], string>> = {
   receive_spirit_guidance: "Receiving the spirit guidance.",
   take_card: "Taking the card.",
   steal_card: "Stealing the card.",
-  discover: "Discovering the techs.",
+  discover: "Learning the discovery.",
   master: "Mastering.",
   use_ability: "Using the ability.",
   pay: "Paying for the tech.",

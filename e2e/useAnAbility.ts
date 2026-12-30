@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import type { CardToUse } from "./CardToUse";
 import { closeGameWindow } from "./closeGameWindow";
-import { discoverTechs } from "./discoverTechs";
+import { discoverTech } from "./discoverTech";
 import { ownBoard } from "./ownBoard";
 import { rowCardTechs } from "./rowCardTechs";
 import { takeCard } from "./takeCard";
@@ -15,14 +15,11 @@ async function foodOf(page: Page): Promise<number> {
   return Number(FOOD_TRACK.exec(tracks)?.groups?.["food"] ?? "-1");
 }
 
-export async function useAnAbility(
-  page: Page,
-  { card, tech, otherTech }: CardToUse,
-): Promise<void> {
+export async function useAnAbility(page: Page, { card, tech }: CardToUse): Promise<void> {
   const cardName = String(card);
   expect((await rowCardTechs(page, cardName)).join()).toContain(`${tech} Ability: `);
   await takeCard(page, cardName);
-  await discoverTechs(page, [tech, otherTech]);
+  await discoverTech(page, tech);
   await closeGameWindow(page);
   const abilities = ownBoard(page).getByRole("list", { name: "Abilities" });
   const use = abilities.getByRole("button", { name: `Use ${tech}`, exact: true });

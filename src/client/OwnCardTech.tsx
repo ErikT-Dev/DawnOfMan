@@ -22,16 +22,17 @@ export function OwnCardTech(props: Props): ReactElement {
   const { held, tech, gatheringOptions, canPick, picks } = props;
   const isDiscovered = held.discovered.includes(tech.name);
   const notes = heldTechNotes(held, tech.name);
-  const chosen = picks.choices[tech.name];
+  const isPicked = picks.picked === tech.name;
   const heading =
     canPick && !isDiscovered ? (
       <label className={styles["techPick"]}>
         <input
-          className={boxes["tick"]}
-          type="checkbox"
-          checked={picks.picked.includes(tech.name)}
+          className={boxes["ring"]}
+          type="radio"
+          name="discovery-to-learn"
+          checked={isPicked}
           onChange={() => {
-            picks.toggle(tech.name);
+            picks.pick(tech.name);
           }}
         />
         <b>{tech.name}</b>
@@ -51,14 +52,12 @@ export function OwnCardTech(props: Props): ReactElement {
           <StatText text={notes.join(", ")} tone="own-light" />
         </em>
       )}
-      {canPick && chosen !== undefined ? (
+      {canPick && isPicked && picks.option !== undefined ? (
         <TechChoice
           tech={tech.name}
           options={discoverOptionsOf(tech, gatheringOptions)}
-          chosen={chosen}
-          onChoose={(option) => {
-            picks.choose(tech.name, option);
-          }}
+          chosen={picks.option}
+          onChoose={picks.choose}
         />
       ) : null}
     </DiscoveryCardTech>

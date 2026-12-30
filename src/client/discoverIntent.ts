@@ -1,13 +1,7 @@
 import type { DiscoverIntent } from "../shared/DiscoverIntent";
 
-export function discoverIntent(
-  techs: ReadonlyArray<string>,
-  choices: Readonly<Record<string, string>>,
-): DiscoverIntent {
-  const chosen = Object.fromEntries(
-    Object.entries(choices).filter(([tech]) => techs.includes(tech)),
-  );
-  return Object.keys(chosen).length === 0
-    ? { type: "discover", techs }
-    : { type: "discover", techs, choices: chosen };
+export function discoverIntent(tech: string, option: string | undefined): DiscoverIntent {
+  return option === undefined
+    ? { type: "discover", techs: [tech] }
+    : { type: "discover", techs: [tech], choices: { [tech]: option } };
 }

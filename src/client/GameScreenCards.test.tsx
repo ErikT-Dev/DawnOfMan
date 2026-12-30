@@ -85,7 +85,7 @@ describe("GameScreen discovery cards", () => {
     openDiscoveries();
     expect(buttonNames("Card row")).toEqual([]);
     expect(buttonNames("Cards held")).toEqual([]);
-    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.queryByRole("radio")).toBeNull();
     expect(screen.queryByRole("list", { name: "Mastering" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     fireEvent.click(screen.getByRole("button", { name: "Bob's board" }));
@@ -115,74 +115,57 @@ describe("GameScreen discovery cards", () => {
     expect(screen.getByRole("status").textContent).toBe("Stealing the card.");
   });
 
-  it("discovers the techs ticked, with the option chosen for a Choose one tech", () => {
+  it("learns the one discovery chosen, with the option chosen for a Choose one discovery", () => {
     const rooms = openWithView(
       viewWithTribes({
         cards: [{ card: 25, discovered: ["Fire Control"], mastered: [], chosen: {} }],
       }),
     );
     openDiscoveries();
-    const discover = screen.getByRole("list", { name: "Cards held" });
-    expect(
-      within(discover)
-        .getAllByRole("checkbox")
-        .map((box) => box.parentElement?.textContent),
-    ).toEqual(["Fire Cult", "Fire"]);
+    const held = within(screen.getByRole("list", { name: "Cards held" }));
+    expect(held.getAllByRole("radio").map((choice) => choice.parentElement?.textContent)).toEqual([
+      "Fire Cult",
+      "Fire",
+    ]);
     expect(buttonNames("Cards held")).toEqual([]);
-    fireEvent.click(within(discover).getByRole("checkbox", { name: "Fire" }));
-    fireEvent.click(within(discover).getByRole("checkbox", { name: "Fire Cult" }));
+    fireEvent.click(held.getByRole("radio", { name: "Fire" }));
     expect(choicesIn("Choice for Fire")).toEqual([
       "Health +1 Health",
       "Opportunity +1 Opportunity",
     ]);
     pressChoice("Choice for Fire", "Opportunity +1 Opportunity");
-    fireEvent.click(within(discover).getByRole("button", { name: "Discover 2 techs, card 25" }));
+    fireEvent.click(held.getByRole("button", { name: "Discover, card 25" }));
     expect(rooms.room.sentMessages()).toEqual([
       expect.objectContaining({
         type: "discover",
-        techs: ["Fire", "Fire Cult"],
+        techs: ["Fire"],
         choices: { Fire: "Opportunity +1 Opportunity" },
       }),
     ]);
-    expect(screen.getByRole("status").textContent).toBe("Discovering the techs.");
+    expect(screen.getByRole("status").textContent).toBe("Learning the discovery.");
+    expect(buttonNames("Cards held")).toEqual([]);
   });
 
-  it("discovers techs of two cards together, from the button of either card", () => {
+  it("moves the choice when a discovery of another card is chosen, and only that card's button learns it", () => {
     const rooms = openWithView(
       viewWithTribes({
-        cards: [4, 7, 9].map((card) => ({ card, discovered: [], mastered: [], chosen: {} })),
+        cards: [25, 7, 9].map((card) => ({ card, discovered: [], mastered: [], chosen: {} })),
       }),
     );
     openDiscoveries();
     const held = within(screen.getByRole("list", { name: "Cards held" }));
-    fireEvent.click(held.getByRole("checkbox", { name: "Mating Call" }));
-    fireEvent.click(
-      within(held.getByRole("list", { name: "Card 4 techs" })).getByRole("checkbox", {
-        name: "Animal Matter",
-      }),
-    );
+    fireEvent.click(held.getByRole("radio", { name: "Fire" }));
     expect(buttonNames("Cards held")).toEqual([
-      "Discover 2 techs, card 4",
-      "Discover 2 techs, card 7",
+      "Health +1 Health",
+      "Opportunity +1 Opportunity",
+      "Discover, card 25",
     ]);
-    fireEvent.click(held.getByRole("button", { name: "Discover 2 techs, card 4" }));
-    expect(rooms.room.sentMessages()).toEqual([
-      expect.objectContaining({ type: "discover", techs: ["Mating Call", "Animal Matter"] }),
+    fireEvent.click(held.getByRole("radio", { name: "Mating Call" }));
+    expect(held.getAllByRole("radio", { checked: true })).toEqual([
+      held.getByRole("radio", { name: "Mating Call" }),
     ]);
-    expect(buttonNames("Cards held")).toEqual([]);
-  });
-
-  it("discovers a single tech without choices", () => {
-    const rooms = openWithView(
-      viewWithTribes({
-        cards: [
-          { card: 7, discovered: ["Different Sounds", "Body Language"], mastered: [], chosen: {} },
-        ],
-      }),
-    );
-    openDiscoveries();
-    fireEvent.click(screen.getByRole("checkbox", { name: "Mating Call" }));
-    fireEvent.click(screen.getByRole("button", { name: "Discover 1 tech, card 7" }));
+    expect(buttonNames("Cards held")).toEqual(["Discover, card 7"]);
+    fireEvent.click(held.getByRole("button", { name: "Discover, card 7" }));
     const [sent] = rooms.room.sentMessages();
     expect(sent).toEqual(expect.objectContaining({ type: "discover", techs: ["Mating Call"] }));
     expect(sent).not.toHaveProperty("choices");

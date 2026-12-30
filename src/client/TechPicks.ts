@@ -1,7 +1,7 @@
 export type TechPicks = {
-  readonly picked: ReadonlyArray<string>;
-  readonly choices: Readonly<Record<string, string>>;
-  readonly toggle: (tech: string) => void;
-  readonly choose: (tech: string, option: string) => void;
+  readonly picked: string | null;
+  readonly option: string | undefined;
+  readonly pick: (tech: string) => void;
+  readonly choose: (option: string) => void;
   readonly clear: () => void;
 };

@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import type { CardToUse } from "./CardToUse";
 import { discoveriesWindow } from "./discoveriesWindow";
-import { discoverTechs } from "./discoverTechs";
+import { discoverTech } from "./discoverTech";
 import { ownBoard } from "./ownBoard";
 import { rowCardTechs } from "./rowCardTechs";
 import { takeCard } from "./takeCard";
@@ -16,20 +16,15 @@ async function craftOf(page: Page): Promise<number> {
   return Number(CRAFT_TRACK.exec(tracks)?.groups?.["craft"] ?? "-1");
 }
 
-export async function takeAMasterCard(
-  page: Page,
-  { card, tech, otherTech }: CardToUse,
-): Promise<void> {
+export async function takeAMasterCard(page: Page, { card, tech }: CardToUse): Promise<void> {
   const cardName = String(card);
   expect((await rowCardTechs(page, cardName)).join()).toContain(`${tech} ${MASTER_TECH}`);
   await takeCard(page, cardName);
   const techs = discoveriesWindow(page)
     .getByRole("list", { name: "Cards held", exact: true })
     .getByRole("list", { name: `Card ${cardName} techs`, exact: true });
-  await discoverTechs(page, [tech, otherTech]);
-  for (const name of [tech, otherTech]) {
-    await expect(techs).toContainText(`✓ ${name}`);
-  }
+  await discoverTech(page, tech);
+  await expect(techs).toContainText(`✓ ${tech}`);
   const mastered = techs.getByText(MASTERED);
   await expect(mastered).toHaveCount(0);
   const craftBefore = await craftOf(page);

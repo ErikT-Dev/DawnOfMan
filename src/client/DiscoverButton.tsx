@@ -7,14 +7,13 @@ import dialog from "./GameDialog.module.css";
 
 type Props = {
   readonly held: HeldCard;
-  readonly text: string;
-  readonly picked: ReadonlyArray<string>;
+  readonly picked: string | null;
   readonly canAct: boolean;
   readonly onDiscover: () => void;
 };
 
 export function DiscoverButton(props: Props): ReactElement | null {
-  const { held, text, picked, canAct, onDiscover } = props;
+  const { held, picked, canAct, onDiscover } = props;
   const names = cardTechsOf(held.card).map(({ name }) => name);
   if (names.every((name) => held.discovered.includes(name))) {
     return null;
@@ -23,11 +22,11 @@ export function DiscoverButton(props: Props): ReactElement | null {
     <button
       type="button"
       className={`${dialog["button"] ?? ""} ${styles["cardAction"] ?? ""}`}
-      aria-label={`${text}, card ${String(held.card)}`}
-      disabled={!canAct || !names.some((name) => picked.includes(name))}
+      aria-label={`Discover, card ${String(held.card)}`}
+      disabled={!canAct || !names.some((name) => name === picked)}
       onClick={onDiscover}
     >
-      <ButtonText text={text} />
+      <ButtonText text="Discover" />
     </button>
   );
 }

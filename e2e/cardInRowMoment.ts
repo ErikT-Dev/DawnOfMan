@@ -48,13 +48,12 @@ function cardToUse(
   { isWanted, intentFor, gainOf }: TechUse,
 ): CardToUse | null {
   const tech = techs.find(isWanted);
-  const other = techs.find((candidate) => candidate !== tech);
-  if (tech === undefined || other === undefined || !state.cardRow.includes(card)) {
+  if (tech === undefined || !state.cardRow.includes(card)) {
     return null;
   }
   const discovered = afterIntents(state, seat, [
     { type: "take_card", card },
-    { type: "discover", techs: [tech.name, other.name] },
+    { type: "discover", techs: [tech.name] },
   ]);
   if (discovered === null) {
     return null;
@@ -62,7 +61,7 @@ function cardToUse(
   const tribe = tribeOf(discovered, seat);
   const used = afterIntents(discovered, seat, [intentFor(tech, tribe)]);
   const isGain = used !== null && gainOf(tribeOf(used, seat)) > gainOf(tribe);
-  return isGain ? { card, tech: tech.name, otherTech: other.name } : null;
+  return isGain ? { card, tech: tech.name } : null;
 }
 
 export function cardInRowMoment(use: TechUse): MatchMoment<CardToUse> {
