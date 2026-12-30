@@ -267,7 +267,7 @@
           - { card: 25 }
       "2": *other
   when:
-    - { action: discover, techs: [Fire, Fire Cult], choices: { Fire: "Opportunity +1 Opportunity" } }
+    - { action: discover, techs: [Fire], choices: { Fire: "Opportunity +1 Opportunity" } }
     - { action: forage, at: "0,-1" }
   then:
     tribes:
@@ -275,7 +275,7 @@
         resources: { Production: 1, Opportunity: 2 }
         cards:
           - card: 25
-            discovered: [Fire, Fire Cult]
+            discovered: [Fire]
             chosen: { Fire: "Opportunity +1 Opportunity" }
 
 - name: A second tech with the same effect before the brackets gives the effect in the brackets
@@ -593,7 +593,7 @@
           - { card: 32 }
       "2": *other
   when:
-    - { action: discover, techs: [Club, Weapons] }
+    - { action: discover, techs: [Club] }
     - { action: end_turn }
     - { action: end_turn, by: 2 }
   then:
@@ -649,7 +649,7 @@
           - { card: 110 }
       "2": *other
   when:
-    - { action: discover, techs: [Labor Division, Property] }
+    - { action: discover, techs: [Labor Division] }
     - { action: end_turn }
     - { action: end_turn, by: 2 }
   then:
@@ -925,7 +925,7 @@
         cards:
           - { card: 5, discovered: [Berry Eating] }
   when:
-    - { action: discover, techs: [Gathering, Container], choices: { Gathering: Berry Eating } }
+    - { action: discover, techs: [Gathering], choices: { Gathering: Berry Eating } }
     - { action: forage, at: "0,0" }
   then:
     tribes:
@@ -944,12 +944,12 @@
           - { card: 16 }
       "2": *other
   when:
-    - { action: discover, techs: [Gathering, Container] }
+    - { action: discover, techs: [Gathering] }
   then:
     tribes:
       "1":
         cards:
-          - { card: 16, discovered: [Gathering, Container] }
+          - { card: 16, discovered: [Gathering] }
 
 - name: Gathering's choice can be made later as a free action
   covers: [D7.26]

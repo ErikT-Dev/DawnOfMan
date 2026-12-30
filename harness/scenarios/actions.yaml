@@ -160,7 +160,7 @@
         cards:
           - { card: 5 }
 
-- name: Discovering costs 1 Idea and 1 Action and discovers 2 techs
+- name: Discovering costs 1 Idea and 1 Action and discovers 1 tech
   covers: [A1.4, D5.2]
   given:
     hexes: *map
@@ -173,14 +173,14 @@
         resources: { Production: 1, Idea: 1 }
       "2": *other
   when:
-    - { action: discover, techs: [Scanning Nature, Curiosity] }
+    - { action: discover, techs: [Scanning Nature] }
   then:
     tribes:
       "1":
         action: 1
         resources: { Production: 1 }
         cards:
-          - { card: 1, discovered: [Scanning Nature, Curiosity] }
+          - { card: 1, discovered: [Scanning Nature] }
 
 - name: Mastering costs 1 Action and 1 Production and gives 2 craft
   covers: [A1.4, A2.2]

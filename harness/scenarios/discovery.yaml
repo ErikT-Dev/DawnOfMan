@@ -350,68 +350,6 @@
   then:
     rejected: holding_places_full
 
-- name: Discovering costs 1 Idea and 1 Action and discovers 2 techs in any order
-  covers: [D5.2, D5.3, A1.4]
-  given:
-    hexes: *map
-    tribes:
-      "1":
-        units: *twoUnits
-        resources: { Production: 1, Idea: 1 }
-        cards:
-          - { card: 1 }
-      "2": *other
-  when:
-    - { action: discover, techs: [Scanning Nature, Curiosity] }
-  then:
-    tribes:
-      "1":
-        resources: { Production: 1 }
-        action: 1
-        cards:
-          - { card: 1, discovered: [Scanning Nature, Curiosity] }
-
-- name: The two techs discovered can be on different cards
-  covers: [D5.2]
-  given:
-    hexes: *map
-    tribes:
-      "1":
-        units: *twoUnits
-        resources: { Production: 1, Idea: 1 }
-        cards:
-          - { card: 1 }
-          - { card: 2 }
-      "2": *other
-  when:
-    - { action: discover, techs: [Learning, Throwing] }
-  then:
-    tribes:
-      "1":
-        cards:
-          - { card: 1, discovered: [Learning] }
-          - { card: 2, discovered: [Throwing] }
-
-- name: The only tech left to discover can be discovered alone
-  covers: [D5.2, D6.1]
-  given:
-    hexes: *map
-    tribes:
-      "1":
-        units: *twoUnits
-        resources: { Production: 1, Idea: 1 }
-        cards:
-          - { card: 1, discovered: [Learning, Scanning Nature] }
-      "2": *other
-  when:
-    - { action: discover, techs: [Curiosity] }
-  then:
-    tribes:
-      "1":
-        complete: []
-        cards:
-          - { card: 1, discovered: [Learning, Scanning Nature, Curiosity] }
-
 - name: A card with no Master tech is complete once it is also mastered
   covers: [D6.1, D6.2, A2.1, A2.2]
   given:
@@ -444,7 +382,7 @@
           - { card: 1 }
       "2": *other
   when:
-    - { action: discover, techs: [Learning, Curiosity] }
+    - { action: discover, techs: [Learning] }
   then:
     rejected: cannot_pay
 
@@ -460,7 +398,7 @@
           - { card: 1, discovered: [Learning] }
       "2": *other
   when:
-    - { action: discover, techs: [Learning, Curiosity] }
+    - { action: discover, techs: [Learning] }
   then:
     rejected: tech_not_held
 
@@ -476,7 +414,7 @@
           - { card: 1 }
       "2": *other
   when:
-    - { action: discover, techs: [Learning, Rain Cover] }
+    - { action: discover, techs: [Rain Cover] }
   then:
     rejected: tech_not_held
 
@@ -493,7 +431,7 @@
           - { card: 5 }
       "2": *other
   when:
-    - { action: discover, techs: [Berry Eating, Rain Cover] }
+    - { action: discover, techs: [Berry Eating] }
     - { action: forage, at: "0,0" }
   then:
     tribes:
@@ -515,7 +453,7 @@
           - { card: 9 }
       "2": *other
   when:
-    - { action: discover, techs: [Eating Earth, Digging] }
+    - { action: discover, techs: [Eating Earth] }
     - { action: forage, at: "0,1" }
   then:
     tribes:
@@ -621,15 +559,15 @@
       "2": *other
   when:
     - action: discover
-      techs: [Shamanism, Psychedelics]
-      choices: { Shamanism: "Culture +1 Culture", Psychedelics: "Health +1 Health" }
+      techs: [Psychedelics]
+      choices: { Psychedelics: "Health +1 Health" }
   then:
     tribes:
       "1":
         cards:
           - card: 29
-            discovered: [Shamanism, Psychedelics]
-            chosen: { Shamanism: "Culture +1 Culture", Psychedelics: "Health +1 Health" }
+            discovered: [Psychedelics]
+            chosen: { Psychedelics: "Health +1 Health" }
 
 - name: A Choose one tech cannot be discovered without its choice
   covers: [D6.3, D7.5]
@@ -643,7 +581,7 @@
           - { card: 29 }
       "2": *other
   when:
-    - { action: discover, techs: [Shamanism, Medicine Man] }
+    - { action: discover, techs: [Shamanism] }
   then:
     rejected: invalid_choice
 

@@ -191,7 +191,7 @@
           - { card: 17 }
       "2": *other
   when:
-    - { action: discover, techs: [Counting, Reasoning] }
+    - { action: discover, techs: [Counting] }
   then:
     tribes:
       "1":
@@ -210,7 +210,7 @@
           - { card: 55 }
       "2": *other
   when:
-    - { action: discover, techs: [Ivory, Over Cliff Run] }
+    - { action: discover, techs: [Ivory] }
   then:
     tribes:
       "1":
@@ -229,7 +229,7 @@
       "2": *other
   when:
     - action: discover
-      techs: [Life on Ground, Rock Shelters]
+      techs: [Life on Ground]
       choices: { Life on Ground: "Opportunity +1 Opportunity" }
   then:
     tribes:
