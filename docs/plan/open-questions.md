@@ -7050,3 +7050,15 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      again at every new round.
   5. **The simulator checks the offers of the player whose turn it is after every 4th step**, not after every step, to keep `check-time` low. Option: every step.
 - **Where:** `src/rules/actionChecksOf.ts` and the files it uses, `src/shared/ActionChecks.ts`, `src/shared/closeVoteRefusalOf.ts`, `tools/simulator/findOfferedActionProblems.ts`; a new scenario in `unavailable-actions.yaml`.
+
+## Q223. The order in the saved state, and matches saved before it (phase 19, item 5.1)
+
+- **From:** the builder of item 5.1 (2026-12-30).
+- **Questions and solutions.** The saved format itself is hard to undo after the deploy (Q213.1); the rest is easy.
+  1. **How the order is kept.** Every unit and settlement of a tribe has a number (`id`) that it keeps for the whole match, and the tribe has the list of these numbers in its order (`pieceOrder`) and the next free number (`nextPieceId`). A lost piece's number is not
+     given to another one, so the screen can follow a unit when it moves (item 11). Option: a place on each piece, which changes for all later pieces when one is added.
+  2. **No view shows the numbers or the order yet**, not even the player's own; item 5.2 adds them to `own`.
+  3. **How a match says that it cannot be replayed.** The replay export has a new field `isReplayable`. It is true only when the match was saved in the present version from its start. A migrated match has `migratedFrom: 9` in its stored setup, which its replay record keeps too.
+     Option: only the version number, which would say 10 for such a match.
+  4. **Only version 9 is migrated.** A room saved in any other older version closes, as before. The migration is one write when the room wakes for the first time after the deploy.
+- **Where:** `src/rules/withPiecesNumbered.ts`, `withNewUnit.ts`, `withNewSettlement.ts`, `withoutPiece.ts`; `src/server/migrateSavedMatch.ts`, `withPieceOrder.ts`, `exportedReplayOf.ts`; the test `src/server/migratedMatch.test.ts` with two saves made by the code on master.

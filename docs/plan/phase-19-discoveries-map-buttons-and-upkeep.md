@@ -147,6 +147,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **Hard to undo. Matches and saved games from before the deploy go on**, with the new rules and the starting order (units
   first, then settlements). They can no longer be played back from the beginning to look into a fault. Option: close them all for good. After the deploy the older version
   of the site could not open them any more. Shows up in the list of saved games. (Q213.1)
+- **The export of a match for the people who run the site says whether it can be replayed**, which is "no" for matches begun before the deploy. Option: only the version number, which would be misleading. Players see nothing of it. (Q223.3)
 
 **The rules and the word**
 
@@ -233,6 +234,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - `harness/required.yaml`: 1 new scenario of `unavailable-actions.yaml`, about missing experience, with phase 19. (item 4.2)
 - `tools/harness/` (`whyNotForThen.ts`, `SITE_DRIVER.ts`, `readSiteThen.ts`, `deliveredForThen.ts`; new `whyNoCloseVoteForThen.ts`, `receiveEverythingSent.ts`): they read the reasons for the tribe's actions and the close vote. (item 4.2)
 - `tools/simulator/` (`findOfferedActionProblems.ts` and the 4 files it uses, new; `findOutcomeProblems.ts`, `MEASURED_INVARIANTS.ts`, `findViewProblems.ts`): the new invariant that what is offered is accepted and what is greyed out is refused. (item 4.2)
+- `tools/simulator/invariantChecks.test.ts` and `settlementInvariantChecks.test.ts`: the units and settlements they make up have a number. (item 5.1)
 
 ## Waiting for the owner
 
@@ -338,10 +340,15 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
   - **For 8.1, 8.2:** `own.boardActions` (`payableBoardActionsOf.ts`) is still there, because the board uses it; it ignores whose turn it is. When the board's buttons use `actionChecks`, it can go, together with the driver's `board_actions`. `discover` and `master` are one check for the
     tribe, since all discoveries and masterings cost the same: a card with nothing left to learn needs its own look at the card. The close vote's reason is `closeVoteRefusalOf(room, view.round)`.
   - **For 5.2, 6.2:** the simulator checks the offers after every 4th step (`STEPS_PER_OFFER_CHECK`).
-- [ ] **5.1 The order in the saved state** (large). Point 6; `tribe-order.yaml`, V2.4. Units have no id today: they are known by their tile, and a settlement can share its tile with a unit. A number on each `Unit` and `Settlement` in the state would survive moving, training and escaping by
+- [x] **5.1 The order in the saved state** (large). Point 6; `tribe-order.yaml`, V2.4. Units have no id today: they are known by their tile, and a settlement can share its tile with a unit. A number on each `Unit` and `Settlement` in the state would survive moving, training and escaping by
   itself, because the transitions copy the piece; a list of tiles would have to follow every one of them. `tribeViewOf.ts` must then leave it out for everyone: `UnitView` and `Settlement` are shared types.
   - `SAVE_SCHEMA_VERSION` 10 and the migration from 9: today `isSaveOutdated.ts` closes every other version (`Room.ts`, lines 45 and 231). Versions before 9 still close. The migration writes the new state and `schema_version` together, once, for running
     matches and saved games. A fixture of version 9 with an old log of 2 discoveries is loaded, played on and closed (AR-09). `exportedReplayOf.ts` must not call such a match replayable.
+  - **Done (2026-12-30).** Each unit and settlement in the state has an `id`, each tribe `pieceOrder` and `nextPieceId` (Q223). `SAVE_SCHEMA_VERSION` is 10; `Room.ts` migrates a save of version 9 when the room wakes. The engine's part of `tribe-order.yaml` is tested in
+    `pieceOrder.test.ts`; the scenarios themselves wait for `change_order` and `order` in 5.2.
+  - **Tested with real saves of version 9**, made by the code on master: a running match and a saved game are test files (`migratedMatch.test.ts`), loaded, played on and closed or continued, with a log that names 2 discoveries. A match of 1,375 actions passed the same tests once.
+    Once also with two local servers on the same storage: rooms begun on master's server went on, and a saved game was continued, on this branch's server.
+  - **For 5.2:** `own` needs the order with each piece's `id`, kind or level and tile; the ids are unique only within a tribe. `withNewUnit`, `withNewSettlement` and `withoutPiece` keep `pieceOrder` right; the new action only replaces it. `actionChecks.units` still follows the tribe's units.
 - [ ] **5.2 The order in the messages** (large). The new intent, `own` in the view, hostile tests (MP-10), `order-holds-every-piece`, `views-hide-hidden-information`, and the simulator reorders now and then.
   - Allowed at any time in a running match: also in another player's turn, while a choice waits and during a scouting. `apply.ts` line 200 refuses everyone else. It changes no clock and only that player's state version (`acceptAction.ts` does this by itself when only `own` changes).
   - The client needs to know which unit is which after a move (item 11): give the entries something that stays the same.
