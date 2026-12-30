@@ -204,7 +204,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 
 ## Waiting for the owner
 
-- [ ] **Publishing the rulebook page again** (claude.ai, "Dawn of Man rules"), for this whole phase: with the new rule and words after item 1,
+- [x] (2026-12-30, the owner said yes, up to 3 times in this phase) **Publishing the rulebook page again** (claude.ai, "Dawn of Man rules"), for this whole phase: with the new rule and words after item 1,
   and after 17 if it changed again. Until each time it is published, `npm run check` fails at `harness:check`.
   - Steps: the owner says yes. It can be said at any time.
   - Check: the owner says so.
@@ -313,6 +313,8 @@ For the finisher, besides `phase-helpers.md`: tick off the 10 points of the note
 
 | Job | Minutes | Tokens | Tool calls | Result |
 |---|---|---|---|---|
+| Planner | 5.2 | 265 k | 38 | done |
+| Starter | 4.8 | 265 k | 35 | done |
 
 ## Report
 
