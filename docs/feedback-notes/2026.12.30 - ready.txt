@@ -1,0 +1,213 @@
+1. RULE CHANGE: one Idea teaches one discovery
+
+   - The Discover action always costs 1 Idea and 1 Action, and the player learns exactly 1 discovery
+     (today 2). It can be any discovery not yet learned, on any card the player holds.
+   - Learning 2 discoveries takes the action twice, so 2 Ideas and 2 Actions.
+     A tribe still holds at most 1 Idea at a time, so the second Idea is gained after the first is
+     spent.
+   - No discovery is ever learned for free: the Discover action is the only way to learn one.
+   - The Idea each player receives in the morning of a summer round stays as it is. It is an Idea,
+     not a free discovery: learning with it costs 1 Action, like with any other Idea.
+   - In the Discoveries window the player chooses 1 discovery, not 2.
+
+
+2. "Tech" is called "discovery" everywhere
+
+   - The 3 effects on a discovery card are called discoveries, in place of techs: "a discovery card
+     has 3 discoveries".
+   - This holds in every place: the game's screens, buttons and messages, the rules page and the
+     published rulebook, the spec, and the texts on the cards if any of them says tech.
+   - Only the word changes. The names of the cards' discoveries, their effects and their pictures
+     stay as they are.
+
+
+3. Forage, Hunt and Scout as buttons on the map
+
+   - When a player selects one of their own units, its options Forage, Hunt and Scout also show as
+     buttons on the map. The buttons in the panel and the bottom bar stay.
+   - "Forage" and "Hunt" are just above the tile the unit stands on, "Forage" at its left and "Hunt"
+     at its right, so that they cover neither the unit nor the tile's board. When the unit can only
+     hunt there, such as on an exhausted tile, "Hunt" stands alone.
+   - "Scout" is on every undiscovered tile next to the unit that the unit can scout.
+   - Each button shows only when the unit can take that action now.
+   - One click does the action at once, without a second button to confirm:
+        - "Forage" forages the tile. Only where the player has something to choose, such as on a
+          Plenty tile or when their resource pool is full, the game asks for that first, as today.
+        - "Hunt" hunts on the tile.
+        - "Scout" starts the scouting and uncovers the tile the button is on. The price is paid
+          with that click. The scouting then goes on as today: the player uncovers a second tile,
+          if one is left next to the unit, and then moves or stays.
+   - The Scout button in the bottom bar works as today: the player then chooses the first tile to
+     uncover, and can still cancel before that.
+   - The label "Move here" on the tiles a unit can move to is shortened to "Move", also in the last
+     step of a scouting. "Stay here" in that step is shortened to "Stay".
+   - When Health would be paid for missing Food, the button shows it, as the other buttons do.
+   - The buttons do not cover the tiles the unit can move to: moving stays one click on the tile.
+
+
+4. Buttons for actions that cannot be taken are greyed out
+
+   - Today "Hunt on this hex" and "Train the unit" can always be clicked, and the game refuses
+     afterwards when the action is not possible. Others, such as Scout, disappear.
+   - All of a unit's options (such as forage, hunt, train, scout and attack) stay in their place and
+     are greyed out when the unit cannot take that action now. A greyed out button does nothing when
+     clicked.
+   - The same holds for every other button in a match: if the action is not legal right now, its
+     button is greyed out. Not legal means anything the rules refuse: it is not the player's turn, the
+     price cannot be paid, the unit is tapped, something is still locked, a limit is reached, and so
+     on.
+   - Pointing at a greyed out button, or reaching it with the keyboard, says in one short sentence
+     why it cannot be used, for example "Needs 1 Action" or "This unit is tapped".
+   - A greyed out button never gives away something the player may not know, such as what is on an
+     undiscovered tile.
+   - The buttons on the map (point 3) are the exception: they show only when they can be used, so
+     that the map stays clear.
+
+
+5. The 3 events at the top open a window that explains them
+
+   - Each of the 3 events in the top bar can be clicked, with the mouse or the keyboard.
+   - A click on any of them opens one window over the map that shows all 3 events side by side. The
+     one that was clicked is marked.
+   - Each event has:
+        - a larger version of its picture, in the same style
+        - its name: Inhospitable, Easy going or Plenty
+        - the kind of tile it happens on now, for example "Forest", or that it happens nowhere when
+          its card is empty
+        - a text in plain words with everything the event does, the same as in the rules
+   - Below them, the window says that the events change at the start of every winter round, and that
+     when several name the same tile, only the first one happens there: Inhospitable, then Easy
+     going, then Plenty.
+   - The window opens at any time, also during another player's turn, and never pauses the turn's
+     time. It closes with its Close button or Escape, like the game's other windows.
+
+
+6. Units and settlements have an order, and a turn goes through it by itself
+
+   - The idea: in a regular turn the player goes through their units in order without selecting
+     anything by hand. They finish what they want with one unit, and the game goes on to the next.
+   - In the bottom bar, "Your units" and "Your settlements" become one list with the name "Your
+     tribe", which holds both. The text "Your settlements" goes away.
+   - Every entry has its number at its left, in one set for the whole list. At first the units come
+     first and the settlements after them, for example units 1 to 4 and settlements 5 to 7.
+   - The button of a tapped unit has a different colour, a dark blue-grey in place of brown, and a
+     small tick in place of the word "tapped". Its number is dimmed. It can still be clicked and
+     dragged. When the unit is untapped again, its button is brown again.
+   - The list never takes more than 2 lines, and the bottom bar keeps its height. When it does not
+     fit, all its entries show less, one step at a time:
+        - first without the tile: "Human" in place of "Human in Forest"
+        - then without the grip dots
+        - then with the unit's or settlement's icon in place of its name
+        - if even that does not fit, the list scrolls.
+     Pointing at an entry always lights up its tile on the map, as today, and shows its full text.
+   - The player's turn always begins with a unit selected: the untapped unit with the lowest number.
+     It is selected as if the player had clicked it, so the map shows it and where it can move.
+   - A unit stays selected after it moves, and the selection goes with it to its new tile, since it
+     can still forage or hunt there. Today every action clears the selection. The map then shows
+     what the unit can do from the new tile (point 3).
+        - The same holds after every action that leaves the unit untapped, such as a scouting, also
+          when the unit moves at the end of it.
+   - When the selected unit becomes tapped, the next untapped unit in line is selected by itself.
+     After the last one it goes on from the start of the line, to a unit that was passed over.
+        - The same happens when the selected unit is untapped but can do nothing more this turn.
+        - A scouting that has begun, or a choice the game is asking for, is finished first.
+        - When another unit than the selected one becomes tapped, the selection stays.
+        - Settlements are passed over: they have no actions of their own and are never tapped.
+        - When no unit is left that can do something, nothing new is selected.
+   - When the game selects a unit, the map moves exactly as if the player had selected it by clicking
+     it in the "Your tribe" list. This also holds for the unit selected when the turn begins.
+   - The player can still select any unit or settlement by clicking it, at any time. The line then
+     goes on from there.
+   - The player changes the order by dragging a unit or a settlement to any other place in the list.
+     The numbers follow at once. It also works with the keyboard.
+        - Small grip dots at the left of each entry's text show that it can be dragged. While
+          dragging, the entry lifts under the mouse, a dashed place shows where it will land, and the
+          others move aside with their new numbers.
+        - The order can be changed at any time, also during another player's turn, and costs nothing.
+        - It stays for the rest of the match, also after a refresh or in a saved game, and a unit
+          keeps its number when it moves.
+        - A new unit comes right after the last unit in the list, a new settlement at the end. When
+          one is lost, those after it move up.
+        - Only the player sees their own order.
+
+
+7. Events that matter to a unit show on the map
+
+   - A red mark with a "!" shows at the upper right corner of every Inhospitable tile where the
+     player has units of their own. It shows whether or not a unit is selected.
+   - Pointing at the mark, or reaching it with the keyboard, says what happens there: if the unit is
+     still there when the player ends their turn, they lose 2 Health (for each unit), and it cannot
+     forage or hunt there.
+   - When an event makes a move better, the "Move" label on that tile has the event's colour in place
+     of yellow, and says what is different from a normal move: "Move (free)" in place of "Move"
+     when it costs no Action. Today this is only Easy going: the player's first Human move of the
+     turn onto or off an Easy going tile costs no Action and does not use up the unit's move.
+        - When the Human stands on an Easy going tile, this holds for every tile it can move to.
+        - Once that free move is used, the labels are yellow again for the rest of the turn.
+   - Pointing at such a label explains the difference in one or two short sentences.
+   - When a unit stands on a Plenty tile, its "Forage" button on the map has Plenty's green in place
+     of orange if foraging gives more because of the event, and says how much more: "Forage +1".
+        - "Hunt" does the same there, since hunting on a Plenty tile gives 1 Food more: "Hunt +1".
+        - Pointing at the button says what the extra is.
+
+
+8. "Upkeep (level X)" under Health, with a window that explains upkeep
+
+   - On the player's own board, right under the Health bar, a button always shows "Upkeep
+     (level X)", with the tribe's upkeep level now in place of X, and everything the player pays when
+     they end their turn: the Food their units eat (2 for each unit) and the cost of their upkeep
+     level, added together, for example "12 Food, 1 Culture, 1 Opportunity".
+   - It is there from the first turn and changes at once when anything changes the cost. The boxes
+     "Upkeep level" and "Upkeep cost" further down go away.
+   - The Food and Health bars show in clay-red stripes the part that will be lost if the turn ended
+     now, with the number beside the amount, such as "-3  3 of 6".
+        - A narrow dark brown gap stands between what stays and what will be lost.
+        - Food: what the upkeep cost takes, up to all the Food the player has.
+        - Health: 1 for each Food the player is short, and 1 for each Culture or Opportunity of the
+          upkeep cost they cannot pay, and 2 for each of their units on an Inhospitable tile. When
+          none of these applies, the Health bar has no stripes.
+        - When the loss would bring Health to 0, "You will lose a unit" stands beside Health, since the
+          tribe then loses a unit and its Health becomes 6. A tribe with only 1 unit keeps it, so the
+          warning does not show.
+        - Food that comes in at the end of the turn before upkeep is paid, such as from a city, is
+          counted first.
+   - A click on the "Upkeep (level X)" button opens the window "Upkeep", which has:
+        - in one or two sentences, how upkeep works and what happens when it cannot be paid
+        - what the player pays now, as a sum: what their units eat, plus what their upkeep level costs
+        - the upkeep trail, as on the board of the original game: a line with a dot for every upkeep
+          point from 0 to 16. The points that change the cost are larger, and under each is what it
+          adds: +1 Food at 2, 5, 7, 12 and 16, +1 Culture at 10, +1 Opportunity at 14
+        - "Your tribe" marks the point where the player's tribe is, and the line is lit up to there.
+          A level below 0 is marked at 0, with its number
+        - everything that raises or lowers the level, with how much each counts and how much of it
+          the player has now
+   - The window opens at any time, also during another player's turn. It closes with its Close button
+     or Escape, like the game's other windows.
+   - Another tribe's board has the same button, window and stripes for that tribe.
+
+
+9. The map cannot be dragged out of view
+
+   - Dragging the map stops at its edge, so that no more than about 10% of the visible map area shows
+     what lies outside the map. Today the map can be dragged away completely.
+   - The map here is all its tiles, the undiscovered ones under the fog included. Outside is the dark
+     cave wall with the painted sea animals.
+   - Where the map stops gives nothing away: it never hints at where undiscovered land is or where the
+     real shoreline runs. The limit comes only from the outer shape of the fog, which is the same in
+     every match, and never from the island under it. It does not change as tiles are discovered.
+   - The visible map area is the part of the screen between the panels, so every tile at the edge can
+     still be moved out from under a panel and be clicked.
+   - The 10% counts for the whole area, also at the map's corners, where two sides show at once.
+   - The map simply stops there; dragging further does nothing, and it does not spring back.
+   - The same limit holds for the arrow keys, for zooming with the mouse wheel or the buttons, and
+     when the game itself moves the map. Zooming out near the edge moves the map back in.
+   - Zoomed out so far that the map no longer fills the area, more of the outside shows by itself. The
+     map then stays as near the middle as it needs to, and fully zoomed out it is in the middle, as
+     today.
+
+
+10. "Your board" shows the player's colour
+
+   - The heading "Your board" has the painted square in the player's colour before it, the same one as
+     in the Tribes panel. The colour's name is not written there.
+   - Another tribe's board shows that tribe's colour in the same way.
