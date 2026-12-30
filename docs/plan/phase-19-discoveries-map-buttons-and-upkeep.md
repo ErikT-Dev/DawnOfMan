@@ -191,6 +191,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **The list of units on "Your board" has no numbers** and keeps its own order. Option: the same order there. (Q213.13)
 - **A turn begins with the first untapped unit that can do something**, also when you open the page again during your turn. Option: always the first untapped one, and nothing after opening the page again. (Q214.2, Q214.3)
 - **What is selected stays selected after every action**, also after learning or taking a card, and ending the turn clears it. Option: only after the unit's own actions. (Q214.4)
+- **You can change the order also after your own time has run out**, because it uses no time and decides nothing. Option: only again from your next turn. Shows up in "Your tribe". (Q224.1)
 
 **Events on the map**
 
@@ -235,6 +236,9 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - `tools/harness/` (`whyNotForThen.ts`, `SITE_DRIVER.ts`, `readSiteThen.ts`, `deliveredForThen.ts`; new `whyNoCloseVoteForThen.ts`, `receiveEverythingSent.ts`): they read the reasons for the tribe's actions and the close vote. (item 4.2)
 - `tools/simulator/` (`findOfferedActionProblems.ts` and the 4 files it uses, new; `findOutcomeProblems.ts`, `MEASURED_INVARIANTS.ts`, `findViewProblems.ts`): the new invariant that what is offered is accepted and what is greyed out is refused. (item 4.2)
 - `tools/simulator/invariantChecks.test.ts` and `settlementInvariantChecks.test.ts`: the units and settlements they make up have a number. (item 5.1)
+- `harness/required.yaml`: 1 new scenario of `tribe-order.yaml`, about a player whose time ran out, with phase 19. (item 5.2)
+- `tools/harness/` (`GAME_STEP_SCHEMA.ts`, `MessageSender.ts`, `clientMessageForStep.ts`, `tribesForThen.ts`, the 4 files that call them, `pieceForThen.ts` new): they send and read the order of a tribe. (item 5.2)
+- `tools/simulator/`: players change their order now and then, also wrongly (`reorderStep.ts`, `playMessageStep.ts` and `stepContextOf.ts` new, split from `simulateMatch.ts`); the new invariant `order-holds-every-piece`, and no view shows another player's order (`findOrderProblems.ts`, `findOrderLeaks.ts`, `findShownOrderProblems.ts`). (item 5.2)
 
 ## Waiting for the owner
 
@@ -349,9 +353,14 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
   - **Tested with real saves of version 9**, made by the code on master: a running match and a saved game are test files (`migratedMatch.test.ts`), loaded, played on and closed or continued, with a log that names 2 discoveries. A match of 1,375 actions passed the same tests once.
     Once also with two local servers on the same storage: rooms begun on master's server went on, and a saved game was continued, on this branch's server.
   - **For 5.2:** `own` needs the order with each piece's `id`, kind or level and tile; the ids are unique only within a tribe. `withNewUnit`, `withNewSettlement` and `withoutPiece` keep `pieceOrder` right; the new action only replaces it. `actionChecks.units` still follows the tribe's units.
-- [ ] **5.2 The order in the messages** (large). The new intent, `own` in the view, hostile tests (MP-10), `order-holds-every-piece`, `views-hide-hidden-information`, and the simulator reorders now and then.
+- [x] **5.2 The order in the messages** (large). The new intent, `own` in the view, hostile tests (MP-10), `order-holds-every-piece`, `views-hide-hidden-information`, and the simulator reorders now and then.
   - Allowed at any time in a running match: also in another player's turn, while a choice waits and during a scouting. `apply.ts` line 200 refuses everyone else. It changes no clock and only that player's state version (`acceptAction.ts` does this by itself when only `own` changes).
   - The client needs to know which unit is which after a move (item 11): give the entries something that stays the same.
+  - **Done (2026-12-30).** The intent `change_order` with `order`, the pieces' numbers. `own.pieces` lists the player's own units and settlements in their order, each with its `id`, which stays the same for the whole match. `actionChecks.units` follows that order. The engine takes the
+    change before every check of turn, choice, scouting and time (`apply.ts`), also after the player's own time has run out (Q224.1, a new scenario). Every scenario of `tribe-order.yaml` passes, and the 2 invariants hold. In the simulator's random matches players change
+    their order, a quarter of the times wrongly; the matches that measure budgets do not. `simulated-match-ends` 276 of 400 and `server-cpu-per-action` 4.51 of 10 ms, `check-time` 4.11 of 5 minutes.
+  - **For 10.2:** send `order` as all `id`s of `own.pieces`, each once. A present order sent again is accepted and counts as an action, so do not send it after a drag that changes nothing. A change made while another player acts can be refused as `stale_state`, like any other action.
+  - **For 11.1, 11.2:** follow a unit by the `id` in `own.pieces`; `actionChecks.units[]` names it by its tile, in the player's order.
 - [ ] **6.1 The parts of the upkeep level and the total** (small). Point 8. `upkeepLevelOf.ts` adds the parts up already; the view gives each with its amount, the sum before and after the bounds of TB7.2, and units' Food plus the level's cost. For every tribe, from open information only.
 - [ ] **6.2 The forecast** (large). `end-of-turn-forecast.yaml`; Q213.16 and 17. `continueEndOfTurn.ts` runs the steps; use the same functions on a copy, without `passTurn`, and go on when a unit would be lost. In another player's turn the past-tense effects are left out, the city is not.
   The invariant `forecast-matches-the-end-of-turn`.

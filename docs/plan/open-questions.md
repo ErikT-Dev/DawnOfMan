@@ -7062,3 +7062,14 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      Option: only the version number, which would say 10 for such a match.
   4. **Only version 9 is migrated.** A room saved in any other older version closes, as before. The migration is one write when the room wakes for the first time after the deploy.
 - **Where:** `src/rules/withPiecesNumbered.ts`, `withNewUnit.ts`, `withNewSettlement.ts`, `withoutPiece.ts`; `src/server/migrateSavedMatch.ts`, `withPieceOrder.ts`, `exportedReplayOf.ts`; the test `src/server/migratedMatch.test.ts` with two saves made by the code on master.
+
+## Q224. Changing the order of the tribe: messages and time (phase 19, item 5.2)
+
+- **From:** the builder of item 5.2 (2026-12-30).
+- **Questions and solutions.** All easy to undo.
+  1. **Time that has run out.** UI2.7 lets a player change the order at any time, also in another player's turn; TL3.3 refuses every message after the player's deadline, and after a turn that ran out it does so until that player's next turn. Changing the order is therefore
+     never out of time: it uses no clock and decides nothing. UI2.7 now says "or after their own time has run out", with a scenario. Option: refuse it until the player's next turn.
+  2. **What the message names.** The new order is the list of the pieces' numbers (`id`, Q223), which only their own player's view holds, in `own.pieces`. An unknown number, one missing or one twice gives `invalid_choice`. Option: name kinds and tiles, which change with every move.
+  3. **An order equal to the present one is accepted** like any other and counts as an action; the screen need not send it. Option: refuse it.
+  4. **The simulator changes orders in the random matches only** (`reorderShare` 0.03, a quarter of them wrong), with random numbers of its own, so the matches that measure the rounds and the budgets play out as before. Option: in all matches.
+- **Where:** `src/rules/changeOrder.ts`, `ownPiecesOf.ts`, `apply.ts`; `src/server/handleActionMessage.ts`; `tools/simulator/reorderStep.ts`; `harness/spec/screens.md` UI2.7; `harness/scenarios/tribe-order.yaml`.
