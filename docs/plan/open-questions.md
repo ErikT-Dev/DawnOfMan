@@ -7012,3 +7012,10 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
      Learn button beside every discovery, which UI2.1 does not say.
   2. **The button says "Discover"**, without a number, since it is always 1. The card's number is in its name for screen readers. While the server answers, the message is "Learning the discovery.". Option: the discovery's name on the button.
 - **Where:** `src/client/OwnCards.tsx`, `OwnCardTech.tsx`, `DiscoverButton.tsx`.
+
+## Q219. "Learned" in place of "discovered" on the cards (phase 19, item 3.1)
+
+- **From:** the builder of item 3.1 (2026-12-30).
+- **Question.** The screens marked a discovery on a held card "Discovered" or "Not discovered". Q213.2 says that a discovery is learned, and only names the action, its button and the scenarios' words as unchanged.
+- **Solution.** The marks and the messages say "learned"; the button stays "Discover", and tiles are still "discovered". Easy to undo. Option: keep "Discovered" on the cards.
+- **Where:** `src/client/OwnCardTech.tsx`, `heldTechText.ts`, `REASON_TEXTS.ts`.
