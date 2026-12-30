@@ -68,6 +68,16 @@ test("links the tab icon as an SVG with a PNG fallback that both load", async ({
   }
 });
 
+test("shows the painted tent beside the site's name as the tab icon", async ({ page }) => {
+  const [tabIcon, titleTent] = await Promise.all(
+    ["/favicon.svg", "/painted-tent.svg"].map(async (address) =>
+      (await (await page.request.get(address)).text()).replace(/ viewBox="[^"]+"/u, ""),
+    ),
+  );
+  expect(tabIcon).toContain("<svg");
+  expect(tabIcon).toBe(titleTent);
+});
+
 test("shows only the larger screen message under 1280 pixels wide", async ({ page }) => {
   await page.setViewportSize(TOO_NARROW_SCREEN);
   await page.goto("/");

@@ -2,6 +2,8 @@ import { createRandom } from "../map/paint/random.mjs";
 
 const WIDTH = 300;
 const HEIGHT = 280;
+const WHOLE_FRAME = `0 0 ${WIDTH} ${HEIGHT}`;
+export const SQUARE_FRAME = "16 0 268 268";
 const SEED = 5;
 const STRANDS_PER_TONE = 52;
 
@@ -39,7 +41,7 @@ const strands = (random, tones, side) =>
     stroked(strandsOf(random, side), tone, 2.5 + index, ' stroke-opacity=".55"'),
   );
 
-export const drawTent = () => {
+export const drawTent = (frame = WHOLE_FRAME) => {
   const random = createRandom(SEED);
   const parts = [
     ...POLES.map((pole) => stroked(pole, POLE, 9)),
@@ -55,7 +57,7 @@ export const drawTent = () => {
     stroked("M112 266 146 150", STITCH, 6),
   ];
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" fill="none" stroke-linecap="round" stroke-linejoin="round">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${frame}" fill="none" stroke-linecap="round" stroke-linejoin="round">`,
     `<clipPath id="hides"><path d="${OUTLINE}"/></clipPath>`,
     ...parts,
     "</svg>",
