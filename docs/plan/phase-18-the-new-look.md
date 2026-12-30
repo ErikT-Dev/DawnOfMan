@@ -742,6 +742,7 @@ Findings of the phase review (2026-12-30): ready after fixes; no rule, view, mes
   - **F1 fixed:** the tiles' dark base is flat, without side walls, and the water at the end of the fog fades out unevenly into the wall (Q212.1). Looked at with every tile open, 3 players, seeds 11 and 5, at 1280x720 and 1920x1080, on all sides of the island. The 4 pictures of the rules page
     made again look the same (no point differs by more than 18 of 255), so they were not replaced; the winners' pictures do not use this code.
   - **F2 and F3 fixed:** narrower button sides at 1280x720 (Q212.2). With letters set wider for a moment, by 0.05 em (the heading of Find 9 % wider), both rows of the bottom bar, with and without a selection, and both rows of Find still fit. The tests are unchanged.
+    Proof: GitHub run 52777028734 (`6c3d43ee`), all 7 jobs pass. The full check is green locally too, in 4.07 minutes.
 - **R1** (should fix) UI2.1 (`harness/spec/screens.md`, last bullet) says the words on buttons are painted, but the tile labels ("Move here", "Stay here", "Uncover"; Q194.2) and "All ages" and "Age 0" to "Age 6" on the rules page are plain, as in the approved pictures. Add both to the exceptions in
   UI2.1 (`HARNESS:`), and the age buttons to Q210 with an approval line.
 - **R2** (should fix) `harness/budgets.yaml`, `match-pictures`, names "the fog's pictures", which do not exist (item 3.2). Remove the words, and correct Q185.10.
