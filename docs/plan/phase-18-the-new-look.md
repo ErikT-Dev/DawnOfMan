@@ -135,6 +135,9 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **The large picture of the selected tile shows the grey land without the stone**; the line "Exhaustion" below it says whose counter it is. Option: the stone there too. Shows up in the panel of a selected tile. (Q195.5)
 - **A label reached with the keyboard has a pale ring with dark edges in its own round shape**; before, a thin rectangle. Shows up on the map. (Q195.6)
 - **The rules page gets 4 new pictures**, of the painted map, in place of the 4 of the old 3D map, which your note does not name. Option: keep the old ones. Shows up on the rules page. (Q185.12)
+- **Where the sea reaches the end of the fog, the water fades out unevenly into the cave wall.** No approved picture shows this place, which had a hard black line. Option: more fog around it. Shows up on the map, on islands that reach far out. (Q212.1)
+- **At 1280x720 the buttons of the bottom bar and "Close" and "Clear" in Find are a little narrower,** so that every row still fits when a computer draws the text a little wider. Option: more lines there, with less room for the map and the list. (Q212.2)
+- **The outline of the large picture of the selected tile is rough,** like the one on the map. Option: the clean line. Shows up in the panel of a selected tile. (Q212.3)
 
 **What players do not notice**
 
@@ -712,9 +715,9 @@ frames at 2560x1440 near reach 54 to 114 ms; other runs of the same code on a bu
 
 - [x] 1 Home screen: the one cave wall of `approved-lobby.png` on the lobby and every screen outside a match; no hand prints; the 3 old pictures are gone.
 - [x] 2 Game screen: the cracked blue wall of `approved-game.png`, the whale, octopus and fish on the left, the serpent, turtle and stingray on the right; it stays still under the map.
-- [ ] 4 Map (`approved-land-and-events`, `-tile-variations`, `-land-colours`, `-whole-map`): lands, trees inside their tile, varied tiles, fog, hide boards, events. Open: F1.
+- [x] 4 Map (`approved-land-and-events`, `-tile-variations`, `-land-colours`, `-whole-map`): lands, trees inside their tile, varied tiles, fog, hide boards, events. F1 is fixed.
 - [x] 5 Units, settlements and markers (`approved-units-and-settlements`, `-moving-and-exhausted`, `-scouting`).
-- [ ] 6 Buttons and boxes (`approved-whole-screen`, `-close`). The look is as drawn; open: F2 and F3, what does not fit at 1280x720 on GitHub.
+- [x] 6 Buttons and boxes (`approved-whole-screen`, `-close`). The look is as drawn; F2 and F3, what did not fit at 1280x720 on GitHub, are fixed.
 - [x] 7 Font: painted headings and main buttons, plain small text and unit buttons.
 - [x] 8 Lobby and the other screens (`approved-lobby-panels`): dark hide, painted title with the tent, worn fields.
 - [x] 9 Discoveries and Traditions (`approved-discoveries`, `-traditions`).
@@ -736,6 +739,9 @@ Findings of the phase review (2026-12-30): ready after fixes; no rule, view, mes
 - **F1, cause (from the code, no fix tested):** `src/client/map/paintings/PaintedTileBase.tsx` draws a solid, almost black cylinder 0.18 high under every tile, and `MapScenery.tsx` puts one under water too. Its side walls show where the water reaches the end of the fog. A flat hex without walls, at least
   for water; the water's hard edge against the cave wall then fades out, or is recorded.
 - **F2 and F3, likely cause (not proven):** no room to spare at 1280x720: `.header` in `FindPanel.module.css`, and the buttons in `.pieceRow` in `GameScreen.module.css`, which do not wrap inside. Text a few pixels wider on Linux is enough. Give real slack; do not loosen the tests.
+  - **F1 fixed:** the tiles' dark base is flat, without side walls, and the water at the end of the fog fades out unevenly into the wall (Q212.1). Looked at with every tile open, 3 players, seeds 11 and 5, at 1280x720 and 1920x1080, on all sides of the island. The 4 pictures of the rules page
+    made again look the same (no point differs by more than 18 of 255), so they were not replaced; the winners' pictures do not use this code.
+  - **F2 and F3 fixed:** narrower button sides at 1280x720 (Q212.2). With letters set wider for a moment, by 0.05 em (the heading of Find 9 % wider), both rows of the bottom bar, with and without a selection, and both rows of Find still fit. The tests are unchanged.
 - **R1** (should fix) UI2.1 (`harness/spec/screens.md`, last bullet) says the words on buttons are painted, but the tile labels ("Move here", "Stay here", "Uncover"; Q194.2) and "All ages" and "Age 0" to "Age 6" on the rules page are plain, as in the approved pictures. Add both to the exceptions in
   UI2.1 (`HARNESS:`), and the age buttons to Q210 with an approval line.
 - **R2** (should fix) `harness/budgets.yaml`, `match-pictures`, names "the fog's pictures", which do not exist (item 3.2). Remove the words, and correct Q185.10.
@@ -744,7 +750,9 @@ Findings of the phase review (2026-12-30): ready after fixes; no rule, view, mes
 - **R5** (suggestion) No approval line for Q186.3 (the font's larger size and thicker strokes are inside the file) and Q199.4 (the old pale hide is gone). Add them, and mark Q198.3 as overtaken by 9.2.
 - **R6** (suggestion) AC2.5 does not say that its 3 to 1 holds for the two colours, before the stone's light and shade (Q192.1). Add it.
 - **R7** (suggestion) The outline of the selected tile's large picture (`.hexShape` in `GameScreen.module.css`) is still a clean line beside worn ones. Give it a rough edge, or record that it stays, with an approval line.
+  - **R7 fixed**: the outline is rough (Q212.3).
 - **R8** (suggestion) `--colour-board-yield` and `--colour-improved-border` in `designTokens.css` lost their last user in this phase. Delete them.
+  - **R8 fixed**: both are deleted.
 
 #### Helper log
 

@@ -6894,3 +6894,14 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   3. **The scripts that drew the old 3D pictures (`art/blender/`) are deleted,** since nothing is made with them any more. The new pictures are made with `npx playwright test -c rules-pictures.config.ts`; no check runs it. Option: keep them; they stay in git's history. Easy to undo.
   4. **The browser test of the rules page is four tests in place of one,** so that each keeps the normal limit of 30 seconds; item 17.1 had raised the limit of one to 120. They check the same things. Option: one test with a longer limit. Easy to undo.
 - **Where:** `docs/design/map/`, `e2e/rules-pictures/`, `rules-pictures.config.ts`, `tools/rulebook/buildRulebookPage.ts`, `docs/rulebook/published.json`, `e2e/rulesPage.spec.ts`, `e2e/expectAccessible.ts`, `e2e/checkScreen.ts`.
+
+## Q212. The end of the sea, the rows at 1280x720 and the selected tile's outline (phase 18, findings F1 to F3, R7)
+
+- **From:** the fixer of the review's findings (2026-12-30).
+- **Questions and solutions:**
+  1. **Where the sea reaches the end of the fog, the water fades out unevenly into the cave wall** (F1). It ended in a hard black line. No approved picture shows this place. Options: more fog around that water, but then the fog no longer has the same shape and size in every match (UI2.2); or a
+     sharp edge of water without the black. Easy to undo.
+  2. **At 1280x720 the buttons of the bottom bar and "Close" and "Clear" in Find have narrower sides, and the words of the last two are one step smaller** (F2, F3), so that every row still fits when a computer draws the text a little wider. Option: a third line in the bottom bar and a
+     heading of two lines in Find, which take room from the map and the list. Easy to undo.
+  3. **The pale outline of the large picture of the selected tile is rough,** like the outline of the tile on the map (R7). Option: the clean line. Easy to undo.
+- **Where:** `src/client/map/SeaEnd.tsx`, `src/client/map/outermostSeaOf.ts`, `src/client/map/FOG_SHADER.ts`, `src/client/map/paintings/PaintedTileBase.tsx`, `src/client/GameScreen.module.css`, `src/client/FindPanel.module.css`, `src/client/SelectedHexPicture.tsx`.
