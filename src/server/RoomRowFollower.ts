@@ -71,6 +71,7 @@ type FollowerMatch = {
   readonly closed: () => ClosedMatch | null;
   readonly leavers: () => ReadonlyArray<AccountId>;
   readonly closeVote: () => CloseVote | null;
+  readonly roundOfCloseVoteBy: (account: AccountId) => number | null;
   readonly dayActions: () => DayActions;
   readonly start: StartMatch;
   readonly forget: () => void;
@@ -276,14 +277,18 @@ export class RoomRowFollower {
     const closeVote = this.match.closeVote();
     const leavers = this.match.leavers();
     const chatPlayers = noteChatPlayers(sql, chatPlacesOf(room, leavers));
-    const row = JSON.stringify([room, rematch, closeVote]);
+    const rounds = room.players.map(({ account }) => this.match.roundOfCloseVoteBy(account));
+    const row = JSON.stringify([room, rematch, closeVote, rounds]);
     const isChanged = row !== this.latestRow;
     this.latestRow = row;
     for (const connection of this.ctx.getWebSockets().filter(isOpen)) {
       if (isChanged || connection === newcomer) {
         const viewer = attachmentOf(connection).account;
         const seenVote = leavers.includes(viewer) ? null : closeVote;
-        const own = { rematch, closeVote: seenVote, chatPlayers };
+        const calledCloseVoteInRound = leavers.includes(viewer)
+          ? null
+          : this.match.roundOfCloseVoteBy(viewer);
+        const own = { rematch, closeVote: seenVote, calledCloseVoteInRound, chatPlayers };
         sendMessage(connection, roomViewMessage(room, viewer, now, own));
         if (connection === newcomer) {
           sendMessage(connection, chatHistoryFor(sql, viewer));

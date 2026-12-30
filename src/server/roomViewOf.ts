@@ -8,7 +8,12 @@ import type { RoomOwnKnowledge } from "./RoomOwnKnowledge";
 import type { RoomPlace } from "./RoomPlace";
 import { startQuestionEndsAt } from "./startQuestionEndsAt";
 
-const NOTHING_KNOWN: RoomOwnKnowledge = { rematch: null, closeVote: null, chatPlayers: [] };
+const NOTHING_KNOWN: RoomOwnKnowledge = {
+  rematch: null,
+  closeVote: null,
+  calledCloseVoteInRound: null,
+  chatPlayers: [],
+};
 
 function matchPlayersOf({ state, players, matchPlayers }: OpenRoom): ReadonlyArray<RoomPlace> {
   return matchPlayers ?? (state === "running" ? players : []);
@@ -18,7 +23,7 @@ export function roomViewOf(
   room: OpenRoom,
   viewer: AccountId,
   now: number,
-  { rematch, closeVote, chatPlayers }: RoomOwnKnowledge = NOTHING_KNOWN,
+  { rematch, closeVote, calledCloseVoteInRound, chatPlayers }: RoomOwnKnowledge = NOTHING_KNOWN,
 ): RoomView {
   const accepted = rematch?.accepted ?? room.accepted;
   return {
@@ -37,6 +42,7 @@ export function roomViewOf(
     startQuestionEndsAt: startQuestionEndsAt(room, now),
     rematchQuestionEndsAt: rematch?.endsAt ?? null,
     closeVote: closeVoteViewOf(closeVote, room, viewer),
+    calledCloseVoteInRound,
     recordId: room.recordId,
     isHeldBack: room.isHeldBack,
     serverTime: now,

@@ -33,6 +33,7 @@ export const ROOM_VIEW_SCHEMA: v.GenericSchema<unknown, RoomView> = v.object({
       mustAnswer: v.boolean(),
     }),
   ),
+  calledCloseVoteInRound: v.nullable(v.pipe(v.number(), v.integer(), v.minValue(1))),
   recordId: v.nullable(v.string()),
   isHeldBack: v.boolean(),
   serverTime: v.number(),

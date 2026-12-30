@@ -35,6 +35,7 @@ export function siteViewOf(username: string, room: RoomOfNames | null): SiteView
             startQuestionEndsAt: null,
             rematchQuestionEndsAt: null,
             closeVote: null,
+            calledCloseVoteInRound: null,
             recordId: null,
             isHeldBack: false,
             serverTime: 0,
