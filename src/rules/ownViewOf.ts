@@ -2,6 +2,7 @@ import type { HexView } from "../shared/HexView";
 import { NO_OWN_VIEW } from "../shared/NO_OWN_VIEW";
 import type { OwnView } from "../shared/OwnView";
 import { actionChecksOf } from "./actionChecksOf";
+import { eventHintsOf } from "./eventHintsOf";
 import { foodPricesOf } from "./foodPricesOf";
 import type { GameState } from "./GameState";
 import { hasFoodTypeTech } from "./hasFoodTypeTech";
@@ -48,6 +49,7 @@ export function ownViewOf(
     tileBonuses: tileBonusesOf(viewer, named, discoveredHexes, state.hexes),
     tileChoices,
     actionChecks: actionChecksOf(state, viewer, discovered, tileChoices, named),
+    eventHints: eventHintsOf(state, viewer, tileChoices),
     hexesPerScouting: scoutedHexCountOf(viewer),
     scouting: scoutingViewOf(state, viewer),
   };

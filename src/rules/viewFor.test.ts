@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { NO_EVENT_HINTS } from "../shared/NO_EVENT_HINTS";
 import { NO_TILE_CHOICES } from "../shared/NO_TILE_CHOICES";
 import { createMatch } from "./createMatch";
 import { createStateFromGiven } from "./createStateFromGiven";
@@ -8,7 +9,7 @@ import { START_FOOD_PRICES } from "./testing/START_FOOD_PRICES";
 import { upkeepPartsOf } from "./upkeepPartsOf";
 import { viewFor } from "./viewFor";
 
-const NOT_SCOUTING = { hexesPerScouting: 2, scouting: null } as const;
+const UNEVENTFUL = { eventHints: NO_EVENT_HINTS, hexesPerScouting: 2, scouting: null } as const;
 const STATE = createStateFromGiven({
   round: 2,
   turn: 2,
@@ -222,7 +223,7 @@ describe("viewFor", () => {
           },
         ],
       },
-      ...NOT_SCOUTING,
+      ...UNEVENTFUL,
     });
     expect({ ...viewFor(state, 2, 0).own, actionChecks: undefined }).toEqual({
       foodPrices: START_FOOD_PRICES,
@@ -244,7 +245,7 @@ describe("viewFor", () => {
       boardActions: { boxes: [], clearMarks: false, influenceToCraft: true },
       tileBonuses: [],
       tileChoices: NO_TILE_CHOICES,
-      ...NOT_SCOUTING,
+      ...UNEVENTFUL,
     });
   });
 

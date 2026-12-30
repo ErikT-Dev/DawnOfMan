@@ -5,7 +5,7 @@ import { findEntryRejection } from "./findEntryRejection";
 import { gainFood } from "./gainFood";
 import type { GameState } from "./GameState";
 import { hexDistance } from "./hexDistance";
-import { isEventSpotHex } from "./isEventSpotHex";
+import { isEasyGoingMove } from "./isEasyGoingMove";
 import type { MoveAction } from "./MoveAction";
 import type { MoveAllowance } from "./MoveAllowance";
 import { moveAllowanceOf } from "./moveAllowanceOf";
@@ -35,18 +35,6 @@ function findMoveRejection(
 }
 
 const UNCOUNTED_FREE_ALLOWANCE: MoveAllowance = { action: 0, isFreeMove: false };
-
-function isEasyGoingMove(state: GameState, tribe: Tribe, unit: Unit, move: MoveAction): boolean {
-  return (
-    unit.kind === "Human" &&
-    !tribe.isEasyGoingMoveUsed &&
-    state.hexes.some(
-      (hex) =>
-        (hex.at === move.from || hex.at === move.to) &&
-        isEventSpotHex(state.events, "Easy going", hex),
-    )
-  );
-}
 
 function isSettlementMove(tribe: Tribe, move: MoveAction): boolean {
   return (

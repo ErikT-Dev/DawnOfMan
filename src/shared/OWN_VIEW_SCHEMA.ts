@@ -2,6 +2,7 @@ import * as v from "valibot";
 import { ACTION_CHECKS_SCHEMA } from "./ACTION_CHECKS_SCHEMA";
 import { CARD_NUMBER_SCHEMA } from "./CARD_NUMBER_SCHEMA";
 import { CLOSED_TILE_REASONS } from "./CLOSED_TILE_REASONS";
+import { EVENT_HINTS_SCHEMA } from "./EVENT_HINTS_SCHEMA";
 import { EXPERIENCE_BOXES } from "./EXPERIENCE_BOXES";
 import { FOOD_PRICE_SCHEMA } from "./FOOD_PRICE_SCHEMA";
 import { HEX_EFFECT_SCHEMA } from "./HEX_EFFECT_SCHEMA";
@@ -40,6 +41,7 @@ export const OWN_VIEW_SCHEMA = v.object({
   ),
   tileChoices: TILE_CHOICES_SCHEMA,
   actionChecks: ACTION_CHECKS_SCHEMA,
+  eventHints: EVENT_HINTS_SCHEMA,
   hexesPerScouting: COUNT_SCHEMA,
   scouting: v.nullable(
     v.object({

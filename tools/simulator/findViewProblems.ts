@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { actionChecksOf } from "../../src/rules/actionChecksOf.ts";
 import { clockViewOf } from "../../src/rules/clockViewOf.ts";
 import { comparePlaces } from "../../src/rules/comparePlaces.ts";
+import { eventHintsOf } from "../../src/rules/eventHintsOf.ts";
 import { eventSpotOf } from "../../src/rules/eventSpotOf.ts";
 import { foodPricesOf } from "../../src/rules/foodPricesOf.ts";
 import { gatheringOptionsOf } from "../../src/rules/gatheringOptionsOf.ts";
@@ -71,6 +72,7 @@ function ownInformation(room: RoomMatch, parts: SeatlessParts, viewer: Tribe | u
     tileBonuses: tileBonusesOf(viewer, named, discoveredHexes, room.state.hexes),
     tileChoices,
     actionChecks: actionChecksOf(room.state, viewer, discovered, tileChoices, named),
+    eventHints: eventHintsOf(room.state, viewer, tileChoices),
     hexesPerScouting: scoutedHexCountOf(viewer),
     scouting: scoutingViewOf(room.state, viewer),
   };

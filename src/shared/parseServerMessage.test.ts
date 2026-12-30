@@ -137,6 +137,11 @@ const VIEW = {
       trades: [{ with: 2, check: { kind: "refused", reason: "out_of_trade_range" } }],
       abilities: [{ kind: "draw", tech: "Trading", check: { kind: "possible" } }],
     },
+    eventHints: {
+      freeMoves: [{ from: "0,0", to: "1,0" }],
+      plentyExtras: [{ at: "0,0", forage: 1, hunt: 0 }],
+      onInhospitable: ["0,0"],
+    },
     hexesPerScouting: 2,
     scouting: {
       unit: "0,0",
