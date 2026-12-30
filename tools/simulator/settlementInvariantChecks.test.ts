@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { apply } from "../../src/rules/apply.ts";
 import { createMatch } from "../../src/rules/createMatch.ts";
 import type { GameState } from "../../src/rules/GameState.ts";
+import { withPiecesNumbered } from "../../src/rules/withPiecesNumbered.ts";
 import type { Settlement } from "../../src/shared/Settlement.ts";
 import type { Seat } from "../../src/shared/Seat.ts";
 import { findScoringProblems } from "./findScoringProblems.ts";
@@ -17,7 +18,9 @@ const [FIRST_FOOD = "0,0", SECOND_FOOD = "0,0"] = FOOD_HEXES;
 function withSettlements(settlements: ReadonlyArray<Settlement>): GameState {
   return {
     ...STATE,
-    tribes: STATE.tribes.map((tribe, index) => (index === 0 ? { ...tribe, settlements } : tribe)),
+    tribes: STATE.tribes.map((tribe, index) =>
+      index === 0 ? { ...tribe, ...withPiecesNumbered(tribe.units, settlements) } : tribe,
+    ),
   };
 }
 

@@ -3,7 +3,7 @@ import { fullTraditionCounts } from "./fullTraditionCounts";
 import { TIME_BANK_START_MS } from "./TIME_BANK_START_MS";
 import type { Tribe } from "./Tribe";
 
-export const TRIBE_START: Omit<Tribe, "seat" | "units" | "actionCount" | "action"> = {
+export const TRIBE_START: Omit<Tribe, "seat" | "units" | "settlements" | "pieceOrder" | "nextPieceId" | "actionCount" | "action"> = {
   food: 3,
   foodLimit: 6,
   health: 8,
@@ -29,7 +29,6 @@ export const TRIBE_START: Omit<Tribe, "seat" | "units" | "actionCount" | "action
   victoryPoints: 0,
   age: 0,
   homeTerrain: null,
-  settlements: [],
   lostSettlements: [],
   domesticated: [],
   traditions: fullTraditionCounts({}),

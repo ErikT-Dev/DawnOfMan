@@ -14,6 +14,7 @@ import type { StartHexes } from "./StartHexes";
 import { TIME_BANK_START_MS } from "./TIME_BANK_START_MS";
 import { TRIBE_START } from "./TRIBE_START";
 import type { Tribe } from "./Tribe";
+import { withPiecesNumbered } from "./withPiecesNumbered";
 
 function startingTribe(seat: Seat, startHexes: StartHexes, clockScale: number): Tribe {
   const units = startHexes.map((at) => ({
@@ -23,9 +24,10 @@ function startingTribe(seat: Seat, startHexes: StartHexes, clockScale: number): 
     isTapped: false,
     isNew: false,
   }));
-  const actionCount = actionCountOf({ ...TRIBE_START, units });
+  const pieces = withPiecesNumbered(units, []);
+  const actionCount = actionCountOf({ ...TRIBE_START, ...pieces });
   const timeBankMs = scaledMs({ clockScale }, TIME_BANK_START_MS);
-  return { ...TRIBE_START, seat, units, actionCount, action: actionCount, timeBankMs };
+  return { ...TRIBE_START, seat, ...pieces, actionCount, action: actionCount, timeBankMs };
 }
 
 export function dealMatch(

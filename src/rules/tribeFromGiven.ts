@@ -9,11 +9,12 @@ import { fullResourcePool } from "./fullResourcePool";
 import { fullTraditionCounts } from "./fullTraditionCounts";
 import type { GivenTribe } from "./GivenTribe";
 import type { Tribe } from "./Tribe";
-import type { Unit } from "./Unit";
+import { withPiecesNumbered } from "./withPiecesNumbered";
+import type { UnitView } from "../shared/UnitView";
 
 const BOX_TEN = 10;
 
-function unitsFrom(given: GivenTribe, fallback: ReadonlyArray<Unit>): ReadonlyArray<Unit> {
+function unitsFrom(given: GivenTribe, fallback: ReadonlyArray<UnitView>): ReadonlyArray<UnitView> {
   if (given.units === undefined) {
     return fallback;
   }
@@ -46,23 +47,25 @@ function completeCardFromGiven(card: number): HeldCard {
 
 export function tribeFromGiven(start: Tribe, givenTribe: GivenTribe, isMapGiven: boolean): Tribe {
   const { complete, ...given } = givenTribe;
-  const units = unitsFrom(given, isMapGiven ? [] : start.units);
+  const pieces = withPiecesNumbered(
+    unitsFrom(given, isMapGiven ? [] : start.units),
+    given.settlements ?? start.settlements,
+  );
   const upgrades = upgradesFrom(given, start.upgrades);
   const cards = given.cards ?? start.cards;
   const completeCards = complete === undefined ? start.complete : complete.map(completeCardFromGiven);
   const actionCount = actionCountOf({
-    units,
+    ...pieces,
     upgrades,
     cards,
     complete: completeCards,
     purchases: start.purchases,
-    settlements: given.settlements ?? start.settlements,
   });
   const strength = given.strength ?? start.strength;
   return {
     ...start,
     ...given,
-    units,
+    ...pieces,
     resources: resourcesFrom(given, start.resources),
     traditions:
       given.traditions === undefined ? start.traditions : fullTraditionCounts(given.traditions),

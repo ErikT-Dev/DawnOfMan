@@ -1,5 +1,6 @@
 import type { GameState } from "../../src/rules/GameState";
 import type { MapHex } from "../../src/rules/MapHex";
+import { withPiecesNumbered } from "../../src/rules/withPiecesNumbered";
 import type { MapExhibit } from "./MapExhibit";
 
 function hexesOf(
@@ -28,8 +29,10 @@ export function matchWithExhibits(
     const pieces = exhibits.filter(({ seat }) => seat === tribe.seat).map((shown) => shown.pieces);
     return {
       ...tribe,
-      units: pieces.flatMap(({ units = [] }) => units),
-      settlements: pieces.flatMap(({ settlements = [] }) => settlements),
+      ...withPiecesNumbered(
+        pieces.flatMap(({ units = [] }) => units),
+        pieces.flatMap(({ settlements = [] }) => settlements),
+      ),
       domesticated: pieces.flatMap(({ domesticated = [] }) => domesticated),
     };
   });

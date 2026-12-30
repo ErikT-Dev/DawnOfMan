@@ -73,7 +73,7 @@ describe("the prices in Food and Health a view gives its player", () => {
     expect(pricedTypesIn(withOwnTribe({ units: [first, { ...second, isTapped: true }] }))).not.toContain("forage");
     expect(pricedTypesIn(withOwnTribe({ units: [first, { ...second, kind: "Warrior" }] }))).not.toContain("forage");
     expect(
-      pricedTypesIn(withOwnTribe({ settlements: [{ level: "city", at: "1,0" }] })),
+      pricedTypesIn(withOwnTribe({ settlements: [{ id: 3, level: "city", at: "1,0" }] })),
     ).not.toContain("forage");
   });
 });

@@ -6,11 +6,19 @@ import { UNIT_KINDS } from "../shared/UNIT_KINDS";
 
 const COUNT_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(0));
 
+const PIECE_ID_SCHEMA = v.pipe(v.number(), v.integer(), v.minValue(1));
+
+const PIECE_ENTRIES = {
+  units: v.array(v.object({ ...TRIBE_VIEW_ENTRIES.units.item.entries, id: PIECE_ID_SCHEMA })),
+  settlements: v.array(
+    v.object({ ...TRIBE_VIEW_ENTRIES.settlements.item.entries, id: PIECE_ID_SCHEMA }),
+  ),
+};
+
 const DEPARTURE_SCHEMA = v.object({
   round: COUNT_SCHEMA,
   leftAt: COUNT_SCHEMA,
-  units: TRIBE_VIEW_ENTRIES.units,
-  settlements: TRIBE_VIEW_ENTRIES.settlements,
+  ...PIECE_ENTRIES,
   influenceCount: COUNT_SCHEMA,
   strength: COUNT_SCHEMA,
   age: COUNT_SCHEMA,
@@ -29,6 +37,9 @@ export const TRIBE_SCHEMA: v.GenericSchema<unknown, Tribe> = v.object({
     "isAway",
     "hasLeft",
   ]).entries,
+  ...PIECE_ENTRIES,
+  pieceOrder: v.array(PIECE_ID_SCHEMA),
+  nextPieceId: PIECE_ID_SCHEMA,
   boxTenUses: COUNT_SCHEMA,
   turnMoves: v.array(
     v.object({ kind: v.picklist(UNIT_KINDS), from: HEX_KEY_SCHEMA, to: HEX_KEY_SCHEMA }),

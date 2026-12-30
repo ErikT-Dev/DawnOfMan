@@ -38,6 +38,8 @@ const STATE_ONLY_TRIBE_FIELDS: ReadonlyArray<string> = [
   "turnHunts",
   "freeMovesUsed",
   "departure",
+  "pieceOrder",
+  "nextPieceId",
 ];
 
 describe("viewFor", () => {
@@ -76,6 +78,8 @@ describe("viewFor", () => {
       ...Object.fromEntries(
         Object.entries(tribe).filter(([field]) => !STATE_ONLY_TRIBE_FIELDS.includes(field)),
       ),
+      units: tribe.units.map((unit) => ({ ...unit, id: undefined })),
+      settlements: [],
       endPoints: endPoints[index],
       upkeepLevel: upkeepLevels[index],
       upkeepCost: upkeepCosts[index],
@@ -132,23 +136,11 @@ describe("viewFor", () => {
   });
 
   it("asks Plenty's choice on the viewer's own settlement hex turned into Birth this turn, for that viewer only", () => {
-    const given = createStateFromGiven({
+    const state = createStateFromGiven({
       hexes: [{ at: "0,0", hex: 2 }],
-      tribes: { 1: { units: [{ at: "0,0" }] }, 2: { units: [] } },
+      tribes: { 1: { units: [{ at: "0,0" }], settlements: [{ level: "settlement", at: "0,0" }], settlementBirthHex: "0,0" }, 2: { units: [] } },
       events: ["Empty", "Empty", "Forest"],
     });
-    const state = {
-      ...given,
-      tribes: given.tribes.map((tribe) =>
-        tribe.seat === 1
-          ? {
-              ...tribe,
-              settlements: [{ level: "settlement", at: "0,0" }] as const,
-              settlementBirthHex: "0,0" as const,
-            }
-          : tribe,
-      ),
-    };
     expect(viewFor(state, 1, 0).hexes).toEqual([
       expect.objectContaining({ at: "0,0", needsPlentyChoice: true }),
     ]);
@@ -239,22 +231,10 @@ describe("viewFor", () => {
   });
 
   it("shows the viewer's own amounts on their settlement hex turned into Birth this turn", () => {
-    const given = createStateFromGiven({
+    const state = createStateFromGiven({
       hexes: [{ at: "0,0", hex: 2 }],
-      tribes: { 1: { units: [{ at: "0,0" }] }, 2: { units: [] } },
+      tribes: { 1: { units: [{ at: "0,0" }], settlements: [{ level: "settlement", at: "0,0" }], settlementBirthHex: "0,0" }, 2: { units: [] } },
     });
-    const state = {
-      ...given,
-      tribes: given.tribes.map((tribe) =>
-        tribe.seat === 1
-          ? {
-              ...tribe,
-              settlements: [{ level: "settlement", at: "0,0" }] as const,
-              settlementBirthHex: "0,0" as const,
-            }
-          : tribe,
-      ),
-    };
     expect(viewFor(state, 1, 0).own.hexes).toEqual([
       { at: "0,0", effect: { Birth: 1, Food: -6, Health: -2 }, hasFoodTypeTech: false },
     ]);

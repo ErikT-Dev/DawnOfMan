@@ -10,7 +10,7 @@ import type { GameState } from "./GameState";
 import { hexDistance } from "./hexDistance";
 import { payHexCost } from "./payHexCost";
 import type { Tribe } from "./Tribe";
-import type { Unit } from "./Unit";
+import { withNewUnit } from "./withNewUnit";
 
 function findParentRejection(state: GameState, create: CreateAction): ReasonCode | undefined {
   for (const parent of create.parents) {
@@ -72,12 +72,16 @@ function withNewHuman(
   if (!paid.ok) {
     return paid;
   }
-  const human: Unit = { kind: "Human", at: create.at, movesUsed: 0, isTapped: false, isNew: true };
   return {
     ok: true,
     value: {
-      ...paid.value,
-      units: [...tribe.units, human],
+      ...withNewUnit(paid.value, {
+        kind: "Human",
+        at: create.at,
+        movesUsed: 0,
+        isTapped: false,
+        isNew: true,
+      }),
       victoryPoints: tribe.victoryPoints + 1,
     },
   };

@@ -2,9 +2,11 @@ import { hexCentre } from "../src/client/hexCentre";
 import type { GameState } from "../src/rules/GameState";
 import type { MapHex } from "../src/rules/MapHex";
 import type { Tribe } from "../src/rules/Tribe";
-import type { Unit } from "../src/rules/Unit";
+import { withPiecesNumbered } from "../src/rules/withPiecesNumbered";
 import type { HexKey } from "../src/shared/HexKey";
+import type { TribeView } from "../src/shared/TribeView";
 import type { UnitKind } from "../src/shared/UnitKind";
+import type { UnitView } from "../src/shared/UnitView";
 
 type HexTest = (hex: MapHex) => boolean;
 
@@ -40,15 +42,15 @@ function isExtra(extra: MapHex["extra"]): HexTest {
   return (hex) => hex.extra === extra;
 }
 
-function unit(kind: UnitKind, at: HexKey, isTapped = false): Unit {
+function unit(kind: UnitKind, at: HexKey, isTapped = false): UnitView {
   return { kind, at, movesUsed: 0, isTapped, isNew: false };
 }
 
 function withPieces(
   tribe: Tribe,
-  pieces: Pick<Tribe, "units" | "settlements" | "domesticated">,
+  { units, settlements, domesticated }: Pick<TribeView, "units" | "settlements" | "domesticated">,
 ): Tribe {
-  return { ...tribe, ...pieces };
+  return { ...tribe, ...withPiecesNumbered(units, settlements), domesticated };
 }
 
 export function islandMatch(state: GameState): GameState {

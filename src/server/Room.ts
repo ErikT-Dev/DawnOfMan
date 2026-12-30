@@ -18,6 +18,7 @@ import { isOpen } from "./isOpen";
 import { isSaveOutdated } from "./isSaveOutdated";
 import { LiveMatch } from "./LiveMatch";
 import type { MatchStage } from "./MatchStage";
+import { migrateSavedMatch } from "./migrateSavedMatch";
 import { readSavedSchemaVersion } from "./readSavedSchemaVersion";
 import { NO_DAY_ACTIONS } from "./NO_DAY_ACTIONS";
 import { ROOM_CLOSED_CODE } from "./ROOM_CLOSED_CODE";
@@ -42,6 +43,9 @@ export class Room extends DurableObject<Env> {
     this.match = new LiveMatch(ctx, env);
     this.follower = new RoomRowFollower(ctx, env, this.match);
     this.requests = new RoomRequests(ctx, env, this.follower);
+    ctx.storage.transactionSync(() => {
+      migrateSavedMatch(ctx.storage.sql);
+    });
     this.isClosed = isSaveOutdated(ctx.storage.sql);
     if (this.isClosed) {
       void ctx.blockConcurrencyWhile(async () => this.followRow());

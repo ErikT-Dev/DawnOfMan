@@ -1,0 +1,197 @@
+{
+  "savedMatch": {
+    "schemaVersion": 9,
+    "seed": 3897712879,
+    "setup": "{\"seats\":[{\"seat\":1,\"account\":\"86cd502be1912baec20f03c0a107d3ce\"},{\"seat\":2,\"account\":\"d6e8ccc7c38028f71fdd5c47a6491b1c\"}],\"startedAt\":1798665565750,\"clockScale\":1}",
+    "state": "{\"game\":{\"round\":3,\"turn\":1,\"hexes\":[{\"hex\":1,\"land\":\"Wetlands\",\"forage\":\"Experimenting\",\"extra\":\"Waterbody\",\"at\":\"5,-1\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":2,\"land\":\"Forest\",\"forage\":\"Food\",\"extra\":\"Mushrooms\",\"at\":\"2,-6\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":3,\"land\":\"Jungle\",\"forage\":\"Skill\",\"extra\":\"Nuts\",\"at\":\"-5,4\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":4,\"land\":\"Wetlands\",\"forage\":\"Food\",\"extra\":\"Berries\",\"at\":\"0,2\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":5,\"land\":\"Highlands\",\"forage\":\"Culture\",\"extra\":\"Tubers\",\"at\":\"-4,-1\",\"isFaceUp\":true,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":6,\"land\":\"Taiga\",\"forage\":\"Production\",\"extra\":\"Mountain\",\"at\":\"1,2\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":7,\"land\":\"Wetlands\",\"forage\":\"Food\",\"extra\":\"Legumes\",\"at\":\"4,0\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":8,\"land\":\"Taiga\",\"forage\":\"Health\",\"extra\":\"Mushrooms\",\"at\":\"1,3\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":9,\"land\":\"Tundra\",\"forage\":\"Opportunity\",\"extra\":\"Nuts\",\"at\":\"3,0\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":10,\"land\":\"Wetlands\",\"forage\":\"Food\",\"extra\":\"Leafy Greens\",\"at\":\"0,0\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":11,\"land\":\"Forest\",\"forage\":\"Birth\",\"extra\":\"Fruits\",\"at\":\"-3,3\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":12,\"land\":\"Meadows\",\"forage\":\"Food\",\"extra\":\"Grains\",\"at\":\"4,-5\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":13,\"land\":\"Meadows\",\"forage\":\"Production\",\"extra\":\"Berries\",\"at\":\"1,0\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":14,\"land\":\"Shrublands\",\"forage\":\"Morale\",\"extra\":\"Leafy Greens\",\"at\":\"-2,-1\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":15,\"land\":\"Forest\",\"forage\":\"Food\",\"extra\":\"Waterbody\",\"at\":\"-3,5\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":16,\"land\":\"Highlands\",\"forage\":\"Food\",\"extra\":\"Fruits\",\"at\":\"1,-3\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":17,\"land\":\"Jungle\",\"forage\":\"Health\",\"extra\":\"Waterbody\",\"at\":\"4,-4\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":18,\"land\":\"Forest\",\"forage\":\"Skill\",\"extra\":\"Legumes\",\"at\":\"-2,5\",\"isFaceUp\":true,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":19,\"land\":\"Shrublands\",\"forage\":\"Culture\",\"extra\":\"Nuts\",\"at\":\"1,-1\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":20,\"land\":\"Jungle\",\"forage\":\"Food\",\"extra\":\"Tubers\",\"at\":\"-2,1\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":21,\"land\":\"Highlands\",\"forage\":\"Food\",\"extra\":\"Mountain\",\"at\":\"-1,0\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":22,\"land\":\"Shrublands\",\"forage\":\"Culture\",\"extra\":\"Legumes\",\"at\":\"5,0\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":23,\"land\":\"Tundra\",\"forage\":\"Food\",\"extra\":\"Berries\",\"at\":\"4,-1\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":24,\"land\":\"Taiga\",\"forage\":\"Experimenting\",\"extra\":\"Nuts\",\"at\":\"2,2\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":25,\"land\":\"Meadows\",\"forage\":\"Birth\",\"extra\":\"Leafy Greens\",\"at\":\"3,-4\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":26,\"land\":\"Meadows\",\"forage\":\"Food\",\"extra\":\"Herds\",\"at\":\"2,-2\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":27,\"land\":\"Taiga\",\"forage\":\"Morale\",\"extra\":\"Waterbody\",\"at\":\"3,2\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":28,\"land\":\"Forest\",\"forage\":\"Health\",\"extra\":\"Mountain\",\"at\":\"0,5\",\"isFaceUp\":true,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":29,\"land\":\"Shrublands\",\"forage\":\"Food\",\"extra\":\"Waterbody\",\"at\":\"3,1\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":30,\"land\":\"Tundra\",\"forage\":\"Opportunity\",\"extra\":\"Berries\",\"at\":\"2,-4\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":31,\"land\":\"Highlands\",\"forage\":\"Health\",\"extra\":\"Nuts\",\"at\":\"2,1\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":32,\"land\":\"Tundra\",\"forage\":\"Food\",\"extra\":\"Waterbody\",\"at\":\"2,-5\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":33,\"land\":\"Tundra\",\"forage\":\"Experimenting\",\"extra\":\"Mountain\",\"at\":\"-4,5\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":34,\"land\":\"Meadows\",\"forage\":\"Health\",\"extra\":\"Berries\",\"at\":\"1,1\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":35,\"land\":\"Jungle\",\"forage\":\"Skill\",\"extra\":\"Fruits\",\"at\":\"-1,3\",\"isFaceUp\":true,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":36,\"land\":\"Jungle\",\"forage\":\"Food\",\"extra\":\"Mushrooms\",\"at\":\"0,3\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":37,\"land\":\"Meadows\",\"forage\":\"Birth\",\"extra\":\"Waterbody\",\"at\":\"3,-3\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":38,\"land\":\"Highlands\",\"forage\":\"Production\",\"extra\":\"Legumes\",\"at\":\"1,-5\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":39,\"land\":\"Wetlands\",\"forage\":\"Food\",\"extra\":\"Tubers\",\"at\":\"-3,-1\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":40,\"land\":\"Shrublands\",\"forage\":\"Food\",\"extra\":\"Nuts\",\"at\":\"2,-1\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":41,\"land\":\"Taiga\",\"forage\":\"Culture\",\"extra\":\"Berries\",\"at\":\"-4,1\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":42,\"land\":\"Wetlands\",\"forage\":\"Food\",\"extra\":\"Nuts\",\"at\":\"-3,1\",\"isFaceUp\":true,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":43,\"land\":\"Forest\",\"forage\":\"Morale\",\"extra\":\"Leafy Greens\",\"at\":\"-1,4\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":44,\"land\":\"Jungle\",\"forage\":\"Skill\",\"extra\":\"Mushrooms\",\"at\":\"5,-3\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":45,\"land\":\"Jungle\",\"forage\":\"Production\",\"extra\":\"Fruits\",\"at\":\"3,-2\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":46,\"land\":\"Wetlands\",\"forage\":\"Food\",\"extra\":\"Berries\",\"at\":\"-3,0\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":47,\"land\":\"Tundra\",\"forage\":\"Influence\",\"extra\":\"Waterbody\",\"at\":\"-3,4\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":48,\"land\":\"Taiga\",\"forage\":\"Food\",\"extra\":\"Fruits\",\"at\":\"-1,-1\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":49,\"land\":\"Jungle\",\"forage\":\"Culture\",\"extra\":\"Mountain\",\"at\":\"4,-3\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":50,\"land\":\"Meadows\",\"forage\":\"Health\",\"extra\":\"Tubers\",\"at\":\"3,-5\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":51,\"land\":\"Highlands\",\"forage\":\"Skill\",\"extra\":\"Tubers\",\"at\":\"-4,0\",\"isFaceUp\":true,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":52,\"land\":\"Jungle\",\"forage\":\"Food\",\"extra\":\"Leafy Greens\",\"at\":\"0,4\",\"isFaceUp\":true,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":53,\"land\":\"Shrublands\",\"forage\":\"Food\",\"extra\":\"Tubers\",\"at\":\"-2,0\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":54,\"land\":\"Shrublands\",\"forage\":\"Opportunity\",\"extra\":\"Mountain\",\"at\":\"-4,3\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":55,\"land\":\"Taiga\",\"forage\":\"Culture\",\"extra\":\"Berries\",\"at\":\"-2,3\",\"isFaceUp\":true,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":56,\"land\":\"Forest\",\"forage\":\"Experimenting\",\"extra\":\"Mushrooms\",\"at\":\"0,1\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":57,\"land\":\"Taiga\",\"forage\":\"Opportunity\",\"extra\":\"Leafy Greens\",\"at\":\"-5,3\",\"isFaceUp\":true,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":58,\"land\":\"Shrublands\",\"forage\":\"Food\",\"extra\":\"Legumes\",\"at\":\"-2,-2\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":59,\"land\":\"Tundra\",\"forage\":\"Morale\",\"extra\":\"Legumes\",\"at\":\"0,-3\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":60,\"land\":\"Tundra\",\"forage\":\"Birth\",\"extra\":\"Mushrooms\",\"at\":\"1,-2\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":61,\"land\":\"Meadows\",\"forage\":\"Food\",\"extra\":\"Nuts\",\"at\":\"-3,-2\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":62,\"land\":\"Highlands\",\"forage\":\"Production\",\"extra\":\"Leafy Greens\",\"at\":\"-1,1\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":63,\"land\":\"Tundra\",\"forage\":\"Food\",\"extra\":\"Mushrooms\",\"at\":\"2,-3\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":64,\"land\":\"Taiga\",\"forage\":\"Strength\",\"extra\":\"Mountain\",\"at\":\"-4,2\",\"isFaceUp\":true,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":65,\"land\":\"Highlands\",\"forage\":\"Morale\",\"extra\":\"Mushrooms\",\"at\":\"0,-2\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":66,\"land\":\"Meadows\",\"forage\":\"Food\",\"extra\":\"Grains\",\"at\":\"-2,4\",\"isFaceUp\":true,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":67,\"land\":\"Forest\",\"forage\":\"Opportunity\",\"extra\":\"Legumes\",\"at\":\"-1,5\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":68,\"land\":\"Wetlands\",\"forage\":\"Food\",\"extra\":\"Mountain\",\"at\":\"-2,2\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":69,\"land\":\"Forest\",\"forage\":\"Culture\",\"extra\":\"Mushrooms\",\"at\":\"-4,4\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":70,\"land\":\"Highlands\",\"forage\":\"Action\",\"extra\":\"Mountain\",\"at\":\"-5,0\",\"isFaceUp\":true,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":71,\"land\":\"Wetlands\",\"forage\":\"Skill\",\"extra\":\"Fruits\",\"at\":\"0,-1\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":72,\"land\":\"Taiga\",\"forage\":\"Food\",\"extra\":\"Legumes\",\"at\":\"-1,-2\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":73,\"land\":\"Shrublands\",\"forage\":\"Opportunity\",\"extra\":\"Fruits\",\"at\":\"4,1\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":74,\"land\":\"Wetlands\",\"forage\":\"Food\",\"extra\":\"Herds\",\"at\":\"-1,2\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":75,\"land\":\"Highlands\",\"forage\":\"Food\",\"extra\":\"Fruits\",\"at\":\"1,-4\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":76,\"land\":\"Forest\",\"forage\":\"Morale\",\"extra\":\"Tubers\",\"at\":\"-3,2\",\"isFaceUp\":true,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":77,\"land\":\"Meadows\",\"forage\":\"Production\",\"extra\":\"Tubers\",\"at\":\"-2,-3\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":78,\"land\":\"Shrublands\",\"forage\":\"Food\",\"extra\":\"Leafy Greens\",\"at\":\"2,0\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":79,\"land\":\"Mountain Belt\",\"forage\":\"None\",\"extra\":\"Mountain\",\"at\":\"4,-2\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":80,\"land\":\"Mountain Belt\",\"forage\":\"None\",\"extra\":\"Mountain\",\"at\":\"3,-1\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":81,\"land\":\"Sea\",\"forage\":\"None\",\"extra\":\"Waterbody\",\"at\":\"3,-6\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":82,\"land\":\"Sea\",\"forage\":\"None\",\"extra\":\"Waterbody\",\"at\":\"5,-2\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":83,\"land\":\"Sea\",\"forage\":\"None\",\"extra\":\"Waterbody\",\"at\":\"0,-4\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false},{\"hex\":84,\"land\":\"Sea\",\"forage\":\"None\",\"extra\":\"Waterbody\",\"at\":\"-1,-3\",\"isFaceUp\":false,\"exhaustedBy\":null,\"isRecovered\":false}],\"tribes\":[{\"food\":3,\"foodLimit\":6,\"health\":7,\"healthLimit\":8,\"resources\":{\"Opportunity\":1,\"Skill\":3,\"Culture\":0,\"Morale\":2,\"Production\":1,\"Idea\":0,\"Birth\":0},\"resourceLimit\":9,\"influenceCount\":2,\"influence\":2,\"unspentInfluence\":0,\"strength\":0,\"strengthInEffect\":0,\"upgrades\":{\"Influence\":0,\"Strength\":0,\"Action\":0},\"boxTenUses\":0,\"turnMoves\":[],\"turnHunts\":0,\"freeMovesUsed\":0,\"timeBankMs\":900000,\"departure\":null,\"experience\":0,\"markedBoxes\":[],\"craft\":4,\"exhaustionCounters\":3,\"victoryPoints\":0,\"age\":4,\"homeTerrain\":null,\"settlements\":[{\"level\":\"settlement\",\"at\":\"0,4\"}],\"lostSettlements\":[],\"domesticated\":[],\"traditions\":{\"Choose home terrain\":0,\"Better storage\":0,\"More resources\":0,\"Healthier life\":0,\"Trade range\":0,\"Free exhaustion\":0,\"Free recovery\":0},\"spiritGuidance\":[],\"cards\":[{\"card\":123,\"discovered\":[\"Metal Money\",\"Currency\"],\"mastered\":[],\"chosen\":{}}],\"complete\":[{\"card\":107,\"discovered\":[\"Smoke Signals\",\"Pipe\",\"Smoking Food\"],\"mastered\":[],\"chosen\":{}},{\"card\":94,\"discovered\":[\"Horse\",\"Pastoralism\",\"Animal Husbandry\"],\"mastered\":[],\"chosen\":{}}],\"masteredAges\":[1,2],\"unlocked\":[\"trade\",\"hex exhaustion\",\"Warrior\",\"hex recovery\"],\"tradedWith\":[],\"abilitiesUsed\":[],\"isEasyGoingMoveUsed\":false,\"settlementBirthHex\":null,\"purchases\":[],\"seat\":1,\"units\":[{\"kind\":\"Human\",\"at\":\"-2,4\",\"movesUsed\":0,\"isTapped\":true,\"isNew\":false},{\"kind\":\"Human\",\"at\":\"-5,0\",\"movesUsed\":0,\"isTapped\":false,\"isNew\":false}],\"actionCount\":2,\"action\":1},{\"food\":2,\"foodLimit\":6,\"health\":8,\"healthLimit\":8,\"resources\":{\"Opportunity\":2,\"Skill\":2,\"Culture\":0,\"Morale\":2,\"Production\":1,\"Idea\":0,\"Birth\":0},\"resourceLimit\":9,\"influenceCount\":2,\"influence\":0,\"unspentInfluence\":0,\"strength\":0,\"strengthInEffect\":0,\"upgrades\":{\"Influence\":0,\"Strength\":0,\"Action\":0},\"boxTenUses\":0,\"turnMoves\":[],\"turnHunts\":0,\"freeMovesUsed\":0,\"timeBankMs\":900000,\"departure\":null,\"experience\":0,\"markedBoxes\":[],\"craft\":3,\"exhaustionCounters\":3,\"victoryPoints\":0,\"age\":3,\"homeTerrain\":null,\"settlements\":[{\"level\":\"settlement\",\"at\":\"-2,4\"}],\"lostSettlements\":[],\"domesticated\":[],\"traditions\":{\"Choose home terrain\":0,\"Better storage\":0,\"More resources\":0,\"Healthier life\":0,\"Trade range\":0,\"Free exhaustion\":0,\"Free recovery\":0},\"spiritGuidance\":[],\"cards\":[{\"card\":79,\"discovered\":[],\"mastered\":[],\"chosen\":{}},{\"card\":58,\"discovered\":[],\"mastered\":[],\"chosen\":{}},{\"card\":98,\"discovered\":[],\"mastered\":[],\"chosen\":{}}],\"complete\":[{\"card\":13,\"discovered\":[\"Wood Hut\",\"Building\",\"Permanent Home\"],\"mastered\":[\"Wood Hut\"],\"chosen\":{}},{\"card\":54,\"discovered\":[\"Organizing\",\"Group Hunting\",\"Big Game Hunting\"],\"mastered\":[],\"chosen\":{}}],\"masteredAges\":[1,2],\"unlocked\":[\"trade\",\"hex exhaustion\",\"Warrior\",\"hex recovery\",\"settlement\"],\"tradedWith\":[],\"abilitiesUsed\":[],\"isEasyGoingMoveUsed\":false,\"settlementBirthHex\":null,\"purchases\":[],\"seat\":2,\"units\":[{\"kind\":\"Human\",\"at\":\"-3,1\",\"movesUsed\":0,\"isTapped\":false,\"isNew\":false},{\"kind\":\"Human\",\"at\":\"0,5\",\"movesUsed\":0,\"isTapped\":false,\"isNew\":false}],\"actionCount\":2,\"action\":1}],\"decks\":[[],[],[],[],[99,95,84,126,78,138,103,109,80,65,92,72,81,86,83,125],[114,112,110,89,120,100,122,132,115,127,142,106,91,137,87,105,118,93,102,116,108,96],[144,150,124,146,113,141,135,130,129,145,128,117,151,147,134,139,131,121,140,136,143]],\"cardRow\":[133,119,148],\"deckInPlay\":4,\"discards\":[9,14,73,2,5,11,21,24,15,4,22,3,7,36,20,51,6,1,8,37,10,42,104,25,23,38,32,26,63,28,67,48,18,68,69,152,43,33,17,56,19,16,53,62,30,52,66,12,27,50,49,31,29,75,34,149,39,59,76,41,70,57,35,46,97,60,45,64,44,71,47,88,85,40,74,111,77,82,55,61,101,90],\"cardsTaken\":4,\"events\":[\"Tubers\",\"Shrublands\",\"Tundra\"],\"eventDeck\":[\"Wetlands\",\"Grains\",\"Herds\",\"Fruits\",\"Mushrooms\",\"Forest\",\"Highlands\",\"Empty\",\"Legumes\",\"Empty\",\"Mountain\",\"Nuts\",\"Waterbody\",\"Meadows\",\"Leafy Greens\",\"Berries\",\"Jungle\",\"Taiga\"],\"eventDiscards\":[\"Empty\",\"Empty\",\"Empty\"],\"eventShuffleSeed\":2860888315,\"queuedChoices\":[],\"attackAwaitingEscape\":null,\"scouting\":null,\"endOfTurnStepsLeft\":null,\"winners\":null,\"waitingChoice\":null,\"turnClock\":{\"usedMs\":0,\"runningSince\":1798665565886},\"choiceClockStartedAt\":null,\"timedOutSeats\":[],\"choiceClockUsedMs\":0,\"turnFreeAgainMs\":0,\"closedAt\":null,\"randomChoiceSeed\":2959273108,\"clockScale\":1},\"players\":[{\"seat\":1,\"account\":\"86cd502be1912baec20f03c0a107d3ce\",\"stateVersion\":32},{\"seat\":2,\"account\":\"d6e8ccc7c38028f71fdd5c47a6491b1c\",\"stateVersion\":31}],\"dayActions\":{\"dayEndsAt\":1798675200000,\"actions\":{}}}",
+    "actionCount": 31
+  },
+  "actionLog": [
+    {
+      "seat": 1,
+      "actionId": "old-0",
+      "position": 0,
+      "action": "{\"type\":\"start_scouting\",\"unit\":\"-5,0\",\"at\":\"-4,0\",\"by\":1,\"receivedAt\":1798665565812}"
+    },
+    {
+      "seat": 1,
+      "actionId": "old-1",
+      "position": 1,
+      "action": "{\"type\":\"finish_scouting\",\"moveTo\":\"-4,0\",\"by\":1,\"receivedAt\":1798665565816}"
+    },
+    {
+      "seat": 1,
+      "actionId": "old-2",
+      "position": 2,
+      "action": "{\"type\":\"discover\",\"techs\":[\"Animal Husbandry\"],\"by\":1,\"receivedAt\":1798665565821}"
+    },
+    {
+      "seat": 1,
+      "actionId": "old-3",
+      "position": 3,
+      "action": "{\"type\":\"forage\",\"at\":\"-2,4\",\"by\":1,\"receivedAt\":1798665565827}"
+    },
+    {
+      "seat": 1,
+      "actionId": "old-4",
+      "position": 4,
+      "action": "{\"type\":\"forage\",\"at\":\"-4,0\",\"by\":1,\"receivedAt\":1798665565831}"
+    },
+    {
+      "seat": 1,
+      "actionId": "old-5",
+      "position": 5,
+      "action": "{\"type\":\"end_turn\",\"by\":1,\"receivedAt\":1798665565833}"
+    },
+    {
+      "seat": 2,
+      "actionId": "old-6",
+      "position": 6,
+      "action": "{\"type\":\"start_scouting\",\"unit\":\"-4,2\",\"at\":\"-3,2\",\"by\":2,\"receivedAt\":1798665565837}"
+    },
+    {
+      "seat": 2,
+      "actionId": "old-7",
+      "position": 7,
+      "action": "{\"type\":\"uncover\",\"at\":\"-3,1\",\"by\":2,\"receivedAt\":1798665565838}"
+    },
+    {
+      "seat": 2,
+      "actionId": "old-8",
+      "position": 8,
+      "action": "{\"type\":\"finish_scouting\",\"moveTo\":\"-3,1\",\"by\":2,\"receivedAt\":1798665565840}"
+    },
+    {
+      "seat": 2,
+      "actionId": "old-9",
+      "position": 9,
+      "action": "{\"type\":\"discover\",\"techs\":[\"Big Game Hunting\"],\"by\":2,\"receivedAt\":1798665565842}"
+    },
+    {
+      "seat": 2,
+      "actionId": "old-10",
+      "position": 10,
+      "action": "{\"type\":\"take_card\",\"card\":79,\"by\":2,\"receivedAt\":1798665565844}"
+    },
+    {
+      "seat": 2,
+      "actionId": "old-11",
+      "position": 11,
+      "action": "{\"type\":\"forage\",\"at\":\"-3,1\",\"by\":2,\"receivedAt\":1798665565847}"
+    },
+    {
+      "seat": 2,
+      "actionId": "old-12",
+      "position": 12,
+      "action": "{\"type\":\"forage\",\"at\":\"0,5\",\"by\":2,\"receivedAt\":1798665565849}"
+    },
+    {
+      "seat": 2,
+      "actionId": "old-13",
+      "position": 13,
+      "action": "{\"type\":\"end_turn\",\"by\":2,\"receivedAt\":1798665565852}"
+    },
+    {
+      "seat": 1,
+      "actionId": "old-14",
+      "position": 14,
+      "action": "{\"type\":\"move\",\"from\":\"-4,0\",\"to\":\"-5,0\",\"by\":1,\"receivedAt\":1798665565855}"
+    },
+    {
+      "seat": 1,
+      "actionId": "old-15",
+      "position": 15,
+      "action": "{\"type\":\"start_scouting\",\"unit\":\"-2,4\",\"at\":\"-2,3\",\"by\":1,\"receivedAt\":1798665565858}"
+    },
+    {
+      "seat": 1,
+      "actionId": "old-16",
+      "position": 16,
+      "action": "{\"type\":\"uncover\",\"at\":\"-2,5\",\"by\":1,\"receivedAt\":1798665565859}"
+    },
+    {
+      "seat": 1,
+      "actionId": "old-17",
+      "position": 17,
+      "action": "{\"type\":\"finish_scouting\",\"by\":1,\"receivedAt\":1798665565860}"
+    },
+    {
+      "seat": 1,
+      "actionId": "old-18",
+      "position": 18,
+      "action": "{\"type\":\"forage\",\"at\":\"-2,4\",\"by\":1,\"receivedAt\":1798665565863}"
+    },
+    {
+      "seat": 1,
+      "actionId": "old-19",
+      "position": 19,
+      "action": "{\"type\":\"master\",\"target\":{\"kind\":\"card\",\"card\":94},\"by\":1,\"receivedAt\":1798665565865}"
+    },
+    {
+      "seat": 1,
+      "actionId": "old-20",
+      "position": 20,
+      "action": "{\"type\":\"take_card\",\"card\":123,\"by\":1,\"receivedAt\":1798665565867}"
+    },
+    {
+      "seat": 1,
+      "actionId": "old-21",
+      "position": 21,
+      "action": "{\"type\":\"end_turn\",\"by\":1,\"receivedAt\":1798665565870}"
+    },
+    {
+      "seat": 2,
+      "actionId": "old-22",
+      "position": 22,
+      "action": "{\"type\":\"master\",\"target\":{\"kind\":\"card\",\"card\":54},\"by\":2,\"receivedAt\":1798665565873}"
+    },
+    {
+      "seat": 2,
+      "actionId": "old-23",
+      "position": 23,
+      "action": "{\"type\":\"take_card\",\"card\":58,\"by\":2,\"receivedAt\":1798665565875}"
+    },
+    {
+      "seat": 2,
+      "actionId": "old-24",
+      "position": 24,
+      "action": "{\"type\":\"take_card\",\"card\":98,\"by\":2,\"receivedAt\":1798665565877}"
+    },
+    {
+      "seat": 2,
+      "actionId": "old-25",
+      "position": 25,
+      "action": "{\"type\":\"forage\",\"at\":\"-3,1\",\"by\":2,\"receivedAt\":1798665565880}"
+    },
+    {
+      "seat": 2,
+      "actionId": "old-26",
+      "position": 26,
+      "action": "{\"type\":\"use_ability\",\"tech\":\"Permanent Home\",\"at\":\"-2,4\",\"by\":2,\"receivedAt\":1798665565881}"
+    },
+    {
+      "seat": 2,
+      "actionId": "old-27",
+      "position": 27,
+      "action": "{\"type\":\"forage\",\"at\":\"0,5\",\"by\":2,\"receivedAt\":1798665565884}"
+    },
+    {
+      "seat": 2,
+      "actionId": "old-28",
+      "position": 28,
+      "action": "{\"type\":\"end_turn\",\"by\":2,\"receivedAt\":1798665565886}"
+    },
+    {
+      "seat": 1,
+      "actionId": "old-29",
+      "position": 29,
+      "action": "{\"type\":\"forage\",\"at\":\"-2,4\",\"by\":1,\"receivedAt\":1798665565888}"
+    },
+    {
+      "seat": 1,
+      "actionId": "old-30",
+      "position": 30,
+      "action": "{\"type\":\"discover\",\"techs\":[\"Metal Money\",\"Currency\"],\"by\":1,\"receivedAt\":1798665565890}"
+    }
+  ]
+}

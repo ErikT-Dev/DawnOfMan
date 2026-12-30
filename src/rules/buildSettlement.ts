@@ -16,6 +16,7 @@ import type { SettlementAction } from "./SettlementAction";
 import { settlementCostOf } from "./settlementCostOf";
 import { tapUnit } from "./tapUnit";
 import type { Tribe } from "./Tribe";
+import { withNewSettlement } from "./withNewSettlement";
 
 function findBuilderRejection(state: GameState, action: SettlementAction): ReasonCode | undefined {
   const builders = [action.at, action.helper].map((at) => findOwnUnit(state, action.by, at));
@@ -44,15 +45,17 @@ function findBuildRejection(
 }
 
 function withSettlement(tribe: Tribe, action: SettlementAction, level: SettlementLevel): Tribe {
-  const settlements =
+  const settled =
     action.type === "upgrade"
-      ? tribe.settlements.map((settlement) =>
-          settlement.at === action.at ? { ...settlement, level } : settlement,
-        )
-      : [...tribe.settlements, { level, at: action.at }];
+      ? {
+          ...tribe,
+          settlements: tribe.settlements.map((settlement) =>
+            settlement.at === action.at ? { ...settlement, level } : settlement,
+          ),
+        }
+      : withNewSettlement(tribe, { level, at: action.at });
   const built = {
-    ...tribe,
-    settlements,
+    ...settled,
     lostSettlements: tribe.lostSettlements.filter((lost) => lost !== level),
   };
   return tapUnit(tapUnit(built, action.at), action.helper);
