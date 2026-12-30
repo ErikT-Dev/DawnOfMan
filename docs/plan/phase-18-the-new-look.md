@@ -171,6 +171,7 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **The dark hide and the sooty boxes of the site are a little browner and lighter**, as in your picture of the lobby. Option: greyer, as they were first made. Shows up on every screen outside a match and in the match's chat. (Q201.3)
 - **The check that text can be read does not count the ochre inside the title's letters as their background.** The title on the wall is judged by eye. Option: a title in one plain colour. (Q201.4)
 - **The text of the budget `home-pictures` names the painted tent.** Its limit stays 300 KB. (Q201.5)
+- **The tab icon is exactly the tent beside the title,** without the soft dark rim and the slightly brighter colours of its approved picture. Option: a second drawing with both. (Q202)
 - **The check that text can be read covers the 4 painted labels too.** Option: only by eye. (Q194.6)
 - **The spec says that the large picture of the selected tile shows its pieces and its event** (UI2.5), as built in item 5.2. Option: none. (Q193.2)
 
@@ -534,7 +535,10 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
     `thingReach` of `finishPainting`. Clouds, rain and lightning are apart because rain and lightning lie over a settlement (Q190.3). The bird, fox, rabbit and badger are still to be taken from `SHAPES` in `olive-island.cjs`: `cut` there is `creases` here, drawn as straight lines, so the longer ones need a curve; the badger's `pale` stripes are not supported yet.
   - **For 10.1:** the picture's size and its margin of -4 px are `.eventPicture` in `GameScreen.module.css`. **For 13.2:** the credit in the privacy notice still needs the line of AC4.1.
 - [ ] **15 The end of a match** (small). Point 11; UI2.1. `EndOfMatch.tsx`. The city with a Leader and Warriors in 4 colours (`winner-scene.png`, `winner-strip.png`), one for each winner, up to 4 side by side; none when nobody is left. At 1280x720 with a rematch question and with 4 winners.
-- [ ] **16 The tab icon** (small). Point 12; UI3.2. `public/favicon.svg` and `.png` from the tent of 12.2, seen at 16 and 32 px on a light and a dark tab. `e2e/firstPage.spec.ts`. `art/blender/tent_icon.py` goes.
+- [x] **16 The tab icon** (small). Point 12; UI3.2. `public/favicon.svg` and `.png` from the tent of 12.2, seen at 16 and 32 px on a light and a dark tab. `e2e/firstPage.spec.ts`. `art/blender/tent_icon.py` goes.
+  - **Done (2026-12-30).** `node art/tent/paint_tent.mjs` now writes `public/painted-tent.svg`, `public/favicon.svg` (7 KB) and `public/favicon.png` (32 px, 1.7 KB) from the one drawing; the icon only has a square frame. `tent_icon.py` and its line in the README are gone. Looked at in 16 and 32 px, SVG and PNG, on a white and a dark tab:
+    the tent, its bands and its doorway are clear on both; at 16 px the poles are faint. `e2e/firstPage.spec.ts` checks that the icon is the same drawing as the tent beside the title (Q202).
+  - **Checks:** full check green in 3.79 minutes. The two tab icon tests pass at all three sizes (local). No budget changed.
 - [ ] **17.1 The rules page's look** (large). Point 13. `tools/rulebook/page/style.css`, `readPageAssets.ts`, `renderPageHeader.ts`. The home picture on top, dark stone menu, dark text on pale hide, light hide cards; `light-dark()` and the dark version go. Two flaws to fix: the search text too close to the field's
   edge, and the dash in "2-4". The published page is one file with files beside it (`expectedRulebookFiles.ts`, `checkPublishedRulebook.ts`): put the pictures beside it, not into it. It fails `harness:check` until 17.2, so when the go-ahead is ticked under
   Waiting for the owner, publish it now too; otherwise commit with that one failure named.

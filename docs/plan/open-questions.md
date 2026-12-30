@@ -6782,3 +6782,10 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   4. **The check that text can be read does not take a picture inside the letters for the ground under them.** It found the title's own ochre behind the title. The title lies on the wall, which is judged by eye (FE-11); such letters on a panel would still be checked against that panel. Option: a title in one plain colour. Easy to undo.
   5. **The budget `home-pictures` counts the tent,** 7 KB, and its text says so. The limit stays 300 KB. Easy to undo.
 - **Where:** `src/client/SiteTitle.tsx`, `art/tent/`, `public/painted-tent.svg`, `art/button-panels/`, `public/hide-panels/`, `src/client/styles/designTokens.css`, `e2e/textsOnPanel.ts`, `harness/budgets.yaml`, `tools/harness/HOME_PICTURES.ts`.
+
+## Q202. The tab icon (phase 18, item 16)
+
+- **From:** the builder of item 16 (2026-12-30).
+- **Question:** the approved picture of the tab icon has a soft dark rim and slightly brighter colours than the tent beside the title, and UI3.2 asks for the same tent.
+- **Solution:** the icon is exactly the drawing beside the title, in a square frame, without the rim and with the same colours. At 16 and 32 px it stands out on a light and on a dark tab. A browser test compares the two drawings. Option: the rim and brighter colours, so a second drawing. Easy to undo.
+- **Where:** `art/tent/`, `public/favicon.svg`, `public/favicon.png`, `e2e/firstPage.spec.ts`.
