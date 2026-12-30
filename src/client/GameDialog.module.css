@@ -102,13 +102,12 @@
 
 .painting {
   flex: none;
-  width: 60px;
+  width: 76px;
   aspect-ratio: 200 / 136;
   padding: 0;
-  overflow: hidden;
   border: 0;
-  border-radius: var(--radius-small);
   background: none;
+  filter: var(--shadow-around-picture);
   cursor: zoom-in;
 }
 
@@ -116,6 +115,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  clip-path: var(--rough-picture);
 }
 
 .menu {

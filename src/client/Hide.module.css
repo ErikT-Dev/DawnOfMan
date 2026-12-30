@@ -18,3 +18,22 @@
   outline: 2px solid transparent;
   border-image: var(--hide-edge-golden);
 }
+
+.light {
+  --light-hide: url("/hide-panels/light-hide.webp");
+  --colour-heading: var(--colour-heading-on-light-hide);
+
+  border: 0 solid transparent;
+  border-image: var(--light-hide) var(--light-hide-look);
+  color: var(--colour-text-on-light-hide);
+  font-weight: var(--font-weight-medium);
+  text-shadow: none;
+}
+
+.light:nth-child(3n + 2) {
+  --light-hide: url("/hide-panels/light-hide-2.webp");
+}
+
+.light:nth-child(3n) {
+  --light-hide: url("/hide-panels/light-hide-3.webp");
+}

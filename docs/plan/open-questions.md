@@ -6846,3 +6846,16 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   6. **On screens narrower than 1920 px the boxes have 10 px clear above the icon and 8 below,** in place of the approved 12 and 10, which are kept from 1920 px on. Their edge is thinner there too. Option: 12 and 10 everywhere, and more to scroll. Easy to undo.
   7. **The name of a card on another tribe's board ("Card 10") is painted,** because UI2.1 paints headings and the Discoveries window does it already. Option: plain. Easy to undo.
 - **Where:** `src/client/StatsPanel.module.css`, `src/client/FindPanel.module.css`, `src/client/ScoutingSteps.module.css`, `src/client/EndOfMatch.module.css`, `src/client/RoomChat.module.css`, `src/client/GameScreen.module.css`, `src/client/TribeBoard.tsx`, `src/client/styles/designTokens.css`.
+
+## Q208. Discoveries (phase 18, item 11.1)
+
+- **From:** the builder of item 11.1 (2026-12-30).
+- **Questions and solutions:**
+  1. **The light hide of the cards to take comes in 3 pictures,** 20 KB together, so that the 3 cards of the row have different edges, as in the approved picture. Option: one picture, and 3 cards with the same edge. Easy to undo.
+  2. **The large picture of a tech, which no approved picture shows, has uneven edges too,** like the small one on the card. Option: smooth rounded corners, as before. Easy to undo.
+  3. **On screens larger than 1920x1080 the large picture of a tech stays on the screen.** Before, it was placed as if nothing were drawn larger there, and at 2560x1440 it ran over the right edge for the cards in the middle and on the right. Option: none, it was a fault. Easy to undo.
+  4. **The window looks the same at every screen size.** With the larger pictures and text of the approved picture it scrolls more at 1280x720: the 3 cards of the row are whole, and the player's own cards begin below them. Option: smaller pictures and text there. Easy to undo.
+  5. **The line around a free holding place is fainter than around a free place in the waiting room,** as in the approved picture. Option: the same line. Easy to undo.
+  6. **The budget `match-pictures` counts the 3 pictures of the light hide.** The limit stays 700 KB. Easy to undo.
+  7. **The check that text can be read covers the light hide too,** without its outermost edge, where no text stands. Option: only by eye. Easy to undo.
+- **Where:** `art/boxes/light_hide.mjs`, `public/hide-panels/`, `src/client/DiscoveriesWindow.module.css`, `src/client/Hide.module.css`, `src/client/GameDialog.module.css`, `src/client/LargePictures.tsx`, `src/client/largePicturePlace.ts`, `src/client/styles/designTokens.css`, `tools/harness/MATCH_PICTURES.ts`, `e2e/expectReadableOnPanels.ts`.

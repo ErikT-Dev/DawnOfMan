@@ -16,6 +16,8 @@
   --colour-hide-border: #947d5e;
   --colour-hide-divider: rgba(170, 143, 106, 0.4);
   --colour-soot: rgba(14, 10, 7, 0.46);
+  --colour-soot-solid: rgba(22, 18, 15, 0.86);
+  --colour-soot-faint: rgba(22, 18, 15, 0.22);
   --colour-soot-deep: rgba(10, 7, 5, 0.78);
   --colour-soot-under-mouse: rgba(62, 45, 28, 0.6);
   --colour-chip: #2b231a;
@@ -23,7 +25,8 @@
   --colour-border: #5b4a35;
   --colour-divider: #3a2f23;
   --colour-heading: #f0c477;
-  --colour-heading-on-paper: #6b4a1e;
+  --colour-heading-on-light-hide: #4c1c0b;
+  --colour-text-on-light-hide: #1c0f06;
   --colour-text: #f2e8d5;
   --colour-text-muted: #c4b393;
   --colour-icon: #f0dcb0;
@@ -58,9 +61,7 @@
   --colour-gain: #b9e08a;
   --colour-step-now: #4a3716;
   --colour-paper: #f3e8cf;
-  --colour-paper-card: #efe3c8;
   --colour-paper-rule: #c9b48c;
-  --colour-paper-text: #2b231a;
   --colour-paper-border: #7a6446;
   --colour-discovered: #9fd39a;
   --colour-improved: #cdeebc;
@@ -177,6 +178,7 @@
   --hide: url("/hide-panels/hide.webp") 0 0 / 600px var(--colour-hide);
   --hide-edge: url("/hide-panels/hide-edge.webp") 36 / 24px / 7px round;
   --hide-edge-golden: url("/box-edges/gold.webp") 24 / 14px / 4px round;
+  --light-hide-look: 64 fill / 64px / 6px round;
   --rough-swatch: polygon(
     1% 9%,
     14% 2%,
@@ -196,6 +198,46 @@
     2% 92%,
     3% 65%,
     0% 38%
+  );
+  --rough-picture: polygon(
+    3.2% 5%,
+    8.8% 2.6%,
+    20.3% 2.1%,
+    27.3% 2.7%,
+    34.8% 2.3%,
+    46.1% 3.9%,
+    52.5% 1.2%,
+    61.6% 4%,
+    73.7% 0%,
+    84.3% 5%,
+    91.7% 2.9%,
+    97.1% 4.2%,
+    100% 10.1%,
+    99.9% 25.2%,
+    99.4% 35.3%,
+    98.6% 46.7%,
+    97.1% 62.1%,
+    97.9% 75.1%,
+    97.8% 87.5%,
+    96.6% 95.4%,
+    91.1% 98.9%,
+    79.3% 94.8%,
+    71% 96.6%,
+    64.6% 99.1%,
+    55.6% 100%,
+    44.1% 98.3%,
+    34.6% 98.3%,
+    24.9% 95.7%,
+    20.7% 99.2%,
+    7% 97.9%,
+    2.9% 95.8%,
+    1.2% 84.1%,
+    2% 78%,
+    0.7% 60.6%,
+    0.9% 52.9%,
+    2.5% 34.3%,
+    0.7% 27.7%,
+    0% 15.3%
   );
   --brush-stroke: polygon(
     0% 55%,
@@ -264,6 +306,8 @@
   --button-edge-width-small: 8px;
   --button-under-mouse: brightness(1.2);
   --button-pressed: brightness(0.8);
+  --shadow-around-picture: drop-shadow(0 0 1px var(--colour-icon-edge))
+    drop-shadow(0 0 1px var(--colour-icon-edge)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
   --shadow-button: 0 2px 5px rgba(0, 0, 0, 0.45);
   --shadow-board: 0 4px 12px rgba(0, 0, 0, 0.55);
   --layout-edge: 16px;

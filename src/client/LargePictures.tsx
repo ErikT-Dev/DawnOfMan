@@ -17,20 +17,21 @@ export function LargePictures({ children }: Props): ReactElement {
     <ShowLargePictureContext value={setShown}>
       {children}
       {shown === null ? null : (
-        <img
+        <div
           key={shown.tech}
           className={styles["large"]}
-          src={techPictureUrl(shown.tech, "large")}
-          alt={`${shown.tech}, shown large`}
-          style={{
-            ...largePicturePlace(shown.beside, {
-              width: window.innerWidth,
-              height: window.innerHeight,
-              scale,
-            }),
-            backgroundImage: `url("${techPictureUrl(shown.tech, "small")}")`,
-          }}
-        />
+          style={largePicturePlace(shown.beside, {
+            width: window.innerWidth,
+            height: window.innerHeight,
+            scale,
+          })}
+        >
+          <img
+            src={techPictureUrl(shown.tech, "large")}
+            alt={`${shown.tech}, shown large`}
+            style={{ backgroundImage: `url("${techPictureUrl(shown.tech, "small")}")` }}
+          />
+        </div>
       )}
     </ShowLargePictureContext>
   );

@@ -1,8 +1,14 @@
 .large {
   position: fixed;
   aspect-ratio: 200 / 136;
-  border-radius: var(--radius-panel);
-  background-size: cover;
-  box-shadow: var(--shadow-panel);
+  filter: var(--shadow-around-picture);
   pointer-events: none;
+}
+
+.large img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  clip-path: var(--rough-picture);
 }

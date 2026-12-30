@@ -8,6 +8,7 @@ import styles from "./DiscoveriesWindow.module.css";
 import { discoverIntent } from "./discoverIntent";
 import { DiscoverButton } from "./DiscoverButton";
 import { DiscoveryCard } from "./DiscoveryCard";
+import { FreeHoldingPlace } from "./FreeHoldingPlace";
 import dialog from "./GameDialog.module.css";
 import { hexEffectText } from "./hexEffectText";
 import { StatText } from "./icons/StatText";
@@ -81,9 +82,7 @@ export function OwnCards({ tribe, gatheringOptions, canAct, onSend }: Props): Re
           </DiscoveryCard>
         ))}
         {freePlaces.map((place) => (
-          <li key={`free-${String(place)}`} className={styles["freePlace"]}>
-            Free holding place
-          </li>
+          <FreeHoldingPlace key={`free-${String(place)}`} />
         ))}
       </ul>
     </section>

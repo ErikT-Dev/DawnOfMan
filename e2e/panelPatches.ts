@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import type { Colour } from "./Colour";
 
 const LETTER_PX = 7;
-const EDGE_SHARES = { panel: 0, label: 0.33 } as const;
+const EDGE_SHARES = { panel: 0, card: 0.05, label: 0.33 } as const;
 
 export async function panelPatches(
   page: Page,
