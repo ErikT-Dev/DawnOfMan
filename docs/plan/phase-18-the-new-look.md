@@ -1,6 +1,6 @@
 # Phase 18: The new look
 
-Status: in progress
+Status: ready to deploy
 
 ## Goal
 
@@ -813,4 +813,71 @@ pictures' size, the event's stripe, the hide and boxes, the 4 pictures of the ru
 
 ## Report
 
-Written by the releaser.
+Written by the releaser (2026-12-30).
+
+### What was built
+
+- **A painted map** in place of the 3D one: all 10 lands, shore, sea, fog, units and settlements in every tribe's colour, pens, fields, boards, event tiles, the storm and the marks on tiles, over a painted wall.
+- **The new look around it:** the painted font, hide buttons, worn boxes, the cave wall behind the lobby and the other screens, the tent as title mark and tab icon.
+- **New windows and pictures:** Discoveries, Traditions, the stats board, event pictures, players' pictures and the end of a match.
+- **The rules page** in the new look, with 4 new pictures of the painted map. It is published.
+
+All points of your note for this phase (1, 2 and 4 to 13) are ticked off under Finish. No rule of the game, no view, no message and no saved format changed, and there is no database migration.
+
+### Before you approve
+
+The page of pictures of the small things that were not drawn in your approved pictures is `design/sketches/not-drawn-phase-18/index.html`. It exists only on this computer; open it in a browser.
+
+### What to try after the deploy
+
+The lobby, a match from start to end (move and zoom the map, choose a tile, scout, open Discoveries and Traditions, the stats board and the end card) and the rules page.
+
+### Speed of the map
+
+The time per drawn frame, measured by the finisher on this computer (NVIDIA GT 1030), middle frame of the middle run of 3, in ms. Each cell is "no tiles to choose / 30 to choose". The figures were measured before the findings were fixed and were not measured again.
+
+| Size, view, movement | Before the phase | Now |
+|---|---|---|
+| 1280x720, whole map, dragging | 22.8 / 25.6 | 18.4 / 21.2 |
+| 1280x720, whole map, zooming | 24.9 / 27.7 | 18.6 / 25.4 |
+| 1280x720, near, dragging | 26.2 / 28.7 | 21.0 / 25.4 |
+| 1280x720, near, zooming | 24.9 / 28.1 | 18.0 / 25.2 |
+| 2560x1440, whole map, dragging | 29.5 / 40.2 | 26.8 / 29.9 |
+| 2560x1440, whole map, zooming | 35.8 / 53.2 | 34.6 / 41.1 |
+| 2560x1440, near, dragging | 41.0 / 58.2 | 40.1 / 46.4 |
+| 2560x1440, near, zooming | 36.3 / 53.2 | 37.9 / 50.2 |
+
+The map is as fast as before the phase or faster, except near zooming at 2560x1440 with nothing to choose (37.9 against 36.3), which is within the spread of the runs.
+
+### Differences from the phase file
+
+- The 3D models, their check and the scripts that drew the old pictures of the map are deleted.
+- The 5-minute check had little room left, so parts of the checks and of the rules engine were made faster. No limit was raised and no rule changed.
+- The rules page has 4 new pictures of the painted map, which your note does not name.
+
+### Decisions
+
+All are under **For the owner's approval** above, the protected changes included. None is **hard to undo**.
+
+### The checks
+
+- On this computer, on the final code: `npm run check` green in 4.11 minutes (`initial-download` 161 of 200 KB, `game-screen-code` 432 of 600) and `npm run harness:phase-end` green.
+- GitHub checks the branch with the commit that carries this report. You are asked to approve only if that check passes.
+
+### The review
+
+The phase review judged the work ready after fixes, with no rule, view, message or save change and no check made weaker without a record. All findings are fixed.
+
+| Finding | What it was | What happened |
+|---|---|---|
+| F1 | A hard black stepped line where the sea reaches the end of the fog. | Fixed: the water fades out unevenly. |
+| F2 | At 1280 wide on GitHub, the heading row of Find was 5 px too wide. | Fixed: narrower buttons. |
+| F3 | At 1280x720 on GitHub, the list in the bottom bar reached 9 px too low. | Fixed: narrower buttons. |
+| R1 | The spec did not name the plain tile labels and age buttons. | Fixed: the spec names them. |
+| R2 | A budget named pictures of the fog that do not exist. | Fixed. |
+| R3 | The faster engine code and a changed test had no decision entry. | Fixed: entries and approval lines added. |
+| R4 | One protected file was not named in the approval list. | Fixed. |
+| R5 | Two decisions had no approval line. | Fixed. |
+| R6 | The spec did not say what its contrast figure for players' colours is measured on. | Fixed. |
+| R7 | The outline of the selected tile's large picture was still clean. | Fixed: it is rough. |
+| R8 | Two unused colours. | Deleted. |
