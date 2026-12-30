@@ -306,7 +306,7 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
   phase. A script does the bulk; read the result, since "discover 1 discovery" reads badly (Q213.2). Every earlier scenario passes.
   - **Done (2026-12-30).** Names, files, fields and the reason code say "discovery"; the word "tech" is left in `harness/` only in the ids `tech-picture-small` and `tech-picture-large` (Q213.4). `required.yaml` has 1,046 entries before and after, with the
     same number in each phase. `npm run check` is green.
-  - **For 8.1:** the entries of `why_not` name their discovery in the field `discovery`, while the view's own actions call it `tech`; `foodPricesForThen.ts` shows how the driver translates it.
+  - **For 4.1, 4.2:** the entries of `why_not` name their discovery in the field `discovery`, while the view's own actions call it `tech`; `foodPricesForThen.ts` shows how the driver translates it.
 
 ### What the view says
 
