@@ -206,6 +206,8 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - **When Health would reach 0, all of it is striped**, with "You will lose a unit", or without those words for a last unit. Health becomes 6 after that. Option: show the 6. (Q213.17)
 - **Stripes show only what is lost.** Food that Easy going gives after upkeep is not taken off. Option: take it off. (Q213.17)
 - **After the match, and for a tribe that has left, there are no stripes.** Option: keep them. (Q213.16)
+- **Health that comes in before upkeep pays first**, as Food from a city does: with 1 Health from a discovery and 5 to lose, 4 are striped. Option: all 5. (Q225.1)
+- **While you choose the unit you lose at the end of your turn, the stripes show what the steps still to come would take.** Option: no stripes until the unit is chosen. (Q225.2)
 
 **The map's edge**
 
@@ -240,6 +242,8 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - `tools/harness/` (`GAME_STEP_SCHEMA.ts`, `MessageSender.ts`, `clientMessageForStep.ts`, `tribesForThen.ts`, the 4 files that call them, `pieceForThen.ts` new): they send and read the order of a tribe. (item 5.2)
 - `tools/simulator/`: players change their order now and then, also wrongly (`reorderStep.ts`, `playMessageStep.ts` and `stepContextOf.ts` new, split from `simulateMatch.ts`); the new invariant `order-holds-every-piece`, and no view shows another player's order (`findOrderProblems.ts`, `findOrderLeaks.ts`, `findShownOrderProblems.ts`). (item 5.2)
 - `tools/harness/` (`tribesForThen.ts`; new `upkeepForThen.ts`, `countsAboveZero.ts`): they read the parts of the upkeep level and the total. (item 6.1)
+- `tools/harness/` (`tribesForThen.ts`, `startGameSession.ts`, `giveMatch.ts` and 3 more; new `endOfTurnLossForThen.ts`, `withPlayersGone.ts`, `GIVEN_LEFT_SCHEMA.ts`): they read what a tribe would lose, and a rules scenario can now begin with a player who has left. (item 6.2)
+- `tools/simulator/` (`findForecastProblems.ts` and its test, new; `findOutcomeProblems.ts`, `MEASURED_INVARIANTS.ts`, `findViewProblems.ts`): the new invariant that the end of a turn takes what the view said. (item 6.2)
 
 ## Waiting for the owner
 
@@ -367,8 +371,13 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
     `upkeepLevelOf.ts` adds up the same parts (`upkeepPartsOf.ts`), so the window and the rules cannot differ. The 5 scenarios of `end-of-turn-forecast.yaml` about `upkeep` pass.
   - **For 6.2:** a new field of `TribeView` that is not saved must be left out in `Tribe.ts` and in `src/server/TRIBE_SCHEMA.ts`, and `viewFor.test.ts` lists every field. `would_lose` is read in `tools/harness/tribesForThen.ts`, as `upkeepForThen.ts` does for `upkeep`.
   - **For 15.2:** the names of the parts are in `UPKEEP_PART_NAMES.ts`; the window writes its own texts for them. How much each one counts for (such as "+2 for every unit beyond the first 2") is not in the view, only what it adds now.
-- [ ] **6.2 The forecast** (large). `end-of-turn-forecast.yaml`; Q213.16 and 17. `continueEndOfTurn.ts` runs the steps; use the same functions on a copy, without `passTurn`, and go on when a unit would be lost. In another player's turn the past-tense effects are left out, the city is not.
+- [x] **6.2 The forecast** (large). `end-of-turn-forecast.yaml`; Q213.16 and 17. `continueEndOfTurn.ts` runs the steps; use the same functions on a copy, without `passTurn`, and go on when a unit would be lost. In another player's turn the past-tense effects are left out, the city is not.
   The invariant `forecast-matches-the-end-of-turn`.
+  - **Done (2026-12-31).** Every tribe in every view has `endOfTurnLoss`: `food`, `health` and `willLoseUnit`, or `null` after the match and for a tribe that has left. `endOfTurnLossOf.ts` runs the steps of T5 with the functions the real end of the turn uses (`runEndOfTurnStep.ts`), without the gains after
+    upkeep. Every scenario of `end-of-turn-forecast.yaml` passes. The invariant holds in the ordinary run and at the phase-end counts; it compares each ended turn with what was forecast, and goes on to the end of the steps when a unit has to be chosen. Two gaps in UI2.6 are settled in Q225.
+  - **Measured:** `server-cpu-per-action` 4.98 of 10 ms (4.51 before), `simulated-match-ends` 276 of 400 (281 at the phase-end counts), `awake-seconds-per-action` 9.41 of 10, `check-time` 4.28 of 5 minutes (4.25 before). `harness:phase-end` now fails only for `event-hints.yaml` (item 7).
+  - **For 7:** `tribeViewOf` now also takes the state. A rules scenario can say `left: true` of a tribe in `given`.
+  - **For 15.1:** the stripes are `endOfTurnLoss.food` and `.health`, already at most what the tribe has; "You will lose a unit" is `willLoseUnit`. `null` means no stripes.
 - [ ] **7 What an event changes for a unit** (small). Point 7; `event-hints.yaml`. `isEasyGoingMove` in `moveUnit.ts`, `plentyGainOf.ts`, `isEventSpotHex.ts`. Q213.14 and 15.
 
 ### The screen
