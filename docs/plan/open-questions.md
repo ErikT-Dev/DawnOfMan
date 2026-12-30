@@ -6869,3 +6869,18 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
   3. **Nothing shows any more below a message that sticks to the bottom of Discoveries or Traditions** (a refused action, a vote, a rematch question). Before, the text under it stuck out in a strip of 17 px at the window's edge. Option: none, it was a fault. Easy to undo.
   4. **The number of unread messages on the Chat button stands on a small rough patch of ochre,** in place of a smooth, rounded one. Option: rounded. Easy to undo.
 - **Where:** `src/client/GameDialog.module.css`, `src/client/TraditionsWindow.module.css`, `src/client/MatchRecordWindow.tsx`, `src/client/MatchMenuItems.tsx`, `src/client/LeaveMatchQuestion.tsx`, `src/client/GameChat.module.css`.
+
+## Q210. The look of the rules page (phase 18, item 17.1)
+
+- **From:** the builder of item 17.1 (2026-12-30).
+- **Questions and solutions:**
+  1. **The cards, the hexes, the icons and the figures stand on a paler light hide than the cards in Discoveries.** The note says "the same light hide as in point 9", but the approved pictures of the rules page show it paler. It is the same hide, painted by the same script with the same edges, in the colours of
+     the approved pictures, on which the coloured icons are easier to see. Option: the darker hide of Discoveries. Easy to undo.
+  2. **The buttons and the search field have straighter sides than in the approved picture,** where they are almost round: they use the edge of the site's buttons, in pale colours. A chosen button is dark hide, as in the picture. Option: rounder ones, with a new edge. Easy to undo.
+  3. **Names of techs and lands are painted; the kind of forage on a hex, such as "Skill", is bold in the plain font,** because it is small. Option: painted too. Easy to undo.
+  4. **The pictures of the techs have uneven edges,** as in Discoveries; in the approved picture of the rules page their edges are nearly straight. Option: straight edges. Easy to undo.
+  5. **The message for a small screen and the maintenance message on the rules page look like those of the other pages:** the cave wall with a panel of dark smoked hide, and the tent on the first. No approved picture shows them. Option: plain text on pale hide. Easy to undo.
+  6. **The colours of players 2, 3 and 4 in the figure of the start hexes are lighter,** so that the numbers on them are easier to read; the attacker in the figure of an escape has the same blue. Option: the darker colours of before. Easy to undo.
+  7. **The page's pictures lie beside it, and its fonts stay inside it,** the painted one too (17 KB in the page), as the other fonts already did. On the site the page uses the same picture files as the game. The bold Alegreya SC, which nothing on the page used, is gone from it. Option: the font beside it too. Easy to undo.
+  8. **A test finds a painted text on the page with a character that the painted font does not draw,** as on the site (Q186.2). Option: only by eye. Easy to undo.
+- **Where:** `tools/rulebook/`, `art/boxes/light_hide.mjs`, `art/boxes/pale_hide.mjs`, `art/button-panels/edge.mjs`, `public/hide-panels/`, `public/button-panels/pale-edge.webp`, `e2e/rulesPage.spec.ts`, `e2e/expectReadableOnPanels.ts`.
