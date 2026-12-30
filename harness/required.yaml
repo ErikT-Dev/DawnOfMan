@@ -316,6 +316,49 @@ scenarios:
       - { name: "The last discovery left on a card is learned like any other", phase: "19" }
       - { name: "The discovery can be on any card the player holds", phase: "19" }
       - { name: "The Idea of a summer morning learns a discovery for 1 Action like any other", phase: "19" }
+  end-of-turn-forecast:
+    phase: "19"
+    names:
+      - "With enough Food only the Food of the units would be lost"
+      - "With too little Food all of it would be lost and 1 Health for each Food missing"
+      - "Missing Culture and Opportunity would each cost 1 Health"
+      - "Culture and Opportunity that can be paid cost no Health"
+      - "Every unit on an Inhospitable hex would cost 2 Health"
+      - "The Food a city brings in pays before the Food the tribe has now"
+      - "Food that Easy going gives after upkeep is not taken off"
+      - "When Health would reach 0 all of it would be lost and a unit too"
+      - "A tribe with 1 unit would lose all its Health but keep its unit"
+      - "A unit that would be lost in the upkeep step is not fed"
+      - "What the tribe earned by moving this turn counts in its own turn"
+      - "What the tribe earned by moving in its last turn does not count again in another player's turn"
+      - "The city counts in another player's turn too"
+      - "Every player sees what every tribe would lose"
+      - "After the match nothing would be lost any more"
+      - "A tribe that has left would lose nothing"
+      - "The upkeep button adds the Food of the units and the cost of the level together"
+      - "At a level below 2 only the units cost Food"
+      - "Every part of the upkeep level shows how much of it the tribe has and what it adds"
+      - "The parts of the upkeep level can add up to more than 16"
+      - "The parts of the upkeep level can add up to less than -5"
+  event-hints:
+    phase: "19"
+    names:
+      - "The first move of a Human onto an Easy going hex is shown as free"
+      - "From an Easy going hex every move of a Human is shown as free"
+      - "A move between two Easy going hexes is shown as free"
+      - "Once the free move is used no move is shown as free"
+      - "Without Action the free move is still shown"
+      - "Easy going frees no move of a Warrior"
+      - "A move that a discovery makes free is not shown as an event's"
+      - "In another player's turn no move is shown as free"
+      - "Plenty adds 1 to foraging and to hunting on a food hex"
+      - "Plenty adds to hunting only for a Warrior"
+      - "Plenty adds to foraging only on a hex that is not a food hex"
+      - "What Plenty adds is shown also when Food is at its limit"
+      - "Plenty adds nothing on a hex where another event happens"
+      - "Only the player's own units on an Inhospitable hex are marked"
+      - "A unit can scout every undiscovered hex next to it"
+      - "Without Influence a unit can scout no hex"
   events:
     phase: "07"
     names:
@@ -925,6 +968,37 @@ scenarios:
       - "Influence turns into craft 1 for 1"
       - "When craft reaches 5 it drops by 5 and the tribe gains 1 experience"
       - "Experience above 10 is lost"
+  tribe-order:
+    phase: "19"
+    names:
+      - "At first the units come first in the order and the settlements after them"
+      - "A player puts units and settlements in any order at no cost"
+      - "A player changes the order during another player's turn"
+      - "A player changes the order while a scouting is under way"
+      - "A player changes the order while a choice waits"
+      - "The order stays when the turn ends"
+      - "The order is kept in a saved game"
+      - "A new unit comes right after the last unit in the order"
+      - "A new settlement comes at the end of the order"
+      - "When a unit is lost those after it move up"
+      - "A unit keeps its place in the order when it moves"
+      - "A unit keeps its place in the order when it is trained"
+      - "A unit keeps its place in the order when it escapes"
+      - "A settlement keeps its place in the order when it is upgraded"
+      - "A conquered settlement comes at the end of its new tribe's order and leaves the old one"
+      - "A destroyed settlement leaves the order"
+      - "Only the player sees their own order"
+      - "Another player's unit cannot be put in the order"
+      - "An order that leaves a unit out is refused"
+      - "An order that names a unit twice is refused"
+      - "The order cannot be changed once the match has ended"
+      - "Every untapped unit that has an action of its own left can still act"
+      - "The units that can still act are listed in the player's order and settlements are not among them"
+      - "A unit that has moved can still act while it can forage its new hex"
+      - "An untapped unit with no possible action cannot act"
+      - "A unit created this turn cannot act"
+      - "Learning a discovery does not count as an action of a unit"
+      - "No unit can act in another player's turn"
   turns:
     phase: "04"
     names:
@@ -951,6 +1025,40 @@ scenarios:
       - "The unit to lose cannot be chosen by another player"
       - "Counts that change in a turn take effect from the next morning"
       - "The new count is refilled from the next morning"
+  unavailable-actions:
+    phase: "19"
+    names:
+      - "An action that is possible now has no reason against it"
+      - "In another player's turn that is the reason for every action"
+      - "While a scouting is under way it must be finished first"
+      - "While the player must make room that choice comes first"
+      - "While an attacked player chooses the escape the attacker waits for that choice"
+      - "A tapped unit is the reason for its actions"
+      - "A unit created this turn is the reason for its actions"
+      - "A unit that has used its move cannot move or scout but can still forage"
+      - "Parts of the game that are still locked are the reason"
+      - "A kind of unit has no reason for an action it never takes"
+      - "A limit that is reached is the reason"
+      - "A tribe that has a settlement cannot build another and that is the reason"
+      - "An ability used up for the turn is the reason"
+      - "Without a hex to act on that is the reason"
+      - "Nothing to recover, rebuild or learn is a missing target"
+      - "A player out of trade range is the reason"
+      - "The hex a unit stands on is the reason when nothing can be done there"
+      - "On an Inhospitable hex a unit can neither forage nor hunt"
+      - "From age 2 a Human cannot hunt and that is the reason"
+      - "Without Action the reason says that 1 Action is needed"
+      - "Without Influence the reason says that 1 Influence is needed"
+      - "The reason names every part of the price that is missing and no other"
+      - "Without an Idea the reason says that 1 Idea is needed"
+      - "A steal the player cannot pay for says how much Influence it needs"
+      - "When the price would leave no Health the reason says how much Health is needed"
+      - "When Health cannot pay for missing Food the reason says how much Food is needed"
+      - "When there are several reasons the first of the order is given"
+      - "Of several hexes the one that comes nearest to being possible gives the reason"
+      - "No reason tells anything about an undiscovered hex"
+      - "A close vote already called this round is the reason for its button"
+      - "While a close vote is open that is the reason for its button"
   undiscovered:
     phase: "16"
     names:
@@ -1063,6 +1171,9 @@ invariants:
   - { id: saved-state-loads, phase: "02" }
   - { id: views-hide-the-shoreline, phase: "16" }
   - { id: payments-leave-health, phase: "17" }
+  - { id: offered-actions-are-legal, phase: "19" }
+  - { id: order-holds-every-piece, phase: "19" }
+  - { id: forecast-matches-the-end-of-turn, phase: "19" }
 budgets:
   - { id: rows-written-per-action, phase: "02" }
   - { id: alarm-writes-per-turn, phase: "10" }

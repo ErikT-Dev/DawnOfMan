@@ -1,0 +1,431 @@
+- name: With enough Food only the Food of the units would be lost
+  covers: [UI2.6, T5.6]
+  given:
+    hexes: &map
+      - { at: "0,0", hex: 2 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "1,0", hex: 12 }
+      - { at: "2,0", hex: 26 }
+      - { at: "0,1", hex: 5 }
+      - { at: "1,-1", hex: 32 }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1": &fed
+        units: &pair
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+        food: 6
+      "2": &other
+        units:
+          - { kind: Human, at: "5,0" }
+        food: 6
+  then:
+    view:
+      "1":
+        tribes:
+          "1":
+            would_lose: { food: 4, health: 0, unit: false }
+
+- name: With too little Food all of it would be lost and 1 Health for each Food missing
+  covers: [UI2.6, T5.13]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        food: 3
+        health: 8
+      "2": *other
+  then:
+    view:
+      "1":
+        tribes:
+          "1":
+            would_lose: { food: 3, health: 1, unit: false }
+
+- name: Missing Culture and Opportunity would each cost 1 Health
+  covers: [UI2.6, T5.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: &four
+          - { kind: Human, at: "0,0" }
+          - { kind: Human, at: "-1,0" }
+          - { kind: Warrior, at: "1,0" }
+          - { kind: Leader, at: "0,1" }
+        strength: 16
+        traditions: { Better storage: 2 }
+        food: 12
+        health: 8
+      "2": *other
+  then:
+    tribes:
+      "1":
+        upkeep_level: 14
+    view:
+      "1":
+        tribes:
+          "1":
+            would_lose: { food: 12, health: 2, unit: false }
+
+- name: Culture and Opportunity that can be paid cost no Health
+  covers: [UI2.6, T5.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *four
+        strength: 16
+        traditions: { Better storage: 2 }
+        food: 12
+        health: 8
+        resources: { Culture: 1, Opportunity: 1 }
+      "2": *other
+  then:
+    view:
+      "1":
+        tribes:
+          "1":
+            would_lose: { food: 12, health: 0, unit: false }
+
+- name: Every unit on an Inhospitable hex would cost 2 Health
+  covers: [UI2.6, T5.7]
+  given:
+    hexes: *map
+    events: [Meadows, Empty, Empty]
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "1,0" }
+          - { kind: Human, at: "2,0" }
+        food: 6
+      "2": *other
+  then:
+    view:
+      "1":
+        tribes:
+          "1":
+            would_lose: { food: 4, health: 4, unit: false }
+
+- name: The Food a city brings in pays before the Food the tribe has now
+  covers: [UI2.6, T5.4, ST3.3]
+  given:
+    hexes: *map
+    tribes:
+      "1": &city
+        units:
+          - { kind: Human, at: "-1,0" }
+        settlements:
+          - { level: city, at: "1,0" }
+        food: 2
+      "2": *other
+  then:
+    view:
+      "1":
+        tribes:
+          "1":
+            would_lose: { food: 1, health: 0, unit: false }
+
+- name: Food that Easy going gives after upkeep is not taken off
+  covers: [UI2.6, T5.7]
+  given:
+    hexes: *map
+    events: [Empty, Forest, Empty]
+    tribes:
+      "1": *fed
+      "2": *other
+  then:
+    view:
+      "1":
+        tribes:
+          "1":
+            would_lose: { food: 4, health: 0, unit: false }
+
+- name: When Health would reach 0 all of it would be lost and a unit too
+  covers: [UI2.6, TB3.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        food: 0
+        health: 3
+      "2": *other
+  then:
+    view:
+      "1":
+        tribes:
+          "1":
+            would_lose: { food: 0, health: 3, unit: true }
+
+- name: A tribe with 1 unit would lose all its Health but keep its unit
+  covers: [UI2.6, TB3.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units:
+          - { kind: Human, at: "0,0" }
+        food: 0
+        health: 2
+      "2": *other
+  then:
+    view:
+      "1":
+        tribes:
+          "1":
+            would_lose: { food: 0, health: 2, unit: false }
+
+- name: A unit that would be lost in the upkeep step is not fed
+  covers: [UI2.6, T5.11]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *four
+        traditions: { Better storage: 2 }
+        food: 12
+        health: 1
+      "2": *other
+  then:
+    tribes:
+      "1":
+        upkeep_level: 10
+    view:
+      "1":
+        tribes:
+          "1":
+            would_lose: { food: 9, health: 1, unit: true }
+
+- name: What the tribe earned by moving this turn counts in its own turn
+  covers: [UI2.6, T4.1]
+  given:
+    hexes: *map
+    tribes:
+      "1": &mover
+        units: *pair
+        food: 3
+        cards:
+          - { card: 4, discovered: [Egg Eating] }
+      "2": *other
+  when:
+    - { action: move, from: "0,0", to: "1,-1" }
+  then:
+    view:
+      "1":
+        tribes:
+          "1":
+            would_lose: { food: 3, health: 0, unit: false }
+
+- name: What the tribe earned by moving in its last turn does not count again in another player's turn
+  covers: [UI2.6, T4.1]
+  given:
+    hexes: *map
+    tribes:
+      "1": *mover
+      "2": *other
+  when:
+    - { action: move, from: "0,0", to: "1,-1" }
+    - { action: end_turn }
+  then:
+    tribes:
+      "1":
+        food: 0
+        health: 8
+    view:
+      "1":
+        tribes:
+          "1":
+            would_lose: { food: 0, health: 4, unit: false }
+
+- name: The city counts in another player's turn too
+  covers: [UI2.6, ST3.3]
+  given:
+    turn: 2
+    hexes: *map
+    tribes:
+      "1": *city
+      "2": *other
+  then:
+    view:
+      "1":
+        tribes:
+          "1":
+            would_lose: { food: 1, health: 0, unit: false }
+
+- name: Every player sees what every tribe would lose
+  covers: [UI2.6, V1.1]
+  given:
+    hexes: *map
+    tribes:
+      "1": *fed
+      "2": *other
+  then:
+    view:
+      "2":
+        tribes:
+          "1":
+            would_lose: { food: 4, health: 0, unit: false }
+          "2":
+            would_lose: { food: 2, health: 0, unit: false }
+
+- name: After the match nothing would be lost any more
+  covers: [UI2.6, T6.1]
+  given:
+    round: 30
+    turn: 2
+    deck_in_play: 6
+    card_row: [117, 121, 124]
+    decks: { "6": [113] }
+    hexes: *map
+    tribes:
+      "1": *fed
+      "2": *other
+  when:
+    - { action: take_card, by: 2, card: 117 }
+    - { action: end_turn, by: 2 }
+  then:
+    game_over: true
+    view:
+      "1":
+        tribes:
+          "1":
+            would_lose: none
+          "2":
+            would_lose: none
+
+- name: A tribe that has left would lose nothing
+  covers: [UI2.6, SV4.1]
+  given:
+    players: 3
+    hexes: *map
+    tribes:
+      "1": *fed
+      "2": *other
+      "3":
+        left: true
+  then:
+    view:
+      "1":
+        tribes:
+          "3":
+            would_lose: none
+
+- name: The upkeep button adds the Food of the units and the cost of the level together
+  covers: [UI2.6, TB7.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *four
+        strength: 16
+        traditions: { Better storage: 2 }
+      "2": *other
+  then:
+    view:
+      "1":
+        tribes:
+          "1":
+            upkeep:
+              level: 14
+              for_units: { Food: 8 }
+              for_level: { Food: 4, Culture: 1, Opportunity: 1 }
+              total: { Food: 12, Culture: 1, Opportunity: 1 }
+
+- name: At a level below 2 only the units cost Food
+  covers: [UI2.6, TB7.4]
+  given:
+    hexes: *map
+    tribes:
+      "1": *fed
+      "2": *other
+  then:
+    view:
+      "1":
+        tribes:
+          "1":
+            upkeep:
+              level: 0
+              for_units: { Food: 4 }
+              for_level: {}
+              total: { Food: 4 }
+
+- name: Every part of the upkeep level shows how much of it the tribe has and what it adds
+  covers: [UI2.6, TB7.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *four
+        settlements:
+          - { level: settlement, at: "0,0" }
+          - { level: village, at: "2,0" }
+        strength: 9
+        traditions: { Trade range: 1, Better storage: 1 }
+        spirit_guidance: [5, 6, 7]
+        domesticated:
+          - { kind: grains, at: "1,0" }
+        complete: [1, 16]
+      "2": *other
+  then:
+    view:
+      "1":
+        tribes:
+          "1":
+            upkeep:
+              level: 13
+              parts:
+                - { part: units beyond the first 2, has: 2, adds: 4 }
+                - { part: Warrior, has: 1, adds: 1 }
+                - { part: Leader, has: 1, adds: 3 }
+                - { part: first settlement, has: 1, adds: 3 }
+                - { part: further settlements, has: 1, adds: 1 }
+                - { part: village, has: 1, adds: 3 }
+                - { part: city, has: 0, adds: 0 }
+                - { part: Strength, has: 9, adds: 2 }
+                - { part: traditions, has: 2, adds: 2 }
+                - { part: the tradition Trade range, has: 1, adds: 1 }
+                - { part: ages, has: 1, adds: -1 }
+                - { part: domestications, has: 1, adds: -3 }
+                - { part: spirit guidances, has: 3, adds: -3 }
+                - { part: the experience box 10, has: 0, adds: 0 }
+                - { part: discoveries, has: 0, adds: 0 }
+
+- name: The parts of the upkeep level can add up to more than 16
+  covers: [UI2.6, TB7.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *four
+        strength: 40
+      "2": *other
+  then:
+    view:
+      "1":
+        tribes:
+          "1":
+            upkeep:
+              level: 16
+              parts_add_up_to: 18
+              total: { Food: 13, Culture: 1, Opportunity: 1 }
+
+- name: The parts of the upkeep level can add up to less than -5
+  covers: [UI2.6, TB7.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        spirit_guidance: [1, 2, 4, 5, 6, 7, 8]
+      "2": *other
+  then:
+    view:
+      "1":
+        tribes:
+          "1":
+            upkeep:
+              level: -5
+              parts_add_up_to: -7
+              total: { Food: 4 }

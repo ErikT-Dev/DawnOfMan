@@ -84,8 +84,8 @@
   check: Replaying the seed and the action log through the engine gives exactly the current state.
 - id: views-hide-hidden-information
   name: No player's view holds anything hidden from them
-  rules: [V2.1, V2.2, V2.3, MP-02]
-  check: Every view and every message to a player holds no face-down hex's types, no deck order and no seed.
+  rules: [V2.1, V2.2, V2.3, V2.4, MP-02]
+  check: Every view and every message to a player holds no face-down hex's types, no deck order, no seed and no other player's order of units and settlements.
 - id: views-show-open-information
   name: Every player's view holds the open information
   rules: [V1.1, V1.2, UI2.11]
@@ -110,3 +110,15 @@
   name: Paying a cost never takes Health below 1
   rules: [A1.6, A1.7]
   check: After an accepted action that costs Food or Health, the tribe that paid has at least 1 Health, and it paid Health for Food only when it had no Food left. Health lost in an attack or at the end of a turn does not count.
+- id: offered-actions-are-legal
+  name: What a view offers is accepted and what it greys out is refused
+  rules: [UI2.12, UI2.7, UI2.2, MP-02]
+  check: Every action a player's view gives no reason against is accepted when the player takes it, and every action it gives a reason against is refused. A unit is listed as able to act only if an action of its own is accepted. No reason differs with what lies under a face-down hex.
+- id: order-holds-every-piece
+  name: A tribe's order holds each of its units and settlements exactly once
+  rules: [UI2.7]
+  check: After every step, the order of every tribe names each of its units and settlements once and nothing else.
+- id: forecast-matches-the-end-of-turn
+  name: What a view says the end of the turn will take is what it takes
+  rules: [UI2.6, T5.5, T5.6, T5.7, T5.11, TB7.1, TB7.2]
+  check: When a turn ends, the tribe loses the Food, the Health and the unit that the view before it said it would lose, with Food gained after upkeep and Health set after a lost unit left out. The parts of every tribe's upkeep level add up to its level, within the bounds of TB7.2.

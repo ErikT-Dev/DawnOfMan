@@ -142,7 +142,8 @@ given: they follow from what the tribe holds.
 
 Computed values, checked in `then` only: `action_count`, `influence_count`, `food_limit`,
 `health_limit`, `resource_limit`, `upkeep_level`, `age`, `holding_places` and `end_points` (the
-points of SC1.2 as they stand, SC1.4).
+points of SC1.2 as they stand, SC1.4). Also in `then` only: `order`, the tribe's units and settlements
+in the player's order, written as in a step; in another player's `view` it is `hidden` (V2.4).
 
 **An account in `given`:**
 
@@ -211,6 +212,7 @@ people who run the site do. A step's `action` names the action ("Actions"); its 
 | `choice` | A choice the step makes: a forage choice (E1.6), an ability's option, or a tech chosen with Gathering (D7.26). |
 | `path` | The hexes an escaping unit moves through, in order (C3). |
 | `make_room` | The resource given up when a gain meets a full pool (TB1.2). |
+| `order` | The tribe's units and settlements in the order the player wants, each as its kind or level and its hex: `"Human at 0,0"`, `"village at 2,0"` (UI2.7). |
 | `seconds` | How long a `wait` lasts. |
 | `code` | A room code. |
 | `size`, `public` | A room's size, and whether it is public. |
@@ -258,7 +260,34 @@ settlements are compared by position, so only the ones written are checked.
 | `history` | Per account, the rooms of its match history, newest first (HI2). |
 | `online` | The players online, with `status` (AC3). |
 | `delivered` | Per account, the chat messages of others that reached it, apart from the earlier ones it gets on connecting. |
+| `why_no_close_vote` | Per account, why it cannot call a close vote now: `vote_open`, `vote_limit` or `none` (UI2.12, SV1.4). |
 | `screen` | Per account, the screen it shows, by name (UI3.1), or `please_use_a_larger_screen`, `maintenance`, `link_expired`. |
+
+**What a view says about the player's buttons and turn** (fields of `view`; the last two are fields
+of a tribe in `view`):
+
+| Field | Meaning |
+|---|---|
+| `why_not` | Why each action cannot be taken now (UI2.12): a list, of which only the entries written are checked. Each has `action`, what it is about (`unit`, `card`, `tech`, `tradition`, `number`, `box`, `with`), `reason` and, when the price is the reason, `needs`. |
+| `can_act` | The player's untapped units that can still do something this turn, by their hex, in the player's order (UI2.7). Empty in another player's turn. |
+| `can_scout` | Per unit of the player, by its hex, every hex it can start a scouting on now (UI2.2). |
+| `free_moves` | Every move that Easy going makes free now, each with `from` and `to` (UI2.2, E1.5). |
+| `plenty_adds` | For each unit of the player on a Plenty hex, `at` and how much more that unit gets there by `forage` and by `hunt` because of the event; 0 for what it cannot do there or gets no more from (UI2.2, E1.6). |
+| `on_inhospitable` | The hexes of the player's units that stand on an Inhospitable hex (UI2.2, E1.4). |
+| `would_lose` | What the tribe would lose if its turn ended now (UI2.6): `food`, `health`, and whether it would lose a `unit`. `none` after the match and for a tribe that has left. |
+| `upkeep` | The Upkeep button and window (UI2.6): `level`; `for_units`, `for_level` and `total`, each as Food, Culture and Opportunity; `parts`, one for each line of TB7.1 with how much the tribe `has` and what it `adds`; and `parts_add_up_to`, their sum before the bounds of TB7.2. |
+
+- **`reason`** is a reason code, or one of these: `none`, the action can be taken now; `no_target`,
+  there is no hex, unit, card or level to take it on; `not_offered`, a unit of this kind has no
+  button for it (UI2.5). An action on the hex the unit stands on gives the code of that hex, such as
+  `cannot_forage`. A `scout` is the start of a scouting. `exhaust` and `recover` belong to the tribe
+  and have no `unit`.
+- When an action has several possible hexes or targets, the reason is that of the one that comes
+  nearest to being possible, in the order of UI2.12. `choice_waiting` also holds for the player whose
+  turn it is while another player's choice waits.
+- **`needs`** holds each part of the price the player has too little of, with the amount to have:
+  `{ Influence: 4 }` for a steal of 4 Influence with 3 left. Health is 1 more than the price
+  (A1.7). Food is named when Health cannot pay for what is missing (A1.6).
 
 ## Actions
 
@@ -299,6 +328,7 @@ Every `action` a step can name. Game actions follow A1.4 and are taken by a seat
 | `lose_unit` | `at` | TB3.3, TL2 |
 | `escape` | `path` | C3, TL2 |
 | `make_room` | `make_room`, left out to let the gain go | TB1.2 |
+| `change_order` | `order` | UI2.7; at any time in a running match, also in another player's turn, while a choice waits or during a scouting |
 | `resync` | | MP-05 |
 
 `start_scouting` opens the first hex and pays, `uncover` opens each further one, and
@@ -458,7 +488,7 @@ Every reason code a rejection can carry, with when it is given. A rejected step 
 | `cannot_build_here` | The hex breaks ST1.1, W4.2 or ST3.2, or has no settlement to upgrade. |
 | `piece_in_use` | The tribe already has a settlement of that level (ST2.3). |
 | `box_marked` | The experience box is marked (TB5.4), or no box is marked to clear. |
-| `invalid_choice` | The choice, path or option is not one of those allowed. |
+| `invalid_choice` | The choice, path or option is not one of those allowed, or an order does not name each of the tribe's units and settlements once (UI2.7). |
 | `pool_full` | `make_room` names a resource the tribe does not hold. |
 
 ## Checking the harness itself

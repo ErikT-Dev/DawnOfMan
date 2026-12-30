@@ -234,8 +234,8 @@ disagree, this file wins.
      Opportunity"). The button opens the Upkeep window.
      - Clay-red stripes in the bars show what the tribe would lose if its turn ended now, with the
        number beside the amount ("-3 3 of 6"). It follows the steps of T5, so Food that comes in
-       before upkeep, such as from a city, counts first. In the Food bar it is what the tribe pays,
-       at most all its Food. In the Health bar it is 1 for each Food, Culture or Opportunity it is
+       before upkeep, such as from a city, pays first. In the Food bar it is the part of the Food it
+       has now that the tribe then pays, at most all of it. In the Health bar it is 1 for each Food, Culture or Opportunity it is
        short of and 2 for each of its units on an Inhospitable tile. Food gained after upkeep is not
        taken off.
      - When Health would reach 0, all of it is striped, and "You will lose a unit" stands beside it

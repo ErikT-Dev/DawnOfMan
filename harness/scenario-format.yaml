@@ -403,6 +403,11 @@ definitions:
         type: integer
       end_points:
         type: integer
+      order:
+        type: array
+        items:
+          type: string
+          pattern: ^(Human|Warrior|Leader|settlement|village|city) at -?[0-9]+,-?[0-9]+$
   icon:
     type: object
     additionalProperties: false
@@ -530,6 +535,7 @@ definitions:
           - lose_unit
           - escape
           - make_room
+          - change_order
           - resync
           - open_site
           - make_guest
@@ -661,6 +667,11 @@ definitions:
           pattern: ^-?[0-9]+,-?[0-9]+$
       make_room:
         type: string
+      order:
+        type: array
+        items:
+          type: string
+          pattern: ^(Human|Warrior|Leader|settlement|village|city) at -?[0-9]+,-?[0-9]+$
       seconds:
         type: number
       code:
@@ -894,3 +905,10 @@ definitions:
         type: object
         additionalProperties:
           type: string
+      why_no_close_vote:
+        type: object
+        additionalProperties:
+          enum:
+            - none
+            - vote_open
+            - vote_limit
