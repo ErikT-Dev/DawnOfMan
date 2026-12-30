@@ -265,10 +265,10 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
   `npm run check` fails at `harness:check` from the moment the page changes.
   - Steps: the owner says yes.
   - Check: the owner says so. Done 2026-12-29: "yes, publish it when it's finished". So it is published once, when 17.2 is finished and its checks pass, without asking again; not after 17.1, whose commit names the one failure of `harness:check`.
-- [ ] **A look at the rules page on claude.ai** (item 17.2), which Claude could not open. Nothing waits for it.
+- [x] **A look at the rules page on claude.ai** (item 17.2), which Claude could not open. Nothing waits for it.
   - What: does the page show its pictures, above all the cave wall at the top, the pale hide behind the text and the hide of the cards?
   - Steps: open https://claude.ai/artifact/C3ajXJTmhAjnh292wPRuNa, look at the top, then choose "All discovery cards" in the menu.
-  - Check: the owner says so.
+  - Check: the owner says so. Done 2026-12-30: "Rules are good".
 - **To look at with the approval before the deploy** (nothing to do now): one page of pictures of the small things that were not drawn in the approved pictures (Finish, step 1).
 
 No secret, key, account or dashboard setting is needed. Maintenance needs nothing from the owner: `npm run release` switches it on, and the Deploy workflow
@@ -766,6 +766,7 @@ frames at 2560x1440 near reach 54 to 114 ms; other runs of the same code on a bu
 | Builder 11.2 | 23 | 234,248 | 48 | done |
 | Builder 17.1 | 22 | 283,814 | 57 | done; two corrections go with 17.2 |
 | Builder 17.2, with two corrections to 17.1 | 30 | 323,496 | 78 | done |
+| Finisher | 108 | 268,349 | 215 | done; 3 findings |
 
 ## Report
 
