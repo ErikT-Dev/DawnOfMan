@@ -197,6 +197,7 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 
 - **Only an event colours the Move label.** A move that a discovery makes free stays yellow, and so does the last step of a scouting, which costs nothing anyway. Option: say "free" there too. (Q213.14)
 - **"+1" shows whenever Plenty adds something**, also when your Food is already at its limit, as the numbers on the boards do. Option: hide it then. (Q213.15)
+- **After the match the red mark is gone**, because nobody ends a turn any more. Option: keep it on the finished map. (Q226)
 
 **Upkeep**
 
@@ -244,6 +245,8 @@ The numbers in brackets point to `docs/plan/open-questions.md`. The first line i
 - `tools/harness/` (`tribesForThen.ts`; new `upkeepForThen.ts`, `countsAboveZero.ts`): they read the parts of the upkeep level and the total. (item 6.1)
 - `tools/harness/` (`tribesForThen.ts`, `startGameSession.ts`, `giveMatch.ts` and 3 more; new `endOfTurnLossForThen.ts`, `withPlayersGone.ts`, `GIVEN_LEFT_SCHEMA.ts`): they read what a tribe would lose, and a rules scenario can now begin with a player who has left. (item 6.2)
 - `tools/simulator/` (`findForecastProblems.ts` and its test, new; `findOutcomeProblems.ts`, `MEASURED_INVARIANTS.ts`, `findViewProblems.ts`): the new invariant that the end of a turn takes what the view said. (item 6.2)
+- `harness/required.yaml`: 1 new scenario of `event-hints.yaml`, about the finished match, with phase 19. (item 7)
+- `tools/harness/viewsForThen.ts` and `tools/simulator/findViewProblems.ts`: they read what the view now says about the events on a unit's tile. (item 7)
 
 ## Waiting for the owner
 
@@ -378,7 +381,12 @@ Two small jobs for one helper: 16 and 14.1. When an item is stuck: 9, 14 and 16 
   - **Measured:** `server-cpu-per-action` 4.98 of 10 ms (4.51 before), `simulated-match-ends` 276 of 400 (281 at the phase-end counts), `awake-seconds-per-action` 9.41 of 10, `check-time` 4.28 of 5 minutes (4.25 before). `harness:phase-end` now fails only for `event-hints.yaml` (item 7).
   - **For 7:** `tribeViewOf` now also takes the state. A rules scenario can say `left: true` of a tribe in `given`.
   - **For 15.1:** the stripes are `endOfTurnLoss.food` and `.health`, already at most what the tribe has; "You will lose a unit" is `willLoseUnit`. `null` means no stripes.
-- [ ] **7 What an event changes for a unit** (small). Point 7; `event-hints.yaml`. `isEasyGoingMove` in `moveUnit.ts`, `plentyGainOf.ts`, `isEventSpotHex.ts`. Q213.14 and 15.
+- [x] **7 What an event changes for a unit** (small). Point 7; `event-hints.yaml`. `isEasyGoingMove` in `moveUnit.ts`, `plentyGainOf.ts`, `isEventSpotHex.ts`. Q213.14 and 15.
+  - **Done (2026-12-31).** `own.eventHints` in the view: `freeMoves` (`from`, `to`), `plentyExtras` (one for each own unit on a Plenty tile, `at` with what `forage` and `hunt` give more, 0 for none) and `onInhospitable` (tiles). The engine's own functions decide it
+    (`isEasyGoingMove.ts`, `plentyGainOf.ts`, `plentyHuntingFoodOf.ts`, `canKindHunt.ts`). Every scenario of `event-hints.yaml` passes, with one added about the finished match (Q226).
+  - **Measured:** `npm run harness:phase-end` passes completely for the first time in this phase, 997 of 997 scenarios. `server-cpu-per-action` 4.82 of 10 ms at the phase-end counts, `simulated-match-ends` 281 of 400, `awake-seconds-per-action` 9.41 of 10, `check-time` 4.29 of 5 minutes.
+  - **For 13.1:** the red mark is every tile of `onInhospitable`; it is there in other players' turns too, and empty after the match.
+  - **For 13.2:** "Move (free)" is for the moves of `freeMoves`, which are always also in `tileChoices`; the list is empty outside the own turn and during a scouting. `plentyExtras` does not look at whose turn it is, whether the unit is tapped, or whether it can pay: `actionChecks` greys the button.
 
 ### The screen
 
