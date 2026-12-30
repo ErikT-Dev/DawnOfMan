@@ -68,6 +68,25 @@
       "2":
         order: ["Human at 7,0", "Human at 6,0"]
 
+- name: A player whose turn ran out of time can still change the order
+  covers: [UI2.7, TL3.3]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *pair
+        food: 6
+      "2": *other
+  when:
+    - { action: wait, seconds: 300 }
+    - { action: change_order, by: 1, order: ["Human at -1,0", "Human at 0,0"] }
+  then:
+    turn: 2
+    log: [time_out]
+    tribes:
+      "1":
+        order: ["Human at -1,0", "Human at 0,0"]
+
 - name: A player changes the order while a scouting is under way
   covers: [UI2.7, U6.2]
   given:

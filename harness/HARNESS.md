@@ -329,7 +329,7 @@ Every `action` a step can name. Game actions follow A1.4 and are taken by a seat
 | `lose_unit` | `at` | TB3.3, TL2 |
 | `escape` | `path` | C3, TL2 |
 | `make_room` | `make_room`, left out to let the gain go | TB1.2 |
-| `change_order` | `order` | UI2.7; at any time in a running match, also in another player's turn, while a choice waits or during a scouting |
+| `change_order` | `order` | UI2.7; at any time in a running match, also in another player's turn, after their own time ran out, while a choice waits or during a scouting |
 | `resync` | | MP-05 |
 
 `start_scouting` opens the first hex and pays, `uncover` opens each further one, and

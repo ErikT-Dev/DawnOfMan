@@ -275,12 +275,13 @@ disagree, this file wins.
     "Human in Forest"), then without the grip dots, then with an icon in place of the name; if even
     that does not fit, the list scrolls. Pointing at an entry shows its full text.
   - **The order** of the list is the player's own. They change it by dragging an entry to another
-    place, or with the keyboard, at any time in a running match, also during another player's turn,
-    at no cost; the numbers follow at once. A drag never selects an entry. A new unit comes right
-    after the last unit in the list, a new settlement at the end, also a conquered one. When one is
-    lost, those after it move up. A unit keeps its place when it moves, escapes or is trained, and a
-    settlement when it is upgraded. The order stays for the rest of the match, also after opening
-    the page again or in a saved game. Only the player sees it (V2.4).
+    place, or with the keyboard, at any time in a running match, also during another player's turn
+    or after their own time has run out, at no cost; the numbers follow at once. A drag never
+    selects an entry. A new unit comes right after the last unit in the list, a new settlement at
+    the end, also a conquered one. When one is lost, those after it move up. A unit keeps its place
+    when it moves, escapes or is trained, and a settlement when it is upgraded. The order stays for
+    the rest of the match, also after opening the page again or in a saved game. Only the player
+    sees it (V2.4).
   - **A turn goes through the units by itself.** When the player's turn begins, the first untapped
     unit in the list that can still do something is selected, or the first untapped one when none
     can; when all are tapped, nothing is. The same happens when the player opens the page during

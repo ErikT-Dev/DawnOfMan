@@ -368,7 +368,7 @@ it by hand.
 | TL2.2 | time (8) | Covered |
 | TL3.1 | scouting-steps (1), time (4) | Covered |
 | TL3.2 | time (4) | Covered |
-| TL3.3 | time (6) | Covered |
+| TL3.3 | time (6), tribe-order (1) | Covered |
 | TL4.1 | time (1) | Covered |
 | TL4.2 | closing (4) | Covered |
 | TL4.3 | saved-games (5) | Covered |
@@ -511,7 +511,7 @@ it by hand.
 | UI2.4 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design, the away marks and time banks with the phase 10 review. *(approved by the owner, 2026-12-11)* |
 | UI2.5 | unavailable-actions (1) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.6 | board-help (5), end-of-turn-forecast (21) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
-| UI2.7 | tribe-order (28) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
+| UI2.7 | tribe-order (29) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.8 | board-help (2) | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.9 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design. *(approved by the owner, 2026-12-11)* |
 | UI2.10 | – | Checked another way: Browser tests of the game screen find each part this rule lists by role and name and check it shows the values of the view; the phase 08 review compares it with the approved design, the chat with the phase 12 review, the close vote and leaving with the phase 13 review. *(approved by the owner, 2026-12-11)* |
@@ -523,7 +523,7 @@ it by hand.
 ## Summary
 
 - Rules: 400
-- Scenarios: 995
+- Scenarios: 996
 - Gaps: 0
 - Checked another way or also checked another way: S2.1, S2.2, S2.3, S2.4, S2.5, S4.3, M1.1, M1.2, M1.3, M1.4, D1.1, AC1.8, AC4.1, RM1.5, RM1.13, RM5.7, SV1.5, SV3.2, HI2.2, UI1.1, UI1.2, UI1.3, UI1.4, UI2.1, UI2.2, UI2.3, UI2.4, UI2.5, UI2.6, UI2.7, UI2.8, UI2.9, UI2.10, UI3.2
 - Exceptions waiting for the owner's approval: none

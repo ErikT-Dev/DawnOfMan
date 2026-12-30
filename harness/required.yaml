@@ -971,6 +971,7 @@ scenarios:
       - "At first the units come first in the order and the settlements after them"
       - "A player puts units and settlements in any order at no cost"
       - "A player changes the order during another player's turn"
+      - "A player whose turn ran out of time can still change the order"
       - "A player changes the order while a scouting is under way"
       - "A player changes the order while a choice waits"
       - "The order stays when the turn ends"
