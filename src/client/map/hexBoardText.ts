@@ -29,7 +29,7 @@ export function hexBoardText(view: PlayerView, board: HexBoard): string {
   return [
     `${tileName(view, board.at)}: ${board.extra}, forage ${board.working ?? "nothing"}`,
     `foraging gives ${gives}`,
-    ...(board.hasFoodTypeTech ? ["you have a tech for its food type"] : []),
+    ...(board.hasFoodTypeTech ? ["you have a discovery for its food type"] : []),
     ...board.badges.map(({ piece, isTapped }) => `${colour}${piece}${isTapped ? ", tapped" : ""}`),
     ...domesticationText(view, board),
     ...(board.isHighlighted ? ["selected"] : []),

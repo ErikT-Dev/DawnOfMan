@@ -58,7 +58,7 @@ test("Discoveries shows every card whole, also the ones with the longest texts",
     await checkScreen(page, testInfo, "discoveries");
   });
 
-  await test.step("long texts, a choice to make and techs to master", async () => {
+  await test.step("long texts, a choice to make and discoveries to master", async () => {
     const held = [
       { card: 138, discovered: ["Fertilizer"], mastered: [], chosen: {} },
       { card: 118, discovered: [], mastered: [], chosen: {} },

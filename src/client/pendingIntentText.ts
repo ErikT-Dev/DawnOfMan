@@ -24,7 +24,7 @@ const PENDING_INTENT_TEXTS: Readonly<Record<GameIntent["type"], string>> = {
   discover: "Learning the discovery.",
   master: "Mastering.",
   use_ability: "Using the ability.",
-  pay: "Paying for the tech.",
+  pay: "Paying for the discovery.",
   choose_later: "Making the choice.",
   influence_to_craft: "Turning Influence into craft.",
   spend_experience: "Spending experience.",

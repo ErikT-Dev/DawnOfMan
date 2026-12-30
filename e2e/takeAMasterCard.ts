@@ -22,7 +22,7 @@ export async function takeAMasterCard(page: Page, { card, tech }: CardToUse): Pr
   await takeCard(page, cardName);
   const techs = discoveriesWindow(page)
     .getByRole("list", { name: "Cards held", exact: true })
-    .getByRole("list", { name: `Card ${cardName} techs`, exact: true });
+    .getByRole("list", { name: `Card ${cardName} discoveries`, exact: true });
   await discoverTech(page, tech);
   await expect(techs).toContainText(`✓ ${tech}`);
   const mastered = techs.getByText(MASTERED);

@@ -3,6 +3,7 @@ import { viewFor } from "../src/rules/viewFor";
 import { checkScreen } from "./checkScreen";
 import { closeGameWindow } from "./closeGameWindow";
 import { differingPixels } from "./differingPixels";
+import { expectNoTechNamed } from "./expectNoTechNamed";
 import { expectNoTileNumbers } from "./expectNoTileNumbers";
 import { islandWithTileActions } from "./islandWithTileActions";
 import { ownBoard } from "./ownBoard";
@@ -129,10 +130,12 @@ test("no part of the game screen names a tile by its number or coordinate", asyn
       await page.getByRole("button", { name: opener }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await expectNoTileNumbers(page);
+      await expectNoTechNamed(page);
       await closeGameWindow(page);
     }
     await page.getByRole("button", { name: /^Chat/u }).click();
     await expectNoTileNumbers(page);
+    await expectNoTechNamed(page);
   });
 });
 

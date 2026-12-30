@@ -39,7 +39,7 @@ export function OwnCardTech(props: Props): ReactElement {
       </label>
     ) : (
       <b>
-        <span role="img" aria-label={isDiscovered ? "Discovered" : "Not discovered"}>
+        <span role="img" aria-label={isDiscovered ? "Learned" : "Not learned"}>
           {isDiscovered ? "✓" : "○"}
         </span>{" "}
         {tech.name}

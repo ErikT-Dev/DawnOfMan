@@ -11,7 +11,7 @@ type Props = {
 
 export function CardTechList({ held }: Props): ReactElement {
   return (
-    <ul className={styles["boardList"]} aria-label={`Card ${String(held.card)} techs`}>
+    <ul className={styles["boardList"]} aria-label={`Card ${String(held.card)} discoveries`}>
       {cardTechsOf(held.card).map((tech) => (
         <li key={tech.name} className={styles["tech"]}>
           <StatText text={heldTechText(held, tech)} tone="own-light" />

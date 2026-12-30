@@ -106,8 +106,8 @@ describe("GameScreen", () => {
     expect(within(board).getByRole("list", { name: "Units" }).textContent).toBe(
       "Human in Meadows, tapped",
     );
-    expect(within(board).getByRole("list", { name: "Card 7 techs" }).textContent).toContain(
-      "Different Sounds, discovered: Culture +1 Culture",
+    expect(within(board).getByRole("list", { name: "Card 7 discoveries" }).textContent).toContain(
+      "Different Sounds, learned: Culture +1 Culture",
     );
     fireEvent.click(screen.getByRole("button", { name: "Your board" }));
     expect(screen.getByRole("region", { name: "Your board" })).toBeDefined();

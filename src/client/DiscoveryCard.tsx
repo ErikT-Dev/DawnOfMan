@@ -22,7 +22,7 @@ export function DiscoveryCard({ card, look, action, children }: Props): ReactEle
           />
         </span>
       </div>
-      <ul className={styles["techs"]} aria-label={`Card ${String(card)} techs`}>
+      <ul className={styles["techs"]} aria-label={`Card ${String(card)} discoveries`}>
         {children}
       </ul>
       {action}

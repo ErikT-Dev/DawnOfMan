@@ -8,7 +8,7 @@ import { test } from "./test";
 
 const TEST_TIME_MS = 180_000;
 
-test("pointing at a tech or reaching it with the keyboard shows its picture large", async ({
+test("pointing at a discovery or reaching it with the keyboard shows its picture large", async ({
   page,
   browser,
   baseURL,

@@ -62,7 +62,7 @@ describe("GameScreen selected hex panel and bottom bar", () => {
     selectUnitOnForest();
     const board = within(screen.getByRole("region", { name: "Human in Forest" })).getByRole("img");
     expect(board.getAttribute("alt")).toContain(
-      "foraging gives +5 Food (improved); you have a tech for its food type",
+      "foraging gives +5 Food (improved); you have a discovery for its food type",
     );
     expect(screen.getByLabelText("Hex board").textContent).toContain("Foraging gives+5 Food");
   });

@@ -52,10 +52,10 @@ function buttonNames(listName: string): ReadonlyArray<string> {
 }
 
 describe("GameScreen discovery cards", () => {
-  it("shows each card of the row with its techs and takes one on the player's turn", () => {
+  it("shows each card of the row with its discoveries and takes one on the player's turn", () => {
     const rooms = openWithView(sampleView(1));
     openDiscoveries();
-    expect(screen.getByRole("list", { name: "Card 7 techs" }).textContent).toBe(
+    expect(screen.getByRole("list", { name: "Card 7 discoveries" }).textContent).toBe(
       "Different SoundsCulture +1 Culture" +
         "Body LanguageMaster: increase Action count by 1" +
         "Mating CallBirth +1 Food",
@@ -200,7 +200,7 @@ describe("GameScreen discovery cards", () => {
     expect(screen.getByRole("status").textContent).toBe("Mastering.".repeat(3));
   });
 
-  it("shows the techs' state with their pictures, the holding places, the complete cards and the mastered ages", () => {
+  it("shows the discoveries' state with their pictures, the holding places, the complete cards and the mastered ages", () => {
     openWithView(
       viewWithTribes({
         age: 1,
@@ -230,7 +230,7 @@ describe("GameScreen discovery cards", () => {
     expect(within(board).queryByRole("list", { name: "Cards held" })).toBeNull();
     openDiscoveries();
     const window = screen.getByRole("dialog", { name: "Discoveries" });
-    const held = within(window).getByRole("list", { name: "Card 42 techs" });
+    const held = within(window).getByRole("list", { name: "Card 42 discoveries" });
     const pictures = within(held).getAllByRole("button", { name: /^Picture of / });
     expect(
       pictures.map((picture) => [
@@ -248,7 +248,7 @@ describe("GameScreen discovery cards", () => {
         "✓ Cooking FoodMaster: choose one: Hunting +1 Food or Health +1 Health" +
         "chose Health +1 Health, mastered",
     );
-    expect(within(held).getAllByLabelText("Discovered")).toHaveLength(2);
+    expect(within(held).getAllByLabelText("Learned")).toHaveLength(2);
     expect(within(window).getAllByText("Free holding place")).toHaveLength(3);
     expect(
       within(window).getByRole("heading", { name: "Your cards · 1 of 4 holding places" }),

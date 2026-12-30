@@ -132,7 +132,7 @@ describe("GameScreen abilities, payments and later choices", () => {
       expect.objectContaining({ type: "choose_later", tech: "Gathering", choice: "Berry Eating" }),
     ]);
     expect(screen.getByRole("status").textContent).toBe(
-      "Using the ability.".repeat(3) + "Paying for the tech." + "Making the choice.",
+      "Using the ability.".repeat(3) + "Paying for the discovery." + "Making the choice.",
     );
   });
 
@@ -141,10 +141,10 @@ describe("GameScreen abilities, payments and later choices", () => {
     fireEvent.click(screen.getByRole("button", { name: "Use Trading" }));
     const usedUp = rejectedText(rooms, "limit_reached");
     for (const cause of [
-      "an ability is used only as often each turn as its tech says",
+      "an ability is used only as often each turn as its discovery says",
       "a purchase is paid for once",
       "Gathering's later choice is made once",
-      "each draw tech draws one card a turn, and not once the tribe has traded this turn",
+      "each draw discovery draws one card a turn, and not once the tribe has traded this turn",
       "not once it has drawn a card this turn",
     ]) {
       expect(usedUp).toContain(cause);
@@ -153,9 +153,9 @@ describe("GameScreen abilities, payments and later choices", () => {
     for (const cause of [
       "whose ability, purchase or Gathering is in effect",
       "with one of its printed gains when it offers a choice",
-      "a tap ability taps a unit of the kind its tech names",
-      "Gathering copies one of the techs it offers",
-      "for resources your tribe's techs give in trade, each once",
+      "a tap ability taps a unit of the kind its discovery names",
+      "Gathering copies one of the discoveries it offers",
+      "for resources your tribe's discoveries give in trade, each once",
     ]) {
       expect(notOpen).toContain(cause);
     }

@@ -6,7 +6,7 @@ export async function rowCardTechs(page: Page, card: string): Promise<ReadonlyAr
   await openDiscoveries(page);
   const techs = await discoveriesWindow(page)
     .getByRole("list", { name: "Card row" })
-    .getByRole("list", { name: `Card ${card} techs` })
+    .getByRole("list", { name: `Card ${card} discoveries` })
     .getByRole("listitem")
     .allInnerTexts();
   return techs.map((tech) => tech.trim().replaceAll(/\s+/gu, " "));

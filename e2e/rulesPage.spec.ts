@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { expectAccessible } from "./expectAccessible";
+import { expectNoTechNamed } from "./expectNoTechNamed";
 import { expectNoTileNumbers } from "./expectNoTileNumbers";
 import { expectReadableOnPanels } from "./expectReadableOnPanels";
 import { expectStatsWithIcons } from "./expectStatsWithIcons";
@@ -40,6 +41,7 @@ test("the rules page fits the screen and is accessible", async ({ page }, testIn
   await expect(page.getByRole("heading", { level: 1, name: "Dawn of Man" })).toBeVisible();
   expect(await hasHorizontalScrolling(page)).toBe(false);
   await expectNoTileNumbers(page);
+  await expectNoTechNamed(page);
   await expectStatsWithIcons(page);
   await expectAccessible(page);
   await screenshot(page, testInfo, "rules-page");
