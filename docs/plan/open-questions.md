@@ -6771,3 +6771,14 @@ implemented (spec rule, commit, phase). The owner reviews them when version 1 is
 - **Question:** Q185.10 has the text of `home-pictures` name the painted tent too, but the tent is made in item 12.2.
 - **Solution:** the text names what is counted now: the cave wall, the panel, button and box pictures and the painted font. Item 12.2 adds the tent, if it is a picture of its own. The limit stays 300 KB. Option: name the tent already, before anything counts it. Easy to undo.
 - **Where:** `harness/budgets.yaml`, `tools/harness/HOME_PICTURES.ts`.
+
+## Q201. The lobby, its title and its tent (phase 18, item 12.2)
+
+- **From:** the builder of item 12.2 (2026-12-30).
+- **Questions and solutions:**
+  1. **The tent is a drawn file (SVG), not a painted picture.** UI3.2 asks for the tab icon as an SVG of the same tent, so one drawing serves both. It is drawn after the approved tent, with the same shapes, bands and strands of hide. Option: a picture from the map's brush, which the tab icon could not use as an SVG. Easy to undo.
+  2. **The title's letters are filled with the picture of the ochre buttons,** and have a dark edge and shadow so that they can be read on the wall. At 1280x720 the title is 38 px in place of the approved picture's 60 px, so that the lobby still fits. Option: one plain colour. Easy to undo.
+  3. **The dark hide and the sooty boxes are a little browner and lighter than item 9.2 made them,** because side by side with `approved-lobby-panels.png` they were greyer. This shows on every screen outside a match, and in the boxes of the chat in a match. Option: as they were. Easy to undo.
+  4. **The check that text can be read does not take a picture inside the letters for the ground under them.** It found the title's own ochre behind the title. The title lies on the wall, which is judged by eye (FE-11); such letters on a panel would still be checked against that panel. Option: a title in one plain colour. Easy to undo.
+  5. **The budget `home-pictures` counts the tent,** 7 KB, and its text says so. The limit stays 300 KB. Easy to undo.
+- **Where:** `src/client/SiteTitle.tsx`, `art/tent/`, `public/painted-tent.svg`, `art/button-panels/`, `public/hide-panels/`, `src/client/styles/designTokens.css`, `e2e/textsOnPanel.ts`, `harness/budgets.yaml`, `tools/harness/HOME_PICTURES.ts`.

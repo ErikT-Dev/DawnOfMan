@@ -166,6 +166,10 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **The list for the number of players keeps a small arrow,** which the approved picture of the lobby does not show; without it, it looks like a field to type in. Option: no arrow. (Q199.3)
 - **The text of the budget `home-pictures` names the box pictures too.** Its limit stays 300 KB. (Q199.5)
 - **The text of the budget `home-pictures` names the one cave wall in place of the 3 old pictures.** Its limit stays 300 KB. (Q185.10, Q200)
+- **The site's title is 38 px high on a screen of 1280x720**, 60 px on larger ones as in your picture, so that the lobby still fits. Option: 60 px everywhere. Shows up above the lobby. (Q201.2)
+- **The tent beside the title is a drawn file**, so that the tab icon can be the very same drawing. Option: a painted picture. (Q201.1)
+- **The check that text can be read does not count the ochre inside the title's letters as their background.** The title on the wall is judged by eye. Option: a title in one plain colour. (Q201.4)
+- **The text of the budget `home-pictures` names the painted tent.** Its limit stays 300 KB. (Q201.5)
 - **The check that text can be read covers the 4 painted labels too.** Option: only by eye. (Q194.6)
 - **The spec says that the large picture of the selected tile shows its pieces and its event** (UI2.5), as built in item 5.2. Option: none. (Q193.2)
 
@@ -191,6 +195,7 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **`tools/harness/HOME_PICTURES.ts` and `MATCH_PICTURES.ts`:** the budgets `home-pictures` and `match-pictures` count the button pictures too. The limits stay 300 and 700 KB. (Q198.5, item 9.1)
 - **The same two files again:** they count the pictures of the boxes, fields and tick boxes too. The limits stay 300 and 700 KB. (Q199.5, item 9.2)
 - **`tools/harness/HOME_PICTURES.ts` and `measureHomePictures.ts` with its test:** the budget `home-pictures` counts the one cave wall in place of the largest of the 3 old pictures. The limit stays 300 KB. (Q185.10, Q200, item 12.1)
+- **`tools/harness/HOME_PICTURES.ts` again:** the budget `home-pictures` counts the painted tent too. The limit stays 300 KB. (Q201.5, item 12.2)
 
 ## Waiting for the owner
 
@@ -506,7 +511,15 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
   - **A fault mended on the way:** the first full check failed in `SiteScreens.test.tsx`, not from this item. The last test of `GameScreenSelectedHex.test.tsx` clicks "Sign up", and the test browser follows a link a moment later, after the cleanup; since the test files share workers (Q197) the next file could then open on the sign-up page (2 of 4 tries). That test now waits for the address (0 of 8).
   - **For later items:** a test that clicks a link waits for what the link opens, or for the address, before it ends.
   - **For the finisher:** the new screenshots are not committed. The 9 old ones `harness/screens/homePictures.spec.ts/lobby-on-camp-*`, `-cave-1280x720`, `-cave-1920x1080`, `-cave-2560x1440` and `-dawn-*` belong to a test that is gone: delete them when the new `lobby-on-cave-wall-*` are committed.
-- [ ] **12.2 The lobby** (large). Point 8, `approved-lobby-panels.png`. Panels, painted title in ochre, the painted tent (from the settlement of 1.1; alone in `tab-icon.png`), lists and fields. The title stays readable over the picture.
+- [x] **12.2 The lobby** (large). Point 8, `approved-lobby-panels.png`. Panels, painted title in ochre, the painted tent (from the settlement of 1.1; alone in `tab-icon.png`), lists and fields. The title stays readable over the picture.
+  - **Done (2026-12-30).** `SiteTitle.tsx` shows the site's name in ochre with the painted tent beside it, on every screen that `SiteScreens` shows outside a match; in a match the name is only there for screen readers, and the tent is not loaded. The tent is `public/painted-tent.svg` (7 KB), written by `node art/tent/paint_tent.mjs`.
+    The panels, lists and fields were already there from 9.2. Beside the approved picture they were too grey, so the hide and the sooty boxes are browner and lighter now, measured against it; this shows on all screens outside a match and in the match's chat (Q201).
+  - **Differs from the item:** the tent is drawn after the approved picture, not taken from the settlement of 1.1, whose tent is darker and cannot become an SVG (UI3.2). The panels' edges are less wavy than in the approved picture, and the space between the two panels is 24 px in place of about 40.
+  - **Checks:** the full check is green in 3.56 minutes. The run before it, on the same files, passed every step but took 5.84 minutes, over the limit: the harness took 206 seconds in place of 102. The computer had been started 20 minutes earlier; that is the likely cause, not proven.
+    `home-pictures` 252 of 300 KB, `initial-download` 159 of 200, `game-screen-code` 430 of 600. Browser tests, local, all pass: `publicRooms`, `homePictures` and `accountScreens` at all three sizes, and 15 spec files at 1280x720 (40 tests). Looked at: the lobby at all three sizes, and the chat in a match. The new screenshots are not committed (the finisher's).
+  - **For 16:** `drawTent()` in `art/tent/tent_drawing.mjs` gives the SVG's text; let `paint_tent.mjs` write `public/favicon.svg` from it too, and the PNG with sharp. Its frame is 300 x 280, so a square icon needs another `viewBox`. The approved icon also has a soft dark rim and slightly brighter colours, which the drawing leaves out, because beside the title the shadow is in the style (`--shadow-around-title`).
+  - **For 13.1 and 13.2:** the title needs nothing more. The message for a small screen (`LargeScreenPage.tsx`) still has the plain icon of a settlement; the painted tent can take its place. `privacy/`, `maintenance/` and `test-room/` show no title today.
+  - **For 17.1:** the title's look is `.name` in `SiteTitle.module.css`: the picture `ochre.webp` inside the letters.
 - [ ] **13.1 Waiting room and account screens** (large). Waiting room with its chat, sign up, log in, forgotten password, account settings, the icon's choice, the human check.
 - [ ] **13.2 The other screens** (large). Saved games, match history and match record as pages, privacy, maintenance, test room, notices, and the message for a small screen. `privacy/`, `maintenance/` and `test-room/` are pages of their own. Also opened over a match (Q170.1). The
   privacy notice's credit gets the line of AC4.1.
