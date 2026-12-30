@@ -718,6 +718,7 @@ For the finisher, besides `phase-helpers.md`:
 | Builder 11.1 | 23 | 242,563 | 51 | done |
 | Builder 11.2 | 23 | 234,248 | 48 | done |
 | Builder 17.1 | 22 | 283,814 | 57 | done; two corrections go with 17.2 |
+| Builder 17.2, with two corrections to 17.1 | 30 | 323,496 | 78 | done |
 
 ## Report
 
