@@ -18,6 +18,7 @@ import { tradeChecksOf } from "./tradeChecksOf";
 import { traditionChecksOf } from "./traditionChecksOf";
 import type { Tribe } from "./Tribe";
 import { unitChecksOf } from "./unitChecksOf";
+import { unitsInOrderOf } from "./unitsInOrderOf";
 
 export function actionChecksOf(
   state: GameState,
@@ -30,7 +31,9 @@ export function actionChecksOf(
     return NO_ACTION_CHECKS;
   }
   return {
-    units: tribe.units.map((unit) => unitChecksOf({ state, tribe, unit, discovered }, tileChoices)),
+    units: unitsInOrderOf(tribe).map((unit) =>
+      unitChecksOf({ state, tribe, unit, discovered }, tileChoices),
+    ),
     exhaust: exhaustCheckOf(state, tribe),
     recover: recoverCheckOf(state, tribe),
     endTurn: firstRefusalOf([findTurnRejection(state, tribe.seat)]) ?? { kind: "possible" },

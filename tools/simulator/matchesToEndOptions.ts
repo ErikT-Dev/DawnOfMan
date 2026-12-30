@@ -18,6 +18,7 @@ export function matchesToEndOptions(
       maxRounds: roundLimit,
       acceptedActions: Number.POSITIVE_INFINITY,
       hostileShare: SIMULATION_COUNTS.hostileShare,
+      reorderShare: 0,
       leavingShare: 0,
       leavingWhileClosedShare: 0,
       closeVoteShare: SIMULATION_COUNTS.closeVoteShare,

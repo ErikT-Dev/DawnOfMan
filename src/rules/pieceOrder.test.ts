@@ -225,4 +225,27 @@ describe("the order of a tribe's units and settlements", () => {
     ]);
     expect(Object.keys(shown ?? {})).not.toContain("pieceOrder");
   });
+
+  it("is changed by its player at any time, and shown with the same numbers after a move", () => {
+    const start = stateWith({
+      units: [{ at: "0,0" }, { at: "-1,0" }],
+      settlements: [{ level: "village", at: "2,0" }],
+    });
+    const changed = applied(start, { type: "change_order", by: 1, receivedAt: 0, order: [3, 2, 1] });
+    const moved = applied(changed, { type: "move", by: 1, receivedAt: 0, from: "0,0", to: "1,0" });
+    const { pieces, actionChecks } = viewFor(moved, 1, 0).own;
+    expect(pieces).toEqual([
+      { kind: "settlement", id: 3, level: "village", at: "2,0" },
+      { kind: "unit", id: 2, unitKind: "Human", at: "-1,0" },
+      { kind: "unit", id: 1, unitKind: "Human", at: "1,0" },
+    ]);
+    expect(actionChecks.units.map(({ unit }) => unit)).toEqual(["-1,0", "1,0"]);
+  });
+
+  it("changes nothing else when it is changed in another player's turn after that turn's deadline", () => {
+    const start = stateWith({ units: [{ at: "0,0" }] });
+    const change = { type: "change_order", by: 2, receivedAt: 9_000_000, order: [2, 1] } as const;
+    const expected = updateTribe(start, 2, (tribe) => ({ ...tribe, pieceOrder: [2, 1] }));
+    expect(applied(start, change)).toEqual(expected);
+  });
 });

@@ -125,6 +125,7 @@ export function startGameSession(given: Readonly<Record<string, unknown>>): Driv
       token: tokenFor(step, seat, seats),
       actionId: step.action_id ?? `message-${String(messagesSent)}`,
       stateVersion: views.get(seat)?.stateVersion ?? 0,
+      pieces: views.get(seat)?.own.pieces ?? [],
     });
     const before = room;
     const outcome = handleRoomMessage(room, raw, (token) => accountOfToken(members, token), now);

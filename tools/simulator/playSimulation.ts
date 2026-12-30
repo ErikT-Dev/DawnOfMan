@@ -25,6 +25,7 @@ function randomMatchOptions(isPhaseEnd: boolean): ReadonlyArray<SimulationOption
       maxRounds: Number.POSITIVE_INFINITY,
       acceptedActions: Number.POSITIVE_INFINITY,
       hostileShare: SIMULATION_COUNTS.hostileShare,
+      reorderShare: SIMULATION_COUNTS.reorderShare,
       leavingShare: SIMULATION_COUNTS.leavingShare,
       leavingWhileClosedShare: SIMULATION_COUNTS.leavingWhileClosedShare,
       closeVoteShare: SIMULATION_COUNTS.closeVoteShare,

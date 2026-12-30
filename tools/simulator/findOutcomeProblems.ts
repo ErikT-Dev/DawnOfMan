@@ -5,6 +5,7 @@ import { findOfferedActionProblems } from "./findOfferedActionProblems.ts";
 import { findOutOfSightAnswers } from "./findOutOfSightAnswers.ts";
 import { findPaymentProblems } from "./findPaymentProblems.ts";
 import { findShownPriceProblems } from "./findShownPriceProblems.ts";
+import { findShownOrderProblems } from "./findShownOrderProblems.ts";
 import { findStateProblems } from "./findStateProblems.ts";
 import { findStepProblems } from "./findStepProblems.ts";
 import { findStepSaveProblems } from "./findStepSaveProblems.ts";
@@ -42,6 +43,7 @@ export function findOutcomeProblems(
     ...findOutOfSightAnswers(outcome.room.state, run.now, run.stepLog.length),
     ...findStepProblems(before, outcome.room, outcome.accepted !== null),
     ...findViewProblems(outcome.room, run.heldViews),
+    ...findShownOrderProblems(outcome.room.state, run.heldViews),
     ...checkOffers(run, outcome.room.state),
     ...(outcome.accepted === null
       ? []

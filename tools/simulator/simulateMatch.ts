@@ -1,7 +1,6 @@
 import { clockViewOf } from "../../src/rules/clockViewOf.ts";
 import { createSeededRng } from "../../src/rules/createSeededRng.ts";
 import type { Rng } from "../../src/rules/Rng.ts";
-import { handleRoomMessage } from "../../src/server/handleRoomMessage.ts";
 import { makeDueTimeOuts } from "../../src/server/makeDueTimeOuts.ts";
 import type { RoomMessageOutcome } from "../../src/server/RoomMessageOutcome.ts";
 import { viewMessageFor } from "../../src/server/viewMessageFor.ts";
@@ -14,7 +13,6 @@ import { moveSimulatedAlarm } from "./moveSimulatedAlarm.ts";
 import { nextStepTime } from "./nextStepTime.ts";
 import { SIMULATED_STEP_KINDS } from "./SIMULATED_STEP_KINDS.ts";
 import type { SimulatedMatch } from "./SimulatedMatch.ts";
-import type { SimulatedStep } from "./SimulatedStep.ts";
 import type { SimulatedStepKind } from "./SimulatedStepKind.ts";
 import type { SimulationOptions } from "./SimulationOptions.ts";
 import type { SimulationRun } from "./SimulationRun.ts";
@@ -27,7 +25,9 @@ import { findOutcomeProblems } from "./findOutcomeProblems.ts";
 import { keepOutcome } from "./keepOutcome.ts";
 import { playLeaving } from "./playLeaving.ts";
 import { playWhileClosed } from "./playWhileClosed.ts";
-import { tokenOfSeat } from "./tokenOfSeat.ts";
+import { playMessageStep } from "./playMessageStep.ts";
+import { reorderStep } from "./reorderStep.ts";
+import { stepContextOf } from "./stepContextOf.ts";
 import { wakeRoom } from "./wakeRoom.ts";
 
 const SIMULATION_STARTED_AT = 0;
@@ -37,24 +37,6 @@ function chooseKind(run: SimulationRun, rng: Rng): SimulatedStepKind | "normal" 
     return "normal";
   }
   return SIMULATED_STEP_KINDS[Math.floor(rng() * SIMULATED_STEP_KINDS.length)] ?? "normal";
-}
-
-function sendStep(run: SimulationRun, step: SimulatedStep): RoomMessageOutcome {
-  const startedAt = performance.now();
-  const outcome = handleRoomMessage(
-    run.memory.room,
-    step.raw,
-    (token) => run.tokens.get(token) ?? null,
-    run.now,
-  );
-  keepOutcome(run, outcome);
-  if (outcome.accepted === null) {
-    run.rejected += outcome.reply.type === "rejected" ? 1 : 0;
-    return outcome;
-  }
-  run.actionMilliseconds.push(performance.now() - startedAt);
-  run.lastActionMessages.set(step.seat, step.raw);
-  return outcome;
 }
 
 function finalSaveProblems(
@@ -131,6 +113,14 @@ function playStep(run: SimulationRun, rng: Rng): ReadonlyArray<InvariantFinding>
   if (run.memory.room.state.closedAt !== null) {
     return playWhileClosed(run);
   }
+  const reorder =
+    run.reorderRng() < run.options.reorderShare
+      ? reorderStep(stepContextOf(run, run.reorderRng))
+      : undefined;
+  if (reorder !== undefined) {
+    wakeRoom(run, run.now);
+    return playMessageStep(run, reorder);
+  }
   if (isVoteStepNext(run)) {
     return playVoteStep(run);
   }
@@ -145,27 +135,7 @@ function playStep(run: SimulationRun, rng: Rng): ReadonlyArray<InvariantFinding>
   if (leaving !== null) {
     return playLeaving(run, leaving);
   }
-  const before = run.memory.room;
-  const step = buildSimulatedStep(
-    {
-      actingSeat: before.state.waitingChoice?.by ?? before.state.turn,
-      seats: before.players.map(({ seat }) => seat),
-      heldViews: run.heldViews,
-      lastActionMessages: run.lastActionMessages,
-      tokenOf: (seat) => tokenOfSeat(run, seat),
-      stepNumber: run.stepLog.length + 1,
-      rng,
-    },
-    chooseKind(run, rng),
-  );
-  run.stepLog.push(step.description);
-  const outcome = sendStep(run, step);
-  moveSimulatedAlarm(run);
-  const leaks = deliverMessages(run, outcome.room, [
-    { seat: step.seat, message: outcome.reply },
-    ...outcome.views,
-  ]);
-  return findOutcomeProblems(run, before, outcome, leaks);
+  return playMessageStep(run, buildSimulatedStep(stepContextOf(run, rng), chooseKind(run, rng)));
 }
 
 export function simulateMatch(options: SimulationOptions): SimulatedMatch {

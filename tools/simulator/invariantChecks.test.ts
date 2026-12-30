@@ -59,23 +59,20 @@ describe("the simulator's invariant checks", () => {
   });
 
   it("find two units on one hex, a unit on a face-down hex and a turn nobody holds", () => {
-    const [first, second] = GIVEN_STATE.tribes;
-    if (first === undefined || second === undefined) {
-      throw new Error("the given state has two tribes");
-    }
+    const units = (["0,0", "1,0"] as const).map((at, index) => ({
+      id: index + 1,
+      kind: "Human" as const,
+      at,
+      movesUsed: 0,
+      isTapped: false,
+      isNew: false,
+    }));
     const broken: GameState = {
       ...GIVEN_STATE,
       turn: 3,
-      tribes: [
-        first,
-        {
-          ...second,
-          units: [
-            { id: 1, kind: "Human", at: "0,0", movesUsed: 0, isTapped: false, isNew: false },
-            { id: 2, kind: "Human", at: "1,0", movesUsed: 0, isTapped: false, isNew: false },
-          ],
-        },
-      ],
+      tribes: GIVEN_STATE.tribes.map((tribe) =>
+        tribe.seat === 2 ? { ...tribe, units, pieceOrder: [1, 2] } : tribe,
+      ),
     };
     expect(idsOf(findStateProblems(broken))).toEqual([
       "one-unit-per-hex",

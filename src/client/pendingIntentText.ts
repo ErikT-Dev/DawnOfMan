@@ -32,6 +32,7 @@ const PENDING_INTENT_TEXTS: Readonly<Record<GameIntent["type"], string>> = {
   make_room: "Making room.",
   lose_unit: "Choosing the unit to lose.",
   escape: "Escaping.",
+  change_order: "Changing the order.",
   end_turn: "Ending the turn.",
 };
 

@@ -12,7 +12,10 @@ import type { TraditionIntentType } from "../../src/shared/TraditionIntentType.t
 import { TYPE_ONLY_INTENT_TYPES } from "../../src/shared/TYPE_ONLY_INTENT_TYPES.ts";
 import type { TypeOnlyIntentType } from "../../src/shared/TypeOnlyIntentType.ts";
 import type { MessageSender } from "./MessageSender.ts";
+import { pieceForThen } from "./pieceForThen.ts";
 import type { SentStep } from "./SentStep.ts";
+
+const NUMBER_OF_NO_PIECE = 1_000_000;
 
 const PROTOCOL_VERSIONS = {
   current: PROTOCOL_VERSION,
@@ -94,6 +97,12 @@ function cardFieldsOf(step: SentStep, action: CardIntentType): Readonly<Record<s
   }
 }
 
+function orderOf(step: SentStep, { pieces }: MessageSender): ReadonlyArray<number> | undefined {
+  return step.order?.map(
+    (name) => pieces.find((piece) => pieceForThen(piece) === name)?.id ?? NUMBER_OF_NO_PIECE,
+  );
+}
+
 function actionFieldsOf(step: SentStep, sender: MessageSender): Readonly<Record<string, unknown>> {
   const stateVersion =
     step.state_version === "old" ? sender.stateVersion - 1 : sender.stateVersion;
@@ -147,6 +156,8 @@ function actionFieldsOf(step: SentStep, sender: MessageSender): Readonly<Record<
       return { ...envelope, at: step.at, makeRoom: step.make_room, choice: step.choice };
     case "spend_experience":
       return { ...envelope, box: step.box, makeRoom: step.make_room };
+    case "change_order":
+      return { ...envelope, order: orderOf(step, sender) };
     case "resync":
       return {};
   }

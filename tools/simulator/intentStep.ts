@@ -142,6 +142,8 @@ function describeIntent(intent: GameIntent): string {
       return `make_room${givingUp(intent.makeRoom)}`;
     case "escape":
       return `escape through ${intent.path.join(" and ")}`;
+    case "change_order":
+      return `change_order to ${intent.order.join(", ")}`;
   }
 }
 

@@ -1,5 +1,6 @@
 import { comparePlaces } from "../../src/rules/comparePlaces.ts";
 import type { ServerMessage } from "../../src/shared/ServerMessage.ts";
+import { findOrderLeaks } from "./findOrderLeaks.ts";
 import { findShorelineLeaks } from "./findShorelineLeaks.ts";
 import type { HiddenFromSeat } from "./HiddenFromSeat.ts";
 import type { InvariantFinding } from "./InvariantFinding.ts";
@@ -78,6 +79,7 @@ export function findLeaks(
       .map(() => "another player's token"),
     ...faceDownHexesShown(message, hidden),
     ...deckCardsShown(message, text, hidden),
+    ...findOrderLeaks(message, text, hidden.seat),
   ];
   return [
     ...leaks.map((leak) => ({ id: ID, leak })),

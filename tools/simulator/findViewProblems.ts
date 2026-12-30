@@ -13,6 +13,7 @@ import { isPlentyChoiceHex } from "../../src/rules/isPlentyChoiceHex.ts";
 import { learningsOf } from "../../src/rules/learningsOf.ts";
 import { namedTechEffectsOf } from "../../src/rules/namedTechEffectsOf.ts";
 import { ownForageEffectOf } from "../../src/rules/ownForageEffectOf.ts";
+import { ownPiecesOf } from "../../src/rules/ownPiecesOf.ts";
 import { payableBoardActionsOf } from "../../src/rules/payableBoardActionsOf.ts";
 import { scoutedHexCountOf } from "../../src/rules/scoutedHexCountOf.ts";
 import { scoutingViewOf } from "../../src/rules/scoutingViewOf.ts";
@@ -62,6 +63,7 @@ function ownInformation(room: RoomMatch, parts: SeatlessParts, viewer: Tribe | u
       effect: ownForageEffectOf(viewer, mapHex, room.state.hexes, effects),
       hasFoodTypeTech: hasFoodTypeTech(effects, mapHex),
     })),
+    pieces: ownPiecesOf(viewer),
     learnings: learningsOf(viewer, named),
     stealPrices: stealPricesFor(viewer.seat, room.state.tribes),
     foodPrices: foodPricesOf(room.state, viewer, named),

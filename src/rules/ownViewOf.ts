@@ -8,6 +8,7 @@ import { hasFoodTypeTech } from "./hasFoodTypeTech";
 import { learningsOf } from "./learningsOf";
 import { namedTechEffectsOf } from "./namedTechEffectsOf";
 import { ownForageEffectOf } from "./ownForageEffectOf";
+import { ownPiecesOf } from "./ownPiecesOf";
 import { payableBoardActionsOf } from "./payableBoardActionsOf";
 import { scoutedHexCountOf } from "./scoutedHexCountOf";
 import { scoutingViewOf } from "./scoutingViewOf";
@@ -39,6 +40,7 @@ export function ownViewOf(
       effect: ownForageEffectOf(viewer, hex, state.hexes, effects),
       hasFoodTypeTech: hasFoodTypeTech(effects, hex),
     })),
+    pieces: ownPiecesOf(viewer),
     learnings: learningsOf(viewer, named),
     stealPrices: stealPricesFor(viewer.seat, state.tribes),
     foodPrices: foodPricesOf(state, viewer, named),

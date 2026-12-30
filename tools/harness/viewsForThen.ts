@@ -75,7 +75,11 @@ function viewFieldForThen(
 ): unknown {
   switch (field) {
     case "tribes":
-      return tribesForThen(shownTribesOf(view, now), expected);
+      return tribesForThen(
+        shownTribesOf(view, now),
+        (seat) => (seat === view.seat ? view.own.pieces : "hidden"),
+        expected,
+      );
     case "hexes":
       return hexesForThen(view.hexes, expected, viewHexForThen, (at) => ({ at, shown: false }));
     case "decks":

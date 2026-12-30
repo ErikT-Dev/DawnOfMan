@@ -112,6 +112,7 @@ describe("the simulator's count of cards, techs and ages", () => {
       maxRounds: Number.POSITIVE_INFINITY,
       acceptedActions: Number.POSITIVE_INFINITY,
       hostileShare: 0,
+      reorderShare: 0,
       leavingShare: 0,
       leavingWhileClosedShare: 0,
       closeVoteShare: 0,

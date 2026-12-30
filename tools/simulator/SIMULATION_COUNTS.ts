@@ -7,6 +7,7 @@ export const SIMULATION_COUNTS = {
   stepsPerMatch: 200,
   phaseEndStepsPerMatch: 400,
   hostileShare: 0.2,
+  reorderShare: 0.03,
   leavingShare: 0.004,
   leavingWhileClosedShare: 0.1,
   closeVoteShare: 0.01,

@@ -5,6 +5,7 @@ import type { OwnView } from "./OwnView";
 
 export const NO_OWN_VIEW: OwnView = {
   hexes: [],
+  pieces: [],
   learnings: NO_LEARNINGS,
   stealPrices: [],
   foodPrices: [],

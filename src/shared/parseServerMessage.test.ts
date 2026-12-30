@@ -60,6 +60,10 @@ const VIEW = {
         { kind: "domestication", domestication: "animals" },
       ],
     },
+    pieces: [
+      { kind: "settlement", id: 3, level: "village", at: "0,0" },
+      { kind: "unit", id: 1, unitKind: "Human", at: "0,0" },
+    ],
     stealPrices: [{ card: 5, influence: 4 }],
     foodPrices: [
       { action: { type: "scout" }, food: 0, health: 1, missingFood: 1 },
@@ -226,6 +230,7 @@ describe("parseServerMessage", () => {
   it("rejects a view with a price, a board action, a tile bonus, an action check or a scouting out of shape as malformed", () => {
     const { own } = VIEW;
     const outOfShape = [
+      { pieces: [{ kind: "unit", id: 0, unitKind: "Human", at: "0,0" }] },
       { stealPrices: [{ card: 5, influence: -1 }] },
       { foodPrices: own.foodPrices.map((price) => ({ ...price, health: -1 })) },
       { boardActions: { ...own.boardActions, boxes: [2] } },

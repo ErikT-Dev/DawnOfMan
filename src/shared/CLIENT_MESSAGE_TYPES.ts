@@ -30,6 +30,7 @@ export const CLIENT_MESSAGE_TYPES = [
   "make_room",
   "lose_unit",
   "escape",
+  "change_order",
   "end_turn",
   "resync",
   "send_chat",

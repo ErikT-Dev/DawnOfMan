@@ -1,6 +1,7 @@
 import type { AttackIntent } from "./AttackIntent";
 import type { BuildIntent } from "./BuildIntent";
 import type { ChooseLaterIntent } from "./ChooseLaterIntent";
+import type { ChangeOrderIntent } from "./ChangeOrderIntent";
 import type { ClearMarksIntent } from "./ClearMarksIntent";
 import type { CreateIntent } from "./CreateIntent";
 import type { AdoptTraditionIntent } from "./AdoptTraditionIntent";
@@ -63,4 +64,5 @@ export type GameIntent =
   | MakeRoomIntent
   | LoseUnitIntent
   | EscapeIntent
+  | ChangeOrderIntent
   | EndTurnIntent;

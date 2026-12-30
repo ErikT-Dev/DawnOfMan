@@ -173,6 +173,7 @@ describe("viewFor", () => {
         { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
         { at: "3,0", effect: { Food: 4 }, hasFoodTypeTech: true },
       ],
+      pieces: [{ kind: "unit", id: 1, unitKind: "Human", at: "0,0" }],
       learnings: {
         bonuses: [],
         lasting: [],
@@ -209,6 +210,7 @@ describe("viewFor", () => {
     });
     expect({ ...viewFor(state, 2, 0).own, actionChecks: undefined }).toEqual({
       foodPrices: START_FOOD_PRICES,
+      pieces: [{ kind: "unit", id: 1, unitKind: "Human", at: "3,0" }],
       hexes: [
         { at: "0,0", effect: { Food: 3 }, hasFoodTypeTech: false },
         { at: "3,0", effect: { Food: 3 }, hasFoodTypeTech: false },
