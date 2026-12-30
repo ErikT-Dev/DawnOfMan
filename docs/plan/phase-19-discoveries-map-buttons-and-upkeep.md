@@ -407,6 +407,7 @@ For the finisher, besides `phase-helpers.md`: tick off the 10 points of the note
 | Builder 3.1 | 16.8 | 153 k | 29 | done |
 | Builder 3.2 | 6.4 | 136 k | 20 | done |
 | Builder 4.1 | 22.2 | 267 k | 39 | done |
+| Builder 4.2 | 42.5 | 339 k | 64 | done |
 
 ## Report
 
