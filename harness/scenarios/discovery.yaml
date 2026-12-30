@@ -666,3 +666,173 @@
       "1":
         food: 3
         resources: { Production: 1, Skill: 2 }
+
+- name: One Idea and 1 Action learn one discovery
+  covers: [D5.2, D5.3, A1.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *twoUnits
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 1 }
+      "2": *other
+  when:
+    - { action: discover, techs: [Curiosity] }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 1 }
+        action: 1
+        cards:
+          - { card: 1, discovered: [Curiosity] }
+
+- name: Learning two discoveries takes the action twice and a second Idea
+  covers: [D5.2, TB1.3]
+  given:
+    hexes:
+      - { at: "0,0", hex: 1 }
+      - { at: "-1,0", hex: 16 }
+      - { at: "5,0", hex: 23 }
+    tribes:
+      "1":
+        units: *twoUnits
+        resources: { Production: 3, Skill: 1, Culture: 1, Idea: 1 }
+        cards:
+          - { card: 2 }
+      "2": *other
+  when:
+    - { action: discover, techs: [Throwing] }
+    - { action: forage, at: "0,0" }
+    - { action: discover, techs: [Hand Using] }
+  then:
+    tribes:
+      "1":
+        resources: {}
+        action: 0
+        cards:
+          - { card: 2, discovered: [Throwing, Hand Using] }
+
+- name: A second discovery without a second Idea is refused
+  covers: [D5.2, A1.5]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *twoUnits
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 1 }
+      "2": *other
+  when:
+    - { action: discover, techs: [Learning] }
+    - { action: discover, techs: [Curiosity] }
+  then:
+    rejected: cannot_pay
+
+- name: Two discoveries at once are refused
+  covers: [D5.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *twoUnits
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 1 }
+      "2": *other
+  when:
+    - { action: discover, techs: [Learning, Curiosity] }
+  then:
+    rejected: invalid_choice
+    tribes:
+      "1":
+        resources: { Production: 1, Idea: 1 }
+        action: 2
+
+- name: A discovery must be named to learn one
+  covers: [D5.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *twoUnits
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 1 }
+      "2": *other
+  when:
+    - { action: discover, techs: [] }
+  then:
+    rejected: invalid_choice
+
+- name: The last discovery left on a card is learned like any other
+  covers: [D5.2, D6.1]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *twoUnits
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 1, discovered: [Learning, Scanning Nature] }
+          - { card: 2 }
+      "2": *other
+  when:
+    - { action: discover, techs: [Curiosity] }
+  then:
+    tribes:
+      "1":
+        resources: { Production: 1 }
+        action: 1
+        cards:
+          - { card: 1, discovered: [Learning, Scanning Nature, Curiosity] }
+          - { card: 2 }
+
+- name: The discovery can be on any card the player holds
+  covers: [D5.2]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *twoUnits
+        resources: { Production: 1, Idea: 1 }
+        cards:
+          - { card: 1, discovered: [Learning] }
+          - { card: 2 }
+          - { card: 3 }
+      "2": *other
+  when:
+    - { action: discover, techs: [Greens Eating] }
+  then:
+    tribes:
+      "1":
+        cards:
+          - { card: 1, discovered: [Learning] }
+          - { card: 2 }
+          - { card: 3, discovered: [Greens Eating] }
+
+- name: The Idea of a summer morning learns a discovery for 1 Action like any other
+  covers: [D5.1, T1.3]
+  given:
+    round: 2
+    turn: 2
+    hexes: *map
+    tribes:
+      "1":
+        units: *twoUnits
+        cards:
+          - { card: 1 }
+      "2": *other
+  when:
+    - { action: end_turn, by: 2 }
+    - { action: discover, by: 1, techs: [Curiosity] }
+  then:
+    round: 3
+    tribes:
+      "1":
+        resources: { Production: 1 }
+        action: 1
+        cards:
+          - { card: 1, discovered: [Curiosity] }

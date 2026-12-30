@@ -308,6 +308,14 @@ scenarios:
       - "The choice of a tech whose whole choice is a Master effect is made when it is discovered"
       - "A Choose one tech cannot be discovered without its choice"
       - "The related techs printed on a card have no effect"
+      - { name: "One Idea and 1 Action learn one discovery", phase: "19" }
+      - { name: "Learning two discoveries takes the action twice and a second Idea", phase: "19" }
+      - { name: "A second discovery without a second Idea is refused", phase: "19" }
+      - { name: "Two discoveries at once are refused", phase: "19" }
+      - { name: "A discovery must be named to learn one", phase: "19" }
+      - { name: "The last discovery left on a card is learned like any other", phase: "19" }
+      - { name: "The discovery can be on any card the player holds", phase: "19" }
+      - { name: "The Idea of a summer morning learns a discovery for 1 Action like any other", phase: "19" }
   events:
     phase: "07"
     names:
