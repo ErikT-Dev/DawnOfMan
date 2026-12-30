@@ -176,6 +176,11 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **The pictures of the end of a match are put together from the map's paintings,** so the land around the city differs a little from the approved picture (no coast). They count in the budget `game-assets`. Option: painted by themselves. (Q203.2)
 - **On screens narrower than 1600 px the card at the end of a match is tighter,** with a smaller title, so that "Leave room" stays in sight. Option: the same as on a large screen. (Q203.3)
 - **The card "You left the match" has the same worn golden edge.** Option: a dark edge. (Q203.4)
+- **A free place in the waiting room has a broken, worn line around it,** as in your picture of Discoveries. Option: a dark box like a player's. (Q204.1)
+- **A panel that has the keyboard focus has the worn golden edge.** Shows up on the account screens, the human check and the list of players online. Option: a clean golden frame around it. (Q204.2)
+- **"Owner" and "Accepted" in the waiting room stand in small dark patches with worn edges.** Option: a green edge for "Accepted". (Q204.3)
+- **Where a player chooses the colours of their picture, the two colours are shown exactly as chosen, with rough edges;** the picture beside them has the toned colours. Option: toned there too. (Q204.4)
+- **The buttons in the account settings are a little narrower,** so that an email address fits beside them. Option: as wide as elsewhere. (Q204.5)
 - **The check that text can be read covers the 4 painted labels too.** Option: only by eye. (Q194.6)
 - **The spec says that the large picture of the selected tile shows its pieces and its event** (UI2.5), as built in item 5.2. Option: none. (Q193.2)
 
@@ -202,6 +207,7 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **The same two files again:** they count the pictures of the boxes, fields and tick boxes too. The limits stay 300 and 700 KB. (Q199.5, item 9.2)
 - **`tools/harness/HOME_PICTURES.ts` and `measureHomePictures.ts` with its test:** the budget `home-pictures` counts the one cave wall in place of the largest of the 3 old pictures. The limit stays 300 KB. (Q185.10, Q200, item 12.1)
 - **`tools/harness/HOME_PICTURES.ts` again:** the budget `home-pictures` counts the painted tent too. The limit stays 300 KB. (Q201.5, item 12.2)
+- **`tools/harness/HOME_PICTURES.ts` once more:** the budget `home-pictures` counts the broken line of a free place too. The limit stays 300 KB. (Q204.6, item 13.1)
 
 ## Waiting for the owner
 
@@ -526,7 +532,15 @@ What depends on what: 1.1 before 1.2, 15 and 12.2 (it brings the generator of th
   - **For 16:** `drawTent()` in `art/tent/tent_drawing.mjs` gives the SVG's text; let `paint_tent.mjs` write `public/favicon.svg` from it too, and the PNG with sharp. Its frame is 300 x 280, so a square icon needs another `viewBox`. The approved icon also has a soft dark rim and slightly brighter colours, which the drawing leaves out, because beside the title the shadow is in the style (`--shadow-around-title`).
   - **For 13.1 and 13.2:** the title needs nothing more. The message for a small screen (`LargeScreenPage.tsx`) still has the plain icon of a settlement; the painted tent can take its place. `privacy/`, `maintenance/` and `test-room/` show no title today.
   - **For 17.1:** the title's look is `.name` in `SiteTitle.module.css`: the picture `ochre.webp` inside the letters.
-- [ ] **13.1 Waiting room and account screens** (large). Waiting room with its chat, sign up, log in, forgotten password, account settings, the icon's choice, the human check.
+- [x] **13.1 Waiting room and account screens** (large). Waiting room with its chat, sign up, log in, forgotten password, account settings, the icon's choice, the human check.
+  - **Done (2026-12-30).** Most of the look was there from 9.1 to 12.2; these screens were looked at one by one and what was still old was replaced (Q204): the free places have a broken, worn line, "Owner" and "Accepted" are small worn patches, a panel with the keyboard focus has the worn golden edge,
+    and the two colours of a player's picture have rough edges. The buttons of the account settings are narrower, so that an email address fits on one line beside them again.
+  - **Checks:** full check green in 3.72 minutes. `home-pictures` 255 of 300 KB, `initial-download` 160 of 200, `game-screen-code` 431 of 600. Browser tests, local, after the last visual change, all pass: `accountScreens`, `accountSettings`, `waitingRoom`, `humanCheck` and `chat` at all three sizes, and `publicRooms`, `fullRoom` and `clickTargets` at 1280x720.
+    Looked at: these screens at 1280x720 and the main ones at 1920x1080, not at 2560x1440. The box to tick in the human check is a stand-in in the tests; the real one is Cloudflare's own, in its dark look. The new screenshots are not committed (the finisher's).
+  - **Known, as before the phase:** at 1280x720 the account settings scroll while an address waits to be confirmed, and "Sign up" does a little below a refusal.
+  - **For 13.2:** `composes: free` (`Boxes.module.css`) is the broken line for an empty place. Every panel made with `hide` gets the golden edge with the keyboard focus by itself, so take out a module's own `:focus-visible` outline on such a panel. A small mark like "Owner" is a `box` with `--box-edge-width-small` and 4 px 8 px of padding.
+    `NoticePanel` and the notice above the waiting room ("The connection was lost") were not changed. The thin lines between rows stay plain, as on the approved stats board.
+  - **For 11.1:** `free` is also for the free holding places, whose line is still dashed (`DiscoveriesWindow.module.css`). `free.webp` is then loaded in a match too: add it to `tools/harness/MATCH_PICTURES.ts`. **For 10.1:** `--rough-swatch` in `designTokens.css` is a `clip-path` that gives a colour square rough edges.
 - [ ] **13.2 The other screens** (large). Saved games, match history and match record as pages, privacy, maintenance, test room, notices, and the message for a small screen. `privacy/`, `maintenance/` and `test-room/` are pages of their own. Also opened over a match (Q170.1). The
   privacy notice's credit gets the line of AC4.1.
 - [x] **14 Event pictures and players' pictures** (small). Point 10; UI2.3, UI2.9, AC2.5. `public/event-icons/` from `art/event-icons/`, in a worn ring; `small-pictures.cjs` in the sketches. `PlayerIconImage.tsx`: rough edges and earthier colours, drawn over the unchanged SVG files, because
