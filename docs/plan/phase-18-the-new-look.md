@@ -168,6 +168,7 @@ Nothing here is hard to undo unless its line says so. The numbers in brackets po
 - **The text of the budget `home-pictures` names the one cave wall in place of the 3 old pictures.** Its limit stays 300 KB. (Q185.10, Q200)
 - **The site's title is 38 px high on a screen of 1280x720**, 60 px on larger ones as in your picture, so that the lobby still fits. Option: 60 px everywhere. Shows up above the lobby. (Q201.2)
 - **The tent beside the title is a drawn file**, so that the tab icon can be the very same drawing. Option: a painted picture. (Q201.1)
+- **The dark hide and the sooty boxes of the site are a little browner and lighter**, as in your picture of the lobby. Option: greyer, as they were first made. Shows up on every screen outside a match and in the match's chat. (Q201.3)
 - **The check that text can be read does not count the ochre inside the title's letters as their background.** The title on the wall is judged by eye. Option: a title in one plain colour. (Q201.4)
 - **The text of the budget `home-pictures` names the painted tent.** Its limit stays 300 KB. (Q201.5)
 - **The check that text can be read covers the 4 painted labels too.** Option: only by eye. (Q194.6)
@@ -575,6 +576,7 @@ For the finisher, besides `phase-helpers.md`:
 | Builder 9.1 (rest) | 22 | 205,745 | 48 | done |
 | Builder 9.2 | 21 | 230,852 | 52 | done |
 | Builder 12.1 | 17 | 233,550 | 41 | done |
+| Builder 12.2 | 22 | 207,642 | 55 | done |
 
 ## Report
 
