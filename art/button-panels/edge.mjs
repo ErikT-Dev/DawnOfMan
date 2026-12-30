@@ -31,8 +31,8 @@ export const BOX_EDGES = {
 
 export const PANEL_EDGE = {
   ink: [22, 16, 11],
-  line: [142, 122, 96],
-  glint: [176, 154, 124],
+  line: [146, 116, 82],
+  glint: [168, 132, 94],
   band: { ink: [5, 2], line: [2, 4, 5, 9] },
 };
 

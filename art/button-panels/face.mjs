@@ -8,7 +8,7 @@ export const BUTTON_FACES = {
   ochre: { deep: [208, 136, 50], light: [234, 166, 70], worn: [246, 200, 116] },
 };
 
-export const PANEL_FACE = { deep: [48, 40, 33], light: [70, 59, 48], worn: [80, 68, 55] };
+export const PANEL_FACE = { deep: [58, 42, 29], light: [86, 63, 43], worn: [98, 73, 50] };
 
 const noiseAt = createTiledNoise(FACE);
 
