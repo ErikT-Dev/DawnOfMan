@@ -499,6 +499,24 @@
         why_not:
           - { action: steal_card, card: 5, reason: cannot_pay, needs: { Influence: 4 } }
 
+- name: Without enough experience the reason says how much experience is needed
+  covers: [UI2.12, TB5.4]
+  given:
+    hexes: *map
+    tribes:
+      "1":
+        units: *two
+        experience: 4
+        marked_boxes: [1]
+      "2": *other
+  then:
+    view:
+      "1":
+        why_not:
+          - { action: spend_experience, box: 3, reason: none }
+          - { action: spend_experience, box: 5, reason: cannot_pay, needs: { Experience: 5 } }
+          - { action: clear_marks, reason: cannot_pay, needs: { Experience: 6 } }
+
 - name: When the price would leave no Health the reason says how much Health is needed
   covers: [UI2.12, A1.7]
   given:

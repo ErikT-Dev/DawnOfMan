@@ -286,8 +286,9 @@ of a tribe in `view`):
   nearest to being possible, in the order of UI2.12. `choice_waiting` also holds for the player whose
   turn it is while another player's choice waits.
 - **`needs`** holds each part of the price the player has too little of, with the amount to have:
-  `{ Influence: 4 }` for a steal of 4 Influence with 3 left. Health is 1 more than the price
-  (A1.7). Food is named when Health cannot pay for what is missing (A1.6).
+  `{ Influence: 4 }` for a steal of 4 Influence with 3 left, `{ Experience: 5 }` for that
+  experience box. Health is 1 more than the price (A1.7). Food is named when Health cannot pay for
+  what is missing (A1.6).
 
 ## Actions
 

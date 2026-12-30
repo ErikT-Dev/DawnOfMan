@@ -1049,6 +1049,7 @@ scenarios:
       - "The reason names every part of the price that is missing and no other"
       - "Without an Idea the reason says that 1 Idea is needed"
       - "A steal the player cannot pay for says how much Influence it needs"
+      - "Without enough experience the reason says how much experience is needed"
       - "When the price would leave no Health the reason says how much Health is needed"
       - "When Health cannot pay for missing Food the reason says how much Food is needed"
       - "When there are several reasons the first of the order is given"

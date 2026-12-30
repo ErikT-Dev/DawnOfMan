@@ -56,6 +56,7 @@ export const SITE_DRIVER: ScenarioDriver = {
     "log",
     "records",
     "history",
+    "why_no_close_vote",
   ]),
   nestedFields: new Map([
     [
